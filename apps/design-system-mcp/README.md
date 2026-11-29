@@ -55,3 +55,5 @@ claude mcp add --transport http ds-local http://127.0.0.1:3124/mcp
   De naam van het account en cookies gaan eruit, en de rest wordt één regel die GitHub Actions niet als opdracht kan lezen.
 - `scripts/host-ssh.js` voert een opdracht uit op de host over SSH, en logt het adres van de runner.
 - Ook de controle van de bronnenpagina op acceptatie (`apps/site/scripts/check-sources.js`) gebruikt `from-host.js`, `wait-page.js`, `log-line.js` en `host-ssh.js`.
+- De dagelijkse Lighthouse-controle (`scripts/lighthouse.js` en `scripts/response-time.js`) gebruikt `wait-page.js` en `log-line.js`.
+  Ze controleert niet vanaf de host (zie _Als de host zijn wachtpagina stuurt_ in [`docs/prestaties.md`](../../docs/prestaties.md)).

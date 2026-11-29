@@ -1,8 +1,9 @@
 // Something in front of the web server of mijn.host sometimes sends a runner a page that is
 // titled "One moment, please..." instead of the site, with status 200. The page reloads itself
 // after a few seconds, and a script doesn't get past it. The checks of the deploys recognise
-// it: a runner that gets it asks from the host instead (from-host.js). They do nothing to get
-// past it.
+// it: a runner that gets it asks from the host instead (from-host.js). The daily Lighthouse
+// check recognises it too, and measures nothing then (scripts/lighthouse.js). None of them
+// does anything to get past it.
 
 /** What a check says when it got this page. */
 export const waitPageReason = 'the host sent its wait page against bots, "One moment, please..."'

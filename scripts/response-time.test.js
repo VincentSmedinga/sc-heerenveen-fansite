@@ -17,6 +17,7 @@ import {
   requestHeaders,
   smallFile,
   table,
+  tableWithNote,
 } from './response-time.js'
 
 test('the parts of a request add up to the first byte', () => {
@@ -114,4 +115,60 @@ test('the runs wait between two connections, so a measurement stays under the li
 
   assert.ok(Date.now() - start >= 100, 'two pauses of 50 ms between three runs')
   assert.ok(defaultPauseMs >= 1000, 'at most one new connection per second')
+})
+
+// Made up here, with the title of the real wait page of the host.
+const waitPage = '<!DOCTYPE html><html><head><title>One moment, please...</title></head></html>'
+
+/** A server that answers request n with what `answer(n)` gives, and counts the requests. */
+async function serve(context, answer) {
+  const seen = []
+  const server = createServer((request, response) => {
+    seen.push(request.url)
+
+    const { body, status = 200 } = answer(seen.length)
+
+    response.writeHead(status, { 'content-type': 'text/html; charset=UTF-8' })
+    response.end(body)
+  })
+
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  context.after(() => server.close())
+
+  return { address: `http://127.0.0.1:${server.address().port}`, seen }
+}
+
+test('a path that gets the wait page has no times, and is not asked again', async (context) => {
+  const { address, seen } = await serve(context, () => ({ body: waitPage, status: 503 }))
+
+  assert.deepEqual(await measurePath(address, '/', 10, { pauseMs: 0 }), { path: '/', waitPage: true })
+  assert.equal(seen.length, 1)
+})
+
+test('a wait page halfway also leaves the path without times', async (context) => {
+  // The fourth request is the second one of the second run, on the connection just used.
+  const { address, seen } = await serve(context, (n) => ({ body: n === 4 ? waitPage : '<title>Site</title>' }))
+
+  assert.deepEqual(await measurePath(address, '/', 10, { pauseMs: 0 }), { path: '/', waitPage: true })
+  assert.equal(seen.length, 4)
+})
+
+test('another wrong page is timed like any answer', async (context) => {
+  const { address } = await serve(context, () => ({ body: '<title>404 Not Found</title>', status: 404 }))
+  const result = await measurePath(address, '/', 2, { pauseMs: 0 })
+
+  assert.equal(result.status, 404)
+  assert.equal(result.waitPage, undefined)
+  assert.doesNotMatch(tableWithNote([result]), /wachtpagina/)
+})
+
+test('the paths with the wait page are named above a table without their times', () => {
+  const part = { dns: 3, firstByte: 90, tcp: 20, tls: 30, wait: 37 }
+  const timed = { cold: part, highest: 100, path: '/nieuws', status: 200, warm: part }
+  const text = tableWithNote([{ path: smallFile, waitPage: true }, timed])
+
+  assert.match(text, /wachtpagina tegen bots .* bij `\/theme\.js`\. Daarvoor staan er geen tijden\./)
+  assert.match(text, /\| `\/nieuws` \| 200 \|.*\| {2}\|$/m)
+  assert.doesNotMatch(text, /\| `\/theme\.js` \|/)
+  assert.doesNotMatch(tableWithNote([{ path: '/', waitPage: true }]), /\| Pad \|/)
 })

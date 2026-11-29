@@ -6,6 +6,8 @@
 # runs, which it reads from the metrics that earlier runs left as an artifact. A fixed check that fails makes the
 # run fail, and GitHub mails the owner. The checks of time only report until the owner sets them in the file.
 # scripts/lighthouse.js response-time adds the response time of the host in parts (#1596).
+# When the host sends its wait page against bots, the run fails with that one reason and keeps nothing
+# (#1737): the steps after the measurement don't run, and there is nothing to upload.
 # A run asks only our own site for pages and nothing from anyone else, and it needs no secret.
 
 name: Lighthouse

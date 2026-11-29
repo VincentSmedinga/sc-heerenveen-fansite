@@ -3,7 +3,7 @@
 // anywhere in a line. What the host answers is not ours, so it goes through here before it is
 // printed. redact() takes out the account name of the host and cookies, and logLine() makes
 // one line that is no command. The checks of ds.heerenveen.org and of the sources page on
-// acceptance use these rules.
+// acceptance use these rules, and so does the daily Lighthouse check.
 
 // Control characters, such as a newline or the start of a colour code, and the two line
 // separators of Unicode.
