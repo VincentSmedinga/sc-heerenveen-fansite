@@ -173,6 +173,9 @@ describe('MatchIcon', () => {
     expect(forced).toMatch(/\.hf-match-icon-card,[^{]*\{\s*stroke: CanvasText;/u)
     expect(forced).toMatch(/\.hf-match-icon-arrow-out \{\s*stroke: CanvasText;/u)
     expect(forced).toMatch(/\.hf-match-icon-sign \{\s*stroke: Canvas;/u)
+    // The arrow of an own goal: its line and its point, in the lists of the strokes and fills.
+    expect(forced).toMatch(/\.hf-match-icon-turn-head \{\s*fill: CanvasText;/u)
+    expect(forced).toMatch(/\.hf-match-icon-turn,[^{]*\{\s*stroke: CanvasText;/u)
     expect(forced).not.toMatch(/\.hf-match-icon-(yellow|red)\b/u)
   })
 })
