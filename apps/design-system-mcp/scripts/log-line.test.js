@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { describeAnswer, errorAnnotation, excerpt, logLine, redact, shorten } from './log-line.js'
+import { describeAnswer, errorAnnotation, excerpt, logLine, redact, shorten, warningAnnotation } from './log-line.js'
 
 describe('a line of the log with what the host sent', () => {
   it('stays one line, with the newlines and other control characters written out', () => {
@@ -20,6 +20,7 @@ describe('a line of the log with what the host sent', () => {
 
   it('keeps a percent sign in an annotation from becoming a code, such as a newline', () => {
     expect(errorAnnotation('Check failed', 'a%0A::b')).toBe('::error title=Check failed::a%250A:\\u003ab')
+    expect(warningAnnotation('Checked', 'a%0A\n::b')).toBe('::warning title=Checked::a%250A\\n:\\u003ab')
   })
 })
 

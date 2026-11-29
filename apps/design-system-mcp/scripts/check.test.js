@@ -2,11 +2,11 @@ import { execFile } from 'node:child_process'
 import { createServer } from 'node:http'
 import path from 'node:path'
 import { promisify } from 'node:util'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { createMcpServer } from '../src/server.ts'
 import { listen } from '../src/test-client.ts'
-import { check } from './check.js'
+import { check, checkServer } from './check.js'
 import { fakeSsh, runnerAddress } from './fake-ssh.js'
 
 const fixtureDir = path.resolve(import.meta.dirname, '../src/fixtures')
@@ -233,5 +233,233 @@ describe('the check of the MCP server on the host', () => {
       code: 1,
       stderr: expect.stringMatching(/^::error title=Check ds\.heerenveen\.org\/mcp failed::.*initialize answered 404/m),
     })
+  })
+})
+
+describe('the check of the MCP server behind the wait page', () => {
+  const servers = []
+  let ssh
+
+  beforeEach(() => {
+    ssh = fakeSsh()
+  })
+
+  afterEach(async () => {
+    ssh.remove()
+    await Promise.all(
+      servers.splice(0).map((server) => {
+        server.closeAllConnections()
+
+        return new Promise((resolve) => server.close(resolve))
+      }),
+    )
+  })
+
+  const waitPage = {
+    body: '<!DOCTYPE html><title>One moment, please...</title>',
+    headers: { 'content-type': 'text/html', server: 'openresty/1.31.1.1' },
+  }
+  // What the protection of the host may answer a refused POST, instead of the wait page.
+  const refused = { headers: { 'content-type': 'text/html', server: 'openresty/1.31.1.1' }, status: 415 }
+  const fine = { body: '{}', headers: { 'content-type': 'application/json' } }
+  const notAnswering = null
+
+  /**
+   * A host with the app behind it. The runner gets `post` for a POST and `index` for a GET on
+   * /index.json. curl, which only the host asks with, reaches the app, unless `inside` gives an
+   * answer for that request. An answer `null` closes the connection without a word.
+   */
+  async function twoSides({ index = waitPage, inside = () => undefined, post = () => waitPage } = {}) {
+    const app = createMcpServer({ storybookDir: fixtureDir })
+    const asked = { inside: [], outside: [] }
+    const server = createServer((request, response) => {
+      const answer = (given) => {
+        if (given === null) {
+          request.socket.destroy()
+
+          return
+        }
+
+        response.writeHead(given.status ?? 200, given.headers)
+        response.end(given.body)
+      }
+
+      if (!request.headers['user-agent'].startsWith('curl/')) {
+        asked.outside.push(`${request.method} ${request.url}`)
+        answer(request.method === 'GET' ? index : post(asked.outside.length - 1))
+
+        return
+      }
+
+      asked.inside.push(`${request.method} ${request.url}`)
+
+      const given = inside(asked.inside.length - 1)
+
+      if (given === undefined) {
+        app.emit('request', request, response)
+      } else {
+        answer(given)
+      }
+    })
+
+    servers.push(server)
+
+    return { asked, url: `${await listen(server)}/` }
+  }
+
+  async function run(url, options) {
+    const lines = []
+    const passed = await checkServer(url, fixtureDir, {
+      env: { ...ssh.env, GITHUB_ACTIONS: 'true' },
+      log: (line) => lines.push(line),
+      logError: (line) => lines.push(line),
+      pause: 0,
+      ...options,
+    })
+
+    return { annotations: lines.filter((line) => line.startsWith('::')), output: lines.join('\n'), passed }
+  }
+
+  /** The bodies that went to the host, as the JSON-RPC method and the tool of each call. */
+  const calls = () =>
+    [...ssh.calls().matchAll(/--data-raw '(.*)' 'http/g)].map(([, body]) => {
+      const { method, params } = JSON.parse(body.replaceAll(String.raw`'\''`, "'"))
+
+      return params.name === undefined ? method : `${method} ${params.name}`
+    })
+
+  it('passes when the same calls pass from the host, with a warning and what the runner got', async () => {
+    const { asked, url } = await twoSides()
+    const { annotations, output, passed } = await run(url)
+
+    expect(passed).toBe(true)
+    expect(asked.outside).toEqual(['POST /mcp/'])
+    expect(calls()).toEqual(['initialize', 'tools/list', 'tools/call docs-list', 'tools/call docs-show'])
+    expect(ssh.calls()).toContain(
+      "curl --disable --silent --show-error --max-time 20 --include --header 'accept: application/json, text/event-stream' --header 'content-type: application/json' --data-raw ",
+    )
+    expect(output).toContain(
+      `The last answer of ${url} to a POST: status 200, content-type: text/html, server: openresty/1.31.1.1.`,
+    )
+    expect(output).toMatch(/^The check failed at \S+Z \(UTC\)\.$/m)
+    expect(output).toContain(`The runner reaches the host over SSH from the address ${runnerAddress}.`)
+    expect(output).toContain(`From the host, ${url} answers, and docs-list names all 2 components of the build.`)
+    expect(annotations).toEqual([
+      expect.stringMatching(
+        /^::warning title=Checked from the host only::The runner got the wait page of the host, so \S+ was not checked from outside\..*docs\/designsysteem-publiceren\.md\.$/,
+      ),
+    ])
+  })
+
+  it('passes on a refused POST while index.json gets the wait page, and logs both answers', async () => {
+    const { asked, url } = await twoSides({ post: () => refused })
+    const { output, passed } = await run(url)
+
+    expect(passed).toBe(true)
+    expect(asked.outside).toEqual(['POST /mcp/', 'GET /index.json'])
+    expect(output).toContain(
+      `The last answer of ${url} to a POST: status 415, content-type: text/html, server: openresty/1.31.1.1.`,
+    )
+    expect(output).toContain(
+      `A GET on ${new URL('/index.json', url).href} from this runner: status 200, content-type: text/html, server: openresty/1.31.1.1. It is the wait page of the host.`,
+    )
+  })
+
+  it.each([
+    ['a refused POST while index.json is fine', { index: fine, post: () => refused }],
+    ['a refused POST while index.json gives no answer', { index: notAnswering, post: () => refused }],
+    ['a POST without an answer, even with the wait page on index.json', { post: () => notAnswering }],
+    ['a 200 that is not the answer of the app, even with the wait page on index.json', { post: () => fine }],
+  ])('does not ask the host after %s', async (_name, sides) => {
+    const { asked, url } = await twoSides(sides)
+    const { annotations, passed } = await run(url)
+
+    expect(passed).toBe(false)
+    expect(asked.inside).toEqual([])
+    expect(annotations).toEqual([expect.not.stringContaining('host failed')])
+  })
+
+  it('goes to the host when the wait page was the last answer, and no answer came after it', async () => {
+    const { url } = await twoSides({ post: (before) => (before === 0 ? waitPage : notAnswering) })
+    const { passed } = await run(url, { pause: 100, seconds: 1 })
+
+    expect(passed).toBe(true)
+  })
+
+  it('stays red when another answer came after the wait page', async () => {
+    const { asked, url } = await twoSides({
+      index: fine,
+      post: (before) => (before === 0 ? waitPage : refused),
+    })
+    const { passed } = await run(url, { pause: 100, seconds: 1 })
+
+    expect(passed).toBe(false)
+    expect(asked.inside).toEqual([])
+  })
+
+  it.each([
+    [
+      'an error of the app',
+      { body: 'broken', headers: { 'content-type': 'text/plain' }, status: 503 },
+      'initialize answered 503',
+    ],
+    ['a redirect', { headers: { location: '/x' }, status: 301 }, 'It redirects to /x'],
+    ['the wait page too', waitPage, 'the host sent its wait page'],
+    ['no answer', notAnswering, 'initialize: there is no answer (ssh: exit code'],
+  ])('fails when the host gets %s, and says why', async (_name, answer, reason) => {
+    const { url } = await twoSides({ inside: () => answer })
+    const { annotations, output, passed } = await run(url)
+
+    expect(passed).toBe(false)
+    expect(output).toContain(`From the host, ${url} does not pass yet: `)
+    expect(output.split(`From the host, ${url} does not pass yet: `)[1]).toContain(reason)
+    expect(annotations).toEqual([
+      expect.stringMatching(
+        /^::error title=Check ds\.heerenveen\.org\/mcp failed::.*The runner gets the wait page, and the check from the host failed too\.$/,
+      ),
+    ])
+  })
+
+  it('asks the host again, because the first request there may only start the app', async () => {
+    const { asked, url } = await twoSides({ inside: (before) => (before < 2 ? { status: 503 } : undefined) })
+    const { passed } = await run(url, { pause: 100, seconds: 3 })
+
+    expect(passed).toBe(true)
+    // Two failed attempts of one call each, and one of four calls.
+    expect(asked.inside).toHaveLength(6)
+  }, 20_000)
+
+  it('fails when curl on the host ends badly, also after an answer that would pass', async () => {
+    ssh.remove()
+    ssh = fakeSsh({ lines: 'for command; do :; done\nsh -c "$command"; exit 1\n' })
+
+    const { url } = await twoSides()
+    const { output, passed } = await run(url)
+
+    expect(passed).toBe(false)
+    expect(output).toContain('initialize: the answer broke off (ssh: exit code 1)')
+  })
+
+  it('fails when SSH fails, and says why without the account name', async () => {
+    ssh.remove()
+    ssh = fakeSsh({ lines: "echo 'acct1234@host.example: Network is unreachable' >&2\nexit 255\n" })
+
+    const { url } = await twoSides()
+    const { output, passed } = await run(url)
+
+    expect(passed).toBe(false)
+    expect(output).toContain('there is no answer (ssh: exit code 255, …@host.example: Network is unreachable)')
+    expect(output).not.toContain('acct1234')
+  })
+
+  it('exits with 0 as the workflow runs it', async () => {
+    const { url } = await twoSides()
+    const { stdout } = await promisify(execFile)(
+      process.execPath,
+      [path.join(import.meta.dirname, 'check.js'), url, fixtureDir, '0'],
+      { env: { ...process.env, ...ssh.env, GITHUB_ACTIONS: 'true' } },
+    )
+
+    expect(stdout).toContain('::warning title=Checked from the host only::')
   })
 })

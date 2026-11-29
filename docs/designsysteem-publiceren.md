@@ -28,10 +28,10 @@ De workflow [`storybook.yml`](../.github/workflows/storybook.yml) heeft twee tak
      De controle is rood als de server niet antwoordt, andere gereedschappen geeft dan de drie voor de documentatie, of een component van de build uit het overzicht mist.
 
    Geen van beide volgt een doorverwijzing.
-   Een rode controle toont de tijd in UTC en het IP-adres waarmee de runner over SSH op de host binnenkomt.
+   Slaagt een controle niet vanaf de runner, dan toont ze de tijd in UTC en het IP-adres waarmee de runner over SSH op de host binnenkomt.
    Daarvoor stuurt ze na de fout één opdracht over SSH, die niets op de host verandert.
    Lukt dat niet, dan staat de reden in het log.
-   Krijgt een controle de wachtpagina van de host tegen bots, dan zegt het log dat (zie _Als het niet werkt_).
+   Krijgt de runner de wachtpagina van de host tegen bots, dan controleert ze vanaf de host (zie _De controle vanaf de host_).
    Is de controle van `/mcp` rood, dan laat een laatste stap, _Show what is on the host_, zien wat er op de host staat (zie _Als het niet werkt_).
    Slaagt die controle, dan slaat de workflow die stap over.
 
@@ -64,6 +64,36 @@ De kopie laat `.well-known/` (voor het vernieuwen van het certificaat), `.htacce
 Storybook doet geen verzoeken naar derden en stuurt geen telemetrie (zie `.storybook/main.ts`).
 Alles wat de pagina's laden, staat in de build zelf.
 
+### De controle vanaf de host
+
+mijn.host stuurt een runner van GitHub soms de wachtpagina "One moment, please..." in plaats van onze site.
+Dat is een controle van Imunify360 WebShield tegen bots, en mijn.host kan haar niet uitzetten.
+Beide controles vragen eerst vanaf de runner, met dezelfde eisen en even lang als hierboven.
+Slaagt dat, dan gaat er geen aanvraag via de host.
+
+- **Wanneer vanaf de host:** pas als de tijd om is en het laatste antwoord de wachtpagina is: HTML met de titel "One moment, please...".
+  Bij `/mcp` ook als het laatste antwoord geen `200` is en een `GET` op `https://ds.heerenveen.org/index.json` vanaf dezelfde runner de wachtpagina geeft.
+  Krijgt een latere poging geen antwoord, dan blijft het antwoord daarvoor het laatste.
+  Elk ander fout antwoord, en geen enkel antwoord, maakt de run rood.
+- **Hoe:** de controle vraagt met `curl` over SSH hetzelfde `https`-adres, met dezelfde eisen en voor `/mcp` dezelfde aanroepen.
+  Ze controleert het certificaat, volgt geen doorverwijzing en heeft opnieuw dezelfde tijd.
+  De eerste aanvraag die de app bereikt, moet haar namelijk nog starten.
+  De code staat in `apps/design-system-mcp/scripts/from-host.js`.
+- **Niet langs de beveiliging:** de controles sturen geen User-Agent van een browser en voeren het script van de pagina niet uit.
+  Ze starten ook niet vanzelf opnieuw om een andere runner te krijgen.
+- **Slaagt dat:** de stap slaagt, en de run toont de waarschuwing "Checked from the host only".
+  Ze zegt dat de runner de wachtpagina kreeg en dat niemand dat adres van buiten heeft gecontroleerd.
+  Het log toont wat de runner kreeg (status, `content-type`, `server`), de tijd in UTC en het IP-adres van de runner.
+  Bij `/mcp` is dat het antwoord op zijn `POST`.
+- **Mislukt dat, of lukt SSH niet:** de stap is rood, en het log zegt waarom.
+
+Wat je na een waarschuwing zelf nakijkt, op je eigen computer:
+
+- Bij _Check ds.heerenveen.org_: de opdrachten met `index.json` en `manifests/components.json` onder _Controleren_.
+- Bij _Check ds.heerenveen.org/mcp_: de `initialize` onder _Controleren_.
+
+Zo weet je dat de adressen ook van buiten bereikbaar zijn, bijvoorbeeld via de DNS en de firewall.
+
 ## De MCP-server
 
 `apps/design-system-mcp` is een kleine Node.js-app rond `@storybook/mcp`, de losse MCP-server van Storybook (een bibliotheek, geen server).
@@ -83,6 +113,13 @@ claude mcp add --transport http ds https://ds.heerenveen.org/mcp/
 ```
 
 Agents in deze repository gebruiken de lokale server van Storybook (zie `AGENTS.md`); die heeft ook de gereedschappen om te ontwikkelen en te testen, en toont de worktree waarin hij draait.
+
+**Een beperking voor agents in datacenters:** AI-agents die in een datacenter draaien, kunnen door de beveiliging van mijn.host geweigerd worden, op <https://ds.heerenveen.org> en op de MCP-server.
+Ze krijgen dan de wachtpagina "One moment, please..." of een andere weigering.
+mijn.host kan op gedeelde hosting niemand toelaten.
+Voor de website hebben we dit bij runners van GitHub gezien; voor `/mcp` hebben we het nog niet gemeten.
+Faalt de controle van `/mcp` vanaf de runner, dan toont het log wat de runner op zijn `POST` kreeg.
+Agents in deze repository houden hun lokale Storybook.
 
 - **Openbaar en alleen-lezen:** geen login, geen cookies, geen telemetrie en geen verzoeken naar derden.
   De app leest alleen bestanden onder `manifests/` van de document root, en alleen `.json`.
@@ -214,6 +251,7 @@ Een agent heeft daar geen toegang.
   Het zijn de iconen van Storybook, in het roze van Storybook, en `index.html` en `iframe.html` verwijzen ernaar.
   Safari toont het roze vlak met het schild in de favorieten.
 - In de run van de workflow staat bij _Check ds.heerenveen.org_ twee keer "is the file of this build".
+  Kreeg de runner de wachtpagina, dan staat er per bestand "From the host, … passes." met een waarschuwing.
 - Een samenvoeging die alleen `apps/site` of `docs/` wijzigt, start de workflow niet: onder _Actions → Storybook_ staat er geen nieuwe run.
 - Controleer in de ontwikkelaarstools van je browser, onder Network, dat de pagina's alleen verzoeken doen naar `ds.heerenveen.org`.
 - In de run van de workflow slaagt de stap _Check ds.heerenveen.org/mcp_ en zegt "docs-list names all … components of the build".
@@ -246,18 +284,14 @@ Een agent heeft daar geen toegang.
   Dit is de wachtpagina.
   Iets vóór de webserver van mijn.host stuurt haar: op 29 november 2026 kwam ze met status `200` en `server: openresty/1.31.1.1`, terwijl de host normaal als `LiteSpeed` antwoordt.
   De pagina laadt zichzelf na 5 seconden opnieuw, en een script komt er niet voorbij.
-  Een vermoeden, niet bewezen: het is de wachtpagina van Imunify360, de beveiliging die vaak bij hosting met CloudLinux hoort.
-  De controle probeert er niet voorbij te komen en blijft rood.
-  - De bestanden staan dan meestal wel op de host, want beide kopieën lukten voordat de controle begon.
+  Volgens mijn.host komt ze van Imunify360 WebShield, en op gedeelde hosting kan mijn.host haar niet uitzetten.
+  De controle probeert er niet voorbij te komen.
+  Ze vraagt dan vanaf de host (zie _De controle vanaf de host_): slaagt dat, dan is de stap groen met een waarschuwing.
+  - Is de stap toch rood, dan zegt het log bij "From the host" waarom.
+    Lukte SSH niet, start dan _Actions → Storybook → Run workflow_ op `main`.
+  - Gaf de host zelf een fout antwoord, kijk dan verder zoals bij de rode controle hieronder.
+  - De bestanden staan meestal wel op de host, want beide kopieën lukten voordat de controle begon.
     Kijk het na op je eigen computer, met de opdrachten onder _Controleren_.
-  - Een nieuwe run krijgt een andere runner, met een ander IP-adres.
-    Start _Actions → Storybook → Run workflow_ op `main`.
-    Langer wachten in dezelfde run hielp tot nu toe niet.
-  - Stuur mijn.host deze gegevens uit het log van de rode run:
-    - de tijd in UTC, uit de regel "The check failed at …";
-    - het IP-adres van de runner (van een runner van GitHub, niet van een bezoeker);
-    - het adres dat de controle opvroeg, zoals `https://ds.heerenveen.org/index.json`;
-    - de status en `server` van het antwoord, en de titel van de pagina.
 
 - _Check ds.heerenveen.org_ is rood: de kopie lukte, maar het adres geeft niet de bestanden van deze build.
   Het log toont bij elke mislukte poging de reden, de status, `content-type`, `server` en het adres van een doorverwijzing.

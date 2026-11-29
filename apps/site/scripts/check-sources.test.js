@@ -19,6 +19,11 @@ const page = (title, body) => `<!DOCTYPE html><title>${title}</title>${body}`
 
 const good = { body: page('Onze bronnen', link), headers: { 'content-type': 'text/html', server: 'LiteSpeed' } }
 const other = { body: page('Even geduld', 'Een moment'), headers: good.headers }
+// What the host sent a runner on 29 November 2026, cut down to what the check looks at.
+const waitPage = {
+  body: page('One moment, please...', ''),
+  headers: { 'content-type': 'text/html', server: 'openresty/1.31.1.1' },
+}
 
 // An ssh that writes down its arguments and runs the command, its last argument, on this
 // computer.
@@ -108,6 +113,45 @@ describe('the check of the sources page on acceptance', () => {
   }
 
   const sshCalls = () => (existsSync(env.SSH_CALLS) ? readFileSync(env.SSH_CALLS, 'utf8') : '')
+  const askedTheHost = () => sshCalls().includes('curl ')
+
+  /**
+   * A host that gives the runner `outside` in turn, and the host `inside` in turn, and the last
+   * one of each from then on. Both ask with curl here, so a request is the host's once ssh got
+   * a command with curl. An answer `null` closes the connection without a word.
+   */
+  async function twoSides(outside, inside) {
+    const asked = { inside: 0, outside: 0 }
+    const server = createServer((request, response) => {
+      const side = askedTheHost() ? 'inside' : 'outside'
+      const answers = side === 'inside' ? inside : outside
+      const answer = answers[Math.min(asked[side]++, answers.length - 1)]
+
+      if (answer === null) {
+        request.socket.destroy()
+
+        return
+      }
+
+      const { body = '', headers = {}, status = 200 } = answer
+
+      response.writeHead(status, headers)
+      response.end(body)
+    })
+
+    servers.push(server)
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+
+    return { asked, url: `http://127.0.0.1:${server.address().port}/bronnen` }
+  }
+
+  /** Runs the script as the workflow does, with one attempt on each side. */
+  const runScript = (url) =>
+    new Promise((resolve) => {
+      execFile(process.execPath, [script, url, '0'], { env: { ...env, GITHUB_ACTIONS: 'true' } }, (error, stdout) =>
+        resolve({ code: error?.code ?? 0, stdout }),
+      )
+    })
 
   describe('what it requires', () => {
     it('passes on a 200 with the real source, and asks the host nothing', async () => {
@@ -265,7 +309,7 @@ describe('the check of the sources page on acceptance', () => {
       ].join('\n')
 
       assert.equal(calls.split(options).length - 1, 2, calls)
-      assert.ok(calls.includes(`curl --silent --show-error --max-time 10 --include '${url}'\n`), calls)
+      assert.ok(calls.includes(`curl --disable --silent --show-error --max-time 10 --include '${url}'\n`), calls)
       assert.ok(workflow.includes('~/.ssh/acceptance_key'))
     })
   })
@@ -301,13 +345,10 @@ describe('the check of the sources page on acceptance', () => {
 
     it('leaves the run red, with an annotation, when only the host passes', async () => {
       const { url } = await host(other, good)
-      const { code, stdout } = await new Promise((resolve) => {
-        execFile(process.execPath, [script, url, '0'], { env: { ...env, GITHUB_ACTIONS: 'true' } }, (error, stdout) =>
-          resolve({ code: error?.code ?? 0, stdout }),
-        )
-      })
+      const { code, stdout } = await runScript(url)
 
       assert.equal(code, 1)
+      assert.ok(!stdout.includes('::warning'), stdout)
       assert.ok(stdout.includes(`From the host, ${url} passes`), stdout)
       assert.ok(stdout.includes(`::error title=Acceptance check failed::${url} does not answer 200`), stdout)
     })
@@ -363,6 +404,165 @@ esac
       const { output } = await check(url)
 
       assert.ok(output.includes('No request from the host: SSH_HOST or SSH_USER is not set.'))
+      assert.equal(sshCalls(), '')
+    })
+  })
+
+  describe('behind the wait page', () => {
+    /** Runs the check as on GitHub, without the pause of the workflow between attempts. */
+    const onGitHub = (url) => check(url, { env: { ...env, GITHUB_ACTIONS: 'true' } })
+
+    it('passes when the page passes from the host, with a warning and what the runner got', async () => {
+      const { asked, url } = await twoSides([waitPage], [good])
+      const before = Date.now()
+      const { code, stdout } = await runScript(url)
+      const time = /The check failed at (\S+Z) \(UTC\)\./.exec(stdout)?.[1]
+
+      assert.equal(code, 0, stdout)
+      assert.deepEqual(asked, { inside: 1, outside: 1 })
+      assert.ok(
+        stdout.includes(`The last answer of ${url}: status 200, content-type: text/html, server: openresty/1.31.1.1.`),
+        stdout,
+      )
+      assert.ok(Date.parse(time) >= before && Date.parse(time) <= Date.now(), stdout)
+      assert.ok(stdout.includes('The runner reaches the host over SSH from the address 203.0.113.7.'), stdout)
+      assert.ok(stdout.includes(`From the host, ${url} passes.`), stdout)
+      assert.match(
+        stdout,
+        /^::warning title=Checked from the host only::The runner got the wait page of the host, so \S+ was not checked from outside\..*docs\/acceptatieomgeving\.md\.$/m,
+      )
+      assert.ok(!stdout.includes('::error'), stdout)
+    })
+
+    it('asks the host with the curl of the runner, over SSH', async () => {
+      const { url } = await twoSides([waitPage], [good])
+
+      await check(url)
+
+      assert.ok(sshCalls().includes(`curl --disable --silent --show-error --max-time 10 --include '${url}'\n`))
+    })
+
+    for (const [name, answer, reason] of [
+      ['another page', other, 'there is no link to https://www.lc.nl.'],
+      ['a test source', { ...good, body: `${link} Testkrant` }, 'the test source Testkrant is on the page.'],
+      ['another status', { ...good, status: 503 }, 'the status is not 200.'],
+      ['the wait page too', waitPage, 'there is no link to https://www.lc.nl.'],
+      ['no answer', null, 'there is no answer (ssh: exit code '],
+    ]) {
+      it(`fails when the host gets ${name}, and says why`, async () => {
+        const { url } = await twoSides([waitPage], [answer])
+        const { output, passed } = await onGitHub(url)
+
+        assert.equal(passed, false, output)
+        assert.ok(output.includes(`From the host, ${url} does not pass yet: ${reason}`), output)
+        assert.match(
+          output,
+          /^::error title=Acceptance check failed::.*wait page.*The check from the host failed too\./m,
+        )
+        assert.ok(!output.includes('::warning'), output)
+      })
+    }
+
+    it('follows no redirect from the host', async () => {
+      const target = await host(good)
+      const { url } = await twoSides([waitPage], [{ headers: { location: target.url }, status: 301 }])
+      const { passed } = await check(url)
+
+      assert.equal(passed, false)
+      assert.deepEqual(target.asked, [])
+    })
+
+    it('fails when curl on the host ends badly, also after a page that would pass', async () => {
+      command('ssh', `for command; do :; done\nsh -c "$command"; exit 1\n`)
+
+      // This ssh writes down no calls, so this host answers by the order of the requests: the
+      // second one is the first from the host.
+      const { url } = await host(waitPage, good)
+      const { output, passed } = await check(url)
+
+      assert.equal(passed, false)
+      assert.ok(output.includes('curl or ssh failed'), output)
+    })
+
+    it('shows the page that the host got, when it does not pass', async () => {
+      const { url } = await twoSides([waitPage], [{ ...other, body: page('Op de host', '') }])
+      const { output } = await check(url)
+
+      assert.ok(output.includes('Its title: "Op de host".'), output)
+    })
+
+    it('asks the host again, until the page passes', async () => {
+      const { asked, url } = await twoSides([waitPage], [other, other, good])
+      const { passed } = await check(url, { pause: 100, seconds: 3 })
+
+      assert.equal(passed, true)
+      assert.equal(asked.inside, 3)
+    })
+
+    it('gives the host the same time, also when it never passes', async () => {
+      const { asked, url } = await twoSides([waitPage], [other])
+      const before = Date.now()
+      const { passed } = await check(url, { pause: 100, seconds: 1 })
+
+      assert.equal(passed, false)
+      assert.ok(Date.now() - before >= 2000)
+      assert.ok(asked.inside > 1, `${asked.inside}`)
+    })
+
+    it('goes to the host when the wait page was the last answer, and no answer came after it', async () => {
+      const { url } = await twoSides([waitPage, null], [good])
+      const { passed } = await check(url, { pause: 100, seconds: 1 })
+
+      assert.equal(passed, true)
+      assert.ok(askedTheHost())
+    })
+
+    it('stays red when another answer came after the wait page', async () => {
+      const { url } = await twoSides([waitPage, other], [good])
+      const { output, passed } = await check(url, { pause: 100, seconds: 1 })
+
+      assert.equal(passed, false)
+      assert.ok(output.includes('The check stays red'), output)
+    })
+
+    for (const [name, answer] of [
+      ['another status', { ...good, status: 503 }],
+      ['a redirect', { headers: { location: '/elders' }, status: 302 }],
+      ['no answer', null],
+    ]) {
+      it(`does not pass on ${name}, even when the page passes from the host`, async () => {
+        const { url } = await twoSides([answer], [good])
+        const { output, passed } = await onGitHub(url)
+
+        assert.equal(passed, false, output)
+        assert.ok(!output.includes('::warning'), output)
+      })
+    }
+
+    it('fails when SSH fails, and says why', async () => {
+      command('ssh', `echo '${account}@host.example: Network is unreachable' >&2; exit 255\n`)
+
+      const { url } = await host(waitPage)
+      const { output, passed } = await check(url)
+
+      assert.equal(passed, false)
+      assert.ok(
+        output.includes(
+          `From the host, ${url} does not pass yet: there is no answer (ssh: exit code 255, …@host.example: Network is unreachable).`,
+        ),
+        output,
+      )
+      assert.ok(!output.includes(account))
+    })
+
+    it('fails without the name of the account, because it can not ask the host', async () => {
+      delete env.SSH_USER
+
+      const { url } = await host(waitPage)
+      const { output, passed } = await check(url)
+
+      assert.equal(passed, false)
+      assert.ok(output.includes('No check from the host: SSH_HOST or SSH_USER is not set.'), output)
       assert.equal(sshCalls(), '')
     })
   })

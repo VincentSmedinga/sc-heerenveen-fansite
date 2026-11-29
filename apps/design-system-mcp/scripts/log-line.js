@@ -29,8 +29,7 @@ export function describeAnswer({ contentType, location, server, status }, user) 
 
 /** Returns an `::error` command that marks the run, with `message` as text only. */
 export function errorAnnotation(title, message) {
-  // `%` starts a code in the message of a command, such as %0A for a newline.
-  return `::error title=${title}::${logLine(message).replaceAll('%', '%25')}`
+  return annotation('error', title, message)
 }
 
 /** Returns the start of a body, short and redacted, with the length of the whole body. */
@@ -70,4 +69,14 @@ export function shorten(text, length, user) {
   const clean = redact(text, user)
 
   return logLine(clean.length > length ? `${clean.slice(0, length)}…` : clean)
+}
+
+/** Returns a `::warning` command that marks the run, with `message` as text only. */
+export function warningAnnotation(title, message) {
+  return annotation('warning', title, message)
+}
+
+function annotation(kind, title, message) {
+  // `%` starts a code in the message of a command, such as %0A for a newline.
+  return `::${kind} title=${title}::${logLine(message).replaceAll('%', '%25')}`
 }

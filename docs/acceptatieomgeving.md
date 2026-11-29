@@ -29,6 +29,7 @@ De workflow [`acceptance.yml`](../.github/workflows/acceptance.yml) doet bij elk
    Zo geeft een migratie die op de host mislukt, een rode run.
    Hij vraagt de pagina met `curl` op, volgt geen doorverwijzing en wacht per aanvraag hoogstens 10 seconden.
    Na een mislukte aanvraag wacht hij 5 seconden (`apps/site/scripts/check-sources.js`).
+   Krijgt de runner de wachtpagina van de host tegen bots, dan controleert hij vanaf de host (zie _Een waarschuwing bij `/bronnen`_).
    _Een rode controle van `/bronnen`_ zegt wat een rode run toont.
 
 Op de server bouwen we niets.
@@ -665,6 +666,7 @@ Zo kan niemand nagaan wie een account heeft.
 - De site start niet: kijk in het logboek van de app (_Setup Node.js App_ of het bestand `stderr.log` in de map van de app).
   Een ontbrekende of verkeerde `SITE_ENV`, `DATABASE_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` of `MAIL_FROM` staat daar met naam bij.
 - De workflow is rood bij _Check the sources page on acceptance_: kijk eerst wat de run toont (zie _Een rode controle van `/bronnen`_ hieronder).
+- De run is groen met de waarschuwing "Checked from the host only": zie _Een waarschuwing bij `/bronnen`_ hieronder.
 - `/bronnen` toont "Er ging iets mis": de database is niet klaar.
   Het logboek van de app heeft dan een regel die begint met `Could not bring the database up to date`, met de reden erachter:
 
@@ -732,12 +734,13 @@ Het log is openbaar: de naam van het account op de host en cookies staan er niet
 
    Daarachter staan de status, `content-type`, `server` en bij een doorverwijzing het adres.
 
-2. **Als de stap faalt:** de tijd in UTC.
+2. **Als de controle vanaf de runner faalt:** de tijd in UTC.
    Van het laatste antwoord staan er ook de titel van de pagina, de lengte en de eerste 500 tekens.
 3. **Het adres van de runner:** het IP-adres waarmee de runner over SSH op de host binnenkomt.
    De aanvraag aan de site kan van een ander adres komen.
 4. **Vanaf de host** (`From the host`): de run vraagt `/bronnen` ook over SSH vanaf de host op, met dezelfde eisen en gegevens.
-   De run blijft rood, ook als deze aanvraag slaagt.
+   Na een andere fout dan de wachtpagina is dat één aanvraag, en de run blijft rood, ook als ze slaagt.
+   Bij de wachtpagina beslist deze controle (zie _Een waarschuwing bij `/bronnen`_).
    Lukt de aanvraag niet, dan staat de reden erbij, bijvoorbeeld `curl: command not found`.
 
 Wat je doet:
@@ -748,6 +751,7 @@ Wat je doet:
 | Vanaf de host onze pagina, maar de runner kreeg een andere | De host stuurt de runner iets anders. Stuur mijn.host de gegevens hieronder.                             |
 | Ook vanaf de host niet onze pagina                         | Kijk of de app draait: het logboek van de app, en <https://acc.sc.heerenveen.org/bronnen> in je browser. |
 | Geen antwoord                                              | Kijk in je browser of de site bereikbaar is. Is hij dat, stuur mijn.host dan de gegevens hieronder.      |
+| De wachtpagina, en vanaf de host mislukt SSH               | Start de run opnieuw met _Re-run failed jobs_.                                                           |
 
 Aan mijn.host stuur je deze gegevens uit het log van de run:
 
@@ -756,6 +760,28 @@ Aan mijn.host stuur je deze gegevens uit het log van de run:
 - de pagina: de status, `content-type`, `server`, de titel, de lengte en het begin van de inhoud.
 
 Vraag of de beveiliging van de server aanvragen van GitHub een andere pagina stuurt.
+Naar de wachtpagina hoef je niet meer te vragen: mijn.host kan die niet uitzetten.
+
+### Een waarschuwing bij `/bronnen`
+
+mijn.host stuurt een runner van GitHub soms de wachtpagina "One moment, please..." in plaats van onze site.
+Dat is een controle van Imunify360 WebShield tegen bots, en mijn.host kan haar niet uitzetten.
+De controle probeert er niet voorbij te komen: ze stuurt geen User-Agent van een browser en voert het script van de pagina niet uit.
+
+- **Wanneer vanaf de host:** pas als de minuut om is en het laatste antwoord de wachtpagina is.
+  Krijgt een latere poging geen antwoord, dan blijft het antwoord daarvoor het laatste.
+  Elk ander fout antwoord, en geen enkel antwoord, maakt de run rood.
+  Bij de wachtpagina vraagt ze `https://acc.sc.heerenveen.org/bronnen` met `curl` over SSH vanaf de host, met dezelfde eisen.
+  Ze controleert het certificaat, volgt geen doorverwijzing en heeft opnieuw een minuut.
+- **Slaagt dat:** de stap slaagt, en de run toont de waarschuwing "Checked from the host only".
+  Ze zegt dat de runner de wachtpagina kreeg en dat niemand de site van buiten heeft gecontroleerd.
+  Het log toont wat de runner kreeg, de tijd in UTC en het IP-adres van de runner.
+- **Mislukt dat, of lukt SSH niet:** de stap is rood, en het log zegt waarom.
+
+Wat je na een waarschuwing zelf nakijkt:
+open <https://acc.sc.heerenveen.org/bronnen> in je browser.
+Je ziet "Onze bronnen" met de echte bronnen, zonder Testkrant.
+Zo weet je dat de site ook van buiten bereikbaar is, bijvoorbeeld via de DNS en de firewall.
 
 ## Bezoekers tellen
 

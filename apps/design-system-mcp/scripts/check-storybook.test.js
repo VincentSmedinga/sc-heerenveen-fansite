@@ -261,13 +261,13 @@ describe('the check of Storybook on the host', () => {
   })
 
   it('logs the time and the address of this runner after it failed', async () => {
-    const site = await host({ '/index.json': waitAnswer })
+    const site = await host({ '/index.json': htmlAnswer })
     const { output } = await run(site)
 
     expect(output).toMatch(/^The check failed at \S+Z \(UTC\)\.$/m)
     expect(output).toContain(`The runner reaches the host over SSH from the address ${runnerAddress}.`)
     expect(ssh.calls()).toContain(`${ssh.env.HOME}/.ssh/designsystem_key\n`)
-    // It asks the host for the address only, never for the page.
+    // It asks the host for the address only, never for the file.
     expect(ssh.calls()).not.toContain('curl')
   })
 
@@ -333,6 +333,215 @@ describe('the check of Storybook on the host', () => {
     // It still shows what the host sent.
     expect(output).toContain('add-mask')
     expect(output).toContain('/home/…/public_html')
+  })
+})
+
+describe('the check of Storybook behind the wait page', () => {
+  const servers = []
+  let build
+  let ssh
+
+  beforeEach(() => {
+    build = mkdtempSync(path.join(os.tmpdir(), 'storybook-build-'))
+    mkdirSync(path.join(build, 'manifests'))
+    writeFileSync(path.join(build, 'index.json'), JSON.stringify(index))
+    writeFileSync(path.join(build, 'manifests/components.json'), JSON.stringify(components))
+    ssh = fakeSsh()
+  })
+
+  afterEach(async () => {
+    rmSync(build, { force: true, recursive: true })
+    ssh.remove()
+    await Promise.all(
+      servers.splice(0).map((server) => {
+        server.closeAllConnections()
+
+        return new Promise((resolve) => server.close(resolve))
+      }),
+    )
+  })
+
+  const rightFile = (url) => right(url === '/index.json' ? index : components)
+
+  /**
+   * A host that gives the runner `outside` and curl, which only the host asks with, `inside`.
+   * Both get the request and how many came before it from their side. An answer `null` closes
+   * the connection without a word.
+   */
+  async function twoSides({ inside = rightFile, outside = () => waitAnswer } = {}) {
+    const asked = { inside: [], outside: [] }
+    const server = createServer((request, response) => {
+      const fromHost = request.headers['user-agent'].startsWith('curl/')
+      const side = fromHost ? asked.inside : asked.outside
+      const answer = (fromHost ? inside : outside)(request.url, side.length)
+
+      side.push(request.url)
+
+      if (answer === null) {
+        request.socket.destroy()
+
+        return
+      }
+
+      response.writeHead(answer.status ?? 200, answer.headers)
+      response.end(answer.body)
+    })
+
+    servers.push(server)
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+
+    return { asked, site: `http://127.0.0.1:${server.address().port}` }
+  }
+
+  async function check(site, options) {
+    const lines = []
+    const passed = await checkStorybook(site, build, {
+      env: { ...ssh.env, GITHUB_ACTIONS: 'true' },
+      log: (line) => lines.push(line),
+      pause: 0,
+      ...options,
+    })
+
+    return { lines, output: lines.join('\n'), passed }
+  }
+
+  const annotations = (lines) => lines.filter((line) => line.startsWith('::'))
+
+  it('passes when both files pass from the host, with a warning for each', async () => {
+    const { asked, site } = await twoSides()
+    const { lines, output, passed } = await check(site)
+
+    expect(passed).toBe(true)
+    // The runner asks for each file first, also for the second one.
+    expect(asked).toEqual({
+      inside: ['/index.json', '/manifests/components.json'],
+      outside: ['/index.json', '/manifests/components.json'],
+    })
+    expect(annotations(lines)).toEqual(
+      ['index.json', 'manifests/components.json'].map((file) =>
+        expect.stringMatching(
+          new RegExp(
+            `^::warning title=Checked from the host only::The runner got the wait page of the host, so ${site}/${file} was not checked from outside\\..*docs/designsysteem-publiceren\\.md\\.$`,
+          ),
+        ),
+      ),
+    )
+    expect(output).toContain(
+      `The last answer of ${site}/index.json: status 200, content-type: text/html, server: openresty/1.31.1.1.`,
+    )
+    expect(output).toMatch(/^The check failed at \S+Z \(UTC\)\.$/m)
+    expect(output).toContain(`The runner reaches the host over SSH from the address ${runnerAddress}.`)
+    expect(output).toContain(`From the host, ${site}/index.json passes.`)
+  })
+
+  it('asks the host with curl, for the file as it is', async () => {
+    const { site } = await twoSides()
+
+    await check(site)
+
+    expect(ssh.calls()).toContain(
+      `curl --disable --silent --show-error --max-time 10 --include --header 'accept-encoding: identity' '${site}/index.json'\n`,
+    )
+    expect(ssh.calls()).toContain(`${ssh.env.HOME}/.ssh/${designSystemKey}\n`)
+  })
+
+  it.each([
+    ['another file', right({ ...index, v: 4 }), 'the JSON differs from the file of the build. The answer: status 200'],
+    ['another page', htmlAnswer, 'the body is not JSON. The answer: status 200'],
+    ['another status', { ...right(index), status: 503 }, 'the status is not 200. The answer: status 503'],
+    ['a redirect', { headers: { location: '/x' }, status: 301 }, 'the status is not 200. The answer: status 301'],
+    ['the wait page too', waitAnswer, `${blocked}. The answer: status 200`],
+    ['no answer', null, 'there is no answer (ssh: exit code'],
+  ])('fails when the host gets %s, and says why', async (_name, answer, reason) => {
+    const { asked, site } = await twoSides({ inside: () => answer })
+    const { lines, output, passed } = await check(site)
+
+    expect(passed).toBe(false)
+    expect(output).toContain(`From the host, ${site}/index.json does not pass yet: ${reason}`)
+    expect(annotations(lines)).toEqual([
+      expect.stringMatching(/^::error title=Storybook check failed::.*wait page.*The check from the host failed too\./),
+    ])
+    expect(asked.outside).toEqual(['/index.json'])
+  })
+
+  it('fails when only the second file fails from the host', async () => {
+    const { site } = await twoSides({ inside: (url) => (url === '/index.json' ? right(index) : htmlAnswer) })
+    const { lines, passed } = await check(site)
+
+    expect(passed).toBe(false)
+    expect(annotations(lines).at(-1)).toContain('::error title=Storybook check failed::')
+  })
+
+  it('asks the host again, until the file passes', async () => {
+    const { asked, site } = await twoSides({
+      inside: (url, before) => (before < 2 ? htmlAnswer : rightFile(url)),
+    })
+    const { passed } = await check(site, { pause: 100, seconds: 3 })
+
+    expect(passed).toBe(true)
+    expect(asked.inside.filter((url) => url === '/index.json')).toHaveLength(3)
+  }, 20_000)
+
+  it('goes to the host when the wait page was the last answer, and no answer came after it', async () => {
+    const { site } = await twoSides({ outside: (_url, before) => (before === 0 ? waitAnswer : null) })
+    // Each file gets its first request answered, or none: only the first file can pass.
+    const { output } = await check(site, { pause: 100, seconds: 1 })
+
+    expect(output).toContain(`From the host, ${site}/index.json passes.`)
+  })
+
+  it('stays red when another answer came after the wait page', async () => {
+    const { asked, site } = await twoSides({ outside: (_url, before) => (before === 0 ? waitAnswer : htmlAnswer) })
+    const { passed } = await check(site, { pause: 100, seconds: 1 })
+
+    expect(passed).toBe(false)
+    expect(asked.inside).toEqual([])
+  })
+
+  it.each([
+    ['another page', htmlAnswer],
+    ['another status', { ...right(index), status: 503 }],
+    ['a redirect', { headers: { location: '/x' }, status: 301 }],
+    ['no answer', null],
+  ])('does not ask the host after %s, even when the file passes there', async (_name, answer) => {
+    const { asked, site } = await twoSides({ outside: () => answer })
+    const { lines, passed } = await check(site)
+
+    expect(passed).toBe(false)
+    expect(asked.inside).toEqual([])
+    expect(annotations(lines)).toEqual([expect.not.stringContaining('host failed')])
+  })
+
+  it('fails when SSH fails, and says why', async () => {
+    ssh.remove()
+    ssh = fakeSsh({ lines: "echo 'ssh: connect to host: Network is unreachable' >&2\nexit 255\n" })
+
+    const { site } = await twoSides()
+    const { output, passed } = await check(site)
+
+    expect(passed).toBe(false)
+    expect(output).toContain(
+      `From the host, ${site}/index.json does not pass yet: there is no answer (ssh: exit code 255, ssh: connect to host: Network is unreachable).`,
+    )
+  })
+
+  it('fails when curl on the host ends badly, also after the right file', async () => {
+    ssh.remove()
+    ssh = fakeSsh({ lines: 'for command; do :; done\nsh -c "$command"; exit 1\n' })
+
+    const { site } = await twoSides()
+    const { passed } = await check(site)
+
+    expect(passed).toBe(false)
+  })
+
+  it('exits with 0 as the workflow runs it', async () => {
+    const { site } = await twoSides()
+    const { stdout } = await promisify(execFile)(process.execPath, [script, site, build, '0'], {
+      env: { ...process.env, ...ssh.env, GITHUB_ACTIONS: 'true' },
+    })
+
+    expect(stdout).toContain('::warning title=Checked from the host only::')
   })
 })
 

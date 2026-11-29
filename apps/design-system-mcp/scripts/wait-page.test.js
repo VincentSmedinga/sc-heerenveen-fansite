@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isWaitPage } from './wait-page.js'
+import { isWaitPage, isWaitPageAnswer } from './wait-page.js'
 
 const page = '<!DOCTYPE html><html><head><title>One moment, please...</title></head></html>'
 
@@ -21,5 +21,19 @@ describe('the wait page of the host', () => {
     ['an answer without a content type', null, page],
   ])('is not %s', (_name, contentType, body) => {
     expect(isWaitPage(contentType, body)).toBe(false)
+  })
+})
+
+describe('an answer that is the wait page', () => {
+  it('has the title in its body and HTML as its content type', () => {
+    expect(isWaitPageAnswer({ body: page, contentType: 'text/html', status: 503 })).toBe(true)
+  })
+
+  it.each([
+    ['no answer', undefined],
+    ['an answer whose body did not arrive', { contentType: 'text/html', status: 200 }],
+    ['another page', { body: '<title>Site</title>', contentType: 'text/html', status: 200 }],
+  ])('is not %s', (_name, answer) => {
+    expect(isWaitPageAnswer(answer)).toBe(false)
   })
 })

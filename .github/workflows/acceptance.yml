@@ -140,6 +140,12 @@ jobs:
       # migration that fails turns this run red. The host starts the app on the first request after the restart, so the
       # check asks with curl for a minute. A red check logs what the host answered, and then asks for the page from the
       # host over SSH too. That only reports: the run stays red.
+      #
+      # The one exception is the wait page of the host against bots, "One moment, please...". When that is the last
+      # answer the runner got, the check asks from the host over SSH, with curl, the same requirements and a minute
+      # again. If that passes, the step passes with the warning "Checked from the host only": nobody checked the site
+      # from outside, so open the page in your browser. If it fails, or SSH does, the step is red. Nothing gets past the
+      # wait page.
       - name: Check the sources page on acceptance
         if: steps.secrets.outputs.ready == 'true'
         env:
