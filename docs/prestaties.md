@@ -231,7 +231,7 @@ Wat je dan doet:
 De run doet niets om langs de beveiliging te komen.
 Hij verbergt niet dat hij een bestuurde browser is, verandert de User-Agent niet, wacht de controle niet uit en meet niet opnieuw om er voorbij te komen.
 
-Stuurt de host de wachtpagina met een andere status dan `200`, dan bewaart Lighthouse de HTML niet.
+Stuurt de host de wachtpagina met een foutstatus (400 of hoger), zoals `503`, dan bewaart Lighthouse de HTML niet.
 De run meldt dan alleen dat de meting faalde, na twee nieuwe pogingen, en bewaart ook geen `lighthouse-metrics`.
 
 ## Waar de antwoordtijd zit (#799)

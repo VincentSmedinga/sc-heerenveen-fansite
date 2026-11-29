@@ -328,7 +328,7 @@ export function waitPageSummaryOf({ address, blocked }) {
     '## Lighthouse',
     '',
     `**${waitPageSentence}.**`,
-    `Deze run heeft ${address} niet gemeten en bewaart geen cijfers.`,
+    `Deze run bewaart geen cijfers van ${address}.`,
     'Wat je dan doet, staat in `docs/prestaties.md`, onder _Als de host zijn wachtpagina stuurt_.',
     '',
     '| Pagina | Apparaat | Tijd (UTC) |',
