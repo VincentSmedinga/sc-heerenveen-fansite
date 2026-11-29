@@ -107,7 +107,9 @@ const drawings: Record<MatchEventIconKind, ReactNode> = {
 /**
  * The icon of an event in a match: a goal, an own goal, a yellow, red or yellow-red card, a
  * substitution (or only the player who comes on or goes off), and a penalty that was missed or
- * saved. Every kind has a shape of its own, so colour is never the only difference; the
+ * saved. Most kinds have a shape of their own. Two pairs differ only in colour: the yellow
+ * and the red card, and the goal and the own goal, which is the same ball with its lines in the
+ * colour of a loss. There only the word beside the icon tells them apart without colour. The
  * colours come from tokens and keep their contrast in light and dark. The icon does not carry
  * the word of the event: the page writes "Gele kaart" beside it, so the icon is hidden from
  * assistive technology. Give it a `label` where no text stands beside it, and it becomes an

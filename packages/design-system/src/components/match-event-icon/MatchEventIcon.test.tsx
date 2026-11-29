@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import { contrast, role } from '../../tokens/colourRoles'
 import { TableColumnIcon } from '../table-column-icon/TableColumnIcon'
-import { MatchEventIcon, matchEventIconKinds } from './MatchEventIcon'
+import { MatchEventIcon, type MatchEventIconKind, matchEventIconKinds } from './MatchEventIcon'
 
 // The CSS is read as text: jsdom doesn't apply rules in a cascade layer.
 const css = readFileSync(join(import.meta.dirname, 'match-event-icon.css'), 'utf8').replaceAll(/\/\*[\s\S]*?\*\//gu, '')
@@ -24,13 +24,15 @@ describe('MatchEventIcon', () => {
     expect(icon?.outerHTML).not.toMatch(/(href|src)=|https?:|url\((?!#)/u)
   })
 
-  it('gives every kind a drawing of its own, so colour is never the only difference', () => {
-    // The ids of the clips differ, so they are left out.
-    const drawings = matchEventIconKinds.map((kind) =>
-      draw(<MatchEventIcon kind={kind} />)?.innerHTML.replaceAll(/id="[^"]*"|url\(#[^)]*\)/gu, ''),
-    )
+  it('gives every kind a shape of its own, but one to both cards and one to both goals', () => {
+    // The classes and the ids of the clips are left out, so only the shapes count.
+    const shapes = (kind: MatchEventIconKind) =>
+      draw(<MatchEventIcon kind={kind} />)?.innerHTML.replaceAll(/(class|id|clip-path)="[^"]*"/gu, '')
+    const others = matchEventIconKinds.filter((kind) => kind !== 'own-goal' && kind !== 'red-card')
 
-    expect(new Set(drawings).size).toBe(matchEventIconKinds.length)
+    expect(new Set(others.map(shapes)).size).toBe(others.length)
+    expect(shapes('own-goal')).toBe(shapes('goal'))
+    expect(shapes('red-card')).toBe(shapes('yellow-card'))
   })
 
   it('names the icon with a label, as an image', () => {

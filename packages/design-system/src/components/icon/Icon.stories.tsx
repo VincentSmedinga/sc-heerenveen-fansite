@@ -9,7 +9,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'De pictogrammen van het designsysteem: lijntekeningen met ronde uiteinden en hoeken, als SVG in de code. Er komt niets van buiten bij en er is geen pictogrammenbibliotheek.',
+          'De pictogrammen van het designsysteem: lijntekeningen met ronde uiteinden en hoeken, als SVG in de code. Alleen de voetbal heeft ook gevulde vlakken. Er komt niets van buiten bij en er is geen pictogrammenbibliotheek.',
           'Je zet een pictogram niet zelf op een pagina: een `Link`, een `Button`, een `IconButton`, een `SegmentedControl`, een `Heading` met een anker en een `Tile` tekenen het voor je.',
           'Bij een link staat het pictogram achter de tekst, omdat het vooruit wijst, en bij een knop ervoor, omdat het zegt wat de knop doet. De zon en de maan hebben ook een gevulde tekening.',
           'Het pictogram heeft de kleur van de tekst eromheen en is verborgen voor hulpsoftware: de naam van een link of knop is zijn tekst alleen, en het pictogram is nooit de enige aanwijzing.',

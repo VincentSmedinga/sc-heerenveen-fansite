@@ -54,9 +54,10 @@ export type IconProps =
     }
 
 // The drawings share one style: a line of the same width with round ends and round corners, no
-// fill, and nothing that reaches the edge of the square they are drawn in. The filled drawing
-// of the sun and the moon is the same paths with a fill. The rays of the sun are lines without
-// an area, so the fill only shows in the disc and the crescent.
+// fill (only the football has filled pentagons), and nothing that reaches the edge of the
+// square they are drawn in. The filled drawing of the sun and the moon is the same paths with
+// a fill. The rays of the sun are lines without an area, so the fill only shows in the disc and
+// the crescent.
 const drawings: Record<IconName, ReactNode> = {
   'arrow-down': (
     <>
