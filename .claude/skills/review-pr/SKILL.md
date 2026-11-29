@@ -45,7 +45,7 @@ If it isn't the model you asked for, tell the owner.
 
 ## Post the report
 
-1. Post the report on the pull request as a comment, unchanged: with `as-claude`, as `builder-workflow` says (`/Volumes/Code/family/bin/as-claude gh pr comment <number> -R VincentSmedinga/sc-heerenveen-fansite --body-file <file>`).
+1. Post the report on the pull request as a comment, unchanged: with `as-claude`, as `builder-workflow` says (`/Volumes/Code/personal/bin/as-claude gh pr comment <number> -R VincentSmedinga/sc-heerenveen-fansite --body-file <file>`).
    It is in Dutch and has three sections: code and security, accessibility, editorial and source policy.
    Don't summarise it and don't leave a finding out.
 2. Tick the three review boxes in the description to match what the report says it checked (`gh pr edit` through `as-claude`, with the body as flowing paragraphs).
