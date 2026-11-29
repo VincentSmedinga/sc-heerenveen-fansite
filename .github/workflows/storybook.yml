@@ -1,6 +1,6 @@
 # Builds Storybook and the MCP server of the design system on every pull request, and puts both on
 # https://ds.heerenveen.org from main, over SSH like acceptance.yml does: the static files in the document root, and the
-# server as a small Node.js app next to it that answers https://ds.heerenveen.org/mcp. A push to main only starts this
+# server as a small Node.js app next to it that answers https://ds.heerenveen.org/mcp/. A push to main only starts this
 # workflow when it changes something they are made of (the paths below), so a merge that only touches apps/site or docs/
 # deploys nothing. docs/designsysteem-publiceren.md says what the owner sets up on the host and in GitHub. Until the
 # secrets are there, the build still runs and the copy is skipped with a notice.
@@ -166,6 +166,22 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/designsystem_key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
+      # The two checks after the copies are scripts of the repository. They need no secret and no dependency, so they run
+      # without them. They come before the copies, so a run that can't get them copies nothing.
+      - name: Get the checks
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .nvmrc
+            apps/design-system-mcp/scripts
+
+      - if: steps.secrets.outputs.ready == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
       # --delete removes files that are gone from the build. .well-known/ holds the files that renew the certificate, and
       # .htaccess and cgi-bin/ are the host's own, so they stay. So does /mcp/, in case the host makes a folder in the
       # document root for the app that answers that address: Storybook has no file there, and the app's own folder is not
@@ -183,32 +199,13 @@ jobs:
             "$BUILD/" "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
 
       # The two files the MCP server and every link rely on. Each must answer 200 and be the file of this
-      # build. The check tries for a minute, in case the host serves an old copy for a moment.
+      # build. The check tries for a minute, in case the host serves an old copy for a moment. It follows no redirect,
+      # and when an attempt fails it logs what the host answered.
       - name: Check ds.heerenveen.org
         if: steps.secrets.outputs.ready == 'true'
         env:
           BUILD: ${{ runner.temp }}/storybook
-        run: |
-          check() {
-            local file="$1" status
-            status=$(curl --silent --max-time 10 --output "$RUNNER_TEMP/served.json" --write-out '%{http_code}' "https://ds.heerenveen.org/$file" || true)
-            [ "$status" = 200 ] \
-              && jq -S . "$RUNNER_TEMP/served.json" > "$RUNNER_TEMP/served.sorted.json" \
-              && jq -S . "$BUILD/$file" > "$RUNNER_TEMP/built.sorted.json" \
-              && cmp -s "$RUNNER_TEMP/served.sorted.json" "$RUNNER_TEMP/built.sorted.json"
-          }
-          for file in index.json manifests/components.json; do
-            deadline=$((SECONDS + 60))
-            until check "$file"; do
-              if [ "$SECONDS" -ge "$deadline" ]; then
-                echo "::error title=Storybook check failed::https://ds.heerenveen.org/$file does not answer 200 with the file of this build. See docs/designsysteem-publiceren.md."
-                exit 1
-              fi
-              echo "https://ds.heerenveen.org/$file is not the file of this build yet."
-              sleep 5
-            done
-            echo "https://ds.heerenveen.org/$file is the file of this build."
-          done
+        run: node apps/design-system-mcp/scripts/check-storybook.js https://ds.heerenveen.org "$BUILD" 60
 
       # The app lives in domains/ds.heerenveen.org/mcp, next to the document root and not in it, so this copy and the one
       # above never touch each other's files. There is no secret for it: the folder is made from DEPLOY_PATH, which
@@ -235,30 +232,15 @@ jobs:
           ssh -p 26 -i "$HOME/.ssh/designsystem_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
             "$SSH_USER@$SSH_HOST" "mkdir -p $(printf '%q' "$app_path")/tmp && touch $(printf '%q' "$app_path")/tmp/restart.txt"
 
-      # The check is a script of the repository: it asks https://ds.heerenveen.org/mcp what an agent asks, and compares the
-      # answers with the manifests of this build. It needs no secret and no dependency, so it runs without them.
-      - name: Get the check
-        if: steps.secrets.outputs.ready == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: |
-            .nvmrc
-            apps/design-system-mcp/scripts
-
-      - if: steps.secrets.outputs.ready == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-
       # initialize, the list of tools, and docs-list must answer, and docs-list must name every component of this build.
-      # The host starts the app on the first request after the restart, so the check tries for 90 seconds.
+      # The host starts the app on the first request after the restart, so the check tries for 90 seconds. It asks the
+      # address with the slash that agents use, and follows no redirect: the host often redirects the address without it.
       - id: mcp-check
         name: Check ds.heerenveen.org/mcp
         if: steps.secrets.outputs.ready == 'true'
         env:
           BUILD: ${{ runner.temp }}/storybook
-        run: node apps/design-system-mcp/scripts/check.js https://ds.heerenveen.org/mcp "$BUILD" 90
+        run: node apps/design-system-mcp/scripts/check.js https://ds.heerenveen.org/mcp/ "$BUILD" 90
 
       # Only when that check failed: shows what is on the host, because the owner can't see its hidden
       # files in the file manager. The log of a run is public, so the script of the host prints no

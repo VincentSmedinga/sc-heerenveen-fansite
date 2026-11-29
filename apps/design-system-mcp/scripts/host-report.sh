@@ -1,5 +1,5 @@
 #!/bin/sh
-# Shows what is on the host after the check of https://ds.heerenveen.org/mcp failed.
+# Shows what is on the host after the check of https://ds.heerenveen.org/mcp/ failed.
 # The workflow sends this file to the host over SSH (`sh -s -- <folder of the app> <document root>`)
 # and pipes what it prints through host-report.js, which removes the account name.
 # It only reads: ls, stat, test, grep and tail.
