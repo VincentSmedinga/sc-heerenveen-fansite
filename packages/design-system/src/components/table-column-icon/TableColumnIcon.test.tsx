@@ -88,6 +88,7 @@ describe('TableColumnIcon', () => {
   it('has fills of CanvasText or Canvas in forced colours, and keeps every line visible', () => {
     const forced = css.match(/@media \(forced-colors: active\) \{([\s\S]*)\}\s*\n\s*\.hf-table-legend-item/u)?.[1] ?? ''
 
+    expect(forced).toMatch(/\.hf-table-icon \{\s*--hf-football-colour: CanvasText;/u)
     expect(forced).toMatch(/\.hf-table-icon-win,[^{]*\{\s*fill: CanvasText;/u)
     expect(forced).toMatch(/\.hf-table-icon-stripe-white,[^{]*\{\s*fill: Canvas;/u)
     expect(forced).toMatch(/\.hf-table-icon-win-line,[^{]*\{\s*stroke: CanvasText;/u)

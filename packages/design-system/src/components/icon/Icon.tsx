@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import { Football } from '../football/Football'
+
 /** The icons of the design system, by name. */
 export const iconNames = [
   'arrow-down',
@@ -52,10 +54,11 @@ export type IconProps =
     }
 
 // The drawings share one style: a line of the same width with round ends and round corners, no
-// fill, and nothing that reaches the edge of the square they are drawn in. The filled drawing
-// of the sun and the moon is the same paths with a fill. The rays of the sun are lines without
-// an area, so the fill only shows in the disc and the crescent.
-const drawings: Record<IconName, ReactNode> = {
+// fill (only the football has filled pentagons), and nothing that reaches the edge of the
+// square they are drawn in. The filled drawing of the sun and the moon is the same paths with
+// a fill. The rays of the sun are lines without an area, so the fill only shows in the disc and
+// the crescent.
+const drawings: Record<Exclude<IconName, 'ball'>, ReactNode> = {
   'arrow-down': (
     <>
       <path d="M8 2.5v11" />
@@ -78,19 +81,6 @@ const drawings: Record<IconName, ReactNode> = {
     <>
       <path d="M8 13.5v-11" />
       <path d="M3.5 7 8 2.5 12.5 7" />
-    </>
-  ),
-  // A football from the front: the ball, the pentagon in the middle and a line from each corner
-  // of it to the edge.
-  ball: (
-    <>
-      <circle cx="8" cy="8" r="5.5" />
-      <path d="M8 6l1.9 1.38-.73 2.24H6.83L6.1 7.38Z" />
-      <path d="M8 6V2.5" />
-      <path d="M9.9 7.38l3.33-1.08" />
-      <path d="M9.17 9.62l2.06 2.83" />
-      <path d="M6.83 9.62l-2.06 2.83" />
-      <path d="M6.1 7.38 2.77 6.3" />
     </>
   ),
   // A camera from the front: the body with the bump of the viewfinder on top, and the lens.
@@ -231,6 +221,14 @@ export const Icon = ({ appearance = 'line', name }: IconProps) => (
     strokeWidth="1.5"
     viewBox="0 0 16 16"
   >
-    {drawings[name]}
+    {name === 'ball' ? (
+      // The football of the goals column, in one colour: that of the other icons (icon.css). It
+      // is as wide as the other drawings, and its rim is as thick as their lines, scaled with
+      // the ball. It is made anew for every icon: a server component renders an element it gets
+      // twice only once, and two balls would then share the id of their clip.
+      <Football r={6.25} rimWidth="inherit" surface={false} />
+    ) : (
+      drawings[name]
+    )}
   </svg>
 )

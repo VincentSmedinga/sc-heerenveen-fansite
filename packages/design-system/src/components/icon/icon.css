@@ -12,6 +12,9 @@
     --hf-icon-line: 0.084;
     --hf-icon-size: 0.875;
 
+    /* The football is drawn in the colour of the icon, like the lines of the others. */
+    --hf-football-colour: currentcolor;
+
     block-size: calc(var(--hf-icon-size) * 1em);
     display: inline-block;
     flex-shrink: 0;

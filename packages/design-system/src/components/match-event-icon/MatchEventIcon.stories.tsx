@@ -22,7 +22,9 @@ const meta = preview.meta({
       description: {
         component: [
           'Het pictogram van een gebeurtenis in een wedstrijd: een doelpunt, een kaart, een wissel of een gemiste strafschop.',
-          'Elke soort heeft een eigen vorm, dus wie geen kleuren ziet, houdt ze toch uit elkaar.',
+          'De meeste soorten hebben een eigen vorm.',
+          'Twee paren verschillen alleen in kleur: de gele en de rode kaart, en het doelpunt en het eigen doelpunt, dat dezelfde bal met rode lijnen is.',
+          'Wie geen kleuren ziet, heeft daar het woord ernaast voor nodig.',
           'Zet het woord er altijd naast, zoals "Gele kaart": het pictogram is dan verborgen voor schermlezers.',
           'Staat er geen tekst naast, geef het dan een `label`.',
         ].join('\n'),

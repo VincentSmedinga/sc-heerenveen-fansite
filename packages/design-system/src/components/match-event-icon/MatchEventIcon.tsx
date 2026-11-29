@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { classNames } from '../classNames'
+import { Football } from '../football/Football'
 
 /**
  * The kinds of event in a match that have an icon. `penalty-missed` is for a penalty that was
@@ -38,21 +39,11 @@ export type MatchEventIconProps = {
 
 export type MatchEventIconSize = (typeof matchEventIconSizes)[number]
 
-// A football: the ball, the pentagon in the middle and a line from each corner to the edge.
+// The football of the goals column. An own goal gets another colour in match-event-icon.css.
 const ball = (own: boolean) => (
-  <>
-    <circle
-      className={classNames('hf-match-event-icon-ball', own && 'hf-match-event-icon-own')}
-      cx="8"
-      cy="8"
-      r="7.4"
-    />
-    <path className="hf-match-event-icon-patch" d="M8 5.2l2.6 1.9-1 3.1H6.4l-1-3.1z" />
-    <path
-      className="hf-match-event-icon-seams"
-      d="M8 5.2V1.8M10.6 7.1l3.2-1M9.6 10.2l1.9 2.7M6.4 10.2l-1.9 2.7M5.4 7.1l-3.2-1"
-    />
-  </>
+  <g className={classNames('hf-match-event-icon-ball', own && 'hf-match-event-icon-own')}>
+    <Football />
+  </g>
 )
 
 const card = (colour: 'red' | 'yellow') => (
@@ -68,12 +59,14 @@ const card = (colour: 'red' | 'yellow') => (
 
 // All the drawings sit in a square of 16 by 16, upright: match-event-icon.css turns them.
 // The colours come from classes, so the tokens and the theme decide them, not the code.
-const drawings: Record<MatchEventIconKind, ReactNode> = {
-  goal: ball(false),
+// A ball is made anew for every icon: a server component renders an element it gets twice only
+// once, and two balls would then share the id of their clip.
+const drawings: Record<MatchEventIconKind, (() => ReactNode) | ReactNode> = {
+  goal: () => ball(false),
   in: <path className="hf-match-event-icon-arrow-in" d="M8 13V3.5M4 7.5l4-4 4 4" />,
   out: <path className="hf-match-event-icon-arrow-out" d="M8 3v9.5M4 8.5l4 4 4-4" />,
   // The same ball in the colour of a loss: a goal against your own team.
-  'own-goal': ball(true),
+  'own-goal': () => ball(true),
   // A ring with a cross through it: a kick that did not score.
   'penalty-missed': (
     <>
@@ -116,21 +109,27 @@ const drawings: Record<MatchEventIconKind, ReactNode> = {
 /**
  * The icon of an event in a match: a goal, an own goal, a yellow, red or yellow-red card, a
  * substitution (or only the player who comes on or goes off), and a penalty that was missed or
- * saved. Every kind has a shape of its own, so colour is never the only difference; the
+ * saved. Most kinds have a shape of their own. Two pairs differ only in colour: the yellow
+ * and the red card, and the goal and the own goal, which is the same ball with its lines in the
+ * colour of a loss. There only the word beside the icon tells them apart without colour. The
  * colours come from tokens and keep their contrast in light and dark. The icon does not carry
  * the word of the event: the page writes "Gele kaart" beside it, so the icon is hidden from
  * assistive technology. Give it a `label` where no text stands beside it, and it becomes an
  * image with that name. All the icons are turned 8 degrees clockwise, as the design has them.
  */
-export const MatchEventIcon = ({ kind, label, size = 'text' }: MatchEventIconProps) => (
-  <svg
-    aria-hidden={label === undefined ? 'true' : undefined}
-    aria-label={label}
-    className={classNames('hf-match-event-icon', size === 'large' && 'hf-match-event-icon-large')}
-    focusable="false"
-    role={label === undefined ? undefined : 'img'}
-    viewBox="0 0 16 16"
-  >
-    {drawings[kind]}
-  </svg>
-)
+export const MatchEventIcon = ({ kind, label, size = 'text' }: MatchEventIconProps) => {
+  const drawing = drawings[kind]
+
+  return (
+    <svg
+      aria-hidden={label === undefined ? 'true' : undefined}
+      aria-label={label}
+      className={classNames('hf-match-event-icon', size === 'large' && 'hf-match-event-icon-large')}
+      focusable="false"
+      role={label === undefined ? undefined : 'img'}
+      viewBox="0 0 16 16"
+    >
+      {typeof drawing === 'function' ? drawing() : drawing}
+    </svg>
+  )
+}

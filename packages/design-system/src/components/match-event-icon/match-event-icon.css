@@ -26,26 +26,11 @@
   }
 
   /*
-   * The ball is the colour of a heading with patches in the colour of the surface, so it is dark on light and light on dark.
-   * An own goal has the colour of a loss.
+   * An own goal is the same football with its rim, pentagons and seams in the colour of a
+   * loss.
    */
-  .hf-match-event-icon-ball {
-    fill: var(--hf-colour-text-heading);
-  }
-
   .hf-match-event-icon-own {
-    fill: var(--hf-colour-outcome-loss);
-  }
-
-  .hf-match-event-icon-patch {
-    fill: var(--hf-colour-background-surface);
-  }
-
-  .hf-match-event-icon-seams {
-    fill: none;
-    stroke: var(--hf-colour-background-surface);
-    stroke-linecap: round;
-    stroke-width: 0.9;
+    --hf-football-colour: var(--hf-colour-outcome-loss);
   }
 
   /* A card has a rim in the colour of the text, and the rim gives the shape its 3:1 against the surface. */
@@ -90,5 +75,12 @@
     fill: none;
     stroke: currentcolor;
     stroke-width: 1.8;
+  }
+
+  /* In forced colours every ball, also that of an own goal, is the colour of the text. */
+  @media (forced-colors: active) {
+    .hf-match-event-icon-ball {
+      --hf-football-colour: CanvasText;
+    }
   }
 }

@@ -27,10 +27,6 @@
     fill: var(--hf-colour-text-heading);
   }
 
-  .hf-table-icon-surface {
-    fill: var(--hf-colour-background-surface);
-  }
-
   .hf-table-icon-line {
     fill: none;
     stroke: var(--hf-colour-text-heading);
@@ -51,18 +47,6 @@
     opacity: 0.55;
     stroke: var(--hf-colour-text-heading);
     stroke-width: 0.7;
-  }
-
-  .hf-table-icon-seam {
-    fill: none;
-    stroke: var(--hf-colour-text-heading);
-    stroke-linecap: round;
-    stroke-width: 0.8;
-  }
-
-  .hf-table-icon-ball-rim {
-    fill: none;
-    stroke: var(--hf-colour-text-heading);
   }
 
   /*
@@ -153,6 +137,10 @@
    * background colour, a shirt has black and white stripes, and a boot and a card are outlined.
    */
   @media (forced-colors: active) {
+    .hf-table-icon {
+      --hf-football-colour: CanvasText;
+    }
+
     .hf-table-icon-fill,
     .hf-table-icon-stripe-blue,
     .hf-table-icon-pompebled,
@@ -162,7 +150,6 @@
       fill: CanvasText;
     }
 
-    .hf-table-icon-surface,
     .hf-table-icon-stripe-white,
     .hf-table-icon-boot,
     .hf-table-icon-yellow,
@@ -176,8 +163,6 @@
 
     .hf-table-icon-line,
     .hf-table-icon-net,
-    .hf-table-icon-seam,
-    .hf-table-icon-ball-rim,
     .hf-table-icon-rim,
     .hf-table-icon-card,
     .hf-table-icon-win-line,
