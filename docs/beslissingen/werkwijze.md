@@ -149,6 +149,7 @@
   Sindsdien draait de reviewer `pnpm test:a11y` in plaats van `pnpm exec playwright test`, en toetst axe de pagina's.
   Sinds 1 november 2026 draait hij ook die niet meer zelf: de uitkomst komt uit CI (zie _De zware controles delen de machine_).
 - **Later:** sinds 25 november 2026 neemt de reviewer ook lint, typecheck en tests uit CI over (zie _De Reviewer neemt de controles uit CI over_).
+- **Later:** zie _De hook van de reviewer laat alleen door wat hij zeker herkent_. De vaste lijst blijft; de hook controleert de opdrachten strenger.
 
 ## De reviewer start direct na het openen van de pull request
 
@@ -1024,3 +1025,17 @@
 - **Alternatieven:** wachten tot `#storybook-root` inhoud heeft, maar een dialoog staat daarbuiten en inhoud kan er staan voordat de play-functie klaar is.
   Luisteren naar de gebeurtenis `storyRendered`, maar dan moet het script luisteren voordat Storybook bestaat, en de gebeurtenis komt ook voor het laatste deel van de weergave.
   Een vaste wachttijd, maar die is soms te kort en altijd traag.
+
+## De hook van de reviewer laat alleen door wat hij zeker herkent
+
+- **Datum:** 29 november 2026
+- **Besluit:** de hook leest een opdracht voor `git` en `gh` woord voor woord, zoals de shell die doorgeeft.
+  - Tekens die de shell zelf uitwerkt, staan tussen aanhalingstekens, anders blokkeert de hook de opdracht.
+  - De reviewer leest met `gh` alleen van github.com.
+    Een andere repository heet `owner/naam`, met of zonder `github.com/` ervoor.
+  - De opdrachten van `pnpm` vergelijkt de hook als hele tekst, zoals eerst.
+- **Waarom:** de hook kan alleen beoordelen wat hij zelf ziet.
+  `gh` kent veel schrijfwijzen voor een repository, dus noemen we de goede en niet de foute.
+- **Nadeel:** een pad met vierkante haken, zoals dat van een dynamische pagina, vraagt aanhalingstekens.
+- **Alternatieven:** de opdracht als tekst blijven vergelijken met een patroon, of de verkeerde schrijfwijzen opsommen.
+  Beide missen al snel een vorm.
