@@ -225,11 +225,18 @@ jobs:
             "$SSH_USER@$SSH_HOST" "mkdir -p $(printf '%q' "$app_path")/tmp && touch $(printf '%q' "$app_path")/tmp/restart.txt"
 
       # Both copies come first, so a check that fails keeps nothing back from the host. If a copy fails, the run stops
-      # here. A red check logs the time and, over SSH, the address of this runner, for mijn.host to look up.
+      # here. A check that fails from the runner logs the time and, over SSH, the address of this runner.
+      #
+      # Both checks ask from the runner first. Behind the wait page of the host against bots, "One moment, please...",
+      # they then ask from the host over SSH, with curl, the same requirements and the same time again: when the wait
+      # page is the last answer the runner got, and, for /mcp, also when that answer is no 200 and a GET on index.json
+      # gets the page. If that passes, the step passes with the warning "Checked from the host only": nobody checked
+      # that address from outside, so try the commands under "Controleren" in docs/designsysteem-publiceren.md. Any
+      # other wrong answer, or a failure from the host or of SSH, turns the run red. Nothing gets past the wait page.
       #
       # The two files the MCP server and every link rely on. Each must answer 200 and be the file of this
       # build. The check tries for a minute, in case the host serves an old copy for a moment. It follows no redirect,
-      # and when an attempt fails it logs what the host answered, and says so when that is its wait page against bots.
+      # and when an attempt fails it logs what the host answered, and says so when that is its wait page.
       - name: Check ds.heerenveen.org
         if: steps.secrets.outputs.ready == 'true'
         env:

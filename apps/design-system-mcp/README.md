@@ -38,15 +38,20 @@ claude mcp add --transport http ds-local http://127.0.0.1:3124/mcp
   Faalt hij, dan zegt de melding welk antwoord hij kreeg en waar in `docs/designsysteem-publiceren.md` je moet kijken.
   Bij een antwoord zonder `200`, of met een bericht dat geen JSON is, noemt ze de status, `content-type` en `server`.
   Bij een doorverwijzing noemt ze ook het adres.
+  Faalt hij, dan toont hij ook wat de runner op zijn laatste `POST` kreeg.
 - `scripts/check-storybook.js <adres> <map met een gebouwde Storybook> [seconden]` controleert dat de gepubliceerde Storybook `index.json` en `manifests/components.json` van die build geeft.
   De workflow draait het na beide kopieën tegen `https://ds.heerenveen.org`, met een minuut per bestand.
   Bij een mislukte poging toont het de status en de headers van het antwoord, en als het faalt ook het begin van het laatste antwoord.
 - Faalt `check.js` of `check-storybook.js`, dan toont het de tijd in UTC en het IP-adres waarmee de runner over SSH op de host binnenkomt.
   Daarvoor zijn `SSH_HOST`, `SSH_USER` en de sleutel `~/.ssh/designsystem_key` nodig.
   Zonder die twee variabelen, zoals op je eigen computer, zegt het dat het adres onbekend is.
-- `scripts/wait-page.js` herkent de wachtpagina van de host tegen bots (zie _Als het niet werkt_ in [`docs/designsysteem-publiceren.md`](../../docs/designsysteem-publiceren.md)).
-  Beide controles zeggen dan dat ze die kregen, en falen zoals bij elk ander verkeerd antwoord.
+- `scripts/wait-page.js` herkent de wachtpagina van de host tegen bots (zie _De controle vanaf de host_ in [`docs/designsysteem-publiceren.md`](../../docs/designsysteem-publiceren.md)).
+  Beide controles zeggen dan dat ze die kregen.
+  Is het hun laatste antwoord, dan controleren ze vanaf de host.
+  `check.js` doet dat ook als zijn laatste antwoord geen `200` is en `/index.json` de wachtpagina geeft.
+- `scripts/from-host.js` vraagt met `curl` over SSH vanaf de host, en herhaalt dat tot de controle slaagt of de tijd om is.
+  Slaagt ze, dan krijgt de run een waarschuwing.
 - `scripts/log-line.js` bevat de regels om te loggen wat de host stuurde.
   De naam van het account en cookies gaan eruit, en de rest wordt één regel die GitHub Actions niet als opdracht kan lezen.
 - `scripts/host-ssh.js` voert een opdracht uit op de host over SSH, en logt het adres van de runner.
-- Ook de controle van de bronnenpagina op acceptatie (`apps/site/scripts/check-sources.js`) gebruikt `log-line.js` en `host-ssh.js`.
+- Ook de controle van de bronnenpagina op acceptatie (`apps/site/scripts/check-sources.js`) gebruikt `from-host.js`, `wait-page.js`, `log-line.js` en `host-ssh.js`.

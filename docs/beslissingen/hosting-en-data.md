@@ -274,6 +274,8 @@
 - **Alternatieven:** de deploy opnieuw laten bouwen (twee builds die kunnen verschillen); alleen controleren of `index.json` antwoordt.
 - **Later:** zie _De controle van de statische bestanden is een script in Node_ (29 november 2026): de controle na het kopiëren is een script, dat bij een fout toont wat de host antwoordde.
   Wat ze eist en hoe lang ze wacht, is hetzelfde.
+- **Later:** zie _Bij de wachtpagina controleert de deploy vanaf de host_ (29 november 2026): krijgt de runner de wachtpagina, dan vraagt de controle beide bestanden vanaf de host op.
+  Wat ze eist, blijft gelden.
 
 ## De MCP-server van het designsysteem staat op ds.heerenveen.org/mcp
 
@@ -291,6 +293,8 @@
 - **Alternatieven:** een token (meer code en een geheim om uit te delen); de MCP-server van Chromatic (een derde partij, met kosten); niets publiceren en agents buiten de repository laten werken zonder.
 - **Later:** zie _De MCP-server heeft het adres met een slash_ (29 november 2026): het adres is `https://ds.heerenveen.org/mcp/`, ook in de opdracht om de server toe te voegen.
   De rest van dit besluit blijft.
+- **Later:** zie _Bij de wachtpagina controleert de deploy vanaf de host_ (29 november 2026): weigert de beveiliging van de host de runner, dan vraagt `check.js` vanaf de host.
+  Slaagt dat, dan is de run groen met een waarschuwing.
 
 ## De MCP-server is een eigen kleine app zonder sessies
 
@@ -1489,6 +1493,9 @@
 - **Waarom:** we weten niet wat de host stuurde.
   Langer wachten kan een echte fout verbergen.
 - **Alternatieven:** ook langer wachten; eerst navraag doen bij de host.
+- **Later:** de oorzaak is nu bekend: de wachtpagina van de host.
+  Zie _Bij de wachtpagina controleert de deploy vanaf de host_ (29 november 2026).
+  De eisen blijven gelijk, en na de wachtpagina is er opnieuw dezelfde tijd.
 
 ## De controle van de statische bestanden is een script in Node
 
@@ -1516,6 +1523,9 @@
 - **Waarom:** we weten niet wat de host stuurde.
   Een oplossing zonder oorzaak kan een echte fout verbergen.
 - **Alternatieven:** de controle over SSH vanaf de host uitvoeren (waarschijnlijk meteen groen, maar de oorzaak blijft onbekend en niemand toetst de site nog van buiten); eerst navraag doen bij mijn.host.
+- **Later:** zie _Bij de wachtpagina controleert de deploy vanaf de host_ (29 november 2026).
+  We weten nu wat de runner krijgt, en bij die pagina telt de controle vanaf de host.
+  De eisen blijven gelijk.
 
 ## Een rode controle vraagt de pagina ook vanaf de host
 
@@ -1526,6 +1536,8 @@
   mijn.host kan met het adres en de tijd in zijn eigen logs zoeken.
   Het is het adres van een runner van GitHub, niet van een bezoeker.
 - **Alternatieven:** alleen de aanvraag vanaf de host, zonder adres; alleen loggen wat de runner kreeg.
+- **Later:** zie _Bij de wachtpagina controleert de deploy vanaf de host_ (29 november 2026) en _Alleen de wachtpagina leidt naar de host_ (29 november 2026): bij de wachtpagina beslist het antwoord vanaf de host.
+  Na elke andere fout geldt deze beslissing nog: de run blijft rood.
 
 ## De aanvraag blijft van curl
 
@@ -1553,6 +1565,8 @@
 - **Alternatieven:** de shell in de workflow uitbreiden (dan test niets de lus of het veilig loggen); `log-line.js` naar `scripts/` in de hoofdmap verhuizen (netter voor twee apps, maar dan verandert ook de workflow die Storybook uitrolt).
 - **Later:** zie _De controles melden zelf het adres van de runner, met gedeelde code_ (29 november 2026): de code die het adres vraagt en een opdracht op de host uitvoert, staat in `host-ssh.js`.
   De regels voor veilig loggen blijven in `log-line.js`.
+- **Later:** zie _Bij de wachtpagina controleert de deploy vanaf de host_ (29 november 2026): bij de wachtpagina draait `curl` op de host vaker, tot de pagina slaagt of de tijd om is.
+  De code die vanaf de host vraagt, staat in `apps/design-system-mcp/scripts/from-host.js`, en `curl` leest daar geen instellingenbestand (`--disable`).
 
 ## We vragen mijn.host de wachtpagina uit te zetten
 
@@ -1562,6 +1576,8 @@
 - **Waarom:** de oorzaak ligt vóór onze bestanden.
   Een oplossing bij de host helpt ook agents die de pagina misschien krijgen.
 - **Alternatieven:** de bestanden over SSH op de host vergelijken (meteen groen, maar niemand toetst de site nog van buiten); bij precies deze pagina waarschuwen en slagen; alleen vastleggen dat je de run met de hand opnieuw start.
+- **Later:** mijn.host kan de pagina niet uitzetten.
+  Zie _Bij de wachtpagina controleert de deploy vanaf de host_ (29 november 2026).
 
 ## De mail aan mijn.host noemt ook acceptatie, het issue gaat over ds.heerenveen.org
 
@@ -1579,6 +1595,8 @@
 - **Waarom:** de redenen van de host bepalen welke uitwijk past.
   We versoepelen niets op voorhand.
 - **Alternatieven:** nu al afspreken dat de controle dan waarschuwt en slaagt; accepteren dat de run soms rood is.
+- **Later:** mijn.host zei op 29 november 2026 nee.
+  De uitwijk staat in _Bij de wachtpagina controleert de deploy vanaf de host_ (29 november 2026).
 
 ## Eerst allebei kopiëren, dan controleren
 
@@ -1591,6 +1609,7 @@
 - **Nadeel:** een kapotte kopie van Storybook houdt de nieuwe MCP-server niet meer van de host.
   De build toetst de server wel tegen diezelfde Storybook, voordat de workflow iets kopieert.
 - **Alternatieven:** de volgorde laten en wachten op de volgende groene run.
+- **Later:** zie _Bij de wachtpagina controleert de deploy vanaf de host_ (29 november 2026): krijgt de runner de wachtpagina en slaagt de controle vanaf de host, dan is de run groen.
 
 ## Een rode controle van ds.heerenveen.org toont het adres van de runner
 
@@ -1607,6 +1626,8 @@
   Dat antwoord komt later als reactie in het issue en in een kleine pull request.
 - **Waarom:** de betere logs en de nieuwe volgorde helpen meteen, en we weten niet hoe snel de host antwoordt.
 - **Alternatieven:** bouwen na het antwoord, in één pull request; het issue sluiten bij het samenvoegen en het antwoord in een nieuw issue volgen.
+- **Later:** het antwoord staat in _Bij de wachtpagina controleert de deploy vanaf de host_ (29 november 2026).
+  Er komt geen aparte pull request voor.
 
 ## De controles melden zelf het adres van de runner, met gedeelde code
 
@@ -1631,3 +1652,63 @@
   Een andere HTML-pagina krijgt de melding zo niet.
 - **Nadeel:** verandert de host de titel, dan meldt het log alleen nog een verkeerd antwoord.
 - **Alternatieven:** aan de header `server: openresty` herkennen (die kan ook bij een ander antwoord staan); elke HTML-pagina zo noemen (dan klopt de melding niet bij een pagina _404 Not Found_).
+- **Later:** zie _Bij de wachtpagina controleert de deploy vanaf de host_ (29 november 2026): de controle faalt niet meer meteen op deze pagina, maar vraagt eerst vanaf de host.
+  Hoe we de pagina herkennen, blijft gelden.
+
+## Bij de wachtpagina controleert de deploy vanaf de host
+
+- **Datum:** 29 november 2026
+- **Besluit:** krijgt de runner de wachtpagina, dan voert de deploy dezelfde controle uit vanaf de host.
+  Slaagt die, dan is de run groen met een waarschuwing.
+  - De controle vraagt eerst vanaf de runner, met dezelfde eisen en even lang als eerder.
+  - Vanaf de host vraagt ze met `curl` over SSH hetzelfde adres, met dezelfde eisen en voor `/mcp` dezelfde aanroepen.
+    Ze controleert het certificaat, volgt geen doorverwijzing en heeft opnieuw dezelfde tijd.
+  - Een antwoord vanaf de host telt alleen als `curl` en `ssh` zonder fout eindigen.
+  - `curl` leest op de host geen instellingenbestand (`--disable`).
+    Zo kan zo'n bestand het certificaat niet overslaan of een doorverwijzing volgen.
+  - Bij Storybook geldt dit per bestand: elk bestand vraagt de controle eerst vanaf de runner, en elk geeft een eigen waarschuwing.
+  - De code staat in `apps/design-system-mcp/scripts/from-host.js`, ook voor acceptatie.
+- **Antwoord van mijn.host** (29 november 2026, samengevat in #1733):
+  - De pagina komt van Imunify360 WebShield.
+    Die toont een controle in JavaScript als verkeer geautomatiseerd of verdacht lijkt.
+  - Op gedeelde hosting kan mijn.host haar niet uitzetten, ook niet voor één domein, subdomein of pad.
+  - Adressen toelaten kan ook niet, en de adressen van de runners wisselen bovendien steeds.
+  - mijn.host raadt aan de User-Agent van een gewone browser mee te sturen en de aanvragen te spreiden.
+    Voor controles zonder tussenpagina noemen ze een VPS.
+- **Waarom:** mijn.host kan de pagina niet uitzetten.
+  Vanaf de host toetsen we nog steeds de bestanden, de webserver en de app, en de meeste runs toetsen ook de weg van buiten.
+  De aanvraag komt van onze eigen server, over onze eigen toegang, en doet zich niet voor als iets anders.
+- **Nadeel:** in zo'n run toetst niemand de site van buiten.
+  Een storing die alleen van buiten te zien is, bijvoorbeeld in de DNS of de firewall, merkt die run niet.
+- **Alternatieven:** altijd vanaf de host controleren (dan toetst geen enkele deploy de weg van buiten); rood laten en met de hand opnieuw starten (dat was op 29 november te vaak nodig); een VPS (kosten en onderhoud); de User-Agent van een browser meesturen (een vermomming, en bij Lighthouse hielp die niet); een eigen User-Agent (waarschijnlijk zonder effect).
+
+## Alleen de wachtpagina leidt naar de host
+
+- **Datum:** 29 november 2026
+- **Besluit:** alleen als de runner de wachtpagina krijgt, gaat de controle via de host.
+  Bij `/mcp` mag een `GET` op `index.json` dat aantonen.
+  - Het gaat om het laatste antwoord, als de tijd om is.
+    Krijgt een latere poging geen antwoord, dan blijft het antwoord daarvoor het laatste.
+  - Bij `/mcp` volgt de `GET` alleen als het laatste antwoord geen `200` is.
+  - Elk ander fout antwoord, en geen enkel antwoord, maakt de run rood.
+- **Waarom:** elk ander antwoord kan een echte fout zijn.
+  Op een geweigerde `POST` antwoordt de beveiliging mogelijk anders dan met de wachtpagina.
+- **Alternatieven:** na elke fout vanaf de host controleren; voor `/mcp` alleen op de wachtpagina letten; alleen de allerlaatste poging laten tellen (dan maakt één verbroken verbinding na de wachtpagina de run rood).
+
+## Na een andere fout vraagt acceptatie de pagina nog één keer vanaf de host
+
+- **Datum:** 29 november 2026
+- **Besluit:** na een fout zonder wachtpagina vraagt de controle van `/bronnen` de pagina nog één keer vanaf de host op, alleen om te tonen wat die antwoordt.
+  De run blijft rood.
+  De controles van ds.heerenveen.org doen dat niet.
+- **Waarom:** bij acceptatie zegt dat antwoord of de nieuwe versie op de host werkt, bijvoorbeeld na een mislukte migratie.
+  Zo was het al, en een andere fout verandert niet.
+- **Alternatieven:** de aanvraag weghalen (minder uitleg bij een rode run); hem ook aan de controles van ds.heerenveen.org geven (niet gevraagd).
+
+## De beperking voor agents leggen we vast, we verhuizen niet
+
+- **Datum:** 29 november 2026
+- **Besluit:** we beschrijven dat agents in datacenters geweigerd kunnen worden.
+  Het log toont wat `/mcp` een geweigerde runner antwoordt.
+- **Waarom:** we hebben het voor `/mcp` niet gemeten, en verhuizen kost geld en onderhoud.
+- **Alternatieven:** nu al onderzoeken waar de MCP-server anders kan draaien; niets vastleggen.
