@@ -57,6 +57,11 @@ test('blocks commands that change something or are not on the list', () => {
     'git checkout main',
     'git diff --output=/tmp/diff',
     'git diff --out=/tmp/diff',
+    'git diff --o=/tmp/diff',
+    'git diff --o',
+    "gh api -H 'X-HTTP-Method-Override: PATCH' repos/owner/repo/issues/1",
+    'gh api --field body=test repos/owner/repo/issues/1/comments',
+    'gh api --input=body.json repos/owner/repo/issues/1/comments',
     'gh pr review 52 --approve',
     'gh pr merge 52',
     'gh run rerun 123456',
@@ -122,7 +127,7 @@ test('blocks words that the shell would expand into something else', () => {
     'git diff ^HEAD',
     'git diff #HEAD',
     "git diff 'unclosed",
-    'git status\rgit push',
+    'git diff HEAD\rx',
   ]) {
     assert.equal(runCommand(command), 2, command)
   }

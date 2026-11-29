@@ -149,7 +149,8 @@
   Sindsdien draait de reviewer `pnpm test:a11y` in plaats van `pnpm exec playwright test`, en toetst axe de pagina's.
   Sinds 1 november 2026 draait hij ook die niet meer zelf: de uitkomst komt uit CI (zie _De zware controles delen de machine_).
 - **Later:** sinds 25 november 2026 neemt de reviewer ook lint, typecheck en tests uit CI over (zie _De Reviewer neemt de controles uit CI over_).
-- **Later:** zie _De hook van de reviewer laat alleen door wat hij zeker herkent_. De vaste lijst blijft; de hook controleert de opdrachten strenger.
+- **Later:** zie _De hook van de reviewer laat alleen door wat hij zeker herkent_.
+  De vaste lijst blijft; de hook controleert de opdrachten strenger.
 
 ## De reviewer start direct na het openen van de pull request
 
