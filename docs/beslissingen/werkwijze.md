@@ -930,6 +930,7 @@
 - **Alternatieven:** twee Builders houden (laat de computer vaak half leeg terwijl de rij wacht); een hoger vast getal (een vast getal houdt geen rekening met wat een Builder net doet).
 - **Let op:** de grens van vier is voorlopig, want vier tegelijk is maar twee minuten gemeten.
   Na de volgende mijlpaal kijken we opnieuw, met metingen die Vitest, de build en de browser apart tellen.
+- **Later:** zie _De regels van het project blijven openbaar, de rollen komen uit de plugin `roles`_ (29 november 2026): de paragraaf in `AGENTS.md` heet nu _Builders on the load_; de regel blijft.
 
 ## De antwoordtijd van de host meten we met een script van buiten, en we veranderen niets aan de site
 
@@ -1026,6 +1027,7 @@
   Wat daarna rood wordt, komt terug via de Coördinator, die voor het samenvoegen kijkt, of via Auto-fix als de projecteigenaar dat aanzet.
 - **Waarom:** de app staat niet toe dat een sessie CI met `gh` blijft volgen.
 - **Alternatieven:** `gh pr checks --watch`; de uitkomst is dan eerder bekend, maar sessies kunnen het weigeren.
+- **Later:** zie _Agents openen pull requests vanaf het account van de projecteigenaar_ (29 november 2026): de Builder zet Auto-fix nu zelf aan; hij leest CI nog steeds één keer en wacht niet.
 
 ## De Reviewer neemt de controles uit CI over
 
