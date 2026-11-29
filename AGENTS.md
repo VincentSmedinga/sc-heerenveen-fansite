@@ -59,7 +59,7 @@ The plugin is private; without it, _Without the plugin_ below holds.
   Standing approval for the Coordinator:
   - it may squash-merge a pull request when the Reviewer's report says it is ready, every check has passed, none is still running and the head commit is the one reviewed (`gh pr merge --squash --match-head-commit <sha>`);
   - a pull request without a Reviewer under _Reviews_ in `CONTRIBUTING.md` may merge after the Coordinator has checked its changed files, when the checks are green;
-  - not covered: pull requests from outside the project, from Renovate, and the release pull request.
+  - not covered: pull requests from outside the project, from Dependabot or Renovate, and the release pull request.
 - **Planning:** _Planning_ below.
 - **Builders at once:** at most four at work, planned on the load of the computer (_Builders on the load_ below).
 - **Designer:** private canvases (Claude artifacts of the Design type); handover notes in `design-notes/` in this project's Claude Code memory folder, outside the repository.

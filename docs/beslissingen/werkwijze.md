@@ -1095,6 +1095,8 @@
 - **Besluit:** de Coordinator mag een pull request met squash samenvoegen als het verslag van de reviewer zegt dat hij klaar is, alle controles zijn geslaagd, er geen meer loopt en de laatste commit de beoordeelde is.
   Een pull request die volgens `CONTRIBUTING.md` geen reviewer krijgt, mag na een controle van de gewijzigde bestanden, als de controles groen zijn.
   Niet onder deze goedkeuring vallen pull requests van buiten het project, die van Renovate en de release-pull request.
+- **Later:** op verzoek van de projecteigenaar vallen ook pull requests van Dependabot er niet onder (30 november 2026, zie _Dependabot in plaats van Renovate_ in `werkruimte.md`).
+  Die van Renovate blijven uitgesloten.
 - **Waarom:** werk dat klaar is, wacht niet op de projecteigenaar.
   Wat van buiten komt of nieuwe code van anderen binnenhaalt, bekijkt de projecteigenaar zelf.
 - **Alternatieven:** alleen pull requests zonder reviewer, of geen staande goedkeuring (beide laten klaar werk wachten).
