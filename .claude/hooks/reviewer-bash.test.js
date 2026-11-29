@@ -15,8 +15,17 @@ test('lets the read-only commands through', () => {
     'git log -1 --format=%H',
     'git show HEAD:AGENTS.md',
     'git status',
+    'git log --oneline HEAD~3..HEAD^',
+    "git log -1 '--format=%s (%an)'",
+    "git show 'HEAD:apps/site/src/app/[slug]/page.tsx'",
     'gh issue view 44',
     'gh pr view 52 --json title,body',
+    'gh pr view https://github.com/owner/repo/pull/52',
+    'gh pr diff 52 -R owner/repo',
+    'gh pr view 52 -Rowner/repo.js',
+    'gh issue view 44 --repo=github.com/owner/repo',
+    'gh run list --repo https://github.com/owner/repo',
+    'gh run list --branch dependabot/npm_and_yarn/example-1.2.3',
     'gh pr diff 52',
     'gh pr checks 52',
     'gh run list --branch chore/568-limit-check-load',
@@ -48,6 +57,11 @@ test('blocks commands that change something or are not on the list', () => {
     'git checkout main',
     'git diff --output=/tmp/diff',
     'git diff --out=/tmp/diff',
+    'git diff --o=/tmp/diff',
+    'git diff --o',
+    "gh api -H 'X-HTTP-Method-Override: PATCH' repos/owner/repo/issues/1",
+    'gh api --field body=test repos/owner/repo/issues/1/comments',
+    'gh api --input=body.json repos/owner/repo/issues/1/comments',
     'gh pr review 52 --approve',
     'gh pr merge 52',
     'gh run rerun 123456',
@@ -94,6 +108,55 @@ test('blocks flags in quotes', () => {
     "gh api repos/owner/repo/issues/1 '--method=PATCH'",
     'gh api graphql "--raw-field" query=test',
     'git diff "--output=/tmp/diff"',
+    'git diff --out""put=/tmp/diff',
+  ]) {
+    assert.equal(runCommand(command), 2, command)
+  }
+})
+
+test('blocks words that the shell would expand into something else', () => {
+  for (const command of [
+    'gh api repos/o/r/issues/1/comments {-fbody=x,-XPOST}',
+    'git diff {--output=/tmp/x,HEAD}',
+    'git diff (HEAD)',
+    'git diff *',
+    'git diff -?output',
+    'git diff [-]-output=x',
+    'git diff ~/file',
+    'git diff =ls',
+    'git diff ^HEAD',
+    'git diff #HEAD',
+    "git diff 'unclosed",
+    'git diff HEAD\rx',
+  ]) {
+    assert.equal(runCommand(command), 2, command)
+  }
+})
+
+test('blocks requests to another host', () => {
+  for (const command of [
+    'gh api https://example.org/collect?x=1',
+    "gh api 'https://example.org/collect?x=1'",
+    'gh api --hostname example.org repos/o/r',
+    'gh api --hostname=example.org repos/o/r',
+    'gh pr view https://example.org/owner/repo/pull/1',
+    'gh pr view https://github.com.example.org/owner/repo/pull/1',
+    'gh pr view https://github.com@example.org/owner/repo/pull/1',
+    'gh pr view 1 -R example.org/owner/repo',
+    'gh pr view 1 -Rexample.org/owner/repo',
+    'gh pr view 1 -R=example.org/owner/repo',
+    'gh pr view 1 -wRexample.org/owner/repo',
+    'gh pr view 1 --repo example.org/owner/repo',
+    'gh issue view 1 --repo=example.org/owner/repo',
+    'gh pr view 1 -R git@example.org:owner/repo',
+    'gh pr view 1 --repo=git@example.org:owner/repo',
+    'gh pr view 1 -R example.org:443/owner/repo',
+    'gh pr view 1 -R example.org./owner/repo',
+    "gh pr view 1 -R '[2001:db8::1]/owner/repo'",
+    'gh pr view 1 -R bücher.example/owner/repo',
+    'gh pr view 1 -R https://example.org/owner/repo',
+    'gh pr view 1 -R owner/repo -R example.org/owner/repo',
+    'gh pr view 1 -R',
   ]) {
     assert.equal(runCommand(command), 2, command)
   }

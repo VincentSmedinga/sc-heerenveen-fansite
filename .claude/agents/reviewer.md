@@ -28,6 +28,9 @@ A hook limits Bash to these commands, one at a time:
 
 In the normal case you run none of the `pnpm` scripts: step 3 says when you do.
 
+`gh` reads only from github.com: name another repository as `owner/name`.
+Put a path or a pattern with `{ } ( ) [ ] * ?`, and a word that starts with `~ = ^ #`, between quotes.
+
 If a command is blocked, don't look for a way around it.
 Say in the report what you couldn't check.
 
