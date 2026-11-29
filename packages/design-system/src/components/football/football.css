@@ -28,7 +28,10 @@
     stroke: var(--hf-football-colour, var(--hf-colour-text-heading));
   }
 
-  /* In forced colours the icons set the colour to that of the text, and the ball is filled with the background. */
+  /*
+   * In forced colours the icons set the colour to that of the text, and the ball is filled with
+   * the background.
+   */
   @media (forced-colors: active) {
     .hf-football-surface {
       fill: Canvas;

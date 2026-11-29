@@ -25,7 +25,10 @@
     --hf-match-event-icon-size: 1.375;
   }
 
-  /* An own goal is the same football with its rim, pentagons and seams in the colour of a loss. */
+  /*
+   * An own goal is the same football with its rim, pentagons and seams in the colour of a
+   * loss.
+   */
   .hf-match-event-icon-own {
     --hf-football-colour: var(--hf-colour-outcome-loss);
   }
