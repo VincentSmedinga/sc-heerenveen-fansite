@@ -10,14 +10,12 @@
 // the page itself. That last request never makes the check pass.
 //
 // The log is public and read by GitHub Actions, so everything the host sent goes through the
-// rules of log-line.js first. Dependency-free.
-import { execFile } from 'node:child_process'
-import { isIP } from 'node:net'
-import path from 'node:path'
+// rules of log-line.js first. host-ssh.js makes the connection over SSH. Dependency-free.
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 
-import { describeAnswer, errorAnnotation, excerpt, logLine, redact } from '../../design-system-mcp/scripts/log-line.js'
+import { failedAt, logRunnerAddress, run, runOnHost } from '../../design-system-mcp/scripts/host-ssh.js'
+import { describeAnswer, errorAnnotation, excerpt, shorten } from '../../design-system-mcp/scripts/log-line.js'
 
 // The check looks for the link, not for the name: the icon sits inside the last word of it.
 const realSource = 'href="https://www.lc.nl"'
@@ -29,8 +27,8 @@ export const timing = { pause: 5000, seconds: 60 }
 // host, so the host needs no file. Neither changes what curl asks. There is no --location.
 const curlOptions = ['--silent', '--show-error', '--max-time', '10', '--include']
 
-// Longer than ssh needs to connect and curl on the host needs to give up.
-const sshTimeout = 30_000
+// The key of the deploys to acceptance, as the step "Set up SSH" names it.
+const key = 'acceptance_key'
 
 const messageLength = 500
 const titleLength = 200
@@ -60,7 +58,7 @@ export async function checkSources(
     await sleep(pause)
   } while (Date.now() < deadline)
 
-  log(`The check failed at ${new Date().toISOString()} (UTC).`)
+  log(failedAt())
 
   if (lastAnswer === undefined) {
     log(`${url} gave no answer at all.`)
@@ -88,43 +86,18 @@ export async function checkSources(
  * it asks for the page. It only reports: the check has failed already.
  */
 async function askTheHost(url, { env, log }) {
-  const host = env['SSH_HOST'] ?? ''
   const user = env['SSH_USER'] ?? ''
 
-  if (host === '' || user === '') {
+  if ((env['SSH_HOST'] ?? '') === '' || user === '') {
     log('No request from the host: SSH_HOST or SSH_USER is not set.')
 
     return
   }
 
-  const ssh = (command) =>
-    run(
-      'ssh',
-      [
-        ...['-p', '26', '-i', path.join(env['HOME'] ?? '', '.ssh/acceptance_key')],
-        ...['-o', 'IdentitiesOnly=yes', '-o', 'StrictHostKeyChecking=yes'],
-        ...['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10'],
-        `${user}@${host}`,
-        command,
-      ],
-      { env, timeout: sshTimeout },
-    )
-
-  // SSH_CONNECTION starts with the address of the client. A login script may print more lines
-  // before it.
-  const connection = await ssh('printf "%s\\n" "$SSH_CONNECTION"')
-  const address = connection.stdout.trim().split('\n').at(-1).split(' ')[0]
-
-  if (isIP(address) === 0) {
-    const reason = connection.problem ?? 'its answer holds no IP address'
-
-    log(`The address of the runner is unknown: ${shorten(reason, messageLength, user)}.`)
-  } else {
-    log(`The runner reaches the host over SSH from the address ${address}.`)
-  }
+  await logRunnerAddress({ env, key, log })
 
   const quoted = `'${url.replaceAll("'", String.raw`'\''`)}'`
-  const answer = readAnswer(await ssh(`curl ${curlOptions.join(' ')} ${quoted}`))
+  const answer = readAnswer(await runOnHost(`curl ${curlOptions.join(' ')} ${quoted}`, { env, key }))
   const unmet = unmetRequirements(answer)
 
   if (unmet.length === 0) {
@@ -199,32 +172,6 @@ function readAnswer({ problem, stdout }) {
   }
 
   return { output: stdout === '' ? undefined : stdout, problem }
-}
-
-/** Runs a command. Returns what it printed and, if it failed, why. It never throws. */
-function run(command, args, { env, timeout = 0 }) {
-  return new Promise((resolve) => {
-    execFile(command, args, { env, maxBuffer: 20 * 1024 * 1024, timeout }, (error, stdout, stderr) => {
-      let problem
-
-      if (error !== null) {
-        // Not the message of the error: it holds the whole command, with the account name.
-        const code = typeof error.code === 'number' ? `exit code ${error.code}` : (error.code ?? error.signal)
-        const reason = error.killed && timeout > 0 ? `no end within ${timeout / 1000} seconds` : code
-
-        problem = [`${command}: ${reason}`, stderr.trim()].filter((part) => part !== '').join(', ')
-      }
-
-      resolve({ problem, stdout })
-    })
-  })
-}
-
-/** Returns text of the host, redacted and cut, as one harmless line. */
-function shorten(text, length, user) {
-  const clean = redact(text, user)
-
-  return logLine(clean.length > length ? `${clean.slice(0, length)}…` : clean)
 }
 
 /** Returns what the page lacks, or an empty list when it passes. */

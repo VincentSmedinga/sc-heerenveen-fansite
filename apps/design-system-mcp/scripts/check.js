@@ -8,15 +8,19 @@
 // Fails (exit code 1) if the server doesn't answer, answers with a redirect, offers other tools
 // than the three for the documentation, or leaves a component of the build out of the overview.
 // With a number of seconds it tries again until the server answers, because the host starts the
-// app on the first request after a restart. The log is public and read by GitHub Actions, so
-// everything the server sent goes through logLine before it is printed.
+// app on the first request after a restart. It says so when the answer is the wait page of the
+// host against bots. A failure also logs the time and, over SSH with SSH_HOST and SSH_USER, the
+// address of this runner. The log is public and read by GitHub Actions, so everything the
+// server sent goes through the rules of log-line.js before it is printed.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 
-import { errorAnnotation, logLine } from './log-line.js'
+import { designSystemKey, failedAt, logRunnerAddress } from './host-ssh.js'
+import { errorAnnotation, logLine, redact } from './log-line.js'
+import { isWaitPage, waitPageReason } from './wait-page.js'
 
 let nextId = 1
 
@@ -79,8 +83,7 @@ const guide = 'docs/designsysteem-publiceren.md, under "Als het niet werkt"'
 export function describeAnswer(method, response) {
   const status = response.status
   const contentType = response.headers.get('content-type') ?? 'none'
-  const server = response.headers.get('server')
-  const seen = `${method} answered ${status} (content-type: ${contentType}${server ? `, server: ${server}` : ''}).`
+  const seen = `${answered(method, response)}.`
   const fromApp = contentType.startsWith('text/plain')
 
   if (status >= 300 && status < 400) {
@@ -119,6 +122,16 @@ export async function rpc(url, method, params) {
   })
   const text = await response.text()
 
+  // Before the status, so the message names this page whatever the status is.
+  if (isWaitPage(response.headers.get('content-type'), text)) {
+    const server = response.headers.get('server') ?? 'none'
+
+    throw new Error(
+      `${method} answered ${response.status} (server: ${server}), and ${waitPageReason}. ` +
+        `The request did not reach the app. See ${guide}, the item about the wait page.`,
+    )
+  }
+
   if (response.status !== 200) {
     throw new Error(describeAnswer(method, response))
   }
@@ -133,11 +146,26 @@ export async function rpc(url, method, params) {
 
   assert.ok(data, `${method} answered without a message`)
 
-  const message = JSON.parse(data)
+  let message
+
+  try {
+    message = JSON.parse(data)
+  } catch {
+    // Not the message of the error: it quotes the body, and a cut can leave half of a name.
+    assert.fail(`${answered(method, response)}, with a message that is not JSON. See ${guide}.`)
+  }
 
   assert.equal(message.error, undefined, `${method} answered an error: ${JSON.stringify(message.error)}`)
 
   return message.result
+}
+
+/** Says who answered `method`: the status and the headers, without the body. */
+function answered(method, response) {
+  const contentType = response.headers.get('content-type') ?? 'none'
+  const server = response.headers.get('server')
+
+  return `${method} answered ${response.status} (content-type: ${contentType}${server ? `, server: ${server}` : ''})`
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -152,6 +180,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
 
   const deadline = Date.now() + Number(seconds) * 1000
+  const user = process.env['SSH_USER'] ?? ''
 
   for (;;) {
     try {
@@ -160,10 +189,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.log(`${url} answers, and docs-list names all ${components} components of the build.`)
       break
     } catch (error) {
-      if (Date.now() >= deadline) {
-        const reason = error instanceof Error ? error.message : String(error)
+      const reason = redact(error instanceof Error ? error.message : String(error), user)
 
+      if (Date.now() >= deadline) {
         console.error(`${url} failed the check: ${logLine(reason)}`)
+        console.error(failedAt())
+        await logRunnerAddress({ env: process.env, key: designSystemKey, log: console.error })
 
         if (process.env['GITHUB_ACTIONS'] === 'true') {
           console.error(errorAnnotation('Check ds.heerenveen.org/mcp failed', `${url} failed the check: ${reason}`))
@@ -172,7 +203,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         process.exit(1)
       }
 
-      console.log(`${url} does not pass yet: ${logLine(error instanceof Error ? error.message : error)}`)
+      console.log(`${url} does not pass yet: ${logLine(reason)}`)
       await sleep(5000)
     }
   }

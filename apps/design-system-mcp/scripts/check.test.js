@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { createMcpServer } from '../src/server.ts'
 import { listen } from '../src/test-client.ts'
 import { check } from './check.js'
+import { fakeSsh, runnerAddress } from './fake-ssh.js'
 
 const fixtureDir = path.resolve(import.meta.dirname, '../src/fixtures')
 
@@ -127,6 +128,90 @@ describe('the check of the MCP server on the host', () => {
     expect(lines.join('\n')).not.toContain('##[')
     expect(stdout).toContain('does not pass yet: docs-list answered an error: no\\n')
     expect(stderr).toContain('failed the check: docs-list answered an error: no\\n')
+  })
+
+  /** Runs the script with one attempt, against a host that gives `answer` to every request. */
+  async function runAgainst({ body = '', headers = {}, status = 200 }, options) {
+    const url = await start(
+      createServer((request, response) => {
+        response.writeHead(status, headers)
+        response.end(body)
+      }),
+    )
+    const ssh = fakeSsh(options)
+    const result = await promisify(execFile)(
+      process.execPath,
+      [path.join(import.meta.dirname, 'check.js'), url, fixtureDir, '0'],
+      { env: { ...process.env, ...ssh.env, GITHUB_ACTIONS: 'true' } },
+    ).then(
+      ({ stderr, stdout }) => ({ code: 0, output: stdout + stderr }),
+      (error) => ({ code: error.code, output: error.stdout + error.stderr }),
+    )
+    const calls = ssh.calls()
+
+    ssh.remove()
+
+    return { ...result, calls, home: ssh.env.HOME }
+  }
+
+  const waitPage = {
+    body: '<!DOCTYPE html><title>One moment, please...</title>',
+    headers: { 'content-type': 'text/html', server: 'openresty/1.31.1.1' },
+  }
+
+  it('fails on the wait page of the host, and says that the host sent it', async () => {
+    const { code, output } = await runAgainst(waitPage)
+
+    expect(code).toBe(1)
+    expect(output).toMatch(
+      /^::error title=Check ds\.heerenveen\.org\/mcp failed::.*initialize answered 200 \(server: openresty\/1\.31\.1\.1\), and the host sent its wait page against bots, "One moment, please\.\.\."\. The request did not reach the app\..*the item about the wait page\./m,
+    )
+  })
+
+  it('names the wait page whatever its status is', async () => {
+    const { output } = await runAgainst({ ...waitPage, status: 503 })
+
+    expect(output).toContain('initialize answered 503 (server: openresty/1.31.1.1), and the host sent its wait page')
+  })
+
+  it('says who sent another HTML page, without a word of a wait page and without quoting it', async () => {
+    const { code, output } = await runAgainst({
+      body: '<!DOCTYPE html><title>Even geduld</title>',
+      headers: { 'content-type': 'text/html', server: 'LiteSpeed' },
+    })
+
+    expect(code).toBe(1)
+    expect(output).toContain(
+      'initialize answered 200 (content-type: text/html, server: LiteSpeed), with a message that is not JSON.',
+    )
+    expect(output).not.toContain('wait page')
+    expect(output).not.toContain('DOCTYPE')
+  })
+
+  it('logs the time and the address of this runner after it failed', async () => {
+    const { calls, home, output } = await runAgainst(waitPage)
+
+    expect(output).toMatch(/^The check failed at \S+Z \(UTC\)\.$/m)
+    expect(output).toContain(`The runner reaches the host over SSH from the address ${runnerAddress}.`)
+    expect(calls).toContain(`${home}/.ssh/designsystem_key\n`)
+  })
+
+  it('says why the address of this runner is unknown', async () => {
+    const { code, output } = await runAgainst(waitPage, { lines: "echo 'Permission denied' >&2\nexit 255\n" })
+
+    expect(code).toBe(1)
+    expect(output).toContain('The address of the runner is unknown: ssh: exit code 255, Permission denied.')
+  })
+
+  it('logs no account name and no cookie of what the server sent', async () => {
+    const { output } = await runAgainst({
+      headers: { location: '/acct1234/x Set-Cookie: id=secret-value', server: 'acct1234' },
+      status: 301,
+    })
+
+    expect(output).toContain('It redirects to /…/x')
+    expect(output).not.toContain('acct1234')
+    expect(output).not.toContain('secret-value')
   })
 
   it('prints the failure as an annotation of the run on GitHub, and exits with 1', async () => {

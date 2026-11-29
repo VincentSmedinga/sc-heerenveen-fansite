@@ -8,7 +8,7 @@ Het staat in een bestand per onderdeel, zodat je alleen leest wat je nodig hebt:
 
 - [Project](project.md): de basis van het project en de keuzes die overal gelden (8 beslissingen)
 - [Werkwijze](werkwijze.md): rollen, reviews, CI, releases en afspraken voor agents (64 beslissingen)
-- [Hosting en data](hosting-en-data.md): de hosting, de database en de adressen (100 beslissingen)
+- [Hosting en data](hosting-en-data.md): de hosting, de database en de adressen (108 beslissingen)
 - [Werkruimte](werkruimte.md): de opzet van de repository, het gereedschap en de controles (19 beslissingen)
 - [Designsysteem](designsysteem.md): de componenten, de tokens en Storybook (119 beslissingen)
 - [Site](site.md): de pagina's van de site en het beheer (117 beslissingen)

@@ -166,8 +166,8 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/designsystem_key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
 
-      # The two checks after the copies are scripts of the repository. They need no secret and no dependency, so they run
-      # without them. They come before the copies, so a run that can't get them copies nothing.
+      # The two checks after the copies are scripts of the repository, with no dependency. They come before the copies,
+      # so a run that can't get them copies nothing.
       - name: Get the checks
         if: steps.secrets.outputs.ready == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -198,21 +198,13 @@ jobs:
             -e "ssh -p 26 -i $HOME/.ssh/designsystem_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
             "$BUILD/" "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
 
-      # The two files the MCP server and every link rely on. Each must answer 200 and be the file of this
-      # build. The check tries for a minute, in case the host serves an old copy for a moment. It follows no redirect,
-      # and when an attempt fails it logs what the host answered.
-      - name: Check ds.heerenveen.org
-        if: steps.secrets.outputs.ready == 'true'
-        env:
-          BUILD: ${{ runner.temp }}/storybook
-        run: node apps/design-system-mcp/scripts/check-storybook.js https://ds.heerenveen.org "$BUILD" 60
-
       # The app lives in domains/ds.heerenveen.org/mcp, next to the document root and not in it, so this copy and the one
       # above never touch each other's files. There is no secret for it: the folder is made from DEPLOY_PATH, which
       # "Check the secrets" has limited to the document root of ds.heerenveen.org, and it is checked again here against
       # the one folder it may be, because --delete empties the folder it copies to. tmp/ holds the restart file of the
       # host, stderr.log its log of the app, and the host may put a .htaccess or a node_modules link there.
-      - name: Copy the MCP server to the host
+      - id: mcp-copy
+        name: Copy the MCP server to the host
         if: steps.secrets.outputs.ready == 'true'
         env:
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
@@ -232,14 +224,31 @@ jobs:
           ssh -p 26 -i "$HOME/.ssh/designsystem_key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
             "$SSH_USER@$SSH_HOST" "mkdir -p $(printf '%q' "$app_path")/tmp && touch $(printf '%q' "$app_path")/tmp/restart.txt"
 
-      # initialize, the list of tools, and docs-list must answer, and docs-list must name every component of this build.
-      # The host starts the app on the first request after the restart, so the check tries for 90 seconds. It asks the
-      # address with the slash that agents use, and follows no redirect: the host often redirects the address without it.
-      - id: mcp-check
-        name: Check ds.heerenveen.org/mcp
+      # Both copies come first, so a check that fails keeps nothing back from the host. If a copy fails, the run stops
+      # here. A red check logs the time and, over SSH, the address of this runner, for mijn.host to look up.
+      #
+      # The two files the MCP server and every link rely on. Each must answer 200 and be the file of this
+      # build. The check tries for a minute, in case the host serves an old copy for a moment. It follows no redirect,
+      # and when an attempt fails it logs what the host answered, and says so when that is its wait page against bots.
+      - name: Check ds.heerenveen.org
         if: steps.secrets.outputs.ready == 'true'
         env:
           BUILD: ${{ runner.temp }}/storybook
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: node apps/design-system-mcp/scripts/check-storybook.js https://ds.heerenveen.org "$BUILD" 60
+
+      # initialize, the list of tools, and docs-list must answer, and docs-list must name every component of this build.
+      # The host starts the app on the first request after the restart, so the check tries for 90 seconds. It asks the
+      # address with the slash that agents use, and follows no redirect: the host often redirects the address without it.
+      # It runs after a failed check above too, as long as both copies worked.
+      - id: mcp-check
+        name: Check ds.heerenveen.org/mcp
+        if: ${{ !cancelled() && steps.mcp-copy.outcome == 'success' }}
+        env:
+          BUILD: ${{ runner.temp }}/storybook
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
         run: node apps/design-system-mcp/scripts/check.js https://ds.heerenveen.org/mcp/ "$BUILD" 90
 
       # Only when that check failed: shows what is on the host, because the owner can't see its hidden

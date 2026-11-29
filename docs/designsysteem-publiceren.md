@@ -17,13 +17,23 @@ De workflow [`storybook.yml`](../.github/workflows/storybook.yml) heeft twee tak
    Bij een pull request kun je de artifacts downloaden om de build te bekijken.
 2. **Deploy to ds.heerenveen.org** draait alleen op `main`.
    Hij haalt de artifacts van de taak ervoor op en kopieert ze met rsync over SSH, op poort 26: Storybook naar de map van het subdomein, de MCP-server naar een eigen map ernaast.
-   Daarna vraagt het script `check-storybook.js` `https://ds.heerenveen.org/index.json` en `https://ds.heerenveen.org/manifests/components.json` op, elk tot een minuut lang.
-   De run wordt rood als een van beide niet met 200 antwoordt, of niet hetzelfde is als het bestand in de build.
-   Het script volgt geen doorverwijzing.
-   Dan raakt de workflow `tmp/restart.txt` van de MCP-server aan en vraagt `https://ds.heerenveen.org/mcp/` om `initialize`, de lijst met gereedschappen en `docs-list`, tot anderhalve minuut lang.
-   De run wordt rood als de server niet antwoordt of doorverwijst, andere gereedschappen geeft dan de drie voor de documentatie, of een component van de build uit het overzicht mist.
-   Is die controle rood, dan laat een laatste stap, _Show what is on the host_, zien wat er op de host staat (zie _Als het niet werkt_).
-   Slaagt de controle, dan slaat de workflow die stap over.
+   Na de kopie van de MCP-server raakt hij diens `tmp/restart.txt` aan.
+   Mislukt een kopie, dan stopt de run daar.
+   Pas als beide kopieën gelukt zijn, volgen de twee controles.
+   Faalt de ene, dan draait de andere toch, en de run is rood als een van beide faalt.
+   - _Check ds.heerenveen.org_: het script `check-storybook.js` vraagt `https://ds.heerenveen.org/index.json` en `https://ds.heerenveen.org/manifests/components.json` op, elk tot een minuut lang.
+     De controle is rood als een van beide niet met 200 antwoordt, of niet hetzelfde is als het bestand in de build.
+     Faalt het eerste bestand, dan vraagt ze het tweede niet meer.
+   - _Check ds.heerenveen.org/mcp_: het script `check.js` vraagt `https://ds.heerenveen.org/mcp/` om `initialize`, de lijst met gereedschappen en `docs-list`, tot anderhalve minuut lang.
+     De controle is rood als de server niet antwoordt, andere gereedschappen geeft dan de drie voor de documentatie, of een component van de build uit het overzicht mist.
+
+   Geen van beide volgt een doorverwijzing.
+   Een rode controle toont de tijd in UTC en het IP-adres waarmee de runner over SSH op de host binnenkomt.
+   Daarvoor stuurt ze na de fout één opdracht over SSH, die niets op de host verandert.
+   Lukt dat niet, dan staat de reden in het log.
+   Krijgt een controle de wachtpagina van de host tegen bots, dan zegt het log dat (zie _Als het niet werkt_).
+   Is de controle van `/mcp` rood, dan laat een laatste stap, _Show what is on the host_, zien wat er op de host staat (zie _Als het niet werkt_).
+   Slaagt die controle, dan slaat de workflow die stap over.
 
 Een push naar `main` start de workflow alleen als hij iets wijzigt waar Storybook of de MCP-server uit bestaat: iets in `packages/design-system/` of `apps/design-system-mcp/`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` of `.github/workflows/storybook.yml`.
 Een samenvoeging die alleen `apps/site` of `docs/` raakt, zet niets neer.
@@ -232,9 +242,26 @@ Een agent heeft daar geen toegang.
 - De rsync-stap faalt met `Host key verification failed`: `SSH_KNOWN_HOSTS` klopt niet met de host.
   Haal de sleutel opnieuw op (stap 3).
 - De rsync-stap faalt met `Permission denied (publickey)`: de publieke sleutel staat niet bij de SSH-sleutels van het account, of `SSH_PRIVATE_KEY` is niet de hele inhoud van het bestand.
+- _Check ds.heerenveen.org_ of _Check ds.heerenveen.org/mcp_ zegt "the host sent its wait page against bots": de runner kreeg niet het antwoord van de site, maar een pagina met de titel "One moment, please...".
+  Dit is de wachtpagina.
+  Iets vóór de webserver van mijn.host stuurt haar: op 29 november 2026 kwam ze met status `200` en `server: openresty/1.31.1.1`, terwijl de host normaal als `LiteSpeed` antwoordt.
+  De pagina laadt zichzelf na 5 seconden opnieuw, en een script komt er niet voorbij.
+  Een vermoeden, niet bewezen: het is de wachtpagina van Imunify360, de beveiliging die vaak bij hosting met CloudLinux hoort.
+  De controle probeert er niet voorbij te komen en blijft rood.
+  - De bestanden staan dan meestal wel op de host, want beide kopieën lukten voordat de controle begon.
+    Kijk het na op je eigen computer, met de opdrachten onder _Controleren_.
+  - Een nieuwe run krijgt een andere runner, met een ander IP-adres.
+    Start _Actions → Storybook → Run workflow_ op `main`.
+    Langer wachten in dezelfde run hielp tot nu toe niet.
+  - Stuur mijn.host deze gegevens uit het log van de rode run:
+    - de tijd in UTC, uit de regel "The check failed at …";
+    - het IP-adres van de runner (van een runner van GitHub, niet van een bezoeker);
+    - het adres dat de controle opvroeg, zoals `https://ds.heerenveen.org/index.json`;
+    - de status en `server` van het antwoord, en de titel van de pagina.
+
 - _Check ds.heerenveen.org_ is rood: de kopie lukte, maar het adres geeft niet de bestanden van deze build.
   Het log toont bij elke mislukte poging de reden, de status, `content-type`, `server` en het adres van een doorverwijzing.
-  Aan het eind staat het begin van het laatste antwoord, hoogstens 500 tekens.
+  Aan het eind staan het begin van het laatste antwoord, hoogstens 500 tekens, de tijd in UTC en het IP-adres van de runner.
   Controleer of het certificaat er is, of `ds.heerenveen.org` naar de map van `DEPLOY_PATH` wijst (_Document Root_ in stap 1), en of `index.json` in die map staat.
 - De stap _Copy the MCP server to the host_ meldt "Deploy stopped": het pad van de app is niet `domains/ds.heerenveen.org/mcp`.
   Controleer `DEPLOY_PATH`: de workflow maakt het pad van de app daaruit.

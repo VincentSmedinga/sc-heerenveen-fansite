@@ -7,15 +7,19 @@
 //
 // Fails (exit code 1) on the first file that doesn't pass within the seconds. A redirect is not
 // followed, so it fails too. Each failed attempt logs the status and the headers of the answer,
-// and the failure also logs how the last answer starts. The log is public and read by GitHub
-// Actions, so everything the host sent goes through logLine first.
+// and says so when the answer is the wait page of the host against bots. The failure also logs
+// how the last answer starts, the time and, over SSH with SSH_HOST and SSH_USER, the address of
+// this runner. The log is public and read by GitHub Actions, so everything the host sent goes
+// through the rules of log-line.js first.
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 
+import { designSystemKey, failedAt, logRunnerAddress } from './host-ssh.js'
 import { describeAnswer, errorAnnotation, excerpt, logLine } from './log-line.js'
+import { isWaitPage, waitPageReason } from './wait-page.js'
 
 export const files = ['index.json', 'manifests/components.json']
 
@@ -23,7 +27,13 @@ export const files = ['index.json', 'manifests/components.json']
  * Asks `site` for each file until it is the file in `buildDir`, for at most `seconds` per file.
  * Returns true when all of them are.
  */
-export async function checkStorybook(site, buildDir, { log = console.log, pause = 5000, seconds = 0 } = {}) {
+export async function checkStorybook(
+  site,
+  buildDir,
+  { env = process.env, log = console.log, pause = 5000, seconds = 0 } = {},
+) {
+  const user = env['SSH_USER'] ?? ''
+
   for (const file of files) {
     const url = `${site}/${file}`
     const built = JSON.parse(readFileSync(path.join(buildDir, file), 'utf8'))
@@ -43,22 +53,30 @@ export async function checkStorybook(site, buildDir, { log = console.log, pause 
       lastAnswer = answer.response === undefined ? lastAnswer : answer
       log(
         `${url} is not the file of this build yet: ${logLine(reason)}.` +
-          (answer.response === undefined ? '' : ` The answer: ${describe(answer.response)}.`),
+          (answer.response === undefined ? '' : ` The answer: ${describe(answer.response, user)}.`),
       )
 
       if (Date.now() >= deadline) {
         if (lastAnswer === undefined) {
           log(`${url} gave no answer at all.`)
         } else {
-          log(`The last answer of ${url}: ${describe(lastAnswer.response)}.`)
-          log(lastAnswer.body === undefined ? 'The body of that answer did not arrive.' : excerpt(lastAnswer.body))
+          log(`The last answer of ${url}: ${describe(lastAnswer.response, user)}.`)
+          log(
+            lastAnswer.body === undefined ? 'The body of that answer did not arrive.' : excerpt(lastAnswer.body, user),
+          )
         }
 
+        log(failedAt())
+        await logRunnerAddress({ env, key: designSystemKey, log })
+
         if (process.env['GITHUB_ACTIONS'] === 'true') {
+          const blocked = lastAnswer !== undefined && whyNot(lastAnswer, built) === waitPageReason
+
           log(
             errorAnnotation(
               'Storybook check failed',
-              `${url} does not answer 200 with the file of this build. See docs/designsysteem-publiceren.md.`,
+              `${url} does not answer 200 with the file of this build` +
+                `${blocked ? `: ${waitPageReason}` : ''}. See docs/designsysteem-publiceren.md.`,
             ),
           )
         }
@@ -92,22 +110,30 @@ async function ask(url) {
   }
 }
 
-/** The status and the headers that say who answered, as one line. */
-function describe(response) {
+/** The status and the headers that say who answered, as one line without the name in `user`. */
+function describe(response, user) {
   const header = (name) => response.headers.get(name)
 
-  return describeAnswer({
-    contentType: header('content-type'),
-    location: header('location'),
-    server: header('server'),
-    status: response.status,
-  })
+  return describeAnswer(
+    {
+      contentType: header('content-type'),
+      location: header('location'),
+      server: header('server'),
+      status: response.status,
+    },
+    user,
+  )
 }
 
 /** Says why the answer is not `built`, or returns nothing when it is. */
 function whyNot({ body, error, response }, built) {
   if (error !== undefined) {
     return `${response === undefined ? 'there is no answer' : 'the answer broke off'} (${error})`
+  }
+
+  // Before the status, so the log names this page whatever the status is.
+  if (body !== undefined && isWaitPage(response.headers.get('content-type'), body)) {
+    return waitPageReason
   }
 
   if (response.status !== 200) {

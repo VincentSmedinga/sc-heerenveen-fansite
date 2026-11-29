@@ -7,6 +7,8 @@ import { promisify } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { checkStorybook } from './check-storybook.js'
+import { fakeSsh, runnerAddress } from './fake-ssh.js'
+import { designSystemKey } from './host-ssh.js'
 
 const script = path.join(import.meta.dirname, 'check-storybook.js')
 const workflow = readFileSync(path.resolve(import.meta.dirname, '../../../.github/workflows/storybook.yml'), 'utf8')
@@ -17,20 +19,29 @@ const components = { components: { a: { name: 'A' } }, v: 0 }
 const html = '<!DOCTYPE html>\n<title>Even geduld</title>'
 const htmlAnswer = { body: html, headers: { 'content-type': 'text/html', server: 'LiteSpeed' } }
 const right = (value) => ({ body: JSON.stringify(value), headers: { 'content-type': 'application/json' } })
+// What the host sent a runner on 29 November 2026, cut down to what the check looks at.
+const waitAnswer = {
+  body: '<!DOCTYPE html><html><head><title>One moment, please...</title></head><body></body></html>',
+  headers: { 'content-type': 'text/html', server: 'openresty/1.31.1.1' },
+}
+const blocked = 'the host sent its wait page against bots, "One moment, please..."'
 
 describe('the check of Storybook on the host', () => {
   const servers = []
   let build
+  let ssh
 
   beforeEach(() => {
     build = mkdtempSync(path.join(os.tmpdir(), 'storybook-build-'))
     mkdirSync(path.join(build, 'manifests'))
     writeFileSync(path.join(build, 'index.json'), JSON.stringify(index, null, 2))
     writeFileSync(path.join(build, 'manifests/components.json'), JSON.stringify(components))
+    ssh = fakeSsh()
   })
 
   afterEach(async () => {
     rmSync(build, { force: true, recursive: true })
+    ssh.remove()
     await Promise.all(servers.splice(0).map(close))
   })
 
@@ -67,7 +78,7 @@ describe('the check of Storybook on the host', () => {
       execFile(
         process.execPath,
         [script, site, build, '0'],
-        { env: { ...process.env, GITHUB_ACTIONS: 'true' } },
+        { env: { ...process.env, ...ssh.env, GITHUB_ACTIONS: 'true' } },
         (error, stdout, stderr) => resolve({ code: error?.code ?? 0, output: stdout + stderr }),
       )
     })
@@ -76,7 +87,12 @@ describe('the check of Storybook on the host', () => {
   /** Runs the check in this process, and returns its result and the lines it logged. */
   async function check(site, options) {
     const lines = []
-    const passed = await checkStorybook(site, build, { log: (line) => lines.push(line), pause: 0, ...options })
+    const passed = await checkStorybook(site, build, {
+      env: ssh.env,
+      log: (line) => lines.push(line),
+      pause: 0,
+      ...options,
+    })
 
     return { lines, output: lines.join('\n'), passed }
   }
@@ -217,6 +233,87 @@ describe('the check of Storybook on the host', () => {
     expect(output).toContain('The body of that answer did not arrive.')
   })
 
+  it('fails on the wait page of the host, and says that the host sent it', async () => {
+    const site = await host({ '/index.json': waitAnswer })
+    const { code, output } = await run(site)
+
+    expect(code).toBe(1)
+    expect(output).toContain(
+      `${site}/index.json is not the file of this build yet: ${blocked}. The answer: status 200, content-type: text/html, server: openresty/1.31.1.1.`,
+    )
+    expect(output).toContain(
+      `::error title=Storybook check failed::${site}/index.json does not answer 200 with the file of this build: ${blocked}.`,
+    )
+    expect(output).not.toContain('manifests/components.json')
+  })
+
+  it('names the wait page whatever its status is', async () => {
+    const site = await host({ '/index.json': { ...waitAnswer, status: 503 } })
+
+    expect((await check(site)).output).toContain(`yet: ${blocked}.`)
+  })
+
+  it('says nothing of a wait page on another HTML page', async () => {
+    const site = await host({ '/index.json': htmlAnswer })
+    const { output } = await run(site)
+
+    expect(output).not.toContain('wait page')
+  })
+
+  it('logs the time and the address of this runner after it failed', async () => {
+    const site = await host({ '/index.json': waitAnswer })
+    const { output } = await run(site)
+
+    expect(output).toMatch(/^The check failed at \S+Z \(UTC\)\.$/m)
+    expect(output).toContain(`The runner reaches the host over SSH from the address ${runnerAddress}.`)
+    expect(ssh.calls()).toContain(`${ssh.env.HOME}/.ssh/designsystem_key\n`)
+    // It asks the host for the address only, never for the page.
+    expect(ssh.calls()).not.toContain('curl')
+  })
+
+  it('says why the address of this runner is unknown', async () => {
+    const site = await host({ '/index.json': htmlAnswer })
+
+    ssh.remove()
+    ssh = fakeSsh({ lines: "echo 'ssh: connect to host: Network is unreachable' >&2\nexit 255\n" })
+
+    const { output, passed } = await check(site)
+
+    expect(passed).toBe(false)
+    expect(output).toContain(
+      'The address of the runner is unknown: ssh: exit code 255, ssh: connect to host: Network is unreachable.',
+    )
+  })
+
+  it('asks the host nothing when it passes', async () => {
+    const { output, passed } = await check(await host())
+
+    expect(passed).toBe(true)
+    expect(output).not.toContain('UTC')
+    expect(ssh.calls()).toBe('')
+  })
+
+  it('logs no account name and no cookie of what the host sent', async () => {
+    const site = await host({
+      '/index.json': {
+        body: '<p>user acct1234</p><script>document.cookie="id=secret-value"</script>',
+        headers: {
+          'content-type': 'text/html',
+          location: '/acct1234/x',
+          server: 'acct1234',
+          'set-cookie': 'session=secret-value',
+        },
+        status: 302,
+      },
+    })
+    const { output } = await run(site)
+
+    expect(output).toContain('user …')
+    expect(output).toContain('redirects to: /…/x')
+    expect(output).not.toContain('acct1234')
+    expect(output).not.toContain('secret-value')
+  })
+
   it('lets nothing the host sends become a command to GitHub Actions', async () => {
     const hostile = '::error::a\n::add-mask::b\r\n  ::stop-commands::c ##[error]d \u001b[31m /home/jan/public_html'
     const site = await host({
@@ -242,6 +339,8 @@ describe('the check of Storybook on the host', () => {
 describe('the steps in the workflow', () => {
   const steps = workflow.split('\n      - ')
   const step = (name) => steps.findIndex((block) => block.includes(`name: ${name}\n`))
+  const copies = ['Copy the Storybook build to the host', 'Copy the MCP server to the host']
+  const checks = ['Check ds.heerenveen.org', 'Check ds.heerenveen.org/mcp']
 
   it.each([
     ['Check ds.heerenveen.org', 'check-storybook.js https://ds.heerenveen.org "$BUILD" 60'],
@@ -250,8 +349,39 @@ describe('the steps in the workflow', () => {
     const block = steps[step(name)]
 
     expect(block).toContain(`run: node apps/design-system-mcp/scripts/${command}\n`)
+    expect(block).not.toContain('continue-on-error')
+  })
+
+  it.each(checks)('%s gets what SSH needs for the address of the runner', (name) => {
+    expect(steps[step(name)]).toContain('SSH_HOST: ${{ secrets.SSH_HOST }}\n')
+    expect(steps[step(name)]).toContain('SSH_USER: ${{ secrets.SSH_USER }}\n')
+    expect(workflow).toContain(`> ~/.ssh/${designSystemKey}\n`)
+  })
+
+  it('copies both before it checks either', () => {
+    const order = [...copies, ...checks].map(step)
+
+    expect(order.every((index) => index > -1)).toBe(true)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+  })
+
+  // Without a function such as !cancelled() or always(), a step runs only after success.
+  it.each(copies)('%s runs only when everything before it worked, and stops the run when it fails', (name) => {
+    const block = steps[step(name)]
+
     expect(block).toContain("if: steps.secrets.outputs.ready == 'true'\n")
     expect(block).not.toContain('continue-on-error')
+  })
+
+  it('checks Storybook only when everything before it worked', () => {
+    expect(steps[step('Check ds.heerenveen.org')]).toContain("if: steps.secrets.outputs.ready == 'true'\n")
+  })
+
+  it('checks /mcp after both copies worked, also when the check of Storybook failed', () => {
+    expect(steps[step('Copy the MCP server to the host')]).toMatch(/^id: mcp-copy\n/)
+    expect(steps[step('Check ds.heerenveen.org/mcp')]).toContain(
+      "if: ${{ !cancelled() && steps.mcp-copy.outcome == 'success' }}\n",
+    )
   })
 
   it('gets the checks before it copies anything to the host', () => {
