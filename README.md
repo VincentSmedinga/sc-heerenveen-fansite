@@ -61,7 +61,7 @@ Start de site met `pnpm --filter site dev`; die luistert op <http://localhost:30
 | `pnpm screenshots`             | Maakt plaatjes van een draaiende build voor een pull request                                    |
 | `pnpm rollover`                | Schuift het bord naar de nieuwe week (vraagt `gh`)                                              |
 
-Na `pnpm release` en vóór je de release-pull request samenvoegt, schrijft de Coordinator de Nederlandse zinnen voor de pagina Updates.
+Na `pnpm release` en vóór je de release-pull request samenvoegt, schrijft de Operator de Nederlandse zinnen voor de pagina Updates, en de projecteigenaar keurt ze goed.
 Een kleine pull request zet ze in [`apps/site/src/release-notes.ts`](apps/site/src/release-notes.ts).
 Zonder zinnen toont de pagina de nieuwe versie niet.
 
@@ -156,7 +156,7 @@ pnpm review:stop
 `pnpm review` blijft op de poorten 3000 en 6006 en op de database `fansite`, ook al is de reviewmap een worktree: het is voor jou, en het stopt bewust wat daar al draait.
 De worktrees van agents hebben wel eigen poorten en een eigen database (zie [`packages/db`](packages/db/README.md), _Een database per worktree_).
 `pnpm clean-up` toont welke worktrees, branches en databases van afgeronde pull requests weg kunnen, en waarom de rest blijft; `pnpm clean-up --yes` verwijdert ze.
-Agents gebruiken daarvoor de skill `/clean-up`, die eerst nagaat of geen sessie de map nog gebruikt.
+Een agent gaat eerst na of een levende sessie de map nog gebruikt, en houdt die map met `--keep <map>` (zie _Clean-up_ in `AGENTS.md`).
 De reviewmap en de lokale database zijn voor alle branches dezelfde.
 Een migratie van een nieuwere branch blijft dus in de database staan als je daarna een oudere branch bekijkt.
 Wil je opnieuw beginnen, dan wist `docker compose down --volumes` de database.

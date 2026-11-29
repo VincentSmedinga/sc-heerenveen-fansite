@@ -46,8 +46,8 @@ export const forceLabel = 'volledige controle'
  * a file in the root.
  *
  * - `docs/`, `AGENTS.md`, `CONTRIBUTING.md` and `README.md`: text. The site reads none of them.
- * - `.claude/`: the agents, skills and hooks. Their tests run in `pnpm test`, which always
- *   runs.
+ * - `.claude/`: the skills and settings for agents, and the commands the Reviewer may run. The
+ *   site reads none of them.
  * - `apps/importer/`: only `assemble` reads it, to bundle the importer into the folder for
  *   the host. The test of that bundle is in the importer's own tests, and the workflow of
  *   acceptance runs the bundle on every merge to main.

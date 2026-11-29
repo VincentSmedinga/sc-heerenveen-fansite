@@ -1,14 +1,14 @@
 ---
 name: release-notes
-description: Write the release notes for a version, in Dutch, in a fan's voice, for the owner to approve before a small pull request puts them in apps/site/src/release-notes.ts. Use as the Coordinator when a release pull request is open or about to be.
+description: Write the release notes for a version, in Dutch, in a fan's voice, for the owner to approve before a small pull request puts them in apps/site/src/release-notes.ts. Use as the Operator when a release pull request is open or about to be.
 argument-hint: <version, such as 0.3.0>
 ---
 
 # Release notes for $ARGUMENTS
 
-You are the Coordinator.
+You are the Operator (see _Operator_ under _Roles_ in `AGENTS.md`).
 The notes say what is new for visitors on the page Updates and its feed.
-The rules are under _Coordinator_ in `AGENTS.md`; this is the order, and the checks.
+This skill holds the rules for the lines, the order and the checks.
 
 ## 1. Find what changed
 
@@ -38,7 +38,7 @@ The notes are the owner's call: don't open a pull request first.
 ## 4. The pull request
 
 After approval, the notes go in a small pull request of their own.
-Give it to a session of its own (see _Starting other sessions_ in the app) or hand over a ready-to-paste prompt: the Coordinator doesn't build.
+You open it yourself, from a branch of its own, and start the Reviewer as the Builder would.
 
 - Add the version to `releaseNotes` in `apps/site/src/release-notes.ts`: an array of strings, in Dutch, after the versions already there (the file runs from the oldest to the newest).
 - The page shows a version only once `CHANGELOG.md` has it, so the lines can wait in the file until the owner merges the release.

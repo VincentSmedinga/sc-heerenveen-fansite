@@ -7,7 +7,8 @@ Voor iedereen die meedoet, geldt de [gedragscode](CODE_OF_CONDUCT.md).
 ## Wie doet wat
 
 AI-agents schrijven het grootste deel van de code.
-De projecteigenaar stuurt het werk aan, keurt het goed en voegt elke pull request samen.
+De projecteigenaar stuurt het werk aan, keurt het goed en voegt de pull requests samen.
+De Coordinator, de agent waarmee de projecteigenaar plant, mag een pull request ook samenvoegen, onder een staande goedkeuring van de projecteigenaar (zie `AGENTS.md`).
 Wat agents extra moeten weten, staat in [`AGENTS.md`](AGENTS.md), in het Engels.
 Alles in dit bestand geldt voor mensen en voor agents.
 
@@ -51,7 +52,7 @@ Een voorstel verandert daar niets aan.
    De git hooks herstellen de opmaak en controleren je bericht.
 6. Open een pull request met het sjabloon in [`.github/pull_request_template.md`](.github/pull_request_template.md) en vink in het issue af wat de pull request levert.
 7. De reviewer controleert de pull request (zie _Reviews_).
-   De projecteigenaar voegt hem samen, met squash.
+   De projecteigenaar voegt hem samen, met squash, of de Coordinator onder de staande goedkeuring.
 
 ### De controles
 
@@ -70,7 +71,7 @@ pnpm --filter <pakket> exec node ../../scripts/worktree-env.js run -- vitest run
 De laatste opdracht draait de tests die je gewijzigde code toetsen, ook de nieuwe.
 `<pakket>` is de naam uit de `package.json`, zoals `@fansite/importer`, en `<testbestand>` het pad vanaf de map van dat pakket.
 In het designsysteem zet je `--project unit` achter `vitest run`.
-De tests in `scripts/`, `.claude/hooks/`, `apps/site/scripts/` en de hoofdmap draai je met `node --test <testbestand>`.
+De tests in `scripts/`, `apps/site/scripts/` en de hoofdmap draai je met `node --test <testbestand>`.
 De hele `pnpm test` en alle tests van een pakket hoeven niet.
 Veel tests van `packages/db`, de site en de importer draaien op een echte MariaDB.
 Start die eerst met `docker compose up -d --wait` (zie de [README van het package](packages/db/README.md)).

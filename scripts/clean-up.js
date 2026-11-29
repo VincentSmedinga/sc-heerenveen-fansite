@@ -13,8 +13,8 @@
 //
 // What decides something is `decide`, a function without side effects, exported for the tests.
 // What touches the computer is below that, and only runs when this file is started directly.
-// The skill `/clean-up` adds the one check a script can't do: that no live session has a folder
-// as its working directory.
+// The agent that runs it adds the one check a script can't do: that no live session has a
+// folder as its working directory, which it then keeps with --keep.
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import path from 'node:path'

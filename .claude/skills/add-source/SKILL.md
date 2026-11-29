@@ -8,7 +8,7 @@ argument-hint: <issue number>
 
 You are the Builder of issue $ARGUMENTS, which adds a source to the register.
 Eight pull requests did this before (#106, #150, #182, #189, #261, #309, #314, #316), and each touched the same files.
-Follow `AGENTS.md` for the rest of the work (_Working on an issue_); this skill only holds what is specific to a source.
+Follow the Builder role (`roles:build`, or _Without the plugin_ in `AGENTS.md`) for the rest of the work; this skill only holds what is specific to a source.
 
 Don't add anything the issue doesn't ask for.
 A source we show is bound by the principles in the Redactie chapter (`packages/design-system/src/docs/editorial.mdx`): headline, link and source name by default, nothing more without written permission.
@@ -73,7 +73,7 @@ Do it once: a run reads every enabled feed in the register and the Wikipedia pag
 
 Run what _De controles_ in `CONTRIBUTING.md` says.
 For a source the tests are `seed.test.ts` in `packages/db`, and `import-feeds.test.ts`, `read-feed.test.ts` and, when you changed the lists, `relevance.test.ts` in the importer.
-Then do the final check in `AGENTS.md`, and open the pull request as the `builder-workflow` skill says.
+Then do the final check in `AGENTS.md`, and open the pull request as the Builder role says.
 
 ## Never
 
