@@ -429,6 +429,17 @@ describe('the check of the MCP server behind the wait page', () => {
     expect(asked.inside).toHaveLength(6)
   }, 20_000)
 
+  it('fails when curl on the host ends badly, also after an answer that would pass', async () => {
+    ssh.remove()
+    ssh = fakeSsh({ lines: 'for command; do :; done\nsh -c "$command"; exit 1\n' })
+
+    const { url } = await twoSides()
+    const { output, passed } = await run(url)
+
+    expect(passed).toBe(false)
+    expect(output).toContain('initialize: the answer broke off (ssh: exit code 1)')
+  })
+
   it('fails when SSH fails, and says why without the account name', async () => {
     ssh.remove()
     ssh = fakeSsh({ lines: "echo 'acct1234@host.example: Network is unreachable' >&2\nexit 255\n" })
