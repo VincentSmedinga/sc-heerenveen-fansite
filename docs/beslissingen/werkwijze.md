@@ -1101,7 +1101,7 @@
 - **Besluit:** de Coordinator mag een pull request met squash samenvoegen als het verslag van de reviewer zegt dat hij klaar is, alle controles zijn geslaagd, er geen meer loopt en de laatste commit de beoordeelde is.
   Een pull request die volgens `CONTRIBUTING.md` geen reviewer krijgt, mag na een controle van de gewijzigde bestanden, als de controles groen zijn.
   Niet onder deze goedkeuring vallen pull requests van buiten het project, die van Renovate en de release-pull request.
-- **Later:** voor pull requests van Dependabot geldt een eigen goedkeuring (zie _De agents voegen kleine updates van Dependabot samen_).
+- **Later:** voor pull requests van Dependabot geldt een eigen goedkeuring (zie _De Coordinator laat de Operator kleine updates van Dependabot samenvoegen_).
   Die van Renovate blijven uitgesloten.
 - **Waarom:** werk dat klaar is, wacht niet op de projecteigenaar.
   Wat van buiten komt of nieuwe code van anderen binnenhaalt, bekijkt de projecteigenaar zelf.
@@ -1167,17 +1167,22 @@
   De wachtpagina die we tot nu toe zagen, had status `200`.
 - **Alternatieven:** een eigen aanvraag naast de meting (die kan een ander antwoord krijgen en is extra verkeer); de aanvraag met `wsidchk` in het adres zoeken (een onderdeel van de beveiliging dat zonder aankondiging kan veranderen); `--ignore-status-code`, zodat ook een andere status HTML geeft (dan meet Lighthouse elke foutpagina, en moet de run zelf weer over de status beslissen).
 
-## De agents voegen kleine updates van Dependabot samen
+## De Coordinator laat de Operator kleine updates van Dependabot samenvoegen
 
 - **Datum:** 30 november 2026
-- **Besluit:** de Coordinator en de Operator voegen een pull request van Dependabot met alleen minor- en patch-updates zelf samen, zonder reviewer.
-  Voor een major-update maken ze een issue en melden ze dat aan de projecteigenaar.
-  De voorwaarden staan in `AGENTS.md`, onder _Dependabot updates_.
+- **Besluit:** de Coordinator is verantwoordelijk voor de pull requests van Dependabot en laat het uitvoerende werk aan de Operator.
+  - De Operator voegt een pull request met alleen minor- en patch-updates samen, zonder reviewer, en volgt daarna de uitrol.
+  - Voor een major-update maakt de Coordinator een issue en meldt hij dat aan de projecteigenaar.
+  - De voorwaarden staan in `AGENTS.md`, onder _Dependabot updates_.
 - **Waarom:** de projecteigenaar wil kleine updates niet zelf hoeven samenvoegen.
   Een major-update kan iets breken en vraagt een keuze.
+  Eén verantwoordelijke voorkomt dat twee agents op elkaar wachten of hetzelfde doen.
+  Samenvoegen en de uitrol volgen is uitvoerend werk, dat past bij de Operator.
 - **Nadeel:** nieuwe code van anderen komt op `main` en op acceptatie zonder dat iemand de wijziging heeft gelezen.
   De controles in CI, de wachttijd van drie dagen en de voorwaarden beperken dat risico.
   De wachttijd geldt niet voor beveiligingsupdates.
-  Het gebeurt alleen als er een sessie van de Coordinator of de Operator loopt.
+  Het gebeurt alleen als er een sessie van de Coordinator loopt.
 - **Alternatieven:** de projecteigenaar voegt alles zelf samen.
+  De Coordinator en de Operator mogen het allebei op eigen initiatief; dan is niemand verantwoordelijk.
+  De Coordinator voegt zelf samen; dat is uitvoerend werk op een duurder model.
   Of GitHub voegt automatisch samen met een workflow; dan controleert niemand de voorwaarden hierboven.

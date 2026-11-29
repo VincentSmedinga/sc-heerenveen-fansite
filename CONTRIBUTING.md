@@ -9,7 +9,7 @@ Voor iedereen die meedoet, geldt de [gedragscode](CODE_OF_CONDUCT.md).
 AI-agents schrijven het grootste deel van de code.
 De projecteigenaar stuurt het werk aan, keurt het goed en voegt de pull requests samen.
 De Coordinator, de agent waarmee de projecteigenaar plant, mag een pull request ook samenvoegen, onder een staande goedkeuring van de projecteigenaar (zie `AGENTS.md`).
-Kleine updates (minor en patch) van Dependabot mag ook de Operator samenvoegen, de agent die het werk na het samenvoegen overneemt.
+Kleine updates (minor en patch) van Dependabot laat de Coordinator samenvoegen door de Operator, de agent die het werk na het samenvoegen overneemt.
 Wat agents extra moeten weten, staat in [`AGENTS.md`](AGENTS.md), in het Engels.
 Alles in dit bestand geldt voor mensen en voor agents.
 
