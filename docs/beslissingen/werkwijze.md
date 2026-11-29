@@ -697,6 +697,8 @@
   De LCP op mobiel is 1031 tot 1234 ms (mediaan van de laatste zeven geldige runs), en een budget dat naar de meting wordt verhoogd houdt de vertraging vast.
   Het alternatief was het budget verhogen tot ongeveer 1350 ms en `enforce` aanzetten; dat is verworpen, omdat de eigenaar eerst de pagina wil verbeteren.
   De gewichten in `fixed.baselineKiB` zijn dezelfde dag ververst met de mediaan van die runs, plus 18,7 KiB lettertypes op elke pagina, omdat een teken uit het latin-ext-bereik dat lettertype op elke pagina kan laden en de controle anders op zo'n dag faalt (zie _Waar de LCP op mobiel vandaan komt_ in `docs/prestaties.md`).
+- **Later:** zie _Een run met de wachtpagina is rood en bewaart niets_ (29 november 2026): zo'n run toetst geen budgetten en bewaart geen rapporten en geen `lighthouse-metrics`.
+  Voor elke andere run blijft deze beslissing gelden.
 
 ## De Coördinator coördineert alleen en zet werk strikt door naar een eigen sessie
 
@@ -822,6 +824,8 @@
 - **Alternatieven:** de hele run opnieuw laten draaien; dat kost veel meer machinetijd.
   Fouten van Lighthouse negeren; een echt probleem blijft dan onzichtbaar.
 - **Later:** dit vult _We meten zelf, elke dag, met een vast budget voor wat kan en een melding voor tijd_ aan, voor een meting die faalt door een fout van Lighthouse zelf.
+- **Later:** zie _Lighthouse herkent de wachtpagina aan de HTML die het zelf kreeg_ (29 november 2026): een meting die de wachtpagina kreeg, of die slaagde zonder HTML te bewaren, krijgt geen nieuwe poging.
+  Voor elke andere fout blijft deze beslissing gelden.
 
 ## Eén opdracht met vaste controles ruimt op, droog tenzij `--yes`
 
@@ -957,6 +961,8 @@
 - **Waarom:** de 70 tot 340 ms tussen de runner en een thuisverbinding zijn van buiten niet te splitsen, en een meting op de plek waar het verschil ontstaat is de goedkoopste manier om dat te zien.
   Een runner van GitHub staat niet in Nederland, dus een deel is afstand en de LCP uit de controle is een bovengrens.
 - **Alternatieven:** meteen een voorstel voor het budget doen (verworpen: de eigenaar wil eerst de cijfers); een runner in een andere regio of een andere dienst (verworpen: gratis runners laten dat niet kiezen); het IPv6-adres in dit issue oplossen (verworpen: dat is een actie van de eigenaar bij de host).
+- **Later:** zie _Lighthouse herkent de wachtpagina aan de HTML die het zelf kreeg_ (29 november 2026): een pad dat de wachtpagina krijgt, heeft geen tijden.
+  De meting laat de run nog steeds niet mislukken.
 
 ## De meting vanaf de runner zegt dat het verschil met thuis afstand is, en we veranderen niets
 
@@ -1127,6 +1133,39 @@
 - **Waarom:** er is geen tussenstand met twee werkwijzen naast elkaar.
 - **Nadeel:** een grote pull request, die lastiger te beoordelen en terug te draaien is.
 - **Alternatieven:** twee of drie issues na elkaar.
+
+## Een run met de wachtpagina is rood en bewaart niets
+
+- **Datum:** 29 november 2026
+- **Besluit:** kreeg een meting van Lighthouse de wachtpagina van de host, dan is de run rood, zegt hij waarom en bewaart hij geen cijfers (#1737).
+  - De samenvatting en het log noemen de pagina's, de apparaten en de tijd in UTC.
+    Meldingen over budgetten en vaste controles zijn er niet.
+  - De run bewaart ook de JSON-rapporten niet, want daarin staan de cijfers.
+  - De run doet niets om langs de beveiliging te komen: geen andere User-Agent, niet verbergen dat de browser bestuurd wordt, niet wachten tot de controle voorbij is en niet opnieuw meten.
+- **Waarom:** de run heeft de site niet gemeten.
+  Groen zou dat verbergen, en cijfers van de wachtpagina maken de geschiedenis onbetrouwbaar.
+  Op 29 november 2026 kregen alle 36 metingen de wachtpagina, en de run bewaarde haar cijfers als die van onze site.
+- **Nadeel:** de projecteigenaar krijgt een mail op elke dag dat de runner de wachtpagina krijgt.
+  Wat de host stuurde, staat niet in een rapport om later te bekijken.
+- **Alternatieven:** groen met een waarschuwing; alleen de geraakte metingen weglaten (dan vergelijkt de run halve cijfers); de rapporten wel bewaren en alleen `lighthouse-metrics` niet; niets veranderen.
+
+## Lighthouse herkent de wachtpagina aan de HTML die het zelf kreeg
+
+- **Datum:** 29 november 2026
+- **Besluit:** elke meting laat de CLI bewaren wat ze verzamelde (`--gather-mode` en `--audit-mode`), in een tijdelijke map die de run niet bewaart.
+  `scripts/lighthouse.js` leest daaruit de HTML van de pagina, en `isWaitPage` uit `apps/design-system-mcp/scripts/wait-page.js` zegt of het de wachtpagina is (#1737).
+  - Een pagina die de wachtpagina kreeg, meet de run op dat apparaat niet nog een keer.
+    De andere metingen gaan door, zodat de melding alle geraakte pagina's en apparaten noemt.
+  - Slaagt de CLI zonder HTML te bewaren, dan faalt de run meteen: niemand kan dan zeggen welke pagina ze mat.
+  - Bij de antwoordtijd herkent `scripts/response-time.js` de wachtpagina aan het antwoord zelf, en stopt het met dat pad.
+  - Wat de CLI zegt, gaat regel voor regel door `logLine` uit `log-line.js`, want daarin kan tekst van de host staan.
+- **Waarom:** het is het antwoord dat de gemeten browser zelf kreeg, en de regel is dezelfde als bij de controles van de deploys.
+  Het rapport van Lighthouse bevat de titel van de pagina niet.
+  Een proef met Lighthouse 13.6.0 op een nagemaakte wachtpagina gaf de HTML bij status `200`.
+- **Nadeel:** bij een foutstatus (400 of hoger), zoals `503`, bewaart Lighthouse geen HTML.
+  De run meldt dan alleen dat de meting faalde, na twee nieuwe pogingen, en bewaart ook geen `lighthouse-metrics`.
+  De wachtpagina die we tot nu toe zagen, had status `200`.
+- **Alternatieven:** een eigen aanvraag naast de meting (die kan een ander antwoord krijgen en is extra verkeer); de aanvraag met `wsidchk` in het adres zoeken (een onderdeel van de beveiliging dat zonder aankondiging kan veranderen); `--ignore-status-code`, zodat ook een andere status HTML geeft (dan meet Lighthouse elke foutpagina, en moet de run zelf weer over de status beslissen).
 
 ## De agents voegen kleine updates van Dependabot samen
 

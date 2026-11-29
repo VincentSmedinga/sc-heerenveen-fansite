@@ -74,6 +74,7 @@ const row = (overrides = {}) => ({
 test('the CLI gets an exact version, our address, the header that keeps the visit out of the numbers, and no shell', () => {
   const args = cliArguments({
     address,
+    artifactsPath: 'bewaard',
     chrome: '--headless=new',
     device: 'mobile',
     outputPath: 'uit/p1.json',
@@ -83,6 +84,9 @@ test('the CLI gets an exact version, our address, the header that keeps the visi
 
   assert.deepEqual(args.slice(0, 3), ['--yes', 'lighthouse@13.6.0', `${address}/nieuws?pagina=2`])
   assert.ok(args.includes('--output-path=uit/p1.json'))
+  // The CLI keeps the HTML it got, which the check for the wait page reads (#1737).
+  assert.ok(args.includes('--gather-mode=bewaard'))
+  assert.ok(args.includes('--audit-mode=bewaard'))
   assert.ok(args.includes('--extra-headers={"DNT":"1"}'))
   assert.equal(
     args.some((arg) => arg.startsWith('--preset')),
@@ -410,6 +414,17 @@ test('a measurement that keeps failing is tried again twice and then fails', () 
     { retried: 2, status: 1 },
   )
   assert.equal(calls, 3)
+})
+
+test('a measurement whose failure is final is not tried again', () => {
+  assert.deepEqual(
+    measureWithRetries(
+      () => 1,
+      2,
+      () => true,
+    ),
+    { retried: 0, status: 1 },
+  )
 })
 
 test('a measurement that passes at once is not retried', () => {
