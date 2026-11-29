@@ -270,6 +270,8 @@
 - **Let op:** op de gedeelde hosting kan de sleutel van deze deploy niet tot één map beperkt worden zonder `rrsync` en een aangepast `authorized_keys`.
   De sleutel is wel eigen aan deze deploy en los in te trekken; de beperking is de controle van het pad hierboven.
 - **Alternatieven:** de deploy opnieuw laten bouwen (twee builds die kunnen verschillen); alleen controleren of `index.json` antwoordt.
+- **Later:** zie _De controle van de statische bestanden is een script in Node_ (29 november 2026): de controle na het kopiëren is een script, dat bij een fout toont wat de host antwoordde.
+  Wat ze eist en hoe lang ze wacht, is hetzelfde.
 
 ## De MCP-server van het designsysteem staat op ds.heerenveen.org/mcp
 
@@ -285,6 +287,8 @@
   Dat het pakket geen telemetrie stuurt en geen verzoeken naar derden doet, is gecontroleerd in de broncode: de enige `fetch` zit in de standaardbron voor manifests, en die gebruiken we niet (zie _De server leest de manifests van schijf_).
   Het veld `telemetry` in de antwoorden van de gereedschappen is gegevens die de aanroeper krijgt; het pakket stuurt ze nergens heen.
 - **Alternatieven:** een token (meer code en een geheim om uit te delen); de MCP-server van Chromatic (een derde partij, met kosten); niets publiceren en agents buiten de repository laten werken zonder.
+- **Later:** zie _De MCP-server heeft het adres met een slash_ (29 november 2026): het adres is `https://ds.heerenveen.org/mcp/`, ook in de opdracht om de server toe te voegen.
+  De rest van dit besluit blijft.
 
 ## De MCP-server is een eigen kleine app zonder sessies
 
@@ -309,6 +313,7 @@
   De server zet geen cookies en geen CORS-headers: hij is voor agents, niet voor een pagina in een browser.
   Een limiet op het aantal verzoeken of een token valt buiten dit issue; komt er misbruik, dan volgt een nieuw issue.
 - **Alternatieven:** de bibliotheek ongewijzigd gebruiken, met sessies in het geheugen (simpeler, maar breekt bij een tweede proces en laat geheugen volgroeien); de server op een eigen subdomein, als de host geen pad als adres toelaat; de app het hele subdomein laten beantwoorden en de statische bestanden zelf laten geven (een app die niets wijzigt aan Storybook is veiliger).
+- **Later:** zie _De MCP-server heeft het adres met een slash_ (29 november 2026): de app antwoordt op `/mcp`, `/mcp/` en `/`, en het openbare adres is dat met de slash.
 
 ## De server leest de manifests van schijf
 
@@ -341,6 +346,7 @@
 - **Let op:** de eerste deploy wordt rood als de eigenaar de app in _Setup Node.js App_ nog niet maakte.
   `docs/designsysteem-publiceren.md` zet die stap daarom voor het samenvoegen.
 - **Alternatieven:** een eigen workflow voor de app (twee workflows die elkaars bestanden kunnen raken, en twee omgevingen met dezelfde geheimen); een eigen geheim voor het pad van de app (een tweede pad om te controleren); de controle overslaan als de app er nog niet is (de run blijft dan groen terwijl er niets werkt).
+- **Later:** zie _De MCP-server heeft het adres met een slash_ (29 november 2026): `check.js` vraagt `https://ds.heerenveen.org/mcp/`, volgt geen doorverwijzing en maakt de run dan rood.
 
 ## Storybook op ds.heerenveen.org krijgt `noindex`, en geen `robots.txt` die blokkeert
 
@@ -1461,3 +1467,37 @@
 - **Waarom:** op de kopie van acceptatie hebben alle selectieregels en al onze opstellingsregels al een persoon.
   Een mislukte opvraag of een verwijderde persoon mag niets stukmaken.
 - **Alternatieven:** een verplichte persoon voor onze regels (een migratie, en de import moet personen maken van alleen een naam, met kans op dubbele).
+
+## De MCP-server heeft het adres met een slash
+
+- **Datum:** 29 november 2026
+- **Besluit:** het openbare adres is `https://ds.heerenveen.org/mcp/`.
+  De controle volgt geen doorverwijzing.
+- **Waarom:** de host stuurt een `POST` zonder slash vaak door, en daarna weigert de app het verzoek.
+  Met slash werkt het, en de oplossing zit helemaal in de repository.
+- **Gevolg:** wie de server toevoegde zonder slash, voegt hem opnieuw toe (zie [`designsysteem-publiceren.md`](../designsysteem-publiceren.md)).
+- **Alternatieven:** een regel in `.htaccess` op de host (het oude adres blijft, maar het is niet getoetst of de host die regel volgt, en alleen de eigenaar kan hem zetten); beide; de controle de `POST` laten herhalen (de run wordt groen, maar agents houden de fout).
+
+## Een controle wordt niet losser zonder oorzaak
+
+- **Datum:** 29 november 2026
+- **Besluit:** bij de `200` zonder JSON toont de controle eerst wat de host antwoordde.
+  Tijd en eisen blijven gelijk.
+- **Waarom:** we weten niet wat de host stuurde.
+  Langer wachten kan een echte fout verbergen.
+- **Alternatieven:** ook langer wachten; eerst navraag doen bij de host.
+
+## De controle van de statische bestanden is een script in Node
+
+- **Datum:** 29 november 2026
+- **Besluit:** de stap _Check ds.heerenveen.org_ voert `apps/design-system-mcp/scripts/check-storybook.js` uit, zonder dependencies, in plaats van shell met `curl` en `jq`.
+  - Ze eist per bestand een `200` en dezelfde JSON als in de build, probeert dat tot 60 seconden, volgt geen doorverwijzing en vraagt het bestand zonder compressie.
+  - Een mislukte poging toont de reden, de status, `content-type`, `server` en het adres van een doorverwijzing.
+    Faalt de stap, dan toont ze ook de eerste 500 tekens van het laatste antwoord, met `/home/<naam>` als `/home/…`.
+  - Wat de host stuurde, gaat door `logLine`: het wordt één regel, zonder stuurtekens en zonder `::` of `##[`, die GitHub Actions als opdracht leest.
+    `check.js` doet dat ook.
+  - De workflow haalt de scripts op voordat ze iets kopieert, want deze controle draait tussen de twee kopieën.
+- **Waarom:** een test kan nu tonen dat het log de gegevens van het antwoord houdt, en dat het antwoord geen opdracht wordt.
+  `check.js` is al zo'n script.
+- **Nadeel:** het verzoek komt van `fetch` van Node en niet van `curl`, dus de headers van het verzoek verschillen iets.
+- **Alternatieven:** de shell houden en het antwoord met `curl --dump-header` loggen (dan test niets de lus, of de test moet shell uit het YAML-bestand knippen en een minuut wachten); `::stop-commands::` rond de uitvoer (het antwoord blijft dan wel stuurtekens en eigen regels in het log zetten).

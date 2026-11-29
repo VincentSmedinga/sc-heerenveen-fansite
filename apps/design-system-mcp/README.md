@@ -1,6 +1,6 @@
 # @fansite/design-system-mcp
 
-De MCP-server van het designsysteem, op <https://ds.heerenveen.org/mcp>.
+De MCP-server van het designsysteem, op <https://ds.heerenveen.org/mcp/>.
 Hij geeft de documentatie van de gepubliceerde Storybook aan agents: de gereedschappen `docs-list`, `docs-show` en `docs-show-story` van `@storybook/mcp`.
 Hoe hij op de hosting draait en wat de eigenaar daarvoor instelt, staat in [`docs/designsysteem-publiceren.md`](../../docs/designsysteem-publiceren.md).
 De keuzes erachter staan in [`docs/beslissingen/hosting-en-data.md`](../../docs/beslissingen/hosting-en-data.md), onder _De MCP-server van het designsysteem staat op ds.heerenveen.org/mcp_.
@@ -33,5 +33,11 @@ claude mcp add --transport http ds-local http://127.0.0.1:3124/mcp
   Het controleert dat `docs-list` elk component van die build noemt, en dat een tweede proces een client beantwoordt die op het eerste begon.
   CI draait het op de build die het gaat deployen.
 - `scripts/check.js <adres> <map met een gebouwde Storybook> [seconden]` is dezelfde controle op een adres.
-  De workflow draait het na een deploy tegen `https://ds.heerenveen.org/mcp`.
-  Faalt hij, dan zegt de melding welk antwoord hij kreeg, of dat de webserver van de host antwoordde en niet de app, en waar in `docs/designsysteem-publiceren.md` je moet kijken.
+  De workflow draait het na een deploy tegen `https://ds.heerenveen.org/mcp/`.
+  Hij volgt geen doorverwijzing.
+  Faalt hij, dan zegt de melding welk antwoord hij kreeg en waar in `docs/designsysteem-publiceren.md` je moet kijken.
+  Bij een antwoord zonder `200` noemt ze de status, `content-type` en `server`, en bij een doorverwijzing het adres.
+- `scripts/check-storybook.js <adres> <map met een gebouwde Storybook> [seconden]` controleert dat de gepubliceerde Storybook `index.json` en `manifests/components.json` van die build geeft.
+  De workflow draait het na de kopie van Storybook tegen `https://ds.heerenveen.org`, met een minuut per bestand.
+  Bij een mislukte poging toont het de status en de headers van het antwoord, en als het faalt ook het begin van het laatste antwoord.
+- `scripts/log-line.js` maakt van tekst van de host één regel die GitHub Actions niet als opdracht kan lezen.

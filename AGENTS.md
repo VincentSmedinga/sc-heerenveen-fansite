@@ -19,7 +19,7 @@ AI agents write most of the code; the project owner directs.
 - `packages/design-system` holds the house style, the tokens and Storybook; `packages/shared` holds helpers for the site and the importer; `packages/db` holds the database (Drizzle on MariaDB 10.11): the schema, the migrations and the seed.
   `apps/site` is the Next.js site, admin included.
   `apps/importer` is the importer: the fetcher, the RSS and Atom adapter, and the import command that cron runs on acceptance, with a lock, a run log and feed health.
-  `apps/design-system-mcp` is the public MCP server of the design system, at `https://ds.heerenveen.org/mcp`.
+  `apps/design-system-mcp` is the public MCP server of the design system, at `https://ds.heerenveen.org/mcp/`.
 - The site will run on shared web hosting at mijn.host, so there is no preview per pull request.
 - [`docs/beslissingen/`](docs/beslissingen/) records what we decided and why, in a file for each section; `index.md` lists them.
   Read the file of the section that touches your issue, not the whole folder: `designsysteem.md` for `packages/design-system`, `hosting-en-data.md` for `packages/db`, `packages/shared` and `apps/design-system-mcp`, `site.md` for `apps/site`, `importer.md` for `apps/importer`, and `redactie.md` for what visitors read and see.
@@ -376,8 +376,8 @@ It lists the components of the design system with their props and types, the doc
   the example with controls, and one story for each variant that looks different, not for each prop.
   Light and dark come from the theme switch, so only a component that changes with the theme itself, such as on a dark surface, gets its own dark story.
   Hover, focus, visited and the widths are not in every component's stories.
-- A second server, public and read-only, runs on the published Storybook at `https://ds.heerenveen.org/mcp`: the same `docs-list`, `docs-show` and `docs-show-story`, without the development tools.
-  It is for agents in other repositories, such as the forum, and for sessions without Storybook; they add it with `claude mcp add --transport http ds https://ds.heerenveen.org/mcp`.
+- A second server, public and read-only, runs on the published Storybook at `https://ds.heerenveen.org/mcp/`: the same `docs-list`, `docs-show` and `docs-show-story`, without the development tools.
+  It is for agents in other repositories, such as the forum, and for sessions without Storybook; they add it with `claude mcp add --transport http ds https://ds.heerenveen.org/mcp/`.
   Agents in this repository keep using the local server, which also has the development tools and shows your own worktree.
   `.mcp.json` doesn't change.
   It is the app in `apps/design-system-mcp`; `docs/designsysteem-publiceren.md` says how it runs.

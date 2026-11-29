@@ -5,15 +5,18 @@
 //   node scripts/check.js <address of the server> <folder of the Storybook build>
 //     [seconds to try]
 //
-// Fails (exit code 1) if the server doesn't answer, offers other tools than the three for the
-// documentation, or leaves a component of the build out of the overview. With a number of
-// seconds it tries again until the server answers, because the host starts the app on the first
-// request after a restart.
+// Fails (exit code 1) if the server doesn't answer, answers with a redirect, offers other tools
+// than the three for the documentation, or leaves a component of the build out of the overview.
+// With a number of seconds it tries again until the server answers, because the host starts the
+// app on the first request after a restart. The log is public and read by GitHub Actions, so
+// everything the server sent goes through logLine before it is printed.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
+
+import { errorAnnotation, logLine } from './log-line.js'
 
 let nextId = 1
 
@@ -80,6 +83,12 @@ export function describeAnswer(method, response) {
   const seen = `${method} answered ${status} (content-type: ${contentType}${server ? `, server: ${server}` : ''}).`
   const fromApp = contentType.startsWith('text/plain')
 
+  if (status >= 300 && status < 400) {
+    const location = response.headers.get('location') ?? 'no address'
+
+    return `${seen} It redirects to ${location}. The check follows no redirect: a client that follows a 301 sends a GET, which the app refuses. See ${guide}, the item about 301.`
+  }
+
   if (fromApp && status >= 500) {
     return `${seen} The app answered with an error. Read stderr.log in domains/ds.heerenveen.org/mcp on the host. See ${guide}, the item about 500 or 503.`
   }
@@ -104,6 +113,8 @@ export async function rpc(url, method, params) {
     body: JSON.stringify({ id: nextId++, jsonrpc: '2.0', method, params }),
     headers: { accept: 'application/json, text/event-stream', 'content-type': 'application/json' },
     method: 'POST',
+    // An agent must reach the app on the address as it is, so a redirect fails the check.
+    redirect: 'manual',
     signal: AbortSignal.timeout(20_000),
   })
   const text = await response.text()
@@ -151,16 +162,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       if (Date.now() >= deadline) {
         const reason = error instanceof Error ? error.message : String(error)
 
-        console.error(`${url} failed the check: ${reason}`)
+        console.error(`${url} failed the check: ${logLine(reason)}`)
 
         if (process.env['GITHUB_ACTIONS'] === 'true') {
-          console.error(`::error title=Check ds.heerenveen.org/mcp failed::${url} failed the check: ${reason}`)
+          console.error(errorAnnotation('Check ds.heerenveen.org/mcp failed', `${url} failed the check: ${reason}`))
         }
 
         process.exit(1)
       }
 
-      console.log(`${url} does not pass yet: ${error instanceof Error ? error.message : error}`)
+      console.log(`${url} does not pass yet: ${logLine(error instanceof Error ? error.message : error)}`)
       await sleep(5000)
     }
   }

@@ -2,7 +2,7 @@
 
 Storybook, het designsysteem met zijn documentatie, staat op <https://ds.heerenveen.org>.
 Het is een eigen website op de gedeelde hosting van mijn.host, naast het forum en de acceptatieomgeving.
-Op hetzelfde adres staat de MCP-server van het designsysteem, op <https://ds.heerenveen.org/mcp>: openbaar en alleen-lezen, voor agents in andere repositories.
+Op hetzelfde adres staat de MCP-server van het designsysteem, op <https://ds.heerenveen.org/mcp/>: openbaar en alleen-lezen, voor agents in andere repositories.
 Dit bestand zegt hoe dat werkt, wat de eigenaar eenmalig zelf instelt, en hoe je controleert dat het klopt.
 De keuzes erachter staan in [`beslissingen/hosting-en-data.md`](beslissingen/hosting-en-data.md), onder _Storybook staat op ds.heerenveen.org_ en _De MCP-server van het designsysteem staat op ds.heerenveen.org/mcp_.
 
@@ -17,10 +17,11 @@ De workflow [`storybook.yml`](../.github/workflows/storybook.yml) heeft twee tak
    Bij een pull request kun je de artifacts downloaden om de build te bekijken.
 2. **Deploy to ds.heerenveen.org** draait alleen op `main`.
    Hij haalt de artifacts van de taak ervoor op en kopieert ze met rsync over SSH, op poort 26: Storybook naar de map van het subdomein, de MCP-server naar een eigen map ernaast.
-   Daarna vraagt hij `https://ds.heerenveen.org/index.json` en `https://ds.heerenveen.org/manifests/components.json` op, tot een minuut lang.
+   Daarna vraagt het script `check-storybook.js` `https://ds.heerenveen.org/index.json` en `https://ds.heerenveen.org/manifests/components.json` op, elk tot een minuut lang.
    De run wordt rood als een van beide niet met 200 antwoordt, of niet hetzelfde is als het bestand in de build.
-   Dan raakt hij `tmp/restart.txt` van de MCP-server aan en vraagt `https://ds.heerenveen.org/mcp` om `initialize`, de lijst met gereedschappen en `docs-list`, tot anderhalve minuut lang.
-   De run wordt rood als de server niet antwoordt, andere gereedschappen geeft dan de drie voor de documentatie, of een component van de build uit het overzicht mist.
+   Het script volgt geen doorverwijzing.
+   Dan raakt de workflow `tmp/restart.txt` van de MCP-server aan en vraagt `https://ds.heerenveen.org/mcp/` om `initialize`, de lijst met gereedschappen en `docs-list`, tot anderhalve minuut lang.
+   De run wordt rood als de server niet antwoordt of doorverwijst, andere gereedschappen geeft dan de drie voor de documentatie, of een component van de build uit het overzicht mist.
    Is die controle rood, dan laat een laatste stap, _Show what is on the host_, zien wat er op de host staat (zie _Als het niet werkt_).
    Slaagt de controle, dan slaat de workflow die stap over.
 
@@ -60,7 +61,15 @@ Hij geeft de documentatie van de gepubliceerde Storybook aan agents: `docs-list`
 Een agent in een andere map voegt hem toe met:
 
 ```sh
-claude mcp add --transport http ds https://ds.heerenveen.org/mcp
+claude mcp add --transport http ds https://ds.heerenveen.org/mcp/
+```
+
+De slash aan het eind hoort bij het adres: zonder slash stuurt de host een verzoek vaak door, en dan krijg je `405` (zie _Als het niet werkt_).
+Voegde je de server eerder toe zonder slash, voeg hem dan opnieuw toe, in dezelfde map als toen:
+
+```sh
+claude mcp remove ds
+claude mcp add --transport http ds https://ds.heerenveen.org/mcp/
 ```
 
 Agents in deze repository gebruiken de lokale server van Storybook (zie `AGENTS.md`); die heeft ook de gereedschappen om te ontwikkelen en te testen, en toont de worktree waarin hij draait.
@@ -68,7 +77,8 @@ Agents in deze repository gebruiken de lokale server van Storybook (zie `AGENTS.
 - **Openbaar en alleen-lezen:** geen login, geen cookies, geen telemetrie en geen verzoeken naar derden.
   De app leest alleen bestanden onder `manifests/` van de document root, en alleen `.json`.
   Het logboek (`stderr.log`) bevat de start van de app en wat misging, zonder adressen van bezoekers en zonder inhoud van verzoeken.
-- **Alleen `/mcp`:** elk ander adres geeft `404 Not found`, voor elk adres dezelfde tekst.
+- **Alleen `/mcp`:** de app antwoordt op `/mcp/`, `/mcp` en `/`, omdat de host het pad `mcp` kan weghalen.
+  Elk ander adres geeft `404 Not found`, voor elk adres dezelfde tekst.
   Alleen `POST` wordt beantwoord; `GET`, `DELETE` en de rest krijgen `405`.
   Een verzoek van meer dan 64 kB krijgt `413`.
 - **Elk verzoek staat los:** de server houdt geen sessie bij en geeft geen sessie-id.
@@ -134,7 +144,7 @@ Een agent heeft daar geen toegang.
    De omgeving `github-pages` onder _Settings → Environments_ kun je daarna verwijderen.
 
 7. **Node.js-app voor de MCP-server.**
-   Doe dit **voordat** je de pull request met de MCP-server samenvoegt: de eerste deploy controleert `https://ds.heerenveen.org/mcp` en wordt rood als de app er niet is.
+   Doe dit **voordat** je de pull request met de MCP-server samenvoegt: de eerste deploy controleert `https://ds.heerenveen.org/mcp/` en wordt rood als de app er niet is.
    Maak in DirectAdmin onder _Setup Node.js App_ een app:
    - Node.js-versie: 24.
    - Modus: Production.
@@ -168,8 +178,9 @@ Een agent heeft daar geen toegang.
    - _Save_ blijft grijs.
      De knop wordt pas actief als je een veld wijzigt.
      _Stop_, _Start_ en _Restart_ werken ook zonder.
-   - De webserver stuurt een `GET` op `/mcp` door naar `/mcp/`, omdat de map `public_html/mcp` bestaat.
-     Een `POST` bereikt de app wel.
+   - De webserver stuurt een verzoek op `/mcp`, zonder slash, vaak met `301` door naar `/mcp/`, waarschijnlijk omdat de map `public_html/mcp` bestaat.
+     Dat gebeurt ook met een `POST`.
+     Het adres van de server is daarom `https://ds.heerenveen.org/mcp/`, met slash.
 
    Verplaats de _Application root_ niet naar `public_html`.
    Die blijft `domains/ds.heerenveen.org/mcp`, naast `public_html`.
@@ -201,14 +212,14 @@ Een agent heeft daar geen toegang.
   ```sh
   curl -s -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \
     -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"curl","version":"1"}}}' \
-    https://ds.heerenveen.org/mcp
+    https://ds.heerenveen.org/mcp/
   ```
 
   Het antwoord begint met `event: message` en bevat `"serverInfo"`.
 
 - Een ander adres onder de app geeft `404`, en mag niets van de host laten zien: `curl -i https://ds.heerenveen.org/mcp/anders`.
   Storybook zelf blijft werken: <https://ds.heerenveen.org> en `index.json` zijn nog dezelfde.
-- Een sessie van Claude Code in een andere map voegt de server toe met `claude mcp add --transport http ds https://ds.heerenveen.org/mcp`.
+- Een sessie van Claude Code in een andere map voegt de server toe met `claude mcp add --transport http ds https://ds.heerenveen.org/mcp/`.
   `/mcp` toont `ds` als verbonden, en een vraag naar de props van `Heading` wordt beantwoord met `level` en `appearance`, met hun typen.
 
 ## Als het niet werkt
@@ -222,6 +233,8 @@ Een agent heeft daar geen toegang.
   Haal de sleutel opnieuw op (stap 3).
 - De rsync-stap faalt met `Permission denied (publickey)`: de publieke sleutel staat niet bij de SSH-sleutels van het account, of `SSH_PRIVATE_KEY` is niet de hele inhoud van het bestand.
 - _Check ds.heerenveen.org_ is rood: de kopie lukte, maar het adres geeft niet de bestanden van deze build.
+  Het log toont bij elke mislukte poging de reden, de status, `content-type`, `server` en het adres van een doorverwijzing.
+  Aan het eind staat het begin van het laatste antwoord, hoogstens 500 tekens.
   Controleer of het certificaat er is, of `ds.heerenveen.org` naar de map van `DEPLOY_PATH` wijst (_Document Root_ in stap 1), en of `index.json` in die map staat.
 - De stap _Copy the MCP server to the host_ meldt "Deploy stopped": het pad van de app is niet `domains/ds.heerenveen.org/mcp`.
   Controleer `DEPLOY_PATH`: de workflow maakt het pad van de app daaruit.
@@ -229,7 +242,7 @@ Een agent heeft daar geen toegang.
   De melding in de run zegt waar het antwoord vandaan kwam:
   - `content-type: text/html` en `server: LiteSpeed`: de webserver van de host antwoordde met zijn eigen pagina _404 Not Found_.
     Het verzoek bereikte de app niet.
-    De kopie van de bestanden slaagde dan wel, maar er is geen Node.js-app die `ds.heerenveen.org/mcp` beantwoordt.
+    De kopie van de bestanden slaagde dan wel, maar er is geen Node.js-app die `ds.heerenveen.org/mcp/` beantwoordt.
   - `content-type: text/plain`: de app antwoordde zelf, maar niet op dit pad.
     Controleer het adres van de app in _Setup Node.js App_.
 
@@ -254,6 +267,13 @@ Een agent heeft daar geen toegang.
      Een HTML-pagina met `404` is nog steeds de webserver.
   6. **Opnieuw.**
      Start _Actions → Storybook → Run workflow_ op `main`, of raak `tmp/restart.txt` aan, en lees de stap _Check ds.heerenveen.org/mcp_ opnieuw.
+
+- Een client of _Check ds.heerenveen.org/mcp_ krijgt `301` of `405` op `/mcp`: het adres mist de slash aan het eind.
+  De host stuurt een `POST` op `https://ds.heerenveen.org/mcp` vaak met `301` door naar `/mcp/`.
+  Een client die de `301` volgt, stuurt daarna een `GET`, en die weigert de app met `405`.
+  Gebruik `https://ds.heerenveen.org/mcp/`, met slash, en voeg de server opnieuw toe (zie _De MCP-server_).
+  De controle volgt geen doorverwijzing: ze is rood en noemt de status en het adres waarheen de host verwijst.
+  Verwijst de host ook `/mcp/` door, kijk dan op dat adres en in `public_html/mcp/.htaccess` wat er op de host veranderde.
 
 - Na een rode _Check ds.heerenveen.org/mcp_ draait de stap _Show what is on the host_.
   Hij laat via SSH zien wat de eigenaar anders in verborgen bestanden zou moeten zoeken, en hij leest alleen: hij schrijft, verplaatst of verwijdert niets en start de app niet opnieuw.

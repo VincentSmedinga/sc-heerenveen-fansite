@@ -1,0 +1,254 @@
+import { execFile } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import os from 'node:os'
+import path from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+import { checkStorybook } from './check-storybook.js'
+
+const script = path.join(import.meta.dirname, 'check-storybook.js')
+const workflow = readFileSync(path.resolve(import.meta.dirname, '../../../.github/workflows/storybook.yml'), 'utf8')
+
+const index = { entries: { 'a--b': { id: 'a--b', title: 'A' } }, v: 5 }
+const components = { components: { a: { name: 'A' } }, v: 0 }
+
+const html = '<!DOCTYPE html>\n<title>Even geduld</title>'
+const htmlAnswer = { body: html, headers: { 'content-type': 'text/html', server: 'LiteSpeed' } }
+const right = (value) => ({ body: JSON.stringify(value), headers: { 'content-type': 'application/json' } })
+
+describe('the check of Storybook on the host', () => {
+  const servers = []
+  let build
+
+  beforeEach(() => {
+    build = mkdtempSync(path.join(os.tmpdir(), 'storybook-build-'))
+    mkdirSync(path.join(build, 'manifests'))
+    writeFileSync(path.join(build, 'index.json'), JSON.stringify(index, null, 2))
+    writeFileSync(path.join(build, 'manifests/components.json'), JSON.stringify(components))
+  })
+
+  afterEach(async () => {
+    rmSync(build, { force: true, recursive: true })
+    await Promise.all(servers.splice(0).map(close))
+  })
+
+  function close(server) {
+    server.closeAllConnections()
+
+    return new Promise((resolve) => server.close(resolve))
+  }
+
+  async function listen(handler) {
+    const server = createServer(handler)
+
+    servers.push(server)
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+
+    return `http://127.0.0.1:${server.address().port}`
+  }
+
+  /** A host that answers each path with `answers[path]`, and the right file for the rest. */
+  function host(answers = {}) {
+    const rightFiles = { '/index.json': right(index), '/manifests/components.json': right(components) }
+
+    return listen((request, response) => {
+      const { body = '', headers = {}, status = 200 } = answers[request.url] ?? rightFiles[request.url] ?? {}
+
+      response.writeHead(status, headers)
+      response.end(body)
+    })
+  }
+
+  /** Runs the script as the workflow does, with one attempt for each file. */
+  function run(site) {
+    return new Promise((resolve) => {
+      execFile(
+        process.execPath,
+        [script, site, build, '0'],
+        { env: { ...process.env, GITHUB_ACTIONS: 'true' } },
+        (error, stdout, stderr) => resolve({ code: error?.code ?? 0, output: stdout + stderr }),
+      )
+    })
+  }
+
+  /** Runs the check in this process, and returns its result and the lines it logged. */
+  async function check(site, options) {
+    const lines = []
+    const passed = await checkStorybook(site, build, { log: (line) => lines.push(line), pause: 0, ...options })
+
+    return { lines, output: lines.join('\n'), passed }
+  }
+
+  it('passes when the host serves both files of the build, in any layout', async () => {
+    // The build file has indents and the answer doesn't, and here the keys have another order.
+    const turned = `{"v":5,"entries":${JSON.stringify(index.entries)}}`
+    const site = await host({ '/index.json': { body: turned } })
+    const { code, output } = await run(site)
+
+    expect(code).toBe(0)
+    expect(output).toContain(`${site}/index.json is the file of this build.`)
+    expect(output).toContain(`${site}/manifests/components.json is the file of this build.`)
+  })
+
+  it('shows who answered each failed attempt, and how the last answer starts', async () => {
+    const site = await host({ '/index.json': htmlAnswer })
+    const { code, output } = await run(site)
+
+    expect(code).toBe(1)
+    expect(output).toContain(
+      `${site}/index.json is not the file of this build yet: the body is not JSON. The answer: status 200, content-type: text/html, server: LiteSpeed.`,
+    )
+    expect(output).toContain(
+      `The last answer of ${site}/index.json: status 200, content-type: text/html, server: LiteSpeed.`,
+    )
+    expect(output).toContain('Its body (all of it): "<!DOCTYPE html>\\n<title>Even geduld</title>"')
+    expect(output).toContain(`::error title=Storybook check failed::${site}/index.json does not answer 200`)
+  })
+
+  it('cuts a long body short', async () => {
+    const site = await host({ '/index.json': { body: `${'a'.repeat(500)}the-end` } })
+    const { output } = await check(site)
+
+    expect(output).toContain(`Its body (the first 500 of 507 characters): "${'a'.repeat(500)}"`)
+    expect(output).not.toContain('the-end')
+    expect(output).toContain('content-type: none, server: none')
+  })
+
+  it('follows no redirect, and shows where it points', async () => {
+    const target = await host()
+    const site = await host({ '/index.json': { headers: { location: `${target}/index.json` }, status: 301 } })
+    const { output, passed } = await check(site)
+
+    expect(passed).toBe(false)
+    expect(output).toContain('the status is not 200')
+    expect(output).toContain(`status 301, content-type: none, server: none, redirects to: ${target}/index.json`)
+  })
+
+  it('fails on another status than 200, even with the right file', async () => {
+    const site = await host({ '/index.json': { ...right(index), status: 203 } })
+
+    await expect(check(site)).resolves.toMatchObject({ passed: false })
+  })
+
+  it.each([
+    ['another file', right({ ...index, v: 4 })],
+    ['an empty answer', { body: '' }],
+    ['the file with more after it', { body: `${JSON.stringify(index)}<!-- -->` }],
+  ])('fails on %s', async (_name, answer) => {
+    const site = await host({ '/index.json': answer })
+
+    await expect(check(site)).resolves.toMatchObject({ passed: false })
+  })
+
+  it('fails when only the second file is wrong', async () => {
+    const site = await host({ '/manifests/components.json': right({ components: {}, v: 0 }) })
+    const { output, passed } = await check(site)
+
+    expect(passed).toBe(false)
+    expect(output).toContain(`${site}/index.json is the file of this build.`)
+    expect(output).toContain('the JSON differs from the file of the build')
+  })
+
+  it('tries again until the host serves the file', async () => {
+    let requests = 0
+    const site = await listen((request, response) => {
+      requests += 1
+
+      const answer = requests === 1 ? htmlAnswer : right(request.url === '/index.json' ? index : components)
+
+      response.writeHead(200, answer.headers)
+      response.end(answer.body)
+    })
+    const { output, passed } = await check(site, { seconds: 30 })
+
+    expect(passed).toBe(true)
+    expect(output).toContain('status 200, content-type: text/html')
+    expect(output).not.toContain('Its body')
+  })
+
+  it('keeps the last answer when the attempts after it get none', async () => {
+    let requests = 0
+    const site = await listen((request, response) => {
+      requests += 1
+
+      if (requests === 1) {
+        response.writeHead(200, htmlAnswer.headers)
+        response.end(htmlAnswer.body)
+      } else {
+        request.socket.destroy()
+      }
+    })
+    const { output, passed } = await check(site, { seconds: 0.2 })
+
+    expect(passed).toBe(false)
+    expect(output).toContain('there is no answer')
+    expect(output).toContain('Even geduld')
+  })
+
+  it('says so when the host gives no answer at all', async () => {
+    const site = await host()
+
+    await close(servers.pop())
+
+    const { output, passed } = await check(site)
+
+    expect(passed).toBe(false)
+    expect(output).toContain('there is no answer (ECONNREFUSED)')
+    expect(output).toContain(`${site}/index.json gave no answer at all.`)
+  })
+
+  it('shows the status and the headers when the body breaks off', async () => {
+    const site = await listen((_request, response) => {
+      response.writeHead(200, { 'content-length': '100', 'content-type': 'text/html' })
+      response.write('<', () => response.destroy())
+    })
+    const { output } = await check(site)
+
+    expect(output).toContain('the answer broke off')
+    expect(output).toContain('status 200, content-type: text/html')
+    expect(output).toContain('The body of that answer did not arrive.')
+  })
+
+  it('lets nothing the host sends become a command to GitHub Actions', async () => {
+    const hostile = '::error::a\n::add-mask::b\r\n  ::stop-commands::c ##[error]d \u001b[31m /home/jan/public_html'
+    const site = await host({
+      '/index.json': {
+        body: hostile,
+        headers: { 'content-type': '##[warning]e', location: '::warning::f', server: '##[debug]g' },
+        status: 302,
+      },
+    })
+    const { output } = await run(site)
+    const commands = output.split(/[\r\n]/).filter((line) => line.trimStart().startsWith('::'))
+
+    expect(commands).toEqual([expect.stringMatching(/^::error title=Storybook check failed::/)])
+    expect(output).not.toContain('##[')
+    expect(output).not.toContain('\u001b')
+    expect(output).not.toContain('jan')
+    // It still shows what the host sent.
+    expect(output).toContain('add-mask')
+    expect(output).toContain('/home/…/public_html')
+  })
+})
+
+describe('the steps in the workflow', () => {
+  const steps = workflow.split('\n      - ')
+  const step = (name) => steps.findIndex((block) => block.includes(`name: ${name}\n`))
+
+  it.each([
+    ['Check ds.heerenveen.org', 'check-storybook.js https://ds.heerenveen.org "$BUILD" 60'],
+    ['Check ds.heerenveen.org/mcp', 'check.js https://ds.heerenveen.org/mcp/ "$BUILD" 90'],
+  ])('%s runs its script, with its time, and can make the run red', (name, command) => {
+    const block = steps[step(name)]
+
+    expect(block).toContain(`run: node apps/design-system-mcp/scripts/${command}\n`)
+    expect(block).toContain("if: steps.secrets.outputs.ready == 'true'\n")
+    expect(block).not.toContain('continue-on-error')
+  })
+
+  it('gets the checks before it copies anything to the host', () => {
+    expect(step('Get the checks')).toBeGreaterThan(-1)
+    expect(step('Get the checks')).toBeLessThan(step('Copy the Storybook build to the host'))
+  })
+})
