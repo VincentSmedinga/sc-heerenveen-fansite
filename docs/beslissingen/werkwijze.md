@@ -21,6 +21,8 @@
   `AGENTS.md` is de gangbare plek voor afspraken met agents, en ook andere agents dan Claude Code lezen het.
 - **Alternatieven:** één agent die alles doet, ook de review.
   Of de afspraken in `CLAUDE.md`, dat alleen Claude Code leest.
+- **Later:** zie _De regels van het project blijven openbaar, de rollen komen uit de plugin `roles`_ (29 november 2026).
+  De rollen komen nu uit de plugin `roles`, met meer rollen dan deze drie; de poorten en de grens van twee reviewrondes blijven.
 
 ## Bijdragegids voor mensen, AGENTS.md voor agents
 
@@ -68,6 +70,7 @@
   Zodra die controle draait, toetst axe ook de stories.
   Een verhaal met een visuele wijziging houdt zijn Reviewer, want axe ziet geen hover, focus, alt-teksten of de redactieregels.
 - **Later:** sinds 24 november 2026 vraagt niet de Builder maar de Coördinator de projecteigenaar om Fable, bij het goedkeuren van de specificatie, en staat het antwoord in de brief (zie _De reviewer op Fable staat vooraf in de brief_).
+- **Later:** zie _De reviewer komt uit de plugin_ (29 november 2026): Sonnet en de pull requests zonder reviewer blijven, en de reviewer is nu `roles:reviewer`.
 
 ## Een model per rol
 
@@ -90,6 +93,7 @@
 - **Herzien:** als het verschil in de praktijk niet opweegt tegen de kosten, of de limiet van het abonnement knelt.
 - **Later:** zie _Een Specifier voor een lang gesprek, en de Action List voor de status_ en _Zuinig werken is een regel, met harde grenzen_.
   Er is een rol bijgekomen, de Specifier, en de Coordinator start een verse sessie bij ongeveer 300.000 tokens in plaats van per taak.
+- **Later:** zie _De regels van het project blijven openbaar, de rollen komen uit de plugin `roles`_ (29 november 2026): de Analyst (eerder de Specifier), de Designer, de Researcher en de Operator draaien op Sonnet; de modellen staan in het blok `## Roles` van `AGENTS.md`.
 
 ## Bouwen in plakken, per release
 
@@ -151,6 +155,8 @@
 - **Later:** sinds 25 november 2026 neemt de reviewer ook lint, typecheck en tests uit CI over (zie _De Reviewer neemt de controles uit CI over_).
 - **Later:** zie _De hook van de reviewer laat alleen door wat hij zeker herkent_.
   De vaste lijst blijft; de hook controleert de opdrachten strenger.
+- **Later:** zie _De reviewer komt uit de plugin_ (29 november 2026).
+  `.claude/agents/reviewer.md` en zijn hook zijn weg; de drie checklists, het Nederlandse verslag en het verbod op Copilot-reviews blijven.
 
 ## De reviewer start direct na het openen van de pull request
 
@@ -177,6 +183,7 @@
 - **Later:** sinds 24 november 2026 zet de Builder Auto-fix niet meer aan, want de app laat dat niet toe op pull requests van de GitHub App.
   Hij leest CI één keer na het verslag van de reviewer en herstelt wat rood is, met dezelfde vrijheid om te pushen zonder nieuw akkoord (zie _Auto-fix: de Builder leest CI één keer_).
 - **Later:** sinds 25 november 2026 draait de Builder niet meer alle controles voor het pushen en de reviewer ze niet meer zelf (zie _Een Builder test lokaal alleen het eigen werk_ en _De Reviewer neemt de controles uit CI over_).
+- **Later:** zie _Agents openen pull requests vanaf het account van de projecteigenaar_ (29 november 2026): de Builder zet Auto-fix weer aan, want de pull requests komen nu van het account van de projecteigenaar.
 
 ## Een agent start Storybook zelf, en werkt ook zonder
 
@@ -375,6 +382,8 @@
   Wie een regel wijzigt, zoekt daarom ook in `.claude/skills/`.
 - **Alternatieven:** alles in `AGENTS.md` laten staan; dat wordt een lang bestand dat elke sessie leest, ook als de Builder het niet nodig heeft.
   Of de stappen in de briefing van de Coordinator zetten; die moet ze dan elke keer opnieuw schrijven en vergeet er een.
+- **Later:** zie _De regels van het project blijven openbaar, de rollen komen uit de plugin `roles`_ (29 november 2026).
+  `builder-workflow`, `review-pr`, `specify`, `weekly-coordination`, `record-decision`, `pr-screenshots` en `clean-up` zijn weg, want de plugin heeft die stappen; `add-source`, `write-story`, `write-dutch` en `release-notes` blijven.
 
 ## CI slaat de controles van de site over bij wijzigingen die ze niet raken
 
@@ -615,6 +624,7 @@
 - **Later:** zie _Elk nieuw issue start meteen een Specifier, die zichzelf archiveert_ (2 november 2026): de grens voor het specificeren is hooguit twee rondes, in de sessie van de Specifier.
 - **Later:** zie _De Coördinator plant Builders op de belasting van de computer_ (22 november 2026): de grens van twee Builders tegelijk is vervangen door een regel op de belasting, met hoogstens vier.
 - **Herzien:** als de grenzen te strak blijken voor de snelheid die we willen, of als het plafond niet meer knelt.
+- **Later:** zie _De regels van het project blijven openbaar, de rollen komen uit de plugin `roles`_ (29 november 2026): de regels voor zuinig werken en de grenzen staan nu in de plugin, en het hoofdstuk _Working efficiently_ is uit `AGENTS.md`; de regel op de belasting blijft in _Builders on the load_.
 
 ## Een Specifier voor een lang gesprek, en de Action List voor de status
 
@@ -629,6 +639,7 @@
 - **Later:** dit herziet het deel over de Coordinator in _Een model per rol_: de Specifier krijgt Sonnet, of een sterker model bij veel oordeel, en de Coordinator start een verse sessie bij ongeveer 300.000 tokens en niet per taak.
 - **Later:** zie _Elk nieuw issue start meteen een Specifier, die zichzelf archiveert_ (2 november 2026): het gaat nu om elk nieuw issue en niet alleen om een gesprek van meer dan één ronde.
 - **Herzien:** als de Specifier in de praktijk te veel van de Coordinator vraagt om over te dragen.
+- **Later:** zie _De regels van het project blijven openbaar, de rollen komen uit de plugin `roles`_ (29 november 2026): de Specifier heet nu Analyst en komt uit de plugin; de Action List blijft.
 
 ## Elk nieuw issue start meteen een Specifier, die zichzelf archiveert
 
@@ -646,6 +657,7 @@
   Een app-instelling voor archiveren (die bestaat alleen voor een gesloten pull request en voor inactiviteit, en een Specifier heeft geen pull request).
 - **Later:** dit herziet het besluit over de ronden in _Zuinig werken is een regel, met harde grenzen_ (één ronde voor de Coordinator, twee voor een Specifier): alleen een Specifier specificeert nog, in hooguit twee rondes.
   Het herziet ook _Een Specifier voor een lang gesprek, en de Action List voor de status_: elk nieuw issue gaat naar een Specifier, niet alleen een lang gesprek.
+- **Later:** zie _De regels van het project blijven openbaar, de rollen komen uit de plugin `roles`_ (29 november 2026): de Specifier heet nu Analyst, met dezelfde regels, uit de plugin.
 
 ## De beslissingen staan in een map met een bestand per onderdeel
 
@@ -696,6 +708,7 @@
 - **Waarom:** elke beurt in zijn sessie draagt de hele context mee (zie _Zuinig werken is een regel, met harde grenzen_), en een lange Coördinatorsessie maakt alles duurder.
 - **Alternatieven:** een grens in regels of tokens (verworpen: lastiger na te gaan dan "kost het werk, dan krijgt het een sessie").
 - **Later:** dit herziet het besluit _Elk nieuw issue start meteen een Specifier, die zichzelf archiveert_ niet; dat blijft gelden en is hier een voorbeeld van.
+- **Later:** zie _De Operator start imports en de release-pull request zelf_ (29 november 2026): de releasenotities schrijft nu de Operator.
 
 ## De Coördinator is de enige bron van de stand
 
@@ -724,6 +737,7 @@
   Bij de laatste overdrachten werden Builders zo mee gearchiveerd, en bleef onduidelijk wie de actieve Coördinator was.
 - **Alternatieven:** de oude Coördinator laten doorlopen tot zijn context vol is (verworpen: dat maakt elke beurt duurder).
 - **Later:** dit vult _Zuinig werken is een regel, met harde grenzen_ aan: de overdrachtsnotitie in het geheugen blijft, de stappen eromheen zijn nieuw.
+- **Later:** zie _De regels van het project blijven openbaar, de rollen komen uit de plugin `roles`_ (29 november 2026): de stappen staan nu in de plugin, niet meer in `weekly-coordination`.
 
 ## De Action List verschijnt vanzelf en de rijen volgen de sessies
 
@@ -740,6 +754,7 @@
   De pagina kan sessies zelf niet lezen, dus de rijen kloppen alleen als de Coördinator ze bijhoudt.
 - **Alternatieven:** alleen op verzoek tonen (de projecteigenaar moet erom denken); het adres in de repository zetten (verworpen: de repository is openbaar); direct de browser gebruiken (werkt altijd, maar vraagt eenmalig om in te loggen); een script dat sessies naar rijen overzet (nieuw gereedschap, past niet bij "houd het licht").
 - **Later:** dit vult _Een Specifier voor een lang gesprek, en de Action List voor de status_ en _De Coördinator is de enige bron van de stand_ aan.
+- **Later:** zie _De regels van het project blijven openbaar, de rollen komen uit de plugin `roles`_ (29 november 2026): de stappen om de pagina te tonen staan in het geheugen van de Coördinator, niet meer in een skill.
 
 ## Een wijziging die alleen CSS of tokens raakt, draait lokaal minder
 
@@ -793,6 +808,7 @@
   Het resultaat week zichtbaar af van het ontwerp (de gekozen opbouw had een kaart per getal) en moest opnieuw.
   Dezelfde dag vielen een conflict in `docs/beslissingen/`, een server van een andere worktree die met `pkill -f` werd gestopt en een wijziging van de opmaak na het verslag van de Reviewer op, die een regel in een skill had voorkomen.
 - **Alternatieven:** het canvas in het issue linken (het issue is openbaar, en het canvas is privé); de Reviewer het ontwerp laten zien (hij leest de code en de woorden, en zijn verslag moet voor iedereen kloppen met het issue); de regels in `AGENTS.md` herhalen (een skill wijst naar de regels en voegt stappen toe).
+- **Later:** zie _De regels van het project blijven openbaar, de rollen komen uit de plugin `roles`_ (29 november 2026): de skills die dit noemt zijn weg, en de plugin heeft dezelfde regels; de regel over de tweede ronde na een wijziging van de opmaak staat in _Reviews_ in `AGENTS.md`.
 
 ## Een mislukte Lighthouse-meting krijgt hoogstens twee nieuwe pogingen
 
@@ -975,6 +991,7 @@
   De pull request vanaf het account van de projecteigenaar openen; dat kan niet, want een auteur keurt zijn eigen pull request niet goed.
   CI volgen met een lus; dat staat de app niet toe en kost elke keer een beurt.
 - **Later:** sinds 25 november 2026 leest hij CI ook zonder reviewer één keer, na het openen, en wacht hij niet op een job die nog draait (zie _De Builder wacht niet op CI_).
+- **Later:** zie _Agents openen pull requests vanaf het account van de projecteigenaar_ (29 november 2026): de Builder zet Auto-fix weer aan; hij leest CI nog steeds één keer.
 
 ## De reviewer op Fable staat vooraf in de brief
 
@@ -1040,3 +1057,66 @@
 - **Nadeel:** een pad met vierkante haken, zoals dat van een dynamische pagina, vraagt aanhalingstekens.
 - **Alternatieven:** de opdracht als tekst blijven vergelijken met een patroon, of de verkeerde schrijfwijzen opsommen.
   Beide missen al snel een vorm.
+- **Later:** zie _De reviewer komt uit de plugin_ (29 november 2026): deze hook is weg; de bewaking van de plugin leest `git` en `gh` op dezelfde manier, en de opdrachten van `pnpm` staan in `.claude/reviewer-commands.json`.
+
+## De regels van het project blijven openbaar, de rollen komen uit de plugin `roles`
+
+- **Datum:** 29 november 2026
+- **Besluit:** deze repository houdt de regels van het project, een blok `## Roles` in `AGENTS.md` en een paar regels voor wie de plugin niet heeft.
+  Hoe een rol werkt, staat in de privéplugin `roles`.
+  De Specifier heet voortaan Analyst, en de Operator neemt over wat na het samenvoegen komt.
+- **Waarom:** alle projecten delen zo één versie van de rollen, en een les uit het ene project helpt het andere.
+  Wie van buiten meedoet, heeft aan `CONTRIBUTING.md` en de checklists genoeg.
+- **Alternatieven:** de volledige rolteksten ook hier houden (twee versies die uit elkaar lopen).
+  Alleen `CONTRIBUTING.md` en het blok houden (een agent van buiten mist dan feiten over het project).
+
+## Agents openen pull requests vanaf het account van de projecteigenaar
+
+- **Datum:** 29 november 2026
+- **Besluit:** we stoppen met de GitHub-app.
+  `main` vraagt geen goedkeuring meer, de verplichte controles blijven en niemand slaat ze over.
+  Claude Code vraagt niet apart om toestemming voor het samenvoegen.
+  Claude blijft de auteur van de commits.
+- **Waarom:** Auto-fix werkt alleen op pull requests van het ingelogde account, agents kunnen dan ook het bord bijwerken, en de sleutel en het script van de app zijn niet meer nodig.
+  Drie andere projecten werken al zo.
+- **Nadeel:** niets houdt het samenvoegen door een agent technisch tegen; alleen de geschreven regel doet dat.
+  GitHub stuurt geen melding voor een pull request van het eigen account.
+- **Alternatieven:** de app houden, met de verplichte goedkeuring (geen Auto-fix).
+  Zonder app, met een vraag om toestemming bij het samenvoegen (een onbewaakte reeks wacht dan steeds).
+
+## De Coordinator voegt samen wat klaar is
+
+- **Datum:** 29 november 2026
+- **Besluit:** de Coordinator mag een pull request met squash samenvoegen als het verslag van de reviewer zegt dat hij klaar is, alle controles zijn geslaagd, er geen meer loopt en de laatste commit de beoordeelde is.
+  Een pull request die volgens `CONTRIBUTING.md` geen reviewer krijgt, mag na een controle van de gewijzigde bestanden, als de controles groen zijn.
+  Niet onder deze goedkeuring vallen pull requests van buiten het project, die van Renovate en de release-pull request.
+- **Waarom:** werk dat klaar is, wacht niet op de projecteigenaar.
+  Wat van buiten komt of nieuwe code van anderen binnenhaalt, bekijkt de projecteigenaar zelf.
+- **Alternatieven:** alleen pull requests zonder reviewer, of geen staande goedkeuring (beide laten klaar werk wachten).
+
+## De reviewer komt uit de plugin
+
+- **Datum:** 29 november 2026
+- **Besluit:** de reviewer van de plugin beoordeelt de pull requests, met onze drie checklists en de regels uit `AGENTS.md` op `main`.
+  De eigen reviewer en zijn hook vervallen.
+  Wat hij mag draaien, staat in `.claude/reviewer-commands.json` als hele opdrachten.
+- **Waarom:** één reviewer en één bewaking om bij te houden.
+- **Nadeel:** een cloudsessie heeft geen aparte reviewer.
+- **Alternatieven:** de eigen reviewer houden naast de plugin.
+
+## De Operator start imports en de release-pull request zelf
+
+- **Datum:** 29 november 2026
+- **Besluit:** de Operator volgt de deploys, kijkt na op acceptatie, start daar de imports die een wijziging nodig heeft en draait `pnpm release`.
+  De regels voor de pagina Updates en het samenvoegen van de release blijven bij de projecteigenaar.
+  Verwijderen en terugzetten van gegevens en alles op productie vragen eerst toestemming.
+- **Waarom:** deze stappen op acceptatie zijn herhaalbaar, en wachten op toestemming kost alleen tijd.
+- **Alternatieven:** bij elke stap vragen, of de import van de oude site en de release uitzonderen.
+
+## De overstap is één pull request
+
+- **Datum:** 29 november 2026
+- **Besluit:** het profiel, de verhuizing van de regels, het verwijderen van de oude rollen en het stoppen met de app gaan in één issue en één pull request.
+- **Waarom:** er is geen tussenstand met twee werkwijzen naast elkaar.
+- **Nadeel:** een grote pull request, die lastiger te beoordelen en terug te draaien is.
+- **Alternatieven:** twee of drie issues na elkaar.

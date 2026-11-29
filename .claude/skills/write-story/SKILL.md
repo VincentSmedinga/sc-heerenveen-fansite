@@ -8,7 +8,7 @@ argument-hint: <issue number>
 
 You are the Builder of issue $ARGUMENTS, and it touches the design system.
 The conventions are in `packages/design-system/README.md` (_Afspraken_), the decisions in `docs/beslissingen/designsysteem.md`, and the Storybook server's own instructions are generic: where they differ, ours win.
-Use `builder-workflow` for everything around this.
+Use the Builder role (`roles:build`) for everything around this.
 
 ## 1. Ask the Storybook server first
 
@@ -64,4 +64,4 @@ The page of a component is short:
 - The Storybook tool `stories-preview` after anything that changes how the UI looks; put the preview links in your report to the owner.
 - Look at the result in light and dark (the theme switch), at a phone width and a desktop width, and with the keyboard.
   Go through the topics of `docs/toegankelijkheid.md` that apply (focus, contrast, names of controls, touch size).
-- The story ids are the inputs for screenshots: see `pr-screenshots`.
+- The story ids are the inputs for screenshots: see _Screenshots_ in `AGENTS.md`.

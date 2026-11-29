@@ -33,7 +33,7 @@ test('skips them for the files in the root that are text, and says which', () =>
 })
 
 test('skips them for the tooling of agents', () => {
-  assert.equal(pullRequest(['.claude/skills/write-dutch/SKILL.md', '.claude/hooks/reviewer-bash.js']).site, false)
+  assert.equal(pullRequest(['.claude/skills/write-dutch/SKILL.md', '.claude/reviewer-commands.json']).site, false)
 })
 
 test('skips them for the importer, and for the importer with its documentation', () => {

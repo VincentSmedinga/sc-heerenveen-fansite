@@ -279,6 +279,7 @@
   In een noodgeval kan een beheerder de ruleset tijdelijk aanpassen.
 - **Alternatieven:** de oude ruleset houden en het vinkje blijven zetten.
   Of wie schrijfrechten heeft de regels laten omzeilen; dan kan ook een pull request met een fout erdoor.
+- **Later:** zie _Agents openen pull requests vanaf het account van de projecteigenaar_ in `werkwijze.md` (29 november 2026): de regels vragen geen goedkeuring of review van de code owner, en de verplichte controles blijven.
 
 ## ESLint houdt commentaar op 96 tekens
 

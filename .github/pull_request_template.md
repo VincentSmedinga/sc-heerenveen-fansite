@@ -8,7 +8,7 @@ Titel: een Conventional Commit in het Engels, zoals `feat(site): add the news ar
 
 Closes #
 
-<!-- GitHub sluit het issue bij het samenvoegen. Dat werkt alleen met een Engels woord, zoals Closes. -->
+<!-- GitHub sluit het issue bij het samenvoegen. Dat werkt alleen met een Engels woord, zoals Closes. Blijft het issue daarna open, omdat er nog iets moet gebeuren, schrijf dan "Hoort bij #". -->
 
 ## Zo controleer je het
 
