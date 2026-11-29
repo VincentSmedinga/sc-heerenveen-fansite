@@ -40,4 +40,6 @@ claude mcp add --transport http ds-local http://127.0.0.1:3124/mcp
 - `scripts/check-storybook.js <adres> <map met een gebouwde Storybook> [seconden]` controleert dat de gepubliceerde Storybook `index.json` en `manifests/components.json` van die build geeft.
   De workflow draait het na de kopie van Storybook tegen `https://ds.heerenveen.org`, met een minuut per bestand.
   Bij een mislukte poging toont het de status en de headers van het antwoord, en als het faalt ook het begin van het laatste antwoord.
-- `scripts/log-line.js` maakt van tekst van de host één regel die GitHub Actions niet als opdracht kan lezen.
+- `scripts/log-line.js` bevat de regels om te loggen wat de host stuurde.
+  De naam van het account en cookies gaan eruit, en de rest wordt één regel die GitHub Actions niet als opdracht kan lezen.
+  Ook de controle van de bronnenpagina op acceptatie (`apps/site/scripts/check-sources.js`) gebruikt ze.

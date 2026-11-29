@@ -178,6 +178,8 @@
   Productie krijgt daarom een back-up vóór een migratie (#33).
 - **Later:** de back-up vóór een migratie op productie hoort sinds 26 oktober 2026 bij #347; zie _De dump bewaart 14 dagen, laat de nieuwste altijd staan, en laat tabellen zonder blijvende gegevens leeg_ en _Back-ups zijn een dagelijkse dump op de host, 14 dagen bewaard, en een terugzetting die we één keer echt testen_.
 - **Later:** de database van de rooktest heet sinds 1 november 2026 `fansite_smoke_<naam van de worktree>_<hex>` in een worktree, en de poort komt uit het blok van die worktree; zie _Elke werkmap heeft een eigen database en eigen poorten_.
+- **Later:** een rode run betekent sinds 29 november 2026 niet vanzelf dat de migratie mislukte: de host stuurt soms een andere pagina.
+  De controle toont daarom wat de host antwoordde; zie _Eerst zien wat de host antwoordt_.
 - **Alternatieven:** na het kopiëren een opdracht op de host draaien via SSH.
   Een SSH-sessie krijgt de variabelen van de app niet, dus `DATABASE_URL` moet dan ook in een bestand op de host, en we moeten Node daar zelf vinden.
   Of vanuit GitHub migreren door een SSH-tunnel; dan komt `DATABASE_URL` in de geheimen van GitHub.
@@ -1500,4 +1502,49 @@
 - **Waarom:** een test kan nu tonen dat het log de gegevens van het antwoord houdt, en dat het antwoord geen opdracht wordt.
   `check.js` is al zo'n script.
 - **Nadeel:** het verzoek komt van `fetch` van Node en niet van `curl`, dus de headers van het verzoek verschillen iets.
+- **Later:** sinds 29 november 2026 gaan ook cookies uit wat de host stuurde, en staan `redact` en het inkorten bij `logLine` in `log-line.js`; zie _De controle van de bronnenpagina is een script in Node_.
 - **Alternatieven:** de shell houden en het antwoord met `curl --dump-header` loggen (dan test niets de lus, of de test moet shell uit het YAML-bestand knippen en een minuut wachten); `::stop-commands::` rond de uitvoer (het antwoord blijft dan wel stuurtekens en eigen regels in het log zetten).
+
+## Eerst zien wat de host antwoordt
+
+- **Datum:** 29 november 2026
+- **Besluit:** een rode controle van acceptatie toont wat de runner kreeg.
+  De eisen en de tijd blijven gelijk.
+- **Waarom:** we weten niet wat de host stuurde.
+  Een oplossing zonder oorzaak kan een echte fout verbergen.
+- **Alternatieven:** de controle over SSH vanaf de host uitvoeren (waarschijnlijk meteen groen, maar de oorzaak blijft onbekend en niemand toetst de site nog van buiten); eerst navraag doen bij mijn.host.
+
+## Een rode controle vraagt de pagina ook vanaf de host
+
+- **Datum:** 29 november 2026
+- **Besluit:** na een fout vraagt de run `/bronnen` ook vanaf de host op en toont hij het IP-adres van de runner.
+  De run blijft rood.
+- **Waarom:** zo zien we of de nieuwe versie op de host werkt.
+  mijn.host kan met het adres en de tijd in zijn eigen logs zoeken.
+  Het is het adres van een runner van GitHub, niet van een bezoeker.
+- **Alternatieven:** alleen de aanvraag vanaf de host, zonder adres; alleen loggen wat de runner kreeg.
+
+## De aanvraag blijft van curl
+
+- **Datum:** 29 november 2026
+- **Besluit:** de controle blijft de pagina met `curl` opvragen.
+- **Waarom:** de host kan een andere client anders behandelen.
+  Dan meten we niet meer wat nu faalt.
+- **Alternatieven:** `fetch` van Node, zoals bij ds.heerenveen.org.
+
+## De controle van de bronnenpagina is een script in Node
+
+- **Datum:** 29 november 2026
+- **Besluit:** de stap _Check the sources page on acceptance_ voert `apps/site/scripts/check-sources.js` uit, zonder dependencies.
+  Het script start `curl` op de runner en `ssh` naar de host.
+  - De regels voor veilig loggen staan op één plek, `apps/design-system-mcp/scripts/log-line.js`, ook voor de controles van ds.heerenveen.org.
+    Daar staat nu ook het weghalen van de naam van het account.
+  - Uit een pagina of melding gaan ook cookies.
+    Na `Set-Cookie:`, `Cookie:` aan het begin van een regel en `document.cookie` valt de rest van de regel weg, tot de volgende tag.
+    Van de headers toont de controle alleen `content-type`, `server` en het adres van een doorverwijzing.
+  - Over SSH draaien twee opdrachten: een voor het adres van de runner en een met `curl`.
+    Op de host komt daarvoor geen bestand of script.
+  - `curl --include` zet de status en de headers voor de pagina, op de runner en op de host op dezelfde manier.
+    De aanvraag zelf verandert daar niet van.
+- **Waarom:** een test kan nu tonen dat de eisen gelijk bleven, dat het log de gegevens houdt en dat de host geen opdracht in het log kan zetten.
+- **Alternatieven:** de shell in de workflow uitbreiden (dan test niets de lus of het veilig loggen); `log-line.js` naar `scripts/` in de hoofdmap verhuizen (netter voor twee apps, maar dan verandert ook de workflow die Storybook uitrolt).

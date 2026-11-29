@@ -4,31 +4,12 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { redact } from './host-report.js'
+import { redact } from './log-line.js'
 
 const script = path.resolve(import.meta.dirname, 'host-report.sh')
 const workflow = readFileSync(path.resolve(import.meta.dirname, '../../../.github/workflows/storybook.yml'), 'utf8')
 // The script needs GNU stat, as on the host and on the runner.
 const gnuStat = spawnSync('stat', ['--version']).status === 0
-
-describe('the redaction of the report from the host', () => {
-  it('turns the home folder of the account into /home/…', () => {
-    expect(redact('Error: ENOENT /home/jan/domains/ds.heerenveen.org/public_html/manifests/docs.json')).toBe(
-      'Error: ENOENT /home/…/domains/ds.heerenveen.org/public_html/manifests/docs.json',
-    )
-  })
-
-  it('removes the account name wherever it stands', () => {
-    const redacted = redact('-rw-r--r-- 1 jan jan 120 server.mjs\nuser jan at /home/jan/x', 'jan')
-
-    expect(redacted).not.toContain('jan')
-    expect(redacted).toContain('/home/…/x')
-  })
-
-  it('leaves text without the account name as it is', () => {
-    expect(redact('server.mjs: there')).toBe('server.mjs: there')
-  })
-})
 
 describe.skipIf(!gnuStat)('the report of the host', () => {
   const folders = []
