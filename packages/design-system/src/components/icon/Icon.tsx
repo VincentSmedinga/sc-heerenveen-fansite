@@ -84,7 +84,8 @@ const drawings: Record<IconName, ReactNode> = {
     </>
   ),
   // The football of the goals column, in one colour: that of the other icons (icon.css). It is
-  // as wide as the other drawings, and its rim is as thick as their lines.
+  // as wide as the other drawings, and its rim is as thick as their lines, scaled with the
+  // ball.
   ball: <Football r={6.25} rimWidth="inherit" surface={false} />,
   // A camera from the front: the body with the bump of the viewfinder on top, and the lens.
   camera: (
