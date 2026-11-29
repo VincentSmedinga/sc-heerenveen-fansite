@@ -63,3 +63,11 @@ export function redact(text, user = '') {
 
   return user === '' ? clean : clean.replaceAll(user, ellipsis)
 }
+
+/** Returns text of the host, redacted and cut to `length`, as one line that is no command. */
+export function shorten(text, length, user) {
+  // Redact first, so that a cut leaves no half of the account name.
+  const clean = redact(text, user)
+
+  return logLine(clean.length > length ? `${clean.slice(0, length)}…` : clean)
+}

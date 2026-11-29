@@ -349,6 +349,7 @@
   `docs/designsysteem-publiceren.md` zet die stap daarom voor het samenvoegen.
 - **Alternatieven:** een eigen workflow voor de app (twee workflows die elkaars bestanden kunnen raken, en twee omgevingen met dezelfde geheimen); een eigen geheim voor het pad van de app (een tweede pad om te controleren); de controle overslaan als de app er nog niet is (de run blijft dan groen terwijl er niets werkt).
 - **Later:** zie _De MCP-server heeft het adres met een slash_ (29 november 2026): `check.js` vraagt `https://ds.heerenveen.org/mcp/`, volgt geen doorverwijzing en maakt de run dan rood.
+- **Later:** zie _Eerst allebei kopiëren, dan controleren_ (29 november 2026): na de kopie van de app controleert de workflow eerst Storybook en dan pas de app.
 
 ## Storybook op ds.heerenveen.org krijgt `noindex`, en geen `robots.txt` die blokkeert
 
@@ -1503,6 +1504,8 @@
   `check.js` is al zo'n script.
 - **Nadeel:** het verzoek komt van `fetch` van Node en niet van `curl`, dus de headers van het verzoek verschillen iets.
 - **Later:** sinds 29 november 2026 gaan ook cookies uit wat de host stuurde, en staan `redact` en het inkorten bij `logLine` in `log-line.js`; zie _De controle van de bronnenpagina is een script in Node_.
+- **Later:** zie _Eerst allebei kopiëren, dan controleren_ (29 november 2026): deze controle draait na beide kopieën.
+  De workflow haalt de scripts nog steeds op voordat ze iets kopieert.
 - **Alternatieven:** de shell houden en het antwoord met `curl --dump-header` loggen (dan test niets de lus, of de test moet shell uit het YAML-bestand knippen en een minuut wachten); `::stop-commands::` rond de uitvoer (het antwoord blijft dan wel stuurtekens en eigen regels in het log zetten).
 
 ## Eerst zien wat de host antwoordt
@@ -1548,3 +1551,83 @@
     De aanvraag zelf verandert daar niet van.
 - **Waarom:** een test kan nu tonen dat de eisen gelijk bleven, dat het log de gegevens houdt en dat de host geen opdracht in het log kan zetten.
 - **Alternatieven:** de shell in de workflow uitbreiden (dan test niets de lus of het veilig loggen); `log-line.js` naar `scripts/` in de hoofdmap verhuizen (netter voor twee apps, maar dan verandert ook de workflow die Storybook uitrolt).
+- **Later:** zie _De controles melden zelf het adres van de runner, met gedeelde code_ (29 november 2026): de code die het adres vraagt en een opdracht op de host uitvoert, staat in `host-ssh.js`.
+  De regels voor veilig loggen blijven in `log-line.js`.
+
+## We vragen mijn.host de wachtpagina uit te zetten
+
+- **Datum:** 29 november 2026
+- **Besluit:** we vragen de host om de wachtpagina op ds.heerenveen.org uit te zetten.
+  De controle blijft even streng.
+- **Waarom:** de oorzaak ligt vóór onze bestanden.
+  Een oplossing bij de host helpt ook agents die de pagina misschien krijgen.
+- **Alternatieven:** de bestanden over SSH op de host vergelijken (meteen groen, maar niemand toetst de site nog van buiten); bij precies deze pagina waarschuwen en slagen; alleen vastleggen dat je de run met de hand opnieuw start.
+
+## De mail aan mijn.host noemt ook acceptatie, het issue gaat over ds.heerenveen.org
+
+- **Datum:** 29 november 2026
+- **Besluit:** de vraag aan mijn.host noemt ook acceptatie en sc.heerenveen.org.
+  Het issue is klaar als ds.heerenveen.org is afgehandeld.
+- **Waarom:** één mail is genoeg, maar bij acceptatie is de oorzaak nog niet aangetoond.
+- **Alternatieven:** beide controles in dit issue; acceptatie niet noemen.
+
+## Zegt mijn.host nee tegen het uitzetten van de wachtpagina, dan beslissen we dan
+
+- **Datum:** 29 november 2026
+- **Besluit:** we leggen nu geen uitwijk vast.
+  Kan of wil mijn.host het niet oplossen, dan komt er een nieuw issue.
+- **Waarom:** de redenen van de host bepalen welke uitwijk past.
+  We versoepelen niets op voorhand.
+- **Alternatieven:** nu al afspreken dat de controle dan waarschuwt en slaagt; accepteren dat de run soms rood is.
+
+## Eerst allebei kopiëren, dan controleren
+
+- **Datum:** 29 november 2026
+- **Besluit:** de workflow kopieert Storybook en de MCP-server voordat ze een van beide controleert.
+  Mislukt een kopie, dan stopt de run.
+  Faalt de controle van Storybook, dan draait die van de MCP-server toch.
+- **Waarom:** een wachtpagina bij de eerste controle houdt de nieuwe MCP-server niet meer tegen.
+  De run blijft rood.
+- **Nadeel:** een kapotte kopie van Storybook houdt de nieuwe MCP-server niet meer van de host.
+  De build toetst de server wel tegen diezelfde Storybook, voordat de workflow iets kopieert.
+- **Alternatieven:** de volgorde laten en wachten op de volgende groene run.
+
+## Een rode controle van ds.heerenveen.org toont het adres van de runner
+
+- **Datum:** 29 november 2026
+- **Besluit:** na een fout toont het log de tijd in UTC en het IP-adres van de runner, zoals de controle van acceptatie.
+- **Waarom:** mijn.host kan daarmee in zijn eigen logs zoeken.
+  Het is het adres van een runner van GitHub, niet van een bezoeker.
+- **Alternatieven:** alleen de tijd en de pagina sturen, en het adres uit een rode run van acceptatie halen.
+
+## Het bouwen wacht niet op het antwoord van mijn.host
+
+- **Datum:** 29 november 2026
+- **Besluit:** de pull request wordt samengevoegd zonder het antwoord van mijn.host.
+  Dat antwoord komt later als reactie in het issue en in een kleine pull request.
+- **Waarom:** de betere logs en de nieuwe volgorde helpen meteen, en we weten niet hoe snel de host antwoordt.
+- **Alternatieven:** bouwen na het antwoord, in één pull request; het issue sluiten bij het samenvoegen en het antwoord in een nieuw issue volgen.
+
+## De controles melden zelf het adres van de runner, met gedeelde code
+
+- **Datum:** 29 november 2026
+- **Besluit:** `check-storybook.js` en `check.js` vragen na een fout zelf het adres van de runner, met `apps/design-system-mcp/scripts/host-ssh.js`.
+  `check-sources.js` gebruikt dezelfde code.
+  - De twee stappen in de workflow krijgen daarvoor `SSH_HOST` en `SSH_USER`, en gebruiken de sleutel van de deploy.
+    Met de naam van het account halen ze die ook uit wat de host stuurde.
+  - Van het antwoord over SSH komt alleen een geldig IP-adres in het log.
+- **Waarom:** zo staan de tijd, het adres en het antwoord in het log van dezelfde stap, zoals bij acceptatie.
+  Eén test toetst de code voor alle drie de controles.
+- **Nadeel:** falen beide controles, dan staat het adres twee keer in de run.
+- **Alternatieven:** een eigen stap in de workflow na de controles (de scripts krijgen dan toch de naam van het account, en de tijd is die van na de laatste controle); de code in de scripts kopiëren (twee versies die uit elkaar lopen).
+
+## De wachtpagina herkennen we aan haar titel in een HTML-antwoord
+
+- **Datum:** 29 november 2026
+- **Besluit:** een antwoord is de wachtpagina als `content-type` `text/html` is en de pagina de titel "One moment, please..." heeft.
+  De status telt daarbij niet.
+  De controle faalt zoals eerder, en zegt erbij dat het de wachtpagina is.
+- **Waarom:** de titel is wat we op 29 november 2026 zagen.
+  Een andere HTML-pagina krijgt de melding zo niet.
+- **Nadeel:** verandert de host de titel, dan meldt het log alleen nog een verkeerd antwoord.
+- **Alternatieven:** aan de header `server: openresty` herkennen (die kan ook bij een ander antwoord staan); elke HTML-pagina zo noemen (dan klopt de melding niet bij een pagina _404 Not Found_).

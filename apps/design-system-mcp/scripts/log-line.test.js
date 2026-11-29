@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { describeAnswer, errorAnnotation, excerpt, logLine, redact } from './log-line.js'
+import { describeAnswer, errorAnnotation, excerpt, logLine, redact, shorten } from './log-line.js'
 
 describe('a line of the log with what the host sent', () => {
   it('stays one line, with the newlines and other control characters written out', () => {
@@ -60,6 +60,11 @@ describe('an answer of the host in the log', () => {
     expect(line).toContain('status 301, content-type: ')
     expect(line).toContain('redirects to: /home/…/x')
     expect(line).not.toMatch(/jan|::|##\[/)
+  })
+
+  it('is cut short without half of the account name at the cut, as one line without a command', () => {
+    expect(shorten('abcjan::def', 4, 'jan')).toBe('abc……')
+    expect(shorten('a\n::b', 10)).toBe('a\\n:\\u003ab')
   })
 
   it('shows its start without half of the account name at the cut, and its whole length', () => {
