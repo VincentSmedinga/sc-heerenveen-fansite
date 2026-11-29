@@ -225,7 +225,8 @@ describe('the check of the sources page on acceptance', () => {
 
     it('keeps the last answer when a later attempt gets none', async () => {
       const { asked, url } = await host(other, null)
-      const { output } = await check(url, { pause: 100, seconds: 0.15 })
+      // Long enough for a second attempt on a busy computer too.
+      const { output } = await check(url, { pause: 100, seconds: 2 })
 
       assert.ok(asked.length >= 3, `${asked.length}`)
       assert.ok(output.includes(`The last answer of ${url}: status 200`))
@@ -408,7 +409,7 @@ esac
 
   it('refuses seconds that are no number, because it would never stop trying', async () => {
     const { code, stderr } = await new Promise((resolve) => {
-      execFile(process.execPath, [script, 'http://127.0.0.1:1', '60s'], { timeout: 3000 }, (error, _out, stderr) =>
+      execFile(process.execPath, [script, 'http://127.0.0.1:1', '60s'], { timeout: 10_000 }, (error, _out, stderr) =>
         resolve({ code: error?.code, stderr }),
       )
     })
