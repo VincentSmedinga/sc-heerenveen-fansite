@@ -1539,9 +1539,11 @@
   Het script start `curl` op de runner en `ssh` naar de host.
   - De regels voor veilig loggen staan op één plek, `apps/design-system-mcp/scripts/log-line.js`, ook voor de controles van ds.heerenveen.org.
     Daar staat nu ook het weghalen van de naam van het account.
-  - Uit een pagina of melding gaan ook cookies: de rest van de regel na `Set-Cookie:`, `Cookie:` aan het begin van een regel en `document.cookie`.
+  - Uit een pagina of melding gaan ook cookies.
+    Na `Set-Cookie:`, `Cookie:` aan het begin van een regel en `document.cookie` valt de rest van de regel weg, tot de volgende tag.
     Van de headers toont de controle alleen `content-type`, `server` en het adres van een doorverwijzing.
-  - De host krijgt één opdracht met `curl`, zonder bestanden of een script daar.
+  - Over SSH draaien twee opdrachten: een voor het adres van de runner en een met `curl`.
+    Op de host komt daarvoor geen bestand of script.
   - `curl --include` zet de status en de headers voor de pagina, op de runner en op de host op dezelfde manier.
     De aanvraag zelf verandert daar niet van.
 - **Waarom:** een test kan nu tonen dat de eisen gelijk bleven, dat het log de gegevens houdt en dat de host geen opdracht in het log kan zetten.
