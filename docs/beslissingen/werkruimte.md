@@ -173,6 +173,7 @@
 - **Besluit:** een workflow noemt elke action met de volledige SHA van een commit, met de versie als commentaar erachter, zoals `actions/checkout@3d3c42e… # v7.0.1`.
   GitHub dwingt dat af: een workflow met een action die niet zo vastligt, faalt.
   Renovate werkt de SHA en het commentaar samen bij.
+- **Later:** vanaf de overstap doet Dependabot dat (zie _Dependabot in plaats van Renovate_).
 - **Waarom:** de eigenaar van een action, of iemand die zijn account overneemt, kan een tag als `v7` naar andere code laten wijzen.
   Een SHA ligt vast.
   Dat telt extra in een openbare repository, en in workflows met schrijfrechten, zoals die voor releases en Storybook.
@@ -214,6 +215,7 @@
   Een update van een dependency in productie verandert wat bezoekers krijgen, bijvoorbeeld bij een beveiligingsfix, dus die hoort in de changelog.
 - **Later:** sinds 1 november 2026 laat Renovate MariaDB en Node op de versie van de host staan (zie _Renovate blijft bij MariaDB 10.11 en Node 24_).
   De rest van dit besluit blijft gelden.
+- **Later:** vervangen op 29 november 2026 (zie _Dependabot in plaats van Renovate_).
 - **Alternatieven:** Dependabot, ingebouwd en zonder extra app.
   Dat bekijken we opnieuw zodra het pnpm 12 ondersteunt.
   Of Renovate zelf draaien als GitHub Action: geen app van een ander, maar wel een token en onderhoud.
@@ -318,3 +320,28 @@
   Een nieuwe versie van de host moeten we zelf zien, bijvoorbeeld in _Setup Node.js App_.
 - **Alternatieven:** de sprongen elke week laten staan en niet aanvinken, wat ruis in het overzicht geeft en een kans op een vergissing.
   Of de major-updates van deze pakketten uitzetten; dat werkt ook, maar de grens zegt dan niet welke versie de host heeft, en de regel voor TypeScript noemt de versie wel.
+- **Later:** vanaf de overstap op Dependabot staat de grens voor `@types/node` in `.github/dependabot.yml` (zie _Dependabot in plaats van Renovate_).
+  MariaDB, `.nvmrc` en `engines` werken we dan met de hand bij.
+
+## Dependabot in plaats van Renovate
+
+- **Datum:** 29 november 2026
+- **Besluit:** Dependabot houdt de dependencies en de GitHub Actions bij, zoals in andere projecten van de projecteigenaar.
+  De instellingen staan in `.github/dependabot.yml`.
+  - Eén keer per week, op maandag.
+    De kleine updates (minor en patch) komen in één pull request voor productie, één voor ontwikkeling en één voor de Actions.
+  - Een major-update krijgt een eigen pull request; Storybook, typescript-eslint en React blijven elk bij elkaar.
+  - Een nieuwe versie wacht drie dagen.
+    Beveiligingsupdates wachten niet.
+  - De titel is `fix(deps)` voor een dependency in productie, en anders `chore`.
+  - TypeScript blijft onder 7 en `@types/node` onder 25.
+- **Waarom:** de projecteigenaar wil dat zijn repositories hetzelfde werken, en Dependabot is ingebouwd.
+  Een app van een andere partij heeft dan geen schrijfrechten meer nodig.
+  De reden om hem niet te gebruiken is vervallen.
+  GitHub leest het lockfile van pnpm 12 nu ([dependabot-core#15904](https://github.com/dependabot/dependabot-core/issues/15904), opgelost op 3 november 2026).
+  De dependency graph van deze repository noemt de packages en geeft beveiligingsmeldingen.
+- **Nadeel:** Dependabot ververst niet de hele lockfile, zoals Renovate deed.
+  We rekenen er niet op dat hij `packageManager`, `engines` en `.nvmrc` bijwerkt.
+  De image van MariaDB in `compose.yaml` en in de workflows werken we ook met de hand bij.
+- **Alternatieven:** Renovate houden, ook in de andere repositories.
+  Of per repository verschillen.
