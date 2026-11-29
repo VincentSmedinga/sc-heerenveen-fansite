@@ -192,8 +192,8 @@ describe('PitchPlayer', () => {
       </ol>,
     )
 
-    expect(own.container.querySelector('.hf-pitch-player-mark-goal .hf-match-event-icon-own')).not.toBeNull()
-    expect(mixed.container.querySelector('.hf-pitch-player-mark-goal .hf-match-event-icon-own')).toBeNull()
+    expect(own.container.querySelector('.hf-pitch-player-mark-goal .hf-match-icon-own')).not.toBeNull()
+    expect(mixed.container.querySelector('.hf-pitch-player-mark-goal .hf-match-icon-own')).toBeNull()
   })
 
   it('shows the heaviest card he got', () => {
@@ -203,8 +203,8 @@ describe('PitchPlayer', () => {
       </ol>,
     )
 
-    expect(container.querySelector('.hf-pitch-player-mark-card .hf-match-event-icon-red')).not.toBeNull()
-    expect(container.querySelector('.hf-pitch-player-mark-card .hf-match-event-icon-yellow')).not.toBeNull()
+    expect(container.querySelector('.hf-pitch-player-mark-card .hf-match-icon-red')).not.toBeNull()
+    expect(container.querySelector('.hf-pitch-player-mark-card .hf-match-icon-yellow')).not.toBeNull()
   })
 
   it('draws the ring from the minute he came on, and shorter after a red card', () => {

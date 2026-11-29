@@ -1,0 +1,291 @@
+import { render } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+import { contrast, role } from '../../tokens/colourRoles'
+import { tableColumns } from '../table-columns'
+import { MatchIcon, type MatchIconName, matchIconNames } from './MatchIcon'
+
+// The CSS is read as text: jsdom doesn't apply rules in a cascade layer.
+const read = (file: string) =>
+  readFileSync(join(import.meta.dirname, file), 'utf8').replaceAll(/\/\*[\s\S]*?\*\//gu, '')
+const css = read('match-icon.css')
+
+const draw = (element: React.ReactElement) => render(element).container.querySelector('svg')
+
+// The classes and the ids of the clips and masks are left out, so only the shapes count.
+const shapes = (name: MatchIconName) =>
+  draw(<MatchIcon name={name} />)?.innerHTML.replaceAll(/(class|id|clip-path|mask)="[^"]*"/gu, '')
+
+describe('MatchIcon', () => {
+  it.each(matchIconNames)('draws %s as shapes only, hidden from assistive technology', (name) => {
+    const icon = draw(<MatchIcon name={name} />)
+
+    expect(icon?.getAttribute('aria-hidden')).toBe('true')
+    expect(icon?.getAttribute('aria-label')).toBeNull()
+    expect(icon?.getAttribute('role')).toBeNull()
+    expect(icon?.getAttribute('focusable')).toBe('false')
+    expect(icon?.getAttribute('viewBox')).toBe('0 0 16 16')
+    expect(icon?.querySelectorAll('circle, path, rect, ellipse').length).toBeGreaterThan(0)
+    expect(icon?.outerHTML).not.toMatch(/(href|src)=|https?:|style="[^"]*url\(|url\((?!#)/u)
+  })
+
+  it('gives every icon a shape of its own, but one to both cards', () => {
+    const others = matchIconNames.filter((name) => name !== 'redCard')
+
+    expect(new Set(others.map(shapes)).size).toBe(others.length)
+    expect(shapes('redCard')).toBe(shapes('yellowCard'))
+  })
+
+  it('gives every column of tableColumns a drawing of its own', () => {
+    const drawings = Object.values(tableColumns).map(({ icon }) =>
+      draw(<MatchIcon name={icon} />)?.innerHTML.replaceAll(/id="[^"]*"|url\(#[^)]*\)/gu, ''),
+    )
+
+    expect(new Set(drawings).size).toBe(Object.keys(tableColumns).length)
+  })
+
+  it('names the icon with a label, as an image', () => {
+    const icon = draw(<MatchIcon label="Rode kaart" name="redCard" />)
+
+    expect(icon?.getAttribute('role')).toBe('img')
+    expect(icon?.getAttribute('aria-label')).toBe('Rode kaart')
+    expect(icon?.getAttribute('aria-hidden')).toBeNull()
+  })
+
+  it('has the size next to text by default and the large one on request, in em', () => {
+    expect(draw(<MatchIcon name="goal" />)?.getAttribute('class')).toBe('hf-match-icon')
+    expect(draw(<MatchIcon name="goal" size="text" />)?.getAttribute('class')).toBe('hf-match-icon')
+    expect(draw(<MatchIcon name="goal" size="large" />)?.getAttribute('class')).toBe(
+      'hf-match-icon hf-match-icon-large',
+    )
+    expect(css).toMatch(/\.hf-match-icon \{[^}]*--hf-match-icon-size: 1;/u)
+    expect(css).toMatch(/\.hf-match-icon \{[^}]*block-size: calc\(var\(--hf-match-icon-size\) \* 1em\);/u)
+    expect(css).toMatch(/\.hf-match-icon \{[^}]*inline-size: calc\(var\(--hf-match-icon-size\) \* 1em\);/u)
+    expect(css).toMatch(/\.hf-match-icon-large \{\s*--hf-match-icon-size: 1\.375;/u)
+  })
+
+  it('turns every icon 8 degrees clockwise', () => {
+    expect(css).toMatch(/\.hf-match-icon \{[^}]*transform: rotate\(8deg\);/u)
+  })
+
+  it('draws the goal and the own goal with the football of the design system', () => {
+    const football = (name: 'goal' | 'ownGoal') =>
+      [...(draw(<MatchIcon name={name} />)?.querySelectorAll('[class^="hf-football"]') ?? [])].map(
+        (part) => part.getAttribute('d') ?? part.tagName,
+      )
+
+    expect(football('goal')).toHaveLength(4)
+    expect(football('ownGoal')).toEqual(football('goal'))
+  })
+
+  it('gives the own goal the colour of a loss and an arrow back, unlike the goal', () => {
+    const own = draw(<MatchIcon name="ownGoal" />)
+    const goal = draw(<MatchIcon name="goal" />)
+
+    expect(own?.querySelector('.hf-match-icon-ball')?.getAttribute('class')).toContain('hf-match-icon-own')
+    expect(goal?.querySelector('.hf-match-icon-ball')?.getAttribute('class')).toBe('hf-match-icon-ball')
+    expect(own?.querySelector('.hf-match-icon-turn')).toBeTruthy()
+    expect(own?.querySelector('.hf-match-icon-turn-head')).toBeTruthy()
+    expect(goal?.querySelector('[class^="hf-match-icon-turn"]')).toBeNull()
+    // Cut away from the ball, so the arrow stands free of it.
+    expect(own?.querySelector('mask')).toBeTruthy()
+    expect(css).toMatch(/\.hf-match-icon-turn \{[^}]*stroke: var\(--hf-colour-outcome-loss\)/u)
+    expect(css).toMatch(/\.hf-match-icon-own \{\s*--hf-football-colour: var\(--hf-colour-outcome-loss\)/u)
+  })
+
+  it('gives every ball a clip of its own, so two balls in a table do not share one', () => {
+    const { container } = render(
+      <>
+        <MatchIcon name="goal" />
+        <MatchIcon name="conceded" />
+        <MatchIcon name="hattricks" />
+        <MatchIcon name="goal" />
+        <MatchIcon name="ownGoal" />
+      </>,
+    )
+    const ids = [...container.querySelectorAll('clipPath')].map((clip) => clip.id)
+
+    expect(ids).toHaveLength(7)
+    expect(new Set(ids).size).toBe(7)
+    for (const id of ids) expect(container.querySelectorAll(`[clip-path="url(#${id})"]`)).toHaveLength(1)
+  })
+
+  it('draws the yellow-red card as a yellow and a red card', () => {
+    const rects = [...(draw(<MatchIcon name="yellowRedCard" />)?.querySelectorAll('rect') ?? [])]
+
+    expect(rects.map((rect) => rect.getAttribute('class'))).toEqual([
+      'hf-match-icon-card hf-match-icon-yellow',
+      'hf-match-icon-card hf-match-icon-red',
+    ])
+  })
+
+  it('draws the substitution as a green arrow up and a red arrow down, and in and out as one of them', () => {
+    const classes = (name: 'in' | 'out' | 'substitution') =>
+      [...(draw(<MatchIcon name={name} />)?.querySelectorAll('path') ?? [])].map((path) => path.getAttribute('class'))
+    const arrowIn = 'hf-match-icon-arrow hf-match-icon-arrow-in'
+    const arrowOut = 'hf-match-icon-arrow hf-match-icon-arrow-out'
+
+    expect(classes('substitution')).toEqual([arrowIn, arrowOut])
+    expect(classes('in')).toEqual([arrowIn])
+    expect(classes('out')).toEqual([arrowOut])
+    expect(css).toMatch(/\.hf-match-icon-arrow \{[^}]*stroke-width: 1\.8;/u)
+    expect(css).toMatch(/\.hf-match-icon-arrow-in \{\s*stroke: var\(--hf-colour-outcome-win\)/u)
+    expect(css).toMatch(/\.hf-match-icon-arrow-out \{\s*stroke: var\(--hf-colour-outcome-loss\)/u)
+  })
+
+  it('draws the badges in the colours of the result, with a sign that repeats the colour', () => {
+    const badge = (name: (typeof matchIconNames)[number]) =>
+      draw(<MatchIcon name={name} />)
+        ?.querySelector('.hf-match-icon-badge')
+        ?.getAttribute('class')
+
+    expect(badge('won')).toContain('hf-match-icon-win')
+    expect(badge('lost')).toContain('hf-match-icon-loss')
+    expect(badge('drawn')).toContain('hf-match-icon-draw')
+    expect(badge('goal')).toBeUndefined()
+    expect(badge('goalsFor')).toContain('hf-match-icon-win')
+    expect(badge('conceded')).toContain('hf-match-icon-loss')
+    expect(badge('goalDifference')).toContain('hf-match-icon-draw')
+    expect(css).toMatch(/\.hf-match-icon-win \{\s*fill: var\(--hf-colour-outcome-win\)/u)
+    expect(css).toMatch(/\.hf-match-icon-loss \{\s*fill: var\(--hf-colour-outcome-loss\)/u)
+    expect(css).toMatch(/\.hf-match-icon-draw \{\s*fill: var\(--hf-colour-outcome-draw\)/u)
+    expect(draw(<MatchIcon name="won" />)?.querySelector('.hf-match-icon-sign')).toBeTruthy()
+  })
+
+  it('draws the shirt, the boot and the cards with a rim in the colour of the text and fills from tokens', () => {
+    expect(css).toMatch(/\.hf-match-icon-rim,\s*\.hf-match-icon-card \{\s*stroke: var\(--hf-colour-text-default\)/u)
+    expect(css).toMatch(/\.hf-match-icon-stripe-blue \{\s*fill: var\(--hf-colour-icon-stripe-blue\)/u)
+    expect(css).toMatch(/\.hf-match-icon-stripe-white \{\s*fill: var\(--hf-colour-icon-stripe-white\)/u)
+    expect(css).toMatch(/\.hf-match-icon-pompebled \{\s*fill: var\(--hf-colour-icon-pompebled\)/u)
+    expect(css).toMatch(/\.hf-match-icon-boot \{\s*fill: var\(--hf-colour-icon-boot\)/u)
+    expect(css).toMatch(/\.hf-match-icon-yellow \{\s*fill: var\(--hf-colour-card-yellow\)/u)
+    expect(css).toMatch(/\.hf-match-icon-red \{\s*fill: var\(--hf-colour-card-red\)/u)
+  })
+
+  it('uses the colours of the system in forced colours, but keeps the yellow and the red of the cards', () => {
+    const forced = css.slice(css.indexOf('@media (forced-colors: active)'))
+
+    expect(forced).toMatch(/\.hf-match-icon,\s*\.hf-match-icon-ball \{\s*--hf-football-colour: CanvasText;/u)
+    expect(forced).toMatch(/\.hf-match-icon-win,[^{]*\{\s*fill: CanvasText;/u)
+    expect(forced).toMatch(/\.hf-match-icon-stripe-white,[^{]*\{\s*fill: Canvas;/u)
+    expect(forced).toMatch(/\.hf-match-icon-card,[^{]*\{\s*stroke: CanvasText;/u)
+    expect(forced).toMatch(/\.hf-match-icon-arrow-out \{\s*stroke: CanvasText;/u)
+    expect(forced).toMatch(/\.hf-match-icon-sign \{\s*stroke: Canvas;/u)
+    expect(forced).not.toMatch(/\.hf-match-icon-(yellow|red)\b/u)
+  })
+})
+
+describe('the shirt and the overlays', () => {
+  it('draws the shirt with three white and two blue stripes, two pompeblêden and a rim', () => {
+    const shirt = draw(<MatchIcon name="started" />)
+
+    expect(shirt?.querySelectorAll('.hf-match-icon-stripe-white')).toHaveLength(3)
+    expect(shirt?.querySelectorAll('.hf-match-icon-stripe-blue')).toHaveLength(2)
+    expect(shirt?.querySelectorAll('.hf-match-icon-pompebled')).toHaveLength(2)
+    expect(shirt?.querySelector('.hf-match-icon-rim')).toBeTruthy()
+  })
+
+  it('cuts the drawing away round a badge and the small pitch instead of drawing a border', () => {
+    for (const name of [
+      'won',
+      'drawn',
+      'lost',
+      'goalDifference',
+      'conceded',
+      'pointsPerMatch',
+      'goalsPerMatch',
+    ] as const) {
+      expect(draw(<MatchIcon name={name} />)?.querySelector('mask')).toBeTruthy()
+    }
+    expect(css).not.toMatch(/\.hf-match-icon-(badge|halo)\s*\{/u)
+  })
+
+  it('draws every line with the width of the pitch', () => {
+    expect(css).toMatch(/\.hf-match-icon-line \{[^}]*stroke-width: 1\.2;/u)
+    expect(css).toMatch(/\.hf-match-icon-sign \{[^}]*stroke-width: 1\.4;/u)
+    expect(css).not.toMatch(/stroke-width: 1\.[136];|stroke-width: 1\.7;/u)
+  })
+})
+
+describe('the legend', () => {
+  it('balances its lines, so a legend that wraps is not five items and then one', () => {
+    expect(read('../table-columns.css')).toMatch(/\.hf-table-legend \{\s*display: inline-block;/u)
+    expect(read('../table-columns.css')).toMatch(
+      /@supports \(text-wrap: balance\) \{\s*\.hf-table-legend \{\s*text-wrap: balance;/u,
+    )
+  })
+})
+
+describe('the colours of the icons', () => {
+  const surfaces = ['surface', 'page', 'surface-strong', 'surface-soft', 'surface-warm'].map((name) =>
+    role(`background-${name}`),
+  )
+  const rim = role('text-default')
+  const tokens = readFileSync(join(import.meta.dirname, '../../tokens/colour.css'), 'utf8')
+
+  it.each(['light', 'dark'] as const)('has a rim that reaches 3:1 on every surface in %s', (theme) => {
+    for (const surface of surfaces) {
+      expect(contrast(rim[theme], surface[theme])).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it.each(['light', 'dark'] as const)('has badges that reach 3:1 on every surface in %s, so they are seen', (theme) => {
+    for (const name of ['outcome-win', 'outcome-loss', 'outcome-draw']) {
+      for (const surface of surfaces) {
+        expect(contrast(role(name)[theme], surface[theme])).toBeGreaterThanOrEqual(3)
+      }
+    }
+  })
+
+  it('has the stripes and the pompeblêden of the shirt in both themes and the grey of the boot lighter in dark', () => {
+    expect(tokens).toMatch(
+      /--hf-colour-icon-stripe-blue: light-dark\(var\(--hf-colour-blue-500\), var\(--hf-colour-blue-500\)\)/u,
+    )
+    expect(tokens).toMatch(
+      /--hf-colour-icon-stripe-white: light-dark\(var\(--hf-colour-white\), var\(--hf-colour-blue-100\)\)/u,
+    )
+    expect(tokens).toMatch(/--hf-colour-icon-pompebled: light-dark\(#e30613, #e30613\)/u)
+    expect(tokens).toMatch(
+      /--hf-colour-icon-boot: light-dark\(var\(--hf-colour-grey-400\), var\(--hf-colour-grey-300\)\)/u,
+    )
+    expect(tokens).toMatch(/ {6}--hf-colour-icon-stripe-white: var\(--hf-colour-blue-100\);/u)
+    expect(tokens).toMatch(/ {6}--hf-colour-icon-boot: var\(--hf-colour-grey-400\);/u)
+  })
+})
+
+describe('the colours of the cards', () => {
+  const surfaces = ['surface', 'page', 'surface-strong', 'surface-soft', 'surface-warm'].map((name) =>
+    role(`background-${name}`),
+  )
+  const rim = role('text-default')
+
+  it.each(['light', 'dark'] as const)('has a rim that reaches 3:1 on every surface in %s', (theme) => {
+    for (const surface of surfaces) {
+      expect(contrast(rim[theme], surface[theme])).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it.each(['light', 'dark'] as const)('has fills that stay apart from each other and from the rim in %s', (theme) => {
+    const yellow = role('card-yellow')[theme]
+    const red = role('card-red')[theme]
+
+    expect(yellow).not.toBe(red)
+    expect(contrast(yellow, rim[theme])).toBeGreaterThanOrEqual(1.2)
+    expect(contrast(red, rim[theme])).toBeGreaterThanOrEqual(1.2)
+  })
+
+  it('has a pair for light and one for dark, and a fallback for a browser without light-dark()', () => {
+    const tokens = readFileSync(join(import.meta.dirname, '../../tokens/colour.css'), 'utf8')
+
+    expect(tokens).toMatch(
+      /--hf-colour-card-yellow: light-dark\(var\(--hf-colour-yellow-400\), var\(--hf-colour-yellow-300\)\)/u,
+    )
+    expect(tokens).toMatch(
+      /--hf-colour-card-red: light-dark\(var\(--hf-colour-red-600\), var\(--hf-colour-red-400\)\)/u,
+    )
+    expect(tokens).toMatch(/ {6}--hf-colour-card-yellow: var\(--hf-colour-yellow-400\);/u)
+    expect(tokens).toMatch(/ {6}--hf-colour-card-red: var\(--hf-colour-red-600\);/u)
+  })
+})

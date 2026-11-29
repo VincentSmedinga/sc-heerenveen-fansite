@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
 import { classNames } from '../classNames'
-import { TableColumnHead } from '../table-column-icon/TableColumnHead'
+import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { signedNumber, type TableColumn, tableColumns, tableLegend } from '../table-columns'
 
 export type RecordTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {

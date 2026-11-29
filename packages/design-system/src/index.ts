@@ -135,14 +135,10 @@ export { Logo } from './components/logo/Logo'
 export type { LogoProps } from './components/logo/Logo'
 export { MarkRow } from './components/mark-row/MarkRow'
 export type { MarkRowMark, MarkRowProps } from './components/mark-row/MarkRow'
-export { MatchEventIcon, matchEventIconKinds, matchEventIconSizes } from './components/match-event-icon/MatchEventIcon'
-export type {
-  MatchEventIconKind,
-  MatchEventIconProps,
-  MatchEventIconSize,
-} from './components/match-event-icon/MatchEventIcon'
 export { MatchHeader } from './components/match-header/MatchHeader'
 export type { MatchHeaderFact, MatchHeaderProps, MatchHeaderScorer } from './components/match-header/MatchHeader'
+export { MatchIcon, matchIconNames, matchIconSizes } from './components/match-icon/MatchIcon'
+export type { MatchIconName, MatchIconProps, MatchIconSize } from './components/match-icon/MatchIcon'
 export { MatchNeighbours } from './components/match-neighbours/MatchNeighbours'
 export type {
   MatchNeighbour,
@@ -292,8 +288,6 @@ export type { StandingsTableProps, StandingsTableRow } from './components/standi
 export { Strong } from './components/strong/Strong'
 export { Switch } from './components/switch/Switch'
 export type { SwitchProps } from './components/switch/Switch'
-export { TableColumnIcon, tableColumnIconNames } from './components/table-column-icon/TableColumnIcon'
-export type { TableColumnIconName, TableColumnIconProps } from './components/table-column-icon/TableColumnIcon'
 export { signedNumber, tableColumns, tableLegend } from './components/table-columns'
 export type { TableColumn } from './components/table-columns'
 export { Tag, tagTones } from './components/tag/Tag'

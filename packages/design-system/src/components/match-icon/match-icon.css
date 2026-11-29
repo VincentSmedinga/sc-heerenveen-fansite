@@ -1,6 +1,6 @@
 /*
- * The icons of the columns of the tables: a ball, a pitch, a shirt, a boot, a tally and a few
- * more.
+ * The icons of a match and of its figures: a goal, a card, an arrow, a pitch, a shirt, a boot,
+ * a tally and a few more.
  */
 
 @layer hf.components {
@@ -11,23 +11,38 @@
    * largest width of 100% of its surroundings, which a column as narrow as its figures turns
    * into nothing, so the icon would shrink above it: it has no largest width.
    */
-  .hf-table-icon {
-    block-size: 1em;
+  .hf-match-icon {
+    --hf-match-icon-size: 1;
+
+    block-size: calc(var(--hf-match-icon-size) * 1em);
     display: inline-block;
     flex-shrink: 0;
-    inline-size: 1em;
+    inline-size: calc(var(--hf-match-icon-size) * 1em);
     max-inline-size: none;
     overflow: visible;
     transform: rotate(8deg);
     vertical-align: -0.15em;
   }
 
+  /* Larger, for the row of kicks in a penalty shoot-out. */
+  .hf-match-icon-large {
+    --hf-match-icon-size: 1.375;
+  }
+
+  /*
+   * An own goal is the same football with its rim, pentagons and seams in the colour of a
+   * loss.
+   */
+  .hf-match-icon-own {
+    --hf-football-colour: var(--hf-colour-outcome-loss);
+  }
+
   /* Lines and fills in the colour of a heading, which is dark on light and light on dark. */
-  .hf-table-icon-fill {
+  .hf-match-icon-fill {
     fill: var(--hf-colour-text-heading);
   }
 
-  .hf-table-icon-line {
+  .hf-match-icon-line {
     fill: none;
     stroke: var(--hf-colour-text-heading);
     stroke-linecap: round;
@@ -38,11 +53,11 @@
   /* The net of a goal: thin lines at half the opacity. */
 
   /* The small pitch of "per match" is drawn in thinner lines, so its boxes still show. */
-  .hf-table-icon-small-line {
+  .hf-match-icon-small-line {
     stroke-width: 0.8;
   }
 
-  .hf-table-icon-net {
+  .hf-match-icon-net {
     fill: none;
     opacity: 0.55;
     stroke: var(--hf-colour-text-heading);
@@ -55,19 +70,19 @@
    * drawing under a badge is cut away round it (a mask), so the badge stands free of what is
    * behind it and its border is transparent.
    */
-  .hf-table-icon-win {
+  .hf-match-icon-win {
     fill: var(--hf-colour-outcome-win);
   }
 
-  .hf-table-icon-loss {
+  .hf-match-icon-loss {
     fill: var(--hf-colour-outcome-loss);
   }
 
-  .hf-table-icon-draw {
+  .hf-match-icon-draw {
     fill: var(--hf-colour-outcome-draw);
   }
 
-  .hf-table-icon-sign {
+  .hf-match-icon-sign {
     fill: none;
     stroke: var(--hf-colour-background-surface);
     stroke-linecap: round;
@@ -75,128 +90,127 @@
     stroke-width: 1.4;
   }
 
+  /* The arrow of an own goal, in the colour of a loss like its ball, with a filled point. */
+  .hf-match-icon-turn {
+    fill: none;
+    stroke: var(--hf-colour-outcome-loss);
+    stroke-linecap: round;
+    stroke-width: 2.2;
+  }
+
+  .hf-match-icon-turn-head {
+    fill: var(--hf-colour-outcome-loss);
+  }
+
   /*
    * The shirt, the boot and the cards have a rim in the colour of the text, and the rim gives
    * the shape its 3:1 against the surface, so the fill only says which shape it is.
    */
-  .hf-table-icon-rim,
-  .hf-table-icon-card {
+  .hf-match-icon-rim,
+  .hf-match-icon-card {
     stroke: var(--hf-colour-text-default);
     stroke-linejoin: round;
     stroke-width: 1.2;
   }
 
   /* The shirt: stripes clipped to its shape, and two pompeblêden of the logo on it. */
-  .hf-table-icon-stripe-blue {
+  .hf-match-icon-stripe-blue {
     fill: var(--hf-colour-icon-stripe-blue);
   }
 
-  .hf-table-icon-stripe-white {
+  .hf-match-icon-stripe-white {
     fill: var(--hf-colour-icon-stripe-white);
   }
 
-  .hf-table-icon-pompebled {
+  .hf-match-icon-pompebled {
     fill: var(--hf-colour-icon-pompebled);
   }
 
-  .hf-table-icon-shirt-rim {
+  .hf-match-icon-shirt-rim {
     fill: none;
   }
 
-  .hf-table-icon-boot {
+  .hf-match-icon-boot {
     fill: var(--hf-colour-icon-boot);
   }
 
-  .hf-table-icon-yellow {
+  .hf-match-icon-yellow {
     fill: var(--hf-colour-card-yellow);
   }
 
-  .hf-table-icon-red {
+  .hf-match-icon-red {
     fill: var(--hf-colour-card-red);
   }
 
-  /* The player who came on goes up in green, the one who went off goes down in red. */
-  .hf-table-icon-arrow {
+  /* The player who comes on goes up in green, the player who goes off goes down in red. */
+  .hf-match-icon-arrow {
     fill: none;
     stroke-linecap: round;
     stroke-linejoin: round;
-    stroke-width: 1.4;
+    stroke-width: 1.8;
   }
 
-  .hf-table-icon-win-line {
+  .hf-match-icon-arrow-in {
     stroke: var(--hf-colour-outcome-win);
   }
 
-  .hf-table-icon-loss-line {
+  .hf-match-icon-arrow-out {
     stroke: var(--hf-colour-outcome-loss);
   }
 
+  /* The missed penalty is a ring with a cross, in the colour of the text around it. */
+  .hf-match-icon-ring {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+  }
+
+  .hf-match-icon-cross {
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+  }
+
   /*
-   * In forced colours the fills are the text colour or the background, and every line stays the
-   * text colour, so each icon stays readable: a badge is a filled disc with a sign in the
-   * background colour, a shirt has black and white stripes, and a boot and a card are outlined.
+   * In forced colours the fills are the text colour or the background, and every line is the
+   * text colour, so each shape stays readable: a badge is a filled disc with a sign in the
+   * background colour, a shirt has black and white stripes, and a boot is outlined. A card
+   * keeps its yellow or red, with its rim in the text colour: only its colour says which card
+   * it is.
    */
   @media (forced-colors: active) {
-    .hf-table-icon {
+    .hf-match-icon,
+    .hf-match-icon-ball {
       --hf-football-colour: CanvasText;
     }
 
-    .hf-table-icon-fill,
-    .hf-table-icon-stripe-blue,
-    .hf-table-icon-pompebled,
-    .hf-table-icon-win,
-    .hf-table-icon-loss,
-    .hf-table-icon-draw {
+    .hf-match-icon-fill,
+    .hf-match-icon-stripe-blue,
+    .hf-match-icon-pompebled,
+    .hf-match-icon-win,
+    .hf-match-icon-loss,
+    .hf-match-icon-draw,
+    .hf-match-icon-turn-head {
       fill: CanvasText;
     }
 
-    .hf-table-icon-stripe-white,
-    .hf-table-icon-boot,
-    .hf-table-icon-yellow,
-    .hf-table-icon-red {
+    .hf-match-icon-stripe-white,
+    .hf-match-icon-boot {
       fill: Canvas;
     }
 
-    .hf-table-icon-sign {
+    .hf-match-icon-sign {
       stroke: Canvas;
     }
 
-    .hf-table-icon-line,
-    .hf-table-icon-net,
-    .hf-table-icon-rim,
-    .hf-table-icon-card,
-    .hf-table-icon-win-line,
-    .hf-table-icon-loss-line {
+    .hf-match-icon-line,
+    .hf-match-icon-net,
+    .hf-match-icon-rim,
+    .hf-match-icon-card,
+    .hf-match-icon-turn,
+    .hf-match-icon-arrow-in,
+    .hf-match-icon-arrow-out {
       stroke: CanvasText;
     }
-  }
-
-  /*
-   * The legend under a table: an icon and a word for each column, with room between the items
-   * and no commas. An item does not break between its icon and its word, and the items wrap
-   * where the line is full.
-   */
-  .hf-table-legend {
-    display: inline-block;
-  }
-
-  /*
-   * The lines of a legend that wraps are balanced, so a legend is not five items on the first
-   * line and one on the second. Balancing needs a block, so the legend is an inline block.
-   */
-  @supports (text-wrap: balance) {
-    .hf-table-legend {
-      text-wrap: balance;
-    }
-  }
-
-  .hf-table-legend-item {
-    display: inline-block;
-    margin-inline-end: 1.25em;
-    white-space: nowrap;
-  }
-
-  .hf-table-legend-item:last-child {
-    margin-inline-end: 0;
   }
 }

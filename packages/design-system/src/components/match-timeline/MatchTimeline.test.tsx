@@ -318,7 +318,7 @@ describe('the score after a goal', () => {
     const figure = item.querySelector('.hf-match-event-score')
 
     expect(figure?.textContent).toBe('2–1')
-    expect(figure?.previousElementSibling?.classList.contains('hf-match-event-icon')).toBe(true)
+    expect(figure?.previousElementSibling?.classList.contains('hf-match-icon')).toBe(true)
     expect(item.querySelector('.hf-match-event-line')?.textContent).toMatch(/^2–1\s+Rick\s*Demo/u)
   })
 

@@ -4,7 +4,7 @@ import { Bar, sharesOf } from '../bar/Bar'
 import { classNames } from '../classNames'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
 import { PlayerName } from '../player-name/PlayerName'
-import { TableColumnHead } from '../table-column-icon/TableColumnHead'
+import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { type TableColumn, tableColumns, tableLegend } from '../table-columns'
 
 export type TopScorersTablePlayer = {

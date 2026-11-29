@@ -6,7 +6,8 @@ import { Meta } from '@storybook/addon-docs/blocks'
 
 Elke tabel met cijfers heeft kolomkoppen met een pictogram, uit één lijst: `tableColumns` in het designsysteem.
 Een component en een pagina nemen hun pictogrammen en woorden daar vandaan en schrijven ze niet zelf uit.
-De tekeningen staan in `TableColumnIcon`, met alle pictogrammen naast hun woord op de pagina Kolompictogram.
+De tekeningen staan in `MatchIcon`, met alle pictogrammen naast hun woord op de pagina Wedstrijdpictogram.
+Een doelpunt, een kaart, erin en eruit zijn in een tabel en in een wedstrijd dezelfde tekening.
 
 Het veld is de wedstrijd en de bal is het doelpunt.
 Een grote ronde badge zegt de uitkomst of het teken: groen met een vinkje of een plus, de kleur van gelijkspel met een is-gelijkteken of plus-min, rood met een kruis of een min.
@@ -42,7 +43,7 @@ Kleur herhaalt altijd een vorm en vervangt hem nooit.
 De vulling is gestreept voor het shirt, met twee pompeblêden van het logo in het rood van het clubwapen, en grijs voor de schoen.
 Ze zeggen alleen welke vorm het is.
 Een badge en het kleine veld hebben een doorzichtige rand: de tekening eronder is rond de overlay weggesneden.
-Alle lijnen zijn even dik als die van het veld, behalve het kleine veld van "per wedstrijd", dat dunner is en een doelgebied aan elk eind heeft, en de pijlen van invallen en wisselen, die iets dikker zijn (1,4).
+Alle lijnen zijn even dik als die van het veld, behalve het kleine veld van "per wedstrijd", dat dunner is en een doelgebied aan elk eind heeft, en de pijlen van invallen en wisselen, die dikker zijn (1,8).
 
 ## De regels
 
@@ -59,12 +60,13 @@ Alle lijnen zijn even dik als die van het veld, behalve het kleine veld van "per
 - **Punten per wedstrijd staat in een lijst die op dat gemiddelde is geordend** (de top 5 op Tegenstanders), en die heeft geen punten.
   Het woord in de legenda zegt dus welk pictogram het is.
 - **De punten staan vóór het doelsaldo**: de punten zijn de eerste maatstaf, het doelsaldo de tweede, zoals in elke stand.
-- **In geforceerde kleuren** (Windows hoog contrast) zijn de vullingen `CanvasText` of `Canvas`, en blijft elk pictogram te lezen.
+- **In geforceerde kleuren** (Windows hoog contrast) zijn de vullingen en lijnen `CanvasText` of `Canvas`, en blijft elk pictogram te lezen.
+  Alleen de kaarten houden hun geel en rood, want alleen de kleur zegt welke kaart het is.
 - **Een tabel met tekst** toont het pictogram met het hele woord ernaast waar de tabel ruimte heeft, en alleen het pictogram waar ze die niet heeft.
 
 ## Een kolom toevoegen
 
-Voeg de kolom toe aan `tableColumns`, met een pictogram dat nog niet gebruikt is en een woord dat nog niet gebruikt is, en teken het pictogram in `TableColumnIcon`.
+Voeg de kolom toe aan `tableColumns`, met een pictogram dat nog niet gebruikt is en een woord dat nog niet gebruikt is, en teken het pictogram in `MatchIcon`.
 De test laat zien als een pictogram of een woord twee keer voorkomt, of als een pictogram geen kolom heeft.
 
 W, G en V zijn de tekens van de uitslagen in `MarkRow` en `FormChart`, met dezelfde woorden: winst, gelijk en verlies.

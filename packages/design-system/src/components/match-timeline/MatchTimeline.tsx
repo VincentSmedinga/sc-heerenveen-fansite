@@ -2,7 +2,7 @@ import type { ComponentPropsWithoutRef } from 'react'
 
 import { classNames } from '../classNames'
 import { Heading, type HeadingLevel } from '../heading/Heading'
-import { MatchEventIcon, type MatchEventIconKind } from '../match-event-icon/MatchEventIcon'
+import { MatchIcon, type MatchIconName } from '../match-icon/MatchIcon'
 import { PlayerName } from '../player-name/PlayerName'
 import { halfOf, type MatchHalf, matchHalves } from './halves'
 
@@ -137,12 +137,22 @@ const Name = ({ name }: { name: MatchPlayerName }) => (
   <PlayerName givenName={name.givenName} href={name.href} surname={name.surname} />
 )
 
-function iconKind(event: MatchTimelineEvent): MatchEventIconKind {
+/** The icon of each kind of event. A goal has two: its own for one against its own team. */
+const kindIcons: Record<Exclude<MatchTimelineEvent['kind'], 'goal'>, MatchIconName> = {
+  'penalty-missed': 'penaltyMissed',
+  'penalty-saved': 'penaltyMissed',
+  'red-card': 'redCard',
+  substitution: 'substitution',
+  'yellow-card': 'yellowCard',
+  'yellow-red-card': 'yellowRedCard',
+}
+
+function iconName(event: MatchTimelineEvent): MatchIconName {
   if (event.kind === 'goal') {
-    return event.ownGoal ? 'own-goal' : 'goal'
+    return event.ownGoal ? 'ownGoal' : 'goal'
   }
 
-  return event.kind === 'penalty-saved' ? 'penalty-missed' : event.kind
+  return kindIcons[event.kind]
 }
 
 function kindName(event: MatchTimelineEvent) {
@@ -196,7 +206,7 @@ function Event({ event }: { event: MatchTimelineEvent }) {
       <span className="hf-match-event-text">
         <span className="hf-visually-hidden">{spoken(event)}</span>
         <span className="hf-match-event-line">
-          <MatchEventIcon kind={iconKind(event)} />
+          <MatchIcon name={iconName(event)} />
           {event.kind === 'goal' && event.score !== undefined ? (
             <>
               <span

@@ -28,7 +28,7 @@ const meta = preview.meta({
         component: [
           'De wissels van één team: wie erin kwam, met zijn doelpunten achter zijn naam, en onder de naam in welke minuut en voor wie.',
           'Elke speler heeft een stip met het rugnummer en een boog die begint bij de minuut van invallen, zoals op het veld. De spelers op de bank die niet inviellen staan er niet bij, want het verslag legt ze niet vast.',
-          'Hij is gebouwd uit `PitchPlayer`, `PlayerDisc`, `MatchEventIcon`, `PlayerName` en `Heading`.',
+          'Hij is gebouwd uit `PitchPlayer`, `PlayerDisc`, `MatchIcon`, `PlayerName` en `Heading`.',
         ].join('\n'),
       },
       page: ControlsDocsPage,

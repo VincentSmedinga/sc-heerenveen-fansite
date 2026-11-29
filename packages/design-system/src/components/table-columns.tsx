@@ -1,10 +1,10 @@
 import { classNames } from './classNames'
-import { TableColumnIcon, type TableColumnIconName } from './table-column-icon/TableColumnIcon'
+import { MatchIcon, type MatchIconName } from './match-icon/MatchIcon'
 
 /** A column of a table: its icon and the whole word that a screen reader says. */
 export type TableColumn = {
   /** The icon the header shows instead of a letter, and the legend shows beside the word. */
-  icon: TableColumnIconName
+  icon: MatchIconName
   /**
    * The column is behind the button of `MoreColumns`, so its item in the legend goes with it
    * (see `DataTableColumn`).
@@ -17,9 +17,11 @@ export type TableColumn = {
 }
 
 /**
- * The columns of every table, in one place: each has an icon and one word, and the icon is
- * named after the key (`TableColumnIcon`). The words of `won`, `drawn` and `lost` are those
- * of `MarkRow` and `FormChart`.
+ * The columns of every table, in one place: each has an icon of `MatchIcon` and one word. The
+ * icon has the name of the key, except where a match report draws the same thing: `goals`,
+ * `substituted`, `substitutedOff`, `yellow` and `red` have `goal`, `in`, `out`, `yellowCard`
+ * and `redCard`. The words of `won`, `drawn` and `lost` are those of `MarkRow` and
+ * `FormChart`.
  *
  * The points come before the goals and the goal difference, as in every league table.
  *
@@ -46,7 +48,7 @@ export const tableColumns = {
   conceded: { icon: 'conceded', name: 'tegendoelpunten' },
   drawn: { icon: 'drawn', name: 'gelijk' },
   goalDifference: { icon: 'goalDifference', name: 'doelsaldo' },
-  goals: { icon: 'goals', name: 'doelpunten' },
+  goals: { icon: 'goal', name: 'doelpunten' },
   goalsFor: { icon: 'goalsFor', name: 'doelpunten' },
   goalsPerMatch: { icon: 'goalsPerMatch', name: 'doelpunten per wedstrijd' },
   hattricks: { icon: 'hattricks', name: 'hattricks' },
@@ -56,13 +58,13 @@ export const tableColumns = {
   played: { icon: 'played', name: 'gespeeld' },
   points: { icon: 'points', name: 'punten' },
   pointsPerMatch: { icon: 'pointsPerMatch', name: 'punten per wedstrijd' },
-  red: { icon: 'red', name: 'rood' },
+  red: { icon: 'redCard', name: 'rood' },
   seasons: { icon: 'seasons', name: 'seizoenen' },
   started: { icon: 'started', name: 'basis' },
-  substituted: { icon: 'substituted', name: 'ingevallen' },
-  substitutedOff: { icon: 'substitutedOff', name: 'gewisseld' },
+  substituted: { icon: 'in', name: 'ingevallen' },
+  substitutedOff: { icon: 'out', name: 'gewisseld' },
   won: { icon: 'won', name: 'winst' },
-  yellow: { icon: 'yellow', name: 'geel' },
+  yellow: { icon: 'yellowCard', name: 'geel' },
 } as const satisfies Record<string, TableColumn>
 
 /**
@@ -83,7 +85,7 @@ export const tableLegend = (columns: readonly TableColumn[], className?: string)
     <span className={classNames('hf-table-legend', className)}>
       {columns.map(({ icon, more, name, note }) => (
         <span className={classNames('hf-table-legend-item', more === true && 'hf-more-column')} key={name}>
-          <TableColumnIcon name={icon} /> {name}
+          <MatchIcon name={icon} /> {name}
           {note === undefined ? '' : ` (${note})`}
         </span>
       ))}

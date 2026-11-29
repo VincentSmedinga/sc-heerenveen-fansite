@@ -5,8 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import { contrast, role } from '../../tokens/colourRoles'
 import { Icon } from '../icon/Icon'
-import { MatchEventIcon } from '../match-event-icon/MatchEventIcon'
-import { TableColumnIcon } from '../table-column-icon/TableColumnIcon'
+import { MatchIcon } from '../match-icon/MatchIcon'
 
 // The CSS is read as text: jsdom doesn't apply rules in a cascade layer.
 const read = (file: string) =>
@@ -20,7 +19,7 @@ describe('Football', () => {
   it('is the same drawing in Icon as in the goals column, without a surface', () => {
     const { container } = render(<Icon name="ball" />)
 
-    expect(paths(<Icon name="ball" />)).toEqual(paths(<TableColumnIcon name="goals" />))
+    expect(paths(<Icon name="ball" />)).toEqual(paths(<MatchIcon name="goal" />))
     expect(container.querySelector('.hf-football-surface')).toBeNull()
     expect(container.querySelector<SVGElement>('.hf-football-rim')?.getAttribute('style')).toBeNull()
     expect(read('../icon/icon.css')).toMatch(/\.hf-icon \{[^}]*--hf-football-colour: currentcolor;/u)
@@ -31,7 +30,7 @@ describe('Football', () => {
       <>
         <Icon name="ball" />
         <Icon name="ball" />
-        <TableColumnIcon name="goals" />
+        <MatchIcon name="goal" />
       </>,
     )
     const ids = [...container.querySelectorAll('clipPath')].map((clip) => clip.id)
@@ -45,8 +44,8 @@ describe('Football', () => {
   it('makes a new element for every ball, so a server gives each one its own clip', () => {
     for (const icon of [
       () => Icon({ name: 'ball' }),
-      () => MatchEventIcon({ kind: 'goal' }),
-      () => MatchEventIcon({ kind: 'own-goal' }),
+      () => MatchIcon({ name: 'goal' }),
+      () => MatchIcon({ name: 'ownGoal' }),
     ]) {
       expect(icon().props.children).not.toBe(icon().props.children)
     }

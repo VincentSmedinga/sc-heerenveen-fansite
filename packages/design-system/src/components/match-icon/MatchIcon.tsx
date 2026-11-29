@@ -1,20 +1,31 @@
-import { type ReactNode, useId } from 'react'
+import type { ReactNode } from 'react'
+
+import { useId } from 'react'
 
 import { classNames } from '../classNames'
 import { Football } from '../football/Football'
 import { pompebledPath, pompebledRotation } from '../logo/Pompebled'
 
 /**
- * The icons of the columns of the tables, one for each column of `tableColumns`. The key of a
- * column in `tableColumns` is also the name of its icon.
+ * The icons of a match and of its figures, by name: the events of a match first, then the
+ * other columns of the tables. A goal, the cards, and coming on and going off are both, and
+ * have one name.
  */
-export const tableColumnIconNames = [
+export const matchIconNames = [
+  'goal',
+  'ownGoal',
+  'yellowCard',
+  'redCard',
+  'yellowRedCard',
+  'substitution',
+  'in',
+  'out',
+  'penaltyMissed',
   'assists',
   'cleanSheets',
   'conceded',
   'drawn',
   'goalDifference',
-  'goals',
   'goalsFor',
   'goalsPerMatch',
   'hattricks',
@@ -24,23 +35,32 @@ export const tableColumnIconNames = [
   'played',
   'points',
   'pointsPerMatch',
-  'red',
   'seasons',
   'started',
-  'substituted',
-  'substitutedOff',
   'won',
-  'yellow',
 ] as const
 
-export type TableColumnIconName = (typeof tableColumnIconNames)[number]
+/** The two sizes: next to regular text, and larger for the kicks of a penalty shoot-out. */
+export const matchIconSizes = ['text', 'large'] as const
 
-export type TableColumnIconProps = {
+export type MatchIconName = (typeof matchIconNames)[number]
+
+export type MatchIconProps = {
+  /**
+   * A name for the icon, such as "Gele kaart". Leave it out where the page has the word beside
+   * the icon: the icon is then hidden from assistive technology. Give it where no text stands
+   * beside the icon, so it is named instead of silent.
+   */
+  label?: string | undefined
   /** Which icon. */
-  name: TableColumnIconName
+  name: MatchIconName
+  /** `text` (default) is the size next to regular text, `large` is larger. */
+  size?: MatchIconSize | undefined
 }
 
-const p = 'hf-table-icon'
+export type MatchIconSize = (typeof matchIconSizes)[number]
+
+const p = 'hf-match-icon'
 
 // The upright pitch of the played matches: thin lines, a box at each end, no centre circle.
 const Pitch = () => (
@@ -157,9 +177,24 @@ const Shirt = () => {
   )
 }
 
-const arrow = (colour: 'loss' | 'win', d: string) => <path className={`${p}-arrow ${p}-${colour}-line`} d={d} />
+const card = (colour: 'red' | 'yellow') => (
+  <rect className={`${p}-card ${p}-${colour}`} height="13" rx="1.5" width="9" x="3.5" y="1.5" />
+)
 
-const drawings: Record<TableColumnIconName, () => ReactNode> = {
+const arrow = (direction: 'in' | 'out', d: string) => <path className={`${p}-arrow ${p}-arrow-${direction}`} d={d} />
+
+// The football of the goals column. An own goal gets another colour in match-icon.css.
+const ball = (own: boolean) => (
+  <g className={classNames(`${p}-ball`, own && `${p}-own`)}>
+    <Football />
+  </g>
+)
+
+// All the drawings sit in a square of 16 by 16, upright: match-icon.css turns them. The
+// colours come from classes, so the tokens and the theme decide them, not the code. Each
+// drawing is a function, so every icon makes its own elements: a server component renders an
+// element it gets twice only once, and two balls would then share the id of their clip.
+const drawings: Record<MatchIconName, () => ReactNode> = {
   assists: () => (
     <>
       <path className={`${p}-boot ${p}-rim`} d="M2.4 4.6h4.4v2.4c2.4.3 4.9 1.2 6.4 2.3 1 .7 1.4 1.7 1.4 2.9H2.4z" />
@@ -182,12 +217,12 @@ const drawings: Record<TableColumnIconName, () => ReactNode> = {
       <Pitch />
     </Badged>
   ),
+  goal: () => ball(false),
   goalDifference: () => (
     <Badged colour="draw" sign="plusMinus">
       <Football />
     </Badged>
   ),
-  goals: () => <Football />,
   goalsFor: () => (
     <Badged colour="win" sign="plus">
       <Football />
@@ -205,6 +240,7 @@ const drawings: Record<TableColumnIconName, () => ReactNode> = {
       <Football cx={8} cy={11.2} detail={false} r={3.4} />
     </>
   ),
+  in: () => arrow('in', 'M8 13V3.5M4 7.5l4-4 4 4'),
   lost: () => (
     <Badged colour="loss" sign="cross">
       <Pitch />
@@ -216,10 +252,28 @@ const drawings: Record<TableColumnIconName, () => ReactNode> = {
       <path className={`${p}-line`} d="M8 5.6V9l2.3 1.4M6.4 1.2h3.2M8 1.4v1.8" />
     </>
   ),
+  out: () => arrow('out', 'M8 3v9.5M4 8.5l4 4 4-4'),
+  // The ball of a goal in the colour of a loss, with an arrow that turns back at the bottom
+  // right: a goal against your own team differs by its shape as well as its colour. The arrow
+  // has no badge round it, so it is large enough to see at the size of text.
+  ownGoal: () => (
+    <>
+      <Cut hole={<circle cx="11.6" cy="11.4" fill="#000" r="6.4" />}>{ball(true)}</Cut>
+      <path className={`${p}-turn`} d="M10 9.8h2.6a2.5 2.5 0 0 1 0 5H9.4" />
+      <path className={`${p}-turn-head`} d="M6.4 9.8l4.2-3.6v7.2z" />
+    </>
+  ),
   penalties: () => (
     <>
       <Goal />
       <circle className={`${p}-fill`} cx="8" cy="13.2" r="1.6" />
+    </>
+  ),
+  // A ring with a cross through it: a kick that did not score.
+  penaltyMissed: () => (
+    <>
+      <circle className={`${p}-ring`} cx="8" cy="8" r="6" />
+      <path className={`${p}-cross`} d="M5.6 5.6l4.8 4.8m0-4.8l-4.8 4.8" />
     </>
   ),
   played: () => <Pitch />,
@@ -229,7 +283,7 @@ const drawings: Record<TableColumnIconName, () => ReactNode> = {
       <Tally />
     </PerMatchOver>
   ),
-  red: () => <rect className={`${p}-card ${p}-red`} height="13" rx="1.5" width="9" x="3.5" y="1.5" />,
+  redCard: () => card('red'),
   seasons: () => (
     <>
       <rect className={`${p}-line`} height="11.2" rx="1.6" width="12.4" x="1.8" y="3" />
@@ -238,26 +292,47 @@ const drawings: Record<TableColumnIconName, () => ReactNode> = {
     </>
   ),
   started: () => <Shirt />,
-  substituted: () => arrow('win', 'M8 13V3.5M4 7.5l4-4 4 4'),
-  substitutedOff: () => arrow('loss', 'M8 3v9.5M4 8.5l4 4 4-4'),
+  // Two arrows in one icon: the player who comes on goes up, the one who goes off goes down.
+  substitution: () => (
+    <>
+      {arrow('in', 'M5 14V3.5M2.2 6.3L5 3.5l2.8 2.8')}
+      {arrow('out', 'M11 2v10.5m-2.8-2.8L11 12.5l2.8-2.8')}
+    </>
+  ),
   won: () => (
     <Badged colour="win" sign="check">
       <Pitch />
     </Badged>
   ),
-  yellow: () => <rect className={`${p}-card ${p}-yellow`} height="13" rx="1.5" width="9" x="3.5" y="1.5" />,
+  yellowCard: () => card('yellow'),
+  // A yellow and a red card, half over each other: the red lies on the yellow.
+  yellowRedCard: () => (
+    <>
+      <rect className={`${p}-card ${p}-yellow`} height="11" rx="1.5" width="8" x="2" y="1.5" />
+      <rect className={`${p}-card ${p}-red`} height="11" rx="1.5" width="8" x="6.5" y="3.5" />
+    </>
+  ),
 }
 
 /**
- * The icon of a column of a table, such as a plain ball for the goals. It is a
- * drawing in a square of 16 by 16, as large as the text beside it (in `em`) and turned 8
- * degrees like `MatchEventIcon`. The colours come from tokens and follow the theme, and colour
- * always repeats a shape (a check, a cross, a minus), so it is never alone. The icon
- * has no word: it is hidden from assistive technology, and the header or the legend that holds
- * it writes the whole word.
+ * The icon of an event in a match or of a column of a table, one drawing for each meaning: a
+ * goal in a report is the ball of the goals column. Most icons have a shape of their own. The
+ * yellow and the red card differ only in colour, so there only a word tells them apart without
+ * colour. Elsewhere colour repeats a shape (a check, a cross, a minus, the arrow of an own
+ * goal). The icon knows no words: the page, the header or the legend writes them, and the icon
+ * is hidden from assistive technology. Give it a `label` where no text stands beside it, and
+ * it becomes an image with that name. It is as large as the text beside it (in `em`) and
+ * turned 8 degrees clockwise.
  */
-export const TableColumnIcon = ({ name }: TableColumnIconProps) => (
-  <svg aria-hidden="true" className={classNames(p)} focusable="false" viewBox="0 0 16 16">
+export const MatchIcon = ({ label, name, size = 'text' }: MatchIconProps) => (
+  <svg
+    aria-hidden={label === undefined ? 'true' : undefined}
+    aria-label={label}
+    className={classNames(p, size === 'large' && `${p}-large`)}
+    focusable="false"
+    role={label === undefined ? undefined : 'img'}
+    viewBox="0 0 16 16"
+  >
     {drawings[name]()}
   </svg>
 )

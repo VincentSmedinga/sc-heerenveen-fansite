@@ -3,7 +3,7 @@ import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from 'react'
 import { classNames } from '../classNames'
 import { Disclosure } from '../disclosure/Disclosure'
 import { Heading, type HeadingLevel } from '../heading/Heading'
-import { MatchEventIcon } from '../match-event-icon/MatchEventIcon'
+import { MatchIcon } from '../match-icon/MatchIcon'
 import { PlayerName } from '../player-name/PlayerName'
 import { Tag } from '../tag/Tag'
 import { checkedClubColour } from './club-colour'
@@ -236,13 +236,13 @@ export const MatchPitch = ({
           </li>
           <li>Ring: minuten gespeeld</li>
           <li>
-            <MatchEventIcon kind="goal" /> Doelpunt
+            <MatchIcon name="goal" /> Doelpunt
           </li>
           <li>
-            <MatchEventIcon kind="yellow-card" /> Kaart
+            <MatchIcon name="yellowCard" /> Kaart
           </li>
           <li>
-            <MatchEventIcon kind="out" /> Eruit gewisseld
+            <MatchIcon name="out" /> Eruit gewisseld
           </li>
           <li>
             <b aria-hidden="true">A</b> Aanvoerder

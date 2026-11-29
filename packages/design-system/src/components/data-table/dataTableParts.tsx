@@ -12,9 +12,9 @@ import type {
 
 import { classNames } from '../classNames'
 import { Link } from '../link/Link'
+import { MatchIcon } from '../match-icon/MatchIcon'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
-import { TableColumnHead } from '../table-column-icon/TableColumnHead'
-import { TableColumnIcon } from '../table-column-icon/TableColumnIcon'
+import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { isSortableColumn } from './sortRows'
 
 const numberFormat = new Intl.NumberFormat('nl-NL')
@@ -190,7 +190,7 @@ export const textColumnClass = (column: DataTableTextColumn) =>
 export const TextColumnText = ({ column, named = false }: { column: DataTableTextColumn; named?: boolean }) =>
   column.icon !== undefined ? (
     <span title={column.name.charAt(0).toUpperCase() + column.name.slice(1)}>
-      <TableColumnIcon name={column.icon} /> <span className="hf-data-table-long">{column.name}</span>
+      <MatchIcon name={column.icon} /> <span className="hf-data-table-long">{column.name}</span>
     </span>
   ) : column.abbreviation === undefined ? (
     column.name

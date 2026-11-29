@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
 import { classNames } from '../classNames'
-import { MatchEventIcon, type MatchEventIconKind } from '../match-event-icon/MatchEventIcon'
+import { MatchIcon, type MatchIconName } from '../match-icon/MatchIcon'
 import { type MatchPlayerName } from '../match-timeline/MatchTimeline'
 import { PlayerDisc } from './PlayerDisc'
 
@@ -83,6 +83,12 @@ const cardWords: Record<PitchPlayerCard['kind'], string> = {
   'yellow-red-card': 'geel-rode kaart',
 }
 
+const cardIcons: Record<PitchPlayerCard['kind'], MatchIconName> = {
+  'red-card': 'redCard',
+  'yellow-card': 'yellowCard',
+  'yellow-red-card': 'yellowRedCard',
+}
+
 const fullName = (name: MatchPlayerName) =>
   [name.givenName, name.surname].filter((part) => part !== undefined && part !== '').join(' ')
 
@@ -133,8 +139,8 @@ export function pitchRingArc(player: PitchPlayerData, extraTime: boolean) {
 }
 
 /** The kind of the mark for his goals: red only when every goal was against his own team. */
-const goalKind = (goals: readonly PitchPlayerGoal[]): MatchEventIconKind =>
-  goals.every((goal) => goal.ownGoal === true) ? 'own-goal' : 'goal'
+const goalKind = (goals: readonly PitchPlayerGoal[]): MatchIconName =>
+  goals.every((goal) => goal.ownGoal === true) ? 'ownGoal' : 'goal'
 
 /**
  * A player on the pitch: a round disc with the shirt number, a ring round it that shows the
@@ -190,17 +196,17 @@ export const PitchPlayer = ({
         <PlayerDisc arc={arc} colour={colour} ours={ours} shirtNumber={shirtNumber}>
           {goals !== undefined && goals.length > 0 ? (
             <span className="hf-pitch-player-mark hf-pitch-player-mark-goal">
-              <MatchEventIcon kind={goalKind(goals)} />
+              <MatchIcon name={goalKind(goals)} />
             </span>
           ) : null}
           {card === undefined ? null : (
             <span className="hf-pitch-player-mark hf-pitch-player-mark-card">
-              <MatchEventIcon kind={card.kind} />
+              <MatchIcon name={cardIcons[card.kind]} />
             </span>
           )}
           {substitutedOffAt === undefined ? null : (
             <span className="hf-pitch-player-mark hf-pitch-player-mark-out">
-              <MatchEventIcon kind="out" />
+              <MatchIcon name="out" />
             </span>
           )}
           {captain === true ? <span className="hf-pitch-player-mark hf-pitch-player-mark-captain">A</span> : null}

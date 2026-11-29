@@ -260,7 +260,7 @@
     --hf-colour-outcome-draw: light-dark(var(--hf-colour-grey-600), var(--hf-colour-blue-200));
 
     /*
-     * The fill of the yellow and the red card in the icons of a match (MatchEventIcon). The card is a shape with a rim in the
+     * The fill of the yellow and the red card in the icons of a match (MatchIcon). The card is a shape with a rim in the
      * colour of the text (--hf-colour-text-default), and the rim is what reaches 3:1 against the surfaces in both themes:
      * the yellow alone would not (1,7:1 on white). So the fill only says which card it is, and the word beside the icon says so too.
      */
@@ -268,7 +268,7 @@
     --hf-colour-card-red: light-dark(var(--hf-colour-red-600), var(--hf-colour-red-400));
 
     /*
-     * The fills of the shirt and the boot in the icons of the table columns (TableColumnIcon).
+     * The fills of the shirt and the boot in the icons of the table columns (MatchIcon).
      * Only for those shapes: the rim in the colour of the text (--hf-colour-text-default)
      * gives the shape its 3:1, as on the cards, so the fill itself need not reach it. The
      * shirt has blue and white stripes, with the white a little softer in dark, and the leaves
