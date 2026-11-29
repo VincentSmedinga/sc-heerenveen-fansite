@@ -59,12 +59,14 @@ const card = (colour: 'red' | 'yellow') => (
 
 // All the drawings sit in a square of 16 by 16, upright: match-event-icon.css turns them.
 // The colours come from classes, so the tokens and the theme decide them, not the code.
-const drawings: Record<MatchEventIconKind, ReactNode> = {
-  goal: ball(false),
+// A ball is made anew for every icon: a server component renders an element it gets twice only
+// once, and two balls would then share the id of their clip.
+const drawings: Record<MatchEventIconKind, (() => ReactNode) | ReactNode> = {
+  goal: () => ball(false),
   in: <path className="hf-match-event-icon-arrow-in" d="M8 13V3.5M4 7.5l4-4 4 4" />,
   out: <path className="hf-match-event-icon-arrow-out" d="M8 3v9.5M4 8.5l4 4 4-4" />,
   // The same ball in the colour of a loss: a goal against your own team.
-  'own-goal': ball(true),
+  'own-goal': () => ball(true),
   // A ring with a cross through it: a kick that did not score.
   'penalty-missed': (
     <>
@@ -115,15 +117,19 @@ const drawings: Record<MatchEventIconKind, ReactNode> = {
  * assistive technology. Give it a `label` where no text stands beside it, and it becomes an
  * image with that name. All the icons are turned 8 degrees clockwise, as the design has them.
  */
-export const MatchEventIcon = ({ kind, label, size = 'text' }: MatchEventIconProps) => (
-  <svg
-    aria-hidden={label === undefined ? 'true' : undefined}
-    aria-label={label}
-    className={classNames('hf-match-event-icon', size === 'large' && 'hf-match-event-icon-large')}
-    focusable="false"
-    role={label === undefined ? undefined : 'img'}
-    viewBox="0 0 16 16"
-  >
-    {drawings[kind]}
-  </svg>
-)
+export const MatchEventIcon = ({ kind, label, size = 'text' }: MatchEventIconProps) => {
+  const drawing = drawings[kind]
+
+  return (
+    <svg
+      aria-hidden={label === undefined ? 'true' : undefined}
+      aria-label={label}
+      className={classNames('hf-match-event-icon', size === 'large' && 'hf-match-event-icon-large')}
+      focusable="false"
+      role={label === undefined ? undefined : 'img'}
+      viewBox="0 0 16 16"
+    >
+      {typeof drawing === 'function' ? drawing() : drawing}
+    </svg>
+  )
+}

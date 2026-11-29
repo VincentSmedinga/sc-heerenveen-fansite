@@ -58,7 +58,7 @@ export type IconProps =
 // square they are drawn in. The filled drawing of the sun and the moon is the same paths with
 // a fill. The rays of the sun are lines without an area, so the fill only shows in the disc and
 // the crescent.
-const drawings: Record<IconName, ReactNode> = {
+const drawings: Record<Exclude<IconName, 'ball'>, ReactNode> = {
   'arrow-down': (
     <>
       <path d="M8 2.5v11" />
@@ -83,10 +83,6 @@ const drawings: Record<IconName, ReactNode> = {
       <path d="M3.5 7 8 2.5 12.5 7" />
     </>
   ),
-  // The football of the goals column, in one colour: that of the other icons (icon.css). It is
-  // as wide as the other drawings, and its rim is as thick as their lines, scaled with the
-  // ball.
-  ball: <Football r={6.25} rimWidth="inherit" surface={false} />,
   // A camera from the front: the body with the bump of the viewfinder on top, and the lens.
   camera: (
     <>
@@ -225,6 +221,14 @@ export const Icon = ({ appearance = 'line', name }: IconProps) => (
     strokeWidth="1.5"
     viewBox="0 0 16 16"
   >
-    {drawings[name]}
+    {name === 'ball' ? (
+      // The football of the goals column, in one colour: that of the other icons (icon.css). It
+      // is as wide as the other drawings, and its rim is as thick as their lines, scaled with
+      // the ball. It is made anew for every icon: a server component renders an element it gets
+      // twice only once, and two balls would then share the id of their clip.
+      <Football r={6.25} rimWidth="inherit" surface={false} />
+    ) : (
+      drawings[name]
+    )}
   </svg>
 )

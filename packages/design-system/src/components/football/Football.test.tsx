@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import { contrast, role } from '../../tokens/colourRoles'
 import { Icon } from '../icon/Icon'
+import { MatchEventIcon } from '../match-event-icon/MatchEventIcon'
 import { TableColumnIcon } from '../table-column-icon/TableColumnIcon'
 
 // The CSS is read as text: jsdom doesn't apply rules in a cascade layer.
@@ -37,6 +38,18 @@ describe('Football', () => {
 
     expect(new Set(ids).size).toBe(3)
     for (const id of ids) expect(container.querySelectorAll(`[clip-path="url(#${id})"]`)).toHaveLength(1)
+  })
+
+  // A server component that gets the same element twice renders it once, so two balls would
+  // share the id of their clip. jsdom doesn't show that: each icon has to make its own element.
+  it('makes a new element for every ball, so a server gives each one its own clip', () => {
+    for (const icon of [
+      () => Icon({ name: 'ball' }),
+      () => MatchEventIcon({ kind: 'goal' }),
+      () => MatchEventIcon({ kind: 'own-goal' }),
+    ]) {
+      expect(icon().props.children).not.toBe(icon().props.children)
+    }
   })
 
   it('takes its lines from --hf-football-colour, with the colour of a heading without it', () => {
