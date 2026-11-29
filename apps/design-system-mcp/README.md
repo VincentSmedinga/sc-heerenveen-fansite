@@ -36,7 +36,8 @@ claude mcp add --transport http ds-local http://127.0.0.1:3124/mcp
   De workflow draait het na een deploy tegen `https://ds.heerenveen.org/mcp/`.
   Hij volgt geen doorverwijzing.
   Faalt hij, dan zegt de melding welk antwoord hij kreeg en waar in `docs/designsysteem-publiceren.md` je moet kijken.
-  Bij een antwoord zonder `200` noemt ze de status, `content-type` en `server`, en bij een doorverwijzing het adres.
+  Bij een antwoord zonder `200`, of met een bericht dat geen JSON is, noemt ze de status, `content-type` en `server`.
+  Bij een doorverwijzing noemt ze ook het adres.
 - `scripts/check-storybook.js <adres> <map met een gebouwde Storybook> [seconden]` controleert dat de gepubliceerde Storybook `index.json` en `manifests/components.json` van die build geeft.
   De workflow draait het na beide kopieën tegen `https://ds.heerenveen.org`, met een minuut per bestand.
   Bij een mislukte poging toont het de status en de headers van het antwoord, en als het faalt ook het begin van het laatste antwoord.

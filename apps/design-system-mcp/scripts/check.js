@@ -83,8 +83,7 @@ const guide = 'docs/designsysteem-publiceren.md, under "Als het niet werkt"'
 export function describeAnswer(method, response) {
   const status = response.status
   const contentType = response.headers.get('content-type') ?? 'none'
-  const server = response.headers.get('server')
-  const seen = `${method} answered ${status} (content-type: ${contentType}${server ? `, server: ${server}` : ''}).`
+  const seen = `${answered(method, response)}.`
   const fromApp = contentType.startsWith('text/plain')
 
   if (status >= 300 && status < 400) {
@@ -153,12 +152,20 @@ export async function rpc(url, method, params) {
     message = JSON.parse(data)
   } catch {
     // Not the message of the error: it quotes the body, and a cut can leave half of a name.
-    assert.fail(`${method} answered a message that is not JSON. See ${guide}.`)
+    assert.fail(`${answered(method, response)}, with a message that is not JSON. See ${guide}.`)
   }
 
   assert.equal(message.error, undefined, `${method} answered an error: ${JSON.stringify(message.error)}`)
 
   return message.result
+}
+
+/** Says who answered `method`: the status and the headers, without the body. */
+function answered(method, response) {
+  const contentType = response.headers.get('content-type') ?? 'none'
+  const server = response.headers.get('server')
+
+  return `${method} answered ${response.status} (content-type: ${contentType}${server ? `, server: ${server}` : ''})`
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

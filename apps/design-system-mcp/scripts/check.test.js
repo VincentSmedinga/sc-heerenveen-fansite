@@ -174,14 +174,16 @@ describe('the check of the MCP server on the host', () => {
     expect(output).toContain('initialize answered 503 (server: openresty/1.31.1.1), and the host sent its wait page')
   })
 
-  it('says nothing of a wait page on another HTML page, and does not quote it', async () => {
+  it('says who sent another HTML page, without a word of a wait page and without quoting it', async () => {
     const { code, output } = await runAgainst({
       body: '<!DOCTYPE html><title>Even geduld</title>',
-      headers: { 'content-type': 'text/html' },
+      headers: { 'content-type': 'text/html', server: 'LiteSpeed' },
     })
 
     expect(code).toBe(1)
-    expect(output).toContain('initialize answered a message that is not JSON')
+    expect(output).toContain(
+      'initialize answered 200 (content-type: text/html, server: LiteSpeed), with a message that is not JSON.',
+    )
     expect(output).not.toContain('wait page')
     expect(output).not.toContain('DOCTYPE')
   })
