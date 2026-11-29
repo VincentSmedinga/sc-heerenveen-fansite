@@ -144,7 +144,8 @@ function whyNot({ body, error, response }, built) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [site, buildDir, seconds = '0'] = process.argv.slice(2)
 
-  if (site === undefined || buildDir === undefined) {
+  // Seconds that are no number would make a deadline that never comes.
+  if (site === undefined || buildDir === undefined || !Number.isFinite(Number(seconds))) {
     console.error(
       'Usage: node scripts/check-storybook.js <address of the site> <folder of the Storybook build> [seconds to try each file]',
     )

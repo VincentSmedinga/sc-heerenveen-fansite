@@ -84,6 +84,15 @@ describe('the check of the MCP server on the host', () => {
     await expect(check(url, fixtureDir)).rejects.toThrow(/answered 503.*the app probably does not start.*stderr\.log/)
   })
 
+  it('refuses seconds that are no number, because it would never stop trying', async () => {
+    const script = path.join(import.meta.dirname, 'check.js')
+    const run = promisify(execFile)(process.execPath, [script, 'http://127.0.0.1:1/mcp/', fixtureDir, '90s'], {
+      timeout: 3000,
+    })
+
+    await expect(run).rejects.toMatchObject({ code: 2, stderr: expect.stringContaining('Usage:') })
+  })
+
   // One second of trying, so the script also logs an attempt that it tries again.
   it('lets nothing the server sends become a command to GitHub Actions', { timeout: 20_000 }, async () => {
     const hostile = 'no\n::error::a\r\n  ::add-mask::b ##[error]c'

@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { createServer } from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
+import { promisify } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { checkStorybook } from './check-storybook.js'
@@ -89,6 +90,12 @@ describe('the check of Storybook on the host', () => {
     expect(code).toBe(0)
     expect(output).toContain(`${site}/index.json is the file of this build.`)
     expect(output).toContain(`${site}/manifests/components.json is the file of this build.`)
+  })
+
+  it('refuses seconds that are no number, because it would never stop trying', async () => {
+    const run = promisify(execFile)(process.execPath, [script, 'http://127.0.0.1:1', build, '60s'], { timeout: 3000 })
+
+    await expect(run).rejects.toMatchObject({ code: 2, stderr: expect.stringContaining('Usage:') })
   })
 
   it('shows who answered each failed attempt, and how the last answer starts', async () => {

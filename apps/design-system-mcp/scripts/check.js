@@ -143,7 +143,8 @@ export async function rpc(url, method, params) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [url, storybookDir, seconds = '0'] = process.argv.slice(2)
 
-  if (url === undefined || storybookDir === undefined) {
+  // Seconds that are no number would make a deadline that never comes.
+  if (url === undefined || storybookDir === undefined || !Number.isFinite(Number(seconds))) {
     console.error(
       'Usage: node scripts/check.js <address of the server> <folder of the Storybook build> [seconds to try]',
     )
