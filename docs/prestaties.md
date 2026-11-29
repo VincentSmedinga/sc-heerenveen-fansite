@@ -197,12 +197,42 @@ Op productie telt de SEO-score wel mee.
 
 De workflow [`lighthouse.yml`](../.github/workflows/lighthouse.yml) herhaalt deze meting elke dag en op verzoek, met de pagina's, het adres en de budgetten uit [`.github/lighthouse.json`](../.github/lighthouse.json).
 De samenvatting van elke run staat bij de run in GitHub, met de laatste zeven runs ernaast.
-De JSON-rapporten blijven 30 dagen als artifact.
+De JSON-rapporten blijven 30 dagen als artifact, behalve na de wachtpagina van de host (zie hieronder).
 Vaste controles laten de run falen, en GitHub mailt de eigenaar: geen verzoek naar derden, toegankelijkheid en best practices 100, en gewicht, JavaScript en lettertypes niet meer dan de basiswaarden in het bestand plus 5% (de nulmeting hierboven, tot #1579 ze ververste).
 De tijdcontroles melden alleen, tot de eigenaar de budgetten vaststelt (`decideOn` in het bestand).
 De beslissing en de redenen staan in `docs/beslissingen/werkwijze.md`, onder _We meten zelf, elke dag, met een vast budget voor wat kan en een melding voor tijd_.
 Een runner van GitHub meet niet vanuit Nederland en niet op dezelfde machine, dus de tijden wijken af van de nulmeting.
 Vergelijk de tijden van de runs met elkaar, en de nulmeting met de runs alleen voor gewicht en aantallen.
+
+### Als de host zijn wachtpagina stuurt
+
+mijn.host stuurt een runner van GitHub soms de wachtpagina "One moment, please..." in plaats van onze site, en kan die niet uitzetten (#1733).
+Lighthouse meet dan de wachtpagina, en die cijfers zeggen niets over de site.
+Daarom herkent de run haar (#1737) aan de HTML die Lighthouse zelf kreeg, met dezelfde regel als de controles van de deploys (`apps/design-system-mcp/scripts/wait-page.js`).
+
+Zo ziet zo'n run eruit:
+
+- Hij is rood, met die ene reden, zonder meldingen over budgetten of vaste controles.
+- De samenvatting en het log noemen de pagina's en apparaten die de wachtpagina kregen, met de tijd in UTC.
+- Hij bewaart niets: geen rapporten en geen `lighthouse-metrics`.
+  De volgende runs tonen hem dus niet in de geschiedenis.
+- Een pagina die de wachtpagina kreeg, meet de run op dat apparaat niet nog een keer.
+  De andere metingen gaan door.
+- De stap _Measure the response time of the host_ noemt de paden die de wachtpagina kregen, en toont daarvoor geen tijden.
+  Die stap maakt de run niet rood.
+
+Wat je dan doet:
+
+- Niets herstellen: de run heeft de site niet gemeten, dus hij zegt ook niets over een storing.
+- Wacht op de run van de volgende dag.
+- Wil je eerder cijfers, start de workflow dan later met de hand: `gh workflow run lighthouse.yml`.
+- Gebeurt het dagen achter elkaar, meet dan vanaf je eigen computer (zie _Zo meet je opnieuw_).
+
+De run doet niets om langs de beveiliging te komen.
+Hij verbergt niet dat hij een bestuurde browser is, verandert de User-Agent niet, wacht de controle niet uit en meet niet opnieuw om er voorbij te komen.
+
+Stuurt de host de wachtpagina met een foutstatus (400 of hoger), zoals `503`, dan bewaart Lighthouse de HTML niet.
+De run meldt dan alleen dat de meting faalde, na twee nieuwe pogingen, en bewaart ook geen `lighthouse-metrics`.
 
 ## Waar de antwoordtijd zit (#799)
 
@@ -443,6 +473,7 @@ Dat splitst de antwoordtijd in DNS, TCP, TLS en wachten, koud en warm, met het s
 Het doet dat op dezelfde runner als Lighthouse, voor het kleine bestand en de pagina's van de meting, en zet de tabel in de samenvatting van de run, onder "Antwoordtijd van de host, gezien vanaf deze runner".
 Het adres komt uit `.github/lighthouse.json`, 10 runs per pad, met een pauze van een seconde tussen twee runs.
 Een mislukte meting laat de run niet mislukken: de samenvatting zegt dan wat er misging.
+Krijgt een pad de wachtpagina van de host, dan noemt de samenvatting dat pad en staan er geen tijden voor (zie _Als de host zijn wachtpagina stuurt_).
 
 Een runner van GitHub is geen bezoeker in Nederland.
 Een deel van het verschil met de meting van een thuisverbinding is afstand, en GitHub laat niet kiezen waar een gratis runner staat.

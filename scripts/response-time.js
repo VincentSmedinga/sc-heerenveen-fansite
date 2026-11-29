@@ -4,7 +4,8 @@
 // repeats that so the median shows through the noise. Pages are compared with a small file the
 // server also hands out (`/theme.js`): that file takes the same road through the host and the
 // proxy but needs no page to be made and no database, so the difference between the two is
-// the time the site spends making the page.
+// the time the site spends making the page. A path that gets the wait page of the host against
+// bots has no times: they would be those of that page, and it isn't asked again (#1737).
 //
 //   node scripts/response-time.js <address> [runs] [path ...]
 //
@@ -16,6 +17,8 @@
 import { realpathSync } from 'node:fs'
 import * as http from 'node:http'
 import * as https from 'node:https'
+
+import { isWaitPage } from '../apps/design-system-mcp/scripts/wait-page.js'
 
 /** The paths measured when none is given: the small file and the pages of prestaties.md. */
 export const defaultPaths = ['/theme.js', '/', '/nieuws', '/redactie/we-zijn-terug', '/spelers', '/bronnen']
@@ -34,6 +37,9 @@ export const smallFile = '/theme.js'
 
 export const requestHeaders = { DNT: '1', 'User-Agent': 'scHeerenveenFansite-response-time' }
 
+/** How much of a body is read to recognise the wait page, whose title is at the start. */
+const readLength = 64 * 1024
+
 /** One request, with the moments it passed. `agent` decides if the connection is reused. */
 export function measure(address, path, agent) {
   const url = new URL(path, address)
@@ -45,8 +51,23 @@ export function measure(address, path, agent) {
     const moments = {}
     const req = request(url, { agent, headers: requestHeaders }, (response) => {
       moments.firstByte = now()
-      response.resume()
-      response.on('end', () => resolve({ ...partsOf(moments), status: response.statusCode, total: now() }))
+
+      let body = ''
+
+      response.setEncoding('utf8')
+      response.on('data', (chunk) => {
+        if (body.length < readLength) {
+          body += chunk
+        }
+      })
+      response.on('end', () =>
+        resolve({
+          ...partsOf(moments),
+          status: response.statusCode,
+          total: now(),
+          waitPage: isWaitPage(response.headers['content-type'], body),
+        }),
+      )
     })
 
     req.on('socket', (socket) => {
@@ -66,7 +87,8 @@ export function measure(address, path, agent) {
 /**
  * A request on a new connection (cold: DNS, TCP and TLS count) and one on a connection that
  * was just used (warm: only the wait counts), for each run. `highest` is the slowest cold first
- * byte, because a page that is sometimes slow shows in the highest and not in the median.
+ * byte, because a page that is sometimes slow shows in the highest and not in the median. At
+ * the first answer that is the wait page, the path stops and has only `waitPage`.
  */
 export async function measurePath(address, path, runs, { pauseMs = defaultPauseMs } = {}) {
   const cold = []
@@ -75,13 +97,21 @@ export async function measurePath(address, path, runs, { pauseMs = defaultPauseM
   for (let run = 0; run < runs; run++) {
     const agent = new (new URL(address).protocol === 'https:' ? https : http).Agent({ keepAlive: true, maxSockets: 1 })
 
-    cold.push(await measure(address, path, agent))
-    warm.push(await measure(address, path, agent))
+    const first = await measure(address, path, agent)
+    const second = first.waitPage ? first : await measure(address, path, agent)
+
     agent.destroy()
 
     if (pauseMs > 0) {
       await new Promise((resolve) => setTimeout(resolve, pauseMs))
     }
+
+    if (second.waitPage) {
+      return { path, waitPage: true }
+    }
+
+    cold.push(first)
+    warm.push(second)
   }
 
   return {
@@ -157,6 +187,17 @@ export function table(results) {
   ].join('\n')
 }
 
+/** The table, after a sentence on the paths that got the wait page and so have no times. */
+export function tableWithNote(results) {
+  const blocked = results.filter((result) => result.waitPage).map((result) => `\`${result.path}\``)
+  const measured = results.filter((result) => !result.waitPage)
+  const note =
+    `De host stuurde zijn wachtpagina tegen bots ("One moment, please...") bij ${blocked.join(', ')}. ` +
+    'Daarvoor staan er geen tijden.'
+
+  return [...(blocked.length === 0 ? [] : [note]), ...(measured.length === 0 ? [] : [table(measured)])].join('\n\n')
+}
+
 async function main() {
   const [address, runsArgument, ...paths] = process.argv.slice(2)
 
@@ -173,7 +214,7 @@ async function main() {
   }
 
   console.log(`${new Date().toISOString().slice(0, 10)}, ${runs} runs per pad, milliseconden, mediaan\n`)
-  console.log(table(results))
+  console.log(tableWithNote(results))
 }
 
 if (

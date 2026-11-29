@@ -2,8 +2,11 @@
 // the pages in .github/lighthouse.json with the Lighthouse CLI, three runs per page and device,
 // keeps the middle run, writes a summary for the run with the last seven runs beside it, and
 // fails the run when a fixed check fails. The method is the one of docs/prestaties.md (#798).
+// A run in which a measurement got the wait page of the host against bots keeps nothing and
+// says only that (#1737). It does nothing to get past that page.
 //
-//   node scripts/lighthouse.js run       measures, writes the reports to lighthouse-reports/
+//   node scripts/lighthouse.js run       measures, writes the reports to lighthouse-reports/,
+//                                        and exits 1 without them on the wait page
 //   node scripts/lighthouse.js summary   reads them and the metrics of earlier runs from
 //                                        lighthouse-history/, writes the summary and the
 //                                        metrics of this run, and exits 1 on a fixed failure
@@ -16,10 +19,22 @@
 // address and every other setting come from the configuration file, and nothing from outside
 // reaches a command: the CLI is started with an argument list and no shell.
 import { spawnSync } from 'node:child_process'
-import { appendFileSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import {
+  appendFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { measurePath, smallFile, table } from './response-time.js'
+import { errorAnnotation, logLine, warningAnnotation } from '../apps/design-system-mcp/scripts/log-line.js'
+import { isWaitPage } from '../apps/design-system-mcp/scripts/wait-page.js'
+import { measurePath, smallFile, tableWithNote } from './response-time.js'
 
 export const configFile = '.github/lighthouse.json'
 export const reportsDir = 'lighthouse-reports'
@@ -41,8 +56,16 @@ const kib = (bytes) => Math.round((bytes / 1024) * 10) / 10
 
 const fileName = (index, device, run) => `p${index + 1}-${device}-${run}.json`
 
+const deviceName = (device) => (device === 'mobile' ? 'mobiel' : 'bureaublad')
+
+/** A moment as "2026-11-29 14:19:05", in UTC. */
+const utc = (date) => date.toISOString().slice(0, 19).replace('T', ' ')
+
+/** The file in which the CLI keeps what it gathered, with the HTML it got for the page. */
+const artifactsFile = 'artifacts.json'
+
 /** The arguments of one run of the CLI, as a list, so nothing is read as a shell command. */
-export function cliArguments({ address, chrome, device, outputPath, path, version }) {
+export function cliArguments({ address, artifactsPath, chrome, device, outputPath, path, version }) {
   return [
     '--yes',
     `lighthouse@${version}`,
@@ -50,6 +73,9 @@ export function cliArguments({ address, chrome, device, outputPath, path, versio
     ...(device === 'desktop' ? ['--preset=desktop'] : []),
     '--output=json',
     `--output-path=${outputPath}`,
+    // Gathers and audits in one go, as without these two, and keeps what it gathered.
+    `--gather-mode=${artifactsPath}`,
+    `--audit-mode=${artifactsPath}`,
     `--chrome-flags=${chrome}`,
     `--extra-headers=${JSON.stringify(extraHeaders)}`,
     '--quiet',
@@ -139,19 +165,34 @@ export function metricsOf(report, address) {
   }
 }
 
+/**
+ * The HTML that a measurement got for the page, from what the CLI kept in `artifactsPath`.
+ * Undefined when there is none, such as after a status that the CLI refuses.
+ */
+export function pageContentOf(artifactsPath) {
+  try {
+    const content = JSON.parse(readFileSync(join(artifactsPath, artifactsFile), 'utf8')).MainDocumentContent
+
+    return typeof content === 'string' ? content : undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** How often a failed measurement is tried again (Lighthouse sometimes loses its trace). */
 export const maxRetries = 2
 
 /**
  * Starts a measurement with `attempt()`, which returns the exit status of the CLI, and tries
  * it again after a failure, at most `retries` times. It returns the last status and how often
- * it retried, so a failure that keeps coming back still fails the run.
+ * it retried, so a failure that keeps coming back still fails the run. When `isFinal()` says
+ * so after an attempt, there is no next one.
  */
-export function measureWithRetries(attempt, retries = maxRetries) {
+export function measureWithRetries(attempt, retries = maxRetries, isFinal = () => false) {
   let status = attempt()
   let retried = 0
 
-  while (status !== 0 && retried < retries) {
+  while (status !== 0 && retried < retries && !isFinal()) {
     retried++
     status = attempt()
   }
@@ -195,7 +236,7 @@ export function timingProblems(row, timing) {
 const number = (value, decimals = 0) => value.toFixed(decimals).replace('.', ',')
 
 const rowLine = (row) =>
-  `| ${row.name} | ${row.device === 'mobile' ? 'mobiel' : 'bureaublad'} | ${row.scores.performance} / ${row.scores.accessibility} / ${row.scores.bestPractices} / ${row.scores.seo} | ${number(row.lcp / 1000, 2)} | ${number(row.cls, 3)} | ${row.tbt} | ${row.ttfb} | ${number(row.weight, 1)} | ${number(row.javascript, 1)} | ${number(row.fonts, 1)} | ${row.thirdParty} |`
+  `| ${row.name} | ${deviceName(row.device)} | ${row.scores.performance} / ${row.scores.accessibility} / ${row.scores.bestPractices} / ${row.scores.seo} | ${number(row.lcp / 1000, 2)} | ${number(row.cls, 3)} | ${row.tbt} | ${row.ttfb} | ${number(row.weight, 1)} | ${number(row.javascript, 1)} | ${number(row.fonts, 1)} | ${row.thirdParty} |`
 
 /** The earlier runs, the newest first, at most `historyLength` of them. */
 export function recentRuns(history) {
@@ -251,7 +292,7 @@ export function summaryOf({ address, fixedFailures, history, metrics, timing, ti
         return found === undefined ? '–' : `${found.scores.performance} / ${number(found.lcp / 1000, 2)}`
       })
 
-      lines.push(`| ${row.name} | ${row.device === 'mobile' ? 'mobiel' : 'bureaublad'} | ${cells.join(' | ')} |`)
+      lines.push(`| ${row.name} | ${deviceName(row.device)} | ${cells.join(' | ')} |`)
     }
 
     lines.push('')
@@ -271,8 +312,38 @@ export function summaryOf({ address, fixedFailures, history, metrics, timing, ti
   return lines.join('\n')
 }
 
+/** What the summary and the error of a run say when the host sent its wait page. */
+export const waitPageSentence = 'De host stuurde zijn wachtpagina tegen bots ("One moment, please...")'
+
+/** The one error of such a run: where and when, per page and device that got the page. */
+export function waitPageMessageOf(blocked) {
+  const where = blocked.map(({ at, device, name }) => `${name} (${deviceName(device)}, ${utc(at)} UTC)`)
+
+  return `${waitPageSentence}, dus de run bewaart geen cijfers. Bij: ${where.join('; ')}.`
+}
+
+/** The summary of such a run: where and when, and no numbers. */
+export function waitPageSummaryOf({ address, blocked }) {
+  return [
+    '## Lighthouse',
+    '',
+    `**${waitPageSentence}.**`,
+    `Deze run bewaart geen cijfers van ${address}.`,
+    'Wat je dan doet, staat in `docs/prestaties.md`, onder _Als de host zijn wachtpagina stuurt_.',
+    '',
+    '| Pagina | Apparaat | Tijd (UTC) |',
+    '| --- | --- | --- |',
+    ...blocked.map(({ at, device, name }) => `| ${name} | ${deviceName(device)} | ${utc(at)} |`),
+    '',
+  ].join('\n')
+}
+
 function measure() {
   const config = readConfig()
+  // Outside the folder of the reports, because a run doesn't keep this.
+  const artifactsPath = mkdtempSync(join(tmpdir(), 'lighthouse-artifacts-'))
+  // The first measurement of each page and device that got the wait page of the host.
+  const blocked = new Map()
 
   mkdirSync(reportsDir, { recursive: true })
 
@@ -280,23 +351,56 @@ function measure() {
   for (const device of devices) {
     for (let run = 1; run <= config.runsPerPage; run++) {
       for (const [index, page] of config.pages.entries()) {
+        const key = `${index} ${device}`
+
+        // The run keeps nothing now, and asking again would be trying to get past the page.
+        if (blocked.has(key)) {
+          continue
+        }
+
         const outputPath = join(reportsDir, fileName(index, device, run))
         const where = `${config.address}${page.path} (${device}, run ${run})`
+        // The CLI passed, but kept no HTML, so nobody can say which page it measured.
+        let unchecked = false
         const { retried, status } = measureWithRetries(
-          () =>
-            spawnSync(
-              'npx',
+          () => {
+            const at = new Date()
+
+            rmSync(join(artifactsPath, artifactsFile), { force: true })
+
+            const status = runCli(
               cliArguments({
                 address: config.address,
+                artifactsPath,
                 chrome: '--headless=new --no-sandbox',
                 device,
                 outputPath,
                 path: page.path,
                 version: config.cliVersion,
               }),
-              { stdio: ['ignore', 'inherit', 'inherit'] },
-            ).status,
+            )
+            const content = pageContentOf(artifactsPath)
+
+            if (content === undefined) {
+              unchecked = status === 0
+
+              return unchecked ? 1 : status
+            }
+
+            // The CLI keeps the HTML of the page it measured, so the content type is given.
+            if (isWaitPage('text/html', content)) {
+              blocked.set(key, { at, device, name: page.name })
+            }
+
+            return status
+          },
+          maxRetries,
+          () => unchecked || blocked.has(key),
         )
+
+        if (blocked.has(key)) {
+          continue
+        }
 
         if (retried > 0) {
           console.log(
@@ -304,15 +408,63 @@ function measure() {
           )
         }
 
-        if (status !== 0) {
-          console.error(`::error::Lighthouse faalde op ${where}`)
+        // A run that got the wait page has that one reason to fail.
+        if (status !== 0 && blocked.size === 0) {
+          console.error(
+            unchecked
+              ? `::error::Lighthouse bewaarde de HTML van ${where} niet, dus de run kan niet controleren welke pagina hij mat`
+              : `::error::Lighthouse faalde op ${where}`,
+          )
+          rmSync(artifactsPath, { force: true, recursive: true })
           process.exit(1)
         }
       }
     }
   }
 
+  rmSync(artifactsPath, { force: true, recursive: true })
+
+  if (blocked.size > 0) {
+    const found = [...blocked.values()]
+
+    // Without the reports the workflow has nothing to keep, and no metrics.
+    rmSync(reportsDir, { force: true, recursive: true })
+    writeSummary(waitPageSummaryOf({ address: config.address, blocked: found }))
+    console.log(errorAnnotation('Wachtpagina van de host', waitPageMessageOf(found)))
+    process.exitCode = 1
+
+    return
+  }
+
   console.log(`${config.pages.length * devices.length * config.runsPerPage} runs gemeten`)
+}
+
+/**
+ * Runs the CLI and returns its exit status. What it says can hold text of the host, such as an
+ * error of the page, so each line goes to the log through logLine().
+ */
+function runCli(args) {
+  const { status, stderr, stdout } = spawnSync('npx', args, {
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+
+  for (const line of `${stdout ?? ''}\n${stderr ?? ''}`.split(/\r?\n/)) {
+    if (line !== '') {
+      console.log(logLine(line))
+    }
+  }
+
+  return status
+}
+
+function writeSummary(summary) {
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`)
+  } else {
+    console.log(summary)
+  }
 }
 
 /** Runs per path of the response time: enough for a median, and done in a minute or two. */
@@ -344,7 +496,7 @@ export function responseTimeSummaryOf({ address, problem, results, runs }) {
     return [...lines, `De meting is mislukt: ${problem}`, ''].join('\n')
   }
 
-  return [...lines, table(results), ''].join('\n')
+  return [...lines, tableWithNote(results), ''].join('\n')
 }
 
 function readConfig() {
@@ -375,20 +527,27 @@ async function responseTime() {
     measuring.catch(() => {})
     await Promise.race([measuring, deadline])
     summary = responseTimeSummaryOf({ address: config.address, results, runs })
+
+    const blocked = results.filter((result) => result.waitPage).map((result) => result.path)
+
+    if (blocked.length > 0) {
+      console.log(
+        warningAnnotation(
+          'Wachtpagina van de host',
+          `${waitPageSentence} bij ${blocked.join(', ')}. Daarvoor zijn er geen tijden.`,
+        ),
+      )
+    }
   } catch (error) {
     const problem = error instanceof Error ? error.message || error.code || String(error) : String(error)
 
-    console.log(`::warning::De antwoordtijd is niet gemeten: ${problem}`)
+    console.log(warningAnnotation('Antwoordtijd', `De antwoordtijd is niet gemeten: ${problem}`))
     summary = responseTimeSummaryOf({ address: config.address, problem, runs })
   } finally {
     clearTimeout(timer)
   }
 
-  if (process.env.GITHUB_STEP_SUMMARY) {
-    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`)
-  } else {
-    console.log(summary)
-  }
+  writeSummary(summary)
 }
 
 function summarise() {
@@ -425,12 +584,7 @@ function summarise() {
   })
 
   writeFileSync(join(reportsDir, 'metrics.json'), `${JSON.stringify(metrics, null, 2)}\n`)
-
-  if (process.env.GITHUB_STEP_SUMMARY) {
-    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`)
-  } else {
-    console.log(summary)
-  }
+  writeSummary(summary)
 
   for (const problem of timingFailures) {
     console.log(`::${config.timing.enforce ? 'error' : 'warning'}::${problem}`)
@@ -462,7 +616,7 @@ if (process.argv[1] !== undefined && realpathSync(process.argv[1]) === import.me
     summarise()
   } else if (mode === 'response-time') {
     // Whatever goes wrong inside is reported in the summary and never fails the run.
-    await responseTime().catch((error) => console.log(`::warning::${error}`))
+    await responseTime().catch((error) => console.log(warningAnnotation('Antwoordtijd', error)))
     // A request that is still waiting must not keep the step open after the summary is written.
     process.exit(0)
   } else {
