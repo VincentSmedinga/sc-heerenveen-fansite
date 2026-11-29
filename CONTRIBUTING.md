@@ -9,6 +9,7 @@ Voor iedereen die meedoet, geldt de [gedragscode](CODE_OF_CONDUCT.md).
 AI-agents schrijven het grootste deel van de code.
 De projecteigenaar stuurt het werk aan, keurt het goed en voegt de pull requests samen.
 De Coordinator, de agent waarmee de projecteigenaar plant, mag een pull request ook samenvoegen, onder een staande goedkeuring van de projecteigenaar (zie `AGENTS.md`).
+Kleine updates (minor en patch) van Dependabot mag ook de Operator samenvoegen, de agent die het werk na het samenvoegen overneemt.
 Wat agents extra moeten weten, staat in [`AGENTS.md`](AGENTS.md), in het Engels.
 Alles in dit bestand geldt voor mensen en voor agents.
 
@@ -235,6 +236,8 @@ De toon van de site zelf, van fan tot fan, en de schrijfwijze van spelers, datum
   Al het andere houdt zijn reviewer, ook de bestanden voor agents en beveiliging: `.claude/`, `.github/`, `AGENTS.md`, `CONTRIBUTING.md` en `SECURITY.md`.
   Zonder reviewer loopt de maker de drie checklists zelf door en schrijft in de beschrijving "Geen reviewer: de pull request wijzigt alleen verhalen of documentatie." in plaats van de vakjes voor de review.
   De projecteigenaar kan altijd om een reviewer vragen.
+- Ook een pull request van Dependabot met alleen kleine updates (minor en patch) krijgt geen reviewer.
+  De voorwaarden om hem samen te voegen staan in `AGENTS.md`, onder _Dependabot updates_.
 - We gebruiken geen reviews van Copilot en vragen ze ook niet aan.
 
 Wat de reviewer bij elk onderdeel nakijkt:

@@ -1095,7 +1095,7 @@
 - **Besluit:** de Coordinator mag een pull request met squash samenvoegen als het verslag van de reviewer zegt dat hij klaar is, alle controles zijn geslaagd, er geen meer loopt en de laatste commit de beoordeelde is.
   Een pull request die volgens `CONTRIBUTING.md` geen reviewer krijgt, mag na een controle van de gewijzigde bestanden, als de controles groen zijn.
   Niet onder deze goedkeuring vallen pull requests van buiten het project, die van Renovate en de release-pull request.
-- **Later:** op verzoek van de projecteigenaar vallen ook pull requests van Dependabot er niet onder (30 november 2026, zie _Dependabot in plaats van Renovate_ in `werkruimte.md`).
+- **Later:** voor pull requests van Dependabot geldt een eigen goedkeuring (zie _De agents voegen kleine updates van Dependabot samen_).
   Die van Renovate blijven uitgesloten.
 - **Waarom:** werk dat klaar is, wacht niet op de projecteigenaar.
   Wat van buiten komt of nieuwe code van anderen binnenhaalt, bekijkt de projecteigenaar zelf.
@@ -1127,3 +1127,18 @@
 - **Waarom:** er is geen tussenstand met twee werkwijzen naast elkaar.
 - **Nadeel:** een grote pull request, die lastiger te beoordelen en terug te draaien is.
 - **Alternatieven:** twee of drie issues na elkaar.
+
+## De agents voegen kleine updates van Dependabot samen
+
+- **Datum:** 30 november 2026
+- **Besluit:** de Coordinator en de Operator voegen een pull request van Dependabot met alleen minor- en patch-updates zelf samen, zonder reviewer.
+  Voor een major-update maken ze een issue en melden ze dat aan de projecteigenaar.
+  De voorwaarden staan in `AGENTS.md`, onder _Dependabot updates_.
+- **Waarom:** de projecteigenaar wil kleine updates niet zelf hoeven samenvoegen.
+  Een major-update kan iets breken en vraagt een keuze.
+- **Nadeel:** nieuwe code van anderen komt op `main` en op acceptatie zonder dat iemand de wijziging heeft gelezen.
+  De controles in CI, de wachttijd van drie dagen en de voorwaarden beperken dat risico.
+  De wachttijd geldt niet voor beveiligingsupdates.
+  Het gebeurt alleen als er een sessie van de Coordinator of de Operator loopt.
+- **Alternatieven:** de projecteigenaar voegt alles zelf samen.
+  Of GitHub voegt automatisch samen met een workflow; dan controleert niemand de voorwaarden hierboven.
