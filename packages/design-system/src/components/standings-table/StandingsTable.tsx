@@ -3,7 +3,7 @@ import type { ComponentPropsWithoutRef } from 'react'
 import { Bar, sharesOf } from '../bar/Bar'
 import { classNames } from '../classNames'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
-import { TableColumnHead } from '../table-column-icon/TableColumnHead'
+import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { type TableColumn, tableColumns, tableLegend } from '../table-columns'
 
 /** The name of our own club, whose row stands out. */

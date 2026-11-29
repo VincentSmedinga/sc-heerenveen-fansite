@@ -110,7 +110,7 @@
   }
 
   /* The icon is in front of the name, with the space of a word. */
-  .hf-match-event-line .hf-match-event-icon {
+  .hf-match-event-line .hf-match-icon {
     margin-inline-end: var(--hf-space-s);
   }
 

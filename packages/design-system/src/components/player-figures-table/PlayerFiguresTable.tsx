@@ -2,7 +2,7 @@ import type { ComponentPropsWithoutRef } from 'react'
 
 import { classNames } from '../classNames'
 import { PlayerName } from '../player-name/PlayerName'
-import { TableColumnHead } from '../table-column-icon/TableColumnHead'
+import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { tableColumns, tableLegend } from '../table-columns'
 
 export type PlayerFiguresRow = {

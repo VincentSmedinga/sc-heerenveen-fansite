@@ -82,7 +82,7 @@
     }
 
     /* The icon is a drawing, so it needs no line under it either. */
-    .hf-table-icon {
+    .hf-match-icon {
       text-decoration: none;
     }
   }

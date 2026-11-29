@@ -2,7 +2,7 @@ import type { ComponentPropsWithoutRef } from 'react'
 
 import { classNames } from '../classNames'
 import { Heading, type HeadingLevel } from '../heading/Heading'
-import { MatchEventIcon } from '../match-event-icon/MatchEventIcon'
+import { MatchIcon } from '../match-icon/MatchIcon'
 import { type MatchPlayerName } from '../match-timeline/MatchTimeline'
 import { PlayerName } from '../player-name/PlayerName'
 import { type MatchPenaltyResult, penaltySeriesFigures } from './penalty-series'
@@ -48,7 +48,7 @@ const Kick = ({ kick }: { kick: MatchPenaltyKick | undefined }) =>
     <span className="hf-visually-hidden">Geen schot</span>
   ) : (
     <>
-      <MatchEventIcon kind={kick.result === 'scored' ? 'goal' : 'penalty-missed'} size="large" />
+      <MatchIcon name={kick.result === 'scored' ? 'goal' : 'penaltyMissed'} size="large" />
       <span className="hf-visually-hidden">{resultWords[kick.result]}: </span>
       {kick.player === undefined ? (
         <span className="hf-match-penalty-unknown">Speler onbekend</span>
@@ -73,7 +73,7 @@ const KickRow = ({ kicks }: { kicks: (MatchPenaltyKick | undefined)[] }) => (
           className={classNames('hf-match-penalty-kick', index === regularRounds && 'hf-match-penalty-deciding')}
           key={index}
         >
-          <MatchEventIcon kind={kick.result === 'scored' ? 'goal' : 'penalty-missed'} size="large" />
+          <MatchIcon name={kick.result === 'scored' ? 'goal' : 'penaltyMissed'} size="large" />
         </span>
       ),
     )}

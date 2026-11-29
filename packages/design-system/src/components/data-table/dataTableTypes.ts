@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { TableColumnIconName } from '../table-column-icon/TableColumnIcon'
+import type { MatchIconName } from '../match-icon/MatchIcon'
 
 /**
  * A cell: a number or text, or text with the value the column sorts on, such as `7–5` that
@@ -25,7 +25,7 @@ export type DataTableColumn = {
    * The icon the header shows instead of the words, from `tableColumns`. A screen reader hears
    * the whole `name`, and a sortable header's button is named by it.
    */
-  icon?: TableColumnIconName
+  icon?: MatchIconName
   /**
    * Makes this column the key figure of the table: its cells get the heaviest weight, for the
    * figure the table is ordered by or the answer it gives, such as the average in a ranking.
@@ -168,7 +168,7 @@ export type DataTableTextColumn = {
    * The icon the header shows with the whole `name` where the table has room, and alone where
    * it has not, from `tableColumns`. A screen reader always hears the `name`.
    */
-  icon?: TableColumnIconName
+  icon?: MatchIconName
   /**
    * Makes the column one of short signs, each a `DataTable.Mark` or empty, such as the gaps in
    * the data of a match: the header and the cells are centred.

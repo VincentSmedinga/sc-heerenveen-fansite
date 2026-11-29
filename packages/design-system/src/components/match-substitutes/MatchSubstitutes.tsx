@@ -2,7 +2,7 @@ import { type ComponentPropsWithoutRef, Fragment, type ReactNode } from 'react'
 
 import { classNames } from '../classNames'
 import { Heading, type HeadingLevel } from '../heading/Heading'
-import { MatchEventIcon } from '../match-event-icon/MatchEventIcon'
+import { MatchIcon } from '../match-icon/MatchIcon'
 import { pitchMinute, type PitchPlayerGoal, pitchRingArc } from '../match-pitch/PitchPlayer'
 import { PlayerDisc } from '../match-pitch/PlayerDisc'
 import { type MatchPlayerName } from '../match-timeline/MatchTimeline'
@@ -157,14 +157,14 @@ export const MatchSubstitutes = ({
                         <Fragment key={`${goal.minute ?? 'unknown'}-${goal.stoppageMinutes ?? 0}-${goalIndex}`}>
                           {' '}
                           <span className="hf-meta hf-match-substitutes-goal">
-                            · <MatchEventIcon kind={goal.ownGoal === true ? 'own-goal' : 'goal'} />{' '}
+                            · <MatchIcon name={goal.ownGoal === true ? 'ownGoal' : 'goal'} />{' '}
                             {pitchMinute(goal.minute, goal.stoppageMinutes)}
                           </span>
                         </Fragment>
                       ))}
                     </span>
                     <span className="hf-meta hf-match-substitutes-detail">
-                      <MatchEventIcon kind="in" /> {pitchMinute(substitute.minute, substitute.stoppageMinutes)} voor{' '}
+                      <MatchIcon name="in" /> {pitchMinute(substitute.minute, substitute.stoppageMinutes)} voor{' '}
                       {fullName(substitute.playerOut)}
                     </span>
                   </span>

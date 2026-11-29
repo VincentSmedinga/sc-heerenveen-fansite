@@ -44,9 +44,9 @@ describe('MatchPenaltySeries', () => {
     const [ours, theirs] = [...container.querySelectorAll('.hf-match-penalty-kicks')]
 
     expect(ours?.querySelectorAll('.hf-match-penalty-kick')).toHaveLength(3)
-    expect(ours?.querySelectorAll('.hf-match-event-icon-ball')).toHaveLength(2)
-    expect(ours?.querySelectorAll('.hf-match-event-icon-ring')).toHaveLength(1)
-    expect(theirs?.querySelectorAll('.hf-match-event-icon-ball')).toHaveLength(2)
+    expect(ours?.querySelectorAll('.hf-match-icon-ball')).toHaveLength(2)
+    expect(ours?.querySelectorAll('.hf-match-icon-ring')).toHaveLength(1)
+    expect(theirs?.querySelectorAll('.hf-match-icon-ball')).toHaveLength(2)
   })
 
   it('leaves a gap before the deciding rounds, after the fifth', () => {

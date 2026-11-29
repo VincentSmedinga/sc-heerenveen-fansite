@@ -53,12 +53,9 @@ describe('the tables', () => {
 })
 
 describe('the icons in the headers of the tables and in the events', () => {
-  it.each(['components/table-column-icon/table-column-icon.css', 'components/match-event-icon/match-event-icon.css'])(
-    'have no largest width, so the base styles do not shrink them in a column as narrow as its figures (%s)',
-    (file) => {
-      expect(read(file)).toMatch(/max-inline-size: none;/u)
-    },
-  )
+  it('have no largest width, so the base styles do not shrink them in a column as narrow as its figures', () => {
+    expect(read('components/match-icon/match-icon.css')).toMatch(/max-inline-size: none;/u)
+  })
 })
 
 describe('the table of the figures of the players', () => {

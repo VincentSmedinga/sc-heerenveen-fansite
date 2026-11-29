@@ -2837,6 +2837,7 @@
 - **Later:** zie _Een wissel is één regel met één pictogram: "A voor B"_ (7 november 2026): staat er een woord naast het pictogram dat hetzelfde zegt, dan blijft het woord weg voor wie ziet, en hoort een schermlezer het in de verborgen tekst.
 - **Later:** zie _De kolommen van de tabellen hebben een pictogram in plaats van een letter_ (17 november 2026): alle pictogrammen staan 8 graden gedraaid, niet 12.
 - **Later:** zie _De bal van de kolomkoppen is de enige voetbal op de site_ (29 november 2026): het doelpunt is de bal van de kolomkoppen, en bij een eigen doelpunt zijn alleen de rand, vijfhoeken en naden in de kleur van een verlies.
+- **Later:** zie _Eén onderdeel `MatchIcon` tekent de pictogrammen van wedstrijden en tabellen_ (29 november 2026): `MatchEventIcon` is nu `MatchIcon`, met namen in camelCase, en een eigen doelpunt heeft naast de rode kleur een pijl die terugdraait.
 
 ## De kaarten bij een wedstrijd hebben twee kleurtokens, elk met een paar voor licht en donker
 
@@ -3834,6 +3835,7 @@
 - **Waarom:** de rand houdt het 3:1 van niet-tekstcontrast, zoals bij de kaarten, zodat de vulling zelf niet aan 3:1 hoeft te voldoen.
   De tokens zijn alleen voor het shirt en de schoen.
 - **Later:** zie _De bal van de kolomkoppen is de enige voetbal op de site_ (29 november 2026): de bal staat in een eigen component, `Football`, dat ook `MatchEventIcon` en `Icon` gebruiken.
+- **Later:** zie _Eén onderdeel `MatchIcon` tekent de pictogrammen van wedstrijden en tabellen_ (29 november 2026): `TableColumnIcon` is nu `MatchIcon`, de pijlen zijn 1,8 dik en de kaarten houden hun kleur in geforceerde kleuren.
 
 ## Links in de inhoud zijn onderstreept in rust en worden onder de muis altijd dikker
 
@@ -4914,6 +4916,7 @@
   - De rand, vijfhoeken en naden hebben de kleur van `--hf-football-colour`, en zonder die eigenschap die van een kop.
 - **Waarom:** meer tekeningen van hetzelfde ding naast elkaar zien er niet uit als één site.
 - **Alternatieven:** de bal van de gebeurtenissen kiezen; de oude tekeningen naast de nieuwe bewaren.
+- **Later:** zie _Eén onderdeel `MatchIcon` tekent de pictogrammen van wedstrijden en tabellen_ (29 november 2026): `Football` staat nu in `MatchIcon` en `Icon`.
 
 ## De tegels tonen de bal in één kleur
 
@@ -4931,3 +4934,48 @@
   Met geforceerde kleuren is elke bal in de tekstkleur, en zegt alleen het woord dat het een eigen doelpunt is.
 - **Waarom:** de tekening blijft gelijk en rood zegt nog steeds dat het tegen de eigen ploeg telt.
 - **Alternatieven:** een rood gevulde bal met lichte vlakken.
+- **Later:** zie _Eén onderdeel `MatchIcon` tekent de pictogrammen van wedstrijden en tabellen_ (29 november 2026): de bal heeft nu ook een pijl die terugdraait, dus het verschil is niet meer alleen de kleur.
+
+## Eén onderdeel `MatchIcon` tekent de pictogrammen van wedstrijden en tabellen
+
+- **Datum:** 29 november 2026
+- **Besluit:** `MatchEventIcon` en `TableColumnIcon` zijn één onderdeel, `MatchIcon`, met één naam en één tekening per betekenis (#1722).
+  `Icon` blijft apart.
+  - De namen zijn camelCase.
+    De sleutels en woorden van `tableColumns` blijven; `goals`, `yellow`, `red`, `substituted` en `substitutedOff` wijzen naar `goal`, `yellowCard`, `redCard`, `in` en `out`.
+  - De soorten van de gebeurtenissen in `MatchTimeline` en `PitchPlayer`, zoals `own-goal` en `yellow-card`, zijn gegevens en veranderen niet.
+    Die onderdelen kiezen er de naam van het pictogram bij.
+- **Waarom:** beide deelden al de draaiing, de maat in `em` en de kleuren, en vijf tekeningen stonden dubbel.
+  Zo is een doelpunt in een kolomkop vanzelf hetzelfde als in een wedstrijd.
+- **Alternatieven:** `StatIcon` of `FootballIcon` als naam; de namen van de kolommen ook voor de gebeurtenissen; beide namen houden; de twee onderdelen laten bestaan en alleen de tekeningen delen.
+
+## De woorden blijven bij wie het pictogram gebruikt
+
+- **Datum:** 29 november 2026
+- **Besluit:** `MatchIcon` kent geen woorden.
+  `label` blijft een keuze, en `tableColumns` houdt de woorden van de kolommen.
+- **Waarom:** de woorden staan dan op één plek, en schermlezers horen hetzelfde als voorheen.
+- **Alternatieven:** een standaardwoord per pictogram in het onderdeel.
+
+## De pijlen van invallen en wisselen zijn overal 1,8 dik
+
+- **Datum:** 29 november 2026
+- **Besluit:** erin en eruit houden de dikte van de wedstrijdpagina, ook in de tabellen.
+- **Waarom:** een kleine pijl blijft dan goed te zien.
+- **Alternatieven:** 1,4, gelijk aan de andere lijnen in de tabellen.
+
+## Met geforceerde kleuren houden alleen de kaarten hun kleur
+
+- **Datum:** 29 november 2026
+- **Besluit:** met geforceerde kleuren zijn de vormen van `MatchIcon` in de kleuren van het systeem, zoals de pictogrammen van de tabellen al waren.
+  Alleen de gele en de rode kaart houden hun kleur, met een rand in de tekstkleur, ook in de tabellen.
+- **Waarom:** de twee kaarten verschillen alleen in kleur, en als lege vakjes zijn ze niet uit elkaar te houden.
+- **Alternatieven:** de regel van de tabellen overal (ook op de wedstrijdpagina zijn de kaarten dan gelijk); per plek het oude uiterlijk houden (één pictogram ziet er dan op twee manieren uit).
+
+## Een eigen doelpunt heeft een pijl die terugdraait
+
+- **Datum:** 29 november 2026
+- **Besluit:** het pictogram van een eigen doelpunt is de rode bal met rechtsonder een rode pijl die terugdraait, overal waar het staat.
+  De bal is rond de pijl weggesneden, en de pijl heeft geen badge, zodat hij op tekstgrootte te zien is.
+- **Waarom:** zo verschilt het ook in vorm van een doelpunt, voor wie geen kleuren ziet en met geforceerde kleuren.
+- **Alternatieven:** alleen de rode kleur; het woord in de legenda van het veld; een witte pijl in een rode badge, zoals bij de tabellen (op tekstgrootte las die als een vlek).

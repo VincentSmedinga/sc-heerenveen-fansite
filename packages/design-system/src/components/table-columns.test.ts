@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { tableColumnIconNames } from './table-column-icon/TableColumnIcon'
+import { matchIconNames } from './match-icon/MatchIcon'
 import { tableColumns, tableLegend } from './table-columns'
 
 const all = Object.entries(tableColumns)
@@ -13,7 +13,7 @@ describe('tableColumns', () => {
       conceded: 'conceded tegendoelpunten',
       drawn: 'drawn gelijk',
       goalDifference: 'goalDifference doelsaldo',
-      goals: 'goals doelpunten',
+      goals: 'goal doelpunten',
       goalsFor: 'goalsFor doelpunten',
       goalsPerMatch: 'goalsPerMatch doelpunten per wedstrijd',
       hattricks: 'hattricks hattricks',
@@ -23,13 +23,13 @@ describe('tableColumns', () => {
       played: 'played gespeeld',
       points: 'points punten',
       pointsPerMatch: 'pointsPerMatch punten per wedstrijd',
-      red: 'red rood',
+      red: 'redCard rood',
       seasons: 'seasons seizoenen',
       started: 'started basis',
-      substituted: 'substituted ingevallen',
-      substitutedOff: 'substitutedOff gewisseld',
+      substituted: 'in ingevallen',
+      substitutedOff: 'out gewisseld',
       won: 'won winst',
-      yellow: 'yellow geel',
+      yellow: 'yellowCard geel',
     })
   })
 
@@ -43,8 +43,11 @@ describe('tableColumns', () => {
     expect(tableColumns.goalsFor.name).toBe(tableColumns.goals.name)
   })
 
-  it('has an icon for every column and a column for every icon', () => {
-    expect(all.map(([, { icon }]) => icon).toSorted()).toEqual([...tableColumnIconNames].toSorted())
+  it('has an icon for every column, and a column for every icon that is not only an event', () => {
+    const eventsOnly = ['ownGoal', 'penaltyMissed', 'substitution', 'yellowRedCard']
+    const names = matchIconNames.filter((name) => !eventsOnly.includes(name))
+
+    expect(all.map(([, { icon }]) => icon).toSorted()).toEqual(names.toSorted())
   })
 
   it('has no letter left', () => {
