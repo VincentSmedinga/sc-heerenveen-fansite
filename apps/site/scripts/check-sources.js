@@ -4,18 +4,25 @@
 //   node scripts/check-sources.js <address of the page> [seconds to try, 60 without it]
 //
 // Asks every 5 seconds with curl, which gets 10 seconds for an answer and follows no redirect.
-// Fails (exit code 1) when no attempt passes. Each failed attempt logs why, with the status and
-// the headers of the answer. The failure also logs the last page, the time, and, over SSH with
-// SSH_HOST and SSH_USER, the address of this runner and what the host answers when it asks for
-// the page itself. That last request never makes the check pass.
+// Each failed attempt logs why, with the status and the headers of the answer. When no attempt
+// passes, it also logs the last page, the time and, over SSH with SSH_HOST and SSH_USER, the
+// address of this runner.
+//
+// When the last answer is the wait page of the host against bots, the check asks for the page
+// from the host instead, with curl over SSH, with the same requirements and the same seconds
+// (from-host.js). If that passes, the check passes, and the run gets a warning. Any other wrong
+// answer, or no answer, fails (exit code 1). The log then also shows what the host answers when
+// it asks for the page once, and that request never makes the check pass.
 //
 // The log is public and read by GitHub Actions, so everything the host sent goes through the
-// rules of log-line.js first. host-ssh.js makes the connection over SSH. Dependency-free.
+// rules of log-line.js first. Dependency-free.
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 
-import { failedAt, logRunnerAddress, run, runOnHost } from '../../design-system-mcp/scripts/host-ssh.js'
+import { askFromHost, checkFromHost, readAnswer, whyNoAnswer } from '../../design-system-mcp/scripts/from-host.js'
+import { failedAt, logRunnerAddress, run } from '../../design-system-mcp/scripts/host-ssh.js'
 import { describeAnswer, errorAnnotation, excerpt, shorten } from '../../design-system-mcp/scripts/log-line.js'
+import { isWaitPageAnswer, waitPageReason } from '../../design-system-mcp/scripts/wait-page.js'
 
 // The check looks for the link, not for the name: the icon sits inside the last word of it.
 const realSource = 'href="https://www.lc.nl"'
@@ -23,17 +30,21 @@ const testSource = 'Testkrant'
 
 export const timing = { pause: 5000, seconds: 60 }
 
-// --include puts the status and the headers before the body, the same on the runner and on the
-// host, so the host needs no file. Neither changes what curl asks. There is no --location.
+// --include puts the status and the headers before the body, so the runner needs no file. It
+// doesn't change what curl asks. There is no --location. askFromHost() asks the same way.
 const curlOptions = ['--silent', '--show-error', '--max-time', '10', '--include']
 
 // The key of the deploys to acceptance, as the step "Set up SSH" names it.
 const key = 'acceptance_key'
 
+const guide = 'docs/acceptatieomgeving.md'
 const messageLength = 500
 const titleLength = 200
 
-/** Asks for the page until it passes, for at most `seconds`. Returns true when it did. */
+/**
+ * Asks for the page until it passes, for at most `seconds`, and then from the host if the
+ * runner gets the wait page. Returns true when it passed.
+ */
 export async function checkSources(
   url,
   { env = process.env, log = console.log, pause = timing.pause, seconds = timing.seconds } = {},
@@ -67,13 +78,25 @@ export async function checkSources(
     logPage(lastAnswer.body, user, log)
   }
 
-  await askTheHost(url, { env, log })
+  const blocked = isWaitPageAnswer(lastAnswer)
+
+  if (blocked) {
+    await logRunnerAddress({ env, key, log })
+
+    if (await checkPageFromHost(url, { env, log, pause, seconds })) {
+      return true
+    }
+  } else {
+    await reportFromHost(url, { env, log })
+  }
 
   if (env['GITHUB_ACTIONS'] === 'true') {
+    const also = blocked ? `: ${waitPageReason}. The check from the host failed too` : ''
+
     log(
       errorAnnotation(
         'Acceptance check failed',
-        `${url} does not answer 200 with the real sources. See docs/acceptatieomgeving.md.`,
+        `${url} does not answer 200 with the real sources${also}. See ${guide}.`,
       ),
     )
   }
@@ -82,49 +105,46 @@ export async function checkSources(
 }
 
 /**
- * Logs the address this runner comes from, as the host sees it, and what the host answers when
- * it asks for the page. It only reports: the check has failed already.
+ * The check from the host, for a runner that gets the wait page. A failure also logs the last
+ * page the host sent. Returns true when it passed.
  */
-async function askTheHost(url, { env, log }) {
+async function checkPageFromHost(url, { env, log, pause, seconds }) {
   const user = env['SSH_USER'] ?? ''
+  let lastPage
+  const attempt = async () => {
+    const answer = await askFromHost(url, { env, key })
+    const unmet = unmetRequirements(answer)
 
-  if ((env['SSH_HOST'] ?? '') === '' || user === '') {
-    log('No request from the host: SSH_HOST or SSH_USER is not set.')
+    // An answer counts only when curl and ssh ended well.
+    if (answer.status !== undefined && answer.problem !== undefined) {
+      unmet.push('curl or ssh failed')
+    }
 
-    return
+    if (unmet.length === 0) {
+      return undefined
+    }
+
+    lastPage = answer.body ?? lastPage
+
+    return explain(answer, unmet, user)
+  }
+  const passed = await checkFromHost(url, attempt, { env, guide, log, pause, seconds })
+
+  if (!passed && lastPage !== undefined) {
+    logPage(lastPage, user, log)
   }
 
-  await logRunnerAddress({ env, key, log })
-
-  const quoted = `'${url.replaceAll("'", String.raw`'\''`)}'`
-  const answer = readAnswer(await runOnHost(`curl ${curlOptions.join(' ')} ${quoted}`, { env, key }))
-  const unmet = unmetRequirements(answer)
-
-  if (unmet.length === 0) {
-    log(
-      `From the host, ${url} passes: ${describeAnswer(answer, user)}. ` +
-        'The check stays red, because the page has to pass from outside.',
-    )
-  } else {
-    log(`From the host, ${url} does not pass: ${explain(answer, unmet, user)}`)
-  }
-
-  if (answer.status !== undefined) {
-    logPage(answer.body, user, log)
-  } else if (answer.output !== undefined) {
-    log(`The output of the host is no HTTP answer. ${excerpt(answer.output, user)}`)
-  }
+  return passed
 }
 
 /** Says in one line which requirements an answer doesn't meet, and what the answer was. */
 function explain(answer, unmet, user) {
-  const problem = answer.problem === undefined ? '' : ` (${shorten(answer.problem, messageLength, user)})`
-
   if (answer.status === undefined) {
-    return `${unmet.join(', ')}${problem}.`
+    return `${whyNoAnswer(answer, user)}.`
   }
 
-  const brokeOff = problem === '' ? '' : ` The answer broke off${problem}.`
+  const brokeOff =
+    answer.problem === undefined ? '' : ` The answer broke off (${shorten(answer.problem, messageLength, user)}).`
 
   return `${unmet.join(', ')}. The answer: ${describeAnswer(answer, user)}.${brokeOff}`
 }
@@ -139,39 +159,35 @@ function logPage(body, user, log) {
 }
 
 /**
- * Reads what a run of curl printed. Returns the status, the headers and the body of the
- * answer, if there is one, and why the run failed, if it did.
+ * Logs the address this runner comes from, as the host sees it, and what the host answers when
+ * it asks for the page. It only reports: the check has failed already.
  */
-function readAnswer({ problem, stdout }) {
-  let answer
-  let rest = stdout
+async function reportFromHost(url, { env, log }) {
+  const user = env['SSH_USER'] ?? ''
 
-  // An interim answer, such as 103 Early Hints, comes before the real one.
-  while (answer === undefined || answer.status < 200) {
-    const status = /^HTTP\/[\d.]+ (\d{3})/.exec(rest)?.[1]
+  if ((env['SSH_HOST'] ?? '') === '' || user === '') {
+    log('No request from the host: SSH_HOST or SSH_USER is not set.')
 
-    if (status === undefined) {
-      break
-    }
-
-    const end = /\r?\n\r?\n/.exec(rest)
-    const head = end === null ? rest : rest.slice(0, end.index)
-    const header = (name) => new RegExp(`^${name}:[ \\t]*(.*?)[ \\t\\r]*$`, 'im').exec(head)?.[1]
-
-    rest = end === null ? '' : rest.slice(end.index + end[0].length)
-    answer = {
-      contentType: header('content-type'),
-      location: header('location'),
-      server: header('server'),
-      status: Number(status),
-    }
+    return
   }
 
-  if (answer !== undefined) {
-    return { ...answer, body: rest, problem }
+  await logRunnerAddress({ env, key, log })
+
+  const answer = await askFromHost(url, { env, key })
+  const unmet = unmetRequirements(answer)
+
+  if (unmet.length === 0) {
+    log(
+      `From the host, ${url} passes: ${describeAnswer(answer, user)}. ` +
+        'The check stays red: an answer from the host counts only behind the wait page.',
+    )
+  } else {
+    log(`From the host, ${url} does not pass: ${explain(answer, unmet, user)}`)
   }
 
-  return { output: stdout === '' ? undefined : stdout, problem }
+  if (answer.status !== undefined) {
+    logPage(answer.body, user, log)
+  }
 }
 
 /** Returns what the page lacks, or an empty list when it passes. */

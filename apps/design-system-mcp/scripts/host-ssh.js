@@ -1,7 +1,7 @@
-// Asks the host over SSH, with the key that the workflow wrote to ~/.ssh, and logs the address
-// this runner comes from, as the host sees it. mijn.host can look that address up in its logs.
-// The checks of ds.heerenveen.org and of the sources page on acceptance use it after they
-// failed.
+// Runs a command on the host over SSH, with the key that the workflow wrote to ~/.ssh, and
+// logs the address this runner comes from, as the host sees it. mijn.host can look that address
+// up in its logs. The checks of ds.heerenveen.org and of the sources page on acceptance use it
+// after they failed from the runner.
 //
 // The log is public and read by GitHub Actions, so what ssh or the host says goes through the
 // rules of log-line.js first. Dependency-free.
@@ -14,8 +14,9 @@ import { shorten } from './log-line.js'
 /** The key of the deploys to ds.heerenveen.org, as the step "Set up SSH" names it. */
 export const designSystemKey = 'designsystem_key'
 
-// Longer than ssh needs to connect and curl on the host needs to give up.
-const sshTimeout = 30_000
+// Longer than ssh needs to connect, at most 10 seconds, and curl on the host needs to give up,
+// at most 20.
+const sshTimeout = 40_000
 
 const messageLength = 500
 
