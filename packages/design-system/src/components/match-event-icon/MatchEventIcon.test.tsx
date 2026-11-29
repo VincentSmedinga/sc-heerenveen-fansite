@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { contrast, role } from '../../tokens/colourRoles'
+import { TableColumnIcon } from '../table-column-icon/TableColumnIcon'
 import { MatchEventIcon, matchEventIconKinds } from './MatchEventIcon'
 
 // The CSS is read as text: jsdom doesn't apply rules in a cascade layer.
@@ -20,11 +21,14 @@ describe('MatchEventIcon', () => {
     expect(icon?.getAttribute('role')).toBeNull()
     expect(icon?.getAttribute('focusable')).toBe('false')
     expect(icon?.querySelectorAll('circle, path, rect').length).toBeGreaterThan(0)
-    expect(icon?.outerHTML).not.toMatch(/(href|src)=|https?:|url\(/u)
+    expect(icon?.outerHTML).not.toMatch(/(href|src)=|https?:|url\((?!#)/u)
   })
 
   it('gives every kind a drawing of its own, so colour is never the only difference', () => {
-    const drawings = matchEventIconKinds.map((kind) => draw(<MatchEventIcon kind={kind} />)?.innerHTML)
+    // The ids of the clips differ, so they are left out.
+    const drawings = matchEventIconKinds.map((kind) =>
+      draw(<MatchEventIcon kind={kind} />)?.innerHTML.replaceAll(/id="[^"]*"|url\(#[^)]*\)/gu, ''),
+    )
 
     expect(new Set(drawings).size).toBe(matchEventIconKinds.length)
   })
@@ -50,14 +54,25 @@ describe('MatchEventIcon', () => {
     expect(css).toMatch(/\.hf-match-event-icon \{[^}]*transform: rotate\(8deg\);/u)
   })
 
-  it('draws the own goal in the colour of a loss and the goal in the colour of a heading', () => {
-    const goal = draw(<MatchEventIcon kind="goal" />)
-    const own = draw(<MatchEventIcon kind="own-goal" />)
+  it('draws the goal and the own goal with the football of the goals column', () => {
+    const shapes = (svg: Element | null) => [...(svg?.querySelectorAll('path') ?? [])].map((path) => path.outerHTML)
+    const column = shapes(draw(<TableColumnIcon name="goals" />))
 
-    expect(goal?.querySelector('circle')?.getAttribute('class')).toBe('hf-match-event-icon-ball')
-    expect(own?.querySelector('circle')?.getAttribute('class')).toContain('hf-match-event-icon-own')
-    expect(css).toMatch(/\.hf-match-event-icon-ball \{\s*fill: var\(--hf-colour-text-heading\)/u)
-    expect(css).toMatch(/\.hf-match-event-icon-own \{\s*fill: var\(--hf-colour-outcome-loss\)/u)
+    expect(column).toHaveLength(2)
+    expect(shapes(draw(<MatchEventIcon kind="goal" />))).toEqual(column)
+    expect(shapes(draw(<MatchEventIcon kind="own-goal" />))).toEqual(column)
+  })
+
+  it('draws the own goal in the colour of a loss, and every ball as text in forced colours', () => {
+    const group = (kind: 'goal' | 'own-goal') => draw(<MatchEventIcon kind={kind} />)?.querySelector('g')
+
+    expect(group('goal')?.getAttribute('class')).toBe('hf-match-event-icon-ball')
+    expect(group('own-goal')?.getAttribute('class')).toBe('hf-match-event-icon-ball hf-match-event-icon-own')
+    expect(css).toMatch(/\.hf-match-event-icon-own \{\s*--hf-football-colour: var\(--hf-colour-outcome-loss\)/u)
+    // After the rule of the own goal, so it wins from it.
+    expect(css).toMatch(
+      /-own \{[\s\S]*@media \(forced-colors: active\) \{\s*\.hf-match-event-icon-ball \{\s*--hf-football-colour: CanvasText;/u,
+    )
   })
 
   it('draws the yellow-red card as a yellow and a red card', () => {

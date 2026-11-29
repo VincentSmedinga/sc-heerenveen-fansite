@@ -1,0 +1,37 @@
+/* The one football, in the icons of the tables, the events of a match and Icon. */
+
+@layer hf.components {
+  /*
+   * The rim, the pentagons and the seams are the colour of a heading, which is dark on light
+   * and light on dark, over a ball in the colour of the surface. An icon that needs another
+   * colour sets --hf-football-colour.
+   */
+  .hf-football-surface {
+    fill: var(--hf-colour-background-surface);
+    stroke: none;
+  }
+
+  .hf-football-patches {
+    fill: var(--hf-football-colour, var(--hf-colour-text-heading));
+    stroke: none;
+  }
+
+  .hf-football-seams {
+    fill: none;
+    stroke: var(--hf-football-colour, var(--hf-colour-text-heading));
+    stroke-linecap: round;
+    stroke-width: 0.8;
+  }
+
+  .hf-football-rim {
+    fill: none;
+    stroke: var(--hf-football-colour, var(--hf-colour-text-heading));
+  }
+
+  /* In forced colours the icons set the colour to that of the text, and the ball is filled with the background. */
+  @media (forced-colors: active) {
+    .hf-football-surface {
+      fill: Canvas;
+    }
+  }
+}

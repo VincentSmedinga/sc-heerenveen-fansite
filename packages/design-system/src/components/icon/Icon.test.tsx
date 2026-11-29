@@ -32,8 +32,9 @@ describe('Icon', () => {
     const shapes = [...(icon?.querySelectorAll('*') ?? [])].map((element) => element.tagName)
 
     expect(shapes.length).toBeGreaterThan(0)
-    expect(shapes.every((tagName) => tagName === 'path' || tagName === 'circle')).toBe(true)
-    expect(icon?.outerHTML).not.toMatch(/(href|src)=|https?:|url\(/)
+    // The football also groups its shapes and clips them, with a clip of its own in the svg.
+    expect(shapes.every((tagName) => ['circle', 'clipPath', 'g', 'path'].includes(tagName))).toBe(true)
+    expect(icon?.outerHTML).not.toMatch(/(href|src)=|https?:|url\((?!#)/)
   })
 
   it('draws every icon in one style: a line of the same width with round ends and corners', () => {

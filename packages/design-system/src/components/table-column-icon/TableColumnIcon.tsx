@@ -1,6 +1,7 @@
 import { type ReactNode, useId } from 'react'
 
 import { classNames } from '../classNames'
+import { Football } from '../football/Football'
 import { pompebledPath, pompebledRotation } from '../logo/Pompebled'
 
 /**
@@ -40,56 +41,6 @@ export type TableColumnIconProps = {
 }
 
 const p = 'hf-table-icon'
-
-// The pentagons and the seams of the ball, worked out once: a large pentagon a little off the
-// centre, and a line from each corner to a pentagon at the rim. A clip keeps them in the ball.
-const ballPatches =
-  'M8.50 5.30L12.11 7.93L10.73 12.17L6.27 12.17L4.89 7.93ZM8.50 3.70L4.89 1.07L6.27 -3.17L10.73 -3.17L12.11 1.07ZM13.64 7.43L15.02 3.18L19.48 3.18L20.86 7.43L17.25 10.06ZM11.67 13.47L16.14 13.47L17.52 17.72L13.91 20.34L10.29 17.72ZM5.33 13.47L6.71 17.72L3.09 20.34L-0.52 17.72L0.86 13.47ZM3.36 7.43L-0.25 10.06L-3.86 7.43L-2.48 3.18L1.98 3.18Z'
-const ballSeams =
-  'M8.50 5.30L8.50 3.70M12.11 7.93L13.64 7.43M10.73 12.17L11.67 13.47M6.27 12.17L5.33 13.47M4.89 7.93L3.36 7.43M12.11 1.07L15.02 3.18M17.25 10.06L16.14 13.47M10.29 17.72L6.71 17.72M0.86 13.47L-0.25 10.06M1.98 3.18L4.89 1.07'
-
-/**
- * A ball, with a clip of its own: two balls in one table would otherwise share an id, and a
- * hidden one would break the clip of the other. A small one (the hat-trick) is drawn from the
- * same ball, scaled, without the seams, and with a thicker rim so it keeps its weight.
- */
-const Ball = ({
-  cx = 8,
-  cy = 8,
-  detail = true,
-  r = 7.4,
-}: {
-  cx?: number
-  cy?: number
-  detail?: boolean
-  r?: number
-}) => {
-  const clip = useId()
-  const scale = r / 7.4
-  const body = (
-    <>
-      <clipPath id={clip}>
-        <circle cx="8" cy="8" r="7.4" />
-      </clipPath>
-      <circle className={`${p}-surface`} cx="8" cy="8" r="7.4" />
-      <g clipPath={`url(#${clip})`}>
-        <path className={`${p}-fill`} d={ballPatches} />
-        {detail && <path className={`${p}-seam`} d={ballSeams} />}
-      </g>
-      <circle className={`${p}-ball-rim`} cx="8" cy="8" r="7.4" style={{ strokeWidth: 1.2 / scale }} />
-    </>
-  )
-
-  return scale === 1 ? (
-    body
-  ) : (
-    <g
-      transform={`translate(${(cx - 8 * scale).toFixed(2)} ${(cy - 8 * scale).toFixed(2)}) scale(${scale.toFixed(3)})`}
-    >
-      {body}
-    </g>
-  )
-}
 
 // The upright pitch of the played matches: thin lines, a box at each end, no centre circle.
 const Pitch = () => (
@@ -223,7 +174,7 @@ const drawings: Record<TableColumnIconName, () => ReactNode> = {
   ),
   conceded: () => (
     <Badged colour="loss" sign="minus">
-      <Ball />
+      <Football />
     </Badged>
   ),
   drawn: () => (
@@ -233,25 +184,25 @@ const drawings: Record<TableColumnIconName, () => ReactNode> = {
   ),
   goalDifference: () => (
     <Badged colour="draw" sign="plusMinus">
-      <Ball />
+      <Football />
     </Badged>
   ),
-  goals: () => <Ball />,
+  goals: () => <Football />,
   goalsFor: () => (
     <Badged colour="win" sign="plus">
-      <Ball />
+      <Football />
     </Badged>
   ),
   goalsPerMatch: () => (
     <PerMatchOver>
-      <Ball />
+      <Football />
     </PerMatchOver>
   ),
   hattricks: () => (
     <>
-      <Ball cx={4.6} cy={4.9} detail={false} r={3.4} />
-      <Ball cx={11.4} cy={4.9} detail={false} r={3.4} />
-      <Ball cx={8} cy={11.2} detail={false} r={3.4} />
+      <Football cx={4.6} cy={4.9} detail={false} r={3.4} />
+      <Football cx={11.4} cy={4.9} detail={false} r={3.4} />
+      <Football cx={8} cy={11.2} detail={false} r={3.4} />
     </>
   ),
   lost: () => (

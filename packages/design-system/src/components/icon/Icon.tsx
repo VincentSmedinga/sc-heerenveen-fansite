@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import { Football } from '../football/Football'
+
 /** The icons of the design system, by name. */
 export const iconNames = [
   'arrow-down',
@@ -80,19 +82,9 @@ const drawings: Record<IconName, ReactNode> = {
       <path d="M3.5 7 8 2.5 12.5 7" />
     </>
   ),
-  // A football from the front: the ball, the pentagon in the middle and a line from each corner
-  // of it to the edge.
-  ball: (
-    <>
-      <circle cx="8" cy="8" r="5.5" />
-      <path d="M8 6l1.9 1.38-.73 2.24H6.83L6.1 7.38Z" />
-      <path d="M8 6V2.5" />
-      <path d="M9.9 7.38l3.33-1.08" />
-      <path d="M9.17 9.62l2.06 2.83" />
-      <path d="M6.83 9.62l-2.06 2.83" />
-      <path d="M6.1 7.38 2.77 6.3" />
-    </>
-  ),
+  // The football of the goals column, in one colour: that of the other icons (icon.css). It is
+  // as wide as the other drawings, and its rim is as thick as their lines.
+  ball: <Football r={6.25} rimWidth="inherit" surface={false} />,
   // A camera from the front: the body with the bump of the viewfinder on top, and the lens.
   camera: (
     <>

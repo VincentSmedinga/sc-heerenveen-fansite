@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { classNames } from '../classNames'
+import { Football } from '../football/Football'
 
 /**
  * The kinds of event in a match that have an icon. `penalty-missed` is for a penalty that was
@@ -38,21 +39,11 @@ export type MatchEventIconProps = {
 
 export type MatchEventIconSize = (typeof matchEventIconSizes)[number]
 
-// A football: the ball, the pentagon in the middle and a line from each corner to the edge.
+// The football of the goals column. An own goal gets another colour in match-event-icon.css.
 const ball = (own: boolean) => (
-  <>
-    <circle
-      className={classNames('hf-match-event-icon-ball', own && 'hf-match-event-icon-own')}
-      cx="8"
-      cy="8"
-      r="7.4"
-    />
-    <path className="hf-match-event-icon-patch" d="M8 5.2l2.6 1.9-1 3.1H6.4l-1-3.1z" />
-    <path
-      className="hf-match-event-icon-seams"
-      d="M8 5.2V1.8M10.6 7.1l3.2-1M9.6 10.2l1.9 2.7M6.4 10.2l-1.9 2.7M5.4 7.1l-3.2-1"
-    />
-  </>
+  <g className={classNames('hf-match-event-icon-ball', own && 'hf-match-event-icon-own')}>
+    <Football />
+  </g>
 )
 
 const card = (colour: 'red' | 'yellow') => (

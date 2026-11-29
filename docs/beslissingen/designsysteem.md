@@ -2836,6 +2836,7 @@
 - **Alternatieven:** een gekleurde stip per soort (kleur is dan het enige onderscheid).
 - **Later:** zie _Een wissel is één regel met één pictogram: "A voor B"_ (7 november 2026): staat er een woord naast het pictogram dat hetzelfde zegt, dan blijft het woord weg voor wie ziet, en hoort een schermlezer het in de verborgen tekst.
 - **Later:** zie _De kolommen van de tabellen hebben een pictogram in plaats van een letter_ (17 november 2026): alle pictogrammen staan 8 graden gedraaid, niet 12.
+- **Later:** zie _De bal van de kolomkoppen is de enige voetbal op de site_ (29 november 2026): het doelpunt is de bal van de kolomkoppen, en bij een eigen doelpunt zijn alleen de rand, vijfhoeken en naden in de kleur van een verlies.
 
 ## De kaarten bij een wedstrijd hebben twee kleurtokens, elk met een paar voor licht en donker
 
@@ -3832,6 +3833,7 @@
 - **Besluit:** twee nieuwe vulkleuren als tokens: `--hf-colour-icon-shirt` (lichtblauw, blauw-300 in licht en donker) en `--hf-colour-icon-boot` (grijs, grijs-400 in licht en grijs-300 in donker), met randen in `--hf-colour-text-default`.
 - **Waarom:** de rand houdt het 3:1 van niet-tekstcontrast, zoals bij de kaarten, zodat de vulling zelf niet aan 3:1 hoeft te voldoen.
   De tokens zijn alleen voor het shirt en de schoen.
+- **Later:** zie _De bal van de kolomkoppen is de enige voetbal op de site_ (29 november 2026): de bal staat in een eigen component, `Football`, dat ook `MatchEventIcon` en `Icon` gebruiken.
 
 ## Links in de inhoud zijn onderstreept in rust en worden onder de muis altijd dikker
 
@@ -4902,3 +4904,30 @@
   Boven de score zegt de plek onder de club al van wie het doelpunt is en draagt de uitslag de kleur.
   Een streepje bij een onbekende minuut voegt niets toe, zeker niet als bij een wedstrijd geen enkele minuut bekend is.
 - **Alternatieven:** alleen de volgorde omdraaien en de haakjes houden; groene en rode minuten zoals op home; een streepje bij een onbekende minuut zoals op home.
+
+## De bal van de kolomkoppen is de enige voetbal op de site
+
+- **Datum:** 29 november 2026
+- **Besluit:** elke voetbal gebruikt de tekening van de kolomkop Doelpunten, uit één component, `Football` (#1720).
+  De namen `goal`, `own-goal` en `ball` blijven; alleen de tekeningen veranderen.
+  - `Football` is een intern onderdeel, zoals het blad `Pompebled`: het staat in een svg van `TableColumnIcon`, `MatchEventIcon` of `Icon` en wordt niet uit het pakket geëxporteerd.
+  - De rand, vijfhoeken en naden hebben de kleur van `--hf-football-colour`, en zonder die eigenschap die van een kop.
+- **Waarom:** meer tekeningen van hetzelfde ding naast elkaar zien er niet uit als één site.
+- **Alternatieven:** de bal van de gebeurtenissen kiezen; de oude tekeningen naast de nieuwe bewaren.
+
+## De tegels tonen de bal in één kleur
+
+- **Datum:** 29 november 2026
+- **Besluit:** `Icon` met de naam `ball`, op de tegels in Beheer, heeft de bal in de kleur van het pictogram, zonder wit vlak.
+  Hij is even breed als de andere pictogrammen, en zijn rand is zo dik als hun lijnen, geschaald met de bal.
+- **Waarom:** zo volgt hij de kleur van de tegel, net als de andere pictogrammen.
+- **Alternatieven:** precies de witte bal van de tabellen; Beheer niet veranderen.
+
+## Een eigen doelpunt is dezelfde bal met rode lijnen
+
+- **Datum:** 29 november 2026
+- **Besluit:** bij een eigen doelpunt zijn de rand, vijfhoeken en naden in de kleur van een verlies, op een wit vlak.
+  De woorden blijven waar ze nu staan.
+  Met geforceerde kleuren is elke bal in de tekstkleur, en zegt alleen het woord dat het een eigen doelpunt is.
+- **Waarom:** de tekening blijft gelijk en rood zegt nog steeds dat het tegen de eigen ploeg telt.
+- **Alternatieven:** een rood gevulde bal met lichte vlakken.
