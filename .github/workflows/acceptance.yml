@@ -138,18 +138,11 @@ jobs:
       # sources it had, so a page that reads the register shows whether that worked. The check looks for the link to the
       # site of the Leeuwarder Courant, not for its name, because the icon sits inside the last word of the name. A
       # migration that fails turns this run red. The host starts the app on the first request after the restart, so the
-      # check tries for a minute.
+      # check asks with curl for a minute. A red check logs what the host answered, and then asks for the page from the
+      # host over SSH too. That only reports: the run stays red.
       - name: Check the sources page on acceptance
         if: steps.secrets.outputs.ready == 'true'
-        run: |
-          while [ "$SECONDS" -lt 60 ]; do
-            status=$(curl --silent --max-time 10 --output "$RUNNER_TEMP/bronnen.html" --write-out '%{http_code}' https://acc.sc.heerenveen.org/bronnen || true)
-            if [ "$status" = 200 ] && grep -q 'href="https://www.lc.nl"' "$RUNNER_TEMP/bronnen.html" && ! grep -q Testkrant "$RUNNER_TEMP/bronnen.html"; then
-              echo "https://acc.sc.heerenveen.org/bronnen shows the real sources."
-              exit 0
-            fi
-            echo "Status $status, and no real source, or still a test source, on the page."
-            sleep 5
-          done
-          echo "::error title=Acceptance check failed::https://acc.sc.heerenveen.org/bronnen does not answer 200 with the real sources. See docs/acceptatieomgeving.md."
-          exit 1
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: node apps/site/scripts/check-sources.js https://acc.sc.heerenveen.org/bronnen 60

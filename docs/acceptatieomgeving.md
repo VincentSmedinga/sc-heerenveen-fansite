@@ -27,6 +27,9 @@ De workflow [`acceptance.yml`](../.github/workflows/acceptance.yml) doet bij elk
 6. Hij vraagt <https://acc.sc.heerenveen.org/bronnen> op, tot een minuut lang.
    Hij faalt als de pagina niet met 200 antwoordt, geen echte bron toont (de link naar de site van de Leeuwarder Courant, `https://www.lc.nl`) of nog een testbron toont (Testkrant).
    Zo geeft een migratie die op de host mislukt, een rode run.
+   Hij vraagt de pagina met `curl` op, volgt geen doorverwijzing en wacht per aanvraag hoogstens 10 seconden.
+   Na een mislukte aanvraag wacht hij 5 seconden (`apps/site/scripts/check-sources.js`).
+   _Een rode controle van `/bronnen`_ zegt wat een rode run toont.
 
 Op de server bouwen we niets.
 De map bevat de standalone build van Next.js met zijn eigen `node_modules`, zonder symbolische links.
@@ -661,8 +664,9 @@ Zo kan niemand nagaan wie een account heeft.
   De melding noemt welk.
 - De site start niet: kijk in het logboek van de app (_Setup Node.js App_ of het bestand `stderr.log` in de map van de app).
   Een ontbrekende of verkeerde `SITE_ENV`, `DATABASE_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` of `MAIL_FROM` staat daar met naam bij.
-- De workflow is rood bij _Check the sources page on acceptance_, of `/bronnen` toont "Er ging iets mis": de database is niet klaar.
-  Het logboek heeft dan een regel die begint met `Could not bring the database up to date`, met de reden erachter:
+- De workflow is rood bij _Check the sources page on acceptance_: kijk eerst wat de run toont (zie _Een rode controle van `/bronnen`_ hieronder).
+- `/bronnen` toont "Er ging iets mis": de database is niet klaar.
+  Het logboek van de app heeft dan een regel die begint met `Could not bring the database up to date`, met de reden erachter:
 
   | Reden in het logboek                              | Wat je doet                                                                                                                                                        |
   | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -712,6 +716,46 @@ Zo kan niemand nagaan wie een account heeft.
   | Een regel met `failed,` achter het adres van een feed       | De importer startte, maar las die feed niet. De reden staat erachter; de volgende run probeert het opnieuw.                                                          |
   | Een regel met `runs in a row; next try from`                | De feed is ongezond, en de import probeert hem eens per uur. De reden van de fouten staat in het overzicht (`--status`) en in eerdere regels van het logbestand.     |
   | `Another import is still running` bij elke run              | Een run blijft hangen en houdt de lock vast. Zoek het proces met `ps -u "$USER" -f`, de regel met `import.mjs`, en stop het met `kill` en het nummer ervan.          |
+
+### Een rode controle van `/bronnen`
+
+Rood betekent niet altijd dat de database niet klaar is.
+Het komt ook voor dat de host met `200` antwoordt, maar niet met onze pagina.
+Daarom toont de run wat hij kreeg.
+Het log is openbaar: de naam van het account op de host en cookies staan er niet in.
+
+1. **Elke mislukte aanvraag** zegt welke eis niet is gehaald:
+   - `there is no answer`: er kwam geen antwoord, met de melding van `curl`;
+   - `the status is not 200`;
+   - `there is no link to https://www.lc.nl`;
+   - `the test source Testkrant is on the page`.
+
+   Daarachter staan de status, `content-type`, `server` en bij een doorverwijzing het adres.
+
+2. **Als de stap faalt:** de tijd in UTC.
+   Van het laatste antwoord staan er ook de titel van de pagina, de lengte en de eerste 500 tekens.
+3. **Het adres van de runner:** het IP-adres waarmee de runner over SSH op de host binnenkomt.
+   De aanvraag aan de site kan van een ander adres komen.
+4. **Vanaf de host** (`From the host`): de run vraagt `/bronnen` ook over SSH vanaf de host op, met dezelfde eisen en gegevens.
+   De run blijft rood, ook als deze aanvraag slaagt.
+   Lukt de aanvraag niet, dan staat de reden erbij, bijvoorbeeld `curl: command not found`.
+
+Wat je doet:
+
+| Wat de run toont                                           | Wat je doet                                                                                              |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Onze foutpagina "Er ging iets mis", of Testkrant           | Kijk in het logboek van de app naar de database (zie hierboven).                                         |
+| Vanaf de host onze pagina, maar de runner kreeg een andere | De host stuurt de runner iets anders. Stuur mijn.host de gegevens hieronder.                             |
+| Ook vanaf de host niet onze pagina                         | Kijk of de app draait: het logboek van de app, en <https://acc.sc.heerenveen.org/bronnen> in je browser. |
+| Geen antwoord                                              | Kijk in je browser of de site bereikbaar is. Is hij dat, stuur mijn.host dan de gegevens hieronder.      |
+
+Aan mijn.host stuur je deze gegevens uit het log van de run:
+
+- de tijd in UTC;
+- het IP-adres van de runner (van een runner van GitHub, niet van een bezoeker);
+- de pagina: de status, `content-type`, `server`, de titel, de lengte en het begin van de inhoud.
+
+Vraag of de beveiliging van de server aanvragen van GitHub een andere pagina stuurt.
 
 ## Bezoekers tellen
 

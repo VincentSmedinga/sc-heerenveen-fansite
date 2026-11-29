@@ -15,13 +15,9 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 
-import { redact } from './host-report.js'
-import { errorAnnotation, logLine } from './log-line.js'
+import { describeAnswer, errorAnnotation, excerpt, logLine } from './log-line.js'
 
 export const files = ['index.json', 'manifests/components.json']
-
-// How much of the last answer the log shows.
-const excerptLength = 500
 
 /**
  * Asks `site` for each file until it is the file in `buildDir`, for at most `seconds` per file.
@@ -55,7 +51,7 @@ export async function checkStorybook(site, buildDir, { log = console.log, pause 
           log(`${url} gave no answer at all.`)
         } else {
           log(`The last answer of ${url}: ${describe(lastAnswer.response)}.`)
-          log(excerpt(lastAnswer.body))
+          log(lastAnswer.body === undefined ? 'The body of that answer did not arrive.' : excerpt(lastAnswer.body))
         }
 
         if (process.env['GITHUB_ACTIONS'] === 'true') {
@@ -98,25 +94,14 @@ async function ask(url) {
 
 /** The status and the headers that say who answered, as one line. */
 function describe(response) {
-  const header = (name) => response.headers.get(name) ?? 'none'
-  const location = response.headers.get('location')
+  const header = (name) => response.headers.get(name)
 
-  return logLine(
-    `status ${response.status}, content-type: ${header('content-type')}, server: ${header('server')}` +
-      (location === null ? '' : `, redirects to: ${location}`),
-  )
-}
-
-/** The start of the body, short, and without the account name of the host. */
-function excerpt(body) {
-  if (body === undefined) {
-    return 'The body of that answer did not arrive.'
-  }
-
-  const text = redact(body)
-  const shown = text.length > excerptLength ? `the first ${excerptLength} of ${text.length} characters` : 'all of it'
-
-  return `Its body (${shown}): "${logLine(text.slice(0, excerptLength))}"`
+  return describeAnswer({
+    contentType: header('content-type'),
+    location: header('location'),
+    server: header('server'),
+    status: response.status,
+  })
 }
 
 /** Says why the answer is not `built`, or returns nothing when it is. */

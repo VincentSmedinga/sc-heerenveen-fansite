@@ -1,5 +1,6 @@
-// Removes what a public log must not show from the report of host-report.sh: the account name.
-// The workflow log is public, so the report goes through this before it is printed.
+// Removes what a public log must not show from the report of host-report.sh: the account name
+// and cookies, with the rules of log-line.js. The workflow log is public, so the report goes
+// through this before it is printed.
 //
 //   sh -s -- <app> <document root> < host-report.sh | node scripts/host-report.js
 //
@@ -8,18 +9,7 @@
 // such as in a line of stderr.log.
 import { fileURLToPath } from 'node:url'
 
-const ellipsis = '…'
-
-/** Returns `text` without the account name. */
-export function redact(text, user = '') {
-  const withoutHome = text.replace(/\/home\/[^/\s]+/g, `/home/${ellipsis}`)
-
-  if (user === '') {
-    return withoutHome
-  }
-
-  return withoutHome.split(user).join(ellipsis)
-}
+import { redact } from './log-line.js'
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const chunks = []
