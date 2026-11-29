@@ -3001,6 +3001,7 @@
 - **Waarom:** de pagina van #831 en de stories blijven werken tot #850 de pagina bouwt, en een eigen doelpunt moet bij het team staan dat het doelpunt krijgt, zoals de uitslag het telt.
 - **Alternatieven:** de helft als eigenschap van elke gebeurtenis (de pagina moet dan zelf de minuut uitzoeken), en de doelpuntenmakers uit de gebeurtenissen van het verloop halen (`MatchHeader` kent het verloop niet).
 - **Later:** zie _De minuut van een doelpunt of een gele kaart mag onbekend zijn, die van een rode kaart niet_ in `hosting-en-data.md` (8 november 2026): een gebeurtenis zonder minuut staat in een vierde blok, _Minuut onbekend_, onder de andere, en `MatchHeader`, `Match`, `MatchSubstitutes` en `PitchPlayer` laten de minuut dan weg.
+- **Later:** 29 november 2026 (#1718): "(e.d.)" en "(str.)" zijn "e.d." en "str." zonder haakjes, en de minuut staat vóór de naam, zie _De doelpuntenmakers boven de score volgen de doelpuntenregel_.
 
 ## De wissels per team tonen alleen wie speelde, en delen de stip en de boog met het veld
 
@@ -4890,3 +4891,14 @@
   - Het component weet niets van de regels van Fjouwer: het toont de plekken die het krijgt.
 - **Waarom:** formaties, wissels en de legenda van `MatchPitch` horen niet bij vier gekozen spelers, en Fjouwer was de enige die de tegels gebruikte.
 - **Alternatieven:** een variant van `MatchPitch`; `PickList.Strip` laten staan zonder gebruik.
+
+## De doelpuntenmakers boven de score volgen de doelpuntenregel
+
+- **Datum:** 28 november 2026
+- **Besluit:** boven de score staat de minuut vóór de naam, en een strafschop en een eigen doelpunt staan als "str." en "e.d." zonder haakjes na de naam (#1718).
+  De minuut krijgt geen groen of rood, en een doelpunt zonder minuut toont alleen de naam.
+  Een schermlezer hoort dezelfde volgorde: "minuut 58, Wiersma, strafschop".
+- **Waarom:** een doelpunt lees je zo overal op dezelfde manier.
+  Boven de score zegt de plek onder de club al van wie het doelpunt is en draagt de uitslag de kleur.
+  Een streepje bij een onbekende minuut voegt niets toe, zeker niet als bij een wedstrijd geen enkele minuut bekend is.
+- **Alternatieven:** alleen de volgorde omdraaien en de haakjes houden; groene en rode minuten zoals op home; een streepje bij een onbekende minuut zoals op home.

@@ -8690,6 +8690,7 @@
 - **Hoe:** het punt zit met een spatie die niet afbreekt aan het doelpunt ervoor, dus geen regel begint ermee.
   Het is `aria-hidden`; een schermlezer houdt "; " tussen de doelpunten.
 - **Alternatieven:** de komma houden; de naam vóór de minuut; elk doelpunt op een eigen regel.
+- **Later:** 29 november 2026 (#1718): ook boven de score staat de minuut vóór de naam, zie _De doelpuntenmakers boven de score volgen de doelpuntenregel_ in `designsysteem.md`.
 
 ## Na een geweigerde keuze blijft staan wat is opgeslagen
 
