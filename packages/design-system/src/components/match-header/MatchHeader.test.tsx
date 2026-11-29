@@ -75,7 +75,7 @@ describe('MatchHeader', () => {
     )
     const scorers = [...container.querySelectorAll('.hf-match-header-scorer')]
 
-    expect(scorers.map((scorer) => seen(scorer))).toEqual(['Demo (e.d.)', 'Dummydijk'])
+    expect(scorers.map((scorer) => seen(scorer))).toEqual(['Demo e.d.', 'Dummydijk'])
     expect(scorers.map((scorer) => heard(scorer))).toEqual(['Demo, eigen doelpunt', 'Dummydijk'])
   })
 
@@ -170,13 +170,30 @@ describe('MatchHeader', () => {
     const lists = [...container.querySelectorAll('.hf-match-header-scorers')]
 
     expect(lists.map((list) => seen(list.querySelector('.hf-match-header-scorer')!))).toEqual([
-      'Hoekstra 12’',
-      'Wiersma 80’',
+      '12’\u00a0Hoekstra',
+      '80’\u00a0Wiersma',
     ])
     expect([...lists[0]!.querySelectorAll('.hf-match-header-scorer')].map((part) => seen(part))).toEqual([
-      'Hoekstra 12’',
-      'Demo 45+2’',
+      '12’\u00a0Hoekstra',
+      '45+2’\u00a0Demo',
     ])
+    expect(heard(lists[0]!)).toBe('Doelpunten sc Heerenveen: minuut 12, Hoekstra; minuut 45 plus 2, Demo')
+  })
+
+  it('keeps the dot on the line of the goal before it', () => {
+    const { container } = render(
+      <MatchHeader
+        {...props}
+        scorersFor={[
+          { minute: 12, player: 'Hoekstra' },
+          { minute: 58, player: 'Wiersma' },
+        ]}
+      />,
+    )
+
+    expect(seen(container.querySelector('.hf-match-header-scorers')!)).toContain(
+      '12’\u00a0Hoekstra\u00a0· 58’\u00a0Wiersma',
+    )
   })
 
   it('writes "str." and "e.d." as abbreviations, and in full for a screen reader', () => {
@@ -191,14 +208,14 @@ describe('MatchHeader', () => {
     )
     const list = container.querySelector('.hf-match-header-scorers')!
 
-    expect(seen(list)).toContain('Wiersma 58’ (str.)')
-    expect(seen(list)).toContain('Proefveld 70’ (e.d.)')
+    expect(seen(list)).toContain('58’\u00a0Wiersma str.')
+    expect(seen(list)).toContain('70’\u00a0Proefveld e.d.')
     expect([...list.querySelectorAll('abbr')].map((abbr) => abbr.getAttribute('title'))).toEqual([
       'strafschop',
       'eigen doelpunt',
     ])
-    expect(heard(list)).toContain('Wiersma, minuut 58, strafschop')
-    expect(heard(list)).toContain('Proefveld, minuut 70, eigen doelpunt')
+    expect(heard(list)).toContain('minuut 58, Wiersma, strafschop')
+    expect(heard(list)).toContain('minuut 70, Proefveld, eigen doelpunt')
     expect(list.textContent).toContain('Doelpunten sc Heerenveen: ')
   })
 

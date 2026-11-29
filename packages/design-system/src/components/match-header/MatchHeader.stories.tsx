@@ -68,7 +68,7 @@ export const Default = meta.story({
     scorersFor: [
       { minute: 12, player: 'Hidde Hoekstra' },
       { minute: 58, penalty: true, player: 'Wiebe Wiersma' },
-      { minute: 71, player: 'Maximiliaan van der Voorbeeldstraat-Proefmans' },
+      { minute: 90, player: 'Maximiliaan van der Voorbeeldstraat-Proefmans', stoppageMinutes: 2 },
     ],
   },
   name: 'Een wedstrijd van 90 minuten',

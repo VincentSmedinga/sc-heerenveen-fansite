@@ -62,10 +62,10 @@ export type MatchHeaderScorer = {
   minute: null | number
   /**
    * Whether it was an own goal. List it under the club that gets the goal, not under the club
-   * of the player: it is then written with "(e.d.)".
+   * of the player: it is then written with "e.d." behind the name.
    */
   ownGoal?: boolean | undefined
-  /** Whether it was scored from the penalty spot. It is then written with "(str.)". */
+  /** Whether it was scored from the penalty spot. It is then written with "str." behind. */
   penalty?: boolean | undefined
   /** The whole name of the scorer, such as `Thom van Bergen`. */
   player: string
@@ -95,17 +95,57 @@ const sides = (home: boolean, ours: number, theirs: number, dash: string) =>
 
 const outcomeWords: Record<Outcome, string> = { draw: 'Gelijkspel', loss: 'Verloren', win: 'Gewonnen' }
 
-const minuteOf = (scorer: MatchHeaderScorer) =>
-  scorer.minute === null
-    ? ''
-    : scorer.stoppageMinutes === null || scorer.stoppageMinutes === undefined
-      ? ` ${scorer.minute}’`
-      : ` ${scorer.minute}+${scorer.stoppageMinutes}’`
+const addedTime = (scorer: MatchHeaderScorer) => scorer.stoppageMinutes ?? null
 
 /**
- * The goals under a club: "Hoekstra 12’ · Wiersma 58’ (str.)". The abbreviations are written
- * out for a screen reader, which hears "Wiersma, minuut 58, strafschop"; the eye gets the short
- * form.
+ * One goal under a club, in the order of the goal line of a `Match`: the minute, the name and
+ * then "e.d." or "str.". A screen reader hears the same order in full. A goal whose minute is
+ * not known has the name alone. A non-breaking space keeps the minute with the name.
+ */
+function Scorer({ scorer }: { scorer: MatchHeaderScorer }) {
+  const added = addedTime(scorer)
+
+  return (
+    <span className="hf-match-header-scorer">
+      {scorer.minute === null ? null : (
+        <>
+          <span className="hf-visually-hidden">
+            minuut {scorer.minute}
+            {added === null ? '' : ` plus ${added}`},{' '}
+          </span>
+          <span aria-hidden="true">
+            {scorer.minute}
+            {added === null ? '' : `+${added}`}’{'\u00a0'}
+          </span>
+        </>
+      )}
+      {scorer.href === undefined ? scorer.player : <a href={scorer.href}>{scorer.player}</a>}
+      {scorer.ownGoal === true ? (
+        <>
+          <span aria-hidden="true">
+            {' '}
+            <abbr title="eigen doelpunt">e.d.</abbr>
+          </span>
+          <span className="hf-visually-hidden">, eigen doelpunt</span>
+        </>
+      ) : null}
+      {scorer.penalty === true ? (
+        <>
+          <span aria-hidden="true">
+            {' '}
+            <abbr title="strafschop">str.</abbr>
+          </span>
+          <span className="hf-visually-hidden">, strafschop</span>
+        </>
+      ) : null}
+    </span>
+  )
+}
+
+/**
+ * The goals under a club: "12’ Hoekstra · 58’ Wiersma str.". The abbreviations are written
+ * out for a screen reader, which hears "minuut 58, Wiersma, strafschop"; the eye gets the
+ * short form. The dot stays on the line of the goal before it.
  */
 function Scorers({ club, scorers }: { club: string; scorers: MatchHeaderScorer[] | undefined }) {
   if (scorers === undefined || scorers.length === 0) {
@@ -120,36 +160,11 @@ function Scorers({ club, scorers }: { club: string; scorers: MatchHeaderScorer[]
         <span key={index}>
           {index > 0 ? (
             <>
-              <span aria-hidden="true"> · </span>
+              <span aria-hidden="true">{'\u00a0'}· </span>
               <span className="hf-visually-hidden">; </span>
             </>
           ) : null}
-          <span className="hf-match-header-scorer">
-            {scorer.href === undefined ? scorer.player : <a href={scorer.href}>{scorer.player}</a>}
-            <span aria-hidden="true">
-              {minuteOf(scorer)}
-              {scorer.ownGoal === true ? (
-                <>
-                  {' '}
-                  (<abbr title="eigen doelpunt">e.d.</abbr>)
-                </>
-              ) : null}
-              {scorer.penalty === true ? (
-                <>
-                  {' '}
-                  (<abbr title="strafschop">str.</abbr>)
-                </>
-              ) : null}
-            </span>
-            <span className="hf-visually-hidden">
-              {scorer.minute === null ? '' : `, minuut ${scorer.minute}`}
-              {scorer.minute === null || scorer.stoppageMinutes === null || scorer.stoppageMinutes === undefined
-                ? ''
-                : ` plus ${scorer.stoppageMinutes}`}
-              {scorer.ownGoal === true ? ', eigen doelpunt' : ''}
-              {scorer.penalty === true ? ', strafschop' : ''}
-            </span>
-          </span>
+          <Scorer scorer={scorer} />
         </span>
       ))}
     </p>
