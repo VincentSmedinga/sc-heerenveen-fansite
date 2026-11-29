@@ -13,7 +13,7 @@ This skill is the checklist and the places where it goes wrong.
 | What                                                                                                                                              | Language        |
 | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
 | Issues, pull request descriptions, comments on GitHub, documentation, Storybook texts, all text on the site, the Reviewer's report, release notes | Dutch           |
-| Code, comments, commit messages, pull request titles, `AGENTS.md`, agents and skills in `.claude/`                                                | British English |
+| Code, comments, commit messages, pull request titles, `AGENTS.md`, skills and settings in `.claude/`                                              | British English |
 
 - Ask whether a text will go public before you choose.
 - The label `good first issue` stays English: GitHub's newcomer features rely on that exact name.

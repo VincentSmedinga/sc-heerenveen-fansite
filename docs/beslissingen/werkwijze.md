@@ -836,6 +836,8 @@
 - **Alternatieven:** de stappen alleen in `weekly-coordination` laten staan; dat blijft handwerk en wordt per sessie anders gedaan.
   Eén opdracht die altijd verwijdert; dat laat de lijst niet eerst zien.
 - **Later:** dit vervangt de stappen onder _Clean up_ in `weekly-coordination` en de opruimregel bij de rol van de Coördinator in `AGENTS.md`; het besluit _De Coördinator coördineert alleen en zet werk strikt door naar een eigen sessie_ blijft gelden.
+- **Later:** zie _De regels van het project blijven openbaar, de rollen komen uit de plugin `roles`_ (29 november 2026): de skill `/clean-up` en `weekly-coordination` zijn weg.
+  De stappen staan nu in de skill `clean-up` van de plugin en in _Clean-up_ onder _Roles_ in `AGENTS.md`; het script en zijn controles blijven.
 
 ## Samengevoegd komt uit de pull request, op de kop-SHA
 
@@ -871,6 +873,7 @@
   De vaste controles en de controle op levende sessies zijn de bescherming.
 - **Waarom:** opruimen doet de Coördinator nu al zonder te vragen, en een snelkoppeling waar je eerst voor moet vragen is geen snelkoppeling.
 - **Alternatieven:** alleen de Coördinator of de projecteigenaar; dat haalt het nut weg.
+- **Later:** zie _De regels van het project blijven openbaar, de rollen komen uit de plugin `roles`_ (29 november 2026): het gaat nu om `pnpm clean-up --yes`, want de skill `/clean-up` is weg; elke agent mag het nog steeds zonder te vragen.
 
 ## Een database gaat weg als zijn worktree-map weg is
 
