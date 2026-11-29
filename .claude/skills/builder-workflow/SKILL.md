@@ -70,8 +70,8 @@ Reading (`gh pr view`, `gh issue view`) needs no script.
 The script is the owner's local setup (it only runs in this repository's folders, and it is not on your PATH):
 
 ```sh
-/Volumes/Code/family/bin/as-claude git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push https://github.com/VincentSmedinga/sc-heerenveen-fansite.git <branch>:<branch>
-/Volumes/Code/family/bin/as-claude gh pr create -R VincentSmedinga/sc-heerenveen-fansite --base main --head <branch> --reviewer VincentSmedinga --title '<title>' --body-file <file>
+/Volumes/Code/personal/bin/as-claude git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push https://github.com/VincentSmedinga/sc-heerenveen-fansite.git <branch>:<branch>
+/Volumes/Code/personal/bin/as-claude gh pr create -R VincentSmedinga/sc-heerenveen-fansite --base main --head <branch> --reviewer VincentSmedinga --title '<title>' --body-file <file>
 ```
 
 Fill the body from `.github/pull_request_template.md`, in Dutch, as flowing paragraphs: GitHub shows every line break, so no line per sentence.

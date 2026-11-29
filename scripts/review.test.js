@@ -31,8 +31,8 @@ import {
 } from './review.js'
 
 const [site, storybook] = servers
-const mainFolder = '/Volumes/Code/heerenveen/sc-heerenveen-fansite'
-const reviewFolder = '/Volumes/Code/heerenveen/sc-heerenveen-fansite-review'
+const mainFolder = '/Users/me/code/sc-heerenveen-fansite'
+const reviewFolder = '/Users/me/code/sc-heerenveen-fansite-review'
 const commit = '0123456789abcdef0123456789abcdef01234567'
 
 test('takes a number for a pull request, also with leading zeros', () => {
