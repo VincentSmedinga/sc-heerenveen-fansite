@@ -23,6 +23,7 @@ import {
   TableRows,
   textColumnClass,
   TextColumnText,
+  textFootnotesOf,
   TextTableRows,
 } from './dataTableParts'
 import { MoreColumns } from './MoreColumns'
@@ -127,7 +128,7 @@ type DataTableBaseProps = Omit<ComponentPropsWithoutRef<'table'>, 'children'> & 
  */
 export const DataTable = ({ legend, ...props }: DataTableProps) => {
   const legendId = useId()
-  const footnotes = props.appearance === 'text' ? [] : footnotesOf(props.rows)
+  const footnotes = props.appearance === 'text' ? textFootnotesOf(props.rows) : footnotesOf(props.rows)
 
   if (legend === undefined && footnotes.length === 0) {
     return <DataTableWithoutLegend {...props} />
@@ -207,7 +208,7 @@ const DataTableWithoutLegend = ({
             ))}
           </tr>
         </thead>
-        <TextTableRows columns={textColumns} rows={textRows} />
+        <TextTableRows columns={textColumns} footnotes={textFootnotesOf(textRows)} rows={textRows} />
       </table>
     )
 

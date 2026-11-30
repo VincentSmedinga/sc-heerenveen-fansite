@@ -1321,10 +1321,11 @@ await withEmptyDatabase((database) =>
       /<caption class="hf-visually-hidden">De reeksen van sc Heerenveen in de Eredivisie, de KNVB Beker en de play-offs dit seizoen<\/caption>/,
     )
     assert.match(statisticsHtml, /<th scope="row">Zonder tegendoelpunt<\/th>/)
-    // Complete data say nothing: we know the goals of every match with their minutes.
+    // The made-up cup match has a goal without a minute, so the whole match is left out of the
+    // quarters and the card says so.
     const quarters = /id="doelpunten-per-kwartier".*?<\/section>/s.exec(statisticsHtml)?.[0] ?? ''
     assert.match(quarters, /Na de 80e minuut/)
-    assert.doesNotMatch(quarters, /kennen we/)
+    assert.match(quarters, /Van 1 van de \d+ wedstrijden kennen we de minuten van de doelpunten niet\./)
     // The card of home and away: the table with a column for each.
     assert.match(
       statisticsHtml,

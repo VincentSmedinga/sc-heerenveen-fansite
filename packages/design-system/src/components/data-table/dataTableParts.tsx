@@ -8,6 +8,7 @@ import type {
   DataTableRow,
   DataTableTextColumn,
   DataTableTextRow,
+  DataTableTextValueCell,
 } from './dataTableTypes'
 
 import { formatNumber } from '../../number'
@@ -84,6 +85,19 @@ export const footnotesOf = (rows: readonly DataTableRow[]) => [
         row.footnote,
         ...row.cells.map((cell) => (typeof cell === 'object' ? cell.footnote : undefined)),
       ])
+      .filter((footnote) => footnote !== undefined),
+  ),
+]
+
+/** Whether a cell of a table with text is given as content with the value to sort on. */
+const isValueCell = (cell: unknown): cell is DataTableTextValueCell =>
+  typeof cell === 'object' && cell !== null && !isValidElement(cell) && 'sortValue' in cell
+
+/** The footnotes of a table with text, each once, as `footnotesOf` gives them for numbers. */
+export const textFootnotesOf = (rows: readonly DataTableTextRow[]) => [
+  ...new Set(
+    rows
+      .flatMap((row) => row.cells.map((cell) => (isValueCell(cell) ? cell.footnote : undefined)))
       .filter((footnote) => footnote !== undefined),
   ),
 ]
@@ -207,10 +221,16 @@ export const TableRows = ({
   )
 }
 
+/** The mark of the footnote of a cell of a table with text, if it has one. */
+const footnoteOfText = (cell: unknown, footnotes: readonly string[]) =>
+  isValueCell(cell) && cell.footnote !== undefined ? (
+    <FootnoteMark footnote={cell.footnote} footnotes={footnotes} />
+  ) : null
+
 /** What a cell of a table with text shows: its `content` when it has a sort value. */
 const textOfNode = (cell: unknown): ReactNode => {
-  if (typeof cell === 'object' && cell !== null && !isValidElement(cell) && 'sortValue' in cell) {
-    return textOfNode((cell as { content?: ReactNode }).content)
+  if (isValueCell(cell)) {
+    return textOfNode(cell.content)
   }
 
   return typeof cell === 'number' ? formatNumber(cell) : (cell as ReactNode)
@@ -275,9 +295,12 @@ export const sortableColumnsOf = (
  */
 export const TextTableRows = ({
   columns,
+  footnotes,
   rows,
 }: {
   columns: readonly DataTableTextColumn[]
+  /** The footnotes of the table (see `textFootnotesOf`). */
+  footnotes: readonly string[]
   rows: readonly DataTableTextRow[]
 }) => (
   <tbody>
@@ -298,6 +321,7 @@ export const TextTableRows = ({
                   <Fragment key={index}>
                     {index === 0 ? null : ' · '}
                     {textOfNode(cell)}
+                    {footnoteOfText(cell, footnotes)}
                   </Fragment>
                 ))}
               </span>
@@ -314,6 +338,7 @@ export const TextTableRows = ({
               key={index}
             >
               {textOfNode(cell)}
+              {footnoteOfText(cell, footnotes)}
             </td>
           ))}
         </tr>

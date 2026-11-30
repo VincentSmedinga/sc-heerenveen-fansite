@@ -78,7 +78,7 @@ const meta = preview.meta({
           'Een tabel gaat er alleen met een reden uit, met `sortable={false}`: een ranglijst, een lijst in twee tabellen, een tabel met een totaalrij of een gaprij, of een korte reeks in een eigen volgorde. Een tabel met een rangorde (`position`), een totaalrij of een gaprij, of in een `DataTable.Group`, geeft een fout als hij niet `sortable={false}` zegt. Een kolom die geen volgorde heeft, zoals een kolom met alleen een koppeling, gaat er uit met `sortable: false`.',
           'Tekst sorteert met de Nederlandse regels en een lege cel staat achteraan. Geef een cel met een datum of een stand een `sortValue`, en een rij met een voorvoegsel een `sortHeader`, zodat "van Basten" onder de B staat.',
           'Sorteert een kolom op datum, zet dan `date` op de kolom en geef elke rij de datum als `2026-11-01`: als `sortValue` van de cel, of als `sortHeader` voor de eerste kolom. De eerste klik zet de oudste bovenaan, en de schermlezer hoort "van oud naar nieuw" of "van nieuw naar oud" in plaats van "van A tot Z".',
-          'Hoort er uitleg bij één rij of waarde, zoals "Eerste divisie" bij een plek, geef de rij of de cel dan een `footnote`: in de tabel staat een sterretje, onder de legenda de uitleg, en een schermlezer hoort de uitleg bij de rij of de cel. Zo blijft de tabel smal.',
+          'Hoort er uitleg bij één rij of waarde, zoals "Eerste divisie" bij een plek, geef de rij of de cel dan een `footnote` (in een tabel met tekst alleen de cel): in de tabel staat een sterretje, onder de legenda de uitleg, en een schermlezer hoort de uitleg bij de rij of de cel. Zo blijft de tabel smal.',
           'In een tabel is vet voor één ding: het kerngetal, de kolom met `key` of, in een tabel die sorteert, de kolom waarop de bezoeker sorteerde. Vet is nooit het enige teken.',
           'Met `appearance="text"` is het een tabel met tekst, zoals een lijst van wedstrijden. De stand van de competitie heeft een eigen component, `StandingsTable`.',
         ].join('\n'),
@@ -271,6 +271,30 @@ export const Footnotes = meta.story({
         { cells: [6, '–'], footnote: 'Wedstrijden om een plek in Europa', header: 'Play-offs' },
       ]}
       sortable={false}
+    />
+  ),
+})
+
+export const FootnoteInText = meta.story({
+  name: 'Een voetnoot in een tabel met tekst',
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('table')).toHaveAccessibleDescription(/niet alle doelpuntenmakers/)
+  },
+  render: () => (
+    <DataTable
+      appearance="text"
+      caption="De clubtopscorer per seizoen"
+      columns={[{ date: true, name: 'Seizoen' }, 'Speler', tableColumns.goals]}
+      rows={[
+        { cells: ['Proefman', { content: 17, sortValue: 17 }], header: '2001/02' },
+        {
+          cells: [
+            'Testdorp',
+            { content: 9, footnote: 'Van dit seizoen kennen we niet alle doelpuntenmakers.', sortValue: 9 },
+          ],
+          header: '2000/01',
+        },
+      ]}
     />
   ),
 })

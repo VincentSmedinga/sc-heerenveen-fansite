@@ -102,12 +102,15 @@ export function AllTimeScorersCard({
   )
 }
 
+/** The footnote of a season whose scorers we don't all know. */
+const unknownScorers = 'Van een deel van de wedstrijden van dit seizoen kennen we de doelpuntenmakers niet.'
+
 /**
  * The card Clubtopscorer per seizoen: a row for each season, the newest first, with the
  * season (a link to its figures), the player or players who shared the first place and their
  * goals. The last five seasons show and a button shows the rest in the same table, which
- * sorts every season. A season whose scorers we don't all know has a star and, under the
- * table, a line that says so. The card is white and stands in the main column, under
+ * sorts every season. The goals of a season whose scorers we don't all know have a footnote
+ * that says so (see `DataTable`). The card is white and stands in the main column, under
  * Topscorers sinds 1990/91.
  */
 export function ClubTopScorersCard({
@@ -150,32 +153,12 @@ export function ClubTopScorersCard({
                 )),
                 sortValue: players.map((player) => textSortName(player.surname)).join(', '),
               },
-              {
-                content: incomplete ? (
-                  <>
-                    {goals}
-                    <Text aria-hidden="true" as="span">
-                      *
-                    </Text>
-                    <Text as="span" className="hf-visually-hidden">
-                      , niet alle doelpuntenmakers bekend
-                    </Text>
-                  </>
-                ) : (
-                  goals
-                ),
-                sortValue: goals,
-              },
+              { content: goals, footnote: incomplete ? unknownScorers : undefined, sortValue: goals },
             ],
             header: season,
             href: `${seasonAddress(playerFiguresPath, season, current)}${competitionQuery(competition)}`,
           }))}
         />
-        {seasons.some((season) => season.incomplete) && (
-          <Text appearance="meta">
-            * Van een deel van de wedstrijden van dit seizoen kennen we de doelpuntenmakers niet.
-          </Text>
-        )}
       </ShowAll>
     </Card>
   )

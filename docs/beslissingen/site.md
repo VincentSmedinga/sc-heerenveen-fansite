@@ -1383,6 +1383,8 @@
   De naam boven de wedstrijd (zie Vorm).
 - **Later:** zie _De naam van een regel in Uitersten staat boven de wedstrijd_.
   De naam staat nu boven de wedstrijd, met een middenpunt in plaats van een komma en een dubbele punt.
+- **Later:** zie _Een wedstrijd telt in Doelpunten per kwartier pas als van elk doelpunt de minuut bekend is_ in `redactie.md` (30 november 2026): `goalsPerQuarter` is strenger geworden.
+  Het vroegste en laatste doelpunt tellen nog steeds elk doelpunt met een minuut, ook uit een wedstrijd waarin een andere minuut ontbreekt.
 
 ## De vorige en de volgende wedstrijd volgen uit de aanvangstijd, en een wedstrijd zonder uitslag zegt dat na twee uur
 
@@ -3029,6 +3031,7 @@
   De grens bij de 85e minuut.
 - **Later:** dit vult _De kaart Doelpunten per kwartier telt de doelpunten van de wedstrijden met bekende minuten_ (`redactie.md`) aan: de blessuretijd (`stoppage_minutes`) doet voor de kwartieren nog niet mee, maar telt wel in de regel "In blessuretijd", en de verlenging blijft buiten de tabel maar telt in de twee regels.
 - **Later:** sinds 30 november 2026 staan de twee regels als twee zinnen in één alinea, en de zin over de verlenging zegt "de twee zinnen erboven" (#1766); zie _Losse zinnen aan het eind van een kaart zijn één alinea_ in `redactie.md`.
+- **Later:** zie _Een wedstrijd telt in Doelpunten per kwartier pas als van elk doelpunt de minuut bekend is_ in `redactie.md` (30 november 2026): de twee regels tellen in dezelfde wedstrijden als de kaart, dus alleen met elke minuut bekend.
 
 ## Een tabel die een grafiek herhaalt, staat in een Disclosure
 
@@ -5795,6 +5798,7 @@
 - **Waarom:** de erelijst van onze clubtopscorers, seizoen voor seizoen, past bij de vraag "wie scoorde het vaakst in dat jaar?" en brengt een bezoeker naar de cijfers van dat seizoen.
 - **Alternatieven:** de kaart in de zijkolom (de tabel is breder dan een zijkaart); een rij per seizoen met alleen de eerste van een gedeelde plek; alle seizoenen open in plaats van achter een `Disclosure`.
 - **Later:** zie _De rest van een lijst komt met een knop in dezelfde tabel of lijst erbij_ (26 november 2026): de oudere seizoenen staan in dezelfde tabel, achter de knop "Toon alle <n> seizoenen", en sorteren gaat over alle seizoenen.
+- **Later:** sinds 30 november 2026 zijn het sterretje en de regel eronder een voetnoot van `DataTable`, en hoort een schermlezer de uitleg achter het aantal (#1800).
 
 ## Wedstrijden · Cijfers heeft de kaart Formaties, alleen bij een seizoen met opstellingen
 
