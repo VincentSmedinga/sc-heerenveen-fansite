@@ -1,6 +1,7 @@
 /*
- * A list of terms and descriptions in small letters: the term quiet, the description in the
- * weight of running text, and only a figure at the end of a row bold.
+ * A list of terms and descriptions in small letters: the term quiet and a step heavier than
+ * other meta text, the description in the weight of running text, and only a figure at the end
+ * of a row bold.
  * The pairs are columns that wrap, by the width of the place the list is in.
  */
 
@@ -11,10 +12,23 @@
     grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
   }
 
+  /* This layer comes after hf.typography, so this wins over the weight of `.hf-meta`. */
+  .hf-description-list dt {
+    font-weight: var(--hf-term-font-weight);
+  }
+
   .hf-description-list dd {
     font-size: var(--hf-meta-font-size);
     font-weight: var(--hf-body-font-weight);
     margin-inline-start: 0;
+  }
+
+  /*
+   * Short pairs, such as two figures: narrower columns, so two stand next to each other in a
+   * card on a phone. With larger text they go under each other and stay in the card.
+   */
+  .hf-description-list-short {
+    grid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr));
   }
 
   /* One pair on each row. row-lines.css draws the lines between the pairs. */

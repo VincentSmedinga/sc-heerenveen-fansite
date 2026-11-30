@@ -3653,6 +3653,8 @@
 - **Waarom:** de volgorde is op elke kaart dezelfde en leest van groot naar klein; de regel boven de clubs, die de wedstrijd herkenbaar maakt, past bij een gewone wedstrijd op één regel, en een afbreking valt tussen twee onderdelen.
 - **Alternatieven:** alles op één regel boven de clubs (te lang: het stadion is bij ruim de helft van de wedstrijden bekend); het stadion boven en de scheidsrechter onder (de bovenste regel wordt te lang); één eigenschap `context` waarmee `Match` zelf onderdelen weglaat (meer API en een nieuw begrip om te documenteren); een afbreking binnen een onderdeel toestaan (een stadion of een competitie in tweeën op een smalle kaart).
 - **Later:** zie _De volgorde van de regels van een wedstrijd hangt af van de competitie_ in `site.md` (3 november 2026): `competition` kiest de volgorde niet meer, de ronde staat altijd na de dag, en het stadion staat onder de clubs.
+- **Later:** zie _Onder een naam begint een wedstrijd met de clubs_ (30 november 2026): met `detailsBelow` staat de regel van boven de clubs eronder.
+  De volgorde binnen elke regel blijft gelden.
 
 ## Een beschrijvingslijst kan de naam links en de waarde rechts zetten
 
@@ -3771,6 +3773,7 @@
   **Alternatief:** alleen op de pagina van de wedstrijd laten staan.
 - **Later:** vervangt dat de kop van een nieuwsitem en de titel van een discussie alleen onder de muis en met focus onderstreept zijn, en de dikte van `0.125em` onder de muis in `--hf-link-underline-thickness-hover` (nu `1.5px`): zie _Links in de inhoud zijn onderstreept in rust en worden onder de muis altijd dikker_ (17 november 2026).
   Wat voor `.hf-match-link` gold, geldt nu voor alle links in de inhoud.
+- **Later:** zie _Onder een naam begint een wedstrijd met de clubs_ (30 november 2026): met `detailsBelow` staat de bovenste metaregel onder de clubs.
 
 ## Het teken in een `DataTable` zegt dat er iets ontbreekt, en is rood
 
@@ -4435,6 +4438,8 @@
   - **Alternatieven:** splitsen in kleur en gewicht, en legenda's en kolomletters.
 - **Later:** zie _Een omschrijving in `DescriptionList` heeft het gewone gewicht_: het antwoord bij een term heeft niet meer het naamgewicht.
   De andere waarden in dat lijstje houden het.
+- **Later:** zie _De naam in een beschrijvingslijst heeft gewicht 500_: de naam van een paar in `DescriptionList` is nu 500 in plaats van 400.
+  De andere metatekst blijft 400.
 
 ## Een achternaam en een getal aan het eind van een rij hebben overal hetzelfde gewicht
 
@@ -4588,6 +4593,8 @@
 - **Waarom:** twee opbouwen deden hetzelfde.
   Een `dl` koppelt naam en waarde ook voor een schermlezer, en de kaarten gaan zo op "Uitersten" lijken.
 - **Alternatieven:** de waarde zwaar houden; de kleine maat van de wedstrijdkop gebruiken; de nagebouwde lijst houden; "Nog geen" grijs maken met een nieuwe variant van `Text` (breder dan nodig).
+- **Later:** zie _De naam in een beschrijvingslijst heeft gewicht 500_, _De naam in een lijst zegt alleen waar het antwoord over gaat_ en _Korte paren staan ook op een telefoon naast elkaar_: de kaart Strafschoppen zet haar twee paren naast elkaar.
+  De waarde blijft in de maat en het gewicht van gewone tekst.
 
 ## Een omschrijving in `DescriptionList` heeft het gewone gewicht
 
@@ -4597,6 +4604,7 @@
 - **Waarom:** de grijze naam onderscheidt de waarde al.
   Een getal aan het eind van een rij blijft vet, zoals in tabellen en bij balken (#1607).
 - **Alternatieven:** elke `dd` normaal, ook de getallen rechts; het naamgewicht houden.
+- **Later:** zie _De naam in een beschrijvingslijst heeft gewicht 500_: de naam is niet alleen grijs, maar ook iets zwaarder.
 
 ## De lijnen en de naam boven een waarde zijn één pull request
 
@@ -5168,3 +5176,41 @@
   Zo staan ze van 320 tot 1300 pixels op één regel, en blijven drie tabellen naast elkaar staan.
   Met meer ruimte tussen de letters (WCAG 1.4.12) breekt de kop af en valt hij niet over de tabel ernaast.
 - **Alternatieven:** de kop nooit laten afbreken (met meer letterruimte valt hij bij 362 tot 378 pixels over de buurtabel en schuift de pagina opzij); bredere kolommen (dan passen er op een telefoon maar twee naast elkaar); de kop over beide kolommen met `colSpan` (dan vervalt de kop "Keer" voor de schermlezer, en bij 390 pixels breekt de tekst nog af); kleinere letters in deze koppen.
+
+## De naam in een beschrijvingslijst heeft gewicht 500
+
+- **Datum:** 30 november 2026
+- **Besluit:** de `dt` van `DescriptionList` heeft overal gewicht 500, in de kleine maat en de rustige kleur (#1764).
+  Het gewicht staat in het token `--hf-term-font-weight`.
+  Een gewone `dl`, zonder `DescriptionList`, houdt het naamgewicht.
+- **Waarom:** zo zie je de namen en de antwoorden uit elkaar.
+- **Alternatieven:** 700 of het gewicht van een naam (600), die zwaarder zijn dan nodig; de naam groter of in de gewone tekstkleur.
+
+## De naam in een lijst zegt alleen waar het antwoord over gaat
+
+- **Datum:** 30 november 2026
+- **Besluit:** gegevens staan in de `dd`, niet in de `dt` (#1764).
+  Op de kaart Uitersten staan de minuut en de speler daarom in de `dd`, bij de wedstrijd.
+- **Waarom:** de naam blijft kort en elke rij van de lijst begint hetzelfde.
+- **Alternatieven:** de minuut en de speler in de naam houden.
+
+## Korte paren staan ook op een telefoon naast elkaar
+
+- **Datum:** 30 november 2026
+- **Besluit:** `DescriptionList` krijgt de eigenschap `short` voor een paar korte namen met korte waarden, zoals twee cijfers (#1764).
+  De kolommen zijn dan minstens 6 rem breed in plaats van 8 rem, en nooit breder dan de lijst.
+  De kaart Strafschoppen gebruikt haar: de twee cijfers staan ook op 320 pixels naast elkaar, en met grotere tekst onder elkaar.
+  Met `stacked` doet de eigenschap niets.
+- **Waarom:** twee kolommen van 8 rem passen niet in een kaart op 320 pixels.
+- **Alternatieven:** elke lijst smallere kolommen geven (de kop van een wedstrijd en andere lijsten veranderen dan ook); een eigen opmaak op de kaart Strafschoppen (de site heeft geen eigen CSS).
+
+## Onder een naam begint een wedstrijd met de clubs
+
+- **Datum:** 30 november 2026
+- **Besluit:** `Match` krijgt de eigenschap `detailsBelow`, die de regel met de competitie, de ronde en de dag onder de clubs zet (#1764).
+  Op de kaart Uitersten staat daardoor eerst de naam, dan de wedstrijd en dan wat het was en wanneer.
+  Bij een doelpunt staan de minuut en de speler als kleine regel direct onder de clubs, via `extra`.
+  Zonder de eigenschap verandert `Match` niet.
+- **Waarom:** onder een naam als "Grootste overwinning" is de wedstrijd het antwoord, en de competitie, de ronde en de dag zijn minder belangrijk.
+  De minuut en de speler zijn ook bijzaak, en horen niet in de kleur en de maat van gewone tekst.
+- **Alternatieven:** de minuut en de speler in gewone tekst boven de wedstrijd (trekt meer aandacht dan de wedstrijd); elke `Match` met de clubs bovenaan (lijsten van wedstrijden lezen van boven naar beneden op dag en ronde).

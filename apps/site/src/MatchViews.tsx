@@ -242,12 +242,13 @@ export function CleanSheetsCard({
 /**
  * The card of the statistics page with the extremes of the matches that are counted: the
  * biggest win and loss, the match with the most goals, and our earliest and our last goal. Each
- * is a `Match` with its name above it, as the heading of the line, in the same item as the
- * match. The thin line of a pair is above the name, so the name stays with its match. A line
- * without a match is left out, and the card doesn't say so. Under the list stand how many
- * matches the lines are based on: the first three on every played match, the two goals on the
- * matches whose goals are known. Without a played match it is a sentence for visitors and no
- * list.
+ * is a pair of a `DescriptionList`: the term is only the name of the line, and the description
+ * is the `Match`, with the clubs first and its competition, round and day under them. For a
+ * goal a small line with the minute and the player comes between the two. The thin line of a
+ * pair is above the name, so the name stays with its match. A line without a match is left out,
+ * and the card doesn't say so. Under the list stand how many matches the lines are based on:
+ * the first three on every played match, the two goals on the matches whose goals are known.
+ * Without a played match it is a sentence for visitors and no list.
  */
 export function ExtremesCard({
   competition,
@@ -286,19 +287,13 @@ export function ExtremesCard({
         <>
           <DescriptionList stacked>
             {shown.map(({ goal, match, name }) => (
-              <DescriptionList.Item
-                key={name}
-                term={
-                  <>
-                    {name}
-                    {goal !== undefined && goalLine(goal)}
-                  </>
-                }
-              >
+              <DescriptionList.Item key={name} term={name}>
                 <Match
                   // Only played matches with both scores count, so these are numbers.
                   competition={competition === 'all' ? match.competition : undefined}
                   {...matchMoment(match, now)}
+                  detailsBelow
+                  extra={goal === undefined ? undefined : goalLine(goal)}
                   goalsAgainst={match.goalsAgainst ?? 0}
                   goalsFor={match.goalsFor ?? 0}
                   {...shootOutOf(match)}
@@ -1679,13 +1674,12 @@ export function MatchLine({
   )
 }
 
-/** A goal for the name above a `Match`: the minute with stoppage time, and the player. */
+/** A goal for the small line under its clubs: the minute with stoppage time, and the player. */
 function goalLine({ goal }: ExtremeGoal) {
   const minute = goal.stoppageMinutes === null ? `${goal.minute}` : `${goal.minute}+${goal.stoppageMinutes}`
 
   return (
     <>
-      {metaSeparator}
       {`minuut ${minute}`}
       {metaSeparator}
       {`${goal.player}${goal.ownGoal ? ' (eigen doelpunt)' : ''}`}

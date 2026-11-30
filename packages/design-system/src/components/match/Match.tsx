@@ -159,6 +159,12 @@ type MatchBaseProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
    */
   competition?: string | undefined
   /**
+   * Puts the line with the competition, the round and the day under the clubs, after `extra`
+   * and before the line with the stadium and the referee. For a match that something above it
+   * already introduces, such as a name on the card Uitersten: the clubs then follow that name.
+   */
+  detailsBelow?: boolean | undefined
+  /**
    * Small lines under the clubs, before the line with the stadium and the referee: something
    * about this match that the page puts there, such as the previous meeting or the form of the
    * opponent.
@@ -276,6 +282,10 @@ const separator = (
  * part of a line stays in one piece, so a line that is too long breaks between two parts. The
  * order in the source is the order on the screen and the order a screen reader reads.
  *
+ * With `detailsBelow` the line that stands above the clubs comes under them, after the scorers
+ * and `extra` and before the line with the stadium: the match comes first, then what it was
+ * and when.
+ *
  * The two clubs are in the order they are announced, the home club first, and the stadium says
  * where it is played; the line does not say "Thuis" or "Uit". A played match has the result
  * between the names, as "2–0" seen from the home club's side, and a screen reader hears "2
@@ -316,6 +326,7 @@ export const Match = ({
   className,
   competition,
   dateTime,
+  detailsBelow,
   extra,
   extraTime,
   goals,
@@ -433,16 +444,21 @@ export const Match = ({
     </>
   )
 
+  // The competition, the round and the day: above the clubs, or under them with `detailsBelow`.
+  const details = (
+    <Text appearance="meta" className="hf-match-when">
+      {top.map((part, index) => (
+        <Fragment key={index}>
+          {index > 0 ? separator : null}
+          <span className="hf-match-part">{part}</span>
+        </Fragment>
+      ))}
+    </Text>
+  )
+
   return (
     <div {...props} className={classNames('hf-match', className)}>
-      <Text appearance="meta" className="hf-match-when">
-        {top.map((part, index) => (
-          <Fragment key={index}>
-            {index > 0 ? separator : null}
-            <span className="hf-match-part">{part}</span>
-          </Fragment>
-        ))}
-      </Text>
+      {detailsBelow ? null : details}
       <p className="hf-match-clubs">
         {reportHref === undefined ? (
           clubs
@@ -482,6 +498,7 @@ export const Match = ({
         </p>
       ) : null}
       {extra ? <div className="hf-meta hf-match-extra-lines">{extra}</div> : null}
+      {detailsBelow ? details : null}
       {bottom.length > 0 ? (
         <Text appearance="meta" className="hf-match-where">
           {bottom.map((part, index) => (

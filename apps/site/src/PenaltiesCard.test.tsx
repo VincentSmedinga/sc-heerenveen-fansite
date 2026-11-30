@@ -15,6 +15,13 @@ describe('PenaltiesCard', () => {
     expect(html).toContain('<dt class="hf-meta">Tegen ons, benut</dt><dd><p>3</p></dd>')
   })
 
+  it('puts the two pairs next to each other, for before against', () => {
+    const html = renderToStaticMarkup(<PenaltiesCard against={3} for={5} known={39} level={3} played={39} />)
+
+    expect(html).toContain('<dl class="hf-description-list hf-description-list-short">')
+    expect(html.indexOf('Voor ons, benut')).toBeLessThan(html.indexOf('Tegen ons, benut'))
+  })
+
   it('says that only the penalties that were scored are known, and how many matches it is based on', () => {
     const html = renderToStaticMarkup(<PenaltiesCard against={1} for={2} known={30} played={39} />)
 
