@@ -64,6 +64,16 @@ import { RichTextEditor } from '@fansite/design-system/rich-text-editor'
 Zonder `data-theme` volgt de site de systeeminstelling; `data-theme="light"` of `data-theme="dark"` op `Root` kiest een thema.
 Wat elk component doet, staat in de hoofdstukken Componenten en Patronen van Storybook.
 
+## Getallen schrijven
+
+`formatNumber` (`@fansite/design-system/number`) schrijft een getal in de Nederlandse notatie: een punt vanaf 1.000, ook met vier cijfers, en een decimale komma.
+Met een tweede getal krijgt het precies zoveel decimalen: `formatNumber(1.846, 2)` is "1,85".
+`formatPercent` schrijft een deel van een geheel als heel percentage.
+Elk aantal dat iemand leest of hoort, gaat door deze functie.
+Een jaartal, een seizoen, een datum, een tijd, een minuut, een rugnummer en een id zijn geen aantallen.
+Dat geldt ook voor adressen, attributen en waarden in formuliervelden.
+De componenten gebruiken de functie zelf voor de getallen die ze tonen.
+
 ## Afspraken
 
 - **Puur CSS:** custom properties, cascade layers en geneste regels.

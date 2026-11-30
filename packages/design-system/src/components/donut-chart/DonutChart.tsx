@@ -1,8 +1,8 @@
-import { formatNumber } from '@fansite/shared/number'
 import { Children, cloneElement, type ComponentPropsWithoutRef, type CSSProperties, isValidElement } from 'react'
 
 import type { ChartTone } from '../chart/tones'
 
+import { formatNumber } from '../../number'
 import { classNames } from '../classNames'
 import {
   bare,

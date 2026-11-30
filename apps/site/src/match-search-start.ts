@@ -1,6 +1,6 @@
 import type { SearchableMatch } from '@fansite/db/match-search'
 
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 import {
   byGoalDifference,

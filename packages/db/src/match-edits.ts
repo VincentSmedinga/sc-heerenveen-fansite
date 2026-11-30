@@ -1,4 +1,4 @@
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 import { eq, inArray } from 'drizzle-orm'
 
 // What the editors filled in of a match (`match_edits`): the four parts of a match they can

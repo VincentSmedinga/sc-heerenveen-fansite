@@ -23,7 +23,7 @@ import {
   Strong,
   Text,
 } from '@fansite/design-system'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 import type { OnThisDay as OnThisDayCard, Question } from './match-search-start'
 

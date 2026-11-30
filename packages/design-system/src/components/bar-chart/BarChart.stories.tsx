@@ -1,11 +1,11 @@
 import type { CSSProperties } from 'react'
 
-import { formatNumber } from '@fansite/shared/number'
 import { userEvent } from 'storybook/test'
 
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
+import { formatNumber } from '../../number'
 import { Card } from '../card/Card'
 import { type ChartTone } from '../chart/tones'
 import { movingAverage } from '../chart/trend'

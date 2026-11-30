@@ -3,7 +3,7 @@ import type { Match, MatchGoal } from '@fansite/db/schema'
 import { type ReportGoal } from '@fansite/db/match-reports'
 import { competitions, hiddenReasonMaxLength, matchGoalPlayerMaxLength, matchLimits } from '@fansite/db/schema'
 import { amsterdamToUtc, utcToAmsterdam } from '@fansite/db/season'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 import { parseReason } from './items'
 import {

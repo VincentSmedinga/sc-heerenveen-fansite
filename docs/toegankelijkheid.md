@@ -32,7 +32,7 @@ Controleer daarom op de gerenderde pagina, in licht en donker:
   Elke schending laat de controle falen.
   Een story waarvan de staat een momentopname is, zoals een label dat half vervaagd is, zet één regel uit, met de reden in de story.
   Lokaal draai je dit met `pnpm test:stories`; wat eerst moet draaien, staat in de [README van het designsysteem](../packages/design-system/README.md).
-  CI slaat deze controle over bij een pull request die het designsysteem, `packages/shared`, het lockfile, `pnpm-workspace.yaml` en de workflow niet raakt.
+  CI slaat deze controle over bij een pull request die het designsysteem, het lockfile en de workflow niet raakt.
   In Storybook toont het paneel Toegankelijkheid voor elk verhaal wat axe vindt.
 - **Wat axe niet ziet:** hover, focus en bezocht, de volgorde van het toetsenbord, schermlezers, alt-teksten, zoom tot 400% en regels voor een hele pagina.
   Daarom blijven de controle van de pagina's en de checklist van de reviewer.

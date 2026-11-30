@@ -8,7 +8,7 @@ import type { Database } from '@fansite/db/client'
 
 import { type ClubMergePlan, defaultKeptClub, mergeChosenClubs, planClubMerge } from '@fansite/db/club-merge'
 import { clubs } from '@fansite/db/schema'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 import { asc, ne } from 'drizzle-orm'
 
 import { regionName } from './countries'

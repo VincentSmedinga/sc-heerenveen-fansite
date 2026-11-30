@@ -1,4 +1,4 @@
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 import { type FjouwerLine, lineWords, maxUsesPerSeason, type PickErrors } from './fjouwer-rules'
 

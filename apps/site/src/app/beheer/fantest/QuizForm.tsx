@@ -13,7 +13,7 @@ import {
   Text,
   Textarea,
 } from '@fansite/design-system'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 import { useActionState, useEffect, useState } from 'react'
 
 import { quizFormId } from '#src/beheer/form-ids'

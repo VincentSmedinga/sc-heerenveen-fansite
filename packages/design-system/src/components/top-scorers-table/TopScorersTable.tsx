@@ -1,6 +1,6 @@
-import { formatNumber } from '@fansite/shared/number'
 import { type ComponentPropsWithoutRef, Fragment } from 'react'
 
+import { formatNumber } from '../../number'
 import { Bar, sharesOf } from '../bar/Bar'
 import { classNames } from '../classNames'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'

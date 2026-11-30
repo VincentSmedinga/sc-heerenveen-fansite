@@ -67,6 +67,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@fansite/design-system": "workspace:*",
     "@fansite/shared": "workspace:*",
     "drizzle-orm": "0.45.4",
     "mysql2": "3.24.6",

@@ -8829,3 +8829,5 @@
   #1761 doet dit bij de andere volle tabellen.
 - **Alternatieven:** wachten op #1761 (dan schuift de pagina tot die tijd zijwaarts); de doelcijfers over twee regels (een score leest dan slecht).
 - **Wat niet past:** opengeklapt is de tabel op 320 pixels nog breder dan de kaart.
+  De projecteigenaar aanvaardt dat voor nu (30 november 2026), en #1777 herstelt het.
+  De pagina Toegankelijkheid noemt het zolang.

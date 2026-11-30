@@ -1,7 +1,7 @@
 import type { Match } from '@fansite/db/schema'
 
 import { phaseOf } from '@fansite/db/match-reports'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 import { matchMoment } from '#src/match-format'
 

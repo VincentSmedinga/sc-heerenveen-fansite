@@ -13,8 +13,8 @@ import {
   tableLegend,
   Text,
 } from '@fansite/design-system'
+import { formatNumber } from '@fansite/design-system/number'
 import { fantasyScoring } from '@fansite/shared/fantasy-points'
-import { formatNumber } from '@fansite/shared/number'
 
 import type { FourPoints, MatchStanding, PointsMatch } from '#src/fans/fjouwer-points'
 

@@ -1,6 +1,6 @@
 import type { DataTableCell } from '@fansite/design-system'
 
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 /** A figure a table shows as text, such as `1,71`, which sorts as the number `1.71`. */
 export const figureCell = (sortValue: number, text: string): DataTableCell => ({ sortValue, text })

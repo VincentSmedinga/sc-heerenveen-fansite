@@ -14,7 +14,7 @@ import {
   Text,
   Textarea,
 } from '@fansite/design-system'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 import { useActionState, useEffect } from 'react'
 
 import { email } from '#src/contact'

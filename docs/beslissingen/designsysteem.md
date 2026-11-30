@@ -5214,3 +5214,12 @@
 - **Waarom:** onder een naam als "Grootste overwinning" is de wedstrijd het antwoord, en de competitie, de ronde en de dag zijn minder belangrijk.
   De minuut en de speler zijn ook bijzaak, en horen niet in de kleur en de maat van gewone tekst.
 - **Alternatieven:** de minuut en de speler in gewone tekst boven de wedstrijd (trekt meer aandacht dan de wedstrijd); elke `Match` met de clubs bovenaan (lijsten van wedstrijden lezen van boven naar beneden op dag en ronde).
+
+## Het designsysteem hangt van geen pakket van de Fansite af
+
+- **Datum:** 30 november 2026
+- **Besluit:** de afhankelijkheid loopt één kant op, van de site, de database en de importer naar het designsysteem (#1779).
+  De functies die een getal opmaken, `formatNumber` en `formatPercent`, staan daarom in het designsysteem.
+  Wie ze buiten het designsysteem gebruikt, haalt ze uit `@fansite/design-system/number`.
+- **Waarom:** het designsysteem is ook zonder de Fansite te gebruiken, en tekst opmaken hoort bij wat het toont.
+- **Alternatieven:** de functies in `packages/shared` (dan hangt het designsysteem van de Fansite af); in de database een eigen regel (dan staat de opmaak op twee plekken).

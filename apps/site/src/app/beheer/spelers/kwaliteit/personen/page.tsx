@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 
 import { listPersonMarks } from '@fansite/db/unavailable-marks'
 import { Card, DataTable, Heading, Link, Notice, Page, Strong, Text } from '@fansite/design-system'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 import { personGapLegend, personGapTableColumns } from '#src/app/beheer/gap-table'
 import { playersPath } from '#src/app/beheer/spelers/paths'

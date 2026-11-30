@@ -1,7 +1,6 @@
 import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from 'react'
 
-import { formatNumber } from '@fansite/shared/number'
-
+import { formatNumber } from '../../number'
 import { sharesOf } from '../bar/Bar'
 import { classNames } from '../classNames'
 

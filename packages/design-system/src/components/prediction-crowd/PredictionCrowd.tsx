@@ -1,5 +1,4 @@
-import { formatNumber } from '@fansite/shared/number'
-
+import { formatNumber } from '../../number'
 import { BarList } from '../bar-list/BarList'
 import { Heading, type HeadingLevel } from '../heading/Heading'
 import { type KeyFigure, KeyFigures } from '../key-figures/KeyFigures'

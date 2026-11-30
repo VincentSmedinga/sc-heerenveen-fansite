@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 
-import { formatNumber } from '@fansite/shared/number'
 import { Fragment, isValidElement } from 'react'
 
 import type {
@@ -11,6 +10,7 @@ import type {
   DataTableTextRow,
 } from './dataTableTypes'
 
+import { formatNumber } from '../../number'
 import { classNames } from '../classNames'
 import { Link } from '../link/Link'
 import { MatchIcon } from '../match-icon/MatchIcon'

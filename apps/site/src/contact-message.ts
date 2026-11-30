@@ -1,5 +1,5 @@
+import { formatNumber } from '@fansite/design-system/number'
 import { isMailbox } from '@fansite/shared/mail-env'
-import { formatNumber } from '@fansite/shared/number'
 
 import type { Mail } from './mail'
 

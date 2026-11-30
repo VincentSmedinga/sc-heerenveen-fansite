@@ -8,7 +8,7 @@ import {
   PredictionList,
   Text,
 } from '@fansite/design-system'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 import { maxPredictionPoints, pointsPerPart } from '@fansite/shared/prediction-points'
 
 import { ScoringCard as GameScoringCard, MatchLine } from '#src/fans/GameCards'
