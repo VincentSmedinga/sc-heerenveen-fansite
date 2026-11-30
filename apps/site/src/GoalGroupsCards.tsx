@@ -1,5 +1,5 @@
 import { BarList, Card, CountryName, Heading, Text } from '@fansite/design-system'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 import type { GoalGroups } from './goal-groups'
 

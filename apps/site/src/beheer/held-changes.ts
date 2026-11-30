@@ -3,7 +3,7 @@ import type { Match, MatchGoal } from '@fansite/db/schema'
 import { decodeProposal } from '@fansite/db/match-changes'
 import { takenOverAt } from '@fansite/db/match-conflicts'
 import { describeEntryGoals, describeEntryKickoff, describeEntryResult, goalFieldsOf } from '@fansite/db/match-edits'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 import type { HeldChange } from './match-entries'
 

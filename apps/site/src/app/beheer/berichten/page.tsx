@@ -19,7 +19,7 @@ import {
   Pagination,
   Text,
 } from '@fansite/design-system'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 import { toolbarAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'

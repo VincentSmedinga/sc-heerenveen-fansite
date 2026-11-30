@@ -1,9 +1,8 @@
-import { formatNumber } from '@fansite/shared/number'
-
 import type { BarChartBar } from '../bar-chart/BarChart'
 import type { ChartTone } from '../chart/tones'
 import type { MarkRowMark } from '../mark-row/MarkRow'
 
+import { formatNumber } from '../../number'
 import { runningAverage } from '../chart/trend'
 import { tableColumns } from '../table-columns'
 

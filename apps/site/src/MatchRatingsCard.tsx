@@ -10,8 +10,8 @@ import {
   Text,
   Winner,
 } from '@fansite/design-system'
+import { formatNumber } from '@fansite/design-system/number'
 import { isFansPartOn } from '@fansite/shared/fans-env'
-import { formatNumber } from '@fansite/shared/number'
 
 import { cacheFor, cacheForKey } from '#src/cache'
 import { getDatabase } from '#src/database'

@@ -1,7 +1,7 @@
 import type { Database } from '@fansite/db/client'
 
 import { clubs, matches, predictions, supporters } from '@fansite/db/schema'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 import {
   type PredictionGuess,
   type PredictionPoints,

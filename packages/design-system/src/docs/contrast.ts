@@ -1,4 +1,4 @@
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '../number'
 /** WCAG 2.2 contrast ratio between two colours. */
 
 type Rgb = [number, number, number]

@@ -1,7 +1,7 @@
 import type { DataTableRow } from '@fansite/design-system'
 
 import { seasonOf } from '@fansite/db/season'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 import { getDatabase } from '#src/database'
 import { reasonOf } from '#src/errors'

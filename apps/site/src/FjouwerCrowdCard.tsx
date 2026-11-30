@@ -1,6 +1,6 @@
 import { BarList, Card, GameHeading, Heading, Text } from '@fansite/design-system'
+import { formatNumber } from '@fansite/design-system/number'
 import { isFansPartOn } from '@fansite/shared/fans-env'
-import { formatNumber } from '@fansite/shared/number'
 
 import { reasonOf } from '#src/errors'
 import { type FjouwerCrowd, fjouwerCrowd } from '#src/fans/fjouwer-crowd'

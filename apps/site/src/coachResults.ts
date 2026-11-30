@@ -2,7 +2,7 @@ import type { PublicStaff } from '@fansite/db/queries'
 
 import { seasonOf } from '@fansite/db/season'
 import { rangeOf } from '@fansite/db/staff'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 import { type CompetitionChoice, countsFor } from './competition'
 import { formatStaffDate } from './match-format'

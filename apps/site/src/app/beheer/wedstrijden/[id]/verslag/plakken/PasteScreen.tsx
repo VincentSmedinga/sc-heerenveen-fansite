@@ -17,7 +17,7 @@ import {
   Text,
   Textarea,
 } from '@fansite/design-system'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 import { createContext, type ReactNode, use, useActionState, useEffect } from 'react'
 
 import { pasteFormId, reportFormId } from '#src/beheer/form-ids'

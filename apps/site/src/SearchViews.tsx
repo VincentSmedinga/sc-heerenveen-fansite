@@ -14,7 +14,7 @@ import {
   Text,
   WikipediaCredit,
 } from '@fansite/design-system'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 import { Fragment } from 'react'
 
 import { moreResults } from './items-per-card'

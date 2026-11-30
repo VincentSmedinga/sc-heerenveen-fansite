@@ -2,7 +2,7 @@
   "name": "@fansite/shared",
   "version": "0.0.0",
   "private": true,
-  "description": "Hulpfuncties die meer dan één app of pakket gebruikt.",
+  "description": "Hulpfuncties die de site en de importer allebei gebruiken.",
   "license": "EUPL-1.2",
   "type": "module",
   "exports": {
@@ -18,7 +18,6 @@
     "./reminder-code": "./src/reminder-code.ts",
     "./mail-env": "./src/mail-env.ts",
     "./match-report": "./src/match-report.ts",
-    "./number": "./src/number.ts",
     "./player-name": "./src/player-name.ts",
     "./prediction-points": "./src/prediction-points.ts",
     "./quiz-score": "./src/quiz-score.ts",
