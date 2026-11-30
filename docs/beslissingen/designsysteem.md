@@ -3990,6 +3990,7 @@
 - **Waarom:** een stuk dat van een andere soort is dan de rest, zoals de seizoenen in een andere competitie, moet te zien zijn zonder dat de lijn breekt.
   De streepjes verschillen in vorm van de gewone lijn, dus kleur is niet het enige teken (1.4.1).
 - **Alternatieven:** een holle stip per plek (te nadrukkelijk, en de lijn breekt); een tweede `Trend` over dezelfde grafiek (dubbele schaal en dubbel werk).
+- **Later:** zie _Het gestippelde stuk van een lijn mag onder de grond_ (30 november 2026): een waarde van `apart` onder 0 komt onder de grond.
 
 ## Een regel over de ruimte van het component is een container query, een regel over het scherm een media query
 
@@ -5154,6 +5155,7 @@
     De grafiek zelf houdt zijn hoogte.
 - **Waarom:** zo zie je bij welke plek een getal hoort, op dezelfde manier in elke grafiek.
 - **Alternatieven:** een klein streepje bij elke plek en een langer bij een getal (onrustig bij 34 of meer plekken); streepjes alleen waar we ze al hadden.
+- **Later:** zie _Het gestippelde stuk van een lijn mag onder de grond_ (30 november 2026): het eerste getal na zo'n stuk begint bij zijn streepje in plaats van eronder te staan.
 
 ## Een kolom die op datum sorteert zegt "van oud naar nieuw"
 
@@ -5214,3 +5216,16 @@
 - **Waarom:** onder een naam als "Grootste overwinning" is de wedstrijd het antwoord, en de competitie, de ronde en de dag zijn minder belangrijk.
   De minuut en de speler zijn ook bijzaak, en horen niet in de kleur en de maat van gewone tekst.
 - **Alternatieven:** de minuut en de speler in gewone tekst boven de wedstrijd (trekt meer aandacht dan de wedstrijd); elke `Match` met de clubs bovenaan (lijsten van wedstrijden lezen van boven naar beneden op dag en ronde).
+
+## Het gestippelde stuk van een lijn mag onder de grond
+
+- **Datum:** 30 november 2026
+- **Besluit:** een waarde van `apart` in `BarChart.Trend` onder 0 wordt onder de grond getekend, in de ruimte van de getallen (#1771).
+  De gewone lijn blijft op of boven de grond.
+  - De laag voor de aanwijzer reikt even ver onder de grond als de lijn en ligt daar boven de getallen.
+  - `axis.from` noemt de eerste plek met een getal.
+    Dat getal begint bij zijn streepje, en de andere tellen vanaf daar: om de tien op een smalle grafiek en om de vijf op een brede.
+    Het getal een stap na het eerste vervalt, want het eerste reikt verder.
+    De laatste plek krijgt dan geen eigen getal.
+- **Waarom:** een kort stuk onder de schaal kost zo geen eigen hoogte, en er staat geen getal onder.
+- **Alternatieven:** de pagina zelf over de grafiek laten tekenen (dan klopt de schaal niet meer vanzelf); de grafiek zelf laten uitrekenen welke getallen onder de lijn vallen (veel meer regels voor één kaart).

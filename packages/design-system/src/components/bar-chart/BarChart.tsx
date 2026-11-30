@@ -17,6 +17,13 @@ import { TrendPointer } from './TrendPointer'
 
 export type BarChartAxis = {
   /**
+   * The first place with a number, counted from 0, for a chart whose line goes under the ground
+   * before it: there is no number under that stretch. That first number starts at its stroke
+   * instead of being centred on it, so it stays clear of the line, and the others are counted
+   * from it. The default is the first place. `labels` takes the place of it.
+   */
+  from?: number
+  /**
    * The text of the number of a place, from the place counted from 0. The default is the
    * number counted from 1.
    */
@@ -102,7 +109,9 @@ export type BarChartTrendProps = {
    * A stretch of the line that is of another kind than the rest, one value per place on the
    * same scale, such as the seasons in another league: it is drawn dotted and in sand, and
    * joins the places before and after it, so the line goes down and up with it. `null` is a
-   * place that is not part of it. Give what it means as text next to the chart.
+   * place that is not part of it. A value below 0 goes under the ground, into the room of the
+   * numbers under the chart: keep it shallow, and let `axis.from` start the numbers after it.
+   * Give what it means as text next to the chart.
    */
   apart?: readonly (null | number)[]
   /** `smooth` (the default) never goes past its values, `straight` has straight stretches. */
@@ -133,6 +142,9 @@ const acrossOf = (at: number, slots: number) => Math.round((at / slots) * 10000)
 
 const percentOf = (value: number, max: number) => Math.round(Math.min(1, Math.max(0, value / max)) * 10000) / 100
 
+/** As `percentOf`, but a value below 0 stays below: a place of the line under the ground. */
+const underPercentOf = (value: number, max: number) => Math.round(Math.min(1, value / max) * 10000) / 100
+
 /**
  * A line over a `BarChart`, through one value per place. The drawing has the places as its
  * width and the scale of the chart as its height, and stretches over the chart, with a stroke
@@ -154,7 +166,10 @@ const Trend = ({ apart, curve = 'smooth', edge = true, endDot = true, labels, ma
     }),
     scale,
     curve,
+    { underGround: true },
   )
+  // How far that stretch goes under the ground, as a share of the height of the chart.
+  const under = Math.max(0, ...(apart ?? []).map((value) => -underPercentOf(value ?? 0, scale)))
   const last = values.findLastIndex((value) => value !== null)
   const lastValue = values[last] ?? null
   // A value between two gaps has no line, so it gets a dot of its own.
@@ -179,7 +194,11 @@ const Trend = ({ apart, curve = 'smooth', edge = true, endDot = true, labels, ma
 
         return own === null || label === null || label === undefined || label === false
           ? null
-          : { across: acrossOf(index + 0.5, values.length), at: percentOf(own, scale), label }
+          : {
+              across: acrossOf(index + 0.5, values.length),
+              at: (value === null ? underPercentOf : percentOf)(own, scale),
+              label,
+            }
       })
     : null
 
@@ -211,7 +230,7 @@ const Trend = ({ apart, curve = 'smooth', edge = true, endDot = true, labels, ma
       {lone.map((index) => (
         <span className="hf-bar-chart-trend-dot" key={`lone-${index}`} style={dotStyle(index, values[index] ?? 0)} />
       ))}
-      {points && <TrendPointer points={points} />}
+      {points && <TrendPointer points={points} under={under} />}
     </>
   )
 }
@@ -245,10 +264,16 @@ export const BarChart = ({
 }: BarChartProps) => {
   const slots = bars.length
   const labelOf = (axis ? axis.labelOf : undefined) ?? ((slot: number) => String(slot + 1))
+  const from = (axis ? axis.from : undefined) ?? 0
   // The numbers under the ground: the ones the page picks, or every fifth place by default.
   const numbers = axis
-    ? (axis.labels?.map(({ at, text }) => ({ at, text, wide: false })) ??
-      axisLabels(slots).map(({ narrow, slot }) => ({ at: slot + 0.5, text: labelOf(slot), wide: !narrow })))
+    ? (axis.labels?.map(({ at, text }) => ({ at, start: false, text, wide: false })) ??
+      axisLabels(slots, from).map(({ narrow, slot }) => ({
+        at: slot + 0.5,
+        start: from > 0 && slot === from,
+        text: labelOf(slot),
+        wide: !narrow,
+      })))
     : []
   const layers = Children.map(children, (child) =>
     isValidElement<BarChartTrendProps>(child) && child.type === Trend ? cloneElement(child, { max }) : child,
@@ -322,7 +347,11 @@ export const BarChart = ({
             <div className="hf-bar-chart-numbers">
               {numbers.map((number) => (
                 <span
-                  className={classNames('hf-bar-chart-number', number.wide && 'hf-bar-chart-number-wide')}
+                  className={classNames(
+                    'hf-bar-chart-number',
+                    number.start && 'hf-bar-chart-number-start',
+                    number.wide && 'hf-bar-chart-number-wide',
+                  )}
                   key={number.at}
                   style={{ '--hf-bar-chart-across': acrossOf(number.at, slots) } as CSSProperties}
                 >

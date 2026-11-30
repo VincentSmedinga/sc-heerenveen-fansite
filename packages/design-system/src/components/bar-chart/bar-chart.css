@@ -26,6 +26,9 @@
     /* The numbers under the plot are a little apart from its ground. */
     gap: 0.125rem var(--hf-space-s);
     grid-template-columns: minmax(0, 1fr);
+
+    /* The layer for the pointer stacks within the chart. */
+    isolation: isolate;
   }
 
   .hf-bar-chart-scale {
@@ -186,8 +189,15 @@
    */
   .hf-bar-chart-pointer {
     inset: 0;
+
+    /*
+     * A line that goes under the ground takes the layer with it. The layer lies over the row of
+     * numbers there, so it takes the pointer; it is empty, so nothing is hidden by it.
+     */
+    inset-block-end: calc(var(--hf-bar-chart-under, 0) * -1%);
     position: absolute;
     touch-action: pan-y;
+    z-index: 1;
   }
 
   .hf-bar-chart-axis {
@@ -223,6 +233,18 @@
     inset-block-start: 0;
     inset-inline-start: 50%;
     position: absolute;
+  }
+
+  /*
+   * The first number after a stretch of the line under the ground starts at its stroke, so it
+   * stays clear of that stretch.
+   */
+  .hf-bar-chart-number-start {
+    transform: none;
+  }
+
+  .hf-bar-chart-number-start::before {
+    inset-inline-start: 0;
   }
 
   .hf-bar-chart-number-wide {

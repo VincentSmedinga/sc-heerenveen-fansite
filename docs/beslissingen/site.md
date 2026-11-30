@@ -6711,6 +6711,8 @@
 - **Alternatieven:** een holle stip buiten de lijn (te nadrukkelijk en geen daling); een leeg gat (verbergt dat we zijn gedaald en teruggekomen); een kolom Competitie voor elk seizoen (breder dan 320 pixels); alleen een andere kleur zonder band (de lijn zou niet dalen).
 - **Later:** bij #1762 (30 november 2026) is de regel onder de kaart over de plek van de competitie waarin we speelden vervallen.
   De bijschriften zeggen het nog, en de regel met de seizoenen buiten de Eredivisie en de gestippelde lijn blijft.
+- **Later:** zie _De dip naar de Eerste divisie valt door de as van de grafiek_ (30 november 2026): de band, het getal onder de 18 en de hoogte van 9rem vervallen.
+  De gestippelde lijn in zand, de tabel, het label voor de aanwijzer en de regel onder de kaart blijven, met een nieuwe tweede zin.
 
 ## De kaarten met een plek uit `standings` noemen de competitie van een seizoen buiten de Eredivisie
 
@@ -8829,3 +8831,20 @@
   #1761 doet dit bij de andere volle tabellen.
 - **Alternatieven:** wachten op #1761 (dan schuift de pagina tot die tijd zijwaarts); de doelcijfers over twee regels (een score leest dan slecht).
 - **Wat niet past:** opengeklapt is de tabel op 320 pixels nog breder dan de kaart.
+
+## De dip naar de Eerste divisie valt door de as van de grafiek
+
+- **Datum:** 30 november 2026
+- **Besluit:** de grafiek van Seizoen voor seizoen eindigt bij plek 18.
+  Het gestippelde stuk voor de Eerste divisie zakt eronder, in de ruimte van de as, en daar staat geen getal (#1771).
+- **Waarom:** de grafiek wordt lager, vooral op een telefoon, en de dip laat nog steeds zien dat we zijn gedaald.
+- **Alternatieven:** de lijn achter het getal "90/91" door (dan is de dip half verborgen); de band boven de grond houden en samendrukken (minder winst); de band houden zoals hij is.
+- **Keuzes bij het bouwen** (30 november 2026):
+  - **Hoogte:** de grafiek is 7,5rem hoog, met en zonder seizoen buiten de Eredivisie.
+    Tussen twee plekken blijft zo ongeveer even veel ruimte als in de band (0,42 in plaats van 0,41rem).
+  - **Diepte:** de dip is zo diep als de plek in de Eerste divisie, en hoogstens drie plekken.
+    Bij een lagere plek tekent de grafiek alle seizoenen van de dip naar verhouding, zodat de lijn boven het woord "Seizoen" blijft.
+  - **Getallen:** het eerste getal staat bij het eerste seizoen na de dip aan het begin van de lijn, en de andere tellen vanaf daar.
+    Dat is nodig als de dip bij een van de eerste vijf seizoenen begint.
+    Een dip later in de lijn krijgt nu geen eigen regel: zo'n seizoen is er niet.
+  - **Alternatieven bij het bouwen:** de bestaande getallen houden en alleen het eerste verplaatsen (1999/00 raakt dan 1993/94 op een telefoon); een gecentreerd eerste getal (de lijn loopt er dan doorheen); de pagina de getallen laten kiezen met `axis.labels` (dan toont een brede grafiek niet meer getallen dan een smalle).
