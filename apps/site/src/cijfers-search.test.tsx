@@ -4,9 +4,9 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { cardLinkWords, cijfersSearchOf, showWords } from './cijfers-search'
+import { cijfersSearchOf, showWords } from './cijfers-search'
 import { type CompetitionChoice } from './competition'
-import { type Filters, findMatches, parseFilters } from './match-search'
+import { cardLinkWords, type Filters, findMatches, parseFilters } from './match-search'
 import { cleanSheetsOf, homeAwayOf, scoreCountsOf } from './matches'
 import { CleanSheetsCard, HomeAwayCard, ScoreCountsView } from './MatchViews'
 import { withoutIcons } from './without-icons'
@@ -132,10 +132,10 @@ describe('the links of Cijfers to the search', () => {
   })
 
   it('says all matches or the one match under a card', () => {
-    expect(cardLinkWords({ count: 362, href: '/' }, 'waarin we de nul hielden')).toBe(
+    expect(cardLinkWords({ count: 362 }, 'waarin we de nul hielden')).toBe(
       'Alle 362 wedstrijden waarin we de nul hielden',
     )
-    expect(cardLinkWords({ count: 1, href: '/' }, 'uit')).toBe('De wedstrijd uit')
+    expect(cardLinkWords({ count: 1 }, 'uit')).toBe('De wedstrijd uit')
   })
 
   const played = all.map((match) => ({ ...match, goals: [] }) as unknown as PublicMatch)

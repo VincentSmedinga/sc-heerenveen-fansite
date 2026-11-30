@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 
 import { CardLink, Text } from '@fansite/design-system'
 
-import { cardLinkWords, type MatchLink, showWords } from './cijfers-search'
+import { type MatchLink, showWords } from './cijfers-search'
+import { cardLinkWords } from './match-search'
 
 /**
  * The link at the bottom of a card of Cijfers to the matches behind a figure, in the search of

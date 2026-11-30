@@ -75,13 +75,6 @@ export function matchLink(
 }
 
 /**
- * The words of a link under a card: `Alle 362 wedstrijden waarin we de nul hielden`, or
- * `De wedstrijd thuis` for one.
- */
-export const cardLinkWords = ({ count }: MatchLink, what: string) =>
-  `${count === 1 ? 'De wedstrijd' : `Alle ${matchCount(count)}`} ${what}`
-
-/**
  * The words of a link in a row of a table, after what the row shows: `Toon de 111 wedstrijden
  * met 0–0`, or `Toon de wedstrijd …` for one.
  */

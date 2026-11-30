@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { CardLink } from '../card-link/CardLink'
 import { OnThisDay } from './OnThisDay'
 
 const matches = [
@@ -33,16 +34,18 @@ describe('OnThisDay', () => {
   })
 
   it('has the link under the matches, and none without it', () => {
-    const { container, rerender } = render(
+    const { rerender } = render(
       <OnThisDay intro="Twee keer." matches={matches} title="Titel">
-        <a href="/maand">Alle wedstrijden in november</a>
+        <CardLink href="/wedstrijden/zoeken?maand=11">Alle 12 wedstrijden in november</CardLink>
       </OnThisDay>,
     )
+    const link = screen.getByRole('link', { name: 'Alle 12 wedstrijden in november' })
 
-    expect(screen.getByRole('link', { name: 'Alle wedstrijden in november' })).toBeTruthy()
+    // The paragraph of the card link stands in the card itself, not in another paragraph.
+    expect(link.parentElement?.parentElement?.tagName).toBe('SECTION')
 
     rerender(<OnThisDay intro="Twee keer." matches={matches} title="Titel" />)
 
-    expect(container.querySelector('.hf-on-this-day-more')).toBeNull()
+    expect(screen.queryByRole('link')).toBeNull()
   })
 })

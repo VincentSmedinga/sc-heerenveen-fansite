@@ -4,6 +4,7 @@ import { formatNumber } from '@fansite/design-system/number'
 
 import {
   byGoalDifference,
+  cardLinkWords,
   dateLabel,
   dayOf,
   days,
@@ -169,6 +170,7 @@ export function onThisDayOf(all: readonly SearchableMatch[], now: Date): OnThisD
     return undefined
   }
 
+  const inMonth = findMatches(all, { ...nothing, date: { month: today.month } }, undefined).length
   const home = found.filter((match) => match.home).length
   const away = found.length - home
   const where =
@@ -190,7 +192,7 @@ export function onThisDayOf(all: readonly SearchableMatch[], now: Date): OnThisD
       year: match.matchDate.slice(0, 4),
     })),
     monthHref: searchHref({ ...nothing, date: { month: today.month } }),
-    monthLabel: `Alle wedstrijden in ${months[today.month - 1]}`,
+    monthLabel: cardLinkWords({ count: inMonth }, `in ${months[today.month - 1]}`),
     title: `Op deze dag: ${dateLabel(date)}`,
   }
 }

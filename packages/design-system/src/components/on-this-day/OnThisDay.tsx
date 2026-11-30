@@ -14,7 +14,7 @@ export type OnThisDayMatch = {
 }
 
 export type OnThisDayProps = Omit<ComponentPropsWithoutRef<'section'>, 'children' | 'title'> & {
-  /** The link under the matches, such as `Alle wedstrijden in november`. */
+  /** The `CardLink` under the matches, such as `Alle 112 wedstrijden in november`. */
   children?: ReactNode
   /** One line under the heading: how many matches there are, and where they were played. */
   intro: string
@@ -53,7 +53,7 @@ export const OnThisDay = ({ children, className, intro, level = 2, matches, titl
           </List.Item>
         ))}
       </List>
-      {children === undefined ? null : <p className="hf-on-this-day-more">{children}</p>}
+      {children}
     </section>
   )
 }

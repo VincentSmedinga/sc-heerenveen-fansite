@@ -1,7 +1,7 @@
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
-import { Link } from '../link/Link'
+import { CardLink } from '../card-link/CardLink'
 import { OnThisDay } from './OnThisDay'
 
 const meta = preview.meta({
@@ -15,7 +15,10 @@ const meta = preview.meta({
     title: 'Op deze dag',
   },
   argTypes: {
-    children: { control: false, description: 'De link onder de wedstrijden, zoals "Alle wedstrijden in november".' },
+    children: {
+      control: false,
+      description: 'De `CardLink` onder de wedstrijden, zoals "Alle 112 wedstrijden in november".',
+    },
     intro: { control: 'text', description: 'Eén regel onder de kop met het aantal en waar ze gespeeld zijn.' },
     level: {
       control: 'inline-radio',
@@ -46,7 +49,7 @@ export const Default = meta.story({
   name: 'Op deze dag',
   render: (args) => (
     <OnThisDay {...args}>
-      <Link href="#november">Alle wedstrijden in november</Link>
+      <CardLink href="/wedstrijden/zoeken?maand=11">Alle 112 wedstrijden in november</CardLink>
     </OnThisDay>
   ),
 })
