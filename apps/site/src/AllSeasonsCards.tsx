@@ -3,8 +3,6 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { Card, DescriptionList, Heading, Match, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
-import type { CijfersSearch } from './cijfers-search'
-
 import { type CompetitionChoice } from './competition'
 import { formatTableDay, matchMoment } from './match-format'
 import { shootOutOf } from './match-result'
@@ -16,7 +14,6 @@ import {
   recordsOf,
   type RecordStreak,
 } from './matches'
-import { MatchSearchLink } from './MatchSearchLink'
 import { BasedOn, imageCredit } from './MatchViews'
 
 /** The seasons of a streak: `1999/00`, or `1998/99 tot 1999/00` for one that ran over two. */
@@ -38,15 +35,12 @@ export function RecordsCard({
   level = 2,
   matches,
   now,
-  search,
   since,
 }: {
   competition: CompetitionChoice
   level?: 2 | 3
   matches: AllMatch[]
   now: Date
-  /** The links to the matches behind a record, in the search of matches. */
-  search?: CijfersSearch | undefined
   since: string
 }) {
   const { biggestLoss, biggestWin, mostGoals, played } = extremesOf(matches, competition)
@@ -99,7 +93,6 @@ export function RecordsCard({
               </DescriptionList.Item>
             )}
           </DescriptionList>
-          <MatchSearchLink link={search?.biggestWins()} what="die we wonnen, de grootste zege eerst" />
         </>
       )}
     </Card>

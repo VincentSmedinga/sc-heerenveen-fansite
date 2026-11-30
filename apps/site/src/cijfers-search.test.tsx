@@ -4,11 +4,11 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { cijfersSearchOf, showWords } from './cijfers-search'
+import { cardLinkWords, cijfersSearchOf, showWords } from './cijfers-search'
 import { type CompetitionChoice } from './competition'
 import { type Filters, findMatches, parseFilters } from './match-search'
 import { cleanSheetsOf, homeAwayOf, scoreCountsOf } from './matches'
-import { HomeAwayCard, ScoreCountsView } from './MatchViews'
+import { CleanSheetsCard, HomeAwayCard, ScoreCountsView } from './MatchViews'
 import { withoutIcons } from './without-icons'
 
 // Every match is made up. The same list is a list of the search and a list of Cijfers.
@@ -107,18 +107,11 @@ describe('the links of Cijfers to the search', () => {
     expect(search.venue('uit')?.count ?? 0).toBe(away.played)
     expect(search.cleanSheets()?.count ?? 0).toBe(cleanSheetsOf(inScope, choice).matches.length)
 
-    for (const link of [search.venue('thuis'), search.venue('uit'), search.cleanSheets(), search.biggestWins()]) {
+    for (const link of [search.venue('thuis'), search.venue('uit'), search.cleanSheets()]) {
       if (link !== undefined) {
         expect(shown(link.href)).toBe(link.count)
       }
     }
-
-    // The search calls a level score a draw, also when a shoot-out decided it.
-    const wins = scoreCountsOf(inScope, choice)
-      .filter(({ goalsAgainst, goalsFor }) => goalsFor > goalsAgainst)
-      .reduce((sum, { count }) => sum + count, 0)
-
-    expect(search.biggestWins()?.count ?? 0).toBe(wins)
   })
 
   it('leaves out a link that finds no match', () => {
@@ -130,9 +123,7 @@ describe('the links of Cijfers to the search', () => {
     expect(cijfersSearchOf(all, { competition: 'league', season: '2003/04' }).cleanSheets()?.href).toBe(
       '/wedstrijden/zoeken?van=2003%2F04&tot=2003%2F04&competitie=eredivisie&competitie=eerste-divisie&zij=0',
     )
-    expect(cijfersSearchOf(all, { competition: 'all' }).biggestWins()?.href).toBe(
-      '/wedstrijden/zoeken?uitslag=gewonnen&volgorde=doelsaldo',
-    )
+    expect(cijfersSearchOf(all, { competition: 'all' }).cleanSheets()?.href).toBe('/wedstrijden/zoeken?zij=0')
   })
 
   it('says what you get, with the number', () => {
@@ -140,27 +131,69 @@ describe('the links of Cijfers to the search', () => {
     expect(showWords({ count: 1, href: '/' }, 'met 0–0')).toBe('Toon de wedstrijd met 0–0')
   })
 
-  it('links each score and the sides of the card Thuis en uit, with names that say where they go', () => {
+  it('says all matches or the one match under a card', () => {
+    expect(cardLinkWords({ count: 362, href: '/' }, 'waarin we de nul hielden')).toBe(
+      'Alle 362 wedstrijden waarin we de nul hielden',
+    )
+    expect(cardLinkWords({ count: 1, href: '/' }, 'uit')).toBe('De wedstrijd uit')
+  })
+
+  const played = all.map((match) => ({ ...match, goals: [] }) as unknown as PublicMatch)
+
+  it('links each score, with a name that says where the link goes', () => {
     const search = cijfersSearchOf(all, { competition: 'all' })
-    const counts = scoreCountsOf(
-      all.map((match) => ({ ...match, goals: [] }) as unknown as PublicMatch),
-      'all',
-    )
+    const counts = scoreCountsOf(played, 'all')
     const scores = withoutIcons(renderToStaticMarkup(<ScoreCountsView counts={counts} empty="Geen." search={search} />))
-    const sides = withoutIcons(
-      renderToStaticMarkup(
-        <HomeAwayCard
-          competition="all"
-          matches={all.map((match) => ({ ...match, goals: [] }) as unknown as PublicMatch)}
-          search={search}
-        />,
-      ),
-    )
 
     expect(scores).toContain('href="/wedstrijden/zoeken?wij=0&amp;zij=0"')
     expect(scores).toContain(', toon de 2 wedstrijden met 0–0')
-    expect(sides).toContain('Toon de 6 wedstrijden thuis')
-    expect(sides).toContain('Toon de 4 wedstrijden uit')
-    expect(sides).toContain('href="/wedstrijden/zoeken?waar=thuis"')
   })
+
+  it('ends the card Thuis en uit of one season with a link for each side', () => {
+    const html = withoutIcons(
+      renderToStaticMarkup(
+        <HomeAwayCard competition="all" matches={played} search={cijfersSearchOf(all, { competition: 'all' })} />,
+      ),
+    )
+
+    expect(html).toMatch(
+      /<\/table>.*href="\/wedstrijden\/zoeken\?waar=thuis"[^>]*>(<[^>]+>)*Alle 6 wedstrijden thuis.*href="\/wedstrijden\/zoeken\?waar=uit"[^>]*>(<[^>]+>)*Alle 4 wedstrijden uit/,
+    )
+  })
+
+  it('has no link under the card Thuis en uit of all seasons', () => {
+    const html = renderToStaticMarkup(
+      <HomeAwayCard
+        competition="all"
+        matches={played}
+        search={cijfersSearchOf(all, { competition: 'all' })}
+        since="2001/02"
+      />,
+    )
+
+    expect(html).not.toContain('/wedstrijden/zoeken')
+  })
+
+  it.each([undefined, '2001/02'])(
+    'ends the card De nul gehouden with the link, after the button for more: since %s',
+    (since) => {
+      const search = cijfersSearchOf(all, { competition: 'all' })
+      const html = withoutIcons(
+        renderToStaticMarkup(
+          <CleanSheetsCard
+            competition="all"
+            count={1}
+            matches={played}
+            now={new Date('2026-11-30T12:00:00Z')}
+            search={search}
+            since={since}
+          />,
+        ),
+      )
+
+      expect(html).toMatch(
+        /Laad \d+ meer.*<\/form>.*href="\/wedstrijden\/zoeken\?zij=0"[^>]*>(<[^>]+>)*Alle \d+ wedstrijden waarin we de nul hielden/,
+      )
+    },
+  )
 })

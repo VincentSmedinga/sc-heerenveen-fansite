@@ -195,7 +195,7 @@ export async function AllSeasonsPage({ searchParams }: { searchParams: Promise<S
       <CardGroup area="results" id="uitslagen" title="Uitslagen">
         <HomeAwayCard competition={competition} level={3} matches={matches} search={search} since={since} />
         <ScoreCountsCard competition={competition} level={3} matches={matches} search={search} since={since} />
-        <RecordsCard competition={competition} level={3} matches={matches} now={now} search={search} since={since} />
+        <RecordsCard competition={competition} level={3} matches={matches} now={now} since={since} />
       </CardGroup>
       <CardGroup area="goals" id="doelpunten" title="Doelpunten">
         <GoalsPerQuarterCard competition={competition} level={3} matches={matches} since={since} />

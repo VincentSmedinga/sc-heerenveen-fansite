@@ -5971,6 +5971,9 @@
   - **Het ontwerp** toont één link onder de kaart Hoe vaak welke uitslag; het issue vraagt een link bij elke uitslag in de lijst, en die is er.
 - **Waarom:** de getallen op Cijfers zijn een ingang: wie "111 keer 0–0" ziet, wil die wedstrijden zien, en snijden doet Zoeken al.
 - **Alternatieven:** filters op Cijfers zelf; een getal in de link dat de kaart telt in plaats van Zoeken; links voor alle kaarten, ook die Zoeken nog niet kan filteren.
+- **Later:** zie _Een zoeklink onder een kaart heet "Alle … wedstrijden …" en staat onderaan_ en _Bij alle seizoenen ontbreken de links met een heel groot resultaat_ (30 november 2026).
+  De link onder een kaart heet nu "Alle … wedstrijden …", Records heeft geen link meer en Thuis en uit alleen bij een seizoen.
+  De links in de rijen van een tabel heten nog "Toon de …".
 
 ## Overal een `Match`, en `ShortMatch` vervalt
 
@@ -8871,3 +8874,21 @@
 - **Alternatieven:** de grafiek ongeveer twee keer zo hoog maken en alle zes getallen houden; kortere getallen, zoals "30k".
   Tot en met 30.000 altijd 10.000, 20.000 en 30.000: dan komen de staafjes van de seizoenen tot 15.000 toeschouwers niet boven de helft.
   Altijd drie getallen: dan blijft bij een hoogste aantal van 16.000 bijna de helft van de grafiek leeg.
+
+## Een zoeklink onder een kaart heet "Alle … wedstrijden …" en staat onderaan
+
+- **Datum:** 30 november 2026
+- **Besluit:** elke link onder een kaart naar de zoekpagina is een `CardLink` aan het eind van de kaart, met het aantal wedstrijden in de naam en een vergrootglas erachter (#1763).
+  - Bij één wedstrijd heet hij "De wedstrijd …".
+  - Hij staat na de inhoud van de kaart en na de knop "Laad … meer".
+  - `CardLink` kiest het vergrootglas zelf voor elk pad op de site dat op `/zoeken` eindigt, dus ook voor "Meer nieuws over …".
+- **Waarom:** zo herken je de link op elke kaart, en zie je vooraf dat je bij de zoekresultaten uitkomt.
+- **Alternatieven:** "Toon de …" houden; de link direct onder het cijfer laten staan; een vergrootglas ook achter elke gelinkte rij in een tabel.
+
+## Bij alle seizoenen ontbreken de links met een heel groot resultaat
+
+- **Datum:** 30 november 2026
+- **Besluit:** bij alle seizoenen zijn er geen links voor thuis, uit en de gewonnen wedstrijden bij Records (#1763).
+  Smalle zoekopdrachten, zoals de nul, houden hun link.
+- **Waarom:** een lijst met honderden wedstrijden helpt weinig.
+- **Alternatieven:** een grens van 100 wedstrijden voor elke link (dan verdwijnt ook de link van De nul gehouden); geen enkele link bij alle seizoenen.

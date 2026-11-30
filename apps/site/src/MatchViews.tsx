@@ -203,7 +203,6 @@ export function CleanSheetsCard({
       ) : (
         <>
           <Text>{`${formatNumber(sheets.length)} keer de nul gehouden in ${formatNumber(played)} ${played === 1 ? 'wedstrijd' : 'wedstrijden'}`}</Text>
-          <MatchSearchLink link={search?.cleanSheets()} what="waarin we de nul hielden" />
           <List role="list">
             {shown.map((match, index) => (
               <List.Item id={`nul-${index + 1}`} key={`${match.matchDate}-${match.competition}-${match.opponent}`}>
@@ -233,6 +232,7 @@ export function CleanSheetsCard({
               </Button>
             </Form>
           )}
+          <MatchSearchLink link={search?.cleanSheets()} what="waarin we de nul hielden" />
         </>
       )}
     </Card>
@@ -668,8 +668,13 @@ export function HomeAwayCard({
             // A fixed series of figures in an order that tells a story: no sorting.
             sortable={false}
           />
-          <MatchSearchLink link={search?.venue('thuis')} what="thuis" />
-          <MatchSearchLink link={search?.venue('uit')} what="uit" />
+          {/* Over all seasons the search behind these would find hundreds of matches. */}
+          {since === undefined && (
+            <>
+              <MatchSearchLink link={search?.venue('thuis')} what="thuis" />
+              <MatchSearchLink link={search?.venue('uit')} what="uit" />
+            </>
+          )}
         </>
       )}
     </Card>
