@@ -107,7 +107,7 @@
       vertical-align: top;
     }
 
-    /* The logo takes what the buttons leave, with room for its shield and longest word (see above). */
+    /* The logo takes what the buttons leave, and keeps room for its longest word (see above). */
     > :is(.hf-logo, :has(> .hf-logo)):first-child {
       flex: 1 1 0;
       min-inline-size: min(100%, var(--hf-wordmark-font-size) * 8);
