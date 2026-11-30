@@ -17,7 +17,7 @@ const meta = preview.meta({
       description: {
         component: [
           'Een groep kaarten onder een eigen kop, voor een pagina met veel kaarten, zoals Cijfers: de pagina leest in delen in plaats van als één stapel.',
-          'De kop staat onder een lijn, en de kaarten staan in twee kolommen als er plaats voor is (zie `CardColumns`). De kop van een kaart in de groep is een kop van niveau 3.',
+          'De kop staat onder een lijn, en de kaarten staan in twee kolommen (zie `CardColumns`) als elke kaart dan minstens zo breed is als op een telefoon. Zo heeft een tabel naast een andere kaart nooit minder ruimte dan op een telefoon. De kop van een kaart in de groep is een kop van niveau 3.',
           'In een browser die CSS Grid Lanes kent, sluiten de kaarten in een kolom op elkaar aan; elders staan ze in een raster. De volgorde van de bron blijft de leesvolgorde.',
         ].join('\n'),
       },

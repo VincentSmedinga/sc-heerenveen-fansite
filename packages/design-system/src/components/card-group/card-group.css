@@ -4,6 +4,18 @@
  */
 
 @layer hf.components {
+  /*
+   * In a group, two cards stand next to each other only when each is at least as wide as on a
+   * phone of 360 pixels (20.5rem), so a table in a card never has less room beside another
+   * card than on a phone: two of those and the space between them are 43rem.
+   */
+  @container hf-card-columns (width < 43rem) {
+    .hf-card-group .hf-card-columns-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   .hf-card-group {
     display: grid;
     gap: var(--hf-space-m);

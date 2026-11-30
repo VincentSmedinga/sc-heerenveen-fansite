@@ -194,7 +194,12 @@ const ScoresCard = ({
         Uitslagen geteld
       </Heading>
       <DonutChart labels={false} ranked slices={slices} />
-      <DataTable.Group>
+      <DataTable.Group
+        rowLength={
+          Math.max(...slices.map(({ label }) => label.length)) +
+          Math.max(...slices.map(({ value }) => `${value}×`.length))
+        }
+      >
         {outcomes.map(({ heading, tone, word }) => {
           const rows = slices.flatMap((slice, index) => (slice.tone === tone ? [{ index, slice }] : []))
 
@@ -227,6 +232,21 @@ const ScoresCard = ({
 export const Scores = meta.story({
   name: 'Een plak per uitslag in groen, grijs en rood, met drie tabellen',
   render: () => <ScoresCard slices={scores} />,
+})
+
+const manyScores = [
+  { label: '1–0', tone: 'positive', value: 112 },
+  { label: '2–1', tone: 'positive', value: 104 },
+  { label: '11–0', tone: 'positive', value: 1 },
+  { label: '1–1', tone: 'neutral', value: 138 },
+  { label: '2–2', tone: 'neutral', value: 91 },
+  { label: '1–2', tone: 'negative', value: 101 },
+  { label: '0–1', tone: 'negative', value: 74 },
+] as const satisfies DonutChartSlice[]
+
+export const ScoresWithThreeDigits = meta.story({
+  name: 'Aantallen van drie cijfers: twee tabellen naast elkaar op een telefoon',
+  render: () => <ScoresCard maxInlineSize="22rem" slices={manyScores} />,
 })
 
 export const ScoresTwelve = meta.story({

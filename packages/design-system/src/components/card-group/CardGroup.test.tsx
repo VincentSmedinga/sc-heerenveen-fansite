@@ -49,3 +49,13 @@ describe('card-group.css', () => {
     expect(css).toContain('border-block-start: 2px solid var(--hf-colour-border-group);')
   })
 })
+
+describe('the room of the cards in a group', () => {
+  const css = readFileSync(join(import.meta.dirname, 'card-group.css'), 'utf8').replace(/\/\*.*?\*\//gs, '')
+
+  it('puts two cards side by side only when each is as wide as on a phone, from 43rem', () => {
+    expect(css).toMatch(
+      /@container hf-card-columns \(width < 43rem\) \{\s*\.hf-card-group \.hf-card-columns-grid \{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\);/u,
+    )
+  })
+})

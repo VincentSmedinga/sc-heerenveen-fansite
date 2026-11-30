@@ -81,10 +81,6 @@ describe('the page Toegankelijkheid', () => {
     expect(html).not.toMatch(/<[ou]l/)
   })
 
-  it('names the one table that does not fit a narrow screen yet', () => {
-    expect(html).toContain('Eén tabel nog niet: Per competitie')
-  })
-
   it('names what does not work yet with text at 200%', () => {
     expect(plain).toMatch(/Met tekst op 200% schuiven Cijfers en clubpagina(&#x27;|')s nog zijwaarts\./)
     expect(html).toContain('Soms lopen dan jaren door elkaar.')

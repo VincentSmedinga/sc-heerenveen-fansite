@@ -307,6 +307,32 @@
       margin-inline-end: calc(-3 * var(--hf-space-m));
     }
   }
+
+  /*
+   * A group that knows how long its rows are (`rowLength`), such as the scores of Uitslagen
+   * geteld. A column is as wide as a row on one line needs: its characters, and 2.125rem for
+   * the marker and the space around the cells. So only as many tables stand next to each other
+   * as fit, three with short rows on a phone and two with long ones. The first table takes two
+   * rows, so with two columns the second and the third stand under each other beside it. The
+   * second row takes the height that the first table has left, so the third table is directly
+   * under the second one.
+   */
+  .hf-data-table-group-fit {
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(calc(var(--hf-data-table-group-row) * 1ch + 2.125rem), 100%), 1fr)
+    );
+    grid-template-rows: auto 1fr;
+
+    & > :first-child {
+      grid-row: span 2;
+    }
+
+    /* A label never breaks, at any width or setting: "11–0" stays on one line. */
+    & .hf-data-table-marked {
+      white-space: nowrap;
+    }
+  }
 }
 
 @layer hf.components {
@@ -348,6 +374,20 @@
 
     .hf-data-table-more .hf-data-table :is(th, td):first-child {
       padding-inline-end: calc(var(--hf-space-xs) / 2);
+    }
+  }
+}
+
+@layer hf.components {
+  /*
+   * With all columns and less room than a table with large figures needs, as on a narrow
+   * phone, such a table only fits when a long score may break after its dash (`breaks` on
+   * the cell, such as the goals for and against over all seasons). Other cells never break.
+   * Without JavaScript (no `data-ready`) every column is there, so the same holds.
+   */
+  @container hf-data-table-more (inline-size < 18.375rem) {
+    .hf-data-table-more:is([data-open], :not([data-ready])) .hf-data-table td.hf-cell-breaks {
+      white-space: normal;
     }
   }
 }

@@ -37,8 +37,7 @@ export default function AccessibilityPage() {
           We vinden toegankelijkheid belangrijk. Alles wat we toevoegen, maken we vanaf het begin toegankelijk. Een
           programma controleert elke pagina, in licht en donker. We lopen een checklist langs. Lopende tekst haalt een
           contrast van 7:1, je ziet altijd waar de focus staat en knoppen zijn minstens 44 pixels hoog. De pagina's
-          lopen door zonder zijwaarts scrollen, ook op 320 pixels breed. Eén tabel nog niet: Per competitie, bij de
-          cijfers van alle seizoenen, als je daar alle kolommen opent. Met tekst op 200% schuiven Cijfers en
+          lopen door zonder zijwaarts scrollen, ook op 320 pixels breed. Met tekst op 200% schuiven Cijfers en
           clubpagina's nog zijwaarts. Soms lopen dan jaren door elkaar.
         </Text>
         <Heading anchor id="contact" level={2}>

@@ -617,3 +617,55 @@ describe('DataTable.Group', () => {
     })
   })
 })
+
+describe('a DataTable.Group that knows how long its rows are', () => {
+  const group = (rowLength?: number) => (
+    <DataTable.Group {...(rowLength === undefined ? {} : { rowLength })}>
+      <DataTable
+        caption="Winst"
+        columns={['Winst', { hidden: true, name: 'Keer' }]}
+        rows={[
+          { cells: ['138×'], header: '11–0', marker: <span data-marker="" /> },
+          { cells: ['2×'], header: '2–1', href: '/x', marker: <span data-marker="" /> },
+        ]}
+        sortable={false}
+      />
+    </DataTable.Group>
+  )
+
+  it('gives the length to the styles', () => {
+    const html = renderToStaticMarkup(group(8))
+
+    expect(html).toContain('class="hf-data-table-group hf-data-table-group-fit"')
+    expect(html).toContain('style="--hf-data-table-group-row:8"')
+  })
+
+  it('is an ordinary group without a length', () => {
+    const html = renderToStaticMarkup(group())
+
+    expect(html).toContain('class="hf-data-table-group"')
+    expect(html).not.toContain('--hf-data-table-group-row')
+  })
+
+  it('puts the label behind a marker in an element of its own, with or without a link', () => {
+    const html = renderToStaticMarkup(group(8))
+
+    expect(html).toContain('<span data-marker=""></span><span class="hf-data-table-marked">11–0</span>')
+    expect(html).toContain('<span class="hf-data-table-marked"><a href="/x">2–1</a></span>')
+  })
+})
+
+describe('a cell that may break', () => {
+  it('has a class of its own, and no other cell has it', () => {
+    const html = renderToStaticMarkup(
+      <DataTable
+        caption="Doelpunten"
+        columns={['Competitie', 'Gespeeld', 'Doelpunten']}
+        rows={[{ cells: [1126, { breaks: true, sortValue: 100, text: '1.600–1.500' }], header: 'Eredivisie' }]}
+      />,
+    )
+
+    expect(html).toContain('<td class="hf-numeric hf-cell-breaks">1.600–1.500</td>')
+    expect(html.match(/hf-cell-breaks/g)).toHaveLength(1)
+  })
+})

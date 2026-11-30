@@ -1336,7 +1336,7 @@ await withEmptyDatabase((database) =>
     // search of matches when it finds some, with where it goes said after the score.
     assert.match(
       statisticsHtml,
-      /<h3[^>]*id="uitslagen-geteld">.*?Uitslagen getel.*?<\/h3>.*?<div aria-hidden="true" class="hf-donut-chart hf-donut-chart-bare">.*?<div class="hf-data-table-group">.*?<th scope="col"><span aria-hidden="true">Winst \d+×<\/span><span class="hf-visually-hidden">Winst, \d+ keer<\/span><\/th>.*?<th scope="row"><span aria-hidden="true" class="hf-donut-chart-swatch [^"]*" style="--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"><\/span>(?:<a href="\/wedstrijden\/zoeken\?[^"]*">)?\d+–\d+(?:<span class="hf-visually-hidden">, toon de [^<]*<\/span><\/a>)?<span class="hf-visually-hidden">, (?:winst|gelijk|verlies)<\/span><\/th>/s,
+      /<h3[^>]*id="uitslagen-geteld">.*?Uitslagen getel.*?<\/h3>.*?<div aria-hidden="true" class="hf-donut-chart hf-donut-chart-bare">.*?<div class="hf-data-table-group hf-data-table-group-fit"[^>]*>.*?<th scope="col"><span aria-hidden="true">Winst \d+×<\/span><span class="hf-visually-hidden">Winst, \d+ keer<\/span><\/th>.*?<th scope="row"><span aria-hidden="true" class="hf-donut-chart-swatch [^"]*" style="--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"><\/span><span class="hf-data-table-marked">(?:<a href="\/wedstrijden\/zoeken\?[^"]*">)?\d+–\d+(?:<span class="hf-visually-hidden">, toon de [^<]*<\/span><\/a>)?<\/span><span class="hf-visually-hidden">, (?:winst|gelijk|verlies)<\/span><\/th>/s,
     )
     // The card Doelpuntenmakers is on the page Spelers alone (#774): no heading, no anchor and
     // no link to it on this page.

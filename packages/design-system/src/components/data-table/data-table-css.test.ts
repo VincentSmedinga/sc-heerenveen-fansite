@@ -68,6 +68,27 @@ describe('data-table.css', () => {
     expect(css).not.toMatch(/@media \((?:min|max)-width/u)
   })
 
+  it('stands only as many tables side by side as fit a row on one line, in a group that knows how long its rows are', () => {
+    expect(css).toMatch(
+      /\.hf-data-table-group-fit \{\s*grid-template-columns: repeat\(\s*auto-fit,\s*minmax\(min\(calc\(var\(--hf-data-table-group-row\) \* 1ch \+ 2\.125rem\), 100%\), 1fr\)\s*\);/u,
+    )
+  })
+
+  it('puts the third table of such a group directly under the second, beside the first', () => {
+    expect(css).toMatch(/\.hf-data-table-group-fit \{[^}]*grid-template-rows: auto 1fr;/u)
+    expect(css).toMatch(/& > :first-child \{\s*grid-row: span 2;/u)
+  })
+
+  it('never breaks a label behind a marker in such a group, such as the score 11–0', () => {
+    expect(css).toMatch(/& \.hf-data-table-marked \{\s*white-space: nowrap;/u)
+  })
+
+  it('lets a long score break after its dash in a table with all its columns and little room, also without JavaScript', () => {
+    expect(css).toMatch(
+      /@container hf-data-table-more \(inline-size < 18\.375rem\) \{\s*\.hf-data-table-more:is\(\[data-open\], :not\(\[data-ready\]\)\) \.hf-data-table td\.hf-cell-breaks \{\s*white-space: normal;/u,
+    )
+  })
+
   it('lets a header beside a hidden one run over it by three steps m, and wrap when that is not enough', () => {
     const rule =
       /thead th:first-child:has\(\+ th > \.hf-visually-hidden:only-child\) > \[aria-hidden='true'\] \{([^}]*)\}/u.exec(

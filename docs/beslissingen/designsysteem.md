@@ -2196,6 +2196,7 @@
   De cijfers staan toch al in de tabel, en kleur is niet het enige: de tabel noemt de uitslag en de uitkomst in woorden.
   Eén functie voor de sterkte houdt het vlakje en de plak gelijk, ook als de regel voor de sterkte verandert.
 - **Alternatieven:** drie plakken (winst, gelijk, verlies) met tekst rond de ring; alleen de grote plakken benoemen (een verborgen regel over wat er een naam krijgt); een eigen tabelonderdeel voor de uitslagen in plaats van `marker` en `note` op `DataTable` (een tweede tabel met dezelfde opmaak); één tabel met alle uitslagen onder elkaar (de eerste versie van deze pull request, tot de projecteigenaar drie tabellen naast elkaar vroeg); de groepen van één kleur een stukje uit de ring trekken (de ring wordt er onrustig van, dus de projecteigenaar liet het weer weg).
+- **Later:** sinds 30 november 2026 staan bij Uitslagen geteld alleen zoveel tabellen naast elkaar als passen (#1777); zie _Bij Uitslagen geteld staan alleen zoveel tabellen naast elkaar als op één regel passen_.
 
 ## De baan van de schakelaar is een doorzichtige tint
 
@@ -3444,6 +3445,7 @@
   - **Een lijst in twee kolommen:** `List` heeft `columns`, met CSS multi-column, voor korte regels zoals een werelddeel en zijn aantal; de volgorde in de code blijft de leesvolgorde.
 - **Waarom:** grid lanes haalt de gaten weg waar de browser het kent, en wie het niet kent ziet nog altijd een goede pagina.
 - **Alternatieven:** twee losse kolommen (een andere volgorde in de code, en de rechterkolom wordt zo'n 45 procent langer); één kolom; een script dat de kolommen vult.
+- **Later:** sinds 30 november 2026 staan in een `CardGroup` twee kaarten pas naast elkaar als elk minstens 20,5rem breed is (#1777); zie _Een geopende tabel past ook in een smalle kaart_.
 
 ## Een zoekpagina krijgt een filterkaart, een chip en een regel met de uitslagen
 
@@ -5178,6 +5180,7 @@
   Zo staan ze van 320 tot 1300 pixels op één regel, en blijven drie tabellen naast elkaar staan.
   Met meer ruimte tussen de letters (WCAG 1.4.12) breekt de kop af en valt hij niet over de tabel ernaast.
 - **Alternatieven:** de kop nooit laten afbreken (met meer letterruimte valt hij bij 362 tot 378 pixels over de buurtabel en schuift de pagina opzij); bredere kolommen (dan passen er op een telefoon maar twee naast elkaar); de kop over beide kolommen met `colSpan` (dan vervalt de kop "Keer" voor de schermlezer, en bij 390 pixels breekt de tekst nog af); kleinere letters in deze koppen.
+- **Later:** sinds 30 november 2026 staan bij Uitslagen geteld alleen zoveel tabellen naast elkaar als passen (#1777); zie _Bij Uitslagen geteld staan alleen zoveel tabellen naast elkaar als op één regel passen_.
 
 ## De naam in een beschrijvingslijst heeft gewicht 500
 
@@ -5296,3 +5299,37 @@
   Net onder een stap staan er soms minder jaren dan er zouden passen.
   Met de tekstafstanden van WCAG 1.4.12 blijft op sommige breedtes minder dan 8 pixels tussen twee jaren, zonder dat ze elkaar raken.
 - **Alternatieven:** de pagina minder jaren laten kiezen (dan staan er ook op een brede kaart minder); in de browser meten met JavaScript (de grafiek komt van de server); een precieze breedte per label met een rekentruc in CSS (moeilijk te lezen).
+
+## Bij Uitslagen geteld staan alleen zoveel tabellen naast elkaar als op één regel passen
+
+- **Datum:** 30 november 2026
+- **Besluit:** hoeveel tabellen naast elkaar staan, hangt af van de ruimte die hun uitslagen en aantallen nodig hebben (#1777).
+  Bij alle seizoenen zijn dat er op een telefoon twee, en met aantallen van één cijfer blijven het er drie.
+  Een uitslag breekt nooit af.
+- **Waarom:** een uitslag lees je alleen goed op één regel.
+  Bij een seizoen is er ruimte voor drie, en dat overzicht houden we.
+- **Alternatieven:** op een telefoon altijd hoogstens twee (een seizoen verliest zijn drie kolommen zonder reden); drie houden met minder ruimte, een kleiner vakje of kleinere letters (met drie cijfers past dat bijna niet, en met 11–0 niet); het aantal onder de uitslag (de kaart wordt veel hoger).
+- **Keuzes bij het bouwen:**
+  - De pagina geeft `DataTable.Group` met `rowLength` mee hoeveel tekens de langste uitslag en het langste aantal samen zijn.
+    CSS rekent daar de breedte van een kolom uit, zonder JavaScript.
+    Zelf uit de rijen tellen in het component was het alternatief; dan verandert ook elke andere groep.
+  - Het label achter een merkteken staat in een eigen element, zodat het niet breekt en het vakje er bij weinig ruimte boven mag staan.
+
+## Bij twee naast elkaar staat Verlies onder Gelijk
+
+- **Datum:** 30 november 2026
+- **Besluit:** staan er twee tabellen naast elkaar, dan staat Winst links en staan Gelijk en Verlies onder elkaar rechts (#1777).
+  De volgorde in de code blijft Winst, Gelijk, Verlies.
+- **Waarom:** Gelijk is veel korter dan Winst.
+  Bij alle seizoenen is de kaart op 390 pixels zo ongeveer 1.500 pixels hoog, tegen ongeveer 1.900 eerder.
+- **Alternatieven:** Verlies onder Winst, zoals een gewoon raster doet (ongeveer 2.280 pixels hoog, met een groot leeg vlak onder Gelijk).
+
+## Een geopende tabel past ook in een smalle kaart
+
+- **Datum:** 30 november 2026
+- **Besluit:** twee kaarten in een `CardGroup` staan pas naast elkaar als elk minstens 20,5rem breed is, zo breed als op een telefoon van 360 pixels.
+  In een `DataTable.More` met alle kolommen en weinig ruimte, geopend of zonder JavaScript, mag een lange score, met een getal vanaf 1.000, na zijn streepje afbreken (#1777).
+  Andere cellen breken niet.
+- **Waarom:** Per competitie past met alle kolommen niet in een kaart van 208 tot 290 pixels, en ook niet op een telefoon van 320 pixels.
+  De breedte van de kaarten is het besluit van #1782, dat hier eerder nodig was.
+- **Alternatieven:** de kaart die opengaat over de hele rij laten lopen (de kaart springt dan onder de knop weg); de tabel in zijn eigen vlak laten schuiven (dat vraagt #1782 pas, en #1777 vraagt dat ze past); kleinere letters.
