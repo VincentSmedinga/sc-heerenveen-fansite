@@ -16,7 +16,10 @@ import { BarChart, type BarChartBar } from './BarChart'
 
 const meta = preview.meta({
   argTypes: {
-    axis: { description: 'De nummers onder de plekken en het bijschrift, of `false` voor niets.' },
+    axis: {
+      description:
+        'De nummers onder de plekken, elk met een streepje erboven, en het bijschrift, of `false` voor niets.',
+    },
     bars: { description: 'De staafjes, één per plek. `null` is een plek zonder staafje.' },
     children: { description: 'Lagen op dezelfde grafiek, zoals een `BarChart.Trend`.' },
     dividers: {
@@ -201,7 +204,6 @@ const PlaceLine = ({
       <BarChart
         axis={{
           labels: [1, 8, 17, 25, 34].map((round) => ({ at: round - 0.5, text: String(round) })),
-          marks: true,
           title: 'Speelronde',
         }}
         bars={rounds.map(() => null)}
@@ -227,7 +229,7 @@ const PlaceLine = ({
 )
 
 export const PlaceFullSeason = meta.story({
-  name: 'Lijn met omgekeerde as: een heel seizoen, met streepjes en een vet deel in de tooltip',
+  name: 'Lijn met omgekeerde as: een heel seizoen, met eigen plekken op de as en een vet deel in de tooltip',
   render: () => <PlaceLine rounds={places} />,
 })
 

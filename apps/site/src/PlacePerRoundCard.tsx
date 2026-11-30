@@ -121,7 +121,6 @@ export function PlacePerRoundCard({
       <BarChart
         axis={{
           labels: marked.rounds.map((round) => ({ at: round - 0.5, text: String(round) })),
-          marks: true,
           title: 'Speelronde',
         }}
         bars={places.map(() => null)}

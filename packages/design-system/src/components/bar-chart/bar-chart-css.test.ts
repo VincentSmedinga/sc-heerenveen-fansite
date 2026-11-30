@@ -84,6 +84,27 @@ describe('bar-chart.css', () => {
     expect(css).toMatch(/@container[^{]*\{[\s\S]*\.hf-bar-chart-number-wide \{[^}]*display: block/u)
   })
 
+  it('puts a stroke above every number, in the colour of its text, so it is as visible in light and dark', () => {
+    const stroke = declarationsOf('.hf-bar-chart-number::before')
+
+    expect(stroke).toMatch(/content: ''/u)
+    expect(stroke).toMatch(/background-color: currentcolor/u)
+    expect(stroke).toMatch(/block-size: 0\.25rem/u)
+    expect(stroke).toMatch(/inline-size: 1px/u)
+    expect(stroke).toMatch(/inset-inline-start: 50%/u)
+  })
+
+  it('keeps the stroke above the text, in room the row of numbers has for it', () => {
+    expect(declarationsOf('.hf-bar-chart-numbers')).toMatch(/block-size: 1\.5rem/u)
+    expect(declarationsOf('.hf-bar-chart-number')).toMatch(/padding-block-start: var\(--hf-space-xs\)/u)
+  })
+
+  it('shows the strokes in a system colour in forced colours, where a background colour is replaced', () => {
+    expect(css).toMatch(
+      /@media \(forced-colors: active\)[\s\S]*\.hf-bar-chart-number::before \{\s*background-color: CanvasText/u,
+    )
+  })
+
   it('shows the bars and the line in a system colour in forced colours, and the edge in the colour of the page', () => {
     expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.hf-bar-chart-bar \{\s*background-color: CanvasText/u)
     expect(css).toMatch(/\.hf-bar-chart-trend-line \{\s*stroke: CanvasText/u)
