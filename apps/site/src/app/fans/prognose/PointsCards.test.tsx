@@ -126,9 +126,10 @@ describe('the card "Zo deed iedereen het"', () => {
   it('has the exact scores, the outcomes and the average from five predictions', () => {
     const html = renderToStaticMarkup(<CrowdCard figures={{ average: 18.4, count: 54, exact: 6, outcome: 31 }} />)
 
-    expect(html).toContain('6 fans hadden de eindstand precies goed.')
-    expect(html).toContain('31 fans hadden de uitslag goed.')
-    expect(html).toContain('Gemiddeld 18,4 punten, van 54 voorspellingen.')
+    // The three sentences stand in one paragraph.
+    expect(html).toContain(
+      '<p>6 fans hadden de eindstand precies goed. 31 fans hadden de uitslag goed. Gemiddeld 18,4 punten, van 54 voorspellingen.</p>',
+    )
     expect(html).not.toMatch(/hf-card-(soft|strong|warm)/)
   })
 

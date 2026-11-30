@@ -978,14 +978,14 @@ describe('the page /wedstrijden/cijfers', () => {
       })
 
       expect(section(await render(), 'doelpunten-per-kwartier')).toContain(
-        '<p class="hf-meta">Doelpunten in de verlenging tellen niet mee in de tabel, wel in de twee regels erboven.</p>',
+        '<p class="hf-meta">Doelpunten in de verlenging tellen niet mee in de tabel, wel in de twee zinnen erboven.</p>',
       )
     })
 
-    it('has two lines under the table with the late goals and the goals in stoppage time, for and against', async () => {
+    it('has two sentences under the table with the late goals and the goals in stoppage time, for and against', async () => {
       const card = section(await render(), 'doelpunten-per-kwartier')
 
-      expect(card).toContain('<p>Na de 80e minuut: 0 voor, 1 tegen</p><p>In blessuretijd: 1 voor, 1 tegen</p>')
+      expect(card).toContain('<p>Na de 80e minuut: 0 voor, 1 tegen. In blessuretijd: 1 voor, 1 tegen.</p>')
       expect(card.indexOf('</table>')).toBeLessThan(card.indexOf('Na de 80e minuut'))
       expect(card.indexOf('In blessuretijd')).toBeLessThan(card.indexOf('gespeelde wedstrijd'))
     })
@@ -1001,10 +1001,10 @@ describe('the page /wedstrijden/cijfers', () => {
       vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: [...goalMatches, cup] })
 
       expect(section(await render(), 'doelpunten-per-kwartier')).toContain(
-        'Na de 80e minuut: 1 voor, 1 tegen</p><p>In blessuretijd: 2 voor, 1 tegen',
+        'Na de 80e minuut: 1 voor, 1 tegen. In blessuretijd: 2 voor, 1 tegen.',
       )
       expect(section(await render(eredivisie), 'doelpunten-per-kwartier')).toContain(
-        'Na de 80e minuut: 0 voor, 1 tegen</p><p>In blessuretijd: 1 voor, 1 tegen',
+        'Na de 80e minuut: 0 voor, 1 tegen. In blessuretijd: 1 voor, 1 tegen.',
       )
     })
 
@@ -1015,7 +1015,7 @@ describe('the page /wedstrijden/cijfers', () => {
       })
 
       expect(section(await render(), 'doelpunten-per-kwartier')).toContain(
-        'Na de 80e minuut: 0 voor, 0 tegen</p><p>In blessuretijd: 0 voor, 0 tegen',
+        'Na de 80e minuut: 0 voor, 0 tegen. In blessuretijd: 0 voor, 0 tegen.',
       )
     })
 
@@ -1128,14 +1128,16 @@ describe('the page /wedstrijden/cijfers', () => {
       expect(card.indexOf('class="hf-table-legend"')).toBeLessThan(card.indexOf('Na een voorsprong'))
     })
 
-    it('says in how many matches sc Heerenveen won after trailing and did not win after leading', async () => {
+    it('says in how many matches we won after trailing and did not win after leading', async () => {
       const card = section(await render(), 'hoe-de-wedstrijden-verlopen')
 
-      expect(card).toContain('Na een achterstand won sc Heerenveen nog geen wedstrijd.')
-      expect(card).toContain('Na een voorsprong haalde sc Heerenveen in 1 wedstrijd geen winst.')
+      // The two sentences stand in one paragraph.
+      expect(card).toContain(
+        '<p>Na een achterstand wonnen we nog geen wedstrijd. Na een voorsprong haalden we in 1 wedstrijd geen winst.</p>',
+      )
     })
 
-    it('says the number of matches in the plural, and when sc Heerenveen never lost a lead', async () => {
+    it('says the number of matches in the plural, and when we never lost a lead', async () => {
       const goal = (minute: number, ours: boolean) => ({
         minute,
         ours,
@@ -1163,8 +1165,9 @@ describe('the page /wedstrijden/cijfers', () => {
 
       const card = section(await render(), 'hoe-de-wedstrijden-verlopen')
 
-      expect(card).toContain('Na een achterstand won sc Heerenveen 3 wedstrijden.')
-      expect(card).toContain('Na een voorsprong liet sc Heerenveen nog geen winst liggen.')
+      expect(card).toContain(
+        '<p>Na een achterstand wonnen we 3 wedstrijden. Na een voorsprong lieten we nog geen winst liggen.</p>',
+      )
     })
 
     it('says how many of the played league matches it is based on, and the cup does not count', async () => {
@@ -1893,7 +1896,9 @@ describe('the card Toeschouwers', () => {
     const html = await toeschouwers()
 
     expect(html.match(/class="hf-bar-chart-slot"/g)).toHaveLength(5)
-    expect(html).toContain('Gemiddeld 24.015 toeschouwers per thuiswedstrijd')
+    expect(html).toContain(
+      '<p>Gemiddeld 24.015 toeschouwers per thuiswedstrijd. Het meest: 26.022, tegen Proefclub 2 op 2 augustus 2026.</p>',
+    )
     expect(html).toContain('Het meest: 26.022, tegen Proefclub 2 op 2 augustus 2026')
     expect(html).toContain('3 van de 5 gespeelde wedstrijden')
     expect(html).toContain('>Zonder publiek<')

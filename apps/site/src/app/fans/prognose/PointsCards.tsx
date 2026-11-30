@@ -43,11 +43,11 @@ export function CrowdCard({ figures }: { figures: CrowdFigures }) {
       {figures.average === undefined ? (
         <Text>{`${plural(figures.count, 'fan voorspelde', 'fans voorspelden')} deze wedstrijd.`}</Text>
       ) : (
-        <>
-          <Text>{`${plural(figures.exact, 'fan had', 'fans hadden')} de eindstand precies goed.`}</Text>
-          <Text>{`${plural(figures.outcome, 'fan had', 'fans hadden')} de uitslag goed.`}</Text>
-          <Text>{`Gemiddeld ${figures.average.toFixed(1).replace('.', ',')} punten, van ${plural(figures.count, 'voorspelling', 'voorspellingen')}.`}</Text>
-        </>
+        <Text>
+          {`${plural(figures.exact, 'fan had', 'fans hadden')} de eindstand precies goed. `}
+          {`${plural(figures.outcome, 'fan had', 'fans hadden')} de uitslag goed. `}
+          {`Gemiddeld ${figures.average.toFixed(1).replace('.', ',')} punten, van ${plural(figures.count, 'voorspelling', 'voorspellingen')}.`}
+        </Text>
       )}
     </Card>
   )

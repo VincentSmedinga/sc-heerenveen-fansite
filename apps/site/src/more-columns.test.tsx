@@ -204,7 +204,7 @@ describe('the columns of the other tables that hide some (#1782)', () => {
     expect(button('Alle spelers')).toBeTruthy()
   })
 
-  it('are none in De plek van een club en de onze, where a division may stand on a second line', () => {
+  it('are none in De plek van een club en de onze, where a division is a footnote', () => {
     const { container } = render(
       <ClubPlacesCard
         name="Testdorp FC"
@@ -213,6 +213,6 @@ describe('the columns of the other tables that hide some (#1782)', () => {
     )
 
     expect(hidden(container)).toEqual([])
-    expect(container.querySelectorAll('td.hf-cell-wraps')).toHaveLength(2)
+    expect(container.querySelector('.hf-table-footnote')?.textContent).toBe('* Eerste divisie')
   })
 })

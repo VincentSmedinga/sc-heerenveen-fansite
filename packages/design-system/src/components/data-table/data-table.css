@@ -375,11 +375,6 @@
     padding-inline-end: var(--hf-space-s);
   }
 
-  /* A cell that may wrap at its spaces, such as "3 (Eerste divisie)". */
-  .hf-data-table td.hf-cell-wraps {
-    white-space: normal;
-  }
-
   /* A part of a row header that stays on one line, such as a season. */
   .hf-data-table .hf-data-table-whole {
     white-space: nowrap;

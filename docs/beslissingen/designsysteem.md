@@ -5369,6 +5369,7 @@
     Een `region` was het alternatief; dan staat elke tabel als oriëntatiepunt in de lijst van de schermlezer.
   - `DataTable.More` verbergt zijn kolommen onder 25rem in plaats van 24rem: de toeschouwers tegen een club kunnen met alle kolommen 387 pixels nodig hebben.
   - Een cel mag met `wraps` bij zijn spaties afbreken, zoals "(Eerste divisie)", en een deel van een rijkop met `hf-data-table-whole` breekt nooit, zoals een seizoen.
+- **Later:** sinds 30 november 2026 is "(Eerste divisie)" een voetnoot en is `wraps` vervallen (#1766); zie _Uitleg bij een rij is een voetnoot met een sterretje_.
 
 ## Twee kaarten staan pas naast elkaar als elk zo breed is als op een telefoon
 
@@ -5377,3 +5378,17 @@
 - **Waarom:** smallere kaarten geven een tabel minder ruimte dan een telefoon.
 - **Alternatieven:** twee kaarten houden en meer kolommen verbergen (dat lost niet elke tabel op).
 - **Later:** dit is al gebouwd met #1777; zie _Een geopende tabel past ook in een smalle kaart_.
+
+## Uitleg bij een rij is een voetnoot met een sterretje
+
+- **Datum:** 30 november 2026
+- **Besluit:** een lang achtervoegsel of een uitleg bij één rij wordt een sterretje met een voetnoot direct onder de legenda (#1766).
+- **Waarom:** de tabel blijft smal en je ziet bij welke rij de uitleg hoort.
+- **Alternatieven:** alleen een regel onder de legenda die met de naam begint (werkt niet bij een achtervoegsel); het achtervoegsel in de cel houden.
+- **Keuzes bij het bouwen:**
+  - Een rij of een cel van `DataTable` krijgt `footnote`.
+    Het sterretje is verborgen voor een schermlezer, die de tekst bij de rij of de cel hoort.
+    Dezelfde tekst is één voetnoot, en een tweede tekst krijgt twee sterretjes.
+    Een tabel met tekst en de andere tabellen hebben het niet, want geen pagina vraagt het.
+  - De voetnoten staan in dezelfde alinea als de legenda, elk op een eigen regel, dus een schermlezer hoort ze ook als beschrijving van de tabel.
+  - Staat de rij met een voetnoot achter de knop "Toon alle seizoenen", dan staat de voetnoot er al: de rij hoort bij de tabel.

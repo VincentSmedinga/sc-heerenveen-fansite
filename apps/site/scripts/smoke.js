@@ -1389,7 +1389,7 @@ await withEmptyDatabase((database) =>
       /<caption class="hf-visually-hidden">Wat er gebeurt na de stand bij de rust<\/caption>/,
     )
     assert.match(statisticsHtml, /<th scope="row">Wij scoren eerst<\/th><td[^>]*>2<\/td><td[^>]*>2<\/td>/)
-    assert.match(statisticsHtml, /Na een achterstand won sc Heerenveen nog geen wedstrijd\./)
+    assert.match(statisticsHtml, /Na een achterstand wonnen we nog geen wedstrijd\./)
     assert.match(
       statisticsHtml,
       /<h3[^>]*id="uitersten">(?:<span class="hf-heading-target">.*?<\/span>)?<a class="hf-heading-link" href="#uitersten">Uiterste/,

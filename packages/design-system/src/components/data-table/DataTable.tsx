@@ -14,6 +14,8 @@ import { classNames } from '../classNames'
 import {
   columnOf,
   ColumnText,
+  footnoteSign,
+  footnotesOf,
   keyColumnOf,
   needsFoldContainer,
   sortableColumnsOf,
@@ -107,6 +109,9 @@ type DataTableBaseProps = Omit<ComponentPropsWithoutRef<'table'>, 'children'> & 
  * A row can have a `position`, its place in a ranking: the table then has a column `#` before
  * the row headers. That is for a table in the order of the ranking, so not a sortable one.
  *
+ * A row or a cell can have a `footnote`, an explanation of that one row or value: an asterisk
+ * in the table and the text in a line of its own under the legend, in the same style.
+ *
  * A column can be the `key` figure, in the heaviest weight: the figure the table is ordered by
  * or the answer it gives. Bold means nothing else in a table, and there is at most one.
  *
@@ -122,8 +127,9 @@ type DataTableBaseProps = Omit<ComponentPropsWithoutRef<'table'>, 'children'> & 
  */
 export const DataTable = ({ legend, ...props }: DataTableProps) => {
   const legendId = useId()
+  const footnotes = props.appearance === 'text' ? [] : footnotesOf(props.rows)
 
-  if (legend === undefined) {
+  if (legend === undefined && footnotes.length === 0) {
     return <DataTableWithoutLegend {...props} />
   }
 
@@ -132,6 +138,11 @@ export const DataTable = ({ legend, ...props }: DataTableProps) => {
       <DataTableWithoutLegend {...props} aria-describedby={legendId} />
       <p className="hf-meta hf-bar-legend" id={legendId}>
         {legend}
+        {footnotes.map((footnote, index) => (
+          <span className="hf-table-footnote" key={footnote}>
+            <span aria-hidden="true">{footnoteSign(index)}</span> {footnote}
+          </span>
+        ))}
       </p>
     </>
   )
@@ -262,7 +273,7 @@ const DataTableWithoutLegend = ({
             ))}
           </tr>
         </thead>
-        <TableRows columns={all} keyColumn={keyColumn} rows={numberRows} />
+        <TableRows columns={all} footnotes={footnotesOf(numberRows)} keyColumn={keyColumn} rows={numberRows} />
       </table>
     </TableContainer>
   )

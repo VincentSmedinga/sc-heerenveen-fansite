@@ -66,8 +66,21 @@ describe('CompetitionTallyCard', () => {
     expect(html).not.toContain('competitie=europa')
   })
 
-  it('says what the play-offs are only when the card has the row', () => {
-    expect(render()).toContain('De play-offs zijn de wedstrijden tegen Nederlandse clubs om een plek in Europa.')
-    expect(render(tallies.filter(({ value }) => value !== 'play-offs'))).not.toContain('De play-offs zijn')
+  it('says in a footnote what the play-offs are, and a screen reader hears it at the row', () => {
+    const html = render()
+    const footnote = 'Wedstrijden tegen Nederlandse clubs om een plek in Europa.'
+
+    expect(html).toContain(
+      `</a><span aria-hidden="true">*</span><span class="hf-visually-hidden">, ${footnote}</span></th>`,
+    )
+    expect(html).toContain(`<span class="hf-table-footnote"><span aria-hidden="true">*</span> ${footnote}</span></p>`)
+    expect(html).not.toContain('De play-offs zijn')
+  })
+
+  it('has no footnote without the row of the play-offs', () => {
+    const html = render(tallies.filter(({ value }) => value !== 'play-offs'))
+
+    expect(html).not.toContain('hf-table-footnote')
+    expect(html).not.toContain('Wedstrijden tegen Nederlandse clubs')
   })
 })

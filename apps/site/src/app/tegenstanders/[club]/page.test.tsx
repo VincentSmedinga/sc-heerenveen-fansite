@@ -1523,8 +1523,10 @@ describe('the card Toeschouwers tegen <club> on the page of a club', () => {
 
     expect(homes).toBeGreaterThanOrEqual(4)
     expect(text).toContain('Toeschouwers tegen Testclub')
-    expect(text).toContain('Gemiddeld 20.667 toeschouwers per thuiswedstrijd')
-    expect(text).toMatch(/Het meest: 24\.000, in het seizoen \d{4}\/\d{2}/)
+    // The two sentences stand in one paragraph.
+    expect(card).toMatch(
+      /<p>Gemiddeld 20\.667 toeschouwers per thuiswedstrijd\. Het meest: 24\.000, in het seizoen \d{4}\/\d{2}\.<\/p>/,
+    )
     expect(text).not.toContain('schatting')
     expect(text).toContain('3 van de')
     expect(card).toContain('hf-card-shareable')

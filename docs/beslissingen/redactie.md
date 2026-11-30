@@ -3405,3 +3405,22 @@
 - **Waarom:** de kerngetallen en de toeschouwers doen dit al, en dezelfde getallen stonden elders op de pagina zonder punt.
 - **Alternatieven:** de punt pas vanaf vijf cijfers (dan verandert wat al een punt heeft); een smalle spatie (minder gebruikelijk in het Nederlands); de functie in het designsysteem (de database zou dan van het designsysteem afhangen).
 - **Later:** sinds 30 november 2026 staat de functie in het designsysteem, en de database haalt haar daar op (#1779); zie _Het designsysteem hangt van geen pakket van de Fansite af_ in `designsysteem.md`.
+
+## Losse zinnen aan het eind van een kaart zijn één alinea
+
+- **Datum:** 30 november 2026
+- **Besluit:** staan er aan het eind van een kaart twee of meer eigen zinnen onder elkaar, dan staan ze in één alinea, met een punt na elke zin (#1766).
+- **Waarom:** het bespaart ruimte en leest als een verhaaltje.
+- **Alternatieven:** een lijst met opsommingstekens.
+- **Keuzes bij het bouwen:** dit geldt voor Hoe de wedstrijden verlopen, Doelpunten per kwartier, Onze plek in de competitie, de kaarten Toeschouwers van een seizoen en van een club, Seizoen voor seizoen, "Zo deed iedereen het" bij de Prognose en "Jouw vier" bij Fjouwer.
+  De kaarten Toeschouwers van alle seizoenen en Scheidsrechters horen bij andere issues.
+  De kaart Onze plek in de competitie (`LeaguePlaceCard`) staat nu op geen pagina, dus daar ziet nog niemand de nieuwe zinnen.
+
+## Op een kaart heet onze club "we"
+
+- **Datum:** 30 november 2026
+- **Besluit:** in zinnen over wat wij deden of hebben staat "we", "ons" of "onze" (#1766).
+  Bijschriften, inleidingen en teksten voor zoekmachines houden "sc Heerenveen".
+- **Waarom:** zo praat een fan, en de tabellen zeggen al "Wij scoren eerst".
+  Buiten de kaart moet de naam er staan om te weten over wie het gaat.
+- **Alternatieven:** overal de naam; overal "we".

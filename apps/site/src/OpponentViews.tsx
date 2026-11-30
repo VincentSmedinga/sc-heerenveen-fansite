@@ -371,10 +371,10 @@ export function ClubAttendanceCard({
         ticks={ticks}
         tickText={formatNumber}
       />
-      <Text>{`Gemiddeld ${formatNumber(average ?? 0)} toeschouwers per thuiswedstrijd`}</Text>
-      {highest && (
-        <Text>{`Het meest: ${formatNumber(highest.attendance ?? 0)}, in het seizoen ${highest.match.season}`}</Text>
-      )}
+      <Text>
+        {`Gemiddeld ${formatNumber(average ?? 0)} toeschouwers per thuiswedstrijd.`}
+        {highest && ` Het meest: ${formatNumber(highest.attendance ?? 0)}, in het seizoen ${highest.match.season}.`}
+      </Text>
       <Disclosure summary="Per thuiswedstrijd">
         {/* Only a table of all competitions has a column for the button. */}
         {choice === 'all' ? (
@@ -422,7 +422,7 @@ export function ClubNamesNotes({ names }: { names: ClubNameView[] }) {
 /**
  * The card "De plek van <club> en de onze" of the page of a club: a table with, for every
  * season in which both clubs were in the same table, the place each of us ended in, the newest
- * season first (see `clubPlacesOf`). A season in the Eerste divisie says so next to the place.
+ * season first (see `clubPlacesOf`). A place in the Eerste divisie has a footnote that says so.
  * It is a competition table, so it doesn't follow the switch between all the matches and the
  * Eredivisie, and a line says so. It is figures, so it has the soft surface, in the sidebar
  * under "Uitslagen geteld". Without a season in which both were in the table there is no
@@ -450,7 +450,7 @@ export function ClubPlacesCard({ name, places }: { name: string; places: readonl
         <EredivisieOnly />
       ) : (
         <Text appearance="meta">
-          De plekken zijn die in de Eredivisie, tenzij de competitie erbij staat. Ze volgen niet de keuze van de
+          De plekken zijn die in de Eredivisie, tenzij de voetnoot iets anders zegt. Ze volgen niet de keuze van de
           competitie.
         </Text>
       )}

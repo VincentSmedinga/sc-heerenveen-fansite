@@ -80,7 +80,7 @@ export function playerAsideOf(
 
 /**
  * The goals he scored against us, newest first, with the sentence above them: "voor hij hier
- * kwam", "nadat hij hier wegging" or, when it fits neither (or both), "tegen sc Heerenveen".
+ * kwam", "nadat hij hier wegging" or, when it fits neither (or both), only "tegen ons".
  */
 function againstOf(
   seasons: readonly PlayerSeason[],
@@ -103,10 +103,10 @@ function againstOf(
   const before = goals.every(({ match }) => match.season < first)
   const after = goals.every(({ match }) => match.season > last)
   const intro = before
-    ? `Voor hij hier kwam, scoorde hij ${times} tegen sc Heerenveen.`
+    ? `Voor hij hier kwam, scoorde hij ${times} tegen ons.`
     : after
-      ? `Nadat hij hier wegging, scoorde hij ${times} tegen sc Heerenveen.`
-      : `Hij scoorde ${times} tegen sc Heerenveen.`
+      ? `Nadat hij hier wegging, scoorde hij ${times} tegen ons.`
+      : `Hij scoorde ${times} tegen ons.`
 
   return { goals, intro }
 }

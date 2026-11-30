@@ -711,7 +711,7 @@ describe('ClubPlacesCard', () => {
     )
 
     expect(document.body.textContent).toContain(
-      'tenzij de competitie erbij staat. Ze volgen niet de keuze van de competitie.',
+      'tenzij de voetnoot iets anders zegt. Ze volgen niet de keuze van de competitie.',
     )
     expect(document.body.textContent).not.toContain('wedstrijden en de Eredivisie')
   })
@@ -736,7 +736,7 @@ describe('ClubPlacesCard', () => {
     expect(screen.getByText('Alleen de Eredivisie')).toBeTruthy()
   })
 
-  it('writes the league next to the places of a season outside the Eredivisie, and says so under the table', () => {
+  it('gives the places of a season outside the Eredivisie a footnote with the league', () => {
     render(
       <ClubPlacesCard
         name="Testclub"
@@ -744,9 +744,11 @@ describe('ClubPlacesCard', () => {
       />,
     )
 
-    expect(screen.getByText('3 (Eerste divisie)')).toBeTruthy()
-    expect(screen.getByText('9 (Eerste divisie)')).toBeTruthy()
-    expect(screen.getByText(/tenzij de competitie erbij staat/u)).toBeTruthy()
+    // A screen reader hears the footnote at each place, and no asterisk.
+    expect(screen.getByRole('cell', { name: /^3 ?, Eerste divisie$/u })).toBeTruthy()
+    expect(screen.getByRole('cell', { name: /^9 ?, Eerste divisie$/u })).toBeTruthy()
+    expect(document.querySelector('.hf-table-footnote')?.textContent).toBe('* Eerste divisie')
+    expect(screen.getByText(/tenzij de voetnoot iets anders zegt/u)).toBeTruthy()
     expect(screen.queryByText('Alleen de Eredivisie')).toBeNull()
   })
 

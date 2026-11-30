@@ -196,24 +196,24 @@ describe('the side column of a player', () => {
     it('says "voor hij hier kwam" when all were before his first season, newest first', () => {
       const aside = playerAsideOf(seasons, { againstUs: [against(1, '1996/97'), against(2, '1997/98')] }, false)
 
-      expect(aside.against?.intro).toBe('Voor hij hier kwam, scoorde hij twee keer tegen sc Heerenveen.')
+      expect(aside.against?.intro).toBe('Voor hij hier kwam, scoorde hij twee keer tegen ons.')
       expect(aside.against?.goals.map((goal) => goal.match.season)).toEqual(['1997/98', '1996/97'])
     })
 
     it('says "nadat hij hier wegging" when all were after his last season', () => {
       expect(playerAsideOf(seasons, { againstUs: [against(1, '2008/09')] }, false).against?.intro).toBe(
-        'Nadat hij hier wegging, scoorde hij één keer tegen sc Heerenveen.',
+        'Nadat hij hier wegging, scoorde hij één keer tegen ons.',
       )
     })
 
-    it('says only "tegen sc Heerenveen" for a player who scored both before and after his time here', () => {
+    it('says only "tegen ons" for a player who scored both before and after his time here', () => {
       const aside = playerAsideOf(
         seasons,
         { againstUs: [against(1, '1996/97'), against(2, '2008/09'), against(3, '2009/10')] },
         false,
       )
 
-      expect(aside.against?.intro).toBe('Hij scoorde drie keer tegen sc Heerenveen.')
+      expect(aside.against?.intro).toBe('Hij scoorde drie keer tegen ons.')
       expect(aside.against?.goals).toHaveLength(3)
     })
 

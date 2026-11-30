@@ -101,8 +101,10 @@ describe('the card with the points of the last match', () => {
   it('shows only the names and a sentence while the report is not finished', () => {
     const html = render(waiting(7))
 
-    expect(html).toContain('Jouw vier: Andries Noppert, Mees Hilgers, Dirk Proper, Dylan Vente.')
-    expect(html).toContain('De punten staan er als het verslag af is.')
+    // The two sentences stand in one paragraph.
+    expect(html).toContain(
+      '<p>Jouw vier: Andries Noppert, Mees Hilgers, Dirk Proper, Dylan Vente. De punten staan er als het verslag af is.</p>',
+    )
     expect(html).not.toContain('<table')
     expect(html).not.toContain('hf-key-figures')
   })

@@ -74,6 +74,32 @@ export const ColumnText = ({ column, named = false }: { column: DataTableColumn;
   )
 
 /**
+ * The footnotes of a table, each text once, in the order in which the rows are given, so a
+ * table that sorts keeps the same asterisks.
+ */
+export const footnotesOf = (rows: readonly DataTableRow[]) => [
+  ...new Set(
+    rows
+      .flatMap((row) => [
+        row.footnote,
+        ...row.cells.map((cell) => (typeof cell === 'object' ? cell.footnote : undefined)),
+      ])
+      .filter((footnote) => footnote !== undefined),
+  ),
+]
+
+/** The asterisks of a footnote: one for the first of a table, two for the second. */
+export const footnoteSign = (index: number) => '*'.repeat(index + 1)
+
+/** The asterisk after a header or a cell, and its footnote for a screen reader. */
+const FootnoteMark = ({ footnote, footnotes }: { footnote: string; footnotes: readonly string[] }) => (
+  <>
+    <span aria-hidden="true">{footnoteSign(footnotes.indexOf(footnote))}</span>
+    <span className="hf-visually-hidden">{`, ${footnote}`}</span>
+  </>
+)
+
+/**
  * The label of a row behind its marker, in an element of its own, so a DataTable.Group can
  * keep it on one line without keeping the marker beside it.
  */
@@ -83,11 +109,14 @@ const marked = (row: DataTableRow, label: ReactNode) =>
 /** The rows of the table: a row header, a link when the row has an `href`, and its cells. */
 export const TableRows = ({
   columns,
+  footnotes,
   keyColumn,
   rows,
   withPosition = true,
 }: {
   columns: readonly DataTableColumn[]
+  /** The footnotes of the table (see `footnotesOf`). */
+  footnotes: readonly string[]
   /** The index of the column that is the key figure, in the heaviest weight. -1 is none. */
   keyColumn: number
   rows: readonly DataTableRow[]
@@ -143,6 +172,7 @@ export const TableRows = ({
                   <Link href={row.href}>{row.display ?? row.header}</Link>
                 ),
               )}
+              {row.footnote === undefined ? null : <FootnoteMark footnote={row.footnote} footnotes={footnotes} />}
               {row.aside === undefined ? null : (
                 <>
                   {' '}
@@ -161,11 +191,13 @@ export const TableRows = ({
                   index + 1 === keyColumn && 'hf-key',
                   columns[index + 1]?.more === true && 'hf-more-column',
                   typeof cell === 'object' && cell.breaks === true && 'hf-cell-breaks',
-                  typeof cell === 'object' && cell.wraps === true && 'hf-cell-wraps',
                 )}
                 key={columns[index + 1]?.name ?? index}
               >
                 {textOf(cell)}
+                {typeof cell === 'object' && cell.footnote !== undefined ? (
+                  <FootnoteMark footnote={cell.footnote} footnotes={footnotes} />
+                ) : null}
               </td>
             ))}
           </tr>
