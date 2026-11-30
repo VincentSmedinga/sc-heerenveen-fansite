@@ -6,6 +6,7 @@ import { nameOf, roleLabels } from '#src/beheer/account-fields'
 import { listAccounts } from '#src/beheer/account-management'
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
+import { plural } from '#src/beheer/plural'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 
@@ -50,9 +51,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
           </Card>
         ) : null}
         <Card as="div">
-          <Text appearance="meta">
-            {accounts.length} {accounts.length === 1 ? 'account' : 'accounts'}.
-          </Text>
+          <Text appearance="meta">{plural(accounts.length, 'account', 'accounts')}.</Text>
           <FigureList>
             {accounts.map((account) => (
               <FigureList.Item

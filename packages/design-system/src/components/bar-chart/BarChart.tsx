@@ -86,8 +86,8 @@ export type BarChartProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & 
    */
   ticks?: readonly number[]
   /**
-   * The text of a number at the side, from its value. The default is the plain number; a page
-   * passes a formatter for its own notation, such as the Dutch `5.000`.
+   * The text of a number at the side, from its value. The default writes it the Dutch way,
+   * such as `5.000`; a page passes a function of its own for another text, such as a place.
    */
   tickText?: (value: number) => string
   /**

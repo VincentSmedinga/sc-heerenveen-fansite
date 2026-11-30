@@ -261,6 +261,8 @@ describe('submitPaste', () => {
     const result = await paste({ tekst: `Opstelling\n${'4\n'.repeat(pasteMaxLength)}` })
 
     expect(result).toMatchObject({ error: expect.stringContaining('De tekst is te lang'), kind: 'ask' })
+    // Both numbers have a point between the thousands (#1760).
+    expect(result).toMatchObject({ error: expect.stringMatching(/\d\.\d{3} tekens en hoogstens 20\.000/u) })
   })
 
   it('reads a text of exactly the most characters', async () => {

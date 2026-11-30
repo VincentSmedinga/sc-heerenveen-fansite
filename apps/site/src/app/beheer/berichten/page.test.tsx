@@ -60,6 +60,22 @@ const buttons = (html: string) => (html.match(/<button[^>]*>(.*?)<\/button>/g) ?
 const hasButton = (html: string, name: string, text: string) =>
   new RegExp(`<button[^>]*aria-label="${name}"[^>]*>${text}</button>`).test(html)
 
+describe('a number of items from 1.000 (#1760)', () => {
+  it('has a point between the thousands', async () => {
+    await database.db.insert(items).values(
+      Array.from({ length: 1001 }, (_, index) => ({
+        ...ids,
+        key: `veel-${index}`,
+        publishedAt: new Date('2026-10-20T11:58:00Z'),
+        title: `Kop ${index}`,
+        url: `https://krant.test/veel-${index}`,
+      })),
+    )
+
+    expect(text(await render())).toContain('1.001 berichten')
+  })
+})
+
 describe('the page', () => {
   it('is for the owner and an editor, and tells search engines to stay away', async () => {
     await render()

@@ -185,6 +185,23 @@ describe('the overview of the persons (#1165)', () => {
     expect(html).toContain('Nog 11 gaten bij 3 personen van de 4.')
   })
 
+  it('writes the number of persons from 1.000 with a point (#1760)', async () => {
+    await database.db
+      .insert(persons)
+      .values(Array.from({ length: 1000 }, (_, index) => ({ familyName: `Proef${index}`, name: `Jan Proef${index}` })))
+    const added = await database.db.select().from(persons)
+
+    await database.db
+      .insert(players)
+      .values(
+        added
+          .filter(({ name }) => name?.startsWith('Jan Proef'))
+          .map(({ id }) => ({ personId: id, searchTerm: 'Proef', season: '2001/02', sourceName: `Proef ${id}` })),
+      )
+
+    expect(await overview()).toMatch(/Nog \d\.\d{3} gaten bij 1\.00\d personen van de 1\.004\./)
+  })
+
   it('says a letter without gaps is complete', async () => {
     await database.pool.query(
       "UPDATE persons SET given_name = 'Dino', wikipedia_page = 'Dinho', birth_date = '1980-01-01', country = 'BR', line = 'aanvaller' WHERE family_name = 'Dinho'",

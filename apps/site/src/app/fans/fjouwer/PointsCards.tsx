@@ -109,7 +109,11 @@ export function placeFigure(standing: MatchStanding | undefined, supporterId: nu
 
   return standing === undefined || entry === undefined
     ? undefined
-    : { figure: `${entry.place}e`, label: 'plek', note: `van ${formatNumber(standing.counted)} bij deze wedstrijd` }
+    : {
+        figure: `${formatNumber(entry.place)}e`,
+        label: 'plek',
+        note: `van ${formatNumber(standing.counted)} bij deze wedstrijd`,
+      }
 }
 
 const listItemOf = (item: FourPoints, now: Date): PredictionListItem => ({

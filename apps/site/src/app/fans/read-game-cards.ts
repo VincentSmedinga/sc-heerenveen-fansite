@@ -50,6 +50,9 @@ async function orNothing(game: string, read: () => Promise<GameCardData>): Promi
   }
 }
 
+/** Under the place of the card Fjouwer: how many had a four in the last match. */
+export const lastMatchNote = (counted: number) => `van ${formatNumber(counted)} in je laatste wedstrijd`
+
 /** The match of a game that is still to be played, as the design system shows it. */
 const upcoming = (
   match: Parameters<typeof matchMoment>[0] & { competition: string; home: boolean; opponent: string; round: string },
@@ -200,10 +203,7 @@ export function readFjouwerCard(supporter: CardSupporter | undefined, now = new 
     const standing = last === undefined ? undefined : await cachedStanding(last.match.id)
     const found = player === undefined ? undefined : placeFigure(standing, player.id)
     // The card shows the match to come, so the place says which match it is of.
-    const place =
-      found === undefined
-        ? undefined
-        : { ...found, note: `van ${formatNumber(standing?.counted ?? 0)} in je laatste wedstrijd` }
+    const place = found === undefined ? undefined : { ...found, note: lastMatchNote(standing?.counted ?? 0) }
     const figures =
       last?.total === undefined
         ? undefined

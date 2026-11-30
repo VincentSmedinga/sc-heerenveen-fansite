@@ -1,6 +1,7 @@
 'use client'
 
 import { Button, Card, ErrorSummary, Field, Form, Heading, Link, Select, Text } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 import { type CSSProperties, useActionState, useEffect, useRef, useState } from 'react'
 
 import type { CountryChoice } from '#src/beheer/countries'
@@ -72,7 +73,7 @@ export function ClubCountryList({ action, countries, path, rows, totals }: Props
         {message === '' ? null : `${message} `}
         {left === 0
           ? 'Er is niets meer te doen: elke club heeft een land.'
-          : `Nog ${left} ${left === 1 ? 'club' : 'clubs'} zonder land, ${europeLeft} van wedstrijden in Europa.`}
+          : `Nog ${formatNumber(left)} ${left === 1 ? 'club' : 'clubs'} zonder land, ${formatNumber(europeLeft)} van wedstrijden in Europa.`}
       </Text>
       {order.map((slug) => {
         const row = bySlug.get(slug)

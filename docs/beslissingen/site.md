@@ -6134,6 +6134,7 @@
   Drie regels per kaart houden de zijkolom kort, ook als veel spelers evenveel hebben.
 - **Alternatieven:** de kaart houden en er cijfers in zetten (vier onderwerpen worden één lange kaart); een lijst van wedstrijden bij De nul gehouden (die staat op de pagina Cijfers van de wedstrijden, waar de link heen gaat).
 - **Later:** sinds 25 november 2026 staat de kaart Uitblinker bovenaan de zijkolom, is "De selectie in het kort" naar de brede kolom verhuisd en komt De nul gehouden na Minuten (zie _Spelers toont de Uitblinker van het seizoen bovenaan de zijkolom, en "In het kort" boven de selectie_, #1647).
+- **Later:** zie _Elk aantal vanaf 1.000 krijgt een punt_ (30 november 2026) in `redactie.md`: de zin schrijft nu "1.170".
 
 ## De kwaliteit van wedstrijden staat onder Wedstrijden, en elk onderwerp krijgt zijn eigen kwaliteitslijst
 

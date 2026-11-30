@@ -261,7 +261,7 @@ export const rowOf = (ranking: Ranking, supporterId: number | undefined) =>
   supporterId === undefined ? undefined : ranking.rows.find((row) => row.supporterId === supporterId)
 
 /** A place in words: "9e". */
-export const placeText = (place: number) => `${place}e`
+export const placeText = (place: number) => `${formatNumber(place)}e`
 
 /**
  * A place as a key figure of the card with the points: "9e" with the note "van 54 bij deze

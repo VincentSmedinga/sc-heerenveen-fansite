@@ -269,6 +269,10 @@ export const crowdFigures = (matchId: number) => getCrowdFigures(String(matchId)
 const timeZone = 'Europe/Amsterdam'
 const dateFormat = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'short', timeZone, year: 'numeric' })
 
+/** How many predictions and points: "13 voorspellingen, 371 punten". */
+export const predictionSummary = (count: number, points: number) =>
+  `${count === 1 ? '1 voorspelling' : `${formatNumber(count)} voorspellingen`}, ${points === 1 ? '1 punt' : `${formatNumber(points)} punten`}`
+
 /**
  * What a supporter predicted, for Mijn account and the page "Alles wat we van je bewaren": one
  * row per match, the newest first, with the match, the two scores in the order of the clubs on
@@ -300,6 +304,6 @@ export async function predictionData(db: Database, supporterId: number) {
         header: `${clubs.home} – ${clubs.away}, ${dateFormat.format(new Date(`${item.match.matchDate}T12:00:00Z`))}`,
       }
     }),
-    summary: `${count === 1 ? '1 voorspelling' : `${formatNumber(count)} voorspellingen`}, ${points === 1 ? '1 punt' : `${formatNumber(points)} punten`}`,
+    summary: predictionSummary(count, points),
   } satisfies GameData
 }

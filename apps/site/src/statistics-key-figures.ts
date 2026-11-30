@@ -88,7 +88,7 @@ export function statisticsKeyFigures(
             note: `gespeeld ${scope}`,
           },
           {
-            figure: `${total.won}–${total.drawn}–${total.lost}`,
+            figure: `${formatNumber(total.won)}–${formatNumber(total.drawn)}–${formatNumber(total.lost)}`,
             label: 'gewonnen, gelijk, verloren',
             note: scope,
           },

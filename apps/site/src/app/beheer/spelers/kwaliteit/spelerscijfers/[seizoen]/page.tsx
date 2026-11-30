@@ -11,6 +11,7 @@ import { playersPath } from '#src/app/beheer/spelers/paths'
 import { ConflictForm } from '#src/app/beheer/wedstrijden/ConflictForm'
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
+import { plural } from '#src/beheer/plural'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 import { seasonFromSlug } from '#src/seasons'
@@ -26,7 +27,7 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
-const goals = (count: number) => `${count} ${count === 1 ? 'doelpunt' : 'doelpunten'}`
+const goals = (count: number) => plural(count, 'doelpunt', 'doelpunten')
 
 const capital = (text: string) => `${text.slice(0, 1).toLocaleUpperCase('nl')}${text.slice(1)}`
 

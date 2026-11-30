@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest'
 
 import { BarChart } from './bar-chart/BarChart'
 import { CheckboxGroup } from './checkbox-group/CheckboxGroup'
+import { DataTable } from './data-table/DataTable'
+import { DiscussionItem } from './discussion-item/DiscussionItem'
 import { DonutChart } from './donut-chart/DonutChart'
 import { Pagination } from './pagination/Pagination'
+import { PlaceCell } from './place-cell/PlaceCell'
 import { PlayerFiguresTable } from './player-figures-table/PlayerFiguresTable'
 import { PredictionCrowd } from './prediction-crowd/PredictionCrowd'
 import { RecordTable } from './record-table/RecordTable'
@@ -101,6 +104,40 @@ describe('a count from 1.000 in a component', () => {
     for (const figure of ['1.001', '1.002', '1.003', '1.004']) {
       expect(html).toContain(figure)
     }
+  })
+
+  it('has a point in a cell of a DataTable that is a number', () => {
+    const html = renderToStaticMarkup(
+      <DataTable caption="Doelpunten" columns={['Seizoen', 'Aantal']} rows={[{ cells: [1200], header: '2001/02' }]} />,
+    )
+
+    expect(html).toContain('>1.200<')
+  })
+
+  it('has a point in the replies of a DiscussionItem', () => {
+    const html = renderToStaticMarkup(
+      <DiscussionItem dateTime="2026-11-30T12:00:00Z" href="/x" replies={1200} time="13:00" title="Proef" />,
+    )
+
+    expect(html).toContain('1.200 reacties')
+  })
+
+  it('has a point in a place from 1.000, also in the words of a shared place', () => {
+    const html = renderToStaticMarkup(
+      <table>
+        <tbody>
+          <tr>
+            <PlaceCell position={1001} />
+          </tr>
+          <tr>
+            <PlaceCell position={1001} shared />
+          </tr>
+        </tbody>
+      </table>,
+    )
+
+    expect(html).toContain('>1.001</td>')
+    expect(html).toContain('gedeeld 1.001<')
   })
 
   it('has a point in the pages of a Pagination', () => {

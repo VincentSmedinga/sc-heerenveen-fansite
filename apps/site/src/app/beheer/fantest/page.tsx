@@ -5,6 +5,7 @@ import { Button, Card, Form, Heading, Link, List, Page, Text } from '@fansite/de
 
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
+import { plural } from '#src/beheer/plural'
 import { listQuizzes } from '#src/beheer/quizzes'
 import { requireFantest } from '#src/beheer/require-fantest'
 import { requireRole } from '#src/beheer/require-role'
@@ -55,9 +56,7 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
         ) : null}
         <Card as="div">
           <Text appearance="meta">
-            {found.length === 0
-              ? 'Er zijn nog geen quizzen.'
-              : `${found.length} ${found.length === 1 ? 'quiz' : 'quizzen'}.`}
+            {found.length === 0 ? 'Er zijn nog geen quizzen.' : `${plural(found.length, 'quiz', 'quizzen')}.`}
           </Text>
           {found.length === 0 ? null : (
             <List className="hf-flow" role="list">

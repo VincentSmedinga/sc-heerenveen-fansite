@@ -246,3 +246,18 @@ describe('the actions', () => {
     expect(JSON.stringify(await database.db.select().from(auditLog))).not.toContain('example.test')
   })
 })
+
+describe('a number of accounts from 1.000 (#1760)', () => {
+  it('has a point between the thousands', async () => {
+    await database.db.insert(supporters).values(
+      Array.from({ length: 1000 }, (_, index) => ({
+        createdAt: new Date('2026-11-20T10:00:00Z'),
+        email: `proef${index}@example.test`,
+        screenName: `Proef ${index}`,
+        screenNameKey: `proef${index}`,
+      })),
+    )
+
+    expect((await list()).replaceAll('<!-- -->', '')).toContain('1.001 accounts.')
+  })
+})

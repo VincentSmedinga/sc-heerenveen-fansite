@@ -48,8 +48,6 @@ const formId = 'wedstrijden-zoeken'
 /** The id of the heading with the number of matches, where a search ends up. */
 export const searchResultsId = 'resultaten'
 
-/** A number with a point for the thousands, such as `1.385`. */
-
 /**
  * The filters of the search as a form: one plain `GET` form, so every choice is in the address
  * and the page works without JavaScript. The filters are one list of rows that open and close.

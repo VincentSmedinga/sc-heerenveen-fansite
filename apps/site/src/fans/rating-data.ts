@@ -19,6 +19,10 @@ const dateFormat = new Intl.DateTimeFormat('nl-NL', {
   year: 'numeric',
 })
 
+/** How many ratings in how many matches: "31 cijfers voor 3 wedstrijden". */
+export const ratingSummary = (ratings: number, matches: number) =>
+  `${ratings === 1 ? '1 cijfer' : `${formatNumber(ratings)} cijfers`} voor ${matches === 1 ? '1 wedstrijd' : `${formatNumber(matches)} wedstrijden`}`
+
 /**
  * The grades of a supporter, one row for each player and for the head coach of a match (issue
  * 1478, as "Naam (trainer)", after the players): the match, the name and the grade, the newest
@@ -81,6 +85,6 @@ export async function ratingData(db: Database, supporterId: number): Promise<Gam
         header: `${sides.home} – ${sides.away}, ${dateFormat.format(new Date(`${row.matchDate}T12:00:00Z`))}`,
       }
     }),
-    summary: `${rows.length === 1 ? '1 cijfer' : `${formatNumber(rows.length)} cijfers`} voor ${matchCount === 1 ? '1 wedstrijd' : `${formatNumber(matchCount)} wedstrijden`}`,
+    summary: ratingSummary(rows.length, matchCount),
   }
 }
