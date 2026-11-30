@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { FourPoints, MatchStanding, PointsMatch } from '#src/fans/fjouwer-points'
 
 import { pointsText } from '#src/fans/fjouwer-form'
+import { withoutIcons } from '#src/without-icons'
 
 import { EarlierMatchesCard, LastMatchCard, ScoringCard, scoringRows } from './PointsCards'
 
@@ -143,7 +144,7 @@ describe('the card Eerdere wedstrijden', () => {
     expect(html.match(/<ul/g)).toHaveLength(1)
     expect(html.split('<li class="hf-prediction-list-item"').length - 1).toBe(8)
     expect(html).toContain('nth-child(n + 6)')
-    expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*>Toon alle 8 wedstrijden<\/button>/)
+    expect(withoutIcons(html)).toMatch(/<button[^>]*aria-expanded="false"[^>]*>Toon alle 8 wedstrijden<\/button>/)
     expect(html).not.toContain('<details')
   })
 })

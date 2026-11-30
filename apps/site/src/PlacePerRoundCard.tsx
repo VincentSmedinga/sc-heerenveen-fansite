@@ -164,7 +164,7 @@ export function PlacePerRoundCard({
           </List>
         </>
       ) : null}
-      <Disclosure summary="Plek per speelronde">
+      <Disclosure summary="Per speelronde">
         <DataTable.Group>
           {tables.map((rows) => {
             const from = rows[0]?.round ?? 1

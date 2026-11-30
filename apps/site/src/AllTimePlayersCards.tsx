@@ -216,7 +216,7 @@ export function HattricksCard({
         figure={tableColumns.hattricks}
         rows={countRows(top)}
       />
-      <Disclosure summary={total === 1 ? 'Toon de hattrick' : `Toon alle ${total} hattricks`}>
+      <Disclosure summary={total === 1 ? 'De hattrick' : `Alle ${formatNumber(total)} hattricks`}>
         <List role="list">
           {list.map((hattrick) => {
             const { competition: played, date, label, round, season } = hattrick.match

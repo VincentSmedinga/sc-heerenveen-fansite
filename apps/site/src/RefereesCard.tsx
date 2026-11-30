@@ -9,9 +9,9 @@ import { figureCell } from './table-values'
 
 const figureColumns = [
   tableColumns.played,
-  tableColumns.won,
-  tableColumns.drawn,
-  tableColumns.lost,
+  { ...tableColumns.won, more: true },
+  { ...tableColumns.drawn, more: true },
+  { ...tableColumns.lost, more: true },
   { ...tableColumns.pointsPerMatch, key: true },
 ] as const
 const columns = ['Scheidsrechter', ...figureColumns] as const
@@ -50,22 +50,24 @@ export function RefereesCard({
       <Heading anchor id={refereesCard.id} level={level}>
         {refereesCard.name}
       </Heading>
-      <DataTable
-        caption="Onder welke scheidsrechter sc Heerenveen hoeveel wedstrijden speelde, met de wedstrijden gewonnen, gelijk en verloren, en de punten per wedstrijd"
-        columns={columns}
-        legend={legend}
-        rows={rows.map((row) => ({
-          cells: [
-            row.played,
-            row.won,
-            row.drawn,
-            row.lost,
-            figureCell(pointsPerMatchOf(row), formatNumber(pointsPerMatchOf(row), 2)),
-          ],
-          header: row.name,
-          sortHeader: textSortName(row.name),
-        }))}
-      />
+      <DataTable.More about={`kolommen van ${refereesCard.name}`}>
+        <DataTable
+          caption="Onder welke scheidsrechter sc Heerenveen hoeveel wedstrijden speelde, met de wedstrijden gewonnen, gelijk en verloren, en de punten per wedstrijd"
+          columns={columns}
+          legend={legend}
+          rows={rows.map((row) => ({
+            cells: [
+              row.played,
+              row.won,
+              row.drawn,
+              row.lost,
+              figureCell(pointsPerMatchOf(row), formatNumber(pointsPerMatchOf(row), 2)),
+            ],
+            header: row.name,
+            sortHeader: textSortName(row.name),
+          }))}
+        />
+      </DataTable.More>
       {top && (
         <Text appearance="meta">{`${formatNumber(referees)} scheidsrechters, de top 5 op punten per wedstrijd.`}</Text>
       )}

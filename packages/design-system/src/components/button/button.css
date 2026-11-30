@@ -69,3 +69,18 @@
     padding-inline: var(--hf-space-s);
   }
 }
+
+@layer hf.components {
+  /*
+   * The arrow of a button that opens and closes something (aria-expanded), as in a disclosure:
+   * down while it is closed and up when it is open, turned in the time and the curve of that
+   * arrow. With reduced motion the duration is 0s, so it changes without turning.
+   */
+  .hf-button-expands .hf-icon {
+    transition: transform var(--hf-motion-duration-short) var(--hf-motion-ease-change);
+  }
+
+  .hf-button-expands[aria-expanded='true'] .hf-icon {
+    transform: rotate(180deg);
+  }
+}

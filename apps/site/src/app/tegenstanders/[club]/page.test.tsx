@@ -307,9 +307,9 @@ describe('the page of a club', () => {
 
     expect(classes).toEqual([
       'hf-numeric',
-      'hf-numeric hf-match-win',
-      'hf-numeric hf-match-draw',
-      'hf-numeric hf-match-loss',
+      'hf-numeric hf-match-win hf-more-column',
+      'hf-numeric hf-match-draw hf-more-column',
+      'hf-numeric hf-match-loss hf-more-column',
       'hf-numeric',
     ])
   })
@@ -1536,7 +1536,7 @@ describe('the card Toeschouwers tegen <club> on the page of a club', () => {
     const card = cardOf(await render())
 
     expect(card).toContain('<details')
-    expect(card).toContain('Aantal per thuiswedstrijd')
+    expect(card).toContain('<summary>Per thuiswedstrijd')
     expect(card).toContain('<table')
     expect(plain(card)).toContain('Niet bekend')
     expect(plain(card)).toContain('24.000')

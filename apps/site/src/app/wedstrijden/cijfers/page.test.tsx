@@ -558,7 +558,7 @@ describe('the page /wedstrijden/cijfers', () => {
 
         const card = section(await render(), 'verloop-van-het-seizoen')
 
-        expect(card).toMatch(/<details class="hf-disclosure"><summary>Uitslag en gemiddelde per speelronde/)
+        expect(card).toMatch(/<details class="hf-disclosure"><summary>Per speelronde/)
         expect(card).not.toMatch(/<details[^>]* open/)
         expect(card.indexOf('Totaal')).toBeLessThan(card.indexOf('<details'))
         expect(roundRows(card)).toHaveLength(6)
@@ -1904,7 +1904,7 @@ describe('the card Toeschouwers', () => {
     withMatches(home(1, 20000), home(2, 26022))
 
     const html = await toeschouwers()
-    const fold = html.indexOf('<details class="hf-disclosure"><summary>Aantal per thuiswedstrijd')
+    const fold = html.indexOf('<details class="hf-disclosure"><summary>Per thuiswedstrijd')
 
     expect(fold).toBeGreaterThan(html.indexOf('hf-bar-chart'))
     expect(html).not.toMatch(/<details[^>]* open/)

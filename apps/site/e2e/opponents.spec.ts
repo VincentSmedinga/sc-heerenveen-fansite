@@ -5,6 +5,10 @@ import { expect, type Page, test } from '@playwright/test'
 // in the league in a stadium with two names. Nepstad Rangers, Demo Boys and SV Proefdorp have
 // a match still to come and none played.
 
+// A browser may put a space before the comma, where the words for a screen reader start.
+const showColumns = /^Toon meer ?, kolommen van Alle tegenstanders$/u
+const hideColumns = /^Toon minder ?, kolommen van Alle tegenstanders$/u
+
 /** The card Alle tegenstanders; the sidebar has a table of its own, which these tests skip. */
 const list = (page: Page) => page.getByRole('region', { name: 'Alle tegenstanders' })
 
@@ -190,7 +194,7 @@ test.describe('sorting the list', () => {
   test('fits a phone of 320 pixels, with the arrow and every column', async ({ page }) => {
     await page.setViewportSize({ height: 800, width: 320 })
     await page.goto('/tegenstanders?competitie=eredivisie')
-    await list(page).getByRole('button', { exact: true, name: 'Toon meer' }).click()
+    await list(page).getByRole('button', { name: showColumns }).click()
     await list(page).getByRole('button', { exact: true, name: 'doelsaldo' }).click()
 
     expect(
@@ -212,7 +216,7 @@ test.describe('the columns behind Toon meer', () => {
     await page.setViewportSize({ height: 800, width: 390 })
     await page.goto('/tegenstanders')
 
-    const button = list(page).getByRole('button', { exact: true, name: 'Toon meer' })
+    const button = list(page).getByRole('button', { name: showColumns })
 
     await expect(button).toHaveAttribute('aria-expanded', 'false')
     expect((await headers(page)).map((text) => text.trim())).toEqual(['Club', 'gespeeld', 'punten', 'doelsaldo'])
@@ -222,10 +226,7 @@ test.describe('the columns behind Toon meer', () => {
 
     await button.click()
 
-    await expect(list(page).getByRole('button', { exact: true, name: 'Toon minder' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    )
+    await expect(list(page).getByRole('button', { name: hideColumns })).toHaveAttribute('aria-expanded', 'true')
     expect((await headers(page)).map((text) => text.trim())).toEqual([
       'Club',
       'gespeeld',
@@ -301,7 +302,7 @@ test.describe('the card Toeschouwers tegen <club>', () => {
     await expect(card).toContainText('Het meest: 21.022, in het seizoen')
     await expect(card.getByRole('table')).toBeHidden()
 
-    await card.getByText('Aantal per thuiswedstrijd').click()
+    await card.getByText('Per thuiswedstrijd', { exact: true }).click()
 
     await expect(card.getByRole('table')).toBeVisible()
     await expect(card.getByRole('cell', { name: 'Niet bekend' })).toBeVisible()

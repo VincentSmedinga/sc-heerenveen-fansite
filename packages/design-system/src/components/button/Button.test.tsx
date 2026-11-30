@@ -54,6 +54,31 @@ describe('Button', () => {
     expect(screen.getByRole('button').className).toBe('hf-button-soft extra')
   })
 
+  it.each([false, true])(
+    'has the arrow behind its text when it opens something (aria-expanded %s), and is named by the text',
+    (expanded) => {
+      render(
+        <Button aria-expanded={expanded} type="button">
+          Toon meer
+        </Button>,
+      )
+      const button = screen.getByRole('button', { name: 'Toon meer' })
+      const arrow = button.querySelector('.hf-icon')
+
+      expect(button.className).toBe('hf-button-expands')
+      expect(button.getAttribute('aria-expanded')).toBe(String(expanded))
+      expect(arrow?.getAttribute('aria-hidden')).toBe('true')
+      // The arrow stays with the last word of the text.
+      expect(arrow?.closest('.hf-icon-tail')?.textContent).toBe('meer')
+    },
+  )
+
+  it('has no arrow when it opens nothing', () => {
+    render(<Button type="button">Versturen</Button>)
+
+    expect(screen.getByRole('button').querySelector('.hf-icon')).toBeNull()
+  })
+
   it('keeps the other attributes', () => {
     render(
       <Button className="extra" disabled type="button">
