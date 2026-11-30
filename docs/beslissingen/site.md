@@ -2586,6 +2586,8 @@
   Een bezoeker leest een aantal van de schaal en de tabel; het is een schatting van Wikipedia, en dat staat erbij.
 - **Alternatieven:** de kaart in #416 laten, dan wacht de grafiek op #108; altijd alleen de Eredivisie, dan komt het publiek bij een bekerwedstrijd nooit in beeld; wedstrijden zonder getal weglaten, dan klopt de plek van de staven niet meer; een lijn met het gemiddelde.
 - **Later:** zie _De zin over de schatting van het aantal toeschouwers gaat overal weg_ (30 november 2026): de kaart zegt niet meer dat het aantal een schatting is.
+- **Later:** zie _Naast de grafiek van de toeschouwers staan hoogstens drie getallen_ (30 november 2026): opzij staat niet meer bij elke 5.000 een lijn en een getal.
+  De rest van de schaal blijft: ze begint bij 0 en eindigt op een veelvoud van 5.000.
 
 ## De site telt per persoon en toont de bewaarde naam, en raadt niets
 
@@ -8850,3 +8852,18 @@
     Dat is nodig als de dip bij een van de eerste vijf seizoenen begint.
     Een dip later in de lijn krijgt nu geen eigen regel: zo'n seizoen is er niet.
   - **Alternatieven bij het bouwen:** de bestaande getallen houden en alleen het eerste verplaatsen (1999/00 raakt dan 1993/94 op een telefoon); een gecentreerd eerste getal (de lijn loopt er dan doorheen); de pagina de getallen laten kiezen met `axis.labels` (dan toont een brede grafiek niet meer getallen dan een smalle).
+
+## Naast de grafiek van de toeschouwers staan hoogstens drie getallen
+
+- **Datum:** 30 november 2026
+- **Besluit:** de grafiek van de toeschouwers toont opzij hoogstens drie getallen en houdt zijn hoogte (#1784).
+  De stap is het kleinste veelvoud van 5.000 waarmee drie getallen tot het hoogste aantal reiken.
+  De schaal eindigt op de eerste stap die het hoogste aantal haalt.
+  Een hoogste aantal van 14.000 geeft zo 5.000, 10.000 en 15.000.
+  Bij 16.000 zijn het 10.000 en 20.000, en bij meer dan 20.000 tot en met 30.000 zijn het 10.000, 20.000 en 30.000.
+  Dit geldt op Cijfers en op de pagina van een club.
+- **Waarom:** zes getallen passen niet in een grafiek van 4 rem.
+  De precieze aantallen staan in de zinnen en de tabel.
+- **Alternatieven:** de grafiek ongeveer twee keer zo hoog maken en alle zes getallen houden; kortere getallen, zoals "30k".
+  Tot en met 30.000 altijd 10.000, 20.000 en 30.000: dan komen de staafjes van de seizoenen tot 15.000 toeschouwers niet boven de helft.
+  Altijd drie getallen: dan blijft bij een hoogste aantal van 16.000 bijna de helft van de grafiek leeg.

@@ -2440,9 +2440,20 @@ describe('attendanceOf', () => {
     expect(result.highest?.match.opponent).toBe('A')
   })
 
-  it('rounds the scale up to a multiple of 5.000, with a line at each', () => {
-    expect(attendanceOf([home(20001)])).toMatchObject({ max: 25000, ticks: [5000, 10000, 15000, 20000, 25000] })
-    expect(attendanceOf([home(20000)]).max).toBe(20000)
+  it.each([
+    [1, [5000]],
+    [6500, [5000, 10000]],
+    [14400, [5000, 10000, 15000]],
+    [15000, [5000, 10000, 15000]],
+    [15001, [10000, 20000]],
+    [20000, [10000, 20000]],
+    [20001, [10000, 20000, 30000]],
+    [27000, [10000, 20000, 30000]],
+    [30000, [10000, 20000, 30000]],
+    [30001, [15000, 30000, 45000]],
+    [45000, [15000, 30000, 45000]],
+  ])('has for a largest number of %i at most three equal steps, ending at the top of the scale', (largest, ticks) => {
+    expect(attendanceOf([home(largest)])).toMatchObject({ max: ticks.at(-1), ticks })
   })
 
   it('has no average, largest or scale without a number above 0', () => {

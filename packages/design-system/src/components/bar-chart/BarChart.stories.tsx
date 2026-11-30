@@ -19,7 +19,7 @@ const meta = preview.meta({
   argTypes: {
     axis: {
       description:
-        'De nummers onder de plekken, elk met een streepje erboven, en het bijschrift, of `false` voor niets.',
+        'De nummers onder de plekken, elk met een streepje erboven, en het bijschrift, of `false` voor niets. Een eigen nummer met `optional` valt weg waar de grafiek te smal is voor alle: eerst om de ander, het eerste blijft altijd.',
     },
     bars: { description: 'De staafjes, één per plek. `null` is een plek zonder staafje.' },
     children: { description: 'Lagen op dezelfde grafiek, zoals een `BarChart.Trend`.' },
@@ -28,7 +28,10 @@ const meta = preview.meta({
         'Gestreepte verticale lijnen waar iets verandert, zoals een nieuwe trainer: 12 is de lijn tussen de twaalfde en de dertiende plek.',
     },
     max: { description: 'De waarde van een vol staafje. Ook de schaal van de lijn.' },
-    ticks: { description: 'Hulplijnen op deze waarden, en op een brede grafiek de cijfers aan de zijkant.' },
+    ticks: {
+      description:
+        'Hulplijnen op deze waarden, en op een brede grafiek de getallen aan de zijkant. In een grafiek van de gewone hoogte passen er drie onder elkaar.',
+    },
     tickText: { description: 'De tekst van een cijfer aan de zijkant, bijvoorbeeld met een punt bij duizendtallen.' },
     zero: {
       control: 'radio',
@@ -179,6 +182,36 @@ export const Tooltip = meta.story({
     }
   },
   render: () => <GoalsCard />,
+})
+
+/** Made-up visitors at the home matches against Testclub, one or two a season from 1990. */
+const crowds = Array.from({ length: 36 }, (_, index) => 9000 + index * 450 + (index % 5) * 900)
+
+export const LargeNumbers = meta.story({
+  name: 'Met getallen van vijf cijfers opzij, en jaren die wegvallen als ze niet passen',
+  render: () => (
+    <div style={{ maxInlineSize: '36rem' }}>
+      <Card aria-labelledby="toeschouwers-kop">
+        <Heading id="toeschouwers-kop" level={2}>
+          Toeschouwers tegen Testclub
+        </Heading>
+        <BarChart
+          axis={{
+            labels: Array.from({ length: 7 }, (_, index) => ({
+              at: index * 5 + 0.5,
+              optional: true,
+              text: String(1990 + index * 5),
+            })),
+            title: 'Seizoen',
+          }}
+          bars={crowds.map((value) => ({ tone: 'neutral', value }))}
+          max={30000}
+          ticks={[10000, 20000, 30000]}
+        />
+        <Text>Gemiddeld 18.625 toeschouwers per thuiswedstrijd</Text>
+      </Card>
+    </div>
+  ),
 })
 
 /** Made-up places in a table of 18 after each of 34 rounds, place 1 being the best. */

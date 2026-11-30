@@ -85,6 +85,11 @@ describe('the page Toegankelijkheid', () => {
     expect(html).toContain('Eén tabel nog niet: Per competitie')
   })
 
+  it('names what does not work yet with text at 200%', () => {
+    expect(plain).toMatch(/Met tekst op 200% schuiven Cijfers en clubpagina(&#x27;|')s nog zijwaarts\./)
+    expect(html).toContain('Soms lopen dan jaren door elkaar.')
+  })
+
   it('links only to the editors by email', () => {
     expect(links).toEqual([['mailto:fansite@heerenveen.org', 'fansite@heerenveen.org']])
     expect(html).toContain('We pakken een melding zo snel mogelijk op.')
