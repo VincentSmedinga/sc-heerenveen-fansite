@@ -175,6 +175,7 @@ describe('the page /wedstrijden/cijfers/alle', () => {
 
     expect(card).toContain('Het meest ooit: 30.000, bij Ouwe Bekende op 1 september 2001')
     expect(card).not.toContain('hf-bar-chart')
+    expect(card.slice(0, card.indexOf('</section>'))).not.toContain('schatting')
   })
 
   it('says "Sinds 2001/02" under the image of each card', async () => {

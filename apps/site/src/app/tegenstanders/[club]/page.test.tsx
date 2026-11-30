@@ -1518,7 +1518,7 @@ describe('the card Toeschouwers tegen <club> on the page of a club', () => {
     expect(html).not.toContain('Toeschouwers tegen')
   })
 
-  it('has the heading of the club, the average, the largest number with its season, the estimate and the button for an image', async () => {
+  it('has the heading of the club, the average, the largest number with its season and the button for an image, and no sentence about an estimate', async () => {
     const homes = withCrowds([24000, 20000, null, 18000])
     const card = cardOf(await render())
     const text = plain(card)
@@ -1527,7 +1527,7 @@ describe('the card Toeschouwers tegen <club> on the page of a club', () => {
     expect(text).toContain('Toeschouwers tegen Testclub')
     expect(text).toContain('Gemiddeld 20.667 toeschouwers per thuiswedstrijd')
     expect(text).toMatch(/Het meest: 24\.000, in het seizoen \d{4}\/\d{2}/)
-    expect(text).toContain('Het aantal toeschouwers is een schatting, volgens Wikipedia.')
+    expect(text).not.toContain('schatting')
     expect(text).toContain('3 van de')
     expect(card).toContain('hf-card-shareable')
   })

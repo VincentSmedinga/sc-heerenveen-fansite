@@ -13,12 +13,12 @@ const goal: LiveStateData = {
 
 /** The page as the server builds it for a state, with one live part. */
 const pageOf = (state: LiveStateData, body: string) =>
-  `<html><body><div data-live-region="cards">${body}</div><span data-live-state data-final="${state.final}" data-goals="${state.goals}" data-last="${state.last}" data-live="${state.live}" hidden></span></body></html>`
+  `<html><body><div data-live-region="lineup">${body}</div><span data-live-state data-final="${state.final}" data-goals="${state.goals}" data-last="${state.last}" data-live="${state.live}" hidden></span></body></html>`
 
 function Page({ state, stopAt = fourHoursFromNow }: { state: LiveStateData; stopAt?: number }) {
   return (
     <>
-      <div data-live-region="cards">kaart</div>
+      <div data-live-region="lineup">kaart</div>
       <LiveState {...state} />
       <LiveRefresh href="/wedstrijden/2026-27/x" renderedAt={renderedAt} stopAt={stopAt} />
     </>
@@ -105,7 +105,7 @@ describe('the control of a live match', () => {
     await minute()
 
     expect(screen.getByRole('status').textContent).toBe('Doelpunt FC X. Stand 1–1, 40e minuut.')
-    expect(document.querySelector('[data-live-region="cards"]')?.textContent).toBe('nieuw')
+    expect(document.querySelector('[data-live-region="lineup"]')?.textContent).toBe('nieuw')
   })
 
   it('says nothing for a refresh without news', async () => {
@@ -169,7 +169,7 @@ describe('the control of a live match', () => {
     await minute()
 
     expect(screen.getByText(/Bijgewerkt om/u).textContent).toBe('Bijgewerkt om 15:42')
-    expect(document.querySelector('[data-live-region="cards"]')?.textContent).toBe('kaart')
+    expect(document.querySelector('[data-live-region="lineup"]')?.textContent).toBe('kaart')
 
     await minute()
     expect(fetchMock).toHaveBeenCalledTimes(2)

@@ -114,7 +114,7 @@ describe('the page of a match', () => {
     expect(text).toContain('Scheidsrechter Pieter Maquette')
   })
 
-  it('ends the main column with the links to the previous and the next match', async () => {
+  it('has the links to the previous and the next match after the course of the match', async () => {
     vi.mocked(getMatchNeighbours).mockResolvedValue({
       next: { club: 'Voorbeeld United', home: false, state: 'zo 1 nov', stateDateTime: '2026-11-01' },
       previous: {
@@ -239,10 +239,9 @@ describe('the page of a match', () => {
     const text = plain(await render())
 
     expect(text).toContain('Toeschouwers Zonder publiek')
-    expect(text).not.toContain('schatting')
   })
 
-  it('shows the attendance of an away match too, and says that it is an estimate by Wikipedia', async () => {
+  it('shows the attendance of an away match too, without a sentence that calls it an estimate', async () => {
     const reported = reportedMatch()
 
     reported.match.home = false
@@ -252,16 +251,7 @@ describe('the page of a match', () => {
     const text = plain(await render())
 
     expect(text).toContain('Toeschouwers 18.500')
-    expect(text).toContain('Het aantal toeschouwers is een schatting, volgens Wikipedia.')
-  })
-
-  it('does not call the attendance an estimate when it is not known', async () => {
-    const reported = reportedMatch()
-
-    reported.match.attendance = null
-    vi.mocked(getPublicReport).mockResolvedValue(reported)
-
-    expect(plain(await render())).not.toContain('schatting')
+    expect(text).not.toContain('schatting')
   })
 
   it('shows the course of the match as an ordered list, with a word for every event', async () => {
@@ -754,7 +744,8 @@ describe('the page of a match that is still being played', () => {
     const html = await render()
 
     expect(html).toContain('data-live-region="header"')
-    expect(html).toContain('data-live-region="cards"')
+    expect(html).toContain('data-live-region="lineup"')
+    expect(html).toContain('data-live-region="course"')
     expect(html).toContain('data-live="true"')
     expect(plain(html)).toContain('Bijgewerkt om 14:40')
     expect(html).toContain('Ververs nu')

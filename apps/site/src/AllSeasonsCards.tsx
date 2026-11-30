@@ -114,8 +114,8 @@ const recordLine = (match: PublicMatch) =>
 /**
  * The card Toeschouwers of the page with all seasons: the match with the most visitors, home or
  * away, the home match with the most, and the average at home. It has no chart, because a bar
- * for each of some seven hundred home matches says nothing. The numbers are estimates, and many
- * matches have none, so the line under it says how many it is based on.
+ * for each of some seven hundred home matches says nothing. Many matches have no number, so
+ * the line under it says how many it is based on.
  */
 export function AttendanceRecordsCard({
   competition,
@@ -144,11 +144,7 @@ export function AttendanceRecordsCard({
           {average !== undefined && (
             <Text>{`Gemiddeld ${numberFormat.format(average)} toeschouwers per thuiswedstrijd, in ${homeKnown} ${matchesWord(homeKnown)}`}</Text>
           )}
-          <BasedOn
-            known={known}
-            limits={['het aantal toeschouwers is een schatting, volgens Wikipedia']}
-            played={played}
-          />
+          <BasedOn known={known} played={played} />
         </>
       )}
     </Card>

@@ -2576,6 +2576,7 @@
 - **Waarom:** het aantal staat sinds #558 bij elke wedstrijd, en de kaart heeft de pagina van een wedstrijd (#108) niet nodig.
   Een bezoeker leest een aantal van de schaal en de tabel; het is een schatting van Wikipedia, en dat staat erbij.
 - **Alternatieven:** de kaart in #416 laten, dan wacht de grafiek op #108; altijd alleen de Eredivisie, dan komt het publiek bij een bekerwedstrijd nooit in beeld; wedstrijden zonder getal weglaten, dan klopt de plek van de staven niet meer; een lijn met het gemiddelde.
+- **Later:** zie _De zin over de schatting van het aantal toeschouwers gaat overal weg_ (30 november 2026): de kaart zegt niet meer dat het aantal een schatting is.
 
 ## De site telt per persoon en toont de bewaarde naam, en raadt niets
 
@@ -2754,6 +2755,8 @@
   Spelers (#765) heeft de duidelijkste vorm: witte lijst, blauwe cijfers.
 - **Alternatieven:** elke pagina zelf laten kiezen (zoals nu).
 - **Later:** de zijkolom van een club heeft ook de kaart "Nieuws over <club>" (#777, zie _De pagina van een club toont de nieuwste vijf koppen die de club noemen_ in `redactie.md`): een lijst met links van anderen, op het zachte vlak, naast de cijfers.
+- **Later:** zie _Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom_ (30 november 2026): de pagina van een gespeelde of lopende wedstrijd heeft geen zijkolom meer.
+  Voor de andere pagina’s blijven de rollen gelden.
 
 ## Doelpuntenmakers staan op één plek: Spelers
 
@@ -3197,6 +3200,7 @@
 - **Later:** zie _De kaart Wedstrijden op home toont de vorige ontmoeting, de vorm van de tegenstander en de scheidsrechter_ (9 november 2026): de scheidsrechter staat in de regel van de kaart Wedstrijden op home.
 - **Later:** zie _Elke geplande wedstrijd heeft een pagina op het gewone adres, de Voorbeschouwing_ (16 november 2026): een wedstrijd die `scheduled` is, heeft de pagina ook zonder verslag, tot er uitslaggegevens zijn (zie _De Voorbeschouwing blijft op de pagina tot er uitslaggegevens zijn_).
 - **Later:** zie _De regel met de clubs is de link naar de pagina van de wedstrijd_ (16 november 2026): de link is de regel met de twee clubs en de uitslag, niet meer een aparte regel met "Het verslag", "Voorbeschouwing" of "Live".
+- **Later:** zie _Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom_ (30 november 2026): de bron staat niet meer in een zijbalk maar sluit de pagina af.
 
 ## De pagina bestaat ook voor een verslag dat nog niet klaar is, met de melding "We vullen dit verslag nog in"
 
@@ -3564,6 +3568,9 @@
 - **Later:** vervangt voor de opbouw van de pagina _De pagina van een wedstrijd staat op `/wedstrijden/<seizoen>/<datum>-<club>`, en alleen voor een verslag dat klaar is en klopt_ (`MatchLineup`, de opstelling in lijsten per team).
 - **Later:** zie _De opstelling als lijst staat er alleen voor een team dat niet op het veld staat_ en _De wissels staan eerder naast elkaar, met de thuisclub links_ in `designsysteem.md` (30 november 2026): de kaart Opstelling heeft geen "Opstelling als lijst" meer.
   De lijst van een team dat niet op het veld staat, staat boven de wissels, en de wissels van de thuisclub staan eerst.
+- **Later:** zie _De kaarten van de fans staan op elk scherm direct onder de uitslag_ en _Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom_ (30 november 2026): na de kop komen de kaarten van de fans, dan Opstelling en Verloop naast elkaar, en de bronvermelding sluit de pagina af, niet in een zijbalk.
+  `MatchPageCards` is verdeeld in `MatchLineupCard` en `MatchCourseCards`.
+  Het veld en de inhoud van de kaarten blijven.
 
 ## De verlenging en de strafschoppenserie komen uit de wedstrijd, de schoten uit het verslag
 
@@ -3777,6 +3784,7 @@
 
 - **Later:** 8 november 2026 (#930): de links beginnen niet meer met "Vorige:" en "Volgende:" en "thuis" en "uit" staan zonder haakjes: "Testdorp FC thuis 2–1".
   Een schermlezer hoort verborgen "Vorige wedstrijd: " of "Volgende wedstrijd: " voor de club, ook bij een wedstrijd zonder pagina.
+- **Later:** zie _Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom_ (30 november 2026): de links lopen over beide kolommen, onder Opstelling en Verloop, en daaronder staat de bronvermelding.
 
 ## Een opslag van een artikel in het beheer probeert de transactie opnieuw bij een deadlock
 
@@ -4071,6 +4079,8 @@
 - **Waarom:** het is een feit over één wedstrijd waar weinig supporters in een lijst op letten, en een lijst wordt er op een telefoon vier regels langer van.
   Redacteuren van Wikipedia schatten het aantal en stellen het bij, dus we noemen het een schatting.
 - **Alternatieven:** het aantal in de regel van elke wedstrijd; "onbekend" tonen bij een leeg veld.
+- **Later:** zie _De zin over de schatting van het aantal toeschouwers gaat overal weg_ (30 november 2026): de zin staat niet meer onder de pagina.
+  Het feit "Toeschouwers" en de bronvermelding blijven.
 
 ## De kaart Selectie toont de spelers uit de verslagen alleen als ze de beste bron zijn
 
@@ -7431,6 +7441,7 @@
 - **Waarom:** de pagina van een wedstrijd blijft voor elke bezoeker gelijk en vraagt de database weinig; een minuut houdt de cijfers na de uitslag vers.
 - **Alternatieven:** de cijfers bij elk bezoek berekenen (zwaar bij een drukke wedstrijd); vijf minuten cachen (de verdeling staat dan te lang achter de aftrap aan).
 - **Later:** sinds _De ranglijst van de Prognose is er per seizoen en per wedstrijd_ (21 november 2026) staan de plekken in de kaart "Je punten" en staat de kaart "Stand" in de smalle kolom.
+- **Later:** zie _De kaarten van de fans staan op elk scherm direct onder de uitslag_ (30 november 2026): op de pagina van een wedstrijd met verslag staat de kaart Prognose in de rij onder de uitslag.
 
 ## De ranglijst van de Prognose is er per seizoen en per wedstrijd
 
@@ -7556,6 +7567,7 @@
 - **Waarom:** het zijn gegevens van hetzelfde spel, dus ze komen samen met het spel online.
   Een oude wedstrijd heeft geen formulier en geen stand meer, dus de kaart toont alleen wat supporters toen voorspelden.
 - **Alternatieven:** de oude aantallen altijd tonen; ze op de nieuwe kaart zetten met de punten (de oude punten komen niet terug).
+- **Later:** zie _De kaarten van de fans staan op elk scherm direct onder de uitslag_ (30 november 2026): de kaart staat in de rij onder de uitslag, voor de opstelling.
 
 ## De kaart Uitblinker staat bij de oude wedstrijden, achter de schakelaar van de Uitblinker
 
@@ -7591,6 +7603,7 @@
 - **Alternatieven:** alleen de uitblinker tonen, zonder tabel; de cijfers op de kaart van de Prognose zetten.
 - **Later:** sinds _De wedstrijdpagina toont de nieuwe cijfers pas als het venster sluit_ (22 november 2026) heeft ook een nieuwe wedstrijd deze kaart, zonder bronregel, en lezen beide dezelfde tabel en dezelfde tabelweergave.
 - **Later:** zie _De trainer staat als laatste regel in de tabel met gemiddelden_ (22 november 2026): de trainer staat nu als laatste regel in de tabel van de kaart, met de cijfers van toen en dezelfde bronregel.
+- **Later:** zie _De kaarten van de fans staan op elk scherm direct onder de uitslag_ (30 november 2026): de kaarten staan in de rij onder de uitslag, voor de opstelling, in dezelfde volgorde.
 
 ## Een supporter geeft elke speler van de laatste wedstrijd die 30 minuten of langer speelde een cijfer
 
@@ -8641,6 +8654,9 @@
 - **Alternatieven:** eerst Onderling en Nieuws en dan de smalle kaarten (de stand en de vorm zakken op een telefoon ver naar beneden).
   Alleen de pagina van een gespeelde wedstrijd herstellen (de Voorbeschouwing houdt haar gaten).
   De bronvermelding in de smalle sectie (dan staat de bron op een telefoon vóór Onderling).
+- **Later:** zie _De kaarten van de fans staan op elk scherm direct onder de uitslag_ en _Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom_ (30 november 2026): op de pagina van een wedstrijd is er geen smalle kolom meer.
+  De sectie heet daar "Van de fans" en heeft alleen de kaarten van de fans; de bronvermelding sluit de pagina af.
+  Voor de Voorbeschouwing blijft deze beslissing gelden.
 
 ## De kaarten Het makkelijkst en Het moeilijkst tonen een vaste top 5
 
@@ -8710,3 +8726,40 @@
   Na opslaan vraagt de actie met `refresh()` de pagina opnieuw op, zodat het veld ook met JavaScript de opgeslagen vier toont.
 - **Waarom:** het veld laat zo nooit een ploeg zien die niet is opgeslagen of die niet mag, zoals drie spelers op een linie.
 - **Alternatieven:** de aangevinkte spelers tonen, zoals de tegels deden (dan moet het veld ook plek maken voor drie of meer op een linie, en vallen spelers na de vierde weg); de opgeslagen vier uit het antwoord van de actie lezen (na een latere weigering is dat antwoord weg).
+
+## De kaarten van de fans staan op elk scherm direct onder de uitslag
+
+- **Datum:** 30 november 2026
+- **Besluit:** Uitblinker, Prognose en Fjouwer staan onder de kaart met de uitslag, op een breed scherm in een rij (#1744).
+  Op een telefoon staan ze in dezelfde volgorde onder elkaar, dus vóór de opstelling.
+  - **Eén gebied:** de kaarten die er zijn, staan samen in een `Page.Section` met de naam "Van de fans", in `CardColumns`.
+  - **De kolommen:** met drie kaarten drie kolommen vanaf 52 rem en twee vanaf 28 rem; met een of twee kaarten twee kolommen, dus elke kaart op de helft.
+    Zonder kaarten is er geen rij en geen gebied.
+- **Waarom:** wat de fans vinden krijgt zo een plek bovenaan.
+  Dezelfde volgorde op elk scherm houdt de volgorde van lezen en van de toets Tab gelijk aan het beeld.
+- **Alternatieven:** de rij onder Opstelling en Verloop (de opstelling komt dan eerst); op een telefoon een andere volgorde dan op een breed scherm.
+
+## Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom
+
+- **Datum:** 30 november 2026
+- **Besluit:** de wedstrijdpagina heeft geen smalle kolom meer.
+  Opstelling en Verloop staan vanaf 52 rem in twee even brede kolommen, en de bronvermelding sluit de pagina af (#1744).
+- **Waarom:** beide kaarten vertellen de wedstrijd zelf.
+  Naast korte kaarten van de fans was de opstelling lang en bleef er veel ruimte leeg.
+- **Alternatieven:** de opstelling en het verloop in de brede kolom houden, met de rest in de smalle kolom (zoals eerder).
+- **Keuzes bij het bouwen** (30 november 2026):
+  - **De gebieden:** de pagina noemt haar gebieden zelf (`areasOf` in `report-page.tsx`), met `columns="equal"`, want `pageAreas` kent alleen een hoofdkolom met cellen ernaast.
+    Strafschoppenserie staat in de cel van Verloop.
+  - **Verversen:** de cel van Opstelling en de cel van Verloop zijn zelf de delen die tijdens de wedstrijd verversen (`lineup` en `course`).
+    Eén deel om beide kaarten kan niet meer, nu ze in twee cellen staan.
+    Een wikkel met `Contents` in een cel zou de ruimte tussen de kaarten in die cel weghalen.
+  - **De bronvermelding** staat in een gewone cel, zonder gebied met een naam: ze staat niet naast de hoofdinhoud, en een gebied zonder bron zou leeg zijn.
+    Een sectie "De bron", zoals op de Voorbeschouwing, viel daarom af.
+
+## De zin over de schatting van het aantal toeschouwers gaat overal weg
+
+- **Datum:** 30 november 2026
+- **Besluit:** geen pagina of kaart zegt nog dat het aantal toeschouwers een schatting is volgens Wikipedia (#1744).
+- **Waarom:** de aantallen van wedstrijden uit het archief van de Fansite komen niet van Wikipedia, dus daar klopt de zin niet.
+  De bronvermelding onder de pagina noemt de bronnen al.
+- **Alternatieven:** de zin alleen op de wedstrijdpagina weghalen; per bron een eigen zin.

@@ -19,8 +19,8 @@ import { buildMatchPage, type BuiltMatchPage, type MatchPageData, ourClub } from
 // in a card of its own: the title for a screen reader, the clubs with the result and the
 // scorers, the facts and the score bar. The cards come after it: the line-up on the pitch with
 // the substitutes, the course of the match in the halves, and the shoot-out when there was one.
-// The page places the two parts: the header at the top of the page, over both columns, and the
-// cards in the main column.
+// The page places the parts: the header at the top of the page, the line-up in one column and
+// the course with the shoot-out in the other. The preview puts them all under each other.
 //
 // As a preview in a page that has its own `h1` and its own anchors, the headings stand one
 // level lower, there is no `h1` and no heading is an anchor: a heading that links to itself
@@ -38,45 +38,16 @@ const levelOf = (level: Exclude<HeadingLevel, 1>, preview: boolean): Exclude<Hea
   preview && level < 4 ? ((level + 1) as Exclude<HeadingLevel, 1>) : level
 
 /**
- * The cards of the page of a match, one after the other: Opstelling (the pitch, the explanation
- * of the marks, the list of a team that is not on the pitch and the substitutes), Verloop and,
- * with a shoot-out,
- * Strafschoppenserie. A team that is not complete has no line-up and no substitutes on the
- * page: one sentence says so. A match whose result of a series is known but not its kicks has
- * no card for them: the header has the line.
+ * The card Verloop and, with a shoot-out, the card Strafschoppenserie under it. A match whose
+ * result of a series is known but not its kicks has no card for them: the header has the line.
  */
-export function MatchPageCards({ data, preview = false }: PartProps) {
+export function MatchCourseCards({ data, preview = false }: PartProps) {
   const built = buildMatchPage(data)
   const card = levelOf(2, preview)
   const below = levelOf(3, preview)
 
   return (
     <>
-      <Card aria-labelledby={preview ? 'voorbeeld-opstelling' : 'opstelling'}>
-        {preview ? (
-          <Heading id="voorbeeld-opstelling" level={card}>
-            Opstelling
-          </Heading>
-        ) : (
-          <Heading anchor id="opstelling" level={2}>
-            Opstelling
-          </Heading>
-        )}
-        <MatchPitch
-          extraTime={data.extraTime}
-          headingLevel={below}
-          note={
-            data.formationOursDerived ? (
-              <Text>De formatie is afgeleid uit de linie van de spelers en kan afwijken van wat er is gespeeld.</Text>
-            ) : null
-          }
-          opponent={built.pitch.opponent}
-          ours={built.pitch.ours}
-        >
-          <Substitutes built={built} data={data} headingLevel={below} />
-        </MatchPitch>
-        {data.opponentComplete ? null : <Text>{`De opstelling van ${data.opponent} hebben we niet.`}</Text>}
-      </Card>
       <Card aria-labelledby={preview ? 'voorbeeld-verloop' : 'verloop'}>
         {preview ? (
           <Heading id="voorbeeld-verloop" level={card}>
@@ -99,6 +70,45 @@ export function MatchPageCards({ data, preview = false }: PartProps) {
         </Card>
       )}
     </>
+  )
+}
+
+/**
+ * The card Opstelling: the pitch, the explanation of the marks, the list of a team that is not
+ * on the pitch and the substitutes. A team that is not complete has no line-up and no
+ * substitutes on the page: one sentence says so.
+ */
+export function MatchLineupCard({ data, preview = false }: PartProps) {
+  const built = buildMatchPage(data)
+  const card = levelOf(2, preview)
+  const below = levelOf(3, preview)
+
+  return (
+    <Card aria-labelledby={preview ? 'voorbeeld-opstelling' : 'opstelling'}>
+      {preview ? (
+        <Heading id="voorbeeld-opstelling" level={card}>
+          Opstelling
+        </Heading>
+      ) : (
+        <Heading anchor id="opstelling" level={2}>
+          Opstelling
+        </Heading>
+      )}
+      <MatchPitch
+        extraTime={data.extraTime}
+        headingLevel={below}
+        note={
+          data.formationOursDerived ? (
+            <Text>De formatie is afgeleid uit de linie van de spelers en kan afwijken van wat er is gespeeld.</Text>
+          ) : null
+        }
+        opponent={built.pitch.opponent}
+        ours={built.pitch.ours}
+      >
+        <Substitutes built={built} data={data} headingLevel={below} />
+      </MatchPitch>
+      {data.opponentComplete ? null : <Text>{`De opstelling van ${data.opponent} hebben we niet.`}</Text>}
+    </Card>
   )
 }
 
@@ -170,7 +180,8 @@ export function MatchPageView({ data, preview = false }: PartProps) {
   return (
     <>
       <MatchPageHeader data={data} preview={preview} />
-      <MatchPageCards data={data} preview={preview} />
+      <MatchLineupCard data={data} preview={preview} />
+      <MatchCourseCards data={data} preview={preview} />
     </>
   )
 }

@@ -1693,7 +1693,7 @@ export const attendanceStep = 5000
  * What the card Toeschouwers of all seasons shows: the match with the most visitors, home or
  * away, and the home match with the most, and the average at home. A match without a number, or
  * one without an audience, counts for nothing, so `known` is the number of matches the figures
- * come from. The numbers are Wikipedia's estimates, and the importer's for the old fansite.
+ * come from.
  */
 export type AttendanceRecords<T extends AttendanceMatch = PublicMatch> = {
   /** The average at the home matches with a number, or undefined without one. */

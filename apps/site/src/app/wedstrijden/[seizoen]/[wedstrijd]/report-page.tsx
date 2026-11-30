@@ -4,8 +4,18 @@ import type { Metadata } from 'next'
 import { phaseOf } from '@fansite/db/match-reports'
 import { oldSiteReportSource } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
-import { Card, Contents, Link, type MatchHeaderFact, MatchNeighbours, Page, Text, Time } from '@fansite/design-system'
-import { cache, type ReactNode } from 'react'
+import {
+  Card,
+  CardColumns,
+  Contents,
+  Link,
+  type MatchHeaderFact,
+  MatchNeighbours,
+  Page,
+  Text,
+  Time,
+} from '@fansite/design-system'
+import { cache, type ComponentProps, type ReactNode } from 'react'
 
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
@@ -15,7 +25,7 @@ import { matchMoment } from '#src/match-format'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { sourceOf } from '#src/match-sources'
 import { getEditorSources, getMatchData, type MatchData } from '#src/matches'
-import { MatchPageCards, MatchPageHeader } from '#src/MatchPageView'
+import { MatchCourseCards, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
 import {
   NewMatchRatingsCard,
   OldMatchRatingsCard,
@@ -24,7 +34,6 @@ import {
 } from '#src/MatchRatingsCard'
 import { EditorSources, SourceCredit } from '#src/MatchViews'
 import { seasonPageMetadata } from '#src/metadata'
-import { pageAreas } from '#src/page-areas'
 import {
   OldPredictionCrowdCard,
   PredictionCrowdCard,
@@ -145,14 +154,13 @@ function titleOf(reported: ReportedMatch) {
 const numberFormat = new Intl.NumberFormat('nl-NL')
 
 /**
- * The page of one match, built by `MatchPageView` from the data of the report: the clubs with
- * the result, the scorers and the facts, the score bar, the line-up on the pitch with the
- * substitutes, the course of the match in the halves and, after a shoot-out, its series. The
- * line-up of the opponent is there when its side of the report is complete, and otherwise one
- * sentence says so. The cards of the games and the credit are one section, which is the narrow
- * column on a wide screen. The credit names Wikipedia for the result and the goals, and our own
- * records for the rest. A match without a page, and an address that is not one, are the page
- * "niet gevonden".
+ * The page of one match, built from the data of the report with the parts of `MatchPageView`:
+ * the clubs with the result, the scorers and the facts, the score bar, the cards of the fans in
+ * a row, the line-up on the pitch with the substitutes, and beside it the course of the match
+ * in the halves and, after a shoot-out, its series. The line-up of the opponent is there when
+ * its side of the report is complete, and otherwise one sentence says so. The credit closes the
+ * page: it names Wikipedia for the result and the goals, and our own records for the rest. A
+ * match without a page, and an address that is not one, are the page "niet gevonden".
  */
 export async function ReportPage({ season: seizoen, slug }: { season: string; slug: string }) {
   const loaded = await loadReport(seizoen, slug)
@@ -170,33 +178,52 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
   const { data, editorSources, neighbours, reported, season } = loaded
   const now = new Date()
   const phase = phaseOf(reported.match, now)
-  // The card Prognose, in the section of the narrow column; it is not there without figures.
+  // The card Prognose, in the row of the cards of the fans; it is not there without figures.
   // An old match has the counts of the old fansite instead (see `OldPredictionCrowdCard`).
   const oldMatch = reported.match.dataSource === 'oude-fansite'
   const prediction = oldMatch ? undefined : await readPredictionCrowd(reported.match)
   const fjouwer = oldMatch ? undefined : await readFjouwerCard(reported.match)
   const oldPrediction = oldMatch ? await readOldPredictionCrowd(reported.match) : undefined
-  // The card Uitblinker comes first of the cards of the games. An old match has the ratings of
+  // The card Uitblinker comes first of the cards of the fans. An old match has the ratings of
   // the old fansite (see `OldMatchRatingsCard`). A new one has the count of supporters and,
   // when the window closed, their averages (see `NewMatchRatingsCard`).
   const oldRatings = oldMatch ? await readOldMatchRatings(reported.match) : undefined
   const newRatings = oldMatch ? undefined : await readNewMatchRatings(reported.match)
   const page = matchPageDataOf(reported, factsOf(reported, now, phase), isCompleteReport(reported), phase)
+  const live = phase === 'live'
+  // The cards of the fans that are there, in the order of the row: Uitblinker, Prognose and
+  // Fjouwer. Their number sets the columns of the row.
+  const fanCards = [
+    oldRatings === undefined ? null : (
+      <OldMatchRatingsCard key="uitblinker" names={reported.names} ratings={oldRatings} />
+    ),
+    newRatings === undefined ? null : <NewMatchRatingsCard data={newRatings} key="uitblinker" names={reported.names} />,
+    prediction === undefined ? null : (
+      <PredictionCrowdCard
+        data={prediction}
+        key="prognose"
+        matchId={reported.match.id}
+        played={reported.match.status === 'played'}
+      />
+    ),
+    oldPrediction === undefined ? null : <OldPredictionCrowdCard crowd={oldPrediction} key="prognose" />,
+    fjouwer === undefined ? null : <FjouwerCrowdCard crowd={fjouwer} key="fjouwer" />,
+  ].filter((card) => card !== null)
 
   return (
     <>
-      <Page.Main areas={pageAreas({ after: ['side'], main: ['cards', 'neighbours'] })}>
+      <Page.Main areas={areasOf(fanCards.length > 0)} columns="equal">
         <Page.Cell area="head">
           <Text>
             <Link href={seasonAddress(matchesPath, season, seasonOf(now))} icon="arrow-left">
               {`Wedstrijden ${season}`}
             </Link>
           </Text>
-          <LiveRegion name="header" on={phase === 'live'}>
+          <LiveRegion name="header" on={live}>
             <MatchPageHeader data={page} />
             <LiveState {...liveStateOf(reported, phase)} />
           </LiveRegion>
-          {phase === 'live' && (
+          {live && (
             <LiveRefresh
               href={`${matchesPath}/${seizoen}/${slug}`}
               renderedAt={now.getTime()}
@@ -204,31 +231,43 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
             />
           )}
         </Page.Cell>
-        <Page.Cell area="cards">
-          <LiveRegion name="cards" on={phase === 'live'}>
-            <MatchPageCards data={page} />
-          </LiveRegion>
+        {fanCards.length === 0 ? null : (
+          <Page.Section area="fans" aria-label="Van de fans">
+            <CardColumns columns={fanCards.length === 3 ? 3 : 2}>{fanCards}</CardColumns>
+          </Page.Section>
+        )}
+        <Page.Cell area="lineup" {...livePartOf('lineup', live)}>
+          <MatchLineupCard data={page} />
+        </Page.Cell>
+        <Page.Cell area="course" {...livePartOf('course', live)}>
+          <MatchCourseCards data={page} />
         </Page.Cell>
         <Page.Cell area="neighbours">
           <MatchNeighbours next={neighbours.next} previous={neighbours.previous} />
         </Page.Cell>
-        <Page.Section area="side" aria-label="Van de fans en de bron">
-          {oldRatings === undefined ? null : <OldMatchRatingsCard names={reported.names} ratings={oldRatings} />}
-          {newRatings === undefined ? null : <NewMatchRatingsCard data={newRatings} names={reported.names} />}
-          {prediction === undefined ? null : (
-            <PredictionCrowdCard
-              data={prediction}
-              matchId={reported.match.id}
-              played={reported.match.status === 'played'}
-            />
-          )}
-          {oldPrediction === undefined ? null : <OldPredictionCrowdCard crowd={oldPrediction} />}
-          {fjouwer === undefined ? null : <FjouwerCrowdCard crowd={fjouwer} />}
+        <Page.Cell area="source">
           <ReportCredit data={data} editorSources={editorSources} reported={reported} />
-        </Page.Section>
+        </Page.Cell>
       </Page.Main>
     </>
   )
+}
+
+/**
+ * The areas of the page: the result across the page, the row of the cards of the fans when
+ * there are any, the line-up and the course in two columns of the same width
+ * (`columns="equal"`), the previous and next match across the page, and the credit in the first
+ * column. Under 52rem they stand under each other in the order of the source. A row without a
+ * cell would still take space, so a page without cards of the fans has no row for them.
+ * `pageAreas` knows only a main column with cells beside it, so the page names its own.
+ */
+function areasOf(fans: boolean): NonNullable<ComponentProps<typeof Page.Main>['areas']> {
+  const top = ['head', ...(fans ? ['fans'] : [])]
+
+  return {
+    narrow: [...top, 'lineup', 'course', 'neighbours', 'source'],
+    wide: [...top.map((area) => `${area} ${area}`), 'lineup course', 'neighbours neighbours', 'source .'],
+  }
 }
 
 /** How long after the kick-off a page stops refreshing: a match is over by then. */
@@ -276,8 +315,15 @@ function factsOf(reported: ReportedMatch, now: Date, phase: ReturnType<typeof ph
 }
 
 /**
- * The part of the page that a refresh replaces. A page that is not live has no refresh, so it
- * has no wrapper either. `display: contents` keeps the wrapper out of the layout.
+ * Makes a cell a part of the page that a refresh replaces, only while the match is live. The
+ * cell itself is the part, so what is in it keeps the space between its cards.
+ */
+const livePartOf = (name: string, on: boolean) => (on ? { 'data-live-region': name } : {})
+
+/**
+ * A part of a cell that a refresh replaces, for a cell that holds more than that part. A page
+ * that is not live has no refresh, so it has no wrapper either. `display: contents` keeps the
+ * wrapper out of the layout.
  */
 function LiveRegion({ children, name, on }: { children: ReactNode; name: string; on: boolean }) {
   return on ? <Contents data-live-region={name}>{children}</Contents> : children
@@ -328,11 +374,6 @@ function ReportCredit({
       {source === null || source === oldSiteReportSource ? null : (
         <Card as="div" surface="transparent">
           <Text appearance="meta">{`Bron: ${source}.`}</Text>
-        </Card>
-      )}
-      {reported.match.attendance !== null && reported.match.attendance > 0 && (
-        <Card as="div" surface="transparent">
-          <Text appearance="meta">Het aantal toeschouwers is een schatting, volgens Wikipedia.</Text>
         </Card>
       )}
       <EditorSources sources={editorSources.filter((added) => added.id === reported.match.id)} />
