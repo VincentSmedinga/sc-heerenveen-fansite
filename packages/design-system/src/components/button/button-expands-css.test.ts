@@ -22,17 +22,17 @@ describe('the arrow of a button that opens something', () => {
 
   // The arrow points down as it is drawn, so a quarter turn against the clock points right.
   it.each([
-    ['.hf-button-widens .hf-icon', '-90deg'],
-    [".hf-button-widens[aria-expanded='true'] .hf-icon", '90deg'],
-    ['.hf-button-widens:dir(rtl) .hf-icon', '90deg'],
-    [".hf-button-widens:dir(rtl)[aria-expanded='true'] .hf-icon", '-90deg'],
+    ['.hf-button-widens .hf-icon-tail > .hf-icon', '-90deg'],
+    [".hf-button-widens[aria-expanded='true'] .hf-icon-tail > .hf-icon", '90deg'],
+    ['.hf-button-widens:dir(rtl) .hf-icon-tail > .hf-icon', '90deg'],
+    [".hf-button-widens:dir(rtl)[aria-expanded='true'] .hf-icon-tail > .hf-icon", '-90deg'],
   ])('turns the arrow of a button that widens sideways: %s', (selector, turned) => {
     expect(button).toContain(`${selector} {\n    transform: rotate(${turned});`)
   })
 
   // Both are as specific, so the later rule wins while the button is open.
   it('has the open rule for sideways after the one that points up, so it wins', () => {
-    expect(button.indexOf(".hf-button-widens[aria-expanded='true'] .hf-icon")).toBeGreaterThan(
+    expect(button.indexOf(".hf-button-widens[aria-expanded='true'] .hf-icon-tail")).toBeGreaterThan(
       button.indexOf(".hf-button-expands[aria-expanded='true'] .hf-icon"),
     )
   })

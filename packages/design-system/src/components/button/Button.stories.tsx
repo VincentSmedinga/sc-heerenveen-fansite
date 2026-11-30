@@ -87,12 +87,12 @@ export const Expands = meta.story({
 
 export const Widens = meta.story({
   args: { appearance: 'soft', type: 'button' },
-  name: 'Knop die iets breder maakt',
+  name: 'Knop die de inhoud breder maakt',
   parameters: {
     docs: {
       description: {
         story:
-          'Wordt iets breder in plaats van langer, zoals een tabel met meer kolommen, dan wijst de pijl opzij. Loopt de tekst van rechts naar links, dan wijst hij de andere kant op.',
+          'Wordt de inhoud breder in plaats van langer, zoals bij een tabel met meer kolommen, dan wijst de pijl opzij. Loopt de tekst van rechts naar links, dan wijst hij de andere kant op.',
       },
     },
   },
