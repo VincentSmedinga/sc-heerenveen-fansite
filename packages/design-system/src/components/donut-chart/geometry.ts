@@ -1,27 +1,37 @@
 /*
- * The geometry of a donut chart, in the units of its drawing: a box of 320 by 300 with the
- * centre of the ring at the middle. The drawing scales with the width of the chart, and the
- * labels sit around it as text, which does not scale.
+ * The geometry of a donut chart, in the units of its drawing: a square of 240 with the centre
+ * of the ring at the middle. The drawing scales with the width of the chart, and the values sit
+ * around it as text, which does not scale.
  */
 
-export const drawing = { height: 300, width: 320 } as const
+export const drawing = { height: 240, width: 240 } as const
 
 /**
- * The part of the drawing a ring without labels needs: a square round the ring and the outline
- * of its slices, so the ring fills the chart and not the room for the labels.
+ * The part of the drawing a ring without values needs: a square round the ring and the outline
+ * of its slices, so the ring fills the chart and not the room for the values.
  */
-export const bare = { size: 172, x: 74, y: 64 } as const
+export const bare = { size: 172, x: 34, y: 34 } as const
 
 const centre = { x: drawing.width / 2, y: drawing.height / 2 }
 
 /** The outer and the inner radius of the ring. */
 export const ring = { inner: 52, outer: 82 } as const
 
-/** The space between the ring and the place where a label starts. */
-export const labelDistance = 12
+/** The space between the ring and the place where a value starts. */
+export const labelDistance = 8
 
-/** The least distance in degrees between two labels, so they don't lie over each other. */
-export const labelGap = 40
+/**
+ * The most slices that get their values round the ring. With more the values don't fit round a
+ * ring on a phone, and the ring stands on its own.
+ */
+export const labelledSlices = 18
+
+/**
+ * The least distance in degrees between the values of `count` slices, so they don't lie over
+ * each other: 24 degrees while they fit that way, and a little less than an even share for the
+ * most slices, so there is room to move them.
+ */
+export const labelGap = (count: number) => Math.min(24, 342 / Math.max(1, count))
 
 export type Slice = {
   /** The angle where the slice ends, in degrees clockwise from the top. */
@@ -111,7 +121,8 @@ export function spreadAngles(angles: readonly number[], gap: number): number[] {
     return result
   }
 
-  for (let pass = 0; pass < 200; pass += 1) {
+  // Many angles close together need many small steps to spread over the circle.
+  for (let pass = 0; pass < 2000; pass += 1) {
     let moved = false
 
     for (let index = 0; index < count; index += 1) {
@@ -142,7 +153,7 @@ export const scaleFloor = 0.5
  * The size of each ring of a scaled group, as a share of the diameter of the largest ring,
  * from the totals of the rings. The area of a ring follows its total, so the diameter is the
  * square root of the share of the largest total: half the total is a ring of about 71% of the
- * width. No ring is smaller than `scaleFloor`, so the names round it and the total in its hole
+ * width. No ring is smaller than `scaleFloor`, so the values round it and the total in its hole
  * stay readable, also for a total of zero. Without a total at all every ring is as large as the
  * others.
  */

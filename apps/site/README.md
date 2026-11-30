@@ -479,6 +479,7 @@ Die pagina telt alle wedstrijden sinds het eerste seizoen dat we hebben (1990/91
 De kaarten tellen de wedstrijden van `getAllMatches` (`listAllMatches` in `@fansite/db/queries`: alle wedstrijden met hun doelpunten, drie queries, vijf minuten bewaard).
 Records is Uitersten met de langste reeksen en de strafschoppen erbij (`recordsOf`), Toeschouwers noemt de drukste wedstrijden in plaats van een staaf per wedstrijd (`attendanceRecordsOf`, `src/AllSeasonsCards.tsx`), en een afbeelding van een kaart zegt "Sinds 1990/91" (`since` op `shareable` van `Card`).
 De kaarten van één seizoen, Verloop van het seizoen, Hoe de wedstrijden verlopen en Reeksen, staan er niet.
+De nul gehouden heeft daar geen lijst: één alinea zegt hoe vaak we de nul hielden en hoe vaak het 0–0 werd, met de link naar Zoeken eronder.
 In Resultaten per hoofdtrainer sorteert de kolom Hoofdtrainer op de eerste dag van de periode, de oudste eerst.
 Het menu houdt "Alle seizoenen" alleen vast naar een pagina die een `/alle` heeft: de twee pagina's Cijfers (`hrefOf`).
 De bronvermelding staat onder de vier groepen.
@@ -711,7 +712,8 @@ Ze heeft acht delen:
 - De kaart "Uitslagen geteld" op het warme vlak, onder "Resultaten sinds": dezelfde kaart als op Wedstrijden (`ScoreCountsView` in `src/MatchViews.tsx`, met `countScores` uit `src/matches.ts`), met een donutgrafiek en de tabellen van de uitslagen, met het aantal in de kop ("Winst 8×").
   `ClubScoreCountsCard` in `src/OpponentViews.tsx` geeft hem dezelfde wedstrijden als de samenvatting (`meetingsOf`), dus de aantallen kloppen met de rij Totaal, voor beide keuzes van de schakelaar; een bekerwedstrijd die door strafschoppen werd beslist, telt als winst of als verlies.
   Anders dan op Wedstrijden heeft de kaart naast het eerste diagram een tweede, kleiner donutdiagram (`DonutChart` met `size="small"`) met de doelpunten die we maakten (groen, links) en de tegendoelpunten (rood, rechts) van dezelfde wedstrijden, met het bijschrift "Doelsaldo" erboven en in het gat de doelpunten als "45–31" (`centre`) in een kleinere letter dan het totaal van het eerste diagram.
-  De twee staan naast elkaar in een `DonutChart.Group`, ook op een telefoon.
+  De twee staan naast elkaar in een `DonutChart.Group`, ook op een telefoon van 390 pixels.
+  Is de kaart daar te smal voor, zoals op 320 pixels, dan staat het kleine diagram onder het eerste.
   Het diagram is verborgen voor een schermlezer, die direct na de diagrammen de zin hoort "Doelpunten: 45 gemaakt, 31 tegen.".
   Onder de tabellen van de uitslagen staat een tabel met de competities van de getelde wedstrijden en hun aantal (`competitionCounts`), met de meeste wedstrijden bovenaan en bij gelijk aantal in de volgorde van de site; de schakelaar bepaalt de rijen.
   Onder de kaart staat niets over het aantal wedstrijden: volledige gegevens zijn stil (zie `DataLine`).

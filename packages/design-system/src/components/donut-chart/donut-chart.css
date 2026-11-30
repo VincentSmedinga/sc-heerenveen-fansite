@@ -1,7 +1,7 @@
 /*
- * The donut chart: a ring drawn as SVG that scales with the width of the chart, with the labels
+ * The donut chart: a ring drawn as SVG that scales with the width of the chart, with the values
  * around it as text that does not scale, so they keep the size of the text on the page. The
- * labels are placed in percentages of the drawing, which is why the plot has its aspect ratio.
+ * values are placed in percentages of the drawing, which is why the plot has its aspect ratio.
  */
 
 @layer hf.components {
@@ -20,9 +20,10 @@
   }
 
   /*
-   * A group with a small chart is a ring without labels next to the small one. Each gets the
-   * part of the width that its ring is wide at most, so the columns relate as the rings, and
-   * each ring sits in the middle of its column. They stay side by side, also on a phone.
+   * A group with a small chart is a larger ring next to the small one. Each gets the part of
+   * the width that its chart is wide at most, so the columns relate as the charts, and each
+   * ring sits in the middle of its column. They stay side by side, also on a phone. A larger
+   * ring with values round it has a rule of its own, further down.
    */
   .hf-donut-chart-group:has(.hf-donut-chart-small) {
     align-items: center;
@@ -79,17 +80,13 @@
   }
 
   .hf-donut-chart-plot {
-    aspect-ratio: 320 / 300;
+    aspect-ratio: 1;
     position: relative;
   }
 
-  /* A ring without labels is a square, as wide as the ring needs and no more. */
+  /* A ring without values is as wide as the ring needs and no more. */
   .hf-donut-chart-bare {
     max-inline-size: calc(var(--hf-donut-bare-size, 12) * 1rem);
-  }
-
-  .hf-donut-chart-bare .hf-donut-chart-plot {
-    aspect-ratio: 1;
   }
 
   /*
@@ -122,6 +119,25 @@
     grid-row: 2;
     inline-size: calc(var(--hf-donut-scale, 1) * 100%);
     place-self: center;
+  }
+
+  /*
+   * A larger ring with its values round it needs more width: at least 12rem, so that 18 values
+   * don't lie over each other, and the small chart needs 5.5rem, so that its goals stay on one
+   * line. Where both don't fit, as on the smallest phones, the small chart stands under the
+   * ring.
+   */
+  .hf-donut-chart-group:has(.hf-donut-chart-small):has(> .hf-donut-chart:not(.hf-donut-chart-bare)) {
+    display: flex;
+    flex-wrap: wrap;
+
+    > .hf-donut-chart {
+      flex: 15 1 12rem;
+    }
+
+    > .hf-donut-chart-small {
+      flex: 7 1 5.5rem;
+    }
   }
 
   .hf-donut-chart-drawing {
@@ -197,15 +213,12 @@
   }
 
   /*
-   * A label sits with the corner or the side that is nearest to the ring on its anchor point,
+   * A value sits with the corner or the side that is nearest to the ring on its anchor point,
    * which the component gives as a place in percentages. --hf-donut-sin and --hf-donut-cos are
-   * the direction of the anchor from the centre, so a label at the right grows to the right and
-   * a label at the top grows upwards.
+   * the direction of the anchor from the centre, so a value at the right grows to the right and
+   * a value at the top grows upwards.
    */
   .hf-donut-chart-label {
-    align-items: center;
-    display: flex;
-    flex-direction: column;
     line-height: 1.2;
     position: absolute;
     transform: translate(calc(-50% + var(--hf-donut-sin) * 50%), calc(-50% - var(--hf-donut-cos) * 50%));
@@ -213,9 +226,7 @@
   }
 
   .hf-donut-chart-value {
-    color: var(--hf-colour-text-default);
     font-variant-numeric: tabular-nums;
-    font-weight: var(--hf-figure-font-weight);
   }
 
   /* In forced colours the fills are replaced, so the outlines do the work. */

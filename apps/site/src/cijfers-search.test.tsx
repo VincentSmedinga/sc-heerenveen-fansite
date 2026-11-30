@@ -174,26 +174,33 @@ describe('the links of Cijfers to the search', () => {
     expect(html).not.toContain('/wedstrijden/zoeken')
   })
 
-  it.each([undefined, '2001/02'])(
-    'ends the card De nul gehouden with the link, after the button for more: since %s',
-    (since) => {
-      const search = cijfersSearchOf(all, { competition: 'all' })
-      const html = withoutIcons(
-        renderToStaticMarkup(
-          <CleanSheetsCard
-            competition="all"
-            count={1}
-            matches={played}
-            now={new Date('2026-11-30T12:00:00Z')}
-            search={search}
-            since={since}
-          />,
-        ),
-      )
+  const cleanSheets = (since?: string) =>
+    withoutIcons(
+      renderToStaticMarkup(
+        <CleanSheetsCard
+          competition="all"
+          count={1}
+          matches={played}
+          now={new Date('2026-11-30T12:00:00Z')}
+          search={cijfersSearchOf(all, { competition: 'all' })}
+          since={since}
+        />,
+      ),
+    )
 
-      expect(html).toMatch(
-        /Laad \d+ meer.*<\/form>.*href="\/wedstrijden\/zoeken\?zij=0"[^>]*>(<[^>]+>)*Alle \d+ wedstrijden waarin we de nul hielden/,
-      )
-    },
-  )
+  it('ends the card De nul gehouden of a season with the link, after the button for more', () => {
+    expect(cleanSheets()).toMatch(
+      /Laad \d+ meer.*<\/form>.*href="\/wedstrijden\/zoeken\?zij=0"[^>]*>(<[^>]+>)*Alle \d+ wedstrijden waarin we de nul hielden/,
+    )
+  })
+
+  it('has over all seasons one paragraph and the link, without a list or a button', () => {
+    const html = cleanSheets('2001/02')
+
+    expect(html).toMatch(
+      /<p>\d+ keer de nul gehouden in \d+ wedstrijden\. (Geen|\d+) daarvan eindigden? in 0–0\.<\/p><p><a href="\/wedstrijden\/zoeken\?zij=0"/,
+    )
+    expect(html).not.toContain('hf-match')
+    expect(html).not.toContain('<form')
+  })
 })

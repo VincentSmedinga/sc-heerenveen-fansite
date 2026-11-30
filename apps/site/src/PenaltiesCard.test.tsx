@@ -22,10 +22,10 @@ describe('PenaltiesCard', () => {
     expect(html.indexOf('Voor ons, benut')).toBeLessThan(html.indexOf('Tegen ons, benut'))
   })
 
-  it('says that only the penalties that were scored are known, and how many matches it is based on', () => {
+  it('says that we know nothing of missed penalties, and how many matches it is based on', () => {
     const html = renderToStaticMarkup(<PenaltiesCard against={1} for={2} known={30} played={39} />)
 
-    expect(html).toContain('We kennen alleen de benutte strafschoppen.')
+    expect(html).toContain('We hebben geen informatie over gemiste strafschoppen.')
     expect(html).toContain('Van 9 van de 39 wedstrijden kennen we de doelpunten niet.')
   })
 
@@ -35,7 +35,7 @@ describe('PenaltiesCard', () => {
     expect(html).toContain('id="strafschoppen"')
     expect(html).toContain('Geen strafschoppen')
     expect(html).not.toContain('<dl')
-    expect(html).toContain('We kennen alleen de benutte strafschoppen.')
+    expect(html).toContain('We hebben geen informatie over gemiste strafschoppen.')
   })
 
   it('keeps a zero when the other side has penalties', () => {

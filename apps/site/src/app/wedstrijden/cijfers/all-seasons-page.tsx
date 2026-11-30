@@ -29,7 +29,6 @@ import {
   getFinalPlaces,
   getMatchSeasons,
   homeAwayOf,
-  parseCleanSheetCount,
 } from '#src/matches'
 import { CleanSheetsCard, GoalsPerQuarterCard, HomeAwayCard, ScoreCountsCard } from '#src/MatchViews'
 import { pageMetadata } from '#src/metadata'
@@ -101,7 +100,7 @@ export async function allSeasonsMetadata(): Promise<Metadata> {
  * page "niet gevonden", and so is one given twice.
  */
 export async function AllSeasonsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const { competitie, nul } = await searchParams
+  const { competitie } = await searchParams
   const chosen = parseCompetition(competitie)
 
   if (chosen === undefined) {
@@ -201,11 +200,9 @@ export async function AllSeasonsPage({ searchParams }: { searchParams: Promise<S
         <GoalsPerQuarterCard competition={competition} level={3} matches={matches} since={since} />
         <CleanSheetsCard
           competition={competition}
-          count={parseCleanSheetCount(nul)}
           level={3}
           matches={matches}
           now={now}
-          path={allSeasonsPath}
           search={search}
           since={since}
         />

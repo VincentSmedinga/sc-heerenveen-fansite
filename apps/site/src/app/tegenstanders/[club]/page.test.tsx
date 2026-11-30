@@ -744,7 +744,7 @@ describe('the page of a club', () => {
       // The matches of Testclub: 3–0, 1–1, 2–0 and 4–2 in the Eredivisie, and 0–1 in the cup.
       expect(goalsOf(all)).toEqual({ against: 4, for: 10 })
       expect(goalsOf(league)).toEqual({ against: 3, for: 10 })
-      expect(scoreCardOf(all).match(/<div aria-hidden="true" class="hf-donut-chart /g)).toHaveLength(2)
+      expect(scoreCardOf(all).match(/<div aria-hidden="true" class="hf-donut-chart[ "]/g)).toHaveLength(2)
       expect(scoreCardOf(all)).toContain('hf-donut-chart-small')
       // The small chart has the caption Doelsaldo above it and the goals in the hole.
       expect(plain(scoreCardOf(all))).toMatch(/Doelsaldo\s*10–4/)

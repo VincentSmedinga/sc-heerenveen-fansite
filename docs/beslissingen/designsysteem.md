@@ -1079,6 +1079,8 @@
 - **Later:** zie _Een donutdiagram heeft een plak per uitslag, en de tabel is de legenda_ (2 november 2026).
   Elke plak kan een eigen kleur hebben, ook het grijs van een gelijkspel, en de tekst rond de ring kan ontbreken; de tekst bij elke plak geldt nu alleen voor een diagram met `labels`, dat de standaard blijft.
 - **Later:** zie _Twee donutdiagrammen in één groep zijn zo groot als hun totaal, met de prop `scaled`_ (19 november 2026): de diagrammen van een groep zijn niet meer altijd even groot.
+- **Later:** sinds 30 november 2026 staat rond de ring alleen de waarde, tot en met 18 plakken (#1769).
+  Zie _Een donut toont rond de ring alleen de waarden_.
 
 ## Een pagina in Storybook is kort, met het voorbeeld en een story per variant
 
@@ -2198,6 +2200,8 @@
   Eén functie voor de sterkte houdt het vlakje en de plak gelijk, ook als de regel voor de sterkte verandert.
 - **Alternatieven:** drie plakken (winst, gelijk, verlies) met tekst rond de ring; alleen de grote plakken benoemen (een verborgen regel over wat er een naam krijgt); een eigen tabelonderdeel voor de uitslagen in plaats van `marker` en `note` op `DataTable` (een tweede tabel met dezelfde opmaak); één tabel met alle uitslagen onder elkaar (de eerste versie van deze pull request, tot de projecteigenaar drie tabellen naast elkaar vroeg); de groepen van één kleur een stukje uit de ring trekken (de ring wordt er onrustig van, dus de projecteigenaar liet het weer weg).
 - **Later:** sinds 30 november 2026 staan bij Uitslagen geteld alleen zoveel tabellen naast elkaar als passen (#1777); zie _Bij Uitslagen geteld staan alleen zoveel tabellen naast elkaar als op één regel passen_.
+- **Later:** sinds 30 november 2026 staan de aantallen rond de ring, tot en met 18 uitslagen (#1769).
+  Zie _Een donut toont rond de ring alleen de waarden_.
 
 ## De baan van de schakelaar is een doorzichtige tint
 
@@ -2528,6 +2532,9 @@
   Een diagram met tekst rond de ring (hoogstens 20rem breed) naast een klein diagram krijgt een kolom die bij het diagram zonder tekst past.
 - **Alternatieven:** de tweede kolom breder maken met een vaste maat (dan klopt de verhouding alleen bij één breedte van de kaart); het kleine diagram rechts of links uitlijnen (dan staat het nog steeds niet midden in zijn kolom).
 - **Later:** zie _De kaart "Hoe vaak welke uitslag" toont de aantallen in de tabelkoppen, de competities in een tabel en de doelpunten in een diagram_ (#697) in `site.md`: de kolom van 7rem voor het kleine diagram is hier vervangen door een kolom die bij zijn breedte past.
+- **Later:** sinds 30 november 2026 heeft het eerste diagram naast het kleine diagram waarden rond de ring (#1769).
+  Deze groep heeft nu geen kolommen meer: elk diagram heeft een kleinste breedte, en past het niet, dan staat het kleine eronder.
+  Zie _Een donut toont rond de ring alleen de waarden_.
 
 ## In een tabel is vet voor het kerngetal, niet voor onze club of een achternaam
 
@@ -5392,3 +5399,20 @@
     Een tabel met tekst en de andere tabellen hebben het niet, want geen pagina vraagt het.
   - De voetnoten staan in dezelfde alinea als de legenda, elk op een eigen regel, dus een schermlezer hoort ze ook als beschrijving van de tabel.
   - Staat de rij met een voetnoot achter de knop "Toon alle seizoenen", dan staat de voetnoot er al: de rij hoort bij de tabel.
+
+## Een donut toont rond de ring alleen de waarden
+
+- **Datum:** 30 november 2026
+- **Besluit:** een donut met hoogstens 18 plakken zet rond de ring alleen de waarden, grijs en niet vet.
+  Met meer plakken is de ring kaal.
+  De namen staan in de tabel (#1769).
+- **Waarom:** de namen maken de kaart vol op een telefoon en staan al in de tabel.
+  De waarden zeggen hoe groot een plak is.
+- **Alternatieven:** alle tekst rond de ring weg; alleen op een telefoon weg; de namen houden en de ring kleiner maken.
+- **Keuzes bij het bouwen:**
+  - De tekening is nu een vierkant, met minder ruimte rond de ring.
+    Het gat is daardoor groot genoeg voor een totaal van vier cijfers, ook op een telefoon.
+  - De waarden staan minstens 24 graden uit elkaar, en bij veel plakken iets minder dan een gelijk deel van de ring.
+  - Naast Doelsaldo heeft de ring met waarden minstens 12rem nodig, en Doelsaldo 5,5rem.
+    Past dat niet naast elkaar, zoals op 320 pixels, dan staat Doelsaldo onder de ring.
+    Anders lagen 18 waarden over elkaar en brak het doelsaldo over twee regels.

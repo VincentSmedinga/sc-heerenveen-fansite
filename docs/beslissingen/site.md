@@ -2319,6 +2319,9 @@
 - **Alternatieven:** de zin alleen op de pagina van een club weglaten (de twee kaarten verschillen dan, en de gedeelde code krijgt een schakelaar); de regel helemaal weglaten (dan staat het aantal wedstrijden nergens, tenzij een Totaal-rij het zegt); de koppen laten zoals ze zijn en het aantal in de rijen zetten (het aantal per uitslag is dan alleen uit te rekenen); winst, gelijk en verlies per competitie in de tabel (breder op een smalle zijkolom, en de koppen hebben ze al).
 - **Later:** zie _Statistieken komen als kaarten op Wedstrijden, voor de Eredivisie, met "Gebaseerd op"_ (#397) in `redactie.md`: deze kaart zegt het aantal zonder "Gebaseerd op" en zonder "sinds"; de regel voor de andere kaarten blijft tot #494.
   Zie ook _Twee donutdiagrammen in een groep staan midden in hun eigen kolom_ (#700) in `designsysteem.md`: het kleine diagram staat niet in een vaste kolom van 7rem, maar in een kolom die naar verhouding bij zijn breedte past, en staat daarin midden.
+- **Later:** sinds 30 november 2026 staat op een smal scherm, zoals 320 pixels, het kleine diagram onder het eerste (#1769).
+  Het eerste diagram heeft nu waarden rond de ring en heeft die breedte nodig.
+  Zie _Een donut toont rond de ring alleen de waarden_ in `designsysteem.md`.
 
 ## Tegenstanders heeft een zijkolom met de kaart Gemiddeld resultaat, en "Alle tegenstanders" is wit
 
@@ -8917,3 +8920,14 @@
   - Een seizoen is er een in de Eerste divisie zodra het een wedstrijd van die competitie heeft.
   - De grafiek telt voor zijn plekken elke competitiewedstrijd, ook een uitgestelde, maar geen afgelaste.
   - "Van dit seizoen kennen we geen doelpunten met een minuut." staat op elk seizoen behalve het lopende.
+
+## De nul gehouden toont bij alle seizoenen twee zinnen
+
+- **Datum:** 30 november 2026
+- **Besluit:** bij alle seizoenen staan er het aantal, het aantal keer 0–0 en een link naar de wedstrijden (#1769).
+  Een seizoen houdt zijn lijst.
+- **Waarom:** 10 van de 293 wedstrijden met een knop voor 5 meer is geen overzicht.
+  De zoekpagina doet dat beter.
+- **Alternatieven:** de lijst overal weg; een donut met de verdeling (de kaart Uitslagen geteld toont de uitslagen al).
+- **Keuzes bij het bouwen:** de twee zinnen vormen samen één alinea.
+  De pagina met alle seizoenen leest `?nul=` niet meer.
