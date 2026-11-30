@@ -27,6 +27,16 @@ describe('the sentence under the pitch about a formation that was derived', () =
     expect(html.indexOf(derived)).toBeLessThan(html.indexOf('hf-match-substitutes-group'))
   })
 
+  it('stays above the list of an opponent that is not on the pitch, so it is not read as theirs', () => {
+    const html = pageOf({ formationOpponent: null, savedBy: null, source: oldSiteReportSource })
+    const place = html.indexOf(derived)
+
+    expect(place).toBeGreaterThan(html.indexOf('Uitleg van de merken'))
+    expect(html.indexOf('Van Testdorp FC hebben we de formatie niet')).toBeGreaterThan(place)
+    expect(html.indexOf('hf-match-pitch-roster-list')).toBeGreaterThan(place)
+    expect(html.indexOf('hf-match-substitutes-group')).toBeGreaterThan(html.indexOf('hf-match-pitch-roster-list'))
+  })
+
   it('is not there for a formation that the editors saved', () => {
     expect(pageOf({ savedBy: 3, source: oldSiteReportSource })).not.toContain(derived)
   })

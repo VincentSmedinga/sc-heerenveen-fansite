@@ -3,6 +3,7 @@ import preview from '#.storybook/preview'
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { Card } from '../card/Card'
 import { MatchSubstitutes } from '../match-substitutes/MatchSubstitutes'
+import { Text } from '../text/Text'
 import { MatchPitch, type MatchPitchTeam } from './MatchPitch'
 import { type PitchPlayerData } from './PitchPlayer'
 
@@ -10,6 +11,11 @@ const meta = preview.meta({
   argTypes: {
     extraTime: { description: 'Of de wedstrijd in verlenging ging. De ringen lopen dan tot 120 minuten.' },
     headingLevel: { description: 'Het niveau van de kop van een team dat niet op het veld staat, boven zijn lijst.' },
+    note: {
+      control: false,
+      description:
+        'Een opmerking over het veld, zoals dat een formatie is afgeleid. Ze staat onder de uitleg van de merken en boven de lijst van een team dat niet op het veld staat.',
+    },
     opponent: {
       description:
         'De tegenstander: bovenaan op een rechtop veld, rechts op een liggend veld. Laat je hem weg, dan staat alleen sc Heerenveen op het veld, en zegt het onderdeel niets over hem.',
@@ -287,6 +293,17 @@ export const HalfPitchOpponentLyingDown = meta.story({
     ours: ours(null),
   },
   name: 'Het halve veld van alleen de tegenstander liggend',
+})
+
+export const WithNote = meta.story({
+  args: {
+    headingLevel: 3,
+    note: <Text>De formatie is afgeleid uit de linie van de spelers en kan afwijken van wat er is gespeeld.</Text>,
+    opponent: opponent(null),
+    ours: ours('4-3-3'),
+  },
+  decorators: [phone],
+  name: 'Een opmerking boven de lijst van een team zonder formatie',
 })
 
 export const NoPitch = meta.story({

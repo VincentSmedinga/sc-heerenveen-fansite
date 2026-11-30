@@ -23,6 +23,11 @@ export type MatchPitchProps = ComponentPropsWithoutRef<'div'> & {
    */
   headingLevel: Exclude<HeadingLevel, 1>
   /**
+   * What is to be said about the pitch, such as that a formation was derived: it stands under
+   * the explanation of the marks and above the list of a team that is not on the pitch.
+   */
+  note?: ReactNode
+  /**
    * The opponent: at the top of an upright pitch and on the right of one that lies down. Leave
    * it out when his line-up is not known: only sc Heerenveen is then on the pitch, and nothing
    * is said about the opponent.
@@ -169,6 +174,7 @@ export const MatchPitch = ({
   className,
   extraTime = false,
   headingLevel,
+  note,
   opponent,
   ours,
   ...props
@@ -251,6 +257,7 @@ export const MatchPitch = ({
           </li>
         </ul>
       )}
+      {note}
       {withoutPitch.length === 0 ? null : (
         <div className="hf-match-pitch-rosters">
           {withoutPitch.map((placed) => (

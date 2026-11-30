@@ -314,6 +314,25 @@ describe('MatchPitch', () => {
     expect(children.at(-3)?.classList.contains('hf-match-pitch-legend')).toBe(true)
   })
 
+  it('puts its note under the explanation of the marks and above the list of a team that is not on it', () => {
+    const { container } = render(
+      <MatchPitch
+        headingLevel={3}
+        note={<p>Een opmerking</p>}
+        opponent={team('Testdorp FC', null)}
+        ours={team('sc Heerenveen', '4-3-3')}
+      >
+        <p>Wissels</p>
+      </MatchPitch>,
+    )
+    const children = [...container.querySelector('.hf-match-pitch')!.children]
+
+    expect(children.at(-4)?.classList.contains('hf-match-pitch-legend')).toBe(true)
+    expect(children.at(-3)?.textContent).toBe('Een opmerking')
+    expect(children.at(-2)?.classList.contains('hf-match-pitch-rosters')).toBe(true)
+    expect(children.at(-1)?.textContent).toBe('Wissels')
+  })
+
   it('puts the heading of a team that is not on the pitch at the level it is given', () => {
     const { container } = render(
       <MatchPitch headingLevel={2} opponent={team('Testdorp FC', null)} ours={team('sc Heerenveen', null)} />,
