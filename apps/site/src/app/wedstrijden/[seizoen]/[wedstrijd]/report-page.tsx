@@ -15,7 +15,7 @@ import {
   Text,
   Time,
 } from '@fansite/design-system'
-import { cache, type ComponentProps, type ReactNode } from 'react'
+import { cache, type ComponentProps } from 'react'
 
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
@@ -161,6 +161,11 @@ const numberFormat = new Intl.NumberFormat('nl-NL')
  * its side of the report is complete, and otherwise one sentence says so. The credit closes the
  * page: it names Wikipedia for the result and the goals, and our own records for the rest. A
  * match without a page, and an address that is not one, are the page "niet gevonden".
+ *
+ * The result with its notice, the line-up and the course are the parts that a refresh replaces
+ * (`data-live-region`, see `LiveRefresh`). Every page of a report marks them, also one that
+ * is not live and so has no refresh: a page that is open when the match ends takes them from
+ * the answer.
  */
 export async function ReportPage({ season: seizoen, slug }: { season: string; slug: string }) {
   const loaded = await loadReport(seizoen, slug)
@@ -225,10 +230,12 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
               between the cells. In the live part it stands last, so the result keeps the
               medium space to the control under it. */}
           {live ? null : liveState}
-          <LiveRegion name="header" on={live}>
+          {/* The wrapper has no box (`display: contents`), so the cell can't space what is in
+              it: the wrapper is a flow container itself and spaces its cards. */}
+          <Contents className="hf-flow" data-live-region="header">
             <MatchPageHeader data={page} />
             {live ? liveState : null}
-          </LiveRegion>
+          </Contents>
           {live && (
             <LiveRefresh
               href={`${matchesPath}/${seizoen}/${slug}`}
@@ -242,10 +249,10 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
             <CardColumns columns={fanCards.length === 3 ? 3 : 2}>{fanCards}</CardColumns>
           </Page.Section>
         )}
-        <Page.Cell area="lineup" {...livePartOf('lineup', live)}>
+        <Page.Cell area="lineup" data-live-region="lineup">
           <MatchLineupCard data={page} />
         </Page.Cell>
-        <Page.Cell area="course" {...livePartOf('course', live)}>
+        <Page.Cell area="course" data-live-region="course">
           <MatchCourseCards data={page} />
         </Page.Cell>
         <Page.Cell area="neighbours">
@@ -318,28 +325,6 @@ function factsOf(reported: ReportedMatch, now: Date, phase: ReturnType<typeof ph
   }
 
   return facts
-}
-
-/**
- * Makes a cell a part of the page that a refresh replaces, only while the match is live. The
- * cell itself is the part, so what is in it keeps the space between its cards.
- */
-const livePartOf = (name: string, on: boolean) => (on ? { 'data-live-region': name } : {})
-
-/**
- * A part of a cell that a refresh replaces, for a cell that holds more than that part. A page
- * that is not live has no refresh, so it has no wrapper either. `display: contents` keeps the
- * wrapper out of the layout, so the cell can't space what is in it: the wrapper is a flow
- * container itself (`hf-flow`) and spaces its cards.
- */
-function LiveRegion({ children, name, on }: { children: ReactNode; name: string; on: boolean }) {
-  return on ? (
-    <Contents className="hf-flow" data-live-region={name}>
-      {children}
-    </Contents>
-  ) : (
-    children
-  )
 }
 
 /**

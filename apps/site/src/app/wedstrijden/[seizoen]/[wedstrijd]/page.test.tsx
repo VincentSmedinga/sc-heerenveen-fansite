@@ -739,7 +739,7 @@ describe('the page of a match that is still being played', () => {
     expect(text).toContain('We vullen dit verslag nog in')
   })
 
-  it('has the refresh control and the live parts only while the match is live', async () => {
+  it('has the refresh control only while the match is live, and the parts it replaces after the end too', async () => {
     const reported = liveMatch()
     const html = await render()
 
@@ -761,7 +761,12 @@ describe('the page of a match that is still being played', () => {
     const played = await render()
 
     expect(played).not.toContain('Ververs nu')
-    expect(played).not.toContain('data-live-region')
+    expect(plain(played)).not.toContain('bijgewerkt om')
+    expect(played).not.toContain('role="status"')
+    // A page that was open during the match takes these parts from this answer.
+    expect(played).toContain('data-live-region="header"')
+    expect(played).toContain('data-live-region="lineup"')
+    expect(played).toContain('data-live-region="course"')
     expect(played).toContain('data-live="false"')
     expect(played).toContain('Eindstand 2–1.')
   })
