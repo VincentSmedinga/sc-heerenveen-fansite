@@ -1915,15 +1915,13 @@ describe('the card Toeschouwers', () => {
     expect(html).not.toContain('gespeelde wedstrijd')
   })
 
-  it('writes the numbers at the side in Dutch, up to the largest number rounded up to 5.000', async () => {
+  it('writes at most three numbers at the side in Dutch, in equal steps up to the top of the scale', async () => {
     withMatches(home(1, 20001))
 
     const html = await toeschouwers()
+    const numbers = [...html.matchAll(/class="hf-bar-chart-scale-number"[^>]*>([^<]*)</g)].map((found) => found[1])
 
-    for (const tick of ['5.000', '10.000', '15.000', '20.000', '25.000']) {
-      expect(html).toContain(`>${tick}</span>`)
-    }
-    expect(html).not.toContain('>30.000<')
+    expect(numbers).toEqual(['10.000', '20.000', '30.000'])
   })
 
   it('leaves out an away match and a cancelled one, and keeps a home match still to be played as an empty place', async () => {
