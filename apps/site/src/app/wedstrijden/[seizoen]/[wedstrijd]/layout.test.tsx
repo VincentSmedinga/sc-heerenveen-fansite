@@ -318,7 +318,8 @@ describe('the parts of a live page of a match that a refresh replaces', () => {
   /** The start tag of an element. */
   const startTag = (element: string) => element.slice(0, element.indexOf('>') + 1)
 
-  it('are the result, the cell of the line-up and the cell of the course, also before a shoot-out', async () => {
+  /** The page of the report while the match is being played. */
+  const liveReport = () => {
     const reported = reportedMatch()
 
     Object.assign(reported.match, { goalsAgainst: null, goalsFor: null, status: 'scheduled' })
@@ -326,7 +327,11 @@ describe('the parts of a live page of a match that a refresh replaces', () => {
     reported.stored.report.status = 'bezig'
     vi.mocked(getPublicReport).mockResolvedValue(reported)
 
-    const html = await report()
+    return report()
+  }
+
+  it('are the result, the cell of the line-up and the cell of the course, also before a shoot-out', async () => {
+    const html = await liveReport()
     const lineup = cellOf(html, 'lineup')
     const course = cellOf(html, 'course')
 
@@ -346,8 +351,36 @@ describe('the parts of a live page of a match that a refresh replaces', () => {
     expect(sectionOf(html, fansName)).not.toContain('data-live-region')
   })
 
+  it('are, in the head, the notice and the result in a flow of their own, between the link back and the control', async () => {
+    const head = cellOf(await liveReport(), 'head')
+    const part = elementOf(head, 'div', 'data-live-region="header"')
+
+    // The wrapper has no box, so only a flow of its own spaces the two cards. The hidden line
+    // is its last child, so the result keeps the space to the control under it.
+    expect(startTag(part)).toContain('class="hf-contents hf-flow"')
+    expectInOrder(part, ['We vullen dit verslag nog in', '<h1', 'data-live-state'])
+    expect(part).toMatch(/<\/section><span[^>]*data-live-state[^>]*><\/span><\/div>$/u)
+
+    const [before = '', after = ''] = head.split(part)
+
+    expect(before).toContain('href="/wedstrijden"')
+    expect(after).toContain('Ververs nu')
+    expect(after).toContain('role="status"')
+    expect(`${before}${after}`).not.toContain('data-live-state')
+    expect(`${before}${after}`).not.toContain('We vullen dit verslag nog in')
+  })
+
   it('are not there on the page of a match that was played', async () => {
     expect(await report()).not.toContain('data-live-region')
+  })
+
+  it('leave the result as the last child of the head on a page that is not live', async () => {
+    const head = cellOf(await report(), 'head')
+
+    // A hidden line after the result would add a margin to the space between the cells.
+    expectInOrder(head, ['href="/wedstrijden"', 'data-live-state', '<h1'])
+    expect(head).toMatch(/<\/section><\/div>$/u)
+    expect(head).not.toContain('hf-flow')
   })
 })
 

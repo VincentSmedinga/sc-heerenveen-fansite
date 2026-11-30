@@ -191,6 +191,7 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
   const newRatings = oldMatch ? undefined : await readNewMatchRatings(reported.match)
   const page = matchPageDataOf(reported, factsOf(reported, now, phase), isCompleteReport(reported), phase)
   const live = phase === 'live'
+  const liveState = <LiveState {...liveStateOf(reported, phase)} />
   // The cards of the fans that are there, in the order of the row: Uitblinker, Prognose and
   // Fjouwer. Their number sets the columns of the row.
   const fanCards = [
@@ -219,9 +220,14 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
               {`Wedstrijden ${season}`}
             </Link>
           </Text>
+          {/* The hidden line stands before the result on a page that is not live: as the
+              last child of the cell it would give the result a margin on top of the space
+              between the cells. In the live part it stands last, so the result keeps the
+              medium space to the control under it. */}
+          {live ? null : liveState}
           <LiveRegion name="header" on={live}>
             <MatchPageHeader data={page} />
-            <LiveState {...liveStateOf(reported, phase)} />
+            {live ? liveState : null}
           </LiveRegion>
           {live && (
             <LiveRefresh
@@ -323,10 +329,17 @@ const livePartOf = (name: string, on: boolean) => (on ? { 'data-live-region': na
 /**
  * A part of a cell that a refresh replaces, for a cell that holds more than that part. A page
  * that is not live has no refresh, so it has no wrapper either. `display: contents` keeps the
- * wrapper out of the layout.
+ * wrapper out of the layout, so the cell can't space what is in it: the wrapper is a flow
+ * container itself (`hf-flow`) and spaces its cards.
  */
 function LiveRegion({ children, name, on }: { children: ReactNode; name: string; on: boolean }) {
-  return on ? <Contents data-live-region={name}>{children}</Contents> : children
+  return on ? (
+    <Contents className="hf-flow" data-live-region={name}>
+      {children}
+    </Contents>
+  ) : (
+    children
+  )
 }
 
 /**
