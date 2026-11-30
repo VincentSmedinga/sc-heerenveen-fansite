@@ -213,17 +213,23 @@ export function LiveRefresh({ href, renderedAt, stopAt }: Props) {
       </Text>
       {live &&
         (hydrated ? (
+          // Each in a paragraph of its own: they are inline, and the flow of the card spaces
+          // blocks. The switch so stays as wide as its label, which is its click target.
           <>
-            <Button appearance="soft" onClick={() => void refresh()} size="small" type="button">
-              Ververs nu
-            </Button>
-            <Switch
-              checked={automatic}
-              label="Ververs automatisch"
-              onChange={(event) => {
-                setAutomatic(event.target.checked)
-              }}
-            />
+            <Text>
+              <Button appearance="soft" onClick={() => void refresh()} size="small" type="button">
+                Ververs nu
+              </Button>
+            </Text>
+            <Text>
+              <Switch
+                checked={automatic}
+                label="Ververs automatisch"
+                onChange={(event) => {
+                  setAutomatic(event.target.checked)
+                }}
+              />
+            </Text>
           </>
         ) : (
           <Text>

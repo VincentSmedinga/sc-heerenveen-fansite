@@ -83,6 +83,28 @@ describe('the control of a live match', () => {
     expect(screen.getByRole('switch', { name: 'Ververs automatisch' })).toHaveProperty('checked', true)
   })
 
+  it('has the switch in a paragraph of its own under the button, and the status line last', () => {
+    render(<Page state={goal} />)
+    const status = screen.getByRole('status')
+    const card = status.parentElement!
+    const button = screen.getByRole('button', { name: 'Ververs nu' }).parentElement!
+    const control = screen.getByRole('switch').closest('p')!
+
+    expect([...card.children]).toEqual([card.firstElementChild, button, control, status])
+    expect(button.tagName).toBe('P')
+    expect(button.children).toHaveLength(1)
+    expect(control.children).toHaveLength(1)
+  })
+
+  it('has the status line right under the time when the match has ended', async () => {
+    fetchMock.mockImplementation(() => Promise.resolve(new Response(pageOf({ ...goal, live: false }, 'kaart'))))
+    render(<Page state={goal} />)
+    await minute()
+    const status = screen.getByRole('status')
+
+    expect([...status.parentElement!.children]).toEqual([screen.getByText(/Laatst bijgewerkt om/u), status])
+  })
+
   it('asks for the page once a minute, without cookies and not as a visit', async () => {
     render(<Page state={goal} />)
     await minute()

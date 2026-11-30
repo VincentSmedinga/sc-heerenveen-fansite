@@ -325,7 +325,8 @@ Vanaf 52 rem breed en 32 rem hoog staan daaronder Opstelling links en Verloop me
 De vorige en volgende wedstrijd lopen over beide kolommen, en de bronvermelding sluit de pagina af, op een breed scherm in de linkerkolom (zie _Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom_ in `docs/beslissingen/site.md`).
 Een wedstrijd die nog `scheduled` is, heeft een pagina zodra hij een verslag heeft (`getPublicReports`): vanaf de aftrap zegt de kop "Live" met de stand uit de doelpunten van het verslag (`phaseOf` van `@fansite/db/match-reports`, `MatchPageData.phase`), ervoor staat "Nog niet begonnen", de titel en de beschrijving noemen geen stand, en zijn doelpunten tellen nergens mee.
 Een pagina van een wedstrijd die live is, ververst zichzelf (`LiveRefresh` in `src/LiveRefresh.tsx`): elke 60 seconden vraagt hij de pagina aan onze eigen server, met `Accept: */*` en zonder cookies, en vervangt hij de delen met `data-live-region` als ze veranderd zijn.
-Die delen zijn de kaart met de uitslag (in `Contents`) en de cellen van Opstelling en van Verloop met Strafschoppenserie.
+Die delen zijn de melding en de kaart met de uitslag (samen in `Contents`) en de cellen van Opstelling en van Verloop met Strafschoppenserie.
+`Contents` heeft geen eigen vorm, dus hij is zelf een flow (`hf-flow`) die de ruimte tussen zijn kaarten zet.
 Hij wacht als het tabblad verborgen is, stopt als de pagina niet meer live is en uiterlijk vier uur na de aftrap, en laat bij een mislukt verzoek de pagina staan.
 De regel met `role="status"` zegt alleen een nieuw doelpunt en het einde van de wedstrijd, uit de verborgen regel `LiveState`; zonder JavaScript is er een link "Ververs nu".
 `getPublicReports` bewaart het seizoen met een wedstrijd die live is 15 seconden, en anders 5 minuten.
