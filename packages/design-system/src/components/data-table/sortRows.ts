@@ -59,9 +59,25 @@ export const isNumericColumn = (rows: readonly SortableRow[], column: number) =>
   return column > 0 && values.length > 0 && values.every((value) => typeof value === 'number')
 }
 
-/** The direction a first click on the column sorts in: the biggest number first, or A to Z. */
-export const firstDirection = (rows: readonly SortableRow[], column: number): SortDirection =>
-  isNumericColumn(rows, column) ? 'descending' : 'ascending'
+/** What a column is put in order as: it decides the words for the direction. */
+export type SortKind = 'date' | 'numbers' | 'text'
+
+/** The kind of a column: a date when it says so, else numbers or text, by its cells. */
+export const sortKindOf = (rows: readonly SortableRow[], column: number, date = false): SortKind =>
+  date ? 'date' : isNumericColumn(rows, column) ? 'numbers' : 'text'
+
+/**
+ * The direction a first click on the column sorts in: the biggest number first, A to Z, or the
+ * oldest date first.
+ */
+export const firstDirection = (kind: SortKind): SortDirection => (kind === 'numbers' ? 'descending' : 'ascending')
+
+/** The words for each direction of a kind of column. */
+const ways: Record<SortKind, Record<SortDirection, string>> = {
+  date: { ascending: 'van oud naar nieuw', descending: 'van nieuw naar oud' },
+  numbers: { ascending: 'van laag naar hoog', descending: 'van hoog naar laag' },
+  text: { ascending: 'van A tot Z', descending: 'van Z tot A' },
+}
 
 const compareValues = (left: number | string, right: number | string) => {
   if (typeof left === 'number' && typeof right === 'number') {
@@ -82,20 +98,12 @@ const compareValues = (left: number | string, right: number | string) => {
  * Without a sorting, which is the third click, it says the table is back in the order of the
  * page.
  */
-export function describeSorting(name: string, direction: SortDirection | undefined, numeric: boolean) {
+export function describeSorting(name: string, direction: SortDirection | undefined, kind: SortKind) {
   if (direction === undefined) {
     return 'Niet meer gesorteerd, in de volgorde van de pagina'
   }
 
-  const way = numeric
-    ? direction === 'ascending'
-      ? 'van laag naar hoog'
-      : 'van hoog naar laag'
-    : direction === 'ascending'
-      ? 'van A tot Z'
-      : 'van Z tot A'
-
-  return `Gesorteerd op ${name.charAt(0).toUpperCase()}${name.slice(1)}, ${way}`
+  return `Gesorteerd op ${name.charAt(0).toUpperCase()}${name.slice(1)}, ${ways[kind][direction]}`
 }
 
 /**

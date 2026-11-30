@@ -102,7 +102,7 @@ describe('the page /wedstrijden/cijfers', () => {
       '2 uitslagen',
       '3 thuis-en-uit',
       '3 reeksen',
-      '3 hoe-vaak-welke-uitslag',
+      '3 uitslagen-geteld',
       '3 uitersten',
       '2 doelpunten',
       '3 doelpunten-per-kwartier',
@@ -219,7 +219,7 @@ describe('the page /wedstrijden/cijfers', () => {
     const main = html.match(/<main[^>]*>.*<\/main>/s)?.[0] ?? ''
     const groups = [
       ['competitie', ['verloop-van-het-seizoen', 'hoe-de-wedstrijden-verlopen']],
-      ['uitslagen', ['thuis-en-uit', 'reeksen', 'hoe-vaak-welke-uitslag', 'uitersten']],
+      ['uitslagen', ['thuis-en-uit', 'reeksen', 'uitslagen-geteld', 'uitersten']],
       ['doelpunten', ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen']],
       ['rondom-de-wedstrijd', ['toeschouwers']],
     ] as const
@@ -272,7 +272,7 @@ describe('the page /wedstrijden/cijfers', () => {
     const html = await render()
 
     for (const [id, surface] of [
-      ['hoe-vaak-welke-uitslag', 'hf-card hf-card-warm hf-card-shareable'],
+      ['uitslagen-geteld', 'hf-card hf-card-warm hf-card-shareable'],
       ['de-nul-gehouden', 'hf-card hf-card-soft hf-card-shareable'],
       ['verloop-van-het-seizoen', 'hf-card hf-card-warm hf-card-shareable'],
       ['reeksen', 'hf-card hf-card-soft hf-card-shareable'],
@@ -297,7 +297,7 @@ describe('the page /wedstrijden/cijfers', () => {
       'hoe-de-wedstrijden-verlopen',
       'thuis-en-uit',
       'reeksen',
-      'hoe-vaak-welke-uitslag',
+      'uitslagen-geteld',
       'uitersten',
       'doelpunten-per-kwartier',
       'de-nul-gehouden',
@@ -807,11 +807,9 @@ describe('the page /wedstrijden/cijfers', () => {
     // The test data has three played matches of the Eredivisie: two at home (3-1 and 2-0) and
     // one away (2-2), and a played cup tie away, which doesn't count.
     const rows = (card: string) =>
-      [
-        ...card.matchAll(
-          /<tr><th scope="row">([^<]*)<\/th><td[^>]*>([^<]*)<\/td><td[^>]*>([^<]*)<\/td><td[^>]*>([^<]*)<\/td><\/tr>/g,
-        ),
-      ].map(([, header, home, away, total]) => [header, home, away, total])
+      [...card.matchAll(/<tr><th scope="row">([^<]*)<\/th><td[^>]*>([^<]*)<\/td><td[^>]*>([^<]*)<\/td><\/tr>/g)].map(
+        ([, header, home, away]) => [header, home, away],
+      )
 
     it('is the first card of the group Uitslagen, before the streaks', async () => {
       const html = await render(eredivisie)
@@ -821,7 +819,7 @@ describe('the page /wedstrijden/cijfers', () => {
       expect(html.match(/<section[^>]*aria-labelledby="thuis-en-uit"/g)).toHaveLength(1)
     })
 
-    it('shows a table with the columns home, away and total, and a caption for a screen reader, and no chart', async () => {
+    it('shows a table with the columns home and away, no total, a caption for a screen reader and no chart', async () => {
       const card = section(await render(eredivisie), 'thuis-en-uit')
 
       expect(card.match(/<table/g)).toHaveLength(1)
@@ -829,38 +827,44 @@ describe('the page /wedstrijden/cijfers', () => {
         '<caption class="hf-visually-hidden">De uitslagen van sc Heerenveen thuis en uit dit seizoen</caption>',
       )
       expect(card).toContain(
-        '<th class="hf-numeric" scope="col">Thuis</th><th class="hf-numeric" scope="col">Uit</th><th class="hf-numeric" scope="col">Totaal</th>',
+        '<th class="hf-numeric" scope="col">Thuis</th><th class="hf-numeric" scope="col">Uit</th></tr>',
       )
+      expect(card).not.toContain('Totaal')
       expect(card).not.toContain('hf-donut-chart')
       expect(card).not.toContain('hf-form-chart')
     })
 
     it('counts the played matches of the Eredivisie, with a comma and two digits for an average', async () => {
       expect(rows(section(await render(eredivisie), 'thuis-en-uit'))).toEqual([
-        ['Gespeeld', '2', '1', '3'],
-        ['Gewonnen', '2', '0', '2'],
-        ['Gelijk', '0', '1', '1'],
-        ['Verloren', '0', '0', '0'],
-        ['Punten', '6', '1', '7'],
-        ['Punten per wedstrijd', '3,00', '1,00', '2,33'],
-        ['Doelpunten voor', '5', '2', '7'],
-        ['Doelpunten tegen', '1', '2', '3'],
-        ['Doelpunten per wedstrijd', '2,50', '2,00', '2,33'],
-        ['Zonder tegendoelpunt', '1', '0', '1'],
+        ['Gespeeld', '2', '1'],
+        ['Gewonnen', '2', '0'],
+        ['Gelijk', '0', '1'],
+        ['Verloren', '0', '0'],
+        ['Punten', '6', '1'],
+        ['Puntengemiddelde', '3,00', '1,00'],
+        ['Doelpunten voor', '5', '2'],
+        ['Doelpunten tegen', '1', '2'],
+        ['Doelpuntengemiddelde', '2,50', '2,00'],
+        ['Zonder tegendoelpunt', '1', '0'],
       ])
     })
 
-    it('has a total that agrees with the table of the season', async () => {
+    it('has home and away that add up to the total of the table of the season', async () => {
       const html = await render(eredivisie)
       const season = [
         ...section(html, 'verloop-van-het-seizoen').matchAll(
           /<th scope="row">Totaal<\/th><td[^>]*>(\d+)<\/td><td[^>]*>(\d+)<\/td>/g,
         ),
       ][0]
-      const total = rows(section(html, 'thuis-en-uit'))
+      const split = rows(section(html, 'thuis-en-uit'))
+      const sum = (name: string) => {
+        const [, home, away] = split.find(([header]) => header === name) ?? []
 
-      expect(total.find(([header]) => header === 'Gespeeld')?.[3]).toBe(season?.[1])
-      expect(total.find(([header]) => header === 'Punten')?.[3]).toBe(season?.[2])
+        return String(Number(home) + Number(away))
+      }
+
+      expect(sum('Gespeeld')).toBe(season?.[1])
+      expect(sum('Punten')).toBe(season?.[2])
     })
 
     it('says on how many matches it is based on', async () => {
@@ -876,16 +880,16 @@ describe('the page /wedstrijden/cijfers', () => {
       const card = section(await render(eredivisie), 'thuis-en-uit')
 
       expect(rows(card)).toEqual([
-        ['Gespeeld', '1', '0', '1'],
-        ['Gewonnen', '1', '0', '1'],
-        ['Gelijk', '0', '0', '0'],
-        ['Verloren', '0', '0', '0'],
-        ['Punten', '3', '0', '3'],
-        ['Punten per wedstrijd', '3,00', '–', '3,00'],
-        ['Doelpunten voor', '3', '0', '3'],
-        ['Doelpunten tegen', '1', '0', '1'],
-        ['Doelpunten per wedstrijd', '3,00', '–', '3,00'],
-        ['Zonder tegendoelpunt', '0', '0', '0'],
+        ['Gespeeld', '1', '0'],
+        ['Gewonnen', '1', '0'],
+        ['Gelijk', '0', '0'],
+        ['Verloren', '0', '0'],
+        ['Punten', '3', '0'],
+        ['Puntengemiddelde', '3,00', '–'],
+        ['Doelpunten voor', '3', '0'],
+        ['Doelpunten tegen', '1', '0'],
+        ['Doelpuntengemiddelde', '3,00', '–'],
+        ['Zonder tegendoelpunt', '0', '0'],
       ])
       expect(card).not.toContain('1 gespeelde wedstrijd')
     })
@@ -1395,18 +1399,18 @@ describe('the page /wedstrijden/cijfers', () => {
     })
   })
 
-  describe('the card Hoe vaak welke uitslag', () => {
-    const card = async () => section(await render(), 'hoe-vaak-welke-uitslag')
+  describe('the card Uitslagen geteld', () => {
+    const card = async () => section(await render(), 'uitslagen-geteld')
 
     it('is a card of the group Uitslagen after the streaks, with the heading at level 3 and an anchor', async () => {
       const html = await render()
 
       expect(html).toContain(
-        '<section class="hf-card hf-card-warm hf-card-shareable" aria-labelledby="hoe-vaak-welke-uitslag">',
+        '<section class="hf-card hf-card-warm hf-card-shareable" aria-labelledby="uitslagen-geteld">',
       )
-      expect(html.indexOf('id="hoe-vaak-welke-uitslag"')).toBeGreaterThan(html.indexOf('id="reeksen"'))
+      expect(html.indexOf('id="uitslagen-geteld"')).toBeGreaterThan(html.indexOf('id="reeksen"'))
       expect(html).toContain(
-        '<h3 class="hf-heading-3 hf-heading-anchored" id="hoe-vaak-welke-uitslag"><span class="hf-heading-target"></span><a class="hf-heading-link" href="#hoe-vaak-welke-uitslag">Hoe vaak welke uitslag</a></h3>',
+        '<h3 class="hf-heading-3 hf-heading-anchored" id="uitslagen-geteld"><span class="hf-heading-target"></span><a class="hf-heading-link" href="#uitslagen-geteld">Uitslagen geteld</a></h3>',
       )
     })
 
@@ -1739,7 +1743,7 @@ describe('the choice between all the matches and the Eredivisie on /wedstrijden/
       'reeksen',
       'thuis-en-uit',
       'toeschouwers',
-      'hoe-vaak-welke-uitslag',
+      'uitslagen-geteld',
       'de-nul-gehouden',
       'doelpunten-per-kwartier',
       'uitersten',
@@ -1751,9 +1755,9 @@ describe('the choice between all the matches and the Eredivisie on /wedstrijden/
     }
   })
 
-  it('counts the card Hoe vaak welke uitslag by the choice: the cup tie only with all the matches', async () => {
-    const all = section(await render(), 'hoe-vaak-welke-uitslag')
-    const league = section(await render(eredivisie), 'hoe-vaak-welke-uitslag')
+  it('counts the card Uitslagen geteld by the choice: the cup tie only with all the matches', async () => {
+    const all = section(await render(), 'uitslagen-geteld')
+    const league = section(await render(eredivisie), 'uitslagen-geteld')
 
     expect(all).not.toContain('Alle 4 gespeelde wedstrijden')
     expect(league).not.toContain('Alle 3 gespeelde wedstrijden')
@@ -1764,30 +1768,30 @@ describe('the choice between all the matches and the Eredivisie on /wedstrijden/
       [...section(html, 'thuis-en-uit').matchAll(/<th scope="row">([^<]*)<\/th>/g)].map(([, name]) => name)
 
     expect(names(await render())).not.toContain('Punten')
-    expect(names(await render())).not.toContain('Punten per wedstrijd')
-    expect(names(await render(eredivisie))).toEqual(expect.arrayContaining(['Punten', 'Punten per wedstrijd']))
+    expect(names(await render())).not.toContain('Puntengemiddelde')
+    expect(names(await render(eredivisie))).toEqual(expect.arrayContaining(['Punten', 'Puntengemiddelde']))
 
     withoutCup()
 
-    expect(names(await render())).toEqual(expect.arrayContaining(['Punten', 'Punten per wedstrijd']))
+    expect(names(await render())).toEqual(expect.arrayContaining(['Punten', 'Puntengemiddelde']))
   })
 
   it('keeps the other rows of home and away for all the matches, with the cup tie in the figures', async () => {
     const rows = [
       ...section(await render(), 'thuis-en-uit').matchAll(
-        /<th scope="row">([^<]*)<\/th><td[^>]*>([^<]*)<\/td><td[^>]*>([^<]*)<\/td><td[^>]*>([^<]*)<\/td>/g,
+        /<th scope="row">([^<]*)<\/th><td[^>]*>([^<]*)<\/td><td[^>]*>([^<]*)<\/td><\/tr>/g,
       ),
-    ].map(([, name, home, away, total]) => [name, home, away, total])
+    ].map(([, name, home, away]) => [name, home, away])
 
     expect(rows).toEqual([
-      ['Gespeeld', '2', '2', '4'],
-      ['Gewonnen', '2', '1', '3'],
-      ['Gelijk', '0', '1', '1'],
-      ['Verloren', '0', '0', '0'],
-      ['Doelpunten voor', '5', '3', '8'],
-      ['Doelpunten tegen', '1', '2', '3'],
-      ['Doelpunten per wedstrijd', '2,50', '1,50', '2,00'],
-      ['Zonder tegendoelpunt', '1', '1', '2'],
+      ['Gespeeld', '2', '2'],
+      ['Gewonnen', '2', '1'],
+      ['Gelijk', '0', '1'],
+      ['Verloren', '0', '0'],
+      ['Doelpunten voor', '5', '3'],
+      ['Doelpunten tegen', '1', '2'],
+      ['Doelpuntengemiddelde', '2,50', '1,50'],
+      ['Zonder tegendoelpunt', '1', '1'],
     ])
   })
 

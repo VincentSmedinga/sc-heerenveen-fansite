@@ -117,6 +117,11 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   // A choice he has nothing in counts as `all`, so the card never shows an empty table.
   const chosen = options.includes(competition) ? competition : 'all'
   const only = competitionMembers(chosen)
+  // The competitions he played or scored in, which name the league on the page.
+  const competitions = [
+    ...(facts?.appearances.map(({ match }) => match.competition) ?? []),
+    ...(facts?.goals.map(({ competition: name }) => name) ?? []),
+  ]
   const tableSeasons = only !== undefined && facts !== undefined ? playerSeasonsOf(facts, only) : seasons
   const keyFigures = seasons === undefined ? [] : playerKeyFigures(seasons, page.line)
   const current = seasonOf(new Date())
@@ -170,10 +175,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
             <CompetitionLinks
               address={switchAddress}
               competition={chosen}
-              league={leagueLabel([
-                ...(facts?.appearances.map(({ match }) => match.competition) ?? []),
-                ...(facts?.goals.map(({ competition: name }) => name) ?? []),
-              ])}
+              league={leagueLabel(competitions)}
               options={options}
             />
           </Page.Toolbar>
@@ -188,6 +190,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
             <PlayerSeasonsCard
               address={(season) => seasonAddress(playersPath, season, current)}
               competition={chosen}
+              competitions={competitions}
               goalkeeper={page.line === 'doelman'}
               name={page.name}
               seasons={tableSeasons ?? seasons}

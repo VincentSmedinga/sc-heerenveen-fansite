@@ -74,22 +74,28 @@ import { VenueSwitch } from './VenueSwitch'
 /**
  * What limits the data of the cards of the opponents, in one line at the end of the card: the
  * season from which we have data, so a visitor knows how far back the record goes, the
- * Eredivisie alone when the choice is `league`, and what the matches have in common beyond
- * that.
+ * choice of competition when there is one, and what the matches have in common beyond that.
  */
 export function BasedOnSince({
   choice,
+  competitions,
   condition,
   since,
 }: {
   choice: CompetitionChoice
+  /** The competitions of the matches the card counts, which name the league. */
+  competitions: readonly string[]
   /** What the matches have in common beyond the choice, such as "tegen clubs met …". */
   condition?: string
   since: string
 }) {
   return (
     <DataLine
-      limits={[choice === 'all' ? undefined : `alleen ${competitionWords(choice)}`, `sinds ${since}`, condition]}
+      limits={[
+        choice === 'all' ? undefined : `alleen ${competitionWords(choice, competitions)}`,
+        `sinds ${since}`,
+        condition,
+      ]}
     />
   )
 }
@@ -231,12 +237,15 @@ export function ClubMeetingsCard({
 export function ClubsCard({
   address,
   choice,
+  competitions,
   query,
   records,
   since,
 }: {
   address: string
   choice: CompetitionChoice
+  /** The competitions of the matches the records count, which name the league. */
+  competitions: readonly string[]
   query: string
   records: PublicClubRecord[]
   since: string
@@ -252,7 +261,7 @@ export function ClubsCard({
         <>
           <DataTable.More>
             <DataTable
-              caption={`De tegenstanders van sc Heerenveen, van A tot Z, met onze uitslagen tegen elk${choice === 'all' ? '' : ` in ${competitionWords(choice)}`}`}
+              caption={`De tegenstanders van sc Heerenveen, van A tot Z, met onze uitslagen tegen elk${choice === 'all' ? '' : ` in ${competitionWords(choice, competitions)}`}`}
               columns={clubColumns}
               legend={clubLegend}
               rows={records.map((record) => ({
@@ -281,7 +290,7 @@ export function ClubsCard({
               }))}
             />
           </DataTable.More>
-          <BasedOnSince choice={choice} since={since} />
+          <BasedOnSince choice={choice} competitions={competitions} since={since} />
         </>
       )}
     </Card>
@@ -331,7 +340,7 @@ export function ClubNamesNotes({ names }: { names: ClubNameView[] }) {
  * season first (see `clubPlacesOf`). A season in the Eerste divisie says so next to the place.
  * It is a competition table, so it doesn't follow the switch between all the matches and the
  * Eredivisie, and a line says so. It is figures, so it has the soft surface, in the sidebar
- * under "Hoe vaak welke uitslag". Without a season in which both were in the table there is no
+ * under "Uitslagen geteld". Without a season in which both were in the table there is no
  * card.
  */
 export function ClubPlacesCard({ name, places }: { name: string; places: readonly ClubPlace[] }) {
@@ -368,7 +377,7 @@ export function ClubPlacesCard({ name, places }: { name: string; places: readonl
 }
 
 /**
- * The card "Hoe vaak welke uitslag" of the page of a club: the card of the page Wedstrijden
+ * The card "Uitslagen geteld" of the page of a club: the card of the page Wedstrijden
  * (`ScoreCountsView`) for the meetings the rest of the page counts, so the figures are those of
  * the row Totaal of `ClubSummaryCard` for either choice. Unlike Wedstrijden it has a second
  * chart with the goals we scored and conceded in those meetings, and under the tables a table
@@ -412,6 +421,7 @@ export function ClubScoreCountsCard({ meetings }: { meetings: readonly Meeting[]
  */
 export function ClubSummaryCard({
   choice,
+  competitions,
   name,
   now,
   since,
@@ -419,6 +429,8 @@ export function ClubSummaryCard({
   summary,
 }: {
   choice: CompetitionChoice
+  /** The competitions of the meetings the summary counts, which name the league. */
+  competitions: readonly string[]
   name: string
   now: Date
   since: string
@@ -444,7 +456,7 @@ export function ClubSummaryCard({
         {`Onze uitslagen tegen ${name}`}
       </Heading>
       <RecordTable
-        caption={`De uitslagen van sc Heerenveen tegen ${name}${choice === 'all' ? '' : ` in ${competitionWords(choice)}`}, thuis, uit en in totaal`}
+        caption={`De uitslagen van sc Heerenveen tegen ${name}${choice === 'all' ? '' : ` in ${competitionWords(choice, competitions)}`}, thuis, uit en in totaal`}
         rows={[row('Thuis', summary.home), row('Uit', summary.away)]}
         total={row('Totaal', summary.total)}
       />
@@ -457,7 +469,7 @@ export function ClubSummaryCard({
           ))}
         </DescriptionList>
       )}
-      <BasedOnSince choice={choice} since={since} />
+      <BasedOnSince choice={choice} competitions={competitions} since={since} />
     </Card>
   )
 }
@@ -565,7 +577,8 @@ export function ClubAttendanceCard({
       <Disclosure summary="Aantal per thuiswedstrijd">
         <DataTable
           caption={`Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen tegen ${name}`}
-          columns={['Wedstrijd', ...(choice === 'all' ? ['Competitie'] : []), 'Aantal']}
+          // The matches sort on their day, not on the words of the row.
+          columns={[{ date: true, name: 'Wedstrijd' }, ...(choice === 'all' ? ['Competitie'] : []), 'Aantal']}
           rows={slots.map((slot) => ({
             cells: [...(choice === 'all' ? [slot.match.competition] : []), cell(slot.attendance)],
             header: formatTableDay(slot.match.matchDate),
@@ -591,7 +604,7 @@ export function ClubAttendanceCard({
  * the page Wedstrijden (`TopScorers`), with texts about the club and not about a season. The
  * page only has it from `clubScorersMinimum` matches (`hasClubScorers`), counted over all
  * competitions; the list is of the matches the choice counts, so with the Eredivisie alone it
- * can be shorter, or empty, and then a sentence says so. It is under "Hoe vaak welke uitslag",
+ * can be shorter, or empty, and then a sentence says so. It is under "Uitslagen geteld",
  * soft, with the button for an image, which has the name of the club in the heading.
  */
 export function ClubTopScorersCard({
@@ -800,6 +813,7 @@ export function LastWinCard({
 export function RankingCard({
   address,
   choice,
+  competitions,
   low = false,
   query,
   records,
@@ -807,6 +821,8 @@ export function RankingCard({
 }: {
   address: string
   choice: CompetitionChoice
+  /** The competitions of the matches the records count, which name the league. */
+  competitions: readonly string[]
   /** True for the card Het moeilijkst, which runs from low to high. */
   low?: boolean
   query: string
@@ -824,7 +840,14 @@ export function RankingCard({
       <Text>{pointsIntro}</Text>
       <VenueSwitch
         label={`${name}: waar we speelden`}
-        panels={rankingPanels(low ? hardestOf : topPointsOf, records, { address, choice, low, query, since })}
+        panels={rankingPanels(low ? hardestOf : topPointsOf, records, {
+          address,
+          choice,
+          competitions,
+          low,
+          query,
+          since,
+        })}
       />
     </Card>
   )
@@ -949,6 +972,7 @@ function MeetingLine({ choice, match, now }: { choice: CompetitionChoice; match:
 function RankingPanel({
   address,
   choice,
+  competitions,
   low,
   places,
   query,
@@ -957,6 +981,8 @@ function RankingPanel({
 }: {
   address: string
   choice: CompetitionChoice
+  /** The competitions of the matches the places count, which name the league. */
+  competitions: readonly string[]
   /** True for the card Het moeilijkst, which runs from low to high. */
   low: boolean
   places: PointsPlace[]
@@ -969,7 +995,7 @@ function RankingPanel({
   }
 
   const caption = (what: string) =>
-    `${what}${venueWords[venue]}${choice === 'all' ? '' : `, in ${competitionWords(choice)}`}`
+    `${what}${venueWords[venue]}${choice === 'all' ? '' : `, in ${competitionWords(choice, competitions)}`}`
   const lead = low
     ? 'waartegen sc Heerenveen gemiddeld de minste punten per wedstrijd haalt, van laag naar hoog'
     : 'waartegen sc Heerenveen gemiddeld de meeste punten per wedstrijd haalt, van hoog naar laag'
@@ -990,6 +1016,7 @@ function RankingPanel({
       />
       <BasedOnSince
         choice={choice}
+        competitions={competitions}
         condition={`tegen clubs met minstens ${topPointsMinimum} ${venueMatches[venue]}`}
         since={since}
       />

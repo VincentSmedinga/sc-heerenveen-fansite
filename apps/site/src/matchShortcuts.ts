@@ -1,7 +1,7 @@
 import type { Competition } from '@fansite/db/schema'
 
 /** The name and the anchor of the card with how often each score was played, on Cijfers. */
-export const scoreCountsCard = { id: 'hoe-vaak-welke-uitslag', name: 'Hoe vaak welke uitslag' } as const
+export const scoreCountsCard = { id: 'uitslagen-geteld', name: 'Uitslagen geteld' } as const
 
 /**
  * The links in the bar under the header of /wedstrijden: each goes to the heading of a card, in

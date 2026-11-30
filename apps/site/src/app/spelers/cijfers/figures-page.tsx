@@ -88,6 +88,7 @@ export async function PlayerFiguresPage({
   }
 
   const competition = choiceFor(loaded.data.matches, chosen)
+  const competitions = loaded.data.matches.map((match) => match.competition)
   const stats = await loadStats(season)
   const figures = await loadFigures(season, competition)
   const traits = await loadTraits()
@@ -124,16 +125,27 @@ export async function PlayerFiguresPage({
           surface="default"
         />
         {figures?.seasonHasReports === true && (
-          <AllPlayersCard competition={competition} figures={figures} season={season} seasonOnImage={onImage} />
+          <AllPlayersCard
+            competition={competition}
+            competitions={competitions}
+            figures={figures}
+            season={season}
+            seasonOnImage={onImage}
+          />
         )}
         {ratings === undefined ? null : <SeasonRankingCard {...ratings} />}
       </Page.Section>
       <Page.Section area="side" aria-label="Meer cijfers over de spelers">
-        <GoalsPerLineCard competition={competition} groups={goalsByLineOf(data.matches, competition, traits)} />
+        <GoalsPerLineCard
+          competition={competition}
+          competitions={competitions}
+          groups={goalsByLineOf(data.matches, competition, traits)}
+        />
         {figures?.seasonHasReports === true && (
           <>
             <RankingCard
               competition={competition}
+              competitions={competitions}
               figure="assists"
               figures={figures}
               season={season}
@@ -141,6 +153,7 @@ export async function PlayerFiguresPage({
             />
             <RankingCard
               competition={competition}
+              competitions={competitions}
               figure="minutes"
               figures={figures}
               season={season}
@@ -148,6 +161,7 @@ export async function PlayerFiguresPage({
             />
             <RankingCard
               competition={competition}
+              competitions={competitions}
               figure="substituteGoals"
               figures={figures}
               season={season}

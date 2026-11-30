@@ -77,13 +77,32 @@ export function parseCompetition(value: string | string[] | undefined): Competit
 export const competitionQuery = (choice: CompetitionChoice) =>
   choice === 'all' ? '' : `?${competitionParam}=${competitionValues[choice]}`
 
-/** The words for what a card counts, after "in" or "alleen": `all` is every competition. */
-export const competitionWords = (choice: CompetitionChoice) =>
+/**
+ * What a text calls the league, for the competitions of the matches it counts: `de Eerste
+ * divisie` when they have only that of the two leagues, `de competitie` when they have both,
+ * and `de Eredivisie` otherwise, also without a league match. Other competitions don't count.
+ */
+export function leagueWords(competitions: Iterable<string>) {
+  const names = new Set(competitions)
+
+  if (names.has('Eerste divisie')) {
+    return names.has('Eredivisie') ? 'de competitie' : 'de Eerste divisie'
+  }
+
+  return 'de Eredivisie'
+}
+
+/**
+ * The words for what a card counts, after "in" or "alleen": `all` is every competition.
+ * `competitions` are those of the matches the text is about, which name the league (see
+ * `leagueWords`); the other choices don't depend on them.
+ */
+export const competitionWords = (choice: CompetitionChoice, competitions: Iterable<string>) =>
   ({
     all: 'alle competities',
     cup: 'de KNVB Beker en de Johan Cruijff Schaal',
     europe: 'Europa',
-    league: 'de Eredivisie',
+    league: leagueWords(competitions),
     playoffs: 'de play-offs',
   })[choice]
 
@@ -92,13 +111,9 @@ export const competitionWords = (choice: CompetitionChoice) =>
  * `Competitie` when they have both, and `Eredivisie` otherwise.
  */
 export function leagueLabel(competitions: Iterable<string>) {
-  const names = new Set(competitions)
+  const words = leagueWords(competitions)
 
-  if (names.has('Eerste divisie')) {
-    return names.has('Eredivisie') ? 'Competitie' : 'Eerste divisie'
-  }
-
-  return 'Eredivisie'
+  return words === 'de competitie' ? 'Competitie' : words.slice('de '.length)
 }
 
 /** What a form or the season picker sends to keep the choice (see `SeasonPicker`). */

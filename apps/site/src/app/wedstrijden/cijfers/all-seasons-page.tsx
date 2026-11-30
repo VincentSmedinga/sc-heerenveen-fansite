@@ -118,7 +118,8 @@ export async function AllSeasonsPage({ searchParams }: { searchParams: Promise<S
   const competition = choiceFor(matches, chosen)
   const since = seasons.at(-1) ?? '1990/91'
   const now = new Date()
-  const keyFigures = allSeasonsKeyFigures(homeAwayOf(matches, competition).total, competition, since)
+  const competitions = matches.map((match) => match.competition)
+  const keyFigures = allSeasonsKeyFigures(homeAwayOf(matches, competition).total, competition, since, competitions)
   const [coachResults, finalPlaces, searchable] = await Promise.all([
     loadCoachResults(competition),
     loadFinalPlaces(),
@@ -169,6 +170,7 @@ export async function AllSeasonsPage({ searchParams }: { searchParams: Promise<S
         <CardGroup area="seasons" id="seizoenen" title="Seizoenen">
           <SeasonBySeasonCard
             choice={competition}
+            competitions={competitions}
             current={seasonOf(now)}
             level={3}
             places={finalPlaces}
@@ -239,6 +241,7 @@ async function loadCoachResults(competition: CompetitionChoice) {
     return since === undefined ? null : (
       <CoachResultsCard
         choice={competition}
+        competitions={matchDays.map((match) => match.competition)}
         level={3}
         results={coachResultsOf(coaches, matchDays, competition)}
         since={since}

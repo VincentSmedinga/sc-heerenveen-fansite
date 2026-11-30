@@ -112,7 +112,12 @@ export async function StatisticsPage({
   const search = cijfersSearchOf(await readSearchableMatches(), { competition, season })
   const referees = refereesOf(data.matches, competition)
   const penalties = matchPenaltiesOf(data.matches, competition)
-  const keyFigures = statisticsKeyFigures(data.standings, homeAwayOf(data.matches, competition).total, competition)
+  const keyFigures = statisticsKeyFigures(
+    data.standings,
+    homeAwayOf(data.matches, competition).total,
+    competition,
+    data.matches.map((match) => match.competition),
+  )
 
   return (
     <Page.Main

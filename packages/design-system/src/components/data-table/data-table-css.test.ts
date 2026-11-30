@@ -68,6 +68,12 @@ describe('data-table.css', () => {
     expect(css).not.toMatch(/@media \((?:min|max)-width/u)
   })
 
+  it('keeps a header beside a hidden one on one line, without widening its column', () => {
+    expect(css).toMatch(
+      /thead th:first-child:has\(\+ th > \.hf-visually-hidden:only-child\) > \[aria-hidden='true'\] \{\s*display: inline-block;\s*inline-size: 0;\s*white-space: nowrap;/u,
+    )
+  })
+
   it('draws a sign in red text on a red fill', () => {
     expect(css).toMatch(
       /\.hf-data-table-mark \{[^}]*background-color: var\(--hf-colour-background-missing\);[^}]*color: var\(--hf-colour-text-missing\);/u,

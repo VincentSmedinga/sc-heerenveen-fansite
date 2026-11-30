@@ -16,9 +16,9 @@ describe('matchShortcutsOf', () => {
     expect(matchShortcutsOf(true)).toHaveLength(3)
   })
 
-  it('has no link to the card Hoe vaak welke uitslag, which is on Cijfers', () => {
-    expect(matchShortcutsOf(true).map(({ href }) => href)).not.toContain('#hoe-vaak-welke-uitslag')
-    expect(scoreCountsCard.id).toBe('hoe-vaak-welke-uitslag')
+  it('has no link to the card Uitslagen geteld, which is on Cijfers', () => {
+    expect(matchShortcutsOf(true).map(({ href }) => href)).not.toContain('#uitslagen-geteld')
+    expect(scoreCountsCard.id).toBe('uitslagen-geteld')
   })
 
   it('has the card with our place per round right after the table, only when the page has it', () => {

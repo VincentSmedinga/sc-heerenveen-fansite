@@ -10,6 +10,8 @@ import { resultOf } from './match-result'
 /** A head coach with the matches in his period, for one row of the card. */
 export type CoachResult = {
   drawn: number
+  /** The first day of the period (`2019-01-01`), which the card sorts on. */
+  from: string
   interim: boolean
   lost: number
   name: string
@@ -99,7 +101,7 @@ export function coachResultsOf(
   }
 
   return periods
-    .flatMap(({ coach }, index) => {
+    .flatMap(({ coach, from }, index) => {
       const { drawn, lost, won } = counts[index] ?? { drawn: 0, lost: 0, won: 0 }
       const played = won + drawn + lost
 
@@ -108,6 +110,7 @@ export function coachResultsOf(
         : [
             {
               drawn,
+              from,
               interim: coach.interim,
               lost,
               name: coach.name,

@@ -1750,6 +1750,7 @@
 - **Later:** zie _De lijst met tegenstanders sorteert op het doelsaldo en heeft altijd een kolom Punten_.
   De kolom Doelpunten is vervallen: de laatste kolom is het doelsaldo en sorteert daarop, en Punten staat bij beide keuzes.
 - **Later:** zie _Elke tabel van `DataTable` die een lijst is, sorteert standaard_ (17 november 2026): een tabel sorteert niet meer op aanvraag maar standaard, ook een tabel met tekst, een derde klik zet de tabel terug in de volgorde van de pagina, en gelijke waarden staan op de gegeven volgorde, behalve in een tabel met getallen, waar de eerste kolom nog beslist.
+- **Later:** zie _Een kolom die op datum sorteert zegt "van oud naar nieuw"_ (30 november 2026): een kolom met `date` heeft eigen woorden voor de richting.
 
 ## De schakelaar is een baan met een schuivende knop
 
@@ -5131,3 +5132,13 @@
   Met de knop voor je account staat hij daardoor al vanaf 377 pixels op één regel, in plaats van vanaf 427 pixels.
   De header is nu op elke breedte onder 480 pixels 64 pixels hoog, ook zolang het lettertype niet geladen is.
 - **Alternatieven:** 0,5 rem tussen de knoppen houden (de header hangt dan van 427 tot en met 434 pixels van het lettertype af); ook de ruimte voor de eerste knop weghalen (de naam staat dan al vanaf 355 pixels op één regel, maar vlak tegen de knop).
+
+## Een kolom die op datum sorteert zegt "van oud naar nieuw"
+
+- **Datum:** 30 november 2026
+- **Besluit:** een kolom van `DataTable` zegt met `date: true` dat ze op een datum sorteert (#1762).
+  De regel voor de schermlezer zegt dan "van oud naar nieuw" of "van nieuw naar oud", en de eerste klik zet de oudste bovenaan.
+  De datum zelf geeft de pagina mee, als `sortValue` van de cel of als `sortHeader` van de eerste kolom.
+  De kolom Hoofdtrainer sorteert zo op de eerste dag van de periode, niet op de naam.
+- **Waarom:** "van A tot Z" klopt niet voor een datum, en de component kan aan de waarde niet zien of die een datum is.
+- **Alternatieven:** de datum herkennen aan de vorm van de waarde (gokken, en de eerste kolom toont vaak iets anders dan waarop ze sorteert); de woorden per kolom meegeven (elke pagina schrijft ze dan opnieuw).

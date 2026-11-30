@@ -122,7 +122,7 @@ describe('the page of an earlier season, /wedstrijden/cijfers/2025-26', () => {
       'uitslagen',
       'thuis-en-uit',
       'reeksen',
-      'hoe-vaak-welke-uitslag',
+      'uitslagen-geteld',
       'uitersten',
       'doelpunten',
       'doelpunten-per-kwartier',
@@ -134,8 +134,7 @@ describe('the page of an earlier season, /wedstrijden/cijfers/2025-26', () => {
   })
 
   describe('the streaks', () => {
-    const section = (html: string) =>
-      html.slice(html.indexOf('id="reeksen"'), html.indexOf('id="hoe-vaak-welke-uitslag"'))
+    const section = (html: string) => html.slice(html.indexOf('id="reeksen"'), html.indexOf('id="uitslagen-geteld"'))
     const columns = (card: string) =>
       [...card.matchAll(/<th [^>]*scope="col"[^>]*>([^<]*)<\/th>/g)].map(([, name]) => name)
 

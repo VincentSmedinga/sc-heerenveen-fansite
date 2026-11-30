@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest'
 
 import type { DataTableRow } from './dataTableTypes'
 
-import { describeSorting, firstDirection, isNumericColumn, isSortableColumn, sortRows, sortValueOf } from './sortRows'
+import {
+  describeSorting,
+  firstDirection,
+  isNumericColumn,
+  isSortableColumn,
+  sortKindOf,
+  sortRows,
+  sortValueOf,
+} from './sortRows'
 
 const headers = (rows: readonly DataTableRow[]) => rows.map((row) => row.header)
 
@@ -125,19 +133,26 @@ describe('firstDirection', () => {
 
   it('is descending for a column of numbers, with sort values, and ascending for text and the first column', () => {
     expect(isNumericColumn(rows, 1)).toBe(true)
-    expect(firstDirection(rows, 1)).toBe('descending')
-    expect(firstDirection(rows, 3)).toBe('descending')
-    expect(firstDirection(rows, 2)).toBe('ascending')
-    expect(firstDirection(rows, 0)).toBe('ascending')
+    expect(firstDirection(sortKindOf(rows, 1))).toBe('descending')
+    expect(firstDirection(sortKindOf(rows, 3))).toBe('descending')
+    expect(firstDirection(sortKindOf(rows, 2))).toBe('ascending')
+    expect(firstDirection(sortKindOf(rows, 0))).toBe('ascending')
+  })
+
+  it('is ascending, so the oldest first, for a column of dates, also with numbers as the value', () => {
+    expect(sortKindOf(rows, 1, true)).toBe('date')
+    expect(firstDirection(sortKindOf(rows, 1, true))).toBe('ascending')
   })
 })
 
 describe('describeSorting', () => {
   it('names the column with a capital and the direction in words that fit it', () => {
-    expect(describeSorting('gespeeld', 'descending', true)).toBe('Gesorteerd op Gespeeld, van hoog naar laag')
-    expect(describeSorting('gespeeld', 'ascending', true)).toBe('Gesorteerd op Gespeeld, van laag naar hoog')
-    expect(describeSorting('Club', 'ascending', false)).toBe('Gesorteerd op Club, van A tot Z')
-    expect(describeSorting('Club', 'descending', false)).toBe('Gesorteerd op Club, van Z tot A')
+    expect(describeSorting('gespeeld', 'descending', 'numbers')).toBe('Gesorteerd op Gespeeld, van hoog naar laag')
+    expect(describeSorting('gespeeld', 'ascending', 'numbers')).toBe('Gesorteerd op Gespeeld, van laag naar hoog')
+    expect(describeSorting('Club', 'ascending', 'text')).toBe('Gesorteerd op Club, van A tot Z')
+    expect(describeSorting('Club', 'descending', 'text')).toBe('Gesorteerd op Club, van Z tot A')
+    expect(describeSorting('Wedstrijd', 'ascending', 'date')).toBe('Gesorteerd op Wedstrijd, van oud naar nieuw')
+    expect(describeSorting('Wedstrijd', 'descending', 'date')).toBe('Gesorteerd op Wedstrijd, van nieuw naar oud')
   })
 })
 
@@ -166,7 +181,7 @@ describe('empty cells and sort values', () => {
 
   it('counts a column with numbers and empty cells as numbers', () => {
     expect(isNumericColumn(rows, 1)).toBe(true)
-    expect(firstDirection(rows, 1)).toBe('descending')
+    expect(firstDirection(sortKindOf(rows, 1))).toBe('descending')
   })
 
   it('sorts a row header on its sortHeader', () => {

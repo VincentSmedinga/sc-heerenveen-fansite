@@ -50,9 +50,23 @@ const figures = (column: number) =>
   [...document.querySelectorAll(`tbody td:nth-of-type(${column})`)].map((cell) => cell.textContent)
 
 describe('ClubsCard', () => {
-  const card = (choice: 'all' | 'league' = 'all') => (
-    <ClubsCard address="/tegenstanders" choice={choice} query="" records={records} since="2022/23" />
+  const card = (choice: 'all' | 'league' = 'all', competitions = ['Eredivisie']) => (
+    <ClubsCard
+      address="/tegenstanders"
+      choice={choice}
+      competitions={competitions}
+      query=""
+      records={records}
+      since="2022/23"
+    />
   )
+
+  it('names the league after the matches counted, in the caption and under the table', () => {
+    render(card('league', ['Eredivisie', 'Eerste divisie']))
+
+    expect(document.querySelector('caption')?.textContent).toContain('met onze uitslagen tegen elk in de competitie')
+    expect(screen.getByText('Alleen de competitie, sinds 2022/23')).toBeTruthy()
+  })
 
   it('shows the goal difference with its sign in the last column, and the points before it', () => {
     render(card())
@@ -78,6 +92,7 @@ describe('ClubsCard', () => {
       <ClubsCard
         address="/tegenstanders"
         choice="all"
+        competitions={['Eredivisie']}
         query=""
         records={records.map((entry, index) => ({ ...entry, country: index === 0 ? 'NL' : index === 1 ? 'DE' : null }))}
         since="2022/23"
@@ -153,6 +168,7 @@ describe.each([
       <RankingCard
         address="/tegenstanders"
         choice={props.choice ?? 'all'}
+        competitions={['Eredivisie']}
         query={props.query ?? ''}
         records={props.records ?? venueRecords}
         since="2022/23"
@@ -170,6 +186,7 @@ describe.each([
       <RankingCard
         address="/tegenstanders"
         choice={props.choice ?? 'all'}
+        competitions={['Eredivisie']}
         low
         query={props.query ?? ''}
         records={props.records ?? venueRecords}

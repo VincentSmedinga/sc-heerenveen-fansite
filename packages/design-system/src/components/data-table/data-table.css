@@ -285,7 +285,7 @@
   .hf-data-table-group {
     align-items: start;
     display: grid;
-    gap: var(--hf-space-m) var(--hf-space-l);
+    gap: var(--hf-space-m);
     grid-template-columns: repeat(auto-fit, minmax(min(5.5rem, 100%), 1fr));
 
     & > :is(table, .hf-table-container) {
@@ -294,6 +294,17 @@
 
     & :is(th, td) {
       padding-inline: var(--hf-space-xs);
+    }
+
+    /*
+     * A header that shows more than its column holds, such as "Verlies 414×" beside a column
+     * with a hidden header, stays on one line and runs over that empty header: it takes no
+     * width of its own, so the columns stay as wide as their cells.
+     */
+    & thead th:first-child:has(+ th > .hf-visually-hidden:only-child) > [aria-hidden='true'] {
+      display: inline-block;
+      inline-size: 0;
+      white-space: nowrap;
     }
   }
 }

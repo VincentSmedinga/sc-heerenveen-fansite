@@ -1,3 +1,5 @@
+import { expect } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
@@ -189,17 +191,22 @@ const ScoresCard = ({
   <div style={{ maxInlineSize }}>
     <Card aria-labelledby="uitslagen-kop" surface="warm">
       <Heading id="uitslagen-kop" level={2}>
-        Hoe vaak welke uitslag
+        Uitslagen geteld
       </Heading>
       <DonutChart labels={false} ranked slices={slices} />
       <DataTable.Group>
         {outcomes.map(({ heading, tone, word }) => {
           const rows = slices.flatMap((slice, index) => (slice.tone === tone ? [{ index, slice }] : []))
 
+          const total = rows.reduce((sum, { slice }) => sum + slice.value, 0)
+
           return rows.length === 0 ? null : (
             <DataTable
               caption={`Uitslagen met ${word} en hoe vaak ze voorkwamen`}
-              columns={[heading, { hidden: true, name: 'Keer' }]}
+              columns={[
+                { name: `${heading}, ${total} keer`, shown: `${heading} ${total}×` },
+                { hidden: true, name: 'Keer' },
+              ]}
               key={tone}
               rows={rows.map(({ index, slice }) => ({
                 cells: [`${slice.value}×`],
@@ -244,6 +251,29 @@ export const ScoresTwelve = meta.story({
   ),
 })
 
+export const ScoresNarrow = meta.story({
+  name: 'Aantallen in de koppen, op één regel op een telefoon',
+  play: async ({ canvasElement }) => {
+    // Each header is one line: its text is no higher than one line of it.
+    for (const text of canvasElement.querySelectorAll('thead th:first-child > [aria-hidden]')) {
+      const range = document.createRange()
+
+      range.selectNodeContents(text)
+      await expect(range.getClientRects()).toHaveLength(1)
+    }
+  },
+  render: () => (
+    <ScoresCard
+      maxInlineSize="22.5rem"
+      slices={[
+        { label: '2–1', tone: 'positive', value: 478 },
+        { label: '1–1', tone: 'neutral', value: 308 },
+        { label: '0–1', tone: 'negative', value: 414 },
+      ]}
+    />
+  ),
+})
+
 // Made-up numbers: how often we won, drew and lost, and the goals scored and conceded.
 const pairScores: DonutChartSlice[] = [
   { label: '4–0', tone: 'positive', value: 1 },
@@ -260,7 +290,7 @@ const pairGoals: DonutChartSlice[] = [
 
 const pair = (maxInlineSize: string) => () => (
   <Card style={{ maxInlineSize }} surface="warm">
-    <Heading level={2}>Hoe vaak welke uitslag</Heading>
+    <Heading level={2}>Uitslagen geteld</Heading>
     <DonutChart.Group>
       <DonutChart labels={false} ranked slices={pairScores} />
       <DonutChart centre="45–31" labels={false} size="small" slices={pairGoals} title="Doelsaldo" />

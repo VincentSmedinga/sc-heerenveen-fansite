@@ -45,8 +45,12 @@ import { seasonAddress } from './seasons'
 // The cards of the page Spelers · Cijfers with the choice "Alle seizoenen" (#1219). They count
 // every season we have, and a card with nothing to say is left out by the page.
 
-/** What the cards say about the competitions they count, such as `alle wedstrijden`. */
-const wordsOf = (competition: CompetitionChoice) => competitionWords(competition)
+/** What the cards say about the competitions they count, such as `de competitie`. */
+const wordsOf = (competition: CompetitionChoice, matches: readonly AllTimeMatch[]) =>
+  competitionWords(
+    competition,
+    matches.map((match) => match.competition),
+  )
 
 /** How many players stand in these places: a place can hold more than one. */
 const playersIn = (places: readonly YearsPlace[]) => places.reduce((sum, place) => sum + place.players.length, 0)
@@ -69,7 +73,7 @@ export function AllTimeScorersCard({
   const { more, since, top, total } = scorers
   const { known, played } = scorersCoverage([...matches], competition)
   const caption = (part: string) =>
-    `${part} van sc Heerenveen sinds ${since ?? ''}, in ${wordsOf(competition)}, met de jaren bij de club`
+    `${part} van sc Heerenveen sinds ${since ?? ''}, in ${wordsOf(competition, matches)}, met de jaren bij de club`
   const cut = playersIn(top) < total
 
   return (
@@ -134,7 +138,7 @@ export function ClubTopScorersCard({
       >
         <DataTable
           appearance="text"
-          caption={`De clubtopscorer per seizoen van sc Heerenveen, in ${wordsOf(competition)}, met zijn doelpunten`}
+          caption={`De clubtopscorer per seizoen van sc Heerenveen, in ${wordsOf(competition, matches)}, met zijn doelpunten`}
           columns={['Seizoen', 'Speler', tableColumns.goals]}
           rows={seasons.map(({ goals, incomplete, players, season }) => ({
             cells: [
@@ -204,7 +208,7 @@ export function HattricksCard({
       </Heading>
       <Text>{total === 1 ? '1 hattrick' : `${total} hattricks`}</Text>
       <TopScorersTable
-        caption={`De top ${shortListPlaces} van de spelers met de meeste hattricks voor sc Heerenveen, in ${wordsOf(competition)}`}
+        caption={`De top ${shortListPlaces} van de spelers met de meeste hattricks voor sc Heerenveen, in ${wordsOf(competition, matches)}`}
         figure={tableColumns.hattricks}
         rows={countRows(top)}
       />
@@ -259,7 +263,7 @@ export function PenaltiesCard({
         Strafschoppen benut
       </Heading>
       <TopScorersTable
-        caption={`De top ${shortListPlaces} van de spelers die de meeste strafschoppen benutten voor sc Heerenveen, in ${wordsOf(competition)}`}
+        caption={`De top ${shortListPlaces} van de spelers die de meeste strafschoppen benutten voor sc Heerenveen, in ${wordsOf(competition, matches)}`}
         figure={tableColumns.penalties}
         rows={countRows(top)}
       />

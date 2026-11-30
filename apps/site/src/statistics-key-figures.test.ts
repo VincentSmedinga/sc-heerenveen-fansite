@@ -27,12 +27,14 @@ const tally = (extra: Partial<HomeAwayTally> = {}): HomeAwayTally => ({
   ...extra,
 })
 
+const league = ['Eredivisie']
+
 const text = (figures: ReturnType<typeof statisticsKeyFigures>) =>
   figures.map(({ figure, label, note }) => `${figure} ${label}, ${note}`)
 
 describe('the key figures of Wedstrijden · Cijfers', () => {
   it('has four figures: the place, the matches, won, drawn and lost, and the goals', () => {
-    expect(text(statisticsKeyFigures([row('Ajax', 1), row('sc Heerenveen', 9)], tally(), 'all'))).toEqual([
+    expect(text(statisticsKeyFigures([row('Ajax', 1), row('sc Heerenveen', 9)], tally(), 'all', league))).toEqual([
       '9e plek, in de Eredivisie',
       '39 wedstrijden, gespeeld in alle competities',
       '15–10–14 gewonnen, gelijk, verloren, in alle competities',
@@ -41,30 +43,35 @@ describe('the key figures of Wedstrijden · Cijfers', () => {
   })
 
   it('says the Eerste divisie for the place in a season in which we played in it', () => {
-    const figures = statisticsKeyFigures([row('sc Heerenveen', 2, 30, 'Eerste divisie')], tally({ played: 1 }), 'all')
+    const figures = statisticsKeyFigures(
+      [row('sc Heerenveen', 2, 30, 'Eerste divisie')],
+      tally({ played: 1 }),
+      'all',
+      league,
+    )
 
     expect(text(figures)[0]).toBe('2e plek, in de Eerste divisie')
   })
 
   it('names the choice of competition under the three counts, but not under the place', () => {
-    const figures = statisticsKeyFigures([row('sc Heerenveen', 9)], tally({ played: 1 }), 'cup')
+    const figures = statisticsKeyFigures([row('sc Heerenveen', 9)], tally({ played: 1 }), 'cup', league)
 
     expect(text(figures)[0]).toBe('9e plek, in de Eredivisie')
     expect(text(figures)[1]).toBe('1 wedstrijd, gespeeld in de Beker')
   })
 
   it('writes a number of a thousand or more with a point', () => {
-    expect(statisticsKeyFigures([], tally({ goalsFor: 2259, played: 1385 }), 'all')[0]?.figure).toBe('1.385')
+    expect(statisticsKeyFigures([], tally({ goalsFor: 2259, played: 1385 }), 'all', league)[0]?.figure).toBe('1.385')
   })
 
   it('leaves out the place when the table has no row of us, or we have not played', () => {
-    expect(statisticsKeyFigures([row('Ajax', 1)], tally(), 'all')).toHaveLength(3)
-    expect(statisticsKeyFigures([row('sc Heerenveen', 1, 0)], tally(), 'all')).toHaveLength(3)
+    expect(statisticsKeyFigures([row('Ajax', 1)], tally(), 'all', league)).toHaveLength(3)
+    expect(statisticsKeyFigures([row('sc Heerenveen', 1, 0)], tally(), 'all', league)).toHaveLength(3)
   })
 
   it('has only the place without a played match, and then no row at all', () => {
-    expect(statisticsKeyFigures([row('sc Heerenveen', 9)], tally({ played: 0 }), 'all')).toEqual([])
-    expect(statisticsKeyFigures([], tally({ played: 0 }), 'all')).toEqual([])
+    expect(statisticsKeyFigures([row('sc Heerenveen', 9)], tally({ played: 0 }), 'all', league)).toEqual([])
+    expect(statisticsKeyFigures([], tally({ played: 0 }), 'all', league)).toEqual([])
   })
 })
 
@@ -76,6 +83,7 @@ describe('the key figures of Wedstrijden · Cijfers with all seasons', () => {
           tally({ drawn: 358, goalsAgainst: 2075, goalsFor: 2259, lost: 475, played: 1385, won: 552 }),
           'all',
           '1990/91',
+          league,
         ),
       ),
     ).toEqual([
@@ -85,11 +93,25 @@ describe('the key figures of Wedstrijden · Cijfers with all seasons', () => {
     ])
   })
 
-  it('names the choice of competition', () => {
-    expect(allSeasonsKeyFigures(tally(), 'league', '1990/91')[0]?.note).toBe('gespeeld in de Eredivisie sinds 1990/91')
+  it.each([
+    ['the Eredivisie', ['Eredivisie', 'KNVB Beker'], 'de Eredivisie'],
+    ['the Eerste divisie', ['Eerste divisie', 'KNVB Beker'], 'de Eerste divisie'],
+    ['both', ['Eredivisie', 'Eerste divisie'], 'de competitie'],
+  ])('names the league after the matches counted: %s', (_name, competitions, words) => {
+    expect(allSeasonsKeyFigures(tally(), 'league', '1990/91', competitions).map(({ note }) => note)).toEqual([
+      `gespeeld in ${words} sinds 1990/91`,
+      `in ${words} sinds 1990/91`,
+      `voor en tegen in ${words} sinds 1990/91`,
+    ])
+  })
+
+  it('names the Eerste divisie for a season in it, under the figures of the season', () => {
+    const figures = statisticsKeyFigures([], tally(), 'league', ['Eerste divisie', 'KNVB Beker'])
+
+    expect(figures[1]?.note).toBe('in de Eerste divisie')
   })
 
   it('has no figures without a played match', () => {
-    expect(allSeasonsKeyFigures(tally({ played: 0 }), 'all', '1990/91')).toEqual([])
+    expect(allSeasonsKeyFigures(tally({ played: 0 }), 'all', '1990/91', league)).toEqual([])
   })
 })
