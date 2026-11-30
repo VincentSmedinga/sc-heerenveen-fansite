@@ -1321,8 +1321,10 @@ await withEmptyDatabase((database) =>
       /<caption class="hf-visually-hidden">De reeksen van sc Heerenveen in de Eredivisie, de KNVB Beker en de play-offs dit seizoen<\/caption>/,
     )
     assert.match(statisticsHtml, /<th scope="row">Zonder tegendoelpunt<\/th>/)
-    // Complete data say nothing: no card says how many matches it counts when it counts all.
-    assert.doesNotMatch(statisticsHtml, /van de [\d.]+ gespeelde wedstrijden/)
+    // Complete data say nothing: we know the goals of every match with their minutes.
+    const quarters = /id="doelpunten-per-kwartier".*?<\/section>/s.exec(statisticsHtml)?.[0] ?? ''
+    assert.match(quarters, /Na de 80e minuut/)
+    assert.doesNotMatch(quarters, /kennen we/)
     // The card of home and away: the table with a column for each.
     assert.match(
       statisticsHtml,
@@ -1598,7 +1600,6 @@ await withEmptyDatabase((database) =>
         '#bijzondere-doelpunten',
       ],
     )
-    assert.doesNotMatch(figuresHtml, /Op basis van|van de [\d.]+ gespeelde wedstrijden/)
     assert.doesNotMatch(figuresHtml, /Bron: sc Heerenveen Fansite/)
     assert.doesNotMatch(figuresHtml, /id="selectie"|id="sinds-1990-91"/)
     // The list is the white card of the main column, and the sidebar has the soft cards.
@@ -1652,7 +1653,7 @@ await withEmptyDatabase((database) =>
     assert.match(facts[1][1], /Demo.*Proefman/)
     assert.match(facts[2][1], /^1 van de \d+ doelpunten$/)
     assert.match(facts[3][1], /^1 door de tegenstander · 0 door ons$/)
-    assert.doesNotMatch(specialCard, /van de [\d.]+ gespeelde wedstrijden/)
+    assert.doesNotMatch(specialCard, /kennen we/)
     // The column doelpunten per wedstrijd is only there when the matches of every scorer are
     // known and agree with the goals. The made-up season has a played match of the play-offs,
     // which the squad table has no figures for, so all matches has no column, and the

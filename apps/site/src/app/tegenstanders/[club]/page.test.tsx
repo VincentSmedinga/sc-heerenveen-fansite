@@ -1528,8 +1528,19 @@ describe('the card Toeschouwers tegen <club> on the page of a club', () => {
       /<p>Gemiddeld 20\.667 toeschouwers per thuiswedstrijd\. Het meest: 24\.000, in het seizoen \d{4}\/\d{2}\.<\/p>/,
     )
     expect(text).not.toContain('schatting')
-    expect(text).toMatch(/Van \d+ van de \d+ thuiswedstrijden kennen we het aantal toeschouwers niet\./)
+    expect(text).toContain(`Van ${homes - 3} van de ${homes} thuiswedstrijden kennen we het aantal toeschouwers niet.`)
     expect(card).toContain('hf-card-shareable')
+  })
+
+  it('counts a match without an audience as known, and says nothing with every number', async () => {
+    const homes = withCrowds([24000, 0])
+    const missing = `Van ${homes - 2} van de ${homes} thuiswedstrijden kennen we het aantal toeschouwers niet.`
+
+    expect(plain(cardOf(await render()))).toContain(missing)
+
+    withCrowds(Array.from({ length: homes }, (_, index) => (index === 0 ? 24000 : 0)))
+
+    expect(plain(cardOf(await render()))).not.toContain('kennen we')
   })
 
   it('keeps the table in an uitklapper, with Niet bekend for an unknown number', async () => {

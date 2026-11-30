@@ -7,7 +7,7 @@ type Part = false | null | string | undefined
 const present = (parts: readonly Part[]) =>
   parts.filter((part): part is string => typeof part === 'string' && part !== '')
 
-/** What a card counts, in the singular and the plural. */
+/** What a card counts: in the singular with its article, and in the plural. */
 export type Counted = { many: string; one: string }
 
 /**
@@ -29,10 +29,10 @@ export function DataLine({ limits = [], missing = [] }: { limits?: readonly Part
 }
 
 export const counted = {
-  goals: { many: 'doelpunten', one: 'doelpunt' },
-  homeMatches: { many: 'thuiswedstrijden', one: 'thuiswedstrijd' },
-  matches: { many: 'wedstrijden', one: 'wedstrijd' },
-  players: { many: 'spelers', one: 'speler' },
+  goals: { many: 'doelpunten', one: 'het doelpunt' },
+  homeMatches: { many: 'thuiswedstrijden', one: 'de thuiswedstrijd' },
+  matches: { many: 'wedstrijden', one: 'de wedstrijd' },
+  players: { many: 'spelers', one: 'de speler' },
 } as const satisfies Record<string, Counted>
 
 /**
@@ -45,7 +45,7 @@ export function missingData(known: number, total: number, what: string, noun: Co
 
   if (missing <= 0) return undefined
 
-  const which = total === 1 ? `de ${noun.one}` : `${formatNumber(missing)} van de ${formatNumber(total)} ${noun.many}`
+  const which = total === 1 ? noun.one : `${formatNumber(missing)} van de ${formatNumber(total)} ${noun.many}`
 
   return `Van ${which} kennen we ${what} niet.`
 }

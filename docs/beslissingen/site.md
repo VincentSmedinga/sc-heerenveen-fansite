@@ -5937,6 +5937,8 @@
 - **Waarom:** wie maakt de doelpunten, de aanvallers of de rest, en uit welke landen komen ze?
   We kennen van bijna elke speler de linie en het land.
 - **Alternatieven:** de linie van het seizoen (`players.position`) in plaats van die van de persoon, wat een speler die van linie wisselde per seizoen anders telt maar een zoekopdracht per seizoen vraagt; een regel "En verder" onder Doelpunten per land, zoals het overzicht van spelers per land heeft; de doelpunten zonder linie of land als aparte staaf "Onbekend".
+- **Later:** sinds 30 november 2026 zegt de kaart "Van 3 van de 12 doelpunten kennen we de linie van de doelpuntenmaker niet." (#1768).
+  Zie _Een regel over ontbrekende gegevens zegt in een zin wat we missen_ in `redactie.md`.
 
 ## Wedstrijden · Cijfers heeft de kaart Strafschoppen, met de benutte strafschoppen voor en tegen ons
 
@@ -6034,6 +6036,8 @@
 - **Later:** deze kaart komt bij "`/spelers` toont alleen de selectie: de kaart Selectie en de bronvermelding" in _De cijfers van de spelers staan op `/spelers/cijfers`, en `/spelers` toont alleen de selectie_: de zijkolom heeft nu ook deze kaart, boven "Cijfers van dit seizoen".
 - **Later:** sinds 25 november 2026 heet de kaart "In het kort" en staat ze wit in de brede kolom boven de selectie (zie _Spelers toont de Uitblinker van het seizoen bovenaan de zijkolom, en "In het kort" boven de selectie_, #1647).
 - **Later:** sinds 26 november 2026 staan op de kaart ook de aantallen per positie, alleen bij een selectie die `bijna` of `compleet` is (zie _De aantallen per positie staan in "In het kort"_, #788).
+- **Later:** sinds 30 november 2026 staat er voor de leeftijd en voor het land elk een eigen zin, zoals "Van 5 van de 28 spelers kennen we de leeftijd niet." (#1768).
+  Zie _Een regel over ontbrekende gegevens zegt in een zin wat we missen_ in `redactie.md`.
 
 ## Het land per regel blijft de vlag
 

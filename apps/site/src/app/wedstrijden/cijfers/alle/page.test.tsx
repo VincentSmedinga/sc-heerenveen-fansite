@@ -184,6 +184,30 @@ describe('the page /wedstrijden/cijfers/alle', () => {
     expect(cardOf('de-nul-gehouden')).toMatch(/href="\/wedstrijden\/zoeken\?zij=0"[^>]*>(<[^>]+>)*Alle \d+ wedstrijden/)
   })
 
+  it('says of how many matches it misses the visitors, and counts a match without an audience as known', async () => {
+    const played = matches.filter((match) => match.status === 'played')
+    const withCrowds = (crowds: (null | number)[]) =>
+      vi
+        .mocked(getAllMatches)
+        .mockResolvedValue(
+          played.map((match, index) => ({ ...match, attendance: crowds[index] === undefined ? 100 : crowds[index] })),
+        )
+    const card = async () => {
+      const html = await render()
+      const from = html.indexOf('id="toeschouwers"')
+
+      return html.slice(from, html.indexOf('</section>', from))
+    }
+
+    withCrowds([30_000, 0, null])
+
+    expect(await card()).toContain(`Van 1 van de ${played.length} wedstrijden kennen we het aantal toeschouwers niet.`)
+
+    withCrowds([30_000, 0])
+
+    expect(await card()).not.toContain('kennen we')
+  })
+
   it('has the most visitors of any season in the card Toeschouwers, and no chart', async () => {
     const html = await render()
     const card = html.slice(html.indexOf('id="toeschouwers"'))

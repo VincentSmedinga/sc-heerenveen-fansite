@@ -16,6 +16,7 @@ describe('missingData', () => {
   it('speaks of the one when there is only one', () => {
     expect(missingData(0, 1, 'de scheidsrechter')).toBe('Van de wedstrijd kennen we de scheidsrechter niet.')
     expect(missingData(0, 1, 'het land', counted.players)).toBe('Van de speler kennen we het land niet.')
+    expect(missingData(0, 1, 'de minuut', counted.goals)).toBe('Van het doelpunt kennen we de minuut niet.')
   })
 
   it('counts what the card counts', () => {
