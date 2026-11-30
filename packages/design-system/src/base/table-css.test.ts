@@ -45,10 +45,16 @@ describe('the room between the columns of figures', () => {
       .map(([, selector = '', body = '']) => ({ body, selector: selector.trim() }))
       .filter(({ selector }) => /\b(?:th|td)\b|\.hf-numeric/u.test(selector))
       .flatMap(({ body, selector }) =>
-        [...body.matchAll(/padding(?:-inline(?:-start|-end)?)?: ([^;]+);/gu)].map(
-          ([declaration]) => `${file}: ${selector.replaceAll(/\s+/gu, ' ')} { ${declaration} }`,
+        [...body.matchAll(/(?<![-\w])padding(?:-inline(?:-start|-end)?|-left|-right)?: ([^;]+);/gu)].map(
+          ([declaration, value = '']) => ({
+            rule: `${file}: ${selector.replaceAll(/\s+/gu, ' ')} { ${declaration} }`,
+            value,
+          }),
         ),
       )
+
+  /** A step of the scale from `s` up, once or twice, or with the room of a bar behind it. */
+  const wideEnough = /^(?:var\(--hf-space-(?:s|m|l|xl)\) ?){1,2}$|^calc\(var\(--hf-space-(?:s|m|l|xl)\) \+/u
 
   it('is --hf-space-s beside every cell, as base/table.css sets it, on every width', () => {
     expect(read('base/table.css')).toMatch(/th,\s*td \{[^}]*padding-inline: var\(--hf-space-s\);/u)
@@ -57,17 +63,19 @@ describe('the room between the columns of figures', () => {
   it('is made smaller by no rule, but in a DataTable.Group and in a column of signs', () => {
     const tighter = styles
       .flatMap(rulesOf)
-      .filter((rule) => /space-xs|padding-inline(?:-start|-end)?: 0\b/u.test(rule))
+      .filter(({ value }) => !wideEnough.test(value))
+      .map(({ rule }) => rule)
       .filter((rule) => !/hf-data-table-group|& :is\(th, td\)|hf-data-table-mark/u.test(rule))
-      // The table of a shoot-out holds names; its column of figures has the room of one.
-      .filter((rule) => !rule.startsWith('components/match-penalty-series/'))
+      // The table of a shoot-out holds names; its columns of figures have the room of one. A
+      // table of fields is laid out as a list of fields where it is narrow.
+      .filter((rule) => !/^components\/(?:match-penalty-series|input-table)\//u.test(rule))
 
     expect(tighter).toEqual([])
   })
 
-  it('is --hf-space-s beside the standing of a shoot-out too', () => {
+  it('is --hf-space-s beside the number of a round and the standing of a shoot-out too', () => {
     expect(read('components/match-penalty-series/match-penalty-series.css')).toMatch(
-      /td\.hf-match-penalty-standing,\s*thead th:last-child \{\s*padding-inline: var\(--hf-space-s\);/u,
+      /th:first-child,\s*td\.hf-match-penalty-standing,\s*thead th:last-child \{\s*padding-inline: var\(--hf-space-s\);/u,
     )
   })
 })

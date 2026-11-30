@@ -3823,6 +3823,7 @@
   De volgorde van de pagina heeft betekenis (de nieuwste eerst, A tot Z), en een bezoeker die hem kwijt is, heeft anders alleen een nieuwe lading als weg terug.
 - **Alternatieven:** alleen de lijsten kiezen die erom vroegen (blijft ongelijk, en elke pagina moet eraan denken); sorteren in het adres (elke pagina krijgt een parameter en een herlading, meerdere tabellen op één pagina botsen, en de pagina's zijn statisch en gecachet op gedeelde hosting); twee standen in plaats van drie (geen weg terug zonder te herladen); een aparte knop voor de oorspronkelijke volgorde (een extra bedieningselement per tabel); de keuze bewaren in `localStorage` (een sleutel per tabel en een afspraak over wat we bewaren); een voorvoegsel zelf weglaten (het component kent de namen niet, en "De Graafschap" is een club en geen achternaam).
 - **Later:** vervangt van _Een tabel sorteert op een kolom met knoppen in de koppen, die er alleen met JavaScript zijn_ (31 oktober 2026) de regels dat een tabel opt-in sorteert, dat een tabel met tekst niet sorteert en dat twee klikken genoeg zijn.
+- **Later:** sinds 30 november 2026 stuurt elke tabel het script van het schuivende vlak mee (#1782); zie _Een tabel die niet past verbergt een kolom en wordt niet krapper_.
 
 ## De kolommen van de tabellen hebben een pictogram in plaats van een letter
 
@@ -5349,8 +5350,8 @@
 - **Gevolg:** meer namen en woorden breken af.
 - **Keuzes bij het bouwen:**
   - Alleen de tabellen van `DataTable.Group` en de kolommen met tekens in het beheer houden hun ruimte.
-    In de tabel van een strafschoppenserie houden de namen hun ruimte; de kolom Stand krijgt die van een cijferkolom.
-    Een test leest elk CSS-bestand en faalt als een regel de ruimte van een cel weer kleiner maakt.
+    In de tabel van een strafschoppenserie houden de namen hun ruimte; de kolommen Nr. en Stand krijgen die van een cijferkolom.
+    Een test leest elk CSS-bestand en faalt als een regel voor een cel opzij minder dan `--hf-space-s` zet, buiten die uitzonderingen.
 
 ## Een tabel die niet past verbergt een kolom en wordt niet krapper
 
@@ -5360,7 +5361,9 @@
 - **Waarom:** de bezoeker kiest zelf voor alle kolommen, en de pagina blijft staan.
 - **Alternatieven:** minder ruimte of kleinere letters; de volle tabel buiten de kaart laten steken, zoals nu soms gebeurt.
 - **Keuzes bij het bouwen:**
-  - Elke tabel van het designsysteem staat in `TableScroll`, behalve de tabellen van een `DataTable.Group`, die passen.
+  - Elke tabel van `DataTable`, `RecordTable`, `StandingsTable`, `TopScorersTable` en `PlayerFiguresTable` staat in `TableScroll`, behalve de tabellen van een `DataTable.Group`, die passen.
+    `InputTable` en `MatchPenaltySeries` niet: de eerste wordt op een smal scherm een lijst van velden, en in de tweede breken de namen af.
+  - `DataTable.More` verbergt zijn kolommen onder 25rem in plaats van 24rem: de toeschouwers tegen een club kunnen met alle kolommen 387 pixels nodig hebben.
     Het vlak is een groep met het bijschrift als naam, en kan de focus krijgen.
     Met JavaScript meet een `ResizeObserver` of er iets te schuiven is; past de tabel, dan vervallen de naam en de focus.
     Een `region` was het alternatief; dan staat elke tabel als oriëntatiepunt in de lijst van de schermlezer.

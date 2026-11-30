@@ -312,7 +312,8 @@
   /*
    * Columns behind a button (`more` on a column, `DataTable.More` round the table). The room is
    * that of the block, so it is right in a narrow column on a wide screen too. Where the block
-   * is under 24rem, which is what the six figures and a name like Go Ahead Eagles need (the
+   * is under 25rem, which is a little more than the widest of these tables needs with all its
+   * columns, such as the crowds against a club with the competition (the
    * card of a phone is about 20rem, the card beside the sidebar of a desktop about 28rem), the
    * columns are hidden and the button is there, but only once the script has run
    * (`data-ready`): without it every column stays and the button does not exist. A hidden
@@ -328,7 +329,7 @@
     font-size: var(--hf-body-font-size);
   }
 
-  @container hf-data-table-more (inline-size < 24rem) {
+  @container hf-data-table-more (inline-size < 25rem) {
     .hf-data-table-more[data-ready] .hf-data-table-more-button {
       display: inline-block;
     }
@@ -363,6 +364,14 @@
   .hf-table-scroll {
     overflow-x: auto;
     position: relative;
+  }
+
+  /*
+   * A column of signs has no room at its sides, so the last one keeps a little behind it: the
+   * ring of its link stays inside the block that scrolls.
+   */
+  .hf-table-scroll .hf-data-table-mark-column:last-child {
+    padding-inline-end: var(--hf-space-xs);
   }
 
   /* A cell that may wrap at its spaces, such as "3 (Eerste divisie)". */

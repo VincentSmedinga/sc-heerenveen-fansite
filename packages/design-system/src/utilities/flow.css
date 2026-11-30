@@ -46,7 +46,8 @@
     }
 
     /*
-     * The large building blocks: a table, a group of data tables, the place of the table of
+     * The large building blocks: a table, a group of data tables, a table with a button for more
+     * columns, the place of the table of
      * the standings, of the top scorers or of a record (the table with its legend, which bar.css
      * keeps the medium step from), a bar chart, a donut chart on its own or in a group, the
      * chart of the form, the table of a form, the grid of tiles and a list with a ShowAll. A
@@ -57,6 +58,7 @@
       table,
       .hf-table-container,
       .hf-data-table-group,
+      .hf-data-table-more,
       .hf-bar-place,
       .hf-bar-chart,
       .hf-donut-chart,
