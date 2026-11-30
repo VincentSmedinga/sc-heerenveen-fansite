@@ -1259,10 +1259,14 @@ describe('the page /wedstrijden/cijfers', () => {
       expect(card.match(/<dl /g)).toHaveLength(1)
       expect(card.match(/<div class="hf-match"/g)).toHaveLength(4)
       expect(lines(card)).toEqual([
-        expect.stringMatching(/^Grootste overwinning .*sc Heerenveen 2–0 2 tegen 0 Testdorp FC$/),
-        expect.stringMatching(/^Meeste doelpunten .*Voorbeeld United 2–2 2 tegen 2 sc Heerenveen$/),
-        expect.stringMatching(/^Vroegste doelpunt minuut 34 · Proefman .*sc Heerenveen 2–0 2 tegen 0 Testdorp FC$/),
-        expect.stringMatching(/^Laatste doelpunt minuut 63 · Kopie .*Voorbeeld United 2–2 2 tegen 2 sc Heerenveen$/),
+        expect.stringMatching(/^Grootste overwinning .*sc Heerenveen 2–0 2 tegen 0 Testdorp FC Speelronde 8 /),
+        expect.stringMatching(/^Meeste doelpunten .*Voorbeeld United 2–2 2 tegen 2 sc Heerenveen Speelronde 9 /),
+        expect.stringMatching(
+          /^Vroegste doelpunt .*sc Heerenveen 2–0 2 tegen 0 Testdorp FC minuut 34 · Proefman Speelronde 8 /,
+        ),
+        expect.stringMatching(
+          /^Laatste doelpunt .*Voorbeeld United 2–2 2 tegen 2 sc Heerenveen minuut 63 · Kopie Speelronde 9 /,
+        ),
       ])
     })
 
@@ -1271,14 +1275,14 @@ describe('the page /wedstrijden/cijfers', () => {
       const terms = [...card.matchAll(/<dt class="hf-meta">(.*?)<\/dt>/g)].map(([, term]) => term)
 
       expect(terms).toEqual(['Grootste overwinning', 'Meeste doelpunten', 'Vroegste doelpunt', 'Laatste doelpunt'])
-      expect(card).toContain('<dt class="hf-meta">Grootste overwinning</dt><dd><div class="hf-match">')
+      expect(card.match(/<\/dt><dd><div class="hf-match"><p class="hf-match-clubs">/g)).toHaveLength(4)
     })
 
-    it('puts the minute and the player of a goal in the description, above the match, with a dot a screen reader skips', async () => {
+    it('puts the minute and the player of a goal as a small line under the clubs, before the round and the day', async () => {
       const card = section(await render(eredivisie), 'uitersten')
 
-      expect(card).toContain(
-        '<dt class="hf-meta">Vroegste doelpunt</dt><dd><p>minuut 34 <span aria-hidden="true">·</span> Proefman</p><div class="hf-match">',
+      expect(card).toMatch(
+        /<dt class="hf-meta">Vroegste doelpunt<\/dt><dd><div class="hf-match"><p class="hf-match-clubs">(?:(?!<\/p>).)*<\/p><div class="hf-meta hf-match-extra-lines">minuut 34 <span aria-hidden="true">·<\/span> Proefman<\/div><p class="hf-meta hf-match-when">/,
       )
     })
 
@@ -1324,10 +1328,10 @@ describe('the page /wedstrijden/cijfers', () => {
 
       expect(lines(card)).toEqual([
         expect.stringMatching(/^Grootste overwinning .*Testdorp FC/),
-        expect.stringMatching(/^Grootste nederlaag .*sc Heerenveen 1–5 1 tegen 5 Oud Resultaat$/),
+        expect.stringMatching(/^Grootste nederlaag .*sc Heerenveen 1–5 1 tegen 5 Oud Resultaat /),
         expect.stringMatching(/^Meeste doelpunten .*Oud Resultaat/),
-        expect.stringMatching(/^Vroegste doelpunt minuut 34 · Proefman /),
-        expect.stringMatching(/^Laatste doelpunt minuut 90\+4 · Teststraat \(eigen doelpunt\) .*Oud Resultaat/),
+        expect.stringMatching(/^Vroegste doelpunt .*minuut 34 · Proefman /),
+        expect.stringMatching(/^Laatste doelpunt .*Oud Resultaat.* minuut 90\+4 · Teststraat \(eigen doelpunt\) /),
       ])
     })
 

@@ -420,7 +420,8 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
   Programma, Uitslagen en de kaart Wedstrijden op de pagina van een club gebruiken dezelfde `MatchLine`.
   De kaarten die wedstrijden uitkiezen (Records, Uitersten, De nul gehouden, Reeksen en de ontmoetingen op de pagina van een club) tonen ook een `Match`, zonder de scheidsrechter.
   Waar de kaart een wedstrijd een naam geeft (Records, Uitersten en "Onze uitslagen tegen …"), is de lijst een `DescriptionList` met `stacked`: de naam is de `dt` en de `Match` of de tekst staat in de `dd`, zodat een schermlezer de naam bij de wedstrijd hoort.
-  De `dt` zegt alleen de naam: op Uitersten staan de minuut en de speler van een doelpunt op een regel in de `dd`, boven de wedstrijd.
+  De `dt` zegt alleen de naam.
+  Op Uitersten staan in de `dd` eerst de clubs (`detailsBelow`), dan bij een doelpunt de minuut en de speler, en dan de competitie, de ronde en de dag.
   De kaart Strafschoppen zet haar twee cijfers naast elkaar, met `short`.
   Ze geven `competition` alleen door bij de keuze "alle competities" (zie de beslissing van 14 november 2026 in `docs/beslissingen/site.md`).
 - **Homepage:** het blok "Wedstrijden" toont in één lijst de vorige wedstrijd (de eerste van Uitslagen, ook zonder uitslag, maar niet een geannuleerde) en de volgende (de eerste in het programma die een datum heeft, dus niet een uitgestelde).

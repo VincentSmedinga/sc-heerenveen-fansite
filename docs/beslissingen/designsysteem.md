@@ -3652,6 +3652,8 @@
 - **Waarom:** de volgorde is op elke kaart dezelfde en leest van groot naar klein; de regel boven de clubs, die de wedstrijd herkenbaar maakt, past bij een gewone wedstrijd op één regel, en een afbreking valt tussen twee onderdelen.
 - **Alternatieven:** alles op één regel boven de clubs (te lang: het stadion is bij ruim de helft van de wedstrijden bekend); het stadion boven en de scheidsrechter onder (de bovenste regel wordt te lang); één eigenschap `context` waarmee `Match` zelf onderdelen weglaat (meer API en een nieuw begrip om te documenteren); een afbreking binnen een onderdeel toestaan (een stadion of een competitie in tweeën op een smalle kaart).
 - **Later:** zie _De volgorde van de regels van een wedstrijd hangt af van de competitie_ in `site.md` (3 november 2026): `competition` kiest de volgorde niet meer, de ronde staat altijd na de dag, en het stadion staat onder de clubs.
+- **Later:** zie _Onder een naam begint een wedstrijd met de clubs_ (30 november 2026): met `detailsBelow` staat de regel van boven de clubs eronder.
+  De volgorde binnen elke regel blijft gelden.
 
 ## Een beschrijvingslijst kan de naam links en de waarde rechts zetten
 
@@ -3770,6 +3772,7 @@
   **Alternatief:** alleen op de pagina van de wedstrijd laten staan.
 - **Later:** vervangt dat de kop van een nieuwsitem en de titel van een discussie alleen onder de muis en met focus onderstreept zijn, en de dikte van `0.125em` onder de muis in `--hf-link-underline-thickness-hover` (nu `1.5px`): zie _Links in de inhoud zijn onderstreept in rust en worden onder de muis altijd dikker_ (17 november 2026).
   Wat voor `.hf-match-link` gold, geldt nu voor alle links in de inhoud.
+- **Later:** zie _Onder een naam begint een wedstrijd met de clubs_ (30 november 2026): met `detailsBelow` staat de bovenste metaregel onder de clubs.
 
 ## Het teken in een `DataTable` zegt dat er iets ontbreekt, en is rood
 
@@ -5164,7 +5167,7 @@
 
 - **Datum:** 30 november 2026
 - **Besluit:** gegevens staan in de `dd`, niet in de `dt` (#1764).
-  Op de kaart Uitersten staan de minuut en de speler daarom op een eigen regel in de `dd`, boven de wedstrijd.
+  Op de kaart Uitersten staan de minuut en de speler daarom in de `dd`, bij de wedstrijd.
 - **Waarom:** de naam blijft kort en elke rij van de lijst begint hetzelfde.
 - **Alternatieven:** de minuut en de speler in de naam houden.
 
@@ -5177,3 +5180,14 @@
   Met `stacked` doet de eigenschap niets.
 - **Waarom:** twee kolommen van 8 rem passen niet in een kaart op 320 pixels.
 - **Alternatieven:** elke lijst smallere kolommen geven (de kop van een wedstrijd en andere lijsten veranderen dan ook); een eigen opmaak op de kaart Strafschoppen (de site heeft geen eigen CSS).
+
+## Onder een naam begint een wedstrijd met de clubs
+
+- **Datum:** 30 november 2026
+- **Besluit:** `Match` krijgt de eigenschap `detailsBelow`, die de regel met de competitie, de ronde en de dag onder de clubs zet (#1764).
+  Op de kaart Uitersten staat daardoor eerst de naam, dan de wedstrijd en dan wat het was en wanneer.
+  Bij een doelpunt staan de minuut en de speler als kleine regel direct onder de clubs, via `extra`.
+  Zonder de eigenschap verandert `Match` niet.
+- **Waarom:** onder een naam als "Grootste overwinning" is de wedstrijd het antwoord, en de competitie, de ronde en de dag zijn minder belangrijk.
+  De minuut en de speler zijn ook bijzaak, en horen niet in de kleur en de maat van gewone tekst.
+- **Alternatieven:** de minuut en de speler in gewone tekst boven de wedstrijd (trekt meer aandacht dan de wedstrijd); elke `Match` met de clubs bovenaan (lijsten van wedstrijden lezen van boven naar beneden op dag en ronde).

@@ -113,6 +113,7 @@ export const WithMatches = meta.story({
       <DescriptionList.Item term="Grootste overwinning">
         <Match
           dateTime="2026-10-25"
+          detailsBelow
           goalsAgainst={0}
           goalsFor={6}
           home
@@ -123,9 +124,10 @@ export const WithMatches = meta.story({
         />
       </DescriptionList.Item>
       <DescriptionList.Item term="Vroegste doelpunt">
-        <Text>minuut 3 · Testspeler</Text>
         <Match
           dateTime="2026-11-01"
+          detailsBelow
+          extra="minuut 3 · Testspeler"
           goalsAgainst={1}
           goalsFor={2}
           home={false}

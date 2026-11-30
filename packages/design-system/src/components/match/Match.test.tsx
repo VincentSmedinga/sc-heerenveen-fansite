@@ -44,6 +44,23 @@ describe('Match', () => {
     )
   })
 
+  describe('with the details below', () => {
+    it('has the clubs first, then the small lines, the competition with the round and the day, and the stadium', () => {
+      const { container } = render(<Match {...played} detailsBelow extra="minuut 8" />)
+
+      expect(lines(container)).toEqual(['hf-match-clubs', 'hf-match-extra', 'hf-match-when', 'hf-match-where'])
+      expect(container.querySelector('.hf-match-when')?.textContent).toBe('Eredivisie · Speelronde 9 · zo 11 okt')
+    })
+
+    it('keeps the day with the stadium for a match without a result', () => {
+      const { container } = render(<Match {...scheduled} detailsBelow />)
+
+      expect(lines(container)).toEqual(['hf-match-clubs', 'hf-match-when', 'hf-match-where'])
+      expect(container.querySelector('.hf-match-when')?.textContent).toBe('Eredivisie · Speelronde 12')
+      expect(container.querySelector('.hf-match-where')?.textContent).toBe('zo 1 nov 14:30 · Voorbeeldpark')
+    })
+  })
+
   describe('a goal without a minute', () => {
     const goals = [
       { minute: 12, ours: true, player: 'Proefman' },

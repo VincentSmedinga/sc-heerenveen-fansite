@@ -1447,7 +1447,7 @@
 - **Later:** zie _Onderdelen en formulieren zetten geen verticale witruimte naar buiten_ in `designsysteem.md` (3 november 2026).
   De ruimte boven de lijn van een regel met een naam is niet meer een marge op de naam maar de `gap` van de lijst, en is even groot.
 - **Later:** zie _De naam in een lijst zegt alleen waar het antwoord over gaat_ in `designsysteem.md` (30 november 2026).
-  De minuut en de speler staan niet meer in de naam, maar op een regel boven de wedstrijd in de `dd`, met een middenpunt ertussen.
+  De minuut en de speler staan niet meer in de naam, maar als kleine regel onder de clubs in de `dd`, met een middenpunt ertussen (zie _Onder een naam begint een wedstrijd met de clubs_).
 
 ## Het nieuwsarchief staat op `/nieuws`, met 50 koppen per pagina en een filter per bron
 

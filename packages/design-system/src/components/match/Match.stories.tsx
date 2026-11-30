@@ -2,6 +2,7 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { Card } from '../card/Card'
+import { DescriptionList } from '../description-list/DescriptionList'
 import { Heading } from '../heading/Heading'
 import { List } from '../list/List'
 import { MarkRow } from '../mark-row/MarkRow'
@@ -19,6 +20,7 @@ const meta = preview.meta({
           'De twee metaregels hebben elk een vaste volgorde: competitie, ronde, dag bij een uitslag; dag, stadion, toeschouwers (alleen bij een uitslag), scheidsrechter bij een wedstrijd zonder uitslag. De onderste regel is er dan altijd, ook voor "Uitgesteld" en "Geannuleerd". Een onderdeel breekt niet in tweeën, dus een regel die te lang is, breekt tussen twee onderdelen. De pagina bepaalt wat er staat door iets door te geven of weg te laten: laat `competition` weg onder een kop die de competitie al noemt, en geef `stadium` en `referee` alleen mee waar de lijst die details wil.',
           'Kies hem voor een volledige lijst, zoals een seizoen of alle wedstrijden tegen één club; ook voor een selectie, zoals een record. Laat `competition` weg onder een kop die de competitie al noemt.',
           'De thuisclub staat eerst en de uitslag heeft de kleur van de uitkomst voor sc Heerenveen, nooit als enig teken. Een wedstrijd kan nog moeten komen, uitgesteld of geannuleerd zijn, live gaan, na verlenging of strafschoppen eindigen, of nog geen uitslag hebben.',
+          'Komt er boven de wedstrijd al iets dat haar inleidt, zoals de naam van een record in een `DescriptionList`, kies dan `detailsBelow`: de clubs staan eerst, en de competitie, de ronde en de dag eronder.',
           'Een wedstrijd met een eigen pagina (`reportHref`) heeft de regel met de twee clubs en de uitslag als link. De namen en het streepje hebben de kleur van een link, de uitslag houdt de kleur van de uitkomst, en de regel is onderstreept als een gewone link, en dikker onder de muis en bij focus van het toetsenbord. Een schermlezer hoort wat er staat en dan waar de link heen gaat, zoals "sc Heerenveen 2 tegen 0 Ajax, verslag". Een wedstrijd zonder pagina is gewone tekst. De andere regels staan buiten de link.',
           'Zet hem in een `List.Item` met `role="list"` op de `List`, in een `Card` onder een kop van niveau 2. Hij is gebouwd uit `Time` en `Text`, met de uitkomst die ook de andere onderdelen met een uitslag gebruiken.',
           'In een `List` staat boven elke wedstrijd een dunne lijn, ook boven de eerste, met de ruime maat die wedstrijden, nieuws en discussies delen. Een wedstrijd buiten een lijst, of als omschrijving in een `DescriptionList`, heeft geen lijn.',
@@ -997,4 +999,43 @@ const renderMetaLines = () => (
 export const MetaLines = meta.story({
   name: 'Metaregels: de dag bij de ronde of onder de clubs',
   render: renderMetaLines,
+})
+
+export const DetailsBelow = meta.story({
+  name: 'Gegevens onder de clubs, voor een wedstrijd onder een naam',
+  render: () => (
+    <div style={{ maxInlineSize: '20rem' }}>
+      <DescriptionList stacked>
+        <DescriptionList.Item term="Grootste overwinning">
+          <Match
+            competition="Eredivisie"
+            dateTime="2026-10-25"
+            detailsBelow
+            goalsAgainst={0}
+            goalsFor={6}
+            home
+            opponent="Voorbeeld United"
+            round="Speelronde 2"
+            status="played"
+            time="zo 25 okt"
+          />
+        </DescriptionList.Item>
+        <DescriptionList.Item term="Vroegste doelpunt">
+          <Match
+            competition="KNVB Beker"
+            dateTime="2026-11-01"
+            detailsBelow
+            extra="minuut 3 · Testspeler"
+            goalsAgainst={1}
+            goalsFor={2}
+            home={false}
+            opponent="Testclub"
+            round="Eerste ronde"
+            status="played"
+            time="zo 1 nov"
+          />
+        </DescriptionList.Item>
+      </DescriptionList>
+    </div>
+  ),
 })
