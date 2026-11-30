@@ -61,6 +61,26 @@ describe('DataTable.More', () => {
     expect(screen.getByRole('button', { name: 'Toon meer' }).getAttribute('aria-expanded')).toBe('false')
   })
 
+  it('has the arrow on its button, and leaves the button out of the image of a card', () => {
+    render(table)
+    const button = screen.getByRole('button', { name: 'Toon meer' })
+
+    expect(button.classList.contains('hf-button-expands')).toBe(true)
+    expect(button.querySelector('.hf-icon')?.getAttribute('aria-hidden')).toBe('true')
+    expect(button.hasAttribute('data-hf-card-share-skip')).toBe(true)
+  })
+
+  it('names the table after the text for a screen reader, when it gets the words', () => {
+    render(
+      <DataTable.More about="kolommen van De tegenstanders">
+        <DataTable caption="De tegenstanders" columns={columns} rows={rows} />
+      </DataTable.More>,
+    )
+    const button = screen.getByRole('button', { name: 'Toon meer, kolommen van De tegenstanders' })
+
+    expect(button.querySelector('.hf-visually-hidden')?.textContent).toBe(', kolommen van De tegenstanders')
+  })
+
   it('takes other texts for the button', () => {
     render(
       <DataTable.More less="Minder" more="Meer">

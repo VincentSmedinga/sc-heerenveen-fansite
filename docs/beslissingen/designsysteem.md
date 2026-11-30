@@ -5214,3 +5214,35 @@
 - **Waarom:** onder een naam als "Grootste overwinning" is de wedstrijd het antwoord, en de competitie, de ronde en de dag zijn minder belangrijk.
   De minuut en de speler zijn ook bijzaak, en horen niet in de kleur en de maat van gewone tekst.
 - **Alternatieven:** de minuut en de speler in gewone tekst boven de wedstrijd (trekt meer aandacht dan de wedstrijd); elke `Match` met de clubs bovenaan (lijsten van wedstrijden lezen van boven naar beneden op dag en ronde).
+
+## Een knop die openklapt heeft de draaiende pijl achter zijn tekst
+
+- **Datum:** 30 november 2026
+- **Besluit:** elke knop met `aria-expanded` of een `summary` die inhoud op de pagina toont en verbergt, heeft de pijl achter zijn tekst (#1761).
+  "Laad … meer" niet.
+- **Waarom:** zo zie je vooraf dat er iets openklapt, op elke pagina op dezelfde manier.
+  "Laad … meer" laadt de pagina opnieuw en kan niet dicht.
+- **Alternatieven:** de pijl ook op "Laad … meer"; geen pijl op knoppen en alleen op uitklappers.
+- **Keuzes bij het bouwen:**
+  - `Button` zet de pijl zelf bij elke knop met `aria-expanded`, met de klasse `hf-button-expands`.
+    Zo krijgen `ShowAll` en `DataTable.More` hem, en elke knop die later iets openklapt.
+    Een eigen prop was het alternatief; die kan een nieuwe knop vergeten.
+  - `DataTable.More` heeft de prop `about`: woorden die alleen een schermlezer achter de tekst hoort, zoals "kolommen van Per competitie".
+    Zo hebben twee knoppen "Toon meer" op één pagina een eigen naam (2.4.6).
+
+## Een uitklapper met cijfers heet "Per …"
+
+- **Datum:** 30 november 2026
+- **Besluit:** een uitklapper met dezelfde cijfers per ronde, wedstrijd of ander deel heet "Per …", zonder te herhalen welke cijfers het zijn (#1761).
+- **Waarom:** de kop van de kaart zegt al waarover het gaat.
+- **Alternatieven:** de lange teksten houden; "Toon per …".
+
+## Volle tabellen met winst, gelijk en verlies verbergen die op een telefoon
+
+- **Datum:** 30 november 2026
+- **Besluit:** staat er naast gespeeld, winst, gelijk en verlies nog een cijferkolom, dan staan winst, gelijk en verlies bij weinig ruimte achter "Toon meer" (#1761).
+- **Waarom:** gespeeld en de uitkomst (doelpunten of punten per wedstrijd) vertellen het meeste, en de rest is een druk op de knop weg.
+- **Alternatieven:** alleen Per competitie en Resultaten per hoofdtrainer; daarnaast ook lange tabellen inkorten tot de eerste tien rijen.
+- **Keuzes bij het bouwen:**
+  - `RecordTable` markeert die drie kolommen zelf; een pagina zet hem in `DataTable.More`, zoals Onze uitslagen tegen een club.
+  - De twee tabellen van Hoe de wedstrijden verlopen delen één knop, want ze delen hun kolommen en de legenda.

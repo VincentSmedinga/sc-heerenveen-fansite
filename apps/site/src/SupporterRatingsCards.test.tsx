@@ -166,7 +166,7 @@ describe('the short ranking on Spelers › Cijfers', () => {
   })
 
   it('puts the button under the table and its legend', () => {
-    const html = card({ rows: rows(7) })
+    const html = withoutIcons(card({ rows: rows(7) }))
 
     expect(html.indexOf('Een speler staat er vanaf')).toBeLessThan(html.indexOf('Toon alle 7 spelers'))
   })

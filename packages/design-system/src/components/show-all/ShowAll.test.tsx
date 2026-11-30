@@ -77,6 +77,19 @@ describe('ShowAll', () => {
     expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
   })
 
+  it('has the arrow on its button, closed and open, which is not part of its name', () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    render(list(2))
+    const button = screen.getByRole('button', { name: 'Toon alle 4 clubs' })
+    const arrow = () => button.querySelector('.hf-icon')
+
+    expect(button.classList.contains('hf-button-expands')).toBe(true)
+    expect(arrow()?.getAttribute('aria-hidden')).toBe('true')
+    click('Toon alle 4 clubs')
+    expect(screen.getByRole('button', { name: 'Toon minder' })).toBe(button)
+    expect(arrow()).not.toBeNull()
+  })
+
   it('has no button and hides nothing with as many rows as it shows, or fewer', () => {
     for (const shown of [4, 5]) {
       const { container, unmount } = render(list(shown))
