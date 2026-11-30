@@ -11,20 +11,22 @@ const read = (file: string) => readFileSync(join(components, file), 'utf8').repl
 // the files.
 const css = read('heading/heading.css')
 
-// The selector list of each @supports (text-wrap: balance) block, in the order they are in
-// the file.
-const balanced = [
-  ...css.matchAll(/@supports \(text-wrap: balance\) \{\s*([^{}]*?)\s*\{\s*text-wrap: balance;\s*\}\s*\}/g),
-].map(([, selector]) => selector?.replace(/\s+/g, ' '))
+// The selector list of each rule of a file that balances its lines, on one line, in the order
+// they are in the file.
+const balancedRules = (text: string) =>
+  [...text.matchAll(/([^{};]+)\{[^{}]*?text-wrap: balance;/g)].map(([, selector]) =>
+    selector?.trim().replace(/\s+/g, ' '),
+  )
+
+const balanced = balancedRules(css)
 
 describe('the balanced line breaks in heading.css', () => {
-  it('balances the headings h1 to h6 and the headline, inside @supports so another browser wraps as a paragraph does', () => {
+  it('balances the headings h1 to h6 and the headline', () => {
     expect(balanced).toEqual([':is(h1, h2, h3, h4, h5, h6)', '.hf-headline'])
   })
 
-  it('sets text-wrap in no other place of this file, so a rule is not outside the @supports', () => {
-    // Each block names it twice: in the condition and in the declaration.
-    expect(css.match(/text-wrap/g)).toHaveLength(balanced.length * 2)
+  it('sets text-wrap in no other place of this file', () => {
+    expect(css.match(/text-wrap/g)).toHaveLength(balanced.length)
   })
 
   it('sets it once per type style: no component has its own text-wrap for what .hf-headline or a heading covers', () => {
@@ -58,16 +60,10 @@ const elsewhere = [
   ['error-summary/error-summary.css', '.hf-error-summary li'],
 ] as const
 
-// The selector list of each @supports (text-wrap: balance) block of a file, on one line.
-const balancedIn = (file: string) =>
-  [...read(file).matchAll(/@supports \(text-wrap: balance\) \{\s*([^{}]*?)\s*\{\s*text-wrap: balance;\s*\}\s*\}/g)].map(
-    ([, selector]) => selector?.replace(/\s+/g, ' '),
-  )
-
 describe.each(elsewhere)('the balanced line breaks in %s', (file, selector) => {
-  it(`balance ${selector} once, inside @supports so another browser wraps as a paragraph does`, () => {
-    expect(balancedIn(file)).toEqual([selector])
-    expect(read(file).match(/text-wrap/g)).toHaveLength(2)
+  it(`balance ${selector} once`, () => {
+    expect(balancedRules(read(file))).toEqual([selector])
+    expect(read(file).match(/text-wrap/g)).toHaveLength(1)
   })
 })
 

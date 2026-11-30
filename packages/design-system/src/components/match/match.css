@@ -76,26 +76,18 @@
   /*
    * The two clubs have the size of the text, heavier than the lines around them. Our own club
    * is heavier still, so it stands out in a list of results; a heavier weight and not a colour,
-   * which would say nothing in forced colours.
+   * which would say nothing in forced colours. A club name breaks at a space, so the two clubs
+   * split over two lines about evenly instead of a name being cut off with one word left, as in
+   * "Proefstad / SV".
    */
   .hf-match-clubs {
     font-size: var(--hf-body-font-size);
     font-weight: var(--hf-headline-font-weight);
+    text-wrap: balance;
   }
 
   .hf-match-clubs .hf-match-own {
     font-weight: var(--hf-name-font-weight);
-  }
-
-  /*
-   * A club name breaks at a space, so the two clubs split over two lines about evenly instead of
-   * a name being cut off with one word left, as in "Proefstad / SV". Not Baseline widely
-   * available yet. Without it, the line wraps as a paragraph does.
-   */
-  @supports (text-wrap: balance) {
-    .hf-match-clubs {
-      text-wrap: balance;
-    }
   }
 
   /*

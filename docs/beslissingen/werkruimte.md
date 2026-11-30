@@ -166,6 +166,10 @@
   Kijk dan ook of het `@supports not`-blok met de lichte waarden in `colour.css` nog nodig is (zie _Licht en donker met light-dark()_).
 - **Alternatieven:** `light-dark()` nu vervangen door mediaquery's met `prefers-color-scheme`; dat draait het besluit 'Licht en donker met light-dark()' terug.
   Of de regel pas aanzetten als `light-dark()` doorkomt; dan beschermt hij tot die tijd niets.
+- **Later:** op 30 november 2026 noemt `stylelint-plugin-use-baseline` 1.5.0 `light-dark()` en `text-wrap: balance` 'widely available'.
+  De uitzondering in `colour.css` en elke `@supports (text-wrap: balance)` zijn weg; `text-wrap: balance` staat nu in de gewone regels.
+  Het blok `@supports not` met de lichte waarden in `colour.css` blijft: een browser zonder `light-dark()` houdt zo het lichte thema.
+  De regels over een verbetering die nog niet zover is, en over `willReadFrequently`, blijven gelden.
 
 ## GitHub Actions vastgezet op een commit
 

@@ -814,6 +814,8 @@
   De twee zinnen breken nog niet af, en de links blijven afbreken in rijen van gelijke lengte.
 - **Later:** zie _De knop naar boven heeft de kleuren van links in de footer en een eigen kolom in het raster_.
   Heeft de footer die knop, dan breken de zinnen pas af onder 22,25rem in plaats van 19,5rem, en staan de links in de tweede kolom van drie.
+- **Later:** sinds 30 november 2026 staat `text-wrap: balance` niet meer in `@supports`, want het is 'widely available' (zie _Functies die nog niet zover zijn: `@supports`, of een tijdelijke uitzondering_ in `werkruimte.md`).
+  Ook een browser die het niet kent, krijgt in de footer nu de lijst van `inline-block`-elementen, zonder verdeling over de rijen, en niet meer de flexbox.
 
 ## Artikelen van de redactie staan in de database
 
@@ -1207,6 +1209,9 @@
   Meldt Stylelint de `@supports` dan als overbodig, dan gaat hij weg, zowel bij `.hf-headline` als bij de koppen.
   Een test (`heading-css.test.ts`) leest de CSS en controleert dat de regel er staat, op één plek, binnen die `@supports`.
 - **Alternatieven:** het alleen op de `h`-elementen laten (de koppen van het nieuws, het meest gelezen deel van de site, houden dan het probleem); `text-wrap: pretty` op alle tekst (werkt nog niet in alle browsers, en het is bedoeld voor lange tekst); een eigen regel per component (meer plaatsen om bij te houden).
+- **Later:** sinds 30 november 2026 staat `text-wrap: balance` niet meer in `@supports`, want het is 'widely available' (zie _Functies die nog niet zover zijn: `@supports`, of een tijdelijke uitzondering_ in `werkruimte.md`).
+  De koppen, `.hf-headline` en de andere titels en teksten houden de regel, nu in hun gewone regel of in een eigen regel zonder voorwaarde.
+  `heading-css.test.ts` controleert dat elk van die selectors hem één keer zet.
 
 ## Safari vergroot de tekst niet zelf in liggende stand
 
