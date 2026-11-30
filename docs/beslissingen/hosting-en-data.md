@@ -86,6 +86,7 @@
 - **Alternatieven:** de 1.0-kandidaat nu nemen.
   Dan zitten we straks met een overstap op een versie die nog kan veranderen.
   Renovate stelt de overstap voor zodra 1.0 uit is, in een eigen pull request (zie _Renovate in plaats van Dependabot_).
+- **Later:** sinds 30 november 2026 doet Dependabot dat (zie _Dependabot in plaats van Renovate_ in `werkruimte.md`).
 
 ## Tijden in UTC en tekst in utf8mb4
 
