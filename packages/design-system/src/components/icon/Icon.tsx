@@ -73,9 +73,9 @@ const Bus = ({ lights }: { lights: boolean }) => (
 
 // The drawings share one style: a line of the same width with round ends and round corners, no
 // fill (only the football has filled pentagons), and nothing that reaches the edge of the
-// square they are drawn in. The filled drawing of the sun and the moon is the same paths with
-// a fill. The rays of the sun are lines without an area, so the fill only shows in the disc and
-// the crescent.
+// square they are drawn in. The filled drawing of the sun, the moon, the house and the bus is
+// the same paths with a fill. Lines without an area, such as the rays of the sun, stay lines;
+// the roof of the house has no fill, and the filled bus has no lights.
 const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
   'arrow-down': (
     <>
@@ -147,8 +147,6 @@ const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
       <path d="M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3" />
     </>
   ),
-  // Two links of a chain on the diagonal, from the bottom left to the top right, joined by a
-  // short bar through the middle.
   // A house with a door, and over it a roof that overhangs. The roof is a line also in the
   // filled drawing, and the door stays a notch in it.
   house: (
@@ -157,6 +155,8 @@ const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
       <path d="M2 7.75l6-5 6 5" fill="none" />
     </g>
   ),
+  // Two links of a chain on the diagonal, from the bottom left to the top right, joined by a
+  // short bar through the middle.
   link: (
     <>
       <path d="M6.5 9.5 9.5 6.5" />
