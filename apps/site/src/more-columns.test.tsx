@@ -9,10 +9,13 @@ import type { PlayerSeason } from './player-seasons'
 import { CoachResultsCard } from './CoachResultsCard'
 import { CompetitionTallyCard } from './CompetitionTallyCard'
 import { CountryTallyCard } from './CountryTallyCard'
-import { MatchFlowCard } from './MatchViews'
-import { ClubSummaryCard } from './OpponentViews'
+import { AttendanceCard, MatchFlowCard } from './MatchViews'
+import { ClubPlacesCard, ClubSummaryCard } from './OpponentViews'
 import { PlayerSeasonsCard } from './PlayerSeasonsCard'
 import { RefereesCard } from './RefereesCard'
+import { AllPlayersCard } from './ReportFiguresCards'
+import { SeasonBySeasonCard } from './SeasonBySeasonCard'
+import { reportPlayer } from './test-report-figures'
 
 // The tables with matches played, won, drawn and lost and one more column of figures show won,
 // drawn and lost after the button Toon meer where they have little room (#1761). Every club,
@@ -146,5 +149,70 @@ describe('the button of the card Per seizoen', () => {
     )
 
     expect(screen.getByRole('button', { name: 'Toon meer, kolommen van Per seizoen' })).toBeTruthy()
+  })
+})
+
+describe('the columns of the other tables that hide some (#1782)', () => {
+  const hidden = (container: HTMLElement) =>
+    [...container.querySelectorAll('thead th.hf-more-column')].map((header) => header.textContent?.trim())
+  const button = (name: string) => screen.getByRole('button', { name: `Toon meer, kolommen van ${name}` })
+
+  it('are won, drawn and lost in Seizoen voor seizoen', () => {
+    const { container } = render(
+      <SeasonBySeasonCard
+        choice="all"
+        competitions={['Eredivisie']}
+        current="2026/27"
+        places={[]}
+        seasons={['2026/27']}
+        tallies={new Map([['2026/27', { drawn: 1, goalsAgainst: 1, goalsFor: 2, lost: 1, won: 1 }]])}
+      />,
+    )
+
+    expect(hidden(container)).toEqual(['winst', 'gelijk', 'verlies'])
+    expect(button('Seizoen voor seizoen')).toBeTruthy()
+  })
+
+  it('is the competition in the table of the crowds, only with all competitions', () => {
+    const matches = [{ ...match, attendance: 20000 }]
+    const { container } = render(<AttendanceCard competition="all" matches={matches} season="2001/02" />)
+
+    expect(hidden(container)).toEqual(['Competitie'])
+    expect(button('Toeschouwers')).toBeTruthy()
+    cleanup()
+    render(<AttendanceCard competition="league" matches={matches} season="2001/02" />)
+    expect(screen.queryByRole('button', { name: /^Toon meer/u })).toBeNull()
+  })
+
+  it('are the line-ups, the substitutions and the cards in Alle spelers', () => {
+    const { container } = render(
+      <AllPlayersCard
+        competition="all"
+        competitions={['Eredivisie']}
+        figures={{
+          known: 1,
+          maxMinutes: 90,
+          played: 1,
+          players: [reportPlayer(1, 'Een Proef', { minutes: 90 })],
+          seasonHasReports: true,
+        }}
+        season="2026/27"
+      />,
+    )
+
+    expect(hidden(container)).toEqual(['basis', 'gewisseld', 'ingevallen', 'geel', 'rood'])
+    expect(button('Alle spelers')).toBeTruthy()
+  })
+
+  it('are none in De plek van een club en de onze, where a division may stand on a second line', () => {
+    const { container } = render(
+      <ClubPlacesCard
+        name="Testdorp FC"
+        places={[{ competition: 'Eerste divisie', ours: 3, season: '2009/10', theirs: 4 }]}
+      />,
+    )
+
+    expect(hidden(container)).toEqual([])
+    expect(container.querySelectorAll('td.hf-cell-wraps')).toHaveLength(2)
   })
 })

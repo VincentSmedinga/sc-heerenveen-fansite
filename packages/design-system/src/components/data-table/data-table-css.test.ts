@@ -100,6 +100,10 @@ describe('data-table.css', () => {
     expect(rule).not.toContain('nowrap')
   })
 
+  it('scrolls a table that does not fit in its own block, which keeps hidden words inside it', () => {
+    expect(css).toMatch(/\.hf-table-scroll \{\s*overflow-x: auto;\s*position: relative;\s*\}/u)
+  })
+
   it('draws a sign in red text on a red fill', () => {
     expect(css).toMatch(
       /\.hf-data-table-mark \{[^}]*background-color: var\(--hf-colour-background-missing\);[^}]*color: var\(--hf-colour-text-missing\);/u,

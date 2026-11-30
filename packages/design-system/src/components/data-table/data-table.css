@@ -357,10 +357,12 @@
   /*
    * A table that is wider than its room scrolls sideways in its own block, so the page does not
    * (see TableScroll). The cells keep their space round them, so the ring of a link or a button
-   * in a cell stays inside the block.
+   * in a cell stays inside the block. The block is positioned, so words that are hidden from
+   * the eye stay inside it too and don't widen the page.
    */
   .hf-table-scroll {
     overflow-x: auto;
+    position: relative;
   }
 
   /* A cell that may wrap at its spaces, such as "3 (Eerste divisie)". */

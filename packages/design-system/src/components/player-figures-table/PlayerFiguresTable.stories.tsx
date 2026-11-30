@@ -2,6 +2,7 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { Card } from '../card/Card'
+import { DataTable } from '../data-table/DataTable'
 import { Heading } from '../heading/Heading'
 import { type PlayerFiguresRow, PlayerFiguresTable } from './PlayerFiguresTable'
 
@@ -12,6 +13,7 @@ const meta = preview.meta({
         component: [
           'De cijfers van alle spelers die in de verslagen van de wedstrijden staan, als echte `table`: minuten, basis, gewisseld, ingevallen, doelpunten, assists, geel en rood.',
           'Kies hem voor een lijst van alle spelers van een seizoen; een speler van de bank die niet inviel, staat er ook, met nullen.',
+          'Zet hem in `DataTable.More`: waar weinig ruimte is, wachten basis, gewisseld, ingevallen, geel en rood dan achter "Toon meer".',
           'De pagina geeft het bijschrift en de rijen mee, in de volgorde waarin ze staan: het component sorteert niet.',
           'Hij is gebouwd uit `DataTable`-kolommen uit `tableColumns` en `PlayerName`, in een `Card` onder een kop van niveau 2.',
         ].join('\n'),
@@ -99,7 +101,9 @@ const render = () => (
       <Heading id="alle-spelers-kop" level={2}>
         Alle spelers
       </Heading>
-      <PlayerFiguresTable caption={caption} rows={rows} />
+      <DataTable.More>
+        <PlayerFiguresTable caption={caption} rows={rows} />
+      </DataTable.More>
     </Card>
   </div>
 )

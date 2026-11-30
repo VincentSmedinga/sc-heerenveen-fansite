@@ -558,6 +558,24 @@ export function AttendanceCard({
             ? { sortValue: 0, text: 'Zonder publiek' }
             : { sortValue: attendance, text: formatNumber(attendance) }
 
+  const crowdTable = (
+    <DataTable
+      caption="Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen dit seizoen"
+      // The matches sort on their day, not on the words of the row.
+      columns={[
+        { date: true, name: 'Wedstrijd' },
+        ...(competition === 'all' ? [{ more: true, name: 'Competitie' }] : []),
+        'Aantal',
+      ]}
+      rows={slots.map((slot) => ({
+        cells: [...(competition === 'all' ? [slot.match.competition] : []), cell(slot)],
+        header: `${formatTableDay(slot.match.matchDate)}, ${slot.match.opponent}`,
+        // The days sort by the date, not by the words of the day.
+        sortHeader: slot.match.matchDate,
+      }))}
+    />
+  )
+
   return card(
     <>
       <BarChart
@@ -574,23 +592,12 @@ export function AttendanceCard({
         </Text>
       )}
       <Disclosure summary="Per thuiswedstrijd">
-        <DataTable.More about="kolommen van Toeschouwers">
-          <DataTable
-            caption="Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen dit seizoen"
-            // The matches sort on their day, not on the words of the row.
-            columns={[
-              { date: true, name: 'Wedstrijd' },
-              ...(competition === 'all' ? [{ more: true, name: 'Competitie' }] : []),
-              'Aantal',
-            ]}
-            rows={slots.map((slot) => ({
-              cells: [...(competition === 'all' ? [slot.match.competition] : []), cell(slot)],
-              header: `${formatTableDay(slot.match.matchDate)}, ${slot.match.opponent}`,
-              // The days sort by the date, not by the words of the day.
-              sortHeader: slot.match.matchDate,
-            }))}
-          />
-        </DataTable.More>
+        {/* Only a table of all competitions has a column for the button. */}
+        {competition === 'all' ? (
+          <DataTable.More about="kolommen van Toeschouwers">{crowdTable}</DataTable.More>
+        ) : (
+          crowdTable
+        )}
       </Disclosure>
       <BasedOn known={known} played={played} />
     </>,

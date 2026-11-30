@@ -114,7 +114,11 @@ type DataTableBaseProps = Omit<ComponentPropsWithoutRef<'table'>, 'children'> & 
  * table in the order of `rows`, with plain headers, and in the browser the headers of the
  * columns that can sort become buttons (see SortableDataTable). A click sorts, a second click
  * turns round and a third gives the order of `rows` back. A table that cannot sort, or has
- * `sortable={false}`, is the same plain table as ever and sends no script.
+ * `sortable={false}`, is the same plain table as ever.
+ *
+ * A table that is wider than its room scrolls sideways in its own block (`TableScroll`), which
+ * takes the focus only while there is something to scroll. Where a table does not fit, it hides
+ * columns behind `DataTable.More` first and never gets tighter.
  */
 export const DataTable = ({ legend, ...props }: DataTableProps) => {
   const legendId = useId()
