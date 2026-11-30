@@ -193,17 +193,17 @@ describe('BarChart', () => {
     expect(container.querySelector('.hf-bar-chart-title')?.textContent).toBe('Seizoen')
   })
 
-  it('puts a stroke above the numbers only when the axis asks for marks', () => {
-    const labels = [{ at: 4.5, text: '5' }]
-    const plain = render(<BarChart axis={{ labels }} bars={Array.from({ length: 10 }, () => null)} max={3} />)
+  it('draws every number, its own and those the page picks, as the element that has the stroke', () => {
+    const empty = (length: number) => Array.from({ length }, () => null)
+    const own = render(<BarChart bars={empty(34)} max={3} />)
+    const picked = render(<BarChart axis={{ labels: [{ at: 4.5, text: '5' }] }} bars={empty(10)} max={3} />)
 
-    expect(plain.container.querySelector('.hf-bar-chart-numbers-marked')).toBeNull()
+    for (const { container } of [own, picked]) {
+      const row = container.querySelector('.hf-bar-chart-numbers')!
 
-    const marked = render(
-      <BarChart axis={{ labels, marks: true }} bars={Array.from({ length: 10 }, () => null)} max={3} />,
-    )
-
-    expect(marked.container.querySelector('.hf-bar-chart-numbers-marked')).not.toBeNull()
+      expect(row.children.length).toBeGreaterThan(0)
+      expect([...row.children].filter((child) => !child.classList.contains('hf-bar-chart-number'))).toEqual([])
+    }
   })
 
   it('has no numbers or caption when the axis is false', () => {

@@ -26,11 +26,6 @@ export type BarChartAxis = {
    * as many as fit. `labelOf` is not used then.
    */
   labels?: readonly BarChartAxisLabel[]
-  /**
-   * Whether each number has a short stroke above it, that marks the place it belongs to. Use it
-   * with `labels`, where the numbers are few and apart. The default is no.
-   */
-  marks?: boolean
   /** The caption under the numbers, such as `Speelronde`. */
   title?: string
 }
@@ -64,7 +59,8 @@ export type BarChartBar = {
 export type BarChartProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /**
    * The numbers under the ground: a chart of a place per match, say. `false` has none. Without
-   * it the places are numbered from 1.
+   * it the places are numbered from 1. Each number has a short stroke above it, that marks the
+   * place it belongs to.
    */
   axis?: BarChartAxis | false
   /**
@@ -322,7 +318,7 @@ export const BarChart = ({
         </div>
         {axis && (
           <div className="hf-meta hf-bar-chart-axis">
-            <div className={classNames('hf-bar-chart-numbers', axis.marks === true && 'hf-bar-chart-numbers-marked')}>
+            <div className="hf-bar-chart-numbers">
               {numbers.map((number) => (
                 <span
                   className={classNames('hf-bar-chart-number', number.wide && 'hf-bar-chart-number-wide')}
