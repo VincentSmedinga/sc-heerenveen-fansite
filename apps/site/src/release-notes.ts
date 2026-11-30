@@ -77,4 +77,12 @@ export const releaseNotes: ReleaseNotes = {
     'Nieuws: nieuwe bronnen. De regionale kranten van DPG Media en Mediahuis, De Flevopost, het Nederlands Dagblad en ESPN. Van de Leeuwarder Courant ook het sportnieuws.',
     'Over ons: zo zet je de site op het beginscherm van je telefoon.',
   ],
+  '0.8.0': [
+    'Op de pagina van een wedstrijd: de ruststand en de naam van elke speler op het veld. Live meegekeken? De eindstand verschijnt vanzelf.',
+    'Spelers: wie er nieuw is en wie wegging. Per speler zijn minuten per seizoen en zijn wedstrijden tegen ons.',
+    'Cijfers: duidelijker wat elk getal telt, ook in de Eerste divisie. Ontbreken er gegevens? Dan staat dat erbij.',
+    'Past een tabel niet op je scherm? Met Toon meer zie je de andere kolommen.',
+    'Wedstrijden: 2006/07 en 2007/08 zijn aangevuld, en de nacompetitie van 1993 staat erbij.',
+    'Nieuws: nieuwe bron L1 Nieuws. Een verhaal uit meer kranten van Mediahuis zie je nog maar één keer.',
+  ],
 }
