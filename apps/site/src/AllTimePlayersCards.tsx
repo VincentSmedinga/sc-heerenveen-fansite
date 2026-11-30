@@ -35,7 +35,7 @@ import {
   type YearsPlace,
 } from './all-time-players'
 import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
-import { DataLine } from './DataLine'
+import { DataLine, missingData } from './DataLine'
 import { formatTableDay } from './match-format'
 import { scorersCoverage } from './matches'
 import { imageCredit } from './MatchViews'
@@ -97,12 +97,7 @@ export function AllTimeScorersCard({
       >
         <TopScorersTable caption={caption('Doelpuntenmakers')} rows={[...top, ...more]} showYears />
       </ShowAll>
-      <DataLine
-        limits={[
-          known < played &&
-            `de doelpuntenmakers van ${formatNumber(known)} van de ${formatNumber(played)} gespeelde wedstrijden`,
-        ]}
-      />
+      <DataLine missing={[missingData(known, played, 'de doelpuntenmakers')]} />
     </Card>
   )
 }

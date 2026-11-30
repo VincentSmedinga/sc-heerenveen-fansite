@@ -549,7 +549,7 @@ Is een van de twee seizoenen `bijna`, dan zegt de laatste regel dat een naam er 
 Zolang de kaart er staat, noemt de bronvermelding ook de pagina's van de selectie van het seizoen ervoor, en Wikidata als die daaruit komt.
 Kan dat seizoen niet worden gelezen, dan valt alleen deze kaart weg en logt de site de fout.
 De zijkolom begint met de zachte kaart "In het kort" (`SquadSummaryCard` in `src/SquadSummaryCard.tsx`, de cijfers uit `getSquadSummary` in `src/squad-summary.ts`): het aantal spelers van de kaart Selectie, het aantal landen en, alleen in het lopende seizoen, de gemiddelde, jongste en oudste leeftijd (`ageOf`, alleen bij minstens drie kwart van de spelers).
-Mist er iets, dan staat er onder de regels "X van de Y spelers" (zie `DataLine`); kent de pagina de selectie niet, dan is er geen kaart, en een geboortedatum verlaat de server niet.
+Missen we van een speler de leeftijd of het land, dan zegt een zin onder de regels van hoeveel spelers (zie `DataLine`); kent de pagina de selectie niet, dan is er geen kaart, en een geboortedatum verlaat de server niet.
 Daaronder staat de kaart "Uitblinker", wit met het watermerk en de kop in de kleur van het spel (`SeasonUitblinkerCard`, wat erop staat leest `readSeasonUitblinker` in `src/fans/season-uitblinker.ts`, #1647).
 Een voorbij seizoen toont de Uitblinker van het jaar, met de bronregel als het cijfer van de Fansite komt, en de link "Uitblinker van het jaar".
 Het lopende seizoen toont de Uitblinker van de laatste wedstrijd met een uitslag, met het aantal fans, en zolang het venster open is de link "Geef cijfers".
@@ -590,7 +590,7 @@ De pagina van een club heeft er een korte vorm van, de eerste vijf plaatsen (`to
   Naast het getal staat dezelfde balk als in de stand (`bar.css` in het designsysteem): de lengte is het aandeel van de doelpunten van de topscorer, die de balk vult.
   Direct onder de kop, boven de tabel, staat hoeveel spelers er scoorden, zoals "11 spelers hebben gescoord": dezelfde plek en stijl als bij de nul gehouden.
   Het oude anker `#topscorers` blijft werken: het is een oud anker (`aliases`) op de kop.
-  Mist van een gespeelde wedstrijd met een doelpunt van ons de doelpuntenmakers, dan staat onder de tabel "De doelpuntenmakers van 9 van de 11 gespeelde wedstrijden".
+  Mist van een gespeelde wedstrijd met een doelpunt van ons de doelpuntenmakers, dan staat onder de tabel "Van 2 van de 11 wedstrijden kennen we de doelpuntenmakers niet."
   De kop van de doelpunten is het pictogram van de doelpunten, met het woord erbij onder de tabel.
   Zonder doelpunten staat er een zin in plaats van een tabel.
 
@@ -624,12 +624,12 @@ De delen zijn:
 
 De cijfers van de strafschoppen en de eigen doelpunten blijven staan, ook als ze 0 zijn.
 Zonder doelpunt in een gespeelde wedstrijd is de kaart één zin zonder delen en zonder knop voor een afbeelding.
-De kaart telt de gespeelde wedstrijden waarvan de doelpunten bekend zijn, zoals Doelpunten per kwartier, en zegt onderaan hoeveel wedstrijden ze telt, in dezelfde vorm als de andere kaarten.
+De kaart telt de gespeelde wedstrijden waarvan de doelpunten bekend zijn, zoals Doelpunten per kwartier, en zegt onderaan van hoeveel wedstrijden we ze niet kennen, in dezelfde vorm als de andere kaarten.
 Een speler wordt herkend zoals in de lijst van doelpuntenmakers.
 De balk "Op deze pagina:" van `/spelers/cijfers` heeft drie links, naar Doelpuntenmakers, Doelpunten per linie en Bijzondere doelpunten (`playerFiguresShortcuts` in `src/statisticsShortcuts.ts`, `app/@shortcuts/spelers/cijfers`), en vijf bij een seizoen met verslagen (zie hieronder).
 De kaarten Alle spelers, Assists en Minuten (`AllPlayersCard` en `RankingCard` in `src/ReportFiguresCards.tsx`, #832) staan er alleen bij een seizoen met minstens één verslag dat `klaar` is: Alle spelers in de hoofdkolom onder Doelpuntenmakers, Assists en Minuten bovenaan de zijkolom.
 De tabel Alle spelers heeft de kolommen minuten, basis, gewisseld, ingevallen, doelpunten, assists, geel en rood, in die volgorde.
-Ze lezen alleen de verslagen (`getSeasonReportFigures` in `src/season-report-figures.ts`, vijf minuten bewaard per seizoen en keuze, met `readPlayerReportStats` van `@fansite/db/match-reports`), volgen de schakelaar, en zeggen onder de kaart op hoeveel van de gespeelde wedstrijden ze rusten, met "Bron: eigen administratie".
+Ze lezen alleen de verslagen (`getSeasonReportFigures` in `src/season-report-figures.ts`, vijf minuten bewaard per seizoen en keuze, met `readPlayerReportStats` van `@fansite/db/match-reports`), volgen de schakelaar, en zeggen onder de kaart van hoeveel gespeelde wedstrijden ze geen verslag hebben, met "Bron: eigen administratie".
 `src/report-figures.ts` zet de cijfers in volgorde: de top 5 met gedeelde plekken (`rankedPlaces`) en de rijen van de tabel op minuten en dan naam (`figureRows`).
 Slaat de redactie een verslag als `klaar` op, dan bewaart `saveReport` elke speler wiens doelpunten in de verslagen afwijken van de tabel van Wikipedia als een rij in `player_stat_differences` (`compareReportGoals`, #974).
 De redactie beslist erover op `/beheer/spelers/kwaliteit/spelerscijfers/<seizoen>` (zie _De kwaliteit van de gegevens_).
@@ -724,12 +724,13 @@ Ze heeft acht delen:
   Het eerste jaar blijft altijd.
   De schaal opzij is die van Cijfers.
   Eronder staan twee zinnen, "Gemiddeld … toeschouwers per thuiswedstrijd" en "Het meest: …, in het seizoen …".
+  Missen we een aantal, dan zegt de laatste regel van hoeveel thuiswedstrijden; zonder gat staat er niets.
   De tabel met het aantal per wedstrijd staat in een uitklapper, zoals op Cijfers; de grafiek is verborgen voor een schermlezer, die de zinnen en de tabel krijgt.
   De telling is die van Cijfers (`attendanceOf` in `src/matches.ts`, nu ook voor `PublicClubMatch`): alleen gespeelde thuiswedstrijden, een onbekend aantal is een lege plek, nul toeschouwers een stompje, en het gemiddelde en het hoogste tellen alleen aantallen boven nul.
   De kaart volgt de schakelaar; zonder een bekend aantal bij een thuiswedstrijd is er geen kaart en geen zin, en dan ook geen link in de balk.
   `listClubMatches` geeft daarvoor `attendance` mee.
 - De kaart "Doelpuntenmakers tegen …" op het zachte vlak, met de afbeeldingsknop, onder "Uitslagen geteld" en boven het stadion (`ClubTopScorersCard` in `src/OpponentViews.tsx`).
-  Hij toont de top 5 van de spelers van sc Heerenveen die tegen de club scoorden, met de regel "De top 5 van 12 spelers die scoorden" (of "3 spelers hebben gescoord" als niemand wegvalt), de tabel `TopScorersTable` (spelers met evenveel doelpunten delen een rij) en, bij onvolledige gegevens, "De doelpuntenmakers van X van de Y gespeelde wedstrijden".
+  Hij toont de top 5 van de spelers van sc Heerenveen die tegen de club scoorden, met de regel "De top 5 van 12 spelers die scoorden" (of "3 spelers hebben gescoord" als niemand wegvalt), de tabel `TopScorersTable` (spelers met evenveel doelpunten delen een rij) en, bij onvolledige gegevens, "Van X van de Y wedstrijden kennen we de doelpuntenmakers niet."
   Het is dezelfde telling en dezelfde weergave als de kaart op Spelers: `TopScorers` in `src/MatchViews.tsx` krijgt de teksten die verschillen (het bijschrift met `scope`, in plaats van `season`, de zin zonder doelpuntenmakers met `empty`, en met `topOnly` alleen de eerste vijf plaatsen, ook zonder link naar Spelers) en de hulpfuncties in `src/matches.ts` nemen elk type wedstrijd dat een `ScoredMatch` past, dus ook die van een club.
   De kaart is er alleen als we minstens 5 gespeelde wedstrijden met een uitslag tegen de club hebben, in alle competities samen (`hasClubScorers` en `clubScorersMinimum` in `src/opponents.ts`), ongeacht de schakelaar.
   Bij minder dan 5 is hij er niet, zonder zin die zegt waarom.

@@ -190,7 +190,7 @@ describe('the page /wedstrijden/cijfers', () => {
 
       expectInOrder(section(html, 'thuis-en-uit'), ['</h3>', '<table'])
       expectInOrder(section(html, 'doelpunten-per-kwartier'), ['</h3>', '<table'])
-      expectInOrder(section(html, 'uitersten'), ['</h3>', '<dl', 'Vroegste en laatste doelpunt: '])
+      expectInOrder(section(html, 'uitersten'), ['</h3>', '<dl', 'het vroegste en laatste doelpunt niet.'])
     })
 
     it('has the sentence about extra time right after the count', async () => {
@@ -754,13 +754,13 @@ describe('the page /wedstrijden/cijfers', () => {
     it('says on how many matches it is based, and the same with one match', async () => {
       withSeason(season)
 
-      expect(section(await render(eredivisie), 'reeksen')).not.toContain('Alle 6 gespeelde wedstrijden')
+      expect(section(await render(eredivisie), 'reeksen')).not.toContain(' kennen we ')
 
       withSeason(season.slice(0, 1))
 
       const card = section(await render(eredivisie), 'reeksen')
 
-      expect(card).not.toContain('1 gespeelde wedstrijd')
+      expect(card).not.toContain(' kennen we ')
       expect(card).not.toContain('alle 1')
     })
 
@@ -768,7 +768,7 @@ describe('the page /wedstrijden/cijfers', () => {
       const card = section(await render(eredivisie), 'reeksen')
 
       expect(card.match(/<div class="hf-match"/g)).toHaveLength(3)
-      expect(card).not.toContain('Alle 3 gespeelde wedstrijden')
+      expect(card).not.toContain(' kennen we ')
     })
 
     it('shows one line, one letter and the table for one played match', async () => {
@@ -792,7 +792,7 @@ describe('the page /wedstrijden/cijfers', () => {
       expect(card).toContain('We hebben nog geen uitslagen van dit seizoen.')
       expect(card).not.toContain('<table')
       expect(card).not.toContain('hf-short-line')
-      expect(card).not.toContain('gespeelde wedstrijd')
+      expect(card).not.toContain(' kennen we ')
       expect(card).not.toContain('hf-card-shareable')
     })
 
@@ -868,7 +868,7 @@ describe('the page /wedstrijden/cijfers', () => {
     })
 
     it('says on how many matches it is based on', async () => {
-      expect(section(await render(eredivisie), 'thuis-en-uit')).not.toContain('Alle 3 gespeelde wedstrijden')
+      expect(section(await render(eredivisie), 'thuis-en-uit')).not.toContain(' kennen we ')
     })
 
     it('shows a dash for an average and a 0 for a count on a side with no match yet, and says one match in the singular', async () => {
@@ -891,7 +891,7 @@ describe('the page /wedstrijden/cijfers', () => {
         ['Doelpuntengemiddelde', '3,00', '–'],
         ['Zonder tegendoelpunt', '0', '0'],
       ])
-      expect(card).not.toContain('1 gespeelde wedstrijd')
+      expect(card).not.toContain(' kennen we ')
     })
 
     it('says so in a sentence, with no table, when no match is played', async () => {
@@ -901,7 +901,7 @@ describe('the page /wedstrijden/cijfers', () => {
 
       expect(card).toContain('We hebben nog geen uitslagen van dit seizoen.')
       expect(card).not.toContain('<table')
-      expect(card).not.toContain('gespeelde wedstrijd')
+      expect(card).not.toContain(' kennen we ')
     })
 
     it('is gone, with no card, when the database can not be read', async () => {
@@ -968,7 +968,9 @@ describe('the page /wedstrijden/cijfers', () => {
     })
 
     it('says how many of the played matches the count is based on', async () => {
-      expect(section(await render(), 'doelpunten-per-kwartier')).toContain('2 van de 4 gespeelde wedstrijden')
+      expect(section(await render(), 'doelpunten-per-kwartier')).toContain(
+        'Van 2 van de 4 wedstrijden kennen we de minuten van de doelpunten niet.',
+      )
     })
 
     it('says that extra time is left out when a match in the count went to extra time', async () => {
@@ -987,7 +989,7 @@ describe('the page /wedstrijden/cijfers', () => {
 
       expect(card).toContain('<p>Na de 80e minuut: 0 voor, 1 tegen. In blessuretijd: 1 voor, 1 tegen.</p>')
       expect(card.indexOf('</table>')).toBeLessThan(card.indexOf('Na de 80e minuut'))
-      expect(card.indexOf('In blessuretijd')).toBeLessThan(card.indexOf('gespeelde wedstrijd'))
+      expect(card.indexOf('In blessuretijd')).toBeLessThan(card.indexOf('kennen we'))
     })
 
     it('follows the switch: the cup goals count for all the matches and not for the Eredivisie', async () => {
@@ -1035,11 +1037,11 @@ describe('the page /wedstrijden/cijfers', () => {
     it('says all the matches when every played match has its goals, and one match in the singular', async () => {
       vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: goalMatches })
 
-      expect(section(await render(), 'doelpunten-per-kwartier')).not.toContain('Alle 2 gespeelde wedstrijden')
+      expect(section(await render(), 'doelpunten-per-kwartier')).not.toContain(' kennen we ')
 
       vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: goalMatches.slice(0, 1) })
 
-      expect(section(await render(), 'doelpunten-per-kwartier')).not.toContain('1 gespeelde wedstrijd')
+      expect(section(await render(), 'doelpunten-per-kwartier')).not.toContain(' kennen we ')
     })
 
     it('says so in a sentence, with no chart or table, when there is no goal with a minute', async () => {
@@ -1171,7 +1173,9 @@ describe('the page /wedstrijden/cijfers', () => {
     })
 
     it('says how many of the played league matches it is based on, and the cup does not count', async () => {
-      expect(section(await render(), 'hoe-de-wedstrijden-verlopen')).toContain('2 van de 3 gespeelde wedstrijden')
+      expect(section(await render(), 'hoe-de-wedstrijden-verlopen')).toContain(
+        'Van 1 van de 3 wedstrijden kennen we de doelpunten niet.',
+      )
     })
 
     it('shows one match as one row with numbers in each table, and says it in the singular', async () => {
@@ -1190,7 +1194,7 @@ describe('the page /wedstrijden/cijfers', () => {
         ['Gelijk', '0', '0', '0', '0', '0'],
         ['Achter', '0', '0', '0', '0', '0'],
       ])
-      expect(section(await render(), 'hoe-de-wedstrijden-verlopen')).not.toContain('1 gespeelde wedstrijd')
+      expect(section(await render(), 'hoe-de-wedstrijden-verlopen')).not.toContain(' kennen we ')
     })
 
     it('says that the first goal is unknown for a match where both clubs scored in the same minute', async () => {
@@ -1206,7 +1210,7 @@ describe('the page /wedstrijden/cijfers', () => {
       const card = section(await render(), 'hoe-de-wedstrijden-verlopen')
 
       expect(card).toMatch(
-        /Alleen de Eredivisie, eerste doelpunt onbekend bij 1 wedstrijd, \d+ van de \d+ gespeelde wedstrijden/,
+        /Alleen de Eredivisie\. Van \d+ van de \d+ wedstrijden kennen we de doelpunten niet\. Van 1 wedstrijd kennen we het eerste doelpunt niet\./,
       )
       expect(tableRows((await tables())[0] ?? '')).toEqual([
         ['Wij scoren eerst', '1', '1', '0', '0', '3'],
@@ -1228,7 +1232,7 @@ describe('the page /wedstrijden/cijfers', () => {
 
       expect(card).toContain('We hebben nog geen doelpunten met een minuut van dit seizoen. Kijk straks nog eens.')
       expect(card).not.toContain('<table')
-      expect(card).not.toContain('gespeelde wedstrijd')
+      expect(card).not.toContain(' kennen we ')
     })
 
     it('says so in a sentence for a season without matches, and has no button for an image', async () => {
@@ -1345,7 +1349,9 @@ describe('the page /wedstrijden/cijfers', () => {
     it('says what it is based on: every played match for the score, and the matches with goals for the two goals', async () => {
       const card = section(await render(eredivisie), 'uitersten')
 
-      expect(card).toContain('<p class="hf-meta">Vroegste en laatste doelpunt: 2 van de 3 gespeelde wedstrijden</p>')
+      expect(card).toContain(
+        '<p class="hf-meta">Van 1 van de 3 wedstrijden kennen we het vroegste en laatste doelpunt niet.</p>',
+      )
     })
 
     it('says one line when every played match has its goals, and one match in the singular', async () => {
@@ -1355,14 +1361,14 @@ describe('the page /wedstrijden/cijfers', () => {
 
       const all = section(await render(eredivisie), 'uitersten')
 
-      expect(all).not.toContain('Alle 2 gespeelde wedstrijden')
+      expect(all).not.toContain(' kennen we ')
       expect(all).not.toContain('Het vroegste en het laatste doelpunt')
 
       vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: withGoals.slice(0, 1) })
 
       const one = section(await render(eredivisie), 'uitersten')
 
-      expect(one).not.toContain('1 gespeelde wedstrijd')
+      expect(one).not.toContain(' kennen we ')
       expect(lines(one)).toHaveLength(4)
       expect(lines(one).join(' ')).not.toContain('nederlaag')
     })
@@ -1380,7 +1386,7 @@ describe('the page /wedstrijden/cijfers', () => {
         expect.stringContaining('Meeste doelpunten'),
       ])
       expect(card).not.toContain('Het vroegste en het laatste doelpunt')
-      expect(card).not.toContain('Alle 3 gespeelde wedstrijden')
+      expect(card).not.toContain(' kennen we ')
     })
 
     it('says so in a sentence, with no list, when there is no played match of the Eredivisie', async () => {
@@ -1393,7 +1399,7 @@ describe('the page /wedstrijden/cijfers', () => {
 
       expect(card).toContain('We hebben nog geen uitslagen van dit seizoen.')
       expect(card).not.toContain('<ul')
-      expect(card).not.toContain('gespeelde wedstrijd')
+      expect(card).not.toContain(' kennen we ')
       expect(card).not.toContain('hf-card-shareable')
     })
 
@@ -1480,7 +1486,7 @@ describe('the page /wedstrijden/cijfers', () => {
       expect(html).toContain(
         '<span aria-hidden="true">Gelijk 1×</span><span class="hf-visually-hidden">Gelijk, 1 keer</span>',
       )
-      expect(html).not.toContain('Alle 4 gespeelde wedstrijden')
+      expect(html).not.toContain(' kennen we ')
     })
 
     it('has one chart, no table of competitions and no sentence about the goals', async () => {
@@ -1703,7 +1709,7 @@ describe('the choice between all the matches and the Eredivisie on /wedstrijden/
     expect(section(html, 'reeksen')).toContain(
       'De reeksen van sc Heerenveen in de Eredivisie en de KNVB Beker dit seizoen',
     )
-    expect(section(html, 'thuis-en-uit')).not.toContain('Alle 4 gespeelde wedstrijden')
+    expect(section(html, 'thuis-en-uit')).not.toContain(' kennen we ')
     expect(section(html, 'de-nul-gehouden')).toContain('SV Proefdorp')
   })
 
@@ -1712,7 +1718,7 @@ describe('the choice between all the matches and the Eredivisie on /wedstrijden/
 
     expect(section(html, 'reeksen')).not.toContain('SV Proefdorp')
     expect(section(html, 'reeksen')).toContain('De reeksen van sc Heerenveen in de Eredivisie dit seizoen')
-    expect(section(html, 'thuis-en-uit')).not.toContain('Alle 3 gespeelde wedstrijden')
+    expect(section(html, 'thuis-en-uit')).not.toContain(' kennen we ')
     expect(section(html, 'de-nul-gehouden')).not.toContain('SV Proefdorp')
     expect(section(html, 'de-nul-gehouden')).toContain('1 keer de nul gehouden in 3 wedstrijden')
   })
@@ -1742,7 +1748,7 @@ describe('the choice between all the matches and the Eredivisie on /wedstrijden/
     for (const id of ['verloop-van-het-seizoen', 'hoe-de-wedstrijden-verlopen']) {
       expect(card(all, id), id).toBe(card(league, id))
       expect(card(all, id), id).not.toContain('SV Proefdorp')
-      expect(card(all, id), id).toMatch(/<p class="hf-meta">Alleen de Eredivisie(?:, [^<]*)?<\/p>$/)
+      expect(card(all, id), id).toMatch(/<p class="hf-meta">Alleen de Eredivisie(?:\. Van [^<]*)?<\/p>$/)
       expect(card(all, id), id).toContain('>Eredivisie</span>')
     }
   })
@@ -1774,8 +1780,8 @@ describe('the choice between all the matches and the Eredivisie on /wedstrijden/
     const all = section(await render(), 'uitslagen-geteld')
     const league = section(await render(eredivisie), 'uitslagen-geteld')
 
-    expect(all).not.toContain('Alle 4 gespeelde wedstrijden')
-    expect(league).not.toContain('Alle 3 gespeelde wedstrijden')
+    expect(all).not.toContain(' kennen we ')
+    expect(league).not.toContain(' kennen we ')
   })
 
   it('shows the points of home and away only when every counted match is a league match', async () => {
@@ -1900,7 +1906,8 @@ describe('the card Toeschouwers', () => {
       '<p>Gemiddeld 24.015 toeschouwers per thuiswedstrijd. Het meest: 26.022, tegen Proefclub 2 op 2 augustus 2026.</p>',
     )
     expect(html).toContain('Het meest: 26.022, tegen Proefclub 2 op 2 augustus 2026')
-    expect(html).toContain('3 van de 5 gespeelde wedstrijden')
+    // A match without an audience has a number, 0, so only one of the five is unknown.
+    expect(html).toContain('Van 1 van de 5 thuiswedstrijden kennen we het aantal toeschouwers niet.')
     expect(html).toContain('>Zonder publiek<')
     expect(html).toContain('>Niet bekend<')
     expect(html).toContain('>26.022<')
@@ -1919,7 +1926,7 @@ describe('the card Toeschouwers', () => {
     expect(html.indexOf('<table')).toBeLessThan(html.indexOf('</details>'))
     expect(html.indexOf('Gemiddeld')).toBeLessThan(fold)
     expect(html.indexOf('Het meest')).toBeLessThan(fold)
-    expect(html).not.toContain('gespeelde wedstrijd')
+    expect(html).not.toContain(' kennen we ')
   })
 
   it('writes at most three numbers at the side in Dutch, in equal steps up to the top of the scale', async () => {
@@ -2028,7 +2035,7 @@ describe('the card Formaties', () => {
     expect(headings.slice(-3)).toEqual(['2 rondom-de-wedstrijd', '3 toeschouwers', '3 formaties'])
     expect(html).toContain('<h3 class="hf-heading-3 hf-heading-anchored" id="formaties">')
     expect(html).toContain('>1–0–1<')
-    expect(html).toContain('2 van de 4 gespeelde wedstrijden')
+    expect(html).toContain('Van 2 van de 4 wedstrijden kennen we de formatie niet.')
   })
 
   it('follows the choice of competition, and is left out when the choice has no formation', async () => {
@@ -2088,7 +2095,9 @@ describe('the card Scheidsrechters', () => {
   it('says how many of the played matches it counts', async () => {
     withReferees(['Jan Voorbeeld'])
 
-    expect(section(await render(), 'scheidsrechters')).toContain(`1 van de ${played.length} gespeelde`)
+    expect(section(await render(), 'scheidsrechters')).toContain(
+      `Van ${played.length - 1} van de ${played.length} wedstrijden kennen we de scheidsrechter niet.`,
+    )
   })
 })
 

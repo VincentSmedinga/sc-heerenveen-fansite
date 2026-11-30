@@ -46,7 +46,7 @@ export function SquadChangesCard({ changes }: { changes: SquadChanges }) {
         ))}
       </CardColumns>
       <DataLine
-        limits={[
+        missing={[
           changes.incomplete.length > 0 &&
             `Van ${changes.incomplete.join(' en ')} missen we waarschijnlijk een paar spelers, ` +
               'dus een naam kan hier ten onrechte staan.',

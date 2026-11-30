@@ -69,6 +69,7 @@ beforeEach(() => {
     ages: { average: 24.3, oldest: 34, youngest: 17 },
     countries: 3,
     players: 5,
+    unknown: { ages: 0, countries: 0 },
   })
   vi.mocked(getMatchData).mockResolvedValue(matchData)
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27'])

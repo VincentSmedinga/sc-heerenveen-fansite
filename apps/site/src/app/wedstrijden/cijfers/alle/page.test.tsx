@@ -162,7 +162,7 @@ describe('the page /wedstrijden/cijfers/alle', () => {
     expect(records).toContain('1 sep 2001')
     expect(records).toContain('Langste reeks zonder nederlaag')
     expect(records).toContain('Langste reeks zonder zege')
-    expect(records).not.toContain('Alle 5 gespeelde wedstrijden')
+    expect(records).not.toContain(' kennen we ')
     // One description list, also for the lines with text, and no list of items.
     expect(records.match(/<dl /g)).toHaveLength(1)
     expect(records).toContain('<dt class="hf-meta">Langste reeks zonder nederlaag</dt><dd><p>')

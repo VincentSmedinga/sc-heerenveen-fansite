@@ -1,22 +1,51 @@
 import { Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
+/** A part of the line, or nothing when the card has no such limit. */
+type Part = false | null | string | undefined
+
+const present = (parts: readonly Part[]) =>
+  parts.filter((part): part is string => typeof part === 'string' && part !== '')
+
+/** What a card counts, in the singular and the plural. */
+export type Counted = { many: string; one: string }
+
 /**
  * What limits the data of a card, as one short line at the end of the card, after the content
- * and the legend and before the link to more and the credit: "Alleen de Eredivisie, 13 van de
- * 14 gespeelde wedstrijden". Complete data are the default and say nothing, so without a limit
- * it shows nothing. Every limit of a card goes in this one line.
+ * and the legend and before the link to more and the credit. `limits` say what the card counts,
+ * such as "alleen de Eredivisie" or "sinds 1990/91". `missing` are whole sentences about what
+ * we don't know (see `missingData`), which follow after a full stop: "Alleen de Eredivisie. Van
+ * 1 van de 14 wedstrijden kennen we de doelpunten niet." Complete data are the default and say
+ * nothing, so without a part it shows nothing. Every limit of a card goes in this one line.
  */
-export function DataLine({ limits }: { limits: readonly (false | null | string | undefined)[] }) {
-  const words = limits.filter((limit): limit is string => typeof limit === 'string' && limit !== '')
+export function DataLine({ limits = [], missing = [] }: { limits?: readonly Part[]; missing?: readonly Part[] }) {
+  const words = present(limits).join(', ')
+  const sentences = present(missing)
+  const first =
+    words === '' ? [] : [`${words.charAt(0).toUpperCase()}${words.slice(1)}${sentences.length > 0 ? '.' : ''}`]
+  const line = [...first, ...sentences].join(' ')
 
-  if (words.length === 0) return null
-
-  const line = words.join(', ')
-
-  return <Text appearance="meta">{`${line.charAt(0).toUpperCase()}${line.slice(1)}`}</Text>
+  return line === '' ? null : <Text appearance="meta">{line}</Text>
 }
 
-/** The limit of a card that counts `known` of the `played` matches, or nothing for all. */
-export const incompleteMatches = (known: number, played: number) =>
-  known === played ? undefined : `${formatNumber(known)} van de ${formatNumber(played)} gespeelde wedstrijden`
+export const counted = {
+  goals: { many: 'doelpunten', one: 'doelpunt' },
+  homeMatches: { many: 'thuiswedstrijden', one: 'thuiswedstrijd' },
+  matches: { many: 'wedstrijden', one: 'wedstrijd' },
+  players: { many: 'spelers', one: 'speler' },
+} as const satisfies Record<string, Counted>
+
+/**
+ * The sentence that says what we don't know: "Van 92 van de 1.200 wedstrijden kennen we de
+ * minuten van de doelpunten niet." for the `total` of which we know `what` for `known`. Nothing
+ * when we know it for all of them.
+ */
+export function missingData(known: number, total: number, what: string, noun: Counted = counted.matches) {
+  const missing = total - known
+
+  if (missing <= 0) return undefined
+
+  const which = total === 1 ? `de ${noun.one}` : `${formatNumber(missing)} van de ${formatNumber(total)} ${noun.many}`
+
+  return `Van ${which} kennen we ${what} niet.`
+}

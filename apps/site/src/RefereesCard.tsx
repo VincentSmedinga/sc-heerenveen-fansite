@@ -1,7 +1,7 @@
 import { Card, DataTable, Heading, tableColumns, tableLegend, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
-import { DataLine, incompleteMatches } from './DataLine'
+import { DataLine, missingData } from './DataLine'
 import { refereesCard } from './matchShortcuts'
 import { textSortName } from './player-name'
 import { pointsPerMatchOf, type RefereeRow } from './referees'
@@ -22,7 +22,7 @@ const legend = tableLegend(figureColumns)
  * most points per match first, with the matches and how many sc Heerenveen won, drew and lost
  * under him, in the same columns as Seizoen voor seizoen, plus the points per match (P). The
  * name is text: a referee has no page of his own (a link to his matches comes with #1227). A
- * line under the table says how many of the played matches have a referee in our data, and,
+ * line under the table says of how many played matches we don't know the referee, and,
  * for all seasons (`top`), that the table is the top of all `referees`. Without a match that
  * has a referee there is no card (#1214).
  */
@@ -71,7 +71,7 @@ export function RefereesCard({
       {top && (
         <Text appearance="meta">{`${formatNumber(referees)} scheidsrechters, de top 5 op punten per wedstrijd.`}</Text>
       )}
-      <DataLine limits={[incompleteMatches(known, played)]} />
+      <DataLine missing={[missingData(known, played, 'de scheidsrechter')]} />
     </Card>
   )
 }

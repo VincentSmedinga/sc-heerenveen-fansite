@@ -30,11 +30,9 @@ describe('FormationsCard', () => {
 
   it('says how many of the played matches it counts', () => {
     expect(renderToStaticMarkup(<FormationsCard known={12} played={14} rows={rows} />)).toContain(
-      '12 van de 14 gespeelde wedstrijden',
+      'Van 2 van de 14 wedstrijden kennen we de formatie niet.',
     )
-    expect(renderToStaticMarkup(<FormationsCard known={13} played={13} rows={rows} />)).not.toContain(
-      'gespeelde wedstrijden',
-    )
+    expect(renderToStaticMarkup(<FormationsCard known={13} played={13} rows={rows} />)).not.toContain('kennen we')
   })
 
   it('explains the two short columns', () => {

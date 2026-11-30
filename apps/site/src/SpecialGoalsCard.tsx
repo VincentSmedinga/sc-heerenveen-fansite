@@ -67,7 +67,7 @@ export function SpecialGoalsCard({
               </Text>
             </DescriptionList.Item>
           </DescriptionList>
-          <BasedOn known={known} played={played} />
+          <BasedOn known={known} played={played} what="de doelpunten" />
         </>
       ) : (
         <Text>We hebben nog geen doelpunten van dit seizoen. Kijk straks nog eens.</Text>

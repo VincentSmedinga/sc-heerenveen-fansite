@@ -3,18 +3,19 @@ import { formatNumber } from '@fansite/design-system/number'
 
 import type { SquadSummary } from './squad-summary'
 
-import { DataLine } from './DataLine'
+import { counted, DataLine, missingData } from './DataLine'
 
 /**
  * The card "In het kort" on the page Spelers: how many players the card Selectie
  * shows, the average age, the youngest and the oldest, and the number of countries, as lines
  * with the name on the left and the figure on the right. It is a soft card at the top of the
  * side column. The lines with an age are there only in the current season and only when enough
- * players have an age; under the lines, one sentence says how many players the figures rest on
- * when some are missing. Only the worked-out figures come in: never a date of birth.
+ * players have an age; under the lines, a sentence says of how many players we miss the age or
+ * the country, when some are missing. Only the worked-out figures come in: never a date of
+ * birth.
  */
 export function SquadSummaryCard({ summary }: { summary: SquadSummary }) {
-  const { ages, basis, countries } = summary
+  const { ages, countries, players, unknown } = summary
 
   return (
     <Card aria-labelledby="in-het-kort" surface="soft">
@@ -32,7 +33,12 @@ export function SquadSummaryCard({ summary }: { summary: SquadSummary }) {
         )}
         {countries === undefined ? null : <DescriptionList.Item term="Landen">{countries}</DescriptionList.Item>}
       </DescriptionList>
-      {basis === undefined ? null : <DataLine limits={[`${basis.known} van de ${basis.total} spelers`]} />}
+      <DataLine
+        missing={[
+          missingData(players - unknown.ages, players, 'de leeftijd', counted.players),
+          missingData(players - unknown.countries, players, 'het land', counted.players),
+        ]}
+      />
     </Card>
   )
 }

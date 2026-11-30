@@ -32,7 +32,7 @@ import {
 import { formatNumber } from '@fansite/design-system/number'
 
 import { type CompetitionChoice, competitionWords } from './competition'
-import { DataLine } from './DataLine'
+import { counted, DataLine, missingData } from './DataLine'
 import { creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
 import { type MatchPage, matchPageKey, pageProps } from './match-pages'
 import { shootOutOf } from './match-result'
@@ -383,13 +383,17 @@ export function ClubAttendanceCard({
           crowdTable
         )}
       </Disclosure>
-      <Text appearance="meta">
-        {known === slots.length
-          ? known === 1
-            ? '1 thuiswedstrijd'
-            : `Alle ${known} thuiswedstrijden`
-          : `${known} van de ${slots.length} thuiswedstrijden`}
-      </Text>
+      <DataLine
+        missing={[
+          // A match without an audience has a number, 0: only one without a number is unknown.
+          missingData(
+            slots.filter(({ attendance: value }) => value !== null).length,
+            slots.length,
+            'het aantal toeschouwers',
+            counted.homeMatches,
+          ),
+        ]}
+      />
     </Card>
   )
 }

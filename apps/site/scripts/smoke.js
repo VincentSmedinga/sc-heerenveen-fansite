@@ -1322,7 +1322,7 @@ await withEmptyDatabase((database) =>
     )
     assert.match(statisticsHtml, /<th scope="row">Zonder tegendoelpunt<\/th>/)
     // Complete data say nothing: no card says how many matches it counts when it counts all.
-    assert.doesNotMatch(statisticsHtml, /Alle \d+ gespeelde wedstrijden/)
+    assert.doesNotMatch(statisticsHtml, /van de [\d.]+ gespeelde wedstrijden/)
     // The card of home and away: the table with a column for each.
     assert.match(
       statisticsHtml,
@@ -1598,7 +1598,7 @@ await withEmptyDatabase((database) =>
         '#bijzondere-doelpunten',
       ],
     )
-    assert.doesNotMatch(figuresHtml, /Op basis van|Alle \d+ gespeelde wedstrijden/)
+    assert.doesNotMatch(figuresHtml, /Op basis van|van de [\d.]+ gespeelde wedstrijden/)
     assert.doesNotMatch(figuresHtml, /Bron: sc Heerenveen Fansite/)
     assert.doesNotMatch(figuresHtml, /id="selectie"|id="sinds-1990-91"/)
     // The list is the white card of the main column, and the sidebar has the soft cards.
@@ -1652,7 +1652,7 @@ await withEmptyDatabase((database) =>
     assert.match(facts[1][1], /Demo.*Proefman/)
     assert.match(facts[2][1], /^1 van de \d+ doelpunten$/)
     assert.match(facts[3][1], /^1 door de tegenstander · 0 door ons$/)
-    assert.doesNotMatch(specialCard, /Alle \d+ gespeelde wedstrijden/)
+    assert.doesNotMatch(specialCard, /van de [\d.]+ gespeelde wedstrijden/)
     // The column doelpunten per wedstrijd is only there when the matches of every scorer are
     // known and agree with the goals. The made-up season has a played match of the play-offs,
     // which the squad table has no figures for, so all matches has no column, and the
@@ -1852,7 +1852,7 @@ await withEmptyDatabase((database) =>
     // the line for the one match without scorers. Voorbeeld United has fewer, so it has none.
     assert.match(
       clubHtml,
-      /id="uitslagen-geteld".*<h2[^>]*id="doelpuntenmakers">Doelpuntenmakers tegen Testdorp FC<\/h2>.*<caption class="hf-visually-hidden">Doelpuntenmakers van sc Heerenveen tegen Testdorp FC, in de Eredivisie<\/caption>.*De doelpuntenmakers van (?:<!-- -->)?4(?:<!-- -->)? van de (?:<!-- -->)?5(?:<!-- -->)? gespeelde wedstrijden/s,
+      /id="uitslagen-geteld".*<h2[^>]*id="doelpuntenmakers">Doelpuntenmakers tegen Testdorp FC<\/h2>.*<caption class="hf-visually-hidden">Doelpuntenmakers van sc Heerenveen tegen Testdorp FC, in de Eredivisie<\/caption>.*Van 1 van de 5 wedstrijden kennen we de doelpuntenmakers niet\./s,
     )
     // Players with the same goals share a row, with a comma between the names: Dummy, Monster,
     // Nepper, Probeer and Proefman each scored once against Testdorp FC, so one row holds them.

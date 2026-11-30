@@ -634,10 +634,10 @@ describe('the page of a club', () => {
 
     expect(sentenceOf(all)).toEqual({ drawn: 1, lost: 1, won: 3 })
     expect(plain(all)).toContain('Winst 3× Winst, 3 keer')
-    expect(plain(all)).not.toContain('Alle 5 gespeelde wedstrijden')
+    expect(plain(all)).not.toContain(' kennen we ')
     expect(sentenceOf(league)).toEqual({ drawn: 1, lost: 0, won: 3 })
     expect(plain(league)).not.toContain('Verlies')
-    expect(plain(league)).not.toContain('Alle 4 gespeelde wedstrijden')
+    expect(plain(league)).not.toContain(' kennen we ')
 
     for (const card of [all, league]) {
       expect(card).not.toContain('keer gewonnen')
@@ -664,7 +664,7 @@ describe('the page of a club', () => {
     const card = plain(scoreCardOf(await render()))
 
     expect(card).toContain('Winst, 1 keer')
-    expect(card).not.toContain('gespeelde wedstrijd')
+    expect(card).not.toContain(' kennen we ')
   })
 
   describe('the competitions and the goals', () => {
@@ -1127,10 +1127,10 @@ describe('the card Doelpuntenmakers on the page of a club', () => {
     const league = cardOf(await render('testclub', { competitie: 'eredivisie' }))
 
     expect(plain(all)).toContain('4 spelers hebben gescoord')
-    expect(plain(all)).toContain('De doelpuntenmakers van 3 van de 5 gespeelde wedstrijden')
+    expect(plain(all)).toContain('Van 2 van de 5 wedstrijden kennen we de doelpuntenmakers niet.')
     expect(plain(all)).toContain('Beker')
     expect(plain(league)).toContain('3 spelers hebben gescoord')
-    expect(plain(league)).toContain('De doelpuntenmakers van 1 van de 2 gespeelde wedstrijden')
+    expect(plain(league)).toContain('Van 1 van de 2 wedstrijden kennen we de doelpuntenmakers niet.')
     expect(plain(league)).not.toContain('Beker')
   })
 
@@ -1528,7 +1528,7 @@ describe('the card Toeschouwers tegen <club> on the page of a club', () => {
       /<p>Gemiddeld 20\.667 toeschouwers per thuiswedstrijd\. Het meest: 24\.000, in het seizoen \d{4}\/\d{2}\.<\/p>/,
     )
     expect(text).not.toContain('schatting')
-    expect(text).toContain('3 van de')
+    expect(text).toMatch(/Van \d+ van de \d+ thuiswedstrijden kennen we het aantal toeschouwers niet\./)
     expect(card).toContain('hf-card-shareable')
   })
 

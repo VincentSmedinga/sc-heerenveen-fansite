@@ -45,7 +45,7 @@ import type { CijfersSearch } from './cijfers-search'
 import type { FlowRow, HomeAwayTally, MatchData } from './matches'
 
 import { type CompetitionChoice, competitionFields } from './competition'
-import { DataLine, incompleteMatches } from './DataLine'
+import { type Counted, counted, DataLine, missingData } from './DataLine'
 import { goalsPerMatchOf } from './goals-per-match'
 import { moreCleanSheets } from './items-per-card'
 import { coachPeriods, creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
@@ -137,20 +137,30 @@ const scopeOf = (season?: string, since?: string) => (since === undefined ? seas
 
 /**
  * The line at the end of a card with statistics when its figures count only some of the played
- * matches (`known` of the `played` ones), with any other limit of the card (`limits`) in the
- * same line. When it counts them all, the data are complete and it says nothing.
+ * matches (`known` of the `played` ones): a sentence that says what we don't know (`what`),
+ * with any other limit of the card (`limits`) before it in the same line. When it counts them
+ * all, the data are complete and it says nothing.
  */
 export function BasedOn({
   known,
-  limits = [],
+  limits,
+  missing = [],
+  noun,
   played,
+  what,
 }: {
   known: number
   /** Other limits of the card, such as "Alleen de Eredivisie". */
   limits?: readonly (false | string | undefined)[]
+  /** More sentences about what we don't know. */
+  missing?: readonly (false | string | undefined)[]
+  /** What the card counts: matches, or only the home matches. */
+  noun?: Counted
   played: number
+  /** What we don't know of the other matches, such as "de doelpunten". */
+  what: string
 }) {
-  return <DataLine limits={[...limits, incompleteMatches(known, played)]} />
+  return <DataLine limits={limits ?? []} missing={[missingData(known, played, what, noun), ...missing]} />
 }
 
 /**
@@ -246,8 +256,8 @@ export function CleanSheetsCard({
  * is the `Match`, with the clubs first and its competition, round and day under them. For a
  * goal a small line with the minute and the player comes between the two. The thin line of a
  * pair is above the name, so the name stays with its match. A line without a match is left out,
- * and the card doesn't say so. Under the list stand how many matches the lines are based on:
- * the first three on every played match, the two goals on the matches whose goals are known.
+ * and the card doesn't say so. The first three lines count every played match and the two goals
+ * the matches whose goals are known; under the list a sentence says what we miss for those.
  * Without a played match it is a sentence for visitors and no list.
  */
 export function ExtremesCard({
@@ -305,13 +315,7 @@ export function ExtremesCard({
               </DescriptionList.Item>
             ))}
           </DescriptionList>
-          <DataLine
-            limits={[
-              known > 0 &&
-                known < played &&
-                `vroegste en laatste doelpunt: ${formatNumber(known)} van de ${formatNumber(played)} gespeelde wedstrijden`,
-            ]}
-          />
+          <DataLine missing={[known > 0 && missingData(known, played, 'het vroegste en laatste doelpunt')]} />
         </>
       )}
     </Card>
@@ -322,8 +326,8 @@ export function ExtremesCard({
  * The card of the statistics page with the goals of sc Heerenveen and of its opponents per
  * quarter of an hour: two donut charts, for and against, with the same numbers in a table under
  * them, which is what a screen reader gets, because the charts are hidden from it. Under the
- * table stand how many matches the count is based on, because a match without known goals has
- * no minutes, and, when one of those matches went to extra time, a line that extra time is left
+ * table a sentence says of how many matches we don't know the minutes, because a match without
+ * known goals has none, and, when a match went to extra time, a line that extra time is left
  * out. Without a goal in the matches we know, it is a sentence for visitors and no empty
  * charts.
  *
@@ -384,7 +388,7 @@ export function GoalsPerQuarterCard({
             {`Na de 80e minuut: ${formatNumber(late.scored)} voor, ${formatNumber(late.conceded)} tegen. `}
             {`In blessuretijd: ${formatNumber(stoppage.scored)} voor, ${formatNumber(stoppage.conceded)} tegen.`}
           </Text>
-          <BasedOn known={known} played={played} />
+          <BasedOn known={known} played={played} what="de minuten van de doelpunten" />
           {extraTime && (
             <Text appearance="meta">
               Doelpunten in de verlenging tellen niet mee in de tabel, wel in de twee zinnen erboven.
@@ -520,6 +524,8 @@ export function AttendanceCard({
   const { average, highest, known, max, slots, ticks } = attendanceOf(matches, competition)
   const withNumbers = slots.some((slot) => slot.attendance !== null)
   const played = slots.filter((slot) => slot.match.status === 'played').length
+  // A match without an audience has a number, 0, so only a match without one is unknown.
+  const numbered = slots.filter((slot) => slot.match.status === 'played' && slot.attendance !== null).length
   const heading = (
     <Heading anchor id="toeschouwers" level={level}>
       Toeschouwers
@@ -598,7 +604,7 @@ export function AttendanceCard({
           crowdTable
         )}
       </Disclosure>
-      <BasedOn known={known} played={played} />
+      <BasedOn known={numbered} noun={counted.homeMatches} played={played} what="het aantal toeschouwers" />
     </>,
     true,
   )
@@ -729,8 +735,8 @@ export function MatchesCard({
  * The card of the statistics page on how the matches of the Eredivisie go: what happens after
  * the first goal and after the score at half-time, each as a table of results and points, and
  * under them in how many matches sc Heerenveen won after trailing and did not win after
- * leading. Under those stand how many matches it is based on, and how many of them could not
- * show the first goal, because both clubs scored in the same minute. Without a match with known
+ * leading. Under those, sentences say of how many matches we don't know the goals, and of how
+ * many the first goal, because both clubs scored in the same minute. Without a match with known
  * goals it is a sentence for visitors and no tables.
  */
 export function MatchFlowCard({
@@ -796,12 +802,13 @@ export function MatchFlowCard({
       )}
       <BasedOn
         known={known === 0 ? played : known}
-        limits={[
-          'alleen de Eredivisie',
+        limits={['alleen de Eredivisie']}
+        missing={[
           unknownFirstGoal > 0 &&
-            `eerste doelpunt onbekend bij ${unknownFirstGoal === 1 ? '1 wedstrijd' : `${unknownFirstGoal} wedstrijden`}`,
+            `Van ${unknownFirstGoal === 1 ? '1 wedstrijd' : `${formatNumber(unknownFirstGoal)} wedstrijden`} kennen we het eerste doelpunt niet.`,
         ]}
         played={played}
+        what="de doelpunten"
       />
     </Card>
   )
@@ -1521,11 +1528,7 @@ export function TopScorers({
         }
         showGoalsPerMatch={goalsPerMatch !== undefined}
       />
-      {known < played && (
-        <Text appearance="meta">
-          De doelpuntenmakers van {known} van de {played} gespeelde wedstrijden
-        </Text>
-      )}
+      <DataLine missing={[missingData(known, played, 'de doelpuntenmakers')]} />
     </>
   )
 }

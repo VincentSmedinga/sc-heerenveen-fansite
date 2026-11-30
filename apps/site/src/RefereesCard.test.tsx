@@ -41,10 +41,10 @@ describe('RefereesCard', () => {
 
   it('says how many of the played matches it counts', () => {
     expect(renderToStaticMarkup(<RefereesCard known={80} played={85} referees={2} rows={rows} />)).toContain(
-      '80 van de 85 gespeelde wedstrijden',
+      'Van 5 van de 85 wedstrijden kennen we de scheidsrechter niet.',
     )
     expect(renderToStaticMarkup(<RefereesCard known={85} played={85} referees={2} rows={rows} />)).not.toContain(
-      'gespeelde wedstrijden',
+      'kennen we',
     )
   })
 
