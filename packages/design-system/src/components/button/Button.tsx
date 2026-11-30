@@ -45,8 +45,9 @@ export type ButtonProps = Omit<ComponentPropsWithoutRef<'button'>, 'type'> & {
   type: ButtonType
   /**
    * For a button with `aria-expanded` that makes something wider, such as the columns of a
-   * table: its arrow points to the end of the line while it is closed and to the start while
-   * it is open, so the other way in a language that runs from right to left.
+   * table: its arrow points to the start of the line while it is closed, where the content
+   * grows to, and to the end while it is open, so the other way in a language that runs from
+   * right to left.
    */
   widens?: boolean
 }

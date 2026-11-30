@@ -104,14 +104,14 @@ export const Widens = meta.story({
     }
     const [more, less, rightMore, rightLess] = canvas.getAllByRole('button')
 
-    // A quarter turn against the clock, and one with it.
-    const right = 'matrix(0, -1, 1, 0, 0, 0)'
+    // A quarter turn with the clock, and one against it.
     const left = 'matrix(0, 1, -1, 0, 0, 0)'
+    const right = 'matrix(0, -1, 1, 0, 0, 0)'
 
-    await waitFor(() => expect(turnOf(more!)).toBe(right))
-    await waitFor(() => expect(turnOf(less!)).toBe(left))
-    await waitFor(() => expect(turnOf(rightMore!)).toBe(left))
-    await waitFor(() => expect(turnOf(rightLess!)).toBe(right))
+    await waitFor(() => expect(turnOf(more!)).toBe(left))
+    await waitFor(() => expect(turnOf(less!)).toBe(right))
+    await waitFor(() => expect(turnOf(rightMore!)).toBe(right))
+    await waitFor(() => expect(turnOf(rightLess!)).toBe(left))
   },
   render: () => (
     <div style={{ display: 'grid', gap: 'var(--hf-space-s)', justifyItems: 'start' }}>
