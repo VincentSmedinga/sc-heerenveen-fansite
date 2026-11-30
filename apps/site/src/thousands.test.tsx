@@ -4,13 +4,19 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { participantsText } from './app/fans/fantest/QuizResult'
+import type { AllMatch } from './matches'
+
+import { allTimeScorersOf } from './all-time-players'
+import { AttendanceRecordsCard, RecordsCard } from './AllSeasonsCards'
+import { AllTimeScorersCard } from './AllTimePlayersCards'
+import { participantsText, QuizResult } from './app/fans/fantest/QuizResult'
 import { placeFigure as fjouwerPlace } from './app/fans/fjouwer/PointsCards'
 import { countLines } from './app/fans/game-card-data'
 import { CrowdCard } from './app/fans/prognose/PointsCards'
 import { validate as validateArticle } from './beheer/article-form'
 import { describeClubMerge } from './beheer/club-merge'
 import { plural } from './beheer/plural'
+import { validateQuiz } from './beheer/quiz-form'
 import { showWords } from './cijfers-search'
 import { pointsText } from './fans/fjouwer-form'
 import { placeFigure as prognosePlace } from './fans/prediction-ranking'
@@ -21,7 +27,7 @@ import { matchCount, parseFilters, tallyLine, viewOf } from './match-search'
 import { questionsOf } from './match-search-start'
 import { supportersText } from './MatchRatingsCard'
 import { MatchSearchFilters } from './MatchSearchViews'
-import { CleanSheetsCard, ScoreCountsView } from './MatchViews'
+import { CleanSheetsCard, GoalsPerQuarterCard, ScoreCountsView } from './MatchViews'
 import { crowdProps } from './PredictionCrowdCard'
 import { scoreCell } from './table-values'
 
@@ -158,6 +164,45 @@ describe('the figures of the matches', () => {
   })
 })
 
+describe('the figures of the cards over all seasons', () => {
+  const all = (change: (index: number) => Partial<PublicMatch>) =>
+    many.map((match, index) => ({ ...match, goals: [], ...change(index) })) as unknown as AllMatch[]
+
+  it('writes the shoot-outs of the records', () => {
+    const matches = all(() => ({ goalsAgainst: 1, goalsFor: 1, penaltiesAgainst: 3, penaltiesFor: 4 }))
+    const html = textOf(
+      <RecordsCard competition="all" matches={matches} now={new Date('2026-11-30T12:00:00Z')} since="2001/02" />,
+    )
+
+    expect(html).toContain('1.001 keer, 1.001 gewonnen')
+  })
+
+  it('writes the home matches and the average of the crowds', () => {
+    const html = textOf(
+      <AttendanceRecordsCard competition="all" matches={all(() => ({ attendance: 20000 }))} since="2001/02" />,
+    )
+
+    expect(html).toContain('Gemiddeld 20.000 toeschouwers per thuiswedstrijd, in 1.001 wedstrijden')
+  })
+
+  it('writes the goals after the 80th minute', () => {
+    const goal = { minute: 85, ours: true, ownGoal: false, penalty: false, stoppageMinutes: null }
+    const matches = all(() => ({ goals: [goal] as unknown as PublicMatch['goals'], goalsFor: 1 }))
+    const html = textOf(<GoalsPerQuarterCard competition="all" matches={matches} since="2001/02" />)
+
+    expect(html).toContain('Na de 80e minuut: 1.001 voor, 0 tegen')
+  })
+
+  it('writes the matches of which we know the scorers, under the list of all seasons', () => {
+    const matches = all(() => ({ goalsFor: 1 })) as unknown as Parameters<typeof allTimeScorersOf>[0]
+    const html = textOf(
+      <AllTimeScorersCard competition="all" matches={matches} scorers={allTimeScorersOf(matches, 'all', new Map())} />,
+    )
+
+    expect(html).toContain('0 van de 1.001 gespeelde wedstrijden')
+  })
+})
+
 describe('the figures of the games of the fans', () => {
   it('writes the number of fans, ratings, matches and points', () => {
     expect(choosersText(1200)).toBe('1.200 fans kozen hun vier')
@@ -188,6 +233,24 @@ describe('the figures of the games of the fans', () => {
     )
   })
 
+  it('writes how many took part in a quiz', () => {
+    const html = textOf(
+      <QuizResult
+        quiz={{
+          averageTenths: 55,
+          month: 1,
+          participants: 1200,
+          questions: [],
+          recent: { allRight: 1100, closingText: '', count: 1200, intro: '' },
+          year: 2026,
+        }}
+      />,
+    )
+
+    expect(html).toContain('1.200')
+    expect(html).toContain('1.100')
+  })
+
   it('writes how everybody did with a prediction', () => {
     const html = textOf(<CrowdCard figures={{ average: 3.5, count: 3000, exact: 1001, outcome: 2002 }} />)
 
@@ -214,6 +277,12 @@ describe('the counts of the admin', () => {
 
     expect(errors.titel).toContain('nu zijn het er 1.002.')
     expect(errors.intro).toContain('nu zijn het er 1.001.')
+  })
+
+  it('writes the limit and the length of a text of a quiz that is too long', () => {
+    const errors = validateQuiz({ intro: 'a'.repeat(2500), slottekst: '', vragen: [] }, false)
+
+    expect(errors['intro']).toMatch(/nu zijn het er 2\.500\./u)
   })
 
   it('writes what moved in a merge of two clubs', () => {
