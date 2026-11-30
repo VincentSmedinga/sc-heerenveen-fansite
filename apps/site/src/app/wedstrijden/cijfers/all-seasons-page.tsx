@@ -171,6 +171,7 @@ export async function AllSeasonsPage({ searchParams }: { searchParams: Promise<S
             choice={competition}
             competitions={competitions}
             current={seasonOf(now)}
+            leagueTallies={seasonTalliesOf(matches, 'league')}
             level={3}
             places={finalPlaces}
             seasons={seasons}

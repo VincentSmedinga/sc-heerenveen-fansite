@@ -918,7 +918,7 @@ describe('clubPlacesOf', () => {
     row:
       position === undefined
         ? undefined
-        : { competition: 'Eredivisie', goalDifference: 0, points: 0, pointsDeducted: 0, position },
+        : { competition: 'Eredivisie', goalDifference: 0, played: 34, points: 0, pointsDeducted: 0, position },
     season,
   })
   const places = [
@@ -964,7 +964,14 @@ describe('clubPlacesOf', () => {
     const eerste: FinalPlace[] = [
       {
         now: false,
-        row: { competition: 'Eerste divisie', goalDifference: 0, points: 0, pointsDeducted: 0, position: 3 },
+        row: {
+          competition: 'Eerste divisie',
+          goalDifference: 0,
+          played: 38,
+          points: 0,
+          pointsDeducted: 0,
+          position: 3,
+        },
         season: '1991/92',
       },
     ]

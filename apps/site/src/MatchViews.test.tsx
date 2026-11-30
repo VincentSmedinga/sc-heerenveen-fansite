@@ -102,6 +102,30 @@ describe('OpponentsCredit', () => {
   it('is nothing for Wikipedia without a page', () => {
     expect(credit({})).toBe('')
   })
+
+  it('names the table of a season in the Eerste divisie after that league, also in a list by season', () => {
+    const table = (season: string, title: string) => ({
+      ...seasonPage,
+      kind: 'standings' as const,
+      season,
+      title,
+    })
+    // More than ten pages, so the list gathers the pages of a season on one line.
+    const seasons = Array.from({ length: 10 }, (_, index) => `${1993 + index}/${String(1994 + index).slice(2)}`)
+    const html = renderToStaticMarkup(
+      <OpponentsCredit
+        edited={false}
+        pages={[
+          table('1992/93', 'Eerste divisie 1992/93'),
+          ...seasons.map((season) => table(season, `Eredivisie ${season}`)),
+        ]}
+        seasons={['1992/93', ...seasons]}
+      />,
+    )
+
+    expect(html).toMatch(/<a[^>]*aria-label="Eerste divisie 1992\/93"[^>]*>Eerste divisie<\/a>/)
+    expect(html).toMatch(/<a[^>]*aria-label="Eredivisie 1993\/94"[^>]*>Eredivisie<\/a>/)
+  })
 })
 
 describe('the line of a match that is being played', () => {

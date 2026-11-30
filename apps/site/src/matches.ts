@@ -249,7 +249,7 @@ export type FinalPlace = {
   now: boolean
   /** Our row of the table, or undefined for a season in which we are not in a table. */
   row:
-    | (Pick<PublicStandingsRow, 'goalDifference' | 'points' | 'pointsDeducted' | 'position'> & {
+    | (Pick<PublicStandingsRow, 'goalDifference' | 'played' | 'points' | 'pointsDeducted' | 'position'> & {
         /** The league the table is of: the Eredivisie, or the Eerste divisie in two seasons. */
         competition: StandingsCompetition
       })
@@ -293,6 +293,7 @@ export function finalPlacesOf(
           : {
               competition: row.competition,
               goalDifference: row.goalDifference,
+              played: row.played,
               points: row.points,
               pointsDeducted: row.pointsDeducted,
               position: row.position,

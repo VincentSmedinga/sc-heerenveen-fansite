@@ -435,6 +435,7 @@ Is de aftrap nog niet bekend, dan staat er het weekend, zoals "weekend 12–14 f
 Onderaan de zijbalk staat de bronvermelding (`WikipediaCredit`) in een doorzichtige kaart (`Card` met `surface="transparent"`), zodat de tekst op één lijn staat met de tekst in de kaarten erboven.
 Ze staat dicht, op elke pagina en voor elk aantal pagina's: een `details` met een `summary` die "Bron: Wikipedia" zegt, zonder link.
 Eén klik laat de licentie zien, een link naar elke pagina van Wikipedia die de import las, de tijd van de laatste keer lezen en de zin dat onze wedstrijdgegevens ook CC BY-SA 4.0 zijn.
+De link naar de pagina van een stand heet "Eerste divisie 1992/93" als de titel van de pagina met "Eerste divisie" begint, en anders "Eredivisie 2026/27" (`creditName` in `src/match-format.ts`).
 De bron is dus zonder klik te zien (principe 4 van de Redactie), en de rest is één klik verder.
 Een pagina heeft één bronvermelding van wedstrijd- en spelersgegevens: die uitklap, en op de homepage de korte regel (#1120).
 Wedstrijden uit de gegevens van de sc Heerenveen Fansite zelf (1990 tot 2007, `data_source = 'oude-fansite'`) zijn onze eigen gegevens.
@@ -481,6 +482,14 @@ Records is Uitersten met de langste reeksen en de strafschoppen erbij (`recordsO
 De zinnen van Toeschouwers staan in één alinea, en de aantallen toeschouwers zijn vet.
 Scheidsrechters toont daar de top 5 op punten per wedstrijd van de scheidsrechters met minstens 5 wedstrijden in de gekozen competitie (`topRefereeMinimum` in `src/referees.ts`).
 Haalt niemand de 5, dan staat er een zin in plaats van de tabel; een seizoen toont alle scheidsrechters.
+Onder de tabel van Seizoen voor seizoen staan de zinnen van de kaart in één alinea, in deze volgorde (`SeasonBySeasonCard`):
+
+- bij elke keuze behalve de competitie "Winst, gelijk, verlies en doelpunten zijn van alle competities." (of van de keuze, met de woorden van `competitionWords`) en, als we van een seizoen de plek kennen, "De plek is die in de competitie.";
+- de afgetrokken punten;
+- de seizoenen in de Eerste divisie, met de zin over de gestippelde lijn;
+- bij Alles en de competitie, voor elk seizoen dat voorbij is en waarvan de stand meer wedstrijden telt dan wij met een uitslag hebben: "Van 34 van de 38 competitiewedstrijden van 1991/92 kennen we de uitslag niet.";
+- zonder stand van welk seizoen ook: "De plek kennen we nog niet."
+
 De kaarten van één seizoen, Verloop van het seizoen, Hoe de wedstrijden verlopen en Reeksen, staan er niet.
 De nul gehouden heeft daar geen lijst: één alinea zegt hoe vaak we de nul hielden en hoe vaak het 0–0 werd, met de link naar Zoeken eronder.
 In Resultaten per hoofdtrainer sorteert de kolom Hoofdtrainer op de eerste dag van de periode, de oudste eerst.

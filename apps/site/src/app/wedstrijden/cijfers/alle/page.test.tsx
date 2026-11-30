@@ -30,12 +30,12 @@ vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
 const finalPlaces: FinalPlace[] = [
   {
     now: false,
-    row: { competition: 'Eredivisie', goalDifference: 3, points: 50, pointsDeducted: 0, position: 6 },
+    row: { competition: 'Eredivisie', goalDifference: 3, played: 34, points: 50, pointsDeducted: 0, position: 6 },
     season: '2025/26',
   },
   {
     now: true,
-    row: { competition: 'Eredivisie', goalDifference: 9, points: 20, pointsDeducted: 0, position: 2 },
+    row: { competition: 'Eredivisie', goalDifference: 9, played: 34, points: 20, pointsDeducted: 0, position: 2 },
     season: '2026/27',
   },
 ]
@@ -280,6 +280,16 @@ describe('the page /wedstrijden/cijfers/alle', () => {
     expect(card).toContain('Duitsland')
     expect(card).toContain('Land onbekend')
     expect(await render({ competitie: 'beker' })).not.toContain('id="europa-per-land"')
+  })
+
+  it('counts the league alone for what we miss of a season, also next to the figures of every competition', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([
+      ...matches,
+      { ...older, competition: 'Eredivisie', season: '2025/26' },
+      { ...older, competition: 'KNVB Beker', season: '2025/26' },
+    ])
+
+    expect(await render()).toContain('Van 33 van de 34 competitiewedstrijden van 2025/26 kennen we de uitslag niet.')
   })
 
   it('shows the card Seizoen voor seizoen without a place when the places can not be read', async () => {

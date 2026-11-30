@@ -139,6 +139,9 @@ describe('the links to Wikipedia', () => {
     ) => creditName({ kind, language, title }, season)
 
     expect(name('standings', '2026/27')).toBe('Eredivisie 2026/27')
+    expect(name('standings', '1991/92', 'nl', 'Eerste divisie 1991/92')).toBe('Eerste divisie 1991/92')
+    expect(name('standings', '1992/93', 'nl', 'Eerste divisie 1992/93 (mannenvoetbal)')).toBe('Eerste divisie 1992/93')
+    expect(name('standings', '1993/94', 'nl', 'Eredivisie 1993/94')).toBe('Eredivisie 1993/94')
     expect(name('programme', '2026/27')).toBe('Programma Eredivisie 2026/27')
     expect(name('cup', '2026/27')).toBe('KNVB Beker 2026/27')
     expect(name('europa-league', '2012/13', 'en')).toBe('Europa League 2012/13 (Engelse Wikipedia)')

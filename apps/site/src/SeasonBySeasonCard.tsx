@@ -67,6 +67,30 @@ export function lineOf(places: readonly FinalPlace[]) {
 const seasonsText = (seasons: readonly string[]) =>
   seasons.length < 2 ? (seasons[0] ?? '') : `${seasons.slice(0, -1).join(', ')} en ${seasons.at(-1)}`
 
+/**
+ * What we miss of the seasons of the table that are over: a sentence for each one whose
+ * league table counts more matches than we have a result of in the league (`leagueTallies`).
+ * The season going on and a season without a table say nothing.
+ */
+function missingResultsOf(
+  places: readonly FinalPlace[],
+  seasons: readonly string[],
+  leagueTallies: ReadonlyMap<string, SeasonTally>,
+) {
+  return places.flatMap(({ now, row, season }) => {
+    if (now || row === undefined || !seasons.includes(season)) {
+      return []
+    }
+
+    const tally = leagueTallies.get(season)
+    const unknown = row.played - (tally === undefined ? 0 : tally.won + tally.drawn + tally.lost)
+
+    return unknown > 0
+      ? [`Van ${unknown} van de ${row.played} competitiewedstrijden van ${season} kennen we de uitslag niet.`]
+      : []
+  })
+}
+
 /** A place in a table. Outside the Eredivisie a footnote names the league. */
 export const placeCell = (position: number, competition: StandingsCompetition): DataTableCell =>
   competition === 'Eredivisie' ? position : { footnote: competition, sortValue: position, text: String(position) }
@@ -105,18 +129,24 @@ const legend = tableLegend([...figureColumns.slice(0, 3), { ...tableColumns.goal
  * button shows the rest; without JavaScript every season is there. A season is a link to its
  * matches. The season going on is marked "nu". The place is that of the league we played in
  * whatever the choice: the Eredivisie, and for a season in the Eerste divisie the table has a
- * footnote that says so ("3*"), the chart shows it as a dotted stretch of the line under the
- * axis, and the paragraph at the end names those seasons. We know the place from the
- * first season with a table (`places`); a season without one has a dash and "geen stand" for a
- * screen reader, and without any table a line says that we don't know the place yet. The
- * figures follow the choice of
- * competition (`tallies`, see `seasonTalliesOf`). `seasons` are the seasons with matches, the
- * newest first. Without a season there is no card.
+ * footnote that says so ("3*"), and the chart shows it as a dotted stretch of the line under
+ * the axis. We know the place from the first season with a table (`places`); a season
+ * without one has a dash and "geen stand" for a screen reader. The figures follow the choice
+ * of competition (`tallies`, see `seasonTalliesOf`). `seasons` are the seasons with matches,
+ * the newest first. Without a season there is no card.
+ *
+ * The paragraph at the end says, in this order: for every choice but the league, which
+ * competitions the figures count and, when we know a place, that the place is that in the
+ * league; the points taken off; the seasons in the Eerste divisie and the dotted line; and,
+ * for the choices all and league, the league results we miss of a season that is over (see
+ * `missingResultsOf`, with `leagueTallies`, the tallies of the league). Without any table it
+ * says that we don't know the place yet.
  */
 export function SeasonBySeasonCard({
   choice,
   competitions,
   current,
+  leagueTallies,
   level = 2,
   places,
   seasons,
@@ -126,6 +156,8 @@ export function SeasonBySeasonCard({
   /** The competitions of the matches of every season, which name the league. */
   competitions: readonly string[]
   current: string
+  /** The tallies of the league, whatever the choice. */
+  leagueTallies: ReadonlyMap<string, SeasonTally>
   level?: 2 | 3
   places: readonly FinalPlace[]
   seasons: readonly string[]
@@ -170,8 +202,17 @@ export function SeasonBySeasonCard({
   const deductions = places.flatMap(({ row, season }) =>
     row !== undefined && row.pointsDeducted > 0 ? [{ points: row.pointsDeducted, season }] : [],
   )
+  // The league counts the same matches as the place, so it needs no sentence about them.
+  const counted =
+    choice === 'league'
+      ? []
+      : [
+          `Winst, gelijk, verlies en doelpunten zijn van ${competitionWords(choice, competitions)}.`,
+          ...(places.some(({ row }) => row !== undefined) ? ['De plek is die in de competitie.'] : []),
+        ]
   // The sentences at the end of the card, which stand in one paragraph.
   const closing = [
+    ...counted,
     ...deductions.map(({ points, season }) => `${season}: ${points} ${points === 1 ? 'punt' : 'punten'} afgetrokken.`),
     ...(elsewhere.length === 0
       ? []
@@ -179,6 +220,7 @@ export function SeasonBySeasonCard({
           `In ${seasonsText(elsewhere.map(({ season }) => season))} speelden we in de ${[...new Set(elsewhere.map(({ competition }) => competition))].join(' en de ')}.`,
           'In de grafiek zakt de lijn dan gestippeld onder de as.',
         ]),
+    ...(choice === 'all' || choice === 'league' ? missingResultsOf(places, seasons, leagueTallies) : []),
     ...(first === undefined ? ['De plek kennen we nog niet.'] : []),
   ]
   const labels = places.map(({ row, season }) =>

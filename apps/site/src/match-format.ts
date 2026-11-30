@@ -47,8 +47,9 @@ const singleDay = /^(\d{1,2}) (\p{L}+)(?: \d{4})?$/u
  * League before 2020/21 and for the Conference League from then on. A page with the matches of
  * 2007/08 to 2009/10 (`matches`) holds more than one competition, so it is named by its own
  * title, or by its Dutch name when the title is English (`englishPageNames`): the text of a
- * link is Dutch. A page that is not on the Dutch Wikipedia says which Wikipedia it is on:
- * "(Engelse Wikipedia)".
+ * link is Dutch. The page of a table is that of the Eerste divisie when its title starts
+ * with it, as in 1991/92 and 1992/93, and of the Eredivisie otherwise. A page that is not
+ * on the Dutch Wikipedia says which Wikipedia it is on: "(Engelse Wikipedia)".
  */
 export function creditName(
   { kind, language, title }: Pick<PublicWikipediaPage, 'kind' | 'language' | 'title'>,
@@ -60,7 +61,7 @@ export function creditName(
     matches: (Object.hasOwn(englishPageNames, title) ? englishPageNames[title] : undefined) ?? title,
     playoffs: `Play-offs ${Number(season.slice(0, 4)) < 2020 ? 'Europa' : 'Conference'} League ${season}`,
     programme: `Programma Eredivisie ${season}`,
-    standings: `Eredivisie ${season}`,
+    standings: `${title.startsWith('Eerste divisie') ? 'Eerste divisie' : 'Eredivisie'} ${season}`,
   }[kind]
 
   return language === 'nl' ? name : `${name} (${language === 'en' ? 'Engelse Wikipedia' : `${language}.wikipedia.org`})`

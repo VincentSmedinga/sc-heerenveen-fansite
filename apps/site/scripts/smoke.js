@@ -1279,6 +1279,11 @@ await withEmptyDatabase((database) =>
       allSeasonsHtml,
       /<th scope="row"><a href="\/wedstrijden"><span class="hf-data-table-whole">[^<]*<\/span> \(nu\)<\/a><\/th>/,
     )
+    // With every competition the card says what it counts and what the place is (#1802).
+    assert.match(
+      allSeasonsHtml,
+      /Winst, gelijk, verlies en doelpunten zijn van alle competities\. De plek is die in de competitie\./,
+    )
     assert.match(
       allSeasonsHtml,
       /wedstrijden<\/span><span class="hf-key-figure-stop">, <\/span><span class="hf-meta hf-key-figure-note">gespeeld in alle competities sinds /,
