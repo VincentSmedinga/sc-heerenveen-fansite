@@ -2927,6 +2927,7 @@
 - **Later:** vult _Een kaart staat op de pagina van de zaak die hij beschrijft, en de hoofd- en zijkolom hebben vaste rollen_ (6 november 2026) aan: de zijkolom van Wedstrijden heeft nu Stand, Onze plek door de jaren en de bronvermelding, met Hoofdtrainer tussen de laatste twee.
 - **Later:** vervangen door _"Onze plek door de jaren" verhuist naar Cijfers_ (9 november 2026) waar het de plek van de kaart betreft: hij staat op Cijfers en niet meer op Wedstrijden, onder Stand of Eindstand staat nu de kaart Onze plek per speelronde.
   De rest (de lijn, de tabel, de gegevens, de regels onder de kaart) blijft.
+- **Later:** sinds 30 november 2026 staan de zinnen onder de tabel samen in één alinea, elk met een punt (#1766); zie _Losse zinnen aan het eind van een kaart zijn één alinea_ in `redactie.md`.
 
 ## Spelers toont ook de doelpuntenmakers aller tijden, als top 10
 
@@ -3023,6 +3024,7 @@
   Een lijst van de late winnende doelpunten (groter, een ander issue).
   De grens bij de 85e minuut.
 - **Later:** dit vult _De kaart Doelpunten per kwartier telt de doelpunten van de wedstrijden met bekende minuten_ (`redactie.md`) aan: de blessuretijd (`stoppage_minutes`) doet voor de kwartieren nog niet mee, maar telt wel in de regel "In blessuretijd", en de verlenging blijft buiten de tabel maar telt in de twee regels.
+- **Later:** sinds 30 november 2026 staan de twee regels als twee zinnen in één alinea, en de zin over de verlenging zegt "de twee zinnen erboven" (#1766); zie _Losse zinnen aan het eind van een kaart zijn één alinea_ in `redactie.md`.
 
 ## Een tabel die een grafiek herhaalt, staat in een Disclosure
 
@@ -4784,6 +4786,7 @@
   - **Nieuw in het designsysteem:** `FigureList` (namen met een getal aan het eind van de regel) en `stacked` bij `DescriptionList`.
 - **Waarom:** een supporter ziet zo in een oogopslag waar en tegen wie een speler scoorde, zonder dat de tabel en de loopbaan iets herhalen.
 - **Alternatieven:** de bron in de hoofdkolom laten (het ontwerp zet hem onderaan de zijkolom); bij gelijke assists de eerste noemen (onjuist); een tweede leesronde voor de zijkolom (dubbel werk).
+- **Later:** sinds 30 november 2026 zegt die zin "tegen ons" (#1766); zie _Op een kaart heet onze club "we"_ in `redactie.md`.
 
 ## De regel onder de naam is plaats, jaar en leeftijd, en de kerngetallen beginnen met seizoenen en wedstrijden
 
@@ -5864,6 +5867,7 @@
 - **Alternatieven:** een rij per afzonderlijke Europese beker; één kolom W–G–V; de kaart wel laten volgen op de keuze van competitie.
 - **Later:** de volgorde van de rijen is sinds #1282 Eredivisie, Eerste divisie, Play-offs, KNVB Beker, Europa en Johan Cruijff Schaal, en Europa telt de play-offs niet meer, dus de regel onder de tabel hoort nu bij de rij Play-offs; zie _De play-offs voor Europees voetbal zijn een keuze van een eigen, tussen Eredivisie en Beker_.
 - **Later:** de kaart heeft sinds #1354 geen regel Europa meer, maar een regel voor elke Europese beker; zie _De kaart Per competitie toont elke Europese competitie op een eigen regel_.
+- **Later:** sinds 30 november 2026 is die regel een voetnoot bij de rij Play-offs (#1766); zie _Uitleg bij een rij is een voetnoot met een sterretje_ in `designsysteem.md`.
 
 ## Spelers · Cijfers van alle seizoenen heeft de kaart Meeste seizoenen in de selectie
 
@@ -6718,6 +6722,7 @@
   De bijschriften zeggen het nog, en de regel met de seizoenen buiten de Eredivisie en de gestippelde lijn blijft.
 - **Later:** zie _De dip naar de Eerste divisie valt door de as van de grafiek_ (30 november 2026): de band, het getal onder de 18 en de hoogte van 9rem vervallen.
   De gestippelde lijn in zand, de tabel, het label voor de aanwijzer en de regel onder de kaart blijven, met een nieuwe tweede zin.
+- **Later:** sinds 30 november 2026 staat in de tabel "3*", met de voetnoot "Eerste divisie" (#1766); zie _Uitleg bij een rij is een voetnoot met een sterretje_ in `designsysteem.md`.
 
 ## De kaarten met een plek uit `standings` noemen de competitie van een seizoen buiten de Eredivisie
 

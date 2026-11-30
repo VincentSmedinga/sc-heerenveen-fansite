@@ -6,11 +6,12 @@ import type { MatchIconName } from '../match-icon/MatchIcon'
  * A cell: a number or text, or text with the value the column sorts on, such as `7–5` that
  * sorts as the goal difference `2`. Text that is empty sorts as an empty cell. With `breaks`,
  * a long score such as `2.131–1.964` may break after its dash in a `DataTable.More` with all
- * its columns and little room. With `wraps` the text may wrap at its spaces at any width, such
- * as `3 (Eerste divisie)`: join words that belong together with a non-breaking space.
+ * its columns and little room. A `footnote` explains the cell, such as `Eerste divisie` behind
+ * a place: an asterisk stands after the text, and the footnote stands under the legend (see
+ * `DataTableRow.footnote`).
  */
 export type DataTableCell =
-  number | string | { breaks?: boolean; sortValue: DataTableSortValue; text: string; wraps?: boolean }
+  number | string | { breaks?: boolean; footnote?: string; sortValue: DataTableSortValue; text: string }
 
 export type DataTableColumn = {
   /**
@@ -87,6 +88,14 @@ export type DataTableRow = {
    * the words matters. `header` stays the plain text of the row and its key.
    */
   display?: ReactNode
+  /**
+   * An explanation of this row, such as what the play-offs are. The table shows an asterisk
+   * after the row header and the text in a footnote under the legend. A screen reader hears the
+   * text after the row header, and no asterisk. Rows and cells with the same text share one
+   * footnote, and a second text gets two asterisks. A table that sorts keeps sorting on
+   * `header`.
+   */
+  footnote?: string
   /**
    * Makes this row an interruption in the rows, such as the seasons a player was not with the
    * club between two spells: a vertical ellipsis (⋮) in the row header and empty cells. The

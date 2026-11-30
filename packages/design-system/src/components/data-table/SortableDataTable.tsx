@@ -8,6 +8,7 @@ import { classNames } from '../classNames'
 import { Icon } from '../icon/Icon'
 import {
   ColumnText,
+  footnotesOf,
   keyColumnOf,
   needsFoldContainer,
   TableContainer,
@@ -164,6 +165,7 @@ export const SortableDataTable = ({
       ) : (
         <TableRows
           columns={columns as readonly DataTableColumn[]}
+          footnotes={footnotesOf(rows as readonly DataTableRow[])}
           keyColumn={keyColumn}
           rows={sorted as unknown as readonly DataTableRow[]}
           withPosition={false}

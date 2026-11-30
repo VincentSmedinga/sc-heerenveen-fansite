@@ -94,10 +94,7 @@ export function LastMatchCard({
           <Text appearance="meta">Uit het verslag van de redactie. Een gecorrigeerd verslag corrigeert je punten.</Text>
         </>
       ) : (
-        <>
-          <Text>{`Jouw vier: ${item.names.join(', ')}.`}</Text>
-          <Text>De punten staan er als het verslag af is.</Text>
-        </>
+        <Text>{`Jouw vier: ${item.names.join(', ')}. De punten staan er als het verslag af is.`}</Text>
       )}
     </Card>
   )

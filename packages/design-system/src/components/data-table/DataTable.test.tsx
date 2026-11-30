@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -667,5 +667,65 @@ describe('a cell that may break', () => {
 
     expect(html).toContain('<td class="hf-numeric hf-cell-breaks">1.600–1.500</td>')
     expect(html.match(/hf-cell-breaks/g)).toHaveLength(1)
+  })
+})
+
+describe('a footnote', () => {
+  const footnoted = (
+    <DataTable
+      caption="Plekken per seizoen"
+      columns={['Seizoen', 'Plek']}
+      rows={[
+        { cells: [{ footnote: 'Eerste divisie', sortValue: 3, text: '3' }], header: '1992/93' },
+        { cells: [8], footnote: 'Nog niet voorbij', header: '2026/27' },
+        { cells: [{ footnote: 'Eerste divisie', sortValue: 1, text: '1' }], header: '1991/92' },
+      ]}
+      sortable={false}
+    />
+  )
+
+  it('is an asterisk for the eye and its text for a screen reader, after a header or in a cell', () => {
+    const html = renderToStaticMarkup(footnoted)
+
+    expect(html).toContain(
+      '<td class="hf-numeric">3<span aria-hidden="true">*</span><span class="hf-visually-hidden">, Eerste divisie</span></td>',
+    )
+    expect(html).toContain(
+      '2026/27<span aria-hidden="true">**</span><span class="hf-visually-hidden">, Nog niet voorbij</span></th>',
+    )
+  })
+
+  it('stands once under the table, with the same asterisks, and describes the table', () => {
+    render(footnoted)
+    const lines = [...document.querySelectorAll('.hf-table-footnote')]
+
+    expect(lines.map((line) => line.textContent)).toEqual(['* Eerste divisie', '** Nog niet voorbij'])
+    expect(lines[0]?.querySelector('[aria-hidden="true"]')?.textContent).toBe('*')
+    expect(screen.getByRole('table').getAttribute('aria-describedby')).toBe(lines[0]?.parentElement?.id)
+  })
+
+  it('follows the legend in the same paragraph', () => {
+    render(<DataTable {...props} legend="De legenda." rows={[{ cells: [1, 2], footnote: 'Uitleg', header: 'ma' }]} />)
+
+    expect(document.querySelector('.hf-bar-legend')?.textContent).toBe('De legenda.* Uitleg')
+  })
+
+  it('keeps its asterisks when the table sorts, and sorts on the header without them', () => {
+    render(
+      <DataTable
+        caption="Competities"
+        columns={['Competitie', 'Gespeeld']}
+        rows={[
+          { cells: [2], footnote: 'Om een plek in Europa', header: 'Play-offs' },
+          { cells: [9], footnote: 'Oude naam', header: 'Eerste divisie' },
+        ]}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Competitie' }))
+
+    expect(screen.getAllByRole('rowheader').map((header) => header.textContent)).toEqual([
+      'Eerste divisie**, Oude naam',
+      'Play-offs*, Om een plek in Europa',
+    ])
   })
 })

@@ -67,17 +67,9 @@ export function lineOf(places: readonly FinalPlace[]) {
 const seasonsText = (seasons: readonly string[]) =>
   seasons.length < 2 ? (seasons[0] ?? '') : `${seasons.slice(0, -1).join(', ')} en ${seasons.at(-1)}`
 
-/** A place as a table says it: `3`, or `3 (Eerste divisie)` outside the Eredivisie. */
-export const placeCell = (position: number, competition: StandingsCompetition): DataTableCell => ({
-  sortValue: position,
-  // "(Eerste divisie)" may stand on a second line, as a whole.
-  text: placeInLeague(position, competition).replace('Eerste divisie', 'Eerste\u00a0divisie'),
-  wraps: true,
-})
-
-/** A place as a sentence or a table says it: `3`, or `3 (Eerste divisie)`. */
-export const placeInLeague = (position: number, competition: StandingsCompetition) =>
-  competition === 'Eredivisie' ? String(position) : `${position} (${competition})`
+/** A place in a table. Outside the Eredivisie a footnote names the league. */
+export const placeCell = (position: number, competition: StandingsCompetition): DataTableCell =>
+  competition === 'Eredivisie' ? position : { footnote: competition, sortValue: position, text: String(position) }
 
 /** `lineOf` for places as plain numbers: `null` is a gap. The card per round uses it too. */
 export function lineOfPositions(positions: readonly (null | number)[]) {
@@ -112,9 +104,9 @@ const legend = tableLegend([...figureColumns.slice(0, 3), { ...tableColumns.goal
  * from a screen reader, which has the table). The table shows the latest five seasons and a
  * button shows the rest; without JavaScript every season is there. A season is a link to its
  * matches. The season going on is marked "nu". The place is that of the league we played in
- * whatever the choice: the Eredivisie, and for a season in the Eerste divisie the table says
- * so ("3 (Eerste divisie)"), the chart shows it as a dotted stretch of the line under the
- * axis, and a line under the table names those seasons. We know the place from the
+ * whatever the choice: the Eredivisie, and for a season in the Eerste divisie the table has a
+ * footnote that says so ("3*"), the chart shows it as a dotted stretch of the line under the
+ * axis, and the paragraph at the end names those seasons. We know the place from the
  * first season with a table (`places`); a season without one has a dash and "geen stand" for a
  * screen reader, and without any table a line says that we don't know the place yet. The
  * figures follow the choice of
@@ -178,6 +170,17 @@ export function SeasonBySeasonCard({
   const deductions = places.flatMap(({ row, season }) =>
     row !== undefined && row.pointsDeducted > 0 ? [{ points: row.pointsDeducted, season }] : [],
   )
+  // The sentences at the end of the card, which stand in one paragraph.
+  const closing = [
+    ...deductions.map(({ points, season }) => `${season}: ${points} ${points === 1 ? 'punt' : 'punten'} afgetrokken.`),
+    ...(elsewhere.length === 0
+      ? []
+      : [
+          `In ${seasonsText(elsewhere.map(({ season }) => season))} speelden we in de ${[...new Set(elsewhere.map(({ competition }) => competition))].join(' en de ')}.`,
+          'In de grafiek zakt de lijn dan gestippeld onder de as.',
+        ]),
+    ...(first === undefined ? ['De plek kennen we nog niet.'] : []),
+  ]
   const labels = places.map(({ row, season }) =>
     row === undefined
       ? null
@@ -214,18 +217,7 @@ export function SeasonBySeasonCard({
           />
         </ShowAll>
       </DataTable.More>
-      {deductions.map(({ points, season }) => (
-        <Text
-          appearance="meta"
-          key={season}
-        >{`${season}: ${points} ${points === 1 ? 'punt' : 'punten'} afgetrokken`}</Text>
-      ))}
-      {elsewhere.length === 0 ? null : (
-        <Text appearance="meta">
-          {`In ${seasonsText(elsewhere.map(({ season }) => season))} speelden we in de ${[...new Set(elsewhere.map(({ competition }) => competition))].join(' en de ')}. In de grafiek zakt de lijn dan gestippeld onder de as.`}
-        </Text>
-      )}
-      {first === undefined ? <Text appearance="meta">De plek kennen we nog niet.</Text> : null}
+      {closing.length === 0 ? null : <Text appearance="meta">{closing.join(' ')}</Text>}
     </Card>
   )
 }

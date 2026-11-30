@@ -136,15 +136,23 @@ describe('SeasonBySeasonCard with a season in the Eerste divisie', () => {
     { now: true, row: row(1), season: '2026/27' },
   ]
 
-  it('writes the league in the place cell, only for a season outside the Eredivisie', () => {
+  it('gives a place outside the Eredivisie a footnote that names the league, and no other', () => {
     const html = render({ places: mixed })
+    const mark = '<span aria-hidden="true">*</span><span class="hf-visually-hidden">, Eerste divisie</span></td>'
 
-    // The words of the division stay together, so a place breaks only before them.
-    expect(html).toContain('3 (Eerste\u00a0divisie)')
-    expect(html).toContain('2 (Eerste\u00a0divisie)')
-    expect(html).toContain('<td class="hf-numeric hf-cell-wraps">3 (Eerste')
-    expect(html).not.toContain('9 (')
-    expect(html).not.toContain('1 (')
+    expect(html).toContain(`<td class="hf-numeric">3${mark}`)
+    expect(html).toContain(`<td class="hf-numeric">2${mark}`)
+    expect(html.split(mark)).toHaveLength(3)
+    // One footnote under the legend, for both places.
+    expect(html.match(/class="hf-table-footnote"/g)).toHaveLength(1)
+    expect(html).toContain(
+      '<span class="hf-table-footnote"><span aria-hidden="true">*</span> Eerste divisie</span></p>',
+    )
+    expect(html).not.toContain('(Eerste')
+  })
+
+  it('has no footnote when every season was in the Eredivisie', () => {
+    expect(render()).not.toContain('hf-table-footnote')
   })
 
   it('names those seasons under the card and says what the dotted line is', () => {
@@ -233,7 +241,7 @@ describe('SeasonBySeasonCard', () => {
   it('says what was taken off, and nothing about the place after it', () => {
     const html = render({ choice: 'europe' })
 
-    expect(html).toContain('2025/26: 2 punten afgetrokken</p></section>')
+    expect(html).toContain('2025/26: 2 punten afgetrokken.</p></section>')
     expect(html).not.toContain('De plek is die in de competitie')
     expect(html).not.toContain('We kennen de plek')
   })

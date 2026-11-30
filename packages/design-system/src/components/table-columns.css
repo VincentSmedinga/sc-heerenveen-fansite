@@ -22,4 +22,9 @@
   .hf-table-legend-item:last-child {
     margin-inline-end: 0;
   }
+
+  /* A footnote of a table, on a line of its own right under the legend. */
+  .hf-table-footnote {
+    display: block;
+  }
 }

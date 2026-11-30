@@ -104,9 +104,8 @@ describe('data-table.css', () => {
     expect(css).toMatch(/\.hf-table-scroll \{\s*overflow-x: auto;\s*position: relative;\s*\}/u)
   })
 
-  it('keeps a season whole, and lets a cell that may wrap break at its spaces', () => {
+  it('keeps a season whole', () => {
     expect(css).toMatch(/\.hf-data-table \.hf-data-table-whole \{\s*white-space: nowrap;/u)
-    expect(css).toMatch(/\.hf-data-table td\.hf-cell-wraps \{\s*white-space: normal;/u)
   })
 
   it('keeps room behind the last column of signs, for the ring of its link', () => {

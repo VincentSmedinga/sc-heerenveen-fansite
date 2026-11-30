@@ -1,4 +1,4 @@
-import { Card, DataTable, Heading, tableColumns, tableLegend, Text } from '@fansite/design-system'
+import { Card, DataTable, Heading, tableColumns, tableLegend } from '@fansite/design-system'
 
 import type { MatchLink } from './cijfers-search'
 import type { CompetitionTally } from './competitionTally'
@@ -19,6 +19,8 @@ const figureColumns = [
 ] as const
 const columns = ['Competitie', ...figureColumns] as const
 const legend = tableLegend(figureColumns)
+/** What the play-offs are, in the footnote of their row. */
+const playOffsFootnote = 'Wedstrijden tegen Nederlandse clubs om een plek in Europa.'
 
 /**
  * The card "Per competitie" of Cijfers for all seasons: a row for each kind of competition we
@@ -26,8 +28,8 @@ const legend = tableLegend(figureColumns)
  * and the goals for and against, the same columns as Seizoen voor seizoen. Where the card is
  * narrow, as on a phone, won, drawn and lost wait behind the button Toon meer. A row is a
  * link to the search of matches with that competition chosen. The card counts every
- * competition whatever the choice of the page, so it does not say so. A line under the table
- * says that Play-offs is the play-offs for European football. Every European cup has a row of
+ * competition whatever the choice of the page, so it does not say so. A footnote at Play-offs
+ * says that these are the play-offs for European football. Every European cup has a row of
  * its own, and there is no row Europa (#1354). Without a match there is no card.
  */
 export function CompetitionTallyCard({
@@ -60,15 +62,13 @@ export function CompetitionTallyCard({
             return {
               cells: [played, won, drawn, lost, scoreCell(goalsFor, goalsAgainst)],
               header: label,
+              ...(value === 'play-offs' ? { footnote: playOffsFootnote } : {}),
               href: link?.href ?? searchHref({ ...nothing, competitions: [value] }),
               ...(link === undefined ? {} : { display: rowLinkText(label, link, `in ${label}`) }),
             }
           })}
         />
       </DataTable.More>
-      {tallies.some(({ value }) => value === 'play-offs') && (
-        <Text appearance="meta">De play-offs zijn de wedstrijden tegen Nederlandse clubs om een plek in Europa.</Text>
-      )}
     </Card>
   )
 }

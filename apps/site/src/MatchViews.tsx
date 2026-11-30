@@ -380,12 +380,14 @@ export function GoalsPerQuarterCard({
             }))}
             sortable={false}
           />
-          <Text>{`Na de 80e minuut: ${formatNumber(late.scored)} voor, ${formatNumber(late.conceded)} tegen`}</Text>
-          <Text>{`In blessuretijd: ${formatNumber(stoppage.scored)} voor, ${formatNumber(stoppage.conceded)} tegen`}</Text>
+          <Text>
+            {`Na de 80e minuut: ${formatNumber(late.scored)} voor, ${formatNumber(late.conceded)} tegen. `}
+            {`In blessuretijd: ${formatNumber(stoppage.scored)} voor, ${formatNumber(stoppage.conceded)} tegen.`}
+          </Text>
           <BasedOn known={known} played={played} />
           {extraTime && (
             <Text appearance="meta">
-              Doelpunten in de verlenging tellen niet mee in de tabel, wel in de twee regels erboven.
+              Doelpunten in de verlenging tellen niet mee in de tabel, wel in de twee zinnen erboven.
             </Text>
           )}
         </>
@@ -468,7 +470,7 @@ export function LeaguePlaceCard({
         <Text>
           {standings.length === 0
             ? `We hebben ${table} nog niet gevonden. Kijk straks nog eens.`
-            : `We hebben de plek van sc Heerenveen in ${table} nog niet. Kijk straks nog eens.`}
+            : `We hebben onze plek in ${table} nog niet. Kijk straks nog eens.`}
         </Text>
       ) : (
         <>
@@ -482,9 +484,7 @@ export function LeaguePlaceCard({
             // The places per part are a short list in its own order: no sorting.
             sortable={false}
           />
-          {placeSentences(place).map((sentence) => (
-            <Text key={sentence}>{sentence}</Text>
-          ))}
+          {placeText(place) === '' ? null : <Text>{placeText(place)}</Text>}
           <Text appearance="meta">
             {`Stand na ${place.played} ${place.played === 1 ? 'wedstrijd' : 'wedstrijden'}`}
           </Text>
@@ -585,12 +585,11 @@ export function AttendanceCard({
         ticks={ticks}
         tickText={formatNumber}
       />
-      <Text>{`Gemiddeld ${formatNumber(average ?? 0)} toeschouwers per thuiswedstrijd`}</Text>
-      {highest && (
-        <Text>
-          {`Het meest: ${formatNumber(highest.attendance ?? 0)}, tegen ${highest.match.opponent} op ${formatTableDay(highest.match.matchDate)}`}
-        </Text>
-      )}
+      <Text>
+        {`Gemiddeld ${formatNumber(average ?? 0)} toeschouwers per thuiswedstrijd.`}
+        {highest &&
+          ` Het meest: ${formatNumber(highest.attendance ?? 0)}, tegen ${highest.match.opponent} op ${formatTableDay(highest.match.matchDate)}.`}
+      </Text>
       <Disclosure summary="Per thuiswedstrijd">
         {/* Only a table of all competitions has a column for the button. */}
         {competition === 'all' ? (
@@ -787,13 +786,11 @@ export function MatchFlowCard({
           </DataTable.More>
           <Text>
             {wonAfterTrailing === 0
-              ? 'Na een achterstand won sc Heerenveen nog geen wedstrijd.'
-              : `Na een achterstand won sc Heerenveen ${wonAfterTrailing === 1 ? '1 wedstrijd' : `${wonAfterTrailing} wedstrijden`}.`}
-          </Text>
-          <Text>
+              ? 'Na een achterstand wonnen we nog geen wedstrijd. '
+              : `Na een achterstand wonnen we ${wonAfterTrailing === 1 ? '1 wedstrijd' : `${formatNumber(wonAfterTrailing)} wedstrijden`}. `}
             {notWonAfterLead === 0
-              ? 'Na een voorsprong liet sc Heerenveen nog geen winst liggen.'
-              : `Na een voorsprong haalde sc Heerenveen in ${notWonAfterLead === 1 ? '1 wedstrijd' : `${notWonAfterLead} wedstrijden`} geen winst.`}
+              ? 'Na een voorsprong lieten we nog geen winst liggen.'
+              : `Na een voorsprong haalden we in ${notWonAfterLead === 1 ? '1 wedstrijd' : `${formatNumber(notWonAfterLead)} wedstrijden`} geen winst.`}
           </Text>
         </>
       )}
@@ -1724,31 +1721,31 @@ function hasShootOut(match: MatchLineMatch): boolean {
 }
 
 /**
- * The two sentences under the table: where sc Heerenveen stands to the leader and to the last.
+ * The two sentences under the table: where we stand to the leader and to the last.
  * A club that is itself the leader (no leader is given) or the last says so. The sentences are
  * left out when it is the only club that has played, and there is nothing to compare.
  */
-function placeSentences({ last, leader }: LeaguePlace): string[] {
+function placeText({ last, leader }: LeaguePlace): string {
   const sentences: string[] = []
 
   if (leader !== undefined) {
     sentences.push(
       leader.points === 0
-        ? `sc Heerenveen heeft evenveel punten als de koploper, ${leader.club}.`
-        : `sc Heerenveen staat ${pointsWord(leader.points)} achter de koploper, ${leader.club}.`,
+        ? `We hebben evenveel punten als de koploper, ${leader.club}.`
+        : `We staan ${pointsWord(leader.points)} achter de koploper, ${leader.club}.`,
     )
   } else if (last !== undefined) {
-    sentences.push('sc Heerenveen staat bovenaan.')
+    sentences.push('We staan bovenaan.')
   }
   if (last !== undefined) {
     sentences.push(
       last.points === 0
-        ? `sc Heerenveen heeft evenveel punten als de laatste, ${last.club}.`
-        : `sc Heerenveen staat ${pointsWord(last.points)} voor op de laatste, ${last.club}.`,
+        ? `We hebben evenveel punten als de laatste, ${last.club}.`
+        : `We staan ${pointsWord(last.points)} voor op de laatste, ${last.club}.`,
     )
   } else if (leader !== undefined) {
-    sentences.push('sc Heerenveen staat onderaan.')
+    sentences.push('We staan onderaan.')
   }
 
-  return sentences
+  return sentences.join(' ')
 }
