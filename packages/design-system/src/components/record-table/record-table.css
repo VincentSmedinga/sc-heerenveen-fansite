@@ -6,7 +6,7 @@
  */
 
 @layer hf.components {
-  /* As wide as an icon, also when it is empty, so the names of the rows stand under each other. */
+  /* As wide as an icon, also when empty, so the names of the rows stand under each other. */
   .hf-record-table-icon {
     display: inline-block;
     inline-size: 1em;
