@@ -139,9 +139,10 @@ export const Labelled = meta.story({
         </Heading>
         <BarChart
           axis={{
-            labels: ['1–15', '16–30', '31–45', '46–60', '61–75', '76–90'].map((text, index) => ({
+            // As on the page: a range does not break after its dash.
+            labels: ['1–15', '16–30', '31–45', '46–60', '61–75', '76–90'].map((range, index) => ({
               at: index + 0.5,
-              text,
+              text: range.replace('–', '–\u2060'),
             })),
           }}
           bars={[7, 3, 2, 3, 5, 6].map((value) => ({ label: String(value), tone: 'plain', value }))}
