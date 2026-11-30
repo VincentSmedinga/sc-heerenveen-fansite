@@ -13,7 +13,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'Het logo van de Fansite: het schild met de Friese banen en een pompeblêd, het woordmerk en "sinds 1997". Het is één plaatje met de naam "sc Heerenveen Fansite, sinds 1997".',
+          'Het logo van de Fansite: het schild met de Friese banen en een pompeblêd, en het woordmerk. Het is één plaatje met de naam "sc Heerenveen Fansite".',
           'Zet het logo in een `Link` naar de homepage; de naam van het logo is dan de naam van de link.',
           'De SVG-bestanden in `src/assets` zijn voor plekken buiten de site, zoals een social-afbeelding.',
         ].join('\n'),
@@ -59,7 +59,7 @@ const headerAt = (width: number) => (
 const widthParameters = (width: number) => ({
   docs: {
     description: {
-      story: `De kop op ${width} pixels breed, met een tweede ronde knop naast de knop voor licht en donker. Het woordmerk blijft op één regel.`,
+      story: `De kop op ${width} pixels breed, met een tweede ronde knop naast de knop voor licht en donker. Het woordmerk breekt alleen tussen twee woorden af.`,
     },
   },
   layout: 'fullscreen' as const,
@@ -75,10 +75,4 @@ export const Width390 = meta.story({
   name: 'Kop op 390 pixels',
   parameters: widthParameters(390),
   render: () => headerAt(390),
-})
-
-export const Width600 = meta.story({
-  name: 'Kop op 600 pixels, met "sinds 1997" ernaast',
-  parameters: widthParameters(600),
-  render: () => headerAt(600),
 })

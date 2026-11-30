@@ -44,7 +44,9 @@ const bannerAt = (width: number) => (
 )
 
 const widthParameters = (width: number) => ({
-  docs: { description: { story: `De kop op ${width} pixels breed. Het woordmerk blijft op één regel.` } },
+  docs: {
+    description: { story: `De kop op ${width} pixels breed. Het woordmerk breekt alleen tussen twee woorden af.` },
+  },
   layout: 'fullscreen' as const,
 })
 
@@ -58,10 +60,4 @@ export const Width390 = meta.story({
   name: 'Op 390 pixels',
   parameters: widthParameters(390),
   render: () => bannerAt(390),
-})
-
-export const Width600 = meta.story({
-  name: 'Op 600 pixels, met "sinds 1997" ernaast',
-  parameters: widthParameters(600),
-  render: () => bannerAt(600),
 })

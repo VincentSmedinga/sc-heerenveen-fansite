@@ -1,6 +1,6 @@
 /*
- * The logo: the shield, and beside it the wordmark with "sinds 1997". The text follows the heading and secondary
- * text roles, so it is dark on the page in light, light in dark, and light in the header.
+ * The logo: the shield, and beside it the wordmark. The text follows the heading text role, so
+ * it is dark on the page in light, light in dark, and light in the header.
  * An inline-flex box passes no underline on from a link around it.
  */
 
@@ -21,6 +21,7 @@
   .hf-logo {
     align-items: center;
     display: inline-flex;
+    flex-wrap: wrap;
     gap: var(--hf-logo-gap);
   }
 
@@ -31,34 +32,16 @@
   }
 
   /*
-   * The wordmark and the tagline are two boxes in a row that wraps. The wordmark is fluid (--hf-wordmark-font-size) and
-   * stays on one line. Under 600px the tagline is under it (see below); from 600px it is beside it, and goes under it when
-   * there is no room. The height of each box is its line height and not a line of text with a strut, so it does not change
-   * when the font of the wordmark has loaded and the page does not jump under a visitor who is already scrolling.
+   * The wordmark is a box of its own beside the shield, centred on it. It is fluid
+   * (--hf-wordmark-font-size), takes the room the shield leaves and wraps by word where it does
+   * not fit on one line. It is never narrower than its longest word: where that word does not
+   * fit beside the shield, with the text zoomed far, the wordmark goes under the shield, so
+   * nothing falls off. As a flex item it is as high as its lines and not as a line of text with
+   * a strut, so it does not change with the font while it takes as many lines, and the page
+   * does not jump under a visitor who is already scrolling.
    */
-  .hf-logo-text {
-    align-items: baseline;
-    column-gap: var(--hf-space-s);
-    display: flex;
-    flex-wrap: wrap;
-    min-inline-size: 0;
-  }
-
-  /* The wordmark may be narrower than its text only when the text is zoomed so far that it is wider than the line. */
   .hf-logo-wordmark {
     color: var(--hf-colour-text-heading);
-    min-inline-size: 0;
-  }
-
-  .hf-logo-tagline {
-    color: var(--hf-colour-text-secondary);
-    font-size: var(--hf-label-font-size);
-    line-height: var(--hf-label-line-height);
-    white-space: nowrap;
-
-    /* Under 600px the wordmark takes the whole line, so "sinds 1997" goes under it. This is the one place for that. */
-    @media (width < 37.5rem) {
-      flex-basis: 100%;
-    }
+    flex: 1 1 0;
   }
 }

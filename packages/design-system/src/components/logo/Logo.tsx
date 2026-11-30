@@ -16,10 +16,9 @@ const shieldPath =
 export type LogoProps = Omit<ComponentPropsWithoutRef<'span'>, 'aria-label' | 'children' | 'role'>
 
 /**
- * The logo of the Fansite: the shield with the Frisian bands and a pompeblêd, the wordmark and
- * "sinds 1997". The wordmark is text in the Truculenta of the type style, so it takes the
- * colour of the theme. The whole logo is one image with the name "sc Heerenveen Fansite, sinds
- * 1997".
+ * The logo of the Fansite: the shield with the Frisian bands and a pompeblêd, and the
+ * wordmark. The wordmark is text in the Truculenta of the type style, so it takes the colour of
+ * the theme. The whole logo is one image with the name "sc Heerenveen Fansite".
  */
 export const Logo = ({ className, ...props }: LogoProps) => {
   // Every logo on a page needs ids of its own for the shield and the clipping path.
@@ -28,12 +27,7 @@ export const Logo = ({ className, ...props }: LogoProps) => {
   const field = `${id}-field`
 
   return (
-    <span
-      {...props}
-      aria-label="sc Heerenveen Fansite, sinds 1997"
-      className={classNames('hf-logo', className)}
-      role="img"
-    >
+    <span {...props} aria-label="sc Heerenveen Fansite" className={classNames('hf-logo', className)} role="img">
       <svg aria-hidden="true" className="hf-logo-mark" focusable="false" viewBox="0 0 192 192">
         <defs>
           <path d={shieldPath} id={shield} />
@@ -53,10 +47,7 @@ export const Logo = ({ className, ...props }: LogoProps) => {
           <Pompebled fill="#c22826" />
         </g>
       </svg>
-      <span className="hf-logo-text">
-        <span className="hf-logo-wordmark hf-wordmark">sc Heerenveen Fansite</span>{' '}
-        <span className="hf-logo-tagline">sinds 1997</span>
-      </span>
+      <span className="hf-logo-wordmark hf-wordmark">sc Heerenveen Fansite</span>
     </span>
   )
 }

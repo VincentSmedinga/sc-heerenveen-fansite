@@ -119,18 +119,21 @@ describe('the stripes of the Frisian flag in page.css', () => {
 describe('the row of the header in page.css', () => {
   const header = css.slice(css.indexOf('.hf-page-header {'), css.indexOf('.hf-page-body {'))
 
-  it('is a grid with the logo and the theme button in one row, and has no place for the menu', () => {
-    expect(header).toContain('display: grid;')
-    expect(header).toContain('grid-template-columns: minmax(0, 1fr);')
-    expect(header).toContain('grid-auto-flow: column;')
-    expect(header).not.toContain('flex-wrap')
+  it('is a row with the logo and the theme button, and has no place for the menu', () => {
+    expect(header).toContain('display: flex;')
+    expect(header).toContain('align-items: center;')
     expect(header).not.toContain('.hf-navigation')
-    expect(header).not.toContain('grid-column')
+    expect(header).not.toContain('grid')
   })
 
   it('keeps the space under the logo that was between the logo and the line of the menu', () => {
     expect(header).toContain('padding-block: max(var(--hf-space-m), env(safe-area-inset-top, 0px)) var(--hf-space-xs);')
-    expect(header).toContain('gap: 0 var(--hf-space-s);')
+    expect(header).toContain('row-gap: var(--hf-space-xs);')
+  })
+
+  it('has 0.5rem between the logo and the first button, and no room between two buttons', () => {
+    expect(header).not.toMatch(/(?<![a-z-])gap:|column-gap/)
+    expect(header).toMatch(/> :where\(:first-child \+ \*\) \{\s*margin-inline-start: var\(--hf-space-s\);\s*\}/)
   })
 
   it('aligns the logo in its link to the top, so the link is as tall as the logo and not as the line of text', () => {
@@ -141,9 +144,16 @@ describe('the row of the header in page.css', () => {
     expect(header).not.toMatch(/> :has\(> \.hf-logo\) \{[^}]*display: flex;/)
   })
 
-  it('gives the logo the rest of the row and each button after it a column of its own, at the end', () => {
-    expect(header).toContain('grid-auto-columns: auto;')
-    expect(header).not.toContain('justify-self')
+  it('gives the logo the room the buttons leave, with room for its longest word or else the whole row', () => {
+    const logo = header.match(/> :is\(\.hf-logo, :has\(> \.hf-logo\)\):first-child \{([^{}]*)@media/)?.[1]
+
+    expect(logo).toContain('flex: 1 1 0;')
+    expect(logo).toContain('min-inline-size: min(100%, var(--hf-wordmark-font-size) * 8);')
+  })
+
+  it('moves the buttons to the next row, at the end, when they do not fit beside that room', () => {
+    expect(header).toContain('flex-wrap: wrap;')
+    expect(header).toContain('justify-content: flex-end;')
   })
 })
 

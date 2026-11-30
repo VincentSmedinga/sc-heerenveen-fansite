@@ -264,6 +264,8 @@
   Tot dat geladen is, toont de browser een vervangend lettertype (`font-display: swap`).
 - **Alternatieven:** de SVG-bestanden als plaatje gebruiken, met een variant per thema en de andere met CSS verbergen.
   Of de bestanden in de pagina zetten, wat 24 kB per pagina kost.
+- **Later:** zie _"Sinds 1997" staat achter het motto in de footer, niet meer in het logo_ (30 november 2026): het component en de SVG-bestanden van de Fansite hebben geen "sinds 1997" meer.
+  Het woordmerk blijft echte tekst.
 
 ## Geen disclaimer, wel "Voor supporters, door supporters"
 
@@ -279,6 +281,8 @@
   "sinds 1997" staat sindsdien alleen nog in het logo.
   Het motto staat sinds 27 oktober 2026 zonder komma, zoals de site het al had: zie _De footer zegt waar de site over gaat, met het motto eronder_.
   Het motto is sinds 22 november 2026 "Voor fans door fans.": zie _In teksten schrijven we "fan" en "fans", niet "supporter"_ in `redactie.md`.
+- **Later:** zie _"Sinds 1997" staat achter het motto in de footer, niet meer in het logo_ (30 november 2026): de footer zegt "Voor fans door fans, sinds 1997." en het logo heeft het jaar niet meer.
+  Een disclaimer komt er nog steeds niet.
 
 ## Storybook toont de code van het voorbeeld
 
@@ -386,6 +390,7 @@
   Of "Koppen over sc Heerenveen uit de media, met een link naar het hele verhaal."
 - **Later:** zie _De footer zegt waar de site over gaat, met het motto eronder_.
   Het motto staat daar zonder komma, zoals de site het al had.
+- **Later:** zie _"Sinds 1997" staat achter het motto in de footer, niet meer in het logo_ (30 november 2026): "sinds 1997" staat niet meer in het logo, maar achter het motto in de footer.
 
 ## De MCP-server van Storybook draait als add-on in de dev-server
 
@@ -1387,6 +1392,8 @@
   Een lijst van wat er te vinden is; die veroudert.
   "Sinds 1997 …"; dat botst met de beslissing van 22 oktober 2026 dat "sinds 1997" alleen in het logo staat.
   Een regel uit een supporterslied; de rechten, en sommige regels zijn van de club of van een andere club.
+- **Later:** zie _"Sinds 1997" staat achter het motto in de footer, niet meer in het logo_ (30 november 2026): de tweede regel van de Fansite is "Voor fans door fans, sinds 1997.", die van het Forum krijgt geen jaar.
+  Het bezwaar tegen "Sinds 1997" in de footer geldt niet meer, omdat het jaar niet meer in het logo staat.
 
 ## Een knop naar boven in de footer, alleen op lange pagina's, en alleen met CSS
 
@@ -4182,6 +4189,11 @@
   Zo blijft het leesbaar naast de ronde knoppen.
 - **Later:** vervangt de oude regel dat het woordmerk onder 40em vast 28 pixels is en op twee regels mag staan.
 - **Alternatieven:** het woordmerk laten afbreken op twee regels; een kleiner vast woordmerk; "sinds 1997" weglaten op een telefoon.
+- **Later:** zie _"Sinds 1997" staat achter het motto in de footer, niet meer in het logo_ (30 november 2026): "sinds 1997" staat niet meer onder of naast het woordmerk, en de regel voor 600 pixels is weg.
+- **Later:** zie _De knoppen in de header gaan naar een volgende rij als het logo de ruimte nodig heeft_ (30 november 2026): de header is geen raster meer.
+  Met de knop voor je account erbij staat het woordmerk van 320 tot 377 pixels op twee regels, en vanaf 377 pixels op één regel.
+  Voor #1753 waren het op 390 pixels ook nog twee regels.
+  De lettergrootte blijft zoals hij was.
 
 ## Alleen kaarten van een spel krijgen een groot watermerk van dat spel
 
@@ -5081,3 +5093,41 @@
   Alleen redacteuren zien Beheer.
 - **Alternatieven:** de rijen links aansluiten en Forum rechts op de tweede rij zetten, zoals eerst.
   Dan is een extra breekpunt nodig, dat bij elke andere naam opnieuw gemeten moet worden.
+
+## "Sinds 1997" staat achter het motto in de footer, niet meer in het logo
+
+- **Datum:** 30 november 2026
+- **Besluit:** de footer van de site zegt "Voor fans door fans, sinds 1997." (#1753).
+  Het logo is het schild met het woordmerk, in het component en in de SVG-bestanden van de Fansite.
+  Het motto zelf blijft "Voor fans door fans."
+- **Waarom:** het jaar hoort bij wie we zijn en staat zo nog steeds op elke pagina.
+  De header wordt rustiger, en op een telefoon 9 tot 13 pixels lager.
+  Met één logo zonder jaar kunnen de bestanden niet van de header gaan afwijken.
+- **Gevolg:** de footer van de Fansite en die van het Forum hebben niet meer precies dezelfde tweede regel.
+- **Alternatieven:** "Voor fans door fans. Sinds 1997." (het jaar staat dan in een losse zin); zonder komma (dat leest alsof de fans pas sinds 1997 fan zijn); de SVG-bestanden met het jaar houden (twee versies van het logo); een eigenschap op `Logo` om het jaar te tonen (geen enkele plek heeft die nodig).
+
+## De knoppen in de header gaan naar een volgende rij als het logo de ruimte nodig heeft
+
+- **Datum:** 30 november 2026
+- **Besluit:** de header is een rij die kan omlopen (`flex-wrap`), geen raster met een vaste kolom per knop (#1753).
+  - Het logo neemt de ruimte die de knoppen overlaten.
+    Het houdt ruimte voor het schild en het langste woord naast elkaar: ongeveer acht keer de maat van het woordmerk, of de hele rij als die smaller is.
+  - Passen de knoppen daar niet naast, dan gaan ze aan de rechterkant naar een volgende rij.
+  - Past het langste woord ook op een eigen rij niet naast het schild, dan staat het woordmerk onder het schild.
+  - Op de gewone lettergrootte blijft alles op één rij, van 320 tot 1280 pixels.
+- **Waarom:** met tekst van 200 procent viel de sitenaam over de twee knoppen.
+  Dat mag niet (WCAG 1.4.4 en 1.4.10).
+- **Nadeel:** met flink vergrote tekst is de header hoger, en bij sommige maten staan de twee knoppen onder elkaar.
+  De maat van acht keer hoort bij deze naam: met een langere naam moet je hem opnieuw meten.
+- **Alternatieven:** het raster houden (de naam blijft over de knoppen vallen); de naam binnen een woord laten afbreken (slecht leesbaar); een breekpunt in pixels (volgt de lettergrootte en het aantal knoppen niet).
+
+## De twee ronde knoppen in de header staan tegen elkaar
+
+- **Datum:** 30 november 2026
+- **Besluit:** tussen twee ronde knoppen in de header zit geen ruimte (#1753).
+  Tussen het logo en de eerste knop blijft 0,5 rem.
+- **Waarom:** elke knop heeft zelf al ruimte om zijn pictogram: 44 pixels om een pictogram van 26 pixels.
+  De naam van de site krijgt 8 pixels meer.
+  Met de knop voor je account staat hij daardoor al vanaf 377 pixels op één regel, in plaats van vanaf 427 pixels.
+  De header is nu op elke breedte onder 480 pixels 64 pixels hoog, ook zolang het lettertype niet geladen is.
+- **Alternatieven:** 0,5 rem tussen de knoppen houden (de header hangt dan van 427 tot en met 434 pixels van het lettertype af); ook de ruimte voor de eerste knop weghalen (de naam staat dan al vanaf 355 pixels op één regel, maar vlak tegen de knop).
