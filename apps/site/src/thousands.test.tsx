@@ -89,7 +89,8 @@ const many: SearchableMatch[] = Array.from({ length: 1001 }, (_, index) => ({
 
 describe('the figures of the matches', () => {
   it('writes the goals for and against of a table with a point, and sorts them as a number', () => {
-    expect(scoreCell(1892, 1817)).toEqual({ sortValue: 75, text: '1.892–1.817' })
+    expect(scoreCell(1892, 1817)).toEqual({ breaks: true, sortValue: 75, text: '1.892–1.817' })
+    expect(scoreCell(999, 12)).toEqual({ sortValue: 987, text: '999–12' })
   })
 
   it('writes the number of matches in a link to the search, and in the line of a tally', () => {

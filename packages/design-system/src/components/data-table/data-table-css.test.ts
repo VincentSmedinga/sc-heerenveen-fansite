@@ -83,9 +83,9 @@ describe('data-table.css', () => {
     expect(css).toMatch(/& \.hf-data-table-marked \{\s*white-space: nowrap;/u)
   })
 
-  it('lets a score break after its dash in an opened table with little room, so all columns fit', () => {
+  it('lets a long score break after its dash in a table with all its columns and little room, also without JavaScript', () => {
     expect(css).toMatch(
-      /@container hf-data-table-more \(inline-size < 19rem\) \{\s*\.hf-data-table-more\[data-open\] \.hf-data-table td\.hf-numeric \{\s*white-space: normal;/u,
+      /@container hf-data-table-more \(inline-size < 18\.375rem\) \{\s*\.hf-data-table-more:is\(\[data-open\], :not\(\[data-ready\]\)\) \.hf-data-table td\.hf-cell-breaks \{\s*white-space: normal;/u,
     )
   })
 

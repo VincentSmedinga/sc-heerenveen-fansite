@@ -15,7 +15,8 @@ export type CardGroupProps = Omit<ComponentPropsWithoutRef<'section'>, 'aria-lab
 
 /**
  * A group of cards under a heading of its own, on a page with many cards, such as the
- * statistics: a level 2 heading under a line, and the cards in two columns (CardColumns).
+ * statistics: a level 2 heading under a line, and the cards in two columns (CardColumns) when
+ * each is then at least as wide as on a phone.
  * The group is a section named by its heading, so a screen reader finds it and the bar "Op
  * deze pagina" can link to it. The heading of each card in it is a level 3. The line has its
  * own colour, the darkest sand in light (`--hf-colour-border-group`). card-group.css sets it.

@@ -159,6 +159,7 @@ export const TableRows = ({
                   'hf-numeric',
                   index + 1 === keyColumn && 'hf-key',
                   columns[index + 1]?.more === true && 'hf-more-column',
+                  typeof cell === 'object' && cell.breaks === true && 'hf-cell-breaks',
                 )}
                 key={columns[index + 1]?.name ?? index}
               >

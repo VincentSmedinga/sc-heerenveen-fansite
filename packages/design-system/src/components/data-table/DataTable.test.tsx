@@ -654,3 +654,18 @@ describe('a DataTable.Group that knows how long its rows are', () => {
     expect(html).toContain('<span class="hf-data-table-marked"><a href="/x">2–1</a></span>')
   })
 })
+
+describe('a cell that may break', () => {
+  it('has a class of its own, and no other cell has it', () => {
+    const html = renderToStaticMarkup(
+      <DataTable
+        caption="Doelpunten"
+        columns={['Competitie', 'Gespeeld', 'Doelpunten']}
+        rows={[{ cells: [1126, { breaks: true, sortValue: 100, text: '1.600–1.500' }], header: 'Eredivisie' }]}
+      />,
+    )
+
+    expect(html).toContain('<td class="hf-numeric hf-cell-breaks">1.600–1.500</td>')
+    expect(html.match(/hf-cell-breaks/g)).toHaveLength(1)
+  })
+})

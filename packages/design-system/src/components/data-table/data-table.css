@@ -380,12 +380,13 @@
 
 @layer hf.components {
   /*
-   * Opened where the room is under 19rem, as on a narrow phone, all columns only fit
-   * when a score of two large numbers may break after its dash, such as the goals for and
-   * against. A single number has no place to break.
+   * With all columns and less room than a table with large figures needs, as on a narrow
+   * phone, such a table only fits when a long score may break after its dash (`breaks` on
+   * the cell, such as the goals for and against over all seasons). Other cells never break.
+   * Without JavaScript (no `data-ready`) every column is there, so the same holds.
    */
-  @container hf-data-table-more (inline-size < 19rem) {
-    .hf-data-table-more[data-open] .hf-data-table td.hf-numeric {
+  @container hf-data-table-more (inline-size < 18.375rem) {
+    .hf-data-table-more:is([data-open], :not([data-ready])) .hf-data-table td.hf-cell-breaks {
       white-space: normal;
     }
   }

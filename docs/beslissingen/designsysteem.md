@@ -3445,6 +3445,7 @@
   - **Een lijst in twee kolommen:** `List` heeft `columns`, met CSS multi-column, voor korte regels zoals een werelddeel en zijn aantal; de volgorde in de code blijft de leesvolgorde.
 - **Waarom:** grid lanes haalt de gaten weg waar de browser het kent, en wie het niet kent ziet nog altijd een goede pagina.
 - **Alternatieven:** twee losse kolommen (een andere volgorde in de code, en de rechterkolom wordt zo'n 45 procent langer); één kolom; een script dat de kolommen vult.
+- **Later:** sinds 30 november 2026 staan in een `CardGroup` twee kaarten pas naast elkaar als elk minstens 20,5rem breed is (#1777); zie _Een geopende tabel past ook in een smalle kaart_.
 
 ## Een zoekpagina krijgt een filterkaart, een chip en een regel met de uitslagen
 
@@ -5301,7 +5302,8 @@
 
 - **Datum:** 30 november 2026
 - **Besluit:** twee kaarten in een `CardGroup` staan pas naast elkaar als elk minstens 20,5rem breed is, zo breed als op een telefoon van 360 pixels.
-  In een geopende `DataTable.More` met minder dan 19rem ruimte mag een score van twee getallen na zijn streepje afbreken (#1777).
+  In een `DataTable.More` met alle kolommen en weinig ruimte, geopend of zonder JavaScript, mag een lange score, met een getal vanaf 1.000, na zijn streepje afbreken (#1777).
+  Andere cellen breken niet.
 - **Waarom:** Per competitie past met alle kolommen niet in een kaart van 208 tot 290 pixels, en ook niet op een telefoon van 320 pixels.
   De breedte van de kaarten is het besluit van #1782, dat hier eerder nodig was.
 - **Alternatieven:** de kaart die opengaat over de hele rij laten lopen (de kaart springt dan onder de knop weg); de tabel in zijn eigen vlak laten schuiven (dat vraagt #1782 pas, en #1777 vraagt dat ze past); kleinere letters.
