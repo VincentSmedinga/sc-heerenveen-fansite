@@ -213,13 +213,13 @@ describe('BarChart', () => {
         [...number.classList].filter((name) => name.startsWith('hf-bar-chart-number-')),
       ),
     ).toEqual([
-      [],
+      ['hf-bar-chart-number-first'],
       ['hf-bar-chart-number-from-26'],
       ['hf-bar-chart-number-from-12'],
       ['hf-bar-chart-number-from-26'],
       [],
       ['hf-bar-chart-number-from-26'],
-      ['hf-bar-chart-number-from-12'],
+      ['hf-bar-chart-number-from-12', 'hf-bar-chart-number-last'],
     ])
   })
 
@@ -239,6 +239,7 @@ describe('BarChart', () => {
     const numbers = [...container.querySelectorAll('.hf-bar-chart-number')]
 
     expect(numbers.map((number) => number.textContent)).toEqual(['1990', '2000', '2010', '2020', '2030', '2040', 'Nu'])
+    // A number that is not optional always shows, and is not moved at an end of the plot.
     expect(numbers.at(-1)?.className).toBe('hf-bar-chart-number')
   })
 

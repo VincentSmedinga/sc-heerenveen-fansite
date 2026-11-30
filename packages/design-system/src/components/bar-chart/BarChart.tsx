@@ -281,12 +281,22 @@ export const BarChart = ({
         // The width of the chart from which it shows: an optional number may have none.
         const width = label.optional ? optionalWidths[optional.indexOf(label)] : 0
 
+        // The outer two of the optional numbers stick out less far past the ends of the plot.
+        const edge = !label.optional
+          ? undefined
+          : label === optional[0]
+            ? 'first'
+            : label === optional.at(-1)
+              ? 'last'
+              : undefined
+
         return width === null || width === undefined
           ? []
-          : [{ at: label.at, start: false, text: label.text, wide: false, width }]
+          : [{ at: label.at, edge, start: false, text: label.text, wide: false, width }]
       }) ??
       axisLabels(slots, from).map(({ narrow, slot }) => ({
         at: slot + 0.5,
+        edge: undefined,
         start: from > 0 && slot === from,
         text: labelOf(slot),
         wide: !narrow,
@@ -370,6 +380,7 @@ export const BarChart = ({
                     number.start && 'hf-bar-chart-number-start',
                     number.wide && 'hf-bar-chart-number-wide',
                     number.width > 0 && `hf-bar-chart-number-from-${number.width}`,
+                    number.edge && `hf-bar-chart-number-${number.edge}`,
                   )}
                   key={number.at}
                   style={{ '--hf-bar-chart-across': acrossOf(number.at, slots) } as CSSProperties}

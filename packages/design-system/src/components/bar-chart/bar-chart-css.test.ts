@@ -105,6 +105,16 @@ describe('bar-chart.css', () => {
     }
   })
 
+  it('keeps the first and last optional number near their end of the plot, with the stroke in place', () => {
+    // Each reaches 1.35em past its stroke at most, and the stroke moves back by as much.
+    expect(declarationsOf('.hf-bar-chart-number-first')).toMatch(/transform: translateX\(max\(-50%, -1\.35em\)\)/u)
+    expect(declarationsOf('.hf-bar-chart-number-first::before')).toMatch(/inset-inline-start: min\(50%, 1\.35em\)/u)
+    expect(declarationsOf('.hf-bar-chart-number-last')).toMatch(/transform: translateX\(min\(-50%, 1\.35em - 100%\)\)/u)
+    expect(declarationsOf('.hf-bar-chart-number-last::before')).toMatch(
+      /inset-inline-start: max\(50%, 100% - 1\.35em\)/u,
+    )
+  })
+
   it('puts a stroke above every number, in the colour of its text, so it is as visible in light and dark', () => {
     const stroke = declarationsOf('.hf-bar-chart-number::before')
 

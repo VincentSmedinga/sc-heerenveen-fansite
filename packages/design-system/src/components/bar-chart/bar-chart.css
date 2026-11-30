@@ -247,6 +247,28 @@
     inset-inline-start: 0;
   }
 
+  /*
+   * The first and the last optional number can sit close to an end of the plot. Neither
+   * reaches more than 1.35em past its stroke towards that end, a little over half the width of
+   * a year: with wider letter spacing it grows the other way and stays within the card. Its
+   * stroke stays where it was.
+   */
+  .hf-bar-chart-number-first {
+    transform: translateX(max(-50%, -1.35em));
+  }
+
+  .hf-bar-chart-number-first::before {
+    inset-inline-start: min(50%, 1.35em);
+  }
+
+  .hf-bar-chart-number-last {
+    transform: translateX(min(-50%, 1.35em - 100%));
+  }
+
+  .hf-bar-chart-number-last::before {
+    inset-inline-start: max(50%, 100% - 1.35em);
+  }
+
   .hf-bar-chart-number-wide,
   .hf-bar-chart-number-from-12,
   .hf-bar-chart-number-from-18,
