@@ -193,7 +193,7 @@ describe('the page with all seasons, /spelers/cijfers/alle', () => {
     expect(card.indexOf('2005/06')).toBeLessThan(card.indexOf('2003/04'))
   })
 
-  it('has the card Clubtopscorer per seizoen with a star and a line for a season with unknown scorers', async () => {
+  it('has the card Clubtopscorer per seizoen with a footnote for a season with unknown scorers', async () => {
     vi.mocked(getAllTimeMatches).mockResolvedValue([
       match('2000/01', [goal('Een')]),
       match('2000/01', [], { goalsFor: 2 }),
@@ -201,11 +201,18 @@ describe('the page with all seasons, /spelers/cijfers/alle', () => {
 
     const html = await render()
 
-    expect(html).toContain('1<span')
-    expect(html).toContain('niet alle doelpuntenmakers bekend')
-    expect(html).toContain('* Van een deel van de wedstrijden van dit seizoen kennen we de doelpuntenmakers niet.')
-    // The line explains the table, so it stands in the block of its list, above a button.
-    expect(html).toMatch(/<div class="hf-show-all[^>]*>(?:(?!<\/section>).)*<\/table><\/div><p[^>]*>\* Van een deel/s)
+    const note = 'Van een deel van de wedstrijden van dit seizoen kennen we de doelpuntenmakers niet.'
+
+    // The asterisk is for the eye; a screen reader hears the footnote after the goals.
+    expect(html).toContain(`1<span aria-hidden="true">*</span><span class="hf-visually-hidden">, ${note}</span></td>`)
+    // The footnote explains the table, so it stands in the block of its list, above a button,
+    // and its asterisk there is hidden from a screen reader too.
+    expect(html).toMatch(
+      new RegExp(
+        `<div class="hf-show-all[^>]*>(?:(?!</section>).)*</table></div><p class="hf-meta hf-bar-legend"[^>]*><span class="hf-table-footnote"><span aria-hidden="true">\\*</span> ${note}</span></p>`,
+        's',
+      ),
+    )
   })
 
   it('has every season in one table that can sort, with a button when there are more than five', async () => {

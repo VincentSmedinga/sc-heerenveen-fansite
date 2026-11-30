@@ -629,7 +629,7 @@ De delen zijn:
 
 De cijfers van de strafschoppen en de eigen doelpunten blijven staan, ook als ze 0 zijn.
 Zonder doelpunt in een gespeelde wedstrijd is de kaart één zin zonder delen en zonder knop voor een afbeelding.
-De kaart telt de gespeelde wedstrijden waarvan de doelpunten bekend zijn, zoals Doelpunten per kwartier, en zegt onderaan van hoeveel wedstrijden we ze niet kennen, in dezelfde vorm als de andere kaarten.
+De kaart telt de gespeelde wedstrijden waarvan de doelpunten bekend zijn, ook als een minuut ontbreekt, en zegt onderaan van hoeveel wedstrijden we ze niet kennen, in dezelfde vorm als de andere kaarten.
 Een speler wordt herkend zoals in de lijst van doelpuntenmakers.
 De balk "Op deze pagina:" van `/spelers/cijfers` heeft drie links, naar Doelpuntenmakers, Doelpunten per linie en Bijzondere doelpunten (`playerFiguresShortcuts` in `src/statisticsShortcuts.ts`, `app/@shortcuts/spelers/cijfers`), en vijf bij een seizoen met verslagen (zie hieronder).
 De kaarten Alle spelers, Assists en Minuten (`AllPlayersCard` en `RankingCard` in `src/ReportFiguresCards.tsx`, #832) staan er alleen bij een seizoen met minstens één verslag dat `klaar` is: Alle spelers in de hoofdkolom onder Doelpuntenmakers, Assists en Minuten bovenaan de zijkolom.
@@ -725,9 +725,13 @@ Ze heeft acht delen:
   Onder de tabellen van de uitslagen staat een tabel met de competities van de getelde wedstrijden en hun aantal (`competitionCounts`), met de meeste wedstrijden bovenaan en bij gelijk aantal in de volgorde van de site; de schakelaar bepaalt de rijen.
   Onder de kaart staat niets over het aantal wedstrijden: volledige gegevens zijn stil (zie `DataLine`).
   Een club zonder gespeelde wedstrijd krijgt de kaart niet.
-- De kaart "De plek van … en de onze" op het zachte vlak, onder "Uitslagen geteld" (`ClubPlacesCard` in `src/OpponentViews.tsx`): een tabel met per seizoen waarin we allebei in de Eredivisie speelden onze eindplek en die van de club, de nieuwste eerst.
+- De kaart "De plek van … en de onze" op het zachte vlak, onder "Uitslagen geteld" (`ClubPlacesCard` in `src/OpponentViews.tsx`): een tabel met per seizoen waarin we allebei in dezelfde competitie eindigden onze eindplek en die van de club, de nieuwste eerst.
   Onze plek komt uit `getFinalPlaces`, die van de club uit `listStandingsPlaces`, gekoppeld via de namen van de club (`clubKeysOf` en `clubPlacesOf` in `src/opponents.ts`), dus ook onder een oude naam.
-  Het lopende seizoen telt niet mee, de kaart volgt de schakelaar niet en eindigt met "Alleen de Eredivisie"; zonder gemeenschappelijk seizoen is er geen kaart.
+  Het lopende seizoen telt niet mee en de kaart volgt de schakelaar niet; zonder gemeenschappelijk seizoen is er geen kaart.
+  Eindigden we steeds allebei in de Eredivisie, dan eindigt de kaart met "Alleen de Eredivisie".
+  Anders heeft een plek in een andere competitie een voetnoot met de naam ervan.
+  De kaart eindigt dan met "De plekken zijn die in de Eredivisie, tenzij de voetnoot iets anders zegt."
+  Daarna staat er "Ze volgen niet de keuze van de competitie."
 - De kaart "Toeschouwers tegen …" op het zachte vlak, met de afbeeldingsknop, na "De plek van … en de onze" en vóór Doelpuntenmakers (`ClubAttendanceCard` in `src/OpponentViews.tsx`, het anker `#toeschouwers`): een staaf (`BarChart`) per thuiswedstrijd tegen de club, van het eerste seizoen naar het laatste, met onder de as het jaar van het eerste seizoen en daarna van elk vijfde (`clubAttendanceOf` in `src/opponents.ts`).
   Passen niet alle jaren, zoals op een smalle grafiek of met grote tekst, dan valt om de andere weg, en zo nodig meer.
   Het eerste jaar blijft altijd.
@@ -807,10 +811,12 @@ Dat is de Eredivisie, of de Eerste divisie in een seizoen met wedstrijden daarva
 Op Cijfers staan ze samen in de groep Competitie, en elk noemt de competitie in zijn label en in zijn laatste regel, zoals "Alleen de Eerste divisie".
 De grafiek heeft 34 plekken, en een plek voor elke competitiewedstrijd als het er meer zijn.
 Zonder doelpunt met een minuut zegt een seizoen dat voorbij is "Van dit seizoen kennen we geen doelpunten met een minuut."
+Hebben sommige doelpunten wel een minuut, maar telt de kaart zo geen doelpunt, dan zegt hij van hoeveel wedstrijden we de minuten niet kennen.
 Op de pagina van een club volgt de kaart Resultaten sinds de schakelaar ook niet: hij telt de Eredivisie, omdat de grafiek twee wedstrijden per seizoen kan tonen en een bekerwedstrijd of play-offwedstrijd geen vaste plek in een seizoen heeft.
 Een bekerwedstrijd en een play-offwedstrijd tellen met de score na de verlenging.
 Een strafschoppenserie telt niet mee in de doelpunten, maar wel in de uitkomst: een wedstrijd die gelijk eindigt en op strafschoppen wordt beslist, is een winst of een verlies.
 Doelpunten in de verlenging blijven buiten de tabel van Doelpunten per kwartier, met de zin die dat zegt; de twee zinnen eronder tellen ze wel.
+Die kaart en de twee zinnen tellen een wedstrijd alleen als we van elk doelpunt de minuut kennen, of als hij in 0–0 eindigde (`goalsPerQuarter` in `src/matches.ts`).
 De hulpfuncties in `src/matches.ts` krijgen de keuze als laatste argument (`CompetitionChoice`); wie het weglaat, krijgt wat de kaart tot nu toe deed.
 
 De keuze blijft bij elke link: de schakelaar zelf, de knop "Laad 5 meer" van De nul gehouden (die een formulier met een verborgen veld is) en de seizoenskiezer, die de keuze als verborgen veld (`fields`) naar de route `kies` stuurt.

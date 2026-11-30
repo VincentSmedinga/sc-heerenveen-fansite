@@ -729,3 +729,69 @@ describe('a footnote', () => {
     ])
   })
 })
+
+describe('a footnote in a table with text', () => {
+  const note = 'Niet alles bekend'
+  const rows = [
+    { cells: ['Een', { content: 3, sortValue: 3 }], header: '2001/02' },
+    { cells: ['Twee', { content: 1, footnote: note, sortValue: 1 }], header: '2000/01' },
+  ]
+  const table = (sortable: boolean) => (
+    <DataTable
+      appearance="text"
+      caption="Per seizoen"
+      columns={['Seizoen', 'Speler', 'Doelpunten']}
+      rows={rows}
+      sortable={sortable}
+    />
+  )
+
+  it('is an asterisk for the eye and its text for a screen reader, in the cell', () => {
+    expect(renderToStaticMarkup(table(false))).toContain(
+      '<td>1<span aria-hidden="true">*</span><span class="hf-visually-hidden">, Niet alles bekend</span></td>',
+    )
+  })
+
+  it('stands once under the table and describes it, also when the table sorts', () => {
+    render(table(true))
+    const lines = [...document.querySelectorAll('.hf-table-footnote')]
+
+    expect(lines.map((line) => line.textContent)).toEqual(['* Niet alles bekend'])
+    expect(screen.getByRole('table').getAttribute('aria-describedby')).toBe(lines[0]?.parentElement?.id)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Doelpunten' }))
+
+    expect(screen.getByRole('row', { name: /2000\/01/u }).textContent).toContain('1*, Niet alles bekend')
+    expect(screen.getByRole('row', { name: /2001\/02/u }).textContent).not.toContain('*')
+  })
+
+  it('is also in the line under the row header when its column folds', () => {
+    render(
+      <DataTable
+        appearance="text"
+        caption="Ingeklapt"
+        columns={['Seizoen', { fold: true, name: 'Speler' }, { fold: true, name: 'Doelpunten' }]}
+        rows={rows}
+        sortable={false}
+      />,
+    )
+
+    expect(document.querySelector('tbody tr:nth-child(2) th .hf-data-table-folded')?.innerHTML).toBe(
+      'Twee · 1<span aria-hidden="true">*</span><span class="hf-visually-hidden">, Niet alles bekend</span>',
+    )
+    expect(document.querySelector('.hf-table-footnote')?.textContent).toBe('* Niet alles bekend')
+  })
+
+  it('is left out of a table without one', () => {
+    render(
+      <DataTable
+        appearance="text"
+        caption="Leeg"
+        columns={['Seizoen', 'Speler']}
+        rows={[{ cells: ['Een'], header: 'x' }]}
+      />,
+    )
+
+    expect(document.querySelector('.hf-table-footnote')).toBeNull()
+  })
+})

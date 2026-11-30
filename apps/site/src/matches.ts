@@ -899,13 +899,13 @@ type MatchWithGoals = PublicMatch & { goalsAgainst: number; goalsFor: number }
  * The extremes of the Eredivisie this season, from the played matches with a score: the biggest
  * win (the biggest difference in our favour), the biggest loss, and the match with the most
  * goals. They come from the score and so count every played match. Our earliest and our last
- * goal come from the goals, so they count only the matches whose goals are known, as
- * `goalsPerQuarter` does, and leave out a goal in extra time and one without a minute (0). An
- * own goal of an opponent is a goal of ours, because `ours` says who profits. When two matches
- * are level, the one played last wins, as the matches are in the order they were played; of two
- * goals at the same minute, the later one in the list. A win needs a difference in our favour,
- * and a loss one against us, so a season of draws has neither. The cup is left out, unless the
- * choice is `all`: then a cup tie counts on its score after extra time.
+ * goal come from the goals, so they count only the matches whose goals are known, and leave
+ * out a goal in extra time and one without a minute. An own goal of an opponent is a goal of
+ * ours, because `ours` says who profits. When two matches are level, the one played last wins,
+ * as the matches are in the order they were played; of two goals at the same minute, the later
+ * one in the list. A win needs a difference in our favour, and a loss one against us, so a
+ * season of draws has neither. The cup is left out, unless the choice is `all`: then a cup tie
+ * counts on its score after extra time.
  */
 export function extremesOf(matches: PublicMatch[], choice: CompetitionChoice = 'league'): Extremes {
   const played = playedMatchesOf(matches, choice)
@@ -934,23 +934,24 @@ export function extremesOf(matches: PublicMatch[], choice: CompetitionChoice = '
 
 /**
  * The goals of sc Heerenveen and of its opponents per quarter of an hour, in the played matches
- * of the season whose goals are known, in the league and, for the choice `all`, the cup. A goal
- * in stoppage time counts in the quarter before it: 45+1 is minute 45 and 90+3 is minute 90. A
- * goal after minute 90 is in extra time and is left out, and so is a minute that can't be
- * played (0). A goal counts for the club that profits, as `ours` says, so an own goal is a goal
- * of the other club. A match counts when it has at least one goal, or when it ended 0-0: a
- * match with a score and no goals is one where the page named no scorers, or where they did not
- * fit the result, and it is left out. A match that is not played, or has no score, is left out
- * too.
+ * of the season of which we know the minute of every goal, in the league and, for the choice
+ * `all`, the cup. A goal in stoppage time counts in the quarter before it: 45+1 is minute 45
+ * and 90+3 is minute 90. A goal after minute 90 is in extra time and is left out. A goal counts
+ * for the club that profits, as `ours` says, so an own goal is a goal of the other club. A
+ * match counts when it has at least one goal and the minute of each, or when it ended 0-0. A
+ * match with a score and no goals (the page named no scorers, or they did not fit the result),
+ * and a match with a goal without a minute or with minute 0, which no match has, is left out as
+ * a whole. A match that is not played, or has no score, is left out too.
  */
 export function goalsPerQuarter(matches: PublicMatch[], choice: CompetitionChoice = 'all'): GoalsPerQuarter {
   const played = matches.filter((match) => matchCountsFor(match, choice) && match.status === 'played')
-  const known = played.filter(hasKnownGoals)
+  const known = played.filter(hasKnownMinutes)
   const scored = quarterLabels.map(() => 0)
   const conceded = quarterLabels.map(() => 0)
 
   for (const goal of known.flatMap((match) => match.goals)) {
-    if (goal.minute === null || goal.minute < 1 || goal.minute > 90) {
+    // Every minute is known here; a goal in extra time is left out.
+    if (goal.minute === null || goal.minute > 90) {
       continue
     }
 
@@ -970,15 +971,29 @@ export function goalsPerQuarter(matches: PublicMatch[], choice: CompetitionChoic
 }
 
 /**
+ * Whether a played match that the choice counts has a goal with a minute. A card of the
+ * minutes can count none of the matches while this is so: each of them then misses the
+ * minute of another goal.
+ */
+export function hasTimedGoals(matches: PublicMatch[], choice: CompetitionChoice) {
+  return matches.some(
+    (match) =>
+      matchCountsFor(match, choice) &&
+      match.status === 'played' &&
+      match.goals.some((goal) => goal.minute !== null && goal.minute >= 1),
+  )
+}
+
+/**
  * The late goals of the matches `goalsPerQuarter` counts: the goals after the 80th minute
  * (`late`) and the goals in stoppage time (`stoppage`), of sc Heerenveen and against it, in the
- * same matches (the league and, for the choice `all`, the cup, with the goals known). A goal
+ * same matches (the league and, for the choice `all`, the cup, with every minute known). A goal
  * after the 80th minute is one from minute 81, so 90+3 and a goal in extra time are in it, and
  * 80 is not. A goal in stoppage time is one with added time (45+1, 90+3 and 105+1), and a goal
  * without added time counts for its minute alone: Wikipedia gives the added time only for some
  * goals, so a goal at 90 with no added time is late and not in stoppage time. A goal counts
- * for the club that profits (`ours`), so an own goal is a goal of the other club, and a minute
- * that can't be played (0) is left out. A goal can be in both.
+ * for the club that profits (`ours`), so an own goal is a goal of the other club. A goal can
+ * be in both.
  */
 export function lateGoalsOf(
   matches: PublicMatch[],
@@ -988,7 +1003,7 @@ export function lateGoalsOf(
   const stoppage: LateGoals = { conceded: 0, scored: 0 }
   const known = matches
     .filter((match) => matchCountsFor(match, choice) && match.status === 'played')
-    .filter(hasKnownGoals)
+    .filter(hasKnownMinutes)
 
   for (const goal of known.flatMap((match) => match.goals)) {
     const side = goal.ours ? 'scored' : 'conceded'
@@ -997,7 +1012,7 @@ export function lateGoalsOf(
       late[side]++
     }
 
-    if (goal.minute !== null && goal.minute >= 1 && goal.stoppageMinutes !== null && goal.stoppageMinutes > 0) {
+    if (goal.stoppageMinutes !== null && goal.stoppageMinutes > 0) {
       stoppage[side]++
     }
   }
@@ -1016,6 +1031,14 @@ function hasKnownGoals(match: PublicMatch): match is MatchWithGoals {
     match.goalsAgainst !== null &&
     (match.goals.length > 0 || match.goalsFor + match.goalsAgainst === 0)
   )
+}
+
+/**
+ * Whether a played match has its goals with the minute of every one, so that it can be counted
+ * by the minute. Minute 0 is no minute of a match.
+ */
+function hasKnownMinutes(match: PublicMatch): match is MatchWithGoals {
+  return hasKnownGoals(match) && match.goals.every((goal) => goal.minute !== null && goal.minute >= 1)
 }
 
 const emptyRow = (): FlowRow => ({ drawn: 0, lost: 0, matches: 0, points: 0, won: 0 })
@@ -1139,7 +1162,7 @@ export function matchFlowOf(matches: PublicMatch[]): MatchFlow {
   const played = matches.filter((match) => countsFor(match.competition, 'league') && match.status === 'played')
   // The flow reads the order of the goals, so a goal without a minute (the old fansite) says
   // nothing about it: the match is left out, as one without goals.
-  const known = played.filter(hasKnownGoals).filter((match) => match.goals.every((goal) => goal.minute !== null))
+  const known = played.filter(hasKnownMinutes)
   const flow: MatchFlow = {
     atHalfTime: { ahead: emptyRow(), behind: emptyRow(), level: emptyRow() },
     firstGoal: { opponent: emptyRow(), ours: emptyRow() },
@@ -1600,10 +1623,10 @@ export function scorerSortName(goal: ScorerGoal): string {
 }
 
 /**
- * The goals that stand out in the played matches of the season whose goals are known (as for
- * `goalsPerQuarter`: a match with a score and no goals is left out), in the league and, for the
- * choice `all`, the cup. A match counts on its goals, so a goal in extra time counts, and a
- * shoot-out has no goals at all.
+ * The goals that stand out in the played matches of the season whose goals are known (a match
+ * with a score and no goals is left out), in the league and, for the choice `all`, the cup. A
+ * match counts on its goals, so a goal in extra time counts, and a shoot-out has no goals at
+ * all.
  *
  * A hattrick is three or more goals by one player in one match, a double (a "dubbelslag") is
  * exactly two. A player who scored a hattrick in a match is not also in the doubles of that

@@ -1553,13 +1553,15 @@ describe('lateGoalsOf', () => {
 describe('a goal without a minute', () => {
   const unknown = (...rest: Goal[]) => played([goal('Onbekend', { minute: null }), ...rest])
 
-  it('is left out of the quarters, the late goals and the earliest and latest goal, like a minute that can not be played', () => {
-    const match = unknown(goal('Proefman', { minute: 20 }))
+  it('keeps its whole match out of the quarters and the late goals', () => {
+    const match = unknown(goal('Proefman', { minute: 85, stoppageMinutes: 1 }))
 
-    expect(goalsPerQuarter([match]).scored).toEqual([0, 1, 0, 0, 0, 0])
+    expect(goalsPerQuarter([match])).toMatchObject({ known: 0, played: 1, scored: [0, 0, 0, 0, 0, 0] })
     expect(lateGoalsOf([match])).toEqual({ late: { conceded: 0, scored: 0 }, stoppage: { conceded: 0, scored: 0 } })
+  })
 
-    const extremes = extremesOf([match])
+  it('is no earliest or latest goal itself, but the other goals of its match are', () => {
+    const extremes = extremesOf([unknown(goal('Proefman', { minute: 20 }))])
 
     expect(extremes.earliestGoal?.goal.player).toBe('Proefman')
     expect(extremes.latestGoal?.goal.player).toBe('Proefman')
@@ -1621,8 +1623,14 @@ describe('goalsPerQuarter', () => {
     expect(goalsPerQuarter(matches)).toMatchObject({ known: 1, scored: [0, 0, 0, 0, 0, 0] })
   })
 
-  it('leaves out a goal with minute 0, which no match has', () => {
-    expect(goalsPerQuarter([minutes(0)]).scored).toEqual([0, 0, 0, 0, 0, 0])
+  it('counts a match as known only when it has the minute of every goal', () => {
+    const partly = played([goal('Onbekend', { minute: null }), goal('Proefman', { minute: 20 })])
+
+    expect(goalsPerQuarter([partly, minutes(10)])).toMatchObject({ known: 1, played: 2, scored: [1, 0, 0, 0, 0, 0] })
+  })
+
+  it('leaves out a match with a goal in minute 0, which no match has', () => {
+    expect(goalsPerQuarter([minutes(0, 20)])).toMatchObject({ known: 0, scored: [0, 0, 0, 0, 0, 0] })
   })
 
   it('counts the goals of the opponents as goals against', () => {

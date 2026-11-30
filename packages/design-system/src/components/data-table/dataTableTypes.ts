@@ -210,8 +210,9 @@ export type DataTableTextRow = {
   /**
    * The cells of the row, one for each column after the first. A cell is text, a number or any
    * other content, such as a link, but not interactive controls that need a label of their own.
-   * A cell as `{ content, sortValue }` shows `content` and sorts on `sortValue`. A column in
-   * which a cell is a link or a sign without a `sortValue` does not sort.
+   * A cell as `{ content, sortValue }` shows `content` and sorts on `sortValue`, and can have
+   * a `footnote`. A column in which a cell is a link or a sign without a `sortValue` does not
+   * sort.
    */
   cells: readonly (DataTableTextValueCell | ReactNode)[]
   /** What the row is about, as plain text. It is the row header, so it must be unique. */
@@ -225,4 +226,9 @@ export type DataTableTextRow = {
 }
 
 /** A cell of a table with text that holds more than text, with the value to sort on. */
-export type DataTableTextValueCell = { content: ReactNode; sortValue: DataTableSortValue }
+export type DataTableTextValueCell = {
+  content: ReactNode
+  /** An explanation of this cell, as in a table of numbers (see `DataTableRow.footnote`). */
+  footnote?: string | undefined
+  sortValue: DataTableSortValue
+}

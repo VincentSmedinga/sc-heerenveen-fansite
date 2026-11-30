@@ -5404,6 +5404,8 @@
     Een tabel met tekst en de andere tabellen hebben het niet, want geen pagina vraagt het.
   - De voetnoten staan in dezelfde alinea als de legenda, elk op een eigen regel, dus een schermlezer hoort ze ook als beschrijving van de tabel.
   - Staat de rij met een voetnoot achter de knop "Toon alle seizoenen", dan staat de voetnoot er al: de rij hoort bij de tabel.
+- **Later:** sinds 30 november 2026 heeft ook een cel van een tabel met tekst een `footnote`, voor Clubtopscorer per seizoen (#1800).
+  Een rij van zo'n tabel heeft het niet, want geen pagina vraagt het.
 
 ## Een donut toont rond de ring alleen de waarden
 

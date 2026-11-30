@@ -15,6 +15,7 @@ import {
   TableRows,
   textColumnClass,
   TextColumnText,
+  textFootnotesOf,
   TextTableRows,
 } from './dataTableParts'
 import { describeSorting, firstDirection, type SortableRow, type Sorting, sortKindOf, sortRows } from './sortRows'
@@ -160,6 +161,7 @@ export const SortableDataTable = ({
       {text ? (
         <TextTableRows
           columns={columns as readonly DataTableTextColumn[]}
+          footnotes={textFootnotesOf(rows as unknown as readonly DataTableTextRow[])}
           rows={sorted as unknown as readonly DataTableTextRow[]}
         />
       ) : (
