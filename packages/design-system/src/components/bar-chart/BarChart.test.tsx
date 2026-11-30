@@ -193,6 +193,56 @@ describe('BarChart', () => {
     expect(container.querySelector('.hf-bar-chart-title')?.textContent).toBe('Seizoen')
   })
 
+  it('gives an optional number the class of the width of the chart it shows from, the first none', () => {
+    const { container } = render(
+      <BarChart
+        axis={{
+          labels: [0, 5, 10, 15, 20, 25, 30].map((place) => ({
+            at: place + 0.5,
+            optional: true,
+            text: String(1990 + place),
+          })),
+        }}
+        bars={Array.from({ length: 36 }, () => null)}
+        max={3}
+      />,
+    )
+
+    expect(
+      [...container.querySelectorAll('.hf-bar-chart-number')].map((number) =>
+        [...number.classList].filter((name) => name.startsWith('hf-bar-chart-number-')),
+      ),
+    ).toEqual([
+      ['hf-bar-chart-number-first'],
+      ['hf-bar-chart-number-from-26'],
+      ['hf-bar-chart-number-from-12'],
+      ['hf-bar-chart-number-from-26'],
+      [],
+      ['hf-bar-chart-number-from-26'],
+      ['hf-bar-chart-number-from-12', 'hf-bar-chart-number-last'],
+    ])
+  })
+
+  it('leaves out an optional number that has no room at any width, and keeps one that is not optional', () => {
+    const years = Array.from({ length: 11 }, (_, index) => ({
+      at: index * 5 + 0.5,
+      optional: true,
+      text: String(1990 + index * 5),
+    }))
+    const { container } = render(
+      <BarChart
+        axis={{ labels: [...years, { at: 58, text: 'Nu' }] }}
+        bars={Array.from({ length: 60 }, () => null)}
+        max={3}
+      />,
+    )
+    const numbers = [...container.querySelectorAll('.hf-bar-chart-number')]
+
+    expect(numbers.map((number) => number.textContent)).toEqual(['1990', '2000', '2010', '2020', '2030', '2040', 'Nu'])
+    // A number that is not optional always shows, and is not moved at an end of the plot.
+    expect(numbers.at(-1)?.className).toBe('hf-bar-chart-number')
+  })
+
   it('draws every number, its own and those the page picks, as the element that has the stroke', () => {
     const empty = (length: number) => Array.from({ length }, () => null)
     const own = render(<BarChart bars={empty(34)} max={3} />)

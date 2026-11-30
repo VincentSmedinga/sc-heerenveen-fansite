@@ -1437,10 +1437,13 @@ export type Attendance<T extends AttendanceMatch = PublicMatch> = {
   highest: AttendanceSlot<T> | undefined
   /** How many places have a number above 0. */
   known: number
-  /** The top of the scale: the largest number, rounded up to a multiple of `attendanceStep`. */
+  /** The top of the scale: the last of `ticks`, or 0 without a number above 0. */
   max: number
   slots: AttendanceSlot<T>[]
-  /** The values for the lines and numbers at the side, from one step to `max`. */
+  /**
+   * The values for the lines and numbers at the side: at most three, in equal steps of a
+   * multiple of `attendanceStep`, from one step to `max`.
+   */
   ticks: number[]
 }
 
@@ -1751,7 +1754,8 @@ export type SeasonRecords = {
  * never counts, because that audience is the other club's, and neither does a cancelled match.
  * A match still to be played keeps its place without a number. The average and the largest
  * only count numbers above 0: a match without an audience is not a number, and nor is an
- * unknown one.
+ * unknown one. The scale takes the smallest step, a multiple of `attendanceStep`, with which
+ * three numbers reach the largest number: the chart is too low for more.
  */
 export function attendanceOf<T extends AttendanceMatch = PublicMatch>(
   matches: readonly T[],
@@ -1762,7 +1766,8 @@ export function attendanceOf<T extends AttendanceMatch = PublicMatch>(
     .map((match) => ({ attendance: match.status === 'played' ? match.attendance : null, match }))
   const counted = slots.filter((slot) => (slot.attendance ?? 0) > 0)
   const largest = Math.max(0, ...counted.map((slot) => slot.attendance ?? 0))
-  const max = Math.ceil(largest / attendanceStep) * attendanceStep
+  const step = Math.ceil(largest / (3 * attendanceStep)) * attendanceStep
+  const count = step === 0 ? 0 : Math.ceil(largest / step)
 
   return {
     average:
@@ -1771,9 +1776,9 @@ export function attendanceOf<T extends AttendanceMatch = PublicMatch>(
         : Math.round(counted.reduce((sum, slot) => sum + (slot.attendance ?? 0), 0) / counted.length),
     highest: counted.find((slot) => slot.attendance === largest),
     known: counted.length,
-    max,
+    max: count * step,
     slots,
-    ticks: Array.from({ length: max / attendanceStep }, (_, index) => (index + 1) * attendanceStep),
+    ticks: Array.from({ length: count }, (_, index) => (index + 1) * step),
   }
 }
 

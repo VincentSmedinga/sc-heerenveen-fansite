@@ -1110,8 +1110,8 @@ describe('clubAttendanceOf', () => {
     const { labels } = clubAttendanceOf(matches, 'all')
 
     expect(labels).toEqual([
-      { at: 1, text: '2020' },
-      { at: 11, text: '2025' },
+      { at: 1, optional: true, text: '2020' },
+      { at: 11, optional: true, text: '2025' },
     ])
   })
 })

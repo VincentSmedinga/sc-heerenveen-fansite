@@ -247,19 +247,61 @@
     inset-inline-start: 0;
   }
 
-  .hf-bar-chart-number-wide {
+  /*
+   * The first and the last optional number can sit close to an end of the plot. Neither
+   * reaches more than 1.35em past its stroke towards that end, a little over half the width of
+   * a year: with wider letter spacing it grows the other way and stays within the card. Its
+   * stroke stays where it was.
+   */
+  .hf-bar-chart-number-first {
+    transform: translateX(max(-50%, -1.35em));
+  }
+
+  .hf-bar-chart-number-first::before {
+    inset-inline-start: min(50%, 1.35em);
+  }
+
+  .hf-bar-chart-number-last {
+    transform: translateX(min(-50%, 1.35em - 100%));
+  }
+
+  .hf-bar-chart-number-last::before {
+    inset-inline-start: max(50%, 100% - 1.35em);
+  }
+
+  .hf-bar-chart-number-wide,
+  .hf-bar-chart-number-from-12,
+  .hf-bar-chart-number-from-18,
+  .hf-bar-chart-number-from-24,
+  .hf-bar-chart-number-from-26 {
     display: none;
   }
 
   /*
-   * A chart with room has the numbers of 0, 1 and 3 at the side, more numbers under the
-   * places and a wider gap round each bar. The width is that of the chart, which
-   * is a card of about 28rem or wider; a card of a narrow column stays with the small
-   * chart.
+   * An optional number under the ground shows from the width of the chart that has room for
+   * it. `axis.ts` picks the class, with the same widths.
+   */
+  @container hf-bar-chart (inline-size >= 12rem) {
+    .hf-bar-chart-number-from-12 {
+      display: block;
+    }
+  }
+
+  @container hf-bar-chart (inline-size >= 18rem) {
+    .hf-bar-chart-number-from-18 {
+      display: block;
+    }
+  }
+
+  /*
+   * A chart with room has the numbers at the side, more numbers under the places and a wider
+   * gap round each bar. The width is that of the chart, which is a card of about 28rem or
+   * wider; a card of a narrow column stays with the small chart. The column of the numbers at
+   * the side is as wide as the widest of them, and at least 1.25rem.
    */
   @container hf-bar-chart (inline-size >= 24rem) {
     .hf-bar-chart-frame {
-      grid-template-columns: 1.25rem minmax(0, 1fr);
+      grid-template-columns: minmax(1.25rem, max-content) minmax(0, 1fr);
       padding-block-start: var(--hf-space-s);
     }
 
@@ -271,23 +313,38 @@
     .hf-bar-chart-scale {
       align-self: start;
       block-size: calc(100% - 0.125rem);
-      display: block;
+      display: grid;
       font-variant-numeric: tabular-nums;
       grid-column: 1;
       grid-row: 1;
-      position: relative;
+      grid-template-rows: minmax(0, 1fr);
     }
 
+    /*
+     * All numbers share one cell, at its foot, and each moves up to its value. So the column
+     * can take the width of the widest, which a number placed absolutely would not give it.
+     */
     .hf-bar-chart-scale-number {
-      inline-size: 100%;
+      place-self: end end;
+      grid-area: 1 / 1;
       inset-block-end: calc(var(--hf-bar-chart-at) * 1%);
       line-height: 1;
-      position: absolute;
-      text-align: end;
+      position: relative;
       transform: translateY(50%);
+      white-space: nowrap;
     }
 
     .hf-bar-chart-number-wide {
+      display: block;
+    }
+
+    .hf-bar-chart-number-from-24 {
+      display: block;
+    }
+  }
+
+  @container hf-bar-chart (inline-size >= 26rem) {
+    .hf-bar-chart-number-from-26 {
       display: block;
     }
   }

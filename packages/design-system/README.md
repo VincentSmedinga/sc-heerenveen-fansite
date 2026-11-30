@@ -121,6 +121,7 @@ De keuzes en hun redenen staan in [`docs/beslissingen/designsysteem.md`](../../d
 `FormChart` zet ze samen voor een seizoen, een staafje per speelronde, en `FormTimeline` voor uitslagen over de jaren, met een vaste as van jaren en gaten waar niets is gespeeld.
 `FormTimeline` krijgt per plek een uitslag of niets en de teksten; de woorden van de sleutel komen uit `tableColumns`, zoals bij `FormChart`.
 `BarChart` heeft daarvoor labels onder de plekken die de pagina kiest (`axis.labels`).
+Een label met `optional`, zoals een jaar, valt weg waar de grafiek te smal is voor alle.
 Elk getal of elke naam onder de as heeft een streepje erboven, bij de plek waar het bij hoort.
 Een `BarChart.Trend` met `labels` krijgt een `Tooltip` die de aanwijzer volgt; `Tooltip` weet niets van grafieken en is ook elders te gebruiken.
 Een label mag een stukje opmaak zijn, zoals een `Strong` om het antwoord.
