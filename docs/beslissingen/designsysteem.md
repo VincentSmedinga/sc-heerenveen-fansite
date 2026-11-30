@@ -3925,6 +3925,7 @@
   De tabel Alle spelers zet de minimale breedte op 0, omdat acht kolommen met ruimte voor twee cijfers niet op een telefoon van 320 pixels passen; haar kolommen zijn zo breed als hun cijfers en pictogram.
 - **Waarom:** de breedte van een cijferkolom hoort niet af te hangen van de lengte van de rijkoppen, en `content-box` houdt de ruimte voor twee cijfers los van de padding, die per tabel verschilt.
 - **Alternatieven:** een vaste breedte voor cijferkolommen, wat breekt bij een score als 35–17 en bij een kop met een woord; alleen `DataTable`, wat de andere tabellen uit de pas laat lopen; `table-layout: fixed`, waarbij de browser de inhoud niet kent.
+- **Later:** sinds 30 november 2026 heeft elke cijferkolom dezelfde ruimte aan de zijkanten, en wachten basis, gewisseld, ingevallen, geel en rood van Alle spelers bij weinig ruimte achter "Toon meer" (#1782); zie _Tussen twee cijferkolommen staat op elke breedte 16 pixels_.
 
 ## De doelpunten hebben een gewone bal, zonder plus
 
