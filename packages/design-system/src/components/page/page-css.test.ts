@@ -139,14 +139,14 @@ describe('the row of the header in page.css', () => {
     expect(header).not.toMatch(/> :has\(> \.hf-logo\) \{[^}]*display: flex;/)
   })
 
-  it('gives the logo the room the buttons leave, never less than its longest word', () => {
+  it('gives the logo the room the buttons leave, with room for its longest word or else the whole row', () => {
     const logo = header.match(/> :is\(\.hf-logo, :has\(> \.hf-logo\)\):first-child \{([^{}]*)@media/)?.[1]
 
     expect(logo).toContain('flex: 1 1 0;')
-    expect(logo).toContain('min-inline-size: min-content;')
+    expect(logo).toContain('min-inline-size: min(100%, var(--hf-wordmark-font-size) * 8);')
   })
 
-  it('moves the buttons to a row of their own, at the end, when that word does not fit beside them', () => {
+  it('moves the buttons to the next row, at the end, when they do not fit beside that room', () => {
     expect(header).toContain('flex-wrap: wrap;')
     expect(header).toContain('justify-content: flex-end;')
   })

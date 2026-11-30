@@ -96,8 +96,13 @@ describe('Logo', () => {
     it('keeps the wordmark in one box that may wrap by word, so a zoomed text reflows and is not cut off', () => {
       const css = strip('logo.css')
 
-      expect(css).toMatch(/\.hf-logo-wordmark \{[^}]*min-inline-size: 0;/s)
-      expect(css).not.toMatch(/white-space: nowrap|overflow/)
+      expect(css).toMatch(/\.hf-logo-wordmark \{[^}]*flex: 1 1 0;/s)
+      // Nothing may stop the wrapping, cut text off or narrow the box below its longest word.
+      expect(css).not.toMatch(/white-space|overflow|word-break|min-inline-size|min-width/)
+    })
+
+    it('goes under the shield when its longest word does not fit beside it', () => {
+      expect(strip('logo.css')).toMatch(/\.hf-logo \{[^}]*flex-wrap: wrap;/s)
     })
   })
 })

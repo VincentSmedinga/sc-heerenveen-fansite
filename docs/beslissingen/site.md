@@ -1081,6 +1081,7 @@
 - **Later:** zie _Onder 30rem staan de onderdelen van het hoofdmenu gelijk verdeeld over de breedte_ en de twee besluiten daarna in `designsysteem.md` (30 november 2026): onder 30rem staat Forum niet meer apart en vult elke rij de breedte.
   Forum alleen op een tweede rij staat daar links.
   Vanaf 30rem blijft Forum rechts, met 1 rem tussen de onderdelen.
+- **Later:** zie _"Sinds 1997" staat achter het motto in de footer, niet meer in het logo_ en _De knoppen in de header gaan naar een volgende rij als het logo de ruimte nodig heeft_ in `designsysteem.md` (30 november 2026): "sinds 1997" staat niet meer in de header, en de header is geen raster meer.
 
 ## Onder de muis en bij focus toont de themaknop het thema waar je naartoe gaat
 

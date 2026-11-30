@@ -21,6 +21,7 @@
   .hf-logo {
     align-items: center;
     display: inline-flex;
+    flex-wrap: wrap;
     gap: var(--hf-logo-gap);
   }
 
@@ -32,14 +33,15 @@
 
   /*
    * The wordmark is a box of its own beside the shield, centred on it. It is fluid
-   * (--hf-wordmark-font-size) and wraps by word where it does not fit on one line. As a flex
-   * item it is as high as its lines and not as a line of text with a strut, so it does not
-   * change when the font has loaded and the page does not jump under a visitor who is already
-   * scrolling. It may be narrower than its text only when the text is zoomed so far that a word
-   * is wider than the line.
+   * (--hf-wordmark-font-size), takes the room the shield leaves and wraps by word where it does
+   * not fit on one line. It is never narrower than its longest word: where that word does not
+   * fit beside the shield, with the text zoomed far, the wordmark goes under the shield, so
+   * nothing falls off. As a flex item it is as high as its lines and not as a line of text with
+   * a strut, so it does not change when the font has loaded and the page does not jump under a
+   * visitor who is already scrolling.
    */
   .hf-logo-wordmark {
     color: var(--hf-colour-text-heading);
-    min-inline-size: 0;
+    flex: 1 1 0;
   }
 }

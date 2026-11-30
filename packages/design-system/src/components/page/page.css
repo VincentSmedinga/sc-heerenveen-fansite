@@ -58,10 +58,11 @@
    * The band is as wide as the page, and the padding on the sides keeps what is in it in the column, in line with the body.
    *
    * It is one row: the logo, on the left, and the theme button (.hf-theme-button) on the right.
-   * The logo takes the room the buttons leave, and is never narrower than its longest word.
-   * Only where that word does not fit beside the buttons, with the text zoomed far, do the
-   * buttons go on to a row of their own under the logo, at the end, so nothing overlaps (WCAG
-   * 1.4.4 and 1.4.10).
+   * The logo takes the room the buttons leave. It keeps room for its shield and the longest
+   * word of the wordmark beside each other, about eight times the size of the wordmark, or
+   * the whole row where that is less. Where the buttons don't fit beside that, with the text
+   * zoomed far, they go on to the next row, at the end, so nothing overlaps (WCAG 1.4.4 and
+   * 1.4.10).
    * The main menu is not in it. The menu is a navigation of its own right after the header, on
    * the same blue, with a thin line above it, so the two read as one band (see
    * .hf-navigation-header in navigation.css). The space under the logo is 0.25rem, the space
@@ -109,7 +110,7 @@
     /* Round buttons after the logo sit side by side at the end. */
     > :is(.hf-logo, :has(> .hf-logo)):first-child {
       flex: 1 1 0;
-      min-inline-size: min-content;
+      min-inline-size: min(100%, var(--hf-wordmark-font-size) * 8);
 
       @media (width >= 74rem) {
         margin-inline-start: calc(-1 * var(--hf-logo-hang));

@@ -3263,6 +3263,7 @@
   Overal "fan" voor het woord zetten ("fanknop" leest onnatuurlijk).
   Een test die het woord weert: de regel staat in het hoofdstuk Redactie en in de checklist van de reviewer, en een lijst met uitzonderingen kost meer onderhoud dan hij oplevert.
 - **Later:** vervangt de toon "van supporter tot supporter" uit _De toon en de schrijfwijzer staan in het hoofdstuk Redactie_ (29 oktober 2026) en het motto "Voor supporters, door supporters" uit _Geen disclaimer, wel "Voor supporters, door supporters"_ (22 oktober 2026).
+- **Later:** zie _"Sinds 1997" staat achter het motto in de footer, niet meer in het logo_ in `designsysteem.md` (30 november 2026): de tagline blijft "Voor fans door fans.", en in de footer staat "sinds 1997" erachter.
 
 ## We tellen ook wat we niet meetellen, per reden
 
