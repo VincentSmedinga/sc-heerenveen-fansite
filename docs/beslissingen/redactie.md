@@ -1846,7 +1846,7 @@
 - **Later:** sinds 30 november 2026 vraagt alleen het lopende seizoen de lezer later terug te komen.
   Een seizoen dat voorbij is zegt "Van dit seizoen kennen we geen doelpunten met een minuut." (#1783).
   Zie _Een seizoen in de Eerste divisie telt en heet Eerste divisie_ in `site.md`.
-- **Later:** zie _Een wedstrijd telt in Doelpunten per kwartier pas als van elk doelpunt de minuut bekend is_ (30 november 2026): één doelpunt in `match_goals` is niet meer genoeg.
+- **Later:** zie _Een wedstrijd telt in Doelpunten per kwartier pas als van elk doelpunt de minuut bekend is_ (30 november 2026): één doelpunt in `match_goals` is niet meer genoeg, en de zin "geen doelpunten met een minuut" staat er alleen als geen enkel doelpunt een minuut heeft.
 
 ## De kaart heet Doelpuntenmakers, met het aantal spelers onder de kop
 
@@ -3458,5 +3458,8 @@
 - **Besluit:** de kaart Doelpunten per kwartier en de twee zinnen eronder tellen een wedstrijd alleen als we van elk doelpunt de minuut kennen, of als hij in 0–0 eindigde (#1800).
   Mist één minuut, of staat er minuut 0, dan blijft de hele wedstrijd erbuiten.
   De regel onder de kaart telt hem bij de wedstrijden waarvan we de minuten niet kennen.
+  - **Niets te tonen:** zonder één doelpunt met een minuut blijft de oude zin staan.
+    Hebben sommige doelpunten wel een minuut, maar telt de kaart zo geen doelpunt, dan zegt hij van hoeveel wedstrijden we de minuten niet kennen.
+    De kaart Hoe de wedstrijden verlopen doet hetzelfde als hij geen wedstrijd telt.
 - **Waarom:** anders zegt de kaart dat we de minuten van een wedstrijd kennen terwijl er doelpunten in ontbreken.
 - **Alternatieven:** de doelpunten met een minuut tellen en de wedstrijd als bekend rekenen (de kaart lijkt dan vollediger dan hij is).

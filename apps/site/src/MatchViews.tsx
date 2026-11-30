@@ -60,6 +60,7 @@ import {
   extremesOf,
   goalsPerQuarter,
   hasBegun,
+  hasTimedGoals,
   homeAwayOf,
   lacksResult,
   lateGoalsOf,
@@ -95,13 +96,27 @@ import { figureCell } from './table-values'
 const leagueMatches = 34
 
 /**
- * The sentence of a card without a goal with a minute. A season that is over (`season`) gets
- * no new goals, so only the current one asks to look again.
+ * The sentence of a card that has nothing to show of the minutes. Without a goal with a
+ * minute it says that: a season that is over (`season`) gets no new goals, so only the
+ * current one asks to look again. When some goals have a minute (`timed`, see
+ * `hasTimedGoals`) and the card still counts only some matches, that would not be true, so
+ * it says of how many of the `played` matches we don't know the minutes.
  */
-const noTimedGoals = (season?: string) =>
-  season === undefined
+const noTimedGoals = ({
+  known,
+  played,
+  season,
+  timed,
+}: {
+  known: number
+  played: number
+  season: string | undefined
+  timed: boolean
+}) =>
+  (timed ? missingData(known, played, 'de minuten van de doelpunten') : undefined) ??
+  (season === undefined
     ? 'We hebben nog geen doelpunten met een minuut van dit seizoen. Kijk straks nog eens.'
-    : 'Van dit seizoen kennen we geen doelpunten met een minuut.'
+    : 'Van dit seizoen kennen we geen doelpunten met een minuut.')
 
 /**
  * The short credit of a small card for the source of its matches: Wikipedia, or Wikipedia and
@@ -360,8 +375,8 @@ export function ExtremesCard({
  * them, which is what a screen reader gets, because the charts are hidden from it. Under the
  * table a sentence says of how many matches we don't know the minutes, because a match without
  * known goals has none, and, when a match went to extra time, a line that extra time is left
- * out. Without a goal in the matches we know, it is a sentence for visitors and no empty
- * charts.
+ * out. Without a goal in the matches we count, it is a sentence for visitors and no empty
+ * charts (see `noTimedGoals`).
  *
  * Under the table are two lines with the goals after the 80th minute and in stoppage time, for
  * and against (see `lateGoalsOf`), which count in the same matches and follow the switch. They
@@ -398,7 +413,7 @@ export function GoalsPerQuarterCard({
         Doelpunten per kwartier
       </Heading>
       {[...scored, ...conceded].every((count) => count === 0) ? (
-        <Text>{noTimedGoals(season)}</Text>
+        <Text>{noTimedGoals({ known, played, season, timed: hasTimedGoals(matches, competition) })}</Text>
       ) : (
         <>
           <DonutChart.Group scaled>
@@ -806,7 +821,7 @@ export function MatchFlowCard({
       </Heading>
       <Tag>{league}</Tag>
       {known === 0 ? (
-        <Text>{noTimedGoals(season)}</Text>
+        <Text>{noTimedGoals({ known, played, season, timed: hasTimedGoals(matches, 'league') })}</Text>
       ) : (
         <>
           {/* One button for both tables, which share their columns and the legend. */}

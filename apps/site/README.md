@@ -811,6 +811,7 @@ Dat is de Eredivisie, of de Eerste divisie in een seizoen met wedstrijden daarva
 Op Cijfers staan ze samen in de groep Competitie, en elk noemt de competitie in zijn label en in zijn laatste regel, zoals "Alleen de Eerste divisie".
 De grafiek heeft 34 plekken, en een plek voor elke competitiewedstrijd als het er meer zijn.
 Zonder doelpunt met een minuut zegt een seizoen dat voorbij is "Van dit seizoen kennen we geen doelpunten met een minuut."
+Hebben sommige doelpunten wel een minuut, maar telt de kaart zo geen doelpunt, dan zegt hij van hoeveel wedstrijden we de minuten niet kennen.
 Op de pagina van een club volgt de kaart Resultaten sinds de schakelaar ook niet: hij telt de Eredivisie, omdat de grafiek twee wedstrijden per seizoen kan tonen en een bekerwedstrijd of play-offwedstrijd geen vaste plek in een seizoen heeft.
 Een bekerwedstrijd en een play-offwedstrijd tellen met de score na de verlenging.
 Een strafschoppenserie telt niet mee in de doelpunten, maar wel in de uitkomst: een wedstrijd die gelijk eindigt en op strafschoppen wordt beslist, is een winst of een verlies.

@@ -99,6 +99,19 @@ describe('a season without a goal with a minute', () => {
     }
   })
 
+  it('says of how many matches we miss a minute when each has a goal with one and a goal without', () => {
+    const partly = season(2, { goals: [goal, { ...goal, minute: null }], goalsFor: 2 })
+
+    for (const html of [
+      renderToStaticMarkup(<MatchFlowCard matches={partly} season="1992/93" />),
+      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={partly} season="1992/93" />),
+      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={partly} />),
+    ]) {
+      expect(html).toContain('Van 2 van de 2 wedstrijden kennen we de minuten van de doelpunten niet.')
+      expect(html).not.toContain('geen doelpunten met een minuut')
+    }
+  })
+
   it('asks to look again on both cards in the current season', () => {
     for (const html of [
       renderToStaticMarkup(<MatchFlowCard matches={matches} />),

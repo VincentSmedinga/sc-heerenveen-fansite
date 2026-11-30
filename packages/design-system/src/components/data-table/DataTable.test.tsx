@@ -765,6 +765,23 @@ describe('a footnote in a table with text', () => {
     expect(screen.getByRole('row', { name: /2001\/02/u }).textContent).not.toContain('*')
   })
 
+  it('is also in the line under the row header when its column folds', () => {
+    render(
+      <DataTable
+        appearance="text"
+        caption="Ingeklapt"
+        columns={['Seizoen', { fold: true, name: 'Speler' }, { fold: true, name: 'Doelpunten' }]}
+        rows={rows}
+        sortable={false}
+      />,
+    )
+
+    expect(document.querySelector('tbody tr:nth-child(2) th .hf-data-table-folded')?.innerHTML).toBe(
+      'Twee · 1<span aria-hidden="true">*</span><span class="hf-visually-hidden">, Niet alles bekend</span>',
+    )
+    expect(document.querySelector('.hf-table-footnote')?.textContent).toBe('* Niet alles bekend')
+  })
+
   it('is left out of a table without one', () => {
     render(
       <DataTable

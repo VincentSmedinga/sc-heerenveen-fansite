@@ -971,6 +971,20 @@ export function goalsPerQuarter(matches: PublicMatch[], choice: CompetitionChoic
 }
 
 /**
+ * Whether a played match that the choice counts has a goal with a minute. A card of the
+ * minutes can count none of the matches while this is so: each of them then misses the
+ * minute of another goal.
+ */
+export function hasTimedGoals(matches: PublicMatch[], choice: CompetitionChoice) {
+  return matches.some(
+    (match) =>
+      matchCountsFor(match, choice) &&
+      match.status === 'played' &&
+      match.goals.some((goal) => goal.minute !== null && goal.minute >= 1),
+  )
+}
+
+/**
  * The late goals of the matches `goalsPerQuarter` counts: the goals after the 80th minute
  * (`late`) and the goals in stoppage time (`stoppage`), of sc Heerenveen and against it, in the
  * same matches (the league and, for the choice `all`, the cup, with every minute known). A goal
