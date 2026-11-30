@@ -5363,10 +5363,10 @@
 - **Keuzes bij het bouwen:**
   - Elke tabel van `DataTable`, `RecordTable`, `StandingsTable`, `TopScorersTable` en `PlayerFiguresTable` staat in `TableScroll`, behalve de tabellen van een `DataTable.Group`, die passen.
     `InputTable` en `MatchPenaltySeries` niet: de eerste wordt op een smal scherm een lijst van velden, en in de tweede breken de namen af.
-  - `DataTable.More` verbergt zijn kolommen onder 25rem in plaats van 24rem: de toeschouwers tegen een club kunnen met alle kolommen 387 pixels nodig hebben.
     Het vlak is een groep met het bijschrift als naam, en kan de focus krijgen.
     Met JavaScript meet een `ResizeObserver` of er iets te schuiven is; past de tabel, dan vervallen de naam en de focus.
     Een `region` was het alternatief; dan staat elke tabel als oriëntatiepunt in de lijst van de schermlezer.
+  - `DataTable.More` verbergt zijn kolommen onder 25rem in plaats van 24rem: de toeschouwers tegen een club kunnen met alle kolommen 387 pixels nodig hebben.
   - Een cel mag met `wraps` bij zijn spaties afbreken, zoals "(Eerste divisie)", en een deel van een rijkop met `hf-data-table-whole` breekt nooit, zoals een seizoen.
 
 ## Twee kaarten staan pas naast elkaar als elk zo breed is als op een telefoon

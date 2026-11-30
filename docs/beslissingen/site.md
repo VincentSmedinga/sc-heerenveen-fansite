@@ -6741,6 +6741,7 @@
   Een verborgen kolom is er ook niet voor een schermlezer (`display: none`), zodat de tabel leest zoals hij te zien is.
 - **Alternatieven:** een vaste clubkolom en zijwaarts scrollen (alle cijfers blijven, maar punten en doelsaldo staan buiten beeld, en het scrollgebied vraagt om een toetsenbordstop en een naam); de compacte dichtheid van de tokens (tekst van 15 px, onder de lopende tekst, en maar 133 px voor de club); twee regels per club (leest het best, maar vraagt een andere opbouw dan een tabel en sorteren met een keuzelijst).
 - **Niet in dit besluit:** onthouden welke stand de knop had tussen twee bezoeken, en andere tabellen met zes cijfers.
+- **Later:** sinds 30 november 2026 verbergt `DataTable.More` zijn kolommen onder 25rem in plaats van 24rem (#1782); zie _Een tabel die niet past verbergt een kolom en wordt niet krapper_ in `designsysteem.md`.
 
 ## Tekst op een telefoon wordt niet kleiner met fluïde lettergrootte
 
@@ -8139,7 +8140,7 @@
 - **Alternatieven:** de basis op een telefoon weglaten (de kaarten zijn dan altijd zichtbaar, maar de opstellingen verdwijnen achter een knop); de tabel zijwaarts laten scrollen (nieuw in het design system en lastig met een schermlezer); rood en geel-rood als aparte kolommen (nog breder, en geen andere tabel scheidt ze); de rij Totaal zonder kaarten (het totaal is dan niet af).
 - **Later:** dit vult _De tabel Per seizoen heeft kolommen naar de linie van de speler_ aan: zes kolommen per linie in plaats van vier.
 - **Later:** zie _Per seizoen toont de minuten van een speler, als elke wedstrijd een opstelling heeft_ (26 november 2026): met de minuten zijn het zeven kolommen voor een veldspeler en zes voor een doelman.
-- **Later:** sinds 30 november 2026 staat bij een veldspeler ook B achter "Toon meer", zodat die dan G, D en A ziet, en staan de kolommen op elke breedte even ruim uit elkaar (#1782); zie _Tussen twee cijferkolommen staat op elke breedte 16 pixels_ in `designsysteem.md`.
+- **Later:** sinds 30 november 2026 staat bij een veldspeler ook B achter "Toon meer", zodat die dan G, de minuten, D en A ziet, en staan de kolommen op elke breedte even ruim uit elkaar (#1782); zie _Tussen twee cijferkolommen staat op elke breedte 16 pixels_ in `designsysteem.md`.
 
 ## Het overzicht van alle spelers staat in drie even brede kolommen, met de bron als laatste kaart
 

@@ -367,11 +367,12 @@
   }
 
   /*
-   * A column of signs has no room at its sides, so the last one keeps a little behind it: the
-   * ring of its link stays inside the block that scrolls.
+   * A column of signs has no room at its sides, so the last one keeps a step behind it: the
+   * ring of its link, which stands 5 pixels out, stays inside the block that scrolls, in the
+   * compact admin too.
    */
   .hf-table-scroll .hf-data-table-mark-column:last-child {
-    padding-inline-end: var(--hf-space-xs);
+    padding-inline-end: var(--hf-space-s);
   }
 
   /* A cell that may wrap at its spaces, such as "3 (Eerste divisie)". */

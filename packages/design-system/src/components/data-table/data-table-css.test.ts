@@ -111,7 +111,7 @@ describe('data-table.css', () => {
 
   it('keeps room behind the last column of signs, for the ring of its link', () => {
     expect(css).toMatch(
-      /\.hf-table-scroll \.hf-data-table-mark-column:last-child \{\s*padding-inline-end: var\(--hf-space-xs\);/u,
+      /\.hf-table-scroll \.hf-data-table-mark-column:last-child \{\s*padding-inline-end: var\(--hf-space-s\);/u,
     )
   })
 
