@@ -191,6 +191,15 @@ describe('the font weights in the CSS of tables', () => {
     expect(rules.find(({ selector }) => selector === '.hf-description-list dd')?.value).toBe(token('body'))
   })
 
+  it('sets a term in the weight of a term, which is a step heavier than meta text', () => {
+    const rules = weightRules(read('components/description-list/description-list.css'))
+    const tokens = read('tokens/typography.css')
+
+    expect(rules.find(({ selector }) => selector === '.hf-description-list dt')?.value).toBe(token('term'))
+    expect(tokens).toContain('--hf-term-font-weight: 500;')
+    expect(tokens).toContain('--hf-meta-font-weight: 400;')
+  })
+
   it('sets the figure at the end of a row in the weight of a figure', () => {
     for (const [file, name] of [
       ['components/figure-list/figure-list.css', 'hf-figure-list-figure'],

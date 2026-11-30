@@ -14,7 +14,9 @@ const meta = preview.meta({
         component: [
           'Een beschrijvingslijst zet een paar korte feiten naast elkaar als paren van een term en een omschrijving, zoals de competitie en het stadion van een wedstrijd.',
           'Kies hem voor feiten die elk een naam hebben; een rij dingen zonder naam is een `List`, en cijfers in kolommen zijn een `DataTable`.',
-          'De omschrijving heeft het gewicht van gewone tekst: de kleine, grijze term onderscheidt hem al. Alleen in de variant met de term links en de waarde rechts is de waarde een getal aan het eind van een rij, en dus op het gewicht van een getal.',
+          'De term is klein, grijs en medium, en de omschrijving heeft het gewicht van gewone tekst. Alleen in de variant met de term links en de waarde rechts is de waarde een getal aan het eind van een rij, en dus op het gewicht van een getal.',
+          'Een term zegt alleen waar het antwoord over gaat: een getal, een datum of een speler staat in de omschrijving.',
+          'Kies de variant voor korte paren, zoals twee cijfers, als ze ook op een telefoon naast elkaar moeten staan.',
           'Onder elkaar staat boven elk paar een dunne lijn, ook boven het eerste, met de krappe maat van de meeste lijsten.',
           'Kies hem onder elkaar voor een naam boven een waarde, ook als de waarde een zin, een speler of een wedstrijd is: zo hoort een schermlezer wat bij elkaar hoort. Zet een waarde in de maat van gewone tekst in een `Text`, en geef een paar dat niets te tonen heeft, zoals "Nog geen", de eigenschap `empty`. `ShortFact` is er voor een regel zonder naam.',
           'Elk paar is een `DescriptionList.Item`, dat alleen in een beschrijvingslijst werkt.',
@@ -44,6 +46,20 @@ export const TwoFacts = meta.story({
     <DescriptionList>
       <DescriptionList.Item term="Hoogste">plek 2, ronde 6–7 en 10–14</DescriptionList.Item>
       <DescriptionList.Item term="Laagste">plek 11, ronde 20</DescriptionList.Item>
+    </DescriptionList>
+  ),
+})
+
+export const Short = meta.story({
+  name: 'Korte paren naast elkaar, ook op een telefoon',
+  render: () => (
+    <DescriptionList short>
+      <DescriptionList.Item term="Voor ons, benut">
+        <Text>12</Text>
+      </DescriptionList.Item>
+      <DescriptionList.Item term="Tegen ons, benut">
+        <Text>7</Text>
+      </DescriptionList.Item>
     </DescriptionList>
   ),
 })
@@ -104,6 +120,19 @@ export const WithMatches = meta.story({
           round="Speelronde 2"
           status="played"
           time="zo 25 okt"
+        />
+      </DescriptionList.Item>
+      <DescriptionList.Item term="Vroegste doelpunt">
+        <Text>minuut 3 · Testspeler</Text>
+        <Match
+          dateTime="2026-11-01"
+          goalsAgainst={1}
+          goalsFor={2}
+          home={false}
+          opponent="Testclub"
+          round="Speelronde 3"
+          status="played"
+          time="zo 1 nov"
         />
       </DescriptionList.Item>
       <DescriptionList.Item term="Langste reeks zonder nederlaag">

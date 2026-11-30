@@ -144,10 +144,13 @@
     --hf-figure-font-weight: 700;
 
     /*
-     * The name of something: the label and the legend of a form, th and dt, and the small title
-     * of a chart or a row of marks
+     * The name of something: the label and the legend of a form, th, the dt of a plain list, and
+     * the small title of a chart or a row of marks
      */
     --hf-name-font-weight: 600;
+
+    /* The term of a DescriptionList: small and quiet, and a step heavier than meta text */
+    --hf-term-font-weight: 500;
 
     /* The menu in the header and its current item, 200 heavier */
     --hf-menu-font-weight: 500;

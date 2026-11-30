@@ -1253,7 +1253,7 @@ describe('the page /wedstrijden/cijfers', () => {
           .trim(),
       )
 
-    it('is a card with a description list, each name a term and each match its description and, for a goal, the minute and the player in the name', async () => {
+    it('is a card with a description list, each name a term and each match its description and, for a goal, the minute and the player with it', async () => {
       const card = section(await render(eredivisie), 'uitersten')
 
       expect(card.match(/<dl /g)).toHaveLength(1)
@@ -1261,19 +1261,25 @@ describe('the page /wedstrijden/cijfers', () => {
       expect(lines(card)).toEqual([
         expect.stringMatching(/^Grootste overwinning .*sc Heerenveen 2–0 2 tegen 0 Testdorp FC$/),
         expect.stringMatching(/^Meeste doelpunten .*Voorbeeld United 2–2 2 tegen 2 sc Heerenveen$/),
-        expect.stringMatching(/^Vroegste doelpunt · minuut 34 · Proefman .*sc Heerenveen 2–0 2 tegen 0 Testdorp FC$/),
-        expect.stringMatching(/^Laatste doelpunt · minuut 63 · Kopie .*Voorbeeld United 2–2 2 tegen 2 sc Heerenveen$/),
+        expect.stringMatching(/^Vroegste doelpunt minuut 34 · Proefman .*sc Heerenveen 2–0 2 tegen 0 Testdorp FC$/),
+        expect.stringMatching(/^Laatste doelpunt minuut 63 · Kopie .*Voorbeeld United 2–2 2 tegen 2 sc Heerenveen$/),
       ])
     })
 
-    it('puts the name in a term right before the match in its description, with a dot a screen reader skips', async () => {
+    it('says only the name of a line in its term, with the match right after it', async () => {
+      const card = section(await render(eredivisie), 'uitersten')
+      const terms = [...card.matchAll(/<dt class="hf-meta">(.*?)<\/dt>/g)].map(([, term]) => term)
+
+      expect(terms).toEqual(['Grootste overwinning', 'Meeste doelpunten', 'Vroegste doelpunt', 'Laatste doelpunt'])
+      expect(card).toContain('<dt class="hf-meta">Grootste overwinning</dt><dd><div class="hf-match">')
+    })
+
+    it('puts the minute and the player of a goal in the description, above the match, with a dot a screen reader skips', async () => {
       const card = section(await render(eredivisie), 'uitersten')
 
-      expect(card.match(/<div><dt class="hf-meta">[^]*?<\/dt><dd><div class="hf-match">/g)).toHaveLength(4)
       expect(card).toContain(
-        '<dt class="hf-meta">Vroegste doelpunt <span aria-hidden="true">·</span> minuut 34 <span aria-hidden="true">·</span> Proefman</dt><dd><div class="hf-match">',
+        '<dt class="hf-meta">Vroegste doelpunt</dt><dd><p>minuut 34 <span aria-hidden="true">·</span> Proefman</p><div class="hf-match">',
       )
-      expect(card).toContain('<dt class="hf-meta">Grootste overwinning</dt><dd><div class="hf-match">')
     })
 
     it('leaves out a line without a match, such as the biggest loss in a season without a loss, and does not say so', async () => {
@@ -1320,8 +1326,8 @@ describe('the page /wedstrijden/cijfers', () => {
         expect.stringMatching(/^Grootste overwinning .*Testdorp FC/),
         expect.stringMatching(/^Grootste nederlaag .*sc Heerenveen 1–5 1 tegen 5 Oud Resultaat$/),
         expect.stringMatching(/^Meeste doelpunten .*Oud Resultaat/),
-        expect.stringMatching(/^Vroegste doelpunt · minuut 34 · Proefman /),
-        expect.stringMatching(/^Laatste doelpunt · minuut 90\+4 · Teststraat \(eigen doelpunt\) .*Oud Resultaat/),
+        expect.stringMatching(/^Vroegste doelpunt minuut 34 · Proefman /),
+        expect.stringMatching(/^Laatste doelpunt minuut 90\+4 · Teststraat \(eigen doelpunt\) .*Oud Resultaat/),
       ])
     })
 

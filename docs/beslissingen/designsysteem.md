@@ -4434,6 +4434,8 @@
   - **Alternatieven:** splitsen in kleur en gewicht, en legenda's en kolomletters.
 - **Later:** zie _Een omschrijving in `DescriptionList` heeft het gewone gewicht_: het antwoord bij een term heeft niet meer het naamgewicht.
   De andere waarden in dat lijstje houden het.
+- **Later:** zie _De naam in een beschrijvingslijst heeft gewicht 500_: de naam van een paar in `DescriptionList` is nu 500 in plaats van 400.
+  De andere metatekst blijft 400.
 
 ## Een achternaam en een getal aan het eind van een rij hebben overal hetzelfde gewicht
 
@@ -4587,6 +4589,8 @@
 - **Waarom:** twee opbouwen deden hetzelfde.
   Een `dl` koppelt naam en waarde ook voor een schermlezer, en de kaarten gaan zo op "Uitersten" lijken.
 - **Alternatieven:** de waarde zwaar houden; de kleine maat van de wedstrijdkop gebruiken; de nagebouwde lijst houden; "Nog geen" grijs maken met een nieuwe variant van `Text` (breder dan nodig).
+- **Later:** zie _De naam in een beschrijvingslijst heeft gewicht 500_, _De naam in een lijst zegt alleen waar het antwoord over gaat_ en _Korte paren staan ook op een telefoon naast elkaar_: de kaart Strafschoppen zet haar twee paren naast elkaar.
+  De waarde blijft in de maat en het gewicht van gewone tekst.
 
 ## Een omschrijving in `DescriptionList` heeft het gewone gewicht
 
@@ -4596,6 +4600,7 @@
 - **Waarom:** de grijze naam onderscheidt de waarde al.
   Een getal aan het eind van een rij blijft vet, zoals in tabellen en bij balken (#1607).
 - **Alternatieven:** elke `dd` normaal, ook de getallen rechts; het naamgewicht houden.
+- **Later:** zie _De naam in een beschrijvingslijst heeft gewicht 500_: de naam is niet alleen grijs, maar ook iets zwaarder.
 
 ## De lijnen en de naam boven een waarde zijn één pull request
 
@@ -5145,3 +5150,30 @@
     De grafiek zelf houdt zijn hoogte.
 - **Waarom:** zo zie je bij welke plek een getal hoort, op dezelfde manier in elke grafiek.
 - **Alternatieven:** een klein streepje bij elke plek en een langer bij een getal (onrustig bij 34 of meer plekken); streepjes alleen waar we ze al hadden.
+
+## De naam in een beschrijvingslijst heeft gewicht 500
+
+- **Datum:** 30 november 2026
+- **Besluit:** de `dt` van `DescriptionList` heeft overal gewicht 500, in de kleine maat en de rustige kleur (#1764).
+  Het gewicht staat in het token `--hf-term-font-weight`.
+  Een gewone `dl`, zonder `DescriptionList`, houdt het naamgewicht.
+- **Waarom:** zo zie je de namen en de antwoorden uit elkaar.
+- **Alternatieven:** 700 of het gewicht van een naam (600), die zwaarder zijn dan nodig; de naam groter of in de gewone tekstkleur.
+
+## De naam in een lijst zegt alleen waar het antwoord over gaat
+
+- **Datum:** 30 november 2026
+- **Besluit:** gegevens staan in de `dd`, niet in de `dt` (#1764).
+  Op de kaart Uitersten staan de minuut en de speler daarom op een eigen regel in de `dd`, boven de wedstrijd.
+- **Waarom:** de naam blijft kort en elke rij van de lijst begint hetzelfde.
+- **Alternatieven:** de minuut en de speler in de naam houden.
+
+## Korte paren staan ook op een telefoon naast elkaar
+
+- **Datum:** 30 november 2026
+- **Besluit:** `DescriptionList` krijgt de eigenschap `short` voor een paar korte namen met korte waarden, zoals twee cijfers (#1764).
+  De kolommen zijn dan minstens 6 rem breed in plaats van 8 rem, en nooit breder dan de lijst.
+  De kaart Strafschoppen gebruikt haar: de twee cijfers staan ook op 320 pixels naast elkaar, en met grotere tekst onder elkaar.
+  Met `stacked` doet de eigenschap niets.
+- **Waarom:** twee kolommen van 8 rem passen niet in een kaart op 320 pixels.
+- **Alternatieven:** elke lijst smallere kolommen geven (de kop van een wedstrijd en andere lijsten veranderen dan ook); een eigen opmaak op de kaart Strafschoppen (de site heeft geen eigen CSS).

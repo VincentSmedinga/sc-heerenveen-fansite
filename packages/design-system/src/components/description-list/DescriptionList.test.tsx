@@ -77,6 +77,22 @@ describe('DescriptionList', () => {
     expect(container.querySelector('dl.hf-description-list-aligned')).toBeNull()
   })
 
+  it('has narrower columns for short pairs, and ignores short when stacked', () => {
+    const { container } = render(
+      <>
+        <DescriptionList id="naast" short>
+          <DescriptionList.Item term="Voor ons">5</DescriptionList.Item>
+        </DescriptionList>
+        <DescriptionList id="onder" short stacked>
+          <DescriptionList.Item term="Voor ons">5</DescriptionList.Item>
+        </DescriptionList>
+      </>,
+    )
+
+    expect(container.querySelector('#naast')?.className).toBe('hf-description-list hf-description-list-short')
+    expect(container.querySelector('#onder')?.className).toBe('hf-description-list hf-description-list-stacked')
+  })
+
   it('marks a description that says there is nothing as empty, and no other', () => {
     const { container } = render(
       <DescriptionList stacked>

@@ -21,6 +21,11 @@ export type DescriptionListProps = ComponentPropsWithoutRef<'dl'> & {
    */
   aligned?: boolean
   /**
+   * Without `stacked`: narrower columns, for a few short terms with short values, such as two
+   * figures. They then stand next to each other also in a card on a phone.
+   */
+  short?: boolean
+  /**
    * Puts the pairs under each other with a line between them, the term above its description,
    * for a narrow column such as a sidebar. Without it the pairs stand next to each other as
    * far as they fit.
@@ -45,16 +50,19 @@ Item.displayName = 'DescriptionList.Item'
 
 /**
  * A few short facts as pairs of a term and a description: a `dl` of DescriptionList.Item
- * elements. The term is small and quiet, the description has the weight of running text, and
- * the pairs stand next to each other as far as they fit and wrap where they do not.
+ * elements. The term is small, quiet and a step heavier, and says only what the answer is
+ * about. Data such as a figure, a date or a player belongs in the description, which has the
+ * weight of running text. The pairs stand next to each other as far as they fit and wrap where
+ * they do not.
  * It does not know where it stands: the head of a match and a card with figures both use it.
  * description-list.css gives it its look.
  */
-export const DescriptionList = ({ aligned, className, stacked, ...props }: DescriptionListProps) => (
+export const DescriptionList = ({ aligned, className, short, stacked, ...props }: DescriptionListProps) => (
   <dl
     {...props}
     className={classNames(
       'hf-description-list',
+      !stacked && short && 'hf-description-list-short',
       stacked && 'hf-description-list-stacked',
       stacked && aligned && 'hf-description-list-aligned',
       className,

@@ -1446,6 +1446,8 @@
   Een eigenschap voor de naam op `ShortMatch` (een nieuwe API in het designsysteem, terwijl de CSS al genoeg is).
 - **Later:** zie _Onderdelen en formulieren zetten geen verticale witruimte naar buiten_ in `designsysteem.md` (3 november 2026).
   De ruimte boven de lijn van een regel met een naam is niet meer een marge op de naam maar de `gap` van de lijst, en is even groot.
+- **Later:** zie _De naam in een lijst zegt alleen waar het antwoord over gaat_ in `designsysteem.md` (30 november 2026).
+  De minuut en de speler staan niet meer in de naam, maar op een regel boven de wedstrijd in de `dd`, met een middenpunt ertussen.
 
 ## Het nieuwsarchief staat op `/nieuws`, met 50 koppen per pagina en een filter per bron
 
@@ -5941,6 +5943,8 @@
   - **Het ontwerp** laat de kaart in het zachte vlak zien met twee regels; de kaart heeft de regel over de benutte strafschoppen en de regel "Op basis van" erbij, die het ontwerp niet toont.
 - **Waarom:** supporters willen weten hoeveel strafschoppen we kregen en tegen kregen, en uit de doelpunten weten we welke uit een strafschop kwamen.
 - **Alternatieven:** de strafschoppen van een strafschoppenserie meetellen; wachten tot #408 de gemiste strafschoppen heeft; een tabel in plaats van een lijst.
+- **Later:** zie _Korte paren staan ook op een telefoon naast elkaar_ in `designsysteem.md` (30 november 2026).
+  De twee getallen staan nu naast elkaar.
 
 ## Wedstrijden · Cijfers linkt de cijfers naar de wedstrijden erachter in Zoeken
 
