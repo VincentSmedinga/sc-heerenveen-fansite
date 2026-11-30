@@ -308,7 +308,10 @@ describe('the main menu in navigation.css', () => {
   })
 
   it('has 1rem between the links from 30rem, with no other way to place them', () => {
-    expect(band.replace(/@media[^{]*\{[^{}]*\}/g, '')).not.toContain('justify-content')
+    const everywhere = band.replace(/@media[^{]*\{[^{}]*\}/g, '')
+
+    expect(everywhere.match(/(?<![a-z-])gap:[^;]*;/g)).toEqual(['gap: 0 var(--hf-space-m);'])
+    expect(everywhere).not.toMatch(/column-gap|justify-content/)
   })
 
   it('spreads the links evenly over the width below 30rem, at least 0.5rem apart', () => {
