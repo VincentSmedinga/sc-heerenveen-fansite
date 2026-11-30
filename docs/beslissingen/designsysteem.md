@@ -4191,8 +4191,8 @@
 - **Alternatieven:** het woordmerk laten afbreken op twee regels; een kleiner vast woordmerk; "sinds 1997" weglaten op een telefoon.
 - **Later:** zie _"Sinds 1997" staat achter het motto in de footer, niet meer in het logo_ (30 november 2026): "sinds 1997" staat niet meer onder of naast het woordmerk, en de regel voor 600 pixels is weg.
 - **Later:** zie _De knoppen in de header gaan naar een volgende rij als het logo de ruimte nodig heeft_ (30 november 2026): de header is geen raster meer.
-  Met de knop voor je account erbij staat het woordmerk op 320, 360, 390 en 414 pixels op twee regels, en op 480 pixels op één regel.
-  Op 320, 360 en 390 pixels was dat voor #1753 ook zo.
+  Met de knop voor je account erbij staat het woordmerk van 320 tot 427 pixels op twee regels, en vanaf 427 pixels op één regel.
+  Op 320, 360 en 390 pixels waren het voor #1753 ook twee regels.
   De lettergrootte blijft zoals hij was.
 
 ## Alleen kaarten van een spel krijgen een groot watermerk van dat spel
