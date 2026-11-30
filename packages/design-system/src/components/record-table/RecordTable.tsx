@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef } from 'react'
 
 import { formatNumber } from '../../number'
 import { classNames } from '../classNames'
+import { MatchIcon, type MatchIconName } from '../match-icon/MatchIcon'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { signedNumber, type TableColumn, tableColumns, tableLegend } from '../table-columns'
 import { TableScroll } from '../table-scroll/TableScroll'
@@ -29,6 +30,12 @@ export type RecordTableRow = {
   drawn: number
   /** The goals for minus the goals against, negative when we scored fewer. */
   goalDifference: number
+  /**
+   * An icon before the name, such as `home` before `Thuis`. It is hidden from assistive
+   * technology: the name says it. When one row has an icon, the rows and the total without one
+   * get an empty place as wide as an icon, so the names stand under each other.
+   */
+  icon?: MatchIconName | undefined
   /** The matches lost. */
   lost: number
   /** What the row is about, such as `Thuis`, `Uit` or `Totaal`. */
@@ -68,7 +75,8 @@ const columns: Column[] = [
  * icons and their words (`tableLegend`). A screen reader hears the full word, not the icon.
  * The wins, draws and losses have the colours of the results (green, grey and red), as in
  * `Match`; the words in the header say what they are, so the colour is not alone. The
- * points are the key figure, in the heaviest weight, and so is the total row. Put it in
+ * points are the key figure, in the heaviest weight, and so is the total row. A row can have
+ * an icon before its name (`icon`), as a second sign beside the word. Put it in
  * `DataTable.More` to show the wins, draws and losses after a button where it has little room.
  *
  * It is a form of its own next to `StandingsTable` and not a general version of it: a standings
@@ -79,6 +87,17 @@ const columns: Column[] = [
 export const RecordTable = ({ caption, className, rows, total, ...props }: RecordTableProps) => {
   const withPoints = [...rows, ...(total ? [total] : [])].every((row) => row.points !== undefined)
   const shown = columns.filter((column) => column.id !== 'points' || withPoints)
+
+  const withIcons = [...rows, ...(total ? [total] : [])].some((row) => row.icon !== undefined)
+
+  const header = (row: RecordTableRow) => (
+    <th scope="row">
+      {withIcons && (
+        <span className="hf-record-table-icon">{row.icon !== undefined && <MatchIcon name={row.icon} />}</span>
+      )}
+      {row.name}
+    </th>
+  )
 
   const cells = (row: RecordTableRow) =>
     shown.map((column) => (
@@ -114,7 +133,7 @@ export const RecordTable = ({ caption, className, rows, total, ...props }: Recor
           <tbody>
             {rows.map((row) => (
               <tr key={row.name}>
-                <th scope="row">{row.name}</th>
+                {header(row)}
                 {cells(row)}
               </tr>
             ))}
@@ -122,7 +141,7 @@ export const RecordTable = ({ caption, className, rows, total, ...props }: Recor
           {total && (
             <tfoot>
               <tr>
-                <th scope="row">{total.name}</th>
+                {header(total)}
                 {cells(total)}
               </tr>
             </tfoot>

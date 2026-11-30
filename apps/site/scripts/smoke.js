@@ -1334,6 +1334,11 @@ await withEmptyDatabase((database) =>
       statisticsHtml,
       /<caption class="hf-visually-hidden">De uitslagen van sc Heerenveen thuis en uit dit seizoen<\/caption>/,
     )
+    // Its columns are the house and the bus, with the word for a screen reader.
+    assert.match(
+      statisticsHtml,
+      /<th class="hf-numeric" scope="col"><span title="Thuis"><svg .*?<\/svg><span class="hf-visually-hidden">thuis<\/span><\/span><\/th><th class="hf-numeric" scope="col"><span title="Uit"><svg .*?<\/svg><span class="hf-visually-hidden">uit<\/span>/,
+    )
     // On the statistics page it is a card of the sidebar: the chart with the counts round the
     // ring (hidden from a screen reader), and the tables that are its key, one for each
     // outcome with its count in the header, and the outcome in words for each score. It has no
@@ -1841,7 +1846,8 @@ await withEmptyDatabase((database) =>
     )
     assert.match(
       clubHtml,
-      /<th scope="row">Thuis<\/th>.*<th scope="row">Uit<\/th>.*<tfoot><tr><th scope="row">Totaal<\/th>/,
+      // A house before Thuis, a bus before Uit and an empty place as wide before Totaal.
+      /<th scope="row"><span class="hf-record-table-icon"><svg [^>]*class="hf-match-icon".*?<\/svg><\/span>Thuis<\/th>.*<th scope="row"><span class="hf-record-table-icon"><svg .*?<\/svg><\/span>Uit<\/th>.*<tfoot><tr><th scope="row"><span class="hf-record-table-icon"><\/span>Totaal<\/th>/,
     )
     assert.match(clubHtml, /<h2[^>]*id="wedstrijden">/)
     // The summary stands before the matches, so on a phone it is first. Testdorp FC was

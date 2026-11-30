@@ -79,6 +79,55 @@ export const FiveOptionsCompact = meta.story({
   name: 'Vijf keuzes, zoals de competitie met play-offs op een telefoon',
 })
 
+export const HomeAndAway = meta.story({
+  args: {
+    label: 'Waar we speelden',
+    options: [
+      { href: '#alle', label: 'Alle', value: 'all' },
+      { href: '#thuis', icon: 'house', label: 'Thuis', value: 'home' },
+      { href: '#uit', icon: 'bus', label: 'Uit', value: 'away' },
+    ],
+    size: 'small',
+    value: 'home',
+  },
+  name: 'Thuis en uit met een pictogram',
+})
+
+export const HomeAndAwayCramped = meta.story({
+  args: HomeAndAway.input.args,
+  name: 'Thuis en uit op een heel smalle plek',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Past een pictogram niet naast het woord, zoals bij grote letters op een telefoon, dan komt het erboven.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await document.fonts.ready
+
+    for (const option of canvas.getAllByRole('link')) {
+      const box = option.getBoundingClientRect()
+      const content = document.createRange()
+
+      content.selectNodeContents(option.querySelector('.hf-segmented-label') ?? option)
+
+      // Every word and icon stays inside its own option, give or take half a pixel.
+      for (const part of content.getClientRects()) {
+        await expect(part.left).toBeGreaterThanOrEqual(box.left - 0.5)
+        await expect(part.right).toBeLessThanOrEqual(box.right + 0.5)
+      }
+    }
+  },
+  // As wide as a phone of 320px leaves it with letters of twice the size.
+  render: (args) => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', inlineSize: '8rem' }}>
+      <SegmentedLinks {...args} />
+    </div>
+  ),
+})
+
 const competitions = [
   { href: '#alles', label: 'Alles', value: 'all' },
   { href: '#competitie', label: 'Competitie', value: 'league' },

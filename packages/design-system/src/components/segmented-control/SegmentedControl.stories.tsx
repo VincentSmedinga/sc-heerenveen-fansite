@@ -97,6 +97,20 @@ export const FourOptions = meta.story({
   ),
 })
 
+const venues = [
+  { label: 'Alle', value: 'all' },
+  { icon: 'house', label: 'Thuis', value: 'home' },
+  { icon: 'bus', label: 'Uit', value: 'away' },
+] as const satisfies readonly SegmentedControlOption<string>[]
+
+export const HomeAndAway = meta.story({
+  args: { label: 'Waar we speelden', onChange: () => undefined, options: venues, size: 'small', value: 'home' },
+  name: 'Thuis en uit met een pictogram, en niets bij Alle',
+  render: ({ label, options, size = 'default', value }) => (
+    <Example label={label} options={options} size={size} start={value} />
+  ),
+})
+
 const surfaces: { label: string; surface: CardSurface }[] = [
   { label: 'Wit vlak', surface: 'default' },
   { label: 'Sterk vlak', surface: 'strong' },

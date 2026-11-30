@@ -154,11 +154,39 @@ describe('MatchIcon', () => {
     expect(draw(<MatchIcon name="won" />)?.querySelector('.hf-match-icon-sign')).toBeTruthy()
   })
 
+  it('draws a match at home as a house and a match away as a bus, in the colour of a heading', () => {
+    const home = draw(<MatchIcon name="home" />)
+    const away = draw(<MatchIcon name="away" />)
+    const paths = (icon: null | SVGSVGElement) =>
+      [...(icon?.querySelectorAll('path') ?? [])].map((path) => path.getAttribute('d'))
+
+    expect(paths(home)).toEqual(['M1.5 7.8L8 2.1l6.5 5.7M3.4 6.4v7.5h9.2V6.4M6.5 13.9V9.7h3v4.2'])
+    expect(paths(away)).toEqual(['M3 8h10M6.3 3.8h3.4M1.4 5v2.6M14.6 5v2.6', 'M5 12.8v1.7M11 12.8v1.7'])
+    expect(['x', 'y', 'width', 'height', 'rx'].map((name) => away?.querySelector('rect')?.getAttribute(name))).toEqual([
+      '3',
+      '1.6',
+      '10',
+      '11',
+      '2.2',
+    ])
+    expect([...(away?.querySelectorAll('circle') ?? [])].map((light) => light.getAttribute('cx'))).toEqual([
+      '5.6',
+      '10.4',
+    ])
+    // Every part is a line or a fill in the colour of a heading; only the wheels are thicker.
+    for (const shape of [...(home?.children ?? []), ...(away?.children ?? [])]) {
+      expect(shape.getAttribute('class')).toMatch(/hf-match-icon-(line|fill)/u)
+    }
+    expect(away?.querySelectorAll('.hf-match-icon-wheel')).toHaveLength(1)
+    expect(css).toMatch(/\.hf-match-icon-wheel \{\s*stroke-width: 1\.8;/u)
+    // The wider line of the wheels has to come after the width of every line.
+    expect(css.indexOf('.hf-match-icon-wheel')).toBeGreaterThan(css.indexOf('.hf-match-icon-line {'))
+  })
+
   it('draws the shirt, the boot and the cards with a rim in the colour of the text and fills from tokens', () => {
     expect(css).toMatch(/\.hf-match-icon-rim,\s*\.hf-match-icon-card \{\s*stroke: var\(--hf-colour-text-default\)/u)
-    expect(css).toMatch(/\.hf-match-icon-stripe-blue \{\s*fill: var\(--hf-colour-icon-stripe-blue\)/u)
-    expect(css).toMatch(/\.hf-match-icon-stripe-white \{\s*fill: var\(--hf-colour-icon-stripe-white\)/u)
-    expect(css).toMatch(/\.hf-match-icon-pompebled \{\s*fill: var\(--hf-colour-icon-pompebled\)/u)
+    expect(css).toMatch(/\.hf-match-icon-shirt \{\s*fill: var\(--hf-colour-icon-shirt\)/u)
+    expect(css).toMatch(/\.hf-match-icon-number \{[^}]*stroke: var\(--hf-colour-icon-shirt-number\)/u)
     expect(css).toMatch(/\.hf-match-icon-boot \{\s*fill: var\(--hf-colour-icon-boot\)/u)
     expect(css).toMatch(/\.hf-match-icon-yellow \{\s*fill: var\(--hf-colour-card-yellow\)/u)
     expect(css).toMatch(/\.hf-match-icon-red \{\s*fill: var\(--hf-colour-card-red\)/u)
@@ -169,7 +197,8 @@ describe('MatchIcon', () => {
 
     expect(forced).toMatch(/\.hf-match-icon,\s*\.hf-match-icon-ball \{\s*--hf-football-colour: CanvasText;/u)
     expect(forced).toMatch(/\.hf-match-icon-win,[^{]*\{\s*fill: CanvasText;/u)
-    expect(forced).toMatch(/\.hf-match-icon-stripe-white,[^{]*\{\s*fill: Canvas;/u)
+    expect(forced).toMatch(/\.hf-match-icon-shirt,[^{]*\{\s*fill: Canvas;/u)
+    expect(forced).toMatch(/\.hf-match-icon-number,[^{]*\{\s*stroke: CanvasText;/u)
     expect(forced).toMatch(/\.hf-match-icon-card,[^{]*\{\s*stroke: CanvasText;/u)
     expect(forced).toMatch(/\.hf-match-icon-arrow-out \{\s*stroke: CanvasText;/u)
     expect(forced).toMatch(/\.hf-match-icon-sign \{\s*stroke: Canvas;/u)
@@ -181,13 +210,18 @@ describe('MatchIcon', () => {
 })
 
 describe('the shirt and the overlays', () => {
-  it('draws the shirt with three white and two blue stripes, two pompeblêden and a rim', () => {
+  it('draws the shirt plain with a rim and an 11 of two painted strokes, not text', () => {
     const shirt = draw(<MatchIcon name="started" />)
+    const [body, number] = [...(shirt?.children ?? [])]
 
-    expect(shirt?.querySelectorAll('.hf-match-icon-stripe-white')).toHaveLength(3)
-    expect(shirt?.querySelectorAll('.hf-match-icon-stripe-blue')).toHaveLength(2)
-    expect(shirt?.querySelectorAll('.hf-match-icon-pompebled')).toHaveLength(2)
-    expect(shirt?.querySelector('.hf-match-icon-rim')).toBeTruthy()
+    expect(shirt?.children).toHaveLength(2)
+    expect(body?.getAttribute('class')).toBe('hf-match-icon-shirt hf-match-icon-rim')
+    expect(number?.getAttribute('class')).toBe('hf-match-icon-number')
+    expect(number?.getAttribute('d')).toBe('M5.8 8L6.7 7.2V11.4M8.5 8L9.4 7.2V11.4')
+    expect(shirt?.querySelector('text, mask, clipPath')).toBeNull()
+    expect(css).toMatch(
+      /\.hf-match-icon-number \{[^}]*stroke-linecap: round;\s*stroke-linejoin: round;\s*stroke-width: 1\.15;/u,
+    )
   })
 
   it('cuts the drawing away round a badge and the small pitch instead of drawing a border', () => {
@@ -209,6 +243,7 @@ describe('the shirt and the overlays', () => {
     expect(css).toMatch(/\.hf-match-icon-line \{[^}]*stroke-width: 1\.2;/u)
     expect(css).toMatch(/\.hf-match-icon-sign \{[^}]*stroke-width: 1\.4;/u)
     expect(css).not.toMatch(/stroke-width: 1\.[136];|stroke-width: 1\.7;/u)
+    expect(css.match(/stroke-width: 1\.15;/gu)).toHaveLength(1)
   })
 })
 
@@ -239,19 +274,30 @@ describe('the colours of the icons', () => {
     }
   })
 
-  it('has the stripes and the pompeblêden of the shirt in both themes and the grey of the boot lighter in dark', () => {
+  it('has a white shirt and a darkest number in both themes, and the grey of the boot lighter in dark', () => {
     expect(tokens).toMatch(
-      /--hf-colour-icon-stripe-blue: light-dark\(var\(--hf-colour-blue-500\), var\(--hf-colour-blue-500\)\)/u,
+      /--hf-colour-icon-shirt: light-dark\(var\(--hf-colour-white\), var\(--hf-colour-blue-100\)\)/u,
     )
     expect(tokens).toMatch(
-      /--hf-colour-icon-stripe-white: light-dark\(var\(--hf-colour-white\), var\(--hf-colour-blue-100\)\)/u,
+      /--hf-colour-icon-shirt-number: light-dark\(var\(--hf-colour-grey-900\), var\(--hf-colour-blue-950\)\)/u,
     )
-    expect(tokens).toMatch(/--hf-colour-icon-pompebled: light-dark\(#e30613, #e30613\)/u)
     expect(tokens).toMatch(
       /--hf-colour-icon-boot: light-dark\(var\(--hf-colour-grey-400\), var\(--hf-colour-grey-300\)\)/u,
     )
-    expect(tokens).toMatch(/ {6}--hf-colour-icon-stripe-white: var\(--hf-colour-blue-100\);/u)
+    expect(tokens).toMatch(/ {6}--hf-colour-icon-shirt: var\(--hf-colour-blue-100\);/u)
+    expect(tokens).toMatch(/ {6}--hf-colour-icon-shirt-number: var\(--hf-colour-blue-950\);/u)
     expect(tokens).toMatch(/ {6}--hf-colour-icon-boot: var\(--hf-colour-grey-400\);/u)
+    expect(tokens).not.toMatch(/--hf-colour-icon-(stripe|pompebled)/u)
+  })
+
+  it.each(['light', 'dark'] as const)('has an 11 that stands out on the shirt in %s', (theme) => {
+    expect(contrast(role('icon-shirt-number')[theme], role('icon-shirt')[theme])).toBeGreaterThanOrEqual(15)
+  })
+
+  it.each(['light', 'dark'] as const)('has the house and the bus 3:1 on every surface in %s', (theme) => {
+    for (const surface of surfaces) {
+      expect(contrast(role('text-heading')[theme], surface[theme])).toBeGreaterThanOrEqual(3)
+    }
   })
 })
 

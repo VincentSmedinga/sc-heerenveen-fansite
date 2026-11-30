@@ -10,7 +10,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'De uitslagen van sc Heerenveen tegen één tegenstander, als echte `table`: een rij voor thuis en uit, en eronder de rij met het totaal.',
+          'De uitslagen van sc Heerenveen tegen één tegenstander, als echte `table`: een rij voor thuis en uit, elk met een pictogram voor het woord, en eronder de rij met het totaal.',
           'Kies hem op de pagina van een tegenstander; de punten staan er alleen als alle rijen ze hebben, dus een beker laat die kolom weg.',
           'De pagina telt de uitslagen en rekent het doelsaldo uit: het component rekent niets uit.',
           'Hij heeft de vorm van de stand (`StandingsTable`), zonder plaats en balk, en is gebouwd uit dezelfde kolommen uit `tableColumns`, in een `Card`.',
@@ -26,8 +26,8 @@ const meta = preview.meta({
 // Made-up figures of five matches against one club in the Eredivisie: the total is home plus
 // away, and the points are 3 for a win and 1 for a draw.
 const rows: RecordTableRow[] = [
-  { drawn: 0, goalDifference: 5, lost: 0, name: 'Thuis', played: 2, points: 6, won: 2 },
-  { drawn: 1, goalDifference: 1, lost: 1, name: 'Uit', played: 3, points: 4, won: 1 },
+  { drawn: 0, goalDifference: 5, icon: 'home', lost: 0, name: 'Thuis', played: 2, points: 6, won: 2 },
+  { drawn: 1, goalDifference: 1, icon: 'away', lost: 1, name: 'Uit', played: 3, points: 4, won: 1 },
 ]
 const total: RecordTableRow = { drawn: 1, goalDifference: 6, lost: 1, name: 'Totaal', played: 5, points: 10, won: 3 }
 
@@ -36,10 +36,10 @@ const withoutPoints = (row: RecordTableRow): RecordTableRow => ({ ...row, points
 
 // A club we never played at home: the row has zeros. A negative goal difference has a minus.
 const awayOnlyRows: RecordTableRow[] = [
-  { drawn: 0, goalDifference: 0, lost: 0, name: 'Thuis', played: 0, points: 0, won: 0 },
-  { drawn: 0, goalDifference: -2, lost: 1, name: 'Uit', played: 1, points: 0, won: 0 },
+  { drawn: 0, goalDifference: 0, icon: 'home', lost: 0, name: 'Thuis', played: 0, points: 0, won: 0 },
+  { drawn: 0, goalDifference: -2, icon: 'away', lost: 1, name: 'Uit', played: 1, points: 0, won: 0 },
 ]
-const awayOnlyTotal: RecordTableRow = { ...awayOnlyRows[1]!, name: 'Totaal' }
+const awayOnlyTotal: RecordTableRow = { ...awayOnlyRows[1]!, icon: undefined, name: 'Totaal' }
 
 const caption = 'De uitslagen van sc Heerenveen tegen Demo Boys in de Eredivisie, thuis, uit en in totaal'
 

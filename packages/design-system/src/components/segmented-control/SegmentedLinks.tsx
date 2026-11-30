@@ -3,12 +3,19 @@
 import { type ComponentPropsWithoutRef, useRef } from 'react'
 
 import { classNames } from '../classNames'
+import { attachIcon } from '../icon/attachIcon'
+import { type FilledIconName, Icon } from '../icon/Icon'
 import { type Size, sizeClassName } from '../size'
 import { SegmentedLabel, useSegmentedThumb } from './segmented'
 
 export type SegmentedLinksOption = {
   /** Where the link goes. */
   href: string
+  /**
+   * An icon in front of the text. The current link has its filled drawing and the others the
+   * line, so the icon is a second sign of what is chosen, never the only one.
+   */
+  icon?: FilledIconName
   /** What the link says. */
   label: string
   /** Tells the options apart: the page gives the value of the option it shows. */
@@ -65,7 +72,15 @@ export const SegmentedLinks = ({
     >
       {options.map((option) => (
         <a aria-current={option.value === value ? 'page' : undefined} href={option.href} key={option.value}>
-          <SegmentedLabel text={option.label}>{option.label}</SegmentedLabel>
+          <SegmentedLabel text={option.label}>
+            {option.icon === undefined
+              ? option.label
+              : attachIcon(
+                  option.label,
+                  <Icon appearance={option.value === value ? 'filled' : 'line'} name={option.icon} />,
+                  'before',
+                )}
+          </SegmentedLabel>
         </a>
       ))}
     </div>
