@@ -176,8 +176,11 @@ export const clubAttendanceId = 'toeschouwers'
 
 /** The visitors at the home matches against a club, oldest first, and the axis labels. */
 export type ClubAttendance = Attendance<PublicClubMatch> & {
-  /** A season number under the chart, at the middle of the matches of that season. */
-  labels: { at: number; text: string }[]
+  /**
+   * A season number under the chart, at the middle of the matches of that season. Each is
+   * `optional`: the chart leaves some out where it is too narrow for all of them.
+   */
+  labels: { at: number; optional: true; text: string }[]
 }
 
 /** Every how many seasons the chart of the visitors names a season under its bars. */
@@ -189,7 +192,7 @@ const attendanceLabelEvery = 5
  * the first season to the last, counted by `attendanceOf` as the card of Cijfers counts them.
  * A match that is still to come has no place: only a played match has an audience. `labels`
  * name the first season and then every fifth by the year it began, at the middle of its
- * matches, so a chart of many seasons has labels that fit.
+ * matches; on a narrow chart `BarChart` shows fewer of them, always with the first.
  */
 export function clubAttendanceOf(matches: readonly PublicClubMatch[], choice: CompetitionChoice): ClubAttendance {
   const attendance = attendanceOf(matches.filter((match) => match.status === 'played').toReversed(), choice)
@@ -204,7 +207,11 @@ export function clubAttendanceOf(matches: readonly PublicClubMatch[], choice: Co
     const end = slots.findIndex((other, at) => at >= index && other.match.season !== slot.match.season)
 
     if (seasons % attendanceLabelEvery === 0) {
-      labels.push({ at: (index + (end === -1 ? slots.length : end)) / 2, text: String(startYearOf(slot.match.season)) })
+      labels.push({
+        at: (index + (end === -1 ? slots.length : end)) / 2,
+        optional: true,
+        text: String(startYearOf(slot.match.season)),
+      })
     }
 
     seasons += 1

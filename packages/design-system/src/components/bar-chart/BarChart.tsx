@@ -12,7 +12,7 @@ import type { ChartTone } from '../chart/tones'
 import { formatNumber } from '../../number'
 import { monotonePath, type TrendCurve } from '../chart/trend'
 import { classNames } from '../classNames'
-import { axisLabels } from './axis'
+import { axisLabels, axisLabelWidths } from './axis'
 import { TrendPointer } from './TrendPointer'
 
 export type BarChartAxis = {
@@ -31,7 +31,7 @@ export type BarChartAxis = {
   /**
    * The numbers at the places the page picks, in place of the ones the chart picks itself
    * (the first place and every fifth). All of them show, also on a narrow chart, so give only
-   * as many as fit. `labelOf` is not used then.
+   * as many as fit, or mark them `optional`. `labelOf` is not used then.
    */
   labels?: readonly BarChartAxisLabel[]
   /** The caption under the numbers, such as `Speelronde`. */
@@ -45,6 +45,13 @@ export type BarChartAxisLabel = {
    * of the first place, and 1 is the line between the first and the second.
    */
   at: number
+  /**
+   * The chart may leave this number out where it has no room for all of the optional ones: it
+   * shows them all if they fit side by side, and if not every second, fourth or eighth and so
+   * on, counted from the first. For short texts such as a year; give it to every number of the
+   * axis, in the order of `at`.
+   */
+  optional?: boolean
   text: string
 }
 
@@ -89,7 +96,8 @@ export type BarChartProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & 
   max: number
   /**
    * Lines across the chart at these values, and on a chart with room the numbers at the side. A
-   * line at 0 is the ground, which is always there.
+   * line at 0 is the ground, which is always there. Give only as many as fit under each other:
+   * at the default height of 4rem that is three.
    */
   ticks?: readonly number[]
   /**
@@ -266,13 +274,23 @@ export const BarChart = ({
   const labelOf = (axis ? axis.labelOf : undefined) ?? ((slot: number) => String(slot + 1))
   const from = (axis ? axis.from : undefined) ?? 0
   // The numbers under the ground: the ones the page picks, or every fifth place by default.
+  const optional = axis ? (axis.labels?.filter((label) => label.optional) ?? []) : []
+  const optionalWidths = axisLabelWidths(optional, slots)
   const numbers = axis
-    ? (axis.labels?.map(({ at, text }) => ({ at, start: false, text, wide: false })) ??
+    ? (axis.labels?.flatMap((label) => {
+        // The width of the chart from which it shows: an optional number may have none.
+        const width = label.optional ? optionalWidths[optional.indexOf(label)] : 0
+
+        return width === null || width === undefined
+          ? []
+          : [{ at: label.at, start: false, text: label.text, wide: false, width }]
+      }) ??
       axisLabels(slots, from).map(({ narrow, slot }) => ({
         at: slot + 0.5,
         start: from > 0 && slot === from,
         text: labelOf(slot),
         wide: !narrow,
+        width: 0,
       })))
     : []
   const layers = Children.map(children, (child) =>
@@ -351,6 +369,7 @@ export const BarChart = ({
                     'hf-bar-chart-number',
                     number.start && 'hf-bar-chart-number-start',
                     number.wide && 'hf-bar-chart-number-wide',
+                    number.width > 0 && `hf-bar-chart-number-from-${number.width}`,
                   )}
                   key={number.at}
                   style={{ '--hf-bar-chart-across': acrossOf(number.at, slots) } as CSSProperties}

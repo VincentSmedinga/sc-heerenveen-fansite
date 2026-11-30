@@ -80,8 +80,29 @@ describe('bar-chart.css', () => {
     expect(declarationsOf('.hf-bar-chart')).toMatch(/--hf-bar-chart-height: 4rem/u)
     expect(declarationsOf('.hf-bar-chart-scale')).toMatch(/display: none/u)
     expect(css).not.toMatch(/--hf-bar-chart-height: 6rem|4\.5rem/u)
-    expect(css).toMatch(/@container[^{]*\{[\s\S]*\.hf-bar-chart-scale \{[^}]*display: block/u)
+    expect(css).toMatch(/@container[^{]*\{[\s\S]*\.hf-bar-chart-scale \{[^}]*display: grid/u)
     expect(css).toMatch(/@container[^{]*\{[\s\S]*\.hf-bar-chart-number-wide \{[^}]*display: block/u)
+  })
+
+  it('makes the column of the numbers at the side as wide as the widest, and at least 1.25rem', () => {
+    expect(css).toMatch(/grid-template-columns: minmax\(1\.25rem, max-content\) minmax\(0, 1fr\)/u)
+    // The numbers share one cell and keep their own width, so the column can take it.
+    const number = css.slice(css.lastIndexOf('.hf-bar-chart-scale-number {'))
+
+    expect(number.slice(0, number.indexOf('}'))).toMatch(/grid-area: 1 \/ 1;[\s\S]*position: relative;/u)
+    expect(number.slice(0, number.indexOf('}'))).toMatch(/white-space: nowrap;/u)
+  })
+
+  it('hides an optional number until the chart has the width its class names', () => {
+    for (const width of [12, 18, 24, 26]) {
+      expect(css).toMatch(new RegExp(`\\.hf-bar-chart-number-from-${width}[,\\s][^{}]*\\{\\s*display: none`, 'u'))
+      expect(css).toMatch(
+        new RegExp(
+          `@container hf-bar-chart \\(inline-size >= ${width}rem\\) \\{[\\s\\S]*?\\.hf-bar-chart-number-from-${width}[^{}]*\\{\\s*display: block`,
+          'u',
+        ),
+      )
+    }
   })
 
   it('puts a stroke above every number, in the colour of its text, so it is as visible in light and dark', () => {
