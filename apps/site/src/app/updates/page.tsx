@@ -45,8 +45,7 @@ export default function UpdatesPage() {
         )}
         {releases.map((release) => (
           <Fragment key={release.version}>
-            {/* The date, with the number of the version small after it, like "sinds 1997" in the
-                logo. */}
+            {/* The date, with the number of the version small after it. */}
             <Heading aliases={[oldAnchorOf(release)]} anchor id={anchorOf(release)} level={2}>
               {`${dateOf(release)} `}
               <Text appearance="meta" as="span">{`versie ${release.version}`}</Text>

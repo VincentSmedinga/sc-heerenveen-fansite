@@ -257,7 +257,7 @@ describe('Page.Footer', () => {
     expect(within(footer).queryByRole('group', { name: 'Thema' })).toBeNull()
     expect(Array.from(footer.querySelectorAll('p')).map((paragraph) => paragraph.textContent)).toEqual([
       'Alles over onze club op één plek.',
-      'Voor fans door fans.',
+      'Voor fans door fans, sinds 1997.',
     ])
     expect(within(footer).getByRole('navigation', { name: 'Over de site' })).toBe(footer.lastElementChild)
   })

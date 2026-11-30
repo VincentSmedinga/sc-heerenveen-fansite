@@ -130,7 +130,7 @@ export default async function RootLayout({
           <Page.Body>{children}</Page.Body>
           <Page.Footer>
             <Text appearance="meta">Alles over onze club op één plek.</Text>
-            <Text appearance="meta">Voor fans door fans.</Text>
+            <Text appearance="meta">Voor fans door fans, sinds 1997.</Text>
             <Navigation items={footerItems} label="Over de site" />
             <Page.TopLink label="Naar boven" />
           </Page.Footer>

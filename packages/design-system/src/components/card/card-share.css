@@ -124,7 +124,7 @@
   }
 
   /*
-   * The strip is a signature, not a title: the logo is smaller than in the header and has no "sinds 1997". As in the
+   * The strip is a signature, not a title: the logo is smaller than in the header. As in the
    * footer, the lines of text sit right under each other, in a column at the end side: the address and the day, then
    * the source, in the quieter colour of secondary text. They share one box, so the height of the logo does
    * not pull them apart. The logo is level with them.
@@ -137,10 +137,6 @@
     display: grid;
     gap: var(--hf-space-m);
     grid-template-columns: auto minmax(0, 1fr);
-
-    .hf-logo-tagline {
-      display: none;
-    }
 
     /* One box for both lines, so the height of the logo does not pull the lines apart. */
     .hf-card-share-lines {

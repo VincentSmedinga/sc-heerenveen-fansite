@@ -10,7 +10,14 @@ describe('Logo', () => {
   it('is one image, with a name', () => {
     render(<Logo />)
 
-    expect(screen.getByRole('img', { name: 'sc Heerenveen Fansite, sinds 1997' })).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'sc Heerenveen Fansite' })).toBeTruthy()
+  })
+
+  it('shows no year, neither in its text nor in its name', () => {
+    const { container } = render(<Logo />)
+
+    expect(container.textContent).toBe('sc Heerenveen Fansite')
+    expect(screen.getByRole('img').getAttribute('aria-label')).not.toMatch(/sinds|\d{4}/)
   })
 
   it('hides the drawing of the shield from screen readers and shows the wordmark as text', () => {
@@ -18,7 +25,6 @@ describe('Logo', () => {
 
     expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
     expect(container.querySelector('.hf-logo-wordmark')?.textContent).toBe('sc Heerenveen Fansite')
-    expect(container.querySelector('.hf-logo-tagline')?.textContent).toBe('sinds 1997')
   })
 
   it('names a link around it', () => {
@@ -28,7 +34,7 @@ describe('Logo', () => {
       </Link>,
     )
 
-    expect(screen.getByRole('link', { name: 'sc Heerenveen Fansite, sinds 1997' }).getAttribute('href')).toBe('/')
+    expect(screen.getByRole('link', { name: 'sc Heerenveen Fansite' }).getAttribute('href')).toBe('/')
   })
 
   it('gives the shield and its clipping path ids that no other logo on the page has', () => {
@@ -65,7 +71,7 @@ describe('Logo', () => {
     const props = { 'aria-label': 'Iets anders' }
     render(<Logo {...props} />)
 
-    expect(screen.getByRole('img', { name: 'sc Heerenveen Fansite, sinds 1997' })).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'sc Heerenveen Fansite' })).toBeTruthy()
     expect(screen.queryByRole('img', { name: 'Iets anders' })).toBeNull()
   })
 
@@ -79,18 +85,19 @@ describe('Logo', () => {
       expect(tokens).not.toMatch(/--hf-wordmark-font-size: 1\.75rem/)
     })
 
-    it('puts the tagline under the wordmark below 600px, in one rule', () => {
+    it('centres the wordmark beside the shield, as a box of its own and not a line of text', () => {
+      const { container } = render(<Logo />)
       const css = strip('logo.css')
 
-      expect(css.match(/@media \(width < 37\.5rem\)/g)).toHaveLength(1)
-      expect(css).toMatch(/\.hf-logo-tagline \{[^}]*@media \(width < 37\.5rem\) \{\s*flex-basis: 100%;/s)
+      expect(container.querySelector('.hf-logo-wordmark')?.parentElement?.className).toBe('hf-logo')
+      expect(css).toMatch(/\.hf-logo \{[^}]*align-items: center;[^}]*display: inline-flex;/s)
     })
 
     it('keeps the wordmark in one box that may wrap by word, so a zoomed text reflows and is not cut off', () => {
       const css = strip('logo.css')
 
-      expect(css).toMatch(/\.hf-logo-text \{[^}]*display: flex;[^}]*flex-wrap: wrap;/s)
-      expect(css).not.toMatch(/\.hf-logo-wordmark \{[^}]*white-space: nowrap/s)
+      expect(css).toMatch(/\.hf-logo-wordmark \{[^}]*min-inline-size: 0;/s)
+      expect(css).not.toMatch(/white-space: nowrap|overflow/)
     })
   })
 })
