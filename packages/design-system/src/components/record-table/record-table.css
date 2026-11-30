@@ -2,10 +2,17 @@
  * The record table. The table itself takes its look from base/table.css, and the place, the
  * columns and the legend from bar/bar.css, so it looks like the standings. This file adds the
  * row with the total: the weight of the key figure, and a line above it that is twice as thick
- * as the others.
+ * as the others. And the place of the icon before the name of a row.
  */
 
 @layer hf.components {
+  /* As wide as an icon, also when it is empty, so the names of the rows stand under each other. */
+  .hf-record-table-icon {
+    display: inline-block;
+    inline-size: 1em;
+    margin-inline-end: var(--hf-space-xs);
+  }
+
   .hf-record-table tfoot {
     font-weight: var(--hf-figure-font-weight);
 

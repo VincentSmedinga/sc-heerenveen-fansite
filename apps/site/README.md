@@ -662,6 +662,7 @@ De kaart toont de clubs waartegen we gemiddeld de meeste punten per wedstrijd ha
 Hij telt dezelfde wedstrijden als de lijst en volgt dus de schakelaar.
 Het is een `DataTable` met `sortable={false}`: de plaats komt uit `position` van een rij en het gemiddelde is de `key`-kolom, het kerngetal van de tabel.
 Onder de kop staat "Gemiddeld aantal punten per wedstrijd" en een keuze Alle, Thuis en Uit (`VenueSwitch`, een `SegmentedControl` in de browser).
+Thuis heeft een huis voor het woord en Uit een bus, gevuld bij de gekozen keuze; Alle heeft geen pictogram.
 De server bouwt de drie panelen, ook de records van thuis en uit (`getClubRecords(choice, venue)`), en zonder JavaScript staat Alle er zonder knoppen.
 Een club telt bij een keuze mee met minstens 5 gespeelde wedstrijden in die keuze, en de tabel toont die clubs, hoogstens vijf, ook als het er minder zijn.
 Telt er geen club mee, dan staat er een zin.
@@ -690,6 +691,7 @@ De regel noemt de club zoals Wikipedia hem in die wedstrijd schreef, en onder de
 De scorers komen uit dezelfde bron als bij Uitslagen: `listClubMatches` leest ze met dezelfde hulpfunctie als `listSeasonMatches`.
 Staat er een wedstrijd in het programma, dan komt die eerst in dezelfde lijst, de verst weg bovenaan en de eerstvolgende direct boven de gespeelde wedstrijden, zodat de data van boven naar onder van later naar eerder lopen; er zijn geen onderkoppen, want een wedstrijd zonder uitslag spreekt voor zich.
 Onder de kop staat de keuze Alle, Thuis en Uit (`?waar=thuis` of `?waar=uit`, `SegmentedLinks`), alleen als de club in de gekozen competitie zowel thuis als uit een wedstrijd heeft; ze geldt voor de hele kaart (`parseVenue` en `venueMatchesOf` in `src/opponents.ts`).
+Thuis en Uit hebben hier dezelfde pictogrammen als in `VenueSwitch`.
 Wat komt, bepaalt `programmeOf` in `src/matches.ts`, dezelfde regel als Programma (`upcomingOf` in `src/opponents.ts`), en de keuze voor de competitie telt mee.
 Een club die we nog niet speelden maar die een wedstrijd heeft die komt, heeft alleen die wedstrijden in de kaart, geen zijkolom met uitslagen, en alleen de bronvermelding in de zijkolom.
 De gespeelde wedstrijden staan tien per pagina, met `Pagination` en `?pagina=` (`meetingsPerPage` in `src/opponents.ts`); de keuze Eredivisie gaat voor `pagina` in het adres.
@@ -700,7 +702,7 @@ De rij gebruikt dezelfde wedstrijden als de lijst, dus de keuze Eredivisie veran
 De zijkolom (een `Page.Section`, zo breed als de hoofdkolom, zoals op Cijfers) volgt op een telefoon op de hoofdkolom, behalve de samenvatting, die ervoor staat.
 Ze heeft acht delen:
 
-- De kaart "Onze uitslagen tegen …" op het zachte vlak met de samenvatting (een `RecordTable` met de rijen Thuis en Uit en eronder Totaal, met het gewicht van het kerngetal, en de kolommen gespeeld, winst, gelijk, verlies, punten (alleen bij de keuze Eredivisie) en doelsaldo, elk met zijn pictogram; winst, gelijk en verlies hebben de kleuren van de uitslag, en de woorden staan met de pictogrammen in de legenda onder de tabel), de grootste overwinning en de grootste nederlaag (die twee zijn een `Match`), de afbeeldingsknop en de zin "Alle 12 gespeelde wedstrijden sinds 2010/11".
+- De kaart "Onze uitslagen tegen …" op het zachte vlak met de samenvatting (een `RecordTable` met de rijen Thuis en Uit, elk met een huis of een bus voor het woord, en eronder Totaal, met het gewicht van het kerngetal, en de kolommen gespeeld, winst, gelijk, verlies, punten (alleen bij de keuze Eredivisie) en doelsaldo, elk met zijn pictogram; winst, gelijk en verlies hebben de kleuren van de uitslag, en de woorden staan met de pictogrammen in de legenda onder de tabel), de grootste overwinning en de grootste nederlaag (die twee zijn een `Match`), de afbeeldingsknop en de zin "Alle 12 gespeelde wedstrijden sinds 2010/11".
 - De kaart "Resultaten sinds 2010" op het witte vlak, direct onder de eerste (`ClubTimelineCard` in `src/OpponentViews.tsx`, met het onderdeel `FormTimeline`): hoe het ons verging tegen de club, seizoen na seizoen.
   Het jaar in de kop is het eerste seizoen waarvan we wedstrijden hebben, voor alle clubs samen (nu 2010/11), en schuift mee als er eerdere seizoenen bijkomen (#414).
   De lijn heeft dezelfde tooltip als die van het verloop van het seizoen: het gemiddelde op het dichtstbijzijnde punt.

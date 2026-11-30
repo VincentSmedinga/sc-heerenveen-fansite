@@ -4,7 +4,6 @@ import { useId } from 'react'
 
 import { classNames } from '../classNames'
 import { Football } from '../football/Football'
-import { pompebledPath, pompebledRotation } from '../logo/Pompebled'
 
 /**
  * The icons of a match and of its figures, by name: the events of a match first, then the
@@ -22,6 +21,7 @@ export const matchIconNames = [
   'out',
   'penaltyMissed',
   'assists',
+  'away',
   'cleanSheets',
   'conceded',
   'drawn',
@@ -29,6 +29,7 @@ export const matchIconNames = [
   'goalsFor',
   'goalsPerMatch',
   'hattricks',
+  'home',
   'lost',
   'minutes',
   'penalties',
@@ -140,42 +141,15 @@ const Goal = () => (
 const shirtPath =
   'M5.2 1.6L.9 3.9l1.8 3.6 1.5-.7V14.4h7.6V6.8l1.5.7 1.8-3.6-4.3-2.3C10.4 2.9 9.4 3.7 8 3.7S5.6 2.9 5.2 1.6z'
 
-// The shirt of the starting line-up: three white and two blue stripes across the whole shirt,
-// clipped to its shape, and two pompeblêden of the logo, one above the other in the middle
-// stripe. The rim in the colour of the text gives the shape its 3:1.
-const Shirt = () => {
-  const clip = useId()
-  const width = 14.2 / 5
-
-  return (
-    <>
-      <clipPath id={clip}>
-        <path d={shirtPath} />
-      </clipPath>
-      <g clipPath={`url(#${clip})`}>
-        {[0, 1, 2, 3, 4].map((i) => (
-          <rect
-            className={`${p}-stripe-${i % 2 === 0 ? 'white' : 'blue'}`}
-            height="14"
-            key={i}
-            width={width + 0.02}
-            x={(0.9 + i * width).toFixed(2)}
-            y="1"
-          />
-        ))}
-      </g>
-      {[7.6, 11.7].map((y) => (
-        <path
-          className={`${p}-pompebled`}
-          d={pompebledPath}
-          key={y}
-          transform={`translate(7.8 ${y}) scale(0.09) rotate(${pompebledRotation})`}
-        />
-      ))}
-      <path className={`${p}-rim ${p}-shirt-rim`} d={shirtPath} />
-    </>
-  )
-}
+// The shirt of the starting line-up: one plain fill with a small 11 on it, a little left of
+// the middle. The 11 is two painted strokes, not text. The rim in the colour of the text gives
+// the shape its 3:1.
+const Shirt = () => (
+  <>
+    <path className={`${p}-shirt ${p}-rim`} d={shirtPath} />
+    <path className={`${p}-number`} d="M5.8 8L6.7 7.2V11.4M8.5 8L9.4 7.2V11.4" />
+  </>
+)
 
 const card = (colour: 'red' | 'yellow') => (
   <rect className={`${p}-card ${p}-${colour}`} height="13" rx="1.5" width="9" x="3.5" y="1.5" />
@@ -199,6 +173,17 @@ const drawings: Record<MatchIconName, () => ReactNode> = {
     <>
       <path className={`${p}-boot ${p}-rim`} d="M2.4 4.6h4.4v2.4c2.4.3 4.9 1.2 6.4 2.3 1 .7 1.4 1.7 1.4 2.9H2.4z" />
       <path className={`${p}-line`} d="M4 12.9v1.1M7.2 12.9v1.1M10.4 12.9v1.1M13.3 12.9v1" />
+    </>
+  ),
+  // A bus from the front, for a match away: the window, two lights, two mirrors and two wheels,
+  // which are thicker than the other lines.
+  away: () => (
+    <>
+      <rect className={`${p}-line`} height="11" rx="2.2" width="10" x="3" y="1.6" />
+      <path className={`${p}-line`} d="M3 8h10M6.3 3.8h3.4M1.4 5v2.6M14.6 5v2.6" />
+      <circle className={`${p}-fill`} cx="5.6" cy="10.4" r="0.95" />
+      <circle className={`${p}-fill`} cx="10.4" cy="10.4" r="0.95" />
+      <path className={`${p}-line ${p}-wheel`} d="M5 12.8v1.7M11 12.8v1.7" />
     </>
   ),
   cleanSheets: () => (
@@ -240,6 +225,8 @@ const drawings: Record<MatchIconName, () => ReactNode> = {
       <Football cx={8} cy={11.2} detail={false} r={3.4} />
     </>
   ),
+  // A house with a roof that overhangs and a door, for a match at home.
+  home: () => <path className={`${p}-line`} d="M1.5 7.8L8 2.1l6.5 5.7M3.4 6.4v7.5h9.2V6.4M6.5 13.9V9.7h3v4.2" />,
   in: () => arrow('in', 'M8 13V3.5M4 7.5l4-4 4 4'),
   lost: () => (
     <Badged colour="loss" sign="cross">

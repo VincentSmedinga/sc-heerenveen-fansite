@@ -649,6 +649,9 @@ export function AttendanceCard({
   )
 }
 
+/** The columns of the card Thuis en uit: an icon in the header and the word in the legend. */
+const venueColumns = [tableColumns.home, tableColumns.away] as const
+
 /**
  * The card of the statistics page with how sc Heerenveen does at home and away: a table with a
  * column for home and one for away, and a row for the matches, the points and the goals. The
@@ -691,7 +694,8 @@ export function HomeAwayCard({
         <>
           <DataTable
             caption={`De uitslagen van sc Heerenveen thuis en uit ${since === undefined ? 'dit seizoen' : whenOf(season, since)}`}
-            columns={['Onderdeel', 'Thuis', 'Uit']}
+            columns={['Onderdeel', ...venueColumns]}
+            legend={tableLegend(venueColumns)}
             rows={[
               row('Gespeeld', (side) => side.played),
               row('Gewonnen', (side) => side.won),

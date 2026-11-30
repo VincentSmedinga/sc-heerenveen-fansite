@@ -1,6 +1,6 @@
 /*
- * The icons of a match and of its figures: a goal, a card, an arrow, a pitch, a shirt, a boot,
- * a tally and a few more.
+ * The icons of a match and of its figures: a goal, a card, an arrow, a pitch, a house, a bus,
+ * a shirt, a boot, a tally and a few more.
  */
 
 @layer hf.components {
@@ -48,6 +48,11 @@
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 1.2;
+  }
+
+  /* The wheels of the bus: short lines that are thicker, so they read as wheels. */
+  .hf-match-icon-wheel {
+    stroke-width: 1.8;
   }
 
   /* The net of a goal: thin lines at half the opacity. */
@@ -113,21 +118,17 @@
     stroke-width: 1.2;
   }
 
-  /* The shirt: stripes clipped to its shape, and two pompeblêden of the logo on it. */
-  .hf-match-icon-stripe-blue {
-    fill: var(--hf-colour-icon-stripe-blue);
+  /* The shirt: one plain fill, with an 11 of two strokes on it. */
+  .hf-match-icon-shirt {
+    fill: var(--hf-colour-icon-shirt);
   }
 
-  .hf-match-icon-stripe-white {
-    fill: var(--hf-colour-icon-stripe-white);
-  }
-
-  .hf-match-icon-pompebled {
-    fill: var(--hf-colour-icon-pompebled);
-  }
-
-  .hf-match-icon-shirt-rim {
+  .hf-match-icon-number {
     fill: none;
+    stroke: var(--hf-colour-icon-shirt-number);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.15;
   }
 
   .hf-match-icon-boot {
@@ -174,7 +175,8 @@
   /*
    * In forced colours the fills are the text colour or the background, and every line is the
    * text colour, so each shape stays readable: a badge is a filled disc with a sign in the
-   * background colour, a shirt has black and white stripes, and a boot is outlined. A card
+   * background colour, a shirt is outlined with its 11 in the text colour, and a boot is
+   * outlined. A card
    * keeps its yellow or red, with its rim in the text colour: only its colour says which card
    * it is.
    */
@@ -185,8 +187,6 @@
     }
 
     .hf-match-icon-fill,
-    .hf-match-icon-stripe-blue,
-    .hf-match-icon-pompebled,
     .hf-match-icon-win,
     .hf-match-icon-loss,
     .hf-match-icon-draw,
@@ -194,7 +194,7 @@
       fill: CanvasText;
     }
 
-    .hf-match-icon-stripe-white,
+    .hf-match-icon-shirt,
     .hf-match-icon-boot {
       fill: Canvas;
     }
@@ -205,6 +205,7 @@
 
     .hf-match-icon-line,
     .hf-match-icon-net,
+    .hf-match-icon-number,
     .hf-match-icon-rim,
     .hf-match-icon-card,
     .hf-match-icon-turn,

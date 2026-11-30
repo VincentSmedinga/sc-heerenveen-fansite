@@ -1,4 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { RecordTable, type RecordTableRow } from './RecordTable'
@@ -62,6 +64,40 @@ describe('RecordTable', () => {
     expect([...container.querySelectorAll('tbody th')].map((header) => header.textContent)).toEqual(['Thuis', 'Uit'])
     expect([...container.querySelectorAll('tfoot th')].map((header) => header.textContent)).toEqual(['Totaal'])
     expect(container.querySelectorAll('th[scope="row"]')).toHaveLength(3)
+  })
+
+  it('draws the icon of a row before its name, hidden, and an empty place in a row without one', () => {
+    render(
+      <RecordTable
+        {...props}
+        rows={[
+          { ...rows[0]!, icon: 'home' },
+          { ...rows[1]!, icon: 'away' },
+        ]}
+      />,
+    )
+    const places = screen.getAllByRole('rowheader').map((header) => header.firstElementChild)
+
+    expect(places.map((place) => place?.className)).toEqual(Array(3).fill('hf-record-table-icon'))
+    expect(places.map((place) => place?.querySelector('svg')?.getAttribute('aria-hidden'))).toEqual([
+      'true',
+      'true',
+      undefined,
+    ])
+    // The name of each row stays the word alone.
+    expect(screen.getAllByRole('rowheader').map((header) => header.textContent)).toEqual(['Thuis', 'Uit', 'Totaal'])
+  })
+
+  it('has no place for icons when no row has one', () => {
+    const { container } = render(<RecordTable {...props} />)
+
+    expect(container.querySelector('.hf-record-table-icon')).toBeNull()
+  })
+
+  it('keeps the place of an empty icon as wide as an icon', () => {
+    const css = readFileSync(join(import.meta.dirname, 'record-table.css'), 'utf8')
+
+    expect(css).toMatch(/\.hf-record-table-icon \{\s*display: inline-block;\s*inline-size: 1em;/u)
   })
 
   it('writes the figures of a row in the columns of the headers', () => {

@@ -9,6 +9,7 @@ describe('tableColumns', () => {
   it('holds the set of the columns with their icons and their words', () => {
     expect(Object.fromEntries(all.map(([key, { icon, name }]) => [key, `${icon} ${name}`]))).toEqual({
       assists: 'assists assists',
+      away: 'away uit',
       cleanSheets: 'cleanSheets nul',
       conceded: 'conceded tegendoelpunten',
       drawn: 'drawn gelijk',
@@ -17,6 +18,7 @@ describe('tableColumns', () => {
       goalsFor: 'goalsFor doelpunten',
       goalsPerMatch: 'goalsPerMatch doelpunten per wedstrijd',
       hattricks: 'hattricks hattricks',
+      home: 'home thuis',
       lost: 'lost verlies',
       minutes: 'minutes minuten',
       penalties: 'penalties strafschoppen',

@@ -826,9 +826,19 @@ describe('the page /wedstrijden/cijfers', () => {
       expect(card).toContain(
         '<caption class="hf-visually-hidden">De uitslagen van sc Heerenveen thuis en uit dit seizoen</caption>',
       )
-      expect(card).toContain(
-        '<th class="hf-numeric" scope="col">Thuis</th><th class="hf-numeric" scope="col">Uit</th></tr>',
-      )
+      // Each column has an icon for the eye (left out of this markup), its word for a screen
+      // reader and in the title, and the legend under the table says the same words.
+      expect(
+        [
+          ...card.matchAll(
+            /<th class="hf-numeric" scope="col"><span title="([^"]+)"><span class="hf-visually-hidden">([^<]+)<\/span><\/span><\/th>/g,
+          ),
+        ].map(([, title, name]) => [title, name]),
+      ).toEqual([
+        ['Thuis', 'thuis'],
+        ['Uit', 'uit'],
+      ])
+      expect(legendsOf(card)).toEqual(['thuis, uit'])
       expect(card).not.toContain('Totaal')
       expect(card).not.toContain('hf-donut-chart')
       expect(card).not.toContain('hf-form-chart')

@@ -48,23 +48,53 @@ describe('Icon', () => {
     }
   })
 
-  it.each(filledIconNames)('draws %s filled in the colour of the text, with the same shapes as the line', (name) => {
-    const line = draw(<Icon name={name} />)
-    const filled = draw(<Icon appearance="filled" name={name} />)
+  it.each(['house', 'moon', 'sun'] as const)(
+    'draws %s filled in the colour of the text, with the same shapes as the line',
+    (name) => {
+      const line = draw(<Icon name={name} />)
+      const filled = draw(<Icon appearance="filled" name={name} />)
 
-    expect(filled?.getAttribute('fill')).toBe('currentColor')
-    expect(filled?.getAttribute('stroke')).toBe('currentColor')
-    expect(filled?.innerHTML).toBe(line?.innerHTML)
+      expect(filled?.getAttribute('fill')).toBe('currentColor')
+      expect(filled?.getAttribute('stroke')).toBe('currentColor')
+      expect(filled?.innerHTML).toBe(line?.innerHTML)
+    },
+  )
+
+  it('draws the bus filled with its window open, without the lights of the line drawing', () => {
+    const paths = (appearance: 'filled' | 'line') => [
+      ...(draw(<Icon appearance={appearance} name="bus" />)?.querySelectorAll('path') ?? []),
+    ]
+    const line = paths('line').map((path) => path.getAttribute('d'))
+    const filled = paths('filled')
+    const lights = 'M5.75 10h.01M10.25 10h.01'
+
+    expect(line).toContain(lights)
+    expect(filled.map((path) => path.getAttribute('d'))).toEqual(line.filter((d) => d !== lights))
+    // The body and the window in one path: even-odd leaves the window out of the fill.
+    expect(filled[0]?.getAttribute('fill-rule')).toBe('evenodd')
+    expect(draw(<Icon appearance="filled" name="bus" />)?.getAttribute('fill')).toBe('currentColor')
   })
 
-  it('has a filled drawing only for the sun and the moon', () => {
+  it('keeps the roof of the house a line in the filled drawing', () => {
+    const roof = draw(<Icon appearance="filled" name="house" />)?.querySelectorAll('path')[1]
+
+    expect(roof?.getAttribute('fill')).toBe('none')
+  })
+
+  it('turns the house and the bus 8 degrees, and no other icon', () => {
+    const turned = iconNames.filter((name) => draw(<Icon name={name} />)?.querySelector('[transform="rotate(8 8 8)"]'))
+
+    expect(turned).toEqual(['bus', 'house'])
+  })
+
+  it('has a filled drawing only for the bus, the house, the moon and the sun', () => {
     const elements = [
       // @ts-expect-error An arrow has no filled drawing.
       <Icon appearance="filled" name="arrow-right" />,
     ]
 
     expect(elements).toHaveLength(1)
-    expect(filledIconNames).toEqual(['moon', 'sun'])
+    expect(filledIconNames).toEqual(['bus', 'house', 'moon', 'sun'])
   })
 })
 

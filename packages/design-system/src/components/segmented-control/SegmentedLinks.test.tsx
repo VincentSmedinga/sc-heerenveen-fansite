@@ -29,6 +29,30 @@ describe('SegmentedLinks', () => {
     expect(screen.getByRole('link', { name: 'Eredivisie' }).getAttribute('aria-current')).toBe('page')
   })
 
+  it('draws the icon of an option before its text, filled on the current link, and keeps the name', () => {
+    render(
+      <SegmentedLinks
+        label="Waar we speelden"
+        options={[
+          { href: '/alle', label: 'Alle', value: 'all' },
+          { href: '/thuis', icon: 'house', label: 'Thuis', value: 'home' },
+          { href: '/uit', icon: 'bus', label: 'Uit', value: 'away' },
+        ]}
+        value="home"
+      />,
+    )
+    const iconOf = (name: string) => screen.getByRole('link', { name }).querySelector('svg')
+
+    expect(iconOf('Alle')).toBeNull()
+    expect(iconOf('Thuis')?.getAttribute('fill')).toBe('currentColor')
+    expect(iconOf('Uit')?.getAttribute('fill')).toBe('none')
+    expect(iconOf('Thuis')?.getAttribute('aria-hidden')).toBe('true')
+    // The copy of the text in bold, which keeps the width, has the word alone.
+    expect(screen.getByRole('link', { name: 'Uit' }).querySelector('[data-label]')?.getAttribute('data-label')).toBe(
+      'Uit',
+    )
+  })
+
   it('adds the class and the attributes of the caller to the group', () => {
     render(<SegmentedLinks className="extra" data-testid="switch" label="Welke" options={options} value="all" />)
 

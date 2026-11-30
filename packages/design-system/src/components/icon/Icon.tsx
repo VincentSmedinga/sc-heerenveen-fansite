@@ -9,12 +9,14 @@ export const iconNames = [
   'arrow-right',
   'arrow-up',
   'ball',
+  'bus',
   'camera',
   'chart',
   'crystal-ball',
   'document',
   'envelope',
   'external-link',
+  'house',
   'link',
   'moon',
   'plus',
@@ -28,7 +30,7 @@ export const iconNames = [
 ] as const
 
 /** The icons that have two drawings, a line and a filled one. */
-export const filledIconNames = ['moon', 'sun'] as const
+export const filledIconNames = ['bus', 'house', 'moon', 'sun'] as const
 
 /** The two drawings of an icon: only the line, or filled. */
 export const iconAppearances = ['line', 'filled'] as const
@@ -54,12 +56,27 @@ export type IconProps =
       name: Exclude<IconName, FilledIconName>
     }
 
+// The house and the bus, for a match at home and away, are turned like the icons of a match
+// (match-icon.css), in their own drawing: the other icons stand upright.
+const turned = 'rotate(8 8 8)'
+
+// A bus from the front: the body with its window, which stays open in the filled drawing, and
+// below it the wheels and at the sides the mirrors. Only the line drawing has the two lights,
+// which would not show in a filled body.
+const Bus = ({ lights }: { lights: boolean }) => (
+  <g transform={turned}>
+    <path d="M5 2.5h6A1.5 1.5 0 0 1 12.5 4v8h-9V4A1.5 1.5 0 0 1 5 2.5zM5.25 4.75v3h5.5v-3z" fillRule="evenodd" />
+    {lights && <path d="M5.75 10h.01M10.25 10h.01" />}
+    <path d="M5.25 12v1.75M10.75 12v1.75M1.75 5.25v2M14.25 5.25v2" />
+  </g>
+)
+
 // The drawings share one style: a line of the same width with round ends and round corners, no
 // fill (only the football has filled pentagons), and nothing that reaches the edge of the
 // square they are drawn in. The filled drawing of the sun and the moon is the same paths with
 // a fill. The rays of the sun are lines without an area, so the fill only shows in the disc and
 // the crescent.
-const drawings: Record<Exclude<IconName, 'ball'>, ReactNode> = {
+const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
   'arrow-down': (
     <>
       <path d="M8 2.5v11" />
@@ -132,6 +149,14 @@ const drawings: Record<Exclude<IconName, 'ball'>, ReactNode> = {
   ),
   // Two links of a chain on the diagonal, from the bottom left to the top right, joined by a
   // short bar through the middle.
+  // A house with a door, and over it a roof that overhangs. The roof is a line also in the
+  // filled drawing, and the door stays a notch in it.
+  house: (
+    <g transform={turned}>
+      <path d="M3.5 13.5V6.5L8 2.75l4.5 3.75v7h-3V10h-3v3.5z" />
+      <path d="M2 7.75l6-5 6 5" fill="none" />
+    </g>
+  ),
   link: (
     <>
       <path d="M6.5 9.5 9.5 6.5" />
@@ -235,6 +260,8 @@ export const Icon = ({ appearance = 'line', name }: IconProps) => (
       // the ball. It is made anew for every icon: a server component renders an element it gets
       // twice only once, and two balls would then share the id of their clip.
       <Football r={6.25} rimWidth="inherit" surface={false} />
+    ) : name === 'bus' ? (
+      <Bus lights={appearance === 'line'} />
     ) : (
       drawings[name]
     )}

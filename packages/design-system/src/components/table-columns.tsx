@@ -39,12 +39,15 @@ export type TableColumn = {
  * The lists of all time of the players have `hattricks` and `penalties` (the penalties they
  * scored). The seasons in the squad are `seasons`.
  *
+ * The table that sets the matches at home beside those away has `home` and `away`.
+ *
  * The table of a goalkeeper on the page of a player has `cleanSheets` (the matches in which he
  * kept a clean sheet) and `conceded` (the goals he conceded), both over the matches he played
  * from start to end.
  */
 export const tableColumns = {
   assists: { icon: 'assists', name: 'assists' },
+  away: { icon: 'away', name: 'uit' },
   cleanSheets: { icon: 'cleanSheets', name: 'nul' },
   conceded: { icon: 'conceded', name: 'tegendoelpunten' },
   drawn: { icon: 'drawn', name: 'gelijk' },
@@ -53,6 +56,7 @@ export const tableColumns = {
   goalsFor: { icon: 'goalsFor', name: 'doelpunten' },
   goalsPerMatch: { icon: 'goalsPerMatch', name: 'doelpunten per wedstrijd' },
   hattricks: { icon: 'hattricks', name: 'hattricks' },
+  home: { icon: 'home', name: 'thuis' },
   lost: { icon: 'lost', name: 'verlies' },
   minutes: { icon: 'minutes', name: 'minuten' },
   penalties: { icon: 'penalties', name: 'strafschoppen' },

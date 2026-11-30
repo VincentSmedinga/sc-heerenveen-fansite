@@ -79,6 +79,20 @@ export const FiveOptionsCompact = meta.story({
   name: 'Vijf keuzes, zoals de competitie met play-offs op een telefoon',
 })
 
+export const HomeAndAway = meta.story({
+  args: {
+    label: 'Waar we speelden',
+    options: [
+      { href: '#alle', label: 'Alle', value: 'all' },
+      { href: '#thuis', icon: 'house', label: 'Thuis', value: 'home' },
+      { href: '#uit', icon: 'bus', label: 'Uit', value: 'away' },
+    ],
+    size: 'small',
+    value: 'home',
+  },
+  name: 'Thuis en uit met een pictogram',
+})
+
 const competitions = [
   { href: '#alles', label: 'Alles', value: 'all' },
   { href: '#competitie', label: 'Competitie', value: 'league' },
