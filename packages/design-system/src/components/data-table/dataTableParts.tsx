@@ -72,6 +72,13 @@ export const ColumnText = ({ column, named = false }: { column: DataTableColumn;
     </abbr>
   )
 
+/**
+ * The label of a row behind its marker, in an element of its own, so a DataTable.Group can
+ * keep it on one line without keeping the marker beside it.
+ */
+const marked = (row: DataTableRow, label: ReactNode) =>
+  row.marker === undefined ? label : <span className="hf-data-table-marked">{label}</span>
+
 /** The rows of the table: a row header, a link when the row has an `href`, and its cells. */
 export const TableRows = ({
   columns,
@@ -127,10 +134,13 @@ export const TableRows = ({
             )}
             <th scope="row">
               {row.marker}
-              {row.href === undefined ? (
-                (row.display ?? row.header)
-              ) : (
-                <Link href={row.href}>{row.display ?? row.header}</Link>
+              {marked(
+                row,
+                row.href === undefined ? (
+                  (row.display ?? row.header)
+                ) : (
+                  <Link href={row.href}>{row.display ?? row.header}</Link>
+                ),
               )}
               {row.aside === undefined ? null : (
                 <>

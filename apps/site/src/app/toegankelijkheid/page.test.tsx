@@ -81,10 +81,6 @@ describe('the page Toegankelijkheid', () => {
     expect(html).not.toMatch(/<[ou]l/)
   })
 
-  it('names the one table that does not fit a narrow screen yet', () => {
-    expect(html).toContain('Eén tabel nog niet: Per competitie')
-  })
-
   it('links only to the editors by email', () => {
     expect(links).toEqual([['mailto:fansite@heerenveen.org', 'fansite@heerenveen.org']])
     expect(html).toContain('We pakken een melding zo snel mogelijk op.')

@@ -8833,6 +8833,7 @@
 - **Wat niet past:** opengeklapt is de tabel op 320 pixels nog breder dan de kaart.
   De projecteigenaar aanvaardt dat voor nu (30 november 2026), en #1777 herstelt het.
   De pagina Toegankelijkheid noemt het zolang.
+- **Later:** sinds 30 november 2026 past de geopende tabel op elke breedte, en is de zin op de pagina Toegankelijkheid weg (#1777); zie _Een geopende tabel past ook in een smalle kaart_ in `designsysteem.md`.
 
 ## De dip naar de Eerste divisie valt door de as van de grafiek
 

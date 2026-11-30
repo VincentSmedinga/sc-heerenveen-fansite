@@ -1,4 +1,11 @@
-import { Children, type ComponentPropsWithoutRef, isValidElement, type ReactNode, useId } from 'react'
+import {
+  Children,
+  type ComponentPropsWithoutRef,
+  type CSSProperties,
+  isValidElement,
+  type ReactNode,
+  useId,
+} from 'react'
 
 import type { DataTableColumn, DataTableRow, DataTableTextColumn, DataTableTextRow } from './dataTableTypes'
 
@@ -252,9 +259,25 @@ const DataTableWithoutLegend = ({
  * as the wins, the draws and the losses of a season. Its tables do not sort. Each table is as
  * wide as its content needs, and the cells have less space round them than in a table of its
  * own, so three small tables fit a phone. It only works round DataTable elements, so it is
- * written as DataTable.Group.
+ * written as DataTable.Group. Give `rowLength` to tables whose rows have a marker, a label and
+ * a count, so a label never breaks and only as many tables stand next to each other as fit.
  */
-const Group = ({ children, className, ...props }: ComponentPropsWithoutRef<'div'>) => {
+const Group = ({
+  children,
+  className,
+  rowLength,
+  style,
+  ...props
+}: ComponentPropsWithoutRef<'div'> & {
+  /**
+   * For tables whose rows have a marker, a label and a count, such as the scores: the
+   * characters of the longest label and of the longest count together. Only as many tables
+   * stand next to each other as fit with such a row on one line, and with two next to each
+   * other the first one is on the left and the others under each other beside it. A label
+   * then never breaks over two lines.
+   */
+  rowLength?: number
+}) => {
   // Sorting each half of a list that is in two tables is wrong, so a table in a group says it
   // does not sort.
   Children.forEach(children, (child) => {
@@ -264,7 +287,11 @@ const Group = ({ children, className, ...props }: ComponentPropsWithoutRef<'div'
   })
 
   return (
-    <div {...props} className={classNames('hf-data-table-group', className)}>
+    <div
+      {...props}
+      className={classNames('hf-data-table-group', rowLength !== undefined && 'hf-data-table-group-fit', className)}
+      style={rowLength === undefined ? style : ({ '--hf-data-table-group-row': rowLength, ...style } as CSSProperties)}
+    >
       {children}
     </div>
   )

@@ -252,7 +252,7 @@ describe('the page /wedstrijden/cijfers', () => {
 
   it('has no order or style attribute but the length of a bar and the place of a label or a bar of a chart, so the order on a phone is the order in the source', async () => {
     expect(await render()).not.toMatch(
-      / style="(?!grid-area:[a-z-]+"|--hf-page-areas-narrow:[^"]*"|--hf-bar-share:[\d.]+""|--hf-donut-scale:[\d.]+"|--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"|--hf-donut-cos:|--hf-bar-chart-(?:slots|at|share|across):[\d.]+(?:;--hf-bar-chart-at:[\d.]+)?")|order:/,
+      / style="(?!grid-area:[a-z-]+"|--hf-page-areas-narrow:[^"]*"|--hf-bar-share:[\d.]+""|--hf-donut-scale:[\d.]+"|--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"|--hf-donut-cos:|--hf-data-table-group-row:\d+"|--hf-bar-chart-(?:slots|at|share|across):[\d.]+(?:;--hf-bar-chart-at:[\d.]+)?")|order:/,
     )
   })
 
@@ -1455,7 +1455,7 @@ describe('the page /wedstrijden/cijfers', () => {
       expect(
         [...html.matchAll(/<th scope="col"><span aria-hidden="true">([^<]*)<\/span>/g)].map(([, header]) => header),
       ).toEqual(['Winst 3×', 'Gelijk 1×', 'Verlies 1×'])
-      expect(html).toContain('0–3<span class="hf-visually-hidden">, verlies</span>')
+      expect(html).toContain('0–3</span><span class="hf-visually-hidden">, verlies</span>')
 
       vi.mocked(getMatchData).mockResolvedValue({
         ...matchData,
@@ -1495,7 +1495,9 @@ describe('the page /wedstrijden/cijfers', () => {
       expect(html).toContain('<div aria-hidden="true" class="hf-donut-chart hf-donut-chart-bare">')
       expect(html.match(/<caption class="hf-visually-hidden">Uitslagen van /g)).toHaveLength(2)
       expect(html).toContain('<th class="hf-numeric" scope="col"><span class="hf-visually-hidden">Keer</span></th>')
-      expect(html).toContain('<div class="hf-data-table-group">')
+      expect(html).toMatch(
+        /<div class="hf-data-table-group hf-data-table-group-fit" style="--hf-data-table-group-row:\d+">/,
+      )
     })
 
     it('says that there are no results yet, without a chart, when no match is played', async () => {

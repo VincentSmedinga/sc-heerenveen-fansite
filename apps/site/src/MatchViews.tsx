@@ -1115,6 +1115,14 @@ export function EditorSources({
 }
 
 /**
+ * The characters of the longest score and of the longest count of a score, together: how long
+ * a row of the tables of Uitslagen geteld can be, such as "11–0" and "138×".
+ */
+export const scoreRowLength = (counts: ScoreCount[]) =>
+  Math.max(...counts.map(({ goalsAgainst, goalsFor }) => `${goalsFor}–${goalsAgainst}`.length)) +
+  Math.max(...counts.map(({ count }) => `${formatNumber(count)}×`.length))
+
+/**
  * The card "Uitslagen geteld" for the `counts` it is given, which the page of the
  * matches and the page of a club share: the chart and a table for each outcome, with the
  * count of the outcome in its header, and under them the line with the number of matches.
@@ -1198,7 +1206,7 @@ export function ScoreCountsView({
               <Text className="hf-visually-hidden">{`Doelpunten: ${formatNumber(goals.for)} gemaakt, ${formatNumber(goals.against)} tegen.`}</Text>
             </>
           )}
-          <DataTable.Group>
+          <DataTable.Group rowLength={scoreRowLength(counts)}>
             {outcomes.map(({ caption, heading, outcome }) => {
               const rows = counts.flatMap((count, index) => (count.outcome === outcome ? [{ count, index }] : []))
               const total = rows.reduce((sum, { count }) => sum + count.count, 0)
