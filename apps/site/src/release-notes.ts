@@ -78,7 +78,7 @@ export const releaseNotes: ReleaseNotes = {
     'Over ons: zo zet je de site op het beginscherm van je telefoon.',
   ],
   '0.8.0': [
-    'Op de pagina van een wedstrijd: de ruststand en de hele naam van elke speler op het veld. Live meegekeken? De eindstand verschijnt vanzelf.',
+    'Op de pagina van een wedstrijd: de ruststand en de naam van elke speler op het veld. Live meegekeken? De eindstand verschijnt vanzelf.',
     'Spelers: wie er nieuw is en wie wegging. Per speler zijn minuten per seizoen en zijn wedstrijden tegen ons.',
     'Cijfers: duidelijker wat elk getal telt, ook in de Eerste divisie. Ontbreken er gegevens? Dan staat dat erbij.',
     'Past een tabel niet op je scherm? Met Toon meer zie je de andere kolommen.',
