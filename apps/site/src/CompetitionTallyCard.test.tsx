@@ -50,6 +50,14 @@ describe('CompetitionTallyCard', () => {
     expect(html).toContain('<caption')
   })
 
+  it('lets won, drawn and lost wait behind the button of DataTable.More where the card is narrow', () => {
+    const html = render()
+    const headers = [...html.matchAll(/<th[^>]*class="[^"]*hf-more-column[^"]*"[^>]*>(.*?)<\/th>/g)]
+
+    expect(html).toContain('hf-data-table-more')
+    expect(headers.map(([, content]) => content?.replaceAll(/<[^>]*>/g, ''))).toEqual(['winst', 'gelijk', 'verlies'])
+  })
+
   it('links each row to the search of matches with that competition chosen', () => {
     const html = render()
 

@@ -33,7 +33,7 @@ import { matchesText, ratingsLine } from './fans/season-ratings'
 import { choosersText } from './FjouwerCrowdCard'
 import { GoalsPerLineCard } from './GoalGroupsCards'
 import { matchCount, parseFilters, tallyLine, viewOf } from './match-search'
-import { questionsOf } from './match-search-start'
+import { onThisDayOf, questionsOf } from './match-search-start'
 import { RatingsTable } from './MatchRatingsCard'
 import { supportersText } from './MatchRatingsCard'
 import { MatchSearchFilters } from './MatchSearchViews'
@@ -475,6 +475,20 @@ describe('more places that write a count', () => {
       '1.100–1.001–1.002',
       '1.700–1.600',
     ])
+  })
+
+  it('writes the matches on the day of today, at home and away', () => {
+    const onOneDay = many.map((match, index) => ({ ...match, home: index > 0, matchDate: '2001-11-30' }))
+    const now = new Date('2026-11-30T12:00:00Z')
+
+    expect(onThisDayOf(onOneDay, now)?.intro).toContain('1.001 keer speelden we')
+    expect(onThisDayOf(onOneDay, now)?.intro).toContain('1.000 thuis en 1 uit')
+    expect(
+      onThisDayOf(
+        many.map((match) => ({ ...match, matchDate: '2001-11-30' })),
+        now,
+      )?.intro,
+    ).toContain('alle 1.001 thuis')
   })
 
   it('writes how often we won, under a question at the start of the search', () => {

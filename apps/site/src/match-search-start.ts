@@ -175,12 +175,12 @@ export function onThisDayOf(all: readonly SearchableMatch[], now: Date): OnThisD
     away === 0
       ? found.length === 1
         ? ', thuis'
-        : `, alle ${numberWords[found.length] ?? found.length} thuis`
+        : `, alle ${numberWords[found.length] ?? formatNumber(found.length)} thuis`
       : home === 0
         ? found.length === 1
           ? ', uit'
-          : `, alle ${numberWords[found.length] ?? found.length} uit`
-        : `, ${home} thuis en ${away} uit`
+          : `, alle ${numberWords[found.length] ?? formatNumber(found.length)} uit`
+        : `, ${formatNumber(home)} thuis en ${formatNumber(away)} uit`
 
   return {
     intro: `${wordOf(found.length)} keer speelden we op ${dateLabel(date)}${where}.`,
