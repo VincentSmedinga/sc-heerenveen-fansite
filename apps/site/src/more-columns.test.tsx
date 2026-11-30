@@ -4,11 +4,14 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import type { PlayerSeason } from './player-seasons'
+
 import { CoachResultsCard } from './CoachResultsCard'
 import { CompetitionTallyCard } from './CompetitionTallyCard'
 import { CountryTallyCard } from './CountryTallyCard'
 import { MatchFlowCard } from './MatchViews'
 import { ClubSummaryCard } from './OpponentViews'
+import { PlayerSeasonsCard } from './PlayerSeasonsCard'
 import { RefereesCard } from './RefereesCard'
 
 // The tables with matches played, won, drawn and lost and one more column of figures show won,
@@ -111,5 +114,37 @@ describe.each(cards)('the columns behind Toon meer of %s', (name, card) => {
     expect(button.getAttribute('aria-expanded')).toBe('true')
     expect(button.textContent).toContain('Toon minder')
     expect(container.querySelector('.hf-data-table-more')?.hasAttribute('data-open')).toBe(true)
+  })
+})
+
+describe('the button of the card Per seizoen', () => {
+  it('names its table, as every button Toon meer does', () => {
+    const season = {
+      assists: 1,
+      goalMoments: [],
+      goals: 4,
+      goalsByCompetition: {},
+      lineupMatches: [],
+      matchesInSeason: 34,
+      minutes: 2500,
+      played: 30,
+      red: 1,
+      season: '2004/05',
+      source: 'lineups',
+      started: 28,
+      yellow: 3,
+    } as unknown as PlayerSeason
+
+    render(
+      <PlayerSeasonsCard
+        address={(name) => `/spelers/${name}`}
+        competitions={['Eredivisie']}
+        goalkeeper={false}
+        name="Proef Speler"
+        seasons={[season]}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Toon meer, kolommen van Per seizoen' })).toBeTruthy()
   })
 })

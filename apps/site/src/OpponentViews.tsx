@@ -260,7 +260,7 @@ export function ClubsCard({
         <Text>We hebben nog geen uitslagen. Kijk straks nog eens.</Text>
       ) : (
         <>
-          <DataTable.More>
+          <DataTable.More about="kolommen van Alle tegenstanders">
             <DataTable
               caption={`De tegenstanders van sc Heerenveen, van A tot Z, met onze uitslagen tegen elk${choice === 'all' ? '' : ` in ${competitionWords(choice, competitions)}`}`}
               columns={clubColumns}

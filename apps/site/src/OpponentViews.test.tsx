@@ -78,7 +78,7 @@ describe('ClubsCard', () => {
   it('puts winst, gelijk and verlies behind the button Toon meer in a narrow card, with their items in the legend', () => {
     const { container } = render(card())
 
-    expect(screen.getByRole('button', { name: 'Toon meer' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Toon meer, kolommen van Alle tegenstanders' })).toBeTruthy()
     expect(
       [...container.querySelectorAll('thead th.hf-more-column')].map((header) => header.textContent?.trim()),
     ).toEqual(['winst', 'gelijk', 'verlies'])

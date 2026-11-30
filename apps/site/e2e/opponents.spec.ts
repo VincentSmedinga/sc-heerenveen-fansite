@@ -190,7 +190,7 @@ test.describe('sorting the list', () => {
   test('fits a phone of 320 pixels, with the arrow and every column', async ({ page }) => {
     await page.setViewportSize({ height: 800, width: 320 })
     await page.goto('/tegenstanders?competitie=eredivisie')
-    await list(page).getByRole('button', { exact: true, name: 'Toon meer' }).click()
+    await list(page).getByRole('button', { exact: true, name: 'Toon meer, kolommen van Alle tegenstanders' }).click()
     await list(page).getByRole('button', { exact: true, name: 'doelsaldo' }).click()
 
     expect(
@@ -212,7 +212,7 @@ test.describe('the columns behind Toon meer', () => {
     await page.setViewportSize({ height: 800, width: 390 })
     await page.goto('/tegenstanders')
 
-    const button = list(page).getByRole('button', { exact: true, name: 'Toon meer' })
+    const button = list(page).getByRole('button', { exact: true, name: 'Toon meer, kolommen van Alle tegenstanders' })
 
     await expect(button).toHaveAttribute('aria-expanded', 'false')
     expect((await headers(page)).map((text) => text.trim())).toEqual(['Club', 'gespeeld', 'punten', 'doelsaldo'])
@@ -222,10 +222,9 @@ test.describe('the columns behind Toon meer', () => {
 
     await button.click()
 
-    await expect(list(page).getByRole('button', { exact: true, name: 'Toon minder' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    )
+    await expect(
+      list(page).getByRole('button', { exact: true, name: 'Toon minder, kolommen van Alle tegenstanders' }),
+    ).toHaveAttribute('aria-expanded', 'true')
     expect((await headers(page)).map((text) => text.trim())).toEqual([
       'Club',
       'gespeeld',
