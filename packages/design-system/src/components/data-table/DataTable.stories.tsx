@@ -1,3 +1,4 @@
+import { formatNumber } from '@fansite/shared/number'
 import { expect, userEvent, within } from 'storybook/test'
 
 import preview from '#.storybook/preview'
@@ -725,7 +726,7 @@ export const TextTableWithBars = meta.story({
           rows={waits.map(([club, days]) => ({
             cells: [
               <>
-                {days.toLocaleString('nl-NL')}
+                {formatNumber(days)}
                 <Bar share={(days / 2760) * 100} />
               </>,
             ],

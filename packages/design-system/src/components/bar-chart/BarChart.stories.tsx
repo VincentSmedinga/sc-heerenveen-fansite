@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 
+import { formatNumber } from '@fansite/shared/number'
 import { userEvent } from 'storybook/test'
 
 import preview from '#.storybook/preview'
@@ -79,12 +80,11 @@ const bars: (BarChartBar | null)[] = [
   ...Array.from({ length: 22 }, () => null),
 ]
 
-const average = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1, minimumFractionDigits: 1 })
-const latest = average.format(movingAverage(goals, 5).at(-1) ?? 0)
+const latest = formatNumber(movingAverage(goals, 5).at(-1) ?? 0, 1)
 
 /** The average per match over five matches, from the fifth match on, as the tooltip says it. */
 const averages = movingAverage([...goals, ...Array.from({ length: 22 }, () => null)], 5)
-const averageLabels = averages.map((value) => (value === null ? null : average.format(value)))
+const averageLabels = averages.map((value) => (value === null ? null : formatNumber(value, 1)))
 
 const GoalsCard = ({ trend = true }: { trend?: boolean }) => (
   <div style={{ maxInlineSize: '36rem' }}>
