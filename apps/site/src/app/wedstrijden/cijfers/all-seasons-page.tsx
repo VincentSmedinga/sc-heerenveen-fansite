@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
-import { CardGroup, Heading, KeyFigures, Link, OnThisDay, Page, SeasonPicker } from '@fansite/design-system'
+import { CardGroup, CardLink, Heading, KeyFigures, OnThisDay, Page, SeasonPicker } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
@@ -195,7 +195,7 @@ export async function AllSeasonsPage({ searchParams }: { searchParams: Promise<S
       <CardGroup area="results" id="uitslagen" title="Uitslagen">
         <HomeAwayCard competition={competition} level={3} matches={matches} search={search} since={since} />
         <ScoreCountsCard competition={competition} level={3} matches={matches} search={search} since={since} />
-        <RecordsCard competition={competition} level={3} matches={matches} now={now} search={search} since={since} />
+        <RecordsCard competition={competition} level={3} matches={matches} now={now} since={since} />
       </CardGroup>
       <CardGroup area="goals" id="doelpunten" title="Doelpunten">
         <GoalsPerQuarterCard competition={competition} level={3} matches={matches} since={since} />
@@ -216,7 +216,7 @@ export async function AllSeasonsPage({ searchParams }: { searchParams: Promise<S
         <RefereesCard level={3} top {...referees} />
         {onThisDay === undefined ? null : (
           <OnThisDay intro={onThisDay.intro} level={3} matches={onThisDay.matches} title={onThisDay.title}>
-            <Link href={onThisDay.monthHref}>{onThisDay.monthLabel}</Link>
+            <CardLink href={onThisDay.monthHref}>{onThisDay.monthLabel}</CardLink>
           </OnThisDay>
         )}
       </CardGroup>

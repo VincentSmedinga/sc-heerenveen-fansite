@@ -20,7 +20,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'De link op een eigen regel onderaan een kaart, zoals "Spelregels" of "Alle wedstrijden". Hij kiest zijn pictogram zelf, zodat geen kaart het vergeet: een pijltje, of het pictogram voor een externe link als hij de site verlaat.',
+          'De link op een eigen regel onderaan een kaart, zoals "Spelregels" of "Alle wedstrijden". Hij kiest zijn pictogram zelf, zodat geen kaart het vergeet: een pijltje, een vergrootglas als hij naar een zoekpagina van de site gaat, of het pictogram voor een externe link als hij de site verlaat.',
           'Het pictogram is versiering. Een link naar een andere site zegt dat ook in tekst voor een schermlezer, en het pictogram blijft bij het laatste woord.',
           'Een link in een zin, een link terug en een link in de navigatie blijven een `Link`.',
         ].join('\n'),
@@ -35,6 +35,11 @@ const meta = preview.meta({
 export const Default = meta.story({
   args: { children: 'Alle wedstrijden', href: '#alle-wedstrijden' },
   name: 'Link met een pijltje',
+})
+
+export const Search = meta.story({
+  args: { children: 'Alle 12 wedstrijden thuis', href: '/wedstrijden/zoeken?waar=thuis' },
+  name: 'Link naar een zoekpagina',
 })
 
 export const External = meta.story({

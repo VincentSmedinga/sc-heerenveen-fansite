@@ -159,7 +159,8 @@ describe('onThisDayOf', () => {
       { clubs: 'sc Heerenveen – Proef Boys', score: '2–1', year: '1990' },
     ])
     expect(card?.intro).toBe('Drie keer speelden we op 11 november, 1 thuis en 2 uit.')
-    expect(card?.monthLabel).toBe('Alle wedstrijden in november')
+    // Every match of November counts, also the one of this year.
+    expect(card?.monthLabel).toBe('Alle 5 wedstrijden in november')
     expect(card?.monthHref).toBe('/wedstrijden/zoeken?maand=11')
   })
 

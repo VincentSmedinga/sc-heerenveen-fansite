@@ -17,10 +17,17 @@ export type CardLinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'children'> & {
 /** Whether an address leaves the site: a full `http://` or `https://` address. */
 export const leavesTheSite = (href: string): boolean => /^https?:\/\//i.test(href)
 
+/** Whether an address on our own site is a search: its path ends in `/zoeken`. */
+const opensASearch = (href: string): boolean => (href.split(/[?#]/u)[0] ?? '').endsWith('/zoeken')
+
+/** The icon of a card link, by where it goes. */
+const iconOf = (href: string) => (leavesTheSite(href) ? 'external-link' : opensASearch(href) ? 'search' : 'arrow-right')
+
 /**
  * The link on a line of its own at the bottom of a card (or of a block in a card). It chooses
  * its icon itself, so no card can forget it: `arrow-right` for a link to more or to all of
- * something, `external-link` for a link that leaves the site. The icon is decoration, hidden
+ * something, `search` for a link to a search of the site (a path that ends in `/zoeken`) and
+ * `external-link` for a link that leaves the site. The icon is decoration, hidden
  * from assistive technology; a link that leaves the site says so in hidden text behind its
  * name. A link in a sentence, a link back and a link in the navigation are not card links: they
  * stay a `Link`.
@@ -34,7 +41,7 @@ export const CardLink = ({ 'aria-label': label, children, href, ...props }: Card
   return (
     <Text>
       <a aria-label={name} href={href} {...props}>
-        {attachIcon(children, <Icon name={external ? 'external-link' : 'arrow-right'} />, 'after')}
+        {attachIcon(children, <Icon name={iconOf(href)} />, 'after')}
         {external ? (
           <>
             {' '}

@@ -4331,6 +4331,7 @@
   Een afspraak zonder controle werd al vergeten.
 - **Alternatieven:** `Link` altijd een pictogram geven (raakt elke link in de tekst en de navigatie); een regel in de README zonder controle (de oude toestand); de keuze van het pictogram uitsluitend aan de aanroeper laten.
 - **Later:** zie _Elke link naar een andere site toont het pictogram voor een externe link_ in `redactie.md`: voor een kaartlink leidt `CardLink` het pictogram wel af uit het adres.
+- **Later:** sinds 30 november 2026 krijgt een pad op onze site dat op `/zoeken` eindigt het vergrootglas `search` in plaats van `arrow-right` (#1763); zie _Een zoeklink onder een kaart heet "Alle … wedstrijden …" en staat onderaan_ in `site.md`.
 
 ## PickList voor Fjouwer
 

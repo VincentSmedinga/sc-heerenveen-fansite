@@ -140,7 +140,6 @@ describe('the figures of the matches', () => {
         matches={many as unknown as PublicMatch[]}
         now={new Date('2026-11-30T12:00:00Z')}
         search={{
-          biggestWins: () => undefined,
           cleanSheets: () => ({ count: 1001, href: '/' }),
           score: () => undefined,
           venue: () => undefined,
@@ -150,7 +149,7 @@ describe('the figures of the matches', () => {
     )
 
     expect(html).toContain('1.001 keer de nul gehouden in 1.001 wedstrijden')
-    expect(html).toContain('Toon de 1.001 wedstrijden')
+    expect(html).toContain('Alle 1.001 wedstrijden')
   })
 
   it('writes the counts of the scores in the headers, the cells and the ring', () => {

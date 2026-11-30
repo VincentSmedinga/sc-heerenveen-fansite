@@ -169,6 +169,21 @@ describe('the page /wedstrijden/cijfers/alle', () => {
     expect(records).toContain('<dt class="hf-meta">Grootste overwinning</dt><dd><div class="hf-match"')
   })
 
+  it('has no link to the search under Thuis en uit and Records, and one under De nul gehouden', async () => {
+    vi.mocked(getSearchWorld).mockResolvedValue({ clubs: [], matches, seasons: [] } as never)
+
+    const html = await render()
+    const cardOf = (id: string) => {
+      const from = html.indexOf(`id="${id}"`)
+
+      return html.slice(from, html.indexOf('</section>', from))
+    }
+
+    expect(cardOf('thuis-en-uit')).not.toContain('/wedstrijden/zoeken')
+    expect(cardOf('records')).not.toContain('/wedstrijden/zoeken')
+    expect(cardOf('de-nul-gehouden')).toMatch(/href="\/wedstrijden\/zoeken\?zij=0"[^>]*>(<[^>]+>)*Alle \d+ wedstrijden/)
+  })
+
   it('has the most visitors of any season in the card Toeschouwers, and no chart', async () => {
     const html = await render()
     const card = html.slice(html.indexOf('id="toeschouwers"'))
@@ -339,7 +354,7 @@ describe('the card Op deze dag', () => {
     expect(headings.at(-1)).toMatch(/^3 /)
     expect(html).toContain('Op deze dag: 23 oktober')
     expect(html).toContain('sc Heerenveen – Testdorp FC')
-    expect(html).toContain('Alle wedstrijden in oktober')
+    expect(html).toMatch(/href="\/wedstrijden\/zoeken\?maand=10"[^>]*>(<[^>]+>)*De wedstrijd in oktober/)
     expect(html.indexOf('Op deze dag')).toBeGreaterThan(html.indexOf('Toeschouwers'))
   })
 

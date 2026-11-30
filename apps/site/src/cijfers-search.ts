@@ -18,8 +18,6 @@ export type CijfersScope = { competition: CompetitionChoice; season?: string | u
 
 /** The links a card of Cijfers can have, for the scope of its page. */
 export type CijfersSearch = {
-  /** The matches that sc Heerenveen won, the biggest win first. */
-  biggestWins: () => MatchLink | undefined
   /** The matches without a goal against. */
   cleanSheets: () => MatchLink | undefined
   /** The matches that ended with exactly this score, our goals first. */
@@ -58,7 +56,6 @@ export const filtersOf = ({ competition, season }: CijfersScope, choices: Partia
 /** The links of the cards of a page, which counts `all` within `scope`. */
 export function cijfersSearchOf(all: readonly SearchableMatch[], scope: CijfersScope): CijfersSearch {
   return {
-    biggestWins: () => matchLink(all, scope, { order: 'doelsaldo', outcomes: ['gewonnen'] }),
     cleanSheets: () => matchLink(all, scope, { theirs: 0 }),
     score: (ours, theirs) => matchLink(all, scope, { ours, theirs }),
     venue: (venue) => matchLink(all, scope, { venues: [venue] }),
@@ -77,6 +74,9 @@ export function matchLink(
   return count === 0 ? undefined : { count, href: searchHref(filters) }
 }
 
-/** The words of a link: `Toon de 111 wedstrijden met 0–0`, or `Toon de wedstrijd …` for one. */
+/**
+ * The words of a link in a row of a table, after what the row shows: `Toon de 111 wedstrijden
+ * met 0–0`, or `Toon de wedstrijd …` for one.
+ */
 export const showWords = ({ count }: MatchLink, what: string) =>
   `Toon ${count === 1 ? 'de wedstrijd' : `de ${matchCount(count)}`} ${what}`

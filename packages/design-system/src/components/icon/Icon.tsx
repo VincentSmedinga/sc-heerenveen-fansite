@@ -19,6 +19,7 @@ export const iconNames = [
   'moon',
   'plus',
   'save',
+  'search',
   'speech',
   'star',
   'sun',
@@ -152,6 +153,13 @@ const drawings: Record<Exclude<IconName, 'ball'>, ReactNode> = {
       <path d="M3.5 2.5h7l3 3v7a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z" />
       <path d="M5.5 2.5v3h4.5v-3" />
       <path d="M5 13.5v-4h6v4" />
+    </>
+  ),
+  // A magnifying glass: a link to a search.
+  search: (
+    <>
+      <circle cx="7" cy="7" r="4.5" />
+      <path d="m10.25 10.25 3.25 3.25" />
     </>
   ),
   // A speech bubble with a tail at the bottom left and two lines in it: a message.

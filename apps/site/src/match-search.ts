@@ -486,6 +486,13 @@ export const tallyLine = (tally: Tally) =>
 /** `76 wedstrijden`, and `1 wedstrijd`. */
 export const matchCount = (count: number) => `${formatNumber(count)} ${count === 1 ? 'wedstrijd' : 'wedstrijden'}`
 
+/**
+ * The words of a link under a card: `Alle 362 wedstrijden waarin we de nul hielden`, or
+ * `De wedstrijd thuis` for one.
+ */
+export const cardLinkWords = ({ count }: { count: number }, what: string) =>
+  `${count === 1 ? 'De wedstrijd' : `Alle ${matchCount(count)}`} ${what}`
+
 /** One choice of the search, as a chip: its words, and the filters without it. */
 export type Choice = {
   label: string

@@ -359,7 +359,9 @@ describe('the page Zoeken in wedstrijden', () => {
       expect(html).toContain('>Op deze dag: 1 september</h2>')
       expect(html).toContain('sc Heerenveen – Testdorp FC')
       expect(html).toContain('href="/wedstrijden/zoeken?maand=9"')
-      expect(html).toContain('>Alle wedstrijden in september</a>')
+      expect(html).toMatch(
+        /href="\/wedstrijden\/zoeken\?maand=9"[^>]*>(<[^>]+>)*(De wedstrijd|Alle \d+ wedstrijden) in /u,
+      )
     })
 
     it('leaves the card out on a date without matches', async () => {

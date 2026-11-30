@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { Icon, type IconName } from '../icon/Icon'
 import { CardLink, leavesTheSite } from './CardLink'
+
+const drawingOf = (name: IconName) => render(<Icon name={name} />).container.querySelector('svg')?.innerHTML
 
 describe('CardLink', () => {
   it('is a link on a line of its own, named by its text, with an arrow behind it', () => {
@@ -41,6 +44,19 @@ describe('CardLink', () => {
     )
 
     expect(screen.getByRole('link', { name: 'Lees verder over de winst (externe site)' })).toBeTruthy()
+  })
+
+  it.each([
+    ['/wedstrijden/zoeken?waar=thuis', 'search'],
+    ['/nieuws/zoeken?q=winst', 'search'],
+    ['/spelers/zoeken#resultaten', 'search'],
+    ['/wedstrijden/cijfers#de-nul-gehouden', 'arrow-right'],
+    ['/nieuws?van=/zoeken', 'arrow-right'],
+    ['https://example.org/zoeken', 'external-link'],
+  ] as const)('shows for %s the icon %s', (href, name) => {
+    render(<CardLink href={href}>Verder</CardLink>)
+
+    expect(screen.getByRole('link').querySelector('svg')?.innerHTML).toBe(drawingOf(name))
   })
 
   it('keeps the other attributes of a link', () => {

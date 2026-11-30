@@ -2,6 +2,7 @@ import type { SearchableMatch } from '@fansite/db/match-search'
 
 import {
   Button,
+  CardLink,
   CheckboxGroup,
   Chip,
   ChipList,
@@ -349,7 +350,7 @@ export function MatchSearchStart({
       )}
       {onThisDay !== undefined && (
         <OnThisDay intro={onThisDay.intro} matches={onThisDay.matches} title={onThisDay.title}>
-          <Link href={onThisDay.monthHref}>{onThisDay.monthLabel}</Link>
+          <CardLink href={onThisDay.monthHref}>{onThisDay.monthLabel}</CardLink>
         </OnThisDay>
       )}
     </>
