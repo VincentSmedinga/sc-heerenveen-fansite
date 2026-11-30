@@ -2,11 +2,23 @@ import { oldSiteReportSource } from '@fansite/db/schema'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { MatchPageCards } from './MatchPageView'
+import { MatchCourseCards, MatchLineupCard } from './MatchPageView'
 import { matchPageDataOf } from './report-view'
 import { reportedMatch } from './test-reports'
 
 const derived = 'De formatie is afgeleid uit de linie van de spelers en kan afwijken van wat er is gespeeld.'
+
+/** The cards of a match under its header, as the preview in the admin stacks them. */
+function cardsOf(reported: ReturnType<typeof reportedMatch>) {
+  const data = matchPageDataOf(reported, [], true)
+
+  return renderToStaticMarkup(
+    <>
+      <MatchLineupCard data={data} />
+      <MatchCourseCards data={data} />
+    </>,
+  )
+}
 
 /** The page of a match with the report changed as given. */
 function pageOf(report: Partial<ReturnType<typeof reportedMatch>['stored']['report']>) {
@@ -14,7 +26,7 @@ function pageOf(report: Partial<ReturnType<typeof reportedMatch>['stored']['repo
 
   Object.assign(reported.stored.report, report)
 
-  return renderToStaticMarkup(<MatchPageCards data={matchPageDataOf(reported, [], true)} />)
+  return cardsOf(reported)
 }
 
 describe('the sentence under the pitch about a formation that was derived', () => {
@@ -58,7 +70,7 @@ describe('the substitutes on the page of a match', () => {
 
     reported.match.home = home
 
-    const html = renderToStaticMarkup(<MatchPageCards data={matchPageDataOf(reported, [], true)} />)
+    const html = cardsOf(reported)
 
     return [...html.matchAll(/<h3[^>]*>(Wissels [^<]*(?:<!-- -->)?[^<]*)<\/h3>/gu)].map((match) =>
       match[1]?.replace('<!-- -->', ''),
@@ -75,7 +87,7 @@ describe('the substitutes on the page of a match', () => {
 })
 
 describe('the links to the pages of players on the page of a match', () => {
-  const html = renderToStaticMarkup(<MatchPageCards data={matchPageDataOf(reportedMatch(), [], true)} />)
+  const html = cardsOf(reportedMatch())
   const links = [...html.matchAll(/<a [^>]*href="(\/spelers\/[^"]+)"/g)].map((match) => match[1])
 
   it('links a player of ours who has a page in the course of the match', () => {

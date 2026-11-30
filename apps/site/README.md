@@ -319,14 +319,19 @@ Een wedstrijd met een verslag heeft een pagina op `/wedstrijden/2026-27/2026-10-
 `src/report-data.ts` leest die verslagen (`getPublicReports`, bewaard zoals de wedstrijden), met elke status.
 `isCompleteReport` laat de regels van `@fansite/shared/match-report` over een verslag lopen: een verslag dat `klaar` is en klopt, is af.
 Een verslag dat `bezig` is of niet klopt, heeft een pagina met de melding "We vullen dit verslag nog in", met `noindex` en zonder plek in de sitemap, en de lijsten linken ernaar; een wedstrijd zonder verslag heeft geen pagina en geen link, behalve een geplande wedstrijd (zie hieronder).
+Onder de uitslag staan de kaarten Uitblinker, Prognose en Fjouwer die er zijn, in de sectie "Van de fans" (`CardColumns`).
+Drie kaarten staan vanaf 52 rem in drie kolommen en vanaf 28 rem in twee; een of twee kaarten staan vanaf 28 rem elk op de helft, en smaller staat alles onder elkaar.
+Vanaf 52 rem breed en 32 rem hoog staan daaronder Opstelling links en Verloop met Strafschoppenserie rechts, even breed (`columns="equal"`, met eigen gebieden in `report-page.tsx`).
+De vorige en volgende wedstrijd lopen over beide kolommen, en de bronvermelding sluit de pagina af, op een breed scherm in de linkerkolom (zie _Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom_ in `docs/beslissingen/site.md`).
 Een wedstrijd die nog `scheduled` is, heeft een pagina zodra hij een verslag heeft (`getPublicReports`): vanaf de aftrap zegt de kop "Live" met de stand uit de doelpunten van het verslag (`phaseOf` van `@fansite/db/match-reports`, `MatchPageData.phase`), ervoor staat "Nog niet begonnen", de titel en de beschrijving noemen geen stand, en zijn doelpunten tellen nergens mee.
-Een pagina van een wedstrijd die live is, ververst zichzelf (`LiveRefresh` in `src/LiveRefresh.tsx`): elke 60 seconden vraagt hij de pagina aan onze eigen server, met `Accept: */*` en zonder cookies, en vervangt hij de delen met `data-live-region` (`Contents`) als ze veranderd zijn.
+Een pagina van een wedstrijd die live is, ververst zichzelf (`LiveRefresh` in `src/LiveRefresh.tsx`): elke 60 seconden vraagt hij de pagina aan onze eigen server, met `Accept: */*` en zonder cookies, en vervangt hij de delen met `data-live-region` als ze veranderd zijn.
+Die delen zijn de kaart met de uitslag (in `Contents`) en de cellen van Opstelling en van Verloop met Strafschoppenserie.
 Hij wacht als het tabblad verborgen is, stopt als de pagina niet meer live is en uiterlijk vier uur na de aftrap, en laat bij een mislukt verzoek de pagina staan.
 De regel met `role="status"` zegt alleen een nieuw doelpunt en het einde van de wedstrijd, uit de verborgen regel `LiveState`; zonder JavaScript is er een link "Ververs nu".
 `getPublicReports` bewaart het seizoen met een wedstrijd die live is 15 seconden, en anders 5 minuten.
 Een wedstrijd die `scheduled` is, een club heeft en geen verslag, heeft de Voorbeschouwing op hetzelfde adres, tot er uitslaggegevens zijn (een verslag, of een andere status), dus ook na de aftrap (`getPreviewMatch` in `src/report-data.ts`, `listScheduledMatches` van `@fansite/db/match-reports`, de pagina in `preview-page.tsx`).
 De kop is `MatchHeader` met fase `upcoming` en de pil "Voorbeschouwing", daaronder staat de kaart Nieuws over de tegenstander (hoogstens drie koppen uit `getClubNews`) en de Bron.
-De kaarten van de smalle kolom staan samen in één `Page.Section`, hier en op de pagina van een wedstrijd.
+De kaarten van de smalle kolom staan samen in één `Page.Section`.
 Op een telefoon staan de kaarten in de volgorde van de HTML (zie _De kaarten in de smalle kolom van een wedstrijdpagina staan in één sectie_ in `docs/beslissingen/site.md`).
 De pagina heeft `noindex` en staat niet in de sitemap, en in Programma en in de kaart Wedstrijden op de homepage is de regel met de twee clubs de link ernaar (`getPreviewAddresses`).
 Een wedstrijd met een verslag toont altijd het verslag, ook de geplande wedstrijd met een verslag.
@@ -706,7 +711,7 @@ Ze heeft acht delen:
   Onze plek komt uit `getFinalPlaces`, die van de club uit `listStandingsPlaces`, gekoppeld via de namen van de club (`clubKeysOf` en `clubPlacesOf` in `src/opponents.ts`), dus ook onder een oude naam.
   Het lopende seizoen telt niet mee, de kaart volgt de schakelaar niet en eindigt met "Alleen de Eredivisie"; zonder gemeenschappelijk seizoen is er geen kaart.
 - De kaart "Toeschouwers tegen …" op het zachte vlak, met de afbeeldingsknop, na "De plek van … en de onze" en vóór Doelpuntenmakers (`ClubAttendanceCard` in `src/OpponentViews.tsx`, het anker `#toeschouwers`): een staaf (`BarChart`) per thuiswedstrijd tegen de club, van het eerste seizoen naar het laatste, met onder de as het jaar van het eerste seizoen en daarna van elk vijfde (`clubAttendanceOf` in `src/opponents.ts`).
-  Eronder staan twee zinnen, "Gemiddeld … toeschouwers per thuiswedstrijd" en "Het meest: …, in het seizoen …", en de regel dat het aantal een schatting is volgens Wikipedia.
+  Eronder staan twee zinnen, "Gemiddeld … toeschouwers per thuiswedstrijd" en "Het meest: …, in het seizoen …".
   De tabel met het aantal per wedstrijd staat in een uitklapper, zoals op Cijfers; de grafiek is verborgen voor een schermlezer, die de zinnen en de tabel krijgt.
   De telling is die van Cijfers (`attendanceOf` in `src/matches.ts`, nu ook voor `PublicClubMatch`): alleen gespeelde thuiswedstrijden, een onbekend aantal is een lege plek, nul toeschouwers een stompje, en het gemiddelde en het hoogste tellen alleen aantallen boven nul.
   De kaart volgt de schakelaar; zonder een bekend aantal bij een thuiswedstrijd is er geen kaart en geen zin, en dan ook geen link in de balk.

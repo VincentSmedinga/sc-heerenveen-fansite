@@ -299,7 +299,6 @@ test.describe('the card Toeschouwers tegen <club>', () => {
     await expect(card).toContainText('Gemiddeld')
     await expect(card).toContainText('toeschouwers per thuiswedstrijd')
     await expect(card).toContainText('Het meest: 21.022, in het seizoen')
-    await expect(card).toContainText('Het aantal toeschouwers is een schatting, volgens Wikipedia.')
     await expect(card.getByRole('table')).toBeHidden()
 
     await card.getByText('Aantal per thuiswedstrijd').click()

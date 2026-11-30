@@ -222,7 +222,7 @@ function rowOf(
     cells: [player.count >= ratingMinimum ? gradeText(player.average) : 'nog te weinig cijfers', player.count],
     display: <PlayerName {...name} />,
     header: player.name,
-    // In words and on a line of its own: a label in the cell is too wide for the narrow column.
+    // In words and on a line of its own: a label in the cell is too wide for a narrow card.
     ...(winner?.playerId === player.playerId ? { secondary: 'Uitblinker' } : {}),
   }
 }

@@ -512,7 +512,7 @@ const perMatch = (value: number | undefined) =>
  * and the largest number, and a table with every match. The chart is hidden from a screen
  * reader, which gets the sentences and the table. A match still to be played is an empty
  * place, so the chart shows the whole season. A match with an unknown number is an empty place
- * too, and one without an audience a stub. The numbers are Wikipedia's estimates.
+ * too, and one without an audience a stub.
  */
 export function AttendanceCard({
   competition,
@@ -581,7 +581,6 @@ export function AttendanceCard({
           {`Het meest: ${numberFormat.format(highest.attendance ?? 0)}, tegen ${highest.match.opponent} op ${formatTableDay(highest.match.matchDate)}`}
         </Text>
       )}
-      <Text appearance="meta">Het aantal toeschouwers is een schatting, volgens Wikipedia.</Text>
       <Disclosure summary="Aantal per thuiswedstrijd">
         <DataTable
           caption="Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen dit seizoen"

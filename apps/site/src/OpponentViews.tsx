@@ -517,9 +517,8 @@ const attendanceFormat = new Intl.NumberFormat('nl-NL')
  * The chart is hidden from a screen reader, which gets the sentences and the table. Only the
  * matches at home count, because an away audience is the other club's, and the card follows
  * the choice between all the matches and the Eredivisie. An unknown number is an empty place
- * and a match without an audience a stub. The numbers are Wikipedia's estimates. It is soft,
- * with the button for an image, after the places and before Doelpuntenmakers. Without a known
- * number there is no card and no sentence.
+ * and a match without an audience a stub. It is soft, with the button for an image, after the
+ * places and before Doelpuntenmakers. Without a known number there is no card and no sentence.
  */
 export function ClubAttendanceCard({
   attendance,
@@ -563,7 +562,6 @@ export function ClubAttendanceCard({
           {`Het meest: ${attendanceFormat.format(highest.attendance ?? 0)}, in het seizoen ${highest.match.season}`}
         </Text>
       )}
-      <Text appearance="meta">Het aantal toeschouwers is een schatting, volgens Wikipedia.</Text>
       <Disclosure summary="Aantal per thuiswedstrijd">
         <DataTable
           caption={`Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen tegen ${name}`}

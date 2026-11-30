@@ -1828,7 +1828,7 @@ await withEmptyDatabase((database) =>
     assert.match(crowdCard, /^[^]*?Toeschouwers tegen Testdorp/)
     assert.match(crowdCard, /Gemiddeld [\d.]+ toeschouwers per thuiswedstrijd/)
     assert.match(crowdCard, /Het meest: 22\.000, in het seizoen \d{4}\/\d{2}/)
-    assert.match(crowdCard, /Het aantal toeschouwers is een schatting, volgens Wikipedia\./)
+    assert.doesNotMatch(crowdCard, /Het aantal toeschouwers is een schatting/)
     assert.match(clubHtml, /id="toeschouwers".*id="doelpuntenmakers"/s)
     assert.match(clubHtml, /href="#toeschouwers"/)
     assert.match(

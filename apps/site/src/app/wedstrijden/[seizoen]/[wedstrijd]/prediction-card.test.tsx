@@ -213,10 +213,11 @@ describe('the card Prognose on the page of a match with a report', () => {
     expect(headings(html)).toContain('Prognose')
   })
 
-  it('stands after the line-ups and before the credit, and has the h2 under the h1', async () => {
+  it('stands before the line-ups, and has the h2 under the h1', async () => {
     const found = headings(await render('2026-27', '2026-10-24-testdorp-fc')) ?? []
 
-    expect(found.indexOf('Prognose')).toBeGreaterThan(found.indexOf('Verloop'))
+    expect(found.indexOf('Prognose')).toBeGreaterThanOrEqual(0)
+    expect(found.indexOf('Prognose')).toBeLessThan(found.indexOf('Opstelling'))
     expect(found.filter((heading) => heading === 'Prognose')).toHaveLength(1)
   })
 
@@ -276,10 +277,11 @@ describe('the card Prognose on the page of an old match (issue 1457)', () => {
     expect(matchCrowd).not.toHaveBeenCalled()
   })
 
-  it('stands after the line-ups and before the credit, once', async () => {
+  it('stands before the line-ups, once', async () => {
     const found = headings(await render('2026-27', '2026-10-24-testdorp-fc')) ?? []
 
-    expect(found.indexOf('Prognose')).toBeGreaterThan(found.indexOf('Verloop'))
+    expect(found.indexOf('Prognose')).toBeGreaterThanOrEqual(0)
+    expect(found.indexOf('Prognose')).toBeLessThan(found.indexOf('Opstelling'))
     expect(found.filter((heading) => heading === 'Prognose')).toHaveLength(1)
   })
 
