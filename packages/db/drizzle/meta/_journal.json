@@ -848,6 +848,13 @@
       "when": 1795654852282,
       "tag": "0120_add_club_colour_choice",
       "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "5",
+      "when": 1796075079784,
+      "tag": "0121_add_nacompetitie",
+      "breakpoints": true
     }
   ]
 }

@@ -45,11 +45,12 @@ const singleDay = /^(\d{1,2}) (\p{L}+)(?: \d{4})?$/u
  * What the link to a Wikipedia page says: the league table, the programme, the cup or the
  * play-offs of the season, such as "Eredivisie 2026/27". The play-offs are for the Europa
  * League before 2020/21 and for the Conference League from then on. A page with the matches of
- * 2007/08 to 2009/10 (`matches`) holds more than one competition, so it is named by its own
- * title, or by its Dutch name when the title is English (`englishPageNames`): the text of a
- * link is Dutch. The page of a table is that of the Eerste divisie when its title starts
- * with it, as in 1991/92 and 1992/93, and of the Eredivisie otherwise. A page that is not
- * on the Dutch Wikipedia says which Wikipedia it is on: "(Engelse Wikipedia)".
+ * 1992/93 or 2007/08 to 2009/10 (`matches`) is named by its own title, because it can hold
+ * more than one competition, or by a name of `matchesPageNames` when the title is English or
+ * long, as that of the nacompetitie of 1992/93: the text of a link is Dutch. The page of a
+ * table is that of the Eerste divisie when its title starts with it, as in 1991/92 and
+ * 1992/93, and of the Eredivisie otherwise. A page that is not on the Dutch Wikipedia says
+ * which Wikipedia it is on: "(Engelse Wikipedia)".
  */
 export function creditName(
   { kind, language, title }: Pick<PublicWikipediaPage, 'kind' | 'language' | 'title'>,
@@ -58,7 +59,7 @@ export function creditName(
   const name = {
     cup: `KNVB Beker ${season}`,
     'europa-league': `Europa League ${season}`,
-    matches: (Object.hasOwn(englishPageNames, title) ? englishPageNames[title] : undefined) ?? title,
+    matches: (Object.hasOwn(matchesPageNames, title) ? matchesPageNames[title] : undefined) ?? title,
     playoffs: `Play-offs ${Number(season.slice(0, 4)) < 2020 ? 'Europa' : 'Conference'} League ${season}`,
     programme: `Programma Eredivisie ${season}`,
     standings: `${title.startsWith('Eerste divisie') ? 'Eerste divisie' : 'Eredivisie'} ${season}`,
@@ -85,12 +86,16 @@ export function formatTableDay(day: PublicStandingsRow['validOn']) {
   return longDayFormat.format(noonOf(day))
 }
 
-/** What the link to an English page with matches says, by the title of the page. */
-const englishPageNames: Readonly<Record<string, string>> = {
+/**
+ * What the link to a page with matches says when its title does not say it in Dutch or too
+ * long, by the title of the page.
+ */
+const matchesPageNames: Readonly<Record<string, string>> = {
   '2007–08 UEFA Cup first round': 'UEFA Cup 2007/08, eerste ronde',
   '2008–09 UEFA Cup first round': 'UEFA Cup 2008/09, eerste ronde',
   '2008–09 UEFA Cup group stage': 'UEFA Cup 2008/09, groepsfase',
   '2009–10 SC Heerenveen season': 'sc Heerenveen in het seizoen 2009/10',
+  'Eerste divisie 1992/93 (nacompetitie)/Wedstrijden': 'Nacompetitie 1992/93',
 }
 
 const shortDayFormat = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'short', timeZone, year: 'numeric' })

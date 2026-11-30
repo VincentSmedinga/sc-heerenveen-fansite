@@ -49,17 +49,19 @@ export function checkGoals(match: ReadMatch): string | undefined {
 
 /**
  * Checks the matches of sc Heerenveen: 34 in the league, one in each round, 17 at home and 17
- * away; and a cup round at most once. Returns what is wrong, or nothing.
+ * away; and a cup round at most once. Pages without the league, as that of the nacompetitie
+ * of 1992/93, pass `withLeague: false`, and then their count is not checked. Returns what is
+ * wrong, or nothing.
  */
-export function checkMatches(matches: ReadMatch[]): string[] {
+export function checkMatches(matches: ReadMatch[], { withLeague = true } = {}): string[] {
   const problems: string[] = []
   const league = matches.filter((match) => match.competition === 'Eredivisie')
   const rounds = new Set(league.map((match) => match.round))
   const home = league.filter((match) => match.home).length
 
-  if (league.length !== leagueMatches) {
+  if (withLeague && league.length !== leagueMatches) {
     problems.push(`the league has ${league.length} matches for ${ourClub}, not ${leagueMatches}`)
-  } else if (home !== leagueMatches / 2) {
+  } else if (withLeague && home !== leagueMatches / 2) {
     problems.push(`the league has ${home} home matches and ${league.length - home} away, not 17 and 17`)
   }
   if (rounds.size !== league.length) {

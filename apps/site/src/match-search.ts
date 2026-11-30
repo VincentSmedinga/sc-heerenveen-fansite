@@ -32,8 +32,8 @@ export const venues = [
 
 /**
  * The competitions as a supporter asks for them. `Play-offs` is the four kinds of play-offs for
- * European football (#1282), and every European cup has a group of its own (#1354), so each
- * competition of the database belongs to exactly one of them.
+ * European football (#1282) and the nacompetitie (#1804), and every European cup has a group
+ * of its own (#1354), so each competition of the database belongs to exactly one of them.
  */
 export const competitionGroups = [
   { label: 'Eredivisie', members: ['Eredivisie'], value: 'eredivisie' },
@@ -45,6 +45,7 @@ export const competitionGroups = [
       'Play-offs Conference League',
       'Play-offs Europa League',
       'Play-offs UEFA Cup',
+      'Nacompetitie',
     ],
     value: 'play-offs',
   },

@@ -54,6 +54,7 @@ const resultsCards: Record<Competition, { id: string; name: string }> = {
   'Intertoto Cup': { id: 'uitslagen-intertoto-cup', name: 'Intertoto Cup' },
   'Johan Cruijff Schaal': { id: 'uitslagen-johan-cruijff-schaal', name: 'Johan Cruijff Schaal' },
   'KNVB Beker': { id: 'uitslagen-knvb-beker', name: 'KNVB Beker' },
+  Nacompetitie: { id: 'uitslagen-nacompetitie', name: 'Nacompetitie' },
   'Play-offs Champions League': { id: 'uitslagen-play-offs-champions-league', name: 'Play-offs Champions League' },
   'Play-offs Conference League': { id: 'uitslagen-play-offs', name: 'Play-offs Conference League' },
   'Play-offs Europa League': { id: 'uitslagen-play-offs-europa-league', name: 'Play-offs Europa League' },

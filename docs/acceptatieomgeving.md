@@ -136,6 +136,9 @@ Elk ander afgelopen seizoen leest de workflow [`import-season.yml`](../.github/w
    Daar staat de uitvoer van de opdracht, in één regel, zoals `Matches 2025/26: 38 new, ...`.
    Een tweede run van hetzelfde seizoen verandert niets en meldt `0 new, 0 updated`.
 
+Voor 1992/93 leest de workflow de nacompetitie van 1993: vier wedstrijden, van de pagina `Eerste divisie 1992/93 (nacompetitie)/Wedstrijden` (#1804).
+Het logboek zegt dan `Matches 1992/93: 4 new, ...`.
+
 De workflow draait op de host hetzelfde bestand als cron (`apps/importer/import.mjs`), met dezelfde Node en hetzelfde bestand voor `DATABASE_URL` (stap 8 en 9 van _Eenmalig instellen_).
 Hij gebruikt de omgeving `acceptatie` en dezelfde geheimen als de deploy, dus hij vraagt niets extra's.
 Ontbreekt een geheim, dan slaat de workflow de import over met een melding en blijft hij groen.

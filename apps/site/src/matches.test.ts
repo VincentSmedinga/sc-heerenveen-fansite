@@ -163,6 +163,16 @@ describe('resultsPerCompetition', () => {
     ).toEqual(['Eerste divisie', 'KNVB Beker', 'UEFA Cup'])
   })
 
+  it('puts the nacompetitie after the Eerste divisie and the cup', () => {
+    expect(
+      resultsPerCompetition([
+        of('Nacompetitie', 'Groep A, wedstrijd 1/4'),
+        of('KNVB Beker', 'Finale'),
+        of('Eerste divisie', 'Wedstrijd 1'),
+      ]).map(({ competition }) => competition),
+    ).toEqual(['Eerste divisie', 'KNVB Beker', 'Nacompetitie'])
+  })
+
   it('has every competition exactly once in the order, so a new one can not be left out', () => {
     expect([...resultsCardOrder].sort()).toEqual([...competitions].sort())
   })

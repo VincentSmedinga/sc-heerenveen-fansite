@@ -1,0 +1,96 @@
+==Speelronde 1==
+===Groep A===
+{{Footballbox2
+| date       = 27 mei 1993
+| time       = 19.30
+| team1      = [[sc Heerenveen]]
+| score      = 3 – 1
+| team2      = [[N.E.C.]]
+| goals1     = [[Gerrie Schaap]] {{goal|13}}<br>[[Erik Tammer]] {{goal|58}}<br>[[Erik Regtop]] {{goal|87}}
+| goals2     = {{goal|89}} [[Ulrich Cruden]]
+| location   = [[Heerenveen (plaats)|Heerenveen]]
+| stadium    = [[Sportpark Noord|Abe Lenstra Stadion]]
+| attendance = 10.700
+| referee    = [[John Blankenstein]]
+| report     = 
+}}
+===Groep B===
+{{Footballbox2
+| date       = 31 mei 1993
+| time       = 14.30
+| team1      = [[De Graafschap (voetbalclub)|De Graafschap]]
+| score      = 0 – 4
+| team2      = [[NAC Breda|NAC]]
+| goals1     = 
+| goals2     = {{goal|13}} [[Ruud Brood]]<br>{{goal|29|p}} [[Pierre van Hooijdonk]]<br>{{goal|77}} [[Ton Lokhoff]]<br>{{goal|88}} [[John Lammers]]
+| location   = [[Doetinchem (stad)|Doetinchem]]
+| stadium    = [[Stadion De Vijverberg|De Vijverberg]]
+| attendance = 5.500
+| referee    = [[Dick Jol]]
+| report     = 
+}}
+==Speelronde 2==
+===Groep A===
+{{Footballbox2
+| date       = 4 juni 1993
+| time       = 20.00
+| team1      = [[Fortuna Sittard]]
+| score      = 2 – 0
+| team2      = [[sc Heerenveen]]
+| goals1     = [[Paul Janssen (voetballer, 1971)|Paul Janssen]] {{goal|46}}<br>[[József Szalma]] {{goal|73}}
+| goals2     = 
+| location   = [[Sittard]]
+| stadium    = [[De Baandert (stadion)|De Baandert]]
+| attendance = 3.300
+| referee    = [[Mario van der Ende]]
+| report     = 
+}}
+==Speelronde 3==
+===Groep A===
+{{Footballbox2
+| date       = 7 juni 1993
+| time       = 19.30
+| team1      = [[N.E.C.]]
+| score      = 2 – 1
+| team2      = [[Fortuna Sittard]]
+| goals1     = [[Ulrich Cruden]] {{goal|4}}<br>[[Dick Eijlander]] {{goal|90}}
+| goals2     = {{goal|41|e.d.}} [[Cees van der Linden]]
+| location   = [[Nijmegen]]
+| stadium    = [[Goffertstadion]]
+| attendance = 3.000
+| referee    = [[Hans Reygwart]]
+| report     = 
+}}
+==Speelronde 4==
+===Groep A===
+{{Footballbox2
+| date       = 10 juni 1993
+| time       = 19.30
+| team1      = [[N.E.C.]]
+| score      = 1 – 2
+| team2      = [[sc Heerenveen]]
+| goals1     = [[Hennie de Romijn]] {{goal|80}}
+| goals2     = {{goal|10}} [[Gerrie Schaap]]<br>{{goal|15}} [[Erik Regtop]]
+| location   = [[Nijmegen]]
+| stadium    = [[Goffertstadion]]
+| attendance = 5.500
+| referee    = [[John Blankenstein]]
+| report     = 
+}}
+==Speelronde 5==
+==Speelronde 6==
+===Groep A===
+{{Footballbox2
+| date       = 16 juni 1993
+| time       = 19.30
+| team1      = [[sc Heerenveen]]
+| score      = 2 – 0
+| team2      = [[Fortuna Sittard]]
+| goals1     = [[Erik Regtop]] {{goal|54}}<br>[[Erik Tammer]] {{goal|82}}
+| goals2     = 
+| location   = [[Heerenveen (plaats)|Heerenveen]]
+| stadium    = [[Sportpark Noord|Abe Lenstra Stadion]]
+| attendance = 13.000
+| referee    = [[Jaap Uilenberg]]
+| report     = 
+}}

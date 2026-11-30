@@ -224,6 +224,21 @@ describe('competitionOptionsOf and competitionNames', () => {
     expect(competitionNames(matches, 'playoffs')).toBe('de play-offs')
   })
 
+  it('counts the nacompetitie with the play-offs and with all, and not with the league (#1804)', () => {
+    const first = played('Wedstrijd 1', '1992-08-15', 1, 0, { competition: 'Eerste divisie' })
+    const decider = playoffs('Groep A, wedstrijd 1/4', '1993-05-27', 3, 1, { competition: 'Nacompetitie' })
+    const matches = [first, decider]
+
+    expect(competitionOptionsOf(matches)).toEqual(['all', 'league', 'playoffs'])
+    expect(countsFor('Nacompetitie', 'playoffs')).toBe(true)
+    expect(countsFor('Nacompetitie', 'all')).toBe(true)
+    expect(countsFor('Nacompetitie', 'league')).toBe(false)
+    expect(countsFor('Nacompetitie', 'europe')).toBe(false)
+    expect(competitionNames(matches, 'all')).toBe('de Eerste divisie en de play-offs')
+    expect(competitionNames(matches, 'playoffs')).toBe('de play-offs')
+    expect(competitionNames(matches, 'league')).toBe('de Eerste divisie')
+  })
+
   it('offers Beker for a Johan Cruijff Schaal, and names it with the cup (#1282)', () => {
     const schaal = played('Finale', '2013-07-27', 1, 2, { competition: 'Johan Cruijff Schaal' })
     const matches = [league, cup('Tweede ronde', '2012-09-23', 1, 0), schaal]

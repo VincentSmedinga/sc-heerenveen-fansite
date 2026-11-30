@@ -603,7 +603,8 @@ describe('a season of the archive of the Fansite without a page with matches (#1
   it('is no fault: the line says why, the command exits with 0, and nothing is stored', async () => {
     const server = await serve()
 
-    for (const season of ['1990/91', '1991/92', '1992/93', '1993/94']) {
+    // 1992/93 is not in the list: it has the page of the nacompetitie (#1804).
+    for (const season of ['1990/91', '1991/92', '1993/94', '1994/95']) {
       const { code, lines } = await runCommand(server, season)
 
       expect(lines, season).toEqual([noPage(season)])

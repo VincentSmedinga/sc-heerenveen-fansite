@@ -3345,6 +3345,7 @@
   Samen zijn het 97 wedstrijden.
 - **Later:** sinds 26 november 2026 heeft 2007/08 ook de competitie en de beker, uit twee pagina's met tabellen per ronde, en `league_results` krijgt de uitslagen van dat seizoen; zie _De competitie van 2007/08 komt uit het programma op de pagina van de Eredivisie_ (#1676).
   Samen zijn het 133 wedstrijden, en de pagina's van 2007/08 met tabellen hebben de soort `programme` en `cup`.
+- **Later:** zie _De nacompetitie van 1993 komt van haar eigen pagina op Wikipedia_ (30 november 2026): de lijst heeft ook 1992/93, met vier wedstrijden en zonder competitie, en de controle op 34 competitiewedstrijden geldt daar niet.
 
 ## De Johan Cruijff Schaal en de play-offs voor de Champions League zijn competities
 
@@ -4830,6 +4831,7 @@
     Voor een seizoen dat voorbij is, zegt `import:status` daar niets over.
 - **Waarom:** die pagina bestaat voor die seizoenen niet, en een run die altijd rood is, verbergt een echte fout.
 - **Alternatieven:** de aanvraag voor die seizoenen overslaan (een pagina die later verschijnt wordt dan nooit gelezen); de run rood laten.
+- **Later:** 1992/93 heeft sinds 30 november 2026 een pagina, die van de nacompetitie; zie _De nacompetitie van 1993 komt van haar eigen pagina op Wikipedia_.
 
 ## `VVV` van het archief is `VVV-Venlo`, en de stap `clubs` voegt ze samen
 
@@ -5030,3 +5032,18 @@
 - **Waarom:** de "X." stond voor een onbekende voornaam en is geen deel van de naam.
   In de import klopt het meteen overal.
 - **Alternatieven:** de "X." alleen bij het tonen weglaten (dan blijft hij in de gegevens en bij later zoeken).
+
+## De nacompetitie van 1993 komt van haar eigen pagina op Wikipedia
+
+- **Datum:** 30 november 2026
+- **Besluit:** 1992/93 komt in de vaste lijst pagina's met blokken `Footballbox2`, met alleen de pagina van de wedstrijden van de nacompetitie en vier wedstrijden van ons onder `Groep A` (#1804).
+  De controle op 34 competitiewedstrijden geldt alleen voor een seizoen waarvan de pagina's de competitie geven.
+- **Waarom:** nl.wikipedia is de goedgekeurde bron, de pagina heeft elke wedstrijd met doelpunten, en de import is te herhalen en noemt de bron.
+- **Alternatieven:** de redactie voert de wedstrijden met de hand in (zonder controle en zonder doelpunten van de import); een eigen lezer voor nacompetities (voor vier wedstrijden niet nodig).
+
+## Nacompetitie is een eigen competitie
+
+- **Datum:** 30 november 2026
+- **Besluit:** de wedstrijden hebben de competitie `Nacompetitie`, en zo heet ze op de site (#1804).
+- **Waarom:** zo heette ze toen en zo heet de pagina op Wikipedia.
+- **Alternatieven:** "Play-offs om promotie" (past bij de andere namen, maar zo heette ze in 1993 niet); de wedstrijden bij de Eerste divisie bewaren (de competitie telt dan 38 wedstrijden naast een stand van 34).

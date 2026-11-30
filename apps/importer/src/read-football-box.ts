@@ -1,8 +1,9 @@
 // Reads the matches of sc Heerenveen of 2007/08 to 2009/10 from the blocks `football box`,
 // `footballbox2` and `Football box collapsible` of six Wikipedia pages, Dutch and English, and
-// the league matches of 2008/09 from a table on the page of the club's season. The seasons have
-// no page the other readers know (`read-wikipedia.ts`), so a fixed list says per season which
-// pages there are, and under which heading each competition stands. The list also has two pages
+// the league matches of 2008/09 from a table on the page of the club's season. It reads the
+// matches of the nacompetitie of 1992/93 from one more page. These seasons have no page the
+// other readers know (`read-wikipedia.ts`), so a fixed list says per season which pages
+// there are, and under which heading each competition stands. The list also has two pages
 // of 2007/08 with tables per round, which `read-round-tables.ts` reads. A block or a row of the
 // table is put into the shape `readMatch` reads, so a match is checked the way every other
 // match is. A page that has changed shape gives an error, never a guess, and a field the page
@@ -112,6 +113,16 @@ const leg =
  * `docs/onderzoek-wedstrijden-2007-2010.md`): a season that is not here is never asked for.
  */
 const footballBoxSeasons: Readonly<Record<string, readonly FootballBoxPage[]>> = {
+  // Only the matches of the nacompetitie: the league and the cup are those of the old
+  // fansite. The page also has the group of the other clubs, which we leave.
+  '1992/93': [
+    {
+      language: 'nl',
+      matches: 4,
+      sections: [{ competition: 'Nacompetitie', heading: /^Groep A$/u, round: numbered('Groep A') }],
+      title: 'Eerste divisie 1992/93 (nacompetitie)/Wedstrijden',
+    },
+  ],
   '2007/08': [
     {
       language: 'nl',
@@ -305,11 +316,24 @@ const leagueTableHeaders = [
 const tableScorer = /\[\[([^\]|]*)(?:\|([^\]]*))?\]\]\s*(e\.d\.)?\s*(?:(\d)\s*x(?![a-z]))?/giu
 
 /**
- * The pages with the matches of a season, such as `2009/10`, or none: only the seasons 2007/08,
- * 2008/09 and 2009/10 have them.
+ * The pages with the matches of a season, such as `2009/10`, or none: only the seasons
+ * 1992/93, 2007/08, 2008/09 and 2009/10 have them.
  */
 export function footballBoxPages(season: string): readonly FootballBoxPage[] {
   return Object.hasOwn(footballBoxSeasons, season) ? (footballBoxSeasons[season] ?? []) : []
+}
+
+/**
+ * Whether the pages of a season give its league matches: a table of the league or a section
+ * of the Eredivisie. The page of 1992/93 has the nacompetitie only.
+ */
+export function footballBoxPagesGiveLeague(season: string): boolean {
+  return footballBoxPages(season).some(
+    (page) =>
+      page.format === 'programme' ||
+      page.leagueTable !== undefined ||
+      page.sections.some((section) => section.competition === 'Eredivisie'),
+  )
 }
 
 /**

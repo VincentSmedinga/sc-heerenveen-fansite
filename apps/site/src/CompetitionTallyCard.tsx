@@ -20,7 +20,7 @@ const figureColumns = [
 const columns = ['Competitie', ...figureColumns] as const
 const legend = tableLegend(figureColumns)
 /** What the play-offs are, in the footnote of their row. */
-const playOffsFootnote = 'Wedstrijden tegen Nederlandse clubs om een plek in Europa.'
+const playOffsFootnote = 'Wedstrijden tegen Nederlandse clubs om een plek in Europa of in de Eredivisie.'
 
 /**
  * The card "Per competitie" of Cijfers for all seasons: a row for each kind of competition we
@@ -29,8 +29,9 @@ const playOffsFootnote = 'Wedstrijden tegen Nederlandse clubs om een plek in Eur
  * narrow, as on a phone, won, drawn and lost wait behind the button Toon meer. A row is a
  * link to the search of matches with that competition chosen. The card counts every
  * competition whatever the choice of the page, so it does not say so. A footnote at Play-offs
- * says that these are the play-offs for European football. Every European cup has a row of
- * its own, and there is no row Europa (#1354). Without a match there is no card.
+ * says what these play-offs are for: a place in Europe or in the Eredivisie. Every European
+ * cup has a row of its own, and there is no row Europa (#1354). Without a match there is no
+ * card.
  */
 export function CompetitionTallyCard({
   level = 2,

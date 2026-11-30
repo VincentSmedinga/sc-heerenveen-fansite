@@ -818,7 +818,8 @@ export type ArticleVersion = typeof articleVersions.$inferSelect
  * 2007, named as they were called then (the Europa League did not exist yet): `Eerste divisie`
  * (1991/92 and 1992/93), `Champions League` (2000/01), `Europacup II` (1998/99), `UEFA Cup`
  * (2002/03 to 2006/07, and 2007/08 and 2008/09 from Wikipedia), `Intertoto Cup` (1995 to 2003,
- * the summer tournament) and `Play-offs UEFA Cup` (2005/06).
+ * the summer tournament) and `Play-offs UEFA Cup` (2005/06). `Nacompetitie` is the play-offs
+ * for promotion of 1992/93, which took us up to the Eredivisie.
  */
 export const competitions = [
   'Eredivisie',
@@ -834,6 +835,7 @@ export const competitions = [
   'Play-offs UEFA Cup',
   'Johan Cruijff Schaal',
   'Play-offs Champions League',
+  'Nacompetitie',
 ] as const
 
 /**
@@ -2121,8 +2123,8 @@ export type NewLeagueResult = typeof leagueResults.$inferInsert
 /**
  * The pages that hold the matches and the table: what `/wedstrijden` credits. `europa-league`
  * is the page of the English Wikipedia with the Europa League matches of 2012/13. `matches` is
- * a page with the matches of 2007/08 to 2009/10 in `football box` blocks, of any competition
- * and in any language (see `language` in `wikipedia_pages`).
+ * a page with the matches of 1992/93 or 2007/08 to 2009/10 in `football box` blocks, of any
+ * competition and in any language (see `language` in `wikipedia_pages`).
  */
 export const matchPageKinds = ['standings', 'programme', 'cup', 'playoffs', 'europa-league', 'matches'] as const
 

@@ -81,7 +81,8 @@ export function competitionOptionsOf(matches: readonly Omit<ScoredMatch, 'goals'
  * that have a played match, because then it is in the numbers. The Eredivisie is always named
  * for `all`, unless the season was played in the Eerste divisie and has no Eredivisie match.
  * The choice `league` has one name (see `leagueWords`): `de competitie` for matches of both
- * leagues. The play-offs are one name, whatever they were for.
+ * leagues. The play-offs are one name, whatever they were for, and the nacompetitie is one of
+ * them.
  */
 export const competitionNames = (matches: Omit<ScoredMatch, 'goals'>[], choice: CompetitionChoice) => {
   const played = (...among: PublicMatch['competition'][]) =>
@@ -115,6 +116,7 @@ export const competitionNames = (matches: Omit<ScoredMatch, 'goals'>[], choice: 
       'Play-offs Europa League',
       'Play-offs UEFA Cup',
       'Play-offs Champions League',
+      'Nacompetitie',
     )
       ? ['de play-offs']
       : []),
@@ -1271,10 +1273,10 @@ export function resultsOfSeason(results: PublicMatch[], season: string, now: Dat
  * The competitions in the order a season shows them: the league (the Eredivisie, or the Eerste
  * divisie in the two seasons sc Heerenveen played there), the cup, the Johan Cruijff Schaal,
  * the competitions of Europe of the old matches from the biggest to the summer tournament, the
- * play-offs of the UEFA Cup and of the Champions League, and then the competitions that were
- * there before, in the order they had: the play-offs of the Conference League, the Europa
- * League and its play-offs. A season has hardly more than one competition of Europe, so the
- * order among them hardly matters.
+ * nacompetitie, the play-offs of the UEFA Cup and of the Champions League, and then the
+ * competitions that were there before, in the order they had: the play-offs of the
+ * Conference League, the Europa League and its play-offs. A season has hardly more than one
+ * competition of Europe, so the order among them hardly matters.
  */
 export const resultsCardOrder: readonly Competition[] = [
   'Eredivisie',
@@ -1285,6 +1287,7 @@ export const resultsCardOrder: readonly Competition[] = [
   'Europacup II',
   'UEFA Cup',
   'Intertoto Cup',
+  'Nacompetitie',
   'Play-offs UEFA Cup',
   'Play-offs Champions League',
   'Play-offs Conference League',

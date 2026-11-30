@@ -1351,6 +1351,8 @@ De import leest per seizoen vier pagina's van de Nederlandse Wikipedia, en de br
   Deze opdracht schrijft voor deze seizoenen geen stand.
 - `Eredivisie 2007/08 (mannenvoetbal)` en `KNVB Beker 2007/08 (mannen)` op de Nederlandse Wikipedia: de 34 competitiewedstrijden en de 2 bekerwedstrijden van 2007/08, uit de tabellen per ronde, en de uitslagen van alle clubs in de competitie.
 - `Sc Heerenveen in het seizoen 2008/09 (mannen)` op de Nederlandse Wikipedia: de 34 competitiewedstrijden van 2008/09, uit de tabel `Eredivisie`, met de doelpuntenmakers zonder minuut.
+- `Eerste divisie 1992/93 (nacompetitie)/Wedstrijden` op de Nederlandse Wikipedia: onze vier wedstrijden van de nacompetitie van 1993, met doelpuntenmakers, toeschouwers en scheidsrechter.
+  De bronvermelding noemt hem "Nacompetitie 1992/93".
 
 De uitslagen van de andere clubs bewaren we ook, in de tabel `league_results`: de ronde, de dag, de twee clubs en de doelpunten van allebei, voor de stand over de laatste wedstrijden.
 Een andere pagina is er niet voor nodig.
