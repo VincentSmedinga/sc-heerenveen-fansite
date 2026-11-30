@@ -171,6 +171,9 @@ export function pitchLayout(
   // The attacks of the two teams are closer to each other than 0.13 of the length, so a name
   // that lies down is never wider than that, also with only two rows.
   const widest = 1 - 2 * (keeperDepth + rowsDepth)
+  // With five rows the columns stand so close that a name keeps more clear of the marks beside
+  // the discs of the next column.
+  const lyingShare = rows.length >= maxRows ? 0.85 : 0.95
   const spots: PitchSpot[] = []
 
   lines.forEach((size, index) => {
@@ -187,7 +190,7 @@ export function pitchLayout(
         attack: index === rows.length,
         // The first track is the room above the players, so the players start at line 2.
         landscape: { row: `${2 + fromTop * span} / span ${span}`, x: percent(ours ? depth : 1 - depth) },
-        landscapeShare: percent(Math.min(rowGap, widest) * 0.95 * 2),
+        landscapeShare: percent(Math.min(rowGap, widest) * lyingShare * 2),
         portrait: {
           row: ours ? rows.length + 2 - index : index + 2,
           x: percent(ours ? across : 1 - across),

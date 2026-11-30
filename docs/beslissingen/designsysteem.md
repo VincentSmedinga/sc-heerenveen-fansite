@@ -5010,6 +5010,7 @@
   - De namen van de aanval van de tegenstander mogen rechtop over de middenlijn lopen, tot aan de rondjes van onze aanval.
     De middenlijn ligt tussen de twee rasters, ook als het ene hoger is dan het andere.
   - Onder 24 rem heeft een naam minder ruimte opzij (0,125 rem).
+  - Met vijf rijen is een naam liggend iets smaller, zodat de merken van de spelers ernaast hem niet bedekken.
 - **Waarom:** het veld wordt alleen hoger waar de namen dat nodig hebben, ook met de tekstafstand van WCAG 1.4.12 en met vijf rijen.
   Gemeten in Chromium en WebKit met 284 verschillende opstellingen uit de kopie van acceptatie van 25 november 2026: op 320 pixels is het veld in de helft van de opstellingen hoogstens 2 pixels hoger, en in het uiterste geval 76.
   Op 390 pixels is dat hoogstens 8 pixels.

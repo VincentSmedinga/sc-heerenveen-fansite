@@ -153,6 +153,17 @@ describe('pitchLayout', () => {
     expect(spotsOf('3-5-2', true)[4]?.portrait.x).toBeLessThan(spotsOf('4-4-2', true)[1]?.portrait.x ?? 0)
   })
 
+  it('keeps a name that lies down clear of the marks of the next column, also with five rows', () => {
+    // The narrowest pitch that lies down, its distance between two columns of five rows, and
+    // the half of a disc of 40 pixels with a mark that sticks out 6,4 pixels, in pixels.
+    const width = 640
+    const columns = (0.365 / 5) * width
+    const discWithMark = 20 + 6.4
+    const halfName = (((spotsOf('4-1-2-1-2', true)[0]?.landscapeShare ?? 0) / 100) * (width / 2)) / 2
+
+    expect(halfName + discWithMark).toBeLessThanOrEqual(columns)
+  })
+
   describe.each(formations)('%s', (formation) => {
     it.each([true, false])('lets the names of one row stand next to each other without touching (%s)', (ours) => {
       rowsOf(spotsOf(formation, ours)).forEach((row) => {
