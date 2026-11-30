@@ -3536,6 +3536,8 @@
     De regel is een `Text` met de meta-uitvoering onder de kop met de naam van het team, zodat de kop alleen de naam is.
   - Een verslag met een formatie die de regels afkeuren (bijvoorbeeld na een wijziging buiten het formulier om), heeft geen pagina: `checkMatchReport` keurt hem af zoals elke andere fout.
 - **Later:** zie _De wedstrijdpagina is optie B, "Het veld"_ (7 november 2026): `MatchLineup` bestaat niet meer en de formatie staat bij de naam van het team boven het veld ("4-3-3" naast de naam, en achter de naam in "Opstelling als lijst"), niet meer als de regel "Formatie: 4-3-3" onder de naam.
+- **Later:** zie _De opstelling als lijst staat er alleen voor een team dat niet op het veld staat_ in `designsysteem.md` (30 november 2026): "Opstelling als lijst" bestaat niet meer.
+  De formatie staat in de kop van de lijst alleen nog bij een team met een formatie die niet past.
 
 ## De wedstrijdpagina is optie B, "Het veld"
 
@@ -3560,6 +3562,8 @@
     De formatie staat nu naast de naam van het team boven het veld.
   - **De feiten onder de uitslag** hebben de ronde als eigen feit, naast de competitie.
 - **Later:** vervangt voor de opbouw van de pagina _De pagina van een wedstrijd staat op `/wedstrijden/<seizoen>/<datum>-<club>`, en alleen voor een verslag dat klaar is en klopt_ (`MatchLineup`, de opstelling in lijsten per team).
+- **Later:** zie _De opstelling als lijst staat er alleen voor een team dat niet op het veld staat_ en _De wissels staan eerder naast elkaar, met de thuisclub links_ in `designsysteem.md` (30 november 2026): de kaart Opstelling heeft geen "Opstelling als lijst" meer.
+  De lijst van een team dat niet op het veld staat, staat boven de wissels, en de wissels van de thuisclub staan eerst.
 
 ## De verlenging en de strafschoppenserie komen uit de wedstrijd, de schoten uit het verslag
 
@@ -4636,6 +4640,8 @@
 - **Waarom:** een pagina die je niet kunt vinden, helpt niemand.
   Alleen onze spelers hebben een pagina (zie _Alleen onze eigen spelers hebben een pagina_).
 - **Alternatieven:** de vlag buiten de link (de vlag is dan een apart doel dat nergens heen gaat); de schijf op het veld als link (de kleur van een link haalt het contrast op het gras niet); een link in elke regel van de wissels (een link in verborgen tekst).
+- **Later:** zie _De opstelling als lijst staat er alleen voor een team dat niet op het veld staat_ in `designsysteem.md` (30 november 2026): de lijst onder het veld is er alleen voor een team dat niet op het veld staat.
+  Een basisspeler die alleen daar een link had, heeft die op de wedstrijdpagina niet meer.
 
 ## De pagina van een speler begint met een link terug naar Spelers en met zijn kerngetallen
 
@@ -8055,6 +8061,7 @@
 - **Later:** zie _Op het veld staat een speler van de tegenstander zonder voornaam_ (25 november 2026): spelers van tegenstanders vallen er niet meer buiten.
 - **Later:** zie _De volledige naam, behalve op het veld en de vakjes van Fjouwer_ (28 november 2026): de beginletter geldt niet meer bij de doelpuntenmakers boven de score, want daar staat de volledige naam.
   Op het veld blijft de regel.
+- **Later:** zie _De opstelling als lijst staat er alleen voor een team dat niet op het veld staat_ in `designsysteem.md` (30 november 2026): de opstellingenlijst is er alleen voor een team dat niet op het veld staat.
 
 ## De pagina Uitblinker van het jaar toont een kaart per seizoen en de Uitblinker van de Uitblinkers
 
@@ -8396,6 +8403,7 @@
 - **Alternatieven:** de hele naam houden; alleen het laatste woord tonen (dan wordt "da Silva Moreira" alleen "Moreira"); een veld voor de korte naam in het beheer.
 - **Later:** zie _De volledige naam, behalve op het veld en de vakjes van Fjouwer_ (28 november 2026): bij de doelpuntenmakers boven de score staat de volledige naam.
   Op het veld blijft de regel, en een achternaam die vooraan staat begint met een hoofdletter.
+- **Later:** zie _De opstelling als lijst staat er alleen voor een team dat niet op het veld staat_ in `designsysteem.md` (30 november 2026): de opstellingenlijst is er alleen voor een team dat niet op het veld staat.
 
 ## Per seizoen toont de minuten van een speler, als elke wedstrijd een opstelling heeft
 

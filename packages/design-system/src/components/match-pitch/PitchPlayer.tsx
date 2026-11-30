@@ -36,7 +36,7 @@ export type PitchPlayerData = {
   /**
    * What stands under the disc instead of the surname, for a player whose `name` has no
    * surname of its own, such as an opponent known by one string. The sentence for a screen
-   * reader and the list under the pitch keep `name`.
+   * reader and the list of a team that is not on the pitch keep `name`.
    */
   shortName?: string | undefined
   /** The minute he was substituted. Leave it out for a player who stayed on or was sent off. */
@@ -147,8 +147,8 @@ const goalKind = (goals: readonly PitchPlayerGoal[]): MatchIconName =>
  * minutes he played (an arc that starts at the minute he came on, with a gap between disc and
  * ring), marks for a goal (top right, red when every goal was an own goal), the heaviest card
  * (top left), being substituted (bottom right) and the captain (an "A", bottom left), and his
- * surname in small letters under it. A long surname runs over two lines with hyphens, and then
- * ends in "…". It is a list item with one sentence for a screen reader
+ * surname in small letters under it. A long surname runs over as many lines as it needs, with
+ * hyphens, and is never cut off. It is a list item with one sentence for a screen reader
  * (`pitchPlayerSentence`); everything drawn is hidden from it. The pitch (`MatchPitch`) puts
  * it in place; on its own it is a column of disc and name. pitch-player.css gives it its look.
  */

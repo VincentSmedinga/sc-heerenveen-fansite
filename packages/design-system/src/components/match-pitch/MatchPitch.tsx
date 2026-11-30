@@ -1,30 +1,31 @@
 import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from 'react'
 
 import { classNames } from '../classNames'
-import { Disclosure } from '../disclosure/Disclosure'
 import { Heading, type HeadingLevel } from '../heading/Heading'
 import { MatchIcon } from '../match-icon/MatchIcon'
 import { PlayerName } from '../player-name/PlayerName'
 import { Tag } from '../tag/Tag'
 import { checkedClubColour } from './club-colour'
-import { isCrowdedFormation, parseFormation, pitchSpots } from './pitch-layout'
+import { isCrowdedFormation, parseFormation, pitchLayout, type PitchTeamLayout } from './pitch-layout'
 import { PitchLines } from './PitchLines'
 import { PitchPlayer, type PitchPlayerData } from './PitchPlayer'
 
 export type MatchPitchProps = ComponentPropsWithoutRef<'div'> & {
   /**
-   * What stands under the explanation of the marks and above the list, such as the substitutes
-   * of the two teams (`MatchSubstitutes.Group`).
+   * What stands under everything else, such as the substitutes of the two teams
+   * (`MatchSubstitutes.Group`).
    */
   children?: ReactNode
   /** Whether the match went into extra time: the rings then run to 120 minutes, not 90. */
   extraTime?: boolean | undefined
-  /** The level of the headings of the two teams in the list under the pitch. */
+  /**
+   * The level of the heading of a team that is not on the pitch, above the list of its players.
+   */
   headingLevel: Exclude<HeadingLevel, 1>
   /**
    * The opponent: at the top of an upright pitch and on the right of one that lies down. Leave
-   * it out when his line-up is not known: only sc Heerenveen is then on the pitch and in the
-   * list, and nothing is said about the opponent.
+   * it out when his line-up is not known: only sc Heerenveen is then on the pitch, and nothing
+   * is said about the opponent.
    */
   opponent?: MatchPitchTeam | undefined
   /** sc Heerenveen: at the bottom of an upright pitch and on the left of one that lies down. */
@@ -40,7 +41,7 @@ export type MatchPitchTeam = {
   colour?: string | undefined
   /**
    * The formation, such as `4-3-3`. Leave it out when the report has none: the team is then not
-   * on the pitch, and the list under the pitch names its players.
+   * on the pitch, and a list under the pitch names its players.
    */
   formation?: null | string | undefined
   /** The name of the team. */
@@ -55,19 +56,24 @@ export type MatchPitchTeam = {
 const hasFormation = (formation: null | string | undefined) =>
   formation !== undefined && formation !== null && formation.trim() !== ''
 
-type Placed = { drawn: boolean; formation: null | string | undefined; team: MatchPitchTeam }
+type Placed = { formation: null | string | undefined; layout: null | PitchTeamLayout; team: MatchPitchTeam }
 
-function Roster({ headingLevel, team }: { headingLevel: Exclude<HeadingLevel, 1>; team: MatchPitchTeam }) {
+/** A team that is not on the pitch: the sentence that says why, and its players as a list. */
+function Roster({ headingLevel, placed }: { headingLevel: Exclude<HeadingLevel, 1>; placed: Placed }) {
+  const { formation, team } = placed
   // A list where nobody has a number has no column for it.
   const numbered = team.players.some((player) => player.shirtNumber !== null)
 
   return (
     <div className="hf-match-pitch-roster">
+      <p className="hf-meta hf-match-pitch-note">
+        {hasFormation(formation)
+          ? `Voor ${team.name} past de formatie niet bij de spelers; de lijst hieronder toont de opstelling.`
+          : `Van ${team.name} hebben we de formatie niet; de spelers staan in de lijst hieronder.`}
+      </p>
       <Heading appearance={4} level={headingLevel}>
         {team.name}
-        {hasFormation(team.formation) ? (
-          <span className="hf-match-pitch-roster-formation"> · {team.formation}</span>
-        ) : null}
+        {hasFormation(formation) ? <span className="hf-match-pitch-roster-formation"> · {formation}</span> : null}
       </Heading>
       <ol className="hf-match-pitch-roster-list" role="list">
         {team.players.map((player, index) => (
@@ -87,32 +93,43 @@ function Roster({ headingLevel, team }: { headingLevel: Exclude<HeadingLevel, 1>
   )
 }
 
-function Team({ extraTime, half, ours, placed }: { extraTime: boolean; half: boolean; ours: boolean; placed: Placed }) {
-  const spots = placed.drawn ? pitchSpots(placed.formation, placed.team.players.length, ours, half) : null
+function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; placed: Placed }) {
+  const { layout, team } = placed
 
-  if (spots === null) {
+  if (layout === null) {
     return null
   }
 
   return (
-    <ol aria-label={`Opstelling ${placed.team.name}, ${placed.formation}`} className="hf-match-pitch-team" role="list">
-      {placed.team.players.map((player, index) => {
-        const spot = spots[index]
+    <ol
+      aria-label={`Opstelling ${team.name}, ${placed.formation}`}
+      className={classNames('hf-match-pitch-team', ours ? 'hf-match-pitch-team-ours' : 'hf-match-pitch-team-theirs')}
+      role="list"
+      style={
+        {
+          '--hf-pitch-landscape-rows': layout.landscapeRows,
+          '--hf-pitch-portrait-rows': layout.portraitRows,
+        } as CSSProperties
+      }
+    >
+      {team.players.map((player, index) => {
+        const spot = layout.spots[index]
 
         return (
           <PitchPlayer
             {...player}
-            colour={placed.team.colour}
+            className={spot?.attack === true ? 'hf-match-pitch-attack' : undefined}
+            colour={team.colour}
             extraTime={extraTime}
             key={player.shirtNumber ?? `no-number-${index}`}
             ours={ours}
             style={
               {
+                '--hf-pitch-landscape-row': spot?.landscape.row,
                 '--hf-pitch-landscape-share': `${spot?.landscapeShare}%`,
                 '--hf-pitch-landscape-x': `${spot?.landscape.x}%`,
-                '--hf-pitch-landscape-y': `${spot?.landscape.y}%`,
+                '--hf-pitch-portrait-row': spot?.portrait.row,
                 '--hf-pitch-portrait-x': `${spot?.portrait.x}%`,
-                '--hf-pitch-portrait-y': `${spot?.portrait.y}%`,
                 '--hf-pitch-share': `${spot?.share}%`,
               } as CSSProperties
             }
@@ -126,25 +143,26 @@ function Team({ extraTime, half, ours, placed }: { extraTime: boolean; half: boo
 /**
  * The line-up of the teams on a pitch: a striped grass mat with the halfway line, the centre
  * circle, the penalty areas and the goal areas, and on it the eleven players of each team in
- * the place of their formation (see `pitchSpots`). It stands upright on a phone, with sc
+ * the place of their formation (see `pitchLayout`). It stands upright on a phone, with sc
  * Heerenveen at the bottom, and lies down from 40 rem wide, with sc Heerenveen on the left.
  * Above the pitch stand the teams on it with their disc (filled for sc Heerenveen; the
- * opponent filled with the colour of his club, or open without one) and their formation;
- * under it the explanation of the marks, and under that the disclosure "Opstelling als lijst"
- * with the players of each team.
+ * opponent filled with the colour of his club, or open without one) and their formation, and
+ * under it the explanation of the marks.
+ *
+ * Every player on the pitch has the name under the disc, whole, at every width. A long name
+ * runs over more lines, and the pitch is then higher where it needs to be.
  *
  * The pitch is as big as the number of teams on it. With two teams it is the whole pitch. With
  * one it is the half of that team, at the same scale, so the players are as big and as far
  * apart as on the whole pitch. With none there is no pitch, no teams above it and no
- * explanation of the marks, and the disclosure starts open.
+ * explanation of the marks.
  *
  * For a screen reader the pitch is a list for each team, "Opstelling <team>, <formation>", with
  * one sentence for each player in the order of the formation; everything drawn is hidden from
  * it. The pitch has no controls of its own. A team that was given but is not on the pitch has
- * one sentence under it: the formation is not known, or it does not fit the number of players.
- * The list under the pitch names its players. With a row of five players, or five rows, the
- * names do not fit on a narrow pitch, so they are left out there and a sentence points to the
- * list. match-pitch.css gives it its look.
+ * a block under it: one sentence (the formation is not known, or it does not fit the number of
+ * players), a heading and the list of its players, with a link for a player who has a page.
+ * match-pitch.css gives it its look.
  */
 export const MatchPitch = ({
   children,
@@ -159,20 +177,16 @@ export const MatchPitch = ({
     ({ side, team }) => ({
       ours: side,
       placed: {
-        drawn: pitchSpots(team.formation, team.players.length, side) !== null,
         formation: team.formation,
+        layout: pitchLayout(team.formation, team.players.length, side),
         team,
       } satisfies Placed,
     }),
   )
-  const drawn = teams.filter(({ placed }) => placed.drawn)
+  const drawn = teams.filter(({ placed }) => placed.layout !== null)
   const half = drawn.length === 1
-  const withoutPitch = teams.filter(({ placed }) => !placed.drawn).map(({ placed }) => placed)
-  const crowded = teams.some(({ placed }) => {
-    const rows = placed.drawn ? parseFormation(placed.formation) : null
-
-    return rows !== null && isCrowdedFormation(rows)
-  })
+  const withoutPitch = teams.filter(({ placed }) => placed.layout === null).map(({ placed }) => placed)
+  const crowded = drawn.some(({ placed }) => isCrowdedFormation(parseFormation(placed.formation) ?? []))
 
   return (
     <div {...props} className={classNames('hf-match-pitch', className)}>
@@ -209,23 +223,11 @@ export const MatchPitch = ({
           >
             <PitchLines ends={['first', 'second']} />
             {drawn.map(({ ours: isOurs, placed }) => (
-              <Team extraTime={extraTime} half={half} key={placed.team.name} ours={isOurs} placed={placed} />
+              <Team extraTime={extraTime} key={placed.team.name} ours={isOurs} placed={placed} />
             ))}
           </div>
         </>
       )}
-      {crowded ? (
-        <p className="hf-meta hf-match-pitch-note hf-match-pitch-note-crowded">
-          Bij deze formatie passen de namen niet op een smal scherm. De lijst hieronder noemt ze.
-        </p>
-      ) : null}
-      {withoutPitch.map((placed) => (
-        <p className="hf-meta hf-match-pitch-note" key={placed.team.name}>
-          {hasFormation(placed.formation)
-            ? `Voor ${placed.team.name} past de formatie niet bij de spelers; de lijst hieronder toont de opstelling.`
-            : `Van ${placed.team.name} hebben we de formatie niet; de spelers staan in de lijst hieronder.`}
-        </p>
-      ))}
       {drawn.length === 0 ? null : (
         <ul aria-label="Uitleg van de merken" className="hf-match-pitch-legend" role="list">
           <li>
@@ -249,13 +251,14 @@ export const MatchPitch = ({
           </li>
         </ul>
       )}
-      {children}
-      <Disclosure open={drawn.length === 0 ? true : undefined} summary="Opstelling als lijst">
+      {withoutPitch.length === 0 ? null : (
         <div className="hf-match-pitch-rosters">
-          <Roster headingLevel={headingLevel} team={ours} />
-          {opponent === undefined ? null : <Roster headingLevel={headingLevel} team={opponent} />}
+          {withoutPitch.map((placed) => (
+            <Roster headingLevel={headingLevel} key={placed.team.name} placed={placed} />
+          ))}
         </div>
-      </Disclosure>
+      )}
+      {children}
     </div>
   )
 }

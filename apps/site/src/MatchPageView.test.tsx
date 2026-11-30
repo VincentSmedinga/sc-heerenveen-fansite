@@ -24,7 +24,7 @@ describe('the sentence under the pitch about a formation that was derived', () =
     expect(html).toContain(`<p>${derived}</p>`)
     // In the reading order: after the pitch and before the substitutes.
     expect(html.indexOf(derived)).toBeGreaterThan(html.indexOf('Uitleg van de merken'))
-    expect(html.indexOf(derived)).toBeLessThan(html.indexOf('Opstelling als lijst'))
+    expect(html.indexOf(derived)).toBeLessThan(html.indexOf('hf-match-substitutes-group'))
   })
 
   it('is not there for a formation that the editors saved', () => {
@@ -41,20 +41,53 @@ describe('the sentence under the pitch about a formation that was derived', () =
   })
 })
 
+describe('the substitutes on the page of a match', () => {
+  /** The headings of the substitutes of the two teams, in the order of the source. */
+  const headingsOf = (home: boolean) => {
+    const reported = reportedMatch()
+
+    reported.match.home = home
+
+    const html = renderToStaticMarkup(<MatchPageCards data={matchPageDataOf(reported, [], true)} />)
+
+    return [...html.matchAll(/<h3[^>]*>(Wissels [^<]*(?:<!-- -->)?[^<]*)<\/h3>/gu)].map((match) =>
+      match[1]?.replace('<!-- -->', ''),
+    )
+  }
+
+  it('has the home club first: sc Heerenveen at home', () => {
+    expect(headingsOf(true)).toEqual(['Wissels sc Heerenveen', 'Wissels Testdorp FC'])
+  })
+
+  it('has the home club first: the opponent in an away match', () => {
+    expect(headingsOf(false)).toEqual(['Wissels Testdorp FC', 'Wissels sc Heerenveen'])
+  })
+})
+
 describe('the links to the pages of players on the page of a match', () => {
   const html = renderToStaticMarkup(<MatchPageCards data={matchPageDataOf(reportedMatch(), [], true)} />)
   const links = [...html.matchAll(/<a [^>]*href="(\/spelers\/[^"]+)"/g)].map((match) => match[1])
 
-  it('links a player of ours who has a page, in the course of the match and in the list under the pitch', () => {
-    expect(links).toContain('/spelers/tjerk-brandsma')
+  it('links a player of ours who has a page in the course of the match', () => {
     expect(links).toContain('/spelers/ruben-ten-hove')
-    expect(html).toMatch(
+  })
+
+  it('does not link a starter who is only on the pitch', () => {
+    // Brandsma has a page, but played the whole match without a goal or a card.
+    expect(html).toContain('Tjerk Brandsma')
+    expect(links).not.toContain('/spelers/tjerk-brandsma')
+  })
+
+  it('links a player of ours who has a page in the list of a team that is not on the pitch', () => {
+    const withoutPitch = pageOf({ formationOurs: null })
+
+    expect(withoutPitch).toMatch(
       /<a [^>]*href="\/spelers\/tjerk-brandsma"[^>]*>(<img [^>]*>)?<span[^>]*>(<span class="hf-player-name-given">)?Tjerk/,
     )
   })
 
   it('leaves a player of the opponent and a player of ours without a page as plain text', () => {
-    expect(new Set(links)).toEqual(new Set(['/spelers/ruben-ten-hove', '/spelers/tjerk-brandsma']))
+    expect(new Set(links)).toEqual(new Set(['/spelers/ruben-ten-hove']))
     expect(html).toContain('Dirk Proefland')
     expect(html).not.toMatch(/<a [^>]*>[^<]*Dirk Proefland/)
   })

@@ -105,7 +105,7 @@ const Line = ({ children, href }: { children: ReactNode; href: string | undefine
  * that, in small letters, is the substitution: the icon "erin", the minute and "voor <name>".
  * A team without substitutes says "Geen wissels." The list has a name for a screen reader and
  * one sentence for each line (`substituteSentence`); everything drawn is hidden from it. Put
- * the lists of the two teams in `MatchSubstitutes.Group`, which puts them side by side from 40
+ * the lists of the two teams in `MatchSubstitutes.Group`, which puts them side by side from 22
  * rem wide. match-substitutes.css gives it its look.
  */
 export const MatchSubstitutes = ({
@@ -181,9 +181,9 @@ export const MatchSubstitutes = ({
 export type MatchSubstitutesGroupProps = ComponentPropsWithoutRef<'div'>
 
 /**
- * The substitutes of the two teams together: side by side from 40 rem wide, and one under the
- * other below that. It only works with `MatchSubstitutes` in it, so it is written as
- * `MatchSubstitutes.Group`.
+ * The substitutes of the two teams together: side by side from 22 rem wide, and one under the
+ * other below that, in the order you give them. A single team takes the first column. It only
+ * works with `MatchSubstitutes` in it, so it is written as `MatchSubstitutes.Group`.
  */
 const Group = ({ children, className, ...props }: MatchSubstitutesGroupProps) => (
   <div {...props} className={classNames('hf-match-substitutes-group', className)}>

@@ -358,7 +358,7 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
 - **De beginletter op de wedstrijdpagina:** een speler van ons krijgt op het veld de beginletter van zijn voornaam voor zijn achternaam, zoals `J. Drost`, als een andere persoon met dezelfde achternaam (het voorvoegsel telt mee) in `players` een seizoen heeft dat hooguit één seizoen van een seizoen van hem afligt (`leadOfNamesake` in `src/player-name.ts`).
   Hebben ze dezelfde beginletter, dan komt de hele voornaam.
   Een speler van ons zonder persoon, voornaam of achternaam blijft zoals hij is.
-  De opstellingenlijst, de wissels en het verloop tonen de hele naam, en de zin voor een schermlezer ook.
+  De wissels, het verloop en de lijst van een team dat niet op het veld staat tonen de hele naam, en de zin voor een schermlezer ook.
 - **De tegenstander op het veld:** op het veld staat een speler van de tegenstander zonder voornaam (`shortOpponentNames` in `src/player-name.ts`).
   Met een persoon komt de naam uit de persoon, anders valt het eerste woord weg.
   Een naam van één woord, of een die met een voorvoegsel begint, blijft heel.

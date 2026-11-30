@@ -113,14 +113,14 @@ describe('MatchPitch', () => {
     expect(container.querySelector('.hf-match-pitch-field-ours.hf-match-pitch-field-half')).not.toBeNull()
   })
 
-  it('draws no pitch when neither team is on it, and opens the list', () => {
+  it('draws no pitch when neither team is on it, and shows both lists', () => {
     const { container } = renderPitch(team('sc Heerenveen', null), team('Testdorp FC', '4-4-4'))
 
     expect(container.querySelector('.hf-match-pitch-field')).toBeNull()
     expect(container.querySelector('.hf-match-pitch-teams')).toBeNull()
     expect(container.querySelector('[aria-label="Uitleg van de merken"]')).toBeNull()
-    expect(container.querySelector('details')?.hasAttribute('open')).toBe(true)
-    expect(container.querySelectorAll('details li')).toHaveLength(22)
+    expect(container.querySelector('details')).toBeNull()
+    expect(container.querySelectorAll('.hf-match-pitch-roster-list li')).toHaveLength(22)
   })
 
   it('keeps the children when there is no pitch', () => {
@@ -133,10 +133,27 @@ describe('MatchPitch', () => {
     expect(getByText('Wissels')).not.toBeNull()
   })
 
-  it('leaves the list closed when there is a pitch', () => {
-    const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', null))
+  it('has no list and no disclosure when every team is on the pitch', () => {
+    const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-2'))
 
-    expect(container.querySelector('details')?.hasAttribute('open')).toBe(false)
+    expect(container.querySelector('.hf-match-pitch-rosters, details')).toBeNull()
+    expect(container.querySelectorAll('li').length).toBe(
+      22 + container.querySelectorAll('.hf-match-pitch-legend > li').length,
+    )
+  })
+
+  it('shows the sentence, the heading and the players of a team that is not on the pitch, in that order', () => {
+    const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', null))
+    const rosters = container.querySelectorAll('.hf-match-pitch-roster')
+    const parts = [...(rosters[0]?.children ?? [])]
+
+    expect(rosters).toHaveLength(1)
+    expect(parts.map((part) => part.tagName)).toEqual(['P', 'H3', 'OL'])
+    expect(parts[0]?.textContent).toContain('Testdorp FC')
+    expect(parts[1]?.textContent).toBe('Testdorp FC')
+    expect(parts[2]?.querySelectorAll('li')).toHaveLength(11)
+    expect(within(rosters[0] as HTMLElement).getByText('aanvoerder')).not.toBeNull()
+    expect(rosters[0]?.closest('details')).toBeNull()
   })
 
   it('says under the pitch that the formation is not known, for a team that has none', () => {
@@ -174,21 +191,52 @@ describe('MatchPitch', () => {
     expect(container.querySelector('.hf-match-pitch-note')).toBeNull()
   })
 
-  it('tells that the names do not fit on a narrow screen for five in a row, and for five rows', () => {
+  it('shows the name of every player on the pitch, whole, also with five in a row or five rows', () => {
+    const { container } = renderPitch(team('sc Heerenveen', '3-5-2'), team('Testdorp FC', '4-1-2-1-2'))
+    const names = [...container.querySelectorAll('.hf-match-pitch-field .hf-pitch-player-surname')]
+
+    const eleven = Array.from({ length: 11 }, (_, index) => `Speler${index + 1}`)
+
+    expect(names.map((name) => name.textContent)).toEqual([...eleven, ...eleven])
+    expect(container.querySelector('.hf-match-pitch-note')).toBeNull()
+    expect(container.textContent).not.toContain('passen de namen niet')
+  })
+
+  it('makes the pitch crowded, with smaller discs, for five in a row and for five rows', () => {
     const calm = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-2'))
     const row = renderPitch(team('sc Heerenveen', '3-5-2'), team('Testdorp FC', '4-4-2'))
     const rows = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-1-2-1-2'))
-    const sentence = 'Bij deze formatie passen de namen niet op een smal scherm. De lijst hieronder noemt ze.'
 
-    expect(calm.container.textContent).not.toContain(sentence)
     expect(calm.container.querySelector('.hf-match-pitch-crowded')).toBeNull()
-    expect(row.container.textContent).toContain(sentence)
     expect(row.container.querySelector('.hf-match-pitch-crowded')).not.toBeNull()
-    expect(rows.container.textContent).toContain(sentence)
+    expect(rows.container.querySelector('.hf-match-pitch-crowded')).not.toBeNull()
   })
 
-  it('explains the marks under the pitch, and the list as a disclosure under that', () => {
+  it('gives the grid of each team its tracks and each player a place in it', () => {
     const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-2'))
+    const [own, other] = [...container.querySelectorAll<HTMLElement>('.hf-match-pitch-team')]
+    const keeper = own?.querySelector<HTMLElement>('li')
+
+    expect(own?.classList.contains('hf-match-pitch-team-ours')).toBe(true)
+    expect(other?.classList.contains('hf-match-pitch-team-theirs')).toBe(true)
+    expect(own?.style.getPropertyValue('--hf-pitch-portrait-rows')).toContain('repeat(3, ')
+    expect(other?.style.getPropertyValue('--hf-pitch-landscape-rows')).toContain('repeat(4, ')
+    expect(keeper?.style.getPropertyValue('--hf-pitch-portrait-row')).toBe('5')
+    expect(keeper?.style.getPropertyValue('--hf-pitch-portrait-x')).toBe('50%')
+    expect(keeper?.style.getPropertyValue('--hf-pitch-landscape-row')).toBe('2 / span 12')
+  })
+
+  it('marks the players of the attack of a team', () => {
+    const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-2'))
+    const attacks = [...container.querySelectorAll('.hf-match-pitch-team')].map(
+      (list) => list.querySelectorAll(':scope > .hf-match-pitch-attack').length,
+    )
+
+    expect(attacks).toEqual([3, 2])
+  })
+
+  it('explains the marks under the pitch, above the list of a team that is not on it', () => {
+    const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', null))
     const legend = container.querySelector('[aria-label="Uitleg van de merken"]')
     const children = [...(container.querySelector('.hf-match-pitch')?.children ?? [])]
 
@@ -199,31 +247,44 @@ describe('MatchPitch', () => {
     expect(legend?.textContent).toContain('Eruit gewisseld')
     expect(legend?.textContent).toContain('Aanvoerder')
     expect(children.indexOf(legend as Element)).toBeLessThan(
-      children.indexOf(container.querySelector('details') as Element),
+      children.indexOf(container.querySelector('.hf-match-pitch-rosters') as Element),
     )
-    expect(container.querySelector('details summary')?.textContent).toBe('Opstelling als lijst')
   })
 
-  it('lists the players of both teams in the disclosure, also for a team that is not on the pitch', () => {
-    const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', null))
-    const details = container.querySelector('details') as HTMLElement
-    const headings = [...details.querySelectorAll('h3')].map((heading) => heading.textContent)
+  it('keeps the link to the page of a player in the list, and none on the pitch', () => {
+    const linked = (name: string, formation: null | string): MatchPitchTeam => {
+      const base = team(name, formation)
+
+      return {
+        ...base,
+        players: base.players.map((player) => ({ ...player, name: { ...player.name, href: '/spelers/test' } })),
+      }
+    }
+    const { container } = renderPitch(linked('sc Heerenveen', '4-3-3'), linked('Testdorp FC', null))
+
+    expect(container.querySelector('.hf-match-pitch-field a')).toBeNull()
+    expect(container.querySelectorAll('.hf-match-pitch-roster-list a')).toHaveLength(11)
+  })
+
+  it('gives a list of each team that is not on the pitch, with the formation in its heading', () => {
+    const { container } = renderPitch(team('sc Heerenveen', '4-3-3', 10), team('Testdorp FC', null))
+    const headings = [...container.querySelectorAll('h3')].map((heading) => heading.textContent)
 
     expect(headings).toEqual(['sc Heerenveen · 4-3-3', 'Testdorp FC'])
-    expect(details.querySelectorAll('li')).toHaveLength(22)
-    expect(within(details).getAllByText('aanvoerder')).toHaveLength(2)
+    expect(container.querySelectorAll('.hf-match-pitch-roster-list li')).toHaveLength(21)
   })
 
   it('puts a team without shirt numbers on the pitch, with no figure and no column in the list', () => {
-    const ours = team('sc Heerenveen', '4-3-3')
-    const { container } = renderPitch(
-      { ...ours, players: ours.players.map((player) => ({ ...player, shirtNumber: null })) },
-      team('Testdorp FC', '4-4-2'),
-    )
+    const blank = (one: MatchPitchTeam): MatchPitchTeam => ({
+      ...one,
+      players: one.players.map((player) => ({ ...player, shirtNumber: null })),
+    })
+    const { container } = renderPitch(blank(team('sc Heerenveen', '4-3-3')), team('Testdorp FC', '4-4-2'))
     const sentences = [
       ...container.querySelectorAll('.hf-match-pitch-field ol')[0]!.querySelectorAll('.hf-visually-hidden'),
     ]
-    const rosters = container.querySelectorAll('.hf-match-pitch-roster')
+    const without = renderPitch(blank(team('sc Heerenveen', null)), team('Testdorp FC', null))
+    const rosters = without.container.querySelectorAll('.hf-match-pitch-roster')
 
     expect(sentences[0]?.textContent).toBe('s Speler1, aanvoerder, 90 minuten')
     expect(container.querySelectorAll('.hf-match-pitch-team')[0]?.querySelectorAll('li')).toHaveLength(11)
@@ -232,40 +293,33 @@ describe('MatchPitch', () => {
     expect(container.textContent).not.toContain('null')
   })
 
-  it('puts only sc Heerenveen on the pitch and in the list when the opponent is left out, without a word about him', () => {
+  it('puts only sc Heerenveen on the pitch when the opponent is left out, without a word about him', () => {
     const { container } = render(<MatchPitch headingLevel={3} ours={team('sc Heerenveen', '4-3-3')} />)
 
     expect(container.querySelectorAll('.hf-match-pitch-field ol')).toHaveLength(1)
     expect(container.querySelectorAll('.hf-match-pitch-team-name')).toHaveLength(1)
-    expect(container.querySelector('.hf-match-pitch-note')).toBeNull()
-    expect([...container.querySelectorAll('details h3')].map((heading) => heading.textContent)).toEqual([
-      'sc Heerenveen · 4-3-3',
-    ])
+    expect(container.querySelector('.hf-match-pitch-note, .hf-match-pitch-rosters')).toBeNull()
   })
 
-  it('puts its children between the explanation of the marks and the list', () => {
+  it('puts its children under the explanation of the marks and the lists', () => {
     const { container } = render(
-      <MatchPitch headingLevel={3} opponent={team('Testdorp FC', '4-4-2')} ours={team('sc Heerenveen', '4-3-3')}>
+      <MatchPitch headingLevel={3} opponent={team('Testdorp FC', null)} ours={team('sc Heerenveen', '4-3-3')}>
         <p>Wissels</p>
       </MatchPitch>,
     )
     const children = [...container.querySelector('.hf-match-pitch')!.children]
-    const place = (node: Element | null) => children.findIndex((child) => node !== null && child.contains(node))
 
-    expect(place(container.querySelector('.hf-match-pitch > p:not(.hf-match-pitch-note)'))).toBeGreaterThan(
-      place(container.querySelector('.hf-match-pitch-legend')),
-    )
-    expect(place(container.querySelector('.hf-match-pitch > p:not(.hf-match-pitch-note)'))).toBeLessThan(
-      place(container.querySelector('details')),
-    )
+    expect(children.at(-1)?.textContent).toBe('Wissels')
+    expect(children.at(-2)?.classList.contains('hf-match-pitch-rosters')).toBe(true)
+    expect(children.at(-3)?.classList.contains('hf-match-pitch-legend')).toBe(true)
   })
 
-  it('puts the heading of the teams in the list at the level it is given', () => {
+  it('puts the heading of a team that is not on the pitch at the level it is given', () => {
     const { container } = render(
-      <MatchPitch headingLevel={2} opponent={team('Testdorp FC', '4-4-2')} ours={team('sc Heerenveen', '4-3-3')} />,
+      <MatchPitch headingLevel={2} opponent={team('Testdorp FC', null)} ours={team('sc Heerenveen', null)} />,
     )
 
-    expect(container.querySelectorAll('details h2')).toHaveLength(2)
+    expect(container.querySelectorAll('.hf-match-pitch-roster h2')).toHaveLength(2)
   })
 
   it('has no controls of its own on the pitch', () => {
