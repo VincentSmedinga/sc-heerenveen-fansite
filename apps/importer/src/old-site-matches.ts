@@ -75,6 +75,12 @@ export type DerivedOldSiteMatch = {
   values: null | OldSiteMatchValues
 }
 
+/**
+ * A name of a referee without the "X. " that the old fansite wrote for a first name it did not
+ * know: "X. Lammers" is "Lammers".
+ */
+const withoutUnknownInitial = (name: string) => name.trim().replace(/^X\.(\s+|$)/u, '')
+
 /** The fields of a match that this step writes, apart from the club and its name. */
 export type OldSiteMatchValues = Omit<Match, 'clubId' | 'id' | 'opponent'>
 
@@ -245,7 +251,8 @@ function deriveOne(match: OldSiteMatch, number: number, groupSize: number): Deri
 
   const stats = match.statistics
   const hasStatistics = Object.values(stats).some((value) => value > 0)
-  let referee = (match.referee ?? '').trim() === '' ? null : (match.referee ?? '').trim()
+  const refereeName = withoutUnknownInitial(match.referee ?? '')
+  let referee = refereeName === '' ? null : refereeName
   let attendance = match.attendance === null || match.attendance === 0 ? null : match.attendance
 
   if (referee !== null && referee.length > matchLimits.referee) {

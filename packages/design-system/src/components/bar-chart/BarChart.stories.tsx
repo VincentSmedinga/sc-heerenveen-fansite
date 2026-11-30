@@ -208,7 +208,7 @@ export const LargeNumbers = meta.story({
           max={30000}
           ticks={[10000, 20000, 30000]}
         />
-        <Text>Gemiddeld 18.625 toeschouwers per thuiswedstrijd</Text>
+        <Text>Gemiddeld 18.625 toeschouwers per thuiswedstrijd.</Text>
       </Card>
     </div>
   ),

@@ -1903,9 +1903,8 @@ describe('the card Toeschouwers', () => {
 
     expect(html.match(/class="hf-bar-chart-slot"/g)).toHaveLength(5)
     expect(html).toContain(
-      '<p>Gemiddeld 24.015 toeschouwers per thuiswedstrijd. Het meest: 26.022, tegen Proefclub 2 op 2 augustus 2026.</p>',
+      '<p>Gemiddeld <strong>24.015</strong> toeschouwers per thuiswedstrijd. Het meest: <strong>26.022</strong>, tegen Proefclub 2 op 2 augustus 2026.</p>',
     )
-    expect(html).toContain('Het meest: 26.022, tegen Proefclub 2 op 2 augustus 2026')
     // A match without an audience has a number, 0, so only one of the five is unknown.
     expect(html).toContain('Van 1 van de 5 thuiswedstrijden kennen we het aantal toeschouwers niet.')
     expect(html).toContain('>Zonder publiek<')

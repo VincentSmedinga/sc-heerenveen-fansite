@@ -48,12 +48,37 @@ describe('RefereesCard', () => {
     )
   })
 
-  it('says how many referees there are for the top of all seasons only', () => {
-    expect(renderToStaticMarkup(<RefereesCard known={85} played={85} referees={158} rows={rows} top />)).toContain(
-      '158 scheidsrechters, de top 5 op punten per wedstrijd.',
+  const topOf = (referees: number, cardRows = rows) =>
+    renderToStaticMarkup(<RefereesCard known={85} played={85} referees={referees} rows={cardRows} top />)
+
+  it('says which referees the top of all seasons is of', () => {
+    expect(topOf(158)).toContain(
+      '>De top 5 op punten per wedstrijd van de 158 scheidsrechters met minstens 5 wedstrijden.</p>',
+    )
+    expect(topOf(6)).toContain(
+      '>De top 5 op punten per wedstrijd van de 6 scheidsrechters met minstens 5 wedstrijden.</p>',
     )
     expect(renderToStaticMarkup(<RefereesCard known={85} played={85} referees={158} rows={rows} />)).not.toContain(
-      'de top 5',
+      'minstens',
     )
+  })
+
+  it('does not speak of a top when no more than 5 take part', () => {
+    expect(topOf(5)).toContain('>De 5 scheidsrechters met minstens 5 wedstrijden, op punten per wedstrijd.</p>')
+    expect(topOf(2)).toContain('>De 2 scheidsrechters met minstens 5 wedstrijden, op punten per wedstrijd.</p>')
+  })
+
+  it('says it in the singular when only one takes part', () => {
+    expect(topOf(1, rows.slice(0, 1))).toContain('>De enige scheidsrechter met minstens 5 wedstrijden.</p>')
+  })
+
+  it('has a sentence instead of the table when nobody has 5 matches', () => {
+    const html = topOf(0, [])
+
+    expect(html).toContain('>Geen scheidsrechter floot minstens 5 van deze wedstrijden.</p>')
+    expect(html).toContain('id="scheidsrechters"')
+    expect(html).not.toContain('<table')
+    expect(html).not.toContain('op punten per wedstrijd')
+    expect(html).not.toContain('De 0')
   })
 })

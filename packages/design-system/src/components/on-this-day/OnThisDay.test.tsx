@@ -2,11 +2,11 @@ import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { CardLink } from '../card-link/CardLink'
-import { OnThisDay } from './OnThisDay'
+import { OnThisDay, type OnThisDayMatch } from './OnThisDay'
 
-const matches = [
-  { clubs: 'Testdorp FC – sc Heerenveen', score: '1–3', year: '2023' },
-  { clubs: 'sc Heerenveen – Proef Boys', score: '2–1', year: '1990' },
+const matches: OnThisDayMatch[] = [
+  { clubs: 'Testdorp FC – sc Heerenveen', outcome: 'win', score: '1–3', year: '2023' },
+  { clubs: 'sc Heerenveen – Proef Boys', outcome: 'draw', score: '2–2', year: '1990' },
 ]
 
 describe('OnThisDay', () => {
@@ -29,7 +29,23 @@ describe('OnThisDay', () => {
 
     expect(items.map((item) => item.textContent)).toEqual([
       '2023Testdorp FC – sc Heerenveen1–3',
-      '1990sc Heerenveen – Proef Boys2–1',
+      '1990sc Heerenveen – Proef Boys2–2',
+    ])
+  })
+
+  it('colours each score by the outcome it is given, also when the score is level', () => {
+    const { container } = render(
+      <OnThisDay
+        intro="Drie keer."
+        matches={[...matches, { clubs: 'sc Heerenveen – Proef Boys', outcome: 'loss', score: '1–1', year: '1980' }]}
+        title="Titel"
+      />,
+    )
+
+    expect([...container.querySelectorAll('.hf-on-this-day-score')].map((score) => score.className)).toEqual([
+      'hf-on-this-day-score hf-on-this-day-score-win',
+      'hf-on-this-day-score hf-on-this-day-score-draw',
+      'hf-on-this-day-score hf-on-this-day-score-loss',
     ])
   })
 

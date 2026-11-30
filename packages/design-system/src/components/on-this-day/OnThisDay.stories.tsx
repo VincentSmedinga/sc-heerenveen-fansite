@@ -2,16 +2,19 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { CardLink } from '../card-link/CardLink'
-import { OnThisDay } from './OnThisDay'
+import { OnThisDay, type OnThisDayMatch } from './OnThisDay'
+
+const matches: OnThisDayMatch[] = [
+  { clubs: 'Testdorp FC – sc Heerenveen', outcome: 'win', score: '1–3', year: '2023' },
+  { clubs: 'Voorbeeld United – sc Heerenveen', outcome: 'loss', score: '2–0', year: '2018' },
+  { clubs: 'Proef Boys – sc Heerenveen', outcome: 'draw', score: '1–1', year: '1990' },
+]
 
 const meta = preview.meta({
   args: {
-    intro: 'Drie keer speelden we op 11 november, alle drie uit.',
-    matches: [
-      { clubs: 'Testdorp FC – sc Heerenveen', score: '1–3', year: '2023' },
-      { clubs: 'Voorbeeld United – sc Heerenveen', score: '2–0', year: '2018' },
-      { clubs: 'sc Heerenveen – Proef Boys', score: '2–1', year: '1990' },
-    ],
+    intro:
+      'Drie keer speelden we op 11 november. Alle drie uit. We wonnen er één, speelden er één gelijk en verloren er één.',
+    matches,
     title: 'Op deze dag',
   },
   argTypes: {
@@ -19,13 +22,18 @@ const meta = preview.meta({
       control: false,
       description: 'De `CardLink` onder de wedstrijden, zoals "Alle 112 wedstrijden in november".',
     },
-    intro: { control: 'text', description: 'Eén regel onder de kop met het aantal en waar ze gespeeld zijn.' },
+    intro: {
+      control: 'text',
+      description: 'De zinnen onder de kop met het aantal, waar ze gespeeld zijn en hoe het ons verging.',
+    },
     level: {
       control: 'inline-radio',
       description: 'Het niveau van de kop: 2 op zichzelf, 3 in een groep kaarten.',
       options: [2, 3],
     },
-    matches: { description: 'De wedstrijden, de nieuwste eerst: het jaar, de clubs en de uitslag.' },
+    matches: {
+      description: 'De wedstrijden, de nieuwste eerst: het jaar, de clubs, de uitslag en de uitkomst voor ons.',
+    },
     title: { control: 'text', description: 'De kop, met de datum.' },
   },
   component: OnThisDay,
@@ -33,7 +41,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'De warme kaart met de wedstrijden die op de datum van vandaag in eerdere jaren zijn gespeeld: het jaar, de clubs en de uitslag, en een link naar meer. De uitslag aan het eind van de rij staat op het gewicht van een getal.',
+          'De warme kaart met de wedstrijden die op de datum van vandaag in eerdere jaren zijn gespeeld: het jaar, de clubs en de uitslag, en een link naar meer. De uitslag aan het eind van de rij staat op het gewicht van een getal, in de kleur van de uitkomst voor ons: groen, grijs of rood. De kleur is niet het enige teken: de clubs en de uitslag staan erbij, en de inleiding telt de uitkomsten.',
           'Kies hem om een bezoeker een reden te geven om terug te kijken; op een dag zonder wedstrijden laat je de kaart weg.',
           'Boven elke wedstrijd staat een dunne lijn, ook boven de eerste, met de krappe maat van de meeste lijsten.',
         ].join('\n'),

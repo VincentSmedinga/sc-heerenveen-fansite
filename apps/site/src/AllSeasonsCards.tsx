@@ -1,6 +1,6 @@
 import type { PublicMatch } from '@fansite/db/queries'
 
-import { Card, DescriptionList, Heading, Match, Text } from '@fansite/design-system'
+import { Card, DescriptionList, Heading, Match, Strong, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
 import { type CompetitionChoice } from './competition'
@@ -99,9 +99,13 @@ export function RecordsCard({
   )
 }
 
-/** The text of a match for a record: "54.346, bij Ajax op 11 augustus 2024". */
-const recordLine = (match: PublicMatch) =>
-  `${formatNumber(match.attendance ?? 0)}, ${match.home ? 'tegen' : 'bij'} ${match.opponent} op ${formatTableDay(match.matchDate)}`
+/** A match of a record with its number of visitors: "54.346, bij Ajax op 11 augustus 2024." */
+const RecordCrowd = ({ match }: { match: PublicMatch }) => (
+  <>
+    <Strong>{formatNumber(match.attendance ?? 0)}</Strong>
+    {`, ${match.home ? 'tegen' : 'bij'} ${match.opponent} op ${formatTableDay(match.matchDate)}.`}
+  </>
+)
 
 /**
  * The card Toeschouwers of the page with all seasons: the match with the most visitors, home or
@@ -131,11 +135,23 @@ export function AttendanceRecordsCard({
         <Text>{`We kennen geen toeschouwersaantallen in ${competitionNames(matches, competition)}.`}</Text>
       ) : (
         <>
-          <Text>{`Het meest ooit: ${recordLine(mostEver)}`}</Text>
-          {mostHome !== undefined && mostHome !== mostEver && <Text>{`Het meest thuis: ${recordLine(mostHome)}`}</Text>}
-          {average !== undefined && (
-            <Text>{`Gemiddeld ${formatNumber(average)} toeschouwers per thuiswedstrijd, in ${formatNumber(homeKnown)} ${matchesWord(homeKnown)}`}</Text>
-          )}
+          <Text>
+            {'Het meest ooit: '}
+            <RecordCrowd match={mostEver} />
+            {mostHome !== undefined && mostHome !== mostEver && (
+              <>
+                {' Het meest thuis: '}
+                <RecordCrowd match={mostHome} />
+              </>
+            )}
+            {average !== undefined && (
+              <>
+                {' Gemiddeld '}
+                <Strong>{formatNumber(average)}</Strong>
+                {` toeschouwers per thuiswedstrijd, over ${formatNumber(homeKnown)} ${matchesWord(homeKnown)}.`}
+              </>
+            )}
+          </Text>
           <BasedOn known={played - unknown} played={played} what="het aantal toeschouwers" />
         </>
       )}

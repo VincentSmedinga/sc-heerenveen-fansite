@@ -1525,7 +1525,7 @@ describe('the card Toeschouwers tegen <club> on the page of a club', () => {
     expect(text).toContain('Toeschouwers tegen Testclub')
     // The two sentences stand in one paragraph.
     expect(card).toMatch(
-      /<p>Gemiddeld 20\.667 toeschouwers per thuiswedstrijd\. Het meest: 24\.000, in het seizoen \d{4}\/\d{2}\.<\/p>/,
+      /<p>Gemiddeld <strong[^>]*>20\.667<\/strong> toeschouwers per thuiswedstrijd\. Het meest: <strong[^>]*>24\.000<\/strong>, in het seizoen \d{4}\/\d{2}\.<\/p>/,
     )
     expect(text).not.toContain('schatting')
     expect(text).toContain(`Van ${homes - 3} van de ${homes} thuiswedstrijden kennen we het aantal toeschouwers niet.`)

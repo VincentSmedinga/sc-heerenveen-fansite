@@ -154,22 +154,78 @@ describe('onThisDayOf', () => {
 
     expect(card?.title).toBe('Op deze dag: 11 november')
     expect(card?.matches).toEqual([
-      { clubs: 'Testdorp FC – sc Heerenveen', score: '1–3', year: '2023' },
-      { clubs: 'Voorbeeld United – sc Heerenveen', score: '0–2', year: '2018' },
-      { clubs: 'sc Heerenveen – Proef Boys', score: '2–1', year: '1990' },
+      { clubs: 'Testdorp FC – sc Heerenveen', outcome: 'win', score: '1–3', year: '2023' },
+      { clubs: 'Voorbeeld United – sc Heerenveen', outcome: 'win', score: '0–2', year: '2018' },
+      { clubs: 'sc Heerenveen – Proef Boys', outcome: 'win', score: '2–1', year: '1990' },
     ])
-    expect(card?.intro).toBe('Drie keer speelden we op 11 november, 1 thuis en 2 uit.')
+    expect(card?.intro).toBe(
+      'Drie keer speelden we op 11 november. Eén keer thuis en twee keer uit. We wonnen ze alle drie.',
+    )
     // Every match of November counts, also the one of this year.
     expect(card?.monthLabel).toBe('Alle 5 wedstrijden in november')
     expect(card?.monthHref).toBe('/wedstrijden/zoeken?maand=11')
   })
 
-  it('says "all five away" when they were', () => {
-    const away = Array.from({ length: 5 }, (_, index) =>
-      made({ home: false, matchDate: `${2000 + index}-11-11`, opponent: `Club ${index}` }),
-    )
+  type Result = 'draw' | 'loss' | 'win'
 
-    expect(onThisDayOf(away, now)?.intro).toBe('Vijf keer speelden we op 11 november, alle vijf uit.')
+  /** One match of 11 November for each result, in a year of its own, at home or away. */
+  const day = (results: readonly (readonly [Result, 'away' | 'home'])[]) =>
+    results.map(([result, venue], index) =>
+      made({
+        goalsAgainst: result === 'loss' ? 2 : 1,
+        goalsFor: result === 'win' ? 2 : 1,
+        home: venue === 'home',
+        matchDate: `${1990 + index}-11-11`,
+      }),
+    )
+  const introOf = (...results: Parameters<typeof day>[0]) => onThisDayOf(day(results), now)?.intro
+
+  it('counts home and away and each outcome in whole sentences', () => {
+    expect(introOf(['win', 'home'], ['draw', 'home'], ['loss', 'away'])).toBe(
+      'Drie keer speelden we op 11 november. Twee keer thuis en één keer uit. We wonnen er één, speelden er één gelijk en verloren er één.',
+    )
+  })
+
+  it('leaves out an outcome that did not happen', () => {
+    expect(introOf(['win', 'home'], ['loss', 'away'], ['win', 'away'])).toBe(
+      'Drie keer speelden we op 11 november. Eén keer thuis en twee keer uit. We wonnen er twee en verloren er één.',
+    )
+    expect(introOf(['draw', 'home'], ['loss', 'away'])).toBe(
+      'Twee keer speelden we op 11 november. Eén keer thuis en één keer uit. We speelden er één gelijk en verloren er één.',
+    )
+  })
+
+  it('speaks of one match in the singular', () => {
+    expect(introOf(['win', 'home'])).toBe('Eén keer speelden we op 11 november. Dat was thuis. We wonnen.')
+    expect(introOf(['draw', 'away'])).toBe('Eén keer speelden we op 11 november. Dat was uit. We speelden gelijk.')
+    expect(introOf(['loss', 'away'])).toBe('Eén keer speelden we op 11 november. Dat was uit. We verloren.')
+  })
+
+  it('says it of all matches together when they were alike', () => {
+    expect(introOf(['loss', 'home'], ['loss', 'home'])).toBe(
+      'Twee keer speelden we op 11 november. Beide keren thuis. We verloren ze allebei.',
+    )
+    expect(introOf(['win', 'home'], ['win', 'home'], ['win', 'home'])).toBe(
+      'Drie keer speelden we op 11 november. Alle drie thuis. We wonnen ze alle drie.',
+    )
+    expect(introOf(...Array.from({ length: 5 }, () => ['draw', 'away'] as const))).toBe(
+      'Vijf keer speelden we op 11 november. Alle vijf uit. We speelden ze alle vijf gelijk.',
+    )
+  })
+
+  it('counts a shoot-out as the lists of matches do, a win or a loss', () => {
+    const shootOut = made({
+      competition: 'KNVB Beker',
+      goalsAgainst: 1,
+      goalsFor: 1,
+      matchDate: '2001-11-11',
+      penaltiesAgainst: 5,
+      penaltiesFor: 4,
+    })
+    const card = onThisDayOf([shootOut], now)
+
+    expect(card?.matches[0]?.outcome).toBe('loss')
+    expect(card?.intro).toContain('We verloren.')
   })
 
   it('is left out on a date without matches', () => {

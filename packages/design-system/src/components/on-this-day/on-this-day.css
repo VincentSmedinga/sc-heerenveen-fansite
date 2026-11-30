@@ -24,4 +24,17 @@
     font-variant-numeric: tabular-nums;
     font-weight: var(--hf-figure-font-weight);
   }
+
+  /* The colours of the results of a match, as a Match has them. */
+  .hf-on-this-day-score-win {
+    color: var(--hf-colour-outcome-win);
+  }
+
+  .hf-on-this-day-score-draw {
+    color: var(--hf-colour-outcome-draw);
+  }
+
+  .hf-on-this-day-score-loss {
+    color: var(--hf-colour-outcome-loss);
+  }
 }

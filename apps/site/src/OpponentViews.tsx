@@ -24,6 +24,7 @@ import {
   sharesOf,
   ShortStaff,
   signedNumber,
+  Strong,
   tableColumns,
   tableLegend,
   Text,
@@ -372,8 +373,16 @@ export function ClubAttendanceCard({
         tickText={formatNumber}
       />
       <Text>
-        {`Gemiddeld ${formatNumber(average ?? 0)} toeschouwers per thuiswedstrijd.`}
-        {highest && ` Het meest: ${formatNumber(highest.attendance ?? 0)}, in het seizoen ${highest.match.season}.`}
+        {'Gemiddeld '}
+        <Strong>{formatNumber(average ?? 0)}</Strong>
+        {' toeschouwers per thuiswedstrijd.'}
+        {highest && (
+          <>
+            {' Het meest: '}
+            <Strong>{formatNumber(highest.attendance ?? 0)}</Strong>
+            {`, in het seizoen ${highest.match.season}.`}
+          </>
+        )}
       </Text>
       <Disclosure summary="Per thuiswedstrijd">
         {/* Only a table of all competitions has a column for the button. */}

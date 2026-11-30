@@ -2321,6 +2321,7 @@
   Zie ook _Twee donutdiagrammen in een groep staan midden in hun eigen kolom_ (#700) in `designsysteem.md`: het kleine diagram staat niet in een vaste kolom van 7rem, maar in een kolom die naar verhouding bij zijn breedte past, en staat daarin midden.
 - **Later:** sinds 30 november 2026 staat op een smal scherm, zoals 320 pixels, het kleine diagram onder het eerste (#1769).
   Het eerste diagram heeft nu waarden rond de ring en heeft die breedte nodig.
+  Met meer dan 18 uitslagen heeft het geen waarden, en blijven de twee naast elkaar.
   Zie _Een donut toont rond de ring alleen de waarden_ in `designsysteem.md`.
 
 ## Tegenstanders heeft een zijkolom met de kaart Gemiddeld resultaat, en "Alle tegenstanders" is wit
@@ -5198,6 +5199,7 @@
   Een veld voor "meer clubs tegelijk" of "ten minste zeven doelpunten" maakt het formulier zwaarder voor een zeldzame vraag, terwijl een adres met een parameter elke vraag deelbaar en te bewaren houdt.
 - **Alternatieven:** alleen de kaarten die het formulier al kent (vijf van de negen blijven dan niet over); een veld voor elke vraag; een eigen pagina per vraag.
 - **Nadeel:** een parameter die geen veld heeft, is alleen te veranderen via de chip of het adres.
+- **Later:** zie _De uitslagen van Op deze dag hebben de kleur van de uitkomst_ in `designsysteem.md` (30 november 2026): de inleiding is nu een paar hele zinnen, ook over winst, gelijkspel en verlies.
 
 ## Het beheer kent drie rollen: eigenaar, redacteur en auteur
 
@@ -5918,6 +5920,7 @@
   Punten per wedstrijd laat zien onder wie het ons goed ging.
   Het gevolg: een scheidsrechter met één winst staat bovenaan, en de kolom met de wedstrijden laat dat zien.
 - **Alternatieven:** een minimum aantal wedstrijden, wat in één seizoen bijna alle scheidsrechters wegzet; blijven rangschikken op wedstrijden; de punten niet tonen, wat de volgorde onverklaarbaar maakt.
+- **Later:** zie _Een scheidsrechter telt bij alle seizoenen mee vanaf 5 wedstrijden_ (30 november 2026): bij alle seizoenen is er nu een minimum, en de regel onder de tabel noemt het.
 
 ## Spelers · Cijfers heeft de kaarten Doelpunten per linie en Doelpunten per land
 
@@ -8931,3 +8934,14 @@
 - **Alternatieven:** de lijst overal weg; een donut met de verdeling (de kaart Uitslagen geteld toont de uitslagen al).
 - **Keuzes bij het bouwen:** de twee zinnen vormen samen één alinea.
   De pagina met alle seizoenen leest `?nul=` niet meer.
+
+## Een scheidsrechter telt bij alle seizoenen mee vanaf 5 wedstrijden
+
+- **Datum:** 30 november 2026
+- **Besluit:** de top 5 van alle seizoenen kiest uit de scheidsrechters met minstens 5 wedstrijden in de gekozen competitie (#1770).
+  Een seizoen toont iedereen.
+  - **De regel onder de tabel** noemt dat aantal scheidsrechters.
+    Zijn het er 5 of minder, dan zegt hij niet "top 5" maar noemt hij ze allemaal, en bij één staat er "De enige scheidsrechter met minstens 5 wedstrijden."
+  - **Niemand:** haalt niemand de 5, dan staat er een zin in plaats van de tabel.
+- **Waarom:** na één gewonnen wedstrijd stond iemand bovenaan, en dat zegt niets.
+- **Alternatieven:** minstens 3 wedstrijden (dan komt iemand met 3 wedstrijden in de top 5); geen minimum.

@@ -2733,6 +2733,7 @@
 - **Alternatieven:** de opmerkingen van de oude redactie tonen zoals ze zijn (interne aantekeningen en twee links naar sites die niet meer bestaan in een openbare kolom); `note` geheel leeg laten (we verliezen drie feiten, zoals het debuut in de Eredivisie); de stand na 90 minuten ook bij `n.s.` uit de doelpunten halen (de beslissing noemt het alleen bij `n.v.`).
 - **Later:** zie _De import van de oude fansite koppelt een wedstrijd op datum, en een datum die verandert staat in een lijst_ (24 november 2026): `import:old-site` zoekt een opgeslagen wedstrijd van de oude fansite eerst op club en datum, en pas daarna op de ronde.
   De ronde is dan een eigenschap van de rij, niet haar identiteit.
+- **Later:** zie _De import laat "X." voor de naam van een scheidsrechter weg_ (30 november 2026).
 
 ## De stappen `spelers` en `doelpunten` slaan een lijst doelpunten alleen op als ze optellen tot de uitslag
 
@@ -5020,3 +5021,12 @@
 - **Besluit:** gelijke koppen van verschillende uitgevers voegen we niet samen.
 - **Waarom:** in de kopie van acceptatie kwam het bij de zichtbare berichten niet voor, en een algemene kop kan een ander artikel verbergen.
 - **Alternatieven:** elke gelijke kop op één dag samenvoegen, welke uitgever ook (#17).
+
+## De import laat "X." voor de naam van een scheidsrechter weg
+
+- **Datum:** 30 november 2026
+- **Besluit:** de import van het archief van de Fansite bewaart alleen de achternaam als de voornaam "X." is (#1770).
+  Een volgende import haalt de "X." ook weg uit zijn eigen rijen die er al staan, en niet uit wat de redactie zelf invulde.
+- **Waarom:** de "X." stond voor een onbekende voornaam en is geen deel van de naam.
+  In de import klopt het meteen overal.
+- **Alternatieven:** de "X." alleen bij het tonen weglaten (dan blijft hij in de gegevens en bij later zoeken).

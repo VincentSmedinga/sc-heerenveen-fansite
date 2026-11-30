@@ -1,5 +1,7 @@
 import { type ComponentPropsWithoutRef, type ReactNode, useId } from 'react'
 
+import type { Outcome } from '../outcome'
+
 import { classNames } from '../classNames'
 import { Heading } from '../heading/Heading'
 import { List } from '../list/List'
@@ -7,6 +9,11 @@ import { List } from '../list/List'
 export type OnThisDayMatch = {
   /** The clubs in the order they were announced, such as `FC Testdorp – sc Heerenveen`. */
   clubs: string
+  /**
+   * How the match went for sc Heerenveen, which colours the score: after a shoot-out the winner
+   * of the shoot-out.
+   */
+  outcome: Outcome
   /** The result as written, such as `1–3`. */
   score: string
   /** The year, such as `2023`. */
@@ -28,7 +35,9 @@ export type OnThisDayProps = Omit<ComponentPropsWithoutRef<'section'>, 'children
 
 /**
  * The matches that were played on the date of today in earlier years, in a warm card: the
- * year, the clubs and the result of each, and a link to more. Leave the card out on a day
+ * year, the clubs and the result of each, in the colour of its outcome, and a link to more.
+ * The colour is not the only sign: the clubs and the score say the same, and the intro counts
+ * the outcomes. Leave the card out on a day
  * without matches.
  */
 export const OnThisDay = ({ children, className, intro, level = 2, matches, title, ...props }: OnThisDayProps) => {
@@ -49,7 +58,7 @@ export const OnThisDay = ({ children, className, intro, level = 2, matches, titl
           <List.Item className="hf-on-this-day-match" key={`${match.year}|${match.clubs}`}>
             <span className="hf-on-this-day-year">{match.year}</span>
             <span className="hf-on-this-day-clubs">{match.clubs}</span>
-            <span className="hf-on-this-day-score">{match.score}</span>
+            <span className={`hf-on-this-day-score hf-on-this-day-score-${match.outcome}`}>{match.score}</span>
           </List.Item>
         ))}
       </List>
