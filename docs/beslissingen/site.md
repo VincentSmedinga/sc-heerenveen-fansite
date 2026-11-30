@@ -6137,6 +6137,7 @@
   De vier soorten vormen samen één groep, omdat het 26 wedstrijden over twintig jaar zijn en er per toernooi te weinig overblijft om iets te tellen.
   De naam van de competitie bij een wedstrijd blijft zoals hij is, bijvoorbeeld "Play-offs Conference League".
 - **Alternatieven:** bij de Eredivisie tellen (dan veranderen records en gemiddelden van de Eredivisie door wedstrijden van een andere soort); bij Europa laten (zoals voor #1282).
+- **Later:** zie _De nacompetitie telt bij de Play-offs_ (30 november 2026): de groep heeft ook de nacompetitie van 1993, en de voetnoot noemt een plek in Europa of in de Eredivisie.
 - **Later:** vervangt de zinnen over de play-offs bij Europa in _Wedstrijden hebben een eigen zoekpagina, `/wedstrijden/zoeken`_, _De keuze van competitie heeft vier waarden, en Alles telt elke wedstrijd_, _Wedstrijden · Cijfers heeft de kaart Per competitie, met een rij per soort competitie_ en _De kaart "Europa per land" telt de Europese wedstrijden per land van de tegenstander_.
 
 ## De pagina Spelers toont de top van het seizoen in vier kleine kaarten
@@ -8970,3 +8971,14 @@
 - **Waarom:** bij 1991/92 staat de derde plek naast 4 van de 38 wedstrijden, en niets zegt dat de rest ontbreekt.
   De telling uit de stand houdt zichzelf bij.
 - **Alternatieven:** een streepje in plaats van onvolledige cijfers; wachten tot de wedstrijden er zijn (#1406).
+
+## De nacompetitie telt bij de Play-offs
+
+- **Datum:** 30 november 2026
+- **Besluit:** de keuze Play-offs en het filter Competitie in Zoeken tellen ook de nacompetitie (#1804).
+  De voetnoot bij de rij Play-offs luidt "Wedstrijden tegen Nederlandse clubs om een plek in Europa of in de Eredivisie."
+  Zinnen die de keuze noemen, houden "de play-offs".
+  Het seizoen 1992/93 heeft een kaart "Nacompetitie" met de uitslagen, na de Eerste divisie en de KNVB Beker.
+- **Waarom:** het zijn wedstrijden tegen Nederlandse clubs, na de competitie en buiten de stand.
+  Een zesde keuze past niet naast de andere op een telefoon.
+- **Alternatieven:** alleen bij Alles tellen; bij de competitie tellen.

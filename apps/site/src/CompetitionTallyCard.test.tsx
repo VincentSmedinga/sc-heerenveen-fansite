@@ -68,7 +68,7 @@ describe('CompetitionTallyCard', () => {
 
   it('says in a footnote what the play-offs are, and a screen reader hears it at the row', () => {
     const html = render()
-    const footnote = 'Wedstrijden tegen Nederlandse clubs om een plek in Europa.'
+    const footnote = 'Wedstrijden tegen Nederlandse clubs om een plek in Europa of in de Eredivisie.'
 
     expect(html).toContain(
       `</a><span aria-hidden="true">*</span><span class="hf-visually-hidden">, ${footnote}</span></th>`,

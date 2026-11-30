@@ -60,7 +60,7 @@ import {
   similarPersons,
   similarPersonsWarning,
 } from './person-pages.ts'
-import { footballBoxPages, readFootballBoxes } from './read-football-box.ts'
+import { footballBoxPages, footballBoxPagesGiveLeague, readFootballBoxes } from './read-football-box.ts'
 import { readCupTables, readProgrammeTables } from './read-round-tables.ts'
 import { nameKey, searchTerm } from './read-squad.ts'
 import {
@@ -314,7 +314,7 @@ export async function importMatches(
 /**
  * Reads the three Wikipedia pages of a season that is over, once, and stores its matches,
  * goals, table and pages like `importMatches` does, with the same checks and in one
- * transaction. The seasons 2007/08 to 2009/10 have other pages, and no table (see
+ * transaction. The seasons 1992/93 and 2007/08 to 2009/10 have other pages, and no table (see
  * `readAndStoreFootballBoxes`). A season that is over doesn't change, so the hourly import
  * doesn't read it again, but for the season that has just ended, once a week in July and August
  * (`importEndedSeason`). This is the command that does (`pnpm import:season`), and it asks
@@ -1019,7 +1019,8 @@ async function readAndStore(
 }
 
 /**
- * Reads, checks and stores a season of the list of `read-football-box.ts`: 2007/08 to 2009/10.
+ * Reads, checks and stores a season of the list of `read-football-box.ts`: 1992/93 and
+ * 2007/08 to 2009/10.
  * It asks for the pages of the list of that season and for no other, each on the Wikipedia of
  * its language, and stores the matches the way `readAndStore` does: every page must be read and
  * every check must pass, or nothing changes. The league table is not read here (the command of
@@ -1092,7 +1093,7 @@ async function readAndStoreFootballBoxes(
   }
 
   if (problems.length === 0) {
-    problems.push(...checkMatches(found))
+    problems.push(...checkMatches(found, { withLeague: footballBoxPagesGiveLeague(season) }))
   }
   if (problems.length > 0) {
     return { kind: 'error', message: problems.join('; '), season }

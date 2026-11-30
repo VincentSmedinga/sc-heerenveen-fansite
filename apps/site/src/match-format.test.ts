@@ -149,6 +149,15 @@ describe('the links to Wikipedia', () => {
     expect(name('playoffs', '2012/13')).toBe('Play-offs Europa League 2012/13')
   })
 
+  it('names the page of the nacompetitie of 1992/93 after the competition and the season', () => {
+    expect(
+      creditName(
+        { kind: 'matches', language: 'nl', title: 'Eerste divisie 1992/93 (nacompetitie)/Wedstrijden' },
+        '1992/93',
+      ),
+    ).toBe('Nacompetitie 1992/93')
+  })
+
   it('names a page with the matches of 2007/08 to 2009/10 in Dutch, and says when it is the English Wikipedia', () => {
     expect(creditName({ kind: 'matches', language: 'nl', title: 'KNVB Beker 2008/09 (mannen)' }, '2008/09')).toBe(
       'KNVB Beker 2008/09 (mannen)',

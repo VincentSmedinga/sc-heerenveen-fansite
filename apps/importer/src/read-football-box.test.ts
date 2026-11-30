@@ -4,13 +4,15 @@ import type { FootballBoxPage } from './read-football-box.ts'
 import type { ReadMatch } from './read-wikipedia.ts'
 
 import { checkGoals, checkMatches } from './check-wikipedia.ts'
-import { footballBoxPages, readFootballBoxes } from './read-football-box.ts'
+import { footballBoxPages, footballBoxPagesGiveLeague, readFootballBoxes } from './read-football-box.ts'
 import { footballBoxText, footballBoxTitles } from './test-football-box.ts'
 
 const textOf = footballBoxText
 
 function pageOf(title: string): FootballBoxPage {
-  const page = ['2007/08', '2008/09', '2009/10'].flatMap(footballBoxPages).find((found) => found.title === title)
+  const page = ['1992/93', '2007/08', '2008/09', '2009/10']
+    .flatMap(footballBoxPages)
+    .find((found) => found.title === title)
 
   if (page === undefined) {
     throw new Error(`no page ${title}`)
@@ -39,6 +41,21 @@ const errorOf = (title: string, change: (text: string) => string) => {
 const roundOf = (matches: ReadMatch[], round: string) => matches.find((match) => match.round === round)
 
 describe('the pages with football box blocks', () => {
+  it('lists one page for 1992/93, that of the nacompetitie', () => {
+    expect(footballBoxPages('1992/93').map((page) => [page.language, page.title, page.matches])).toEqual([
+      ['nl', 'Eerste divisie 1992/93 (nacompetitie)/Wedstrijden', 4],
+    ])
+  })
+
+  it('says which seasons get their league from these pages: all but 1992/93', () => {
+    expect(['1992/93', '2007/08', '2008/09', '2009/10'].map(footballBoxPagesGiveLeague)).toEqual([
+      false,
+      true,
+      true,
+      true,
+    ])
+  })
+
   it('lists the pages of 2007/08, 2008/09 and 2009/10, each with its language', () => {
     expect(
       ['2007/08', '2008/09', '2009/10'].map((season) =>
@@ -61,18 +78,119 @@ describe('the pages with football box blocks', () => {
     ])
   })
 
-  it.each(['2006/07', '2010/11', '2026/27', 'constructor', ''])('has no page for %s', (season) => {
+  it.each(['1991/92', '2006/07', '2010/11', '2026/27', 'constructor', ''])('has no page for %s', (season) => {
     expect(footballBoxPages(season)).toEqual([])
   })
 
-  it('reads 97 matches from the seven pages of blocks and the table of 2008/09, each with a result', () => {
+  it('reads 101 matches from the eight pages of blocks and the table of 2008/09, each with a result', () => {
     // The two pages with tables per round have a reader of their own (`read-round-tables.ts`).
     const matches = footballBoxTitles
       .filter((title) => pageOf(title).format === undefined)
       .flatMap((title) => read(title))
 
-    expect(matches).toHaveLength(97)
+    expect(matches).toHaveLength(101)
     expect(matches.every((match) => match.status === 'played' && match.goalsFor !== null)).toBe(true)
+  })
+})
+
+describe('the Dutch page of the nacompetitie of 1992/93', () => {
+  const title = 'Eerste divisie 1992/93 (nacompetitie)/Wedstrijden'
+  const matches = read(title)
+
+  it('reads our four matches of Groep A, numbered in the order of the page, and no other club', () => {
+    expect(
+      matches.map((match) => [
+        match.competition,
+        match.round,
+        match.matchDate,
+        match.home,
+        match.opponent,
+        `${match.goalsFor}-${match.goalsAgainst}`,
+        match.stadium,
+        match.attendance,
+        match.referee,
+      ]),
+    ).toEqual([
+      [
+        'Nacompetitie',
+        'Groep A, wedstrijd 1/4',
+        '1993-05-27',
+        true,
+        'N.E.C.',
+        '3-1',
+        'Abe Lenstra Stadion',
+        10_700,
+        'John Blankenstein',
+      ],
+      [
+        'Nacompetitie',
+        'Groep A, wedstrijd 2/4',
+        '1993-06-04',
+        false,
+        'Fortuna Sittard',
+        '0-2',
+        'De Baandert',
+        3_300,
+        'Mario van der Ende',
+      ],
+      [
+        'Nacompetitie',
+        'Groep A, wedstrijd 3/4',
+        '1993-06-10',
+        false,
+        'N.E.C.',
+        '2-1',
+        'Goffertstadion',
+        5_500,
+        'John Blankenstein',
+      ],
+      [
+        'Nacompetitie',
+        'Groep A, wedstrijd 4/4',
+        '1993-06-16',
+        true,
+        'Fortuna Sittard',
+        '2-0',
+        'Abe Lenstra Stadion',
+        13_000,
+        'Jaap Uilenberg',
+      ],
+    ])
+  })
+
+  it('reads every goal with its minute, seven of them ours, and the kick-off', () => {
+    const goals = matches.flatMap((match) => match.goals ?? [])
+
+    expect(goals.every((goal) => goal.minute !== null)).toBe(true)
+    expect(goals.filter((goal) => goal.ours).map((goal) => [goal.player, goal.minute])).toEqual([
+      ['Gerrie Schaap', 13],
+      ['Erik Tammer', 58],
+      ['Erik Regtop', 87],
+      ['Gerrie Schaap', 10],
+      ['Erik Regtop', 15],
+      ['Erik Regtop', 54],
+      ['Erik Tammer', 82],
+    ])
+    expect(goals.filter((goal) => !goal.ours)).toHaveLength(4)
+    // 19.30 in summer time in the Netherlands.
+    expect(roundOf(matches, 'Groep A, wedstrijd 1/4')?.kickoffAt?.toISOString()).toBe('1993-05-27T17:30:00.000Z')
+  })
+
+  it('names the page when it does not have four matches of ours under Groep A', () => {
+    expect(
+      errorOf(title, (text) =>
+        text.replace(/\{\{Footballbox2[^{]*?(?:\{\{goal[^}]*\}\}[^{]*?)*?27 mei[\s\S]*?^\}\}/mu, ''),
+      ),
+    ).toContain(`the page '${title}' has 3 matches of sc Heerenveen, not 4`)
+    expect(errorOf(title, (text) => text.replace('===Groep A===', '===Groep C==='))).toContain(
+      `the page '${title}' has a match of ours under a heading we do not know`,
+    )
+  })
+
+  it('names the page when a match of ours has no result', () => {
+    expect(errorOf(title, (text) => text.replace('| score      = 3 – 1', '| score      = '))).toContain(
+      `the page '${title}': Groep A, wedstrijd 1/4 (Nacompetitie) has no result`,
+    )
   })
 })
 

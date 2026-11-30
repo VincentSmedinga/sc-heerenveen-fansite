@@ -842,7 +842,7 @@ De fetcher hoefde niet te veranderen: hij leest elk soort antwoord als bytes, en
 De import leest het programma, de uitslagen en de stand van sc Heerenveen 1 (mannen) bij de Nederlandse Wikipedia, en bewaart ze in `matches`, `standings`, `league_results`, `wikipedia_pages` en `match_imports` (zie de [README van `@fansite/db`](../../packages/db/README.md)).
 Waarom Wikipedia en niet de club of een betaalde dienst, staat in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md).
 De gegevens vallen onder CC BY-SA 4.0.
-Het gaat om de Eredivisie, de KNVB Beker en de play-offs voor de Conference League van het lopende seizoen, om de play-offs voor de Europa League van 2010/11 tot en met 2019/20 (zie _De play-offs_), om de Europa League van 2012/13 (zie _De Europa League van 2012/13_) en om 133 wedstrijden van 2007/08 tot en met 2009/10 (zie _De wedstrijden van 2007/08 tot en met 2009/10_).
+Het gaat om de Eredivisie, de KNVB Beker en de play-offs voor de Conference League van het lopende seizoen, om de play-offs voor de Europa League van 2010/11 tot en met 2019/20 (zie _De play-offs_), om de Europa League van 2012/13 (zie _De Europa League van 2012/13_), om 133 wedstrijden van 2007/08 tot en met 2009/10 (zie _De wedstrijden van 2007/08 tot en met 2009/10_) en om de vier wedstrijden van de nacompetitie van 1993 (zie _De nacompetitie van 1992/93_).
 Een seizoen begint op 1 juli en heet `2026/27`.
 Een afgelopen seizoen leest een aparte opdracht, eenmalig (zie _Een afgelopen seizoen_).
 Het seizoen dat net voorbij is, leest de uurlijkse import in juli en augustus nog één keer per week (zie _Het seizoen dat net voorbij is_).
@@ -1966,9 +1966,23 @@ De beslissingen zijn _De wedstrijden van 2007/08 tot en met 2009/10 komen uit de
   De regel in het logboek zegt `the pages of this season have no table`.
 - **De bron:** `wikipedia_pages` bewaart elke pagina met de soort `matches` (de twee pagina's van 2007/08 met tabellen per ronde: `programme` en `cup`) en de taal (`language`), en de bronvermelding op de site geeft een Engelse pagina een Nederlandse naam met "(Engelse Wikipedia)" erachter.
   De seizoenspagina van 2008/09 is ook de pagina van de selectie: ze heeft een rij met de soort `matches` en een rij met de soort `squad`.
-- De fixtures `wikipedia-football-box-*.wiki` in `src/fixtures/` zijn stukken van de echte pagina's van 9 november 2026: de koppen, de blokken van sc Heerenveen en één blok van andere clubs.
+- De fixtures `wikipedia-football-box-*.wiki` van deze drie seizoenen in `src/fixtures/` zijn stukken van de echte pagina's van 9 november 2026: de koppen, de blokken van sc Heerenveen en één blok van andere clubs.
   De fixture van de seizoenspagina van 2008/09 heeft de hele tabel van de competitie, met de tabellen van de UEFA Cup en de beker erboven.
   De fixtures van de twee pagina's met tabellen per ronde zijn van 26 november 2026: de eindstand en het hele programma, en de tweede en derde ronde van de beker met onze rijen, die van Jong sc Heerenveen en één rij van andere clubs.
+
+### De nacompetitie van 1992/93
+
+In 1993 promoveerden we via de nacompetitie.
+`pnpm run import:season 1992/93` leest onze vier wedstrijden uit de blokken `Footballbox2` van de pagina `Eerste divisie 1992/93 (nacompetitie)/Wedstrijden` op de Nederlandse Wikipedia (#1804).
+De rest van het seizoen komt uit het archief van de Fansite.
+
+- **De wedstrijden:** de competitie is `Nacompetitie`, de bron `wikipedia`, en de rondes heten `Groep A, wedstrijd 1/4` tot en met `Groep A, wedstrijd 4/4`, in de volgorde van de pagina.
+- **De controles:** de pagina heeft precies vier wedstrijden van ons onder `Groep A`, elk met een uitslag.
+  Anders schrijft de import niets, en de melding noemt de pagina.
+  De wedstrijden van de andere clubs leest hij niet, en de competitie telt hij hier niet: die staat op geen van deze pagina's.
+- **Wat blijft:** de wedstrijden van het archief, de eindstand en de selectie verandert deze opdracht niet, en een tweede run verandert niets.
+- **De fixture:** `wikipedia-football-box-nacompetitie-1992-93.wiki` is een stuk van de echte pagina van 30 november 2026: onze blokken en van elke groep één blok van andere clubs.
+- **De beslissingen:** _De nacompetitie van 1993 komt van haar eigen pagina op Wikipedia_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md).
 
 ### Een afgelopen seizoen
 
@@ -2000,7 +2014,7 @@ pnpm run import:season 2025/26
 - `pnpm run import:status` en de waarschuwingen gaan alleen over het lopende seizoen, ook al staat de rij `match_imports` van het afgelopen seizoen in de database.
   Zo telt een seizoen dat niet wordt ververst nooit als ongezond.
 - De site laat het afgelopen seizoen nog niet zien: elke vraag van de site kiest één seizoen, en dat is het lopende.
-- Voor 1990/91 tot en met 2006/07 is een pagina met wedstrijden die niet bestaat (HTTP 404) geen mislukking (#1637): de regel is `Matches 1993/94: no matches page for this season, the matches come from the archive of the Fansite` en de exitcode blijft 0.
+- Voor 1990/91 tot en met 2006/07, behalve 1992/93 met zijn pagina van de nacompetitie, is een pagina met wedstrijden die niet bestaat (HTTP 404) geen mislukking (#1637): de regel is `Matches 1993/94: no matches page for this season, the matches come from the archive of the Fansite` en de exitcode blijft 0.
   Een andere fout (`robots.txt`, een serverfout, een pagina die niet te lezen is) en een 404 voor een ander seizoen blijven een mislukking met exitcode 1.
 - Voor 2006/07 komt het programma eerst (zie het volgende punt), en daarna de kruistabel (#1637): een cel van de kruistabel kan een uitslag van de play-offs zijn, en wat het programma kent, vult de kruistabel niet.
 - Voor 1990/91 tot en met 2006/07 vult ze daarna de uitslag van een wedstrijd uit het archief van de Fansite die er geen heeft, uit de kruistabel van `Eredivisie <seizoen>` of `Eerste divisie <seizoen>` (`fillResultsFromCrossTables` in [`src/fill-results-from-cross-tables.ts`](src/fill-results-from-cross-tables.ts), #1621).

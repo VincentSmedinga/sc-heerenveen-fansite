@@ -101,6 +101,7 @@ describe('resultsCardOf', () => {
 
   it('names the cup and the play-offs, each with an anchor of its own', () => {
     expect(resultsCardOf('KNVB Beker')).toEqual({ id: 'uitslagen-knvb-beker', name: 'KNVB Beker' })
+    expect(resultsCardOf('Nacompetitie')).toEqual({ id: 'uitslagen-nacompetitie', name: 'Nacompetitie' })
     expect(resultsCardOf('Play-offs Conference League')).toEqual({
       id: 'uitslagen-play-offs',
       name: 'Play-offs Conference League',

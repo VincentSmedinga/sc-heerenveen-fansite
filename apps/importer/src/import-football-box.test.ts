@@ -9,9 +9,11 @@ import {
   matchGoals,
   matchImports,
   players,
+  stadiumNames,
   standings,
   wikipediaPages,
 } from '@fansite/db/schema'
+import { seedStadiums } from '@fansite/db/stadiums'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { and, asc, eq, inArray } from 'drizzle-orm'
 import { readFileSync } from 'node:fs'
@@ -56,6 +58,7 @@ beforeEach(async () => {
     'players',
     'wikipedia_pages',
     'match_imports',
+    'standings',
   ]) {
     await database.pool.query(`DELETE FROM ${table}`)
   }
@@ -167,6 +170,139 @@ async function rowsOf(season: string) {
     })),
   }
 }
+
+describe('pnpm run import:season 1992/93', () => {
+  const title = 'Eerste divisie 1992/93 (nacompetitie)/Wedstrijden'
+
+  /** The Dutch Wikipedia with the page of the nacompetitie and the articles it links. */
+  async function serveNacompetitie(change: (text: string) => string = (text) => text) {
+    const robots = { '/robots.txt': reply(200, '', { 'Content-Type': 'text/plain' }) }
+    const text = change(footballBoxText(title))
+    const dutch = await startServer({
+      ...articleRoutes([footballBoxText(title)]),
+      ...robots,
+      [pageUrl('', title)]: reply(200, text, wiki),
+    })
+    const english = await startServer(robots, 'localhost')
+
+    servers.push(dutch, english)
+
+    return { dutch, english }
+  }
+
+  /** The season as the old fansite left it: a home match at Sportpark Noord, and the squad. */
+  async function addSeasonOfTheArchive() {
+    await seedStadiums(database.db)
+
+    const [ground] = await database.db
+      .select({ id: stadiumNames.stadiumId })
+      .from(stadiumNames)
+      .where(eq(stadiumNames.name, 'Sportpark Noord'))
+
+    await database.db.insert(matches).values(
+      await withClubs(database.db, [
+        {
+          competition: 'Eerste divisie',
+          dataSource: 'oude-fansite',
+          goalsAgainst: 0,
+          goalsFor: 2,
+          home: true,
+          matchDate: '1993-05-01',
+          opponent: 'Testclub',
+          round: 'Wedstrijd 33',
+          season: '1992/93',
+          stadiumId: ground!.id,
+          status: 'played',
+        },
+      ]),
+    )
+    await database.pool.query(
+      "INSERT INTO standings (season, position, club, played, won, drawn, lost, goals_for, goals_against, goal_difference, points, valid_on, competition) VALUES ('1992/93', 2, 'sc Heerenveen', 34, 19, 10, 5, 85, 48, 37, 48, '1993-05-16', 'Eerste divisie')",
+    )
+    await database.db.insert(players).values(
+      ['Gerrie Schaap', 'Erik Tammer', 'Erik Regtop'].map((name) => ({
+        position: 'aanvaller' as const,
+        searchTerm: name.split(' ').slice(1).join(' '),
+        season: '1992/93',
+        sourceName: name,
+      })),
+    )
+
+    return ground!.id
+  }
+
+  const ofTheArchive = () => database.db.select().from(matches).where(eq(matches.dataSource, 'oude-fansite'))
+
+  it('adds the four matches next to those of the archive, at Sportpark Noord, with our goals', async () => {
+    const ground = await addSeasonOfTheArchive()
+    const before = {
+      archive: await ofTheArchive(),
+      squad: await database.db.select().from(players),
+      table: await database.db.select().from(standings),
+    }
+    const { code, lines } = await run(await serveNacompetitie(), '1992/93')
+    const added = await database.db
+      .select()
+      .from(matches)
+      .where(eq(matches.competition, 'Nacompetitie'))
+      .orderBy(asc(matches.matchDate))
+
+    expect(code).toBe(0)
+    expect(lines[0]).toBe(
+      'Matches 1992/93: 4 new, 0 updated, 0 unchanged, 0 removed; the pages of this season have no table',
+    )
+    expect(added.map((match) => [match.round, match.dataSource, match.opponent, match.home])).toEqual([
+      ['Groep A, wedstrijd 1/4', 'wikipedia', 'N.E.C.', true],
+      ['Groep A, wedstrijd 2/4', 'wikipedia', 'Fortuna Sittard', false],
+      ['Groep A, wedstrijd 3/4', 'wikipedia', 'N.E.C.', false],
+      ['Groep A, wedstrijd 4/4', 'wikipedia', 'Fortuna Sittard', true],
+    ])
+    expect(added.filter((match) => match.home).map((match) => match.stadiumId)).toEqual([ground, ground])
+
+    const goals = await database.db.select().from(matchGoals).where(eq(matchGoals.ours, true))
+
+    expect(goals).toHaveLength(7)
+    expect(goals.every((goal) => goal.playerId !== null && goal.minute !== null)).toBe(true)
+    expect(await ofTheArchive()).toEqual(before.archive)
+    expect((await database.db.select().from(players)).map((player) => player.sourceName)).toEqual(
+      before.squad.map((player) => player.sourceName),
+    )
+    expect(await database.db.select().from(standings)).toEqual(before.table)
+    expect(await listWikipediaPages(database.db, '1992/93')).toEqual([
+      { kind: 'matches', language: 'nl', readAt: now, title },
+    ])
+  })
+
+  it('changes nothing when it runs a second time', async () => {
+    await addSeasonOfTheArchive()
+
+    const wikipedia = await serveNacompetitie()
+
+    await run(wikipedia, '1992/93')
+
+    const before = await rowsOf('1992/93')
+    const { lines } = await run(wikipedia, '1992/93')
+
+    expect(lines[0]).toBe(
+      'Matches 1992/93: 0 new, 0 updated, 4 unchanged, 0 removed; the pages of this season have no table',
+    )
+    expect(await rowsOf('1992/93')).toEqual(before)
+  })
+
+  it('writes nothing, and names the page, when a match of ours has no result', async () => {
+    await addSeasonOfTheArchive()
+
+    const before = await rowsOf('1992/93')
+    const { code, lines } = await run(
+      await serveNacompetitie((text) => text.replace('| score      = 3 – 1', '| score      = ')),
+      '1992/93',
+    )
+
+    expect(code).toBe(1)
+    expect(lines.join('\n')).toContain(`the page '${title}'`)
+    expect(await rowsOf('1992/93')).toEqual(before)
+  })
+})
 
 describe('pnpm run import:season for 2007/08, 2008/09 and 2009/10', () => {
   it('stores the 133 matches of the nine pages with the source wikipedia, and a second run changes nothing', async () => {

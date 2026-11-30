@@ -67,7 +67,8 @@ describe(`the migration ${migration}`, () => {
 
     const type = `enum(${competitions.map((competition) => `'${competition}'`).join(',')})`
 
-    expect(competitions.slice(-2)).toEqual(['Johan Cruijff Schaal', 'Play-offs Champions League'])
+    // The nacompetitie of migration 0121 came behind these two.
+    expect(competitions.slice(-3, -1)).toEqual(['Johan Cruijff Schaal', 'Play-offs Champions League'])
     expect(await rows("SHOW COLUMNS FROM matches LIKE 'competition'")).toMatchObject([{ Type: type }])
     expect(await rows("SHOW COLUMNS FROM match_changes LIKE 'competition'")).toMatchObject([{ Type: type }])
 

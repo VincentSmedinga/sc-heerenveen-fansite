@@ -241,7 +241,11 @@ describe('the outcome and the day', () => {
     const members = competitionGroups.flatMap((group) => group.members)
 
     expect(new Set(members).size).toBe(members.length)
-    expect(members).toHaveLength(13)
+    expect(members).toHaveLength(14)
+  })
+
+  it('has the nacompetitie with the play-offs (#1804)', () => {
+    expect(competitionGroups.find((group) => group.value === 'play-offs')?.members).toContain('Nacompetitie')
   })
 })
 
