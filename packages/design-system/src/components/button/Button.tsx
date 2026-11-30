@@ -43,6 +43,12 @@ export type ButtonProps = Omit<ComponentPropsWithoutRef<'button'>, 'type'> & {
    * otherwise.
    */
   type: ButtonType
+  /**
+   * For a button with `aria-expanded` that makes something wider, such as the columns of a
+   * table: its arrow points to the end of the line while it is closed and to the start while
+   * it is open, so the other way in a language that runs from right to left.
+   */
+  widens?: boolean
 }
 
 export type ButtonType = (typeof buttonTypes)[number]
@@ -73,7 +79,8 @@ const withArrow = (text: ReactNode) => {
  * danger one has `hf-button-danger`, and the small size has `hf-size-small`. A button with
  * `aria-expanded` opens and closes something on the page: it has the arrow of `Disclosure`
  * behind its text, which points down while it is closed and up when it is open, and the class
- * `hf-button-expands`. The arrow is decoration, so the button is still named by its text.
+ * `hf-button-expands`. With `widens` it points sideways, and the button has the class
+ * `hf-button-widens` too. The arrow is decoration, so the button is still named by its text.
  */
 export const Button = ({
   appearance = 'default',
@@ -82,6 +89,7 @@ export const Button = ({
   icon,
   size = 'default',
   type,
+  widens = false,
   ...props
 }: ButtonProps) => {
   const expands = props['aria-expanded'] !== undefined
@@ -93,6 +101,7 @@ export const Button = ({
         appearance !== 'default' && `hf-button-${appearance}`,
         sizeClassName(size),
         expands && 'hf-button-expands',
+        expands && widens && 'hf-button-widens',
         className,
       )}
       type={type}

@@ -80,7 +80,28 @@
     transition: transform var(--hf-motion-duration-short) var(--hf-motion-ease-change);
   }
 
+  /*
+   * A button that makes something wider (.hf-button-widens) turns the same arrow sideways: to
+   * the end of the line while it is closed and to the start while it is open. :dir() turns it
+   * round where the text runs from right to left.
+   */
+  .hf-button-widens .hf-icon {
+    transform: rotate(-90deg);
+  }
+
   .hf-button-expands[aria-expanded='true'] .hf-icon {
     transform: rotate(180deg);
+  }
+
+  .hf-button-widens[aria-expanded='true'] .hf-icon {
+    transform: rotate(90deg);
+  }
+
+  .hf-button-widens:dir(rtl) .hf-icon {
+    transform: rotate(90deg);
+  }
+
+  .hf-button-widens:dir(rtl)[aria-expanded='true'] .hf-icon {
+    transform: rotate(-90deg);
   }
 }

@@ -66,6 +66,7 @@ describe('DataTable.More', () => {
     const button = screen.getByRole('button', { name: 'Toon meer' })
 
     expect(button.classList.contains('hf-button-expands')).toBe(true)
+    expect(button.classList.contains('hf-button-widens')).toBe(true)
     expect(button.querySelector('.hf-icon')?.getAttribute('aria-hidden')).toBe('true')
     expect(button.hasAttribute('data-hf-card-share-skip')).toBe(true)
   })

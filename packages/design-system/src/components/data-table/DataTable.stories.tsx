@@ -528,7 +528,7 @@ export const MoreColumns = meta.story({
     docs: {
       description: {
         story:
-          'Waar het blok smal is, zoals op een telefoon, staan winst, gelijk en verlies achter de knop Toon meer, en de legenda gaat mee. Waar het blok breed genoeg is, staan alle kolommen er en is er geen knop. De ruimte is die van het blok zelf, niet die van het venster.',
+          'Waar het blok smal is, zoals op een telefoon, staan winst, gelijk en verlies achter de knop Toon meer, en de legenda gaat mee. De pijl op de knop wijst opzij, want de tabel wordt breder: naar het einde van de regel, en bij Toon minder terug. Waar het blok breed genoeg is, staan alle kolommen er en is er geen knop. De ruimte is die van het blok zelf, niet die van het venster.',
       },
     },
   },
@@ -544,6 +544,7 @@ export const MoreColumns = meta.story({
   render: () => (
     <>
       {renderMore('21rem', 'meer-smal', 'Alle tegenstanders, smal')}
+      {renderMore('21rem', 'meer-dicht', 'Alle tegenstanders, nog dicht')}
       {renderMore('40rem', 'meer-breed', 'Alle tegenstanders, breed')}
     </>
   ),

@@ -5275,6 +5275,7 @@
     Een eigen prop was het alternatief; die kan een nieuwe knop vergeten.
   - `DataTable.More` heeft de prop `about`: woorden die alleen een schermlezer achter de tekst hoort, zoals "kolommen van Per competitie".
     Zo hebben twee knoppen "Toon meer" op één pagina een eigen naam (2.4.6).
+- **Later:** zie _De pijl op een knop die iets breder maakt wijst opzij_ (30 november 2026): op "Toon meer" van `DataTable.More` wijst de pijl niet omlaag maar opzij.
 
 ## Een uitklapper met cijfers heet "Per …"
 
@@ -5464,3 +5465,15 @@
   We zetten de decimalen niet hoger of kleiner.
 - **Waarom:** verhoogde decimalen lezen slechter en maken cijfers onder elkaar moeilijker te vergelijken.
 - **Alternatieven:** verhoogde decimalen met een komma; als een prijskaartje, onderstreept en zonder komma; beide samen.
+
+## De pijl op een knop die iets breder maakt wijst opzij
+
+- **Datum:** 30 november 2026
+- **Besluit:** op "Toon meer" onder een tabel wijst de pijl naar het einde van de regel, en op "Toon minder" naar het begin (#1805).
+  In een taal van rechts naar links wijst hij dus de andere kant op.
+  Knoppen die rijen of tekst openklappen houden hun pijl omlaag en omhoog.
+- **Waarom:** de tabel wordt breder, niet langer, en een pijl omlaag belooft meer regels.
+- **Alternatieven:** de pijl omlaag houden, zoals bij elke andere knop die openklapt; geen pijl op deze knop.
+- **Keuzes bij het bouwen:**
+  - `Button` heeft de prop `widens`, die `DataTable.More` zet.
+    Dezelfde pijl draait een kwartslag, met dezelfde duur en curve, en `:dir(rtl)` draait hem om.

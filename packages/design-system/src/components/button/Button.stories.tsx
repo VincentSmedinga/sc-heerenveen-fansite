@@ -1,3 +1,5 @@
+import { expect, waitFor } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
@@ -79,6 +81,50 @@ export const Expands = meta.story({
       <Button appearance="soft" aria-expanded type="button">
         Toon minder
       </Button>
+    </div>
+  ),
+})
+
+export const Widens = meta.story({
+  args: { appearance: 'soft', type: 'button' },
+  name: 'Knop die iets breder maakt',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Wordt iets breder in plaats van langer, zoals een tabel met meer kolommen, dan wijst de pijl opzij. Loopt de tekst van rechts naar links, dan wijst hij de andere kant op.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const turnOf = (button: HTMLElement) => {
+      const arrow = button.querySelector('.hf-icon')
+
+      return arrow === null ? '' : getComputedStyle(arrow).transform
+    }
+    const [more, less, rightMore, rightLess] = canvas.getAllByRole('button')
+
+    // A quarter turn against the clock, and one with it.
+    const right = 'matrix(0, -1, 1, 0, 0, 0)'
+    const left = 'matrix(0, 1, -1, 0, 0, 0)'
+
+    await waitFor(() => expect(turnOf(more!)).toBe(right))
+    await waitFor(() => expect(turnOf(less!)).toBe(left))
+    await waitFor(() => expect(turnOf(rightMore!)).toBe(left))
+    await waitFor(() => expect(turnOf(rightLess!)).toBe(right))
+  },
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--hf-space-s)', justifyItems: 'start' }}>
+      {(['ltr', 'rtl'] as const).map((dir) => (
+        <div dir={dir} key={dir} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--hf-space-s)' }}>
+          <Button appearance="soft" aria-expanded={false} type="button" widens>
+            Toon meer
+          </Button>
+          <Button appearance="soft" aria-expanded type="button" widens>
+            Toon minder
+          </Button>
+        </div>
+      ))}
     </div>
   ),
 })
