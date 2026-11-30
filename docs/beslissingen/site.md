@@ -7429,6 +7429,7 @@
 - **Alternatieven:** één kaart Fans met een regel per spel.
 - **Later:** zie _De kaarten in de smalle kolom van een wedstrijdpagina staan in één sectie_ (26 november 2026): op de voorbeschouwing staat de kaart Prognose onder "Onze schutters" en boven "Onderling" en "Nieuws".
   Op de pagina van een wedstrijd staat hij in de sectie "Van de fans en de bron".
+- **Later:** zie _De kaarten van de fans staan op elk scherm direct onder de uitslag_ (30 november 2026): op de pagina van een wedstrijd met verslag staat de kaart Prognose in de rij onder de uitslag, in de sectie "Van de fans".
 
 - **Datum:** 21 november 2026
 - **Besluit:** de cijfers van de kaart Prognose komen uit één lezing per wedstrijd (`matchCrowd`), een minuut gecachet voor elk van de twee standen: voor de aftrap en vanaf de aftrap.
@@ -7441,7 +7442,6 @@
 - **Waarom:** de pagina van een wedstrijd blijft voor elke bezoeker gelijk en vraagt de database weinig; een minuut houdt de cijfers na de uitslag vers.
 - **Alternatieven:** de cijfers bij elk bezoek berekenen (zwaar bij een drukke wedstrijd); vijf minuten cachen (de verdeling staat dan te lang achter de aftrap aan).
 - **Later:** sinds _De ranglijst van de Prognose is er per seizoen en per wedstrijd_ (21 november 2026) staan de plekken in de kaart "Je punten" en staat de kaart "Stand" in de smalle kolom.
-- **Later:** zie _De kaarten van de fans staan op elk scherm direct onder de uitslag_ (30 november 2026): op de pagina van een wedstrijd met verslag staat de kaart Prognose in de rij onder de uitslag.
 
 ## De ranglijst van de Prognose is er per seizoen en per wedstrijd
 
@@ -7584,6 +7584,7 @@
 - **Waarom:** een bezoeker zoekt het spel, en niet het hoofdstuk.
   Een spel dat uit staat of niets te tonen heeft, laat dan geen lege kaart achter.
 - **Alternatieven:** één kaart Fans met drie delen.
+- **Later:** zie _De kaarten van de fans staan op elk scherm direct onder de uitslag_ (30 november 2026): de kaarten staan in de rij onder de uitslag, voor de opstelling, in dezelfde volgorde.
 
 - **Datum:** 22 november 2026
 - **Besluit:** de pagina van een wedstrijd van de oude Fansite (`dataSource` is `oude-fansite`) toont de kaart Uitblinker met de cijfers van toen, vóór de kaart Prognose.
@@ -7603,7 +7604,6 @@
 - **Alternatieven:** alleen de uitblinker tonen, zonder tabel; de cijfers op de kaart van de Prognose zetten.
 - **Later:** sinds _De wedstrijdpagina toont de nieuwe cijfers pas als het venster sluit_ (22 november 2026) heeft ook een nieuwe wedstrijd deze kaart, zonder bronregel, en lezen beide dezelfde tabel en dezelfde tabelweergave.
 - **Later:** zie _De trainer staat als laatste regel in de tabel met gemiddelden_ (22 november 2026): de trainer staat nu als laatste regel in de tabel van de kaart, met de cijfers van toen en dezelfde bronregel.
-- **Later:** zie _De kaarten van de fans staan op elk scherm direct onder de uitslag_ (30 november 2026): de kaarten staan in de rij onder de uitslag, voor de opstelling, in dezelfde volgorde.
 
 ## Een supporter geeft elke speler van de laatste wedstrijd die 30 minuten of langer speelde een cijfer
 
