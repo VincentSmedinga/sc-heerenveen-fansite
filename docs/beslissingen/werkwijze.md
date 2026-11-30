@@ -442,6 +442,7 @@
 - **Later:** sinds 22 november 2026 draait een push naar `main` hem niet als de code al is getoetst door zijn pull request; zie _CI op `main` slaat controles over die de pull request al deed_.
 - **Later:** sinds 30 november 2026 draait hij ook bij een wijziging in `packages/shared/`, en publiceert zo'n wijziging het designsysteem opnieuw.
   Het designsysteem gebruikt sinds #1760 de functie uit dat pakket die een getal schrijft.
+- **Later:** dezelfde dag verviel dat weer, want het designsysteem hangt niet meer van `packages/shared` af (#1779); zie _Het designsysteem hangt van geen pakket van de Fansite af_ in `designsysteem.md`.
 
 ## CI draait in parallelle jobs, met één afsluitende controle
 

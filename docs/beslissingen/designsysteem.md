@@ -5230,6 +5230,15 @@
 - **Waarom:** een kort stuk onder de schaal kost zo geen eigen hoogte, en er staat geen getal onder.
 - **Alternatieven:** de pagina zelf over de grafiek laten tekenen (dan klopt de schaal niet meer vanzelf); de grafiek zelf laten uitrekenen welke getallen onder de lijn vallen (veel meer regels voor één kaart).
 
+## Het designsysteem hangt van geen pakket van de Fansite af
+
+- **Datum:** 30 november 2026
+- **Besluit:** de afhankelijkheid loopt één kant op, van de site, de database en de importer naar het designsysteem (#1779).
+  De functies die een getal opmaken, `formatNumber` en `formatPercent`, staan daarom in het designsysteem.
+  Wie ze buiten het designsysteem gebruikt, haalt ze uit `@fansite/design-system/number`.
+- **Waarom:** het designsysteem is ook zonder de Fansite te gebruiken, en tekst opmaken hoort bij wat het toont.
+- **Alternatieven:** de functies in `packages/shared` (dan hangt het designsysteem van de Fansite af); in de database een eigen regel (dan staat de opmaak op twee plekken).
+
 ## Een knop die openklapt heeft de draaiende pijl achter zijn tekst
 
 - **Datum:** 30 november 2026

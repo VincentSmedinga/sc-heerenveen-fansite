@@ -1,7 +1,6 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
-import { formatNumber } from '@fansite/shared/number'
-
+import { formatNumber } from '../../number'
 import { classNames } from '../classNames'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { signedNumber, type TableColumn, tableColumns, tableLegend } from '../table-columns'

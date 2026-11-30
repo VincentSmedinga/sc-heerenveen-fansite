@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 import { Card, DataTable, Heading, Link, List, Page, Text } from '@fansite/design-system'
-import { formatPercent } from '@fansite/shared/number'
+import { formatPercent } from '@fansite/design-system/number'
 
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'

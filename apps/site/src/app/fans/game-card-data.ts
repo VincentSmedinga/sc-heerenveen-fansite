@@ -1,7 +1,7 @@
 import type { GameStatusAction, KeyFigure } from '@fansite/design-system'
 import type { DataTableRow, MatchProps, TagProps } from '@fansite/design-system'
 
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 import { deadlineText } from '#src/fans/prediction'
 import { mayTakePart } from '#src/fans/take-part'

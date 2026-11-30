@@ -1,7 +1,7 @@
 import type { PublicMatch } from '@fansite/db/queries'
 
 import { Card, DescriptionList, Heading, Match, Text } from '@fansite/design-system'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 import type { CijfersSearch } from './cijfers-search'
 

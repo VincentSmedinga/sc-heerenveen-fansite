@@ -1,6 +1,6 @@
 import { articleLimits } from '@fansite/db/schema'
+import { formatNumber } from '@fansite/design-system/number'
 import { type ArticleDocumentProblem, readArticleDocument } from '@fansite/shared/article-document'
-import { formatNumber } from '@fansite/shared/number'
 
 import { type ArticleErrors, type ArticleValues, suggestSlug } from './article-fields'
 

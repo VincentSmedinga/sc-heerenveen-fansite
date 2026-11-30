@@ -2,7 +2,7 @@ import type { Database } from '@fansite/db/client'
 
 import { coachRatings, matchAppearances, matches, playerRatings, staff } from '@fansite/db/schema'
 import { nameInFront, shownAppearanceName } from '@fansite/db/shown-name'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 import { desc, eq } from 'drizzle-orm'
 
 import type { GameData } from './my-data'

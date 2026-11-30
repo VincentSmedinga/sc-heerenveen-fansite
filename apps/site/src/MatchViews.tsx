@@ -39,7 +39,7 @@ import {
   TopScorersTable,
   WikipediaCredit,
 } from '@fansite/design-system'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 import type { CijfersSearch } from './cijfers-search'
 import type { FlowRow, HomeAwayTally, MatchData } from './matches'

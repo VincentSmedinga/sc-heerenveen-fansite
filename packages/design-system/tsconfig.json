@@ -3,6 +3,5 @@
   "compilerOptions": {
     "types": ["vite/client"]
   },
-  "include": ["src", ".storybook/**/*", "vite.config.ts", "vitest.config.ts", "vitest.setup.ts"],
-  "references": [{ "path": "../shared" }]
+  "include": ["src", ".storybook/**/*", "vite.config.ts", "vitest.config.ts", "vitest.setup.ts"]
 }

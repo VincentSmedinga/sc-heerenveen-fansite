@@ -12,6 +12,7 @@
     ".": "./src/index.ts",
     "./fonts": "./src/fonts.ts",
     "./index.css": "./src/index.css",
+    "./number": "./src/number.ts",
     "./rich-text-editor": "./src/rich-text-editor.ts",
     "./assets/*": "./src/assets/*",
     "./fonts/*": "./src/fonts/*"
@@ -27,7 +28,6 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
-    "@fansite/shared": "workspace:*",
     "@fontsource-variable/atkinson-hyperlegible-next": "5.3.0",
     "@fontsource-variable/truculenta": "5.3.0",
     "@tiptap/core": "3.35.0",

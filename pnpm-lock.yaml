@@ -352,6 +352,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@fansite/design-system':
+        specifier: workspace:*
+        version: link:../design-system
       '@fansite/shared':
         specifier: workspace:*
         version: link:../shared
@@ -377,9 +380,6 @@ importers:
 
   packages/design-system:
     dependencies:
-      '@fansite/shared':
-        specifier: workspace:*
-        version: link:../shared
       '@fontsource-variable/atkinson-hyperlegible-next':
         specifier: 5.3.0
         version: 5.3.0

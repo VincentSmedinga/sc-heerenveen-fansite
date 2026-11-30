@@ -1,6 +1,6 @@
-import { formatNumber } from '@fansite/shared/number'
 import { type ComponentPropsWithoutRef, Fragment, type ReactNode } from 'react'
 
+import { formatNumber } from '../../number'
 import { classNames } from '../classNames'
 import { outcomeOf } from '../outcome'
 import { Text } from '../text/Text'

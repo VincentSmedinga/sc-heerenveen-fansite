@@ -3404,3 +3404,4 @@
   Eén functie schrijft ze: `formatNumber` in `packages/shared`, die de site, het designsysteem en de database gebruiken.
 - **Waarom:** de kerngetallen en de toeschouwers doen dit al, en dezelfde getallen stonden elders op de pagina zonder punt.
 - **Alternatieven:** de punt pas vanaf vijf cijfers (dan verandert wat al een punt heeft); een smalle spatie (minder gebruikelijk in het Nederlands); de functie in het designsysteem (de database zou dan van het designsysteem afhangen).
+- **Later:** sinds 30 november 2026 staat de functie in het designsysteem, en de database haalt haar daar op (#1779); zie _Het designsysteem hangt van geen pakket van de Fansite af_ in `designsysteem.md`.

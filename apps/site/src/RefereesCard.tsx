@@ -1,5 +1,5 @@
 import { Card, DataTable, Heading, tableColumns, tableLegend, Text } from '@fansite/design-system'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 import { DataLine, incompleteMatches } from './DataLine'
 import { refereesCard } from './matchShortcuts'

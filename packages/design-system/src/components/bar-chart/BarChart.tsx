@@ -1,4 +1,3 @@
-import { formatNumber } from '@fansite/shared/number'
 import {
   Children,
   cloneElement,
@@ -10,6 +9,7 @@ import {
 
 import type { ChartTone } from '../chart/tones'
 
+import { formatNumber } from '../../number'
 import { monotonePath, type TrendCurve } from '../chart/trend'
 import { classNames } from '../classNames'
 import { axisLabels } from './axis'

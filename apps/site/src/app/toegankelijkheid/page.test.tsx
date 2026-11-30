@@ -81,6 +81,10 @@ describe('the page Toegankelijkheid', () => {
     expect(html).not.toMatch(/<[ou]l/)
   })
 
+  it('names the one table that does not fit a narrow screen yet', () => {
+    expect(html).toContain('Eén tabel nog niet: Per competitie')
+  })
+
   it('links only to the editors by email', () => {
     expect(links).toEqual([['mailto:fansite@heerenveen.org', 'fansite@heerenveen.org']])
     expect(html).toContain('We pakken een melding zo snel mogelijk op.')
@@ -94,7 +98,7 @@ describe('the page Toegankelijkheid', () => {
   })
 
   it('shows the date of the statement in a time element with the full date', () => {
-    expect(html).toContain('<time dateTime="2026-10-24">24 oktober 2026</time>')
+    expect(html).toContain('<time dateTime="2026-11-30">30 november 2026</time>')
   })
 
   it('writes the club as sc Heerenveen', () => {

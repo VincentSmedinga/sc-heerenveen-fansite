@@ -1,6 +1,6 @@
 import type { KeyFigure } from '@fansite/design-system'
 
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 import type { PlayerPage } from './player-page'
 import type { PlayerSeason } from './player-seasons'

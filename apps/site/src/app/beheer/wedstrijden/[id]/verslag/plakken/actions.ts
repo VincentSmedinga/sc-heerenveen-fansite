@@ -1,6 +1,6 @@
 'use server'
 
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 import { redirect } from 'next/navigation'
 
 import { matchesPath } from '#src/app/beheer/wedstrijden/paths'

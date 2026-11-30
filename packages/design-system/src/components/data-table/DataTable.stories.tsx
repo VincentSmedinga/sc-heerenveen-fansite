@@ -1,9 +1,9 @@
-import { formatNumber } from '@fansite/shared/number'
 import { expect, userEvent, within } from 'storybook/test'
 
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
+import { formatNumber } from '../../number'
 import { Bar, BarPlace } from '../bar/Bar'
 import { Card } from '../card/Card'
 import { Heading } from '../heading/Heading'

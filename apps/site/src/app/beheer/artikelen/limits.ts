@@ -1,5 +1,5 @@
 import { articleLimits } from '@fansite/db/schema'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 import { bodyMaxLength } from '#src/beheer/article-form'
 

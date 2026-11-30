@@ -1,5 +1,5 @@
 import { Text } from '@fansite/design-system'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 
 /**
  * What limits the data of a card, as one short line at the end of the card, after the content

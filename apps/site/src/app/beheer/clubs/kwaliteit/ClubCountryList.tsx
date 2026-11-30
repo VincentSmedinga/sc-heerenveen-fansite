@@ -1,7 +1,7 @@
 'use client'
 
 import { Button, Card, ErrorSummary, Field, Form, Heading, Link, Select, Text } from '@fansite/design-system'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 import { type CSSProperties, useActionState, useEffect, useRef, useState } from 'react'
 
 import type { CountryChoice } from '#src/beheer/countries'

@@ -4,7 +4,7 @@ import { startOf } from '@fansite/db/rating-window'
 import { matches, matchPlayerRatings, oldSeasonRatings, players } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { nameInFront, shownPlayerName } from '@fansite/db/shown-name'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 import { sql } from 'drizzle-orm'
 
 import { cacheFor } from '#src/cache'

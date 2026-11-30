@@ -1,7 +1,7 @@
 import type { PublicMatch } from '@fansite/db/queries'
 
 import { BarList, Card, Heading, Link, PlayerName, Strong, Text, type TopScorersTableRow } from '@fansite/design-system'
-import { formatNumber } from '@fansite/shared/number'
+import { formatNumber } from '@fansite/design-system/number'
 import { Fragment } from 'react'
 
 import { cleanSheetsOf, scorersByPlace, topScorersOf } from './matches'
