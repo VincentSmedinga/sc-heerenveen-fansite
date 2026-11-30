@@ -205,8 +205,8 @@ export function formatMatchReport(report: MatchReport): string {
     case 'imported':
       return [
         `${head}: ${report.matches.added} new, ${report.matches.updated} updated, ${report.matches.unchanged} unchanged, ${report.matches.removed} removed${report.matches.held === 0 ? '' : `, ${report.matches.held} held`}; ${report.standings === 0 ? 'the pages of this season have no table' : `table of ${report.standings} clubs for ${report.validOn}`}`,
-        // A season without a table (2008/09 and 2009/10 here) has no results of every club
-        // either; 2007/08 has them without a table, which another command reads.
+        // A season without a table (1992/93, 2008/09 and 2009/10 here) has no results of
+        // every club either; 2007/08 has them without a table, which another command reads.
         ...(report.standings === 0 && Object.values(report.results).every((count) => count === 0)
           ? []
           : [

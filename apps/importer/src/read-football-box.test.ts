@@ -82,7 +82,7 @@ describe('the pages with football box blocks', () => {
     expect(footballBoxPages(season)).toEqual([])
   })
 
-  it('reads 101 matches from the eight pages of blocks and the table of 2008/09, each with a result', () => {
+  it('reads 101 matches from the seven pages of blocks and the table of 2008/09, each with a result', () => {
     // The two pages with tables per round have a reader of their own (`read-round-tables.ts`).
     const matches = footballBoxTitles
       .filter((title) => pageOf(title).format === undefined)

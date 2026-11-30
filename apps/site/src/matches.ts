@@ -1274,10 +1274,9 @@ export function resultsOfSeason(results: PublicMatch[], season: string, now: Dat
  * divisie in the two seasons sc Heerenveen played there), the cup, the Johan Cruijff Schaal,
  * the competitions of Europe of the old matches from the biggest to the summer tournament, the
  * nacompetitie, the play-offs of the UEFA Cup and of the Champions League, and then the
- * competitions that were
- * there before, in the order they had: the play-offs of the Conference League, the Europa
- * League and its play-offs. A season has hardly more than one competition of Europe, so the
- * order among them hardly matters.
+ * competitions that were there before, in the order they had: the play-offs of the
+ * Conference League, the Europa League and its play-offs. A season has hardly more than one
+ * competition of Europe, so the order among them hardly matters.
  */
 export const resultsCardOrder: readonly Competition[] = [
   'Eredivisie',
