@@ -32,6 +32,8 @@ export type SortableDataTableProps =
 
 type SortableDataTableBase = Omit<ComponentPropsWithoutRef<'table'>, 'children'> & {
   caption: string
+  /** The name of the block that scrolls (see `TableContainer`). */
+  label?: string | undefined
   /** For each column whether it can sort, as `DataTable` worked it out on the server. */
   sortableColumns: readonly boolean[]
 }
@@ -59,6 +61,7 @@ export const SortableDataTable = ({
   caption,
   className,
   columns,
+  label: blockLabel,
   rows,
   sortableColumns,
   ...props
@@ -171,7 +174,7 @@ export const SortableDataTable = ({
 
   // The message for screen readers stays next to the table, inside its block.
   return (
-    <TableContainer fold={text && needsFoldContainer(columns as readonly DataTableTextColumn[])}>
+    <TableContainer fold={text && needsFoldContainer(columns as readonly DataTableTextColumn[])} label={blockLabel}>
       {table}
       {scripted && (
         <div className="hf-visually-hidden" role="status">

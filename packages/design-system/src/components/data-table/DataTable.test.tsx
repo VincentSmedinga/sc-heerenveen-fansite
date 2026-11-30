@@ -175,7 +175,7 @@ describe('DataTable', () => {
     expect(header.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(1)
     expect(header.querySelector('.hf-data-table-long')?.textContent).toBe('gespeeld')
     expect(screen.getByRole('columnheader', { name: 'gespeeld' })).toBeTruthy()
-    expect(screen.getByRole('table').parentElement?.className).toBe('hf-data-table-fold')
+    expect(screen.getByRole('table').parentElement?.className).toBe('hf-data-table-fold hf-table-scroll')
   })
 
   it('shows the text of a column and gives a screen reader its name, with no abbreviation', () => {
@@ -350,7 +350,7 @@ describe('DataTable with text', () => {
     it('puts the table in a container, so the room of the table decides', () => {
       render(<DataTable {...foldProps} />)
 
-      expect(screen.getByRole('table').parentElement?.className).toBe('hf-data-table-fold')
+      expect(screen.getByRole('table').parentElement?.className).toBe('hf-data-table-fold hf-table-scroll')
       expect(screen.getByRole('table').className).toBe('hf-data-table hf-data-table-text')
     })
 
@@ -447,7 +447,7 @@ describe('DataTable with short signs', () => {
   })
 
   it('puts the table in a container, so the header can follow its width', () => {
-    expect(html()).toMatch(/^<div class="hf-data-table-fold"><table/)
+    expect(html()).toMatch(/^<div class="hf-data-table-fold hf-table-scroll"[^>]*><table/)
   })
 
   it('makes a mark a link named by the sign and its description, and leaves a complete cell empty', () => {

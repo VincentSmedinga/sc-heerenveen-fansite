@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -13,12 +13,6 @@ describe('the columns of figures', () => {
   it('are as wide as their figures: room for two digits, the smallest width, one line', () => {
     expect(table).toMatch(
       /:is\(th, td\)\.hf-numeric \{[^}]*box-sizing: content-box;[^}]*inline-size: 1%;[^}]*min-inline-size: 2ch;[^}]*white-space: nowrap;/u,
-    )
-  })
-
-  it('give up half of their padding in a table narrower than 24rem, before any of their content', () => {
-    expect(table).toMatch(
-      /@container hf-table \(inline-size < 24rem\) \{\s*:is\(th, td\)\.hf-numeric \{\s*padding-inline: var\(--hf-space-xs\);/u,
     )
   })
 
@@ -38,16 +32,42 @@ describe('the tables', () => {
     expect(read('components/data-table/data-table.css')).not.toMatch(/@media[^{]*width/u)
     expect(read('components/player-figures-table/player-figures.css')).not.toMatch(/@media[^{]*width/u)
   })
+})
 
-  it('give a sortable table less room in a table narrower than 24rem, and the same room above it', () => {
-    expect(read('components/data-table/data-table.css')).toMatch(
-      /@container hf-table \(inline-size >= 24rem\) \{\s*\.hf-data-table-sortable :is\(th, td\)\.hf-numeric \{\s*padding-inline: var\(--hf-space-xs\);/u,
-    )
+describe('the room between the columns of figures', () => {
+  const styles = readdirSync(join(import.meta.dirname, '..'), { recursive: true })
+    .map(String)
+    .filter((file) => file.endsWith('.css'))
+
+  /** The rules of a file that set the space at the sides of a cell of a table. */
+  const rulesOf = (file: string) =>
+    [...read(file).matchAll(/([^{}]+)\{([^{}]*)\}/gu)]
+      .map(([, selector = '', body = '']) => ({ body, selector: selector.trim() }))
+      .filter(({ selector }) => /\b(?:th|td)\b|\.hf-numeric/u.test(selector))
+      .flatMap(({ body, selector }) =>
+        [...body.matchAll(/padding(?:-inline(?:-start|-end)?)?: ([^;]+);/gu)].map(
+          ([declaration]) => `${file}: ${selector.replaceAll(/\s+/gu, ' ')} { ${declaration} }`,
+        ),
+      )
+
+  it('is --hf-space-s beside every cell, as base/table.css sets it, on every width', () => {
+    expect(read('base/table.css')).toMatch(/th,\s*td \{[^}]*padding-inline: var\(--hf-space-s\);/u)
   })
 
-  it('give the figures of the players more room in a place of 24rem, by the container of the place', () => {
-    expect(read('components/player-figures-table/player-figures.css')).toMatch(
-      /@container hf-bar-place \(inline-size >= 24rem\) \{\s*th\.hf-numeric,/u,
+  it('is made smaller by no rule, but in a DataTable.Group and in a column of signs', () => {
+    const tighter = styles
+      .flatMap(rulesOf)
+      .filter((rule) => /space-xs|padding-inline(?:-start|-end)?: 0\b/u.test(rule))
+      .filter((rule) => !/hf-data-table-group|& :is\(th, td\)|hf-data-table-mark/u.test(rule))
+      // The table of a shoot-out holds names; its column of figures has the room of one.
+      .filter((rule) => !rule.startsWith('components/match-penalty-series/'))
+
+    expect(tighter).toEqual([])
+  })
+
+  it('is --hf-space-s beside the standing of a shoot-out too', () => {
+    expect(read('components/match-penalty-series/match-penalty-series.css')).toMatch(
+      /td\.hf-match-penalty-standing,\s*thead th:last-child \{\s*padding-inline: var\(--hf-space-s\);/u,
     )
   })
 })

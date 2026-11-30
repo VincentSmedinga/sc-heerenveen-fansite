@@ -574,17 +574,23 @@ export function AttendanceCard({
         </Text>
       )}
       <Disclosure summary="Per thuiswedstrijd">
-        <DataTable
-          caption="Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen dit seizoen"
-          // The matches sort on their day, not on the words of the row.
-          columns={[{ date: true, name: 'Wedstrijd' }, ...(competition === 'all' ? ['Competitie'] : []), 'Aantal']}
-          rows={slots.map((slot) => ({
-            cells: [...(competition === 'all' ? [slot.match.competition] : []), cell(slot)],
-            header: `${formatTableDay(slot.match.matchDate)}, ${slot.match.opponent}`,
-            // The days sort by the date, not by the words of the day.
-            sortHeader: slot.match.matchDate,
-          }))}
-        />
+        <DataTable.More about="kolommen van Toeschouwers">
+          <DataTable
+            caption="Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen dit seizoen"
+            // The matches sort on their day, not on the words of the row.
+            columns={[
+              { date: true, name: 'Wedstrijd' },
+              ...(competition === 'all' ? [{ more: true, name: 'Competitie' }] : []),
+              'Aantal',
+            ]}
+            rows={slots.map((slot) => ({
+              cells: [...(competition === 'all' ? [slot.match.competition] : []), cell(slot)],
+              header: `${formatTableDay(slot.match.matchDate)}, ${slot.match.opponent}`,
+              // The days sort by the date, not by the words of the day.
+              sortHeader: slot.match.matchDate,
+            }))}
+          />
+        </DataTable.More>
       </Disclosure>
       <BasedOn known={known} played={played} />
     </>,

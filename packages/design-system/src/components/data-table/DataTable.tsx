@@ -1,5 +1,6 @@
 import {
   Children,
+  cloneElement,
   type ComponentPropsWithoutRef,
   type CSSProperties,
   isValidElement,
@@ -138,9 +139,12 @@ const DataTableWithoutLegend = ({
   className,
   columns,
   rows,
+  scrolls = true,
   sortable = true,
   ...props
-}: DataTableProps) => {
+}: DataTableProps & { scrolls?: boolean }) => {
+  const label = scrolls ? caption : undefined
+
   if (sortable) {
     const clash = (rows as readonly DataTableRow[]).some(
       (row) => row.position !== undefined || row.total === true || row.gap === true,
@@ -169,6 +173,7 @@ const DataTableWithoutLegend = ({
           caption={caption}
           className={className}
           columns={textColumns}
+          label={label}
           rows={textRows}
           sortableColumns={sortableColumns}
         />
@@ -193,7 +198,11 @@ const DataTableWithoutLegend = ({
 
     // The room of the table itself decides when a column folds, or a header is short, so it
     // needs a container.
-    return <TableContainer fold={needsFoldContainer(textColumns)}>{table}</TableContainer>
+    return (
+      <TableContainer fold={needsFoldContainer(textColumns)} label={label}>
+        {table}
+      </TableContainer>
+    )
   }
 
   const all = (columns as readonly (DataTableColumn | string)[]).map(columnOf)
@@ -211,6 +220,7 @@ const DataTableWithoutLegend = ({
         caption={caption}
         className={className}
         columns={all}
+        label={label}
         rows={numberRows}
         sortableColumns={sortableColumns}
       />
@@ -218,7 +228,7 @@ const DataTableWithoutLegend = ({
   }
 
   return (
-    <TableContainer>
+    <TableContainer label={label}>
       <table {...props} className={classNames('hf-data-table', className)}>
         <caption className="hf-visually-hidden">{caption}</caption>
         <thead>
@@ -292,7 +302,10 @@ const Group = ({
       className={classNames('hf-data-table-group', rowLength !== undefined && 'hf-data-table-group-fit', className)}
       style={rowLength === undefined ? style : ({ '--hf-data-table-group-row': rowLength, ...style } as CSSProperties)}
     >
-      {children}
+      {Children.map(children, (child) =>
+        // The tables of a group fit by design, so they don't scroll in a block of their own.
+        isValidElement(child) && child.type === DataTable ? cloneElement(child, { scrolls: false } as object) : child,
+      )}
     </div>
   )
 }

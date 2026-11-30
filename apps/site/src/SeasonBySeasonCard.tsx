@@ -1,7 +1,17 @@
 import type { StandingsCompetition } from '@fansite/db/schema'
 import type { CSSProperties } from 'react'
 
-import { BarChart, Card, DataTable, Heading, ShowAll, tableColumns, tableLegend, Text } from '@fansite/design-system'
+import {
+  BarChart,
+  Card,
+  DataTable,
+  type DataTableCell,
+  Heading,
+  ShowAll,
+  tableColumns,
+  tableLegend,
+  Text,
+} from '@fansite/design-system'
 
 import type { CompetitionChoice } from './competition'
 import type { FinalPlace } from './matches'
@@ -58,6 +68,14 @@ const seasonsText = (seasons: readonly string[]) =>
   seasons.length < 2 ? (seasons[0] ?? '') : `${seasons.slice(0, -1).join(', ')} en ${seasons.at(-1)}`
 
 /** A place as a table says it: `3`, or `3 (Eerste divisie)` outside the Eredivisie. */
+export const placeCell = (position: number, competition: StandingsCompetition): DataTableCell => ({
+  sortValue: position,
+  // "(Eerste divisie)" may stand on a second line, as a whole.
+  text: placeInLeague(position, competition).replace('Eerste divisie', 'Eerste\u00a0divisie'),
+  wraps: true,
+})
+
+/** A place as a sentence or a table says it: `3`, or `3 (Eerste divisie)`. */
 export const placeInLeague = (position: number, competition: StandingsCompetition) =>
   competition === 'Eredivisie' ? String(position) : `${position} (${competition})`
 
@@ -78,7 +96,12 @@ const shortSeason = (season: string) => season.slice(2)
 /** How many of the latest seasons the table shows before the button. */
 const shownSeasons = 5
 
-const figureColumns = [tableColumns.won, tableColumns.drawn, tableColumns.lost, tableColumns.goals] as const
+const figureColumns = [
+  { ...tableColumns.won, more: true },
+  { ...tableColumns.drawn, more: true },
+  { ...tableColumns.lost, more: true },
+  tableColumns.goals,
+] as const
 const columns = ['Seizoen', 'Plek', ...figureColumns] as const
 const legend = tableLegend([...figureColumns.slice(0, 3), { ...tableColumns.goals, note: 'voor–tegen' }])
 
@@ -128,11 +151,19 @@ export function SeasonBySeasonCard({
 
     return {
       cells: [
-        place === undefined ? '–' : placeInLeague(place.position, place.competition),
+        place === undefined ? '–' : placeCell(place.position, place.competition),
         ...(tally === undefined
           ? ['–', '–', '–', '–']
           : [tally.won, tally.drawn, tally.lost, `${tally.goalsFor}–${tally.goalsAgainst}`]),
       ],
+      display: (
+        <>
+          <Text as="span" className="hf-data-table-whole">
+            {season}
+          </Text>
+          {season === current ? ' (nu)' : null}
+        </>
+      ),
       header: season === current ? `${season} (nu)` : season,
       href: seasonAddress(matchesPath, season, current),
       ...(place === undefined ? { note: 'geen stand' } : {}),
@@ -171,16 +202,18 @@ export function SeasonBySeasonCard({
           <BarChart.Trend apart={apart} labels={labels} values={values} />
         </BarChart>
       )}
-      <ShowAll moreLabel={`Toon alle ${seasons.length} seizoenen`} shown={shownSeasons} total={seasons.length}>
-        <DataTable
-          caption={caption('De seizoenen')}
-          columns={columns}
-          legend={legend}
-          rows={seasons.map(rowOf)}
-          // The seasons stand in their order, the newest first.
-          sortable={false}
-        />
-      </ShowAll>
+      <DataTable.More about={`kolommen van ${seasonBySeasonCard.name}`}>
+        <ShowAll moreLabel={`Toon alle ${seasons.length} seizoenen`} shown={shownSeasons} total={seasons.length}>
+          <DataTable
+            caption={caption('De seizoenen')}
+            columns={columns}
+            legend={legend}
+            rows={seasons.map(rowOf)}
+            // The seasons stand in their order, the newest first.
+            sortable={false}
+          />
+        </ShowAll>
+      </DataTable.More>
       {deductions.map(({ points, season }) => (
         <Text
           appearance="meta"

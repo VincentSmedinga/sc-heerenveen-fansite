@@ -77,6 +77,12 @@
     th:first-child {
       inline-size: 1.5rem;
     }
+
+    /* The standing is a column of figures: it has the room of one, beside its header too. */
+    td.hf-match-penalty-standing,
+    thead th:last-child {
+      padding-inline: var(--hf-space-s);
+    }
   }
 
   .hf-match-penalty-standing {

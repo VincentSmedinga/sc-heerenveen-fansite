@@ -5,6 +5,7 @@ import { classNames } from '../classNames'
 import { PlayerName } from '../player-name/PlayerName'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { tableColumns, tableLegend } from '../table-columns'
+import { TableScroll } from '../table-scroll/TableScroll'
 
 export type PlayerFiguresRow = {
   /** The assists: the goals he gave. */
@@ -49,13 +50,13 @@ export type PlayerFiguresTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'chi
 /** The columns of the figures, in the order they are shown. */
 const columns = [
   { column: tableColumns.minutes, id: 'minutes' },
-  { column: tableColumns.started, id: 'started' },
-  { column: tableColumns.substitutedOff, id: 'substitutedOff' },
-  { column: tableColumns.substituted, id: 'substituted' },
+  { column: { ...tableColumns.started, more: true }, id: 'started' },
+  { column: { ...tableColumns.substitutedOff, more: true }, id: 'substitutedOff' },
+  { column: { ...tableColumns.substituted, more: true }, id: 'substituted' },
   { column: tableColumns.goals, id: 'goals' },
   { column: tableColumns.assists, id: 'assists' },
-  { column: tableColumns.yellow, id: 'yellow' },
-  { column: tableColumns.red, id: 'red' },
+  { column: { ...tableColumns.yellow, more: true }, id: 'yellow' },
+  { column: { ...tableColumns.red, more: true }, id: 'red' },
 ] as const
 
 /**
@@ -68,38 +69,48 @@ const columns = [
  * minutes come first and are bold, because the page orders the list by them: they are the key
  * figure of the table. Under the table stand the icons with their words, and that a
  * yellow-red card counts as a yellow and a red card.
- * The table has no bars: it is for looking a player up, and its columns keep close together so
- * it fits a phone. player-figures.css gives the look.
+ * The table has no bars: it is for looking a player up. Put it in `DataTable.More`: where it
+ * has little room, the line-ups, the substitutions and the cards then wait behind the button.
+ * player-figures.css gives the look.
  */
 export const PlayerFiguresTable = ({ caption, className, rows, ...props }: PlayerFiguresTableProps) => (
   <div {...props} className={classNames('hf-player-figures hf-bar-place', className)}>
-    <table className="hf-bar-table">
-      <caption className="hf-visually-hidden">{caption}</caption>
-      <thead>
-        <tr>
-          <th scope="col">Speler</th>
-          {columns.map(({ column, id }) => (
-            <th className="hf-numeric" key={id} scope="col">
-              <TableColumnHead icon={column.icon} name={column.name} />
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.id}>
-            <th scope="row">
-              <PlayerName givenName={row.givenName} href={row.href} surname={row.surname} />
-            </th>
-            {columns.map(({ id }) => (
-              <td className={classNames('hf-numeric', id === 'minutes' && 'hf-key')} key={id}>
-                {formatNumber(row[id])}
-              </td>
+    <TableScroll className="hf-table-block" label={caption}>
+      <table className="hf-bar-table">
+        <caption className="hf-visually-hidden">{caption}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Speler</th>
+            {columns.map(({ column, id }) => (
+              <th className={classNames('hf-numeric', 'more' in column && 'hf-more-column')} key={id} scope="col">
+                <TableColumnHead icon={column.icon} name={column.name} />
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.id}>
+              <th scope="row">
+                <PlayerName givenName={row.givenName} href={row.href} surname={row.surname} />
+              </th>
+              {columns.map(({ column, id }) => (
+                <td
+                  className={classNames(
+                    'hf-numeric',
+                    id === 'minutes' && 'hf-key',
+                    'more' in column && 'hf-more-column',
+                  )}
+                  key={id}
+                >
+                  {formatNumber(row[id])}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </TableScroll>
     <p className="hf-meta hf-bar-legend">
       {tableLegend(columns.map(({ column }) => column))}. Een geel-rode kaart telt als een gele en een rode.
     </p>

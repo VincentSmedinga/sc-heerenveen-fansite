@@ -18,7 +18,8 @@ const fieldColumns: readonly FigureId[] = ['played', 'started', 'minutes', 'goal
  * The columns that go behind the button "Toon meer" on a phone, where seven do not fit (#1624):
  * the cards, and for a goalkeeper only the red ones, so that he keeps five columns of figures.
  */
-const moreColumns = (goalkeeper: boolean): readonly FigureId[] => (goalkeeper ? ['red'] : ['yellow', 'red'])
+const moreColumns = (goalkeeper: boolean): readonly FigureId[] =>
+  goalkeeper ? ['started', 'red'] : ['started', 'yellow', 'red']
 
 /** The id of the card, for the heading that names it. */
 export const playerSeasonsCardId = 'per-seizoen'
