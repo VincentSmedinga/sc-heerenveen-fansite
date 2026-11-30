@@ -5443,6 +5443,8 @@
   - **Het dak** van het huis blijft ook gevuld een lijn, zodat de overstek zichtbaar blijft.
   - **De lijnen** van `home` en `away` zijn 1,2 dik, zoals die van het veld, behalve de wielen van de bus: 1,8, zodat ze als wielen lezen.
   - **In de rijkoppen** staat het pictogram voor het woord (`icon` van `RecordTable`), en een rij zonder pictogram, zoals Totaal, houdt de plek leeg.
+  - **Weinig plek:** past het pictogram in een keuze niet naast het woord, zoals bij letters van 200% op een telefoon, dan staat het erboven.
+    Zo blijft het woord binnen zijn keuze; elders staat een pictogram nooit alleen op een regel.
 - **Waarom:** je herkent ze meteen, en de smalle koppen geven op een telefoon meer ruimte.
 - **Alternatieven:** alleen woorden houden; de pictogrammen ook in filters, formulieren en zinnen.
 

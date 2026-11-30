@@ -227,5 +227,14 @@
     &:has(> .hf-icon-head)::after {
       padding-inline-start: 1.375em;
     }
+
+    /*
+     * Elsewhere an icon never stands alone on a line. Here an option that is too narrow for
+     * both, as with large letters on a phone, puts the icon above its word, so the word
+     * stays inside the option. An option with room keeps them side by side.
+     */
+    > .hf-icon-head {
+      white-space: normal;
+    }
   }
 }
