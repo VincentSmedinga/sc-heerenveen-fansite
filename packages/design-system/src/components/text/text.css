@@ -35,6 +35,8 @@
    * The intro paragraph is `<p class="hf-intro"><b>…</b></p>`. The `b` is there for the page without CSS: the browser
    * shows it bold, so the intro stands out from the other paragraphs. With this stylesheet the size does that, and the
    * `b` takes the weight of the paragraph. This sits in a later layer than the rule for `b` in hf.base, so it wins there.
+   * The intro is a short text of a few lines under the title of the page, so its lines are
+   * about as long as each other.
    */
   .hf-intro {
     font-family: var(--hf-font-family-text);
@@ -44,21 +46,11 @@
     letter-spacing: normal;
     line-height: var(--hf-intro-line-height);
     text-transform: none;
+    text-wrap: balance;
   }
 
   .hf-intro > b {
     font-weight: inherit;
-  }
-
-  /*
-   * The intro is a short text of a few lines under the title of the page, so its lines are about
-   * as long as each other. Not Baseline widely available yet. Without it, it wraps as a
-   * paragraph does.
-   */
-  @supports (text-wrap: balance) {
-    .hf-intro {
-      text-wrap: balance;
-    }
   }
 
   .hf-meta {

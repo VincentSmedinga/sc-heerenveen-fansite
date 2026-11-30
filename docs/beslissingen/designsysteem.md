@@ -1796,6 +1796,7 @@
 - **Later:** zie _De keuzes van de schakelaar zijn zo breed als hun tekst_ (16 november 2026): de keuzes zijn niet meer even breed en de knop volgt niet meer uit het aantal keuzes en de plaats van de gekozen keuze.
   De component meet de gekozen keuze en zet de plaats en de breedte van de knop op de groep (`--hf-segmented-x` en `--hf-segmented-width`); zonder script tekent de gekozen keuze de knop zelf.
   De custom properties voor het aantal en de plaats, en het attribuut `data-empty`, zijn weg.
+- **Later:** sinds 30 november 2026 is er geen uitzondering voor `light-dark()` meer, ook niet in `colour.css`, want het is 'widely available' (zie _Functies die nog niet zover zijn: `@supports`, of een tijdelijke uitzondering_ in `werkruimte.md`).
 
 ## De vier vlakken van een kaart hebben een betekenis, en elke kaart volgt de eerste regel die past
 

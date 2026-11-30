@@ -183,7 +183,7 @@ describe('the text in the footer in page.css', () => {
   })
 
   it('balances the rows of links, in a list of inline blocks because a flex row cannot be balanced', () => {
-    const list = footer.match(/@supports \(text-wrap: balance\) \{(.*?\n {4}\})\n/s)?.[1] ?? ''
+    const list = footer.match(/\n {4}\.hf-navigation-list \{(.*?)\n {4}\}\n/s)?.[1] ?? ''
 
     expect(list).toContain('display: block;')
     expect(list).toContain('text-wrap: balance;')

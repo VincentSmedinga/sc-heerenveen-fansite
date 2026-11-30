@@ -9,18 +9,12 @@
   :is(h1, h2, h3, h4, h5, h6) {
     color: var(--hf-colour-text-heading);
     margin-block: 0;
+    text-wrap: balance;
   }
 
   /* Heading 6 is a fallback, like heading 5 in the typography layer: heading 4 in the colour of secondary text. */
   h6 {
     color: var(--hf-colour-text-secondary);
-  }
-
-  /* Not Baseline widely available yet. Without it, a heading wraps as a paragraph does. */
-  @supports (text-wrap: balance) {
-    :is(h1, h2, h3, h4, h5, h6) {
-      text-wrap: balance;
-    }
   }
 }
 
@@ -95,6 +89,11 @@
     font-weight: var(--hf-name-font-weight);
   }
 
+  /*
+   * A headline of the news and a title of a discussion are not headings, but they break over
+   * more lines as a heading does, so they get the same balance. It is set once here and not in
+   * each component.
+   */
   .hf-headline {
     font-family: var(--hf-font-family-text);
     font-size: var(--hf-headline-font-size);
@@ -103,18 +102,7 @@
     letter-spacing: normal;
     line-height: var(--hf-headline-line-height);
     text-transform: none;
-  }
-
-  /*
-   * A headline of the news and a title of a discussion are not headings, but they break over
-   * more lines as a heading does, so they get the same balance. It is set once here and not in
-   * each component. Not Baseline widely available yet. Without it, they wrap as a paragraph
-   * does.
-   */
-  @supports (text-wrap: balance) {
-    .hf-headline {
-      text-wrap: balance;
-    }
+    text-wrap: balance;
   }
 }
 
