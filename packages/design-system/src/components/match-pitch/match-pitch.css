@@ -72,7 +72,7 @@
   .hf-match-pitch-field {
     --hf-pitch-dot: 2.25rem;
 
-    /* From the halfway line to the discs of our attack: 6% of the length of an upright pitch. */
+    /* From the halfway line to the discs of our attack: 6% of the upright pitch's length. */
     --hf-pitch-halfway-room: 13.2cqw;
 
     background: repeating-linear-gradient(
@@ -208,7 +208,7 @@
        * our attack: only what passes that room makes their grid higher.
        */
       > .hf-match-pitch-team-theirs > .hf-match-pitch-attack {
-        /* stylelint-disable-next-line declaration-property-value-allowed-list -- overlaps our half */
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- overlaps */
         margin-block-end: calc(var(--hf-pitch-dot) / 2 - var(--hf-pitch-halfway-room));
       }
     }
