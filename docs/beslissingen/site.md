@@ -3933,6 +3933,8 @@
   In `hosting-en-data.md` staan "live-updates om de paar seconden" als reden om naar een VPS te gaan; elke minuut valt daarbuiten.
   We halen de pagina zelf op en gebruiken niet `router.refresh`: als dat verzoek mislukt, laadt Next.js de pagina opnieuw, en zonder verbinding is dat een foutpagina van de browser midden in de wedstrijd.
 - **Alternatieven:** alleen een knop "Ververs nu" (geen extra belasting, maar de bezoeker moet tikken); elke 20 seconden (ruim drie keer zoveel verzoeken); `router.refresh` (zie hierboven).
+- **Later:** zie _Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom_ (30 november 2026): de cel van Opstelling en de cel van Verloop zijn nu zelf delen met `data-live-region`.
+  Alleen de kaart met de uitslag staat nog in `Contents`.
 
 ## De bezoeker kan het verversen uitzetten en ziet wanneer de pagina voor het laatst is bijgewerkt
 
