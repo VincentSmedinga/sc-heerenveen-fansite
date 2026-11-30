@@ -28,6 +28,10 @@ const meta = preview.meta({
       description: 'Wat de knop doet. Verplicht.',
       options: buttonTypes,
     },
+    widens: {
+      control: 'boolean',
+      description: 'Voor een knop die openklapt en de inhoud breder maakt: de pijl wijst opzij.',
+    },
   },
   component: Button,
   parameters: {
