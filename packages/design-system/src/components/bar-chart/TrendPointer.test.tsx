@@ -46,6 +46,43 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+describe('BarChart.Trend with a stretch under the ground', () => {
+  const under = () =>
+    render(
+      <BarChart bars={bars} max={4}>
+        <BarChart.Trend
+          apart={[null, -1, -2, null, null, null]}
+          labels={['een', 'twee', 'drie', 'vier', 'vijf', 'zes']}
+          values={[4, null, null, 4, 3, 2]}
+        />
+      </BarChart>,
+    )
+
+  it('lets the layer for the pointer reach as far under the ground as the line', () => {
+    const { container } = under()
+
+    expect(layerOf(container).style.getPropertyValue('--hf-bar-chart-under')).toBe('50')
+  })
+
+  it('shows the label of a place under the ground, with its dot at that depth', () => {
+    const { container } = under()
+
+    // The third place, from 100 to 150 of 300.
+    fireEvent.pointerMove(layerOf(container), { ...mouse, clientX: 125, clientY: 80 })
+
+    expect(tooltipOf(container)!.textContent).toBe('drie')
+    const dots = container.querySelectorAll<HTMLElement>('.hf-bar-chart-trend-dot')
+
+    expect(dots[dots.length - 1]!.style.getPropertyValue('--hf-bar-chart-at')).toBe('-50')
+  })
+
+  it('leaves the layer on the plot for a line that stays above the ground', () => {
+    const { container } = chart({ labels })
+
+    expect(layerOf(container).getAttribute('style')).toBeNull()
+  })
+})
+
 describe('BarChart.Trend with labels', () => {
   it('shows a label with a heavier part, in a strong element', () => {
     const { container } = chart({

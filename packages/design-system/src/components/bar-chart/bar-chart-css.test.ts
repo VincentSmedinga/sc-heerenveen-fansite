@@ -99,6 +99,24 @@ describe('bar-chart.css', () => {
     expect(declarationsOf('.hf-bar-chart-number')).toMatch(/padding-block-start: var\(--hf-space-xs\)/u)
   })
 
+  it('starts the first number after a stretch under the ground at its stroke', () => {
+    expect(declarationsOf('.hf-bar-chart-number-start')).toMatch(/transform: none/u)
+    expect(declarationsOf('.hf-bar-chart-number-start::before')).toMatch(/inset-inline-start: 0/u)
+  })
+
+  it('takes the layer for the pointer as far under the ground as the line goes', () => {
+    expect(declarationsOf('.hf-bar-chart-pointer')).toMatch(
+      /inset-block-end: calc\(var\(--hf-bar-chart-under, 0\) \* -1%\)/u,
+    )
+  })
+
+  it('puts the layer for the pointer above the row of numbers, within the chart', () => {
+    // The row of numbers comes later in the page, so without this it covers the layer where the
+    // line goes under the ground.
+    expect(declarationsOf('.hf-bar-chart-pointer')).toMatch(/z-index: 1;/u)
+    expect(declarationsOf('.hf-bar-chart-frame')).toMatch(/isolation: isolate;/u)
+  })
+
   it('shows the strokes in a system colour in forced colours, where a background colour is replaced', () => {
     expect(css).toMatch(
       /@media \(forced-colors: active\)[\s\S]*\.hf-bar-chart-number::before \{\s*background-color: CanvasText/u,
