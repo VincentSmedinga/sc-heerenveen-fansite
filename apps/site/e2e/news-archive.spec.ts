@@ -22,7 +22,7 @@ test.describe('the sources on /nieuws without JavaScript', () => {
     await group(page).getByRole('checkbox', { name: 'Proefnieuws' }).check()
     // Nothing changes until the button is pressed.
     await expect(page).toHaveURL(/\/nieuws$/)
-    await page.getByRole('button', { name: 'Toon' }).click()
+    await page.getByRole('button', { exact: true, name: 'Toon' }).click()
 
     // The addresses follow the order of the form, which is the order of the list.
     await expect(page).toHaveURL(/\/nieuws\?bron=proefnieuws&bron=testkrant$/)
@@ -34,7 +34,7 @@ test.describe('the sources on /nieuws without JavaScript', () => {
   test('with one source checked shows the name of the source on no line and in the heading', async ({ page }) => {
     await page.goto('/nieuws')
     await group(page).getByRole('checkbox', { name: 'Testkrant' }).check()
-    await page.getByRole('button', { name: 'Toon' }).click()
+    await page.getByRole('button', { exact: true, name: 'Toon' }).click()
 
     await expect(page).toHaveURL(/\/nieuws\?bron=testkrant$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nieuws van Testkrant')
@@ -52,7 +52,7 @@ test.describe('the sources on /nieuws without JavaScript', () => {
     for (const name of ['Proefnieuws', 'Testkrant', 'Voorbeeldkrant, met dank aan de redactie']) {
       await group(page).getByRole('checkbox', { name }).check()
     }
-    await page.getByRole('button', { name: 'Toon' }).click()
+    await page.getByRole('button', { exact: true, name: 'Toon' }).click()
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nieuws')
     await expect(page).toHaveTitle(/^Nieuws( |$|\||–)/)
@@ -68,7 +68,7 @@ test.describe('the sources on /nieuws without JavaScript', () => {
     await expect(page).toHaveURL(/\/nieuws\?bron=proefnieuws&bron=testkrant&pagina=2$/)
 
     await group(page).getByRole('checkbox', { name: 'Proefnieuws' }).uncheck()
-    await page.getByRole('button', { name: 'Toon' }).click()
+    await page.getByRole('button', { exact: true, name: 'Toon' }).click()
 
     await expect(page).toHaveURL(/\/nieuws\?bron=testkrant$/)
   })
@@ -83,7 +83,7 @@ test.describe('the sources on /nieuws with JavaScript', () => {
     })
     await group(page).getByRole('checkbox', { name: 'Testkrant' }).check()
 
-    await expect(page.getByRole('button', { name: 'Toon' })).toBeVisible()
+    await expect(page.getByRole('button', { exact: true, name: 'Toon' })).toBeVisible()
     await expect(page).toHaveURL(/\/nieuws$/)
     expect(await page.evaluate(() => (window as unknown as { marker?: boolean }).marker)).toBe(true)
   })
@@ -99,7 +99,7 @@ test.describe('the sources on /nieuws with JavaScript', () => {
     await expect(group(page).getByRole('checkbox', { name: 'Testkrant' })).toBeChecked()
     await page.keyboard.press('Tab')
     await page.keyboard.press('Tab')
-    await expect(page.getByRole('button', { name: 'Toon' })).toBeFocused()
+    await expect(page.getByRole('button', { exact: true, name: 'Toon' })).toBeFocused()
     await page.keyboard.press('Enter')
 
     await expect(page).toHaveURL(/\/nieuws\?bron=proefnieuws&bron=testkrant$/)

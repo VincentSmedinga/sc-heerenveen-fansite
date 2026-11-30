@@ -7,4 +7,4 @@ import { expect, type Page } from '@playwright/test'
  * so the title row is wider, and the page is shorter once they are gone. A test that measures
  * the layout, or scrolls to a card, before then measures a page that is about to change.
  */
-export const hydrated = (page: Page) => expect(page.getByRole('button', { name: 'Toon' })).toBeHidden()
+export const hydrated = (page: Page) => expect(page.getByRole('button', { exact: true, name: 'Toon' })).toBeHidden()

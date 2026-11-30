@@ -25,7 +25,7 @@ test.describe('the podcasts on /nieuws/podcasts without JavaScript', () => {
     await group(page).getByRole('checkbox', { name: 'Testpodcast' }).check()
     // Nothing changes until the button is pressed.
     await expect(page).toHaveURL(/\/nieuws\/podcasts$/)
-    await page.getByRole('button', { name: 'Toon' }).click()
+    await page.getByRole('button', { exact: true, name: 'Toon' }).click()
 
     await expect(page).toHaveURL(/\/nieuws\/podcasts\?podcast=testpodcast$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Podcasts van Testpodcast')
@@ -53,7 +53,7 @@ test.describe('the podcasts on /nieuws/podcasts without JavaScript', () => {
     for (const name of ['Proefpodcast', 'Testpodcast']) {
       await group(page).getByRole('checkbox', { name }).check()
     }
-    await page.getByRole('button', { name: 'Toon' }).click()
+    await page.getByRole('button', { exact: true, name: 'Toon' }).click()
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Podcasts')
     await expect(page.getByRole('heading', { level: 2, name: /^Over / })).toHaveCount(0)
@@ -70,7 +70,7 @@ test.describe('the podcasts on /nieuws/podcasts without JavaScript', () => {
 
     await group(page).getByRole('checkbox', { name: 'Testpodcast' }).uncheck()
     await group(page).getByRole('checkbox', { name: 'Proefpodcast' }).check()
-    await page.getByRole('button', { name: 'Toon' }).click()
+    await page.getByRole('button', { exact: true, name: 'Toon' }).click()
 
     await expect(page).toHaveURL(/\/nieuws\/podcasts\?podcast=proefpodcast$/)
   })
@@ -85,7 +85,7 @@ test.describe('the podcasts on /nieuws/podcasts with JavaScript', () => {
     })
     await group(page).getByRole('checkbox', { name: 'Testpodcast' }).check()
 
-    await expect(page.getByRole('button', { name: 'Toon' })).toBeVisible()
+    await expect(page.getByRole('button', { exact: true, name: 'Toon' })).toBeVisible()
     await expect(page).toHaveURL(/\/nieuws\/podcasts$/)
     expect(await page.evaluate(() => (window as unknown as { marker?: boolean }).marker)).toBe(true)
   })
@@ -100,7 +100,7 @@ test.describe('the podcasts on /nieuws/podcasts with JavaScript', () => {
     await page.keyboard.press('Space')
     await expect(group(page).getByRole('checkbox', { name: 'Testpodcast' })).toBeChecked()
     await page.keyboard.press('Tab')
-    await expect(page.getByRole('button', { name: 'Toon' })).toBeFocused()
+    await expect(page.getByRole('button', { exact: true, name: 'Toon' })).toBeFocused()
     await page.keyboard.press('Enter')
 
     // The browser sends both, and both checked is every podcast: the heading, the canonical

@@ -38,7 +38,7 @@ for (const { heading, path } of switchPages) {
       const picker = page.getByRole('form', { name: 'Seizoen kiezen' })
 
       await picker.getByRole('combobox', { exact: true, name: 'Seizoen' }).selectOption(slug)
-      await picker.getByRole('button', { name: 'Toon' }).click()
+      await picker.getByRole('button', { exact: true, name: 'Toon' }).click()
 
       await expect(page).toHaveURL(new RegExp(`${path}/${slug}\\?competitie=eredivisie$`))
     })
