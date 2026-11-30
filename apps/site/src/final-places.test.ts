@@ -5,6 +5,7 @@ import { finalPlacesOf } from './matches'
 const row = (season: string, position: number, extra: object = {}) => ({
   competition: 'Eredivisie' as const,
   goalDifference: 10 - position,
+  played: 34,
   points: 70 - position,
   pointsDeducted: 0,
   position,
@@ -28,6 +29,7 @@ describe('finalPlacesOf', () => {
     expect(places[0]?.row).toEqual({
       competition: 'Eredivisie',
       goalDifference: 4,
+      played: 34,
       points: 64,
       pointsDeducted: 0,
       position: 6,
@@ -40,7 +42,7 @@ describe('finalPlacesOf', () => {
     expect(places).toEqual([
       {
         now: false,
-        row: { competition: 'Eredivisie', goalDifference: 4, points: 64, pointsDeducted: 0, position: 6 },
+        row: { competition: 'Eredivisie', goalDifference: 4, played: 34, points: 64, pointsDeducted: 0, position: 6 },
         season: '2024/25',
       },
       { now: false, row: undefined, season: '2025/26' },

@@ -2550,6 +2550,7 @@ describe('the matches and the table of a season', () => {
         ['2026/27', 1],
       ])
       expect(rows[0]).toMatchObject({ pointsDeducted: 2 })
+      expect(rows[0]!.played).toBe(madeUpTable(new Date('2024-10-25T12:00:00Z'))[4]!.played)
       expect(await listClubStandings(database.db, 'Onbekend')).toEqual([])
     })
 

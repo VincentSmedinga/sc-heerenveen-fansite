@@ -95,9 +95,9 @@ export async function allSeasonsMetadata(): Promise<Metadata> {
  * and the day). The cards
  * that rest on one season, the course of the season, how the matches go and the streaks, are
  * not here, and the streaks are in the records. Every card follows the choice of competition,
- * except our place in the card Seizoen voor seizoen, which is the Eredivisie, and the card Per
- * competitie, which counts every kind. A value of `?competitie=` that is not known is the
- * page "niet gevonden", and so is one given twice.
+ * except our place in the card Seizoen voor seizoen, which is that in the league we played
+ * in, and the card Per competitie, which counts every kind. A value of `?competitie=` that is
+ * not known is the page "niet gevonden", and so is one given twice.
  */
 export async function AllSeasonsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { competitie } = await searchParams
@@ -171,6 +171,7 @@ export async function AllSeasonsPage({ searchParams }: { searchParams: Promise<S
             choice={competition}
             competitions={competitions}
             current={seasonOf(now)}
+            leagueTallies={seasonTalliesOf(matches, 'league')}
             level={3}
             places={finalPlaces}
             seasons={seasons}

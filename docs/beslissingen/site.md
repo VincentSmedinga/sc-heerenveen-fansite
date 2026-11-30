@@ -5860,6 +5860,7 @@
 - **Later:** zie _De rest van een lijst komt met een knop in dezelfde tabel of lijst erbij_ (26 november 2026): de rest van de seizoenen staat in dezelfde tabel, achter de knop "Toon alle <n> seizoenen"; zonder JavaScript staan ze er allemaal.
 - **Later:** zie _De competitie heet naar de wedstrijden die we tellen_ (30 november 2026) in `redactie.md`: de regel over de plek onder de tabel is weg (#1762).
   Alleen zonder stand van welk seizoen ook zegt de kaart nog dat we de plek niet kennen.
+- **Later:** zie _Seizoen voor seizoen zegt wat de cijfers tellen_ en _Seizoen voor seizoen zegt welke competitiewedstrijden ontbreken_ (30 november 2026): onder de tabel staat weer welke competities de cijfers tellen en van welke competitie de plek is, en wat we van een seizoen missen.
 
 ## Wedstrijden · Cijfers heeft de kaart Per competitie, met een rij per soort competitie
 
@@ -6737,6 +6738,7 @@
 - **Later:** zie _De dip naar de Eerste divisie valt door de as van de grafiek_ (30 november 2026): de band, het getal onder de 18 en de hoogte van 9rem vervallen.
   De gestippelde lijn in zand, de tabel, het label voor de aanwijzer en de regel onder de kaart blijven, met een nieuwe tweede zin.
 - **Later:** sinds 30 november 2026 staat in de tabel "3*", met de voetnoot "Eerste divisie" (#1766); zie _Uitleg bij een rij is een voetnoot met een sterretje_ in `designsysteem.md`.
+- **Later:** zie _Seizoen voor seizoen zegt welke competitiewedstrijden ontbreken_ (30 november 2026): de regel met de seizoenen buiten de Eredivisie staat in de alinea onder de kaart tussen de afgetrokken punten en wat we missen.
 
 ## De kaarten met een plek uit `standings` noemen de competitie van een seizoen buiten de Eredivisie
 
@@ -8949,3 +8951,22 @@
   - **Niemand:** haalt niemand de 5, dan staat er een zin in plaats van de tabel.
 - **Waarom:** na één gewonnen wedstrijd stond iemand bovenaan, en dat zegt niets.
 - **Alternatieven:** minstens 3 wedstrijden (dan komt iemand met 3 wedstrijden in de top 5); geen minimum.
+
+## Seizoen voor seizoen zegt wat de cijfers tellen
+
+- **Datum:** 30 november 2026
+- **Besluit:** de cijfers volgen de keuze van de competitie, zoals nu (#1802).
+  Onder de tabel zegt de kaart welke competities ze tellen en dat de plek die in de competitie is.
+  Bij de keuze Competitie staat er niets, want dan tellen beide hetzelfde.
+  Kennen we van geen seizoen de plek, dan staat de zin over de plek er niet.
+- **Waarom:** 102–57 naast de tweede plek in de Eerste divisie leest als een fout, omdat de eindstand 85–48 zegt.
+- **Alternatieven:** de kaart altijd alleen de competitie laten tellen; alleen bij Alles de competitie tellen; niets veranderen.
+
+## Seizoen voor seizoen zegt welke competitiewedstrijden ontbreken
+
+- **Datum:** 30 november 2026
+- **Besluit:** telt de stand van een seizoen dat voorbij is meer wedstrijden dan wij met een uitslag hebben, dan zegt de kaart in een zin hoeveel we er niet kennen (#1802).
+  De zin staat er bij de keuzes Alles en Competitie, en telt alleen de wedstrijden in de Eredivisie en de Eerste divisie.
+- **Waarom:** bij 1991/92 staat de derde plek naast 4 van de 38 wedstrijden, en niets zegt dat de rest ontbreekt.
+  De telling uit de stand houdt zichzelf bij.
+- **Alternatieven:** een streepje in plaats van onvolledige cijfers; wachten tot de wedstrijden er zijn (#1406).

@@ -25,12 +25,12 @@ vi.mock('#src/matches', async (importOriginal) => ({
 const finalPlaces: FinalPlace[] = [
   {
     now: false,
-    row: { competition: 'Eredivisie', goalDifference: 3, points: 50, pointsDeducted: 0, position: 6 },
+    row: { competition: 'Eredivisie', goalDifference: 3, played: 34, points: 50, pointsDeducted: 0, position: 6 },
     season: '2025/26',
   },
   {
     now: true,
-    row: { competition: 'Eredivisie', goalDifference: 9, points: 20, pointsDeducted: 0, position: 2 },
+    row: { competition: 'Eredivisie', goalDifference: 9, played: 34, points: 20, pointsDeducted: 0, position: 2 },
     season: '2026/27',
   },
 ]

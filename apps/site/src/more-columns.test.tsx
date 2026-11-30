@@ -163,6 +163,7 @@ describe('the columns of the other tables that hide some (#1782)', () => {
         choice="all"
         competitions={['Eredivisie']}
         current="2026/27"
+        leagueTallies={new Map()}
         places={[]}
         seasons={['2026/27']}
         tallies={new Map([['2026/27', { drawn: 1, goalsAgainst: 1, goalsFor: 2, lost: 1, won: 1 }]])}
