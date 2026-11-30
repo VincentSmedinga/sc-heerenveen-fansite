@@ -5161,7 +5161,7 @@
 ## Een kop in `DataTable.Group` loopt over de verborgen kolom, en breekt pas af als het niet past
 
 - **Datum:** 30 november 2026
-- **Besluit:** staat naast de eerste kolom van een tabel in `DataTable.Group` een verborgen kop, dan mag de zichtbare tekst van de eerste kop er hoogstens 3 rem overheen lopen (#1762).
+- **Besluit:** staat naast de eerste kolom van een tabel in `DataTable.Group` een verborgen kop, dan mag de zichtbare tekst van de eerste kop er hoogstens drie keer de maat `--hf-space-m` overheen lopen, gewoonlijk 3 rem (#1762).
   De kolommen blijven zo breed als hun cellen.
   Past de tekst dan nog niet, dan breekt hij af.
 - **Waarom:** de koppen van _Uitslagen geteld_ ("Verlies 414×") braken op een telefoon af, want de kolom met de uitslagen is smaller dan de kop.
