@@ -19,7 +19,7 @@ const lineGroups: GoalGroups = {
 
 describe('GoalsPerLineCard', () => {
   it('has a bar per line with the goals as text and no sentence about the basis when all goals count', () => {
-    const html = render(<GoalsPerLineCard competition="all" groups={lineGroups} />)
+    const html = render(<GoalsPerLineCard competition="all" competitions={['Eredivisie']} groups={lineGroups} />)
 
     expect(html).toContain('Doelpunten per linie')
     expect(html).toContain('Aanvallers')
@@ -28,13 +28,21 @@ describe('GoalsPerLineCard', () => {
   })
 
   it('says on how many goals it rests when some have no line', () => {
-    const html = render(<GoalsPerLineCard competition="all" groups={{ ...lineGroups, total: 12 }} />)
+    const html = render(
+      <GoalsPerLineCard competition="all" competitions={['Eredivisie']} groups={{ ...lineGroups, total: 12 }} />,
+    )
 
     expect(html).toContain('9 van de 12 doelpunten (van de rest kennen we de linie van de doelpuntenmaker niet)')
   })
 
   it('is a sentence without goals, with the competition it counts', () => {
-    const html = render(<GoalsPerLineCard competition="league" groups={{ counted: 0, groups: [], total: 0 }} />)
+    const html = render(
+      <GoalsPerLineCard
+        competition="league"
+        competitions={['Eredivisie']}
+        groups={{ counted: 0, groups: [], total: 0 }}
+      />,
+    )
 
     expect(html).toContain('We kennen nog geen doelpunten per linie van de Eredivisie.')
     expect(html).not.toContain('hf-bar-list')
@@ -52,7 +60,7 @@ describe('GoalsPerCountryCard', () => {
   }
 
   it('shows the countries in words, says it is the country of the scorer and on how many goals it rests', () => {
-    const html = render(<GoalsPerCountryCard competition="all" groups={groups} />)
+    const html = render(<GoalsPerCountryCard competition="all" competitions={['Eredivisie']} groups={groups} />)
 
     expect(html).toContain('Doelpunten per land')
     expect(html).toContain('Nederland')
@@ -62,7 +70,13 @@ describe('GoalsPerCountryCard', () => {
   })
 
   it('is a sentence without goals', () => {
-    const html = render(<GoalsPerCountryCard competition="cup" groups={{ counted: 0, groups: [], total: 0 }} />)
+    const html = render(
+      <GoalsPerCountryCard
+        competition="cup"
+        competitions={['Eredivisie']}
+        groups={{ counted: 0, groups: [], total: 0 }}
+      />,
+    )
 
     expect(html).toContain('We kennen nog geen doelpunten per land van de KNVB Beker en de Johan Cruijff Schaal.')
   })

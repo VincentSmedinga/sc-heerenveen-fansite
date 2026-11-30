@@ -118,6 +118,7 @@ const seasonRanges = (seasons: readonly string[]) => {
 export function PlayerSeasonsCard({
   address,
   competition = 'all',
+  competitions,
   goalkeeper,
   name,
   seasons,
@@ -126,6 +127,8 @@ export function PlayerSeasonsCard({
   address: (season: string) => string
   /** The matches the table counts (#1103): all, or those of the league, the cup or Europe. */
   competition?: CompetitionChoice
+  /** The competitions he played or scored in, which name the league. */
+  competitions: readonly string[]
   goalkeeper: boolean
   name: string
   seasons: readonly PlayerSeason[]
@@ -146,7 +149,7 @@ export function PlayerSeasonsCard({
       </Heading>
       <Columns>
         <DataTable
-          caption={`De cijfers van ${name} per seizoen bij sc Heerenveen, ${competition === 'all' ? '' : `alleen ${competitionWords(competition)}, `}het nieuwste seizoen eerst, met het totaal onderaan`}
+          caption={`De cijfers van ${name} per seizoen bij sc Heerenveen, ${competition === 'all' ? '' : `alleen ${competitionWords(competition, competitions)}, `}het nieuwste seizoen eerst, met het totaal onderaan`}
           columns={[
             'Seizoen',
             ...table.columns.map(({ icon, more, name: word }) => ({

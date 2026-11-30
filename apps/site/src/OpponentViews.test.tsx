@@ -50,9 +50,23 @@ const figures = (column: number) =>
   [...document.querySelectorAll(`tbody td:nth-of-type(${column})`)].map((cell) => cell.textContent)
 
 describe('ClubsCard', () => {
-  const card = (choice: 'all' | 'league' = 'all') => (
-    <ClubsCard address="/tegenstanders" choice={choice} query="" records={records} since="2022/23" />
+  const card = (choice: 'all' | 'league' = 'all', competitions = ['Eredivisie']) => (
+    <ClubsCard
+      address="/tegenstanders"
+      choice={choice}
+      competitions={competitions}
+      query=""
+      records={records}
+      since="2022/23"
+    />
   )
+
+  it('names the league after the matches counted, in the caption and under the table', () => {
+    render(card('league', ['Eredivisie', 'Eerste divisie']))
+
+    expect(document.querySelector('caption')?.textContent).toContain('met onze uitslagen tegen elk in de competitie')
+    expect(screen.getByText('Alleen de competitie, sinds 2022/23')).toBeTruthy()
+  })
 
   it('shows the goal difference with its sign in the last column, and the points before it', () => {
     render(card())
@@ -78,6 +92,7 @@ describe('ClubsCard', () => {
       <ClubsCard
         address="/tegenstanders"
         choice="all"
+        competitions={['Eredivisie']}
         query=""
         records={records.map((entry, index) => ({ ...entry, country: index === 0 ? 'NL' : index === 1 ? 'DE' : null }))}
         since="2022/23"
@@ -153,6 +168,7 @@ describe.each([
       <RankingCard
         address="/tegenstanders"
         choice={props.choice ?? 'all'}
+        competitions={['Eredivisie']}
         query={props.query ?? ''}
         records={props.records ?? venueRecords}
         since="2022/23"
@@ -170,6 +186,7 @@ describe.each([
       <RankingCard
         address="/tegenstanders"
         choice={props.choice ?? 'all'}
+        competitions={['Eredivisie']}
         low
         query={props.query ?? ''}
         records={props.records ?? venueRecords}
@@ -684,6 +701,28 @@ describe('ClubPlacesCard', () => {
     { competition: 'Eredivisie' as const, ours: 8, season: '2025/26', theirs: 16 },
     { competition: 'Eredivisie' as const, ours: 4, season: '2022/23', theirs: 11 },
   ]
+
+  it('says the places don’t follow the choice of competition, when one is not in the Eredivisie', () => {
+    render(
+      <ClubPlacesCard
+        name="Testclub"
+        places={[...places, { competition: 'Eerste divisie', ours: 2, season: '1992/93', theirs: 5 }]}
+      />,
+    )
+
+    expect(document.body.textContent).toContain(
+      'tenzij de competitie erbij staat. Ze volgen niet de keuze van de competitie.',
+    )
+    expect(document.body.textContent).not.toContain('wedstrijden en de Eredivisie')
+  })
+
+  it('sorts the seasons as dates: the oldest first, and says so', () => {
+    render(<ClubPlacesCard name="Testclub" places={places} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Seizoen' }))
+
+    expect(names()).toEqual(['2022/23', '2025/26'])
+    expect(screen.getByRole('status').textContent).toBe('Gesorteerd op Seizoen, van oud naar nieuw')
+  })
 
   it('names the club in the heading and the caption, and says it counts the Eredivisie alone', () => {
     render(<ClubPlacesCard name="Testclub" places={places} />)

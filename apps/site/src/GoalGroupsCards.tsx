@@ -10,14 +10,23 @@ import { DataLine } from './DataLine'
  * in words (`CountryName`) and the goals as text beside the bar. A line says that it is the
  * country of the scorer. It is soft, in the sidebar of the page with all seasons.
  */
-export function GoalsPerCountryCard({ competition, groups }: { competition: CompetitionChoice; groups: GoalGroups }) {
+export function GoalsPerCountryCard({
+  competition,
+  competitions,
+  groups,
+}: {
+  competition: CompetitionChoice
+  /** The competitions of the matches counted, which name the league. */
+  competitions: readonly string[]
+  groups: GoalGroups
+}) {
   return (
     <Card aria-labelledby="doelpunten-per-land" surface="soft">
       <Heading anchor id="doelpunten-per-land" level={2}>
         Doelpunten per land
       </Heading>
       {groups.groups.length === 0 ? (
-        <Text>{`We kennen nog geen doelpunten per land van ${competitionWords(competition)}.`}</Text>
+        <Text>{`We kennen nog geen doelpunten per land van ${competitionWords(competition, competitions)}.`}</Text>
       ) : (
         <>
           <BarList
@@ -37,14 +46,23 @@ export function GoalsPerCountryCard({ competition, groups }: { competition: Comp
  * doelmannen) with the goals as text beside it. A line without goals is not there. It is soft,
  * in the sidebar. Without a goal of a player whose line we know it is a sentence.
  */
-export function GoalsPerLineCard({ competition, groups }: { competition: CompetitionChoice; groups: GoalGroups }) {
+export function GoalsPerLineCard({
+  competition,
+  competitions,
+  groups,
+}: {
+  competition: CompetitionChoice
+  /** The competitions of the matches counted, which name the league. */
+  competitions: readonly string[]
+  groups: GoalGroups
+}) {
   return (
     <Card aria-labelledby="doelpunten-per-linie" surface="soft">
       <Heading anchor id="doelpunten-per-linie" level={2}>
         Doelpunten per linie
       </Heading>
       {groups.groups.length === 0 ? (
-        <Text>{`We kennen nog geen doelpunten per linie van ${competitionWords(competition)}.`}</Text>
+        <Text>{`We kennen nog geen doelpunten per linie van ${competitionWords(competition, competitions)}.`}</Text>
       ) : (
         <>
           <BarList rows={groups.groups.map(({ goals, name }) => ({ label: name, value: goals }))} wide />

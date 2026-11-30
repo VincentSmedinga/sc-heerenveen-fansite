@@ -66,7 +66,7 @@ export default async function MatchQualityPage() {
           <DataTable
             appearance="text"
             caption="Wedstrijden met een gat per seizoen en per deel, het nieuwste seizoen bovenaan"
-            columns={gapTableColumns('Seizoen')}
+            columns={gapTableColumns({ date: true, name: 'Seizoen' })}
             rows={coverage.map((row) => {
               const counts = gaps.get(row.season)
               const complete = counts === undefined || gapColumns.every(({ key }) => counts.columns[key] === 0)

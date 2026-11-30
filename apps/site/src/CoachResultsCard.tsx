@@ -4,7 +4,7 @@ import { type CoachResult } from './coachResults'
 import { type CompetitionChoice, competitionWords } from './competition'
 import { coachResultsCard } from './matchShortcuts'
 import { BasedOnSince } from './OpponentViews'
-import { splitPersonName, textSortName } from './player-name'
+import { splitPersonName } from './player-name'
 import { figureCell } from './table-values'
 
 /** The columns of the figures, in order, with the points per match as the key figure. */
@@ -30,20 +30,24 @@ const periodLineOf = ({ interim, period }: CoachResult) => (interim ? `interim \
 /**
  * The card "Resultaten per hoofdtrainer" of Cijfers: a table with a row for each head coach who
  * has a played match in our data, the newest first, with the matches he played, won, drew and
- * lost, and the points per match. The row header is the name (`PlayerName`, the surname in the
+ * lost, and the points per match. Sorting on the column Hoofdtrainer follows the first day of
+ * the period, the oldest first. The row header is the name (`PlayerName`, the surname in the
  * stronger weight) and his period is on a line of its own under it (see `periodLineOf`). The
- * card follows the switch between all the matches and the Eredivisie (see `coachResultsOf`)
+ * card follows the switch between all the matches and the league (see `coachResultsOf`)
  * and, as a long table, has no button for an image. `since` is the season from which we have
  * matches.
  * Without a coach with a match there is no card.
  */
 export function CoachResultsCard({
   choice,
+  competitions,
   level = 2,
   results,
   since,
 }: {
   choice: CompetitionChoice
+  /** The competitions of the matches the card draws on, which name the league. */
+  competitions: readonly string[]
   level?: 2 | 3
   results: readonly CoachResult[]
   since: string
@@ -58,8 +62,9 @@ export function CoachResultsCard({
         {coachResultsCard.name}
       </Heading>
       <DataTable
-        caption={`De resultaten van sc Heerenveen per hoofdtrainer, de nieuwste eerst${choice === 'all' ? '' : `, in ${competitionWords(choice)}`}`}
-        columns={['Hoofdtrainer', ...figureColumns]}
+        caption={`De resultaten van sc Heerenveen per hoofdtrainer, de nieuwste eerst${choice === 'all' ? '' : `, in ${competitionWords(choice, competitions)}`}`}
+        // The coaches sort on the first day of their period, not on their names.
+        columns={[{ date: true, name: 'Hoofdtrainer' }, ...figureColumns]}
         legend={legend}
         rows={results.map((result) => ({
           cells: [
@@ -72,10 +77,10 @@ export function CoachResultsCard({
           display: <PlayerName {...splitPersonName(result.name)} />,
           header: headerOf(result),
           secondary: periodLineOf(result),
-          sortHeader: textSortName(result.name),
+          sortHeader: result.from,
         }))}
       />
-      <BasedOnSince choice={choice} since={since} />
+      <BasedOnSince choice={choice} competitions={competitions} since={since} />
     </Card>
   )
 }

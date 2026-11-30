@@ -1750,6 +1750,7 @@
 - **Later:** zie _De lijst met tegenstanders sorteert op het doelsaldo en heeft altijd een kolom Punten_.
   De kolom Doelpunten is vervallen: de laatste kolom is het doelsaldo en sorteert daarop, en Punten staat bij beide keuzes.
 - **Later:** zie _Elke tabel van `DataTable` die een lijst is, sorteert standaard_ (17 november 2026): een tabel sorteert niet meer op aanvraag maar standaard, ook een tabel met tekst, een derde klik zet de tabel terug in de volgorde van de pagina, en gelijke waarden staan op de gegeven volgorde, behalve in een tabel met getallen, waar de eerste kolom nog beslist.
+- **Later:** zie _Een kolom die op datum sorteert zegt "van oud naar nieuw"_ (30 november 2026): een kolom met `date` heeft eigen woorden voor de richting.
 
 ## De schakelaar is een baan met een schuivende knop
 
@@ -5153,6 +5154,28 @@
     De grafiek zelf houdt zijn hoogte.
 - **Waarom:** zo zie je bij welke plek een getal hoort, op dezelfde manier in elke grafiek.
 - **Alternatieven:** een klein streepje bij elke plek en een langer bij een getal (onrustig bij 34 of meer plekken); streepjes alleen waar we ze al hadden.
+
+## Een kolom die op datum sorteert zegt "van oud naar nieuw"
+
+- **Datum:** 30 november 2026
+- **Besluit:** een kolom van `DataTable` zegt met `date: true` dat ze op een datum sorteert (#1762).
+  De regel voor de schermlezer zegt dan "van oud naar nieuw" of "van nieuw naar oud", en de eerste klik zet de oudste bovenaan.
+  De datum zelf geeft de pagina mee, als `sortValue` van de cel of als `sortHeader` van de eerste kolom.
+  De kolom Hoofdtrainer sorteert zo op de eerste dag van de periode, niet op de naam.
+  Ook een sorteerbare kolom met seizoenen zegt het zo.
+- **Waarom:** "van A tot Z" klopt niet voor een datum, en de component kan aan de waarde niet zien of die een datum is.
+- **Alternatieven:** de datum herkennen aan de vorm van de waarde (gokken, en de eerste kolom toont vaak iets anders dan waarop ze sorteert); de woorden per kolom meegeven (elke pagina schrijft ze dan opnieuw).
+
+## Een kop in `DataTable.Group` loopt over de verborgen kolom, en breekt pas af als het niet past
+
+- **Datum:** 30 november 2026
+- **Besluit:** staat naast de eerste kolom van een tabel in `DataTable.Group` een verborgen kop, dan mag de zichtbare tekst van de eerste kop er hoogstens drie keer de maat `--hf-space-m` overheen lopen, gewoonlijk 3 rem (#1762).
+  De kolommen blijven zo breed als hun cellen.
+  Past de tekst dan nog niet, dan breekt hij af.
+- **Waarom:** de koppen van _Uitslagen geteld_ ("Verlies 414×") braken op een telefoon af, want de kolom met de uitslagen is smaller dan de kop.
+  Zo staan ze van 320 tot 1300 pixels op één regel, en blijven drie tabellen naast elkaar staan.
+  Met meer ruimte tussen de letters (WCAG 1.4.12) breekt de kop af en valt hij niet over de tabel ernaast.
+- **Alternatieven:** de kop nooit laten afbreken (met meer letterruimte valt hij bij 362 tot 378 pixels over de buurtabel en schuift de pagina opzij); bredere kolommen (dan passen er op een telefoon maar twee naast elkaar); de kop over beide kolommen met `colSpan` (dan vervalt de kop "Keer" voor de schermlezer, en bij 390 pixels breekt de tekst nog af); kleinere letters in deze koppen.
 
 ## De naam in een beschrijvingslijst heeft gewicht 500
 

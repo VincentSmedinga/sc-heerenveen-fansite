@@ -241,6 +241,53 @@ describe('DataTable with sortable columns', () => {
     expect(status.textContent).toBe('Gesorteerd op Club, van A tot Z')
   })
 
+  it('puts the oldest first in a column of dates, and says old and new, not A to Z', () => {
+    render(
+      <DataTable
+        caption="De hoofdtrainers van Testclub"
+        columns={[{ date: true, name: 'Trainer' }, 'Gespeeld']}
+        rows={[
+          { cells: [4], header: 'Bakker', sortHeader: '2019-07-01' },
+          { cells: [6], header: 'Visser', sortHeader: '2016-07-01' },
+          { cells: [2], header: 'Aalders', sortHeader: '2022-07-01' },
+        ]}
+      />,
+    )
+
+    fireEvent.click(button('Trainer'))
+
+    expect(order()).toEqual(['Visser', 'Bakker', 'Aalders'])
+    expect(screen.getByRole('status').textContent).toBe('Gesorteerd op Trainer, van oud naar nieuw')
+
+    fireEvent.click(button('Trainer'))
+
+    expect(order()).toEqual(['Aalders', 'Bakker', 'Visser'])
+    expect(screen.getByRole('status').textContent).toBe('Gesorteerd op Trainer, van nieuw naar oud')
+
+    fireEvent.click(button('Trainer'))
+
+    expect(order()).toEqual(['Bakker', 'Visser', 'Aalders'])
+  })
+
+  it('says old and new for a column of dates in a table with text too', () => {
+    render(
+      <DataTable
+        appearance="text"
+        caption="De wedstrijden van Testclub"
+        columns={['Wedstrijd', { date: true, name: 'Datum' }]}
+        rows={[
+          { cells: [{ content: '1 november 2026', sortValue: '2026-11-01' }], header: 'Thuis' },
+          { cells: [{ content: '3 oktober 2026', sortValue: '2026-10-03' }], header: 'Uit' },
+        ]}
+      />,
+    )
+
+    fireEvent.click(button('Datum'))
+
+    expect(order()).toEqual(['Uit', 'Thuis'])
+    expect(screen.getByRole('status').textContent).toBe('Gesorteerd op Datum, van oud naar nieuw')
+  })
+
   it('keeps the focus on the button that was pressed', () => {
     render(<DataTable {...props} />)
 

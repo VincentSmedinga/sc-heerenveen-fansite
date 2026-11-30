@@ -127,7 +127,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
               <DataTable
                 appearance="text"
                 caption={`Wedstrijden in het seizoen ${season}`}
-                columns={['Wedstrijd', 'Uitslag', 'Verslag']}
+                columns={[{ date: true, name: 'Wedstrijd' }, 'Uitslag', 'Verslag']}
                 rows={tableRows(shown)}
               />
             )}

@@ -87,12 +87,14 @@ const legend = tableLegend([...figureColumns.slice(0, 3), { ...tableColumns.goal
  * so ("3 (Eerste divisie)"), the chart shows it as a dotted stretch of the line in a band
  * under the 18, and a line under the table names those seasons. We know the place from the
  * first season with a table (`places`); a season without one has a dash and "geen stand" for a
- * screen reader, and a line says since when we know it. The figures follow the choice of
+ * screen reader, and without any table a line says that we don't know the place yet. The
+ * figures follow the choice of
  * competition (`tallies`, see `seasonTalliesOf`). `seasons` are the seasons with matches, the
  * newest first. Without a season there is no card.
  */
 export function SeasonBySeasonCard({
   choice,
+  competitions,
   current,
   level = 2,
   places,
@@ -100,6 +102,8 @@ export function SeasonBySeasonCard({
   tallies,
 }: {
   choice: CompetitionChoice
+  /** The competitions of the matches of every season, which name the league. */
+  competitions: readonly string[]
   current: string
   level?: 2 | 3
   places: readonly FinalPlace[]
@@ -129,7 +133,7 @@ export function SeasonBySeasonCard({
     }
   }
   const caption = (what: string) =>
-    `${what} van sc Heerenveen: de plek in de competitie waarin we speelden, de wedstrijden gewonnen, gelijk en verloren en de doelpunten voor en tegen${choice === 'all' ? '' : `, in ${competitionWords(choice)}`}`
+    `${what} van sc Heerenveen: de plek in de competitie waarin we speelden, de wedstrijden gewonnen, gelijk en verloren en de doelpunten voor en tegen${choice === 'all' ? '' : `, in ${competitionWords(choice, competitions)}`}`
   const { apart, below, max, textOf, ticks, values } = lineOf(places)
   const elsewhere = places.flatMap(({ row, season }) =>
     row === undefined || row.competition === 'Eredivisie' ? [] : [{ competition: row.competition, season }],
@@ -182,9 +186,7 @@ export function SeasonBySeasonCard({
           {`In ${seasonsText(elsewhere.map(({ season }) => season))} speelden we in de ${[...new Set(elsewhere.map(({ competition }) => competition))].join(' en de ')}. In de grafiek loopt de lijn dan gestippeld onder de 18, waar de plekken van die competitie staan.`}
         </Text>
       )}
-      <Text appearance="meta">
-        {`De plek is die in de competitie waarin we speelden, ongeacht de keuze van de competitie. ${first === undefined ? 'De plek kennen we nog niet.' : `We kennen de plek sinds ${first.season}.`}`}
-      </Text>
+      {first === undefined ? <Text appearance="meta">De plek kennen we nog niet.</Text> : null}
     </Card>
   )
 }

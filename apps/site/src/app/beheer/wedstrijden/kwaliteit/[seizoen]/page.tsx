@@ -132,7 +132,7 @@ export default async function SeasonQualityPage({ params, searchParams }: Props)
               <DataTable
                 appearance="text"
                 caption={`Wedstrijden van ${competition} in ${season} met een gat${columnName === undefined ? '' : ` in de kolom ${columnName}`}, de oudste bovenaan`}
-                columns={gapTableColumns('Wedstrijd')}
+                columns={gapTableColumns({ date: true, name: 'Wedstrijd' })}
                 rows={rows.map((match) => matchGapRow(match, back))}
               />
             </Card>

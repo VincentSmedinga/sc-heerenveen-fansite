@@ -295,6 +295,17 @@
     & :is(th, td) {
       padding-inline: var(--hf-space-xs);
     }
+
+    /*
+     * A header that shows more than its column holds, such as "Verlies 414×" beside a column
+     * with a hidden header, may run over that empty header, by three steps `m` at most, so the columns
+     * stay as wide as their cells. When that is not enough, as with more space between the
+     * letters, the text wraps and doesn't reach the table beside it.
+     */
+    & thead th:first-child:has(+ th > .hf-visually-hidden:only-child) > [aria-hidden='true'] {
+      display: block;
+      margin-inline-end: calc(-3 * var(--hf-space-m));
+    }
   }
 }
 

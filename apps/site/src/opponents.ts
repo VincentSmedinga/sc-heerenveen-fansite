@@ -33,6 +33,7 @@ import { getDatabase } from './database'
 import { ownListPeriods, stadiumPeriods } from './match-format'
 import { letterOf, resultOf } from './match-result'
 import { type Attendance, attendanceOf, type FinalPlace, getFinalPlaces, programmeOf } from './matches'
+import { scoreCountsCard } from './matchShortcuts'
 
 /**
  * The opponents of sc Heerenveen under Wedstrijden: the list of the clubs and the page of each
@@ -144,7 +145,7 @@ export function clubShortcutsOf({
           ...(hasTimeline(matches) && Number.isFinite(firstYear)
             ? [{ href: '#resultaten-sinds', label: `Resultaten sinds ${firstYear}` }]
             : []),
-          { href: '#hoe-vaak-welke-uitslag', label: 'Hoe vaak welke uitslag' },
+          { href: `#${scoreCountsCard.id}`, label: scoreCountsCard.name },
           ...(hasPlaces ? [{ href: `#${clubPlacesId}`, label: 'Plek in de competitie' }] : []),
           ...(hasAttendance ? [{ href: `#${clubAttendanceId}`, label: 'Toeschouwers' }] : []),
           ...(hasClubScorers(matches) ? [{ href: '#doelpuntenmakers', label: 'Doelpuntenmakers' }] : []),

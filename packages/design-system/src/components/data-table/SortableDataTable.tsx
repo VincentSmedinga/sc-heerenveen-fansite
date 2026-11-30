@@ -16,7 +16,7 @@ import {
   TextColumnText,
   TextTableRows,
 } from './dataTableParts'
-import { describeSorting, firstDirection, isNumericColumn, type SortableRow, type Sorting, sortRows } from './sortRows'
+import { describeSorting, firstDirection, type SortableRow, type Sorting, sortKindOf, sortRows } from './sortRows'
 
 export type SortableDataTableProps =
   | (SortableDataTableBase & {
@@ -43,7 +43,8 @@ const subscribeToNothing = () => () => undefined
  * in the first render of the browser, it is the plain table in the order of `rows`, so the
  * server sends the whole table and nothing is dead. With JavaScript the headers of the columns
  * that can sort become buttons.
- * A click sorts on the column: the first time the biggest number first, or A to Z for text.
+ * A click sorts on the column: the first time the biggest number first, A to Z for text, or
+ * the oldest first for a column with `date`.
  * The second click turns the direction round, and the third gives the order of `rows` back,
  * with no arrow and `aria-sort="none"` on every header. The sorted header has `aria-sort` and
  * an arrow, the other sortable headers have `aria-sort="none"`, and a line that is not shown,
@@ -85,8 +86,8 @@ export const SortableDataTable = ({
   )
 
   const sortOn = (column: number) => {
-    const numeric = isNumericColumn(rows as readonly SortableRow[], column)
-    const first = firstDirection(rows as readonly SortableRow[], column)
+    const kind = sortKindOf(rows as readonly SortableRow[], column, columns[column]?.date)
+    const first = firstDirection(kind)
     const second = first === 'ascending' ? 'descending' : 'ascending'
     // The first click sorts, the second turns round and the third gives the page's order back.
     const next: Sorting | undefined =
@@ -97,7 +98,7 @@ export const SortableDataTable = ({
           : undefined
 
     setSorting(next)
-    setAnnouncement(describeSorting(columns[column]?.name ?? '', next?.direction, numeric))
+    setAnnouncement(describeSorting(columns[column]?.name ?? '', next?.direction, kind))
   }
 
   const header = (column: DataTableColumn | DataTableTextColumn, index: number) => {

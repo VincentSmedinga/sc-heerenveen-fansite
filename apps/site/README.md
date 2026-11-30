@@ -467,7 +467,7 @@ De plek is die van de stand, ook bij een andere keuze van de competitie; de ande
 Zonder gespeelde wedstrijd blijft alleen de plek over, en minder dan twee getallen geven geen rij.
 Op een telefoon staan de getallen twee aan twee, vanaf 52rem vier naast elkaar.
 De groepen zijn `CardGroup`s uit het designsysteem, elk een gebied van `Page.Main` met een kop van niveau 2 onder een lijn in `sand-700` en de kaarten (kop van niveau 3) in `CardColumns`:
-Competitie (Verloop van het seizoen, Hoe de wedstrijden verlopen), Uitslagen (Thuis en uit, Reeksen, Hoe vaak welke uitslag, Uitersten), Doelpunten (Doelpunten per kwartier, De nul gehouden) en Rondom de wedstrijd (Toeschouwers, Scheidsrechters).
+Competitie (Verloop van het seizoen, Hoe de wedstrijden verlopen), Uitslagen (Thuis en uit, Reeksen, Uitslagen geteld, Uitersten), Doelpunten (Doelpunten per kwartier, De nul gehouden) en Rondom de wedstrijd (Toeschouwers, Scheidsrechters).
 De kaarten krijgen het niveau van hun kop mee met `level={3}`; zonder staat die op 2, zoals op de andere pagina's.
 De kaarten van een groep staan op een breed scherm in twee even brede kolommen.
 In een browser die CSS Grid Lanes kent (`display: grid-lanes`) sluiten ze in een kolom op elkaar aan; elders staat een raster met twee kaarten per rij.
@@ -475,10 +475,11 @@ De volgorde in de broncode is de volgorde van lezen, met en zonder Grid Lanes.
 De kaarten Onze plek in de competitie en Opmerkelijk zijn van de pagina verdwenen (#1210), en Seizoen voor seizoen (met Onze plek door de jaren erin, #1212) en Resultaten per hoofdtrainer staan alleen bij alle seizoenen (#1211, zie hieronder); hun ankers staan niet meer bij `/wedstrijden/cijfers` in `src/anchors.ts`.
 De seizoenskiezer heeft "Alle seizoenen" als eerste keuze, en die gaat naar `/wedstrijden/cijfers/alle` (`app/wedstrijden/cijfers/all-seasons-page.tsx`, de helpers in `src/seasons.ts`).
 `alle` is geen seizoen.
-Die pagina telt alle wedstrijden sinds het eerste seizoen dat we hebben (1990/91) met dezelfde kaarten, waar ze iets zeggen over alle seizoenen, in de groepen Seizoenen (Seizoen voor seizoen, Per competitie met een regel voor elke Europese beker en geen regel Europa, Europa per land, Resultaten per hoofdtrainer; een regel van Europa per land met een land linkt naar Zoeken in wedstrijden met dat land en Europa gekozen, en "Land onbekend" linkt niet), Uitslagen (Thuis en uit, Hoe vaak welke uitslag, Records), Doelpunten (Doelpunten per kwartier, De nul gehouden) en Rondom de wedstrijd (Toeschouwers, Scheidsrechters).
+Die pagina telt alle wedstrijden sinds het eerste seizoen dat we hebben (1990/91) met dezelfde kaarten, waar ze iets zeggen over alle seizoenen, in de groepen Seizoenen (Seizoen voor seizoen, Per competitie met een regel voor elke Europese beker en geen regel Europa, Europa per land, Resultaten per hoofdtrainer; een regel van Europa per land met een land linkt naar Zoeken in wedstrijden met dat land en Europa gekozen, en "Land onbekend" linkt niet), Uitslagen (Thuis en uit, Uitslagen geteld, Records), Doelpunten (Doelpunten per kwartier, De nul gehouden) en Rondom de wedstrijd (Toeschouwers, Scheidsrechters).
 De kaarten tellen de wedstrijden van `getAllMatches` (`listAllMatches` in `@fansite/db/queries`: alle wedstrijden met hun doelpunten, drie queries, vijf minuten bewaard).
 Records is Uitersten met de langste reeksen en de strafschoppen erbij (`recordsOf`), Toeschouwers noemt de drukste wedstrijden in plaats van een staaf per wedstrijd (`attendanceRecordsOf`, `src/AllSeasonsCards.tsx`), en een afbeelding van een kaart zegt "Sinds 1990/91" (`since` op `shareable` van `Card`).
 De kaarten van één seizoen, Verloop van het seizoen, Hoe de wedstrijden verlopen en Reeksen, staan er niet.
+In Resultaten per hoofdtrainer sorteert de kolom Hoofdtrainer op de eerste dag van de periode, de oudste eerst.
 Het menu houdt "Alle seizoenen" alleen vast naar een pagina die een `/alle` heeft: de twee pagina's Cijfers (`hrefOf`).
 De bronvermelding staat onder de vier groepen.
 Op een telefoon staan alle kaarten onder elkaar in de volgorde van de groepen.
@@ -705,7 +706,7 @@ Ze heeft acht delen:
   Onder de grafiek staat één alinea met alleen de sleutel (W, G, V uit `tableColumns`) en "Alleen de Eredivisie."
   De kaart volgt de schakelaar niet en heeft geen afbeeldingsknop.
   Hij is er alleen als we minstens 4 wedstrijden in de Eredivisie tegen de club speelden (`hasTimeline` en `timelineMinimum`), zonder zin die zegt waarom.
-- De kaart "Hoe vaak welke uitslag" op het warme vlak, onder "Resultaten sinds": dezelfde kaart als op Wedstrijden (`ScoreCountsView` in `src/MatchViews.tsx`, met `countScores` uit `src/matches.ts`), met een donutgrafiek en de tabellen van de uitslagen, met het aantal in de kop ("Winst 8×").
+- De kaart "Uitslagen geteld" op het warme vlak, onder "Resultaten sinds": dezelfde kaart als op Wedstrijden (`ScoreCountsView` in `src/MatchViews.tsx`, met `countScores` uit `src/matches.ts`), met een donutgrafiek en de tabellen van de uitslagen, met het aantal in de kop ("Winst 8×").
   `ClubScoreCountsCard` in `src/OpponentViews.tsx` geeft hem dezelfde wedstrijden als de samenvatting (`meetingsOf`), dus de aantallen kloppen met de rij Totaal, voor beide keuzes van de schakelaar; een bekerwedstrijd die door strafschoppen werd beslist, telt als winst of als verlies.
   Anders dan op Wedstrijden heeft de kaart naast het eerste diagram een tweede, kleiner donutdiagram (`DonutChart` met `size="small"`) met de doelpunten die we maakten (groen, links) en de tegendoelpunten (rood, rechts) van dezelfde wedstrijden, met het bijschrift "Doelsaldo" erboven en in het gat de doelpunten als "45–31" (`centre`) in een kleinere letter dan het totaal van het eerste diagram.
   De twee staan naast elkaar in een `DonutChart.Group`, ook op een telefoon.
@@ -713,7 +714,7 @@ Ze heeft acht delen:
   Onder de tabellen van de uitslagen staat een tabel met de competities van de getelde wedstrijden en hun aantal (`competitionCounts`), met de meeste wedstrijden bovenaan en bij gelijk aantal in de volgorde van de site; de schakelaar bepaalt de rijen.
   Onder de kaart staat niets over het aantal wedstrijden: volledige gegevens zijn stil (zie `DataLine`).
   Een club zonder gespeelde wedstrijd krijgt de kaart niet.
-- De kaart "De plek van … en de onze" op het zachte vlak, onder "Hoe vaak welke uitslag" (`ClubPlacesCard` in `src/OpponentViews.tsx`): een tabel met per seizoen waarin we allebei in de Eredivisie speelden onze eindplek en die van de club, de nieuwste eerst.
+- De kaart "De plek van … en de onze" op het zachte vlak, onder "Uitslagen geteld" (`ClubPlacesCard` in `src/OpponentViews.tsx`): een tabel met per seizoen waarin we allebei in de Eredivisie speelden onze eindplek en die van de club, de nieuwste eerst.
   Onze plek komt uit `getFinalPlaces`, die van de club uit `listStandingsPlaces`, gekoppeld via de namen van de club (`clubKeysOf` en `clubPlacesOf` in `src/opponents.ts`), dus ook onder een oude naam.
   Het lopende seizoen telt niet mee, de kaart volgt de schakelaar niet en eindigt met "Alleen de Eredivisie"; zonder gemeenschappelijk seizoen is er geen kaart.
 - De kaart "Toeschouwers tegen …" op het zachte vlak, met de afbeeldingsknop, na "De plek van … en de onze" en vóór Doelpuntenmakers (`ClubAttendanceCard` in `src/OpponentViews.tsx`, het anker `#toeschouwers`): een staaf (`BarChart`) per thuiswedstrijd tegen de club, van het eerste seizoen naar het laatste, met onder de as het jaar van het eerste seizoen en daarna van elk vijfde (`clubAttendanceOf` in `src/opponents.ts`).
@@ -722,7 +723,7 @@ Ze heeft acht delen:
   De telling is die van Cijfers (`attendanceOf` in `src/matches.ts`, nu ook voor `PublicClubMatch`): alleen gespeelde thuiswedstrijden, een onbekend aantal is een lege plek, nul toeschouwers een stompje, en het gemiddelde en het hoogste tellen alleen aantallen boven nul.
   De kaart volgt de schakelaar; zonder een bekend aantal bij een thuiswedstrijd is er geen kaart en geen zin, en dan ook geen link in de balk.
   `listClubMatches` geeft daarvoor `attendance` mee.
-- De kaart "Doelpuntenmakers tegen …" op het zachte vlak, met de afbeeldingsknop, onder "Hoe vaak welke uitslag" en boven het stadion (`ClubTopScorersCard` in `src/OpponentViews.tsx`).
+- De kaart "Doelpuntenmakers tegen …" op het zachte vlak, met de afbeeldingsknop, onder "Uitslagen geteld" en boven het stadion (`ClubTopScorersCard` in `src/OpponentViews.tsx`).
   Hij toont de top 5 van de spelers van sc Heerenveen die tegen de club scoorden, met de regel "De top 5 van 12 spelers die scoorden" (of "3 spelers hebben gescoord" als niemand wegvalt), de tabel `TopScorersTable` (spelers met evenveel doelpunten delen een rij) en, bij onvolledige gegevens, "De doelpuntenmakers van X van de Y gespeelde wedstrijden".
   Het is dezelfde telling en dezelfde weergave als de kaart op Spelers: `TopScorers` in `src/MatchViews.tsx` krijgt de teksten die verschillen (het bijschrift met `scope`, in plaats van `season`, de zin zonder doelpuntenmakers met `empty`, en met `topOnly` alleen de eerste vijf plaatsen, ook zonder link naar Spelers) en de hulpfuncties in `src/matches.ts` nemen elk type wedstrijd dat een `ScoredMatch` past, dus ook die van een club.
   De kaart is er alleen als we minstens 5 gespeelde wedstrijden met een uitslag tegen de club hebben, in alle competities samen (`hasClubScorers` en `clubScorersMinimum` in `src/opponents.ts`), ongeacht de schakelaar.
@@ -779,11 +780,13 @@ Een waarde zonder gespeelde wedstrijd in het bereik van de pagina staat niet in 
 Een pagina van een seizoen telt met Alles als de gekozen waarde in dat seizoen geen wedstrijd heeft (`choiceFor`), zodat de seizoenskiezer de keuze kan vasthouden zonder lege kaarten.
 In de seizoenen 1991/92 en 1992/93 speelden we in de Eerste divisie: de waarde Eredivisie telt dan die wedstrijden en heet daar "Eerste divisie".
 Een pagina met wedstrijden van beide heet de waarde "Competitie" (`leagueLabel`).
+Een tekst die bij die keuze wedstrijden telt, noemt de competitie naar die wedstrijden: "de Eredivisie", "de Eerste divisie" of, met beide, "de competitie" (`leagueWords` in `src/competition.ts`).
+Een kaart die alleen de Eredivisie telt, zegt "de Eredivisie".
 De bijschriften van de kaarten noemen wat meetelt: "de Eredivisie en de play-offs", of met beide "de Eredivisie, de KNVB Beker en de play-offs" (`competitionNames`).
 Een eerder seizoen werkt hetzelfde; is zijn beker niet geïmporteerd, dan telt Alles alleen de wedstrijden die er zijn.
 De cijfers van Wikipedia per speler (`player_season_stats`) kennen alleen de Eredivisie en de KNVB Beker: bij Europa hebben de kaarten die daarop rusten, zoals de kolom W bij de doelpuntenmakers, die kolom niet (`goalsPerMatchOf`).
 
-De kaarten die de keuze volgen, zijn Reeksen, Thuis en uit, Toeschouwers, Hoe vaak welke uitslag, Doelpuntenmakers (op `/spelers/cijfers`), Bijzondere doelpunten (op `/spelers/cijfers`), Doelpunten per linie, Doelpunten per land (op `/spelers/cijfers/alle`), De nul gehouden, Doelpunten per kwartier en Uitersten.
+De kaarten die de keuze volgen, zijn Reeksen, Thuis en uit, Toeschouwers, Uitslagen geteld, Doelpuntenmakers (op `/spelers/cijfers`), Bijzondere doelpunten (op `/spelers/cijfers`), Doelpunten per linie, Doelpunten per land (op `/spelers/cijfers/alle`), De nul gehouden, Doelpunten per kwartier en Uitersten.
 De kaarten Verloop van het seizoen en Hoe de wedstrijden verlopen blijven de Eredivisie, omdat ze op de 34 speelrondes en de stand na 90 minuten rusten.
 Op Cijfers staan ze samen in de groep Competitie, en elk heeft als laatste regel "Alleen de Eredivisie" (`EredivisieOnly`).
 Op de pagina van een club volgt de kaart Resultaten sinds de schakelaar ook niet: hij telt de Eredivisie, omdat de grafiek twee wedstrijden per seizoen kan tonen en een bekerwedstrijd of play-offwedstrijd geen vaste plek in een seizoen heeft.

@@ -20,7 +20,7 @@ import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { filterHref, parseFilterQuery } from '#src/filter-query'
 import { sourceName, sourceOf } from '#src/match-sources'
-import { getEditedMatches, getMatchSeasons, getMatchSource } from '#src/matches'
+import { getEditedMatches, getMatchSeasons, getMatchSource, getPlayedCompetitions } from '#src/matches'
 import { pageMetadata, seasonPageMetadata } from '#src/metadata'
 import { dutchDay } from '#src/noteworthy'
 import {
@@ -79,21 +79,24 @@ import { withBranch } from '#src/title'
  */
 const loadClubList = cache(async () => {
   try {
-    const [all, league, playoffs, cup, europe, seasons, pages, edited, source, lastWins] = await Promise.all([
-      getClubRecords('all'),
-      getClubRecords('league'),
-      getClubRecords('playoffs'),
-      getClubRecords('cup'),
-      getClubRecords('europe'),
-      getMatchSeasons(),
-      getSourcePages(),
-      getEditedMatches(),
-      getMatchSource(),
-      // The days are counted from the day in the Netherlands now, and this is never kept.
-      getLastWinPlaces(dutchDay(new Date())),
-    ])
+    const [all, league, playoffs, cup, europe, competitions, seasons, pages, edited, source, lastWins] =
+      await Promise.all([
+        getClubRecords('all'),
+        getClubRecords('league'),
+        getClubRecords('playoffs'),
+        getClubRecords('cup'),
+        getClubRecords('europe'),
+        getPlayedCompetitions(),
+        getMatchSeasons(),
+        getSourcePages(),
+        getEditedMatches(),
+        getMatchSource(),
+        // The days are counted from the day in the Netherlands now, and this is never kept.
+        getLastWinPlaces(dutchDay(new Date())),
+      ])
 
     return {
+      competitions,
       edited,
       kind: 'found',
       lastWins,
@@ -224,6 +227,7 @@ export async function ClubListPage({ searchParams }: { searchParams: Promise<Sea
           <ClubsCard
             address={opponentsPath}
             choice={competition}
+            competitions={loaded.competitions}
             query={competitionQuery(competition)}
             records={records}
             since={since}
@@ -233,6 +237,7 @@ export async function ClubListPage({ searchParams }: { searchParams: Promise<Sea
           <RankingCard
             address={opponentsPath}
             choice={competition}
+            competitions={loaded.competitions}
             query={competitionQuery(competition)}
             records={venueRecords}
             since={since}
@@ -240,6 +245,7 @@ export async function ClubListPage({ searchParams }: { searchParams: Promise<Sea
           <RankingCard
             address={opponentsPath}
             choice={competition}
+            competitions={loaded.competitions}
             low
             query={competitionQuery(competition)}
             records={venueRecords}
@@ -341,7 +347,10 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
   const noneYet =
     competition === 'all'
       ? 'We hebben nog niet tegen deze club gespeeld.'
-      : `In ${competitionWords(competition)} hebben we nog niet tegen deze club gespeeld.`
+      : `In ${competitionWords(
+          competition,
+          matches.map((match) => match.competition),
+        )} hebben we nog niet tegen deze club gespeeld.`
   const earlier = earlierNames(loaded.page.names, club.name)
   const stadiums = stadiumViewsOf(loaded.page.stadiums, matches)
   const hasNews = loaded.news.length > 0
@@ -378,6 +387,7 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
           <Page.Section area="summary" aria-label="Onze uitslagen">
             <ClubSummaryCard
               choice={competition}
+              competitions={meetings.map((match) => match.competition)}
               name={club.name}
               now={now}
               since={sinceOf(loaded.seasons)}

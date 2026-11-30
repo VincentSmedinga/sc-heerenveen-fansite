@@ -1142,7 +1142,7 @@ describe('the head coaches of the season', () => {
     expect(html).toContain('<section class="hf-card hf-card-strong" aria-labelledby="hoofdtrainer">')
     expect(html.indexOf('id="hoofdtrainer"')).toBeGreaterThan(html.indexOf('id="stand"'))
     expect(html).toContain('aria-label="De stand en de hoofdtrainer"')
-    expect(html).not.toContain('hoe-vaak-welke-uitslag')
+    expect(html).not.toContain('uitslagen-geteld')
     expect(html.indexOf('id="hoofdtrainer"')).toBeLessThan(html.indexOf('hf-wikipedia-credit'))
     expect(card).not.toContain('hf-wikipedia-credit')
     expect(html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)).toHaveLength(6)
