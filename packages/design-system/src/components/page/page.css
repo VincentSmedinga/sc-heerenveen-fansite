@@ -58,6 +58,8 @@
    * The band is as wide as the page, and the padding on the sides keeps what is in it in the column, in line with the body.
    *
    * It is one row: the logo, on the left, and the theme button (.hf-theme-button) on the right.
+   * There is 0.5rem between the logo and the first button, and no room between two buttons:
+   * each has room of its own round its icon, so they stand against each other.
    * The logo takes the room the buttons leave. It keeps room for its shield and the longest
    * word of the wordmark beside each other, about eight times the size of the wordmark, or
    * the whole row where that is less. Where the buttons don't fit beside that, with the text
@@ -92,11 +94,11 @@
     color: var(--hf-colour-text-default);
     display: flex;
     flex-wrap: wrap;
-    gap: var(--hf-space-xs) var(--hf-space-s);
     justify-content: flex-end;
     padding-block: max(var(--hf-space-m), env(safe-area-inset-top, 0px)) var(--hf-space-xs);
     padding-inline: max(var(--hf-page-inset), env(safe-area-inset-left, 0px))
       max(var(--hf-page-inset), env(safe-area-inset-right, 0px));
+    row-gap: var(--hf-space-xs);
 
     /*
      * The logo is an inline-flex box in the line of text of the link around it. On the baseline of a line of 24px it
@@ -115,6 +117,11 @@
       @media (width >= 74rem) {
         margin-inline-start: calc(-1 * var(--hf-logo-hang));
       }
+    }
+
+    /* The room is before the first button only, not between the buttons. */
+    > :where(:first-child + *) {
+      margin-inline-start: var(--hf-space-s);
     }
   }
 

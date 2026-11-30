@@ -4191,14 +4191,9 @@
 - **Alternatieven:** het woordmerk laten afbreken op twee regels; een kleiner vast woordmerk; "sinds 1997" weglaten op een telefoon.
 - **Later:** zie _"Sinds 1997" staat achter het motto in de footer, niet meer in het logo_ (30 november 2026): "sinds 1997" staat niet meer onder of naast het woordmerk, en de regel voor 600 pixels is weg.
 - **Later:** zie _De knoppen in de header gaan naar een volgende rij als het logo de ruimte nodig heeft_ (30 november 2026): de header is geen raster meer.
-  Met de knop voor je account erbij staat het woordmerk van 320 tot 427 pixels op twee regels, en vanaf 427 pixels op één regel.
-  Op 320, 360 en 390 pixels waren het voor #1753 ook twee regels.
+  Met de knop voor je account erbij staat het woordmerk van 320 tot 377 pixels op twee regels, en vanaf 377 pixels op één regel.
+  Voor #1753 waren het op 390 pixels ook nog twee regels.
   De lettergrootte blijft zoals hij was.
-  Eén uitzondering op "de hoogte hangt niet af van het lettertype" nemen we voor lief.
-  Zolang het lettertype niet geladen is, is de header van 427 tot en met 434 pixels hoogstens 2 pixels hoger.
-  Daar neemt het vervangende lettertype twee regels en Truculenta één.
-  Voor #1753 was het verschil op die breedtes tot 19 pixels.
-  Het alternatief, een minimale hoogte rond een breekpunt, hangt af van het vervangende lettertype van elk apparaat.
 
 ## Alleen kaarten van een spel krijgen een groot watermerk van dat spel
 
@@ -5119,9 +5114,20 @@
     Het houdt ruimte voor het schild en het langste woord naast elkaar: ongeveer acht keer de maat van het woordmerk, of de hele rij als die smaller is.
   - Passen de knoppen daar niet naast, dan gaan ze aan de rechterkant naar een volgende rij.
   - Past het langste woord ook op een eigen rij niet naast het schild, dan staat het woordmerk onder het schild.
-  - Op de gewone lettergrootte staan het logo en de knoppen waar ze in het raster stonden, van 320 tot 1280 pixels.
+  - Op de gewone lettergrootte blijft alles op één rij, van 320 tot 1280 pixels.
 - **Waarom:** met tekst van 200 procent viel de sitenaam over de twee knoppen.
   Dat mag niet (WCAG 1.4.4 en 1.4.10).
 - **Nadeel:** met flink vergrote tekst is de header hoger, en bij sommige maten staan de twee knoppen onder elkaar.
   De maat van acht keer hoort bij deze naam: met een langere naam moet je hem opnieuw meten.
 - **Alternatieven:** het raster houden (de naam blijft over de knoppen vallen); de naam binnen een woord laten afbreken (slecht leesbaar); een breekpunt in pixels (volgt de lettergrootte en het aantal knoppen niet).
+
+## De twee ronde knoppen in de header staan tegen elkaar
+
+- **Datum:** 30 november 2026
+- **Besluit:** tussen twee ronde knoppen in de header zit geen ruimte (#1753).
+  Tussen het logo en de eerste knop blijft 0,5 rem.
+- **Waarom:** elke knop heeft zelf al ruimte om zijn pictogram: 44 pixels om een pictogram van 26 pixels.
+  De naam van de site krijgt 8 pixels meer.
+  Met de knop voor je account staat hij daardoor al vanaf 377 pixels op één regel, in plaats van vanaf 427 pixels.
+  De header is nu op elke breedte onder 480 pixels 64 pixels hoog, ook zolang het lettertype niet geladen is.
+- **Alternatieven:** 0,5 rem tussen de knoppen houden (de header hangt dan van 427 tot en met 434 pixels van het lettertype af); ook de ruimte voor de eerste knop weghalen (de naam staat dan al vanaf 355 pixels op één regel, maar vlak tegen de knop).

@@ -128,7 +128,12 @@ describe('the row of the header in page.css', () => {
 
   it('keeps the space under the logo that was between the logo and the line of the menu', () => {
     expect(header).toContain('padding-block: max(var(--hf-space-m), env(safe-area-inset-top, 0px)) var(--hf-space-xs);')
-    expect(header).toContain('gap: var(--hf-space-xs) var(--hf-space-s);')
+    expect(header).toContain('row-gap: var(--hf-space-xs);')
+  })
+
+  it('has 0.5rem between the logo and the first button, and no room between two buttons', () => {
+    expect(header).not.toMatch(/(?<![a-z-])gap:|column-gap/)
+    expect(header).toMatch(/> :where\(:first-child \+ \*\) \{\s*margin-inline-start: var\(--hf-space-s\);\s*\}/)
   })
 
   it('aligns the logo in its link to the top, so the link is as tall as the logo and not as the line of text', () => {
