@@ -3,13 +3,19 @@ import preview from '#.storybook/preview'
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { Card } from '../card/Card'
 import { MatchSubstitutes } from '../match-substitutes/MatchSubstitutes'
+import { Text } from '../text/Text'
 import { MatchPitch, type MatchPitchTeam } from './MatchPitch'
 import { type PitchPlayerData } from './PitchPlayer'
 
 const meta = preview.meta({
   argTypes: {
     extraTime: { description: 'Of de wedstrijd in verlenging ging. De ringen lopen dan tot 120 minuten.' },
-    headingLevel: { description: 'Het niveau van de koppen met de teams in de lijst onder het veld.' },
+    headingLevel: { description: 'Het niveau van de kop van een team dat niet op het veld staat, boven zijn lijst.' },
+    note: {
+      control: false,
+      description:
+        'Een opmerking over het veld, zoals dat een formatie is afgeleid. Ze staat onder de uitleg van de merken en boven de lijst van een team dat niet op het veld staat.',
+    },
     opponent: {
       description:
         'De tegenstander: bovenaan op een rechtop veld, rechts op een liggend veld. Laat je hem weg, dan staat alleen sc Heerenveen op het veld, en zegt het onderdeel niets over hem.',
@@ -29,9 +35,10 @@ const meta = preview.meta({
       description: {
         component: [
           'De opstelling van beide teams op een veld, getekend uit de formatie en de volgorde van de spelers; een ring om elke speler toont de minuten die hij speelde, en merken tonen doelpunten, kaarten, wissels en de aanvoerder.',
-          'Het veld is zo groot als er teams op staan: beide teams, de helft van één team, of geen veld als er van geen van beide een bruikbare formatie is. Een schermlezer hoort per team een lijst met één zin per speler, en onder het veld staat dezelfde opstelling als lijst.',
-          'Hij is gebouwd uit `PitchPlayer`, `PlayerName`, `MatchIcon`, `Disclosure`, `Heading` en `Tag`.',
-          'In de namenlijst onder het veld staat boven elke naam een dunne lijn, ook boven de eerste, met de krappe maat van de meeste lijsten.',
+          'Het veld is zo groot als er teams op staan: beide teams, de helft van één team, of geen veld als er van geen van beide een bruikbare formatie is.',
+          'Onder elke speler staat zijn hele naam. Een lange naam loopt door op een volgende regel, en dan wordt het veld hoger waar dat nodig is.',
+          'Een schermlezer hoort per team op het veld een lijst met één zin per speler. Alleen een team dat niet op het veld staat, heeft eronder een zin, een kop en zijn spelers als lijst, met boven elke naam een dunne lijn.',
+          'Hij is gebouwd uit `PitchPlayer`, `PlayerName`, `MatchIcon`, `Heading` en `Tag`.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -207,6 +214,49 @@ export const LongNames = meta.story({
   name: 'Lange namen',
 })
 
+// The longest names a pitch has to fit, all made up.
+const longPlayers = (): PitchPlayerData[] =>
+  [
+    ['Onwaarschijnlijkheidsveldman', 'Rick'],
+    ['Proefveld-Voorbeeldstra', 'Thijs'],
+    ['van der Meulen-Voorbeeld', 'Gerrit'],
+    ['Wimmelbergenhuizen', 'Wim'],
+    ['Sjabloonsma', 'Ties'],
+    ['Maquettewoud', 'Daan'],
+    ['van den Proefpolder', 'Milan'],
+    ['Dummywoudstra', 'Sven'],
+    ['Monsterhuizen-Demo', 'Jelle'],
+    ['Voorbeeldstra', 'Luuk'],
+    ['Testdorpermeer', 'Okke'],
+  ].map(([surname, givenName], index) =>
+    player(index + 1, surname ?? '', givenName ?? '', {
+      captain: index === 0,
+      ...(index % 3 === 1 ? { card: { kind: 'yellow-card', minute: 27 } } : {}),
+      ...(index % 4 === 2 ? { goals: [{ minute: 12 }] } : {}),
+      ...(index % 3 === 0 ? { minutesPlayed: 62, substitutedOffAt: 62 } : {}),
+    }),
+  )
+
+export const HeaviestCases = meta.story({
+  args: { headingLevel: 3, opponent: opponent('3-7', longPlayers()), ours: ours('6-3-1', longPlayers()) },
+  // As narrow as in a card on a phone of 320 pixels.
+  decorators: [
+    (Story) => (
+      <div style={{ inlineSize: '18rem', maxInlineSize: '100%' }}>
+        <Story />
+      </div>
+    ),
+  ],
+  name: 'Lange namen met zes en zeven in een rij, vijf rijen en een half veld',
+  render: (args) => (
+    <div className="hf-flow">
+      <MatchPitch {...args} />
+      <MatchPitch {...args} opponent={opponent('3-1-4-2', longPlayers())} ours={ours('4-1-2-1-2', longPlayers())} />
+      <MatchPitch {...args} opponent={opponent(null, longPlayers())} ours={ours('2-7-1', longPlayers())} />
+    </div>
+  ),
+})
+
 export const HalfPitch = meta.story({
   args: {
     headingLevel: 3,
@@ -243,6 +293,17 @@ export const HalfPitchOpponentLyingDown = meta.story({
     ours: ours(null),
   },
   name: 'Het halve veld van alleen de tegenstander liggend',
+})
+
+export const WithNote = meta.story({
+  args: {
+    headingLevel: 3,
+    note: <Text>De formatie is afgeleid uit de linie van de spelers en kan afwijken van wat er is gespeeld.</Text>,
+    opponent: opponent(null),
+    ours: ours('4-3-3'),
+  },
+  decorators: [phone],
+  name: 'Een opmerking boven de lijst van een team zonder formatie',
 })
 
 export const NoPitch = meta.story({

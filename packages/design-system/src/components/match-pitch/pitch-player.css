@@ -138,32 +138,34 @@
 
   /*
    * The surname in small letters on a pale label, so it can be read over the stripes and the
-   * lines. A long name runs over two lines with hyphens and then ends in "…".
+   * lines. A long name runs over as many lines as it needs, with hyphens: it is never cut off.
    */
   .hf-pitch-player-surname {
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
     background-color: color-mix(in srgb, var(--hf-colour-background-pitch) 82%, transparent);
     border-radius: 0.25rem;
-    display: -webkit-box;
     font-size: 0.75em;
     font-weight: var(--hf-name-font-weight);
     hyphens: auto;
     line-height: 1.1;
     max-inline-size: 100%;
-    overflow: hidden;
     overflow-wrap: anywhere;
     padding-inline: var(--hf-space-xs);
   }
 
   /*
-   * On a very narrow pitch (a phone of 320 pixels) there is room for one line of name between
-   * two rows, so a long name is cut with "…" and the lines stay clear of the next row.
+   * With very little room on the pitch, as in a row of six, a long name breaks anywhere and
+   * without a hyphen: WebKit lets a word with no place for a hyphen in the room stick out. It
+   * has no room beside it then, so it breaks less often, and it stands a little lower, clear of
+   * the marks of the players beside it.
    */
-  @container hf-match-pitch (max-width: 18rem) {
-    .hf-pitch-player-surname {
-      -webkit-line-clamp: 1;
+  @container hf-pitch-player (max-width: 3.25rem) {
+    .hf-pitch-player .hf-pitch-player-drawing {
+      gap: calc(var(--hf-space-xs) + 0.125rem);
+    }
+
+    .hf-pitch-player .hf-pitch-player-surname {
       hyphens: manual;
+      padding-inline: 0;
     }
   }
 

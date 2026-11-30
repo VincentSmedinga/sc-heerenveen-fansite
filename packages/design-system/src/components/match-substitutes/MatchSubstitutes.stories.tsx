@@ -28,6 +28,7 @@ const meta = preview.meta({
         component: [
           'De wissels van één team: wie erin kwam, met zijn doelpunten achter zijn naam, en onder de naam in welke minuut en voor wie.',
           'Elke speler heeft een stip met het rugnummer en een boog die begint bij de minuut van invallen, zoals op het veld. De spelers op de bank die niet inviellen staan er niet bij, want het verslag legt ze niet vast.',
+          'Zet twee teams in `MatchSubstitutes.Group`: ze staan naast elkaar waar daar ruimte voor is, en anders onder elkaar, in de volgorde die je geeft. Zet de thuisclub eerst.',
           'Hij is gebouwd uit `PitchPlayer`, `PlayerDisc`, `MatchIcon`, `PlayerName` en `Heading`.',
         ].join('\n'),
       },

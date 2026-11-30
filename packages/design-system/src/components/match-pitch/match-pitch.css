@@ -2,8 +2,14 @@
  * The pitch with the line-up of both teams. It stands upright below 40 rem (a phone), with
  * sc Heerenveen at the bottom, and lies down from 40 rem, with sc Heerenveen on the left. The
  * pitch is a grass mat with ten stripes, the halfway line, the centre circle, the penalty areas
- * and the goal areas. Players are placed by custom properties that the component sets
- * (percentages of the pitch, one pair for each position); this file only reads them.
+ * and the goal areas.
+ *
+ * Each team is a grid on its half, and the pitch is as high as the two grids. The component
+ * sets the tracks of a grid and the place of each player as custom properties (see
+ * pitch-layout.ts); this file only reads them. A track is as high as the pitch gives a row of
+ * players, or as high as the names in it when they need more: no name is cut off, and the
+ * pitch only grows where a name doesn't fit. When all fit, the pitch is 5 wide by 11 high when
+ * upright, and 16 by 9 lying down.
  *
  * With one team on it the pitch is cut in half, at the same scale as the whole pitch: the half
  * of that team, with the halfway line and half the centre circle on its edge. Upright it is as
@@ -66,7 +72,9 @@
   .hf-match-pitch-field {
     --hf-pitch-dot: 2.25rem;
 
-    aspect-ratio: 5 / 11;
+    /* From the halfway line to the discs of our attack: 6% of the upright pitch's length. */
+    --hf-pitch-halfway-room: 13.2cqw;
+
     background: repeating-linear-gradient(
       to bottom,
       var(--hf-colour-background-pitch) 0 10%,
@@ -76,6 +84,8 @@
     border-radius: 0.5rem;
     color: var(--hf-card-line-graphic, var(--hf-colour-line-graphic-surface));
     container: hf-match-pitch-field / inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     overflow: hidden;
     position: relative;
   }
@@ -84,10 +94,17 @@
     --hf-pitch-dot: 2rem;
   }
 
-  /* On a very narrow pitch the discs are smaller, so each name keeps clear of the next row. */
+  /* On a very narrow pitch the discs are smaller, so each row needs less height. */
   @container hf-match-pitch (max-width: 18rem) {
     .hf-match-pitch-field {
       --hf-pitch-dot: 2rem;
+    }
+  }
+
+  /* On a narrow pitch a name has less room beside it, so fewer names break in two. */
+  @container hf-match-pitch (max-width: 24rem) {
+    .hf-match-pitch-field .hf-pitch-player-surname {
+      padding-inline: 0.125rem;
     }
   }
 
@@ -137,26 +154,64 @@
     inset-block-end: -2px;
   }
 
-  /* The players of a team fill the field, so each is placed from its edges. */
+  /* The grid of a team lies over the lines, which come first in the field. */
   .hf-match-pitch-team {
-    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--hf-pitch-portrait-rows);
     list-style: none;
     margin: 0;
     padding: 0;
-    position: absolute;
+    position: relative;
   }
 
+  /*
+   * All players share the one column: the room beside a player sets the place across the pitch.
+   * The room under a player keeps the name clear of the marks of the next row.
+   */
   .hf-match-pitch-team > .hf-pitch-player {
+    container: hf-pitch-player / inline-size;
+    grid-column: 1;
+    grid-row: var(--hf-pitch-portrait-row);
     inline-size: var(--hf-pitch-share);
-    inset-block-start: var(--hf-pitch-portrait-y);
-    inset-inline-start: var(--hf-pitch-portrait-x);
-    position: absolute;
-    transform: translate(-50%, calc(var(--hf-pitch-dot) / -2));
+    margin-inline-start: calc(var(--hf-pitch-portrait-x) - var(--hf-pitch-share) / 2);
+    padding-block-end: calc(var(--hf-space-xs) + 0.125rem);
+    place-self: start start;
   }
 
-  /* On a narrow pitch with five in a row, or five rows, there is no room for the names. */
-  .hf-match-pitch-crowded .hf-pitch-player-name {
-    display: none;
+  /*
+   * Upright, with both teams: theirs above ours. The halfway line and the centre circle lie on
+   * the edge between the two grids, wherever that is when one grid is higher than the other.
+   */
+  @container hf-match-pitch not (min-width: 40rem) {
+    .hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-field-half) {
+      > .hf-match-pitch-team-theirs {
+        grid-row: 1;
+      }
+
+      > .hf-match-pitch-team-ours,
+      > .hf-match-pitch-line-half,
+      > .hf-match-pitch-line-circle {
+        grid-row: 2;
+      }
+
+      > .hf-match-pitch-line-half {
+        inset-block-start: 0;
+      }
+
+      > .hf-match-pitch-line-circle {
+        inset-block-start: -15cqw;
+      }
+
+      /*
+       * The names of their attack may cross the halfway line, into the room above the discs of
+       * our attack: only what passes that room makes their grid higher.
+       */
+      > .hf-match-pitch-team-theirs > .hf-match-pitch-attack {
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- overlaps */
+        margin-block-end: calc(var(--hf-pitch-dot) / 2 - var(--hf-pitch-halfway-room));
+      }
+    }
   }
 
   .hf-match-pitch-note {
@@ -200,6 +255,7 @@
     margin-inline: 4px calc(4px + var(--hf-space-xs));
   }
 
+  /* The teams that are not on the pitch, side by side where there is room. */
   .hf-match-pitch-rosters {
     display: grid;
     gap: var(--hf-space-m) var(--hf-space-xl);
@@ -224,13 +280,13 @@
   /*
    * From 40 rem the pitch lies down, 16 to 9 (3 to 2 with a crowded row, which needs more
    * height for the names), and everything turns a quarter: the stripes, the lines and the
-   * places of the players.
+   * grids of the teams, which now stand side by side.
    */
   @container hf-match-pitch (min-width: 40rem) {
     .hf-match-pitch-field {
       --hf-pitch-dot: 2.5rem;
+      --hf-pitch-landscape-height: 56.25cqw;
 
-      aspect-ratio: 16 / 9;
       background: repeating-linear-gradient(
         to right,
         var(--hf-colour-background-pitch) 0 10%,
@@ -239,7 +295,19 @@
     }
 
     .hf-match-pitch-crowded {
-      aspect-ratio: 3 / 2;
+      --hf-pitch-landscape-height: 66.667cqw;
+    }
+
+    .hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-field-half) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      > .hf-match-pitch-team-ours {
+        grid-area: 1 / 1;
+      }
+
+      > .hf-match-pitch-team-theirs {
+        grid-area: 1 / 2;
+      }
     }
 
     .hf-match-pitch-line-half {
@@ -295,18 +363,16 @@
       inset-inline: auto -2px;
     }
 
+    .hf-match-pitch-team {
+      grid-template-rows: var(--hf-pitch-landscape-rows);
+    }
+
+    /* The players of a row stand under each other, each in the middle of its own tracks. */
     .hf-match-pitch-team > .hf-pitch-player {
+      align-self: center;
+      grid-row: var(--hf-pitch-landscape-row);
       inline-size: var(--hf-pitch-landscape-share);
-      inset-block-start: var(--hf-pitch-landscape-y);
-      inset-inline-start: var(--hf-pitch-landscape-x);
-    }
-
-    .hf-match-pitch-crowded .hf-pitch-player-name {
-      display: flex;
-    }
-
-    .hf-match-pitch-note-crowded {
-      display: none;
+      margin-inline-start: calc(var(--hf-pitch-landscape-x) - var(--hf-pitch-landscape-share) / 2);
     }
   }
 
@@ -317,7 +383,6 @@
    * centre circle.
    */
   .hf-match-pitch-field-half {
-    aspect-ratio: 10 / 11;
     background-size: 100% 200%;
   }
 
@@ -365,14 +430,15 @@
   @container hf-match-pitch (min-width: 40rem) {
     /* The half lies down as high as the whole pitch and half as wide, in the card's middle. */
     .hf-match-pitch-field-half {
-      aspect-ratio: 8 / 9;
+      --hf-pitch-landscape-height: 112.5cqw;
+
       background-size: 200% 100%;
       inline-size: 50%;
       justify-self: center;
     }
 
     .hf-match-pitch-field-half.hf-match-pitch-crowded {
-      aspect-ratio: 3 / 4;
+      --hf-pitch-landscape-height: 133.333cqw;
     }
 
     .hf-match-pitch-field-ours {

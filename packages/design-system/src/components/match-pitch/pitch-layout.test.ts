@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { isCrowdedFormation, lineUpSize, parseFormation, pitchSpots } from './pitch-layout'
+import { isCrowdedFormation, lineUpSize, parseFormation, pitchLayout, type PitchSpot } from './pitch-layout'
 
-// The formations the form offers, and two with more rows that the design also has to fit.
+// The formations the form offers, some with more rows, and the fullest rows of the old reports.
 const formations = [
   '4-3-3',
   '4-4-2',
@@ -18,19 +18,27 @@ const formations = [
   '3-4-2-1',
   '4-1-2-1-2',
   '3-1-4-2',
+  '6-3-1',
+  '2-7-1',
+  '3-7',
+  '4-6',
 ]
 
-// The least room on a phone and on a small desktop, in pixels: the width of the pitch, the size
-// of a player and the height of the name under it (two lines of small letters).
-const portraitWidth = 288
-const portraitHeight = (portraitWidth * 11) / 5
-const landscapeWidth = 640
-const nameHeight = 29
+const spotsOf = (formation: string, ours: boolean) => pitchLayout(formation, lineUpSize, ours)?.spots ?? []
 
-type Box = { height: number; left: number; top: number; width: number }
+/** The first track and the number of tracks of a spot on the pitch that lies down. */
+const lyingTracks = (spot: PitchSpot) => {
+  const [, first, span] = /^(\d+) \/ span (\d+)$/u.exec(spot.landscape.row) ?? []
 
-const overlap = (a: Box, b: Box) =>
-  a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + b.height && b.top < a.top + a.height
+  return { first: Number(first), span: Number(span) }
+}
+
+/** Whether two stretches of a line have a part in common. */
+const share = (a: { from: number; to: number }, b: { from: number; to: number }) => a.from < b.to && b.from < a.to
+
+/** The players of each track of the upright grid. */
+const rowsOf = (spots: readonly PitchSpot[]) =>
+  [...new Set(spots.map((spot) => spot.portrait.row))].map((row) => spots.filter((spot) => spot.portrait.row === row))
 
 describe('parseFormation', () => {
   it('reads the rows of a formation', () => {
@@ -52,166 +60,146 @@ describe('parseFormation', () => {
   })
 })
 
-describe('pitchSpots', () => {
-  it('gives no spots when the formation does not fit the players', () => {
-    expect(pitchSpots(null, lineUpSize, true)).toBeNull()
-    expect(pitchSpots('4-4-3', lineUpSize, true)).toBeNull()
-    expect(pitchSpots('4-4-2', 10, true)).toBeNull()
-    expect(pitchSpots('4-4-2', 12, true)).toBeNull()
+describe('pitchLayout', () => {
+  it('gives no layout when the formation does not fit the players', () => {
+    expect(pitchLayout(null, lineUpSize, true)).toBeNull()
+    expect(pitchLayout('4-4-3', lineUpSize, true)).toBeNull()
+    expect(pitchLayout('4-4-2', 10, true)).toBeNull()
+    expect(pitchLayout('4-4-2', 12, true)).toBeNull()
   })
 
-  it('puts the goalkeeper first, then the rows of the formation, each a step further up', () => {
-    const spots = pitchSpots('4-3-3', lineUpSize, true) ?? []
+  it('puts the goalkeeper first, then the rows of the formation, each a track further up', () => {
+    const spots = spotsOf('4-3-3', true)
 
     expect(spots).toHaveLength(lineUpSize)
-    // sc Heerenveen is at the bottom: the further up the row, the smaller y.
-    const ys = spots.map((spot) => spot.portrait.y)
-    expect(ys[0]).toBeGreaterThan(ys[1] ?? 0)
-    expect(ys.slice(1, 5)).toEqual([ys[1], ys[1], ys[1], ys[1]])
-    expect(ys[1]).toBeGreaterThan(ys[5] ?? 0)
-    expect(ys[5]).toBeGreaterThan(ys[8] ?? 0)
+    // sc Heerenveen is at the bottom: the first track is the room under the halfway line, the
+    // attack comes next and the goalkeeper last.
+    expect(spots.map((spot) => spot.portrait.row)).toEqual([5, 4, 4, 4, 4, 3, 3, 3, 2, 2, 2])
     expect(spots[0]?.portrait.x).toBe(50)
+    // The opponent is at the top, with his goalkeeper in the first track after the room.
+    expect(spotsOf('4-3-3', false).map((spot) => spot.portrait.row)).toEqual([2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5])
+    expect(spots.map((spot) => spot.attack)).toEqual([...Array(8).fill(false), true, true, true])
   })
 
-  it('mirrors the opponent: at the top when upright, on the right when it lies down', () => {
-    const ours = pitchSpots('4-4-2', lineUpSize, true) ?? []
-    const theirs = pitchSpots('4-4-2', lineUpSize, false) ?? []
-
-    expect(ours[0]?.portrait.y).toBeGreaterThan(50)
-    expect(theirs[0]?.portrait.y).toBeLessThan(50)
-    expect(ours[0]?.landscape.x).toBeLessThan(50)
-    expect(theirs[0]?.landscape.x).toBeGreaterThan(50)
+  it('has the tracks of the upright pitch: room for the discs, and a share of the length for each row', () => {
+    expect(pitchLayout('4-3-3', lineUpSize, true)?.portraitRows).toBe(
+      'calc(var(--hf-pitch-halfway-room) - var(--hf-pitch-dot) / 2) repeat(3, minmax(26.77cqw, auto)) minmax(calc(16.5cqw + var(--hf-pitch-dot) / 2), auto)',
+    )
+    expect(pitchLayout('4-4-2', lineUpSize, false)?.portraitRows).toBe(
+      'calc(16.5cqw - var(--hf-pitch-dot) / 2) repeat(3, minmax(26.77cqw, auto)) minmax(calc(var(--hf-pitch-halfway-room) + var(--hf-pitch-dot) / 2), auto)',
+    )
   })
 
-  it('puts the first player of a row on the left hand of the team, upright and lying down', () => {
-    // sc Heerenveen attacks up when upright and to the right when lying down; the opponent the
-    // other way, so the left hand of a team is on the left, then at the top for sc Heerenveen.
-    const ours = pitchSpots('4-4-2', lineUpSize, true) ?? []
-    const theirs = pitchSpots('4-4-2', lineUpSize, false) ?? []
+  it('has half the length of the pitch for each team when its names fit', () => {
+    // 11 to 5 for the whole pitch: 220 hundredths of its width, half for each team. The room
+    // for half a disc is added to one end and taken from the other.
+    const halfwayRoom = 13.2
 
-    // The first row of the formation is the players 1 to 4.
-    expect(ours[1]?.portrait.x).toBeLessThan(ours[4]?.portrait.x ?? 0)
-    expect(ours[1]?.landscape.y).toBeLessThan(ours[4]?.landscape.y ?? 0)
-    expect(theirs[1]?.portrait.x).toBeGreaterThan(theirs[4]?.portrait.x ?? 0)
-    expect(theirs[1]?.landscape.y).toBeGreaterThan(theirs[4]?.landscape.y ?? 0)
-  })
+    ;['4-3-3', '4-2-3-1', '4-1-2-1-2', '3-7'].forEach((formation) => {
+      ;[true, false].forEach((ours) => {
+        const rows = pitchLayout(formation, lineUpSize, ours)?.portraitRows ?? ''
+        const [, count, step] = /repeat\((\d+), minmax\(([\d.]+)cqw, auto\)\)/u.exec(rows) ?? []
+        const length = Number(count) * Number(step) + 16.5 + halfwayRoom
 
-  it.each(formations)('puts the players of a half where they stand on the whole pitch, for %s', (formation) => {
-    ;[true, false].forEach((ours) => {
-      const whole = pitchSpots(formation, lineUpSize, ours) ?? []
-      const half = pitchSpots(formation, lineUpSize, ours, true) ?? []
-
-      expect(half).toHaveLength(lineUpSize)
-      half.forEach((spot, index) => {
-        const full = whole[index]!
-        // sc Heerenveen has the bottom and left half, the opponent the top and right half.
-        const portraitY = ours ? 50 + spot.portrait.y / 2 : spot.portrait.y / 2
-        const landscapeX = ours ? spot.landscape.x / 2 : 50 + spot.landscape.x / 2
-
-        // A percentage is rounded to a tenth, so doubling it may differ by that much.
-        expect(Math.abs(portraitY - full.portrait.y)).toBeLessThanOrEqual(0.1)
-        expect(Math.abs(landscapeX - full.landscape.x)).toBeLessThanOrEqual(0.1)
-        expect(spot.portrait.x).toBe(full.portrait.x)
-        expect(spot.landscape.y).toBe(full.landscape.y)
-        expect(spot.share).toBe(full.share)
-        expect(Math.abs(spot.landscapeShare / 2 - full.landscapeShare)).toBeLessThanOrEqual(0.1)
-        expect(spot.portrait.y).toBeGreaterThanOrEqual(0)
-        expect(spot.portrait.y).toBeLessThanOrEqual(100)
-        expect(spot.landscape.x).toBeGreaterThanOrEqual(0)
-        expect(spot.landscape.x).toBeLessThanOrEqual(100)
+        expect(Math.abs(length - 110)).toBeLessThanOrEqual(0.05)
       })
     })
   })
 
+  it('mirrors the opponent across the pitch and on the pitch that lies down', () => {
+    const ours = spotsOf('4-4-2', true)
+    const theirs = spotsOf('4-4-2', false)
+
+    // The first row of the formation is the players 1 to 4. sc Heerenveen attacks up when
+    // upright and to the right when lying down; the opponent the other way, so the left hand of
+    // a team is on the left, then at the top for sc Heerenveen.
+    expect(ours[1]?.portrait.x).toBeLessThan(ours[4]?.portrait.x ?? 0)
+    expect(lyingTracks(ours[1]!).first).toBeLessThan(lyingTracks(ours[4]!).first)
+    expect(theirs[1]?.portrait.x).toBeGreaterThan(theirs[4]?.portrait.x ?? 0)
+    expect(lyingTracks(theirs[1]!).first).toBeGreaterThan(lyingTracks(theirs[4]!).first)
+    // Lying down each team has its own half: ours runs to the right, theirs to the left.
+    expect(ours[0]?.landscape.x).toBe(15)
+    expect(theirs[0]?.landscape.x).toBe(85)
+  })
+
+  it('shares out the lying tracks so that every row of the formation fits them evenly', () => {
+    const layout = pitchLayout('4-3-3', lineUpSize, true)!
+
+    expect(layout.landscapeRows).toBe(
+      'calc(var(--hf-pitch-landscape-height) * 0.1) repeat(12, minmax(calc(var(--hf-pitch-landscape-height) * 0.06667), auto)) calc(var(--hf-pitch-landscape-height) * 0.1)',
+    )
+    expect(layout.spots.slice(1, 5).map((spot) => spot.landscape.row)).toEqual([
+      '2 / span 3',
+      '5 / span 3',
+      '8 / span 3',
+      '11 / span 3',
+    ])
+    // A row of five or more uses more of the height of the pitch.
+    expect(pitchLayout('3-5-2', lineUpSize, true)?.landscapeRows).toContain(
+      'calc(var(--hf-pitch-landscape-height) * 0.06) repeat(',
+    )
+  })
+
   it('spreads a row of four wider than a row of three, and gives its names more room', () => {
-    const spots = pitchSpots('4-3-3', lineUpSize, true) ?? []
+    const spots = spotsOf('4-3-3', true)
 
     expect(spots.slice(1, 5).map((spot) => spot.portrait.x)).toEqual([15.5, 38.5, 61.5, 84.5])
     expect(spots[1]?.share).toBe(21.9)
     expect(spots.slice(5, 8).map((spot) => spot.portrait.x)).toEqual([23.3, 50, 76.7])
-    // Lying down the row of four is as it was, so the name of its last player stays inside.
-    expect(spots.slice(1, 5).map((spot) => spot.landscape.y)).toEqual([20, 40, 60, 80])
   })
 
   it('gives a row of five or more a little more room to the side', () => {
-    const wide = pitchSpots('3-5-2', lineUpSize, true) ?? []
-    const normal = pitchSpots('4-4-2', lineUpSize, true) ?? []
-
     // The outer players of the row of five stand further out than those of a row of four.
-    expect(wide[4]?.portrait.x).toBeLessThan(normal[1]?.portrait.x ?? 0)
+    expect(spotsOf('3-5-2', true)[4]?.portrait.x).toBeLessThan(spotsOf('4-4-2', true)[1]?.portrait.x ?? 0)
+  })
+
+  it('keeps a name that lies down clear of the marks of the next column, also with five rows', () => {
+    // The narrowest pitch that lies down, its distance between two columns of five rows, and
+    // the half of a disc of 40 pixels with a mark that sticks out 6,4 pixels, in pixels.
+    const width = 640
+    const columns = (0.365 / 5) * width
+    const discWithMark = 20 + 6.4
+    const halfName = (((spotsOf('4-1-2-1-2', true)[0]?.landscapeShare ?? 0) / 100) * (width / 2)) / 2
+
+    expect(halfName + discWithMark).toBeLessThanOrEqual(columns)
   })
 
   describe.each(formations)('%s', (formation) => {
-    const sizes = [
-      { height: portraitHeight, name: 'upright', playerSize: 32, spot: 'portrait' as const, width: portraitWidth },
-      { height: 360, name: 'lying down', playerSize: 40, spot: 'landscape' as const, width: landscapeWidth },
-    ]
+    it.each([true, false])('lets the names of one row stand next to each other without touching (%s)', (ours) => {
+      rowsOf(spotsOf(formation, ours)).forEach((row) => {
+        const boxes = row.map((spot) => ({
+          from: spot.portrait.x - spot.share / 2,
+          to: spot.portrait.x + spot.share / 2,
+        }))
 
-    it.each(sizes)('keeps every player of both teams apart when $name', ({ height, playerSize, spot, width }) => {
-      const boxes: Box[] = [true, false].flatMap((ours) =>
-        (pitchSpots(formation, lineUpSize, ours) ?? []).map((one) => ({
-          height: playerSize,
-          left: (one[spot].x / 100) * width - playerSize / 2,
-          top: (one[spot].y / 100) * height - playerSize / 2,
-          width: playerSize,
-        })),
-      )
-
-      expect(boxes).toHaveLength(lineUpSize * 2)
-      boxes.forEach((box, index) => {
-        boxes.slice(index + 1).forEach((other) => {
-          expect(overlap(box, other)).toBe(false)
-        })
-        // Inside the pitch.
-        expect(box.left).toBeGreaterThanOrEqual(0)
-        expect(box.left + box.width).toBeLessThanOrEqual(width)
-        expect(box.top).toBeGreaterThanOrEqual(0)
-        expect(box.top + box.height).toBeLessThanOrEqual(height)
-      })
-    })
-
-    it.each([
-      { name: 'on a phone of 320 pixels, one line of name', nameLines: 1, playerSize: 32, width: 253 },
-      { name: 'on a phone of 390 pixels, two lines of name', nameLines: 2, playerSize: 36, width: 326 },
-    ])('keeps the name of a player clear of the next row $name', ({ nameLines, playerSize, width }) => {
-      const rows = parseFormation(formation) ?? []
-
-      // With a row of five, or five rows, the names are left out on a phone.
-      if (isCrowdedFormation(rows)) {
-        return
-      }
-
-      const height = (width * 11) / 5
-      const ys = [...new Set((pitchSpots(formation, lineUpSize, true) ?? []).map((one) => one.portrait.y))]
-      const gaps = ys.slice(0, -1).map((y, index) => Math.abs(y - (ys[index + 1] ?? y)) * (height / 100))
-      // The disc, a little room, and the lines of the name (12 px, line height 1.1).
-      const needed = playerSize + 3 + nameLines * 13.2
-
-      gaps.forEach((gap) => {
-        expect(gap).toBeGreaterThanOrEqual(needed - 1)
-      })
-    })
-
-    it('lets the names of one row stand next to each other without touching', () => {
-      const spots = pitchSpots(formation, lineUpSize, true) ?? []
-      const rows = new Map<number, Box[]>()
-
-      spots.forEach((one) => {
-        const row = rows.get(one.portrait.y) ?? []
-        row.push({
-          height: nameHeight,
-          left: (one.portrait.x / 100) * portraitWidth - ((one.share / 100) * portraitWidth) / 2,
-          top: 0,
-          width: (one.share / 100) * portraitWidth,
-        })
-        rows.set(one.portrait.y, row)
-      })
-
-      rows.forEach((row) => {
-        row.forEach((box, index) => {
-          row.slice(index + 1).forEach((other) => {
-            expect(overlap(box, other)).toBe(false)
+        boxes.forEach((box, index) => {
+          expect(box.from).toBeGreaterThanOrEqual(0)
+          expect(box.to).toBeLessThanOrEqual(100)
+          boxes.slice(index + 1).forEach((other) => {
+            expect(share(box, other)).toBe(false)
           })
+        })
+      })
+    })
+
+    it.each([true, false])('keeps every player in his own part of the pitch that lies down (%s)', (ours) => {
+      const spots = spotsOf(formation, ours)
+      const boxes = spots.map((spot) => {
+        const { first, span } = lyingTracks(spot)
+
+        return {
+          across: { from: spot.landscape.x - spot.landscapeShare / 2, to: spot.landscape.x + spot.landscapeShare / 2 },
+          down: { from: first, to: first + span },
+        }
+      })
+
+      expect(boxes).toHaveLength(lineUpSize)
+      boxes.forEach((box, index) => {
+        // Inside the half of the team. A percentage is rounded to a tenth.
+        expect(box.across.from).toBeGreaterThanOrEqual(-0.1)
+        expect(box.across.to).toBeLessThanOrEqual(100.1)
+        boxes.slice(index + 1).forEach((other) => {
+          expect(share(box.across, other.across) && share(box.down, other.down)).toBe(false)
         })
       })
     })

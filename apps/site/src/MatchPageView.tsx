@@ -39,7 +39,8 @@ const levelOf = (level: Exclude<HeadingLevel, 1>, preview: boolean): Exclude<Hea
 
 /**
  * The cards of the page of a match, one after the other: Opstelling (the pitch, the explanation
- * of the marks, the substitutes and the list), Verloop and, with a shoot-out,
+ * of the marks, the list of a team that is not on the pitch and the substitutes), Verloop and,
+ * with a shoot-out,
  * Strafschoppenserie. A team that is not complete has no line-up and no substitutes on the
  * page: one sentence says so. A match whose result of a series is known but not its kicks has
  * no card for them: the header has the line.
@@ -64,12 +65,14 @@ export function MatchPageCards({ data, preview = false }: PartProps) {
         <MatchPitch
           extraTime={data.extraTime}
           headingLevel={below}
+          note={
+            data.formationOursDerived ? (
+              <Text>De formatie is afgeleid uit de linie van de spelers en kan afwijken van wat er is gespeeld.</Text>
+            ) : null
+          }
           opponent={built.pitch.opponent}
           ours={built.pitch.ours}
         >
-          {data.formationOursDerived ? (
-            <Text>De formatie is afgeleid uit de linie van de spelers en kan afwijken van wat er is gespeeld.</Text>
-          ) : null}
           <Substitutes built={built} data={data} headingLevel={below} />
         </MatchPitch>
         {data.opponentComplete ? null : <Text>{`De opstelling van ${data.opponent} hebben we niet.`}</Text>}
@@ -172,7 +175,7 @@ export function MatchPageView({ data, preview = false }: PartProps) {
   )
 }
 
-/** Substitutes of a team, side by side from 40 rem. */
+/** The substitutes of the teams, the home club first. */
 function Substitutes({
   built,
   data,
@@ -183,20 +186,25 @@ function Substitutes({
   headingLevel: Exclude<HeadingLevel, 1>
 }) {
   const { opponent, ours } = built.substitutes
+  const our = (
+    <MatchSubstitutes extraTime={data.extraTime} headingLevel={headingLevel} ours substitutes={ours} team={ourClub} />
+  )
+  const their =
+    opponent === undefined ? null : (
+      <MatchSubstitutes
+        colour={data.opponentColour ?? undefined}
+        extraTime={data.extraTime}
+        headingLevel={headingLevel}
+        ours={false}
+        substitutes={opponent}
+        team={data.opponent}
+      />
+    )
 
   return (
     <MatchSubstitutes.Group>
-      <MatchSubstitutes extraTime={data.extraTime} headingLevel={headingLevel} ours substitutes={ours} team={ourClub} />
-      {opponent === undefined ? null : (
-        <MatchSubstitutes
-          colour={data.opponentColour ?? undefined}
-          extraTime={data.extraTime}
-          headingLevel={headingLevel}
-          ours={false}
-          substitutes={opponent}
-          team={data.opponent}
-        />
-      )}
+      {data.home ? our : their}
+      {data.home ? their : our}
     </MatchSubstitutes.Group>
   )
 }

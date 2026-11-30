@@ -2895,6 +2895,7 @@
   Zie ook _Een rij van de opstelling loopt van links naar rechts, in de richting van de aanval_ (13 november 2026): de volgorde binnen een rij is nu vastgelegd.
 - **Later:** zie _Een rij van vier staat breder op het veld_ (25 november 2026): ook een rij van vier krijgt meer ruimte.
 - **Later:** zie _Het rondje van de tegenstander is gevuld met de clubkleur_ (26 november 2026): een tegenstander met een kleur heeft geen open rondje meer.
+- **Later:** zie _De opstelling als lijst staat er alleen voor een team dat niet op het veld staat_ (30 november 2026): de lijst onder het veld noemt alleen nog de spelers van een team dat niet op het veld staat.
 
 ## Het veld staat rechtop op een telefoon en ligt vanaf een breedte van 40 rem
 
@@ -2919,6 +2920,9 @@
 - **Alternatieven:** de namen altijd tonen en laten overlappen (ze haken dan in elkaar, en dat leest slechter dan geen naam); een schakelaar om de namen te verbergen (niet in dit issue).
 - **Later:** zie _Het veld is zo groot als er teams op staan_ (8 november 2026): staat er één team op het veld, dan is het veld een half veld.
   Rechtop is dat even breed als het hele veld en half zo hoog; vanaf 40 rem is het even hoog als het hele veld en half zo breed, in het midden van de kaart.
+- **Later:** zie _Het veld toont altijd de hele naam en wordt op een smal scherm hoger_ en _Elke rij op het veld is even hoog als eerst, en groeit alleen als een naam meer vraagt_ (30 november 2026): het veld verbergt en kapt geen namen meer, en de zin die naar de lijst verwijst is weg.
+  Het veld heeft geen vaste verhouding meer: 5 bij 11, 16 bij 9 en 3 bij 2 zijn de maten als alle namen passen.
+  Rechtop en liggend, de grens van 40 rem en "eruit 62'" onder de naam blijven.
 
 ## Het veld heeft twee eigen kleurtokens voor de grasmat
 
@@ -3024,6 +3028,7 @@
 - **Alternatieven:** de wissels in het veld zelf tekenen (de namen passen daar al niet altijd); een lijst met ook de spelers die niet inviellen (dat vraagt nieuwe velden in het formulier).
 - **Later:** zie _Bij een invaller staan zijn doelpunten bij zijn naam en de wissel op een eigen regel_ (24 november 2026): de doelpunten staan achter de naam en de wissel staat op een regel eronder.
   De zin voor een schermlezer begint dus met de naam en de doelpunten en eindigt met "erin in minuut 62 voor Lars Dijkstra".
+- **Later:** zie _De wissels staan eerder naast elkaar, met de thuisclub links_ (30 november 2026): de twee teams staan naast elkaar vanaf 22 rem in plaats van 40 rem.
 
 ## Bij een invaller staan zijn doelpunten bij zijn naam en de wissel op een eigen regel
 
@@ -3079,6 +3084,9 @@
   - op het liggende halve veld staat "eruit 62'" onder de naam, net als op het hele veld, ook al is het veld zelf smaller dan 36 rem.
 - **Alternatieven:** het halve veld over de hele breedte uitrekken (de lijnen vervormen en het veld wordt groter dan het hele veld); een lege helft laten staan met een zin erin; beide teams boven het veld laten staan; één zin voor alle gevallen; de lijst dichtgeklapt laten.
 - **Later:** zie _Een half veld heeft rechte hoeken op de middenlijn_ (8 november 2026): de twee hoeken van het halve veld op de middenlijn zijn recht.
+- **Later:** zie _De opstelling als lijst staat er alleen voor een team dat niet op het veld staat_ (30 november 2026): "Opstelling als lijst" bestaat niet meer.
+  Een team dat niet op het veld staat, heeft zijn zin, kop en spelers direct onder het veld.
+- **Later:** zie _Elke rij op het veld is even hoog als eerst, en groeit alleen als een naam meer vraagt_ (30 november 2026): de functie heet nu `pitchLayout` en heeft geen waarde `half` meer, want de indeling van een team is op het hele en het halve veld dezelfde.
 
 ## Een half veld heeft rechte hoeken op de middenlijn
 
@@ -4701,6 +4709,7 @@
   De ring van de voorbeeldschijf viel in de compacte maat tegen het woord aan.
   Liggend loopt de rij van boven naar beneden, en met meer spreiding valt de naam van de onderste speler buiten het veld.
 - **Alternatieven:** de rij verspringen; elke rij breder maken (bij drie of minder is er al ruimte genoeg).
+- **Later:** zie _Elke rij op het veld is even hoog als eerst, en groeit alleen als een naam meer vraagt_ (30 november 2026): liggend komt de plaats van boven naar beneden nu uit een raster, en daar heeft een rij van vier geen eigen breedte.
 
 ## Een tabel met "Toon meer" heeft op een smal scherm minder ruimte tussen de kolommen
 
@@ -4979,3 +4988,64 @@
   De bal is rond de pijl weggesneden, en de pijl heeft geen badge, zodat hij op tekstgrootte te zien is.
 - **Waarom:** zo verschilt het ook in vorm van een doelpunt, voor wie geen kleuren ziet en met geforceerde kleuren.
 - **Alternatieven:** alleen de rode kleur; het woord in de legenda van het veld; een witte pijl in een rode badge, zoals bij de tabellen (op tekstgrootte las die als een vlek).
+
+## Het veld toont altijd de hele naam en wordt op een smal scherm hoger
+
+- **Datum:** 30 november 2026
+- **Besluit:** het veld verbergt geen namen meer en kapt ze niet af.
+  Een lange naam loopt door op een volgende regel, en het veld is op een smal scherm hoger.
+- **Waarom:** op het veld staan alleen achternamen, en met iets meer hoogte passen die.
+  Zonder de lijst eronder is een afgekapte naam tekst die verloren gaat (WCAG 1.4.10).
+- **Alternatieven:** de hoogte houden en na twee regels "…" zetten (op 320 pixels blijft 4% afgekapt, en een tweede regel kan over de speler eronder vallen); de namen blijven verbergen bij vijf in een rij.
+
+## Elke rij op het veld is even hoog als eerst, en groeit alleen als een naam meer vraagt
+
+- **Datum:** 30 november 2026
+- **Besluit:** `MatchPitch` zet elk team op een raster op zijn eigen helft, zonder vaste verhouding en zonder script dat meet (#1743).
+  - Rechtop is elke rij van de formatie een spoor.
+    Het is minstens zo hoog als de rij op een veld van 5 bij 11, en hoger als een naam dat vraagt.
+    Liggend geldt hetzelfde met 16 bij 9, of 3 bij 2 met vijf in een rij of vijf rijen.
+  - Passen alle namen, dan staan de spelers rechtop op dezelfde plek als eerst.
+    Liggend staat elke speler met zijn naam in het midden van zijn eigen stuk van de kolom, en niet meer met zijn rondje op die plek.
+  - De namen van de aanval van de tegenstander mogen rechtop over de middenlijn lopen, tot aan de rondjes van onze aanval.
+    De middenlijn ligt tussen de twee rasters, ook als het ene hoger is dan het andere.
+  - Onder 24 rem heeft een naam minder ruimte opzij (0,125 rem).
+  - Met vijf rijen is een naam liggend iets smaller, zodat de merken van de spelers ernaast hem niet bedekken.
+- **Waarom:** het veld wordt alleen hoger waar de namen dat nodig hebben, ook met de tekstafstand van WCAG 1.4.12 en met vijf rijen.
+  Gemeten in Chromium en WebKit met 284 verschillende opstellingen uit de kopie van acceptatie van 25 november 2026: op 320 pixels is het veld in de helft van de opstellingen hoogstens 2 pixels hoger, en in het uiterste geval 76.
+  Op 390 pixels is dat hoogstens 8 pixels.
+  Op 320, 360 en 390 pixels is geen naam afgekapt en valt geen naam over een andere naam, een rondje of een merk, ook niet met verzonnen lange namen, zes en zeven in een rij en vijf rijen.
+- **Nadeel:** twee wedstrijden hebben niet meer precies even hoge velden.
+- **Alternatieven:** het veld onder 24 rem altijd 5 bij 14 maken (op 320 pixels ongeveer 150 pixels hoger bij elke opstelling, met namen over de rondjes bij de tekstafstand van WCAG 1.4.12, en vijf rijen passen niet); een vaste verhouding per formatie (houdt geen rekening met de namen en de tekstafstand); met een script meten.
+
+## Op een heel smalle plek breekt een naam zonder koppelteken
+
+- **Datum:** 30 november 2026
+- **Besluit:** heeft een speler op het veld 3,25 rem of minder voor zijn naam, zoals in een rij van zes, dan breekt een lange naam zonder koppelteken (`hyphens: manual`).
+  De naam heeft daar geen ruimte opzij, en staat 2 pixels lager onder het rondje, vrij van de merken van de spelers ernaast.
+  Met meer ruimte breekt hij met een koppelteken.
+- **Waarom:** in WebKit, de browser van de iPhone, steekt een woord zonder plek voor een koppelteken in zo weinig ruimte uit, en valt het over de naam ernaast.
+  Zonder automatische koppeltekens breekt het in elke browser binnen zijn ruimte.
+  Zonder de ruimte opzij breken op 320 pixels 461 van de 3278 namen uit de metingen midden in een woord, in plaats van 500 (Chromium).
+- **Nadeel:** daar breekt een naam soms vreemd af, met één letter op een regel.
+- **Alternatieven:** overal automatische koppeltekens (namen vallen op een iPhone over elkaar); nergens koppeltekens (namen breken ook op een breder veld midden in een woord).
+
+## De opstelling als lijst staat er alleen voor een team dat niet op het veld staat
+
+- **Datum:** 30 november 2026
+- **Besluit:** staat een team op het veld, dan is er geen lijst van zijn basisspelers.
+  De spelers op het veld worden geen links.
+  Een team dat niet op het veld staat, heeft onder zijn zin zijn kop en spelers direct in beeld, boven de wissels.
+- **Waarom:** het veld noemt elke speler al, ook voor een schermlezer.
+  Wie een doelpunt of kaart had of inviel, houdt elders op de pagina zijn link.
+- **Alternatieven:** de lijst houden; onze spelers op het veld een link naar hun pagina geven.
+
+## De wissels staan eerder naast elkaar, met de thuisclub links
+
+- **Datum:** 30 november 2026
+- **Besluit:** de wissels van beide teams staan naast elkaar vanaf 22 rem, met de thuisclub links.
+  Onder elkaar staat de thuisclub bovenaan, en de volgorde in de bron is dezelfde (WCAG 1.3.2).
+- **Waarom:** vanaf ongeveer 21,5 rem breekt geen enkele naam van een invaller midden in een woord.
+  De thuisclub staat ook in de uitslag vooraan.
+  Op de wedstrijdpagina is de kaart nu nooit 40 rem breed.
+- **Alternatieven:** 40 rem houden; altijd twee kolommen (op 320 pixels breekt dan 8,5% van de namen midden in een woord); sc Heerenveen altijd links.

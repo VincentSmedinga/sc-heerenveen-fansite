@@ -23,17 +23,53 @@ describe('match-pitch.css', () => {
     }
   })
 
-  it('lies down from 40 rem and hides the names of a crowded formation only on the upright pitch', () => {
+  it('lies down from 40 rem, and hides no name on any pitch', () => {
     expect(pitch).toMatch(/@container hf-match-pitch \(min-width: 40rem\)/u)
-    expect(pitch).toMatch(/\.hf-match-pitch-crowded \.hf-pitch-player-name \{\s*display: none/u)
-    expect(pitch).toMatch(/\.hf-match-pitch-crowded \.hf-pitch-player-name \{\s*display: flex/u)
+    expect(pitch).not.toMatch(/\.hf-pitch-player-(name|surname)[^{]*\{[^}]*(display: none|visibility)/u)
+    expect(pitch).not.toContain('hf-match-pitch-note-crowded')
+  })
+
+  it('makes each team a grid whose tracks and places come from the component, upright and lying down', () => {
+    expect(pitch).toMatch(
+      /\.hf-match-pitch-team \{[^}]*display: grid[^}]*grid-template-rows: var\(--hf-pitch-portrait-rows\)/u,
+    )
+    expect(pitch).toMatch(/grid-row: var\(--hf-pitch-portrait-row\)/u)
+    expect(pitch).toMatch(/grid-template-rows: var\(--hf-pitch-landscape-rows\)/u)
+    expect(pitch).toMatch(/grid-row: var\(--hf-pitch-landscape-row\)/u)
+    // No player is placed on top of the pitch: a long name makes its track higher.
+    expect(pitch).not.toMatch(/\.hf-match-pitch-team[^{]*\{[^}]*position: absolute/u)
+  })
+
+  it('leaves the height of the field to the grids of the teams', () => {
+    // A fixed ratio would cut off a name that needs more height.
+    expect(pitch).not.toContain('aspect-ratio: 5 / 11')
+    expect(pitch).not.toMatch(
+      /\.hf-match-pitch-(?:field|field-half|crowded) \{[^}]*(?:aspect-ratio|(?<![\w-])block-size)/u,
+    )
+  })
+
+  it('gives each lying pitch the height of its ratio: 16 to 9, crowded 3 to 2, and the halves', () => {
+    expect(pitch).toMatch(/\.hf-match-pitch-field \{[^}]*--hf-pitch-landscape-height: 56\.25cqw/u)
+    expect(pitch).toMatch(/\.hf-match-pitch-crowded \{\s*--hf-pitch-landscape-height: 66\.667cqw/u)
+    expect(pitch).toMatch(/\.hf-match-pitch-field-half \{\s*--hf-pitch-landscape-height: 112\.5cqw/u)
+    expect(pitch).toMatch(
+      /\.hf-match-pitch-field-half\.hf-match-pitch-crowded \{\s*--hf-pitch-landscape-height: 133\.333cqw/u,
+    )
+  })
+
+  it('puts the halfway line of an upright whole pitch between the grids of the two teams', () => {
+    expect(pitch).toMatch(/@container hf-match-pitch not \(min-width: 40rem\)/u)
+    expect(pitch).toMatch(
+      /> \.hf-match-pitch-team-ours,\s*> \.hf-match-pitch-line-half,\s*> \.hf-match-pitch-line-circle \{\s*grid-row: 2/u,
+    )
+    // Their attack may reach over the line, into the room above the discs of ours.
+    expect(pitch).toMatch(/margin-block-end: calc\(var\(--hf-pitch-dot\) \/ 2 - var\(--hf-pitch-halfway-room\)\)/u)
   })
 
   it('cuts a pitch with one team on it in half, at the scale of the whole pitch', () => {
     // Twice the size of the pitch, with the right half in view: the stripes of the whole pitch.
-    expect(pitch).toMatch(/\.hf-match-pitch-field-half \{\s*aspect-ratio: 10 \/ 11;\s*background-size: 100% 200%/u)
+    expect(pitch).toMatch(/\.hf-match-pitch-field-half \{\s*background-size: 100% 200%/u)
     expect(pitch).toMatch(/background-size: 200% 100%;\s*inline-size: 50%/u)
-    expect(pitch).toMatch(/\.hf-match-pitch-field-half \{\s*aspect-ratio: 8 \/ 9/u)
   })
 
   it('squares the two corners of a half on the halfway line, upright and lying down', () => {
@@ -79,9 +115,24 @@ describe('pitch-player.css', () => {
     expect(pitch.match(/--hf-pitch-dot: [\d.]+rem/gu)).toHaveLength(4)
   })
 
-  it('lets a long name run over two lines with hyphens, and then end in an ellipsis', () => {
-    expect(player).toMatch(/-webkit-line-clamp: 2/u)
-    expect(player).toMatch(/hyphens: auto/u)
+  it('never cuts off a long name: no clamp, no ellipsis, no hidden overflow', () => {
+    const surname = player.match(/\.hf-pitch-player-surname \{[^}]*\}/gu) ?? []
+
+    expect(surname.length).toBeGreaterThan(0)
+    expect(surname.join('')).not.toMatch(/line-clamp|ellipsis|overflow: hidden|nowrap|max-block-size/u)
+    expect(player).not.toMatch(/line-clamp/u)
+    expect(surname.join('')).toMatch(/hyphens: auto[\s\S]*overflow-wrap: anywhere/u)
+  })
+
+  it('breaks a name without a hyphen where there is very little room, so it never sticks out', () => {
+    expect(player).toMatch(
+      /@container hf-pitch-player \(max-width: 3\.25rem\) \{[\s\S]*?\.hf-pitch-player \.hf-pitch-player-surname \{\s*hyphens: manual;\s*padding-inline: 0/u,
+    )
+    // The name stands lower there, clear of the marks of the players beside it.
+    expect(player).toMatch(
+      /@container hf-pitch-player \(max-width: 3\.25rem\) \{\s*\.hf-pitch-player \.hf-pitch-player-drawing \{\s*gap: calc\(var\(--hf-space-xs\) \+ 0\.125rem\)/u,
+    )
+    expect(pitch).toMatch(/container: hf-pitch-player \/ inline-size/u)
   })
 
   it('fills a disc with the colour of a club, and not in forced colours', () => {

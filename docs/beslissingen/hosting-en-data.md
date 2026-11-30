@@ -848,6 +848,7 @@
 - **Waarom:** de opstellingen in de database van de oude fansite (566 wedstrijden) hebben geen rugnummers, en een verslag eiste er een voor elke speler.
   Zo kunnen ze later zonder verzonnen nummers worden geïmporteerd (#879).
 - **Alternatieven:** de nummers verzinnen, bijvoorbeeld de volgorde in de opstelling; de oude opstellingen niet importeren.
+- **Later:** zie _De opstelling als lijst staat er alleen voor een team dat niet op het veld staat_ in `designsysteem.md` (30 november 2026): die lijst is er alleen nog voor een team dat niet op het veld staat.
 
 ## De minuut van een doelpunt of een gele kaart mag onbekend zijn, die van een rode kaart niet
 

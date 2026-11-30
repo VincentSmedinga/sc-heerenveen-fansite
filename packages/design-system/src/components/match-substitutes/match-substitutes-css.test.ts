@@ -13,8 +13,8 @@ describe('match-substitutes.css', () => {
     expect(disc).toMatch(/var\(--hf-pitch-ring-track, color-mix\(/u)
   })
 
-  it('puts the lists of two teams side by side from 40 rem, and under each other below it', () => {
-    expect(css).toMatch(/@container hf-match-substitutes \(min-width: 40rem\) \{\s*grid-template-columns: 1fr 1fr/u)
+  it('puts the lists of two teams side by side from 22 rem, and under each other below it', () => {
+    expect(css).toMatch(/@container hf-match-substitutes \(min-width: 22rem\) \{\s*grid-template-columns: 1fr 1fr/u)
     // The container cannot ask about its own width: the columns are inside it.
     expect(css).toMatch(/\.hf-match-substitutes-columns \{\s*display: grid/u)
   })

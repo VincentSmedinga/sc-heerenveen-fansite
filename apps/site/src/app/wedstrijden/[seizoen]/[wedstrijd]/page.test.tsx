@@ -70,8 +70,6 @@ describe('the page of a match', () => {
       'Opstelling',
       'Wissels sc Heerenveen',
       'Wissels Testdorp FC',
-      'sc Heerenveen · 4-3-3',
-      'Testdorp FC · 4-4-2',
       'Verloop',
       'Eerste helft',
       'Tweede helft',
@@ -304,13 +302,25 @@ describe('the page of a match', () => {
     expect(plain(html)).toContain("Ruben ten Hove, rugnummer 4, gele kaart 30', 90 minuten")
   })
 
-  it('shows the substitutes of each team under the pitch, and the line-ups as lists in a disclosure', async () => {
-    const text = plain(await render())
+  it('shows the substitutes of each team under the pitch, and no list of the line-ups', async () => {
+    const html = await render()
+    const text = plain(html)
 
     expect(text).toContain('Gerrit Nepper, rugnummer 12, erin in minuut 60 voor Thijs Idzenga')
     expect(text).toContain('Tegenstander 12, rugnummer 12, erin in minuut 45+2 voor Ronald Proefveld')
-    expect(text).toContain('Opstelling als lijst sc Heerenveen · 4-3-3 1 Tjerk Brandsma')
-    expect(text).toContain('Testdorp FC · 4-4-2 1 Tegenstander 1')
+    expect(text).not.toContain('Opstelling als lijst')
+    expect(html).not.toContain('hf-match-pitch-roster')
+  })
+
+  it('shows the substitutes of the opponent first in an away match', async () => {
+    const reported = reportedMatch()
+
+    reported.match.home = false
+    vi.mocked(getPublicReport).mockResolvedValue(reported)
+
+    const text = plain(await render())
+
+    expect(text.indexOf('Wissels Testdorp FC')).toBeLessThan(text.indexOf('Wissels sc Heerenveen'))
   })
 
   it('shows the formation of each team above the pitch, and takes the pitch away for a team without one', async () => {
@@ -329,7 +339,7 @@ describe('the page of a match', () => {
     expect(html).toContain('aria-label="Opstelling Testdorp FC, 4-4-2"')
   })
 
-  it('draws no pitch for a report without formations, and opens the list with a sentence for each team', async () => {
+  it('draws no pitch for a report without formations, and shows a sentence and the list for each team', async () => {
     const reported = reportedMatch()
 
     reported.stored.report.formationOurs = null
@@ -341,10 +351,14 @@ describe('the page of a match', () => {
 
     expect(html).not.toContain('hf-match-pitch-field')
     expect(html).not.toContain('Uitleg van de merken')
-    expect(html).toMatch(/<details[^>]* open/u)
-    expect(text).toContain('Van sc Heerenveen hebben we de formatie niet; de spelers staan in de lijst hieronder.')
-    expect(text).toContain('Van Testdorp FC hebben we de formatie niet; de spelers staan in de lijst hieronder.')
-    expect(text).toContain('Opstelling als lijst')
+    expect(text).not.toContain('Opstelling als lijst')
+    expect(text).toContain(
+      'Van sc Heerenveen hebben we de formatie niet; de spelers staan in de lijst hieronder. sc Heerenveen 1 Tjerk Brandsma',
+    )
+    expect(text).toContain(
+      'Van Testdorp FC hebben we de formatie niet; de spelers staan in de lijst hieronder. Testdorp FC 1 Tegenstander 1',
+    )
+    expect(text.indexOf('Testdorp FC 1 Tegenstander 1')).toBeLessThan(text.indexOf('Wissels sc Heerenveen'))
   })
 
   it('shows one sentence instead of the line-up of an opponent that is not complete', async () => {
