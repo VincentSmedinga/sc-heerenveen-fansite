@@ -1078,6 +1078,9 @@
   Bij vijf onderdelen of minder blijft de rij zoals hij was, en de knop "Meer" is een knop in de rij, geen menuknop die alles verbergt.
 - **Later:** zie _Ruimte komt uit vijf stappen, met gemiddeld als vaste keuze_ (31 oktober 2026): de ruimte boven het logo is 1 rem, niet 0,75 rem.
   De ruimte onder het logo en naast de knop blijft 0,25 en 0,5 rem, nu als `--hf-space-xs` en `--hf-space-s`.
+- **Later:** zie _Onder 30rem staan de onderdelen van het hoofdmenu gelijk verdeeld over de breedte_ en de twee besluiten daarna in `designsysteem.md` (30 november 2026): onder 30rem staat Forum niet meer apart en vult elke rij de breedte.
+  Forum alleen op een tweede rij staat daar links.
+  Vanaf 30rem blijft Forum rechts, met 1 rem tussen de onderdelen.
 
 ## Onder de muis en bij focus toont de themaknop het thema waar je naartoe gaat
 
@@ -1988,6 +1991,8 @@
 - **Gevolg:** het hoofdstuk Cookies op `/privacy` en de README van de site zeggen dat de browser van een redacteur dit teken bewaart.
 - **Alternatieven:** een tweede cookie dat bij elk verzoek meegaat (een tweede cookie naast het enige cookie van de site); een verzoek naar `/beheer` bij elke paginaweergave van elke bezoeker (extra verkeer voor iedereen, en het beheer ziet elk bezoek); het cookie van het beheer voor de hele site laten gelden (elke pagina wordt een pagina per bezoeker, en het geheim gaat bij elk verzoek mee).
 - **Later:** zie _De invoer van het verslag staat in `localStorage`, met een knop om te herstellen_ (10 november 2026): `localStorage` bewaart in het beheer ook de invoer van het formulier van een verslag, en de inlogpagina haalt die weg als de redacteur uitlogt.
+- **Later:** zie _Loopt het menu door op een tweede rij, dan vult elke rij de breedte_ in `designsysteem.md` (30 november 2026): onder 30rem staan de onderdelen verdeeld over de breedte, dus daar kunnen ze opschuiven als Beheer verschijnt.
+  Vanaf 30rem blijft Forum waar het stond.
 
 ## De kaart Stand heeft een schakelaar voor de stand over de laatste vijf wedstrijden
 
