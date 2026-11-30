@@ -171,11 +171,14 @@ describe('SeasonBySeasonCard with a season in the Eerste divisie', () => {
     )
   })
 
-  it('says what was taken off and names those seasons in one paragraph', () => {
-    const html = render({ places: [{ now: false, row: row(3, 2, 5, 'Eerste divisie'), season: '2023/24' }] })
+  it('has every sentence in one paragraph, in this order: the figures, the points, the league and what we miss', () => {
+    const html = render({
+      leagueTallies: new Map([['2023/24', tally(1, 4, 8)]]),
+      places: [{ now: false, row: row(3, 2, 5, 'Eerste divisie'), season: '2023/24' }],
+    })
 
     expect(html).toContain(
-      `<p class="hf-meta">${counted} 2023/24: 2 punten afgetrokken. In 2023/24 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>`,
+      `<p class="hf-meta">${counted} 2023/24: 2 punten afgetrokken. In 2023/24 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as. Van 30 van de 34 competitiewedstrijden van 2023/24 kennen we de uitslag niet.</p>`,
     )
   })
 
