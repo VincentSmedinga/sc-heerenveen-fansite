@@ -1358,7 +1358,7 @@ await withEmptyDatabase((database) =>
     )
     assert.match(
       statisticsHtml,
-      /id="verloop-van-het-seizoen".*?Alleen de Eredivisie(?:, [^<]*)?<\/p><\/section>.*?id="hoe-de-wedstrijden-verlopen".*?Alleen de Eredivisie(?:, [^<]*)?<\/p><\/section><\/div><\/div><\/section>/s,
+      /id="verloop-van-het-seizoen".*?Alleen de Eredivisie(?:\. [^<]*)?<\/p><\/section>.*?id="hoe-de-wedstrijden-verlopen".*?Alleen de Eredivisie(?:\. [^<]*)?<\/p><\/section><\/div><\/div><\/section>/s,
     )
     // Spelers is an item of the menu of its own after Wedstrijden, and Cijfers is not one.
     assert.match(

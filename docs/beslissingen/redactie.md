@@ -2171,6 +2171,8 @@
   De regel met de afkortingen staat onder de tabellen en onder de twee zinnen, direct boven "Gebaseerd op".
 - **Later:** zie _Alle tabellen gebruiken één stel afkortingen voor hun kolommen_.
   De kolom gelijk heet nu G gelijk in plaats van GL.
+- **Later:** sinds 30 november 2026 telt de kaart in een seizoen in de Eerste divisie de wedstrijden daarvan (#1783).
+  Zie _Een seizoen in de Eerste divisie telt en heet Eerste divisie_ in `site.md`.
 
 ## Een publicatiedatum van meer dan een week oud is de korte dag en de datum, zonder tijd
 
@@ -2490,6 +2492,8 @@
   De plek, de links en `aria-current` blijven.
 - **Later:** zie _De play-offs voor de Conference League zijn een derde competitie, een ontbrekende pagina is geen mislukking_.
   "Alle wedstrijden" telt ook de play-offs, en de schakelaar staat er ook bij een gespeelde play-offwedstrijd.
+- **Later:** sinds 30 november 2026 tellen en noemen Verloop van het seizoen en Hoe de wedstrijden verlopen de competitie van het seizoen, ook de Eerste divisie (#1783).
+  Zie _Een seizoen in de Eerste divisie telt en heet Eerste divisie_ in `site.md`.
 
 ## `ShortMatch` toont de uitkomst met kleur en gewicht, zoals `Match`
 

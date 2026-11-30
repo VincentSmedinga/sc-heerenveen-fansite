@@ -793,8 +793,11 @@ Een eerder seizoen werkt hetzelfde; is zijn beker niet geïmporteerd, dan telt A
 De cijfers van Wikipedia per speler (`player_season_stats`) kennen alleen de Eredivisie en de KNVB Beker: bij Europa hebben de kaarten die daarop rusten, zoals de kolom W bij de doelpuntenmakers, die kolom niet (`goalsPerMatchOf`).
 
 De kaarten die de keuze volgen, zijn Reeksen, Thuis en uit, Toeschouwers, Uitslagen geteld, Doelpuntenmakers (op `/spelers/cijfers`), Bijzondere doelpunten (op `/spelers/cijfers`), Doelpunten per linie, Doelpunten per land (op `/spelers/cijfers/alle`), De nul gehouden, Doelpunten per kwartier en Uitersten.
-De kaarten Verloop van het seizoen en Hoe de wedstrijden verlopen blijven de Eredivisie, omdat ze op de 34 speelrondes en de stand na 90 minuten rusten.
-Op Cijfers staan ze samen in de groep Competitie, en elk heeft als laatste regel "Alleen de Eredivisie" (`EredivisieOnly`).
+De kaarten Verloop van het seizoen en Hoe de wedstrijden verlopen tellen alleen de competitie van het seizoen, omdat ze op de speelrondes en de stand na 90 minuten rusten.
+Dat is de Eredivisie, of de Eerste divisie in een seizoen met wedstrijden daarvan (`leagueOf` in `src/matches.ts`).
+Op Cijfers staan ze samen in de groep Competitie, en elk noemt de competitie in zijn label en in zijn laatste regel, zoals "Alleen de Eerste divisie".
+De grafiek heeft 34 plekken, en een plek voor elke competitiewedstrijd als het er meer zijn.
+Zonder doelpunt met een minuut zegt een seizoen dat voorbij is "Van dit seizoen kennen we geen doelpunten met een minuut."
 Op de pagina van een club volgt de kaart Resultaten sinds de schakelaar ook niet: hij telt de Eredivisie, omdat de grafiek twee wedstrijden per seizoen kan tonen en een bekerwedstrijd of play-offwedstrijd geen vaste plek in een seizoen heeft.
 Een bekerwedstrijd en een play-offwedstrijd tellen met de score na de verlenging.
 Een strafschoppenserie telt niet mee in de doelpunten, maar wel in de uitkomst: een wedstrijd die gelijk eindigt en op strafschoppen wordt beslist, is een winst of een verlies.
