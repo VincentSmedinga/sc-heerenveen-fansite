@@ -299,10 +299,23 @@ describe('the main menu in navigation.css', () => {
     )
   })
 
-  it('keeps the last link, the forum, on the right', () => {
+  it('keeps the last link, the forum, on the right from 30rem', () => {
     expect(css).toMatch(
-      /\.hf-navigation-header \.hf-navigation-list > li:last-child > \.hf-navigation-link \{\s*margin-inline-start: auto;/,
+      /\.hf-navigation-header \.hf-navigation-list > li:last-child > \.hf-navigation-link \{\s*@media \(width >= 30rem\) \{\s*margin-inline-start: auto;\s*\}\s*\}/,
     )
+    // No other rule of the row gives a link an auto margin, which pulls it apart below 30rem.
+    expect(css.slice(0, css.indexOf('  .hf-navigation-folded {')).match(/margin[a-z-]*:[^;]*auto/g)).toHaveLength(1)
+  })
+
+  it('has 1rem between the links from 30rem, with no other way to place them', () => {
+    expect(band.replace(/@media[^{]*\{[^{}]*\}/g, '')).not.toContain('justify-content')
+  })
+
+  it('spreads the links evenly over the width below 30rem, at least 0.5rem apart', () => {
+    const narrow = band.match(/@media \(width < 30rem\) \{([^{}]*)\}/)?.[1] ?? ''
+
+    expect(narrow).toContain('justify-content: space-between;')
+    expect(narrow).toContain('column-gap: var(--hf-space-s);')
   })
 
   it('puts the links in the lightest colour of the header, and the current one in red-underlined, heavier weight', () => {

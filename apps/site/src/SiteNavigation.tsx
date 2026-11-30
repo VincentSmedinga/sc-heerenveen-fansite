@@ -73,8 +73,9 @@ const items: MenuItem[] = [
   { external: true, href: 'https://forum.heerenveen.org', label: 'Forum' },
 ]
 
-// Before Forum, only in the browser of somebody who is logged in (see admin-marker.ts). The
-// last item of the menu is drawn on the right edge, so Forum stays there and does not move.
+// Before Forum, only in the browser of somebody who is logged in (see admin-marker.ts). From
+// 30rem the last item of the menu is drawn on the right edge, so Forum stays there and does
+// not move. Below 30rem the items are spread over the width, so they shift when it appears.
 const adminItem: MenuItem = { href: adminPath, label: 'Beheer' }
 
 const itemsWithAdmin = [...items.slice(0, -1), adminItem, ...items.slice(-1)]

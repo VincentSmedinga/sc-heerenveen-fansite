@@ -4107,6 +4107,8 @@
   Met Beheer erbij zijn het zes items en mag Forum naar een tweede regel.
 - **Waarom:** de projecteigenaar wil de vijf items naast elkaar op elke gangbare telefoon, en Meer nog niet.
 - **Alternatieven:** Fans op 360 pixels onder Meer zetten (dan valt Fans weg uit de balk, en de regel vouwt dan ook Wedstrijden en Spelers weg); Forum op een tweede regel laten staan.
+- **Later:** zie _Onder 30rem staan de onderdelen van het hoofdmenu gelijk verdeeld over de breedte_ (30 november 2026): 0,5rem is nu de kleinste ruimte, en met meer plek staan de links verder uit elkaar.
+  Er blijft geen Meer in het menu, en met Beheer erbij mag Forum naar een tweede regel.
 
 ## De knop voor licht en donker, de knop naar boven en de supporterknop delen één ronde knop, `RoundButton`
 
@@ -5049,3 +5051,32 @@
   De thuisclub staat ook in de uitslag vooraan.
   Op de wedstrijdpagina is de kaart nu nooit 40 rem breed.
 - **Alternatieven:** 40 rem houden; altijd twee kolommen (op 320 pixels breekt dan 8,5% van de namen midden in een woord); sc Heerenveen altijd links.
+
+## Onder 30rem staan de onderdelen van het hoofdmenu gelijk verdeeld over de breedte
+
+- **Datum:** 30 november 2026
+- **Besluit:** onder `30rem` lopen de links van de linkerkant tot de rechterkant van de kolom, met gelijke ruimte ertussen (#1752).
+  Vanaf `30rem` verandert er niets.
+- **Waarom:** onder deze breedte valt elke telefoon die je rechtop houdt.
+  Het is ook de breedte waaronder de links al dichter bij elkaar staan.
+  De grote ruimte voor Forum oogt daar als een gat.
+- **Alternatieven:** verdelen onder `40rem` (de ruimte loopt dan op tot ongeveer 75 pixels); op elke breedte (op een breed scherm staan de vijf onderdelen dan heel ver uit elkaar); vijf even brede vakken (op 360 pixels past Wedstrijden daar niet in).
+
+## Forum staat op een smal scherm niet apart
+
+- **Datum:** 30 november 2026
+- **Besluit:** onder `30rem` heeft Forum dezelfde ruimte ernaast als de andere onderdelen, zonder scheidingslijn.
+- **Waarom:** het pictogram zegt al dat de link naar een andere site gaat.
+  Op een volle rij eindigt Forum aan de rechterkant van de kolom.
+- **Alternatieven:** een dunne lijn voor Forum (kost breedte, en het menu heeft geen scheidingslijnen); Forum rechts houden met extra ruimte ervoor (zoals eerst).
+
+## Loopt het menu door op een tweede rij, dan vult elke rij de breedte
+
+- **Datum:** 30 november 2026
+- **Besluit:** onder `30rem` verdeelt elke rij van het hoofdmenu haar onderdelen over de breedte.
+  Eén overgebleven onderdeel staat links.
+- **Waarom:** eén regel werkt voor vier, vijf en zes onderdelen, zonder breekpunt dat van de namen afhangt.
+- **Nadeel:** voor wie ingelogd is, kunnen de onderdelen opschuiven als Beheer na het laden verschijnt.
+  Alleen redacteuren zien Beheer.
+- **Alternatieven:** de rijen links aansluiten en Forum rechts op de tweede rij zetten, zoals eerst.
+  Dan is een extra breekpunt nodig, dat bij elke andere naam opnieuw gemeten moet worden.

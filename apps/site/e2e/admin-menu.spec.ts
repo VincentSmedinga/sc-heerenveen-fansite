@@ -82,7 +82,7 @@ test.describe('the item Beheer in the main menu', () => {
     await expect.poll(() => mark(page)).toBe('1')
     await page.goto(publicPage)
     await expect(item(page)).toBeVisible()
-    // Forum stays on the right edge, where the menu draws its last item.
+    // At this width Forum stays on the right edge, where the menu draws its last item.
     expect(await boxes()).toEqual(before)
 
     await page.setViewportSize({ height: 812, width: 390 })
