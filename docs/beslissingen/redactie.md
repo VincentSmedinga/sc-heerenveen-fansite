@@ -3414,6 +3414,7 @@
 - **Alternatieven:** een lijst met opsommingstekens.
 - **Keuzes bij het bouwen:** dit geldt voor Hoe de wedstrijden verlopen, Doelpunten per kwartier, Onze plek in de competitie, de kaarten Toeschouwers van een seizoen en van een club, Seizoen voor seizoen, "Zo deed iedereen het" bij de Prognose en "Jouw vier" bij Fjouwer.
   De kaarten Toeschouwers van alle seizoenen en Scheidsrechters horen bij andere issues.
+  De kaart Onze plek in de competitie (`LeaguePlaceCard`) staat nu op geen pagina, dus daar ziet nog niemand de nieuwe zinnen.
 
 ## Op een kaart heet onze club "we"
 

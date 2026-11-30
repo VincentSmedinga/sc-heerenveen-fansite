@@ -163,6 +163,14 @@ describe('SeasonBySeasonCard with a season in the Eerste divisie', () => {
     )
   })
 
+  it('says what was taken off and names those seasons in one paragraph', () => {
+    const html = render({ places: [{ now: false, row: row(3, 2, 5, 'Eerste divisie'), season: '2023/24' }] })
+
+    expect(html).toContain(
+      '<p class="hf-meta">2023/24: 2 punten afgetrokken. In 2023/24 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>',
+    )
+  })
+
   it('draws the chart at one height, with or without such a season, and puts no number under the dip', () => {
     const html = render({ places: mixed })
     const numbers = [...html.matchAll(/<span[^>]*class="hf-bar-chart-number[^"]*"[^>]*>([^<]*)<\/span>/g)].map(

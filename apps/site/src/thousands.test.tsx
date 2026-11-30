@@ -372,8 +372,7 @@ describe('more places that write a count', () => {
     )
 
     for (const html of [season, club]) {
-      expect(html).toContain('Gemiddeld 20.000 toeschouwers per thuiswedstrijd')
-      expect(html).toContain('Het meest: 20.000')
+      expect(html).toContain('Gemiddeld 20.000 toeschouwers per thuiswedstrijd. Het meest: 20.000, ')
       expect(html).not.toContain('20000 toeschouwers')
     }
   })

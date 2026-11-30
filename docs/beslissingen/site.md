@@ -6733,6 +6733,8 @@
   De overige lezers van `standings` blijven zoals ze zijn: ze gebruiken alleen het huidige seizoen of wedstrijden (de kaart per ronde en de laatste overwinning).
 - **Waarom:** dezelfde verkeerde lezing doet zich daar voor, want zowel onze plek als die van de club komt uit de Eerste divisie.
 - **Alternatieven:** alleen de kaart Seizoen voor seizoen aanpassen en de andere in een apart issue doen.
+- **Later:** sinds 30 november 2026 staat de competitie niet meer bij de plek, maar in een voetnoot, en zegt de regel "tenzij de voetnoot iets anders zegt" (#1766).
+  Zie _Uitleg bij een rij is een voetnoot met een sterretje_ in `designsysteem.md`.
 
 ## Een smalle kaart Alle tegenstanders laat eerst gespeeld, punten en doelsaldo zien; winst, gelijk en verlies staan achter Toon meer
 
