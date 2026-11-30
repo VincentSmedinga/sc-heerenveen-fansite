@@ -49,6 +49,7 @@ const render = (props: Partial<Parameters<typeof SeasonBySeasonCard>[0]> = {}) =
     renderToStaticMarkup(
       <SeasonBySeasonCard
         choice="all"
+        competitions={['Eredivisie', 'KNVB Beker']}
         current="2026/27"
         places={places}
         seasons={seasons}
@@ -192,12 +193,19 @@ describe('SeasonBySeasonCard', () => {
     expect(html).not.toContain('2025/26</a><span class="hf-visually-hidden">, geen stand')
   })
 
-  it('says since when we know the place, that it is the Eredivisie whatever the choice, and what was taken off', () => {
+  it('says what was taken off, and nothing about the place after it', () => {
     const html = render({ choice: 'europe' })
 
-    expect(html).toContain('We kennen de plek sinds 2023/24.')
-    expect(html).toContain('De plek is die in de competitie waarin we speelden')
-    expect(html).toContain('2025/26: 2 punten afgetrokken')
+    expect(html).toContain('2025/26: 2 punten afgetrokken</p></section>')
+    expect(html).not.toContain('De plek is die in de competitie')
+    expect(html).not.toContain('We kennen de plek')
+  })
+
+  it('names the league of the matches in the caption: de competitie for both leagues', () => {
+    expect(render({ choice: 'league' })).toContain('doelpunten voor en tegen, in de Eredivisie</caption>')
+    expect(render({ choice: 'league', competitions: ['Eredivisie', 'Eerste divisie'] })).toContain(
+      'doelpunten voor en tegen, in de competitie</caption>',
+    )
   })
 
   it('is a card with seasons but no place at all: no chart, and a line that says so', () => {

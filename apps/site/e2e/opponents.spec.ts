@@ -354,7 +354,7 @@ test.describe('the page of a club', () => {
 
     await expect(sidebar.getByRole('heading', { level: 2 })).toHaveText([
       /^Resultaten sinds \d{4}$/,
-      'Hoe vaak welke uitslag',
+      'Uitslagen geteld',
       'De plek van Voorbeeld United en de onze',
       'Stadions',
     ])
@@ -428,7 +428,7 @@ test.describe('the page of a club', () => {
     page,
   }) => {
     // Testdorp FC has five played matches in the league (see older-meetings.ts), so the card is
-    // there with both choices, after Hoe vaak welke uitslag. Voorbeeld United has four.
+    // there with both choices, after Uitslagen geteld. Voorbeeld United has four.
     for (const choice of ['', '?competitie=eredivisie']) {
       await page.goto(`/tegenstanders/testdorp-fc${choice}`)
 
@@ -456,7 +456,7 @@ test.describe('the page of a club', () => {
       ['Onze uitslagen tegen Testdorp FC'],
     )
     await expect(page.getByRole('main').getByRole('region').getByRole('heading', { level: 2 })).toContainText([
-      'Hoe vaak welke uitslag',
+      'Uitslagen geteld',
       'Doelpuntenmakers tegen Testdorp FC',
     ])
 

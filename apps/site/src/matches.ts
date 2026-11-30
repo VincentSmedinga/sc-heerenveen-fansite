@@ -34,7 +34,7 @@ import { type Competition, type StandingsCompetition } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 
 import { cacheFor, cacheForKey } from './cache'
-import { type CompetitionChoice, competitionWords, countsFor, optionsOf } from './competition'
+import { type CompetitionChoice, competitionWords, countsFor, leagueWords, optionsOf } from './competition'
 import { getDatabase } from './database'
 import { firstCleanSheets, moreCleanSheets } from './items-per-card'
 import { lastDayOf } from './match-format'
@@ -79,8 +79,9 @@ export function competitionOptionsOf(matches: readonly Omit<ScoredMatch, 'goals'
 /**
  * The competitions a card counts, as the captions of the cards name them: those of the choice
  * that have a played match, because then it is in the numbers. The Eredivisie is always named
- * for `all` and `league`, unless the season was played in the Eerste divisie and has no
- * Eredivisie match. The play-offs are one name, whatever they were for.
+ * for `all`, unless the season was played in the Eerste divisie and has no Eredivisie match.
+ * The choice `league` has one name (see `leagueWords`): `de competitie` for matches of both
+ * leagues. The play-offs are one name, whatever they were for.
  */
 export const competitionNames = (matches: Omit<ScoredMatch, 'goals'>[], choice: CompetitionChoice) => {
   const played = (...among: PublicMatch['competition'][]) =>
@@ -92,6 +93,11 @@ export const competitionNames = (matches: Omit<ScoredMatch, 'goals'>[], choice: 
         match.goalsFor !== null &&
         match.goalsAgainst !== null,
     )
+
+  if (choice === 'league') {
+    return leagueWords((['Eredivisie', 'Eerste divisie'] as const).filter((name) => played(name)))
+  }
+
   const names = [
     ...((played('Eredivisie') || !played('Eerste divisie')) && countsFor('Eredivisie', choice)
       ? ['de Eredivisie']
@@ -115,7 +121,7 @@ export const competitionNames = (matches: Omit<ScoredMatch, 'goals'>[], choice: 
   ]
 
   return names.length === 0
-    ? competitionWords(choice)
+    ? competitionWords(choice, [])
     : names.length === 1
       ? names[0]
       : `${names.slice(0, -1).join(', ')} en ${names.at(-1)}`
@@ -503,6 +509,16 @@ export const getCoachResultData = cacheFor(currentSeasonPeriod, async () => {
   const [coaches, matchDays] = await Promise.all([listAllStaff(db, 'coach'), listAllMatchDays(db)])
 
   return { coaches, matchDays }
+})
+
+/**
+ * The competitions in which a match was played, each once, so a text over all seasons can name
+ * the league (see `leagueWords`).
+ */
+export const getPlayedCompetitions = cacheFor(currentSeasonPeriod, async () => {
+  const days = await listAllMatchDays(getDatabase().db)
+
+  return [...new Set(days.filter((day) => day.status === 'played').map((day) => day.competition))]
 })
 
 /** Whether the editors entered data that Wikipedia has not taken over yet. */

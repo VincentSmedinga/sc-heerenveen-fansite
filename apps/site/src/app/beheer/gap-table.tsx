@@ -43,7 +43,7 @@ const personGapWords: Record<PersonGapColumn, string> = {
 }
 
 /** The columns of a table of gaps, after the column of the row headers. */
-export function gapTableColumns(first: string): (DataTableTextColumn | string)[] {
+export function gapTableColumns(first: DataTableTextColumn | string): (DataTableTextColumn | string)[] {
   return [first, ...gapColumns.map(({ letter, name }) => ({ abbreviation: letter, mark: true, name }))]
 }
 

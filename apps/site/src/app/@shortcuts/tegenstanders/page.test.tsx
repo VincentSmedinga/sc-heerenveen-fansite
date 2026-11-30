@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ClubListPage } from '#src/app/tegenstanders/opponents-pages'
-import { getEditedMatches, getMatchSeasons, getMatchSource } from '#src/matches'
+import { getEditedMatches, getMatchSeasons, getMatchSource, getPlayedCompetitions } from '#src/matches'
 import { getClubRecords, getLastWinPlaces, getSourcePages } from '#src/opponents'
 import { allRecords, cupRecords, leagueRecords, matchSeasons, sourcePages } from '#src/test-opponents'
 
@@ -13,6 +13,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getEditedMatches: vi.fn(),
   getMatchSeasons: vi.fn(),
   getMatchSource: vi.fn(),
+  getPlayedCompetitions: vi.fn(),
 }))
 vi.mock('#src/opponents', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -33,6 +34,7 @@ beforeEach(() => {
   vi.mocked(getEditedMatches).mockResolvedValue(false)
   vi.mocked(getMatchSeasons).mockResolvedValue(matchSeasons)
   vi.mocked(getMatchSource).mockResolvedValue('wikipedia')
+  vi.mocked(getPlayedCompetitions).mockResolvedValue(['Eredivisie', 'KNVB Beker'])
   vi.mocked(getSourcePages).mockResolvedValue(sourcePages)
 })
 

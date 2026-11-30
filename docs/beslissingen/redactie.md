@@ -2130,6 +2130,8 @@
   Alleen de punten tonen (de doelpunten zeggen veel over de manier van spelen).
 - **Later:** zie _De vier vlakken van een kaart hebben een betekenis, en elke kaart volgt de eerste regel die past_ (1 november 2026): de kaart is wit en niet meer warm.
   De reden "zodat de buurkaarten niet dezelfde kleur hebben" vervalt: Thuis en uit hoort bij het overzicht van ons seizoen, naast Onze plek in de competitie.
+- **Later:** zie _Thuis en uit heeft geen kolom Totaal_ (30 november 2026): de kaart heeft alleen Thuis en Uit, en de rijen met een gemiddelde heten "Puntengemiddelde" en "Doelpuntengemiddelde".
+  De tabel zelf, het streepje bij een gemiddelde zonder wedstrijd en de rij "Zonder tegendoelpunt" blijven.
 
 ## Het eerste doelpunt en de stand bij de rust komen uit de doelpunten op minuut, met een regel voor gelijke minuten
 
@@ -2972,6 +2974,7 @@
   Een kortere regel kost minder ruimte, vooral op een telefoon.
 - **Alternatieven:** "Gebaseerd op" laten staan; "Op basis van" of "Telt" als voorvoegsel (zelfde opvulling); de zin weglaten (dan staat het aantal nergens).
 - **Later:** de regel in het hoofdstuk Redactie van Storybook (`editorial.mdx`) noemt nu "de zin over het aantal wedstrijden".
+- **Later:** zie _De competitie heet naar de wedstrijden die we tellen_ (30 november 2026): telt een kaart van de tegenstanders beide competities, dan staat er "de competitie".
 
 ## De kaart heet "Verloop op de ranglijst" en toont de hoogste en laagste plek als lijst
 
@@ -3361,3 +3364,31 @@
   De opgeslagen waarden en mapnamen veranderen niet, want daar hangt de import aan.
 - **Alternatieven:** overal "het archief van de Fansite" (klungelig in "cijfers van bezoekers van het archief van de Fansite"); overal "de Fansite (1997–2006)" (rommelig op kleine kaarten); de regel van 0.6.0 laten staan; alle documenten en README's aanpassen; geen test, alleen de checklist van de reviewer.
 - **Later:** vult _Onze eigen gegevens heten overal sc Heerenveen Fansite_ aan: "de Fansite" en "het archief van de Fansite" zijn nu de namen voor de jaren 1997 tot 2006, en de bronvermelding "sc Heerenveen Fansite" blijft.
+
+## De competitie heet naar de wedstrijden die we tellen
+
+- **Datum:** 30 november 2026
+- **Besluit:** telt een tekst de Eredivisie en de Eerste divisie samen, dan heet dat "de competitie" (#1762).
+  Telt hij er maar één, dan noemt hij die.
+  Er komt geen aparte keuze voor alleen de Eredivisie.
+  `leagueWords` in `apps/site/src/competition.ts` kiest de naam uit de competities van de wedstrijden.
+  Een kaart die alleen de Eredivisie telt, blijft "de Eredivisie" zeggen.
+  De lijst Tegenstanders leest daarvoor de competities van alle gespeelde wedstrijden.
+- **Waarom:** "de Eredivisie" klopt niet voor 38 van de 1.200 competitiewedstrijden.
+  Zes keuzes passen niet naast elkaar op een telefoon, en de kaart Per competitie toont de Eredivisie al apart.
+- **Alternatieven:** overal "de competitie", ook bij een seizoen met alleen de Eredivisie (minder precies); een keuze Eredivisie erbij en Alles weg (moeilijk te ontdekken); een keuze die je opzij schuift (keuzes uit beeld).
+
+## Thuis en uit heeft geen kolom Totaal
+
+- **Datum:** 30 november 2026
+- **Besluit:** de kaart toont alleen Thuis en Uit, met "Puntengemiddelde" en "Doelpuntengemiddelde" (#1762).
+- **Waarom:** de totalen staan al in de kerngetallen bovenaan.
+  Twee kolommen en kortere rijnamen geven rust op een telefoon.
+- **Alternatieven:** de kolom houden; de kolom alleen op een smal scherm weglaten.
+
+## De kaart met de getelde uitslagen heet "Uitslagen geteld"
+
+- **Datum:** 30 november 2026
+- **Besluit:** "Uitslagen geteld" vervangt "Hoe vaak welke uitslag", met het nieuwe anker `#uitslagen-geteld` en zonder alias voor het oude (#1762).
+- **Waarom:** de naam is korter, zegt wat de kaart doet en is anders dan de kop van de groep, "Uitslagen".
+- **Alternatieven:** "Elke eindstand"; "Meest gespeelde uitslagen".

@@ -584,7 +584,8 @@ export function AttendanceCard({
       <Disclosure summary="Aantal per thuiswedstrijd">
         <DataTable
           caption="Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen dit seizoen"
-          columns={['Wedstrijd', ...(competition === 'all' ? ['Competitie'] : []), 'Aantal']}
+          // The matches sort on their day, not on the words of the row.
+          columns={[{ date: true, name: 'Wedstrijd' }, ...(competition === 'all' ? ['Competitie'] : []), 'Aantal']}
           rows={slots.map((slot) => ({
             cells: [...(competition === 'all' ? [slot.match.competition] : []), cell(slot)],
             header: `${formatTableDay(slot.match.matchDate)}, ${slot.match.opponent}`,
@@ -601,7 +602,7 @@ export function AttendanceCard({
 
 /**
  * The card of the statistics page with how sc Heerenveen does at home and away: a table with a
- * column for home, away and both, and a row for the matches, the points and the goals. The
+ * column for home and one for away, and a row for the matches, the points and the goals. The
  * numbers come from the score of the played matches that are counted. The rows with the points
  * are only there when every one of them is a match of the Eredivisie, because the cup gives no
  * points. A side with no match yet has a dash where a number is divided and a 0 where it is
@@ -624,7 +625,7 @@ export function HomeAwayCard({
   since?: string | undefined
 }) {
   const { away, home, leagueOnly, total } = homeAwayOf(matches, competition)
-  const sides: HomeAwayTally[] = [home, away, total]
+  const sides: HomeAwayTally[] = [home, away]
   const row = (header: string, cell: (side: HomeAwayTally) => number | string) => ({
     cells: sides.map(cell),
     header,
@@ -641,7 +642,7 @@ export function HomeAwayCard({
         <>
           <DataTable
             caption={`De uitslagen van sc Heerenveen thuis en uit ${since === undefined ? 'dit seizoen' : whenOf(season, since)}`}
-            columns={['Onderdeel', 'Thuis', 'Uit', 'Totaal']}
+            columns={['Onderdeel', 'Thuis', 'Uit']}
             rows={[
               row('Gespeeld', (side) => side.played),
               row('Gewonnen', (side) => side.won),
@@ -651,12 +652,12 @@ export function HomeAwayCard({
               ...(leagueOnly
                 ? [
                     row('Punten', (side) => side.points),
-                    row('Punten per wedstrijd', (side) => perMatch(side.pointsPerMatch)),
+                    row('Puntengemiddelde', (side) => perMatch(side.pointsPerMatch)),
                   ]
                 : []),
               row('Doelpunten voor', (side) => side.goalsFor),
               row('Doelpunten tegen', (side) => side.goalsAgainst),
-              row('Doelpunten per wedstrijd', (side) => perMatch(side.goalsPerMatch)),
+              row('Doelpuntengemiddelde', (side) => perMatch(side.goalsPerMatch)),
               row('Zonder tegendoelpunt', (side) => side.cleanSheets),
             ]}
             // A fixed series of figures in an order that tells a story: no sorting.
@@ -1119,7 +1120,7 @@ export function EditorSources({
 }
 
 /**
- * The card "Hoe vaak welke uitslag" for the `counts` it is given, which the page of the
+ * The card "Uitslagen geteld" for the `counts` it is given, which the page of the
  * matches and the page of a club share: the chart and a table for each outcome, with the
  * count of the outcome in its header, and under them the line with the number of matches.
  * `empty` is the sentence for no played match. The page of a club gives the `goals` of the

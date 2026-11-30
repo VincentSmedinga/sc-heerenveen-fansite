@@ -103,7 +103,7 @@ export default async function VisitPage() {
               </Heading>
               <DataTable
                 caption={`Unieke bezoekers en paginaweergaven per dag, de laatste ${days} dagen, de nieuwste dag bovenaan`}
-                columns={['Dag', 'Unieke bezoekers', 'Weergaven']}
+                columns={[{ date: true, name: 'Dag' }, 'Unieke bezoekers', 'Weergaven']}
                 rows={perDay.map((row) => ({
                   cells: [row.visitors, row.views],
                   header: formatDay(row.day),

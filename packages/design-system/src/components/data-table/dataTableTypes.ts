@@ -16,6 +16,13 @@ export type DataTableColumn = {
    */
   abbreviation?: string
   /**
+   * Says that the column sorts on a date, such as the day of a match: a screen reader hears
+   * "van oud naar nieuw" or "van nieuw naar oud", and the first click puts the oldest on top.
+   * Give each row the date to sort on, such as `2026-11-01`, as the `sortValue` of its cell,
+   * or as its `sortHeader` for the first column. It changes nothing the eye sees.
+   */
+  date?: boolean
+  /**
    * Hides the header from the eye and keeps it for a screen reader, for a column whose cells
    * say what it is, such as `3×`. It does not work for a `sortable` column, which needs its
    * button.
@@ -157,6 +164,8 @@ export type DataTableTextColumn = {
    * are aligned to the end, so the header stands over the number and the bar together.
    */
   bar?: boolean
+  /** Says that the column sorts on a date, as in a column of a table of numbers. */
+  date?: boolean
   /**
    * Lets the column fold where the table has no room: its header and cells are gone then, and
    * the text of its cells stands under the name of the row, in secondary text, on one line in

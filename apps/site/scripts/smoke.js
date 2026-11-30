@@ -1060,7 +1060,7 @@ await withEmptyDatabase((database) =>
     // moved to the statistics page (#411): none of them is left on this one.
     assert.doesNotMatch(matchesHtml, /verloop-op-de-ranglijst|onze-plek-door-de-jaren/)
     // The card with how often each score was played moved to the statistics page (#774).
-    assert.doesNotMatch(matchesHtml, /hoe-vaak-welke-uitslag/)
+    assert.doesNotMatch(matchesHtml, /uitslagen-geteld/)
     // The home page has no bar of shortcuts and no bar of sub-pages, and no item of the menu is
     // current. The news page has the bar of Nieuws: the podcasts, the editors and the search.
     assert.doesNotMatch(html, /class="hf-page-shortcuts"|class="hf-navigation-bar"| aria-current="/)
@@ -1195,7 +1195,7 @@ await withEmptyDatabase((database) =>
         '2 uitslagen',
         '3 thuis-en-uit',
         '3 reeksen',
-        '3 hoe-vaak-welke-uitslag',
+        '3 uitslagen-geteld',
         '3 uitersten',
         '2 doelpunten',
         '3 doelpunten-per-kwartier',
@@ -1336,7 +1336,7 @@ await withEmptyDatabase((database) =>
     // search of matches when it finds some, with where it goes said after the score.
     assert.match(
       statisticsHtml,
-      /<h3[^>]*id="hoe-vaak-welke-uitslag">.*?Hoe vaak welke uitsla.*?<\/h3>.*?<div aria-hidden="true" class="hf-donut-chart hf-donut-chart-bare">.*?<div class="hf-data-table-group">.*?<th scope="col"><span aria-hidden="true">Winst \d+×<\/span><span class="hf-visually-hidden">Winst, \d+ keer<\/span><\/th>.*?<th scope="row"><span aria-hidden="true" class="hf-donut-chart-swatch [^"]*" style="--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"><\/span>(?:<a href="\/wedstrijden\/zoeken\?[^"]*">)?\d+–\d+(?:<span class="hf-visually-hidden">, toon de [^<]*<\/span><\/a>)?<span class="hf-visually-hidden">, (?:winst|gelijk|verlies)<\/span><\/th>/s,
+      /<h3[^>]*id="uitslagen-geteld">.*?Uitslagen getel.*?<\/h3>.*?<div aria-hidden="true" class="hf-donut-chart hf-donut-chart-bare">.*?<div class="hf-data-table-group">.*?<th scope="col"><span aria-hidden="true">Winst \d+×<\/span><span class="hf-visually-hidden">Winst, \d+ keer<\/span><\/th>.*?<th scope="row"><span aria-hidden="true" class="hf-donut-chart-swatch [^"]*" style="--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"><\/span>(?:<a href="\/wedstrijden\/zoeken\?[^"]*">)?\d+–\d+(?:<span class="hf-visually-hidden">, toon de [^<]*<\/span><\/a>)?<span class="hf-visually-hidden">, (?:winst|gelijk|verlies)<\/span><\/th>/s,
     )
     // The card Doelpuntenmakers is on the page Spelers alone (#774): no heading, no anchor and
     // no link to it on this page.
@@ -1845,11 +1845,11 @@ await withEmptyDatabase((database) =>
     assert.match(clubHtml, /<main[^>]*>.*id="onze-uitslagen".*id="wedstrijden".*<\/main>/s)
     assert.doesNotMatch(clubHtml, /id="stadion"/)
     // Testdorp FC has five played matches, so the sidebar has the card Doelpuntenmakers tegen
-    // the club after Hoe vaak welke uitslag: the table with a caption for a screen reader, and
+    // the club after Uitslagen geteld: the table with a caption for a screen reader, and
     // the line for the one match without scorers. Voorbeeld United has fewer, so it has none.
     assert.match(
       clubHtml,
-      /id="hoe-vaak-welke-uitslag".*<h2[^>]*id="doelpuntenmakers">Doelpuntenmakers tegen Testdorp FC<\/h2>.*<caption class="hf-visually-hidden">Doelpuntenmakers van sc Heerenveen tegen Testdorp FC, in de Eredivisie<\/caption>.*De doelpuntenmakers van (?:<!-- -->)?4(?:<!-- -->)? van de (?:<!-- -->)?5(?:<!-- -->)? gespeelde wedstrijden/s,
+      /id="uitslagen-geteld".*<h2[^>]*id="doelpuntenmakers">Doelpuntenmakers tegen Testdorp FC<\/h2>.*<caption class="hf-visually-hidden">Doelpuntenmakers van sc Heerenveen tegen Testdorp FC, in de Eredivisie<\/caption>.*De doelpuntenmakers van (?:<!-- -->)?4(?:<!-- -->)? van de (?:<!-- -->)?5(?:<!-- -->)? gespeelde wedstrijden/s,
     )
     // Players with the same goals share a row, with a comma between the names: Dummy, Monster,
     // Nepper, Probeer and Proefman each scored once against Testdorp FC, so one row holds them.
@@ -1857,14 +1857,14 @@ await withEmptyDatabase((database) =>
       clubHtml,
       /id="doelpuntenmakers".*<th scope="row">(?:(?!<\/th>).)*?Dummy<\/span><\/span>, (?:(?!<\/th>).)*?Monster<\/span><\/span>, .*?Proefman/s,
     )
-    // The sidebar has the card Hoe vaak welke uitslag directly under the summary.
-    assert.match(clubHtml, /id="onze-uitslagen".*<h2[^>]*id="hoe-vaak-welke-uitslag">Hoe vaak welke uitslag<\/h2>/s)
+    // The sidebar has the card Uitslagen geteld directly under the summary.
+    assert.match(clubHtml, /id="onze-uitslagen".*<h2[^>]*id="uitslagen-geteld">Uitslagen geteld<\/h2>/s)
     // The card with the places follows it: Testdorp FC is in the table of the seasons two and
     // three years ago, as we are, so those are its rows, the newest first, and it says it
     // counts the Eredivisie alone. The season that is going on is not in it.
     assert.match(
       clubHtml,
-      /id="hoe-vaak-welke-uitslag".*<h2[^>]*id="plek-in-de-competitie">.*?De plek van Testdorp FC en de onz.*?<\/h2>.*?<caption class="hf-visually-hidden">De plek in de competitie waarin Testdorp FC en sc Heerenveen eindigden, per seizoen<\/caption>/s,
+      /id="uitslagen-geteld".*<h2[^>]*id="plek-in-de-competitie">.*?De plek van Testdorp FC en de onz.*?<\/h2>.*?<caption class="hf-visually-hidden">De plek in de competitie waarin Testdorp FC en sc Heerenveen eindigden, per seizoen<\/caption>/s,
     )
     const clubPlaces = clubHtml.slice(clubHtml.indexOf('id="plek-in-de-competitie"'))
     const placeRow = (years, ours, theirs) =>
@@ -1882,7 +1882,7 @@ await withEmptyDatabase((database) =>
     // and last the number of matches, in the short form.
     assert.match(
       clubHtml,
-      /id="hoe-vaak-welke-uitslag".*?hf-donut-chart-group.*?hf-donut-chart-small.*?Doelpunten: \d+ gemaakt, \d+ tegen\..*?<th scope="col"><span aria-hidden="true">\w+ \d+×.*?<th scope="col">Competitie<\/th>/s,
+      /id="uitslagen-geteld".*?hf-donut-chart-group.*?hf-donut-chart-small.*?Doelpunten: \d+ gemaakt, \d+ tegen\..*?<th scope="col"><span aria-hidden="true">\w+ \d+×.*?<th scope="col">Competitie<\/th>/s,
     )
     assert.doesNotMatch(clubHtml, /\d+ keer (?:gewonnen|gelijk|verloren)/)
     // Voorbeeld United was visited twice in the league, in a stadium with two names, so it has
@@ -1916,7 +1916,7 @@ await withEmptyDatabase((database) =>
       /<h2[^>]*id="wedstrijden">.*<ul role="list"><li><div class="hf-match">.*hf-match-when">.*?Eredivisie.*?Speelronde 4<\/span><\/p><p class="hf-match-clubs">.*?Nepstad Rangers.*?<\/p><\/div><\/li><\/ul>/s,
     )
     assert.doesNotMatch(comingClub, /<h3|nog niet tegen deze club gespeeld/)
-    assert.doesNotMatch(comingClub, /id="onze-uitslagen"|id="hoe-vaak-welke-uitslag"|Thuis|>Uit</)
+    assert.doesNotMatch(comingClub, /id="onze-uitslagen"|id="uitslagen-geteld"|Thuis|>Uit</)
     // The seed gave it a home ground from the stadium of that match, so the sidebar has the
     // card Stadion with the name, and the credit.
     assert.match(

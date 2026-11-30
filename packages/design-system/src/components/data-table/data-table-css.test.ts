@@ -68,6 +68,17 @@ describe('data-table.css', () => {
     expect(css).not.toMatch(/@media \((?:min|max)-width/u)
   })
 
+  it('lets a header beside a hidden one run over it by three steps m, and wrap when that is not enough', () => {
+    const rule =
+      /thead th:first-child:has\(\+ th > \.hf-visually-hidden:only-child\) > \[aria-hidden='true'\] \{([^}]*)\}/u.exec(
+        css,
+      )?.[1]
+
+    expect(rule).toMatch(/display: block;\s*margin-inline-end: calc\(-3 \* var\(--hf-space-m\)\);/u)
+    // It may not be forced onto one line: then it lies over the table beside it.
+    expect(rule).not.toContain('nowrap')
+  })
+
   it('draws a sign in red text on a red fill', () => {
     expect(css).toMatch(
       /\.hf-data-table-mark \{[^}]*background-color: var\(--hf-colour-background-missing\);[^}]*color: var\(--hf-colour-text-missing\);/u,

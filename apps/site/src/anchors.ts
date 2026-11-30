@@ -76,7 +76,7 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // made-up season has a result in each of the three competitions (#665).
   '/wedstrijden': ['programma', 'stand', 'uitslagen', 'uitslagen-knvb-beker', 'uitslagen-play-offs', 'hoofdtrainer'],
   // The nine cards with figures moved to /cijfers (#483, now /wedstrijden/cijfers),
-  // and Hoe vaak welke uitslag followed (#774). Their anchors on /wedstrijden are gone on
+  // and Uitslagen geteld followed (#774). Their anchors on /wedstrijden are gone on
   // purpose, without a redirect: a link to one of them breaks. The card Doelpuntenmakers left
   // /wedstrijden/cijfers for /spelers alone (#774), so its anchors #doelpuntenmakers and
   // #topscorers are gone here too. The cards are in four groups with a heading of their own
@@ -102,7 +102,7 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'scheidsrechters',
     'formaties',
     'hoe-de-wedstrijden-verlopen',
-    'hoe-vaak-welke-uitslag',
+    'uitslagen-geteld',
     'uitersten',
   ],
   // The page with all seasons (#1211). Its four groups, and the cards that are only there:
@@ -120,7 +120,7 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'europa-per-land',
     'resultaten-per-hoofdtrainer',
     'thuis-en-uit',
-    'hoe-vaak-welke-uitslag',
+    'uitslagen-geteld',
     'records',
     'doelpunten-per-kwartier',
     'de-nul-gehouden',

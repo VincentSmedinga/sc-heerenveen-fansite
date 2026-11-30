@@ -171,6 +171,7 @@ export async function AllSeasonsPlayersPage({ searchParams }: { searchParams: Pr
     loaded
   const options = competitionOptionsOf(matches)
   const competition = choiceFor(matches, chosen)
+  const competitions = matches.map((match) => match.competition)
 
   const scorers = allTimeScorersOf(matches, competition, personSeasons)
   const clubTopScorers = clubTopScorersOf(matches, competition)
@@ -204,7 +205,7 @@ export async function AllSeasonsPlayersPage({ searchParams }: { searchParams: Pr
         <CompetitionLinks
           address={allSeasonsPlayersAddress}
           competition={competition}
-          league={leagueLabel(matches.map((match) => match.competition))}
+          league={leagueLabel(competitions)}
           options={options}
         />
       </Page.Toolbar>
@@ -232,9 +233,11 @@ export async function AllSeasonsPlayersPage({ searchParams }: { searchParams: Pr
           <PenaltiesCard competition={competition} matches={matches} penalties={penalties} since={scorers.since} />
         )}
         {squadSeasons.length > 0 && <SquadSeasonsCard rows={squadSeasons} />}
-        {goalsPerLine.groups.length > 0 && <GoalsPerLineCard competition={competition} groups={goalsPerLine} />}
+        {goalsPerLine.groups.length > 0 && (
+          <GoalsPerLineCard competition={competition} competitions={competitions} groups={goalsPerLine} />
+        )}
         {goalsPerCountry.groups.length > 0 && (
-          <GoalsPerCountryCard competition={competition} groups={goalsPerCountry} />
+          <GoalsPerCountryCard competition={competition} competitions={competitions} groups={goalsPerCountry} />
         )}
         <Text appearance="meta">{lineupSentence(reportSeasons, seasonOf(new Date()))}</Text>
         <OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={source} />

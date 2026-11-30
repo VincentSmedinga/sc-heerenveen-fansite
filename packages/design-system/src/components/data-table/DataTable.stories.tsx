@@ -75,6 +75,7 @@ const meta = preview.meta({
           'Elke tabel sorteert op zijn kolommen: de bezoeker zoekt een uiterste, zoals de meeste toeschouwers. Een klik sorteert, een tweede klik keert om en een derde zet de tabel terug in de volgorde van de pagina. Sorteren werkt met JavaScript; zonder blijft de tabel in de volgorde van `rows`.',
           'Een tabel gaat er alleen met een reden uit, met `sortable={false}`: een ranglijst, een lijst in twee tabellen, een tabel met een totaalrij of een gaprij, of een korte reeks in een eigen volgorde. Een tabel met een rangorde (`position`), een totaalrij of een gaprij, of in een `DataTable.Group`, geeft een fout als hij niet `sortable={false}` zegt. Een kolom die geen volgorde heeft, zoals een kolom met alleen een koppeling, gaat er uit met `sortable: false`.',
           'Tekst sorteert met de Nederlandse regels en een lege cel staat achteraan. Geef een cel met een datum of een stand een `sortValue`, en een rij met een voorvoegsel een `sortHeader`, zodat "van Basten" onder de B staat.',
+          'Sorteert een kolom op datum, zet dan `date` op de kolom en geef elke rij de datum als `2026-11-01`: als `sortValue` van de cel, of als `sortHeader` voor de eerste kolom. De eerste klik zet de oudste bovenaan, en de schermlezer hoort "van oud naar nieuw" of "van nieuw naar oud" in plaats van "van A tot Z".',
           'In een tabel is vet voor één ding: het kerngetal, de kolom met `key` of, in een tabel die sorteert, de kolom waarop de bezoeker sorteerde. Vet is nooit het enige teken.',
           'Met `appearance="text"` is het een tabel met tekst, zoals een lijst van wedstrijden. De stand van de competitie heeft een eigen component, `StandingsTable`.',
         ].join('\n'),
@@ -647,7 +648,7 @@ export const TextTableSorted = meta.story({
     docs: {
       description: {
         story:
-          'Een datum sorteert op een `sortValue` en niet op de woorden. Een lege cel staat achteraan, welke kant ook op, en een kolom met een koppeling zonder waarde sorteert niet.',
+          'Een datum sorteert op een `sortValue` en niet op de woorden, en de kolom zegt met `date` dat het een datum is. Een lege cel staat achteraan, welke kant ook op, en een kolom met een koppeling zonder waarde sorteert niet.',
       },
     },
   },
@@ -656,6 +657,7 @@ export const TextTableSorted = meta.story({
 
     await userEvent.click(canvas.getByRole('button', { name: 'Datum' }))
     await expect(first()).toHaveTextContent('Testclub - Teststad Boys')
+    await expect(canvas.getByRole('status')).toHaveTextContent('Gesorteerd op Datum, van oud naar nieuw')
     await userEvent.click(canvas.getByRole('button', { name: 'Datum' }))
     await expect(first()).toHaveTextContent('Testclub - FC Voorbeeld')
     await userEvent.click(canvas.getByRole('button', { name: 'Uitslag' }))
@@ -670,7 +672,7 @@ export const TextTableSorted = meta.story({
       <DataTable
         appearance="text"
         caption="Wedstrijden van Testclub, de nieuwste eerst"
-        columns={['Wedstrijd', 'Datum', 'Uitslag']}
+        columns={['Wedstrijd', { date: true, name: 'Datum' }, 'Uitslag']}
         rows={sortableMatches}
       />
     </Card>

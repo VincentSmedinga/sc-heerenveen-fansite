@@ -53,11 +53,14 @@ const rankings = {
  */
 export function AllPlayersCard({
   competition,
+  competitions,
   figures,
   season,
   seasonOnImage,
 }: {
   competition: CompetitionChoice
+  /** The competitions of the matches of the season, which name the league. */
+  competitions: readonly string[]
   figures: ReportFigures
   season: string
   seasonOnImage?: string | undefined
@@ -77,7 +80,7 @@ export function AllPlayersCard({
               : `${figures.players.length} spelers staan in de verslagen`}
           </Text>
           <PlayerFiguresTable
-            caption={`Alle spelers in de verslagen van sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition)}`}
+            caption={`Alle spelers in de verslagen van sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition, competitions)}`}
             rows={figureRows(figures.players)}
           />
         </>
@@ -95,12 +98,15 @@ export function AllPlayersCard({
  */
 export function RankingCard({
   competition,
+  competitions,
   figure,
   figures,
   season,
   seasonOnImage,
 }: {
   competition: CompetitionChoice
+  /** The competitions of the matches of the season, which name the league. */
+  competitions: readonly string[]
   figure: RankedFigure
   figures: ReportFigures
   season: string
@@ -121,7 +127,7 @@ export function RankingCard({
         <>
           <Text>{rows.length < everybody ? words.topLine(total) : words.line(total)}</Text>
           <TopScorersTable
-            caption={`De top ${reportPlaces} van de ${words.caption} in het seizoen ${season}, in ${competitionWords(competition)}`}
+            caption={`De top ${reportPlaces} van de ${words.caption} in het seizoen ${season}, in ${competitionWords(competition, competitions)}`}
             figure={words.column}
             rows={rows}
           />

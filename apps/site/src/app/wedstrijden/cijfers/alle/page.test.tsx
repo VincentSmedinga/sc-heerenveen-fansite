@@ -102,7 +102,7 @@ describe('the page /wedstrijden/cijfers/alle', () => {
       '3 resultaten-per-hoofdtrainer',
       '2 uitslagen',
       '3 thuis-en-uit',
-      '3 hoe-vaak-welke-uitslag',
+      '3 uitslagen-geteld',
       '3 records',
       '2 doelpunten',
       '3 doelpunten-per-kwartier',
@@ -207,7 +207,7 @@ describe('the page /wedstrijden/cijfers/alle', () => {
       '/wedstrijden/2001-02',
     ])
     expect(card).toContain('2026/27 (nu)')
-    expect(card).toContain('We kennen de plek sinds 2025/26.')
+    expect(card).not.toContain('We kennen de plek')
   })
 
   it('has the card Per competitie with a row for each competition that has a match, linked to the search', async () => {

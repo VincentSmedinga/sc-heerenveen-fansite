@@ -1780,6 +1780,7 @@
   Tot dan staat Tegenstanders nog in de balk van Statistieken, die geen Spelers meer heeft.
 - **Later:** zie _Tegenstanders hoort bij Wedstrijden_ (6 november 2026): de lijst en de pagina's van de clubs staan sinds #770 op `/tegenstanders` en `/tegenstanders/<club>`, in de balk onder Wedstrijden.
   De oude adressen onder `/statistieken` bestaan niet meer, zonder omleiding.
+- **Later:** zie _De competitie heet naar de wedstrijden die we tellen_ (30 november 2026) in `redactie.md`: bij die keuze noemen de teksten de competitie naar de wedstrijden die ze tellen, dus ook "de Eerste divisie" of "de competitie".
 
 ## De pagina van een club toont ook de wedstrijden die nog komen, bovenaan de kaart Wedstrijden
 
@@ -2894,6 +2895,7 @@
 - **Later:** zie _De openbare pagina's gebruiken het raster met benoemde gebieden_ (12 november 2026): de schakelaar is geen cel van de hoofdkolom meer maar staat in de werkbalk onder de kop, op Cijfers, Spelers, Tegenstanders en de pagina van een speler.
   De kolommen van Cijfers zijn twee secties (`first` en `second`) in plaats van een hoofdkolom en een zijbalk.
 - **Later:** zie _De werkbalk staat naast de kop, boven de tweede kolom_ (16 november 2026): de werkbalk met de schakelaar staat vanaf 52 rem naast de kop, in de tweede kolom.
+- **Later:** zie _De kaart met de getelde uitslagen heet "Uitslagen geteld"_ (30 november 2026) in `redactie.md`: de kaart en haar anker `#uitslagen-geteld` hebben een nieuwe naam.
 
 ## Onze eindplek per seizoen staat als lijn op Wedstrijden
 
@@ -5840,6 +5842,8 @@
 - **Alternatieven:** een eigen pagina `/seizoenen` (#782); één kolom W–G–V; een kolom per seizoen met de hoofdtrainer.
 - **Later:** zie _Een seizoen in de Eerste divisie staat in een eigen band onder de 18, met een gestippelde lijn_ (19 november 2026): de plek is die van de competitie waarin we speelden, en de Eerste divisie staat erbij.
 - **Later:** zie _De rest van een lijst komt met een knop in dezelfde tabel of lijst erbij_ (26 november 2026): de rest van de seizoenen staat in dezelfde tabel, achter de knop "Toon alle <n> seizoenen"; zonder JavaScript staan ze er allemaal.
+- **Later:** zie _De competitie heet naar de wedstrijden die we tellen_ (30 november 2026) in `redactie.md`: de regel over de plek onder de tabel is weg (#1762).
+  Alleen zonder stand van welk seizoen ook zegt de kaart nog dat we de plek niet kennen.
 
 ## Wedstrijden · Cijfers heeft de kaart Per competitie, met een rij per soort competitie
 
@@ -6700,6 +6704,8 @@
   De lijn die zakt en de zandkleur zeggen: dit seizoen was anders.
   Een seizoen in de Eredivisie met een gat aan beide kanten krijgt een gewone stip, want een enkele waarde heeft geen lijn.
 - **Alternatieven:** een holle stip buiten de lijn (te nadrukkelijk en geen daling); een leeg gat (verbergt dat we zijn gedaald en teruggekomen); een kolom Competitie voor elk seizoen (breder dan 320 pixels); alleen een andere kleur zonder band (de lijn zou niet dalen).
+- **Later:** bij #1762 (30 november 2026) is de regel onder de kaart over de plek van de competitie waarin we speelden vervallen.
+  De bijschriften zeggen het nog, en de regel met de seizoenen buiten de Eredivisie en de gestippelde lijn blijft.
 
 ## De kaarten met een plek uit `standings` noemen de competitie van een seizoen buiten de Eredivisie
 

@@ -114,7 +114,11 @@ describe('parseCompetition', () => {
     expect(countsFor('Johan Cruijff Schaal', 'cup')).toBe(true)
     expect(countsFor('Johan Cruijff Schaal', 'league')).toBe(false)
     expect(countsFor('Johan Cruijff Schaal', 'europe')).toBe(false)
-    expect(competitionWords('cup')).toBe('de KNVB Beker en de Johan Cruijff Schaal')
+    expect(competitionWords('cup', [])).toBe('de KNVB Beker en de Johan Cruijff Schaal')
+    expect(competitionWords('league', [])).toBe('de Eredivisie')
+    expect(competitionWords('league', ['Eerste divisie', 'KNVB Beker'])).toBe('de Eerste divisie')
+    expect(competitionWords('league', ['Eerste divisie', 'Eredivisie'])).toBe('de competitie')
+    expect(competitionWords('all', ['Eerste divisie'])).toBe('alle competities')
   })
 
   it('reads play-offs as the choice Play-offs, and europa as Europa', () => {

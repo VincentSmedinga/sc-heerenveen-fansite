@@ -55,6 +55,38 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+describe('getPlayedCompetitions', () => {
+  it('gives each competition with a played match once, and none with only a match to come', async () => {
+    const { getPlayedCompetitions } = await import('./matches')
+    const [played] = madeUpMatches(earlier).filter(
+      (match) => match.status === 'played' && match.competition === 'Eredivisie',
+    )
+    const match = (competition: 'Eerste divisie' | 'Europa League', status: 'played' | 'scheduled', day: string) => ({
+      ...played!,
+      competition,
+      matchDate: day,
+      round: day,
+      season: '1991/92',
+      status,
+      ...(status === 'scheduled' ? { attendance: null, goalsAgainst: null, goalsFor: null } : {}),
+    })
+
+    await database.db.delete(matches)
+    await database.db
+      .insert(matches)
+      .values(
+        await withClubs(database.db, [
+          played!,
+          match('Eerste divisie', 'played', '1991-09-01'),
+          match('Eerste divisie', 'played', '1991-09-08'),
+          match('Europa League', 'scheduled', '1991-09-15'),
+        ]),
+      )
+
+    expect((await getPlayedCompetitions()).toSorted()).toEqual(['Eerste divisie', played!.competition].toSorted())
+  })
+})
+
 describe('getLeagueResults', () => {
   it('gives the results of the season it is asked for and of no other', async () => {
     const { getLeagueResults } = await import('./matches')

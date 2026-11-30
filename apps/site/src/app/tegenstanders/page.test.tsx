@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getEditedMatches, getMatchSeasons, getMatchSource } from '#src/matches'
+import { getEditedMatches, getMatchSeasons, getMatchSource, getPlayedCompetitions } from '#src/matches'
 import { getClubRecords, getLastWinPlaces, getSourcePages } from '#src/opponents'
 import { legendsOf } from '#src/test-legend'
 import { allRecords, cupRecords, leagueRecords, matchSeasons, sourcePages } from '#src/test-opponents'
@@ -32,6 +32,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getEditedMatches: vi.fn(),
   getMatchSeasons: vi.fn(),
   getMatchSource: vi.fn(),
+  getPlayedCompetitions: vi.fn(),
 }))
 vi.mock('#src/opponents', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -55,6 +56,7 @@ beforeEach(() => {
   vi.mocked(getEditedMatches).mockResolvedValue(false)
   vi.mocked(getMatchSeasons).mockResolvedValue(matchSeasons)
   vi.mocked(getMatchSource).mockResolvedValue('wikipedia')
+  vi.mocked(getPlayedCompetitions).mockResolvedValue(['Eredivisie', 'KNVB Beker'])
   vi.mocked(getSourcePages).mockReset()
   vi.mocked(getSourcePages).mockResolvedValue(sourcePages)
 })
@@ -118,6 +120,18 @@ describe('the page /tegenstanders', () => {
     expect(html).toContain('href="/tegenstanders/fc-twente?competitie=eredivisie"')
     expect(html).toContain('Nog nooit gewonnen')
     expect(html).toContain('Alleen wedstrijden in de Eredivisie tellen, thuis en uit samen.')
+  })
+
+  it('names the league after the competitions with a played match, in the captions and the lines', async () => {
+    vi.mocked(getClubRecords).mockResolvedValue([...leagueRecords, ...tenRecords])
+    vi.mocked(getPlayedCompetitions).mockResolvedValue(['Eredivisie', 'Eerste divisie', 'KNVB Beker'])
+
+    const html = await render({ competitie: 'eredivisie' })
+
+    expect(html).toContain('met onze uitslagen tegen elk in de competitie</caption>')
+    expect(html).toContain('van hoog naar laag, in de competitie</caption>')
+    expect(html).toContain('>Alleen de competitie, sinds 2022/23')
+    expect(html).not.toContain('Alleen de Eredivisie,')
   })
 
   it('has no card Laatste overwinning without places', async () => {

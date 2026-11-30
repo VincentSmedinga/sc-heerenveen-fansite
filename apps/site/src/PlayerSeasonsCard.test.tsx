@@ -35,6 +35,7 @@ const render = (seasons: PlayerSeason[], goalkeeper = false) =>
     renderToStaticMarkup(
       <PlayerSeasonsCard
         address={(value) => `/spelers/${value.replace('/', '-')}`}
+        competitions={['Eredivisie']}
         goalkeeper={goalkeeper}
         name="Test Speler"
         seasons={seasons}
@@ -243,6 +244,7 @@ describe('the table Per seizoen', () => {
         <PlayerSeasonsCard
           address={(value) => `/spelers/${value.replace('/', '-')}`}
           competition="league"
+          competitions={['Eredivisie']}
           goalkeeper={false}
           name="Test Speler"
           seasons={[
@@ -351,6 +353,7 @@ describe('the lines under the table for a season with minutes and reports that a
       <PlayerSeasonsCard
         address={(value) => value}
         competition="league"
+        competitions={['Eredivisie']}
         goalkeeper={false}
         name="Test Speler"
         seasons={[season('2001/02', { ...withoutFigures, ...minutes, source: 'wikipedia' }), season('2000/01')]}
@@ -376,6 +379,7 @@ describe('the lines under the table for a season with minutes and reports that a
       <PlayerSeasonsCard
         address={(value) => value}
         competition="league"
+        competitions={['Eredivisie']}
         goalkeeper={false}
         name="Test Speler"
         seasons={[season('2001/02', { ...minutes, matchesInSeason: 42, reportedMatches: 36, source: 'some-lineups' })]}
