@@ -1739,7 +1739,7 @@ describe('the choice between all the matches and the Eredivisie on /wedstrijden/
     }
   })
 
-  it('keeps the season and how the matches go on the Eredivisie, whatever the choice', async () => {
+  it('keeps the season and how the matches go on the league of the season, whatever the choice', async () => {
     const all = await render()
     const league = await render(eredivisie)
 

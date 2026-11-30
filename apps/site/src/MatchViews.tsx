@@ -438,9 +438,9 @@ const measureNames: Record<LeagueMeasure, string> = {
 }
 
 /**
- * The last line of a card that ignores the switch between all the matches and the Eredivisie:
- * it rests on the table, the 34 rounds or the score after 90 minutes, so it counts the
- * Eredivisie alone. The cards that do it stand together above the switch (see StatisticsPage).
+ * The last line of a card that counts the Eredivisie alone, whatever the switch between all
+ * the matches and the Eredivisie, because it rests on a table or on rounds of that league: our
+ * place per round, and cards of the page of a club.
  */
 export function EredivisieOnly() {
   return <DataLine limits={['alleen de Eredivisie']} />
