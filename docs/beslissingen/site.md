@@ -8904,3 +8904,16 @@
   Smalle zoekopdrachten, zoals de nul, houden hun link.
 - **Waarom:** een lijst met honderden wedstrijden helpt weinig.
 - **Alternatieven:** een grens van 100 wedstrijden voor elke link (dan verdwijnt ook de link van De nul gehouden); geen enkele link bij alle seizoenen.
+
+## Een seizoen in de Eerste divisie telt en heet Eerste divisie
+
+- **Datum:** 30 november 2026
+- **Besluit:** "Verloop van het seizoen" en "Hoe de wedstrijden verlopen" tellen de competitie van het seizoen en noemen die (#1783).
+- **Waarom:** de ene kaart telde de Eerste divisie al onder een verkeerde naam.
+  Voor de andere hebben we de gegevens van 1992/93.
+  De rest van Cijfers noemt de competitie ook naar de wedstrijden die hij telt.
+- **Alternatieven:** beide kaarten in die twee seizoenen weglaten; alleen de naam herstellen en "Hoe de wedstrijden verlopen" bij de Eredivisie houden.
+- **Keuzes bij het bouwen:**
+  - Een seizoen is er een in de Eerste divisie zodra het een wedstrijd van die competitie heeft.
+  - De grafiek telt voor zijn plekken elke competitiewedstrijd, ook een uitgestelde, maar geen afgelaste.
+  - "Van dit seizoen kennen we geen doelpunten met een minuut." staat op elk seizoen behalve het lopende.

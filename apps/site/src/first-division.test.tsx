@@ -1,0 +1,111 @@
+import type { PublicMatch } from '@fansite/db/queries'
+
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+
+import { leagueOf, matchFlowOf } from './matches'
+import { GoalsPerQuarterCard, MatchFlowCard, SeasonCard } from './MatchViews'
+import { matchData } from './test-matches'
+
+// A made-up season in the Eerste divisie, as 1991/92 and 1992/93 were.
+
+const [first] = matchData.matches
+const goal = { ...matchData.matches.flatMap((match) => match.goals)[0]!, minute: 20, ours: true, stoppageMinutes: null }
+
+const match = (round: number, values: Partial<PublicMatch> = {}): PublicMatch => ({
+  ...first!,
+  competition: 'Eerste divisie',
+  goals: [goal],
+  goalsAgainst: 0,
+  goalsFor: 1,
+  matchDate: new Date(Date.UTC(1992, 7, round)).toISOString().slice(0, 10),
+  round: `Speelronde ${round}`,
+  status: 'played',
+  ...values,
+})
+const season = (count: number, values: Partial<PublicMatch> = {}) =>
+  Array.from({ length: count }, (_, index) => match(index + 1, values))
+const slots = (html: string) => html.match(/class="hf-bar-chart-slot"/g)?.length
+
+describe('leagueOf', () => {
+  it('is the Eerste divisie for a season with a match of it, and otherwise the Eredivisie', () => {
+    expect(leagueOf([match(1), match(2, { competition: 'KNVB Beker' })])).toBe('Eerste divisie')
+    expect(leagueOf([match(1, { competition: 'Eredivisie' })])).toBe('Eredivisie')
+    expect(leagueOf([])).toBe('Eredivisie')
+  })
+})
+
+describe('the cards of a season in the Eerste divisie', () => {
+  it('counts the league matches in the flow of the matches, and not the cup or the play-offs', () => {
+    const matches = [
+      ...season(2),
+      match(3, { competition: 'KNVB Beker' }),
+      match(4, { competition: 'Play-offs UEFA Cup' }),
+    ]
+
+    expect(matchFlowOf(matches)).toMatchObject({ known: 2, played: 2 })
+  })
+
+  it.each([
+    ['Verloop van het seizoen', SeasonCard],
+    ['Hoe de wedstrijden verlopen', MatchFlowCard],
+  ])('names the Eerste divisie on the card %s, in its label and its last line', (_name, Card) => {
+    const html = renderToStaticMarkup(<Card matches={season(2)} season="1992/93" />)
+
+    expect(html).toContain('>Eerste divisie</span>')
+    expect(html).toMatch(/<p class="hf-meta">Alleen de Eerste divisie<\/p><\/section>$/)
+    expect(html).not.toContain('Eredivisie')
+  })
+
+  it('shows the tables of Hoe de wedstrijden verlopen', () => {
+    const html = renderToStaticMarkup(<MatchFlowCard matches={season(2)} season="1992/93" />)
+
+    expect(html).toContain('Wat er gebeurt na het eerste doelpunt')
+    expect(html).toContain('Na een achterstand wonnen we nog geen wedstrijd.')
+  })
+})
+
+describe('the places of the chart of a season', () => {
+  it('are 34 with fewer matches', () => {
+    expect(slots(renderToStaticMarkup(<SeasonCard matches={season(3)} />))).toBe(34)
+  })
+
+  it('are one for each league match when there are more, also one still to be played', () => {
+    const matches = [
+      ...season(36),
+      match(37, { goalsAgainst: null, goalsFor: null, status: 'scheduled' }),
+      match(38, { goalsAgainst: null, goalsFor: null, status: 'postponed' }),
+      // Neither a cancelled match nor a cup tie has a place.
+      match(39, { goalsAgainst: null, goalsFor: null, status: 'cancelled' }),
+      match(40, { competition: 'KNVB Beker' }),
+    ]
+
+    expect(slots(renderToStaticMarkup(<SeasonCard matches={matches} />))).toBe(38)
+  })
+})
+
+describe('a season without a goal with a minute', () => {
+  const matches = season(2, { goals: [] })
+  const over = 'Van dit seizoen kennen we geen doelpunten met een minuut.'
+  const current = 'We hebben nog geen doelpunten met een minuut van dit seizoen. Kijk straks nog eens.'
+
+  it('says so on both cards when the season is over, without asking to look again', () => {
+    for (const html of [
+      renderToStaticMarkup(<MatchFlowCard matches={matches} season="1992/93" />),
+      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={matches} season="1992/93" />),
+    ]) {
+      expect(html).toContain(over)
+      expect(html).not.toContain('Kijk straks')
+    }
+  })
+
+  it('asks to look again on both cards in the current season', () => {
+    for (const html of [
+      renderToStaticMarkup(<MatchFlowCard matches={matches} />),
+      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={matches} />),
+    ]) {
+      expect(html).toContain(current)
+      expect(html).not.toContain(over)
+    }
+  })
+})

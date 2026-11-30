@@ -654,12 +654,19 @@ export async function getMatchSeasons(): Promise<string[]> {
 }
 
 /**
- * The results of the played matches of the Eredivisie, for the chart of the season: `W` for a
+ * The league of a season, for the cards that count its league matches: the Eerste divisie for a
+ * season with a match of it, as in 1991/92 and 1992/93, and otherwise the Eredivisie.
+ */
+export const leagueOf = (matches: readonly Pick<PublicMatch, 'competition'>[]) =>
+  matches.some((match) => match.competition === 'Eerste divisie') ? 'Eerste divisie' : 'Eredivisie'
+
+/**
+ * The results of the played matches of the league, for the chart of the season: `W` for a
  * win, `G` for a draw and `V` for a loss, in the order the matches were played (the query gives
  * the matches by date, then by kick-off). A cup tie, a match that isn't played and a match with
  * no score count for nothing. A match that was postponed has no result until it is played (a
  * cancelled one never has), and then it stands where it was played, so the place in the list is
- * the order of the matches and not always the round. The Eredivisie has no extra time or
+ * the order of the matches and not always the round. The league has no extra time or
  * shoot-out, so the score decides.
  */
 export function leagueResultsOf(matches: PublicMatch[]): FormResult[] {
@@ -1112,9 +1119,10 @@ export function leaguePlaceOf(rows: PublicStandingsRow[]): LeaguePlace | undefin
 }
 
 /**
- * How the played matches of the Eredivisie went whose goals are known (the rule of
- * `goalsPerQuarter`), by who scored first and by the state at half-time. The result is the
- * score of the match, as the Eredivisie has no extra time. The cup does not count.
+ * How the played matches of the league (the Eredivisie or the Eerste divisie) went whose goals
+ * are known (the rule of `goalsPerQuarter`), by who scored first and by the state at half-time.
+ * The result is the score of the match, as the league has no extra time. The cup and the
+ * play-offs do not count.
  *
  * Who scored first comes from the minutes. If the first goals fall in one minute and both clubs
  * scored in it, the order is unknown, and the match is left out of the first goal (it still
@@ -1128,7 +1136,7 @@ export function leaguePlaceOf(rows: PublicStandingsRow[]): LeaguePlace | undefin
  * the score pass through other values in between, never take away one after the whole minute.
  */
 export function matchFlowOf(matches: PublicMatch[]): MatchFlow {
-  const played = matches.filter((match) => match.competition === 'Eredivisie' && match.status === 'played')
+  const played = matches.filter((match) => countsFor(match.competition, 'league') && match.status === 'played')
   // The flow reads the order of the goals, so a goal without a minute (the old fansite) says
   // nothing about it: the match is left out, as one without goals.
   const known = played.filter(hasKnownGoals).filter((match) => match.goals.every((goal) => goal.minute !== null))

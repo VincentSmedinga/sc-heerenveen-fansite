@@ -76,10 +76,11 @@ export async function statisticsMetadata(season: string): Promise<Metadata> {
  * gevonden".
  *
  * The cards count all the matches, or the matches of one choice of competition (see
- * CompetitionSwitch). Three cards do not follow the choice: the figures of our place in the
- * league, the season and how the matches go rest on the table, the 34 rounds or the score after
- * 90 minutes, so they stay the Eredivisie, and say so on their last line. A value other than
- * those of the switch is the page "niet gevonden", and so is one given twice.
+ * CompetitionSwitch). The cards of the season and of how the matches go do not follow the
+ * choice: they rest on the rounds of the league and the score after 90 minutes, so they count
+ * the league of the season (the Eredivisie, or the Eerste divisie), and say which on their last
+ * line. A value other than those of the switch is the page "niet gevonden", and so is one given
+ * twice.
  */
 export async function StatisticsPage({
   searchParams,

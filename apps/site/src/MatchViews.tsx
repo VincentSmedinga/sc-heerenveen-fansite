@@ -44,7 +44,7 @@ import { formatNumber } from '@fansite/design-system/number'
 import type { CijfersSearch } from './cijfers-search'
 import type { FlowRow, HomeAwayTally, MatchData } from './matches'
 
-import { type CompetitionChoice, competitionFields } from './competition'
+import { type CompetitionChoice, competitionFields, countsFor } from './competition'
 import { type Counted, counted, DataLine, missingData } from './DataLine'
 import { goalsPerMatchOf } from './goals-per-match'
 import { moreCleanSheets } from './items-per-card'
@@ -63,6 +63,7 @@ import {
   lacksResult,
   lateGoalsOf,
   type LeagueMeasure,
+  leagueOf,
   type LeaguePlace,
   leaguePlaceOf,
   leagueResultsOf,
@@ -88,6 +89,18 @@ import { coachesCardOf, scoreCountsCard } from './matchShortcuts'
 import { splitPersonName } from './player-name'
 import { isEnglishPage, squadPageName } from './season-squad'
 import { figureCell } from './table-values'
+
+/** The places of the chart of a season: the matches of the Eredivisie. */
+const leagueMatches = 34
+
+/**
+ * The sentence of a card without a goal with a minute. A season that is over (`season`) gets
+ * no new goals, so only the current one asks to look again.
+ */
+const noTimedGoals = (season?: string) =>
+  season === undefined
+    ? 'We hebben nog geen doelpunten met een minuut van dit seizoen. Kijk straks nog eens.'
+    : 'Van dit seizoen kennen we geen doelpunten met een minuut.'
 
 /**
  * The short credit of a small card for the source of its matches: Wikipedia, or Wikipedia and
@@ -366,7 +379,7 @@ export function GoalsPerQuarterCard({
         Doelpunten per kwartier
       </Heading>
       {[...scored, ...conceded].every((count) => count === 0) ? (
-        <Text>We hebben nog geen doelpunten met een minuut van dit seizoen. Kijk straks nog eens.</Text>
+        <Text>{noTimedGoals(season)}</Text>
       ) : (
         <>
           <DonutChart.Group scaled>
@@ -425,9 +438,9 @@ const measureNames: Record<LeagueMeasure, string> = {
 }
 
 /**
- * The last line of a card that ignores the switch between all the matches and the Eredivisie:
- * it rests on the table, the 34 rounds or the score after 90 minutes, so it counts the
- * Eredivisie alone. The cards that do it stand together above the switch (see StatisticsPage).
+ * The last line of a card that counts the Eredivisie alone, whatever the switch between all
+ * the matches and the Eredivisie, because it rests on a table or on rounds of that league: our
+ * place per round, and cards of the page of a club.
  */
 export function EredivisieOnly() {
   return <DataLine limits={['alleen de Eredivisie']} />
@@ -732,7 +745,7 @@ export function MatchesCard({
 }
 
 /**
- * The card of the statistics page on how the matches of the Eredivisie go: what happens after
+ * The card of the statistics page on how the matches of the league go: what happens after
  * the first goal and after the score at half-time, each as a table of results and points, and
  * under them in how many matches sc Heerenveen won after trailing and did not win after
  * leading. Under those, sentences say of how many matches we don't know the goals, and of how
@@ -750,6 +763,7 @@ export function MatchFlowCard({
 }) {
   const { atHalfTime, firstGoal, known, notWonAfterLead, played, unknownFirstGoal, wonAfterTrailing } =
     matchFlowOf(matches)
+  const league = leagueOf(matches)
 
   return (
     <Card
@@ -760,9 +774,9 @@ export function MatchFlowCard({
       <Heading anchor id="hoe-de-wedstrijden-verlopen" level={level}>
         Hoe de wedstrijden verlopen
       </Heading>
-      <Tag>Eredivisie</Tag>
+      <Tag>{league}</Tag>
       {known === 0 ? (
-        <Text>We hebben nog geen doelpunten met een minuut van dit seizoen. Kijk straks nog eens.</Text>
+        <Text>{noTimedGoals(season)}</Text>
       ) : (
         <>
           {/* One button for both tables, which share their columns and the legend. */}
@@ -802,7 +816,7 @@ export function MatchFlowCard({
       )}
       <BasedOn
         known={known === 0 ? played : known}
-        limits={['alleen de Eredivisie']}
+        limits={[`alleen de ${league}`]}
         missing={[
           unknownFirstGoal > 0 &&
             `Van ${unknownFirstGoal === 1 ? '1 wedstrijd' : `${formatNumber(unknownFirstGoal)} wedstrijden`} kennen we het eerste doelpunt niet.`,
@@ -912,7 +926,7 @@ export function MatchLines({
 const outcomeWord: Record<FormResult, string> = { G: 'Gelijk', V: 'Verlies', W: 'Winst' }
 
 /**
- * The card of the statistics page with the season of the Eredivisie as a chart of bars, one for
+ * The card of the statistics page with the season in the league as a chart of bars, one for
  * each match played, and under it the same numbers in tables, which is what a screen reader
  * gets, because the chart is hidden from it: the totals, and in a fold the points and the
  * average of each round, which are the numbers the tooltip of the line gives. The cup ties
@@ -928,6 +942,13 @@ export function SeasonCard({
   season?: string | undefined
 }) {
   const results = leagueResultsOf(matches)
+  const league = leagueOf(matches)
+  // The chart has a place for each match of the league, also one still to be played, and never
+  // fewer than the 34 of the Eredivisie. A cancelled match is never played.
+  const places = Math.max(
+    leagueMatches,
+    matches.filter((match) => countsFor(match.competition, 'league') && match.status !== 'cancelled').length,
+  )
   // The same function as the line of the chart, so the table and the tooltip agree.
   const averages = averagesOf(results)
   const count = (result: FormResult) => results.filter((item) => item === result).length
@@ -942,12 +963,12 @@ export function SeasonCard({
       <Heading anchor id="verloop-van-het-seizoen" level={level}>
         Verloop van het seizoen
       </Heading>
-      <Tag>Eredivisie</Tag>
+      <Tag>{league}</Tag>
       {results.length === 0 ? (
         <Text>We hebben nog geen uitslagen van dit seizoen.</Text>
       ) : (
         <>
-          <FormChart results={results} />
+          <FormChart matches={places} results={results} />
           <DataTable
             caption="Uitslagen van sc Heerenveen dit seizoen, met de punten"
             columns={['Uitslag', tableColumns.played, tableColumns.points]}
@@ -981,7 +1002,7 @@ export function SeasonCard({
           </Disclosure>
         </>
       )}
-      <EredivisieOnly />
+      <DataLine limits={[`alleen de ${league}`]} />
     </Card>
   )
 }

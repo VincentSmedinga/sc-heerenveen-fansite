@@ -1350,15 +1350,15 @@ await withEmptyDatabase((database) =>
       /id="(?:doelpuntenmakers|topscorers)"|Alle <span class="hf-icon-tail">doelpuntenmakers/,
     )
     // The switch is in the toolbar beside the heading, above the key figures and the cards. The
-    // two cards that stay the Eredivisie are the group Competitie, and each ends with the line
-    // that says so.
+    // two cards that count the league alone are the group Competitie, and each ends with the
+    // line that says so.
     assert.match(
       statisticsHtml,
       /<\/h1>.*?class="hf-page-toolbar".*?aria-label="Welke wedstrijden".*?aria-label="Kerngetallen"/s,
     )
     assert.match(
       statisticsHtml,
-      /id="verloop-van-het-seizoen".*?Alleen de Eredivisie(?:, [^<]*)?<\/p><\/section>.*?id="hoe-de-wedstrijden-verlopen".*?Alleen de Eredivisie(?:, [^<]*)?<\/p><\/section><\/div><\/div><\/section>/s,
+      /id="verloop-van-het-seizoen".*?Alleen de Eredivisie(?:\. [^<]*)?<\/p><\/section>.*?id="hoe-de-wedstrijden-verlopen".*?Alleen de Eredivisie(?:\. [^<]*)?<\/p><\/section><\/div><\/div><\/section>/s,
     )
     // Spelers is an item of the menu of its own after Wedstrijden, and Cijfers is not one.
     assert.match(

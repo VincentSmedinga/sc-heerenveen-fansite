@@ -1841,6 +1841,9 @@
 - **Later:** zie _Op /wedstrijden hebben de kaarten met cijfers een zacht en een warm vlak, en de uitslagen staan in de hoofdkolom_.
   De kaart staat in de zijbalk, na De nul gehouden, en heeft een warm vlak; de telling blijft.
 - **Later:** zie _De site heeft vier onderdelen: Nieuws, Wedstrijden, Statistieken en Forum_ (31 oktober 2026): de kaart en zijn anker `doelpunten-per-kwartier` staan straks op `/statistieken`.
+- **Later:** sinds 30 november 2026 vraagt alleen het lopende seizoen de lezer later terug te komen.
+  Een seizoen dat voorbij is zegt "Van dit seizoen kennen we geen doelpunten met een minuut." (#1783).
+  Zie _Een seizoen in de Eerste divisie telt en heet Eerste divisie_ in `site.md`.
 
 ## De kaart heet Doelpuntenmakers, met het aantal spelers onder de kop
 
@@ -1909,6 +1912,9 @@
 - **Alternatieven:** boven Doelpunten per kwartier in het zachte vlak (twee warme kaarten bij elkaar); op de homepage (de prioriteiten zijn daar anders); de bekerwedstrijden erbij (de plekken zijn dan niet meer de 34 van het seizoen).
 - **Later:** zie _De plek in de competitie komt uit de stand, in punten per wedstrijd, zonder grenslijnen_.
   Er staat nu een kaart tussen Stand en Verloop van het seizoen: Onze plek in de competitie.
+- **Later:** sinds 30 november 2026 toont de kaart de competitie van het seizoen, ook de Eerste divisie.
+  De grafiek heeft dan een plek voor elke competitiewedstrijd als het er meer dan 34 zijn (#1783).
+  Zie _Een seizoen in de Eerste divisie telt en heet Eerste divisie_ in `site.md`.
 
 ## De staafjes staan op volgorde van speeldatum, niet van speelronde
 
@@ -2171,6 +2177,8 @@
   De regel met de afkortingen staat onder de tabellen en onder de twee zinnen, direct boven "Gebaseerd op".
 - **Later:** zie _Alle tabellen gebruiken één stel afkortingen voor hun kolommen_.
   De kolom gelijk heet nu G gelijk in plaats van GL.
+- **Later:** sinds 30 november 2026 telt de kaart in een seizoen in de Eerste divisie de wedstrijden daarvan (#1783).
+  Zie _Een seizoen in de Eerste divisie telt en heet Eerste divisie_ in `site.md`.
 
 ## Een publicatiedatum van meer dan een week oud is de korte dag en de datum, zonder tijd
 
@@ -2490,6 +2498,8 @@
   De plek, de links en `aria-current` blijven.
 - **Later:** zie _De play-offs voor de Conference League zijn een derde competitie, een ontbrekende pagina is geen mislukking_.
   "Alle wedstrijden" telt ook de play-offs, en de schakelaar staat er ook bij een gespeelde play-offwedstrijd.
+- **Later:** sinds 30 november 2026 tellen en noemen Verloop van het seizoen en Hoe de wedstrijden verlopen de competitie van het seizoen, ook de Eerste divisie (#1783).
+  Zie _Een seizoen in de Eerste divisie telt en heet Eerste divisie_ in `site.md`.
 
 ## `ShortMatch` toont de uitkomst met kleur en gewicht, zoals `Match`
 
