@@ -1,5 +1,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
+import { formatNumber } from '@fansite/shared/number'
+
 import { classNames } from '../classNames'
 
 export type CheckboxGroupOption = {
@@ -39,7 +41,9 @@ export const CheckboxGroup = ({ className, legend, name, options, value = [], ..
       <label className="hf-checkbox-group-label" key={option.value}>
         <input defaultChecked={value.includes(option.value)} name={name} type="checkbox" value={option.value} />
         <span>{option.label}</span>
-        {option.count === undefined ? null : <span className="hf-meta hf-checkbox-group-count">{option.count}</span>}
+        {option.count === undefined ? null : (
+          <span className="hf-meta hf-checkbox-group-count">{formatNumber(option.count)}</span>
+        )}
       </label>
     ))}
   </fieldset>

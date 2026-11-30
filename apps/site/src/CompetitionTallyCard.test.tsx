@@ -45,7 +45,7 @@ describe('CompetitionTallyCard', () => {
     expect(html).toContain('id="per-competitie"')
     expect(html).toContain('hf-card-soft')
     expect(html).toContain('1.126')
-    expect(html).toContain('1600–1500')
+    expect(html).toContain('1.600–1.500')
     expect(legendsOf(html)).toEqual(['gespeeld, winst, gelijk, verlies, doelpunten (voor–tegen)'])
     expect(html).toContain('<caption')
   })

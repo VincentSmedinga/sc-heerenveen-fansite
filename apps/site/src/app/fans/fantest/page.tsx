@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { Card, CardLink, Heading, KeyFigures, Link, List, Page, Text } from '@fansite/design-system'
 import { requireFansPart } from '@fansite/shared/fans-env'
+import { formatNumber } from '@fansite/shared/number'
 import { notFound } from 'next/navigation'
 import { Fragment } from 'react'
 
@@ -239,8 +240,8 @@ function LatestResult({ figures, month }: { figures: MonthFigures | undefined; m
         <KeyFigures
           figures={[
             { figure: averageText(average), label: 'gemiddeld', note: `van ${month.questions}` },
-            { figure: String(participants), label: 'deden mee', note: `in ${when}` },
-            { figure: String(figures.allRight), label: 'keer alles goed', note: `alle ${month.questions} goed` },
+            { figure: formatNumber(participants), label: 'deden mee', note: `in ${when}` },
+            { figure: formatNumber(figures.allRight), label: 'keer alles goed', note: `alle ${month.questions} goed` },
           ]}
         />
       )}

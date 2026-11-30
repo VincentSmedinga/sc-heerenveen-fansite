@@ -8,6 +8,7 @@ import type { Database } from '@fansite/db/client'
 
 import { type ClubMergePlan, defaultKeptClub, mergeChosenClubs, planClubMerge } from '@fansite/db/club-merge'
 import { clubs } from '@fansite/db/schema'
+import { formatNumber } from '@fansite/shared/number'
 import { asc, ne } from 'drizzle-orm'
 
 import { regionName } from './countries'
@@ -49,7 +50,7 @@ export function describeClubMerge(plan: ClubMergePlan): string {
 
   return [
     `Samengevoegd: ${club(other)} in ${club(kept)}.`,
-    `Verhuisd: ${matches} wedstrijden, ${groundsMoved} thuisstadions, ${plan.periodsMoved} regels van de namenlijst, ${itemClubs} koppen, ${standings} regels van de stand, ${leagueResults} uitslagen, namen: ${list(names)}, titels: ${list(pages)}.`,
+    `Verhuisd: ${formatNumber(matches)} wedstrijden, ${formatNumber(groundsMoved)} thuisstadions, ${formatNumber(plan.periodsMoved)} regels van de namenlijst, ${formatNumber(itemClubs)} koppen, ${formatNumber(standings)} regels van de stand, ${formatNumber(leagueResults)} uitslagen, namen: ${list(names)}, titels: ${list(pages)}.`,
     ...(groundsLeft.length === 0 ? [] : [`Niet verhuisd: thuisstadions ${groundsLeft.join(', ')}.`]),
     ...(plan.periodsLeft ? ['De namenlijst van de club die verdween is niet overgenomen.'] : []),
     ...(since === undefined ? [] : [`De blijvende naam begint in ${since}.`]),

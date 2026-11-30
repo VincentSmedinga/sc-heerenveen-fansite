@@ -23,6 +23,7 @@ import {
   Strong,
   Text,
 } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 
 import type { OnThisDay as OnThisDayCard, Question } from './match-search-start'
 
@@ -48,7 +49,6 @@ const formId = 'wedstrijden-zoeken'
 export const searchResultsId = 'resultaten'
 
 /** A number with a point for the thousands, such as `1.385`. */
-export const formatCount = (count: number) => new Intl.NumberFormat('nl-NL').format(count)
 
 /**
  * The filters of the search as a form: one plain `GET` form, so every choice is in the address
@@ -76,7 +76,7 @@ export function MatchSearchFilters({
         <Disclosure open summary="Tegenstander" value={values.club}>
           <Field
             hideOptional
-            hint={`${formatCount(allClubs)} clubs, op naam. Typ de eerste letters om te springen.`}
+            hint={`${formatNumber(allClubs)} clubs, op naam. Typ de eerste letters om te springen.`}
             id="tegenstander"
             label="Tegenstander"
             required={false}
@@ -84,7 +84,10 @@ export function MatchSearchFilters({
             <Select defaultValue={filters.club ?? ''} name="tegen">
               <Select.Option value="">Elke club</Select.Option>
               {view.clubs.map((club) => (
-                <Select.Option key={club.slug} value={club.slug}>{`${club.name} (${club.count})`}</Select.Option>
+                <Select.Option
+                  key={club.slug}
+                  value={club.slug}
+                >{`${club.name} (${formatNumber(club.count)})`}</Select.Option>
               ))}
             </Select>
           </Field>
@@ -103,7 +106,7 @@ export function MatchSearchFilters({
                 <Select.Option
                   key={country.code}
                   value={country.code}
-                >{`${country.name} (${country.count})`}</Select.Option>
+                >{`${country.name} (${formatNumber(country.count)})`}</Select.Option>
               ))}
             </Select>
           </Field>

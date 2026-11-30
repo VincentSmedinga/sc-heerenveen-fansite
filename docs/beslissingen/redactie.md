@@ -3392,3 +3392,12 @@
 - **Besluit:** "Uitslagen geteld" vervangt "Hoe vaak welke uitslag", met het nieuwe anker `#uitslagen-geteld` en zonder alias voor het oude (#1762).
 - **Waarom:** de naam is korter, zegt wat de kaart doet en is anders dan de kop van de groep, "Uitslagen".
 - **Alternatieven:** "Elke eindstand"; "Meest gespeelde uitslagen".
+
+## Elk aantal vanaf 1.000 krijgt een punt
+
+- **Datum:** 30 november 2026
+- **Besluit:** aantallen van 1.000 of meer staan overal met een punt, ook met vier cijfers (#1760).
+  Jaartallen, seizoenen en nummers niet.
+  Eén functie schrijft ze: `formatNumber` in `packages/shared`, die de site, het designsysteem en de database gebruiken.
+- **Waarom:** de kerngetallen en de toeschouwers doen dit al, en dezelfde getallen stonden elders op de pagina zonder punt.
+- **Alternatieven:** de punt pas vanaf vijf cijfers (dan verandert wat al een punt heeft); een smalle spatie (minder gebruikelijk in het Nederlands); de functie in het designsysteem (de database zou dan van het designsysteem afhangen).

@@ -8,6 +8,7 @@ import {
   Text,
 } from '@fansite/design-system'
 import { isFansPartOn } from '@fansite/shared/fans-env'
+import { formatNumber } from '@fansite/shared/number'
 
 import { getDatabase } from '#src/database'
 import { reasonOf } from '#src/errors'
@@ -28,7 +29,7 @@ export type PredictionCrowdData = {
 }
 
 const people = (count: number) =>
-  count === 1 ? '1 fan voorspelde deze wedstrijd.' : `${count} fans voorspelden deze wedstrijd.`
+  count === 1 ? '1 fan voorspelde deze wedstrijd.' : `${formatNumber(count)} fans voorspelden deze wedstrijd.`
 
 /** The properties of `PredictionCrowd` for the figures of a match. */
 export function crowdProps({ crowd, reveal }: Pick<PredictionCrowdData, 'crowd' | 'reveal'>): PredictionCrowdProps {
@@ -53,9 +54,9 @@ export function crowdProps({ crowd, reveal }: Pick<PredictionCrowdData, 'crowd' 
       ? {}
       : {
           figures: [
-            { figure: after.average, label: 'gemiddeld voorspeld', note: `van ${count} voorspellingen` },
-            { figure: String(after.exact), label: 'precies goed', note: shareText(after.exact, count) },
-            { figure: String(after.outcome), label: 'goede uitslag', note: shareText(after.outcome, count) },
+            { figure: after.average, label: 'gemiddeld voorspeld', note: `van ${formatNumber(count)} voorspellingen` },
+            { figure: formatNumber(after.exact), label: 'precies goed', note: shareText(after.exact, count) },
+            { figure: formatNumber(after.outcome), label: 'goede uitslag', note: shareText(after.outcome, count) },
           ],
         }),
     outcomes: {

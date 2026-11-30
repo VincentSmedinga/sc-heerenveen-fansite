@@ -1,5 +1,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
+import { formatNumber } from '@fansite/shared/number'
+
 import { classNames } from '../classNames'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { signedNumber, type TableColumn, tableColumns, tableLegend } from '../table-columns'
@@ -80,7 +82,7 @@ export const RecordTable = ({ caption, className, rows, total, ...props }: Recor
   const cells = (row: RecordTableRow) =>
     shown.map((column) => (
       <td className={classNames('hf-numeric', column.figureClass)} key={column.id}>
-        {column.id === 'goalDifference' ? signedNumber(row.goalDifference) : row[column.id]}
+        {column.id === 'goalDifference' ? signedNumber(row.goalDifference) : formatNumber(row[column.id] ?? 0)}
       </td>
     ))
 

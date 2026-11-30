@@ -1,3 +1,4 @@
+import { formatNumber } from '@fansite/shared/number'
 import { type ComponentPropsWithoutRef, Fragment } from 'react'
 
 import { Bar, sharesOf } from '../bar/Bar'
@@ -173,7 +174,7 @@ export const TopScorersTable = ({
               </th>
               {showYears ? <td>{row.players[0].years}</td> : null}
               <td className="hf-numeric hf-key">
-                {row.goals}
+                {formatNumber(row.goals)}
                 {shares !== null ? <Bar share={shares[index]!} /> : null}
               </td>
               {showGoalsPerMatch ? <td className="hf-numeric">{row.players[0].goalsPerMatch}</td> : null}

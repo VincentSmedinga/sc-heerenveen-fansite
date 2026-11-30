@@ -1,6 +1,7 @@
 import type { PublicMatch } from '@fansite/db/queries'
 
 import { BarList, Card, Heading, Link, PlayerName, Strong, Text, type TopScorersTableRow } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 import { Fragment } from 'react'
 
 import { cleanSheetsOf, scorersByPlace, topScorersOf } from './matches'
@@ -98,7 +99,7 @@ export function ReportShortCard({
       href={href}
       id="kort-minuten"
       linkText="Alle minuten"
-      note={`Van het maximum van ${figures.maxMinutes} minuten in ${figures.known} ${figures.known === 1 ? 'wedstrijd' : 'wedstrijden'}.`}
+      note={`Van het maximum van ${formatNumber(figures.maxMinutes)} minuten in ${figures.known} ${figures.known === 1 ? 'wedstrijd' : 'wedstrijden'}.`}
       places={rows}
     />
   )

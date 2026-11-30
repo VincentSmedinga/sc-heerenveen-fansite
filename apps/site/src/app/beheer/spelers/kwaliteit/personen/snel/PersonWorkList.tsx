@@ -1,6 +1,7 @@
 'use client'
 
 import { Button, Card, ErrorSummary, Field, Filter, Form, Heading, Link, Select, Text } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 import { type CSSProperties, useActionState, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import type { CountryChoice } from '#src/beheer/countries'
@@ -102,13 +103,15 @@ export function PersonWorkList({ action, countries, fact, paths, rows, totals }:
         items={(['linie', 'land'] as const).map((list) => ({
           current: list === fact,
           href: paths[list],
-          label: `Zonder ${list} (${list === fact ? left : totals[list]})`,
+          label: `Zonder ${list} (${formatNumber(list === fact ? left : totals[list])})`,
         }))}
         label="Kies een lijst"
       />
       <Text id={statusId} role="status" tabIndex={-1}>
         {message === '' ? null : `${message} `}
-        {left === 0 ? words[fact].empty : `Nog ${left} ${left === 1 ? words[fact].one : words[fact].many}.`}
+        {left === 0
+          ? words[fact].empty
+          : `Nog ${formatNumber(left)} ${left === 1 ? words[fact].one : words[fact].many}.`}
       </Text>
       {order.map((id) => {
         const row = byId.get(id)

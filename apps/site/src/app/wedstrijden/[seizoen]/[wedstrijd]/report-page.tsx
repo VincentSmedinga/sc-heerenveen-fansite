@@ -15,6 +15,7 @@ import {
   Text,
   Time,
 } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 import { cache, type ComponentProps } from 'react'
 
 import { reviewBranch } from '#src/env'
@@ -133,25 +134,6 @@ export async function reportMetadata(seizoen: string, wedstrijd: string): Promis
 
   return complete ? metadata : { ...metadata, robots: { index: false } }
 }
-
-/**
- * The title of the page: the clubs and the result, and the day. A match that is being played
- * has no result yet: its title has the clubs and the day alone.
- */
-function titleOf(reported: ReportedMatch) {
-  const [first, second] = clubsOf(reported)
-  const day = longDay.format(new Date(`${reported.match.matchDate}T00:00:00Z`))
-
-  return {
-    day,
-    title:
-      reported.match.status === 'played'
-        ? `${first} ${scoreOf(reported)} ${second}, ${day}`
-        : `${first} – ${second}, ${day}`,
-  }
-}
-
-const numberFormat = new Intl.NumberFormat('nl-NL')
 
 /**
  * The page of one match, built from the data of the report with the parts of `MatchPageView`:
@@ -283,6 +265,23 @@ function areasOf(fans: boolean): NonNullable<ComponentProps<typeof Page.Main>['a
   }
 }
 
+/**
+ * The title of the page: the clubs and the result, and the day. A match that is being played
+ * has no result yet: its title has the clubs and the day alone.
+ */
+function titleOf(reported: ReportedMatch) {
+  const [first, second] = clubsOf(reported)
+  const day = longDay.format(new Date(`${reported.match.matchDate}T00:00:00Z`))
+
+  return {
+    day,
+    title:
+      reported.match.status === 'played'
+        ? `${first} ${scoreOf(reported)} ${second}, ${day}`
+        : `${first} – ${second}, ${day}`,
+  }
+}
+
 /** How long after the kick-off a page stops refreshing: a match is over by then. */
 const liveDuration = 4 * 60 * 60 * 1000
 
@@ -316,7 +315,7 @@ function factsOf(reported: ReportedMatch, now: Date, phase: ReturnType<typeof ph
   if (match.attendance !== null) {
     facts.push({
       label: 'Toeschouwers',
-      value: match.attendance === 0 ? 'Zonder publiek' : numberFormat.format(match.attendance),
+      value: match.attendance === 0 ? 'Zonder publiek' : formatNumber(match.attendance),
     })
   }
 

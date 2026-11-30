@@ -2,6 +2,7 @@ import type { Database } from '@fansite/db/client'
 
 import { coachRatings, matchAppearances, matches, playerRatings, staff } from '@fansite/db/schema'
 import { nameInFront, shownAppearanceName } from '@fansite/db/shown-name'
+import { formatNumber } from '@fansite/shared/number'
 import { desc, eq } from 'drizzle-orm'
 
 import type { GameData } from './my-data'
@@ -80,6 +81,6 @@ export async function ratingData(db: Database, supporterId: number): Promise<Gam
         header: `${sides.home} – ${sides.away}, ${dateFormat.format(new Date(`${row.matchDate}T12:00:00Z`))}`,
       }
     }),
-    summary: `${rows.length === 1 ? '1 cijfer' : `${rows.length} cijfers`} voor ${matchCount === 1 ? '1 wedstrijd' : `${matchCount} wedstrijden`}`,
+    summary: `${rows.length === 1 ? '1 cijfer' : `${formatNumber(rows.length)} cijfers`} voor ${matchCount === 1 ? '1 wedstrijd' : `${formatNumber(matchCount)} wedstrijden`}`,
   }
 }

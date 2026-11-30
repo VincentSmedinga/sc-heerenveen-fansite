@@ -1,10 +1,9 @@
 import { Card, DescriptionList, Heading } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 
 import type { SquadSummary } from './squad-summary'
 
 import { DataLine } from './DataLine'
-
-const oneDecimal = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1, minimumFractionDigits: 1 })
 
 /**
  * The card "In het kort" on the page Spelers: how many players the card Selectie
@@ -26,9 +25,7 @@ export function SquadSummaryCard({ summary }: { summary: SquadSummary }) {
         <DescriptionList.Item term="Spelers">{summary.players}</DescriptionList.Item>
         {ages === undefined ? null : (
           <>
-            <DescriptionList.Item term="Gemiddelde leeftijd">
-              {oneDecimal.format(ages.average)} jaar
-            </DescriptionList.Item>
+            <DescriptionList.Item term="Gemiddelde leeftijd">{formatNumber(ages.average, 1)} jaar</DescriptionList.Item>
             <DescriptionList.Item term="Jongste">{ages.youngest} jaar</DescriptionList.Item>
             <DescriptionList.Item term="Oudste">{ages.oldest} jaar</DescriptionList.Item>
           </>

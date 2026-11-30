@@ -1,4 +1,5 @@
 import { quizLimits } from '@fansite/db/schema'
+import { formatNumber } from '@fansite/shared/number'
 
 import {
   allCorrectField,
@@ -97,7 +98,7 @@ export function swapQuestions(values: QuizValues, from: number, to: number): Qui
 }
 
 const tooLong = (what: string, limit: number, length: number) =>
-  `${what} is te lang. Gebruik hoogstens ${limit} tekens, nu zijn het er ${length}.`
+  `${what} is te lang. Gebruik hoogstens ${formatNumber(limit)} tekens, nu zijn het er ${formatNumber(length)}.`
 
 /**
  * What is wrong with the values, by field, in the order of the form. A draft may be unfinished,

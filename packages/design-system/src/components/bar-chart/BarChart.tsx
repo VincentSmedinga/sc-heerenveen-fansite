@@ -1,3 +1,4 @@
+import { formatNumber } from '@fansite/shared/number'
 import {
   Children,
   cloneElement,
@@ -238,7 +239,7 @@ export const BarChart = ({
   max,
   style,
   ticks = [],
-  tickText = String,
+  tickText = formatNumber,
   zero = 'stub',
   ...props
 }: BarChartProps) => {

@@ -3,6 +3,7 @@ import type { Match, MatchGoal } from '@fansite/db/schema'
 import { type ReportGoal } from '@fansite/db/match-reports'
 import { competitions, hiddenReasonMaxLength, matchGoalPlayerMaxLength, matchLimits } from '@fansite/db/schema'
 import { amsterdamToUtc, utcToAmsterdam } from '@fansite/db/season'
+import { formatNumber } from '@fansite/shared/number'
 
 import { parseReason } from './items'
 import {
@@ -311,7 +312,7 @@ export function validate(
   const attendance = wholeNumber(fields.toeschouwers, matchLimits.attendance, 6)
 
   if (fields.toeschouwers !== '' && attendance === undefined) {
-    errors.toeschouwers = `Vul een heel getal in van 0 tot ${matchLimits.attendance}, of laat het leeg.`
+    errors.toeschouwers = `Vul een heel getal in van 0 tot ${formatNumber(matchLimits.attendance)}, of laat het leeg.`
   } else if (attendance !== undefined && !played && status !== undefined) {
     errors.toeschouwers = 'Toeschouwers horen bij een gespeelde wedstrijd. Maak dit veld leeg of kies Gespeeld.'
   }

@@ -1,12 +1,11 @@
 import type { Match } from '@fansite/db/schema'
 
 import { phaseOf } from '@fansite/db/match-reports'
+import { formatNumber } from '@fansite/shared/number'
 
 import { matchMoment } from '#src/match-format'
 
 import type { ReportPreviewMatch } from './report-preview'
-
-const numberFormat = new Intl.NumberFormat('nl-NL')
 
 /**
  * What the preview next to the form needs of the match, written out as the public page writes
@@ -30,7 +29,7 @@ export function previewMatchOf(match: Match, now: Date, opponentColour: null | s
   if (match.attendance !== null) {
     facts.push({
       label: 'Toeschouwers',
-      value: match.attendance === 0 ? 'Zonder publiek' : numberFormat.format(match.attendance),
+      value: match.attendance === 0 ? 'Zonder publiek' : formatNumber(match.attendance),
     })
   }
 

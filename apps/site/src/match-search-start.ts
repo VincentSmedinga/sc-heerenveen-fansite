@@ -1,5 +1,7 @@
 import type { SearchableMatch } from '@fansite/db/match-search'
 
+import { formatNumber } from '@fansite/shared/number'
+
 import {
   byGoalDifference,
   dateLabel,
@@ -76,7 +78,7 @@ export function questionsOf(all: readonly SearchableMatch[], firstSeason: string
     questions.push(
       found.length === 0
         ? undefined
-        : { figure: String(found.length), href: searchHref(asked), question, ...noteOf(note(found)) },
+        : { figure: formatNumber(found.length), href: searchHref(asked), question, ...noteOf(note(found)) },
     )
   }
 
@@ -85,9 +87,13 @@ export function questionsOf(all: readonly SearchableMatch[], firstSeason: string
     { competitions: [...europeValues], outcomes: ['gewonnen'], theirs: 0, venues: ['uit'] },
     () => 'en geen tegendoelpunt',
   )
-  add('De derby tegen sc Cambuur', { club: 'sc-cambuur' }, (found) => `${wonCount(found)} keer gewonnen`)
+  add('De derby tegen sc Cambuur', { club: 'sc-cambuur' }, (found) => `${formatNumber(wonCount(found))} keer gewonnen`)
   add('Tegen Ajax, PSV en Feyenoord', { clubs: ['ajax', 'psv', 'feyenoord'] }, () => `sinds ${firstSeason}`)
-  add('Vrijdagavond thuis', { days: ['vrijdag'], venues: ['thuis'] }, (found) => `${wonCount(found)} keer gewonnen`)
+  add(
+    'Vrijdagavond thuis',
+    { days: ['vrijdag'], venues: ['thuis'] },
+    (found) => `${formatNumber(wonCount(found))} keer gewonnen`,
+  )
   add('Zeven doelpunten of meer', { minGoals: 7, order: 'doelsaldo' }, (found) => {
     const [best] = byGoalDifference(found)
 
@@ -137,7 +143,7 @@ const numberWords = [
 
 /** A number as a word up to twelve, and in digits above, as a sentence starts with it. */
 const wordOf = (count: number) => {
-  const word = numberWords[count] ?? String(count)
+  const word = numberWords[count] ?? formatNumber(count)
 
   return `${word.slice(0, 1).toUpperCase()}${word.slice(1)}`
 }

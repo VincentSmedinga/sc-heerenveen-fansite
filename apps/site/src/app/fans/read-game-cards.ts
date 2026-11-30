@@ -1,6 +1,7 @@
 import type { DataTableRow } from '@fansite/design-system'
 
 import { seasonOf } from '@fansite/db/season'
+import { formatNumber } from '@fansite/shared/number'
 
 import { getDatabase } from '#src/database'
 import { reasonOf } from '#src/errors'
@@ -200,7 +201,9 @@ export function readFjouwerCard(supporter: CardSupporter | undefined, now = new 
     const found = player === undefined ? undefined : placeFigure(standing, player.id)
     // The card shows the match to come, so the place says which match it is of.
     const place =
-      found === undefined ? undefined : { ...found, note: `van ${standing?.counted} in je laatste wedstrijd` }
+      found === undefined
+        ? undefined
+        : { ...found, note: `van ${formatNumber(standing?.counted ?? 0)} in je laatste wedstrijd` }
     const figures =
       last?.total === undefined
         ? undefined

@@ -1,6 +1,7 @@
 import type { Database } from '@fansite/db/client'
 
 import { clubs, matches, predictions, supporters } from '@fansite/db/schema'
+import { formatNumber } from '@fansite/shared/number'
 import {
   type PredictionGuess,
   type PredictionPoints,
@@ -299,6 +300,6 @@ export async function predictionData(db: Database, supporterId: number) {
         header: `${clubs.home} – ${clubs.away}, ${dateFormat.format(new Date(`${item.match.matchDate}T12:00:00Z`))}`,
       }
     }),
-    summary: `${count === 1 ? '1 voorspelling' : `${count} voorspellingen`}, ${points === 1 ? '1 punt' : `${points} punten`}`,
+    summary: `${count === 1 ? '1 voorspelling' : `${formatNumber(count)} voorspellingen`}, ${points === 1 ? '1 punt' : `${formatNumber(points)} punten`}`,
   } satisfies GameData
 }

@@ -17,6 +17,7 @@ import {
   Text,
   Textarea,
 } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 import { createContext, type ReactNode, use, useActionState, useEffect } from 'react'
 
 import { pasteFormId, reportFormId } from '#src/beheer/form-ids'
@@ -167,7 +168,7 @@ export function PasteBody() {
         <Form action={formAction} id={pasteFormId} key={state.version}>
           <Field
             error={state.field === 'vervangen' ? undefined : state.error}
-            hint={`Plak de tekst in het formaat hieronder. Hoogstens ${pasteMaxLength.toLocaleString('nl-NL')} tekens. Er wordt niets bewaard voordat je in het formulier Opslaan kiest.`}
+            hint={`Plak de tekst in het formaat hieronder. Hoogstens ${formatNumber(pasteMaxLength)} tekens. Er wordt niets bewaard voordat je in het formulier Opslaan kiest.`}
             id="tekst"
             label="Tekst van het verslag"
           >

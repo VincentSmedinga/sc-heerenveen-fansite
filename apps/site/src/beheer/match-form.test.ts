@@ -94,7 +94,7 @@ describe('the facts', () => {
       opmerking: 'Schrijf hoogstens 255 tekens.',
       scheidsrechter: 'Schrijf hoogstens 100 tekens.',
       stadion: 'Schrijf hoogstens 150 tekens.',
-      toeschouwers: expect.stringContaining('0 tot 150000'),
+      toeschouwers: expect.stringContaining('0 tot 150.000'),
     })
     expect(validate(filled({ toeschouwers: 'veel' }), league).errors?.toeschouwers).toBeDefined()
   })

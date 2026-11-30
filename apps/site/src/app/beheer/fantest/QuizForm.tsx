@@ -13,6 +13,7 @@ import {
   Text,
   Textarea,
 } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 import { useActionState, useEffect, useState } from 'react'
 
 import { quizFormId } from '#src/beheer/form-ids'
@@ -72,7 +73,7 @@ export function QuizForm({
   const closing = (
     <Field
       error={errors['slottekst']}
-      hint={`Staat onder de uitslag, na het insturen. Gewone tekst, hoogstens ${maxLengths.closingText} tekens.`}
+      hint={`Staat onder de uitslag, na het insturen. Gewone tekst, hoogstens ${formatNumber(maxLengths.closingText)} tekens.`}
       id="slottekst"
       label="Slottekst"
       required={false}
@@ -88,7 +89,7 @@ export function QuizForm({
         {locked ? null : (
           <Field
             error={errors['intro']}
-            hint={`Staat boven de vragen. Gewone tekst, hoogstens ${maxLengths.intro} tekens.`}
+            hint={`Staat boven de vragen. Gewone tekst, hoogstens ${formatNumber(maxLengths.intro)} tekens.`}
             id="intro"
             label="Inleiding"
             required={false}

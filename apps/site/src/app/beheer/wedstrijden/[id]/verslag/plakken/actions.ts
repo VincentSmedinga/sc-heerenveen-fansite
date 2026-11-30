@@ -1,5 +1,6 @@
 'use server'
 
+import { formatNumber } from '@fansite/shared/number'
 import { redirect } from 'next/navigation'
 
 import { matchesPath } from '#src/app/beheer/wedstrijden/paths'
@@ -77,7 +78,7 @@ export async function submitPaste(
 
   if (text.length > pasteMaxLength) {
     return ask(
-      `De tekst is te lang: hij heeft ${text.length.toLocaleString('nl-NL')} tekens en hoogstens ${pasteMaxLength.toLocaleString('nl-NL')} mogen. Haal er iets af en plak opnieuw.`,
+      `De tekst is te lang: hij heeft ${formatNumber(text.length)} tekens en hoogstens ${formatNumber(pasteMaxLength)} mogen. Haal er iets af en plak opnieuw.`,
     )
   }
 

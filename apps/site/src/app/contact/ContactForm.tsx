@@ -14,6 +14,7 @@ import {
   Text,
   Textarea,
 } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 import { useActionState, useEffect } from 'react'
 
 import { email } from '#src/contact'
@@ -96,7 +97,12 @@ export function ContactForm() {
         >
           <Input defaultValue={values.link} name="link" type="url" />
         </Field>
-        <Field error={errors.bericht} hint={`Hoogstens ${maxLengths.bericht} tekens.`} id="bericht" label="Bericht">
+        <Field
+          error={errors.bericht}
+          hint={`Hoogstens ${formatNumber(maxLengths.bericht)} tekens.`}
+          id="bericht"
+          label="Bericht"
+        >
           <Textarea defaultValue={values.bericht} name="bericht" rows={8} />
         </Field>
         <Honeypot name={honeypotName} />

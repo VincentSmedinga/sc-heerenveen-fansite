@@ -15,6 +15,7 @@ import {
   Text,
 } from '@fansite/design-system'
 import { requireFansPart } from '@fansite/shared/fans-env'
+import { formatNumber } from '@fansite/shared/number'
 import { notFound } from 'next/navigation'
 
 import { adminAreas } from '#src/beheer/areas'
@@ -89,7 +90,7 @@ export default async function SupportersPage({ searchParams }: { searchParams: P
             {query === '' ? 'Nieuwste accounts' : 'Gevonden accounts'}
           </Heading>
           <Text appearance="meta">
-            {result.total} {result.total === 1 ? 'account' : 'accounts'}.
+            {formatNumber(result.total)} {result.total === 1 ? 'account' : 'accounts'}.
           </Text>
           {result.rows.length === 0 ? (
             <Text>{query === '' ? 'Er zijn nog geen accounts.' : 'Geen enkele schermnaam bevat dit.'}</Text>

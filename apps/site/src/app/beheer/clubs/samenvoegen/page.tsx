@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 
 import { defaultKeptClub } from '@fansite/db/club-merge'
 import { Card, DataTable, Heading, Link, List, Page, Strong, Text } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 
 import { adminAreas } from '#src/beheer/areas'
 import { clubFacts, findClubMerge } from '#src/beheer/club-merge'
@@ -22,7 +23,7 @@ export const metadata: Metadata = { robots: { follow: false, index: false }, tit
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
-const count = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`
+const count = (n: number, one: string, more: string) => `${formatNumber(n)} ${n === 1 ? one : more}`
 
 // The page that merges two clubs that are one club (#1345), and the only place where it can be
 // done: the form of a club leads here, with the two clubs in the address (`club` and `met`) and

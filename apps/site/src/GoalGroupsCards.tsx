@@ -1,4 +1,5 @@
 import { BarList, Card, CountryName, Heading, Text } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 
 import type { GoalGroups } from './goal-groups'
 
@@ -83,7 +84,9 @@ function Basis({ groups, trait }: { groups: GoalGroups; trait: string }) {
 
   return counted < total ? (
     <DataLine
-      limits={[`${counted} van de ${total} doelpunten (van de rest kennen we ${trait} van de doelpuntenmaker niet)`]}
+      limits={[
+        `${formatNumber(counted)} van de ${formatNumber(total)} doelpunten (van de rest kennen we ${trait} van de doelpuntenmaker niet)`,
+      ]}
     />
   ) : null
 }

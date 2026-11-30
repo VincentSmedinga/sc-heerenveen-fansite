@@ -6,6 +6,7 @@ import { adminRoles } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { Card, Heading, Link, List, Page, Text, Tile } from '@fansite/design-system'
 import { isFansPartOn } from '@fansite/shared/fans-env'
+import { formatNumber } from '@fansite/shared/number'
 
 import { roleLabels } from '#src/beheer/account-fields'
 import { adminAreas, todoAreas } from '#src/beheer/areas'
@@ -31,7 +32,7 @@ export const metadata: Metadata = { robots: { follow: false, index: false }, tit
 /** One line of the card Te doen: a link that says what waits, with the number in it. */
 type TodoItem = { href: string; text: string }
 
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
+const plural = (count: number, one: string, many: string) => `${formatNumber(count)} ${count === 1 ? one : many}`
 
 // The start of the admin: who is logged in, a tile for every screen the role may see, and what
 // is left to do in a card Te doen, which comes before the tiles on a phone. An author sees his

@@ -8,6 +8,7 @@ import {
   PredictionList,
   Text,
 } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 import { maxPredictionPoints, pointsPerPart } from '@fansite/shared/prediction-points'
 
 import { ScoringCard as GameScoringCard, MatchLine } from '#src/fans/GameCards'
@@ -25,7 +26,8 @@ export const shownPredictions = 5
 /** The address of the page with the whole list. */
 export const allPredictionsAddress = `${predictionPath}?alle=ja#jouw-voorspellingen`
 
-const plural = (count: number, one: string, many: string) => (count === 1 ? `1 ${one}` : `${count} ${many}`)
+const plural = (count: number, one: string, many: string) =>
+  count === 1 ? `1 ${one}` : `${formatNumber(count)} ${many}`
 
 /**
  * The card "Zo deed iedereen het", in the narrow column: how many had the full-time score
@@ -109,7 +111,10 @@ export function PointsCard({
       <Text>{guessText(item)}</Text>
       {played ? (
         <KeyFigures
-          figures={[{ figure: String(points.total), label: 'punten', note: 'voor deze wedstrijd' }, ...(places ?? [])]}
+          figures={[
+            { figure: formatNumber(points.total), label: 'punten', note: 'voor deze wedstrijd' },
+            ...(places ?? []),
+          ]}
         />
       ) : null}
       {rows.length === 0 ? null : (
@@ -207,7 +212,7 @@ export function YourPredictionsCard({
             items={shown.map((item) => listItemOf(item, now))}
           />
           {items.length > shown.length ? (
-            <CardLink href={allPredictionsAddress}>{`Alle ${count} voorspellingen`}</CardLink>
+            <CardLink href={allPredictionsAddress}>{`Alle ${formatNumber(count)} voorspellingen`}</CardLink>
           ) : null}
           <RulesLink />
         </>

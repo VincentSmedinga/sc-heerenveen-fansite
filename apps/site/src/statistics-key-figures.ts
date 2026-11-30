@@ -1,6 +1,8 @@
 import type { PublicStandingsRow } from '@fansite/db/queries'
 import type { KeyFigure } from '@fansite/design-system'
 
+import { formatNumber } from '@fansite/shared/number'
+
 import type { HomeAwayTally } from './matches'
 
 import { type CompetitionChoice, leagueWords } from './competition'
@@ -18,9 +20,6 @@ const scopeOf = (choice: CompetitionChoice, competitions: Iterable<string>) =>
     league: `in ${leagueWords(competitions)}`,
     playoffs: 'in de play-offs',
   })[choice]
-
-/** A number in Dutch, with a point between the thousands. */
-const numberText = (value: number) => value.toLocaleString('nl-NL')
 
 /**
  * The key figures of Wedstrijden · Cijfers with all seasons: the matches played, how many we
@@ -43,17 +42,17 @@ export function allSeasonsKeyFigures(
 
   return [
     {
-      figure: numberText(total.played),
+      figure: formatNumber(total.played),
       label: total.played === 1 ? 'wedstrijd' : 'wedstrijden',
       note: `gespeeld ${scope} sinds ${since}`,
     },
     {
-      figure: `${numberText(total.won)}–${numberText(total.drawn)}–${numberText(total.lost)}`,
+      figure: `${formatNumber(total.won)}–${formatNumber(total.drawn)}–${formatNumber(total.lost)}`,
       label: 'gewonnen, gelijk, verloren',
       note: `${scope} sinds ${since}`,
     },
     {
-      figure: `${numberText(total.goalsFor)}–${numberText(total.goalsAgainst)}`,
+      figure: `${formatNumber(total.goalsFor)}–${formatNumber(total.goalsAgainst)}`,
       label: 'doelpunten',
       note: `voor en tegen ${scope} sinds ${since}`,
     },
@@ -84,7 +83,7 @@ export function statisticsKeyFigures(
       ? []
       : [
           {
-            figure: numberText(total.played),
+            figure: formatNumber(total.played),
             label: total.played === 1 ? 'wedstrijd' : 'wedstrijden',
             note: `gespeeld ${scope}`,
           },
@@ -94,7 +93,7 @@ export function statisticsKeyFigures(
             note: scope,
           },
           {
-            figure: `${numberText(total.goalsFor)}–${numberText(total.goalsAgainst)}`,
+            figure: `${formatNumber(total.goalsFor)}–${formatNumber(total.goalsAgainst)}`,
             label: 'doelpunten',
             note: `voor en tegen ${scope}`,
           },

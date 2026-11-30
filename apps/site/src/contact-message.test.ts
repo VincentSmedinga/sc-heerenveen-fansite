@@ -80,7 +80,7 @@ describe('validate', () => {
   it('accepts a message of 2000 characters and refuses one of 2001, and says how long it is', () => {
     expect(validate({ ...valid, bericht: 'a'.repeat(2000) })).toEqual({})
     expect(validate({ ...valid, bericht: 'a'.repeat(2001) }).bericht).toBe(
-      'Je bericht is te lang. Het mag hoogstens 2000 tekens zijn, en nu zijn het er 2001.',
+      'Je bericht is te lang. Het mag hoogstens 2.000 tekens zijn, en nu zijn het er 2.001.',
     )
   })
 

@@ -14,6 +14,7 @@ import {
   Text,
   WikipediaCredit,
 } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 import { Fragment } from 'react'
 
 import { moreResults } from './items-per-card'
@@ -185,7 +186,8 @@ function SearchResults({
   return (
     <>
       <Heading id="resultaten" level={2}>
-        {total === 0 ? 'Geen resultaten' : `${total} ${total === 1 ? 'resultaat' : 'resultaten'}`} voor {text}
+        {total === 0 ? 'Geen resultaten' : `${formatNumber(total)} ${total === 1 ? 'resultaat' : 'resultaten'}`} voor{' '}
+        {text}
       </Heading>
       {total === 0 ? (
         <Text>

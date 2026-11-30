@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { formatNumber } from '@fansite/shared/number'
 import { Fragment, isValidElement } from 'react'
 
 import type {
@@ -16,8 +17,6 @@ import { MatchIcon } from '../match-icon/MatchIcon'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { isSortableColumn } from './sortRows'
-
-const numberFormat = new Intl.NumberFormat('nl-NL')
 
 /** A column given as a string is a column with that name and nothing else. */
 export const columnOf = (column: DataTableColumn | string): DataTableColumn =>
@@ -42,7 +41,7 @@ export const keyColumnOf = (columns: readonly DataTableColumn[]) => {
 /** What a cell shows: a number the Dutch way, text as it is. */
 const textOf = (cell: DataTableCell) => {
   if (typeof cell === 'number') {
-    return numberFormat.format(cell)
+    return formatNumber(cell)
   }
 
   return typeof cell === 'string' ? cell : cell.text
@@ -169,7 +168,7 @@ const textOfNode = (cell: unknown): ReactNode => {
     return textOfNode((cell as { content?: ReactNode }).content)
   }
 
-  return typeof cell === 'number' ? numberFormat.format(cell) : (cell as ReactNode)
+  return typeof cell === 'number' ? formatNumber(cell) : (cell as ReactNode)
 }
 
 /** The classes of the header and the cells of a column of a table with text. */

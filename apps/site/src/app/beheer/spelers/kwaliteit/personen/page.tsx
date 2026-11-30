@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { listPersonMarks } from '@fansite/db/unavailable-marks'
 import { Card, DataTable, Heading, Link, Notice, Page, Strong, Text } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 
 import { personGapLegend, personGapTableColumns } from '#src/app/beheer/gap-table'
 import { playersPath } from '#src/app/beheer/spelers/paths'
@@ -37,7 +38,7 @@ const notices: Record<string, { text: string; title: string }> = {
   weggehaald: { text: 'Het gat staat weer in de tabel, als het er nog is.', title: 'Markering weggehaald.' },
 }
 
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
+const plural = (count: number, one: string, many: string) => `${formatNumber(count)} ${count === 1 ? one : many}`
 
 /**
  * What we miss of the persons in our squads, for an editor (issue 1165): one row for each
@@ -67,7 +68,7 @@ export default async function PersonQualityPage({ searchParams }: Props) {
         <Text appearance="intro">
           {withGaps.length === 0
             ? 'Alle personen zijn compleet.'
-            : `Nog ${plural(total, 'gat', 'gaten')} bij ${plural(withGaps.length, 'persoon', 'personen')} van de ${all.length}. Een getal in de tabel leidt naar de personen van die letter met een gat in die kolom.`}
+            : `Nog ${plural(total, 'gat', 'gaten')} bij ${plural(withGaps.length, 'persoon', 'personen')} van de ${formatNumber(all.length)}. Een getal in de tabel leidt naar de personen van die letter met een gat in die kolom.`}
         </Text>
       </Page.Cell>
       <Page.Cell area="main">

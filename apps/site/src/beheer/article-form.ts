@@ -1,5 +1,6 @@
 import { articleLimits } from '@fansite/db/schema'
 import { type ArticleDocumentProblem, readArticleDocument } from '@fansite/shared/article-document'
+import { formatNumber } from '@fansite/shared/number'
 
 import { type ArticleErrors, type ArticleValues, suggestSlug } from './article-fields'
 
@@ -44,8 +45,6 @@ export const reservedSlugs: readonly string[] = [
 ]
 
 const lengthOf = (value: string) => [...value].length
-
-const numberOf = new Intl.NumberFormat('nl-NL')
 
 /** A line of text: control characters and runs of spaces become one space, and the ends go. */
 const line = (value: string) => value.replaceAll(/[\p{Cc}\s]+/gu, ' ').trim()
@@ -100,13 +99,13 @@ export function validate({ adres, auteur, intro, tekst, titel }: ArticleValues):
   if (titel === '') {
     errors.titel = 'Schrijf een titel.'
   } else if (lengthOf(titel) > articleLimits.title) {
-    errors.titel = `De titel is te lang. Gebruik hoogstens ${articleLimits.title} tekens, nu zijn het er ${lengthOf(titel)}.`
+    errors.titel = `De titel is te lang. Gebruik hoogstens ${articleLimits.title} tekens, nu zijn het er ${formatNumber(lengthOf(titel))}.`
   }
 
   if (adres === '') {
     errors.adres = 'Schrijf een adres, zoals “welkom-bij-de-fansite”.'
   } else if (lengthOf(adres) > articleLimits.slug) {
-    errors.adres = `Het adres is te lang. Gebruik hoogstens ${articleLimits.slug} tekens, nu zijn het er ${lengthOf(adres)}.`
+    errors.adres = `Het adres is te lang. Gebruik hoogstens ${articleLimits.slug} tekens, nu zijn het er ${formatNumber(lengthOf(adres))}.`
   } else if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(adres)) {
     errors.adres =
       'Gebruik alleen kleine letters, cijfers en enkele streepjes, zonder spaties of accenten, zoals “welkom-bij-de-fansite”.'
@@ -117,7 +116,7 @@ export function validate({ adres, auteur, intro, tekst, titel }: ArticleValues):
   if (intro === '') {
     errors.intro = 'Schrijf een intro, van een of twee zinnen.'
   } else if (lengthOf(intro) > articleLimits.intro) {
-    errors.intro = `De intro is te lang. Gebruik hoogstens ${articleLimits.intro} tekens, nu zijn het er ${lengthOf(intro)}.`
+    errors.intro = `De intro is te lang. Gebruik hoogstens ${articleLimits.intro} tekens, nu zijn het er ${formatNumber(lengthOf(intro))}.`
   }
 
   const body = readArticleDocument(tekst)
@@ -127,13 +126,13 @@ export function validate({ adres, auteur, intro, tekst, titel }: ArticleValues):
   } else if (!body.ok) {
     errors.tekst = bodyProblems[body.problem]
   } else if (body.textLength > bodyMaxLength) {
-    errors.tekst = `De tekst is te lang. Gebruik hoogstens ${numberOf.format(bodyMaxLength)} tekens, nu zijn het er ${numberOf.format(body.textLength)}.`
+    errors.tekst = `De tekst is te lang. Gebruik hoogstens ${formatNumber(bodyMaxLength)} tekens, nu zijn het er ${formatNumber(body.textLength)}.`
   }
 
   if (auteur === '') {
     errors.auteur = 'Schrijf de naam die bij het artikel staat, bijvoorbeeld “de redactie”.'
   } else if (lengthOf(auteur) > articleLimits.author) {
-    errors.auteur = `De naam is te lang. Gebruik hoogstens ${articleLimits.author} tekens, nu zijn het er ${lengthOf(auteur)}.`
+    errors.auteur = `De naam is te lang. Gebruik hoogstens ${articleLimits.author} tekens, nu zijn het er ${formatNumber(lengthOf(auteur))}.`
   }
 
   return errors

@@ -1,6 +1,7 @@
 import type { PublicMatch } from '@fansite/db/queries'
 
 import { Card, DescriptionList, Heading, Match, Text } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 
 import type { CijfersSearch } from './cijfers-search'
 
@@ -17,8 +18,6 @@ import {
 } from './matches'
 import { MatchSearchLink } from './MatchSearchLink'
 import { BasedOn, imageCredit } from './MatchViews'
-
-const numberFormat = new Intl.NumberFormat('nl-NL')
 
 /** The seasons of a streak: `1999/00`, or `1998/99 tot 1999/00` for one that ran over two. */
 export const streakSeasons = ({ seasons }: RecordStreak) =>
@@ -96,7 +95,7 @@ export function RecordsCard({
             ))}
             {shootOuts.total > 0 && (
               <DescriptionList.Item term="Beslist met strafschoppen">
-                <Text>{`${shootOuts.total} keer, ${shootOuts.won} gewonnen`}</Text>
+                <Text>{`${formatNumber(shootOuts.total)} keer, ${formatNumber(shootOuts.won)} gewonnen`}</Text>
               </DescriptionList.Item>
             )}
           </DescriptionList>
@@ -109,7 +108,7 @@ export function RecordsCard({
 
 /** The text of a match for a record: "54.346, bij Ajax op 11 augustus 2024". */
 const recordLine = (match: PublicMatch) =>
-  `${numberFormat.format(match.attendance ?? 0)}, ${match.home ? 'tegen' : 'bij'} ${match.opponent} op ${formatTableDay(match.matchDate)}`
+  `${formatNumber(match.attendance ?? 0)}, ${match.home ? 'tegen' : 'bij'} ${match.opponent} op ${formatTableDay(match.matchDate)}`
 
 /**
  * The card Toeschouwers of the page with all seasons: the match with the most visitors, home or
@@ -142,7 +141,7 @@ export function AttendanceRecordsCard({
           <Text>{`Het meest ooit: ${recordLine(mostEver)}`}</Text>
           {mostHome !== undefined && mostHome !== mostEver && <Text>{`Het meest thuis: ${recordLine(mostHome)}`}</Text>}
           {average !== undefined && (
-            <Text>{`Gemiddeld ${numberFormat.format(average)} toeschouwers per thuiswedstrijd, in ${homeKnown} ${matchesWord(homeKnown)}`}</Text>
+            <Text>{`Gemiddeld ${formatNumber(average)} toeschouwers per thuiswedstrijd, in ${formatNumber(homeKnown)} ${matchesWord(homeKnown)}`}</Text>
           )}
           <BasedOn known={known} played={played} />
         </>

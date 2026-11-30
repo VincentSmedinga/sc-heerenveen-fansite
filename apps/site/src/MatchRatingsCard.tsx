@@ -11,6 +11,7 @@ import {
   Winner,
 } from '@fansite/design-system'
 import { isFansPartOn } from '@fansite/shared/fans-env'
+import { formatNumber } from '@fansite/shared/number'
 
 import { cacheFor, cacheForKey } from '#src/cache'
 import { getDatabase } from '#src/database'
@@ -69,7 +70,7 @@ export function OldMatchRatingsCard({
 
 /** The number of supporters who rated, without a full stop: "31 fans gaven cijfers". */
 export const supportersText = (count: number, already = false) =>
-  `${count === 1 ? '1 fan gaf' : `${count} fans gaven`}${already ? ' al' : ''} cijfers`
+  `${count === 1 ? '1 fan gaf' : `${formatNumber(count)} fans gaven`}${already ? ' al' : ''} cijfers`
 
 /**
  * The card Uitblinker of a new match. Once the window is closed: the star, the table and the
@@ -126,7 +127,7 @@ export function RatingsTable({
         <Winner
           average={gradeText(winner.average)}
           label="Uitblinker van de wedstrijd"
-          line={`Gemiddelde van ${winner.count} cijfers`}
+          line={`Gemiddelde van ${formatNumber(winner.count)} cijfers`}
           name={winner.name}
         />
       )}

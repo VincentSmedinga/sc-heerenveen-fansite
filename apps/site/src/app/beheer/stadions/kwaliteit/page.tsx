@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { Card, Heading, Link, List, Page, Text } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 
 import { toolbarAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
@@ -16,7 +17,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Kwaliteit van stadions' }
 
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
+const plural = (count: number, one: string, many: string) => `${formatNumber(count)} ${count === 1 ? one : many}`
 
 type Kind = { caption: string; empty: string; id: string; list: StadiumGap[]; title: string }
 

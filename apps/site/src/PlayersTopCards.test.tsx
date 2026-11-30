@@ -48,8 +48,8 @@ describe('the small cards with a ranking', () => {
     expect(html).toContain('--hf-bar-list-share:100')
   })
 
-  it('write the minutes as the large card does, a plain number, with the most a player can have', () => {
-    expect(plain(cardOf('minutes'))).toContain('Een Alleen1170')
+  it('write the minutes as the large card does, with a point from 1.000, with the most a player can have', () => {
+    expect(plain(cardOf('minutes'))).toContain('Een Alleen1.170')
     expect(plain(cardOf('minutes'))).toContain('Van het maximum van 300 minuten in 3 wedstrijden.')
     expect(plain(cardOf('assists'))).not.toContain('maximum')
   })

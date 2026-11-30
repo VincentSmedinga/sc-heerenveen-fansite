@@ -1,3 +1,4 @@
+import { formatNumber } from '@fansite/shared/number'
 import { Children, cloneElement, type ComponentPropsWithoutRef, type CSSProperties, isValidElement } from 'react'
 
 import type { ChartTone } from '../chart/tones'
@@ -198,7 +199,7 @@ export const DonutChart = ({
               )
             })}
         </svg>
-        <span className="hf-donut-chart-total">{centre ?? total}</span>
+        <span className="hf-donut-chart-total">{centre ?? formatNumber(total)}</span>
         {labels &&
           drawn.map((slice, position) => {
             const angle = angles[position]!
@@ -219,7 +220,7 @@ export const DonutChart = ({
                 }
               >
                 <span className="hf-meta hf-donut-chart-name">{slices[slice.index]!.label}</span>
-                <b className="hf-donut-chart-value">{slice.value}</b>
+                <b className="hf-donut-chart-value">{formatNumber(slice.value)}</b>
               </span>
             )
           })}

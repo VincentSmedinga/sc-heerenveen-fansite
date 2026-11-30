@@ -12,6 +12,7 @@ import {
   Text,
   TopScorersTable,
 } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 
 import type { allTimeScorersOf } from './all-time-players'
 
@@ -97,7 +98,10 @@ export function AllTimeScorersCard({
         <TopScorersTable caption={caption('Doelpuntenmakers')} rows={[...top, ...more]} showYears />
       </ShowAll>
       <DataLine
-        limits={[known < played && `de doelpuntenmakers van ${known} van de ${played} gespeelde wedstrijden`]}
+        limits={[
+          known < played &&
+            `de doelpuntenmakers van ${formatNumber(known)} van de ${formatNumber(played)} gespeelde wedstrijden`,
+        ]}
       />
     </Card>
   )
