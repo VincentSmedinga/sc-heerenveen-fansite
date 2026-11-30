@@ -24,7 +24,7 @@ import { plural } from './beheer/plural'
 import { validateQuiz } from './beheer/quiz-form'
 import { previewMatchOf } from './beheer/report-preview-match'
 import { showWords } from './cijfers-search'
-import { DataLine, incompleteMatches } from './DataLine'
+import { DataLine, missingData } from './DataLine'
 import { pointsText } from './fans/fjouwer-form'
 import { placeText, placeFigure as prognosePlace } from './fans/prediction-ranking'
 import { predictionSummary } from './fans/prediction-results'
@@ -178,7 +178,7 @@ describe('the figures of the matches', () => {
       />,
     )
 
-    expect(html).toContain('1.500 van de 2.259 doelpunten')
+    expect(html).toContain('Van 759 van de 2.259 doelpunten kennen we de linie van de doelpuntenmaker niet.')
     expect(html).toContain('Aanvallers 1.500')
   })
 })
@@ -218,7 +218,7 @@ describe('the figures of the cards over all seasons', () => {
       <AllTimeScorersCard competition="all" matches={matches} scorers={allTimeScorersOf(matches, 'all', new Map())} />,
     )
 
-    expect(html).toContain('0 van de 1.001 gespeelde wedstrijden')
+    expect(html).toContain('Van 1.001 van de 1.001 wedstrijden kennen we de doelpuntenmakers niet.')
   })
 })
 
@@ -349,7 +349,7 @@ describe('more places that write a count', () => {
     }))
     const html = textOf(<ExtremesCard competition="all" matches={matches} now={now} />)
 
-    expect(html).toContain('1 van de 1.001 gespeelde wedstrijden')
+    expect(html).toContain('Van 1.000 van de 1.001 wedstrijden kennen we het vroegste en laatste doelpunt niet.')
   })
 
   it('writes the goals in stoppage time', () => {
@@ -443,8 +443,8 @@ describe('more places that write a count', () => {
   })
 
   it('writes a line about the matches that we know', () => {
-    expect(textOf(<DataLine limits={[incompleteMatches(1001, 1200)]} />)).toContain(
-      '1.001 van de 1.200 gespeelde wedstrijden',
+    expect(textOf(<DataLine missing={[missingData(199, 1200, 'de doelpunten')]} />)).toContain(
+      'Van 1.001 van de 1.200 wedstrijden kennen we de doelpunten niet.',
     )
   })
 

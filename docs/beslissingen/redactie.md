@@ -2976,6 +2976,7 @@
 - **Alternatieven:** "Gebaseerd op" laten staan; "Op basis van" of "Telt" als voorvoegsel (zelfde opvulling); de zin weglaten (dan staat het aantal nergens).
 - **Later:** de regel in het hoofdstuk Redactie van Storybook (`editorial.mdx`) noemt nu "de zin over het aantal wedstrijden".
 - **Later:** zie _De competitie heet naar de wedstrijden die we tellen_ (30 november 2026): telt een kaart van de tegenstanders beide competities, dan staat er "de competitie".
+- **Later:** zie _Een regel over ontbrekende gegevens zegt in een zin wat we missen_ (30 november 2026): "6 van de 7 gespeelde wedstrijden" en de zinnen in die vorm vervallen.
 
 ## De kaart heet "Verloop op de ranglijst" en toont de hoogste en laagste plek als lijst
 
@@ -3144,6 +3145,7 @@
 - **Later:** dit past aan _Statistieken komen als kaarten op Wedstrijden, voor de Eredivisie, met "Gebaseerd op"_: "Gebaseerd op" bij volledige gegevens vervalt.
   En _De zin onder een kaart met cijfers zegt alleen waarop de telling rust_ (9 november 2026): "Alle 7 gespeelde wedstrijden" en "1 gespeelde wedstrijd" vervallen.
   En _Inleidingen en toelichtingen_ in `editorial.mdx` (regel 4 en "Wat blijft staan"): de zin over het aantal wedstrijden staat alleen bij onvolledige gegevens, samen met de andere beperkingen.
+- **Later:** zie _Een regel over ontbrekende gegevens zegt in een zin wat we missen_ (30 november 2026): de regel zegt nu in een hele zin wat we missen, na een punt achter de andere beperkingen, en `missingData` heeft `incompleteMatches` vervangen.
 
 ## De pagina 'Onze bronnen' is compact, ook met tientallen bronnen
 
@@ -3424,3 +3426,15 @@
 - **Waarom:** zo praat een fan, en de tabellen zeggen al "Wij scoren eerst".
   Buiten de kaart moet de naam er staan om te weten over wie het gaat.
 - **Alternatieven:** overal de naam; overal "we".
+
+## Een regel over ontbrekende gegevens zegt in een zin wat we missen
+
+- **Datum:** 30 november 2026
+- **Besluit:** overal op de site zegt de regel onder een kaart hoeveel we niet weten en wat: "Van 92 van de 1.200 wedstrijden kennen we de minuten van de doelpunten niet." (#1768)
+- **Waarom:** "1.108 van de 1.200" zegt niet wat er ontbreekt, en de lezer moet zelf rekenen.
+- **Alternatieven:** alleen de kaarten op Cijfers aanpassen (dan lopen de pagina's uit elkaar); de regel houden zoals hij is.
+- **Keuzes bij het bouwen:**
+  - Is er maar één, dan staat er "Van de wedstrijd kennen we … niet.", want "Van 1 van de 1 wedstrijden" leest niet.
+  - Een wedstrijd zonder publiek heeft een aantal, 0, en telt bij de kaarten Toeschouwers niet als onbekend.
+  - In het kort bij Spelers zegt voor de leeftijd en voor het land elk een eigen zin, met het aantal spelers van wie we dat gegeven missen.
+  - De verslagen bij Spelers noemen per kaart wat we missen: de spelers, de assists, de minuten of de invallers.

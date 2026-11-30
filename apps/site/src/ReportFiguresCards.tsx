@@ -11,17 +11,17 @@ import {
 import type { ReportFigures } from './report-figures'
 
 import { type CompetitionChoice, competitionWords } from './competition'
-import { DataLine, incompleteMatches } from './DataLine'
+import { DataLine, missingData } from './DataLine'
 import { figureRows, type RankedFigure, rankedPlaces, reportPlaces } from './report-figures'
 
 // The cards of the page Spelers with the figures of the match reports (#832): the lists of the
 // assists and the minutes, and the table of all the players. They count only the reports that
-// are `klaar`, say how many of the played matches that is, and name no source: they are our
-// own data.
+// are `klaar`, say of how many played matches they miss that report, and name no source: they
+// are our own data.
 
 /** What the figures rest on: the line under the content of a card. */
-function Footing({ figures }: { figures: Pick<ReportFigures, 'known' | 'played'> }) {
-  return <DataLine limits={[incompleteMatches(figures.known, figures.played)]} />
+function Footing({ figures, what }: { figures: Pick<ReportFigures, 'known' | 'played'>; what: string }) {
+  return <DataLine missing={[missingData(figures.known, figures.played, what)]} />
 }
 
 const rankings = {
@@ -33,6 +33,7 @@ const rankings = {
     heading: 'Assists',
     line: (total: number) => (total === 1 ? '1 speler gaf een assist' : `${total} spelers gaven een assist`),
     topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die een assist gaven`,
+    unknown: 'de assists',
   },
   minutes: {
     anchor: 'minuten',
@@ -42,6 +43,7 @@ const rankings = {
     heading: 'Minuten',
     line: (total: number) => (total === 1 ? '1 speler heeft gespeeld' : `${total} spelers hebben gespeeld`),
     topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die speelden`,
+    unknown: 'de minuten',
   },
   substituteGoals: {
     anchor: 'invallers-die-scoorden',
@@ -51,6 +53,7 @@ const rankings = {
     heading: 'Invallers die scoorden',
     line: (total: number) => (total === 1 ? '1 invaller scoorde' : `${total} invallers scoorden`),
     topLine: (total: number) => `De top ${reportPlaces} van ${total} invallers die scoorden`,
+    unknown: 'de invallers',
   },
 } as const satisfies Record<RankedFigure, object>
 
@@ -95,7 +98,7 @@ export function AllPlayersCard({
           </DataTable.More>
         </>
       )}
-      <Footing figures={figures} />
+      <Footing figures={figures} what="de spelers" />
     </Card>
   )
 }
@@ -143,7 +146,7 @@ export function RankingCard({
           />
         </>
       )}
-      <Footing figures={figures} />
+      <Footing figures={figures} what={words.unknown} />
     </Card>
   )
 }

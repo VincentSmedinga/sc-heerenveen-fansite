@@ -1,6 +1,6 @@
 import { Card, DataTable, Heading, tableColumns, tableLegend } from '@fansite/design-system'
 
-import { DataLine, incompleteMatches } from './DataLine'
+import { DataLine, missingData } from './DataLine'
 import { type FormationRow } from './formations'
 
 const columns = ['Formatie', tableColumns.played, 'Resultaat'] as const
@@ -42,7 +42,7 @@ export function FormationsCard({
           header: formation,
         }))}
       />
-      <DataLine limits={[incompleteMatches(known, played)]} />
+      <DataLine missing={[missingData(known, played, 'de formatie')]} />
     </Card>
   )
 }

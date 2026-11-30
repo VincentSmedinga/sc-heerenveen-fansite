@@ -13,14 +13,14 @@ export type SquadFigure = { age: number | undefined; country: null | string | un
  * The figures of the card "In het kort": how many players the card Selectie shows,
  * from how many countries, and, in the current season, how old they are. `ages` is absent when
  * the card leaves the three lines with an age out, and `countries` when nobody has a country.
- * `basis` is set when the figures rest on fewer players than the card shows: the number of
- * players the smallest basis has, and how many players there are.
+ * `unknown` counts the players who lack a figure that a shown line uses: the age or the
+ * country.
  */
 export type SquadSummary = {
   ages?: { average: number; oldest: number; youngest: number }
-  basis?: { known: number; total: number }
   countries?: number
   players: number
+  unknown: { ages: number; countries: number }
 }
 
 /** The share of the players who need an age before the card shows the lines with an age. */
@@ -30,8 +30,8 @@ const enoughAges = 3 / 4
  * The figures of the card from its players. `withAges` is false in a season that is over: an
  * age of today says nothing about the players of that season. The lines with an age need an age
  * for at least three quarters of the players. When some players lack an age or a country the
- * figures use, `basis` names the smallest number of players the figures rest on. Nobody with a
- * country: no `countries`. No players: undefined, which is no card.
+ * figures use, `unknown` counts them. Nobody with a country: no `countries`, and nobody to
+ * count. No players: undefined, which is no card.
  */
 export function squadSummary(figures: readonly SquadFigure[], withAges: boolean): SquadSummary | undefined {
   const total = figures.length
@@ -46,9 +46,6 @@ export function squadSummary(figures: readonly SquadFigure[], withAges: boolean)
   )
   const countryKnown = figures.filter(({ country }) => country !== null && country !== undefined).length
   const showsAges = withAges && ages.length > 0 && ages.length >= total * enoughAges
-  // What each shown line rests on: the smallest of them is the number the sentence names.
-  const rests = [...(countryKnown > 0 ? [countryKnown] : []), ...(showsAges ? [ages.length] : [])]
-  const known = Math.min(...rests, total)
 
   return {
     ...(showsAges
@@ -60,9 +57,12 @@ export function squadSummary(figures: readonly SquadFigure[], withAges: boolean)
           },
         }
       : {}),
-    ...(known < total ? { basis: { known, total } } : {}),
     ...(countryKnown > 0 ? { countries: countries.size } : {}),
     players: total,
+    unknown: {
+      ages: showsAges ? total - ages.length : 0,
+      countries: countryKnown > 0 ? total - countryKnown : 0,
+    },
   }
 }
 

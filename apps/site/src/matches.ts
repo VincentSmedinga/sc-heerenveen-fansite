@@ -1727,6 +1727,8 @@ export type AttendanceRecords<T extends AttendanceMatch = PublicMatch> = {
   mostHome: T | undefined
   /** The played matches the choice counts. */
   played: number
+  /** The played matches without a number: a match without an audience has one, 0. */
+  unknown: number
 }
 
 /** A streak across seasons: how many matches in a row, and the seasons it ran over. */
@@ -1809,6 +1811,7 @@ export function attendanceRecordsOf<T extends AttendanceMatch = PublicMatch>(
     mostEver: most(counted),
     mostHome: most(home),
     played: played.length,
+    unknown: played.filter((match) => match.attendance === null).length,
   }
 }
 

@@ -240,7 +240,7 @@ describe('the page /spelers/cijfers', () => {
   })
 
   it('says which part of the played matches the list is based on, when scorers are missing', async () => {
-    expect(await render()).toContain('De doelpuntenmakers van 2 van de 4 gespeelde wedstrijden')
+    expect(await render()).toContain('Van 2 van de 4 wedstrijden kennen we de doelpuntenmakers niet.')
   })
 
   it('says there are no scorers yet in a sentence, and shows no table, when there is no goal', async () => {
@@ -415,7 +415,7 @@ describe('the card Bijzondere doelpunten on /spelers/cijfers', () => {
   })
 
   it('says how many matches it is based on, in the form of the other cards', async () => {
-    expect(plain(cardOf(await render()))).toContain('2 van de 4 gespeelde wedstrijden')
+    expect(plain(cardOf(await render()))).toContain('Van 2 van de 4 wedstrijden kennen we de doelpunten niet.')
   })
 
   it('has a sentence and no parts and no button for an image when there is no goal', async () => {
@@ -460,11 +460,11 @@ describe('the card Bijzondere doelpunten on /spelers/cijfers', () => {
 
     expect(all).toContain('HattricksBekerman')
     expect(all).toContain('1 van de 4 doelpunten')
-    expect(all).not.toContain('Alle 2 gespeelde wedstrijden')
+    expect(all).not.toContain(' kennen we ')
     expect(league).not.toContain('Bekerman')
     expect(league).toContain('HattricksNog geen')
     expect(league).toContain('0 van de 1 doelpunt')
-    expect(league).not.toContain('1 gespeelde wedstrijd')
+    expect(league).not.toContain(' kennen we ')
   })
 
   it('loads nothing from another domain and has no link outside the page', async () => {

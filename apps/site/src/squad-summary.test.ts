@@ -16,6 +16,7 @@ describe('squadSummary', () => {
       ages: { average: 24, oldest: 30, youngest: 20 },
       countries: 3,
       players: 4,
+      unknown: { ages: 0, countries: 0 },
     })
   })
 
@@ -24,25 +25,29 @@ describe('squadSummary', () => {
   })
 
   it('leaves the lines with an age out in a season that is over, and keeps the players and the countries', () => {
-    expect(squadSummary([figure(20), figure(30)], false)).toEqual({ countries: 1, players: 2 })
+    expect(squadSummary([figure(20), figure(30)], false)).toEqual({
+      countries: 1,
+      players: 2,
+      unknown: { ages: 0, countries: 0 },
+    })
   })
 
-  it('shows the lines with an age at exactly three quarters of the players, and names the basis', () => {
+  it('shows the lines with an age at exactly three quarters of the players, and counts those without one', () => {
     expect(squadSummary([figure(20), figure(22), figure(24), figure(undefined)], true)).toEqual({
       ages: { average: 22, oldest: 24, youngest: 20 },
-      basis: { known: 3, total: 4 },
       countries: 1,
       players: 4,
+      unknown: { ages: 1, countries: 0 },
     })
   })
 
   it('leaves the lines with an age out below three quarters, and says nothing of the ages then', () => {
     const summary = squadSummary([figure(20), figure(22), figure(undefined), figure(undefined)], true)
 
-    expect(summary).toEqual({ countries: 1, players: 4 })
+    expect(summary).toEqual({ countries: 1, players: 4, unknown: { ages: 0, countries: 0 } })
   })
 
-  it('names the smallest basis when both countries and ages are missing', () => {
+  it('counts the players without an age and without a country', () => {
     const summary = squadSummary(
       [
         figure(20, 'NL'),
@@ -55,23 +60,26 @@ describe('squadSummary', () => {
       true,
     )
 
-    expect(summary?.basis).toEqual({ known: 4, total: 6 })
+    expect(summary?.unknown).toEqual({ ages: 1, countries: 2 })
   })
 
-  it('names the countries as the basis in a season that is over, when some players have none', () => {
+  it('counts only the countries in a season that is over, when some players have none', () => {
     expect(squadSummary([figure(undefined, 'NL'), figure(undefined, null)], false)).toEqual({
-      basis: { known: 1, total: 2 },
       countries: 1,
       players: 2,
+      unknown: { ages: 0, countries: 1 },
     })
   })
 
   it('has no line Landen and no sentence when nobody has a country', () => {
-    expect(squadSummary([figure(undefined, null), noCountry()], false)).toEqual({ players: 2 })
+    expect(squadSummary([figure(undefined, null), noCountry()], false)).toEqual({
+      players: 2,
+      unknown: { ages: 0, countries: 0 },
+    })
   })
 
   it('has no sentence when everything is known', () => {
-    expect(squadSummary([figure(20), figure(30)], true)?.basis).toBeUndefined()
+    expect(squadSummary([figure(20), figure(30)], true)?.unknown).toEqual({ ages: 0, countries: 0 })
   })
 })
 
@@ -95,9 +103,9 @@ describe('getSquadSummary', () => {
 
     // Two of five have an age (a date with only a year gives none): too few for the lines.
     expect(summary).toEqual({
-      basis: { known: 4, total: 5 },
       countries: 3,
       players: 5,
+      unknown: { ages: 0, countries: 1 },
     })
   })
 
@@ -129,7 +137,7 @@ describe('getSquadSummary', () => {
     const summary = await getSquadSummary(squadData, '2027/28', new Date('2027-10-23T13:40:00Z'))
 
     expect(summary?.ages).toEqual({ average: 28.5, oldest: 30, youngest: 27 })
-    expect(summary?.basis).toEqual({ known: 4, total: 5 })
+    expect(summary?.unknown).toEqual({ ages: 1, countries: 1 })
   })
 
   it('has no ages in an earlier season and does not ask for the dates of birth', async () => {

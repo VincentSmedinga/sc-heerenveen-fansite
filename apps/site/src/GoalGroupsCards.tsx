@@ -1,10 +1,9 @@
 import { BarList, Card, CountryName, Heading, Text } from '@fansite/design-system'
-import { formatNumber } from '@fansite/design-system/number'
 
 import type { GoalGroups } from './goal-groups'
 
 import { type CompetitionChoice, competitionWords } from './competition'
-import { DataLine } from './DataLine'
+import { counted as countedWords, DataLine, missingData } from './DataLine'
 
 /**
  * The card Doelpunten per land: the five countries with the most goals, each with the country
@@ -76,17 +75,11 @@ export function GoalsPerLineCard({
 }
 
 /**
- * The sentence under a card that says how many goals its bars rest on, when some goals have no
- * line or no country (or no person at all). It is left out when the bars rest on every goal.
+ * The sentence under a card that says of how many goals we do not know the line or the country
+ * of the scorer (or the scorer at all). It is left out when the bars rest on every goal.
  */
 function Basis({ groups, trait }: { groups: GoalGroups; trait: string }) {
   const { counted, total } = groups
 
-  return counted < total ? (
-    <DataLine
-      limits={[
-        `${formatNumber(counted)} van de ${formatNumber(total)} doelpunten (van de rest kennen we ${trait} van de doelpuntenmaker niet)`,
-      ]}
-    />
-  ) : null
+  return <DataLine missing={[missingData(counted, total, `${trait} van de doelpuntenmaker`, countedWords.goals)]} />
 }

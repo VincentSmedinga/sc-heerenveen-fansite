@@ -162,7 +162,7 @@ describe('the page /wedstrijden/cijfers/alle', () => {
     expect(records).toContain('1 sep 2001')
     expect(records).toContain('Langste reeks zonder nederlaag')
     expect(records).toContain('Langste reeks zonder zege')
-    expect(records).not.toContain('Alle 5 gespeelde wedstrijden')
+    expect(records).not.toContain(' kennen we ')
     // One description list, also for the lines with text, and no list of items.
     expect(records.match(/<dl /g)).toHaveLength(1)
     expect(records).toContain('<dt class="hf-meta">Langste reeks zonder nederlaag</dt><dd><p>')
@@ -182,6 +182,30 @@ describe('the page /wedstrijden/cijfers/alle', () => {
     expect(cardOf('thuis-en-uit')).not.toContain('/wedstrijden/zoeken')
     expect(cardOf('records')).not.toContain('/wedstrijden/zoeken')
     expect(cardOf('de-nul-gehouden')).toMatch(/href="\/wedstrijden\/zoeken\?zij=0"[^>]*>(<[^>]+>)*Alle \d+ wedstrijden/)
+  })
+
+  it('says of how many matches it misses the visitors, and counts a match without an audience as known', async () => {
+    const played = matches.filter((match) => match.status === 'played')
+    const withCrowds = (crowds: (null | number)[]) =>
+      vi
+        .mocked(getAllMatches)
+        .mockResolvedValue(
+          played.map((match, index) => ({ ...match, attendance: crowds[index] === undefined ? 100 : crowds[index] })),
+        )
+    const card = async () => {
+      const html = await render()
+      const from = html.indexOf('id="toeschouwers"')
+
+      return html.slice(from, html.indexOf('</section>', from))
+    }
+
+    withCrowds([30_000, 0, null])
+
+    expect(await card()).toContain(`Van 1 van de ${played.length} wedstrijden kennen we het aantal toeschouwers niet.`)
+
+    withCrowds([30_000, 0])
+
+    expect(await card()).not.toContain('kennen we')
   })
 
   it('has the most visitors of any season in the card Toeschouwers, and no chart', async () => {
