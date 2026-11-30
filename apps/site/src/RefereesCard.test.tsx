@@ -72,6 +72,12 @@ describe('RefereesCard', () => {
     expect(topOf(1, rows.slice(0, 1))).toContain('>De enige scheidsrechter met minstens 5 wedstrijden.</p>')
   })
 
+  it('says the minimum and what we do not know in one line, the minimum first', () => {
+    expect(renderToStaticMarkup(<RefereesCard known={80} played={85} referees={158} rows={rows} top />)).toContain(
+      '>De top 5 op punten per wedstrijd van de 158 scheidsrechters met minstens 5 wedstrijden. Van 5 van de 85 wedstrijden kennen we de scheidsrechter niet.</p>',
+    )
+  })
+
   it('has a sentence instead of the table when nobody has 5 matches', () => {
     const html = topOf(0, [])
 

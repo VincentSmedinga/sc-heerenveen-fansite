@@ -2088,7 +2088,8 @@ describe('the card Scheidsrechters', () => {
     expect(headings.slice(-3)).toEqual(['2 rondom-de-wedstrijd', '3 toeschouwers', '3 scheidsrechters'])
     expect(section(html, 'scheidsrechters')).toContain('>Jan Voorbeeld<')
     expect(section(html, 'scheidsrechters')).toContain('>Karin Proefstad<')
-    expect(section(html, 'scheidsrechters')).not.toContain('de top 5')
+    // A season shows everyone, without the minimum of all seasons.
+    expect(section(html, 'scheidsrechters')).not.toContain('minstens 5 wedstrijden')
   })
 
   it('says how many of the played matches it counts', async () => {

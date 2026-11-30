@@ -156,7 +156,13 @@ const wordOf = (count: number) => {
 /** The card with the matches of today's date in earlier years, or undefined without matches. */
 export type OnThisDay = {
   intro: string
-  matches: { clubs: string; outcome: MatchResult; score: string; year: string }[]
+  matches: {
+    clubs: string
+    outcome: MatchResult
+    score: string
+    shootOut?: { first: number; second: number }
+    year: string
+  }[]
   monthHref: string
   monthLabel: string
   title: string
@@ -186,6 +192,7 @@ export function onThisDayOf(all: readonly SearchableMatch[], now: Date): OnThisD
       clubs: match.home ? `sc Heerenveen – ${match.opponent}` : `${match.opponent} – sc Heerenveen`,
       outcome: resultOf(match),
       score: match.home ? `${match.goalsFor}–${match.goalsAgainst}` : `${match.goalsAgainst}–${match.goalsFor}`,
+      ...shootOutOf(match),
       year: match.matchDate.slice(0, 4),
     })),
     monthHref: searchHref({ ...nothing, date: { month: today.month } }),
@@ -219,6 +226,17 @@ function outcomeSentence(results: readonly MatchResult[]) {
   const last = parts.at(-1) ?? ''
 
   return `We ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} en ${last}` : last}.`
+}
+
+/** The shoot-out of a match in the order of the clubs, home first, when one decided it. */
+function shootOutOf({ home, penaltiesAgainst, penaltiesFor }: SearchableMatch) {
+  if (penaltiesFor === null || penaltiesAgainst === null) return {}
+
+  return {
+    shootOut: home
+      ? { first: penaltiesFor, second: penaltiesAgainst }
+      : { first: penaltiesAgainst, second: penaltiesFor },
+  }
 }
 
 /** Where the matches of a day were played, as a sentence of its own. */

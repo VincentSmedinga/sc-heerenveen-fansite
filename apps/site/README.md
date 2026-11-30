@@ -966,6 +966,7 @@ De volgorde alleen is geen keuze.
 "Op deze dag" zijn de wedstrijden van de datum van vandaag in eerdere jaren, de nieuwste eerst, met de datum in Nederland (`Europe/Amsterdam`, niet die van de server); op een datum zonder wedstrijden valt de kaart weg.
 De inleiding zegt in hele zinnen hoe vaak we die dag speelden, thuis en uit, en hoe vaak we wonnen, gelijkspeelden en verloren (`onThisDayOf`).
 Elke uitslag heeft de kleur van de uitkomst voor ons; de pagina Cijfers van alle seizoenen toont dezelfde kaart.
+Besliste een strafschoppenserie, dan staat de stand daarvan onder de uitslag, zoals "(5–4 n.s.)".
 De kaarten zijn `QuestionCard` en de kaart `OnThisDay` van het designsysteem.
 De volgorde `doelsaldo` zet de grootste winst bovenaan (doelsaldo, dan doelpunten, dan de nieuwste) in één lijst zonder seizoenskoppen.
 `match-search.ts` doet het werk op de lijst van alle gespeelde wedstrijden (`listSearchableMatches` in `@fansite/db/match-search`, vijf minuten vastgehouden door `match-search-data.ts`): het leest het adres, filtert, telt de aantallen achter elke waarde, schrijft de zin en de chips en groepeert de resultaten per seizoen.

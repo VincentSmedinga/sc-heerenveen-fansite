@@ -224,8 +224,14 @@ describe('onThisDayOf', () => {
     })
     const card = onThisDayOf([shootOut], now)
 
-    expect(card?.matches[0]?.outcome).toBe('loss')
+    expect(card?.matches[0]).toMatchObject({ outcome: 'loss', score: '1–1', shootOut: { first: 4, second: 5 } })
     expect(card?.intro).toContain('We verloren.')
+
+    // Away the other club comes first, in the shoot-out too.
+    const away = onThisDayOf([{ ...shootOut, home: false }], now)
+
+    expect(away?.matches[0]?.shootOut).toEqual({ first: 5, second: 4 })
+    expect(onThisDayOf(day([['draw', 'home']]), now)?.matches[0]?.shootOut).toBeUndefined()
   })
 
   it('is left out on a date without matches', () => {

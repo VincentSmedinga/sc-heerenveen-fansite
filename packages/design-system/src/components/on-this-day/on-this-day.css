@@ -23,6 +23,18 @@
   .hf-on-this-day-score {
     font-variant-numeric: tabular-nums;
     font-weight: var(--hf-figure-font-weight);
+    text-align: end;
+  }
+
+  /*
+   * The score of a shoot-out under the result, so the clubs keep their room on a phone: part of
+   * the result, but smaller and lighter than the goals.
+   */
+  .hf-on-this-day-shoot-out {
+    display: block;
+    font-size: var(--hf-meta-font-size);
+    font-weight: var(--hf-body-font-weight);
+    white-space: nowrap;
   }
 
   /* The colours of the results of a match, as a Match has them. */

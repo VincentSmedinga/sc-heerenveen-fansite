@@ -16,6 +16,12 @@ export type OnThisDayMatch = {
   outcome: Outcome
   /** The result as written, such as `1–3`. */
   score: string
+  /**
+   * The score of the shoot-out that decided the match, in the order of the clubs, as `score`
+   * has it. The card writes it after the result as `(4–2 n.s.)`, and a screen reader hears the
+   * full words, so the colour is never the only sign of who won.
+   */
+  shootOut?: undefined | { first: number; second: number }
   /** The year, such as `2023`. */
   year: string
 }
@@ -23,7 +29,10 @@ export type OnThisDayMatch = {
 export type OnThisDayProps = Omit<ComponentPropsWithoutRef<'section'>, 'children' | 'title'> & {
   /** The `CardLink` under the matches, such as `Alle 112 wedstrijden in november`. */
   children?: ReactNode
-  /** One line under the heading: how many matches there are, and where they were played. */
+  /**
+   * The sentences under the heading: how many matches there are, where they were played and how
+   * they went.
+   */
   intro: string
   /** The level of the heading: 2 on its own, 3 in a group of cards. */
   level?: 2 | 3
@@ -33,11 +42,21 @@ export type OnThisDayProps = Omit<ComponentPropsWithoutRef<'section'>, 'children
   title: string
 }
 
+/** The score of a shoot-out under the result: short for the eye, in full when read out. */
+const ShootOut = ({ first, second }: { first: number; second: number }) => (
+  <>
+    <span aria-hidden="true" className="hf-on-this-day-shoot-out">
+      ({first}–{second} <abbr title="Na strafschoppen">n.s.</abbr>)
+    </span>
+    <span className="hf-visually-hidden">{`, na strafschoppen ${first} tegen ${second}`}</span>
+  </>
+)
+
 /**
  * The matches that were played on the date of today in earlier years, in a warm card: the
  * year, the clubs and the result of each, in the colour of its outcome, and a link to more.
- * The colour is not the only sign: the clubs and the score say the same, and the intro counts
- * the outcomes. Leave the card out on a day
+ * The colour is not the only sign: the clubs and the score say the same, with the score of a
+ * shoot-out where one decided, and the intro counts the outcomes. Leave the card out on a day
  * without matches.
  */
 export const OnThisDay = ({ children, className, intro, level = 2, matches, title, ...props }: OnThisDayProps) => {
@@ -58,7 +77,10 @@ export const OnThisDay = ({ children, className, intro, level = 2, matches, titl
           <List.Item className="hf-on-this-day-match" key={`${match.year}|${match.clubs}`}>
             <span className="hf-on-this-day-year">{match.year}</span>
             <span className="hf-on-this-day-clubs">{match.clubs}</span>
-            <span className={`hf-on-this-day-score hf-on-this-day-score-${match.outcome}`}>{match.score}</span>
+            <span className={`hf-on-this-day-score hf-on-this-day-score-${match.outcome}`}>
+              {match.score}
+              {match.shootOut && <ShootOut {...match.shootOut} />}
+            </span>
           </List.Item>
         ))}
       </List>

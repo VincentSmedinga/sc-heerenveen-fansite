@@ -21,11 +21,11 @@ const legend = tableLegend(figureColumns)
  * The card "Scheidsrechters" of Cijfers: a table with a row for each referee, the one with the
  * most points per match first, with the matches and how many sc Heerenveen won, drew and lost
  * under him, in the same columns as Seizoen voor seizoen, plus the points per match (P). The
- * name is text: a referee has no page of his own (a link to his matches comes with #1227). A
- * line under the table says of how many played matches we don't know the referee, and,
- * for all seasons (`top`), that the table is the top of the `referees` with enough matches;
- * without one of those a sentence says so instead of the table. Without a match that has a
- * referee there is no card (#1214).
+ * name is text: a referee has no page of his own (a link to his matches comes with #1227).
+ * One line under the table says, for all seasons (`top`), that the table is the top of the
+ * `referees` with enough matches, and of how many played matches we don't know the referee.
+ * Without a referee with enough matches a sentence says so instead of the table. Without a
+ * match that has a referee there is no card (#1214).
  */
 export function RefereesCard({
   known,
@@ -73,13 +73,14 @@ export function RefereesCard({
           />
         </DataTable.More>
       )}
-      {top && rows.length > 0 && <Text appearance="meta">{topSentence(referees)}</Text>}
-      <DataLine missing={[missingData(known, played, 'de scheidsrechter')]} />
+      <DataLine
+        missing={[top && rows.length > 0 && topSentence(referees), missingData(known, played, 'de scheidsrechter')]}
+      />
     </Card>
   )
 }
 
-/** The line under the table of all seasons: which referees it is the top of. */
+/** The sentence under the table of all seasons: which referees it is the top of. */
 function topSentence(referees: number) {
   const matches = `met minstens ${topRefereeMinimum} wedstrijden`
 

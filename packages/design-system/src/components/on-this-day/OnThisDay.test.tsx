@@ -33,6 +33,29 @@ describe('OnThisDay', () => {
     ])
   })
 
+  it('writes the score of a shoot-out after the result, in short and in full words', () => {
+    const { container } = render(
+      <OnThisDay
+        intro="Een keer."
+        matches={[{ ...matches[1]!, outcome: 'win', shootOut: { first: 5, second: 4 } }]}
+        title="Titel"
+      />,
+    )
+    const score = container.querySelector('.hf-on-this-day-score')
+    const shown = score?.querySelector('[aria-hidden="true"]')
+
+    expect(shown?.textContent).toBe('(5–4 n.s.)')
+    expect(shown?.querySelector('abbr')?.getAttribute('title')).toBe('Na strafschoppen')
+    expect(score?.querySelector('.hf-visually-hidden')?.textContent).toBe(', na strafschoppen 5 tegen 4')
+  })
+
+  it('writes nothing of a shoot-out after another result', () => {
+    const { container } = render(<OnThisDay intro="Twee keer." matches={matches} title="Titel" />)
+
+    expect(container.textContent).not.toContain('n.s.')
+    expect(container.textContent).not.toContain('strafschoppen')
+  })
+
   it('colours each score by the outcome it is given, also when the score is level', () => {
     const { container } = render(
       <OnThisDay

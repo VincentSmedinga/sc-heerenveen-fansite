@@ -8,12 +8,19 @@ const matches: OnThisDayMatch[] = [
   { clubs: 'Testdorp FC – sc Heerenveen', outcome: 'win', score: '1–3', year: '2023' },
   { clubs: 'Voorbeeld United – sc Heerenveen', outcome: 'loss', score: '2–0', year: '2018' },
   { clubs: 'Proef Boys – sc Heerenveen', outcome: 'draw', score: '1–1', year: '1990' },
+  {
+    clubs: 'sc Heerenveen – Oefenstad FC',
+    outcome: 'win',
+    score: '2–2',
+    shootOut: { first: 5, second: 4 },
+    year: '1987',
+  },
 ]
 
 const meta = preview.meta({
   args: {
     intro:
-      'Drie keer speelden we op 11 november. Alle drie uit. We wonnen er één, speelden er één gelijk en verloren er één.',
+      'Vier keer speelden we op 11 november. Eén keer thuis en drie keer uit. We wonnen er twee, speelden er één gelijk en verloren er één.',
     matches,
     title: 'Op deze dag',
   },
@@ -41,7 +48,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'De warme kaart met de wedstrijden die op de datum van vandaag in eerdere jaren zijn gespeeld: het jaar, de clubs en de uitslag, en een link naar meer. De uitslag aan het eind van de rij staat op het gewicht van een getal, in de kleur van de uitkomst voor ons: groen, grijs of rood. De kleur is niet het enige teken: de clubs en de uitslag staan erbij, en de inleiding telt de uitkomsten.',
+          'De warme kaart met de wedstrijden die op de datum van vandaag in eerdere jaren zijn gespeeld: het jaar, de clubs en de uitslag, en een link naar meer. De uitslag aan het eind van de rij staat op het gewicht van een getal, in de kleur van de uitkomst voor ons: groen, grijs of rood. De kleur is niet het enige teken: de clubs en de uitslag staan erbij, na strafschoppen ook de stand daarvan, zoals "(5–4 n.s.)", en de inleiding telt de uitkomsten.',
           'Kies hem om een bezoeker een reden te geven om terug te kijken; op een dag zonder wedstrijden laat je de kaart weg.',
           'Boven elke wedstrijd staat een dunne lijn, ook boven de eerste, met de krappe maat van de meeste lijsten.',
         ].join('\n'),
