@@ -43,8 +43,12 @@ export function runningAverage(values: readonly (null | number)[], span: number)
   })
 }
 
-/** The height of a value in the drawing: 0 at the top of the chart and 100 on the ground. */
-const heightOf = (value: number, max: number) => 100 - (Math.min(max, Math.max(0, value)) / max) * 100
+/**
+ * The height of a value in the drawing: 0 at the top of the chart and 100 on the ground. A
+ * value below `lowest` is drawn at `lowest`, and one below 0 is under the ground.
+ */
+const heightOf = (value: number, max: number, lowest: number) =>
+  100 - (Math.min(max, Math.max(lowest, value)) / max) * 100
 
 const round = (number: number) => Math.round(number * 1000) / 1000
 
@@ -54,9 +58,15 @@ const round = (number: number) => Math.round(number * 1000) / 1000
  * to 100 (the ground): a value of 0 is on the ground and `max` at the top. The curve is smooth
  * and never goes below 0 or above `max`, and it stays flat between two equal values. A gap
  * (`null`) ends the line and the next value starts a new one. A single value between two gaps
- * has no line.
+ * has no line. With `underGround` a value below 0 is not raised to 0: the line then goes under
+ * the ground, to a height over 100.
  */
-export function monotonePath(values: readonly (null | number)[], max: number, curve: TrendCurve = 'smooth'): string {
+export function monotonePath(
+  values: readonly (null | number)[],
+  max: number,
+  curve: TrendCurve = 'smooth',
+  { underGround = false }: { underGround?: boolean } = {},
+): string {
   const paths: string[] = []
   let run: number[] = []
   let start = 0
@@ -72,7 +82,7 @@ export function monotonePath(values: readonly (null | number)[], max: number, cu
       return
     }
     if (run.length === 0) start = index
-    run.push(heightOf(value, max))
+    run.push(heightOf(value, max, underGround ? -Infinity : 0))
   })
   end()
 
@@ -94,7 +104,7 @@ function runPath(heights: readonly number[], start: number, curve: TrendCurve): 
       parts.push(`L${round(point.x)} ${round(point.y)}`)
     } else {
       // The control points sit a third of the way along, at the height the slope gives. The
-      // slopes keep the curve between its two values, so it never leaves 0 to 100.
+      // slopes keep the curve between its two values, so it never goes past them.
       const out = before.y + slopes[index]! / 3
       const into = point.y - slopes[index + 1]! / 3
       parts.push(

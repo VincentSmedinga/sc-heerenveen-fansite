@@ -76,23 +76,46 @@ describe('lineOf', () => {
     expect(ticks[0]).toBe(max)
   })
 
-  it('puts a season in the Eerste divisie in a band under the 18, and makes the line drop into it', () => {
-    const { apart, max, textOf, ticks, values } = lineOf([
-      { now: false, row: row(7), season: '1990/91' },
-      { now: false, row: row(3, 0, 5, 'Eerste divisie'), season: '1991/92' },
-      { now: false, row: row(2, 0, 5, 'Eerste divisie'), season: '1992/93' },
-      { now: false, row: row(5), season: '1993/94' },
-    ])
+  const dipped: FinalPlace[] = [
+    { now: false, row: row(7), season: '1990/91' },
+    { now: false, row: row(3, 0, 5, 'Eerste divisie'), season: '1991/92' },
+    { now: false, row: row(2, 0, 5, 'Eerste divisie'), season: '1992/93' },
+    { now: false, row: row(5), season: '1993/94' },
+  ]
 
-    // Three places of the band, a gap of one, and the 18 places of the Eredivisie.
-    expect(max).toBe(22)
-    expect(values).toEqual([16, null, null, 18])
-    expect(apart).toEqual([null, 1, 2, null])
-    expect(ticks).toEqual([22, 18, 13, 8, 5, 1])
-    expect(ticks.map(textOf)).toEqual(['1', '5', '10', '15', '18', '3'])
+  it('ends the chart at the 18 and takes a season in the Eerste divisie under the ground, as deep as its place', () => {
+    const { apart, max, ticks, values } = lineOf(dipped)
+
+    expect(max).toBe(18)
+    expect(values).toEqual([12, null, null, 14])
+    expect(apart).toEqual([null, -3, -2, null])
+    // No guide and no number at the side under the ground.
+    expect(ticks.map((height) => max + 1 - height)).toEqual([1, 5, 10, 15, 18])
+    expect(Math.min(...ticks)).toBeGreaterThan(0)
   })
 
-  it('has no band without a season in another league', () => {
+  it('goes no deeper than three places, with the others in proportion', () => {
+    const { apart } = lineOf([
+      { now: false, row: row(12, 0, 5, 'Eerste divisie'), season: '1991/92' },
+      { now: false, row: row(4, 0, 5, 'Eerste divisie'), season: '1992/93' },
+    ])
+
+    expect(apart).toEqual([-3, -1])
+  })
+
+  it('numbers the axis from the first season after a dip at the start', () => {
+    expect(lineOf(dipped).from).toBe(3)
+  })
+
+  it('numbers the axis from the first season without a dip at the start', () => {
+    const late = [...places, ...dipped.map((place) => ({ ...place, season: `later ${place.season}` }))]
+
+    expect(lineOf(places).from).toBe(0)
+    expect(lineOf(late).from).toBe(0)
+    expect(lineOf(dipped.slice(0, 3)).from).toBe(0)
+  })
+
+  it('has nothing under the ground without a season in another league', () => {
     const { apart, max, ticks } = lineOf(places)
 
     expect(max).toBe(18)
@@ -125,8 +148,20 @@ describe('SeasonBySeasonCard with a season in the Eerste divisie', () => {
   it('names those seasons under the card and says what the dotted line is', () => {
     const html = render({ places: mixed })
 
-    expect(html).toContain('In 2023/24 en 2024/25 speelden we in de Eerste divisie.')
-    expect(html).toContain('gestippeld')
+    expect(html).toContain(
+      'In 2023/24 en 2024/25 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.',
+    )
+  })
+
+  it('draws the chart at one height, with or without such a season, and puts no number under the dip', () => {
+    const html = render({ places: mixed })
+    const numbers = [...html.matchAll(/<span[^>]*class="hf-bar-chart-number[^"]*"[^>]*>([^<]*)<\/span>/g)].map(
+      ([, text]) => text,
+    )
+
+    expect(html).toContain('--hf-bar-chart-height:7.5rem')
+    expect(render()).toContain('--hf-bar-chart-height:7.5rem')
+    expect(numbers).toEqual(['25/26'])
   })
 
   it('has no such line when every season is in the Eredivisie', () => {
