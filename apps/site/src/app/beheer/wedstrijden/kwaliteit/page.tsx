@@ -8,6 +8,7 @@ import { gapLegend, gapTableColumns } from '#src/app/beheer/gap-table'
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { unusualFormationsPath } from '#src/beheer/formations'
+import { plural } from '#src/beheer/plural'
 import { countGapsBySeason, gapColumns, readMatchGaps, seasonTablePath } from '#src/beheer/quality-table'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
@@ -19,8 +20,6 @@ import { matchesPath } from '../paths'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Kwaliteit van wedstrijden' }
-
-const plural = (count: number, one: string, many: string) => `${formatNumber(count)} ${count === 1 ? one : many}`
 
 // What we miss of each season since 1990/91, for an editor (issue 1163): one row for each
 // season, the newest first, with a column for each part of a match. A number is how many

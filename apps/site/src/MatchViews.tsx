@@ -1185,7 +1185,7 @@ export function ScoreCountsView({
               <DonutChart.Group>
                 <DonutChart labels={false} ranked slices={slices} />
                 <DonutChart
-                  centre={`${goals.for}–${goals.against}`}
+                  centre={`${formatNumber(goals.for)}–${formatNumber(goals.against)}`}
                   labels={false}
                   size="small"
                   slices={[
@@ -1197,7 +1197,7 @@ export function ScoreCountsView({
                   title="Doelsaldo"
                 />
               </DonutChart.Group>
-              <Text className="hf-visually-hidden">{`Doelpunten: ${goals.for} gemaakt, ${goals.against} tegen.`}</Text>
+              <Text className="hf-visually-hidden">{`Doelpunten: ${formatNumber(goals.for)} gemaakt, ${formatNumber(goals.against)} tegen.`}</Text>
             </>
           )}
           <DataTable.Group>

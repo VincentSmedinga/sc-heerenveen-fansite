@@ -16,6 +16,7 @@ import {
   personGapColumns,
   readPersonGaps,
 } from '#src/beheer/person-table'
+import { plural } from '#src/beheer/plural'
 import { requireRole } from '#src/beheer/require-role'
 import { usualSlotsPath } from '#src/beheer/usual-slots'
 import { getDatabase } from '#src/database'
@@ -37,8 +38,6 @@ const notices: Record<string, { text: string; title: string }> = {
   vernieuwd: { text: 'De dag van de laatste controle is vandaag.', title: 'Nog steeds niet beschikbaar.' },
   weggehaald: { text: 'Het gat staat weer in de tabel, als het er nog is.', title: 'Markering weggehaald.' },
 }
-
-const plural = (count: number, one: string, many: string) => `${formatNumber(count)} ${count === 1 ? one : many}`
 
 /**
  * What we miss of the persons in our squads, for an editor (issue 1165): one row for each

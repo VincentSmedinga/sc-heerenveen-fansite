@@ -3,12 +3,12 @@ import type { Metadata } from 'next'
 
 import { defaultKeptClub } from '@fansite/db/club-merge'
 import { Card, DataTable, Heading, Link, List, Page, Strong, Text } from '@fansite/design-system'
-import { formatNumber } from '@fansite/shared/number'
 
 import { adminAreas } from '#src/beheer/areas'
 import { clubFacts, findClubMerge } from '#src/beheer/club-merge'
 import { compact } from '#src/beheer/density'
 import { parseItemId } from '#src/beheer/items'
+import { plural } from '#src/beheer/plural'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 
@@ -22,8 +22,6 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Clubs samenvoegen' }
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
-
-const count = (n: number, one: string, more: string) => `${formatNumber(n)} ${n === 1 ? one : more}`
 
 // The page that merges two clubs that are one club (#1345), and the only place where it can be
 // done: the form of a club leads here, with the two clubs in the address (`club` and `met`) and
@@ -171,16 +169,16 @@ function movedLines({
   standings,
 }: ClubMergePlan) {
   return [
-    count(matches, 'wedstrijd', 'wedstrijden'),
+    plural(matches, 'wedstrijd', 'wedstrijden'),
     names.length === 0
       ? '0 andere namen'
-      : `${count(names.length, 'andere naam', 'andere namen')}: ${names.join(', ')}`,
+      : `${plural(names.length, 'andere naam', 'andere namen')}: ${names.join(', ')}`,
     pages.length === 0
       ? '0 titels van Wikipedia-pagina’s'
-      : `${count(pages.length, 'titel van een Wikipedia-pagina', 'titels van Wikipedia-pagina’s')}: ${pages.join(', ')}`,
-    `${count(groundsMoved, 'thuisstadion', 'thuisstadions')}${groundsLeft.length === 0 ? '' : `, en ${count(groundsLeft.length, 'stadion dat al bij de club staat of geen plaats heeft', 'stadions die al bij de club staan of geen plaats hebben')} blijft achter`}`,
-    count(itemClubs, 'kop in het nieuws', 'koppen in het nieuws'),
-    count(standings, 'regel in de eindstanden', 'regels in de eindstanden'),
-    count(leagueResults, 'uitslag in de competitie', 'uitslagen in de competitie'),
+      : `${plural(pages.length, 'titel van een Wikipedia-pagina', 'titels van Wikipedia-pagina’s')}: ${pages.join(', ')}`,
+    `${plural(groundsMoved, 'thuisstadion', 'thuisstadions')}${groundsLeft.length === 0 ? '' : `, en ${plural(groundsLeft.length, 'stadion dat al bij de club staat of geen plaats heeft', 'stadions die al bij de club staan of geen plaats hebben')} blijft achter`}`,
+    plural(itemClubs, 'kop in het nieuws', 'koppen in het nieuws'),
+    plural(standings, 'regel in de eindstanden', 'regels in de eindstanden'),
+    plural(leagueResults, 'uitslag in de competitie', 'uitslagen in de competitie'),
   ]
 }

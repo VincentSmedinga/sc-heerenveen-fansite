@@ -91,7 +91,7 @@ describe('PlayerFiguresTable', () => {
       within(screen.getByRole('row', { name: /Proefman/u }))
         .getAllByRole('cell')
         .map((cell) => cell.textContent),
-    ).toEqual(['1710', '18', '1', '1', '5', '2', '3', '0'])
+    ).toEqual(['1.710', '18', '1', '1', '5', '2', '3', '0'])
     // A player of the bench who did not come on has a row with zeros.
     expect(
       within(screen.getByRole('row', { name: /Nepper/u }))
@@ -110,7 +110,7 @@ describe('PlayerFiguresTable', () => {
       'Wouter Proefman',
     ])
     expect(container.querySelectorAll('td.hf-key')).toHaveLength(3)
-    expect([...container.querySelectorAll('td.hf-key')].map((cell) => cell.textContent)).toEqual(['905', '0', '1710'])
+    expect([...container.querySelectorAll('td.hf-key')].map((cell) => cell.textContent)).toEqual(['905', '0', '1.710'])
   })
 
   it('says under the table what the icons are, in the order of the columns, and how a yellow-red card counts', () => {
