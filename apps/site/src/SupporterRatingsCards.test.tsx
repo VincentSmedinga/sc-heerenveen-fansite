@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import { withoutIcons } from '#src/without-icons'
+
 import { yearWinnersPath } from './fans-paths'
 import { SeasonRankingCard, YearWinnerCards } from './SupporterRatingsCards'
 
@@ -158,7 +160,7 @@ describe('the short ranking on Spelers › Cijfers', () => {
     expect(html).toContain('Speler 7')
     expect(html).toMatch(/>6<\/td>/)
     expect(html).toContain('nth-child(n + 6)')
-    expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*>Toon alle 7 spelers<\/button>/)
+    expect(withoutIcons(html)).toMatch(/<button[^>]*aria-expanded="false"[^>]*>Toon alle 7 spelers<\/button>/)
     expect(html).toContain(yearWinnersPath)
     expect(html).not.toContain('<details')
   })

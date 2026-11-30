@@ -689,7 +689,7 @@ describe('the card Tegen ons (#1545)', () => {
     expect(html).toMatch(/<h2[^>]*>Tegen ons<\/h2>/)
     expect(html.indexOf('>Loopbaan bij sc Heerenveen<')).toBeLessThan(html.indexOf('>Tegen ons<'))
     expect(html).toContain('href="/wedstrijden/2000-01/2000-10-13-oefenstad"')
-    expect(html).toContain('Alle wedstrijden tegen ons')
+    expect(html).toContain('<summary>Per wedstrijd')
     expect(html.match(/<h2[^>]*>Tegen ons<\/h2>/g)).toHaveLength(1)
     expect(bar).toContain('href="#tegen-ons"')
   })

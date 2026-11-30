@@ -301,7 +301,7 @@ test.describe('the card Toeschouwers tegen <club>', () => {
     await expect(card).toContainText('Het meest: 21.022, in het seizoen')
     await expect(card.getByRole('table')).toBeHidden()
 
-    await card.getByText('Aantal per thuiswedstrijd').click()
+    await card.getByText('Per thuiswedstrijd').click()
 
     await expect(card.getByRole('table')).toBeVisible()
     await expect(card.getByRole('cell', { name: 'Niet bekend' })).toBeVisible()

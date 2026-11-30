@@ -10,9 +10,9 @@ import { figureCell } from './table-values'
 /** The columns of the figures, in order, with the points per match as the key figure. */
 const figureColumns = [
   tableColumns.played,
-  tableColumns.won,
-  tableColumns.drawn,
-  tableColumns.lost,
+  { ...tableColumns.won, more: true },
+  { ...tableColumns.drawn, more: true },
+  { ...tableColumns.lost, more: true },
   { ...tableColumns.pointsPerMatch, key: true },
 ] as const
 
@@ -61,25 +61,27 @@ export function CoachResultsCard({
       <Heading anchor id={coachResultsCard.id} level={level}>
         {coachResultsCard.name}
       </Heading>
-      <DataTable
-        caption={`De resultaten van sc Heerenveen per hoofdtrainer, de nieuwste eerst${choice === 'all' ? '' : `, in ${competitionWords(choice, competitions)}`}`}
-        // The coaches sort on the first day of their period, not on their names.
-        columns={[{ date: true, name: 'Hoofdtrainer' }, ...figureColumns]}
-        legend={legend}
-        rows={results.map((result) => ({
-          cells: [
-            result.played,
-            result.won,
-            result.drawn,
-            result.lost,
-            figureCell(Number(result.pointsPerMatch.replace(',', '.')), result.pointsPerMatch),
-          ],
-          display: <PlayerName {...splitPersonName(result.name)} />,
-          header: headerOf(result),
-          secondary: periodLineOf(result),
-          sortHeader: result.from,
-        }))}
-      />
+      <DataTable.More about={`kolommen van ${coachResultsCard.name}`}>
+        <DataTable
+          caption={`De resultaten van sc Heerenveen per hoofdtrainer, de nieuwste eerst${choice === 'all' ? '' : `, in ${competitionWords(choice, competitions)}`}`}
+          // The coaches sort on the first day of their period, not on their names.
+          columns={[{ date: true, name: 'Hoofdtrainer' }, ...figureColumns]}
+          legend={legend}
+          rows={results.map((result) => ({
+            cells: [
+              result.played,
+              result.won,
+              result.drawn,
+              result.lost,
+              figureCell(Number(result.pointsPerMatch.replace(',', '.')), result.pointsPerMatch),
+            ],
+            display: <PlayerName {...splitPersonName(result.name)} />,
+            header: headerOf(result),
+            secondary: periodLineOf(result),
+            sortHeader: result.from,
+          }))}
+        />
+      </DataTable.More>
       <BasedOnSince choice={choice} competitions={competitions} since={since} />
     </Card>
   )

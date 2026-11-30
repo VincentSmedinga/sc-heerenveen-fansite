@@ -404,9 +404,9 @@ const flowCells = (row: FlowRow) => [row.matches, row.won, row.drawn, row.lost, 
  */
 export const flowColumns = [
   tableColumns.played,
-  tableColumns.won,
-  tableColumns.drawn,
-  tableColumns.lost,
+  { ...tableColumns.won, more: true },
+  { ...tableColumns.drawn, more: true },
+  { ...tableColumns.lost, more: true },
   tableColumns.points,
 ] as const
 
@@ -573,7 +573,7 @@ export function AttendanceCard({
           {`Het meest: ${formatNumber(highest.attendance ?? 0)}, tegen ${highest.match.opponent} op ${formatTableDay(highest.match.matchDate)}`}
         </Text>
       )}
-      <Disclosure summary="Aantal per thuiswedstrijd">
+      <Disclosure summary="Per thuiswedstrijd">
         <DataTable
           caption="Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen dit seizoen"
           // The matches sort on their day, not on the words of the row.
@@ -742,28 +742,31 @@ export function MatchFlowCard({
         <Text>We hebben nog geen doelpunten met een minuut van dit seizoen. Kijk straks nog eens.</Text>
       ) : (
         <>
-          <DataTable
-            caption="Wat er gebeurt na het eerste doelpunt"
-            columns={['Eerste doelpunt', ...flowColumns]}
-            rows={[
-              { cells: flowCells(firstGoal.ours), header: 'Wij scoren eerst' },
-              { cells: flowCells(firstGoal.opponent), header: 'De tegenstander scoort eerst' },
-            ]}
-            // Two rows in their own order: no sorting.
-            sortable={false}
-          />
-          <DataTable
-            caption="Wat er gebeurt na de stand bij de rust"
-            columns={['Stand bij de rust', ...flowColumns]}
-            legend={tableLegend(flowColumns)}
-            rows={[
-              { cells: flowCells(atHalfTime.ahead), header: 'Voor' },
-              { cells: flowCells(atHalfTime.level), header: 'Gelijk' },
-              { cells: flowCells(atHalfTime.behind), header: 'Achter' },
-            ]}
-            // Three rows in their own order, from ahead to behind: no sorting.
-            sortable={false}
-          />
+          {/* One button for both tables, which share their columns and the legend. */}
+          <DataTable.More about="kolommen van Hoe de wedstrijden verlopen">
+            <DataTable
+              caption="Wat er gebeurt na het eerste doelpunt"
+              columns={['Eerste doelpunt', ...flowColumns]}
+              rows={[
+                { cells: flowCells(firstGoal.ours), header: 'Wij scoren eerst' },
+                { cells: flowCells(firstGoal.opponent), header: 'De tegenstander scoort eerst' },
+              ]}
+              // Two rows in their own order: no sorting.
+              sortable={false}
+            />
+            <DataTable
+              caption="Wat er gebeurt na de stand bij de rust"
+              columns={['Stand bij de rust', ...flowColumns]}
+              legend={tableLegend(flowColumns)}
+              rows={[
+                { cells: flowCells(atHalfTime.ahead), header: 'Voor' },
+                { cells: flowCells(atHalfTime.level), header: 'Gelijk' },
+                { cells: flowCells(atHalfTime.behind), header: 'Achter' },
+              ]}
+              // Three rows in their own order, from ahead to behind: no sorting.
+              sortable={false}
+            />
+          </DataTable.More>
           <Text>
             {wonAfterTrailing === 0
               ? 'Na een achterstand won sc Heerenveen nog geen wedstrijd.'
@@ -936,7 +939,7 @@ export function SeasonCard({
             ]}
             sortable={false}
           />
-          <Disclosure summary="Uitslag en gemiddelde per speelronde">
+          <Disclosure summary="Per speelronde">
             <DataTable
               caption="Uitslagen van sc Heerenveen per speelronde, met de punten en het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden"
               columns={['Ronde', 'Uitslag', tableColumns.points, { abbreviation: 'Gem', name: 'Gemiddelde' }]}

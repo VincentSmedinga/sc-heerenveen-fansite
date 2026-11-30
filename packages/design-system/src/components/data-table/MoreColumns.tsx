@@ -20,12 +20,19 @@ import { classNames } from '../classNames'
  * are gone for a screen reader as well, so the table reads as the table that is shown.
  */
 export const MoreColumns = ({
+  about,
   children,
   className,
   less = 'Toon minder',
   more = 'Toon meer',
   ...props
 }: Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
+  /**
+   * Words only a screen reader hears after the text of the button, that say which table it is
+   * of, such as `kolommen van Per competitie`. Give them when a page has more than one of
+   * these buttons, so their names differ.
+   */
+  about?: string
   /** The table, and the legend under it. */
   children: ReactNode
   /** The text of the button while the columns are shown. */
@@ -54,11 +61,14 @@ export const MoreColumns = ({
           appearance="soft"
           aria-expanded={open}
           className="hf-data-table-more-button"
+          // A button is of no use in the image of a card.
+          data-hf-card-share-skip=""
           onClick={() => setOpen((value) => !value)}
           size="small"
           type="button"
         >
           {open ? less : more}
+          {about === undefined ? null : <span className="hf-visually-hidden">, {about}</span>}
         </Button>
       )}
       {children}

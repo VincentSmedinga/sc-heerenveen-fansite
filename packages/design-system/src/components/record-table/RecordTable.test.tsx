@@ -107,12 +107,21 @@ describe('RecordTable', () => {
         .map((cell) => cell.className),
     ).toEqual([
       'hf-numeric',
-      'hf-numeric hf-match-win',
-      'hf-numeric hf-match-draw',
-      'hf-numeric hf-match-loss',
+      'hf-numeric hf-match-win hf-more-column',
+      'hf-numeric hf-match-draw hf-more-column',
+      'hf-numeric hf-match-loss hf-more-column',
       'hf-numeric hf-key',
       'hf-numeric',
     ])
+  })
+
+  it('marks the wins, draws and losses to wait behind the button of DataTable.More, with their words', () => {
+    const { container } = render(<RecordTable {...props} />)
+
+    expect(
+      [...container.querySelectorAll('thead th.hf-more-column')].map((header) => header.textContent?.trim()),
+    ).toEqual(['winst', 'gelijk', 'verlies'])
+    expect(container.querySelectorAll('.hf-table-legend-item.hf-more-column')).toHaveLength(3)
   })
 
   it('has no column for points, and no word for them, when the rows have none', () => {

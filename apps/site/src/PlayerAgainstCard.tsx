@@ -75,7 +75,7 @@ export function PlayerAgainstCard({
       {matches === undefined ? null : (
         <>
           <Text>{`Hij speelde ${againstSummary(matches)} tegen ons.`}</Text>
-          <Disclosure summary="Alle wedstrijden tegen ons">
+          <Disclosure summary="Per wedstrijd">
             <DataTable
               appearance="text"
               caption={`De wedstrijden van ${name} tegen sc Heerenveen, per club, de nieuwste eerst`}

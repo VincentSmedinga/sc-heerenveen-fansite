@@ -50,7 +50,10 @@ export type ButtonType = (typeof buttonTypes)[number]
 /**
  * A button. Its text says what it does ("Versturen"), also on its own. button.css gives it its
  * look; the filled button has no class of its own, the soft one has `hf-button-soft`, the
- * danger one has `hf-button-danger`, and the small size has `hf-size-small`.
+ * danger one has `hf-button-danger`, and the small size has `hf-size-small`. A button with
+ * `aria-expanded` opens and closes something on the page: it has the arrow of `Disclosure`
+ * behind its text, which points down while it is closed and up when it is open, and the class
+ * `hf-button-expands`. The arrow is decoration, so the button is still named by its text.
  */
 export const Button = ({
   appearance = 'default',
@@ -60,12 +63,22 @@ export const Button = ({
   size = 'default',
   type,
   ...props
-}: ButtonProps) => (
-  <button
-    className={classNames(appearance !== 'default' && `hf-button-${appearance}`, sizeClassName(size), className)}
-    type={type}
-    {...props}
-  >
-    {icon === undefined ? children : attachIcon(children, <Icon name={icon} />, 'before')}
-  </button>
-)
+}: ButtonProps) => {
+  const expands = props['aria-expanded'] !== undefined
+  const text = icon === undefined ? children : attachIcon(children, <Icon name={icon} />, 'before')
+
+  return (
+    <button
+      className={classNames(
+        appearance !== 'default' && `hf-button-${appearance}`,
+        sizeClassName(size),
+        expands && 'hf-button-expands',
+        className,
+      )}
+      type={type}
+      {...props}
+    >
+      {expands ? attachIcon(text, <Icon name="arrow-down" />, 'after') : text}
+    </button>
+  )
+}

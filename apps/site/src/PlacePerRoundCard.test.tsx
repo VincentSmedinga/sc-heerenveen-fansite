@@ -149,7 +149,7 @@ describe('PlacePerRoundCard', () => {
     const tables = tablesOf(disclosure)
 
     expect(disclosure).not.toContain('<details open')
-    expect(disclosure).toContain('<summary>Plek per speelronde</summary>')
+    expect(disclosure).toContain('<summary>Per speelronde</summary>')
     expect(disclosure).toContain('<div class="hf-data-table-group"><div class="hf-table-container"><table')
     expect(disclosure).not.toContain('<p')
     expect(tables.map(rounds)).toEqual([
