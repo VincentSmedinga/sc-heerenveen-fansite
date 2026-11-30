@@ -327,6 +327,8 @@ Een wedstrijd die nog `scheduled` is, heeft een pagina zodra hij een verslag hee
 Een pagina van een wedstrijd die live is, ververst zichzelf (`LiveRefresh` in `src/LiveRefresh.tsx`): elke 60 seconden vraagt hij de pagina aan onze eigen server, met `Accept: */*` en zonder cookies, en vervangt hij de delen met `data-live-region` als ze veranderd zijn.
 Die delen zijn de melding en de kaart met de uitslag (samen in `Contents`) en de cellen van Opstelling en van Verloop met Strafschoppenserie.
 `Contents` heeft geen eigen vorm, dus hij is zelf een flow (`hf-flow`) die de ruimte tussen zijn kaarten zet.
+Elke pagina van een verslag markeert die delen, ook na het einde: de verversing die het einde ziet, vervangt ze nog een keer en daarna stopt het verversen.
+Stond de focus op "Ververs nu" of op de schakelaar, dan gaat hij naar de regel "Laatst bijgewerkt om".
 Hij wacht als het tabblad verborgen is, stopt als de pagina niet meer live is en uiterlijk vier uur na de aftrap, en laat bij een mislukt verzoek de pagina staan.
 De regel met `role="status"` zegt alleen een nieuw doelpunt en het einde van de wedstrijd, uit de verborgen regel `LiveState`; zonder JavaScript is er een link "Ververs nu".
 `getPublicReports` bewaart het seizoen met een wedstrijd die live is 15 seconden, en anders 5 minuten.

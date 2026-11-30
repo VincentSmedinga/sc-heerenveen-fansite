@@ -370,17 +370,29 @@ describe('the parts of a live page of a match that a refresh replaces', () => {
     expect(`${before}${after}`).not.toContain('We vullen dit verslag nog in')
   })
 
-  it('are not there on the page of a match that was played', async () => {
-    expect(await report()).not.toContain('data-live-region')
+  it('are there on the page of a match that was played too, which has no refresh', async () => {
+    const html = await report()
+
+    expect([...html.matchAll(/data-live-region="(\w+)"/gu)].map((region) => region[1])).toEqual([
+      'header',
+      'lineup',
+      'course',
+    ])
+    expect(html).toContain('data-live="false"')
+    expect(html).not.toContain('Ververs nu')
+    expect(html).not.toContain('bijgewerkt om')
+    expect(html).not.toContain('role="status"')
   })
 
   it('leave the result as the last child of the head on a page that is not live', async () => {
     const head = cellOf(await report(), 'head')
+    const part = elementOf(head, 'div', 'data-live-region="header"')
 
     // A hidden line after the result would add a margin to the space between the cells.
-    expectInOrder(head, ['href="/wedstrijden"', 'data-live-state', '<h1'])
-    expect(head).toMatch(/<\/section><\/div>$/u)
-    expect(head).not.toContain('hf-flow')
+    expectInOrder(head, ['href="/wedstrijden"', 'data-live-state', part])
+    expect(part).not.toContain('data-live-state')
+    expect(part).toMatch(/<\/section><\/div>$/u)
+    expect(head.endsWith(`${part}</div>`)).toBe(true)
   })
 })
 
