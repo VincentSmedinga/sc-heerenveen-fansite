@@ -1903,9 +1903,8 @@ describe('the card Toeschouwers', () => {
 
     expect(html.match(/class="hf-bar-chart-slot"/g)).toHaveLength(5)
     expect(html).toContain(
-      '<p>Gemiddeld 24.015 toeschouwers per thuiswedstrijd. Het meest: 26.022, tegen Proefclub 2 op 2 augustus 2026.</p>',
+      '<p>Gemiddeld <strong>24.015</strong> toeschouwers per thuiswedstrijd. Het meest: <strong>26.022</strong>, tegen Proefclub 2 op 2 augustus 2026.</p>',
     )
-    expect(html).toContain('Het meest: 26.022, tegen Proefclub 2 op 2 augustus 2026')
     // A match without an audience has a number, 0, so only one of the five is unknown.
     expect(html).toContain('Van 1 van de 5 thuiswedstrijden kennen we het aantal toeschouwers niet.')
     expect(html).toContain('>Zonder publiek<')
@@ -2089,7 +2088,8 @@ describe('the card Scheidsrechters', () => {
     expect(headings.slice(-3)).toEqual(['2 rondom-de-wedstrijd', '3 toeschouwers', '3 scheidsrechters'])
     expect(section(html, 'scheidsrechters')).toContain('>Jan Voorbeeld<')
     expect(section(html, 'scheidsrechters')).toContain('>Karin Proefstad<')
-    expect(section(html, 'scheidsrechters')).not.toContain('de top 5')
+    // A season shows everyone, without the minimum of all seasons.
+    expect(section(html, 'scheidsrechters')).not.toContain('minstens 5 wedstrijden')
   })
 
   it('says how many of the played matches it counts', async () => {

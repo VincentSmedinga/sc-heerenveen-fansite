@@ -201,7 +201,7 @@ describe('the figures of the cards over all seasons', () => {
       <AttendanceRecordsCard competition="all" matches={all(() => ({ attendance: 20000 }))} since="2001/02" />,
     )
 
-    expect(html).toContain('Gemiddeld 20.000 toeschouwers per thuiswedstrijd, in 1.001 wedstrijden')
+    expect(html).toContain('Gemiddeld 20.000 toeschouwers per thuiswedstrijd, over 1.001 wedstrijden.')
   })
 
   it('writes the goals after the 80th minute', () => {
@@ -338,7 +338,7 @@ describe('more places that write a count', () => {
     const matches = all(() => ({ attendance: 20000 })) as unknown as AllMatch[]
     const html = textOf(<AttendanceRecordsCard competition="all" matches={matches} since="2001/02" />)
 
-    expect(html).toContain('20.000, tegen Testdorp FC')
+    expect(html).toContain('20.000 , tegen Testdorp FC')
   })
 
   it('writes the matches of which we know the goals, under the extremes', () => {
@@ -372,7 +372,7 @@ describe('more places that write a count', () => {
     )
 
     for (const html of [season, club]) {
-      expect(html).toContain('Gemiddeld 20.000 toeschouwers per thuiswedstrijd. Het meest: 20.000, ')
+      expect(html).toContain('Gemiddeld 20.000 toeschouwers per thuiswedstrijd. Het meest: 20.000 , ')
       expect(html).not.toContain('20000 toeschouwers')
     }
   })
@@ -481,13 +481,13 @@ describe('more places that write a count', () => {
     const now = new Date('2026-11-30T12:00:00Z')
 
     expect(onThisDayOf(onOneDay, now)?.intro).toContain('1.001 keer speelden we')
-    expect(onThisDayOf(onOneDay, now)?.intro).toContain('1.000 thuis en 1 uit')
+    expect(onThisDayOf(onOneDay, now)?.intro).toContain('1.000 keer thuis en één keer uit.')
     expect(
       onThisDayOf(
         many.map((match) => ({ ...match, matchDate: '2001-11-30' })),
         now,
       )?.intro,
-    ).toContain('alle 1.001 thuis')
+    ).toContain('Alle 1.001 thuis.')
   })
 
   it('writes how often we won, under a question at the start of the search', () => {

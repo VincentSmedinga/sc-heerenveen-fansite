@@ -2683,6 +2683,8 @@ Hij doet dit:
 - `dt` is Amsterdamse tijd.
   Bij `00:00` blijft `kickoff_at` leeg en is het een datum zonder tijd.
 - `note` krijgt alleen de opmerkingen van de oude redactie die een feit zijn voor een bezoeker; de rest staat in de beslissing en wordt niet gekopieerd.
+- Kende het archief van de Fansite de voornaam van een scheidsrechter niet, dan staat er "X." voor de naam.
+  De import bewaart dan alleen de achternaam, ook bij een volgende import van een rij die de "X." nog heeft.
 - Een wedstrijd waarvan de oude fansite niets vastlegde (0 – 0 bij uitslag en rust, geen doelpunten, kaarten, opstelling, scheidsrechter, toeschouwers, cijfers of opmerking bij de uitslag), krijgt `status = 'result_unknown'` en geen uitslag, geen ruststand en geen toeschouwers (#1622).
   Voor een wedstrijd in de Eredivisie of de Eerste divisie van 1990/91 tot en met 2006/07 leest de stap eerst de kruistabel van Wikipedia (`readCrossTable`): staat daar 0 – 0, dan blijft het een uitslag.
   Kan de tabel niet gelezen worden, dan blijft de wedstrijd zoals hij is.

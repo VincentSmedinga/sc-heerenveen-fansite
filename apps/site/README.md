@@ -478,6 +478,9 @@ De seizoenskiezer heeft "Alle seizoenen" als eerste keuze, en die gaat naar `/we
 Die pagina telt alle wedstrijden sinds het eerste seizoen dat we hebben (1990/91) met dezelfde kaarten, waar ze iets zeggen over alle seizoenen, in de groepen Seizoenen (Seizoen voor seizoen, Per competitie met een regel voor elke Europese beker en geen regel Europa, Europa per land, Resultaten per hoofdtrainer; een regel van Europa per land met een land linkt naar Zoeken in wedstrijden met dat land en Europa gekozen, en "Land onbekend" linkt niet), Uitslagen (Thuis en uit, Uitslagen geteld, Records), Doelpunten (Doelpunten per kwartier, De nul gehouden) en Rondom de wedstrijd (Toeschouwers, Scheidsrechters).
 De kaarten tellen de wedstrijden van `getAllMatches` (`listAllMatches` in `@fansite/db/queries`: alle wedstrijden met hun doelpunten, drie queries, vijf minuten bewaard).
 Records is Uitersten met de langste reeksen en de strafschoppen erbij (`recordsOf`), Toeschouwers noemt de drukste wedstrijden in plaats van een staaf per wedstrijd (`attendanceRecordsOf`, `src/AllSeasonsCards.tsx`), en een afbeelding van een kaart zegt "Sinds 1990/91" (`since` op `shareable` van `Card`).
+De zinnen van Toeschouwers staan in één alinea, en de aantallen toeschouwers zijn vet.
+Scheidsrechters toont daar de top 5 op punten per wedstrijd van de scheidsrechters met minstens 5 wedstrijden in de gekozen competitie (`topRefereeMinimum` in `src/referees.ts`).
+Haalt niemand de 5, dan staat er een zin in plaats van de tabel; een seizoen toont alle scheidsrechters.
 De kaarten van één seizoen, Verloop van het seizoen, Hoe de wedstrijden verlopen en Reeksen, staan er niet.
 De nul gehouden heeft daar geen lijst: één alinea zegt hoe vaak we de nul hielden en hoe vaak het 0–0 werd, met de link naar Zoeken eronder.
 In Resultaten per hoofdtrainer sorteert de kolom Hoofdtrainer op de eerste dag van de periode, de oudste eerst.
@@ -520,6 +523,7 @@ Onder de Stand en onder de Uitslagen staat op Wedstrijden een link naar "Onze pl
   Opzij staan hoogstens drie getallen, in gelijke stappen van een veelvoud van 5.000: de kleinste stap waarmee drie getallen tot het hoogste aantal reiken.
   De schaal eindigt op het bovenste getal, de eerste stap die het hoogste aantal haalt.
   Onder de grafiek staan het gemiddelde, het hoogste aantal en een tabel met elke wedstrijd; zonder getal boven 0 staat er een zin in plaats van de grafiek.
+  Het gemiddelde en het hoogste aantal staan in één alinea, met de aantallen vet.
   De bijschriften van de kaarten noemen wat meetelt: "de Eredivisie en de play-offs", of met beide "de Eredivisie, de KNVB Beker en de play-offs" (`competitionNames`).
   Een eerder seizoen werkt hetzelfde; is zijn beker niet geïmporteerd, dan telt Alles alleen de wedstrijden die er zijn.
   De cijfers van Wikipedia per speler (`player_season_stats`) kennen alleen de Eredivisie en de KNVB Beker: bij Europa hebben de kaarten die daarop rusten, zoals de kolom W bij de doelpuntenmakers, die kolom niet (`goalsPerMatchOf`).
@@ -714,6 +718,7 @@ Ze heeft acht delen:
   Anders dan op Wedstrijden heeft de kaart naast het eerste diagram een tweede, kleiner donutdiagram (`DonutChart` met `size="small"`) met de doelpunten die we maakten (groen, links) en de tegendoelpunten (rood, rechts) van dezelfde wedstrijden, met het bijschrift "Doelsaldo" erboven en in het gat de doelpunten als "45–31" (`centre`) in een kleinere letter dan het totaal van het eerste diagram.
   De twee staan naast elkaar in een `DonutChart.Group`, ook op een telefoon van 390 pixels.
   Is de kaart daar te smal voor, zoals op 320 pixels, dan staat het kleine diagram onder het eerste.
+  Met meer dan 18 uitslagen heeft de eerste ring geen waarden, en blijven de twee ook daar naast elkaar.
   Het diagram is verborgen voor een schermlezer, die direct na de diagrammen de zin hoort "Doelpunten: 45 gemaakt, 31 tegen.".
   Onder de tabellen van de uitslagen staat een tabel met de competities van de getelde wedstrijden en hun aantal (`competitionCounts`), met de meeste wedstrijden bovenaan en bij gelijk aantal in de volgorde van de site; de schakelaar bepaalt de rijen.
   Onder de kaart staat niets over het aantal wedstrijden: volledige gegevens zijn stil (zie `DataLine`).
@@ -725,7 +730,7 @@ Ze heeft acht delen:
   Passen niet alle jaren, zoals op een smalle grafiek of met grote tekst, dan valt om de andere weg, en zo nodig meer.
   Het eerste jaar blijft altijd.
   De schaal opzij is die van Cijfers.
-  Eronder staan twee zinnen, "Gemiddeld … toeschouwers per thuiswedstrijd" en "Het meest: …, in het seizoen …".
+  Eronder staat één alinea met twee zinnen, "Gemiddeld … toeschouwers per thuiswedstrijd." en "Het meest: …, in het seizoen ….", met de aantallen vet.
   Missen we een aantal, dan zegt de laatste regel van hoeveel thuiswedstrijden; zonder gat staat er niets.
   De tabel met het aantal per wedstrijd staat in een uitklapper, zoals op Cijfers; de grafiek is verborgen voor een schermlezer, die de zinnen en de tabel krijgt.
   De telling is die van Cijfers (`attendanceOf` in `src/matches.ts`, nu ook voor `PublicClubMatch`): alleen gespeelde thuiswedstrijden, een onbekend aantal is een lege plek, nul toeschouwers een stompje, en het gemiddelde en het hoogste tellen alleen aantallen boven nul.
@@ -959,6 +964,9 @@ Zonder keuze in het adres toont de pagina de filters, onder de kop "Begin met ee
 De volgorde alleen is geen keuze.
 `match-search-start.ts` kent de negen vragen (een vaste lijst) en telt bij elk verzoek uit dezelfde lijst wedstrijden het getal en de regel van elke kaart; een kaart zonder wedstrijd valt weg.
 "Op deze dag" zijn de wedstrijden van de datum van vandaag in eerdere jaren, de nieuwste eerst, met de datum in Nederland (`Europe/Amsterdam`, niet die van de server); op een datum zonder wedstrijden valt de kaart weg.
+De inleiding zegt in hele zinnen hoe vaak we die dag speelden, thuis en uit, en hoe vaak we wonnen, gelijkspeelden en verloren (`onThisDayOf`).
+Elke uitslag heeft de kleur van de uitkomst voor ons; de pagina Cijfers van alle seizoenen toont dezelfde kaart.
+Besliste een strafschoppenserie, dan staat de stand daarvan onder de uitslag, zoals "(5–4 n.s.)".
 De kaarten zijn `QuestionCard` en de kaart `OnThisDay` van het designsysteem.
 De volgorde `doelsaldo` zet de grootste winst bovenaan (doelsaldo, dan doelpunten, dan de nieuwste) in één lijst zonder seizoenskoppen.
 `match-search.ts` doet het werk op de lijst van alle gespeelde wedstrijden (`listSearchableMatches` in `@fansite/db/match-search`, vijf minuten vastgehouden door `match-search-data.ts`): het leest het adres, filtert, telt de aantallen achter elke waarde, schrijft de zin en de chips en groepeert de resultaten per seizoen.

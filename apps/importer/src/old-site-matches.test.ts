@@ -431,6 +431,17 @@ describe('referee, attendance, remark and statistics', () => {
     expect(unknown?.values).toMatchObject({ attendance: null, referee: null })
   })
 
+  it('leaves out the "X. " that stands for a first name the old fansite did not know', () => {
+    const referee = (name: string) => deriveOldSiteMatches([oldMatch({ referee: name })])[0]!.values!.referee
+
+    expect(referee('X. Proefman')).toBe('Proefman')
+    expect(referee('  X.  van Proef ')).toBe('van Proef')
+    expect(referee('X.')).toBeNull()
+    // Only the "X." in front of the name stands for an unknown first name.
+    expect(referee('A. X. Proefman')).toBe('A. X. Proefman')
+    expect(referee('Xander Proefman')).toBe('Xander Proefman')
+  })
+
   it('leaves out a referee or an attendance that the database does not take, and says so', () => {
     const [one] = deriveOldSiteMatches([oldMatch({ attendance: 150_001, referee: 'x'.repeat(101) })])
 
@@ -585,6 +596,21 @@ describe('the step matches', () => {
     expect(report.lines.join('\n')).toContain('referee, statistics updated')
     expect((await rows())[0]?.referee).toBe('Jan Wegereef')
     expect((await database.db.select().from(matchStatistics))[0]?.cornersFor).toBe(6)
+  })
+
+  it('takes the "X. " out of the name an older run stored, once', async () => {
+    const list = [oldMatch({ referee: 'X. Proefman' })]
+
+    await run(list)
+    // An older run stored the name as the file has it.
+    await database.pool.query("UPDATE matches SET referee = 'X. Proefman'")
+
+    const report = await run(list)
+
+    expect(report).toMatchObject({ changed: 1, created: 0, unchanged: 0 })
+    expect(report.lines.join('\n')).toContain('referee updated')
+    expect(await rows()).toMatchObject([{ referee: 'Proefman' }])
+    expect(await run(list)).toMatchObject({ changed: 0, unchanged: 1 })
   })
 
   /** A match of Wikipedia against NEC on a date, under a round of its own. */

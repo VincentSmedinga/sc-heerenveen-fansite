@@ -212,7 +212,10 @@ describe('the page /wedstrijden/cijfers/alle', () => {
     const html = await render()
     const card = html.slice(html.indexOf('id="toeschouwers"'))
 
-    expect(card).toContain('Het meest ooit: 30.000, bij Ouwe Bekende op 1 september 2001')
+    // One paragraph, in which each sentence ends with a full stop and each number is bold.
+    expect(card).toContain(
+      '<p>Het meest ooit: <strong>30.000</strong>, bij Ouwe Bekende op 1 september 2001. Het meest thuis: <strong>24.500</strong>, tegen Oud Resultaat op 20 september 2026. Gemiddeld <strong>24.500</strong> toeschouwers per thuiswedstrijd, over 1 wedstrijd.</p>',
+    )
     expect(card).not.toContain('hf-bar-chart')
     expect(card.slice(0, card.indexOf('</section>'))).not.toContain('schatting')
   })
@@ -336,7 +339,7 @@ describe('the card Scheidsrechters', () => {
   it('is the last card of Rondom de wedstrijd, with the top 5 and the total', async () => {
     vi.mocked(getAllMatches).mockResolvedValue([
       ...matches,
-      ...[6, 5, 4, 3, 2, 1].flatMap((count, index) => referee(`Scheids Naam${index}`, count)),
+      ...[10, 9, 8, 7, 6, 5, 4].flatMap((count, index) => referee(`Scheids Naam${index}`, count)),
     ])
 
     const html = await render()
@@ -345,7 +348,9 @@ describe('the card Scheidsrechters', () => {
     expect(headings.slice(-2)).toEqual(['3 toeschouwers', '3 scheidsrechters'])
     expect(html).toContain('>Scheids Naam4<')
     expect(html).not.toContain('>Scheids Naam5<')
-    expect(html).toContain('6 scheidsrechters, de top 5 op punten per wedstrijd.')
+    // The last one has 4 matches, one short of the minimum.
+    expect(html).not.toContain('>Scheids Naam6<')
+    expect(html).toContain('De top 5 op punten per wedstrijd van de 6 scheidsrechters met minstens 5 wedstrijden.')
   })
 })
 

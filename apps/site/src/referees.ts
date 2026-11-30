@@ -10,6 +10,9 @@ export type RefereeRow = { drawn: number; lost: number; name: string; played: nu
 /** How many places the card shows for all seasons, with every name that shares the last one. */
 export const topRefereeCount = 5
 
+/** The matches a referee needs for the top of all seasons: after one win nobody leads. */
+export const topRefereeMinimum = 5
+
 /** The points per match of a referee: 3 for a win and 1 for a draw, as the card counts them. */
 export const pointsPerMatchOf = ({ drawn, played, won }: RefereeRow) => (3 * won + drawn) / played
 
@@ -22,8 +25,9 @@ const lastName = (name: string) => name.split(/\s+/u).at(-1) ?? name
  * two referees), the one with the most points per match first (#1251), with as many the one
  * with the most matches, then by last name. `played`
  * is the number of played matches of the choice, `known` how many of them have a referee.
- * `referees` is the number of different names. With `top` only the first `top` places are in
- * `rows`, and a name that shares the last place with another stays in: five places can be six
+ * `referees` is the number of different names. With `top` only the referees with at least
+ * `topRefereeMinimum` matches count, in `referees` too, and only the first `top` places are in
+ * `rows`: a name that shares the last place with another stays in, so five places can be six
  * names.
  */
 export function refereesOf(
@@ -53,7 +57,8 @@ export function refereesOf(
     known += 1
   }
 
-  const sorted = [...tallies.values()].sort(
+  const counted = [...tallies.values()].filter((row) => top === undefined || row.played >= topRefereeMinimum)
+  const sorted = counted.sort(
     (a, b) =>
       pointsPerMatchOf(b) - pointsPerMatchOf(a) ||
       b.played - a.played ||

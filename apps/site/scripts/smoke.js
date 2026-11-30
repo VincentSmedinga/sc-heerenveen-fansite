@@ -1830,8 +1830,8 @@ await withEmptyDatabase((database) =>
     // has one, and the older meetings three), after the places and before Doelpuntenmakers.
     const crowdCard = clubHtml.slice(clubHtml.indexOf('aria-labelledby="toeschouwers"'))
     assert.match(crowdCard, /^[^]*?Toeschouwers tegen Testdorp/)
-    assert.match(crowdCard, /Gemiddeld [\d.]+ toeschouwers per thuiswedstrijd/)
-    assert.match(crowdCard, /Het meest: 22\.000, in het seizoen \d{4}\/\d{2}/)
+    assert.match(crowdCard, /Gemiddeld <strong>[\d.]+<\/strong> toeschouwers per thuiswedstrijd\./)
+    assert.match(crowdCard, /Het meest: <strong>22\.000<\/strong>, in het seizoen \d{4}\/\d{2}\./)
     assert.doesNotMatch(crowdCard, /Het aantal toeschouwers is een schatting/)
     assert.match(clubHtml, /id="toeschouwers".*id="doelpuntenmakers"/s)
     assert.match(clubHtml, /href="#toeschouwers"/)

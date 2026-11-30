@@ -2,6 +2,7 @@ import type { SearchableMatch } from '@fansite/db/match-search'
 
 import { formatNumber } from '@fansite/design-system/number'
 
+import { type MatchResult, resultOf } from './match-result'
 import {
   byGoalDifference,
   cardLinkWords,
@@ -142,9 +143,12 @@ const numberWords = [
   'twaalf',
 ]
 
-/** A number as a word up to twelve, and in digits above, as a sentence starts with it. */
+/** A number as a word up to twelve, and in digits above. */
+const countWord = (count: number) => numberWords[count] ?? formatNumber(count)
+
+/** `countWord` as a sentence starts with it. Dutch writes no accent on a capital: "Eén". */
 const wordOf = (count: number) => {
-  const word = numberWords[count] ?? formatNumber(count)
+  const word = countWord(count).replace(/^één$/u, 'eén')
 
   return `${word.slice(0, 1).toUpperCase()}${word.slice(1)}`
 }
@@ -152,7 +156,13 @@ const wordOf = (count: number) => {
 /** The card with the matches of today's date in earlier years, or undefined without matches. */
 export type OnThisDay = {
   intro: string
-  matches: { clubs: string; score: string; year: string }[]
+  matches: {
+    clubs: string
+    outcome: MatchResult
+    score: string
+    shootOut?: { first: number; second: number }
+    year: string
+  }[]
   monthHref: string
   monthLabel: string
   title: string
@@ -172,27 +182,74 @@ export function onThisDayOf(all: readonly SearchableMatch[], now: Date): OnThisD
 
   const inMonth = findMatches(all, { ...nothing, date: { month: today.month } }, undefined).length
   const home = found.filter((match) => match.home).length
-  const away = found.length - home
-  const where =
-    away === 0
-      ? found.length === 1
-        ? ', thuis'
-        : `, alle ${numberWords[found.length] ?? formatNumber(found.length)} thuis`
-      : home === 0
-        ? found.length === 1
-          ? ', uit'
-          : `, alle ${numberWords[found.length] ?? formatNumber(found.length)} uit`
-        : `, ${formatNumber(home)} thuis en ${formatNumber(away)} uit`
-
   return {
-    intro: `${wordOf(found.length)} keer speelden we op ${dateLabel(date)}${where}.`,
+    intro: [
+      `${wordOf(found.length)} keer speelden we op ${dateLabel(date)}.`,
+      venueSentence(home, found.length - home),
+      outcomeSentence(found.map(resultOf)),
+    ].join(' '),
     matches: found.map((match) => ({
       clubs: match.home ? `sc Heerenveen – ${match.opponent}` : `${match.opponent} – sc Heerenveen`,
+      outcome: resultOf(match),
       score: match.home ? `${match.goalsFor}–${match.goalsAgainst}` : `${match.goalsAgainst}–${match.goalsFor}`,
+      ...shootOutOf(match),
       year: match.matchDate.slice(0, 4),
     })),
     monthHref: searchHref({ ...nothing, date: { month: today.month } }),
     monthLabel: cardLinkWords({ count: inMonth }, `in ${months[today.month - 1]}`),
     title: `Op deze dag: ${dateLabel(date)}`,
   }
+}
+
+/** How the matches of a day went for us, without an outcome that did not happen. */
+function outcomeSentence(results: readonly MatchResult[]) {
+  const total = results.length
+  const parts = (
+    [
+      ['win', (count: string) => `wonnen er ${count}`, (all: string) => `wonnen ze ${all}`, 'wonnen'],
+      [
+        'draw',
+        (count: string) => `speelden er ${count} gelijk`,
+        (all: string) => `speelden ze ${all} gelijk`,
+        'speelden gelijk',
+      ],
+      ['loss', (count: string) => `verloren er ${count}`, (all: string) => `verloren ze ${all}`, 'verloren'],
+    ] as const
+  ).flatMap(([result, some, every, once]) => {
+    const count = results.filter((item) => item === result).length
+
+    if (count === 0) return []
+    if (count < total) return [some(countWord(count))]
+
+    return [total === 1 ? once : every(total === 2 ? 'allebei' : `alle ${countWord(total)}`)]
+  })
+  const last = parts.at(-1) ?? ''
+
+  return `We ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} en ${last}` : last}.`
+}
+
+/** The shoot-out of a match in the order of the clubs, home first, when one decided it. */
+function shootOutOf({ home, penaltiesAgainst, penaltiesFor }: SearchableMatch) {
+  if (penaltiesFor === null || penaltiesAgainst === null) return {}
+
+  return {
+    shootOut: home
+      ? { first: penaltiesFor, second: penaltiesAgainst }
+      : { first: penaltiesAgainst, second: penaltiesFor },
+  }
+}
+
+/** Where the matches of a day were played, as a sentence of its own. */
+function venueSentence(home: number, away: number) {
+  const total = home + away
+
+  if (total === 1) return `Dat was ${home === 1 ? 'thuis' : 'uit'}.`
+
+  if (home === 0 || away === 0) {
+    const where = home === 0 ? 'uit' : 'thuis'
+
+    return total === 2 ? `Beide keren ${where}.` : `Alle ${countWord(total)} ${where}.`
+  }
+
+  return `${wordOf(home)} keer thuis en ${countWord(away)} keer uit.`
 }

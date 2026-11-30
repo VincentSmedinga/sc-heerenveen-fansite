@@ -16,6 +16,9 @@ const match = (referee: null | string, goalsFor: number, goalsAgainst: number, e
     ...extra,
   }) as unknown as PublicMatch
 
+const times = (count: number, referee: string, goalsFor = 1, goalsAgainst = 0) =>
+  Array.from({ length: count }, () => match(referee, goalsFor, goalsAgainst))
+
 const matches = [
   match('Bas Nijhuis', 2, 1),
   match('Bas Nijhuis', 1, 1),
@@ -68,18 +71,35 @@ describe('refereesOf', () => {
 
   it('keeps every name that shares the last place of the top, on points per match and matches', () => {
     const many = [
-      ...Array.from({ length: 3 }, () => match('A Eerste', 1, 0)),
-      match('B Tweede', 1, 0),
-      match('B Tweede', 1, 0),
-      match('C Derde', 1, 0),
-      match('C Derde', 1, 0),
-      match('D Vierde', 1, 0),
-      match('E Vijfde', 0, 1),
+      ...times(7, 'A Eerste'),
+      ...times(6, 'B Tweede'),
+      ...times(6, 'C Derde'),
+      ...times(5, 'D Vierde'),
+      ...times(5, 'E Vijfde', 0, 1),
     ]
     const { referees, rows } = refereesOf(many, 'all', { top: 2 })
 
     expect(rows.map(({ name }) => name)).toEqual(['A Eerste', 'C Derde', 'B Tweede'])
     expect(referees).toBe(5)
+  })
+
+  it('counts for a top only the referees with at least 5 matches, in the total too', () => {
+    // One and four wins beat five losses on points, but are too few matches.
+    const few = [...times(1, 'Een Keer'), ...times(4, 'Vier Keer'), ...times(5, 'Vijf Keer', 0, 1)]
+    const top = refereesOf(few, 'all', { top: 5 })
+
+    expect(top.rows.map(({ name }) => name)).toEqual(['Vijf Keer'])
+    expect(top).toMatchObject({ known: 10, played: 10, referees: 1 })
+    // A season shows everyone.
+    expect(refereesOf(few, 'all')).toMatchObject({ referees: 3 })
+    expect(refereesOf(few, 'all').rows).toHaveLength(3)
+  })
+
+  it('counts the 5 matches in the chosen competition', () => {
+    const mixed = [...times(4, 'Vier Competitie'), match('Vier Competitie', 1, 0, { competition: 'KNVB Beker' })]
+
+    expect(refereesOf(mixed, 'all', { top: 5 }).referees).toBe(1)
+    expect(refereesOf(mixed, 'league', { top: 5 })).toMatchObject({ known: 4, referees: 0, rows: [] })
   })
 
   it('has no rows when no match has a referee', () => {

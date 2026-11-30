@@ -32,6 +32,7 @@ import {
   ShortStaff,
   signedNumber,
   StandingsTable,
+  Strong,
   tableColumns,
   tableLegend,
   Tag,
@@ -623,9 +624,16 @@ export function AttendanceCard({
         tickText={formatNumber}
       />
       <Text>
-        {`Gemiddeld ${formatNumber(average ?? 0)} toeschouwers per thuiswedstrijd.`}
-        {highest &&
-          ` Het meest: ${formatNumber(highest.attendance ?? 0)}, tegen ${highest.match.opponent} op ${formatTableDay(highest.match.matchDate)}.`}
+        {'Gemiddeld '}
+        <Strong>{formatNumber(average ?? 0)}</Strong>
+        {' toeschouwers per thuiswedstrijd.'}
+        {highest && (
+          <>
+            {' Het meest: '}
+            <Strong>{formatNumber(highest.attendance ?? 0)}</Strong>
+            {`, tegen ${highest.match.opponent} op ${formatTableDay(highest.match.matchDate)}.`}
+          </>
+        )}
       </Text>
       <Disclosure summary="Per thuiswedstrijd">
         {/* Only a table of all competitions has a column for the button. */}

@@ -4,7 +4,7 @@ import { formatNumber } from '@fansite/design-system/number'
 import { DataLine, missingData } from './DataLine'
 import { refereesCard } from './matchShortcuts'
 import { textSortName } from './player-name'
-import { pointsPerMatchOf, type RefereeRow } from './referees'
+import { pointsPerMatchOf, type RefereeRow, topRefereeCount, topRefereeMinimum } from './referees'
 import { figureCell } from './table-values'
 
 const figureColumns = [
@@ -21,10 +21,11 @@ const legend = tableLegend(figureColumns)
  * The card "Scheidsrechters" of Cijfers: a table with a row for each referee, the one with the
  * most points per match first, with the matches and how many sc Heerenveen won, drew and lost
  * under him, in the same columns as Seizoen voor seizoen, plus the points per match (P). The
- * name is text: a referee has no page of his own (a link to his matches comes with #1227). A
- * line under the table says of how many played matches we don't know the referee, and,
- * for all seasons (`top`), that the table is the top of all `referees`. Without a match that
- * has a referee there is no card (#1214).
+ * name is text: a referee has no page of his own (a link to his matches comes with #1227).
+ * One line under the table says, for all seasons (`top`), that the table is the top of the
+ * `referees` with enough matches, and of how many played matches we don't know the referee.
+ * Without a referee with enough matches a sentence says so instead of the table. Without a
+ * match that has a referee there is no card (#1214).
  */
 export function RefereesCard({
   known,
@@ -41,7 +42,7 @@ export function RefereesCard({
   rows: readonly RefereeRow[]
   top?: boolean
 }) {
-  if (rows.length === 0) {
+  if (known === 0) {
     return null
   }
 
@@ -50,28 +51,42 @@ export function RefereesCard({
       <Heading anchor id={refereesCard.id} level={level}>
         {refereesCard.name}
       </Heading>
-      <DataTable.More about={`kolommen van ${refereesCard.name}`}>
-        <DataTable
-          caption="Onder welke scheidsrechter sc Heerenveen hoeveel wedstrijden speelde, met de wedstrijden gewonnen, gelijk en verloren, en de punten per wedstrijd"
-          columns={columns}
-          legend={legend}
-          rows={rows.map((row) => ({
-            cells: [
-              row.played,
-              row.won,
-              row.drawn,
-              row.lost,
-              figureCell(pointsPerMatchOf(row), formatNumber(pointsPerMatchOf(row), 2)),
-            ],
-            header: row.name,
-            sortHeader: textSortName(row.name),
-          }))}
-        />
-      </DataTable.More>
-      {top && (
-        <Text appearance="meta">{`${formatNumber(referees)} scheidsrechters, de top 5 op punten per wedstrijd.`}</Text>
+      {rows.length === 0 ? (
+        <Text>{`Geen scheidsrechter floot minstens ${topRefereeMinimum} van deze wedstrijden.`}</Text>
+      ) : (
+        <DataTable.More about={`kolommen van ${refereesCard.name}`}>
+          <DataTable
+            caption="Onder welke scheidsrechter sc Heerenveen hoeveel wedstrijden speelde, met de wedstrijden gewonnen, gelijk en verloren, en de punten per wedstrijd"
+            columns={columns}
+            legend={legend}
+            rows={rows.map((row) => ({
+              cells: [
+                row.played,
+                row.won,
+                row.drawn,
+                row.lost,
+                figureCell(pointsPerMatchOf(row), formatNumber(pointsPerMatchOf(row), 2)),
+              ],
+              header: row.name,
+              sortHeader: textSortName(row.name),
+            }))}
+          />
+        </DataTable.More>
       )}
-      <DataLine missing={[missingData(known, played, 'de scheidsrechter')]} />
+      <DataLine
+        missing={[top && rows.length > 0 && topSentence(referees), missingData(known, played, 'de scheidsrechter')]}
+      />
     </Card>
   )
+}
+
+/** The sentence under the table of all seasons: which referees it is the top of. */
+function topSentence(referees: number) {
+  const matches = `met minstens ${topRefereeMinimum} wedstrijden`
+
+  if (referees === 1) return `De enige scheidsrechter ${matches}.`
+
+  return referees <= topRefereeCount
+    ? `De ${referees} scheidsrechters ${matches}, op punten per wedstrijd.`
+    : `De top ${topRefereeCount} op punten per wedstrijd van de ${formatNumber(referees)} scheidsrechters ${matches}.`
 }

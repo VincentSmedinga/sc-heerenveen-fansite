@@ -2533,7 +2533,8 @@
 - **Alternatieven:** de tweede kolom breder maken met een vaste maat (dan klopt de verhouding alleen bij één breedte van de kaart); het kleine diagram rechts of links uitlijnen (dan staat het nog steeds niet midden in zijn kolom).
 - **Later:** zie _De kaart "Hoe vaak welke uitslag" toont de aantallen in de tabelkoppen, de competities in een tabel en de doelpunten in een diagram_ (#697) in `site.md`: de kolom van 7rem voor het kleine diagram is hier vervangen door een kolom die bij zijn breedte past.
 - **Later:** sinds 30 november 2026 heeft het eerste diagram naast het kleine diagram waarden rond de ring (#1769).
-  Deze groep heeft nu geen kolommen meer: elk diagram heeft een kleinste breedte, en past het niet, dan staat het kleine eronder.
+  Zolang het die waarden heeft, tot en met 18 uitslagen, heeft de groep geen kolommen: elk diagram heeft een kleinste breedte, en past het niet, dan staat het kleine eronder.
+  Met meer uitslagen is de eerste ring kaal en blijven de kolommen.
   Zie _Een donut toont rond de ring alleen de waarden_.
 
 ## In een tabel is vet voor het kerngetal, niet voor onze club of een achternaam
@@ -3483,6 +3484,7 @@
   `Tile` past niet voor de vraagkaart: die heeft een kop en een beschrijving, en geen groot getal.
 - **Alternatieven:** de kaarten in `apps/site` houden; `Tile` met een getal in de beschrijving; `KeyFigures` (dat is geen link).
 - **Later:** de tekst van de vraag is in rust onderstreept, en niet alleen zolang de kaart onder de muis staat: zie _Links in de inhoud zijn onderstreept in rust en worden onder de muis altijd dikker_ (17 november 2026).
+- **Later:** zie _De uitslagen van Op deze dag hebben de kleur van de uitkomst_ (30 november 2026): de inleiding kan uit meer zinnen bestaan, en de uitslagen hebben een kleur.
 
 ## De filters zijn een lijst van rijen, en een `Disclosure` zegt wat erin gekozen is
 
@@ -5416,3 +5418,16 @@
   - Naast Doelsaldo heeft de ring met waarden minstens 12rem nodig, en Doelsaldo 5,5rem.
     Past dat niet naast elkaar, zoals op 320 pixels, dan staat Doelsaldo onder de ring.
     Anders lagen 18 waarden over elkaar en brak het doelsaldo over twee regels.
+
+## De uitslagen van Op deze dag hebben de kleur van de uitkomst
+
+- **Datum:** 30 november 2026
+- **Besluit:** de kaart kleurt elke uitslag zoals de lijsten met wedstrijden en telt in de inleiding winst, gelijkspel en verlies (#1770).
+  - **De uitkomst** geeft de site mee (`outcome` van `OnThisDay`), want de uitslag alleen zegt niet wie een strafschoppenserie won, of wie thuis speelde.
+  - **Na strafschoppen** staat de stand daarvan onder de uitslag, "(5–4 n.s.)", en een schermlezer hoort "na strafschoppen 5 tegen 4" (`shootOut`).
+    Zo zegt niet alleen de kleur wie won.
+  - **De inleiding** zijn hele zinnen, met de aantallen tot en met twaalf in woorden.
+    Wat niet voorkwam, noemt hij niet.
+- **Waarom:** de supporter ziet in een oogopslag hoe de dag ons gezind was.
+  De kleur is niet de enige aanwijzing: de uitslag en de clubs staan erbij, en de zin telt ze.
+- **Alternatieven:** alleen de zin, zonder kleur.
