@@ -1,3 +1,5 @@
+import { expect, waitFor } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
@@ -25,6 +27,10 @@ const meta = preview.meta({
       control: 'radio',
       description: 'Wat de knop doet. Verplicht.',
       options: buttonTypes,
+    },
+    widens: {
+      control: 'boolean',
+      description: 'Voor een knop die openklapt en de inhoud breder maakt: de pijl wijst opzij.',
     },
   },
   component: Button,
@@ -79,6 +85,50 @@ export const Expands = meta.story({
       <Button appearance="soft" aria-expanded type="button">
         Toon minder
       </Button>
+    </div>
+  ),
+})
+
+export const Widens = meta.story({
+  args: { appearance: 'soft', type: 'button' },
+  name: 'Knop die de inhoud breder maakt',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Wordt de inhoud breder in plaats van langer, zoals bij een tabel met meer kolommen, dan wijst de pijl opzij. Loopt de tekst van rechts naar links, dan wijst hij de andere kant op.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const turnOf = (button: HTMLElement) => {
+      const arrow = button.querySelector('.hf-icon')
+
+      return arrow === null ? '' : getComputedStyle(arrow).transform
+    }
+    const [more, less, rightMore, rightLess] = canvas.getAllByRole('button')
+
+    // A quarter turn with the clock, and one against it.
+    const left = 'matrix(0, 1, -1, 0, 0, 0)'
+    const right = 'matrix(0, -1, 1, 0, 0, 0)'
+
+    await waitFor(() => expect(turnOf(more!)).toBe(left))
+    await waitFor(() => expect(turnOf(less!)).toBe(right))
+    await waitFor(() => expect(turnOf(rightMore!)).toBe(right))
+    await waitFor(() => expect(turnOf(rightLess!)).toBe(left))
+  },
+  render: () => (
+    <div style={{ display: 'grid', gap: 'var(--hf-space-s)', justifyItems: 'start' }}>
+      {(['ltr', 'rtl'] as const).map((dir) => (
+        <div dir={dir} key={dir} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--hf-space-s)' }}>
+          <Button appearance="soft" aria-expanded={false} type="button" widens>
+            Toon meer
+          </Button>
+          <Button appearance="soft" aria-expanded type="button" widens>
+            Toon minder
+          </Button>
+        </div>
+      ))}
     </div>
   ),
 })

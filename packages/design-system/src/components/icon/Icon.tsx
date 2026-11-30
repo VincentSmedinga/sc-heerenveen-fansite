@@ -180,11 +180,12 @@ const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
       <path d="M5 13.5v-4h6v4" />
     </>
   ),
-  // A magnifying glass: a link to a search.
+  // A magnifying glass with its handle at the bottom left, behind the text of a link to a
+  // search.
   search: (
     <>
-      <circle cx="7" cy="7" r="4.5" />
-      <path d="m10.25 10.25 3.25 3.25" />
+      <circle cx="9" cy="7" r="4.5" />
+      <path d="m5.75 10.25-3.25 3.25" />
     </>
   ),
   // A speech bubble with a tail at the bottom left and two lines in it: a message.

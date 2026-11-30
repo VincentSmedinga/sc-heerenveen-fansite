@@ -16,7 +16,8 @@ import { classNames } from '../classNames'
  * it is right in a narrow column on a wide screen too. Without JavaScript every column is there
  * and so is no button: the server sends none, because a button that does nothing is worse than
  * a table that is a little too tight, and the CSS only hides columns once the script has run.
- * The button says whether the columns are shown with `aria-expanded`, and the hidden columns
+ * The button says whether the columns are shown with `aria-expanded`, its arrow points
+ * sideways (`widens`), and the hidden columns
  * are gone for a screen reader as well, so the table reads as the table that is shown.
  */
 export const MoreColumns = ({
@@ -66,6 +67,8 @@ export const MoreColumns = ({
           onClick={() => setOpen((value) => !value)}
           size="small"
           type="button"
+          // The table gets wider, not longer, so the arrow points sideways.
+          widens
         >
           {open ? less : more}
           {about === undefined ? null : <span className="hf-visually-hidden">, {about}</span>}

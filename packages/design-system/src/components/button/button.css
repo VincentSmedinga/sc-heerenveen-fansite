@@ -80,7 +80,29 @@
     transition: transform var(--hf-motion-duration-short) var(--hf-motion-ease-change);
   }
 
-  .hf-button-expands[aria-expanded='true'] .hf-icon {
+  /*
+   * A button that makes something wider (.hf-button-widens) turns the same arrow sideways, to
+   * where the content grows and shrinks: to the start of the line while it is closed and to
+   * the end while it is open. :dir() turns it round where the text runs from right to left.
+   * Only the arrow behind the text turns, not an icon in front of it.
+   */
+  .hf-button-widens .hf-icon-tail > .hf-icon {
+    transform: rotate(90deg);
+  }
+
+  .hf-button-expands[aria-expanded='true'] .hf-icon-tail > .hf-icon {
     transform: rotate(180deg);
+  }
+
+  .hf-button-widens[aria-expanded='true'] .hf-icon-tail > .hf-icon {
+    transform: rotate(-90deg);
+  }
+
+  .hf-button-widens:dir(rtl) .hf-icon-tail > .hf-icon {
+    transform: rotate(-90deg);
+  }
+
+  .hf-button-widens:dir(rtl)[aria-expanded='true'] .hf-icon-tail > .hf-icon {
+    transform: rotate(90deg);
   }
 }
