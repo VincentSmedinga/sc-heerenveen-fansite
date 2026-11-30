@@ -311,6 +311,39 @@ describe('BarChart.Trend', () => {
     expect(line).not.toMatch(/^M0\.5 [\d.]+ C/u)
   })
 
+  it('draws a stretch that is apart under the ground for values below 0, and keeps the line above it', () => {
+    const { container } = render(
+      <BarChart bars={bars} max={4}>
+        <BarChart.Trend apart={[null, -1, -2, null, null, null]} endDot={false} values={[4, null, null, 4, 3, 2]} />
+      </BarChart>,
+    )
+    const heightsOf = (selector: string) =>
+      [
+        ...container
+          .querySelector(selector)!
+          .getAttribute('d')!
+          .matchAll(/-?[\d.]+ (-?[\d.]+)/gu),
+      ].map(([, y]) => Number(y))
+
+    expect(Math.max(...heightsOf('.hf-bar-chart-trend-apart'))).toBe(150)
+    expect(Math.max(...heightsOf('.hf-bar-chart-trend-line'))).toBeLessThanOrEqual(100)
+  })
+
+  it('starts the numbers at the place asked, that first one at its stroke', () => {
+    const { container } = render(<BarChart axis={{ from: 2 }} bars={bars} max={3} />)
+    const numbers = [...container.querySelectorAll('.hf-bar-chart-number')]
+
+    expect(numbers.map((number) => number.textContent)).toEqual(['3'])
+    expect(numbers[0]!.className).toContain('hf-bar-chart-number-start')
+  })
+
+  it('centres every number without a place to start at', () => {
+    const { container } = render(<BarChart bars={bars} max={3} />)
+
+    expect(container.querySelector('.hf-bar-chart-number')).not.toBeNull()
+    expect(container.querySelector('.hf-bar-chart-number-start')).toBeNull()
+  })
+
   it('has no dotted stretch without places that are apart, and a value between gaps gets a dot', () => {
     const { container } = render(
       <BarChart bars={bars} max={3}>

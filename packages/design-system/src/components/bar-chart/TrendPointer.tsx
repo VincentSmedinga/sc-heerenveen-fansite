@@ -14,6 +14,11 @@ const overhang = 16
 export type TrendPointerProps = {
   /** One entry per place: where its point is and its text, or `null` for no point. */
   points: readonly (null | TrendPoint)[]
+  /**
+   * How far the line goes under the plot, as a share of its height, so the layer reaches that
+   * far too. Default 0.
+   */
+  under?: number
 }
 
 /**
@@ -27,7 +32,7 @@ export type TrendPointerProps = {
  * finger lifts, until a tap outside the chart or Escape. The chart is hidden from a screen
  * reader and cannot get focus, so there is nothing for the keyboard here except Escape.
  */
-export function TrendPointer({ points }: TrendPointerProps) {
+export function TrendPointer({ points, under = 0 }: TrendPointerProps) {
   const layer = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState<null | number>(null)
 
@@ -65,6 +70,7 @@ export function TrendPointer({ points }: TrendPointerProps) {
         onPointerMove={pick}
         onPointerUp={(event) => event.pointerType === 'touch' && pick(event)}
         ref={layer}
+        style={under > 0 ? ({ '--hf-bar-chart-under': under } as CSSProperties) : undefined}
       />
       {point && (
         <>

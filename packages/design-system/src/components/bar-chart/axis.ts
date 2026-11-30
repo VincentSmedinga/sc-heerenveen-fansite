@@ -11,9 +11,22 @@ export type AxisLabel = {
  * first place and every tenth are on a narrow chart. A wide chart adds every fifth place and
  * the last place, unless the last is less than three places after the one before it, where the
  * two numbers would touch.
+ *
+ * With `from` above 0 the numbers start at that place and are counted from it: every tenth
+ * after it on a narrow chart and every fifth on a wide one. That first number starts at its
+ * place and reaches further, so the number one step after it is left out: the tenth on a narrow
+ * chart and the fifth on a wide one. The last place has no number of its own then.
  */
-export function axisLabels(slots: number): AxisLabel[] {
+export function axisLabels(slots: number, from = 0): AxisLabel[] {
   const labels: AxisLabel[] = []
+
+  if (from > 0) {
+    for (let step = 0; from + step < slots; step += 5) {
+      if (step !== 5) labels.push({ narrow: step % 10 === 0 && step !== 10, slot: from + step })
+    }
+
+    return labels
+  }
 
   for (let number = 1; number <= slots; number += 1) {
     const narrow = number === 1 || number % 10 === 0

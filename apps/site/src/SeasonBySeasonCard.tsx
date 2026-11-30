@@ -19,31 +19,37 @@ const clubsInTable = 18
 const tickPlaces = [1, 5, 10, 15, 18] as const
 
 /**
+ * How many places the line goes under the ground at most. At the height of the chart that is
+ * within the row of numbers under it, above the word "Seizoen".
+ */
+const dipPlaces = 3
+
+/** A stretch under the ground that starts in one of these places meets the first number. */
+const firstPlaces = 5
+
+/**
  * The line of the chart. The chart grows upwards, and place 1 is the top, so a place is turned
- * into a height: place 1 is the highest (`max`) and place 18 the lowest of the Eredivisie. A
- * season without a row is a gap (`null`). A table with more clubs than 18 stretches the scale.
- * A season in another league than the Eredivisie goes in a band under the Eredivisie, after a
- * gap of one place, with its own places from the top: it is not read as a place in the
- * Eredivisie, and the line drops into it. Those seasons are `apart`, a dotted stretch of the
- * line, and the lowest place the band needs gets a number at the side (`below` places high).
- * `textOf` is the number at the side for a height, in the league the height is in.
+ * into a height: place 1 is the highest (`max`) and place 18 the lowest of the Eredivisie,
+ * just above the ground. A season without a row is a gap (`null`). A table with more clubs
+ * than 18 stretches the scale.
+ * A season in another league than the Eredivisie goes under the ground: it is not read as a
+ * place in the Eredivisie, and the line drops through the axis. Those seasons are `apart`, a
+ * dotted stretch of the line, as many places under the ground as their place, and at most
+ * `dipPlaces`: with a lower place than that, all of them are drawn in proportion. `from` is the
+ * first season with a number on the axis: the one after such a stretch at the start of the
+ * line, and otherwise the first.
  */
 export function lineOf(places: readonly FinalPlace[]) {
   const outside = places.map(({ row }) => (row === undefined || row.competition === 'Eredivisie' ? null : row.position))
-  const below = Math.max(0, ...outside.map((position) => position ?? 0))
-  const gap = below === 0 ? 0 : 1
-  const top = Math.max(clubsInTable, ...places.map(({ row }) => (row?.competition === 'Eredivisie' ? row.position : 0)))
-  const max = below + gap + top
-  const eredivisie = (position: number) => max + 1 - position
-  const eerste = (position: number) => below + 1 - position
+  const deepest = Math.max(dipPlaces, ...outside.map((position) => position ?? 0))
+  const line = lineOfPositions(places.map(({ row }) => (row?.competition === 'Eredivisie' ? row.position : null)))
+  const start = outside.findIndex((position) => position !== null)
+  const after = outside.findIndex((position, index) => index > start && position === null)
 
   return {
-    apart: outside.map((position) => (position === null ? null : eerste(position))),
-    below,
-    max,
-    textOf: (height: number) => String(height > below + gap ? max + 1 - height : below + 1 - height),
-    ticks: [...tickPlaces.filter((place) => place <= top).map(eredivisie), ...(below === 0 ? [] : [eerste(below)])],
-    values: places.map(({ row }) => (row?.competition === 'Eredivisie' ? eredivisie(row.position) : null)),
+    ...line,
+    apart: outside.map((position) => (position === null ? null : (-position * dipPlaces) / deepest)),
+    from: start < 0 || start >= firstPlaces || after < 0 ? 0 : after,
   }
 }
 
@@ -84,8 +90,8 @@ const legend = tableLegend([...figureColumns.slice(0, 3), { ...tableColumns.goal
  * button shows the rest; without JavaScript every season is there. A season is a link to its
  * matches. The season going on is marked "nu". The place is that of the league we played in
  * whatever the choice: the Eredivisie, and for a season in the Eerste divisie the table says
- * so ("3 (Eerste divisie)"), the chart shows it as a dotted stretch of the line in a band
- * under the 18, and a line under the table names those seasons. We know the place from the
+ * so ("3 (Eerste divisie)"), the chart shows it as a dotted stretch of the line under the
+ * axis, and a line under the table names those seasons. We know the place from the
  * first season with a table (`places`); a season without one has a dash and "geen stand" for a
  * screen reader, and without any table a line says that we don't know the place yet. The
  * figures follow the choice of
@@ -134,7 +140,7 @@ export function SeasonBySeasonCard({
   }
   const caption = (what: string) =>
     `${what} van sc Heerenveen: de plek in de competitie waarin we speelden, de wedstrijden gewonnen, gelijk en verloren en de doelpunten voor en tegen${choice === 'all' ? '' : `, in ${competitionWords(choice, competitions)}`}`
-  const { apart, below, max, textOf, ticks, values } = lineOf(places)
+  const { apart, from, max, ticks, values } = lineOf(places)
   const elsewhere = places.flatMap(({ row, season }) =>
     row === undefined || row.competition === 'Eredivisie' ? [] : [{ competition: row.competition, season }],
   )
@@ -154,13 +160,13 @@ export function SeasonBySeasonCard({
       </Heading>
       {first === undefined ? null : (
         <BarChart
-          axis={{ labelOf: (slot) => shortSeason(places[slot]?.season ?? ''), title: 'Seizoen' }}
+          axis={{ from, labelOf: (slot) => shortSeason(places[slot]?.season ?? ''), title: 'Seizoen' }}
           bars={places.map(() => null)}
           max={max}
-          // The band of the Eerste divisie under the Eredivisie needs more height.
-          style={below === 0 ? {} : ({ '--hf-bar-chart-height': '9rem' } as CSSProperties)}
+          // A line through 18 places needs more height than a chart of bars.
+          style={{ '--hf-bar-chart-height': '7.5rem' } as CSSProperties}
           ticks={ticks}
-          tickText={textOf}
+          tickText={(height) => String(max + 1 - height)}
         >
           <BarChart.Trend apart={apart} labels={labels} values={values} />
         </BarChart>
@@ -183,7 +189,7 @@ export function SeasonBySeasonCard({
       ))}
       {elsewhere.length === 0 ? null : (
         <Text appearance="meta">
-          {`In ${seasonsText(elsewhere.map(({ season }) => season))} speelden we in de ${[...new Set(elsewhere.map(({ competition }) => competition))].join(' en de ')}. In de grafiek loopt de lijn dan gestippeld onder de 18, waar de plekken van die competitie staan.`}
+          {`In ${seasonsText(elsewhere.map(({ season }) => season))} speelden we in de ${[...new Set(elsewhere.map(({ competition }) => competition))].join(' en de ')}. In de grafiek zakt de lijn dan gestippeld onder de as.`}
         </Text>
       )}
       {first === undefined ? <Text appearance="meta">De plek kennen we nog niet.</Text> : null}

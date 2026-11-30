@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 
-/** A place to point at: how far along and how high it is (0 to 100), and its text. */
+/**
+ * A place to point at: how far along it is (0 to 100), how high (0 on the ground to 100 at the
+ * top, below 0 under the ground), and its text.
+ */
 export type TrendPoint = { across: number; at: number; label: ReactNode }
 
 /**

@@ -65,6 +65,11 @@ describe('monotonePath', () => {
     ])
   })
 
+  it('goes under the ground for a value below 0 only when asked', () => {
+    expect(monotonePath([1, -1, 1], 4, 'straight')).toBe('M0.5 75 L1.5 100 L2.5 75')
+    expect(monotonePath([1, -1, 1], 4, 'straight', { underGround: true })).toBe('M0.5 75 L1.5 125 L2.5 75')
+  })
+
   it('draws straight stretches when asked', () => {
     expect(monotonePath([0, 1.5, 3], 3, 'straight')).toBe('M0.5 100 L1.5 50 L2.5 0')
   })

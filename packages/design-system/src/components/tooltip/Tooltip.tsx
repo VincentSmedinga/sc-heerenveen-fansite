@@ -14,7 +14,10 @@ import { classNames } from '../classNames'
 import { placeTooltip, type TooltipPlacement } from './placement'
 
 export type TooltipProps = Omit<ComponentPropsWithoutRef<'div'>, 'aria-hidden' | 'children' | 'style'> & {
-  /** How far up the place is, from 0 (the bottom of the parent) to 100 (the top). */
+  /**
+   * How far up the place is, from 0 (the bottom of the parent) to 100 (the top). A place under
+   * the parent is below 0: the tooltip then stays inside the parent.
+   */
   bottom: number
   /** The text of the tooltip. It is short: a value, say. A part can be a `Strong`. */
   children: ReactNode
