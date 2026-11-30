@@ -5154,5 +5154,17 @@
   De regel voor de schermlezer zegt dan "van oud naar nieuw" of "van nieuw naar oud", en de eerste klik zet de oudste bovenaan.
   De datum zelf geeft de pagina mee, als `sortValue` van de cel of als `sortHeader` van de eerste kolom.
   De kolom Hoofdtrainer sorteert zo op de eerste dag van de periode, niet op de naam.
+  Ook een sorteerbare kolom met seizoenen zegt het zo.
 - **Waarom:** "van A tot Z" klopt niet voor een datum, en de component kan aan de waarde niet zien of die een datum is.
 - **Alternatieven:** de datum herkennen aan de vorm van de waarde (gokken, en de eerste kolom toont vaak iets anders dan waarop ze sorteert); de woorden per kolom meegeven (elke pagina schrijft ze dan opnieuw).
+
+## Een kop in `DataTable.Group` loopt over de verborgen kolom, en breekt pas af als het niet past
+
+- **Datum:** 30 november 2026
+- **Besluit:** staat naast de eerste kolom van een tabel in `DataTable.Group` een verborgen kop, dan mag de zichtbare tekst van de eerste kop er hoogstens 3 rem overheen lopen (#1762).
+  De kolommen blijven zo breed als hun cellen.
+  Past de tekst dan nog niet, dan breekt hij af.
+- **Waarom:** de koppen van _Uitslagen geteld_ ("Verlies 414×") braken op een telefoon af, want de kolom met de uitslagen is smaller dan de kop.
+  Zo staan ze van 320 tot 1300 pixels op één regel, en blijven drie tabellen naast elkaar staan.
+  Met meer ruimte tussen de letters (WCAG 1.4.12) breekt de kop af en valt hij niet over de tabel ernaast.
+- **Alternatieven:** de kop nooit laten afbreken (met meer letterruimte valt hij bij 362 tot 378 pixels over de buurtabel en schuift de pagina opzij); bredere kolommen (dan passen er op een telefoon maar twee naast elkaar); de kop over beide kolommen met `colSpan` (dan vervalt de kop "Keer" voor de schermlezer, en bij 390 pixels breekt de tekst nog af); kleinere letters in deze koppen.

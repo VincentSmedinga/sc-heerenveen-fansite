@@ -122,6 +122,18 @@ describe('the page /tegenstanders', () => {
     expect(html).toContain('Alleen wedstrijden in de Eredivisie tellen, thuis en uit samen.')
   })
 
+  it('names the league after the competitions with a played match, in the captions and the lines', async () => {
+    vi.mocked(getClubRecords).mockResolvedValue([...leagueRecords, ...tenRecords])
+    vi.mocked(getPlayedCompetitions).mockResolvedValue(['Eredivisie', 'Eerste divisie', 'KNVB Beker'])
+
+    const html = await render({ competitie: 'eredivisie' })
+
+    expect(html).toContain('met onze uitslagen tegen elk in de competitie</caption>')
+    expect(html).toContain('van hoog naar laag, in de competitie</caption>')
+    expect(html).toContain('>Alleen de competitie, sinds 2022/23')
+    expect(html).not.toContain('Alleen de Eredivisie,')
+  })
+
   it('has no card Laatste overwinning without places', async () => {
     expect(await render()).not.toContain('laatste-overwinning')
   })

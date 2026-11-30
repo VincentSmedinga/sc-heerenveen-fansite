@@ -355,7 +355,7 @@ export function ClubPlacesCard({ name, places }: { name: string; places: readonl
       </Heading>
       <DataTable
         caption={`De plek in de competitie waarin ${name} en sc Heerenveen eindigden, per seizoen`}
-        columns={['Seizoen', 'Onze plek', 'Hun plek']}
+        columns={[{ date: true, name: 'Seizoen' }, 'Onze plek', 'Hun plek']}
         rows={places.map(({ competition, ours, season, theirs }) => ({
           cells: [
             figureCell(ours, placeInLeague(ours, competition)),
@@ -368,8 +368,8 @@ export function ClubPlacesCard({ name, places }: { name: string; places: readonl
         <EredivisieOnly />
       ) : (
         <Text appearance="meta">
-          De plekken zijn die in de Eredivisie, tenzij de competitie erbij staat. Ze volgen niet de keuze tussen alle
-          wedstrijden en de Eredivisie.
+          De plekken zijn die in de Eredivisie, tenzij de competitie erbij staat. Ze volgen niet de keuze van de
+          competitie.
         </Text>
       )}
     </Card>

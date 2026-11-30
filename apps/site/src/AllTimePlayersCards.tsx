@@ -139,7 +139,7 @@ export function ClubTopScorersCard({
         <DataTable
           appearance="text"
           caption={`De clubtopscorer per seizoen van sc Heerenveen, in ${wordsOf(competition, matches)}, met zijn doelpunten`}
-          columns={['Seizoen', 'Speler', tableColumns.goals]}
+          columns={[{ date: true, name: 'Seizoen' }, 'Speler', tableColumns.goals]}
           rows={seasons.map(({ goals, incomplete, players, season }) => ({
             cells: [
               {

@@ -702,6 +702,28 @@ describe('ClubPlacesCard', () => {
     { competition: 'Eredivisie' as const, ours: 4, season: '2022/23', theirs: 11 },
   ]
 
+  it('says the places don’t follow the choice of competition, when one is not in the Eredivisie', () => {
+    render(
+      <ClubPlacesCard
+        name="Testclub"
+        places={[...places, { competition: 'Eerste divisie', ours: 2, season: '1992/93', theirs: 5 }]}
+      />,
+    )
+
+    expect(document.body.textContent).toContain(
+      'tenzij de competitie erbij staat. Ze volgen niet de keuze van de competitie.',
+    )
+    expect(document.body.textContent).not.toContain('wedstrijden en de Eredivisie')
+  })
+
+  it('sorts the seasons as dates: the oldest first, and says so', () => {
+    render(<ClubPlacesCard name="Testclub" places={places} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Seizoen' }))
+
+    expect(names()).toEqual(['2022/23', '2025/26'])
+    expect(screen.getByRole('status').textContent).toBe('Gesorteerd op Seizoen, van oud naar nieuw')
+  })
+
   it('names the club in the heading and the caption, and says it counts the Eredivisie alone', () => {
     render(<ClubPlacesCard name="Testclub" places={places} />)
 

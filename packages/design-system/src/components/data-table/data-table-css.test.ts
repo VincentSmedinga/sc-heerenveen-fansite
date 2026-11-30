@@ -68,10 +68,15 @@ describe('data-table.css', () => {
     expect(css).not.toMatch(/@media \((?:min|max)-width/u)
   })
 
-  it('keeps a header beside a hidden one on one line, without widening its column', () => {
-    expect(css).toMatch(
-      /thead th:first-child:has\(\+ th > \.hf-visually-hidden:only-child\) > \[aria-hidden='true'\] \{\s*display: inline-block;\s*inline-size: 0;\s*white-space: nowrap;/u,
-    )
+  it('lets a header beside a hidden one run over it by 3rem, and wrap when that is not enough', () => {
+    const rule =
+      /thead th:first-child:has\(\+ th > \.hf-visually-hidden:only-child\) > \[aria-hidden='true'\] \{([^}]*)\}/u.exec(
+        css,
+      )?.[1]
+
+    expect(rule).toMatch(/display: block;\s*margin-inline-end: -3rem;/u)
+    // It may not be forced onto one line: then it lies over the table beside it.
+    expect(rule).not.toContain('nowrap')
   })
 
   it('draws a sign in red text on a red fill', () => {
