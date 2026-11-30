@@ -326,19 +326,26 @@ const pairGoals: DonutChartSlice[] = [
   { label: 'Gemaakt', tone: 'positive', value: 45 },
 ]
 
-const pair = (maxInlineSize: string) => () => (
-  <Card style={{ maxInlineSize }} surface="warm">
-    <Heading level={2}>Uitslagen geteld</Heading>
-    <DonutChart.Group>
-      <DonutChart labels={false} ranked slices={pairScores} />
-      <DonutChart centre="45–31" labels={false} size="small" slices={pairGoals} title="Doelsaldo" />
-    </DonutChart.Group>
-  </Card>
-)
+const pair =
+  (maxInlineSize: string, slices: readonly DonutChartSlice[] = pairScores) =>
+  () => (
+    <Card style={{ maxInlineSize }} surface="warm">
+      <Heading level={2}>Uitslagen geteld</Heading>
+      <DonutChart.Group>
+        <DonutChart ranked slices={slices} />
+        <DonutChart centre="45–31" labels={false} size="small" slices={pairGoals} title="Doelsaldo" />
+      </DonutChart.Group>
+    </Card>
+  )
 
 export const SmallNextToLarge = meta.story({
   name: 'Een klein diagram naast een groter, elk midden in zijn eigen kolom',
   render: pair('24rem'),
+})
+
+export const SmallNextToEighteen = meta.story({
+  name: 'Naast een klein diagram staan ook achttien waarden; op de smalste telefoon staat het eronder',
+  render: () => pair('22.5rem', countedScores(18))(),
 })
 
 const scaledCard = (positive: number[], negative: number[], maxInlineSize: string) => () => (

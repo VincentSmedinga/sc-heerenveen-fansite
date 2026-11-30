@@ -2200,6 +2200,8 @@
   Eén functie voor de sterkte houdt het vlakje en de plak gelijk, ook als de regel voor de sterkte verandert.
 - **Alternatieven:** drie plakken (winst, gelijk, verlies) met tekst rond de ring; alleen de grote plakken benoemen (een verborgen regel over wat er een naam krijgt); een eigen tabelonderdeel voor de uitslagen in plaats van `marker` en `note` op `DataTable` (een tweede tabel met dezelfde opmaak); één tabel met alle uitslagen onder elkaar (de eerste versie van deze pull request, tot de projecteigenaar drie tabellen naast elkaar vroeg); de groepen van één kleur een stukje uit de ring trekken (de ring wordt er onrustig van, dus de projecteigenaar liet het weer weg).
 - **Later:** sinds 30 november 2026 staan bij Uitslagen geteld alleen zoveel tabellen naast elkaar als passen (#1777); zie _Bij Uitslagen geteld staan alleen zoveel tabellen naast elkaar als op één regel passen_.
+- **Later:** sinds 30 november 2026 staan de aantallen rond de ring, tot en met 18 uitslagen (#1769).
+  Zie _Een donut toont rond de ring alleen de waarden_.
 
 ## De baan van de schakelaar is een doorzichtige tint
 
@@ -2530,6 +2532,9 @@
   Een diagram met tekst rond de ring (hoogstens 20rem breed) naast een klein diagram krijgt een kolom die bij het diagram zonder tekst past.
 - **Alternatieven:** de tweede kolom breder maken met een vaste maat (dan klopt de verhouding alleen bij één breedte van de kaart); het kleine diagram rechts of links uitlijnen (dan staat het nog steeds niet midden in zijn kolom).
 - **Later:** zie _De kaart "Hoe vaak welke uitslag" toont de aantallen in de tabelkoppen, de competities in een tabel en de doelpunten in een diagram_ (#697) in `site.md`: de kolom van 7rem voor het kleine diagram is hier vervangen door een kolom die bij zijn breedte past.
+- **Later:** sinds 30 november 2026 heeft het eerste diagram naast het kleine diagram waarden rond de ring (#1769).
+  Deze groep heeft nu geen kolommen meer: elk diagram heeft een kleinste breedte, en past het niet, dan staat het kleine eronder.
+  Zie _Een donut toont rond de ring alleen de waarden_.
 
 ## In een tabel is vet voor het kerngetal, niet voor onze club of een achternaam
 
@@ -5408,3 +5413,6 @@
   - De tekening is nu een vierkant, met minder ruimte rond de ring.
     Het gat is daardoor groot genoeg voor een totaal van vier cijfers, ook op een telefoon.
   - De waarden staan minstens 24 graden uit elkaar, en bij veel plakken iets minder dan een gelijk deel van de ring.
+  - Naast Doelsaldo heeft de ring met waarden minstens 12rem nodig, en Doelsaldo 5,5rem.
+    Past dat niet naast elkaar, zoals op 320 pixels, dan staat Doelsaldo onder de ring.
+    Anders lagen 18 waarden over elkaar en brak het doelsaldo over twee regels.

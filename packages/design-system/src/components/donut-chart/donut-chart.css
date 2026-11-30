@@ -20,9 +20,10 @@
   }
 
   /*
-   * A group with a small chart is a ring without labels next to the small one. Each gets the
-   * part of the width that its ring is wide at most, so the columns relate as the rings, and
-   * each ring sits in the middle of its column. They stay side by side, also on a phone.
+   * A group with a small chart is a larger ring next to the small one. Each gets the part of
+   * the width that its chart is wide at most, so the columns relate as the charts, and each
+   * ring sits in the middle of its column. They stay side by side, also on a phone. A larger
+   * ring with values round it has a rule of its own, further down.
    */
   .hf-donut-chart-group:has(.hf-donut-chart-small) {
     align-items: center;
@@ -118,6 +119,25 @@
     grid-row: 2;
     inline-size: calc(var(--hf-donut-scale, 1) * 100%);
     place-self: center;
+  }
+
+  /*
+   * A larger ring with its values round it needs more width: at least 12rem, so that 18 values
+   * don't lie over each other, and the small chart needs 5.5rem, so that its goals stay on one
+   * line. Where both don't fit, as on the smallest phones, the small chart stands under the
+   * ring.
+   */
+  .hf-donut-chart-group:has(.hf-donut-chart-small):has(> .hf-donut-chart:not(.hf-donut-chart-bare)) {
+    display: flex;
+    flex-wrap: wrap;
+
+    > .hf-donut-chart {
+      flex: 15 1 12rem;
+    }
+
+    > .hf-donut-chart-small {
+      flex: 7 1 5.5rem;
+    }
   }
 
   .hf-donut-chart-drawing {

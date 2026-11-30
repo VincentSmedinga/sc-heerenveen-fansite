@@ -44,7 +44,7 @@ describe('donut-chart.css', () => {
     expect(declarationsOf('.hf-donut-chart-small')).toMatch(
       /max-inline-size: calc\(var\(--hf-donut-small-size, 7\) \* 1rem\)/u,
     )
-    // The title and the names take size, colour and weight from the Meta style.
+    // The title and the values take size, colour and weight from the Meta style.
     expect(declarationsOf('.hf-donut-chart-small .hf-donut-chart-title')).not.toMatch(/color|font-size|font-weight/u)
     expect(declarationsOf('.hf-donut-chart-small .hf-donut-chart-total')).toMatch(
       /font-size: var\(--hf-body-font-size\);\s*font-weight: var\(--hf-name-font-weight\)/u,
@@ -77,6 +77,12 @@ describe('donut-chart.css', () => {
     expect(pair).not.toMatch(/\d+rem/u)
     // Each chart takes the margins on both sides, so it is in the middle of its column.
     expect(declarationsOf('.hf-donut-chart')).toMatch(/margin-inline: auto/u)
+  })
+
+  it('puts the small chart beside a ring with values only where both have the width they need', () => {
+    expect(css).toMatch(
+      /:has\(> \.hf-donut-chart:not\(\.hf-donut-chart-bare\)\) \{\s*display: flex;\s*flex-wrap: wrap;\s*> \.hf-donut-chart \{\s*flex: 15 1 12rem;\s*\}\s*> \.hf-donut-chart-small \{\s*flex: 7 1 5\.5rem;\s*\}/u,
+    )
   })
 
   it('has no animation or transition, so nothing moves', () => {
