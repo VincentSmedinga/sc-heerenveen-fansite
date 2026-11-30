@@ -65,12 +65,14 @@ export const skippable = [
 
 /**
  * What can change a story or the way it is tested. A name ending in a slash is a folder,
- * anything else a file. The design system is where the stories are. The lockfile and the
+ * anything else a file. The design system is where the stories are, and it uses the helpers of
+ * `packages/shared`, such as the one that writes a number. The lockfile and the
  * workspace file change the versions of Storybook, Vitest, axe and the browser driver, and the
  * workflow holds the step itself.
  */
 export const storiesRules = [
   'packages/design-system/',
+  'packages/shared/',
   'pnpm-lock.yaml',
   'pnpm-workspace.yaml',
   '.github/workflows/ci.yml',

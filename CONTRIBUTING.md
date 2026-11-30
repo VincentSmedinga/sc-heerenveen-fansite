@@ -138,7 +138,7 @@ Hernoem je een job, dan hoeft alleen de naam van de laatste te blijven kloppen m
 CI slaat de rooktest en `pnpm test:a11y` over bij een pull request die alleen `docs/`, `.claude/`, `AGENTS.md`, `CONTRIBUTING.md`, `README.md`, `apps/importer/` of `apps/design-system-mcp/` wijzigt.
 Die controles raken zulke wijzigingen niet, en ze zijn het grootste deel van de machinetijd van een run.
 Lint, typecheck, `pnpm test`, de build en de controle van de titel draaien bij een pull request altijd.
-`pnpm test:stories` draait alleen bij een wijziging die een story kan raken: in `packages/design-system/`, in het lockfile, in `pnpm-workspace.yaml` of in de workflow zelf.
+`pnpm test:stories` draait alleen bij een wijziging die een story kan raken: in `packages/design-system/`, in `packages/shared/`, in het lockfile, in `pnpm-workspace.yaml` of in de workflow zelf.
 Een handmatige run en het label draaien hem ook.
 De controles van de site draaien ook in deze gevallen:
 

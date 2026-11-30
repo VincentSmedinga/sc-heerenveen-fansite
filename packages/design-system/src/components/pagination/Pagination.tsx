@@ -1,5 +1,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
+import { formatNumber } from '@fansite/shared/number'
+
 import { classNames } from '../classNames'
 import { Link } from '../link/Link'
 import { type Size, sizeClassName } from '../size'
@@ -49,7 +51,7 @@ export const Pagination = ({
         </Link>
       )}
       <span className="hf-meta hf-pagination-status">
-        Pagina {current} van {total}
+        Pagina {formatNumber(current)} van {formatNumber(total)}
       </span>
       {nextHref === undefined ? null : (
         <Link className="hf-pagination-link hf-pagination-next" href={nextHref} icon="arrow-right" rel="next">

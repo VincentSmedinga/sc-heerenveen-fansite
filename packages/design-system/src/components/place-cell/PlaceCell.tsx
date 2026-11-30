@@ -1,5 +1,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
+import { formatNumber } from '@fansite/shared/number'
+
 import { classNames } from '../classNames'
 
 export type PlaceCellProps = Omit<ComponentPropsWithoutRef<'td'>, 'children'> & {
@@ -38,10 +40,10 @@ export const PlaceCell = ({ className, position, shared = false, ...props }: Pla
     {shared ? (
       <>
         <span aria-hidden="true">⋮</span>
-        <span className="hf-visually-hidden">gedeeld {position}</span>
+        <span className="hf-visually-hidden">gedeeld {formatNumber(position)}</span>
       </>
     ) : (
-      position
+      formatNumber(position)
     )}
   </td>
 )

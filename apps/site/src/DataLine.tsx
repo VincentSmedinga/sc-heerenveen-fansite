@@ -1,6 +1,5 @@
 import { Text } from '@fansite/design-system'
-
-const numberFormat = new Intl.NumberFormat('nl-NL')
+import { formatNumber } from '@fansite/shared/number'
 
 /**
  * What limits the data of a card, as one short line at the end of the card, after the content
@@ -20,6 +19,4 @@ export function DataLine({ limits }: { limits: readonly (false | null | string |
 
 /** The limit of a card that counts `known` of the `played` matches, or nothing for all. */
 export const incompleteMatches = (known: number, played: number) =>
-  known === played
-    ? undefined
-    : `${numberFormat.format(known)} van de ${numberFormat.format(played)} gespeelde wedstrijden`
+  known === played ? undefined : `${formatNumber(known)} van de ${formatNumber(played)} gespeelde wedstrijden`

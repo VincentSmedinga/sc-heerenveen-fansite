@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { Card, DataTable, Heading, Link, List, Page, Text } from '@fansite/design-system'
+import { formatPercent } from '@fansite/shared/number'
 
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
@@ -51,8 +52,6 @@ const originNames = {
   sociaal: 'Sociale media',
   zoekmachine: 'Een zoekmachine',
 } as const
-
-const percentFormat = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 0, style: 'percent' })
 
 /** A day as `2026-10-26`, written for a reader: `ma 26 okt`. */
 const formatDay = (day: string) => dayFormat.format(new Date(`${day}T12:00:00Z`))
@@ -165,7 +164,7 @@ export default async function VisitPage() {
                 caption={`Bezoekers per browser, besturingssysteem en apparaat, de laatste ${days} dagen, met het aandeel van alle bezoekers`}
                 columns={['Browser, systeem, apparaat', 'Bezoekers', 'Aandeel']}
                 rows={browsers.map((row) => ({
-                  cells: [row.visitors, { sortValue: row.share, text: percentFormat.format(row.share) }],
+                  cells: [row.visitors, { sortValue: row.share, text: formatPercent(row.share) }],
                   header: `${row.browser}, ${row.os}, ${row.device}`,
                 }))}
               />

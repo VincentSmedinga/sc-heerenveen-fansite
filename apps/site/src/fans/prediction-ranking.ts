@@ -1,6 +1,7 @@
 import type { Database } from '@fansite/db/client'
 
 import { clubs, matches, predictions, supporters } from '@fansite/db/schema'
+import { formatNumber } from '@fansite/shared/number'
 import { and, desc, eq, sql } from 'drizzle-orm'
 
 import { cacheForKey } from '#src/cache'
@@ -260,7 +261,7 @@ export const rowOf = (ranking: Ranking, supporterId: number | undefined) =>
   supporterId === undefined ? undefined : ranking.rows.find((row) => row.supporterId === supporterId)
 
 /** A place in words: "9e". */
-export const placeText = (place: number) => `${place}e`
+export const placeText = (place: number) => `${formatNumber(place)}e`
 
 /**
  * A place as a key figure of the card with the points: "9e" with the note "van 54 bij deze
@@ -271,6 +272,6 @@ export function placeFigure(ranking: Ranking, supporterId: number, where: string
   const row = rowOf(ranking, supporterId)
 
   return row === undefined
-    ? { figure: '–', label: 'plek', note: `niet in de stand, ${ranking.counted} doen mee ${where}` }
-    : { figure: placeText(row.place), label: 'plek', note: `van ${ranking.counted} ${where}` }
+    ? { figure: '–', label: 'plek', note: `niet in de stand, ${formatNumber(ranking.counted)} doen mee ${where}` }
+    : { figure: placeText(row.place), label: 'plek', note: `van ${formatNumber(ranking.counted)} ${where}` }
 }

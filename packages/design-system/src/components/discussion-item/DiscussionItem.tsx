@@ -1,5 +1,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
+import { formatNumber } from '@fansite/shared/number'
+
 import { classNames } from '../classNames'
 import { Link } from '../link/Link'
 import { Text } from '../text/Text'
@@ -29,8 +31,6 @@ export type DiscussionItemProps = Omit<ComponentPropsWithoutRef<'div'>, 'childre
   /** The title of the discussion, as the forum has it. */
   title: string
 }
-
-const countFormat = new Intl.NumberFormat('nl-NL')
 
 // Between the parts of the line. The dot is only for the eye and is hidden from a screen
 // reader. The spaces stay outside the hidden span, so the parts don't run together in the
@@ -64,7 +64,7 @@ export const DiscussionItem = ({
       {title}
     </Link>
     <Text appearance="meta" className="hf-discussion-item-meta">
-      <span>{replies === 1 ? '1 reactie' : `${countFormat.format(replies)} reacties`}</span>
+      <span>{replies === 1 ? '1 reactie' : `${formatNumber(replies)} reacties`}</span>
       {separator}
       <span>laatst{lastPostedBy ? ` ${lastPostedBy}` : ''}</span>
       {lastPostedBy ? separator : ' '}

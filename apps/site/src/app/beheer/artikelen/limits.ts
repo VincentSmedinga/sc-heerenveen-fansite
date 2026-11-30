@@ -1,4 +1,5 @@
 import { articleLimits } from '@fansite/db/schema'
+import { formatNumber } from '@fansite/shared/number'
 
 import { bodyMaxLength } from '#src/beheer/article-form'
 
@@ -8,7 +9,7 @@ import { bodyMaxLength } from '#src/beheer/article-form'
  */
 export const formLimits = {
   author: articleLimits.author,
-  body: new Intl.NumberFormat('nl-NL').format(bodyMaxLength),
+  body: formatNumber(bodyMaxLength),
   intro: articleLimits.intro,
   title: articleLimits.title,
 }

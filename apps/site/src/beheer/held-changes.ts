@@ -3,6 +3,7 @@ import type { Match, MatchGoal } from '@fansite/db/schema'
 import { decodeProposal } from '@fansite/db/match-changes'
 import { takenOverAt } from '@fansite/db/match-conflicts'
 import { describeEntryGoals, describeEntryKickoff, describeEntryResult, goalFieldsOf } from '@fansite/db/match-edits'
+import { formatNumber } from '@fansite/shared/number'
 
 import type { HeldChange } from './match-entries'
 
@@ -164,4 +165,4 @@ export function explainHold(reason: string): string {
 const clubOf = (match: Pick<Match, 'home' | 'opponent'>) =>
   match.home ? `thuis tegen ${match.opponent}` : `uit bij ${match.opponent}`
 
-const text = (value: null | number) => (value === null ? none : String(value))
+const text = (value: null | number) => (value === null ? none : formatNumber(value))

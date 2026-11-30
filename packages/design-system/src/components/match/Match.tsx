@@ -1,3 +1,4 @@
+import { formatNumber } from '@fansite/shared/number'
 import { type ComponentPropsWithoutRef, Fragment, type ReactNode } from 'react'
 
 import { classNames } from '../classNames'
@@ -7,8 +8,6 @@ import { Time } from '../time/Time'
 
 /** The name of our own club, which a match always has on one side. */
 const ourClub = 'sc Heerenveen'
-
-const attendanceFormat = new Intl.NumberFormat('nl-NL')
 
 /**
  * Where a match stands: still to be played, played, called off without a new date, called
@@ -392,7 +391,7 @@ export const Match = ({
       ? undefined
       : attendance === 0
         ? 'Zonder publiek'
-        : `${attendanceFormat.format(attendance)} toeschouwers`
+        : `${formatNumber(attendance)} toeschouwers`
   const where = [stadium, crowd, referee].filter((part) => part)
   // A match without a result puts the day under the clubs, before the stadium; one with a
   // result (a live one too) ends the line above the clubs with it.

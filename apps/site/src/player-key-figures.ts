@@ -1,5 +1,7 @@
 import type { KeyFigure } from '@fansite/design-system'
 
+import { formatNumber } from '@fansite/shared/number'
+
 import type { PlayerPage } from './player-page'
 import type { PlayerSeason } from './player-seasons'
 
@@ -17,10 +19,6 @@ const figuresByLine: Record<'none' | NonNullable<PlayerPage['line']>, readonly F
   none: ['seasons', 'matches', 'goals', 'assists'],
   verdediger: ['seasons', 'matches', 'cleanSheets', 'goals'],
 }
-
-/** A number in Dutch: with a decimal comma, and the decimals only where there are some. */
-const numberText = (value: number, decimals = 0) =>
-  value.toLocaleString('nl-NL', { maximumFractionDigits: decimals, minimumFractionDigits: decimals })
 
 /** A noun in the singular or the plural. */
 const noun = (count: number, one: string, many: string) => (count === 1 ? one : many)
@@ -41,7 +39,7 @@ export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerP
           ? []
           : [
               {
-                figure: numberText(total),
+                figure: formatNumber(total, 0),
                 label: noun(total, 'assist', 'assists'),
                 note: scopeNote(seasons, (s) => s.assists),
               },
@@ -54,7 +52,7 @@ export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerP
           ? []
           : [
               {
-                figure: numberText(total),
+                figure: formatNumber(total, 0),
                 label: 'keer de nul',
                 note: `${goalkeeper ? '' : 'met hem in de basis, '}${scopeNote(seasons, (s) => s.cleanSheets)}`,
               },
@@ -70,7 +68,7 @@ export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerP
           ? []
           : [
               {
-                figure: numberText(conceded / matches, 2),
+                figure: formatNumber(conceded / matches, 2),
                 label: 'tegendoelpunten',
                 note: `per wedstrijd, ${scopeNote(seasons, (s) => s.conceded)}`,
               },
@@ -83,7 +81,7 @@ export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerP
           ? []
           : [
               {
-                figure: numberText(total),
+                figure: formatNumber(total, 0),
                 label: noun(total, 'doelpunt', 'doelpunten'),
                 note: scopeNote(seasons, (s) => s.goals),
               },
@@ -96,7 +94,7 @@ export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerP
           ? []
           : [
               {
-                figure: numberText(total),
+                figure: formatNumber(total, 0),
                 label: noun(total, 'wedstrijd', 'wedstrijden'),
                 note: scopeNote(seasons, (s) => s.played),
               },
@@ -107,7 +105,7 @@ export function playerKeyFigures(seasons: readonly PlayerSeason[], line: PlayerP
           ? []
           : [
               {
-                figure: numberText(seasons.length),
+                figure: formatNumber(seasons.length, 0),
                 label: noun(seasons.length, 'seizoen', 'seizoenen'),
                 note: periodNote(seasons),
               },

@@ -1,6 +1,7 @@
 import type { SearchableMatch } from '@fansite/db/match-search'
 
 import { countryName as nameOfCountry } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 
 import { parseSearch } from './search'
 
@@ -480,10 +481,10 @@ export function tallyOf(found: readonly SearchableMatch[]): Tally {
 
 /** The record as one line: `9 gewonnen · 15 gelijk · 52 verloren · doelpunten 89–218`. */
 export const tallyLine = (tally: Tally) =>
-  `${tally.won} gewonnen · ${tally.drawn} gelijk · ${tally.lost} verloren · doelpunten ${tally.goalsFor}–${tally.goalsAgainst}`
+  `${formatNumber(tally.won)} gewonnen · ${formatNumber(tally.drawn)} gelijk · ${formatNumber(tally.lost)} verloren · doelpunten ${formatNumber(tally.goalsFor)}–${formatNumber(tally.goalsAgainst)}`
 
 /** `76 wedstrijden`, and `1 wedstrijd`. */
-export const matchCount = (count: number) => `${count} ${count === 1 ? 'wedstrijd' : 'wedstrijden'}`
+export const matchCount = (count: number) => `${formatNumber(count)} ${count === 1 ? 'wedstrijd' : 'wedstrijden'}`
 
 /** One choice of the search, as a chip: its words, and the filters without it. */
 export type Choice = {

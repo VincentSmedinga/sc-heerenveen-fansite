@@ -11,6 +11,7 @@ import { gapLegend, gapTableColumns, matchGapRow } from '#src/app/beheer/gap-tab
 import { listPath as playersListPath } from '#src/app/beheer/spelers/paths'
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
+import { plural } from '#src/beheer/plural'
 import { fieldDifferencesPath, matchQualityPath, seasonHasPlayers, statDifferencesPath } from '#src/beheer/quality'
 import { gapColumns, isGapColumn, readMatchGaps, seasonTablePath } from '#src/beheer/quality-table'
 import { requireRole } from '#src/beheer/require-role'
@@ -27,8 +28,6 @@ type Props = {
   params: Promise<{ seizoen: string }>
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
-
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
 
 /**
  * The matches of one season that miss something (issue 1163), the oldest first, in a table for

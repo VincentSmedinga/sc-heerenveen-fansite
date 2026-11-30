@@ -1,3 +1,5 @@
+import { formatNumber } from '@fansite/shared/number'
+
 import { classNames } from './classNames'
 import { MatchIcon, type MatchIconName } from './match-icon/MatchIcon'
 
@@ -94,4 +96,5 @@ export const tableLegend = (columns: readonly TableColumn[], className?: string)
 }
 
 /** A goal difference with its sign: `+6`, `−2` (a real minus sign) or `0`. */
-export const signedNumber = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : String(value))
+export const signedNumber = (value: number) =>
+  value > 0 ? `+${formatNumber(value)}` : value < 0 ? `−${formatNumber(-value)}` : formatNumber(value)

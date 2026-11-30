@@ -2,6 +2,7 @@ import type { PublicStaff } from '@fansite/db/queries'
 
 import { seasonOf } from '@fansite/db/season'
 import { rangeOf } from '@fansite/db/staff'
+import { formatNumber } from '@fansite/shared/number'
 
 import { type CompetitionChoice, countsFor } from './competition'
 import { formatStaffDate } from './match-format'
@@ -34,8 +35,6 @@ export type DatedMatch = {
   penaltiesFor: null | number
   status: string
 }
-
-const pointsFormat = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 2, minimumFractionDigits: 2 })
 
 /**
  * The first day of a date of the staff, the way `staff` reads a date it knows to the month or
@@ -116,7 +115,7 @@ export function coachResultsOf(
               name: coach.name,
               period: periodOf(coach),
               played,
-              pointsPerMatch: pointsFormat.format((3 * won + drawn) / played),
+              pointsPerMatch: formatNumber((3 * won + drawn) / played, 2),
               won,
             },
           ]

@@ -1,5 +1,7 @@
 import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from 'react'
 
+import { formatNumber } from '@fansite/shared/number'
+
 import { sharesOf } from '../bar/Bar'
 import { classNames } from '../classNames'
 
@@ -34,7 +36,7 @@ export type BarListRow = {
 export const BarList = ({ className, rows, unit = '', wide = false, ...props }: BarListProps) => {
   const shares = sharesOf(rows.map(({ value }) => value))
   // The number column is as wide as the longest number, so four digits (minutes) don't spill.
-  const digits = Math.max(0, ...rows.map(({ value }) => String(value).length + unit.length))
+  const digits = Math.max(0, ...rows.map(({ value }) => formatNumber(value).length + unit.length))
 
   return (
     <ul
@@ -59,7 +61,7 @@ export const BarList = ({ className, rows, unit = '', wide = false, ...props }: 
               style={{ '--hf-bar-list-share': shares?.[index] ?? 0 } as CSSProperties}
             />
           </span>
-          <span className="hf-bar-list-value">{`${value}${unit}`}</span>
+          <span className="hf-bar-list-value">{`${formatNumber(value)}${unit}`}</span>
         </li>
       ))}
     </ul>

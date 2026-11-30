@@ -1,13 +1,11 @@
 import { Card, DataTable, Heading, tableColumns, tableLegend, Text } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 
 import { DataLine, incompleteMatches } from './DataLine'
 import { refereesCard } from './matchShortcuts'
 import { textSortName } from './player-name'
 import { pointsPerMatchOf, type RefereeRow } from './referees'
 import { figureCell } from './table-values'
-
-const numberFormat = new Intl.NumberFormat('nl-NL')
-const pointsFormat = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 2, minimumFractionDigits: 2 })
 
 const figureColumns = [
   tableColumns.played,
@@ -62,14 +60,14 @@ export function RefereesCard({
             row.won,
             row.drawn,
             row.lost,
-            figureCell(pointsPerMatchOf(row), pointsFormat.format(pointsPerMatchOf(row))),
+            figureCell(pointsPerMatchOf(row), formatNumber(pointsPerMatchOf(row), 2)),
           ],
           header: row.name,
           sortHeader: textSortName(row.name),
         }))}
       />
       {top && (
-        <Text appearance="meta">{`${numberFormat.format(referees)} scheidsrechters, de top 5 op punten per wedstrijd.`}</Text>
+        <Text appearance="meta">{`${formatNumber(referees)} scheidsrechters, de top 5 op punten per wedstrijd.`}</Text>
       )}
       <DataLine limits={[incompleteMatches(known, played)]} />
     </Card>

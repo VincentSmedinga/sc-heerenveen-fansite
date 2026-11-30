@@ -1,6 +1,8 @@
 import type { GameStatusAction, KeyFigure } from '@fansite/design-system'
 import type { DataTableRow, MatchProps, TagProps } from '@fansite/design-system'
 
+import { formatNumber } from '@fansite/shared/number'
+
 import { deadlineText } from '#src/fans/prediction'
 import { mayTakePart } from '#src/fans/take-part'
 
@@ -40,7 +42,7 @@ export const playerOf = (supporter: CardSupporter | undefined) =>
 
 /** "1 fan voorspelde al.", "48 fans voorspelden al.", or nothing for nobody. */
 export const countLines = (count: number, one: string, many: string) =>
-  count === 0 ? [] : [count === 1 ? `1 fan ${one}.` : `${count} fans ${many}.`]
+  count === 0 ? [] : [count === 1 ? `1 fan ${one}.` : `${formatNumber(count)} fans ${many}.`]
 
 /** How many rows a short ranking shows. */
 export const shortRows = 3

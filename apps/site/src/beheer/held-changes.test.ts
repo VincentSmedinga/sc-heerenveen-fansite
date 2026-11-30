@@ -58,6 +58,16 @@ describe('describeHeldChange', () => {
     ])
   })
 
+  it('writes a crowd with a point between the thousands (#1760)', () => {
+    const { differences } = describeHeldChange(
+      { newValue: 'x', proposal: proposal({ attendance: 21000 }) },
+      { ...stored, attendance: 20000 },
+      [],
+    )
+
+    expect(differences).toEqual([{ label: 'Toeschouwers', site: '20.000', wikipedia: '21.000' }])
+  })
+
   it('shows a goal that became a penalty in words', () => {
     const { differences } = describeHeldChange(
       {

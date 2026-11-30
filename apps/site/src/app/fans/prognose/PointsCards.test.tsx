@@ -65,6 +65,21 @@ describe('the card "Jouw voorspellingen"', () => {
     expect(list(items, true)).not.toContain('Alle 7 voorspellingen')
   })
 
+  it('writes a number of predictions and points from 1.000 with a point (#1760)', () => {
+    const html = list(Array.from({ length: 1001 }, (_, index) => item(1, { id: index + 1 })))
+
+    expect(html).toContain('17.017 punten')
+    expect(html).toContain('1.001 voorspellingen')
+    expect(html).toContain('Alle 1.001 <span class="hf-icon-tail">voorspellingen')
+
+    const one = item(1)
+    const points = renderToStaticMarkup(
+      <PointsCard item={{ ...one, points: { ...one.points, total: 1200 } }} now={now} />,
+    )
+
+    expect(points).toContain('>1.200<')
+  })
+
   it('leaves a match that was called off out of the number and the points, and says so', () => {
     const off = item(3, { goalsAgainst: null, goalsFor: null, state: 'cancelled' })
     const html = list([off, item(1)])

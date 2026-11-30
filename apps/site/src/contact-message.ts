@@ -1,4 +1,5 @@
 import { isMailbox } from '@fansite/shared/mail-env'
+import { formatNumber } from '@fansite/shared/number'
 
 import type { Mail } from './mail'
 
@@ -106,7 +107,7 @@ export function validate(values: ContactValues): ContactErrors {
   if (bericht.trim() === '') {
     errors.bericht = 'Schrijf je bericht.'
   } else if (lengthOf(bericht.trim()) > maxLengths.bericht) {
-    errors.bericht = `Je bericht is te lang. Het mag hoogstens ${maxLengths.bericht} tekens zijn, en nu zijn het er ${lengthOf(bericht.trim())}.`
+    errors.bericht = `Je bericht is te lang. Het mag hoogstens ${formatNumber(maxLengths.bericht)} tekens zijn, en nu zijn het er ${formatNumber(lengthOf(bericht.trim()))}.`
   }
 
   return errors

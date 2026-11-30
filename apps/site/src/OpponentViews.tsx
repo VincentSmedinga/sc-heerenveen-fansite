@@ -29,6 +29,7 @@ import {
   Text,
   WikipediaCredit,
 } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 
 import { type CompetitionChoice, competitionWords } from './competition'
 import { DataLine } from './DataLine'
@@ -297,9 +298,6 @@ export function ClubsCard({
   )
 }
 
-/** An average of points as the Dutch write it, with two decimals and a comma: `2,43`. */
-const averageFormat = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 2, minimumFractionDigits: 2 })
-
 /**
  * The legend of the card: the icons and words of its two columns. The place has no line. Each
  * table makes its own: the server gives an element that two tables share the same ids twice.
@@ -308,6 +306,81 @@ const topPointsLegend = () => tableLegend([tableColumns.pointsPerMatch, tableCol
 
 /** The line under the heading of Het makkelijkst and Het moeilijkst: what the figure is. */
 const pointsIntro = 'Gemiddeld aantal punten per wedstrijd'
+
+/**
+ * The card "Toeschouwers tegen <club>" of the page of a club: the visitors at our home matches
+ * against it, a bar for each match from the first season to the last, with the average and the
+ * largest number (with its season) in two sentences, and under them a table in an uitklapper
+ * with the number of every match, as on Cijfers: a table that repeats a chart is folded away.
+ * The chart is hidden from a screen reader, which gets the sentences and the table. Only the
+ * matches at home count, because an away audience is the other club's, and the card follows
+ * the choice between all the matches and the Eredivisie. An unknown number is an empty place
+ * and a match without an audience a stub. It is soft, with the button for an image, after the
+ * places and before Doelpuntenmakers. Without a known number there is no card and no sentence.
+ */
+export function ClubAttendanceCard({
+  attendance,
+  choice,
+  name,
+  source,
+}: {
+  attendance: ClubAttendance
+  choice: CompetitionChoice
+  name: string
+  /** Where the matches of the figures come from, for the credit under the image. */
+  source?: MatchSource | undefined
+}) {
+  const { average, highest, known, labels, max, slots, ticks } = attendance
+
+  if (known === 0) {
+    return null
+  }
+
+  // A match without a number sorts last, whichever way the column is sorted.
+  const cell = (value: null | number): DataTableCell =>
+    value === null
+      ? { sortValue: null, text: 'Niet bekend' }
+      : { sortValue: value, text: value === 0 ? 'Zonder publiek' : formatNumber(value) }
+
+  return (
+    <Card aria-labelledby={clubAttendanceId} shareable={imageCredit(true, undefined, source)} surface="soft">
+      <Heading anchor id={clubAttendanceId} level={2}>
+        {`Toeschouwers tegen ${name}`}
+      </Heading>
+      <BarChart
+        axis={{ labels, title: 'Seizoen' }}
+        bars={slots.map(({ attendance: value }) => (value === null ? null : { tone: 'neutral', value }))}
+        max={max}
+        ticks={ticks}
+        tickText={formatNumber}
+      />
+      <Text>{`Gemiddeld ${formatNumber(average ?? 0)} toeschouwers per thuiswedstrijd`}</Text>
+      {highest && (
+        <Text>{`Het meest: ${formatNumber(highest.attendance ?? 0)}, in het seizoen ${highest.match.season}`}</Text>
+      )}
+      <Disclosure summary="Aantal per thuiswedstrijd">
+        <DataTable
+          caption={`Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen tegen ${name}`}
+          // The matches sort on their day, not on the words of the row.
+          columns={[{ date: true, name: 'Wedstrijd' }, ...(choice === 'all' ? ['Competitie'] : []), 'Aantal']}
+          rows={slots.map((slot) => ({
+            cells: [...(choice === 'all' ? [slot.match.competition] : []), cell(slot.attendance)],
+            header: formatTableDay(slot.match.matchDate),
+            // The days sort by the date, not by the words of the day.
+            sortHeader: slot.match.matchDate,
+          }))}
+        />
+      </Disclosure>
+      <Text appearance="meta">
+        {known === slots.length
+          ? known === 1
+            ? '1 thuiswedstrijd'
+            : `Alle ${known} thuiswedstrijden`
+          : `${known} van de ${slots.length} thuiswedstrijden`}
+      </Text>
+    </Card>
+  )
+}
 
 /**
  * The names the editors list for a club, in a fold under its heading, for the notes they wrote
@@ -515,85 +588,6 @@ export function ClubTimelineCard({
         window={timelineWindow}
       />
       <EredivisieOnly />
-    </Card>
-  )
-}
-
-const attendanceFormat = new Intl.NumberFormat('nl-NL')
-
-/**
- * The card "Toeschouwers tegen <club>" of the page of a club: the visitors at our home matches
- * against it, a bar for each match from the first season to the last, with the average and the
- * largest number (with its season) in two sentences, and under them a table in an uitklapper
- * with the number of every match, as on Cijfers: a table that repeats a chart is folded away.
- * The chart is hidden from a screen reader, which gets the sentences and the table. Only the
- * matches at home count, because an away audience is the other club's, and the card follows
- * the choice between all the matches and the Eredivisie. An unknown number is an empty place
- * and a match without an audience a stub. It is soft, with the button for an image, after the
- * places and before Doelpuntenmakers. Without a known number there is no card and no sentence.
- */
-export function ClubAttendanceCard({
-  attendance,
-  choice,
-  name,
-  source,
-}: {
-  attendance: ClubAttendance
-  choice: CompetitionChoice
-  name: string
-  /** Where the matches of the figures come from, for the credit under the image. */
-  source?: MatchSource | undefined
-}) {
-  const { average, highest, known, labels, max, slots, ticks } = attendance
-
-  if (known === 0) {
-    return null
-  }
-
-  // A match without a number sorts last, whichever way the column is sorted.
-  const cell = (value: null | number): DataTableCell =>
-    value === null
-      ? { sortValue: null, text: 'Niet bekend' }
-      : { sortValue: value, text: value === 0 ? 'Zonder publiek' : attendanceFormat.format(value) }
-
-  return (
-    <Card aria-labelledby={clubAttendanceId} shareable={imageCredit(true, undefined, source)} surface="soft">
-      <Heading anchor id={clubAttendanceId} level={2}>
-        {`Toeschouwers tegen ${name}`}
-      </Heading>
-      <BarChart
-        axis={{ labels, title: 'Seizoen' }}
-        bars={slots.map(({ attendance: value }) => (value === null ? null : { tone: 'neutral', value }))}
-        max={max}
-        ticks={ticks}
-        tickText={attendanceFormat.format}
-      />
-      <Text>{`Gemiddeld ${attendanceFormat.format(average ?? 0)} toeschouwers per thuiswedstrijd`}</Text>
-      {highest && (
-        <Text>
-          {`Het meest: ${attendanceFormat.format(highest.attendance ?? 0)}, in het seizoen ${highest.match.season}`}
-        </Text>
-      )}
-      <Disclosure summary="Aantal per thuiswedstrijd">
-        <DataTable
-          caption={`Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen tegen ${name}`}
-          // The matches sort on their day, not on the words of the row.
-          columns={[{ date: true, name: 'Wedstrijd' }, ...(choice === 'all' ? ['Competitie'] : []), 'Aantal']}
-          rows={slots.map((slot) => ({
-            cells: [...(choice === 'all' ? [slot.match.competition] : []), cell(slot.attendance)],
-            header: formatTableDay(slot.match.matchDate),
-            // The days sort by the date, not by the words of the day.
-            sortHeader: slot.match.matchDate,
-          }))}
-        />
-      </Disclosure>
-      <Text appearance="meta">
-        {known === slots.length
-          ? known === 1
-            ? '1 thuiswedstrijd'
-            : `Alle ${known} thuiswedstrijden`
-          : `${known} van de ${slots.length} thuiswedstrijden`}
-      </Text>
     </Card>
   )
 }
@@ -926,7 +920,7 @@ function LastWinPanel({
                     {
                       content: (
                         <>
-                          {place.days.toLocaleString('nl-NL')}
+                          {formatNumber(place.days)}
                           {shares === null ? null : <Bar share={shares[index] ?? 0} />}
                         </>
                       ),
@@ -1007,7 +1001,7 @@ function RankingPanel({
         columns={['Club', { ...tableColumns.pointsPerMatch, key: true }, tableColumns.played]}
         legend={topPointsLegend()}
         rows={places.map((place) => ({
-          cells: [averageFormat.format(place.points / place.played), place.played],
+          cells: [formatNumber(place.points / place.played, 2), place.played],
           header: place.name,
           href: `${address}/${place.slug}${query}`,
           position: place.place,

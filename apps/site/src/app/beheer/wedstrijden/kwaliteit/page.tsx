@@ -2,11 +2,13 @@ import type { Metadata } from 'next'
 
 import { readSeasonCoverage } from '@fansite/db/season-coverage'
 import { Card, DataTable, Heading, Link, Page, Text } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 
 import { gapLegend, gapTableColumns } from '#src/app/beheer/gap-table'
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { unusualFormationsPath } from '#src/beheer/formations'
+import { plural } from '#src/beheer/plural'
 import { countGapsBySeason, gapColumns, readMatchGaps, seasonTablePath } from '#src/beheer/quality-table'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
@@ -18,8 +20,6 @@ import { matchesPath } from '../paths'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Kwaliteit van wedstrijden' }
-
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
 
 // What we miss of each season since 1990/91, for an editor (issue 1163): one row for each
 // season, the newest first, with a column for each part of a match. A number is how many
@@ -45,7 +45,7 @@ export default async function MatchQualityPage() {
         <Text appearance="intro">
           {withGaps.length === 0
             ? 'Alle wedstrijden zijn compleet.'
-            : `Nog ${plural(total, 'gat', 'gaten')} in ${plural(withGaps.length, 'wedstrijd', 'wedstrijden')} van de ${matchGaps.length}. Een getal in de tabel leidt naar de wedstrijden van dat seizoen met een gat in die kolom.`}
+            : `Nog ${plural(total, 'gat', 'gaten')} in ${plural(withGaps.length, 'wedstrijd', 'wedstrijden')} van de ${formatNumber(matchGaps.length)}. Een getal in de tabel leidt naar de wedstrijden van dat seizoen met een gat in die kolom.`}
         </Text>
         <Text>
           <Link href={matchesPath} icon="arrow-left">

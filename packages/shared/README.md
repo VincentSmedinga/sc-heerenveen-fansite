@@ -1,6 +1,6 @@
 # @fansite/shared
 
-Hulpfuncties die de site en de importer allebei gebruiken.
+Hulpfuncties die meer dan één app of pakket gebruikt, zoals de site, de importer en het designsysteem.
 De naam is voorlopig.
 De keuzes over de hosting en de adressen staan in [`docs/beslissingen/hosting-en-data.md`](../../docs/beslissingen/hosting-en-data.md).
 
@@ -23,6 +23,15 @@ export const env = parseEnv(
 ```
 
 Elke variabele staat ook in [`.env.example`](../../.env.example), met een regel uitleg.
+
+## Getallen schrijven
+
+`formatNumber` (`@fansite/shared/number`) schrijft een getal in de Nederlandse notatie: een punt vanaf 1.000, ook met vier cijfers, en een decimale komma.
+Met een tweede getal krijgt het precies zoveel decimalen: `formatNumber(1.846, 2)` is "1,85".
+`formatPercent` schrijft een deel van een geheel als heel percentage.
+Elk aantal dat iemand leest of hoort, gaat door deze functie.
+Een jaartal, een seizoen, een datum, een tijd, een minuut, een rugnummer en een id zijn geen aantallen.
+Dat geldt ook voor adressen, attributen en waarden in formuliervelden.
 
 ## Mail versturen
 

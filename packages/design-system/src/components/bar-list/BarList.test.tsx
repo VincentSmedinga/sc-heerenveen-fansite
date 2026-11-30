@@ -44,8 +44,13 @@ describe('BarList', () => {
     )
 
     expect(container.querySelector<HTMLElement>('.hf-bar-list')?.style.getPropertyValue('--hf-bar-list-digits')).toBe(
-      '4',
+      // Four digits and the point between the thousands.
+      '5',
     )
+    expect([...container.querySelectorAll('.hf-bar-list-value')].map((value) => value.textContent)).toEqual([
+      '1.170',
+      '90',
+    ])
   })
 
   it('puts the unit after each number and keeps the bars as long as the numbers', () => {

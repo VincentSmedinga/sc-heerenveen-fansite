@@ -1,4 +1,5 @@
 import { Card, Heading, KeyFigures, QuizQuestion, Strong, Text } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 import { type ReactNode } from 'react'
 
 import {
@@ -45,13 +46,19 @@ export function QuizResult({
             note: `van ${questions.length}`,
           },
           {
-            figure: String(participants),
+            figure: formatNumber(participants),
             label: recent === undefined ? 'deden toen mee' : 'deden mee',
             note: `in ${monthTitle(year, month)}`,
           },
           ...(recent?.allRight === undefined
             ? []
-            : [{ figure: String(recent.allRight), label: 'keer alles goed', note: `alle ${questions.length} goed` }]),
+            : [
+                {
+                  figure: formatNumber(recent.allRight),
+                  label: 'keer alles goed',
+                  note: `alle ${questions.length} goed`,
+                },
+              ]),
         ]
 
   return (
@@ -110,4 +117,4 @@ export function QuizResult({
 }
 
 /** "3 deelnemers": what shows of a month that too few took part in for the other figures. */
-export const participantsText = (count: number) => `${count} ${count === 1 ? 'deelnemer' : 'deelnemers'}`
+export const participantsText = (count: number) => `${formatNumber(count)} ${count === 1 ? 'deelnemer' : 'deelnemers'}`

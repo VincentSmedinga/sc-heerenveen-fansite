@@ -1,5 +1,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
+import { formatNumber } from '@fansite/shared/number'
+
 import { classNames } from '../classNames'
 import { PlayerName } from '../player-name/PlayerName'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
@@ -92,7 +94,7 @@ export const PlayerFiguresTable = ({ caption, className, rows, ...props }: Playe
             </th>
             {columns.map(({ id }) => (
               <td className={classNames('hf-numeric', id === 'minutes' && 'hf-key')} key={id}>
-                {row[id]}
+                {formatNumber(row[id])}
               </td>
             ))}
           </tr>

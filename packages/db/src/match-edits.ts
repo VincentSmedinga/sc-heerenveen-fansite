@@ -1,3 +1,4 @@
+import { formatNumber } from '@fansite/shared/number'
 import { eq, inArray } from 'drizzle-orm'
 
 // What the editors filled in of a match (`match_edits`): the four parts of a match they can
@@ -107,7 +108,7 @@ export async function clearParts(db: Pick<Database, 'delete' | 'update'>, edit: 
  */
 export function describeEntryFacts(facts: FactsFields): string {
   return [
-    `toeschouwers ${facts.attendance === null ? 'geen' : new Intl.NumberFormat('nl-NL').format(facts.attendance)}`,
+    `toeschouwers ${facts.attendance === null ? 'geen' : formatNumber(facts.attendance)}`,
     `scheidsrechter ${facts.referee ?? 'geen'}`,
     `stadion ${facts.stadium ?? 'geen'}`,
     ...(facts.stadiumLabel === undefined || facts.stadiumLabel === null

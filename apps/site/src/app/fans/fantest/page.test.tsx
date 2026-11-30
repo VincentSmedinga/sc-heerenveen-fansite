@@ -273,6 +273,14 @@ describe('the months of the editors that are over', () => {
     expect(html.match(/emiddeld \d/g)).toHaveLength(2)
   })
 
+  it('writes the participants and those with everything right from 1.000 with a point (#1760)', async () => {
+    closedFigures.mockResolvedValue(new Map([[21, { ...figures(1200, 7800), allRight: 1100 }]]))
+    const html = await render()
+
+    expect(html).toContain('>1.200<')
+    expect(html).toContain('>1.100<')
+  })
+
   it('shows only the number of participants of a last month with fewer than five', async () => {
     closedFigures.mockResolvedValue(new Map([[21, figures(1, 7)]]))
     const html = await render()

@@ -1,3 +1,5 @@
+import { formatNumber } from '@fansite/shared/number'
+
 import { BarList } from '../bar-list/BarList'
 import { Heading, type HeadingLevel } from '../heading/Heading'
 import { type KeyFigure, KeyFigures } from '../key-figures/KeyFigures'
@@ -54,7 +56,7 @@ export const PredictionCrowd = ({ children, figures, headingLevel = 3, outcomes,
           .map((key) => {
             const count = { draw: outcomes.draws, loss: outcomes.losses, win: outcomes.wins }[key]
 
-            return `${outcomeWords[key]} ${count}${outcomes.actual === key ? ' (uitslag)' : ''}`
+            return `${outcomeWords[key]} ${formatNumber(count)}${outcomes.actual === key ? ' (uitslag)' : ''}`
           })
           .join(' · ')
 

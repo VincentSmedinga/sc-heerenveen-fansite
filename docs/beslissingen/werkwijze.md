@@ -440,6 +440,8 @@
   Zo hoeft CI geen browser te installeren.
 - **Alternatieven:** de stap altijd draaien (eenvoudiger, maar elke pull request betaalt ervoor); de regel van de site hergebruiken (dan draait hij ook bij elke wijziging in de site, die de stories niet raakt).
 - **Later:** sinds 22 november 2026 draait een push naar `main` hem niet als de code al is getoetst door zijn pull request; zie _CI op `main` slaat controles over die de pull request al deed_.
+- **Later:** sinds 30 november 2026 draait hij ook bij een wijziging in `packages/shared/`, en publiceert zo'n wijziging het designsysteem opnieuw.
+  Het designsysteem gebruikt sinds #1760 de functie uit dat pakket die een getal schrijft.
 
 ## CI draait in parallelle jobs, met één afsluitende controle
 

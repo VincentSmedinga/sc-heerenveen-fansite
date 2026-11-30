@@ -15,6 +15,7 @@ on:
     branches: [main]
     paths:
       - packages/design-system/**
+      - packages/shared/**
       - apps/design-system-mcp/**
       - package.json
       - pnpm-lock.yaml

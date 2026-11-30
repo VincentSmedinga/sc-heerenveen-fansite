@@ -17,6 +17,7 @@ import {
   personQualityPath,
   readPersonGaps,
 } from '#src/beheer/person-table'
+import { plural } from '#src/beheer/plural'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 
@@ -30,8 +31,6 @@ type Props = {
   params: Promise<{ letter: string }>
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }
-
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
 
 /** Every letter of the row of letters, and `#` for a name that starts with no letter. */
 const allLetters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']

@@ -4,6 +4,7 @@ import { Card, Heading, Link, List, Page, Text } from '@fansite/design-system'
 
 import { toolbarAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
+import { plural } from '#src/beheer/plural'
 import { requireRole } from '#src/beheer/require-role'
 import { readStadiumGaps, type StadiumGap } from '#src/beheer/stadium-quality'
 import { getDatabase } from '#src/database'
@@ -15,8 +16,6 @@ import { stadiumsPath } from '../paths'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Kwaliteit van stadions' }
-
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
 
 type Kind = { caption: string; empty: string; id: string; list: StadiumGap[]; title: string }
 

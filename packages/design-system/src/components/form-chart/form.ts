@@ -1,3 +1,5 @@
+import { formatNumber } from '@fansite/shared/number'
+
 import type { BarChartBar } from '../bar-chart/BarChart'
 import type { ChartTone } from '../chart/tones'
 import type { MarkRowMark } from '../mark-row/MarkRow'
@@ -51,7 +53,5 @@ export const averagesOf = (results: readonly FormResult[], span = 5): number[] =
     span,
   ).flatMap((average) => (average === null ? [] : [average]))
 
-const average = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1, minimumFractionDigits: 1 })
-
 /** An average as the page writes it, with a decimal comma and one decimal: "1,8". */
-export const formatAverage = (value: number): string => average.format(value)
+export const formatAverage = (value: number): string => formatNumber(value, 1)

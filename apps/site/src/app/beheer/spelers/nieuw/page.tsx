@@ -12,6 +12,7 @@ import { parseSearch, searchMaxLength } from '#src/beheer/items'
 import { emptyPlayerValues, newPersonChoice } from '#src/beheer/player-fields'
 import { findReturnMatch } from '#src/beheer/player-return'
 import { listPlayerSeasons, mostPersonChoices, searchPersons } from '#src/beheer/players'
+import { plural } from '#src/beheer/plural'
 import { requireRole } from '#src/beheer/require-role'
 import { SaveButtons } from '#src/beheer/SaveButtons'
 import { getDatabase } from '#src/database'
@@ -104,7 +105,7 @@ export default async function AddPlayerPage({ searchParams }: { searchParams: Pr
                 ? `Geen persoon gevonden met “${search}”. Maak hieronder een nieuwe persoon.`
                 : people.length === mostPersonChoices
                   ? `De eerste ${mostPersonChoices} personen met “${search}” staan in de lijst hieronder. Staat hij er niet bij? Zoek dan preciezer.`
-                  : `${people.length === 1 ? '1 persoon' : `${people.length} personen`} met “${search}” in de lijst hieronder.`}
+                  : `${plural(people.length, 'persoon', 'personen')} met “${search}” in de lijst hieronder.`}
             </Text>
           )}
         </Card>

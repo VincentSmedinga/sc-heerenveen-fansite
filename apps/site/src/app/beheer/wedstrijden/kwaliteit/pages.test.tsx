@@ -1,7 +1,8 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { persons } from '@fansite/db/schema'
+import { matches, persons } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
+import { like } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -97,6 +98,34 @@ describe('the page Kwaliteit van wedstrijden', () => {
     )
     expect(seasons.at(-1)).toBe('1990/91')
     expect(seasons).toEqual(seasons.toSorted().reverse())
+  })
+
+  it('writes the numbers of gaps and matches from 1.000 with a point (#1760)', async () => {
+    const [existing] = await database.db.select({ clubId: matches.clubId }).from(matches).limit(1)
+
+    await database.db.insert(matches).values(
+      Array.from({ length: 1000 }, (_, index) => ({
+        clubId: existing?.clubId ?? 0,
+        competition: 'Eredivisie' as const,
+        dateText: '1 januari 2001',
+        goalsAgainst: 0,
+        goalsFor: 0,
+        home: true,
+        matchDate: '2001-01-01',
+        opponent: 'Testdorp FC',
+        round: `Proefronde ${index}`,
+        season: '2000/01',
+        status: 'played' as const,
+      })),
+    )
+
+    try {
+      expect(renderToStaticMarkup(await QualityPage())).toMatch(
+        /Nog \d\.\d{3} gaten in 1\.007 wedstrijden van de 1\.007\./,
+      )
+    } finally {
+      await database.db.delete(matches).where(like(matches.round, 'Proefronde %'))
+    }
   })
 
   it('counts the matches of a season with a gap in each part, each a link to the season with that column', async () => {

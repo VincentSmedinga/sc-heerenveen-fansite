@@ -19,6 +19,7 @@ import {
   Pagination,
   Text,
 } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 
 import { toolbarAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
@@ -99,9 +100,9 @@ function listSummary(view: ListView, total: number, pages: number) {
       : `Geen berichten gevonden${quoted} ${groupWords(view, true)}.`
   }
 
-  const which = pages > 1 ? ` Je ziet pagina ${page} van ${pages}.` : ''
+  const which = pages > 1 ? ` Je ziet pagina ${formatNumber(page)} van ${formatNumber(pages)}.` : ''
 
-  return `${total} ${total === 1 ? 'bericht' : 'berichten'} ${groupWords(view, total !== 1)}${quoted}.${which}`
+  return `${formatNumber(total)} ${total === 1 ? 'bericht' : 'berichten'} ${groupWords(view, total !== 1)}${quoted}.${which}`
 }
 
 /** The notice after an action: its heading and what happens to the item on the site. */

@@ -4,6 +4,7 @@ import { startOf } from '@fansite/db/rating-window'
 import { matches, matchPlayerRatings, oldSeasonRatings, players } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { nameInFront, shownPlayerName } from '@fansite/db/shown-name'
+import { formatNumber } from '@fansite/shared/number'
 import { sql } from 'drizzle-orm'
 
 import { cacheFor } from '#src/cache'
@@ -147,10 +148,10 @@ export const isOldSeason = (data: RatingFigures, season: string) =>
 export const ratingsLine = (ratings: number | undefined) =>
   ratings === undefined
     ? 'Gemiddelde van alle cijfers'
-    : `Gemiddelde van ${ratings} ${ratings === 1 ? 'cijfer' : 'cijfers'}`
+    : `Gemiddelde van ${formatNumber(ratings)} ${ratings === 1 ? 'cijfer' : 'cijfers'}`
 
 /** The text of a count: one match, two matches. */
-export const matchesText = (count: number) => (count === 1 ? '1 wedstrijd' : `${count} wedstrijden`)
+export const matchesText = (count: number) => (count === 1 ? '1 wedstrijd' : `${formatNumber(count)} wedstrijden`)
 
 /**
  * The seasons of the Uitblinker van de uitblinkers (issues 1613 and 1667): those with the

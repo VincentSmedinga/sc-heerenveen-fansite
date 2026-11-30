@@ -1,3 +1,4 @@
+import { formatNumber } from '@fansite/shared/number'
 /** WCAG 2.2 contrast ratio between two colours. */
 
 type Rgb = [number, number, number]
@@ -69,6 +70,4 @@ export const contrastRatio = (foreground: string, background: string): number | 
 
 /** A ratio in Dutch notation, such as 16,64:1. Two decimals, so 4,49 never reads as 4,5. */
 export const formatRatio = (ratio: number | undefined) =>
-  ratio === undefined
-    ? 'onbekend'
-    : `${(Math.floor(ratio * 100) / 100).toLocaleString('nl-NL', { minimumFractionDigits: 2 })}:1`
+  ratio === undefined ? 'onbekend' : `${formatNumber(Math.floor(ratio * 100) / 100, 2)}:1`

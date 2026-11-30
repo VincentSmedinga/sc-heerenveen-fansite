@@ -14,6 +14,7 @@ import { compact } from '#src/beheer/density'
 import { countHeldChanges, countMatchesWithoutResult, countWaitingDifferences } from '#src/beheer/match-entries'
 import { countReportsToCheck } from '#src/beheer/match-reports'
 import { personQualityPath, readPersonGaps } from '#src/beheer/person-table'
+import { plural } from '#src/beheer/plural'
 import { fieldDifferencesPath, matchQualityPath, stadiumQualityPath, statDifferencesPath } from '#src/beheer/quality'
 import { readMatchGaps } from '#src/beheer/quality-table'
 import { requireRole } from '#src/beheer/require-role'
@@ -30,8 +31,6 @@ export const metadata: Metadata = { robots: { follow: false, index: false }, tit
 
 /** One line of the card Te doen: a link that says what waits, with the number in it. */
 type TodoItem = { href: string; text: string }
-
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
 
 // The start of the admin: who is logged in, a tile for every screen the role may see, and what
 // is left to do in a card Te doen, which comes before the tiles on a phone. An author sees his

@@ -30,6 +30,7 @@ import {
   Match,
   pointsOf,
   ShortStaff,
+  signedNumber,
   StandingsTable,
   tableColumns,
   tableLegend,
@@ -38,6 +39,7 @@ import {
   TopScorersTable,
   WikipediaCredit,
 } from '@fansite/design-system'
+import { formatNumber } from '@fansite/shared/number'
 
 import type { CijfersSearch } from './cijfers-search'
 import type { FlowRow, HomeAwayTally, MatchData } from './matches'
@@ -133,8 +135,6 @@ const whenOf = (season?: string, since?: string) =>
 /** The scope of the image of a card: all seasons since `since`, or the season. */
 const scopeOf = (season?: string, since?: string) => (since === undefined ? season : { since })
 
-const numberFormat = new Intl.NumberFormat('nl-NL')
-
 /**
  * The line at the end of a card with statistics when its figures count only some of the played
  * matches (`known` of the `played` ones), with any other limit of the card (`limits`) in the
@@ -202,7 +202,7 @@ export function CleanSheetsCard({
         <Text>{`Nog niet de nul gehouden ${since === undefined ? 'dit seizoen' : whenOf(season, since)}.`}</Text>
       ) : (
         <>
-          <Text>{`${sheets.length} keer de nul gehouden in ${played} ${played === 1 ? 'wedstrijd' : 'wedstrijden'}`}</Text>
+          <Text>{`${formatNumber(sheets.length)} keer de nul gehouden in ${formatNumber(played)} ${played === 1 ? 'wedstrijd' : 'wedstrijden'}`}</Text>
           <MatchSearchLink link={search?.cleanSheets()} what="waarin we de nul hielden" />
           <List role="list">
             {shown.map((match, index) => (
@@ -309,7 +309,7 @@ export function ExtremesCard({
             limits={[
               known > 0 &&
                 known < played &&
-                `vroegste en laatste doelpunt: ${known} van de ${played} gespeelde wedstrijden`,
+                `vroegste en laatste doelpunt: ${formatNumber(known)} van de ${formatNumber(played)} gespeelde wedstrijden`,
             ]}
           />
         </>
@@ -380,8 +380,8 @@ export function GoalsPerQuarterCard({
             }))}
             sortable={false}
           />
-          <Text>{`Na de 80e minuut: ${late.scored} voor, ${late.conceded} tegen`}</Text>
-          <Text>{`In blessuretijd: ${stoppage.scored} voor, ${stoppage.conceded} tegen`}</Text>
+          <Text>{`Na de 80e minuut: ${formatNumber(late.scored)} voor, ${formatNumber(late.conceded)} tegen`}</Text>
+          <Text>{`In blessuretijd: ${formatNumber(stoppage.scored)} voor, ${formatNumber(stoppage.conceded)} tegen`}</Text>
           <BasedOn known={known} played={played} />
           {extraTime && (
             <Text appearance="meta">
@@ -418,8 +418,6 @@ const measureNames: Record<LeagueMeasure, string> = {
   won: 'Gewonnen wedstrijden',
 }
 
-const pointsPerMatchFormat = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 2, minimumFractionDigits: 2 })
-
 /**
  * The last line of a card that ignores the switch between all the matches and the Eredivisie:
  * it rests on the table, the 34 rounds or the score after 90 minutes, so it counts the
@@ -432,10 +430,10 @@ export function EredivisieOnly() {
 /** The value of a measure as the table writes it: the goal difference with its sign. */
 function measureValue(measure: LeagueMeasure, value: number): number | string {
   if (measure === 'pointsPerMatch') {
-    return pointsPerMatchFormat.format(value)
+    return formatNumber(value, 2)
   }
 
-  return measure === 'goalDifference' ? (value > 0 ? `+${value}` : value < 0 ? `\u2212${-value}` : '0') : value
+  return measure === 'goalDifference' ? signedNumber(value) : value
 }
 
 const pointsWord = (points: number) => `${points} ${points === 1 ? 'punt' : 'punten'}`
@@ -498,8 +496,7 @@ export function LeaguePlaceCard({
 }
 
 /** A number with a comma and two decimals, as in 1,83, or a dash when there is no match. */
-const perMatch = (value: number | undefined) =>
-  value === undefined ? '–' : value.toLocaleString('nl-NL', { maximumFractionDigits: 2, minimumFractionDigits: 2 })
+const perMatch = (value: number | undefined) => (value === undefined ? '–' : formatNumber(value, 2))
 
 /**
  * The card of the statistics page with the visitors at the home matches of the season: a bar
@@ -559,7 +556,7 @@ export function AttendanceCard({
           ? { sortValue: null, text: 'Niet bekend' }
           : attendance === 0
             ? { sortValue: 0, text: 'Zonder publiek' }
-            : { sortValue: attendance, text: numberFormat.format(attendance) }
+            : { sortValue: attendance, text: formatNumber(attendance) }
 
   return card(
     <>
@@ -568,12 +565,12 @@ export function AttendanceCard({
         bars={slots.map(({ attendance }) => (attendance === null ? null : { tone: 'neutral', value: attendance }))}
         max={max}
         ticks={ticks}
-        tickText={numberFormat.format}
+        tickText={formatNumber}
       />
-      <Text>{`Gemiddeld ${numberFormat.format(average ?? 0)} toeschouwers per thuiswedstrijd`}</Text>
+      <Text>{`Gemiddeld ${formatNumber(average ?? 0)} toeschouwers per thuiswedstrijd`}</Text>
       {highest && (
         <Text>
-          {`Het meest: ${numberFormat.format(highest.attendance ?? 0)}, tegen ${highest.match.opponent} op ${formatTableDay(highest.match.matchDate)}`}
+          {`Het meest: ${formatNumber(highest.attendance ?? 0)}, tegen ${highest.match.opponent} op ${formatTableDay(highest.match.matchDate)}`}
         </Text>
       )}
       <Disclosure summary="Aantal per thuiswedstrijd">
@@ -1079,8 +1076,8 @@ export const playedOfCounts = (counts: ScoreCount[]) => counts.reduce((sum, coun
  * and what a screen reader says, `Winst, 12 keer`, both made from the same count here.
  */
 const outcomeColumn = (heading: string, count: number) => ({
-  name: `${heading}, ${count} keer`,
-  shown: `${heading} ${count}×`,
+  name: `${heading}, ${formatNumber(count)} keer`,
+  shown: `${heading} ${formatNumber(count)}×`,
 })
 
 /**
@@ -1183,7 +1180,7 @@ export function ScoreCountsView({
               <DonutChart.Group>
                 <DonutChart labels={false} ranked slices={slices} />
                 <DonutChart
-                  centre={`${goals.for}–${goals.against}`}
+                  centre={`${formatNumber(goals.for)}–${formatNumber(goals.against)}`}
                   labels={false}
                   size="small"
                   slices={[
@@ -1195,7 +1192,7 @@ export function ScoreCountsView({
                   title="Doelsaldo"
                 />
               </DonutChart.Group>
-              <Text className="hf-visually-hidden">{`Doelpunten: ${goals.for} gemaakt, ${goals.against} tegen.`}</Text>
+              <Text className="hf-visually-hidden">{`Doelpunten: ${formatNumber(goals.for)} gemaakt, ${formatNumber(goals.against)} tegen.`}</Text>
             </>
           )}
           <DataTable.Group>
@@ -1213,7 +1210,7 @@ export function ScoreCountsView({
                     const link = search?.score(count.goalsFor, count.goalsAgainst)
 
                     return {
-                      cells: [`${count.count}×`],
+                      cells: [`${formatNumber(count.count)}×`],
                       header: label,
                       ...(link === undefined
                         ? {}

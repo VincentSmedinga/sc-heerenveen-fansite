@@ -1,3 +1,5 @@
+import { formatNumber } from '@fansite/shared/number'
+
 import { type FjouwerLine, lineWords, maxUsesPerSeason, type PickErrors } from './fjouwer-rules'
 
 // What the form of Fjouwer sends and shows. This module imports nothing from the database, so
@@ -44,7 +46,7 @@ export const unknownHourMessage =
 export const inheritedOkMessage = 'Dit zijn je vier van vorige keer. Je kunt ze wijzigen tot de aftrap.'
 
 /** A number of points with a real minus sign: "13", "−3". */
-export const pointsText = (points: number) => (points < 0 ? `−${-points}` : String(points))
+export const pointsText = (points: number) => (points < 0 ? `−${formatNumber(-points)}` : formatNumber(points))
 
 /** The line behind a name: "31 punten · nog 3 keer", and "−3 punten" for a negative total. */
 export const playerLine = (points: number, usesLeft: number) =>

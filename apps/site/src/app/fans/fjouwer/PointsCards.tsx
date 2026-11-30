@@ -14,6 +14,7 @@ import {
   Text,
 } from '@fansite/design-system'
 import { fantasyScoring } from '@fansite/shared/fantasy-points'
+import { formatNumber } from '@fansite/shared/number'
 
 import type { FourPoints, MatchStanding, PointsMatch } from '#src/fans/fjouwer-points'
 
@@ -108,7 +109,11 @@ export function placeFigure(standing: MatchStanding | undefined, supporterId: nu
 
   return standing === undefined || entry === undefined
     ? undefined
-    : { figure: `${entry.place}e`, label: 'plek', note: `van ${standing.counted} bij deze wedstrijd` }
+    : {
+        figure: `${formatNumber(entry.place)}e`,
+        label: 'plek',
+        note: `van ${formatNumber(standing.counted)} bij deze wedstrijd`,
+      }
 }
 
 const listItemOf = (item: FourPoints, now: Date): PredictionListItem => ({

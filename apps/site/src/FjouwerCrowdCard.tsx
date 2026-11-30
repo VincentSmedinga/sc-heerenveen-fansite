@@ -1,5 +1,6 @@
 import { BarList, Card, GameHeading, Heading, Text } from '@fansite/design-system'
 import { isFansPartOn } from '@fansite/shared/fans-env'
+import { formatNumber } from '@fansite/shared/number'
 
 import { reasonOf } from '#src/errors'
 import { type FjouwerCrowd, fjouwerCrowd } from '#src/fans/fjouwer-crowd'
@@ -9,7 +10,8 @@ import { type FjouwerCrowd, fjouwerCrowd } from '#src/fans/fjouwer-crowd'
 // visitor, so the card reads nothing personal: only the cached figures of the match.
 
 /** The number of supporters with a four, without a full stop: "87 fans kozen hun vier". */
-export const choosersText = (count: number) => (count === 1 ? '1 fan koos zijn vier' : `${count} fans kozen hun vier`)
+export const choosersText = (count: number) =>
+  count === 1 ? '1 fan koos zijn vier' : `${formatNumber(count)} fans kozen hun vier`
 
 /**
  * The card Fjouwer: the heading with "Van de fans" beside it, the list of the most chosen

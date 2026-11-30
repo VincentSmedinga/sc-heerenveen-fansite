@@ -132,6 +132,10 @@ test('runs the check of the stories when the design system changes, and says whi
   })
 })
 
+test('runs it when the helpers that the design system uses change', () => {
+  assert.equal(storiesFor(['packages/shared/src/number.ts']).stories, true)
+})
+
 test('runs it when the versions of the tools change, or the step itself', () => {
   for (const file of ['pnpm-lock.yaml', 'pnpm-workspace.yaml', '.github/workflows/ci.yml']) {
     assert.equal(storiesFor([file]).stories, true, file)
