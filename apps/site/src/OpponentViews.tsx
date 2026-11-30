@@ -67,9 +67,8 @@ import {
   type Venue,
   venues,
 } from './opponents'
-import { placeInLeague } from './SeasonBySeasonCard'
+import { placeCell } from './SeasonBySeasonCard'
 import { SwitchLinks } from './SwitchLinks'
-import { figureCell } from './table-values'
 import { VenueSwitch } from './VenueSwitch'
 
 /**
@@ -342,6 +341,24 @@ export function ClubAttendanceCard({
       ? { sortValue: null, text: 'Niet bekend' }
       : { sortValue: value, text: value === 0 ? 'Zonder publiek' : formatNumber(value) }
 
+  const crowdTable = (
+    <DataTable
+      caption={`Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen tegen ${name}`}
+      // The matches sort on their day, not on the words of the row.
+      columns={[
+        { date: true, name: 'Wedstrijd' },
+        ...(choice === 'all' ? [{ more: true, name: 'Competitie' }] : []),
+        'Aantal',
+      ]}
+      rows={slots.map((slot) => ({
+        cells: [...(choice === 'all' ? [slot.match.competition] : []), cell(slot.attendance)],
+        header: formatTableDay(slot.match.matchDate),
+        // The days sort by the date, not by the words of the day.
+        sortHeader: slot.match.matchDate,
+      }))}
+    />
+  )
+
   return (
     <Card aria-labelledby={clubAttendanceId} shareable={imageCredit(true, undefined, source)} surface="soft">
       <Heading anchor id={clubAttendanceId} level={2}>
@@ -359,17 +376,12 @@ export function ClubAttendanceCard({
         <Text>{`Het meest: ${formatNumber(highest.attendance ?? 0)}, in het seizoen ${highest.match.season}`}</Text>
       )}
       <Disclosure summary="Per thuiswedstrijd">
-        <DataTable
-          caption={`Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen tegen ${name}`}
-          // The matches sort on their day, not on the words of the row.
-          columns={[{ date: true, name: 'Wedstrijd' }, ...(choice === 'all' ? ['Competitie'] : []), 'Aantal']}
-          rows={slots.map((slot) => ({
-            cells: [...(choice === 'all' ? [slot.match.competition] : []), cell(slot.attendance)],
-            header: formatTableDay(slot.match.matchDate),
-            // The days sort by the date, not by the words of the day.
-            sortHeader: slot.match.matchDate,
-          }))}
-        />
+        {/* Only a table of all competitions has a column for the button. */}
+        {choice === 'all' ? (
+          <DataTable.More about={`kolommen van Toeschouwers tegen ${name}`}>{crowdTable}</DataTable.More>
+        ) : (
+          crowdTable
+        )}
       </Disclosure>
       <Text appearance="meta">
         {known === slots.length
@@ -430,10 +442,7 @@ export function ClubPlacesCard({ name, places }: { name: string; places: readonl
         caption={`De plek in de competitie waarin ${name} en sc Heerenveen eindigden, per seizoen`}
         columns={[{ date: true, name: 'Seizoen' }, 'Onze plek', 'Hun plek']}
         rows={places.map(({ competition, ours, season, theirs }) => ({
-          cells: [
-            figureCell(ours, placeInLeague(ours, competition)),
-            figureCell(theirs, placeInLeague(theirs, competition)),
-          ],
+          cells: [placeCell(ours, competition), placeCell(theirs, competition)],
           header: season,
         }))}
       />

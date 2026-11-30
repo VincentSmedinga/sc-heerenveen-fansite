@@ -262,11 +262,12 @@ describe('StandingsTable', () => {
     })
   })
 
-  it('has no area that scrolls sideways', () => {
+  it('stands in a block that scrolls sideways when it does not fit, named by its caption', () => {
     const { container } = render(<StandingsTable {...props} />)
 
     expect(screen.queryByRole('region')).toBeNull()
-    expect(container.querySelector('[tabindex]')).toBeNull()
+    expect(container.querySelector('.hf-table-scroll > table')).not.toBeNull()
+    expect(container.querySelector('.hf-table-scroll')?.getAttribute('aria-label')).toBe(props.caption)
   })
 
   it('has a legend in the full table only', () => {
@@ -292,7 +293,7 @@ describe('StandingsTable', () => {
       const { container } = render(<StandingsTable {...props} rows={deducted} />)
 
       expect(lines(container)).toEqual(['gespeeld, punten', 'Testdorp FC: 6 punten aftrek.'])
-      expect(container.querySelector('table')?.nextElementSibling?.lastElementChild?.textContent).toBe(
+      expect(container.querySelector('.hf-table-scroll')?.nextElementSibling?.lastElementChild?.textContent).toBe(
         'Testdorp FC: 6 punten aftrek.',
       )
     })

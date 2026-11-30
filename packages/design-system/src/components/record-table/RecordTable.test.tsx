@@ -158,11 +158,11 @@ describe('RecordTable', () => {
     expect(legendOf(container)).toEqual(['gespeeld', 'winst', 'gelijk', 'verlies', 'punten', 'doelsaldo'])
   })
 
-  it('has no bars, no area that scrolls sideways, no link and no image', () => {
+  it('has no bars, no link and no image, and stands in a block that scrolls when it does not fit', () => {
     const { container } = render(<RecordTable {...props} />)
 
     expect(container.querySelector('.hf-bar')).toBeNull()
-    expect(container.querySelector('[tabindex]')).toBeNull()
+    expect(container.querySelector('.hf-table-scroll')?.getAttribute('aria-label')).toBe(props.caption)
     expect(screen.queryAllByRole('link')).toHaveLength(0)
     // The icons of the headers are drawings, hidden from assistive technology: no image.
     expect(container.querySelector('img, picture, [role="img"]')).toBeNull()

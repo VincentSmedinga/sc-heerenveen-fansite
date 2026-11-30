@@ -42,12 +42,12 @@ describe('data-table.css', () => {
     expect(css).toMatch(/\.hf-data-table-text \.hf-data-table-folded \{\s*display: none;/u)
   })
 
-  it('hides the more columns only in a block under 24rem of its own, and only after the script has run', () => {
+  it('hides the more columns only in a block under 25rem of its own, and only after the script has run', () => {
     expect(css).toMatch(/\.hf-data-table-more \{[^}]*container: hf-data-table-more \/ inline-size;/u)
     expect(css).toMatch(/\.hf-data-table-more \.hf-data-table-more-button \{\s*display: none;/u)
     expect(css).toMatch(/\.hf-data-table-more-button \{[^}]*font-size: var\(--hf-body-font-size\);/u)
 
-    const start = css.indexOf('@container hf-data-table-more (inline-size < 24rem)')
+    const start = css.indexOf('@container hf-data-table-more (inline-size < 25rem)')
 
     expect(start).not.toBe(-1)
     expect(css.slice(start)).toMatch(
@@ -100,6 +100,21 @@ describe('data-table.css', () => {
     expect(rule).not.toContain('nowrap')
   })
 
+  it('scrolls a table that does not fit in its own block, which keeps hidden words inside it', () => {
+    expect(css).toMatch(/\.hf-table-scroll \{\s*overflow-x: auto;\s*position: relative;\s*\}/u)
+  })
+
+  it('keeps a season whole, and lets a cell that may wrap break at its spaces', () => {
+    expect(css).toMatch(/\.hf-data-table \.hf-data-table-whole \{\s*white-space: nowrap;/u)
+    expect(css).toMatch(/\.hf-data-table td\.hf-cell-wraps \{\s*white-space: normal;/u)
+  })
+
+  it('keeps room behind the last column of signs, for the ring of its link', () => {
+    expect(css).toMatch(
+      /\.hf-table-scroll \.hf-data-table-mark-column:last-child \{\s*padding-inline-end: var\(--hf-space-s\);/u,
+    )
+  })
+
   it('draws a sign in red text on a red fill', () => {
     expect(css).toMatch(
       /\.hf-data-table-mark \{[^}]*background-color: var\(--hf-colour-background-missing\);[^}]*color: var\(--hf-colour-text-missing\);/u,
@@ -112,14 +127,5 @@ describe('data-table.css', () => {
 
   it('has a sign whose text reaches 4.5:1 on its fill in a browser without light-dark()', () => {
     expect(contrast(fallback('text-missing'), fallback('background-missing'))).toBeGreaterThanOrEqual(4.5)
-  })
-
-  it('halves the space beside the number columns of a table with more columns in that narrow block', () => {
-    const narrow = css.slice(css.indexOf('@container hf-data-table-more (inline-size < 24rem)'))
-
-    expect(narrow).toMatch(
-      /\.hf-data-table-more \.hf-data-table :is\(th, td\)\.hf-numeric \{\s*padding-inline: calc\(var\(--hf-space-xs\) \/ 2\);/u,
-    )
-    expect(narrow).toMatch(/:first-child \{\s*padding-inline-end: calc\(var\(--hf-space-xs\) \/ 2\);/u)
   })
 })

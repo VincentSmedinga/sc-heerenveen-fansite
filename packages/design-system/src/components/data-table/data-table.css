@@ -98,33 +98,6 @@
     justify-content: flex-end;
   }
 
-  /*
-   * A table that sorts has buttons of at least 24 pixels wide in its headers, so its number
-   * columns are wider than the numbers, and the arrow of the sorted column needs room as well.
-   * On the narrowest phones the columns give up most of their space beside the text, so a
-   * list with seven columns, such as the opponents with the points, still fits at 320 pixels
-   * when a column is sorted. From a wider phone they keep a little more, so the numbers of
-   * two columns do not run together.
-   */
-  .hf-data-table-sortable :is(th, td).hf-numeric {
-    padding-inline: calc(var(--hf-space-xs) / 2);
-  }
-
-  /* The first column keeps less room after it too: the number columns have their own space. */
-  .hf-data-table-sortable :is(th, td):first-child {
-    padding-inline-end: calc(var(--hf-space-xs) / 2);
-  }
-
-  @container hf-table (inline-size >= 24rem) {
-    .hf-data-table-sortable :is(th, td).hf-numeric {
-      padding-inline: var(--hf-space-xs);
-    }
-
-    .hf-data-table-sortable :is(th, td):first-child {
-      padding-inline-end: var(--hf-space-xs);
-    }
-  }
-
   /* A score such as 35–17 stays on one line, so it reads as one figure; the row header gives way. */
   .hf-data-table-sortable td.hf-numeric {
     white-space: nowrap;
@@ -339,7 +312,8 @@
   /*
    * Columns behind a button (`more` on a column, `DataTable.More` round the table). The room is
    * that of the block, so it is right in a narrow column on a wide screen too. Where the block
-   * is under 24rem, which is what the six figures and a name like Go Ahead Eagles need (the
+   * is under 25rem, which is a little more than the widest of these tables needs with all its
+   * columns, such as the crowds against a club with the competition (the
    * card of a phone is about 20rem, the card beside the sidebar of a desktop about 28rem), the
    * columns are hidden and the button is there, but only once the script has run
    * (`data-ready`): without it every column stays and the button does not exist. A hidden
@@ -355,25 +329,13 @@
     font-size: var(--hf-body-font-size);
   }
 
-  @container hf-data-table-more (inline-size < 24rem) {
+  @container hf-data-table-more (inline-size < 25rem) {
     .hf-data-table-more[data-ready] .hf-data-table-more-button {
       display: inline-block;
     }
 
     .hf-data-table-more[data-ready]:not([data-open]) .hf-more-column {
       display: none;
-    }
-
-    /*
-     * The number columns give up half of their space beside the text, as in a table that sorts,
-     * so the five figures of a player, with minutes of four digits, still fit at 320 pixels.
-     */
-    .hf-data-table-more .hf-data-table :is(th, td).hf-numeric {
-      padding-inline: calc(var(--hf-space-xs) / 2);
-    }
-
-    .hf-data-table-more .hf-data-table :is(th, td):first-child {
-      padding-inline-end: calc(var(--hf-space-xs) / 2);
     }
   }
 }
@@ -389,5 +351,37 @@
     .hf-data-table-more:is([data-open], :not([data-ready])) .hf-data-table td.hf-cell-breaks {
       white-space: normal;
     }
+  }
+}
+
+@layer hf.components {
+  /*
+   * A table that is wider than its room scrolls sideways in its own block, so the page does not
+   * (see TableScroll). The cells keep their space round them, so the ring of a link or a button
+   * in a cell stays inside the block. The block is positioned, so words that are hidden from
+   * the eye stay inside it too and don't widen the page.
+   */
+  .hf-table-scroll {
+    overflow-x: auto;
+    position: relative;
+  }
+
+  /*
+   * A column of signs has no room at its sides, so the last one keeps a step behind it: the
+   * ring of its link, which stands 5 pixels out, stays inside the block that scrolls, in the
+   * compact admin too.
+   */
+  .hf-table-scroll .hf-data-table-mark-column:last-child {
+    padding-inline-end: var(--hf-space-s);
+  }
+
+  /* A cell that may wrap at its spaces, such as "3 (Eerste divisie)". */
+  .hf-data-table td.hf-cell-wraps {
+    white-space: normal;
+  }
+
+  /* A part of a row header that stays on one line, such as a season. */
+  .hf-data-table .hf-data-table-whole {
+    white-space: nowrap;
   }
 }

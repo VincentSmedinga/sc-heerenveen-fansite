@@ -121,7 +121,7 @@ Zo test je het: verstuur het formulier leeg en met foute waarden, met alleen het
       De randen en vullingen van een pictogram halen minstens 3:1 tegen het vlak (1.4.11), en kleur herhaalt altijd een vorm (1.4.1).
       In geforceerde kleuren zijn de vullingen `CanvasText` of `Canvas`.
 - [ ] Elke tabel die een lijst is, kan sorteren, en een tabel gaat er alleen uit met een reden: een ranglijst, een lijst in twee tabellen, een tabel met een totaalrij of een gaprij, of een vaste reeks.
-      Een tabel die niet sorteert, stuurt geen script mee.
+      Een tabel die niet sorteert, stuurt alleen het kleine script van het schuivende vlak mee (`TableScroll`).
 - [ ] Een tabel die kan sorteren, werkt ook zonder JavaScript: de server stuurt de hele tabel in de volgorde van de pagina, met koppen van gewone tekst en zonder knoppen die niets doen.
       Met JavaScript wordt de kop van een sorteerbare kolom een knop (4.1.2).
 - [ ] De gesorteerde kop heeft `aria-sort="ascending"` of `"descending"`, en de andere sorteerbare koppen `"none"`.
@@ -137,8 +137,10 @@ Zo test je het: verstuur het formulier leeg en met foute waarden, met alleen het
       Een verborgen regel is ook weg voor een schermlezer en het toetsenbord, zodat de focus niet op een link erin komt.
       Na "Toon minder" is de knop met de focus in beeld (2.4.11).
       Zonder JavaScript staan alle regels er en is er geen knop.
-- [ ] De knop in de kop is minstens 24 bij 24 pixels (2.5.8), en de tabel past op 320 pixels zonder zijwaarts scrollen (1.4.10).
-      Een tabel die niet past met hele woorden, krijgt pictogrammen.
+- [ ] De knop in de kop is minstens 24 bij 24 pixels (2.5.8), en de tabel past op 320 pixels zonder zijwaarts scrollen, voor "Toon meer" (1.4.10).
+      Een tabel die niet past met hele woorden, krijgt pictogrammen, en verbergt zo nodig een kolom achter "Toon meer".
+- [ ] Past een volle tabel niet, na "Toon meer", zonder JavaScript of met grote tekst, dan schuift ze opzij in haar eigen vlak en schuift de pagina niet.
+      Het vlak heeft het bijschrift als naam, schuift met de pijltoetsen en neemt alleen de focus als er iets te schuiven is (2.1.1, 2.4.7).
 
 Zo test je het: tab naar een kop, druk Enter en spatie, en kijk of de volgorde en de pijl veranderen, de focus blijft en de schermlezer de regel voorleest.
 Druk een derde keer en kijk of de tabel in de volgorde van de pagina terug is.

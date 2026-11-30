@@ -139,8 +139,10 @@ describe('SeasonBySeasonCard with a season in the Eerste divisie', () => {
   it('writes the league in the place cell, only for a season outside the Eredivisie', () => {
     const html = render({ places: mixed })
 
-    expect(html).toContain('3 (Eerste divisie)')
-    expect(html).toContain('2 (Eerste divisie)')
+    // The words of the division stay together, so a place breaks only before them.
+    expect(html).toContain('3 (Eerste\u00a0divisie)')
+    expect(html).toContain('2 (Eerste\u00a0divisie)')
+    expect(html).toContain('<td class="hf-numeric hf-cell-wraps">3 (Eerste')
     expect(html).not.toContain('9 (')
     expect(html).not.toContain('1 (')
   })
@@ -215,7 +217,7 @@ describe('SeasonBySeasonCard', () => {
   })
 
   it('marks the going season as nu and says in the caption which competitions are counted', () => {
-    expect(render()).toContain('2026/27 (nu)')
+    expect(render()).toContain('<span class="hf-data-table-whole">2026/27</span> (nu)')
     expect(render({ choice: 'cup' })).toContain('in de KNVB Beker')
     expect(render()).not.toContain('in de KNVB Beker')
   })
@@ -223,9 +225,9 @@ describe('SeasonBySeasonCard', () => {
   it('gives a season without a table a dash and "geen stand", before the first table and in between', () => {
     const html = render()
 
-    expect(html).toContain('2024/25</a><span class="hf-visually-hidden">, geen stand')
-    expect(html).toContain('2009/10</a><span class="hf-visually-hidden">, geen stand')
-    expect(html).not.toContain('2025/26</a><span class="hf-visually-hidden">, geen stand')
+    expect(html).toContain('2024/25</span></a><span class="hf-visually-hidden">, geen stand')
+    expect(html).toContain('2009/10</span></a><span class="hf-visually-hidden">, geen stand')
+    expect(html).not.toContain('2025/26</span></a><span class="hf-visually-hidden">, geen stand')
   })
 
   it('says what was taken off, and nothing about the place after it', () => {

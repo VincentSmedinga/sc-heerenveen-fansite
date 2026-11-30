@@ -1,4 +1,12 @@
-import { Card, Heading, PlayerFiguresTable, tableColumns, Text, TopScorersTable } from '@fansite/design-system'
+import {
+  Card,
+  DataTable,
+  Heading,
+  PlayerFiguresTable,
+  tableColumns,
+  Text,
+  TopScorersTable,
+} from '@fansite/design-system'
 
 import type { ReportFigures } from './report-figures'
 
@@ -79,10 +87,12 @@ export function AllPlayersCard({
               ? '1 speler staat in de verslagen'
               : `${figures.players.length} spelers staan in de verslagen`}
           </Text>
-          <PlayerFiguresTable
-            caption={`Alle spelers in de verslagen van sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition, competitions)}`}
-            rows={figureRows(figures.players)}
-          />
+          <DataTable.More about="kolommen van Alle spelers">
+            <PlayerFiguresTable
+              caption={`Alle spelers in de verslagen van sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition, competitions)}`}
+              rows={figureRows(figures.players)}
+            />
+          </DataTable.More>
         </>
       )}
       <Footing figures={figures} />

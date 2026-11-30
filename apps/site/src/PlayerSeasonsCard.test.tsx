@@ -59,7 +59,7 @@ describe('the cards in the table Per seizoen', () => {
       'yellow',
       'red',
     ])
-    expect(field.columns.map(({ more }) => more === true)).toEqual([false, false, false, false, false, true, true])
+    expect(field.columns.map(({ more }) => more === true)).toEqual([false, true, false, false, false, true, true])
     expect(keeper.columns.map(({ id }) => id)).toEqual([
       'played',
       'minutes',
@@ -101,7 +101,7 @@ describe('the cards in the table Per seizoen', () => {
   })
 
   it('has no button Toon meer when no column is left behind it', () => {
-    const html = render([season('2004/05', { red: undefined, yellow: undefined })])
+    const html = render([season('2004/05', { red: undefined, started: undefined, yellow: undefined })])
 
     expect(html).not.toContain('hf-data-table-more')
     expect(render([season('2004/05')])).toContain('hf-data-table-more')
@@ -136,7 +136,7 @@ describe('the table Per seizoen', () => {
     expect(html).toContain('<span class="hf-meta hf-data-table-aside">nr. 35</span>')
     expect(html).toContain('<tr class="hf-data-table-total"><th scope="row">Totaal</th>')
     expect(html).toMatch(
-      /<th scope="row">Totaal<\/th><td class="hf-numeric">60<\/td><td class="hf-numeric">56<\/td><td class="hf-numeric">5\.000<\/td><td class="hf-numeric">10<\/td><td class="hf-numeric">2<\/td><td class="hf-numeric hf-more-column">4<\/td><td class="hf-numeric hf-more-column">0<\/td>/,
+      /<th scope="row">Totaal<\/th><td class="hf-numeric">60<\/td><td class="hf-numeric hf-more-column">56<\/td><td class="hf-numeric">5\.000<\/td><td class="hf-numeric">10<\/td><td class="hf-numeric">2<\/td><td class="hf-numeric hf-more-column">4<\/td><td class="hf-numeric hf-more-column">0<\/td>/,
     )
   })
 

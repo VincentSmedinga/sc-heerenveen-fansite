@@ -7,6 +7,7 @@ import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
 import { PlayerName } from '../player-name/PlayerName'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { type TableColumn, tableColumns, tableLegend } from '../table-columns'
+import { TableScroll } from '../table-scroll/TableScroll'
 
 export type TopScorersTablePlayer = {
   /** The given name of the player, in the normal weight. Leave it out when it is not known. */
@@ -138,50 +139,52 @@ export const TopScorersTable = ({
       {...props}
       className={classNames('hf-top-scorers hf-bar-place', showYears && 'hf-top-scorers-years', className)}
     >
-      <table className="hf-top-scorers-table hf-bar-table">
-        <caption className="hf-visually-hidden">{caption}</caption>
-        <thead>
-          <tr>
-            <th className="hf-numeric" scope="col">
-              <abbr title="Plaats">
-                <span aria-hidden="true">#</span>
-                <span className="hf-visually-hidden">plaats</span>
-              </abbr>
-            </th>
-            <th scope="col">Speler</th>
-            {showYears ? <th scope="col">Jaren</th> : null}
-            <th className={classNames('hf-numeric', shares !== null && 'hf-bar-head')} scope="col">
-              <TableColumnHead icon={figure.icon} name={figure.name} />
-            </th>
-            {showGoalsPerMatch ? (
+      <TableScroll className="hf-table-block" label={caption}>
+        <table className="hf-top-scorers-table hf-bar-table">
+          <caption className="hf-visually-hidden">{caption}</caption>
+          <thead>
+            <tr>
               <th className="hf-numeric" scope="col">
-                <TableColumnHead icon={tableColumns.goalsPerMatch.icon} name={tableColumns.goalsPerMatch.name} />
+                <abbr title="Plaats">
+                  <span aria-hidden="true">#</span>
+                  <span className="hf-visually-hidden">plaats</span>
+                </abbr>
               </th>
-            ) : null}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, index) => (
-            <tr key={row.players[0].id}>
-              <PlaceCell position={row.position} shared={shared[index]!} />
-              <th scope="row">
-                {row.players.map((player, place) => (
-                  <Fragment key={player.id}>
-                    <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />
-                    {place === row.players.length - 1 ? null : ', '}
-                  </Fragment>
-                ))}
+              <th scope="col">Speler</th>
+              {showYears ? <th scope="col">Jaren</th> : null}
+              <th className={classNames('hf-numeric', shares !== null && 'hf-bar-head')} scope="col">
+                <TableColumnHead icon={figure.icon} name={figure.name} />
               </th>
-              {showYears ? <td>{row.players[0].years}</td> : null}
-              <td className="hf-numeric hf-key">
-                {formatNumber(row.goals)}
-                {shares !== null ? <Bar share={shares[index]!} /> : null}
-              </td>
-              {showGoalsPerMatch ? <td className="hf-numeric">{row.players[0].goalsPerMatch}</td> : null}
+              {showGoalsPerMatch ? (
+                <th className="hf-numeric" scope="col">
+                  <TableColumnHead icon={tableColumns.goalsPerMatch.icon} name={tableColumns.goalsPerMatch.name} />
+                </th>
+              ) : null}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row, index) => (
+              <tr key={row.players[0].id}>
+                <PlaceCell position={row.position} shared={shared[index]!} />
+                <th scope="row">
+                  {row.players.map((player, place) => (
+                    <Fragment key={player.id}>
+                      <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />
+                      {place === row.players.length - 1 ? null : ', '}
+                    </Fragment>
+                  ))}
+                </th>
+                {showYears ? <td>{row.players[0].years}</td> : null}
+                <td className="hf-numeric hf-key">
+                  {formatNumber(row.goals)}
+                  {shares !== null ? <Bar share={shares[index]!} /> : null}
+                </td>
+                {showGoalsPerMatch ? <td className="hf-numeric">{row.players[0].goalsPerMatch}</td> : null}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableScroll>
       <p className="hf-meta hf-bar-legend">
         {showGoalsPerMatch ? (
           <>

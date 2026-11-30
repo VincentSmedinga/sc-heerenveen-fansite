@@ -206,7 +206,7 @@ describe('the page /wedstrijden/cijfers/alle', () => {
       '/wedstrijden/2025-26',
       '/wedstrijden/2001-02',
     ])
-    expect(card).toContain('2026/27 (nu)')
+    expect(card).toContain('<span class="hf-data-table-whole">2026/27</span> (nu)')
     expect(card).not.toContain('We kennen de plek')
   })
 

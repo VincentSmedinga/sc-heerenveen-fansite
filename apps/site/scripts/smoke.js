@@ -1275,7 +1275,10 @@ await withEmptyDatabase((database) =>
       allSeasonsHtml,
       /<caption class="hf-visually-hidden">De seizoenen van sc Heerenveen: de plek in de competitie waarin we speelden/,
     )
-    assert.match(allSeasonsHtml, /<th scope="row"><a href="\/wedstrijden">[^<]*\(nu\)<\/a><\/th>/)
+    assert.match(
+      allSeasonsHtml,
+      /<th scope="row"><a href="\/wedstrijden"><span class="hf-data-table-whole">[^<]*<\/span> \(nu\)<\/a><\/th>/,
+    )
     assert.match(
       allSeasonsHtml,
       /wedstrijden<\/span><span class="hf-key-figure-stop">, <\/span><span class="hf-meta hf-key-figure-note">gespeeld in alle competities sinds /,
@@ -1882,7 +1885,7 @@ await withEmptyDatabase((database) =>
     // and last the number of matches, in the short form.
     assert.match(
       clubHtml,
-      /id="uitslagen-geteld".*?hf-donut-chart-group.*?hf-donut-chart-small.*?Doelpunten: \d+ gemaakt, \d+ tegen\..*?<th scope="col"><span aria-hidden="true">\w+ \d+×.*?<th scope="col">Competitie<\/th>/s,
+      /id="uitslagen-geteld".*?hf-donut-chart-group.*?hf-donut-chart-small.*?Doelpunten: \d+ gemaakt, \d+ tegen\..*?<th scope="col"><span aria-hidden="true">\w+ \d+×.*?<th[^>]* scope="col">Competitie<\/th>/s,
     )
     assert.doesNotMatch(clubHtml, /\d+ keer (?:gewonnen|gelijk|verloren)/)
     // Voorbeeld United was visited twice in the league, in a stadium with two names, so it has

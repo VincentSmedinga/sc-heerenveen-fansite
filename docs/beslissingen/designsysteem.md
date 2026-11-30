@@ -1751,6 +1751,7 @@
   De kolom Doelpunten is vervallen: de laatste kolom is het doelsaldo en sorteert daarop, en Punten staat bij beide keuzes.
 - **Later:** zie _Elke tabel van `DataTable` die een lijst is, sorteert standaard_ (17 november 2026): een tabel sorteert niet meer op aanvraag maar standaard, ook een tabel met tekst, een derde klik zet de tabel terug in de volgorde van de pagina, en gelijke waarden staan op de gegeven volgorde, behalve in een tabel met getallen, waar de eerste kolom nog beslist.
 - **Later:** zie _Een kolom die op datum sorteert zegt "van oud naar nieuw"_ (30 november 2026): een kolom met `date` heeft eigen woorden voor de richting.
+- **Later:** sinds 30 november 2026 hebben de cijferkolommen op elke breedte dezelfde ruimte (#1782); zie _Tussen twee cijferkolommen staat op elke breedte 16 pixels_.
 
 ## De schakelaar is een baan met een schuivende knop
 
@@ -3557,6 +3558,7 @@
   Een pagina van 84 rem was breder dan de kop, het menu en de voet.
 - **Alternatieven:** de oude opbouw laten staan voor een volgende pagina (dode CSS die elke wijziging moet meedragen); `Page.Main` zonder `areas` ook 64 rem breed maken (dan worden de tekstpagina's te breed om te lezen).
 - **Later:** de beslissingen _De inhoud staat in een smallere kolom, met plaats voor een zijbalk_, _Page.Body is het raster, met een hoofdkolom en een zijbalk_, _Een pagina van 64 rem, met kolommen van 36, 4 en 24 rem_, _De hoofdkolom is 38 rem, met 2 rem ruimte naast de zijbalk_, _De kaarten van een zijbalk staan standaard onder elkaar, naast elkaar is een optie_, _De tweede kolom begint bij 52 rem, voor alle pagina's met een zijbalk_, _Een pagina kan breed zijn, met een hoofdkolom van 58 rem en de zijbalk van 24 rem_ en _Een brede pagina zonder zijbalk vult de hele breedte_ gelden niet meer.
+- **Later:** sinds 30 november 2026 staat elke tabel in een vlak dat opzij schuift als ze niet past (#1782); zie _Een tabel die niet past verbergt een kolom en wordt niet krapper_.
 
 ## Een rij van een tabel om in te vullen kan omhoog en omlaag
 
@@ -3821,6 +3823,7 @@
   De volgorde van de pagina heeft betekenis (de nieuwste eerst, A tot Z), en een bezoeker die hem kwijt is, heeft anders alleen een nieuwe lading als weg terug.
 - **Alternatieven:** alleen de lijsten kiezen die erom vroegen (blijft ongelijk, en elke pagina moet eraan denken); sorteren in het adres (elke pagina krijgt een parameter en een herlading, meerdere tabellen op één pagina botsen, en de pagina's zijn statisch en gecachet op gedeelde hosting); twee standen in plaats van drie (geen weg terug zonder te herladen); een aparte knop voor de oorspronkelijke volgorde (een extra bedieningselement per tabel); de keuze bewaren in `localStorage` (een sleutel per tabel en een afspraak over wat we bewaren); een voorvoegsel zelf weglaten (het component kent de namen niet, en "De Graafschap" is een club en geen achternaam).
 - **Later:** vervangt van _Een tabel sorteert op een kolom met knoppen in de koppen, die er alleen met JavaScript zijn_ (31 oktober 2026) de regels dat een tabel opt-in sorteert, dat een tabel met tekst niet sorteert en dat twee klikken genoeg zijn.
+- **Later:** sinds 30 november 2026 stuurt elke tabel het script van het schuivende vlak mee (#1782); zie _Een tabel die niet past verbergt een kolom en wordt niet krapper_.
 
 ## De kolommen van de tabellen hebben een pictogram in plaats van een letter
 
@@ -3923,6 +3926,7 @@
   De tabel Alle spelers zet de minimale breedte op 0, omdat acht kolommen met ruimte voor twee cijfers niet op een telefoon van 320 pixels passen; haar kolommen zijn zo breed als hun cijfers en pictogram.
 - **Waarom:** de breedte van een cijferkolom hoort niet af te hangen van de lengte van de rijkoppen, en `content-box` houdt de ruimte voor twee cijfers los van de padding, die per tabel verschilt.
 - **Alternatieven:** een vaste breedte voor cijferkolommen, wat breekt bij een score als 35–17 en bij een kop met een woord; alleen `DataTable`, wat de andere tabellen uit de pas laat lopen; `table-layout: fixed`, waarbij de browser de inhoud niet kent.
+- **Later:** sinds 30 november 2026 heeft elke cijferkolom dezelfde ruimte aan de zijkanten, en wachten basis, gewisseld, ingevallen, geel en rood van Alle spelers bij weinig ruimte achter "Toon meer" (#1782); zie _Tussen twee cijferkolommen staat op elke breedte 16 pixels_.
 
 ## De doelpunten hebben een gewone bal, zonder plus
 
@@ -4046,6 +4050,7 @@
   Reflow (WCAG 1.4.10) blijft goed: inzoomen maakt het venster en dus de kolom in rem smaller, dus de smalle opvulling volgt vanzelf.
 - **Alternatieven:** de media queries laten staan (klopt niet in een smalle kolom); een wrapper om elke tabel in elk component (alleen waar nog geen container om de tabel stond: `DataTable`); een container op de tabel zelf (werkt niet, zie boven); een naamloze container (breekt de queries van de containers eromheen).
 - **Later:** maakt de regels over 24 rem voor de kolommen met cijfers (_Het pictogram in een tabelkop krimpt niet, en een kolom met cijfers is zo breed als zijn cijfers_ en de besluiten over `PlayerFiguresTable` en de paginering) tot regels voor de breedte van de tabel of de plek, niet van het venster.
+- **Later:** sinds 30 november 2026 hebben de cijferkolommen op elke breedte dezelfde ruimte (#1782); zie _Tussen twee cijferkolommen staat op elke breedte 16 pixels_.
 
 ## Rasters en rijen van cijfers, vragen, spelers en uitslagen wisselen op de breedte van hun eigen kolom
 
@@ -4747,6 +4752,7 @@
 - **Waarom:** met de minuten erbij paste de tabel niet op 320 pixels.
   De projecteigenaar wil de minuten op een telefoon meteen zien.
 - **Alternatieven:** de minuten achter "Toon meer" (het seizoen blijft dan op één regel); de tabel zijwaarts laten scrollen.
+- **Later:** sinds 30 november 2026 hebben de cijferkolommen op elke breedte dezelfde ruimte (#1782); zie _Tussen twee cijferkolommen staat op elke breedte 16 pixels_.
 
 ## Het rondje van de tegenstander is gevuld met de clubkleur
 
@@ -5333,3 +5339,40 @@
 - **Waarom:** Per competitie past met alle kolommen niet in een kaart van 208 tot 290 pixels, en ook niet op een telefoon van 320 pixels.
   De breedte van de kaarten is het besluit van #1782, dat hier eerder nodig was.
 - **Alternatieven:** de kaart die opengaat over de hele rij laten lopen (de kaart springt dan onder de knop weg); de tabel in zijn eigen vlak laten schuiven (dat vraagt #1782 pas, en #1777 vraagt dat ze past); kleinere letters.
+
+## Tussen twee cijferkolommen staat op elke breedte 16 pixels
+
+- **Datum:** 30 november 2026
+- **Besluit:** elke cijferkolom houdt op elke breedte `--hf-space-s` aan beide kanten (#1782).
+- **Waarom:** twee getallen naast elkaar houd je zo in één oogopslag uit elkaar.
+  Het is de basiswaarde van de tabel, dus de uitzonderingen vervallen.
+- **Alternatieven:** 8 pixels (lange getallen blijven dicht op elkaar, en op een breed scherm is het minder dan nu); 12 pixels (twee stappen in plaats van één); de krapte op smalle tabellen houden.
+- **Gevolg:** meer namen en woorden breken af.
+- **Keuzes bij het bouwen:**
+  - Alleen de tabellen van `DataTable.Group` en de kolommen met tekens in het beheer houden hun ruimte.
+    In de tabel van een strafschoppenserie houden de namen hun ruimte; de kolommen Nr. en Stand krijgen die van een cijferkolom.
+    Een test leest elk CSS-bestand en faalt als een regel voor een cel opzij minder dan `--hf-space-s` zet, buiten die uitzonderingen.
+
+## Een tabel die niet past verbergt een kolom en wordt niet krapper
+
+- **Datum:** 30 november 2026
+- **Besluit:** past een tabel niet, dan gaat een kolom achter "Toon meer" (#1782).
+  Na die knop, of zonder JavaScript, schuift de volle tabel binnen zijn eigen vlak.
+- **Waarom:** de bezoeker kiest zelf voor alle kolommen, en de pagina blijft staan.
+- **Alternatieven:** minder ruimte of kleinere letters; de volle tabel buiten de kaart laten steken, zoals nu soms gebeurt.
+- **Keuzes bij het bouwen:**
+  - Elke tabel van `DataTable`, `RecordTable`, `StandingsTable`, `TopScorersTable` en `PlayerFiguresTable` staat in `TableScroll`, behalve de tabellen van een `DataTable.Group`, die passen.
+    `InputTable` en `MatchPenaltySeries` niet: de eerste wordt op een smal scherm een lijst van velden, en in de tweede breken de namen af.
+    Het vlak is een groep met het bijschrift als naam, en kan de focus krijgen.
+    Met JavaScript meet een `ResizeObserver` of er iets te schuiven is; past de tabel, dan vervallen de naam en de focus.
+    Een `region` was het alternatief; dan staat elke tabel als oriëntatiepunt in de lijst van de schermlezer.
+  - `DataTable.More` verbergt zijn kolommen onder 25rem in plaats van 24rem: de toeschouwers tegen een club kunnen met alle kolommen 387 pixels nodig hebben.
+  - Een cel mag met `wraps` bij zijn spaties afbreken, zoals "(Eerste divisie)", en een deel van een rijkop met `hf-data-table-whole` breekt nooit, zoals een seizoen.
+
+## Twee kaarten staan pas naast elkaar als elk zo breed is als op een telefoon
+
+- **Datum:** 30 november 2026
+- **Besluit:** op de pagina's Cijfers is elke kaart naast een andere minstens 328 pixels breed (#1782).
+- **Waarom:** smallere kaarten geven een tabel minder ruimte dan een telefoon.
+- **Alternatieven:** twee kaarten houden en meer kolommen verbergen (dat lost niet elke tabel op).
+- **Later:** dit is al gebouwd met #1777; zie _Een geopende tabel past ook in een smalle kaart_.

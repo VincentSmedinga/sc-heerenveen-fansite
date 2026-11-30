@@ -77,6 +77,16 @@
     th:first-child {
       inline-size: 1.5rem;
     }
+
+    /*
+     * The number of the round and the standing are columns of figures: they have the room of
+     * one, beside their headers too.
+     */
+    th:first-child,
+    td.hf-match-penalty-standing,
+    thead th:last-child {
+      padding-inline: var(--hf-space-s);
+    }
   }
 
   .hf-match-penalty-standing {

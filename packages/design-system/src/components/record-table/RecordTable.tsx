@@ -4,6 +4,7 @@ import { formatNumber } from '../../number'
 import { classNames } from '../classNames'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { signedNumber, type TableColumn, tableColumns, tableLegend } from '../table-columns'
+import { TableScroll } from '../table-scroll/TableScroll'
 
 export type RecordTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /**
@@ -91,41 +92,43 @@ export const RecordTable = ({ caption, className, rows, total, ...props }: Recor
 
   return (
     <div {...props} className={classNames('hf-record-table hf-bar-place', className)}>
-      <table className="hf-bar-table">
-        <caption className="hf-visually-hidden">{caption}</caption>
-        <thead>
-          <tr>
-            <th scope="col">
-              <span className="hf-visually-hidden">Onderdeel</span>
-            </th>
-            {shown.map((column) => (
-              <th
-                className={classNames('hf-numeric', column.more === true && 'hf-more-column')}
-                key={column.id}
-                scope="col"
-              >
-                <TableColumnHead icon={column.icon} name={column.name} />
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.name}>
-              <th scope="row">{row.name}</th>
-              {cells(row)}
-            </tr>
-          ))}
-        </tbody>
-        {total && (
-          <tfoot>
+      <TableScroll className="hf-table-block" label={caption}>
+        <table className="hf-bar-table">
+          <caption className="hf-visually-hidden">{caption}</caption>
+          <thead>
             <tr>
-              <th scope="row">{total.name}</th>
-              {cells(total)}
+              <th scope="col">
+                <span className="hf-visually-hidden">Onderdeel</span>
+              </th>
+              {shown.map((column) => (
+                <th
+                  className={classNames('hf-numeric', column.more === true && 'hf-more-column')}
+                  key={column.id}
+                  scope="col"
+                >
+                  <TableColumnHead icon={column.icon} name={column.name} />
+                </th>
+              ))}
             </tr>
-          </tfoot>
-        )}
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.name}>
+                <th scope="row">{row.name}</th>
+                {cells(row)}
+              </tr>
+            ))}
+          </tbody>
+          {total && (
+            <tfoot>
+              <tr>
+                <th scope="row">{total.name}</th>
+                {cells(total)}
+              </tr>
+            </tfoot>
+          )}
+        </table>
+      </TableScroll>
       <p className="hf-meta hf-bar-legend">{tableLegend(shown)}</p>
     </div>
   )

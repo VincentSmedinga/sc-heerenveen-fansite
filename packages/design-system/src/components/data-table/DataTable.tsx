@@ -1,5 +1,6 @@
 import {
   Children,
+  cloneElement,
   type ComponentPropsWithoutRef,
   type CSSProperties,
   isValidElement,
@@ -113,7 +114,11 @@ type DataTableBaseProps = Omit<ComponentPropsWithoutRef<'table'>, 'children'> & 
  * table in the order of `rows`, with plain headers, and in the browser the headers of the
  * columns that can sort become buttons (see SortableDataTable). A click sorts, a second click
  * turns round and a third gives the order of `rows` back. A table that cannot sort, or has
- * `sortable={false}`, is the same plain table as ever and sends no script.
+ * `sortable={false}`, is the same plain table as ever.
+ *
+ * A table that is wider than its room scrolls sideways in its own block (`TableScroll`), which
+ * takes the focus only while there is something to scroll. Where a table does not fit, it hides
+ * columns behind `DataTable.More` first and never gets tighter.
  */
 export const DataTable = ({ legend, ...props }: DataTableProps) => {
   const legendId = useId()
@@ -138,9 +143,12 @@ const DataTableWithoutLegend = ({
   className,
   columns,
   rows,
+  scrolls = true,
   sortable = true,
   ...props
-}: DataTableProps) => {
+}: DataTableProps & { scrolls?: boolean }) => {
+  const label = scrolls ? caption : undefined
+
   if (sortable) {
     const clash = (rows as readonly DataTableRow[]).some(
       (row) => row.position !== undefined || row.total === true || row.gap === true,
@@ -169,6 +177,7 @@ const DataTableWithoutLegend = ({
           caption={caption}
           className={className}
           columns={textColumns}
+          label={label}
           rows={textRows}
           sortableColumns={sortableColumns}
         />
@@ -193,7 +202,11 @@ const DataTableWithoutLegend = ({
 
     // The room of the table itself decides when a column folds, or a header is short, so it
     // needs a container.
-    return <TableContainer fold={needsFoldContainer(textColumns)}>{table}</TableContainer>
+    return (
+      <TableContainer fold={needsFoldContainer(textColumns)} label={label}>
+        {table}
+      </TableContainer>
+    )
   }
 
   const all = (columns as readonly (DataTableColumn | string)[]).map(columnOf)
@@ -211,6 +224,7 @@ const DataTableWithoutLegend = ({
         caption={caption}
         className={className}
         columns={all}
+        label={label}
         rows={numberRows}
         sortableColumns={sortableColumns}
       />
@@ -218,7 +232,7 @@ const DataTableWithoutLegend = ({
   }
 
   return (
-    <TableContainer>
+    <TableContainer label={label}>
       <table {...props} className={classNames('hf-data-table', className)}>
         <caption className="hf-visually-hidden">{caption}</caption>
         <thead>
@@ -292,7 +306,10 @@ const Group = ({
       className={classNames('hf-data-table-group', rowLength !== undefined && 'hf-data-table-group-fit', className)}
       style={rowLength === undefined ? style : ({ '--hf-data-table-group-row': rowLength, ...style } as CSSProperties)}
     >
-      {children}
+      {Children.map(children, (child) =>
+        // The tables of a group fit by design, so they don't scroll in a block of their own.
+        isValidElement(child) && child.type === DataTable ? cloneElement(child, { scrolls: false } as object) : child,
+      )}
     </div>
   )
 }

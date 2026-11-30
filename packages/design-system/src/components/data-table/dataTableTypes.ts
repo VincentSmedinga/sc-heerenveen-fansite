@@ -6,9 +6,11 @@ import type { MatchIconName } from '../match-icon/MatchIcon'
  * A cell: a number or text, or text with the value the column sorts on, such as `7–5` that
  * sorts as the goal difference `2`. Text that is empty sorts as an empty cell. With `breaks`,
  * a long score such as `2.131–1.964` may break after its dash in a `DataTable.More` with all
- * its columns and little room.
+ * its columns and little room. With `wraps` the text may wrap at its spaces at any width, such
+ * as `3 (Eerste divisie)`: join words that belong together with a non-breaking space.
  */
-export type DataTableCell = number | string | { breaks?: boolean; sortValue: DataTableSortValue; text: string }
+export type DataTableCell =
+  number | string | { breaks?: boolean; sortValue: DataTableSortValue; text: string; wraps?: boolean }
 
 export type DataTableColumn = {
   /**

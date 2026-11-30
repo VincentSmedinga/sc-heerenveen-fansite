@@ -16,6 +16,7 @@ import { Link } from '../link/Link'
 import { MatchIcon } from '../match-icon/MatchIcon'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
+import { TableScroll } from '../table-scroll/TableScroll'
 import { isSortableColumn } from './sortRows'
 
 /** A column given as a string is a column with that name and nothing else. */
@@ -160,6 +161,7 @@ export const TableRows = ({
                   index + 1 === keyColumn && 'hf-key',
                   columns[index + 1]?.more === true && 'hf-more-column',
                   typeof cell === 'object' && cell.breaks === true && 'hf-cell-breaks',
+                  typeof cell === 'object' && cell.wraps === true && 'hf-cell-wraps',
                 )}
                 key={columns[index + 1]?.name ?? index}
               >
@@ -290,8 +292,26 @@ export const TextTableRows = ({
 
 /**
  * The block round a table that is the container of its width (see base/table.css). A table with
- * folding columns or short headers has the container for that too, so it is one block.
+ * folding columns or short headers has the container for that too, so it is one block. With
+ * `label`, the caption of the table, the block scrolls sideways when the table does not fit
+ * (see `TableScroll`). The tables of a DataTable.Group have none: they are made to fit.
  */
-export const TableContainer = ({ children, fold = false }: { children: ReactNode; fold?: boolean }) => (
-  <div className={fold ? 'hf-data-table-fold' : 'hf-table-container'}>{children}</div>
-)
+export const TableContainer = ({
+  children,
+  fold = false,
+  label,
+}: {
+  children: ReactNode
+  fold?: boolean
+  label?: string | undefined
+}) => {
+  const className = fold ? 'hf-data-table-fold' : 'hf-table-container'
+
+  return label === undefined ? (
+    <div className={className}>{children}</div>
+  ) : (
+    <TableScroll className={className} label={label}>
+      {children}
+    </TableScroll>
+  )
+}
