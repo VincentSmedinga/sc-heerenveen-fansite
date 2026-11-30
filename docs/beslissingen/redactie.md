@@ -3002,6 +3002,9 @@
 - **Later:** op 9 november 2026 (#1015) vervalt de regel "Totaal verschoven" en zijn "Hoogste" en "Laagste" een beschrijvingslijst (`DescriptionList`) in plaats van een `List` met `plain`.
   Een reeks rondes heeft een gedachtestreepje in plaats van "t/m", en de uitklapper heeft twee tabellen naast elkaar met ronde 1 bovenaan.
   Zie _De tekst onder de grafiek van Verloop op de ranglijst heeft vaste vormen_ hieronder.
+- **Later:** op 30 november 2026 (#1765) vervalt de optie `marks`: elke `BarChart` heeft een streepje boven elk getal of elke naam onder de as.
+  Welke rondes een getal hebben, verandert niet.
+  Zie _Elk getal onder een grafiek heeft een streepje_ in `designsysteem.md`.
 
 ## De kaart Verloop op de ranglijst toont de hoofdtrainers, en de kaart Hoofdtrainer vervalt daar
 

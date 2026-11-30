@@ -224,7 +224,6 @@ describe('PlacePerRoundCard', () => {
     const html = render(full)
     const numbers = html.slice(html.indexOf('hf-bar-chart-numbers'), html.indexOf('hf-bar-chart-title'))
 
-    expect(html).toContain('hf-bar-chart-numbers-marked')
     expect([...numbers.matchAll(/hf-bar-chart-number"[^>]*>(\d+)</g)].map(([, number]) => number)).toEqual([
       '1',
       '8',
