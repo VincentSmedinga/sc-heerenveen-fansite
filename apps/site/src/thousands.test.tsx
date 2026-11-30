@@ -247,9 +247,9 @@ describe('the figures of the games of the fans', () => {
     expect(prognosePlace({ counted: 1200, matchCount: 1, rows: [] }, 1, 'in de stand').note).toBe(
       'niet in de stand, 1.200 doen mee in de stand',
     )
-    expect(fjouwerPlace({ counted: 1200, places: new Map([[1, { place: 2, points: 3 }]]) } as never, 1)?.note).toBe(
-      'van 1.200 bij deze wedstrijd',
-    )
+    expect(
+      fjouwerPlace({ counted: 1200, places: new Map([[1, { place: 1001, points: 3 }]]) } as never, 1),
+    ).toMatchObject({ figure: '1.001e', note: 'van 1.200 bij deze wedstrijd' })
   })
 
   it('writes how many took part in a quiz', () => {

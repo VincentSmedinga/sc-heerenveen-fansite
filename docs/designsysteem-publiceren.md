@@ -35,7 +35,7 @@ De workflow [`storybook.yml`](../.github/workflows/storybook.yml) heeft twee tak
    Is de controle van `/mcp` rood, dan laat een laatste stap, _Show what is on the host_, zien wat er op de host staat (zie _Als het niet werkt_).
    Slaagt die controle, dan slaat de workflow die stap over.
 
-Een push naar `main` start de workflow alleen als hij iets wijzigt waar Storybook of de MCP-server uit bestaat: iets in `packages/design-system/` of `apps/design-system-mcp/`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` of `.github/workflows/storybook.yml`.
+Een push naar `main` start de workflow alleen als hij iets wijzigt waar Storybook of de MCP-server uit bestaat: iets in `packages/design-system/`, `packages/shared/` of `apps/design-system-mcp/`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` of `.github/workflows/storybook.yml`.
 Een samenvoeging die alleen `apps/site` of `docs/` raakt, zet niets neer.
 Een wijziging aan alleen de MCP-server zet ook Storybook opnieuw neer; die kopie verandert niets, want rsync neemt over wat gelijk is.
 Met de hand starten kan altijd: _Actions → Storybook → Run workflow_, op `main`.

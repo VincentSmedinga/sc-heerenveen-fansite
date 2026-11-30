@@ -8816,3 +8816,12 @@
     Dat geldt ook als het verversen na vier uur stopt.
     De regel kan pas de focus krijgen als de knoppen weg zijn (`tabIndex={-1}`).
   - **Alternatieven bij het bouwen:** een flow in het designsysteem die onder zijn laatste kind ruimte houdt als er iets volgt (een regel in `flow.css` voor alleen deze plek); een lege alinea tussen de uitslag en de verversingskaart (inhoud die niets zegt).
+
+## Per competitie verbergt winst, gelijk en verlies op een smalle kaart
+
+- **Datum:** 30 november 2026
+- **Besluit:** op een smalle kaart, zoals op een telefoon, wachten in de tabel Per competitie de kolommen winst, gelijk en verlies achter de knop "Toon meer" (`DataTable.More`).
+- **Waarom:** sinds elk aantal vanaf 1.000 een punt heeft (zie `redactie.md`), moet de tabel met alle zes de kolommen op 320 pixels zijwaarts schuiven (#1760).
+  #1761 doet dit bij de andere volle tabellen.
+- **Alternatieven:** wachten op #1761 (dan schuift de pagina tot die tijd zijwaarts); de doelcijfers over twee regels (een score leest dan slecht).
+- **Wat niet past:** opengeklapt is de tabel op 320 pixels nog breder dan de kaart.
