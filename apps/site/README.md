@@ -729,7 +729,9 @@ Ze heeft acht delen:
   Onze plek komt uit `getFinalPlaces`, die van de club uit `listStandingsPlaces`, gekoppeld via de namen van de club (`clubKeysOf` en `clubPlacesOf` in `src/opponents.ts`), dus ook onder een oude naam.
   Het lopende seizoen telt niet mee en de kaart volgt de schakelaar niet; zonder gemeenschappelijk seizoen is er geen kaart.
   Eindigden we steeds allebei in de Eredivisie, dan eindigt de kaart met "Alleen de Eredivisie".
-  Anders heeft een plek in een andere competitie een voetnoot met de naam ervan, en eindigt de kaart met "De plekken zijn die in de Eredivisie, tenzij de voetnoot iets anders zegt. Ze volgen niet de keuze van de competitie."
+  Anders heeft een plek in een andere competitie een voetnoot met de naam ervan.
+  De kaart eindigt dan met "De plekken zijn die in de Eredivisie, tenzij de voetnoot iets anders zegt."
+  Daarna staat er "Ze volgen niet de keuze van de competitie."
 - De kaart "Toeschouwers tegen …" op het zachte vlak, met de afbeeldingsknop, na "De plek van … en de onze" en vóór Doelpuntenmakers (`ClubAttendanceCard` in `src/OpponentViews.tsx`, het anker `#toeschouwers`): een staaf (`BarChart`) per thuiswedstrijd tegen de club, van het eerste seizoen naar het laatste, met onder de as het jaar van het eerste seizoen en daarna van elk vijfde (`clubAttendanceOf` in `src/opponents.ts`).
   Passen niet alle jaren, zoals op een smalle grafiek of met grote tekst, dan valt om de andere weg, en zo nodig meer.
   Het eerste jaar blijft altijd.
