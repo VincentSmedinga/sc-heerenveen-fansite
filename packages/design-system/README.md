@@ -164,7 +164,7 @@ Dat gebeurt na een nieuwe versie van de regel, want die brengt de gegevens mee.
 In JavaScript is er geen `@supports`: een functie die nog niet zover is, gebruiken we niet.
 
 Een tijdelijke uitzondering is een `stylelint-disable` om een functie die bijna 'widely available' is en niet in `@supports` past.
-Zo staat `light-dark()` in `src/tokens/colour.css` er nu omheen.
+Zo stond `light-dark()` in `src/tokens/colour.css` er tot 30 november 2026 omheen.
 In JavaScript is dat een `eslint-disable-next-line`, zoals bij `willReadFrequently` in `src/docs/contrast.ts`.
 Zet de reden erbij, en de datum waarop de functie 'widely available' wordt.
 Een uitzondering die niet meer nodig is, meldt Stylelint als fout (`reportNeedlessDisables`), en ESLint doet dat voor een `eslint-disable`.

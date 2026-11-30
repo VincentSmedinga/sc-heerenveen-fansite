@@ -106,13 +106,7 @@
     /*
      * Semantic tokens: light value first, dark value second. A custom property keeps light-dark()
      * unresolved; the browser picks the value where the token is used, from that element's colour scheme.
-     *
-     * Temporary exception to the Baseline rule: light-dark() has been newly available since 13 May 2024 and
-     * becomes widely available on 13 November 2026, thirty months later. Once the data of the rule says so,
-     * Stylelint reports this disable as needless. Then remove it, and check whether the @supports block
-     * below is still needed.
      */
-    /* stylelint-disable plugin/use-baseline -- light-dark() is widely available from 13 November 2026 */
 
     /*
      * Backgrounds. There are four surfaces, each with a border below: the surface (white), strong, soft and warm.
@@ -461,7 +455,6 @@
     --hf-colour-text-tag-todo: light-dark(var(--hf-colour-yellow-800), var(--hf-colour-yellow-200));
     --hf-colour-background-tag-closed: light-dark(var(--hf-colour-grey-100), var(--hf-colour-grey-800));
     --hf-colour-text-tag-closed: light-dark(var(--hf-colour-grey-700), var(--hf-colour-grey-200));
-    /* stylelint-enable plugin/use-baseline */
   }
 
   [data-theme='light'] {

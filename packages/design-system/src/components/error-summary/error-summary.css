@@ -15,12 +15,9 @@
 
   /*
    * Each error is a line or two with a link. Its words are spread over the lines, as those of the
-   * error at the field. Not Baseline widely available yet. Without it, it wraps as a paragraph
-   * does.
+   * error at the field.
    */
-  @supports (text-wrap: balance) {
-    .hf-error-summary li {
-      text-wrap: balance;
-    }
+  .hf-error-summary li {
+    text-wrap: balance;
   }
 }

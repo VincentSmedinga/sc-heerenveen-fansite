@@ -440,17 +440,15 @@
       }
     }
 
-    @supports (text-wrap: balance) {
-      .hf-navigation-list {
-        display: block;
-        margin-inline-start: calc(-1 * var(--hf-space-l));
-        text-wrap: balance;
+    .hf-navigation-list {
+      display: block;
+      margin-inline-start: calc(-1 * var(--hf-space-l));
+      text-wrap: balance;
 
-        > li {
-          display: inline-block;
-          margin-inline-start: var(--hf-space-l);
-          vertical-align: top;
-        }
+      > li {
+        display: inline-block;
+        margin-inline-start: var(--hf-space-l);
+        vertical-align: top;
       }
     }
 
