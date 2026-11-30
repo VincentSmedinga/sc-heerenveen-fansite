@@ -154,11 +154,18 @@
 
   /*
    * With very little room on the pitch, as in a row of six, a long name breaks anywhere and
-   * without a hyphen: WebKit lets a word with no place for a hyphen in the room stick out.
+   * without a hyphen: WebKit lets a word with no place for a hyphen in the room stick out. It
+   * has no room beside it then, so it breaks less often, and it stands a little lower, clear of
+   * the marks of the players beside it.
    */
   @container hf-pitch-player (max-width: 3.25rem) {
-    .hf-pitch-player-surname {
+    .hf-pitch-player .hf-pitch-player-drawing {
+      gap: calc(var(--hf-space-xs) + 0.125rem);
+    }
+
+    .hf-pitch-player .hf-pitch-player-surname {
       hyphens: manual;
+      padding-inline: 0;
     }
   }
 

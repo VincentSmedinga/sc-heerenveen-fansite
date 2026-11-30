@@ -126,7 +126,11 @@ describe('pitch-player.css', () => {
 
   it('breaks a name without a hyphen where there is very little room, so it never sticks out', () => {
     expect(player).toMatch(
-      /@container hf-pitch-player \(max-width: 3\.25rem\) \{\s*\.hf-pitch-player-surname \{\s*hyphens: manual/u,
+      /@container hf-pitch-player \(max-width: 3\.25rem\) \{[\s\S]*?\.hf-pitch-player \.hf-pitch-player-surname \{\s*hyphens: manual;\s*padding-inline: 0/u,
+    )
+    // The name stands lower there, clear of the marks of the players beside it.
+    expect(player).toMatch(
+      /@container hf-pitch-player \(max-width: 3\.25rem\) \{\s*\.hf-pitch-player \.hf-pitch-player-drawing \{\s*gap: calc\(var\(--hf-space-xs\) \+ 0\.125rem\)/u,
     )
     expect(pitch).toMatch(/container: hf-pitch-player \/ inline-size/u)
   })
