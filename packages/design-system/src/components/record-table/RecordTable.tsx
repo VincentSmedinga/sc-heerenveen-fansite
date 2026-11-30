@@ -52,9 +52,9 @@ type Column = TableColumn & {
 
 const columns: Column[] = [
   { ...tableColumns.played, id: 'played' },
-  { ...tableColumns.won, figureClass: 'hf-match-win', id: 'won' },
-  { ...tableColumns.drawn, figureClass: 'hf-match-draw', id: 'drawn' },
-  { ...tableColumns.lost, figureClass: 'hf-match-loss', id: 'lost' },
+  { ...tableColumns.won, figureClass: 'hf-match-win', id: 'won', more: true },
+  { ...tableColumns.drawn, figureClass: 'hf-match-draw', id: 'drawn', more: true },
+  { ...tableColumns.lost, figureClass: 'hf-match-loss', id: 'lost', more: true },
   { ...tableColumns.points, figureClass: 'hf-key', id: 'points' },
   { ...tableColumns.goalDifference, id: 'goalDifference' },
 ]
@@ -67,7 +67,8 @@ const columns: Column[] = [
  * icons and their words (`tableLegend`). A screen reader hears the full word, not the icon.
  * The wins, draws and losses have the colours of the results (green, grey and red), as in
  * `Match`; the words in the header say what they are, so the colour is not alone. The
- * points are the key figure, in the heaviest weight, and so is the total row.
+ * points are the key figure, in the heaviest weight, and so is the total row. Put it in
+ * `DataTable.More` to show the wins, draws and losses after a button where it has little room.
  *
  * It is a form of its own next to `StandingsTable` and not a general version of it: a standings
  * table has a place, a club and points, with a bar, and this one has none of them. The two
@@ -80,7 +81,10 @@ export const RecordTable = ({ caption, className, rows, total, ...props }: Recor
 
   const cells = (row: RecordTableRow) =>
     shown.map((column) => (
-      <td className={classNames('hf-numeric', column.figureClass)} key={column.id}>
+      <td
+        className={classNames('hf-numeric', column.figureClass, column.more === true && 'hf-more-column')}
+        key={column.id}
+      >
         {column.id === 'goalDifference' ? signedNumber(row.goalDifference) : formatNumber(row[column.id] ?? 0)}
       </td>
     ))
@@ -95,7 +99,11 @@ export const RecordTable = ({ caption, className, rows, total, ...props }: Recor
               <span className="hf-visually-hidden">Onderdeel</span>
             </th>
             {shown.map((column) => (
-              <th className="hf-numeric" key={column.id} scope="col">
+              <th
+                className={classNames('hf-numeric', column.more === true && 'hf-more-column')}
+                key={column.id}
+                scope="col"
+              >
                 <TableColumnHead icon={column.icon} name={column.name} />
               </th>
             ))}

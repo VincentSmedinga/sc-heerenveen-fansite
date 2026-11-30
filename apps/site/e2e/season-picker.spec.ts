@@ -30,11 +30,11 @@ for (const { heading, path } of pickerPages) {
 
       const picker = page.getByRole('form', { name: 'Seizoen kiezen' })
 
-      await expect(picker.getByRole('button', { name: 'Toon' })).toBeVisible()
+      await expect(picker.getByRole('button', { exact: true, name: 'Toon' })).toBeVisible()
       await listOf(page).selectOption(slug)
       // Nothing changes until the button is pressed.
       await expect(page).toHaveURL(new RegExp(`${path}$`))
-      await picker.getByRole('button', { name: 'Toon' }).click()
+      await picker.getByRole('button', { exact: true, name: 'Toon' }).click()
 
       await expect(page).toHaveURL(new RegExp(`${path}/${slug}$`))
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
@@ -48,7 +48,7 @@ for (const { heading, path } of pickerPages) {
       await page.keyboard.type(slug.slice(0, 4))
       await expect(listOf(page)).toHaveValue(slug)
       await page.keyboard.press('Tab')
-      await expect(page.getByRole('button', { name: 'Toon' })).toBeFocused()
+      await expect(page.getByRole('button', { exact: true, name: 'Toon' })).toBeFocused()
       await page.keyboard.press('Enter')
 
       await expect(page).toHaveURL(new RegExp(`${path}/${slug}$`))
@@ -67,7 +67,7 @@ for (const { heading, path } of pickerPages) {
 
       const list = listOf(page)
 
-      await expect(page.getByRole('button', { name: 'Toon' })).toBeHidden()
+      await expect(page.getByRole('button', { exact: true, name: 'Toon' })).toBeHidden()
       await expect(list).toHaveAccessibleDescription(/De pagina wisselt direct van seizoen/)
     })
 

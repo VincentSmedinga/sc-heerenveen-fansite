@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from 'react'
+import { Children, type ComponentPropsWithoutRef, isValidElement, type ReactNode } from 'react'
 
 import { classNames } from '../classNames'
 import { attachIcon } from '../icon/attachIcon'
@@ -47,10 +47,33 @@ export type ButtonProps = Omit<ComponentPropsWithoutRef<'button'>, 'type'> & {
 
 export type ButtonType = (typeof buttonTypes)[number]
 
+/** Whether a child of a button is there for a screen reader only. */
+const isHidden = (node: ReactNode) =>
+  isValidElement<{ className?: string }>(node) && node.props.className === 'hf-visually-hidden'
+
+/**
+ * The text of a button with the arrow behind it. The arrow comes after the last child that
+ * shows, so it stays with that word, and words for a screen reader only stay behind it.
+ */
+const withArrow = (text: ReactNode) => {
+  const nodes = Children.toArray(text)
+  const end = nodes.findLastIndex((node) => !isHidden(node)) + 1
+
+  return (
+    <>
+      {attachIcon(nodes.slice(0, end), <Icon name="arrow-down" />, 'after')}
+      {nodes.slice(end)}
+    </>
+  )
+}
+
 /**
  * A button. Its text says what it does ("Versturen"), also on its own. button.css gives it its
  * look; the filled button has no class of its own, the soft one has `hf-button-soft`, the
- * danger one has `hf-button-danger`, and the small size has `hf-size-small`.
+ * danger one has `hf-button-danger`, and the small size has `hf-size-small`. A button with
+ * `aria-expanded` opens and closes something on the page: it has the arrow of `Disclosure`
+ * behind its text, which points down while it is closed and up when it is open, and the class
+ * `hf-button-expands`. The arrow is decoration, so the button is still named by its text.
  */
 export const Button = ({
   appearance = 'default',
@@ -60,12 +83,22 @@ export const Button = ({
   size = 'default',
   type,
   ...props
-}: ButtonProps) => (
-  <button
-    className={classNames(appearance !== 'default' && `hf-button-${appearance}`, sizeClassName(size), className)}
-    type={type}
-    {...props}
-  >
-    {icon === undefined ? children : attachIcon(children, <Icon name={icon} />, 'before')}
-  </button>
-)
+}: ButtonProps) => {
+  const expands = props['aria-expanded'] !== undefined
+  const text = icon === undefined ? children : attachIcon(children, <Icon name={icon} />, 'before')
+
+  return (
+    <button
+      className={classNames(
+        appearance !== 'default' && `hf-button-${appearance}`,
+        sizeClassName(size),
+        expands && 'hf-button-expands',
+        className,
+      )}
+      type={type}
+      {...props}
+    >
+      {expands ? withArrow(text) : text}
+    </button>
+  )
+}

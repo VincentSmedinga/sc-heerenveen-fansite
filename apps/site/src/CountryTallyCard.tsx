@@ -18,9 +18,9 @@ import { scoreCell } from './table-values'
 
 const figureColumns = [
   tableColumns.played,
-  tableColumns.won,
-  tableColumns.drawn,
-  tableColumns.lost,
+  { ...tableColumns.won, more: true },
+  { ...tableColumns.drawn, more: true },
+  { ...tableColumns.lost, more: true },
   { ...tableColumns.goals, note: 'voor–tegen' },
 ] as const
 const columns = ['Land', ...figureColumns] as const
@@ -58,31 +58,33 @@ export function CountryTallyCard({
       <Heading anchor id={europeByCountryCard.id} level={level}>
         {europeByCountryCard.name}
       </Heading>
-      <DataTable
-        caption="De Europese wedstrijden van sc Heerenveen per land van de tegenstander, met de wedstrijden gewonnen, gelijk en verloren en de doelpunten voor en tegen"
-        columns={columns}
-        legend={legend}
-        rows={tallies.map(({ country, drawn, goalsAgainst, goalsFor, lost, played, won }) => {
-          const name = country === null ? unknown : (countryName(country) ?? country)
-          const link = country === null ? undefined : matchLink?.(country)
+      <DataTable.More about={`kolommen van ${europeByCountryCard.name}`}>
+        <DataTable
+          caption="De Europese wedstrijden van sc Heerenveen per land van de tegenstander, met de wedstrijden gewonnen, gelijk en verloren en de doelpunten voor en tegen"
+          columns={columns}
+          legend={legend}
+          rows={tallies.map(({ country, drawn, goalsAgainst, goalsFor, lost, played, won }) => {
+            const name = country === null ? unknown : (countryName(country) ?? country)
+            const link = country === null ? undefined : matchLink?.(country)
 
-          return {
-            cells: [played, won, drawn, lost, scoreCell(goalsFor, goalsAgainst)],
-            ...(country === null
-              ? {}
-              : {
-                  display:
-                    link === undefined ? (
-                      <CountryName country={country} />
-                    ) : (
-                      rowLinkText(<CountryName country={country} />, link, `in Europa tegen clubs uit ${name}`)
-                    ),
-                }),
-            header: name,
-            ...(link === undefined ? {} : { href: link.href }),
-          }
-        })}
-      />
+            return {
+              cells: [played, won, drawn, lost, scoreCell(goalsFor, goalsAgainst)],
+              ...(country === null
+                ? {}
+                : {
+                    display:
+                      link === undefined ? (
+                        <CountryName country={country} />
+                      ) : (
+                        rowLinkText(<CountryName country={country} />, link, `in Europa tegen clubs uit ${name}`)
+                      ),
+                  }),
+              header: name,
+              ...(link === undefined ? {} : { href: link.href }),
+            }
+          })}
+        />
+      </DataTable.More>
       <Text appearance="meta">Het land van de club van de tegenstander, zoals die nu is.</Text>
     </Card>
   )

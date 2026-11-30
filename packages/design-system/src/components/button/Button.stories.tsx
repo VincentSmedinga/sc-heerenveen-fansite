@@ -67,3 +67,18 @@ export const Small = meta.story({
   args: { children: 'Versturen', size: 'small', type: 'button' },
   name: 'Kleine knop',
 })
+
+export const Expands = meta.story({
+  args: { appearance: 'soft', type: 'button' },
+  name: 'Knop die openklapt',
+  render: () => (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--hf-space-s)' }}>
+      <Button appearance="soft" aria-expanded={false} type="button">
+        Toon meer
+      </Button>
+      <Button appearance="soft" aria-expanded type="button">
+        Toon minder
+      </Button>
+    </div>
+  ),
+})

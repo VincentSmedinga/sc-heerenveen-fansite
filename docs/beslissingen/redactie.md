@@ -2892,6 +2892,7 @@
   Alleen een plek die nog niet gespeeld is, heeft geen punt en geen tooltip.
   Het "nog niet" voor de eerste vier speelrondes uit het issue komt daarom nergens voor.
 - **Alternatieven:** de andere grafieken nu al noemen (ze bestaan nog niet); de tabel boven de uitklapper laten staan zonder uitklapper (een kaart met een tabel van 34 rijen).
+- **Later:** de uitklapper heet sinds 30 november 2026 "Per speelronde" (#1761); zie _Een uitklapper met cijfers heet "Per …"_ in `designsysteem.md`.
 
 ## De pagina van een club toont de nieuwste vijf koppen die de club noemen
 
@@ -3005,6 +3006,7 @@
 - **Later:** op 30 november 2026 (#1765) vervalt de optie `marks`: elke `BarChart` heeft een streepje boven elk getal of elke naam onder de as.
   Welke rondes een getal hebben, verandert niet.
   Zie _Elk getal onder een grafiek heeft een streepje_ in `designsysteem.md`.
+- **Later:** de uitklapper heet sinds 30 november 2026 "Per speelronde" (#1761); zie _Een uitklapper met cijfers heet "Per …"_ in `designsysteem.md`.
 
 ## De kaart Verloop op de ranglijst toont de hoofdtrainers, en de kaart Hoofdtrainer vervalt daar
 

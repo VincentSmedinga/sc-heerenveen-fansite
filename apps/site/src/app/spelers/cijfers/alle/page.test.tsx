@@ -293,7 +293,7 @@ describe('the page with all seasons, /spelers/cijfers/alle', () => {
 
   it('lists every hattrick behind a closed block, with the match as a link when it has a page', async () => {
     const html = await render()
-    const block = /<details[^>]*><summary>Toon alle 2 hattricks.*?<\/details>/s.exec(html)?.[0] ?? ''
+    const block = /<details[^>]*><summary>Alle 2 hattricks.*?<\/details>/s.exec(html)?.[0] ?? ''
 
     expect(block).toContain('sc Heerenveen 3–0 FC Proef')
     expect(block).toContain('<a href="/wedstrijden/2003-04/2003-09-12-fc-proef">sc Heerenveen 3–0 FC Proef</a>')

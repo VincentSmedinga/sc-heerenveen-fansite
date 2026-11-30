@@ -49,7 +49,7 @@ export function CompetitionTallyCard({
       <Heading anchor id={competitionTallyCard.id} level={level}>
         {competitionTallyCard.name}
       </Heading>
-      <DataTable.More>
+      <DataTable.More about={`kolommen van ${competitionTallyCard.name}`}>
         <DataTable
           caption="De wedstrijden van sc Heerenveen per soort competitie, met de wedstrijden gewonnen, gelijk en verloren en de doelpunten voor en tegen"
           columns={columns}

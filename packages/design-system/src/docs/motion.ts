@@ -31,7 +31,8 @@ export const motionGroups: MotionGroup[] = [
     why: 'De bezoeker ziet dat het ding reageert, en het voelt zacht in plaats van als een schakelaar. Het is kort, zodat een snelle muis niet achterloopt.',
   },
   {
-    contains: 'Ingedrukt (alleen even), en geselecteerd of open (het blijft zo): `:active`, `aria-pressed` en `:open`.',
+    contains:
+      'Ingedrukt (alleen even), en geselecteerd of open (het blijft zo): `:active`, `aria-pressed`, `aria-expanded` en `:open`.',
     id: 'selecteren',
     label: 'Ingedrukt en geselecteerd',
     moves:
@@ -160,6 +161,13 @@ export const motionChanges: MotionChange[] = [
     now: 'Kleur in 0,2 seconde, de streep verschijnt (#286).',
     what: 'Kleur en streep',
     why: 'Muis',
+  },
+  {
+    component: 'Button die openklapt, pijl',
+    group: 'selecteren',
+    now: 'Draait in 0,2 seconde (#1761).',
+    what: 'Draaiing van de pijl',
+    why: 'Open (`aria-expanded`)',
   },
   {
     component: 'Page.Shortcuts, link',

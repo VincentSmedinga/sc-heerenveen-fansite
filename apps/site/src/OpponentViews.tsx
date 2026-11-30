@@ -260,7 +260,7 @@ export function ClubsCard({
         <Text>We hebben nog geen uitslagen. Kijk straks nog eens.</Text>
       ) : (
         <>
-          <DataTable.More>
+          <DataTable.More about="kolommen van Alle tegenstanders">
             <DataTable
               caption={`De tegenstanders van sc Heerenveen, van A tot Z, met onze uitslagen tegen elk${choice === 'all' ? '' : ` in ${competitionWords(choice, competitions)}`}`}
               columns={clubColumns}
@@ -358,7 +358,7 @@ export function ClubAttendanceCard({
       {highest && (
         <Text>{`Het meest: ${formatNumber(highest.attendance ?? 0)}, in het seizoen ${highest.match.season}`}</Text>
       )}
-      <Disclosure summary="Aantal per thuiswedstrijd">
+      <Disclosure summary="Per thuiswedstrijd">
         <DataTable
           caption={`Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen tegen ${name}`}
           // The matches sort on their day, not on the words of the row.
@@ -528,11 +528,13 @@ export function ClubSummaryCard({
       <Heading id="onze-uitslagen" level={2}>
         {`Onze uitslagen tegen ${name}`}
       </Heading>
-      <RecordTable
-        caption={`De uitslagen van sc Heerenveen tegen ${name}${choice === 'all' ? '' : ` in ${competitionWords(choice, competitions)}`}, thuis, uit en in totaal`}
-        rows={[row('Thuis', summary.home), row('Uit', summary.away)]}
-        total={row('Totaal', summary.total)}
-      />
+      <DataTable.More about={`kolommen van Onze uitslagen tegen ${name}`}>
+        <RecordTable
+          caption={`De uitslagen van sc Heerenveen tegen ${name}${choice === 'all' ? '' : ` in ${competitionWords(choice, competitions)}`}, thuis, uit en in totaal`}
+          rows={[row('Thuis', summary.home), row('Uit', summary.away)]}
+          total={row('Totaal', summary.total)}
+        />
+      </DataTable.More>
       {lines.length > 0 && (
         <DescriptionList stacked>
           {lines.map(({ label, match }) => (
