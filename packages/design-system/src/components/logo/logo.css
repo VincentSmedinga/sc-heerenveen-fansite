@@ -37,8 +37,10 @@
    * not fit on one line. It is never narrower than its longest word: where that word does not
    * fit beside the shield, with the text zoomed far, the wordmark goes under the shield, so
    * nothing falls off. As a flex item it is as high as its lines and not as a line of text with
-   * a strut, so it does not change when the font has loaded and the page does not jump under a
-   * visitor who is already scrolling.
+   * a strut, so it does not change with the font while it takes as many lines, and the page does
+   * not jump under a visitor who is already scrolling. One known exception, which we accept: in
+   * the header with two round buttons, from 427 to 434px, the fallback font takes two lines
+   * where the wordmark takes one, so the header is up to 2px higher until the font has loaded.
    */
   .hf-logo-wordmark {
     color: var(--hf-colour-text-heading);

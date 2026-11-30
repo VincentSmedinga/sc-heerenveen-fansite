@@ -4194,6 +4194,11 @@
   Met de knop voor je account erbij staat het woordmerk van 320 tot 427 pixels op twee regels, en vanaf 427 pixels op één regel.
   Op 320, 360 en 390 pixels waren het voor #1753 ook twee regels.
   De lettergrootte blijft zoals hij was.
+  Eén uitzondering op "de hoogte hangt niet af van het lettertype" nemen we voor lief.
+  Zolang het lettertype niet geladen is, is de header van 427 tot en met 434 pixels hoogstens 2 pixels hoger.
+  Daar neemt het vervangende lettertype twee regels en Truculenta één.
+  Voor #1753 was het verschil op die breedtes tot 19 pixels.
+  Het alternatief, een minimale hoogte rond een breekpunt, hangt af van het vervangende lettertype van elk apparaat.
 
 ## Alleen kaarten van een spel krijgen een groot watermerk van dat spel
 
