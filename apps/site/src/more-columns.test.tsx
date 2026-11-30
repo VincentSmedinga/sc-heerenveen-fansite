@@ -8,6 +8,7 @@ import { CoachResultsCard } from './CoachResultsCard'
 import { CompetitionTallyCard } from './CompetitionTallyCard'
 import { CountryTallyCard } from './CountryTallyCard'
 import { MatchFlowCard } from './MatchViews'
+import { ClubSummaryCard } from './OpponentViews'
 import { RefereesCard } from './RefereesCard'
 
 // The tables with matches played, won, drawn and lost and one more column of figures show won,
@@ -68,6 +69,24 @@ const cards = [
     <RefereesCard key="referees" known={3} played={3} referees={1} rows={[{ ...figures, name: 'Fluiter Proef' }]} />,
   ],
   ['Hoe de wedstrijden verlopen', <MatchFlowCard key="flow" matches={[match]} />],
+  [
+    'Onze uitslagen tegen Testdorp FC',
+    <ClubSummaryCard
+      choice="all"
+      competitions={['Eredivisie']}
+      key="club"
+      name="Testdorp FC"
+      now={new Date('2026-11-30T12:00:00Z')}
+      since="2001/02"
+      summary={{
+        away: { ...figures, goalsAgainst: 1, goalsFor: 2 },
+        biggestLoss: undefined,
+        biggestWin: undefined,
+        home: { ...figures, goalsAgainst: 1, goalsFor: 2 },
+        total: { drawn: 2, goalsAgainst: 2, goalsFor: 4, lost: 2, played: 6, won: 2 },
+      }}
+    />,
+  ],
 ] as const
 
 describe.each(cards)('the columns behind Toon meer of %s', (name, card) => {

@@ -79,6 +79,9 @@ describe('DataTable.More', () => {
     const button = screen.getByRole('button', { name: 'Toon meer, kolommen van De tegenstanders' })
 
     expect(button.querySelector('.hf-visually-hidden')?.textContent).toBe(', kolommen van De tegenstanders')
+    // The arrow stays with the last word that shows, not with the words for a screen reader.
+    expect(button.querySelector('.hf-icon-tail')?.textContent).toBe('meer')
+    expect(button.querySelector('.hf-icon-tail .hf-icon')).not.toBeNull()
   })
 
   it('takes other texts for the button', () => {
