@@ -9,6 +9,7 @@ import {
   drawing,
   labelDistance,
   labelGap,
+  labelledSlices,
   pointAt,
   ring,
   scalesOf,
@@ -29,9 +30,10 @@ export type DonutChartProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> 
   /** A donut chart has no children: everything it shows comes from the props below. */
   children?: never
   /**
-   * Whether the name and the value of every slice stand as text round the ring. Without them
-   * the ring is drawn on its own, a smaller drawing, and the page must give the numbers in a
-   * table that tells the slices apart, as the swatches of `DonutChart.Swatch` do.
+   * Whether the value of every slice stands as text round the ring, which is the default. With
+   * more than 18 slices with a value the ring always stands on its own. Without the values
+   * the ring is a smaller drawing. The page gives the names and the numbers in a table that
+   * tells the slices apart, as the swatches of `DonutChart.Swatch` do.
    */
   labels?: boolean
   /**
@@ -62,7 +64,7 @@ export type DonutChartProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> 
 }
 
 export type DonutChartSlice = {
-  /** The name of the slice, as plain text, such as `31–45`. It is written next to the slice. */
+  /** The name of the slice as plain text, such as `31–45`, for the table next to the chart. */
   label: string
   /**
    * The colour of this slice alone: the green of a win (`positive`), the grey of a draw
@@ -127,9 +129,10 @@ const tonesOf = (slices: readonly DonutChartSlice[], tone: DonutChartTone | unde
 
 /**
  * A donut chart: a ring of slices, each as wide as its share of the total, with the total in
- * the hole. Every slice with a value has its name and its value as text beside it, so the chart
- * can be read without its colours. The slices go from the weakest to the full strength of the
- * colour, in the order they are given, and a light outline keeps each one apart from the next.
+ * the hole. Every slice with a value has its value as quiet text beside it, up to 18 slices;
+ * the names stand in the table next to the chart. The slices go from the weakest to the full
+ * strength of the colour, in the order they are given, and a light outline keeps each one apart
+ * from the next.
  *
  * The chart is a picture of numbers that a table should give as well, so it is hidden from a
  * screen reader (`aria-hidden`); give the same numbers in a `DataTable` next to it.
@@ -150,9 +153,10 @@ export const DonutChart = ({
   const drawn = slicesOf(slices.map((slice) => slice.value))
   const tones = tonesOf(slices, tone)
   const strengths = strengthsOf(tones, ranked)
+  const valued = labels && drawn.length <= labelledSlices
   const angles = spreadAngles(
     drawn.map((slice) => slice.middle),
-    labelGap,
+    labelGap(drawn.length),
   )
 
   return (
@@ -162,7 +166,7 @@ export const DonutChart = ({
       className={classNames(
         'hf-donut-chart',
         tone === undefined ? undefined : `hf-donut-chart-${tone}`,
-        labels ? undefined : 'hf-donut-chart-bare',
+        valued ? undefined : 'hf-donut-chart-bare',
         size === undefined ? undefined : `hf-donut-chart-${size}`,
         className,
       )}
@@ -172,7 +176,7 @@ export const DonutChart = ({
         <svg
           className="hf-donut-chart-drawing"
           focusable="false"
-          viewBox={labels ? `0 0 ${drawing.width} ${drawing.height}` : `${bare.x} ${bare.y} ${bare.size} ${bare.size}`}
+          viewBox={valued ? `0 0 ${drawing.width} ${drawing.height}` : `${bare.x} ${bare.y} ${bare.size} ${bare.size}`}
         >
           {total === 0 && (
             <path className="hf-donut-chart-track" d={slicePath({ end: 360, start: 0 })} fillRule="evenodd" />
@@ -189,7 +193,7 @@ export const DonutChart = ({
               style={strengthStyle(strengths[slice.index]!)}
             />
           ))}
-          {labels &&
+          {valued &&
             drawn.map((slice, position) => {
               const from = pointAt(slice.middle, ring.outer + 1)
               const to = pointAt(angles[position]!, ring.outer + labelDistance - 2)
@@ -200,7 +204,7 @@ export const DonutChart = ({
             })}
         </svg>
         <span className="hf-donut-chart-total">{centre ?? formatNumber(total)}</span>
-        {labels &&
+        {valued &&
           drawn.map((slice, position) => {
             const angle = angles[position]!
             const anchor = pointAt(angle, ring.outer + labelDistance)
@@ -219,8 +223,7 @@ export const DonutChart = ({
                   } as CSSProperties
                 }
               >
-                <span className="hf-meta hf-donut-chart-name">{slices[slice.index]!.label}</span>
-                <b className="hf-donut-chart-value">{formatNumber(slice.value)}</b>
+                <span className="hf-meta hf-donut-chart-value">{formatNumber(slice.value)}</span>
               </span>
             )
           })}

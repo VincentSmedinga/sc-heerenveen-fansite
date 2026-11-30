@@ -1492,7 +1492,7 @@ describe('the page /wedstrijden/cijfers', () => {
     it('has one chart, no table of competitions and no sentence about the goals', async () => {
       const html = await card()
 
-      expect(html.match(/hf-donut-chart /g)).toHaveLength(1)
+      expect(html.match(/class="hf-donut-chart[ "]/g)).toHaveLength(1)
       expect(html).not.toContain('Competitie')
       expect(html).not.toContain('hf-donut-chart-small')
       expect(html).not.toContain('Doelpunten:')
@@ -1501,7 +1501,7 @@ describe('the page /wedstrijden/cijfers', () => {
     it('hides the chart from a screen reader and has a caption and column headers on the table', async () => {
       const html = await card()
 
-      expect(html).toContain('<div aria-hidden="true" class="hf-donut-chart hf-donut-chart-bare">')
+      expect(html).toContain('<div aria-hidden="true" class="hf-donut-chart">')
       expect(html.match(/<caption class="hf-visually-hidden">Uitslagen van /g)).toHaveLength(2)
       expect(html).toContain('<th class="hf-numeric" scope="col"><span class="hf-visually-hidden">Keer</span></th>')
       expect(html).toMatch(
@@ -2106,6 +2106,6 @@ describe('the card Strafschoppen on /wedstrijden/cijfers', () => {
     const html = await render()
 
     expect(section(html, 'strafschoppen')).toContain('Geen strafschoppen')
-    expect(section(html, 'strafschoppen')).toContain('We kennen alleen de benutte strafschoppen.')
+    expect(section(html, 'strafschoppen')).toContain('We hebben geen informatie over gemiste strafschoppen.')
   })
 })

@@ -42,7 +42,7 @@ export function PenaltiesCard({
           </DescriptionList.Item>
         </DescriptionList>
       )}
-      <Text appearance="meta">We kennen alleen de benutte strafschoppen.</Text>
+      <Text appearance="meta">We hebben geen informatie over gemiste strafschoppen.</Text>
       <DataLine missing={[missingData(known, played, 'de doelpunten')]} />
     </Card>
   )

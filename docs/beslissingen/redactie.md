@@ -1792,6 +1792,8 @@
 - **Later:** zie _Een uitslag van één wedstrijd staat met de thuisclub eerst, ook in `ShortMatch`_ (2 november 2026): de regel noemt sindsdien beide clubs, met de thuisclub en zijn doelpunten eerst, en niet meer alleen de tegenstander met "thuis" of "uit" en de uitslag vanuit onze kant.
 - **Later:** zie _`Match` is voor een volledige lijst, `ShortMatch` voor een selectie_ (4 november 2026): `ShortMatch` is sindsdien voor een selectie, zoals deze kaart, en niet voor een volledige lijst.
   De keuze voor de korte regel hier blijft; de reden is nu de regel voor selecties en niet alleen dat de uitslag genoeg is.
+- **Later:** sinds 30 november 2026 heeft de kaart bij alle seizoenen geen lijst meer, maar twee zinnen en de zoeklink (#1769).
+  Zie _De nul gehouden toont bij alle seizoenen twee zinnen_ in `site.md`.
 
 ## De kaart met topscorers toont alle doelpuntenmakers
 

@@ -10,12 +10,9 @@ const slicesOf = (values: number[]): DonutChartSlice[] =>
 
 const props = { slices: slicesOf([3, 5, 4, 2, 6, 7]), title: 'Aanmeldingen', tone: 'positive' } as const
 
-/** The names and values written next to the slices, in order. */
+/** The values written next to the slices, in order. */
 const labelsOf = (container: HTMLElement) =>
-  [...container.querySelectorAll('.hf-donut-chart-label')].map((label) => [
-    label.querySelector('.hf-donut-chart-name')?.textContent,
-    label.querySelector('.hf-donut-chart-value')?.textContent,
-  ])
+  [...container.querySelectorAll('.hf-donut-chart-label')].map((label) => label.textContent)
 
 /** The angle of every text from the centre of the ring, in degrees clockwise from the top. */
 const directionsOf = (container: HTMLElement) =>
@@ -48,29 +45,20 @@ describe('DonutChart', () => {
     expect(container.querySelector('.hf-donut-chart-total')?.textContent).toBe('27')
   })
 
-  it('draws a slice for every value above zero, with its name and value as text', () => {
+  it('draws a slice for every value above zero, with only its value as quiet text', () => {
     const { container } = render(<DonutChart {...props} />)
 
     expect(container.querySelectorAll('.hf-donut-chart-slice')).toHaveLength(6)
-    expect(labelsOf(container)).toEqual([
-      ['1–15', '3'],
-      ['16–30', '5'],
-      ['31–45', '4'],
-      ['46–60', '2'],
-      ['61–75', '6'],
-      ['76–90', '7'],
-    ])
+    expect(labelsOf(container)).toEqual(['3', '5', '4', '2', '6', '7'])
+    expect(container.querySelector('.hf-donut-chart-label > *')?.className).toBe('hf-meta hf-donut-chart-value')
+    expect(container.textContent).not.toContain('16–30')
   })
 
   it('has no slice and no text for a value of zero, and the other slices keep their place and colour', () => {
     const { container } = render(<DonutChart {...props} slices={slicesOf([3, 0, 0, 2, 0, 7])} />)
 
     expect(container.querySelectorAll('.hf-donut-chart-slice')).toHaveLength(3)
-    expect(labelsOf(container)).toEqual([
-      ['1–15', '3'],
-      ['46–60', '2'],
-      ['76–90', '7'],
-    ])
+    expect(labelsOf(container)).toEqual(['3', '2', '7'])
     expect(
       [...container.querySelectorAll<SVGPathElement>('.hf-donut-chart-slice')].map((slice) =>
         slice.style.getPropertyValue('--hf-donut-strength'),
@@ -129,15 +117,48 @@ describe('DonutChart', () => {
     expect(directionsOf(container).map((angle) => Math.round(angle))).toEqual([30, 90, 150, 210, 270, 330])
   })
 
-  it('moves the texts of slices that lie close together at least 40 degrees apart', () => {
+  it('moves the values of slices that lie close together at least 24 degrees apart', () => {
     const { container } = render(<DonutChart {...props} slices={slicesOf([1, 1, 12, 1, 1, 1])} />)
     const angles = directionsOf(container)
 
     for (const [index, angle] of angles.entries()) {
       const next = (angles[(index + 1) % angles.length]! - angle + 360) % 360
 
-      expect(next).toBeGreaterThanOrEqual(39.9)
+      expect(next).toBeGreaterThanOrEqual(23.9)
     }
+  })
+
+  const scores = (values: number[]): DonutChartSlice[] => values.map((value, index) => ({ label: `${index}–0`, value }))
+  // One large slice and many small ones next to each other.
+  const skewed = (count: number) => Array.from({ length: count }, (_, index) => (index === 0 ? 200 : 1))
+
+  it('writes the values of 18 slices, spread so that none lies over another', () => {
+    const { container } = render(<DonutChart {...props} slices={scores(skewed(18))} />)
+    const angles = directionsOf(container)
+
+    expect(angles).toHaveLength(18)
+    expect(container.querySelectorAll('.hf-donut-chart-leader')).toHaveLength(18)
+    expect(container.firstElementChild?.className).not.toContain('hf-donut-chart-bare')
+
+    for (const [index, angle] of angles.entries()) {
+      expect((angles[(index + 1) % 18]! - angle + 360) % 360).toBeGreaterThanOrEqual(18.8)
+    }
+  })
+
+  it('draws the ring on its own with 19 slices', () => {
+    const { container } = render(<DonutChart {...props} slices={scores(skewed(19))} />)
+
+    expect(container.querySelectorAll('.hf-donut-chart-slice')).toHaveLength(19)
+    expect(container.querySelector('.hf-donut-chart-label')).toBeNull()
+    expect(container.querySelector('.hf-donut-chart-leader')).toBeNull()
+    expect(container.firstElementChild?.className).toContain('hf-donut-chart-bare')
+    expect(container.querySelector('svg')?.getAttribute('viewBox')).toBe('34 34 172 172')
+  })
+
+  it('counts only the slices with a value for the 18', () => {
+    const { container } = render(<DonutChart {...props} slices={scores([...skewed(18), 0])} />)
+
+    expect(container.querySelectorAll('.hf-donut-chart-label')).toHaveLength(18)
   })
 
   it('passes other props on and keeps its own classes', () => {
@@ -203,7 +224,7 @@ describe('DonutChart with a colour for each slice', () => {
     expect(container.querySelector('.hf-donut-chart-label')).toBeNull()
     expect(container.querySelector('.hf-donut-chart-leader')).toBeNull()
     expect(container.querySelector('.hf-donut-chart-total')?.textContent).toBe('10')
-    expect(container.querySelector('svg')?.getAttribute('viewBox')).toBe('74 64 172 172')
+    expect(container.querySelector('svg')?.getAttribute('viewBox')).toBe('34 34 172 172')
   })
 
   it('has no title element without a title', () => {

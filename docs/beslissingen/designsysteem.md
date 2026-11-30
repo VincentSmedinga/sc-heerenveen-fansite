@@ -1079,6 +1079,8 @@
 - **Later:** zie _Een donutdiagram heeft een plak per uitslag, en de tabel is de legenda_ (2 november 2026).
   Elke plak kan een eigen kleur hebben, ook het grijs van een gelijkspel, en de tekst rond de ring kan ontbreken; de tekst bij elke plak geldt nu alleen voor een diagram met `labels`, dat de standaard blijft.
 - **Later:** zie _Twee donutdiagrammen in één groep zijn zo groot als hun totaal, met de prop `scaled`_ (19 november 2026): de diagrammen van een groep zijn niet meer altijd even groot.
+- **Later:** sinds 30 november 2026 staat rond de ring alleen de waarde, tot en met 18 plakken (#1769).
+  Zie _Een donut toont rond de ring alleen de waarden_.
 
 ## Een pagina in Storybook is kort, met het voorbeeld en een story per variant
 
@@ -5392,3 +5394,17 @@
     Een tabel met tekst en de andere tabellen hebben het niet, want geen pagina vraagt het.
   - De voetnoten staan in dezelfde alinea als de legenda, elk op een eigen regel, dus een schermlezer hoort ze ook als beschrijving van de tabel.
   - Staat de rij met een voetnoot achter de knop "Toon alle seizoenen", dan staat de voetnoot er al: de rij hoort bij de tabel.
+
+## Een donut toont rond de ring alleen de waarden
+
+- **Datum:** 30 november 2026
+- **Besluit:** een donut met hoogstens 18 plakken zet rond de ring alleen de waarden, grijs en niet vet.
+  Met meer plakken is de ring kaal.
+  De namen staan in de tabel (#1769).
+- **Waarom:** de namen maken de kaart vol op een telefoon en staan al in de tabel.
+  De waarden zeggen hoe groot een plak is.
+- **Alternatieven:** alle tekst rond de ring weg; alleen op een telefoon weg; de namen houden en de ring kleiner maken.
+- **Keuzes bij het bouwen:**
+  - De tekening is nu een vierkant, met minder ruimte rond de ring.
+    Het gat is daardoor groot genoeg voor een totaal van vier cijfers, ook op een telefoon.
+  - De waarden staan minstens 24 graden uit elkaar, en bij veel plakken iets minder dan een gelijk deel van de ring.

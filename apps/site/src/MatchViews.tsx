@@ -47,7 +47,7 @@ import type { FlowRow, HomeAwayTally, MatchData } from './matches'
 import { type CompetitionChoice, competitionFields, countsFor } from './competition'
 import { type Counted, counted, DataLine, missingData } from './DataLine'
 import { goalsPerMatchOf } from './goals-per-match'
-import { moreCleanSheets } from './items-per-card'
+import { firstCleanSheets, moreCleanSheets } from './items-per-card'
 import { coachPeriods, creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
 import { shootOutOf } from './match-result'
 import { type MatchSource, sourceOf } from './match-sources'
@@ -176,17 +176,25 @@ export function BasedOn({
   return <DataLine limits={limits ?? []} missing={[missingData(known, played, what, noun), ...missing]} />
 }
 
+/** How many of the clean sheets ended 0–0, as a sentence. */
+const goallessSentence = (count: number) =>
+  count === 0
+    ? 'Geen daarvan eindigde in 0–0.'
+    : `${formatNumber(count)} daarvan ${count === 1 ? 'eindigde' : 'eindigden'} in 0–0.`
+
 /**
- * The card of the statistics page with the matches in which sc Heerenveen kept a clean sheet,
- * as short lines with the newest first, and above them how many there are in how many matches.
- * It starts with `count` lines, and the button under them loads the next ones, as on the
- * homepage: it works without JavaScript, because the form loads the page again with a larger
- * number in the address, and the part after the hash brings the visitor to the first new line.
- * `path` is the address of the page the card is on, which differs per season.
+ * The card of the statistics page with the matches in which sc Heerenveen kept a clean sheet.
+ * For a season they are short lines with the newest first, and above them how many there are
+ * in how many matches. It starts with `count` lines, and the button under them loads the next
+ * ones, as on the homepage: it works without JavaScript, because the form loads the page again
+ * with a larger number in the address, and the part after the hash brings the visitor to the
+ * first new line. `path` is the address of the page the card is on, which differs per season.
+ * Over all seasons (`since`) there is no list: two sentences say how many there are, and how
+ * many of those ended 0–0.
  */
 export function CleanSheetsCard({
   competition,
-  count,
+  count = firstCleanSheets,
   level = 2,
   matches,
   now,
@@ -196,7 +204,8 @@ export function CleanSheetsCard({
   since,
 }: {
   competition: CompetitionChoice
-  count: number
+  /** How many lines the list of a season shows. */
+  count?: number
   level?: 2 | 3
   matches: PublicMatch[]
   now: Date
@@ -204,7 +213,7 @@ export function CleanSheetsCard({
   /** The links to the matches behind the figure, in the search of matches. */
   search?: CijfersSearch | undefined
   season?: string | undefined
-  /** The first season of a card that counts all seasons: the dates then have their year. */
+  /** The first season of a card that counts all seasons, which has no list. */
   since?: string | undefined
 }) {
   const { matches: sheets, played } = cleanSheetsOf(matches, competition)
@@ -223,6 +232,15 @@ export function CleanSheetsCard({
         <Text>We hebben nog geen gespeelde wedstrijden van dit seizoen.</Text>
       ) : sheets.length === 0 ? (
         <Text>{`Nog niet de nul gehouden ${since === undefined ? 'dit seizoen' : whenOf(season, since)}.`}</Text>
+      ) : since !== undefined ? (
+        <>
+          {/* A few of some hundreds of matches say little: the search shows them all. */}
+          <Text>
+            {`${formatNumber(sheets.length)} keer de nul gehouden in ${formatNumber(played)} ${played === 1 ? 'wedstrijd' : 'wedstrijden'}. `}
+            {goallessSentence(sheets.filter((match) => match.goalsFor === 0).length)}
+          </Text>
+          <MatchSearchLink link={search?.cleanSheets()} what="waarin we de nul hielden" />
+        </>
       ) : (
         <>
           <Text>{`${formatNumber(sheets.length)} keer de nul gehouden in ${formatNumber(played)} ${played === 1 ? 'wedstrijd' : 'wedstrijden'}`}</Text>
@@ -232,7 +250,7 @@ export function CleanSheetsCard({
                 <Match
                   // Only played matches with both scores are in the list, so these are numbers.
                   competition={competition === 'all' ? match.competition : undefined}
-                  {...matchMoment(match, now, { withYear: since !== undefined })}
+                  {...matchMoment(match, now)}
                   goalsAgainst={match.goalsAgainst ?? 0}
                   goalsFor={match.goalsFor ?? 0}
                   {...shootOutOf(match)}
@@ -1077,8 +1095,9 @@ export function lastFiveCaption(lastResultOn: string) {
  * The card of the page Wedstrijden with how often each score was played this season, from the
  * side of sc Heerenveen: a donut chart with a slice for every score, green for a win, grey for
  * a draw and red for a loss, best first, and under it the table that is its key and its
- * numbers. The chart has no text round the ring and is hidden from a screen reader, which gets
- * the table: each row names the score and the outcome in words. The `matches` are the results
+ * numbers. With at most 18 scores their counts stand round the ring, and with more the ring
+ * stands on its own. The chart is hidden from a screen reader, which gets the table: each row
+ * names the score and the outcome in words. The `matches` are the results
  * the page lists, and only the played ones with a score count. Without one it is a sentence
  * and no chart. The page of a club shows the same card (see `ScoreCountsView`).
  */
@@ -1228,11 +1247,11 @@ export function ScoreCountsView({
       ) : (
         <>
           {goals === undefined ? (
-            <DonutChart labels={false} ranked slices={slices} />
+            <DonutChart ranked slices={slices} />
           ) : (
             <>
               <DonutChart.Group>
-                <DonutChart labels={false} ranked slices={slices} />
+                <DonutChart ranked slices={slices} />
                 <DonutChart
                   centre={`${formatNumber(goals.for)}–${formatNumber(goals.against)}`}
                   labels={false}

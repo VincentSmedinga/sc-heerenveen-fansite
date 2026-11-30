@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { pointAt, scaleFloor, scalesOf, slicePath, slicesOf, spreadAngles } from './geometry'
+import { labelGap, pointAt, scaleFloor, scalesOf, slicePath, slicesOf, spreadAngles } from './geometry'
 
 describe('slicesOf', () => {
   it('gives each value a slice as wide as its share of 360 degrees, from the top and clockwise', () => {
@@ -29,10 +29,10 @@ describe('pointAt', () => {
     const top = pointAt(0, 10)
     const right = pointAt(90, 10)
 
-    expect(top.x).toBeCloseTo(160)
-    expect(top.y).toBeCloseTo(140)
-    expect(right.x).toBeCloseTo(170)
-    expect(right.y).toBeCloseTo(150)
+    expect(top.x).toBeCloseTo(120)
+    expect(top.y).toBeCloseTo(110)
+    expect(right.x).toBeCloseTo(130)
+    expect(right.y).toBeCloseTo(120)
   })
 })
 
@@ -49,6 +49,14 @@ describe('slicePath', () => {
 
   it('has two rings for a slice that fills the ring', () => {
     expect(slicePath({ end: 360, start: 0 }).match(/M /gu)).toHaveLength(2)
+  })
+})
+
+describe('labelGap', () => {
+  it('is 24 degrees while the values fit that way, and else a little less than an even share', () => {
+    expect(labelGap(0)).toBe(24)
+    expect(labelGap(6)).toBe(24)
+    expect(labelGap(18)).toBe(19)
   })
 })
 

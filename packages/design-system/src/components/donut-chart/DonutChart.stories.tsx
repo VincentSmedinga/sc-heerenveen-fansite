@@ -26,7 +26,7 @@ const meta = preview.meta({
     },
     labels: {
       description:
-        'Of de naam en de waarde van elke plak als tekst rond de ring staan. Zonder die tekst is de ring kleiner en op zichzelf, en moet de pagina de getallen in een tabel geven.',
+        'Of de waarde van elke plak als tekst rond de ring staat, zoals standaard. Bij meer dan 18 plakken met een waarde staat de ring altijd op zichzelf. De pagina geeft de namen en de getallen in een tabel.',
     },
     size: {
       description:
@@ -51,7 +51,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'Een donutdiagram laat zien hoe een totaal over een paar delen is verdeeld, zoals de aanmeldingen over de maanden van een half jaar. Het totaal staat in het gat, en bij elke plak staan de naam en de waarde als tekst.',
+          'Een donutdiagram laat zien hoe een totaal over een paar delen is verdeeld, zoals de aanmeldingen over de maanden van een half jaar. Het totaal staat in het gat, en bij elke plak staat de waarde als rustige tekst, tot en met 18 plakken. De namen staan in de tabel ernaast.',
           'De plakken zijn groen voor iets positiefs, rood voor iets negatiefs en grijs voor gelijk, zoals de uitkomst van een wedstrijd. De pagina bepaalt welke getallen positief zijn: het onderdeel kent de betekenis niet.',
           'Met `ranked` gaan de plakken van goed naar slecht en krijgen de uitersten de sterkste kleur. Een `DonutChart.Swatch` geeft een rij van een tabel precies de kleur van de plak.',
           'Meer diagrammen naast elkaar zet je in een `DonutChart.Group`. Tellen de diagrammen hetzelfde, zoals de doelpunten voor en tegen, kies dan `scaled`: elke ring is zo groot als zijn totaal, zodat je het verschil in één blik ziet.',
@@ -193,7 +193,7 @@ const ScoresCard = ({
       <Heading id="uitslagen-kop" level={2}>
         Uitslagen geteld
       </Heading>
-      <DonutChart labels={false} ranked slices={slices} />
+      <DonutChart ranked slices={slices} />
       <DataTable.Group
         rowLength={
           Math.max(...slices.map(({ label }) => label.length)) +
@@ -271,6 +271,24 @@ export const ScoresTwelve = meta.story({
   ),
 })
 
+// A made-up score for each of the places in a list, from a big win to a big loss.
+const countedScores = (count: number): DonutChartSlice[] =>
+  Array.from({ length: count }, (_, index) => ({
+    label: `${Math.max(0, 6 - index)}–${Math.max(0, index - 6)}`,
+    tone: index < 6 ? 'positive' : index === 6 ? 'neutral' : 'negative',
+    value: index % 5 === 0 ? 12 : 1,
+  }))
+
+export const EighteenSlices = meta.story({
+  name: 'Achttien plakken: de waarden staan nog rond de ring',
+  render: () => <ScoresCard maxInlineSize="20rem" slices={countedScores(18)} />,
+})
+
+export const NineteenSlices = meta.story({
+  name: 'Negentien plakken: de ring staat op zichzelf',
+  render: () => <ScoresCard maxInlineSize="20rem" slices={countedScores(19)} />,
+})
+
 export const ScoresNarrow = meta.story({
   name: 'Aantallen in de koppen, op één regel op een telefoon',
   play: async ({ canvasElement }) => {
@@ -336,6 +354,11 @@ const scaledCard = (positive: number[], negative: number[], maxInlineSize: strin
 export const Scaled = meta.story({
   name: 'Twee diagrammen met een verschillend totaal, de ring van het grootste totaal is de grootste',
   render: scaledCard([6, 8, 7, 9, 5, 10], [2, 3, 1, 4, 2, 1], '40rem'),
+})
+
+export const FourDigits = meta.story({
+  name: 'Totalen van vier cijfers passen in de ring, ook op een telefoon',
+  render: scaledCard([261, 280, 305, 318, 329, 399], [231, 270, 285, 290, 301, 299], '22.5rem'),
 })
 
 export const ScaledEmpty = meta.story({
