@@ -55,6 +55,49 @@ describe('KeyFigures', () => {
     expect(container.querySelectorAll('.hf-key-figure-number-longer')).toHaveLength(1)
   })
 
+  it('tells a short figure how wide it is, so it can shrink in a card that is too narrow for it', () => {
+    const { container } = render(
+      <KeyFigures
+        figures={['115', '17–6', '+240', '1,48'].map((figure) => ({ figure, label: 'doelpunten', note: 'in alles' }))}
+      />,
+    )
+
+    const numbers = [...container.querySelectorAll<HTMLElement>('.hf-key-figure-number')]
+
+    // In em: a digit is 0.64, the dash 0.58, the plus 0.62 and the comma 0.34.
+    expect(numbers.map((number) => number.style.getPropertyValue('--hf-key-figure-width'))).toEqual([
+      '1.92',
+      '2.5',
+      '2.54',
+      '2.26',
+    ])
+    expect(numbers.every((number) => number.classList.contains('hf-key-figure-number-short'))).toBe(true)
+  })
+
+  it('counts a character it has no width for as a whole em, so the figure still fits', () => {
+    const { container } = render(<KeyFigures figures={[{ figure: '4×', label: 'raak', note: 'op rij' }, ...figures]} />)
+
+    const number = container.querySelector<HTMLElement>('.hf-key-figure-number')
+
+    expect(number?.style.getPropertyValue('--hf-key-figure-width')).toBe('1.64')
+  })
+
+  it('leaves a figure of five characters or more to the rule for long figures', () => {
+    const { container } = render(
+      <KeyFigures
+        figures={[
+          { figure: '1.892', label: 'doelpunten', note: 'in alle competities' },
+          { figure: '15–10–14', label: 'gewonnen, gelijk, verloren', note: 'in alle competities' },
+        ]}
+      />,
+    )
+
+    for (const number of container.querySelectorAll<HTMLElement>('.hf-key-figure-number')) {
+      expect(number.classList.contains('hf-key-figure-number-short')).toBe(false)
+      expect(number.getAttribute('style')).toBeNull()
+    }
+  })
+
   it('passes other props on', () => {
     const { container } = render(<KeyFigures figures={figures} id="kerngetallen" />)
 

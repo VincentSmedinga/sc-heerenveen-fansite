@@ -122,6 +122,13 @@
     /* The number in a row of key figures, the largest figure */
     --hf-key-figure-font-size: 3.25rem;
 
+    /*
+     * A short number, up to 4 characters, has the full size. Each one has a width of its own,
+     * so key-figures.css sets this again on the number, to fit it in a card that is too
+     * narrow for it.
+     */
+    --hf-key-figure-short-font-size: var(--hf-key-figure-font-size);
+
     /* A long number (5 to 6 characters, then 7 or more) shrinks with the width of its card, so it stays on one line */
     --hf-key-figure-long-font-size: min(var(--hf-key-figure-font-size), 20cqi);
     --hf-key-figure-longer-font-size: min(var(--hf-key-figure-font-size), 13cqi);

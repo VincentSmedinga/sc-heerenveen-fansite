@@ -1,5 +1,5 @@
-import { render } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
 
 import { BarChart, type BarChartBar } from './BarChart'
 
@@ -377,6 +377,68 @@ describe('BarChart.Trend', () => {
 
     expect(Math.max(...heightsOf('.hf-bar-chart-trend-apart'))).toBe(150)
     expect(Math.max(...heightsOf('.hf-bar-chart-trend-line'))).toBeLessThanOrEqual(100)
+  })
+
+  it('draws a second line dotted in sand, on its own and under the line', () => {
+    const { container } = render(
+      <BarChart bars={bars} max={4}>
+        <BarChart.Trend compare={[2, 2, 3, 3, null, null]} endDot={false} values={[4, 4, 3, 2, 1, 0]} />
+      </BarChart>,
+    )
+    const paths = [...container.querySelectorAll('svg.hf-bar-chart-trend path')].map((path) =>
+      path.getAttribute('class'),
+    )
+    const compare = container.querySelector('.hf-bar-chart-trend-apart')!.getAttribute('d')!
+
+    // It goes through the four places it has, does not join the line, and is drawn first.
+    expect(compare).toMatch(/^M0\.5 50/u)
+    expect(compare).toMatch(/3\.5 25$/u)
+    expect(paths.indexOf('hf-bar-chart-trend-apart')).toBeLessThan(paths.indexOf('hf-bar-chart-trend-line'))
+    expect(container.querySelector('.hf-bar-chart-trend-line')!.getAttribute('d')).toMatch(/^M0\.5 0/u)
+  })
+
+  it('has no dotted line for a second line without values, and the scale counts it', () => {
+    const { container } = render(
+      <BarChart bars={bars} max={4}>
+        <BarChart.Trend compare={[null, null, null, null, null, null]} values={values} />
+      </BarChart>,
+    )
+
+    expect(container.querySelector('.hf-bar-chart-trend-apart')).toBeNull()
+
+    // Outside a chart the scale is the largest value of either line.
+    const { container: alone } = render(<BarChart.Trend compare={[8, 4]} values={[2, 1]} />)
+
+    expect(alone.querySelector('.hf-bar-chart-trend-apart')!.getAttribute('d')).toMatch(/^M0\.5 0/u)
+  })
+
+  it('gives a tooltip at a place that only the second line has', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      bottom: 64,
+      height: 64,
+      left: 0,
+      right: 600,
+      toJSON: () => ({}),
+      top: 0,
+      width: 600,
+      x: 0,
+      y: 0,
+    })
+
+    const { container } = render(
+      <BarChart bars={bars} max={4}>
+        <BarChart.Trend
+          compare={[1, 1, 1, 1, 2, 2]}
+          labels={['a', 'b', 'c', 'd', 'e', 'f']}
+          values={[3, 3, 3, 3, null, null]}
+        />
+      </BarChart>,
+    )
+
+    fireEvent.pointerMove(container.querySelector('.hf-bar-chart-pointer')!, { clientX: 590, pointerType: 'mouse' })
+    expect(container.querySelector('.hf-tooltip')?.textContent).toBe('f')
+
+    vi.restoreAllMocks()
   })
 
   it('starts the numbers at the place asked, that first one at its stroke', () => {

@@ -3391,6 +3391,7 @@
   De projecteigenaar zag het op acceptatie.
 - **Alternatieven:** vier naast elkaar tot een grens en dan twee aan twee (de grens is een keuze van de pagina, niet van het component); een raster van drie kolommen (dan staat er één alleen).
 - **Later:** vervangt "vier naast elkaar op een breed scherm" uit de beslissing "Elk kerngetal staat in een eigen kaart, en de kaarten wrappen", en "vanaf een breder scherm naast elkaar" uit "Kerngetallen zijn een lijst met één zin per getal, en alleen het getal is groot".
+- **Later:** zie _Vier kerngetallen staan onder elkaar in een kolom die te smal is voor twee_ (1 december 2026): in een kolom onder 14 rem staan ze een per rij.
 
 ## `DataTable` heeft een rij voor een onderbreking
 
@@ -4016,6 +4017,7 @@
   De streepjes verschillen in vorm van de gewone lijn, dus kleur is niet het enige teken (1.4.1).
 - **Alternatieven:** een holle stip per plek (te nadrukkelijk, en de lijn breekt); een tweede `Trend` over dezelfde grafiek (dubbele schaal en dubbel werk).
 - **Later:** zie _Het gestippelde stuk van een lijn mag onder de grond_ (30 november 2026): een waarde van `apart` onder 0 komt onder de grond.
+- **Later:** sinds 1 december 2026 kan een `Trend` ook een hele tweede lijn gestippeld tekenen, met de optie `compare`, zonder tweede `Trend` (zie _`BarChart.Trend` kan een tweede lijn gestippeld tekenen, en `FormChart` het seizoen ervoor_, #1826).
 
 ## Een regel over de ruimte van het component is een container query, een regel over het scherm een media query
 
@@ -4657,6 +4659,7 @@
   Twee tokens bestonden al, en de grootste zichtbare stap is 4 pixels.
   De uitslag is de kop van de pagina.
 - **Alternatieven:** twee maten (de cijfers in een rij en het gemiddelde groeien dan van 18 naar 24 pixels); alleen de gewichten gelijktrekken (de zes maten blijven).
+- **Later:** sinds 1 december 2026 is een kort kerngetal in een kaart die te smal is kleiner dan het token van het kerngetal (#1832); zie _Een kort kerngetal wordt alleen kleiner in een kaart die te smal is_.
 
 ## Elk groot getal is 700, en het gewicht 800 verdwijnt
 
@@ -5663,6 +5666,59 @@
 - **Waarom:** tot en met 1994/95 gaf een overwinning 2 punten (zie _Een kaart over één seizoen telt de punten zoals dat seizoen ze telde_ in `site.md`).
   Het designsysteem kent geen seizoenen, dus de pagina kiest.
 - **Alternatieven:** een eigenschap `season` (dan moet het designsysteem de regel kennen); alleen de schaal aanpassen (de lijn en de sleutel tellen dan nog 3).
+
+## Een kort kerngetal wordt alleen kleiner in een kaart die te smal is
+
+- **Datum:** 1 december 2026
+- **Besluit:** een getal in `KeyFigures` staat altijd op één regel, en een getal van vier tekens of minder wordt alleen kleiner waar zijn kaart er te smal voor is (#1832).
+  - Het component geeft zo'n getal zijn breedte in em mee (`--hf-key-figure-width`), opgeteld uit de breedte van elk teken in de koppenletter.
+    De lettergrootte is de kleinste van het token en de breedte van de kaart gedeeld door dat getal.
+    Ze staat in `--hf-key-figure-short-font-size`: een token bij de lettergroottes, dat `key-figures.css` per getal opnieuw zet.
+  - Een teken dat niet in de lijst staat, telt als een hele em, zodat het getal ook dan past.
+  - Elke kaart is nu een container, niet alleen de kaart met een lang getal.
+  - Een getal van vijf tekens of meer houdt zijn eigen regel: het krimpt mee met een vast deel van de breedte van de kaart.
+  - Een bezoeker die de letterafstand groter zet (WCAG 1.4.12) ziet een kort getal dat zijn kaart vult tot ongeveer 7 pixels buiten die kaart steken, in de ruimte ernaast.
+    De breedte kent die afstand niet, en er valt niets weg.
+- **Waarom:** een getal over twee regels leest als twee getallen, en op een breed scherm is er ruimte genoeg.
+  "115" is 1,92 em breed en "+240" 2,54 em, en CSS kan de breedte van een tekst niet opvragen.
+  Met de breedte erbij blijft een getal dat past zo groot als eerst.
+  Op een telefoon van 320 pixels gaat "+240" van 52 naar 37 pixels en "17–6" naar 38.
+- **Alternatieven:** kleinere letters op elke breedte (het getal valt dan overal minder op); alleen het afbreken verbieden (een getal kan dan buiten zijn kaart steken); een vast deel van de kaart per aantal tekens, zoals bij lange getallen (dan krimpt "1,48" ook waar het past, omdat het smaller is dan "+240"); meten met JavaScript (de pagina toont het getal dan eerst te groot, en zonder JavaScript werkt het niet).
+
+## Vier kerngetallen staan onder elkaar in een kolom die te smal is voor twee
+
+- **Datum:** 1 december 2026
+- **Besluit:** in een kolom smaller dan 14 rem staan vier kerngetallen in `KeyFigures` een per rij, in plaats van twee aan twee (#1832).
+  - De grens is de breedte van de lijst zelf, in rem, dus ze volgt de tekstgrootte van de browser.
+  - Op een telefoon van 320 pixels is de lijst 18 rem breed, dus bij gewone tekst verandert er niets.
+    Met de tekst op 200% is ze 8 tot 12 rem breed, en dan staan de kaarten onder elkaar.
+- **Waarom:** twee kaarten naast elkaar hebben bij grote tekst geen ruimte voor hun getal: de binnenruimte neemt dan het grootste deel van de kaart.
+  Een kort getal werd daar 12 tot 18 pixels, kleiner dan bij gewone tekst.
+  Onder elkaar is het 75 tot 104 pixels, groter dan bij gewone tekst.
+  Het volgt de lat van #1786: eerst afbreken, dan onder elkaar zetten, en niets verbergen.
+- **Alternatieven:** de getallen kleiner laten worden zonder ondergrens (ze lezen dan niet meer); een ondergrens voor de letters (het getal valt dan buiten zijn kaart); ook twee of drie kerngetallen onder elkaar zetten (die lopen bij grote tekst al door naar een eigen regel).
+
+## `BarChart.Trend` kan een tweede lijn gestippeld tekenen, en `FormChart` het seizoen ervoor
+
+- **Datum:** 1 december 2026
+- **Besluit:** `BarChart.Trend` heeft de optie `compare`: een tweede reeks op dezelfde plekken en dezelfde schaal, gestippeld in zand zoals `apart`, onder de lijn en zonder aan `values` te sluiten (#1826).
+  De tooltip wijst ook de plekken aan waar alleen deze reeks een waarde heeft, en `labels` geeft de tekst van beide.
+  - **`FormChart`** krijgt `previous` (de naam, de uitslagen en de competitie als die anders is) en `season`.
+    De stippellijn is hetzelfde gemiddelde, geteld met `pointsPerWin`, de grafiek heeft plekken voor het langste van de twee seizoenen, en de sleutel zegt "Stippellijn 2025/26." of "Stippellijn 1992/93 (Eerste divisie).".
+    De tooltip geeft beide gemiddelden met hun seizoen: "2026/27: **1,8**, 2025/26: 1,4".
+- **Waarom:** `apart` is een stuk van dezelfde lijn dat aansluit op de plekken ervoor en erna, en dat past niet bij een seizoen dat verder doorloopt of eerder stopt.
+  Eén `Trend` houdt één tooltip en één schaal.
+  De streepjes verschillen in vorm van de lijn, dus kleur is niet het enige teken (1.4.1), en de zand-kleur is dezelfde die op Historie al staat.
+- **Alternatieven:** `apart` voor het hele seizoen ervoor (het sluit aan op de lijn en trekt stukken mee als het seizoen ervoor langer of korter is); een tweede `BarChart.Trend` (twee tooltips die elk één lijn kennen, en de eerdere afwijzing "dubbele schaal en dubbel werk" blijft staan).
+
+## Een cel van `DataTable` kan woorden voor een schermlezer hebben
+
+- **Datum:** 1 december 2026
+- **Besluit:** een cel van een tabel met getallen kan de eigenschap `spoken` hebben: de woorden die een schermlezer zegt in plaats van de tekst (#1826).
+  De tekst blijft voor het oog en is voor een schermlezer verborgen.
+  De cel sorteert nog op zijn `sortValue`.
+- **Waarom:** een streepje voor een ronde zonder wedstrijd zegt een schermlezer niets, en een voetnoot per streepje zet een sterretje in elke cel.
+- **Alternatieven:** een `footnote` per cel (een sterretje bij elk streepje); een zin onder de tabel alleen (de cel zelf blijft stil).
 
 ## Een kolom kan pas op een smaller blok achter "Toon meer" gaan
 

@@ -6,10 +6,11 @@ import { notFound } from 'next/navigation'
 
 import { reasonOf } from '#src/errors'
 import { sourceOf } from '#src/match-sources'
-import { getPlacePerRound, homeAwayOf, leagueOf } from '#src/matches'
+import { getMatchData, getPlacePerRound, homeAwayOf, leagueOf, type MatchData } from '#src/matches'
 import { MatchFlowCard, SeasonCard, SourceCredit, StreaksCard } from '#src/MatchViews'
 import { PlacePerRoundCard } from '#src/PlacePerRoundCard'
 import { pointsOfSeason } from '#src/points'
+import { seasonBefore, seasonComparisonOf } from '#src/season-comparison'
 import { loadSeasonPage, pickerPathOf, seasonThemePath } from '#src/season-page'
 import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
@@ -34,13 +35,14 @@ export const seasonThemeMetadata = (season: string): Promise<Metadata> =>
  * theme page (see ThemePage) with the season picker as its one choice, without "Alle
  * seizoenen". The key figures count the league of the season (see `seasonKeyFigures`). The
  * wide column has Verloop van het seizoen, Verloop op de ranglijst and Hoe de wedstrijden
- * verlopen, which all count the league. The side column has Reeksen and, under it, "Meer van
- * …", with a link and a fact of the season for each theme that has data of it; both count
- * every match of the season. Each card says on its last line what it counts. A season whose
- * results are not of all clubs, or in which points were taken off, has no card Verloop op de
- * ranglijst (see `placePerRoundOf`). A season until 1994/95 counts two points for a win (see
- * `pointsOfSeason`). There is no switch between competitions, so the page
- * does not read `?competitie=`. A season that is over has its cards put the season on the
+ * verlopen, which all count the league; the chart of the first holds the season before as a
+ * dotted line when we have every result of it (see `seasonComparisonOf`). The side column has
+ * Reeksen and, under it, "Meer van …", with a link and a fact of the season for each theme that
+ * has data of it; both count every match of the season. Each card says on its last line what
+ * it counts. A season whose results are not of all clubs, or in which points were taken off,
+ * has no card Verloop op de ranglijst (see `placePerRoundOf`). A season until 1994/95 counts
+ * two points for a win (see `pointsOfSeason`). There is no switch between competitions, so the
+ * page does not read `?competitie=`. A season that is over has its cards put the season on the
  * image. A season without a played match has a sentence in place of the figures and the
  * cards. A season that we have no matches of is the page "niet gevonden".
  */
@@ -90,6 +92,7 @@ export async function SeasonThemePage({ season }: { season: string }) {
   // The cards of a season that is over say which one on their image.
   const imageSeason = current ? undefined : season
   const placePerRound = await readPlacePerRound(season)
+  const comparison = await readComparison({ current, data, season, seasons })
   const points = pointsOfSeason(season)
 
   return (
@@ -107,7 +110,13 @@ export async function SeasonThemePage({ season }: { season: string }) {
       main={{
         cards: (
           <>
-            <SeasonCard matches={data.matches} points={points} season={imageSeason} surface="default" />
+            <SeasonCard
+              comparison={comparison}
+              matches={data.matches}
+              points={points}
+              season={imageSeason}
+              surface="default"
+            />
             {placePerRound !== undefined && (
               <PlacePerRoundCard coaches={data.coaches} matches={data.matches} over={!current} places={placePerRound} />
             )}
@@ -128,6 +137,35 @@ export async function SeasonThemePage({ season }: { season: string }) {
       theme="Seizoen"
     />
   )
+}
+
+/**
+ * The season before, held against this one in the chart of Verloop van het seizoen. It is no
+ * more than a line in a card: when the season before can't be read, the card is shown without
+ * it and the error is logged.
+ */
+async function readComparison({
+  current,
+  data,
+  season,
+  seasons,
+}: {
+  current: boolean
+  data: MatchData
+  season: string
+  seasons: readonly string[]
+}) {
+  const before = seasonBefore(season)
+
+  if (!seasons.includes(before)) return undefined
+
+  try {
+    return seasonComparisonOf({ current, data, previous: await getMatchData(before), season })
+  } catch (error) {
+    console.error(`Could not read the season before ${season} for ${seasonThemePath}: ${reasonOf(error)}`)
+
+    return undefined
+  }
 }
 
 /**
