@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { HomeAwayTally } from './matches'
 
-import { allSeasonsKeyFigures, statisticsKeyFigures } from './statistics-key-figures'
+import { allSeasonsKeyFigures, resultsKeyFigures, statisticsKeyFigures } from './statistics-key-figures'
 
 const row = (
   club: string,
@@ -113,5 +113,27 @@ describe('the key figures of Wedstrijden · Cijfers with all seasons', () => {
 
   it('has no figures without a played match', () => {
     expect(allSeasonsKeyFigures(tally({ played: 0 }), 'all', '1990/91', league)).toEqual([])
+  })
+})
+
+describe('the key figures of the theme page Resultaten', () => {
+  it('has four figures, with the points per match to two decimals and the sign of the goal difference', () => {
+    expect(text(resultsKeyFigures(tally({ goalsAgainst: 60, pointsPerMatch: 55 / 39 }), 'league', league))).toEqual([
+      '39 wedstrijden, gespeeld in de Eredivisie',
+      '15–10–14 gewonnen, gelijk, verloren, in de Eredivisie',
+      '1,41 punten per wedstrijd, 3 voor winst en 1 voor gelijk, in de Eredivisie',
+      '+9 doelsaldo, 69 voor en 60 tegen in de Eredivisie',
+    ])
+  })
+
+  it('writes a goal difference of nothing without a sign, and names the first season of all seasons', () => {
+    const figures = resultsKeyFigures(tally({ goalsAgainst: 69, played: 1 }), 'all', league, '1990/91')
+
+    expect(text(figures)[0]).toBe('1 wedstrijd, gespeeld in alle competities sinds 1990/91')
+    expect(figures.at(-1)?.figure).toBe('0')
+  })
+
+  it('has no figures without a played match', () => {
+    expect(resultsKeyFigures(tally({ played: 0, pointsPerMatch: undefined }), 'cup', league)).toEqual([])
   })
 })

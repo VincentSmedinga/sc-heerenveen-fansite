@@ -1,0 +1,254 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { getSearchWorld } from '#src/match-search-data'
+import { getMatchData, getMatchSeasons } from '#src/matches'
+import { matchData } from '#src/test-matches'
+import { earlierResults } from '#src/test-results'
+import { withoutIcons } from '#src/without-icons'
+
+import SeasonResultsPage, { generateMetadata } from './page'
+
+// Only the queries are replaced: the page and its counting are the real ones.
+vi.mock('#src/matches', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getMatchData: vi.fn(),
+  getMatchSeasons: vi.fn(),
+}))
+vi.mock('#src/match-search-data', () => ({ getSearchWorld: vi.fn() }))
+
+// The afternoon of Friday 23 October 2026 in the Netherlands, in the season 2026/27.
+const now = new Date('2026-10-23T13:40:00Z')
+
+const earlier = { ...matchData, matches: earlierResults, season: '2025/26' }
+
+type SearchParams = Record<string, string | string[] | undefined>
+
+const page = (seizoen: string, searchParams: SearchParams = {}) =>
+  SeasonResultsPage({ params: Promise.resolve({ seizoen }), searchParams: Promise.resolve(searchParams) })
+
+const render = async (searchParams?: SearchParams, seizoen = '2025-26') =>
+  withoutIcons(renderToStaticMarkup(await page(seizoen, searchParams)))
+
+/** The digest of the error that `notFound()` and `redirect()` throw, which Next.js answers. */
+const digestOf = async (promise: Promise<unknown>) =>
+  promise.then(
+    () => undefined,
+    (error: unknown) => (error as { digest?: string }).digest,
+  )
+
+const headingsOf = (html: string) =>
+  [...html.matchAll(/<h([1-6])[^>]*?(?: id="([^"]+)")?>/g)].map(([, level, id]) => `${level} ${id ?? ''}`)
+
+const keyFiguresOf = (html: string) =>
+  [...(html.match(/<ul aria-label="Kerngetallen".*?<\/ul>/s)?.[0] ?? '').matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(
+    ([, item]) => item?.replaceAll(/<[^>]*>/g, ''),
+  )
+
+/** The card of a heading: from its id to the end of its section. */
+const cardOf = (html: string, id: string) => {
+  const from = html.indexOf(`id="${id}"`)
+
+  return html.slice(from, html.indexOf('</section>', from))
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(now)
+  vi.stubEnv('SITE_ENV', 'production')
+  vi.mocked(getMatchData).mockReset()
+  vi.mocked(getMatchData).mockResolvedValue(earlier)
+  vi.mocked(getMatchSeasons).mockReset()
+  vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2024/25'])
+  vi.mocked(getSearchWorld).mockReset()
+  vi.mocked(getSearchWorld).mockResolvedValue({ clubs: [], matches: earlierResults, seasons: [] } as never)
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  vi.unstubAllEnvs()
+})
+
+describe('the page /wedstrijden/resultaten/2025-26', () => {
+  it('has the theme as its only h1, then the three cards as h2, in the order of a phone, and no groups', async () => {
+    const html = await render()
+
+    expect(headingsOf(html)).toEqual(['1 ', '2 uitslagen-geteld', '2 thuis-en-uit', '2 records'])
+    expect(html).toContain('<h1 class="hf-heading-1">Resultaten</h1>')
+    expect(html).not.toContain('hf-card-group')
+    expect(html).not.toContain('Op deze pagina')
+  })
+
+  it('has the wide column first and the side column second, each a section with a name', async () => {
+    const html = await render()
+    const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
+
+    expect(sections.map(([, label]) => label)).toEqual(['De uitslagen', 'Thuis en uit, en de records'])
+    expect(html.indexOf('id="uitslagen-geteld"')).toBeLessThan(sections[1]!.index)
+    expect(html.indexOf('id="thuis-en-uit"')).toBeGreaterThan(sections[1]!.index)
+    // The choices and the key figures come before the cards, for the eye and for the keyboard.
+    expect(html.indexOf('hf-page-toolbar')).toBeLessThan(html.indexOf('aria-label="Kerngetallen"'))
+    expect(html.indexOf('aria-label="Kerngetallen"')).toBeLessThan(sections[0]!.index)
+    expect(html).toContain('--hf-page-columns:var(--hf-page-columns-side)')
+  })
+
+  it('has the matches, the results, the points per match and the goal difference as its key figures', async () => {
+    expect(keyFiguresOf(await render())).toEqual([
+      '3 wedstrijden, gespeeld in alle competities',
+      '1–1–1 gewonnen, gelijk, verloren, in alle competities',
+      '1,33 punten per wedstrijd, 3 voor winst en 1 voor gelijk, in alle competities',
+      '−2 doelsaldo, 5 voor en 7 tegen in alle competities',
+    ])
+  })
+
+  it('has the key figures and the cards follow the choice of competition', async () => {
+    const html = await render({ competitie: 'beker' })
+
+    expect(keyFiguresOf(html)).toEqual([
+      '1 wedstrijd, gespeeld in de Beker',
+      '0–0–1 gewonnen, gelijk, verloren, in de Beker',
+      '0,00 punten per wedstrijd, 3 voor winst en 1 voor gelijk, in de Beker',
+      '−4 doelsaldo, 0 voor en 4 tegen in de Beker',
+    ])
+    expect(cardOf(html, 'uitslagen-geteld')).toContain('met 0–4')
+    expect(cardOf(html, 'uitslagen-geteld')).not.toContain('3–1')
+    // One match, away: nothing at home.
+    expect(cardOf(html, 'thuis-en-uit')).toMatch(/<th scope="row">Gespeeld<\/th><td[^>]*>0<\/td><td[^>]*>1<\/td>/)
+    expect(cardOf(html, 'records')).toContain('Voorbeeld United')
+    expect(cardOf(html, 'records')).not.toContain('Vorig Seizoen FC')
+  })
+
+  it('has the choices beside the heading: the season, with "Alle seizoenen" first, and the switch', async () => {
+    const html = await render({ competitie: 'eredivisie' })
+    const options = [...html.matchAll(/<option value="([^"]+)"( selected="")?>([^<]+)<\/option>/g)].map(
+      ([, value, selected, label]) => [value, label, selected !== undefined],
+    )
+
+    expect(html).toMatch(
+      /<h1 class="hf-heading-1">Resultaten<\/h1><\/div><div class="hf-page-toolbar"[^>]*><form [^>]*aria-label="Seizoen kiezen"/,
+    )
+    expect(html).toContain('action="/wedstrijden/resultaten/kies"')
+    expect(html).toMatch(/<input[^>]*name="competitie"[^>]*value="eredivisie"/)
+    expect(options).toEqual([
+      ['alle', 'Alle seizoenen', false],
+      ['2026-27', '2026/27', false],
+      ['2025-26', '2025/26', true],
+      ['2024-25', '2024/25', false],
+    ])
+    expect(html).toContain('aria-label="Welke wedstrijden"')
+    expect(html).toContain('href="/wedstrijden/resultaten/2025-26"')
+    expect(html).toContain('href="/wedstrijden/resultaten/2025-26?competitie=beker"')
+  })
+
+  it('has the card Records with the lines of the extremes of a season, under the anchor #records', async () => {
+    const records = cardOf(await render(), 'records')
+
+    expect(records).toContain('Records</a>')
+    expect(records).toContain('Grootste overwinning')
+    expect(records).toContain('Grootste nederlaag')
+    expect(records).toContain('Meeste doelpunten')
+    expect(records).not.toContain('Langste reeks')
+    expect(await render()).not.toContain('Uitersten')
+  })
+
+  it('links a score, thuis and uit to the search with the season filled in', async () => {
+    const html = await render()
+
+    const season = '/wedstrijden/zoeken?van=2025%2F26&amp;tot=2025%2F26'
+
+    expect(cardOf(html, 'uitslagen-geteld')).toContain(`href="${season}&amp;wij=3&amp;zij=1"`)
+    expect(cardOf(html, 'thuis-en-uit')).toContain(`href="${season}&amp;waar=thuis"`)
+    expect(cardOf(html, 'thuis-en-uit')).toContain(`href="${season}&amp;waar=uit"`)
+  })
+
+  it('puts the chart beside its tables on a wide card, and Thuis en uit on a soft surface', async () => {
+    const html = await render()
+
+    expect(cardOf(html, 'uitslagen-geteld')).toContain('hf-donut-chart-with-tables')
+    expect(html).toContain('<section class="hf-card hf-card-shareable" aria-labelledby="uitslagen-geteld">')
+    expect(html).toContain('<section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="thuis-en-uit">')
+  })
+
+  it('shows the page without the links to the search when the matches for them cannot be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getSearchWorld).mockRejectedValue(new Error('down'))
+
+    const html = await render()
+
+    expect(html).toContain('id="records"')
+    expect(html).not.toContain('/wedstrijden/zoeken')
+    expect(error).toHaveBeenCalledOnce()
+  })
+
+  it('says that we have no results of a season without a played match, with the way to all seasons', async () => {
+    vi.mocked(getMatchData).mockResolvedValue({ ...earlier, matches: [] })
+
+    const html = await render()
+
+    expect(headingsOf(html)).toEqual(['1 '])
+    expect(html).toContain('Van 2025/26 hebben we geen uitslagen.')
+    expect(html).toContain('href="/wedstrijden/resultaten/alle"')
+    expect(html).toContain('aria-label="Seizoen kiezen"')
+    expect(keyFiguresOf(html)).toEqual([])
+  })
+
+  it.each(['2025-27', '2025/26', 'seizoen', '2025-26x', '2010-11', '2027-28'])(
+    'is "niet gevonden" for %s, without asking for data',
+    async (seizoen) => {
+      expect(await digestOf(page(seizoen))).toContain('404')
+      expect(getMatchData).not.toHaveBeenCalled()
+    },
+  )
+
+  it.each([{ competitie: 'onzin' }, { competitie: ['beker', 'beker'] }])(
+    'is "niet gevonden" for the choice %o',
+    async (searchParams) => {
+      expect(await digestOf(page('2025-26', searchParams))).toContain('404')
+    },
+  )
+
+  it('sends the current season to /wedstrijden/resultaten, which is its address', async () => {
+    const digest = await digestOf(page('2026-27'))
+
+    expect(digest).toContain('NEXT_REDIRECT')
+    expect(digest).toContain('/wedstrijden/resultaten;')
+    expect(digest).not.toContain('308')
+  })
+
+  it('shows the error page, in the HTML, when the database cannot be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getMatchSeasons).mockRejectedValue(new Error('connect ECONNREFUSED'))
+
+    const html = await render()
+
+    expect(html).toContain('Er ging iets mis')
+    expect(html).toContain('href="/wedstrijden/resultaten/2025-26"')
+    expect(error).toHaveBeenCalledOnce()
+  })
+})
+
+describe('the title, description and canonical address of Resultaten of a season', () => {
+  const metadataOf = (seizoen: string) => generateMetadata({ params: Promise.resolve({ seizoen }) })
+
+  it('names the theme and the season in the title, and has the address of the season as the canonical one', async () => {
+    const metadata = await metadataOf('2025-26')
+
+    expect(metadata.title).toBe('Resultaten 2025/26')
+    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/wedstrijden/resultaten/2025-26')
+    expect(metadata.openGraph?.url).toBe('https://sc.heerenveen.org/wedstrijden/resultaten/2025-26')
+    expect(metadata.description).toBe(
+      'Gewonnen, gelijk en verloren, thuis en uit en de records van sc Heerenveen 1 in 2025/26. Bron: de Nederlandse Wikipedia.',
+    )
+    expect(metadata.description!.length).toBeLessThanOrEqual(160)
+  })
+
+  it('is noindex on the error page', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(getMatchSeasons).mockRejectedValue(new Error('down'))
+
+    expect(await metadataOf('2025-26')).toEqual({ robots: { index: false }, title: 'Er ging iets mis' })
+  })
+})

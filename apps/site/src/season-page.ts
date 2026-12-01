@@ -24,6 +24,12 @@ export const matchesPath = '/wedstrijden'
 export const statisticsPath = '/wedstrijden/cijfers'
 
 /**
+ * The base address of the theme page Resultaten, which is the address of its current season.
+ * Another season and all seasons have an address below it (see ThemePage).
+ */
+export const resultsPath = '/wedstrijden/resultaten'
+
+/**
  * The base address of the page Spelers, which is the address of its current
  * season. It has the picker and the addresses of a season that the other pages have.
  */

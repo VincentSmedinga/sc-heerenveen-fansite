@@ -122,6 +122,34 @@
   }
 
   /*
+   * A ring and the tables with its numbers side by side, as long as the place has room for the
+   * ring and for three tables on one line, and under each other when it has not. The tables
+   * ask for the width of three rows: the length of a row is the one the group of tables knows
+   * (--hf-data-table-group-row, see data-table.css), with the marker and the space around the
+   * cells, and the two gaps between them. A ring without values needs less than one with
+   * values round it. Under each other the ring is as wide as it is on its own, in the middle.
+   */
+  .hf-donut-chart-with-tables {
+    align-items: start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hf-space-m) var(--hf-space-l);
+
+    > .hf-donut-chart {
+      flex: 1 1 12rem;
+    }
+
+    > .hf-donut-chart-bare {
+      flex-basis: 9rem;
+    }
+
+    > .hf-data-table-group {
+      flex: 999 1 calc((var(--hf-data-table-group-row, 8) * 1ch + 2.125rem) * 3 + 2 * var(--hf-space-l));
+      min-inline-size: 0;
+    }
+  }
+
+  /*
    * A larger ring with its values round it needs more width: at least 12rem, so that 18 values
    * don't lie over each other, and the small chart needs 5.5rem, so that its goals stay on one
    * line. Where both don't fit, as on the smallest phones, the small chart stands under the

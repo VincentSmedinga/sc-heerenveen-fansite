@@ -316,5 +316,22 @@ const Group = ({ children, className, scaled = false, ...props }: DonutChartGrou
 // The name in React's developer tools and in the code examples in Storybook.
 Group.displayName = 'DonutChart.Group'
 
+export type DonutChartWithTablesProps = ComponentPropsWithoutRef<'div'>
+
+/**
+ * A chart and the tables that give its numbers: the DonutChart first, then a `DataTable.Group`.
+ * They stand side by side where the place they are in has room for the ring and for three
+ * tables on one line, such as in a card in the main column of a wide screen, and under each
+ * other where it has not. The order in the source stays the order of reading. donut-chart.css
+ * gives the look.
+ */
+const WithTables = ({ className, ...props }: DonutChartWithTablesProps) => (
+  <div {...props} className={classNames('hf-donut-chart-with-tables', className)} />
+)
+
+// The name in React's developer tools and in the code examples in Storybook.
+WithTables.displayName = 'DonutChart.WithTables'
+
 DonutChart.Group = Group
 DonutChart.Swatch = Swatch
+DonutChart.WithTables = WithTables

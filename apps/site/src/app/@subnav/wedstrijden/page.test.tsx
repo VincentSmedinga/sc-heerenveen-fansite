@@ -12,6 +12,9 @@ import SeasonFiguresSubnav from './cijfers/[seizoen]/page'
 import AllSeasonsFiguresSubnav from './cijfers/alle/page'
 import FiguresSubnav from './cijfers/page'
 import MatchesSubnav from './page'
+import SeasonResultsSubnav from './resultaten/[seizoen]/page'
+import AllResultsSubnav from './resultaten/alle/page'
+import ResultsSubnav from './resultaten/page'
 import SearchSubnav from './zoeken/page'
 
 beforeEach(() => {
@@ -44,6 +47,24 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
       '/wedstrijden/zoeken',
     ])
     expect(current(html)).toBeUndefined()
+  })
+
+  it('keeps the season and the choice on Resultaten, which has no link of its own yet', async () => {
+    const season = renderToStaticMarkup(await SeasonResultsSubnav(search({ competitie: 'beker' })))
+
+    expect(links(season)).toEqual([
+      '/wedstrijden/cijfers/2025-26?competitie=beker',
+      '/tegenstanders?competitie=beker',
+      '/wedstrijden/zoeken',
+    ])
+    expect(current(season)).toBeUndefined()
+
+    for (const page of [ResultsSubnav, AllResultsSubnav]) {
+      const html = renderToStaticMarkup(await page(search()))
+
+      expect(links(html)).toEqual(['/wedstrijden/cijfers', '/tegenstanders', '/wedstrijden/zoeken'])
+      expect(current(html)).toBeUndefined()
+    }
   })
 
   it('has the links to Cijfers and Tegenstanders on /wedstrijden, with and without the choice', async () => {

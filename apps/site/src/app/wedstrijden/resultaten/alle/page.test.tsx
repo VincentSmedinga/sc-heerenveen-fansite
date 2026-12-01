@@ -1,0 +1,158 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { AllMatch } from '#src/matches'
+
+import { getSearchWorld } from '#src/match-search-data'
+import { getAllMatches, getEditedMatches, getMatchSeasons } from '#src/matches'
+import { getSourcePages } from '#src/opponents'
+import { earlierResults } from '#src/test-results'
+import { withoutIcons } from '#src/without-icons'
+
+import AllSeasonsResultsPage, { generateMetadata } from './page'
+
+// Only the queries are replaced: the counting is the real one.
+vi.mock('#src/matches', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getAllMatches: vi.fn(),
+  getEditedMatches: vi.fn(),
+  getMatchSeasons: vi.fn(),
+}))
+vi.mock('#src/match-search-data', () => ({ getSearchWorld: vi.fn() }))
+vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
+
+// The three matches of 2025/26 and a big away win of an older season.
+const matches: AllMatch[] = [
+  {
+    ...earlierResults[0]!,
+    goalsAgainst: 0,
+    goalsFor: 6,
+    home: false,
+    matchDate: '2001-09-01',
+    opponent: 'Ouwe Bekende',
+    season: '2001/02',
+  },
+  ...earlierResults,
+]
+
+const render = async (searchParams: Record<string, string | string[]> = {}) =>
+  withoutIcons(renderToStaticMarkup(await AllSeasonsResultsPage({ searchParams: Promise.resolve(searchParams) })))
+
+const cardOf = (html: string, id: string) => {
+  const from = html.indexOf(`id="${id}"`)
+
+  return html.slice(from, html.indexOf('</section>', from))
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-10-23T13:40:00Z'))
+  vi.stubEnv('SITE_ENV', 'production')
+  vi.mocked(getAllMatches).mockResolvedValue(matches)
+  vi.mocked(getEditedMatches).mockResolvedValue(false)
+  vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2001/02'])
+  vi.mocked(getSearchWorld).mockResolvedValue({ clubs: [], matches, seasons: [] } as never)
+  vi.mocked(getSourcePages).mockResolvedValue([
+    { kind: 'results', language: 'nl', readAt: new Date('2026-10-23T10:00:00Z'), season: '2025/26', title: 'x' },
+  ] as never)
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  vi.unstubAllEnvs()
+})
+
+describe('the page /wedstrijden/resultaten/alle', () => {
+  it('has the theme as its only h1 and the same three cards as a season, in the same order', async () => {
+    const html = await render()
+    const headings = [...html.matchAll(/<h([1-6])[^>]*?(?: id="([^"]+)")?>/g)].map(
+      ([, level, id]) => `${level} ${id ?? ''}`,
+    )
+
+    expect(headings).toEqual(['1 ', '2 uitslagen-geteld', '2 thuis-en-uit', '2 records'])
+    expect(html).toContain('<h1 class="hf-heading-1">Resultaten</h1>')
+    expect(html).toMatch(/<option value="alle" selected="">Alle seizoenen<\/option>/)
+  })
+
+  it('counts every season in the four key figures, since the first season', async () => {
+    const row = (await render()).match(/<ul aria-label="Kerngetallen".*?<\/ul>/s)?.[0] ?? ''
+    const items = [...row.matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(([, item]) => item?.replaceAll(/<[^>]*>/g, ''))
+
+    expect(items).toEqual([
+      '4 wedstrijden, gespeeld in alle competities sinds 2001/02',
+      '2–1–1 gewonnen, gelijk, verloren, in alle competities sinds 2001/02',
+      '1,75 punten per wedstrijd, 3 voor winst en 1 voor gelijk, in alle competities sinds 2001/02',
+      '+4 doelsaldo, 11 voor en 7 tegen in alle competities sinds 2001/02',
+    ])
+  })
+
+  it('has the card Records of all seasons, with the streaks and the year of a match', async () => {
+    const records = cardOf(await render(), 'records')
+
+    expect(records).toContain('Ouwe Bekende')
+    expect(records).toContain('1 sep 2001')
+    expect(records).toContain('Langste reeks zonder nederlaag')
+    expect(records).not.toContain('Vroegste doelpunt')
+  })
+
+  it('links a score to the search, but not thuis and uit', async () => {
+    const html = await render()
+
+    expect(cardOf(html, 'uitslagen-geteld')).toContain('href="/wedstrijden/zoeken')
+    expect(cardOf(html, 'thuis-en-uit')).not.toContain('/wedstrijden/zoeken')
+    expect(cardOf(html, 'records')).not.toContain('/wedstrijden/zoeken')
+  })
+
+  it('follows the choice of competition, and keeps it in the picker and the switch', async () => {
+    const html = await render({ competitie: 'beker' })
+
+    expect(html).toContain('gespeeld in de Beker sinds 2001/02')
+    expect(cardOf(html, 'records')).not.toContain('Ouwe Bekende')
+    expect(html).toMatch(/<input[^>]*name="competitie"[^>]*value="beker"/)
+    expect(html).toContain('href="/wedstrijden/resultaten/alle?competitie=eredivisie"')
+  })
+
+  it('credits Wikipedia', async () => {
+    expect(await render()).toContain('Wikipedia')
+  })
+
+  it('has a sentence in place of the figures and the cards without a single result', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([])
+
+    const html = await render()
+
+    expect(html).toContain('We hebben nog geen uitslagen.')
+    expect(html).not.toContain('<h2')
+    expect(html).not.toContain('Kerngetallen')
+  })
+
+  it.each([{ competitie: 'onzin' }, { competitie: ['beker', 'beker'] }])(
+    'is "niet gevonden" for the choice %o',
+    async (searchParams) => {
+      await expect(render(searchParams)).rejects.toMatchObject({ digest: expect.stringContaining('404') })
+    },
+  )
+
+  it('shows the error page when the database cannot be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getAllMatches).mockRejectedValue(new Error('down'))
+
+    const html = await render()
+
+    expect(html).toContain('Er ging iets mis')
+    expect(html).toContain('href="/wedstrijden/resultaten/alle"')
+    expect(error).toHaveBeenCalledWith(
+      'Could not read the matches of all seasons for /wedstrijden/resultaten/alle: down',
+    )
+  })
+
+  it('has a title and a description of its own', async () => {
+    const metadata = await generateMetadata()
+
+    expect(metadata.title).toBe('Resultaten sinds 1990/91')
+    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/wedstrijden/resultaten/alle')
+    expect(metadata.description).toContain('sinds 1990/91')
+  })
+})

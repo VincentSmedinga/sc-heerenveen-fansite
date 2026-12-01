@@ -76,6 +76,7 @@ export type {
   DonutChartProps,
   DonutChartSlice,
   DonutChartTone,
+  DonutChartWithTablesProps,
 } from './components/donut-chart/DonutChart'
 export { Emphasis } from './components/emphasis/Emphasis'
 export { ErrorSummary } from './components/error-summary/ErrorSummary'

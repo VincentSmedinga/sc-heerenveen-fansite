@@ -98,6 +98,21 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/wedstrijden/cijfers/kies?seizoen=alle', status: 200 },
   { path: '/wedstrijden/cijfers/2099-00', status: 404 },
   { path: '/wedstrijden/cijfers/onzin', status: 404 },
+  // The theme page Resultaten (#1814): the current season, an earlier season, a season of the
+  // old matches, all seasons, the route behind the season picker, the choice of competition and
+  // the addresses that say "niet gevonden".
+  { path: '/wedstrijden/resultaten', status: 200 },
+  { path: `/wedstrijden/resultaten/${earlierSeasonSlug()}`, status: 200 },
+  { path: '/wedstrijden/resultaten/1992-93', status: 200 },
+  { path: '/wedstrijden/resultaten/alle', status: 200 },
+  { path: '/wedstrijden/resultaten/alle?competitie=eredivisie', status: 200 },
+  { path: '/wedstrijden/resultaten?competitie=eredivisie', status: 200 },
+  { path: `/wedstrijden/resultaten/kies?seizoen=${earlierSeasonSlug()}&competitie=eredivisie`, status: 200 },
+  { path: '/wedstrijden/resultaten/kies?seizoen=alle', status: 200 },
+  { path: '/wedstrijden/resultaten/kies?seizoen=onzin', status: 200 },
+  { path: '/wedstrijden/resultaten?competitie=onzin', status: 404 },
+  { path: '/wedstrijden/resultaten/2099-00', status: 404 },
+  { path: '/wedstrijden/resultaten/onzin', status: 404 },
   // The old addresses of Cijfers are gone, without a redirect (#1208).
   { path: '/cijfers', status: 404 },
   { path: `/cijfers/${earlierSeasonSlug()}`, status: 404 },

@@ -471,3 +471,22 @@ describe('DonutChart.Group scaled', () => {
     expect(container.querySelector('.hf-donut-chart[style]')).toBeNull()
   })
 })
+
+describe('DonutChart.WithTables', () => {
+  it('holds the chart and then the tables, in the order they are given, and passes its props on', () => {
+    const { container } = render(
+      <DonutChart.WithTables className="extra" id="uitslagen">
+        <DonutChart slices={[{ label: '1–0', value: 2 }]} />
+        <p>De tabellen</p>
+      </DonutChart.WithTables>,
+    )
+    const wrapper = container.firstElementChild!
+
+    expect(wrapper.className).toBe('hf-donut-chart-with-tables extra')
+    expect(wrapper.id).toBe('uitslagen')
+    expect([...wrapper.children].map((child) => child.tagName)).toEqual(['DIV', 'P'])
+    expect(wrapper.firstElementChild!.classList.contains('hf-donut-chart')).toBe(true)
+    // Only the chart is hidden from a screen reader, never the tables beside it.
+    expect(wrapper.hasAttribute('aria-hidden')).toBe(false)
+  })
+})
