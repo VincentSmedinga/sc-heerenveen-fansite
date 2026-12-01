@@ -42,13 +42,14 @@ describe('data-table.css', () => {
     expect(css.slice(start)).toMatch(/^[^@]*\.hf-flag \{\s*max-inline-size: none;/u)
   })
 
-  it('puts two tables under each other, and side by side from 34rem of the block, with the legend under both', () => {
+  it('puts two tables under each other, and side by side from 34.25rem of the block, with the legend under both', () => {
     const start = css.indexOf('.hf-data-table-beside {')
-    const wide = css.indexOf('@container hf-data-table-more (inline-size >= 34rem)')
+    const wide = css.indexOf('@container hf-data-table-more (inline-size >= 34.25rem)')
 
     expect(start).not.toBe(-1)
     // One column that may be narrower than its content, so a phone does not scroll sideways.
     expect(css.slice(start, css.indexOf('> *', start))).toContain('grid-template-columns: minmax(0, 1fr);')
+    expect(css.slice(start, css.indexOf('> *', start))).toContain('gap: var(--hf-space-l) var(--hf-space-m);')
     expect(wide).toBeGreaterThan(start)
 
     const rules = css.slice(wide, css.indexOf('\n  }\n', wide))

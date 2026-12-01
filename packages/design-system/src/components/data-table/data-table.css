@@ -327,15 +327,16 @@
 
   /*
    * Two tables with the block they share (`beside` on DataTable.More): under each other, and
-   * side by side from 34rem, by the width of the block and not of the screen, such as the main
-   * column of a wide screen. Each then has half of it, which holds a short name and five
-   * columns of figures. The legend, and a footnote, stand under both. The block has the space
-   * between its parts, so they have none of their own.
+   * side by side from 34.25rem, by the width of the block and not of the screen, such as the
+   * main column of a wide screen. Each then has half of it less the medium step between them,
+   * 16.6rem or more, which holds a short name and five columns of figures. The legend, and a
+   * footnote, stand under both. The block has the space between its parts, so they have none of
+   * their own.
    */
   .hf-data-table-beside {
     align-items: start;
     display: grid;
-    gap: var(--hf-space-l);
+    gap: var(--hf-space-l) var(--hf-space-m);
     grid-template-columns: minmax(0, 1fr);
 
     > * {
@@ -344,7 +345,7 @@
     }
   }
 
-  @container hf-data-table-more (inline-size >= 34rem) {
+  @container hf-data-table-more (inline-size >= 34.25rem) {
     .hf-data-table-beside {
       grid-template-columns: repeat(2, minmax(0, 1fr));
 

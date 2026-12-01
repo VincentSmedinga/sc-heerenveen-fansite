@@ -3161,6 +3161,8 @@
   En _De zin onder een kaart met cijfers zegt alleen waarop de telling rust_ (9 november 2026): "Alle 7 gespeelde wedstrijden" en "1 gespeelde wedstrijd" vervallen.
   En _Inleidingen en toelichtingen_ in `editorial.mdx` (regel 4 en "Wat blijft staan"): de zin over het aantal wedstrijden staat alleen bij onvolledige gegevens, samen met de andere beperkingen.
 - **Later:** zie _Een regel over ontbrekende gegevens zegt in een zin wat we missen_ (30 november 2026): de regel zegt nu in een hele zin wat we missen, na een punt achter de andere beperkingen, en `missingData` heeft `incompleteMatches` vervangen.
+- **Later:** zie _Een kaart die alles telt naast kaarten die minder tellen, zegt dat_ (1 december 2026): op Seizoen heeft Reeksen een regel, hoewel haar gegevens volledig zijn.
+  Op elke andere plek blijft volledig stil.
 
 ## De pagina 'Onze bronnen' is compact, ook met tientallen bronnen
 
@@ -3465,3 +3467,12 @@
     De kaart Hoe de wedstrijden verlopen doet hetzelfde als hij geen wedstrijd telt.
 - **Waarom:** anders zegt de kaart dat we de minuten van een wedstrijd kennen terwijl er doelpunten in ontbreken.
 - **Alternatieven:** de doelpunten met een minuut tellen en de wedstrijd als bekend rekenen (de kaart lijkt dan vollediger dan hij is).
+
+## Een kaart die alles telt naast kaarten die minder tellen, zegt dat
+
+- **Datum:** 1 december 2026
+- **Besluit:** een kaart die alle wedstrijden telt, zegt dat op haar laatste regel als de pagina geen schakelaar heeft en de kaarten ernaast minder tellen (#1816).
+  Nu is dat alleen Reeksen op de themapagina Seizoen: "Alle wedstrijden van het seizoen".
+- **Waarom:** de drie kaarten ernaast tellen alleen de competitie en zeggen dat.
+  Zonder regel kan een bezoeker denken dat Reeksen dat ook doet.
+- **Alternatieven:** geen regel, want volledige gegevens zijn stil (dan zegt niets dat Reeksen anders telt); een schakelaar op Seizoen (zie _Seizoen heeft geen schakelaar van de competitie_ in `site.md`).
