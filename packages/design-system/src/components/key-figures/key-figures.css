@@ -3,7 +3,8 @@
  * it and then the line that says what it counts. Two or three cards share the width and wrap to
  * the next line when they do not fit, so three become two and one. Four stand two by two at
  * every width, so a row never has three and one, unless the row is across: then four stand
- * in one row where the column is wide. The width that counts is that of the column, not of the
+ * in one row where the column is wide. In a column that is too narrow for two, four stand one
+ * under the other. The width that counts is that of the column, not of the
  * screen: the list is the container, and the cards ask it (a list can't ask for its own width).
  */
 
@@ -34,6 +35,16 @@
   /* Four figures: two to a row at every width, so the row is never three and one. */
   .hf-key-figures-four > .hf-key-figure {
     flex: 0 0 calc((100% - var(--hf-space-xl)) / 2);
+  }
+
+  /*
+   * Four figures stand one under the other in a column under 14rem. That is a column of a phone
+   * at a large text size: two cards of 7rem would have no room for their figures.
+   */
+  @container hf-key-figures (inline-size < 14rem) {
+    .hf-key-figures-four > .hf-key-figure {
+      flex-basis: 100%;
+    }
   }
 
   /*

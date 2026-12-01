@@ -162,3 +162,32 @@ export const ShortInNarrowCard = meta.story({
     </div>
   ),
 })
+
+export const FourInNarrowestColumn = meta.story({
+  name: 'Een rij van vier in een heel smalle kolom, onder elkaar',
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+
+    const list = canvasElement.querySelector<HTMLElement>('.hf-key-figures')
+    const cards = [...canvasElement.querySelectorAll<HTMLElement>('.hf-key-figure')]
+
+    // One card to a row, as wide as the list.
+    await expect(new Set(cards.map((card) => Math.round(card.getBoundingClientRect().top))).size).toBe(4)
+
+    for (const card of cards) {
+      await expect(card.getBoundingClientRect().width).toBeCloseTo(list?.getBoundingClientRect().width ?? 0, 0)
+    }
+  },
+  render: () => (
+    <div style={{ maxInlineSize: '13rem' }}>
+      <KeyFigures
+        figures={[
+          { figure: '115', label: 'wedstrijden', note: 'voor Testclub' },
+          { figure: '17–6', label: 'doelpunten', note: 'voor en tegen' },
+          { figure: '+240', label: 'doelsaldo', note: 'in alle competities' },
+          { figure: '1,48', label: 'punten per wedstrijd', note: 'in de competitie' },
+        ]}
+      />
+    </div>
+  ),
+})
