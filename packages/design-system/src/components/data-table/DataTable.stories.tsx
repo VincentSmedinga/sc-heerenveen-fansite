@@ -608,8 +608,8 @@ const stepLegend = tableLegend(stepColumns.slice(1) as (typeof tableColumns)[key
   fullStop: true,
 })
 
-const renderSteps = (maxInlineSize: string, id: string, title: string) => (
-  <div style={{ maxInlineSize }}>
+const renderSteps = (maxInlineSize: string, id: string, title: string, fixed = false) => (
+  <div style={fixed ? { inlineSize: maxInlineSize } : { maxInlineSize }}>
     <Card aria-labelledby={id}>
       <Heading id={id} level={2}>
         {title}
@@ -675,6 +675,8 @@ export const MoreColumnsSteps = meta.story({
     const narrowest = within(canvasElement.querySelector<HTMLElement>('[aria-labelledby="stappen-15"]')!)
     await userEvent.click(narrowest.getByRole('button', { name: /^Toon meer/ }))
     await expect(narrowest.getAllByRole('columnheader')).toHaveLength(7)
+    await userEvent.click(narrowest.getByRole('button', { name: /^Toon minder/ }))
+    await expect(narrowest.getAllByRole('columnheader')).toHaveLength(4)
     await expect(canvas.getAllByRole('table')).toHaveLength(4)
   },
   render: () => (
@@ -683,6 +685,41 @@ export const MoreColumnsSteps = meta.story({
       {renderSteps('26rem', 'stappen-23', 'Smal')}
       {renderSteps('23rem', 'stappen-19', 'Smaller')}
       {renderSteps('20rem', 'stappen-15', 'Het smalst')}
+    </>
+  ),
+})
+
+export const MoreColumnsPhones = meta.story({
+  name: 'Een doelman op een telefoon van 320 en van 390 pixels',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'De kaart van een telefoon is 18rem breed bij 320 pixels en 22,4rem bij 390 pixels. Op de smalste telefoon staan alleen gespeeld, nul en tegendoelpunten, op de andere ook geel, en de minuten staan achter de knop. De tabel past op beide zonder opzij te schuiven.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+
+    for (const [id, names] of Object.entries({
+      'telefoon-320': ['gespeeld', 'nul', 'tegendoelpunten'],
+      'telefoon-390': ['gespeeld', 'nul', 'tegendoelpunten', 'geel'],
+    })) {
+      const card = within(canvasElement.querySelector<HTMLElement>(`[aria-labelledby="${id}"]`)!)
+      const block = card.getByRole('table').closest<HTMLElement>('.hf-table-scroll')!
+
+      await expect(
+        card.getAllByRole('columnheader').map((head) => head.textContent),
+        id,
+      ).toEqual(['Seizoen', ...names])
+      await expect(block.scrollWidth, id).toBeLessThanOrEqual(block.clientWidth)
+    }
+  },
+  render: () => (
+    <>
+      {renderSteps('18rem', 'telefoon-320', 'Telefoon van 320 pixels', true)}
+      {renderSteps('22.4rem', 'telefoon-390', 'Telefoon van 390 pixels', true)}
     </>
   ),
 })
