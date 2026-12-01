@@ -1012,7 +1012,7 @@ function RankingPanel({
   venue: Venue
 }) {
   if (places.length === 0) {
-    return <Text>{`Nog geen club met minstens ${topPointsMinimum} ${venueMatches[venue]}.`}</Text>
+    return <Text>{`Nog geen club met minstens ${topPointsMinimum[choice]} ${venueMatches[venue]}.`}</Text>
   }
 
   const caption = (what: string) =>
@@ -1038,7 +1038,7 @@ function RankingPanel({
       <BasedOnSince
         choice={choice}
         competitions={competitions}
-        condition={`tegen clubs met minstens ${topPointsMinimum} ${venueMatches[venue]}`}
+        condition={`tegen clubs met minstens ${topPointsMinimum[choice]} ${venueMatches[venue]}`}
         since={since}
       />
     </>
@@ -1047,14 +1047,14 @@ function RankingPanel({
 
 /** The panels of a ranking card, one for each venue, from the records of each. */
 function rankingPanels(
-  rank: (records: readonly PublicClubRecord[]) => { places: PointsPlace[] },
+  rank: (records: readonly PublicClubRecord[], choice: CompetitionChoice) => { places: PointsPlace[] },
   records: Record<Venue, PublicClubRecord[]>,
   rest: Omit<Parameters<typeof RankingPanel>[0], 'places' | 'venue'>,
 ) {
   return Object.fromEntries(
     venues.map((venue) => [
       venue,
-      <RankingPanel {...rest} key={venue} places={rank(records[venue]).places} venue={venue} />,
+      <RankingPanel {...rest} key={venue} places={rank(records[venue], rest.choice).places} venue={venue} />,
     ]),
   ) as Record<Venue, ReactNode>
 }

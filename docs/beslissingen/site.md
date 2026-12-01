@@ -8757,6 +8757,8 @@
   De projecteigenaar wil bij weinig clubs liever een tabel dan een zin.
 - **Alternatieven:** de top 10 houden; het minimum van 10 clubs houden, zodat een club minder vaak op beide kaarten staat; ook zonder clubs een tabel tonen (een tabel zonder rijen).
 - **Later:** vervangt de top 10 uit _De kaarten Het makkelijkst en Het moeilijkst tonen een vaste top 10 in één onderdeel, `RankingCard`_ (19 november 2026) in `redactie.md`, en het minimum van 10 clubs daaruit.
+- **Later:** zie _Het minimum van Het makkelijkst en Het moeilijkst hangt af van de competitie_ (1 december 2026): 5 wedstrijden geldt alleen nog bij Alles en bij de competitie, en de zin zonder tabel noemt het aantal van de keuze.
+  De vaste top 5 blijft.
 
 ## De volledige naam, behalve op het veld en de vakjes van Fjouwer
 
@@ -9227,3 +9229,23 @@
     Bij alle seizoenen ook, want het lopende telt daar mee.
 - **Waarom:** "nog" en "dit seizoen" zeggen dat er iets kan bijkomen, en bij een afgelopen seizoen is dat niet zo.
 - **Alternatieven:** één zin zonder "nog" voor elk seizoen (bij het lopende seizoen is "nog" juist).
+
+## Het minimum van Het makkelijkst en Het moeilijkst hangt af van de competitie
+
+- **Datum:** 1 december 2026
+- **Besluit:** op beide kaarten telt een club mee vanaf een aantal gespeelde wedstrijden dat bij de keuze van de schakelaar hoort (#1841).
+  Alles en de competitie vragen er 5, Beker 3, en Play-offs en Europa 2.
+  - **Eén plek:** het aantal per keuze staat in `topPointsMinimum` in `apps/site/src/opponents.ts`.
+    De berekening van beide kaarten, de regel onder de tabel en de zin zonder tabel gebruiken het.
+- **Waarom:** met 5 telt in Europa geen enkele club mee, en in de play-offs twee van de acht.
+  Tegen elk van die acht speelden we minstens twee keer, dus met 2 tellen ze allemaal mee.
+- **Alternatieven:** overal 5 (de kaarten blijven bij Europa leeg); overal een lager minimum (in de competitie en bij alle wedstrijden is 5 goed te halen); een aantal per Europees toernooi (de schakelaar kent die keuze niet); 3 bij Play-offs (dan tellen vier clubs mee, en staan op beide kaarten dezelfde vier).
+
+## Thuis en Uit hebben op Het makkelijkst en Het moeilijkst hetzelfde minimum als Alle
+
+- **Datum:** 1 december 2026
+- **Besluit:** bij Thuis en Uit geldt het aantal wedstrijden van de competitie, geteld over alleen de thuiswedstrijden of de uitwedstrijden (#1841).
+- **Waarom:** één regel per competitie is eenvoudig uit te leggen.
+  Een gemiddelde over één wedstrijd zegt weinig.
+- **Nadeel:** bij Europa tonen Thuis en Uit elk maar één club, die dan op beide kaarten staat.
+- **Alternatieven:** bij Europa 1 voor Thuis en Uit (37 en 36 clubs, maar vooral clubs die we daar één keer troffen); de keuze Thuis en Uit bij Europa weglaten.
