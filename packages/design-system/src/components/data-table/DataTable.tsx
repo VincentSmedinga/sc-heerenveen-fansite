@@ -104,7 +104,8 @@ type DataTableBaseProps = Omit<ComponentPropsWithoutRef<'table'>, 'children'> & 
  * headers with `scope`, and the numbers aligned to the end with tabular figures. It is a list
  * of things that each have a few numbers, such as the days of a month, not a table with merged
  * cells or cells with more than text. A row can have a link in its header (`href`). A long row
- * header, such as a path, wraps instead of making the table wider than the space.
+ * header, such as a path, wraps instead of making the table wider than the space. In a
+ * `DataTable.More` with all its columns it breaks only between words, and the table scrolls.
  * base/table.css gives it its look.
  *
  * A row can have a `position`, its place in a ranking: the table then has a column `#` before

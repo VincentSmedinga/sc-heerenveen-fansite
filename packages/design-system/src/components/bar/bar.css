@@ -35,7 +35,8 @@
 
     /*
      * The name may wrap, also in the middle of a long word, so a long name does not make a
-     * narrow table wider than its place.
+     * narrow table wider than its place. Not in a DataTable.More with all its columns: there
+     * the table scrolls instead (see data-table.css).
      */
     tbody th {
       overflow-wrap: anywhere;
