@@ -117,6 +117,16 @@ const clubs: DataTableRow[] = [
   { cells: [1, 1, 0, 0, 3, '+2'], header: 'Proefstad SV', href: '#proefstad-sv' },
 ]
 
+/**
+ * The block round a table scrolls sideways only. A block that can scroll up or down, if only by
+ * a pixel, catches the swipe that was meant for the page.
+ */
+const expectNoScrollUpOrDown = async (block: HTMLElement) => {
+  await expect(block).toHaveClass('hf-table-scroll')
+  await expect(getComputedStyle(block).overflowY).toBe('hidden')
+  await expect(block.scrollHeight).toBe(block.clientHeight)
+}
+
 const renderSortable = (maxInlineSize: string) => (args: DataTableProps) => (
   <div style={{ maxInlineSize }}>
     <Card aria-labelledby="sorteerbaar-kop">
@@ -715,6 +725,8 @@ export const MoreColumnsLongNames = meta.story({
     await expect(names.scrollWidth).toBeGreaterThan(names.clientWidth)
     await waitFor(() => expect(names).toHaveAccessibleName('De tegenstanders van sc Heerenveen'))
     await expect(names).toHaveAttribute('tabindex', '0')
+    await expect(within(names).getByRole('status')).toBeInTheDocument()
+    await expectNoScrollUpOrDown(names)
 
     // The address does not fit the card, so it breaks, and its cell stays within the card.
     const long = within(wide).getByRole('rowheader')
@@ -796,12 +808,14 @@ export const SortableLast = meta.story({
     docs: {
       description: {
         story:
-          'De tabel is het laatste in de kaart, met alleen de verborgen regel voor de schermlezer erachter. Er komt geen extra ruimte onder, want de kaart heeft haar eigen binnenruimte.',
+          'De tabel is het laatste in de kaart, met alleen de verborgen regel voor de schermlezer erachter. Er komt geen extra ruimte onder, want de kaart heeft haar eigen binnenruimte. Het vlak om de tabel schuift niet omhoog of omlaag, zodat een veeg over de tabel de pagina schuift.',
       },
     },
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('table')).toHaveStyle({ marginBlockEnd: '0px' })
+    await expect(canvas.getByRole('status')).toBeInTheDocument()
+    await expectNoScrollUpOrDown(canvas.getByRole('table').parentElement!)
   },
   render: () => (
     <Card aria-labelledby="sorteerbaar-laatste" style={{ maxInlineSize: '40rem' }}>
@@ -834,6 +848,7 @@ export const Sorted = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: 'doelsaldo' }))
     await expect(header()).toHaveAttribute('aria-sort', 'none')
     await expect(canvas.getByRole('status')).toHaveTextContent('Niet meer gesorteerd, in de volgorde van de pagina')
+    await expectNoScrollUpOrDown(canvas.getByRole('table').parentElement!)
   },
   render: renderSortable('20rem'),
 })

@@ -443,10 +443,22 @@
    * (see TableScroll). The cells keep their space round them, so the ring of a link or a button
    * in a cell stays inside the block. The block is positioned, so words that are hidden from
    * the eye stay inside it too and don't widen the page.
+   *
+   * The block never scrolls up or down. A block that can, if only by one pixel, catches the
+   * swipe that was meant for the page. Whatever sticks out below a table is cut off, so what
+   * stands in the block may not make it higher than the table.
    */
   .hf-table-scroll {
-    overflow-x: auto;
+    overflow: auto hidden;
     position: relative;
+  }
+
+  /*
+   * The line for screen readers after a sort follows the table, and is a pixel high even while
+   * it is not seen. It stands at the top of the block, so it adds nothing below the table.
+   */
+  .hf-table-scroll > .hf-data-table-status {
+    inset-block-start: 0;
   }
 
   /*

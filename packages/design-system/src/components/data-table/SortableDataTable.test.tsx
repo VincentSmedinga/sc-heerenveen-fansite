@@ -229,7 +229,9 @@ describe('DataTable with sortable columns', () => {
     const status = screen.getByRole('status')
 
     expect(status.textContent).toBe('')
-    expect(status.className).toBe('hf-visually-hidden')
+    expect(status.className).toBe('hf-data-table-status hf-visually-hidden')
+    // A child of the block round the table: the CSS that keeps it inside the block asks that.
+    expect(status.parentElement?.classList.contains('hf-table-scroll')).toBe(true)
 
     fireEvent.click(button('G gespeeld'))
 
