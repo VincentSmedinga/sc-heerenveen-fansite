@@ -121,13 +121,13 @@ function lastMatchCell({ last, season }: CupSeason, matchPages: ReadonlyMap<stri
   }
 
   const href = matchPages.get(matchPageKey(last))?.href
-  const text = resultText(last)
+  const result = <Result {...last} />
 
   return href === undefined ? (
-    text
+    result
   ) : (
     <Link href={href}>
-      {text}
+      {result}
       <Text as="span" className="hf-visually-hidden">{`, KNVB Beker ${season}`}</Text>
     </Link>
   )
@@ -145,8 +145,13 @@ function progressCell(progress: SeasonProgress): Cell {
   return progress.kind === 'unnamed' ? { content: '–', footnote: unnamedRound, sortValue: null } : dash('onbekend')
 }
 
+/** A score, such as `2–1`, on one line: a narrow table would break it after its dash. */
+const Score = ({ ours, theirs }: { ours: number; theirs: number }) => (
+  <Text as="span" className="hf-data-table-whole">{`${ours}–${theirs}`}</Text>
+)
+
 /** The opponent and the result, our goals first, and the shoot-out when there was one. */
-function resultText({ goalsAgainst, goalsFor, opponent, penaltiesAgainst, penaltiesFor }: AllMatch) {
+function Result({ goalsAgainst, goalsFor, opponent, penaltiesAgainst, penaltiesFor }: AllMatch) {
   // Some old lines of Wikipedia end the name with an asterisk, which would read as a footnote.
   const name = opponent.replace(/\s*\*$/u, '')
 
@@ -154,8 +159,17 @@ function resultText({ goalsAgainst, goalsFor, opponent, penaltiesAgainst, penalt
     return `${name}, uitslag onbekend`
   }
 
-  const shootOut =
-    penaltiesFor === null || penaltiesAgainst === null ? '' : `, ${penaltiesFor}–${penaltiesAgainst} na strafschoppen`
-
-  return `${name} ${goalsFor}–${goalsAgainst}${shootOut}`
+  return (
+    <>
+      {`${name} `}
+      <Score ours={goalsFor} theirs={goalsAgainst} />
+      {penaltiesFor === null || penaltiesAgainst === null ? null : (
+        <>
+          {', '}
+          <Score ours={penaltiesFor} theirs={penaltiesAgainst} />
+          {' na strafschoppen'}
+        </>
+      )}
+    </>
+  )
 }

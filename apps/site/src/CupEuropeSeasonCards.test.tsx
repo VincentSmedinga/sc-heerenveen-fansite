@@ -88,6 +88,12 @@ describe('the card De beker per seizoen', () => {
     expect(rows[1]).toEqual(['2026/27', 'Nog bezig', '–nog niet gespeeld'])
   })
 
+  it('keeps each score in one piece, so a narrow table does not break it after the dash', () => {
+    const scores = [...cupCard().matchAll(/<span class="[^"]*hf-data-table-whole[^"]*">([^<]*)<\/span>/g)]
+
+    expect(scores.map(([, score]) => score)).toEqual(['2–2', '5–4', '2–6'])
+  })
+
   it('links a last match with a page of its own, and names the season in the link', () => {
     const html = cupCard()
 
