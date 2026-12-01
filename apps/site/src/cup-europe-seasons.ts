@@ -1,0 +1,99 @@
+import type { AllMatch } from './matches'
+
+import { countsFor } from './competition'
+import { cupOutcomeOf, cupRunningOf } from './cup-outcome'
+
+/**
+ * What the cards De beker per seizoen and Europa per seizoen of the theme page Beker en Europa
+ * say about each season (#1819). A cancelled match counts for nothing.
+ */
+
+export type CupSeason = {
+  /** The last cup match of the season that has been played, if there is one. */
+  last: AllMatch | undefined
+  progress: SeasonProgress
+  season: string
+}
+
+export type EuropeSeason = {
+  progress: SeasonProgress
+  season: string
+  /** The European competitions of the season, in the order we played them. */
+  tournaments: string[]
+}
+
+/**
+ * How far we got in a season: in words, or not known. `unnamed` is not known because the round
+ * has no name, as in the old matches, and `unknown` for any other reason, such as a result we
+ * miss.
+ */
+export type SeasonProgress = { kind: 'text'; text: string } | { kind: 'unknown' } | { kind: 'unnamed' }
+
+/** The name of a round of the old matches, `Wedstrijd 6`, which is only a number. */
+const numberedRound = /^Wedstrijd \d+$/u
+
+function cupProgressOf(matches: readonly AllMatch[], current: boolean): SeasonProgress {
+  const outcome = cupOutcomeOf(matches)
+
+  if (outcome !== undefined) {
+    return { kind: 'text', text: outcome.kind === 'won' ? 'Gewonnen' : outcome.line }
+  }
+  if (current && cupRunningOf(matches)) {
+    return { kind: 'text', text: 'Nog bezig' }
+  }
+
+  return { kind: numberedRound.test(matches.at(-1)?.round ?? '') ? 'unnamed' : 'unknown' }
+}
+
+/**
+ * The matches of each season that has one of those `counts` picks, the newest season first, the
+ * matches of a season from the first to the last.
+ */
+function perSeason(matches: readonly AllMatch[], counts: (match: AllMatch) => boolean) {
+  const seasons = new Map<string, AllMatch[]>()
+
+  for (const match of matches.filter((candidate) => candidate.status !== 'cancelled' && counts(candidate))) {
+    seasons.set(match.season, [...(seasons.get(match.season) ?? []), match])
+  }
+
+  return [...seasons]
+    .toSorted(([a], [b]) => b.localeCompare(a))
+    .map(([season, own]) => ({ matches: own.toSorted((a, b) => a.matchDate.localeCompare(b.matchDate)), season }))
+}
+
+/**
+ * How the KNVB Beker went in each season with a cup match: how it ended (see `cupOutcomeOf`),
+ * or "Nog bezig" while the cup of the current season is still going.
+ */
+export const cupSeasonsOf = (matches: readonly AllMatch[], current: string): CupSeason[] =>
+  perSeason(matches, (match) => match.competition === 'KNVB Beker').map(({ matches: own, season }) => ({
+    last: own.findLast((match) => match.status === 'played' || match.status === 'result_unknown'),
+    progress: cupProgressOf(own, season === current),
+    season,
+  }))
+
+/**
+ * Our European seasons: the European cups of the switch of competitions, without the play-offs
+ * for a European place. How far we got is the round of the last European match of the season,
+ * without the part after the comma: "Groepsfase" of "Groepsfase, wedstrijd 3/4".
+ */
+export const europeSeasonsOf = (matches: readonly AllMatch[]): EuropeSeason[] =>
+  perSeason(matches, (match) => countsFor(match.competition, 'europe')).map(({ matches: own, season }) => {
+    const round = own.at(-1)?.round ?? ''
+
+    return {
+      progress: numberedRound.test(round) ? { kind: 'unnamed' } : { kind: 'text', text: round.split(',')[0] ?? round },
+      season,
+      tournaments: [...new Set(own.map((match) => match.competition))],
+    }
+  })
+
+/**
+ * The seasons we have matches of but no cup match, the oldest first. The current season is not
+ * one of them: its cup may still have to begin.
+ */
+export function seasonsWithoutCup(seasons: readonly string[], cup: readonly CupSeason[], current: string) {
+  const withCup = new Set(cup.map(({ season }) => season))
+
+  return seasons.filter((season) => season !== current && !withCup.has(season)).toSorted((a, b) => a.localeCompare(b))
+}

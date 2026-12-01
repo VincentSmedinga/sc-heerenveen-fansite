@@ -1,4 +1,4 @@
-import { Card, DataTable, Heading, tableColumns, tableLegend } from '@fansite/design-system'
+import { Card, DataTable, Heading, tableColumns, tableLegend, Text } from '@fansite/design-system'
 
 import type { MatchLink } from './cijfers-search'
 import type { CompetitionTally } from './competitionTally'
@@ -27,17 +27,21 @@ const playOffsFootnote = 'Wedstrijden tegen Nederlandse clubs om een plek in Eur
  * competition we have a played match of (see `competitionTalliesOf`), with the matches, won,
  * drawn and lost and the goals for and against, the same columns as De seizoenen. Where the
  * card is narrow, as on a phone, won, drawn and lost wait behind the button Toon meer. A row is
- * a link to the search of matches with that competition chosen. The card counts every
- * competition, so it does not say so. A footnote at Play-offs says what these play-offs are
- * for: a place in Europe or in the Eredivisie. Every European cup has a row of its own, and
- * there is no row Europa (#1354). Without a match there is no card.
+ * a link to the search of matches with that competition chosen. The card counts every match,
+ * on a page without a switch where the cards beside it count less, so a line under the table
+ * says that. A footnote at Play-offs says what these play-offs are for: a place in Europe or in
+ * the Eredivisie. Every European cup has a row of its own, and there is no row Europa (#1354).
+ * Without a match there is no card.
  */
 export function CompetitionTallyCard({
   matchLink,
+  since,
   tallies,
 }: {
   /** The link to the matches of a competition, with their number, as the search shows them. */
   matchLink?: (value: CompetitionValue) => MatchLink | undefined
+  /** The first season we have matches of, such as `1990/91`. */
+  since: string
   tallies: readonly CompetitionTally[]
 }) {
   if (tallies.length === 0) {
@@ -67,6 +71,7 @@ export function CompetitionTallyCard({
           })}
         />
       </DataTable.More>
+      <Text appearance="meta">{`Alle wedstrijden sinds ${since}`}</Text>
     </Card>
   )
 }

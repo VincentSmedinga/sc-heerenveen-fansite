@@ -48,8 +48,8 @@ export type DataTableColumn = {
   /**
    * Puts this column behind the button of `MoreColumns` where the table is narrow, such as the
    * wins, draws and losses on a phone. Where the table has room, and without JavaScript, the
-   * column is always there. Only a column of a table of numbers can have it, and it needs a
-   * `MoreColumns` round the table, which also holds the button.
+   * column is always there. It needs a `MoreColumns` round the table, which also holds the
+   * button. A column of a table with text has it too (`DataTableTextColumn.more`).
    */
   more?: boolean
   /** The whole word, as a screen reader says it, such as `gelijk`. It must be unique. */
@@ -196,6 +196,13 @@ export type DataTableTextColumn = {
    * the data of a match: the header and the cells are centred.
    */
   mark?: boolean
+  /**
+   * Puts this column behind the button of `MoreColumns` where the table is narrow, as in a
+   * table of numbers (`DataTableColumn.more`), such as the last match of a season on a phone.
+   * Unlike `fold`, its text is then not shown until the visitor presses the button. It needs a
+   * `MoreColumns` round the table, and not the first column, which holds the row headers.
+   */
+  more?: boolean
   /** The header of the column, as plain text. It must be unique. */
   name: string
   /**

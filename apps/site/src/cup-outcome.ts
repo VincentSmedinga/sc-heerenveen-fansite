@@ -45,6 +45,27 @@ export function cupOutcomeOf(matches: readonly CupMatch[]): CupOutcome | undefin
 }
 
 /**
+ * Whether the cup of a season is still going for us, as far as the matches tell: the last cup
+ * match is still to be played, or it is a won match that is not the final, so another one
+ * follows. A cancelled match is not looked at.
+ */
+export function cupRunningOf(matches: readonly CupMatch[]) {
+  const last = matches
+    .filter((match) => match.competition === 'KNVB Beker' && match.status !== 'cancelled')
+    .toSorted((a, b) => a.matchDate.localeCompare(b.matchDate))
+    .at(-1)
+
+  if (last === undefined) {
+    return false
+  }
+  if (last.status === 'scheduled' || last.status === 'postponed') {
+    return true
+  }
+
+  return last.status === 'played' && last.round !== 'Finale' && wonBy(last) === true
+}
+
+/**
  * How often sc Heerenveen won the KNVB Beker, as far as we know: the finals we know that we
  * played and won. A final whose round has no name, such as `Wedstrijd 6` of the old matches,
  * counts for nothing.

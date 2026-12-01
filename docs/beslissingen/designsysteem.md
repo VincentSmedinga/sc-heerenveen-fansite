@@ -5560,3 +5560,12 @@
   Met de lange namen vroeg ze 298 pixels, en paste het paar niet.
 - **Nadeel:** van de breedte waarop Seizoen twee kolommen krijgt tot een scherm van ongeveer 1050 pixels is de brede kolom smaller, en staan de tabellen onder elkaar.
 - **Alternatieven:** minder ruimte in de cellen, zoals in `DataTable.Group` (zie _Een tabel die niet past verbergt een kolom en wordt niet krapper_); naast elkaar kolommen achter "Toon meer" verbergen (een brede kaart toont dan minder); `DataTable.Group` (die laat een tabel niet schuiven); `CardColumns` (zet al vanaf 28rem twee kolommen, te smal voor zes kolommen); elke tabel een eigen knop.
+
+## Ook een kolom van een tabel met tekst kan achter "Toon meer"
+
+- **Datum:** 1 december 2026
+- **Besluit:** een kolom van `DataTable` met `appearance="text"` kan als `{ more: true, name }` worden gegeven, net als een kolom van een tabel met cijfers (#1819).
+  In een `DataTable.More` is ze op een smalle kaart verborgen tot de bezoeker op "Toon meer" drukt.
+- **Waarom:** de kaarten per seizoen van Beker en Europa hebben een link in een cel en tekst die moet kunnen afbreken, en dat kan alleen in een tabel met tekst.
+  Een tabel die niet past, verbergt een kolom, zoals elke tabel.
+- **Alternatieven:** de kolom laten opvouwen onder de rijkop (`fold`; de kaart heeft dan geen "Toon meer"); een link in een cel van een tabel met cijfers (cijfercellen breken niet af, dus "Uitgeschakeld in de achtste finale" maakt de tabel te breed).

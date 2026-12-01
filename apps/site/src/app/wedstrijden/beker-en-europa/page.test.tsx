@@ -3,9 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AllMatch } from '#src/matches'
 
+import { matchPageKey } from '#src/match-pages'
 import { getSearchWorld } from '#src/match-search-data'
 import { getAllMatches, getEditedMatches, getMatchSeasons } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
+import { getMatchPages } from '#src/report-data'
 import { earlierResults } from '#src/test-results'
 import { withoutIcons } from '#src/without-icons'
 
@@ -20,6 +22,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
 }))
 vi.mock('#src/match-search-data', () => ({ getSearchWorld: vi.fn() }))
 vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
+vi.mock('#src/report-data', () => ({ getMatchPages: vi.fn() }))
 
 const [league, draw, cupDefeat] = earlierResults as [AllMatch, AllMatch, AllMatch]
 
@@ -72,6 +75,8 @@ const cardOf = (html: string, id: string) => {
 
 const rowLinksOf = (card: string) => [...card.matchAll(/<th scope="row"><a href="([^"]+)"/g)].map(([, href]) => href)
 
+const allHeadings = ['1 ', '2 per-competitie', '2 de-beker-per-seizoen', '2 europa-per-land', '2 europa-per-seizoen']
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-10-23T13:40:00Z'))
@@ -79,6 +84,7 @@ beforeEach(() => {
   vi.mocked(getAllMatches).mockResolvedValue(matches)
   vi.mocked(getEditedMatches).mockResolvedValue(false)
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2001/02', '2000/01'])
+  vi.mocked(getMatchPages).mockResolvedValue(new Map())
   vi.mocked(getSearchWorld).mockResolvedValue({ clubs: [], matches: [], seasons: [] } as never)
   vi.mocked(getSourcePages).mockResolvedValue([
     { kind: 'results', language: 'nl', readAt: new Date('2026-10-23T10:00:00Z'), season: '2025/26', title: 'x' },
@@ -92,10 +98,10 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/beker-en-europa', () => {
-  it('has the theme as its only h1, then Per competitie and Europa per land as h2', async () => {
+  it('has the theme as its only h1, then each column its card of now and its seasons, as h2', async () => {
     const html = await render()
 
-    expect(headingsOf(html)).toEqual(['1 ', '2 per-competitie', '2 europa-per-land'])
+    expect(headingsOf(html)).toEqual(allHeadings)
     expect(html).toContain('<h1 class="hf-heading-1">Beker en Europa</h1>')
     expect(html).not.toContain('Op deze pagina')
     expect(html).not.toContain('op-deze-dag')
@@ -109,6 +115,8 @@ describe('the page /wedstrijden/beker-en-europa', () => {
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
     expect(html.indexOf('id="per-competitie"')).toBeLessThan(sections[1]!.index)
     expect(html.indexOf('id="europa-per-land"')).toBeGreaterThan(sections[1]!.index)
+    expect(html.indexOf('id="de-beker-per-seizoen"')).toBeLessThan(sections[1]!.index)
+    expect(html.indexOf('id="europa-per-seizoen"')).toBeGreaterThan(sections[1]!.index)
     expect(html).toContain('<section class="hf-card" aria-labelledby="per-competitie">')
     expect(html).toContain('<section class="hf-card" aria-labelledby="europa-per-land">')
   })
@@ -145,12 +153,68 @@ describe('the page /wedstrijden/beker-en-europa', () => {
     expect(card.indexOf('Duitsland')).toBeLessThan(card.indexOf('Land onbekend'))
   })
 
+  it('has the seasons of the cup, with the last match linked to its page, and the seasons without one', async () => {
+    const final = matches[0]!
+
+    vi.mocked(getMatchPages).mockResolvedValue(
+      new Map([[matchPageKey(final), { href: '/wedstrijden/2001-02/finale', live: false, preview: false }]]),
+    )
+
+    const card = cardOf(await render(), 'de-beker-per-seizoen')
+
+    expect(rowLinksOf(card)).toEqual([
+      '/wedstrijden/seizoen/2025-26',
+      '/wedstrijden/seizoen/2001-02',
+      '/wedstrijden/seizoen/2000-01',
+    ])
+    expect(card).toContain('href="/wedstrijden/2001-02/finale"')
+    // The pages are asked for the last match of each season.
+    expect(vi.mocked(getMatchPages).mock.calls[0]?.[0].map(({ season }) => season)).toEqual([
+      '2025/26',
+      '2001/02',
+      '2000/01',
+    ])
+    // The current season has no match of the cup yet, so the sentence does not name it.
+    expect(card).not.toContain('geen bekerwedstrijden')
+  })
+
+  it('says which earlier seasons have no cup match', async () => {
+    vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2010/11', '2001/02', '2000/01'])
+
+    expect(cardOf(await render(), 'de-beker-per-seizoen')).toContain('Van 2010/11 hebben we geen bekerwedstrijden.')
+  })
+
+  it('has our European seasons under Europa per land', async () => {
+    expect(rowLinksOf(cardOf(await render(), 'europa-per-seizoen'))).toEqual(['/wedstrijden/seizoen/2001-02'])
+  })
+
+  it('has the column of Europe with the seasons alone when no European match is played yet', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([
+      ...matches.filter((match) => match.competition !== 'UEFA Cup'),
+      {
+        ...european('Beispiel FC', 'DE', '2026-11-05'),
+        goalsAgainst: null,
+        goalsFor: null,
+        round: 'Eerste ronde',
+        season: '2026/27',
+        status: 'scheduled',
+      },
+    ])
+
+    expect(headingsOf(await render())).toEqual([
+      '1 ',
+      '2 per-competitie',
+      '2 de-beker-per-seizoen',
+      '2 europa-per-seizoen',
+    ])
+  })
+
   it('has no second column and no figures of Europe without a European match', async () => {
     vi.mocked(getAllMatches).mockResolvedValue(matches.filter((match) => match.competition !== 'UEFA Cup'))
 
     const html = await render()
 
-    expect(headingsOf(html)).toEqual(['1 ', '2 per-competitie'])
+    expect(headingsOf(html)).toEqual(['1 ', '2 per-competitie', '2 de-beker-per-seizoen'])
     expect(html).not.toContain('aria-label="Europa"')
     expect(keyFiguresOf(html)).toHaveLength(2)
   })
@@ -164,7 +228,7 @@ describe('the page /wedstrijden/beker-en-europa', () => {
 
     vi.mocked(getSearchWorld).mockRejectedValue(new Error('down'))
 
-    expect(headingsOf(await render())).toEqual(['1 ', '2 per-competitie', '2 europa-per-land'])
+    expect(headingsOf(await render())).toEqual(allHeadings)
     expect(error).toHaveBeenCalledWith('Could not read the matches for the links of /wedstrijden/beker-en-europa: down')
   })
 

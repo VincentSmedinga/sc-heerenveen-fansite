@@ -509,10 +509,19 @@ Historie en Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijd
   Een seizoen zonder uitslagen van alle clubs, of met afgetrokken punten, heeft de kaart niet.
 - **Beker en Europa** (`app/wedstrijden/beker-en-europa`): alle seizoenen, zonder keuze, en de pagina leest `?competitie=` niet.
   Twee even brede kolommen met links Per competitie (`CompetitionTallyCard`), met een regel voor elke soort competitie en elke Europese beker en zonder regel Europa, en rechts Europa per land (`CountryTallyCard`), met alle Europese wedstrijden.
-  Een regel linkt naar Zoeken in wedstrijden: van een competitie met die competitie gekozen, van een land met dat land en Europa gekozen; "Land onbekend" linkt niet.
+  Een regel in die twee tabellen linkt naar Zoeken in wedstrijden: van een competitie met die competitie gekozen, van een land met dat land en Europa gekozen; "Land onbekend" linkt niet.
+  Per competitie telt alle wedstrijden, en zegt dat in een regel onder de tabel.
+  Onder elke kaart staat een kaart per seizoen (`src/CupEuropeSeasonCards.tsx`, #1819), het nieuwste seizoen bovenaan: links De beker per seizoen en rechts Europa per seizoen.
+  `src/cup-europe-seasons.ts` rekent ze uit.
+  Een seizoen linkt naar zijn pagina Seizoen.
+  De beker per seizoen zegt hoe ver we kwamen (`cupOutcomeOf`), of "Nog bezig" voor het lopende seizoen (`cupRunningOf`), met de laatste gespeelde wedstrijd, die naar haar pagina linkt als die er is.
+  Een zin onder de tabel noemt de eerdere seizoenen zonder bekerwedstrijden.
+  Europa per seizoen telt de Europese bekers van de schakelaar: het toernooi, en de ronde van de laatste wedstrijd zonder het deel na de komma.
+  Een ronde zonder naam, zoals "Wedstrijd 6", is een streepje met een voetnoot.
+  Op een smalle kaart staan de laatste wedstrijd en het toernooi achter "Toon meer".
   De vier kerngetallen (`cupEuropeKeyFigures`) zijn de wedstrijden in de KNVB Beker, hoe vaak we die wonnen, de wedstrijden in Europa en het aantal landen van onze Europese tegenstanders.
   Gewonnen telt de gewonnen finales die we kennen (`cupFinalsWonOf` in `src/cup-outcome.ts`): een oude wedstrijd zonder naam van de ronde telt niet.
-  Zonder wedstrijd in de beker of in Europa ontbreken die kerngetallen, en zonder Europese wedstrijd heeft de pagina geen tweede kolom.
+  Zonder gespeelde wedstrijd in de beker of in Europa ontbreken die kerngetallen, en zonder Europese wedstrijd, gespeeld of nog te spelen, heeft de pagina geen tweede kolom.
 
 ### De regel en de kaarten met een link
 

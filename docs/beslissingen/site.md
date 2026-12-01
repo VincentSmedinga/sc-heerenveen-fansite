@@ -5899,6 +5899,7 @@
 - **Later:** de kaart heeft sinds #1354 geen regel Europa meer, maar een regel voor elke Europese beker; zie _De kaart Per competitie toont elke Europese competitie op een eigen regel_.
 - **Later:** sinds 30 november 2026 is die regel een voetnoot bij de rij Play-offs (#1766); zie _Uitleg bij een rij is een voetnoot met een sterretje_ in `designsysteem.md`.
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1817): de kaart staat nu op Beker en Europa, op het witte vlak.
+- **Later:** sinds 1 december 2026 zegt de kaart wel dat ze alles telt, met de regel "Alle wedstrijden sinds 1990/91" (#1819); zie _Een kaart die alles telt naast kaarten die minder tellen, zegt dat_ in `redactie.md`.
 
 ## Spelers · Cijfers van alle seizoenen heeft de kaart Meeste seizoenen in de selectie
 
@@ -9150,6 +9151,28 @@
   Ze blijft op Zoeken in wedstrijden.
 - **Waarom:** de kaart gaat over een dag en volgt geen keuze, en een pagina biedt alleen een keuze als elke kaart haar volgt.
 - **Alternatieven:** de kaart op Historie, als enige kaart die de schakelaar niet volgt.
+
+## Beker en Europa toont per seizoen hoe ver we kwamen, en een streepje waar we het niet weten
+
+- **Datum:** 1 december 2026
+- **Besluit:** de kaarten De beker per seizoen en Europa per seizoen tonen een rij per seizoen (#1819).
+  Waar de ronde geen naam heeft, staat een streepje met een voetnoot.
+- **Waarom:** zonder deze kaarten heeft de pagina twee kaarten, en "Wedstrijd 6" zegt een bezoeker niets.
+- **Alternatieven:** de oude seizoenen weglaten; het aantal wedstrijden tonen in plaats van de ronde.
+- **Keuzes bij het bouwen** (1 december 2026):
+  - **Alle seizoenen staan er,** het nieuwste bovenaan, zonder knop "Toon alle" en zonder sorteren.
+    De bekerkolom is zo ongeveer even lang als de kolom van Europa, en de volgorde in de tijd is wat de kaart vertelt.
+    Een eerste vijf met een knop, zoals bij De seizoenen, was het alternatief.
+  - **Tabellen met tekst:** de rondes mogen op een spatie afbreken, en de laatste wedstrijd is een link in een cel.
+    Op een smalle kaart staan de laatste wedstrijd en het toernooi achter "Toon meer"; zie _Ook een kolom van een tabel met tekst kan achter "Toon meer"_ in `designsysteem.md`.
+  - **Nog bezig:** de beker van het lopende seizoen loopt als de laatste bekerwedstrijd nog gespeeld moet worden, ook na uitstel, of als we haar wonnen en het niet de finale was.
+  - **Een ander gat:** weten we om een andere reden niet hoe ver we kwamen, zoals bij een uitslag die ontbreekt, dan staat er een streepje zonder voetnoot.
+    Een schermlezer hoort "onbekend".
+    De voetnoot zou daar iets zeggen dat niet klopt.
+  - **Laatste wedstrijd:** de laatste die gespeeld is, met de strafschoppen erachter, zoals "2–2, 5–4 na strafschoppen".
+    Een sterretje aan het eind van een naam uit Wikipedia, zoals "AZ *", valt daar weg: het zou op een voetnoot lijken.
+  - **De zin onder de beker** noemt het lopende seizoen niet, want de beker kan nog beginnen.
+  - **Een afgelaste wedstrijd** telt in geen van beide kaarten.
 
 ## Toeschouwers toont bij alle seizoenen het gemiddelde per seizoen
 

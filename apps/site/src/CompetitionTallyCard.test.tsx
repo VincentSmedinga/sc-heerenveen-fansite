@@ -31,7 +31,8 @@ const tallies: CompetitionTally[] = [
   },
 ]
 
-const render = (rows = tallies) => withoutIcons(renderToStaticMarkup(<CompetitionTallyCard tallies={rows} />))
+const render = (rows = tallies) =>
+  withoutIcons(renderToStaticMarkup(<CompetitionTallyCard since="1990/91" tallies={rows} />))
 
 describe('CompetitionTallyCard', () => {
   it('has no card without a match', () => {
@@ -48,6 +49,10 @@ describe('CompetitionTallyCard', () => {
     expect(html).toContain('1.600–1.500')
     expect(legendsOf(html)).toEqual(['gespeeld, winst, gelijk, verlies, doelpunten (voor–tegen)'])
     expect(html).toContain('<caption')
+  })
+
+  it('says under the table that it counts every match, as the cards beside it count less', () => {
+    expect(render()).toMatch(/<\/div><p class="hf-meta">Alle wedstrijden sinds 1990\/91<\/p><\/section>$/)
   })
 
   it('lets won, drawn and lost wait behind the button of DataTable.More where the card is narrow', () => {
