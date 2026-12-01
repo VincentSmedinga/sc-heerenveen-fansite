@@ -23,9 +23,10 @@ import { classNames } from '../classNames'
  * sideways (`widens`), and the hidden columns
  * are gone for a screen reader as well, so the table reads as the table that is shown.
  *
- * With `beside`, two tables with the same columns and one button stand next to each other where
- * the block has room for both, and under each other where it has not. The legend is then under
- * both, across the block. The order in the source stays the order of reading.
+ * With `beside`, two tables with the same columns and one button stand next to each other
+ * where the block is wide enough (34rem), with the legend under both, and under each other
+ * where it is not. Each then has half of the block, so the names of the rows must be short. The
+ * order in the source stays the order of reading.
  */
 export const MoreColumns = ({
   about,

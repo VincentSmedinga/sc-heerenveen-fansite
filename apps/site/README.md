@@ -559,7 +559,7 @@ De balk van Wedstrijden heeft er nog geen link naar, en Cijfers verandert nog ni
   Zonder kaart voor de tweede kolom heeft de pagina er geen.
   Een seizoen zonder aantal toeschouwers, scheidsrechter en formatie zegt dat in een zin, met een link naar alle seizoenen.
   Het lopende seizoen zonder gespeelde wedstrijd heeft de zin van `NoMatchesYet`.
-- **Seizoen** (`app/wedstrijden/seizoen`): in de brede kolom Verloop van het seizoen, Verloop op de ranglijst en Hoe de wedstrijden verlopen, met de twee tabellen van die laatste naast elkaar waar de kaart breed genoeg is (`beside` op `DataTable.More`), en in de zijkolom Reeksen.
+- **Seizoen** (`app/wedstrijden/seizoen`): in de brede kolom Verloop van het seizoen, Verloop op de ranglijst en Hoe de wedstrijden verlopen, met de twee tabellen van die laatste naast elkaar waar de kaart breed genoeg is (`beside` op `DataTable.More`) en daar met de rijen Wij en Zij onder Eerste doelpunt, en in de zijkolom Reeksen.
   De eerste drie tellen de competitie van het seizoen en Reeksen elke wedstrijd, en elke kaart zegt dat op haar laatste regel.
   De pagina leest `?competitie=` niet.
   De vier kerngetallen (`seasonKeyFigures`) zijn van de competitie: onze plek, de wedstrijden, gewonnen–gelijk–verloren en de punten.

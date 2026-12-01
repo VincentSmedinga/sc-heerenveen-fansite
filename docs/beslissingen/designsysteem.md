@@ -5547,12 +5547,15 @@
 ## `DataTable.More` zet twee tabellen naast elkaar waar daar plaats voor is
 
 - **Datum:** 1 december 2026
-- **Besluit:** met `beside` staan de twee tabellen in een `DataTable.More` naast elkaar waar het blok breed genoeg is, en anders onder elkaar (#1816).
-  - **Wanneer:** elke tabel heeft minstens 18rem, wat de breedte van het scherm ook is, en er zijn nooit meer dan twee kolommen.
-  - **De legenda** staat over de hele breedte onder beide tabellen.
+- **Besluit:** met `beside` staan de twee tabellen in een `DataTable.More` naast elkaar vanaf een blok van 34rem, en daaronder onder elkaar (#1816).
+  - **Naast elkaar** zijn ze even breed en staat de legenda over de hele breedte onder beide.
+  - **De ruimte** in de cellen blijft die van elke tabel, dus de namen van de rijen moeten kort zijn.
   - **De volgorde** blijft die van de broncode, en de ene knop "Toon meer" geldt voor allebei.
   - **Gebruik:** Hoe de wedstrijden verlopen op de themapagina Seizoen.
     Op Cijfers staan de tabellen onder elkaar, zoals eerst.
-- **Waarom:** de twee tabellen hebben dezelfde kolommen en horen bij één knop en één legenda, en in een brede kolom blijft naast één tabel ruimte leeg.
-  18rem houdt een naam en vijf kolommen met cijfers.
-- **Alternatieven:** `DataTable.Group` (die maakt de cellen krapper en laat een tabel niet schuiven); `CardColumns` (zet al vanaf 28rem twee kolommen, te smal voor zes kolommen); elke tabel een eigen knop; een nieuw onderdeel.
+- **Waarom:** de twee tabellen hebben dezelfde kolommen en horen bij één knop en één legenda.
+  De brede kolom is op een breed scherm 558 pixels van binnen.
+  Met de rijen "Wij" en "Zij" vragen de twee tabellen van Seizoen samen 539 pixels (266 en 249, en 24 ertussen), met de lange namen 571, gemeten met verzonnen gegevens.
+  34rem is 544 pixels.
+- **Nadeel:** van de breedte waarop Seizoen twee kolommen krijgt tot een scherm van ongeveer 1050 pixels is de brede kolom smaller, en staan de tabellen onder elkaar.
+- **Alternatieven:** minder ruimte in de cellen, zoals in `DataTable.Group` (zie _Een tabel die niet past verbergt een kolom en wordt niet krapper_); naast elkaar kolommen achter "Toon meer" verbergen (een brede kaart toont dan minder); `DataTable.Group` (die laat een tabel niet schuiven); `CardColumns` (zet al vanaf 28rem twee kolommen, te smal voor zes kolommen); elke tabel een eigen knop.

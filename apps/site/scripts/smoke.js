@@ -1420,6 +1420,7 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(seasonThemeHtml, /Alle seizoenen|aria-label="Welke wedstrijden"|Op deze pagina/)
     assert.doesNotMatch(seasonThemeHtml, /class="hf-navigation-sublink" href="\/wedstrijden\/seizoen/)
     assert.match(seasonThemeHtml, /<div class="hf-data-table-beside">/)
+    assert.match(seasonThemeHtml, /<th scope="row">Wij<\/th>.*?<th scope="row">Zij<\/th>/s)
     assert.match(seasonThemeHtml, />Alle wedstrijden van het seizoen<\/p>/)
     assert.match(seasonThemeHtml, closedWikipediaCredit)
     const pickedSeason = await fetch(`${origin}/wedstrijden/seizoen/kies?seizoen=alle`, { redirect: 'manual' })

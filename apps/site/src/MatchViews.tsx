@@ -823,9 +823,12 @@ export function MatchesCard({
  * under them in how many matches sc Heerenveen won after trailing and did not win after
  * leading. Under those, sentences say of how many matches we don't know the goals, and of how
  * many the first goal, because both clubs scored in the same minute. Without a match with known
- * goals it is a sentence for visitors and no tables. With `beside`, as in the wide column of
- * the theme page Seizoen, the two tables stand next to each other where the card is wide enough
- * (see DataTable.More).
+ * goals it is a sentence for visitors and no tables.
+ *
+ * With `beside`, as in the wide column of the theme page Seizoen, the two tables stand next to
+ * each other where the card is wide enough (see DataTable.More), and the rows of the first one
+ * are Wij and Zij: its header, Eerste doelpunt, says the rest, and the short names leave room
+ * for both tables.
  */
 export function MatchFlowCard({
   beside = false,
@@ -865,8 +868,8 @@ export function MatchFlowCard({
               caption="Wat er gebeurt na het eerste doelpunt"
               columns={['Eerste doelpunt', ...flowColumns]}
               rows={[
-                { cells: flowCells(firstGoal.ours), header: 'Wij scoren eerst' },
-                { cells: flowCells(firstGoal.opponent), header: 'De tegenstander scoort eerst' },
+                { cells: flowCells(firstGoal.ours), header: beside ? 'Wij' : 'Wij scoren eerst' },
+                { cells: flowCells(firstGoal.opponent), header: beside ? 'Zij' : 'De tegenstander scoort eerst' },
               ]}
               // Two rows in their own order: no sorting.
               sortable={false}

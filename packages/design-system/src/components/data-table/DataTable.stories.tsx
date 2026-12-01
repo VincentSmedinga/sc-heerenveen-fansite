@@ -591,8 +591,8 @@ const renderBeside = (maxInlineSize: string, id: string, title: string) => (
           caption={`${title}: wat er gebeurt na het eerste doelpunt`}
           columns={['Eerste doelpunt', ...besideColumns]}
           rows={[
-            { cells: [15, 10, 3, 2, 33], header: 'Wij scoren eerst' },
-            { cells: [17, 4, 5, 8, 17], header: 'De tegenstander scoort eerst' },
+            { cells: [15, 10, 3, 2, 33], header: 'Wij' },
+            { cells: [17, 4, 5, 8, 17], header: 'Zij' },
           ]}
           sortable={false}
         />
@@ -618,7 +618,7 @@ export const Beside = meta.story({
     docs: {
       description: {
         story:
-          'Met `beside` staan twee tabellen met dezelfde kolommen naast elkaar waar het blok breed genoeg is voor allebei, met de legenda onder beide. Is het smaller, dan staan ze onder elkaar, in de volgorde van de code. De ene knop Toon meer blijft voor allebei.',
+          'Met `beside` staan twee tabellen met dezelfde kolommen naast elkaar waar het blok breed genoeg is voor allebei, met de legenda onder beide. Is het blok smaller, dan staan de tabellen onder elkaar, in de volgorde van de code. De ene knop Toon meer blijft voor allebei. Houd de namen van de rijen kort, want elke tabel krijgt de helft van het blok.',
       },
     },
   },

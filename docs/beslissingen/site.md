@@ -9028,6 +9028,9 @@
     Op Cijfers blijven de kaarten zoals ze waren.
   - **Reeksen** heeft op Seizoen de laatste regel "Alle wedstrijden van het seizoen".
   - **Twee tabellen naast elkaar:** zie _`DataTable.More` zet twee tabellen naast elkaar waar daar plaats voor is_ in `designsysteem.md`.
+  - **Wij en Zij:** op Seizoen heten de rijen van de tabel Eerste doelpunt "Wij" en "Zij", want de kop van de tabel zegt de rest.
+    Voor en Tegen was het alternatief, maar de tabel ernaast gebruikt Voor al voor de stand bij de rust.
+    Op Cijfers blijven de rijen "Wij scoren eerst" en "De tegenstander scoort eerst".
   - **Onder de grafiek van Historie** staan wat ze toont, dat de cijfers in De seizoenen staan, de afgetrokken punten en de seizoenen in de Eerste divisie.
     **Onder De seizoenen** staan "Een seizoen linkt naar zijn pagina Seizoen.", wat de cijfers tellen en welke competitiewedstrijden ontbreken.
   - **Seizoen zonder uitslagen:** een seizoen dat voorbij is en geen gespeelde wedstrijd heeft, zegt "Van 2010/11 hebben we geen uitslagen.", zonder link, want Seizoen heeft geen alle seizoenen.

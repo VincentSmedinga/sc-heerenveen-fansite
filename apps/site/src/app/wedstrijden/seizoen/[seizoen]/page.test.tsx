@@ -8,6 +8,7 @@ import type { PlaceInRound } from '#src/matches'
 import { getMatchData, getMatchSeasons, getPlacePerRound } from '#src/matches'
 import { matchData } from '#src/test-matches'
 import { earlierResults } from '#src/test-results'
+import { themeMatches } from '#src/test-theme-matches'
 import { withoutIcons } from '#src/without-icons'
 
 import OtherSeasonThemePage, { generateMetadata } from './page'
@@ -161,7 +162,7 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
     expect(cardOf(await render(), 'reeksen')).toContain('in de Eredivisie en de KNVB Beker in 2025/26')
   })
 
-  it('has the cards of the wide column white and Reeksen soft, and the two tables of the flow side by side', async () => {
+  it('has the cards of the wide column white and Reeksen soft', async () => {
     const html = await render()
 
     expect(html).toContain('<section class="hf-card hf-card-shareable" aria-labelledby="verloop-van-het-seizoen">')
@@ -169,6 +170,17 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
     expect(html).toContain('aria-labelledby="hoe-de-wedstrijden-verlopen"')
     expect(html).not.toMatch(/hf-card-soft[^>]*aria-labelledby="(?:verloop|hoe)/)
     expect(html).toContain('<section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="reeksen">')
+  })
+
+  it('has the two tables of the flow side by side, with Wij and Zij under Eerste doelpunt', async () => {
+    // These matches have the minute of every goal, which the two tables need.
+    vi.mocked(getMatchData).mockResolvedValue({ ...earlier, matches: themeMatches })
+
+    const card = cardOf(await render(), 'hoe-de-wedstrijden-verlopen')
+    const rows = [...card.matchAll(/<th scope="row">([^<]+)<\/th>/g)].map(([, name]) => name)
+
+    expect(card).toContain('<div class="hf-data-table-beside">')
+    expect(rows).toEqual(['Wij', 'Zij', 'Voor', 'Gelijk', 'Achter'])
   })
 
   it('has no card Verloop op de ranglijst for a season without the results of all clubs', async () => {

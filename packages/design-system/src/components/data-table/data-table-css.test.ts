@@ -42,16 +42,21 @@ describe('data-table.css', () => {
     expect(css.slice(start)).toMatch(/^[^@]*\.hf-flag \{\s*max-inline-size: none;/u)
   })
 
-  it('puts two tables side by side while each has 18rem, never more than two, with the legend under both', () => {
+  it('puts two tables under each other, and side by side from 34rem of the block, with the legend under both', () => {
     const start = css.indexOf('.hf-data-table-beside {')
+    const wide = css.indexOf('@container hf-data-table-more (inline-size >= 34rem)')
 
     expect(start).not.toBe(-1)
-    // A column is at least half of the block, so there is no third one, and never wider than
-    // the block, so a phone does not scroll sideways.
-    expect(css.slice(start, css.indexOf('> *', start))).toContain(
-      'grid-template-columns: repeat(auto-fit, minmax(min(max(18rem, (100% - var(--hf-space-l)) / 2), 100%), 1fr));',
-    )
-    expect(css.slice(start)).toMatch(/> \.hf-bar-legend \{\s*grid-column: 1 \/ -1;/u)
+    // One column that may be narrower than its content, so a phone does not scroll sideways.
+    expect(css.slice(start, css.indexOf('> *', start))).toContain('grid-template-columns: minmax(0, 1fr);')
+    expect(wide).toBeGreaterThan(start)
+
+    const rules = css.slice(wide, css.indexOf('\n  }\n', wide))
+
+    expect(rules).toContain('grid-template-columns: repeat(2, minmax(0, 1fr));')
+    expect(rules).toMatch(/> \.hf-bar-legend \{\s*grid-column: 1 \/ -1;/u)
+    // The cells keep their space: a table that does not fit never gets tighter.
+    expect(rules).not.toContain('padding')
   })
 
   it('lets a name go under its flag where the place is narrow for the size of the text', () => {
