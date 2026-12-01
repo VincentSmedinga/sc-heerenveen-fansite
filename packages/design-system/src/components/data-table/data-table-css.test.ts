@@ -42,6 +42,16 @@ describe('data-table.css', () => {
     expect(css.slice(start)).toMatch(/^[^@]*\.hf-flag \{\s*max-inline-size: none;/u)
   })
 
+  it('lets a name go under its flag where the place is narrow for the size of the text', () => {
+    const start = css.indexOf('@container hf-data-table-more (inline-size < 12em)')
+
+    expect(start).not.toBe(-1)
+    // In `em`, so letters of 200% on a phone count as narrow and normal letters never do.
+    expect(css.slice(start, css.indexOf('}', start))).toMatch(
+      /\.hf-data-table-more:is\(\[data-open\], :not\(\[data-ready\]\)\)[^{]*:is\(\.hf-player-name-numbered, \.hf-player-name-link, \.hf-country-name\) \{\s*flex-wrap: wrap;/u,
+    )
+  })
+
   it('gives the second line of a row header secondary text in both kinds of table', () => {
     expect(css).toMatch(/\.hf-data-table \.hf-data-table-secondary \{[^}]*display: block;/u)
   })

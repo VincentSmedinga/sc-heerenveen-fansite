@@ -618,7 +618,7 @@ export const MoreColumnsLongNames = meta.story({
     docs: {
       description: {
         story:
-          'Met alle kolommen, geopend of zonder JavaScript, breekt een naam in de eerste kolom alleen tussen woorden of bij een streepje. Past de tabel dan niet, dan schuift hij opzij in zijn eigen vlak. Alleen een woord dat langer is dan de kaart, zoals een adres, breekt nog middenin.',
+          'Met alle kolommen, geopend of zonder JavaScript, breekt een naam in de eerste kolom alleen tussen woorden of bij een streepje. Past de tabel dan niet, dan schuift hij opzij in zijn eigen vlak. Alleen een woord dat langer is dan de kaart, zoals een adres, breekt nog middenin. Met grote letters op een smalle plek staat een naam die niet naast zijn vlag past eronder, zodat het woord de hele breedte krijgt.',
       },
     },
   },
@@ -650,9 +650,30 @@ export const MoreColumnsLongNames = meta.story({
 
     // The page does not scroll sideways.
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
+
+    // With normal letters the flag stays beside the name.
+    const club = within(names).getByRole('rowheader', { name: /Heerenveen/ })
+    const flag = () => club.querySelector('.hf-flag')!.getBoundingClientRect()
+    const name = () => club.querySelector('.hf-player-name-text')!.getBoundingClientRect()
+    await expect(name().left).toBeGreaterThanOrEqual(flag().right)
+
+    // With letters of 200% in a card of 300 pixels, Heerenveen does not fit beside its flag. It
+    // goes under the flag and stays whole.
+    const frame = canvasElement.querySelector<HTMLElement>('[data-frame]')!
+    const normalWidth = frame.style.maxInlineSize
+    frame.style.maxInlineSize = '300px'
+    document.documentElement.style.fontSize = '200%'
+
+    try {
+      await waitFor(() => expect(name().left).toBeLessThan(flag().right))
+      await expect(linesOfWords(club).filter(({ lines }) => lines > 1)).toEqual([])
+    } finally {
+      document.documentElement.style.fontSize = ''
+      frame.style.maxInlineSize = normalWidth
+    }
   },
   render: () => (
-    <div style={{ maxInlineSize: '20rem' }}>
+    <div data-frame="" style={{ maxInlineSize: '20rem' }}>
       <Card aria-labelledby="meer-lange-namen">
         <Heading id="meer-lange-namen" level={2}>
           Alle tegenstanders

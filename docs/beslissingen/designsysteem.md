@@ -3357,6 +3357,8 @@
   Met de ruimte om de vlag leek de rand los van de tekening.
 - **Alternatieven:** de link `inline-block` laten en alleen de naam een link maken (de vlag hoort bij de naam); de rand in de kleur van de lijn van de kaart houden (te vaag om de vlag).
 - **Later:** vervangt de pixel wit en de rustige lijn uit de beslissing "De rand om een vlag heeft de kleur van de lijnen in de kaart, met een pixel wit eronder".
+- **Later:** sinds 1 december 2026 komt de naam in een `DataTable.More` met alle kolommen onder zijn vlag als de plek smal is voor de letters en hij er niet naast past; zie _Een naam in een tabel breekt alleen tussen woorden, en de tabel schuift_ (#1813).
+  Overal anders blijft de regel gelden.
 
 ## De schakelaar gebruikt geen overgang tussen pagina's
 
@@ -5502,6 +5504,9 @@
   - De rijkop en de kop van de eerste kolom hebben daar `overflow-wrap: break-word` en `hyphens: manual`, en wat erin staat neemt dat over.
   - Een woord dat langer is dan het vlak breekt nog.
     De tekst in de cel is daarvoor hoogstens zo breed als het vlak min de ruimte aan beide kanten (`100cqi`).
-    Een vlag ernaast telt daarin mee.
     Een extra element om de tekst in elke rijkop was het alternatief; dan verandert de opbouw van elke tabel.
+  - Met grote letters op een smalle plek komt de naam van een speler of een land onder zijn vlag als hij er niet naast past.
+    Zo krijgt het woord de hele breedte van de cel; de vlag telt dan niet mee.
+    De grens is een blok smaller dan 12 keer de lettergrootte, zodat de vlag bij gewone letters naast de naam blijft.
+    De vlag altijd onder laten vallen als er geen ruimte is, was het alternatief; dan staat ook bij gewone letters de vlag boven de langste naam.
   - Een vlag heeft daar geen `max-inline-size` in procenten, omdat Safari de kolom anders een vlag te smal maakt.

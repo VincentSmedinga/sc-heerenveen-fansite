@@ -372,6 +372,22 @@
       max-inline-size: none;
     }
   }
+
+  /*
+   * With large text on a narrow place, such as letters of 200% on a phone, a long word does
+   * not fit beside a flag. The name of a player or a country then goes under its flag when it
+   * does not fit beside it, so it has the whole width of the cell. The width is counted in the
+   * size of the text, so with normal text the flag stays beside the name.
+   */
+  @container hf-data-table-more (inline-size < 12em) {
+    .hf-data-table-more:is([data-open], :not([data-ready]))
+      :is(.hf-data-table, .hf-bar-table)
+      tbody
+      th
+      :is(.hf-player-name-numbered, .hf-player-name-link, .hf-country-name) {
+      flex-wrap: wrap;
+    }
+  }
 }
 
 @layer hf.components {
