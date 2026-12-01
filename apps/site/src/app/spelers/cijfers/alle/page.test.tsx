@@ -151,7 +151,7 @@ describe('the page with all seasons, /spelers/cijfers/alle', () => {
 
     expect(main).toContain('aria-labelledby="topscorers-sinds-1990-91"')
     expect(main).toContain('Topscorers sinds 1998/99')
-    expect(main).toContain('<th scope="col">Jaren</th>')
+    expect(main).toContain('<th class="hf-top-scorers-years-column" scope="col">Jaren</th>')
     expect(main).toContain('De top 10 van 15 spelers die scoorden')
     expect(main).toContain('Speler')
   })
