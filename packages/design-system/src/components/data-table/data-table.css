@@ -12,12 +12,63 @@
    * for the header of that column, such as Scheidsrechter beside five columns of figures. Where
    * a table is squeezed, "anywhere" would count every letter as a place to break and shrink
    * the column to one letter, so the column keeps a width of its own: words break at spaces
-   * first, and only a word longer than that breaks in the middle.
+   * first, and only a word longer than that breaks in the middle. A name is different: see the
+   * next rule.
    */
   .hf-data-table tbody th,
   .hf-data-table thead th:first-child {
     min-inline-size: 2em;
     hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+
+  /*
+   * A name breaks only at a space or at a hyphen: the column is at least as wide as its longest
+   * word, and a table that does not fit scrolls in its own block (see below). A word that is
+   * wider than that block still breaks: the cell is at most as wide as the block, less the
+   * space beside its text, so such a word does not make the page scroll sideways. A name is a
+   * row header with a link or with the name of a player or a country, every row header of a
+   * table with the place of a bar (bar.css), such as the standings and the figures of the
+   * players, and the whole first column of a table in DataTable.More. Other row headers, such
+   * as a label in a table without "Toon meer", break as in the rule above. The exceptions are
+   * in the next rule and with the columns behind a button.
+   */
+  .hf-bar-table tbody th[scope='row'],
+  .hf-data-table tbody th:has(a, .hf-player-name, .hf-country-name),
+  .hf-data-table-more :is(.hf-data-table, .hf-bar-table) :is(tbody th, thead th:first-child) {
+    hyphens: manual;
+    max-inline-size: calc(100cqi - 2 * var(--hf-space-s));
+    overflow-wrap: break-word;
+
+    /* What stands in the cell, such as the name of a player, breaks the same way. */
+    * {
+      overflow-wrap: inherit;
+    }
+
+    /*
+     * An image with a largest width in per cent (base/elements.css) counts as no width for the
+     * column in Safari, which then ends up as much too narrow as a flag is wide, and the
+     * longest name breaks. A flag has a size of its own, so it needs no largest width.
+     */
+    .hf-flag {
+      max-inline-size: none;
+    }
+  }
+
+  /*
+   * Where a table has to fit, a name breaks anywhere when it has to: in the image of a card
+   * (the copy of CardShare), because an image can't scroll, and in the small tables of a
+   * DataTable.Group, which have no block that scrolls. Columns that wait behind the button
+   * "Toon meer" do the same (see below).
+   */
+  :is(.hf-card-share-copy, .hf-data-table-group) .hf-data-table :is(tbody th, thead th:first-child) {
+    hyphens: auto;
+    max-inline-size: none;
+    overflow-wrap: anywhere;
+  }
+
+  .hf-card-share-copy .hf-bar-table :is(tbody th, thead th:first-child) {
+    max-inline-size: none;
     overflow-wrap: anywhere;
   }
 }
@@ -370,6 +421,21 @@
       display: none;
     }
 
+    /*
+     * With columns behind the button the table fits its block, so it never scrolls: a name
+     * breaks anywhere when it has to, as in the image of a card (see the top of this file).
+     */
+    .hf-data-table-more[data-ready]:not([data-open]) .hf-data-table :is(tbody th, thead th:first-child) {
+      hyphens: auto;
+      max-inline-size: none;
+      overflow-wrap: anywhere;
+    }
+
+    .hf-data-table-more[data-ready]:not([data-open]) .hf-bar-table :is(tbody th, thead th:first-child) {
+      max-inline-size: none;
+      overflow-wrap: anywhere;
+    }
+
     /* The full stop after the legend moves to the last item that is still there. */
     .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-closed {
       display: inline;
@@ -378,38 +444,6 @@
 }
 
 @layer hf.components {
-  /*
-   * With all columns, so opened or without JavaScript, a name in the first column breaks only
-   * at a space or at a hyphen, and not as described at the top of this file. The column is at
-   * least as wide as its longest word, and a table that does not fit scrolls in its own block
-   * (see below). A word that is wider than that block still breaks: the cell is at most as wide
-   * as the block, less the space beside its text. This holds for the table of numbers and for a
-   * table with the place of a bar (bar.css), such as that of the figures of the players.
-   * Not in the image of a card (the copy of CardShare): an image can't scroll, so there the
-   * names break as described at the top of this file.
-   */
-  .hf-data-table-more:is([data-open], :not([data-ready])):not(.hf-card-share-copy *)
-    :is(.hf-data-table, .hf-bar-table)
-    :is(tbody th, thead th:first-child) {
-    hyphens: manual;
-    max-inline-size: calc(100cqi - 2 * var(--hf-space-s));
-    overflow-wrap: break-word;
-
-    /* What stands in the cell, such as the name of a player, breaks the same way. */
-    * {
-      overflow-wrap: inherit;
-    }
-
-    /*
-     * An image with a largest width in per cent (base/elements.css) counts as no width for the
-     * column in Safari, which then ends up as much too narrow as a flag is wide, and the
-     * longest name breaks. A flag has a size of its own, so it needs no largest width.
-     */
-    .hf-flag {
-      max-inline-size: none;
-    }
-  }
-
   /*
    * With large text on a narrow place, such as letters of 200% on a phone, a long word does
    * not fit beside a flag. The name of a player or a country then goes under its flag when it

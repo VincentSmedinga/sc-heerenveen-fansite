@@ -33,13 +33,8 @@
       white-space: nowrap;
     }
 
-    /*
-     * The name may wrap, also in the middle of a long word, so a long name does not make a
-     * narrow table wider than its place. Not in a DataTable.More with all its columns: there
-     * the table scrolls instead (see data-table.css).
-     */
+    /* The name may wrap; data-table.css says where it breaks. */
     tbody th {
-      overflow-wrap: anywhere;
       white-space: normal;
     }
   }
@@ -108,10 +103,18 @@
     }
   }
 
+  /* The years under the name of a top scorer, which only a narrow place shows (see below). */
+  .hf-top-scorers-folded-years {
+    display: none;
+  }
+
   /*
    * A table with the column Jaren has one column more, so on a phone the name would get a few
-   * letters. It gives up its bars at a wider place, so the name keeps its room. The same width
-   * as above is meant by the place of the table, not the screen.
+   * letters. On a narrow place the column goes and the years stand under the name, so the name
+   * has the room of a whole column; a screen reader gets the years once, because what is not
+   * shown is gone for it too (`display: none`). The bars go at the same width, so the name
+   * keeps its room. The same width as above is meant by the place of the table, not the
+   * screen.
    */
   @container hf-bar-place (inline-size < 26rem) {
     .hf-top-scorers-years .hf-bar {
@@ -120,6 +123,15 @@
 
     .hf-top-scorers-years .hf-bar-table th.hf-bar-head {
       padding-inline-end: var(--hf-space-s);
+    }
+
+    .hf-top-scorers-years .hf-top-scorers-years-column {
+      display: none;
+    }
+
+    .hf-top-scorers-years .hf-top-scorers-folded-years {
+      display: block;
+      white-space: nowrap;
     }
   }
 

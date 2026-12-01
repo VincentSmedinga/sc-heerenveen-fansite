@@ -640,8 +640,9 @@ describe('the column doelpunten per wedstrijd on the card Doelpuntenmakers', () 
     expect(html).toContain('<td class="hf-numeric">0,50</td>')
     expect(html).toContain('<td class="hf-numeric">0,25</td>')
     expect(legendsOf(html)).toEqual(['doelpunten, doelpunten per wedstrijd'])
+    // The full stop is part of the last item of the legend.
     expect(html).toContain(
-      '. Doelpunten per wedstrijd: de doelpunten gedeeld door de wedstrijden die de speler speelde, ook als invaller, volgens de selectie op Wikipedia.',
+      '<span class="hf-table-legend-stop">.</span></span></span> Doelpunten per wedstrijd: de doelpunten gedeeld door de wedstrijden die de speler speelde, ook als invaller, volgens de selectie op Wikipedia.',
     )
   })
 
