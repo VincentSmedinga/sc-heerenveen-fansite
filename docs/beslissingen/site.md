@@ -6192,6 +6192,7 @@
 - **Alternatieven:** de kaart houden en er cijfers in zetten (vier onderwerpen worden één lange kaart); een lijst van wedstrijden bij De nul gehouden (die staat op de pagina Cijfers van de wedstrijden, waar de link heen gaat).
 - **Later:** sinds 25 november 2026 staat de kaart Uitblinker bovenaan de zijkolom, is "De selectie in het kort" naar de brede kolom verhuisd en komt De nul gehouden na Minuten (zie _Spelers toont de Uitblinker van het seizoen bovenaan de zijkolom, en "In het kort" boven de selectie_, #1647).
 - **Later:** zie _Elk aantal vanaf 1.000 krijgt een punt_ (30 november 2026) in `redactie.md`: de zin schrijft nu "1.170".
+- **Later:** sinds 1 december 2026 geldt de zin met "Nog niet" alleen voor het lopende seizoen (#1821); zie _Een afgelopen seizoen zegt niet "nog"_.
 
 ## De kwaliteit van wedstrijden staat onder Wedstrijden, en elk onderwerp krijgt zijn eigen kwaliteitslijst
 
@@ -8757,6 +8758,8 @@
   De projecteigenaar wil bij weinig clubs liever een tabel dan een zin.
 - **Alternatieven:** de top 10 houden; het minimum van 10 clubs houden, zodat een club minder vaak op beide kaarten staat; ook zonder clubs een tabel tonen (een tabel zonder rijen).
 - **Later:** vervangt de top 10 uit _De kaarten Het makkelijkst en Het moeilijkst tonen een vaste top 10 in één onderdeel, `RankingCard`_ (19 november 2026) in `redactie.md`, en het minimum van 10 clubs daaruit.
+- **Later:** zie _Het minimum van Het makkelijkst en Het moeilijkst hangt af van de competitie_ (1 december 2026): 5 wedstrijden geldt alleen nog bij Alles en bij de competitie, en de zin zonder tabel noemt het aantal van de keuze.
+  De vaste top 5 blijft.
 
 ## De volledige naam, behalve op het veld en de vakjes van Fjouwer
 
@@ -9207,6 +9210,38 @@
 - **Nadeel:** het punt van 2020/21 rust op 3 wedstrijden.
 - **Alternatieven:** de lege wedstrijden meetellen in het gemiddelde (2020/21 wordt dan 625, anders dan op de pagina van het seizoen); geen punt voor zo'n seizoen, met een eigen zin.
 
+## Een afgelopen seizoen zegt niet "nog"
+
+- **Datum:** 1 december 2026
+- **Besluit:** bij een seizoen dat voorbij is zeggen twee kaarten wat er niet is, zonder "nog" (#1821).
+  - De nul gehouden, de grote kaart op Doelpunten en de kleine op Spelers: "In 1991/92 hebben we de nul niet gehouden."
+  - Toeschouwers op Rondom: "Van 1991/92 hebben we geen toeschouwersaantallen."
+    Zonder thuiswedstrijd in de gekozen competitie: "Van 2024/25 hebben we geen thuiswedstrijden."
+  - Bij het lopende seizoen blijven de zinnen met "nog".
+    Bij alle seizoenen ook, want het lopende telt daar mee.
+- **Waarom:** "nog" en "dit seizoen" zeggen dat er iets kan bijkomen, en bij een afgelopen seizoen is dat niet zo.
+- **Alternatieven:** één zin zonder "nog" voor elk seizoen (bij het lopende seizoen is "nog" juist).
+
+## Het minimum van Het makkelijkst en Het moeilijkst hangt af van de competitie
+
+- **Datum:** 1 december 2026
+- **Besluit:** op beide kaarten telt een club mee vanaf een aantal gespeelde wedstrijden dat bij de keuze van de schakelaar hoort (#1841).
+  Alles en de competitie vragen er 5, Beker 3, en Play-offs en Europa 2.
+  - **Eén plek:** het aantal per keuze staat in `topPointsMinimum` in `apps/site/src/opponents.ts`.
+    De berekening van beide kaarten, de regel onder de tabel en de zin zonder tabel gebruiken het.
+- **Waarom:** met 5 telt in Europa geen enkele club mee, en in de play-offs twee van de acht.
+  Tegen elk van die acht speelden we minstens twee keer, dus met 2 tellen ze allemaal mee.
+- **Alternatieven:** overal 5 (de kaarten blijven bij Europa leeg); overal een lager minimum (in de competitie en bij alle wedstrijden is 5 goed te halen); een aantal per Europees toernooi (de schakelaar kent die keuze niet); 3 bij Play-offs (dan tellen vier clubs mee, en staan op beide kaarten dezelfde vier).
+
+## Thuis en Uit hebben op Het makkelijkst en Het moeilijkst hetzelfde minimum als Alle
+
+- **Datum:** 1 december 2026
+- **Besluit:** bij Thuis en Uit geldt het aantal wedstrijden van de competitie, geteld over alleen de thuiswedstrijden of de uitwedstrijden (#1841).
+- **Waarom:** één regel per competitie is eenvoudig uit te leggen.
+  Een gemiddelde over één wedstrijd zegt weinig.
+- **Nadeel:** bij Europa tonen Thuis en Uit elk maar één club, die dan op beide kaarten staat.
+- **Alternatieven:** bij Europa 1 voor Thuis en Uit (37 en 36 clubs, maar vooral clubs die we daar één keer troffen); de keuze Thuis en Uit bij Europa weglaten.
+
 ## De lijst met tegenstanders krijgt de brede kolom
 
 - **Datum:** 1 december 2026
@@ -9214,6 +9249,8 @@
   De pagina van een club houdt `equal`.
 - **Waarom:** de lijst is de hoofdinhoud en heeft zeven kolommen.
   De kaarten ernaast passen ook in een smallere kolom.
+- **Nadeel:** op 832 en 900 pixels breed is de tweede kolom smaller dan 24 rem.
+  De schakelaar met vijf keuzes krijgt daar kleinere letters.
 - **Alternatieven:**
   - `narrow-side`, met een zijkolom van 16 rem.
     De woorden van de schakelaar breken dan midden in het woord af.

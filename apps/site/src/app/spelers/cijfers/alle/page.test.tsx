@@ -188,7 +188,7 @@ describe('the page with all seasons, /spelers/cijfers/alle', () => {
 
     expect(main.indexOf('id="topscorers-sinds-1990-91"')).toBeLessThan(main.indexOf('id="clubtopscorer-per-seizoen"'))
     expect(card).toContain('De clubtopscorer van 4 seizoenen')
-    expect(card).toContain('<a href="/spelers/cijfers/2005-06">2005/06</a>')
+    expect(card).toContain('<a href="/spelers/cijfers/2005-06"><span class="hf-data-table-whole">2005/06</span></a>')
     expect(card).toContain('Vijf')
     expect(card.indexOf('2005/06')).toBeLessThan(card.indexOf('2003/04'))
   })

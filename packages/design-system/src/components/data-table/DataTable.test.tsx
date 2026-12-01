@@ -691,7 +691,7 @@ describe('a footnote', () => {
       '<td class="hf-numeric">3<span aria-hidden="true">*</span><span class="hf-visually-hidden">, Eerste divisie</span></td>',
     )
     expect(html).toContain(
-      '2026/27<span aria-hidden="true">**</span><span class="hf-visually-hidden">, Nog niet voorbij</span></th>',
+      '2026/27</span><span aria-hidden="true">**</span><span class="hf-visually-hidden">, Nog niet voorbij</span></th>',
     )
   })
 
@@ -793,5 +793,61 @@ describe('a footnote in a table with text', () => {
     )
 
     expect(document.querySelector('.hf-table-footnote')).toBeNull()
+  })
+})
+
+describe('a season in a DataTable', () => {
+  /** What stays on one line in the cells of the tables on the page. */
+  const whole = () => [...document.querySelectorAll('.hf-data-table-whole')].map((part) => part.textContent)
+
+  it('stays whole in a row header, its link, its second line, the words after it and a cell', () => {
+    render(
+      <DataTable
+        caption="Seizoenen"
+        columns={['Seizoen', 'Toernooi']}
+        rows={[
+          { aside: 'na 2024/25', cells: ['Beker 2023/24'], header: '2025/26', href: '/a', secondary: 'sinds 2022/23' },
+        ]}
+      />,
+    )
+
+    expect(whole()).toEqual(['2025/26', '2024/25', '2022/23', '2023/24'])
+    expect(screen.getByRole('link', { name: '2025/26' }).firstElementChild?.className).toBe('hf-data-table-whole')
+    expect(screen.getByRole('rowheader').textContent).toBe('2025/26 na 2024/25sinds 2022/23')
+  })
+
+  it('stays whole in a table with text, also in the line of a folded column', () => {
+    render(
+      <DataTable
+        appearance="text"
+        caption="Seizoenen"
+        columns={['Seizoen', { fold: true, name: 'Vorige' }, 'Periode']}
+        rows={[{ cells: ['2024/25', '2001/02 t/m 2003/04'], header: '2025/26', secondary: 'na 1999/00' }]}
+        sortable={false}
+      />,
+    )
+
+    // The folded cell stands twice: under the name of the row and in its column.
+    expect(whole()).toEqual(['2025/26', '1999/00', '2024/25', '2024/25', '2001/02', '2003/04'])
+    expect(screen.getAllByRole('cell').at(-1)?.textContent).toBe('2001/02 t/m 2003/04')
+  })
+
+  it('stays whole when only the words around it differ, such as the season going on', () => {
+    render(<DataTable caption="Seizoenen" columns={['Seizoen']} rows={[{ cells: [], header: '2026/27 (nu)' }]} />)
+
+    expect(whole()).toEqual(['2026/27'])
+    expect(screen.getByRole('rowheader').textContent).toBe('2026/27 (nu)')
+  })
+
+  it('is only a season: other figures and longer numbers stay as they are', () => {
+    render(
+      <DataTable
+        caption="Cijfers"
+        columns={['Pad', 'Waarde']}
+        rows={[{ cells: ['12025/26'], header: '/wedstrijden/seizoen/2025-26 2025/261' }]}
+      />,
+    )
+
+    expect(whole()).toEqual([])
   })
 })

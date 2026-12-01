@@ -178,14 +178,6 @@ function SeasonsTable({
           ? ['–', '–', '–', '–']
           : [tally.won, tally.drawn, tally.lost, `${tally.goalsFor}–${tally.goalsAgainst}`]),
       ],
-      display: (
-        <>
-          <Text as="span" className="hf-data-table-whole">
-            {season}
-          </Text>
-          {season === current ? ' (nu)' : null}
-        </>
-      ),
       header: season === current ? `${season} (nu)` : season,
       href: seasonAddress(seasonThemePath, season, current),
       ...(place === undefined ? { note: 'geen stand' } : {}),
