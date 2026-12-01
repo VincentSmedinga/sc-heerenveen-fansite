@@ -52,8 +52,10 @@ export function goalsSince(matches: PublicMatch[], choice: CompetitionChoice) {
 }
 
 /**
- * The card "Meer van 2025/26" of Seizoen: for each theme with data of the season, a link to its
- * page of that season and one fact. Without such a theme there is no card.
+ * The card "Meer van 2025/26" of Seizoen: for each theme with data of the season, a link to
+ * its page of that season and one fact. The facts count every match, while cards beside it
+ * count the league and the page has no switch, so its last line says so, as that of Reeksen
+ * does. Without such a theme there is no card.
  */
 export function MoreOfSeasonCard({ matches, now, season }: { matches: PublicMatch[]; now: Date; season: string }) {
   const facts = seasonFactsOf(matches)
@@ -73,6 +75,7 @@ export function MoreOfSeasonCard({ matches, now, season }: { matches: PublicMatc
           </DescriptionList.Item>
         ))}
       </DescriptionList>
+      <Text appearance="meta">Alle wedstrijden van het seizoen</Text>
     </Card>
   )
 }

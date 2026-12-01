@@ -9076,6 +9076,7 @@
   - **Meer van …:** een beschrijvingslijst met de link als term en het feit eronder, met een lijn ertussen.
     De namen van de links zijn de namen in de balk, en ze gaan naar dezelfde pagina als de balk.
     Zonder zege noemt het feit van Resultaten geen grootste zege.
+    Onder de lijst staat "Alle wedstrijden van het seizoen", zoals bij Reeksen, omdat de kaarten in de brede kolom alleen de competitie tellen.
   - **Zonder anker:** de kop heeft een `id` om de kaart te noemen, maar geen anker en geen plek in `anchors.ts`.
 
 ## De themapagina's heten Seizoen, Resultaten, Doelpunten, Rondom, Historie en Beker en Europa

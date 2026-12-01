@@ -33,9 +33,9 @@ export const seasonThemeMetadata = (season: string): Promise<Metadata> =>
  * theme page (see ThemePage) with the season picker as its one choice, without "Alle
  * seizoenen". The key figures count the league of the season (see `seasonKeyFigures`). The
  * wide column has Verloop van het seizoen, Verloop op de ranglijst and Hoe de wedstrijden
- * verlopen, which all count the league, and the side column Reeksen, which counts every match
- * of the season; each of these cards says so on its last line. Under Reeksen is "Meer van …",
- * with a link and a fact of the season for each theme that has data of it. A season whose
+ * verlopen, which all count the league. The side column has Reeksen and, under it, "Meer van
+ * …", with a link and a fact of the season for each theme that has data of it; both count
+ * every match of the season. Each card says on its last line what it counts. A season whose
  * results are not of all clubs, or in which points were taken off, has no card Verloop op de
  * ranglijst (see `placePerRoundOf`). There is no switch between competitions, so the page
  * does not read `?competitie=`. A season that is over has its cards put the season on the

@@ -483,7 +483,8 @@ Historie en Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijd
   Een seizoen zonder aantal toeschouwers, scheidsrechter en formatie zegt dat in een zin, met een link naar alle seizoenen.
   Het lopende seizoen zonder gespeelde wedstrijd heeft de zin van `NoMatchesYet`.
 - **Seizoen** (`app/wedstrijden/seizoen`): in de brede kolom Verloop van het seizoen, Verloop op de ranglijst en Hoe de wedstrijden verlopen, met de twee tabellen van die laatste naast elkaar waar de kaart breed genoeg is (`beside` op `DataTable.More`) en daar met de rijen Wij en Zij onder Eerste doelpunt, en in de zijkolom Reeksen met daaronder "Meer van …".
-  De eerste drie tellen de competitie van het seizoen en Reeksen elke wedstrijd, en elk van die vier kaarten zegt dat op haar laatste regel.
+  De eerste drie tellen de competitie van het seizoen, en Reeksen en "Meer van …" elke wedstrijd.
+  Elke kaart zegt dat op haar laatste regel.
   De pagina leest `?competitie=` niet.
   De vier kerngetallen (`seasonKeyFigures`) zijn van de competitie: onze plek, de wedstrijden, gewonnen–gelijk–verloren en de punten.
   Ze komen uit onze rij van de stand, die ook de wedstrijden telt waarvan we de uitslag niet kennen en de punten geeft zoals ze waren: 2 voor winst tot 1995, na aftrek.

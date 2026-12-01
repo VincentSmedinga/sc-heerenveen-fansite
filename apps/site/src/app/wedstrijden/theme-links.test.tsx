@@ -328,9 +328,10 @@ describe('the card "Meer van …" of Seizoen', () => {
     expect(textOf(await around())).toContain('22.500 toeschouwers, gemiddeld thuis')
   })
 
-  it('counts every match of the season, also when the address has a choice of competition', async () => {
-    // Seizoen reads no choice: the cup defeat is in the facts.
-    expect(factsOf(await seasonTheme())[0]![2]).toBe('Thuis 1–0–1, uit 0–1–0. Grootste zege: 3–0')
+  it('says on its last line that it counts every match of the season, as Reeksen does', async () => {
+    expect(cardOf(await seasonTheme(), 'more-of-season-heading')).toMatch(
+      /<\/dl><p class="hf-meta">Alle wedstrijden van het seizoen<\/p><\/section>$/,
+    )
   })
 
   it('leaves out a theme without data of the season', async () => {
