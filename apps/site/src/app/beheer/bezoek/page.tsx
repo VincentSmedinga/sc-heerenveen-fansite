@@ -236,8 +236,8 @@ export default async function VisitPage() {
               Global Privacy Control in de eigen browser aanzetten.
             </List.Item>
             <List.Item>
-              Alle pagina’s van seizoenen en wedstrijden onder /wedstrijden tellen mee bij /wedstrijden, of bij
-              /wedstrijden/cijfers voor de cijfers.
+              Alle pagina’s van seizoenen en wedstrijden onder /wedstrijden tellen mee bij /wedstrijden. De seizoenen
+              van de cijfers tellen bij /wedstrijden/cijfers, en die van de resultaten bij /wedstrijden/resultaten.
             </List.Item>
             <List.Item>
               Kent de site het adres van een bezoeker niet, dan telt de paginaweergave wel en de bezoeker niet.
