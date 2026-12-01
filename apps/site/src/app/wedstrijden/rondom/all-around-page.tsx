@@ -61,9 +61,13 @@ export async function AllAroundPage({ searchParams }: { searchParams: Promise<Se
   const since = seasons.at(-1) ?? '1990/91'
   const attendance = attendanceRecordsOf(matches, competition)
   const referees = refereesOf(matches, competition, { top: topRefereeCount })
-  // Three points for a win in every season, and the card says so when one gave two.
+  // Three points for a win in every season, and the card says so when one gave two. Only the
+  // matches of the referees that the top compares count for that: those with enough matches.
+  const compared = new Set(
+    refereesOf(matches, competition, { top: Number.POSITIVE_INFINITY }).rows.map(({ name }) => name),
+  )
   const points = pointsOverSeasons(
-    playedMatchesOf(matches, competition).filter((match) => (match.referee?.trim() ?? '') !== ''),
+    playedMatchesOf(matches, competition).filter((match) => compared.has(match.referee?.trim() ?? '')),
   )
 
   return (

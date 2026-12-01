@@ -293,6 +293,18 @@ describe('the pages of all seasons', () => {
     }
   })
 
+  it('leaves a referee with too few matches for the top of Scheidsrechters out of it', async () => {
+    // One match of such a season, under a referee who has no other.
+    const once = { ...matchesOf('1993/94')[0]!, referee: 'Piet Eenmaal' }
+
+    vi.mocked(getAllMatches).mockResolvedValue([once, ...fiveOf('1995/96')])
+
+    const card = textOf(cardOf(await markup(AllAroundRoute(searchParams())), 'scheidsrechters'))
+
+    expect(card).toContain('Jan Voorbeeld')
+    expect(card).not.toContain('ook tot en met')
+  })
+
   it('looks at the matches of the choice only: a cup tie of such a season says nothing for the league', async () => {
     const oldCup = matchesOf('1993/94').filter((match) => match.competition === 'KNVB Beker')
 
