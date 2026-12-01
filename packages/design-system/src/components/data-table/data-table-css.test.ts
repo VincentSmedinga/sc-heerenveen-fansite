@@ -21,6 +21,27 @@ describe('data-table.css', () => {
     expect(css.slice(start, css.indexOf('}', start))).toMatch(/min-inline-size: 2em/u)
   })
 
+  it('breaks a name only between words with all columns, also without JavaScript, and never wider than the block', () => {
+    const start = css.search(
+      /\.hf-data-table-more:is\(\[data-open\], :not\(\[data-ready\]\)\)\s+:is\(\.hf-data-table, \.hf-bar-table\)\s+:is\(tbody th, thead th:first-child\) \{/u,
+    )
+
+    expect(start).not.toBe(-1)
+
+    const rule = css.slice(start, css.indexOf('}', start))
+
+    // `break-word` counts the longest word as the smallest width of the column, so the table
+    // gets wider and scrolls. `anywhere` and automatic hyphens let the column shrink first.
+    expect(rule).toMatch(/overflow-wrap: break-word;/u)
+    expect(rule).toMatch(/hyphens: manual;/u)
+    expect(rule).toMatch(/max-inline-size: calc\(100cqi - 2 \* var\(--hf-space-s\)\);/u)
+    // A name of a player in the cell sets `anywhere` itself, so it takes the cell's value.
+    expect(rule).toMatch(/\* \{\s*overflow-wrap: inherit;/u)
+    // Safari leaves the width of a flag out of the column while it has a largest width in per
+    // cent, so the longest name beside a flag would break.
+    expect(css.slice(start)).toMatch(/^[^@]*\.hf-flag \{\s*max-inline-size: none;/u)
+  })
+
   it('gives the second line of a row header secondary text in both kinds of table', () => {
     expect(css).toMatch(/\.hf-data-table \.hf-data-table-secondary \{[^}]*display: block;/u)
   })

@@ -2694,6 +2694,7 @@
 - **Nadeel:** een naam kan over twee regels staan, zodat "Van der" en "Meer" uit elkaar staan.
 - **Alternatieven:** het blok laten staan (de rij blijft rustig, maar de naam bepaalt de breedte van de kolom); een spatie die niet afbreekt in de naam zelf (dezelfde streng als het blok, maar dan in elke tabel en lijst).
 - **Later:** vervangt de regel "Het afbreken" in _Een rij van de tabel met doelpuntenmakers heeft een of meer spelers_ (4 november 2026).
+- **Later:** sinds 1 december 2026 breekt een woord van een naam in de eerste kolom van een `DataTable.More` met alle kolommen alleen als het breder is dan het vlak van de tabel; zie _Een naam in een tabel breekt alleen tussen woorden, en de tabel schuift_ (#1813).
 
 ## Een vinkje en een keuzerondje zijn 24 pixels groot
 
@@ -4397,6 +4398,8 @@
   Een lang woord als "doelpuntental" breekt op een lettergreep, want de rijkop heeft ook `hyphens: auto`.
 - **Waarom:** bij `anywhere` telt elke letter als een plek om af te breken, dus een tabel waarvan de andere kolommen niet afbreken drukte de eerste kolom samen tot één letter (de kaart "Punten", #1561).
 - **Alternatief:** de regel laten staan en alleen die ene tabel aanpassen.
+- **Later:** sinds 1 december 2026 gelden `anywhere` en de automatische koppeltekens niet in een `DataTable.More` met alle kolommen, geopend of zonder JavaScript; zie _Een naam in een tabel breekt alleen tussen woorden, en de tabel schuift_ (#1813).
+  Voor elke andere tabel blijft de regel gelden.
 
 ## De rij van PredictionList zet de punten en de voorspelling rechts
 
@@ -5354,6 +5357,8 @@
 - **Waarom:** Per competitie past met alle kolommen niet in een kaart van 208 tot 290 pixels, en ook niet op een telefoon van 320 pixels.
   De breedte van de kaarten is het besluit van #1782, dat hier eerder nodig was.
 - **Alternatieven:** de kaart die opengaat over de hele rij laten lopen (de kaart springt dan onder de knop weg); de tabel in zijn eigen vlak laten schuiven (dat vraagt #1782 pas, en #1777 vraagt dat ze past); kleinere letters.
+- **Later:** sinds 1 december 2026 schuift een geopende tabel die niet past in haar eigen vlak, zoals _Een tabel die niet past verbergt een kolom en wordt niet krapper_ al zei; zie _Een naam in een tabel breekt alleen tussen woorden, en de tabel schuift_ (#1813).
+  De lange score die na zijn streepje afbreekt en de breedte van de kaarten blijven gelden.
 
 ## Tussen twee cijferkolommen staat op elke breedte 16 pixels
 
@@ -5482,3 +5487,21 @@
   - `Button` heeft de prop `widens`, die `DataTable.More` zet.
     Dezelfde pijl staat een kwartslag gedraaid en draait bij een klik een halve slag, met dezelfde duur en curve.
     `:dir(rtl)` draait hem om.
+
+## Een naam in een tabel breekt alleen tussen woorden, en de tabel schuift
+
+- **Datum:** 1 december 2026
+- **Besluit:** de rijkop van een tabel krimpt niet verder dan zijn langste woord (#1813).
+  Past de tabel dan niet, dan schuift ze in haar eigen vlak.
+- **Waarom:** een naam met een of twee letters per regel is niet te lezen, en schuiven was al de afspraak voor een tabel die niet past.
+- **Alternatieven:** minder kolommen tonen na "Toon meer"; kleinere letters in de eerste kolom.
+- **Keuzes bij het bouwen:**
+  - Het geldt in een `DataTable.More` met alle kolommen: geopend, of zonder JavaScript.
+    Een gesloten tabel en een tabel zonder "Toon meer" breken af zoals eerst, zodat ze niet breder worden dan hun kaart.
+  - Het geldt ook voor de tabellen met `hf-bar-table` in `DataTable.More`, zoals die van Alle spelers.
+  - De rijkop en de kop van de eerste kolom hebben daar `overflow-wrap: break-word` en `hyphens: manual`, en wat erin staat neemt dat over.
+  - Een woord dat langer is dan het vlak breekt nog.
+    De tekst in de cel is daarvoor hoogstens zo breed als het vlak min de ruimte aan beide kanten (`100cqi`).
+    Een vlag ernaast telt daarin mee.
+    Een extra element om de tekst in elke rijkop was het alternatief; dan verandert de opbouw van elke tabel.
+  - Een vlag heeft daar geen `max-inline-size` in procenten, omdat Safari de kolom anders een vlag te smal maakt.
