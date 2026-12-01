@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from 'storybook/test'
+import { expect, userEvent, waitFor, within } from 'storybook/test'
 
 import preview from '#.storybook/preview'
 
@@ -72,7 +72,7 @@ const meta = preview.meta({
         component: [
           'Een tabel met getallen, als echte `table`: een lijst van dingen met elk een paar getallen. De eerste kolom heeft de rijkoppen, zoals een dag of een club, en de andere kolommen hebben getallen die recht onder elkaar staan.',
           'Het bijschrift (`caption`) zegt wat erin staat, maar alleen een schermlezer krijgt het: zet dus een kop boven de tabel, bijvoorbeeld in een kaart.',
-          'Tussen twee cijferkolommen staat overal evenveel ruimte. Past een tabel niet, dan verbergt hij een kolom achter "Toon meer" (`DataTable.More`) en wordt hij niet krapper. Past de volle tabel dan nog niet, bijvoorbeeld na die knop, zonder JavaScript of met grote tekst, dan schuift hij opzij in zijn eigen vlak, ook met het toetsenbord. De pagina schuift niet.',
+          'Tussen twee cijferkolommen staat overal evenveel ruimte. Past een tabel niet, dan verbergt hij een kolom achter "Toon meer" (`DataTable.More`) en wordt hij niet krapper. Past de volle tabel dan nog niet, bijvoorbeeld na die knop, zonder JavaScript of met grote tekst, dan schuift hij opzij in zijn eigen vlak, ook met het toetsenbord. De pagina schuift niet. Na die knop of zonder JavaScript breekt een naam in de eerste kolom alleen tussen woorden of bij een streepje, tenzij een woord breder is dan het vlak.',
           'Past een tabel met veel kolommen niet met hele woorden, geef een kolom dan uit `tableColumns`: de kop toont het pictogram, een schermlezer hoort het hele woord, en de pagina zet een legenda onder de tabel (`tableLegend`) met het pictogram en het woord. Een kolom die niet in `tableColumns` staat, kan een `abbreviation` hebben.',
           'Elke tabel sorteert op zijn kolommen: de bezoeker zoekt een uiterste, zoals de meeste toeschouwers. Een klik sorteert, een tweede klik keert om en een derde zet de tabel terug in de volgorde van de pagina. Sorteren werkt met JavaScript; zonder blijft de tabel in de volgorde van `rows`.',
           'Een tabel gaat er alleen met een reden uit, met `sortable={false}`: een ranglijst, een lijst in twee tabellen, een tabel met een totaalrij of een gaprij, of een korte reeks in een eigen volgorde. Een tabel met een rangorde (`position`), een totaalrij of een gaprij, of in een `DataTable.Group`, geeft een fout als hij niet `sortable={false}` zegt. Een kolom die geen volgorde heeft, zoals een kolom met alleen een koppeling, gaat er uit met `sortable: false`.',
@@ -571,6 +571,149 @@ export const MoreColumns = meta.story({
       {renderMore('21rem', 'meer-dicht', 'Alle tegenstanders, nog dicht')}
       {renderMore('40rem', 'meer-breed', 'Alle tegenstanders, breed')}
     </>
+  ),
+})
+
+// Names with short words, long words and a hyphen. Go Ahead Eagles and Heerenveen are the
+// measure: at most three lines, and one.
+const longNames = ['Go Ahead Eagles', 'Heerenveen', 'Sint-Voorbeeldingen', 'Nepclub ’s-Gravenvoorbeeld']
+
+// An address without a space, which is wider than the card.
+const address = 'https://voorbeeld.example/eenheellangadreszonderspatiesdatnergenspast'
+
+const longNameRows = (names: string[]): DataTableRow[] =>
+  names.map((name, index) => {
+    const { href, ...row } = club(name, [34 - index, 18, 9, 7, 1061 - index, 1004])
+
+    // Alle tegenstanders shows a club as a name with a flag and a link, and the component of a
+    // name breaks anywhere in other places.
+    return { ...row, display: <PlayerName country="NL" givenName={name} href={href} surname="" /> }
+  })
+
+/** The lines each word of a cell is on. A word ends at a space or after a hyphen. */
+const linesOfWords = (cell: Element) => {
+  const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT)
+  const words: { lines: number; word: string }[] = []
+
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    if (node.parentElement?.closest('.hf-visually-hidden') !== null) {
+      continue
+    }
+
+    for (const match of (node.textContent ?? '').matchAll(/[^\s-]+-?/gu)) {
+      const range = document.createRange()
+      range.setStart(node, match.index)
+      range.setEnd(node, match.index + match[0].length)
+      const tops = [...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.top))
+      words.push({ lines: new Set(tops).size, word: match[0] })
+    }
+  }
+
+  return words
+}
+
+export const MoreColumnsLongNames = meta.story({
+  name: 'Een geopende tabel met lange namen',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Met alle kolommen, geopend of zonder JavaScript, breekt een naam in de eerste kolom alleen tussen woorden of bij een streepje. Past de tabel dan niet, dan schuift hij opzij in zijn eigen vlak. Alleen een woord dat langer is dan de kaart, zoals een adres, breekt nog middenin. Met grote letters op een smalle plek staat een naam die niet naast zijn vlag past eronder, zodat het woord de hele breedte krijgt.',
+      },
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    for (const button of canvas.getAllByRole('button', { name: /^Toon meer/ })) {
+      await userEvent.click(button)
+    }
+
+    await document.fonts.ready
+
+    const [names, wide] = [...canvasElement.querySelectorAll<HTMLElement>('.hf-table-scroll')] as [
+      HTMLElement,
+      HTMLElement,
+    ]
+
+    // Every word stays whole, and the table is wider than the card: its own block scrolls.
+    for (const header of within(names).getAllByRole('rowheader')) {
+      await expect(linesOfWords(header).filter(({ lines }) => lines > 1)).toEqual([])
+    }
+
+    await expect(names.scrollWidth).toBeGreaterThan(names.clientWidth)
+    await waitFor(() => expect(names).toHaveAccessibleName('De tegenstanders van sc Heerenveen'))
+    await expect(names).toHaveAttribute('tabindex', '0')
+
+    // The address does not fit the card, so it breaks, and its cell stays within the card.
+    const long = within(wide).getByRole('rowheader')
+    await expect(long.getBoundingClientRect().width).toBeLessThanOrEqual(wide.clientWidth)
+    await expect(linesOfWords(long)[0]?.lines).toBeGreaterThan(1)
+
+    // The page does not scroll sideways.
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
+
+    // The image of a card is a copy of it (CardShare), which keeps `data-open`. There a name
+    // wraps as in a closed table, because an image can't scroll to the last column.
+    const card = names.closest('.hf-card')!
+    const copy = card.cloneNode(true) as HTMLElement
+    copy.classList.add('hf-card-share-copy')
+    card.after(copy)
+
+    try {
+      await expect(copy.querySelector('tbody th')).toHaveStyle({ overflowWrap: 'anywhere' })
+    } finally {
+      copy.remove()
+    }
+
+    // With normal letters the flag stays beside the name.
+    const club = within(names).getByRole('rowheader', { name: /Heerenveen/ })
+    const flag = () => club.querySelector('.hf-flag')!.getBoundingClientRect()
+    const name = () => club.querySelector('.hf-player-name-text')!.getBoundingClientRect()
+    await expect(name().left).toBeGreaterThanOrEqual(flag().right)
+
+    // With letters of 200% in a card of 300 pixels, Heerenveen does not fit beside its flag. It
+    // goes under the flag and stays whole.
+    const frame = canvasElement.querySelector<HTMLElement>('[data-frame]')!
+    const normalWidth = frame.style.maxInlineSize
+    frame.style.maxInlineSize = '300px'
+    document.documentElement.style.fontSize = '200%'
+
+    try {
+      await waitFor(() => expect(name().left).toBeLessThan(flag().right))
+      await expect(linesOfWords(club).filter(({ lines }) => lines > 1)).toEqual([])
+    } finally {
+      document.documentElement.style.fontSize = ''
+      frame.style.maxInlineSize = normalWidth
+    }
+  },
+  render: () => (
+    <div data-frame="" style={{ maxInlineSize: '20rem' }}>
+      <Card aria-labelledby="meer-lange-namen">
+        <Heading id="meer-lange-namen" level={2}>
+          Alle tegenstanders
+        </Heading>
+        <DataTable.More about="kolommen van Alle tegenstanders">
+          <DataTable
+            caption="De tegenstanders van sc Heerenveen"
+            columns={moreColumns}
+            legend={moreLegend}
+            rows={longNameRows(longNames)}
+          />
+        </DataTable.More>
+      </Card>
+      <Card aria-labelledby="meer-lang-adres">
+        <Heading id="meer-lang-adres" level={2}>
+          Een adres zonder spaties
+        </Heading>
+        <DataTable.More about="kolommen van Een adres zonder spaties">
+          <DataTable
+            caption="Een tegenstander met een adres als naam"
+            columns={moreColumns}
+            legend={moreLegend}
+            rows={longNameRows([address])}
+          />
+        </DataTable.More>
+      </Card>
+    </div>
   ),
 })
 
