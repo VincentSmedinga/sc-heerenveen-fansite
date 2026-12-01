@@ -199,6 +199,36 @@ describe('the page /wedstrijden/rondom/alle', () => {
     )
   })
 
+  it.each([
+    {
+      counts: 'de enige wedstrijd in 2020/21',
+      crowdless: [homeIn('2020/21', [0])],
+      place: 'the only one named',
+    },
+    {
+      counts: 'de enige wedstrijd in 2020/21 en 2 van de 3 wedstrijden in 2021/22',
+      crowdless: [homeIn('2020/21', [0]), homeIn('2021/22', [0, 0, 4000])],
+      place: 'the first',
+    },
+    {
+      counts: '2 van de 3 wedstrijden in 2019/20, de enige wedstrijd in 2020/21 en 2 van de 2 in 2021/22',
+      crowdless: [homeIn('2019/20', [0, 0, 4000]), homeIn('2020/21', [0]), homeIn('2021/22', [0, 0])],
+      place: 'a middle one',
+    },
+    {
+      counts: '2 van de 3 wedstrijden in 2020/21 en de enige wedstrijd in 2021/22',
+      crowdless: [homeIn('2020/21', [0, 0, 4000]), homeIn('2021/22', [0])],
+      place: 'the last',
+    },
+  ])('names the only home match of a season, when that season is $place', async ({ counts, crowdless }) => {
+    // A season with a number, or there is no chart and no sentence.
+    vi.mocked(getAllMatches).mockResolvedValue([...crowdless.flat(), ...homeIn('2022/23', [20_000])])
+
+    expect(textOf(cardOf(await render(), 'toeschouwers'))).toContain(
+      `thuis zonder publiek: ${counts}. In het gemiddelde`,
+    )
+  })
+
   it('does not blame the coronavirus for a match without an audience in another season', async () => {
     vi.mocked(getAllMatches).mockResolvedValue([...homeIn('1995/96', [20_000, 0]), ...homeIn('2020/21', [0, 4000])])
 

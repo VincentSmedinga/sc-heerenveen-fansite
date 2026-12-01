@@ -301,10 +301,16 @@ function crowdlessSentencesOf(rows: readonly { crowdless: number; played: number
     return ''
   }
 
-  // Only the first season says what is counted: "17 van de 20 wedstrijden in 2020/21 en 7 van
-  // de 20 in 2021/22".
+  // A season with one home match names that match: "de enige wedstrijd in 2020/21". Of the
+  // other seasons only the first says what is counted: "17 van de 20 wedstrijden in 2020/21
+  // en 7 van de 20 in 2021/22".
+  const firstCounted = seasons.findIndex(({ played }) => played > 1)
   const counts = seasons.map(({ crowdless, played, season }, index) => {
-    const noun = index > 0 ? '' : played === 1 ? ' wedstrijd' : ' wedstrijden'
+    if (played === 1) {
+      return `de enige wedstrijd in ${season}`
+    }
+
+    const noun = index === firstCounted ? ' wedstrijden' : ''
 
     return `${crowdless} van de ${played}${noun} in ${season}`
   })
