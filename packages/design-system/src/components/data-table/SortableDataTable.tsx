@@ -181,7 +181,7 @@ export const SortableDataTable = ({
     <TableContainer fold={text && needsFoldContainer(columns as readonly DataTableTextColumn[])} label={blockLabel}>
       {table}
       {scripted && (
-        <div className="hf-visually-hidden" role="status">
+        <div className="hf-data-table-status hf-visually-hidden" role="status">
           {announcement}
         </div>
       )}

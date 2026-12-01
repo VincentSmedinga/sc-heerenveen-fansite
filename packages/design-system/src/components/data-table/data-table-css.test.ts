@@ -164,8 +164,13 @@ describe('data-table.css', () => {
     expect(rule).not.toContain('nowrap')
   })
 
-  it('scrolls a table that does not fit in its own block, which keeps hidden words inside it', () => {
-    expect(css).toMatch(/\.hf-table-scroll \{\s*overflow-x: auto;\s*position: relative;\s*\}/u)
+  it('scrolls a table that does not fit sideways in its own block, which keeps hidden words inside it', () => {
+    // Never up or down (`hidden`): the swipe of a finger belongs to the page.
+    expect(css).toMatch(/\.hf-table-scroll \{\s*overflow: auto hidden;\s*position: relative;\s*\}/u)
+  })
+
+  it('keeps the line for screen readers after a sort inside the block, so nothing sticks out below', () => {
+    expect(css).toMatch(/\.hf-table-scroll > \.hf-data-table-status \{\s*inset-block-start: 0;\s*\}/u)
   })
 
   it('shows the full stop after the legend behind the last item that is left, while the others are hidden', () => {
