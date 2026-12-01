@@ -47,6 +47,21 @@ export const loadAllSeasons = cache(async (path: string) => {
 })
 
 /**
+ * Every match of every season, for the line under the key figures of a page of a season (see
+ * `sinceLine`). It is no more than a line: when the matches can't be read, the page is shown
+ * without it and the error is logged.
+ */
+export async function readAllMatches(path: string) {
+  try {
+    return await getAllMatches()
+  } catch (error) {
+    console.error(`Could not read the matches of all seasons for ${path}: ${reasonOf(error)}`)
+
+    return []
+  }
+}
+
+/**
  * Every played match as the search of matches has it, for the links under the figures. They are
  * no more than links: when the matches can't be read, the page is shown without them and the
  * error is logged.

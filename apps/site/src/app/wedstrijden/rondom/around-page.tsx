@@ -16,7 +16,8 @@ import { aroundPath, loadSeasonPage, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress, seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { aroundKeyFigures } from '#src/statistics-key-figures'
-import { themeSeasonMetadata } from '#src/theme-data'
+import { readAllMatches, themeSeasonMetadata } from '#src/theme-data'
+import { aroundSince, sinceLine } from '#src/ThemeLinks'
 import { NoMatchesYet, ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePage'
 
 /** The title, description and canonical address of Rondom of a season. */
@@ -31,14 +32,15 @@ export const aroundMetadata = (season: string): Promise<Metadata> =>
 
 /**
  * Rondom of a season: `/wedstrijden/rondom` for the current season and
- * `/wedstrijden/rondom/2025-26` for another, which is what the two routes render. It is a theme
- * page (see ThemePage) with two columns of the same width: the choices are the season and the
- * competition, the key figures are the crowds and the number of referees, the first column has
- * Toeschouwers and the second Scheidsrechters and Formaties. The figures and the cards count
- * all the matches, or those of one choice of competition; a choice without a match in the
- * season counts them all. A card without data is left out or says so, and
- * without a card for it there is no second column. A season that is over has its cards put the
- * season on the image.
+ * `/wedstrijden/rondom/2025-26` for another, which is what the two routes render. It is a
+ * theme page (see ThemePage) with two columns of the same width: the choices are the season
+ * and the competition, the key figures are the crowds and the number of referees, the first
+ * column has Toeschouwers and the second Scheidsrechters and Formaties. The line under the
+ * key figures has the average crowd of all seasons and links to them (see `sinceLine`). The
+ * figures and the cards count all the matches, or those of one choice of competition; a
+ * choice without a match in the season counts them all. A card without data is left out or
+ * says so, and without a card for it there is no second column. A season that is over has its
+ * cards put the season on the image.
  *
  * The current season without a played match has the sentence of every theme page. A season
  * without a number of visitors, a referee or a formation has a sentence of its own, with the
@@ -113,6 +115,7 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
     )
   }
 
+  const allMatches = await readAllMatches(aroundPath)
   const attendance = attendanceOf(data.matches, competition)
   const referees = refereesOf(data.matches, competition)
   const formations = formationsOf(data.matches, seasonFormations, competition)
@@ -134,6 +137,12 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
         competition,
         data.matches.map((match) => match.competition),
       )}
+      line={sinceLine({
+        competition,
+        fact: aroundSince(allMatches, competition),
+        path: aroundPath,
+        since: seasons.at(-1) ?? season,
+      })}
       main={{
         cards: (
           <AttendanceCard competition={competition} matches={data.matches} season={current ? undefined : season} />

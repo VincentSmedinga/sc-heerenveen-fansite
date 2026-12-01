@@ -28,10 +28,12 @@ type ThemePageProps = (
       columns?: 'equal' | 'side'
       /** The credit of the sources, across the page, under the cards. */
       credit?: ReactNode
-      /** The key figures of the page. None means no row. */
+      /** The key figures of the page. None means no row, unless there is a `line`. */
       figures?: readonly KeyFigure[]
       /** A card across the page, above the columns. */
       full?: ReactNode
+      /** A line of text under the key figures, such as `sinceLine` of ThemeLinks.tsx. */
+      line?: ReactNode
       /** The first column, the wide one with `side`. */
       main: ThemeColumn
       notice?: never
@@ -43,6 +45,7 @@ type ThemePageProps = (
       credit?: never
       figures?: never
       full?: never
+      line?: never
       main?: never
       /** What stands in place of the figures and the cards, such as `NoMatchesYet`. */
       notice: ReactNode
@@ -157,16 +160,19 @@ export function ThemeNotice({
 }
 
 /**
- * The layout of a theme page. The source order is the order on a phone, in one column, and the
- * order of the keyboard: the heading, the choices, the key figures, the card across the page,
- * the first column, the second column and the credit. On a wide screen the choices stand beside
- * the heading and the two columns beside each other. Each card is a heading of level 2.
+ * The layout of a theme page. The source order is the order on a phone, in one column, and
+ * the order of the keyboard: the heading, the choices, the key figures with the line under
+ * them, the card across the page, the first column, the second column and the credit. On a
+ * wide screen the choices stand beside the heading and the two columns beside each other.
+ * Each card is a heading of level 2.
  */
 export function ThemePage({ choices, theme, ...content }: ThemePageProps) {
   const figures = content.figures ?? []
+  // The key figures and the line under them share a cell, so the line stays close to them.
+  const hasFigures = figures.length > 0 || content.line !== undefined
   const rows = [
     ...(content.notice === undefined ? [] : ['notice']),
-    ...(figures.length === 0 ? [] : ['figures']),
+    ...(hasFigures ? ['figures'] : []),
     ...(content.full === undefined ? [] : ['full']),
   ]
   const columns = content.main === undefined ? [] : ['main', ...(content.side === undefined ? [] : ['side'])]
@@ -190,11 +196,12 @@ export function ThemePage({ choices, theme, ...content }: ThemePageProps) {
       </Page.Cell>
       {choices === undefined ? null : <Page.Toolbar>{choices}</Page.Toolbar>}
       {content.notice === undefined ? null : <Page.Cell area="notice">{content.notice}</Page.Cell>}
-      {figures.length === 0 ? null : (
+      {hasFigures ? (
         <Page.Cell area="figures">
-          <KeyFigures across aria-label="Kerngetallen" figures={figures} />
+          {figures.length === 0 ? null : <KeyFigures across aria-label="Kerngetallen" figures={figures} />}
+          {content.line}
         </Page.Cell>
-      )}
+      ) : null}
       {content.full === undefined ? null : <Page.Cell area="full">{content.full}</Page.Cell>}
       {content.main === undefined ? null : (
         <Page.Section area="main" aria-label={content.main.label}>

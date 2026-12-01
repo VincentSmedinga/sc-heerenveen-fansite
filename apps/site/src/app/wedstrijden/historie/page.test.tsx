@@ -100,7 +100,7 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/historie', () => {
-  it('has the theme as its only h1, then the chart, the seasons and the head coaches as h2', async () => {
+  it('has the theme as its only h1, then the chart, the seasons, the head coaches and Records as h2', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual([
@@ -108,6 +108,7 @@ describe('the page /wedstrijden/historie', () => {
       '2 seizoen-voor-seizoen',
       '2 de-seizoenen',
       '2 resultaten-per-hoofdtrainer',
+      '2 records-link-heading',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Historie</h1>')
     expect(html).not.toContain('Op deze pagina')
@@ -118,7 +119,7 @@ describe('the page /wedstrijden/historie', () => {
     const html = await render()
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
-    expect(sections.map(([, label]) => label)).toEqual(['De seizoenen op een rij', 'De hoofdtrainers'])
+    expect(sections.map(([, label]) => label)).toEqual(['De seizoenen op een rij', 'De hoofdtrainers en de records'])
     // The chart comes before both columns, in a cell of its own over the width of the page.
     expect(html.indexOf('id="seizoen-voor-seizoen"')).toBeLessThan(sections[0]!.index)
     expect(html).toContain(
@@ -199,7 +200,9 @@ describe('the page /wedstrijden/historie', () => {
   it('has every card on the white surface', async () => {
     const html = await render()
 
-    for (const id of ['seizoen-voor-seizoen', 'de-seizoenen', 'resultaten-per-hoofdtrainer']) {
+    const cards = ['seizoen-voor-seizoen', 'de-seizoenen', 'resultaten-per-hoofdtrainer', 'records-link-heading']
+
+    for (const id of cards) {
       expect(html, id).toContain(`<section class="hf-card" aria-labelledby="${id}">`)
     }
   })
@@ -233,6 +236,9 @@ describe('the page /wedstrijden/historie', () => {
 
     expect(html).not.toContain('resultaten-per-hoofdtrainer')
     expect(html).not.toContain('De hoofdtrainers')
+    // The second column then has the card Records alone.
+    expect(html).toContain('aria-label="De records"')
+    expect(html).toContain('id="records-link-heading"')
     expect(html).toContain('id="de-seizoenen"')
     expect(error).toHaveBeenCalledWith('Could not read the results per head coach for /wedstrijden/historie: down')
   })

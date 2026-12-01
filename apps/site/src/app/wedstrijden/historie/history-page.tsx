@@ -17,6 +17,7 @@ import { seasonTalliesOf } from '#src/seasonTally'
 import { ServerError } from '#src/ServerError'
 import { historyKeyFigures } from '#src/statistics-key-figures'
 import { loadAllSeasons, themeAllSeasonsMetadata } from '#src/theme-data'
+import { RecordsLinkCard } from '#src/ThemeLinks'
 import { ThemeNotice, ThemePage } from '#src/ThemePage'
 
 /** The title, description and canonical address of Historie. */
@@ -27,7 +28,8 @@ export const historyMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(
  * page (see ThemePage) of all seasons, with the switch between the competitions as its one
  * choice and no season picker. The chart of our place, the card Seizoen voor seizoen, is
  * across the page; under it are two columns as wide as each other, with the table De seizoenen
- * on the left and Resultaten per hoofdtrainer on the right. Everything follows the choice,
+ * on the left and on the right Resultaten per hoofdtrainer with under it the card with the
+ * link "Records". Everything follows the choice,
  * except our place, which is that in the league of the season. A value of `?competitie=` that
  * is not known, or given twice, is the page "niet gevonden". Without a played match there is a
  * sentence in place of the figures and the cards.
@@ -87,7 +89,15 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
         ),
         label: 'De seizoenen op een rij',
       }}
-      side={coachResults === undefined ? undefined : { cards: coachResults, label: 'De hoofdtrainers' }}
+      side={{
+        cards: (
+          <>
+            {coachResults}
+            <RecordsLinkCard competition={competition} />
+          </>
+        ),
+        label: coachResults === undefined ? 'De records' : 'De hoofdtrainers en de records',
+      }}
       theme="Historie"
     />
   )

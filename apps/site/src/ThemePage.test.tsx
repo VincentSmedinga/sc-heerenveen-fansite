@@ -44,6 +44,17 @@ describe('ThemePage', () => {
     expect(places).not.toContain(-1)
   })
 
+  it('puts a line under the key figures in their cell, which is there for the line alone too', () => {
+    const main = column('Breed', 'breed')
+    const both = render(<ThemePage figures={figures} line={<p>regel</p>} main={main} theme="Thema" />)
+    const alone = render(<ThemePage line={<p>regel</p>} main={main} theme="Thema" />)
+
+    expect(both).toMatch(/style="grid-area:figures"><ul aria-label="Kerngetallen".*?<\/ul><p>regel<\/p><\/div>/s)
+    expect(areasOf(alone, 'narrow')).toEqual(['head', 'figures', 'main'])
+    expect(alone).toContain('style="grid-area:figures"><p>regel</p></div>')
+    expect(alone).not.toContain('Kerngetallen')
+  })
+
   it('has a card across the page above two equal columns, and no choices for a page without them', () => {
     const html = render(
       <ThemePage

@@ -15,6 +15,7 @@ import { allSeasonsAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { goalsKeyFigures } from '#src/statistics-key-figures'
 import { loadAllSeasons, readSearchableMatches, themeAllSeasonsMetadata } from '#src/theme-data'
+import { ScorersLinkCard } from '#src/ThemeLinks'
 import { ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePage'
 
 /** The address of Doelpunten of all seasons, `/wedstrijden/doelpunten/alle`. */
@@ -89,9 +90,10 @@ export async function AllGoalsPage({ searchParams }: { searchParams: Promise<Sea
               since={since}
             />
             <PenaltiesCard {...matchPenaltiesOf(matches, competition)} />
+            <ScorersLinkCard competition={competition} since={since} />
           </>
         ),
-        label: 'De nul en de strafschoppen',
+        label: 'De nul, de strafschoppen en de doelpuntenmakers',
       }}
       theme="Doelpunten"
     />

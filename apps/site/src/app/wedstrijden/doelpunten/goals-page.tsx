@@ -14,7 +14,8 @@ import { goalsPath, loadSeasonPage, type SearchParams } from '#src/season-page'
 import { seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { goalsKeyFigures } from '#src/statistics-key-figures'
-import { readSearchableMatches, themeSeasonMetadata } from '#src/theme-data'
+import { readAllMatches, readSearchableMatches, themeSeasonMetadata } from '#src/theme-data'
+import { goalsSince, ScorersLinkCard, sinceLine } from '#src/ThemeLinks'
 import { NoMatchesYet, ThemeChoices, ThemePage } from '#src/ThemePage'
 
 /** The title, description and canonical address of Doelpunten of a season. */
@@ -32,10 +33,11 @@ export const goalsMetadata = (season: string): Promise<Metadata> =>
  * `/wedstrijden/doelpunten/2025-26` for another, which is what the two routes render. It is a
  * theme page (see ThemePage): the choices are the season and the competition, the key figures
  * count the goals, the wide column has Doelpunten per kwartier and the side column De nul
- * gehouden and Strafschoppen. The figures and the cards count all the matches, or those of one
- * choice of competition; a choice without a match in the season counts them all. The list of De
- * nul gehouden grows with `?nul=`, on this address. A season that is over has its cards put the
- * season on the image.
+ * gehouden, Strafschoppen and the card with the link "Wie scoorden?". The line under the key
+ * figures counts all seasons and links to them (see `sinceLine`). The figures and the cards
+ * count all the matches, or those of one choice of competition; a choice without a match in
+ * the season counts them all. The list of De nul gehouden grows with `?nul=`, on this
+ * address. A season that is over has its cards put the season on the image.
  *
  * A season without a played match has a sentence in place of the figures and the cards. A
  * season that we have no matches of and a value of `?competitie=` that is not known, or given
@@ -82,7 +84,8 @@ export async function GoalsPage({ searchParams, season }: { searchParams: Promis
   const competition = choiceFor(data.matches, chosen)
   // The cards of a season that is over say which one on their image.
   const imageSeason = season === seasonOf(now) ? undefined : season
-  const search = cijfersSearchOf(await readSearchableMatches(goalsPath), { competition, season })
+  const [searchable, allMatches] = await Promise.all([readSearchableMatches(goalsPath), readAllMatches(goalsPath)])
+  const search = cijfersSearchOf(searchable, { competition, season })
 
   return (
     <ThemePage
@@ -104,6 +107,12 @@ export async function GoalsPage({ searchParams, season }: { searchParams: Promis
         competition,
         data.matches.map((match) => match.competition),
       )}
+      line={sinceLine({
+        competition,
+        fact: goalsSince(allMatches, competition),
+        path: goalsPath,
+        since: seasons.at(-1) ?? season,
+      })}
       main={{
         cards: (
           <GoalsPerQuarterCard
@@ -129,9 +138,10 @@ export async function GoalsPage({ searchParams, season }: { searchParams: Promis
               season={imageSeason}
             />
             <PenaltiesCard {...matchPenaltiesOf(data.matches, competition)} />
+            <ScorersLinkCard competition={competition} now={now} season={season} />
           </>
         ),
-        label: 'De nul en de strafschoppen',
+        label: 'De nul, de strafschoppen en de doelpuntenmakers',
       }}
       theme="Doelpunten"
     />

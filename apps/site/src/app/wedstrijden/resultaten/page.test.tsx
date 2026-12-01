@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getSearchWorld } from '#src/match-search-data'
-import { getMatchData, getMatchSeasons } from '#src/matches'
+import { getAllMatches, getMatchData, getMatchSeasons } from '#src/matches'
 import { matchData } from '#src/test-matches'
 import { withoutIcons } from '#src/without-icons'
 
@@ -13,6 +13,7 @@ import CurrentResultsPage, { generateMetadata } from './page'
 // Only the queries are replaced: the page and its counting are the real ones.
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  getAllMatches: vi.fn(),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
 }))
@@ -33,6 +34,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
+  vi.mocked(getAllMatches).mockResolvedValue([])
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue({ ...matchData, season: '2026/27' })
   vi.mocked(getMatchSeasons).mockReset()
@@ -47,7 +49,7 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/resultaten', () => {
-  it('shows the current season, with the three cards and the season chosen', async () => {
+  it('shows the current season, with the four cards and the season chosen', async () => {
     const html = await render()
 
     expect(getMatchData).toHaveBeenCalledExactlyOnceWith('2026/27')
@@ -55,6 +57,7 @@ describe('the page /wedstrijden/resultaten', () => {
       'uitslagen-geteld',
       'thuis-en-uit',
       'records',
+      'opponents-link-heading',
     ])
     expect(html).toMatch(/<option value="2026-27" selected="">/)
     expect(html).toContain('aria-label="Kerngetallen"')

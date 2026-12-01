@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getSearchWorld } from '#src/match-search-data'
-import { getMatchData, getMatchSeasons } from '#src/matches'
+import { getAllMatches, getMatchData, getMatchSeasons } from '#src/matches'
 import { matchData } from '#src/test-matches'
 import { earlierResults } from '#src/test-results'
 import { withoutIcons } from '#src/without-icons'
@@ -12,6 +12,7 @@ import SeasonResultsPage, { generateMetadata } from './page'
 // Only the queries are replaced: the page and its counting are the real ones.
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  getAllMatches: vi.fn(),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
 }))
@@ -56,6 +57,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
+  vi.mocked(getAllMatches).mockResolvedValue([])
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue(earlier)
   vi.mocked(getMatchSeasons).mockReset()
@@ -71,10 +73,16 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/resultaten/2025-26', () => {
-  it('has the theme as its only h1, then the three cards as h2, in the order of a phone, and no groups', async () => {
+  it('has the theme as its only h1, then the four cards as h2, in the order of a phone, and no groups', async () => {
     const html = await render()
 
-    expect(headingsOf(html)).toEqual(['1 ', '2 uitslagen-geteld', '2 thuis-en-uit', '2 records'])
+    expect(headingsOf(html)).toEqual([
+      '1 ',
+      '2 uitslagen-geteld',
+      '2 thuis-en-uit',
+      '2 records',
+      '2 opponents-link-heading',
+    ])
     expect(html).toContain('<h1 class="hf-heading-1">Resultaten</h1>')
     expect(html).not.toContain('hf-card-group')
     expect(html).not.toContain('Op deze pagina')
@@ -84,7 +92,7 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
     const html = await render()
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
-    expect(sections.map(([, label]) => label)).toEqual(['De uitslagen', 'Thuis en uit, en de records'])
+    expect(sections.map(([, label]) => label)).toEqual(['De uitslagen', 'Thuis en uit, de records en de tegenstanders'])
     expect(html.indexOf('id="uitslagen-geteld"')).toBeLessThan(sections[1]!.index)
     expect(html.indexOf('id="thuis-en-uit"')).toBeGreaterThan(sections[1]!.index)
     // The choices and the key figures come before the cards, for the eye and for the keyboard.

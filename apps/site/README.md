@@ -459,7 +459,7 @@ Resultaten, Doelpunten en Rondom staan op `/wedstrijden/<thema>` (het lopende se
 Seizoen staat op `/wedstrijden/seizoen` en `/wedstrijden/seizoen/<seizoen>`, zonder `/alle`.
 Historie en Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijden/historie` en `/wedstrijden/beker-en-europa`.
 
-- **De opbouw** staat in `ThemePage` (`src/ThemePage.tsx`), en elke themapagina gebruikt haar: het thema als enige kop van niveau 1, de keuzes ernaast, de kerngetallen, desgewenst een kaart over de hele breedte (`full`), twee kolommen en de bronvermelding.
+- **De opbouw** staat in `ThemePage` (`src/ThemePage.tsx`), en elke themapagina gebruikt haar: het thema als enige kop van niveau 1, de keuzes ernaast, de kerngetallen met desgewenst een regel eronder (`line`), desgewenst een kaart over de hele breedte (`full`), twee kolommen en de bronvermelding.
   `columns="side"` geeft een brede en een smalle kolom, `columns="equal"` twee even brede.
   Elke kolom is een sectie met een naam, en elke kaart een kop van niveau 2.
   Een pagina zonder keuzes geeft geen `choices`.
@@ -471,10 +471,10 @@ Historie en Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijd
   `NoMatchesYet` is die zin voor een seizoen zonder gespeelde wedstrijd, met de weg naar het vorige seizoen en, behalve op Seizoen (`allSeasons={false}`), naar alle seizoenen, en `ThemeNotice` voor een eigen zin.
 - **De gegevens:** `loadSeasonPage` voor een seizoen, en `loadAllSeasons`, `readSearchableMatches` en de titel en beschrijving uit `src/theme-data.ts`.
   Het lopende seizoen is nooit "niet gevonden".
-- **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld, met de ring naast de tabellen waar de kaart breed genoeg is (`DonutChart.WithTables`), en in de zijkolom Thuis en uit en Records.
+- **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld, met de ring naast de tabellen waar de kaart breed genoeg is (`DonutChart.WithTables`), en in de zijkolom Thuis en uit, Records en de kaart "Tegen wie?".
   De punten per wedstrijd zijn 3 voor winst en 1 voor gelijk in elke wedstrijd van de keuze, zoals bij Resultaten per hoofdtrainer.
   Records van een seizoen (`ExtremesCard`) toont de grootste overwinning en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
-- **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier, met de twee ringen naast de tabel waar de kaart breed genoeg is (`DonutChart.WithTables` met `DonutChart.Table`), en in de zijkolom De nul gehouden en Strafschoppen.
+- **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier, met de twee ringen naast de tabel waar de kaart breed genoeg is (`DonutChart.WithTables` met `DonutChart.Table`), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
   "Laad 5 meer" van De nul gehouden laadt het adres van de pagina opnieuw, met `?nul=`.
 - **Rondom** (`app/wedstrijden/rondom`): twee even brede kolommen met links Toeschouwers en rechts Scheidsrechters en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het gemiddelde thuis, de drukste thuiswedstrijd en het aantal scheidsrechters.
   Een kerngetal zonder gegevens ontbreekt.
@@ -482,13 +482,14 @@ Historie en Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijd
   Zonder kaart voor de tweede kolom heeft de pagina er geen.
   Een seizoen zonder aantal toeschouwers, scheidsrechter en formatie zegt dat in een zin, met een link naar alle seizoenen.
   Het lopende seizoen zonder gespeelde wedstrijd heeft de zin van `NoMatchesYet`.
-- **Seizoen** (`app/wedstrijden/seizoen`): in de brede kolom Verloop van het seizoen, Verloop op de ranglijst en Hoe de wedstrijden verlopen, met de twee tabellen van die laatste naast elkaar waar de kaart breed genoeg is (`beside` op `DataTable.More`) en daar met de rijen Wij en Zij onder Eerste doelpunt, en in de zijkolom Reeksen.
-  De eerste drie tellen de competitie van het seizoen en Reeksen elke wedstrijd, en elke kaart zegt dat op haar laatste regel.
+- **Seizoen** (`app/wedstrijden/seizoen`): in de brede kolom Verloop van het seizoen, Verloop op de ranglijst en Hoe de wedstrijden verlopen, met de twee tabellen van die laatste naast elkaar waar de kaart breed genoeg is (`beside` op `DataTable.More`) en daar met de rijen Wij en Zij onder Eerste doelpunt, en in de zijkolom Reeksen met daaronder "Meer van …".
+  De eerste drie tellen de competitie van het seizoen en Reeksen elke wedstrijd, en elk van die vier kaarten zegt dat op haar laatste regel.
   De pagina leest `?competitie=` niet.
   De vier kerngetallen (`seasonKeyFigures`) zijn van de competitie: onze plek, de wedstrijden, gewonnen–gelijk–verloren en de punten.
   Ze komen uit onze rij van de stand, die ook de wedstrijden telt waarvan we de uitslag niet kennen en de punten geeft zoals ze waren: 2 voor winst tot 1995, na aftrek.
   Zonder rij met een gespeelde wedstrijd tellen ze de uitslagen, met 3 punten voor winst en zonder plek.
-- **Historie** (`app/wedstrijden/historie`): de kaart Seizoen voor seizoen met de grafiek van onze plek over de hele breedte (`PlaceBySeasonCard`), en daaronder twee even brede kolommen met links De seizoenen (`SeasonsCard`) en rechts Resultaten per hoofdtrainer.
+- **Historie** (`app/wedstrijden/historie`): de kaart Seizoen voor seizoen met de grafiek van onze plek over de hele breedte (`PlaceBySeasonCard`), en daaronder twee even brede kolommen met links De seizoenen (`SeasonsCard`) en rechts Resultaten per hoofdtrainer met daaronder de kaart "Records".
+  Zonder cijfers van een hoofdtrainer staat de kaart "Records" daar alleen.
   Alles volgt de schakelaar, behalve onze plek, die van de competitie van het seizoen blijft.
   Elk seizoen in De seizoenen linkt naar zijn pagina Seizoen.
   Onder de grafiek staan wat ze toont, waar de cijfers staan, de afgetrokken punten en de seizoenen in de Eerste divisie; onder de tabel de link, wat de cijfers tellen en welke competitiewedstrijden ontbreken.
@@ -511,6 +512,23 @@ Historie en Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijd
   De vier kerngetallen (`cupEuropeKeyFigures`) zijn de wedstrijden in de KNVB Beker, hoe vaak we die wonnen, de wedstrijden in Europa en het aantal landen van onze Europese tegenstanders.
   Gewonnen telt de gewonnen finales die we kennen (`cupFinalsWonOf` in `src/cup-outcome.ts`): een oude wedstrijd zonder naam van de ronde telt niet.
   Zonder wedstrijd in de beker of in Europa ontbreken die kerngetallen, en zonder Europese wedstrijd heeft de pagina geen tweede kolom.
+
+### De regel en de kaarten met een link
+
+De themapagina's wijzen naar elkaar (`src/ThemeLinks.tsx`, #1818).
+
+- **De regel "Sinds 1990/91"** staat bij een seizoen op Resultaten, Doelpunten en Rondom, onder de kerngetallen (`sinceLine`).
+  Hij zet het seizoen naast alle seizoenen: "Sinds 1990/91: 580–320–500 in 1.400 wedstrijden.", met de doelpunten op Doelpunten en het gemiddelde thuis op Rondom.
+  De getallen zijn die van de pagina van alle seizoenen, bij de keuze die de pagina telt, en "Toon alle seizoenen" gaat daarheen met die keuze.
+  Het eerste seizoen is het eerste waarvan we wedstrijden hebben.
+  De regel ontbreekt bij alle seizoenen, op een pagina met een zin in plaats van de kaarten, als er niets te tellen is en als de wedstrijden niet te lezen zijn (`readAllMatches`).
+- **De kaarten met een link** staan onderaan de zijkolom, met een kop van niveau 2, zonder anker en zonder afbeelding om te delen:
+  - "Tegen wie?" op Resultaten gaat naar Tegenstanders, met de keuze;
+  - "Wie scoorden?" op Doelpunten gaat naar de cijfers van de spelers van hetzelfde seizoen of van alle seizoenen, met de keuze;
+  - "Records" op Historie gaat naar `/wedstrijden/resultaten/alle#records`, met de keuze;
+  - "Meer van 2025/26" op Seizoen heeft per thema een link en een feit van dat seizoen, over alle wedstrijden (`seasonFactsOf`).
+    Resultaten noemt thuis en uit en de grootste zege, Doelpunten voor, tegen en de nul, en Rondom het gemiddelde thuis.
+    Een thema zonder gegevens van het seizoen ontbreekt, en zonder zege noemt Resultaten er geen.
 
 ### De balk van Wedstrijden
 

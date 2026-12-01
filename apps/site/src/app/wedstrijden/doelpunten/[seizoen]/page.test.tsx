@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getSearchWorld } from '#src/match-search-data'
-import { getMatchData, getMatchSeasons } from '#src/matches'
+import { getAllMatches, getMatchData, getMatchSeasons } from '#src/matches'
 import { matchData } from '#src/test-matches'
 import { themeMatches } from '#src/test-theme-matches'
 import { withoutIcons } from '#src/without-icons'
@@ -12,6 +12,7 @@ import SeasonGoalsPage, { generateMetadata } from './page'
 // Only the queries are replaced: the page and its counting are the real ones.
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  getAllMatches: vi.fn(),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
 }))
@@ -64,6 +65,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
+  vi.mocked(getAllMatches).mockResolvedValue([])
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue(earlier)
   vi.mocked(getMatchSeasons).mockReset()
@@ -79,10 +81,16 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/doelpunten/2025-26', () => {
-  it('has the theme as its only h1, then the three cards as h2, in the order of a phone, and no groups', async () => {
+  it('has the theme as its only h1, then the four cards as h2, in the order of a phone, and no groups', async () => {
     const html = await render()
 
-    expect(headingsOf(html)).toEqual(['1 ', '2 doelpunten-per-kwartier', '2 de-nul-gehouden', '2 strafschoppen'])
+    expect(headingsOf(html)).toEqual([
+      '1 ',
+      '2 doelpunten-per-kwartier',
+      '2 de-nul-gehouden',
+      '2 strafschoppen',
+      '2 scorers-link-heading',
+    ])
     expect(html).toContain('<h1 class="hf-heading-1">Doelpunten</h1>')
     expect(html).not.toContain('hf-card-group')
     expect(html).not.toContain('Op deze pagina')
@@ -92,7 +100,10 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
     const html = await render()
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
-    expect(sections.map(([, label]) => label)).toEqual(['De doelpunten per kwartier', 'De nul en de strafschoppen'])
+    expect(sections.map(([, label]) => label)).toEqual([
+      'De doelpunten per kwartier',
+      'De nul, de strafschoppen en de doelpuntenmakers',
+    ])
     expect(html.indexOf('id="doelpunten-per-kwartier"')).toBeLessThan(sections[1]!.index)
     expect(html.indexOf('id="de-nul-gehouden"')).toBeGreaterThan(sections[1]!.index)
     expect(html.indexOf('aria-label="Kerngetallen"')).toBeLessThan(sections[0]!.index)

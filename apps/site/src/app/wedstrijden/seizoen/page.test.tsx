@@ -54,6 +54,7 @@ describe('the page /wedstrijden/seizoen', () => {
       'verloop-van-het-seizoen',
       'hoe-de-wedstrijden-verlopen',
       'reeksen',
+      'more-of-season-heading',
     ])
     expect(html).toMatch(/<option value="2026-27" selected="">/)
     expect(html).toContain('aria-label="Kerngetallen"')
