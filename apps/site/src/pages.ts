@@ -43,6 +43,26 @@ export const pages = [
     path: '/wedstrijden/resultaten/alle',
   },
   {
+    description:
+      'Wanneer sc Heerenveen 1 dit seizoen scoorde, hoe vaak we de nul hielden en de strafschoppen. Bron: de Nederlandse Wikipedia.',
+    path: '/wedstrijden/doelpunten',
+  },
+  {
+    description:
+      'De doelpunten van sc Heerenveen 1 sinds 1990/91 per kwartier, de nul en de strafschoppen. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/wedstrijden/doelpunten/alle',
+  },
+  {
+    description:
+      'De toeschouwers, de scheidsrechters en de formaties van sc Heerenveen 1 dit seizoen, met de bron erbij: de Nederlandse Wikipedia.',
+    path: '/wedstrijden/rondom',
+  },
+  {
+    description:
+      'De toeschouwers en de scheidsrechters van sc Heerenveen 1 sinds 1990/91. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/wedstrijden/rondom/alle',
+  },
+  {
     description: 'De selectie van sc Heerenveen 1 dit seizoen, met de spelers per positie en de bron erbij: Wikipedia.',
     path: '/spelers',
   },

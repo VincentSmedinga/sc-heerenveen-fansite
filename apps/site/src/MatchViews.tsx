@@ -388,23 +388,44 @@ export function ExtremesCard({
  * Under the table are two lines with the goals after the 80th minute and in stoppage time, for
  * and against (see `lateGoalsOf`), which count in the same matches and follow the switch. They
  * are plain text, in the order a screen reader reads them, and say 0 when there is none.
+ *
+ * With `beside`, as on the theme page Doelpunten, the two charts stand beside the table where
+ * the card is wide enough (`DonutChart.WithTables`), and above it where it is not.
  */
 export function GoalsPerQuarterCard({
+  beside = false,
   competition,
   level = 2,
   matches,
   season,
   since,
+  surface = 'warm',
 }: {
+  beside?: boolean
   competition: CompetitionChoice
   level?: 2 | 3
   matches: PublicMatch[]
   season?: string | undefined
   since?: string | undefined
+  surface?: 'default' | 'warm'
 }) {
   const { conceded, extraTime, known, played, scored } = goalsPerQuarter(matches, competition)
   const { late, stoppage } = lateGoalsOf(matches, competition)
   const slices = (counts: number[]) => quarterLabels.map((label, index) => ({ label, value: counts[index] ?? 0 }))
+  const table = (
+    <DataTable
+      caption="Doelpunten van sc Heerenveen en van de tegenstanders per kwartier van de wedstrijd"
+      columns={['Kwartier', tableColumns.goalsFor, tableColumns.conceded]}
+      // A fixed series in its own order, from the first quarter to the last: no sorting.
+      legend={tableLegend([tableColumns.goalsFor, tableColumns.conceded])}
+      rows={quarterLabels.map((label, index) => ({
+        cells: [scored[index] ?? 0, conceded[index] ?? 0],
+        header: label,
+      }))}
+      sortable={false}
+    />
+  )
+  const Layout = beside ? DonutChart.WithTables : Fragment
 
   return (
     <Card
@@ -414,7 +435,7 @@ export function GoalsPerQuarterCard({
         scopeOf(season, since),
         matches,
       )}
-      surface="warm"
+      surface={surface}
     >
       <Heading anchor id="doelpunten-per-kwartier" level={level}>
         Doelpunten per kwartier
@@ -423,21 +444,14 @@ export function GoalsPerQuarterCard({
         <Text>{noTimedGoals({ known, played, season, timed: hasTimedGoals(matches, competition) })}</Text>
       ) : (
         <>
-          <DonutChart.Group scaled>
-            <DonutChart slices={slices(scored)} title="Voor" tone="positive" />
-            <DonutChart slices={slices(conceded)} title="Tegen" tone="negative" />
-          </DonutChart.Group>
-          <DataTable
-            caption="Doelpunten van sc Heerenveen en van de tegenstanders per kwartier van de wedstrijd"
-            columns={['Kwartier', tableColumns.goalsFor, tableColumns.conceded]}
-            // A fixed series in its own order, from the first quarter to the last: no sorting.
-            legend={tableLegend([tableColumns.goalsFor, tableColumns.conceded])}
-            rows={quarterLabels.map((label, index) => ({
-              cells: [scored[index] ?? 0, conceded[index] ?? 0],
-              header: label,
-            }))}
-            sortable={false}
-          />
+          <Layout>
+            <DonutChart.Group scaled>
+              <DonutChart slices={slices(scored)} title="Voor" tone="positive" />
+              <DonutChart slices={slices(conceded)} title="Tegen" tone="negative" />
+            </DonutChart.Group>
+            {/* Beside the charts the table and its legend are one block. */}
+            {beside ? <DonutChart.Table>{table}</DonutChart.Table> : table}
+          </Layout>
           <Text>
             {`Na de 80e minuut: ${formatNumber(late.scored)} voor, ${formatNumber(late.conceded)} tegen. `}
             {`In blessuretijd: ${formatNumber(stoppage.scored)} voor, ${formatNumber(stoppage.conceded)} tegen.`}

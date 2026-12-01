@@ -316,14 +316,17 @@ const Group = ({ children, className, scaled = false, ...props }: DonutChartGrou
 // The name in React's developer tools and in the code examples in Storybook.
 Group.displayName = 'DonutChart.Group'
 
+export type DonutChartTableProps = ComponentPropsWithoutRef<'div'>
+
 export type DonutChartWithTablesProps = ComponentPropsWithoutRef<'div'>
 
 /**
- * A chart and the tables that give its numbers: the DonutChart first, then a `DataTable.Group`.
- * They stand side by side where the place they are in has room for the ring and for three
- * tables on one line, such as in a card in the main column of a wide screen, and under each
- * other where it has not. The order in the source stays the order of reading. donut-chart.css
- * gives the look.
+ * Charts and the tables that give their numbers, the charts first. It takes one of two pairs: a
+ * `DonutChart` and a `DataTable.Group`, or a `DonutChart.Group` of two rings and one
+ * `DataTable` in a `DonutChart.Table`. They stand side by side where the place they are in has
+ * room for both, such as in a card in the main column of a wide screen, and under each other
+ * where it has not: a single ring needs room for three tables on one line beside it. The order
+ * in the source stays the order of reading. donut-chart.css gives the look.
  */
 const WithTables = ({ className, ...props }: DonutChartWithTablesProps) => (
   <div {...props} className={classNames('hf-donut-chart-with-tables', className)} />
@@ -332,6 +335,18 @@ const WithTables = ({ className, ...props }: DonutChartWithTablesProps) => (
 // The name in React's developer tools and in the code examples in Storybook.
 WithTables.displayName = 'DonutChart.WithTables'
 
+/**
+ * The one table beside the rings of a `DonutChart.Group` in a `DonutChart.WithTables`. It keeps
+ * the table and its legend in one block, with the space between them that a card has.
+ */
+const Table = ({ className, ...props }: DonutChartTableProps) => (
+  <div {...props} className={classNames('hf-donut-chart-table', 'hf-flow', className)} />
+)
+
+// The name in React's developer tools and in the code examples in Storybook.
+Table.displayName = 'DonutChart.Table'
+
 DonutChart.Group = Group
 DonutChart.Swatch = Swatch
+DonutChart.Table = Table
 DonutChart.WithTables = WithTables

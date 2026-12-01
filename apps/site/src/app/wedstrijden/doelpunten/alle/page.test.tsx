@@ -1,0 +1,153 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { AllMatch } from '#src/matches'
+
+import { getSearchWorld } from '#src/match-search-data'
+import { getAllMatches, getEditedMatches, getMatchSeasons } from '#src/matches'
+import { getSourcePages } from '#src/opponents'
+import { themeMatches } from '#src/test-theme-matches'
+import { withoutIcons } from '#src/without-icons'
+
+import AllSeasonsGoalsPage, { generateMetadata } from './page'
+
+// Only the queries are replaced: the counting is the real one.
+vi.mock('#src/matches', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getAllMatches: vi.fn(),
+  getEditedMatches: vi.fn(),
+  getMatchSeasons: vi.fn(),
+}))
+vi.mock('#src/match-search-data', () => ({ getSearchWorld: vi.fn() }))
+vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
+
+// The three matches of 2025/26 and a goalless one of an older season.
+const matches: AllMatch[] = [
+  {
+    ...themeMatches[0]!,
+    goals: [],
+    goalsAgainst: 0,
+    goalsFor: 0,
+    matchDate: '2001-09-01',
+    opponent: 'Ouwe Bekende',
+    season: '2001/02',
+  },
+  ...themeMatches,
+]
+
+const render = async (searchParams: Record<string, string | string[]> = {}) =>
+  withoutIcons(renderToStaticMarkup(await AllSeasonsGoalsPage({ searchParams: Promise.resolve(searchParams) })))
+
+const keyFiguresOf = (html: string) =>
+  [...(html.match(/<ul aria-label="Kerngetallen".*?<\/ul>/s)?.[0] ?? '').matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(
+    ([, item]) => item?.replaceAll(/<[^>]*>/g, ''),
+  )
+
+const cardOf = (html: string, id: string) => {
+  const from = html.indexOf(`id="${id}"`)
+
+  return html.slice(from, html.indexOf('</section>', from))
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-10-23T13:40:00Z'))
+  vi.stubEnv('SITE_ENV', 'production')
+  vi.mocked(getAllMatches).mockResolvedValue(matches)
+  vi.mocked(getEditedMatches).mockResolvedValue(false)
+  vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2001/02'])
+  vi.mocked(getSearchWorld).mockResolvedValue({ clubs: [], matches, seasons: [] } as never)
+  vi.mocked(getSourcePages).mockResolvedValue([
+    { kind: 'results', language: 'nl', readAt: new Date('2026-10-23T10:00:00Z'), season: '2025/26', title: 'x' },
+  ] as never)
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  vi.unstubAllEnvs()
+})
+
+describe('the page /wedstrijden/doelpunten/alle', () => {
+  it('has the theme as its only h1 and the same three cards as a season, in the same order', async () => {
+    const html = await render()
+    const headings = [...html.matchAll(/<h([1-6])[^>]*?(?: id="([^"]+)")?>/g)].map(
+      ([, level, id]) => `${level} ${id ?? ''}`,
+    )
+
+    expect(headings).toEqual(['1 ', '2 doelpunten-per-kwartier', '2 de-nul-gehouden', '2 strafschoppen'])
+    expect(html).toContain('<h1 class="hf-heading-1">Doelpunten</h1>')
+    expect(html).toMatch(/<option value="alle" selected="">Alle seizoenen<\/option>/)
+    expect(html).toContain('action="/wedstrijden/doelpunten/kies"')
+  })
+
+  it('counts every season in the three key figures, since the first season', async () => {
+    expect(keyFiguresOf(await render())).toEqual([
+      '5–6 doelpunten, voor en tegen in alle competities sinds 2001/02',
+      '1,25 doelpunten per wedstrijd, door ons in alle competities sinds 2001/02',
+      '2 keer de nul gehouden, in alle competities sinds 2001/02',
+    ])
+  })
+
+  it('has the clean sheets as two sentences with a link to the search, and no list', async () => {
+    const card = cardOf(await render(), 'de-nul-gehouden')
+
+    expect(card).toContain('2 keer de nul gehouden in 4 wedstrijden. 1 daarvan eindigde in 0–0.')
+    expect(card).toContain('/wedstrijden/zoeken')
+    expect(card).not.toContain('<ul')
+    expect(card).not.toContain('Laad 5 meer')
+  })
+
+  it('follows the choice of competition, and keeps it in the picker and the switch', async () => {
+    const html = await render({ competitie: 'beker' })
+
+    expect(keyFiguresOf(html)[0]).toBe('0–4 doelpunten, voor en tegen in de Beker sinds 2001/02')
+    expect(cardOf(html, 'strafschoppen')).toContain('Geen strafschoppen')
+    expect(html).toMatch(/<input[^>]*name="competitie"[^>]*value="beker"/)
+    expect(html).toContain('href="/wedstrijden/doelpunten/alle?competitie=eredivisie"')
+  })
+
+  it('credits Wikipedia', async () => {
+    expect(await render()).toContain('Wikipedia')
+  })
+
+  it('has a sentence in place of the figures and the cards without a single result', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([])
+
+    const html = await render()
+
+    expect(html).toContain('We hebben nog geen uitslagen.')
+    expect(html).not.toContain('<h2')
+    expect(html).not.toContain('Kerngetallen')
+  })
+
+  it.each([{ competitie: 'onzin' }, { competitie: ['beker', 'beker'] }])(
+    'is "niet gevonden" for the choice %o',
+    async (searchParams) => {
+      await expect(render(searchParams)).rejects.toMatchObject({ digest: expect.stringContaining('404') })
+    },
+  )
+
+  it('shows the error page when the database cannot be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getAllMatches).mockRejectedValue(new Error('down'))
+
+    const html = await render()
+
+    expect(html).toContain('Er ging iets mis')
+    expect(html).toContain('href="/wedstrijden/doelpunten/alle"')
+    expect(error).toHaveBeenCalledWith(
+      'Could not read the matches of all seasons for /wedstrijden/doelpunten/alle: down',
+    )
+  })
+
+  it('has a title and a description of its own', async () => {
+    const metadata = await generateMetadata()
+
+    expect(metadata.title).toBe('Doelpunten sinds 1990/91')
+    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/wedstrijden/doelpunten/alle')
+    expect(metadata.description).toContain('sinds 1990/91')
+    expect(metadata.description!.length).toBeLessThanOrEqual(160)
+  })
+})

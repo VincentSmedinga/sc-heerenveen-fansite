@@ -5911,6 +5911,7 @@
 - **Waarom:** "onder wie winnen we, en onder wie nooit?" is een vraag die supporters stellen, en de scheidsrechter staat al bij de wedstrijden.
 - **Alternatieven:** één kolom W–G–V; de namen samenvoegen bij twee schrijfwijzen (dat is een keuze van de importer, #417); de top 10 bij alle seizoenen.
 - **Later:** zie _De kaart Scheidsrechters rangschikt op punten per wedstrijd_ (14 november 2026): de volgorde is niet meer op aantal wedstrijden, de tabel heeft de kolom P, en de regel onder de kaart zegt "de top 5 op punten per wedstrijd".
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (1 december 2026, #1815): op de themapagina Rondom staat de kaart op het witte vlak.
 
 ## De kaart Scheidsrechters rangschikt op punten per wedstrijd
 
@@ -9006,6 +9007,16 @@
     Een seizoen dat voorbij is, zegt "Van 2010/11 hebben we geen uitslagen.", met een link naar alle seizoenen.
   - **De balk:** tot #1817 heeft de balk van Wedstrijden geen link naar Resultaten.
     De link Cijfers houdt het seizoen van de pagina vast.
+- **Keuzes bij het bouwen** (1 december 2026, Doelpunten en Rondom, #1815):
+  - **Drie kerngetallen:** Doelpunten heeft de doelpunten voor en tegen, onze doelpunten per wedstrijd en hoe vaak we de nul hielden.
+    Strafschoppen blijft een kaart en is geen vierde kerngetal.
+  - **Kaartvlakken:** op Doelpunten is Doelpunten per kwartier wit, en zijn De nul gehouden en Strafschoppen zacht.
+    Op Rondom, met twee even brede kolommen, zijn Toeschouwers en Scheidsrechters wit en is Formaties zacht.
+    Op Cijfers blijven de kaarten zoals ze waren.
+  - **De ringen naast de tabel:** zie _`DonutChart.WithTables` zet ook twee ringen naast hun tabel_ in `designsysteem.md`.
+  - **Een lege kolom:** zonder scheidsrechter en zonder formatie heeft Rondom geen tweede kolom, en blijft haar plaats leeg.
+    Een lege sectie met een naam zegt een schermlezer niets.
+  - **De balk:** tot #1817 heeft de balk van Wedstrijden geen link naar Doelpunten en Rondom.
 
 ## De themapagina's heten Seizoen, Resultaten, Doelpunten, Rondom, Historie en Beker en Europa
 
@@ -9021,3 +9032,22 @@
   Ze volgen de breedte van de kaart, dus een kaart in een brede kolom toont vanzelf meer.
 - **Waarom:** de lijsten blijven lang, telefoons blijven smal en tekst kan groter.
 - **Alternatieven:** alles tonen op de ruimere pagina's.
+
+## Het meest op Rondom is de drukste thuiswedstrijd
+
+- **Datum:** 1 december 2026
+- **Besluit:** het kerngetal "het meest thuis" op Rondom is de thuiswedstrijd met de meeste toeschouwers, met de tegenstander erbij, ook bij alle seizoenen (#1815).
+- **Waarom:** het staat naast het gemiddelde thuis, en bij een seizoen telt de kaart Toeschouwers alleen thuiswedstrijden.
+  Zo betekent het getal op elke pagina van Rondom hetzelfde.
+  De kaart van alle seizoenen noemt ook nog het meest ooit, uit of thuis.
+- **Alternatieven:** bij alle seizoenen het meest ooit, dat ook een uitwedstrijd kan zijn.
+
+## Rondom zegt alleen van een heel seizoen dat het niets heeft
+
+- **Datum:** 1 december 2026
+- **Besluit:** Rondom zegt "Van `<seizoen>` hebben we geen toeschouwers, scheidsrechters of formaties.", met een link naar alle seizoenen, als geen competitie van het seizoen gegevens heeft (#1815).
+  Gegevens zijn een aantal toeschouwers bij een thuiswedstrijd, een scheidsrechter of een formatie.
+  Heeft alleen de gekozen competitie niets, dan zegt de kaart Toeschouwers wat ze mist, zoals op Cijfers.
+  Alle seizoenen zonder één aantal toeschouwers en zonder scheidsrechter zeggen "We hebben nog geen toeschouwers of scheidsrechters.".
+- **Waarom:** de schakelaar blijft dan de weg naar een competitie die wel gegevens heeft, en de zin klopt voor het seizoen dat hij noemt.
+- **Alternatieven:** de zin ook bij een competitie zonder gegevens; dan zegt hij iets over het seizoen dat niet waar is.

@@ -135,4 +135,13 @@ describe('donut-chart.css', () => {
       /flex: 999 1 calc\(\(var\(--hf-data-table-group-row, 8\) \* 1ch \+ 2\.125rem\) \* 3 \+ 2 \* var\(--hf-space-l\)\);/u,
     )
   })
+
+  it('puts a group of two rings beside one table in a block, the group asking the width of two columns', () => {
+    // Two columns of the grid of a group, of 10rem each, and the gap between them.
+    expect(declarationsOf('.hf-donut-chart-group')).toMatch(/minmax\(min\(10rem, 100%\), 1fr\)/u)
+    expect(css).toMatch(
+      /> \.hf-donut-chart-group \{\s*flex: 2 1 calc\(20rem \+ var\(--hf-space-m\)\);\s*min-inline-size: 0;/u,
+    )
+    expect(css).toMatch(/> \.hf-donut-chart-table \{\s*flex: 1 1 10rem;\s*min-inline-size: 0;/u)
+  })
 })

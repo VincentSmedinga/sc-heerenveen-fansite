@@ -113,6 +113,22 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/wedstrijden/resultaten?competitie=onzin', status: 404 },
   { path: '/wedstrijden/resultaten/2099-00', status: 404 },
   { path: '/wedstrijden/resultaten/onzin', status: 404 },
+  // The theme pages Doelpunten and Rondom (#1815), the same way. 1992-93 is a season of the old
+  // matches, of which Rondom has little or nothing to show.
+  ...['doelpunten', 'rondom'].flatMap((theme) => [
+    { path: `/wedstrijden/${theme}`, status: 200 },
+    { path: `/wedstrijden/${theme}/${earlierSeasonSlug()}`, status: 200 },
+    { path: `/wedstrijden/${theme}/1992-93`, status: 200 },
+    { path: `/wedstrijden/${theme}/alle`, status: 200 },
+    { path: `/wedstrijden/${theme}/alle?competitie=eredivisie`, status: 200 },
+    { path: `/wedstrijden/${theme}?competitie=eredivisie`, status: 200 },
+    { path: `/wedstrijden/${theme}/kies?seizoen=${earlierSeasonSlug()}&competitie=eredivisie`, status: 200 },
+    { path: `/wedstrijden/${theme}/kies?seizoen=alle`, status: 200 },
+    { path: `/wedstrijden/${theme}/kies?seizoen=onzin`, status: 200 },
+    { path: `/wedstrijden/${theme}?competitie=onzin`, status: 404 },
+    { path: `/wedstrijden/${theme}/2099-00`, status: 404 },
+    { path: `/wedstrijden/${theme}/onzin`, status: 404 },
+  ]),
   // The old addresses of Cijfers are gone, without a redirect (#1208).
   { path: '/cijfers', status: 404 },
   { path: `/cijfers/${earlierSeasonSlug()}`, status: 404 },

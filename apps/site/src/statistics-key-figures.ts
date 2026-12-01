@@ -60,6 +60,79 @@ export function allSeasonsKeyFigures(
 }
 
 /**
+ * The key figures of the theme page Rondom, of the matches of the choice: the average number of
+ * visitors at home, the home match with the most visitors, with its opponent, and the number of
+ * different referees. A figure we have no data for is left out. `since` is the first season,
+ * for the page with all seasons.
+ */
+export function aroundKeyFigures(
+  {
+    average,
+    most,
+    referees,
+  }: {
+    average: number | undefined
+    most: undefined | { attendance: null | number; opponent: string }
+    referees: number
+  },
+  choice: CompetitionChoice,
+  competitions: Iterable<string>,
+  since?: string,
+): KeyFigure[] {
+  const scope = `${scopeOf(choice, competitions)}${since === undefined ? '' : ` sinds ${since}`}`
+
+  return [
+    ...(average === undefined
+      ? []
+      : [{ figure: formatNumber(average), label: 'toeschouwers', note: `gemiddeld thuis ${scope}` }]),
+    ...(most === undefined || most.attendance === null
+      ? []
+      : [
+          { figure: formatNumber(most.attendance), label: 'het meest thuis', note: `tegen ${most.opponent}, ${scope}` },
+        ]),
+    ...(referees === 0
+      ? []
+      : [
+          { figure: formatNumber(referees), label: referees === 1 ? 'scheidsrechter' : 'scheidsrechters', note: scope },
+        ]),
+  ]
+}
+
+/**
+ * The key figures of the theme page Doelpunten: the goals for and against, our goals per match
+ * and how often we kept a clean sheet, all of the matches of the choice. `since` is the first
+ * season, for the page with all seasons. Without a played match there is nothing to count, and
+ * there are no figures.
+ */
+export function goalsKeyFigures(
+  total: HomeAwayTally,
+  cleanSheets: number,
+  choice: CompetitionChoice,
+  competitions: Iterable<string>,
+  since?: string,
+): KeyFigure[] {
+  if (total.played === 0) {
+    return []
+  }
+
+  const scope = `${scopeOf(choice, competitions)}${since === undefined ? '' : ` sinds ${since}`}`
+
+  return [
+    {
+      figure: `${formatNumber(total.goalsFor)}–${formatNumber(total.goalsAgainst)}`,
+      label: 'doelpunten',
+      note: `voor en tegen ${scope}`,
+    },
+    {
+      figure: formatNumber(total.goalsFor / total.played, 2),
+      label: 'doelpunten per wedstrijd',
+      note: `door ons ${scope}`,
+    },
+    { figure: formatNumber(cleanSheets), label: 'keer de nul gehouden', note: scope },
+  ]
+}
+
+/**
  * The key figures of the theme page Resultaten: the matches played, how many we won, drew and
  * lost, the points per match and the goal difference, all of the matches of the choice. The
  * points per match are 3 for a win and 1 for a draw in every match counted, also in the cup, as

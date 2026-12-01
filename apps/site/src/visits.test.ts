@@ -291,6 +291,14 @@ describe('visitOf', () => {
     expect(visitOf(request('/wedstrijden/resultaten/alle'))).toMatchObject({ path: '/wedstrijden/resultaten/alle' })
   })
 
+  it.each(['doelpunten', 'rondom'])('counts the page of a season of the theme %s as a visit to its page', (theme) => {
+    const path = `/wedstrijden/${theme}`
+
+    expect(visitOf(request(path))).toMatchObject({ path })
+    expect(visitOf(request(`${path}/2025-26`))).toMatchObject({ path })
+    expect(visitOf(request(`${path}/alle`))).toMatchObject({ path: `${path}/alle` })
+  })
+
   it('counts the page Spelers, and the page of a season of it, as a visit to /spelers', () => {
     expect(visitOf(request('/spelers'))).toMatchObject({ path: '/spelers' })
     expect(visitOf(request('/spelers/2025-26'))).toMatchObject({ path: '/spelers' })
@@ -398,6 +406,8 @@ describe('visitOf', () => {
       '/redactie/[slug]',
       '/wedstrijden/cijfers/[seizoen]',
       '/wedstrijden/resultaten/[seizoen]',
+      '/wedstrijden/doelpunten/[seizoen]',
+      '/wedstrijden/rondom/[seizoen]',
       '/spelers/[seizoen]',
       '/spelers/cijfers/[seizoen]',
       '/tegenstanders/[club]',

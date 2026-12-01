@@ -75,6 +75,7 @@ export type {
   DonutChartGroupProps,
   DonutChartProps,
   DonutChartSlice,
+  DonutChartTableProps,
   DonutChartTone,
   DonutChartWithTablesProps,
 } from './components/donut-chart/DonutChart'

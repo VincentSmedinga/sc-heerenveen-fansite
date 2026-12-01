@@ -33,6 +33,7 @@ export function RefereesCard({
   played,
   referees,
   rows,
+  surface = 'soft',
   top = false,
 }: {
   known: number
@@ -40,6 +41,8 @@ export function RefereesCard({
   played: number
   referees: number
   rows: readonly RefereeRow[]
+  /** White on the theme page Rondom, soft on Cijfers. */
+  surface?: 'default' | 'soft'
   top?: boolean
 }) {
   if (known === 0) {
@@ -47,7 +50,7 @@ export function RefereesCard({
   }
 
   return (
-    <Card aria-labelledby={refereesCard.id} surface="soft">
+    <Card aria-labelledby={refereesCard.id} surface={surface}>
       <Heading anchor id={refereesCard.id} level={level}>
         {refereesCard.name}
       </Heading>

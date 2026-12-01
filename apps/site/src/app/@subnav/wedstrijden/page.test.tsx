@@ -11,10 +11,16 @@ import SeasonMatchesSubnav from './[seizoen]/page'
 import SeasonFiguresSubnav from './cijfers/[seizoen]/page'
 import AllSeasonsFiguresSubnav from './cijfers/alle/page'
 import FiguresSubnav from './cijfers/page'
+import SeasonGoalsSubnav from './doelpunten/[seizoen]/page'
+import AllGoalsSubnav from './doelpunten/alle/page'
+import GoalsSubnav from './doelpunten/page'
 import MatchesSubnav from './page'
 import SeasonResultsSubnav from './resultaten/[seizoen]/page'
 import AllResultsSubnav from './resultaten/alle/page'
 import ResultsSubnav from './resultaten/page'
+import SeasonAroundSubnav from './rondom/[seizoen]/page'
+import AllAroundSubnav from './rondom/alle/page'
+import AroundSubnav from './rondom/page'
 import SearchSubnav from './zoeken/page'
 
 beforeEach(() => {
@@ -49,8 +55,12 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
     expect(current(html)).toBeUndefined()
   })
 
-  it('keeps the season and the choice on Resultaten, which has no link of its own yet', async () => {
-    const season = renderToStaticMarkup(await SeasonResultsSubnav(search({ competitie: 'beker' })))
+  it.each([
+    ['Resultaten', SeasonResultsSubnav, ResultsSubnav, AllResultsSubnav],
+    ['Doelpunten', SeasonGoalsSubnav, GoalsSubnav, AllGoalsSubnav],
+    ['Rondom', SeasonAroundSubnav, AroundSubnav, AllAroundSubnav],
+  ])('keeps the season and the choice on %s, which has no link of its own yet', async (_, ofSeason, ofNow, ofAll) => {
+    const season = renderToStaticMarkup(await ofSeason(search({ competitie: 'beker' })))
 
     expect(links(season)).toEqual([
       '/wedstrijden/cijfers/2025-26?competitie=beker',
@@ -59,7 +69,7 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
     ])
     expect(current(season)).toBeUndefined()
 
-    for (const page of [ResultsSubnav, AllResultsSubnav]) {
+    for (const page of [ofNow, ofAll]) {
       const html = renderToStaticMarkup(await page(search()))
 
       expect(links(html)).toEqual(['/wedstrijden/cijfers', '/tegenstanders', '/wedstrijden/zoeken'])

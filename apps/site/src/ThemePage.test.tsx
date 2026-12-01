@@ -63,6 +63,14 @@ describe('ThemePage', () => {
     expect(html.indexOf('grafiek')).toBeLessThan(html.indexOf('links'))
   })
 
+  it('leaves the place of a second column without cards empty, with no section and no row for it', () => {
+    const html = render(<ThemePage columns="equal" main={column('Links', 'links')} theme="Thema" />)
+
+    expect(areasOf(html, 'narrow')).toEqual(['head', 'main'])
+    expect(areasOf(html, 'wide')).toEqual(['head head', 'main .'])
+    expect(html.match(/<section/g)).toHaveLength(1)
+  })
+
   it('has one heading of level 1, the theme, and a notice in place of the figures and the columns', () => {
     const html = render(<ThemePage choices={<p>keuzes</p>} notice={<p>niets</p>} theme="Thema" />)
 
