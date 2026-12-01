@@ -1,0 +1,138 @@
+import type { Metadata } from 'next'
+
+import { seasonOf } from '@fansite/db/season'
+import { notFound } from 'next/navigation'
+
+import { cijfersSearchOf } from '#src/cijfers-search'
+import { parseCompetition } from '#src/competition'
+import { sourceOf } from '#src/match-sources'
+import { choiceFor, homeAwayOf } from '#src/matches'
+import { ExtremesCard, HomeAwayCard, ScoreCountsCard, seasonRecordsCard, SourceCredit } from '#src/MatchViews'
+import { loadSeasonPage, resultsPath, type SearchParams } from '#src/season-page'
+import { seasonAddress } from '#src/seasons'
+import { ServerError } from '#src/ServerError'
+import { resultsKeyFigures } from '#src/statistics-key-figures'
+import { readSearchableMatches, themeSeasonMetadata } from '#src/theme-data'
+import { NoMatchesYet, ThemeChoices, ThemePage } from '#src/ThemePage'
+
+/** The title, description and canonical address of Resultaten of a season. */
+export const resultsMetadata = (season: string): Promise<Metadata> =>
+  themeSeasonMetadata({
+    description: (source) =>
+      `Gewonnen, gelijk en verloren, thuis en uit en de records van sc Heerenveen 1 in ${season}. Bron: ${source}.`,
+    path: resultsPath,
+    season,
+    theme: 'Resultaten',
+  })
+
+/**
+ * Resultaten of a season: `/wedstrijden/resultaten` for the current season and
+ * `/wedstrijden/resultaten/2025-26` for another, which is what the two routes render. It is a
+ * theme page (see ThemePage): the choices are the season and the competition, the key figures
+ * count the results, the wide column has Uitslagen geteld and the side column Thuis en uit and
+ * Records. The figures and the cards count all the matches, or those of one choice of
+ * competition; a choice without a match in the season counts them all, as on Cijfers. A season
+ * that is over has its cards put the season on the image. A season without a played match has
+ * a sentence in place of the figures and the cards. A season that we have no matches of and a
+ * value of `?competitie=` that is not known, or given twice, are the page "niet gevonden".
+ */
+export async function ResultsPage({ searchParams, season }: { searchParams: Promise<SearchParams>; season: string }) {
+  const { competitie } = await searchParams
+  const chosen = parseCompetition(competitie)
+  const loaded = await loadSeasonPage(season, resultsPath)
+
+  if (chosen === undefined || loaded.kind === 'unknown') {
+    notFound()
+  }
+
+  const now = new Date()
+  const address = seasonAddress(resultsPath, season, seasonOf(now))
+
+  if (loaded.kind === 'error') {
+    return <ServerError retryHref={address} />
+  }
+
+  const { data, seasons } = loaded
+
+  if (homeAwayOf(data.matches, 'all').total.played === 0) {
+    return (
+      <ThemePage
+        choices={
+          <ThemeChoices
+            competition={chosen}
+            matches={data.matches}
+            path={resultsPath}
+            season={season}
+            seasons={seasons}
+          />
+        }
+        notice={
+          <NoMatchesYet competition={chosen} path={resultsPath} season={season} seasons={seasons} theme="Resultaten" />
+        }
+        theme="Resultaten"
+      />
+    )
+  }
+
+  const competition = choiceFor(data.matches, chosen)
+  // The cards of a season that is over say which one on their image.
+  const imageSeason = season === seasonOf(now) ? undefined : season
+  const search = cijfersSearchOf(await readSearchableMatches(resultsPath), { competition, season })
+
+  return (
+    <ThemePage
+      choices={
+        <ThemeChoices
+          competition={competition}
+          matches={data.matches}
+          path={resultsPath}
+          season={season}
+          seasons={seasons}
+        />
+      }
+      credit={
+        <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf(data.matches)} />
+      }
+      figures={resultsKeyFigures(
+        homeAwayOf(data.matches, competition).total,
+        competition,
+        data.matches.map((match) => match.competition),
+      )}
+      main={{
+        cards: (
+          <ScoreCountsCard
+            beside
+            competition={competition}
+            matches={data.matches}
+            search={search}
+            season={imageSeason}
+            surface="default"
+          />
+        ),
+        label: 'De uitslagen',
+      }}
+      side={{
+        cards: (
+          <>
+            <HomeAwayCard
+              competition={competition}
+              matches={data.matches}
+              search={search}
+              season={imageSeason}
+              surface="soft"
+            />
+            <ExtremesCard
+              competition={competition}
+              heading={seasonRecordsCard}
+              matches={data.matches}
+              now={now}
+              season={imageSeason}
+            />
+          </>
+        ),
+        label: 'Thuis en uit, en de records',
+      }}
+      theme="Resultaten"
+    />
+  )
+}

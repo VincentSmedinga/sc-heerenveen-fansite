@@ -8982,3 +8982,42 @@
 - **Waarom:** het zijn wedstrijden tegen Nederlandse clubs, na de competitie en buiten de stand.
   Een zesde keuze past niet naast de andere op een telefoon.
 - **Alternatieven:** alleen bij Alles tellen; bij de competitie tellen.
+
+## Cijfers is zes themapagina's in de balk van Wedstrijden
+
+- **Datum:** 30 november 2026
+- **Besluit:** Seizoen, Resultaten, Doelpunten, Rondom, Historie en Beker en Europa zijn elk een pagina onder Wedstrijden, met een link in de balk (#1812).
+  Een pagina biedt alleen een keuze als elke kaart haar volgt.
+- **Waarom:** één pagina deed alles.
+  Ze mengde één seizoen met alle seizoenen, en 7 van haar 18 blokken volgden de keuze van competitie niet of maar half.
+- **Alternatieven:** twee pagina's, een seizoen en alle seizoenen; de thema's als pagina's onder Cijfers, wat een derde niveau in het menu geeft; een pagina per cijfer, wat veel dunne pagina's geeft.
+- **Keuzes bij het bouwen** (1 december 2026, Resultaten als eerste pagina, #1814):
+  - **Eén opbouw:** `ThemePage` in de site zet de kop, de keuzes, de kerngetallen, de kaarten en de bronvermelding neer.
+    Elke kolom is een sectie met een naam, en de bronvermelding staat onder beide kolommen.
+  - **Kaartvlakken:** de kaart in de brede kolom is wit en de kaarten in de zijkolom zijn zacht.
+    Uitslagen geteld is op Resultaten dus wit, en op Cijfers en de pagina van een club blijft ze zoals ze was.
+  - **Records:** op Resultaten heet de kaart Uitersten van een seizoen nu Records, met het anker `#records`.
+    Wat erin staat, blijft, en op Cijfers blijft ze Uitersten.
+  - **De ring naast de tabellen:** zie _`DonutChart.WithTables` zet de ring naast de tabellen waar daar plaats voor is_ in `designsysteem.md`.
+  - **Kerngetallen:** onder elk getal staat wat het telt.
+    De punten per wedstrijd zijn 3 voor winst en 1 voor gelijk in elke wedstrijd van de keuze, ook in de beker.
+  - **Niets te tonen:** zonder gespeelde wedstrijd staat er één zin in plaats van de kerngetallen en de kaarten.
+    Het lopende seizoen zegt "Van 2026/27 is nog geen wedstrijd gespeeld.", met een link naar het vorige seizoen en naar alle seizoenen.
+    Een seizoen dat voorbij is, zegt "Van 2010/11 hebben we geen uitslagen.", met een link naar alle seizoenen.
+  - **De balk:** tot #1817 heeft de balk van Wedstrijden geen link naar Resultaten.
+    De link Cijfers houdt het seizoen van de pagina vast.
+
+## De themapagina's heten Seizoen, Resultaten, Doelpunten, Rondom, Historie en Beker en Europa
+
+- **Datum:** 1 december 2026
+- **Besluit:** dit zijn de zes namen in de balk van Wedstrijden en boven de pagina's.
+- **Waarom:** het zijn korte woorden die zeggen wat er staat, en ze passen in de balk.
+- **Alternatieven:** Verloop voor Seizoen, Door de jaren voor Historie, Uitslagen voor Resultaten, Competities voor Beker en Europa.
+
+## Wat een kaart verbergt, blijft op de themapagina's verborgen
+
+- **Datum:** 1 december 2026
+- **Besluit:** "Toon meer", "Toon alle", "Laad 5 meer" en de uitklappers blijven op de themapagina's.
+  Ze volgen de breedte van de kaart, dus een kaart in een brede kolom toont vanzelf meer.
+- **Waarom:** de lijsten blijven lang, telefoons blijven smal en tekst kan groter.
+- **Alternatieven:** alles tonen op de ruimere pagina's.

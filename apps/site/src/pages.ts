@@ -33,6 +33,16 @@ export const pages = [
     path: '/wedstrijden/cijfers/alle',
   },
   {
+    description:
+      'Hoe vaak sc Heerenveen 1 dit seizoen won, gelijkspeelde en verloor, thuis en uit, met de records. Bron: de Nederlandse Wikipedia.',
+    path: '/wedstrijden/resultaten',
+  },
+  {
+    description:
+      'De uitslagen van sc Heerenveen 1 sinds 1990/91: gewonnen, gelijk en verloren, thuis en uit. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/wedstrijden/resultaten/alle',
+  },
+  {
     description: 'De selectie van sc Heerenveen 1 dit seizoen, met de spelers per positie en de bron erbij: Wikipedia.',
     path: '/spelers',
   },

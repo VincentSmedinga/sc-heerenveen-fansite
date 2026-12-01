@@ -6,7 +6,6 @@ import type {
   PublicWikipediaPage,
 } from '@fansite/db/queries'
 import type { DataTableCell, FormResult, MarkRowMark } from '@fansite/design-system'
-import type { ReactNode } from 'react'
 
 import {
   averagesOf,
@@ -41,6 +40,7 @@ import {
   WikipediaCredit,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
+import { Fragment, type ReactNode } from 'react'
 
 import type { CijfersSearch } from './cijfers-search'
 import type { FlowRow, HomeAwayTally, MatchData } from './matches'
@@ -296,6 +296,10 @@ export function CleanSheetsCard({
   )
 }
 
+/** The card Records of a season, on the theme page Resultaten: the card Uitersten by another
+ * name. Its heading and anchor are those of the card Records of all seasons. */
+export const seasonRecordsCard = { id: 'records', name: 'Records' } as const
+
 /**
  * The card of the statistics page with the extremes of the matches that are counted: the
  * biggest win and loss, the match with the most goals, and our earliest and our last goal. Each
@@ -309,12 +313,15 @@ export function CleanSheetsCard({
  */
 export function ExtremesCard({
   competition,
+  heading = { id: 'uitersten', name: 'Uitersten' },
   level = 2,
   matches,
   now,
   season,
 }: {
   competition: CompetitionChoice
+  /** The name of the card and its anchor, which Resultaten sets (see `seasonRecordsCard`). */
+  heading?: { id: string; name: string }
   level?: 2 | 3
   matches: PublicMatch[]
   now: Date
@@ -334,9 +341,9 @@ export function ExtremesCard({
   const shown = lines.flatMap(({ goal, match, name }) => (match === undefined ? [] : [{ goal, match, name }]))
 
   return (
-    <Card aria-labelledby="uitersten" shareable={imageCredit(played > 0, season, matches)} surface="soft">
-      <Heading anchor id="uitersten" level={level}>
-        Uitersten
+    <Card aria-labelledby={heading.id} shareable={imageCredit(played > 0, season, matches)} surface="soft">
+      <Heading anchor id={heading.id} level={level}>
+        {heading.name}
       </Heading>
       {played === 0 ? (
         <Text>We hebben nog geen uitslagen van dit seizoen.</Text>
@@ -682,6 +689,7 @@ export function HomeAwayCard({
   search,
   season,
   since,
+  surface = 'default',
 }: {
   competition: CompetitionChoice
   level?: 2 | 3
@@ -690,6 +698,8 @@ export function HomeAwayCard({
   search?: CijfersSearch | undefined
   season?: string | undefined
   since?: string | undefined
+  /** Soft in a column beside the main content. */
+  surface?: 'default' | 'soft'
 }) {
   const { away, home, leagueOnly, total } = homeAwayOf(matches, competition)
   const sides: HomeAwayTally[] = [home, away]
@@ -699,7 +709,11 @@ export function HomeAwayCard({
   })
 
   return (
-    <Card aria-labelledby="thuis-en-uit" shareable={imageCredit(total.played > 0, scopeOf(season, since), matches)}>
+    <Card
+      aria-labelledby="thuis-en-uit"
+      shareable={imageCredit(total.played > 0, scopeOf(season, since), matches)}
+      surface={surface}
+    >
       <Heading anchor id="thuis-en-uit" level={level}>
         Thuis en uit
       </Heading>
@@ -1129,13 +1143,17 @@ export function lastFiveCaption(lastResultOn: string) {
  * and no chart. The page of a club shows the same card (see `ScoreCountsView`).
  */
 export function ScoreCountsCard({
+  beside,
   competition = 'all',
   level = 2,
   matches,
   search,
   season,
   since,
+  surface,
 }: {
+  /** The chart beside its tables where the card is wide enough, as in a main column. */
+  beside?: boolean
   competition?: CompetitionChoice
   level?: 2 | 3
   matches: PublicMatch[]
@@ -1143,12 +1161,14 @@ export function ScoreCountsCard({
   search?: CijfersSearch | undefined
   season?: string | undefined
   since?: string | undefined
+  surface?: 'default' | 'warm' | undefined
 }) {
   const counts = scoreCountsOf(matches, competition)
 
   return (
     <ScoreCountsView
       anchored
+      beside={beside}
       counts={counts}
       empty="We hebben nog geen uitslagen van dit seizoen."
       level={level}
@@ -1156,6 +1176,7 @@ export function ScoreCountsCard({
       season={season}
       since={since}
       source={sourceOf(matches)}
+      surface={surface}
     />
   )
 }
@@ -1223,6 +1244,7 @@ export const scoreRowLength = (counts: ScoreCount[]) =>
  */
 export function ScoreCountsView({
   anchored = false,
+  beside = false,
   children,
   counts,
   empty,
@@ -1232,8 +1254,10 @@ export function ScoreCountsView({
   season,
   since,
   source,
+  surface = 'warm',
 }: {
   anchored?: boolean
+  beside?: boolean | undefined
   children?: ReactNode
   counts: ScoreCount[]
   empty: string
@@ -1246,6 +1270,7 @@ export function ScoreCountsView({
   since?: string | undefined
   /** Where the matches the counts are made from come from, for the credit under the image. */
   source?: MatchSource | undefined
+  surface?: 'default' | 'warm' | undefined
 }) {
   const played = playedOfCounts(counts)
   const slices = counts.map(({ count, goalsAgainst, goalsFor, outcome }) => ({
@@ -1253,12 +1278,13 @@ export function ScoreCountsView({
     tone: outcomeTones[outcome],
     value: count,
   }))
+  const Layout = beside ? DonutChart.WithTables : Fragment
 
   return (
     <Card
       aria-labelledby={scoreCountsCard.id}
       shareable={imageCredit(played > 0, scopeOf(season, since), source)}
-      surface="warm"
+      surface={surface}
     >
       {anchored ? (
         <Heading anchor id={scoreCountsCard.id} level={level}>
@@ -1273,58 +1299,60 @@ export function ScoreCountsView({
         <Text>{empty}</Text>
       ) : (
         <>
-          {goals === undefined ? (
-            <DonutChart ranked slices={slices} />
-          ) : (
-            <>
-              <DonutChart.Group>
-                <DonutChart ranked slices={slices} />
-                <DonutChart
-                  centre={`${formatNumber(goals.for)}–${formatNumber(goals.against)}`}
-                  labels={false}
-                  size="small"
-                  slices={[
-                    // The ring goes clockwise from the top: the goals against first, so the
-                    // goals for come after them and sit at the left, as in "45–31".
-                    { label: 'Tegen', tone: 'negative', value: goals.against },
-                    { label: 'Gemaakt', tone: 'positive', value: goals.for },
-                  ]}
-                  title="Doelsaldo"
-                />
-              </DonutChart.Group>
-              <Text className="hf-visually-hidden">{`Doelpunten: ${formatNumber(goals.for)} gemaakt, ${formatNumber(goals.against)} tegen.`}</Text>
-            </>
-          )}
-          <DataTable.Group rowLength={scoreRowLength(counts)}>
-            {outcomes.map(({ caption, heading, outcome }) => {
-              const rows = counts.flatMap((count, index) => (count.outcome === outcome ? [{ count, index }] : []))
-              const total = rows.reduce((sum, { count }) => sum + count.count, 0)
+          <Layout>
+            {goals === undefined ? (
+              <DonutChart ranked slices={slices} />
+            ) : (
+              <>
+                <DonutChart.Group>
+                  <DonutChart ranked slices={slices} />
+                  <DonutChart
+                    centre={`${formatNumber(goals.for)}–${formatNumber(goals.against)}`}
+                    labels={false}
+                    size="small"
+                    slices={[
+                      // The ring goes clockwise from the top: the goals against first, so the
+                      // goals for come after them and sit at the left, as in "45–31".
+                      { label: 'Tegen', tone: 'negative', value: goals.against },
+                      { label: 'Gemaakt', tone: 'positive', value: goals.for },
+                    ]}
+                    title="Doelsaldo"
+                  />
+                </DonutChart.Group>
+                <Text className="hf-visually-hidden">{`Doelpunten: ${formatNumber(goals.for)} gemaakt, ${formatNumber(goals.against)} tegen.`}</Text>
+              </>
+            )}
+            <DataTable.Group rowLength={scoreRowLength(counts)}>
+              {outcomes.map(({ caption, heading, outcome }) => {
+                const rows = counts.flatMap((count, index) => (count.outcome === outcome ? [{ count, index }] : []))
+                const total = rows.reduce((sum, { count }) => sum + count.count, 0)
 
-              return rows.length === 0 ? null : (
-                <DataTable
-                  caption={caption}
-                  columns={[outcomeColumn(heading, total), { hidden: true, name: 'Keer' }]}
-                  key={outcome}
-                  rows={rows.map(({ count, index }) => {
-                    const label = slices[index]!.label
-                    const link = search?.score(count.goalsFor, count.goalsAgainst)
+                return rows.length === 0 ? null : (
+                  <DataTable
+                    caption={caption}
+                    columns={[outcomeColumn(heading, total), { hidden: true, name: 'Keer' }]}
+                    key={outcome}
+                    rows={rows.map(({ count, index }) => {
+                      const label = slices[index]!.label
+                      const link = search?.score(count.goalsFor, count.goalsAgainst)
 
-                    return {
-                      cells: [`${formatNumber(count.count)}×`],
-                      header: label,
-                      ...(link === undefined
-                        ? {}
-                        : { display: rowLinkText(label, link, `met ${label}`), href: link.href }),
-                      marker: <DonutChart.Swatch index={index} ranked slices={slices} />,
-                      note: outcomeWords[outcome],
-                    }
-                  })}
-                  // The outcomes are one list in a few tables, so none of them sorts.
-                  sortable={false}
-                />
-              )
-            })}
-          </DataTable.Group>
+                      return {
+                        cells: [`${formatNumber(count.count)}×`],
+                        header: label,
+                        ...(link === undefined
+                          ? {}
+                          : { display: rowLinkText(label, link, `met ${label}`), href: link.href }),
+                        marker: <DonutChart.Swatch index={index} ranked slices={slices} />,
+                        note: outcomeWords[outcome],
+                      }
+                    })}
+                    // The outcomes are one list in a few tables, so none of them sorts.
+                    sortable={false}
+                  />
+                )
+              })}
+            </DataTable.Group>
+          </Layout>
           {children}
         </>
       )}

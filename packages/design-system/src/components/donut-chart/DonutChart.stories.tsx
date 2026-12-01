@@ -54,6 +54,7 @@ const meta = preview.meta({
           'Een donutdiagram laat zien hoe een totaal over een paar delen is verdeeld, zoals de aanmeldingen over de maanden van een half jaar. Het totaal staat in het gat, en bij elke plak staat de waarde als rustige tekst, tot en met 18 plakken. De namen staan in de tabel ernaast.',
           'De plakken zijn groen voor iets positiefs, rood voor iets negatiefs en grijs voor gelijk, zoals de uitkomst van een wedstrijd. De pagina bepaalt welke getallen positief zijn: het onderdeel kent de betekenis niet.',
           'Met `ranked` gaan de plakken van goed naar slecht en krijgen de uitersten de sterkste kleur. Een `DonutChart.Swatch` geeft een rij van een tabel precies de kleur van de plak.',
+          'Staat het diagram in een brede kolom, zet het dan met zijn tabellen in een `DonutChart.WithTables`: de ring staat naast de tabellen waar daar plaats voor is, en anders erboven.',
           'Meer diagrammen naast elkaar zet je in een `DonutChart.Group`. Tellen de diagrammen hetzelfde, zoals de doelpunten voor en tegen, kies dan `scaled`: elke ring is zo groot als zijn totaal, zodat je het verschil in één blik ziet.',
           'Het diagram is een plaatje van getallen en daarom verborgen voor een schermlezer: zet dezelfde getallen in een `DataTable` ernaast, want het diagram is nooit de enige plek voor de getallen.',
         ].join('\n'),
@@ -181,6 +182,39 @@ const outcomes = [
   { heading: 'Verlies', tone: 'negative', word: 'verlies' },
 ] as const
 
+const ScoreTables = ({ slices }: { slices: readonly DonutChartSlice[] }) => (
+  <DataTable.Group
+    rowLength={
+      Math.max(...slices.map(({ label }) => label.length)) + Math.max(...slices.map(({ value }) => `${value}×`.length))
+    }
+  >
+    {outcomes.map(({ heading, tone, word }) => {
+      const rows = slices.flatMap((slice, index) => (slice.tone === tone ? [{ index, slice }] : []))
+
+      const total = rows.reduce((sum, { slice }) => sum + slice.value, 0)
+
+      return rows.length === 0 ? null : (
+        <DataTable
+          caption={`Uitslagen met ${word} en hoe vaak ze voorkwamen`}
+          columns={[
+            { name: `${heading}, ${total} keer`, shown: `${heading} ${total}×` },
+            { hidden: true, name: 'Keer' },
+          ]}
+          key={tone}
+          rows={rows.map(({ index, slice }) => ({
+            cells: [`${slice.value}×`],
+            header: slice.label,
+            marker: <DonutChart.Swatch index={index} ranked slices={slices} />,
+            note: word,
+          }))}
+          // The outcomes are half of a list in two tables, so neither sorts.
+          sortable={false}
+        />
+      )
+    })}
+  </DataTable.Group>
+)
+
 const ScoresCard = ({
   maxInlineSize = '24rem',
   slices,
@@ -194,37 +228,7 @@ const ScoresCard = ({
         Uitslagen geteld
       </Heading>
       <DonutChart ranked slices={slices} />
-      <DataTable.Group
-        rowLength={
-          Math.max(...slices.map(({ label }) => label.length)) +
-          Math.max(...slices.map(({ value }) => `${value}×`.length))
-        }
-      >
-        {outcomes.map(({ heading, tone, word }) => {
-          const rows = slices.flatMap((slice, index) => (slice.tone === tone ? [{ index, slice }] : []))
-
-          const total = rows.reduce((sum, { slice }) => sum + slice.value, 0)
-
-          return rows.length === 0 ? null : (
-            <DataTable
-              caption={`Uitslagen met ${word} en hoe vaak ze voorkwamen`}
-              columns={[
-                { name: `${heading}, ${total} keer`, shown: `${heading} ${total}×` },
-                { hidden: true, name: 'Keer' },
-              ]}
-              key={tone}
-              rows={rows.map(({ index, slice }) => ({
-                cells: [`${slice.value}×`],
-                header: slice.label,
-                marker: <DonutChart.Swatch index={index} ranked slices={slices} />,
-                note: word,
-              }))}
-              // The outcomes are half of a list in two tables, so neither sorts.
-              sortable={false}
-            />
-          )
-        })}
-      </DataTable.Group>
+      <ScoreTables slices={slices} />
     </Card>
   </div>
 )
@@ -243,6 +247,23 @@ const manyScores = [
   { label: '1–2', tone: 'negative', value: 101 },
   { label: '0–1', tone: 'negative', value: 74 },
 ] as const satisfies DonutChartSlice[]
+
+export const ScoresBesideTables = meta.story({
+  name: 'De ring naast de tabellen, waar de kaart breed genoeg is',
+  render: () => (
+    <div style={{ maxInlineSize: '38rem' }}>
+      <Card aria-labelledby="uitslagen-naast-kop">
+        <Heading id="uitslagen-naast-kop" level={2}>
+          Uitslagen geteld
+        </Heading>
+        <DonutChart.WithTables>
+          <DonutChart ranked slices={scores} />
+          <ScoreTables slices={scores} />
+        </DonutChart.WithTables>
+      </Card>
+    </div>
+  ),
+})
 
 export const ScoresWithThreeDigits = meta.story({
   name: 'Aantallen van drie cijfers: twee tabellen naast elkaar op een telefoon',

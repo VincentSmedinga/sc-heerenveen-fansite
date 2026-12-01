@@ -1,6 +1,6 @@
 import type { PublicStandingsRow } from '@fansite/db/queries'
-import type { KeyFigure } from '@fansite/design-system'
 
+import { type KeyFigure, signedNumber } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
 import type { HomeAwayTally } from './matches'
@@ -55,6 +55,49 @@ export function allSeasonsKeyFigures(
       figure: `${formatNumber(total.goalsFor)}–${formatNumber(total.goalsAgainst)}`,
       label: 'doelpunten',
       note: `voor en tegen ${scope} sinds ${since}`,
+    },
+  ]
+}
+
+/**
+ * The key figures of the theme page Resultaten: the matches played, how many we won, drew and
+ * lost, the points per match and the goal difference, all of the matches of the choice. The
+ * points per match are 3 for a win and 1 for a draw in every match counted, also in the cup, as
+ * the card Resultaten per hoofdtrainer counts them. `since` is the first season, for the page
+ * with all seasons. Without a played match there is nothing to count, and there are no figures.
+ */
+export function resultsKeyFigures(
+  total: HomeAwayTally,
+  choice: CompetitionChoice,
+  competitions: Iterable<string>,
+  since?: string,
+): KeyFigure[] {
+  if (total.pointsPerMatch === undefined) {
+    return []
+  }
+
+  const scope = `${scopeOf(choice, competitions)}${since === undefined ? '' : ` sinds ${since}`}`
+
+  return [
+    {
+      figure: formatNumber(total.played),
+      label: total.played === 1 ? 'wedstrijd' : 'wedstrijden',
+      note: `gespeeld ${scope}`,
+    },
+    {
+      figure: `${formatNumber(total.won)}–${formatNumber(total.drawn)}–${formatNumber(total.lost)}`,
+      label: 'gewonnen, gelijk, verloren',
+      note: scope,
+    },
+    {
+      figure: formatNumber(total.pointsPerMatch, 2),
+      label: 'punten per wedstrijd',
+      note: `3 voor winst en 1 voor gelijk, ${scope}`,
+    },
+    {
+      figure: signedNumber(total.goalsFor - total.goalsAgainst),
+      label: 'doelsaldo',
+      note: `${formatNumber(total.goalsFor)} voor en ${formatNumber(total.goalsAgainst)} tegen ${scope}`,
     },
   ]
 }

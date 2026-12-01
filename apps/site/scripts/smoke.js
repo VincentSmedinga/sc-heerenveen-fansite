@@ -1295,6 +1295,49 @@ await withEmptyDatabase((database) =>
     assert.equal(pickedAllMatches.status, 303)
     assert.equal(pickedAllMatches.headers.get('location'), '/wedstrijden/cijfers/alle?competitie=eredivisie')
     assert.equal((await fetch(`${origin}/wedstrijden/cijfers/alle?competitie=onzin`)).status, 404)
+    // The theme page Resultaten (#1814): the theme as the heading, the choices beside it, four
+    // key figures and three cards of level 2, without a bar "Op deze pagina" and, for now,
+    // without a link of its own in the bar of Wedstrijden.
+    const resultsPage = await fetch(`${origin}/wedstrijden/resultaten`)
+    const resultsHtml = await resultsPage.text()
+    assert.equal(resultsPage.status, 200)
+    assert.match(resultsHtml, /<title>Resultaten \d{4}\/\d{2}[^<]*<\/title>/)
+    assert.match(resultsHtml, /<h1 class="hf-heading-1">Resultaten<\/h1><\/div><div class="hf-page-toolbar"/)
+    assert.deepEqual(
+      [...resultsHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
+      ['2 uitslagen-geteld', '2 thuis-en-uit', '2 records'],
+    )
+    assert.deepEqual(
+      [...resultsHtml.matchAll(/<span class="hf-key-figure-label">([^<]+)<\/span>/g)].map(([, label]) => label),
+      ['wedstrijden', 'gewonnen, gelijk, verloren', 'punten per wedstrijd', 'doelsaldo'],
+    )
+    // The bar of Wedstrijden shares classes with it, so the check is on its label.
+    assert.doesNotMatch(resultsHtml, /Op deze pagina/)
+    assert.doesNotMatch(resultsHtml, /class="hf-navigation-sublink" href="\/wedstrijden\/resultaten/)
+    assert.match(resultsHtml, /<a class="hf-navigation-sublink" href="\/wedstrijden\/cijfers">Cijfers<\/a>/)
+    assert.match(resultsHtml, /<form [^>]*action="\/wedstrijden\/resultaten\/kies"/)
+    assert.match(
+      resultsHtml,
+      /<div aria-label="Welke wedstrijden"[^>]*>.*?href="\/wedstrijden\/resultaten\?competitie=beker"/s,
+    )
+    assert.match(resultsHtml, /<div class="hf-donut-chart-with-tables">/)
+    assert.match(resultsHtml, /Grootste overwinning/)
+    assert.match(resultsHtml, closedWikipediaCredit)
+    const allResultsPage = await fetch(`${origin}/wedstrijden/resultaten/alle?competitie=eredivisie`)
+    const allResultsHtml = await allResultsPage.text()
+    assert.equal(allResultsPage.status, 200)
+    assert.match(allResultsHtml, /<title>Resultaten sinds 1990\/91[^<]*<\/title>/)
+    assert.match(allResultsHtml, /<option[^>]*value="alle"[^>]*selected=""[^>]*>Alle seizoenen<\/option>/)
+    // The made-up seasons have matches of the Eredivisie and of the Eerste divisie, so the
+    // league is "de competitie".
+    assert.match(allResultsHtml, /in de competitie sinds \d{4}\/\d{2}/)
+    assert.match(allResultsHtml, /Langste reeks zonder nederlaag/)
+    const pickedResults = await fetch(`${origin}/wedstrijden/resultaten/kies?seizoen=alle&competitie=eredivisie`, {
+      redirect: 'manual',
+    })
+    assert.equal(pickedResults.status, 303)
+    assert.equal(pickedResults.headers.get('location'), '/wedstrijden/resultaten/alle?competitie=eredivisie')
+    assert.equal((await fetch(`${origin}/wedstrijden/resultaten?competitie=onzin`)).status, 404)
     // The bar under the menu keeps the choice in both links and marks Cijfers, and the items of
     // the menu itself keep no choice.
     assert.match(

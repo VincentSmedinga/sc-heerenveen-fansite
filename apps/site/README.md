@@ -540,6 +540,27 @@ Onder de Stand en onder de Uitslagen staat op Wedstrijden een link naar "Onze pl
 De bronvermelding (`SourceCredit`) staat onderaan de rechter kolom, zoals die van Wedstrijden onderaan zijn zijbalk staat.
 `pnpm test:a11y` gebruikt dezelfde verzonnen wedstrijden en stand van de seed.
 
+### De themapagina's van Wedstrijden
+
+Cijfers wordt in stappen zes themapagina's (#1812).
+De eerste is Resultaten, op `/wedstrijden/resultaten` (het lopende seizoen), `/wedstrijden/resultaten/<seizoen>` en `/wedstrijden/resultaten/alle` (#1814).
+De balk van Wedstrijden heeft er nog geen link naar, en Cijfers verandert nog niet: dat doet #1817.
+
+- **De opbouw** staat in `ThemePage` (`src/ThemePage.tsx`), en elke themapagina gebruikt haar: het thema als enige kop van niveau 1, de keuzes ernaast, de kerngetallen, desgewenst een kaart over de hele breedte (`full`), twee kolommen en de bronvermelding.
+  `columns="side"` geeft een brede en een smalle kolom, `columns="equal"` twee even brede.
+  Elke kolom is een sectie met een naam, en elke kaart een kop van niveau 2.
+  Een pagina zonder keuzes geeft geen `choices`.
+  De volgorde in de bron is de volgorde op een telefoon.
+- **De keuzes:** `ThemeChoices` is de seizoenskiezer, met "Alle seizoenen" eerst, en de schakelaar van de competitie.
+  De kiezer gaat via `<adres>/kies` (`pickedSeasonResponse`).
+- **Niets te tonen:** `notice` zet een zin in de plaats van de kerngetallen en de kaarten.
+  `NoMatchesYet` is die zin voor een seizoen zonder gespeelde wedstrijd, met de weg naar het vorige seizoen en naar alle seizoenen, en `ThemeNotice` voor een eigen zin.
+- **De gegevens:** `loadSeasonPage` voor een seizoen, en `loadAllSeasons`, `readSearchableMatches` en de titel en beschrijving uit `src/theme-data.ts`.
+  Het lopende seizoen is nooit "niet gevonden".
+- **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld, met de ring naast de tabellen waar de kaart breed genoeg is (`DonutChart.WithTables`), en in de zijkolom Thuis en uit en Records.
+  De punten per wedstrijd zijn 3 voor winst en 1 voor gelijk in elke wedstrijd van de keuze, zoals bij Resultaten per hoofdtrainer.
+  Records heet bij een seizoen zo en toont de regels van Uitersten (`ExtremesCard`); bij alle seizoenen is het `RecordsCard`.
+
 ### De spelers
 
 `/spelers` is een onderdeel van het hoofdmenu, na Wedstrijden en voor het forum, op `/spelers` en `/spelers/<seizoen>`; de oude adressen bestaan niet meer en hebben geen omleiding (zie _Spelers staat in het menu na Wedstrijden_).
