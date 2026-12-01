@@ -242,6 +242,7 @@ export const textColumnClass = (column: DataTableTextColumn) =>
     column.fold === true && 'hf-data-table-fold-column',
     column.bar === true && 'hf-numeric',
     column.mark === true && 'hf-data-table-mark-column',
+    column.more === true && 'hf-more-column',
   )
 
 /**
@@ -334,6 +335,7 @@ export const TextTableRows = ({
                 columns[index + 1]?.fold === true && 'hf-data-table-fold-column',
                 columns[index + 1]?.bar === true && 'hf-numeric',
                 columns[index + 1]?.mark === true && 'hf-data-table-mark-column',
+                columns[index + 1]?.more === true && 'hf-more-column',
               )}
               key={index}
             >

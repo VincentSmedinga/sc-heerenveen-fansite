@@ -7,6 +7,7 @@ import { formatNumber } from '../../number'
 import { Bar, BarPlace } from '../bar/Bar'
 import { Card } from '../card/Card'
 import { Heading } from '../heading/Heading'
+import { Link } from '../link/Link'
 import { PlayerName } from '../player-name/PlayerName'
 import { signedNumber, tableColumns, tableLegend } from '../table-columns'
 import { Text } from '../text/Text'
@@ -974,6 +975,56 @@ const waits: [club: string, days: number][] = [
   ['Proefstad SV', 1740],
   ['Teststad Boys', 38],
 ]
+
+const cupSeasons: [season: string, round: string, opponent: string][] = [
+  ['2025/26', 'Uitgeschakeld in de achtste finale', 'Proefstad SV 1–2'],
+  ['2024/25', 'Gewonnen', 'Nepclub ’s-Gravenvoorbeeld 2–0'],
+  ['2023/24', 'Verloren in de finale', 'Elders Combinatie 0–1'],
+]
+
+export const TextTableMoreColumns = meta.story({
+  name: 'Tabel met tekst en een kolom achter een knop',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Ook een kolom van een tabel met tekst kan achter de knop Toon meer: geef de kolom als `{ more: true, name }` en zet de tabel in `DataTable.More`. Dat past bij een kolom met tekst of een koppeling die je op een telefoon niet meteen nodig hebt. Hoort de tekst wel meteen in beeld, laat de kolom dan opvouwen (`fold`).',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole('columnheader')).toHaveLength(2)
+    await expect(canvas.queryByRole('link', { name: 'Proefstad SV 1–2' })).toBeNull()
+    await userEvent.click(canvas.getByRole('button', { name: 'Toon meer' }))
+    await expect(canvas.getAllByRole('columnheader')).toHaveLength(3)
+    await expect(canvas.getByRole('link', { name: 'Proefstad SV 1–2' })).toBeVisible()
+  },
+  render: () => (
+    <Card aria-labelledby="bekerseizoenen-kop" style={{ maxInlineSize: '21rem' }}>
+      <Heading id="bekerseizoenen-kop" level={2}>
+        De beker per seizoen
+      </Heading>
+      <DataTable.More>
+        <DataTable
+          appearance="text"
+          caption="Per seizoen hoe ver Testclub in de beker kwam, met de laatste wedstrijd"
+          columns={['Seizoen', 'Hoe ver', { more: true, name: 'Laatste wedstrijd' }]}
+          rows={cupSeasons.map(([season, round, opponent]) => ({
+            cells: [
+              round,
+              <Link href="#wedstrijd" key={season}>
+                {opponent}
+              </Link>,
+            ],
+            header: season,
+            href: '#seizoen',
+          }))}
+          sortable={false}
+        />
+      </DataTable.More>
+    </Card>
+  ),
+})
 
 export const TextTableWithBars = meta.story({
   name: 'Tabel met tekst en balken',

@@ -126,6 +126,35 @@ describe('DataTable.More', () => {
     expect(container.querySelector('.hf-more-column')).toBeNull()
   })
 
+  it.each([
+    ['sorts', true],
+    ['cannot sort', false],
+  ])('hides a column of a table with text that %s, with its header and cells', (_, sortable) => {
+    const { container } = render(
+      <DataTable.More>
+        <DataTable
+          appearance="text"
+          caption="De bekerseizoenen"
+          columns={['Seizoen', 'Ronde', { more: true, name: 'Laatste wedstrijd' }]}
+          rows={[
+            { cells: ['Finale', <a href="#een">Testclub 2–1</a>], header: '2025/26' },
+            { cells: ['Kwartfinale', 'FC Voorbeeld 0–1'], header: '2024/25' },
+          ]}
+          sortable={sortable}
+        />
+      </DataTable.More>,
+    )
+
+    expect([...container.querySelectorAll('th.hf-more-column')].map((cell) => cell.textContent)).toEqual([
+      'Laatste wedstrijd',
+    ])
+    expect([...container.querySelectorAll('td.hf-more-column')].map((cell) => cell.textContent)).toEqual([
+      'Testclub 2–1',
+      'FC Voorbeeld 0–1',
+    ])
+    expect(screen.getByRole('button', { name: 'Toon meer' })).toBeTruthy()
+  })
+
   it('puts the class on a column of a table that cannot sort as well', () => {
     const { container } = render(
       <DataTable caption="De tegenstanders" columns={columns} rows={rows} sortable={false} />,
