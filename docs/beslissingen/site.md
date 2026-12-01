@@ -4101,6 +4101,7 @@
 - **Waarom:** een eigen kaart en een eigen functie houden de top 10 zoals hij was, en de kaart verdwijnt zonder lege staat, want een zin "geen clubs" zou hier niets toevoegen.
 - **Alternatieven:** `topPointsOf` laten kiezen tussen boven- en onderkant (de teruggegeven vorm wordt dan voor twee dingen gebruikt); de kaart een zin laten tonen als er te weinig clubs zijn.
 - **Later:** zie _De kaarten Het makkelijkst en Het moeilijkst tonen een vaste top 5_ (27 november 2026): het minimum van 10 clubs is weg, en `hardestOf` geeft een plaats aan elke club die meetelt, hoogstens vijf.
+- **Later:** zie _Clubs met een gelijk gemiddelde of gelijke punten staan in de volgorde van de KNVB_ (1 december 2026): de volgorde bij een gelijke verhouding is nu die van de KNVB, en `hardestOf` draait haar om, behalve de naam.
 
 ## Het aantal toeschouwers staat als feit op de pagina van een wedstrijd, met de bron en de melding dat het een schatting is
 
@@ -9271,3 +9272,40 @@
     De zijkolom, al veel langer dan de hoofdkolom, zou nog langer worden.
   - Een nieuwe verdeling in het designsysteem.
     De bestaande `side` is genoeg.
+
+## Clubs met een gelijk gemiddelde of gelijke punten staan in de volgorde van de KNVB
+
+- **Datum:** 1 december 2026
+- **Besluit:** op Het makkelijkst en Het moeilijkst beslissen bij een gelijk gemiddelde de verliespunten, het doelsaldo, de doelpunten voor en dan de naam (#1849).
+  - **Het makkelijkst:** het hoogste gemiddelde, de minste verliespunten, het beste doelsaldo, de meeste doelpunten voor.
+  - **Het moeilijkst:** dezelfde volgorde andersom, behalve de naam, die van A tot Z blijft lopen.
+  - **Verliespunten** zijn 3 per gespeelde wedstrijd, min de behaalde punten.
+    Het doelsaldo en de doelpunten voor zijn de cijfers van de lijst, zonder strafschoppen.
+  - **Eén plek:** de volgorde staat in `compareTies` in `apps/site/src/opponents.ts`.
+- **Waarom:** [artikel 17 lid 1 van de KNVB](https://www.knvb.nl/downloads/bestand/27557/uitvoerings--wijzigingsbesluit---competitiebestuur-betaald-voetbal) (versie van november 2022) gebruikt tijdens de competitie punten, verliespunten, doelsaldo, doelpunten voor, onderling resultaat en dan het alfabet.
+  Het is de officiële volgorde die rekening houdt met het aantal wedstrijden.
+  Onderling resultaat zegt niets, want het gaat om tegenstanders van één club.
+- **Nadeel:** bij een gelijk gemiddelde boven 0 en onder 3 staat bij Het makkelijkst de club met de minste wedstrijden voor, andersom dan eerder.
+  Bij 3,00 heeft niemand verliespunten en beslist het doelsaldo.
+- **Alternatieven:** de volgorde van het WK 2026 van de FIFA (begint met het onderlinge resultaat en kent geen aantal wedstrijden); de meeste wedstrijden voor op beide kaarten (zoals eerder); het doelsaldo vóór de verliespunten.
+
+## De kolom Punten van Alle tegenstanders sorteert in dezelfde volgorde
+
+- **Datum:** 1 december 2026
+- **Besluit:** sorteren op de punten zet clubs met evenveel punten in de volgorde van de kaarten, en van laag naar hoog andersom (#1849).
+  - Clubs die dan nog gelijk staan, blijven in beide richtingen van A tot Z.
+  - De cel toont alleen de punten.
+    `pointsSortValues` geeft elke club een rangnummer als sorteerwaarde, zodat de tabel van het designsysteem niet verandert.
+  - De lijst begint van A tot Z, en de andere kolommen sorteren zoals eerder.
+- **Waarom:** de lijst en de kaarten ernaast moeten bij gelijke punten hetzelfde zeggen.
+- **Nadeel:** een club tegen wie we nog niet speelden, heeft geen verliespunten en staat dus boven de clubs met 0 punten uit gespeelde wedstrijden.
+- **Alternatieven:** alleen de kaarten veranderen; de lijst meteen in deze volgorde tonen (ze is dan niet meer van A tot Z).
+
+## Het aantal clubs staat in de regel over de gegevens
+
+- **Datum:** 1 december 2026
+- **Besluit:** de regel onder Alle tegenstanders noemt het aantal clubs in de tabel: "52 clubs, sinds 1990/91" (#1849).
+  Onder Het makkelijkst en Het moeilijkst eindigt de regel met een punt, en zegt een zin hoeveel clubs het minimum halen: "Daaraan voldoen 6 tegenstanders."
+- **Waarom:** een kaart heeft één regel over waarop ze rust.
+  Het aantal op de kaarten verklaart waarom een club met weinig punten toch bij Het makkelijkst kan staan.
+- **Alternatieven:** een zin onder de kop van Alle tegenstanders; op elke kaart hoogstens de helft van de clubs die meetellen, zodat geen club op beide staat (bij Europa met Thuis of Uit blijft dan geen tabel over).
