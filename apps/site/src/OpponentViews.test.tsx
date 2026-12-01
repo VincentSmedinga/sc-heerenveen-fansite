@@ -334,6 +334,57 @@ describe.each([
   })
 })
 
+describe.each([
+  { choice: 'all', minimum: 5 },
+  { choice: 'league', minimum: 5 },
+  { choice: 'playoffs', minimum: 2 },
+  { choice: 'cup', minimum: 3 },
+  { choice: 'europe', minimum: 2 },
+] as const)('the ranking cards with the choice $choice', ({ choice, minimum }) => {
+  const enough = record('Genoeg', minimum, 0, 0, 0, 0)
+  const tooFew = record('Weinig', minimum - 1, 0, 0, 0, 0)
+  const card = (low: boolean, records: PublicClubRecord[]) => (
+    <RankingCard
+      address="/tegenstanders"
+      choice={choice}
+      competitions={['Eredivisie']}
+      low={low}
+      query=""
+      records={{ all: records, away: records, home: records }}
+      since="2022/23"
+    />
+  )
+
+  describe.each([
+    ['Het makkelijkst', false],
+    ['Het moeilijkst', true],
+  ])('%s', (_title, low) => {
+    it.each([
+      ['Alle', 'gespeelde wedstrijden'],
+      ['Thuis', 'gespeelde thuiswedstrijden'],
+      ['Uit', 'gespeelde uitwedstrijden'],
+    ] as const)(`counts a club from ${minimum} matches for %s, and says so under the table`, (venue, matches) => {
+      render(card(low, [enough, tooFew]))
+      chooseVenue(venue)
+
+      expect(namesIn(tables()[0] ?? null)).toEqual(['Genoeg'])
+      expect(screen.getByText(new RegExp(`tegen clubs met minstens ${minimum} ${matches}$`, 'u'))).toBeTruthy()
+    })
+
+    it.each([
+      ['Alle', 'gespeelde wedstrijden'],
+      ['Thuis', 'gespeelde thuiswedstrijden'],
+      ['Uit', 'gespeelde uitwedstrijden'],
+    ] as const)(`names ${minimum} for %s in the sentence when no club has that many`, (venue, matches) => {
+      render(card(low, [tooFew]))
+      chooseVenue(venue)
+
+      expect(screen.getByText(`Nog geen club met minstens ${minimum} ${matches}.`)).toBeTruthy()
+      expect(tables()).toEqual([])
+    })
+  })
+})
+
 describe('LastWinCard', () => {
   const places = [
     { days: 2762, lastWin: '2019-04-21', name: 'FC Twente', slug: 'fc-twente' },

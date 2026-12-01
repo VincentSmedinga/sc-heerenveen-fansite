@@ -507,8 +507,19 @@ export function stadiumsOf(matches: readonly PublicClubMatch[]): Stadium[] {
 /** The points against a club: 3 for a win and 1 for a draw, in the cup too. */
 export const pointsOf = (record: { drawn: number; won: number }) => record.won * 3 + record.drawn
 
-/** How many matches a club needs for the lists of the average points. */
-export const topPointsMinimum = 5
+/**
+ * How many played matches a club needs, within the choice of competition, for the lists of the
+ * average points. We played most clubs far fewer times in the cup, the play-offs and Europe
+ * than in the league, so those choices ask for less. Home and away count the same number as
+ * both together.
+ */
+export const topPointsMinimum: Record<CompetitionChoice, number> = {
+  all: 5,
+  cup: 3,
+  europe: 2,
+  league: 5,
+  playoffs: 2,
+}
 
 /** How many places the card Het makkelijkst shows. */
 export const topPointsPlaces = 5
@@ -520,14 +531,15 @@ export type PointsPlace = { name: string; place: number; played: number; points:
  * The top 5 of the clubs against which sc Heerenveen took the most points per match, from the
  * records the page already has, so for the choice of the page. The points are the ones of the
  * column Punten (`pointsOf`) and the average is those points per played match. Only a club with
- * at least `topPointsMinimum` played matches counts, because a club met once or twice would
- * otherwise be on top. Level averages go by the number of matches, then by name; the order
- * compares the real ratio and not the rounded number, and every club has a place of its own.
+ * at least the `topPointsMinimum` of `choice` in played matches counts, because a club we
+ * hardly met would otherwise be on top. Level averages go by the number of matches, then by
+ * name; the order compares the real ratio and not the rounded number, and every club has a
+ * place of its own.
  * `played` is the number of matches of all the clubs that count, not only of those shown.
  * With fewer than five clubs that count, it has a place for each of them.
  */
-export function topPointsOf(records: readonly PublicClubRecord[]) {
-  const counting = records.filter((record) => record.played >= topPointsMinimum)
+export function topPointsOf(records: readonly PublicClubRecord[], choice: CompetitionChoice) {
+  const counting = records.filter((record) => record.played >= topPointsMinimum[choice])
 
   const places = counting
     .map((record) => ({ name: record.name, played: record.played, points: pointsOf(record), slug: record.slug }))
@@ -600,14 +612,14 @@ export function clubQuery(competition: CompetitionChoice, venue: Venue, page: nu
 
 /**
  * The 5 clubs against which sc Heerenveen took the fewest points per match, for the card Het
- * moeilijkst under the top 5. It counts the same clubs (`topPointsMinimum` played matches) and
+ * moeilijkst under the top 5. It counts the same clubs (`topPointsMinimum` of `choice`) and
  * the same points, and orders on the real ratio, lowest first. Level ratios go by the most
  * matches, then by name. With fewer than five clubs that count, it has a place for each of
  * them, so a club can be in this list and in the top 5. `played` is the number of matches of
  * all the clubs that count.
  */
-export function hardestOf(records: readonly PublicClubRecord[]) {
-  const counting = records.filter((record) => record.played >= topPointsMinimum)
+export function hardestOf(records: readonly PublicClubRecord[], choice: CompetitionChoice) {
+  const counting = records.filter((record) => record.played >= topPointsMinimum[choice])
 
   const places = counting
     .map((record) => ({ name: record.name, played: record.played, points: pointsOf(record), slug: record.slug }))

@@ -604,6 +604,7 @@ describe('topPointsOf', () => {
   it('divides the points by the played matches and puts the highest average first', () => {
     const { places } = topPointsOf(
       withFiller([record('Laag', 1, 1, 3), record('Hoog', 4, 1, 0), record('Midden', 2, 2, 1)]),
+      'all',
     )
 
     expect(places.slice(0, 3).map(({ name, place, played, points }) => [place, name, points, played])).toEqual([
@@ -616,6 +617,7 @@ describe('topPointsOf', () => {
   it('leaves out a club with fewer than five played matches, whatever its average', () => {
     const { places, played } = topPointsOf(
       withFiller([record('Eén keer', 1, 0, 0), record('Vier keer', 4, 0, 0), record('Vijf', 0, 0, 5)]),
+      'all',
     )
 
     expect(places.map(({ name }) => name)).toContain('Vijf')
@@ -629,21 +631,22 @@ describe('topPointsOf', () => {
     const records = Array.from({ length: 12 }, (_, index) =>
       record(`Club ${String(index).padStart(2, '0')}`, 5 - (index % 5), 0, index % 5),
     )
-    const { places, played } = topPointsOf(records)
+    const { places, played } = topPointsOf(records, 'all')
 
     expect(places).toHaveLength(5)
     expect(played).toBe(60)
 
     const many = Array.from({ length: 30 }, (_, index) => record(`Club ${index}`, 5 - (index % 5), 0, index % 5))
 
-    expect(topPointsOf(many).places).toHaveLength(5)
-    expect(topPointsOf(many).places.at(-1)?.place).toBe(5)
+    expect(topPointsOf(many, 'all').places).toHaveLength(5)
+    expect(topPointsOf(many, 'all').places.at(-1)?.place).toBe(5)
   })
 
   it('puts the club with more matches first on a level average, and then goes by name', () => {
     // 2 points per match for each: 10 out of 5, 12 out of 6, and the same 10 out of 5 twice.
     const { places } = topPointsOf(
       withFiller([record('Zeta', 3, 1, 1), record('Beta', 3, 1, 1), record('Alfa', 3, 3, 0), record('Gamma', 3, 0, 3)]),
+      'all',
     )
 
     expect(places.slice(0, 4).map(({ name }) => name)).toEqual(['Alfa', 'Beta', 'Zeta', 'Gamma'])
@@ -651,13 +654,13 @@ describe('topPointsOf', () => {
 
   it('orders on the real ratio and not on the rounded average', () => {
     // 19 out of 8 (2,375) and 31 out of 13 (2,3846) both show as 2,38; the second is higher.
-    const { places } = topPointsOf(withFiller([record('Acht', 6, 1, 1), record('Dertien', 10, 1, 2)]))
+    const { places } = topPointsOf(withFiller([record('Acht', 6, 1, 1), record('Dertien', 10, 1, 2)]), 'all')
 
     expect(places.slice(0, 2).map(({ name }) => name)).toEqual(['Dertien', 'Acht'])
   })
 
   it('gives clubs with the same average each a place of their own, from 1', () => {
-    const { places } = topPointsOf(withFiller([record('B', 2, 1, 2), record('A', 2, 1, 2)]))
+    const { places } = topPointsOf(withFiller([record('B', 2, 1, 2), record('A', 2, 1, 2)]), 'all')
 
     expect(places.slice(0, 2).map(({ name, place }) => [place, name])).toEqual([
       [1, 'A'],
@@ -668,13 +671,13 @@ describe('topPointsOf', () => {
   it('has a place for each club that counts when there are fewer than five', () => {
     const two = [record('Een', 5, 0, 0), record('Twee', 0, 0, 5), record('Vier', 4, 0, 0)]
 
-    expect(topPointsOf(two).places.map(({ name }) => name)).toEqual(['Een', 'Twee'])
-    expect(topPointsOf(two).played).toBe(10)
+    expect(topPointsOf(two, 'all').places.map(({ name }) => name)).toEqual(['Een', 'Twee'])
+    expect(topPointsOf(two, 'all').played).toBe(10)
   })
 
   it('has no places, and no matches, when no club has five played matches', () => {
-    expect(topPointsOf([record('Vier', 4, 0, 0)])).toEqual({ places: [], played: 0 })
-    expect(topPointsOf([])).toEqual({ places: [], played: 0 })
+    expect(topPointsOf([record('Vier', 4, 0, 0)], 'all')).toEqual({ places: [], played: 0 })
+    expect(topPointsOf([], 'all')).toEqual({ places: [], played: 0 })
   })
 })
 
@@ -698,12 +701,10 @@ describe('hardestOf', () => {
   ]
 
   it('gives the clubs with the fewest points per match, the lowest first, from place 1', () => {
-    const { places } = hardestOf([
-      ...many,
-      record('Derde', 1, 1, 3),
-      record('Vierde', 1, 2, 2),
-      record('Vijfde', 2, 0, 3),
-    ])
+    const { places } = hardestOf(
+      [...many, record('Derde', 1, 1, 3), record('Vierde', 1, 2, 2), record('Vijfde', 2, 0, 3)],
+      'all',
+    )
 
     expect(places.slice(0, 5).map(({ name, place, points }) => [place, name, points])).toEqual([
       [1, 'Laagste', 0],
@@ -717,46 +718,52 @@ describe('hardestOf', () => {
 
   it('puts the club with more matches first on a level ratio, and then goes by name', () => {
     // 1 point per match for each: 5 out of 5, 6 out of 6, and the same 5 out of 5 twice.
-    const { places } = hardestOf([
-      ...Array.from({ length: 8 }, (_, index) => record(`Hoog ${index}`, 4, 1, 0)),
-      record('Zeta', 0, 5, 0),
-      record('Beta', 0, 5, 0),
-      record('Alfa', 0, 6, 0),
-      record('Gamma', 0, 5, 0),
-    ])
+    const { places } = hardestOf(
+      [
+        ...Array.from({ length: 8 }, (_, index) => record(`Hoog ${index}`, 4, 1, 0)),
+        record('Zeta', 0, 5, 0),
+        record('Beta', 0, 5, 0),
+        record('Alfa', 0, 6, 0),
+        record('Gamma', 0, 5, 0),
+      ],
+      'all',
+    )
 
     expect(places.slice(0, 5).map(({ name }) => name)).toEqual(['Alfa', 'Beta', 'Gamma', 'Zeta', 'Hoog 0'])
   })
 
   it('orders on the real ratio and not on the rounded average', () => {
     // 19 out of 8 (2,375) and 31 out of 13 (2,3846) both show as 2,38; the first is lower.
-    const { places } = hardestOf([
-      ...Array.from({ length: 8 }, (_, index) => record(`Hoog ${index}`, 4, 1, 0)),
-      record('Dertien', 10, 1, 2),
-      record('Acht', 6, 1, 1),
-    ])
+    const { places } = hardestOf(
+      [
+        ...Array.from({ length: 8 }, (_, index) => record(`Hoog ${index}`, 4, 1, 0)),
+        record('Dertien', 10, 1, 2),
+        record('Acht', 6, 1, 1),
+      ],
+      'all',
+    )
 
     expect(places.slice(0, 2).map(({ name }) => name)).toEqual(['Acht', 'Dertien'])
   })
 
   it('leaves out a club with fewer than five played matches', () => {
-    const { places } = hardestOf([...many, record('Vier keer', 0, 0, 4)])
+    const { places } = hardestOf([...many, record('Vier keer', 0, 0, 4)], 'all')
 
     expect(places.map(({ name }) => name)).not.toContain('Vier keer')
   })
 
   it('counts the matches of every club that counts', () => {
-    expect(hardestOf(many).played).toBe(55)
+    expect(hardestOf(many, 'all').played).toBe(55)
   })
 
   it('has at most five places, and one for each club that counts when there are fewer', () => {
-    expect(hardestOf(many).places).toHaveLength(5)
-    expect(hardestOf([...many.slice(0, 2), record('Vier', 0, 0, 4)]).places).toHaveLength(2)
-    expect(hardestOf([record('Vier', 0, 0, 4)])).toEqual({ places: [], played: 0 })
+    expect(hardestOf(many, 'all').places).toHaveLength(5)
+    expect(hardestOf([...many.slice(0, 2), record('Vier', 0, 0, 4)], 'all').places).toHaveLength(2)
+    expect(hardestOf([record('Vier', 0, 0, 4)], 'all')).toEqual({ places: [], played: 0 })
   })
 
   it('has no places when there is no club', () => {
-    expect(hardestOf([])).toEqual({ places: [], played: 0 })
+    expect(hardestOf([], 'all')).toEqual({ places: [], played: 0 })
   })
 
   it('shares no club with the top 5 when there are ten clubs and no two are level', () => {
@@ -769,11 +776,43 @@ describe('hardestOf', () => {
         5 - Math.floor(points / 3) - (points % 3),
       ),
     )
-    const top = topPointsOf(clubs).places.map(({ slug }) => slug)
-    const hardest = hardestOf(clubs).places.map(({ slug }) => slug)
+    const top = topPointsOf(clubs, 'all').places.map(({ slug }) => slug)
+    const hardest = hardestOf(clubs, 'all').places.map(({ slug }) => slug)
 
     expect(hardest).toHaveLength(5)
     expect(hardest.filter((slug) => top.includes(slug))).toEqual([])
+  })
+})
+
+describe.each([
+  ['all', 5],
+  ['league', 5],
+  ['playoffs', 2],
+  ['cup', 3],
+  ['europe', 2],
+] as const)('the minimum of the ranking cards with the choice %s', (choice, minimum) => {
+  /** A club we beat every time. */
+  const record = (name: string, played: number): PublicClubRecord => ({
+    country: null,
+    drawn: 0,
+    goalsAgainst: 0,
+    goalsFor: 0,
+    id: name.length,
+    lost: 0,
+    name,
+    played,
+    slug: name.toLowerCase().replaceAll(' ', '-'),
+    won: played,
+  })
+  const records = [record('Genoeg', minimum), record('Te weinig', minimum - 1)]
+
+  it(`counts a club from ${minimum} played matches for Het makkelijkst and Het moeilijkst`, () => {
+    for (const rank of [topPointsOf, hardestOf]) {
+      const { places, played } = rank(records, choice)
+
+      expect(places.map(({ name }) => name)).toEqual(['Genoeg'])
+      expect(played).toBe(minimum)
+    }
   })
 })
 
