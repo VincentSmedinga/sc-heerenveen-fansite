@@ -1,3 +1,5 @@
+import { expect } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
@@ -19,6 +21,7 @@ const meta = preview.meta({
         component: [
           'Een rij kerngetallen zet twee tot vier grote getallen bovenaan een pagina, zoals bij een speler, zodat de bezoeker in één blik ziet waar het over gaat.',
           'Elk getal staat in een eigen kaart, met een woord en een korte regel die zegt wat het telt; een schermlezer leest elk getal als één zin. Voor feiten met een naam onder elkaar is een `DescriptionList` onder elkaar er.',
+          'Een getal blijft op één regel: in een smalle kaart worden de cijfers kleiner.',
           'Hij is gebouwd uit `Card` en `Text`.',
         ].join('\n'),
       },
@@ -104,6 +107,85 @@ export const FourAcrossNarrow = meta.story({
           { figure: '52', label: 'doelpunten', note: 'in alle competities' },
           { figure: '1,26', label: 'doelpunten per wedstrijd', note: 'in de 2 seizoenen met opstellingen' },
           { figure: '103', label: 'keer de nul', note: 'in 1 op de 3 wedstrijden' },
+        ]}
+      />
+    </div>
+  ),
+})
+
+export const ShortInNarrowCard = meta.story({
+  name: 'Korte getallen in een smalle kaart',
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+
+    const rootSize = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const numbers = [...canvasElement.querySelectorAll<HTMLElement>('.hf-key-figure-number')]
+    let smaller = 0
+
+    for (const number of numbers) {
+      const text = document.createRange()
+      text.selectNodeContents(number)
+      const [line, ...more] = text.getClientRects()
+      const room = number.getBoundingClientRect().width
+      const width = line?.width ?? 0
+
+      // One line, inside the card.
+      await expect(more).toHaveLength(0)
+      await expect(width).toBeLessThanOrEqual(room + 0.5)
+
+      // Either the full size of the token, or just small enough to fill the card.
+      if (Number.parseFloat(getComputedStyle(number).fontSize) < 3.25 * rootSize - 0.1) {
+        smaller += 1
+        await expect(width).toBeGreaterThan(room * 0.97)
+      }
+    }
+
+    // The four figures two by two are too wide for their cards, the two below them are not.
+    await expect(smaller).toBe(4)
+  },
+  render: () => (
+    <div className="hf-flow" style={{ maxInlineSize: '18rem' }}>
+      <KeyFigures
+        figures={[
+          { figure: '115', label: 'wedstrijden', note: 'voor Testclub' },
+          { figure: '17–6', label: 'doelpunten', note: 'voor en tegen' },
+          { figure: '+240', label: 'doelsaldo', note: 'in alle competities' },
+          { figure: '1,48', label: 'punten per wedstrijd', note: 'in de competitie' },
+        ]}
+      />
+      <KeyFigures
+        figures={[
+          { figure: '+13', label: 'doelsaldo', note: 'dit seizoen' },
+          { figure: '2,00', label: 'punten per wedstrijd', note: 'dit seizoen' },
+        ]}
+      />
+    </div>
+  ),
+})
+
+export const FourInNarrowestColumn = meta.story({
+  name: 'Een rij van vier in een heel smalle kolom, onder elkaar',
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+
+    const list = canvasElement.querySelector<HTMLElement>('.hf-key-figures')
+    const cards = [...canvasElement.querySelectorAll<HTMLElement>('.hf-key-figure')]
+
+    // One card to a row, as wide as the list.
+    await expect(new Set(cards.map((card) => Math.round(card.getBoundingClientRect().top))).size).toBe(4)
+
+    for (const card of cards) {
+      await expect(card.getBoundingClientRect().width).toBeCloseTo(list?.getBoundingClientRect().width ?? 0, 0)
+    }
+  },
+  render: () => (
+    <div style={{ maxInlineSize: '13rem' }}>
+      <KeyFigures
+        figures={[
+          { figure: '115', label: 'wedstrijden', note: 'voor Testclub' },
+          { figure: '17–6', label: 'doelpunten', note: 'voor en tegen' },
+          { figure: '+240', label: 'doelsaldo', note: 'in alle competities' },
+          { figure: '1,48', label: 'punten per wedstrijd', note: 'in de competitie' },
         ]}
       />
     </div>

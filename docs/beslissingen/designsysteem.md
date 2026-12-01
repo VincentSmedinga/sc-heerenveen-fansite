@@ -3391,6 +3391,7 @@
   De projecteigenaar zag het op acceptatie.
 - **Alternatieven:** vier naast elkaar tot een grens en dan twee aan twee (de grens is een keuze van de pagina, niet van het component); een raster van drie kolommen (dan staat er één alleen).
 - **Later:** vervangt "vier naast elkaar op een breed scherm" uit de beslissing "Elk kerngetal staat in een eigen kaart, en de kaarten wrappen", en "vanaf een breder scherm naast elkaar" uit "Kerngetallen zijn een lijst met één zin per getal, en alleen het getal is groot".
+- **Later:** zie _Vier kerngetallen staan onder elkaar in een kolom die te smal is voor twee_ (1 december 2026): in een kolom onder 14 rem staan ze een per rij.
 
 ## `DataTable` heeft een rij voor een onderbreking
 
@@ -4658,6 +4659,7 @@
   Twee tokens bestonden al, en de grootste zichtbare stap is 4 pixels.
   De uitslag is de kop van de pagina.
 - **Alternatieven:** twee maten (de cijfers in een rij en het gemiddelde groeien dan van 18 naar 24 pixels); alleen de gewichten gelijktrekken (de zes maten blijven).
+- **Later:** sinds 1 december 2026 is een kort kerngetal in een kaart die te smal is kleiner dan het token van het kerngetal (#1832); zie _Een kort kerngetal wordt alleen kleiner in een kaart die te smal is_.
 
 ## Elk groot getal is 700, en het gewicht 800 verdwijnt
 
@@ -5661,6 +5663,37 @@
 - **Waarom:** tot en met 1994/95 gaf een overwinning 2 punten (zie _Een kaart over één seizoen telt de punten zoals dat seizoen ze telde_ in `site.md`).
   Het designsysteem kent geen seizoenen, dus de pagina kiest.
 - **Alternatieven:** een eigenschap `season` (dan moet het designsysteem de regel kennen); alleen de schaal aanpassen (de lijn en de sleutel tellen dan nog 3).
+
+## Een kort kerngetal wordt alleen kleiner in een kaart die te smal is
+
+- **Datum:** 1 december 2026
+- **Besluit:** een getal in `KeyFigures` staat altijd op één regel, en een getal van vier tekens of minder wordt alleen kleiner waar zijn kaart er te smal voor is (#1832).
+  - Het component geeft zo'n getal zijn breedte in em mee (`--hf-key-figure-width`), opgeteld uit de breedte van elk teken in de koppenletter.
+    De lettergrootte is de kleinste van het token en de breedte van de kaart gedeeld door dat getal.
+    Ze staat in `--hf-key-figure-short-font-size`: een token bij de lettergroottes, dat `key-figures.css` per getal opnieuw zet.
+  - Een teken dat niet in de lijst staat, telt als een hele em, zodat het getal ook dan past.
+  - Elke kaart is nu een container, niet alleen de kaart met een lang getal.
+  - Een getal van vijf tekens of meer houdt zijn eigen regel: het krimpt mee met een vast deel van de breedte van de kaart.
+  - Een bezoeker die de letterafstand groter zet (WCAG 1.4.12) ziet een kort getal dat zijn kaart vult tot ongeveer 7 pixels buiten die kaart steken, in de ruimte ernaast.
+    De breedte kent die afstand niet, en er valt niets weg.
+- **Waarom:** een getal over twee regels leest als twee getallen, en op een breed scherm is er ruimte genoeg.
+  "115" is 1,92 em breed en "+240" 2,54 em, en CSS kan de breedte van een tekst niet opvragen.
+  Met de breedte erbij blijft een getal dat past zo groot als eerst.
+  Op een telefoon van 320 pixels gaat "+240" van 52 naar 37 pixels en "17–6" naar 38.
+- **Alternatieven:** kleinere letters op elke breedte (het getal valt dan overal minder op); alleen het afbreken verbieden (een getal kan dan buiten zijn kaart steken); een vast deel van de kaart per aantal tekens, zoals bij lange getallen (dan krimpt "1,48" ook waar het past, omdat het smaller is dan "+240"); meten met JavaScript (de pagina toont het getal dan eerst te groot, en zonder JavaScript werkt het niet).
+
+## Vier kerngetallen staan onder elkaar in een kolom die te smal is voor twee
+
+- **Datum:** 1 december 2026
+- **Besluit:** in een kolom smaller dan 14 rem staan vier kerngetallen in `KeyFigures` een per rij, in plaats van twee aan twee (#1832).
+  - De grens is de breedte van de lijst zelf, in rem, dus ze volgt de tekstgrootte van de browser.
+  - Op een telefoon van 320 pixels is de lijst 18 rem breed, dus bij gewone tekst verandert er niets.
+    Met de tekst op 200% is ze 8 tot 12 rem breed, en dan staan de kaarten onder elkaar.
+- **Waarom:** twee kaarten naast elkaar hebben bij grote tekst geen ruimte voor hun getal: de binnenruimte neemt dan het grootste deel van de kaart.
+  Een kort getal werd daar 12 tot 18 pixels, kleiner dan bij gewone tekst.
+  Onder elkaar is het 75 tot 104 pixels, groter dan bij gewone tekst.
+  Het volgt de lat van #1786: eerst afbreken, dan onder elkaar zetten, en niets verbergen.
+- **Alternatieven:** de getallen kleiner laten worden zonder ondergrens (ze lezen dan niet meer); een ondergrens voor de letters (het getal valt dan buiten zijn kaart); ook twee of drie kerngetallen onder elkaar zetten (die lopen bij grote tekst al door naar een eigen regel).
 
 ## `BarChart.Trend` kan een tweede lijn gestippeld tekenen, en `FormChart` het seizoen ervoor
 

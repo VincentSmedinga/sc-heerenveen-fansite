@@ -14,6 +14,14 @@ describe('the CSS of the container queries of #1421', () => {
     expect(css).not.toMatch(/@media \(width/u)
   })
 
+  it('puts four key figures one under the other in a column that is too narrow for two', () => {
+    const css = read('key-figures.css')
+
+    expect(css).toMatch(
+      /@container hf-key-figures \(inline-size < 14rem\) \{\s*\.hf-key-figures-four > \.hf-key-figure \{\s*flex-basis: 100%;/u,
+    )
+  })
+
   it('lets the list of players wait for the width of the block around it', () => {
     const css = read('../player-list/player-list.css')
 
