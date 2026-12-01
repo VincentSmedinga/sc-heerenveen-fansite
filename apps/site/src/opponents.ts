@@ -396,7 +396,7 @@ export function earlierNames(own: readonly NamePeriodLine[], heading: string): s
 /**
  * The record of the meetings, newest first: the total, at home and away, and the biggest win
  * and the biggest loss, by the difference in goals. When two are level, the later one wins, as
- * on the card Uitersten. A win needs a difference in our favour and a loss one against us.
+ * on the card Records. A win needs a difference in our favour and a loss one against us.
  */
 export function summaryOf(meetings: readonly Meeting[]): ClubSummary {
   const biggest = (score: (meeting: Meeting) => number) =>
