@@ -82,7 +82,9 @@ describe('the page Toegankelijkheid', () => {
   })
 
   it('names what does not work yet with text at 200%', () => {
-    expect(plain).toMatch(/Met tekst op 200% schuiven Cijfers en clubpagina(&#x27;|')s nog zijwaarts\./)
+    expect(plain).toMatch(
+      /Met tekst op 200% schuiven Rondom, Historie, Beker en Europa en clubpagina(&#x27;|')s nog zijwaarts\./,
+    )
     expect(html).toContain('Soms lopen dan jaren door elkaar.')
   })
 

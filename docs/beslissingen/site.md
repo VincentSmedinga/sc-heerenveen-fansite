@@ -5895,6 +5895,7 @@
 - **Later:** de volgorde van de rijen is sinds #1282 Eredivisie, Eerste divisie, Play-offs, KNVB Beker, Europa en Johan Cruijff Schaal, en Europa telt de play-offs niet meer, dus de regel onder de tabel hoort nu bij de rij Play-offs; zie _De play-offs voor Europees voetbal zijn een keuze van een eigen, tussen Eredivisie en Beker_.
 - **Later:** de kaart heeft sinds #1354 geen regel Europa meer, maar een regel voor elke Europese beker; zie _De kaart Per competitie toont elke Europese competitie op een eigen regel_.
 - **Later:** sinds 30 november 2026 is die regel een voetnoot bij de rij Play-offs (#1766); zie _Uitleg bij een rij is een voetnoot met een sterretje_ in `designsysteem.md`.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1817): de kaart staat nu op Beker en Europa, op het witte vlak.
 
 ## Spelers · Cijfers van alle seizoenen heeft de kaart Meeste seizoenen in de selectie
 
@@ -6090,6 +6091,8 @@
   De regel "Land onbekend" houdt de kaart eerlijk zolang de redactie nog niet alle clubs een land heeft gegeven (#1265).
 - **Alternatieven:** de onbekenden weglaten (de totalen kloppen dan niet met Per competitie); een kaart die elke keuze van competitie negeert, zoals Per competitie (de keuze Europa en Alles zeggen dan hetzelfde en de werkbalk doet niets op deze kaart).
 - **Later:** de kaart telt sinds #1282 de play-offs niet meer, want die zijn tegen Nederlandse clubs; de regel Nederland valt weg als er geen echte Europese wedstrijd tegen een Nederlandse club is; zie _De play-offs voor Europees voetbal zijn een keuze van een eigen, tussen Eredivisie en Beker_.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1817): de kaart staat nu op Beker en Europa, rechts van Per competitie.
+  Die pagina heeft geen keuze, dus de kaart telt daar altijd alle Europese wedstrijden.
 
 ## De redactie geeft een club een land op de pagina van de club en op een werklijst
 
@@ -9057,6 +9060,8 @@
   - **Onze plek in de competitie:** de link onder de stand op Wedstrijden gaat naar de bovenkant van Seizoen, waar onze plek bij de kerngetallen staat.
   - **Een pagina zonder keuze:** de balk van Seizoen en van Beker en Europa leest `?competitie=` niet en geeft niets door.
   - **Wat met Cijfers verdwijnt:** de lange namen van de rijen onder Eerste doelpunt; ze heten overal "Wij" en "Zij".
+  - **Tekst op 200%:** de pagina Toegankelijkheid noemt in plaats van Cijfers de themapagina's die dan nog zijwaarts schuiven: Rondom, Historie en Beker en Europa.
+    Gemeten op 360 pixels breed met letters van 32 pixels, op de kopie van acceptatie van 25 november 2026.
     Het onderdeel `CardGroup` blijft in het designsysteem, ook al gebruikt geen pagina het nu.
 
 ## De themapagina's heten Seizoen, Resultaten, Doelpunten, Rondom, Historie en Beker en Europa
