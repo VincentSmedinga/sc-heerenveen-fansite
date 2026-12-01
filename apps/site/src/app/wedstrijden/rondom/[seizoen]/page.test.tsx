@@ -117,8 +117,38 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
     const cup = await render({ competitie: 'beker' })
 
     expect(keyFiguresOf(cup)).toContain('1 scheidsrechter, in de Beker')
-    // No formation in the cup, so the card is left out.
+    // No formation in the cup, so the card is left out, and the name of its column with it.
     expect(headingsOf(cup)).toEqual(['1 ', '2 toeschouwers', '2 scheidsrechters'])
+    expect(sectionsOf(cup).map(([, label]) => label)).toEqual(['De toeschouwers', 'De scheidsrechters'])
+  })
+
+  it('names the second column after the formations when there is no referee', async () => {
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...earlier,
+      matches: themeMatches.map((match) => ({ ...match, referee: null })),
+    })
+
+    const html = await render()
+
+    expect(headingsOf(html)).toEqual(['1 ', '2 toeschouwers', '2 formaties'])
+    expect(sectionsOf(html).map(([, label]) => label)).toEqual(['De toeschouwers', 'De formaties'])
+  })
+
+  it('keeps its cards for a choice without any data in a season that has some', async () => {
+    // The cup has no number of visitors, no referee and no formation; the league has them.
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...earlier,
+      matches: themeMatches.map((match) =>
+        match.competition === 'KNVB Beker' ? { ...match, attendance: null, referee: null } : match,
+      ),
+    })
+
+    const html = await render({ competitie: 'beker' })
+
+    expect(headingsOf(html)).toEqual(['1 ', '2 toeschouwers'])
+    expect(cardOf(html, 'toeschouwers')).toContain('We hebben van dit seizoen nog geen toeschouwersaantallen.')
+    expect(html).not.toContain('hebben we geen toeschouwers, scheidsrechters of formaties')
+    expect(keyFiguresOf(html)).toEqual([])
   })
 
   it('has Toeschouwers with its table behind "Per thuiswedstrijd", and the white and soft cards', async () => {

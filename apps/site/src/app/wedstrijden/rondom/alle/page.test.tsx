@@ -20,7 +20,8 @@ vi.mock('#src/matches', async (importOriginal) => ({
 vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
 
 // The three matches of 2025/26, and five of an older season with one referee: with those he has
-// enough matches for the top of the card, and the other referee of 2025/26 has not.
+// enough matches for the top of the card, and the other referee of 2025/26 has not. One away
+// match of that season had more visitors than any home match.
 const older: AllMatch[] = Array.from({ length: 5 }, (_, index) => ({
   ...themeMatches[1]!,
   attendance: 40000 + index,
@@ -30,7 +31,15 @@ const older: AllMatch[] = Array.from({ length: 5 }, (_, index) => ({
   referee: 'Jan Voorbeeld',
   season: '2001/02',
 }))
-const matches: AllMatch[] = [...older, ...themeMatches]
+const away: AllMatch = {
+  ...older[0]!,
+  attendance: 50000,
+  home: false,
+  matchDate: '2001-10-01',
+  opponent: 'Uit Testclub',
+  referee: null,
+}
+const matches: AllMatch[] = [...older, away, ...themeMatches]
 
 const render = async (searchParams: Record<string, string | string[]> = {}) =>
   withoutIcons(renderToStaticMarkup(await AllSeasonsAroundPage({ searchParams: Promise.resolve(searchParams) })))
@@ -92,7 +101,9 @@ describe('the page /wedstrijden/rondom/alle', () => {
   it('has the sentences of Toeschouwers, and the top of the referees', async () => {
     const html = await render()
 
-    expect(cardOf(html, 'toeschouwers')).toContain('Het meest ooit: ')
+    // The card names the match with the most visitors, home or away; the key figure above it
+    // is the home match with the most.
+    expect(cardOf(html, 'toeschouwers')).toMatch(/Het meest ooit: <strong[^>]*>50\.000<\/strong>, bij Uit Testclub/)
     expect(cardOf(html, 'toeschouwers')).not.toContain('hf-bar-chart')
     expect(cardOf(html, 'scheidsrechters')).toContain('Jan Voorbeeld')
     expect(cardOf(html, 'scheidsrechters')).not.toContain('Karin Proefstad')

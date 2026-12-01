@@ -116,6 +116,11 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
   const attendance = attendanceOf(data.matches, competition)
   const referees = refereesOf(data.matches, competition)
   const formations = formationsOf(data.matches, seasonFormations, competition)
+  // The name of the second column says which of its cards are there.
+  const sideCards = [
+    ...(referees.known === 0 ? [] : ['de scheidsrechters']),
+    ...(formations.rows.length === 0 ? [] : ['de formaties']),
+  ]
 
   return (
     <ThemePage
@@ -136,7 +141,7 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
         label: 'De toeschouwers',
       }}
       side={
-        referees.known === 0 && formations.rows.length === 0
+        sideCards.length === 0
           ? undefined
           : {
               cards: (
@@ -145,13 +150,16 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
                   <FormationsCard {...formations} />
                 </>
               ),
-              label: 'De scheidsrechters en de formaties',
+              label: capitalised(sideCards.join(' en ')),
             }
       }
       theme="Rondom"
     />
   )
 }
+
+/** The words with a capital first letter, as a name starts. */
+const capitalised = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}`
 
 /**
  * Our formations in the matches of a season. The card Formaties is a bonus: when they can't be
