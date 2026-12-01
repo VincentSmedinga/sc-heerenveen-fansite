@@ -54,7 +54,7 @@ const meta = preview.meta({
           'Een donutdiagram laat zien hoe een totaal over een paar delen is verdeeld, zoals de aanmeldingen over de maanden van een half jaar. Het totaal staat in het gat, en bij elke plak staat de waarde als rustige tekst, tot en met 18 plakken. De namen staan in de tabel ernaast.',
           'De plakken zijn groen voor iets positiefs, rood voor iets negatiefs en grijs voor gelijk, zoals de uitkomst van een wedstrijd. De pagina bepaalt welke getallen positief zijn: het onderdeel kent de betekenis niet.',
           'Met `ranked` gaan de plakken van goed naar slecht en krijgen de uitersten de sterkste kleur. Een `DonutChart.Swatch` geeft een rij van een tabel precies de kleur van de plak.',
-          'Staat het diagram in een brede kolom, zet het dan met zijn tabellen in een `DonutChart.WithTables`: de ring staat naast de tabellen waar daar plaats voor is, en anders erboven.',
+          'Staat het diagram in een brede kolom, zet het dan met zijn tabellen in een `DonutChart.WithTables`: de ring staat naast de tabellen waar daar plaats voor is, en anders erboven. Twee ringen in een `DonutChart.Group` gaan zo naast één tabel; zet die tabel met haar legenda in een `DonutChart.Table`.',
           'Meer diagrammen naast elkaar zet je in een `DonutChart.Group`. Tellen de diagrammen hetzelfde, zoals de doelpunten voor en tegen, kies dan `scaled`: elke ring is zo groot als zijn totaal, zodat je het verschil in één blik ziet.',
           'Het diagram is een plaatje van getallen en daarom verborgen voor een schermlezer: zet dezelfde getallen in een `DataTable` ernaast, want het diagram is nooit de enige plek voor de getallen.',
         ].join('\n'),
@@ -397,4 +397,32 @@ export const ScaledEmpty = meta.story({
 export const ScaledNarrow = meta.story({
   name: 'Onder elkaar op een smalle plek houdt elke ring zijn grootte naar verhouding',
   render: scaledCard([6, 8, 7, 9, 5, 10], [2, 3, 1, 4, 2, 1], '20rem'),
+})
+
+export const ScaledBesideTable = meta.story({
+  name: 'Twee ringen naast hun tabel, waar de kaart breed genoeg is',
+  render: () => (
+    <div style={{ maxInlineSize: '38rem' }}>
+      <Card aria-labelledby="per-maand-naast-kop">
+        <Heading id="per-maand-naast-kop" level={2}>
+          Aanmeldingen per maand
+        </Heading>
+        <DonutChart.WithTables>
+          <DonutChart.Group scaled>
+            <DonutChart slices={slicesOf(positive)} title="Aanmeldingen" tone="positive" />
+            <DonutChart slices={slicesOf(negative)} title="Afmeldingen" tone="negative" />
+          </DonutChart.Group>
+          <DonutChart.Table>
+            <DataTable
+              caption={caption}
+              columns={['Maand', 'Aan', 'Af']}
+              legend="Aan: aanmeldingen. Af: afmeldingen."
+              rows={labels.map((label, index) => ({ cells: [positive[index]!, negative[index]!], header: label }))}
+              sortable={false}
+            />
+          </DonutChart.Table>
+        </DonutChart.WithTables>
+      </Card>
+    </div>
+  ),
 })

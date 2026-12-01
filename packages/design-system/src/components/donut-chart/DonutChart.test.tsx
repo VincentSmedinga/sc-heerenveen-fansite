@@ -472,6 +472,23 @@ describe('DonutChart.Group scaled', () => {
   })
 })
 
+describe('DonutChart.Table', () => {
+  it('is one block for a table and its legend, with the space of a card between them, and passes its props on', () => {
+    const { container } = render(
+      <DonutChart.Table className="extra" id="tabel">
+        <p>De tabel</p>
+      </DonutChart.Table>,
+    )
+    const block = container.firstElementChild!
+
+    expect(block.className).toBe('hf-donut-chart-table hf-flow extra')
+    expect(block.id).toBe('tabel')
+    expect(block.textContent).toBe('De tabel')
+    // The table is the text of the numbers: a screen reader reads it.
+    expect(block.hasAttribute('aria-hidden')).toBe(false)
+  })
+})
+
 describe('DonutChart.WithTables', () => {
   it('holds the chart and then the tables, in the order they are given, and passes its props on', () => {
     const { container } = render(

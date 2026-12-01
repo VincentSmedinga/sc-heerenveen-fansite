@@ -147,6 +147,22 @@
       flex: 999 1 calc((var(--hf-data-table-group-row, 8) * 1ch + 2.125rem) * 3 + 2 * var(--hf-space-l));
       min-inline-size: 0;
     }
+
+    /*
+     * Two rings in a group beside one table, which stands with its legend in a block of its
+     * own (DonutChart.Table). The group asks the width of two columns of its grid, so the
+     * rings stay beside each other, and takes twice as much of the rest as the table. A scaled
+     * group keeps its rows for the titles and the rings, as it has on its own.
+     */
+    > .hf-donut-chart-group {
+      flex: 2 1 calc(20rem + var(--hf-space-m));
+      min-inline-size: 0;
+    }
+
+    > .hf-donut-chart-table {
+      flex: 1 1 10rem;
+      min-inline-size: 0;
+    }
   }
 
   /*
