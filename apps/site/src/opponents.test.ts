@@ -642,16 +642,6 @@ describe('topPointsOf', () => {
     expect(topPointsOf(many, 'all').places.at(-1)?.place).toBe(5)
   })
 
-  it('puts the club with more matches first on a level average, and then goes by name', () => {
-    // 2 points per match for each: 10 out of 5, 12 out of 6, and the same 10 out of 5 twice.
-    const { places } = topPointsOf(
-      withFiller([record('Zeta', 3, 1, 1), record('Beta', 3, 1, 1), record('Alfa', 3, 3, 0), record('Gamma', 3, 0, 3)]),
-      'all',
-    )
-
-    expect(places.slice(0, 4).map(({ name }) => name)).toEqual(['Alfa', 'Beta', 'Zeta', 'Gamma'])
-  })
-
   it('orders on the real ratio and not on the rounded average', () => {
     // 19 out of 8 (2,375) and 31 out of 13 (2,3846) both show as 2,38; the second is higher.
     const { places } = topPointsOf(withFiller([record('Acht', 6, 1, 1), record('Dertien', 10, 1, 2)]), 'all')
@@ -676,8 +666,8 @@ describe('topPointsOf', () => {
   })
 
   it('has no places, and no matches, when no club has five played matches', () => {
-    expect(topPointsOf([record('Vier', 4, 0, 0)], 'all')).toEqual({ places: [], played: 0 })
-    expect(topPointsOf([], 'all')).toEqual({ places: [], played: 0 })
+    expect(topPointsOf([record('Vier', 4, 0, 0)], 'all')).toEqual({ clubs: 0, places: [], played: 0 })
+    expect(topPointsOf([], 'all')).toEqual({ clubs: 0, places: [], played: 0 })
   })
 })
 
@@ -716,22 +706,6 @@ describe('hardestOf', () => {
     expect(places).toHaveLength(5)
   })
 
-  it('puts the club with more matches first on a level ratio, and then goes by name', () => {
-    // 1 point per match for each: 5 out of 5, 6 out of 6, and the same 5 out of 5 twice.
-    const { places } = hardestOf(
-      [
-        ...Array.from({ length: 8 }, (_, index) => record(`Hoog ${index}`, 4, 1, 0)),
-        record('Zeta', 0, 5, 0),
-        record('Beta', 0, 5, 0),
-        record('Alfa', 0, 6, 0),
-        record('Gamma', 0, 5, 0),
-      ],
-      'all',
-    )
-
-    expect(places.slice(0, 5).map(({ name }) => name)).toEqual(['Alfa', 'Beta', 'Gamma', 'Zeta', 'Hoog 0'])
-  })
-
   it('orders on the real ratio and not on the rounded average', () => {
     // 19 out of 8 (2,375) and 31 out of 13 (2,3846) both show as 2,38; the first is lower.
     const { places } = hardestOf(
@@ -759,11 +733,11 @@ describe('hardestOf', () => {
   it('has at most five places, and one for each club that counts when there are fewer', () => {
     expect(hardestOf(many, 'all').places).toHaveLength(5)
     expect(hardestOf([...many.slice(0, 2), record('Vier', 0, 0, 4)], 'all').places).toHaveLength(2)
-    expect(hardestOf([record('Vier', 0, 0, 4)], 'all')).toEqual({ places: [], played: 0 })
+    expect(hardestOf([record('Vier', 0, 0, 4)], 'all')).toEqual({ clubs: 0, places: [], played: 0 })
   })
 
   it('has no places when there is no club', () => {
-    expect(hardestOf([], 'all')).toEqual({ places: [], played: 0 })
+    expect(hardestOf([], 'all')).toEqual({ clubs: 0, places: [], played: 0 })
   })
 
   it('shares no club with the top 5 when there are ten clubs and no two are level', () => {
@@ -813,6 +787,77 @@ describe.each([
       expect(places.map(({ name }) => name)).toEqual(['Genoeg'])
       expect(played).toBe(minimum)
     }
+  })
+})
+
+/**
+ * The order of the two cards, step by step. Each pair of clubs is level on every step before
+ * the one it tests, and every step after it says the opposite, so a step that goes or moves
+ * fails.
+ */
+describe('the order of Het makkelijkst and Het moeilijkst', () => {
+  const record = (name: string, results: [number, number, number], goals: [number, number] = [0, 0]) => {
+    const [won, drawn, lost] = results
+
+    return {
+      country: null,
+      drawn,
+      goalsAgainst: goals[1],
+      goalsFor: goals[0],
+      id: name.length,
+      lost,
+      name,
+      played: won + drawn + lost,
+      slug: name.toLowerCase(),
+      won,
+    } satisfies PublicClubRecord
+  }
+  const namesOf = (rank: typeof topPointsOf, records: PublicClubRecord[]) =>
+    rank(records, 'cup').places.map(({ name }) => name)
+
+  it.each([
+    [
+      'the points per match',
+      record('Zeta', [7, 0, 1], [8, 8]),
+      // 7 points from 3 matches is a lower average, with fewer points lost.
+      record('Alfa', [2, 1, 0], [20, 0]),
+    ],
+    ['the fewest points lost', record('Zeta', [2, 0, 1], [3, 3]), record('Alfa', [4, 0, 2], [20, 2])],
+    ['the best goal difference', record('Zeta', [2, 0, 1], [5, 1]), record('Alfa', [2, 0, 1], [20, 17])],
+    ['the most goals for', record('Zeta', [2, 0, 1], [6, 3]), record('Alfa', [2, 0, 1], [4, 1])],
+  ])('goes by %s, and the other way round on Het moeilijkst', (_step, stronger, weaker) => {
+    for (const records of [
+      [stronger, weaker],
+      [weaker, stronger],
+    ]) {
+      expect(namesOf(topPointsOf, records)).toEqual([stronger.name, weaker.name])
+      expect(namesOf(hardestOf, records)).toEqual([weaker.name, stronger.name])
+    }
+  })
+
+  it('goes by the name from A to Z on both cards when nothing else tells two clubs apart', () => {
+    const records = [record('Zeta', [2, 0, 1], [4, 1]), record('Alfa', [2, 0, 1], [4, 1])]
+
+    expect(namesOf(topPointsOf, records)).toEqual(['Alfa', 'Zeta'])
+    expect(namesOf(hardestOf, records)).toEqual(['Alfa', 'Zeta'])
+  })
+
+  it('takes 0 points from 6 matches as harder than 0 points from 3', () => {
+    const records = [record('Zes', [0, 0, 6], [5, 6]), record('Drie', [0, 0, 3], [0, 9])]
+
+    expect(namesOf(hardestOf, records)).toEqual(['Zes', 'Drie'])
+    expect(namesOf(topPointsOf, records)).toEqual(['Drie', 'Zes'])
+  })
+
+  it('counts every club with enough matches, also those without a place', () => {
+    const records = [
+      ...Array.from({ length: 7 }, (_, index) => record(`Club ${index}`, [3, 0, 0])),
+      record('Te weinig', [2, 0, 0]),
+    ]
+
+    expect(topPointsOf(records, 'cup').clubs).toBe(7)
+    expect(hardestOf(records, 'cup').clubs).toBe(7)
+    expect(topPointsOf(records, 'cup').places).toHaveLength(5)
   })
 })
 
