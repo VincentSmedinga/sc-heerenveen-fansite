@@ -122,6 +122,14 @@ export type BarChartTrendProps = {
    * Give what it means as text next to the chart.
    */
   apart?: readonly (null | number)[]
+  /**
+   * A second line on the same places and scale, such as the same figure a season earlier: it is
+   * drawn dotted and in sand, in the same way as the stretch that is `apart`, but it is a line
+   * of its own that does not join `values`, and it goes under the line. `null` is a gap. The
+   * tooltip also points at the places where only this line has a value; `labels` gives the text
+   * of both lines. It is part of the picture, so give its numbers as text next to the chart.
+   */
+  compare?: readonly (null | number)[] | undefined
   /** `smooth` (the default) never goes past its values, `straight` has straight stretches. */
   curve?: TrendCurve
   /** Whether the line has an edge round it that parts it from the bars. The default is yes. */
@@ -159,9 +167,26 @@ const underPercentOf = (value: number, max: number) => Math.round(Math.min(1, va
  * that keeps its width in pixels. There is no line before its first point. With `labels`, a
  * tooltip follows the pointer along the line (see `TrendPointer`).
  */
-const Trend = ({ apart, curve = 'smooth', edge = true, endDot = true, labels, max, values }: BarChartTrendProps) => {
-  const scale = max ?? Math.max(1, ...values.map((value) => value ?? 0), ...(apart ?? []).map((value) => value ?? 0))
+const Trend = ({
+  apart,
+  compare,
+  curve = 'smooth',
+  edge = true,
+  endDot = true,
+  labels,
+  max,
+  values,
+}: BarChartTrendProps) => {
+  const scale =
+    max ??
+    Math.max(
+      1,
+      ...values.map((value) => value ?? 0),
+      ...(apart ?? []).map((value) => value ?? 0),
+      ...(compare ?? []).map((value) => value ?? 0),
+    )
   const path = monotonePath(values, scale, curve)
+  const comparePath = compare ? monotonePath(compare, scale, curve) : ''
   // The dotted stretch joins the places on both sides of it, so the line does not break.
   const apartPath = monotonePath(
     values.map((value, index) => {
@@ -197,14 +222,15 @@ const Trend = ({ apart, curve = 'smooth', edge = true, endDot = true, labels, ma
     }) as CSSProperties
   const points = labels
     ? values.map((value, index) => {
-        const own = value ?? apart?.[index] ?? null
+        const other = apart?.[index] ?? null
+        const own = value ?? other ?? compare?.[index] ?? null
         const label = labels[index]
 
         return own === null || label === null || label === undefined || label === false
           ? null
           : {
               across: acrossOf(index + 0.5, values.length),
-              at: (value === null ? underPercentOf : percentOf)(own, scale),
+              at: (value === null && other !== null ? underPercentOf : percentOf)(own, scale),
               label,
             }
       })
@@ -219,6 +245,8 @@ const Trend = ({ apart, curve = 'smooth', edge = true, endDot = true, labels, ma
         preserveAspectRatio="none"
         viewBox={`0 0 ${Math.max(1, values.length)} 100`}
       >
+        {edge && comparePath !== '' && <path className="hf-bar-chart-trend-edge" d={comparePath} />}
+        {comparePath !== '' && <path className="hf-bar-chart-trend-apart" d={comparePath} />}
         {edge && <path className="hf-bar-chart-trend-edge" d={path} />}
         {edge && apartPath !== '' && <path className="hf-bar-chart-trend-edge" d={apartPath} />}
         <path className="hf-bar-chart-trend-line" d={path} />

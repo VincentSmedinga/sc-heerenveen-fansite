@@ -88,6 +88,7 @@ import { splitPersonName } from './player-name'
 import { noCleanSheetSentence } from './players-top'
 import { type PointsCount, threePoints } from './points'
 import { PointsLine } from './PointsLine'
+import { comparisonSentence, type SeasonComparison } from './season-comparison'
 import { goalsPath } from './season-page'
 import { isEnglishPage, squadPageName } from './season-squad'
 import { figureCell } from './table-values'
@@ -966,14 +967,19 @@ const outcomeWord: Record<FormResult, string> = { G: 'Gelijk', V: 'Verlies', W: 
  * gets, because the chart is hidden from it: the totals, and in a fold the points and the
  * average of each round, which are the numbers the tooltip of the line gives. The cup ties
  * don't count. Without a result it is a sentence for visitors and no chart. `points` is how
- * the season counted them: the chart, its key and the tables follow it.
+ * the season counted them: the chart, its key and the tables follow it. With a `comparison` the
+ * season before is the dotted line of the chart, and its numbers are text too: a sentence with
+ * the points after the same number of matches, and a column of the table per round.
  */
 export function SeasonCard({
+  comparison,
   matches,
   points = threePoints,
   season,
   surface,
 }: {
+  /** The season before, held against this one (see `seasonComparisonOf`). */
+  comparison?: SeasonComparison | undefined
   matches: PublicMatch[]
   points?: PointsCount
   season?: string | undefined
@@ -991,6 +997,9 @@ export function SeasonCard({
   // The same function as the line of the chart, so the table and the tooltip agree.
   const { perWin } = points
   const averages = averagesOf(results, undefined, perWin)
+  // The season before is counted with the points of this season, as its dotted line is.
+  const before = comparison === undefined ? [] : averagesOf(comparison.previousResults, undefined, perWin)
+  const rounds = Math.max(results.length, comparison?.previousResults.length ?? 0)
   const count = (result: FormResult) => results.filter((item) => item === result).length
   const [won, drawn, lost] = [count('W'), count('G'), count('V')]
 
@@ -1008,7 +1017,18 @@ export function SeasonCard({
         <Text>{noResultsSentence(season, ' van de competitie')}</Text>
       ) : (
         <>
-          <FormChart matches={places} pointsPerWin={perWin} results={results} />
+          <FormChart
+            matches={places}
+            pointsPerWin={perWin}
+            previous={
+              comparison === undefined
+                ? undefined
+                : { league: comparison.league, name: comparison.previous, results: comparison.previousResults }
+            }
+            results={results}
+            season={comparison?.season}
+          />
+          {comparison !== undefined && <Text>{comparisonSentence(results, comparison, perWin)}</Text>}
           <DataTable
             caption={`Uitslagen van sc Heerenveen ${whenOf(season)}, met de punten`}
             columns={['Uitslag', tableColumns.played, tableColumns.points]}
@@ -1024,28 +1044,56 @@ export function SeasonCard({
           />
           <Disclosure summary="Per speelronde">
             <DataTable
-              caption="Uitslagen van sc Heerenveen per speelronde, met de punten en het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden"
-              columns={['Ronde', 'Uitslag', tableColumns.points, { abbreviation: 'Gem', name: 'Gemiddelde' }]}
+              caption={`Uitslagen van sc Heerenveen per speelronde, met de punten en het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden${comparison === undefined ? '' : `, en dat gemiddelde in ${comparison.previous}`}`}
+              columns={[
+                'Ronde',
+                'Uitslag',
+                tableColumns.points,
+                { abbreviation: 'Gem', name: 'Gemiddelde' },
+                ...(comparison === undefined
+                  ? []
+                  : [{ abbreviation: comparison.previous.slice(2), name: `Gemiddelde in ${comparison.previous}` }]),
+              ]}
               legend={tableLegend([tableColumns.points])}
-              rows={results.map((result, index) => ({
-                cells: [
-                  outcomeWord[result],
-                  pointsOf(result, perWin),
-                  figureCell(averages[index] ?? 0, formatAverage(averages[index] ?? 0)),
-                ],
-                header: String(index + 1),
-              }))}
+              rows={Array.from({ length: rounds }, (_, index) => {
+                const result = results[index]
+                const earlier = before[index]
+                const average = averages[index]
+
+                return {
+                  cells: [
+                    result === undefined ? noMatch : outcomeWord[result],
+                    result === undefined ? noMatch : pointsOf(result, perWin),
+                    average === undefined ? noMatch : figureCell(average, formatAverage(average)),
+                    ...(comparison === undefined
+                      ? []
+                      : [earlier === undefined ? noMatch : figureCell(earlier, formatAverage(earlier))]),
+                  ],
+                  header: String(index + 1),
+                }
+              })}
             />
             <Text appearance="meta">
               Gem is het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden, zoals de lijn.
+              {comparison !== undefined &&
+                ` ${comparison.previous.slice(2)} is hetzelfde gemiddelde in ${comparison.previous}, zoals de stippellijn.`}
+              {comparison !== undefined && rounds > Math.min(results.length, comparison.previousResults.length) && (
+                <> Een streepje betekent dat die ronde geen wedstrijd was.</>
+              )}
             </Text>
           </Disclosure>
+          {comparison?.includesTwoPointSeasons === true && (
+            <PointsLine points={{ includesTwoPointSeasons: true, perWin }} />
+          )}
         </>
       )}
-      <DataLine limits={[`alleen de ${league}`]} />
+      <DataLine limits={[comparison?.league === undefined ? `alleen de ${league}` : 'alleen de competitie']} />
     </Card>
   )
 }
+
+/** The cell of a round a season has no match for, which a line under the table explains. */
+const noMatch: DataTableCell = { sortValue: null, text: '–' }
 
 /** The letter, the word a screen reader says and the tone of a result, for a `MarkRow`. */
 export const markOf: Record<FormResult, MarkRowMark> = {

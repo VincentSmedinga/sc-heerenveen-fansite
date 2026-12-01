@@ -2914,6 +2914,7 @@
   Het "nog niet" voor de eerste vier speelrondes uit het issue komt daarom nergens voor.
 - **Alternatieven:** de andere grafieken nu al noemen (ze bestaan nog niet); de tabel boven de uitklapper laten staan zonder uitklapper (een kaart met een tabel van 34 rijen).
 - **Later:** de uitklapper heet sinds 30 november 2026 "Per speelronde" (#1761); zie _Een uitklapper met cijfers heet "Per …"_ in `designsysteem.md`.
+- **Later:** sinds 1 december 2026 geeft de tooltip bij een seizoen ervoor het gemiddelde van beide seizoenen, en heeft de tabel per speelronde een kolom met het gemiddelde van dat seizoen (zie _Verloop van het seizoen houdt het seizoen ervoor als stippellijn_ in `site.md`, #1826).
 
 ## De pagina van een club toont de nieuwste vijf koppen die de club noemen
 

@@ -4016,6 +4016,7 @@
   De streepjes verschillen in vorm van de gewone lijn, dus kleur is niet het enige teken (1.4.1).
 - **Alternatieven:** een holle stip per plek (te nadrukkelijk, en de lijn breekt); een tweede `Trend` over dezelfde grafiek (dubbele schaal en dubbel werk).
 - **Later:** zie _Het gestippelde stuk van een lijn mag onder de grond_ (30 november 2026): een waarde van `apart` onder 0 komt onder de grond.
+- **Later:** sinds 1 december 2026 kan een `Trend` ook een hele tweede lijn gestippeld tekenen, met de optie `compare`, zonder tweede `Trend` (zie _`BarChart.Trend` kan een tweede lijn gestippeld tekenen, en `FormChart` het seizoen ervoor_, #1826).
 
 ## Een regel over de ruimte van het component is een container query, een regel over het scherm een media query
 
@@ -5660,3 +5661,16 @@
 - **Waarom:** tot en met 1994/95 gaf een overwinning 2 punten (zie _Een kaart over één seizoen telt de punten zoals dat seizoen ze telde_ in `site.md`).
   Het designsysteem kent geen seizoenen, dus de pagina kiest.
 - **Alternatieven:** een eigenschap `season` (dan moet het designsysteem de regel kennen); alleen de schaal aanpassen (de lijn en de sleutel tellen dan nog 3).
+
+## `BarChart.Trend` kan een tweede lijn gestippeld tekenen, en `FormChart` het seizoen ervoor
+
+- **Datum:** 1 december 2026
+- **Besluit:** `BarChart.Trend` heeft de optie `compare`: een tweede reeks op dezelfde plekken en dezelfde schaal, gestippeld in zand zoals `apart`, onder de lijn en zonder aan `values` te sluiten (#1826).
+  De tooltip wijst ook de plekken aan waar alleen deze reeks een waarde heeft, en `labels` geeft de tekst van beide.
+  - **`FormChart`** krijgt `previous` (de naam, de uitslagen en de competitie als die anders is) en `season`.
+    De stippellijn is hetzelfde gemiddelde, geteld met `pointsPerWin`, de grafiek heeft plekken voor het langste van de twee seizoenen, en de sleutel zegt "Stippellijn 2025/26." of "Stippellijn 1992/93 (Eerste divisie).".
+    De tooltip geeft beide gemiddelden met hun seizoen: "2026/27: **1,8**, 2025/26: 1,4".
+- **Waarom:** `apart` is een stuk van dezelfde lijn dat aansluit op de plekken ervoor en erna, en dat past niet bij een seizoen dat verder doorloopt of eerder stopt.
+  Eén `Trend` houdt één tooltip en één schaal.
+  De streepjes verschillen in vorm van de lijn, dus kleur is niet het enige teken (1.4.1), en de zand-kleur is dezelfde die op Historie al staat.
+- **Alternatieven:** `apart` voor het hele seizoen ervoor (het sluit aan op de lijn en trekt stukken mee als het seizoen ervoor langer of korter is); een tweede `BarChart.Trend` (twee tooltips die elk één lijn kennen, en de eerdere afwijzing "dubbele schaal en dubbel werk" blijft staan).

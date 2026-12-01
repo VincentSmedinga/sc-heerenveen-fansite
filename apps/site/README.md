@@ -485,6 +485,8 @@ Historie en Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijd
 - **Seizoen** (`app/wedstrijden/seizoen`): in de brede kolom Verloop van het seizoen, Verloop op de ranglijst en Hoe de wedstrijden verlopen, met de twee tabellen van die laatste naast elkaar waar de kaart breed genoeg is (`beside` op `DataTable.More`) en daar met de rijen Wij en Zij onder Eerste doelpunt, en in de zijkolom Reeksen met daaronder "Meer van …".
   De eerste drie tellen de competitie van het seizoen, en Reeksen en "Meer van …" elke wedstrijd.
   Elke kaart zegt dat op haar laatste regel.
+  Verloop van het seizoen houdt het seizoen ervoor als stippellijn in de grafiek, met een zin en een kolom in "Per speelronde" voor wie de grafiek niet ziet (`src/season-comparison.ts`, #1826).
+  Dat gebeurt alleen als we van de seizoenen die voorbij zijn alle uitslagen van de competitie hebben.
   De pagina leest `?competitie=` niet.
   De vier kerngetallen (`seasonKeyFigures`) zijn van de competitie: onze plek, de wedstrijden, gewonnen–gelijk–verloren en de punten.
   Ze komen uit onze rij van de stand, die ook de wedstrijden telt waarvan we de uitslag niet kennen en de punten geeft zoals ze waren: 2 voor winst tot 1995, na aftrek.
