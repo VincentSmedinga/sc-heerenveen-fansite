@@ -90,7 +90,8 @@ import { MatchSearchLink, rowLinkText } from './MatchSearchLink'
 import { coachesCardOf, scoreCountsCard } from './matchShortcuts'
 import { splitPersonName } from './player-name'
 import { noCleanSheetSentence } from './players-top'
-import { type PointsCount, pointsNote, threePoints, withPointsNote } from './points'
+import { type PointsCount, threePoints } from './points'
+import { PointsLine } from './PointsLine'
 import { goalsPath } from './season-page'
 import { isEnglishPage, squadPageName } from './season-squad'
 import { figureCell } from './table-values'
@@ -733,7 +734,6 @@ export function HomeAwayCard({
   surface?: 'default' | 'soft'
 }) {
   const { away, home, leagueOnly, total } = homeAwayOf(matches, competition, points.perWin)
-  const note = pointsNote(points)
   const sides: HomeAwayTally[] = [home, away]
   const row = (header: string, cell: (side: HomeAwayTally) => number | string) => ({
     cells: sides.map(cell),
@@ -777,7 +777,7 @@ export function HomeAwayCard({
             // A fixed series of figures in an order that tells a story: no sorting.
             sortable={false}
           />
-          {leagueOnly && note !== undefined && <Text appearance="meta">{`Punten: ${note}.`}</Text>}
+          {leagueOnly && <PointsLine points={points} />}
           {/* Over all seasons the search behind these would find hundreds of matches. */}
           {since === undefined && (
             <>
@@ -847,7 +847,7 @@ export function MatchesCard({
  * The two tables stand next to each other where the card is wide enough (see DataTable.More),
  * and the rows of the first one are Wij and Zij: its header, Eerste doelpunt, says the rest,
  * and the short names leave room for both tables. `points` is how the season counted them,
- * which the legend says for a season that gave two points for a win.
+ * which a line under the tables says for a season that gave two points for a win.
  */
 export function MatchFlowCard({
   level = 2,
@@ -898,7 +898,7 @@ export function MatchFlowCard({
             <DataTable
               caption="Wat er gebeurt na de stand bij de rust"
               columns={['Stand bij de rust', ...flowColumns]}
-              legend={tableLegend(withPointsNote(flowColumns, tableColumns.points, pointsNote(points)))}
+              legend={tableLegend(flowColumns)}
               rows={[
                 { cells: flowCells(atHalfTime.ahead), header: 'Voor' },
                 { cells: flowCells(atHalfTime.level), header: 'Gelijk' },
@@ -908,6 +908,7 @@ export function MatchFlowCard({
               sortable={false}
             />
           </DataTable.More>
+          <PointsLine points={points} />
           <Text>
             {wonAfterTrailing === 0
               ? 'Na een achterstand wonnen we nog geen wedstrijd. '

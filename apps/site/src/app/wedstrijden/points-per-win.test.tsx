@@ -187,11 +187,11 @@ describe('the pages of a season until 1994/95', () => {
     )
   })
 
-  it('counts two for a win in Hoe de wedstrijden verlopen, and says so in the legend', async () => {
+  it('counts two for a win in Hoe de wedstrijden verlopen, and says so under the tables', async () => {
     const card = cardOf(await seasonPage.season('1994/95'), 'hoe-de-wedstrijden-verlopen')
 
     expect(rowsOf(card)[0]).toEqual(['Wij', '2', '1', '1', '0', '3'])
-    expect(textOf(card)).toContain('punten (2 voor winst en 1 voor gelijk)')
+    expect(textOf(card)).toContain('Punten: 2 voor winst en 1 voor gelijk.')
   })
 
   it('counts two for a win in the points per match of Resultaten', async () => {
@@ -219,7 +219,7 @@ describe('the pages of a season until 1994/95', () => {
       ['Jan Voorbeeld', '1,00'],
       ['Karin Proefstad', '1,00'],
     ])
-    expect(textOf(card)).toContain('punten per wedstrijd (2 voor winst en 1 voor gelijk)')
+    expect(textOf(card)).toContain('Punten: 2 voor winst en 1 voor gelijk.')
   })
 })
 
@@ -280,8 +280,8 @@ describe('the pages of all seasons', () => {
     expect(rowsOf(cardOf(results, 'thuis-en-uit'))).toContainEqual(['Punten', '30', '10'])
     expect(textOf(cardOf(results, 'thuis-en-uit'))).toContain(`Punten: ${rule}.`)
     expect(rowsOf(cardOf(around, 'scheidsrechters'))[0]?.at(-1)).toBe('1,50')
-    expect(textOf(cardOf(around, 'scheidsrechters'))).toContain(`punten per wedstrijd (${rule})`)
-    expect(textOf(cardOf(history, 'resultaten-per-hoofdtrainer'))).toContain(`punten per wedstrijd (${rule})`)
+    expect(textOf(cardOf(around, 'scheidsrechters'))).toContain(`Punten: ${rule}.`)
+    expect(textOf(cardOf(history, 'resultaten-per-hoofdtrainer'))).toContain(`Punten: ${rule}.`)
   })
 
   it('says nothing about it when no counted match is of such a season', async () => {

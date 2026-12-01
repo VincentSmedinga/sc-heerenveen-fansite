@@ -4,7 +4,8 @@ import { formatNumber } from '@fansite/design-system/number'
 import { DataLine, missingData } from './DataLine'
 import { refereesCard } from './matchShortcuts'
 import { textSortName } from './player-name'
-import { type PointsCount, pointsNote, threePoints, withPointsNote } from './points'
+import { type PointsCount, threePoints } from './points'
+import { PointsLine } from './PointsLine'
 import { pointsPerMatchOf, type RefereeRow, topRefereeCount, topRefereeMinimum } from './referees'
 import { figureCell } from './table-values'
 
@@ -16,10 +17,7 @@ const figureColumns = [
   { ...tableColumns.pointsPerMatch, key: true },
 ] as const
 const columns = ['Scheidsrechter', ...figureColumns] as const
-
-/** The legend, with how the points count behind the points per match where the card says so. */
-const legendOf = (points: PointsCount) =>
-  tableLegend(withPointsNote(figureColumns, tableColumns.pointsPerMatch, pointsNote(points)))
+const legend = tableLegend(figureColumns)
 
 /**
  * The card "Scheidsrechters" of the theme page Rondom: a table with a row for each referee, the
@@ -30,8 +28,8 @@ const legendOf = (points: PointsCount) =>
  * `referees` with enough matches, and of how many played matches we don't know the referee.
  * Without a referee with enough matches a sentence says so instead of the table. Without a
  * match that has a referee there is no card (#1214). `points` is how the card counts them, as
- * `refereesOf` did: the legend says it for a season that gave two points for a win, and for
- * more seasons with such a season among them.
+ * `refereesOf` did: a line under the table says it for a season that gave two points for a win,
+ * and for more seasons with such a season among them (see `PointsLine`).
  */
 export function RefereesCard({
   known,
@@ -69,7 +67,7 @@ export function RefereesCard({
           <DataTable
             caption="Onder welke scheidsrechter sc Heerenveen hoeveel wedstrijden speelde, met de wedstrijden gewonnen, gelijk en verloren, en de punten per wedstrijd"
             columns={columns}
-            legend={legendOf(points)}
+            legend={legend}
             rows={rows.map((row) => ({
               cells: [
                 row.played,
@@ -84,6 +82,7 @@ export function RefereesCard({
           />
         </DataTable.More>
       )}
+      {rows.length > 0 && <PointsLine points={points} />}
       <DataLine
         missing={[top && rows.length > 0 && topSentence(referees), missingData(known, played, 'de scheidsrechter')]}
       />

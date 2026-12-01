@@ -9327,8 +9327,10 @@
 - **Keuzes bij het bouwen:**
   - **Eén regel:** `pointsPerWinIn` staat in `@fansite/db/season`, voor de importer en de site.
     `apps/site/src/points.ts` zegt hoe een kaart telt en wat ze daarover zegt.
-  - **Waar de zin staat:** bij het kerngetal in de regel eronder, bij een tabel met punten in haar legenda, en bij Thuis en uit en Onze uitslagen tegen een club in een regel onder de tabel.
-    Resultaten sinds zet "Winst telt hier 3 punten, ook tot en met 1994/95." achter de sleutel van de grafiek.
+  - **Waar de zin staat:** bij het kerngetal in de regel eronder, en bij een tabel met punten in een eigen regel eronder, "Punten: …".
+    Alle tegenstanders zet "Winst telt hier 3 punten, ook tot en met 1994/95." in de regel over de gegevens, en Resultaten sinds achter de sleutel van de grafiek.
+  - **Niet in de legenda:** een item van een legenda breekt niet af, dus met de zin erin schoof Tegenstanders op een telefoon zijwaarts.
+    Het item laten afbreken was het alternatief; dan verandert elke legenda van het designsysteem.
   - **Alleen wat de kaart telt:** een kaart zegt het alleen als een getelde wedstrijd van zo'n seizoen is.
     Bij de keuze Europa staat de zin er dus niet.
     `listClubRecords` geeft daarvoor per club het oudste getelde seizoen (`firstPlayedSeason`).

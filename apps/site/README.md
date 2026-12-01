@@ -530,10 +530,11 @@ Tot en met 1994/95 gaf een overwinning 2 punten, en vanaf 1995/96 geeft ze er 3 
 
 - **Een kaart over één seizoen** telt zoals dat seizoen telde (`pointsOfSeason`).
   Tot en met 1994/95 zijn dat Verloop van het seizoen, met in de grafiek een schaal van 0 tot 2, Hoe de wedstrijden verlopen, de kerngetallen "punten" en "punten per wedstrijd", Thuis en uit en Scheidsrechters.
-  Elke kaart zegt dan "2 voor winst en 1 voor gelijk": in de sleutel van de grafiek, onder het kerngetal, in de legenda van haar tabel of in een regel onder de tabel.
+  Elke kaart zegt dan "2 voor winst en 1 voor gelijk": in de sleutel van de grafiek, onder het kerngetal of in een regel onder haar tabel (`PointsLine`).
   Een seizoen vanaf 1995/96 zegt niets extra.
 - **Een kaart over meer seizoenen** telt overal 3 punten voor winst (`pointsOverSeasons`), zodat haar cijfers te vergelijken zijn.
   Telt ze een wedstrijd van een seizoen tot en met 1994/95 mee, dan zegt ze dat met "ook tot en met 1994/95".
+  Alle tegenstanders en Resultaten sinds noemen de 3 punten al, en voegen daar "Winst telt hier 3 punten, ook tot en met 1994/95." aan toe.
   Dat zijn het kerngetal "punten per wedstrijd" en Thuis en uit op Resultaten van alle seizoenen, Scheidsrechters daar op Rondom, Resultaten per hoofdtrainer, en op Tegenstanders de lijst, Het makkelijkst, Het moeilijkst, Onze uitslagen tegen een club en Resultaten sinds.
   Alleen de wedstrijden die de kaart telt, doen mee: bij de keuze Europa staat de zin er niet.
 - **De stand** toont de punten zoals ze waren, ook op Seizoen voor seizoen.
@@ -758,7 +759,7 @@ Van laag naar hoog is dat andersom, en zijn clubs dan nog gelijk, dan staan ze i
 Op een telefoon staat onder de kop de balk "Op deze pagina:" met vier links, naar Alle tegenstanders, Het makkelijkst, Het moeilijkst en Laatste overwinning als die kaart er is (`opponentsShortcutsOf` in `src/opponents.ts`, `app/@shortcuts/tegenstanders`).
 Een derde klik op dezelfde kolom zet de lijst terug in A tot Z.
 De zes cijferkolommen hebben een pictogram met het hele woord voor een schermlezer, en een regel onder de tabel legt ze uit.
-De punten (3 per winst, 1 per gelijkspel, ook in de seizoenen tot en met 1994/95, zie _De punten voor winst_) en het doelsaldo (met een teken: `+18`, `−2`, `0`) staan bij beide keuzes, en tellen alle wedstrijden die de lijst telt, de beker ook (`pointsOf` in `src/opponents.ts`).
+De punten (3 per winst, 1 per gelijkspel, ook in de seizoenen tot en met 1994/95, zoals de regel onder de lijst dan zegt, zie _De punten voor winst_) en het doelsaldo (met een teken: `+18`, `−2`, `0`) staan bij beide keuzes, en tellen alle wedstrijden die de lijst telt, de beker ook (`pointsOf` in `src/opponents.ts`).
 De pictogrammen en woorden komen uit `tableColumns` van het designsysteem, zoals in elke tabel.
 De rijkop is een link dankzij `href` op een rij van `DataTable`.
 Een club met alleen wedstrijden die nog niet zijn gespeeld, staat erin met nullen.

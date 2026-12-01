@@ -5,7 +5,7 @@ import { type CompetitionChoice, competitionWords } from './competition'
 import { coachResultsCard } from './matchShortcuts'
 import { BasedOnSince } from './OpponentViews'
 import { splitPersonName } from './player-name'
-import { pointsNote, withPointsNote } from './points'
+import { PointsLine } from './PointsLine'
 import { figureCell } from './table-values'
 
 /** The columns of the figures, in order, with the points per match as the key figure. */
@@ -17,18 +17,7 @@ const figureColumns = [
   { ...tableColumns.pointsPerMatch, key: true },
 ] as const
 
-/**
- * The legend, which says how the points count when one of the coaches has a match of a season
- * that gave two points for a win: the card counts three for it all the same.
- */
-const legendOf = (results: readonly CoachResult[]) => {
-  const note = pointsNote({
-    includesTwoPointSeasons: results.some((result) => result.includesTwoPointSeasons),
-    perWin: 3,
-  })
-
-  return tableLegend(withPointsNote(figureColumns, tableColumns.pointsPerMatch, note))
-}
+const legend = tableLegend(figureColumns)
 
 /**
  * The plain text of the row: the name and the period. It is the key of the row, so two periods
@@ -47,7 +36,8 @@ const periodLineOf = ({ interim, period }: CoachResult) => (interim ? `interim \
  * name (`PlayerName`, the surname in the stronger weight) and his period is on a line of its
  * own under it (see `periodLineOf`). The card follows the switch between all the matches and
  * the league (see `coachResultsOf`) and, as a long table, has no button for an image. `since`
- * is the season from which we have matches.
+ * is the season from which we have matches. A win counts 3 points in every season; when a
+ * counted match is of a season that gave two, a line under the table says so.
  * Without a coach with a match there is no card.
  */
 export function CoachResultsCard({
@@ -81,7 +71,7 @@ export function CoachResultsCard({
           caption={`De resultaten van sc Heerenveen per hoofdtrainer, de nieuwste eerst${choice === 'all' ? '' : `, in ${competitionWords(choice, competitions)}`}`}
           // The coaches sort on the first day of their period, not on their names.
           columns={[{ date: true, name: 'Hoofdtrainer' }, ...figureColumns]}
-          legend={legendOf(results)}
+          legend={legend}
           rows={results.map((result) => ({
             cells: [
               result.played,
@@ -97,6 +87,10 @@ export function CoachResultsCard({
           }))}
         />
       </DataTable.More>
+      {/* Three points for a win in every season; the line says so when one gave two. */}
+      <PointsLine
+        points={{ includesTwoPointSeasons: results.some((result) => result.includesTwoPointSeasons), perWin: 3 }}
+      />
       <BasedOnSince choice={choice} competitions={competitions} since={since} />
     </Card>
   )

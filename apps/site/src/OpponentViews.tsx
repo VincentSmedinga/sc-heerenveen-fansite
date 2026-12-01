@@ -71,7 +71,8 @@ import {
   type Venue,
   venues,
 } from './opponents'
-import { alsoUntil, countsTwoPointSeason, type PointsCount, pointsNote, threePoints, withPointsNote } from './points'
+import { countsTwoPointSeason, type PointsCount, stillThreePoints, threePoints } from './points'
+import { PointsLine } from './PointsLine'
 import { placeCell } from './SeasonBySeasonCard'
 import { SwitchLinks } from './SwitchLinks'
 import { VenueSwitch } from './VenueSwitch'
@@ -98,7 +99,7 @@ export function BasedOnSince({
   /** What the matches have in common beyond the choice, such as "tegen clubs met …". */
   condition?: string
   /** A whole sentence that follows the line, after a full stop. */
-  sentence?: string
+  sentence?: string | undefined
   since: string
 }) {
   return (
@@ -130,18 +131,12 @@ const clubFigures = [
  */
 export const clubColumns = [{ name: 'Club' }, ...clubFigures] as const
 
-/**
- * The legend under the list: the columns of the table, with what the points are. A list over a
- * season that gave two points for a win says that it counts three all the same.
- */
-const clubLegend = (records: readonly PublicClubRecord[]) =>
-  tableLegend(
-    withPointsNote(
-      clubFigures,
-      tableColumns.points,
-      `3 per winst, 1 per gelijkspel${recordsCountTwoPointSeason(records) ? `, ${alsoUntil}` : ''}`,
-    ),
-  )
+/** The legend under the list: the columns of the table, with what the points are. */
+const clubLegend = tableLegend(
+  clubFigures.map((column) =>
+    column === tableColumns.points ? { ...column, note: '3 per winst, 1 per gelijkspel' } : column,
+  ),
+)
 
 /**
  * The card of the page of a club with every match against it, in one list of `Match` lines,
@@ -250,8 +245,9 @@ export function ClubMeetingsCard({
  * server is A to Z. The goal difference sorts on the number, so the club we did best against
  * is on top. The points sort clubs with the same number in the order of the cards Het
  * makkelijkst and Het moeilijkst (see `pointsSortValues`). The line under the table says how
- * many clubs it has. There is no pagination: the list is one page. It is the main content of
- * the page, so it has the white surface.
+ * many clubs it has, and with a season that gave two points for a win among them that a win
+ * counts three there all the same. There is no pagination: the list is one page. It is the
+ * main content of the page, so it has the white surface.
  */
 export function ClubsCard({
   address,
@@ -284,7 +280,7 @@ export function ClubsCard({
             <DataTable
               caption={`De tegenstanders van sc Heerenveen, van A tot Z, met onze uitslagen tegen elk${choice === 'all' ? '' : ` in ${competitionWords(choice, competitions)}`}`}
               columns={clubColumns}
-              legend={clubLegend(records)}
+              legend={clubLegend}
               rows={records.map((record, index) => ({
                 cells: [
                   record.played,
@@ -312,7 +308,13 @@ export function ClubsCard({
               }))}
             />
           </DataTable.More>
-          <BasedOnSince choice={choice} clubs={records.length} competitions={competitions} since={since} />
+          <BasedOnSince
+            choice={choice}
+            clubs={records.length}
+            competitions={competitions}
+            sentence={recordsCountTwoPointSeason(records) ? stillThreePoints : undefined}
+            since={since}
+          />
         </>
       )}
     </Card>
@@ -320,12 +322,10 @@ export function ClubsCard({
 }
 
 /**
- * The legend of the card: the icons and words of its two columns, with `note` behind the points
- * when the card has to say how they count. The place has no line. Each table makes its own:
- * the server gives an element that two tables share the same ids twice.
+ * The legend of the card: the icons and words of its two columns. The place has no line. Each
+ * table makes its own: the server gives an element that two tables share the same ids twice.
  */
-const topPointsLegend = (note: string | undefined) =>
-  tableLegend(withPointsNote([tableColumns.pointsPerMatch, tableColumns.played], tableColumns.pointsPerMatch, note))
+const topPointsLegend = () => tableLegend([tableColumns.pointsPerMatch, tableColumns.played])
 
 /** The line under the heading of Het makkelijkst and Het moeilijkst: what the figure is. */
 const pointsIntro = 'Gemiddeld aantal punten per wedstrijd'
@@ -567,7 +567,6 @@ export function ClubSummaryCard({
     name,
     ...(choice === 'league' ? { points: pointsOf(tally) } : {}),
   })
-  const note = pointsNote(points)
   const lines = [
     { match: summary.biggestWin, name: 'Grootste overwinning' },
     { match: summary.biggestLoss, name: 'Grootste nederlaag' },
@@ -588,7 +587,7 @@ export function ClubSummaryCard({
           total={row('Totaal', summary.total)}
         />
       </DataTable.More>
-      {choice === 'league' && note !== undefined && <Text appearance="meta">{`Punten: ${note}.`}</Text>}
+      {choice === 'league' && <PointsLine points={points} />}
       {lines.length > 0 && (
         <DescriptionList stacked>
           {lines.map(({ label, match }) => (
@@ -645,7 +644,7 @@ export function ClubTimelineCard({
       <FormTimeline
         firstYear={firstYear}
         results={timelineOf(matches, now, firstYear)}
-        {...(early ? { scope: `Winst telt hier 3 punten, ${alsoUntil}.` } : {})}
+        {...(early ? { scope: stillThreePoints } : {})}
         title="Seizoen"
         window={timelineWindow}
       />
@@ -1068,7 +1067,7 @@ function RankingPanel({
       <DataTable
         caption={caption(`${places.length === 1 ? 'De club' : `De eerste ${places.length} clubs`} ${lead}`)}
         columns={['Club', { ...tableColumns.pointsPerMatch, key: true }, tableColumns.played]}
-        legend={topPointsLegend(pointsNote({ includesTwoPointSeasons, perWin: 3 }))}
+        legend={topPointsLegend()}
         rows={places.map((place) => ({
           cells: [formatNumber(place.points / place.played, 2), place.played],
           header: place.name,
@@ -1077,6 +1076,7 @@ function RankingPanel({
         }))}
         sortable={false}
       />
+      <PointsLine points={{ includesTwoPointSeasons, perWin: 3 }} />
       <BasedOnSince
         choice={choice}
         competitions={competitions}

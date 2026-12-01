@@ -159,7 +159,7 @@ describe('ClubsCard', () => {
     expect(container.querySelectorAll('.hf-table-legend-item')).toHaveLength(6)
   })
 
-  it('counts three for a win over seasons with two, and says so in the legend', () => {
+  it('counts three for a win over seasons with two, and says so in the line under the list', () => {
     const early = records.map((entry, index) => (index === 0 ? { ...entry, firstPlayedSeason: '1994/95' } : entry))
     const { container } = render(
       <ClubsCard
@@ -173,12 +173,10 @@ describe('ClubsCard', () => {
     )
 
     expect(figures(5)).toEqual(['14', '4', '15'])
-    expect(container.querySelector('.hf-table-legend')?.textContent).toContain(
-      'punten (3 per winst, 1 per gelijkspel, ook tot en met 1994/95)',
-    )
+    expect(container.textContent).toContain('3 clubs, sinds 1990/91. Winst telt hier 3 punten, ook tot en met 1994/95.')
   })
 
-  it('adds nothing to the legend when every season of the list gave three', () => {
+  it('says nothing about it when every season of the list gave three', () => {
     const { container } = render(card())
 
     expect(container.querySelector('.hf-table-legend')?.textContent).toContain('punten (3 per winst, 1 per gelijkspel)')
@@ -330,12 +328,10 @@ describe.each([
 
     render(make({ records: { ...venueRecords, all: early } }))
 
-    expect(document.querySelector('.hf-table-legend')?.textContent).toContain(
-      'punten per wedstrijd (3 voor winst en 1 voor gelijk, ook tot en met 1994/95)',
-    )
+    expect(document.body.textContent).toContain('Punten: 3 voor winst en 1 voor gelijk, ook tot en met 1994/95.')
     // The venue Thuis has clubs of later seasons only.
     chooseVenue('Thuis')
-    expect(document.querySelector('.hf-table-legend')?.textContent).not.toContain('1994/95')
+    expect(document.body.textContent).not.toContain('1994/95')
   })
 
   it('cannot be sorted, and has real column headers and a link named by the club', () => {

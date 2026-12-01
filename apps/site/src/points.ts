@@ -1,5 +1,3 @@
-import type { TableColumn } from '@fansite/design-system'
-
 import { lastTwoPointSeason, type PointsPerWin, pointsPerWinIn } from '@fansite/db/season'
 
 /**
@@ -33,7 +31,10 @@ export const pointsOverSeasons = (matches: readonly { season: string }[]): Point
 })
 
 /** What a card over seasons adds to its rule when it counts one that gave two points. */
-export const alsoUntil = `ook tot en met ${lastTwoPointSeason}`
+const alsoUntil = `ook tot en met ${lastTwoPointSeason}`
+
+/** The sentence of a card over seasons whose own words say three for a win already. */
+export const stillThreePoints = `Winst telt hier 3 punten, ${alsoUntil}.`
 
 /** How the points count, such as "2 voor winst en 1 voor gelijk". */
 export const pointsRule = ({ includesTwoPointSeasons = false, perWin }: PointsCount) =>
@@ -42,14 +43,7 @@ export const pointsRule = ({ includesTwoPointSeasons = false, perWin }: PointsCo
 /**
  * The rule for a card that has no line about its points: only where it counts otherwise than a
  * visitor expects, so two for a win, or three in a season that gave two. Otherwise undefined.
+ * `PointsLine` shows it under a table.
  */
 export const pointsNote = (count: PointsCount) =>
   count.perWin === 2 || count.includesTwoPointSeasons === true ? pointsRule(count) : undefined
-
-/**
- * The columns of a table with a note behind the one of the points (`target`), for the legend
- * under the table, such as "punten (2 voor winst en 1 voor gelijk)". Without a note they are
- * the columns as they were.
- */
-export const withPointsNote = (columns: readonly TableColumn[], target: TableColumn, note: string | undefined) =>
-  note === undefined ? columns : columns.map((column) => (column.name === target.name ? { ...column, note } : column))
