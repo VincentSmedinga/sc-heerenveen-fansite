@@ -547,10 +547,19 @@ Haalt niemand de 5, dan staat er een zin in plaats van de tabel; een seizoen too
 De nul gehouden heeft bij alle seizoenen geen lijst: één alinea zegt hoe vaak we de nul hielden en hoe vaak het 0–0 werd, met de link naar Zoeken eronder.
 In Resultaten per hoofdtrainer sorteert de kolom Hoofdtrainer op de eerste dag van de periode, de oudste eerst.
 
-Onder de twee kaarten van Historie staan hun zinnen in één alinea, in deze volgorde (`src/SeasonBySeasonCard.tsx`):
+Onder de twee kaarten van Historie staan hun zinnen in één alinea (`src/SeasonBySeasonCard.tsx`).
 
-- onder de grafiek: wat ze toont, waar de cijfers staan, de afgetrokken punten en de seizoenen in de Eerste divisie met de zin over de gestippelde lijn, of zonder stand van welk seizoen ook "De plek kennen we nog niet.";
-- onder De seizoenen: waar een seizoen naartoe linkt;
+Onder de grafiek, in deze volgorde:
+
+- wat ze toont en waar de cijfers staan;
+- de afgetrokken punten;
+- de seizoenen in de Eerste divisie, met de zin over de gestippelde lijn.
+
+Zonder stand van welk seizoen ook staat er alleen "De plek kennen we nog niet.".
+
+Onder De seizoenen, in deze volgorde:
+
+- waar een seizoen naartoe linkt;
 - bij elke keuze behalve de competitie "Winst, gelijk, verlies en doelpunten zijn van alle competities." (of van de keuze, met de woorden van `competitionWords`) en, als we van een seizoen de plek kennen, "De plek is die in de competitie.";
 - bij Alles en de competitie, voor elk seizoen dat voorbij is en waarvan de stand meer wedstrijden telt dan wij met een uitslag hebben: "Van 34 van de 38 competitiewedstrijden van 1991/92 kennen we de uitslag niet.".
 
