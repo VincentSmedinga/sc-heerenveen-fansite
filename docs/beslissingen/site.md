@@ -2350,6 +2350,7 @@
 - **Later:** zie _In een tabel is vet voor het kerngetal, niet voor onze club of een achternaam_ in `designsysteem.md`.
   De punten per wedstrijd zijn de `key`-kolom en staan in het zwaarste gewicht, niet in het halfvette.
 - **Later:** zie _De kaarten Het makkelijkst en Het moeilijkst hebben een keuze Alle, Thuis en Uit en een top 5_ (19 november 2026) in `redactie.md`: de kaart "Gemiddeld resultaat" heet sindsdien "Het makkelijkst" en heeft een keuze Alle, Thuis en Uit.
+- **Later:** zie _De lijst met tegenstanders krijgt de brede kolom_ (1 december 2026): de lijst is op een breed scherm breder dan de zijkolom.
 
 ## Een stadion toont seizoenen, en een dag alleen als het beheer die kent
 
@@ -9240,3 +9241,23 @@
   Een gemiddelde over één wedstrijd zegt weinig.
 - **Nadeel:** bij Europa tonen Thuis en Uit elk maar één club, die dan op beide kaarten staat.
 - **Alternatieven:** bij Europa 1 voor Thuis en Uit (37 en 36 clubs, maar vooral clubs die we daar één keer troffen); de keuze Thuis en Uit bij Europa weglaten.
+
+## De lijst met tegenstanders krijgt de brede kolom
+
+- **Datum:** 1 december 2026
+- **Besluit:** `/tegenstanders` gebruikt de verdeling `side` van het paginaraster in plaats van `equal` (#1840).
+  De pagina van een club houdt `equal`.
+- **Waarom:** de lijst is de hoofdinhoud en heeft zeven kolommen.
+  De kaarten ernaast passen ook in een smallere kolom.
+- **Nadeel:** op 832 en 900 pixels breed is de tweede kolom smaller dan 24 rem.
+  De schakelaar met vijf keuzes krijgt daar kleinere letters.
+- **Alternatieven:**
+  - `narrow-side`, met een zijkolom van 16 rem.
+    De woorden van de schakelaar breken dan midden in het woord af.
+    "RBC Roosendaal" loopt over vier regels, en de tabel "Laatste overwinning" scrolt zijwaarts.
+  - `side` ook op de pagina van een club.
+    De hoofdkolom is daar een lijst met wedstrijden zonder kolommen, die weinig wint bij meer breedte.
+    Op 1280 pixels zou "Onze uitslagen tegen …" van zes naar drie kolommen gaan.
+    De zijkolom, al veel langer dan de hoofdkolom, zou nog langer worden.
+  - Een nieuwe verdeling in het designsysteem.
+    De bestaande `side` is genoeg.

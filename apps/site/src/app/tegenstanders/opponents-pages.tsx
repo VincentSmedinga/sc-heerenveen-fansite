@@ -176,11 +176,11 @@ export async function clubListMetadata(): Promise<Metadata> {
  * and the switch is the one of Resultaten. A club we only met in the cup is not in the list
  * with the choice Eredivisie. The switch is only there when a cup tie was played. A value of
  * the choice that is not known is the page "niet gevonden". The list is the main column, on the
- * white surface. The sidebar has the cards Het makkelijkst and Het moeilijkst (`RankingCard`),
- * the best and the worst five of the average points per match, which count the same matches as
- * the list and let a visitor choose Alle, Thuis or Uit, the card Laatste overwinning
- * (`LastWinCard`) with the clubs of the Eredivisie, and the credit under it. On a phone it
- * follows the list.
+ * white surface, and wider than the sidebar (`columns="side"`). The sidebar has the cards Het
+ * makkelijkst and Het moeilijkst (`RankingCard`), the best and the worst five of the average
+ * points per match, which count the same matches as the list and let a visitor choose Alle,
+ * Thuis or Uit, the card Laatste overwinning (`LastWinCard`) with the clubs of the
+ * Eredivisie, and the credit under it. On a phone it follows the list.
  */
 export async function ClubListPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { competitie } = await searchParams
@@ -212,7 +212,7 @@ export async function ClubListPage({ searchParams }: { searchParams: Promise<Sea
 
   return (
     <>
-      <Page.Main areas={pageAreas({ after: ['side'], toolbar: hasCup })} columns="equal">
+      <Page.Main areas={pageAreas({ after: ['side'], toolbar: hasCup })} columns="side">
         <Page.Cell area="head">
           <Page.Title>
             <Heading level={1}>Tegenstanders</Heading>

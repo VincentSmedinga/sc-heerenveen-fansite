@@ -290,6 +290,17 @@ describe('the page /tegenstanders', () => {
     )
   })
 
+  it.each(['alles', 'eredivisie', 'play-offs', 'beker', 'europa'])(
+    'gives the list a wider column than the side section, with the choice %s',
+    async (choice) => {
+      const html = await render(choice === 'alles' ? {} : { competitie: choice })
+
+      expect(html).toMatch(
+        /^<main class="hf-page-main hf-page-main-grid" style="[^"]*--hf-page-columns:var\(--hf-page-columns-side\)/,
+      )
+    },
+  )
+
   it('has a side section with a name, the top 5 first and the credit after it', async () => {
     const sidebar = sidebarOf(await render())
 

@@ -745,6 +745,7 @@ De pictogrammen en woorden komen uit `tableColumns` van het designsysteem, zoals
 De rijkop is een link dankzij `href` op een rij van `DataTable`.
 Een club met alleen wedstrijden die nog niet zijn gespeeld, staat erin met nullen.
 De lijst staat in de hoofdkolom, op het witte vlak.
+Op een breed scherm is die kolom breder dan de zijkolom (`columns="side"` op `Page.Main`); de pagina van een club houdt twee even brede kolommen.
 De zijkolom heeft de zachte kaart "Het makkelijkst" (`RankingCard`) en de bronvermelding.
 De kaart toont de clubs waartegen we gemiddeld de meeste punten per wedstrijd haalden, van de clubs met genoeg gespeelde wedstrijden (`topPointsOf` in `src/opponents.ts`): een vaste top 5 in één tabel, zonder knop, met en zonder JavaScript.
 Hij telt dezelfde wedstrijden als de lijst en volgt dus de schakelaar.
