@@ -138,10 +138,10 @@ describe('the page /spelers/cijfers', () => {
     expect(html.match(/data-hf-card-share/g)).toHaveLength(2)
   })
 
-  it('has the card, the credit and nothing else: no other cards of Cijfers or Wedstrijden', async () => {
+  it('has the card, the credit and nothing else: no cards of the matches', async () => {
     const html = await render()
 
-    for (const id of ['reeksen', 'uitersten', 'de-nul-gehouden', 'stand', 'programma', 'hoofdtrainer']) {
+    for (const id of ['reeksen', 'records', 'de-nul-gehouden', 'stand', 'programma', 'hoofdtrainer']) {
       expect(html).not.toContain(`id="${id}"`)
     }
     expect(html.match(/<main/g)).toHaveLength(1)
@@ -189,7 +189,7 @@ describe('the page /spelers/cijfers', () => {
     expect(error).toHaveBeenCalledWith(expect.stringContaining('Could not read the lines of the players'))
   })
 
-  it('counts the goals of our players over the matches, as the card on Cijfers did', async () => {
+  it('counts the goals of our players over the matches, as the card of the matches did', async () => {
     // Proefman scored in two matches. The Nepper of the opponent does not count for ours.
     expect(rowsOf(await render())).toEqual([
       ['1', 'Proefman', '2'],
@@ -408,10 +408,14 @@ describe('the card Bijzondere doelpunten on /spelers/cijfers', () => {
     expect(facts(cardOf(await render()))[1]).toEqual(['Dubbelslagen', 'Proefman 2×, Nepper'])
   })
 
-  it('says "doelpunt" in the singular for one goal', async () => {
+  it('says "Ons enige doelpunt" when the one goal was a penalty, and "Geen" when it was not', async () => {
     withGoals([goal('Proefman', { penalty: true })])
 
-    expect(facts(cardOf(await render()))[2]).toEqual(['Strafschoppen', '1 van de 1 doelpunt'])
+    expect(facts(cardOf(await render()))[2]).toEqual(['Strafschoppen', 'Ons enige doelpunt'])
+
+    withGoals([goal('Proefman')])
+
+    expect(facts(cardOf(await render()))[2]).toEqual(['Strafschoppen', 'Geen'])
   })
 
   it('says how many matches it is based on, in the form of the other cards', async () => {
@@ -463,7 +467,7 @@ describe('the card Bijzondere doelpunten on /spelers/cijfers', () => {
     expect(all).not.toContain(' kennen we ')
     expect(league).not.toContain('Bekerman')
     expect(league).toContain('HattricksNog geen')
-    expect(league).toContain('0 van de 1 doelpunt')
+    expect(league).toContain('StrafschoppenGeen')
     expect(league).not.toContain(' kennen we ')
   })
 
@@ -636,8 +640,9 @@ describe('the column doelpunten per wedstrijd on the card Doelpuntenmakers', () 
     expect(html).toContain('<td class="hf-numeric">0,50</td>')
     expect(html).toContain('<td class="hf-numeric">0,25</td>')
     expect(legendsOf(html)).toEqual(['doelpunten, doelpunten per wedstrijd'])
+    // The full stop is part of the last item of the legend.
     expect(html).toContain(
-      '. Doelpunten per wedstrijd: de doelpunten gedeeld door de wedstrijden die de speler speelde, ook als invaller, volgens de selectie op Wikipedia.',
+      '<span class="hf-table-legend-stop">.</span></span></span> Doelpunten per wedstrijd: de doelpunten gedeeld door de wedstrijden die de speler speelde, ook als invaller, volgens de selectie op Wikipedia.',
     )
   })
 

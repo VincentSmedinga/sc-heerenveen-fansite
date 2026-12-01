@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 
 import { notFound } from 'next/navigation'
 
-import { cijfersSearchOf } from '#src/cijfers-search'
 import { parseCompetition } from '#src/competition'
+import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, cleanSheetsOf, homeAwayOf } from '#src/matches'
 import { CleanSheetsCard, GoalsPerQuarterCard } from '#src/MatchViews'
@@ -60,7 +60,7 @@ export async function AllGoalsPage({ searchParams }: { searchParams: Promise<Sea
   }
 
   const since = seasons.at(-1) ?? '1990/91'
-  const search = cijfersSearchOf(await readSearchableMatches(allGoalsPath), { competition })
+  const search = matchLinksOf(await readSearchableMatches(allGoalsPath), { competition })
 
   return (
     <ThemePage

@@ -21,9 +21,21 @@ describe('bar.css', () => {
     expect(declarationsOf('.hf-bar-table thead th:not(.hf-numeric)')).toMatch(/inline-size: 100%/u)
   })
 
-  it('lets a long name wrap, also inside a word, so it does not widen the table past its place', () => {
+  it('lets a long name wrap, and leaves where it breaks to data-table.css', () => {
     expect(declarationsOf('tbody th')).toMatch(/white-space: normal/u)
-    expect(declarationsOf('tbody th')).toMatch(/overflow-wrap: anywhere/u)
+    expect(css).not.toMatch(/overflow-wrap/u)
+  })
+
+  it('puts the years of a top scorer under the name on a narrow place, and shows the column on a wide one', () => {
+    expect(declarationsOf('.hf-top-scorers-folded-years')).toMatch(/display: none/u)
+
+    const narrow = css.slice(css.indexOf('@container hf-bar-place (inline-size < 26rem)'))
+
+    // `display: none` takes the column from a screen reader too, so it hears the years once.
+    expect(narrow).toMatch(/\.hf-top-scorers-years \.hf-top-scorers-years-column \{\s*display: none;/u)
+    expect(narrow).toMatch(
+      /\.hf-top-scorers-years \.hf-top-scorers-folded-years \{\s*display: block;\s*white-space: nowrap;/u,
+    )
   })
 
   it('draws the bar as long as the share the component gives, from the start side', () => {

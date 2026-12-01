@@ -711,6 +711,7 @@ De themapagina's van Wedstrijden gebruiken dezelfde hulp voor hun eigen `/alle`.
 De keuze van competitie werkt ook hier, via `?competitie=`.
 De wedstrijden van alle seizoenen komen uit `getAllTimeMatches` (één query: `listAllMatchGoals` in `@fansite/db/queries`, een uur bewaard); de tellingen staan in `src/all-time-players.ts` en de kaarten in `src/AllTimePlayersCards.tsx`.
 De hoofdkolom heeft "Topscorers sinds 1990/91" (anker `#topscorers-sinds-1990-91`): de eerste tien plaatsen als `TopScorersTable` met de kolom Jaren (`showYears`), en in een `ShowAll`: de knop "Toon de top 25" zet de plaatsen 11 tot en met 25 in dezelfde tabel, met balken op de schaal van de eerste plaats.
+Op een smalle kaart, zoals op een telefoon, vervalt de kolom Jaren en staan de jaren onder de naam.
 De jaren bij de club komen uit de seizoenen in de selectie (`getPersonSeasons`, `listPersonSeasons`): `2012/13` en `2013/14` zijn `2012–2014`.
 Onder de kaart staat van hoeveel gespeelde wedstrijden we de doelpuntenmakers niet kennen.
 De zijkolom begint met de zachte kaart Records (`#records`, `PlayerRecordsCard`, met `playerRecordsOf` in `src/all-time-players.ts`): de meeste doelpunten in één seizoen (de eerste plaats van Clubtopscorer per seizoen) en in één wedstrijd, de jongste en de oudste doelpuntenmaker (de leeftijd in jaren en dagen op de dag van de wedstrijd, uit `getPersonBirthDates`; een speler zonder volledige geboortedatum telt niet mee, en de datum zelf staat nooit op de pagina) en het snelste doelpunt (alleen met een minuut van 1 tot en met 90).
@@ -725,10 +726,10 @@ De kaart heeft één kop, van niveau 2, en daaronder een `DescriptionList` met `
 Zo hoort een schermlezer welke waarde bij welke naam hoort.
 De delen zijn:
 
-- **Hattricks:** de spelers met drie of meer doelpunten in één wedstrijd, achter elkaar met komma's ("Jan Jansen 2×, Piet Pietersen"; één keer staat er geen getal), of "Nog geen" in de rustige kleur.
+- **Hattricks:** de spelers met drie of meer doelpunten in één wedstrijd, achter elkaar met komma's ("Jan Jansen 2×, Piet Pietersen"; één keer staat er geen getal), of "Nog geen" in de rustige kleur ("Geen" in een seizoen dat voorbij is).
   Een speler met een hattrick staat in die wedstrijd niet ook bij de dubbelslagen, maar een andere wedstrijd kan hem wel een dubbelslag geven.
 - **Dubbelslagen:** de spelers met precies twee doelpunten in één wedstrijd, op dezelfde manier.
-- **Strafschoppen:** "1 van de 17 doelpunten", het aantal doelpunten van sc Heerenveen uit een strafschop, van alle doelpunten van sc Heerenveen (een eigen doelpunt van de tegenstander telt mee).
+- **Strafschoppen:** "1 van de 17 doelpunten", het aantal doelpunten van sc Heerenveen uit een strafschop, van alle doelpunten van sc Heerenveen (een eigen doelpunt van de tegenstander telt mee); bij één doelpunt staat er "Ons enige doelpunt", of "Geen" als het geen strafschop was.
 - **Eigen doelpunten:** "1 door de tegenstander · 0 door ons": het aantal dat een speler van de tegenstander in eigen doel maakte, en het aantal dat een speler van ons deed.
 
 De cijfers van de strafschoppen en de eigen doelpunten blijven staan, ook als ze 0 zijn.
@@ -925,7 +926,7 @@ De kaarten Verloop van het seizoen en Hoe de wedstrijden verlopen tellen alleen 
 Dat is de Eredivisie, of de Eerste divisie in een seizoen met wedstrijden daarvan (`leagueOf` in `src/matches.ts`).
 Ze staan op Seizoen, dat geen schakelaar heeft, en elk noemt de competitie in zijn label en in zijn laatste regel, zoals "Alleen de Eerste divisie".
 De grafiek heeft 34 plekken, en een plek voor elke competitiewedstrijd als het er meer zijn.
-Zonder doelpunt met een minuut zegt een seizoen dat voorbij is "Van dit seizoen kennen we geen doelpunten met een minuut."
+Zonder doelpunt met een minuut zegt een seizoen dat voorbij is "Van 2007/08 kennen we geen doelpunten met een minuut."
 Hebben sommige doelpunten wel een minuut, maar telt de kaart zo geen doelpunt, dan zegt hij van hoeveel wedstrijden we de minuten niet kennen.
 Op de pagina van een club volgt de kaart Resultaten sinds de schakelaar ook niet: hij telt de Eredivisie, omdat de grafiek twee wedstrijden per seizoen kan tonen en een bekerwedstrijd of play-offwedstrijd geen vaste plek in een seizoen heeft.
 Een bekerwedstrijd en een play-offwedstrijd tellen met de score na de verlenging.
@@ -1793,7 +1794,7 @@ Een stap van de import (`closeRatingWindows`) zet de gemiddelden na het sluiten 
 De cijfers van een geblokkeerd account tellen niet mee in de gemiddelden van de spelers en de trainer.
 Blokkeren en vrijgeven rekenen de gemiddelden van de gesloten vensters opnieuw uit (`recountRatingsOf`), en `closeAccount` bewaart de markering `blocked` bij de cijfers in `player_ratings` en `coach_ratings` van een geblokkeerd account dat wordt opgeheven.
 Het gemiddelde van de trainer staat als laatste regel in de tabel met gemiddelden (`RatingsTable` in `src/MatchRatingsCard.tsx`), na een zwaardere lijn, ook bij oude wedstrijden, en hij krijgt nooit de ster.
-Op Spelers › Cijfers toont de kaart "Cijfers van de fans" (`SeasonRankingCard`) de stand van het seizoen van de pagina (#1691): in het lopende seizoen zonder speler die telt "Dit seizoen zijn er nog geen cijfers.", in een eerder seizoen "Geen verkiezing in dit seizoen".
+Op Spelers › Cijfers toont de kaart "Cijfers van de fans" (`SeasonRankingCard`) de stand van het seizoen van de pagina (#1691): in het lopende seizoen zonder speler die telt "Dit seizoen zijn er nog geen cijfers.", in een eerder seizoen "Geen verkiezing in 2007/08".
 Ze toont de eerste vijf spelers van de stand, en de knop "Toon alle N spelers" zet de rest in dezelfde tabel (`ShowAll`, #1647 en #1690).
 Op `/fans` staat een kaart van het spel (`app/fans/uitblinker-card.ts`, zie _De pagina Fans_) en onder "Alles wat we van je bewaren" de eigen cijfers (`src/fans/rating-data.ts`).
 `e2e/fans-rating.spec.ts` zet met `addRatingMatch` (`e2e/admin.ts`) een gespeelde wedstrijd met verslag in de database, omdat de verzonnen gegevens er geen hebben, en met `coach: true` ook een hoofdtrainer.

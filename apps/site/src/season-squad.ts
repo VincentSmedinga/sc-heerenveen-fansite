@@ -98,14 +98,21 @@ export function cardPlayers(squad: SeasonSquad): PublicSeasonPlayer[] {
 /**
  * The sentence under the heading of the card: what we know of the season and how sure we are
  * that the list is the whole squad, without a percentage. A season without a row is a season
- * without players.
+ * without players. A season that is over (`over`, such as "2025/26") is named; the current one
+ * is "dit seizoen".
  */
-export function completenessSentence(completeness: SeasonSquad['completeness'], playerCount?: number): string {
+export function completenessSentence(
+  completeness: SeasonSquad['completeness'],
+  playerCount?: number,
+  over?: string,
+): string {
+  const season = over ?? 'dit seizoen'
+
   if (completeness === undefined || completeness.level === 'onbekend') {
-    return 'Van dit seizoen kennen we de selectie niet.'
+    return `Van ${season} kennen we de selectie niet.`
   }
 
-  const known = `We kennen ${playerCount ?? completeness.playerCount} spelers van dit seizoen`
+  const known = `We kennen ${playerCount ?? completeness.playerCount} spelers van ${season}`
 
   // The editors know it, whatever the source: say that they say so (#1675). A mark with a
   // scorer who is missing has a lower level, and then the sentence is as without it.

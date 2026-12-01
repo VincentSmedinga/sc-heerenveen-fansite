@@ -3239,6 +3239,8 @@
   Naast kolommen vol tekst kneep de tabel daardoor een korte rijkop samen: het seizoen `2025/26` op `/beheer/kwaliteit` brak in tweeën (#972).
   Zeven tekens is zo'n seizoen.
 - **Alternatieven:** het afbreken per tabel uitzetten met een prop; de rijkop nooit laten afbreken (een lang pad maakt de pagina dan breder dan een telefoon).
+- **Later:** sinds 1 december 2026 breekt een rijkop met een link of een naam alleen tussen woorden (#1850); zie _Een naam in een tabel breekt ook zonder knop alleen bij een spatie of streepje_.
+  De zeven tekens blijven.
 
 ## De beschrijvingslijst is een onderdeel dat niet weet waar het staat
 
@@ -3616,6 +3618,7 @@
 - **Waarom:** de topscorers aller tijden willen de jaren bij de club zien, en een tweede tabel onder een `Disclosure` met balken die naar zijn eigen top schalen zou de elfde plek net zo lang maken als de eerste.
 - **Alternatieven:** de jaren achter de naam in dezelfde cel (breekt af op een telefoon, en een schermlezer leest ze dan als deel van de naam); één tabel van 25 rijen in de `Disclosure`, met de eerste tien dubbel.
 - **Later:** zie _De rest van een lijst komt met een knop in dezelfde tabel of lijst erbij_ in `site.md` (26 november 2026): de site gebruikt `scaleTo` niet meer, want de 25 plaatsen staan in één tabel; de optie blijft bestaan.
+- **Later:** sinds 1 december 2026 staan de jaren op een smalle kaart onder de naam, in de rijkop (#1850); zie _Op een smalle kaart staan de jaren van een topscorer onder de naam_.
 
 ## Een groep kaarten is een onderdeel, en een rij van vier kerngetallen kan op een breed scherm in één rij
 
@@ -5518,6 +5521,8 @@
   - De afbeelding van een kaart (`CardShare`) doet niet mee, omdat een plaatje niet kan schuiven.
     Daar breken de namen af zoals eerst, en staat op de afbeelding wat er eerst ook op stond.
     `data-open` uit de kopie halen was het alternatief; in een smal vlak, zoals Toeschouwers tegen een club, verdwijnen dan kolommen uit het plaatje.
+- **Later:** sinds 1 december 2026 geldt dit voor een naam ook zonder knop, en ook buiten "Toon meer" (#1850); zie _Een naam in een tabel breekt ook zonder knop alleen bij een spatie of streepje_.
+  Met kolommen achter de knop en op de afbeelding van een kaart breken de namen af zoals eerst.
 
 ## `DonutChart.WithTables` zet de ring naast de tabellen waar daar plaats voor is
 
@@ -5597,6 +5602,7 @@
 - **Waarom:** de legenda is een eigen blok, zodat haar regels even lang zijn.
   Een punt erachter viel daardoor alleen op de volgende regel.
 - **Alternatieven:** een onzichtbaar teken vóór de punt dat niet laat afbreken (dan hangt het van de browser af, en bij verborgen items staat de punt los van het laatste woord); de legenda geen blok meer maken (dan vervallen de even lange regels); de punt weglaten (dan loopt de legenda in de eerste zin over).
+- **Later:** sinds 1 december 2026 doen `PlayerFiguresTable` en `TopScorersTable` met doelpunten per wedstrijd dit ook (#1850).
 
 ## Het vlak om een tabel schuift alleen opzij
 
@@ -5614,6 +5620,37 @@
     `inset-block-start: 0` voor alles met `hf-visually-hidden` ook: dat raakt elk verborgen element van de site.
   - De CSS schrijft `overflow: auto hidden`, de korte vorm die de lintregels vragen.
   - De verhalen van `DataTable` eisen in een echte browser dat het vlak niet hoger is dan het zelf is en `overflow-y: hidden` heeft.
+
+## Op een smalle kaart staan de jaren van een topscorer onder de naam
+
+- **Datum:** 1 december 2026
+- **Besluit:** in `TopScorersTable` met `showYears` vervalt op een plek smaller dan 26rem de kolom Jaren, en staan de jaren onder de naam (#1850).
+  Op een bredere plek blijft Jaren een kolom.
+- **Waarom:** de naam krijgt zo de ruimte van een hele kolom, en de jaren blijven zichtbaar.
+- **Alternatieven:** de jaren achter "Toon meer" (dan zie je ze op een telefoon niet meteen).
+- **Keuzes bij het bouwen:**
+  - De grens is die waarop de balken van deze tabel al verdwijnen.
+    De balken komen niet terug, zodat de naam de ruimte houdt.
+  - De jaren staan twee keer in de HTML: in de rijkop en in de kolom.
+    Wat niet te zien is, heeft `display: none`.
+    Een schermlezer hoort de jaren daardoor één keer, bij de goede speler.
+
+## Een naam in een tabel breekt ook zonder knop alleen bij een spatie of streepje
+
+- **Datum:** 1 december 2026
+- **Besluit:** staan alle kolommen van een tabel er, dan breekt een naam in de eerste kolom alleen bij een spatie of een streepje, ook zonder knop (#1850).
+  Past de tabel niet, dan schuift ze in haar eigen vlak.
+  Een woord dat breder is dan dat vlak, breekt nog.
+  - **Een naam** is elke rijkop in `DataTable.More`, met de kop van die kolom, en elke rijkop van een tabel met balk (`hf-bar-table`).
+    In een andere tabel is het een rijkop met een link of met de naam van een speler of een land.
+  - **Zoals eerst** breken de namen af met kolommen achter de knop, op de afbeelding van een kaart en in de kleine tabellen van `DataTable.Group`.
+    Dat geldt ook voor een rijkop met alleen tekst in een tabel zonder "Toon meer".
+- **Waarom:** in Safari brak "Europa League" als "Europa Lea-gue" in een brede kaart, en op een telefoon braken achternamen middenin.
+  Onderdelen zoals "Doelpuntengemiddelde" zijn geen namen.
+  Blijven die heel, dan valt op 320 pixels een kolom van Thuis en uit en van de spelregels uit beeld.
+- **Nadeel:** een naam die alleen tekst is in een tabel zonder "Toon meer", breekt op een smal scherm nog middenin.
+  Op een breed scherm schuift een tabel die eerst een naam brak, zoals die van de toeschouwers tegen een club.
+- **Alternatieven:** elke rijkop heel houden (zie _Waarom_); zachte koppeltekens in lange onderdelen in de site (elke nieuwe lange kop vraagt er dan een); alleen de tabellen met "Toon meer" en de spelerstabellen aanpassen (namen in andere tabellen, zoals bij de cijfers van de fans, breken dan nog).
 
 ## `FormChart` krijgt de punten voor winst als eigenschap
 

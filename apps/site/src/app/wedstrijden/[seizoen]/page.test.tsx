@@ -315,7 +315,8 @@ describe('the cards with results of an earlier season, one for each competition'
     const html = await render()
 
     expect(ids(html)).toEqual(['eindstand', 'uitslagen'])
-    expect(section(html, 'uitslagen')).toContain('We hebben nog geen uitslagen van dit seizoen.')
+    expect(section(html, 'uitslagen')).toContain('Van 2025/26 hebben we geen uitslagen.')
+    expect(section(html, 'uitslagen')).not.toMatch(/nog|dit seizoen/)
     expect(html).toContain('>Uitslagen</a>')
     expect(html).not.toContain('Het verloop van het seizoen')
   })
@@ -407,7 +408,8 @@ describe('the page of an earlier season, /wedstrijden/2025-26', () => {
     vi.mocked(getMatchData).mockResolvedValue({ ...earlier, standings: [] })
     const html = await render()
 
-    expect(html).toContain('We hebben de eindstand nog niet gevonden. Kijk straks nog eens.')
+    expect(html).toContain('Van 2025/26 hebben we de eindstand niet.')
+    expect(html).not.toContain('Kijk straks')
     expect(html).not.toContain('We hebben de stand nog niet gevonden.')
   })
 

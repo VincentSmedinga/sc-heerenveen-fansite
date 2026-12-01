@@ -119,7 +119,7 @@ describe('the page Zoeken in wedstrijden', () => {
     expect(html).toContain('2 clubs, op naam. Typ de eerste letters om te springen.')
     expect(html).toContain('href="/wedstrijden/zoeken">Wis alles</a>')
     expect(html).toContain('>Begin met een vraag</h2>')
-    expect(html).toContain('Bron: Wikipedia en het archief van de oude sc Heerenveen Fansite.')
+    expect(html).toContain('Bron: Wikipedia en het archief van de Fansite.')
     expect(html).not.toContain('id="resultaten"')
     // One level: nine rows, and only Tegenstander and Seizoenen are open.
     expect(html).not.toContain('Meer filters')

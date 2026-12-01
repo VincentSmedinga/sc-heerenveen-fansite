@@ -5,7 +5,7 @@ import { PenaltiesCard } from './PenaltiesCard'
 
 describe('PenaltiesCard', () => {
   it('has a heading and the two numbers, for and against, with what they are', () => {
-    const html = renderToStaticMarkup(<PenaltiesCard against={3} for={5} known={39} level={3} played={39} />)
+    const html = renderToStaticMarkup(<PenaltiesCard against={3} for={5} known={39} played={39} />)
 
     expect(html).toContain('id="strafschoppen"')
     expect(html).toContain('hf-card-soft')
@@ -16,7 +16,7 @@ describe('PenaltiesCard', () => {
   })
 
   it('puts the two pairs next to each other, for before against', () => {
-    const html = renderToStaticMarkup(<PenaltiesCard against={3} for={5} known={39} level={3} played={39} />)
+    const html = renderToStaticMarkup(<PenaltiesCard against={3} for={5} known={39} played={39} />)
 
     expect(html).toContain('<dl class="hf-description-list hf-description-list-short">')
     expect(html.indexOf('Voor ons, benut')).toBeLessThan(html.indexOf('Tegen ons, benut'))

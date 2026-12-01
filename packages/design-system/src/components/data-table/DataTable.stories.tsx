@@ -12,6 +12,7 @@ import { PlayerName } from '../player-name/PlayerName'
 import { signedNumber, tableColumns, tableLegend } from '../table-columns'
 import { Text } from '../text/Text'
 import { DataTable, type DataTableProps, type DataTableRow, type DataTableTextRow } from './DataTable'
+import { brokenWords, linesOfWords } from './linesOfWords'
 
 // Made-up clubs, so the table has enough rows to look for the extremes.
 type Figures = [played: number, won: number, drawn: number, lost: number, goalsFor: number, goalsAgainst: number]
@@ -79,7 +80,7 @@ const meta = preview.meta({
         component: [
           'Een tabel met getallen, als echte `table`: een lijst van dingen met elk een paar getallen. De eerste kolom heeft de rijkoppen, zoals een dag of een club, en de andere kolommen hebben getallen die recht onder elkaar staan.',
           'Het bijschrift (`caption`) zegt wat erin staat, maar alleen een schermlezer krijgt het: zet dus een kop boven de tabel, bijvoorbeeld in een kaart.',
-          'Tussen twee cijferkolommen staat overal evenveel ruimte. Past een tabel niet, dan verbergt hij een kolom achter "Toon meer" (`DataTable.More`) en wordt hij niet krapper. Past de volle tabel dan nog niet, bijvoorbeeld na die knop, zonder JavaScript of met grote tekst, dan schuift hij opzij in zijn eigen vlak, ook met het toetsenbord. De pagina schuift niet. Na die knop of zonder JavaScript breekt een naam in de eerste kolom alleen tussen woorden of bij een streepje, tenzij een woord breder is dan het vlak.',
+          'Tussen twee cijferkolommen staat overal evenveel ruimte. Past een tabel niet, dan verbergt hij een kolom achter "Toon meer" (`DataTable.More`) en wordt hij niet krapper. Past de volle tabel dan nog niet, bijvoorbeeld na die knop, zonder JavaScript of met grote tekst, dan schuift hij opzij in zijn eigen vlak, ook met het toetsenbord. De pagina schuift niet. Staan alle kolommen er, dan breekt een naam in de eerste kolom alleen tussen woorden of bij een streepje, tenzij een woord breder is dan het vlak.',
           'Een seizoen, zoals 2025/26, breekt nergens af: de tabel houdt het zelf heel in een tekst van een rijkop of cel.',
           'Past een tabel met veel kolommen niet met hele woorden, geef een kolom dan uit `tableColumns`: de kop toont het pictogram, een schermlezer hoort het hele woord, en de pagina zet een legenda onder de tabel (`tableLegend`) met het pictogram en het woord. Een kolom die niet in `tableColumns` staat, kan een `abbreviation` hebben.',
           'Elke tabel sorteert op zijn kolommen: de bezoeker zoekt een uiterste, zoals de meeste toeschouwers. Een klik sorteert, een tweede klik keert om en een derde zet de tabel terug in de volgorde van de pagina. Sorteren werkt met JavaScript; zonder blijft de tabel in de volgorde van `rows`.',
@@ -665,6 +666,9 @@ const longNames = ['Go Ahead Eagles', 'Heerenveen', 'Sint-Voorbeeldingen', 'Nepc
 // An address without a space, which is wider than the card.
 const address = 'https://voorbeeld.example/eenheellangadreszonderspatiesdatnergenspast'
 
+// Names with a word that is wider than the room a name column gets beside its figures.
+const veryLongNames = ['Voorbeeldingervaart Boys', 'Nepclubvereniging Proefstad']
+
 const longNameRows = (names: string[]): DataTableRow[] =>
   names.map((name, index) => {
     const { href, ...row } = club(name, [34 - index, 18, 9, 7, 1061 - index, 1004])
@@ -674,35 +678,13 @@ const longNameRows = (names: string[]): DataTableRow[] =>
     return { ...row, display: <PlayerName country="NL" givenName={name} href={href} surname="" /> }
   })
 
-/** The lines each word of a cell is on. A word ends at a space or after a hyphen. */
-const linesOfWords = (cell: Element) => {
-  const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT)
-  const words: { lines: number; word: string }[] = []
-
-  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-    if (node.parentElement?.closest('.hf-visually-hidden') !== null) {
-      continue
-    }
-
-    for (const match of (node.textContent ?? '').matchAll(/[^\s-]+-?/gu)) {
-      const range = document.createRange()
-      range.setStart(node, match.index)
-      range.setEnd(node, match.index + match[0].length)
-      const tops = [...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.top))
-      words.push({ lines: new Set(tops).size, word: match[0] })
-    }
-  }
-
-  return words
-}
-
 export const MoreColumnsLongNames = meta.story({
   name: 'Een geopende tabel met lange namen',
   parameters: {
     docs: {
       description: {
         story:
-          'Met alle kolommen, geopend of zonder JavaScript, breekt een naam in de eerste kolom alleen tussen woorden of bij een streepje. Past de tabel dan niet, dan schuift hij opzij in zijn eigen vlak. Alleen een woord dat langer is dan de kaart, zoals een adres, breekt nog middenin. Met grote letters op een smalle plek staat een naam die niet naast zijn vlag past eronder, zodat het woord de hele breedte krijgt.',
+          'Met alle kolommen, geopend, zonder JavaScript of in een brede kaart, breekt een naam in de eerste kolom alleen tussen woorden of bij een streepje. Past de tabel dan niet, dan schuift hij opzij in zijn eigen vlak. Alleen een woord dat langer is dan de kaart, zoals een adres, breekt nog middenin. Met grote letters op een smalle plek staat een naam die niet naast zijn vlag past eronder, zodat het woord de hele breedte krijgt.',
       },
     },
   },
@@ -800,6 +782,105 @@ export const MoreColumnsLongNames = meta.story({
         </DataTable.More>
       </Card>
     </div>
+  ),
+})
+
+export const NamesWithoutButton = meta.story({
+  name: 'Lange namen zonder knop',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Ook zonder knop breekt een naam alleen tussen woorden of bij een streepje: in een brede kaart die al haar kolommen toont, en in een tabel zonder "Toon meer" bij een rijkop met een link of met de naam van een speler of land. Een rijkop met alleen tekst, zoals een onderdeel, breekt in zo’n tabel nog waar het moet, en dat geldt ook met kolommen achter de knop.',
+      },
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready
+
+    const [wide, names, labels, closed] = [...canvasElement.querySelectorAll<HTMLElement>('.hf-table-scroll')] as [
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+      HTMLElement,
+    ]
+
+    // Only the narrow card has a button.
+    await expect(canvas.getAllByRole('button', { name: /^Toon meer/ })).toHaveLength(1)
+
+    for (const block of [wide, names]) {
+      await expect(brokenWords(block.querySelectorAll('tbody th'))).toEqual([])
+      // The table does not fit, so it scrolls in its own block.
+      await expect(block.scrollWidth).toBeGreaterThan(block.clientWidth)
+    }
+
+    // A label fits its card, and so does a name with the columns behind the button.
+    for (const block of [labels, closed]) {
+      await expect(block.querySelector('tbody th')).toHaveStyle({ overflowWrap: 'anywhere' })
+      await expect(block.scrollWidth).toBeLessThanOrEqual(block.clientWidth)
+    }
+
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
+  },
+  render: () => (
+    <>
+      <div style={{ maxInlineSize: '30rem' }}>
+        <Card aria-labelledby="breed-met-knop">
+          <Heading id="breed-met-knop" level={2}>
+            Een brede kaart
+          </Heading>
+          <DataTable.More about="kolommen van Een brede kaart">
+            <DataTable
+              caption="De tegenstanders van sc Heerenveen in een brede kaart"
+              columns={moreColumns}
+              legend={moreLegend}
+              rows={longNameRows(veryLongNames)}
+            />
+          </DataTable.More>
+        </Card>
+      </div>
+      <div style={{ maxInlineSize: '18rem' }}>
+        <Card aria-labelledby="zonder-knop">
+          <Heading id="zonder-knop" level={2}>
+            Zonder knop
+          </Heading>
+          <DataTable
+            caption="De tegenstanders van sc Heerenveen zonder knop"
+            columns={['Club', 'Gespeeld', 'Doelsaldo', 'Punten']}
+            rows={longNameRows(veryLongNames).map((row) => ({ ...row, cells: [1061, 1004, 1892] }))}
+            sortable={false}
+          />
+        </Card>
+      </div>
+      <div style={{ maxInlineSize: '18rem' }}>
+        <Card aria-labelledby="zonder-knop-onderdelen">
+          <Heading id="zonder-knop-onderdelen" level={2}>
+            Onderdelen
+          </Heading>
+          <DataTable
+            caption="De onderdelen van sc Heerenveen thuis en uit"
+            columns={['Onderdeel', 'Thuis', 'Uit']}
+            rows={[{ cells: [1061, 1004], header: 'Doelpuntengemiddeldeperwedstrijd' }]}
+            sortable={false}
+          />
+        </Card>
+      </div>
+      <div style={{ maxInlineSize: '18rem' }}>
+        <Card aria-labelledby="smal-met-knop">
+          <Heading id="smal-met-knop" level={2}>
+            Een smalle kaart
+          </Heading>
+          <DataTable.More about="kolommen van Een smalle kaart">
+            <DataTable
+              caption="De tegenstanders van sc Heerenveen in een smalle kaart"
+              columns={moreColumns}
+              legend={moreLegend}
+              rows={longNameRows(veryLongNames)}
+            />
+          </DataTable.More>
+        </Card>
+      </div>
+    </>
   ),
 })
 

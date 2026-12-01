@@ -64,8 +64,9 @@ export type TopScorersTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'childr
   showGoalsPerMatch?: boolean | undefined
   /**
    * Adds the column Jaren, the years the player was with the club, between the player and the
-   * goals, with the `years` of each player. Like `showGoalsPerMatch`, it gives every player a
-   * row of their own, and the players of a place keep their place and their goals.
+   * goals, with the `years` of each player. On a narrow place the years stand under the name
+   * instead. Like `showGoalsPerMatch`, it gives every player a row of their own, and the
+   * players of a place keep their place and their goals.
    */
   showYears?: boolean | undefined
 }
@@ -98,9 +99,10 @@ const onePlayerPerRow = (rows: TopScorersTableRow[]): TopScorersTableRow[] =>
  * and a row header for each row, whose names are `PlayerName`s: the given name in the normal
  * weight and the surname in the stronger one. A row with more than one player has all the names
  * in its one row header, with a comma and a space between them; the header wraps at a space,
- * also inside a name. The goals are bold, because the list is
- * ordered by them, belong to each player of the row, and have a bar next to them that is as
- * long as the share of the top scorer's goals.
+ * also inside a name, or at a hyphen, and only a word wider than the table breaks in the middle
+ * (see data-table.css). The goals are bold, because the list is ordered by them, belong to
+ * each player of the row, and have a bar next to them that is as long as the share of the top
+ * scorer's goals.
  * The bar is the one of the standings: decoration that a screen reader skips, which goes when
  * the place of the table is too narrow. The header of the goals is an icon, so the
  * word stands under the table as well, because a title on an icon only shows under a mouse.
@@ -111,8 +113,9 @@ const onePlayerPerRow = (rows: TopScorersTableRow[]): TopScorersTableRow[] =>
  * sentence that says what it is. Every player then has a row of their own.
  *
  * With `showYears` there is a column Jaren between the player and the goals, with the years the
- * player was with the club. Every player then has a row of their own, as with
- * `showGoalsPerMatch`.
+ * player was with the club. Where the place of the table is narrow, as on a phone, the column
+ * goes and the years stand under the name, in the row header; a screen reader gets them once.
+ * Every player then has a row of their own, as with `showGoalsPerMatch`.
  *
  * With `figure` the list is of something else, such as the assists or the minutes: the places
  * and the bar are the same, and the header and the legend have its icon and word.
@@ -151,7 +154,11 @@ export const TopScorersTable = ({
                 </abbr>
               </th>
               <th scope="col">Speler</th>
-              {showYears ? <th scope="col">Jaren</th> : null}
+              {showYears ? (
+                <th className="hf-top-scorers-years-column" scope="col">
+                  Jaren
+                </th>
+              ) : null}
               <th className={classNames('hf-numeric', shares !== null && 'hf-bar-head')} scope="col">
                 <TableColumnHead icon={figure.icon} name={figure.name} />
               </th>
@@ -173,8 +180,14 @@ export const TopScorersTable = ({
                       {place === row.players.length - 1 ? null : ', '}
                     </Fragment>
                   ))}
+                  {showYears && row.players[0].years ? (
+                    <>
+                      {' '}
+                      <span className="hf-meta hf-top-scorers-folded-years">{row.players[0].years}</span>
+                    </>
+                  ) : null}
                 </th>
-                {showYears ? <td>{row.players[0].years}</td> : null}
+                {showYears ? <td className="hf-top-scorers-years-column">{row.players[0].years}</td> : null}
                 <td className="hf-numeric hf-key">
                   {formatNumber(row.goals)}
                   {shares !== null ? <Bar share={shares[index]!} /> : null}
@@ -188,7 +201,7 @@ export const TopScorersTable = ({
       <p className="hf-meta hf-bar-legend">
         {showGoalsPerMatch ? (
           <>
-            {tableLegend([figure, tableColumns.goalsPerMatch])}. {goalsPerMatchSentence}
+            {tableLegend([figure, tableColumns.goalsPerMatch], { fullStop: true })} {goalsPerMatchSentence}
           </>
         ) : (
           tableLegend([figure])

@@ -94,6 +94,7 @@ export async function PlayersPage({ season }: { season: string }) {
   const figures = await loadFigures(season)
   const uitblinker = await readSeasonUitblinker(season)
   const current = seasonOf(new Date())
+  const over = season === current ? undefined : season
   const playerFigures = seasonAddress(playerFiguresPath, season, current)
   const showsReports = figures?.seasonHasReports === true
   const squadSource = {
@@ -110,7 +111,7 @@ export async function PlayersPage({ season }: { season: string }) {
         <SeasonPicker action={pickerPath} options={seasonChoices(seasons)} size="small" value={seasonSlug(season)} />
       </Page.Toolbar>
       <Page.Section area="main" aria-label="De selectie van het seizoen">
-        <SeasonSquadCard squad={squad} />
+        <SeasonSquadCard over={over} squad={squad} />
         {changes === undefined ? null : <SquadChangesCard changes={changes} />}
       </Page.Section>
       <Page.Section area="side" aria-label="Meer over de spelers">
@@ -123,7 +124,7 @@ export async function PlayersPage({ season }: { season: string }) {
           href={`${seasonAddress(goalsPath, season, current)}#de-nul-gehouden`}
           matches={data.matches}
           now={new Date()}
-          over={season === current ? undefined : season}
+          over={over}
         />
         {(data.matches.length > 0 || data.standings.length > 0 || squad.pages.length > 0) && (
           <SourceCredit

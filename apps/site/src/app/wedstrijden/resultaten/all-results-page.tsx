@@ -3,8 +3,8 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { RecordsCard } from '#src/AllSeasonsCards'
-import { cijfersSearchOf } from '#src/cijfers-search'
 import { parseCompetition } from '#src/competition'
+import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, homeAwayOf, playedMatchesOf } from '#src/matches'
 import { HomeAwayCard, ScoreCountsCard } from '#src/MatchViews'
@@ -60,7 +60,7 @@ export async function AllResultsPage({ searchParams }: { searchParams: Promise<S
   }
 
   const since = seasons.at(-1) ?? '1990/91'
-  const search = cijfersSearchOf(await readSearchableMatches(allResultsPath), { competition })
+  const search = matchLinksOf(await readSearchableMatches(allResultsPath), { competition })
   // Three points for a win in every season, and the cards say so when one gave two.
   const points = pointsOverSeasons(playedMatchesOf(matches, competition))
 

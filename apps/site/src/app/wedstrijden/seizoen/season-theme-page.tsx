@@ -109,7 +109,7 @@ export async function SeasonThemePage({ season }: { season: string }) {
           <>
             <SeasonCard matches={data.matches} points={points} season={imageSeason} surface="default" />
             {placePerRound !== undefined && (
-              <PlacePerRoundCard coaches={data.coaches} matches={data.matches} places={placePerRound} />
+              <PlacePerRoundCard coaches={data.coaches} matches={data.matches} over={!current} places={placePerRound} />
             )}
             <MatchFlowCard matches={data.matches} points={points} season={imageSeason} surface="default" />
           </>

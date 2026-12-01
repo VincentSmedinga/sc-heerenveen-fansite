@@ -12,13 +12,15 @@ import { BasedOn, imageCredit } from './MatchViews'
 /**
  * The card of the page Spelers with the goals that stand out: the hattricks and doubles of the
  * season with the players who scored them, the penalties out of all our goals, and the own
- * goals for and against. It is built as the card Uitersten: a stacked `DescriptionList` with a
- * pair per part, the name above the value, so a screen reader hears which value belongs to
- * which name.
+ * goals for and against. It is built as the card Records of a season: a stacked
+ * `DescriptionList` with a pair per part, the name above the value, so a screen reader hears
+ * which value belongs to which name.
  * The hattricks and the doubles say "Nog geen" when nobody has any; the penalties and the own
- * goals are numbers, so a zero stays. Without a goal in a played match the card is a sentence
- * for visitors, with no parts and no button for an image. The line under it says how many
- * matches the numbers are based on.
+ * goals are numbers, so a zero stays. With only one goal the penalties say in words whether it
+ * was one (see `penaltiesText`). Without a goal in a played match the card is a sentence
+ * for visitors, with no parts and no button for an image. A season that is over
+ * (`seasonOnImage`) says "Geen" for "Nog geen", and its sentence names it. The line under the
+ * card says how many matches the numbers are based on.
  */
 export function SpecialGoalsCard({
   competition,
@@ -34,6 +36,7 @@ export function SpecialGoalsCard({
     competition,
   )
   const hasGoals = goalsFor > 0
+  const nobody = seasonOnImage === undefined ? 'Nog geen' : 'Geen'
 
   return (
     <Card
@@ -48,13 +51,13 @@ export function SpecialGoalsCard({
         <>
           <DescriptionList stacked>
             <DescriptionList.Item empty={hattricks.length === 0} term="Hattricks">
-              <MultiGoalValue players={hattricks} />
+              <MultiGoalValue nobody={nobody} players={hattricks} />
             </DescriptionList.Item>
             <DescriptionList.Item empty={doubles.length === 0} term="Dubbelslagen">
-              <MultiGoalValue players={doubles} />
+              <MultiGoalValue nobody={nobody} players={doubles} />
             </DescriptionList.Item>
             <DescriptionList.Item term="Strafschoppen">
-              <Text>{`${penalties} van de ${goalsFor} ${goalsFor === 1 ? 'doelpunt' : 'doelpunten'}`}</Text>
+              <Text>{penaltiesText(penalties, goalsFor)}</Text>
             </DescriptionList.Item>
             <DescriptionList.Item term="Eigen doelpunten">
               <Text>
@@ -70,7 +73,11 @@ export function SpecialGoalsCard({
           <BasedOn known={known} played={played} what="de doelpunten" />
         </>
       ) : (
-        <Text>We hebben nog geen doelpunten van dit seizoen. Kijk straks nog eens.</Text>
+        <Text>
+          {seasonOnImage === undefined
+            ? 'We hebben nog geen doelpunten van dit seizoen. Kijk straks nog eens.'
+            : `Van ${seasonOnImage} kennen we geen doelpunten.`}
+        </Text>
       )}
     </Card>
   )
@@ -79,11 +86,11 @@ export function SpecialGoalsCard({
 /**
  * The players of the hattricks or the doubles on one line, each with his name as one name (see
  * `PlayerName`), separated by commas, and for a player who did it more than once how often
- * (`2×`). Nobody has any: "Nog geen" (the pair marks it as empty, so it is quiet).
+ * (`2×`). Nobody has any: the words of `nobody` (the pair marks it as empty, so it is quiet).
  */
-function MultiGoalValue({ players }: { players: MultiGoalScorer[] }) {
+function MultiGoalValue({ nobody, players }: { nobody: string; players: MultiGoalScorer[] }) {
   if (players.length === 0) {
-    return <Text>Nog geen</Text>
+    return <Text>{nobody}</Text>
   }
 
   return (
@@ -97,4 +104,13 @@ function MultiGoalValue({ players }: { players: MultiGoalScorer[] }) {
       ))}
     </Text>
   )
+}
+
+/** How many of our goals were penalties. "1 van de 1" reads oddly, so one goal is in words. */
+function penaltiesText(penalties: number, goals: number) {
+  if (goals === 1) {
+    return penalties === 1 ? 'Ons enige doelpunt' : 'Geen'
+  }
+
+  return `${penalties} van de ${goals} doelpunten`
 }

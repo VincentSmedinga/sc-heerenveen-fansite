@@ -3,11 +3,11 @@ import type { Metadata } from 'next'
 import { seasonOf } from '@fansite/db/season'
 import { notFound } from 'next/navigation'
 
-import { cijfersSearchOf } from '#src/cijfers-search'
 import { parseCompetition } from '#src/competition'
+import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, homeAwayOf } from '#src/matches'
-import { ExtremesCard, HomeAwayCard, ScoreCountsCard, seasonRecordsCard, SourceCredit } from '#src/MatchViews'
+import { ExtremesCard, HomeAwayCard, ScoreCountsCard, SourceCredit } from '#src/MatchViews'
 import { pointsOfSeason } from '#src/points'
 import { loadSeasonPage, resultsPath, type SearchParams } from '#src/season-page'
 import { seasonAddress } from '#src/seasons'
@@ -83,7 +83,7 @@ export async function ResultsPage({ searchParams, season }: { searchParams: Prom
   // The cards of a season that is over say which one on their image.
   const imageSeason = season === seasonOf(now) ? undefined : season
   const [searchable, allMatches] = await Promise.all([readSearchableMatches(resultsPath), readAllMatches(resultsPath)])
-  const search = cijfersSearchOf(searchable, { competition, season })
+  const search = matchLinksOf(searchable, { competition, season })
   const points = pointsOfSeason(season)
 
   return (
@@ -136,13 +136,7 @@ export async function ResultsPage({ searchParams, season }: { searchParams: Prom
               season={imageSeason}
               surface="soft"
             />
-            <ExtremesCard
-              competition={competition}
-              heading={seasonRecordsCard}
-              matches={data.matches}
-              now={now}
-              season={imageSeason}
-            />
+            <ExtremesCard competition={competition} matches={data.matches} now={now} season={imageSeason} />
             <OpponentsLinkCard competition={competition} />
           </>
         ),

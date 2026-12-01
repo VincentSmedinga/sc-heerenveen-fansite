@@ -238,7 +238,7 @@ describe('the page /wedstrijden', () => {
       'nul-gehouden',
       'doelpunten-per-kwartier',
       'hoe-de-wedstrijden-verlopen',
-      'uitersten',
+      'records',
     ]) {
       expect(html).not.toContain(`id="${id}"`)
     }

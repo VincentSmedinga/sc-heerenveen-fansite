@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import { CardLink, Text } from '@fansite/design-system'
 
-import { type MatchLink, showWords } from './cijfers-search'
+import { type MatchLink, showWords } from './match-links'
 import { cardLinkWords } from './match-search'
 
 /**

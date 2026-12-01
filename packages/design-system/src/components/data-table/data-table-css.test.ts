@@ -6,29 +6,37 @@ import { contrast, fallback, role } from '../../tokens/colourRoles'
 
 const css = readFileSync(join(import.meta.dirname, 'data-table.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
 
+/** The rule that starts with this selector, up to its first closing brace. */
+const ruleOf = (selector: string) => {
+  const start = css.indexOf(selector)
+
+  expect(start, selector).not.toBe(-1)
+
+  return css.slice(start, css.indexOf('}', start))
+}
+
 describe('data-table.css', () => {
-  it('lets a long row header break anywhere, so the page does not scroll sideways, and so can the header of that column', () => {
-    const start = css.indexOf('.hf-data-table tbody th,')
-
-    expect(start).not.toBe(-1)
-    expect(css.slice(start, css.indexOf('}', start))).toContain('thead th:first-child')
-    expect(css.slice(start, css.indexOf('}', start))).toMatch(/overflow-wrap: anywhere/u)
-  })
-
   it('keeps the column of the row headers from shrinking to one letter in a narrow table', () => {
     const start = css.indexOf('.hf-data-table tbody th,')
 
     expect(css.slice(start, css.indexOf('}', start))).toMatch(/min-inline-size: 2em/u)
   })
 
-  it('breaks a name only between words with all columns, also without JavaScript, and never wider than the block', () => {
-    const start = css.search(
-      /\.hf-data-table-more:is\(\[data-open\], :not\(\[data-ready\]\)\):not\(\.hf-card-share-copy \*\)\s+:is\(\.hf-data-table, \.hf-bar-table\)\s+:is\(tbody th, thead th:first-child\) \{/u,
-    )
+  it('lets a long row header break anywhere, so the page does not scroll sideways, and so can the header of that column', () => {
+    const rule = ruleOf('.hf-data-table tbody th,\n  .hf-data-table thead th:first-child {')
 
-    expect(start).not.toBe(-1)
+    expect(rule).toMatch(/overflow-wrap: anywhere/u)
+  })
 
-    const rule = css.slice(start, css.indexOf('}', start))
+  it.each([
+    // A table with the place of a bar: the standings and the lists of players.
+    ".hf-bar-table tbody th[scope='row'],",
+    // A row header with a link or the name of a player or a country, in any other table.
+    '.hf-data-table tbody th:has(a, .hf-player-name, .hf-country-name),',
+    // The whole first column of a table in "Toon meer".
+    '.hf-data-table-more :is(.hf-data-table, .hf-bar-table) :is(tbody th, thead th:first-child) {',
+  ])('breaks a name only between words, and never wider than its block: %s', (selector) => {
+    const rule = ruleOf(selector)
 
     // `break-word` counts the longest word as the smallest width of the column, so the table
     // gets wider and scrolls. `anywhere` and automatic hyphens let the column shrink first.
@@ -39,7 +47,30 @@ describe('data-table.css', () => {
     expect(rule).toMatch(/\* \{\s*overflow-wrap: inherit;/u)
     // Safari leaves the width of a flag out of the column while it has a largest width in per
     // cent, so the longest name beside a flag would break.
-    expect(css.slice(start)).toMatch(/^[^@]*\.hf-flag \{\s*max-inline-size: none;/u)
+    expect(css.slice(css.indexOf(rule))).toMatch(/^[^@]*\.hf-flag \{\s*max-inline-size: none;/u)
+  })
+
+  it.each([
+    [':is(.hf-card-share-copy, .hf-data-table-group) .hf-data-table :is(tbody th, thead th:first-child) {', true],
+    ['.hf-card-share-copy .hf-bar-table :is(tbody th, thead th:first-child) {', false],
+    ['.hf-data-table-more[data-ready]:not([data-open]) .hf-data-table :is(tbody th, thead th:first-child) {', true],
+    ['.hf-data-table-more[data-ready]:not([data-open]) .hf-bar-table :is(tbody th, thead th:first-child) {', false],
+  ])('lets a name break anywhere where a table has to fit: %s', (selector, hyphenates) => {
+    // The image of a card can't scroll to the last column, the small tables of a group have no
+    // block that scrolls, and a table with columns behind the button fits its block.
+    const rule = ruleOf(selector)
+
+    expect(rule).toMatch(/max-inline-size: none;/u)
+    expect(rule).toMatch(/overflow-wrap: anywhere;/u)
+    expect(rule.includes('hyphens: auto;')).toBe(hyphenates)
+  })
+
+  it('lets the names of a table with columns behind a button break anywhere only while the button shows', () => {
+    const closed = css.indexOf('@container hf-data-table-more (inline-size < 25rem)')
+
+    // From 25rem every column shows without a button, and a name stays whole there.
+    expect(css.indexOf('.hf-data-table-more[data-ready]:not([data-open]) .hf-data-table :is(')).toBeGreaterThan(closed)
+    expect(css.indexOf('.hf-data-table-more[data-ready]:not([data-open]) .hf-bar-table :is(')).toBeGreaterThan(closed)
   })
 
   it('puts two tables under each other, and side by side from 34.25rem of the block, with the legend under both', () => {
@@ -70,19 +101,16 @@ describe('data-table.css', () => {
     )
   })
 
-  it('leaves the image of a card out of every rule for a table with all its columns that wraps names', () => {
-    // The copy of a card keeps `data-open`, and an image can't scroll to the last column.
+  it('leaves the image of a card out of the rule that puts a name under its flag', () => {
+    // The copy of a card keeps `data-open`, and in an image a name wraps beside its flag.
     const selectors = [
       ...css.matchAll(
         /\.hf-data-table-more:is\(\[data-open\], :not\(\[data-ready\]\)\)[^{]*:is\(\.hf-data-table, \.hf-bar-table\)/gu,
       ),
     ]
 
-    expect(selectors).toHaveLength(2)
-
-    for (const [selector] of selectors) {
-      expect(selector).toContain(':not(.hf-card-share-copy *)')
-    }
+    expect(selectors).toHaveLength(1)
+    expect(selectors[0]?.[0]).toContain(':not(.hf-card-share-copy *)')
   })
 
   it('gives the second line of a row header secondary text in both kinds of table', () => {

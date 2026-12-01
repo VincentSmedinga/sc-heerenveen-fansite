@@ -29,7 +29,6 @@ import {
   Match,
   pointsOf,
   ShortStaff,
-  signedNumber,
   StandingsTable,
   Strong,
   tableColumns,
@@ -42,7 +41,7 @@ import {
 import { formatNumber } from '@fansite/design-system/number'
 import { Fragment, type ReactNode } from 'react'
 
-import type { CijfersSearch } from './cijfers-search'
+import type { MatchLinks } from './match-links'
 import type { FlowRow, HomeAwayTally, MatchData } from './matches'
 
 import { type CompetitionChoice, competitionFields, countsFor } from './competition'
@@ -64,10 +63,7 @@ import {
   homeAwayOf,
   lacksResult,
   lateGoalsOf,
-  type LeagueMeasure,
   leagueOf,
-  type LeaguePlace,
-  leaguePlaceOf,
   leagueResultsOf,
   matchFlowOf,
   overviewOf,
@@ -120,7 +116,7 @@ const noTimedGoals = ({
   (timed ? missingData(known, played, 'de minuten van de doelpunten') : undefined) ??
   (season === undefined
     ? 'We hebben nog geen doelpunten met een minuut van dit seizoen. Kijk straks nog eens.'
-    : 'Van dit seizoen kennen we geen doelpunten met een minuut.')
+    : `Van ${season} kennen we geen doelpunten met een minuut.`)
 
 /**
  * The short credit of a small card for the source of its matches: Wikipedia, or Wikipedia and
@@ -164,6 +160,16 @@ export const imageCredit = (
  */
 const whenOf = (season?: string, since?: string) =>
   since === undefined ? (season === undefined ? 'dit seizoen' : `in ${season}`) : `sinds ${since}`
+
+/**
+ * The sentence of a card without a result. A season that is over (`season`) gets no more of
+ * them, so the sentence names it; the current one says that we have none yet. `of` narrows
+ * what is missing of a season that is over, such as " van de competitie".
+ */
+export const noResultsSentence = (season?: string, of = '') =>
+  season === undefined
+    ? 'We hebben nog geen uitslagen van dit seizoen.'
+    : `Van ${season} hebben we geen uitslagen${of}.`
 
 /** The scope of the image of a card: all seasons since `since`, or the season. */
 const scopeOf = (season?: string, since?: string) => (since === undefined ? season : { since })
@@ -215,7 +221,6 @@ const goallessSentence = (count: number) =>
 export function CleanSheetsCard({
   competition,
   count = firstCleanSheets,
-  level = 2,
   matches,
   now,
   path = goalsPath,
@@ -226,12 +231,11 @@ export function CleanSheetsCard({
   competition: CompetitionChoice
   /** How many lines the list of a season shows. */
   count?: number
-  level?: 2 | 3
   matches: PublicMatch[]
   now: Date
   path?: string
   /** The links to the matches behind the figure, in the search of matches. */
-  search?: CijfersSearch | undefined
+  search?: MatchLinks | undefined
   season?: string | undefined
   /** The first season of a card that counts all seasons, which has no list. */
   since?: string | undefined
@@ -245,11 +249,15 @@ export function CleanSheetsCard({
       shareable={imageCredit(played > 0, scopeOf(season, since), matches)}
       surface="soft"
     >
-      <Heading aliases={['nul-gehouden']} anchor id="de-nul-gehouden" level={level}>
+      <Heading aliases={['nul-gehouden']} anchor id="de-nul-gehouden" level={2}>
         De nul gehouden
       </Heading>
       {played === 0 ? (
-        <Text>We hebben nog geen gespeelde wedstrijden van dit seizoen.</Text>
+        <Text>
+          {season === undefined
+            ? 'We hebben nog geen gespeelde wedstrijden van dit seizoen.'
+            : `Van ${season} hebben we geen gespeelde wedstrijden.`}
+        </Text>
       ) : sheets.length === 0 ? (
         <Text>
           {since === undefined ? noCleanSheetSentence(season) : `Nog niet de nul gehouden ${whenOf(season, since)}.`}
@@ -302,33 +310,25 @@ export function CleanSheetsCard({
   )
 }
 
-/** The card Records of a season, on the theme page Resultaten: the card Uitersten by another
- * name. Its heading and anchor are those of the card Records of all seasons. */
-export const seasonRecordsCard = { id: 'records', name: 'Records' } as const
-
 /**
- * The card of a theme page with the extremes of the matches that are counted: the
- * biggest win and loss, the match with the most goals, and our earliest and our last goal. Each
- * is a pair of a `DescriptionList`: the term is only the name of the line, and the description
- * is the `Match`, with the clubs first and its competition, round and day under them. For a
- * goal a small line with the minute and the player comes between the two. The thin line of a
- * pair is above the name, so the name stays with its match. A line without a match is left out,
- * and the card doesn't say so. The first three lines count every played match and the two goals
- * the matches whose goals are known; under the list a sentence says what we miss for those.
- * Without a played match it is a sentence for visitors and no list.
+ * The card Records of a season, on the theme page Resultaten, with the extremes of the matches
+ * that are counted: the biggest win and loss, the match with the most goals, and our earliest
+ * and our last goal. Each is a pair of a `DescriptionList`: the term is only the name of the
+ * line, and the description is the `Match`, with the clubs first and its competition, round and
+ * day under them. For a goal a small line with the minute and the player comes between the two.
+ * The thin line of a pair is above the name, so the name stays with its match. A line without a
+ * match is left out, and the card doesn't say so. The first three lines count every played
+ * match and the two goals the matches whose goals are known; under the list a sentence says
+ * what we miss for those. Without a played match it is a sentence for visitors and no list.
+ * Its heading and anchor are those of the card Records of all seasons (`RecordsCard`).
  */
 export function ExtremesCard({
   competition,
-  heading = { id: 'uitersten', name: 'Uitersten' },
-  level = 2,
   matches,
   now,
   season,
 }: {
   competition: CompetitionChoice
-  /** The name of the card and its anchor, which Resultaten sets (see `seasonRecordsCard`). */
-  heading?: { id: string; name: string }
-  level?: 2 | 3
   matches: PublicMatch[]
   now: Date
   season?: string | undefined
@@ -347,12 +347,12 @@ export function ExtremesCard({
   const shown = lines.flatMap(({ goal, match, name }) => (match === undefined ? [] : [{ goal, match, name }]))
 
   return (
-    <Card aria-labelledby={heading.id} shareable={imageCredit(played > 0, season, matches)} surface="soft">
-      <Heading anchor id={heading.id} level={level}>
-        {heading.name}
+    <Card aria-labelledby="records" shareable={imageCredit(played > 0, season, matches)} surface="soft">
+      <Heading anchor id="records" level={2}>
+        Records
       </Heading>
       {played === 0 ? (
-        <Text>We hebben nog geen uitslagen van dit seizoen.</Text>
+        <Text>{noResultsSentence(season)}</Text>
       ) : (
         <>
           <DescriptionList stacked>
@@ -401,19 +401,17 @@ export function ExtremesCard({
 export function GoalsPerQuarterCard({
   beside = false,
   competition,
-  level = 2,
   matches,
   season,
   since,
-  surface = 'warm',
+  surface,
 }: {
   beside?: boolean
   competition: CompetitionChoice
-  level?: 2 | 3
   matches: PublicMatch[]
   season?: string | undefined
   since?: string | undefined
-  surface?: 'default' | 'warm'
+  surface: 'default' | 'warm'
 }) {
   const { conceded, extraTime, known, played, scored } = goalsPerQuarter(matches, competition)
   const { late, stoppage } = lateGoalsOf(matches, competition)
@@ -443,7 +441,7 @@ export function GoalsPerQuarterCard({
       )}
       surface={surface}
     >
-      <Heading anchor id="doelpunten-per-kwartier" level={level}>
+      <Heading anchor id="doelpunten-per-kwartier" level={2}>
         Doelpunten per kwartier
       </Heading>
       {[...scored, ...conceded].every((count) => count === 0) ? (
@@ -490,14 +488,6 @@ export const flowColumns = [
   tableColumns.points,
 ] as const
 
-const measureNames: Record<LeagueMeasure, string> = {
-  goalDifference: 'Doelsaldo',
-  goalsAgainst: 'Beste verdediging, doelpunten tegen',
-  goalsFor: 'Beste aanval, doelpunten voor',
-  pointsPerMatch: 'Punten per wedstrijd',
-  won: 'Gewonnen wedstrijden',
-}
-
 /**
  * The last line of a card that counts the Eredivisie alone, whatever the switch between all
  * the matches and the Eredivisie, because it rests on a table or on rounds of that league: our
@@ -505,72 +495,6 @@ const measureNames: Record<LeagueMeasure, string> = {
  */
 export function EredivisieOnly() {
   return <DataLine limits={['alleen de Eredivisie']} />
-}
-
-/** The value of a measure as the table writes it: the goal difference with its sign. */
-function measureValue(measure: LeagueMeasure, value: number): number | string {
-  if (measure === 'pointsPerMatch') {
-    return formatNumber(value, 2)
-  }
-
-  return measure === 'goalDifference' ? signedNumber(value) : value
-}
-
-const pointsWord = (points: number) => `${points} ${points === 1 ? 'punt' : 'punten'}`
-
-/**
- * The card of a theme page with the place of sc Heerenveen in its league on five
- * measures, in a table, and under it two sentences on the points to the leader and to the last.
- * The places come from the table of the whole league, in which the clubs have not all played
- * the same number of matches, and the line under the card says after how many matches of ours
- * it holds. Without a table it is a sentence for visitors, like the card Stand.
- */
-export function LeaguePlaceCard({
-  season,
-  standings,
-}: {
-  season?: string | undefined
-  standings: PublicStandingsRow[]
-}) {
-  const place = leaguePlaceOf(standings)
-  // The table is of the Eredivisie, or of the Eerste divisie in two seasons.
-  const league = standings.at(0)?.competition ?? 'Eredivisie'
-  // The card of a season that is over has a season, and calls its table the final one.
-  const table = season === undefined ? 'de stand' : 'de eindstand'
-
-  return (
-    <Card aria-labelledby="onze-plek-in-de-competitie" shareable={imageCredit(place !== undefined, season)}>
-      <Heading anchor id="onze-plek-in-de-competitie" level={2}>
-        Onze plek in de competitie
-      </Heading>
-      <Tag>{league}</Tag>
-      {place === undefined ? (
-        <Text>
-          {standings.length === 0
-            ? `We hebben ${table} nog niet gevonden. Kijk straks nog eens.`
-            : `We hebben onze plek in ${table} nog niet. Kijk straks nog eens.`}
-        </Text>
-      ) : (
-        <>
-          <DataTable
-            caption={`De plek van sc Heerenveen in de ${league}, per onderdeel`}
-            columns={['Onderdeel', 'Plaats', 'Waarde']}
-            rows={place.measures.map(({ measure, place: rank, shared, value }) => ({
-              cells: [`${shared ? 'gedeeld ' : ''}${rank}e`, measureValue(measure, value)],
-              header: measureNames[measure],
-            }))}
-            // The places per part are a short list in its own order: no sorting.
-            sortable={false}
-          />
-          {placeText(place) === '' ? null : <Text>{placeText(place)}</Text>}
-          <Text appearance="meta">
-            {`Stand na ${place.played} ${place.played === 1 ? 'wedstrijd' : 'wedstrijden'}`}
-          </Text>
-        </>
-      )}
-      <DataLine limits={[`alleen de ${league}`]} />
-    </Card>
-  )
 }
 
 /** A number with a comma and two decimals, as in 1,83, or a dash when there is no match. */
@@ -586,12 +510,10 @@ const perMatch = (value: number | undefined) => (value === undefined ? '–' : f
  */
 export function AttendanceCard({
   competition,
-  level = 2,
   matches,
   season,
 }: {
   competition: CompetitionChoice
-  level?: 2 | 3
   matches: PublicMatch[]
   season?: string | undefined
 }) {
@@ -601,7 +523,7 @@ export function AttendanceCard({
   // A match without an audience has a number, 0, so only a match without one is unknown.
   const numbered = slots.filter((slot) => slot.match.status === 'played' && slot.attendance !== null).length
   const heading = (
-    <Heading anchor id="toeschouwers" level={level}>
+    <Heading anchor id="toeschouwers" level={2}>
       Toeschouwers
     </Heading>
   )
@@ -634,12 +556,14 @@ export function AttendanceCard({
     )
   }
 
+  // A season that is over has no matches left to play.
+  const notPlayed = season === undefined ? 'Nog niet gespeeld' : 'Niet gespeeld'
   // A match without a number sorts last, whichever way the column is sorted.
   const cell = ({ attendance, match }: (typeof slots)[number]): DataTableCell =>
     match.status === 'result_unknown'
       ? { sortValue: null, text: 'Niet bekend' }
       : match.status !== 'played'
-        ? { sortValue: null, text: 'Nog niet gespeeld' }
+        ? { sortValue: null, text: notPlayed }
         : attendance === null
           ? { sortValue: null, text: 'Niet bekend' }
           : attendance === 0
@@ -648,7 +572,7 @@ export function AttendanceCard({
 
   const crowdTable = (
     <DataTable
-      caption="Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen dit seizoen"
+      caption={`Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen ${whenOf(season)}`}
       // The matches sort on their day, not on the words of the row.
       columns={[
         { date: true, name: 'Wedstrijd' },
@@ -714,24 +638,22 @@ const venueColumns = [tableColumns.home, tableColumns.away] as const
  */
 export function HomeAwayCard({
   competition,
-  level = 2,
   matches,
   points = threePoints,
   search,
   season,
   since,
-  surface = 'default',
+  surface,
 }: {
   competition: CompetitionChoice
-  level?: 2 | 3
   matches: PublicMatch[]
   points?: PointsCount
   /** The links to the matches behind the figures, in the search of matches. */
-  search?: CijfersSearch | undefined
+  search?: MatchLinks | undefined
   season?: string | undefined
   since?: string | undefined
   /** Soft in a column beside the main content. */
-  surface?: 'default' | 'soft'
+  surface: 'default' | 'soft'
 }) {
   const { away, home, leagueOnly, total } = homeAwayOf(matches, competition, points.perWin)
   const sides: HomeAwayTally[] = [home, away]
@@ -746,15 +668,15 @@ export function HomeAwayCard({
       shareable={imageCredit(total.played > 0, scopeOf(season, since), matches)}
       surface={surface}
     >
-      <Heading anchor id="thuis-en-uit" level={level}>
+      <Heading anchor id="thuis-en-uit" level={2}>
         Thuis en uit
       </Heading>
       {total.played === 0 ? (
-        <Text>We hebben nog geen uitslagen van dit seizoen.</Text>
+        <Text>{noResultsSentence(season)}</Text>
       ) : (
         <>
           <DataTable
-            caption={`De uitslagen van sc Heerenveen thuis en uit ${since === undefined ? 'dit seizoen' : whenOf(season, since)}`}
+            caption={`De uitslagen van sc Heerenveen thuis en uit ${whenOf(season, since)}`}
             columns={['Onderdeel', ...venueColumns]}
             legend={tableLegend(venueColumns)}
             rows={[
@@ -850,24 +772,32 @@ export function MatchesCard({
  * which a line under the tables says for a season that gave two points for a win.
  */
 export function MatchFlowCard({
-  level = 2,
   matches,
   points = threePoints,
   season,
-  surface = 'soft',
+  surface,
 }: {
-  level?: 2 | 3
   matches: PublicMatch[]
   points?: PointsCount
   season?: string | undefined
   /** White in a wide column. */
-  surface?: 'default' | 'soft'
+  surface: 'default' | 'soft'
 }) {
   const { atHalfTime, firstGoal, known, notWonAfterLead, played, unknownFirstGoal, wonAfterTrailing } = matchFlowOf(
     matches,
     points.perWin,
   )
   const league = leagueOf(matches)
+  // A season that is over names itself where a sentence says that something did not happen,
+  // once: the sentence after one that named it does not repeat it.
+  const noWinAfterTrailing =
+    season === undefined
+      ? 'Na een achterstand wonnen we nog geen wedstrijd. '
+      : `In ${season} wonnen we na een achterstand geen wedstrijd. `
+  const noneDroppedAfterLead =
+    season === undefined
+      ? 'Na een voorsprong lieten we nog geen winst liggen.'
+      : `Na een voorsprong lieten we ${wonAfterTrailing === 0 ? '' : `in ${season} `}geen winst liggen.`
 
   return (
     <Card
@@ -875,7 +805,7 @@ export function MatchFlowCard({
       shareable={imageCredit(known > 0, season, matches)}
       surface={surface}
     >
-      <Heading anchor id="hoe-de-wedstrijden-verlopen" level={level}>
+      <Heading anchor id="hoe-de-wedstrijden-verlopen" level={2}>
         Hoe de wedstrijden verlopen
       </Heading>
       <Tag>{league}</Tag>
@@ -911,10 +841,10 @@ export function MatchFlowCard({
           <PointsLine points={points} />
           <Text>
             {wonAfterTrailing === 0
-              ? 'Na een achterstand wonnen we nog geen wedstrijd. '
+              ? noWinAfterTrailing
               : `Na een achterstand wonnen we ${wonAfterTrailing === 1 ? '1 wedstrijd' : `${formatNumber(wonAfterTrailing)} wedstrijden`}. `}
             {notWonAfterLead === 0
-              ? 'Na een voorsprong lieten we nog geen winst liggen.'
+              ? noneDroppedAfterLead
               : `Na een voorsprong haalden we in ${notWonAfterLead === 1 ? '1 wedstrijd' : `${formatNumber(notWonAfterLead)} wedstrijden`} geen winst.`}
           </Text>
         </>
@@ -1039,18 +969,16 @@ const outcomeWord: Record<FormResult, string> = { G: 'Gelijk', V: 'Verlies', W: 
  * the season counted them: the chart, its key and the tables follow it.
  */
 export function SeasonCard({
-  level = 2,
   matches,
   points = threePoints,
   season,
-  surface = 'warm',
+  surface,
 }: {
-  level?: 2 | 3
   matches: PublicMatch[]
   points?: PointsCount
   season?: string | undefined
   /** White in a wide column. */
-  surface?: 'default' | 'warm'
+  surface: 'default' | 'warm'
 }) {
   const results = leagueResultsOf(matches)
   const league = leagueOf(matches)
@@ -1072,17 +1000,17 @@ export function SeasonCard({
       shareable={imageCredit(results.length > 0, season, matches)}
       surface={surface}
     >
-      <Heading anchor id="verloop-van-het-seizoen" level={level}>
+      <Heading anchor id="verloop-van-het-seizoen" level={2}>
         Verloop van het seizoen
       </Heading>
       <Tag>{league}</Tag>
       {results.length === 0 ? (
-        <Text>We hebben nog geen uitslagen van dit seizoen.</Text>
+        <Text>{noResultsSentence(season, ' van de competitie')}</Text>
       ) : (
         <>
           <FormChart matches={places} pointsPerWin={perWin} results={results} />
           <DataTable
-            caption="Uitslagen van sc Heerenveen dit seizoen, met de punten"
+            caption={`Uitslagen van sc Heerenveen ${whenOf(season)}, met de punten`}
             columns={['Uitslag', tableColumns.played, tableColumns.points]}
             // The results with the points are a short series in their own order: no sorting.
             legend={tableLegend([tableColumns.played, tableColumns.points])}
@@ -1198,7 +1126,6 @@ export function lastFiveCaption(lastResultOn: string) {
 export function ScoreCountsCard({
   beside,
   competition = 'all',
-  level = 2,
   matches,
   search,
   season,
@@ -1208,13 +1135,12 @@ export function ScoreCountsCard({
   /** The chart beside its tables where the card is wide enough, as in a main column. */
   beside?: boolean
   competition?: CompetitionChoice
-  level?: 2 | 3
   matches: PublicMatch[]
   /** The links to the matches behind each score, in the search of matches. */
-  search?: CijfersSearch | undefined
+  search?: MatchLinks | undefined
   season?: string | undefined
   since?: string | undefined
-  surface?: 'default' | 'warm' | undefined
+  surface: 'default' | 'warm'
 }) {
   const counts = scoreCountsOf(matches, competition)
 
@@ -1223,8 +1149,7 @@ export function ScoreCountsCard({
       anchored
       beside={beside}
       counts={counts}
-      empty="We hebben nog geen uitslagen van dit seizoen."
-      level={level}
+      empty={noResultsSentence(season)}
       search={search}
       season={season}
       since={since}
@@ -1302,7 +1227,6 @@ export function ScoreCountsView({
   counts,
   empty,
   goals,
-  level = 2,
   search,
   season,
   since,
@@ -1315,9 +1239,8 @@ export function ScoreCountsView({
   counts: ScoreCount[]
   empty: string
   goals?: undefined | { against: number; for: number }
-  level?: 2 | 3
   /** The links to the matches behind each score: its row header becomes a link. */
-  search?: CijfersSearch | undefined
+  search?: MatchLinks | undefined
   season?: string | undefined
   /** The first season of a card that counts all seasons, for the image. */
   since?: string | undefined
@@ -1340,11 +1263,11 @@ export function ScoreCountsView({
       surface={surface}
     >
       {anchored ? (
-        <Heading anchor id={scoreCountsCard.id} level={level}>
+        <Heading anchor id={scoreCountsCard.id} level={2}>
           {scoreCountsCard.name}
         </Heading>
       ) : (
-        <Heading id={scoreCountsCard.id} level={level}>
+        <Heading id={scoreCountsCard.id} level={2}>
           {scoreCountsCard.name}
         </Heading>
       )}
@@ -1552,14 +1475,12 @@ export function StandingsCard({ data, now }: { data: MatchData; now: Date }) {
  */
 export function StreaksCard({
   competition,
-  level = 2,
   matches,
   now,
   saysEveryMatch = false,
   season,
 }: {
   competition: CompetitionChoice
-  level?: 2 | 3
   matches: PublicMatch[]
   now: Date
   saysEveryMatch?: boolean
@@ -1571,7 +1492,7 @@ export function StreaksCard({
 
   return (
     <Card aria-labelledby="reeksen" shareable={imageCredit(played > 0, season, matches)} surface="soft">
-      <Heading anchor id="reeksen" level={level}>
+      <Heading anchor id="reeksen" level={2}>
         Reeksen
       </Heading>
       {played === 0 ? (
@@ -1706,7 +1627,7 @@ export function TopScorersCard({
   season,
   seasonOnImage,
   stats,
-  surface = 'soft',
+  surface,
 }: {
   competition: CompetitionChoice
   matches: PublicMatch[]
@@ -1714,7 +1635,7 @@ export function TopScorersCard({
   seasonOnImage?: string | undefined
   /** The appearances of the season, for the goals per match (see `TopScorers`). */
   stats?: PublicPlayerStats[] | undefined
-  surface?: 'default' | 'soft'
+  surface: 'default' | 'soft'
 }) {
   return (
     <Card
@@ -1725,7 +1646,14 @@ export function TopScorersCard({
       <Heading aliases={['topscorers']} anchor id="doelpuntenmakers" level={2}>
         Doelpuntenmakers
       </Heading>
-      <TopScorers competition={competition} matches={matches} season={season} stats={stats} />
+      <TopScorers
+        competition={competition}
+        // Only a season that is over has its name on the image, and it gets no more goals.
+        {...(seasonOnImage === undefined ? {} : { empty: `Van ${seasonOnImage} kennen we geen doelpuntenmakers.` })}
+        matches={matches}
+        season={season}
+        stats={stats}
+      />
     </Card>
   )
 }
@@ -1876,34 +1804,4 @@ function hasAfterNinety(match: MatchLineMatch): boolean {
 /** Whether a played match was decided in a shoot-out, which has both scores. */
 function hasShootOut(match: MatchLineMatch): boolean {
   return match.penaltiesFor !== null && match.penaltiesAgainst !== null
-}
-
-/**
- * The two sentences under the table: where we stand to the leader and to the last.
- * A club that is itself the leader (no leader is given) or the last says so. The sentences are
- * left out when it is the only club that has played, and there is nothing to compare.
- */
-function placeText({ last, leader }: LeaguePlace): string {
-  const sentences: string[] = []
-
-  if (leader !== undefined) {
-    sentences.push(
-      leader.points === 0
-        ? `We hebben evenveel punten als de koploper, ${leader.club}.`
-        : `We staan ${pointsWord(leader.points)} achter de koploper, ${leader.club}.`,
-    )
-  } else if (last !== undefined) {
-    sentences.push('We staan bovenaan.')
-  }
-  if (last !== undefined) {
-    sentences.push(
-      last.points === 0
-        ? `We hebben evenveel punten als de laatste, ${last.club}.`
-        : `We staan ${pointsWord(last.points)} voor op de laatste, ${last.club}.`,
-    )
-  } else if (leader !== undefined) {
-    sentences.push('We staan onderaan.')
-  }
-
-  return sentences.join(' ')
 }

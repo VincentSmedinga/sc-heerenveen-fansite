@@ -140,6 +140,7 @@ export async function PlayerFiguresPage({
           competition={competition}
           competitions={competitions}
           groups={goalsByLineOf(data.matches, competition, traits)}
+          over={onImage}
         />
         {figures?.seasonHasReports === true && (
           <>

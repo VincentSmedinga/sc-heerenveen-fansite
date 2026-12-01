@@ -122,13 +122,25 @@ describe('PlayerFiguresTable', () => {
       'gewisseld',
       'ingevallen',
       'doelpunten',
-      'assists',
+      // The full stop for a closed table, hidden while every column shows.
+      'assists.',
       'geel',
-      'rood',
+      'rood.',
     ])
     expect(container.querySelector('.hf-bar-legend')?.textContent).toMatch(
       /\. Een geel-rode kaart telt als een gele en een rode\.$/u,
     )
+  })
+
+  it('keeps the full stop with the last item of the legend, also while columns wait behind the button', () => {
+    const { container } = render(<PlayerFiguresTable {...props} />)
+    const itemOf = (stop: string) =>
+      container.querySelector(stop)?.closest('.hf-table-legend-item')?.textContent?.trim()
+
+    // Inside the item, so the two never end up on different lines.
+    expect(itemOf('.hf-table-legend-stop')).toBe('rood.')
+    // The cards are behind the button, so while it is closed the assists end the legend.
+    expect(itemOf('.hf-table-legend-stop-closed')).toBe('assists.')
   })
 
   it('has no bars and no place column', () => {

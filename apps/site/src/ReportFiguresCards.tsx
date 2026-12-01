@@ -17,7 +17,8 @@ import { figureRows, type RankedFigure, rankedPlaces, reportPlaces } from './rep
 // The cards of the page Spelers with the figures of the match reports (#832): the lists of the
 // assists and the minutes, and the table of all the players. They count only the reports that
 // are `klaar`, say of how many played matches they miss that report, and name no source: they
-// are our own data.
+// are our own data. Only a season that is over has its name on the image (`seasonOnImage`), and
+// a card of it without anything to show names it and doesn't say "nog".
 
 /** What the figures rest on: the line under the content of a card. */
 function Footing({ figures, what }: { figures: Pick<ReportFigures, 'known' | 'played'>; what: string }) {
@@ -30,6 +31,7 @@ const rankings = {
     caption: 'assists van sc Heerenveen',
     column: tableColumns.assists,
     empty: 'Er is nog geen assist in de verslagen.',
+    emptyOver: (season: string) => `In de verslagen van ${season} staat geen assist.`,
     heading: 'Assists',
     line: (total: number) => (total === 1 ? '1 speler gaf een assist' : `${total} spelers gaven een assist`),
     topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die een assist gaven`,
@@ -40,6 +42,7 @@ const rankings = {
     caption: 'minuten van sc Heerenveen',
     column: tableColumns.minutes,
     empty: 'Er zijn nog geen minuten in de verslagen.',
+    emptyOver: (season: string) => `In de verslagen van ${season} staan geen minuten.`,
     heading: 'Minuten',
     line: (total: number) => (total === 1 ? '1 speler heeft gespeeld' : `${total} spelers hebben gespeeld`),
     topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die speelden`,
@@ -50,6 +53,7 @@ const rankings = {
     caption: 'invallers die scoorden voor sc Heerenveen',
     column: tableColumns.goals,
     empty: 'Nog geen invaller scoorde.',
+    emptyOver: (season: string) => `In ${season} scoorde geen invaller.`,
     heading: 'Invallers die scoorden',
     line: (total: number) => (total === 1 ? '1 invaller scoorde' : `${total} invallers scoorden`),
     topLine: (total: number) => `De top ${reportPlaces} van ${total} invallers die scoorden`,
@@ -82,7 +86,11 @@ export function AllPlayersCard({
         Alle spelers
       </Heading>
       {figures.players.length === 0 ? (
-        <Text>Er staan nog geen spelers in de verslagen.</Text>
+        <Text>
+          {seasonOnImage === undefined
+            ? 'Er staan nog geen spelers in de verslagen.'
+            : `In de verslagen van ${seasonOnImage} staan geen spelers.`}
+        </Text>
       ) : (
         <>
           <Text>
@@ -135,7 +143,7 @@ export function RankingCard({
         {words.heading}
       </Heading>
       {total === 0 ? (
-        <Text>{words.empty}</Text>
+        <Text>{seasonOnImage === undefined ? words.empty : words.emptyOver(seasonOnImage)}</Text>
       ) : (
         <>
           <Text>{rows.length < everybody ? words.topLine(total) : words.line(total)}</Text>
