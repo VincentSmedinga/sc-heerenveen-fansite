@@ -5540,6 +5540,6 @@
   - **Gebruik:** Doelpunten per kwartier op de themapagina Doelpunten.
     Op Cijfers staan de ringen boven de tabel, zoals eerst.
 - **Waarom:** naast elkaar is de kaart ongeveer een derde lager: 586 in plaats van 861 pixels op een scherm van 1280 breed, met verzonnen gegevens.
-  Lager kan niet, want de tabel is nu het hoogste deel.
+  De tabel is nu het hoogste deel, dus half zo hoog vraagt een kleinere tabel of een andere leesvolgorde.
   Zonder blok eromheen komt de legenda als eigen kolom naast de tabel te staan, en de site heeft geen HTML van zichzelf.
 - **Alternatieven:** een eigenschap van `DataTable` die tabel en legenda samenhoudt (verandert elke tabel); de legenda weglaten (dan zegt niets wat de iconen betekenen); de ringen altijd boven de tabel.
