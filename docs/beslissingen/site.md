@@ -8998,8 +8998,7 @@
     Uitslagen geteld is op Resultaten dus wit, en op Cijfers en de pagina van een club blijft ze zoals ze was.
   - **Records:** op Resultaten heet de kaart Uitersten van een seizoen nu Records, met het anker `#records`.
     Wat erin staat, blijft, en op Cijfers blijft ze Uitersten.
-  - **De ring naast de tabellen:** `DonutChart.WithTables` in het designsysteem zet de ring en de tabellen naast elkaar waar daar plaats voor is.
-    Alleen Resultaten gebruikt het.
+  - **De ring naast de tabellen:** zie _`DonutChart.WithTables` zet de ring naast de tabellen waar daar plaats voor is_ in `designsysteem.md`.
   - **Kerngetallen:** onder elk getal staat wat het telt.
     De punten per wedstrijd zijn 3 voor winst en 1 voor gelijk in elke wedstrijd van de keuze, ook in de beker.
   - **Niets te tonen:** zonder gespeelde wedstrijd staat er één zin in plaats van de kerngetallen en de kaarten.
