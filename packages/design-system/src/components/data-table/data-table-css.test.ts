@@ -23,7 +23,7 @@ describe('data-table.css', () => {
 
   it('breaks a name only between words with all columns, also without JavaScript, and never wider than the block', () => {
     const start = css.search(
-      /\.hf-data-table-more:is\(\[data-open\], :not\(\[data-ready\]\)\)\s+:is\(\.hf-data-table, \.hf-bar-table\)\s+:is\(tbody th, thead th:first-child\) \{/u,
+      /\.hf-data-table-more:is\(\[data-open\], :not\(\[data-ready\]\)\):not\(\.hf-card-share-copy \*\)\s+:is\(\.hf-data-table, \.hf-bar-table\)\s+:is\(tbody th, thead th:first-child\) \{/u,
     )
 
     expect(start).not.toBe(-1)
@@ -48,8 +48,23 @@ describe('data-table.css', () => {
     expect(start).not.toBe(-1)
     // In `em`, so letters of 200% on a phone count as narrow and normal letters never do.
     expect(css.slice(start, css.indexOf('}', start))).toMatch(
-      /\.hf-data-table-more:is\(\[data-open\], :not\(\[data-ready\]\)\)[^{]*:is\(\.hf-player-name-numbered, \.hf-player-name-link, \.hf-country-name\) \{\s*flex-wrap: wrap;/u,
+      /\.hf-data-table-more:is\(\[data-open\], :not\(\[data-ready\]\)\):not\(\.hf-card-share-copy \*\)[^{]*:is\(\.hf-player-name-numbered, \.hf-player-name-link, \.hf-country-name\) \{\s*flex-wrap: wrap;/u,
     )
+  })
+
+  it('leaves the image of a card out of every rule for a table with all its columns that wraps names', () => {
+    // The copy of a card keeps `data-open`, and an image can't scroll to the last column.
+    const selectors = [
+      ...css.matchAll(
+        /\.hf-data-table-more:is\(\[data-open\], :not\(\[data-ready\]\)\)[^{]*:is\(\.hf-data-table, \.hf-bar-table\)/gu,
+      ),
+    ]
+
+    expect(selectors).toHaveLength(2)
+
+    for (const [selector] of selectors) {
+      expect(selector).toContain(':not(.hf-card-share-copy *)')
+    }
   })
 
   it('gives the second line of a row header secondary text in both kinds of table', () => {

@@ -651,6 +651,19 @@ export const MoreColumnsLongNames = meta.story({
     // The page does not scroll sideways.
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
 
+    // The image of a card is a copy of it (CardShare), which keeps `data-open`. There a name
+    // wraps as in a closed table, because an image can't scroll to the last column.
+    const card = names.closest('.hf-card')!
+    const copy = card.cloneNode(true) as HTMLElement
+    copy.classList.add('hf-card-share-copy')
+    card.after(copy)
+
+    try {
+      await expect(copy.querySelector('tbody th')).toHaveStyle({ overflowWrap: 'anywhere' })
+    } finally {
+      copy.remove()
+    }
+
     // With normal letters the flag stays beside the name.
     const club = within(names).getByRole('rowheader', { name: /Heerenveen/ })
     const flag = () => club.querySelector('.hf-flag')!.getBoundingClientRect()

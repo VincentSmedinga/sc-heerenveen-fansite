@@ -18,7 +18,7 @@ import { classNames } from '../classNames'
  * a table that scrolls sideways, and the CSS only hides columns once the script has run.
  * With all columns, opened or without JavaScript, a name in the first column breaks only
  * between words or at a hyphen, unless a word is wider than the block of the table. A table
- * that does not fit then scrolls in that block.
+ * that does not fit then scrolls in that block. Not in the image of a card, which can't scroll.
  * The button says whether the columns are shown with `aria-expanded`, its arrow points
  * sideways (`widens`), and the hidden columns
  * are gone for a screen reader as well, so the table reads as the table that is shown.

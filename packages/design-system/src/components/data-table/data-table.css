@@ -350,8 +350,10 @@
    * (see below). A word that is wider than that block still breaks: the cell is at most as wide
    * as the block, less the space beside its text. This holds for the table of numbers and for a
    * table with the place of a bar (bar.css), such as that of the figures of the players.
+   * Not in the image of a card (the copy of CardShare): an image can't scroll, so there the
+   * names break as described at the top of this file.
    */
-  .hf-data-table-more:is([data-open], :not([data-ready]))
+  .hf-data-table-more:is([data-open], :not([data-ready])):not(.hf-card-share-copy *)
     :is(.hf-data-table, .hf-bar-table)
     :is(tbody th, thead th:first-child) {
     hyphens: manual;
@@ -380,7 +382,7 @@
    * size of the text, so with normal text the flag stays beside the name.
    */
   @container hf-data-table-more (inline-size < 12em) {
-    .hf-data-table-more:is([data-open], :not([data-ready]))
+    .hf-data-table-more:is([data-open], :not([data-ready])):not(.hf-card-share-copy *)
       :is(.hf-data-table, .hf-bar-table)
       tbody
       th

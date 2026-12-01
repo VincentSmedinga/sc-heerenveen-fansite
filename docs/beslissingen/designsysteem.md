@@ -5510,3 +5510,6 @@
     De grens is een blok smaller dan 12 keer de lettergrootte, zodat de vlag bij gewone letters naast de naam blijft.
     De vlag altijd onder laten vallen als er geen ruimte is, was het alternatief; dan staat ook bij gewone letters de vlag boven de langste naam.
   - Een vlag heeft daar geen `max-inline-size` in procenten, omdat Safari de kolom anders een vlag te smal maakt.
+  - De afbeelding van een kaart (`CardShare`) doet niet mee, omdat een plaatje niet kan schuiven.
+    Daar breken de namen af zoals eerst, en staat op de afbeelding wat er eerst ook op stond.
+    `data-open` uit de kopie halen was het alternatief; in een smal vlak, zoals Toeschouwers tegen een club, verdwijnen dan kolommen uit het plaatje.
