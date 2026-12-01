@@ -565,10 +565,13 @@ Toeschouwers (`AttendanceRecordsCard` in `src/AllSeasonsCards.tsx`) heeft in pla
 
 - Een seizoen heeft een punt als we het aantal van minstens 3 van de 4 gespeelde thuiswedstrijden van de keuze kennen.
   Een wedstrijd zonder publiek is bekend en telt niet in het gemiddelde.
+  Een zin onder de lijn zegt per seizoen hoeveel thuiswedstrijden zonder publiek waren, en dat het gemiddelde alleen de wedstrijden met publiek telt.
+  De coronamaatregelen noemt hij als reden alleen als elk genoemd seizoen 2020/21 of 2021/22 is (`coronaSeasons`).
 - Een gat in de lijn is een seizoen met te weinig aantallen, zonder thuiswedstrijd van de keuze of met alleen wedstrijden zonder publiek.
 - De schaal is die van de grafiek van een seizoen.
   Onder de grafiek staat elk tiende seizoen, en minder als er geen ruimte is.
-- Daaronder staat een alinea met wat de lijn toont en de seizoenen met te weinig aantallen, en onder de zinnen de tabel "Per seizoen", het nieuwste seizoen bovenaan.
+- Daaronder staat een alinea met wat de lijn toont, de seizoenen met te weinig aantallen en de wedstrijden zonder publiek.
+- Onder die alinea staat de tabel "Per seizoen", het nieuwste seizoen bovenaan.
 - Zonder één punt staan er geen grafiek, alinea en tabel.
 
 Onder de grafiek staan de drukste wedstrijden (`attendanceRecordsOf`) in één alinea, en de aantallen toeschouwers zijn vet.

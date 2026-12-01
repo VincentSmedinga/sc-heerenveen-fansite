@@ -2756,6 +2756,8 @@ describe('attendanceBySeasonOf', () => {
       ['2019/20', undefined, false],
       ['2020/21', 4250, false],
     ])
+    // A match without a number is not one without an audience.
+    expect(attendanceBySeasonOf(matches).rows.map(({ crowdless }) => crowdless)).toEqual([4, 3])
   })
 
   it('keeps a season without a home match of the choice, which is not one we know too little of', () => {
@@ -2766,9 +2768,9 @@ describe('attendanceBySeasonOf', () => {
     ]
 
     expect(attendanceBySeasonOf(matches, 'cup').rows).toEqual([
-      { average: undefined, played: 0, season: '2000/01', tooFew: false },
-      { average: 12_000, played: 1, season: '2001/02', tooFew: false },
-      { average: undefined, played: 0, season: '2002/03', tooFew: false },
+      { average: undefined, crowdless: 0, played: 0, season: '2000/01', tooFew: false },
+      { average: 12_000, crowdless: 0, played: 1, season: '2001/02', tooFew: false },
+      { average: undefined, crowdless: 0, played: 0, season: '2002/03', tooFew: false },
     ])
   })
 

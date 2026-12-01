@@ -153,6 +153,9 @@ function stretchesOf(rows: readonly { season: string; tooFew: boolean }[]) {
 
 const capitalised = (words: string) => `${words.charAt(0).toUpperCase()}${words.slice(1)}`
 
+/** The seasons in which the measures against the coronavirus kept the audience away. */
+const coronaSeasons = new Set(['2020/21', '2021/22'])
+
 /**
  * The card Toeschouwers of the page with all seasons: the average at home of each season (see
  * `CrowdBySeason`), because a bar for each of some seven hundred home matches says nothing,
@@ -209,10 +212,11 @@ export function AttendanceRecordsCard({
 
 /**
  * The average at home of each season, as a line with a gap for a season without a point, and
- * under it what it shows and which seasons we know too few numbers of. The chart is hidden
- * from a screen reader, which gets those sentences and the table with every season we played
- * at home, the newest first (see `attendanceBySeasonOf`). Without a single point there is no
- * chart and none of this, so there is never an empty axis.
+ * under it what it shows, which seasons we know too few numbers of and which had matches
+ * without an audience. The chart is hidden from a screen reader, which gets those sentences
+ * and the table with every season we played at home, the newest first (see
+ * `attendanceBySeasonOf`). Without a single point there is no chart and none of this, so there
+ * is never an empty axis.
  */
 function CrowdBySeason({ competition, matches }: { competition: CompetitionChoice; matches: AllMatch[] }) {
   const { max, rows, ticks } = attendanceBySeasonOf(matches, competition)
@@ -222,6 +226,7 @@ function CrowdBySeason({ competition, matches }: { competition: CompetitionChoic
   }
 
   const stretches = stretchesOf(rows)
+  const crowdless = crowdlessSentencesOf(rows)
   const inCompetition =
     competition === 'all'
       ? ''
@@ -259,6 +264,7 @@ function CrowdBySeason({ competition, matches }: { competition: CompetitionChoic
       <Text appearance="meta">
         {`Gemiddeld aantal toeschouwers per thuiswedstrijd, per seizoen${inCompetition}.`}
         {stretches === '' ? null : ` ${capitalised(stretches)} kennen we te weinig toeschouwersaantallen.`}
+        {crowdless === '' ? null : ` ${crowdless}`}
       </Text>
       <Disclosure summary="Per seizoen">
         <DataTable
@@ -281,4 +287,31 @@ function CrowdBySeason({ competition, matches }: { competition: CompetitionChoic
       </Disclosure>
     </>
   )
+}
+
+/**
+ * What the line leaves out: how many home matches of each season had no audience, and that the
+ * average counts only the matches with one. The measures against the coronavirus are named as
+ * the reason only when every season named is one of theirs. Without such a match it is empty.
+ */
+function crowdlessSentencesOf(rows: readonly { crowdless: number; played: number; season: string }[]) {
+  const seasons = rows.filter(({ crowdless }) => crowdless > 0)
+
+  if (seasons.length === 0) {
+    return ''
+  }
+
+  // Only the first season says what is counted: "17 van de 20 wedstrijden in 2020/21 en 7 van
+  // de 20 in 2021/22".
+  const counts = seasons.map(({ crowdless, played, season }, index) => {
+    const noun = index > 0 ? '' : played === 1 ? ' wedstrijd' : ' wedstrijden'
+
+    return `${crowdless} van de ${played}${noun} in ${season}`
+  })
+  const listed = counts.length < 2 ? counts[0] : `${counts.slice(0, -1).join(', ')} en ${counts.at(-1)}`
+  const opening = seasons.every(({ season }) => coronaSeasons.has(season))
+    ? 'Door de coronamaatregelen speelden we'
+    : 'We speelden'
+
+  return `${opening} thuis zonder publiek: ${listed}. In het gemiddelde tellen alleen de wedstrijden met publiek.`
 }

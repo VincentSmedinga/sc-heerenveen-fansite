@@ -1783,6 +1783,8 @@ export type RecordStreak = {
 export type SeasonCrowd = {
   /** The average at the home matches with an audience, or undefined without a point. */
   average: number | undefined
+  /** The played home matches of the choice that had no audience: their number is 0. */
+  crowdless: number
   /** The played home matches the choice counts. */
   played: number
   season: string
@@ -1829,6 +1831,7 @@ export function attendanceBySeasonOf(
         tooFew || crowds.length === 0
           ? undefined
           : Math.round(crowds.reduce((sum, number) => sum + number, 0) / crowds.length),
+      crowdless: numbers.length - crowds.length,
       played: home.length,
       season,
       tooFew,

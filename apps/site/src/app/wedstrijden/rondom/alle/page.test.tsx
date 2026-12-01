@@ -176,6 +176,46 @@ describe('the page /wedstrijden/rondom/alle', () => {
     expect(card).not.toContain('te weinig')
   })
 
+  it('says under the line how many home matches had no audience, and what the average counts', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([
+      ...homeIn('2019/20', [20_000]),
+      ...homeIn('2020/21', [0, 0, 0, 4000, 4500]),
+    ])
+
+    expect(textOf(cardOf(await render(), 'toeschouwers'))).toContain(
+      'per seizoen. Door de coronamaatregelen speelden we thuis zonder publiek: 3 van de 5 wedstrijden in 2020/21. In het gemiddelde tellen alleen de wedstrijden met publiek.',
+    )
+  })
+
+  it('names every season with a match without an audience, also one without a point', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([
+      ...homeIn('2020/21', [0, 0, 4000]),
+      ...homeIn('2021/22', [0, 0]),
+      ...homeIn('2022/23', [20_000]),
+    ])
+
+    expect(textOf(cardOf(await render(), 'toeschouwers'))).toContain(
+      'Door de coronamaatregelen speelden we thuis zonder publiek: 2 van de 3 wedstrijden in 2020/21 en 2 van de 2 in 2021/22.',
+    )
+  })
+
+  it('does not blame the coronavirus for a match without an audience in another season', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([...homeIn('1995/96', [20_000, 0]), ...homeIn('2020/21', [0, 4000])])
+
+    const text = textOf(cardOf(await render(), 'toeschouwers'))
+
+    expect(text).toContain(
+      'We speelden thuis zonder publiek: 1 van de 2 wedstrijden in 1995/96 en 1 van de 2 in 2020/21.',
+    )
+    expect(text).not.toContain('corona')
+  })
+
+  it('says nothing of an audience when every match with a number had one', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue(homeIn('2020/21', [4000]))
+
+    expect(cardOf(await render(), 'toeschouwers')).not.toContain('zonder publiek')
+  })
+
   it('names every tenth season under the line, and fewer on a narrow chart', async () => {
     vi.mocked(getAllMatches).mockResolvedValue(
       Array.from({ length: 37 }, (_, index) =>
