@@ -6,10 +6,11 @@ import { Button } from '../button/Button'
 import { classNames } from '../classNames'
 
 /**
- * A table of numbers with columns behind a button where the table is narrow, such as the wins,
- * draws and losses on a phone. Put the table in it, with `more: true` on the columns that wait
- * behind the button, and the legend that goes with them (`tableLegend` gives a `more` column an
- * item that goes with it). It is written as `DataTable.More`.
+ * A table with columns behind a button where the table is narrow, such as the wins, draws and
+ * losses on a phone. Put the table in it, with `more: true` on the columns that wait behind the
+ * button, and the legend that goes with them (`tableLegend` gives a `more` column an item that
+ * goes with it). A table of numbers and a table with text both take it. It is written as
+ * `DataTable.More`.
  *
  * Where the room is, the columns are always there and the button is hidden. The room is that of
  * the block itself, not of the screen, as with the columns that fold (see data-table.css), so

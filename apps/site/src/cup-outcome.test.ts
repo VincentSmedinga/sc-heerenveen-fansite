@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { cupFinalsWonOf, cupOutcomeOf } from '#src/cup-outcome'
+import { cupFinalsWonOf, cupOutcomeOf, cupRunningOf } from '#src/cup-outcome'
 
 type Row = Parameters<typeof cupOutcomeOf>[0][number]
 
@@ -98,5 +98,40 @@ describe('cupFinalsWonOf', () => {
 
   it('counts nothing for a match without the name of its round, as the old matches have', () => {
     expect(cupFinalsWonOf([cupMatch('Wedstrijd 6', '1997-05-01')])).toBe(0)
+  })
+})
+
+describe('cupRunningOf', () => {
+  it('is running while the last cup match is still to be played, also after it is put off', () => {
+    const won = cupMatch('Eerste ronde', '2026-10-28')
+
+    for (const status of ['scheduled', 'postponed'] as const) {
+      expect(cupRunningOf([won, cupMatch('Tweede ronde', '2026-12-02', { status })])).toBe(true)
+    }
+  })
+
+  it('is running after a won match that is not the final, also one won on penalties', () => {
+    expect(cupRunningOf([cupMatch('Tweede ronde', '2026-12-02')])).toBe(true)
+    expect(
+      cupRunningOf([cupMatch('Tweede ronde', '2026-12-02', { goalsAgainst: 1, penaltiesAgainst: 3, penaltiesFor: 4 })]),
+    ).toBe(true)
+  })
+
+  it('is over after a lost match, a won final or a result we miss', () => {
+    expect(cupRunningOf([cupMatch('Tweede ronde', '2026-12-02', { goalsAgainst: 2 })])).toBe(false)
+    expect(cupRunningOf([cupMatch('Finale', '2027-04-18')])).toBe(false)
+    expect(
+      cupRunningOf([
+        cupMatch('Tweede ronde', '2026-12-02', { goalsAgainst: null, goalsFor: null, status: 'result_unknown' }),
+      ]),
+    ).toBe(false)
+  })
+
+  it('looks at neither a cancelled match nor another competition, and is false without a cup match', () => {
+    const lost = cupMatch('Tweede ronde', '2026-12-02', { goalsAgainst: 2 })
+
+    expect(cupRunningOf([lost, cupMatch('Derde ronde', '2027-01-12', { status: 'cancelled' })])).toBe(false)
+    expect(cupRunningOf([lost, { ...cupMatch('Speelronde 20', '2027-01-12'), competition: 'Eredivisie' }])).toBe(false)
+    expect(cupRunningOf([])).toBe(false)
   })
 })

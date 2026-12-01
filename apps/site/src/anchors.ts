@@ -79,9 +79,9 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // keeps its anchor on its theme page, below. The groups of cards and the card Uitersten are
   // gone.
   //
-  // The theme page Beker en Europa (#1817). The made-up data has European matches, so it has
-  // both cards.
-  '/wedstrijden/beker-en-europa': ['per-competitie', 'europa-per-land'],
+  // The theme page Beker en Europa (#1817), with the cards per season (#1819). The made-up
+  // data has cup and European matches, so it has all four cards.
+  '/wedstrijden/beker-en-europa': ['per-competitie', 'de-beker-per-seizoen', 'europa-per-land', 'europa-per-seizoen'],
   // The theme page Doelpunten (#1815), of a season and of all seasons: the same three cards
   // with an anchor. The cards with a link on the theme pages have none (#1818).
   '/wedstrijden/doelpunten': ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen'],
