@@ -17,6 +17,7 @@ import OpponentsPage, { generateMetadata } from './page'
 const tenRecords = Array.from({ length: 10 }, (_, index) => ({
   country: null,
   drawn: 0,
+  firstPlayedSeason: '2024/25',
   goalsAgainst: 0,
   goalsFor: 0,
   id: 100 + index,

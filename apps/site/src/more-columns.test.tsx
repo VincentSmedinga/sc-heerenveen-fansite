@@ -62,6 +62,7 @@ const cards = [
         {
           ...figures,
           from: '2001-07-01',
+          includesTwoPointSeasons: false,
           interim: false,
           name: 'Trainer Proef',
           period: '2001 – 2002',

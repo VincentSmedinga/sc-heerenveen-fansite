@@ -25,6 +25,20 @@ export function seasonOf(moment: Date): string {
   return `${year}/${String((year + 1) % 100).padStart(2, '0')}`
 }
 
+/** The last season in which a win earned two points. Every season after it has three. */
+export const lastTwoPointSeason = '1994/95'
+
+/** How many points a win earns. A draw always earns one. */
+export type PointsPerWin = 2 | 3
+
+/**
+ * The points a win earned in the league in a season, written `1994/95`: two until
+ * `lastTwoPointSeason`, and three from 1995/96 on.
+ */
+export function pointsPerWinIn(season: string): PointsPerWin {
+  return season <= lastTwoPointSeason ? 2 : 3
+}
+
 /** The first day of a season, `2026/27` becoming `2026-07-01`. */
 export function seasonStart(season: string): string {
   return `${season.slice(0, 4)}-07-01`

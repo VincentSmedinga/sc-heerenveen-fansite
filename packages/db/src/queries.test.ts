@@ -2186,7 +2186,7 @@ describe('the matches and the table of a season', () => {
       expect((await listMatchDataSources(database.db)).sort()).toEqual(['oude-fansite', 'wikipedia'])
     })
 
-    it('gives the day, competition and score of every match of every season, by day, for the results per coach', async () => {
+    it('gives the season, day, competition and score of every match of every season, by day, for the results per coach', async () => {
       const [first, second] = madeUpMatches(now)
       const earlier = { ...second!, matchDate: '2010-09-12', season: '2010/11' }
 
@@ -2195,8 +2195,18 @@ describe('the matches and the table of a season', () => {
       const rows = await listAllMatchDays(database.db)
 
       expect(rows.map((match) => match.matchDate)).toEqual(['2010-09-12', first!.matchDate])
+      expect(rows[0]!.season).toBe('2010/11')
       expect(Object.keys(rows[0]!).sort()).toEqual(
-        ['competition', 'goalsAgainst', 'goalsFor', 'matchDate', 'penaltiesAgainst', 'penaltiesFor', 'status'].sort(),
+        [
+          'competition',
+          'goalsAgainst',
+          'goalsFor',
+          'matchDate',
+          'penaltiesAgainst',
+          'penaltiesFor',
+          'season',
+          'status',
+        ].sort(),
       )
     })
 

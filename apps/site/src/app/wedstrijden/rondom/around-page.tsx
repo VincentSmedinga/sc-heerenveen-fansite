@@ -10,6 +10,7 @@ import { FormationsCard } from '#src/FormationsCard'
 import { sourceOf } from '#src/match-sources'
 import { attendanceOf, choiceFor, getSeasonFormations, homeAwayOf } from '#src/matches'
 import { AttendanceCard, SourceCredit } from '#src/MatchViews'
+import { pointsOfSeason } from '#src/points'
 import { refereesOf } from '#src/referees'
 import { RefereesCard } from '#src/RefereesCard'
 import { aroundPath, loadSeasonPage, type SearchParams } from '#src/season-page'
@@ -39,8 +40,9 @@ export const aroundMetadata = (season: string): Promise<Metadata> =>
  * key figures has the average crowd of all seasons and links to them (see `sinceLine`). The
  * figures and the cards count all the matches, or those of one choice of competition; a
  * choice without a match in the season counts them all. A card without data is left out or
- * says so, and without a card for it there is no second column. A season that is over has its
- * cards put the season on the image.
+ * says so, and without a card for it there is no second column. A season until 1994/95 counts
+ * two points for a win (see `pointsOfSeason`). A season that is over has its cards put the
+ * season on the image.
  *
  * The current season without a played match has the sentence of every theme page. A season
  * without a number of visitors, a referee or a formation has a sentence of its own, with the
@@ -117,7 +119,8 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
 
   const allMatches = await readAllMatches(aroundPath)
   const attendance = attendanceOf(data.matches, competition)
-  const referees = refereesOf(data.matches, competition)
+  const points = pointsOfSeason(season)
+  const referees = refereesOf(data.matches, competition, { pointsPerWin: points.perWin })
   const formations = formationsOf(data.matches, seasonFormations, competition)
   // The name of the second column says which of its cards are there.
   const sideCards = [
@@ -155,7 +158,7 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
           : {
               cards: (
                 <>
-                  <RefereesCard {...referees} surface="default" />
+                  <RefereesCard {...referees} points={points} surface="default" />
                   <FormationsCard {...formations} />
                 </>
               ),

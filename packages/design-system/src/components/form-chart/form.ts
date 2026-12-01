@@ -11,8 +11,12 @@ export const formResults = ['W', 'G', 'V'] as const
 
 export type FormResult = (typeof formResults)[number]
 
-/** The points a result gives. */
-export const pointsOf = (result: FormResult): number => (result === 'W' ? 3 : result === 'G' ? 1 : 0)
+/** The points of a win: three, or two in the competitions of before 1995/96. */
+export type PointsPerWin = 2 | 3
+
+/** The points a result gives. A win gives three, unless `pointsPerWin` says two. */
+export const pointsOf = (result: FormResult, pointsPerWin: PointsPerWin = 3): number =>
+  result === 'W' ? pointsPerWin : result === 'G' ? 1 : 0
 
 /** The tone of a result: a win is positive, a draw neutral and a loss negative. */
 export const toneOf = (result: FormResult): ChartTone =>
@@ -34,11 +38,15 @@ export const formOf = (results: readonly FormResult[], count = 5): MarkRowMark[]
  * as high as its points, and an empty place for each match still to be played. Results past the
  * number of matches are left out.
  */
-export const slots = (results: readonly FormResult[], matches: number): (BarChartBar | null)[] =>
+export const slots = (
+  results: readonly FormResult[],
+  matches: number,
+  pointsPerWin: PointsPerWin = 3,
+): (BarChartBar | null)[] =>
   Array.from({ length: matches }, (_, index) => {
     const result = results[index]
 
-    return result ? { tone: toneOf(result), value: pointsOf(result) } : null
+    return result ? { tone: toneOf(result), value: pointsOf(result, pointsPerWin) } : null
   })
 
 /**
@@ -46,9 +54,9 @@ export const slots = (results: readonly FormResult[], matches: number): (BarChar
  * oldest first. It starts at the first match, over fewer than `span`. It is the line of
  * `FormChart` and its tooltip, so a table next to the chart gives the same numbers by using it.
  */
-export const averagesOf = (results: readonly FormResult[], span = 5): number[] =>
+export const averagesOf = (results: readonly FormResult[], span = 5, pointsPerWin: PointsPerWin = 3): number[] =>
   runningAverage(
-    results.map((result) => pointsOf(result)),
+    results.map((result) => pointsOf(result, pointsPerWin)),
     span,
   ).flatMap((average) => (average === null ? [] : [average]))
 

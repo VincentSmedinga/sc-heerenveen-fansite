@@ -2,6 +2,7 @@ import type { TestDatabase } from '@fansite/db/test-database'
 
 import { listSeasonStandings, listWikipediaPages } from '@fansite/db/queries'
 import { standings } from '@fansite/db/schema'
+import { pointsPerWinIn } from '@fansite/db/season'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { readFileSync } from 'node:fs'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -9,7 +10,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import type { TestServer } from './test-server.ts'
 
 import { runTablesImport, tablesUsage } from './import-tables.ts'
-import { oldStandingsPages, oldStandingsSeasons, pointsPerWinIn } from './old-standings.ts'
+import { oldStandingsPages, oldStandingsSeasons } from './old-standings.ts'
 import { pageUrl } from './read-wikipedia.ts'
 import { fetcherFor, reply, startServer } from './test-server.ts'
 

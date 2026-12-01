@@ -8,6 +8,7 @@ import { parseCompetition } from '#src/competition'
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, homeAwayOf } from '#src/matches'
 import { ExtremesCard, HomeAwayCard, ScoreCountsCard, seasonRecordsCard, SourceCredit } from '#src/MatchViews'
+import { pointsOfSeason } from '#src/points'
 import { loadSeasonPage, resultsPath, type SearchParams } from '#src/season-page'
 import { seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
@@ -34,7 +35,8 @@ export const resultsMetadata = (season: string): Promise<Metadata> =>
  * Records and the card with the link "Tegen wie?". The line under the key figures counts all
  * seasons and links to them (see `sinceLine`). The figures and the cards count all the
  * matches, or those of one choice of competition; a choice without a match in the season
- * counts them all. A season that is over has its cards put the season on the image. A season
+ * counts them all. A season until 1994/95 counts two points for a win (see `pointsOfSeason`).
+ * A season that is over has its cards put the season on the image. A season
  * without a played match has a sentence in place of the figures and the cards. A season that
  * we have no matches of and a value of `?competitie=` that is not known, or given twice, are
  * the page "niet gevonden".
@@ -82,6 +84,7 @@ export async function ResultsPage({ searchParams, season }: { searchParams: Prom
   const imageSeason = season === seasonOf(now) ? undefined : season
   const [searchable, allMatches] = await Promise.all([readSearchableMatches(resultsPath), readAllMatches(resultsPath)])
   const search = cijfersSearchOf(searchable, { competition, season })
+  const points = pointsOfSeason(season)
 
   return (
     <ThemePage
@@ -98,9 +101,10 @@ export async function ResultsPage({ searchParams, season }: { searchParams: Prom
         <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf(data.matches)} />
       }
       figures={resultsKeyFigures(
-        homeAwayOf(data.matches, competition).total,
+        homeAwayOf(data.matches, competition, points.perWin).total,
         competition,
         data.matches.map((match) => match.competition),
+        { points },
       )}
       line={sinceLine({
         competition,
@@ -127,6 +131,7 @@ export async function ResultsPage({ searchParams, season }: { searchParams: Prom
             <HomeAwayCard
               competition={competition}
               matches={data.matches}
+              points={points}
               search={search}
               season={imageSeason}
               surface="soft"

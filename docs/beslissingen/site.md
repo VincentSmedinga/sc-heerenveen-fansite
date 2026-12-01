@@ -2544,6 +2544,8 @@
   Een kaart met alleen de grafiek, de sleutel en de competitie is rustig; de lijst Wedstrijden op dezelfde pagina heeft elke wedstrijd met zijn uitslag.
 - **Nadeel:** een schermlezer hoort de grafiek niet (die is verborgen) en krijgt alleen de sleutel en de competitie; de uitslagen staan in de lijst Wedstrijden.
 - **Alternatieven:** de as laten beginnen in 1990 (twintig jaar leeg tot #414, en de zin moest uitleggen waarom); de as laten beginnen bij de eerste wedstrijd van deze club (elke club heeft een andere as); zinnen over de lijn en de aantallen onder de grafiek (de projecteigenaar wil ze niet).
+- **Later:** zie _Een kaart over één seizoen telt de punten zoals dat seizoen ze telde_ (1 december 2026, #1833).
+  Telt de grafiek een seizoen tot en met 1994/95, dan staat in de alinea achter de sleutel ook "Winst telt hier 3 punten, ook tot en met 1994/95."
 
 ## De schakelaars wisselen met JavaScript in de pagina, en de links blijven de terugval
 
@@ -5951,6 +5953,10 @@
   Het gevolg: een scheidsrechter met één winst staat bovenaan, en de kolom met de wedstrijden laat dat zien.
 - **Alternatieven:** een minimum aantal wedstrijden, wat in één seizoen bijna alle scheidsrechters wegzet; blijven rangschikken op wedstrijden; de punten niet tonen, wat de volgorde onverklaarbaar maakt.
 - **Later:** zie _Een scheidsrechter telt bij alle seizoenen mee vanaf 5 wedstrijden_ (30 november 2026): bij alle seizoenen is er nu een minimum, en de regel onder de tabel noemt het.
+- **Later:** zie _Een kaart over één seizoen telt de punten zoals dat seizoen ze telde_ (1 december 2026, #1833).
+  Op de pagina van een seizoen tot en met 1994/95 telt een winst 2 punten.
+  Bij alle seizoenen blijft het 3, ook voor zo'n seizoen.
+  In beide gevallen zegt een regel onder de tabel dat.
 
 ## Spelers · Cijfers heeft de kaarten Doelpunten per linie en Doelpunten per land
 
@@ -9034,6 +9040,7 @@
   - **De ring naast de tabellen:** zie _`DonutChart.WithTables` zet de ring naast de tabellen waar daar plaats voor is_ in `designsysteem.md`.
   - **Kerngetallen:** onder elk getal staat wat het telt.
     De punten per wedstrijd zijn 3 voor winst en 1 voor gelijk in elke wedstrijd van de keuze, ook in de beker.
+    **Later:** zie _Een kaart over één seizoen telt de punten zoals dat seizoen ze telde_ (1 december 2026): op de pagina van een seizoen tot en met 1994/95 is het 2 voor winst.
   - **Niets te tonen:** zonder gespeelde wedstrijd staat er één zin in plaats van de kerngetallen en de kaarten.
     Het lopende seizoen zegt "Van 2026/27 is nog geen wedstrijd gespeeld.", met een link naar het vorige seizoen en naar alle seizoenen.
     Een seizoen dat voorbij is, zegt "Van 2010/11 hebben we geen uitslagen.", met een link naar alle seizoenen.
@@ -9140,6 +9147,8 @@
 - **Nadeel:** de kaarten eronder tellen de uitslagen die we kennen, dus in zo'n seizoen en bij een stand die achterloopt, kan een kaart een ander aantal tonen.
   Verloop van het seizoen telt ook van vóór 1995 3 punten voor winst.
 - **Alternatieven:** alles uit de uitslagen tellen (dan staat er bij 1991/92 "4 wedstrijden"); alleen de plek en de punten uit de stand (dan kloppen de vier getallen niet met elkaar).
+- **Later:** zie _Een kaart over één seizoen telt de punten zoals dat seizoen ze telde_ (1 december 2026).
+  Zonder rij van ons tellen de punten van een seizoen tot en met 1994/95 met 2 voor winst, en Verloop van het seizoen telt dan ook 2.
 
 ## De balk van Wedstrijden houdt het seizoen en de keuze vast waar de volgende pagina ze heeft
 
@@ -9309,3 +9318,26 @@
 - **Waarom:** een kaart heeft één regel over waarop ze rust.
   Het aantal op de kaarten verklaart waarom een club met weinig punten toch bij Het makkelijkst kan staan.
 - **Alternatieven:** een zin onder de kop van Alle tegenstanders; op elke kaart hoogstens de helft van de clubs die meetellen, zodat geen club op beide staat (bij Europa met Thuis of Uit blijft dan geen tabel over).
+
+## Een kaart over één seizoen telt de punten zoals dat seizoen ze telde
+
+- **Datum:** 1 december 2026
+- **Besluit:** een kaart over één seizoen tot en met 1994/95 telt 2 punten voor winst en 1 voor gelijk, en een kaart over meer seizoenen telt overal 3 punten voor winst (#1833).
+  - Elke kaart zegt hoe ze telt: "2 voor winst en 1 voor gelijk" op zo'n seizoen.
+  - Een kaart over meer seizoenen die zo'n seizoen meetelt, zegt "ook tot en met 1994/95".
+  - De stand toont de punten zoals ze waren, ook per seizoen in de tooltip van Seizoen voor seizoen.
+- **Waarom:** op de pagina van een seizoen moeten de kaarten kloppen met de stand.
+  Over 1993/94 zei het kerngetal 28 punten en telde Verloop van het seizoen er 37, op de kopie van acceptatie van 25 november 2026.
+  Over meer seizoenen zijn cijfers alleen te vergelijken met één manier van tellen.
+- **Alternatieven:** alleen de pagina Seizoen aanpassen (Resultaten spreekt de stand dan nog tegen); overal 3 punten met uitleg (de pagina van een seizoen toont dan twee totalen); ook over meer seizoenen per seizoen tellen (een gemiddelde zegt dan niets meer).
+- **Keuzes bij het bouwen:**
+  - **Eén regel:** `pointsPerWinIn` staat in `@fansite/db/season`, voor de importer en de site.
+    `apps/site/src/points.ts` zegt hoe een kaart telt en wat ze daarover zegt.
+  - **Waar de zin staat:** bij het kerngetal in de regel eronder, en bij een tabel met punten in een eigen regel eronder, "Punten: …".
+    Alle tegenstanders zet "Winst telt hier 3 punten, ook tot en met 1994/95." in de regel over de gegevens, en Resultaten sinds achter de sleutel van de grafiek.
+  - **Niet in de legenda:** een item van een legenda breekt niet af, dus met de zin erin schoof Tegenstanders op een telefoon zijwaarts.
+    Het item laten afbreken was het alternatief; dan verandert elke legenda van het designsysteem.
+  - **Alleen wat de kaart telt:** een kaart zegt het alleen als een getelde wedstrijd van zo'n seizoen is.
+    Bij de keuze Europa staat de zin er dus niet.
+    `listClubRecords` geeft daarvoor per club het oudste getelde seizoen (`firstPlayedSeason`).
+    Het eerste seizoen dat we hebben gebruiken was het alternatief; dan stond de zin ook bij Europa en de play-offs.

@@ -2600,6 +2600,7 @@
     Zonder die prop verandert niets aan de bestaande grafieken (zie _`BarChart` is standaard 4 rem hoog, en de lijn begint bij de eerste wedstrijd_ voor de hoogte).
   - **De labels:** `FormTimeline` zet een label onder het eerste jaar en daarna onder elk `labelEvery`-de jaar (standaard 5), in het midden onder de plekken van dat jaar, als de laatste twee cijfers ("90", "95", "00"; met 5 vanaf 2010: "10", "15", "20").
   - **De sleutel** (W winst (3 punten), G gelijk (1), V verlies (0)) staat in `FormKey`, een deel dat `FormChart` en `FormTimeline` delen en dat de woorden uit `tableColumns` haalt.
+    **Later:** zie _`FormChart` krijgt de punten voor winst als eigenschap_ (1 december 2026): in `FormChart` kan de sleutel "W winst (2 punten)" zeggen.
     Het wordt niet los geëxporteerd en neemt een tekst mee in dezelfde alinea (`children`).
   - **Geen zin over de lijn:** de lijn is een hulp voor het oog, en de tekst na de sleutel (`scope`, in dezelfde alinea) zegt wat meetelt, zoals de competitie; het onderdeel noemt het laatste punt niet.
     De zin over de lijn van `FormChart` blijft, want daar is de lijn het kerngetal van de kaart.
@@ -5611,3 +5612,14 @@
     `inset-block-start: 0` voor alles met `hf-visually-hidden` ook: dat raakt elk verborgen element van de site.
   - De CSS schrijft `overflow: auto hidden`, de korte vorm die de lintregels vragen.
   - De verhalen van `DataTable` eisen in een echte browser dat het vlak niet hoger is dan het zelf is en `overflow-y: hidden` heeft.
+
+## `FormChart` krijgt de punten voor winst als eigenschap
+
+- **Datum:** 1 december 2026
+- **Besluit:** `FormChart` heeft de eigenschap `pointsPerWin`, 2 of 3, met 3 als standaard (#1833).
+  - De balk van een overwinning, de schaal (0, 1 en 2 of 3), de lijn, de zin eronder en de sleutel volgen haar.
+  - `pointsOf` en `averagesOf` nemen hetzelfde getal, zodat een tabel naast de grafiek dezelfde punten geeft.
+  - `FormTimeline` telt 3: hij staat over meer seizoenen.
+- **Waarom:** tot en met 1994/95 gaf een overwinning 2 punten (zie _Een kaart over één seizoen telt de punten zoals dat seizoen ze telde_ in `site.md`).
+  Het designsysteem kent geen seizoenen, dus de pagina kiest.
+- **Alternatieven:** een eigenschap `season` (dan moet het designsysteem de regel kennen); alleen de schaal aanpassen (de lijn en de sleutel tellen dan nog 3).

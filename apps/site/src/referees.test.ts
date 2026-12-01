@@ -49,6 +49,18 @@ describe('refereesOf', () => {
     expect(rows.map(({ name }) => name)).toEqual(['C Aap', 'B Aap', 'A Zwart'])
   })
 
+  it('orders on the points of the season: two for a win can turn the order round', () => {
+    // Two wins and three defeats are 1,20 per match with three points for a win and 0,80 with
+    // two, and five draws are 1,00 either way.
+    const both = [...times(2, 'A Wint'), ...times(3, 'A Wint', 0, 1), ...times(5, 'B Gelijk', 1, 1)]
+    const names = (pointsPerWin?: 2 | 3) =>
+      refereesOf(both, 'all', pointsPerWin === undefined ? {} : { pointsPerWin }).rows.map(({ name }) => name)
+
+    expect(names()).toEqual(['A Wint', 'B Gelijk'])
+    expect(names(2)).toEqual(['B Gelijk', 'A Wint'])
+    expect(refereesOf(both, 'all', { pointsPerWin: 2, top: 1 }).rows.map(({ name }) => name)).toEqual(['B Gelijk'])
+  })
+
   it('counts a shoot-out as the table does, a win or a loss for the one who took it', () => {
     const { rows } = refereesOf([match('A Een', 1, 1, { penaltiesAgainst: 3, penaltiesFor: 4 })], 'all')
 

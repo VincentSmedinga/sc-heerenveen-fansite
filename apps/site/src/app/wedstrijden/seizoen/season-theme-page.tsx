@@ -9,6 +9,7 @@ import { sourceOf } from '#src/match-sources'
 import { getPlacePerRound, homeAwayOf, leagueOf } from '#src/matches'
 import { MatchFlowCard, SeasonCard, SourceCredit, StreaksCard } from '#src/MatchViews'
 import { PlacePerRoundCard } from '#src/PlacePerRoundCard'
+import { pointsOfSeason } from '#src/points'
 import { loadSeasonPage, pickerPathOf, seasonThemePath } from '#src/season-page'
 import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
@@ -37,7 +38,8 @@ export const seasonThemeMetadata = (season: string): Promise<Metadata> =>
  * …", with a link and a fact of the season for each theme that has data of it; both count
  * every match of the season. Each card says on its last line what it counts. A season whose
  * results are not of all clubs, or in which points were taken off, has no card Verloop op de
- * ranglijst (see `placePerRoundOf`). There is no switch between competitions, so the page
+ * ranglijst (see `placePerRoundOf`). A season until 1994/95 counts two points for a win (see
+ * `pointsOfSeason`). There is no switch between competitions, so the page
  * does not read `?competitie=`. A season that is over has its cards put the season on the
  * image. A season without a played match has a sentence in place of the figures and the
  * cards. A season that we have no matches of is the page "niet gevonden".
@@ -88,6 +90,7 @@ export async function SeasonThemePage({ season }: { season: string }) {
   // The cards of a season that is over say which one on their image.
   const imageSeason = current ? undefined : season
   const placePerRound = await readPlacePerRound(season)
+  const points = pointsOfSeason(season)
 
   return (
     <ThemePage
@@ -95,18 +98,20 @@ export async function SeasonThemePage({ season }: { season: string }) {
       credit={
         <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf(data.matches)} />
       }
-      figures={seasonKeyFigures(data.standings, homeAwayOf(data.matches, 'league').total, leagueOf(data.matches), {
-        current,
-        season,
-      })}
+      figures={seasonKeyFigures(
+        data.standings,
+        homeAwayOf(data.matches, 'league', points.perWin).total,
+        leagueOf(data.matches),
+        { current, season },
+      )}
       main={{
         cards: (
           <>
-            <SeasonCard matches={data.matches} season={imageSeason} surface="default" />
+            <SeasonCard matches={data.matches} points={points} season={imageSeason} surface="default" />
             {placePerRound !== undefined && (
               <PlacePerRoundCard coaches={data.coaches} matches={data.matches} places={placePerRound} />
             )}
-            <MatchFlowCard matches={data.matches} season={imageSeason} surface="default" />
+            <MatchFlowCard matches={data.matches} points={points} season={imageSeason} surface="default" />
           </>
         ),
         label: 'Het seizoen in de competitie',

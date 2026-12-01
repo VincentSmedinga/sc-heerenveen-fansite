@@ -1762,6 +1762,14 @@ describe('matchFlowOf', () => {
     expect(flow.firstGoal).toEqual({ opponent: none, ours: row(2, 1, 0, 1, 3) })
   })
 
+  it('counts two points for a win in both tables when the season gave two', () => {
+    const matches = [played([ours(10), theirs(30), ours(60)]), played([ours(10), theirs(30), theirs(60)])]
+    const flow = matchFlowOf(matches, 2)
+
+    expect(flow.firstGoal.ours).toEqual(row(2, 1, 0, 1, 2))
+    expect(flow.atHalfTime.level.points).toBe(2)
+  })
+
   it('puts a match in "the opponent scores first" when their goal comes first', () => {
     const flow = matchFlowOf([played([theirs(10), ours(30), ours(60)]), played([theirs(20), ours(30)])])
 
@@ -2354,6 +2362,13 @@ describe('homeAwayOf', () => {
       pointsPerMatch: 2,
       won: 1,
     })
+  })
+
+  it('counts two points for a win when the season gave two', () => {
+    const { away, home, total } = homeAwayOf(matches, 'league', 2)
+
+    expect([home.points, away.points, total.points]).toEqual([3, 3, 6])
+    expect(total.pointsPerMatch).toBeCloseTo(6 / 5)
   })
 
   it('gives a total that is home plus away, and that agrees with the results of the season', () => {
