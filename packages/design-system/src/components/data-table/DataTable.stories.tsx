@@ -574,18 +574,21 @@ export const MoreColumns = meta.story({
   ),
 })
 
-// Names with short words, long words and a hyphen, and an address without a space that is
-// wider than the card. Go Ahead Eagles and Heerenveen are the measure of the first two.
+// Names with short words, long words and a hyphen. Go Ahead Eagles and Heerenveen are the
+// measure: at most three lines, and one.
+const longNames = ['Go Ahead Eagles', 'Heerenveen', 'Sint-Voorbeeldingen', 'Nepclub ’s-Gravenvoorbeeld']
+
+// An address without a space, which is wider than the card.
 const address = 'https://voorbeeld.example/eenheellangadreszonderspatiesdatnergenspast'
-const longNames = ['Go Ahead Eagles', 'Heerenveen', 'Sint-Voorbeeldingen', 'Nepclub ’s-Gravenvoorbeeld', address]
 
-const longNameRows: DataTableRow[] = longNames.map((name, index) => {
-  const { href, ...row } = club(name, [34 - index, 18, 9, 7, 1061 - index, 1004])
+const longNameRows = (names: string[]): DataTableRow[] =>
+  names.map((name, index) => {
+    const { href, ...row } = club(name, [34 - index, 18, 9, 7, 1061 - index, 1004])
 
-  // Alle tegenstanders shows a club as a name with a flag and a link, and the component of a
-  // name breaks anywhere in other places.
-  return { ...row, display: <PlayerName country="NL" givenName={name} href={href} surname="" /> }
-})
+    // Alle tegenstanders shows a club as a name with a flag and a link, and the component of a
+    // name breaks anywhere in other places.
+    return { ...row, display: <PlayerName country="NL" givenName={name} href={href} surname="" /> }
+  })
 
 /** The lines each word of a cell is on. A word ends at a space or after a hyphen. */
 const linesOfWords = (cell: Element) => {
@@ -620,28 +623,32 @@ export const MoreColumnsLongNames = meta.story({
     },
   },
   play: async ({ canvas, canvasElement }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'Toon meer' }))
-    await document.fonts.ready
-
-    const block = canvasElement.querySelector('.hf-table-scroll') as HTMLElement
-    const headers = canvas.getAllByRole('rowheader')
-
-    for (const header of headers) {
-      await expect(header.getBoundingClientRect().width).toBeLessThanOrEqual(block.clientWidth)
-
-      if (!header.textContent.includes(address)) {
-        await expect(linesOfWords(header).filter(({ lines }) => lines > 1)).toEqual([])
-      }
+    for (const button of canvas.getAllByRole('button', { name: /^Toon meer/ })) {
+      await userEvent.click(button)
     }
 
-    // The address does not fit the card, so it is the one word that breaks.
-    const long = headers.find((header) => header.textContent.includes(address)) as HTMLElement
+    await document.fonts.ready
+
+    const [names, wide] = [...canvasElement.querySelectorAll<HTMLElement>('.hf-table-scroll')] as [
+      HTMLElement,
+      HTMLElement,
+    ]
+
+    // Every word stays whole, and the table is wider than the card: its own block scrolls.
+    for (const header of within(names).getAllByRole('rowheader')) {
+      await expect(linesOfWords(header).filter(({ lines }) => lines > 1)).toEqual([])
+    }
+
+    await expect(names.scrollWidth).toBeGreaterThan(names.clientWidth)
+    await waitFor(() => expect(names).toHaveAccessibleName('De tegenstanders van sc Heerenveen'))
+    await expect(names).toHaveAttribute('tabindex', '0')
+
+    // The address does not fit the card, so it breaks, and its cell stays within the card.
+    const long = within(wide).getByRole('rowheader')
+    await expect(long.getBoundingClientRect().width).toBeLessThanOrEqual(wide.clientWidth)
     await expect(linesOfWords(long)[0]?.lines).toBeGreaterThan(1)
 
-    // The table is wider than the card: its own block scrolls, and the page does not.
-    await expect(block.scrollWidth).toBeGreaterThan(block.clientWidth)
-    await waitFor(() => expect(block).toHaveAccessibleName('De tegenstanders van sc Heerenveen'))
-    await expect(block).toHaveAttribute('tabindex', '0')
+    // The page does not scroll sideways.
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
   },
   render: () => (
@@ -650,12 +657,25 @@ export const MoreColumnsLongNames = meta.story({
         <Heading id="meer-lange-namen" level={2}>
           Alle tegenstanders
         </Heading>
-        <DataTable.More>
+        <DataTable.More about="kolommen van Alle tegenstanders">
           <DataTable
             caption="De tegenstanders van sc Heerenveen"
             columns={moreColumns}
             legend={moreLegend}
-            rows={longNameRows}
+            rows={longNameRows(longNames)}
+          />
+        </DataTable.More>
+      </Card>
+      <Card aria-labelledby="meer-lang-adres">
+        <Heading id="meer-lang-adres" level={2}>
+          Een adres zonder spaties
+        </Heading>
+        <DataTable.More about="kolommen van Een adres zonder spaties">
+          <DataTable
+            caption="Een tegenstander met een adres als naam"
+            columns={moreColumns}
+            legend={moreLegend}
+            rows={longNameRows([address])}
           />
         </DataTable.More>
       </Card>
