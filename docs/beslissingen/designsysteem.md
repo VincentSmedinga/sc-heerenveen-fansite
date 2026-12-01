@@ -4653,6 +4653,7 @@
   Twee tokens bestonden al, en de grootste zichtbare stap is 4 pixels.
   De uitslag is de kop van de pagina.
 - **Alternatieven:** twee maten (de cijfers in een rij en het gemiddelde groeien dan van 18 naar 24 pixels); alleen de gewichten gelijktrekken (de zes maten blijven).
+- **Later:** sinds 1 december 2026 is een kort kerngetal in een kaart die te smal is kleiner dan het token van het kerngetal (#1832); zie _Een kort kerngetal wordt alleen kleiner in een kaart die te smal is_.
 
 ## Elk groot getal is 700, en het gewicht 800 verdwijnt
 
@@ -5611,3 +5612,19 @@
     `inset-block-start: 0` voor alles met `hf-visually-hidden` ook: dat raakt elk verborgen element van de site.
   - De CSS schrijft `overflow: auto hidden`, de korte vorm die de lintregels vragen.
   - De verhalen van `DataTable` eisen in een echte browser dat het vlak niet hoger is dan het zelf is en `overflow-y: hidden` heeft.
+
+## Een kort kerngetal wordt alleen kleiner in een kaart die te smal is
+
+- **Datum:** 1 december 2026
+- **Besluit:** een getal in `KeyFigures` staat altijd op één regel, en een getal van vier tekens of minder wordt alleen kleiner waar zijn kaart er te smal voor is (#1832).
+  - Het component geeft zo'n getal zijn breedte in em mee (`--hf-key-figure-width`), opgeteld uit de breedte van elk teken in de koppenletter.
+    De lettergrootte is de kleinste van het token en de breedte van de kaart gedeeld door dat getal.
+    Ze staat in `--hf-key-figure-short-font-size`: een token bij de lettergroottes, dat `key-figures.css` per getal opnieuw zet.
+  - Een teken dat niet in de lijst staat, telt als een hele em, zodat het getal ook dan past.
+  - Elke kaart is nu een container, niet alleen de kaart met een lang getal.
+  - Een getal van vijf tekens of meer houdt zijn eigen regel: het krimpt mee met een vast deel van de breedte van de kaart.
+- **Waarom:** een getal over twee regels leest als twee getallen, en op een breed scherm is er ruimte genoeg.
+  "115" is 1,92 em breed en "+240" 2,54 em, en CSS kan de breedte van een tekst niet opvragen.
+  Met de breedte erbij blijft een getal dat past zo groot als eerst.
+  Op een telefoon van 320 pixels gaat "+240" van 52 naar 37 pixels en "17–6" naar 38.
+- **Alternatieven:** kleinere letters op elke breedte (het getal valt dan overal minder op); alleen het afbreken verbieden (een getal kan dan buiten zijn kaart steken); een vast deel van de kaart per aantal tekens, zoals bij lange getallen (dan krimpt "1,48" ook waar het past, omdat het smaller is dan "+240"); meten met JavaScript (de pagina toont het getal dan eerst te groot, en zonder JavaScript werkt het niet).

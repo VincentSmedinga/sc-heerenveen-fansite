@@ -19,8 +19,12 @@
     padding: 0;
   }
 
-  /* A card without its own element: the surface, border and corners are those of .hf-card. */
+  /*
+   * A card without its own element: the surface, border and corners are those of .hf-card. It
+   * is a container, so its number can ask how wide it is.
+   */
   .hf-key-figure {
+    container-type: inline-size;
     flex: 1 1 9.375rem;
     min-inline-size: 0;
     overflow-wrap: anywhere;
@@ -59,19 +63,27 @@
     font-variant-numeric: tabular-nums;
     font-weight: var(--hf-figure-font-weight);
     line-height: 1;
+    white-space: nowrap;
   }
 
   /*
-   * A long figure, such as 15–10–14, shrinks with the width of its card, so it stays on one
-   * line where the card is narrow. A short one keeps the size of the token.
+   * A short figure, such as 17–6 or +240, has the size of the token and only gets smaller in a
+   * card that is too narrow for it. The component says how wide the figure is, in em, so the
+   * size that fills the card is the width of the card divided by that number. The token is
+   * set again here, because each figure has a width of its own.
    */
-  .hf-key-figure:has(.hf-key-figure-number-long) {
-    container-type: inline-size;
+  .hf-key-figure-number-short {
+    --hf-key-figure-short-font-size: min(var(--hf-key-figure-font-size), 100cqi / var(--hf-key-figure-width));
+
+    font-size: var(--hf-key-figure-short-font-size);
   }
 
+  /*
+   * A long figure, such as 15–10–14, shrinks with the width of its card, by a fixed share of
+   * it, so it stays on one line where the card is narrow.
+   */
   .hf-key-figure-number-long {
     font-size: var(--hf-key-figure-long-font-size);
-    white-space: nowrap;
   }
 
   /* Seven characters or more, such as 15–10–14. */
