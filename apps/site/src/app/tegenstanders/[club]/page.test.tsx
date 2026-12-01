@@ -602,6 +602,12 @@ describe('the page of a club', () => {
     expect(html).not.toContain('Eredivisie 2023/24')
   })
 
+  it('keeps two columns of the same width, unlike the list of the clubs', async () => {
+    expect(await render()).toMatch(
+      /^<main class="hf-page-main hf-page-main-grid" style="[^"]*--hf-page-columns:var\(--hf-page-columns-equal\)/,
+    )
+  })
+
   it('has Wedstrijden on the white surface in the main column, the summary before it and the stadiums beside it', async () => {
     const html = await render()
     const main = areaOf(html, 'main')
