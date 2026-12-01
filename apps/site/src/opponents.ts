@@ -528,6 +528,80 @@ export const topPointsMinimum: Record<CompetitionChoice, number> = {
   playoffs: 2,
 }
 
+/** The goals for minus the goals against. */
+export const goalDifference = (record: { goalsAgainst: number; goalsFor: number }) =>
+  record.goalsFor - record.goalsAgainst
+
+/** The points not taken: 3 for each played match, minus the points. */
+const pointsLost = (record: { drawn: number; played: number; won: number }) => record.played * 3 - pointsOf(record)
+
+/**
+ * The order of two clubs with the same points, or the same points per match, as the KNVB
+ * orders a table during the season (article 17, without the results between the two, which an
+ * opponent of one club has none of): the fewest points lost, then the best goal difference,
+ * then the most goals for. Negative when `a` did better, and 0 when nothing but the name tells
+ * them apart.
+ */
+const compareTies = (a: PublicClubRecord, b: PublicClubRecord) =>
+  pointsLost(a) - pointsLost(b) || goalDifference(b) - goalDifference(a) || b.goalsFor - a.goalsFor
+
+/**
+ * The cards Het makkelijkst and Het moeilijkst: the most points per match first, then the
+ * order of `compareTies`. It compares points and matches without dividing, so 7 out of 3 is not
+ * the same as 2,33 rounded.
+ */
+const compareAverages = (a: PublicClubRecord, b: PublicClubRecord) =>
+  pointsOf(b) * a.played - pointsOf(a) * b.played || compareTies(a, b)
+
+/** The names of two clubs from A to Z. */
+const compareNames = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'nl')
+
+/**
+ * What the column Punten of the list sorts each record on, in the order of `records`: a number
+ * that is higher for more points, and with the same points for the better of `compareTies`.
+ * Records that only their name tells apart get the same number, so the table keeps them in the
+ * order it was given, from A to Z, whichever way it sorts.
+ */
+export function pointsSortValues(records: readonly PublicClubRecord[]) {
+  const compare = (a: PublicClubRecord, b: PublicClubRecord) => pointsOf(a) - pointsOf(b) || compareTies(b, a)
+  const worstFirst = records.toSorted(compare)
+
+  return records.map((record) => worstFirst.findIndex((other) => compare(other, record) === 0))
+}
+
+/**
+ * The first places of the clubs that have enough played matches for `choice`, in the order of
+ * `compare` and then by name. `clubs` is how many have enough, `played` is the number of
+ * matches of all of them, not only of those shown, and `includesTwoPointSeasons` whether one of
+ * those matches is of a season that gave two points for a win.
+ */
+function rankingOf(
+  records: readonly PublicClubRecord[],
+  choice: CompetitionChoice,
+  compare: (a: PublicClubRecord, b: PublicClubRecord) => number,
+  length: number,
+) {
+  const counting = records.filter((record) => record.played >= topPointsMinimum[choice])
+
+  const places: PointsPlace[] = counting
+    .toSorted((a, b) => compare(a, b) || compareNames(a, b))
+    .slice(0, length)
+    .map((record, index) => ({
+      name: record.name,
+      place: index + 1,
+      played: record.played,
+      points: pointsOf(record),
+      slug: record.slug,
+    }))
+
+  return {
+    clubs: counting.length,
+    includesTwoPointSeasons: recordsCountTwoPointSeason(counting),
+    places,
+    played: counting.reduce((sum, record) => sum + record.played, 0),
+  }
+}
+
 /** How many places the card Het makkelijkst shows. */
 export const topPointsPlaces = 5
 
@@ -539,31 +613,12 @@ export type PointsPlace = { name: string; place: number; played: number; points:
  * records the page already has, so for the choice of the page. The points are the ones of the
  * column Punten (`pointsOf`) and the average is those points per played match. Only a club with
  * at least the `topPointsMinimum` of `choice` in played matches counts, because a club we
- * hardly met would otherwise be on top. Level averages go by the number of matches, then by
- * name; the order compares the real ratio and not the rounded number, and every club has a
- * place of its own.
- * `played` is the number of matches of all the clubs that count, not only of those shown, and
- * `includesTwoPointSeasons` whether one of them is of a season that gave two points for a win.
- * With fewer than five clubs that count, it has a place for each of them.
+ * hardly met would otherwise be on top. The order is that of `compareAverages`, then the name,
+ * and every club has a place of its own. With fewer than five clubs that count, it has a place
+ * for each of them.
  */
-export function topPointsOf(records: readonly PublicClubRecord[], choice: CompetitionChoice) {
-  const counting = records.filter((record) => record.played >= topPointsMinimum[choice])
-
-  const places = counting
-    .map((record) => ({ name: record.name, played: record.played, points: pointsOf(record), slug: record.slug }))
-    // Compare points/played without dividing, so 7 out of 3 is not the same as 2,33 rounded.
-    .toSorted(
-      (a, b) => b.points * a.played - a.points * b.played || b.played - a.played || a.name.localeCompare(b.name, 'nl'),
-    )
-    .slice(0, topPointsPlaces)
-    .map((place, index) => ({ ...place, place: index + 1 }))
-
-  return {
-    includesTwoPointSeasons: recordsCountTwoPointSeason(counting),
-    places,
-    played: counting.reduce((sum, record) => sum + record.played, 0),
-  }
-}
+export const topPointsOf = (records: readonly PublicClubRecord[], choice: CompetitionChoice) =>
+  rankingOf(records, choice, compareAverages, topPointsPlaces)
 
 /** How many places the card Het moeilijkst shows. */
 export const hardestPlaces = 5
@@ -625,28 +680,13 @@ export function clubQuery(competition: CompetitionChoice, venue: Venue, page: nu
 /**
  * The 5 clubs against which sc Heerenveen took the fewest points per match, for the card Het
  * moeilijkst under the top 5. It counts the same clubs (`topPointsMinimum` of `choice`) and
- * the same points, and orders on the real ratio, lowest first. Level ratios go by the most
- * matches, then by name. With fewer than five clubs that count, it has a place for each of
- * them, so a club can be in this list and in the top 5. `played` and `includesTwoPointSeasons`
- * are those of all the clubs that count, as for the top 5.
+ * the same points, in the order of `compareAverages` the other way round: the lowest average,
+ * then the most points lost, the worst goal difference and the fewest goals for. The name still
+ * runs from A to Z. With fewer than five clubs that count, it has a place for each of them, so
+ * a club can be in this list and in the top 5.
  */
-export function hardestOf(records: readonly PublicClubRecord[], choice: CompetitionChoice) {
-  const counting = records.filter((record) => record.played >= topPointsMinimum[choice])
-
-  const places = counting
-    .map((record) => ({ name: record.name, played: record.played, points: pointsOf(record), slug: record.slug }))
-    .toSorted(
-      (a, b) => a.points * b.played - b.points * a.played || b.played - a.played || a.name.localeCompare(b.name, 'nl'),
-    )
-    .slice(0, hardestPlaces)
-    .map((place, index) => ({ ...place, place: index + 1 }))
-
-  return {
-    includesTwoPointSeasons: recordsCountTwoPointSeason(counting),
-    places,
-    played: counting.reduce((sum, record) => sum + record.played, 0),
-  }
-}
+export const hardestOf = (records: readonly PublicClubRecord[], choice: CompetitionChoice) =>
+  rankingOf(records, choice, (a, b) => compareAverages(b, a), hardestPlaces)
 
 /** The seasons of the meetings, the newest first, each once. */
 export const seasonsOf = (matches: readonly PublicClubMatch[]) =>

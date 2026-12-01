@@ -752,6 +752,9 @@ Het is een tabel met elke club waartegen sc Heerenveen speelde, van A tot Z, met
 Elke clubnaam is een link naar `/tegenstanders/<club>`, waar `<club>` de `slug` van de club is (zie de README van `packages/db`).
 De server stuurt de tabel in de volgorde van A tot Z zonder knoppen om te sorteren, en deze lijst heeft geen paginering.
 Met JavaScript is elke kolom sorteerbaar, zoals elke lijst op de site; de kolom met het doelsaldo sorteert op het doelsaldo, dus de club waartegen het best ging, komt bovenaan.
+De kolom met de punten zet clubs met evenveel punten in de volgorde van de KNVB (`pointsSortValues` in `src/opponents.ts`):
+van hoog naar laag eerst de minste verliespunten (3 per gespeelde wedstrijd, min de punten), dan het beste doelsaldo en dan de meeste doelpunten voor.
+Van laag naar hoog is dat andersom, en zijn clubs dan nog gelijk, dan staan ze in beide richtingen van A tot Z.
 Op een telefoon staat onder de kop de balk "Op deze pagina:" met vier links, naar Alle tegenstanders, Het makkelijkst, Het moeilijkst en Laatste overwinning als die kaart er is (`opponentsShortcutsOf` in `src/opponents.ts`, `app/@shortcuts/tegenstanders`).
 Een derde klik op dezelfde kolom zet de lijst terug in A tot Z.
 De zes cijferkolommen hebben een pictogram met het hele woord voor een schermlezer, en een regel onder de tabel legt ze uit.
@@ -759,6 +762,7 @@ De punten (3 per winst, 1 per gelijkspel, ook in de seizoenen tot en met 1994/95
 De pictogrammen en woorden komen uit `tableColumns` van het designsysteem, zoals in elke tabel.
 De rijkop is een link dankzij `href` op een rij van `DataTable`.
 Een club met alleen wedstrijden die nog niet zijn gespeeld, staat erin met nullen.
+De regel onder de tabel noemt het aantal clubs in de lijst en het eerste seizoen, zoals "52 clubs, sinds 1990/91".
 De lijst staat in de hoofdkolom, op het witte vlak.
 Op een breed scherm is die kolom breder dan de zijkolom (`columns="side"` op `Page.Main`); de pagina van een club houdt twee even brede kolommen.
 De zijkolom heeft de zachte kaart "Het makkelijkst" (`RankingCard`) en de bronvermelding.
@@ -772,9 +776,12 @@ Hoeveel gespeelde wedstrijden genoeg zijn, hangt af van de competitie van de pag
 5 bij Alles en bij Competitie (of Eredivisie), 3 bij Beker en 2 bij Play-offs en bij Europa.
 Bij Thuis en Uit geldt hetzelfde aantal, over alleen de thuiswedstrijden of de uitwedstrijden.
 De regel onder de tabel noemt het aantal, en de tabel toont de clubs die meetellen, hoogstens vijf, ook als het er minder zijn.
-Telt er geen club mee, dan staat er een zin.
+Achter de regel staat hoeveel clubs meetellen, zoals "Daaraan voldoen 6 tegenstanders.".
+Telt er geen club mee, dan staat er alleen een zin.
+Bij een gelijk gemiddelde beslissen de minste verliespunten, dan het beste doelsaldo, dan de meeste doelpunten voor en dan de naam van A tot Z.
 Daaronder staat de zachte kaart "Het moeilijkst" (`RankingCard` met `low`) met de clubs waartegen we gemiddeld de minste punten per wedstrijd haalden (`hardestOf` in `src/opponents.ts`).
 Ze is dezelfde kaart als "Het makkelijkst", met een andere kop, ander anker en de andere richting: dezelfde uitleg, keuze, tabel, legenda en regel over het aantal wedstrijden, van laag naar hoog.
+Ook bij een gelijk gemiddelde is de volgorde andersom, behalve de naam: die loopt van A tot Z.
 Daaronder staat de zachte kaart "Laatste overwinning" (`LastWinCard`) met de clubs van het nieuwste seizoen in de stand, zonder sc Heerenveen, van de langste tijd sinds onze laatste overwinning in de Eredivisie tot de kortste (`lastWinsOf` in `src/opponents.ts`), met de keuze Alle, Thuis en Uit (`VenueSwitch`) voor de laatste overwinning thuis en uit.
 De kaart volgt de schakelaar niet, maar haar links houden de keuze, en een zin onder de kop zegt dat alleen wedstrijden in de Eredivisie tellen.
 Het is een `DataTable` met tekst en twee kolommen: de club en "Dagen geleden", een kolom met `bar: true`.
