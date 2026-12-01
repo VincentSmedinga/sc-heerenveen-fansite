@@ -23,12 +23,12 @@ export const streakSeasons = ({ seasons }: RecordStreak) =>
 const matchesWord = (count: number) => (count === 1 ? 'wedstrijd' : 'wedstrijden')
 
 /**
- * The card Records of the page with all seasons (it is the card Uitersten of a season): the
- * biggest win and loss and the match with the most goals, each a `Match` with its name
- * above it and its year, then the longest run without a loss and without a win with the seasons
+ * The card Records of the pages of all seasons (a season has `ExtremesCard` in its place): the
+ * biggest win and loss and the match with the most goals, each a `Match` with its name above it
+ * and its year, then the longest run without a loss and without a win with the seasons
  * it ran over, and how often a shoot-out decided a match. A line without a match is left out.
- * The two goals of Uitersten, the earliest and the last, are left out: a record of a goal is
- * the card of the players. `since` is the first season we have matches of.
+ * The two goals of the card of a season, the earliest and the last, are left out: a record of a
+ * goal is the card of the players. `since` is the first season we have matches of.
  */
 export function RecordsCard({
   competition,

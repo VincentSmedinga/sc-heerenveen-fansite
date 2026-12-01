@@ -5832,6 +5832,7 @@
 - **Waarom:** supporters willen weten met welke opstelling we wonnen.
   Het verslag van een wedstrijd heeft onze formatie al, dus de kaart kost geen nieuwe gegevens.
 - **Alternatieven:** de kaart ook bij alle seizoenen, met een deel van de wedstrijden; drie kolommen voor gewonnen, gelijk en verloren.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): de kaart staat op de themapagina Rondom, op het zachte vlak, zonder groep en zonder balk "Op deze pagina:".
 
 ## Spelers · Cijfers van alle seizoenen heeft de kaart Records, met de speler en de wedstrijd of het seizoen erbij
 
@@ -5878,6 +5879,7 @@
 - **Later:** zie _Seizoen voor seizoen zegt wat de cijfers tellen_ en _Seizoen voor seizoen zegt welke competitiewedstrijden ontbreken_ (30 november 2026): onder de tabel staat weer welke competities de cijfers tellen en van welke competitie de plek is, en wat we van een seizoen missen.
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (1 december 2026, #1816): op de themapagina Historie zijn de grafiek en de tabel twee kaarten, Seizoen voor seizoen en De seizoenen, en linkt een seizoen naar zijn pagina Seizoen.
   Op Cijfers blijft de kaart zoals ze was.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): op Historie is Seizoen voor seizoen de grafiek, en staat de tabel in de kaart De seizoenen.
 
 ## Wedstrijden · Cijfers heeft de kaart Per competitie, met een rij per soort competitie
 
@@ -5987,6 +5989,7 @@
 - **Alternatieven:** de strafschoppen van een strafschoppenserie meetellen; wachten tot #408 de gemiste strafschoppen heeft; een tabel in plaats van een lijst.
 - **Later:** zie _Korte paren staan ook op een telefoon naast elkaar_ in `designsysteem.md` (30 november 2026).
   De twee getallen staan nu naast elkaar.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): de kaart staat op de themapagina Doelpunten, op het zachte vlak, zonder groep.
 
 ## Wedstrijden · Cijfers linkt de cijfers naar de wedstrijden erachter in Zoeken
 
@@ -6010,6 +6013,7 @@
 - **Later:** zie _Een zoeklink onder een kaart heet "Alle … wedstrijden …" en staat onderaan_ en _Bij alle seizoenen ontbreken de links met een heel groot resultaat_ (30 november 2026).
   De link onder een kaart heet nu "Alle … wedstrijden …", Records heeft geen link meer en Thuis en uit alleen bij een seizoen.
   De links in de rijen van een tabel heten nog "Toon de …".
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): dit geldt nu voor de themapagina's, en Per competitie staat op Beker en Europa.
 
 ## Overal een `Match`, en `ShortMatch` vervalt
 
@@ -9060,6 +9064,7 @@
   - **Onze plek in de competitie:** de link onder de stand op Wedstrijden gaat naar de bovenkant van Seizoen, waar onze plek bij de kerngetallen staat.
   - **Een pagina zonder keuze:** de balk van Seizoen en van Beker en Europa leest `?competitie=` niet en geeft niets door.
   - **Wat met Cijfers verdwijnt:** de lange namen van de rijen onder Eerste doelpunt; ze heten overal "Wij" en "Zij".
+    Ook de naam Uitersten verdwijnt: de kaart heet Records.
   - **Tekst op 200%:** de pagina Toegankelijkheid noemt in plaats van Cijfers de themapagina's die dan nog zijwaarts schuiven: Rondom, Historie en Beker en Europa.
     Gemeten op 360 pixels breed met letters van 32 pixels, op de kopie van acceptatie van 25 november 2026.
     Het onderdeel `CardGroup` blijft in het designsysteem, ook al gebruikt geen pagina het nu.

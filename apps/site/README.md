@@ -409,7 +409,7 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
   Een wedstrijd met een `note` in de database (een gestaakte wedstrijd die later is uitgespeeld) toont die tekst als laatste regel onder de wedstrijd, ook onder die zin.
   `MatchLine` in `src/MatchViews.tsx` geeft hem door aan `Match`.
   Programma, Uitslagen en de kaart Wedstrijden op de pagina van een club gebruiken dezelfde `MatchLine`.
-  De kaarten die wedstrijden uitkiezen (Records, Uitersten, De nul gehouden, Reeksen en de ontmoetingen op de pagina van een club) tonen ook een `Match`, zonder de scheidsrechter.
+  De kaarten die wedstrijden uitkiezen (Records, De nul gehouden, Reeksen en de ontmoetingen op de pagina van een club) tonen ook een `Match`, zonder de scheidsrechter.
   Waar de kaart een wedstrijd een naam geeft (Records en "Onze uitslagen tegen …"), is de lijst een `DescriptionList` met `stacked`: de naam is de `dt` en de `Match` of de tekst staat in de `dd`, zodat een schermlezer de naam bij de wedstrijd hoort.
   Ze geven `competition` alleen door bij de keuze "alle competities" (zie de beslissing van 14 november 2026 in `docs/beslissingen/site.md`).
   De `dt` zegt alleen de naam.
@@ -473,7 +473,7 @@ Historie en Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijd
   Het lopende seizoen is nooit "niet gevonden".
 - **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld, met de ring naast de tabellen waar de kaart breed genoeg is (`DonutChart.WithTables`), en in de zijkolom Thuis en uit en Records.
   De punten per wedstrijd zijn 3 voor winst en 1 voor gelijk in elke wedstrijd van de keuze, zoals bij Resultaten per hoofdtrainer.
-  Records heet bij een seizoen zo en toont de regels van Uitersten (`ExtremesCard`); bij alle seizoenen is het `RecordsCard`.
+  Records van een seizoen (`ExtremesCard`) toont de grootste overwinning en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
 - **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier, met de twee ringen naast de tabel waar de kaart breed genoeg is (`DonutChart.WithTables` met `DonutChart.Table`), en in de zijkolom De nul gehouden en Strafschoppen.
   "Laad 5 meer" van De nul gehouden laadt het adres van de pagina opnieuw, met `?nul=`.
 - **Rondom** (`app/wedstrijden/rondom`): twee even brede kolommen met links Toeschouwers en rechts Scheidsrechters en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het gemiddelde thuis, de drukste thuiswedstrijd en het aantal scheidsrechters.
@@ -540,7 +540,8 @@ De regels zijn die van Wedstrijden (zie _De wedstrijden_): het lopende seizoen o
 Een eerder seizoen toont dezelfde kaarten, met het seizoen op de afbeelding.
 De pagina's van alle seizoenen tellen alle wedstrijden sinds het eerste seizoen dat we hebben (1990/91): `getAllMatches` (`listAllMatches` in `@fansite/db/queries`: alle wedstrijden met hun doelpunten, drie queries, vijf minuten bewaard).
 `alle` is geen seizoen.
-Records van alle seizoenen is Uitersten met de langste reeksen en de strafschoppen erbij (`recordsOf`), Toeschouwers noemt de drukste wedstrijden in plaats van een staaf per wedstrijd (`attendanceRecordsOf`, `src/AllSeasonsCards.tsx`), en een afbeelding van een kaart zegt "Sinds 1990/91" (`since` op `shareable` van `Card`).
+Records van alle seizoenen toont de grootste overwinning en nederlaag, de wedstrijd met de meeste doelpunten, de langste reeksen en hoe vaak strafschoppen beslisten (`recordsOf`).
+Toeschouwers noemt de drukste wedstrijden in plaats van een staaf per wedstrijd (`attendanceRecordsOf`, `src/AllSeasonsCards.tsx`), en een afbeelding van een kaart zegt "Sinds 1990/91" (`since` op `shareable` van `Card`).
 De zinnen van Toeschouwers staan in één alinea, en de aantallen toeschouwers zijn vet.
 Scheidsrechters toont daar de top 5 op punten per wedstrijd van de scheidsrechters met minstens 5 wedstrijden in de gekozen competitie (`topRefereeMinimum` in `src/referees.ts`).
 Haalt niemand de 5, dan staat er een zin in plaats van de tabel; een seizoen toont alle scheidsrechters.
