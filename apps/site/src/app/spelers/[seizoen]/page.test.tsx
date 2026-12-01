@@ -113,6 +113,20 @@ describe('the page of an earlier season, /spelers/2025-26', () => {
     expect(html).not.toContain('<table')
   })
 
+  it('names the season where a text says that something is missing, and never says "dit seizoen" or "nog" about it', async () => {
+    vi.mocked(getSeasonSquad).mockResolvedValue({
+      ...squadData,
+      completeness: { bestSource: 'verslag', level: 'deels', markedComplete: false, playerCount: 5 },
+    })
+    const html = await render()
+    const text = html.replaceAll(/<[^>]*>/g, ' ')
+
+    expect(text).toContain(
+      'We kennen 5 spelers van 2025/26, uit de verslagen. Wie niet speelde, ontbreekt waarschijnlijk.',
+    )
+    expect(text).not.toMatch(/dit seizoen|\bnog\b|straks/i)
+  })
+
   describe('the picker', () => {
     it('is in the toolbar after the heading, with the route of Spelers, and has the season of the page chosen', async () => {
       const html = await render()

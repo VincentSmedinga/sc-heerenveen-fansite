@@ -190,6 +190,13 @@ describe('PlacePerRoundCard', () => {
     expect(html.slice(html.indexOf('>2<'), html.indexOf('>3<', html.indexOf('>2<')))).toContain('–')
   })
 
+  it('says "niet alle wedstrijden gespeeld", without "nog", for a season that is over', () => {
+    const html = withoutIcons(renderToStaticMarkup(<PlacePerRoundCard over places={gap} />))
+
+    expect(html).toContain('niet alle wedstrijden gespeeld')
+    expect(html).not.toContain('nog')
+  })
+
   it('says one place in one pair when it never changed', () => {
     const html = render([at(1, 3), at(2, 3)])
 

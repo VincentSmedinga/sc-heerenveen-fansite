@@ -408,10 +408,14 @@ describe('the card Bijzondere doelpunten on /spelers/cijfers', () => {
     expect(facts(cardOf(await render()))[1]).toEqual(['Dubbelslagen', 'Proefman 2×, Nepper'])
   })
 
-  it('says "doelpunt" in the singular for one goal', async () => {
+  it('says "Ons enige doelpunt" when the one goal was a penalty, and "Geen" when it was not', async () => {
     withGoals([goal('Proefman', { penalty: true })])
 
-    expect(facts(cardOf(await render()))[2]).toEqual(['Strafschoppen', '1 van de 1 doelpunt'])
+    expect(facts(cardOf(await render()))[2]).toEqual(['Strafschoppen', 'Ons enige doelpunt'])
+
+    withGoals([goal('Proefman')])
+
+    expect(facts(cardOf(await render()))[2]).toEqual(['Strafschoppen', 'Geen'])
   })
 
   it('says how many matches it is based on, in the form of the other cards', async () => {
@@ -463,7 +467,7 @@ describe('the card Bijzondere doelpunten on /spelers/cijfers', () => {
     expect(all).not.toContain(' kennen we ')
     expect(league).not.toContain('Bekerman')
     expect(league).toContain('HattricksNog geen')
-    expect(league).toContain('0 van de 1 doelpunt')
+    expect(league).toContain('StrafschoppenGeen')
     expect(league).not.toContain(' kennen we ')
   })
 

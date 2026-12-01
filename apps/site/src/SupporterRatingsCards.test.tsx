@@ -64,8 +64,9 @@ describe('the card Cijfers van de fans', () => {
   it('says there was no election in an earlier season without a player', () => {
     const html = card({ current: false, rows: [], season: '2012/13' })
 
-    expect(html).toContain('<p>Geen verkiezing in dit seizoen</p>')
+    expect(html).toContain('<p>Geen verkiezing in 2012/13</p>')
     expect(html).not.toContain('nog geen cijfers')
+    expect(html).not.toContain('dit seizoen')
     expect(html).not.toContain('<table')
     expect(html).toContain(`href="${yearWinnersPath}"`)
   })

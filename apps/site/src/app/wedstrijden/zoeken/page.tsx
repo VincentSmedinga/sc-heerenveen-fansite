@@ -129,8 +129,8 @@ export default async function MatchSearchPage({ searchParams }: { searchParams: 
             <MatchSearchStart onThisDay={start.onThisDay} questions={start.questions} />
           )}
           <Text appearance="meta">
-            Bron: Wikipedia en het archief van de oude sc Heerenveen Fansite. Van 1990 tot 2006 missen we bij een deel
-            van de wedstrijden de doelpuntenmakers.
+            Bron: Wikipedia en het archief van de Fansite. Van 1990 tot 2006 missen we bij een deel van de wedstrijden
+            de doelpuntenmakers.
           </Text>
         </Page.Section>
       </Page.Main>

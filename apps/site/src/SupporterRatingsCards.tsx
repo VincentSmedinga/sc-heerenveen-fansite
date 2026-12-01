@@ -39,7 +39,7 @@ export function SeasonRankingCard({
         Cijfers van de fans
       </Heading>
       {rows.length === 0 ? (
-        <Text>{current ? noRatingsYet : noElection}</Text>
+        <Text>{current ? noRatingsYet : noElection(season)}</Text>
       ) : (
         <>
           <ShowAll moreLabel={`Toon alle ${rows.length} spelers`} shown={shownPlayers} total={rows.length}>
@@ -72,7 +72,7 @@ export function SeasonRankingCard({
 export const noRatingsYet = 'Dit seizoen zijn er nog geen cijfers.'
 
 /** What stands instead of the table in an earlier season without ratings. */
-export const noElection = 'Geen verkiezing in dit seizoen'
+export const noElection = (season: string) => `Geen verkiezing in ${season}`
 
 /** The text that stands for a season that has no Uitblinker of the year yet. */
 export const afterTheSeason = 'Na het seizoen'

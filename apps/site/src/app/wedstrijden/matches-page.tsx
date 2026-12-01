@@ -22,6 +22,7 @@ import {
   imageCredit,
   lastFiveCaption,
   MatchLines,
+  noResultsSentence,
   SourceCredit,
   StandingsBehind,
   standingsCaption,
@@ -144,7 +145,11 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
           {tableName}
         </Heading>
         {data.standings.length === 0 ? (
-          <Text>{`We hebben ${current ? 'de stand' : 'de eindstand'} nog niet gevonden. Kijk straks nog eens.`}</Text>
+          <Text>
+            {current
+              ? 'We hebben de stand nog niet gevonden. Kijk straks nog eens.'
+              : `Van ${season} hebben we de eindstand niet.`}
+          </Text>
         ) : (
           <>
             {lastFive !== undefined && (
@@ -220,7 +225,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
               <Heading anchor id="uitslagen" level={2}>
                 Uitslagen
               </Heading>
-              <Text>We hebben nog geen uitslagen van dit seizoen.</Text>
+              <Text>{noResultsSentence(imageSeason)}</Text>
             </Card>
           </Page.Cell>
         ) : (
