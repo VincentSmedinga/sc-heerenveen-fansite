@@ -2544,6 +2544,8 @@
   Een kaart met alleen de grafiek, de sleutel en de competitie is rustig; de lijst Wedstrijden op dezelfde pagina heeft elke wedstrijd met zijn uitslag.
 - **Nadeel:** een schermlezer hoort de grafiek niet (die is verborgen) en krijgt alleen de sleutel en de competitie; de uitslagen staan in de lijst Wedstrijden.
 - **Alternatieven:** de as laten beginnen in 1990 (twintig jaar leeg tot #414, en de zin moest uitleggen waarom); de as laten beginnen bij de eerste wedstrijd van deze club (elke club heeft een andere as); zinnen over de lijn en de aantallen onder de grafiek (de projecteigenaar wil ze niet).
+- **Later:** zie _Een kaart over één seizoen telt de punten zoals dat seizoen ze telde_ (1 december 2026, #1833).
+  Telt de grafiek een seizoen tot en met 1994/95, dan staat in de alinea achter de sleutel ook "Winst telt hier 3 punten, ook tot en met 1994/95."
 
 ## De schakelaars wisselen met JavaScript in de pagina, en de links blijven de terugval
 
@@ -4101,6 +4103,7 @@
 - **Waarom:** een eigen kaart en een eigen functie houden de top 10 zoals hij was, en de kaart verdwijnt zonder lege staat, want een zin "geen clubs" zou hier niets toevoegen.
 - **Alternatieven:** `topPointsOf` laten kiezen tussen boven- en onderkant (de teruggegeven vorm wordt dan voor twee dingen gebruikt); de kaart een zin laten tonen als er te weinig clubs zijn.
 - **Later:** zie _De kaarten Het makkelijkst en Het moeilijkst tonen een vaste top 5_ (27 november 2026): het minimum van 10 clubs is weg, en `hardestOf` geeft een plaats aan elke club die meetelt, hoogstens vijf.
+- **Later:** zie _Clubs met een gelijk gemiddelde of gelijke punten staan in de volgorde van de KNVB_ (1 december 2026): de volgorde bij een gelijke verhouding is nu die van de KNVB, en `hardestOf` draait haar om, behalve de naam.
 
 ## Het aantal toeschouwers staat als feit op de pagina van een wedstrijd, met de bron en de melding dat het een schatting is
 
@@ -5950,6 +5953,10 @@
   Het gevolg: een scheidsrechter met één winst staat bovenaan, en de kolom met de wedstrijden laat dat zien.
 - **Alternatieven:** een minimum aantal wedstrijden, wat in één seizoen bijna alle scheidsrechters wegzet; blijven rangschikken op wedstrijden; de punten niet tonen, wat de volgorde onverklaarbaar maakt.
 - **Later:** zie _Een scheidsrechter telt bij alle seizoenen mee vanaf 5 wedstrijden_ (30 november 2026): bij alle seizoenen is er nu een minimum, en de regel onder de tabel noemt het.
+- **Later:** zie _Een kaart over één seizoen telt de punten zoals dat seizoen ze telde_ (1 december 2026, #1833).
+  Op de pagina van een seizoen tot en met 1994/95 telt een winst 2 punten.
+  Bij alle seizoenen blijft het 3, ook voor zo'n seizoen.
+  In beide gevallen zegt een regel onder de tabel dat.
 
 ## Spelers · Cijfers heeft de kaarten Doelpunten per linie en Doelpunten per land
 
@@ -9033,6 +9040,7 @@
   - **De ring naast de tabellen:** zie _`DonutChart.WithTables` zet de ring naast de tabellen waar daar plaats voor is_ in `designsysteem.md`.
   - **Kerngetallen:** onder elk getal staat wat het telt.
     De punten per wedstrijd zijn 3 voor winst en 1 voor gelijk in elke wedstrijd van de keuze, ook in de beker.
+    **Later:** zie _Een kaart over één seizoen telt de punten zoals dat seizoen ze telde_ (1 december 2026): op de pagina van een seizoen tot en met 1994/95 is het 2 voor winst.
   - **Niets te tonen:** zonder gespeelde wedstrijd staat er één zin in plaats van de kerngetallen en de kaarten.
     Het lopende seizoen zegt "Van 2026/27 is nog geen wedstrijd gespeeld.", met een link naar het vorige seizoen en naar alle seizoenen.
     Een seizoen dat voorbij is, zegt "Van 2010/11 hebben we geen uitslagen.", met een link naar alle seizoenen.
@@ -9139,6 +9147,8 @@
 - **Nadeel:** de kaarten eronder tellen de uitslagen die we kennen, dus in zo'n seizoen en bij een stand die achterloopt, kan een kaart een ander aantal tonen.
   Verloop van het seizoen telt ook van vóór 1995 3 punten voor winst.
 - **Alternatieven:** alles uit de uitslagen tellen (dan staat er bij 1991/92 "4 wedstrijden"); alleen de plek en de punten uit de stand (dan kloppen de vier getallen niet met elkaar).
+- **Later:** zie _Een kaart over één seizoen telt de punten zoals dat seizoen ze telde_ (1 december 2026).
+  Zonder rij van ons tellen de punten van een seizoen tot en met 1994/95 met 2 voor winst, en Verloop van het seizoen telt dan ook 2.
 
 ## De balk van Wedstrijden houdt het seizoen en de keuze vast waar de volgende pagina ze heeft
 
@@ -9271,3 +9281,63 @@
     De zijkolom, al veel langer dan de hoofdkolom, zou nog langer worden.
   - Een nieuwe verdeling in het designsysteem.
     De bestaande `side` is genoeg.
+
+## Clubs met een gelijk gemiddelde of gelijke punten staan in de volgorde van de KNVB
+
+- **Datum:** 1 december 2026
+- **Besluit:** op Het makkelijkst en Het moeilijkst beslissen bij een gelijk gemiddelde de verliespunten, het doelsaldo, de doelpunten voor en dan de naam (#1849).
+  - **Het makkelijkst:** het hoogste gemiddelde, de minste verliespunten, het beste doelsaldo, de meeste doelpunten voor.
+  - **Het moeilijkst:** dezelfde volgorde andersom, behalve de naam, die van A tot Z blijft lopen.
+  - **Verliespunten** zijn 3 per gespeelde wedstrijd, min de behaalde punten.
+    Het doelsaldo en de doelpunten voor zijn de cijfers van de lijst, zonder strafschoppen.
+  - **Eén plek:** de volgorde staat in `compareTies` in `apps/site/src/opponents.ts`.
+- **Waarom:** [artikel 17 lid 1 van de KNVB](https://www.knvb.nl/downloads/bestand/27557/uitvoerings--wijzigingsbesluit---competitiebestuur-betaald-voetbal) (versie van november 2022) gebruikt tijdens de competitie punten, verliespunten, doelsaldo, doelpunten voor, onderling resultaat en dan het alfabet.
+  Het is de officiële volgorde die rekening houdt met het aantal wedstrijden.
+  Onderling resultaat zegt niets, want het gaat om tegenstanders van één club.
+- **Nadeel:** bij een gelijk gemiddelde boven 0 en onder 3 staat bij Het makkelijkst de club met de minste wedstrijden voor, andersom dan eerder.
+  Bij 3,00 heeft niemand verliespunten en beslist het doelsaldo.
+- **Alternatieven:** de volgorde van het WK 2026 van de FIFA (begint met het onderlinge resultaat en kent geen aantal wedstrijden); de meeste wedstrijden voor op beide kaarten (zoals eerder); het doelsaldo vóór de verliespunten.
+
+## De kolom Punten van Alle tegenstanders sorteert in dezelfde volgorde
+
+- **Datum:** 1 december 2026
+- **Besluit:** sorteren op de punten zet clubs met evenveel punten in de volgorde van de kaarten, en van laag naar hoog andersom (#1849).
+  - Clubs die dan nog gelijk staan, blijven in beide richtingen van A tot Z.
+  - De cel toont alleen de punten.
+    `pointsSortValues` geeft elke club een rangnummer als sorteerwaarde, zodat de tabel van het designsysteem niet verandert.
+  - De lijst begint van A tot Z, en de andere kolommen sorteren zoals eerder.
+- **Waarom:** de lijst en de kaarten ernaast moeten bij gelijke punten hetzelfde zeggen.
+- **Nadeel:** een club tegen wie we nog niet speelden, heeft geen verliespunten en staat dus boven de clubs met 0 punten uit gespeelde wedstrijden.
+- **Alternatieven:** alleen de kaarten veranderen; de lijst meteen in deze volgorde tonen (ze is dan niet meer van A tot Z).
+
+## Het aantal clubs staat in de regel over de gegevens
+
+- **Datum:** 1 december 2026
+- **Besluit:** de regel onder Alle tegenstanders noemt het aantal clubs in de tabel: "52 clubs, sinds 1990/91" (#1849).
+  Onder Het makkelijkst en Het moeilijkst eindigt de regel met een punt, en zegt een zin hoeveel clubs het minimum halen: "Daaraan voldoen 6 tegenstanders."
+- **Waarom:** een kaart heeft één regel over waarop ze rust.
+  Het aantal op de kaarten verklaart waarom een club met weinig punten toch bij Het makkelijkst kan staan.
+- **Alternatieven:** een zin onder de kop van Alle tegenstanders; op elke kaart hoogstens de helft van de clubs die meetellen, zodat geen club op beide staat (bij Europa met Thuis of Uit blijft dan geen tabel over).
+
+## Een kaart over één seizoen telt de punten zoals dat seizoen ze telde
+
+- **Datum:** 1 december 2026
+- **Besluit:** een kaart over één seizoen tot en met 1994/95 telt 2 punten voor winst en 1 voor gelijk, en een kaart over meer seizoenen telt overal 3 punten voor winst (#1833).
+  - Elke kaart zegt hoe ze telt: "2 voor winst en 1 voor gelijk" op zo'n seizoen.
+  - Een kaart over meer seizoenen die zo'n seizoen meetelt, zegt "ook tot en met 1994/95".
+  - De stand toont de punten zoals ze waren, ook per seizoen in de tooltip van Seizoen voor seizoen.
+- **Waarom:** op de pagina van een seizoen moeten de kaarten kloppen met de stand.
+  Over 1993/94 zei het kerngetal 28 punten en telde Verloop van het seizoen er 37, op de kopie van acceptatie van 25 november 2026.
+  Over meer seizoenen zijn cijfers alleen te vergelijken met één manier van tellen.
+- **Alternatieven:** alleen de pagina Seizoen aanpassen (Resultaten spreekt de stand dan nog tegen); overal 3 punten met uitleg (de pagina van een seizoen toont dan twee totalen); ook over meer seizoenen per seizoen tellen (een gemiddelde zegt dan niets meer).
+- **Keuzes bij het bouwen:**
+  - **Eén regel:** `pointsPerWinIn` staat in `@fansite/db/season`, voor de importer en de site.
+    `apps/site/src/points.ts` zegt hoe een kaart telt en wat ze daarover zegt.
+  - **Waar de zin staat:** bij het kerngetal in de regel eronder, en bij een tabel met punten in een eigen regel eronder, "Punten: …".
+    Alle tegenstanders zet "Winst telt hier 3 punten, ook tot en met 1994/95." in de regel over de gegevens, en Resultaten sinds achter de sleutel van de grafiek.
+  - **Niet in de legenda:** een item van een legenda breekt niet af, dus met de zin erin schoof Tegenstanders op een telefoon zijwaarts.
+    Het item laten afbreken was het alternatief; dan verandert elke legenda van het designsysteem.
+  - **Alleen wat de kaart telt:** een kaart zegt het alleen als een getelde wedstrijd van zo'n seizoen is.
+    Bij de keuze Europa staat de zin er dus niet.
+    `listClubRecords` geeft daarvoor per club het oudste getelde seizoen (`firstPlayedSeason`).
+    Het eerste seizoen dat we hebben gebruiken was het alternatief; dan stond de zin ook bij Europa en de play-offs.

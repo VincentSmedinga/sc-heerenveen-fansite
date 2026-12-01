@@ -472,7 +472,7 @@ Historie en Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijd
 - **De gegevens:** `loadSeasonPage` voor een seizoen, en `loadAllSeasons`, `readSearchableMatches` en de titel en beschrijving uit `src/theme-data.ts`.
   Het lopende seizoen is nooit "niet gevonden".
 - **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld, met de ring naast de tabellen waar de kaart breed genoeg is (`DonutChart.WithTables`), en in de zijkolom Thuis en uit, Records en de kaart "Tegen wie?".
-  De punten per wedstrijd zijn 3 voor winst en 1 voor gelijk in elke wedstrijd van de keuze, zoals bij Resultaten per hoofdtrainer.
+  De punten per wedstrijd tellen elke wedstrijd van de keuze, met de punten voor winst van de pagina (zie _De punten voor winst_).
   Records van een seizoen (`ExtremesCard`) toont de grootste overwinning en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
 - **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier, met de twee ringen naast de tabel waar de kaart breed genoeg is (`DonutChart.WithTables` met `DonutChart.Table`), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
   "Laad 5 meer" van De nul gehouden laadt het adres van de pagina opnieuw, met `?nul=`.
@@ -488,7 +488,7 @@ Historie en Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijd
   De pagina leest `?competitie=` niet.
   De vier kerngetallen (`seasonKeyFigures`) zijn van de competitie: onze plek, de wedstrijden, gewonnen–gelijk–verloren en de punten.
   Ze komen uit onze rij van de stand, die ook de wedstrijden telt waarvan we de uitslag niet kennen en de punten geeft zoals ze waren: 2 voor winst tot 1995, na aftrek.
-  Zonder rij met een gespeelde wedstrijd tellen ze de uitslagen, met 3 punten voor winst en zonder plek.
+  Zonder rij met een gespeelde wedstrijd tellen ze de uitslagen, met de punten voor winst van dat seizoen en zonder plek.
 - **Historie** (`app/wedstrijden/historie`): de kaart Seizoen voor seizoen met de grafiek van onze plek over de hele breedte (`PlaceBySeasonCard`), en daaronder twee even brede kolommen met links De seizoenen (`SeasonsCard`) en rechts Resultaten per hoofdtrainer met daaronder de kaart "Records".
   Zonder cijfers van een hoofdtrainer staat de kaart "Records" daar alleen.
   Alles volgt de schakelaar, behalve onze plek, die van de competitie van het seizoen blijft.
@@ -522,6 +522,22 @@ Historie en Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijd
   De vier kerngetallen (`cupEuropeKeyFigures`) zijn de wedstrijden in de KNVB Beker, hoe vaak we die wonnen, de wedstrijden in Europa en het aantal landen van onze Europese tegenstanders.
   Gewonnen telt de gewonnen finales die we kennen (`cupFinalsWonOf` in `src/cup-outcome.ts`): een oude wedstrijd zonder naam van de ronde telt niet.
   Zonder gespeelde wedstrijd in de beker of in Europa ontbreken die kerngetallen, en zonder Europese wedstrijd, gespeeld of nog te spelen, heeft de pagina geen tweede kolom.
+
+### De punten voor winst
+
+Tot en met 1994/95 gaf een overwinning 2 punten, en vanaf 1995/96 geeft ze er 3 (`pointsPerWinIn` in `@fansite/db/season`).
+`src/points.ts` zegt hoe een kaart telt (#1833):
+
+- **Een kaart over één seizoen** telt zoals dat seizoen telde (`pointsOfSeason`).
+  Tot en met 1994/95 zijn dat Verloop van het seizoen, met in de grafiek een schaal van 0 tot 2, Hoe de wedstrijden verlopen, de kerngetallen "punten" en "punten per wedstrijd", Thuis en uit en Scheidsrechters.
+  Elke kaart zegt dan "2 voor winst en 1 voor gelijk": in de sleutel van de grafiek, onder het kerngetal of in een regel onder haar tabel (`PointsLine`).
+  Een seizoen vanaf 1995/96 zegt niets extra.
+- **Een kaart over meer seizoenen** telt overal 3 punten voor winst (`pointsOverSeasons`), zodat haar cijfers te vergelijken zijn.
+  Telt ze een wedstrijd van een seizoen tot en met 1994/95 mee, dan zegt ze dat met "ook tot en met 1994/95".
+  Alle tegenstanders en Resultaten sinds noemen de 3 punten al, en voegen daar "Winst telt hier 3 punten, ook tot en met 1994/95." aan toe.
+  Dat zijn het kerngetal "punten per wedstrijd" en Thuis en uit op Resultaten van alle seizoenen, Scheidsrechters daar op Rondom, Resultaten per hoofdtrainer, en op Tegenstanders de lijst, Het makkelijkst, Het moeilijkst, Onze uitslagen tegen een club en Resultaten sinds.
+  Alleen de wedstrijden die de kaart telt, doen mee: bij de keuze Europa staat de zin er niet.
+- **De stand** toont de punten zoals ze waren, ook op Seizoen voor seizoen.
 
 ### De regel en de kaarten met een link
 
@@ -737,13 +753,17 @@ Het is een tabel met elke club waartegen sc Heerenveen speelde, van A tot Z, met
 Elke clubnaam is een link naar `/tegenstanders/<club>`, waar `<club>` de `slug` van de club is (zie de README van `packages/db`).
 De server stuurt de tabel in de volgorde van A tot Z zonder knoppen om te sorteren, en deze lijst heeft geen paginering.
 Met JavaScript is elke kolom sorteerbaar, zoals elke lijst op de site; de kolom met het doelsaldo sorteert op het doelsaldo, dus de club waartegen het best ging, komt bovenaan.
+De kolom met de punten zet clubs met evenveel punten in de volgorde van de KNVB (`pointsSortValues` in `src/opponents.ts`):
+van hoog naar laag eerst de minste verliespunten (3 per gespeelde wedstrijd, min de punten), dan het beste doelsaldo en dan de meeste doelpunten voor.
+Van laag naar hoog is dat andersom, en zijn clubs dan nog gelijk, dan staan ze in beide richtingen van A tot Z.
 Op een telefoon staat onder de kop de balk "Op deze pagina:" met vier links, naar Alle tegenstanders, Het makkelijkst, Het moeilijkst en Laatste overwinning als die kaart er is (`opponentsShortcutsOf` in `src/opponents.ts`, `app/@shortcuts/tegenstanders`).
 Een derde klik op dezelfde kolom zet de lijst terug in A tot Z.
 De zes cijferkolommen hebben een pictogram met het hele woord voor een schermlezer, en een regel onder de tabel legt ze uit.
-De punten (3 per winst, 1 per gelijkspel) en het doelsaldo (met een teken: `+18`, `−2`, `0`) staan bij beide keuzes, en tellen alle wedstrijden die de lijst telt, de beker ook (`pointsOf` in `src/opponents.ts`).
+De punten (3 per winst, 1 per gelijkspel, ook in de seizoenen tot en met 1994/95, zoals de regel onder de lijst dan zegt, zie _De punten voor winst_) en het doelsaldo (met een teken: `+18`, `−2`, `0`) staan bij beide keuzes, en tellen alle wedstrijden die de lijst telt, de beker ook (`pointsOf` in `src/opponents.ts`).
 De pictogrammen en woorden komen uit `tableColumns` van het designsysteem, zoals in elke tabel.
 De rijkop is een link dankzij `href` op een rij van `DataTable`.
 Een club met alleen wedstrijden die nog niet zijn gespeeld, staat erin met nullen.
+De regel onder de tabel noemt het aantal clubs in de lijst en het eerste seizoen, zoals "52 clubs, sinds 1990/91".
 De lijst staat in de hoofdkolom, op het witte vlak.
 Op een breed scherm is die kolom breder dan de zijkolom (`columns="side"` op `Page.Main`); de pagina van een club houdt twee even brede kolommen.
 De zijkolom heeft de zachte kaart "Het makkelijkst" (`RankingCard`) en de bronvermelding.
@@ -757,9 +777,12 @@ Hoeveel gespeelde wedstrijden genoeg zijn, hangt af van de competitie van de pag
 5 bij Alles en bij Competitie (of Eredivisie), 3 bij Beker en 2 bij Play-offs en bij Europa.
 Bij Thuis en Uit geldt hetzelfde aantal, over alleen de thuiswedstrijden of de uitwedstrijden.
 De regel onder de tabel noemt het aantal, en de tabel toont de clubs die meetellen, hoogstens vijf, ook als het er minder zijn.
-Telt er geen club mee, dan staat er een zin.
+Achter de regel staat hoeveel clubs meetellen, zoals "Daaraan voldoen 6 tegenstanders.".
+Telt er geen club mee, dan staat er alleen een zin.
+Bij een gelijk gemiddelde beslissen de minste verliespunten, dan het beste doelsaldo, dan de meeste doelpunten voor en dan de naam van A tot Z.
 Daaronder staat de zachte kaart "Het moeilijkst" (`RankingCard` met `low`) met de clubs waartegen we gemiddeld de minste punten per wedstrijd haalden (`hardestOf` in `src/opponents.ts`).
 Ze is dezelfde kaart als "Het makkelijkst", met een andere kop, ander anker en de andere richting: dezelfde uitleg, keuze, tabel, legenda en regel over het aantal wedstrijden, van laag naar hoog.
+Ook bij een gelijk gemiddelde is de volgorde andersom, behalve de naam: die loopt van A tot Z.
 Daaronder staat de zachte kaart "Laatste overwinning" (`LastWinCard`) met de clubs van het nieuwste seizoen in de stand, zonder sc Heerenveen, van de langste tijd sinds onze laatste overwinning in de Eredivisie tot de kortste (`lastWinsOf` in `src/opponents.ts`), met de keuze Alle, Thuis en Uit (`VenueSwitch`) voor de laatste overwinning thuis en uit.
 De kaart volgt de schakelaar niet, maar haar links houden de keuze, en een zin onder de kop zegt dat alleen wedstrijden in de Eredivisie tellen.
 Het is een `DataTable` met tekst en twee kolommen: de club en "Dagen geleden", een kolom met `bar: true`.
@@ -798,13 +821,13 @@ Ze heeft acht delen:
 - De kaart "Resultaten sinds 2010" op het witte vlak, direct onder de eerste (`ClubTimelineCard` in `src/OpponentViews.tsx`, met het onderdeel `FormTimeline`): hoe het ons verging tegen de club, seizoen na seizoen.
   Het jaar in de kop is het eerste seizoen waarvan we wedstrijden hebben, voor alle clubs samen (nu 2010/11), en schuift mee als er eerdere seizoenen bijkomen (#414).
   De lijn heeft dezelfde tooltip als die van het verloop van het seizoen: het gemiddelde op het dichtstbijzijnde punt.
-  Het is dezelfde grafiek als "Verloop van het seizoen" (staafjes van 3 hoog voor winst, 1 voor gelijk en een streepje voor verlies, en een lijn door het gemiddelde), maar de horizontale as volgt de tijd: elk seizoen heeft twee plekken, de eerste en de tweede gespeelde wedstrijd van de Eredivisie tegen de club op datum (`timelineOf` in `src/opponents.ts`), tot en met het seizoen van nu (een seizoen begint op 1 juli).
+  Het is dezelfde grafiek als "Verloop van het seizoen" vanaf 1995/96 (staafjes van 3 hoog voor winst, 1 voor gelijk en een streepje voor verlies, en een lijn door het gemiddelde), maar de horizontale as volgt de tijd: elk seizoen heeft twee plekken, de eerste en de tweede gespeelde wedstrijd van de Eredivisie tegen de club op datum (`timelineOf` in `src/opponents.ts`), tot en met het seizoen van nu (een seizoen begint op 1 juli).
   Een seizoen zonder wedstrijd tegen de club in de Eredivisie, een wedstrijd die nog moet komen en een derde wedstrijd in een seizoen zijn een lege plek of vallen weg; de beker en de play-offs staan er niet in.
   Onder de as staat een label onder het eerste jaar en daarna elke vijf jaar (10, 15, 20, 25) met de titel "Seizoen".
   Elke gespeelde wedstrijd heeft een punt op de lijn: het gemiddelde aantal punten over die wedstrijd en de wedstrijden ervoor, hoogstens acht, vier seizoenen (`timelineWindow`, `runningAverage` uit het designsysteem).
   De eerste punten van een reeks middelen dus over minder dan acht wedstrijden, en bij een gat stopt de lijn en begint een nieuwe.
   De grafiek is verborgen voor een schermlezer.
-  Onder de grafiek staat één alinea met alleen de sleutel (W, G, V uit `tableColumns`) en "Alleen de Eredivisie."
+  Onder de grafiek staat één alinea met de sleutel (W, G, V uit `tableColumns`), met erachter "Winst telt hier 3 punten, ook tot en met 1994/95." als de grafiek zo'n seizoen telt, en daaronder "Alleen de Eredivisie".
   De kaart volgt de schakelaar niet en heeft geen afbeeldingsknop.
   Hij is er alleen als we minstens 4 wedstrijden in de Eredivisie tegen de club speelden (`hasTimeline` en `timelineMinimum`), zonder zin die zegt waarom.
 - De kaart "Uitslagen geteld" op het warme vlak, onder "Resultaten sinds": dezelfde kaart als op Wedstrijden (`ScoreCountsView` in `src/MatchViews.tsx`, met `countScores` uit `src/matches.ts`), met een donutgrafiek en de tabellen van de uitslagen, met het aantal in de kop ("Winst 8×").

@@ -4,6 +4,8 @@ import { formatNumber } from '@fansite/design-system/number'
 import { DataLine, missingData } from './DataLine'
 import { refereesCard } from './matchShortcuts'
 import { textSortName } from './player-name'
+import { type PointsCount, threePoints } from './points'
+import { PointsLine } from './PointsLine'
 import { pointsPerMatchOf, type RefereeRow, topRefereeCount, topRefereeMinimum } from './referees'
 import { figureCell } from './table-values'
 
@@ -25,12 +27,15 @@ const legend = tableLegend(figureColumns)
  * One line under the table says, for all seasons (`top`), that the table is the top of the
  * `referees` with enough matches, and of how many played matches we don't know the referee.
  * Without a referee with enough matches a sentence says so instead of the table. Without a
- * match that has a referee there is no card (#1214).
+ * match that has a referee there is no card (#1214). `points` is how the card counts them, as
+ * `refereesOf` did: a line under the table says it for a season that gave two points for a win,
+ * and for more seasons with such a season among them (see `PointsLine`).
  */
 export function RefereesCard({
   known,
   level = 2,
   played,
+  points = threePoints,
   referees,
   rows,
   surface = 'soft',
@@ -39,6 +44,7 @@ export function RefereesCard({
   known: number
   level?: 2 | 3
   played: number
+  points?: PointsCount
   referees: number
   rows: readonly RefereeRow[]
   /** White on the theme page Rondom, where it stands in a column of its own. */
@@ -68,7 +74,7 @@ export function RefereesCard({
                 row.won,
                 row.drawn,
                 row.lost,
-                figureCell(pointsPerMatchOf(row), formatNumber(pointsPerMatchOf(row), 2)),
+                figureCell(pointsPerMatchOf(row, points.perWin), formatNumber(pointsPerMatchOf(row, points.perWin), 2)),
               ],
               header: row.name,
               sortHeader: textSortName(row.name),
@@ -76,6 +82,7 @@ export function RefereesCard({
           />
         </DataTable.More>
       )}
+      {rows.length > 0 && <PointsLine points={points} />}
       <DataLine
         missing={[top && rows.length > 0 && topSentence(referees), missingData(known, played, 'de scheidsrechter')]}
       />

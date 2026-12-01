@@ -1629,3 +1629,50 @@ describe('the card Toeschouwers tegen <club> on the page of a club', () => {
     expect(await render()).not.toContain('id="toeschouwers"')
   })
 })
+
+describe('the points against a club over seasons that gave two for a win', () => {
+  // The same matches of Testclub, with the oldest one moved to a season with two points.
+  const early: ClubPage = {
+    ...testclub,
+    matches: testclub.matches.map((match) =>
+      match.season === '2022/23' ? { ...match, matchDate: '1994-04-02', season: '1993/94' } : match,
+    ),
+  }
+  const cardOf = (html: string, id: string) => {
+    const start = html.indexOf(`aria-labelledby="${id}"`)
+
+    return plain(html.slice(start, html.indexOf('</section>', start)))
+  }
+
+  beforeEach(() => {
+    vi.mocked(getClubPage).mockResolvedValue(early)
+    vi.mocked(getMatchSeasons).mockResolvedValue([...matchSeasons, '1993/94'])
+  })
+
+  it('counts three for a win in Onze uitslagen, and says so under the table', async () => {
+    const card = cardOf(await render('testclub', { competitie: 'eredivisie' }), 'onze-uitslagen')
+
+    // Three wins and a draw in the Eredivisie are 10 points.
+    expect(card).toMatch(/Totaal 4 3 1 0 10 /)
+    expect(card).toContain('Punten: 3 voor winst en 1 voor gelijk, ook tot en met 1994/95.')
+  })
+
+  it('says nothing about points on Onze uitslagen with the cup, which has no column for them', async () => {
+    expect(cardOf(await render(), 'onze-uitslagen')).not.toContain('Punten:')
+  })
+
+  it('says after the key of Resultaten sinds that a win counts 3 points there', async () => {
+    expect(cardOf(await render(), 'resultaten-sinds')).toContain(
+      'V verlies (0). Winst telt hier 3 punten, ook tot en met 1994/95.',
+    )
+  })
+
+  it('says it on neither card when every meeting is of a season with three', async () => {
+    vi.mocked(getClubPage).mockResolvedValue(testclub)
+
+    const html = await render('testclub', { competitie: 'eredivisie' })
+
+    expect(plain(html)).not.toContain('ook tot en met')
+    expect(cardOf(html, 'resultaten-sinds')).not.toContain('Winst telt hier')
+  })
+})

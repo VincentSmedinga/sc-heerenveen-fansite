@@ -6,9 +6,10 @@ import { RecordsCard } from '#src/AllSeasonsCards'
 import { cijfersSearchOf } from '#src/cijfers-search'
 import { parseCompetition } from '#src/competition'
 import { sourceOf } from '#src/match-sources'
-import { choiceFor, homeAwayOf } from '#src/matches'
+import { choiceFor, homeAwayOf, playedMatchesOf } from '#src/matches'
 import { HomeAwayCard, ScoreCountsCard } from '#src/MatchViews'
 import { OpponentsCredit } from '#src/OpponentViews'
+import { pointsOverSeasons } from '#src/points'
 import { resultsPath, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
@@ -60,6 +61,8 @@ export async function AllResultsPage({ searchParams }: { searchParams: Promise<S
 
   const since = seasons.at(-1) ?? '1990/91'
   const search = cijfersSearchOf(await readSearchableMatches(allResultsPath), { competition })
+  // Three points for a win in every season, and the cards say so when one gave two.
+  const points = pointsOverSeasons(playedMatchesOf(matches, competition))
 
   return (
     <ThemePage
@@ -69,7 +72,7 @@ export async function AllResultsPage({ searchParams }: { searchParams: Promise<S
         homeAwayOf(matches, competition).total,
         competition,
         matches.map((match) => match.competition),
-        since,
+        { points, since },
       )}
       main={{
         cards: (
@@ -87,7 +90,14 @@ export async function AllResultsPage({ searchParams }: { searchParams: Promise<S
       side={{
         cards: (
           <>
-            <HomeAwayCard competition={competition} matches={matches} search={search} since={since} surface="soft" />
+            <HomeAwayCard
+              competition={competition}
+              matches={matches}
+              points={points}
+              search={search}
+              since={since}
+              surface="soft"
+            />
             <RecordsCard competition={competition} matches={matches} now={new Date()} since={since} />
             <OpponentsLinkCard competition={competition} />
           </>

@@ -31,7 +31,7 @@ import {
   type PublicWikipediaPage,
 } from '@fansite/db/queries'
 import { type Competition, type StandingsCompetition } from '@fansite/db/schema'
-import { seasonOf } from '@fansite/db/season'
+import { type PointsPerWin, seasonOf } from '@fansite/db/season'
 
 import { cacheFor, cacheForKey } from './cache'
 import { type CompetitionChoice, competitionWords, countsFor, leagueWords, optionsOf } from './competition'
@@ -784,7 +784,7 @@ export type FlowRow = {
   lost: number
   /** The matches in the row. */
   matches: number
-  /** Three for a win and one for a draw. */
+  /** The points: a win as the card counts it (see `matchFlowOf`) and one for a draw. */
   points: number
   won: number
 }
@@ -826,7 +826,7 @@ export type HomeAwayTally = {
   goalsPerMatch: number | undefined
   lost: number
   played: number
-  /** The points: 3 for a win and 1 for a draw. */
+  /** The points: a win as the card counts it (see `homeAwayOf`) and 1 for a draw. */
   points: number
   /** The points per match, or undefined when there is no match. */
   pointsPerMatch: number | undefined
@@ -1050,17 +1050,22 @@ const emptyRow = (): FlowRow => ({ drawn: 0, lost: 0, matches: 0, points: 0, won
  * The played matches with a score, counted for home, away and both: those of the Eredivisie
  * for the choice `league` (the default here), and those of the cup as well for `all`. Every
  * number comes from the score, not from the goals per player, so each played match counts. A
- * match that isn't played and a match with no score count for nothing. The points are those of
- * the card of the season: 3 for a win, 1 for a draw. The cup gives no points, so `leagueOnly`
+ * match that isn't played and a match with no score count for nothing. A win counts
+ * `pointsPerWin` points and a draw 1: a card about one season gives what that season gave (see
+ * `pointsOfSeason`), and a card over more seasons 3. The cup gives no points, so `leagueOnly`
  * says whether they are the points of the table.
  */
-export function homeAwayOf(matches: PublicMatch[], choice: CompetitionChoice = 'league'): HomeAway {
+export function homeAwayOf(
+  matches: PublicMatch[],
+  choice: CompetitionChoice = 'league',
+  pointsPerWin: PointsPerWin = 3,
+): HomeAway {
   const played = playedMatchesOf(matches, choice)
   const tally = (selection: LeagueMatch[]): HomeAwayTally => {
     const won = selection.filter((match) => resultOf(match) === 'win').length
     const drawn = selection.filter((match) => resultOf(match) === 'draw').length
     const goalsFor = selection.reduce((sum, match) => sum + (match.goalsFor ?? 0), 0)
-    const points = won * 3 + drawn
+    const points = won * pointsPerWin + drawn
 
     return {
       cleanSheets: selection.filter((match) => match.goalsAgainst === 0).length,
@@ -1148,7 +1153,8 @@ export function leaguePlaceOf(rows: PublicStandingsRow[]): LeaguePlace | undefin
  * How the played matches of the league (the Eredivisie or the Eerste divisie) went whose goals
  * are known (the rule of `goalsPerQuarter`), by who scored first and by the state at half-time.
  * The result is the score of the match, as the league has no extra time. The cup and the
- * play-offs do not count.
+ * play-offs do not count. The points of a row count `pointsPerWin` for a win, what the season
+ * gave, and 1 for a draw.
  *
  * Who scored first comes from the minutes. If the first goals fall in one minute and both clubs
  * scored in it, the order is unknown, and the match is left out of the first goal (it still
@@ -1161,7 +1167,7 @@ export function leaguePlaceOf(rows: PublicStandingsRow[]): LeaguePlace | undefin
  * the score after each minute is enough for that: the other order within a minute can only make
  * the score pass through other values in between, never take away one after the whole minute.
  */
-export function matchFlowOf(matches: PublicMatch[]): MatchFlow {
+export function matchFlowOf(matches: PublicMatch[], pointsPerWin: PointsPerWin = 3): MatchFlow {
   const played = matches.filter((match) => countsFor(match.competition, 'league') && match.status === 'played')
   // The flow reads the order of the goals, so a goal without a minute (the old fansite) says
   // nothing about it: the match is left out, as one without goals.
@@ -1194,9 +1200,9 @@ export function matchFlowOf(matches: PublicMatch[]): MatchFlow {
       const ours = first.filter((goal) => goal.ours).length
 
       if (ours === first.length) {
-        addToRow(flow.firstGoal.ours, result)
+        addToRow(flow.firstGoal.ours, result, pointsPerWin)
       } else if (ours === 0) {
-        addToRow(flow.firstGoal.opponent, result)
+        addToRow(flow.firstGoal.opponent, result, pointsPerWin)
       } else {
         flow.unknownFirstGoal += 1
       }
@@ -1209,6 +1215,7 @@ export function matchFlowOf(matches: PublicMatch[]): MatchFlow {
     addToRow(
       atHalfTime > 0 ? flow.atHalfTime.ahead : atHalfTime < 0 ? flow.atHalfTime.behind : flow.atHalfTime.level,
       result,
+      pointsPerWin,
     )
 
     if (trailed && result === 'win') {
@@ -1694,12 +1701,12 @@ export function specialGoalsOf(matches: PublicMatch[], choice: CompetitionChoice
   }
 }
 
-function addToRow(row: FlowRow, result: MatchResult) {
+function addToRow(row: FlowRow, result: MatchResult, pointsPerWin: PointsPerWin) {
   row.matches += 1
 
   if (result === 'win') {
     row.won += 1
-    row.points += 3
+    row.points += pointsPerWin
   } else if (result === 'draw') {
     row.drawn += 1
     row.points += 1

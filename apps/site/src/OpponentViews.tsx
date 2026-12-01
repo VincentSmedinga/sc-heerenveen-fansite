@@ -49,6 +49,7 @@ import {
   type ClubPlace,
   clubPlacesId,
   type ClubSummary,
+  goalDifference,
   hardestOf,
   hasTimeline,
   lastResultsOf,
@@ -59,6 +60,8 @@ import {
   meetingsOnPage,
   pointsOf,
   type PointsPlace,
+  pointsSortValues,
+  recordsCountTwoPointSeason,
   type StadiumView,
   startYearOf,
   timelineOf,
@@ -68,6 +71,8 @@ import {
   type Venue,
   venues,
 } from './opponents'
+import { countsTwoPointSeason, type PointsCount, stillThreePoints, threePoints } from './points'
+import { PointsLine } from './PointsLine'
 import { placeCell } from './SeasonBySeasonCard'
 import { SwitchLinks } from './SwitchLinks'
 import { VenueSwitch } from './VenueSwitch'
@@ -75,28 +80,37 @@ import { VenueSwitch } from './VenueSwitch'
 /**
  * What limits the data of the cards of the opponents, in one line at the end of the card: the
  * season from which we have data, so a visitor knows how far back the record goes, the
- * choice of competition when there is one, and what the matches have in common beyond that.
+ * choice of competition when there is one, how many clubs a list has, and what the matches
+ * have in common beyond that.
  */
 export function BasedOnSince({
   choice,
+  clubs,
   competitions,
   condition,
+  sentence,
   since,
 }: {
   choice: CompetitionChoice
+  /** How many clubs the card lists, said before the season. */
+  clubs?: number
   /** The competitions of the matches the card counts, which name the league. */
   competitions: readonly string[]
   /** What the matches have in common beyond the choice, such as "tegen clubs met …". */
   condition?: string
+  /** A whole sentence that follows the line, after a full stop. */
+  sentence?: string | undefined
   since: string
 }) {
   return (
     <DataLine
       limits={[
         choice === 'all' ? undefined : `alleen ${competitionWords(choice, competitions)}`,
+        clubs === undefined ? undefined : `${formatNumber(clubs)} ${clubs === 1 ? 'club' : 'clubs'}`,
         `sinds ${since}`,
         condition,
       ]}
+      missing={[sentence]}
     />
   )
 }
@@ -123,9 +137,6 @@ const clubLegend = tableLegend(
     column === tableColumns.points ? { ...column, note: '3 per winst, 1 per gelijkspel' } : column,
   ),
 )
-
-/** The goals for minus the goals against. */
-const goalDifference = (record: { goalsAgainst: number; goalsFor: number }) => record.goalsFor - record.goalsAgainst
 
 /**
  * The card of the page of a club with every match against it, in one list of `Match` lines,
@@ -232,8 +243,11 @@ export function ClubMeetingsCard({
  * with its sign, as "+18". They are icons, which fit a phone, and the legend under the table
  * explains them. The visitor can sort on every column, with JavaScript; the table of the
  * server is A to Z. The goal difference sorts on the number, so the club we did best against
- * is on top. There is no pagination: the list is one page. It is the main content of the page,
- * so it has the white surface.
+ * is on top. The points sort clubs with the same number in the order of the cards Het
+ * makkelijkst and Het moeilijkst (see `pointsSortValues`). The line under the table says how
+ * many clubs it has, and with a season that gave two points for a win among them that a win
+ * counts three there all the same. There is no pagination: the list is one page. It is the
+ * main content of the page, so it has the white surface.
  */
 export function ClubsCard({
   address,
@@ -251,6 +265,8 @@ export function ClubsCard({
   records: PublicClubRecord[]
   since: string
 }) {
+  const pointsOrder = pointsSortValues(records)
+
   return (
     <Card aria-labelledby="alle-tegenstanders">
       <Heading id="alle-tegenstanders" level={2}>
@@ -265,13 +281,14 @@ export function ClubsCard({
               caption={`De tegenstanders van sc Heerenveen, van A tot Z, met onze uitslagen tegen elk${choice === 'all' ? '' : ` in ${competitionWords(choice, competitions)}`}`}
               columns={clubColumns}
               legend={clubLegend}
-              rows={records.map((record) => ({
+              rows={records.map((record, index) => ({
                 cells: [
                   record.played,
                   record.won,
                   record.drawn,
                   record.lost,
-                  pointsOf(record),
+                  // Clubs with the same points sort in the order of the cards.
+                  { sortValue: pointsOrder[index] ?? 0, text: formatNumber(pointsOf(record)) },
                   { sortValue: goalDifference(record), text: signedNumber(goalDifference(record)) },
                 ],
                 display: (
@@ -291,7 +308,13 @@ export function ClubsCard({
               }))}
             />
           </DataTable.More>
-          <BasedOnSince choice={choice} competitions={competitions} since={since} />
+          <BasedOnSince
+            choice={choice}
+            clubs={records.length}
+            competitions={competitions}
+            sentence={recordsCountTwoPointSeason(records) ? stillThreePoints : undefined}
+            since={since}
+          />
         </>
       )}
     </Card>
@@ -512,13 +535,16 @@ export function ClubScoreCountsCard({ meetings }: { meetings: readonly Meeting[]
  * cup gives none) and the goal difference. Under it stand the biggest win and the biggest loss
  * against this club. It has the button for an image, with the name of the club in the heading,
  * so the image says who it is about. It is figures and records that belong to the main content,
- * so it has the soft surface, in the sidebar.
+ * so it has the soft surface, in the sidebar. The points count 3 for a win in every season;
+ * `points` says whether one of the meetings is of a season that gave two, and then a line under
+ * the table says so.
  */
 export function ClubSummaryCard({
   choice,
   competitions,
   name,
   now,
+  points = threePoints,
   since,
   source,
   summary,
@@ -528,6 +554,7 @@ export function ClubSummaryCard({
   competitions: readonly string[]
   name: string
   now: Date
+  points?: PointsCount
   since: string
   /** Where the matches of the summary come from, for the credit under the image. */
   source?: MatchSource | undefined
@@ -560,6 +587,7 @@ export function ClubSummaryCard({
           total={row('Totaal', summary.total)}
         />
       </DataTable.More>
+      {choice === 'league' && <PointsLine points={points} />}
       {lines.length > 0 && (
         <DescriptionList stacked>
           {lines.map(({ label, match }) => (
@@ -582,11 +610,13 @@ export function ClubSummaryCard({
  * club.
  * A season we didn't meet this club in the Eredivisie, a match still to come and a season we
  * have no matches of are an empty place. It counts the Eredivisie whatever the visitor chose,
- * and says so, and nothing else: the key and that line are all the text, because the page lists
- * every match under Wedstrijden. It is the same kind of figure as the card with the record, on
- * a surface of its own between the soft one above it and the warm one below it, and it has no
- * button for an image. A club we played fewer than `timelineMinimum` times in the Eredivisie
- * has no card, and no sentence that says why.
+ * and says so. A win counts 3 points in every season; when one of the meetings is of a season
+ * that gave two, a sentence after the key says so. The card has no other text than the key,
+ * that sentence and the line on the Eredivisie, because the page lists every match under
+ * Wedstrijden. It is the same kind of figure as the card with the record, on a surface of its
+ * own between the soft one above it and the warm one below it, and it has no button for an
+ * image. A club we played fewer than `timelineMinimum` times in the Eredivisie has no card,
+ * and no sentence that says why.
  */
 export function ClubTimelineCard({
   matches,
@@ -603,6 +633,10 @@ export function ClubTimelineCard({
     return null
   }
 
+  const early = countsTwoPointSeason(
+    meetingsOf(matches, 'league').filter((meeting) => startYearOf(meeting.season) >= firstYear),
+  )
+
   return (
     <Card aria-labelledby="resultaten-sinds">
       <Heading anchor id="resultaten-sinds" level={2}>
@@ -611,6 +645,7 @@ export function ClubTimelineCard({
       <FormTimeline
         firstYear={firstYear}
         results={timelineOf(matches, now, firstYear)}
+        {...(early ? { scope: stillThreePoints } : {})}
         title="Seizoen"
         window={timelineWindow}
       />
@@ -828,8 +863,9 @@ export function LastWinCard({
  * links keep the choice (`address` and `query`, as in `ClubsCard`). The table has the place,
  * the club as a link, the average with two decimals and the number of matches, and it cannot
  * be sorted: its order is the point. The caption says they are our points, so the card is not
- * read as the average of the opponent. The line under the table says which clubs count. With
- * fewer than five that count, the table has those; with none there is a sentence instead.
+ * read as the average of the opponent. The line under the table says which clubs count, and
+ * the sentence after it how many. With fewer than five that count, the table has those; with
+ * none there is a sentence instead.
  */
 export function RankingCard({
   address,
@@ -985,15 +1021,17 @@ function MeetingLine({ choice, match, now }: { choice: CompetitionChoice; match:
 
 /**
  * What a ranking card shows for one venue: a sentence when no club counts, else the table
- * with at most five places, the legend and the line "Gebaseerd op". The order
- * is the answer, and the caption says which way it runs, so the table does not sort. `low` is
- * the card Het moeilijkst, which runs from low to high; the caption names the venue and the
- * choice of competition.
+ * with at most five places, the legend and the line that says which clubs count and how many.
+ * The order is the answer, and the caption says which way it runs, so the table does not sort.
+ * `low` is the card Het moeilijkst, which runs from low to high; the caption names the venue
+ * and the choice of competition.
  */
 function RankingPanel({
   address,
   choice,
+  clubs,
   competitions,
+  includesTwoPointSeasons,
   low,
   places,
   query,
@@ -1002,8 +1040,12 @@ function RankingPanel({
 }: {
   address: string
   choice: CompetitionChoice
+  /** How many clubs have the minimum of matches, also those without a place in the table. */
+  clubs: number
   /** The competitions of the matches the places count, which name the league. */
   competitions: readonly string[]
+  /** Whether a counted match is of a season that gave two points for a win. */
+  includesTwoPointSeasons: boolean
   /** True for the card Het moeilijkst, which runs from low to high. */
   low: boolean
   places: PointsPlace[]
@@ -1035,10 +1077,12 @@ function RankingPanel({
         }))}
         sortable={false}
       />
+      <PointsLine points={{ includesTwoPointSeasons, perWin: 3 }} />
       <BasedOnSince
         choice={choice}
         competitions={competitions}
         condition={`tegen clubs met minstens ${topPointsMinimum[choice]} ${venueMatches[venue]}`}
+        sentence={`Daaraan ${clubs === 1 ? 'voldoet' : 'voldoen'} ${formatNumber(clubs)} ${clubs === 1 ? 'tegenstander' : 'tegenstanders'}.`}
         since={since}
       />
     </>
@@ -1047,14 +1091,28 @@ function RankingPanel({
 
 /** The panels of a ranking card, one for each venue, from the records of each. */
 function rankingPanels(
-  rank: (records: readonly PublicClubRecord[], choice: CompetitionChoice) => { places: PointsPlace[] },
+  rank: (
+    records: readonly PublicClubRecord[],
+    choice: CompetitionChoice,
+  ) => { clubs: number; includesTwoPointSeasons: boolean; places: PointsPlace[] },
   records: Record<Venue, PublicClubRecord[]>,
-  rest: Omit<Parameters<typeof RankingPanel>[0], 'places' | 'venue'>,
+  rest: Omit<Parameters<typeof RankingPanel>[0], 'clubs' | 'includesTwoPointSeasons' | 'places' | 'venue'>,
 ) {
   return Object.fromEntries(
-    venues.map((venue) => [
-      venue,
-      <RankingPanel {...rest} key={venue} places={rank(records[venue], rest.choice).places} venue={venue} />,
-    ]),
+    venues.map((venue) => {
+      const { clubs, includesTwoPointSeasons, places } = rank(records[venue], rest.choice)
+
+      return [
+        venue,
+        <RankingPanel
+          {...rest}
+          clubs={clubs}
+          includesTwoPointSeasons={includesTwoPointSeasons}
+          key={venue}
+          places={places}
+          venue={venue}
+        />,
+      ]
+    }),
   ) as Record<Venue, ReactNode>
 }

@@ -30,6 +30,7 @@ const record = (
 ): PublicClubRecord => ({
   country: null,
   drawn,
+  firstPlayedSeason: '2024/25',
   goalsAgainst,
   goalsFor,
   id: name.length,
@@ -65,7 +66,78 @@ describe('ClubsCard', () => {
     render(card('league', ['Eredivisie', 'Eerste divisie']))
 
     expect(document.querySelector('caption')?.textContent).toContain('met onze uitslagen tegen elk in de competitie')
-    expect(screen.getByText('Alleen de competitie, sinds 2022/23')).toBeTruthy()
+    expect(screen.getByText('Alleen de competitie, 3 clubs, sinds 2022/23')).toBeTruthy()
+  })
+
+  it('says how many clubs the table has, before the season, and in the singular for one', () => {
+    const { rerender } = render(card())
+
+    expect(screen.getByText('3 clubs, sinds 2022/23')).toBeTruthy()
+
+    rerender(
+      <ClubsCard
+        address="/tegenstanders"
+        choice="europe"
+        competitions={['Eredivisie']}
+        query=""
+        records={records.slice(0, 1)}
+        since="2022/23"
+      />,
+    )
+
+    expect(screen.getByText('Alleen Europa, 1 club, sinds 2022/23')).toBeTruthy()
+  })
+
+  it('has no line, and no number, without a club', () => {
+    render(
+      <ClubsCard
+        address="/tegenstanders"
+        choice="all"
+        competitions={['Eredivisie']}
+        query=""
+        records={[]}
+        since="2022/23"
+      />,
+    )
+
+    expect(screen.getByText('We hebben nog geen uitslagen. Kijk straks nog eens.')).toBeTruthy()
+    expect(screen.queryByText(/sinds/u)).toBeNull()
+  })
+
+  it('sorts clubs with the same points on the points lost, the goal difference, the goals for and the name', () => {
+    // From A to Z. All but Kampioen have 6 points. Each next club differs from the one above it
+    // in one step, and the steps after it say the opposite.
+    const level = [
+      record('Aal', 2, 0, 1, 4, 2),
+      record('Bij', 2, 0, 1, 4, 2),
+      record('Doelpunten', 2, 0, 1, 9, 7),
+      record('Kampioen', 3, 0, 0, 3, 0),
+      record('Saldo', 2, 0, 1, 7, 2),
+      record('Weinig', 2, 0, 0, 2, 1),
+    ]
+    const sorted = (
+      <ClubsCard
+        address="/tegenstanders"
+        choice="all"
+        competitions={['Eredivisie']}
+        query=""
+        records={level}
+        since="2022/23"
+      />
+    )
+    render(sorted)
+
+    expect(names()).toEqual(['Aal', 'Bij', 'Doelpunten', 'Kampioen', 'Saldo', 'Weinig'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'punten' }))
+
+    expect(names()).toEqual(['Kampioen', 'Weinig', 'Saldo', 'Doelpunten', 'Aal', 'Bij'])
+    // The cell has the points and nothing else.
+    expect(figures(5)).toEqual(['9', '6', '6', '6', '6', '6'])
+
+    fireEvent.click(screen.getByRole('button', { name: 'punten' }))
+
+    expect(names()).toEqual(['Aal', 'Bij', 'Doelpunten', 'Saldo', 'Weinig', 'Kampioen'])
   })
 
   it('shows the goal difference with its sign in the last column, and the points before it', () => {
@@ -85,6 +157,30 @@ describe('ClubsCard', () => {
     expect(container.querySelectorAll('tbody td.hf-more-column')).toHaveLength(records.length * 3)
     expect(container.querySelectorAll('.hf-table-legend-item.hf-more-column')).toHaveLength(3)
     expect(container.querySelectorAll('.hf-table-legend-item')).toHaveLength(6)
+  })
+
+  it('counts three for a win over seasons with two, and says so in the line under the list', () => {
+    const early = records.map((entry, index) => (index === 0 ? { ...entry, firstPlayedSeason: '1994/95' } : entry))
+    const { container } = render(
+      <ClubsCard
+        address="/tegenstanders"
+        choice="all"
+        competitions={['Eredivisie']}
+        query=""
+        records={early}
+        since="1990/91"
+      />,
+    )
+
+    expect(figures(5)).toEqual(['14', '4', '15'])
+    expect(container.textContent).toContain('3 clubs, sinds 1990/91. Winst telt hier 3 punten, ook tot en met 1994/95.')
+  })
+
+  it('says nothing about it when every season of the list gave three', () => {
+    const { container } = render(card())
+
+    expect(container.querySelector('.hf-table-legend')?.textContent).toContain('punten (3 per winst, 1 per gelijkspel)')
+    expect(container.textContent).not.toContain('1994/95')
   })
 
   it('shows the flag of the country before the name, as decoration in a link named by the club', () => {
@@ -153,6 +249,9 @@ const venueRecords = {
   away: ladder((index) => index).slice(0, 4),
   home: ladder((index) => 10 - index),
 }
+
+/** The line under a ranking card for Alle: eleven clubs meet the minimum, five have a place. */
+const everyVenue = 'Sinds 2022/23, tegen clubs met minstens 5 gespeelde wedstrijden. Daaraan voldoen 11 tegenstanders.'
 
 /** The names in the rows of a table, in order. */
 const namesIn = (table: Element | null) => [...(table?.querySelectorAll('tbody th') ?? [])].map((th) => th.textContent)
@@ -224,6 +323,17 @@ describe.each([
     expect(document.querySelector('details, [aria-live]')).toBeNull()
   })
 
+  it('says that it counts three for a win when a counted club goes back to a season with two', () => {
+    const early = venueRecords.all.map((entry) => ({ ...entry, firstPlayedSeason: '1990/91' }))
+
+    render(make({ records: { ...venueRecords, all: early } }))
+
+    expect(document.body.textContent).toContain('Punten: 3 voor winst en 1 voor gelijk, ook tot en met 1994/95.')
+    // The venue Thuis has clubs of later seasons only.
+    chooseVenue('Thuis')
+    expect(document.body.textContent).not.toContain('1994/95')
+  })
+
   it('cannot be sorted, and has real column headers and a link named by the club', () => {
     render(make({}))
 
@@ -260,12 +370,16 @@ describe.each([
     expect(screen.getByRole('button', { name: 'Thuis' }).getAttribute('aria-pressed')).toBe('true')
     expect(namesIn(tables()[0] ?? null)[0]).toBe(homeFirst)
     expect(tables()[0]?.querySelector('caption')?.textContent).toBe(`De eerste 5 clubs ${caption}, thuis`)
-    expect(screen.getByText('Sinds 2022/23, tegen clubs met minstens 5 gespeelde thuiswedstrijden')).toBeTruthy()
+    expect(
+      screen.getByText(
+        'Sinds 2022/23, tegen clubs met minstens 5 gespeelde thuiswedstrijden. Daaraan voldoen 11 tegenstanders.',
+      ),
+    ).toBeTruthy()
 
     chooseVenue('Alle')
 
     expect(namesIn(tables()[0] ?? null)).toEqual(places)
-    expect(screen.getByText('Sinds 2022/23, tegen clubs met minstens 5 gespeelde wedstrijden')).toBeTruthy()
+    expect(screen.getByText(everyVenue)).toBeTruthy()
   })
 
   it('has a line for a screen reader that is empty at first and says which choice was made', () => {
@@ -288,6 +402,7 @@ describe.each([
 
     expect(namesIn(tables()[0] ?? null)).toHaveLength(4)
     expect(tables()[0]?.querySelector('caption')?.textContent).toBe(`De eerste 4 clubs ${caption}, uit`)
+    expect(screen.getByText(/ gespeelde uitwedstrijden\. Daaraan voldoen 4 tegenstanders\.$/u)).toBeTruthy()
   })
 
   it('names one club in the singular', () => {
@@ -319,7 +434,7 @@ describe.each([
     render(make({}))
 
     expect(legendsOf(document.body.innerHTML)).toEqual(['punten per wedstrijd, gespeeld'])
-    expect(screen.getByText('Sinds 2022/23, tegen clubs met minstens 5 gespeelde wedstrijden')).toBeTruthy()
+    expect(screen.getByText(everyVenue)).toBeTruthy()
   })
 
   it('shows Alle and no buttons without JavaScript, since the buttons would do nothing', () => {
@@ -368,7 +483,11 @@ describe.each([
       chooseVenue(venue)
 
       expect(namesIn(tables()[0] ?? null)).toEqual(['Genoeg'])
-      expect(screen.getByText(new RegExp(`tegen clubs met minstens ${minimum} ${matches}$`, 'u'))).toBeTruthy()
+      expect(
+        screen.getByText(
+          new RegExp(`tegen clubs met minstens ${minimum} ${matches}\\. Daaraan voldoet 1 tegenstander\\.$`, 'u'),
+        ),
+      ).toBeTruthy()
     })
 
     it.each([
@@ -380,6 +499,7 @@ describe.each([
       chooseVenue(venue)
 
       expect(screen.getByText(`Nog geen club met minstens ${minimum} ${matches}.`)).toBeTruthy()
+      expect(screen.queryByText(/Daaraan/u)).toBeNull()
       expect(tables()).toEqual([])
     })
   })

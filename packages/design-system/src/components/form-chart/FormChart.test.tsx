@@ -47,6 +47,40 @@ describe('FormChart', () => {
     expect(container.querySelectorAll('.hf-bar-chart-stub')).toHaveLength(1)
   })
 
+  it('makes a win 2 high on a scale to 2 when a win gives two points', () => {
+    const { container } = render(<FormChart pointsPerWin={2} results={['W', 'G', 'V']} />)
+    const shares = [...container.querySelectorAll<HTMLElement>('.hf-bar-chart-bar')].map((bar) =>
+      Number(bar.style.getPropertyValue('--hf-bar-chart-share')),
+    )
+
+    expect(shares).toEqual([100, 50, 0])
+    expect([...container.querySelectorAll('.hf-bar-chart-scale-number')].map((tick) => tick.textContent)).toEqual([
+      '0',
+      '1',
+      '2',
+    ])
+    expect(textOf(container).join(' ')).toContain('W winst (2 punten), G gelijk (1), V verlies (0).')
+  })
+
+  it('has a scale to 3 when a win gives three points, which is the default', () => {
+    const { container } = render(<FormChart results={['W']} />)
+
+    expect([...container.querySelectorAll('.hf-bar-chart-scale-number')].map((tick) => tick.textContent)).toEqual([
+      '0',
+      '1',
+      '3',
+    ])
+  })
+
+  it('draws the line through the points of two for a win, and says that average', () => {
+    const { container } = render(<FormChart pointsPerWin={2} results={['W', 'W', 'G', 'V', 'G']} />)
+
+    expect(averagesOf(['W', 'W', 'G', 'V', 'G'], 5, 2)).toEqual([2, 2, 5 / 3, 5 / 4, 6 / 5])
+    // The first average, 2, is the top of the scale.
+    expect(container.querySelector('.hf-bar-chart-trend-line')?.getAttribute('d')?.startsWith('M0.5 0')).toBe(true)
+    expect(textOf(container).join(' ')).toContain('over 5 wedstrijden: nu 1,2.')
+  })
+
   it('draws the line from the first match, over the last five once there are five', () => {
     const { container } = render(<FormChart results={['W', 'W', 'G', 'V', 'W', 'G']} />)
 

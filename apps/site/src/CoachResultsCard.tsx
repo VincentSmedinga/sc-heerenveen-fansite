@@ -5,6 +5,7 @@ import { type CompetitionChoice, competitionWords } from './competition'
 import { coachResultsCard } from './matchShortcuts'
 import { BasedOnSince } from './OpponentViews'
 import { splitPersonName } from './player-name'
+import { PointsLine } from './PointsLine'
 import { figureCell } from './table-values'
 
 /** The columns of the figures, in order, with the points per match as the key figure. */
@@ -35,7 +36,8 @@ const periodLineOf = ({ interim, period }: CoachResult) => (interim ? `interim \
  * name (`PlayerName`, the surname in the stronger weight) and his period is on a line of its
  * own under it (see `periodLineOf`). The card follows the switch between all the matches and
  * the league (see `coachResultsOf`) and, as a long table, has no button for an image. `since`
- * is the season from which we have matches.
+ * is the season from which we have matches. A win counts 3 points in every season; when a
+ * counted match is of a season that gave two, a line under the table says so.
  * Without a coach with a match there is no card.
  */
 export function CoachResultsCard({
@@ -85,6 +87,10 @@ export function CoachResultsCard({
           }))}
         />
       </DataTable.More>
+      {/* Three points for a win in every season; the line says so when one gave two. */}
+      <PointsLine
+        points={{ includesTwoPointSeasons: results.some((result) => result.includesTwoPointSeasons), perWin: 3 }}
+      />
       <BasedOnSince choice={choice} competitions={competitions} since={since} />
     </Card>
   )

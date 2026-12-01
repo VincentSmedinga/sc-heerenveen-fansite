@@ -9,6 +9,7 @@ import type { HomeAwayTally } from './matches'
 
 import { type CompetitionChoice, leagueWords } from './competition'
 import { ourClub } from './match-page'
+import { type PointsCount, pointsNote, pointsOfSeason, pointsRule, threePoints } from './points'
 
 /**
  * What the matches of the choice are called under the figures: "in de Eredivisie". The league
@@ -222,15 +223,16 @@ export function historyKeyFigures(
 /**
  * The key figures of the theme page Resultaten: the matches played, how many we won, drew and
  * lost, the points per match and the goal difference, all of the matches of the choice. The
- * points per match are 3 for a win and 1 for a draw in every match counted, also in the cup, as
- * the card Resultaten per hoofdtrainer counts them. `since` is the first season, for the page
- * with all seasons. Without a played match there is nothing to count, and there are no figures.
+ * points per match are those of `total`, which `points` names: two for a win and 1 for a draw
+ * on the page of a season until 1994/95, and 3 and 1 everywhere else, in every match counted,
+ * also in the cup. `since` is the first season, for the page with all seasons. Without a played
+ * match there is nothing to count, and there are no figures.
  */
 export function resultsKeyFigures(
   total: HomeAwayTally,
   choice: CompetitionChoice,
   competitions: Iterable<string>,
-  since?: string,
+  { points = threePoints, since }: { points?: PointsCount; since?: string } = {},
 ): KeyFigure[] {
   if (total.pointsPerMatch === undefined) {
     return []
@@ -252,7 +254,7 @@ export function resultsKeyFigures(
     {
       figure: formatNumber(total.pointsPerMatch, 2),
       label: 'punten per wedstrijd',
-      note: `3 voor winst en 1 voor gelijk, ${scope}`,
+      note: `${pointsRule(points)}, ${scope}`,
     },
     {
       figure: signedNumber(total.goalsFor - total.goalsAgainst),
@@ -268,8 +270,9 @@ export function resultsKeyFigures(
  * matches name the league. The four come from our row of the table (`standings`), which counts
  * every match of the league, also one we have no result of, and has the points as they were
  * given: 2 for a win until 1995, less any points taken off. Without a row of ours with a match,
- * they are counted from the results (`total`, of the league `league`), with 3 points for a win,
- * and there is no place. Without both there are no figures.
+ * they are counted from the results (`total`, of the league `league`), with the points for a
+ * win that the season gave, and there is no place. Under the points of a season until 1994/95
+ * stands how they count. Without both there are no figures.
  */
 export function seasonKeyFigures(
   standings: readonly PublicStandingsRow[],
@@ -286,8 +289,11 @@ export function seasonKeyFigures(
   const name = ours?.competition ?? league
   const scope = `in de ${name}`
   const { drawn, lost, played, won } = ours ?? total
-  const points = ours?.points ?? total.won * 3 + total.drawn
+  const count = pointsOfSeason(season)
+  const points = ours?.points ?? total.won * count.perWin + total.drawn
   const deducted = ours?.pointsDeducted ?? 0
+  const rule = pointsNote(count)
+  const pointsScope = rule === undefined ? scope : `${rule}, ${scope}`
 
   return [
     ...(ours === undefined
@@ -307,7 +313,9 @@ export function seasonKeyFigures(
       figure: formatNumber(points),
       label: points === 1 ? 'punt' : 'punten',
       note:
-        deducted === 0 ? scope : `${scope}, na ${formatNumber(deducted)} ${deducted === 1 ? 'punt' : 'punten'} aftrek`,
+        deducted === 0
+          ? pointsScope
+          : `${pointsScope}, na ${formatNumber(deducted)} ${deducted === 1 ? 'punt' : 'punten'} aftrek`,
     },
   ]
 }

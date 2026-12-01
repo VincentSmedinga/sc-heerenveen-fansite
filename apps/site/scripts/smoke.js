@@ -1900,7 +1900,10 @@ await withEmptyDatabase((database) =>
     assert.match(opponentsHtml, /<span class="hf-visually-hidden">punten<\/span>/)
     assert.match(opponentsHtml, /<span class="hf-visually-hidden">doelsaldo<\/span>/)
     assert.match(opponentsHtml, /punten(?:<!-- -->)? \(3 per winst, 1 per gelijkspel\).*?doelsaldo/)
-    assert.match(opponentsHtml, /Sinds \d{4}\/\d{2}/)
+    // The line under the list says how many clubs it has, and since when. The made-up matches
+    // go back to 1992/93, a season with two points for a win, and the line says that the list
+    // counts three all the same.
+    assert.match(opponentsHtml, /\d+ clubs, sinds \d{4}\/\d{2}\. Winst telt hier 3 punten, ook tot en met 1994\/95\./)
     // The sidebar has the cards Het makkelijkst and Het moeilijkst: a table with the first five
     // places for the clubs with five played matches, or the sentence when no club counts.
     assert.match(opponentsHtml, /<h2[^>]*id="het-makkelijkst">Het makkelijkst<\/h2>/)
@@ -1908,7 +1911,7 @@ await withEmptyDatabase((database) =>
     assert.match(opponentsHtml, /Gemiddeld aantal punten per wedstrijd/)
     assert.match(
       opponentsHtml,
-      /tegen clubs met minstens 5 gespeelde wedstrijden|Nog geen club met minstens 5 gespeelde wedstrijden\./,
+      /tegen clubs met minstens 5 gespeelde wedstrijden\. Daaraan (voldoet 1 tegenstander|voldoen \d+ tegenstanders)\.|Nog geen club met minstens 5 gespeelde wedstrijden\./,
     )
     // Without JavaScript the choice Alle, Thuis and Uit has no buttons that would do nothing,
     // and nor has the table of a card: it has its five places and no button.

@@ -17,6 +17,7 @@ import OpponentsPage, { generateMetadata } from './page'
 const tenRecords = Array.from({ length: 10 }, (_, index) => ({
   country: null,
   drawn: 0,
+  firstPlayedSeason: '2024/25',
   goalsAgainst: 0,
   goalsFor: 0,
   id: 100 + index,
@@ -238,7 +239,7 @@ describe('the page /tegenstanders', () => {
       '/tegenstanders/fc-voorbeeld?competitie=eredivisie',
       '/tegenstanders/testclub?competitie=eredivisie',
     ])
-    expect(html).toContain('Alleen de Eredivisie, sinds 2022/23')
+    expect(html).toContain('>Alleen de Eredivisie, 2 clubs, sinds 2022/23</p>')
     expect(html).toMatch(/<a aria-current="page"[^>]*><span[^>]*>Competitie</)
   })
 
@@ -325,7 +326,9 @@ describe('the page /tegenstanders', () => {
       ['5', 'Club 9', '/tegenstanders/club-9', '1,80', '5'],
     ])
     expect(sidebarOf(html)).toContain('Gemiddeld aantal punten per wedstrijd')
-    expect(sidebarOf(html)).toContain('Sinds 2022/23, tegen clubs met minstens 5 gespeelde wedstrijden')
+    expect(sidebarOf(html)).toContain(
+      'Sinds 2022/23, tegen clubs met minstens 5 gespeelde wedstrijden. Daaraan voldoen 11 tegenstanders.',
+    )
     expect(sidebarOf(html)).toContain(
       '<caption class="hf-visually-hidden">De eerste 5 clubs waartegen sc Heerenveen gemiddeld de meeste punten per wedstrijd haalt, van hoog naar laag</caption>',
     )
