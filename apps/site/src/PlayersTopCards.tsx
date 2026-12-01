@@ -39,13 +39,13 @@ export function CleanSheetsShortCard({
   href,
   matches,
   now,
-  when,
+  over,
 }: {
   href: string
   matches: PublicMatch[]
   now: Date
-  /** "dit seizoen" or "in 2025/26": how the line says which season has no clean sheet yet. */
-  when: string
+  /** The season when it is over, such as "2025/26"; the current one has none. */
+  over?: string | undefined
 }) {
   const { matches: sheets, played } = cleanSheetsOf(matches, 'all')
 
@@ -53,7 +53,7 @@ export function CleanSheetsShortCard({
     return null
   }
 
-  const { count, rest } = cleanSheetsSentence({ last: sheets[0], played, sheets: sheets.length }, now, when)
+  const { count, rest } = cleanSheetsSentence({ last: sheets[0], played, sheets: sheets.length }, now, over)
 
   return (
     <Card aria-labelledby="kort-de-nul-gehouden" surface="soft">

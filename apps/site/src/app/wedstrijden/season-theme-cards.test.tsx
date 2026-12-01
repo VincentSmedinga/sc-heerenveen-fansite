@@ -346,6 +346,17 @@ describe('the cards of the theme pages of a season', () => {
       expect(sheets).not.toContain('<ul')
     })
 
+    it('says without "nog" that a season that is over had no clean sheet', () => {
+      const conceded = matchData.matches.filter((match) => match.goalsAgainst !== 0)
+      const sheets = section(
+        cardAlone(<CleanSheetsCard competition="all" matches={conceded} now={now} season="1991/92" />),
+        'de-nul-gehouden',
+      )
+
+      expect(sheets).toContain('In 1991/92 hebben we de nul niet gehouden.')
+      expect(sheets).not.toMatch(/nog/i)
+    })
+
     it('is gone, with no card, when the database can not be read', async () => {
       vi.spyOn(console, 'error').mockImplementation(() => undefined)
       vi.mocked(getMatchData).mockRejectedValue(new Error('down'))
@@ -1696,6 +1707,14 @@ describe('the card Toeschouwers', () => {
     expect(of(home(1, 0), home(2, null))).toContain(
       'Alle thuiswedstrijden waarvan we het aantal kennen, waren zonder publiek.',
     )
+
+    const over = section(
+      cardAlone(<AttendanceCard competition="all" matches={[home(1, null)]} season="1991/92" />),
+      'toeschouwers',
+    )
+
+    expect(over).toContain('Van 1991/92 hebben we geen toeschouwersaantallen.')
+    expect(over).not.toMatch(/nog/i)
 
     const none = of(home(1, 5000, { home: false }))
 

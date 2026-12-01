@@ -607,7 +607,7 @@ describe('the page that merges two persons', () => {
     expect(html).toContain('<th scope="col">Blijft: Luca Oyen</th>')
     expect(html).toContain('<th scope="col">Verdwijnt: Pelle van Amersfoort</th>')
     expect(html).toMatch(/<th scope="row">Wikipedia-pagina<\/th><td[^>]*>Luca Oyen<\/td><td[^>]*>geen<\/td>/u)
-    expect(html).toMatch(/<th scope="row">Seizoenen<\/th><td[^>]*>2019\/20<\/td><td[^>]*>2019\/20<\/td>/u)
+    expect(text(html)).toContain('Seizoenen2019/202019/20')
     expect(text(html)).toContain(
       'Naam: Pelle van Amersfoort blijft, want de redactie stelde die in bij Pelle van Amersfoort. Luca Oyen verdwijnt.',
     )

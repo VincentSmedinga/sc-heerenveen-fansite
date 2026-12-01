@@ -19,19 +19,27 @@ export const isCrowded = (row: Pick<TopScorersTableRow, 'players'>) => row.playe
 export const crowdedLabel = (row: Pick<TopScorersTableRow, 'players'>) => `${row.players.length} spelers`
 
 /**
+ * What both cards De nul gehouden say of a season without a clean sheet. A season that is over
+ * (`over`, such as "1991/92") gets none any more; the current one does not have one yet.
+ */
+export const noCleanSheetSentence = (over?: string) =>
+  over === undefined ? 'Nog niet de nul gehouden dit seizoen.' : `In ${over} hebben we de nul niet gehouden.`
+
+/**
  * The sentence of the card De nul gehouden, in two parts so the page can bold the number:
  * `count` ("3 keer") and what follows it, "de nul gehouden in 39 wedstrijden. De laatste keer:
  * 2–0 thuis tegen NEC, zo 18 okt." The last time is the score, the side, the opponent and the
- * day. Without a clean sheet there is no `count` and the sentence says so (`when` is "dit
- * seizoen" or "in 2025/26"). `last` is the newest clean sheet, a played match with both scores.
+ * day. Without a clean sheet there is no `count` and the sentence says so (see
+ * `noCleanSheetSentence`; `over` is the season when it is over). `last` is the newest clean
+ * sheet, a played match with both scores.
  */
 export function cleanSheetsSentence(
   { last, played, sheets }: { last: PublicMatch | undefined; played: number; sheets: number },
   now: Date,
-  when: string,
+  over?: string,
 ): { count?: string; rest: string } {
   if (sheets === 0 || last === undefined) {
-    return { rest: `Nog niet de nul gehouden ${when}.` }
+    return { rest: noCleanSheetSentence(over) }
   }
 
   const { time } = matchMoment(last, now)

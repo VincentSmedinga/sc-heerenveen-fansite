@@ -89,6 +89,7 @@ import {
 import { MatchSearchLink, rowLinkText } from './MatchSearchLink'
 import { coachesCardOf, scoreCountsCard } from './matchShortcuts'
 import { splitPersonName } from './player-name'
+import { noCleanSheetSentence } from './players-top'
 import { goalsPath } from './season-page'
 import { isEnglishPage, squadPageName } from './season-squad'
 import { figureCell } from './table-values'
@@ -248,7 +249,9 @@ export function CleanSheetsCard({
       {played === 0 ? (
         <Text>We hebben nog geen gespeelde wedstrijden van dit seizoen.</Text>
       ) : sheets.length === 0 ? (
-        <Text>{`Nog niet de nul gehouden ${since === undefined ? 'dit seizoen' : whenOf(season, since)}.`}</Text>
+        <Text>
+          {since === undefined ? noCleanSheetSentence(season) : `Nog niet de nul gehouden ${whenOf(season, since)}.`}
+        </Text>
       ) : since !== undefined ? (
         <>
           {/* A few of some hundreds of matches say little: the search shows them all. */}
@@ -616,7 +619,9 @@ export function AttendanceCard({
       <Text>
         {withNumbers
           ? 'Alle thuiswedstrijden waarvan we het aantal kennen, waren zonder publiek.'
-          : 'We hebben van dit seizoen nog geen toeschouwersaantallen.'}
+          : season === undefined
+            ? 'We hebben van dit seizoen nog geen toeschouwersaantallen.'
+            : `Van ${season} hebben we geen toeschouwersaantallen.`}
       </Text>,
     )
   }

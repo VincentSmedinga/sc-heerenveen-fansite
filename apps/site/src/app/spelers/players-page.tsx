@@ -123,7 +123,7 @@ export async function PlayersPage({ season }: { season: string }) {
           href={`${seasonAddress(goalsPath, season, current)}#de-nul-gehouden`}
           matches={data.matches}
           now={new Date()}
-          when={season === current ? 'dit seizoen' : `in ${season}`}
+          over={season === current ? undefined : season}
         />
         {(data.matches.length > 0 || data.standings.length > 0 || squad.pages.length > 0) && (
           <SourceCredit

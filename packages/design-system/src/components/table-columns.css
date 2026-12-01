@@ -23,6 +23,14 @@
     margin-inline-end: 0;
   }
 
+  /*
+   * The full stop for a legend whose last items are behind the button "Toon meer": it shows
+   * only while they are hidden (see data-table.css).
+   */
+  .hf-table-legend-stop-closed {
+    display: none;
+  }
+
   /* A footnote of a table, on a line of its own right under the legend. */
   .hf-table-footnote {
     display: block;

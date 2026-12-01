@@ -76,9 +76,15 @@ export const tableColumns = {
  * The legend under a table: the icon and the word of each column, in the order of the columns,
  * with room between the items and no commas. A column can have a `note` in brackets, such as
  * `doelpunten (voor–tegen)`. It is something a page can show, in a `Text` or a paragraph, and
- * more text can follow it.
+ * more text can follow it. When a sentence follows, ask for the `fullStop` here instead of
+ * writing it after the legend: it is part of the last item, so it never stands alone at the
+ * start of a line. While the last items are behind the button of `MoreColumns`, it stands
+ * after the last item that shows.
  */
-export const tableLegend = (columns: readonly TableColumn[], className?: string) => {
+export const tableLegend = (
+  columns: readonly TableColumn[],
+  { className, fullStop = false }: { className?: string; fullStop?: boolean } = {},
+) => {
   // `goals` and `goalsFor` both say `doelpunten`, which is fine alone and beside `conceded`. In
   // one table they need other words (`doelpunten`, `doelpunten voor`, `doelpunten tegen`), and
   // nobody has asked for that table, so it is refused until someone does.
@@ -86,12 +92,20 @@ export const tableLegend = (columns: readonly TableColumn[], className?: string)
     throw new Error('goals and goalsFor say the same word and cannot share a table without new words')
   }
 
+  const last = columns.length - 1
+  // The last item that is not behind the button, which ends the legend while the others are.
+  const lastShown = columns.findLastIndex((column) => column.more !== true)
+
   return (
     <span className={classNames('hf-table-legend', className)}>
-      {columns.map(({ icon, more, name, note }) => (
+      {columns.map(({ icon, more, name, note }, index) => (
         <span className={classNames('hf-table-legend-item', more === true && 'hf-more-column')} key={name}>
           <MatchIcon name={icon} /> {name}
           {note === undefined ? '' : ` (${note})`}
+          {fullStop && index === last ? <span className="hf-table-legend-stop">.</span> : null}
+          {fullStop && index === lastShown && index !== last ? (
+            <span className="hf-table-legend-stop-closed">.</span>
+          ) : null}
         </span>
       ))}
     </span>

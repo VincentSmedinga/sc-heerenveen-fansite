@@ -6191,6 +6191,7 @@
 - **Alternatieven:** de kaart houden en er cijfers in zetten (vier onderwerpen worden één lange kaart); een lijst van wedstrijden bij De nul gehouden (die staat op de pagina Cijfers van de wedstrijden, waar de link heen gaat).
 - **Later:** sinds 25 november 2026 staat de kaart Uitblinker bovenaan de zijkolom, is "De selectie in het kort" naar de brede kolom verhuisd en komt De nul gehouden na Minuten (zie _Spelers toont de Uitblinker van het seizoen bovenaan de zijkolom, en "In het kort" boven de selectie_, #1647).
 - **Later:** zie _Elk aantal vanaf 1.000 krijgt een punt_ (30 november 2026) in `redactie.md`: de zin schrijft nu "1.170".
+- **Later:** sinds 1 december 2026 geldt de zin met "Nog niet" alleen voor het lopende seizoen (#1821); zie _Een afgelopen seizoen zegt niet "nog"_.
 
 ## De kwaliteit van wedstrijden staat onder Wedstrijden, en elk onderwerp krijgt zijn eigen kwaliteitslijst
 
@@ -9205,3 +9206,14 @@
   Op de kopie van acceptatie van 25 november 2026 kennen we van 2020/21 alle 20 thuiswedstrijden: 17 zonder publiek en 3 met, gemiddeld 4.167.
 - **Nadeel:** het punt van 2020/21 rust op 3 wedstrijden.
 - **Alternatieven:** de lege wedstrijden meetellen in het gemiddelde (2020/21 wordt dan 625, anders dan op de pagina van het seizoen); geen punt voor zo'n seizoen, met een eigen zin.
+
+## Een afgelopen seizoen zegt niet "nog"
+
+- **Datum:** 1 december 2026
+- **Besluit:** bij een seizoen dat voorbij is zeggen twee kaarten wat er niet is, zonder "nog" (#1821).
+  - De nul gehouden, de grote kaart op Doelpunten en de kleine op Spelers: "In 1991/92 hebben we de nul niet gehouden."
+  - Toeschouwers op Rondom: "Van 1991/92 hebben we geen toeschouwersaantallen."
+  - Bij het lopende seizoen blijven de zinnen met "nog".
+    Bij alle seizoenen ook, want het lopende telt daar mee.
+- **Waarom:** "nog" en "dit seizoen" zeggen dat er iets kan bijkomen, en bij een afgelopen seizoen is dat niet zo.
+- **Alternatieven:** één zin zonder "nog" voor elk seizoen (bij het lopende seizoen is "nog" juist).
