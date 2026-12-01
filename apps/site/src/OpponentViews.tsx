@@ -610,12 +610,13 @@ export function ClubSummaryCard({
  * club.
  * A season we didn't meet this club in the Eredivisie, a match still to come and a season we
  * have no matches of are an empty place. It counts the Eredivisie whatever the visitor chose,
- * and says so, and nothing else: the key and that line are all the text, because the page lists
- * every match under Wedstrijden. It is the same kind of figure as the card with the record, on
- * a surface of its own between the soft one above it and the warm one below it, and it has no
- * button for an image. A club we played fewer than `timelineMinimum` times in the Eredivisie
- * has no card, and no sentence that says why. A win counts 3 points in every season; when one
- * of the meetings is of a season that gave two, a sentence after the key says so.
+ * and says so. A win counts 3 points in every season; when one of the meetings is of a season
+ * that gave two, a sentence after the key says so. The card has no other text than the key,
+ * that sentence and the line on the Eredivisie, because the page lists every match under
+ * Wedstrijden. It is the same kind of figure as the card with the record, on a surface of its
+ * own between the soft one above it and the warm one below it, and it has no button for an
+ * image. A club we played fewer than `timelineMinimum` times in the Eredivisie has no card,
+ * and no sentence that says why.
  */
 export function ClubTimelineCard({
   matches,

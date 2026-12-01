@@ -2544,6 +2544,8 @@
   Een kaart met alleen de grafiek, de sleutel en de competitie is rustig; de lijst Wedstrijden op dezelfde pagina heeft elke wedstrijd met zijn uitslag.
 - **Nadeel:** een schermlezer hoort de grafiek niet (die is verborgen) en krijgt alleen de sleutel en de competitie; de uitslagen staan in de lijst Wedstrijden.
 - **Alternatieven:** de as laten beginnen in 1990 (twintig jaar leeg tot #414, en de zin moest uitleggen waarom); de as laten beginnen bij de eerste wedstrijd van deze club (elke club heeft een andere as); zinnen over de lijn en de aantallen onder de grafiek (de projecteigenaar wil ze niet).
+- **Later:** zie _Een kaart over één seizoen telt de punten zoals dat seizoen ze telde_ (1 december 2026, #1833).
+  Telt de grafiek een seizoen tot en met 1994/95, dan staat in de alinea achter de sleutel ook "Winst telt hier 3 punten, ook tot en met 1994/95."
 
 ## De schakelaars wisselen met JavaScript in de pagina, en de links blijven de terugval
 
@@ -5951,6 +5953,10 @@
   Het gevolg: een scheidsrechter met één winst staat bovenaan, en de kolom met de wedstrijden laat dat zien.
 - **Alternatieven:** een minimum aantal wedstrijden, wat in één seizoen bijna alle scheidsrechters wegzet; blijven rangschikken op wedstrijden; de punten niet tonen, wat de volgorde onverklaarbaar maakt.
 - **Later:** zie _Een scheidsrechter telt bij alle seizoenen mee vanaf 5 wedstrijden_ (30 november 2026): bij alle seizoenen is er nu een minimum, en de regel onder de tabel noemt het.
+- **Later:** zie _Een kaart over één seizoen telt de punten zoals dat seizoen ze telde_ (1 december 2026, #1833).
+  Op de pagina van een seizoen tot en met 1994/95 telt een winst 2 punten.
+  Bij alle seizoenen blijft het 3, ook voor zo'n seizoen.
+  In beide gevallen zegt een regel onder de tabel dat.
 
 ## Spelers · Cijfers heeft de kaarten Doelpunten per linie en Doelpunten per land
 
