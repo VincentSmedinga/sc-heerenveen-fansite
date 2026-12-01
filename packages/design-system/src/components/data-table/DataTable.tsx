@@ -104,8 +104,10 @@ type DataTableBaseProps = Omit<ComponentPropsWithoutRef<'table'>, 'children'> & 
  * headers with `scope`, and the numbers aligned to the end with tabular figures. It is a list
  * of things that each have a few numbers, such as the days of a month, not a table with merged
  * cells or cells with more than text. A row can have a link in its header (`href`). A long row
- * header, such as a path, wraps instead of making the table wider than the space. In a
- * `DataTable.More` with all its columns it breaks only between words, and the table scrolls.
+ * header, such as a path, wraps instead of making the table wider than the space. A name
+ * breaks only between words or at a hyphen, and the table scrolls when it does not fit. A name
+ * is a row header with a link or with the name of a player or a country, and every row header
+ * of a table in `DataTable.More` with all its columns.
  * A season such as `2025/26` never breaks: the table keeps it whole wherever it is text (see
  * `wholeSeasons`). base/table.css gives it its look.
  *

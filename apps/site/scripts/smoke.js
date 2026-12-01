@@ -1839,7 +1839,7 @@ await withEmptyDatabase((database) =>
       allHtml,
       /aria-label="De topscorers van alle seizoenen"><section class="hf-card hf-card-shareable" aria-labelledby="topscorers-sinds-1990-91">/,
     )
-    assert.match(allHtml, /<th scope="col">Jaren<\/th>/)
+    assert.match(allHtml, /<th class="hf-top-scorers-years-column" scope="col">Jaren<\/th>/)
     assert.doesNotMatch(allHtml, /id="hattricks"/)
     // The card Clubtopscorer per seizoen follows the topscorers in the main column (#1220).
     assert.match(allHtml, /aria-labelledby="clubtopscorer-per-seizoen"/)
