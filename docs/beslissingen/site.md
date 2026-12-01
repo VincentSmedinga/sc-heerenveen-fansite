@@ -9068,6 +9068,16 @@
   - **Tekst op 200%:** de pagina Toegankelijkheid noemt in plaats van Cijfers de themapagina's die dan nog zijwaarts schuiven: Rondom, Historie en Beker en Europa.
     Gemeten op 360 pixels breed met letters van 32 pixels, op de kopie van acceptatie van 25 november 2026.
     Het onderdeel `CardGroup` blijft in het designsysteem, ook al gebruikt geen pagina het nu.
+- **Keuzes bij het bouwen** (1 december 2026, de regel en de kaarten met een link, #1818):
+  - **De regel volgt wat de pagina telt:** heeft het seizoen geen wedstrijd van de gekozen competitie, dan tellen de regel en zijn link alles, zoals de pagina zelf.
+  - **Liever geen regel dan een halve:** als de wedstrijden van alle seizoenen niet te lezen zijn, of geen aantal toeschouwers hebben op Rondom, blijft de regel weg.
+  - **Kaartvlakken:** de kaarten met een link zijn zacht, zoals de zijkolom waar ze staan.
+    Op Historie is "Records" wit, zoals de kolom daar.
+  - **Meer van …:** een beschrijvingslijst met de link als term en het feit eronder, met een lijn ertussen.
+    De namen van de links zijn de namen in de balk, en ze gaan naar dezelfde pagina als de balk.
+    Zonder zege noemt het feit van Resultaten geen grootste zege.
+    Onder de lijst staat "Alle wedstrijden van het seizoen", zoals bij Reeksen, omdat de kaarten in de brede kolom alleen de competitie tellen.
+  - **Zonder anker:** de kop heeft een `id` om de kaart te noemen, maar geen anker en geen plek in `anchors.ts`.
 
 ## De themapagina's heten Seizoen, Resultaten, Doelpunten, Rondom, Historie en Beker en Europa
 

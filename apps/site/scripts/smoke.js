@@ -1162,7 +1162,8 @@ await withEmptyDatabase((database) =>
     )
 
     // The theme page Resultaten (#1814): the theme as the heading, the choices beside it, four
-    // key figures and three cards of level 2, without a bar "Op deze pagina".
+    // key figures and four cards of level 2, the last with a link (#1818), without a bar "Op
+    // deze pagina".
     const resultsPage = await fetch(`${origin}/wedstrijden/resultaten`)
     const resultsHtml = await resultsPage.text()
     assert.equal(resultsPage.status, 200)
@@ -1170,7 +1171,7 @@ await withEmptyDatabase((database) =>
     assert.match(resultsHtml, /<h1 class="hf-heading-1">Resultaten<\/h1><\/div><div class="hf-page-toolbar"/)
     assert.deepEqual(
       [...resultsHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
-      ['2 uitslagen-geteld', '2 thuis-en-uit', '2 records'],
+      ['2 uitslagen-geteld', '2 thuis-en-uit', '2 records', '2 opponents-link-heading'],
     )
     assert.deepEqual(
       [...resultsHtml.matchAll(/<span class="hf-key-figure-label">([^<]+)<\/span>/g)].map(([, label]) => label),
@@ -1178,6 +1179,27 @@ await withEmptyDatabase((database) =>
     )
     // The bar of Wedstrijden shares classes with it, so the check is on its label.
     assert.doesNotMatch(resultsHtml, /Op deze pagina/)
+    // The line under the key figures puts the season next to all seasons, with the way there,
+    // and follows the choice of competition (#1818).
+    const sinceLineOf = (html) =>
+      /<\/ul><p>(Sinds \d{4}\/\d{2}: [^<]+)<a href="([^"]+)">Toon alle seizoenen<\/a><\/p>/.exec(html)?.slice(1)
+    const [resultsLine, resultsLink] = sinceLineOf(resultsHtml) ?? []
+    assert.match(resultsLine ?? '', /: \d+–\d+–\d+ in \d+ wedstrijden\. $/)
+    assert.equal(resultsLink, '/wedstrijden/resultaten/alle')
+    // The card with a link that ends the side column: the way to Tegenstanders.
+    const linkCardOf = (html, id) =>
+      new RegExp(`<section [^>]*aria-labelledby="${id}">.*?</section>`, 's')
+        .exec(html)?.[0]
+        .replaceAll(/<svg.*?<\/svg>/gs, '') ?? ''
+    const wayOf = (html, id) => {
+      const card = linkCardOf(html, id)
+
+      return [/<a [^>]*href="([^"]+)"/.exec(card)?.[1], card.replaceAll(/<[^>]*>/g, '')]
+    }
+    assert.deepEqual(wayOf(resultsHtml, 'opponents-link-heading'), [
+      '/tegenstanders',
+      'Tegen wie?Het makkelijkst, het moeilijkst en elke club apart.Naar Tegenstanders',
+    ])
     // The menu has Wedstrijden as the item that holds the page, and the bar under it has the
     // eight links in their order, with Resultaten as the current sub-page (#1817).
     assert.match(resultsHtml, /<a aria-current="true" class="hf-navigation-link" href="\/wedstrijden">Wedstrijden<\/a>/)
@@ -1265,6 +1287,9 @@ await withEmptyDatabase((database) =>
     const allResultsPage = await fetch(`${origin}/wedstrijden/resultaten/alle?competitie=eredivisie`)
     const allResultsHtml = await allResultsPage.text()
     assert.equal(allResultsPage.status, 200)
+    // All seasons have no line that leads to all seasons, and the card keeps the choice.
+    assert.doesNotMatch(allResultsHtml, /Toon alle seizoenen/)
+    assert.equal(wayOf(allResultsHtml, 'opponents-link-heading')[0], '/tegenstanders?competitie=eredivisie')
     assert.match(allResultsHtml, /<title>Resultaten sinds 1990\/91[^<]*<\/title>/)
     assert.match(allResultsHtml, /<option[^>]*value="alle"[^>]*selected=""[^>]*>Alle seizoenen<\/option>/)
     // The made-up seasons have matches of the Eredivisie and of the Eerste divisie, so the
@@ -1282,11 +1307,11 @@ await withEmptyDatabase((database) =>
     assert.equal(pickedResults.headers.get('location'), '/wedstrijden/resultaten/alle?competitie=eredivisie')
     assert.equal((await fetch(`${origin}/wedstrijden/resultaten?competitie=onzin`)).status, 404)
     // The theme pages Doelpunten and Rondom (#1815): the theme as the heading, the choices
-    // beside it, three key figures and three cards of level 2, without a bar "Op deze pagina",
+    // beside it, three key figures and the cards of level 2, without a bar "Op deze pagina",
     // and their own link in the bar of Wedstrijden as the current one.
     for (const { cards, figures, theme, title } of [
       {
-        cards: ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen'],
+        cards: ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen', 'scorers-link-heading'],
         figures: ['doelpunten', 'doelpunten per wedstrijd', 'keer de nul gehouden'],
         theme: 'doelpunten',
         title: 'Doelpunten',
@@ -1335,6 +1360,8 @@ await withEmptyDatabase((database) =>
     // The charts of Doelpunten per kwartier stand in one wrapper with their table, and the list
     // of De nul gehouden asks for more on the address of the page.
     const goalsHtml = await (await fetch(`${origin}/wedstrijden/doelpunten`)).text()
+    assert.deepEqual(wayOf(goalsHtml, 'scorers-link-heading')[0], '/spelers/cijfers')
+    assert.match(wayOf(goalsHtml, 'scorers-link-heading')[1], /Naar de cijfers van de spelers$/)
     assert.match(goalsHtml, /<div class="hf-donut-chart-with-tables"><div class="hf-donut-chart-group/)
     assert.match(goalsHtml, /<div class="hf-donut-chart-table hf-flow"><div class="hf-table-container hf-table-scroll"/)
     assert.match(goalsHtml, /We hebben geen informatie over gemiste strafschoppen\./)
@@ -1374,7 +1401,14 @@ await withEmptyDatabase((database) =>
     assert.match(seasonThemeHtml, /<h1 class="hf-heading-1">Seizoen<\/h1><\/div><div class="hf-page-toolbar"/)
     assert.deepEqual(
       [...seasonThemeHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
-      ['2 verloop-van-het-seizoen', '2 hoe-de-wedstrijden-verlopen', '2 reeksen'],
+      ['2 verloop-van-het-seizoen', '2 hoe-de-wedstrijden-verlopen', '2 reeksen', '2 more-of-season-heading'],
+    )
+    // "Meer van …" under Reeksen: a link and a fact for each theme with data of the season.
+    assert.deepEqual(
+      [
+        ...linkCardOf(seasonThemeHtml, 'more-of-season-heading').matchAll(/<a href="([^"]+)">([^<]+)<\/a><\/dt><dd>/g),
+      ].map(([, href, theme]) => `${theme} ${href}`),
+      ['Resultaten /wedstrijden/resultaten', 'Doelpunten /wedstrijden/doelpunten', 'Rondom /wedstrijden/rondom'],
     )
     assert.deepEqual(
       [...seasonThemeHtml.matchAll(/<span class="hf-key-figure-label">([^<]+)<\/span>/g)].map(([, label]) => label),
@@ -1429,8 +1463,12 @@ await withEmptyDatabase((database) =>
     assert.match(historyHtml, /<h1 class="hf-heading-1">Historie<\/h1><\/div><div class="hf-page-toolbar"/)
     assert.deepEqual(
       [...historyHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
-      ['2 seizoen-voor-seizoen', '2 de-seizoenen', '2 resultaten-per-hoofdtrainer'],
+      ['2 seizoen-voor-seizoen', '2 de-seizoenen', '2 resultaten-per-hoofdtrainer', '2 records-link-heading'],
     )
+    assert.deepEqual(wayOf(historyHtml, 'records-link-heading'), [
+      '/wedstrijden/resultaten/alle#records',
+      'RecordsDe grootste overwinning, de langste reeks, de meeste doelpunten.Naar de records van alle seizoenen',
+    ])
     assert.match(
       historyHtml,
       /<span class="hf-key-figure-label">seizoen(?:en)? sinds \d{4}\/\d{2}<\/span>.*?<span class="hf-key-figure-label">wedstrijden<\/span>.*?<span class="hf-key-figure-label">gewonnen, gelijk, verloren<\/span>.*?<span class="hf-key-figure-label">doelpunten<\/span>/s,

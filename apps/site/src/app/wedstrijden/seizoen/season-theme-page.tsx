@@ -14,6 +14,7 @@ import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { seasonKeyFigures } from '#src/statistics-key-figures'
 import { themeSeasonMetadata } from '#src/theme-data'
+import { MoreOfSeasonCard } from '#src/ThemeLinks'
 import { NoMatchesYet, ThemePage } from '#src/ThemePage'
 
 /** The title, description and canonical address of Seizoen of a season. */
@@ -30,15 +31,16 @@ export const seasonThemeMetadata = (season: string): Promise<Metadata> =>
  * Seizoen, one season from start to end: `/wedstrijden/seizoen` for the current season and
  * `/wedstrijden/seizoen/2025-26` for another, which is what the two routes render. It is a
  * theme page (see ThemePage) with the season picker as its one choice, without "Alle
- * seizoenen". The key figures count the league of the season (see `seasonKeyFigures`). The wide
- * column has Verloop van het seizoen, Verloop op de ranglijst and Hoe de wedstrijden verlopen,
- * which all count the league, and the side column Reeksen, which counts every match of the
- * season; each card says so on its last line. A season whose results are not of all clubs, or
- * in which points were taken off, has no card Verloop op de ranglijst (see `placePerRoundOf`).
- * There is no switch between competitions, so the page does not read `?competitie=`. A season
- * that is over has its cards put the season on the image. A season without a played match has a
- * sentence in place of the figures and the cards. A season that we have no matches of is the
- * page "niet gevonden".
+ * seizoenen". The key figures count the league of the season (see `seasonKeyFigures`). The
+ * wide column has Verloop van het seizoen, Verloop op de ranglijst and Hoe de wedstrijden
+ * verlopen, which all count the league. The side column has Reeksen and, under it, "Meer van
+ * …", with a link and a fact of the season for each theme that has data of it; both count
+ * every match of the season. Each card says on its last line what it counts. A season whose
+ * results are not of all clubs, or in which points were taken off, has no card Verloop op de
+ * ranglijst (see `placePerRoundOf`). There is no switch between competitions, so the page
+ * does not read `?competitie=`. A season that is over has its cards put the season on the
+ * image. A season without a played match has a sentence in place of the figures and the
+ * cards. A season that we have no matches of is the page "niet gevonden".
  */
 export async function SeasonThemePage({ season }: { season: string }) {
   const loaded = await loadSeasonPage(season, seasonThemePath)
@@ -110,8 +112,13 @@ export async function SeasonThemePage({ season }: { season: string }) {
         label: 'Het seizoen in de competitie',
       }}
       side={{
-        cards: <StreaksCard competition="all" matches={data.matches} now={now} saysEveryMatch season={imageSeason} />,
-        label: 'De reeksen',
+        cards: (
+          <>
+            <StreaksCard competition="all" matches={data.matches} now={now} saysEveryMatch season={imageSeason} />
+            <MoreOfSeasonCard matches={data.matches} now={now} season={season} />
+          </>
+        ),
+        label: 'De reeksen en meer van het seizoen',
       }}
       theme="Seizoen"
     />

@@ -14,6 +14,7 @@ import { allSeasonsAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { resultsKeyFigures } from '#src/statistics-key-figures'
 import { loadAllSeasons, readSearchableMatches, themeAllSeasonsMetadata } from '#src/theme-data'
+import { OpponentsLinkCard } from '#src/ThemeLinks'
 import { ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePage'
 
 /** The address of Resultaten of all seasons, `/wedstrijden/resultaten/alle`. */
@@ -88,9 +89,10 @@ export async function AllResultsPage({ searchParams }: { searchParams: Promise<S
           <>
             <HomeAwayCard competition={competition} matches={matches} search={search} since={since} surface="soft" />
             <RecordsCard competition={competition} matches={matches} now={new Date()} since={since} />
+            <OpponentsLinkCard competition={competition} />
           </>
         ),
-        label: 'Thuis en uit, en de records',
+        label: 'Thuis en uit, de records en de tegenstanders',
       }}
       theme="Resultaten"
     />

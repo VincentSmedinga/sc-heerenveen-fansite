@@ -19,7 +19,10 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchSeasons: vi.fn(),
 }))
 vi.mock('#src/match-search-data', () => ({ getSearchWorld: vi.fn() }))
-vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
+vi.mock('#src/opponents', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getSourcePages: vi.fn(),
+}))
 
 // The three matches of 2025/26 and a big away win of an older season.
 const matches: AllMatch[] = [
@@ -64,13 +67,13 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/resultaten/alle', () => {
-  it('has the theme as its only h1 and the same three cards as a season, in the same order', async () => {
+  it('has the theme as its only h1 and the same four cards as a season, in the same order', async () => {
     const html = await render()
     const headings = [...html.matchAll(/<h([1-6])[^>]*?(?: id="([^"]+)")?>/g)].map(
       ([, level, id]) => `${level} ${id ?? ''}`,
     )
 
-    expect(headings).toEqual(['1 ', '2 uitslagen-geteld', '2 thuis-en-uit', '2 records'])
+    expect(headings).toEqual(['1 ', '2 uitslagen-geteld', '2 thuis-en-uit', '2 records', '2 opponents-link-heading'])
     expect(html).toContain('<h1 class="hf-heading-1">Resultaten</h1>')
     expect(html).toMatch(/<option value="alle" selected="">Alle seizoenen<\/option>/)
   })

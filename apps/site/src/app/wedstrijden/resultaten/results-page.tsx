@@ -12,7 +12,8 @@ import { loadSeasonPage, resultsPath, type SearchParams } from '#src/season-page
 import { seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { resultsKeyFigures } from '#src/statistics-key-figures'
-import { readSearchableMatches, themeSeasonMetadata } from '#src/theme-data'
+import { readAllMatches, readSearchableMatches, themeSeasonMetadata } from '#src/theme-data'
+import { OpponentsLinkCard, resultsSince, sinceLine } from '#src/ThemeLinks'
 import { NoMatchesYet, ThemeChoices, ThemePage } from '#src/ThemePage'
 
 /** The title, description and canonical address of Resultaten of a season. */
@@ -29,12 +30,14 @@ export const resultsMetadata = (season: string): Promise<Metadata> =>
  * Resultaten of a season: `/wedstrijden/resultaten` for the current season and
  * `/wedstrijden/resultaten/2025-26` for another, which is what the two routes render. It is a
  * theme page (see ThemePage): the choices are the season and the competition, the key figures
- * count the results, the wide column has Uitslagen geteld and the side column Thuis en uit and
- * Records. The figures and the cards count all the matches, or those of one choice of
- * competition; a choice without a match in the season counts them all. A season
- * that is over has its cards put the season on the image. A season without a played match has
- * a sentence in place of the figures and the cards. A season that we have no matches of and a
- * value of `?competitie=` that is not known, or given twice, are the page "niet gevonden".
+ * count the results, the wide column has Uitslagen geteld and the side column Thuis en uit,
+ * Records and the card with the link "Tegen wie?". The line under the key figures counts all
+ * seasons and links to them (see `sinceLine`). The figures and the cards count all the
+ * matches, or those of one choice of competition; a choice without a match in the season
+ * counts them all. A season that is over has its cards put the season on the image. A season
+ * without a played match has a sentence in place of the figures and the cards. A season that
+ * we have no matches of and a value of `?competitie=` that is not known, or given twice, are
+ * the page "niet gevonden".
  */
 export async function ResultsPage({ searchParams, season }: { searchParams: Promise<SearchParams>; season: string }) {
   const { competitie } = await searchParams
@@ -77,7 +80,8 @@ export async function ResultsPage({ searchParams, season }: { searchParams: Prom
   const competition = choiceFor(data.matches, chosen)
   // The cards of a season that is over say which one on their image.
   const imageSeason = season === seasonOf(now) ? undefined : season
-  const search = cijfersSearchOf(await readSearchableMatches(resultsPath), { competition, season })
+  const [searchable, allMatches] = await Promise.all([readSearchableMatches(resultsPath), readAllMatches(resultsPath)])
+  const search = cijfersSearchOf(searchable, { competition, season })
 
   return (
     <ThemePage
@@ -98,6 +102,12 @@ export async function ResultsPage({ searchParams, season }: { searchParams: Prom
         competition,
         data.matches.map((match) => match.competition),
       )}
+      line={sinceLine({
+        competition,
+        fact: resultsSince(allMatches, competition),
+        path: resultsPath,
+        since: seasons.at(-1) ?? season,
+      })}
       main={{
         cards: (
           <ScoreCountsCard
@@ -128,9 +138,10 @@ export async function ResultsPage({ searchParams, season }: { searchParams: Prom
               now={now}
               season={imageSeason}
             />
+            <OpponentsLinkCard competition={competition} />
           </>
         ),
-        label: 'Thuis en uit, en de records',
+        label: 'Thuis en uit, de records en de tegenstanders',
       }}
       theme="Resultaten"
     />

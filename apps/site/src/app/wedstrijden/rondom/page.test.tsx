@@ -3,7 +3,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getMatchData, getMatchSeasons, getSeasonFormations } from '#src/matches'
+import { getAllMatches, getMatchData, getMatchSeasons, getSeasonFormations } from '#src/matches'
 import { matchData } from '#src/test-matches'
 import { withoutIcons } from '#src/without-icons'
 
@@ -12,6 +12,7 @@ import CurrentAroundPage, { generateMetadata } from './page'
 // Only the queries are replaced: the page and its counting are the real ones.
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  getAllMatches: vi.fn(),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
   getSeasonFormations: vi.fn(),
@@ -32,6 +33,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
+  vi.mocked(getAllMatches).mockResolvedValue([])
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue({ ...matchData, season: '2026/27' })
   vi.mocked(getMatchSeasons).mockReset()

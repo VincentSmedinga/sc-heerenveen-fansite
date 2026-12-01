@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getMatchData, getMatchSeasons, getSeasonFormations } from '#src/matches'
+import { getAllMatches, getMatchData, getMatchSeasons, getSeasonFormations } from '#src/matches'
 import {
   AttendanceCard,
   CleanSheetsCard,
@@ -37,6 +37,7 @@ import CurrentSeasonThemeRoute from './seizoen/page'
 // Only the query is replaced: the split into the programme and the results is the real one.
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  getAllMatches: vi.fn(),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
   getSeasonFormations: vi.fn(),
@@ -88,6 +89,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
+  vi.mocked(getAllMatches).mockResolvedValue([])
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchSeasons).mockReset()
   vi.mocked(getSeasonFormations).mockReset()

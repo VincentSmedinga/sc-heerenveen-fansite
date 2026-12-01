@@ -92,7 +92,7 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/seizoen/2025-26', () => {
-  it('has the theme as its only h1, then the four cards as h2, in the order of a phone', async () => {
+  it('has the theme as its only h1, then the five cards as h2, in the order of a phone', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual([
@@ -101,6 +101,7 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
       '2 verloop-op-de-ranglijst',
       '2 hoe-de-wedstrijden-verlopen',
       '2 reeksen',
+      '2 more-of-season-heading',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Seizoen</h1>')
     expect(html).not.toContain('hf-card-group')
@@ -108,11 +109,14 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
     expect(getPlacePerRound).toHaveBeenCalledExactlyOnceWith('2025/26')
   })
 
-  it('has three cards in the wide column and Reeksen in the side column, each a section with a name', async () => {
+  it('has three cards in the wide column and two in the side column, each a section with a name', async () => {
     const html = await render()
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
-    expect(sections.map(([, label]) => label)).toEqual(['Het seizoen in de competitie', 'De reeksen'])
+    expect(sections.map(([, label]) => label)).toEqual([
+      'Het seizoen in de competitie',
+      'De reeksen en meer van het seizoen',
+    ])
     expect(html.indexOf('id="hoe-de-wedstrijden-verlopen"')).toBeLessThan(sections[1]!.index)
     expect(html.indexOf('id="reeksen"')).toBeGreaterThan(sections[1]!.index)
     expect(html.indexOf('aria-label="Kerngetallen"')).toBeLessThan(sections[0]!.index)
