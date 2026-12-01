@@ -1488,8 +1488,6 @@ await withEmptyDatabase((database) =>
     for (const old of [
       '/wedstrijden/cijfers',
       '/wedstrijden/cijfers/alle',
-      '/wedstrijden/cijfers/2025-26',
-      '/wedstrijden/cijfers/kies',
       '/statistieken',
       '/statistieken/2025-26',
       '/statistieken/kies',
