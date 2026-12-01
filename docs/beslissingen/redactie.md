@@ -2729,6 +2729,7 @@
 - **Nadeel:** de lijst toont niet meer hoeveel doelpunten we maakten en kregen tegen een club.
 - **Alternatieven:** P alleen bij Eredivisie (de enige maat voor "best" verdwijnt bij de standaardkeuze); D met "voor–tegen" laten staan en op het saldo sorteren (de kop liegt); een kolom voor de doelpunten én een voor het saldo (acht kolommen passen niet op 320 pixels); sorteren op de doelpunten voor houden.
 - **Later:** zie _Een tabel sorteert op een kolom met knoppen in de koppen, die er alleen met JavaScript zijn_ (31 oktober 2026): de beslissingen "Doelpunten sorteert op de doelpunten voor" en "Bij Alle wedstrijden is er geen kolom Punten" gelden niet meer.
+- **Later:** zie _De kolom Punten van Alle tegenstanders sorteert in dezelfde volgorde_ in `site.md` (1 december 2026): clubs met evenveel punten staan niet meer van A tot Z als je op P sorteert.
 
 ## In de tabellen met de uitslagen van de club is het doelsaldo D, en staat P vóór D
 
@@ -2861,6 +2862,8 @@
 - **Later:** zie _De kaart Het moeilijkst toont de vijf clubs met de minste punten, vanaf 10 clubs_ (9 november 2026): onder deze kaart staat sindsdien een tweede kaart met de andere kant van dezelfde lijst, en die komt er alleen als minstens 10 clubs aan het minimum voldoen.
 - **Later:** zie _De kaarten Het makkelijkst en Het moeilijkst hebben een keuze Alle, Thuis en Uit en een top 5_ (19 november 2026): de kaart heet "Het makkelijkst", toont eerst vijf plaatsen met "Toon 5 meer" voor de rest, heeft een keuze Alle, Thuis en Uit, en toont ook met minder dan 10 clubs een zin in plaats van een tabel.
 - **Later:** zie _Het minimum van Het makkelijkst en Het moeilijkst hangt af van de competitie_ in `site.md` (1 december 2026): 5 wedstrijden geldt alleen nog bij Alles en bij de competitie, en de zin zonder tabel noemt het aantal van de keuze.
+- **Later:** zie _Clubs met een gelijk gemiddelde of gelijke punten staan in de volgorde van de KNVB_ in `site.md` (1 december 2026): bij gelijke gemiddelden beslissen niet meer de meeste wedstrijden.
+  De regel onder de tabel zegt ook hoeveel clubs meetellen.
 
 ## De pagina van een club heeft een kaart met doelpuntenmakers, vanaf 5 wedstrijden
 
@@ -2976,6 +2979,7 @@
 - **Later:** zie _De kaarten Het makkelijkst en Het moeilijkst hebben een keuze Alle, Thuis en Uit en een top 5_ (19 november 2026): de kaart toont tien plaatsen in plaats van vijf, eerst vijf met "Toon 5 meer" voor de rest, heeft een keuze Alle, Thuis en Uit, en blijft met minder dan 10 clubs bestaan als zin.
 - **Later:** zie _De kaarten Het makkelijkst en Het moeilijkst tonen een vaste top 5_ (27 november 2026) in `site.md`: een kaart toont de clubs die meetellen, hoogstens vijf, zonder minimum van 10 clubs.
 - **Later:** zie _Het minimum van Het makkelijkst en Het moeilijkst hangt af van de competitie_ in `site.md` (1 december 2026): 5 wedstrijden geldt alleen nog bij Alles en bij de competitie.
+- **Later:** zie _Clubs met een gelijk gemiddelde of gelijke punten staan in de volgorde van de KNVB_ in `site.md` (1 december 2026): bij een gelijke verhouding beslissen niet meer de meeste wedstrijden.
 
 ## De zin onder een kaart met cijfers zegt alleen waarop de telling rust
 
@@ -2992,6 +2996,7 @@
 - **Later:** de regel in het hoofdstuk Redactie van Storybook (`editorial.mdx`) noemt nu "de zin over het aantal wedstrijden".
 - **Later:** zie _De competitie heet naar de wedstrijden die we tellen_ (30 november 2026): telt een kaart van de tegenstanders beide competities, dan staat er "de competitie".
 - **Later:** zie _Een regel over ontbrekende gegevens zegt in een zin wat we missen_ (30 november 2026): "6 van de 7 gespeelde wedstrijden" en de zinnen in die vorm vervallen.
+- **Later:** zie _Het aantal clubs staat in de regel over de gegevens_ in `site.md` (1 december 2026): op Tegenstanders noemt die regel nu ook hoeveel clubs de lijst en de kaarten tellen.
 
 ## De kaart heet "Verloop op de ranglijst" en toont de hoogste en laagste plek als lijst
 

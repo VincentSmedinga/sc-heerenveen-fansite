@@ -13,9 +13,10 @@ export type Counted = { many: string; one: string }
 /**
  * What limits the data of a card, as one short line at the end of the card, after the content
  * and the legend and before the link to more and the credit. `limits` say what the card counts,
- * such as "alleen de Eredivisie" or "sinds 1990/91". `missing` are whole sentences about what
- * we don't know (see `missingData`), which follow after a full stop: "Alleen de Eredivisie. Van
- * 1 van de 14 wedstrijden kennen we de doelpunten niet." Complete data are the default and say
+ * such as "alleen de Eredivisie" or "sinds 1990/91". `missing` are whole sentences, which
+ * follow after a full stop. Most say what we don't know (see `missingData`): "Alleen de
+ * Eredivisie. Van 1 van de 14 wedstrijden kennen we de doelpunten niet." One can say more
+ * about a limit, such as how many clubs meet it. Complete data are the default and say
  * nothing, so without a part it shows nothing. Every limit of a card goes in this one line.
  */
 export function DataLine({ limits = [], missing = [] }: { limits?: readonly Part[]; missing?: readonly Part[] }) {
