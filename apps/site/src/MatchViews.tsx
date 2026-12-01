@@ -824,15 +824,25 @@ export function MatchesCard({
  * leading. Under those, sentences say of how many matches we don't know the goals, and of how
  * many the first goal, because both clubs scored in the same minute. Without a match with known
  * goals it is a sentence for visitors and no tables.
+ *
+ * With `beside`, as in the wide column of the theme page Seizoen, the two tables stand next to
+ * each other where the card is wide enough (see DataTable.More), and the rows of the first one
+ * are Wij and Zij: its header, Eerste doelpunt, says the rest, and the short names leave room
+ * for both tables.
  */
 export function MatchFlowCard({
+  beside = false,
   level = 2,
   matches,
   season,
+  surface = 'soft',
 }: {
+  beside?: boolean
   level?: 2 | 3
   matches: PublicMatch[]
   season?: string | undefined
+  /** White in a wide column. */
+  surface?: 'default' | 'soft'
 }) {
   const { atHalfTime, firstGoal, known, notWonAfterLead, played, unknownFirstGoal, wonAfterTrailing } =
     matchFlowOf(matches)
@@ -842,7 +852,7 @@ export function MatchFlowCard({
     <Card
       aria-labelledby="hoe-de-wedstrijden-verlopen"
       shareable={imageCredit(known > 0, season, matches)}
-      surface="soft"
+      surface={surface}
     >
       <Heading anchor id="hoe-de-wedstrijden-verlopen" level={level}>
         Hoe de wedstrijden verlopen
@@ -853,13 +863,13 @@ export function MatchFlowCard({
       ) : (
         <>
           {/* One button for both tables, which share their columns and the legend. */}
-          <DataTable.More about="kolommen van Hoe de wedstrijden verlopen">
+          <DataTable.More about="kolommen van Hoe de wedstrijden verlopen" beside={beside}>
             <DataTable
               caption="Wat er gebeurt na het eerste doelpunt"
               columns={['Eerste doelpunt', ...flowColumns]}
               rows={[
-                { cells: flowCells(firstGoal.ours), header: 'Wij scoren eerst' },
-                { cells: flowCells(firstGoal.opponent), header: 'De tegenstander scoort eerst' },
+                { cells: flowCells(firstGoal.ours), header: beside ? 'Wij' : 'Wij scoren eerst' },
+                { cells: flowCells(firstGoal.opponent), header: beside ? 'Zij' : 'De tegenstander scoort eerst' },
               ]}
               // Two rows in their own order: no sorting.
               sortable={false}
@@ -1009,10 +1019,13 @@ export function SeasonCard({
   level = 2,
   matches,
   season,
+  surface = 'warm',
 }: {
   level?: 2 | 3
   matches: PublicMatch[]
   season?: string | undefined
+  /** White in a wide column. */
+  surface?: 'default' | 'warm'
 }) {
   const results = leagueResultsOf(matches)
   const league = leagueOf(matches)
@@ -1031,7 +1044,7 @@ export function SeasonCard({
     <Card
       aria-labelledby="verloop-van-het-seizoen"
       shareable={imageCredit(results.length > 0, season, matches)}
-      surface="warm"
+      surface={surface}
     >
       <Heading anchor id="verloop-van-het-seizoen" level={level}>
         Verloop van het seizoen
@@ -1506,18 +1519,24 @@ export function StandingsCard({ data, now }: { data: MatchData; now: Date }) {
  * streak it ended with doesn't change any more and says little. It has no latest five matches
  * either, which are no more special at the end of a season than any other five. Its texts name
  * the season, not "this season".
+ *
+ * With `saysEveryMatch`, the last line of the card says that it counts every match of the
+ * season, as on the theme page Seizoen, where the other cards count the league. It only goes
+ * with the choice `all`.
  */
 export function StreaksCard({
   competition,
   level = 2,
   matches,
   now,
+  saysEveryMatch = false,
   season,
 }: {
   competition: CompetitionChoice
   level?: 2 | 3
   matches: PublicMatch[]
   now: Date
+  saysEveryMatch?: boolean
   season?: string | undefined
 }) {
   const { last, played, streaks } = streaksOf(matches, competition)
@@ -1564,6 +1583,7 @@ export function StreaksCard({
               </List>
             </>
           )}
+          {saysEveryMatch && <DataLine limits={['alle wedstrijden van het seizoen']} />}
         </>
       )}
     </Card>

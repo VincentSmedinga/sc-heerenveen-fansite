@@ -8,7 +8,9 @@ import {
   allSeasonsKeyFigures,
   aroundKeyFigures,
   goalsKeyFigures,
+  historyKeyFigures,
   resultsKeyFigures,
+  seasonKeyFigures,
   statisticsKeyFigures,
 } from './statistics-key-figures'
 
@@ -184,5 +186,92 @@ describe('aroundKeyFigures', () => {
   it('leaves out a figure without data', () => {
     expect(aroundKeyFigures({ average: undefined, most: undefined, referees: 0 }, 'all', league)).toEqual([])
     expect(text(aroundKeyFigures({ average: 22000, most, referees: 0 }, 'all', league))).toHaveLength(2)
+  })
+})
+
+describe('the key figures of the theme page Seizoen', () => {
+  const ours = (extra: Partial<PublicStandingsRow> = {}): PublicStandingsRow =>
+    ({
+      club: 'sc Heerenveen',
+      competition: 'Eredivisie',
+      drawn: 6,
+      lost: 19,
+      played: 34,
+      points: 24,
+      pointsDeducted: 0,
+      position: 17,
+      won: 9,
+      ...extra,
+    }) as PublicStandingsRow
+  const past = { current: false, season: '1990/91' }
+
+  it('has the place, the matches, won, drawn and lost, and the points of our row of the table', () => {
+    // The table counts every match of the league, also one we have no result of, and has the
+    // points as they were given: 2 for a win in 1990/91.
+    expect(text(seasonKeyFigures([row('Ajax', 1), ours()], tally(), 'Eredivisie', past))).toEqual([
+      '17e plek in de Eredivisie, in de eindstand',
+      '34 wedstrijden in de Eredivisie, gespeeld in 1990/91',
+      '9–6–19 gewonnen, gelijk, verloren, in de Eredivisie',
+      '24 punten, in de Eredivisie',
+    ])
+  })
+
+  it('says that the place is that of the table of now in the current season', () => {
+    const figures = seasonKeyFigures([ours()], tally(), 'Eredivisie', { current: true, season: '2026/27' })
+
+    expect(text(figures).slice(0, 2)).toEqual([
+      '17e plek in de Eredivisie, in de stand',
+      '34 wedstrijden in de Eredivisie, gespeeld dit seizoen',
+    ])
+  })
+
+  it('names the Eerste divisie in the labels of the place and the matches in such a season', () => {
+    const figures = seasonKeyFigures([ours({ competition: 'Eerste divisie', played: 1 })], tally(), 'Eredivisie', past)
+
+    expect(figures.slice(0, 2).map(({ label }) => label)).toEqual([
+      'plek in de Eerste divisie',
+      'wedstrijd in de Eerste divisie',
+    ])
+  })
+
+  it('says how many points were taken off', () => {
+    const figures = seasonKeyFigures([ours({ points: 1, pointsDeducted: 2 })], tally(), 'Eredivisie', past)
+
+    expect(text(figures)[3]).toBe('1 punt, in de Eredivisie, na 2 punten aftrek')
+  })
+
+  it('counts the results of the league, 3 points for a win and no place, without a row of ours with a match', () => {
+    for (const standings of [[], [row('Ajax', 1)], [ours({ played: 0 })]]) {
+      expect(text(seasonKeyFigures(standings, tally(), 'Eerste divisie', past))).toEqual([
+        '39 wedstrijden in de Eerste divisie, gespeeld in 1990/91',
+        '15–10–14 gewonnen, gelijk, verloren, in de Eerste divisie',
+        '55 punten, in de Eerste divisie',
+      ])
+    }
+  })
+
+  it('has no figures without a row and without a played match of the league', () => {
+    expect(seasonKeyFigures([], tally({ played: 0 }), 'Eredivisie', past)).toEqual([])
+  })
+})
+
+describe('the key figures of the theme page Historie', () => {
+  it('has the seasons since the first, then the matches, won, drawn and lost, and the goals', () => {
+    expect(text(historyKeyFigures(37, tally(), 'all', '1990/91', league))).toEqual([
+      '37 seizoenen sinds 1990/91, met een wedstrijd in alle competities',
+      '39 wedstrijden, gespeeld in alle competities sinds 1990/91',
+      '15–10–14 gewonnen, gelijk, verloren, in alle competities sinds 1990/91',
+      '69–66 doelpunten, voor en tegen in alle competities sinds 1990/91',
+    ])
+  })
+
+  it('names the choice of competition, and one season in the singular', () => {
+    expect(text(historyKeyFigures(1, tally(), 'europe', '1990/91', league))[0]).toBe(
+      '1 seizoen sinds 1990/91, met een wedstrijd in Europa',
+    )
+  })
+
+  it('has no figures without a played match', () => {
+    expect(historyKeyFigures(0, tally({ played: 0 }), 'all', '1990/91', league)).toEqual([])
   })
 })

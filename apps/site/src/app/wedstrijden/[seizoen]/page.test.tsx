@@ -115,8 +115,7 @@ describe('the card Eindstand of an earlier season', () => {
 
     expect(html).toContain('id="eindstand"')
     expect(html).not.toContain('Welke stand')
-    // The results are asked for the line of our place per round, not for a switch.
-    expect(getLeagueResults).toHaveBeenCalledExactlyOnceWith('2025/26')
+    expect(getLeagueResults).not.toHaveBeenCalled()
   })
 
   it('names the league when the table is of the Eerste divisie, in the heading and for a screen reader', async () => {
@@ -602,24 +601,41 @@ describe('the title, description and canonical address of a season', () => {
   })
 })
 
-describe('the card Verloop op de ranglijst on the page of an earlier season', () => {
-  it('has the line of a season whose results are of all clubs, with the data of that season', async () => {
-    vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26'])
-    vi.mocked(getMatchData).mockImplementation(async (season) => (season === '2025/26' ? earlier : matchData))
+describe('the page of an earlier season without the card Verloop op de ranglijst', () => {
+  // The card is on the theme page Seizoen (#1816), also when the results are of all clubs.
+  beforeEach(() => {
     vi.mocked(getLeagueResults).mockResolvedValue(
       Array.from({ length: 34 }, (_, index) => leagueRoundOf(index + 1, 1)).flat(),
     )
-    const html = await render('2025-26')
-
-    expect(html).toContain('id="verloop-op-de-ranglijst"')
-    expect(html).toMatch(
-      /<th scope="row"><span class="hf-meta">34<\/span><\/th><td class="hf-numeric hf-key">1<\/td><td class="hf-numeric">102<\/td>/,
-    )
-    expect(getLeagueResults).toHaveBeenCalledExactlyOnceWith('2025/26')
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...matchData,
+      coaches: [
+        {
+          endDate: null,
+          endPrecision: null,
+          interim: false,
+          name: 'Robin Veldman',
+          startDate: '2025-07-01',
+          startPrecision: 'day',
+          wikipediaPage: null,
+        },
+      ],
+      season: '2025/26',
+    })
   })
 
-  it('has no card when the results are not of all clubs', async () => {
-    expect(await render('2025-26')).not.toContain('verloop-op-de-ranglijst')
+  it('has no card of our place per round, and does not ask for the results of the clubs', async () => {
+    const html = await render('2025-26')
+
+    expect(html).not.toContain('verloop-op-de-ranglijst')
+    expect(getLeagueResults).not.toHaveBeenCalled()
+  })
+
+  it('has the card Hoofdtrainer after the table, in the section that names both', async () => {
+    const html = await render('2025-26')
+
+    expect(html.indexOf('id="hoofdtrainer"')).toBeGreaterThan(html.indexOf('id="eindstand"'))
+    expect(html).toContain('aria-label="De eindstand en de hoofdtrainer"')
   })
 })
 

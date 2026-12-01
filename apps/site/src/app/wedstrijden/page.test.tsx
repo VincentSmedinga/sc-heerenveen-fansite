@@ -1287,69 +1287,49 @@ describe('the switch of the card Stand, between the whole season and the latest 
   })
 })
 
-describe('the card Verloop op de ranglijst on /wedstrijden', () => {
-  const card = (html: string) => section(html, 'verloop-op-de-ranglijst')
-
+describe('/wedstrijden without the card Verloop op de ranglijst', () => {
+  // The card is on the theme page Seizoen (#1816), also when the results are of all clubs.
   beforeEach(() => {
     vi.mocked(getLeagueResults).mockResolvedValue([...leagueRoundOf(1, 2), ...leagueRoundOf(2, 0)])
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...matchData,
+      coaches: [
+        {
+          endDate: null,
+          endPrecision: null,
+          interim: false,
+          name: 'Robin Veldman',
+          startDate: '2025-03-21',
+          startPrecision: 'day',
+          wikipediaPage: null,
+        },
+      ],
+    })
   })
 
-  it('stands under the table and before the head coaches, with the soft surface', async () => {
-    const html = await render()
-    const stand = html.indexOf('id="stand"')
-    const place = html.indexOf('id="verloop-op-de-ranglijst"')
-
-    expect(stand).toBeGreaterThan(-1)
-    expect(place).toBeGreaterThan(stand)
-    expect(html).toMatch(
-      /hf-card-soft[^>]*aria-labelledby="verloop-op-de-ranglijst"|aria-labelledby="verloop-op-de-ranglijst"[^>]*hf-card-soft/,
-    )
-  })
-
-  it('has our place after each complete round, and the old card of every season is not here', async () => {
+  it('has no card of our place per round, and not the old card of every season', async () => {
     const html = await render()
 
-    expect(card(html)).toMatch(
-      /<th scope="row"><span class="hf-meta">1<\/span><\/th><td class="hf-numeric hf-key">1<\/td><td class="hf-numeric">3<\/td>/,
-    )
-    expect(card(html)).toMatch(
-      /<th scope="row"><span class="hf-meta">2<\/span><\/th><td class="hf-numeric hf-key">1<\/td><td class="hf-numeric">4<\/td>/,
-    )
+    expect(html).not.toContain('verloop-op-de-ranglijst')
     expect(html).not.toContain('onze-plek-door-de-jaren')
   })
 
-  it('is the same card for both choices of the switch, and asks for the results of the season only once', async () => {
-    const base = card(await render())
+  it('keeps the card Hoofdtrainer in a season whose results are of all clubs', async () => {
+    const html = await render()
 
-    expect(card(await render({ stand: 'laatste-5' }))).toBe(base)
-    expect(getLeagueResults).toHaveBeenCalledTimes(2)
-    expect(vi.mocked(getLeagueResults).mock.calls.every((call) => call[0] === '2026/27')).toBe(true)
+    expect(html.indexOf('id="hoofdtrainer"')).toBeGreaterThan(html.indexOf('id="stand"'))
+    expect(html).toContain('aria-label="De stand en de hoofdtrainer"')
   })
 
-  it('has no card, and no sentence, for a season whose results are not of all clubs', async () => {
-    vi.mocked(getLeagueResults).mockResolvedValue(leagueResultsData)
-
-    expect(await render()).not.toContain('verloop-op-de-ranglijst')
-  })
-
-  it('has no card for a season in which points were taken off', async () => {
-    vi.mocked(getMatchData).mockResolvedValue({
-      ...matchData,
-      standings: matchData.standings.map((row, index) => (index === 0 ? { ...row, pointsDeducted: 2 } : row)),
-    })
-
-    expect(await render()).not.toContain('verloop-op-de-ranglijst')
-  })
-
-  it('logs and leaves the card out when the results can not be read', async () => {
+  it('logs and keeps the table, without the switch, when the results can not be read', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
 
     vi.mocked(getLeagueResults).mockRejectedValue(new Error('down'))
 
     const html = await render()
 
-    expect(html).not.toContain('verloop-op-de-ranglijst')
     expect(html).toContain('id="stand"')
+    expect(html).not.toContain('Welke stand')
     expect(error).toHaveBeenCalledWith(expect.stringContaining('Could not read the league results'))
   })
 })

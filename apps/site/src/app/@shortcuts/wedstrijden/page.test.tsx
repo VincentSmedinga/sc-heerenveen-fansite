@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getMatchData, getMatchSeasons, getPlacePerRound } from '#src/matches'
+import { getMatchData, getMatchSeasons } from '#src/matches'
 import { matchData } from '#src/test-matches'
 
 import MatchesShortcuts from './page'
@@ -11,12 +11,9 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getEditorSources: vi.fn(() => Promise.resolve([])),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
-  getPlacePerRound: vi.fn(),
 }))
 
 beforeEach(() => {
-  vi.mocked(getPlacePerRound).mockReset()
-  vi.mocked(getPlacePerRound).mockResolvedValue(undefined)
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue(matchData)
   vi.mocked(getMatchSeasons).mockReset()
@@ -105,27 +102,5 @@ describe('the bar of /wedstrijden for the current season', () => {
 
   it('has Programma, which the current season has a card for', async () => {
     expect(await render()).toContain('href="#programma"')
-  })
-
-  it('has a link to the card with our place per round, right after the table, when the season has one', async () => {
-    vi.mocked(getPlacePerRound).mockResolvedValue([{ points: 3, position: 1, round: 1 }])
-
-    expect([...(await render()).matchAll(/<a [^>]*href="(#[^"]*)"/g)].map(([, href]) => href)).toEqual([
-      '#programma',
-      '#uitslagen',
-      '#uitslagen-knvb-beker',
-      '#stand',
-      '#verloop-op-de-ranglijst',
-    ])
-  })
-
-  it('has no link when the season has no line', async () => {
-    expect(await render()).not.toContain('#verloop-op-de-ranglijst')
-  })
-
-  it('leaves the link out when the card can not be read', async () => {
-    vi.mocked(getPlacePerRound).mockRejectedValue(new Error('down'))
-
-    expect(await render()).not.toContain('#verloop-op-de-ranglijst')
   })
 })

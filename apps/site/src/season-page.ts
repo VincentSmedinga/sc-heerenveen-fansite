@@ -36,6 +36,19 @@ export const goalsPath = '/wedstrijden/doelpunten'
 export const aroundPath = '/wedstrijden/rondom'
 
 /**
+ * The base address of the theme page Seizoen, one season from start to end, which is the
+ * address of its current season. Another season has an address below it. It counts no "all
+ * seasons".
+ */
+export const seasonThemePath = '/wedstrijden/seizoen'
+
+/**
+ * The address of the theme page Historie: every season side by side. It is the page of all
+ * seasons, so it has no season below it.
+ */
+export const historyPath = '/wedstrijden/historie'
+
+/**
  * The base address of the page Spelers, which is the address of its current
  * season. It has the picker and the addresses of a season that the other pages have.
  */

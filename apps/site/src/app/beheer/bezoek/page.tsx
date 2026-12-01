@@ -237,7 +237,7 @@ export default async function VisitPage() {
             </List.Item>
             <List.Item>
               Alle pagina’s van seizoenen en wedstrijden onder /wedstrijden tellen mee bij /wedstrijden. De seizoenen
-              van de cijfers, de resultaten, de doelpunten en Rondom tellen bij hun eigen pagina, zoals
+              van de cijfers, Seizoen, de resultaten, de doelpunten en Rondom tellen bij hun eigen pagina, zoals
               /wedstrijden/cijfers.
             </List.Item>
             <List.Item>

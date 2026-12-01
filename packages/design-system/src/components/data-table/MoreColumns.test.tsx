@@ -95,6 +95,29 @@ describe('DataTable.More', () => {
     expect(screen.getByRole('button', { name: 'Meer' })).toBeTruthy()
   })
 
+  it('puts two tables and their legend in one block beside each other, under the button', () => {
+    const { container } = render(
+      <DataTable.More beside>
+        <DataTable caption="Thuis" columns={columns} rows={rows} />
+        <DataTable caption="Uit" columns={columns} legend={tableLegend(figures)} rows={rows} />
+      </DataTable.More>,
+    )
+    const more = container.querySelector('.hf-data-table-more') as HTMLElement
+    const beside = more.querySelector(':scope > .hf-data-table-beside') as HTMLElement
+
+    // The button stays above both tables, and the tables and the legend are the parts that are
+    // laid out.
+    expect(more.firstElementChild?.tagName).toBe('BUTTON')
+    expect([...beside.children].map((child) => child.matches('.hf-bar-legend'))).toEqual([false, false, true])
+    expect(beside.querySelectorAll('table')).toHaveLength(2)
+  })
+
+  it('has no such block without beside', () => {
+    const { container } = render(table)
+
+    expect(container.querySelector('.hf-data-table-beside')).toBeNull()
+  })
+
   it('leaves a table without a more column as it was', () => {
     const { container } = render(
       <DataTable caption="Dagen" columns={['Dag', 'Weergaven']} rows={[{ cells: [1], header: 'ma' }]} />,

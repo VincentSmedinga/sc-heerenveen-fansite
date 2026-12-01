@@ -22,14 +22,23 @@ export const matchShortcuts = [
 export const standingsCardOf = (current: boolean) =>
   current ? ({ id: 'stand', name: 'Stand' } as const) : ({ id: 'eindstand', name: 'Eindstand' } as const)
 
-/** The name and the anchor of the card with the results per head coach, on Cijfers. */
+/**
+ * The name and the anchor of the card with the results per head coach, on Cijfers and on
+ * Historie.
+ */
 export const coachResultsCard = { id: 'resultaten-per-hoofdtrainer', name: 'Resultaten per hoofdtrainer' } as const
 
-/** The name and the anchor of the card with our place after each round, under the table. */
-export const placePerRoundShortcut = { id: 'verloop-op-de-ranglijst', name: 'Verloop op de ranglijst' } as const
+/** The name and the anchor of the card with our place after each round, on Seizoen. */
+export const placePerRoundCard = { id: 'verloop-op-de-ranglijst', name: 'Verloop op de ranglijst' } as const
 
-/** The name and the anchor of the card with every season with our place, on Cijfers. */
+/**
+ * The name and the anchor of the card with every season with our place, on Cijfers, and of the
+ * chart of our place on Historie.
+ */
 export const seasonBySeasonCard = { id: 'seizoen-voor-seizoen', name: 'Seizoen voor seizoen' } as const
+
+/** The name and the anchor of the card with every season in a table, on Historie. */
+export const seasonsCard = { id: 'de-seizoenen', name: 'De seizoenen' } as const
 
 /** The name and the anchor of the card with our results per kind of competition, on Cijfers. */
 export const competitionTallyCard = { id: 'per-competitie', name: 'Per competitie' } as const
@@ -89,25 +98,20 @@ export const coachesCardOf = (coachCount: number) =>
  * The links of the bar for the page of a season, in the order of the cards in the source, which
  * is the order on a narrow screen. The current season has Programma first, then a link for each
  * card with results (`withResults` are the competitions that have one, see `resultsCardsOf`),
- * then Stand, and after it the card with our place after each round when the season has one
- * (`withPlacePerRound`), or else the card with the head coaches when the season has a coach in
- * the table (`coachCount` above 0). A season that is over has Eindstand first, then that card,
- * and then the results.
+ * then Stand, and after it the card with the head coaches when the season has a coach in the
+ * table (`coachCount` above 0). A season that is over has Eindstand first, then that card, and
+ * then the results.
  */
 export const matchShortcutsOf = (
   current: boolean,
   coachCount = 0,
   withResults: readonly Competition[] = [],
-  withPlacePerRound = false,
 ): Shortcut[] => {
   const standings = standingsCardOf(current)
   const coaches = coachesCardOf(coachCount)
   const links: Shortcut[] = [{ href: `#${standings.id}`, label: standings.name }]
 
-  if (withPlacePerRound) {
-    links.push({ href: `#${placePerRoundShortcut.id}`, label: placePerRoundShortcut.name })
-  } else if (coachCount > 0) {
-    // A season with the card of our place per round has no coaches card: that one lists them.
+  if (coachCount > 0) {
     links.push({ href: `#${coaches.id}`, label: coaches.name })
   }
 

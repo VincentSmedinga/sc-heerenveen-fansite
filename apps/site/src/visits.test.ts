@@ -291,6 +291,12 @@ describe('visitOf', () => {
     expect(visitOf(request('/wedstrijden/resultaten/alle'))).toMatchObject({ path: '/wedstrijden/resultaten/alle' })
   })
 
+  it('counts the page of a season of Seizoen as a visit to /wedstrijden/seizoen, and Historie as itself', () => {
+    expect(visitOf(request('/wedstrijden/seizoen'))).toMatchObject({ path: '/wedstrijden/seizoen' })
+    expect(visitOf(request('/wedstrijden/seizoen/2025-26'))).toMatchObject({ path: '/wedstrijden/seizoen' })
+    expect(visitOf(request('/wedstrijden/historie'))).toMatchObject({ path: '/wedstrijden/historie' })
+  })
+
   it.each(['doelpunten', 'rondom'])('counts the page of a season of the theme %s as a visit to its page', (theme) => {
     const path = `/wedstrijden/${theme}`
 
@@ -405,6 +411,7 @@ describe('visitOf', () => {
       '/fans/uitblinker/van-het-jaar',
       '/redactie/[slug]',
       '/wedstrijden/cijfers/[seizoen]',
+      '/wedstrijden/seizoen/[seizoen]',
       '/wedstrijden/resultaten/[seizoen]',
       '/wedstrijden/doelpunten/[seizoen]',
       '/wedstrijden/rondom/[seizoen]',

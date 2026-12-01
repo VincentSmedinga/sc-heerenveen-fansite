@@ -80,7 +80,7 @@ Zo toetst axe de homepage met de kaart "Van de redactie" en de pagina `/redactie
 Voor `/wedstrijden` zet hij een verzonnen stand in de database (`e2e/standings.ts`), want de seed heeft geen wedstrijden en zonder stand heeft de kaart Stand geen knop voor een afbeelding.
 Heeft de database al een stand voor dit seizoen, dan laat hij die staan en haalt hij niets weg.
 Voor de pagina van een eerder seizoen, `/wedstrijden/<seizoen>`, zet hij verzonnen wedstrijden, doelpunten, een stand en de bronpagina's in het seizoen vóór het lopende (`e2e/earlier-season.ts`, met `seedMatches`), en haalt ze na de laatste test weer weg.
-Dat seizoen krijgt vijf hele speelronden van alle 18 clubs (`fullRounds`), zodat de kaart Verloop op de ranglijst een lijn heeft; het lopende seizoen heeft die kaart niet, want zijn verzonnen uitslagen zijn van zes clubs.
+Dat seizoen krijgt vijf hele speelronden van alle 18 clubs (`fullRounds`), zodat de kaart Verloop op de ranglijst op de themapagina Seizoen een lijn heeft; het lopende seizoen heeft die kaart niet, want zijn verzonnen uitslagen zijn van zes clubs.
 Heeft de database al echte wedstrijden voor dat seizoen, van een import, dan laat hij die staan.
 Verzonnen wedstrijden van een eerdere run haalt hij na de laatste test wel weg.
 Voor de kaart Seizoen voor seizoen op `/wedstrijden/cijfers/alle` zet hij onze rij in de stand van twee en drie jaar geleden (`e2e/final-places.ts`), de oudste met twee afgetrokken punten, zodat de kaart een lijn van vier seizoenen heeft, en haalt ze na de laatste test weer weg.
@@ -307,7 +307,7 @@ In het lopende seizoen staat onder de regel van een wedstrijd waarvoor een spel 
 De link staat los van de link naar de pagina van de wedstrijd.
 Een seizoen dat voorbij is, heeft de stand met de hoofdtrainers in de tweede kolom, vóór de uitslagen in de bron, dus op een telefoon bovenaan.
 Onder de stand en onder de uitslagen staat een link naar de kaart op de pagina Cijfers waar ze bij hoort, voor hetzelfde seizoen: de stand naar de pagina Cijfers, waar onze plek bovenaan staat, en de uitslagen naar "Het verloop van het seizoen".
-Op een telefoon staat onder de kop een balk "Op deze pagina:" met een link naar elke kaart (Programma, een link per kaart met uitslagen, Stand, Verloop op de ranglijst als het seizoen die heeft, en Hoofdtrainer, behalve in een seizoen met Verloop op de ranglijst; een eerder seizoen heeft geen Programma en noemt de stand Eindstand) (`Page.Shortcuts`, via het slot `@shortcuts` van de layout, in `app/@shortcuts/wedstrijden`); op een breed scherm is hij er niet.
+Op een telefoon staat onder de kop een balk "Op deze pagina:" met een link naar elke kaart (Programma, een link per kaart met uitslagen, Stand en Hoofdtrainer als het seizoen een trainer heeft; een eerder seizoen heeft geen Programma en noemt de stand Eindstand) (`Page.Shortcuts`, via het slot `@shortcuts` van de layout, in `app/@shortcuts/wedstrijden`); op een breed scherm is hij er niet.
 De balk volgt de pagina: de link naar de kaart waar je bent, heeft een rode streep en staat vooraan in de rij.
 De stand heeft een zacht vlak (`surface="soft"`), de hoofdtrainers een sterk vlak, en het programma en de uitslagen zijn wit.
 Dezelfde gegevens staan in twee blokken in de zijbalk van de homepage.
@@ -371,19 +371,7 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
   Met een persoon komt de naam uit de persoon, anders valt het eerste woord weg.
   Een naam van één woord, of een die met een voorvoegsel begint, blijft heel.
   Delen twee spelers van de tegenstander in het verslag een naam, dan krijgen ze de beginletter van hun voornaam, of de hele voornaam bij dezelfde letter.
-- **Verloop op de ranglijst:** een kaart op het zachte vlak (`surface="soft"`, anker `#verloop-op-de-ranglijst`, `PlacePerRoundCard` in `src/PlacePerRoundCard.tsx`, #411) in de zijbalk, direct onder de stand, met de laatste regel "Alleen de Eredivisie" en een link in de balk "Op deze pagina:".
-  De lijn is `BarChart.Trend` met plek 1 bovenaan en de speelrondes onderaan; ze is voor een schermlezer verborgen.
-  De x-as heeft een streepje met een getal bij ronde 1, een kwart, de helft, driekwart en de laatste ronde (1, 8, 17, 25 en 34), de y-as bij plek 1, de helft en de laatste plek (1, 9 en 18) (`axisTicks` in `src/placeHistory.ts`), en de tooltip zegt "Ronde 12: plek 4" met alleen de plek vet.
-  Bij elke nieuwe hoofdtrainer na de eerste staat een gestreepte lijn op de rand tussen twee rondes (`dividers` van `BarChart`, #992).
-  Boven een gesloten `Disclosure` staat een beschrijvingslijst (`DescriptionList`) met de hoogste en de laagste plek (met alle rondes, `roundRanges` en `placeLines` in `src/placeHistory.ts`).
-  Eén hoofdtrainer staat daaronder in een alinea met de naam; meer hoofdtrainers staan in een lijst, elk met de rondes en de plek van begin naar einde op een tweede regel ("Ronde 1–12 · plek 5 → 9", `coachLines` en `coachText`; de rondes komen uit de wedstrijden).
-  Een schermlezer hoort "t/m" bij het streepje en "naar" bij de pijl.
-  De uitklapper heeft twee tabellen naast elkaar met Ronde, # en P, ronde 1 bovenaan: de eerste helft van de rondes van het seizoen en de rest.
-  `placePerRoundOf` in `src/matches.ts` rekent de stand na elke ronde uit `league_results` (punten, doelsaldo, doelpunten voor, dan de naam).
-  Een ronde is een punt als alle wedstrijden van die ronde en van de rondes ervoor gespeeld zijn; anders is het een open plek.
-  Het lopende seizoen toont de lijn tot de laatste complete ronde.
-  Een seizoen zonder uitslagen van alle clubs, of met afgetrokken punten, heeft geen kaart en geen link in de balk.
-- **Hoofdtrainer of Hoofdtrainers:** (alleen in een seizoen zonder de kaart Verloop op de ranglijst, want die toont de trainers zelf, en dan staat ook de link in de balk er niet) een kaart met het sterke blauwe vlak (`surface="strong"`) in de zijbalk, onder de stand, met de hoofdtrainers van het seizoen uit de tabel `staff` (zie de README van `packages/db`), op volgorde van begin.
+- **Hoofdtrainer of Hoofdtrainers:** een kaart met het sterke blauwe vlak (`surface="strong"`) in de zijbalk, onder de stand, met de hoofdtrainers van het seizoen uit de tabel `staff` (zie de README van `packages/db`), op volgorde van begin.
   De kop is "Hoofdtrainer" bij één trainer en "Hoofdtrainers" bij meer, met altijd het anker `#hoofdtrainer`.
   Elke trainer is een regel (`ShortStaff`) met zijn naam, zoals de naam van een speler: de voornaam in het normale gewicht en de achternaam in het sterkere (`splitPersonName` in `src/player-name.ts`), met "(interim)" erachter in het normale gewicht.
   Een seizoen met één trainer toont alleen de naam.
@@ -543,8 +531,9 @@ De bronvermelding (`SourceCredit`) staat onderaan de rechter kolom, zoals die va
 ### De themapagina's van Wedstrijden
 
 Cijfers wordt in stappen zes themapagina's (#1812).
-Er zijn er nu drie: Resultaten (#1814), en Doelpunten en Rondom (#1815).
-Elke staat op `/wedstrijden/<thema>` (het lopende seizoen), `/wedstrijden/<thema>/<seizoen>` en `/wedstrijden/<thema>/alle`, met `<thema>` `resultaten`, `doelpunten` of `rondom`.
+Er zijn er nu vijf: Resultaten (#1814), Doelpunten en Rondom (#1815), en Seizoen en Historie (#1816).
+Resultaten, Doelpunten en Rondom staan op `/wedstrijden/<thema>` (het lopende seizoen), `/wedstrijden/<thema>/<seizoen>` en `/wedstrijden/<thema>/alle`, met `<thema>` `resultaten`, `doelpunten` of `rondom`.
+Seizoen staat op `/wedstrijden/seizoen` en `/wedstrijden/seizoen/<seizoen>`, zonder `/alle`, en Historie alleen op `/wedstrijden/historie`.
 De balk van Wedstrijden heeft er nog geen link naar, en Cijfers verandert nog niet: dat doet #1817.
 
 - **De opbouw** staat in `ThemePage` (`src/ThemePage.tsx`), en elke themapagina gebruikt haar: het thema als enige kop van niveau 1, de keuzes ernaast, de kerngetallen, desgewenst een kaart over de hele breedte (`full`), twee kolommen en de bronvermelding.
@@ -554,8 +543,9 @@ De balk van Wedstrijden heeft er nog geen link naar, en Cijfers verandert nog ni
   De volgorde in de bron is de volgorde op een telefoon.
 - **De keuzes:** `ThemeChoices` is de seizoenskiezer, met "Alle seizoenen" eerst, en de schakelaar van de competitie.
   De kiezer gaat via `<adres>/kies` (`pickedSeasonResponse`).
+  Een pagina biedt alleen een keuze als elke kaart haar volgt: Seizoen geeft alleen de seizoenskiezer, en Historie alleen de schakelaar.
 - **Niets te tonen:** `notice` zet een zin in de plaats van de kerngetallen en de kaarten.
-  `NoMatchesYet` is die zin voor een seizoen zonder gespeelde wedstrijd, met de weg naar het vorige seizoen en naar alle seizoenen, en `ThemeNotice` voor een eigen zin.
+  `NoMatchesYet` is die zin voor een seizoen zonder gespeelde wedstrijd, met de weg naar het vorige seizoen en, behalve op Seizoen (`allSeasons={false}`), naar alle seizoenen, en `ThemeNotice` voor een eigen zin.
 - **De gegevens:** `loadSeasonPage` voor een seizoen, en `loadAllSeasons`, `readSearchableMatches` en de titel en beschrijving uit `src/theme-data.ts`.
   Het lopende seizoen is nooit "niet gevonden".
 - **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld, met de ring naast de tabellen waar de kaart breed genoeg is (`DonutChart.WithTables`), en in de zijkolom Thuis en uit en Records.
@@ -569,6 +559,29 @@ De balk van Wedstrijden heeft er nog geen link naar, en Cijfers verandert nog ni
   Zonder kaart voor de tweede kolom heeft de pagina er geen.
   Een seizoen zonder aantal toeschouwers, scheidsrechter en formatie zegt dat in een zin, met een link naar alle seizoenen.
   Het lopende seizoen zonder gespeelde wedstrijd heeft de zin van `NoMatchesYet`.
+- **Seizoen** (`app/wedstrijden/seizoen`): in de brede kolom Verloop van het seizoen, Verloop op de ranglijst en Hoe de wedstrijden verlopen, met de twee tabellen van die laatste naast elkaar waar de kaart breed genoeg is (`beside` op `DataTable.More`) en daar met de rijen Wij en Zij onder Eerste doelpunt, en in de zijkolom Reeksen.
+  De eerste drie tellen de competitie van het seizoen en Reeksen elke wedstrijd, en elke kaart zegt dat op haar laatste regel.
+  De pagina leest `?competitie=` niet.
+  De vier kerngetallen (`seasonKeyFigures`) zijn van de competitie: onze plek, de wedstrijden, gewonnen–gelijk–verloren en de punten.
+  Ze komen uit onze rij van de stand, die ook de wedstrijden telt waarvan we de uitslag niet kennen en de punten geeft zoals ze waren: 2 voor winst tot 1995, na aftrek.
+  Zonder rij met een gespeelde wedstrijd tellen ze de uitslagen, met 3 punten voor winst en zonder plek.
+- **Historie** (`app/wedstrijden/historie`): de kaart Seizoen voor seizoen met de grafiek van onze plek over de hele breedte (`PlaceBySeasonCard`), en daaronder twee even brede kolommen met links De seizoenen (`SeasonsCard`) en rechts Resultaten per hoofdtrainer.
+  Alles volgt de schakelaar, behalve onze plek, die van de competitie van het seizoen blijft.
+  Elk seizoen in De seizoenen linkt naar zijn pagina Seizoen.
+  Onder de grafiek staan wat ze toont, waar de cijfers staan, de afgetrokken punten en de seizoenen in de Eerste divisie; onder de tabel de link, wat de cijfers tellen en welke competitiewedstrijden ontbreken.
+  De vier kerngetallen (`historyKeyFigures`) zijn het aantal seizoenen met een wedstrijd van de keuze, de wedstrijden, gewonnen–gelijk–verloren en de doelpunten.
+- **Verloop op de ranglijst:** een witte kaart op Seizoen (anker `#verloop-op-de-ranglijst`, `PlacePerRoundCard` in `src/PlacePerRoundCard.tsx`, #411, tot #1816 op `/wedstrijden`), met de laatste regel "Alleen de Eredivisie".
+  De lijn is `BarChart.Trend` met plek 1 bovenaan en de speelrondes onderaan; ze is voor een schermlezer verborgen.
+  De x-as heeft een streepje met een getal bij ronde 1, een kwart, de helft, driekwart en de laatste ronde (1, 8, 17, 25 en 34), de y-as bij plek 1, de helft en de laatste plek (1, 9 en 18) (`axisTicks` in `src/placeHistory.ts`), en de tooltip zegt "Ronde 12: plek 4" met alleen de plek vet.
+  Bij elke nieuwe hoofdtrainer na de eerste staat een gestreepte lijn op de rand tussen twee rondes (`dividers` van `BarChart`, #992).
+  Boven een gesloten `Disclosure` staat een beschrijvingslijst (`DescriptionList`) met de hoogste en de laagste plek (met alle rondes, `roundRanges` en `placeLines` in `src/placeHistory.ts`).
+  Eén hoofdtrainer staat daaronder in een alinea met de naam; meer hoofdtrainers staan in een lijst, elk met de rondes en de plek van begin naar einde op een tweede regel ("Ronde 1–12 · plek 5 → 9", `coachLines` en `coachText`; de rondes komen uit de wedstrijden).
+  Een schermlezer hoort "t/m" bij het streepje en "naar" bij de pijl.
+  De uitklapper heeft twee tabellen naast elkaar met Ronde, # en P, ronde 1 bovenaan: de eerste helft van de rondes van het seizoen en de rest.
+  `placePerRoundOf` in `src/matches.ts` rekent de stand na elke ronde uit `league_results` (punten, doelsaldo, doelpunten voor, dan de naam).
+  Een ronde is een punt als alle wedstrijden van die ronde en van de rondes ervoor gespeeld zijn; anders is het een open plek.
+  Het lopende seizoen toont de lijn tot de laatste complete ronde.
+  Een seizoen zonder uitslagen van alle clubs, of met afgetrokken punten, heeft de kaart niet.
 
 ### De spelers
 

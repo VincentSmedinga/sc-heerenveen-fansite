@@ -42,6 +42,24 @@ describe('data-table.css', () => {
     expect(css.slice(start)).toMatch(/^[^@]*\.hf-flag \{\s*max-inline-size: none;/u)
   })
 
+  it('puts two tables under each other, and side by side from 34.25rem of the block, with the legend under both', () => {
+    const start = css.indexOf('.hf-data-table-beside {')
+    const wide = css.indexOf('@container hf-data-table-more (inline-size >= 34.25rem)')
+
+    expect(start).not.toBe(-1)
+    // One column that may be narrower than its content, so a phone does not scroll sideways.
+    expect(css.slice(start, css.indexOf('> *', start))).toContain('grid-template-columns: minmax(0, 1fr);')
+    expect(css.slice(start, css.indexOf('> *', start))).toContain('gap: var(--hf-space-l) var(--hf-space-m);')
+    expect(wide).toBeGreaterThan(start)
+
+    const rules = css.slice(wide, css.indexOf('\n  }\n', wide))
+
+    expect(rules).toContain('grid-template-columns: repeat(2, minmax(0, 1fr));')
+    expect(rules).toMatch(/> \.hf-bar-legend \{\s*grid-column: 1 \/ -1;/u)
+    // The cells keep their space: a table that does not fit never gets tighter.
+    expect(rules).not.toContain('padding')
+  })
+
   it('lets a name go under its flag where the place is narrow for the size of the text', () => {
     const start = css.indexOf('@container hf-data-table-more (inline-size < 12em)')
 

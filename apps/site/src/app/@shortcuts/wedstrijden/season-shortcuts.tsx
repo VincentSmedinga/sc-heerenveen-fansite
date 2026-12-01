@@ -3,7 +3,7 @@ import type { Competition } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { Page } from '@fansite/design-system'
 
-import { getMatchData, getMatchSeasons, getPlacePerRound, overviewOf, resultsPerCompetition } from '#src/matches'
+import { getMatchData, getMatchSeasons, overviewOf, resultsPerCompetition } from '#src/matches'
 import { matchShortcutsOf } from '#src/matchShortcuts'
 
 /**
@@ -22,7 +22,6 @@ export async function SeasonShortcuts({ season }: { season: string }) {
 
   let coachCount: number
   let withResults: Competition[]
-  let withPlacePerRound: boolean
 
   try {
     if (!current && !(await getMatchSeasons()).includes(season)) {
@@ -40,18 +39,5 @@ export async function SeasonShortcuts({ season }: { season: string }) {
     return null
   }
 
-  try {
-    // The card is no more than a card: when it can't be read the page leaves it out, and so
-    // does the bar.
-    withPlacePerRound = (await getPlacePerRound(season)) !== undefined
-  } catch {
-    withPlacePerRound = false
-  }
-
-  return (
-    <Page.Shortcuts
-      items={matchShortcutsOf(current, coachCount, withResults, withPlacePerRound)}
-      label="Op deze pagina:"
-    />
-  )
+  return <Page.Shortcuts items={matchShortcutsOf(current, coachCount, withResults)} label="Op deze pagina:" />
 }

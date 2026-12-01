@@ -4025,6 +4025,8 @@
   Een open plek is eerlijker dan een gok.
 - **Alternatieven:** op Cijfers, naast "Onze plek in de competitie"; een nieuw onderdeel `LineChart`.
 - **Later:** zie _De kaart heet "Verloop op de ranglijst" en toont de hoogste en laagste plek als lijst_ in `redactie.md`: de kaart heet nu "Verloop op de ranglijst" met het anker `#verloop-op-de-ranglijst`, de zin boven de tabel is een lijst boven de uitklapper en het label van een punt noemt de punten niet meer.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (1 december 2026, #1816): de kaart staat niet meer op Wedstrijden maar op de themapagina Seizoen, in de brede kolom, wit en zonder link in een balk "Op deze pagina:".
+  Wat de kaart toont en wanneer ze ontbreekt, blijft zo.
 
 ## Een seizoen zonder gegevens heeft geen kaart Onze plek per speelronde
 
@@ -5861,6 +5863,8 @@
 - **Later:** zie _De competitie heet naar de wedstrijden die we tellen_ (30 november 2026) in `redactie.md`: de regel over de plek onder de tabel is weg (#1762).
   Alleen zonder stand van welk seizoen ook zegt de kaart nog dat we de plek niet kennen.
 - **Later:** zie _Seizoen voor seizoen zegt wat de cijfers tellen_ en _Seizoen voor seizoen zegt welke competitiewedstrijden ontbreken_ (30 november 2026): onder de tabel staat weer welke competities de cijfers tellen en van welke competitie de plek is, en wat we van een seizoen missen.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (1 december 2026, #1816): op de themapagina Historie zijn de grafiek en de tabel twee kaarten, Seizoen voor seizoen en De seizoenen, en linkt een seizoen naar zijn pagina Seizoen.
+  Op Cijfers blijft de kaart zoals ze was.
 
 ## Wedstrijden · Cijfers heeft de kaart Per competitie, met een rij per soort competitie
 
@@ -9017,6 +9021,20 @@
   - **Een lege kolom:** zonder scheidsrechter en zonder formatie heeft Rondom geen tweede kolom, en blijft haar plaats leeg.
     Een lege sectie met een naam zegt een schermlezer niets.
   - **De balk:** tot #1817 heeft de balk van Wedstrijden geen link naar Doelpunten en Rondom.
+- **Keuzes bij het bouwen** (1 december 2026, Seizoen en Historie, #1816):
+  - **Kaartvlakken:** op Seizoen zijn de drie kaarten in de brede kolom wit en is Reeksen zacht.
+    Op Historie zijn alle drie de kaarten wit.
+    Verloop op de ranglijst is daarmee wit; op Wedstrijden was ze zacht.
+    Op Cijfers blijven de kaarten zoals ze waren.
+  - **Reeksen** heeft op Seizoen de laatste regel "Alle wedstrijden van het seizoen".
+  - **Twee tabellen naast elkaar:** zie _`DataTable.More` zet twee tabellen naast elkaar waar daar plaats voor is_ in `designsysteem.md`.
+  - **Wij en Zij:** op Seizoen heten de rijen van de tabel Eerste doelpunt "Wij" en "Zij", want de kop van de tabel zegt de rest.
+    Voor en Tegen was het alternatief, maar de tabel ernaast gebruikt Voor al voor de stand bij de rust.
+    Op Cijfers blijven de rijen "Wij scoren eerst" en "De tegenstander scoort eerst".
+  - **Onder de grafiek van Historie** staan wat ze toont, dat de cijfers in De seizoenen staan, de afgetrokken punten en de seizoenen in de Eerste divisie.
+    **Onder De seizoenen** staan "Een seizoen linkt naar zijn pagina Seizoen.", wat de cijfers tellen en welke competitiewedstrijden ontbreken.
+  - **Seizoen zonder uitslagen:** een seizoen dat voorbij is en geen gespeelde wedstrijd heeft, zegt "Van 2010/11 hebben we geen uitslagen.", zonder link, want Seizoen heeft geen alle seizoenen.
+  - **De balk:** tot #1817 heeft de balk van Wedstrijden geen link naar Seizoen en Historie, en de links op Wedstrijden naar Cijfers blijven.
 
 ## De themapagina's heten Seizoen, Resultaten, Doelpunten, Rondom, Historie en Beker en Europa
 
@@ -9051,3 +9069,23 @@
   Alle seizoenen zonder één aantal toeschouwers en zonder scheidsrechter zeggen "We hebben nog geen toeschouwers of scheidsrechters.".
 - **Waarom:** de schakelaar blijft dan de weg naar een competitie die wel gegevens heeft, en de zin klopt voor het seizoen dat hij noemt.
 - **Alternatieven:** de zin ook bij een competitie zonder gegevens; dan zegt hij iets over het seizoen dat niet waar is.
+
+## Seizoen heeft geen schakelaar van de competitie
+
+- **Datum:** 1 december 2026
+- **Besluit:** Seizoen kiest alleen het seizoen (#1816).
+  Verloop van het seizoen, Verloop op de ranglijst en Hoe de wedstrijden verlopen tellen de competitie, Reeksen telt elke wedstrijd, en elke kaart zegt dat.
+- **Waarom:** een pagina biedt alleen een keuze als elke kaart haar volgt, en drie van de vier kaarten rusten op de speelrondes van de competitie.
+- **Alternatieven:** een schakelaar die alleen Reeksen volgt.
+
+## De kerngetallen van Seizoen komen uit onze rij van de stand
+
+- **Datum:** 1 december 2026
+- **Besluit:** onze plek, de wedstrijden, gewonnen–gelijk–verloren en de punten op Seizoen komen uit onze rij van de stand (#1816).
+  Heeft de stand geen rij van ons met een gespeelde wedstrijd, dan tellen de laatste drie de uitslagen van de competitie, met 3 punten voor winst, en is er geen plek.
+- **Waarom:** van 1991/92 kennen we 4 van de 38 competitiewedstrijden en van 2007/08 geen van de 34, op de kopie van acceptatie van 25 november 2026.
+  De stand telt ze allemaal.
+  Ze geeft ook de punten zoals ze waren, met 2 voor winst tot 1995 en na aftrek.
+- **Nadeel:** de kaarten eronder tellen de uitslagen die we kennen, dus in zo'n seizoen en bij een stand die achterloopt, kan een kaart een ander aantal tonen.
+  Verloop van het seizoen telt ook van vóór 1995 3 punten voor winst.
+- **Alternatieven:** alles uit de uitslagen tellen (dan staat er bij 1991/92 "4 wedstrijden"); alleen de plek en de punten uit de stand (dan kloppen de vier getallen niet met elkaar).
