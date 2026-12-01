@@ -79,6 +79,15 @@ describe('the cards in the table Per seizoen', () => {
     expect(legendsOf(html)).toEqual(['gespeeld, basis, minuten, doelpunten, assists, geel, rood'])
   })
 
+  it('has the full stop inside the legend, after rood and after assists, so it never stands alone', () => {
+    const html = render([season('2004/05')])
+
+    // The first shows with every column, the second while geel and rood are behind the button.
+    expect(html).toMatch(/ rood<span class="hf-table-legend-stop">\.<\/span><\/span><\/span> /)
+    expect(html).toMatch(/ assists<span class="hf-table-legend-stop-closed">\.<\/span><\/span>/)
+    expect(html).not.toMatch(/<\/span><\/span>\./)
+  })
+
   it('counts a yellow-red card in both columns: the figures are those of the seasons', () => {
     const [row] = cards(false, [season('2004/05', { red: 1, yellow: 1 })]).rows
 
@@ -132,7 +141,7 @@ describe('the table Per seizoen', () => {
       '<span title="Rood">',
     ])
     expect(html.indexOf('2004/05')).toBeLessThan(html.indexOf('2003/04'))
-    expect(html).toContain('<a href="/spelers/2004-05">2004/05</a>')
+    expect(html).toContain('<a href="/spelers/2004-05"><span class="hf-data-table-whole">2004/05</span></a>')
     expect(html).toContain('<span class="hf-meta hf-data-table-aside">nr. 35</span>')
     expect(html).toContain('<tr class="hf-data-table-total"><th scope="row">Totaal</th>')
     expect(html).toMatch(

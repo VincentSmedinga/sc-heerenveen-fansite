@@ -148,7 +148,7 @@ describe('the page /wedstrijden/rondom/2025-26', () => {
     const html = await render({ competitie: 'beker' })
 
     expect(headingsOf(html)).toEqual(['1 ', '2 toeschouwers'])
-    expect(cardOf(html, 'toeschouwers')).toContain('We hebben van dit seizoen nog geen toeschouwersaantallen.')
+    expect(cardOf(html, 'toeschouwers')).toContain('Van 2025/26 hebben we geen toeschouwersaantallen.')
     expect(html).not.toContain('hebben we geen toeschouwers, scheidsrechters of formaties')
     expect(keyFiguresOf(html)).toEqual([])
   })

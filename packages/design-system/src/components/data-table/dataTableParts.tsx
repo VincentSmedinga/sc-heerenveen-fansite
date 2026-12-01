@@ -19,6 +19,7 @@ import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { TableScroll } from '../table-scroll/TableScroll'
 import { isSortableColumn } from './sortRows'
+import { wholeSeasons } from './wholeSeasons'
 
 /** A column given as a string is a column with that name and nothing else. */
 export const columnOf = (column: DataTableColumn | string): DataTableColumn =>
@@ -155,7 +156,7 @@ export const TableRows = ({
                   <span className="hf-visually-hidden">{row.header}</span>
                 </>
               ) : (
-                row.display
+                wholeSeasons(row.display)
               )}
             </th>
             {columns.slice(1).map((column) => (
@@ -181,21 +182,21 @@ export const TableRows = ({
               {marked(
                 row,
                 row.href === undefined ? (
-                  (row.display ?? row.header)
+                  wholeSeasons(row.display ?? row.header)
                 ) : (
-                  <Link href={row.href}>{row.display ?? row.header}</Link>
+                  <Link href={row.href}>{wholeSeasons(row.display ?? row.header)}</Link>
                 ),
               )}
               {row.footnote === undefined ? null : <FootnoteMark footnote={row.footnote} footnotes={footnotes} />}
               {row.aside === undefined ? null : (
                 <>
                   {' '}
-                  <span className="hf-meta hf-data-table-aside">{row.aside}</span>
+                  <span className="hf-meta hf-data-table-aside">{wholeSeasons(row.aside)}</span>
                 </>
               )}
               {row.note === undefined ? null : <span className="hf-visually-hidden">{`, ${row.note}`}</span>}
               {row.secondary === undefined ? null : (
-                <span className="hf-meta hf-data-table-secondary">{row.secondary}</span>
+                <span className="hf-meta hf-data-table-secondary">{wholeSeasons(row.secondary)}</span>
               )}
             </th>
             {row.cells.map((cell, index) => (
@@ -208,7 +209,7 @@ export const TableRows = ({
                 )}
                 key={columns[index + 1]?.name ?? index}
               >
-                {textOf(cell)}
+                {wholeSeasons(textOf(cell))}
                 {typeof cell === 'object' && cell.footnote !== undefined ? (
                   <FootnoteMark footnote={cell.footnote} footnotes={footnotes} />
                 ) : null}
@@ -233,7 +234,7 @@ const textOfNode = (cell: unknown): ReactNode => {
     return textOfNode(cell.content)
   }
 
-  return typeof cell === 'number' ? formatNumber(cell) : (cell as ReactNode)
+  return typeof cell === 'number' ? formatNumber(cell) : wholeSeasons(cell as ReactNode)
 }
 
 /** The classes of the header and the cells of a column of a table with text. */
@@ -311,9 +312,13 @@ export const TextTableRows = ({
       return (
         <tr key={row.header}>
           <th scope="row">
-            {row.href === undefined ? row.header : <Link href={row.href}>{row.header}</Link>}
+            {row.href === undefined ? (
+              wholeSeasons(row.header)
+            ) : (
+              <Link href={row.href}>{wholeSeasons(row.header)}</Link>
+            )}
             {row.secondary === undefined ? null : (
-              <span className="hf-meta hf-data-table-secondary">{row.secondary}</span>
+              <span className="hf-meta hf-data-table-secondary">{wholeSeasons(row.secondary)}</span>
             )}
             {folded.length === 0 ? null : (
               <span className="hf-meta hf-data-table-secondary hf-data-table-folded">

@@ -79,15 +79,10 @@ describe('the small cards with a ranking', () => {
 })
 
 describe('the small card De nul gehouden', () => {
-  const render = (matches = matchData.matches) =>
+  const render = (matches = matchData.matches, over?: string) =>
     withoutIcons(
       renderToStaticMarkup(
-        <CleanSheetsShortCard
-          href="/wedstrijden/doelpunten#de-nul-gehouden"
-          matches={matches}
-          now={now}
-          when="dit seizoen"
-        />,
+        <CleanSheetsShortCard href="/wedstrijden/doelpunten#de-nul-gehouden" matches={matches} now={now} over={over} />,
       ),
     )
 
@@ -114,6 +109,17 @@ describe('the small card De nul gehouden', () => {
     expect(plain(html)).toContain('Nog niet de nul gehouden dit seizoen.')
     expect(html).not.toContain('<strong>')
     expect(html).not.toContain('De laatste keer')
+  })
+
+  it('says without "nog" that we did not keep a clean sheet in a season that is over', () => {
+    const conceded = matchData.matches.map((match) => ({
+      ...match,
+      goalsAgainst: match.status === 'played' ? 1 : null,
+    }))
+    const text = plain(render(conceded, '1991/92'))
+
+    expect(text).toContain('In 1991/92 hebben we de nul niet gehouden.')
+    expect(text).not.toContain('Nog niet')
   })
 
   it('is left out before a match is played', () => {

@@ -106,7 +106,8 @@ type DataTableBaseProps = Omit<ComponentPropsWithoutRef<'table'>, 'children'> & 
  * cells or cells with more than text. A row can have a link in its header (`href`). A long row
  * header, such as a path, wraps instead of making the table wider than the space. In a
  * `DataTable.More` with all its columns it breaks only between words, and the table scrolls.
- * base/table.css gives it its look.
+ * A season such as `2025/26` never breaks: the table keeps it whole wherever it is text (see
+ * `wholeSeasons`). base/table.css gives it its look.
  *
  * A row can have a `position`, its place in a ranking: the table then has a column `#` before
  * the row headers. That is for a table in the order of the ranking, so not a sortable one.
