@@ -1,7 +1,10 @@
+import { expect } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { Card } from '../card/Card'
+import { brokenWords } from '../data-table/linesOfWords'
 import { Heading } from '../heading/Heading'
 import { type TableColumn, tableColumns } from '../table-columns'
 import { TopScorersTable, type TopScorersTableRow } from './TopScorersTable'
@@ -75,8 +78,8 @@ const longRows: TopScorersTableRow[] = [
   { goals: 1, players: [{ id: 25, surname: 'Zonnetje' }], position: 10 },
 ]
 
-// Long names: the surname with a prefix, and a row that players share. They wrap at a space in
-// a narrow place, and a word that is wider than the place breaks anywhere.
+// Long names: the surname with a prefix, and a row that players share. They wrap at a space or
+// a hyphen in a narrow place, and only a word that is wider than the place breaks anywhere.
 const longNameRows: TopScorersTableRow[] = [
   {
     goals: 4,
@@ -139,6 +142,17 @@ const yearsRows: TopScorersTableRow[] = [
   { goals: 4, players: [{ givenName: 'Joris', id: 3, surname: 'Testvoort', years: '1995–2002' }], position: 2 },
   { goals: 2, players: [{ givenName: 'Rick', id: 4, surname: 'Demo', years: '2010–2012' }], position: 4 },
   { goals: 1, players: [{ givenName: 'Pieter', id: 5, surname: 'Voorbeeld', years: '2014–2022' }], position: 5 },
+]
+
+// The years under long surnames, as on a phone.
+const yearsLongRows: TopScorersTableRow[] = [
+  {
+    goals: 113,
+    players: [{ givenName: 'Wouter', id: 1, surname: 'Voorbeeldingason', years: '2012–2014' }],
+    position: 1,
+  },
+  { goals: 87, players: [{ givenName: 'Gerrit', id: 2, surname: 'Proefmansdottir', years: '1998–2005' }], position: 2 },
+  { goals: 9, players: [{ id: 3, surname: 'Testvoort', years: '1995–2002' }], position: 3 },
 ]
 
 const caption = 'Doelpuntenmakers van sc Heerenveen in het seizoen 2026/27, in de Eredivisie en de KNVB Beker'
@@ -212,6 +226,12 @@ export const PerMatch = meta.story({
 
 export const Years = meta.story({
   name: 'Met de kolom Jaren, een rij per speler',
+  play: async ({ canvas }) => {
+    // The place is wide enough for the column, so the years are in it and not under the name.
+    await expect(canvas.getByRole('columnheader', { name: 'Jaren' })).toBeVisible()
+    await expect(canvas.getByRole('rowheader', { name: 'Wouter Proefman' })).toBeVisible()
+    await expect(canvas.getByRole('cell', { name: '2012–2014' })).toBeVisible()
+  },
   render: () => (
     <div style={{ maxInlineSize: '32rem' }}>
       <Card aria-labelledby="doelpuntenmakers-kop">
@@ -224,7 +244,47 @@ export const Years = meta.story({
   ),
 })
 
+export const YearsNarrow = meta.story({
+  name: 'Smal, met de jaren onder de naam',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Op een smalle plek, zoals een telefoon, vervalt de kolom Jaren en staan de jaren onder de naam. De naam breekt dan niet middenin een woord, en een schermlezer hoort de jaren één keer, bij de speler.',
+      },
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready
+
+    await expect(canvas.queryByRole('columnheader', { name: 'Jaren' })).toBeNull()
+    await expect(canvas.getByRole('rowheader', { name: 'Wouter Voorbeeldingason 2012–2014' })).toBeVisible()
+    // The cell of the column is gone, also for a screen reader.
+    await expect(canvas.queryByRole('cell', { name: '2012–2014' })).toBeNull()
+
+    const block = canvasElement.querySelector<HTMLElement>('.hf-table-scroll')!
+    await expect(brokenWords(block.querySelectorAll('tbody th'))).toEqual([])
+    await expect(block.scrollWidth).toBeLessThanOrEqual(block.clientWidth)
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
+  },
+  render: () => (
+    <div style={{ maxInlineSize: '18rem' }}>
+      <Card aria-labelledby="doelpuntenmakers-kop">
+        <Heading id="doelpuntenmakers-kop" level={2}>
+          Topscorers
+        </Heading>
+        <TopScorersTable caption={caption} rows={yearsLongRows} showYears />
+      </Card>
+    </div>
+  ),
+})
+
 export const LongNames = meta.story({
   name: 'Lange namen breken af op een spatie',
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+
+    await expect(brokenWords(canvasElement.querySelectorAll('tbody th'))).toEqual([])
+  },
   render: render('20rem', longNameRows),
 })

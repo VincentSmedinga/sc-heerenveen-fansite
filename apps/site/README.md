@@ -695,6 +695,7 @@ De themapagina's van Wedstrijden gebruiken dezelfde hulp voor hun eigen `/alle`.
 De keuze van competitie werkt ook hier, via `?competitie=`.
 De wedstrijden van alle seizoenen komen uit `getAllTimeMatches` (één query: `listAllMatchGoals` in `@fansite/db/queries`, een uur bewaard); de tellingen staan in `src/all-time-players.ts` en de kaarten in `src/AllTimePlayersCards.tsx`.
 De hoofdkolom heeft "Topscorers sinds 1990/91" (anker `#topscorers-sinds-1990-91`): de eerste tien plaatsen als `TopScorersTable` met de kolom Jaren (`showYears`), en in een `ShowAll`: de knop "Toon de top 25" zet de plaatsen 11 tot en met 25 in dezelfde tabel, met balken op de schaal van de eerste plaats.
+Op een smalle kaart, zoals op een telefoon, vervalt de kolom Jaren en staan de jaren onder de naam.
 De jaren bij de club komen uit de seizoenen in de selectie (`getPersonSeasons`, `listPersonSeasons`): `2012/13` en `2013/14` zijn `2012–2014`.
 Onder de kaart staat van hoeveel gespeelde wedstrijden we de doelpuntenmakers niet kennen.
 De zijkolom begint met de zachte kaart Records (`#records`, `PlayerRecordsCard`, met `playerRecordsOf` in `src/all-time-players.ts`): de meeste doelpunten in één seizoen (de eerste plaats van Clubtopscorer per seizoen) en in één wedstrijd, de jongste en de oudste doelpuntenmaker (de leeftijd in jaren en dagen op de dag van de wedstrijd, uit `getPersonBirthDates`; een speler zonder volledige geboortedatum telt niet mee, en de datum zelf staat nooit op de pagina) en het snelste doelpunt (alleen met een minuut van 1 tot en met 90).

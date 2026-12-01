@@ -292,6 +292,30 @@ describe('TopScorersTable', () => {
       expect(plain.container.firstElementChild?.classList.contains('hf-top-scorers-years')).toBe(false)
     })
 
+    it('has the years in the row header too, behind the name, for a narrow place', () => {
+      const { container } = render(<TopScorersTable {...props} rows={yearsRows} showYears />)
+      const header = screen.getAllByRole('rowheader')[0]!
+
+      expect(header.textContent).toBe('Wouter Proefman 2012–2014')
+      expect(header.querySelector('.hf-top-scorers-folded-years')?.textContent).toBe('2012–2014')
+      // The heading and the cells of the column carry the class that hides them there, so only
+      // one of the two shows (bar.css).
+      expect([...container.querySelectorAll('.hf-top-scorers-years-column')].map((cell) => cell.tagName)).toEqual([
+        'TH',
+        ...yearsRows.flatMap((row) => row.players.map(() => 'TD')),
+      ])
+    })
+
+    it('has no line for the years of a player whose years are unknown', () => {
+      const unknown: TopScorersTableRow[] = [
+        { goals: 1, players: [{ id: 1, surname: 'Demo', years: '' }], position: 1 },
+      ]
+      const { container } = render(<TopScorersTable {...props} rows={unknown} showYears />)
+
+      expect(screen.getByRole('rowheader').textContent).toBe('Demo')
+      expect(container.querySelector('.hf-top-scorers-folded-years')).toBeNull()
+    })
+
     it('keeps the plain legend of the goals', () => {
       render(<TopScorersTable {...props} rows={yearsRows} showYears />)
 
@@ -349,10 +373,12 @@ describe('TopScorersTable', () => {
     it('says in the legend what doelpunten per wedstrijd is, with the icons of both columns', () => {
       const { container } = render(<TopScorersTable {...props} rows={perMatchRows} showGoalsPerMatch />)
 
-      expect(legendOf(container)).toEqual(['doelpunten', 'doelpunten per wedstrijd'])
+      expect(legendOf(container)).toEqual(['doelpunten', 'doelpunten per wedstrijd.'])
       expect(container.querySelector('.hf-bar-legend')?.textContent).toContain(
         '. Doelpunten per wedstrijd: de doelpunten gedeeld door de wedstrijden die de speler speelde, ook als invaller, volgens de selectie op Wikipedia.',
       )
+      // The full stop is part of the last item, so it never stands alone on a line.
+      expect(container.querySelector('.hf-table-legend-item:last-child .hf-table-legend-stop')?.textContent).toBe('.')
     })
   })
 

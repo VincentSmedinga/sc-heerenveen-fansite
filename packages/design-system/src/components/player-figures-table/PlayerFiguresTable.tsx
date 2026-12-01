@@ -71,6 +71,7 @@ const columns = [
  * yellow-red card counts as a yellow and a red card.
  * The table has no bars: it is for looking a player up. Put it in `DataTable.More`: where it
  * has little room, the line-ups, the substitutions and the cards then wait behind the button.
+ * The full stop after the legend is part of its last item, so it never stands alone.
  * player-figures.css gives the look.
  */
 export const PlayerFiguresTable = ({ caption, className, rows, ...props }: PlayerFiguresTableProps) => (
@@ -112,7 +113,11 @@ export const PlayerFiguresTable = ({ caption, className, rows, ...props }: Playe
       </table>
     </TableScroll>
     <p className="hf-meta hf-bar-legend">
-      {tableLegend(columns.map(({ column }) => column))}. Een geel-rode kaart telt als een gele en een rode.
+      {tableLegend(
+        columns.map(({ column }) => column),
+        { fullStop: true },
+      )}{' '}
+      Een geel-rode kaart telt als een gele en een rode.
     </p>
   </div>
 )
