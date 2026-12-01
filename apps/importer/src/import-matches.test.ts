@@ -3903,6 +3903,22 @@ describe('the two cup matches of 2010/11, from a cup page with tables per round 
       'Vierde ronde|48|false|Matthew Amoah',
       'Vierde ronde|53|false|Robbert Schilder',
     ])
+    // The goals of ours are linked to players of 2010/11; the import adds the scorers it finds.
+    expect(
+      (
+        await database.db
+          .select({ goal: matchGoals, player: players.sourceName, playerSeason: players.season })
+          .from(matchGoals)
+          .innerJoin(matches, eq(matchGoals.matchId, matches.id))
+          .leftJoin(players, eq(matchGoals.playerId, players.id))
+          .where(and(eq(matches.season, season), eq(matches.competition, 'KNVB Beker'), eq(matchGoals.ours, true)))
+          .orderBy(asc(matchGoals.id))
+      ).map(({ goal, player, playerSeason }) => [goal.sourceName, player, playerSeason]),
+    ).toEqual([
+      ['Viktor Elm', 'Viktor Elm', season],
+      ['Bas Dost', 'Bas Dost', season],
+      ['Mika Väyrynen', 'Mika Väyrynen', season],
+    ])
     expect(
       (await database.db.select().from(wikipediaPages).where(eq(wikipediaPages.season, season))).map(
         ({ kind, title }) => `${kind}|${title}`,
