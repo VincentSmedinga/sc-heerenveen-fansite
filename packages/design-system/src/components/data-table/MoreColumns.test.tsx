@@ -29,6 +29,35 @@ describe('DataTable.More', () => {
     expect(container.querySelector('th.hf-more-column')?.textContent).toContain('winst')
   })
 
+  it('hides the empty cells of a gap row with their column, and the steps too', () => {
+    const steps = [
+      { ...tableColumns.played, more: 'narrow' as const },
+      { ...tableColumns.won, more: 'narrowest' as const },
+      { ...tableColumns.lost, more: true },
+      tableColumns.points,
+    ]
+    const { container } = render(
+      <DataTable.More>
+        <DataTable
+          caption="De seizoenen"
+          columns={['Seizoen', ...steps]}
+          rows={[
+            { cells: [4, 2, 1, 6], header: '2004/05' },
+            { cells: [], gap: true, header: 'niet bij sc Heerenveen' },
+            { cells: [10, 6, 2, 18], header: '2001/02' },
+          ]}
+          sortable={false}
+        />
+      </DataTable.More>,
+    )
+
+    // Without the class the empty cells would stay while the column is hidden, and each adds
+    // the room of a column to the table that the button was meant to narrow (#1851).
+    expect(
+      [...container.querySelectorAll('tr.hf-data-table-gap > td')].map((cell) => cell.className || undefined),
+    ).toEqual(['hf-more-narrow', 'hf-more-narrowest', 'hf-more-column', undefined])
+  })
+
   it('sends the whole table without JavaScript: no data-ready, so the CSS hides nothing', () => {
     const html = renderToStaticMarkup(table)
 

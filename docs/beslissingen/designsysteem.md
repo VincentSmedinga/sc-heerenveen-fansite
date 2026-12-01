@@ -4779,6 +4779,7 @@
   De projecteigenaar wil de minuten op een telefoon meteen zien.
 - **Alternatieven:** de minuten achter "Toon meer" (het seizoen blijft dan op één regel); de tabel zijwaarts laten scrollen.
 - **Later:** sinds 30 november 2026 hebben de cijferkolommen op elke breedte dezelfde ruimte (#1782); zie _Tussen twee cijferkolommen staat op elke breedte 16 pixels_.
+- **Later:** sinds 1 december 2026 gaan in Per seizoen op een smalle kaart de minuten achter "Toon meer" (#1851); zie _Een kolom kan pas op een smaller blok achter "Toon meer" gaan_.
 
 ## Het rondje van de tegenstander is gevuld met de clubkleur
 
@@ -5400,6 +5401,7 @@
 - **Later:** sinds 30 november 2026 is "(Eerste divisie)" een voetnoot en is `wraps` vervallen (#1766); zie _Uitleg bij een rij is een voetnoot met een sterretje_.
 - **Later:** sinds 1 december 2026 houdt `DataTable` een seizoen in een tekst zelf heel (#1821); zie _Een tabel houdt een seizoen zelf heel_.
 - **Later:** sinds 1 december 2026 schuift het vlak om een tabel alleen opzij, nooit omhoog of omlaag (#1843); zie _Het vlak om een tabel schuift alleen opzij_.
+- **Later:** sinds 1 december 2026 kan een kolom pas achter "Toon meer" gaan waar het blok nog smaller is dan 25rem (#1851); zie _Een kolom kan pas op een smaller blok achter "Toon meer" gaan_.
 
 ## Twee kaarten staan pas naast elkaar als elk zo breed is als op een telefoon
 
@@ -5604,6 +5606,7 @@
   Een punt erachter viel daardoor alleen op de volgende regel.
 - **Alternatieven:** een onzichtbaar teken vóór de punt dat niet laat afbreken (dan hangt het van de browser af, en bij verborgen items staat de punt los van het laatste woord); de legenda geen blok meer maken (dan vervallen de even lange regels); de punt weglaten (dan loopt de legenda in de eerste zin over).
 - **Later:** sinds 1 december 2026 doen `PlayerFiguresTable` en `TopScorersTable` met doelpunten per wedstrijd dit ook (#1850).
+- **Later:** sinds 1 december 2026 staat de punt bij een kolom die pas op een smaller blok achter de knop gaat, achter het laatste item dat er op elke breedte nog is (#1851); zie _Een kolom kan pas op een smaller blok achter "Toon meer" gaan_.
 
 ## Het vlak om een tabel schuift alleen opzij
 
@@ -5716,3 +5719,22 @@
   De cel sorteert nog op zijn `sortValue`.
 - **Waarom:** een streepje voor een ronde zonder wedstrijd zegt een schermlezer niets, en een voetnoot per streepje zet een sterretje in elke cel.
 - **Alternatieven:** een `footnote` per cel (een sterretje bij elk streepje); een zin onder de tabel alleen (de cel zelf blijft stil).
+
+## Een kolom kan pas op een smaller blok achter "Toon meer" gaan
+
+- **Datum:** 1 december 2026
+- **Besluit:** een kolom van `DataTable` kan `more: 'narrow'` of `more: 'narrowest'` hebben, naast `more: true` (#1851).
+  `true` gaat achter "Toon meer" onder 25rem, `'narrow'` onder 21rem en `'narrowest'` onder 18rem.
+  Een tabel die te breed is, verliest zo een kolom per keer, en niet meer dan nodig.
+  - **De legenda** volgt: een item krijgt dezelfde klasse als zijn kolom (`hf-more-narrow`, `hf-more-narrowest`).
+    De punt van `tableLegend(…, { fullStop: true })` staat bij elke stap achter het laatste item dat er nog is, in een eigen element per stap (`hf-table-legend-stop-1`, `-2` en `-3`).
+    Zonder zulke kolommen blijft het zoals het was, met `hf-table-legend-stop-closed`.
+  - **Het type** `MoreColumn` is `boolean | 'narrow' | 'narrowest'`; `TableColumn.more` en `DataTableColumn.more` hebben het.
+    `DataTableTextColumn.more`, `RecordTable` en `PlayerFiguresTable` blijven `true` of niets.
+  - **Een rij tussen twee periodes** (`gap`) had lege cellen die bleven staan als hun kolom achter de knop ging, en elk telde de ruimte van een kolom mee.
+    Ze krijgen nu de klasse van hun kolom, ook bij `more: true`; dat maakte de tabel Per seizoen van een speler met een onderbreking al breder dan nodig.
+- **Waarom:** een kaart van een telefoon is 15,9 tot 20,3rem breed, en één grens voor alle kolommen verbergt of te veel of te weinig.
+  De kaart Per seizoen van een speler heeft er twee nodig: een doelman past zonder rood op 322 pixels, zonder de minuten op 250 en zonder geel op 214, en een veldspeler zonder de kolommen achter de knop op 276 en zonder minuten op 204 (gemeten op de 343 pagina's met een tabel in de kopie van acceptatie van 25 november).
+  De grenzen liggen een stap boven die breedtes, zodat een ander lettertype of een iets langer getal de tabel niet weer laat schuiven.
+- **Alternatieven:** kolommen met een eigen breedte (`more: '21rem'`): een container query kan geen waarde van een eigenschap lezen, dus elke breedte vraagt een regel in de CSS; één grens voor alle kolommen (op een telefoon van 360 pixels verliest een veldspeler dan de minuten terwijl ze passen); de tabel op een telefoon laten schuiven (cijfers vallen dan buiten beeld).
+- **Nadeel:** een kolom met een stap heeft de knop alleen als de tabel ook een kolom met `more: true` heeft; zonder zo'n kolom is er geen `DataTable.More`, en zou de knop er al staan waar nog niets verborgen is.

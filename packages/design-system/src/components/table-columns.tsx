@@ -2,6 +2,23 @@ import { formatNumber } from '../number'
 import { classNames } from './classNames'
 import { MatchIcon, type MatchIconName } from './match-icon/MatchIcon'
 
+/**
+ * Where a column goes behind the button of `MoreColumns`: `true` where the block is narrow, and
+ * `'narrow'` or `'narrowest'` only where it is narrower still, such as on a phone. A table that
+ * is too wide for its card then loses a column at a time and no more than it must.
+ */
+export type MoreColumn = 'narrow' | 'narrowest' | boolean
+
+/** The class that hides a column behind the button where it is meant to go (data-table.css). */
+export const moreColumnClass = (more: MoreColumn | undefined) =>
+  more === true
+    ? 'hf-more-column'
+    : more === 'narrow'
+      ? 'hf-more-narrow'
+      : more === 'narrowest'
+        ? 'hf-more-narrowest'
+        : undefined
+
 /** A column of a table: its icon and the whole word that a screen reader says. */
 export type TableColumn = {
   /** The icon the header shows instead of a letter, and the legend shows beside the word. */
@@ -10,7 +27,7 @@ export type TableColumn = {
    * The column is behind the button of `MoreColumns`, so its item in the legend goes with it
    * (see `DataTableColumn`).
    */
-  more?: boolean
+  more?: MoreColumn
   /** The whole word, such as `gespeeld`: what a screen reader says and the legend gives. */
   name: string
   /** What the cells hold, if the word alone does not say it, such as `voor–tegen`. */
@@ -95,16 +112,31 @@ export const tableLegend = (
   const last = columns.length - 1
   // The last item that is not behind the button, which ends the legend while the others are.
   const lastShown = columns.findLastIndex((column) => column.more !== true)
+  // With columns that go behind the button only on a narrower place, the last item that stays
+  // differs by how narrow the place is: three steps (data-table.css), each with its own stop.
+  const staged = columns.some((column) => column.more === 'narrow' || column.more === 'narrowest')
+  const hiddenAt = (column: TableColumn, step: 1 | 2 | 3) =>
+    column.more === true || (step >= 2 && column.more === 'narrow') || (step >= 3 && column.more === 'narrowest')
+  const lastAt = ([1, 2, 3] as const).map((step) => columns.findLastIndex((column) => !hiddenAt(column, step)))
 
   return (
     <span className={classNames('hf-table-legend', className)}>
       {columns.map(({ icon, more, name, note }, index) => (
-        <span className={classNames('hf-table-legend-item', more === true && 'hf-more-column')} key={name}>
+        <span className={classNames('hf-table-legend-item', moreColumnClass(more))} key={name}>
           <MatchIcon name={icon} /> {name}
           {note === undefined ? '' : ` (${note})`}
           {fullStop && index === last ? <span className="hf-table-legend-stop">.</span> : null}
-          {fullStop && index === lastShown && index !== last ? (
+          {fullStop && !staged && index === lastShown && index !== last ? (
             <span className="hf-table-legend-stop-closed">.</span>
+          ) : null}
+          {fullStop && staged && index !== last && lastAt.includes(index) ? (
+            <span
+              className={classNames(
+                ...lastAt.flatMap((at, step) => (at === index ? [`hf-table-legend-stop-${step + 1}`] : [])),
+              )}
+            >
+              .
+            </span>
           ) : null}
         </span>
       ))}

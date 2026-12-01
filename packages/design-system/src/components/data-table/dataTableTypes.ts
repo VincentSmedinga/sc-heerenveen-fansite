@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import type { MatchIconName } from '../match-icon/MatchIcon'
+import type { MoreColumn } from '../table-columns'
 
 /**
  * A cell: a number or text, or text with the value the column sorts on, such as `7–5` that
@@ -53,8 +54,13 @@ export type DataTableColumn = {
    * wins, draws and losses on a phone. Where the table has room, and without JavaScript, the
    * column is always there. It needs a `MoreColumns` round the table, which also holds the
    * button. A column of a table with text has it too (`DataTableTextColumn.more`).
+   *
+   * With `'narrow'` the column goes behind the button only where the block is narrower than a
+   * phone with a wide margin, and with `'narrowest'` only where it is narrower still: a table
+   * that is too wide for a phone then loses a column at a time, and no more than it must (see
+   * data-table.css for the widths).
    */
-  more?: boolean
+  more?: MoreColumn
   /** The whole word, as a screen reader says it, such as `gelijk`. It must be unique. */
   name: string
   /**

@@ -27,7 +27,10 @@
    * The full stop for a legend whose last items are behind the button "Toon meer": it shows
    * only while they are hidden (see data-table.css).
    */
-  .hf-table-legend-stop-closed {
+  .hf-table-legend-stop-closed,
+  .hf-table-legend-stop-1,
+  .hf-table-legend-stop-2,
+  .hf-table-legend-stop-3 {
     display: none;
   }
 

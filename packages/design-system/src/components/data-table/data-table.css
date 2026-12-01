@@ -440,6 +440,45 @@
     .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-closed {
       display: inline;
     }
+
+    .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-1 {
+      display: inline;
+    }
+  }
+
+  /*
+   * Columns that go behind the button only where the block is narrower still (`more: 'narrow'`
+   * and `more: 'narrowest'`): a table that is too wide for a phone then loses a column at a
+   * time and no more than it must, as the card Per seizoen of a player needs. The button is
+   * there from the width above, so a column that goes here always has it. Each step takes the
+   * full stop of the legend to the last item that is left (`tableLegend`).
+   */
+  @container hf-data-table-more (inline-size < 21rem) {
+    .hf-data-table-more[data-ready]:not([data-open]) .hf-more-narrow {
+      display: none;
+    }
+
+    .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-1 {
+      display: none;
+    }
+
+    .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-2 {
+      display: inline;
+    }
+  }
+
+  @container hf-data-table-more (inline-size < 18rem) {
+    .hf-data-table-more[data-ready]:not([data-open]) .hf-more-narrowest {
+      display: none;
+    }
+
+    .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-2 {
+      display: none;
+    }
+
+    .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-3 {
+      display: inline;
+    }
   }
 }
 

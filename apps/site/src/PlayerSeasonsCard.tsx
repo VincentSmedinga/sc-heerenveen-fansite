@@ -1,4 +1,12 @@
-import { Card, DataTable, Heading, type TableColumn, tableColumns, tableLegend } from '@fansite/design-system'
+import {
+  Card,
+  DataTable,
+  Heading,
+  type MoreColumn,
+  type TableColumn,
+  tableColumns,
+  tableLegend,
+} from '@fansite/design-system'
 
 import type { PlayerSeason } from './player-seasons'
 
@@ -15,11 +23,17 @@ const goalkeeperColumns: readonly FigureId[] = ['played', 'minutes', 'cleanSheet
 const fieldColumns: readonly FigureId[] = ['played', 'started', 'minutes', 'goals', 'assists', 'yellow', 'red']
 
 /**
- * The columns that go behind the button "Toon meer" on a phone, where they do not fit (#1624,
- * #1782): the line-ups and the cards, and for a goalkeeper, who has no line-ups here, only the
- * red cards.
+ * The columns that go behind the button "Toon meer" where the card is narrow, as on a phone
+ * (#1624, #1782): the line-ups and the cards, and for a goalkeeper, who has no line-ups here,
+ * only the red cards. Where the table still does not fit, the minutes go too, and for a
+ * goalkeeper the yellow cards after them (#1851). Each goes only where it must: with the
+ * seasons whole, a goalkeeper needs 322 pixels with the minutes and 250 without them, and
+ * everyone else 276 and 204. The words are those of `DataTableColumn.more`.
  */
-const moreColumns = (goalkeeper: boolean): readonly FigureId[] => (goalkeeper ? ['red'] : ['started', 'yellow', 'red'])
+const moreColumns = (goalkeeper: boolean): Partial<Record<FigureId, MoreColumn>> =>
+  goalkeeper
+    ? { minutes: 'narrow', red: true, yellow: 'narrowest' }
+    : { minutes: 'narrowest', red: true, started: true, yellow: true }
 
 /** The id of the card, for the heading that names it. */
 export const playerSeasonsCardId = 'per-seizoen'
@@ -65,7 +79,7 @@ export function playerSeasonsTable(seasons: readonly PlayerSeason[], goalkeeper:
   const totals = (id: FigureId) => (known(id) ? seasons.reduce((total, season) => total + (season[id] ?? 0), 0) : dash)
 
   return {
-    columns: ids.map((id) => ({ ...tableColumns[id], id, ...(more.includes(id) ? { more: true } : {}) })),
+    columns: ids.map((id) => ({ ...tableColumns[id], id, ...(more[id] === undefined ? {} : { more: more[id] }) })),
     complete: Object.fromEntries(
       wanted.map((id) => [id, seasons.every((season) => season[id] !== undefined)]),
     ) as Record<FigureId, boolean>,
@@ -139,7 +153,8 @@ export function PlayerSeasonsCard({
     return null
   }
 
-  // A table with no column behind the button gets no button: it would have nothing to show.
+  // A table with no column behind the button gets no button: it would have nothing to show. The
+  // columns that go only on a narrower card count for nothing here: such a table is narrow.
   const hasMore = table.columns.some(({ more }) => more === true)
   const dataTable = (
     <DataTable
@@ -148,7 +163,7 @@ export function PlayerSeasonsCard({
         'Seizoen',
         ...table.columns.map(({ icon, more, name: word }) => ({
           icon,
-          ...(more === true ? { more } : {}),
+          ...(more === undefined ? {} : { more }),
           name: word,
         })),
       ]}

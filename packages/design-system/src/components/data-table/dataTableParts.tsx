@@ -17,6 +17,7 @@ import { Link } from '../link/Link'
 import { MatchIcon } from '../match-icon/MatchIcon'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
+import { moreColumnClass } from '../table-columns'
 import { TableScroll } from '../table-scroll/TableScroll'
 import { isSortableColumn } from './sortRows'
 import { wholeSeasons } from './wholeSeasons'
@@ -160,7 +161,9 @@ export const TableRows = ({
               )}
             </th>
             {columns.slice(1).map((column) => (
-              <td key={column.name} />
+              // An empty cell of a column behind the button goes with it: one that stays would
+              // add the room of a column to the table that the button was meant to narrow.
+              <td className={moreColumnClass(column.more)} key={column.name} />
             ))}
           </tr>
         ) : (
@@ -204,7 +207,7 @@ export const TableRows = ({
                 className={classNames(
                   'hf-numeric',
                   index + 1 === keyColumn && 'hf-key',
-                  columns[index + 1]?.more === true && 'hf-more-column',
+                  moreColumnClass((columns[index + 1] as DataTableColumn | undefined)?.more),
                   typeof cell === 'object' && cell.breaks === true && 'hf-cell-breaks',
                 )}
                 key={columns[index + 1]?.name ?? index}

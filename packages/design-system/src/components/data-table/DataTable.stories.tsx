@@ -593,6 +593,137 @@ export const MoreColumns = meta.story({
   ),
 })
 
+// A goalkeeper over many seasons: the minutes go behind the button first, then the yellow
+// cards.
+const stepColumns = [
+  'Seizoen',
+  tableColumns.played,
+  { ...tableColumns.minutes, more: 'narrow' as const },
+  tableColumns.cleanSheets,
+  tableColumns.conceded,
+  { ...tableColumns.yellow, more: 'narrowest' as const },
+  { ...tableColumns.red, more: true },
+]
+const stepLegend = tableLegend(stepColumns.slice(1) as (typeof tableColumns)[keyof typeof tableColumns][], {
+  fullStop: true,
+})
+
+const renderSteps = (maxInlineSize: string, id: string, title: string, fixed = false) => (
+  <div style={fixed ? { inlineSize: maxInlineSize } : { maxInlineSize }}>
+    <Card aria-labelledby={id}>
+      <Heading id={id} level={2}>
+        {title}
+      </Heading>
+      <DataTable.More about={`kolommen van ${title}`}>
+        <DataTable
+          caption={`${title}: de cijfers van een doelman per seizoen`}
+          columns={stepColumns}
+          legend={
+            <>{stepLegend} Nul en tegendoelpunten tellen alleen de wedstrijden die hij van begin tot eind speelde.</>
+          }
+          rows={[
+            { aside: 'nr. 1', cells: [34, 3060, 12, 41, 3, 0], header: '2025/26', href: '#' },
+            { aside: 'nr. 1', cells: [33, 2970, 10, 38, 2, 1], header: '2024/25', href: '#' },
+            { cells: [188, 16830, 61, 240, 12, 2], header: 'Totaal', total: true },
+          ]}
+          sortable={false}
+        />
+      </DataTable.More>
+    </Card>
+  </div>
+)
+
+export const MoreColumnsSteps = meta.story({
+  name: 'Kolommen die een voor een achter de knop gaan',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Een kolom met `more: "narrow"` of `more: "narrowest"` gaat pas achter de knop waar het blok nog smaller is dan waar `more: true` ingaat, zodat een tabel die te breed is een kolom per keer verliest, en niet meer dan nodig. Eerst gaat rood, dan de minuten en dan geel. De punt van de legenda staat steeds achter het laatste item dat er nog is.',
+      },
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready
+
+    // The columns that show at each width, from wide to narrow.
+    const shown = {
+      'stappen-15': ['gespeeld', 'nul', 'tegendoelpunten'],
+      'stappen-19': ['gespeeld', 'nul', 'tegendoelpunten', 'geel'],
+      'stappen-23': ['gespeeld', 'minuten', 'nul', 'tegendoelpunten', 'geel'],
+      'stappen-25': ['gespeeld', 'minuten', 'nul', 'tegendoelpunten', 'geel', 'rood'],
+    }
+
+    for (const [id, names] of Object.entries(shown)) {
+      const card = within(canvasElement.querySelector<HTMLElement>(`[aria-labelledby="${id}"]`)!)
+      const heads = card.getAllByRole('columnheader').map((head) => head.textContent)
+
+      await expect(heads, id).toEqual(['Seizoen', ...names])
+
+      // Nothing scrolls: the table fits its block at every step.
+      const block = card.getByRole('table').closest<HTMLElement>('.hf-table-scroll')!
+      await expect(block.scrollWidth, id).toBeLessThanOrEqual(block.clientWidth)
+
+      // The full stop stays with the last item that is left, and shows once.
+      const stops = [...block.parentElement!.querySelectorAll<HTMLElement>('[class*="hf-table-legend-stop"]')]
+      const visible = stops.filter((stop) => stop.offsetParent !== null)
+      await expect(visible, id).toHaveLength(1)
+      await expect(visible[0]!.parentElement!.textContent?.trim(), id).toMatch(new RegExp(`${names.at(-1)}\\.$`, 'u'))
+    }
+
+    // The button shows the rest: all columns again.
+    const narrowest = within(canvasElement.querySelector<HTMLElement>('[aria-labelledby="stappen-15"]')!)
+    await userEvent.click(narrowest.getByRole('button', { name: /^Toon meer/ }))
+    await expect(narrowest.getAllByRole('columnheader')).toHaveLength(7)
+    await userEvent.click(narrowest.getByRole('button', { name: /^Toon minder/ }))
+    await expect(narrowest.getAllByRole('columnheader')).toHaveLength(4)
+    await expect(canvas.getAllByRole('table')).toHaveLength(4)
+  },
+  render: () => (
+    <>
+      {renderSteps('30rem', 'stappen-25', 'Breed, geen knop')}
+      {renderSteps('26rem', 'stappen-23', 'Smal')}
+      {renderSteps('23rem', 'stappen-19', 'Smaller')}
+      {renderSteps('20rem', 'stappen-15', 'Het smalst')}
+    </>
+  ),
+})
+
+export const MoreColumnsPhones = meta.story({
+  name: 'Een doelman op een telefoon van 320 en van 390 pixels',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'De kaart van een telefoon van 320 pixels en die van 390 pixels, op hun eigen breedte. Op de smalste staan alleen gespeeld, nul en tegendoelpunten, op de andere ook geel, en de minuten staan achter de knop. De tabel past op beide zonder opzij te schuiven.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+
+    for (const [id, names] of Object.entries({
+      'telefoon-320': ['gespeeld', 'nul', 'tegendoelpunten'],
+      'telefoon-390': ['gespeeld', 'nul', 'tegendoelpunten', 'geel'],
+    })) {
+      const card = within(canvasElement.querySelector<HTMLElement>(`[aria-labelledby="${id}"]`)!)
+      const block = card.getByRole('table').closest<HTMLElement>('.hf-table-scroll')!
+
+      await expect(
+        card.getAllByRole('columnheader').map((head) => head.textContent),
+        id,
+      ).toEqual(['Seizoen', ...names])
+      await expect(block.scrollWidth, id).toBeLessThanOrEqual(block.clientWidth)
+    }
+  },
+  render: () => (
+    <>
+      {renderSteps('18rem', 'telefoon-320', 'Telefoon van 320 pixels', true)}
+      {renderSteps('22.4rem', 'telefoon-390', 'Telefoon van 390 pixels', true)}
+    </>
+  ),
+})
+
 const renderBeside = (maxInlineSize: string, id: string, title: string) => (
   <div style={{ maxInlineSize }}>
     <Card aria-labelledby={id}>
