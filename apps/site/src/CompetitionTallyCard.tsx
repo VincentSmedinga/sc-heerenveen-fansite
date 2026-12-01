@@ -1,7 +1,7 @@
 import { Card, DataTable, Heading, tableColumns, tableLegend, Text } from '@fansite/design-system'
 
-import type { MatchLink } from './cijfers-search'
 import type { CompetitionTally } from './competitionTally'
+import type { MatchLink } from './match-links'
 import type { CompetitionValue } from './match-search'
 
 import { searchHref } from './match-search'

@@ -33,22 +33,20 @@ const legend = tableLegend(figureColumns)
  */
 export function RefereesCard({
   known,
-  level = 2,
   played,
   points = threePoints,
   referees,
   rows,
-  surface = 'soft',
+  surface,
   top = false,
 }: {
   known: number
-  level?: 2 | 3
   played: number
   points?: PointsCount
   referees: number
   rows: readonly RefereeRow[]
   /** White on the theme page Rondom, where it stands in a column of its own. */
-  surface?: 'default' | 'soft'
+  surface: 'default' | 'soft'
   top?: boolean
 }) {
   if (known === 0) {
@@ -57,7 +55,7 @@ export function RefereesCard({
 
   return (
     <Card aria-labelledby={refereesCard.id} surface={surface}>
-      <Heading anchor id={refereesCard.id} level={level}>
+      <Heading anchor id={refereesCard.id} level={2}>
         {refereesCard.name}
       </Heading>
       {rows.length === 0 ? (

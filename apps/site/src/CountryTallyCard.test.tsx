@@ -6,9 +6,9 @@ import { describe, expect, it } from 'vitest'
 import type { CountryTally } from './countryTally'
 import type { AllMatch } from './matches'
 
-import { matchLink } from './cijfers-search'
 import { countryTalliesOf } from './countryTally'
 import { CountryTallyCard } from './CountryTallyCard'
+import { matchLink } from './match-links'
 import { europeValues, findMatches, parseFilters } from './match-search'
 import { legendsOf } from './test-legend'
 import { withoutIcons } from './without-icons'
@@ -50,7 +50,8 @@ describe('CountryTallyCard', () => {
   })
 })
 
-// One made-up list that is a list of the search and of Cijfers, with the same matches in both.
+// One made-up list that is a list of the search and of the theme pages, with the same matches
+// in both.
 const made = (competition: string, country: null | string, id: number, status = 'played') =>
   ({
     afterNinetyAgainst: null,

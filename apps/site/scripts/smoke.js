@@ -1075,7 +1075,7 @@ await withEmptyDatabase((database) =>
       /<a href="\/wedstrijden\/seizoen#verloop-van-het-seizoen">Het verloop van het <span class="hf-icon-tail">seizoen</,
     )
     // The cards with figures are on the theme pages: none of them is left on this one.
-    assert.doesNotMatch(matchesHtml, /id="(?:onze-plek-in-de-competitie|reeksen|doelpuntenmakers|uitersten)"/)
+    assert.doesNotMatch(matchesHtml, /id="(?:onze-plek-in-de-competitie|reeksen|doelpuntenmakers|records)"/)
     assert.match(matchesHtml, /<caption class="hf-visually-hidden">Stand op \d+ \w+ \d{4}<\/caption>/)
     // The seed has the results of every club, so the card Stand has the switch for the latest
     // five matches: the whole season is the current one, and the links end on the card.

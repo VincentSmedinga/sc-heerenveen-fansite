@@ -23,7 +23,6 @@ import { describeClubMerge } from './beheer/club-merge'
 import { plural } from './beheer/plural'
 import { validateQuiz } from './beheer/quiz-form'
 import { previewMatchOf } from './beheer/report-preview-match'
-import { showWords } from './cijfers-search'
 import { DataLine, missingData } from './DataLine'
 import { pointsText } from './fans/fjouwer-form'
 import { placeText, placeFigure as prognosePlace } from './fans/prediction-ranking'
@@ -32,6 +31,7 @@ import { ratingSummary } from './fans/rating-data'
 import { matchesText, ratingsLine } from './fans/season-ratings'
 import { choosersText } from './FjouwerCrowdCard'
 import { GoalsPerLineCard } from './GoalGroupsCards'
+import { showWords } from './match-links'
 import { matchCount, parseFilters, tallyLine, viewOf } from './match-search'
 import { onThisDayOf, questionsOf } from './match-search-start'
 import { RatingsTable } from './MatchRatingsCard'
@@ -207,7 +207,7 @@ describe('the figures of the cards over all seasons', () => {
   it('writes the goals after the 80th minute', () => {
     const goal = { minute: 85, ours: true, ownGoal: false, penalty: false, stoppageMinutes: null }
     const matches = all(() => ({ goals: [goal] as unknown as PublicMatch['goals'], goalsFor: 1 }))
-    const html = textOf(<GoalsPerQuarterCard competition="all" matches={matches} since="2001/02" />)
+    const html = textOf(<GoalsPerQuarterCard competition="all" matches={matches} since="2001/02" surface="warm" />)
 
     expect(html).toContain('Na de 80e minuut: 1.001 voor, 0 tegen')
   })
@@ -355,7 +355,7 @@ describe('more places that write a count', () => {
   it('writes the goals in stoppage time', () => {
     const goal = { minute: 90, ours: false, ownGoal: false, penalty: false, stoppageMinutes: 2 }
     const matches = all(() => ({ goals: [goal] as unknown as PublicMatch['goals'], goalsAgainst: 1 }))
-    const html = textOf(<GoalsPerQuarterCard competition="all" matches={matches} since="2001/02" />)
+    const html = textOf(<GoalsPerQuarterCard competition="all" matches={matches} since="2001/02" surface="warm" />)
 
     expect(html).toContain('In blessuretijd: 0 voor, 1.001 tegen')
   })
@@ -437,7 +437,7 @@ describe('more places that write a count', () => {
 
   it('writes the number of referees', () => {
     const rows = [{ drawn: 1, lost: 1, name: 'Proef Fluiter', played: 3, won: 1 }]
-    const html = textOf(<RefereesCard known={3} played={3} referees={1200} rows={rows} top />)
+    const html = textOf(<RefereesCard known={3} played={3} referees={1200} rows={rows} surface="soft" top />)
 
     expect(html).toContain('1.200 scheidsrechters')
   })

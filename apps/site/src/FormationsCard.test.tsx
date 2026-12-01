@@ -15,9 +15,9 @@ describe('FormationsCard', () => {
   })
 
   it('has a heading, a table with a caption and column headers, and a row for each formation', () => {
-    const html = renderToStaticMarkup(<FormationsCard known={13} level={3} played={13} rows={rows} />)
+    const html = renderToStaticMarkup(<FormationsCard known={13} played={13} rows={rows} />)
 
-    expect(html).toContain('<h3 class="hf-heading-3 hf-heading-anchored" id="formaties">')
+    expect(html).toContain('<h2 class="hf-heading-2 hf-heading-anchored" id="formaties">')
     expect(html).toContain('<caption')
     expect(html).toContain('Hoe vaak sc Heerenveen met welke formatie speelde')
     expect(html).toContain('>Formatie<')

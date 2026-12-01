@@ -127,6 +127,19 @@ describe('the page of an earlier season, /spelers/2025-26', () => {
     expect(text).not.toMatch(/dit seizoen|\bnog\b|straks/i)
   })
 
+  it('says in the small card De nul gehouden, without "nog", that we did not keep a clean sheet in that season', async () => {
+    const conceded = { ...earlierMatch, goalsAgainst: 1, goalsFor: 2, status: 'played' as const }
+
+    vi.mocked(getMatchData).mockResolvedValue({ ...earlier, matches: [conceded] })
+
+    const html = await render()
+    const card = html.slice(html.indexOf('id="kort-de-nul-gehouden"'))
+    const text = card.slice(0, card.indexOf('</section>')).replaceAll(/<[^>]*>/g, ' ')
+
+    expect(text).toContain('In 2025/26 hebben we de nul niet gehouden.')
+    expect(text).not.toMatch(/\bnog\b/i)
+  })
+
   describe('the picker', () => {
     it('is in the toolbar after the heading, with the route of Spelers, and has the season of the page chosen', async () => {
       const html = await render()

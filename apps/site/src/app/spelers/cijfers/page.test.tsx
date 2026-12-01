@@ -138,10 +138,10 @@ describe('the page /spelers/cijfers', () => {
     expect(html.match(/data-hf-card-share/g)).toHaveLength(2)
   })
 
-  it('has the card, the credit and nothing else: no other cards of Cijfers or Wedstrijden', async () => {
+  it('has the card, the credit and nothing else: no cards of the matches', async () => {
     const html = await render()
 
-    for (const id of ['reeksen', 'uitersten', 'de-nul-gehouden', 'stand', 'programma', 'hoofdtrainer']) {
+    for (const id of ['reeksen', 'records', 'de-nul-gehouden', 'stand', 'programma', 'hoofdtrainer']) {
       expect(html).not.toContain(`id="${id}"`)
     }
     expect(html.match(/<main/g)).toHaveLength(1)
@@ -189,7 +189,7 @@ describe('the page /spelers/cijfers', () => {
     expect(error).toHaveBeenCalledWith(expect.stringContaining('Could not read the lines of the players'))
   })
 
-  it('counts the goals of our players over the matches, as the card on Cijfers did', async () => {
+  it('counts the goals of our players over the matches, as the card of the matches did', async () => {
     // Proefman scored in two matches. The Nepper of the opponent does not count for ours.
     expect(rowsOf(await render())).toEqual([
       ['1', 'Proefman', '2'],

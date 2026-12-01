@@ -50,7 +50,7 @@ describe('the cards of a season in the Eerste divisie', () => {
     ['Verloop van het seizoen', SeasonCard],
     ['Hoe de wedstrijden verlopen', MatchFlowCard],
   ])('names the Eerste divisie on the card %s, in its label and its last line', (_name, Card) => {
-    const html = renderToStaticMarkup(<Card matches={season(2)} season="1992/93" />)
+    const html = renderToStaticMarkup(<Card matches={season(2)} season="1992/93" surface="default" />)
 
     expect(html).toContain('>Eerste divisie</span>')
     expect(html).toMatch(/<p class="hf-meta">Alleen de Eerste divisie<\/p><\/section>$/)
@@ -58,7 +58,7 @@ describe('the cards of a season in the Eerste divisie', () => {
   })
 
   it('shows the tables of Hoe de wedstrijden verlopen', () => {
-    const html = renderToStaticMarkup(<MatchFlowCard matches={season(2)} season="1992/93" />)
+    const html = renderToStaticMarkup(<MatchFlowCard matches={season(2)} season="1992/93" surface="soft" />)
 
     expect(html).toContain('Wat er gebeurt na het eerste doelpunt')
     expect(html).toContain('In 1992/93 wonnen we na een achterstand geen wedstrijd.')
@@ -68,7 +68,7 @@ describe('the cards of a season in the Eerste divisie', () => {
 
 describe('the places of the chart of a season', () => {
   it('are 34 with fewer matches', () => {
-    expect(slots(renderToStaticMarkup(<SeasonCard matches={season(3)} />))).toBe(34)
+    expect(slots(renderToStaticMarkup(<SeasonCard matches={season(3)} surface="warm" />))).toBe(34)
   })
 
   it('are one for each league match when there are more, also one still to be played', () => {
@@ -81,7 +81,7 @@ describe('the places of the chart of a season', () => {
       match(40, { competition: 'KNVB Beker' }),
     ]
 
-    expect(slots(renderToStaticMarkup(<SeasonCard matches={matches} />))).toBe(38)
+    expect(slots(renderToStaticMarkup(<SeasonCard matches={matches} surface="warm" />))).toBe(38)
   })
 })
 
@@ -92,8 +92,8 @@ describe('a season without a goal with a minute', () => {
 
   it('says so on both cards when the season is over, without asking to look again', () => {
     for (const html of [
-      renderToStaticMarkup(<MatchFlowCard matches={matches} season="1992/93" />),
-      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={matches} season="1992/93" />),
+      renderToStaticMarkup(<MatchFlowCard matches={matches} season="1992/93" surface="soft" />),
+      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={matches} season="1992/93" surface="warm" />),
     ]) {
       expect(html).toContain(over)
       expect(html).not.toContain('Kijk straks')
@@ -105,9 +105,9 @@ describe('a season without a goal with a minute', () => {
     const partly = season(2, { goals: [goal, { ...goal, minute: null }], goalsFor: 2 })
 
     for (const html of [
-      renderToStaticMarkup(<MatchFlowCard matches={partly} season="1992/93" />),
-      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={partly} season="1992/93" />),
-      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={partly} />),
+      renderToStaticMarkup(<MatchFlowCard matches={partly} season="1992/93" surface="soft" />),
+      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={partly} season="1992/93" surface="warm" />),
+      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={partly} surface="warm" />),
     ]) {
       expect(html).toContain('Van 2 van de 2 wedstrijden kennen we de minuten van de doelpunten niet.')
       expect(html).not.toContain('geen doelpunten met een minuut')
@@ -116,8 +116,8 @@ describe('a season without a goal with a minute', () => {
 
   it('asks to look again on both cards in the current season', () => {
     for (const html of [
-      renderToStaticMarkup(<MatchFlowCard matches={matches} />),
-      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={matches} />),
+      renderToStaticMarkup(<MatchFlowCard matches={matches} surface="soft" />),
+      renderToStaticMarkup(<GoalsPerQuarterCard competition="all" matches={matches} surface="warm" />),
     ]) {
       expect(html).toContain(current)
       expect(html).not.toContain(over)

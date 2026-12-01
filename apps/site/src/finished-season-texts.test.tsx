@@ -79,25 +79,27 @@ describe('a card without a result in a season that is over', () => {
     ],
     [
       'Thuis en uit',
-      (season?: string) => <HomeAwayCard competition="all" matches={none} season={season} />,
+      (season?: string) => <HomeAwayCard competition="all" matches={none} season={season} surface="default" />,
       'We hebben nog geen uitslagen van dit seizoen.',
       'Van 2007/08 hebben we geen uitslagen.',
     ],
     [
       'Verloop van het seizoen',
-      (season?: string) => <SeasonCard matches={none} season={season} />,
+      (season?: string) => <SeasonCard matches={none} season={season} surface="warm" />,
       'We hebben nog geen uitslagen van dit seizoen.',
       'Van 2007/08 hebben we geen uitslagen van de competitie.',
     ],
     [
       'Uitslagen geteld',
-      (season?: string) => <ScoreCountsCard matches={none} season={season} />,
+      (season?: string) => <ScoreCountsCard matches={none} season={season} surface="warm" />,
       'We hebben nog geen uitslagen van dit seizoen.',
       'Van 2007/08 hebben we geen uitslagen.',
     ],
     [
       'Doelpuntenmakers',
-      (season?: string) => <TopScorersCard competition="all" matches={none} season="2007/08" seasonOnImage={season} />,
+      (season?: string) => (
+        <TopScorersCard competition="all" matches={none} season="2007/08" seasonOnImage={season} surface="soft" />
+      ),
       'We hebben nog geen doelpuntenmakers van dit seizoen. Kijk straks nog eens.',
       'Van 2007/08 kennen we geen doelpuntenmakers.',
     ],
@@ -112,19 +114,21 @@ describe('the captions of tables for a screen reader in a season that is over', 
   const matches = [match(1), match(2, { home: false })]
 
   it('names the season on Thuis en uit, and the current season says "dit seizoen"', () => {
-    expect(html(<HomeAwayCard competition="all" matches={matches} season={over} />)).toContain(
+    expect(html(<HomeAwayCard competition="all" matches={matches} season={over} surface="default" />)).toContain(
       'De uitslagen van sc Heerenveen thuis en uit in 2007/08',
     )
-    expect(html(<HomeAwayCard competition="all" matches={matches} />)).toContain(
+    expect(html(<HomeAwayCard competition="all" matches={matches} surface="default" />)).toContain(
       'De uitslagen van sc Heerenveen thuis en uit dit seizoen',
     )
   })
 
   it('names the season on Verloop van het seizoen', () => {
-    expect(html(<SeasonCard matches={matches} season={over} />)).toContain(
+    expect(html(<SeasonCard matches={matches} season={over} surface="warm" />)).toContain(
       'Uitslagen van sc Heerenveen in 2007/08, met de punten',
     )
-    expect(html(<SeasonCard matches={matches} />)).toContain('Uitslagen van sc Heerenveen dit seizoen, met de punten')
+    expect(html(<SeasonCard matches={matches} surface="warm" />)).toContain(
+      'Uitslagen van sc Heerenveen dit seizoen, met de punten',
+    )
   })
 
   it('names the season on Toeschouwers', () => {
@@ -140,8 +144,8 @@ describe('the captions of tables for a screen reader in a season that is over', 
 
   it('has no "dit seizoen" or "nog" in these cards for a season that is over', () => {
     for (const card of [
-      <HomeAwayCard competition="all" key="1" matches={matches} season={over} />,
-      <SeasonCard key="2" matches={matches} season={over} />,
+      <HomeAwayCard competition="all" key="1" matches={matches} season={over} surface="default" />,
+      <SeasonCard key="2" matches={matches} season={over} surface="warm" />,
       <AttendanceCard competition="all" key="3" matches={[match(1, { attendance: 5000 })]} season={over} />,
     ]) {
       expect(html(card)).not.toMatch(tellsOfMore)
@@ -164,7 +168,9 @@ describe('the table of Toeschouwers for a match that was never played', () => {
 
 describe('the sentences of Hoe de wedstrijden verlopen in a season that is over', () => {
   const sentences = (matches: PublicMatch[], season?: string) =>
-    html(<MatchFlowCard matches={matches} season={season} />).match(/<p>(Na een|In \d{4}\/\d\d)[^<]*<\/p>/)?.[0]
+    html(<MatchFlowCard matches={matches} season={season} surface="soft" />).match(
+      /<p>(Na een|In \d{4}\/\d\d)[^<]*<\/p>/,
+    )?.[0]
   // 1–0 after a goal of ours: a lead that was kept, and no deficit.
   const kept = match(1)
   // 0–1 after a goal of theirs and 2–1 after two of ours: a deficit that was turned.

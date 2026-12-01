@@ -1950,6 +1950,7 @@
   De lijnen wel tonen (de projecteigenaar wil nu geen voorspellingen, zie #418).
   Een zacht of warm vlak (dezelfde kleur als een buurkaart).
 - **Later:** zie _De vier vlakken van een kaart hebben een betekenis, en elke kaart volgt de eerste regel die past_ (1 november 2026): de kaart blijft wit, maar de reden is nu de regel dat het overzicht van ons seizoen wit is, en niet meer dat de buurkaarten zacht en warm zijn.
+- **Later:** zie _Na het einde van Cijfers heeft de site geen oude namen en ongebruikte code meer_ (1 december 2026): de kaart en `leaguePlaceOf` zijn weg, omdat ze op geen enkele pagina staan.
 
 ## Tiptap is de teksteditor voor de artikelen van de redactie
 
