@@ -284,9 +284,9 @@ export async function findStaffOn(db: Database, role: StaffRole, day: string): P
 }
 
 /**
- * The day, the competition, the score and the shoot-out of every match of every season, for the
- * results per head coach, which counts a win on penalties as a win. Nothing else leaves the
- * database (no goals, no opponent), and the order is by day.
+ * The season, the day, the competition, the score and the shoot-out of every match of every
+ * season, for the results per head coach, which counts a win on penalties as a win. Nothing
+ * else leaves the database (no goals, no opponent), and the order is by day.
  * The score is ours first, null while a match has none.
  */
 export async function listAllMatchDays(db: Database) {
@@ -298,6 +298,7 @@ export async function listAllMatchDays(db: Database) {
       matchDate: matches.matchDate,
       penaltiesAgainst: matches.penaltiesAgainst,
       penaltiesFor: matches.penaltiesFor,
+      season: matches.season,
       status: matches.status,
     })
     .from(matches)
@@ -590,6 +591,8 @@ export async function listClubNews(
  * of the country of the club (`NL`), or `null` for a club whose country we do not know. With
  * `venue` set to `home` or `away` only the matches at home or away count, and a club without
  * one is left out; a match has no third place, so a neutral ground counts as it was recorded.
+ * `firstPlayedSeason` is the oldest season of the played matches that are counted, such as
+ * `1990/91`, or `null` for a club without one, so a page knows how far back the record goes.
  */
 export function listClubRecords(
   db: Database,
@@ -606,6 +609,7 @@ export function listClubRecords(
     .select({
       country: clubs.country,
       drawn: total(and(played, sql`${ours} = ${theirs}`) as SQL),
+      firstPlayedSeason: sql<null | string>`min(case when ${played} then ${matches.season} end)`,
       goalsAgainst: sql<number>`cast(coalesce(sum(${matches.goalsAgainst}), 0) as unsigned)`.mapWith(Number),
       goalsFor: sql<number>`cast(coalesce(sum(${matches.goalsFor}), 0) as unsigned)`.mapWith(Number),
       id: clubs.id,

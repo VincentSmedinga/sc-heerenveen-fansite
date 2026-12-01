@@ -5,6 +5,7 @@ import { type CompetitionChoice, competitionWords } from './competition'
 import { coachResultsCard } from './matchShortcuts'
 import { BasedOnSince } from './OpponentViews'
 import { splitPersonName } from './player-name'
+import { pointsNote, withPointsNote } from './points'
 import { figureCell } from './table-values'
 
 /** The columns of the figures, in order, with the points per match as the key figure. */
@@ -16,7 +17,18 @@ const figureColumns = [
   { ...tableColumns.pointsPerMatch, key: true },
 ] as const
 
-const legend = tableLegend(figureColumns)
+/**
+ * The legend, which says how the points count when one of the coaches has a match of a season
+ * that gave two points for a win: the card counts three for it all the same.
+ */
+const legendOf = (results: readonly CoachResult[]) => {
+  const note = pointsNote({
+    includesTwoPointSeasons: results.some((result) => result.includesTwoPointSeasons),
+    perWin: 3,
+  })
+
+  return tableLegend(withPointsNote(figureColumns, tableColumns.pointsPerMatch, note))
+}
 
 /**
  * The plain text of the row: the name and the period. It is the key of the row, so two periods
@@ -69,7 +81,7 @@ export function CoachResultsCard({
           caption={`De resultaten van sc Heerenveen per hoofdtrainer, de nieuwste eerst${choice === 'all' ? '' : `, in ${competitionWords(choice, competitions)}`}`}
           // The coaches sort on the first day of their period, not on their names.
           columns={[{ date: true, name: 'Hoofdtrainer' }, ...figureColumns]}
-          legend={legend}
+          legend={legendOf(results)}
           rows={results.map((result) => ({
             cells: [
               result.played,

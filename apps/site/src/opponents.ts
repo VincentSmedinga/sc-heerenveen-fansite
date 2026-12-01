@@ -18,7 +18,7 @@ import {
   type PublicClubRecord,
   type PublicSeasonWikipediaPage,
 } from '@fansite/db/queries'
-import { seasonOf } from '@fansite/db/season'
+import { pointsPerWinIn, seasonOf } from '@fansite/db/season'
 import { listClubStadiumLines, type StadiumLine } from '@fansite/db/stadiums'
 
 import { cacheFor, cacheForKey } from './cache'
@@ -504,8 +504,15 @@ export function stadiumsOf(matches: readonly PublicClubMatch[]): Stadium[] {
   return stadiums.map(({ firstSeason, lastSeason, name }) => ({ firstSeason, lastSeason, name }))
 }
 
-/** The points against a club: 3 for a win and 1 for a draw, in the cup too. */
+/**
+ * The points against a club over all seasons: 3 for a win and 1 for a draw, in the cup too, and
+ * in a season until 1994/95 as well.
+ */
 export const pointsOf = (record: { drawn: number; won: number }) => record.won * 3 + record.drawn
+
+/** Whether one of these records counts a match of a season that gave two points for a win. */
+export const recordsCountTwoPointSeason = (records: readonly PublicClubRecord[]) =>
+  records.some((record) => record.firstPlayedSeason !== null && pointsPerWinIn(record.firstPlayedSeason) === 2)
 
 /**
  * How many played matches a club needs, within the choice of competition, for the lists of the
@@ -535,7 +542,8 @@ export type PointsPlace = { name: string; place: number; played: number; points:
  * hardly met would otherwise be on top. Level averages go by the number of matches, then by
  * name; the order compares the real ratio and not the rounded number, and every club has a
  * place of its own.
- * `played` is the number of matches of all the clubs that count, not only of those shown.
+ * `played` is the number of matches of all the clubs that count, not only of those shown, and
+ * `includesTwoPointSeasons` whether one of them is of a season that gave two points for a win.
  * With fewer than five clubs that count, it has a place for each of them.
  */
 export function topPointsOf(records: readonly PublicClubRecord[], choice: CompetitionChoice) {
@@ -550,7 +558,11 @@ export function topPointsOf(records: readonly PublicClubRecord[], choice: Compet
     .slice(0, topPointsPlaces)
     .map((place, index) => ({ ...place, place: index + 1 }))
 
-  return { places, played: counting.reduce((sum, record) => sum + record.played, 0) }
+  return {
+    includesTwoPointSeasons: recordsCountTwoPointSeason(counting),
+    places,
+    played: counting.reduce((sum, record) => sum + record.played, 0),
+  }
 }
 
 /** How many places the card Het moeilijkst shows. */
@@ -615,8 +627,8 @@ export function clubQuery(competition: CompetitionChoice, venue: Venue, page: nu
  * moeilijkst under the top 5. It counts the same clubs (`topPointsMinimum` of `choice`) and
  * the same points, and orders on the real ratio, lowest first. Level ratios go by the most
  * matches, then by name. With fewer than five clubs that count, it has a place for each of
- * them, so a club can be in this list and in the top 5. `played` is the number of matches of
- * all the clubs that count.
+ * them, so a club can be in this list and in the top 5. `played` and `includesTwoPointSeasons`
+ * are those of all the clubs that count, as for the top 5.
  */
 export function hardestOf(records: readonly PublicClubRecord[], choice: CompetitionChoice) {
   const counting = records.filter((record) => record.played >= topPointsMinimum[choice])
@@ -629,7 +641,11 @@ export function hardestOf(records: readonly PublicClubRecord[], choice: Competit
     .slice(0, hardestPlaces)
     .map((place, index) => ({ ...place, place: index + 1 }))
 
-  return { places, played: counting.reduce((sum, record) => sum + record.played, 0) }
+  return {
+    includesTwoPointSeasons: recordsCountTwoPointSeason(counting),
+    places,
+    played: counting.reduce((sum, record) => sum + record.played, 0),
+  }
 }
 
 /** The seasons of the meetings, the newest first, each once. */

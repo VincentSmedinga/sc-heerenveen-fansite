@@ -1,5 +1,6 @@
 import type { PublicStaff } from '@fansite/db/queries'
 
+import { seasonOf } from '@fansite/db/season'
 import { describe, expect, it } from 'vitest'
 
 import { type CoachResult, coachResultsOf, type DatedMatch, firstSeasonOf, periodOf } from './coachResults'
@@ -22,6 +23,7 @@ const match = (matchDate: string, goalsFor: null | number, goalsAgainst: null | 
   matchDate,
   penaltiesAgainst: null,
   penaltiesFor: null,
+  season: seasonOf(new Date(`${matchDate}T12:00:00Z`)),
   status: 'played',
   ...extra,
 })
@@ -163,6 +165,30 @@ describe('coachResultsOf', () => {
     const days = [match('2010-09-20', 0, 1, { competition: 'KNVB Beker' })]
 
     expect(coachResultsOf(coaches, days, 'league')).toEqual([])
+  })
+})
+
+describe('coachResultsOf: a season with two points for a win', () => {
+  const coaches = [coach('Eerste Trainer', '1990-07-01', null)]
+
+  it('counts three for a win all the same, and says that such a season is counted', () => {
+    const [result] = coachResultsOf(coaches, [match('1994-09-01', 1, 0), match('1995-09-01', 1, 1)], 'all')
+
+    expect(result).toMatchObject({ includesTwoPointSeasons: true, pointsPerMatch: '2,00' })
+  })
+
+  it('goes by the season of the match and not by its day', () => {
+    // A match of June 1995 can be of the season 1995/96, as the Intertoto Cup was.
+    const [result] = coachResultsOf(coaches, [match('1995-06-24', 1, 0, { season: '1995/96' })], 'all')
+
+    expect(result?.includesTwoPointSeasons).toBe(false)
+  })
+
+  it('looks at the matches of the choice only', () => {
+    const days = [match('1994-09-01', 1, 0, { competition: 'KNVB Beker' }), match('1995-09-01', 1, 0)]
+
+    expect(coachResultsOf(coaches, days, 'league')[0]?.includesTwoPointSeasons).toBe(false)
+    expect(coachResultsOf(coaches, days, 'all')[0]?.includesTwoPointSeasons).toBe(true)
   })
 })
 

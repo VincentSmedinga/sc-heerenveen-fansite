@@ -1899,7 +1899,12 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(opponentsHtml, /<th[^>]*scope="col"[^>]*><button/)
     assert.match(opponentsHtml, /<span class="hf-visually-hidden">punten<\/span>/)
     assert.match(opponentsHtml, /<span class="hf-visually-hidden">doelsaldo<\/span>/)
-    assert.match(opponentsHtml, /punten(?:<!-- -->)? \(3 per winst, 1 per gelijkspel\).*?doelsaldo/)
+    // The made-up matches go back to 1992/93, a season with two points for a win, and the list
+    // says that it counts three all the same.
+    assert.match(
+      opponentsHtml,
+      /punten(?:<!-- -->)? \(3 per winst, 1 per gelijkspel, ook tot en met 1994\/95\).*?doelsaldo/,
+    )
     assert.match(opponentsHtml, /Sinds \d{4}\/\d{2}/)
     // The sidebar has the cards Het makkelijkst and Het moeilijkst: a table with the first five
     // places for the clubs with five played matches, or the sentence when no club counts.

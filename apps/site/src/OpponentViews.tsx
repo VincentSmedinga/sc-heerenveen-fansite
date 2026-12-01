@@ -59,6 +59,7 @@ import {
   meetingsOnPage,
   pointsOf,
   type PointsPlace,
+  recordsCountTwoPointSeason,
   type StadiumView,
   startYearOf,
   timelineOf,
@@ -68,6 +69,7 @@ import {
   type Venue,
   venues,
 } from './opponents'
+import { alsoUntil, countsTwoPointSeason, type PointsCount, pointsNote, threePoints, withPointsNote } from './points'
 import { placeCell } from './SeasonBySeasonCard'
 import { SwitchLinks } from './SwitchLinks'
 import { VenueSwitch } from './VenueSwitch'
@@ -117,12 +119,18 @@ const clubFigures = [
  */
 export const clubColumns = [{ name: 'Club' }, ...clubFigures] as const
 
-/** The legend under the list: the columns of the table, with what the points are. */
-const clubLegend = tableLegend(
-  clubFigures.map((column) =>
-    column === tableColumns.points ? { ...column, note: '3 per winst, 1 per gelijkspel' } : column,
-  ),
-)
+/**
+ * The legend under the list: the columns of the table, with what the points are. A list over a
+ * season that gave two points for a win says that it counts three all the same.
+ */
+const clubLegend = (records: readonly PublicClubRecord[]) =>
+  tableLegend(
+    withPointsNote(
+      clubFigures,
+      tableColumns.points,
+      `3 per winst, 1 per gelijkspel${recordsCountTwoPointSeason(records) ? `, ${alsoUntil}` : ''}`,
+    ),
+  )
 
 /** The goals for minus the goals against. */
 const goalDifference = (record: { goalsAgainst: number; goalsFor: number }) => record.goalsFor - record.goalsAgainst
@@ -264,7 +272,7 @@ export function ClubsCard({
             <DataTable
               caption={`De tegenstanders van sc Heerenveen, van A tot Z, met onze uitslagen tegen elk${choice === 'all' ? '' : ` in ${competitionWords(choice, competitions)}`}`}
               columns={clubColumns}
-              legend={clubLegend}
+              legend={clubLegend(records)}
               rows={records.map((record) => ({
                 cells: [
                   record.played,
@@ -299,10 +307,12 @@ export function ClubsCard({
 }
 
 /**
- * The legend of the card: the icons and words of its two columns. The place has no line. Each
- * table makes its own: the server gives an element that two tables share the same ids twice.
+ * The legend of the card: the icons and words of its two columns, with `note` behind the points
+ * when the card has to say how they count. The place has no line. Each table makes its own:
+ * the server gives an element that two tables share the same ids twice.
  */
-const topPointsLegend = () => tableLegend([tableColumns.pointsPerMatch, tableColumns.played])
+const topPointsLegend = (note: string | undefined) =>
+  tableLegend(withPointsNote([tableColumns.pointsPerMatch, tableColumns.played], tableColumns.pointsPerMatch, note))
 
 /** The line under the heading of Het makkelijkst and Het moeilijkst: what the figure is. */
 const pointsIntro = 'Gemiddeld aantal punten per wedstrijd'
@@ -512,13 +522,16 @@ export function ClubScoreCountsCard({ meetings }: { meetings: readonly Meeting[]
  * cup gives none) and the goal difference. Under it stand the biggest win and the biggest loss
  * against this club. It has the button for an image, with the name of the club in the heading,
  * so the image says who it is about. It is figures and records that belong to the main content,
- * so it has the soft surface, in the sidebar.
+ * so it has the soft surface, in the sidebar. The points count 3 for a win in every season;
+ * `points` says whether one of the meetings is of a season that gave two, and then a line under
+ * the table says so.
  */
 export function ClubSummaryCard({
   choice,
   competitions,
   name,
   now,
+  points = threePoints,
   since,
   source,
   summary,
@@ -528,6 +541,7 @@ export function ClubSummaryCard({
   competitions: readonly string[]
   name: string
   now: Date
+  points?: PointsCount
   since: string
   /** Where the matches of the summary come from, for the credit under the image. */
   source?: MatchSource | undefined
@@ -540,6 +554,7 @@ export function ClubSummaryCard({
     name,
     ...(choice === 'league' ? { points: pointsOf(tally) } : {}),
   })
+  const note = pointsNote(points)
   const lines = [
     { match: summary.biggestWin, name: 'Grootste overwinning' },
     { match: summary.biggestLoss, name: 'Grootste nederlaag' },
@@ -560,6 +575,7 @@ export function ClubSummaryCard({
           total={row('Totaal', summary.total)}
         />
       </DataTable.More>
+      {choice === 'league' && note !== undefined && <Text appearance="meta">{`Punten: ${note}.`}</Text>}
       {lines.length > 0 && (
         <DescriptionList stacked>
           {lines.map(({ label, match }) => (
@@ -586,7 +602,8 @@ export function ClubSummaryCard({
  * every match under Wedstrijden. It is the same kind of figure as the card with the record, on
  * a surface of its own between the soft one above it and the warm one below it, and it has no
  * button for an image. A club we played fewer than `timelineMinimum` times in the Eredivisie
- * has no card, and no sentence that says why.
+ * has no card, and no sentence that says why. A win counts 3 points in every season; when one
+ * of the meetings is of a season that gave two, a sentence after the key says so.
  */
 export function ClubTimelineCard({
   matches,
@@ -603,6 +620,10 @@ export function ClubTimelineCard({
     return null
   }
 
+  const early = countsTwoPointSeason(
+    meetingsOf(matches, 'league').filter((meeting) => startYearOf(meeting.season) >= firstYear),
+  )
+
   return (
     <Card aria-labelledby="resultaten-sinds">
       <Heading anchor id="resultaten-sinds" level={2}>
@@ -611,6 +632,7 @@ export function ClubTimelineCard({
       <FormTimeline
         firstYear={firstYear}
         results={timelineOf(matches, now, firstYear)}
+        {...(early ? { scope: `Winst telt hier 3 punten, ${alsoUntil}.` } : {})}
         title="Seizoen"
         window={timelineWindow}
       />
@@ -994,6 +1016,7 @@ function RankingPanel({
   address,
   choice,
   competitions,
+  includesTwoPointSeasons,
   low,
   places,
   query,
@@ -1004,6 +1027,8 @@ function RankingPanel({
   choice: CompetitionChoice
   /** The competitions of the matches the places count, which name the league. */
   competitions: readonly string[]
+  /** Whether a counted match is of a season that gave two points for a win. */
+  includesTwoPointSeasons: boolean
   /** True for the card Het moeilijkst, which runs from low to high. */
   low: boolean
   places: PointsPlace[]
@@ -1026,7 +1051,7 @@ function RankingPanel({
       <DataTable
         caption={caption(`${places.length === 1 ? 'De club' : `De eerste ${places.length} clubs`} ${lead}`)}
         columns={['Club', { ...tableColumns.pointsPerMatch, key: true }, tableColumns.played]}
-        legend={topPointsLegend()}
+        legend={topPointsLegend(pointsNote({ includesTwoPointSeasons, perWin: 3 }))}
         rows={places.map((place) => ({
           cells: [formatNumber(place.points / place.played, 2), place.played],
           header: place.name,
@@ -1047,14 +1072,27 @@ function RankingPanel({
 
 /** The panels of a ranking card, one for each venue, from the records of each. */
 function rankingPanels(
-  rank: (records: readonly PublicClubRecord[], choice: CompetitionChoice) => { places: PointsPlace[] },
+  rank: (
+    records: readonly PublicClubRecord[],
+    choice: CompetitionChoice,
+  ) => { includesTwoPointSeasons: boolean; places: PointsPlace[] },
   records: Record<Venue, PublicClubRecord[]>,
-  rest: Omit<Parameters<typeof RankingPanel>[0], 'places' | 'venue'>,
+  rest: Omit<Parameters<typeof RankingPanel>[0], 'includesTwoPointSeasons' | 'places' | 'venue'>,
 ) {
   return Object.fromEntries(
-    venues.map((venue) => [
-      venue,
-      <RankingPanel {...rest} key={venue} places={rank(records[venue], rest.choice).places} venue={venue} />,
-    ]),
+    venues.map((venue) => {
+      const { includesTwoPointSeasons, places } = rank(records[venue], rest.choice)
+
+      return [
+        venue,
+        <RankingPanel
+          {...rest}
+          includesTwoPointSeasons={includesTwoPointSeasons}
+          key={venue}
+          places={places}
+          venue={venue}
+        />,
+      ]
+    }),
   ) as Record<Venue, ReactNode>
 }

@@ -67,6 +67,7 @@ import {
   StadiumsCard,
 } from '#src/OpponentViews'
 import { pageAreas } from '#src/page-areas'
+import { pointsOverSeasons } from '#src/points'
 import { getMatchPages } from '#src/report-data'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { withBranch } from '#src/title'
@@ -390,6 +391,7 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
               competitions={meetings.map((match) => match.competition)}
               name={club.name}
               now={now}
+              points={pointsOverSeasons(meetings)}
               since={sinceOf(loaded.seasons)}
               source={sourceOf(meetings)}
               summary={summaryOf(meetings)}

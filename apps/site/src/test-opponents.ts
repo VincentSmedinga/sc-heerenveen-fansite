@@ -20,6 +20,7 @@ const record = (
   ({
     country: slug === 'testclub' ? 'NL' : slug === 'fc-voorbeeld' ? null : 'DE',
     drawn,
+    firstPlayedSeason: '2024/25',
     goalsAgainst: goals[1],
     goalsFor: goals[0],
     id: slug.length,

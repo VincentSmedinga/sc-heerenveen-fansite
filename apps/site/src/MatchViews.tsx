@@ -90,6 +90,7 @@ import { MatchSearchLink, rowLinkText } from './MatchSearchLink'
 import { coachesCardOf, scoreCountsCard } from './matchShortcuts'
 import { splitPersonName } from './player-name'
 import { noCleanSheetSentence } from './players-top'
+import { type PointsCount, pointsNote, threePoints, withPointsNote } from './points'
 import { goalsPath } from './season-page'
 import { isEnglishPage, squadPageName } from './season-squad'
 import { figureCell } from './table-values'
@@ -706,12 +707,15 @@ const venueColumns = [tableColumns.home, tableColumns.away] as const
  * numbers come from the score of the played matches that are counted. The rows with the points
  * are only there when every one of them is a match of the Eredivisie, because the cup gives no
  * points. A side with no match yet has a dash where a number is divided and a 0 where it is
- * counted. Without a result it is a sentence for visitors and no table.
+ * counted. Without a result it is a sentence for visitors and no table. `points` is how the
+ * card counts them: with two for a win in the season, or three over more seasons with such a
+ * season among them, a line under the table says so.
  */
 export function HomeAwayCard({
   competition,
   level = 2,
   matches,
+  points = threePoints,
   search,
   season,
   since,
@@ -720,6 +724,7 @@ export function HomeAwayCard({
   competition: CompetitionChoice
   level?: 2 | 3
   matches: PublicMatch[]
+  points?: PointsCount
   /** The links to the matches behind the figures, in the search of matches. */
   search?: CijfersSearch | undefined
   season?: string | undefined
@@ -727,7 +732,8 @@ export function HomeAwayCard({
   /** Soft in a column beside the main content. */
   surface?: 'default' | 'soft'
 }) {
-  const { away, home, leagueOnly, total } = homeAwayOf(matches, competition)
+  const { away, home, leagueOnly, total } = homeAwayOf(matches, competition, points.perWin)
+  const note = pointsNote(points)
   const sides: HomeAwayTally[] = [home, away]
   const row = (header: string, cell: (side: HomeAwayTally) => number | string) => ({
     cells: sides.map(cell),
@@ -771,6 +777,7 @@ export function HomeAwayCard({
             // A fixed series of figures in an order that tells a story: no sorting.
             sortable={false}
           />
+          {leagueOnly && note !== undefined && <Text appearance="meta">{`Punten: ${note}.`}</Text>}
           {/* Over all seasons the search behind these would find hundreds of matches. */}
           {since === undefined && (
             <>
@@ -839,22 +846,27 @@ export function MatchesCard({
  *
  * The two tables stand next to each other where the card is wide enough (see DataTable.More),
  * and the rows of the first one are Wij and Zij: its header, Eerste doelpunt, says the rest,
- * and the short names leave room for both tables.
+ * and the short names leave room for both tables. `points` is how the season counted them,
+ * which the legend says for a season that gave two points for a win.
  */
 export function MatchFlowCard({
   level = 2,
   matches,
+  points = threePoints,
   season,
   surface = 'soft',
 }: {
   level?: 2 | 3
   matches: PublicMatch[]
+  points?: PointsCount
   season?: string | undefined
   /** White in a wide column. */
   surface?: 'default' | 'soft'
 }) {
-  const { atHalfTime, firstGoal, known, notWonAfterLead, played, unknownFirstGoal, wonAfterTrailing } =
-    matchFlowOf(matches)
+  const { atHalfTime, firstGoal, known, notWonAfterLead, played, unknownFirstGoal, wonAfterTrailing } = matchFlowOf(
+    matches,
+    points.perWin,
+  )
   const league = leagueOf(matches)
 
   return (
@@ -886,7 +898,7 @@ export function MatchFlowCard({
             <DataTable
               caption="Wat er gebeurt na de stand bij de rust"
               columns={['Stand bij de rust', ...flowColumns]}
-              legend={tableLegend(flowColumns)}
+              legend={tableLegend(withPointsNote(flowColumns, tableColumns.points, pointsNote(points)))}
               rows={[
                 { cells: flowCells(atHalfTime.ahead), header: 'Voor' },
                 { cells: flowCells(atHalfTime.level), header: 'Gelijk' },
@@ -1022,16 +1034,19 @@ const outcomeWord: Record<FormResult, string> = { G: 'Gelijk', V: 'Verlies', W: 
  * each match played, and under it the same numbers in tables, which is what a screen reader
  * gets, because the chart is hidden from it: the totals, and in a fold the points and the
  * average of each round, which are the numbers the tooltip of the line gives. The cup ties
- * don't count. Without a result it is a sentence for visitors and no chart.
+ * don't count. Without a result it is a sentence for visitors and no chart. `points` is how
+ * the season counted them: the chart, its key and the tables follow it.
  */
 export function SeasonCard({
   level = 2,
   matches,
+  points = threePoints,
   season,
   surface = 'warm',
 }: {
   level?: 2 | 3
   matches: PublicMatch[]
+  points?: PointsCount
   season?: string | undefined
   /** White in a wide column. */
   surface?: 'default' | 'warm'
@@ -1045,7 +1060,8 @@ export function SeasonCard({
     matches.filter((match) => countsFor(match.competition, 'league') && match.status !== 'cancelled').length,
   )
   // The same function as the line of the chart, so the table and the tooltip agree.
-  const averages = averagesOf(results)
+  const { perWin } = points
+  const averages = averagesOf(results, undefined, perWin)
   const count = (result: FormResult) => results.filter((item) => item === result).length
   const [won, drawn, lost] = [count('W'), count('G'), count('V')]
 
@@ -1063,17 +1079,17 @@ export function SeasonCard({
         <Text>We hebben nog geen uitslagen van dit seizoen.</Text>
       ) : (
         <>
-          <FormChart matches={places} results={results} />
+          <FormChart matches={places} pointsPerWin={perWin} results={results} />
           <DataTable
             caption="Uitslagen van sc Heerenveen dit seizoen, met de punten"
             columns={['Uitslag', tableColumns.played, tableColumns.points]}
             // The results with the points are a short series in their own order: no sorting.
             legend={tableLegend([tableColumns.played, tableColumns.points])}
             rows={[
-              { cells: [won, won * 3], header: 'Winst' },
+              { cells: [won, won * perWin], header: 'Winst' },
               { cells: [drawn, drawn], header: 'Gelijk' },
               { cells: [lost, 0], header: 'Verlies' },
-              { cells: [results.length, won * 3 + drawn], header: 'Totaal' },
+              { cells: [results.length, won * perWin + drawn], header: 'Totaal' },
             ]}
             sortable={false}
           />
@@ -1085,7 +1101,7 @@ export function SeasonCard({
               rows={results.map((result, index) => ({
                 cells: [
                   outcomeWord[result],
-                  pointsOf(result),
+                  pointsOf(result, perWin),
                   figureCell(averages[index] ?? 0, formatAverage(averages[index] ?? 0)),
                 ],
                 header: String(index + 1),
