@@ -164,6 +164,39 @@ describe('the page /wedstrijden/rondom/alle', () => {
     expect(card).not.toContain('te weinig')
   })
 
+  it('says of a season with only matches without an audience that there was none, and not that we know too few', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([...homeIn('1995/96', [20_000]), ...homeIn('1996/97', [0, 0, 0, 0])])
+
+    const card = cardOf(await render(), 'toeschouwers')
+
+    expect(rowsOf(card)).toEqual([
+      ['1996/97', 'Zonder publiek'],
+      ['1995/96', '20.000'],
+    ])
+    expect(card).not.toContain('te weinig')
+  })
+
+  it('names every tenth season under the line, and fewer on a narrow chart', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue(
+      Array.from({ length: 37 }, (_, index) =>
+        homeIn(`${1990 + index}/${String(1991 + index).slice(2)}`, [10_000]),
+      ).flat(),
+    )
+
+    const card = cardOf(await render(), 'toeschouwers')
+    // Each number with the width of the chart, in rem, from which it shows: 0 is every width.
+    const numbers = [
+      ...card.matchAll(/<span class="(hf-bar-chart-number [^"]*|hf-bar-chart-number)"[^>]*>([^<]+)</g),
+    ].map(([, classes, text]) => [text, Number(/number-from-(\d+)/.exec(classes!)?.[1] ?? 0)])
+
+    expect(numbers).toEqual([
+      ['90/91', 0],
+      ['00/01', 18],
+      ['10/11', 12],
+      ['20/21', 18],
+    ])
+  })
+
   it('draws the line of the choice of competition, and names it', async () => {
     vi.mocked(getAllMatches).mockResolvedValue([
       ...homeIn('1995/96', [20_000]),

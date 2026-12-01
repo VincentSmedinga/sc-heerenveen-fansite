@@ -118,8 +118,12 @@ const RecordCrowd = ({ match }: { match: PublicMatch }) => (
   </>
 )
 
-/** Every how many seasons the chart of the visitors names a season under it. */
-const crowdLabelEvery = 5
+/**
+ * Every how many seasons the chart of the visitors may name a season under it. A narrow chart
+ * leaves some of those out. Names closer together than this have no room at any width with the
+ * seasons since 1990/91.
+ */
+const crowdLabelEvery = 10
 
 /**
  * The seasons without a point as words, each stretch of seasons one after another as one: "van

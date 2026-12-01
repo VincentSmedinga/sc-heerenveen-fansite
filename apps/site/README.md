@@ -567,7 +567,7 @@ Toeschouwers (`AttendanceRecordsCard` in `src/AllSeasonsCards.tsx`) heeft in pla
   Een wedstrijd zonder publiek is bekend en telt niet in het gemiddelde.
 - Een gat in de lijn is een seizoen met te weinig aantallen, zonder thuiswedstrijd van de keuze of met alleen wedstrijden zonder publiek.
 - De schaal is die van de grafiek van een seizoen.
-  Onder de grafiek staat elk vijfde seizoen, als er ruimte voor is.
+  Onder de grafiek staat elk tiende seizoen, en minder als er geen ruimte is.
 - Daaronder staat een alinea met wat de lijn toont en de seizoenen met te weinig aantallen, en onder de zinnen de tabel "Per seizoen", het nieuwste seizoen bovenaan.
 - Zonder één punt staan er geen grafiek, alinea en tabel.
 
