@@ -9207,6 +9207,15 @@
 - **Nadeel:** het punt van 2020/21 rust op 3 wedstrijden.
 - **Alternatieven:** de lege wedstrijden meetellen in het gemiddelde (2020/21 wordt dan 625, anders dan op de pagina van het seizoen); geen punt voor zo'n seizoen, met een eigen zin.
 
+## Een seizoen met één thuiswedstrijd zonder publiek heet "de enige wedstrijd"
+
+- **Datum:** 1 december 2026
+- **Besluit:** heeft een seizoen in de zin over thuiswedstrijden zonder publiek maar één thuiswedstrijd, dan staat er "de enige wedstrijd in 2020/21" (#1842).
+  Het woord "wedstrijden" staat bij het eerste genoemde seizoen met meer thuiswedstrijden: "de enige wedstrijd in 2020/21 en 2 van de 3 wedstrijden in 2021/22".
+- **Waarom:** "1 van de 1 wedstrijd" leest vreemd.
+  En na "de enige wedstrijd" zegt "2 van de 3" zonder "wedstrijden" niet goed wat het telt.
+- **Alternatieven:** "1 van de 1 wedstrijd" houden; "wedstrijden" alleen bij het eerste genoemde seizoen zetten (staat de enige wedstrijd vooraan, dan komt het woord in het meervoud niet voor).
+
 ## Een afgelopen seizoen zegt niet "nog"
 
 - **Datum:** 1 december 2026
