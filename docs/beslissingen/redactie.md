@@ -2975,6 +2975,7 @@
 - **Alternatieven:** beide lijsten in één kaart (twee tabellen, twee bijschriften, één "Gebaseerd op" die voor beide niet klopt); drie clubs (dun naast tien); de kaart ook tonen met minder dan 10 clubs; "Lastigste tegenstanders" als kop (leest als het gemiddelde van de tegenstander).
 - **Later:** zie _De kaarten Het makkelijkst en Het moeilijkst hebben een keuze Alle, Thuis en Uit en een top 5_ (19 november 2026): de kaart toont tien plaatsen in plaats van vijf, eerst vijf met "Toon 5 meer" voor de rest, heeft een keuze Alle, Thuis en Uit, en blijft met minder dan 10 clubs bestaan als zin.
 - **Later:** zie _De kaarten Het makkelijkst en Het moeilijkst tonen een vaste top 5_ (27 november 2026) in `site.md`: een kaart toont de clubs die meetellen, hoogstens vijf, zonder minimum van 10 clubs.
+- **Later:** zie _Het minimum van Het makkelijkst en Het moeilijkst hangt af van de competitie_ in `site.md` (1 december 2026): 5 wedstrijden geldt alleen nog bij Alles en bij de competitie.
 
 ## De zin onder een kaart met cijfers zegt alleen waarop de telling rust
 
@@ -3219,6 +3220,7 @@
 - **Later:** zie _De kaarten Het makkelijkst en Het moeilijkst tonen vijf clubs per druk, tot 25, en gaan dan terug naar de top 5_ (19 november 2026): "Toon 5 meer" is geen `Disclosure` meer maar een knop die vijf rijen toevoegt.
   Daarna vervangen door _De kaarten Het makkelijkst en Het moeilijkst tonen een vaste top 10 in één onderdeel, `RankingCard`_ (19 november 2026): de top 5 en "Toon 5 meer" zijn weg, de kaart toont tien clubs in één tabel.
 - **Later:** zie _De kaarten Het makkelijkst en Het moeilijkst tonen een vaste top 5_ (27 november 2026) in `site.md`: een kaart toont de clubs die meetellen, hoogstens vijf, zonder minimum van 10 clubs.
+- **Later:** zie _Het minimum van Het makkelijkst en Het moeilijkst hangt af van de competitie_ in `site.md` (1 december 2026): 5 wedstrijden geldt alleen nog bij Alles en bij de competitie.
 
 ## De kaarten Het makkelijkst en Het moeilijkst tonen vijf clubs per druk, tot 25, en gaan dan terug naar de top 5
 

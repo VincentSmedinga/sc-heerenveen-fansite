@@ -52,6 +52,10 @@ describe('the sentences of De nul gehouden over all seasons', () => {
     )
   })
 
+  it('keep "Nog niet" without a clean sheet, as the current season counts too', () => {
+    expect(sentences([{ ...sheet(1, 2), goalsAgainst: 1 }])).toBe('Nog niet de nul gehouden sinds 1990/91.')
+  })
+
   it('follow the choice of competition', () => {
     const matches = [sheet(1, 0), sheet(2, 1), sheet(3, 0, 'KNVB Beker'), sheet(4, 0, 'KNVB Beker')]
 

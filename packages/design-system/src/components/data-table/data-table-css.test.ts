@@ -168,6 +168,14 @@ describe('data-table.css', () => {
     expect(css).toMatch(/\.hf-table-scroll \{\s*overflow-x: auto;\s*position: relative;\s*\}/u)
   })
 
+  it('shows the full stop after the legend behind the last item that is left, while the others are hidden', () => {
+    const closed = css.slice(css.indexOf('@container hf-data-table-more (inline-size < 25rem)'))
+
+    expect(closed).toMatch(
+      /\.hf-data-table-more\[data-ready\]:not\(\[data-open\]\) \.hf-table-legend-stop-closed \{\s*display: inline;/u,
+    )
+  })
+
   it('keeps a season whole', () => {
     expect(css).toMatch(/\.hf-data-table \.hf-data-table-whole \{\s*white-space: nowrap;/u)
   })
