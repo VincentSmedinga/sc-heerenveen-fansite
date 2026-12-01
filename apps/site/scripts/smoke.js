@@ -1386,8 +1386,12 @@ await withEmptyDatabase((database) =>
     )
     // The made-up season has finished reports with a formation, so Rondom counts them (#1216).
     assert.match(await (await fetch(`${origin}/wedstrijden/rondom`)).text(), /aria-labelledby="formaties"/)
-    // Rondom of all seasons has its sentences and the top of the referees, and no Formaties.
+    // Rondom of all seasons has the line of the average attendance per season with its table
+    // (#1820), its sentences and the top of the referees, and no Formaties.
     const allAroundHtml = await (await fetch(`${origin}/wedstrijden/rondom/alle`)).text()
+    assert.match(allAroundHtml, /class="hf-bar-chart-trend"/)
+    assert.match(allAroundHtml, /Gemiddeld aantal toeschouwers per thuiswedstrijd, per seizoen\./)
+    assert.match(allAroundHtml, /<summary>Per seizoen/)
     assert.match(allAroundHtml, /Het meest ooit: /)
     assert.doesNotMatch(allAroundHtml, /id="formaties"/)
     // The theme page Seizoen (#1816): the season picker as its one choice, without "Alle

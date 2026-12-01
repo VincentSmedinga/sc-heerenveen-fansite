@@ -98,13 +98,106 @@ describe('the page /wedstrijden/rondom/alle', () => {
     ])
   })
 
+  /**
+   * Home matches of one season of the Eredivisie, each with its number of visitors, or `null`
+   * without one.
+   */
+  const homeIn = (season: string, crowds: (null | number)[]): AllMatch[] =>
+    crowds.map((attendance, index) => ({
+      ...themeMatches[0]!,
+      attendance,
+      matchDate: `${season.slice(0, 4)}-09-0${index + 1}`,
+      season,
+    }))
+  const crowdSeasons = [
+    ...homeIn('1990/91', [9000, null]),
+    ...homeIn('1991/92', [null]),
+    ...homeIn('1992/93', [null, null]),
+    ...homeIn('1993/94', [12_000, 14_000, 13_000, null]),
+    ...homeIn('1994/95', [null]),
+    ...homeIn('1995/96', [20_000]),
+  ]
+  const textOf = (html: string) => html.replaceAll(/<[^>]*>/g, '')
+  const rowsOf = (card: string) =>
+    [...(/<tbody>(.*?)<\/tbody>/s.exec(card)?.[1] ?? '').matchAll(/<tr[^>]*>(.*?)<\/tr>/gs)].map(([, row]) =>
+      [...row!.matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/gs)].map(([, cell]) => textOf(cell!)),
+    )
+
+  it('draws the average of each season as a line above the sentences, with a gap for a thin one', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue(crowdSeasons)
+
+    const card = cardOf(await render(), 'toeschouwers')
+
+    expect(card.indexOf('hf-bar-chart-trend')).toBeGreaterThan(-1)
+    expect(card.indexOf('hf-bar-chart-trend')).toBeLessThan(card.indexOf('Het meest ooit'))
+    // Six places, and a dot of its own for 1993/94 and 1995/96, with a gap on both sides.
+    expect(card).toContain('--hf-bar-chart-slots:6')
+    expect(card.match(/class="hf-bar-chart-trend-dot"/g)).toHaveLength(2)
+    expect(card).toContain('Per seizoen')
+    expect(card).toMatch(
+      /<caption[^>]*>Het gemiddelde aantal toeschouwers bij de thuiswedstrijden van sc Heerenveen per seizoen</,
+    )
+    expect(rowsOf(card)).toEqual([
+      ['1995/96', '20.000'],
+      ['1994/95', 'Te weinig bekend'],
+      ['1993/94', '13.000'],
+      ['1992/93', 'Te weinig bekend'],
+      ['1991/92', 'Te weinig bekend'],
+      ['1990/91', 'Te weinig bekend'],
+    ])
+  })
+
+  it('names the seasons without a point under the line, each stretch as one', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue(crowdSeasons)
+
+    expect(textOf(cardOf(await render(), 'toeschouwers'))).toContain(
+      'Gemiddeld aantal toeschouwers per thuiswedstrijd, per seizoen. Van 1990/91 tot en met 1992/93 en van 1994/95 kennen we te weinig toeschouwersaantallen.',
+    )
+  })
+
+  it('names no season when it knows enough of each', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue(homeIn('1995/96', [20_000]))
+
+    const card = cardOf(await render(), 'toeschouwers')
+
+    expect(card).toContain('hf-bar-chart-trend')
+    expect(card).not.toContain('te weinig')
+  })
+
+  it('draws the line of the choice of competition, and names it', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([
+      ...homeIn('1995/96', [20_000]),
+      { ...homeIn('1996/97', [7000])[0]!, competition: 'KNVB Beker' },
+    ])
+
+    const card = cardOf(await render({ competitie: 'beker' }), 'toeschouwers')
+
+    expect(card).toContain('per seizoen, in de KNVB Beker en de Johan Cruijff Schaal.')
+    expect(rowsOf(card)).toEqual([['1996/97', '7.000']])
+  })
+
+  it('has no chart and no empty axis for a choice without a home match with a number', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([
+      ...homeIn('1995/96', [20_000]),
+      { ...homeIn('1996/97', [null])[0]!, competition: 'KNVB Beker' },
+      // An away match with a number keeps the sentences, and gives the line nothing.
+      { ...homeIn('1996/97', [7000])[0]!, competition: 'KNVB Beker', home: false },
+    ])
+
+    const card = cardOf(await render({ competitie: 'beker' }), 'toeschouwers')
+
+    expect(card).toContain('Het meest ooit')
+    expect(card).not.toContain('hf-bar-chart')
+    expect(card).not.toContain('<table')
+    expect(card).not.toContain('per seizoen')
+  })
+
   it('has the sentences of Toeschouwers, and the top of the referees', async () => {
     const html = await render()
 
     // The card names the match with the most visitors, home or away; the key figure above it
     // is the home match with the most.
     expect(cardOf(html, 'toeschouwers')).toMatch(/Het meest ooit: <strong[^>]*>50\.000<\/strong>, bij Uit Testclub/)
-    expect(cardOf(html, 'toeschouwers')).not.toContain('hf-bar-chart')
     expect(cardOf(html, 'scheidsrechters')).toContain('Jan Voorbeeld')
     expect(cardOf(html, 'scheidsrechters')).not.toContain('Karin Proefstad')
     expect(html).toContain('<section class="hf-card" aria-labelledby="scheidsrechters">')
