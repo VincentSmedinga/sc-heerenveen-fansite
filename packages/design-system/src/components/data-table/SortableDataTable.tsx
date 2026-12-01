@@ -6,6 +6,7 @@ import type { DataTableColumn, DataTableRow, DataTableTextColumn, DataTableTextR
 
 import { classNames } from '../classNames'
 import { Icon } from '../icon/Icon'
+import { moreColumnClass } from '../table-columns'
 import {
   ColumnText,
   footnotesOf,
@@ -125,7 +126,7 @@ export const SortableDataTable = ({
             ? textColumnClass(column as DataTableTextColumn)
             : index === 0
               ? undefined
-              : classNames('hf-numeric', (column as DataTableColumn).more === true && 'hf-more-column')
+              : classNames('hf-numeric', moreColumnClass((column as DataTableColumn).more))
         }
         key={column.name}
         scope="col"

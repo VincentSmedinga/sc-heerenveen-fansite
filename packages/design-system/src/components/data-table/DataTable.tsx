@@ -11,6 +11,7 @@ import {
 import type { DataTableColumn, DataTableRow, DataTableTextColumn, DataTableTextRow } from './dataTableTypes'
 
 import { classNames } from '../classNames'
+import { moreColumnClass } from '../table-columns'
 import {
   columnOf,
   ColumnText,
@@ -263,7 +264,7 @@ const DataTableWithoutLegend = ({
             )}
             {all.map((column, index) => (
               <th
-                className={index === 0 ? undefined : classNames('hf-numeric', column.more === true && 'hf-more-column')}
+                className={index === 0 ? undefined : classNames('hf-numeric', moreColumnClass(column.more))}
                 key={column.name}
                 scope="col"
               >

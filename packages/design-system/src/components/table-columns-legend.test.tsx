@@ -42,12 +42,6 @@ describe('tableLegend', () => {
     expect(container.querySelector('.hf-table-legend-stop-closed')).toBeNull()
   })
 
-  it('hides the second full stop until the items behind the button are hidden', () => {
-    const css = readFileSync(join(import.meta.dirname, 'table-columns.css'), 'utf8')
-
-    expect(css).toMatch(/\.hf-table-legend-stop-closed \{\s*display: none;/u)
-  })
-
   it('has a second full stop after the last item that stays when the last items are hidden', () => {
     const { assists, played, red, started, yellow } = tableColumns
     const columns = [played, { ...started, more: true }, assists, { ...yellow, more: true }, { ...red, more: true }]
@@ -57,5 +51,39 @@ describe('tableLegend', () => {
     expect(itemOf('.hf-table-legend-stop')).toBe('rood.')
     expect(itemOf('.hf-table-legend-stop-closed')).toBe('assists.')
     expect(container.querySelectorAll('[class^="hf-table-legend-stop"]')).toHaveLength(2)
+  })
+
+  it('gives each width its own full stop where columns go behind the button one step at a time', () => {
+    const { cleanSheets, conceded, minutes, played, red, yellow } = tableColumns
+    // Red goes first, then the minutes, then yellow: the last item that is left differs.
+    const columns = [
+      played,
+      { ...minutes, more: 'narrow' as const },
+      cleanSheets,
+      conceded,
+      { ...yellow, more: 'narrowest' as const },
+      { ...red, more: true },
+    ]
+    const { container } = render(<p>{tableLegend(columns, { fullStop: true })}</p>)
+    const stops = [...container.querySelectorAll('[class*="hf-table-legend-stop-"]')].map((stop) => [
+      stop.className,
+      stop.parentElement?.textContent?.trim(),
+    ])
+
+    expect(stops).toEqual([
+      ['hf-table-legend-stop-3', 'tegendoelpunten.'],
+      ['hf-table-legend-stop-1 hf-table-legend-stop-2', 'geel.'],
+    ])
+    expect(container.querySelector('.hf-table-legend-stop-closed')).toBeNull()
+    expect(container.querySelector('.hf-table-legend-item.hf-more-narrow')?.textContent).toContain('minuten')
+    expect(container.querySelector('.hf-table-legend-item.hf-more-narrowest')?.textContent).toContain('geel')
+  })
+
+  it('hides every full stop for a step until its width, where each step shows one', () => {
+    const css = readFileSync(join(import.meta.dirname, 'table-columns.css'), 'utf8')
+    const rule =
+      /\.hf-table-legend-stop-closed,\s*\.hf-table-legend-stop-1,\s*\.hf-table-legend-stop-2,\s*\.hf-table-legend-stop-3 \{\s*display: none;/u
+
+    expect(css).toMatch(rule)
   })
 })

@@ -21,6 +21,9 @@ import { classNames } from '../classNames'
  * breaks only between words or at a hyphen, unless a word is wider than the block of the table.
  * A table that does not fit then scrolls in that block. Not in the image of a card, which can't
  * scroll, and not with columns behind the button.
+ * A column with `more: 'narrow'` or `more: 'narrowest'` goes behind the button only where the
+ * block is under 21rem or under 18rem, so a table that is too wide for a phone loses one column
+ * at a time and no more than it must; the legend and its full stop follow (`tableLegend`).
  * The button says whether the columns are shown with `aria-expanded`, its arrow points
  * sideways (`widens`), and the hidden columns
  * are gone for a screen reader as well, so the table reads as the table that is shown.

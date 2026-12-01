@@ -209,6 +209,35 @@ describe('data-table.css', () => {
     )
   })
 
+  it('hides the columns that go on a narrower block one step at a time, each with the full stop of its step', () => {
+    const step = (width: string) => {
+      const start = css.indexOf(`@container hf-data-table-more (inline-size < ${width})`)
+
+      expect(start, width).not.toBe(-1)
+
+      return css.slice(start, css.indexOf('\n  }\n', start))
+    }
+    const closed = '\\.hf-data-table-more\\[data-ready\\]:not\\(\\[data-open\\]\\)'
+
+    // Under 21rem the minutes of a goalkeeper go, under 18rem the minutes of everyone else and
+    // his yellow cards: a card of a phone is 15.9 to 20.3rem (#1851). Both are under the 25rem
+    // where the button shows, so a column that goes here always has it.
+    expect(step('21rem')).toMatch(new RegExp(`${closed} \\.hf-more-narrow \\{\\s*display: none;`, 'u'))
+    expect(step('18rem')).toMatch(new RegExp(`${closed} \\.hf-more-narrowest \\{\\s*display: none;`, 'u'))
+    for (const [width, hide, show] of [
+      ['25rem', null, '1'],
+      ['21rem', '1', '2'],
+      ['18rem', '2', '3'],
+    ] as const) {
+      const rules = step(width)
+
+      expect(rules).toMatch(new RegExp(`${closed} \\.hf-table-legend-stop-${show} \\{\\s*display: inline;`, 'u'))
+      if (hide !== null) {
+        expect(rules).toMatch(new RegExp(`${closed} \\.hf-table-legend-stop-${hide} \\{\\s*display: none;`, 'u'))
+      }
+    }
+  })
+
   it('keeps a season whole', () => {
     expect(css).toMatch(/\.hf-data-table \.hf-data-table-whole \{\s*white-space: nowrap;/u)
   })

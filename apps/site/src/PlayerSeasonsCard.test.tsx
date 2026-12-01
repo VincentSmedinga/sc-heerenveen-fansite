@@ -59,7 +59,17 @@ describe('the cards in the table Per seizoen', () => {
       'yellow',
       'red',
     ])
-    expect(field.columns.map(({ more }) => more === true)).toEqual([false, true, false, false, false, true, true])
+    // The line-ups and the cards go behind the button on a narrow card, and the minutes too on
+    // a narrower one, so a table that is too wide loses a column at a time (#1851).
+    expect(field.columns.map(({ more }) => more)).toEqual([
+      undefined,
+      true,
+      'narrowest',
+      undefined,
+      undefined,
+      true,
+      true,
+    ])
     expect(keeper.columns.map(({ id }) => id)).toEqual([
       'played',
       'minutes',
@@ -68,7 +78,14 @@ describe('the cards in the table Per seizoen', () => {
       'yellow',
       'red',
     ])
-    expect(keeper.columns.map(({ more }) => more === true)).toEqual([false, false, false, false, false, true])
+    expect(keeper.columns.map(({ more }) => more)).toEqual([
+      undefined,
+      'narrow',
+      undefined,
+      undefined,
+      'narrowest',
+      true,
+    ])
   })
 
   it('wraps the table in the button and shows the cards for a field player', () => {
@@ -83,9 +100,33 @@ describe('the cards in the table Per seizoen', () => {
     const html = render([season('2004/05')])
 
     // The first shows with every column, the second while geel and rood are behind the button.
+    // The line-ups, the cards and the minutes all go before assists, so it ends the legend on
+    // every narrow card, and its full stop shows at each of the three widths.
     expect(html).toMatch(/ rood<span class="hf-table-legend-stop">\.<\/span><\/span><\/span> /)
-    expect(html).toMatch(/ assists<span class="hf-table-legend-stop-closed">\.<\/span><\/span>/)
+    expect(html).toMatch(
+      / assists<span class="hf-table-legend-stop-1 hf-table-legend-stop-2 hf-table-legend-stop-3">\.<\/span><\/span>/,
+    )
     expect(html).not.toMatch(/<\/span><\/span>\./)
+  })
+
+  it('moves the full stop of a goalkeeper to the last column that is left at each width', () => {
+    const html = render([season('2004/05', { cleanSheets: 3, conceded: 20 })], true)
+
+    // Rood goes first, then the minutes: geel ends the legend until it goes as well (#1851).
+    expect(html).toMatch(/ geel<span class="hf-table-legend-stop-1 hf-table-legend-stop-2">\.<\/span><\/span>/)
+    expect(html).toMatch(/ tegendoelpunten<span class="hf-table-legend-stop-3">\.<\/span><\/span>/)
+    expect(html).toMatch(/ rood<span class="hf-table-legend-stop">\.<\/span><\/span><\/span> /)
+  })
+
+  it('puts the narrow classes on the header, the cells and the legend of the minutes and of geel', () => {
+    const html = render([season('2004/05', { cleanSheets: 3, conceded: 20 })], true)
+
+    expect(html).toContain('<th class="hf-numeric hf-more-narrow" scope="col">')
+    expect(html).toContain('<th class="hf-numeric hf-more-narrowest" scope="col">')
+    expect(html).toContain('<td class="hf-numeric hf-more-narrow">')
+    expect(html).toContain('<td class="hf-numeric hf-more-narrowest">')
+    expect(html).toContain('hf-table-legend-item hf-more-narrow')
+    expect(html).toContain('hf-table-legend-item hf-more-narrowest')
   })
 
   it('counts a yellow-red card in both columns: the figures are those of the seasons', () => {
@@ -145,7 +186,7 @@ describe('the table Per seizoen', () => {
     expect(html).toContain('<span class="hf-meta hf-data-table-aside">nr. 35</span>')
     expect(html).toContain('<tr class="hf-data-table-total"><th scope="row">Totaal</th>')
     expect(html).toMatch(
-      /<th scope="row">Totaal<\/th><td class="hf-numeric">60<\/td><td class="hf-numeric hf-more-column">56<\/td><td class="hf-numeric">5\.000<\/td><td class="hf-numeric">10<\/td><td class="hf-numeric">2<\/td><td class="hf-numeric hf-more-column">4<\/td><td class="hf-numeric hf-more-column">0<\/td>/,
+      /<th scope="row">Totaal<\/th><td class="hf-numeric">60<\/td><td class="hf-numeric hf-more-column">56<\/td><td class="hf-numeric hf-more-narrowest">5\.000<\/td><td class="hf-numeric">10<\/td><td class="hf-numeric">2<\/td><td class="hf-numeric hf-more-column">4<\/td><td class="hf-numeric hf-more-column">0<\/td>/,
     )
   })
 
