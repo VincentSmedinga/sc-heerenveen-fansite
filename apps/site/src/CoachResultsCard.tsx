@@ -43,19 +43,17 @@ const periodLineOf = ({ interim, period }: CoachResult) => (interim ? `interim \
 export function CoachResultsCard({
   choice,
   competitions,
-  level = 2,
   results,
   since,
-  surface = 'soft',
+  surface,
 }: {
   choice: CompetitionChoice
   /** The competitions of the matches the card draws on, which name the league. */
   competitions: readonly string[]
-  level?: 2 | 3
   results: readonly CoachResult[]
   since: string
   /** White in a main column, as on Historie. */
-  surface?: 'default' | 'soft'
+  surface: 'default' | 'soft'
 }) {
   if (results.length === 0) {
     return null
@@ -63,7 +61,7 @@ export function CoachResultsCard({
 
   return (
     <Card aria-labelledby={coachResultsCard.id} surface={surface}>
-      <Heading anchor id={coachResultsCard.id} level={level}>
+      <Heading anchor id={coachResultsCard.id} level={2}>
         {coachResultsCard.name}
       </Heading>
       <DataTable.More about={`kolommen van ${coachResultsCard.name}`}>

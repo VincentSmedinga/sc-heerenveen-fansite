@@ -70,13 +70,21 @@ const cards = [
         },
       ]}
       since="2001/02"
+      surface="soft"
     />,
   ],
   [
     'Scheidsrechters',
-    <RefereesCard key="referees" known={3} played={3} referees={1} rows={[{ ...figures, name: 'Fluiter Proef' }]} />,
+    <RefereesCard
+      key="referees"
+      known={3}
+      played={3}
+      referees={1}
+      rows={[{ ...figures, name: 'Fluiter Proef' }]}
+      surface="soft"
+    />,
   ],
-  ['Hoe de wedstrijden verlopen', <MatchFlowCard key="flow" matches={[match]} />],
+  ['Hoe de wedstrijden verlopen', <MatchFlowCard key="flow" matches={[match]} surface="soft" />],
   [
     'Onze uitslagen tegen Testdorp FC',
     <ClubSummaryCard

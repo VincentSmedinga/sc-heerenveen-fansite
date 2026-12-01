@@ -43,13 +43,11 @@ const matchesWord = (count: number) => (count === 1 ? 'wedstrijd' : 'wedstrijden
  */
 export function RecordsCard({
   competition,
-  level = 2,
   matches,
   now,
   since,
 }: {
   competition: CompetitionChoice
-  level?: 2 | 3
   matches: AllMatch[]
   now: Date
   since: string
@@ -69,7 +67,7 @@ export function RecordsCard({
 
   return (
     <Card aria-labelledby="records" shareable={imageCredit(played > 0, { since }, matches)} surface="soft">
-      <Heading anchor id="records" level={level}>
+      <Heading anchor id="records" level={2}>
         Records
       </Heading>
       {played === 0 ? (
@@ -165,12 +163,10 @@ const coronaSeasons = new Set(['2020/21', '2021/22'])
  */
 export function AttendanceRecordsCard({
   competition,
-  level = 2,
   matches,
   since,
 }: {
   competition: CompetitionChoice
-  level?: 2 | 3
   matches: AllMatch[]
   since: string
 }) {
@@ -178,7 +174,7 @@ export function AttendanceRecordsCard({
 
   return (
     <Card aria-labelledby="toeschouwers" shareable={imageCredit(known > 0, { since }, matches)}>
-      <Heading anchor id="toeschouwers" level={level}>
+      <Heading anchor id="toeschouwers" level={2}>
         Toeschouwers
       </Heading>
       {mostEver === undefined ? (

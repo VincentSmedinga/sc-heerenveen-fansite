@@ -37,6 +37,7 @@ describe('CoachResultsCard', () => {
           result({ from: '2019-07-01', name: 'Cor Bakker' }),
         ]}
         since="1990/91"
+        surface="soft"
       />,
     )
 
@@ -58,7 +59,9 @@ describe('CoachResultsCard', () => {
 
   it('is nothing without a coach', () => {
     expect(
-      renderToStaticMarkup(<CoachResultsCard choice="all" competitions={competitions} results={[]} since="2010/11" />),
+      renderToStaticMarkup(
+        <CoachResultsCard choice="all" competitions={competitions} results={[]} since="2010/11" surface="soft" />,
+      ),
     ).toBe('')
   })
 
@@ -69,6 +72,7 @@ describe('CoachResultsCard', () => {
         competitions={competitions}
         results={[result({ name: 'Kees van Wonderen' })]}
         since="2010/11"
+        surface="soft"
       />,
     )
 
@@ -84,6 +88,7 @@ describe('CoachResultsCard', () => {
         competitions={competitions}
         results={[result({ period: '2015 \u2013 2016' }), result({ period: '2020 \u2013 2021' })]}
         since="2010/11"
+        surface="soft"
       />,
     )
 
@@ -97,6 +102,7 @@ describe('CoachResultsCard', () => {
         competitions={competitions}
         results={[result({ interim: true })]}
         since="2010/11"
+        surface="soft"
       />,
     )
 
@@ -111,6 +117,7 @@ describe('CoachResultsCard', () => {
         competitions={['Eredivisie', 'Eerste divisie']}
         results={[result({})]}
         since="1990/91"
+        surface="soft"
       />,
     )
 

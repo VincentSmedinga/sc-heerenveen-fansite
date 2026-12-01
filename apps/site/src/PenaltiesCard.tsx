@@ -16,18 +16,16 @@ export function PenaltiesCard({
   against,
   for: scored,
   known,
-  level = 2,
   played,
 }: {
   against: number
   for: number
   known: number
-  level?: 2 | 3
   played: number
 }) {
   return (
     <Card aria-labelledby={penaltiesCard.id} surface="soft">
-      <Heading anchor id={penaltiesCard.id} level={level}>
+      <Heading anchor id={penaltiesCard.id} level={2}>
         {penaltiesCard.name}
       </Heading>
       {scored + against === 0 ? (

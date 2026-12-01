@@ -3,8 +3,8 @@ import type { Metadata } from 'next'
 import { seasonOf } from '@fansite/db/season'
 import { notFound } from 'next/navigation'
 
-import { cijfersSearchOf } from '#src/cijfers-search'
 import { parseCompetition } from '#src/competition'
+import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, cleanSheetsOf, homeAwayOf, parseCleanSheetCount } from '#src/matches'
 import { CleanSheetsCard, GoalsPerQuarterCard, SourceCredit } from '#src/MatchViews'
@@ -85,7 +85,7 @@ export async function GoalsPage({ searchParams, season }: { searchParams: Promis
   // The cards of a season that is over say which one on their image.
   const imageSeason = season === seasonOf(now) ? undefined : season
   const [searchable, allMatches] = await Promise.all([readSearchableMatches(goalsPath), readAllMatches(goalsPath)])
-  const search = cijfersSearchOf(searchable, { competition, season })
+  const search = matchLinksOf(searchable, { competition, season })
 
   return (
     <ThemePage

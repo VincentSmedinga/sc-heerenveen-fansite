@@ -15,7 +15,6 @@ import {
   MatchFlowCard,
   ScoreCountsCard,
   SeasonCard,
-  seasonRecordsCard,
   StreaksCard,
 } from '#src/MatchViews'
 import { legendsOf } from '#src/test-legend'
@@ -529,7 +528,7 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('says so in a sentence for a season without matches', () => {
-      expect(section(cardAlone(<SeasonCard matches={[]} />), 'verloop-van-het-seizoen')).toContain(
+      expect(section(cardAlone(<SeasonCard matches={[]} surface="warm" />), 'verloop-van-het-seizoen')).toContain(
         'We hebben nog geen uitslagen van dit seizoen.',
       )
     })
@@ -790,7 +789,10 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('says so in a sentence, with no table, when no match is played', () => {
-      const html = section(cardAlone(<HomeAwayCard competition="league" matches={[]} />), 'thuis-en-uit')
+      const html = section(
+        cardAlone(<HomeAwayCard competition="league" matches={[]} surface="default" />),
+        'thuis-en-uit',
+      )
 
       expect(html).toContain('We hebben nog geen uitslagen van dit seizoen.')
       expect(html).not.toContain('<table')
@@ -952,7 +954,10 @@ describe('the cards of the theme pages of a season', () => {
 
     it('says so in a sentence for a season without matches', () => {
       expect(
-        section(cardAlone(<GoalsPerQuarterCard competition="all" matches={[]} />), 'doelpunten-per-kwartier'),
+        section(
+          cardAlone(<GoalsPerQuarterCard competition="all" matches={[]} surface="warm" />),
+          'doelpunten-per-kwartier',
+        ),
       ).toContain('We hebben nog geen doelpunten met een minuut')
     })
 
@@ -1127,7 +1132,7 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('says so in a sentence for a season without matches, and has no button for an image', () => {
-      const html = section(cardAlone(<MatchFlowCard matches={[]} />), 'hoe-de-wedstrijden-verlopen')
+      const html = section(cardAlone(<MatchFlowCard matches={[]} surface="soft" />), 'hoe-de-wedstrijden-verlopen')
 
       expect(html).toContain('We hebben nog geen doelpunten met een minuut')
       expect(html).not.toContain('hf-card-shareable')
@@ -1293,12 +1298,9 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('says so in a sentence for a season without matches', () => {
-      expect(
-        section(
-          cardAlone(<ExtremesCard competition="league" heading={seasonRecordsCard} matches={[]} now={now} />),
-          'records',
-        ),
-      ).toContain('We hebben nog geen uitslagen van dit seizoen.')
+      expect(section(cardAlone(<ExtremesCard competition="league" matches={[]} now={now} />), 'records')).toContain(
+        'We hebben nog geen uitslagen van dit seizoen.',
+      )
     })
 
     it('is gone, with no card, when the database can not be read', async () => {
@@ -1390,7 +1392,10 @@ describe('the cards of the theme pages of a season', () => {
     })
 
     it('says that there are no results yet, without a chart, when no match is played', () => {
-      const html = section(cardAlone(<ScoreCountsCard competition="all" matches={[]} />), 'uitslagen-geteld')
+      const html = section(
+        cardAlone(<ScoreCountsCard competition="all" matches={[]} surface="warm" />),
+        'uitslagen-geteld',
+      )
 
       expect(html).toContain('We hebben nog geen uitslagen van dit seizoen.')
       expect(html).not.toContain('hf-donut-chart')

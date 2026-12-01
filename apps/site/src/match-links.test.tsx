@@ -4,14 +4,14 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { cijfersSearchOf, showWords } from './cijfers-search'
 import { type CompetitionChoice } from './competition'
+import { matchLinksOf, showWords } from './match-links'
 import { cardLinkWords, type Filters, findMatches, parseFilters } from './match-search'
 import { cleanSheetsOf, homeAwayOf, scoreCountsOf } from './matches'
 import { CleanSheetsCard, HomeAwayCard, ScoreCountsView } from './MatchViews'
 import { withoutIcons } from './without-icons'
 
-// Every match is made up. The same list is a list of the search and a list of Cijfers.
+// Every match is made up. The same list is a list of the search and a list of a theme page.
 let nextId = 1
 
 function made(values: Partial<SearchableMatch>): SearchableMatch {
@@ -85,9 +85,9 @@ function shown(href: string) {
   return findMatches(all, filters, undefined).length
 }
 
-describe('the links of Cijfers to the search', () => {
+describe('the links of the theme pages to the search', () => {
   it.each(scopes)('counts what the card says and what the search shows: %o', ({ choice, season }) => {
-    const search = cijfersSearchOf(all, { competition: choice, season })
+    const search = matchLinksOf(all, { competition: choice, season })
     const inScope = (season === undefined ? all : all.filter((match) => match.season === season)).map(
       (match) => ({ ...match, goals: [] }) as unknown as PublicMatch,
     )
@@ -115,15 +115,15 @@ describe('the links of Cijfers to the search', () => {
   })
 
   it('leaves out a link that finds no match', () => {
-    expect(cijfersSearchOf(all, { competition: 'cup' }).score(9, 9)).toBeUndefined()
-    expect(cijfersSearchOf(all, { competition: 'cup', season: '2003/04' }).cleanSheets()).toBeUndefined()
+    expect(matchLinksOf(all, { competition: 'cup' }).score(9, 9)).toBeUndefined()
+    expect(matchLinksOf(all, { competition: 'cup', season: '2003/04' }).cleanSheets()).toBeUndefined()
   })
 
   it('puts the season and the competition in the address', () => {
-    expect(cijfersSearchOf(all, { competition: 'league', season: '2003/04' }).cleanSheets()?.href).toBe(
+    expect(matchLinksOf(all, { competition: 'league', season: '2003/04' }).cleanSheets()?.href).toBe(
       '/wedstrijden/zoeken?van=2003%2F04&tot=2003%2F04&competitie=eredivisie&competitie=eerste-divisie&zij=0',
     )
-    expect(cijfersSearchOf(all, { competition: 'all' }).cleanSheets()?.href).toBe('/wedstrijden/zoeken?zij=0')
+    expect(matchLinksOf(all, { competition: 'all' }).cleanSheets()?.href).toBe('/wedstrijden/zoeken?zij=0')
   })
 
   it('says what you get, with the number', () => {
@@ -141,7 +141,7 @@ describe('the links of Cijfers to the search', () => {
   const played = all.map((match) => ({ ...match, goals: [] }) as unknown as PublicMatch)
 
   it('links each score, with a name that says where the link goes', () => {
-    const search = cijfersSearchOf(all, { competition: 'all' })
+    const search = matchLinksOf(all, { competition: 'all' })
     const counts = scoreCountsOf(played, 'all')
     const scores = withoutIcons(renderToStaticMarkup(<ScoreCountsView counts={counts} empty="Geen." search={search} />))
 
@@ -152,7 +152,12 @@ describe('the links of Cijfers to the search', () => {
   it('ends the card Thuis en uit of one season with a link for each side', () => {
     const html = withoutIcons(
       renderToStaticMarkup(
-        <HomeAwayCard competition="all" matches={played} search={cijfersSearchOf(all, { competition: 'all' })} />,
+        <HomeAwayCard
+          competition="all"
+          matches={played}
+          search={matchLinksOf(all, { competition: 'all' })}
+          surface="default"
+        />,
       ),
     )
 
@@ -166,8 +171,9 @@ describe('the links of Cijfers to the search', () => {
       <HomeAwayCard
         competition="all"
         matches={played}
-        search={cijfersSearchOf(all, { competition: 'all' })}
+        search={matchLinksOf(all, { competition: 'all' })}
         since="2001/02"
+        surface="default"
       />,
     )
 
@@ -182,7 +188,7 @@ describe('the links of Cijfers to the search', () => {
           count={1}
           matches={played}
           now={new Date('2026-11-30T12:00:00Z')}
-          search={cijfersSearchOf(all, { competition: 'all' })}
+          search={matchLinksOf(all, { competition: 'all' })}
           since={since}
         />,
       ),

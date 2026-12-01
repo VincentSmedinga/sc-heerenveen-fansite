@@ -53,7 +53,7 @@ describe('the bar of /spelers/cijfers', () => {
   it('has none of the cards of the matches', async () => {
     const html = await render()
 
-    for (const id of ['reeksen', 'uitersten', 'de-nul-gehouden']) {
+    for (const id of ['reeksen', 'records', 'de-nul-gehouden']) {
       expect(html).not.toContain(`href="#${id}"`)
     }
   })

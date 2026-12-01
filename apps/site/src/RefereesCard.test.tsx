@@ -11,11 +11,11 @@ const rows = [
 
 describe('RefereesCard', () => {
   it('is nothing without a referee', () => {
-    expect(renderToStaticMarkup(<RefereesCard known={0} played={14} referees={0} rows={[]} />)).toBe('')
+    expect(renderToStaticMarkup(<RefereesCard known={0} played={14} referees={0} rows={[]} surface="soft" />)).toBe('')
   })
 
   it('has a heading, a table with a caption and column headers, and the names as text', () => {
-    const html = renderToStaticMarkup(<RefereesCard known={85} level={3} played={85} referees={2} rows={rows} />)
+    const html = renderToStaticMarkup(<RefereesCard known={85} played={85} referees={2} rows={rows} surface="soft" />)
 
     expect(html).toContain('id="scheidsrechters"')
     expect(html).toContain('<caption')
@@ -27,29 +27,29 @@ describe('RefereesCard', () => {
   })
 
   it('explains the short columns', () => {
-    expect(legendsOf(renderToStaticMarkup(<RefereesCard known={85} played={85} referees={2} rows={rows} />))).toEqual([
-      'gespeeld, winst, gelijk, verlies, punten per wedstrijd',
-    ])
+    expect(
+      legendsOf(renderToStaticMarkup(<RefereesCard known={85} played={85} referees={2} rows={rows} surface="soft" />)),
+    ).toEqual(['gespeeld, winst, gelijk, verlies, punten per wedstrijd'])
   })
 
   it('shows the points per match with a decimal comma', () => {
-    const html = renderToStaticMarkup(<RefereesCard known={85} played={85} referees={2} rows={rows} />)
+    const html = renderToStaticMarkup(<RefereesCard known={85} played={85} referees={2} rows={rows} surface="soft" />)
 
     expect(html).toContain('>1,09<')
     expect(html).toContain('>1,54<')
   })
 
   it('says how many of the played matches it counts', () => {
-    expect(renderToStaticMarkup(<RefereesCard known={80} played={85} referees={2} rows={rows} />)).toContain(
-      'Van 5 van de 85 wedstrijden kennen we de scheidsrechter niet.',
-    )
-    expect(renderToStaticMarkup(<RefereesCard known={85} played={85} referees={2} rows={rows} />)).not.toContain(
-      'kennen we',
-    )
+    expect(
+      renderToStaticMarkup(<RefereesCard known={80} played={85} referees={2} rows={rows} surface="soft" />),
+    ).toContain('Van 5 van de 85 wedstrijden kennen we de scheidsrechter niet.')
+    expect(
+      renderToStaticMarkup(<RefereesCard known={85} played={85} referees={2} rows={rows} surface="soft" />),
+    ).not.toContain('kennen we')
   })
 
   const topOf = (referees: number, cardRows = rows) =>
-    renderToStaticMarkup(<RefereesCard known={85} played={85} referees={referees} rows={cardRows} top />)
+    renderToStaticMarkup(<RefereesCard known={85} played={85} referees={referees} rows={cardRows} surface="soft" top />)
 
   it('says which referees the top of all seasons is of', () => {
     expect(topOf(158)).toContain(
@@ -58,9 +58,9 @@ describe('RefereesCard', () => {
     expect(topOf(6)).toContain(
       '>De top 5 op punten per wedstrijd van de 6 scheidsrechters met minstens 5 wedstrijden.</p>',
     )
-    expect(renderToStaticMarkup(<RefereesCard known={85} played={85} referees={158} rows={rows} />)).not.toContain(
-      'minstens',
-    )
+    expect(
+      renderToStaticMarkup(<RefereesCard known={85} played={85} referees={158} rows={rows} surface="soft" />),
+    ).not.toContain('minstens')
   })
 
   it('does not speak of a top when no more than 5 take part', () => {
@@ -73,7 +73,9 @@ describe('RefereesCard', () => {
   })
 
   it('says the minimum and what we do not know in one line, the minimum first', () => {
-    expect(renderToStaticMarkup(<RefereesCard known={80} played={85} referees={158} rows={rows} top />)).toContain(
+    expect(
+      renderToStaticMarkup(<RefereesCard known={80} played={85} referees={158} rows={rows} surface="soft" top />),
+    ).toContain(
       '>De top 5 op punten per wedstrijd van de 158 scheidsrechters met minstens 5 wedstrijden. Van 5 van de 85 wedstrijden kennen we de scheidsrechter niet.</p>',
     )
   })

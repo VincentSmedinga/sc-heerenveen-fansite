@@ -15,12 +15,10 @@ const columns = ['Formatie', tableColumns.played, 'Resultaat'] as const
  */
 export function FormationsCard({
   known,
-  level = 2,
   played,
   rows,
 }: {
   known: number
-  level?: 2 | 3
   played: number
   rows: readonly FormationRow[]
 }) {
@@ -30,7 +28,7 @@ export function FormationsCard({
 
   return (
     <Card aria-labelledby="formaties" surface="soft">
-      <Heading anchor id="formaties" level={level}>
+      <Heading anchor id="formaties" level={2}>
         Formaties
       </Heading>
       <DataTable

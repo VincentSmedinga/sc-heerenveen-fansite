@@ -14,10 +14,13 @@ import { nothing } from './match-search-start'
  */
 
 /** What a page counts: one season (every season when left out) and a competition choice. */
-export type CijfersScope = { competition: CompetitionChoice; season?: string | undefined }
+export type LinkScope = { competition: CompetitionChoice; season?: string | undefined }
+
+/** A link to the search, with the number of matches it finds. */
+export type MatchLink = { count: number; href: string }
 
 /** The links a card with figures can have, for the scope of its page. */
-export type CijfersSearch = {
+export type MatchLinks = {
   /** The matches without a goal against. */
   cleanSheets: () => MatchLink | undefined
   /** The matches that ended with exactly this score, our goals first. */
@@ -25,9 +28,6 @@ export type CijfersSearch = {
   /** The matches at home or away. */
   venue: (venue: 'thuis' | 'uit') => MatchLink | undefined
 }
-
-/** A link to the search, with the number of matches it finds. */
-export type MatchLink = { count: number; href: string }
 
 /**
  * The competitions of the search for a choice of the page. The league is the Eredivisie and the
@@ -45,7 +45,7 @@ const competitionsOf = (choice: CompetitionChoice): CompetitionValue[] =>
           : [...europeValues]
 
 /** The filters of the scope of a page, with the choices of one figure added. */
-export const filtersOf = ({ competition, season }: CijfersScope, choices: Partial<Filters> = {}): Filters => ({
+export const filtersOf = ({ competition, season }: LinkScope, choices: Partial<Filters> = {}): Filters => ({
   ...nothing,
   competitions: competitionsOf(competition),
   from: season,
@@ -53,25 +53,25 @@ export const filtersOf = ({ competition, season }: CijfersScope, choices: Partia
   ...choices,
 })
 
-/** The links of the cards of a page, which counts `all` within `scope`. */
-export function cijfersSearchOf(all: readonly SearchableMatch[], scope: CijfersScope): CijfersSearch {
-  return {
-    cleanSheets: () => matchLink(all, scope, { theirs: 0 }),
-    score: (ours, theirs) => matchLink(all, scope, { ours, theirs }),
-    venue: (venue) => matchLink(all, scope, { venues: [venue] }),
-  }
-}
-
 /** The link for a figure, or nothing when the search would find no match. */
 export function matchLink(
   all: readonly SearchableMatch[],
-  scope: CijfersScope,
+  scope: LinkScope,
   choices: Partial<Filters>,
 ): MatchLink | undefined {
   const filters = filtersOf(scope, choices)
   const count = findMatches(all, filters, undefined).length
 
   return count === 0 ? undefined : { count, href: searchHref(filters) }
+}
+
+/** The links of the cards of a page, which counts `all` within `scope`. */
+export function matchLinksOf(all: readonly SearchableMatch[], scope: LinkScope): MatchLinks {
+  return {
+    cleanSheets: () => matchLink(all, scope, { theirs: 0 }),
+    score: (ours, theirs) => matchLink(all, scope, { ours, theirs }),
+    venue: (venue) => matchLink(all, scope, { venues: [venue] }),
+  }
 }
 
 /**

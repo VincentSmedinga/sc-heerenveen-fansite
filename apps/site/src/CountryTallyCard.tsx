@@ -9,8 +9,8 @@ import {
   Text,
 } from '@fansite/design-system'
 
-import type { MatchLink } from './cijfers-search'
 import type { CountryTally } from './countryTally'
+import type { MatchLink } from './match-links'
 
 import { rowLinkText } from './MatchSearchLink'
 import { europeByCountryCard } from './matchShortcuts'
