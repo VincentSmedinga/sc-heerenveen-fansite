@@ -8,10 +8,13 @@ import type { MatchIconName } from '../match-icon/MatchIcon'
  * a long score such as `2.131–1.964` may break after its dash in a `DataTable.More` with all
  * its columns and little room. A `footnote` explains the cell, such as `Eerste divisie` behind
  * a place: an asterisk stands after the text, and the footnote stands under the legend (see
- * `DataTableRow.footnote`).
+ * `DataTableRow.footnote`). `spoken` is what a screen reader says in place of the text, for a
+ * dash that stands for no value, such as `geen wedstrijd`.
  */
 export type DataTableCell =
-  number | string | { breaks?: boolean; footnote?: string; sortValue: DataTableSortValue; text: string }
+  | number
+  | string
+  | { breaks?: boolean; footnote?: string; sortValue: DataTableSortValue; spoken?: string; text: string }
 
 export type DataTableColumn = {
   /**

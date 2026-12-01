@@ -190,6 +190,113 @@ describe('FormChart', () => {
     vi.restoreAllMocks()
   })
 
+  describe('with a season to compare to', () => {
+    const previous = { name: '2025/26', results: [...'WGVWWGGWVWWGWVGWWWGVWGWVWWGGWWVWGW'] as FormResult[] }
+
+    it('draws the average of the other season as a dotted line, and names it in the key', () => {
+      const { container } = render(<FormChart previous={previous} results={season} season="2026/27" />)
+
+      expect(container.querySelectorAll('.hf-bar-chart-trend-apart')).toHaveLength(1)
+      expect(textOf(container).join(' ')).toContain('nu 2,0. Stippellijn 2025/26.')
+      expect(container.querySelector('.hf-form-chart-key b:last-of-type')?.textContent).toBe('Stippellijn')
+    })
+
+    it('names the league of the other season when it is another', () => {
+      const { container } = render(
+        <FormChart previous={{ ...previous, league: 'Eerste divisie', name: '1992/93' }} results={season} />,
+      )
+
+      expect(textOf(container).join(' ')).toContain('Stippellijn 1992/93 (Eerste divisie).')
+    })
+
+    it('has no dotted line and no word about it without a season to compare to', () => {
+      const { container } = render(<FormChart results={season} />)
+
+      expect(container.querySelector('.hf-bar-chart-trend-apart')).toBeNull()
+      expect(textOf(container).join(' ')).not.toContain('Stippellijn')
+    })
+
+    it('counts the other season with the points of the chart', () => {
+      const { container } = render(
+        <FormChart pointsPerWin={2} previous={{ name: '1993/94', results: ['W', 'W', 'W'] }} results={['W']} />,
+      )
+
+      // Three wins at two points are 2 on a scale to 2: the top of the chart, at 0.
+      expect(container.querySelector('.hf-bar-chart-trend-apart')?.getAttribute('d')?.startsWith('M0.5 0')).toBe(true)
+    })
+
+    it('has a place for each match of the longer season, and a shorter one ends early', () => {
+      const long = render(
+        <FormChart previous={{ name: '2025/26', results: Array<FormResult>(38).fill('W') }} results={season} />,
+      )
+
+      expect(long.container.querySelectorAll('.hf-bar-chart-slot')).toHaveLength(38)
+
+      const short = render(
+        <FormChart previous={{ name: '2019/20', results: Array<FormResult>(26).fill('G') }} results={season} />,
+      )
+
+      expect(short.container.querySelectorAll('.hf-bar-chart-slot')).toHaveLength(34)
+      // The dotted line stops after the 26th place: its path ends at 25.5 of 34.
+      expect(short.container.querySelector('.hf-bar-chart-trend-apart')?.getAttribute('d')).toMatch(/25\.5 [\d.]+$/u)
+    })
+
+    it('gives a tooltip with both seasons, each with its name, and only the one that has the match', () => {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+        bottom: 64,
+        height: 64,
+        left: 0,
+        right: 340,
+        toJSON: () => ({}),
+        top: 0,
+        width: 340,
+        x: 0,
+        y: 0,
+      })
+
+      const { container } = render(
+        <FormChart
+          previous={{ name: '2025/26', results: previous.results.slice(0, 8) }}
+          results={season}
+          season="2026/27"
+        />,
+      )
+      const layer = container.querySelector<HTMLElement>('.hf-bar-chart-pointer')!
+      const tooltip = () => container.querySelector('.hf-tooltip')?.textContent
+
+      fireEvent.pointerMove(layer, { clientX: 2, pointerType: 'mouse' })
+      expect(tooltip()).toBe('2026/27: 3,0, 2025/26: 3,0')
+      // The other season has 8 matches, so the 12th place has this season only.
+      fireEvent.pointerMove(layer, { clientX: 115, pointerType: 'mouse' })
+      expect(tooltip()).toBe(`2026/27: ${formatAverage(averagesOf(season).at(-1)!)}`)
+
+      vi.restoreAllMocks()
+    })
+
+    it('gives the average of the other season at a match that this season has not played', () => {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+        bottom: 64,
+        height: 64,
+        left: 0,
+        right: 340,
+        toJSON: () => ({}),
+        top: 0,
+        width: 340,
+        x: 0,
+        y: 0,
+      })
+
+      const { container } = render(<FormChart previous={previous} results={season.slice(0, 3)} season="2026/27" />)
+
+      fireEvent.pointerMove(container.querySelector('.hf-bar-chart-pointer')!, { clientX: 335, pointerType: 'mouse' })
+      expect(container.querySelector('.hf-tooltip')?.textContent).toBe(
+        `2025/26: ${formatAverage(averagesOf(previous.results).at(-1)!)}`,
+      )
+
+      vi.restoreAllMocks()
+    })
+  })
+
   it('has no tooltip before a match is played', () => {
     const { container } = render(<FormChart results={[]} />)
 

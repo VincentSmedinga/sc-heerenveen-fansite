@@ -3,7 +3,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getMatchData, getMatchSeasons, getPlacePerRound } from '#src/matches'
+import { getMatchData, getMatchSeasons, getPlacePerRound, leagueResultsOf } from '#src/matches'
 import { matchData } from '#src/test-matches'
 import { withoutIcons } from '#src/without-icons'
 
@@ -49,7 +49,8 @@ describe('the page /wedstrijden/seizoen', () => {
   it('shows the current season, with its cards and the season chosen', async () => {
     const html = await render()
 
-    expect(getMatchData).toHaveBeenCalledExactlyOnceWith('2026/27')
+    // The season itself and the season before it, for the dotted line of the first card.
+    expect(vi.mocked(getMatchData).mock.calls.map(([season]) => season)).toEqual(['2026/27', '2025/26'])
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'verloop-van-het-seizoen',
       'hoe-de-wedstrijden-verlopen',
@@ -83,6 +84,56 @@ describe('the page /wedstrijden/seizoen', () => {
       expect(links.map(([, href, text]) => [href, text?.replaceAll(/<[^>]*>/g, '')])).toEqual([
         ['/wedstrijden/seizoen/2025-26', 'Seizoen van 2025/26'],
       ])
+    })
+  })
+
+  describe('the season before, as the dotted line of Verloop van het seizoen', () => {
+    // The season before has the same made-up matches, and a row of ours in its table for each.
+    const before = (played = leagueResultsOf(matchData.matches).length) => ({
+      ...matchData,
+      season: '2025/26',
+      standings: [{ ...matchData.standings[0]!, club: 'sc Heerenveen', competition: 'Eredivisie' as const, played }],
+    })
+    const serve = (previous: Error | ReturnType<typeof before>) =>
+      vi
+        .mocked(getMatchData)
+        .mockImplementation(async (season) =>
+          season === '2025/26'
+            ? previous instanceof Error
+              ? Promise.reject(previous)
+              : previous
+            : { ...matchData, season: season ?? '' },
+        )
+
+    it('is held against this season when we have every result of it', async () => {
+      serve(before())
+
+      const html = await render()
+
+      expect(html).toContain('<b>Stippellijn</b> 2025/26.')
+      expect(html).toMatch(/Na \d+ wedstrijd(en)?: \d+ punt(en)?\. In 2025\/26 (was|waren) dat er \d+\./)
+      expect(html).toContain('Gemiddelde in 2025/26')
+    })
+
+    it('is left out when the table says we played more than we have results of', async () => {
+      serve(before(38))
+
+      const html = await render()
+
+      expect(html).not.toContain('Stippellijn')
+      expect(html).not.toContain('Gemiddelde in')
+    })
+
+    it('is left out, and the card is shown, when the season before cannot be read', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+      serve(new Error('down'))
+
+      const html = await render()
+
+      expect(html).toContain('id="verloop-van-het-seizoen"')
+      expect(html).not.toContain('Stippellijn')
+      expect(error).toHaveBeenCalledWith(expect.stringContaining('Could not read the season before 2026/27'))
     })
   })
 

@@ -78,6 +78,14 @@ const seasonData = (season: string, points: number) => ({
   standings: [rowOf(points)],
 })
 
+/** Serves a season of these pages; the season before has no match to hold it against. */
+const serve = (data: ReturnType<typeof seasonData>) =>
+  vi
+    .mocked(getMatchData)
+    .mockImplementation(async (season) =>
+      season === data.season ? data : { ...matchData, matches: [], season: season ?? '', standings: [] },
+    )
+
 const slugOf = (season: string) => season.replace('/', '-')
 
 const markup = async (page: ReturnType<typeof AllResultsRoute>) => withoutIcons(renderToStaticMarkup(await page))
@@ -144,7 +152,7 @@ afterEach(() => {
 
 describe('the pages of a season until 1994/95', () => {
   beforeEach(() => {
-    vi.mocked(getMatchData).mockResolvedValue(seasonData('1994/95', 3))
+    serve(seasonData('1994/95', 3))
   })
 
   it('draws Verloop van het seizoen with two points for a win, in the chart and in both tables', async () => {
@@ -180,7 +188,7 @@ describe('the pages of a season until 1994/95', () => {
   })
 
   it('counts the same points in the key figure when the table has no row of ours', async () => {
-    vi.mocked(getMatchData).mockResolvedValue({ ...seasonData('1994/95', 3), standings: [] })
+    serve({ ...seasonData('1994/95', 3), standings: [] })
 
     expect(keyFiguresOf(await seasonPage.season('1994/95')).at(-1)).toBe(
       '3 punten, 2 voor winst en 1 voor gelijk, in de Eredivisie',
@@ -225,7 +233,7 @@ describe('the pages of a season until 1994/95', () => {
 
 describe('the pages of a season from 1995/96 on', () => {
   beforeEach(() => {
-    vi.mocked(getMatchData).mockResolvedValue(seasonData('1995/96', 4))
+    serve(seasonData('1995/96', 4))
   })
 
   it('counts three for a win on every card, as before, and adds no rule', async () => {
