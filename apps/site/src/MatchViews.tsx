@@ -611,7 +611,13 @@ export function AttendanceCard({
   )
 
   if (slots.length === 0) {
-    return card(<Text>We hebben nog geen thuiswedstrijden van dit seizoen.</Text>)
+    return card(
+      <Text>
+        {season === undefined
+          ? 'We hebben nog geen thuiswedstrijden van dit seizoen.'
+          : `Van ${season} hebben we geen thuiswedstrijden.`}
+      </Text>,
+    )
   }
 
   if (known === 0) {

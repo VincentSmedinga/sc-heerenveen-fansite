@@ -1719,6 +1719,14 @@ describe('the card Toeschouwers', () => {
     const none = of(home(1, 5000, { home: false }))
 
     expect(none).toContain('We hebben nog geen thuiswedstrijden van dit seizoen.')
+
+    const noneOver = section(
+      cardAlone(<AttendanceCard competition="all" matches={[home(1, 5000, { home: false })]} season="2024/25" />),
+      'toeschouwers',
+    )
+
+    expect(noneOver).toContain('Van 2024/25 hebben we geen thuiswedstrijden.')
+    expect(noneOver).not.toMatch(/nog/i)
     expect(none).not.toMatch(/hf-bar-chart|<table/)
   })
 
