@@ -746,13 +746,16 @@ De rijkop is een link dankzij `href` op een rij van `DataTable`.
 Een club met alleen wedstrijden die nog niet zijn gespeeld, staat erin met nullen.
 De lijst staat in de hoofdkolom, op het witte vlak.
 De zijkolom heeft de zachte kaart "Het makkelijkst" (`RankingCard`) en de bronvermelding.
-De kaart toont de clubs waartegen we gemiddeld de meeste punten per wedstrijd haalden, van de clubs met minstens 5 gespeelde wedstrijden (`topPointsOf` in `src/opponents.ts`): een vaste top 5 in één tabel, zonder knop, met en zonder JavaScript.
+De kaart toont de clubs waartegen we gemiddeld de meeste punten per wedstrijd haalden, van de clubs met genoeg gespeelde wedstrijden (`topPointsOf` in `src/opponents.ts`): een vaste top 5 in één tabel, zonder knop, met en zonder JavaScript.
 Hij telt dezelfde wedstrijden als de lijst en volgt dus de schakelaar.
 Het is een `DataTable` met `sortable={false}`: de plaats komt uit `position` van een rij en het gemiddelde is de `key`-kolom, het kerngetal van de tabel.
 Onder de kop staat "Gemiddeld aantal punten per wedstrijd" en een keuze Alle, Thuis en Uit (`VenueSwitch`, een `SegmentedControl` in de browser).
 Thuis heeft een huis voor het woord en Uit een bus, gevuld bij de gekozen keuze; Alle heeft geen pictogram.
 De server bouwt de drie panelen, ook de records van thuis en uit (`getClubRecords(choice, venue)`), en zonder JavaScript staat Alle er zonder knoppen.
-Een club telt bij een keuze mee met minstens 5 gespeelde wedstrijden in die keuze, en de tabel toont die clubs, hoogstens vijf, ook als het er minder zijn.
+Hoeveel gespeelde wedstrijden genoeg zijn, hangt af van de competitie van de pagina (`topPointsMinimum` in `src/opponents.ts`):
+5 bij Alles en bij Competitie (of Eredivisie), 3 bij Beker en 2 bij Play-offs en bij Europa.
+Bij Thuis en Uit geldt hetzelfde aantal, over alleen de thuiswedstrijden of de uitwedstrijden.
+De regel onder de tabel noemt het aantal, en de tabel toont de clubs die meetellen, hoogstens vijf, ook als het er minder zijn.
 Telt er geen club mee, dan staat er een zin.
 Daaronder staat de zachte kaart "Het moeilijkst" (`RankingCard` met `low`) met de clubs waartegen we gemiddeld de minste punten per wedstrijd haalden (`hardestOf` in `src/opponents.ts`).
 Ze is dezelfde kaart als "Het makkelijkst", met een andere kop, ander anker en de andere richting: dezelfde uitleg, keuze, tabel, legenda en regel over het aantal wedstrijden, van laag naar hoog.

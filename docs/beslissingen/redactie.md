@@ -2860,6 +2860,7 @@
 - **Later:** zie _Statistieken komen als kaarten op Wedstrijden, voor de Eredivisie, met "Gebaseerd op"_ (#397): deze kaart telt in "Gebaseerd op" alleen de wedstrijden van de clubs die meedoen, en volgt de schakelaar in plaats van altijd de Eredivisie te tellen.
 - **Later:** zie _De kaart Het moeilijkst toont de vijf clubs met de minste punten, vanaf 10 clubs_ (9 november 2026): onder deze kaart staat sindsdien een tweede kaart met de andere kant van dezelfde lijst, en die komt er alleen als minstens 10 clubs aan het minimum voldoen.
 - **Later:** zie _De kaarten Het makkelijkst en Het moeilijkst hebben een keuze Alle, Thuis en Uit en een top 5_ (19 november 2026): de kaart heet "Het makkelijkst", toont eerst vijf plaatsen met "Toon 5 meer" voor de rest, heeft een keuze Alle, Thuis en Uit, en toont ook met minder dan 10 clubs een zin in plaats van een tabel.
+- **Later:** zie _Het minimum van Het makkelijkst en Het moeilijkst hangt af van de competitie_ in `site.md` (1 december 2026): 5 wedstrijden geldt alleen nog bij Alles en bij de competitie, en de zin zonder tabel noemt het aantal van de keuze.
 
 ## De pagina van een club heeft een kaart met doelpuntenmakers, vanaf 5 wedstrijden
 
