@@ -3473,7 +3473,7 @@
 - **Datum:** 1 december 2026
 - **Besluit:** een kaart die alle wedstrijden telt, zegt dat op haar laatste regel als de pagina geen schakelaar heeft en de kaarten ernaast minder tellen (#1816).
   Nu is dat alleen Reeksen op de themapagina Seizoen: "Alle wedstrijden van het seizoen".
-- **Later:** sinds 1 december 2026 geldt het ook voor Per competitie op Beker en Europa, nu daar kaarten onder staan die alleen de beker of Europa tellen: "Alle wedstrijden sinds 1990/91" (#1819).
 - **Waarom:** de drie kaarten ernaast tellen alleen de competitie en zeggen dat.
   Zonder regel kan een bezoeker denken dat Reeksen dat ook doet.
 - **Alternatieven:** geen regel, want volledige gegevens zijn stil (dan zegt niets dat Reeksen anders telt); een schakelaar op Seizoen (zie _Seizoen heeft geen schakelaar van de competitie_ in `site.md`).
+- **Later:** sinds 1 december 2026 geldt het ook voor Per competitie op Beker en Europa, nu daar kaarten onder staan die alleen de beker of Europa tellen: "Alle wedstrijden sinds 1990/91" (#1819).
