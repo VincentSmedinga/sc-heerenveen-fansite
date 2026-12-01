@@ -12,7 +12,14 @@ import { cardPlayers, completenessSentence, type SeasonSquad, showsPlayers, squa
  * prove it. A season whose squad we don't know has the heading and the sentence alone. The
  * card has no button for an image: it is a list, not a figure to share.
  */
-export function SeasonSquadCard({ squad }: { squad: SeasonSquad }) {
+export function SeasonSquadCard({
+  over,
+  squad,
+}: {
+  /** The season when it is over, such as "2025/26"; the current one has none. */
+  over?: string | undefined
+  squad: SeasonSquad
+}) {
   const parts = showsPlayers(squad) ? squadParts(cardPlayers(squad), squad.seasonNumbers) : []
 
   return (
@@ -20,7 +27,7 @@ export function SeasonSquadCard({ squad }: { squad: SeasonSquad }) {
       <Heading anchor id="selectie" level={2}>
         Selectie
       </Heading>
-      <Text>{completenessSentence(squad.completeness, cardPlayers(squad).length)}</Text>
+      <Text>{completenessSentence(squad.completeness, cardPlayers(squad).length, over)}</Text>
       {parts.map((part) => (
         <Fragment key={part.label ?? 'selectie'}>
           {part.label === null ? null : <Heading level={3}>{part.label}</Heading>}

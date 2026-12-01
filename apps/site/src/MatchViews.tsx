@@ -120,7 +120,7 @@ const noTimedGoals = ({
   (timed ? missingData(known, played, 'de minuten van de doelpunten') : undefined) ??
   (season === undefined
     ? 'We hebben nog geen doelpunten met een minuut van dit seizoen. Kijk straks nog eens.'
-    : 'Van dit seizoen kennen we geen doelpunten met een minuut.')
+    : `Van ${season} kennen we geen doelpunten met een minuut.`)
 
 /**
  * The short credit of a small card for the source of its matches: Wikipedia, or Wikipedia and
@@ -164,6 +164,16 @@ export const imageCredit = (
  */
 const whenOf = (season?: string, since?: string) =>
   since === undefined ? (season === undefined ? 'dit seizoen' : `in ${season}`) : `sinds ${since}`
+
+/**
+ * The sentence of a card without a result. A season that is over (`season`) gets no more of
+ * them, so the sentence names it; the current one says that we have none yet. `of` narrows
+ * what is missing of a season that is over, such as " van de competitie".
+ */
+export const noResultsSentence = (season?: string, of = '') =>
+  season === undefined
+    ? 'We hebben nog geen uitslagen van dit seizoen.'
+    : `Van ${season} hebben we geen uitslagen${of}.`
 
 /** The scope of the image of a card: all seasons since `since`, or the season. */
 const scopeOf = (season?: string, since?: string) => (since === undefined ? season : { since })
@@ -249,7 +259,11 @@ export function CleanSheetsCard({
         De nul gehouden
       </Heading>
       {played === 0 ? (
-        <Text>We hebben nog geen gespeelde wedstrijden van dit seizoen.</Text>
+        <Text>
+          {season === undefined
+            ? 'We hebben nog geen gespeelde wedstrijden van dit seizoen.'
+            : `Van ${season} hebben we geen gespeelde wedstrijden.`}
+        </Text>
       ) : sheets.length === 0 ? (
         <Text>
           {since === undefined ? noCleanSheetSentence(season) : `Nog niet de nul gehouden ${whenOf(season, since)}.`}
@@ -352,7 +366,7 @@ export function ExtremesCard({
         {heading.name}
       </Heading>
       {played === 0 ? (
-        <Text>We hebben nog geen uitslagen van dit seizoen.</Text>
+        <Text>{noResultsSentence(season)}</Text>
       ) : (
         <>
           <DescriptionList stacked>
@@ -634,12 +648,14 @@ export function AttendanceCard({
     )
   }
 
+  // A season that is over has no matches left to play.
+  const notPlayed = season === undefined ? 'Nog niet gespeeld' : 'Niet gespeeld'
   // A match without a number sorts last, whichever way the column is sorted.
   const cell = ({ attendance, match }: (typeof slots)[number]): DataTableCell =>
     match.status === 'result_unknown'
       ? { sortValue: null, text: 'Niet bekend' }
       : match.status !== 'played'
-        ? { sortValue: null, text: 'Nog niet gespeeld' }
+        ? { sortValue: null, text: notPlayed }
         : attendance === null
           ? { sortValue: null, text: 'Niet bekend' }
           : attendance === 0
@@ -648,7 +664,7 @@ export function AttendanceCard({
 
   const crowdTable = (
     <DataTable
-      caption="Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen dit seizoen"
+      caption={`Het aantal toeschouwers bij elke thuiswedstrijd van sc Heerenveen ${whenOf(season)}`}
       // The matches sort on their day, not on the words of the row.
       columns={[
         { date: true, name: 'Wedstrijd' },
@@ -750,11 +766,11 @@ export function HomeAwayCard({
         Thuis en uit
       </Heading>
       {total.played === 0 ? (
-        <Text>We hebben nog geen uitslagen van dit seizoen.</Text>
+        <Text>{noResultsSentence(season)}</Text>
       ) : (
         <>
           <DataTable
-            caption={`De uitslagen van sc Heerenveen thuis en uit ${since === undefined ? 'dit seizoen' : whenOf(season, since)}`}
+            caption={`De uitslagen van sc Heerenveen thuis en uit ${whenOf(season, since)}`}
             columns={['Onderdeel', ...venueColumns]}
             legend={tableLegend(venueColumns)}
             rows={[
@@ -868,6 +884,16 @@ export function MatchFlowCard({
     points.perWin,
   )
   const league = leagueOf(matches)
+  // A season that is over names itself where a sentence says that something did not happen,
+  // once: the sentence after one that named it does not repeat it.
+  const noWinAfterTrailing =
+    season === undefined
+      ? 'Na een achterstand wonnen we nog geen wedstrijd. '
+      : `In ${season} wonnen we na een achterstand geen wedstrijd. `
+  const noneDroppedAfterLead =
+    season === undefined
+      ? 'Na een voorsprong lieten we nog geen winst liggen.'
+      : `Na een voorsprong lieten we ${wonAfterTrailing === 0 ? '' : `in ${season} `}geen winst liggen.`
 
   return (
     <Card
@@ -911,10 +937,10 @@ export function MatchFlowCard({
           <PointsLine points={points} />
           <Text>
             {wonAfterTrailing === 0
-              ? 'Na een achterstand wonnen we nog geen wedstrijd. '
+              ? noWinAfterTrailing
               : `Na een achterstand wonnen we ${wonAfterTrailing === 1 ? '1 wedstrijd' : `${formatNumber(wonAfterTrailing)} wedstrijden`}. `}
             {notWonAfterLead === 0
-              ? 'Na een voorsprong lieten we nog geen winst liggen.'
+              ? noneDroppedAfterLead
               : `Na een voorsprong haalden we in ${notWonAfterLead === 1 ? '1 wedstrijd' : `${formatNumber(notWonAfterLead)} wedstrijden`} geen winst.`}
           </Text>
         </>
@@ -1077,12 +1103,12 @@ export function SeasonCard({
       </Heading>
       <Tag>{league}</Tag>
       {results.length === 0 ? (
-        <Text>We hebben nog geen uitslagen van dit seizoen.</Text>
+        <Text>{noResultsSentence(season, ' van de competitie')}</Text>
       ) : (
         <>
           <FormChart matches={places} pointsPerWin={perWin} results={results} />
           <DataTable
-            caption="Uitslagen van sc Heerenveen dit seizoen, met de punten"
+            caption={`Uitslagen van sc Heerenveen ${whenOf(season)}, met de punten`}
             columns={['Uitslag', tableColumns.played, tableColumns.points]}
             // The results with the points are a short series in their own order: no sorting.
             legend={tableLegend([tableColumns.played, tableColumns.points])}
@@ -1223,7 +1249,7 @@ export function ScoreCountsCard({
       anchored
       beside={beside}
       counts={counts}
-      empty="We hebben nog geen uitslagen van dit seizoen."
+      empty={noResultsSentence(season)}
       level={level}
       search={search}
       season={season}
@@ -1725,7 +1751,14 @@ export function TopScorersCard({
       <Heading aliases={['topscorers']} anchor id="doelpuntenmakers" level={2}>
         Doelpuntenmakers
       </Heading>
-      <TopScorers competition={competition} matches={matches} season={season} stats={stats} />
+      <TopScorers
+        competition={competition}
+        // Only a season that is over has its name on the image, and it gets no more goals.
+        {...(seasonOnImage === undefined ? {} : { empty: `Van ${seasonOnImage} kennen we geen doelpuntenmakers.` })}
+        matches={matches}
+        season={season}
+        stats={stats}
+      />
     </Card>
   )
 }

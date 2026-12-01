@@ -44,17 +44,21 @@ export function GoalsPerCountryCard({
 /**
  * The card Doelpunten per linie: a bar per line (aanvallers, middenvelders, verdedigers,
  * doelmannen) with the goals as text beside it. A line without goals is not there. It is soft,
- * in the sidebar. Without a goal of a player whose line we know it is a sentence.
+ * in the sidebar. Without a goal of a player whose line we know it is a sentence, which names a
+ * season that is over (`over`).
  */
 export function GoalsPerLineCard({
   competition,
   competitions,
   groups,
+  over,
 }: {
   competition: CompetitionChoice
   /** The competitions of the matches counted, which name the league. */
   competitions: readonly string[]
   groups: GoalGroups
+  /** The season when it is over, such as "2025/26"; the current one has none. */
+  over?: string | undefined
 }) {
   return (
     <Card aria-labelledby="doelpunten-per-linie" surface="soft">
@@ -62,7 +66,11 @@ export function GoalsPerLineCard({
         Doelpunten per linie
       </Heading>
       {groups.groups.length === 0 ? (
-        <Text>{`We kennen nog geen doelpunten per linie van ${competitionWords(competition, competitions)}.`}</Text>
+        <Text>
+          {over === undefined
+            ? `We kennen nog geen doelpunten per linie van ${competitionWords(competition, competitions)}.`
+            : `Van ${over} kennen we geen doelpunten per linie van ${competitionWords(competition, competitions)}.`}
+        </Text>
       ) : (
         <>
           <BarList rows={groups.groups.map(({ goals, name }) => ({ label: name, value: goals }))} wide />

@@ -3479,6 +3479,7 @@
   Zo kunnen oudere seizoenen later volgen zonder dat een kaart verandert.
 - **Alternatieven:** alleen tonen als elke wedstrijd een verslag heeft (de kaart blijft dan maanden weg); stilzwijgend de cijfers van Wikipedia aanvullen (twee bronnen in één getal); een eigen letter voor geel en rood die op G en R lijkt (G is al twee woorden).
 - **Later:** vervangt de kaarten die #493 vroeg, en vult _De cijfers van een speler staan in een eigen tabel, per seizoen en competitie_ in `importer.md` aan.
+- **Later:** sinds 1 december 2026 zegt de kaart van een afgelopen seizoen "In de verslagen van 2007/08 staat geen assist." (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site.md`.
 
 ## De cijfers van Wikipedia blijven een controle op onze verslagen, en een verschil gaat naar het logboek
 
@@ -4130,6 +4131,7 @@
 - **Waarom:** een seizoen met verslagen mag geen leeg vak hebben, maar een lijst uit de zwakste bron mag niet naast een echte selectie staan: een gemengde lijst zegt niet meer waar de spelers vandaan komen.
 - **Alternatieven:** spelers uit verslagen onder een echte selectie bijvoegen; spelers groeperen naar wat de verslagen zeggen, zoals doelmannen uit de opstelling (gokwerk).
 - **Later:** zie _De kaart zegt dat de redactie het zegt_ (26 november 2026): bij een selectie die volgens de redactie compleet is, toont de kaart alle spelers.
+- **Later:** sinds 1 december 2026 noemt de zin van een afgelopen seizoen dat seizoen: "We kennen 25 spelers van 2007/08, uit de verslagen." (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site.md`.
 
 ## De homepage kiest zijn kaartvlakken op soort inhoud, en dit geldt alleen voor de homepage
 
@@ -4341,6 +4343,7 @@
   De kaart leest alleen de rij (_De kaart Selectie toont de spelers uit de verslagen alleen als ze de beste bron zijn_): de fix zit in de beoordeling.
 - **Alternatieven:** de bestaande zin van `weinig` houden; Beheer laten falen als de rij niet lukt (een speler die de redactie niet kan toevoegen om een reden die haar niet raakt).
 - **Later:** zie _De kaart zegt dat de redactie het zegt_ (26 november 2026): telt de markering van de redactie, dan geldt haar zin, bij elke beste bron.
+- **Later:** sinds 1 december 2026 noemt de zin van een afgelopen seizoen dat seizoen: "We kennen N spelers van 2007/08: wie scoorde of door de redactie is toegevoegd." (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site.md`.
 
 ## De kaart Selectie toont de positie en het land van het seizoen, en anders die van de persoon
 
@@ -5773,6 +5776,7 @@
 - **Waarom:** de gouden wissel: wie scoorde er nadat hij erin kwam?
   Dat weten we alleen uit de opstellingen en wissels.
 - **Alternatieven:** de kaart weglaten als geen invaller scoorde (de kaart zou dan per competitie komen en gaan, terwijl Assists en Minuten blijven staan); een kolom in Alle spelers (die tabel is al breed, en `I` is het aantal keer dat een speler erin kwam).
+- **Later:** sinds 1 december 2026 zegt de kaart van een afgelopen seizoen "In 2007/08 scoorde geen invaller." (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site.md`.
 
 ## Wedstrijden · Cijfers telt ook alle seizoenen, op `/wedstrijden/cijfers/alle`
 
@@ -5981,6 +5985,7 @@
 - **Alternatieven:** de linie van het seizoen (`players.position`) in plaats van die van de persoon, wat een speler die van linie wisselde per seizoen anders telt maar een zoekopdracht per seizoen vraagt; een regel "En verder" onder Doelpunten per land, zoals het overzicht van spelers per land heeft; de doelpunten zonder linie of land als aparte staaf "Onbekend".
 - **Later:** sinds 30 november 2026 zegt de kaart "Van 3 van de 12 doelpunten kennen we de linie van de doelpuntenmaker niet." (#1768).
   Zie _Een regel over ontbrekende gegevens zegt in een zin wat we missen_ in `redactie.md`.
+- **Later:** sinds 1 december 2026 zegt de kaart van een afgelopen seizoen "Van 2007/08 kennen we geen doelpunten per linie van …" (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site.md`.
 
 ## Wedstrijden · Cijfers heeft de kaart Strafschoppen, met de benutte strafschoppen voor en tegen ons
 
@@ -8591,6 +8596,7 @@
   Een lijst die compleet heet, mag geen spelers verbergen.
 - **Alternatieven:** "Dit is de hele selectie" (zegt niet wie dat weet).
   De zin van `compleet` met "Waarschijnlijk" (zwakker dan wat de redactie weet).
+- **Later:** sinds 1 december 2026 noemt de zin van een afgelopen seizoen dat seizoen, zoals "We kennen N spelers van 2007/08." (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site.md`.
 
 ## De kaart Selectie toont het hoeveelste seizoen alleen met complete seizoenen
 
@@ -8643,6 +8649,7 @@
 - **Waarom:** er is een keuze per pagina, en de kaart toont nooit een ander seizoen dan de rest.
 - **Nadeel:** cijfers van een seizoen zonder wedstrijden in de database zijn op deze pagina niet meer te zien.
 - **Alternatieven:** de eigen keuze houden.
+- **Later:** sinds 1 december 2026 staat in een eerder seizoen "Geen verkiezing in 2025/26" (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site.md`.
 
 ## De veranderingen alleen bij twee selecties die bijna of helemaal compleet zijn
 
@@ -8969,6 +8976,7 @@
   - Een seizoen is er een in de Eerste divisie zodra het een wedstrijd van die competitie heeft.
   - De grafiek telt voor zijn plekken elke competitiewedstrijd, ook een uitgestelde, maar geen afgelaste.
   - "Van dit seizoen kennen we geen doelpunten met een minuut." staat op elk seizoen behalve het lopende.
+- **Later:** sinds 1 december 2026 zegt het seizoen dat voorbij is "Van 2007/08 kennen we geen doelpunten met een minuut." (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site.md`.
 
 ## De nul gehouden toont bij alle seizoenen twee zinnen
 
@@ -9241,6 +9249,7 @@
     Bij alle seizoenen ook, want het lopende telt daar mee.
 - **Waarom:** "nog" en "dit seizoen" zeggen dat er iets kan bijkomen, en bij een afgelopen seizoen is dat niet zo.
 - **Alternatieven:** één zin zonder "nog" voor elk seizoen (bij het lopende seizoen is "nog" juist).
+- **Later:** zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_: de regel geldt voor alle kaarten van Wedstrijden, Spelers en Spelers › Cijfers (#1835).
 
 ## Het minimum van Het makkelijkst en Het moeilijkst hangt af van de competitie
 
@@ -9341,3 +9350,23 @@
     Bij de keuze Europa staat de zin er dus niet.
     `listClubRecords` geeft daarvoor per club het oudste getelde seizoen (`firstPlayedSeason`).
     Het eerste seizoen dat we hebben gebruiken was het alternatief; dan stond de zin ook bij Europa en de play-offs.
+
+## Elke tekst van een afgelopen seizoen noemt dat seizoen
+
+- **Datum:** 1 december 2026
+- **Besluit:** bij een afgelopen seizoen noemt een tekst dat seizoen, en zegt ze niet "nog" of "dit seizoen" (#1835).
+  Het geldt voor wat je ziet en voor wat een schermlezer leest, op Wedstrijden met zijn themapagina's, op Spelers en op Spelers › Cijfers.
+  - **Zinnen:** "In 2007/08 wonnen we na een achterstand geen wedstrijd.", "Van 2007/08 hebben we geen uitslagen van de competitie.", "Van 2007/08 kennen we de selectie niet." en "Geen verkiezing in 2007/08".
+  - **Bijschriften van tabellen:** "in 2007/08" in plaats van "dit seizoen", en een rij in een tabel van een afgelopen seizoen zegt "Niet gespeeld" in plaats van "Nog niet gespeeld".
+  - **Lege delen:** hattricks en dubbelslagen zeggen "Geen" in plaats van "Nog geen", en "Kijk straks nog eens." staat alleen bij het lopende seizoen.
+  - **Strafschoppen:** bij één doelpunt staat er "Ons enige doelpunt" als het een strafschop was en "Geen" als het er geen was, in elk seizoen; bij meer doelpunten blijft het "1 van de 3 doelpunten".
+  - **Bron van de zoekpagina:** "Bron: Wikipedia en het archief van de Fansite.", zoals `CONTRIBUTING.md` de Fansite van toen noemt.
+  - Het lopende seizoen en de pagina's van alle seizoenen houden hun zinnen met "nog" (het lopende seizoen telt daar mee).
+- **Waarom:** "nog" en "dit seizoen" zeggen dat er iets kan bijkomen, en bij een afgelopen seizoen is dat niet zo.
+  De zinnen van #1821 lossen dat voor twee kaarten op; dit besluit maakt er een regel van voor alle kaarten van deze pagina's.
+- **Alternatieven:** de woorden alleen weglaten (de tekst zegt dan niet over welk seizoen ze gaat); alleen de zichtbare zinnen aanpassen (een schermlezer hoort dan nog "dit seizoen").
+- **Keuzes bij het bouwen:**
+  - **Eén keer het seizoen in Hoe de wedstrijden verlopen:** zeggen beide zinnen dat er niets was, dan noemt alleen de eerste het seizoen ("In 2007/08 wonnen we na een achterstand geen wedstrijd."), en de tweede zegt "Na een voorsprong lieten we geen winst liggen."
+  - **Hoofdletter:** "Ons enige doelpunt" en "Geen" beginnen met een hoofdletter, zoals "Nog geen" daarnaast, omdat de waarde op zichzelf staat.
+  - **Niet veranderd, want het gaat niet over het seizoen:** "Gegevens nog niet beschikbaar" bij een wedstrijd zonder uitslag (het gaat over de gegevens van die wedstrijd, en op de kopie van acceptatie van 25 november 2026 heeft geen afgelopen seizoen een wedstrijd die nog moet komen), de zinnen op de pagina van een speler en van een verslag, en de voetnoot "van dit seizoen" bij een seizoen in Clubtopscorer per seizoen op de pagina van alle seizoenen.
+  - **Een kaart zonder pagina:** `LeaguePlaceCard` staat op geen enkele pagina en blijft zoals ze was; #1854 ruimt ze op.

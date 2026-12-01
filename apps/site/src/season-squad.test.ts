@@ -118,6 +118,25 @@ describe('completenessSentence', () => {
     expect(completenessSentence(undefined)).toBe('Van dit seizoen kennen we de selectie niet.')
   })
 
+  it('names a season that is over, and never says "dit seizoen" about it', () => {
+    expect(completenessSentence(undefined, undefined, '2007/08')).toBe('Van 2007/08 kennen we de selectie niet.')
+    expect(
+      completenessSentence(
+        { bestSource: 'verslag', level: 'deels', markedComplete: false, playerCount: 25 },
+        25,
+        '2007/08',
+      ),
+    ).toBe('We kennen 25 spelers van 2007/08, uit de verslagen. Wie niet speelde, ontbreekt waarschijnlijk.')
+
+    for (const level of ['weinig', 'deels', 'bijna', 'compleet'] as const) {
+      for (const bestSource of ['doelpunten', 'statistieken', 'selectie', 'verslag'] as const) {
+        expect(
+          completenessSentence({ bestSource, level, markedComplete: false, playerCount: 5 }, 5, '2007/08'),
+        ).not.toMatch(/dit seizoen|\bnog\b/)
+      }
+    }
+  })
+
   it('says the list comes from the reports, without a percentage, whatever the level', () => {
     for (const level of ['weinig', 'deels', 'bijna', 'compleet'] as const) {
       expect(completenessSentence({ bestSource: 'verslag', level, markedComplete: false, playerCount: 25 })).toBe(

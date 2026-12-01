@@ -61,7 +61,8 @@ describe('the cards of a season in the Eerste divisie', () => {
     const html = renderToStaticMarkup(<MatchFlowCard matches={season(2)} season="1992/93" />)
 
     expect(html).toContain('Wat er gebeurt na het eerste doelpunt')
-    expect(html).toContain('Na een achterstand wonnen we nog geen wedstrijd.')
+    expect(html).toContain('In 1992/93 wonnen we na een achterstand geen wedstrijd.')
+    expect(html).not.toContain('nog')
   })
 })
 
@@ -86,7 +87,7 @@ describe('the places of the chart of a season', () => {
 
 describe('a season without a goal with a minute', () => {
   const matches = season(2, { goals: [] })
-  const over = 'Van dit seizoen kennen we geen doelpunten met een minuut.'
+  const over = 'Van 1992/93 kennen we geen doelpunten met een minuut.'
   const current = 'We hebben nog geen doelpunten met een minuut van dit seizoen. Kijk straks nog eens.'
 
   it('says so on both cards when the season is over, without asking to look again', () => {
@@ -96,6 +97,7 @@ describe('a season without a goal with a minute', () => {
     ]) {
       expect(html).toContain(over)
       expect(html).not.toContain('Kijk straks')
+      expect(html).not.toContain('dit seizoen')
     }
   })
 

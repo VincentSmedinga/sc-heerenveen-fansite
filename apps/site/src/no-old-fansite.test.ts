@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 // the folder names stay, so only the lines below may say it.
 const repositoryRoot = join(import.meta.dirname, '..', '..', '..')
 const roots = ['apps/site/src', 'packages/design-system/src']
-const wording = /oude\s+fansite/i
+const wording = /oude\s+(?:sc\s+heerenveen\s+)?fansite/i
 
 /** The comment that names the stored value, and the rule in Redactie that quotes the words. */
 const allowed = new Set<string>(['apps/site/src/beheer/formations.ts', 'packages/design-system/src/docs/editorial.mdx'])
@@ -29,6 +29,7 @@ describe('the name of the Fansite of 1997 to 2006', () => {
   it('finds a file that says "oude Fansite", in every spelling', () => {
     expect(findOldFansite('a\nDe oude Fansite hield\nb')).toEqual(['2: De oude Fansite hield'])
     expect(findOldFansite("const x = 'Oude fansite'")).toHaveLength(1)
+    expect(findOldFansite('het archief van de oude sc Heerenveen Fansite')).toHaveLength(1)
     expect(findOldFansite("dataSource === 'oude-fansite'")).toEqual([])
     expect(findOldFansite('het archief van de Fansite')).toEqual([])
   })

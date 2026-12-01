@@ -171,8 +171,34 @@ describe('the page of an earlier season, /spelers/cijfers/2025-26', () => {
 
       const html = await render()
 
-      expect(html).toContain('Geen verkiezing in dit seizoen')
+      expect(html).toContain('Geen verkiezing in 2025/26')
+      expect(html).not.toContain('dit seizoen')
       expect(html).not.toContain('Speler A')
+    })
+
+    it('names the season where a card has nothing to show, and never says "dit seizoen" or "nog" about it', async () => {
+      vi.mocked(ratingFigures).mockResolvedValue(rated('2026/27'))
+      vi.mocked(getSeasonReportFigures).mockResolvedValue({
+        known: 0,
+        maxMinutes: 0,
+        played: 1,
+        players: [],
+        seasonHasReports: true,
+      })
+
+      const text = (await render()).replaceAll(/<[^>]*>/g, ' ')
+
+      for (const sentence of [
+        'Geen verkiezing in 2025/26',
+        'Van 2025/26 kennen we geen doelpunten per linie van alle competities.',
+        'In de verslagen van 2025/26 staat geen assist.',
+        'In de verslagen van 2025/26 staan geen minuten.',
+        'In 2025/26 scoorde geen invaller.',
+        'In de verslagen van 2025/26 staan geen spelers.',
+      ]) {
+        expect(text).toContain(sentence)
+      }
+      expect(text).not.toMatch(/dit seizoen|\bnog\b|straks/i)
     })
   })
 

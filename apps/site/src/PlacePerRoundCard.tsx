@@ -81,10 +81,13 @@ const CoachName = ({ coach }: { coach: Pick<PublicStaff, 'interim' | 'name'> }) 
 export function PlacePerRoundCard({
   coaches = [],
   matches = [],
+  over = false,
   places,
 }: {
   coaches?: readonly PublicStaff[]
   matches?: readonly Pick<PublicMatch, 'competition' | 'matchDate' | 'round'>[]
+  /** Whether the season is over, so a round that is not complete never will be. */
+  over?: boolean
   places: readonly (null | PlaceInRound)[]
 }) {
   const lines = placeLines(places)
@@ -185,7 +188,7 @@ export function PlacePerRoundCard({
                     </Text>
                   ),
                   header: `Ronde ${round}`,
-                  ...(place === null ? { note: 'nog niet alle wedstrijden gespeeld' } : {}),
+                  ...(place === null ? { note: `${over ? '' : 'nog '}niet alle wedstrijden gespeeld` } : {}),
                 }))}
                 // The rounds are one list in a few tables, so sorting one half would be wrong.
                 sortable={false}
