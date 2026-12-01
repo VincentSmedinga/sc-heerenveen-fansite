@@ -41,6 +41,7 @@ export function RefereesCard({
   played: number
   referees: number
   rows: readonly RefereeRow[]
+  /** White on the theme page Rondom, soft on Cijfers. */
   surface?: 'default' | 'soft'
   top?: boolean
 }) {

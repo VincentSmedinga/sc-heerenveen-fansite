@@ -1394,7 +1394,7 @@ await withEmptyDatabase((database) =>
     const goalsHtml = await (await fetch(`${origin}/wedstrijden/doelpunten`)).text()
     assert.match(goalsHtml, /<div class="hf-donut-chart-with-tables"><div class="hf-donut-chart-group/)
     assert.match(goalsHtml, /<div class="hf-donut-chart-table hf-flow"><div class="hf-table-container hf-table-scroll"/)
-    assert.match(goalsHtml, /Strafschoppen/)
+    assert.match(goalsHtml, /We hebben geen informatie over gemiste strafschoppen\./)
     // Rondom of all seasons has its sentences and the top of the referees, and no Formaties.
     const allAroundHtml = await (await fetch(`${origin}/wedstrijden/rondom/alle`)).text()
     assert.match(allAroundHtml, /Het meest ooit: /)

@@ -44,12 +44,12 @@ export const pages = [
   },
   {
     description:
-      'Wanneer sc Heerenveen 1 dit seizoen scoorde en tegendoelpunten kreeg, de nul en de strafschoppen. Bron: de Nederlandse Wikipedia.',
+      'Wanneer sc Heerenveen 1 dit seizoen scoorde, hoe vaak we de nul hielden en de strafschoppen. Bron: de Nederlandse Wikipedia.',
     path: '/wedstrijden/doelpunten',
   },
   {
     description:
-      'De doelpunten van sc Heerenveen 1 sinds 1990/91: per kwartier, de nul en de strafschoppen. Bron: Wikipedia en het archief van de Fansite.',
+      'De doelpunten van sc Heerenveen 1 sinds 1990/91 per kwartier, de nul en de strafschoppen. Bron: Wikipedia en het archief van de Fansite.',
     path: '/wedstrijden/doelpunten/alle',
   },
   {

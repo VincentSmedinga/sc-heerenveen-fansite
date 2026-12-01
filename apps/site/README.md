@@ -567,7 +567,8 @@ De balk van Wedstrijden heeft er nog geen link naar, en Cijfers verandert nog ni
   Een kerngetal zonder gegevens ontbreekt.
   Bij alle seizoenen is Toeschouwers `AttendanceRecordsCard`, toont Scheidsrechters de top 5 en zijn er geen Formaties.
   Zonder kaart voor de tweede kolom heeft de pagina er geen.
-  Een seizoen zonder aantal toeschouwers, scheidsrechter en formatie zegt dat in een zin, met een link naar alle seizoenen; het lopende seizoen zonder gespeelde wedstrijd heeft de zin van `NoMatchesYet`.
+  Een seizoen zonder aantal toeschouwers, scheidsrechter en formatie zegt dat in een zin, met een link naar alle seizoenen.
+  Het lopende seizoen zonder gespeelde wedstrijd heeft de zin van `NoMatchesYet`.
 
 ### De spelers
 
