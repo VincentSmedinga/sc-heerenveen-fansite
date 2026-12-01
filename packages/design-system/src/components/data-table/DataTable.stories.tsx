@@ -639,7 +639,7 @@ export const MoreColumnsSteps = meta.story({
     docs: {
       description: {
         story:
-          'Een kolom met `more: "narrow"` of `more: "narrowest"` gaat pas achter de knop waar het blok nog smaller is dan waar `more: true` ingaat, zodat een tabel die te breed is een kolom per keer verliest, en niet meer dan nodig. Eerst gaat rood (`more: true`, onder 25rem), dan de minuten (onder 21rem) en dan geel (onder 18rem). De punt van de legenda staat steeds achter het laatste item dat er nog is.',
+          'Een kolom met `more: "narrow"` of `more: "narrowest"` gaat pas achter de knop waar het blok nog smaller is dan waar `more: true` ingaat, zodat een tabel die te breed is een kolom per keer verliest, en niet meer dan nodig. Eerst gaat rood, dan de minuten en dan geel. De punt van de legenda staat steeds achter het laatste item dat er nog is.',
       },
     },
   },
@@ -695,7 +695,7 @@ export const MoreColumnsPhones = meta.story({
     docs: {
       description: {
         story:
-          'De kaart van een telefoon is 18rem breed bij 320 pixels en 22,4rem bij 390 pixels. Op de smalste telefoon staan alleen gespeeld, nul en tegendoelpunten, op de andere ook geel, en de minuten staan achter de knop. De tabel past op beide zonder opzij te schuiven.',
+          'De kaart van een telefoon van 320 pixels en die van 390 pixels, op hun eigen breedte. Op de smalste staan alleen gespeeld, nul en tegendoelpunten, op de andere ook geel, en de minuten staan achter de knop. De tabel past op beide zonder opzij te schuiven.',
       },
     },
   },
