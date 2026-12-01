@@ -28,10 +28,18 @@ test.describe('the links between the pages of a season', () => {
     test(`keep the season on every link from ${path} to another page of a season`, async ({ page }) => {
       await page.goto(path)
 
-      const hrefs = await page.locator('a[href]').evaluateAll((links) => links.map((link) => link.getAttribute('href')))
-      const toSeasonPages = hrefs
-        .filter((href): href is string => href !== null && href.startsWith('/'))
-        .map((href) => new URL(href, 'http://example.test').pathname)
+      const links = await page
+        .locator('a[href]')
+        .evaluateAll((found) => found.map((link) => ({ href: link.getAttribute('href'), name: link.textContent })))
+      // The one link that leaves the season on purpose: that of the line under the key figures
+      // of a theme page, which goes to all seasons of the same page and says so (#1818).
+      const lineName = 'Toon alle seizoenen'
+      const allSeasons = path.replace(slug, 'alle')
+      const toSeasonPages = links
+        .filter((link): link is { href: string; name: string } => link.href?.startsWith('/') === true)
+        .map(({ href, name }) => ({ name, target: new URL(href, 'http://example.test').pathname }))
+        .filter(({ name, target }) => !(name === lineName && target === allSeasons))
+        .map(({ target }) => target)
         .filter((target) => seasonPages.some((base) => target === base || target.startsWith(`${base}/`)))
         // The addresses of the picker, the search for a match, the pages of all seasons and
         // Tegenstanders start with the same words, but are not pages of a season.
