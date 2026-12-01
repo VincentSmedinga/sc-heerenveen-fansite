@@ -12,7 +12,7 @@ import { SourceCredit } from '#src/MatchViews'
 import { pageMetadata, seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
 import { CleanSheetsShortCard, ReportShortCard, TopScorersShortCard } from '#src/PlayersTopCards'
-import { loadSeasonPage, pickerPathOf, playerFiguresPath, playersPath, statisticsPath } from '#src/season-page'
+import { goalsPath, loadSeasonPage, pickerPathOf, playerFiguresPath, playersPath } from '#src/season-page'
 import { getSeasonReportFigures } from '#src/season-report-figures'
 import { getSeasonSquad, type SeasonSquad } from '#src/season-squad'
 import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
@@ -120,7 +120,7 @@ export async function PlayersPage({ season }: { season: string }) {
         {showsReports && <ReportShortCard figure="assists" figures={figures} href={`${playerFigures}#assists`} />}
         {showsReports && <ReportShortCard figure="minutes" figures={figures} href={`${playerFigures}#minuten`} />}
         <CleanSheetsShortCard
-          href={`${seasonAddress(statisticsPath, season, current)}#de-nul-gehouden`}
+          href={`${seasonAddress(goalsPath, season, current)}#de-nul-gehouden`}
           matches={data.matches}
           now={new Date()}
           when={season === current ? 'dit seizoen' : `in ${season}`}

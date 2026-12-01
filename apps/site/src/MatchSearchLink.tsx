@@ -6,9 +6,9 @@ import { type MatchLink, showWords } from './cijfers-search'
 import { cardLinkWords } from './match-search'
 
 /**
- * The link at the bottom of a card of Cijfers to the matches behind a figure, in the search of
- * matches, such as "Alle 7 wedstrijden thuis". It is an ordinary link, so it works without
- * JavaScript, and its words say where it goes and how many matches it finds.
+ * The link at the bottom of a card of a theme page to the matches behind a figure, in the
+ * search of matches, such as "Alle 7 wedstrijden thuis". It is an ordinary link, so it works
+ * without JavaScript, and its words say where it goes and how many matches it finds.
  */
 export function MatchSearchLink({ link, what }: { link: MatchLink | undefined; what: string }) {
   return link === undefined ? null : <CardLink href={link.href}>{cardLinkWords(link, what)}</CardLink>

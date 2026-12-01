@@ -83,7 +83,7 @@ describe('the small card De nul gehouden', () => {
     withoutIcons(
       renderToStaticMarkup(
         <CleanSheetsShortCard
-          href="/wedstrijden/cijfers#de-nul-gehouden"
+          href="/wedstrijden/doelpunten#de-nul-gehouden"
           matches={matches}
           now={now}
           when="dit seizoen"
@@ -100,7 +100,7 @@ describe('the small card De nul gehouden', () => {
     )
     expect(html).not.toContain('<li')
     expect(html).toContain(
-      '<a href="/wedstrijden/cijfers#de-nul-gehouden">Alle wedstrijden waarin we de nul hielden</a>',
+      '<a href="/wedstrijden/doelpunten#de-nul-gehouden">Alle wedstrijden waarin we de nul hielden</a>',
     )
   })
 

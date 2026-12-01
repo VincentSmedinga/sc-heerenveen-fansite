@@ -50,7 +50,7 @@ describe('CardLink', () => {
     ['/wedstrijden/zoeken?waar=thuis', 'search'],
     ['/nieuws/zoeken?q=winst', 'search'],
     ['/spelers/zoeken#resultaten', 'search'],
-    ['/wedstrijden/cijfers#de-nul-gehouden', 'arrow-right'],
+    ['/wedstrijden/doelpunten#de-nul-gehouden', 'arrow-right'],
     ['/nieuws?van=/zoeken', 'arrow-right'],
     ['https://example.org/zoeken', 'external-link'],
   ] as const)('shows for %s the icon %s', (href, name) => {

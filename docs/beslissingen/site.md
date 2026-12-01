@@ -2878,6 +2878,8 @@
 - **Later:** vult _Het hoofdmenu heeft vier onderdelen: Nieuws, Wedstrijden, Spelers en Forum_ aan: de cijfers van het seizoen staan onder Wedstrijden.
   Alle beslissingen hierboven die de pagina Statistieken noemen, bedoelen sinds #771 Cijfers.
 - **Later:** zie _Cijfers is twee pagina's, onder Wedstrijden en onder Spelers_ (14 november 2026): de adressen zijn nu `/wedstrijden/cijfers`, `/wedstrijden/cijfers/<seizoen>` en `/wedstrijden/cijfers/kies`; `/cijfers` geeft "niet gevonden".
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): de pagina Cijfers van de wedstrijden bestaat niet meer.
+  De balk van Wedstrijden heeft nu een link per themapagina, naast Tegenstanders en Zoeken.
 
 ## Een kaart die een telling van meer wedstrijden is, staat op Cijfers, en de schakelaar staat bovenaan de hoofdkolom
 
@@ -5591,6 +5593,8 @@
 - **Waarom:** een cijfer hoort bij de zaak die het beschrijft.
   Zo hebben beide onderdelen een overzicht, een detailpagina, cijfers en een zoekpagina.
 - **Alternatieven:** één pagina Cijfers houden met meer kaarten; een eigen onderdeel in het hoofdmenu.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812), alleen voor het deel van Wedstrijden: haar cijfers staan op zes themapagina's.
+  `/spelers/cijfers` blijft zoals het is.
 
 ## Een pagina Cijfers telt één seizoen of alle seizoenen, en de seizoenskiezer kiest
 
@@ -5601,6 +5605,8 @@
 - **Waarom:** twee kaarten telden alle seizoenen op de pagina van één seizoen, en dat zag je niet.
   Eén bereik per pagina is in één keer te begrijpen.
 - **Alternatieven:** eigen pagina's Records of Historie in het submenu; een bereik van seizoenen (van, tot) in de werkbalk.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): bij Wedstrijden biedt een themapagina alleen een keuze als elke kaart haar volgt.
+  Spelers · Cijfers blijft zoals hier staat.
 
 ## De keuze van competitie heeft vier waarden, en Alles telt elke wedstrijd
 
@@ -5644,6 +5650,7 @@
 - **Waarom:** Zoeken heeft die filters al en toont de balans van het resultaat.
   Twee keer hetzelfde bouwen is niet nodig.
 - **Alternatieven:** een reeks seizoenen in de werkbalk van Cijfers.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): dit geldt nu voor de themapagina's van Wedstrijden.
 
 ## De kaarten staan in groepen, en de kolommen sluiten aan zonder gaten
 
@@ -5654,6 +5661,8 @@
   Spelers · Cijfers heeft de lijst in de witte hoofdkolom en de cijfers in de zijkolom.
 - **Waarom:** twaalf losse kaarten zijn niet te overzien, en een rij met een korte en een lange kaart laat een gat.
 - **Alternatieven:** alle kaarten onder elkaar; een pagina per groep in het submenu.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): Wedstrijden heeft geen pagina met groepen en geen balk "Op deze pagina:" met groepen meer.
+  Spelers · Cijfers blijft zoals hier staat.
 
 ## Er komt voor de lancering geen label "Nieuw"
 
@@ -5677,6 +5686,8 @@
   Een kaart met één feit per dag is geen cijfer dat je opzoekt.
   Een kop van niveau 3 voor de kaarten laat de structuur van de pagina kloppen met wat de bezoeker ziet.
 - **Alternatieven:** de kaarten op niveau 2 laten; de bar per kaart houden.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): de pagina, haar groepen en haar kerngetallen zijn vervallen.
+  Elke themapagina heeft eigen kerngetallen.
 
 ## De cijfers van de spelers staan op `/spelers/cijfers`, en `/spelers` toont alleen de selectie
 
@@ -5784,6 +5795,8 @@
 - **Waarom:** twee kaarten telden alle seizoenen op een pagina over één seizoen en negeerden de kiezer.
   Nu telt elke kaart wat de werkbalk zegt, en alle seizoenen is een tweede bereik van dezelfde pagina.
 - **Alternatieven:** een aparte pagina voor alle seizoenen buiten Cijfers; een grafiek per thuiswedstrijd bij Toeschouwers; de reeksen als eigen kaart houden.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): het adres bestaat niet meer.
+  Resultaten, Doelpunten en Rondom hebben een eigen `/alle`, en Historie en Beker en Europa tellen altijd alle seizoenen.
 
 ## Spelers · Cijfers van alle seizoenen heeft de kaart Clubtopscorer per seizoen
 
@@ -5819,6 +5832,7 @@
 - **Waarom:** supporters willen weten met welke opstelling we wonnen.
   Het verslag van een wedstrijd heeft onze formatie al, dus de kaart kost geen nieuwe gegevens.
 - **Alternatieven:** de kaart ook bij alle seizoenen, met een deel van de wedstrijden; drie kolommen voor gewonnen, gelijk en verloren.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): de kaart staat op de themapagina Rondom, op het zachte vlak, zonder groep en zonder balk "Op deze pagina:".
 
 ## Spelers · Cijfers van alle seizoenen heeft de kaart Records, met de speler en de wedstrijd of het seizoen erbij
 
@@ -5865,6 +5879,7 @@
 - **Later:** zie _Seizoen voor seizoen zegt wat de cijfers tellen_ en _Seizoen voor seizoen zegt welke competitiewedstrijden ontbreken_ (30 november 2026): onder de tabel staat weer welke competities de cijfers tellen en van welke competitie de plek is, en wat we van een seizoen missen.
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (1 december 2026, #1816): op de themapagina Historie zijn de grafiek en de tabel twee kaarten, Seizoen voor seizoen en De seizoenen, en linkt een seizoen naar zijn pagina Seizoen.
   Op Cijfers blijft de kaart zoals ze was.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): op Historie is Seizoen voor seizoen de grafiek, en staat de tabel in de kaart De seizoenen.
 
 ## Wedstrijden · Cijfers heeft de kaart Per competitie, met een rij per soort competitie
 
@@ -5882,6 +5897,7 @@
 - **Later:** de volgorde van de rijen is sinds #1282 Eredivisie, Eerste divisie, Play-offs, KNVB Beker, Europa en Johan Cruijff Schaal, en Europa telt de play-offs niet meer, dus de regel onder de tabel hoort nu bij de rij Play-offs; zie _De play-offs voor Europees voetbal zijn een keuze van een eigen, tussen Eredivisie en Beker_.
 - **Later:** de kaart heeft sinds #1354 geen regel Europa meer, maar een regel voor elke Europese beker; zie _De kaart Per competitie toont elke Europese competitie op een eigen regel_.
 - **Later:** sinds 30 november 2026 is die regel een voetnoot bij de rij Play-offs (#1766); zie _Uitleg bij een rij is een voetnoot met een sterretje_ in `designsysteem.md`.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1817): de kaart staat nu op Beker en Europa, op het witte vlak.
 
 ## Spelers · Cijfers van alle seizoenen heeft de kaart Meeste seizoenen in de selectie
 
@@ -5973,6 +5989,7 @@
 - **Alternatieven:** de strafschoppen van een strafschoppenserie meetellen; wachten tot #408 de gemiste strafschoppen heeft; een tabel in plaats van een lijst.
 - **Later:** zie _Korte paren staan ook op een telefoon naast elkaar_ in `designsysteem.md` (30 november 2026).
   De twee getallen staan nu naast elkaar.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): de kaart staat op de themapagina Doelpunten, op het zachte vlak, zonder groep.
 
 ## Wedstrijden · Cijfers linkt de cijfers naar de wedstrijden erachter in Zoeken
 
@@ -5996,6 +6013,7 @@
 - **Later:** zie _Een zoeklink onder een kaart heet "Alle … wedstrijden …" en staat onderaan_ en _Bij alle seizoenen ontbreken de links met een heel groot resultaat_ (30 november 2026).
   De link onder een kaart heet nu "Alle … wedstrijden …", Records heeft geen link meer en Thuis en uit alleen bij een seizoen.
   De links in de rijen van een tabel heten nog "Toon de …".
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): dit geldt nu voor de themapagina's, en Per competitie staat op Beker en Europa.
 
 ## Overal een `Match`, en `ShortMatch` vervalt
 
@@ -6077,6 +6095,8 @@
   De regel "Land onbekend" houdt de kaart eerlijk zolang de redactie nog niet alle clubs een land heeft gegeven (#1265).
 - **Alternatieven:** de onbekenden weglaten (de totalen kloppen dan niet met Per competitie); een kaart die elke keuze van competitie negeert, zoals Per competitie (de keuze Europa en Alles zeggen dan hetzelfde en de werkbalk doet niets op deze kaart).
 - **Later:** de kaart telt sinds #1282 de play-offs niet meer, want die zijn tegen Nederlandse clubs; de regel Nederland valt weg als er geen echte Europese wedstrijd tegen een Nederlandse club is; zie _De play-offs voor Europees voetbal zijn een keuze van een eigen, tussen Eredivisie en Beker_.
+- **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1817): de kaart staat nu op Beker en Europa, rechts van Per competitie.
+  Die pagina heeft geen keuze, dus de kaart telt daar altijd alle Europese wedstrijden.
 
 ## De redactie geeft een club een land op de pagina van de club en op een werklijst
 
@@ -9035,6 +9055,19 @@
     **Onder De seizoenen** staan "Een seizoen linkt naar zijn pagina Seizoen.", wat de cijfers tellen en welke competitiewedstrijden ontbreken.
   - **Seizoen zonder uitslagen:** een seizoen dat voorbij is en geen gespeelde wedstrijd heeft, zegt "Van 2010/11 hebben we geen uitslagen.", zonder link, want Seizoen heeft geen alle seizoenen.
   - **De balk:** tot #1817 heeft de balk van Wedstrijden geen link naar Seizoen en Historie, en de links op Wedstrijden naar Cijfers blijven.
+- **Keuzes bij het bouwen** (1 december 2026, Beker en Europa en de balk, #1817):
+  - **Kaartvlakken:** Per competitie en Europa per land staan in twee even brede kolommen en zijn wit.
+    Op Cijfers waren ze zacht.
+  - **Kerngetallen:** de wedstrijden in de beker zijn die in de KNVB Beker, zonder de Johan Cruijff Schaal, zoals de regel KNVB Beker in de kaart.
+    Gewonnen telt elke gewonnen wedstrijd met de ronde "Finale"; van oude wedstrijden zonder naam van de ronde weten we dat niet, en het label zegt dat.
+    Zonder wedstrijd in de beker of in Europa ontbreken de getallen van dat deel, en "Land onbekend" telt niet als land.
+  - **Onze plek in de competitie:** de link onder de stand op Wedstrijden gaat naar de bovenkant van Seizoen, waar onze plek bij de kerngetallen staat.
+  - **Een pagina zonder keuze:** de balk van Seizoen en van Beker en Europa leest `?competitie=` niet en geeft niets door.
+  - **Wat met Cijfers verdwijnt:** de lange namen van de rijen onder Eerste doelpunt; ze heten overal "Wij" en "Zij".
+    Ook de naam Uitersten verdwijnt: de kaart heet Records.
+  - **Tekst op 200%:** de pagina Toegankelijkheid noemt in plaats van Cijfers de themapagina's die dan nog zijwaarts schuiven: Rondom, Historie en Beker en Europa.
+    Gemeten op 360 pixels breed met letters van 32 pixels, op de kopie van acceptatie van 25 november 2026.
+    Het onderdeel `CardGroup` blijft in het designsysteem, ook al gebruikt geen pagina het nu.
 
 ## De themapagina's heten Seizoen, Resultaten, Doelpunten, Rondom, Historie en Beker en Europa
 
@@ -9089,3 +9122,19 @@
 - **Nadeel:** de kaarten eronder tellen de uitslagen die we kennen, dus in zo'n seizoen en bij een stand die achterloopt, kan een kaart een ander aantal tonen.
   Verloop van het seizoen telt ook van vóór 1995 3 punten voor winst.
 - **Alternatieven:** alles uit de uitslagen tellen (dan staat er bij 1991/92 "4 wedstrijden"); alleen de plek en de punten uit de stand (dan kloppen de vier getallen niet met elkaar).
+
+## De balk van Wedstrijden houdt het seizoen en de keuze vast waar de volgende pagina ze heeft
+
+- **Datum:** 1 december 2026
+- **Besluit:** een link in de balk neemt het seizoen en de keuze van competitie mee naar een pagina die ze heeft (#1817).
+  Een pagina zonder "Alle seizoenen" krijgt dan het lopende seizoen, en vanaf een pagina van alle seizoenen gaat de link naar alle seizoenen.
+- **Waarom:** wie van Doelpunten naar Resultaten gaat, wil hetzelfde seizoen zien, zoals de balk Cijfers en Tegenstanders vasthield.
+- **Alternatieven:** elke link naar het lopende seizoen, zonder keuze.
+
+## Op deze dag staat alleen op Zoeken
+
+- **Datum:** 1 december 2026
+- **Besluit:** de kaart Op deze dag staat niet op een themapagina (#1817).
+  Ze blijft op Zoeken in wedstrijden.
+- **Waarom:** de kaart gaat over een dag en volgt geen keuze, en een pagina biedt alleen een keuze als elke kaart haar volgt.
+- **Alternatieven:** de kaart op Historie, als enige kaart die de schakelaar niet volgt.

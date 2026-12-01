@@ -25,12 +25,33 @@ const opponentsPath = '/tegenstanders'
 
 const matchesPath = '/wedstrijden'
 
-const statisticsPath = `${matchesPath}/cijfers`
+// The theme pages of Wedstrijden. The first four have a season below them, and all but the
+// first also have a page with all seasons; Historie and Beker en Europa count every season.
+const seasonThemePath = `${matchesPath}/seizoen`
+
+const resultsPath = `${matchesPath}/resultaten`
+
+const goalsPath = `${matchesPath}/doelpunten`
+
+const aroundPath = `${matchesPath}/rondom`
+
+const historyPath = `${matchesPath}/historie`
+
+const cupEuropePath = `${matchesPath}/beker-en-europa`
 
 const matchesSearchPath = `${matchesPath}/zoeken`
 
+const themeSubitems = [
+  { href: seasonThemePath, label: 'Seizoen' },
+  { href: resultsPath, label: 'Resultaten' },
+  { href: goalsPath, label: 'Doelpunten' },
+  { href: aroundPath, label: 'Rondom' },
+  { href: historyPath, label: 'Historie' },
+  { href: cupEuropePath, label: 'Beker en Europa' },
+]
+
 const matchesSubitems = [
-  { href: statisticsPath, label: 'Cijfers' },
+  ...themeSubitems,
   { href: opponentsPath, label: 'Tegenstanders' },
   { href: matchesSearchPath, label: 'Zoeken' },
 ]
@@ -53,7 +74,7 @@ const playersSubitems = [
 ]
 
 // The figures of the players come before Spelers: the first match decides (see seasonOfPath).
-const seasonPages = [playerFiguresPath, playersPath, statisticsPath, matchesPath]
+const seasonPages = [playerFiguresPath, playersPath, seasonThemePath, resultsPath, goalsPath, aroundPath, matchesPath]
 
 const newsPath = '/nieuws'
 
@@ -85,11 +106,11 @@ const itemsWithAdmin = [...items.slice(0, -1), adminItem, ...items.slice(-1)]
  * Nieuws has the news overview, its sub-pages and the articles of the editors
  * (`/redactie/<name>`), which are in the bar under Redactie; the home page has no item, because
  * it is the front page of the whole site and the logo links to it. Wedstrijden has the page and
- * every page below it, such as the season, and a sub-page of its own: Cijfers, with the page of
- * each season below it (`/wedstrijden/cijfers/2025-26`), and Tegenstanders, with the page of
- * each club below it (`/tegenstanders/ado-den-haag`). Spelers has the page and the page of each
- * season below it (`/spelers/2025-26`), and three sub-pages: the figures (with the page of
- * each season below it), the overview (with the page by country below it) and the search. A
+ * every page below it, such as the season, and sub-pages of its own: the theme pages, each with
+ * the pages below it (`/wedstrijden/resultaten/2025-26`), Zoeken, and Tegenstanders, with the
+ * page of each club below it (`/tegenstanders/ado-den-haag`). Spelers has the page and the page
+ * of each season below it (`/spelers/2025-26`), and three sub-pages: the figures (with the page
+ * of each season below it), the overview (with the page by country below it) and the search. A
  * path that belongs to no item, such as /bronnen, the home page or a page that does not exist,
  * has neither.
  */
@@ -116,8 +137,10 @@ export function currentOf(pathname: string): { item?: string; subitem?: string }
     return { item: matchesPath, subitem: matchesSearchPath }
   }
 
-  if (pathname === statisticsPath || pathname.startsWith(`${statisticsPath}/`)) {
-    return { item: matchesPath, subitem: statisticsPath }
+  const theme = themeSubitems.find(({ href }) => pathname === href || pathname.startsWith(`${href}/`))
+
+  if (theme !== undefined) {
+    return { item: matchesPath, subitem: theme.href }
   }
 
   if (pathname === '/wedstrijden' || pathname.startsWith('/wedstrijden/')) {
@@ -159,10 +182,10 @@ export function currentOf(pathname: string): { item?: string; subitem?: string }
 
 /**
  * The address a menu item gets on this path: the address of the season of the page for
- * Wedstrijden, Cijfers and Spelers, so a visitor in a past season stays in it, and the
- * fixed address for every other item and every other page. The current season has no season
- * in its address, so its pages keep the fixed addresses. A path with the current season
- * (`/wedstrijden/2026-27`) is redirected by the page itself to the base address.
+ * Wedstrijden, Spelers and the figures of the players, so a visitor in a past season stays in
+ * it, and the fixed address for every other item and every other page. The current season has
+ * no season in its address, so its pages keep the fixed addresses. A path with the current
+ * season (`/wedstrijden/2026-27`) is redirected by the page itself to the base address.
  */
 export function hrefOf(href: string, pathname: string): string {
   if (allSeasonsPages.includes(href) && isAllSeasonsPath(pathname)) {
@@ -198,14 +221,14 @@ function withFans(menu: MenuItem[], fans: FansMenu | undefined): MenuItem[] {
  * "Alle seizoenen" goes along to these and to no other page: a page without one has the current
  * season, which is its own address.
  */
-const allSeasonsPages: readonly string[] = [playerFiguresPath, statisticsPath]
+const allSeasonsPages: readonly string[] = [playerFiguresPath, resultsPath, goalsPath, aroundPath]
 
-/** Whether a path is the page with all seasons of a page that has one, as `…/cijfers/alle`. */
+/** Whether a path is the page with all seasons of a page that has one, as `…/rondom/alle`. */
 const isAllSeasonsPath = (pathname: string) => allSeasonsPages.some((page) => pathname === allSeasonsAddress(page))
 
 /**
  * The season in the address of a page that has one: `/wedstrijden/2023-24`,
- * `/wedstrijden/cijfers/2023-24` and `/spelers/2023-24`. A path without a season, such as
+ * `/wedstrijden/resultaten/2023-24` and `/spelers/2023-24`. A path without a season, such as
  * `/wedstrijden`, and one whose last part is not a season, such as `/wedstrijden/kies` or
  * `/wedstrijden/onzin`, has none. The check is the one the pages use (`seasonFromSlug`).
  */
@@ -225,10 +248,10 @@ export function seasonOfPath(pathname: string): string | undefined {
  * the item the visitor is on, and the bar the sub-page. A layout gets no path, so this is a
  * client component: usePathname gives the path, also when the server renders the HTML.
  *
- * The addresses of the items are fixed, except Wedstrijden, Cijfers and Spelers on the
- * page of a season: they take the season of the page along (see `hrefOf`). The links of the
- * bar of Nieuws are fixed too. The bar of Wedstrijden is different: its link keeps the choice
- * between all matches and the Eredivisie of the page, and the choice is in the query
+ * The addresses of the items are fixed, except Wedstrijden, Spelers and the figures of the
+ * players on the page of a season: they take the season of the page along (see `hrefOf`). The
+ * links of the bar of Nieuws are fixed too. The bar of Wedstrijden is different: its links keep
+ * the choice of competition of the page, and the choice is in the query
  * string, which a client component in a layout can only read with `useSearchParams` and a
  * Suspense boundary, and that would touch every page. So the pages of Wedstrijden draw the bar
  * on the server (the slot `@subnav`, see layout.tsx) and hand it in as `matchesBar`. The

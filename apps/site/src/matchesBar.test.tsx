@@ -1,97 +1,134 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { MatchesBar, matchesBarItems } from './matchesBar'
+import { MatchesBar, matchesBarItems, type MatchesSubpage } from './matchesBar'
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-10-23T13:40:00Z'))
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 const hrefs = (items: { href: string }[]) => items.map(({ href }) => href)
 
 describe('matchesBarItems', () => {
-  it('goes to Cijfers, Tegenstanders and Zoeken with all matches, the plain addresses', () => {
-    expect(hrefs(matchesBarItems({ competition: 'all', current: undefined }))).toEqual([
-      '/wedstrijden/cijfers',
+  it('has the six theme pages, Tegenstanders and Zoeken, in this order, with the plain addresses', () => {
+    const items = matchesBarItems({ competition: 'all', current: undefined })
+
+    expect(items.map(({ href, label }) => [label, href])).toEqual([
+      ['Seizoen', '/wedstrijden/seizoen'],
+      ['Resultaten', '/wedstrijden/resultaten'],
+      ['Doelpunten', '/wedstrijden/doelpunten'],
+      ['Rondom', '/wedstrijden/rondom'],
+      ['Historie', '/wedstrijden/historie'],
+      ['Beker en Europa', '/wedstrijden/beker-en-europa'],
+      ['Tegenstanders', '/tegenstanders'],
+      ['Zoeken', '/wedstrijden/zoeken'],
+    ])
+  })
+
+  it('keeps the choice of competition only in the links to the pages that have one', () => {
+    expect(hrefs(matchesBarItems({ competition: 'league', current: undefined }))).toEqual([
+      '/wedstrijden/seizoen',
+      '/wedstrijden/resultaten?competitie=eredivisie',
+      '/wedstrijden/doelpunten?competitie=eredivisie',
+      '/wedstrijden/rondom?competitie=eredivisie',
+      '/wedstrijden/historie?competitie=eredivisie',
+      '/wedstrijden/beker-en-europa',
+      '/tegenstanders?competitie=eredivisie',
+      '/wedstrijden/zoeken',
+    ])
+  })
+
+  it('keeps the season only in the links to the pages that have one', () => {
+    expect(hrefs(matchesBarItems({ competition: 'all', current: undefined, season: '2023/24' }))).toEqual([
+      '/wedstrijden/seizoen/2023-24',
+      '/wedstrijden/resultaten/2023-24',
+      '/wedstrijden/doelpunten/2023-24',
+      '/wedstrijden/rondom/2023-24',
+      '/wedstrijden/historie',
+      '/wedstrijden/beker-en-europa',
       '/tegenstanders',
       '/wedstrijden/zoeken',
     ])
   })
 
-  it('keeps the choice of the Eredivisie in the links to Cijfers and Tegenstanders, and not in Zoeken', () => {
-    expect(hrefs(matchesBarItems({ competition: 'league', current: undefined }))).toEqual([
-      '/wedstrijden/cijfers?competitie=eredivisie',
-      '/tegenstanders?competitie=eredivisie',
+  it('goes to the plain addresses for the current season, which has no season in its address', () => {
+    expect(hrefs(matchesBarItems({ competition: 'all', current: undefined, season: '2026/27' })).slice(0, 4)).toEqual([
+      '/wedstrijden/seizoen',
+      '/wedstrijden/resultaten',
+      '/wedstrijden/doelpunten',
+      '/wedstrijden/rondom',
+    ])
+  })
+
+  it('goes to all seasons from a page of all seasons, and to the current season on Seizoen', () => {
+    expect(hrefs(matchesBarItems({ allSeasons: true, competition: 'europe', current: 'history' }))).toEqual([
+      '/wedstrijden/seizoen',
+      '/wedstrijden/resultaten/alle?competitie=europa',
+      '/wedstrijden/doelpunten/alle?competitie=europa',
+      '/wedstrijden/rondom/alle?competitie=europa',
+      '/wedstrijden/historie?competitie=europa',
+      '/wedstrijden/beker-en-europa',
+      '/tegenstanders?competitie=europa',
       '/wedstrijden/zoeken',
     ])
   })
 
-  it('keeps the season of the page in the link to Cijfers, and not in the one to Tegenstanders', () => {
-    expect(hrefs(matchesBarItems({ competition: 'league', current: undefined, season: '2023/24' }))).toEqual([
-      '/wedstrijden/cijfers/2023-24?competitie=eredivisie',
-      '/tegenstanders?competitie=eredivisie',
-      '/wedstrijden/zoeken',
-    ])
+  it('has no link to Spelers, which is an item of the main menu, and none to Cijfers', () => {
+    const links = hrefs(matchesBarItems({ competition: 'all', current: undefined })).join()
+
+    expect(links).not.toContain('spelers')
+    expect(links).not.toContain('cijfers')
   })
 
-  it('keeps "Alle seizoenen" in the link to Cijfers on the page with all seasons, with the choice', () => {
-    expect(hrefs(matchesBarItems({ allSeasons: true, competition: 'league', current: 'figures' }))).toEqual([
-      '/wedstrijden/cijfers/alle?competitie=eredivisie',
-      '/tegenstanders?competitie=eredivisie',
-      '/wedstrijden/zoeken',
-    ])
-  })
+  it.each([
+    ['season', 'Seizoen'],
+    ['results', 'Resultaten'],
+    ['goals', 'Doelpunten'],
+    ['around', 'Rondom'],
+    ['history', 'Historie'],
+    ['cup-europe', 'Beker en Europa'],
+    ['opponents', 'Tegenstanders'],
+    ['search', 'Zoeken'],
+    [undefined, undefined],
+  ] satisfies [MatchesSubpage, string | undefined][])('marks only the sub-page %s', (subpage, label) => {
+    const marked = matchesBarItems({ competition: 'all', current: subpage }).filter(({ current }) => current)
 
-  it('has no link to Spelers, which is an item of the main menu', () => {
-    expect(hrefs(matchesBarItems({ competition: 'all', current: undefined })).join()).not.toContain('spelers')
-  })
-
-  it('marks the sub-page the visitor is on, and none on the page of a season', () => {
-    const current = (subpage: 'figures' | 'opponents' | 'search' | undefined) =>
-      matchesBarItems({ competition: 'all', current: subpage }).map((item) => item.current)
-
-    expect(current('figures')).toEqual([true, false, false])
-    expect(current('opponents')).toEqual([false, true, false])
-    expect(current('search')).toEqual([false, false, true])
-    expect(current(undefined)).toEqual([false, false, false])
+    expect(marked.map((item) => item.label)).toEqual(label === undefined ? [] : [label])
   })
 })
 
 describe('MatchesBar', () => {
-  const render = async (searchParams: Record<string, string | string[] | undefined>) =>
-    renderToStaticMarkup(await MatchesBar({ current: 'opponents', searchParams: Promise.resolve(searchParams) }))
+  const render = async (props: Partial<Parameters<typeof MatchesBar>[0]> = {}) =>
+    renderToStaticMarkup(await MatchesBar({ current: 'opponents', ...props }))
 
-  const links = (html: string) =>
-    [...html.matchAll(/<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map(([, href, label]) => [href, label])
+  const linkTo = (html: string, label: string) =>
+    new RegExp(`<a [^>]*href="([^"]*)"[^>]*>${label}</a>`, 'u').exec(html)?.[1]
+
+  const withQuery = (competitie: string | string[]) => ({ searchParams: Promise.resolve({ competitie }) })
 
   it('draws the links of the bar from the choice in the address', async () => {
-    expect(links(await render({ competitie: 'eredivisie' }))).toEqual([
-      ['/wedstrijden/cijfers?competitie=eredivisie', 'Cijfers'],
-      ['/tegenstanders?competitie=eredivisie', 'Tegenstanders'],
-      ['/wedstrijden/zoeken', 'Zoeken'],
-    ])
+    const html = await render(withQuery('eredivisie'))
+
+    expect(linkTo(html, 'Resultaten')).toBe('/wedstrijden/resultaten?competitie=eredivisie')
+    expect(linkTo(html, 'Tegenstanders')).toBe('/tegenstanders?competitie=eredivisie')
+    expect(linkTo(html, 'Zoeken')).toBe('/wedstrijden/zoeken')
   })
 
-  it('draws the plain addresses without a choice', async () => {
-    expect(links(await render({}))).toEqual([
-      ['/wedstrijden/cijfers', 'Cijfers'],
-      ['/tegenstanders', 'Tegenstanders'],
-      ['/wedstrijden/zoeken', 'Zoeken'],
-    ])
+  it('draws the plain addresses without a choice, also for a page that gives no query', async () => {
+    for (const html of [await render({ searchParams: Promise.resolve({}) }), await render()]) {
+      expect(linkTo(html, 'Resultaten')).toBe('/wedstrijden/resultaten')
+      expect(html).not.toContain('competitie')
+    }
   })
 
-  it('takes the season of the page along to Cijfers, and ignores a season that is not one', async () => {
-    const withSeason = async (seasonSlug: string) =>
-      links(
-        renderToStaticMarkup(await MatchesBar({ current: undefined, searchParams: Promise.resolve({}), seasonSlug })),
-      )
-
-    expect(await withSeason('2023-24')).toEqual([
-      ['/wedstrijden/cijfers/2023-24', 'Cijfers'],
-      ['/tegenstanders', 'Tegenstanders'],
-      ['/wedstrijden/zoeken', 'Zoeken'],
-    ])
-    expect(await withSeason('onzin')).toEqual([
-      ['/wedstrijden/cijfers', 'Cijfers'],
-      ['/tegenstanders', 'Tegenstanders'],
-      ['/wedstrijden/zoeken', 'Zoeken'],
-    ])
+  it('takes the season of the page along, and ignores a season that is not one', async () => {
+    expect(linkTo(await render({ seasonSlug: '2023-24' }), 'Doelpunten')).toBe('/wedstrijden/doelpunten/2023-24')
+    expect(linkTo(await render({ seasonSlug: 'onzin' }), 'Doelpunten')).toBe('/wedstrijden/doelpunten')
   })
 
   it.each([
@@ -99,26 +136,28 @@ describe('MatchesBar', () => {
     ['an empty value', ''],
     ['a different spelling', 'Eredivisie'],
     ['a value that is given twice', ['eredivisie', 'eredivisie']],
-  ])('does not repeat %s: the page is "niet gevonden", so the link goes to the default', async (_name, value) => {
-    expect(links(await render({ competitie: value }))).toEqual([
-      ['/wedstrijden/cijfers', 'Cijfers'],
-      ['/tegenstanders', 'Tegenstanders'],
-      ['/wedstrijden/zoeken', 'Zoeken'],
-    ])
+  ])('does not repeat %s: the page is "niet gevonden", so the links go to the default', async (_name, value) => {
+    expect(await render(withQuery(value))).not.toContain('competitie')
   })
 
-  it('keeps "Alle seizoenen" in Cijfers when the page is /wedstrijden/cijfers/alle, and not on another page', async () => {
-    const bar = async (current: 'figures' | undefined, seasonSlug: string) =>
-      renderToStaticMarkup(await MatchesBar({ current, searchParams: Promise.resolve({}), seasonSlug }))
+  it('keeps "Alle seizoenen" for the address `alle`, and for Historie and Beker en Europa', async () => {
+    for (const props of [
+      { current: 'results', seasonSlug: 'alle' },
+      { current: 'history' },
+      { current: 'cup-europe' },
+    ] as const) {
+      const html = await render(props)
 
-    expect(await bar('figures', 'alle')).toContain('href="/wedstrijden/cijfers/alle"')
-    expect(await bar(undefined, 'alle')).toContain('href="/wedstrijden/cijfers"')
+      expect(linkTo(html, 'Resultaten'), props.current).toBe('/wedstrijden/resultaten/alle')
+      expect(linkTo(html, 'Seizoen'), props.current).toBe('/wedstrijden/seizoen')
+    }
   })
 
-  it('marks the current sub-page with aria-current="page" in the bar of the menu', async () => {
-    const html = await render({})
+  it('is one list of eight links, with the current sub-page marked with aria-current="page"', async () => {
+    const html = await render()
 
     expect(html).toContain('class="hf-navigation-bar"')
+    expect(html.match(/<a /g)).toHaveLength(8)
     expect(html).toMatch(/aria-current="page"[^>]*href="\/tegenstanders"/)
     expect(html.match(/aria-current/g)).toHaveLength(1)
   })

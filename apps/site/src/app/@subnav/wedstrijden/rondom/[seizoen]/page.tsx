@@ -6,8 +6,8 @@ import { MatchesBar } from '#src/matchesBar'
 export const dynamic = 'force-dynamic'
 
 /**
- * The bar of Rondom of a season such as /wedstrijden/rondom/2025-26: no current
- * sub-page, and Cijfers of the same season.
+ * The bar of Rondom of a season such as /wedstrijden/rondom/2025-26, with Rondom as the
+ * current sub-page.
  */
 export default async function SeasonAroundSubnav({
   params,
@@ -16,5 +16,5 @@ export default async function SeasonAroundSubnav({
   params: Promise<{ seizoen: string }>
   searchParams: Promise<SearchParams>
 }) {
-  return MatchesBar({ current: undefined, searchParams, seasonSlug: (await params).seizoen })
+  return MatchesBar({ current: 'around', searchParams, seasonSlug: (await params).seizoen })
 }

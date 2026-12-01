@@ -8,7 +8,17 @@ const slug = earlierSeasonSlug()
 // the current season. A visitor in an earlier season must stay in it when a link takes them to
 // another of these pages, so a link to a base address (or to the page of another season) is a
 // link that drops the season. Tegenstanders counts all seasons, so it is not one of them.
-const seasonPages = ['/wedstrijden', '/wedstrijden/cijfers', '/spelers', '/spelers/cijfers']
+const seasonPages = [
+  '/wedstrijden',
+  '/wedstrijden/seizoen',
+  '/wedstrijden/resultaten',
+  '/wedstrijden/doelpunten',
+  '/wedstrijden/rondom',
+  '/spelers',
+  '/spelers/cijfers',
+]
+// The theme pages that count every season, so they have none to keep.
+const allSeasonsPages = ['/wedstrijden/historie', '/wedstrijden/beker-en-europa']
 const pathsInSeason = seasonPages.map((base) => `${base}/${slug}`)
 
 test.describe('the links between the pages of a season', () => {
@@ -23,11 +33,14 @@ test.describe('the links between the pages of a season', () => {
         .filter((href): href is string => href !== null && href.startsWith('/'))
         .map((href) => new URL(href, 'http://example.test').pathname)
         .filter((target) => seasonPages.some((base) => target === base || target.startsWith(`${base}/`)))
-        // The addresses of the picker, the search for a match and Tegenstanders start with the
-        // same words, but are not pages of a season.
+        // The addresses of the picker, the search for a match, the pages of all seasons and
+        // Tegenstanders start with the same words, but are not pages of a season.
         .filter(
           (target) =>
-            !target.endsWith('/kies') && target !== '/wedstrijden/zoeken' && !target.startsWith('/tegenstanders'),
+            !target.endsWith('/kies') &&
+            target !== '/wedstrijden/zoeken' &&
+            !allSeasonsPages.includes(target) &&
+            !target.startsWith('/tegenstanders'),
         )
         // The page of a player is `/spelers/<name>`: a name, not a season (#1087).
         .filter((target) => !/^\/spelers\/(?!\d{4}-\d{2}$|cijfers(?:\/|$))/u.test(target))
@@ -39,7 +52,7 @@ test.describe('the links between the pages of a season', () => {
     })
   }
 
-  test('takes a click on Wedstrijden in the menu and on Cijfers in its bar to the pages of the same season', async ({
+  test('takes a click on Wedstrijden in the menu and on Resultaten in its bar to the pages of the same season', async ({
     page,
   }) => {
     const menu = page.getByRole('navigation', { name: 'Hoofdmenu' })
@@ -49,8 +62,8 @@ test.describe('the links between the pages of a season', () => {
     await expect(page).toHaveURL(new RegExp(`/wedstrijden/${slug}$`))
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wedstrijden')
 
-    await menu.getByRole('link', { exact: true, name: 'Cijfers' }).click()
-    await expect(page).toHaveURL(new RegExp(`/wedstrijden/cijfers/${slug}$`))
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cijfers')
+    await menu.getByRole('link', { exact: true, name: 'Resultaten' }).click()
+    await expect(page).toHaveURL(new RegExp(`/wedstrijden/resultaten/${slug}$`))
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Resultaten')
   })
 })

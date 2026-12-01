@@ -1,13 +1,13 @@
 import type { Competition } from '@fansite/db/schema'
 
-/** The name and the anchor of the card with how often each score was played, on Cijfers. */
+/** The name and the anchor of the card with how often each score was played, on Resultaten. */
 export const scoreCountsCard = { id: 'uitslagen-geteld', name: 'Uitslagen geteld' } as const
 
 /**
  * The links in the bar under the header of /wedstrijden: each goes to the heading of a card, in
  * the order the cards have on a narrow screen. The ids are those of the headings in
- * app/wedstrijden/matches-page.tsx (a test checks it). The cards with figures have their own
- * bar, on /wedstrijden/cijfers (see statisticsShortcuts.ts).
+ * app/wedstrijden/matches-page.tsx (a test checks it). The cards with figures are on the theme
+ * pages, which have no such bar.
  */
 export const matchShortcuts = [
   { href: '#programma', label: 'Programma' },
@@ -23,8 +23,7 @@ export const standingsCardOf = (current: boolean) =>
   current ? ({ id: 'stand', name: 'Stand' } as const) : ({ id: 'eindstand', name: 'Eindstand' } as const)
 
 /**
- * The name and the anchor of the card with the results per head coach, on Cijfers and on
- * Historie.
+ * The name and the anchor of the card with the results per head coach, on Historie.
  */
 export const coachResultsCard = { id: 'resultaten-per-hoofdtrainer', name: 'Resultaten per hoofdtrainer' } as const
 
@@ -32,24 +31,29 @@ export const coachResultsCard = { id: 'resultaten-per-hoofdtrainer', name: 'Resu
 export const placePerRoundCard = { id: 'verloop-op-de-ranglijst', name: 'Verloop op de ranglijst' } as const
 
 /**
- * The name and the anchor of the card with every season with our place, on Cijfers, and of the
- * chart of our place on Historie.
+ * The name and the anchor of the card with our place in every season, a chart on Historie.
  */
 export const seasonBySeasonCard = { id: 'seizoen-voor-seizoen', name: 'Seizoen voor seizoen' } as const
 
 /** The name and the anchor of the card with every season in a table, on Historie. */
 export const seasonsCard = { id: 'de-seizoenen', name: 'De seizoenen' } as const
 
-/** The name and the anchor of the card with our results per kind of competition, on Cijfers. */
+/**
+ * The name and the anchor of the card with our results per kind of competition, on Beker en
+ * Europa.
+ */
 export const competitionTallyCard = { id: 'per-competitie', name: 'Per competitie' } as const
 
-/** The name and the anchor of the card with our European matches per country, on Cijfers. */
+/**
+ * The name and the anchor of the card with our European matches per country, on Beker en
+ * Europa.
+ */
 export const europeByCountryCard = { id: 'europa-per-land', name: 'Europa per land' } as const
 
-/** The name and the anchor of the card with our results per referee, on Cijfers. */
+/** The name and the anchor of the card with our results per referee, on Rondom. */
 export const refereesCard = { id: 'scheidsrechters', name: 'Scheidsrechters' } as const
 
-/** The name and the anchor of the card with our penalties for and against, on Cijfers. */
+/** The name and the anchor of the card with our penalties for and against, on Doelpunten. */
 export const penaltiesCard = { id: 'strafschoppen', name: 'Strafschoppen' } as const
 
 type Shortcut = { href: string; label: string }

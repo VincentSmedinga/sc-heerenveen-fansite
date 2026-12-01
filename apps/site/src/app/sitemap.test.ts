@@ -114,10 +114,7 @@ const notInSitemap: string[] = [
   '/redactie/[slug]',
   // One page for every club we played: the sitemap lists them from the database.
   '/tegenstanders/[club]',
-  // The statistics of a season that is over: only the current season, /wedstrijden/cijfers, is
-  // listed.
-  '/wedstrijden/cijfers/[seizoen]',
-  // The same for Seizoen: only the current season, /wedstrijden/seizoen, is listed.
+  // Seizoen of a season that is over: only the current season, /wedstrijden/seizoen, is listed.
   '/wedstrijden/seizoen/[seizoen]',
   // The same for Resultaten: only the current season, /wedstrijden/resultaten, is listed.
   '/wedstrijden/resultaten/[seizoen]',

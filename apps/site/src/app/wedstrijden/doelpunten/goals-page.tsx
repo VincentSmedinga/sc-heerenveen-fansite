@@ -33,9 +33,9 @@ export const goalsMetadata = (season: string): Promise<Metadata> =>
  * theme page (see ThemePage): the choices are the season and the competition, the key figures
  * count the goals, the wide column has Doelpunten per kwartier and the side column De nul
  * gehouden and Strafschoppen. The figures and the cards count all the matches, or those of one
- * choice of competition; a choice without a match in the season counts them all, as on
- * Cijfers. The list of De nul gehouden grows with `?nul=`, on this address. A season that is
- * over has its cards put the season on the image.
+ * choice of competition; a choice without a match in the season counts them all. The list of De
+ * nul gehouden grows with `?nul=`, on this address. A season that is over has its cards put the
+ * season on the image.
  *
  * A season without a played match has a sentence in place of the figures and the cards. A
  * season that we have no matches of and a value of `?competitie=` that is not known, or given

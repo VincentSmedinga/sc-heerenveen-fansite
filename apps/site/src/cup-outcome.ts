@@ -45,6 +45,20 @@ export function cupOutcomeOf(matches: readonly CupMatch[]): CupOutcome | undefin
 }
 
 /**
+ * How often sc Heerenveen won the KNVB Beker, as far as we know: the finals we know that we
+ * played and won. A final whose round has no name, such as `Wedstrijd 6` of the old matches,
+ * counts for nothing.
+ */
+export const cupFinalsWonOf = (matches: readonly CupMatch[]) =>
+  matches.filter(
+    (match) =>
+      match.competition === 'KNVB Beker' &&
+      match.round === 'Finale' &&
+      match.status === 'played' &&
+      wonBy(match) === true,
+  ).length
+
+/**
  * Whether sc Heerenveen won a played match: on the goals, and when those are level, on the
  * shoot-out. Undefined when the result is missing, or level without a shoot-out.
  */

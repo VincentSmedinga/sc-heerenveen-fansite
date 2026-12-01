@@ -23,22 +23,19 @@ const legend = tableLegend(figureColumns)
 const playOffsFootnote = 'Wedstrijden tegen Nederlandse clubs om een plek in Europa of in de Eredivisie.'
 
 /**
- * The card "Per competitie" of Cijfers for all seasons: a row for each kind of competition we
- * have a played match of (see `competitionTalliesOf`), with the matches, won, drawn and lost
- * and the goals for and against, the same columns as Seizoen voor seizoen. Where the card is
- * narrow, as on a phone, won, drawn and lost wait behind the button Toon meer. A row is a
- * link to the search of matches with that competition chosen. The card counts every
- * competition whatever the choice of the page, so it does not say so. A footnote at Play-offs
- * says what these play-offs are for: a place in Europe or in the Eredivisie. Every European
- * cup has a row of its own, and there is no row Europa (#1354). Without a match there is no
- * card.
+ * The card "Per competitie" of the theme page Beker en Europa: a row for each kind of
+ * competition we have a played match of (see `competitionTalliesOf`), with the matches, won,
+ * drawn and lost and the goals for and against, the same columns as De seizoenen. Where the
+ * card is narrow, as on a phone, won, drawn and lost wait behind the button Toon meer. A row is
+ * a link to the search of matches with that competition chosen. The card counts every
+ * competition, so it does not say so. A footnote at Play-offs says what these play-offs are
+ * for: a place in Europe or in the Eredivisie. Every European cup has a row of its own, and
+ * there is no row Europa (#1354). Without a match there is no card.
  */
 export function CompetitionTallyCard({
-  level = 2,
   matchLink,
   tallies,
 }: {
-  level?: 2 | 3
   /** The link to the matches of a competition, with their number, as the search shows them. */
   matchLink?: (value: CompetitionValue) => MatchLink | undefined
   tallies: readonly CompetitionTally[]
@@ -48,8 +45,8 @@ export function CompetitionTallyCard({
   }
 
   return (
-    <Card aria-labelledby={competitionTallyCard.id} surface="soft">
-      <Heading anchor id={competitionTallyCard.id} level={level}>
+    <Card aria-labelledby={competitionTallyCard.id}>
+      <Heading anchor id={competitionTallyCard.id} level={2}>
         {competitionTallyCard.name}
       </Heading>
       <DataTable.More about={`kolommen van ${competitionTallyCard.name}`}>

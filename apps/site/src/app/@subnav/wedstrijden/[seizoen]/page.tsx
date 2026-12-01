@@ -6,9 +6,9 @@ import { MatchesBar } from '#src/matchesBar'
 export const dynamic = 'force-dynamic'
 
 /**
- * The bar of the page of a season, such as /wedstrijden/2025-26: Cijfers of the same season and
- * Tegenstanders, both with the same choice. Tegenstanders counts every season, so the season of
- * the page is not in its link.
+ * The bar of the page of a season, such as /wedstrijden/2025-26: the theme pages that take a
+ * season go to the same season, with the same choice. Tegenstanders counts every season, so the
+ * season of the page is not in its link.
  */
 export default async function SeasonMatchesSubnav({
   params,

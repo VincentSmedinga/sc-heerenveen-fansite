@@ -14,7 +14,7 @@ import { ClubPlacesCard, ClubSummaryCard } from './OpponentViews'
 import { PlayerSeasonsCard } from './PlayerSeasonsCard'
 import { RefereesCard } from './RefereesCard'
 import { AllPlayersCard } from './ReportFiguresCards'
-import { SeasonBySeasonCard } from './SeasonBySeasonCard'
+import { SeasonsCard } from './SeasonBySeasonCard'
 import { reportPlayer } from './test-report-figures'
 
 // The tables with matches played, won, drawn and lost and one more column of figures show won,
@@ -157,9 +157,9 @@ describe('the columns of the other tables that hide some (#1782)', () => {
     [...container.querySelectorAll('thead th.hf-more-column')].map((header) => header.textContent?.trim())
   const button = (name: string) => screen.getByRole('button', { name: `Toon meer, kolommen van ${name}` })
 
-  it('are won, drawn and lost in Seizoen voor seizoen', () => {
+  it('are won, drawn and lost in De seizoenen', () => {
     const { container } = render(
-      <SeasonBySeasonCard
+      <SeasonsCard
         choice="all"
         competitions={['Eredivisie']}
         current="2026/27"
@@ -171,7 +171,7 @@ describe('the columns of the other tables that hide some (#1782)', () => {
     )
 
     expect(hidden(container)).toEqual(['winst', 'gelijk', 'verlies'])
-    expect(button('Seizoen voor seizoen')).toBeTruthy()
+    expect(button('De seizoenen')).toBeTruthy()
   })
 
   it('is the competition in the table of the crowds, only with all competitions', () => {

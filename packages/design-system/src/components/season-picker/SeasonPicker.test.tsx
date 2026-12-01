@@ -83,7 +83,7 @@ describe('SeasonPicker', () => {
   it('sends the fields it is given along with the season, as hidden fields', () => {
     render(
       <SeasonPicker
-        action="/wedstrijden/cijfers/kies"
+        action="/wedstrijden/resultaten/kies"
         fields={{ competitie: 'eredivisie' }}
         options={options}
         value="2026-27"

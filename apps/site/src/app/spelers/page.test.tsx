@@ -125,7 +125,7 @@ describe('the page /spelers', () => {
 
     expect(sidebar).toContain('<a href="/spelers/cijfers#doelpuntenmakers">Alle doelpuntenmakers</a>')
     expect(sidebar).toContain(
-      '<a href="/wedstrijden/cijfers#de-nul-gehouden">Alle wedstrijden waarin we de nul hielden</a>',
+      '<a href="/wedstrijden/doelpunten#de-nul-gehouden">Alle wedstrijden waarin we de nul hielden</a>',
     )
     expect(sidebar.indexOf('kort-topscorers')).toBeLessThan(sidebar.indexOf('kort-de-nul-gehouden'))
     expect(sidebar).not.toContain('kort-assists')

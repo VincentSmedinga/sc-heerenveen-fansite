@@ -189,7 +189,7 @@ const attendanceLabelEvery = 5
 /**
  * The visitors at our home matches against a club, for the card "Toeschouwers tegen <club>":
  * the played matches at home that the choice counts, the oldest first, so the chart reads from
- * the first season to the last, counted by `attendanceOf` as the card of Cijfers counts them.
+ * the first season to the last, counted by `attendanceOf` as the card of Rondom counts them.
  * A match that is still to come has no place: only a played match has an audience. `labels`
  * name the first season and then every fifth by the year it began, at the middle of its
  * matches; on a narrow chart `BarChart` shows fewer of them, always with the first.

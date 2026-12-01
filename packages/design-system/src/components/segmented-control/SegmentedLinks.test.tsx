@@ -5,8 +5,8 @@ import { measureOptions } from './measure-options'
 import { SegmentedLinks } from './SegmentedLinks'
 
 const options = [
-  { href: '/wedstrijden/cijfers', label: 'Alle wedstrijden', value: 'all' },
-  { href: '/wedstrijden/cijfers?competitie=eredivisie', label: 'Eredivisie', value: 'league' },
+  { href: '/wedstrijden/resultaten', label: 'Alle wedstrijden', value: 'all' },
+  { href: '/wedstrijden/resultaten?competitie=eredivisie', label: 'Eredivisie', value: 'league' },
 ] as const
 
 measureOptions()
@@ -17,8 +17,8 @@ describe('SegmentedLinks', () => {
 
     expect(screen.getByRole('group', { name: 'Welke wedstrijden' }).className).toBe('hf-segmented-control')
     expect(screen.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['Alle wedstrijden', '/wedstrijden/cijfers'],
-      ['Eredivisie', '/wedstrijden/cijfers?competitie=eredivisie'],
+      ['Alle wedstrijden', '/wedstrijden/resultaten'],
+      ['Eredivisie', '/wedstrijden/resultaten?competitie=eredivisie'],
     ])
   })
 

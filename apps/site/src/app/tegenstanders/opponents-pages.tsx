@@ -172,8 +172,8 @@ export async function clubListMetadata(): Promise<Metadata> {
 /**
  * The page Tegenstanders: every club sc Heerenveen played, A to Z, with our record against
  * each, for the matches of every season we have. It counts all the matches, the Eredivisie and
- * the KNVB Beker, or the Eredivisie alone with `?competitie=eredivisie`, as Cijfers does,
- * and the switch is the one of Cijfers. A club we only met in the cup is not in the list
+ * the KNVB Beker, or the Eredivisie alone with `?competitie=eredivisie`, as Resultaten does,
+ * and the switch is the one of Resultaten. A club we only met in the cup is not in the list
  * with the choice Eredivisie. The switch is only there when a cup tie was played. A value of
  * the choice that is not known is the page "niet gevonden". The list is the main column, on the
  * white surface. The sidebar has the cards Het makkelijkst and Het moeilijkst (`RankingCard`),

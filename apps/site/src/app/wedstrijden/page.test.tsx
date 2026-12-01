@@ -170,7 +170,7 @@ describe('the page /wedstrijden', () => {
         '</h2>',
         '<table',
         'hf-bar-legend',
-        'href="/wedstrijden/cijfers"',
+        'href="/wedstrijden/seizoen"',
       ])
     })
 
@@ -223,7 +223,7 @@ describe('the page /wedstrijden', () => {
     expect(side).not.toContain('id="programma"')
   })
 
-  it('has none of the cards with figures: they are on the page Cijfers', async () => {
+  it('has none of the cards with figures: they are on the page Seizoen', async () => {
     const html = await render()
 
     for (const id of [
@@ -244,19 +244,19 @@ describe('the page /wedstrijden', () => {
     }
   })
 
-  it('has under the table a link to our place in the league and under the results one to the course of the season, on the page Cijfers', async () => {
+  it('has under the table a link to our place in the league and under the results one to the course of the season, on the page Seizoen', async () => {
     const html = await render()
 
-    expect(section(html, 'stand')).toContain('<a href="/wedstrijden/cijfers">Onze plek in de competitie</a>')
+    expect(section(html, 'stand')).toContain('<a href="/wedstrijden/seizoen">Onze plek in de competitie</a>')
     expect(section(html, 'uitslagen')).toContain(
-      '<a href="/wedstrijden/cijfers#verloop-van-het-seizoen">Het verloop van het seizoen</a>',
+      '<a href="/wedstrijden/seizoen#verloop-van-het-seizoen">Het verloop van het seizoen</a>',
     )
   })
 
   it('has no link to the cards with figures under a table or results that are not there yet', async () => {
     vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: [], standings: [] })
 
-    expect(await render()).not.toContain('/wedstrijden/cijfers')
+    expect(await render()).not.toContain('/wedstrijden/seizoen')
   })
 
   it('has no order or style attribute but the length of a bar and the place of a label or a bar of a chart, so the order on a phone is the order in the source', async () => {
@@ -1192,7 +1192,7 @@ describe('the switch of the card Stand, between the whole season and the latest 
       ['3', 'Testdorp FC'],
     ])
     expect(card).toContain('class="hf-highlight hf-standings-table-own"')
-    expect(card).toContain('<a href="/wedstrijden/cijfers">')
+    expect(card).toContain('<a href="/wedstrijden/seizoen">')
   })
 
   it('shows the whole season for a value that is not known, an empty one and one given twice', async () => {

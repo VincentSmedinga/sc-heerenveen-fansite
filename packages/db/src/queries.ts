@@ -306,8 +306,8 @@ export async function listAllMatchDays(db: Database) {
 
 /**
  * Every match of every season in the form of `listSeasonMatches`, each with its `season`, in
- * the order of season, day, kick-off and `id`. The page Wedstrijden · Cijfers counts them for
- * "Alle seizoenen". It is three queries for all of them, as for one season, so it costs a
+ * the order of season, day, kick-off and `id`. The theme pages of Wedstrijden count them for
+ * all seasons. It is three queries for all of them, as for one season, so it costs a
  * little more than the page of a season and nothing per season. Each match also has
  * `opponentCountry`, the country of the club of the opponent as the club has it now (#1264), or
  * null for a club without one, for the card Europa per land.
@@ -978,9 +978,10 @@ export async function listReportSeasons(db: Database) {
 
 /**
  * The formation of ours in each played match of a season, such as `2026/27`, that has a
- * finished report (`klaar`) with one, for the card Formaties of Cijfers (#1216): the formation,
- * the competition and the score, with the shoot-out when there was one, so the card can count
- * how the matches ended. A match without a finished report or without a formation has no row.
+ * finished report (`klaar`) with one, for the card Formaties of the theme page Rondom (#1216):
+ * the formation, the competition and the score, with the shoot-out when there was one, so the
+ * card can count how the matches ended. A match without a finished report or without a
+ * formation has no row.
  */
 export function listSeasonFormations(db: Database, season: string) {
   return db

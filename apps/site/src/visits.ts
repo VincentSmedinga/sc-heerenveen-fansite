@@ -44,18 +44,18 @@ const articlePath = /^\/redactie\/([^/]+)$/u
 const clubPath = /^\/tegenstanders\/([^/]+)$/u
 
 const seasonPath =
-  /^(\/wedstrijden\/(?:cijfers|seizoen|resultaten|doelpunten|rondom)|\/wedstrijden|\/spelers\/cijfers|\/spelers)\/([^/]+)$/u
+  /^(\/wedstrijden\/(?:seizoen|resultaten|doelpunten|rondom)|\/wedstrijden|\/spelers\/cijfers|\/spelers)\/([^/]+)$/u
 
 const matchPath = /^(\/wedstrijden)\/([^/]+)\/\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/u
 
 /**
  * The path a visit is counted under. The page of a season, such as `/wedstrijden/2025-26`,
- * `/wedstrijden/cijfers/2025-26`, `/spelers/2025-26` or `/spelers/cijfers/2025-26`, counts as
- * a visit to `/wedstrijden`, `/wedstrijden/cijfers`, `/spelers` or `/spelers/cijfers`: it is
- * the same page for another season, and a count per season would be a row for every address
- * that has the shape of one. The same holds for the theme pages of Wedstrijden:
- * `/wedstrijden/seizoen/2025-26`, `/wedstrijden/resultaten/2025-26`,
- * `/wedstrijden/doelpunten/2025-26` and `/wedstrijden/rondom/2025-26` count under their theme.
+ * `/spelers/2025-26` or `/spelers/cijfers/2025-26`, counts as a visit to `/wedstrijden`,
+ * `/spelers` or `/spelers/cijfers`: it is the same page for another season, and a count per
+ * season would be a row for every address that has the shape of one. The same holds for the
+ * theme pages of Wedstrijden: `/wedstrijden/seizoen/2025-26`,
+ * `/wedstrijden/resultaten/2025-26`, `/wedstrijden/doelpunten/2025-26` and
+ * `/wedstrijden/rondom/2025-26` count under their theme.
  * The page of a match, `/wedstrijden/2025-26/2025-11-01-fc-twente`, counts as a visit to
  * `/wedstrijden` for the same reason.
  */

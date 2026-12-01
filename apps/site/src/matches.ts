@@ -418,17 +418,17 @@ async function loadFinalPlaces(): Promise<FinalPlace[]> {
 }
 
 /**
- * Our place in the table of every season we have one, for the card "Seizoen voor seizoen" of
- * Cijfers (see `finalPlacesOf`). It does not depend on the season of the page. It is kept
+ * Our place in the table of every season we have one, for the cards of the theme page Historie
+ * (see `finalPlacesOf`). It does not depend on the season of the page. It is kept
  * for five minutes, like the data of the current season, which is in it.
  */
 export const getFinalPlaces = cacheFor(currentSeasonPeriod, loadFinalPlaces)
 
 /**
- * Every match of every season with its goals, for the page Wedstrijden · Cijfers with all
- * seasons: about 1,400 matches, in three queries. It is kept for five minutes, like the data of
- * the current season, which is in it. The page gives each card these matches, so the cards that
- * count one season count all of them.
+ * Every match of every season with its goals, for the theme pages that count all seasons: about
+ * 1,400 matches, in three queries. It is kept for five minutes, like the data of the current
+ * season, which is in it. The page gives each card these matches, so the cards that count one
+ * season count all of them.
  */
 export const getAllMatches = cacheFor(currentSeasonPeriod, () => listAllMatches(getDatabase().db))
 
@@ -643,9 +643,9 @@ export function countScores(results: readonly Scored[]): ScoreCount[] {
 }
 
 /**
- * The seasons the matches and statistics pages can show, the newest first: the seasons that
- * have matches, up to and including the current one. The current season is always in it, also
- * before its first match is in the database, because the page of that season is the base
+ * The seasons the matches pages and the theme pages can show, the newest first: the seasons
+ * that have matches, up to and including the current one. The current season is always in it,
+ * also before its first match is in the database, because the page of that season is the base
  * address of the page itself. A season after the current one is left out, because it has no
  * page.
  */
@@ -752,7 +752,7 @@ export function streaksOf(matches: PublicMatch[], choice: CompetitionChoice = 'l
 }
 
 /**
- * The quarters of an hour of a match, as the cards of the statistics page and their tables
+ * The quarters of an hour of a match, as the cards of the theme pages and their tables
  * write them. The dash is an en dash.
  */
 export const quarterLabels = ['1–15', '16–30', '31–45', '46–60', '61–75', '76–90'] as const

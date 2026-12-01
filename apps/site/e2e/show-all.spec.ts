@@ -1,11 +1,11 @@
 import { expect, type Page, test } from '@playwright/test'
 
 // The button "Toon alle" (#1690) hides rows with CSS where script is on, which the unit tests
-// cannot see. The card "Seizoen voor seizoen" has more than five seasons in the made-up data.
+// cannot see. The card "De seizoenen" has more than five seasons in the made-up data.
 
-const path = '/wedstrijden/cijfers/alle'
+const path = '/wedstrijden/historie'
 
-const card = (page: Page) => page.getByRole('region', { name: 'Seizoen voor seizoen' })
+const card = (page: Page) => page.getByRole('region', { name: 'De seizoenen' })
 const button = (page: Page) => card(page).locator('.hf-show-all-button')
 
 /** How many rows of the table there are, and how many of them show. */

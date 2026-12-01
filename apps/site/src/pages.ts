@@ -24,16 +24,6 @@ export const pages = [
   },
   {
     description:
-      'De cijfers over sc Heerenveen 1 dit seizoen, zoals de plek in de competitie, de reeksen en de doelpuntenmakers, met de bron erbij: de Nederlandse Wikipedia.',
-    path: '/wedstrijden/cijfers',
-  },
-  {
-    description:
-      'De cijfers van sc Heerenveen 1 sinds 1990/91, zoals de plek door de jaren en de records, met de bronnen erbij: Wikipedia en het archief van de Fansite.',
-    path: '/wedstrijden/cijfers/alle',
-  },
-  {
-    description:
       'Het verloop van dit seizoen van sc Heerenveen 1: de plek, de punten, de reeksen en hoe de wedstrijden verliepen. Bron: de Nederlandse Wikipedia.',
     path: '/wedstrijden/seizoen',
   },
@@ -41,6 +31,11 @@ export const pages = [
     description:
       'Elk seizoen van sc Heerenveen 1 sinds 1990/91 naast elkaar, met de hoofdtrainers. Bron: Wikipedia en het archief van de Fansite.',
     path: '/wedstrijden/historie',
+  },
+  {
+    description:
+      'Hoe sc Heerenveen 1 het sinds 1990/91 deed per competitie en per land in Europa. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/wedstrijden/beker-en-europa',
   },
   {
     description:

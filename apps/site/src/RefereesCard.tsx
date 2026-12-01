@@ -18,10 +18,10 @@ const columns = ['Scheidsrechter', ...figureColumns] as const
 const legend = tableLegend(figureColumns)
 
 /**
- * The card "Scheidsrechters" of Cijfers: a table with a row for each referee, the one with the
- * most points per match first, with the matches and how many sc Heerenveen won, drew and lost
- * under him, in the same columns as Seizoen voor seizoen, plus the points per match (P). The
- * name is text: a referee has no page of his own (a link to his matches comes with #1227).
+ * The card "Scheidsrechters" of the theme page Rondom: a table with a row for each referee, the
+ * one with the most points per match first, with the matches and how many sc Heerenveen won,
+ * drew and lost under him, in the same columns as De seizoenen, plus the points per match (P).
+ * The name is text: a referee has no page of his own (a link to his matches comes with #1227).
  * One line under the table says, for all seasons (`top`), that the table is the top of the
  * `referees` with enough matches, and of how many played matches we don't know the referee.
  * Without a referee with enough matches a sentence says so instead of the table. Without a
@@ -41,7 +41,7 @@ export function RefereesCard({
   played: number
   referees: number
   rows: readonly RefereeRow[]
-  /** White on the theme page Rondom, soft on Cijfers. */
+  /** White on the theme page Rondom, where it stands in a column of its own. */
   surface?: 'default' | 'soft'
   top?: boolean
 }) {

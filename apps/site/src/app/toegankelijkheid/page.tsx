@@ -14,7 +14,7 @@ export const generateMetadata = (): Metadata => pageMetadata('/toegankelijkheid'
 
 // The day the statement was drawn up or last updated, as YYYY-MM-DD. Change it here whenever
 // the text changes.
-const statementDate = '2026-11-30'
+const statementDate = '2026-12-01'
 
 // A short statement that promises only what has been checked. When what we check or find
 // changes, this text changes with it, in the same pull request.
@@ -37,8 +37,8 @@ export default function AccessibilityPage() {
           We vinden toegankelijkheid belangrijk. Alles wat we toevoegen, maken we vanaf het begin toegankelijk. Een
           programma controleert elke pagina, in licht en donker. We lopen een checklist langs. Lopende tekst haalt een
           contrast van 7:1, je ziet altijd waar de focus staat en knoppen zijn minstens 44 pixels hoog. De pagina's
-          lopen door zonder zijwaarts scrollen, ook op 320 pixels breed. Met tekst op 200% schuiven Cijfers en
-          clubpagina's nog zijwaarts. Soms lopen dan jaren door elkaar.
+          lopen door zonder zijwaarts scrollen, ook op 320 pixels breed. Met tekst op 200% schuiven de pagina's Rondom,
+          Historie en “Beker en Europa” nog zijwaarts, net als de clubpagina's. Soms lopen dan jaren door elkaar.
         </Text>
         <Heading anchor id="contact" level={2}>
           Hoe je ons bereikt
