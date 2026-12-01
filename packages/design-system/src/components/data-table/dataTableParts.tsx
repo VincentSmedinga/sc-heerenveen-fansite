@@ -161,7 +161,9 @@ export const TableRows = ({
               )}
             </th>
             {columns.slice(1).map((column) => (
-              <td key={column.name} />
+              // An empty cell of a column behind the button goes with it: one that stays would
+              // add the room of a column to the table that the button was meant to narrow.
+              <td className={moreColumnClass(column.more)} key={column.name} />
             ))}
           </tr>
         ) : (
