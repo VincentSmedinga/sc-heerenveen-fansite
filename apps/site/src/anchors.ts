@@ -128,9 +128,15 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'toeschouwers',
     'scheidsrechters',
   ],
+  // The theme page Doelpunten (#1815), of a season and of all seasons: the same three cards.
+  '/wedstrijden/doelpunten': ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen'],
+  '/wedstrijden/doelpunten/alle': ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen'],
   // The theme page Resultaten (#1814), of a season and of all seasons: the same three cards.
   '/wedstrijden/resultaten': ['uitslagen-geteld', 'thuis-en-uit', 'records'],
   '/wedstrijden/resultaten/alle': ['uitslagen-geteld', 'thuis-en-uit', 'records'],
+  // The theme page Rondom (#1815). Of all seasons it has no Formaties.
+  '/wedstrijden/rondom': ['toeschouwers', 'scheidsrechters', 'formaties'],
+  '/wedstrijden/rondom/alle': ['toeschouwers', 'scheidsrechters'],
 }
 
 // Every id on the page, with the elements that carry it.

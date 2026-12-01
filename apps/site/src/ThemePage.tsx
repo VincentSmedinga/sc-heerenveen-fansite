@@ -35,8 +35,8 @@ type ThemePageProps = (
       /** The first column, the wide one with `side`. */
       main: ThemeColumn
       notice?: never
-      /** The second column. */
-      side: ThemeColumn
+      /** The second column. Without a card for it, the page has none. */
+      side?: ThemeColumn | undefined
     }
   | {
       columns?: never
@@ -169,7 +169,7 @@ export function ThemePage({ choices, theme, ...content }: ThemePageProps) {
     ...(figures.length === 0 ? [] : ['figures']),
     ...(content.full === undefined ? [] : ['full']),
   ]
-  const columns = content.main === undefined ? [] : ['main', 'side']
+  const columns = content.main === undefined ? [] : ['main', ...(content.side === undefined ? [] : ['side'])]
   const credit = content.credit === undefined ? [] : ['credit']
   const toolbar = choices === undefined ? [] : ['toolbar']
   const areas = {
@@ -177,7 +177,8 @@ export function ThemePage({ choices, theme, ...content }: ThemePageProps) {
     wide: [
       choices === undefined ? 'head head' : 'head toolbar',
       ...rows.map((row) => `${row} ${row}`),
-      ...(columns.length === 0 ? [] : [columns.join(' ')]),
+      // A page without a second column leaves its place empty.
+      ...(columns.length === 0 ? [] : [columns.length === 1 ? 'main .' : columns.join(' ')]),
       ...credit.map((row) => `${row} ${row}`),
     ],
   }
@@ -196,14 +197,14 @@ export function ThemePage({ choices, theme, ...content }: ThemePageProps) {
       )}
       {content.full === undefined ? null : <Page.Cell area="full">{content.full}</Page.Cell>}
       {content.main === undefined ? null : (
-        <>
-          <Page.Section area="main" aria-label={content.main.label}>
-            {content.main.cards}
-          </Page.Section>
-          <Page.Section area="side" aria-label={content.side.label}>
-            {content.side.cards}
-          </Page.Section>
-        </>
+        <Page.Section area="main" aria-label={content.main.label}>
+          {content.main.cards}
+        </Page.Section>
+      )}
+      {content.side === undefined ? null : (
+        <Page.Section area="side" aria-label={content.side.label}>
+          {content.side.cards}
+        </Page.Section>
       )}
       {content.credit === undefined ? null : <Page.Cell area="credit">{content.credit}</Page.Cell>}
     </Page.Main>

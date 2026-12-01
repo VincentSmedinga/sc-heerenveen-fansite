@@ -119,6 +119,9 @@ const notInSitemap: string[] = [
   '/wedstrijden/cijfers/[seizoen]',
   // The same for Resultaten: only the current season, /wedstrijden/resultaten, is listed.
   '/wedstrijden/resultaten/[seizoen]',
+  // The same for Doelpunten and Rondom.
+  '/wedstrijden/doelpunten/[seizoen]',
+  '/wedstrijden/rondom/[seizoen]',
   // The same for the players of a season that is over: only /spelers is listed. The same route
   // is the page of each player, which the sitemap lists from the database.
   '/spelers/[seizoen]',

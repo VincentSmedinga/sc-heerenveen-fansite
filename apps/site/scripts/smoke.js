@@ -1338,6 +1338,67 @@ await withEmptyDatabase((database) =>
     assert.equal(pickedResults.status, 303)
     assert.equal(pickedResults.headers.get('location'), '/wedstrijden/resultaten/alle?competitie=eredivisie')
     assert.equal((await fetch(`${origin}/wedstrijden/resultaten?competitie=onzin`)).status, 404)
+    // The theme pages Doelpunten and Rondom (#1815): the theme as the heading, the choices
+    // beside it, three key figures and three cards of level 2, without a bar "Op deze pagina"
+    // and, for now, without a link of their own in the bar of Wedstrijden.
+    for (const { cards, figures, theme, title } of [
+      {
+        cards: ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen'],
+        figures: ['doelpunten', 'doelpunten per wedstrijd', 'keer de nul gehouden'],
+        theme: 'doelpunten',
+        title: 'Doelpunten',
+      },
+      {
+        cards: ['toeschouwers', 'scheidsrechters', 'formaties'],
+        figures: ['toeschouwers', 'het meest thuis', 'scheidsrechters'],
+        theme: 'rondom',
+        title: 'Rondom',
+      },
+    ]) {
+      const themePage = await fetch(`${origin}/wedstrijden/${theme}`)
+      const themeHtml = await themePage.text()
+      assert.equal(themePage.status, 200)
+      assert.match(themeHtml, new RegExp(`<title>${title} \\d{4}/\\d{2}[^<]*</title>`))
+      assert.match(themeHtml, new RegExp(`<h1 class="hf-heading-1">${title}</h1></div><div class="hf-page-toolbar"`))
+      assert.deepEqual(
+        [...themeHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
+        cards.map((id) => `2 ${id}`),
+      )
+      assert.deepEqual(
+        [...themeHtml.matchAll(/<span class="hf-key-figure-label">([^<]+)<\/span>/g)].map(([, label]) => label),
+        figures,
+      )
+      assert.doesNotMatch(themeHtml, /Op deze pagina/)
+      assert.doesNotMatch(themeHtml, new RegExp(`class="hf-navigation-sublink" href="/wedstrijden/${theme}`))
+      assert.match(themeHtml, new RegExp(`<form [^>]*action="/wedstrijden/${theme}/kies"`))
+      assert.match(
+        themeHtml,
+        new RegExp(`<div aria-label="Welke wedstrijden"[^>]*>.*?href="/wedstrijden/${theme}\\?competitie=beker"`, 's'),
+      )
+      assert.match(themeHtml, closedWikipediaCredit)
+      const allThemeResponse = await fetch(`${origin}/wedstrijden/${theme}/alle?competitie=eredivisie`)
+      const allThemeHtml = await allThemeResponse.text()
+      assert.equal(allThemeResponse.status, 200)
+      assert.match(allThemeHtml, new RegExp(`<title>${title} sinds 1990/91[^<]*</title>`))
+      assert.match(allThemeHtml, /<option[^>]*value="alle"[^>]*selected=""[^>]*>Alle seizoenen<\/option>/)
+      assert.match(allThemeHtml, /in de competitie sinds \d{4}\/\d{2}/)
+      const pickedTheme = await fetch(`${origin}/wedstrijden/${theme}/kies?seizoen=alle&competitie=eredivisie`, {
+        redirect: 'manual',
+      })
+      assert.equal(pickedTheme.status, 303)
+      assert.equal(pickedTheme.headers.get('location'), `/wedstrijden/${theme}/alle?competitie=eredivisie`)
+      assert.equal((await fetch(`${origin}/wedstrijden/${theme}?competitie=onzin`)).status, 404)
+    }
+    // The charts of Doelpunten per kwartier stand in one wrapper with their table, and the list
+    // of De nul gehouden asks for more on the address of the page.
+    const goalsHtml = await (await fetch(`${origin}/wedstrijden/doelpunten`)).text()
+    assert.match(goalsHtml, /<div class="hf-donut-chart-with-tables"><div class="hf-donut-chart-group/)
+    assert.match(goalsHtml, /<div class="hf-donut-chart-table hf-flow"><div class="hf-table-container hf-table-scroll"/)
+    assert.match(goalsHtml, /Strafschoppen/)
+    // Rondom of all seasons has its sentences and the top of the referees, and no Formaties.
+    const allAroundHtml = await (await fetch(`${origin}/wedstrijden/rondom/alle`)).text()
+    assert.match(allAroundHtml, /Het meest ooit: /)
+    assert.doesNotMatch(allAroundHtml, /id="formaties"/)
     // The bar under the menu keeps the choice in both links and marks Cijfers, and the items of
     // the menu itself keep no choice.
     assert.match(

@@ -1,0 +1,165 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { AllMatch } from '#src/matches'
+
+import { getAllMatches, getEditedMatches, getMatchSeasons } from '#src/matches'
+import { getSourcePages } from '#src/opponents'
+import { bareMatches, themeMatches } from '#src/test-theme-matches'
+import { withoutIcons } from '#src/without-icons'
+
+import AllSeasonsAroundPage, { generateMetadata } from './page'
+
+// Only the queries are replaced: the counting is the real one.
+vi.mock('#src/matches', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getAllMatches: vi.fn(),
+  getEditedMatches: vi.fn(),
+  getMatchSeasons: vi.fn(),
+}))
+vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
+
+// The three matches of 2025/26, and five of an older season with one referee: with those he has
+// enough matches for the top of the card, and the other referee of 2025/26 has not.
+const older: AllMatch[] = Array.from({ length: 5 }, (_, index) => ({
+  ...themeMatches[1]!,
+  attendance: 40000 + index,
+  home: true,
+  matchDate: `2001-09-0${index + 1}`,
+  opponent: `Ouwe Bekende ${index + 1}`,
+  referee: 'Jan Voorbeeld',
+  season: '2001/02',
+}))
+const matches: AllMatch[] = [...older, ...themeMatches]
+
+const render = async (searchParams: Record<string, string | string[]> = {}) =>
+  withoutIcons(renderToStaticMarkup(await AllSeasonsAroundPage({ searchParams: Promise.resolve(searchParams) })))
+
+const keyFiguresOf = (html: string) =>
+  [...(html.match(/<ul aria-label="Kerngetallen".*?<\/ul>/s)?.[0] ?? '').matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(
+    ([, item]) => item?.replaceAll(/<[^>]*>/g, ''),
+  )
+
+const cardOf = (html: string, id: string) => {
+  const from = html.indexOf(`id="${id}"`)
+
+  return html.slice(from, html.indexOf('</section>', from))
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-10-23T13:40:00Z'))
+  vi.stubEnv('SITE_ENV', 'production')
+  vi.mocked(getAllMatches).mockResolvedValue(matches)
+  vi.mocked(getEditedMatches).mockResolvedValue(false)
+  vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2001/02'])
+  vi.mocked(getSourcePages).mockResolvedValue([
+    { kind: 'results', language: 'nl', readAt: new Date('2026-10-23T10:00:00Z'), season: '2025/26', title: 'x' },
+  ] as never)
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  vi.unstubAllEnvs()
+})
+
+describe('the page /wedstrijden/rondom/alle', () => {
+  it('has the theme as its only h1, Toeschouwers and Scheidsrechters, and no Formaties', async () => {
+    const html = await render()
+    const headings = [...html.matchAll(/<h([1-6])[^>]*?(?: id="([^"]+)")?>/g)].map(
+      ([, level, id]) => `${level} ${id ?? ''}`,
+    )
+    const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
+
+    expect(headings).toEqual(['1 ', '2 toeschouwers', '2 scheidsrechters'])
+    expect(sections.map(([, label]) => label)).toEqual(['De toeschouwers', 'De scheidsrechters'])
+    expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
+    expect(html).toContain('<h1 class="hf-heading-1">Rondom</h1>')
+    expect(html).toMatch(/<option value="alle" selected="">Alle seizoenen<\/option>/)
+    expect(html).toContain('action="/wedstrijden/rondom/kies"')
+    expect(html).not.toContain('Op deze dag')
+  })
+
+  it('counts every season in the key figures, since the first season, with every referee', async () => {
+    expect(keyFiguresOf(await render())).toEqual([
+      '35.001 toeschouwers, gemiddeld thuis in alle competities sinds 2001/02',
+      '40.004 het meest thuis, tegen Ouwe Bekende 5, in alle competities sinds 2001/02',
+      '2 scheidsrechters, in alle competities sinds 2001/02',
+    ])
+  })
+
+  it('has the sentences of Toeschouwers, and the top of the referees', async () => {
+    const html = await render()
+
+    expect(cardOf(html, 'toeschouwers')).toContain('Het meest ooit: ')
+    expect(cardOf(html, 'toeschouwers')).not.toContain('hf-bar-chart')
+    expect(cardOf(html, 'scheidsrechters')).toContain('Jan Voorbeeld')
+    expect(cardOf(html, 'scheidsrechters')).not.toContain('Karin Proefstad')
+    expect(html).toContain('<section class="hf-card" aria-labelledby="scheidsrechters">')
+  })
+
+  it('follows the choice of competition, and keeps it in the picker and the switch', async () => {
+    const html = await render({ competitie: 'beker' })
+
+    expect(keyFiguresOf(html)).toEqual([
+      '25.000 toeschouwers, gemiddeld thuis in de Beker sinds 2001/02',
+      '25.000 het meest thuis, tegen Voorbeeld United, in de Beker sinds 2001/02',
+      '1 scheidsrechter, in de Beker sinds 2001/02',
+    ])
+    expect(html).toMatch(/<input[^>]*name="competitie"[^>]*value="beker"/)
+    expect(html).toContain('href="/wedstrijden/rondom/alle?competitie=eredivisie"')
+  })
+
+  it('has no second column without a referee', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue(matches.map((match) => ({ ...match, referee: null })))
+
+    const html = await render()
+
+    expect(html).not.toContain('id="scheidsrechters"')
+    expect(html).not.toContain('aria-label="De scheidsrechters"')
+    expect(keyFiguresOf(html)).toHaveLength(2)
+  })
+
+  it('credits Wikipedia', async () => {
+    expect(await render()).toContain('Wikipedia')
+  })
+
+  it('has a sentence in place of the figures and the cards without any data', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue(bareMatches)
+
+    const html = await render()
+
+    expect(html).toContain('We hebben nog geen toeschouwers of scheidsrechters.')
+    expect(html).not.toContain('<h2')
+    expect(html).not.toContain('Kerngetallen')
+  })
+
+  it.each([{ competitie: 'onzin' }, { competitie: ['beker', 'beker'] }])(
+    'is "niet gevonden" for the choice %o',
+    async (searchParams) => {
+      await expect(render(searchParams)).rejects.toMatchObject({ digest: expect.stringContaining('404') })
+    },
+  )
+
+  it('shows the error page when the database cannot be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getAllMatches).mockRejectedValue(new Error('down'))
+
+    const html = await render()
+
+    expect(html).toContain('Er ging iets mis')
+    expect(html).toContain('href="/wedstrijden/rondom/alle"')
+    expect(error).toHaveBeenCalledWith('Could not read the matches of all seasons for /wedstrijden/rondom/alle: down')
+  })
+
+  it('has a title and a description of its own', async () => {
+    const metadata = await generateMetadata()
+
+    expect(metadata.title).toBe('Rondom sinds 1990/91')
+    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/wedstrijden/rondom/alle')
+    expect(metadata.description).toContain('sinds 1990/91')
+    expect(metadata.description!.length).toBeLessThanOrEqual(160)
+  })
+})

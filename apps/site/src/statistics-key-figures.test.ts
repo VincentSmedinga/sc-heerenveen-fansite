@@ -4,7 +4,13 @@ import { describe, expect, it } from 'vitest'
 
 import type { HomeAwayTally } from './matches'
 
-import { allSeasonsKeyFigures, resultsKeyFigures, statisticsKeyFigures } from './statistics-key-figures'
+import {
+  allSeasonsKeyFigures,
+  aroundKeyFigures,
+  goalsKeyFigures,
+  resultsKeyFigures,
+  statisticsKeyFigures,
+} from './statistics-key-figures'
 
 const row = (
   club: string,
@@ -135,5 +141,48 @@ describe('the key figures of the theme page Resultaten', () => {
 
   it('has no figures without a played match', () => {
     expect(resultsKeyFigures(tally({ played: 0, pointsPerMatch: undefined }), 'cup', league)).toEqual([])
+  })
+})
+
+describe('goalsKeyFigures', () => {
+  it('has the goals, our goals per match to two decimals and the clean sheets', () => {
+    expect(text(goalsKeyFigures(tally({ goalsAgainst: 60 }), 12, 'league', league))).toEqual([
+      '69–60 doelpunten, voor en tegen in de Eredivisie',
+      '1,77 doelpunten per wedstrijd, door ons in de Eredivisie',
+      '12 keer de nul gehouden, in de Eredivisie',
+    ])
+  })
+
+  it('names the first season of all seasons, and has a figure of no clean sheet', () => {
+    const figures = goalsKeyFigures(tally(), 0, 'all', league, '1990/91')
+
+    expect(text(figures)[2]).toBe('0 keer de nul gehouden, in alle competities sinds 1990/91')
+  })
+
+  it('has no figures without a played match', () => {
+    expect(goalsKeyFigures(tally({ played: 0 }), 0, 'cup', league)).toEqual([])
+  })
+})
+
+describe('aroundKeyFigures', () => {
+  const most = { attendance: 25000, opponent: 'Testdorp FC' }
+
+  it('has the average at home, the home match with the most and the number of referees', () => {
+    expect(text(aroundKeyFigures({ average: 22000, most, referees: 19 }, 'all', league))).toEqual([
+      '22.000 toeschouwers, gemiddeld thuis in alle competities',
+      '25.000 het meest thuis, tegen Testdorp FC, in alle competities',
+      '19 scheidsrechters, in alle competities',
+    ])
+  })
+
+  it('names one referee in the singular, and the first season of all seasons', () => {
+    const figures = aroundKeyFigures({ average: undefined, most: undefined, referees: 1 }, 'cup', league, '1990/91')
+
+    expect(text(figures)).toEqual(['1 scheidsrechter, in de Beker sinds 1990/91'])
+  })
+
+  it('leaves out a figure without data', () => {
+    expect(aroundKeyFigures({ average: undefined, most: undefined, referees: 0 }, 'all', league)).toEqual([])
+    expect(text(aroundKeyFigures({ average: 22000, most, referees: 0 }, 'all', league))).toHaveLength(2)
   })
 })

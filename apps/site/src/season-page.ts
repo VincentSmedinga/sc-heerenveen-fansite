@@ -29,6 +29,12 @@ export const statisticsPath = '/wedstrijden/cijfers'
  */
 export const resultsPath = '/wedstrijden/resultaten'
 
+/** The same for the theme page Doelpunten. */
+export const goalsPath = '/wedstrijden/doelpunten'
+
+/** The same for the theme page Rondom: the crowds, the referees and the formations. */
+export const aroundPath = '/wedstrijden/rondom'
+
 /**
  * The base address of the page Spelers, which is the address of its current
  * season. It has the picker and the addresses of a season that the other pages have.
