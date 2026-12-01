@@ -3,17 +3,17 @@ import type { AllMatch } from './matches'
 import { countsFor } from './competition'
 import { cupOutcomeOf, cupRunningOf } from './cup-outcome'
 
+export type CupSeason<Match extends SeasonMatch = AllMatch> = {
+  /** The last cup match of the season that has been played, if there is one. */
+  last: Match | undefined
+  progress: SeasonProgress
+  season: string
+}
+
 /**
  * What the cards De beker per seizoen and Europa per seizoen of the theme page Beker en Europa
  * say about each season (#1819). A cancelled match counts for nothing.
  */
-
-export type CupSeason = {
-  /** The last cup match of the season that has been played, if there is one. */
-  last: AllMatch | undefined
-  progress: SeasonProgress
-  season: string
-}
 
 export type EuropeSeason = {
   progress: SeasonProgress
@@ -21,6 +21,24 @@ export type EuropeSeason = {
   /** The European competitions of the season, in the order we played them. */
   tournaments: string[]
 }
+
+/**
+ * What the cards need to know of a match of a season: the season, and what `cup-outcome.ts`
+ * reads. The matches of one season (`PublicMatch`) with their `season` are enough, so Seizoen
+ * says the same words (see `season-cup-europe.ts`).
+ */
+export type SeasonMatch = Pick<
+  AllMatch,
+  | 'competition'
+  | 'goalsAgainst'
+  | 'goalsFor'
+  | 'matchDate'
+  | 'penaltiesAgainst'
+  | 'penaltiesFor'
+  | 'round'
+  | 'season'
+  | 'status'
+>
 
 /**
  * How far we got in a season: in words, or not known. `unnamed` is not known because the round
@@ -32,7 +50,7 @@ export type SeasonProgress = { kind: 'text'; text: string } | { kind: 'unknown' 
 /** The name of a round of the old matches, `Wedstrijd 6`, which is only a number. */
 const numberedRound = /^Wedstrijd \d+$/u
 
-function cupProgressOf(matches: readonly AllMatch[], current: boolean): SeasonProgress {
+function cupProgressOf(matches: readonly SeasonMatch[], current: boolean): SeasonProgress {
   const outcome = cupOutcomeOf(matches)
 
   if (outcome !== undefined) {
@@ -49,8 +67,8 @@ function cupProgressOf(matches: readonly AllMatch[], current: boolean): SeasonPr
  * The matches of each season that has one of those `counts` picks, the newest season first, the
  * matches of a season from the first to the last.
  */
-function perSeason(matches: readonly AllMatch[], counts: (match: AllMatch) => boolean) {
-  const seasons = new Map<string, AllMatch[]>()
+function perSeason<Match extends SeasonMatch>(matches: readonly Match[], counts: (match: Match) => boolean) {
+  const seasons = new Map<string, Match[]>()
 
   for (const match of matches.filter((candidate) => candidate.status !== 'cancelled' && counts(candidate))) {
     seasons.set(match.season, [...(seasons.get(match.season) ?? []), match])
@@ -65,7 +83,10 @@ function perSeason(matches: readonly AllMatch[], counts: (match: AllMatch) => bo
  * How the KNVB Beker went in each season with a cup match: how it ended (see `cupOutcomeOf`),
  * or "Nog bezig" while the cup of the current season is still going.
  */
-export const cupSeasonsOf = (matches: readonly AllMatch[], current: string): CupSeason[] =>
+export const cupSeasonsOf = <Match extends SeasonMatch>(
+  matches: readonly Match[],
+  current: string,
+): CupSeason<Match>[] =>
   perSeason(matches, (match) => match.competition === 'KNVB Beker').map(({ matches: own, season }) => ({
     last: own.findLast((match) => match.status === 'played' || match.status === 'result_unknown'),
     progress: cupProgressOf(own, season === current),
@@ -77,7 +98,7 @@ export const cupSeasonsOf = (matches: readonly AllMatch[], current: string): Cup
  * for a European place. How far we got is the round of the last European match of the season,
  * without the part after the comma: "Groepsfase" of "Groepsfase, wedstrijd 3/4".
  */
-export const europeSeasonsOf = (matches: readonly AllMatch[]): EuropeSeason[] =>
+export const europeSeasonsOf = (matches: readonly SeasonMatch[]): EuropeSeason[] =>
   perSeason(matches, (match) => countsFor(match.competition, 'europe')).map(({ matches: own, season }) => {
     const round = own.at(-1)?.round ?? ''
 
