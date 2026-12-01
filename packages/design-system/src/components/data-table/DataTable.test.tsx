@@ -670,6 +670,26 @@ describe('a cell that may break', () => {
   })
 })
 
+describe('a cell with spoken words', () => {
+  it('shows its text to the eye and says its words to a screen reader, and sorts on its value', () => {
+    const html = renderToStaticMarkup(
+      <DataTable
+        caption="Gemiddelde per ronde"
+        columns={['Ronde', 'Gemiddelde']}
+        rows={[
+          { cells: [{ sortValue: null, spoken: 'geen wedstrijd', text: '–' }], header: '1' },
+          { cells: [2], header: '2' },
+        ]}
+      />,
+    )
+
+    expect(html).toContain(
+      '<td class="hf-numeric"><span aria-hidden="true">–</span><span class="hf-visually-hidden">geen wedstrijd</span></td>',
+    )
+    expect(html).toContain('<td class="hf-numeric">2</td>')
+  })
+})
+
 describe('a footnote', () => {
   const footnoted = (
     <DataTable

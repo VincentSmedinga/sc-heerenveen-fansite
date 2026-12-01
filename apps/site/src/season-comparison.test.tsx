@@ -233,8 +233,14 @@ describe('the card with a season before', () => {
     // The season before has 15 rounds and this season 5: a dash for each round not played.
     expect(rows).toHaveLength(15)
     expect(rows[0]).toEqual(['1', 'Winst', '3', '3,0', '3,0'])
-    expect(rows[14]).toEqual(['15', '–', '–', '–', expect.stringMatching(/^\d,\d$/)])
-    expect(plain(table)).toContain('Een streepje betekent dat die ronde geen wedstrijd was.')
+    expect(rows[14]).toEqual([
+      '15',
+      '–nog niet gespeeld',
+      '–nog niet gespeeld',
+      '–nog niet gespeeld',
+      expect.stringMatching(/^\d,\d$/),
+    ])
+    expect(plain(table)).toContain('Een streepje betekent dat die ronde nog niet gespeeld is, of geen wedstrijd had.')
   })
 
   it('fills the rounds of a longer season, and puts a dash where the season before has ended', () => {
@@ -246,8 +252,17 @@ describe('the card with a season before', () => {
       'Gelijk',
       '1',
       expect.stringMatching(/^\d,\d$/),
-      '–',
+      '–geen wedstrijd',
     ])
+  })
+
+  it('says "geen wedstrijd" for a round of a season that is over, and not "nog niet gespeeld"', () => {
+    const markup = card({ comparison: comparison(), season: '2026/27' })
+    const table = markup.slice(markup.indexOf('Per speelronde'))
+
+    expect(plain(table)).toContain('Een streepje betekent dat er in die ronde geen wedstrijd was.')
+    expect(plain(table)).not.toContain('nog niet')
+    expect(table).toContain('<span class="hf-visually-hidden">geen wedstrijd</span>')
   })
 
   it('says that a season of two points is counted with three, when it is held against a later one', () => {

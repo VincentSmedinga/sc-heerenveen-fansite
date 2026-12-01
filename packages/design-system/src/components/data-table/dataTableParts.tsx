@@ -209,7 +209,14 @@ export const TableRows = ({
                 )}
                 key={columns[index + 1]?.name ?? index}
               >
-                {wholeSeasons(textOf(cell))}
+                {typeof cell === 'object' && cell.spoken !== undefined ? (
+                  <>
+                    <span aria-hidden="true">{wholeSeasons(textOf(cell))}</span>
+                    <span className="hf-visually-hidden">{cell.spoken}</span>
+                  </>
+                ) : (
+                  wholeSeasons(textOf(cell))
+                )}
                 {typeof cell === 'object' && cell.footnote !== undefined ? (
                   <FootnoteMark footnote={cell.footnote} footnotes={footnotes} />
                 ) : null}

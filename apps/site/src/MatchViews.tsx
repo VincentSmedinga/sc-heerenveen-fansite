@@ -1000,6 +1000,8 @@ export function SeasonCard({
   // The season before is counted with the points of this season, as its dotted line is.
   const before = comparison === undefined ? [] : averagesOf(comparison.previousResults, undefined, perWin)
   const rounds = Math.max(results.length, comparison?.previousResults.length ?? 0)
+  // What a round of this season that is not in the table yet is called: it may be played still.
+  const notPlayed = season === undefined ? 'nog niet gespeeld' : 'geen wedstrijd'
   const count = (result: FormResult) => results.filter((item) => item === result).length
   const [won, drawn, lost] = [count('W'), count('G'), count('V')]
 
@@ -1062,12 +1064,16 @@ export function SeasonCard({
 
                 return {
                   cells: [
-                    result === undefined ? noMatch : outcomeWord[result],
-                    result === undefined ? noMatch : pointsOf(result, perWin),
-                    average === undefined ? noMatch : figureCell(average, formatAverage(average)),
+                    result === undefined ? noMatch(notPlayed) : outcomeWord[result],
+                    result === undefined ? noMatch(notPlayed) : pointsOf(result, perWin),
+                    average === undefined ? noMatch(notPlayed) : figureCell(average, formatAverage(average)),
                     ...(comparison === undefined
                       ? []
-                      : [earlier === undefined ? noMatch : figureCell(earlier, formatAverage(earlier))]),
+                      : [
+                          earlier === undefined
+                            ? noMatch('geen wedstrijd')
+                            : figureCell(earlier, formatAverage(earlier)),
+                        ]),
                   ],
                   header: String(index + 1),
                 }
@@ -1077,9 +1083,11 @@ export function SeasonCard({
               Gem is het gemiddelde aantal punten per wedstrijd over de laatste 5 wedstrijden, zoals de lijn.
               {comparison !== undefined &&
                 ` ${comparison.previous.slice(2)} is hetzelfde gemiddelde in ${comparison.previous}, zoals de stippellijn.`}
-              {comparison !== undefined && rounds > Math.min(results.length, comparison.previousResults.length) && (
-                <> Een streepje betekent dat die ronde geen wedstrijd was.</>
-              )}
+              {comparison !== undefined &&
+                rounds > Math.min(results.length, comparison.previousResults.length) &&
+                (season === undefined
+                  ? ' Een streepje betekent dat die ronde nog niet gespeeld is, of geen wedstrijd had.'
+                  : ' Een streepje betekent dat er in die ronde geen wedstrijd was.')}
             </Text>
           </Disclosure>
           {comparison?.includesTwoPointSeasons === true && (
@@ -1092,8 +1100,8 @@ export function SeasonCard({
   )
 }
 
-/** The cell of a round a season has no match for, which a line under the table explains. */
-const noMatch: DataTableCell = { sortValue: null, text: '–' }
+/** The cell of a round a season has no match for: a dash, and the reason it is spoken. */
+const noMatch = (spoken: string): DataTableCell => ({ sortValue: null, spoken, text: '–' })
 
 /** The letter, the word a screen reader says and the tone of a result, for a `MarkRow`. */
 export const markOf: Record<FormResult, MarkRowMark> = {

@@ -9402,8 +9402,9 @@
   - **De punten:** beide lijnen, de zin en de kolom tellen zoals het gekozen seizoen telt (zie _Een kaart over één seizoen telt de punten zoals dat seizoen ze telde_).
     Telde het seizoen ervoor 2 voor winst en het gekozen seizoen 3, zoals 1994/95 naast 1995/96, dan zegt de regel onder de kaart dat.
   - **De uitleg noemt het seizoen,** niet "vorig seizoen": "Stippellijn 2025/26.".
-  - **Een streepje** in de tabel per speelronde betekent dat dat seizoen die ronde geen wedstrijd had.
-    Eén zin onder de tabel zegt het, want de cel van een tabel is alleen een getal of tekst en kan geen verborgen woorden hebben.
+  - **Een streepje** in de tabel per speelronde betekent dat dat seizoen die ronde geen wedstrijd had, of nog niet heeft gespeeld.
+    Een schermlezer hoort "geen wedstrijd", en bij het lopende seizoen "nog niet gespeeld" (zie _Een cel van `DataTable` kan woorden voor een schermlezer hebben_ in `designsysteem.md`).
+    Eén zin onder de tabel zegt het ook, alleen als er een streepje staat.
   - **Lezen:** de pagina leest het seizoen ervoor erbij.
     Lukt dat niet, dan is de kaart er zonder lijn, en de pagina logt de fout.
 - **Waarom:** zo zie je of we het beter doen dan een jaar eerder, en dat klopt ook als de competitie of het aantal wedstrijden anders was.
