@@ -3844,3 +3844,99 @@ describe('the persons of the scorers', () => {
     expect(lines).toContain('Persons that look alike: 1 (Daniël Jansen and Daniel Jansen)')
   })
 })
+
+describe('the two cup matches of 2010/11, from a cup page with tables per round (#1865)', () => {
+  const season = '2010/11'
+  const over = new Date('2027-08-01T12:00:00Z')
+  const cup = fixture('wikipedia-cup-tables-2010-11.wiki')
+  const titles = pageTitles(season)
+
+  /** The other two pages of the season are the ones of the other tests, read as 2010/11. */
+  const serveSeason = (text: string) =>
+    serve(
+      {},
+      {
+        routes: {
+          [pageUrl('', titles.cup)]: reply(200, text, wiki),
+          [pageUrl('', titles.programme)]: reply(200, original.programme, wiki),
+          [pageUrl('', titles.standings)]: reply(200, original.standings, wiki),
+          ...articleRoutes([cup]),
+        },
+      },
+    )
+  const importOver = (server: TestServer, at = over) =>
+    importPastSeason(database.db, fetcherFor([server]), season, { clock: () => at, origin: server.origin })
+  const cupMatches = () =>
+    database.db
+      .select()
+      .from(matches)
+      .where(and(eq(matches.season, season), eq(matches.competition, 'KNVB Beker')))
+      .orderBy(asc(matches.matchDate))
+
+  it('stores the two matches with their round, result and goals, and keeps the page as the source', async () => {
+    const { server } = await serveSeason(cup)
+
+    expect(await importOver(server)).toMatchObject({ kind: 'imported', season })
+    expect(
+      (await cupMatches()).map(
+        ({ dataSource, goalsAgainst, goalsFor, home, matchDate, opponent, round }) =>
+          `${round}|${matchDate}|${opponent}|${home}|${goalsFor}-${goalsAgainst}|${dataSource}`,
+      ),
+    ).toEqual([
+      'Derde ronde|2010-09-21|FC Emmen|false|3-1|wikipedia',
+      'Vierde ronde|2010-11-09|NAC Breda|true|0-2|wikipedia',
+    ])
+    expect(
+      (
+        await database.db
+          .select({ goal: matchGoals, round: matches.round })
+          .from(matchGoals)
+          .innerJoin(matches, eq(matchGoals.matchId, matches.id))
+          .where(and(eq(matches.season, season), eq(matches.competition, 'KNVB Beker')))
+          .orderBy(asc(matches.matchDate), asc(matchGoals.id))
+      ).map(({ goal, round }) => `${round}|${goal.minute}|${goal.ours}|${goal.sourceName}`),
+    ).toEqual([
+      'Derde ronde|69|true|Viktor Elm',
+      'Derde ronde|82|true|Bas Dost',
+      'Derde ronde|84|false|Tjaronn Chery',
+      'Derde ronde|86|true|Mika Väyrynen',
+      'Vierde ronde|48|false|Matthew Amoah',
+      'Vierde ronde|53|false|Robbert Schilder',
+    ])
+    expect(
+      (await database.db.select().from(wikipediaPages).where(eq(wikipediaPages.season, season))).map(
+        ({ kind, title }) => `${kind}|${title}`,
+      ),
+    ).toContain(`cup|${titles.cup}`)
+  })
+
+  it('changes nothing in a second run', async () => {
+    const { server } = await serveSeason(cup)
+
+    await importOver(server)
+
+    const before = await cupMatches()
+    const report = await importOver(server, new Date(over.getTime() + hours(1)))
+
+    expect(report).toMatchObject({ kind: 'imported', matches: { added: 0, removed: 0, updated: 0 } })
+    expect(await cupMatches()).toEqual(before)
+  })
+
+  it('writes nothing, and names the page, when it has another number of matches of ours or a row it does not know', async () => {
+    const { server: fewer } = await serveSeason(cup.replace("'''[[sc Heerenveen]]'''", "'''[[FC Utrecht]]'''"))
+    const report = await importOver(fewer)
+
+    expect(report).toMatchObject({ kind: 'error' })
+    expect(report.kind === 'error' ? report.message : '').toContain(
+      `the page '${titles.cup}': it has 1 matches of sc Heerenveen, not 2`,
+    )
+    expect(await database.db.select().from(matches).where(eq(matches.season, season))).toEqual([])
+
+    const { server: unknown } = await serveSeason(cup.replace('| 1 – 3 (0 – 0)', '| 1 – 3 n.v. (0 – 0)'))
+    const unknownReport = await importOver(unknown)
+
+    expect(unknownReport).toMatchObject({ kind: 'error' })
+    expect(unknownReport.kind === 'error' ? unknownReport.message : '').toContain(titles.cup)
+    expect(await database.db.select().from(matches).where(eq(matches.season, season))).toEqual([])
+  })
+})

@@ -1,10 +1,11 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import type { ReadResult } from './read-wikipedia.ts'
 
 import { checkGoals, checkMatches, checkResults, checkStandings } from './check-wikipedia.ts'
 import { matchClubNames, playedWarning } from './league-results.ts'
-import { readCupTables, readProgrammeTables } from './read-round-tables.ts'
+import { cupTableSeasons, readCupTables, readProgrammeTables } from './read-round-tables.ts'
 import { readStandings } from './read-wikipedia.ts'
 import { footballBoxText } from './test-football-box.ts'
 
@@ -281,5 +282,67 @@ describe('the KNVB Beker 2007/08', () => {
     expect(cupError((text) => text.replace("– '''[[sc Heerenveen]]'''", "– '''[[PSV]]'''"))).toContain(
       'it has 1 matches of sc Heerenveen, not 2',
     )
+  })
+})
+
+describe('the KNVB Beker 2010/11', () => {
+  const title = 'KNVB Beker 2010/11 (mannen)'
+  const page = readFileSync(new URL('./fixtures/wikipedia-cup-tables-2010-11.wiki', import.meta.url), 'utf8')
+  const read = (change: (text: string) => string = (text) => text) =>
+    readCupTables(change(page), { matches: cupTableSeasons['2010/11'] ?? 0, title })
+  const matchesOf = (change?: (text: string) => string) => {
+    const found = read(change)
+
+    if (found.kind === 'error') {
+      throw new Error(found.message)
+    }
+
+    return found.matches
+  }
+
+  it('is the one season, apart from 2007/08, whose cup page has no templates', () => {
+    expect(cupTableSeasons).toEqual({ '2010/11': 2 })
+  })
+
+  it('has our two matches, each with the round of the heading of the third level above it', () => {
+    expect(
+      matchesOf().map(({ goalsAgainst, goalsFor, home, matchDate, opponent, round }) => [
+        round,
+        matchDate,
+        opponent,
+        home,
+        goalsFor,
+        goalsAgainst,
+      ]),
+    ).toEqual([
+      ['Derde ronde', '2010-09-21', 'FC Emmen', false, 3, 1],
+      ['Vierde ronde', '2010-11-09', 'NAC Breda', true, 0, 2],
+    ])
+  })
+
+  it('reads the goals with their minutes, and which club each counts for', () => {
+    const [emmen, nac] = matchesOf()
+
+    expect(emmen?.goals?.map((goal) => [goal.minute, goal.ours, goal.player])).toEqual([
+      [69, true, 'Viktor Elm'],
+      [82, true, 'Bas Dost'],
+      [84, false, 'Tjaronn Chery'],
+      [86, true, 'Mika Väyrynen'],
+    ])
+    expect(nac?.goals?.map((goal) => [goal.minute, goal.ours, goal.player])).toEqual([
+      [48, false, 'Matthew Amoah'],
+      [53, false, 'Robbert Schilder'],
+    ])
+  })
+
+  it('gives an error, with the page, for another number of matches or a row it does not know', () => {
+    expect(read((text) => text.replace("'''[[sc Heerenveen]]'''", "'''[[FC Utrecht]]'''"))).toEqual({
+      kind: 'error',
+      message: `the page '${title}': it has 1 matches of sc Heerenveen, not 2`,
+    })
+    expect(read((text) => text.replace('| 1 – 3 (0 – 0)', '| 1 – 3 n.v. (0 – 0)'))).toMatchObject({
+      kind: 'error',
+      message: expect.stringContaining(`the page '${title}': a row of ours has no result we know`),
+    })
   })
 })
