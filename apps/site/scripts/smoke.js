@@ -1127,10 +1127,11 @@ await withEmptyDatabase((database) =>
     assert.match(previewHtml, /Nog niet gespeeld: /)
     assert.match(previewHtml, /<meta name="robots" content="noindex/)
     // The page of a match has the bar of Wedstrijden under the menu, as the page of its season
-    // has, with no current sub-page and the theme pages of its season (#1320).
+    // has, with no current sub-page and the theme pages of its season (#1320). The match is of
+    // the current season, whose pages have the plain addresses.
     assert.match(
       previewHtml,
-      /<a aria-current="page" class="hf-navigation-link" href="\/wedstrijden">Wedstrijden<\/a><div class="hf-navigation-bar">.*?<a class="hf-navigation-sublink" href="\/wedstrijden\/resultaten\/\d{4}-\d{2}">Resultaten<\/a>.*?<a class="hf-navigation-sublink" href="\/tegenstanders">Tegenstanders<\/a>/s,
+      /<a aria-current="page" class="hf-navigation-link" href="\/wedstrijden">Wedstrijden<\/a><div class="hf-navigation-bar">.*?<a class="hf-navigation-sublink" href="\/wedstrijden\/resultaten">Resultaten<\/a>.*?<a class="hf-navigation-sublink" href="\/tegenstanders">Tegenstanders<\/a>/s,
     )
     assert.doesNotMatch(previewHtml, /<a aria-current="page" class="hf-navigation-sublink"/)
     assert.doesNotMatch(previewHtml, /Eindstand|Tussenstand/)
@@ -1458,8 +1459,9 @@ await withEmptyDatabase((database) =>
     assert.match(historyHtml, /Een seizoen linkt naar zijn pagina Seizoen\./)
     assert.match(historyHtml, /Onze plek per seizoen in de competitie waarin we speelden\./)
     assert.equal((await fetch(`${origin}/wedstrijden/historie?competitie=onzin`)).status, 404)
-    // The theme page Beker en Europa (#1817): no choice, four key figures, Per competitie and
-    // Europa per land, and its link in the bar as the current one.
+    // The theme page Beker en Europa (#1817): no choice, the key figures, Per competitie and
+    // Europa per land, and its link in the bar as the current one. The made-up opponents of
+    // Europe have no country, so the fourth figure, the countries, is left out.
     const cupEuropePage = await fetch(`${origin}/wedstrijden/beker-en-europa`)
     const cupEuropeHtml = await cupEuropePage.text()
     assert.equal(cupEuropePage.status, 200)
@@ -1473,7 +1475,7 @@ await withEmptyDatabase((database) =>
     )
     assert.match(
       cupEuropeHtml,
-      /<span class="hf-key-figure-label">wedstrijd(?:en)? in de beker<\/span>.*?<span class="hf-key-figure-label">keer de beker gewonnen<\/span>.*?<span class="hf-key-figure-label">wedstrijd(?:en)? in Europa<\/span>.*?<span class="hf-key-figure-label">land(?:en)?<\/span>/s,
+      /<span class="hf-key-figure-label">wedstrijd(?:en)? in de beker<\/span>.*?<span class="hf-key-figure-label">keer de beker gewonnen<\/span>.*?<span class="hf-key-figure-label">wedstrijd(?:en)? in Europa<\/span>/s,
     )
     // A row for each kind of competition with a match, each a link to the search of matches
     // with that competition chosen. Every European cup has a row of its own (#1354), and there
