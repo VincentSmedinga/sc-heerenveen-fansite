@@ -67,13 +67,20 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/resultaten/alle', () => {
-  it('has the theme as its only h1 and the same four cards as a season, in the same order', async () => {
+  it('has the theme as its only h1 and the same five cards as a season, in the same order', async () => {
     const html = await render()
     const headings = [...html.matchAll(/<h([1-6])[^>]*?(?: id="([^"]+)")?>/g)].map(
       ([, level, id]) => `${level} ${id ?? ''}`,
     )
 
-    expect(headings).toEqual(['1 ', '2 uitslagen-geteld', '2 thuis-en-uit', '2 records', '2 opponents-link-heading'])
+    expect(headings).toEqual([
+      '1 ',
+      '2 uitslagen-geteld',
+      '2 per-dag-van-de-week',
+      '2 thuis-en-uit',
+      '2 records',
+      '2 opponents-link-heading',
+    ])
     expect(html).toContain('<h1 class="hf-heading-1">Resultaten</h1>')
     expect(html).toMatch(/<option value="alle" selected="">Alle seizoenen<\/option>/)
   })
@@ -103,6 +110,31 @@ describe('the page /wedstrijden/resultaten/alle', () => {
     expect(records.match(/<dl /g)).toHaveLength(1)
     expect(records).toContain('<dt class="hf-meta">Langste reeks zonder nederlaag</dt><dd><p>')
     expect(records).toContain('<dt class="hf-meta">Grootste overwinning</dt><dd><div class="hf-match"')
+  })
+
+  it('has the card Per dag van de week, over all seasons, with the button for an image', async () => {
+    const card = cardOf(await render(), 'per-dag-van-de-week')
+    const rows = [...card.matchAll(/<tr><th scope="row">([^<]*)<\/th>(.*?)<\/tr>/g)].map(([, day, cells]) => [
+      day,
+      ...[...(cells ?? '').matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(([, cell]) => cell),
+    ])
+
+    // Three Saturdays, one of them in 2001/02, and the defeat in the cup on a Tuesday.
+    expect(rows).toEqual([
+      ['Dinsdag', '1', '0', '0', '1'],
+      ['Zaterdag', '3', '2', '1', '0'],
+    ])
+    expect(card).toContain('De uitslagen van sc Heerenveen per dag van de week sinds 2001/02')
+    expect(card).toContain('data-hf-card-share')
+  })
+
+  it('gives the points per match of the Eredivisie on that card, three for a win in every season', async () => {
+    const card = cardOf(await render({ competitie: 'eredivisie' }), 'per-dag-van-de-week')
+
+    expect(card).toContain('<th scope="row">Zaterdag</th>')
+    expect(card).toContain('2,33')
+    expect(card).not.toContain('Dinsdag')
+    expect(card).toContain('in de Eredivisie.')
   })
 
   it('links a score to the search, but not thuis and uit', async () => {

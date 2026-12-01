@@ -49,12 +49,13 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/resultaten', () => {
-  it('shows the current season, with the four cards and the season chosen', async () => {
+  it('shows the current season, with the five cards and the season chosen', async () => {
     const html = await render()
 
     expect(getMatchData).toHaveBeenCalledExactlyOnceWith('2026/27')
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'uitslagen-geteld',
+      'per-dag-van-de-week',
       'thuis-en-uit',
       'records',
       'opponents-link-heading',

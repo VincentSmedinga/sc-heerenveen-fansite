@@ -88,10 +88,10 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   '/wedstrijden/doelpunten/alle': ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen'],
   // The theme page Historie (#1816): the chart, the table of the seasons and the head coaches.
   '/wedstrijden/historie': ['seizoen-voor-seizoen', 'de-seizoenen', 'resultaten-per-hoofdtrainer'],
-  // The theme page Resultaten (#1814), of a season and of all seasons: the same three cards
-  // with an anchor.
-  '/wedstrijden/resultaten': ['uitslagen-geteld', 'thuis-en-uit', 'records'],
-  '/wedstrijden/resultaten/alle': ['uitslagen-geteld', 'thuis-en-uit', 'records'],
+  // The theme page Resultaten (#1814), of a season and of all seasons: the same four cards
+  // with an anchor; Per dag van de week came with #1822.
+  '/wedstrijden/resultaten': ['uitslagen-geteld', 'per-dag-van-de-week', 'thuis-en-uit', 'records'],
+  '/wedstrijden/resultaten/alle': ['uitslagen-geteld', 'per-dag-van-de-week', 'thuis-en-uit', 'records'],
   // The theme page Rondom (#1815). Of all seasons it has no Formaties.
   '/wedstrijden/rondom': ['toeschouwers', 'scheidsrechters', 'formaties'],
   '/wedstrijden/rondom/alle': ['toeschouwers', 'scheidsrechters'],

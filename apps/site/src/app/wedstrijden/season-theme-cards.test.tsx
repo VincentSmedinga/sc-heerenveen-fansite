@@ -176,7 +176,7 @@ describe('the cards of the theme pages of a season', () => {
     }
   })
 
-  it('lets the visitor make an image of each of the nine cards', async () => {
+  it('lets the visitor make an image of each of the ten cards', async () => {
     const html = await render()
     const shareable = [...html.matchAll(/<section class="[^"]*hf-card-shareable[^"]*" aria-labelledby="([^"]+)"/g)].map(
       ([, id]) => id,
@@ -187,13 +187,14 @@ describe('the cards of the theme pages of a season', () => {
       'hoe-de-wedstrijden-verlopen',
       'reeksen',
       'uitslagen-geteld',
+      'per-dag-van-de-week',
       'thuis-en-uit',
       'records',
       'doelpunten-per-kwartier',
       'de-nul-gehouden',
       'toeschouwers',
     ])
-    expect(html.match(/data-hf-card-share/g)).toHaveLength(9)
+    expect(html.match(/data-hf-card-share/g)).toHaveLength(10)
   })
 
   it('has no button for an image on a card that has no facts yet', async () => {
