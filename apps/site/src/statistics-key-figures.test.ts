@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { CompetitionTally } from './competitionTally'
 import type { CountryTally } from './countryTally'
 import type { HomeAwayTally } from './matches'
+import type { PointsCount } from './points'
 
 import {
   allSeasonsKeyFigures,
@@ -88,10 +89,22 @@ describe('the key figures of the theme page Resultaten', () => {
   })
 
   it('writes a goal difference of nothing without a sign, and names the first season of all seasons', () => {
-    const figures = resultsKeyFigures(tally({ goalsAgainst: 69, played: 1 }), 'all', league, '1990/91')
+    const figures = resultsKeyFigures(tally({ goalsAgainst: 69, played: 1 }), 'all', league, { since: '1990/91' })
 
     expect(text(figures)[0]).toBe('1 wedstrijd, gespeeld in alle competities sinds 1990/91')
     expect(figures.at(-1)?.figure).toBe('0')
+  })
+
+  it('says how the points per match count: two for a win, or three also until 1994/95', () => {
+    const rule = (points: PointsCount) => text(resultsKeyFigures(tally(), 'league', league, { points }))[2]
+
+    expect(rule({ perWin: 2 })).toBe('1,40 punten per wedstrijd, 2 voor winst en 1 voor gelijk, in de Eredivisie')
+    expect(rule({ includesTwoPointSeasons: true, perWin: 3 })).toBe(
+      '1,40 punten per wedstrijd, 3 voor winst en 1 voor gelijk, ook tot en met 1994/95, in de Eredivisie',
+    )
+    expect(rule({ includesTwoPointSeasons: false, perWin: 3 })).toBe(
+      '1,40 punten per wedstrijd, 3 voor winst en 1 voor gelijk, in de Eredivisie',
+    )
   })
 
   it('has no figures without a played match', () => {
@@ -165,8 +178,16 @@ describe('the key figures of the theme page Seizoen', () => {
       '17e plek in de Eredivisie, in de eindstand',
       '34 wedstrijden in de Eredivisie, gespeeld in 1990/91',
       '9–6–19 gewonnen, gelijk, verloren, in de Eredivisie',
-      '24 punten, in de Eredivisie',
+      '24 punten, 2 voor winst en 1 voor gelijk, in de Eredivisie',
     ])
+  })
+
+  it('says how the points count until 1994/95, and nothing about it from 1995/96 on', () => {
+    const points = (season: string) =>
+      text(seasonKeyFigures([ours()], tally(), 'Eredivisie', { current: false, season }))[3]
+
+    expect(points('1994/95')).toBe('24 punten, 2 voor winst en 1 voor gelijk, in de Eredivisie')
+    expect(points('1995/96')).toBe('24 punten, in de Eredivisie')
   })
 
   it('says that the place is that of the table of now in the current season', () => {
@@ -190,16 +211,20 @@ describe('the key figures of the theme page Seizoen', () => {
   it('says how many points were taken off', () => {
     const figures = seasonKeyFigures([ours({ points: 1, pointsDeducted: 2 })], tally(), 'Eredivisie', past)
 
-    expect(text(figures)[3]).toBe('1 punt, in de Eredivisie, na 2 punten aftrek')
+    expect(text(figures)[3]).toBe('1 punt, 2 voor winst en 1 voor gelijk, in de Eredivisie, na 2 punten aftrek')
   })
 
-  it('counts the results of the league, 3 points for a win and no place, without a row of ours with a match', () => {
+  it('counts the results of the league with the points of the season and no place, without a row of ours with a match', () => {
     for (const standings of [[], [row('Ajax', 1)], [ours({ played: 0 })]]) {
+      // 15 wins and 10 draws: 40 points with two for a win, and 55 with three.
       expect(text(seasonKeyFigures(standings, tally(), 'Eerste divisie', past))).toEqual([
         '39 wedstrijden in de Eerste divisie, gespeeld in 1990/91',
         '15–10–14 gewonnen, gelijk, verloren, in de Eerste divisie',
-        '55 punten, in de Eerste divisie',
+        '40 punten, 2 voor winst en 1 voor gelijk, in de Eerste divisie',
       ])
+      expect(
+        text(seasonKeyFigures(standings, tally(), 'Eerste divisie', { current: false, season: '1995/96' }))[2],
+      ).toBe('55 punten, in de Eerste divisie')
     }
   })
 

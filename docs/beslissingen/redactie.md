@@ -2721,6 +2721,7 @@
     `pointsOf` rekent het uit, op één plek.
     **Later:** zie _Een wedstrijd die we op strafschoppen winnen, telt overal als winst_ (7 november 2026) in `site.md`: een wedstrijd die we op strafschoppen winnen is een winst en geeft 3 punten, en een die we zo verliezen geeft er 0.
   - **De regel onder de tabel** zegt "P punten (3 per winst, 1 per gelijkspel)", omdat dit geen stand is en P hier iets anders kan lijken.
+    **Later:** zie _Een kaart over één seizoen telt de punten zoals dat seizoen ze telde_ in `site.md` (1 december 2026): telt de lijst een seizoen tot en met 1994/95, dan zegt de regel over de gegevens "Winst telt hier 3 punten, ook tot en met 1994/95.".
   - **De rijen Punten** op de pagina van een club (#406) blijven zoals ze zijn.
 - **Waarom:** de projecteigenaar zoekt de club waartegen we het best deden, en daarvoor zijn de punten en het saldo de maat.
   Sorteren op de doelpunten voor zette Sparta bovenaan, een club waartegen we veel scoorden en veel kregen.

@@ -581,6 +581,7 @@ describe('topPointsOf', () => {
   const record = (name: string, won: number, drawn: number, lost: number): PublicClubRecord => ({
     country: null,
     drawn,
+    firstPlayedSeason: '2024/25',
     goalsAgainst: 0,
     goalsFor: 0,
     id: name.length,
@@ -666,8 +667,28 @@ describe('topPointsOf', () => {
   })
 
   it('has no places, and no matches, when no club has five played matches', () => {
-    expect(topPointsOf([record('Vier', 4, 0, 0)], 'all')).toEqual({ clubs: 0, places: [], played: 0 })
-    expect(topPointsOf([], 'all')).toEqual({ clubs: 0, places: [], played: 0 })
+    const none = { clubs: 0, includesTwoPointSeasons: false, places: [], played: 0 }
+
+    expect(topPointsOf([record('Vier', 4, 0, 0)], 'all')).toEqual(none)
+    expect(topPointsOf([], 'all')).toEqual(none)
+  })
+
+  it('counts three for a win in every season, and knows when a club that counts goes back before 1995/96', () => {
+    const since = (name: string, played: number, firstPlayedSeason: string) => ({
+      ...record(name, played, 0, 0),
+      firstPlayedSeason,
+    })
+
+    for (const rank of [topPointsOf, hardestOf]) {
+      expect(rank([since('Oud', 5, '1994/95')], 'all')).toMatchObject({
+        includesTwoPointSeasons: true,
+        places: [{ name: 'Oud', points: 15 }],
+      })
+      // A club with too few matches is not counted, so its old season is not either.
+      expect(rank([since('Nieuw', 5, '1995/96'), since('Oud', 4, '1990/91')], 'all').includesTwoPointSeasons).toBe(
+        false,
+      )
+    }
   })
 })
 
@@ -675,6 +696,7 @@ describe('hardestOf', () => {
   const record = (name: string, won: number, drawn: number, lost: number): PublicClubRecord => ({
     country: null,
     drawn,
+    firstPlayedSeason: '2024/25',
     goalsAgainst: 0,
     goalsFor: 0,
     id: name.length,
@@ -733,11 +755,11 @@ describe('hardestOf', () => {
   it('has at most five places, and one for each club that counts when there are fewer', () => {
     expect(hardestOf(many, 'all').places).toHaveLength(5)
     expect(hardestOf([...many.slice(0, 2), record('Vier', 0, 0, 4)], 'all').places).toHaveLength(2)
-    expect(hardestOf([record('Vier', 0, 0, 4)], 'all')).toEqual({ clubs: 0, places: [], played: 0 })
+    expect(hardestOf([record('Vier', 0, 0, 4)], 'all')).toMatchObject({ clubs: 0, places: [], played: 0 })
   })
 
   it('has no places when there is no club', () => {
-    expect(hardestOf([], 'all')).toEqual({ clubs: 0, places: [], played: 0 })
+    expect(hardestOf([], 'all')).toEqual({ clubs: 0, includesTwoPointSeasons: false, places: [], played: 0 })
   })
 
   it('shares no club with the top 5 when there are ten clubs and no two are level', () => {
@@ -769,6 +791,7 @@ describe.each([
   const record = (name: string, played: number): PublicClubRecord => ({
     country: null,
     drawn: 0,
+    firstPlayedSeason: '2024/25',
     goalsAgainst: 0,
     goalsFor: 0,
     id: name.length,
@@ -802,6 +825,7 @@ describe('the order of Het makkelijkst and Het moeilijkst', () => {
     return {
       country: null,
       drawn,
+      firstPlayedSeason: '2024/25',
       goalsAgainst: goals[1],
       goalsFor: goals[0],
       id: name.length,

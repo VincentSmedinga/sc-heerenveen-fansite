@@ -5,8 +5,9 @@ import { notFound } from 'next/navigation'
 import { AttendanceRecordsCard } from '#src/AllSeasonsCards'
 import { parseCompetition } from '#src/competition'
 import { sourceOf } from '#src/match-sources'
-import { attendanceRecordsOf, choiceFor } from '#src/matches'
+import { attendanceRecordsOf, choiceFor, playedMatchesOf } from '#src/matches'
 import { OpponentsCredit } from '#src/OpponentViews'
+import { pointsOverSeasons } from '#src/points'
 import { refereesOf, topRefereeCount } from '#src/referees'
 import { RefereesCard } from '#src/RefereesCard'
 import { aroundPath, type SearchParams } from '#src/season-page'
@@ -60,6 +61,14 @@ export async function AllAroundPage({ searchParams }: { searchParams: Promise<Se
   const since = seasons.at(-1) ?? '1990/91'
   const attendance = attendanceRecordsOf(matches, competition)
   const referees = refereesOf(matches, competition, { top: topRefereeCount })
+  // Three points for a win in every season, and the card says so when one gave two. Only the
+  // matches of the referees that the top compares count for that: those with enough matches.
+  const compared = new Set(
+    refereesOf(matches, competition, { top: Number.POSITIVE_INFINITY }).rows.map(({ name }) => name),
+  )
+  const points = pointsOverSeasons(
+    playedMatchesOf(matches, competition).filter((match) => compared.has(match.referee?.trim() ?? '')),
+  )
 
   return (
     <ThemePage
@@ -84,7 +93,7 @@ export async function AllAroundPage({ searchParams }: { searchParams: Promise<Se
       side={
         referees.known === 0
           ? undefined
-          : { cards: <RefereesCard {...referees} surface="default" top />, label: 'De scheidsrechters' }
+          : { cards: <RefereesCard {...referees} points={points} surface="default" top />, label: 'De scheidsrechters' }
       }
       theme="Rondom"
     />

@@ -12,6 +12,7 @@ const competitions = ['Eredivisie', 'KNVB Beker']
 const result = (extra: Partial<CoachResult>): CoachResult => ({
   drawn: 1,
   from: '2015-07-01',
+  includesTwoPointSeasons: false,
   interim: false,
   lost: 1,
   name: 'Foppe de Haan',

@@ -770,6 +770,7 @@ Vier queries in `queries.ts` zijn voor de pagina's van de tegenstanders:
   Met `venue` `home` of `away` tellen alleen de thuis- of de uitwedstrijden.
   Een wedstrijd telt als gewonnen, gelijk of verloren op de strafschoppen als die er waren, en anders op de doelpunten zoals Wikipedia ze geeft, dus een bekerwedstrijd die op strafschoppen is beslist, is gewonnen of verloren.
   De doelpunten voor en tegen blijven die van de stand na de verlenging.
+  `firstPlayedSeason` is het oudste seizoen van de gespeelde wedstrijden die tellen, of leeg voor een club zonder gespeelde wedstrijd: daaraan ziet een pagina of ze een seizoen met 2 punten voor winst meetelt.
   Zonder `competition` tellen alle wedstrijden, met `competition: 'Eredivisie'` alleen die van de competitie, en een club die we alleen in de beker troffen staat er dan niet in.
   Een club met alleen wedstrijden die nog niet zijn gespeeld, staat erin met nullen.
 - `findClubBySlug(db, slug)` geeft één club met zijn `id`, `slug`, `name`, `wikipediaPage` en de andere schrijfwijzen die Wikipedia gebruikt (`otherNames`, van A tot Z; het zijn geen naamswijzigingen), of niets voor een slug die niemand heeft.

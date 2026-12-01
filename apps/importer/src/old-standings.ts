@@ -7,6 +7,7 @@ import type { Database } from '@fansite/db/client'
 import type { StandingsCompetition } from '@fansite/db/schema'
 
 import { matches, standings, wikipediaPages } from '@fansite/db/schema'
+import { pointsPerWinIn } from '@fansite/db/season'
 import { and, desc, eq } from 'drizzle-orm'
 
 import type { Fetcher } from './fetcher.ts'
@@ -140,11 +141,6 @@ export async function importOldStandings(
   })
 
   return { competition: page.competition, kind: 'imported', rows: table.rows.length, season, validOn, warnings }
-}
-
-/** A win earned two points until 1994/95, and three from 1995/96 on. */
-export function pointsPerWinIn(season: string): number {
-  return Number(season.slice(0, 4)) < 1995 ? 2 : 3
 }
 
 /** A warning for each way our row differs from our matches, if we have all of them. */

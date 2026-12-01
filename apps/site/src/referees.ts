@@ -1,4 +1,5 @@
 import type { PublicMatch } from '@fansite/db/queries'
+import type { PointsPerWin } from '@fansite/db/season'
 
 import { type CompetitionChoice } from './competition'
 import { resultOf } from './match-result'
@@ -13,8 +14,9 @@ export const topRefereeCount = 5
 /** The matches a referee needs for the top of all seasons: after one win nobody leads. */
 export const topRefereeMinimum = 5
 
-/** The points per match of a referee: 3 for a win and 1 for a draw, as the card counts them. */
-export const pointsPerMatchOf = ({ drawn, played, won }: RefereeRow) => (3 * won + drawn) / played
+/** The points per match of a referee: `pointsPerWin` for a win and 1 for a draw. */
+export const pointsPerMatchOf = ({ drawn, played, won }: RefereeRow, pointsPerWin: PointsPerWin = 3) =>
+  (pointsPerWin * won + drawn) / played
 
 /** The last word of a name, by which referees with as many points and matches are ordered. */
 const lastName = (name: string) => name.split(/\s+/u).at(-1) ?? name
@@ -28,12 +30,13 @@ const lastName = (name: string) => name.split(/\s+/u).at(-1) ?? name
  * `referees` is the number of different names. With `top` only the referees with at least
  * `topRefereeMinimum` matches count, in `referees` too, and only the first `top` places are in
  * `rows`: a name that shares the last place with another stays in, so five places can be six
- * names.
+ * names. The points per match count `pointsPerWin` for a win: what a card of one season gets
+ * from that season, and 3 over more seasons.
  */
 export function refereesOf(
   matches: readonly PublicMatch[],
   choice: CompetitionChoice,
-  { top }: { top?: number } = {},
+  { pointsPerWin = 3, top }: { pointsPerWin?: PointsPerWin; top?: number } = {},
 ): { known: number; played: number; referees: number; rows: RefereeRow[] } {
   const played = playedMatchesOf(matches, choice)
   const tallies = new Map<string, RefereeRow>()
@@ -58,9 +61,10 @@ export function refereesOf(
   }
 
   const counted = [...tallies.values()].filter((row) => top === undefined || row.played >= topRefereeMinimum)
+  const average = (row: RefereeRow) => pointsPerMatchOf(row, pointsPerWin)
   const sorted = counted.sort(
     (a, b) =>
-      pointsPerMatchOf(b) - pointsPerMatchOf(a) ||
+      average(b) - average(a) ||
       b.played - a.played ||
       lastName(a.name).localeCompare(lastName(b.name), 'nl') ||
       a.name.localeCompare(b.name, 'nl'),
@@ -76,8 +80,7 @@ export function refereesOf(
         ? sorted
         : sorted.filter(
             (row) =>
-              pointsPerMatchOf(row) > pointsPerMatchOf(edgeRow) ||
-              (pointsPerMatchOf(row) === pointsPerMatchOf(edgeRow) && row.played >= edgeRow.played),
+              average(row) > average(edgeRow) || (average(row) === average(edgeRow) && row.played >= edgeRow.played),
           ),
   }
 }

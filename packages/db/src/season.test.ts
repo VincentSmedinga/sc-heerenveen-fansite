@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { amsterdamToUtc, seasonOf, seasonStart, utcToAmsterdam } from './season.ts'
+import { amsterdamToUtc, lastTwoPointSeason, pointsPerWinIn, seasonOf, seasonStart, utcToAmsterdam } from './season.ts'
 
 describe('the season', () => {
   it('starts on 1 July', () => {
@@ -16,6 +16,12 @@ describe('the season', () => {
 
   it('knows its first day', () => {
     expect(seasonStart('2026/27')).toBe('2026-07-01')
+  })
+
+  it('gave two points for a win until 1994/95, and three from 1995/96 on', () => {
+    expect(lastTwoPointSeason).toBe('1994/95')
+    expect(['1990/91', '1993/94', '1994/95'].map(pointsPerWinIn)).toEqual([2, 2, 2])
+    expect(['1995/96', '1999/00', '2026/27'].map(pointsPerWinIn)).toEqual([3, 3, 3])
   })
 })
 

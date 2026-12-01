@@ -154,6 +154,41 @@ describe('listClubRecords', () => {
     ])
   })
 
+  it('gives the oldest season of the played matches that are counted, and null without one', async () => {
+    await store(
+      played('FC Twente', 2, 0),
+      played('FC Twente', 1, 0, { matchDate: '1995-02-01', season: '1994/95' }),
+      played('FC Twente', 0, 0, {
+        goalsAgainst: null,
+        goalsFor: null,
+        matchDate: '1991-02-01',
+        season: '1990/91',
+        status: 'result_unknown',
+      }),
+      played('Quick Boys', 3, 1, { competition: 'KNVB Beker', matchDate: '1993-10-09', season: '1993/94' }),
+      {
+        competition: 'Eredivisie',
+        dateText: 'februari 2027',
+        home: true,
+        matchDate: '2027-02-06',
+        opponent: 'Vitesse',
+        round: 'Speelronde 20',
+        season: '2026/27',
+        status: 'scheduled',
+      },
+    )
+
+    expect(await listClubRecords(database.db)).toMatchObject([
+      { firstPlayedSeason: '1994/95', name: 'FC Twente' },
+      { firstPlayedSeason: '1993/94', name: 'Quick Boys' },
+      { firstPlayedSeason: null, name: 'Vitesse' },
+    ])
+    expect(await listClubRecords(database.db, { competition: 'Eredivisie' })).toMatchObject([
+      { firstPlayedSeason: '1994/95', name: 'FC Twente' },
+      { firstPlayedSeason: null, name: 'Vitesse' },
+    ])
+  })
+
   it('counts a cup tie that a shoot-out decided as won or lost, with the goals as they were', async () => {
     const cup = (penaltiesFor: number, penaltiesAgainst: number) =>
       played('Testdorp FC', 1, 1, { competition: 'KNVB Beker', extraTime: true, penaltiesAgainst, penaltiesFor })

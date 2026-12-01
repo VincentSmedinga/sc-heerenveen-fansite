@@ -30,6 +30,7 @@ const record = (
 ): PublicClubRecord => ({
   country: null,
   drawn,
+  firstPlayedSeason: '2024/25',
   goalsAgainst,
   goalsFor,
   id: name.length,
@@ -156,6 +157,30 @@ describe('ClubsCard', () => {
     expect(container.querySelectorAll('tbody td.hf-more-column')).toHaveLength(records.length * 3)
     expect(container.querySelectorAll('.hf-table-legend-item.hf-more-column')).toHaveLength(3)
     expect(container.querySelectorAll('.hf-table-legend-item')).toHaveLength(6)
+  })
+
+  it('counts three for a win over seasons with two, and says so in the line under the list', () => {
+    const early = records.map((entry, index) => (index === 0 ? { ...entry, firstPlayedSeason: '1994/95' } : entry))
+    const { container } = render(
+      <ClubsCard
+        address="/tegenstanders"
+        choice="all"
+        competitions={['Eredivisie']}
+        query=""
+        records={early}
+        since="1990/91"
+      />,
+    )
+
+    expect(figures(5)).toEqual(['14', '4', '15'])
+    expect(container.textContent).toContain('3 clubs, sinds 1990/91. Winst telt hier 3 punten, ook tot en met 1994/95.')
+  })
+
+  it('says nothing about it when every season of the list gave three', () => {
+    const { container } = render(card())
+
+    expect(container.querySelector('.hf-table-legend')?.textContent).toContain('punten (3 per winst, 1 per gelijkspel)')
+    expect(container.textContent).not.toContain('1994/95')
   })
 
   it('shows the flag of the country before the name, as decoration in a link named by the club', () => {
@@ -296,6 +321,17 @@ describe.each([
     // Eleven clubs count, and the last six are left out.
     expect(screen.queryByRole('button', { name: /meer|Herstel/ })).toBeNull()
     expect(document.querySelector('details, [aria-live]')).toBeNull()
+  })
+
+  it('says that it counts three for a win when a counted club goes back to a season with two', () => {
+    const early = venueRecords.all.map((entry) => ({ ...entry, firstPlayedSeason: '1990/91' }))
+
+    render(make({ records: { ...venueRecords, all: early } }))
+
+    expect(document.body.textContent).toContain('Punten: 3 voor winst en 1 voor gelijk, ook tot en met 1994/95.')
+    // The venue Thuis has clubs of later seasons only.
+    chooseVenue('Thuis')
+    expect(document.body.textContent).not.toContain('1994/95')
   })
 
   it('cannot be sorted, and has real column headers and a link named by the club', () => {

@@ -18,7 +18,7 @@ import {
   type PublicClubRecord,
   type PublicSeasonWikipediaPage,
 } from '@fansite/db/queries'
-import { seasonOf } from '@fansite/db/season'
+import { pointsPerWinIn, seasonOf } from '@fansite/db/season'
 import { listClubStadiumLines, type StadiumLine } from '@fansite/db/stadiums'
 
 import { cacheFor, cacheForKey } from './cache'
@@ -504,8 +504,15 @@ export function stadiumsOf(matches: readonly PublicClubMatch[]): Stadium[] {
   return stadiums.map(({ firstSeason, lastSeason, name }) => ({ firstSeason, lastSeason, name }))
 }
 
-/** The points against a club: 3 for a win and 1 for a draw, in the cup too. */
+/**
+ * The points against a club over all seasons: 3 for a win and 1 for a draw, in the cup too, and
+ * in a season until 1994/95 as well.
+ */
 export const pointsOf = (record: { drawn: number; won: number }) => record.won * 3 + record.drawn
+
+/** Whether one of these records counts a match of a season that gave two points for a win. */
+export const recordsCountTwoPointSeason = (records: readonly PublicClubRecord[]) =>
+  records.some((record) => record.firstPlayedSeason !== null && pointsPerWinIn(record.firstPlayedSeason) === 2)
 
 /**
  * How many played matches a club needs, within the choice of competition, for the lists of the
@@ -564,8 +571,9 @@ export function pointsSortValues(records: readonly PublicClubRecord[]) {
 
 /**
  * The first places of the clubs that have enough played matches for `choice`, in the order of
- * `compare` and then by name. `clubs` is how many have enough, and `played` is the number of
- * matches of all of them, not only of those shown.
+ * `compare` and then by name. `clubs` is how many have enough, `played` is the number of
+ * matches of all of them, not only of those shown, and `includesTwoPointSeasons` whether one of
+ * those matches is of a season that gave two points for a win.
  */
 function rankingOf(
   records: readonly PublicClubRecord[],
@@ -586,7 +594,12 @@ function rankingOf(
       slug: record.slug,
     }))
 
-  return { clubs: counting.length, places, played: counting.reduce((sum, record) => sum + record.played, 0) }
+  return {
+    clubs: counting.length,
+    includesTwoPointSeasons: recordsCountTwoPointSeason(counting),
+    places,
+    played: counting.reduce((sum, record) => sum + record.played, 0),
+  }
 }
 
 /** How many places the card Het makkelijkst shows. */

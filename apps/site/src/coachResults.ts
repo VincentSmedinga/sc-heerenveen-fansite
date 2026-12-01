@@ -1,6 +1,6 @@
 import type { PublicStaff } from '@fansite/db/queries'
 
-import { seasonOf } from '@fansite/db/season'
+import { pointsPerWinIn, seasonOf } from '@fansite/db/season'
 import { rangeOf } from '@fansite/db/staff'
 import { formatNumber } from '@fansite/design-system/number'
 
@@ -13,6 +13,8 @@ export type CoachResult = {
   drawn: number
   /** The first day of the period (`2019-01-01`), which the card sorts on. */
   from: string
+  /** Whether one of the matches counted is of a season that gave two points for a win. */
+  includesTwoPointSeasons: boolean
   interim: boolean
   lost: number
   name: string
@@ -25,7 +27,10 @@ export type CoachResult = {
   won: number
 }
 
-/** What the count needs of a match: the day, the competition and the score, ours first. */
+/**
+ * What the count needs of a match: the season, the day, the competition and the score, ours
+ * first.
+ */
 export type DatedMatch = {
   competition: string
   goalsAgainst: null | number
@@ -33,6 +38,7 @@ export type DatedMatch = {
   matchDate: string
   penaltiesAgainst: null | number
   penaltiesFor: null | number
+  season: string
   status: string
 }
 
@@ -54,7 +60,9 @@ const monthOf = (date: string, precision: PublicStaff['startPrecision']) =>
  * competition for `all`. A day that two periods hold, because a date known to the month or
  * year only reaches into the next period, counts for the coach who began first: the vague date
  * is the one that is less sure. A coach without a match is not in the list, so the coaches of
- * before our matches (2010/11) are not either. `coaches` are in the order they began.
+ * before our matches (2010/11) are not either. `coaches` are in the order they began. A win
+ * counts 3 points in every season, also one that gave 2, because the card compares coaches of
+ * different seasons; `includesTwoPointSeasons` says that a match of such a season is counted.
  */
 export function coachResultsOf(
   coaches: readonly PublicStaff[],
@@ -67,7 +75,7 @@ export function coachResultsOf(
     until:
       coach.endDate === null || coach.endPrecision === null ? undefined : firstDay(coach.endDate, coach.endPrecision),
   }))
-  const counts = periods.map(() => ({ drawn: 0, lost: 0, won: 0 }))
+  const counts = periods.map(() => ({ drawn: 0, includesTwoPointSeasons: false, lost: 0, won: 0 }))
 
   for (const match of matches) {
     if (
@@ -88,6 +96,8 @@ export function coachResultsOf(
       continue
     }
 
+    count.includesTwoPointSeasons ||= pointsPerWinIn(match.season) === 2
+
     const result = resultOf({ ...match, goalsAgainst: match.goalsAgainst, goalsFor: match.goalsFor })
 
     if (result === 'win') {
@@ -101,7 +111,12 @@ export function coachResultsOf(
 
   return periods
     .flatMap(({ coach, from }, index) => {
-      const { drawn, lost, won } = counts[index] ?? { drawn: 0, lost: 0, won: 0 }
+      const { drawn, includesTwoPointSeasons, lost, won } = counts[index] ?? {
+        drawn: 0,
+        includesTwoPointSeasons: false,
+        lost: 0,
+        won: 0,
+      }
       const played = won + drawn + lost
 
       return played === 0
@@ -110,6 +125,7 @@ export function coachResultsOf(
             {
               drawn,
               from,
+              includesTwoPointSeasons,
               interim: coach.interim,
               lost,
               name: coach.name,

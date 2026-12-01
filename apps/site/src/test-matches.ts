@@ -332,6 +332,7 @@ export const coachResultData: Awaited<ReturnType<typeof getCoachResultData>> = {
       matchDate: '2025-09-14',
       penaltiesAgainst: null,
       penaltiesFor: null,
+      season: '2025/26',
       status: 'played',
     },
     {
@@ -341,6 +342,7 @@ export const coachResultData: Awaited<ReturnType<typeof getCoachResultData>> = {
       matchDate: '2025-10-30',
       penaltiesAgainst: null,
       penaltiesFor: null,
+      season: '2025/26',
       status: 'played',
     },
     {
@@ -350,6 +352,7 @@ export const coachResultData: Awaited<ReturnType<typeof getCoachResultData>> = {
       matchDate: '2026-02-01',
       penaltiesAgainst: null,
       penaltiesFor: null,
+      season: '2025/26',
       status: 'played',
     },
   ],
