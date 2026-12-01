@@ -24,9 +24,10 @@ export const allAroundMetadata = (): Promise<Metadata> => themeAllSeasonsMetadat
 
 /**
  * Rondom of all seasons since 1990/91, `/wedstrijden/rondom/alle`: the theme page of a season
- * (see AroundPage) with every card counting every match. Toeschouwers has sentences and no
- * chart, Scheidsrechters shows its top, and there is no Formaties. A value of `?competitie=`
- * that is not known, or given twice, is the page "niet gevonden".
+ * (see AroundPage) with every card counting every match. Toeschouwers has a line with the
+ * average of each season in place of the bar for each match, Scheidsrechters shows its top,
+ * and there is no Formaties. A value of `?competitie=` that is not known, or given twice, is
+ * the page "niet gevonden".
  */
 export async function AllAroundPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { competitie } = await searchParams

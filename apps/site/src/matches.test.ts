@@ -4,6 +4,8 @@ import { competitions } from '@fansite/db/schema'
 import { describe, expect, it } from 'vitest'
 
 import {
+  type AllMatch,
+  attendanceBySeasonOf,
   attendanceOf,
   attendanceRecordsOf,
   cleanSheetsOf,
@@ -2697,5 +2699,91 @@ describe('attendanceRecordsOf', () => {
 
   it('has no record without a number', () => {
     expect(attendanceRecordsOf([at(null)])).toMatchObject({ average: undefined, known: 0, mostEver: undefined })
+  })
+})
+
+describe('attendanceBySeasonOf', () => {
+  /** Home matches of one season, each with its number of visitors, or `null` without one. */
+  const homeIn = (season: string, crowds: (null | number)[], extra: Partial<AllMatch> = {}) =>
+    crowds.map(
+      (attendance) =>
+        ({
+          ...match('Speelronde 1', 'played', '2026-08-01'),
+          attendance,
+          competition: 'Eredivisie',
+          home: true,
+          season,
+          ...extra,
+        }) as AllMatch,
+    )
+  const averagesOf = (matches: AllMatch[]) =>
+    attendanceBySeasonOf(matches).rows.map(({ average, season, tooFew }) => [season, average, tooFew])
+
+  it('averages the home matches of each season with a number, the oldest season first', () => {
+    const matches = [
+      ...homeIn('2001/02', [10_000, 20_000, 16_000, 14_001]),
+      ...homeIn('2000/01', [8000]),
+      ...homeIn('2001/02', [90_000], { home: false }),
+      ...homeIn('2001/02', [null], { status: 'scheduled' }),
+    ]
+
+    expect(averagesOf(matches)).toEqual([
+      ['2000/01', 8000, false],
+      ['2001/02', 15_000, false],
+    ])
+  })
+
+  it('has no average for a season with fewer than 3 of 4 known home matches', () => {
+    const matches = [
+      ...homeIn('2000/01', [10_000, 10_000, 10_000, null]),
+      ...homeIn('2001/02', [10_000, 10_000, null, null]),
+      ...homeIn('2002/03', [10_000, 10_000, null]),
+      ...homeIn('2003/04', [null]),
+    ]
+
+    expect(averagesOf(matches)).toEqual([
+      ['2000/01', 10_000, false],
+      ['2001/02', undefined, true],
+      ['2002/03', undefined, true],
+      ['2003/04', undefined, true],
+    ])
+  })
+
+  it('counts a match without an audience as known, and leaves it out of the average', () => {
+    const matches = [...homeIn('2019/20', [0, 0, 0, 0]), ...homeIn('2020/21', [0, 0, 0, 4000, 4500, null])]
+
+    expect(averagesOf(matches)).toEqual([
+      ['2019/20', undefined, false],
+      ['2020/21', 4250, false],
+    ])
+    // A match without a number is not one without an audience.
+    expect(attendanceBySeasonOf(matches).rows.map(({ crowdless }) => crowdless)).toEqual([4, 3])
+  })
+
+  it('keeps a season without a home match of the choice, which is not one we know too little of', () => {
+    const matches = [
+      ...homeIn('2000/01', [10_000]),
+      ...homeIn('2001/02', [12_000], { competition: 'KNVB Beker' }),
+      ...homeIn('2002/03', [14_000], { home: false }),
+    ]
+
+    expect(attendanceBySeasonOf(matches, 'cup').rows).toEqual([
+      { average: undefined, crowdless: 0, played: 0, season: '2000/01', tooFew: false },
+      { average: 12_000, crowdless: 0, played: 1, season: '2001/02', tooFew: false },
+      { average: undefined, crowdless: 0, played: 0, season: '2002/03', tooFew: false },
+    ])
+  })
+
+  it('has the scale of the chart of one season, reaching the largest average', () => {
+    const matches = [...homeIn('2000/01', [8000]), ...homeIn('2001/02', [30_000, 18_000])]
+
+    expect(attendanceBySeasonOf(matches)).toMatchObject({ max: 30_000, ticks: [10_000, 20_000, 30_000] })
+  })
+
+  it('has no scale without a single average', () => {
+    expect(attendanceBySeasonOf([...homeIn('2000/01', [null]), ...homeIn('2001/02', [0])])).toMatchObject({
+      max: 0,
+      ticks: [],
+    })
   })
 })

@@ -5797,6 +5797,7 @@
 - **Alternatieven:** een aparte pagina voor alle seizoenen buiten Cijfers; een grafiek per thuiswedstrijd bij Toeschouwers; de reeksen als eigen kaart houden.
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): het adres bestaat niet meer.
   Resultaten, Doelpunten en Rondom hebben een eigen `/alle`, en Historie en Beker en Europa tellen altijd alle seizoenen.
+- **Later:** zie _Toeschouwers toont bij alle seizoenen het gemiddelde per seizoen_ (#1820): Toeschouwers heeft bij alle seizoenen weer een grafiek, nu een punt per seizoen.
 
 ## Spelers · Cijfers van alle seizoenen heeft de kaart Clubtopscorer per seizoen
 
@@ -8924,6 +8925,7 @@
 - **Alternatieven:** de grafiek ongeveer twee keer zo hoog maken en alle zes getallen houden; kortere getallen, zoals "30k".
   Tot en met 30.000 altijd 10.000, 20.000 en 30.000: dan komen de staafjes van de seizoenen tot 15.000 toeschouwers niet boven de helft.
   Altijd drie getallen: dan blijft bij een hoogste aantal van 16.000 bijna de helft van de grafiek leeg.
+- **Later:** zie _Toeschouwers toont bij alle seizoenen het gemiddelde per seizoen_ (#1820): de grafiek per seizoen op Rondom heeft dezelfde getallen opzij en dezelfde hoogte.
 
 ## Een zoeklink onder een kaart heet "Alle … wedstrijden …" en staat onderaan
 
@@ -9171,3 +9173,35 @@
     Een sterretje aan het eind van een naam uit Wikipedia, zoals "AZ *", valt daar weg: het zou op een voetnoot lijken.
   - **De zin onder de beker** noemt het lopende seizoen niet, want de beker kan nog beginnen.
   - **Een afgelaste wedstrijd** telt in geen van beide kaarten.
+
+## Toeschouwers toont bij alle seizoenen het gemiddelde per seizoen
+
+- **Datum:** 1 december 2026
+- **Besluit:** bij alle seizoenen heeft de kaart Toeschouwers een lijngrafiek met het gemiddelde aantal toeschouwers thuis per seizoen (#1820).
+  Een seizoen telt mee als we het aantal van minstens 3 van de 4 thuiswedstrijden kennen.
+  - De grafiek loopt van het eerste tot het laatste seizoen waarvan we wedstrijden hebben, bij elke keuze van competitie dezelfde.
+    Een seizoen zonder thuiswedstrijd in de gekozen competitie is een gat in de lijn, en de zin onder de grafiek noemt het niet.
+  - Opzij en in hoogte is ze gelijk aan de grafiek van een seizoen.
+    Onder de grafiek staat elk tiende seizoen, en minder als er geen ruimte is.
+    Elk vijfde seizoen past op geen enkele breedte met 37 seizoenen.
+  - Onder de grafiek zegt een alinea wat ze toont, en welke seizoenen te weinig aantallen hebben: "van 1990/91 tot en met 1992/93 en van 2007/08".
+  - De tabel onder "Per seizoen" heeft elk seizoen met een thuiswedstrijd, het nieuwste bovenaan.
+    Zonder punt staat er "Te weinig bekend" of "Zonder publiek".
+  - Zonder één punt staan er geen grafiek, geen alinea en geen tabel.
+- **Waarom:** een staaf per thuiswedstrijd zegt over 37 seizoenen niets, maar een gemiddelde per seizoen laat zien hoe de belangstelling veranderde.
+  Met minder bekende wedstrijden zegt het gemiddelde vooral iets over de wedstrijden die toevallig bekend zijn.
+- **Alternatieven:** elk seizoen met minstens één bekend aantal; de helft van de thuiswedstrijden als grens.
+
+## Een wedstrijd zonder publiek is bekend en telt niet in het gemiddelde per seizoen
+
+- **Datum:** 1 december 2026
+- **Besluit:** voor de grens van 3 van de 4 is een thuiswedstrijd zonder publiek een wedstrijd waarvan we het aantal kennen (#1820).
+  In het gemiddelde telt ze niet mee.
+  - Onder de grafiek zegt een zin per seizoen hoeveel thuiswedstrijden zonder publiek waren, en dat het gemiddelde alleen de wedstrijden met publiek telt.
+    Hij volgt de gegevens en de gekozen competitie: op de kopie van acceptatie zijn dat bij alle competities 17 van de 20 in 2020/21 en 7 van de 20 in 2021/22.
+  - De coronamaatregelen noemt hij als reden alleen als elk genoemd seizoen 2020/21 of 2021/22 is.
+    Van een andere wedstrijd zonder publiek weten we de reden niet.
+- **Waarom:** de kaart van een seizoen, de zin "Gemiddeld … per thuiswedstrijd" en de pagina van een club tellen het zo.
+  Op de kopie van acceptatie van 25 november 2026 kennen we van 2020/21 alle 20 thuiswedstrijden: 17 zonder publiek en 3 met, gemiddeld 4.167.
+- **Nadeel:** het punt van 2020/21 rust op 3 wedstrijden.
+- **Alternatieven:** de lege wedstrijden meetellen in het gemiddelde (2020/21 wordt dan 625, anders dan op de pagina van het seizoen); geen punt voor zo'n seizoen, met een eigen zin.

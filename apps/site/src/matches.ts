@@ -1743,6 +1743,12 @@ function goalGroups(goals: ScorerGoal[]): ScorerGoal[][] {
 
 export const attendanceStep = 5000
 
+/** The share of the home matches of a season we need a number of before it has an average. */
+const knownShare = 3 / 4
+
+/** The chart of the average attendance of each season: its rows and its scale. */
+export type AttendanceBySeason = Pick<Attendance, 'max' | 'ticks'> & { rows: SeasonCrowd[] }
+
 /**
  * What the card Toeschouwers of all seasons shows: the match with the most visitors, home or
  * away, and the home match with the most, and the average at home. A match without a number, or
@@ -1773,6 +1779,19 @@ export type RecordStreak = {
   seasons: { from: string; to: string }
 }
 
+/** The visitors of one season in the chart of all seasons. */
+export type SeasonCrowd = {
+  /** The average at the home matches with an audience, or undefined without a point. */
+  average: number | undefined
+  /** The played home matches of the choice that had no audience: their number is 0. */
+  crowdless: number
+  /** The played home matches the choice counts. */
+  played: number
+  season: string
+  /** Whether we know too few of the numbers of those matches (see `attendanceBySeasonOf`). */
+  tooFew: boolean
+}
+
 /** What the card Records of all seasons shows, and what it is based on. */
 export type SeasonRecords = {
   /** The played matches with a score that the choice counts. */
@@ -1786,13 +1805,49 @@ export type SeasonRecords = {
 }
 
 /**
+ * The average attendance at our home matches in each season, for the chart of all seasons, the
+ * oldest first: every season of the matches given, also one the choice counts no home match of.
+ * A season has an average when we know the number of at least `knownShare` of its played home
+ * matches, because with fewer the average says more about the matches we happen to know than
+ * about the season. A match without an audience has a number, 0, so it is known, and like in
+ * `attendanceOf` it is no part of the average: a season of which every known match had none
+ * has no average, and is not one we know too little of.
+ */
+export function attendanceBySeasonOf(
+  matches: readonly (AttendanceMatch & Pick<AllMatch, 'season'>)[],
+  choice: CompetitionChoice = 'all',
+): AttendanceBySeason {
+  const seasons = [...new Set(matches.map((match) => match.season))].toSorted()
+  const rows = seasons.map((season): SeasonCrowd => {
+    const home = matches.filter(
+      (match) => match.season === season && match.home && match.status === 'played' && matchCountsFor(match, choice),
+    )
+    const numbers = home.flatMap((match) => (match.attendance === null ? [] : [match.attendance]))
+    const crowds = numbers.filter((number) => number > 0)
+    const tooFew = numbers.length < home.length * knownShare
+
+    return {
+      average:
+        tooFew || crowds.length === 0
+          ? undefined
+          : Math.round(crowds.reduce((sum, number) => sum + number, 0) / crowds.length),
+      crowdless: numbers.length - crowds.length,
+      played: home.length,
+      season,
+      tooFew,
+    }
+  })
+
+  return { rows, ...attendanceScaleOf(Math.max(0, ...rows.map((row) => row.average ?? 0))) }
+}
+
+/**
  * The home matches of a season, in the order given, with their number of visitors: the league
  * only for the choice `league`, the cup and the play-offs as well for `all`. An away match
  * never counts, because that audience is the other club's, and neither does a cancelled match.
  * A match still to be played keeps its place without a number. The average and the largest
  * only count numbers above 0: a match without an audience is not a number, and nor is an
- * unknown one. The scale takes the smallest step, a multiple of `attendanceStep`, with which
- * three numbers reach the largest number: the chart is too low for more.
+ * unknown one. The scale reaches the largest number (see `attendanceScaleOf`).
  */
 export function attendanceOf<T extends AttendanceMatch = PublicMatch>(
   matches: readonly T[],
@@ -1803,8 +1858,6 @@ export function attendanceOf<T extends AttendanceMatch = PublicMatch>(
     .map((match) => ({ attendance: match.status === 'played' ? match.attendance : null, match }))
   const counted = slots.filter((slot) => (slot.attendance ?? 0) > 0)
   const largest = Math.max(0, ...counted.map((slot) => slot.attendance ?? 0))
-  const step = Math.ceil(largest / (3 * attendanceStep)) * attendanceStep
-  const count = step === 0 ? 0 : Math.ceil(largest / step)
 
   return {
     average:
@@ -1813,9 +1866,8 @@ export function attendanceOf<T extends AttendanceMatch = PublicMatch>(
         : Math.round(counted.reduce((sum, slot) => sum + (slot.attendance ?? 0), 0) / counted.length),
     highest: counted.find((slot) => slot.attendance === largest),
     known: counted.length,
-    max: count * step,
     slots,
-    ticks: Array.from({ length: count }, (_, index) => (index + 1) * step),
+    ...attendanceScaleOf(largest),
   }
 }
 
@@ -1866,6 +1918,19 @@ export function recordsOf(matches: readonly AllMatch[], choice: CompetitionChoic
     unbeaten: longestStreak(played, (match) => resultOf(match) !== 'loss'),
     winless: longestStreak(played, (match) => resultOf(match) !== 'win'),
   }
+}
+
+/**
+ * The scale of a chart of visitors that reaches `largest`: the top (`max`) and the numbers at
+ * the side (`ticks`). It takes the smallest step, a multiple of `attendanceStep`, with which
+ * three numbers reach `largest`: the chart is too low for more. Without a number above 0 both
+ * are empty.
+ */
+function attendanceScaleOf(largest: number) {
+  const step = Math.ceil(largest / (3 * attendanceStep)) * attendanceStep
+  const count = step === 0 ? 0 : Math.ceil(largest / step)
+
+  return { max: count * step, ticks: Array.from({ length: count }, (_, index) => (index + 1) * step) }
 }
 
 /**

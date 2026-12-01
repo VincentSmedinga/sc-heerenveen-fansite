@@ -478,7 +478,7 @@ Historie en Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijd
   "Laad 5 meer" van De nul gehouden laadt het adres van de pagina opnieuw, met `?nul=`.
 - **Rondom** (`app/wedstrijden/rondom`): twee even brede kolommen met links Toeschouwers en rechts Scheidsrechters en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het gemiddelde thuis, de drukste thuiswedstrijd en het aantal scheidsrechters.
   Een kerngetal zonder gegevens ontbreekt.
-  Bij alle seizoenen is Toeschouwers `AttendanceRecordsCard`, toont Scheidsrechters de top 5 en zijn er geen Formaties.
+  Bij alle seizoenen is Toeschouwers `AttendanceRecordsCard`, met een lijn van het gemiddelde thuis per seizoen, toont Scheidsrechters de top 5 en zijn er geen Formaties.
   Zonder kaart voor de tweede kolom heeft de pagina er geen.
   Een seizoen zonder aantal toeschouwers, scheidsrechter en formatie zegt dat in een zin, met een link naar alle seizoenen.
   Het lopende seizoen zonder gespeelde wedstrijd heeft de zin van `NoMatchesYet`.
@@ -569,8 +569,21 @@ Een eerder seizoen toont dezelfde kaarten, met het seizoen op de afbeelding.
 De pagina's van alle seizoenen tellen alle wedstrijden sinds het eerste seizoen dat we hebben (1990/91): `getAllMatches` (`listAllMatches` in `@fansite/db/queries`: alle wedstrijden met hun doelpunten, drie queries, vijf minuten bewaard).
 `alle` is geen seizoen.
 Records van alle seizoenen toont de grootste overwinning en nederlaag, de wedstrijd met de meeste doelpunten, de langste reeksen en hoe vaak strafschoppen beslisten (`recordsOf`).
-Toeschouwers noemt de drukste wedstrijden in plaats van een staaf per wedstrijd (`attendanceRecordsOf`, `src/AllSeasonsCards.tsx`), en een afbeelding van een kaart zegt "Sinds 1990/91" (`since` op `shareable` van `Card`).
-De zinnen van Toeschouwers staan in één alinea, en de aantallen toeschouwers zijn vet.
+Een afbeelding van een kaart zegt "Sinds 1990/91" (`since` op `shareable` van `Card`).
+Toeschouwers (`AttendanceRecordsCard` in `src/AllSeasonsCards.tsx`) heeft in plaats van een staaf per wedstrijd een lijn (`BarChart.Trend`) met het gemiddelde aantal toeschouwers thuis per seizoen (`attendanceBySeasonOf` in `src/matches.ts`).
+
+- Een seizoen heeft een punt als we het aantal van minstens 3 van de 4 gespeelde thuiswedstrijden van de keuze kennen.
+  Een wedstrijd zonder publiek is bekend en telt niet in het gemiddelde.
+  Een zin onder de lijn zegt per seizoen hoeveel thuiswedstrijden zonder publiek waren, en dat het gemiddelde alleen de wedstrijden met publiek telt.
+  De coronamaatregelen noemt hij als reden alleen als elk genoemd seizoen 2020/21 of 2021/22 is (`coronaSeasons`).
+- Een gat in de lijn is een seizoen met te weinig aantallen, zonder thuiswedstrijd van de keuze of met alleen wedstrijden zonder publiek.
+- De schaal is die van de grafiek van een seizoen.
+  Onder de grafiek staat elk tiende seizoen, en minder als er geen ruimte is.
+- Daaronder staat een alinea met wat de lijn toont, de seizoenen met te weinig aantallen en de wedstrijden zonder publiek.
+- Onder die alinea staat de tabel "Per seizoen", het nieuwste seizoen bovenaan.
+- Zonder één punt staan er geen grafiek, alinea en tabel.
+
+Onder de grafiek staan de drukste wedstrijden (`attendanceRecordsOf`) in één alinea, en de aantallen toeschouwers zijn vet.
 Scheidsrechters toont daar de top 5 op punten per wedstrijd van de scheidsrechters met minstens 5 wedstrijden in de gekozen competitie (`topRefereeMinimum` in `src/referees.ts`).
 Haalt niemand de 5, dan staat er een zin in plaats van de tabel; een seizoen toont alle scheidsrechters.
 De nul gehouden heeft bij alle seizoenen geen lijst: één alinea zegt hoe vaak we de nul hielden en hoe vaak het 0–0 werd, met de link naar Zoeken eronder.
