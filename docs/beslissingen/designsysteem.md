@@ -5391,6 +5391,7 @@
   - `DataTable.More` verbergt zijn kolommen onder 25rem in plaats van 24rem: de toeschouwers tegen een club kunnen met alle kolommen 387 pixels nodig hebben.
   - Een cel mag met `wraps` bij zijn spaties afbreken, zoals "(Eerste divisie)", en een deel van een rijkop met `hf-data-table-whole` breekt nooit, zoals een seizoen.
 - **Later:** sinds 30 november 2026 is "(Eerste divisie)" een voetnoot en is `wraps` vervallen (#1766); zie _Uitleg bij een rij is een voetnoot met een sterretje_.
+- **Later:** sinds 1 december 2026 houdt `DataTable` een seizoen in een tekst zelf heel (#1821); zie _Een tabel houdt een seizoen zelf heel_.
 - **Later:** sinds 1 december 2026 schuift het vlak om een tabel alleen opzij, nooit omhoog of omlaag (#1843); zie _Het vlak om een tabel schuift alleen opzij_.
 
 ## Twee kaarten staan pas naast elkaar als elk zo breed is als op een telefoon
@@ -5570,6 +5571,29 @@
 - **Waarom:** de kaarten per seizoen van Beker en Europa hebben een link in een cel en tekst die moet kunnen afbreken, en dat kan alleen in een tabel met tekst.
   Een tabel die niet past, verbergt een kolom, zoals elke tabel.
 - **Alternatieven:** de kolom laten opvouwen onder de rijkop (`fold`; de kaart heeft dan geen "Toon meer"); een link in een cel van een tabel met cijfers (cijfercellen breken niet af, dus "Uitgeschakeld in de achtste finale" maakt de tabel te breed).
+
+## Een tabel houdt een seizoen zelf heel
+
+- **Datum:** 1 december 2026
+- **Besluit:** `DataTable` zet elk seizoen, zoals "2025/26", in een tekst van een rijkop of cel op één regel (#1821).
+  - Dat geldt ook voor de tweede regel van een rijkop, de woorden erachter en de regel van een opgevouwen kolom.
+    De woorden eromheen breken af zoals eerst.
+  - Een cel of rijkop met een eigen element, zoals een `Link` die de pagina zelf maakt, zet daar zelf de klasse `hf-data-table-whole` op.
+  - Past de tabel dan niet, dan schuift ze in haar eigen vlak.
+- **Waarom:** sinds de ruimere cellen (#1782) brak "2025/26" in twee kaarten als "2025/2" en "6".
+  In de tabel geldt het voor elke pagina, ook voor een tabel die later komt.
+- **Alternatieven:** de klasse per pagina zetten, zoals Seizoen voor seizoen deed (een nieuwe tabel vergeet hem); de hele rijkop op één regel zetten (dan blijven ook "(nu)" en het rugnummer op die regel); de rijkoppen niet meer overal laten afbreken (dan maken lange namen en paden de pagina breder).
+
+## De punt na een legenda hoort bij het laatste item
+
+- **Datum:** 1 december 2026
+- **Besluit:** volgt er een zin op een legenda, dan zet `tableLegend(columns, { fullStop: true })` de punt in het laatste item (#1821).
+  - Zijn de laatste items verborgen achter "Toon meer", dan staat de punt achter het laatste item dat er nog is.
+  - De kaart Per seizoen van een speler gebruikt het.
+  - Het tweede argument van `tableLegend` is nu een object met `className` en `fullStop`.
+- **Waarom:** de legenda is een eigen blok, zodat haar regels even lang zijn.
+  Een punt erachter viel daardoor alleen op de volgende regel.
+- **Alternatieven:** een onzichtbaar teken vóór de punt dat niet laat afbreken (dan hangt het van de browser af, en bij verborgen items staat de punt los van het laatste woord); de legenda geen blok meer maken (dan vervallen de even lange regels); de punt weglaten (dan loopt de legenda in de eerste zin over).
 
 ## Het vlak om een tabel schuift alleen opzij
 

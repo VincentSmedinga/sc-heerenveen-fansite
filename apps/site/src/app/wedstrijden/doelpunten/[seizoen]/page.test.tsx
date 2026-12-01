@@ -127,7 +127,7 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
       '0 keer de nul gehouden, in de Beker',
     ])
     expect(cardOf(html, 'doelpunten-per-kwartier')).toContain('Na de 80e minuut: 0 voor, 0 tegen.')
-    expect(cardOf(html, 'de-nul-gehouden')).toContain('Nog niet de nul gehouden dit seizoen.')
+    expect(cardOf(html, 'de-nul-gehouden')).toContain('In 2025/26 hebben we de nul niet gehouden.')
     expect(cardOf(html, 'strafschoppen')).toContain('Geen strafschoppen')
   })
 

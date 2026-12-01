@@ -154,7 +154,7 @@ export function PlayerSeasonsCard({
       ]}
       legend={
         <>
-          {tableLegend(table.columns)}.{' '}
+          {tableLegend(table.columns, { fullStop: true })}{' '}
           {playerSeasonsNotes(seasons, table, goalkeeper, competition !== 'all').join(' ')}
         </>
       }

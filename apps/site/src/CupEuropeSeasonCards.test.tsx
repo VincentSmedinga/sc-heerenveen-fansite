@@ -89,7 +89,8 @@ describe('the card De beker per seizoen', () => {
   })
 
   it('keeps each score in one piece, so a narrow table does not break it after the dash', () => {
-    const scores = [...cupCard().matchAll(/<span class="[^"]*hf-data-table-whole[^"]*">([^<]*)<\/span>/g)]
+    // A season stays whole too; the scores are the parts with a dash.
+    const scores = [...cupCard().matchAll(/<span class="[^"]*hf-data-table-whole[^"]*">([^<]*–[^<]*)<\/span>/g)]
 
     expect(scores.map(([, score]) => score)).toEqual(['2–2', '5–4', '2–6'])
   })

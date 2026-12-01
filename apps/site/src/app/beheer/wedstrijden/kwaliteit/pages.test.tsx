@@ -46,7 +46,7 @@ const seasonPage = async (seizoen: string, searchParams: Record<string, string> 
 
 /** The row of a season or a match in a table, from its row header to the end of the row. */
 const rowOf = (html: string, header: string) =>
-  new RegExp(`<tr><th scope="row">(?:<a [^>]*>)?${header}.*?</tr>`).exec(html)?.[0] ?? ''
+  new RegExp(`<tr><th scope="row">(?:<a [^>]*>)?(?:<span [^>]*>)?${header}.*?</tr>`).exec(html)?.[0] ?? ''
 
 /** The signs of a row, in the order of the columns, with an empty string for a full cell. */
 const signsOf = (row: string) =>
@@ -80,7 +80,9 @@ describe('the page Kwaliteit van wedstrijden', () => {
 
   it('is a table with a caption, a header for each part of a match and a row for each season, the newest first', async () => {
     const html = renderToStaticMarkup(await QualityPage())
-    const seasons = [...html.matchAll(/<tr><th scope="row"><a [^>]*>(\d{4}\/\d{2})/g)].map(([, season]) => season)
+    const seasons = [...html.matchAll(/<tr><th scope="row"><a [^>]*><span [^>]*>(\d{4}\/\d{2})/g)].map(
+      ([, season]) => season,
+    )
 
     expect(html).toContain('<caption class="hf-visually-hidden">Wedstrijden met een gat per seizoen')
     expect([...html.matchAll(/<abbr title="([^"]+)">/g)].map(([, name]) => name)).toEqual([
