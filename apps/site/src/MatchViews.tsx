@@ -89,6 +89,7 @@ import {
 import { MatchSearchLink, rowLinkText } from './MatchSearchLink'
 import { coachesCardOf, scoreCountsCard } from './matchShortcuts'
 import { splitPersonName } from './player-name'
+import { goalsPath } from './season-page'
 import { isEnglishPage, squadPageName } from './season-squad'
 import { figureCell } from './table-values'
 
@@ -130,7 +131,7 @@ export function CompactCredit({ lead, source }: { lead?: string; source: MatchSo
 }
 
 /**
- * What the button for an image of a statistics card puts under the image: the credit of
+ * What the button for an image of a card with figures puts under the image: the credit of
  * where the facts come from, as the cards of the homepage give it: Wikipedia, and the old
  * fansite next to it (`matches` are the matches the card counts; without them it is
  * Wikipedia). A card that counts only matches of the old fansite has no credit: that is our
@@ -165,7 +166,7 @@ const whenOf = (season?: string, since?: string) =>
 const scopeOf = (season?: string, since?: string) => (since === undefined ? season : { since })
 
 /**
- * The line at the end of a card with statistics when its figures count only some of the played
+ * The line at the end of a card with figures when its figures count only some of the played
  * matches (`known` of the `played` ones): a sentence that says what we don't know (`what`),
  * with any other limit of the card (`limits`) before it in the same line. When it counts them
  * all, the data are complete and it says nothing.
@@ -199,7 +200,7 @@ const goallessSentence = (count: number) =>
     : `${formatNumber(count)} daarvan ${count === 1 ? 'eindigde' : 'eindigden'} in 0–0.`
 
 /**
- * The card of the statistics page with the matches in which sc Heerenveen kept a clean sheet.
+ * The card of a theme page with the matches in which sc Heerenveen kept a clean sheet.
  * For a season they are short lines with the newest first, and above them how many there are
  * in how many matches. It starts with `count` lines, and the button under them loads the next
  * ones, as on the homepage: it works without JavaScript, because the form loads the page again
@@ -214,7 +215,7 @@ export function CleanSheetsCard({
   level = 2,
   matches,
   now,
-  path = '/wedstrijden/cijfers',
+  path = goalsPath,
   search,
   season,
   since,
@@ -301,7 +302,7 @@ export function CleanSheetsCard({
 export const seasonRecordsCard = { id: 'records', name: 'Records' } as const
 
 /**
- * The card of the statistics page with the extremes of the matches that are counted: the
+ * The card of a theme page with the extremes of the matches that are counted: the
  * biggest win and loss, the match with the most goals, and our earliest and our last goal. Each
  * is a pair of a `DescriptionList`: the term is only the name of the line, and the description
  * is the `Match`, with the clubs first and its competition, round and day under them. For a
@@ -377,7 +378,7 @@ export function ExtremesCard({
 }
 
 /**
- * The card of the statistics page with the goals of sc Heerenveen and of its opponents per
+ * The card of a theme page with the goals of sc Heerenveen and of its opponents per
  * quarter of an hour: two donut charts, for and against, with the same numbers in a table under
  * them, which is what a screen reader gets, because the charts are hidden from it. Under the
  * table a sentence says of how many matches we don't know the minutes, because a match without
@@ -513,7 +514,7 @@ function measureValue(measure: LeagueMeasure, value: number): number | string {
 const pointsWord = (points: number) => `${points} ${points === 1 ? 'punt' : 'punten'}`
 
 /**
- * The card of the statistics page with the place of sc Heerenveen in its league on five
+ * The card of a theme page with the place of sc Heerenveen in its league on five
  * measures, in a table, and under it two sentences on the points to the leader and to the last.
  * The places come from the table of the whole league, in which the clubs have not all played
  * the same number of matches, and the line under the card says after how many matches of ours
@@ -571,7 +572,7 @@ export function LeaguePlaceCard({
 const perMatch = (value: number | undefined) => (value === undefined ? '–' : formatNumber(value, 2))
 
 /**
- * The card of the statistics page with the visitors at the home matches of the season: a bar
+ * The card of a theme page with the visitors at the home matches of the season: a bar
  * for each home match, in the order of the days, and under it two sentences with the average
  * and the largest number, and a table with every match. The chart is hidden from a screen
  * reader, which gets the sentences and the table. A match still to be played is an empty
@@ -689,7 +690,7 @@ export function AttendanceCard({
 const venueColumns = [tableColumns.home, tableColumns.away] as const
 
 /**
- * The card of the statistics page with how sc Heerenveen does at home and away: a table with a
+ * The card of a theme page with how sc Heerenveen does at home and away: a table with a
  * column for home and one for away, and a row for the matches, the points and the goals. The
  * numbers come from the score of the played matches that are counted. The rows with the points
  * are only there when every one of them is a match of the Eredivisie, because the cup gives no
@@ -818,26 +819,23 @@ export function MatchesCard({
 }
 
 /**
- * The card of the statistics page on how the matches of the league go: what happens after
+ * The card of the theme page Seizoen on how the matches of the league go: what happens after
  * the first goal and after the score at half-time, each as a table of results and points, and
  * under them in how many matches sc Heerenveen won after trailing and did not win after
  * leading. Under those, sentences say of how many matches we don't know the goals, and of how
  * many the first goal, because both clubs scored in the same minute. Without a match with known
  * goals it is a sentence for visitors and no tables.
  *
- * With `beside`, as in the wide column of the theme page Seizoen, the two tables stand next to
- * each other where the card is wide enough (see DataTable.More), and the rows of the first one
- * are Wij and Zij: its header, Eerste doelpunt, says the rest, and the short names leave room
- * for both tables.
+ * The two tables stand next to each other where the card is wide enough (see DataTable.More),
+ * and the rows of the first one are Wij and Zij: its header, Eerste doelpunt, says the rest,
+ * and the short names leave room for both tables.
  */
 export function MatchFlowCard({
-  beside = false,
   level = 2,
   matches,
   season,
   surface = 'soft',
 }: {
-  beside?: boolean
   level?: 2 | 3
   matches: PublicMatch[]
   season?: string | undefined
@@ -863,13 +861,13 @@ export function MatchFlowCard({
       ) : (
         <>
           {/* One button for both tables, which share their columns and the legend. */}
-          <DataTable.More about="kolommen van Hoe de wedstrijden verlopen" beside={beside}>
+          <DataTable.More about="kolommen van Hoe de wedstrijden verlopen" beside>
             <DataTable
               caption="Wat er gebeurt na het eerste doelpunt"
               columns={['Eerste doelpunt', ...flowColumns]}
               rows={[
-                { cells: flowCells(firstGoal.ours), header: beside ? 'Wij' : 'Wij scoren eerst' },
-                { cells: flowCells(firstGoal.opponent), header: beside ? 'Zij' : 'De tegenstander scoort eerst' },
+                { cells: flowCells(firstGoal.ours), header: 'Wij' },
+                { cells: flowCells(firstGoal.opponent), header: 'Zij' },
               ]}
               // Two rows in their own order: no sorting.
               sortable={false}
@@ -1009,7 +1007,7 @@ export function MatchLines({
 const outcomeWord: Record<FormResult, string> = { G: 'Gelijk', V: 'Verlies', W: 'Winst' }
 
 /**
- * The card of the statistics page with the season in the league as a chart of bars, one for
+ * The card of a theme page with the season in the league as a chart of bars, one for
  * each match played, and under it the same numbers in tables, which is what a screen reader
  * gets, because the chart is hidden from it: the totals, and in a fold the points and the
  * average of each round, which are the numbers the tooltip of the line gives. The cup ties
@@ -1508,7 +1506,7 @@ export function StandingsCard({ data, now }: { data: MatchData; now: Date }) {
 }
 
 /**
- * The card of the statistics page with the streaks of sc Heerenveen in the matches that are
+ * The card of a theme page with the streaks of sc Heerenveen in the matches that are
  * counted: a table with the six streaks, as they stand now and the longest of the season, and
  * under it the latest five matches, the oldest first like the form in the card of the season.
  * They are letters in colour and, as well, short lines with the opponent and the score, so no

@@ -311,7 +311,7 @@ const pointsIntro = 'Gemiddeld aantal punten per wedstrijd'
  * The card "Toeschouwers tegen <club>" of the page of a club: the visitors at our home matches
  * against it, a bar for each match from the first season to the last, with the average and the
  * largest number (with its season) in two sentences, and under them a table in an uitklapper
- * with the number of every match, as on Cijfers: a table that repeats a chart is folded away.
+ * with the number of every match, as on Rondom: a table that repeats a chart is folded away.
  * The chart is hidden from a screen reader, which gets the sentences and the table. Only the
  * matches at home count, because an away audience is the other club's, and the card follows
  * the choice between all the matches and the Eredivisie. An unknown number is an empty place

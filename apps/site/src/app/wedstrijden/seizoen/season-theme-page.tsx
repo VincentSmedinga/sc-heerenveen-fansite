@@ -104,7 +104,7 @@ export async function SeasonThemePage({ season }: { season: string }) {
             {placePerRound !== undefined && (
               <PlacePerRoundCard coaches={data.coaches} matches={data.matches} places={placePerRound} />
             )}
-            <MatchFlowCard beside matches={data.matches} season={imageSeason} surface="default" />
+            <MatchFlowCard matches={data.matches} season={imageSeason} surface="default" />
           </>
         ),
         label: 'Het seizoen in de competitie',

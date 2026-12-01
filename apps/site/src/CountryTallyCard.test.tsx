@@ -25,12 +25,12 @@ describe('CountryTallyCard', () => {
     expect(render([])).toBe('')
   })
 
-  it('is a soft card named by its heading, with a real table with a caption and the same columns as Per competitie', () => {
+  it('is a white card named by its heading, with a real table with a caption and the same columns as Per competitie', () => {
     const html = render()
 
     expect(html).toContain('aria-labelledby="europa-per-land"')
     expect(html).toContain('id="europa-per-land"')
-    expect(html).toContain('hf-card-soft')
+    expect(html).toContain('<section class="hf-card" aria-labelledby="europa-per-land">')
     expect(html).toContain('<caption')
     expect(html).toContain('15–12')
     expect(legendsOf(html)).toEqual(['gespeeld, winst, gelijk, verlies, doelpunten (voor–tegen)'])

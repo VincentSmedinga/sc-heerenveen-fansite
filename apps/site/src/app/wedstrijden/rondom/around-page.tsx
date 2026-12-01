@@ -36,7 +36,7 @@ export const aroundMetadata = (season: string): Promise<Metadata> =>
  * competition, the key figures are the crowds and the number of referees, the first column has
  * Toeschouwers and the second Scheidsrechters and Formaties. The figures and the cards count
  * all the matches, or those of one choice of competition; a choice without a match in the
- * season counts them all, as on Cijfers. A card without data is left out or says so, and
+ * season counts them all. A card without data is left out or says so, and
  * without a card for it there is no second column. A season that is over has its cards put the
  * season on the image.
  *

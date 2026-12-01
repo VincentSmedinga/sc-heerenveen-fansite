@@ -81,23 +81,7 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: `/wedstrijden/${earlierSeasonSlug()}/2000-01-01-testdorp-fc`, status: 404 },
   { path: '/wedstrijden/2026-27/onzin', status: 404 },
   { path: '/wedstrijden/2099-00/2099-01-01-testdorp-fc', status: 404 },
-  // The figures of the current season, of an earlier season, the route behind the season
-  // picker and the addresses that say "niet gevonden", as for Wedstrijden above.
-  { path: '/wedstrijden/cijfers', status: 200 },
-  { path: `/wedstrijden/cijfers/${earlierSeasonSlug()}`, status: 200 },
-  { path: `/wedstrijden/cijfers/kies?seizoen=${earlierSeasonSlug()}`, status: 200 },
-  { path: '/wedstrijden/cijfers/kies?seizoen=onzin', status: 200 },
-  { path: '/wedstrijden/cijfers/kies', status: 200 },
-  { path: '/wedstrijden/cijfers/1992-93', status: 200 },
-  { path: '/wedstrijden/cijfers/2004-05', status: 200 },
-  { path: '/wedstrijden/cijfers/1992-93?competitie=eredivisie', status: 200 },
   { path: '/spelers/1992-93', status: 200 },
-  // All seasons, the second scope of Cijfers (#1211), and the choice of the picker.
-  { path: '/wedstrijden/cijfers/alle', status: 200 },
-  { path: '/wedstrijden/cijfers/alle?competitie=eredivisie', status: 200 },
-  { path: '/wedstrijden/cijfers/kies?seizoen=alle', status: 200 },
-  { path: '/wedstrijden/cijfers/2099-00', status: 404 },
-  { path: '/wedstrijden/cijfers/onzin', status: 404 },
   // The theme page Resultaten (#1814): the current season, an earlier season, a season of the
   // old matches, all seasons, the route behind the season picker, the choice of competition and
   // the addresses that say "niet gevonden".
@@ -143,6 +127,10 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/wedstrijden/historie', status: 200 },
   { path: '/wedstrijden/historie?competitie=eredivisie', status: 200 },
   { path: '/wedstrijden/historie?competitie=onzin', status: 404 },
+  // The theme page Beker en Europa (#1817). It has no choice, so it reads no `?competitie=`.
+  { path: '/wedstrijden/beker-en-europa', status: 200 },
+  { path: '/wedstrijden/beker-en-europa?competitie=onzin', status: 200 },
+  { path: '/wedstrijden/beker-en-europa/2025-26', status: 404 },
   // The old addresses of Cijfers are gone, without a redirect (#1208).
   { path: '/cijfers', status: 404 },
   { path: `/cijfers/${earlierSeasonSlug()}`, status: 404 },
@@ -240,14 +228,9 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/statistieken/spelers', status: 404 },
   { path: '/statistieken/tegenstanders', status: 404 },
   { path: '/statistieken/tegenstanders/testdorp-fc', status: 404 },
-  // The choice between all the matches and the Eredivisie, on both pages: `eredivisie` is the
-  // only value, and anything else or the same twice says "niet gevonden". The route behind the
-  // season picker keeps the choice, and drops a value it does not know.
-  { path: '/wedstrijden/cijfers?competitie=eredivisie', status: 200 },
-  { path: `/wedstrijden/cijfers/${earlierSeasonSlug()}?competitie=eredivisie`, status: 200 },
-  { path: '/wedstrijden/cijfers?competitie=onzin', status: 404 },
-  { path: '/wedstrijden/cijfers?competitie=eredivisie&competitie=eredivisie', status: 404 },
-  { path: `/wedstrijden/cijfers/kies?seizoen=${earlierSeasonSlug()}&competitie=eredivisie`, status: 200 },
+  // The choice between all the matches and the Eredivisie on the figures of the players:
+  // anything else than a known value, or the same twice, says "niet gevonden". The route behind
+  // the season picker keeps the choice, and drops a value it does not know.
   { path: '/spelers/cijfers?competitie=eredivisie', status: 200 },
   { path: '/spelers/cijfers?competitie=onzin', status: 404 },
   { path: '/spelers/cijfers/alle?competitie=eredivisie', status: 200 },

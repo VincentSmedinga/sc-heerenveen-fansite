@@ -19,7 +19,7 @@ import type { SeasonTally } from './seasonTally'
 
 import { competitionWords } from './competition'
 import { seasonBySeasonCard, seasonsCard } from './matchShortcuts'
-import { matchesPath, seasonThemePath } from './season-page'
+import { seasonThemePath } from './season-page'
 import { seasonAddress } from './seasons'
 
 /** The Eredivisie has 18 clubs, so the line always spans the whole table: 1 to 18. */
@@ -149,24 +149,19 @@ function PlaceChart({ places }: { places: readonly FinalPlace[] }) {
  * The table of the seasons, the newest first, with our place in the league we played in, the
  * matches won, drawn and lost, and the goals for and against. The table shows the latest five
  * seasons and a button shows the rest; without JavaScript every season is there. A season is a
- * link to its page at `path`. The season going on is marked "nu".
+ * link to its page Seizoen. The season going on is marked "nu".
  */
 function SeasonsTable({
-  about,
   choice,
   competitions,
   current,
-  path,
   places,
   seasons,
   tallies,
 }: {
-  /** The name of the card, for the button of the columns. */
-  about: string
   choice: CompetitionChoice
   competitions: readonly string[]
   current: string
-  path: string
   places: readonly FinalPlace[]
   seasons: readonly string[]
   tallies: ReadonlyMap<string, SeasonTally>
@@ -192,13 +187,13 @@ function SeasonsTable({
         </>
       ),
       header: season === current ? `${season} (nu)` : season,
-      href: seasonAddress(path, season, current),
+      href: seasonAddress(seasonThemePath, season, current),
       ...(place === undefined ? { note: 'geen stand' } : {}),
     }
   }
 
   return (
-    <DataTable.More about={`kolommen van ${about}`}>
+    <DataTable.More about={`kolommen van ${seasonsCard.name}`}>
       <ShowAll moreLabel={`Toon alle ${seasons.length} seizoenen`} shown={shownSeasons} total={seasons.length}>
         <DataTable
           caption={`De seizoenen van sc Heerenveen: de plek in de competitie waarin we speelden, de wedstrijden gewonnen, gelijk en verloren en de doelpunten voor en tegen${choice === 'all' ? '' : `, in ${competitionWords(choice, competitions)}`}`}
@@ -299,69 +294,6 @@ export function PlaceBySeasonCard({ places }: { places: readonly FinalPlace[] })
 }
 
 /**
- * The card "Seizoen voor seizoen" of Cijfers: every season we have matches of, the newest
- * first. On top is our place through the years as a line, with place 1 at the top (hidden from
- * a screen reader, which has the table, see SeasonsTable). A season is a link to its matches.
- * The place is that of the league we played in whatever the choice: the Eredivisie, and for a
- * season in the Eerste divisie the table has a footnote that says so ("3*"), and the chart
- * shows it as a dotted stretch of the line under the axis. We know the place from the first
- * season with a table (`places`); a season without one has a dash and "geen stand" for a screen
- * reader. The figures follow the choice of competition (`tallies`, see `seasonTalliesOf`).
- * `seasons` are the seasons with matches, the newest first. Without a season there is no card.
- *
- * The paragraph at the end says, in this order: for every choice but the league, which
- * competitions the figures count and, when we know a place, that the place is that in the
- * league; the points taken off; the seasons in the Eerste divisie and the dotted line; and,
- * for the choices all and league, the league results we miss of a season that is over (see
- * `missingResultsOf`, with `leagueTallies`, the tallies of the league). Without any table it
- * says that we don't know the place yet.
- */
-export function SeasonBySeasonCard({
-  choice,
-  competitions,
-  current,
-  leagueTallies,
-  level = 2,
-  places,
-  seasons,
-  tallies,
-}: SeasonsProps & { level?: 2 | 3 }) {
-  if (seasons.length === 0) {
-    return null
-  }
-
-  const first = places.at(0)
-
-  return (
-    <Card aria-labelledby={seasonBySeasonCard.id}>
-      <Heading anchor id={seasonBySeasonCard.id} level={level}>
-        {seasonBySeasonCard.name}
-      </Heading>
-      {first === undefined ? null : <PlaceChart places={places} />}
-      <SeasonsTable
-        about={seasonBySeasonCard.name}
-        choice={choice}
-        competitions={competitions}
-        current={current}
-        path={matchesPath}
-        places={places}
-        seasons={seasons}
-        tallies={tallies}
-      />
-      <Closing
-        sentences={[
-          ...countedSentences(choice, competitions, places),
-          ...deductionSentences(places),
-          ...elsewhereSentences(places),
-          ...(choice === 'all' || choice === 'league' ? missingResultsOf(places, seasons, leagueTallies) : []),
-          ...(first === undefined ? ['De plek kennen we nog niet.'] : []),
-        ]}
-      />
-    </Card>
-  )
-}
-
-/**
  * The card "De seizoenen" of the theme page Historie: the table of every season we have
  * matches of (see SeasonsTable), where each season is a link to its page Seizoen. The figures
  * follow the choice of competition and the place does not. The paragraph at the end says, in
@@ -380,11 +312,9 @@ export function SeasonsCard({ choice, competitions, current, leagueTallies, plac
         {seasonsCard.name}
       </Heading>
       <SeasonsTable
-        about={seasonsCard.name}
         choice={choice}
         competitions={competitions}
         current={current}
-        path={seasonThemePath}
         places={places}
         seasons={seasons}
         tallies={tallies}

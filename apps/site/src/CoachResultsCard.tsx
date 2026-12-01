@@ -28,7 +28,7 @@ const headerOf = ({ name, period }: CoachResult) => `${name}, ${period}`
 const periodLineOf = ({ interim, period }: CoachResult) => (interim ? `interim \u00b7 ${period}` : period)
 
 /**
- * The card "Resultaten per hoofdtrainer" of Cijfers and of the theme page Historie: a table
+ * The card "Resultaten per hoofdtrainer" of the theme page Historie: a table
  * with a row for each head coach who has a played match in our data, the newest first, with
  * the matches he played, won, drew and lost, and the points per match. Sorting on the column
  * Hoofdtrainer follows the first day of the period, the oldest first. The row header is the

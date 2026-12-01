@@ -3,6 +3,8 @@ import type { PublicStandingsRow } from '@fansite/db/queries'
 import { type KeyFigure, signedNumber } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
+import type { CompetitionTally } from './competitionTally'
+import type { CountryTally } from './countryTally'
 import type { HomeAwayTally } from './matches'
 
 import { type CompetitionChoice, leagueWords } from './competition'
@@ -22,8 +24,8 @@ const scopeOf = (choice: CompetitionChoice, competitions: Iterable<string>) =>
   })[choice]
 
 /**
- * The key figures of Wedstrijden · Cijfers with all seasons: the matches played, how many we
- * won, drew and lost, and the goals for and against, all of the matches of the choice since
+ * The figures that count every season: the matches played, how many we won, drew and lost, and
+ * the goals for and against, all of the matches of the choice since
  * `since`, the first season we have matches of. `competitions` are those of these matches.
  * There is no place, because a table is one season's. Without a played match there is nothing
  * to count, and there are no figures.
@@ -94,6 +96,63 @@ export function aroundKeyFigures(
       ? []
       : [
           { figure: formatNumber(referees), label: referees === 1 ? 'scheidsrechter' : 'scheidsrechters', note: scope },
+        ]),
+  ]
+}
+
+/**
+ * The key figures of the theme page Beker en Europa, since `since`, the first season we have
+ * matches of: the matches played in the KNVB Beker and how often we won it (`cupWins`), the
+ * matches played in Europe and the number of countries of our opponents there. The matches come
+ * from the tally per competition (`competitions`) and the countries from the tally per country
+ * (`countries`), the same numbers as in the two cards of the page. Without a match in the cup
+ * its two figures are left out, as are those of Europe without a European match, and the
+ * countries when we know none.
+ */
+export function cupEuropeKeyFigures(
+  {
+    competitions,
+    countries,
+    cupWins,
+  }: { competitions: readonly CompetitionTally[]; countries: readonly CountryTally[]; cupWins: number },
+  since: string,
+): KeyFigure[] {
+  const cup = competitions.find(({ value }) => value === 'knvb-beker')?.played ?? 0
+  const europe = countries.reduce((sum, { played }) => sum + played, 0)
+  const known = countries.filter(({ country }) => country !== null).length
+
+  return [
+    ...(cup === 0
+      ? []
+      : [
+          {
+            figure: formatNumber(cup),
+            label: `${cup === 1 ? 'wedstrijd' : 'wedstrijden'} in de beker`,
+            note: `gespeeld sinds ${since}`,
+          },
+          {
+            figure: formatNumber(cupWins),
+            label: 'keer de beker gewonnen',
+            note: `de gewonnen finales die we kennen sinds ${since}`,
+          },
+        ]),
+    ...(europe === 0
+      ? []
+      : [
+          {
+            figure: formatNumber(europe),
+            label: `${europe === 1 ? 'wedstrijd' : 'wedstrijden'} in Europa`,
+            note: `gespeeld sinds ${since}`,
+          },
+        ]),
+    ...(known === 0
+      ? []
+      : [
+          {
+            figure: formatNumber(known),
+            label: known === 1 ? 'land' : 'landen',
+            note: `van onze Europese tegenstanders sinds ${since}`,
+          },
         ]),
   ]
 }
@@ -251,48 +310,4 @@ export function seasonKeyFigures(
         deducted === 0 ? scope : `${scope}, na ${formatNumber(deducted)} ${deducted === 1 ? 'punt' : 'punten'} aftrek`,
     },
   ]
-}
-
-/**
- * The key figures at the top of Wedstrijden · Cijfers (#1210): our place in the league of the
- * season (the Eredivisie, or the Eerste divisie in two seasons), the matches played, how many
- * we won, drew and lost, and the goals for and against. The place is the one of the table,
- * whatever the choice of competition, and is left out when the table has no row of us. The
- * other three count the matches of the choice, of which `competitions` are the competitions.
- * Without a played match there are no figures to count, so only the place is left, and a row
- * of fewer than two is no row.
- */
-export function statisticsKeyFigures(
-  standings: readonly PublicStandingsRow[],
-  total: HomeAwayTally,
-  choice: CompetitionChoice,
-  competitions: Iterable<string>,
-): KeyFigure[] {
-  const scope = scopeOf(choice, competitions)
-  const ours = standings.find((row) => row.club === ourClub && row.played > 0)
-  const place: KeyFigure[] =
-    ours === undefined ? [] : [{ figure: `${ours.position}e`, label: 'plek', note: `in de ${ours.competition}` }]
-  const counted: KeyFigure[] =
-    total.played === 0
-      ? []
-      : [
-          {
-            figure: formatNumber(total.played),
-            label: total.played === 1 ? 'wedstrijd' : 'wedstrijden',
-            note: `gespeeld ${scope}`,
-          },
-          {
-            figure: `${formatNumber(total.won)}–${formatNumber(total.drawn)}–${formatNumber(total.lost)}`,
-            label: 'gewonnen, gelijk, verloren',
-            note: scope,
-          },
-          {
-            figure: `${formatNumber(total.goalsFor)}–${formatNumber(total.goalsAgainst)}`,
-            label: 'doelpunten',
-            note: `voor en tegen ${scope}`,
-          },
-        ]
-  const figures = [...place, ...counted]
-
-  return figures.length < 2 ? [] : figures
 }

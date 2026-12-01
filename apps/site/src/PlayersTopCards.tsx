@@ -32,7 +32,7 @@ const barRowsOf = (places: readonly TopScorersTableRow[]) =>
 
 /**
  * The card De nul gehouden: one sentence with the number of times in bold, and the link to the
- * large card on the page Cijfers of the matches. It is there once a match is played, also
+ * large card on the theme page Doelpunten. It is there once a match is played, also
  * with zero.
  */
 export function CleanSheetsShortCard({

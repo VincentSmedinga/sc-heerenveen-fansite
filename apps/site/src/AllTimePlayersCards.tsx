@@ -296,7 +296,7 @@ const recordNames = [
  * youngest and the oldest scorer and the fastest goal, each with the player and the match or
  * the season. Players who share a record are all on its line. The match is a link when it has a
  * page (`reportHrefs`, by season, competition and round). It is built like the card Records of
- * Wedstrijden · Cijfers: a soft card with a stacked `DescriptionList`, the name above each
+ * the theme page Resultaten: a soft card with a stacked `DescriptionList`, the name above each
  * value. It stands on top of the sidebar. A record the data has nothing for is left out.
  */
 export function PlayerRecordsCard({

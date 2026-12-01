@@ -45,7 +45,7 @@ import { ReportShortCard } from './PlayersTopCards'
 import { crowdProps } from './PredictionCrowdCard'
 import { RefereesCard } from './RefereesCard'
 import { SearchCard } from './SearchViews'
-import { allSeasonsKeyFigures, statisticsKeyFigures } from './statistics-key-figures'
+import { allSeasonsKeyFigures } from './statistics-key-figures'
 import { scoreCell } from './table-values'
 import { reportPlayer } from './test-report-figures'
 
@@ -469,11 +469,6 @@ describe('more places that write a count', () => {
     const allSeasons = allSeasonsKeyFigures(total as never, 'all', '1993/94', ['Eredivisie'])
 
     expect(allSeasons.map(({ figure }) => figure)).toEqual(['3.103', '1.100–1.001–1.002', '1.700–1.600'])
-    expect(statisticsKeyFigures([], total as never, 'all', ['Eredivisie']).map(({ figure }) => figure)).toEqual([
-      '3.103',
-      '1.100–1.001–1.002',
-      '1.700–1.600',
-    ])
   })
 
   it('writes the matches on the day of today, at home and away', () => {

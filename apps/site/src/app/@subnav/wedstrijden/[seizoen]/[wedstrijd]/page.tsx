@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic'
 
 /**
  * The bar of the page of one match, such as /wedstrijden/2025-26/<match>: the same as
- * on the page of its season, with no current sub-page and Cijfers of the season of the match.
+ * on the page of its season, with no current sub-page and the season of the match in the links.
  */
 export default async function MatchSubnav({
   params,

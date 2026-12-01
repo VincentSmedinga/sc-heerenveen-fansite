@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { cupOutcomeOf } from '#src/cup-outcome'
+import { cupFinalsWonOf, cupOutcomeOf } from '#src/cup-outcome'
 
 type Row = Parameters<typeof cupOutcomeOf>[0][number]
 
@@ -71,5 +71,32 @@ describe('cupOutcomeOf', () => {
 
   it('has no outcome after a won match that is not the final', () => {
     expect(cupOutcomeOf([cupMatch('Halve finale', '2009-03-01')])).toBeUndefined()
+  })
+})
+
+describe('cupFinalsWonOf', () => {
+  it('counts every won final, also one that was won on penalties', () => {
+    expect(
+      cupFinalsWonOf([
+        cupMatch('Halve finale', '2009-03-01'),
+        cupMatch('Finale', '2009-05-17', { goalsAgainst: 2, goalsFor: 2, penaltiesAgainst: 4, penaltiesFor: 5 }),
+        cupMatch('Finale', '2012-05-01'),
+      ]),
+    ).toBe(2)
+  })
+
+  it('counts nothing for a lost final, a final still to come or without its result, or a final of another competition', () => {
+    expect(
+      cupFinalsWonOf([
+        cupMatch('Finale', '1997-05-08', { goalsAgainst: 4, goalsFor: 2 }),
+        cupMatch('Finale', '2026-05-01', { goalsAgainst: null, goalsFor: null, status: 'scheduled' }),
+        cupMatch('Finale', '2001-05-01', { goalsAgainst: 1 }),
+        { ...cupMatch('Finale', '1999-05-01'), competition: 'Johan Cruijff Schaal' },
+      ]),
+    ).toBe(0)
+  })
+
+  it('counts nothing for a match without the name of its round, as the old matches have', () => {
+    expect(cupFinalsWonOf([cupMatch('Wedstrijd 6', '1997-05-01')])).toBe(0)
   })
 })

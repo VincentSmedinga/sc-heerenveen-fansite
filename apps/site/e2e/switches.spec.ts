@@ -3,11 +3,11 @@ import { expect, type Page, test } from '@playwright/test'
 import { adminCookie } from './admin'
 
 // The switches that change the page with JavaScript: Welke stand, Welke wedstrijden (on
-// Cijfers and Spelers) and Welke berichten. A plain click moves the thumb at once and the
-// content follows without a new page; the links work without JavaScript, which the specs of
-// each switch check (standings-switch, competition-switch). The router asks for the page
-// without `Accept: text/html`, so a click is no visit for the counter (see src/visits.ts); a
-// request for the whole page is.
+// Resultaten and the figures of the players) and Welke berichten. A plain click moves the thumb
+// at once and the content follows without a new page; the links work without JavaScript, which
+// the specs of each switch check (standings-switch, competition-switch). The router asks for
+// the page without `Accept: text/html`, so a click is no visit for the counter (see
+// src/visits.ts); a request for the whole page is.
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Hoofdmenu' })
 
 type SwitchCase = {
@@ -49,10 +49,10 @@ const switches: SwitchCase[] = [
     to: 'Laatste 5',
   },
   {
-    after: /\/wedstrijden\/cijfers\?competitie=eredivisie$/,
+    after: /\/wedstrijden\/resultaten\?competitie=eredivisie$/,
     from: 'Alles',
     group: 'Welke wedstrijden',
-    path: '/wedstrijden/cijfers',
+    path: '/wedstrijden/resultaten',
     to: 'Eredivisie',
   },
   {

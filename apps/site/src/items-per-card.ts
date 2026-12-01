@@ -30,7 +30,7 @@ export const headlinesPerPage = listSizes[3]
 /** How many articles a page of /redactie shows. */
 export const articlesPerPage = listSizes[1]
 
-/** How many clean sheets the card on the statistics page starts with. */
+/** How many clean sheets the card De nul gehouden starts with. */
 export const firstCleanSheets = listSizes[1]
 
 /** How many more clean sheets the button of that card loads with each press. */

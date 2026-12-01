@@ -51,7 +51,7 @@ describe('the source of a visit', () => {
 
   it('is the path of a page we count when the Referer is our own site, without its query', () => {
     expect(from('http://localhost:3000/')).toBe('/')
-    expect(from('http://localhost:3000/wedstrijden/cijfers?x=1#y')).toBe('/wedstrijden/cijfers')
+    expect(from('http://localhost:3000/wedstrijden/historie?x=1#y')).toBe('/wedstrijden/historie')
     // A season counts as the page it is a season of.
     expect(from('http://localhost:3000/wedstrijden/2025-26')).toBe('/wedstrijden')
   })
@@ -277,12 +277,13 @@ describe('visitOf', () => {
     expect(visitOf(request('/wedstrijden/2025-26/2025-11-01-fc-twente'))).toMatchObject({ path: '/wedstrijden' })
     expect(visitOf(request('/wedstrijden/2025-27/2025-11-01-fc-twente'))).toBeUndefined()
     expect(visitOf(request('/wedstrijden/2025-26/onzin'))).toBeUndefined()
-    expect(visitOf(request('/wedstrijden/cijfers/2025-26/2025-11-01-fc-twente'))).toBeUndefined()
+    expect(visitOf(request('/wedstrijden/resultaten/2025-26/2025-11-01-fc-twente'))).toBeUndefined()
   })
 
-  it('counts the page of a season of Cijfers as a visit to /wedstrijden/cijfers', () => {
-    expect(visitOf(request('/wedstrijden/cijfers'))).toMatchObject({ path: '/wedstrijden/cijfers' })
-    expect(visitOf(request('/wedstrijden/cijfers/2025-26'))).toMatchObject({ path: '/wedstrijden/cijfers' })
+  it('counts Beker en Europa as itself, and no season below it or below Historie', () => {
+    expect(visitOf(request('/wedstrijden/beker-en-europa'))).toMatchObject({ path: '/wedstrijden/beker-en-europa' })
+    expect(visitOf(request('/wedstrijden/beker-en-europa/2025-26'))).toBeUndefined()
+    expect(visitOf(request('/wedstrijden/historie/2025-26'))).toBeUndefined()
   })
 
   it('counts the page of a season of Resultaten as a visit to /wedstrijden/resultaten', () => {
@@ -320,10 +321,10 @@ describe('visitOf', () => {
     '/wedstrijden/kies',
     '/wedstrijden/2025-26/extra',
     '/wedstrijden/x',
-    '/wedstrijden/cijfers/2025-27',
-    '/wedstrijden/cijfers/kies',
-    '/wedstrijden/cijfers/2025-26/extra',
-    '/wedstrijden/cijfers/x',
+    '/wedstrijden/resultaten/2025-27',
+    '/wedstrijden/resultaten/kies',
+    '/wedstrijden/resultaten/2025-26/extra',
+    '/wedstrijden/resultaten/x',
     '/spelers/2025-27',
     '/spelers/kies',
     '/spelers/2025-26/extra',
@@ -355,11 +356,11 @@ describe('visitOf', () => {
   it('counts the address of a switch as a page, and not the request the router makes for it', () => {
     // A click on a switch (`SwitchLinks`) is a router navigation: it asks for the data of the
     // page, and any type is fine. The same address asked for as a page asks for HTML.
-    const address = '/wedstrijden/cijfers?competitie=eredivisie'
+    const address = '/wedstrijden/resultaten?competitie=eredivisie'
 
     expect(visitOf(request(address, { accept: '*/*', rsc: '1' }))).toBeUndefined()
     expect(visitOf(request(address, { accept: 'text/x-component' }))).toBeUndefined()
-    expect(visitOf(request(address))).toMatchObject({ path: '/wedstrijden/cijfers' })
+    expect(visitOf(request(address))).toMatchObject({ path: '/wedstrijden/resultaten' })
   })
 
   it('has no link of Next.js, so a link loads a whole page that the proxy sees (the switches use the router)', () => {
@@ -376,11 +377,10 @@ describe('visitOf', () => {
 
   it('has a rule for every page of the site', () => {
     // The pages that are on no list on purpose: the admin, the article and the page of a club,
-    // which the database confirms, the page of a season, which counts as /wedstrijden,
-    // /wedstrijden/cijfers
-    // or /spelers, and the page of a match, which counts as /wedstrijden. A slot of the layout
-    // (@shortcuts) is not a page of its own. The pages of the accounts of supporters are not
-    // counted, like the admin.
+    // which the database confirms, the page of a season, which counts as /wedstrijden, its
+    // theme page or /spelers, and the page of a match, which counts as /wedstrijden. A slot of
+    // the layout (@shortcuts) is not a page of its own. The pages of the accounts of supporters
+    // are not counted, like the admin.
     const withoutCount = [
       '/beheer',
       '/beheer/[...]',
@@ -410,7 +410,6 @@ describe('visitOf', () => {
       '/fans/uitblinker',
       '/fans/uitblinker/van-het-jaar',
       '/redactie/[slug]',
-      '/wedstrijden/cijfers/[seizoen]',
       '/wedstrijden/seizoen/[seizoen]',
       '/wedstrijden/resultaten/[seizoen]',
       '/wedstrijden/doelpunten/[seizoen]',

@@ -68,65 +68,20 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   '/tegenstanders/voorbeeld-united': ['stadion'],
   '/toegankelijkheid': ['belofte', 'wat-we-doen', 'contact', 'nagekeken'],
   '/updates': ['versie-0-1-0', 'versie-0.1.0', 'versie-0-2-0', 'versie-0.2.0'],
-  // The card Onze plek door de jaren moved to /wedstrijden/cijfers (#411), and its anchor on
-  // /wedstrijden is gone on purpose, without a redirect. The card Verloop op de ranglijst moved
-  // to the theme page Seizoen (#1816). The results are a card for each competition with a
-  // result. The Eredivisie keeps the anchor `uitslagen`; the made-up season has a result in
-  // each of the three competitions (#665).
+  // The card Onze plek door de jaren left /wedstrijden (#411), and its anchor there is gone on
+  // purpose, without a redirect. The same holds for the cards with figures (#483, #774). The
+  // card Verloop op de ranglijst moved to the theme page Seizoen (#1816). The results are a
+  // card for each competition with a result. The Eredivisie keeps the anchor `uitslagen`; the
+  // made-up season has a result in each of the three competitions (#665).
   '/wedstrijden': ['programma', 'stand', 'uitslagen', 'uitslagen-knvb-beker', 'uitslagen-play-offs', 'hoofdtrainer'],
-  // The nine cards with figures moved to /cijfers (#483, now /wedstrijden/cijfers),
-  // and Uitslagen geteld followed (#774). Their anchors on /wedstrijden are gone on
-  // purpose, without a redirect: a link to one of them breaks. The card Doelpuntenmakers left
-  // /wedstrijden/cijfers for /spelers alone (#774), so its anchors #doelpuntenmakers and
-  // #topscorers are gone here too. The cards are in four groups with a heading of their own
-  // (#1210), which are anchors too. The card Onze plek in de competitie is gone, because the
-  // row of key figures shows our place, and the card Opmerkelijk with it (#1210). Onze plek
-  // door de jaren and Resultaten per hoofdtrainer left the page of a season for the page of
-  // all seasons (#1211): their anchors are gone here on purpose. The card Formaties (#1216) is
-  // there for a season with a finished match report that has a formation, which the made-up
-  // season has. The card Strafschoppen (#1215) is on both pages, in the group Doelpunten.
-  '/wedstrijden/cijfers': [
-    'competitie',
-    'uitslagen',
-    'doelpunten',
-    'rondom-de-wedstrijd',
-    'doelpunten-per-kwartier',
-    'de-nul-gehouden',
-    'strafschoppen',
-    'nul-gehouden',
-    'verloop-van-het-seizoen',
-    'reeksen',
-    'thuis-en-uit',
-    'toeschouwers',
-    'scheidsrechters',
-    'formaties',
-    'hoe-de-wedstrijden-verlopen',
-    'uitslagen-geteld',
-    'uitersten',
-  ],
-  // The page with all seasons (#1211). Its four groups, and the cards that are only there:
-  // Seizoen voor seizoen, which took in Onze plek door de jaren (#1212; the anchor of that card
-  // is gone on purpose, without a redirect), Resultaten per hoofdtrainer, which came back from
-  // the page of a season, and Records. The cards it shares with a season have their anchors on
-  // both.
-  '/wedstrijden/cijfers/alle': [
-    'seizoenen',
-    'uitslagen',
-    'doelpunten',
-    'rondom-de-wedstrijd',
-    'seizoen-voor-seizoen',
-    'per-competitie',
-    'europa-per-land',
-    'resultaten-per-hoofdtrainer',
-    'thuis-en-uit',
-    'uitslagen-geteld',
-    'records',
-    'doelpunten-per-kwartier',
-    'de-nul-gehouden',
-    'strafschoppen',
-    'toeschouwers',
-    'scheidsrechters',
-  ],
+  // The anchors of /wedstrijden/cijfers and /wedstrijden/cijfers/alle are gone on purpose
+  // (#1817). The pages ended without a redirect, because the site is not public yet. Each card
+  // keeps its anchor on its theme page, below. The groups of cards and the card Uitersten are
+  // gone.
+  //
+  // The theme page Beker en Europa (#1817). The made-up data has European matches, so it has
+  // both cards.
+  '/wedstrijden/beker-en-europa': ['per-competitie', 'europa-per-land'],
   // The theme page Doelpunten (#1815), of a season and of all seasons: the same three cards.
   '/wedstrijden/doelpunten': ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen'],
   '/wedstrijden/doelpunten/alle': ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen'],

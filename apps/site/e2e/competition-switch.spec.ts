@@ -4,11 +4,12 @@ import { earlierSeasonSlug } from './earlier-season'
 
 const slug = earlierSeasonSlug()
 
-// The switch of the matches (all, the Eredivisie, the cup and Europe) on /wedstrijden/cijfers
-// and /spelers/cijfers is a row of links, so it works without JavaScript, and the choice stays
-// in the address when the season is picked. The seed has played cup ties in the current season.
+// The switch of the matches (all, the Eredivisie, the cup and Europe) on
+// /wedstrijden/resultaten and /spelers/cijfers is a row of links, so it works without
+// JavaScript, and the choice stays in the address when the season is picked. The seed has
+// played cup ties in the current season.
 const switchPages = [
-  { heading: 'Cijfers', path: '/wedstrijden/cijfers' },
+  { heading: 'Resultaten', path: '/wedstrijden/resultaten' },
   { heading: 'Cijfers van de spelers', path: '/spelers/cijfers' },
 ] as const
 
@@ -51,7 +52,7 @@ test.describe('the switch of the matches on a phone', () => {
   test('has its choices on one line within the width, each at least 36 pixels high, the small size', async ({
     page,
   }) => {
-    await page.goto('/wedstrijden/cijfers')
+    await page.goto('/wedstrijden/resultaten')
 
     const links = page.getByRole('group', { name: 'Welke wedstrijden' }).getByRole('link')
     const boxes = await links.evaluateAll((elements) =>

@@ -6,7 +6,7 @@ import { type CompetitionValue, europeValues, type Filters, findMatches, matchCo
 import { nothing } from './match-search-start'
 
 /**
- * The links of the pages Cijfers to the matches behind a figure, in the search of matches. One
+ * The links of the theme pages to the matches behind a figure, in the search of matches. One
  * helper builds every address and counts the matches with the search's own code
  * (`findMatches`), so the number in a link is the number the search shows for the same
  * filters. A link that would find no match is left out, and a figure the search has no filter
@@ -16,7 +16,7 @@ import { nothing } from './match-search-start'
 /** What a page counts: one season (every season when left out) and a competition choice. */
 export type CijfersScope = { competition: CompetitionChoice; season?: string | undefined }
 
-/** The links a card of Cijfers can have, for the scope of its page. */
+/** The links a card with figures can have, for the scope of its page. */
 export type CijfersSearch = {
   /** The matches without a goal against. */
   cleanSheets: () => MatchLink | undefined

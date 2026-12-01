@@ -1,21 +1,35 @@
 import type { NavigationSubitem } from '@fansite/design-system'
 
+import { seasonOf } from '@fansite/db/season'
 import { NavigationBar } from '@fansite/design-system'
 
 import { type CompetitionChoice, competitionQuery, parseCompetition } from './competition'
 import { matchSearchPath } from './match-search'
 import { opponentsPath } from './opponents'
-import { type SearchParams, statisticsPath } from './season-page'
-import { allSeasonsAddress, allSeasonsSlug, seasonFromSlug, seasonSlug } from './seasons'
+import {
+  aroundPath,
+  cupEuropePath,
+  goalsPath,
+  historyPath,
+  resultsPath,
+  type SearchParams,
+  seasonThemePath,
+} from './season-page'
+import { allSeasonsAddress, allSeasonsSlug, seasonAddress, seasonFromSlug } from './seasons'
 
 /** The sub-page of Wedstrijden that the visitor is on, or none (the page of a season). */
-export type MatchesSubpage = 'figures' | 'opponents' | 'search' | undefined
+export type MatchesSubpage =
+  'around' | 'cup-europe' | 'goals' | 'history' | 'opponents' | 'results' | 'search' | 'season' | undefined
+
+/** The pages that count every season and have no season below them. */
+const alwaysAllSeasons: readonly MatchesSubpage[] = ['cup-europe', 'history']
 
 /**
  * The bar of Wedstrijden for the page the visitor is on, built on the server from the address:
- * the choice in `?competitie=`. A choice that the page does not know is the page "niet
- * gevonden", and then the links go to the default choice instead of repeating it. It reads
- * no data, so it costs nothing next to the page.
+ * the choice in `?competitie=` and the season. A choice that the page does not know is the page
+ * "niet gevonden", and then the links go to the default choice instead of repeating it. A page
+ * without a choice gives no `searchParams`. It reads no data, so it costs nothing next to the
+ * page.
  */
 export async function MatchesBar({
   current,
@@ -23,26 +37,26 @@ export async function MatchesBar({
   seasonSlug: slug,
 }: {
   current: MatchesSubpage
-  searchParams: Promise<SearchParams>
-  /** The season in the address of the page, when it has one (`/wedstrijden/2025-26`). */
+  searchParams?: Promise<SearchParams>
+  /** The season in the address of the page, when it has one, or `alle` for all seasons. */
   seasonSlug?: string
 }) {
-  const { competitie } = await searchParams
-  const competition = parseCompetition(competitie) ?? 'all'
+  const competition = parseCompetition((await searchParams)?.['competitie']) ?? 'all'
   const season = slug === undefined ? undefined : seasonFromSlug(slug)
-  // On the page with all seasons, Cijfers is the page itself and keeps "Alle seizoenen".
-  const allSeasons = current === 'figures' && slug === allSeasonsSlug
+  const allSeasons = slug === allSeasonsSlug || alwaysAllSeasons.includes(current)
 
   return <NavigationBar subitems={matchesBarItems({ allSeasons, competition, current, season })} />
 }
 
 /**
- * The links in the bar under the main menu while the visitor is on Wedstrijden: Cijfers,
- * Tegenstanders and Zoeken. Cijfers and Tegenstanders keep the choice between all matches and
- * the Eredivisie, which is in the address of the page (`?competitie=eredivisie`); Zoeken has
- * its own filters and keeps nothing. Cijfers also keeps the season of the page, as
- * the main menu does for Wedstrijden, Cijfers and Spelers (see SiteNavigation); Tegenstanders
- * counts every season, so it has none.
+ * The links in the bar under the main menu while the visitor is on Wedstrijden: the six theme
+ * pages, Tegenstanders and Zoeken. A link keeps the season and the choice of competition of the
+ * page, where the page it goes to has them. Seizoen, Resultaten, Doelpunten and Rondom keep the
+ * season, as the main menu does for Wedstrijden and Spelers (see SiteNavigation). From a page
+ * of all seasons, Resultaten, Doelpunten and Rondom go to all seasons too, and Seizoen, which
+ * has no such page, to the current season. Resultaten, Doelpunten, Rondom, Historie and
+ * Tegenstanders keep the choice of competition, which is in the address of the page
+ * (`?competitie=eredivisie`). Zoeken has its own filters and keeps nothing.
  */
 export function matchesBarItems({
   allSeasons = false,
@@ -50,21 +64,24 @@ export function matchesBarItems({
   current,
   season,
 }: {
-  /** The visitor is on the page with all seasons, which Cijfers then keeps. */
+  /** The visitor is on a page of all seasons. */
   allSeasons?: boolean
   competition: CompetitionChoice
   current: MatchesSubpage
   season?: string | undefined
 }): NavigationSubitem[] {
   const query = competitionQuery(competition)
-  const figures = allSeasons
-    ? allSeasonsAddress(statisticsPath)
-    : season === undefined
-      ? statisticsPath
-      : `${statisticsPath}/${seasonSlug(season)}`
+  const now = seasonOf(new Date())
+  const ofSeason = (path: string) => (season === undefined ? path : seasonAddress(path, season, now))
+  const ofScope = (path: string) => `${allSeasons ? allSeasonsAddress(path) : ofSeason(path)}${query}`
 
   return [
-    { current: current === 'figures', href: `${figures}${query}`, label: 'Cijfers' },
+    { current: current === 'season', href: ofSeason(seasonThemePath), label: 'Seizoen' },
+    { current: current === 'results', href: ofScope(resultsPath), label: 'Resultaten' },
+    { current: current === 'goals', href: ofScope(goalsPath), label: 'Doelpunten' },
+    { current: current === 'around', href: ofScope(aroundPath), label: 'Rondom' },
+    { current: current === 'history', href: `${historyPath}${query}`, label: 'Historie' },
+    { current: current === 'cup-europe', href: cupEuropePath, label: 'Beker en Europa' },
     { current: current === 'opponents', href: `${opponentsPath}${query}`, label: 'Tegenstanders' },
     // The search keeps no choice of competition: it has filters of its own.
     { current: current === 'search', href: matchSearchPath, label: 'Zoeken' },

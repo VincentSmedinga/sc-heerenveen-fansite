@@ -6,8 +6,8 @@ import { MatchesBar } from '#src/matchesBar'
 export const dynamic = 'force-dynamic'
 
 /**
- * The bar of Doelpunten of a season such as /wedstrijden/doelpunten/2025-26: no current
- * sub-page, and Cijfers of the same season.
+ * The bar of Doelpunten of a season such as /wedstrijden/doelpunten/2025-26, with Doelpunten as
+ * the current sub-page.
  */
 export default async function SeasonGoalsSubnav({
   params,
@@ -16,5 +16,5 @@ export default async function SeasonGoalsSubnav({
   params: Promise<{ seizoen: string }>
   searchParams: Promise<SearchParams>
 }) {
-  return MatchesBar({ current: undefined, searchParams, seasonSlug: (await params).seizoen })
+  return MatchesBar({ current: 'goals', searchParams, seasonSlug: (await params).seizoen })
 }

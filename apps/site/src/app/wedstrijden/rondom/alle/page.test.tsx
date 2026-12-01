@@ -110,6 +110,26 @@ describe('the page /wedstrijden/rondom/alle', () => {
     expect(html).toContain('<section class="hf-card" aria-labelledby="scheidsrechters">')
   })
 
+  it('says of how many matches it misses the visitors, and counts a match without an audience as known', async () => {
+    const played = matches.filter((match) => match.status === 'played')
+    const withCrowds = (crowds: (null | number)[]) =>
+      vi
+        .mocked(getAllMatches)
+        .mockResolvedValue(
+          played.map((match, index) => ({ ...match, attendance: crowds[index] === undefined ? 100 : crowds[index] })),
+        )
+
+    withCrowds([30_000, 0, null])
+
+    expect(cardOf(await render(), 'toeschouwers')).toContain(
+      `Van 1 van de ${played.length} wedstrijden kennen we het aantal toeschouwers niet.`,
+    )
+
+    withCrowds([30_000, 0])
+
+    expect(cardOf(await render(), 'toeschouwers')).not.toContain('kennen we')
+  })
+
   it('follows the choice of competition, and keeps it in the picker and the switch', async () => {
     const html = await render({ competitie: 'beker' })
 

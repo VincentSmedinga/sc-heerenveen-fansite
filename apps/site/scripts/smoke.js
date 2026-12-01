@@ -879,8 +879,8 @@ await withEmptyDatabase((database) =>
     // Before the first page is asked for: the site keeps our places for five minutes, and the
     // check of the anchors asks for the matches page long before the checks of its content.
     await addEarlierStandings(database)
-    // Also before the first page: the card Resultaten per hoofdtrainer on /wedstrijden/cijfers
-    // counts these matches of earlier seasons, and the site keeps that for five minutes too.
+    // Also before the first page: the card Resultaten per hoofdtrainer on Historie counts these
+    // matches of earlier seasons, and the site keeps that for five minutes too.
     await addTestdorpMeetings(database)
 
     const home = await fetch(origin)
@@ -1023,9 +1023,8 @@ await withEmptyDatabase((database) =>
     assert.equal((await fetch(`${origin}/nieuws?pagina=0`)).status, 404)
 
     // The matches page shows the made-up matches and table of the seed, with the credit for
-    // Wikipedia under them, and a link under the table and the results to the cards with
-    // figures on the statistics page. The homepage has the two blocks, above the forum and
-    // the podcasts.
+    // Wikipedia under them, and a link under the table and the results to the theme page
+    // Seizoen. The homepage has the two blocks, above the forum and the podcasts.
     const matchesPage = await fetch(`${origin}/wedstrijden`)
     const matchesHtml = await matchesPage.text()
     assert.equal(matchesPage.status, 200)
@@ -1056,10 +1055,9 @@ await withEmptyDatabase((database) =>
       ['#programma', '#uitslagen', '#uitslagen-knvb-beker', '#uitslagen-play-offs', '#stand', '#hoofdtrainer'],
     )
     // The card with our place per round moved to the theme page Seizoen (#1816), and the card
-    // with our place in every season to the statistics page (#411): none of them is left on
-    // this one.
+    // with our place in every season is on Historie: none of them is left on this one.
     assert.doesNotMatch(matchesHtml, /verloop-op-de-ranglijst|onze-plek-door-de-jaren/)
-    // The card with how often each score was played moved to the statistics page (#774).
+    // The card with how often each score was played is on Resultaten.
     assert.doesNotMatch(matchesHtml, /uitslagen-geteld/)
     // The home page has no bar of shortcuts and no bar of sub-pages, and no item of the menu is
     // current. The news page has the bar of Nieuws: the podcasts, the editors and the search.
@@ -1071,12 +1069,12 @@ await withEmptyDatabase((database) =>
     )
     assert.doesNotMatch(archiveHtml, /Archief/)
     assert.match(matchesHtml, /Testdorp FC/)
-    assert.match(matchesHtml, /<a href="\/wedstrijden\/cijfers">Onze plek in de <span class="hf-icon-tail">competitie</)
+    assert.match(matchesHtml, /<a href="\/wedstrijden\/seizoen">Onze plek in de <span class="hf-icon-tail">competitie</)
     assert.match(
       matchesHtml,
-      /<a href="\/wedstrijden\/cijfers#verloop-van-het-seizoen">Het verloop van het <span class="hf-icon-tail">seizoen</,
+      /<a href="\/wedstrijden\/seizoen#verloop-van-het-seizoen">Het verloop van het <span class="hf-icon-tail">seizoen</,
     )
-    // The cards with figures moved to the statistics page: none of them is left on this one.
+    // The cards with figures are on the theme pages: none of them is left on this one.
     assert.doesNotMatch(matchesHtml, /id="(?:onze-plek-in-de-competitie|reeksen|doelpuntenmakers|uitersten)"/)
     assert.match(matchesHtml, /<caption class="hf-visually-hidden">Stand op \d+ \w+ \d{4}<\/caption>/)
     // The seed has the results of every club, so the card Stand has the switch for the latest
@@ -1129,10 +1127,10 @@ await withEmptyDatabase((database) =>
     assert.match(previewHtml, /Nog niet gespeeld: /)
     assert.match(previewHtml, /<meta name="robots" content="noindex/)
     // The page of a match has the bar of Wedstrijden under the menu, as the page of its season
-    // has, with no current sub-page and Cijfers of its season (#1320).
+    // has, with no current sub-page and the theme pages of its season (#1320).
     assert.match(
       previewHtml,
-      /<a aria-current="page" class="hf-navigation-link" href="\/wedstrijden">Wedstrijden<\/a><div class="hf-navigation-bar">.*?<a class="hf-navigation-sublink" href="\/wedstrijden\/cijfers\/\d{4}-\d{2}">Cijfers<\/a>.*?<a class="hf-navigation-sublink" href="\/tegenstanders">Tegenstanders<\/a>/s,
+      /<a aria-current="page" class="hf-navigation-link" href="\/wedstrijden">Wedstrijden<\/a><div class="hf-navigation-bar">.*?<a class="hf-navigation-sublink" href="\/wedstrijden\/resultaten\/\d{4}-\d{2}">Resultaten<\/a>.*?<a class="hf-navigation-sublink" href="\/tegenstanders">Tegenstanders<\/a>/s,
     )
     assert.doesNotMatch(previewHtml, /<a aria-current="page" class="hf-navigation-sublink"/)
     assert.doesNotMatch(previewHtml, /Eindstand|Tussenstand/)
@@ -1162,142 +1160,8 @@ await withEmptyDatabase((database) =>
       /hf-wikipedia-credit/,
     )
 
-    // The statistics page shows the key figures of the made-up matches and table of the seed,
-    // and then nine cards with figures in four groups, each under a heading of its own, with
-    // the credit for Wikipedia under them (#1210).
-    const statisticsPage = await fetch(`${origin}/wedstrijden/cijfers`)
-    const statisticsHtml = await statisticsPage.text()
-    assert.equal(statisticsPage.status, 200)
-    assert.match(statisticsHtml, /<h1[^>]*>Cijfers<\/h1>/)
-    // The menu has Wedstrijden as the item that holds Cijfers, and Cijfers as the current
-    // sub-page.
-    assert.match(
-      statisticsHtml,
-      /<a aria-current="true" class="hf-navigation-link" href="\/wedstrijden">Wedstrijden<\/a><div class="hf-navigation-bar">.*?<a aria-current="page" class="hf-navigation-sublink" href="\/wedstrijden\/cijfers">Cijfers<\/a>.*?<a class="hf-navigation-sublink" href="\/tegenstanders">Tegenstanders<\/a>/s,
-    )
-    // The bar with a link to each group comes after the bar of Wedstrijden, outside the main.
-    assert.match(
-      statisticsHtml,
-      /<\/header><nav aria-label="Hoofdmenu".*?<\/nav><nav aria-labelledby="([^"]+)" class="hf-page-shortcuts"><span class="hf-page-shortcuts-label" id="\1">Op deze pagina:<\/span>.*<\/nav><div class="hf-page-body"><main/s,
-    )
-    assert.deepEqual(
-      [...statisticsHtml.matchAll(/class="hf-page-shortcuts-link" href="(#[^"]+)">/g)].map(([, href]) => href),
-      ['#competitie', '#uitslagen', '#doelpunten', '#rondom-de-wedstrijd'],
-    )
-    // The groups have a heading of level 2 and the cards in them one of level 3, in the order
-    // of the bar, and the key figures come before the first group.
-    assert.deepEqual(
-      [...statisticsHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
-      [
-        '2 competitie',
-        '3 verloop-van-het-seizoen',
-        '3 hoe-de-wedstrijden-verlopen',
-        '2 uitslagen',
-        '3 thuis-en-uit',
-        '3 reeksen',
-        '3 uitslagen-geteld',
-        '3 uitersten',
-        '2 doelpunten',
-        '3 doelpunten-per-kwartier',
-        '3 de-nul-gehouden',
-        '3 strafschoppen',
-        '2 rondom-de-wedstrijd',
-        '3 toeschouwers',
-        '3 scheidsrechters',
-        '3 formaties',
-      ],
-    )
-    // The made-up season has finished reports with a formation, so the card Formaties counts
-    // them (#1216).
-    assert.match(statisticsHtml, /aria-labelledby="formaties"/)
-    assert.ok(statisticsHtml.indexOf('aria-label="Kerngetallen"') < statisticsHtml.indexOf('id="competitie"'))
-    assert.match(
-      statisticsHtml,
-      /<span class="hf-key-figure-number">\d+e<\/span> <span class="hf-key-figure-label">plek</,
-    )
-    // Our place is a key figure now, and the cards Onze plek in de competitie, Onze plek door
-    // de jaren, Resultaten per hoofdtrainer and Opmerkelijk are not on the page (#1210).
-    assert.doesNotMatch(
-      statisticsHtml,
-      /id="(?:onze-plek-in-de-competitie|onze-plek-door-de-jaren|resultaten-per-hoofdtrainer|opmerkelijk)"/,
-    )
-    // The seed has played cup and play-offs matches, so the page has the switch between all the
-    // matches, the Eredivisie, the play-offs and the cup, with all the matches chosen. The
-    // choice is in the address of the other links.
-    assert.match(
-      statisticsHtml,
-      /<div aria-label="Welke wedstrijden" class="hf-segmented-control hf-size-small" role="group"><a aria-current="page" href="\/wedstrijden\/cijfers"><span class="hf-segmented-label" data-label="Alles">Alles<\/span><\/a><a href="\/wedstrijden\/cijfers\?competitie=eredivisie"><span class="hf-segmented-label" data-label="Eredivisie">Eredivisie<\/span><\/a><a href="\/wedstrijden\/cijfers\?competitie=play-offs"><span class="hf-segmented-label" data-label="Play-offs">Play-offs<\/span><\/a><a href="\/wedstrijden\/cijfers\?competitie=beker"><span class="hf-segmented-label" data-label="Beker">Beker<\/span><\/a><\/div>/,
-    )
-    const leagueResponse = await fetch(`${origin}/wedstrijden/cijfers?competitie=eredivisie`)
-    const leagueHtml = await leagueResponse.text()
-    assert.equal(leagueResponse.status, 200)
-    assert.match(
-      leagueHtml,
-      /<a href="\/wedstrijden\/cijfers"><span class="hf-segmented-label" data-label="Alles">Alles<\/span><\/a><a aria-current="page" href="\/wedstrijden\/cijfers\?competitie=eredivisie"><span class="hf-segmented-label" data-label="Eredivisie">Eredivisie<\/span><\/a>/,
-    )
-    assert.equal((await fetch(`${origin}/wedstrijden/cijfers?competitie=onzin`)).status, 404)
-    assert.equal((await fetch(`${origin}/wedstrijden/cijfers?competitie=beker`)).status, 200)
-    // The page with all seasons, `alle`, is the second scope of Cijfers (#1211): the season
-    // picker has "Alle seizoenen" first, the cards count every season, and the cards of one
-    // season (the course of the season, how the matches go, the streaks) are not on it.
-    const allSeasonsResponse = await fetch(`${origin}/wedstrijden/cijfers/alle`)
-    const allSeasonsHtml = await allSeasonsResponse.text()
-    assert.equal(allSeasonsResponse.status, 200)
-    assert.match(allSeasonsHtml, /<h1[^>]*>Cijfers<\/h1>/)
-    // The bar under the menu is on this page too, with Cijfers as the current sub-page (#1320).
-    assert.match(
-      allSeasonsHtml,
-      /<a aria-current="true" class="hf-navigation-link" href="\/wedstrijden">Wedstrijden<\/a><div class="hf-navigation-bar">.*?<a aria-current="page" class="hf-navigation-sublink" href="\/wedstrijden\/cijfers\/alle">Cijfers<\/a>.*?<a class="hf-navigation-sublink" href="\/tegenstanders">Tegenstanders<\/a>/s,
-    )
-    assert.match(allSeasonsHtml, /<option[^>]*value="alle"[^>]*>Alle seizoenen<\/option>/)
-    assert.deepEqual(
-      [...allSeasonsHtml.matchAll(/<h3[^>]*? id="([^"]+)"/g)].map(([, id]) => id).filter((id) => id === 'records'),
-      ['records'],
-    )
-    for (const id of ['uitslagen', 'doelpunten', 'rondom-de-wedstrijd', 'thuis-en-uit', 'toeschouwers']) {
-      assert.match(allSeasonsHtml, new RegExp(`id="${id}"`))
-    }
-    assert.doesNotMatch(
-      allSeasonsHtml,
-      /id="(?:verloop-van-het-seizoen|hoe-de-wedstrijden-verlopen|reeksen|uitersten)"/,
-    )
-    // The card Seizoen voor seizoen took in Onze plek door de jaren (#1212): a row for each
-    // season, with a link to it, in one table.
-    assert.match(allSeasonsHtml, /<h3[^>]*id="seizoen-voor-seizoen"/)
-    assert.doesNotMatch(allSeasonsHtml, /id="onze-plek-door-de-jaren"/)
-    // The card Per competitie (#1213): a row for each kind of competition with a match, each a
-    // link to the search of matches with that competition chosen. Every European cup has a row
-    // of its own (#1354), and there is no row Europa.
-    assert.match(allSeasonsHtml, /<h3[^>]*id="per-competitie"/)
-    assert.match(allSeasonsHtml, /<th scope="row"><a href="\/wedstrijden\/zoeken\?competitie=eredivisie"/)
-    assert.doesNotMatch(allSeasonsHtml, /<th scope="row"><a href="\/wedstrijden\/zoeken\?competitie=europa"/)
-    assert.match(
-      allSeasonsHtml,
-      /<caption class="hf-visually-hidden">De seizoenen van sc Heerenveen: de plek in de competitie waarin we speelden/,
-    )
-    assert.match(
-      allSeasonsHtml,
-      /<th scope="row"><a href="\/wedstrijden"><span class="hf-data-table-whole">[^<]*<\/span> \(nu\)<\/a><\/th>/,
-    )
-    // With every competition the card says what it counts and what the place is (#1802).
-    assert.match(
-      allSeasonsHtml,
-      /Winst, gelijk, verlies en doelpunten zijn van alle competities\. De plek is die in de competitie\./,
-    )
-    assert.match(
-      allSeasonsHtml,
-      /wedstrijden<\/span><span class="hf-key-figure-stop">, <\/span><span class="hf-meta hf-key-figure-note">gespeeld in alle competities sinds /,
-    )
-    // The picker sends "Alle seizoenen" on to its address, with the choice of competition.
-    const pickedAllMatches = await fetch(`${origin}/wedstrijden/cijfers/kies?seizoen=alle&competitie=eredivisie`, {
-      redirect: 'manual',
-    })
-    assert.equal(pickedAllMatches.status, 303)
-    assert.equal(pickedAllMatches.headers.get('location'), '/wedstrijden/cijfers/alle?competitie=eredivisie')
-    assert.equal((await fetch(`${origin}/wedstrijden/cijfers/alle?competitie=onzin`)).status, 404)
     // The theme page Resultaten (#1814): the theme as the heading, the choices beside it, four
-    // key figures and three cards of level 2, without a bar "Op deze pagina" and, for now,
-    // without a link of its own in the bar of Wedstrijden.
+    // key figures and three cards of level 2, without a bar "Op deze pagina".
     const resultsPage = await fetch(`${origin}/wedstrijden/resultaten`)
     const resultsHtml = await resultsPage.text()
     assert.equal(resultsPage.status, 200)
@@ -1313,8 +1177,28 @@ await withEmptyDatabase((database) =>
     )
     // The bar of Wedstrijden shares classes with it, so the check is on its label.
     assert.doesNotMatch(resultsHtml, /Op deze pagina/)
-    assert.doesNotMatch(resultsHtml, /class="hf-navigation-sublink" href="\/wedstrijden\/resultaten/)
-    assert.match(resultsHtml, /<a class="hf-navigation-sublink" href="\/wedstrijden\/cijfers">Cijfers<\/a>/)
+    // The menu has Wedstrijden as the item that holds the page, and the bar under it has the
+    // eight links in their order, with Resultaten as the current sub-page (#1817).
+    assert.match(resultsHtml, /<a aria-current="true" class="hf-navigation-link" href="\/wedstrijden">Wedstrijden<\/a>/)
+    const barOf = (html) =>
+      [...html.matchAll(/<a (aria-current="page" )?class="hf-navigation-sublink" href="([^"]*)">([^<]*)<\/a>/g)].map(
+        ([, current, href, label]) => `${label} ${href}${current ? ' (current)' : ''}`,
+      )
+    assert.deepEqual(barOf(resultsHtml), [
+      'Seizoen /wedstrijden/seizoen',
+      'Resultaten /wedstrijden/resultaten (current)',
+      'Doelpunten /wedstrijden/doelpunten',
+      'Rondom /wedstrijden/rondom',
+      'Historie /wedstrijden/historie',
+      'Beker en Europa /wedstrijden/beker-en-europa',
+      'Tegenstanders /tegenstanders',
+      'Zoeken /wedstrijden/zoeken',
+    ])
+    // Spelers is an item of the menu of its own after Wedstrijden.
+    assert.match(
+      resultsHtml,
+      /href="\/wedstrijden">Wedstrijden<\/a>.*?<\/li><li role="listitem"><a class="hf-navigation-link" href="\/spelers">Spelers<\/a>/s,
+    )
     assert.match(resultsHtml, /<form [^>]*action="\/wedstrijden\/resultaten\/kies"/)
     assert.match(
       resultsHtml,
@@ -1323,6 +1207,60 @@ await withEmptyDatabase((database) =>
     assert.match(resultsHtml, /<div class="hf-donut-chart-with-tables">/)
     assert.match(resultsHtml, /Grootste overwinning/)
     assert.match(resultsHtml, closedWikipediaCredit)
+    assert.doesNotMatch(resultsHtml, /action=history/)
+    // The seed has played cup and play-offs matches, so the page has the switch between all the
+    // matches, the Eredivisie, the play-offs and the cup, with all the matches chosen.
+    assert.match(
+      resultsHtml,
+      /<div aria-label="Welke wedstrijden" class="hf-segmented-control hf-size-small" role="group"><a aria-current="page" href="\/wedstrijden\/resultaten"><span class="hf-segmented-label" data-label="Alles">Alles<\/span><\/a><a href="\/wedstrijden\/resultaten\?competitie=eredivisie"><span class="hf-segmented-label" data-label="Eredivisie">Eredivisie<\/span><\/a><a href="\/wedstrijden\/resultaten\?competitie=play-offs"><span class="hf-segmented-label" data-label="Play-offs">Play-offs<\/span><\/a><a href="\/wedstrijden\/resultaten\?competitie=beker"><span class="hf-segmented-label" data-label="Beker">Beker<\/span><\/a><\/div>/,
+    )
+    const leagueResponse = await fetch(`${origin}/wedstrijden/resultaten?competitie=eredivisie`)
+    const leagueHtml = await leagueResponse.text()
+    assert.equal(leagueResponse.status, 200)
+    assert.match(
+      leagueHtml,
+      /<a href="\/wedstrijden\/resultaten"><span class="hf-segmented-label" data-label="Alles">Alles<\/span><\/a><a aria-current="page" href="\/wedstrijden\/resultaten\?competitie=eredivisie"><span class="hf-segmented-label" data-label="Eredivisie">Eredivisie<\/span><\/a>/,
+    )
+    assert.equal((await fetch(`${origin}/wedstrijden/resultaten?competitie=beker`)).status, 200)
+    // The bar under the menu keeps the choice in the links to the pages that have one, and the
+    // items of the menu itself keep no choice.
+    assert.deepEqual(barOf(leagueHtml), [
+      'Seizoen /wedstrijden/seizoen',
+      'Resultaten /wedstrijden/resultaten?competitie=eredivisie (current)',
+      'Doelpunten /wedstrijden/doelpunten?competitie=eredivisie',
+      'Rondom /wedstrijden/rondom?competitie=eredivisie',
+      'Historie /wedstrijden/historie?competitie=eredivisie',
+      'Beker en Europa /wedstrijden/beker-en-europa',
+      'Tegenstanders /tegenstanders?competitie=eredivisie',
+      'Zoeken /wedstrijden/zoeken',
+    ])
+    assert.match(leagueHtml, /<a class="hf-navigation-link" href="\/spelers">Spelers<\/a>/)
+    // The cup gives no points: all the matches have no row with points and the Eredivisie has
+    // one.
+    assert.doesNotMatch(resultsHtml, /<th scope="row">Punten<\/th>/)
+    assert.match(leagueHtml, /<th scope="row">Punten<\/th>/)
+    // The card of home and away: the table with a column for each.
+    assert.match(
+      resultsHtml,
+      /<h2[^>]*id="thuis-en-uit">(?:<span class="hf-heading-target">.*?<\/span>)?<a class="hf-heading-link" href="#thuis-en-uit">Thuis en /,
+    )
+    assert.match(
+      resultsHtml,
+      /<caption class="hf-visually-hidden">De uitslagen van sc Heerenveen thuis en uit dit seizoen<\/caption>/,
+    )
+    // Its columns are the house and the bus, with the word for a screen reader.
+    assert.match(
+      resultsHtml,
+      /<th class="hf-numeric" scope="col"><span title="Thuis"><svg .*?<\/svg><span class="hf-visually-hidden">thuis<\/span><\/span><\/th><th class="hf-numeric" scope="col"><span title="Uit"><svg .*?<\/svg><span class="hf-visually-hidden">uit<\/span>/,
+    )
+    // How often each score was played: the chart with the counts round the ring (hidden from a
+    // screen reader), and the tables that are its key, one for each outcome with its count in
+    // the header, and the outcome in words for each score. A score is a link to the search of
+    // matches when it finds some, with where it goes said after it.
+    assert.match(
+      resultsHtml,
+      /<h2[^>]*id="uitslagen-geteld">.*?Uitslagen getel.*?<\/h2>.*?<div aria-hidden="true" class="hf-donut-chart">.*?<div class="hf-data-table-group hf-data-table-group-fit"[^>]*>.*?<th scope="col"><span aria-hidden="true">Winst \d+×<\/span><span class="hf-visually-hidden">Winst, \d+ keer<\/span><\/th>.*?<th scope="row"><span aria-hidden="true" class="hf-donut-chart-swatch [^"]*" style="--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"><\/span><span class="hf-data-table-marked">(?:<a href="\/wedstrijden\/zoeken\?[^"]*">)?\d+–\d+(?:<span class="hf-visually-hidden">, toon de [^<]*<\/span><\/a>)?<\/span><span class="hf-visually-hidden">, (?:winst|gelijk|verlies)<\/span><\/th>/s,
+    )
     const allResultsPage = await fetch(`${origin}/wedstrijden/resultaten/alle?competitie=eredivisie`)
     const allResultsHtml = await allResultsPage.text()
     assert.equal(allResultsPage.status, 200)
@@ -1332,6 +1270,10 @@ await withEmptyDatabase((database) =>
     // league is "de competitie".
     assert.match(allResultsHtml, /in de competitie sinds \d{4}\/\d{2}/)
     assert.match(allResultsHtml, /Langste reeks zonder nederlaag/)
+    assert.match(
+      await (await fetch(`${origin}/wedstrijden/resultaten/alle`)).text(),
+      /wedstrijden<\/span><span class="hf-key-figure-stop">, <\/span><span class="hf-meta hf-key-figure-note">gespeeld in alle competities sinds /,
+    )
     const pickedResults = await fetch(`${origin}/wedstrijden/resultaten/kies?seizoen=alle&competitie=eredivisie`, {
       redirect: 'manual',
     })
@@ -1339,8 +1281,8 @@ await withEmptyDatabase((database) =>
     assert.equal(pickedResults.headers.get('location'), '/wedstrijden/resultaten/alle?competitie=eredivisie')
     assert.equal((await fetch(`${origin}/wedstrijden/resultaten?competitie=onzin`)).status, 404)
     // The theme pages Doelpunten and Rondom (#1815): the theme as the heading, the choices
-    // beside it, three key figures and three cards of level 2, without a bar "Op deze pagina"
-    // and, for now, without a link of their own in the bar of Wedstrijden.
+    // beside it, three key figures and three cards of level 2, without a bar "Op deze pagina",
+    // and their own link in the bar of Wedstrijden as the current one.
     for (const { cards, figures, theme, title } of [
       {
         cards: ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen'],
@@ -1369,7 +1311,7 @@ await withEmptyDatabase((database) =>
         figures,
       )
       assert.doesNotMatch(themeHtml, /Op deze pagina/)
-      assert.doesNotMatch(themeHtml, new RegExp(`class="hf-navigation-sublink" href="/wedstrijden/${theme}`))
+      assert.ok(barOf(themeHtml).includes(`${title} /wedstrijden/${theme} (current)`))
       assert.match(themeHtml, new RegExp(`<form [^>]*action="/wedstrijden/${theme}/kies"`))
       assert.match(
         themeHtml,
@@ -1395,6 +1337,27 @@ await withEmptyDatabase((database) =>
     assert.match(goalsHtml, /<div class="hf-donut-chart-with-tables"><div class="hf-donut-chart-group/)
     assert.match(goalsHtml, /<div class="hf-donut-chart-table hf-flow"><div class="hf-table-container hf-table-scroll"/)
     assert.match(goalsHtml, /We hebben geen informatie over gemiste strafschoppen\./)
+    // The made-up cup match has a goal without a minute, so the whole match is left out of the
+    // quarters and the card says so.
+    const quarters = /id="doelpunten-per-kwartier".*?<\/section>/s.exec(goalsHtml)?.[0] ?? ''
+    assert.match(quarters, /Na de 80e minuut/)
+    assert.match(quarters, /Van 1 van de \d+ wedstrijden kennen we de minuten van de doelpunten niet\./)
+    assert.match(
+      goalsHtml,
+      /<h2[^>]*id="doelpunten-per-kwartier">(?:<span class="hf-heading-target">.*?<\/span>)?<a class="hf-heading-link" href="#doelpunten-per-kwartier">Doelpunten per kwartie/,
+    )
+    assert.match(
+      goalsHtml,
+      /<caption class="hf-visually-hidden">Doelpunten van sc Heerenveen en van de tegenstanders per kwartier van de wedstrijd<\/caption>/,
+    )
+    // The card Doelpuntenmakers is on the figures of the players alone (#774): no heading, no
+    // anchor and no link to it on this page.
+    assert.doesNotMatch(
+      goalsHtml,
+      /id="(?:doelpuntenmakers|topscorers)"|Alle <span class="hf-icon-tail">doelpuntenmakers/,
+    )
+    // The made-up season has finished reports with a formation, so Rondom counts them (#1216).
+    assert.match(await (await fetch(`${origin}/wedstrijden/rondom`)).text(), /aria-labelledby="formaties"/)
     // Rondom of all seasons has its sentences and the top of the referees, and no Formaties.
     const allAroundHtml = await (await fetch(`${origin}/wedstrijden/rondom/alle`)).text()
     assert.match(allAroundHtml, /Het meest ooit: /)
@@ -1418,7 +1381,35 @@ await withEmptyDatabase((database) =>
     )
     assert.match(seasonThemeHtml, /<form [^>]*action="\/wedstrijden\/seizoen\/kies"/)
     assert.doesNotMatch(seasonThemeHtml, /Alle seizoenen|aria-label="Welke wedstrijden"|Op deze pagina/)
-    assert.doesNotMatch(seasonThemeHtml, /class="hf-navigation-sublink" href="\/wedstrijden\/seizoen/)
+    assert.ok(barOf(seasonThemeHtml).includes('Seizoen /wedstrijden/seizoen (current)'))
+    // The card of the season: the chart, and the table of the Eredivisie results under it.
+    assert.match(
+      seasonThemeHtml,
+      /<caption class="hf-visually-hidden">Uitslagen van sc Heerenveen dit seizoen, met de punten<\/caption>/,
+    )
+    // The card of the streaks counts every match: the table, and the latest matches under it.
+    assert.match(seasonThemeHtml, /<h2[^>]*id="reeksen">.*?href="#reeksen">Reeks/s)
+    assert.match(
+      seasonThemeHtml,
+      /<caption class="hf-visually-hidden">De reeksen van sc Heerenveen in de Eredivisie, de KNVB Beker en de play-offs dit seizoen<\/caption>/,
+    )
+    assert.match(seasonThemeHtml, /<th scope="row">Zonder tegendoelpunt<\/th>/)
+    // How the matches go: two tables, the two sentences, and what they are based on. The two
+    // made-up league matches are both won after scoring first and leading at half-time.
+    assert.match(
+      seasonThemeHtml,
+      /<caption class="hf-visually-hidden">Wat er gebeurt na het eerste doelpunt<\/caption>/,
+    )
+    assert.match(
+      seasonThemeHtml,
+      /<caption class="hf-visually-hidden">Wat er gebeurt na de stand bij de rust<\/caption>/,
+    )
+    assert.match(seasonThemeHtml, /<th scope="row">Wij<\/th><td[^>]*>2<\/td><td[^>]*>2<\/td>/)
+    assert.match(seasonThemeHtml, /Na een achterstand wonnen we nog geen wedstrijd\./)
+    assert.match(
+      seasonThemeHtml,
+      /id="verloop-van-het-seizoen".*?Alleen de Eredivisie(?:\. [^<]*)?<\/p><\/section>.*?id="hoe-de-wedstrijden-verlopen".*?Alleen de Eredivisie(?:\. [^<]*)?<\/p><\/section>/s,
+    )
     assert.match(seasonThemeHtml, /<div class="hf-data-table-beside">/)
     assert.match(seasonThemeHtml, /<th scope="row">Wij<\/th>.*?<th scope="row">Zij<\/th>/s)
     assert.match(seasonThemeHtml, />Alle wedstrijden van het seizoen<\/p>/)
@@ -1444,7 +1435,17 @@ await withEmptyDatabase((database) =>
       /<span class="hf-key-figure-label">seizoen(?:en)? sinds \d{4}\/\d{2}<\/span>.*?<span class="hf-key-figure-label">wedstrijden<\/span>.*?<span class="hf-key-figure-label">gewonnen, gelijk, verloren<\/span>.*?<span class="hf-key-figure-label">doelpunten<\/span>/s,
     )
     assert.doesNotMatch(historyHtml, /<select|Op deze pagina|id="op-deze-dag"/)
-    assert.doesNotMatch(historyHtml, /class="hf-navigation-sublink" href="\/wedstrijden\/historie/)
+    assert.ok(barOf(historyHtml).includes('Historie /wedstrijden/historie (current)'))
+    // The table of the seasons says what it counts, and with every competition what the place
+    // is (#1802).
+    assert.match(
+      historyHtml,
+      /<caption class="hf-visually-hidden">De seizoenen van sc Heerenveen: de plek in de competitie waarin we speelden/,
+    )
+    assert.match(
+      historyHtml,
+      /Winst, gelijk, verlies en doelpunten zijn van alle competities\. De plek is die in de competitie\./,
+    )
     assert.match(
       historyHtml,
       /<div aria-label="Welke wedstrijden"[^>]*>.*?href="\/wedstrijden\/historie\?competitie=beker"/s,
@@ -1457,120 +1458,43 @@ await withEmptyDatabase((database) =>
     assert.match(historyHtml, /Een seizoen linkt naar zijn pagina Seizoen\./)
     assert.match(historyHtml, /Onze plek per seizoen in de competitie waarin we speelden\./)
     assert.equal((await fetch(`${origin}/wedstrijden/historie?competitie=onzin`)).status, 404)
-    // The bar under the menu keeps the choice in both links and marks Cijfers, and the items of
-    // the menu itself keep no choice.
-    assert.match(
-      leagueHtml,
-      /<a aria-current="page" class="hf-navigation-sublink" href="\/wedstrijden\/cijfers\?competitie=eredivisie">Cijfers<\/a>.*?<a class="hf-navigation-sublink" href="\/tegenstanders\?competitie=eredivisie">Tegenstanders<\/a>/s,
-    )
-    assert.match(leagueHtml, /<a class="hf-navigation-link" href="\/spelers">Spelers<\/a>/)
-    // The cup gives no points: all the matches have no rows with points and the Eredivisie has
-    // them, and the Eredivisie names itself alone in the streaks.
-    assert.doesNotMatch(statisticsHtml, /<th scope="row">Punten<\/th>/)
-    assert.match(leagueHtml, /<th scope="row">Punten<\/th>/)
-    assert.match(
-      leagueHtml,
-      /<caption class="hf-visually-hidden">De reeksen van sc Heerenveen in de Eredivisie dit seizoen<\/caption>/,
-    )
-    // The card of the season: the chart, and the table of the Eredivisie results under it.
-    assert.match(
-      statisticsHtml,
-      /<h3[^>]*id="verloop-van-het-seizoen">.*?href="#verloop-van-het-seizoen">Verloop van het /s,
+    // The theme page Beker en Europa (#1817): no choice, four key figures, Per competitie and
+    // Europa per land, and its link in the bar as the current one.
+    const cupEuropePage = await fetch(`${origin}/wedstrijden/beker-en-europa`)
+    const cupEuropeHtml = await cupEuropePage.text()
+    assert.equal(cupEuropePage.status, 200)
+    assert.match(cupEuropeHtml, /<title>Beker en Europa sinds 1990\/91[^<]*<\/title>/)
+    assert.match(cupEuropeHtml, /<h1 class="hf-heading-1">Beker en Europa<\/h1>/)
+    assert.ok(barOf(cupEuropeHtml).includes('Beker en Europa /wedstrijden/beker-en-europa (current)'))
+    assert.doesNotMatch(cupEuropeHtml, /<select|aria-label="Welke wedstrijden"|Op deze pagina/)
+    assert.deepEqual(
+      [...cupEuropeHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
+      ['2 per-competitie', '2 europa-per-land'],
     )
     assert.match(
-      statisticsHtml,
-      /<caption class="hf-visually-hidden">Uitslagen van sc Heerenveen dit seizoen, met de punten<\/caption>/,
+      cupEuropeHtml,
+      /<span class="hf-key-figure-label">wedstrijd(?:en)? in de beker<\/span>.*?<span class="hf-key-figure-label">keer de beker gewonnen<\/span>.*?<span class="hf-key-figure-label">wedstrijd(?:en)? in Europa<\/span>.*?<span class="hf-key-figure-label">land(?:en)?<\/span>/s,
     )
-    // The card of the streaks: the table, and the latest matches under it.
-    assert.match(statisticsHtml, /<h3[^>]*id="reeksen">.*?href="#reeksen">Reeks/s)
-    assert.match(
-      statisticsHtml,
-      /<caption class="hf-visually-hidden">De reeksen van sc Heerenveen in de Eredivisie, de KNVB Beker en de play-offs dit seizoen<\/caption>/,
-    )
-    assert.match(statisticsHtml, /<th scope="row">Zonder tegendoelpunt<\/th>/)
-    // The made-up cup match has a goal without a minute, so the whole match is left out of the
-    // quarters and the card says so.
-    const quarters = /id="doelpunten-per-kwartier".*?<\/section>/s.exec(statisticsHtml)?.[0] ?? ''
-    assert.match(quarters, /Na de 80e minuut/)
-    assert.match(quarters, /Van 1 van de \d+ wedstrijden kennen we de minuten van de doelpunten niet\./)
-    // The card of home and away: the table with a column for each.
-    assert.match(
-      statisticsHtml,
-      /<h3[^>]*id="thuis-en-uit">(?:<span class="hf-heading-target">.*?<\/span>)?<a class="hf-heading-link" href="#thuis-en-uit">Thuis en /,
-    )
-    assert.match(
-      statisticsHtml,
-      /<caption class="hf-visually-hidden">De uitslagen van sc Heerenveen thuis en uit dit seizoen<\/caption>/,
-    )
-    // Its columns are the house and the bus, with the word for a screen reader.
-    assert.match(
-      statisticsHtml,
-      /<th class="hf-numeric" scope="col"><span title="Thuis"><svg .*?<\/svg><span class="hf-visually-hidden">thuis<\/span><\/span><\/th><th class="hf-numeric" scope="col"><span title="Uit"><svg .*?<\/svg><span class="hf-visually-hidden">uit<\/span>/,
-    )
-    // On the statistics page it is a card of the sidebar: the chart with the counts round the
-    // ring (hidden from a screen reader), and the tables that are its key, one for each
-    // outcome with its count in the header, and the outcome in words for each score. It has no
-    // sentence with the sums, and under the tables only the number of matches. A score is a
-    // link to the search of matches when it finds some, with where it goes said after it.
-    assert.match(
-      statisticsHtml,
-      /<h3[^>]*id="uitslagen-geteld">.*?Uitslagen getel.*?<\/h3>.*?<div aria-hidden="true" class="hf-donut-chart">.*?<div class="hf-data-table-group hf-data-table-group-fit"[^>]*>.*?<th scope="col"><span aria-hidden="true">Winst \d+×<\/span><span class="hf-visually-hidden">Winst, \d+ keer<\/span><\/th>.*?<th scope="row"><span aria-hidden="true" class="hf-donut-chart-swatch [^"]*" style="--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"><\/span><span class="hf-data-table-marked">(?:<a href="\/wedstrijden\/zoeken\?[^"]*">)?\d+–\d+(?:<span class="hf-visually-hidden">, toon de [^<]*<\/span><\/a>)?<\/span><span class="hf-visually-hidden">, (?:winst|gelijk|verlies)<\/span><\/th>/s,
-    )
-    // The card Doelpuntenmakers is on the page Spelers alone (#774): no heading, no anchor and
-    // no link to it on this page.
-    assert.doesNotMatch(
-      statisticsHtml,
-      /id="(?:doelpuntenmakers|topscorers)"|Alle <span class="hf-icon-tail">doelpuntenmakers/,
-    )
-    // The switch is in the toolbar beside the heading, above the key figures and the cards. The
-    // two cards that count the league alone are the group Competitie, and each ends with the
-    // line that says so.
-    assert.match(
-      statisticsHtml,
-      /<\/h1>.*?class="hf-page-toolbar".*?aria-label="Welke wedstrijden".*?aria-label="Kerngetallen"/s,
-    )
-    assert.match(
-      statisticsHtml,
-      /id="verloop-van-het-seizoen".*?Alleen de Eredivisie(?:\. [^<]*)?<\/p><\/section>.*?id="hoe-de-wedstrijden-verlopen".*?Alleen de Eredivisie(?:\. [^<]*)?<\/p><\/section><\/div><\/div><\/section>/s,
-    )
-    // Spelers is an item of the menu of its own after Wedstrijden, and Cijfers is not one.
-    assert.match(
-      statisticsHtml,
-      /href="\/wedstrijden">Wedstrijden<\/a>.*?<\/li><li role="listitem"><a class="hf-navigation-link" href="\/spelers">Spelers<\/a>/s,
-    )
-    assert.doesNotMatch(statisticsHtml, /<a [^>]*class="hf-navigation-link"[^>]*>Cijfers<\/a>/)
-    // The old addresses, when the page was called Statistieken, are gone, with no redirect.
-    for (const old of ['/statistieken', '/statistieken/2025-26', '/statistieken/kies']) {
+    // A row for each kind of competition with a match, each a link to the search of matches
+    // with that competition chosen. Every European cup has a row of its own (#1354), and there
+    // is no row Europa.
+    assert.match(cupEuropeHtml, /<th scope="row"><a href="\/wedstrijden\/zoeken\?competitie=eredivisie"/)
+    assert.doesNotMatch(cupEuropeHtml, /<th scope="row"><a href="\/wedstrijden\/zoeken\?competitie=europa"/)
+    assert.match(cupEuropeHtml, closedWikipediaCredit)
+    // Cijfers is gone, with no redirect (#1817), and so are the addresses of Statistieken, as
+    // it was called before.
+    for (const old of [
+      '/wedstrijden/cijfers',
+      '/wedstrijden/cijfers/alle',
+      '/wedstrijden/cijfers/2025-26',
+      '/wedstrijden/cijfers/kies',
+      '/statistieken',
+      '/statistieken/2025-26',
+      '/statistieken/kies',
+    ]) {
       const gone = await fetch(`${origin}${old}`, { redirect: 'manual' })
       assert.equal(gone.status, 404, `${old} must be "niet gevonden"`)
     }
-    assert.match(
-      statisticsHtml,
-      /<h3[^>]*id="doelpunten-per-kwartier">(?:<span class="hf-heading-target">.*?<\/span>)?<a class="hf-heading-link" href="#doelpunten-per-kwartier">Doelpunten per kwartie/,
-    )
-    assert.match(
-      statisticsHtml,
-      /<caption class="hf-visually-hidden">Doelpunten van sc Heerenveen en van de tegenstanders per kwartier van de wedstrijd<\/caption>/,
-    )
-    // The card on how the matches go: two tables, the two sentences, and what it is based on.
-    // The two made-up league matches are both won after scoring first and leading at half-time.
-    assert.match(
-      statisticsHtml,
-      /<h3[^>]*id="hoe-de-wedstrijden-verlopen">.*?href="#hoe-de-wedstrijden-verlopen">Hoe de wedstrijden verlope/s,
-    )
-    assert.match(statisticsHtml, /<caption class="hf-visually-hidden">Wat er gebeurt na het eerste doelpunt<\/caption>/)
-    assert.match(
-      statisticsHtml,
-      /<caption class="hf-visually-hidden">Wat er gebeurt na de stand bij de rust<\/caption>/,
-    )
-    assert.match(statisticsHtml, /<th scope="row">Wij scoren eerst<\/th><td[^>]*>2<\/td><td[^>]*>2<\/td>/)
-    assert.match(statisticsHtml, /Na een achterstand wonnen we nog geen wedstrijd\./)
-    assert.match(
-      statisticsHtml,
-      /<h3[^>]*id="uitersten">(?:<span class="hf-heading-target">.*?<\/span>)?<a class="hf-heading-link" href="#uitersten">Uiterste/,
-    )
-    assert.match(statisticsHtml, closedWikipediaCredit)
-    assert.doesNotMatch(statisticsHtml, /action=history/)
 
     // The page Spelers has the card Selectie with the squad of the season in the main column,
     // and the card with everybody who scored in the sidebar, which is the card that stood on
@@ -1734,7 +1658,7 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(playersHtml, /cijfers-van-dit-seizoen/)
     for (const [id, link] of [
       ['kort-topscorers', '/spelers/cijfers#doelpuntenmakers'],
-      ['kort-de-nul-gehouden', '/wedstrijden/cijfers#de-nul-gehouden'],
+      ['kort-de-nul-gehouden', '/wedstrijden/doelpunten#de-nul-gehouden'],
     ]) {
       const card = new RegExp(`<section class="hf-card hf-card-soft" aria-labelledby="${id}">.*?</section>`, 's').exec(
         playersHtml,

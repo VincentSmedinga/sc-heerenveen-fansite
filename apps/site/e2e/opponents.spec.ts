@@ -489,7 +489,7 @@ test.describe('the bar of Wedstrijden', () => {
     await expect(page).toHaveURL(/\/tegenstanders$/)
     await expect(bar.getByRole('link', { name: 'Tegenstanders' })).toHaveAttribute('aria-current', 'page')
     await expect(bar.getByRole('link', { name: 'Wedstrijden' })).toHaveAttribute('aria-current', 'true')
-    await expect(bar.getByRole('link', { name: 'Cijfers' })).not.toHaveAttribute('aria-current', /.*/)
+    await expect(bar.getByRole('link', { name: 'Resultaten' })).not.toHaveAttribute('aria-current', /.*/)
 
     await list(page).getByRole('link', { name: 'Testdorp FC' }).click()
 

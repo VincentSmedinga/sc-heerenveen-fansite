@@ -38,12 +38,12 @@ describe('CompetitionTallyCard', () => {
     expect(render([])).toBe('')
   })
 
-  it('is a soft card named by its heading, with a row for each competition and the same columns as Seizoen voor seizoen', () => {
+  it('is a white card named by its heading, with a row for each competition and the same columns as De seizoenen', () => {
     const html = render()
 
     expect(html).toContain('aria-labelledby="per-competitie"')
     expect(html).toContain('id="per-competitie"')
-    expect(html).toContain('hf-card-soft')
+    expect(html).toContain('<section class="hf-card" aria-labelledby="per-competitie">')
     expect(html).toContain('1.126')
     expect(html).toContain('1.600–1.500')
     expect(legendsOf(html)).toEqual(['gespeeld, winst, gelijk, verlies, doelpunten (voor–tegen)'])

@@ -1,7 +1,7 @@
 # @fansite/site
 
 De site van de sc Heerenveen Fansite.
-Er zijn nu veertien pagina's, en een pagina per tegenstander: de homepage met het nieuwste artikel van de redactie, de nieuwste koppen, de wedstrijden en het forum, `/nieuws` met alle koppen en een filter per bron, `/wedstrijden` met het programma, de uitslagen en de stand, `/wedstrijden/cijfers` met de cijfers over het seizoen, `/spelers` met de selectie, `/spelers/cijfers` met de cijfers van de spelers, `/tegenstanders` met de onderlinge resultaten (en een pagina per club), `/nieuws/podcasts` met de afleveringen van de podcasts, `/nieuws/zoeken` om te zoeken in onze koppen, `/spelers/zoeken` om een speler op zijn naam te zoeken, `/redactie` met alle artikelen van de redactie, tien per pagina, `/bronnen` met de bronnen uit het register, `/over-ons` over de site, `/privacy` met de privacyverklaring, `/contact` met het contactformulier, en `/updates` met wat er per versie veranderd is, met een RSS-feed.
+De site heeft deze pagina's, en een pagina per tegenstander: de homepage met het nieuwste artikel van de redactie, de nieuwste koppen, de wedstrijden en het forum, `/nieuws` met alle koppen en een filter per bron, `/wedstrijden` met het programma, de uitslagen en de stand, de zes themapagina's van Wedstrijden met de cijfers over de wedstrijden (zoals `/wedstrijden/resultaten`), `/spelers` met de selectie, `/spelers/cijfers` met de cijfers van de spelers, `/tegenstanders` met de onderlinge resultaten (en een pagina per club), `/nieuws/podcasts` met de afleveringen van de podcasts, `/nieuws/zoeken` om te zoeken in onze koppen, `/spelers/zoeken` om een speler op zijn naam te zoeken, `/redactie` met alle artikelen van de redactie, tien per pagina, `/bronnen` met de bronnen uit het register, `/over-ons` over de site, `/privacy` met de privacyverklaring, `/contact` met het contactformulier, en `/updates` met wat er per versie veranderd is, met een RSS-feed.
 De andere pagina's komen met de volgende issues.
 De keuzes over de site staan in [`docs/beslissingen/site.md`](../../docs/beslissingen/site.md).
 
@@ -83,7 +83,7 @@ Voor de pagina van een eerder seizoen, `/wedstrijden/<seizoen>`, zet hij verzonn
 Dat seizoen krijgt vijf hele speelronden van alle 18 clubs (`fullRounds`), zodat de kaart Verloop op de ranglijst op de themapagina Seizoen een lijn heeft; het lopende seizoen heeft die kaart niet, want zijn verzonnen uitslagen zijn van zes clubs.
 Heeft de database al echte wedstrijden voor dat seizoen, van een import, dan laat hij die staan.
 Verzonnen wedstrijden van een eerdere run haalt hij na de laatste test wel weg.
-Voor de kaart Seizoen voor seizoen op `/wedstrijden/cijfers/alle` zet hij onze rij in de stand van twee en drie jaar geleden (`e2e/final-places.ts`), de oudste met twee afgetrokken punten, zodat de kaart een lijn van vier seizoenen heeft, en haalt ze na de laatste test weer weg.
+Voor de kaart Seizoen voor seizoen op Historie zet hij onze rij in de stand van twee en drie jaar geleden (`e2e/final-places.ts`), de oudste met twee afgetrokken punten, zodat de kaart een lijn van vier seizoenen heeft, en haalt ze na de laatste test weer weg.
 `pnpm --filter site test-data --remove` haalt dat seizoen weg als al zijn wedstrijden verzonnen zijn, ook als een eerdere run ze erin zette, en laat het staan zodra er een echte wedstrijd van een import in staat.
 `e2e/season-picker.spec.ts` toetst de kiezer met en zonder JavaScript, het toetsenbord en de plek naast of onder de kop bij 320, 390 en 900 pixels.
 Een test die de opmaak meet of naar een kaart scrolt, wacht eerst op `hydrated(page)` uit `e2e/hydrated.ts`: tot React de pagina heeft opgebouwd, toont de kiezer nog zijn label en zijn knop, en is de pagina langer.
@@ -206,13 +206,14 @@ De balk komt uit `Navigation` van het designsysteem (`subitems`), dus het menu e
 `currentOf` in hetzelfde bestand kiest uit het pad het huidige onderdeel en de huidige subpagina:
 
 - Nieuws is het huidige onderdeel op `/nieuws`, `/nieuws/podcasts`, `/redactie`, `/nieuws/zoeken` en `/redactie/<naam>`, en Wedstrijden en Spelers op hun pagina en elke pagina eronder, zoals een seizoen.
-- Wedstrijden is ook het huidige onderdeel op `/wedstrijden/cijfers` en `/tegenstanders` en de pagina's eronder, met `aria-current="true"`; de huidige subpagina is dan Cijfers of Tegenstanders.
+- Op een themapagina van Wedstrijden, op Zoeken en op `/tegenstanders` en de pagina's eronder heeft Wedstrijden `aria-current="true"`; de huidige subpagina is dan die themapagina, Zoeken of Tegenstanders.
 - Staat de bezoeker op een subpagina, dan is die `aria-current="page"` en heeft het item Nieuws `aria-current="true"`.
   Op `/redactie` en op een artikel van de redactie is Redactie de huidige subpagina.
   Op `/nieuws` is alleen Nieuws het huidige onderdeel, met `aria-current="page"`, en is er geen huidige subpagina.
 - Een ander pad, zoals `/`, `/bronnen` of een adres dat niet bestaat, heeft geen huidig onderdeel en geen balk.
 
-Op `/wedstrijden/<seizoen>`, `/wedstrijden/cijfers/<seizoen>` `/spelers/<seizoen>` en `/spelers/cijfers/<seizoen>` nemen de items Wedstrijden en Spelers en de link Cijfers in de balk van Wedstrijden het seizoen van de pagina mee (`seasonOfPath` en `hrefOf`), zodat een bezoeker in een afgelopen seizoen daarin blijft.
+Op `/wedstrijden/<seizoen>`, op een themapagina van een seizoen (`/wedstrijden/resultaten/<seizoen>`, en zo ook Seizoen, Doelpunten en Rondom), op `/spelers/<seizoen>` en op `/spelers/cijfers/<seizoen>` nemen de items Wedstrijden en Spelers het seizoen van de pagina mee (`seasonOfPath` en `hrefOf`), zodat een bezoeker in een afgelopen seizoen daarin blijft.
+"Alle seizoenen" gaat alleen mee naar een pagina die het heeft: Resultaten, Doelpunten, Rondom en Spelers › Cijfers.
 Een pad zonder seizoen, of met een waarde die geen seizoen is (`seasonFromSlug`), laat de adressen zoals ze zijn.
 
 De oude adressen `/podcasts` en `/zoeken` bestaan niet meer en hebben geen omleiding: er waren nog geen openbare links (zie de beslissing in `docs/beslissingen/site.md`).
@@ -232,7 +233,7 @@ Zonder JavaScript zijn het echte links met `aria-current="page"`, en de nieuwe p
 Het onderdeel gebruikt `useRouter` en niet `next/link`: de site heeft geen `next/link` (een test in `src/visits.test.ts` controleert dat).
 De router vraagt de gegevens van de pagina zonder `Accept: text/html`, en alleen een aanvraag die om HTML vraagt telt als paginaweergave (`visitOf` in `src/visits.ts`).
 Een klik op een schakelaar telt dus niet mee, en het openen van hetzelfde adres in een nieuw tabblad wel.
-`e2e/switches.spec.ts` toetst alle drie met JavaScript, op de pagina's `/wedstrijden`, `/wedstrijden/cijfers`, `/spelers` en `/beheer/berichten`.
+`e2e/switches.spec.ts` toetst alle drie met JavaScript, op de pagina's `/wedstrijden`, `/wedstrijden/resultaten`, `/spelers` en `/beheer/berichten`.
 
 ## De homepage
 
@@ -300,13 +301,15 @@ Lokaal staan er berichten en discussies na `pnpm run import` (zie de [README van
 ## De wedstrijden
 
 `/wedstrijden` toont het programma, de uitslagen en de stand van sc Heerenveen 1 (mannen) in het lopende seizoen, en daarnaast de hoofdtrainers.
-De kaarten met cijfers staan op `/wedstrijden/cijfers` (zie _De cijfers_).
+De kaarten met cijfers staan op de themapagina's (zie _De themapagina's van Wedstrijden_).
 In het lopende seizoen staat het programma in de eerste van twee gelijke kolommen (`columns="equal"` op `Page.Main`), en in de tweede de uitslagen met daaronder de stand en de hoofdtrainers, die in een sectie met een naam staan die in de bron als laatste komt.
 Op een telefoon staat dus het programma bovenaan, dan de uitslagen en dan de stand.
 In het lopende seizoen staat onder de regel van een wedstrijd waarvoor een spel van Fans open is een link naar dat spel (`GameLinks`, `openGameLinks`): in Programma "Wat denk je dat het wordt?" (Prognose) en "Welke fjouwer stel jij op?", en in de uitslagen "Wie vond jij de besten?" (Uitblinker).
 De link staat los van de link naar de pagina van de wedstrijd.
 Een seizoen dat voorbij is, heeft de stand met de hoofdtrainers in de tweede kolom, vóór de uitslagen in de bron, dus op een telefoon bovenaan.
-Onder de stand en onder de uitslagen staat een link naar de kaart op de pagina Cijfers waar ze bij hoort, voor hetzelfde seizoen: de stand naar de pagina Cijfers, waar onze plek bovenaan staat, en de uitslagen naar "Het verloop van het seizoen".
+Onder de stand en onder de uitslagen staat een link naar de themapagina Seizoen van hetzelfde seizoen.
+Onder de stand is dat "Onze plek in de competitie", naar de bovenkant van die pagina, waar onze plek bij de kerngetallen staat.
+Onder de uitslagen van de competitie is het "Het verloop van het seizoen", naar de kaart met dat anker.
 Op een telefoon staat onder de kop een balk "Op deze pagina:" met een link naar elke kaart (Programma, een link per kaart met uitslagen, Stand en Hoofdtrainer als het seizoen een trainer heeft; een eerder seizoen heeft geen Programma en noemt de stand Eindstand) (`Page.Shortcuts`, via het slot `@shortcuts` van de layout, in `app/@shortcuts/wedstrijden`); op een breed scherm is hij er niet.
 De balk volgt de pagina: de link naar de kaart waar je bent, heeft een rode streep en staat vooraan in de rij.
 De stand heeft een zacht vlak (`surface="soft"`), de hoofdtrainers een sterk vlak, en het programma en de uitslagen zijn wit.
@@ -350,7 +353,7 @@ Met JavaScript verdwijnen de knop en het zichtbare label en wisselt de pagina bi
 Het lopende seizoen en een eerder seizoen tonen hun uitslagen allebei in een kaart per competitie met wedstrijden (Eredivisie met het anker `uitslagen`, KNVB Beker, Johan Cruijff Schaal, Nacompetitie, Play-offs Champions League, Play-offs Conference League, Play-offs Europa League en Europa League, zonder het woord Uitslagen in de kop; `resultsPerCompetition` en `resultsCardOf`).
 Het lopende seizoen heeft de nieuwste uitslag bovenaan en een kaart Programma met alle competities op datum, in de eerste kolom; de kaarten met uitslagen staan bovenaan de tweede kolom, met Stand en het verloop eronder (`currentAreas`), en op een telefoon is de volgorde Programma, Uitslagen, Stand.
 Een eerder seizoen heeft geen kaart Programma, toont elke kaart van de eerste naar de laatste wedstrijd (`resultsOfSeason`), noemt zijn tabel Eindstand (`standingsCardOf`, met het anker `eindstand`), zet het seizoen op de afbeelding van een kaart en staat niet in de sitemap.
-Een pagina met een ander basisadres (zoals `/wedstrijden/cijfers`) gebruikt dezelfde onderdelen: `loadSeasonPage`, `seasonOfAddress` en `pickedSeasonResponse` in `src/season-page.ts`, `seasonFromSlug`, `seasonAddress`, `seasonChoices`, `seasonChoicesWithAll`, `allSeasonsAddress` en `pickedAddress` in `src/seasons.ts`, `getMatchSeasons` en `getMatchData` in `src/matches.ts`, `SeasonPicker` en `Page.Toolbar` uit het designsysteem, en een route naast de pagina die `pickedSeasonResponse` aanroept, zoals `app/wedstrijden/kies/route.ts`.
+Een pagina met een ander basisadres (zoals `/wedstrijden/resultaten`) gebruikt dezelfde onderdelen: `loadSeasonPage`, `seasonOfAddress` en `pickedSeasonResponse` in `src/season-page.ts`, `seasonFromSlug`, `seasonAddress`, `seasonChoices`, `seasonChoicesWithAll`, `allSeasonsAddress` en `pickedAddress` in `src/seasons.ts`, `getMatchSeasons` en `getMatchData` in `src/matches.ts`, `SeasonPicker` en `Page.Toolbar` uit het designsysteem, en een route naast de pagina die `pickedSeasonResponse` aanroept, zoals `app/wedstrijden/kies/route.ts`.
 Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
 
 - **Programma:** alle wedstrijden die nog niet zijn begonnen, op volgorde van de dag, ook een uitgestelde wedstrijd (die zegt "Uitgesteld").
@@ -407,10 +410,10 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
   `MatchLine` in `src/MatchViews.tsx` geeft hem door aan `Match`.
   Programma, Uitslagen en de kaart Wedstrijden op de pagina van een club gebruiken dezelfde `MatchLine`.
   De kaarten die wedstrijden uitkiezen (Records, Uitersten, De nul gehouden, Reeksen en de ontmoetingen op de pagina van een club) tonen ook een `Match`, zonder de scheidsrechter.
-  Waar de kaart een wedstrijd een naam geeft (Records, Uitersten en "Onze uitslagen tegen …"), is de lijst een `DescriptionList` met `stacked`: de naam is de `dt` en de `Match` of de tekst staat in de `dd`, zodat een schermlezer de naam bij de wedstrijd hoort.
+  Waar de kaart een wedstrijd een naam geeft (Records en "Onze uitslagen tegen …"), is de lijst een `DescriptionList` met `stacked`: de naam is de `dt` en de `Match` of de tekst staat in de `dd`, zodat een schermlezer de naam bij de wedstrijd hoort.
   Ze geven `competition` alleen door bij de keuze "alle competities" (zie de beslissing van 14 november 2026 in `docs/beslissingen/site.md`).
   De `dt` zegt alleen de naam.
-  Op Uitersten staan in de `dd` eerst de clubs (`detailsBelow`), dan bij een doelpunt de minuut en de speler, en dan de competitie, de ronde en de dag.
+  Op Records van een seizoen staan in de `dd` eerst de clubs (`detailsBelow`), dan bij een doelpunt de minuut en de speler, en dan de competitie, de ronde en de dag.
   De kaart Strafschoppen zet haar twee cijfers naast elkaar, met `short`.
 - **Homepage:** het blok "Wedstrijden" toont in één lijst de vorige wedstrijd (de eerste van Uitslagen, ook zonder uitslag, maar niet een geannuleerde) en de volgende (de eerste in het programma die een datum heeft, dus niet een uitgestelde).
   Beide zien eruit als de bovenste regel van Uitslagen en van Programma op de pagina Wedstrijden: `MatchLines` tekent ze op beide plaatsen, met dezelfde links (`getReportAddresses`, `getPreviewAddresses`) en dezelfde kleine regels, alleen met de competitie op de regel.
@@ -447,94 +450,14 @@ Voor de pagina van Testdorp FC zet ze er drie oudere wedstrijden bij (`e2e/older
 Die club heeft dan vijf gespeelde wedstrijden en zijn pagina toont de rij "Laatste wedstrijden".
 De andere clubs hebben er minder en hebben geen rij.
 
-## De cijfers
+## De themapagina's van Wedstrijden
 
-`/wedstrijden/cijfers` toont de cijfers over sc Heerenveen 1 (mannen) in het lopende seizoen: eerst een rij kerngetallen, dan negen kaarten in vier groepen.
-Wedstrijden is wat je opzoekt, een lijst van wedstrijden en de stand; Cijfers is wat uit veel wedstrijden volgt, een telling, een rangorde of een verloop (de beslissing staat in `docs/beslissingen/site.md`, _De site heeft vier onderdelen_).
-Naast de kop staat de werkbalk met de seizoenskiezer en de schakelaar (op een telefoon eronder), en onder de kop de rij kerngetallen (`KeyFigures` met `across`, de cijfers uit `statisticsKeyFigures` in `src/statistics-key-figures.ts`): onze plek in de Eredivisie, de gespeelde wedstrijden, gewonnen–gelijk–verloren en de doelpunten voor en tegen.
-De plek is die van de stand, ook bij een andere keuze van de competitie; de andere drie tellen de wedstrijden van de keuze.
-Zonder gespeelde wedstrijd blijft alleen de plek over, en minder dan twee getallen geven geen rij.
-Op een telefoon staan de getallen twee aan twee, vanaf 52rem vier naast elkaar.
-De groepen zijn `CardGroup`s uit het designsysteem, elk een gebied van `Page.Main` met een kop van niveau 2 onder een lijn in `sand-700` en de kaarten (kop van niveau 3) in `CardColumns`:
-Competitie (Verloop van het seizoen, Hoe de wedstrijden verlopen), Uitslagen (Thuis en uit, Reeksen, Uitslagen geteld, Uitersten), Doelpunten (Doelpunten per kwartier, De nul gehouden) en Rondom de wedstrijd (Toeschouwers, Scheidsrechters).
-De kaarten krijgen het niveau van hun kop mee met `level={3}`; zonder staat die op 2, zoals op de andere pagina's.
-De kaarten van een groep staan op een breed scherm in twee even brede kolommen.
-In een browser die CSS Grid Lanes kent (`display: grid-lanes`) sluiten ze in een kolom op elkaar aan; elders staat een raster met twee kaarten per rij.
-De volgorde in de broncode is de volgorde van lezen, met en zonder Grid Lanes.
-De kaarten Onze plek in de competitie en Opmerkelijk zijn van de pagina verdwenen (#1210), en Seizoen voor seizoen (met Onze plek door de jaren erin, #1212) en Resultaten per hoofdtrainer staan alleen bij alle seizoenen (#1211, zie hieronder); hun ankers staan niet meer bij `/wedstrijden/cijfers` in `src/anchors.ts`.
-De seizoenskiezer heeft "Alle seizoenen" als eerste keuze, en die gaat naar `/wedstrijden/cijfers/alle` (`app/wedstrijden/cijfers/all-seasons-page.tsx`, de helpers in `src/seasons.ts`).
-`alle` is geen seizoen.
-Die pagina telt alle wedstrijden sinds het eerste seizoen dat we hebben (1990/91) met dezelfde kaarten, waar ze iets zeggen over alle seizoenen, in de groepen Seizoenen (Seizoen voor seizoen, Per competitie met een regel voor elke Europese beker en geen regel Europa, Europa per land, Resultaten per hoofdtrainer; een regel van Europa per land met een land linkt naar Zoeken in wedstrijden met dat land en Europa gekozen, en "Land onbekend" linkt niet), Uitslagen (Thuis en uit, Uitslagen geteld, Records), Doelpunten (Doelpunten per kwartier, De nul gehouden) en Rondom de wedstrijd (Toeschouwers, Scheidsrechters).
-De kaarten tellen de wedstrijden van `getAllMatches` (`listAllMatches` in `@fansite/db/queries`: alle wedstrijden met hun doelpunten, drie queries, vijf minuten bewaard).
-Records is Uitersten met de langste reeksen en de strafschoppen erbij (`recordsOf`), Toeschouwers noemt de drukste wedstrijden in plaats van een staaf per wedstrijd (`attendanceRecordsOf`, `src/AllSeasonsCards.tsx`), en een afbeelding van een kaart zegt "Sinds 1990/91" (`since` op `shareable` van `Card`).
-De zinnen van Toeschouwers staan in één alinea, en de aantallen toeschouwers zijn vet.
-Scheidsrechters toont daar de top 5 op punten per wedstrijd van de scheidsrechters met minstens 5 wedstrijden in de gekozen competitie (`topRefereeMinimum` in `src/referees.ts`).
-Haalt niemand de 5, dan staat er een zin in plaats van de tabel; een seizoen toont alle scheidsrechters.
-Onder de tabel van Seizoen voor seizoen staan de zinnen van de kaart in één alinea, in deze volgorde (`SeasonBySeasonCard`):
-
-- bij elke keuze behalve de competitie "Winst, gelijk, verlies en doelpunten zijn van alle competities." (of van de keuze, met de woorden van `competitionWords`) en, als we van een seizoen de plek kennen, "De plek is die in de competitie.";
-- de afgetrokken punten;
-- de seizoenen in de Eerste divisie, met de zin over de gestippelde lijn;
-- bij Alles en de competitie, voor elk seizoen dat voorbij is en waarvan de stand meer wedstrijden telt dan wij met een uitslag hebben: "Van 34 van de 38 competitiewedstrijden van 1991/92 kennen we de uitslag niet.";
-- zonder stand van welk seizoen ook: "De plek kennen we nog niet."
-
-De kaarten van één seizoen, Verloop van het seizoen, Hoe de wedstrijden verlopen en Reeksen, staan er niet.
-De nul gehouden heeft daar geen lijst: één alinea zegt hoe vaak we de nul hielden en hoe vaak het 0–0 werd, met de link naar Zoeken eronder.
-In Resultaten per hoofdtrainer sorteert de kolom Hoofdtrainer op de eerste dag van de periode, de oudste eerst.
-Het menu houdt "Alle seizoenen" alleen vast naar een pagina die een `/alle` heeft: de twee pagina's Cijfers (`hrefOf`).
-De bronvermelding staat onder de vier groepen.
-Op een telefoon staan alle kaarten onder elkaar in de volgorde van de groepen.
-Onder de kop staat dan een balk "Op deze pagina:" met een link naar elke groep, niet naar elke kaart (`app/@shortcuts/cijfers`, de links in `src/statisticsShortcuts.ts`).
-De ankers van de kaarten blijven bestaan.
-De kaarten tellen standaard alle wedstrijden; met `?competitie=eredivisie`, `?competitie=play-offs`, `?competitie=beker` of `?competitie=europa` tellen ze alleen die competitie (zie _De keuze van de competitie_ hieronder).
-Onder het hoofdmenu staat op de pagina's van Wedstrijden een balk met de subpagina's van Wedstrijden: Cijfers, Tegenstanders en Zoeken (Spelers is een onderdeel van het hoofdmenu, zie _De spelers_, en heeft geen balk).
-De links van die balk houden de keuze van de competitie vast: met `?competitie=eredivisie` in het adres blijft de link naar Tegenstanders `/tegenstanders?competitie=eredivisie`, en die naar Cijfers `/wedstrijden/cijfers?competitie=eredivisie`.
-De link naar Cijfers houdt ook het seizoen van de pagina vast, zoals het menu: op `/wedstrijden/2025-26` gaat hij naar `/wedstrijden/cijfers/2025-26`.
-Tegenstanders telt alle seizoenen, dus het seizoen reist niet mee.
-Zoeken houdt de keuze niet vast: de pagina heeft eigen filters (zie _Zoeken in wedstrijden_).
-De items van het menu zelf houden de keuze niet vast, en het seizoen alleen op de pagina van een seizoen: op `/wedstrijden/cijfers/2025-26` gaan Wedstrijden en Spelers naar `/wedstrijden/2025-26` en `/spelers/2025-26` (`hrefOf` in `src/SiteNavigation.tsx`).
-De keuze staat in de query string, en die kan een clientcomponent in de layout alleen lezen met `useSearchParams` en een Suspense-grens, en dat raakt elke pagina.
-Daarom tekent het slot `@subnav` van de layout de balk op de server (`app/@subnav/wedstrijden` met `zoeken` en het seizoen, `app/@subnav/cijfers` en `app/@subnav/tegenstanders`, `src/matchesBar.tsx`), en geeft de layout hem aan `SiteNavigation` (`matchesBar`), dat hem aan het item Wedstrijden geeft (`bar` van `Navigation`).
-`matchesSubitems` in `src/SiteNavigation.tsx` zegt alleen welke subpagina de huidige is.
-Alleen de pagina's van Wedstrijden (ook Zoeken), Cijfers en Tegenstanders hebben een route in het slot, en zij worden al per verzoek gemaakt; elke andere pagina, ook Spelers, krijgt een leeg slot.
-Op `/wedstrijden` en zijn seizoenen is geen subpagina de huidige; op `/wedstrijden/cijfers` en zijn seizoenen is Cijfers het wel, en op `/tegenstanders` en de pagina's van de clubs is het Tegenstanders.
-Wedstrijden is dan het huidige onderdeel van het menu (`aria-current="true"`).
-Op `/spelers` en zijn seizoenen is Spelers het huidige onderdeel van het menu (`aria-current="page"`), met de balk Cijfers, Overzicht en Zoeken waarvan geen de huidige pagina is, en zonder dat Wedstrijden meetelt.
-Op `/spelers/cijfers` en zijn seizoenen is Cijfers de huidige pagina en Spelers het huidige onderdeel (`aria-current="true"`).
-Op een breed scherm is de balk er niet.
-De balk volgt de pagina, zoals die van Wedstrijden.
-De stand, de reeksen, de nul gehouden, hoe de wedstrijden verlopen en de uitersten hebben een zacht vlak (`surface="soft"`), het verloop van het seizoen, hoe vaak welke uitslag en de doelpunten per kwartier een warm vlak (`surface="warm"`), en thuis en uit en de toeschouwers zijn wit.
-
-De pagina deelt met Wedstrijden alles rond het seizoen: `loadSeasonPage`, `seasonOfAddress` en `pickedSeasonResponse` in `src/season-page.ts`, en de onderdelen van `src/seasons.ts`.
-Elk seizoen heeft één adres: `/wedstrijden/cijfers` is het lopende seizoen en `/wedstrijden/cijfers/2025-26` een eerder seizoen (`app/wedstrijden/cijfers/[seizoen]`), en de kiezer gaat via `app/wedstrijden/cijfers/kies`, die doorverwijst (303).
-De regels zijn die van Wedstrijden (zie _De wedstrijden_): het lopende seizoen op zijn eigen adres verwijst door, een onbekend seizoen geeft "niet gevonden", en lukt het lezen niet, dan staat er de foutpagina.
-Een eerder seizoen toont dezelfde groepen en kaarten, met het seizoen op de afbeelding; de kaarten zelf zijn dezelfde als vroeger op `/wedstrijden`, met dezelfde cijfers.
-De ankers van de kaarten stonden op `/wedstrijden` en zijn verhuisd, met hun oude naam (`nul-gehouden`).
-De kaart Doelpuntenmakers (de top 5, met het anker `#doelpuntenmakers` en `#topscorers`) is van Cijfers verdwenen: Spelers heeft de hele lijst en is de enige plek (#774).
-Op `/wedstrijden` zijn ze weg, met opzet en zonder omleiding (zie `src/anchors.ts`).
-Onder de Stand en onder de Uitslagen staat op Wedstrijden een link naar "Onze plek in de competitie", die naar de pagina Cijfers gaat, en naar "Het verloop van het seizoen", met het seizoen in het adres.
-
-- **Toeschouwers:** de kaart van de groep Rondom de wedstrijd, met een staaf (`BarChart`) per thuiswedstrijd van het gekozen seizoen.
-  `attendanceOf` in `src/matches.ts` kiest de plekken: alleen thuiswedstrijden, zonder geannuleerde, met de beker en de play-offs alleen bij Alles.
-  Een wedstrijd zonder getal is een lege plek en `0` een streepje.
-  Opzij staan hoogstens drie getallen, in gelijke stappen van een veelvoud van 5.000: de kleinste stap waarmee drie getallen tot het hoogste aantal reiken.
-  De schaal eindigt op het bovenste getal, de eerste stap die het hoogste aantal haalt.
-  Onder de grafiek staan het gemiddelde, het hoogste aantal en een tabel met elke wedstrijd; zonder getal boven 0 staat er een zin in plaats van de grafiek.
-  Het gemiddelde en het hoogste aantal staan in één alinea, met de aantallen vet.
-  De bijschriften van de kaarten noemen wat meetelt: "de Eredivisie en de play-offs", of met beide "de Eredivisie, de KNVB Beker en de play-offs" (`competitionNames`).
-  Een eerder seizoen werkt hetzelfde; is zijn beker niet geïmporteerd, dan telt Alles alleen de wedstrijden die er zijn.
-  De cijfers van Wikipedia per speler (`player_season_stats`) kennen alleen de Eredivisie en de KNVB Beker: bij Europa hebben de kaarten die daarop rusten, zoals de kolom W bij de doelpuntenmakers, die kolom niet (`goalsPerMatchOf`).
-
-De bronvermelding (`SourceCredit`) staat onderaan de rechter kolom, zoals die van Wedstrijden onderaan zijn zijbalk staat.
-`pnpm test:a11y` gebruikt dezelfde verzonnen wedstrijden en stand van de seed.
-
-### De themapagina's van Wedstrijden
-
-Cijfers wordt in stappen zes themapagina's (#1812).
-Er zijn er nu vijf: Resultaten (#1814), Doelpunten en Rondom (#1815), en Seizoen en Historie (#1816).
+Wedstrijden is wat je opzoekt, een lijst van wedstrijden en de stand.
+Wat uit veel wedstrijden volgt, een telling, een rangorde of een verloop, staat op zes themapagina's: Seizoen, Resultaten, Doelpunten, Rondom, Historie en Beker en Europa (#1812).
+Samen vervangen ze de pagina Cijfers: alles onder haar adres is "niet gevonden", zonder omleiding, omdat de site nog niet openbaar is (#1817).
 Resultaten, Doelpunten en Rondom staan op `/wedstrijden/<thema>` (het lopende seizoen), `/wedstrijden/<thema>/<seizoen>` en `/wedstrijden/<thema>/alle`, met `<thema>` `resultaten`, `doelpunten` of `rondom`.
-Seizoen staat op `/wedstrijden/seizoen` en `/wedstrijden/seizoen/<seizoen>`, zonder `/alle`, en Historie alleen op `/wedstrijden/historie`.
-De balk van Wedstrijden heeft er nog geen link naar, en Cijfers verandert nog niet: dat doet #1817.
+Seizoen staat op `/wedstrijden/seizoen` en `/wedstrijden/seizoen/<seizoen>`, zonder `/alle`.
+Historie en Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijden/historie` en `/wedstrijden/beker-en-europa`.
 
 - **De opbouw** staat in `ThemePage` (`src/ThemePage.tsx`), en elke themapagina gebruikt haar: het thema als enige kop van niveau 1, de keuzes ernaast, de kerngetallen, desgewenst een kaart over de hele breedte (`full`), twee kolommen en de bronvermelding.
   `columns="side"` geeft een brede en een smalle kolom, `columns="equal"` twee even brede.
@@ -582,8 +505,70 @@ De balk van Wedstrijden heeft er nog geen link naar, en Cijfers verandert nog ni
   Een ronde is een punt als alle wedstrijden van die ronde en van de rondes ervoor gespeeld zijn; anders is het een open plek.
   Het lopende seizoen toont de lijn tot de laatste complete ronde.
   Een seizoen zonder uitslagen van alle clubs, of met afgetrokken punten, heeft de kaart niet.
+- **Beker en Europa** (`app/wedstrijden/beker-en-europa`): alle seizoenen, zonder keuze, en de pagina leest `?competitie=` niet.
+  Twee even brede kolommen met links Per competitie (`CompetitionTallyCard`), met een regel voor elke soort competitie en elke Europese beker en zonder regel Europa, en rechts Europa per land (`CountryTallyCard`), met alle Europese wedstrijden.
+  Een regel linkt naar Zoeken in wedstrijden: van een competitie met die competitie gekozen, van een land met dat land en Europa gekozen; "Land onbekend" linkt niet.
+  De vier kerngetallen (`cupEuropeKeyFigures`) zijn de wedstrijden in de KNVB Beker, hoe vaak we die wonnen, de wedstrijden in Europa en het aantal landen van onze Europese tegenstanders.
+  Gewonnen telt de gewonnen finales die we kennen (`cupFinalsWonOf` in `src/cup-outcome.ts`): een oude wedstrijd zonder naam van de ronde telt niet.
+  Zonder wedstrijd in de beker of in Europa ontbreken die kerngetallen, en zonder Europese wedstrijd heeft de pagina geen tweede kolom.
 
-### De spelers
+### De balk van Wedstrijden
+
+Onder het hoofdmenu staat op de pagina's van Wedstrijden en Tegenstanders een balk met acht links: Seizoen, Resultaten, Doelpunten, Rondom, Historie, Beker en Europa, Tegenstanders en Zoeken (`src/matchesBar.tsx`; Spelers is een onderdeel van het hoofdmenu, zie _De spelers_).
+De balk houdt het seizoen en de keuze van competitie vast waar de volgende pagina ze heeft:
+
+- Seizoen, Resultaten, Doelpunten en Rondom krijgen het seizoen van de pagina: van `/wedstrijden/2025-26` gaat Rondom naar `/wedstrijden/rondom/2025-26`.
+- Vanaf een pagina van alle seizoenen, ook Historie en Beker en Europa, gaan Resultaten, Doelpunten en Rondom naar alle seizoenen, en Seizoen naar het lopende seizoen.
+- Resultaten, Doelpunten, Rondom, Historie en Tegenstanders krijgen de keuze van competitie (`?competitie=`).
+- Seizoen, Beker en Europa en Zoeken krijgen geen keuze: Seizoen en Beker en Europa hebben er geen, en hun balk leest er ook geen, en Zoeken heeft eigen filters.
+
+De items van het menu zelf houden de keuze niet vast, en het seizoen alleen op de pagina van een seizoen: op `/wedstrijden/resultaten/2025-26` gaan Wedstrijden en Spelers naar `/wedstrijden/2025-26` en `/spelers/2025-26` (`hrefOf` in `src/SiteNavigation.tsx`).
+De keuze staat in de query string, en die kan een clientcomponent in de layout alleen lezen met `useSearchParams` en een Suspense-grens, en dat raakt elke pagina.
+Daarom tekent het slot `@subnav` van de layout de balk op de server (`app/@subnav/wedstrijden` en `app/@subnav/tegenstanders`), en geeft de layout hem aan `SiteNavigation` (`matchesBar`), dat hem aan het item Wedstrijden geeft (`bar` van `Navigation`).
+`matchesSubitems` in `src/SiteNavigation.tsx` zegt alleen welke subpagina de huidige is.
+Alleen de pagina's van Wedstrijden en Tegenstanders hebben een route in het slot, en zij worden al per verzoek gemaakt; elke andere pagina, ook Spelers, krijgt een leeg slot.
+Op `/wedstrijden` en zijn seizoenen is geen subpagina de huidige.
+Op een telefoon schuift de balk opzij en komt de huidige link in beeld, en bij grote tekst breekt hij af.
+Op `/spelers` en zijn seizoenen is Spelers het huidige onderdeel van het menu (`aria-current="page"`), met de balk Cijfers, Overzicht en Zoeken waarvan geen de huidige pagina is, en zonder dat Wedstrijden meetelt.
+Op `/spelers/cijfers` en zijn seizoenen is Cijfers de huidige pagina en Spelers het huidige onderdeel (`aria-current="true"`).
+
+### Wat de kaarten tellen
+
+De themapagina's delen met Wedstrijden alles rond het seizoen: `loadSeasonPage`, `seasonOfAddress` en `pickedSeasonResponse` in `src/season-page.ts`, en de onderdelen van `src/seasons.ts`.
+Elk seizoen heeft één adres, en de kiezer gaat via de route `kies` naast de pagina, die doorverwijst (303).
+De regels zijn die van Wedstrijden (zie _De wedstrijden_): het lopende seizoen op zijn eigen adres verwijst door, een onbekend seizoen geeft "niet gevonden", en lukt het lezen niet, dan staat er de foutpagina.
+Een eerder seizoen toont dezelfde kaarten, met het seizoen op de afbeelding.
+De pagina's van alle seizoenen tellen alle wedstrijden sinds het eerste seizoen dat we hebben (1990/91): `getAllMatches` (`listAllMatches` in `@fansite/db/queries`: alle wedstrijden met hun doelpunten, drie queries, vijf minuten bewaard).
+`alle` is geen seizoen.
+Records van alle seizoenen is Uitersten met de langste reeksen en de strafschoppen erbij (`recordsOf`), Toeschouwers noemt de drukste wedstrijden in plaats van een staaf per wedstrijd (`attendanceRecordsOf`, `src/AllSeasonsCards.tsx`), en een afbeelding van een kaart zegt "Sinds 1990/91" (`since` op `shareable` van `Card`).
+De zinnen van Toeschouwers staan in één alinea, en de aantallen toeschouwers zijn vet.
+Scheidsrechters toont daar de top 5 op punten per wedstrijd van de scheidsrechters met minstens 5 wedstrijden in de gekozen competitie (`topRefereeMinimum` in `src/referees.ts`).
+Haalt niemand de 5, dan staat er een zin in plaats van de tabel; een seizoen toont alle scheidsrechters.
+De nul gehouden heeft bij alle seizoenen geen lijst: één alinea zegt hoe vaak we de nul hielden en hoe vaak het 0–0 werd, met de link naar Zoeken eronder.
+In Resultaten per hoofdtrainer sorteert de kolom Hoofdtrainer op de eerste dag van de periode, de oudste eerst.
+
+Onder de twee kaarten van Historie staan hun zinnen in één alinea, in deze volgorde (`src/SeasonBySeasonCard.tsx`):
+
+- onder de grafiek: wat ze toont, waar de cijfers staan, de afgetrokken punten en de seizoenen in de Eerste divisie met de zin over de gestippelde lijn, of zonder stand van welk seizoen ook "De plek kennen we nog niet.";
+- onder De seizoenen: waar een seizoen naartoe linkt;
+- bij elke keuze behalve de competitie "Winst, gelijk, verlies en doelpunten zijn van alle competities." (of van de keuze, met de woorden van `competitionWords`) en, als we van een seizoen de plek kennen, "De plek is die in de competitie.";
+- bij Alles en de competitie, voor elk seizoen dat voorbij is en waarvan de stand meer wedstrijden telt dan wij met een uitslag hebben: "Van 34 van de 38 competitiewedstrijden van 1991/92 kennen we de uitslag niet.".
+
+- **Toeschouwers:** de kaart van Rondom van een seizoen, met een staaf (`BarChart`) per thuiswedstrijd van het gekozen seizoen.
+  `attendanceOf` in `src/matches.ts` kiest de plekken: alleen thuiswedstrijden, zonder geannuleerde, met de beker en de play-offs alleen bij Alles.
+  Een wedstrijd zonder getal is een lege plek en `0` een streepje.
+  Opzij staan hoogstens drie getallen, in gelijke stappen van een veelvoud van 5.000: de kleinste stap waarmee drie getallen tot het hoogste aantal reiken.
+  De schaal eindigt op het bovenste getal, de eerste stap die het hoogste aantal haalt.
+  Onder de grafiek staan het gemiddelde, het hoogste aantal en een tabel met elke wedstrijd; zonder getal boven 0 staat er een zin in plaats van de grafiek.
+  Het gemiddelde en het hoogste aantal staan in één alinea, met de aantallen vet.
+  De bijschriften van de kaarten noemen wat meetelt: "de Eredivisie en de play-offs", of met beide "de Eredivisie, de KNVB Beker en de play-offs" (`competitionNames`).
+  Een eerder seizoen werkt hetzelfde; is zijn beker niet geïmporteerd, dan telt Alles alleen de wedstrijden die er zijn.
+  De cijfers van Wikipedia per speler (`player_season_stats`) kennen alleen de Eredivisie en de KNVB Beker: bij Europa hebben de kaarten die daarop rusten, zoals de kolom W bij de doelpuntenmakers, die kolom niet (`goalsPerMatchOf`).
+
+De bronvermelding staat onderaan de pagina, onder beide kolommen.
+`pnpm test:a11y` gebruikt dezelfde verzonnen wedstrijden en stand van de seed.
+
+## De spelers
 
 `/spelers` is een onderdeel van het hoofdmenu, na Wedstrijden en voor het forum, op `/spelers` en `/spelers/<seizoen>`; de oude adressen bestaan niet meer en hebben geen omleiding (zie _Spelers staat in het menu na Wedstrijden_).
 Het toont de kaart Selectie (`SeasonSquadCard` in `src/SeasonSquadCard.tsx`, anker `#selectie`) in de hoofdkolom op het witte vlak: elke speler van het seizoen met rugnummer, de vlag van het land en de naam (een `PlayerName` met `shirtNumber` en `country`, op een regel van `ShortFact` voor de lijntjes), met de hele naam als link naar de pagina van de speler als die er is (`href` van `PlayerName`, het adres uit `playerHref` in `src/player-address.ts`) en anders gewone tekst, in een deel per positie.
@@ -617,7 +602,7 @@ Delen drie of meer spelers een plaats, dan staat er "4 spelers" zonder namen (`s
 De getallen komen uit dezelfde functies als de grote kaarten (`topScorersOf`, `rankedPlaces`), en tellen alle competities van het gekozen seizoen.
 Onder Minuten staat het maximum: 90 minuten voor elke wedstrijd met een verslag dat klaar is, en 120 voor een wedstrijd met verlenging (`maxMinutes` in `getSeasonReportFigures`).
 De nul gehouden toont één zin, met het aantal keren dikgedrukt, die ook de laatste keer noemt (`cleanSheetsOf`, `cleanSheetsSentence`), en geen lijst.
-Elke kaart eindigt met een link naar haar grote kaart voor hetzelfde seizoen: `#doelpuntenmakers`, `#assists` en `#minuten` op `/spelers/cijfers`, en `#de-nul-gehouden` op `/wedstrijden/cijfers`.
+Elke kaart eindigt met een link naar haar grote kaart voor hetzelfde seizoen: `#doelpuntenmakers`, `#assists` en `#minuten` op `/spelers/cijfers`, en `#de-nul-gehouden` op Doelpunten.
 Een kaart zonder gegevens staat er niet; Assists en Minuten alleen in een seizoen met een verslag dat klaar is, en een verslag dat niet te lezen is, laat alleen die twee kaarten weg.
 `/spelers` heeft één kaart en dus geen balk "Op deze pagina:": het slot `app/@shortcuts/spelers` is leeg.
 De pagina van een speler heeft die balk wel (`playerShortcutsOf` in `src/player-shortcuts.ts`, `app/@shortcuts/spelers/[seizoen]`): korte links naar Per seizoen, Loopbaan, de grafiek per seizoen, Wanneer hij scoort en Record, voor de kaarten die er voor deze speler zijn; met minder dan twee links is er geen balk.
@@ -628,7 +613,7 @@ De pagina is `PlayerFiguresPage` in `app/spelers/cijfers/figures-page.tsx`: de k
 De hoofdkolom heeft Doelpuntenmakers en Alle spelers, de zijkolom Doelpunten per linie, Assists, Minuten, Bijzondere doelpunten en de bronvermelding.
 De naam van een speler is hier een link naar zijn pagina als hij er een heeft.
 De kaart Doelpuntenmakers heeft het anker `#doelpuntenmakers` en het oude anker `#topscorers`.
-Dit is de enige plek voor de doelpuntenmakers: de top 5 op `/wedstrijden/cijfers` is vervallen (#774).
+Dit is de enige plek voor de doelpuntenmakers: de top 5 bij de cijfers van de wedstrijden is vervallen (#774).
 De kaart komt uit `TopScorersCard` in `src/MatchViews.tsx`, op het witte vlak (`surface="default"`), met een rij per speler.
 De kaart heeft een kolom D/W, de doelpunten per wedstrijd, alleen als voor elke speler in de lijst vaststaat hoeveel wedstrijden hij speelde en de cijfers kloppen; anders heeft hij geen D/W, ook geen streepje en geen uitleg (alles of niets).
 `goalsPerMatchOf` in `src/goals-per-match.ts` beslist dat, zonder database, uit de wedstrijden en de optredens van het seizoen (`listSeasonPlayerStats`, via `getSeasonPlayerStats` in `src/season-player-stats.ts`).
@@ -651,11 +636,11 @@ De pagina van een club heeft er een korte vorm van, de eerste vijf plaatsen (`to
   De kop van de doelpunten is het pictogram van de doelpunten, met het woord erbij onder de tabel.
   Zonder doelpunten staat er een zin in plaats van een tabel.
 
-De pagina deelt alles rond het seizoen met Cijfers: de kiezer, de adressen `/spelers/2025-26` en de route `app/spelers/kies`, via `playersPath` in `src/season-page.ts`.
+De pagina deelt alles rond het seizoen met Wedstrijden: de kiezer, de adressen `/spelers/2025-26` en de route `app/spelers/kies`, via `playersPath` in `src/season-page.ts`.
 Alle seizoenen is het tweede bereik van `/spelers/cijfers` (#1219): `/spelers/cijfers/alle`, `AllSeasonsPlayersPage` in `app/spelers/cijfers/all-seasons-page.tsx`.
 De seizoenskiezer heeft "Alle seizoenen" als eerste keuze (`seasonChoicesWithAll` in `src/seasons.ts`, zonder die keuze bij minder dan twee seizoenen), en de route `app/spelers/cijfers/kies` stuurt de waarde `alle` door naar `/spelers/cijfers/alle` (`allSeasons` bij `pickedSeasonResponse`).
 `alle` is geen seizoen: `seasonFromSlug` leest het niet, en de pagina heeft een eigen balk in `app/@shortcuts/spelers/cijfers/alle`.
-Wedstrijden · Cijfers gebruikt dezelfde hulp voor zijn eigen `/alle` (#1211).
+De themapagina's van Wedstrijden gebruiken dezelfde hulp voor hun eigen `/alle`.
 De keuze van competitie werkt ook hier, via `?competitie=`.
 De wedstrijden van alle seizoenen komen uit `getAllTimeMatches` (één query: `listAllMatchGoals` in `@fansite/db/queries`, een uur bewaard); de tellingen staan in `src/all-time-players.ts` en de kaarten in `src/AllTimePlayersCards.tsx`.
 De hoofdkolom heeft "Topscorers sinds 1990/91" (anker `#topscorers-sinds-1990-91`): de eerste tien plaatsen als `TopScorersTable` met de kolom Jaren (`showYears`), en in een `ShowAll`: de knop "Toon de top 25" zet de plaatsen 11 tot en met 25 in dezelfde tabel, met balken op de schaal van de eerste plaats.
@@ -694,9 +679,9 @@ De balk "Op deze pagina:" heeft de links erheen alleen bij zo'n seizoen (`player
 Kan de database niet worden gelezen, dan blijven de kaarten weg en houdt de rest van de pagina zijn inhoud.
 De bezoekteller telt de pagina van een seizoen als een bezoek aan `/spelers`, en `/spelers/cijfers/<seizoen>` als een bezoek aan `/spelers/cijfers`.
 
-### De tegenstanders
+## De tegenstanders
 
-`/tegenstanders` is een subpagina van Wedstrijden, naast `/wedstrijden/cijfers`, met de pagina van elke club eronder op `/tegenstanders/<club>`; de oude adressen bestaan niet meer en hebben geen omleiding (zie _Tegenstanders hoort bij Wedstrijden_).
+`/tegenstanders` is een subpagina van Wedstrijden, naast de themapagina's, met de pagina van elke club eronder op `/tegenstanders/<club>`; de oude adressen bestaan niet meer en hebben geen omleiding (zie _Tegenstanders hoort bij Wedstrijden_).
 Het is een tabel met elke club waartegen sc Heerenveen speelde, van A tot Z, met het aantal gespeelde, gewonnen, gelijkgespeelde en verloren wedstrijden, de punten en het doelsaldo.
 Elke clubnaam is een link naar `/tegenstanders/<club>`, waar `<club>` de `slug` van de club is (zie de README van `packages/db`).
 De server stuurt de tabel in de volgorde van A tot Z zonder knoppen om te sorteren, en deze lijst heeft geen paginering.
@@ -751,7 +736,7 @@ De komende wedstrijden en de rij "Laatste wedstrijden" staan alleen op de eerste
 Op een telefoon staat onder de kop de balk "Op deze pagina:" met een link naar elke kaart die er is (`clubShortcutsOf` in `src/opponents.ts`, `app/@shortcuts/tegenstanders/[club]`).
 Direct onder de kop staat de rij "Laatste wedstrijden" (een `MarkRow`) met de laatste vijf uitslagen als W, G en V, de oudste links en de nieuwste achteraan.
 De rij gebruikt dezelfde wedstrijden als de lijst, dus de keuze Eredivisie verandert hem mee, en bij minder dan vijf gespeelde wedstrijden is er geen rij.
-De zijkolom (een `Page.Section`, zo breed als de hoofdkolom, zoals op Cijfers) volgt op een telefoon op de hoofdkolom, behalve de samenvatting, die ervoor staat.
+De zijkolom (een `Page.Section`, zo breed als de hoofdkolom) volgt op een telefoon op de hoofdkolom, behalve de samenvatting, die ervoor staat.
 Ze heeft acht delen:
 
 - De kaart "Onze uitslagen tegen …" op het zachte vlak met de samenvatting (een `RecordTable` met de rijen Thuis en Uit, elk met een huis of een bus voor het woord, en eronder Totaal, met het gewicht van het kerngetal, en de kolommen gespeeld, winst, gelijk, verlies, punten (alleen bij de keuze Eredivisie) en doelsaldo, elk met zijn pictogram; winst, gelijk en verlies hebben de kleuren van de uitslag, en de woorden staan met de pictogrammen in de legenda onder de tabel), de grootste overwinning en de grootste nederlaag (die twee zijn een `Match`), de afbeeldingsknop en de zin "Alle 12 gespeelde wedstrijden sinds 2010/11".
@@ -787,11 +772,11 @@ Ze heeft acht delen:
 - De kaart "Toeschouwers tegen …" op het zachte vlak, met de afbeeldingsknop, na "De plek van … en de onze" en vóór Doelpuntenmakers (`ClubAttendanceCard` in `src/OpponentViews.tsx`, het anker `#toeschouwers`): een staaf (`BarChart`) per thuiswedstrijd tegen de club, van het eerste seizoen naar het laatste, met onder de as het jaar van het eerste seizoen en daarna van elk vijfde (`clubAttendanceOf` in `src/opponents.ts`).
   Passen niet alle jaren, zoals op een smalle grafiek of met grote tekst, dan valt om de andere weg, en zo nodig meer.
   Het eerste jaar blijft altijd.
-  De schaal opzij is die van Cijfers.
+  De schaal opzij is die van Rondom.
   Eronder staat één alinea met twee zinnen, "Gemiddeld … toeschouwers per thuiswedstrijd." en "Het meest: …, in het seizoen ….", met de aantallen vet.
   Missen we een aantal, dan zegt de laatste regel van hoeveel thuiswedstrijden; zonder gat staat er niets.
-  De tabel met het aantal per wedstrijd staat in een uitklapper, zoals op Cijfers; de grafiek is verborgen voor een schermlezer, die de zinnen en de tabel krijgt.
-  De telling is die van Cijfers (`attendanceOf` in `src/matches.ts`, nu ook voor `PublicClubMatch`): alleen gespeelde thuiswedstrijden, een onbekend aantal is een lege plek, nul toeschouwers een stompje, en het gemiddelde en het hoogste tellen alleen aantallen boven nul.
+  De tabel met het aantal per wedstrijd staat in een uitklapper, zoals op Rondom; de grafiek is verborgen voor een schermlezer, die de zinnen en de tabel krijgt.
+  De telling is die van Rondom (`attendanceOf` in `src/matches.ts`, nu ook voor `PublicClubMatch`): alleen gespeelde thuiswedstrijden, een onbekend aantal is een lege plek, nul toeschouwers een stompje, en het gemiddelde en het hoogste tellen alleen aantallen boven nul.
   De kaart volgt de schakelaar; zonder een bekend aantal bij een thuiswedstrijd is er geen kaart en geen zin, en dan ook geen link in de balk.
   `listClubMatches` geeft daarvoor `attendance` mee.
 - De kaart "Doelpuntenmakers tegen …" op het zachte vlak, met de afbeeldingsknop, onder "Uitslagen geteld" en boven het stadion (`ClubTopScorersCard` in `src/OpponentViews.tsx`).
@@ -835,9 +820,9 @@ De bronvermelding onderaan noemt de pagina's van Wikipedia van alle seizoenen in
 De lijst staat in `src/pages.ts`, dus in de sitemap en de bezoekteller; elke clubpagina staat ook in de sitemap en telt onder zijn eigen adres mee, nadat de database heeft bevestigd dat de club bestaat (`isClubSlug`).
 `pnpm test:a11y` gebruikt de verzonnen wedstrijden van de seed: `testdorp-fc` is een club uit de competitie (we speelden er alleen thuis tegen, dus zonder kaart Stadion, en met de kaarten Resultaten sinds en De plek van … en de onze), `voorbeeld-united` een club met twee namen van zijn stadion en `fc-maquette` een club uit de beker.
 
-### De keuze van de competitie
+## De keuze van de competitie
 
-Bovenaan de hoofdkolom van `/wedstrijden/cijfers` (onder de drie kaarten die hem negeren), in de werkbalk van `/spelers/cijfers`, `/tegenstanders` en de pagina van een club en van een speler staat een schakelaar (`SwitchLinks`, via `CompetitionSwitch` en `CompetitionLinks` in `src/CompetitionSwitch.tsx`) met vijf links: Alles, Eredivisie, Play-offs, Beker en Europa.
+In de werkbalk van Resultaten, Doelpunten, Rondom, Historie, `/spelers/cijfers`, `/tegenstanders` en de pagina van een club en van een speler staat een schakelaar (`SwitchLinks`, via `CompetitionSwitch` en `CompetitionLinks` in `src/CompetitionSwitch.tsx`) met vijf links: Alles, Eredivisie, Play-offs, Beker en Europa.
 Alles is de standaard en heeft geen parameter; de andere zijn `?competitie=eredivisie`, `?competitie=play-offs`, `?competitie=beker` en `?competitie=europa`.
 Alles telt elke gespeelde wedstrijd.
 Play-offs telt de vier soorten play-offs voor Europees voetbal (#1282) en de nacompetitie van 1993 (#1804): wedstrijden tegen Nederlandse clubs, dus niet bij Eredivisie en niet bij Europa.
@@ -857,10 +842,10 @@ De bijschriften van de kaarten noemen wat meetelt: "de Eredivisie en de play-off
 Een eerder seizoen werkt hetzelfde; is zijn beker niet geïmporteerd, dan telt Alles alleen de wedstrijden die er zijn.
 De cijfers van Wikipedia per speler (`player_season_stats`) kennen alleen de Eredivisie en de KNVB Beker: bij Europa hebben de kaarten die daarop rusten, zoals de kolom W bij de doelpuntenmakers, die kolom niet (`goalsPerMatchOf`).
 
-De kaarten die de keuze volgen, zijn Reeksen, Thuis en uit, Toeschouwers, Uitslagen geteld, Doelpuntenmakers (op `/spelers/cijfers`), Bijzondere doelpunten (op `/spelers/cijfers`), Doelpunten per linie, Doelpunten per land (op `/spelers/cijfers/alle`), De nul gehouden, Doelpunten per kwartier en Uitersten.
+De kaarten die de keuze volgen, zijn Reeksen, Thuis en uit, Toeschouwers, Uitslagen geteld, Doelpuntenmakers (op `/spelers/cijfers`), Bijzondere doelpunten (op `/spelers/cijfers`), Doelpunten per linie, Doelpunten per land (op `/spelers/cijfers/alle`), De nul gehouden, Doelpunten per kwartier en Records.
 De kaarten Verloop van het seizoen en Hoe de wedstrijden verlopen tellen alleen de competitie van het seizoen, omdat ze op de speelrondes en de stand na 90 minuten rusten.
 Dat is de Eredivisie, of de Eerste divisie in een seizoen met wedstrijden daarvan (`leagueOf` in `src/matches.ts`).
-Op Cijfers staan ze samen in de groep Competitie, en elk noemt de competitie in zijn label en in zijn laatste regel, zoals "Alleen de Eerste divisie".
+Ze staan op Seizoen, dat geen schakelaar heeft, en elk noemt de competitie in zijn label en in zijn laatste regel, zoals "Alleen de Eerste divisie".
 De grafiek heeft 34 plekken, en een plek voor elke competitiewedstrijd als het er meer zijn.
 Zonder doelpunt met een minuut zegt een seizoen dat voorbij is "Van dit seizoen kennen we geen doelpunten met een minuut."
 Hebben sommige doelpunten wel een minuut, maar telt de kaart zo geen doelpunt, dan zegt hij van hoeveel wedstrijden we de minuten niet kennen.
@@ -1025,7 +1010,7 @@ De volgorde alleen is geen keuze.
 `match-search-start.ts` kent de negen vragen (een vaste lijst) en telt bij elk verzoek uit dezelfde lijst wedstrijden het getal en de regel van elke kaart; een kaart zonder wedstrijd valt weg.
 "Op deze dag" zijn de wedstrijden van de datum van vandaag in eerdere jaren, de nieuwste eerst, met de datum in Nederland (`Europe/Amsterdam`, niet die van de server); op een datum zonder wedstrijden valt de kaart weg.
 De inleiding zegt in hele zinnen hoe vaak we die dag speelden, thuis en uit, en hoe vaak we wonnen, gelijkspeelden en verloren (`onThisDayOf`).
-Elke uitslag heeft de kleur van de uitkomst voor ons; de pagina Cijfers van alle seizoenen toont dezelfde kaart.
+Elke uitslag heeft de kleur van de uitkomst voor ons.
 Besliste een strafschoppenserie, dan staat de stand daarvan onder de uitslag, zoals "(5–4 n.s.)".
 De kaarten zijn `QuestionCard` en de kaart `OnThisDay` van het designsysteem.
 De volgorde `doelsaldo` zet de grootste winst bovenaan (doelsaldo, dan doelpunten, dan de nieuwste) in één lijst zonder seizoenskoppen.
