@@ -5543,3 +5543,16 @@
   De tabel is nu het hoogste deel, dus half zo hoog vraagt een kleinere tabel of een andere leesvolgorde.
   Zonder blok eromheen komt de legenda als eigen kolom naast de tabel te staan, en de site heeft geen HTML van zichzelf.
 - **Alternatieven:** een eigenschap van `DataTable` die tabel en legenda samenhoudt (verandert elke tabel); de legenda weglaten (dan zegt niets wat de iconen betekenen); de ringen altijd boven de tabel.
+
+## `DataTable.More` zet twee tabellen naast elkaar waar daar plaats voor is
+
+- **Datum:** 1 december 2026
+- **Besluit:** met `beside` staan de twee tabellen in een `DataTable.More` naast elkaar waar het blok breed genoeg is, en anders onder elkaar (#1816).
+  - **Wanneer:** elke tabel heeft minstens 18rem, wat de breedte van het scherm ook is, en er zijn nooit meer dan twee kolommen.
+  - **De legenda** staat over de hele breedte onder beide tabellen.
+  - **De volgorde** blijft die van de broncode, en de ene knop "Toon meer" geldt voor allebei.
+  - **Gebruik:** Hoe de wedstrijden verlopen op de themapagina Seizoen.
+    Op Cijfers staan de tabellen onder elkaar, zoals eerst.
+- **Waarom:** de twee tabellen hebben dezelfde kolommen en horen bij één knop en één legenda, en in een brede kolom blijft naast één tabel ruimte leeg.
+  18rem houdt een naam en vijf kolommen met cijfers.
+- **Alternatieven:** `DataTable.Group` (die maakt de cellen krapper en laat een tabel niet schuiven); `CardColumns` (zet al vanaf 28rem twee kolommen, te smal voor zes kolommen); elke tabel een eigen knop; een nieuw onderdeel.

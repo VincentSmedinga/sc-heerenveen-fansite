@@ -28,14 +28,14 @@ const headerOf = ({ name, period }: CoachResult) => `${name}, ${period}`
 const periodLineOf = ({ interim, period }: CoachResult) => (interim ? `interim \u00b7 ${period}` : period)
 
 /**
- * The card "Resultaten per hoofdtrainer" of Cijfers: a table with a row for each head coach who
- * has a played match in our data, the newest first, with the matches he played, won, drew and
- * lost, and the points per match. Sorting on the column Hoofdtrainer follows the first day of
- * the period, the oldest first. The row header is the name (`PlayerName`, the surname in the
- * stronger weight) and his period is on a line of its own under it (see `periodLineOf`). The
- * card follows the switch between all the matches and the league (see `coachResultsOf`)
- * and, as a long table, has no button for an image. `since` is the season from which we have
- * matches.
+ * The card "Resultaten per hoofdtrainer" of Cijfers and of the theme page Historie: a table
+ * with a row for each head coach who has a played match in our data, the newest first, with
+ * the matches he played, won, drew and lost, and the points per match. Sorting on the column
+ * Hoofdtrainer follows the first day of the period, the oldest first. The row header is the
+ * name (`PlayerName`, the surname in the stronger weight) and his period is on a line of its
+ * own under it (see `periodLineOf`). The card follows the switch between all the matches and
+ * the league (see `coachResultsOf`) and, as a long table, has no button for an image. `since`
+ * is the season from which we have matches.
  * Without a coach with a match there is no card.
  */
 export function CoachResultsCard({
@@ -44,6 +44,7 @@ export function CoachResultsCard({
   level = 2,
   results,
   since,
+  surface = 'soft',
 }: {
   choice: CompetitionChoice
   /** The competitions of the matches the card draws on, which name the league. */
@@ -51,13 +52,15 @@ export function CoachResultsCard({
   level?: 2 | 3
   results: readonly CoachResult[]
   since: string
+  /** White in a main column, as on Historie. */
+  surface?: 'default' | 'soft'
 }) {
   if (results.length === 0) {
     return null
   }
 
   return (
-    <Card aria-labelledby={coachResultsCard.id} surface="soft">
+    <Card aria-labelledby={coachResultsCard.id} surface={surface}>
       <Heading anchor id={coachResultsCard.id} level={level}>
         {coachResultsCard.name}
       </Heading>

@@ -125,12 +125,12 @@ describe('PlacePerRoundCard', () => {
     expect(render([null, null])).toBe('')
   })
 
-  it('has the anchor, the soft surface and the Eredivisie note', () => {
+  it('has the anchor, the white surface and the Eredivisie note', () => {
     const html = render(full)
 
     expect(html).toContain('aria-labelledby="verloop-op-de-ranglijst"')
     expect(html).toContain('id="verloop-op-de-ranglijst"')
-    expect(html).toContain('hf-card-soft')
+    expect(html).toContain('<section class="hf-card" aria-labelledby="verloop-op-de-ranglijst">')
     expect(html).toContain('Eredivisie')
   })
 

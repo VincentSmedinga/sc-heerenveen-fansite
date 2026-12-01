@@ -22,9 +22,14 @@ import { classNames } from '../classNames'
  * The button says whether the columns are shown with `aria-expanded`, its arrow points
  * sideways (`widens`), and the hidden columns
  * are gone for a screen reader as well, so the table reads as the table that is shown.
+ *
+ * With `beside`, two tables with the same columns and one button stand next to each other where
+ * the block has room for both, and under each other where it has not. The legend is then under
+ * both, across the block. The order in the source stays the order of reading.
  */
 export const MoreColumns = ({
   about,
+  beside = false,
   children,
   className,
   less = 'Toon minder',
@@ -37,6 +42,8 @@ export const MoreColumns = ({
    * these buttons, so their names differ.
    */
   about?: string
+  /** Puts two tables side by side where there is room, with their legend under both. */
+  beside?: boolean
   /** The table, and the legend under it. */
   children: ReactNode
   /** The text of the button while the columns are shown. */
@@ -77,7 +84,7 @@ export const MoreColumns = ({
           {about === undefined ? null : <span className="hf-visually-hidden">, {about}</span>}
         </Button>
       )}
-      {children}
+      {beside ? <div className="hf-data-table-beside">{children}</div> : children}
     </div>
   )
 }

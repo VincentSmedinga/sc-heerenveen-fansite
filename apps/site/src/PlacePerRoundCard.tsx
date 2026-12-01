@@ -17,7 +17,7 @@ import { Fragment } from 'react'
 
 import type { PlaceInRound } from './matches'
 
-import { placePerRoundShortcut as card } from './matchShortcuts'
+import { placePerRoundCard as card } from './matchShortcuts'
 import { EredivisieOnly } from './MatchViews'
 import { axisTicks, coachLines, coachText, placeLines } from './placeHistory'
 import { splitPersonName } from './player-name'
@@ -114,7 +114,7 @@ export function PlacePerRoundCard({
   const tables = [shown.slice(0, half), shown.slice(half)].filter((rows) => rows.length > 0)
 
   return (
-    <Card aria-labelledby={card.id} surface="soft">
+    <Card aria-labelledby={card.id}>
       <Heading anchor id={card.id} level={2}>
         {card.name}
       </Heading>

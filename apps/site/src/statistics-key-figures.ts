@@ -133,6 +133,34 @@ export function goalsKeyFigures(
 }
 
 /**
+ * The key figures of the theme page Historie, of the matches of the choice since `since`, the
+ * first season we have matches of: the number of seasons with such a match (`seasons`), and
+ * then the matches, won, drawn and lost, and the goals, as for all seasons (see
+ * `allSeasonsKeyFigures`). Without a played match there are no figures.
+ */
+export function historyKeyFigures(
+  seasons: number,
+  total: HomeAwayTally,
+  choice: CompetitionChoice,
+  since: string,
+  competitions: Iterable<string>,
+): KeyFigure[] {
+  const names = [...competitions]
+  const counted = allSeasonsKeyFigures(total, choice, since, names)
+
+  return counted.length === 0
+    ? []
+    : [
+        {
+          figure: formatNumber(seasons),
+          label: `${seasons === 1 ? 'seizoen' : 'seizoenen'} sinds ${since}`,
+          note: `met een wedstrijd ${scopeOf(choice, names)}`,
+        },
+        ...counted,
+      ]
+}
+
+/**
  * The key figures of the theme page Resultaten: the matches played, how many we won, drew and
  * lost, the points per match and the goal difference, all of the matches of the choice. The
  * points per match are 3 for a win and 1 for a draw in every match counted, also in the cup, as
@@ -171,6 +199,56 @@ export function resultsKeyFigures(
       figure: signedNumber(total.goalsFor - total.goalsAgainst),
       label: 'doelsaldo',
       note: `${formatNumber(total.goalsFor)} voor en ${formatNumber(total.goalsAgainst)} tegen ${scope}`,
+    },
+  ]
+}
+
+/**
+ * The key figures of the theme page Seizoen, all of the league of the season: our place, the
+ * matches, how many we won, drew and lost, and the points. The labels of the place and the
+ * matches name the league. The four come from our row of the table (`standings`), which counts
+ * every match of the league, also one we have no result of, and has the points as they were
+ * given: 2 for a win until 1995, less any points taken off. Without a row of ours with a match,
+ * they are counted from the results (`total`, of the league `league`), with 3 points for a win,
+ * and there is no place. Without both there are no figures.
+ */
+export function seasonKeyFigures(
+  standings: readonly PublicStandingsRow[],
+  total: HomeAwayTally,
+  league: string,
+  { current, season }: { current: boolean; season: string },
+): KeyFigure[] {
+  const ours = standings.find((row) => row.club === ourClub && row.played > 0)
+
+  if (ours === undefined && total.played === 0) {
+    return []
+  }
+
+  const name = ours?.competition ?? league
+  const scope = `in de ${name}`
+  const { drawn, lost, played, won } = ours ?? total
+  const points = ours?.points ?? total.won * 3 + total.drawn
+  const deducted = ours?.pointsDeducted ?? 0
+
+  return [
+    ...(ours === undefined
+      ? []
+      : [{ figure: `${ours.position}e`, label: `plek ${scope}`, note: current ? 'in de stand' : 'in de eindstand' }]),
+    {
+      figure: formatNumber(played),
+      label: `${played === 1 ? 'wedstrijd' : 'wedstrijden'} ${scope}`,
+      note: current ? 'gespeeld dit seizoen' : `gespeeld in ${season}`,
+    },
+    {
+      figure: `${formatNumber(won)}–${formatNumber(drawn)}–${formatNumber(lost)}`,
+      label: 'gewonnen, gelijk, verloren',
+      note: scope,
+    },
+    {
+      figure: formatNumber(points),
+      label: points === 1 ? 'punt' : 'punten',
+      note:
+        deducted === 0 ? scope : `${scope}, na ${formatNumber(deducted)} ${deducted === 1 ? 'punt' : 'punten'} aftrek`,
     },
   ]
 }

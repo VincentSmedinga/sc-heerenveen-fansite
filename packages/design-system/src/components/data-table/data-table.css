@@ -325,6 +325,29 @@
     container: hf-data-table-more / inline-size;
   }
 
+  /*
+   * Two tables side by side (`beside` on DataTable.More) while each has 18rem, which holds a
+   * name and five columns of figures, by the width of the block and not of the screen, and under
+   * each other when they have not. There are never more than two columns: a column is at least
+   * half of the block. Their legend, and a footnote, stand under both. The block has the space
+   * between its parts, so they have none of their own.
+   */
+  .hf-data-table-beside {
+    align-items: start;
+    display: grid;
+    gap: var(--hf-space-l);
+    grid-template-columns: repeat(auto-fit, minmax(min(max(18rem, (100% - var(--hf-space-l)) / 2), 100%), 1fr));
+
+    > * {
+      margin-block: 0;
+      min-inline-size: 0;
+    }
+
+    > .hf-bar-legend {
+      grid-column: 1 / -1;
+    }
+  }
+
   /* The small height of the button, with the text of running text (the small size has less). */
   .hf-data-table-more .hf-data-table-more-button {
     display: none;

@@ -334,9 +334,9 @@ const roundsPerSeason = (eredivisieClubs - 1) * 2
 type RoundTally = { club: string; goalsAgainst: number; goalsFor: number; points: number }
 
 /**
- * Our place after each round of a season, for the card "Verloop op de ranglijst" of
- * Wedstrijden (see `placePerRoundOf`), or undefined when the season has no such line. The two
- * queries are the ones the page asks anyway and are kept like the data of the season.
+ * Our place after each round of a season, for the card "Verloop op de ranglijst" of the theme
+ * page Seizoen (see `placePerRoundOf`), or undefined when the season has no such line. Both
+ * queries are kept like the data of the season.
  */
 export async function getPlacePerRound(season: string) {
   const [data, results] = await Promise.all([getMatchData(season), getLeagueResults(season)])

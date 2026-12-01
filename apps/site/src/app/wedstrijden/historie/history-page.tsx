@@ -1,0 +1,135 @@
+import type { Metadata } from 'next'
+
+import { seasonOf } from '@fansite/db/season'
+import { notFound } from 'next/navigation'
+
+import { coachResultsOf, firstSeasonOf } from '#src/coachResults'
+import { CoachResultsCard } from '#src/CoachResultsCard'
+import { type CompetitionChoice, parseCompetition } from '#src/competition'
+import { CompetitionSwitch } from '#src/CompetitionSwitch'
+import { reasonOf } from '#src/errors'
+import { sourceOf } from '#src/match-sources'
+import { choiceFor, getCoachResultData, getFinalPlaces, homeAwayOf } from '#src/matches'
+import { OpponentsCredit } from '#src/OpponentViews'
+import { historyPath, type SearchParams } from '#src/season-page'
+import { PlaceBySeasonCard, SeasonsCard } from '#src/SeasonBySeasonCard'
+import { seasonTalliesOf } from '#src/seasonTally'
+import { ServerError } from '#src/ServerError'
+import { historyKeyFigures } from '#src/statistics-key-figures'
+import { loadAllSeasons, themeAllSeasonsMetadata } from '#src/theme-data'
+import { ThemeNotice, ThemePage } from '#src/ThemePage'
+
+/** The title, description and canonical address of Historie. */
+export const historyMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(historyPath, 'Historie sinds 1990/91')
+
+/**
+ * Historie, `/wedstrijden/historie`: every season since 1990/91 side by side. It is a theme
+ * page (see ThemePage) of all seasons, with the switch between the competitions as its one
+ * choice and no season picker. The chart of our place, the card Seizoen voor seizoen, is
+ * across the page; under it are two columns as wide as each other, with the table De seizoenen
+ * on the left and Resultaten per hoofdtrainer on the right. Everything follows the choice,
+ * except our place, which is that in the league of the season. A value of `?competitie=` that
+ * is not known, or given twice, is the page "niet gevonden". Without a played match there is a
+ * sentence in place of the figures and the cards.
+ */
+export async function HistoryPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const { competitie } = await searchParams
+  const chosen = parseCompetition(competitie)
+
+  if (chosen === undefined) {
+    notFound()
+  }
+
+  const loaded = await loadAllSeasons(historyPath)
+
+  if (loaded.kind === 'error') {
+    return <ServerError retryHref={historyPath} />
+  }
+
+  const { edited, matches, pages, seasons } = loaded
+  const competition = choiceFor(matches, chosen)
+  const choices = <CompetitionSwitch address={historyPath} competition={competition} matches={matches} />
+
+  if (homeAwayOf(matches, 'all').total.played === 0) {
+    return (
+      <ThemePage choices={choices} notice={<ThemeNotice>We hebben nog geen uitslagen.</ThemeNotice>} theme="Historie" />
+    )
+  }
+
+  const tallies = seasonTalliesOf(matches, competition)
+  const competitions = matches.map((match) => match.competition)
+  const [places, coachResults] = await Promise.all([readFinalPlaces(), readCoachResults(competition)])
+
+  return (
+    <ThemePage
+      choices={choices}
+      columns="equal"
+      credit={<OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={sourceOf(matches)} />}
+      figures={historyKeyFigures(
+        tallies.size,
+        homeAwayOf(matches, competition).total,
+        competition,
+        seasons.at(-1) ?? '1990/91',
+        competitions,
+      )}
+      full={<PlaceBySeasonCard places={places} />}
+      main={{
+        cards: (
+          <SeasonsCard
+            choice={competition}
+            competitions={competitions}
+            current={seasonOf(new Date())}
+            leagueTallies={seasonTalliesOf(matches, 'league')}
+            places={places}
+            seasons={seasons}
+            tallies={tallies}
+          />
+        ),
+        label: 'De seizoenen op een rij',
+      }}
+      side={coachResults === undefined ? undefined : { cards: coachResults, label: 'De hoofdtrainers' }}
+      theme="Historie"
+    />
+  )
+}
+
+/**
+ * The card "Resultaten per hoofdtrainer", or undefined when no coach has a played match of the
+ * choice, or when the head coaches or the matches of all seasons could not be read (the error
+ * is logged): the rest of the page doesn't need it.
+ */
+async function readCoachResults(competition: CompetitionChoice) {
+  try {
+    const { coaches, matchDays } = await getCoachResultData()
+    const since = firstSeasonOf(matchDays)
+    const results = coachResultsOf(coaches, matchDays, competition)
+
+    return since === undefined || results.length === 0 ? undefined : (
+      <CoachResultsCard
+        choice={competition}
+        competitions={matchDays.map((match) => match.competition)}
+        results={results}
+        since={since}
+        surface="default"
+      />
+    )
+  } catch (error) {
+    console.error(`Could not read the results per head coach for ${historyPath}: ${reasonOf(error)}`)
+
+    return undefined
+  }
+}
+
+/**
+ * Our place in every season. It is no more than a column and a chart: when it can't be read,
+ * the page is shown without the places and the error is logged.
+ */
+async function readFinalPlaces() {
+  try {
+    return await getFinalPlaces()
+  } catch (error) {
+    console.error(`Could not read our place in the seasons for ${historyPath}: ${reasonOf(error)}`)
+
+    return []
+  }
+}

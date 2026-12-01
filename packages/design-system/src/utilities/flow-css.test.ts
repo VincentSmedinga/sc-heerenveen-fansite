@@ -92,7 +92,7 @@ describe('the flow', () => {
     const list = large?.selectors.find((selector) => selector.startsWith('> :where('))
 
     expect(list).toBe(
-      '> :where( table, .hf-table-container, .hf-data-table-group, .hf-data-table-more, .hf-bar-place, .hf-bar-chart, .hf-donut-chart, .hf-donut-chart-group, .hf-donut-chart-with-tables, .hf-form-chart, .hf-input-table, .hf-tile-grid, .hf-question-grid, .hf-show-all )',
+      '> :where( table, .hf-table-container, .hf-data-table-group, .hf-data-table-more, .hf-data-table-beside, .hf-bar-place, .hf-bar-chart, .hf-donut-chart, .hf-donut-chart-group, .hf-donut-chart-with-tables, .hf-form-chart, .hf-input-table, .hf-tile-grid, .hf-question-grid, .hf-show-all )',
     )
   })
 

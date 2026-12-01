@@ -69,11 +69,10 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   '/toegankelijkheid': ['belofte', 'wat-we-doen', 'contact', 'nagekeken'],
   '/updates': ['versie-0-1-0', 'versie-0.1.0', 'versie-0-2-0', 'versie-0.2.0'],
   // The card Onze plek door de jaren moved to /wedstrijden/cijfers (#411), and its anchor on
-  // /wedstrijden is gone on purpose, without a redirect. The card Verloop op de ranglijst
-  // (anchor `verloop-op-de-ranglijst`) is only on a season whose results are of all clubs,
-  // which the made-up current season has not, so it is not published here. The results are a
-  // card for each competition with a result. The Eredivisie keeps the anchor `uitslagen`; the
-  // made-up season has a result in each of the three competitions (#665).
+  // /wedstrijden is gone on purpose, without a redirect. The card Verloop op de ranglijst moved
+  // to the theme page Seizoen (#1816). The results are a card for each competition with a
+  // result. The Eredivisie keeps the anchor `uitslagen`; the made-up season has a result in
+  // each of the three competitions (#665).
   '/wedstrijden': ['programma', 'stand', 'uitslagen', 'uitslagen-knvb-beker', 'uitslagen-play-offs', 'hoofdtrainer'],
   // The nine cards with figures moved to /cijfers (#483, now /wedstrijden/cijfers),
   // and Uitslagen geteld followed (#774). Their anchors on /wedstrijden are gone on
@@ -131,12 +130,18 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // The theme page Doelpunten (#1815), of a season and of all seasons: the same three cards.
   '/wedstrijden/doelpunten': ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen'],
   '/wedstrijden/doelpunten/alle': ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen'],
+  // The theme page Historie (#1816): the chart, the table of the seasons and the head coaches.
+  '/wedstrijden/historie': ['seizoen-voor-seizoen', 'de-seizoenen', 'resultaten-per-hoofdtrainer'],
   // The theme page Resultaten (#1814), of a season and of all seasons: the same three cards.
   '/wedstrijden/resultaten': ['uitslagen-geteld', 'thuis-en-uit', 'records'],
   '/wedstrijden/resultaten/alle': ['uitslagen-geteld', 'thuis-en-uit', 'records'],
   // The theme page Rondom (#1815). Of all seasons it has no Formaties.
   '/wedstrijden/rondom': ['toeschouwers', 'scheidsrechters', 'formaties'],
   '/wedstrijden/rondom/alle': ['toeschouwers', 'scheidsrechters'],
+  // The theme page Seizoen (#1816). The card Verloop op de ranglijst (anchor
+  // `verloop-op-de-ranglijst`) is only on a season whose results are of all clubs, which the
+  // made-up current season has not, so it is not published here.
+  '/wedstrijden/seizoen': ['verloop-van-het-seizoen', 'hoe-de-wedstrijden-verlopen', 'reeksen'],
 }
 
 // Every id on the page, with the elements that carry it.

@@ -117,6 +117,8 @@ const notInSitemap: string[] = [
   // The statistics of a season that is over: only the current season, /wedstrijden/cijfers, is
   // listed.
   '/wedstrijden/cijfers/[seizoen]',
+  // The same for Seizoen: only the current season, /wedstrijden/seizoen, is listed.
+  '/wedstrijden/seizoen/[seizoen]',
   // The same for Resultaten: only the current season, /wedstrijden/resultaten, is listed.
   '/wedstrijden/resultaten/[seizoen]',
   // The same for Doelpunten and Rondom.

@@ -1,0 +1,275 @@
+import type { PublicMatch } from '@fansite/db/queries'
+
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { AllMatch, FinalPlace } from '#src/matches'
+
+import { getAllMatches, getCoachResultData, getEditedMatches, getFinalPlaces, getMatchSeasons } from '#src/matches'
+import { getSourcePages } from '#src/opponents'
+import { coachResultData, matchData } from '#src/test-matches'
+import { earlierResults } from '#src/test-results'
+import { withoutIcons } from '#src/without-icons'
+
+import HistoryRoute, { generateMetadata } from './page'
+
+// Only the queries are replaced: the page and its counting are the real ones.
+vi.mock('#src/matches', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getAllMatches: vi.fn(),
+  getCoachResultData: vi.fn(),
+  getEditedMatches: vi.fn(),
+  getFinalPlaces: vi.fn(),
+  getMatchSeasons: vi.fn(),
+}))
+vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
+
+// The three matches of 2025/26, a match of the current season and one of the Eerste divisie
+// from the archive of the old fansite.
+const matches: AllMatch[] = [
+  {
+    ...(matchData.matches[0] as PublicMatch),
+    competition: 'Eerste divisie',
+    dataSource: 'oude-fansite',
+    matchDate: '1991-09-01',
+    opponent: 'Ouwe Bekende',
+    opponentCountry: null,
+    season: '1991/92',
+  },
+  ...earlierResults,
+  { ...(matchData.matches[0] as PublicMatch), opponentCountry: null, season: '2026/27' },
+]
+
+const row = (position: number, competition: 'Eerste divisie' | 'Eredivisie' = 'Eredivisie') => ({
+  competition,
+  goalDifference: 1,
+  played: 34,
+  points: 40,
+  pointsDeducted: 0,
+  position,
+})
+
+const places: FinalPlace[] = [
+  { now: false, row: row(3, 'Eerste divisie'), season: '1991/92' },
+  { now: false, row: row(9), season: '2025/26' },
+  { now: true, row: row(6), season: '2026/27' },
+]
+
+const render = async (searchParams: Record<string, string | string[]> = {}) =>
+  withoutIcons(renderToStaticMarkup(await HistoryRoute({ searchParams: Promise.resolve(searchParams) })))
+
+const headingsOf = (html: string) =>
+  [...html.matchAll(/<h([1-6])[^>]*?(?: id="([^"]+)")?>/g)].map(([, level, id]) => `${level} ${id ?? ''}`)
+
+const keyFiguresOf = (html: string) =>
+  [...(html.match(/<ul aria-label="Kerngetallen".*?<\/ul>/s)?.[0] ?? '').matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(
+    ([, item]) => item?.replaceAll(/<[^>]*>/g, ''),
+  )
+
+const cardOf = (html: string, id: string) => {
+  const from = html.indexOf(`id="${id}"`)
+
+  return html.slice(from, html.indexOf('</section>', from))
+}
+
+/** The links in the first column of the table of the seasons, as the address and the text. */
+const seasonLinksOf = (html: string) =>
+  [...cardOf(html, 'de-seizoenen').matchAll(/<th scope="row"><a href="([^"]+)">(.*?)<\/a>/g)].map(([, href, text]) => [
+    href,
+    text?.replaceAll(/<[^>]*>/g, ''),
+  ])
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-10-23T13:40:00Z'))
+  vi.stubEnv('SITE_ENV', 'production')
+  vi.mocked(getAllMatches).mockResolvedValue(matches)
+  vi.mocked(getCoachResultData).mockResolvedValue(coachResultData)
+  vi.mocked(getEditedMatches).mockResolvedValue(false)
+  vi.mocked(getFinalPlaces).mockResolvedValue(places)
+  vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '1991/92'])
+  vi.mocked(getSourcePages).mockResolvedValue([
+    { kind: 'results', language: 'nl', readAt: new Date('2026-10-23T10:00:00Z'), season: '2026/27', title: 'x' },
+  ] as never)
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  vi.unstubAllEnvs()
+})
+
+describe('the page /wedstrijden/historie', () => {
+  it('has the theme as its only h1, then the chart, the seasons and the head coaches as h2', async () => {
+    const html = await render()
+
+    expect(headingsOf(html)).toEqual([
+      '1 ',
+      '2 seizoen-voor-seizoen',
+      '2 de-seizoenen',
+      '2 resultaten-per-hoofdtrainer',
+    ])
+    expect(html).toContain('<h1 class="hf-heading-1">Historie</h1>')
+    expect(html).not.toContain('Op deze pagina')
+    expect(html).not.toContain('op-deze-dag')
+  })
+
+  it('has the chart across the page, then two columns as wide as each other, each a section with a name', async () => {
+    const html = await render()
+    const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
+
+    expect(sections.map(([, label]) => label)).toEqual(['De seizoenen op een rij', 'De hoofdtrainers'])
+    // The chart comes before both columns, in a cell of its own over the width of the page.
+    expect(html.indexOf('id="seizoen-voor-seizoen"')).toBeLessThan(sections[0]!.index)
+    expect(html).toContain(
+      '--hf-page-areas-wide:&quot;head toolbar&quot; &quot;figures figures&quot; &quot;full full&quot; &quot;main side&quot;',
+    )
+    expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
+    expect(html.indexOf('id="de-seizoenen"')).toBeLessThan(sections[1]!.index)
+    expect(html.indexOf('id="resultaten-per-hoofdtrainer"')).toBeGreaterThan(sections[1]!.index)
+  })
+
+  it('has the switch as its one choice, without a season picker', async () => {
+    const html = await render()
+
+    expect(html).toMatch(
+      /<h1 class="hf-heading-1">Historie<\/h1><\/div><div class="hf-page-toolbar"[^>]*><div aria-label="Welke wedstrijden"/,
+    )
+    expect(html).toContain('href="/wedstrijden/historie?competitie=beker"')
+    expect(html).not.toContain('<select')
+  })
+
+  it('has the seasons, the matches, won, drawn and lost, and the goals since the first season', async () => {
+    expect(keyFiguresOf(await render())).toEqual([
+      '3 seizoenen sinds 1991/92, met een wedstrijd in alle competities',
+      '5 wedstrijden, gespeeld in alle competities sinds 1991/92',
+      '3–1–1 gewonnen, gelijk, verloren, in alle competities sinds 1991/92',
+      '11–9 doelpunten, voor en tegen in alle competities sinds 1991/92',
+    ])
+  })
+
+  it('says under the chart what it shows, where the figures are and when the line is dotted', async () => {
+    const chart = cardOf(await render(), 'seizoen-voor-seizoen')
+
+    expect(chart).toContain('hf-bar-chart')
+    expect(chart).not.toContain('<table')
+    expect(chart).toContain(
+      '<p class="hf-meta">Onze plek per seizoen in de competitie waarin we speelden. De cijfers staan in De seizoenen. In 1991/92 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>',
+    )
+  })
+
+  it('has the table of the seasons without the chart, with what it counts and misses under it', async () => {
+    const table = cardOf(await render(), 'de-seizoenen')
+
+    expect(table).not.toContain('hf-bar-chart')
+    expect(table).toContain('<caption class="hf-visually-hidden">De seizoenen van sc Heerenveen:')
+    expect(table).toContain('Een seizoen linkt naar zijn pagina Seizoen.')
+    expect(table).toContain(
+      'Winst, gelijk, verlies en doelpunten zijn van alle competities. De plek is die in de competitie.',
+    )
+    expect(table).toContain('Van 33 van de 34 competitiewedstrijden van 1991/92 kennen we de uitslag niet.')
+    expect(table).not.toContain('gestippeld')
+  })
+
+  it('links the current season to /wedstrijden/seizoen and another season to its page Seizoen', async () => {
+    expect(seasonLinksOf(await render())).toEqual([
+      ['/wedstrijden/seizoen', '2026/27 (nu)'],
+      ['/wedstrijden/seizoen/2025-26', '2025/26'],
+      ['/wedstrijden/seizoen/1991-92', '1991/92'],
+    ])
+  })
+
+  it('follows the choice of competition, except our place', async () => {
+    const all = await render()
+    const html = await render({ competitie: 'beker' })
+
+    expect(keyFiguresOf(html)).toEqual([
+      '1 seizoen sinds 1991/92, met een wedstrijd in de Beker',
+      '1 wedstrijd, gespeeld in de Beker sinds 1991/92',
+      '0–0–1 gewonnen, gelijk, verloren, in de Beker sinds 1991/92',
+      '0–4 doelpunten, voor en tegen in de Beker sinds 1991/92',
+    ])
+    expect(cardOf(html, 'de-seizoenen')).toContain(
+      'Winst, gelijk, verlies en doelpunten zijn van de KNVB Beker en de Johan Cruijff Schaal.',
+    )
+    expect(cardOf(html, 'seizoen-voor-seizoen')).toBe(cardOf(all, 'seizoen-voor-seizoen'))
+    expect(html).toContain('href="/wedstrijden/historie?competitie=eredivisie"')
+  })
+
+  it('has every card on the white surface', async () => {
+    const html = await render()
+
+    for (const id of ['seizoen-voor-seizoen', 'de-seizoenen', 'resultaten-per-hoofdtrainer']) {
+      expect(html, id).toContain(`<section class="hf-card" aria-labelledby="${id}">`)
+    }
+  })
+
+  it('credits Wikipedia and the old fansite when matches come from it', async () => {
+    const html = await render()
+
+    expect(html).toContain('hf-wikipedia-credit')
+    expect(html).toContain('Oudere wedstrijden komen van de sc Heerenveen Fansite.')
+  })
+
+  it('says under the chart that we do not know the place when the places can not be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getFinalPlaces).mockRejectedValue(new Error('down'))
+
+    const html = await render()
+
+    expect(cardOf(html, 'seizoen-voor-seizoen')).toContain('De plek kennen we nog niet.')
+    expect(cardOf(html, 'seizoen-voor-seizoen')).not.toContain('hf-bar-chart')
+    expect(cardOf(html, 'de-seizoenen')).toContain('<table')
+    expect(error).toHaveBeenCalledWith('Could not read our place in the seasons for /wedstrijden/historie: down')
+  })
+
+  it('shows the page without the head coaches when they can not be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getCoachResultData).mockRejectedValue(new Error('down'))
+
+    const html = await render()
+
+    expect(html).not.toContain('resultaten-per-hoofdtrainer')
+    expect(html).not.toContain('De hoofdtrainers')
+    expect(html).toContain('id="de-seizoenen"')
+    expect(error).toHaveBeenCalledWith('Could not read the results per head coach for /wedstrijden/historie: down')
+  })
+
+  it('has a sentence in place of the figures and the cards without a single result', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([])
+
+    const html = await render()
+
+    expect(html).toContain('We hebben nog geen uitslagen.')
+    expect(html).not.toContain('<h2')
+    expect(html).not.toContain('Kerngetallen')
+  })
+
+  it.each([{ competitie: 'onzin' }, { competitie: ['beker', 'beker'] }])(
+    'is "niet gevonden" for the choice %o',
+    async (searchParams) => {
+      await expect(render(searchParams)).rejects.toMatchObject({ digest: expect.stringContaining('404') })
+    },
+  )
+
+  it('shows the error page when the database cannot be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(getAllMatches).mockRejectedValue(new Error('down'))
+
+    const html = await render()
+
+    expect(html).toContain('Er ging iets mis')
+    expect(html).toContain('href="/wedstrijden/historie"')
+  })
+
+  it('has a title and a description of its own', async () => {
+    const metadata = await generateMetadata()
+
+    expect(metadata.title).toBe('Historie sinds 1990/91')
+    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/wedstrijden/historie')
+    expect(metadata.description).toContain('sinds 1990/91')
+    expect(metadata.description!.length).toBeLessThanOrEqual(160)
+  })
+})

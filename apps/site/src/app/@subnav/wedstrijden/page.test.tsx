@@ -14,6 +14,7 @@ import FiguresSubnav from './cijfers/page'
 import SeasonGoalsSubnav from './doelpunten/[seizoen]/page'
 import AllGoalsSubnav from './doelpunten/alle/page'
 import GoalsSubnav from './doelpunten/page'
+import HistorySubnav from './historie/page'
 import MatchesSubnav from './page'
 import SeasonResultsSubnav from './resultaten/[seizoen]/page'
 import AllResultsSubnav from './resultaten/alle/page'
@@ -21,6 +22,8 @@ import ResultsSubnav from './resultaten/page'
 import SeasonAroundSubnav from './rondom/[seizoen]/page'
 import AllAroundSubnav from './rondom/alle/page'
 import AroundSubnav from './rondom/page'
+import OtherSeasonThemeSubnav from './seizoen/[seizoen]/page'
+import SeasonThemeSubnav from './seizoen/page'
 import SearchSubnav from './zoeken/page'
 
 beforeEach(() => {
@@ -73,6 +76,24 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
       const html = renderToStaticMarkup(await page(search()))
 
       expect(links(html)).toEqual(['/wedstrijden/cijfers', '/tegenstanders', '/wedstrijden/zoeken'])
+      expect(current(html)).toBeUndefined()
+    }
+  })
+
+  it('keeps the season on Seizoen and the choice on Historie, which have no link of their own yet', async () => {
+    const season = renderToStaticMarkup(await OtherSeasonThemeSubnav(search()))
+    const now = renderToStaticMarkup(await SeasonThemeSubnav(search()))
+    const history = renderToStaticMarkup(await HistorySubnav(search({ competitie: 'europa' })))
+
+    expect(links(season)).toEqual(['/wedstrijden/cijfers/2025-26', '/tegenstanders', '/wedstrijden/zoeken'])
+    expect(links(now)).toEqual(['/wedstrijden/cijfers', '/tegenstanders', '/wedstrijden/zoeken'])
+    expect(links(history)).toEqual([
+      '/wedstrijden/cijfers?competitie=europa',
+      '/tegenstanders?competitie=europa',
+      '/wedstrijden/zoeken',
+    ])
+
+    for (const html of [season, now, history]) {
       expect(current(html)).toBeUndefined()
     }
   })

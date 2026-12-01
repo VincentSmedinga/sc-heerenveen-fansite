@@ -54,6 +54,12 @@ const clubColumns = [
 ]
 const clubLegend = tableLegend(clubColumns)
 
+// The columns of two tables side by side: a name and five figures, three behind the button.
+const besideColumns = flowColumns.map((column) => ({
+  ...column,
+  more: column.icon === 'won' || column.icon === 'drawn' || column.icon === 'lost',
+}))
+
 const sortableColumns: DataTableProps['columns'] = [
   'Club',
   ...clubColumns.map((column) => ({ ...column, key: column.icon === 'points' })),
@@ -570,6 +576,72 @@ export const MoreColumns = meta.story({
       {renderMore('21rem', 'meer-smal', 'Alle tegenstanders, smal')}
       {renderMore('21rem', 'meer-dicht', 'Alle tegenstanders, nog dicht')}
       {renderMore('40rem', 'meer-breed', 'Alle tegenstanders, breed')}
+    </>
+  ),
+})
+
+const renderBeside = (maxInlineSize: string, id: string, title: string) => (
+  <div style={{ maxInlineSize }}>
+    <Card aria-labelledby={id}>
+      <Heading id={id} level={2}>
+        {title}
+      </Heading>
+      <DataTable.More about={`kolommen van ${title}`} beside>
+        <DataTable
+          caption={`${title}: wat er gebeurt na het eerste doelpunt`}
+          columns={['Eerste doelpunt', ...besideColumns]}
+          rows={[
+            { cells: [15, 10, 3, 2, 33], header: 'Wij scoren eerst' },
+            { cells: [17, 4, 5, 8, 17], header: 'De tegenstander scoort eerst' },
+          ]}
+          sortable={false}
+        />
+        <DataTable
+          caption={`${title}: wat er gebeurt na de stand bij de rust`}
+          columns={['Stand bij de rust', ...besideColumns]}
+          legend={tableLegend(besideColumns)}
+          rows={[
+            { cells: [12, 9, 3, 0, 30], header: 'Voor' },
+            { cells: [12, 4, 4, 4, 16], header: 'Gelijk' },
+            { cells: [10, 1, 2, 7, 5], header: 'Achter' },
+          ]}
+          sortable={false}
+        />
+      </DataTable.More>
+    </Card>
+  </div>
+)
+
+export const Beside = meta.story({
+  name: 'Twee tabellen naast elkaar',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Met `beside` staan twee tabellen met dezelfde kolommen naast elkaar waar het blok breed genoeg is voor allebei, met de legenda onder beide. Is het smaller, dan staan ze onder elkaar, in de volgorde van de code. De ene knop Toon meer blijft voor allebei.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const [wide, narrow] = canvas
+      .getAllByRole('table')
+      .filter((_, index) => index % 2 === 0)
+      .map((table) => table.closest('.hf-data-table-more') as HTMLElement)
+    const topsOf = (block: HTMLElement) =>
+      within(block)
+        .getAllByRole('table')
+        .map((table) => Math.round(table.getBoundingClientRect().top))
+
+    const [wideFirst, wideSecond] = topsOf(wide!)
+    const [narrowFirst, narrowSecond] = topsOf(narrow!)
+
+    await expect(wideFirst).toBe(wideSecond)
+    await expect(narrowSecond).toBeGreaterThan(narrowFirst!)
+  },
+  render: () => (
+    <>
+      {renderBeside('48rem', 'naast-breed', 'Hoe de wedstrijden verlopen, breed')}
+      {renderBeside('21rem', 'naast-smal', 'Hoe de wedstrijden verlopen, smal')}
     </>
   ),
 })

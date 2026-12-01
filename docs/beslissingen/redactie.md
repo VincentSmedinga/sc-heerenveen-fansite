@@ -3044,6 +3044,8 @@
   Vijf getallen op de assen lezen rustiger dan een streepje per vijf rondes.
 - **Alternatieven:** de kaart Hoofdtrainer overal weghalen (seizoenen zonder grafiek verliezen de trainers); alleen een lijst zonder lijnen; de datum erbij houden (twee tijdsvormen in één kaart).
 - **Later:** vervangt voor de seizoenen met de kaart Verloop op de ranglijst _De trainers van een seizoen staan in een kaart met het sterke blauwe vlak onder de stand_.
+- **Later:** op 1 december 2026 (#1816) verhuist de kaart Verloop op de ranglijst van Wedstrijden naar de themapagina Seizoen, met haar trainers.
+  Wedstrijden heeft de kaart Hoofdtrainer en haar link in de balk "Op deze pagina:" weer bij elk seizoen met een hoofdtrainer, zie `site.md`.
 - **Later:** op 9 november 2026 (#1015) staat één hoofdtrainer als alinea zonder rondes of plek, en staan meer hoofdtrainers in een lijst met opsommingstekens, met de rondes en de plek op een tweede regel: "Ronde 1–12 · plek 5 → 9".
   Zie _De tekst onder de grafiek van Verloop op de ranglijst heeft vaste vormen_ hieronder.
 

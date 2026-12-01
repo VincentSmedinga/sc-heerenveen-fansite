@@ -129,6 +129,20 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
     { path: `/wedstrijden/${theme}/2099-00`, status: 404 },
     { path: `/wedstrijden/${theme}/onzin`, status: 404 },
   ]),
+  // The theme page Seizoen (#1816): the current season, an earlier season, which has the line
+  // of our place, a season of the nineties, and the route behind the picker. It counts no "all
+  // seasons" and has no choice of competition. A season without matches is no page.
+  { path: '/wedstrijden/seizoen', status: 200 },
+  { path: `/wedstrijden/seizoen/${earlierSeasonSlug()}`, status: 200 },
+  { path: '/wedstrijden/seizoen/1992-93', status: 200 },
+  { path: `/wedstrijden/seizoen/kies?seizoen=${earlierSeasonSlug()}`, status: 200 },
+  { path: '/wedstrijden/seizoen/kies?seizoen=onzin', status: 200 },
+  { path: '/wedstrijden/seizoen/2099-00', status: 404 },
+  { path: '/wedstrijden/seizoen/alle', status: 404 },
+  // The theme page Historie (#1816), with its switch. A choice it doesn't know is no page.
+  { path: '/wedstrijden/historie', status: 200 },
+  { path: '/wedstrijden/historie?competitie=eredivisie', status: 200 },
+  { path: '/wedstrijden/historie?competitie=onzin', status: 404 },
   // The old addresses of Cijfers are gone, without a redirect (#1208).
   { path: '/cijfers', status: 404 },
   { path: `/cijfers/${earlierSeasonSlug()}`, status: 404 },
