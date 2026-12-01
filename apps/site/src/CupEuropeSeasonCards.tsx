@@ -152,7 +152,7 @@ const Score = ({ ours, theirs }: { ours: number; theirs: number }) => (
 
 /** The opponent and the result, our goals first, and the shoot-out when there was one. */
 function Result({ goalsAgainst, goalsFor, opponent, penaltiesAgainst, penaltiesFor }: AllMatch) {
-  // Some old lines of Wikipedia end the name with an asterisk, which would read as a footnote.
+  // Some names from Wikipedia end with an asterisk, which would read as a footnote.
   const name = opponent.replace(/\s*\*$/u, '')
 
   if (goalsFor === null || goalsAgainst === null) {
