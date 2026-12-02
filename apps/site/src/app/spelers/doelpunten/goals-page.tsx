@@ -21,7 +21,8 @@ import { getSeasonPlayerStats } from '#src/season-player-stats'
 import { seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { playerGoalsKeyFigures } from '#src/statistics-key-figures'
-import { themeSeasonMetadata } from '#src/theme-data'
+import { readAllTimeMatches, themeSeasonMetadata } from '#src/theme-data'
+import { playerGoalsSince, sinceLine } from '#src/ThemeLinks'
 import { NoMatchesYet, ThemeChoices, ThemePage } from '#src/ThemePage'
 
 /** The title, description and canonical address of Doelpunten of Spelers of a season. */
@@ -47,9 +48,10 @@ export const playerGoalsMetadata = (season: string): Promise<Metadata> =>
  * season on the image.
  *
  * We know the scorers of some matches only, in some seasons: a line under the key figures says
- * from how many matches the numbers come. A season without a played match has a sentence in
- * place of the figures and the cards. A season that we have no matches of and a value of
- * `?competitie=` that is not known, or given twice, are the page "niet gevonden".
+ * from how many matches the numbers come. Under it stands the line "Sinds 1990/91: …", which
+ * sets the season next to all seasons (see `sinceLine`). A season without a played match has a
+ * sentence in place of the figures and the cards. A season that we have no matches of and a
+ * value of `?competitie=` that is not known, or given twice, are the page "niet gevonden".
  */
 export async function PlayerGoalsPage({
   searchParams,
@@ -104,10 +106,11 @@ export async function PlayerGoalsPage({
   const basedOn = basedOnSentence(goals)
   // The cards of a season that is over say which one on their image.
   const imageSeason = season === seasonOf(new Date()) ? undefined : season
-  const [stats, traits, birthDates] = await Promise.all([
+  const [stats, traits, birthDates, allMatches] = await Promise.all([
     loadStats(season),
     loadTraits(),
     readBirthDates(playerGoalsPath),
+    readAllTimeMatches(playerGoalsPath),
   ])
   const { doubles, hattricks } = specialGoalsOf(data.matches, competition)
   // The most goals in a season is the first place of Doelpuntenmakers: not a record here.
@@ -131,7 +134,17 @@ export async function PlayerGoalsPage({
         <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf(data.matches)} />
       }
       figures={playerGoalsKeyFigures(goals, competition, competitions)}
-      line={basedOn === undefined ? undefined : <Text appearance="meta">{basedOn}</Text>}
+      line={
+        <>
+          {basedOn === undefined ? null : <Text appearance="meta">{basedOn}</Text>}
+          {sinceLine({
+            competition,
+            fact: playerGoalsSince(allMatches, competition),
+            path: playerGoalsPath,
+            since: seasons.at(-1) ?? season,
+          })}
+        </>
+      }
       main={{
         cards: (
           <>

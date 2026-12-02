@@ -11,6 +11,7 @@ import { seasonSourceOf, sourceName, sourceOf } from '#src/match-sources'
 import { SourceCredit } from '#src/MatchViews'
 import { pageMetadata, seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
+import { PlayersMoreCard } from '#src/PlayersMoreCard'
 import { CleanSheetsShortCard, ReportShortCard, TopScorersShortCard } from '#src/PlayersTopCards'
 import {
   goalsPath,
@@ -67,16 +68,17 @@ export async function playersMetadata(season: string): Promise<Metadata> {
  * what the page is for. Under it stands the white card "Mutaties" (`SquadChangesCard`, when
  * this season and the one before say enough). The figures of the players are on the theme pages
  * Doelpunten and Speeltijd, so the toolbar has no choice of competition. The sidebar
- * has the soft card "In het kort" (`SquadSummaryCard`, when the squad is known), the card
- * "Uitblinker" (`SeasonUitblinkerCard`, when the season has one or the window is open), the
- * four small soft cards Topscorers, Assists, Minuten and De nul
- * gehouden (`PlayersTopCards`), each with the first three places of its figure and a link to
- * its large card for the same season, and ends with the credit, which also names the pages of
- * the squad of the season before while the changes are shown. A card without figures is left
- * out, and so are Assists and Minuten when the season has no match report that is `klaar`. The
- * sidebar follows the main column on a phone, so the squad comes first there. The page has no
- * bar "Op deze pagina:". A season that has no matches in the database is the page "niet
- * gevonden".
+ * has the soft card "In het kort" (`SquadSummaryCard`, when the squad is known), straight
+ * after it the soft card "Meer van 2026/27" (`PlayersMoreCard`, one fact and a link for each
+ * theme page with data of the season), the card "Uitblinker" (`SeasonUitblinkerCard`, when the
+ * season has one or the window is open), the four small soft cards Topscorers, Assists,
+ * Minuten and De nul gehouden (`PlayersTopCards`), each with the first three places of its
+ * figure and a link to its large card for the same season, and ends with the credit, which
+ * also names the pages of the squad of the season before while the changes are shown. A card
+ * without figures is left out, and so are Assists and Minuten when the season has no match
+ * report that is `klaar`. The sidebar follows the main column on a phone, so the squad comes
+ * first there. The page has no bar "Op deze pagina:". A season that has no matches in the
+ * database is the page "niet gevonden".
  */
 export async function PlayersPage({ season }: { season: string }) {
   const loaded = await loadSeasonPage(season, playersPath)
@@ -124,6 +126,7 @@ export async function PlayersPage({ season }: { season: string }) {
       </Page.Section>
       <Page.Section area="side" aria-label="Meer over de spelers">
         {summary === undefined ? null : <SquadSummaryCard summary={summary} />}
+        <PlayersMoreCard current={current} figures={figures} matches={data.matches} season={season} squad={squad} />
         {uitblinker === undefined ? null : <SeasonUitblinkerCard uitblinker={uitblinker} />}
         <TopScorersShortCard href={`${playerGoals}#doelpuntenmakers`} matches={data.matches} />
         {showsReports && <ReportShortCard figure="assists" figures={figures} href={`${playingTime}#assists`} />}
