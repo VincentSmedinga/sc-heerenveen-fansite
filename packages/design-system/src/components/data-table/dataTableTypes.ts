@@ -50,6 +50,14 @@ export type DataTableColumn = {
    */
   key?: boolean
   /**
+   * A decoration before the text of the header, such as the `BarChart.Swatch` that is the key
+   * of the bars of the column. It must be hidden from a screen reader (`aria-hidden`), so the
+   * `name` says what it means. It stands in front of the icon, the abbreviation or the words.
+   * A table with a marker keeps its first column whole, so where it does not fit it scrolls in
+   * its own block, and the key does not break into letters.
+   */
+  marker?: ReactNode
+  /**
    * Puts this column behind the button of `MoreColumns` where the table is narrow, such as the
    * wins, draws and losses on a phone. Where the table has room, and without JavaScript, the
    * column is always there. It needs a `MoreColumns` round the table, which also holds the

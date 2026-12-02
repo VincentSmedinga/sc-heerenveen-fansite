@@ -4,6 +4,7 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { formatNumber } from '../../number'
+import { BarChart } from '../bar-chart/BarChart'
 import { Bar, BarPlace } from '../bar/Bar'
 import { Card } from '../card/Card'
 import { Heading } from '../heading/Heading'
@@ -83,6 +84,7 @@ const meta = preview.meta({
           'Tussen twee cijferkolommen staat overal evenveel ruimte. Past een tabel niet, dan verbergt hij een kolom achter "Toon meer" (`DataTable.More`) en wordt hij niet krapper. Past de volle tabel dan nog niet, bijvoorbeeld na die knop, zonder JavaScript of met grote tekst, dan schuift hij opzij in zijn eigen vlak, ook met het toetsenbord. De pagina schuift niet. Staan alle kolommen er, dan breekt een naam in de eerste kolom alleen tussen woorden of bij een streepje, tenzij een woord breder is dan het vlak.',
           'Een seizoen, zoals 2025/26, breekt nergens af: de tabel houdt het zelf heel in een tekst van een rijkop of cel.',
           'Past een tabel met veel kolommen niet met hele woorden, geef een kolom dan uit `tableColumns`: de kop toont het pictogram, een schermlezer hoort het hele woord, en de pagina zet een legenda onder de tabel (`tableLegend`) met het pictogram en het woord. Een kolom die niet in `tableColumns` staat, kan een `abbreviation` hebben.',
+          'Hoort een kolom bij de staafjes van een grafiek ernaast, geef haar kop dan een `marker`: het vierkantje van `BarChart.Swatch` dat voor de woorden staat, zoals in de legenda. Het is een versiering, dus de kop blijft de woorden zeggen.',
           'Elke tabel sorteert op zijn kolommen: de bezoeker zoekt een uiterste, zoals de meeste toeschouwers. Een klik sorteert, een tweede klik keert om en een derde zet de tabel terug in de volgorde van de pagina. Sorteren werkt met JavaScript; zonder blijft de tabel in de volgorde van `rows`.',
           'Een tabel gaat er alleen met een reden uit, met `sortable={false}`: een ranglijst, een lijst in twee tabellen, een tabel met een totaalrij of een gaprij, of een korte reeks in een eigen volgorde. Een tabel met een rangorde (`position`), een totaalrij of een gaprij, of in een `DataTable.Group`, geeft een fout als hij niet `sortable={false}` zegt. Een kolom die geen volgorde heeft, zoals een kolom met alleen een koppeling, gaat er uit met `sortable: false`.',
           'Tekst sorteert met de Nederlandse regels en een lege cel staat achteraan. Geef een cel met een datum of een stand een `sortValue`, en een rij met een voorvoegsel een `sortHeader`, zodat "van Basten" onder de B staat.',
@@ -205,6 +207,33 @@ const renderAbbreviations = () => (
 export const Abbreviations = meta.story({
   name: 'Kolommen met een pictogram',
   render: renderAbbreviations,
+})
+
+export const ColumnsWithSwatch = meta.story({
+  name: 'Kolommen met het vierkantje van een grafiek',
+  render: () => (
+    <div style={{ maxInlineSize: '20rem' }}>
+      <Card aria-labelledby="vierkantje-kop">
+        <Heading id="vierkantje-kop" level={2}>
+          Doelpunten in een wedstrijd
+        </Heading>
+        <DataTable
+          caption="Aantal wedstrijden met 0, 1 of 2 doelpunten gemaakt en gekregen"
+          columns={[
+            'Doelpunten',
+            { marker: <BarChart.Swatch tone="plain" />, name: 'Gemaakt' },
+            { marker: <BarChart.Swatch tone="negative" />, name: 'Gekregen' },
+          ]}
+          rows={[
+            { cells: [7, 9], header: '0' },
+            { cells: [10, 12], header: '1' },
+            { cells: [9, 8], header: '2' },
+          ]}
+          sortable={false}
+        />
+      </Card>
+    </div>
+  ),
 })
 
 const shortResults: DataTableRow[] = [

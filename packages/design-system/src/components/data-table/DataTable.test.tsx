@@ -178,6 +178,34 @@ describe('DataTable', () => {
     expect(screen.getByRole('table').parentElement?.className).toBe('hf-data-table-fold hf-table-scroll')
   })
 
+  it('puts a marker before the header of a column, and the name stays what a screen reader hears', () => {
+    render(
+      <DataTable
+        caption="Doelpunten"
+        columns={[
+          'Doelpunten',
+          { marker: <span aria-hidden="true" data-testid="swatch" />, name: 'Gemaakt' },
+          'Gekregen',
+        ]}
+        rows={[{ cells: [3, 5], header: '0' }]}
+        sortable={false}
+      />,
+    )
+
+    const header = screen.getByRole('columnheader', { name: 'Gemaakt' })
+
+    expect(header.firstElementChild?.getAttribute('data-testid')).toBe('swatch')
+    expect(header.textContent).toBe('Gemaakt')
+    expect(screen.getByRole('columnheader', { name: 'Gekregen' }).querySelector('[data-testid]')).toBeNull()
+    expect(screen.getByRole('table').className).toContain('hf-data-table-keyed')
+  })
+
+  it('has no marker class on a table without a marker in a header', () => {
+    render(<DataTable {...props} />)
+
+    expect(screen.getByRole('table').className).not.toContain('hf-data-table-keyed')
+  })
+
   it('shows the text of a column and gives a screen reader its name, with no abbreviation', () => {
     render(
       <DataTable

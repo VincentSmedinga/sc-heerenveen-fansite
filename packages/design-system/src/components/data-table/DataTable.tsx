@@ -232,6 +232,8 @@ const DataTableWithoutLegend = ({
   const keyColumn = keyColumnOf(all)
 
   const sortableColumns = sortable ? sortableColumnsOf(all, numberRows) : []
+  // The headers key a chart: the table keeps them whole and scrolls where it must.
+  const keyed = all.some((column) => column.marker !== undefined)
 
   if (sortableColumns.includes(true)) {
     return (
@@ -239,7 +241,7 @@ const DataTableWithoutLegend = ({
         {...props}
         appearance="numbers"
         caption={caption}
-        className={className}
+        className={classNames(keyed && 'hf-data-table-keyed', className)}
         columns={all}
         label={label}
         rows={numberRows}
@@ -250,7 +252,7 @@ const DataTableWithoutLegend = ({
 
   return (
     <TableContainer label={label}>
-      <table {...props} className={classNames('hf-data-table', className)}>
+      <table {...props} className={classNames('hf-data-table', keyed && 'hf-data-table-keyed', className)}>
         <caption className="hf-visually-hidden">{caption}</caption>
         <thead>
           <tr>

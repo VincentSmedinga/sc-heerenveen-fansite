@@ -49,12 +49,13 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/doelpunten', () => {
-  it('shows the current season, with the four cards and the season chosen', async () => {
+  it('shows the current season, with the five cards and the season chosen', async () => {
     const html = await render()
 
     expect(getMatchData).toHaveBeenCalledExactlyOnceWith('2026/27')
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'doelpunten-per-kwartier',
+      'doelpunten-in-een-wedstrijd',
       'de-nul-gehouden',
       'strafschoppen',
       'scorers-link-heading',
@@ -73,6 +74,7 @@ describe('the page /wedstrijden/doelpunten', () => {
     expect(html).toContain('aria-label="Seizoen kiezen"')
     expect(html).toContain('Van 2026/27 is nog geen wedstrijd gespeeld.')
     expect(html).not.toContain('<h2')
+    expect(html).not.toContain('doelpunten-in-een-wedstrijd')
     expect(html).not.toContain('Kerngetallen')
     expect(html).toContain('href="/wedstrijden/doelpunten/2025-26?competitie=beker"')
     expect(html).toContain('href="/wedstrijden/doelpunten/alle?competitie=beker"')

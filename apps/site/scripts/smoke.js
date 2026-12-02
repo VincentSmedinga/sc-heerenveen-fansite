@@ -1317,7 +1317,13 @@ await withEmptyDatabase((database) =>
     // and their own link in the bar of Wedstrijden as the current one.
     for (const { cards, figures, theme, title } of [
       {
-        cards: ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen', 'scorers-link-heading'],
+        cards: [
+          'doelpunten-per-kwartier',
+          'doelpunten-in-een-wedstrijd',
+          'de-nul-gehouden',
+          'strafschoppen',
+          'scorers-link-heading',
+        ],
         figures: ['doelpunten', 'doelpunten per wedstrijd', 'keer de nul gehouden'],
         theme: 'doelpunten',
         title: 'Doelpunten',
@@ -1371,6 +1377,13 @@ await withEmptyDatabase((database) =>
     assert.match(goalsHtml, /<div class="hf-donut-chart-with-tables"><div class="hf-donut-chart-group/)
     assert.match(goalsHtml, /<div class="hf-donut-chart-table hf-flow"><div class="hf-table-container hf-table-scroll"/)
     assert.match(goalsHtml, /We hebben geen informatie over gemiste strafschoppen\./)
+    // Doelpunten in een wedstrijd (#1823): the chart with two bars on each of five places, and
+    // its table with the same two squares in the headers as the legend.
+    const inAMatch = /id="doelpunten-in-een-wedstrijd".*?<\/section>/s.exec(goalsHtml)?.[0] ?? ''
+    assert.equal(inAMatch.match(/hf-bar-chart-slot-pair/g)?.length, 5)
+    assert.match(inAMatch, /<div class="hf-bar-chart-with-table">/)
+    assert.match(inAMatch, /hielden we de nul\.|We hielden niet één keer de nul\./)
+    assert.equal(inAMatch.match(/<th[^>]*scope="col"[^>]*><span[^>]*hf-bar-chart-swatch/g)?.length, 2)
     // The made-up cup match has a goal without a minute, so the whole match is left out of the
     // quarters and the card says so.
     const quarters = /id="doelpunten-per-kwartier".*?<\/section>/s.exec(goalsHtml)?.[0] ?? ''

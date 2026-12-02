@@ -162,9 +162,9 @@ describe('the cards of the theme pages of a season', () => {
     })
   })
 
-  it('has no order or style attribute but the width of a key figure, the length of a bar and the place of a label or a bar of a chart, so the order on a phone is the order in the source', async () => {
+  it('has no order or style attribute but the width of a key figure, the length of a bar and the place of a label or a bar of a chart, the height of a chart and the gap between the keys of its legend, so the order on a phone is the order in the source', async () => {
     expect(await render()).not.toMatch(
-      / style="(?!grid-area:[a-z-]+"|--hf-page-areas-narrow:[^"]*"|--hf-key-figure-width:[\d.]+"|--hf-bar-share:[\d.]+""|--hf-donut-scale:[\d.]+"|--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"|--hf-donut-cos:|--hf-data-table-group-row:\d+"|--hf-bar-chart-(?:slots|at|share|across):[\d.]+(?:;--hf-bar-chart-at:[\d.]+)?")|order:/,
+      / style="(?!grid-area:[a-z-]+"|--hf-page-areas-narrow:[^"]*"|--hf-key-figure-width:[\d.]+"|--hf-bar-share:[\d.]+""|--hf-donut-scale:[\d.]+"|--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"|--hf-donut-cos:|--hf-data-table-group-row:\d+"|--hf-bar-chart-(?:slots|at|share|across):[\d.]+(?:;--hf-bar-chart-at:[\d.]+)?"|--hf-bar-chart-height:[\d.]+rem;--hf-bar-chart-slots:\d+"|margin-inline-start:1rem")|order:/,
     )
   })
 
@@ -176,7 +176,7 @@ describe('the cards of the theme pages of a season', () => {
     }
   })
 
-  it('lets the visitor make an image of each of the ten cards', async () => {
+  it('lets the visitor make an image of each of the eleven cards', async () => {
     const html = await render()
     const shareable = [...html.matchAll(/<section class="[^"]*hf-card-shareable[^"]*" aria-labelledby="([^"]+)"/g)].map(
       ([, id]) => id,
@@ -191,10 +191,11 @@ describe('the cards of the theme pages of a season', () => {
       'thuis-en-uit',
       'records',
       'doelpunten-per-kwartier',
+      'doelpunten-in-een-wedstrijd',
       'de-nul-gehouden',
       'toeschouwers',
     ])
-    expect(html.match(/data-hf-card-share/g)).toHaveLength(10)
+    expect(html.match(/data-hf-card-share/g)).toHaveLength(11)
   })
 
   it('has no button for an image on a card that has no facts yet', async () => {
