@@ -201,6 +201,22 @@
   }
 
   /*
+   * A hatched bar is a bar of a number that is less certain: slanting stripes in the colour of
+   * the bar, the face of the card between them, and a whole edge round it. It has the height
+   * and the colour of a plain bar, so the stripes reach the same 3:1 on the card. The stripes
+   * are 2px with 2px between them, so a bar of 6px still shows some of them, and the edge keeps
+   * its shape. The colour is a part of the colour of the tone, as that of a plain bar.
+   */
+  .hf-bar-chart-bar-hatched {
+    --hf-bar-chart-hatch: color-mix(in srgb, var(--hf-chart-colour) var(--hf-chart-strength), transparent);
+
+    background-color: transparent;
+    background-image: repeating-linear-gradient(45deg, var(--hf-bar-chart-hatch) 0 2px, transparent 2px 4px);
+    border: 1px solid var(--hf-bar-chart-hatch);
+    box-sizing: border-box;
+  }
+
+  /*
    * The text above a bar, such as its number: centred over the bar, sitting on its top. A chart
    * with such texts has a line of room above the plot, so the text of the tallest bar stays in
    * the chart.
@@ -620,6 +636,12 @@
     .hf-bar-chart-bar,
     .hf-bar-chart-swatch {
       background-color: CanvasText;
+    }
+
+    .hf-bar-chart-bar-hatched {
+      --hf-bar-chart-hatch: CanvasText;
+
+      background-color: transparent;
     }
 
     .hf-bar-chart-plot {

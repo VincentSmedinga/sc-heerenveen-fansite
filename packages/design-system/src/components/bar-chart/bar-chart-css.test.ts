@@ -30,6 +30,29 @@ describe('bar-chart.css', () => {
     expect(declarationsOf('.hf-bar-chart-stub')).toMatch(/block-size: 0\.25rem/u)
   })
 
+  it('hatches a bar with stripes of the colour of the bar and the face of the card between them, in a whole edge', () => {
+    const hatched = declarationsOf('.hf-bar-chart-bar-hatched')
+
+    // The same colour as a plain bar, so the stripes reach the same 3:1 on the card.
+    expect(hatched).toMatch(
+      /--hf-bar-chart-hatch: color-mix\(in srgb, var\(--hf-chart-colour\) var\(--hf-chart-strength\), transparent\)/u,
+    )
+    expect(hatched).toMatch(/background-color: transparent/u)
+    expect(hatched).toMatch(
+      /background-image: repeating-linear-gradient\(\s*45deg,\s*var\(--hf-bar-chart-hatch\) 0 2px,\s*transparent 2px 4px\s*\)/u,
+    )
+    expect(hatched).toMatch(/border: 1px solid var\(--hf-bar-chart-hatch\)/u)
+    // It keeps the height of a plain bar: the edge is inside it, and the height is not set.
+    expect(hatched).toMatch(/box-sizing: border-box/u)
+    expect(hatched).not.toMatch(/block-size|inline-size|height|width/u)
+  })
+
+  it('shows the stripes and the edge of a hatched bar in a system colour in forced colours', () => {
+    expect(css).toMatch(
+      /@media \(forced-colors: active\)[\s\S]*\.hf-bar-chart-bar-hatched \{\s*--hf-bar-chart-hatch: CanvasText;\s*background-color: transparent/u,
+    )
+  })
+
   it('gives every place its room as padding and not as a gap, so the middle of place i is (i + 0.5) / places', () => {
     expect(declarationsOf('.hf-bar-chart-bars')).toMatch(
       /grid-template-columns: repeat\(var\(--hf-bar-chart-slots\), minmax\(0, 1fr\)\)/u,
