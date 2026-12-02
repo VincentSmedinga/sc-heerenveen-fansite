@@ -167,7 +167,7 @@ export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promi
         cards: (
           <>
             {scorers.total > 0 ? (
-              <AllTimeScorersCard asScorers competition={competition} matches={matches} scorers={scorers} />
+              <AllTimeScorersCard competition={competition} matches={matches} scorers={scorers} />
             ) : (
               <Text>We hebben nog geen doelpuntenmakers. Kijk straks nog eens.</Text>
             )}

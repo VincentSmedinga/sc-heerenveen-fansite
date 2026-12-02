@@ -99,7 +99,6 @@ export async function PlayerHistoryPage() {
         matches={matches}
         path={playerGoalsPath}
         seasons={clubTopScorers}
-        withoutSwitch
       />
     ),
     squadSeasons.length > 0 && <SquadSeasonsCard key="meeste-seizoenen-in-de-selectie" rows={squadSeasons} />,

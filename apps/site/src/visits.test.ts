@@ -311,11 +311,6 @@ describe('visitOf', () => {
     expect(visitOf(request('/spelers/2025-26'))).toMatchObject({ path: '/spelers' })
   })
 
-  it('counts the figures of the players, and the page of a season of them, as a visit to /spelers/cijfers', () => {
-    expect(visitOf(request('/spelers/cijfers'))).toMatchObject({ path: '/spelers/cijfers' })
-    expect(visitOf(request('/spelers/cijfers/2025-26'))).toMatchObject({ path: '/spelers/cijfers' })
-  })
-
   it('counts the page of a season of Doelpunten of Spelers as a visit to /spelers/doelpunten', () => {
     expect(visitOf(request('/spelers/doelpunten'))).toMatchObject({ path: '/spelers/doelpunten' })
     expect(visitOf(request('/spelers/doelpunten/2025-26'))).toMatchObject({ path: '/spelers/doelpunten' })
@@ -344,10 +339,11 @@ describe('visitOf', () => {
     '/spelers/kies',
     '/spelers/2025-26/extra',
     '/spelers/x',
-    '/spelers/cijfers/2025-27',
-    '/spelers/cijfers/kies',
-    '/spelers/cijfers/2025-26/extra',
-    '/spelers/cijfers/x',
+    '/spelers/doelpunten/2025-27',
+    '/spelers/doelpunten/kies',
+    '/spelers/doelpunten/2025-26/extra',
+    '/spelers/speeltijd/kies',
+    '/spelers/historie/2025-26',
   ])('does not count %s, which is not the page of a season', (path) => {
     expect(visitOf(request(path))).toBeUndefined()
   })
@@ -430,7 +426,6 @@ describe('visitOf', () => {
       '/wedstrijden/doelpunten/[seizoen]',
       '/wedstrijden/rondom/[seizoen]',
       '/spelers/[seizoen]',
-      '/spelers/cijfers/[seizoen]',
       '/spelers/doelpunten/[seizoen]',
       '/spelers/speeltijd/[seizoen]',
       '/tegenstanders/[club]',

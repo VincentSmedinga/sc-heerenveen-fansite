@@ -18,10 +18,10 @@ import { dayText, listText } from './player-career'
 import { type NameParts, personNameParts, personSortName } from './player-name'
 
 /**
- * The figures of the players over every season, for the page Spelers · Cijfers with the choice
- * "Alle seizoenen". The matches have the season, the day and the opponent, which the hattricks
- * need, and the goals. Nothing here lists matches, minutes, assists or cards per player: we
- * have line-ups for part of the seasons only (see `lineupSentence`).
+ * The figures of the players over every season, for the theme pages Doelpunten (all seasons)
+ * and Historie of Spelers. The matches have the season, the day and the opponent, which the
+ * hattricks need, and the goals. Nothing here lists matches, minutes, assists or cards per
+ * player: we have line-ups for part of the seasons only (see `lineupLine`).
  */
 
 /** A match of any season with its goals, as `getAllTimeMatches` gives it. */
@@ -295,20 +295,6 @@ export function lineupLine(seasons: readonly string[], current: string): string 
   }
 
   return `Opstellingen kennen we ${listText(words)}. Van sommige seizoenen kennen we maar een deel van de wedstrijden.`
-}
-
-/**
- * The sentence that says why this page has no list of matches, minutes and assists of all
- * time: the seasons whose line-ups we have, from the data.
- */
-export function lineupSentence(seasons: readonly string[], current: string): string {
-  const words = lineupStretches(seasons, current)
-
-  if (words.length === 0) {
-    return 'Wedstrijden, minuten en assists per speler hebben we nog van geen enkel seizoen. Daarom heeft deze pagina er geen lijst aller tijden van.'
-  }
-
-  return `Wedstrijden, minuten en assists per speler kennen we alleen ${listText(words)}. Daarom heeft deze pagina er geen lijst aller tijden van.`
 }
 
 /**

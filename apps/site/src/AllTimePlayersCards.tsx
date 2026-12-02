@@ -34,13 +34,12 @@ import {
   type SquadSeasons,
   type YearsPlace,
 } from './all-time-players'
-import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
+import { type CompetitionChoice, competitionWords } from './competition'
 import { DataLine, missingData } from './DataLine'
 import { formatTableDay } from './match-format'
 import { scorersCoverage } from './matches'
 import { imageCredit } from './MatchViews'
 import { textSortName } from './player-name'
-import { playerFiguresPath } from './season-page'
 import { seasonAddress } from './seasons'
 
 // The cards of the page Spelers · Cijfers with the choice "Alle seizoenen" (#1219). They count
@@ -57,22 +56,17 @@ const wordsOf = (competition: CompetitionChoice, matches: readonly AllTimeMatch[
 const playersIn = (places: readonly YearsPlace[]) => places.reduce((sum, place) => sum + place.players.length, 0)
 
 /**
- * The card Topscorers sinds <season>: the first ten places of the goal scorers of all seasons,
- * as the card of a season counts them, with the years each was with the club. A button under
- * the table shows the places 11 to 25 in that table, and a line says for how many matches
- * we don't know the scorers. The card is white and stands in the main column.
- *
- * On the theme page Doelpunten of Spelers (`asScorers`) it is the card Doelpuntenmakers, the
- * same card a season has, with the anchor `doelpuntenmakers`, and the line above the table
- * names the first season.
+ * The card Doelpuntenmakers of all seasons, on the theme page Doelpunten of Spelers: the first
+ * ten places of the goal scorers of all seasons, as the card of a season counts them, with the
+ * years each was with the club. A button under the table shows the places 11 to 25 in that
+ * table, and a line says for how many matches we don't know the scorers. The card is white and
+ * stands in the main column, and the line above the table names the first season.
  */
 export function AllTimeScorersCard({
-  asScorers = false,
   competition,
   matches,
   scorers,
 }: {
-  asScorers?: boolean
   competition: CompetitionChoice
   matches: readonly AllTimeMatch[]
   scorers: ReturnType<typeof allTimeScorersOf>
@@ -82,13 +76,12 @@ export function AllTimeScorersCard({
   const caption = (part: string) =>
     `${part} van sc Heerenveen sinds ${since ?? ''}, in ${wordsOf(competition, matches)}, met de jaren bij de club`
   const cut = playersIn(top) < total
-  const id = asScorers ? 'doelpuntenmakers' : 'topscorers-sinds-1990-91'
-  const sinceText = asScorers ? ` sinds ${since ?? ''}` : ''
+  const sinceText = ` sinds ${since ?? ''}`
 
   return (
-    <Card aria-labelledby={id} shareable={imageCredit(true, undefined, [...matches])}>
-      <Heading anchor id={id} level={2}>
-        {asScorers ? 'Doelpuntenmakers' : `Topscorers sinds ${since ?? ''}`}
+    <Card aria-labelledby="doelpuntenmakers" shareable={imageCredit(true, undefined, [...matches])}>
+      <Heading anchor id="doelpuntenmakers" level={2}>
+        Doelpuntenmakers
       </Heading>
       <Text>
         {cut
@@ -118,29 +111,24 @@ const unknownScorers = 'Van een deel van de wedstrijden van dit seizoen kennen w
  * season (a link to its figures), the player or players who shared the first place and their
  * goals. The last five seasons show and a button shows the rest in the same table, which
  * sorts every season. The goals of a season whose scorers we don't all know have a footnote
- * that says so (see `DataTable`). The card is white and stands in the main column, under
- * Topscorers sinds 1990/91.
- *
- * On the theme page Historie of Spelers (`withoutSwitch`) the page has no switch, so the card
- * counts every competition and says so in its line of data under the table, and a row links to
- * Doelpunten of its season (`path`, without a choice of competition).
+ * that says so (see `DataTable`). The card is for the theme page Historie of Spelers, which has
+ * no switch, so the card counts every competition and says so in its line of data under the
+ * table, and a row links to Doelpunten of its season (`path`, without a choice of competition).
  */
 export function ClubTopScorersCard({
   competition,
   current,
   matches,
-  path = playerFiguresPath,
+  path,
   seasons,
-  withoutSwitch = false,
 }: {
   competition: CompetitionChoice
   /** The current season, whose figures have the address of the page itself. */
   current: string
   matches: readonly AllTimeMatch[]
   /** The theme page that a row links to, with its season. */
-  path?: string
+  path: string
   seasons: readonly ClubTopScorerSeason[]
-  withoutSwitch?: boolean
 }) {
   return (
     <Card aria-labelledby="clubtopscorer-per-seizoen" shareable={imageCredit(true, undefined, [...matches])}>
@@ -173,11 +161,11 @@ export function ClubTopScorersCard({
               { content: goals, footnote: incomplete ? unknownScorers : undefined, sortValue: goals },
             ],
             header: season,
-            href: `${seasonAddress(path, season, current)}${withoutSwitch ? '' : competitionQuery(competition)}`,
+            href: seasonAddress(path, season, current),
           }))}
         />
       </ShowAll>
-      {withoutSwitch && <DataLine limits={['in alle wedstrijden']} />}
+      <DataLine limits={['in alle wedstrijden']} />
     </Card>
   )
 }

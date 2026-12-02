@@ -123,7 +123,7 @@ describe('the page /spelers', () => {
     const html = await render()
     const sidebar = html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))
 
-    expect(sidebar).toContain('<a href="/spelers/cijfers#doelpuntenmakers">Alle doelpuntenmakers</a>')
+    expect(sidebar).toContain('<a href="/spelers/doelpunten#doelpuntenmakers">Alle doelpuntenmakers</a>')
     expect(sidebar).toContain(
       '<a href="/wedstrijden/doelpunten#de-nul-gehouden">Alle wedstrijden waarin we de nul hielden</a>',
     )
@@ -139,8 +139,8 @@ describe('the page /spelers', () => {
     const ids = [...html.matchAll(/aria-labelledby="(kort-[a-z-]+)"/g)].map((match) => match[1])
 
     expect(ids).toEqual(['kort-topscorers', 'kort-assists', 'kort-minuten', 'kort-de-nul-gehouden'])
-    expect(html).toContain('<a href="/spelers/cijfers#assists">Alle assists</a>')
-    expect(html).toContain('<a href="/spelers/cijfers#minuten">Alle minuten</a>')
+    expect(html).toContain('<a href="/spelers/speeltijd#assists">Alle assists</a>')
+    expect(html).toContain('<a href="/spelers/speeltijd#minuten">Alle minuten</a>')
     expect(getSeasonReportFigures).toHaveBeenCalledWith('2026/27', 'all')
   })
 
@@ -213,7 +213,7 @@ describe('the page /spelers', () => {
     expect(await render()).not.toMatch(/\b(?:19|20)\d{2}-\d{2}-\d{2}\b/)
   })
 
-  it('has none of the cards with figures: they are on /spelers/cijfers', async () => {
+  it('has none of the cards with figures: they are on the theme pages', async () => {
     const html = await render()
 
     for (const id of [
@@ -249,11 +249,15 @@ describe('the page /spelers', () => {
     expect(withoutFlags(html)).not.toMatch(/<(?:img|script|iframe|link)\b/u)
   })
 
-  it('keeps the season of the page in the link to the figures', async () => {
+  it('keeps the season of the page in the links to Doelpunten and Speeltijd', async () => {
     vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26'])
+    vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
     const html = withoutIcons(renderToStaticMarkup(await PlayersPageOf({ season: '2025/26' })))
 
-    expect(html).toContain('href="/spelers/cijfers/2025-26#doelpuntenmakers"')
+    expect(html).toContain('href="/spelers/doelpunten/2025-26#doelpuntenmakers"')
+    expect(html).toContain('href="/spelers/speeltijd/2025-26#assists"')
+    expect(html).toContain('href="/spelers/speeltijd/2025-26#minuten"')
+    expect(html).not.toMatch(/\/cijfers/)
   })
 
   it('shows the error page in the HTML, and logs the reason, when the database can not be read', async () => {

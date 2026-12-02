@@ -187,10 +187,6 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
     expect(missing).toEqual([])
   })
 
-  it('has no bar for Spelers, which has no sub-pages', () => {
-    expect(existsSync(new URL('../spelers', import.meta.url))).toBe(false)
-  })
-
   it('marks Tegenstanders on its list and on the page of a club, and keeps the choice', async () => {
     const list = await draw(OpponentsSubnav(search({ competitie: 'eredivisie' })))
     const club = await draw(ClubSubnav(search({ competitie: 'eredivisie' })))

@@ -58,13 +58,6 @@ export const cupEuropePath = '/wedstrijden/beker-en-europa'
 export const playersPath = '/spelers'
 
 /**
- * The base address of the figures of the players, which is the address of its current season.
- * `cijfers` is a reserved address below `/spelers` (see `reservedPlayerSlugs`), so no player
- * has it as a name.
- */
-export const playerFiguresPath = `${playersPath}/cijfers`
-
-/**
  * The base address of the theme page Doelpunten of Spelers, which is the address of its current
  * season. Another season and all seasons have an address below it, as on the theme pages of
  * Wedstrijden. `doelpunten` is a reserved address below `/spelers` (see `reservedPlayerSlugs`).
@@ -84,6 +77,12 @@ export const playerPlayingTimePath = `${playersPath}/speeltijd`
  * below `/spelers`.
  */
 export const playerHistoryPath = `${playersPath}/historie`
+
+/** The address of the overview of all players, by name. The page by country is below it. */
+export const playersOverviewPath = `${playersPath}/overzicht`
+
+/** The address of the search for a player. */
+export const playersSearchPath = `${playersPath}/zoeken`
 
 /**
  * The matches, the table and the Wikipedia pages of a season, and the seasons to choose from,

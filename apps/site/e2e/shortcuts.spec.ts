@@ -1,20 +1,16 @@
 import { expect, test } from '@playwright/test'
 
 import { checkPage } from './check-page'
-import { earlierSeasonSlug } from './earlier-season'
 import { hydrated } from './hydrated'
 
 // The pages in pages.spec.ts are checked in a window of 1280 pixels wide, where the bar under
 // the header is gone (display: none). axe and the contrast of the bar need a window in which it
-// shows, and the check of a window of 320 pixels needs the bar in its wrapped form. Both pages
-// have the bar, with the links to their own cards: Wedstrijden six (the made-up season has a
-// result in three competitions and a head coach in the table) and the figures of the players
-// ten (the made-up season has a match report). The checks of how it behaves while scrolling
-// are on /spelers/cijfers below, the page with the most links.
-const withBar = [
-  { links: 6, path: '/wedstrijden' },
-  { links: 10, path: '/spelers/cijfers' },
-] as const
+// shows, and the check of a window of 320 pixels needs the bar in its wrapped form. The page
+// has the bar with the links to its own cards: six (the made-up season has a result in three
+// competitions and a head coach in the table). The theme pages have no such bar, so the checks
+// of how it behaves while scrolling are on /wedstrijden below, the page of the programme, the
+// results and the table.
+const withBar = [{ links: 6, path: '/wedstrijden' }] as const
 
 for (const { links, path } of withBar) {
   test.describe(`the bar under the header of ${path}`, () => {
@@ -71,7 +67,7 @@ for (const { links, path } of withBar) {
   })
 }
 
-test.describe('how the bar under the header of /spelers/cijfers behaves', () => {
+test.describe('how the bar under the header of /wedstrijden behaves', () => {
   test('is not on the other pages', async ({ page }) => {
     await page.setViewportSize({ height: 800, width: 390 })
 
@@ -84,31 +80,28 @@ test.describe('how the bar under the header of /spelers/cijfers behaves', () => 
 
   test('is left when the visitor goes on to another page, and comes back with the page', async ({ page }) => {
     await page.setViewportSize({ height: 800, width: 390 })
-    await page.goto('/spelers/cijfers')
+    await page.goto('/wedstrijden')
     const menu = page.getByRole('navigation', { name: 'Hoofdmenu' })
     const bar = page.getByRole('navigation', { name: 'Op deze pagina:' })
 
-    await expect(bar.getByRole('link')).toHaveCount(10)
+    await expect(bar.getByRole('link')).toHaveCount(6)
     await menu.getByRole('link', { name: 'Nieuws' }).click()
     await expect(page).toHaveURL(/\/nieuws$/)
     await expect(page.locator('.hf-page-shortcuts')).toHaveCount(0)
 
-    // The figures of the players are in the bar under Spelers.
+    // Spelers has no bar "Op deze pagina:" on its page of the squad.
     await menu.getByRole('link', { name: 'Spelers' }).click()
-    await menu.getByRole('link', { name: 'Cijfers' }).click()
-    await expect(page).toHaveURL(/\/spelers\/cijfers$/)
-    await expect(bar.getByRole('link')).toHaveCount(10)
+    await expect(page).toHaveURL(/\/spelers$/)
+    await expect(page.locator('.hf-page-shortcuts')).toHaveCount(0)
 
-    // The other page with a bar has its own links, not those of the page before.
     await menu.getByRole('link', { name: 'Wedstrijden' }).click()
     await expect(page).toHaveURL(/\/wedstrijden$/)
+    await expect(bar.getByRole('link')).toHaveCount(6)
     await expect(bar.getByRole('link', { name: 'Eredivisie' })).toBeVisible()
-    await expect(bar.getByRole('link', { name: 'Alle spelers' })).toHaveCount(0)
 
-    await menu.getByRole('link', { name: 'Spelers' }).click()
-    await menu.getByRole('link', { name: 'Cijfers' }).click()
-    await expect(page).toHaveURL(/\/spelers\/cijfers$/)
-    await expect(bar.getByRole('link', { name: 'Alle spelers' })).toBeVisible()
+    // The other page with a bar has its own links, not those of the page before.
+    await page.goto('/tegenstanders/voorbeeld-united')
+    await expect(bar.locator('a[href="#stadion"]')).toBeVisible()
     await expect(bar.getByRole('link', { name: 'Eredivisie' })).toHaveCount(0)
   })
 
@@ -116,22 +109,20 @@ test.describe('how the bar under the header of /spelers/cijfers behaves', () => 
     page,
   }) => {
     await page.setViewportSize({ height: 800, width: 390 })
-    await page.goto('/spelers/cijfers')
+    await page.goto('/wedstrijden')
     const bar = page.getByRole('navigation', { name: 'Op deze pagina:' })
 
     await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: 1500 }))
     expect((await bar.boundingBox())?.y).toBe(0)
 
-    await bar.getByRole('link', { name: 'Alle spelers' }).click()
-    await expect(page).toHaveURL(/#alle-spelers$/)
-    await expect
-      .poll(async () => (await page.locator('#alle-spelers').boundingBox())?.y ?? 0)
-      .toBeGreaterThanOrEqual(47)
+    await bar.getByRole('link', { name: 'Stand' }).click()
+    await expect(page).toHaveURL(/#stand$/)
+    await expect.poll(async () => (await page.locator('#stand').boundingBox())?.y ?? 0).toBeGreaterThanOrEqual(47)
   })
 
   test('does not stick when it wraps at 320 pixels, where it would take too much of the window', async ({ page }) => {
     await page.setViewportSize({ height: 800, width: 320 })
-    await page.goto('/spelers/cijfers')
+    await page.goto('/wedstrijden')
 
     await expect(page.locator('.hf-page-shortcuts')).toHaveCSS('position', 'static')
   })
@@ -142,7 +133,9 @@ test.describe('how the bar under the header of /spelers/cijfers behaves', () => 
     }) => {
       await page.emulateMedia({ colorScheme })
       await page.setViewportSize({ height: 800, width: 390 })
-      await page.goto('/spelers/cijfers')
+      // The page of a club: six links that all fit between the two fades, which the link
+      // "Play-offs Conference League" of /wedstrijden does not.
+      await page.goto('/tegenstanders/voorbeeld-united')
       const links = page.getByRole('navigation', { name: 'Op deze pagina:' }).getByRole('link')
 
       // Where the focused link stands against the row, and how wide the two fades are now.
@@ -186,45 +179,37 @@ test.describe('how the bar under the header of /spelers/cijfers behaves', () => 
 
       await links.first().focus()
       await walk('Tab', [
-        'Alle spelers',
-        'Linies',
-        'Assists',
-        'Minuten',
-        'Invallers',
-        'Negentig minuten',
-        'Starters',
-        'Finishers',
-        'Bijzondere doelpunten',
+        'Onze uitslagen',
+        'Resultaten sinds 1992',
+        'Uitslagen geteld',
+        'Plek in de competitie',
+        'Stadion',
       ])
       await walk('Shift+Tab', [
-        'Finishers',
-        'Starters',
-        'Negentig minuten',
-        'Invallers',
-        'Minuten',
-        'Assists',
-        'Linies',
-        'Alle spelers',
-        'Doelpuntenmakers',
+        'Plek in de competitie',
+        'Uitslagen geteld',
+        'Resultaten sinds 1992',
+        'Onze uitslagen',
+        'Wedstrijden',
       ])
     })
   }
 
   test('brings the keyboard on to the card that a link points to', async ({ page }) => {
     await page.setViewportSize({ height: 800, width: 390 })
-    await page.goto('/spelers/cijfers')
-    await page.getByRole('navigation', { name: 'Op deze pagina:' }).getByRole('link', { name: 'Alle spelers' }).click()
-    await expect(page).toHaveURL(/#alle-spelers$/)
+    await page.goto('/wedstrijden')
+    await page.getByRole('navigation', { name: 'Op deze pagina:' }).getByRole('link', { name: 'Stand' }).click()
+    await expect(page).toHaveURL(/#stand$/)
     await page.keyboard.press('Tab')
 
-    await expect(page.locator('#alle-spelers .hf-heading-link')).toBeFocused()
+    await expect(page.locator('#stand .hf-heading-link')).toBeFocused()
   })
 
   test('has no current link at the top of the page, and the link to the card that came past last when scrolling', async ({
     page,
   }) => {
     await page.setViewportSize({ height: 800, width: 390 })
-    await page.goto('/spelers/cijfers')
+    await page.goto('/wedstrijden')
     const bar = page.getByRole('navigation', { name: 'Op deze pagina:' })
     const current = bar.locator('[aria-current]')
 
@@ -233,26 +218,25 @@ test.describe('how the bar under the header of /spelers/cijfers behaves', () => 
     await expect(current).toHaveCount(0)
 
     // As a click on its link brings the heading to the top, under the bar.
-    await page.evaluate(() =>
-      document.getElementById('alle-spelers')?.scrollIntoView({ behavior: 'instant', block: 'start' }),
-    )
+    await page.evaluate(() => document.getElementById('stand')?.scrollIntoView({ behavior: 'instant', block: 'start' }))
 
     await expect(current).toHaveCount(1)
-    await expect(current).toHaveText('Alle spelers')
+    await expect(current).toHaveText('Stand')
     await expect(current).toHaveAttribute('aria-current', 'location')
   })
 
   test('puts the current link first in the row, and scrolls the row and not the page', async ({ page }) => {
     await page.setViewportSize({ height: 800, width: 390 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/spelers/cijfers')
+    await page.goto('/wedstrijden')
     await hydrated(page)
     const current = page.locator('.hf-page-shortcuts [aria-current="location"]')
 
+    // Not the last links: the row cannot scroll far enough to bring those to its start.
     await page.evaluate(() =>
-      document.getElementById('alle-spelers')?.scrollIntoView({ behavior: 'instant', block: 'start' }),
+      document.getElementById('uitslagen')?.scrollIntoView({ behavior: 'instant', block: 'start' }),
     )
-    await expect(current).toHaveText('Alle spelers')
+    await expect(current).toHaveText('Eredivisie')
     const top = await page.evaluate(() => window.scrollY)
 
     // The start of the row, after the room for the fade and the ring, is where it snaps to.
@@ -276,17 +260,17 @@ test.describe('how the bar under the header of /spelers/cijfers behaves', () => 
 
   test('follows the page on down and up again, and has one current link at a time', async ({ page }) => {
     await page.setViewportSize({ height: 800, width: 390 })
-    await page.goto('/spelers/cijfers')
+    await page.goto('/wedstrijden')
     await hydrated(page)
     const current = page.locator('.hf-page-shortcuts [aria-current]')
     const to = (id: string) =>
       page.evaluate((target) => document.getElementById(target)?.scrollIntoView({ behavior: 'instant' }), id)
 
     for (const [id, name] of [
-      ['alle-spelers', 'Alle spelers'],
-      ['doelpunten-per-linie', 'Linies'],
-      ['assists', 'Assists'],
-      ['doelpuntenmakers', 'Doelpuntenmakers'],
+      ['stand', 'Stand'],
+      ['uitslagen-knvb-beker', 'KNVB Beker'],
+      ['uitslagen-play-offs', 'Play-offs Conference League'],
+      ['uitslagen', 'Eredivisie'],
     ] as const) {
       await to(id)
       await expect(current).toHaveText(name)
@@ -301,39 +285,39 @@ test.describe('how the bar under the header of /spelers/cijfers behaves', () => 
     page,
   }) => {
     await page.setViewportSize({ height: 800, width: 390 })
-    await page.goto('/spelers/cijfers')
+    await page.goto('/wedstrijden')
     await hydrated(page)
 
     await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: document.documentElement.scrollHeight }))
 
-    await expect(page.locator('.hf-page-shortcuts [aria-current]')).toHaveText('Bijzondere doelpunten')
+    await expect(page.locator('.hf-page-shortcuts [aria-current]')).toHaveText('Hoofdtrainer')
   })
 
   test('makes the link that is clicked the current one, and does not scroll the page from under the bar', async ({
     page,
   }) => {
     await page.setViewportSize({ height: 800, width: 390 })
-    await page.goto('/spelers/cijfers')
+    await page.goto('/wedstrijden')
     await hydrated(page)
     const bar = page.getByRole('navigation', { name: 'Op deze pagina:' })
 
-    await bar.getByRole('link', { name: 'Alle spelers' }).click()
+    await bar.getByRole('link', { name: 'Stand' }).click()
 
-    await expect(page).toHaveURL(/#alle-spelers$/)
-    await expect(bar.locator('[aria-current]')).toHaveText('Alle spelers')
+    await expect(page).toHaveURL(/#stand$/)
+    await expect(bar.locator('[aria-current]')).toHaveText('Stand')
     await expect.poll(async () => (await bar.boundingBox())?.y).toBe(0)
-    await expect(bar.locator('[aria-current]')).toHaveText('Alle spelers')
+    await expect(bar.locator('[aria-current]')).toHaveText('Stand')
   })
 
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`passes axe with a current link, with a line of 3 pixels under it in ${colorScheme}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme })
       await page.setViewportSize({ height: 800, width: 390 })
-      await page.goto('/spelers/cijfers')
-      await page.evaluate(() => document.getElementById('alle-spelers')?.scrollIntoView({ behavior: 'instant' }))
+      await page.goto('/wedstrijden')
+      await page.evaluate(() => document.getElementById('stand')?.scrollIntoView({ behavior: 'instant' }))
       const current = page.locator('.hf-page-shortcuts [aria-current="location"]')
 
-      await expect(current).toHaveText('Alle spelers')
+      await expect(current).toHaveText('Stand')
       await expect(current).toHaveCSS('text-decoration-line', 'underline')
       await expect(current).toHaveCSS('text-decoration-thickness', '3px')
       await expect(current).toHaveCSS('font-weight', '700')
@@ -344,8 +328,8 @@ test.describe('how the bar under the header of /spelers/cijfers behaves', () => 
   test('keeps the line of the current link in forced colours, and under the mouse', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' })
     await page.setViewportSize({ height: 800, width: 390 })
-    await page.goto('/spelers/cijfers')
-    await page.evaluate(() => document.getElementById('alle-spelers')?.scrollIntoView({ behavior: 'instant' }))
+    await page.goto('/wedstrijden')
+    await page.evaluate(() => document.getElementById('stand')?.scrollIntoView({ behavior: 'instant' }))
     const current = page.locator('.hf-page-shortcuts [aria-current="location"]')
 
     await expect(current).toHaveCSS('text-decoration-line', 'underline')
@@ -359,90 +343,10 @@ test.describe('how the bar under the header of /spelers/cijfers behaves', () => 
 
   test('does not follow the page where the bar is gone', async ({ page }) => {
     await page.setViewportSize({ height: 800, width: 832 })
-    await page.goto('/spelers/cijfers')
-    await page.evaluate(() => document.getElementById('alle-spelers')?.scrollIntoView({ behavior: 'instant' }))
+    await page.goto('/wedstrijden')
+    await page.evaluate(() => document.getElementById('stand')?.scrollIntoView({ behavior: 'instant' }))
 
     await expect(page.locator('.hf-page-shortcuts [aria-current]')).toHaveCount(0)
-  })
-})
-
-// The figures of the players have three cards and, for a season with a match report that is
-// klaar (the seed makes up one for the current season), seven more, so the bar has ten links
-// or three. It is gone from 52rem on, like the other bars, because the cards then sit in the
-// main column and the sidebar side by side.
-test.describe('the bar under the header of /spelers/cijfers', () => {
-  for (const colorScheme of ['light', 'dark'] as const) {
-    test(`has ten links on a phone, to the cards, and passes axe in ${colorScheme}`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme })
-      await page.setViewportSize({ height: 800, width: 390 })
-      await page.goto('/spelers/cijfers')
-
-      const bar = page.getByRole('navigation', { name: 'Op deze pagina:' })
-
-      await expect(bar.getByRole('link')).toHaveCount(10)
-      await bar.getByRole('link', { name: 'Doelpuntenmakers' }).click()
-      await expect(page).toHaveURL(/#doelpuntenmakers$/)
-      await bar.getByRole('link', { name: 'Alle spelers' }).click()
-      await expect(page).toHaveURL(/#alle-spelers$/)
-      await bar.getByRole('link', { name: 'Assists' }).click()
-      await expect(page).toHaveURL(/#assists$/)
-      await bar.getByRole('link', { exact: true, name: 'Minuten' }).click()
-      await expect(page).toHaveURL(/#minuten$/)
-      await bar.getByRole('link', { name: 'Negentig minuten' }).click()
-      await expect(page).toHaveURL(/#negentig-minuten$/)
-      await bar.getByRole('link', { name: 'Starters' }).click()
-      await expect(page).toHaveURL(/#starters$/)
-      await bar.getByRole('link', { name: 'Finishers' }).click()
-      await expect(page).toHaveURL(/#finishers$/)
-      await bar.getByRole('link', { name: 'Bijzondere doelpunten' }).click()
-      await expect(page).toHaveURL(/#bijzondere-doelpunten$/)
-      expect(await checkPage(page)).toEqual([])
-    })
-  }
-
-  test('brings every click on a link in the bar to the page, also right after another', async ({ page }) => {
-    await page.setViewportSize({ height: 800, width: 390 })
-    await page.goto('/spelers/cijfers')
-
-    const bar = page.getByRole('navigation', { name: 'Op deze pagina:' })
-
-    // Forwards, then back and forth: each click follows the one before without a pause, while
-    // the row of the bar is still scrolling the link of that click to its start.
-    for (const [name, hash] of [
-      ['Doelpuntenmakers', 'doelpuntenmakers'],
-      ['Alle spelers', 'alle-spelers'],
-      ['Assists', 'assists'],
-      ['Minuten', 'minuten'],
-      ['Bijzondere doelpunten', 'bijzondere-doelpunten'],
-      ['Assists', 'assists'],
-      ['Doelpuntenmakers', 'doelpuntenmakers'],
-      ['Minuten', 'minuten'],
-      ['Alle spelers', 'alle-spelers'],
-    ] as const) {
-      await bar.getByRole('link', { exact: true, name }).click()
-      await expect(page).toHaveURL(new RegExp(`#${hash}$`))
-    }
-  })
-
-  test('is gone, also for a screen reader, from 52rem on, and is there one pixel under it', async ({ page }) => {
-    for (const [width, height, bar] of [
-      [831, 800, 1],
-      [832, 800, 0],
-      [844, 390, 1],
-      [844, 800, 0],
-    ] as const) {
-      await page.setViewportSize({ height, width })
-      await page.goto('/spelers/cijfers')
-
-      await expect(page.getByRole('navigation', { name: 'Op deze pagina:' })).toHaveCount(bar)
-    }
-  })
-
-  test('is also on the page of an earlier season, with three links: it has no reports', async ({ page }) => {
-    await page.setViewportSize({ height: 800, width: 390 })
-    await page.goto(`/spelers/cijfers/${earlierSeasonSlug()}`)
-
-    await expect(page.getByRole('navigation', { name: 'Op deze pagina:' }).getByRole('link')).toHaveCount(3)
   })
 })
 
@@ -469,8 +373,8 @@ test.describe('Spelers in the main menu', () => {
 
     await expect(page).toHaveURL(/\/spelers$/)
     await expect(menu.getByRole('link', { name: 'Spelers' })).toHaveAttribute('aria-current', 'page')
-    // The Cijfers in the bar of Spelers are the figures of the players, not of the matches.
-    await expect(menu.getByRole('link', { name: 'Cijfers' })).toHaveAttribute('href', '/spelers/cijfers')
+    // The bar of Spelers has the three theme pages of the players, Overzicht and Zoeken.
+    await expect(menu.getByRole('link', { name: 'Doelpunten' })).toHaveAttribute('href', '/spelers/doelpunten')
   })
 
   test('is left when the visitor goes on to Wedstrijden, which is then the current item', async ({ page }) => {

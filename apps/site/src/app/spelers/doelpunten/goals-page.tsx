@@ -136,7 +136,6 @@ export async function PlayerGoalsPage({
         cards: (
           <>
             <TopScorersCard
-              aliased={false}
               competition={competition}
               matches={data.matches}
               season={data.season}

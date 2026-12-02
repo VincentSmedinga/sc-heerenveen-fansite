@@ -8,7 +8,7 @@ import { type CompetitionChoice, competitionQuery } from './competition'
 import { attendanceOf, attendanceRecordsOf, cleanSheetsOf, extremesOf, homeAwayOf, type HomeAwayTally } from './matches'
 import { opponentsPath } from './opponents'
 import { seasonCupEuropeFact } from './season-cup-europe'
-import { aroundPath, cupEuropePath, goalsPath, playerFiguresPath, resultsPath } from './season-page'
+import { aroundPath, cupEuropePath, goalsPath, playerGoalsPath, resultsPath } from './season-page'
 import { allSeasonsAddress, seasonAddress } from './seasons'
 
 /**
@@ -127,7 +127,7 @@ export function resultsSince(matches: PublicMatch[], choice: CompetitionChoice) 
 }
 
 /**
- * The card "Wie scoorden?" of Doelpunten: the way to the figures of the players, of the season
+ * The card "Wie scoorden?" of Doelpunten: the way to Doelpunten of the players, of the season
  * of the page or, without `season`, of all seasons since `since`, with the same choice.
  */
 export function ScorersLinkCard({
@@ -139,20 +139,18 @@ export function ScorersLinkCard({
   competition: CompetitionChoice
 } & ({ now: Date; season: string; since?: never } | { now?: never; season?: never; since: string })) {
   const address =
-    season === undefined
-      ? allSeasonsAddress(playerFiguresPath)
-      : seasonAddress(playerFiguresPath, season, seasonOf(now))
+    season === undefined ? allSeasonsAddress(playerGoalsPath) : seasonAddress(playerGoalsPath, season, seasonOf(now))
 
   return (
     <LinkCard
       heading="Wie scoorden?"
       href={`${address}${competitionQuery(competition)}`}
       id="scorers-link-heading"
-      link="Naar de cijfers van de spelers"
+      link="Naar de doelpuntenmakers"
     >
       {season === undefined
         ? `De topscorers sinds ${since}.`
-        : `De doelpuntenmakers van ${season}, met de bijzondere doelpunten.`}
+        : `De doelpuntenmakers van ${season}, met de hattricks en de strafschoppen.`}
     </LinkCard>
   )
 }

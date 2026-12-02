@@ -81,12 +81,14 @@ test.describe('the menu and the bar of Wedstrijden without JavaScript', () => {
     await expect(bar(page, 'Spelers')).toHaveAttribute('href', `/spelers/${slug}`)
   })
 
-  test('takes the season from a theme page to Spelers and back, through Wedstrijden', async ({ page }) => {
+  test('takes the season from a theme page to Spelers, its themes and back', async ({ page }) => {
     await page.goto(`/wedstrijden/rondom/${slug}`)
     await bar(page, 'Spelers').click()
     await expect(page).toHaveURL(new RegExp(`/spelers/${slug}$`))
 
-    // The bar of Spelers has no theme pages, so the way back goes through Wedstrijden.
+    // The bar of Spelers keeps the season on the themes that have one.
+    await bar(page, 'Speeltijd').click()
+    await expect(page).toHaveURL(new RegExp(`/spelers/speeltijd/${slug}$`))
     await bar(page, 'Wedstrijden').click()
     await expect(page).toHaveURL(new RegExp(`/wedstrijden/${slug}$`))
     await bar(page, 'Rondom').click()
@@ -101,11 +103,13 @@ test.describe('the menu and the bar of Wedstrijden without JavaScript', () => {
     await expect(menu(page).locator('[aria-current]')).toHaveCount(1)
     await expect(bar(page, 'Spelers')).toHaveAttribute('aria-current', 'page')
     await expect(menu(page).locator('.hf-navigation-bar').getByRole('link')).toHaveText([
-      'Cijfers',
+      'Doelpunten',
+      'Speeltijd',
+      'Historie',
       'Overzicht',
       'Zoeken',
     ])
-    await expect(menu(page).getByRole('link', { name: 'Cijfers' })).toHaveAttribute('href', '/spelers/cijfers')
+    await expect(menu(page).getByRole('link', { name: 'Doelpunten' })).toHaveAttribute('href', '/spelers/doelpunten')
   })
 })
 

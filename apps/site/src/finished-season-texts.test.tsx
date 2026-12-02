@@ -19,7 +19,6 @@ import {
 } from './MatchViews'
 import { AllPlayersCard, RankingCard } from './ReportFiguresCards'
 import { SeasonSquadCard } from './SeasonSquadCard'
-import { SpecialGoalsCard } from './SpecialGoalsCard'
 import { matchData } from './test-matches'
 import { withoutIcons } from './without-icons'
 
@@ -204,46 +203,6 @@ describe('the sentences of Hoe de wedstrijden verlopen in a season that is over'
     expect(sentences([kept])).toBe(
       '<p>Na een achterstand wonnen we nog geen wedstrijd. Na een voorsprong lieten we nog geen winst liggen.</p>',
     )
-  })
-})
-
-describe('the card Bijzondere doelpunten', () => {
-  const card = (goals: PublicMatch['goals'], season?: string) =>
-    plain(
-      html(
-        <SpecialGoalsCard
-          competition="all"
-          matches={[match(1, { goals, goalsFor: goals.length })]}
-          seasonOnImage={season}
-        />,
-      ),
-    )
-
-  it('says "Geen" in place of "Nog geen" for hattricks and doubles in a season that is over', () => {
-    expect(card([goal()], over)).toContain('HattricksGeenDubbelslagenGeen')
-    expect(card([goal()], over)).not.toMatch(tellsOfMore)
-    expect(card([goal()])).toContain('HattricksNog geenDubbelslagenNog geen')
-  })
-
-  it('says "Ons enige doelpunt" when the one goal was a penalty, and "Geen" when it was not', () => {
-    expect(card([goal({ penalty: true })], over)).toContain('StrafschoppenOns enige doelpunt')
-    expect(card([goal({ penalty: true })])).toContain('StrafschoppenOns enige doelpunt')
-    expect(card([goal()], over)).toContain('StrafschoppenGeenEigen')
-    expect(card([goal()])).toContain('StrafschoppenGeenEigen')
-  })
-
-  it('keeps the numbers from two goals on', () => {
-    expect(card([goal({ penalty: true }), goal({ minute: 40 })], over)).toContain('Strafschoppen1 van de 2 doelpunten')
-    expect(card([goal(), goal({ minute: 40 })])).toContain('Strafschoppen0 van de 2 doelpunten')
-  })
-
-  it('names the season in the sentence without a goal, and keeps "Kijk straks nog eens" for the current one', () => {
-    const none = (season?: string) =>
-      plain(html(<SpecialGoalsCard competition="all" matches={[]} seasonOnImage={season} />))
-
-    expect(none(over)).toContain('Van 2007/08 kennen we geen doelpunten.')
-    expect(none(over)).not.toMatch(tellsOfMore)
-    expect(none()).toContain('We hebben nog geen doelpunten van dit seizoen. Kijk straks nog eens.')
   })
 })
 

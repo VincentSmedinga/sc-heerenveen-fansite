@@ -8,7 +8,6 @@ import {
   countRows,
   hattricksOf,
   lineupLine,
-  lineupSentence,
   penaltiesOf,
   playerHistoryOf,
   playerRecordsOf,
@@ -236,24 +235,6 @@ describe('countRows', () => {
     expect(
       countRows(top).map(({ goals, players, position }) => [position, goals, players.map((p) => p.player)]),
     ).toEqual([[1, 1, ['Alfa', 'Beta']]])
-  })
-})
-
-describe('lineupSentence', () => {
-  it('says the stretches whose line-ups we have, and "vanaf" for one that reaches the current season', () => {
-    const seasons = ['1992/93', '1993/94', '2005/06', '2026/27']
-
-    expect(lineupSentence(seasons, '2026/27')).toBe(
-      'Wedstrijden, minuten en assists per speler kennen we alleen van 1992/93 tot en met 1993/94, in 2005/06 en vanaf 2026/27. Daarom heeft deze pagina er geen lijst aller tijden van.',
-    )
-  })
-
-  it('joins seasons that follow each other, whatever the order they are given in', () => {
-    expect(lineupSentence(['2004/05', '2003/04', '2005/06'], '2026/27')).toContain('van 2003/04 tot en met 2005/06')
-  })
-
-  it('says so when no season has line-ups', () => {
-    expect(lineupSentence([], '2026/27')).toContain('nog van geen enkel seizoen')
   })
 })
 

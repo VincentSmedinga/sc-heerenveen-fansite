@@ -240,22 +240,26 @@ describe('the card "Tegen wie?"', () => {
 })
 
 describe('the card "Wie scoorden?"', () => {
-  const name = 'Naar de cijfers van de spelers'
+  const name = 'Naar de doelpuntenmakers'
 
   it('ends the side column of Doelpunten, with the scorers of the season', async () => {
     const markup = await goals()
     const card = cardOf(markup, 'scorers-link-heading')
 
     expect(sideHeadingsOf(markup)).toEqual(['De nul gehouden', 'Strafschoppen', 'Wie scoorden?'])
-    expect(textOf(card)).toBe(`Wie scoorden?De doelpuntenmakers van 2025/26, met de bijzondere doelpunten.${name}`)
-    expect(hrefsOf(card, name)).toEqual(['/spelers/cijfers/2025-26'])
+    expect(textOf(card)).toBe(
+      `Wie scoorden?De doelpuntenmakers van 2025/26, met de hattricks en de strafschoppen.${name}`,
+    )
+    expect(hrefsOf(card, name)).toEqual(['/spelers/doelpunten/2025-26'])
     expect(card).not.toMatch(/hf-heading-link|hf-card-shareable/)
   })
 
   it('keeps the season and the choice of competition', async () => {
-    expect(hrefsOf(await goals({ competitie: 'beker' }), name)).toEqual(['/spelers/cijfers/2025-26?competitie=beker'])
+    expect(hrefsOf(await goals({ competitie: 'beker' }), name)).toEqual([
+      '/spelers/doelpunten/2025-26?competitie=beker',
+    ])
     expect(hrefsOf(await html(CurrentGoalsRoute(query({ competitie: 'beker' }))), name)).toEqual([
-      '/spelers/cijfers?competitie=beker',
+      '/spelers/doelpunten?competitie=beker',
     ])
   })
 
@@ -263,9 +267,9 @@ describe('the card "Wie scoorden?"', () => {
     const markup = await html(AllGoalsRoute(query()))
 
     expect(textOf(cardOf(markup, 'scorers-link-heading'))).toBe(`Wie scoorden?De topscorers sinds 2001/02.${name}`)
-    expect(hrefsOf(markup, name)).toEqual(['/spelers/cijfers/alle'])
+    expect(hrefsOf(markup, name)).toEqual(['/spelers/doelpunten/alle'])
     expect(hrefsOf(await html(AllGoalsRoute(query({ competitie: 'beker' }))), name)).toEqual([
-      '/spelers/cijfers/alle?competitie=beker',
+      '/spelers/doelpunten/alle?competitie=beker',
     ])
   })
 })

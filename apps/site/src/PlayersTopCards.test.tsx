@@ -68,12 +68,12 @@ describe('the small cards with a ranking', () => {
   it('show the top scorers of the season with the link to the large card', () => {
     const html = withoutIcons(
       renderToStaticMarkup(
-        <TopScorersShortCard href="/spelers/cijfers#doelpuntenmakers" matches={matchData.matches} />,
+        <TopScorersShortCard href="/spelers/doelpunten#doelpuntenmakers" matches={matchData.matches} />,
       ),
     )
 
     expect(html).toContain('<h2 class="hf-heading-2" id="kort-topscorers">Topscorers</h2>')
-    expect(html).toContain('href="/spelers/cijfers#doelpuntenmakers"')
+    expect(html).toContain('href="/spelers/doelpunten#doelpuntenmakers"')
     expect(html.match(/<li /g)!.length).toBeLessThanOrEqual(3)
   })
 })
