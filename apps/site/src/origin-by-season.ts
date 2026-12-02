@@ -2,7 +2,7 @@ import type { CompletenessLevel } from '@fansite/db/squad-completeness'
 
 import { formatNumber } from '@fansite/design-system/number'
 
-import { foreignPlayersOf } from './players-more'
+import { completeLevels, foreignPlayersOf } from './players-more'
 
 /**
  * The card Herkomst door de jaren on Historie of Spelers: per season the players with a row in
@@ -11,9 +11,6 @@ import { foreignPlayersOf } from './players-more'
  * overview of the players count by (`foreignPlayersOf`). A player without a country counts in
  * neither number.
  */
-
-/** The levels at which the list of players is probably the whole squad. */
-const completeLevels: readonly CompletenessLevel[] = ['bijna', 'compleet']
 
 /** What the card shows: the seasons, from the first, and how many players have no country. */
 export type OriginBySeason = {
