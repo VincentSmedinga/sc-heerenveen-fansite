@@ -74,6 +74,20 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // has no hattrick of three goals, as /spelers/cijfers/alle does.
   '/spelers/doelpunten': ['doelpuntenmakers', 'records', 'hattricks', 'strafschoppen', 'doelpunten-per-linie'],
   '/spelers/doelpunten/alle': ['doelpuntenmakers', 'records', 'strafschoppen'],
+  // The theme page Speeltijd of Spelers (#1888), for a season with line-ups: the cards Alle
+  // spelers, Minuten, Assists and Invallers die scoorden, and Negentig minuten, Starters and
+  // Finishers (#1881) after them. They keep the anchors they had on /spelers/cijfers. The
+  // made-up season has a match report that is klaar. Cijfers van de fans has no anchor, as on
+  // Cijfers.
+  '/spelers/speeltijd': [
+    'alle-spelers',
+    'minuten',
+    'assists',
+    'invallers-die-scoorden',
+    'negentig-minuten',
+    'starters',
+    'finishers',
+  ],
   // The card Stadion(s) is on the page of every club that has one; the smoke test checks the
   // made-up club with two names of its stadium. The card Nieuws is on the page of a club that
   // headlines name (#777); the smoke test gives Testdorp FC six, so its page is the one that

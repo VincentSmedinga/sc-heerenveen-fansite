@@ -282,12 +282,39 @@ export function countRows(places: readonly CountPlace[]) {
 }
 
 /**
+ * The line of the theme page Speeltijd under its key figures: the seasons whose line-ups we
+ * have, from the data, and that some of them cover part of the matches only.
+ */
+export function lineupLine(seasons: readonly string[], current: string): string {
+  const words = lineupStretches(seasons, current)
+
+  if (words.length === 0) {
+    return 'Opstellingen kennen we nog van geen enkel seizoen.'
+  }
+
+  return `Opstellingen kennen we ${listText(words)}. Van sommige seizoenen kennen we maar een deel van de wedstrijden.`
+}
+
+/**
  * The sentence that says why this page has no list of matches, minutes and assists of all
- * time: the seasons whose line-ups we have, from the data. Seasons that follow each other are
- * one stretch (`van 1992/93 tot en met 2005/06`), and a stretch that reaches the current season
- * is open (`vanaf 2026/27`).
+ * time: the seasons whose line-ups we have, from the data.
  */
 export function lineupSentence(seasons: readonly string[], current: string): string {
+  const words = lineupStretches(seasons, current)
+
+  if (words.length === 0) {
+    return 'Wedstrijden, minuten en assists per speler hebben we nog van geen enkel seizoen. Daarom heeft deze pagina er geen lijst aller tijden van.'
+  }
+
+  return `Wedstrijden, minuten en assists per speler kennen we alleen ${listText(words)}. Daarom heeft deze pagina er geen lijst aller tijden van.`
+}
+
+/**
+ * The seasons whose line-ups we have, as the words of a sentence, from the data. Seasons that
+ * follow each other are one stretch (`van 1992/93 tot en met 2005/06`), and a stretch that
+ * reaches the current season is open (`vanaf 2026/27`). No season has no words.
+ */
+function lineupStretches(seasons: readonly string[], current: string): string[] {
   const start = (season: string) => Number(season.slice(0, 4))
   const stretches: { from: string; to: string }[] = []
 
@@ -301,15 +328,9 @@ export function lineupSentence(seasons: readonly string[], current: string): str
     }
   }
 
-  if (stretches.length === 0) {
-    return 'Wedstrijden, minuten en assists per speler hebben we nog van geen enkel seizoen. Daarom heeft deze pagina er geen lijst aller tijden van.'
-  }
-
-  const words = stretches.map(({ from, to }) =>
+  return stretches.map(({ from, to }) =>
     to === current ? `vanaf ${from}` : from === to ? `in ${from}` : `van ${from} tot en met ${to}`,
   )
-
-  return `Wedstrijden, minuten en assists per speler kennen we alleen ${listText(words)}. Daarom heeft deze pagina er geen lijst aller tijden van.`
 }
 
 /** The key of a match in the addresses of its page: season, competition and round. */

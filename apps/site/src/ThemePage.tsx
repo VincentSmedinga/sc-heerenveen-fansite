@@ -8,7 +8,14 @@ import type { ScoredMatch } from './matches'
 import { type CompetitionChoice, competitionFields, competitionQuery } from './competition'
 import { CompetitionSwitch } from './CompetitionSwitch'
 import { pickerPathOf } from './season-page'
-import { allSeasonsAddress, allSeasonsSlug, seasonAddress, seasonChoicesWithAll, seasonSlug } from './seasons'
+import {
+  allSeasonsAddress,
+  allSeasonsSlug,
+  seasonAddress,
+  seasonChoices,
+  seasonChoicesWithAll,
+  seasonSlug,
+} from './seasons'
 
 /**
  * The theme pages of Wedstrijden and of Spelers: one subject each, such as Resultaten or the
@@ -103,17 +110,21 @@ export function NoMatchesYet({
 
 /**
  * The choices of a theme page that offers a season and a competition: the season picker, with
- * "Alle seizoenen" first, and the switch between the competitions that have a played match in
- * `matches`. Both work without JavaScript: the picker is a form that asks `<path>/kies`, and
- * each choice of the switch is a link. Without `season` the page counts all seasons.
+ * "Alle seizoenen" first unless the theme has no page for it (`allSeasons`), and the switch
+ * between the competitions that have a played match in `matches`. Both work without
+ * JavaScript: the picker is a form that asks `<path>/kies`, and each choice of the switch is a
+ * link. Without `season` the page counts all seasons.
  */
 export function ThemeChoices({
+  allSeasons = true,
   competition,
   matches,
   path,
   season,
   seasons,
 }: {
+  /** Whether the season picker offers "Alle seizoenen", for a theme that has a page for it. */
+  allSeasons?: boolean
   competition: CompetitionChoice
   /** The matches of the season of the page, or of all seasons. */
   matches: readonly Omit<ScoredMatch, 'goals'>[]
@@ -130,7 +141,7 @@ export function ThemeChoices({
       <SeasonPicker
         action={pickerPathOf(path)}
         fields={competitionFields(competition)}
-        options={seasonChoicesWithAll(seasons)}
+        options={allSeasons ? seasonChoicesWithAll(seasons) : seasonChoices(seasons)}
         size="small"
         value={season === undefined ? allSeasonsSlug : seasonSlug(season)}
       />

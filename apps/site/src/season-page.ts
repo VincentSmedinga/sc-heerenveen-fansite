@@ -72,6 +72,13 @@ export const playerFiguresPath = `${playersPath}/cijfers`
 export const playerGoalsPath = `${playersPath}/doelpunten`
 
 /**
+ * The base address of the theme page Speeltijd of Spelers, which is the address of its current
+ * season. Another season has an address below it. It has no page for all seasons, because only
+ * some seasons have line-ups. `speeltijd` is a reserved address below `/spelers`.
+ */
+export const playerPlayingTimePath = `${playersPath}/speeltijd`
+
+/**
  * The matches, the table and the Wikipedia pages of a season, and the seasons to choose from,
  * or what went wrong. A page that throws gets an empty page with a 500 from Next.js, and the
  * text only after JavaScript runs. So the page catches the error and shows the error page

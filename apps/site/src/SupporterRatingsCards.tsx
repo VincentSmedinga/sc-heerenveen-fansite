@@ -19,6 +19,7 @@ export const shownPlayers = 5
  */
 export function SeasonRankingCard({
   current,
+  note,
   oldSource,
   rows,
   season,
@@ -26,6 +27,8 @@ export function SeasonRankingCard({
 }: {
   /** Whether it is the running season, which has no ratings yet when `rows` is empty. */
   current: boolean
+  /** What the ratings count, in the line about the data under the table. */
+  note?: string
   /** Whether the numbers come from the old fansite, so the source stands under them. */
   oldSource: boolean
   rows: readonly RankedPlayer[]
@@ -60,6 +63,7 @@ export function SeasonRankingCard({
               sortable={false}
             />
           </ShowAll>
+          {note === undefined ? null : <Text appearance="meta">{note}</Text>}
         </>
       )}
       {oldSource ? <Text appearance="meta">{oldSourceLine}</Text> : null}

@@ -9716,3 +9716,21 @@
   De kaarten nemen een lijst wedstrijden, dus een seizoen is dezelfde berekening op minder wedstrijden.
   Zo heeft elke kaart van Doelpunten beide bereiken, en past de pagina bij haar seizoenskiezer met "Alle seizoenen".
 - **Alternatieven:** de kaart Bijzondere doelpunten houden bij een seizoen en de drie kaarten alleen bij alle seizoenen; Records ook bij een seizoen met de meeste doelpunten in een seizoen (de eerste rij van Doelpuntenmakers zegt het al).
+
+## Speeltijd toont de cijfers van een seizoen vanaf één verslag
+
+- **Datum:** 2 december 2026
+- **Besluit:** een seizoen met minstens één verslag dat klaar is, toont zijn kerngetallen en kaarten op Speeltijd (#1888).
+  Elke kaart zegt op hoeveel wedstrijden ze rust, zoals "Van 38 van de 39 wedstrijden kennen we de minuten niet", en het vierde kerngetal zegt "1 van 39 wedstrijden met een verslag".
+  De zin "Van 2015/16 hebben we geen opstellingen, minuten of assists." staat alleen bij een seizoen zonder verslag.
+- **Waarom:** de kaarten tonen wat we hebben, en de cijfers zeggen hoeveel ze weten.
+  Een drempel zou 1990/91, 1991/92, 1992/93, 2006/07 en 2025/26 laten vallen, terwijl ze wel iets te vertellen hebben.
+- **Alternatieven:** een drempel van de helft van de gespeelde wedstrijden, met daaronder de zin zonder opstellingen en een link naar Doelpunten.
+
+## Wissels is geen wachtende kaart
+
+- **Datum:** 2 december 2026
+- **Besluit:** de kaart Wissels komt niet als wachtende kaart op Speeltijd.
+  De lijsten Starters (het vaakst gewisseld) en Finishers (het vaakst ingevallen) van #1881 dekken het.
+- **Waarom:** twee kaarten over dezelfde cijfers zeggen niets extra's.
+- **Alternatieven:** een eigen kaart Wissels met dezelfde lijsten.
