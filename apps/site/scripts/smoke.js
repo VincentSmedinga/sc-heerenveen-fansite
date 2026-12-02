@@ -1724,6 +1724,31 @@ await withEmptyDatabase((database) =>
       /<dl class="hf-description-list hf-description-list-stacked hf-description-list-aligned">/,
     )
     assert.doesNotMatch(summaryCard, /\d{4}-\d{2}-\d{2}/)
+    // Under it stands the soft card Meer van, with one fact and one link for each theme page
+    // that has data of the season (#1891), before the small cards of the top of the season. It
+    // says it counts every match. The made-up season has goals, a report and a whole squad.
+    const moreCard =
+      /<section class="hf-card hf-card-soft" aria-labelledby="more-of-players-heading">.*?<\/section>/s.exec(
+        playersHtml,
+      )?.[0] ?? ''
+    assert.match(moreCard, /<h2[^>]*id="more-of-players-heading">Meer van \d{4}\/\d{2}<\/h2>/)
+    assert.deepEqual(
+      [...moreCard.matchAll(/<a href="([^"]+)">([^<]*)<\/a>/g)].map(([, href, name]) => [
+        href,
+        name.replace(/\d{4}\/\d{2}$/, 'S'),
+      ]),
+      [
+        ['/spelers/doelpunten', 'Naar Doelpunten S'],
+        ['/spelers/speeltijd', 'Naar Speeltijd S'],
+        ['/spelers/historie', 'Naar Historie'],
+      ],
+    )
+    assert.match(
+      moreCard.replaceAll('<!-- -->', '').replaceAll(/<[^>]*>/g, ''),
+      /\d+ spelers? scoorde[n]?, .+ \d+ keer\..*De meeste minuten: .+, \d+\..*(?:Dit seizoen|In \d{4}\/\d{2}): \d+ van \d+ spelers? buitenlands\..*Alle wedstrijden van het seizoen\./s,
+    )
+    assert.ok(playersHtml.indexOf('id="in-het-kort"') < playersHtml.indexOf('id="more-of-players-heading"'))
+    assert.ok(playersHtml.indexOf('id="more-of-players-heading"') < playersHtml.indexOf('id="kort-topscorers"'))
     // Below it are the small cards of the top of the season, each linking to its large card.
     assert.doesNotMatch(playersHtml, /cijfers-van-dit-seizoen/)
     for (const [id, link] of [
@@ -1827,8 +1852,17 @@ await withEmptyDatabase((database) =>
     assert.match(playerGoalsFigures[2], /^\d+ (?:strafschop|strafschoppen) benut, in alle competities$/)
     assert.match(playerGoalsFigures[3], /^\d+ eigen (?:doelpunt|doelpunten), \d+ voor ons, \d+ tegen ons$/)
     assert.match(playerGoalsHtml, closedWikipediaCredit)
+    // The line under the key figures puts the season next to all seasons, with the way there,
+    // and follows the choice of competition (#1891).
+    const playerSinceOf = (html) =>
+      /<p>(Sinds \d{4}\/\d{2}: \d+ (?:doelpunt|doelpunten) van \d+ spelers?\. )<a href="([^"]+)">Toon alle seizoenen<\/a><\/p>/
+        .exec(html.replaceAll('<!-- -->', ''))
+        ?.slice(1)
+    assert.equal(playerSinceOf(playerGoalsHtml)?.[1], '/spelers/doelpunten/alle')
+    assert.ok(playerGoalsHtml.indexOf('Sinds ') < playerGoalsHtml.indexOf('style="grid-area:main"'))
     const playerGoalsLeague = await (await fetch(`${origin}/spelers/doelpunten?competitie=eredivisie`)).text()
     assert.match(keyFiguresOf(playerGoalsLeague)[0], /^\d+ (?:doelpunt|doelpunten) van spelers, in de Eredivisie$/)
+    assert.equal(playerSinceOf(playerGoalsLeague)?.[1], '/spelers/doelpunten/alle?competitie=eredivisie')
     assert.equal((await fetch(`${origin}/spelers/doelpunten?competitie=onzin`)).status, 404)
     assert.equal((await fetch(`${origin}/spelers/doelpunten/2099-00`)).status, 404)
     assert.equal((await fetch(`${origin}/spelers/doelpunten/onzin`)).status, 404)
@@ -1868,6 +1902,16 @@ await withEmptyDatabase((database) =>
       /^\d+ (?:doelpunt|doelpunten) van spelers, in alle competities sinds \d{4}\/\d{2}$/,
     )
     assert.match(allGoalsHtml, closedWikipediaCredit)
+    // The line under the key figures goes the other way: it says where they start and links to
+    // the season going on, with the same choice of competition (#1891).
+    assert.match(
+      allGoalsHtml.replaceAll('<!-- -->', ''),
+      /<p>Sinds \d{4}\/\d{2}, het eerste seizoen waarvan we wedstrijden hebben\. <a href="\/spelers\/doelpunten">Naar \d{4}\/\d{2}<\/a><\/p>/,
+    )
+    assert.match(
+      await (await fetch(`${origin}/spelers/doelpunten/alle?competitie=eredivisie`)).text(),
+      /href="\/spelers\/doelpunten\?competitie=eredivisie">Naar \d{4}\/\d{2}<\/a>/,
+    )
     assert.equal((await fetch(`${origin}/spelers/doelpunten/alle?competitie=onzin`)).status, 404)
 
     // The theme page Speeltijd of Spelers (#1888), for a season with line-ups. The made-up

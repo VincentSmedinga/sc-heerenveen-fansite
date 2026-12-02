@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { seasonOf } from '@fansite/db/season'
 import { Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
@@ -31,6 +32,7 @@ import { PlayerPenaltiesCard } from '#src/PlayerGoalsCards'
 import { playerGoalsPath, type SearchParams } from '#src/season-page'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { playerGoalsKeyFigures } from '#src/statistics-key-figures'
+import { latestSeasonLine } from '#src/ThemeLinks'
 import { ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePage'
 import { withBranch } from '#src/title'
 
@@ -78,9 +80,10 @@ export async function allPlayerGoalsMetadata(): Promise<Metadata> {
  * theme page of a season (see PlayerGoalsPage) with every card counting every match. The card
  * Doelpuntenmakers is the list of all seasons, with the years each player was with the club;
  * Matchwinnaars and Records stand under it. The side column has Hattricks, Strafschoppen,
- * Doelpunten per linie and, only here, Doelpunten per land. A card without a goal to show is
- * left out. A value of `?competitie=` that is not known, or given twice, is the page "niet
- * gevonden".
+ * Doelpunten per linie and, only here, Doelpunten per land. A line under the key figures says
+ * where they start and links to the season going on (see `latestSeasonLine`). A card without a
+ * goal to show is left out. A value of `?competitie=` that is not known, or given twice, is the
+ * page "niet gevonden".
  */
 export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { competitie } = await searchParams
@@ -166,7 +169,12 @@ export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promi
       choices={choices}
       credit={<OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={source} />}
       figures={playerGoalsKeyFigures(goals, competition, competitions, scorers.since ?? '1990/91')}
-      line={basedOn === undefined ? undefined : <Text appearance="meta">{basedOn}</Text>}
+      line={
+        <>
+          {basedOn === undefined ? null : <Text appearance="meta">{basedOn}</Text>}
+          {latestSeasonLine({ competition, current: seasonOf(new Date()), since: seasons.at(-1) ?? '1990/91' })}
+        </>
+      }
       main={{
         cards: (
           <>

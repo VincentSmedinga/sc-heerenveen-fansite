@@ -5,8 +5,17 @@ import { Card, CardLink, DescriptionList, Heading, Link, Text } from '@fansite/d
 import { formatNumber } from '@fansite/design-system/number'
 
 import { type CompetitionChoice, competitionQuery } from './competition'
-import { attendanceOf, attendanceRecordsOf, cleanSheetsOf, extremesOf, homeAwayOf, type HomeAwayTally } from './matches'
+import {
+  attendanceOf,
+  attendanceRecordsOf,
+  cleanSheetsOf,
+  extremesOf,
+  homeAwayOf,
+  type HomeAwayTally,
+  type ScoredMatch,
+} from './matches'
 import { opponentsPath } from './opponents'
+import { playerGoalsOf } from './player-goals'
 import { seasonCupEuropeFact } from './season-cup-europe'
 import { aroundPath, cupEuropePath, goalsPath, playerGoalsPath, resultsPath } from './season-page'
 import { allSeasonsAddress, seasonAddress } from './seasons'
@@ -53,6 +62,31 @@ export function goalsSince(matches: PublicMatch[], choice: CompetitionChoice) {
 }
 
 /**
+ * The line under the key figures of Doelpunten of Spelers for all seasons, which goes the other
+ * way than `sinceLine`: it says where the figures start and links to the page of `current`, the
+ * season going on, with the same choice of competition. `since` is the first season we have
+ * matches of.
+ */
+export function latestSeasonLine({
+  competition,
+  current,
+  since,
+}: {
+  competition: CompetitionChoice
+  current: string
+  since: string
+}) {
+  return (
+    <Text>
+      {`Sinds ${since}, het eerste seizoen waarvan we wedstrijden hebben. `}
+      <Link href={`${seasonAddress(playerGoalsPath, current, current)}${competitionQuery(competition)}`}>
+        {`Naar ${current}`}
+      </Link>
+    </Text>
+  )
+}
+
+/**
  * The card "Meer van 2025/26" of Seizoen: for each theme with data of the season, a link to
  * its page of that season and one fact. Beker en Europa has no page of a season, so its link
  * goes to the page as it is. The facts count every match, while cards beside it count the
@@ -96,6 +130,19 @@ export function OpponentsLinkCard({ competition }: { competition: CompetitionCho
       Het makkelijkst, het moeilijkst en elke club apart.
     </LinkCard>
   )
+}
+
+/**
+ * What the line of Doelpunten of Spelers says about `matches`, those of all seasons: the goals
+ * of the players in the matches of the choice and how many players scored them, as the key
+ * figures of the page of all seasons count them. Undefined without a goal.
+ */
+export function playerGoalsSince(matches: readonly ScoredMatch[], choice: CompetitionChoice) {
+  const { goals, scorers } = playerGoalsOf(matches, choice)
+
+  return goals === 0
+    ? undefined
+    : `${formatNumber(goals)} ${goals === 1 ? 'doelpunt' : 'doelpunten'} van ${formatNumber(scorers)} ${scorers === 1 ? 'speler' : 'spelers'}`
 }
 
 /**
@@ -202,7 +249,7 @@ export function sinceLine({
 }: {
   competition: CompetitionChoice
   fact: string | undefined
-  path: typeof aroundPath | typeof goalsPath | typeof resultsPath
+  path: typeof aroundPath | typeof goalsPath | typeof playerGoalsPath | typeof resultsPath
   since: string
 }) {
   return fact === undefined ? undefined : (

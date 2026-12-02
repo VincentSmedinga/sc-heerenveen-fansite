@@ -3,7 +3,16 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getMatchData, getMatchSeasons, getPersonBirthDates, getPersonTraits, getReportSeasons } from '#src/matches'
+import type { AllTimeMatch } from '#src/all-time-players'
+
+import {
+  getAllTimeMatches,
+  getMatchData,
+  getMatchSeasons,
+  getPersonBirthDates,
+  getPersonTraits,
+  getReportSeasons,
+} from '#src/matches'
 import { getReportAddresses } from '#src/report-data'
 import { getSeasonPlayerStats } from '#src/season-player-stats'
 import { matchData } from '#src/test-matches'
@@ -14,6 +23,7 @@ import CurrentPlayerGoalsPage, { generateMetadata } from './page'
 // Only the queries are replaced: the page and its counting are the real ones.
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  getAllTimeMatches: vi.fn(),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
   getPersonBirthDates: vi.fn(),
@@ -60,6 +70,13 @@ const withGoals = (goals: PublicMatch['goals']): PublicMatch[] => [
   },
 ]
 
+/** The line "Sinds …" under the key figures: its text and the address of its link. */
+const sinceOf = (html: string) => {
+  const line = /<p[^>]*>(Sinds .*?)<\/p>/.exec(html)?.[1]
+
+  return { href: /<a href="([^"]+)"/.exec(line ?? '')?.[1], text: (line ?? '').replaceAll(/<[^>]*>/g, '') }
+}
+
 const render = async (searchParams: Record<string, string> = {}) =>
   withoutIcons(renderToStaticMarkup(await CurrentPlayerGoalsPage({ searchParams: Promise.resolve(searchParams) })))
 
@@ -73,7 +90,47 @@ const figuresOf = (html: string) =>
       .trim(),
   )
 
+type AllTimeGoal = AllTimeMatch['goals'][number]
+
+/** A played match of any season with these scorers, one goal each, for the line "Sinds …". */
+const allTimeMatch = (season: string, scorers: string[], options: Partial<AllTimeMatch> = {}): AllTimeMatch => ({
+  competition: 'Eredivisie',
+  dataSource: 'wikipedia',
+  goals: scorers.map((player): AllTimeGoal => ({
+    minute: 10,
+    ours: true,
+    ownGoal: false,
+    penalty: false,
+    personFamilyName: player,
+    personFamilyNamePrefix: null,
+    personGivenName: null,
+    personId: [...player].reduce((sum, letter) => sum + letter.charCodeAt(0), 0),
+    personSlug: null,
+    player,
+    playerId: null,
+    playerPage: null,
+    stoppageMinutes: null,
+  })),
+  goalsAgainst: 0,
+  goalsFor: scorers.length,
+  home: true,
+  matchDate: `${season.slice(0, 4)}-09-12`,
+  opponent: 'FC Proef',
+  round: 'Speelronde 1',
+  season,
+  status: 'played',
+  ...options,
+})
+
+// Every season since 2024/25: three goals of two players in the league and one in the cup.
+const allTimeMatches = [
+  allTimeMatch('2024/25', ['Speler A', 'Speler A', 'Speler B']),
+  allTimeMatch('2025/26', ['Speler C'], { competition: 'KNVB Beker' }),
+]
+
 beforeEach(() => {
+  vi.mocked(getAllTimeMatches).mockReset()
+  vi.mocked(getAllTimeMatches).mockResolvedValue(allTimeMatches)
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
@@ -291,6 +348,52 @@ describe('the page /spelers/doelpunten', () => {
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/doelpunten')
     expect(metadata.description).toContain('doelpuntenmakers')
     expect(metadata.description!.length).toBeLessThanOrEqual(160)
+  })
+
+  it('has under the key figures the line "Sinds …", with the goals of every season and a link to all seasons that keeps the choice', async () => {
+    const all = sinceOf(await render())
+    const league = sinceOf(await render({ competitie: 'eredivisie' }))
+
+    expect(all).toEqual({
+      href: '/spelers/doelpunten/alle',
+      text: 'Sinds 2024/25: 4 doelpunten van 3 spelers. Toon alle seizoenen',
+    })
+    expect(league).toEqual({
+      href: '/spelers/doelpunten/alle?competitie=eredivisie',
+      text: 'Sinds 2024/25: 3 doelpunten van 2 spelers. Toon alle seizoenen',
+    })
+  })
+
+  it('puts the line "Sinds …" after the key figures and the sentence of the matches it rests on', async () => {
+    const html = await render()
+
+    expect(html.indexOf('aria-label="Kerngetallen"')).toBeLessThan(html.indexOf('Op basis van'))
+    expect(html.indexOf('Op basis van')).toBeLessThan(html.indexOf('Sinds 2024/25'))
+    expect(html.indexOf('Sinds 2024/25')).toBeLessThan(html.indexOf('id="doelpuntenmakers"'))
+  })
+
+  it('says "1 doelpunt van 1 speler" in the line "Sinds …" for one goal', async () => {
+    vi.mocked(getAllTimeMatches).mockResolvedValue([allTimeMatch('2024/25', ['Speler A'])])
+
+    expect(sinceOf(await render()).text).toBe('Sinds 2024/25: 1 doelpunt van 1 speler. Toon alle seizoenen')
+  })
+
+  it('has no line "Sinds …" without a goal in any season, or when the goals of all seasons can not be read, and logs it', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getAllTimeMatches).mockResolvedValue([])
+
+    expect(await render()).not.toContain('Sinds')
+
+    vi.mocked(getAllTimeMatches).mockRejectedValue(new Error('connect ECONNREFUSED 127.0.0.1:3306'))
+
+    const html = await render()
+
+    expect(html).not.toContain('Sinds')
+    expect(html).toContain('id="doelpuntenmakers"')
+    expect(error).toHaveBeenCalledWith(
+      'Could not read the goals of all seasons for /spelers/doelpunten: connect ECONNREFUSED 127.0.0.1:3306',
+    )
   })
 
   it('is the page "niet gevonden" for a choice of competition that is not known', async () => {
