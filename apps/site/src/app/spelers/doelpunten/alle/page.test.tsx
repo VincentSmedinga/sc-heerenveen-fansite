@@ -194,6 +194,16 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(html).not.toContain('Kerngetallen')
   })
 
+  it('has the key figures and a sentence in place of the card when matches are played and nobody scored', async () => {
+    vi.mocked(getAllTimeMatches).mockResolvedValue([match('2003/04', [])])
+
+    const html = await render()
+
+    expect(keyFiguresOf(html)[0]).toBe('0 doelpunten van spelers, in alle competities sinds 2003/04')
+    expect(html).toContain('We hebben nog geen doelpuntenmakers. Kijk straks nog eens.')
+    expect(html).not.toContain('<h2')
+  })
+
   it('is "niet gevonden" for a choice of competition that is not known, or given twice', async () => {
     expect(await digestOf(render({ competitie: 'onzin' }))).toContain('404')
     expect(await digestOf(render({ competitie: ['beker', 'beker'] }))).toContain('404')

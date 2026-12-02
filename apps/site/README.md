@@ -685,7 +685,7 @@ Een kaart zonder gegevens staat er niet; Assists en Minuten alleen in een seizoe
 De pagina van een speler heeft die balk wel (`playerShortcutsOf` in `src/player-shortcuts.ts`, `app/@shortcuts/spelers/[seizoen]`): korte links naar Per seizoen, Loopbaan, de grafiek per seizoen, Wanneer hij scoort en Record, voor de kaarten die er voor deze speler zijn; met minder dan twee links is er geen balk.
 
 De cijfers van de spelers staan op `/spelers/cijfers` (#1218), met `/spelers/cijfers/<seizoen>` en de route `app/spelers/cijfers/kies`, via `playerFiguresPath` in `src/season-page.ts`.
-`cijfers` is een gereserveerd adres onder `/spelers` (`reservedPlayerSlugs`), net als `kies`, `overzicht` en `zoeken`.
+`cijfers` is een gereserveerd adres onder `/spelers` (`reservedPlayerSlugs`), net als `doelpunten`, `speeltijd`, `historie`, `kies`, `overzicht` en `zoeken`.
 De pagina is `PlayerFiguresPage` in `app/spelers/cijfers/figures-page.tsx`: de kop "Cijfers van de spelers", de werkbalk met de kiezer en de schakelaar tussen alle wedstrijden en de Eredivisie, een witte hoofdkolom en een zijkolom ("Meer cijfers over de spelers") met zachte kaarten.
 De hoofdkolom heeft Doelpuntenmakers en Alle spelers, de zijkolom Doelpunten per linie, Assists, Minuten, Invallers die scoorden, Negentig minuten, Starters, Finishers, Bijzondere doelpunten en de bronvermelding.
 De naam van een speler is hier een link naar zijn pagina als hij er een heeft.
