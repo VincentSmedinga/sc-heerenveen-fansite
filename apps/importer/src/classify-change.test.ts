@@ -301,6 +301,17 @@ describe('the rest of a match', () => {
     ).toMatchObject({ class: 'new', overwrites: false })
   })
 
+  it('is new when only the asterisk of a footnote leaves the name of the opponent', () => {
+    const before = { ...played, opponent: 'FC Twente *', resultSetAt: kickoff }
+
+    expect(judge({ after: 10 * day, before, now: played })).toMatchObject({
+      changed: ['opponent'],
+      class: 'new',
+      overwrites: false,
+    })
+    expect(judge({ after: 10 * day, before, now: { ...played, opponent: 'Twente' } }).class).toBe('suspicious')
+  })
+
   it('overwrites when the name of the opponent, the stadium or the date text had a value', () => {
     const renamed = { ...played, opponent: 'Twente' }
     const moved = { ...played, stadium: 'De Grolsch Veste' }
