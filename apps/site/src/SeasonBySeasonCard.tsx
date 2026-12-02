@@ -1,3 +1,4 @@
+import type { PublicStaff } from '@fansite/db/queries'
 import type { StandingsCompetition } from '@fansite/db/schema'
 import type { CSSProperties } from 'react'
 
@@ -6,7 +7,10 @@ import {
   Card,
   DataTable,
   type DataTableCell,
+  Disclosure,
+  Emphasis,
   Heading,
+  PlayerList,
   ShowAll,
   tableColumns,
   tableLegend,
@@ -17,8 +21,12 @@ import type { CompetitionChoice } from './competition'
 import type { FinalPlace } from './matches'
 import type { SeasonTally } from './seasonTally'
 
+import { periodLineOf, periodOf } from './coachResults'
+import { coachSlicesOf } from './coachSlices'
 import { competitionWords } from './competition'
 import { seasonBySeasonCard, seasonsCard } from './matchShortcuts'
+import { nameRowsOf } from './nameRows'
+import { splitPersonName } from './player-name'
 import { seasonThemePath } from './season-page'
 import { seasonAddress } from './seasons'
 
@@ -121,8 +129,51 @@ const figureColumns = [
 const columns = ['Seizoen', 'Plek', ...figureColumns] as const
 const legend = tableLegend([...figureColumns.slice(0, 3), { ...tableColumns.goals, note: 'voor–tegen' }])
 
-/** Our place through the years as a line, with place 1 at the top and a number per season. */
-function PlaceChart({ places }: { places: readonly FinalPlace[] }) {
+/**
+ * The text of the chart for a screen reader, which hides the chart: the head coaches with their
+ * period, the newest first, behind a fold that is closed when the page loads. On a phone it
+ * shows five and a button the rest. It is also where a name that the chart leaves out is found.
+ */
+function CoachPeriods({ coaches }: { coaches: readonly PublicStaff[] }) {
+  const newest = coaches.toReversed()
+  const players = newest.map((coach, index) => {
+    const { givenName, surname } = splitPersonName(coach.name)
+
+    return {
+      facts: periodLineOf({ interim: coach.interim, period: periodOf(coach) }),
+      key: `${index}-${coach.name}`,
+      rest: givenName,
+      surname,
+    }
+  })
+
+  return (
+    <Disclosure summary={`De ${coaches.length} hoofdtrainers met hun periode`}>
+      <ShowAll
+        moreLabel={`Toon alle ${coaches.length} hoofdtrainers`}
+        narrow
+        shown={shownCoaches}
+        total={coaches.length}
+      >
+        <PlayerList columns={3} order="given-first" players={players} />
+      </ShowAll>
+    </Disclosure>
+  )
+}
+
+/**
+ * Our place through the years as a line, with place 1 at the top and a number per season. The
+ * periods of the head coaches slice the chart, with their names in rows above the line.
+ */
+function PlaceChart({
+  coaches,
+  now,
+  places,
+}: {
+  coaches: readonly PublicStaff[]
+  now: Date
+  places: readonly FinalPlace[]
+}) {
   const { apart, from, max, ticks, values } = lineOf(places)
   const labels = places.map(({ row, season }) =>
     row === undefined
@@ -135,6 +186,7 @@ function PlaceChart({ places }: { places: readonly FinalPlace[] }) {
       axis={{ from, labelOf: (slot) => shortSeason(places[slot]?.season ?? ''), title: 'Seizoen' }}
       bars={places.map(() => null)}
       max={max}
+      slices={slicesOf(coaches, places, now)}
       // A line through 18 places needs more height than a chart of bars.
       style={{ '--hf-bar-chart-height': '7.5rem' } as CSSProperties}
       ticks={ticks}
@@ -144,6 +196,21 @@ function PlaceChart({ places }: { places: readonly FinalPlace[] }) {
     </BarChart>
   )
 }
+
+/**
+ * The head coaches as the slices of the chart, each with the row of its name on the three steps
+ * of the width of the chart. Without a coach there are none, and the chart is a plain line.
+ */
+function slicesOf(coaches: readonly PublicStaff[], places: readonly FinalPlace[], now: Date) {
+  const first = places[0]
+
+  return first === undefined || coaches.length === 0
+    ? []
+    : nameRowsOf(coachSlicesOf(coaches, first.season, now), places.length)
+}
+
+/** How many head coaches the fold shows on a phone before the button. */
+const shownCoaches = 5
 
 /**
  * The table of the seasons, the newest first, with our place in the league we played in, the
@@ -257,18 +324,38 @@ type SeasonsProps = {
  * which has the table of the card "De seizoenen" (see SeasonsCard). The place is that of the
  * league we played in, whatever the choice of competition. The paragraph says that, where the
  * figures are, the points taken off, and the seasons in the Eerste divisie with the dotted
- * line. Without any table there is no chart, and the card says that we don't know the place
- * yet.
+ * line. The periods of the head coaches slice the chart, with their names in it, and under the
+ * chart a sentence says what the slices are and a closed fold (`CoachPeriods`) has every period
+ * in words. Without a coach with a period the chart is the line alone and there is no fold.
+ * Without any table there is no chart, and the card says that we don't know the place yet.
  */
-export function PlaceBySeasonCard({ places }: { places: readonly FinalPlace[] }) {
+export function PlaceBySeasonCard({
+  coaches,
+  now,
+  places,
+}: {
+  /** The head coaches, in the order they began; none when they could not be read. */
+  coaches: readonly PublicStaff[]
+  now: Date
+  places: readonly FinalPlace[]
+}) {
   const known = places.length > 0
+  const sliced = known && coaches.length > 0
 
   return (
     <Card aria-labelledby={seasonBySeasonCard.id}>
       <Heading anchor id={seasonBySeasonCard.id} level={2}>
         {seasonBySeasonCard.name}
       </Heading>
-      {known ? <PlaceChart places={places} /> : null}
+      {known ? <PlaceChart coaches={coaches} now={now} places={places} /> : null}
+      {sliced ? (
+        <>
+          <Text appearance="meta">
+            De vlakken zijn de hoofdtrainers. <Emphasis>Cursief</Emphasis> is interim.
+          </Text>
+          <CoachPeriods coaches={coaches} />
+        </>
+      ) : null}
       <Closing
         sentences={
           known

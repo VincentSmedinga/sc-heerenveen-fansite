@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { DataTable } from '../data-table/DataTable'
+import { PlayerList } from '../player-list/PlayerList'
 import { PredictionList } from '../prediction-list/PredictionList'
 import { ShowAll } from './ShowAll'
 
@@ -135,6 +136,37 @@ describe('ShowAll', () => {
     expect([...container.querySelectorAll(selector)]).toEqual(
       [...container.querySelectorAll('.hf-prediction-list-item')].slice(1),
     )
+  })
+
+  it('hides the later rows of a PlayerList, and only on a narrow block when it is `narrow`', () => {
+    const players = ['Aken', 'Bakker', 'Cools'].map((surname) => ({ key: surname, surname }))
+    const { container } = render(
+      <ShowAll moreLabel="Toon alle 3 spelers" narrow shown={1} total={3}>
+        <PlayerList players={players} />
+      </ShowAll>,
+    )
+    const rule = container.querySelector('style')?.textContent ?? ''
+    const selector = /\{ (\[data-show-all.+?) \{ display: none;/u.exec(rule)?.[1] ?? ''
+
+    expect(rule).toContain('@container hf-show-all (inline-size < 32rem)')
+    expect([...container.querySelectorAll(selector)]).toEqual([...container.querySelectorAll('li')].slice(1))
+    expect(container.querySelector('.hf-show-all')?.classList.contains('hf-show-all-narrow')).toBe(true)
+  })
+
+  it('makes a `narrow` list a container and takes its button away from 32rem', () => {
+    const css = readFileSync(join(import.meta.dirname, 'show-all.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
+
+    expect(css).toMatch(/\.hf-show-all-narrow \{\s*container-name: hf-show-all;\s*container-type: inline-size;/u)
+    expect(css).toMatch(
+      /@container hf-show-all \(inline-size >= 32rem\) \{\s*\.hf-show-all-narrow \.hf-show-all-button \{\s*display: none;/u,
+    )
+  })
+
+  it('has no container rule without `narrow`', () => {
+    const { container } = render(list(2))
+
+    expect(container.querySelector('style')?.textContent).not.toContain('@container')
+    expect(container.querySelector('.hf-show-all-narrow')).toBeNull()
   })
 
   it('leaves the button out of the image of a card', () => {

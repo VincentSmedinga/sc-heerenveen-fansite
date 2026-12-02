@@ -88,3 +88,27 @@ export const Wide = meta.story({
     )
   },
 })
+
+export const ThreeColumns = meta.story({
+  name: 'Drie kolommen in een brede kaart, twee in een kaart van een tablet, één op een telefoon',
+  render: () => {
+    const players = [
+      { facts: 'mrt 2025 – nu', key: 'a', rest: 'Voornaam', surname: 'Proefman' },
+      { facts: 'interim · feb 2025 – mrt 2025', key: 'b', rest: 'Voornaam', surname: 'Nepper' },
+      { facts: '2024 – feb 2025', key: 'c', rest: 'Voornaam', surname: 'van Testvoort' },
+      { facts: 'jul 2022 – jun 2024', key: 'd', rest: 'Voornaam', surname: 'Demo' },
+      { facts: 'interim · feb 2022 – jun 2022', key: 'e', rest: 'Voornaam', surname: 'Schets' },
+      { facts: 'apr 2019 – jan 2022', key: 'f', rest: 'Voornaam', surname: 'Kladblok' },
+    ]
+
+    return (
+      <div className="hf-flow">
+        {['70rem', '40rem', '18rem'].map((width) => (
+          <div key={width} style={{ maxInlineSize: width }}>
+            <PlayerList columns={3} order="given-first" players={players} />
+          </div>
+        ))}
+      </div>
+    )
+  },
+})

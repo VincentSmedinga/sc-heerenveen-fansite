@@ -21,6 +21,7 @@
     "build": "node ../../scripts/heavy-lock.js -- sh -c 'tsc -b && next build'",
     "dev": "node ../../scripts/worktree-env.js run --database --seed --ports site -- next dev --port {SITE_PORT}",
     "icons": "node scripts/make-icons.js",
+    "measure-name-widths": "node scripts/measure-name-widths.js",
     "screenshots": "node scripts/screenshots.js",
     "share-image": "node scripts/make-share-image.js",
     "smoke": "node ../../scripts/worktree-env.js run --ports smoke -- node --env-file-if-exists=../../.env scripts/smoke.js",

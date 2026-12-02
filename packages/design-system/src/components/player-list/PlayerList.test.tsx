@@ -1,4 +1,6 @@
 import { render, screen } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { PlayerList } from './PlayerList'
@@ -44,5 +46,21 @@ describe('PlayerList', () => {
     expect(link.getAttribute('href')).toBe('/spelers/joost-van-aken')
     expect(link.querySelector('.hf-player-list-surname')).toBeNull()
     expect(screen.getByText('Doelman · 2019/20')).toBeTruthy()
+  })
+
+  it('has three columns from 48rem when it is asked for, and two otherwise', () => {
+    const players = [{ key: '1', surname: 'Aken' }]
+    const { container, rerender } = render(<PlayerList columns={3} players={players} />)
+
+    expect(container.querySelector('ul')?.classList.contains('hf-player-list-three')).toBe(true)
+
+    rerender(<PlayerList players={players} />)
+    expect(container.querySelector('ul')?.classList.contains('hf-player-list-three')).toBe(false)
+
+    const css = readFileSync(join(import.meta.dirname, 'player-list.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
+
+    expect(css).toMatch(
+      /@container hf-player-list \(inline-size >= 48rem\) \{\s*\.hf-player-list-three \{\s*columns: 3;/u,
+    )
   })
 })

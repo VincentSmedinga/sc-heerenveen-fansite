@@ -1,6 +1,6 @@
 import { Card, DataTable, Heading, PlayerName, tableColumns, tableLegend } from '@fansite/design-system'
 
-import { type CoachResult } from './coachResults'
+import { type CoachResult, periodLineOf } from './coachResults'
 import { type CompetitionChoice, competitionWords } from './competition'
 import { coachResultsCard } from './matchShortcuts'
 import { BasedOnSince } from './OpponentViews'
@@ -24,9 +24,6 @@ const legend = tableLegend(figureColumns)
  * of one person have different ones.
  */
 const headerOf = ({ name, period }: CoachResult) => `${name}, ${period}`
-
-/** The line under the name: the period, with "interim" in front where the coach stood in. */
-const periodLineOf = ({ interim, period }: CoachResult) => (interim ? `interim \u00b7 ${period}` : period)
 
 /**
  * The card "Resultaten per hoofdtrainer" of the theme page Historie: a table

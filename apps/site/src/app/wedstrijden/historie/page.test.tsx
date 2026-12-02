@@ -185,6 +185,53 @@ describe('the page /wedstrijden/historie', () => {
     )
   })
 
+  it('slices the chart with the head coaches and has them in words under it, closed', async () => {
+    // The chart has a place for each season in a row, as `finalPlacesOf` makes them.
+    vi.mocked(getFinalPlaces).mockResolvedValue([
+      { now: false, row: row(7), season: '2024/25' },
+      { now: false, row: row(9), season: '2025/26' },
+      { now: true, row: row(6), season: '2026/27' },
+    ])
+
+    const chart = cardOf(await render(), 'seizoen-voor-seizoen')
+
+    expect(chart).toContain('<p class="hf-meta">De vlakken zijn de hoofdtrainers. <em>Cursief</em> is interim.</p>')
+    expect(chart).toMatch(/<details class="hf-disclosure"><summary>De 2 hoofdtrainers met hun periode/)
+    // The newest first, and a coach without a match is here too: the periods are those of the
+    // staff.
+    expect([...chart.matchAll(/hf-player-name-surname">([^<]+)</g)].map(([, name]) => name)).toEqual([
+      'Proef',
+      'Voorbeeld',
+    ])
+    expect(chart).toContain('interim · jan 2026 – nu')
+    expect(chart.match(/class="hf-bar-chart-name[ "]/g)).toHaveLength(2)
+    expect(chart.match(/class="hf-bar-chart-slice[ "]/g)).toHaveLength(2)
+  })
+
+  it('shows the chart as a line alone and logs it when the head coaches can not be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getCoachResultData).mockRejectedValue(new Error('down'))
+
+    const chart = cardOf(await render(), 'seizoen-voor-seizoen')
+
+    expect(chart).toContain('hf-bar-chart')
+    expect(chart).not.toContain('hf-bar-chart-slice')
+    expect(chart).not.toContain('<details')
+    expect(chart).not.toContain('De vlakken')
+    expect(error).toHaveBeenCalledWith('Could not read the head coaches for the chart of /wedstrijden/historie: down')
+  })
+
+  it('has no slices and no list when there is no head coach with a period', async () => {
+    vi.mocked(getCoachResultData).mockResolvedValue({ ...coachResultData, coaches: [] })
+
+    const chart = cardOf(await render(), 'seizoen-voor-seizoen')
+
+    expect(chart).toContain('hf-bar-chart')
+    expect(chart).not.toContain('hf-bar-chart-slice')
+    expect(chart).not.toContain('<details')
+  })
+
   it('has the table of the seasons without the chart, with what it counts and misses under it', async () => {
     const table = cardOf(await render(), 'de-seizoenen')
 
