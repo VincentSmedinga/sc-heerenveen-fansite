@@ -115,6 +115,7 @@ describe('the page /spelers/speeltijd/<season>', () => {
       'minuten',
       'assists',
       'invallers-die-scoorden',
+      'kaarten',
       'negentig-minuten',
       'starters',
       'finishers',
