@@ -11,6 +11,7 @@ import { withClubs } from './clubs.ts'
 import {
   findReportedMatch,
   findReportGoalDifferences,
+  keptCleanSheet,
   listReportedMatches,
   listScheduledMatches,
   listSeasonReports,
@@ -599,12 +600,14 @@ describe('the numbers of the players from the reports', () => {
 
   const zero = {
     assists: 0,
+    cleanSheets: 0,
     goals: 0,
     matches: 0,
     minutes: 0,
     personFamilyName: null,
     personFamilyNamePrefix: null,
     personGivenName: null,
+    personLine: null,
     personSlug: null,
     redCards: 0,
     starts: 0,
@@ -623,12 +626,15 @@ describe('the numbers of the players from the reports', () => {
       { ...zero, matches: 1, minutes: 30, name: 'Jan Bank', playerId: bank, substitutions: 1, yellowCards: 1 },
       {
         ...zero,
+        cleanSheets: 1,
         goals: 2,
         matches: 2,
         minutes: 160,
         name: 'Luca Oyen',
         playerId: oyen,
         starts: 2,
+        // He played all of the first match, which ended 1-0, and left the cup match with a red
+        // card.
         wholeMatches: 1,
         yellowCards: 1,
         yellowRedCards: 1,
@@ -719,6 +725,91 @@ describe('the numbers of the players from the reports', () => {
     expect(whole('Wim Vervangen')).toBe(0)
     expect(whole('Bas Bank')).toBe(0)
     expect(whole('Lars Laat')).toBe(0)
+  })
+
+  it('counts the clean sheets: a line-up that was not taken off and not sent off, in a match without a goal against, extra time included and a shoot-out not', async () => {
+    const [keeper] = await database.db
+      .insert(persons)
+      .values({ familyName: 'Heel', givenName: 'Piet', line: 'doelman', name: 'Piet Heel', wikipediaPage: 'Piet Heel' })
+      .$returningId()
+    const heel = await player('Piet Heel', 1)
+    const eruit = await player('Sander Eruit', 16)
+    const rood = await player('Rik Rood', 21)
+    const erin = await player('Jan Erin', 30)
+    const bank = await player('Bas Bank', 40)
+
+    await database.db.update(players).set({ personId: keeper!.id }).where(eq(players.id, heel))
+
+    // Heel plays four matches from start to end: 1-0, 1-1, 1-0 after extra time, and 0-0
+    // after extra time with a shoot-out lost. Three are clean sheets: a goal in extra time
+    // would count against him, the goals of the shoot-out don't.
+    const won = await playedMatch({ goalsAgainst: 0, goalsFor: 1, round: 'Speelronde 1' })
+    const drawn = await playedMatch({ goalsAgainst: 1, goalsFor: 1, matchDate: '2026-08-15', round: 'Speelronde 2' })
+    const extra = await playedMatch({
+      competition: 'KNVB Beker',
+      extraTime: true,
+      goalsAgainst: 0,
+      goalsFor: 1,
+      matchDate: '2026-08-22',
+      round: 'Eerste ronde',
+    })
+    const shootout = await playedMatch({
+      competition: 'KNVB Beker',
+      extraTime: true,
+      goalsAgainst: 0,
+      goalsFor: 0,
+      matchDate: '2026-08-29',
+      penaltiesAgainst: 4,
+      penaltiesFor: 3,
+      round: 'Tweede ronde',
+    })
+    // Eruit starts and is taken off in the last minute, Rood starts and is sent off, Erin comes
+    // on: none of them keeps the clean sheet of a match without a goal against.
+    const offMatch = await playedMatch({ goalsAgainst: 0, goalsFor: 2, matchDate: '2026-09-05', round: 'Speelronde 4' })
+    const redMatch = await playedMatch({ goalsAgainst: 0, goalsFor: 1, matchDate: '2026-09-12', round: 'Speelronde 5' })
+
+    for (const matchId of [won, drawn, extra, shootout, offMatch, redMatch]) {
+      await report(matchId)
+    }
+
+    for (const matchId of [won, drawn, extra, shootout]) {
+      await appearance(matchId, { playerId: heel, shirtNumber: 1, sourceName: 'Piet Heel' })
+    }
+
+    // Bank sits on the bench of the first match and does not come on.
+    await appearance(won, { playerId: bank, shirtNumber: 40, sourceName: 'Bas Bank', starter: false })
+
+    const off = await appearance(offMatch, { playerId: eruit, shirtNumber: 16, sourceName: 'Sander Eruit' })
+    const on = await appearance(offMatch, { playerId: erin, shirtNumber: 30, sourceName: 'Jan Erin', starter: false })
+    const red = await appearance(redMatch, { playerId: rood, shirtNumber: 21, sourceName: 'Rik Rood' })
+
+    await database.db
+      .insert(matchSubstitutions)
+      .values({ appearanceInId: on, appearanceOutId: off, matchId: offMatch, minute: 90, ours: true })
+    await database.db
+      .insert(matchCards)
+      .values({ appearanceId: red, kind: 'rood', matchId: redMatch, minute: 85, ours: true })
+
+    const found = await readPlayerReportStats(database.db, season)
+    const of = (id: number) => found.find((row) => row.playerId === id)
+
+    expect(of(heel)).toMatchObject({ cleanSheets: 3, matches: 4, personLine: 'doelman', starts: 4 })
+    expect(of(eruit)).toMatchObject({ cleanSheets: 0, matches: 1, personLine: null })
+    expect(of(rood)).toMatchObject({ cleanSheets: 0, matches: 1 })
+    expect(of(erin)).toMatchObject({ cleanSheets: 0, matches: 1, substitutions: 1 })
+    expect(of(bank)).toMatchObject({ cleanSheets: 0, matches: 0, minutes: 0 })
+  })
+
+  it('keeps the rule of the clean sheet in one place', () => {
+    const kept = { goalsAgainst: 0, sentOff: false, starter: true, wentOff: false }
+
+    expect(keptCleanSheet(kept)).toBe(true)
+    // Taken off, also in the last minute: the report says he went off.
+    expect(keptCleanSheet({ ...kept, wentOff: true })).toBe(false)
+    expect(keptCleanSheet({ ...kept, sentOff: true })).toBe(false)
+    expect(keptCleanSheet({ ...kept, starter: false })).toBe(false)
+    expect(keptCleanSheet({ ...kept, goalsAgainst: 1 })).toBe(false)
+    expect(keptCleanSheet({ ...kept, goalsAgainst: null })).toBe(false)
   })
 
   it('counts the goals of a player who came on from the bench as substitute goals', async () => {

@@ -15,6 +15,7 @@ import type {
   MatchReportStatus,
   MatchShootoutKick,
   MatchSubstitution,
+  PlayerPosition,
   StatsCompetition,
 } from './schema.ts'
 
@@ -49,12 +50,16 @@ import { shownAppearanceName, shownGoalName, shownPlayerName, shownSearchTerm } 
  * card), `wholeMatches` the line-ups in which he was not taken off and not sent off (a red or
  * yellow-red card), as in `wholeMatches` of `playerSeasonsOf` and with extra time counting as
  * part of the match, `minutes` the minutes from `minutesPlayed`, and `goals` the goals he
- * scored without own goals. `assists` are the goals he gave. A match that is `bezig` counts for
- * nobody. A player of ours who was on the bench and did not come on has an entry with zeros, so
- * he does not disappear from a list of all the players of the reports.
+ * scored without own goals. `assists` are the goals he gave. `cleanSheets` are the line-ups in
+ * which he was not taken off and not sent off and we conceded no goal, extra time included and
+ * a penalty shoot-out not (#1894): it is for the goalkeepers, so the pages read it only for a
+ * player whose `personLine` is `doelman`. A match that is `bezig` counts for nobody. A player
+ * of ours who was on the bench and did not come on has an entry with zeros, so he does not
+ * disappear from a list of all the players of the reports.
  */
 export type PlayerReportStats = {
   assists: number
+  cleanSheets: number
   goals: number
   matches: number
   minutes: number
@@ -63,6 +68,8 @@ export type PlayerReportStats = {
   personFamilyName: null | string
   personFamilyNamePrefix: null | string
   personGivenName: null | string
+  /** The line of the person (`persons.line`), such as `doelman`: null while it isn't known. */
+  personLine: null | PlayerPosition
   /** The address name of the person (`persons.slug`): null while he has no page. */
   personSlug: null | string
   playerId: number
@@ -278,6 +285,21 @@ export async function findReportGoalDifferences(db: ReportDatabase, season: stri
 }
 
 /**
+ * Whether a player of ours kept a clean sheet in a match (#1894): he was in the line-up, was
+ * not taken off and not sent off, and we conceded no goal (`goals_against` of the match, so
+ * extra time counts and a penalty shoot-out does not). A player taken off in the last minute
+ * loses it too, as the report says he went off. It is the one place of the rule.
+ */
+export function keptCleanSheet(player: {
+  goalsAgainst: null | number
+  sentOff: boolean
+  starter: boolean
+  wentOff: boolean
+}): boolean {
+  return player.starter && !player.wentOff && !player.sentOff && player.goalsAgainst === 0
+}
+
+/**
  * The played matches of a season with a report, from the first to the last, whatever the
  * status of the report: `bezig` or `klaar`. The caller checks the rules and decides what a
  * report that is not `klaar` shows. A match without a report is not in it.
@@ -437,7 +459,7 @@ export async function readPlayerReportStats(
   competition?: Competition | readonly Competition[],
 ): Promise<PlayerReportStats[]> {
   const finished = await db
-    .select({ extraTime: matches.extraTime, id: matches.id })
+    .select({ extraTime: matches.extraTime, goalsAgainst: matches.goalsAgainst, id: matches.id })
     .from(matches)
     .innerJoin(matchReports, eq(matchReports.matchId, matches.id))
     .where(
@@ -508,6 +530,7 @@ export async function readPlayerReportStats(
       if (found === undefined) {
         found = {
           assists: 0,
+          cleanSheets: 0,
           goals: 0,
           matches: 0,
           minutes: 0,
@@ -515,6 +538,7 @@ export async function readPlayerReportStats(
           personFamilyName: null,
           personFamilyNamePrefix: null,
           personGivenName: null,
+          personLine: null,
           personSlug: null,
           playerId: appearance.playerId,
           redCards: 0,
@@ -562,6 +586,10 @@ export async function readPlayerReportStats(
       if (wentOff) {
         found.substitutedOff++
       }
+
+      if (keptCleanSheet({ goalsAgainst: match.goalsAgainst, sentOff, starter: player.starter, wentOff })) {
+        found.cleanSheets++
+      }
     }
 
     for (const card of ofMatch(cards)) {
@@ -603,6 +631,7 @@ export async function readPlayerReportStats(
             familyNamePrefix: persons.familyNamePrefix,
             givenName: persons.givenName,
             id: players.id,
+            line: persons.line,
             slug: persons.slug,
           })
           .from(players)
@@ -616,6 +645,7 @@ export async function readPlayerReportStats(
       found.personFamilyName = person.familyName
       found.personFamilyNamePrefix = person.familyNamePrefix
       found.personGivenName = person.givenName
+      found.personLine = person.line
       found.personSlug = person.slug
     }
   }

@@ -6,12 +6,14 @@ import type { ReportFigures } from './report-figures'
 
 const none = {
   assists: 0,
+  cleanSheets: 0,
   goals: 0,
   matches: 0,
   minutes: 0,
   personFamilyName: null,
   personFamilyNamePrefix: null,
   personGivenName: null,
+  personLine: null,
   personSlug: null,
   redCards: 0,
   starts: 0,
@@ -33,7 +35,7 @@ export const reportPlayer = (
 /**
  * Five players of ours: Oyen with the most minutes, Vos and Mees with the same minutes and the
  * same whole matches, Vos with the same assists as Bank, Reserve who was on the bench and never
- * came on, and Bank who came on and scored twice.
+ * came on, and Bank who came on and scored twice. Mees and Reserve are the goalkeepers (#1894).
  */
 export const reportPlayers: PlayerReportStats[] = [
   reportPlayer(1, 'Luca Oyen', {
@@ -72,12 +74,14 @@ export const reportPlayers: PlayerReportStats[] = [
     substituteGoals: 2,
     substitutions: 6,
   }),
-  reportPlayer(4, 'Kees Reserve', { personFamilyName: 'Reserve', personGivenName: 'Kees' }),
+  reportPlayer(4, 'Kees Reserve', { personFamilyName: 'Reserve', personGivenName: 'Kees', personLine: 'doelman' }),
   reportPlayer(5, 'Pim Mees', {
+    cleanSheets: 4,
     matches: 10,
     minutes: 900,
     personFamilyName: 'Mees',
     personGivenName: 'Pim',
+    personLine: 'doelman',
     starts: 10,
     substitutedOff: 1,
     wholeMatches: 9,

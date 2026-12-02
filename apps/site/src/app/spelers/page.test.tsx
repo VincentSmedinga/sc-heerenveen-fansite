@@ -287,6 +287,7 @@ describe('the page /spelers', () => {
       'assists',
       'minuten',
       'invallers-die-scoorden',
+      'doelmannen',
       'negentig-minuten',
       'starters',
       'finishers',

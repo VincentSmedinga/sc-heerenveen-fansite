@@ -62,16 +62,17 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'meeste-seizoenen-in-de-selectie',
   ],
   // The theme page Speeltijd of Spelers (#1888), for a season with line-ups: the cards Alle
-  // spelers, Minuten, Assists, Invallers die scoorden and Kaarten (#1893), and Negentig
-  // minuten, Starters and Finishers (#1881) after them. The cards that were on the page Cijfers
-  // keep the anchors they had there, which is gone. The made-up season has a match report that
-  // is klaar. Cijfers van de fans has no anchor.
+  // spelers, Minuten, Assists, Invallers die scoorden, Kaarten (#1893) and Doelmannen (#1894),
+  // and Negentig minuten, Starters and Finishers (#1881) after them. The cards that were on the
+  // page Cijfers keep the anchors they had there, which is gone. The made-up season has a match
+  // report that is klaar. Cijfers van de fans has no anchor.
   '/spelers/speeltijd': [
     'alle-spelers',
     'minuten',
     'assists',
     'invallers-die-scoorden',
     'kaarten',
+    'doelmannen',
     'negentig-minuten',
     'starters',
     'finishers',
