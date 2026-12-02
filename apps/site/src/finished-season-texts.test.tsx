@@ -248,7 +248,7 @@ describe('the cards with the figures of the reports in a season that is over', (
 
   it('names the season on the card Doelmannen', () => {
     expect(plain(html(<GoalkeepersCard {...props} seasonOnImage={over} />))).toContain(
-      'In de verslagen van 2007/08 staat geen doelman.',
+      'In 2007/08 stond geen doelman in de verslagen.',
     )
     expect(plain(html(<GoalkeepersCard {...props} />))).toContain('Nog geen doelman in de verslagen.')
   })

@@ -285,6 +285,21 @@ export async function findReportGoalDifferences(db: ReportDatabase, season: stri
 }
 
 /**
+ * Whether a player of ours kept a clean sheet in a match (#1894): he was in the line-up, was
+ * not taken off and not sent off, and we conceded no goal (`goals_against` of the match, so
+ * extra time counts and a penalty shoot-out does not). A player taken off in the last minute
+ * loses it too, as the report says he went off. It is the one place of the rule.
+ */
+export function keptCleanSheet(player: {
+  goalsAgainst: null | number
+  sentOff: boolean
+  starter: boolean
+  wentOff: boolean
+}): boolean {
+  return player.starter && !player.wentOff && !player.sentOff && player.goalsAgainst === 0
+}
+
+/**
  * The played matches of a season with a report, from the first to the last, whatever the
  * status of the report: `bezig` or `klaar`. The caller checks the rules and decides what a
  * report that is not `klaar` shows. A match without a report is not in it.
@@ -563,10 +578,6 @@ export async function readPlayerReportStats(
 
         if (!wentOff && !sentOff) {
           found.wholeMatches++
-
-          if (match.goalsAgainst === 0) {
-            found.cleanSheets++
-          }
         }
       } else {
         found.substitutions++
@@ -574,6 +585,10 @@ export async function readPlayerReportStats(
 
       if (wentOff) {
         found.substitutedOff++
+      }
+
+      if (keptCleanSheet({ goalsAgainst: match.goalsAgainst, sentOff, starter: player.starter, wentOff })) {
+        found.cleanSheets++
       }
     }
 

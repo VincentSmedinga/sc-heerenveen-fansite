@@ -41,6 +41,8 @@ export type GoalkeeperRow = {
   matches: number
   minutes: number
   name: string
+  /** What the column of the names sorts on: the family name without its prefix. */
+  sortName: string
   surname: string
 }
 
@@ -98,6 +100,7 @@ export function goalkeeperRows(players: readonly PlayerReportStats[]): Goalkeepe
       matches: stats.matches,
       minutes: stats.minutes,
       name: stats.name,
+      sortName: sortNameOf(stats),
       ...nameOf(stats),
       ...hrefOf(stats),
     }))

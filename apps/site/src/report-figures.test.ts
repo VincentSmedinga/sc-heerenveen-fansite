@@ -189,5 +189,7 @@ describe('goalkeeperRows', () => {
       ['Wouda', 1, 90, 0, undefined],
       ['Bok', 0, 0, 0, undefined],
     ])
+    // The column of the names sorts on the family name, as the rows stand.
+    expect(rows.map((row) => row.sortName)).toEqual(['Aal', 'Eik', 'Wouda', 'Bok'])
   })
 })

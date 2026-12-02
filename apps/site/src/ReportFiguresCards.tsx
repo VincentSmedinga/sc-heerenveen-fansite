@@ -279,7 +279,7 @@ export function GoalkeepersCard({
         <Text>
           {seasonOnImage === undefined
             ? 'Nog geen doelman in de verslagen.'
-            : `In de verslagen van ${seasonOnImage} staat geen doelman.`}
+            : `In ${seasonOnImage} stond geen doelman in de verslagen.`}
         </Text>
       ) : (
         <>
@@ -294,6 +294,7 @@ export function GoalkeepersCard({
               cells: [row.matches, row.minutes, row.cleanSheets],
               display: <PlayerName givenName={row.givenName} href={row.href} surname={row.surname} />,
               header: row.name,
+              sortHeader: row.sortName,
             }))}
           />
         </>

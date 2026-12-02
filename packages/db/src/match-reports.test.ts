@@ -11,6 +11,7 @@ import { withClubs } from './clubs.ts'
 import {
   findReportedMatch,
   findReportGoalDifferences,
+  keptCleanSheet,
   listReportedMatches,
   listScheduledMatches,
   listSeasonReports,
@@ -762,8 +763,8 @@ describe('the numbers of the players from the reports', () => {
       penaltiesFor: 3,
       round: 'Tweede ronde',
     })
-    // Eruit starts and is taken off, Rood starts and is sent off, Erin comes on: none of them
-    // keeps the clean sheet of a match without a goal against.
+    // Eruit starts and is taken off in the last minute, Rood starts and is sent off, Erin comes
+    // on: none of them keeps the clean sheet of a match without a goal against.
     const offMatch = await playedMatch({ goalsAgainst: 0, goalsFor: 2, matchDate: '2026-09-05', round: 'Speelronde 4' })
     const redMatch = await playedMatch({ goalsAgainst: 0, goalsFor: 1, matchDate: '2026-09-12', round: 'Speelronde 5' })
 
@@ -784,7 +785,7 @@ describe('the numbers of the players from the reports', () => {
 
     await database.db
       .insert(matchSubstitutions)
-      .values({ appearanceInId: on, appearanceOutId: off, matchId: offMatch, minute: 80, ours: true })
+      .values({ appearanceInId: on, appearanceOutId: off, matchId: offMatch, minute: 90, ours: true })
     await database.db
       .insert(matchCards)
       .values({ appearanceId: red, kind: 'rood', matchId: redMatch, minute: 85, ours: true })
@@ -797,6 +798,18 @@ describe('the numbers of the players from the reports', () => {
     expect(of(rood)).toMatchObject({ cleanSheets: 0, matches: 1 })
     expect(of(erin)).toMatchObject({ cleanSheets: 0, matches: 1, substitutions: 1 })
     expect(of(bank)).toMatchObject({ cleanSheets: 0, matches: 0, minutes: 0 })
+  })
+
+  it('keeps the rule of the clean sheet in one place', () => {
+    const kept = { goalsAgainst: 0, sentOff: false, starter: true, wentOff: false }
+
+    expect(keptCleanSheet(kept)).toBe(true)
+    // Taken off, also in the last minute: the report says he went off.
+    expect(keptCleanSheet({ ...kept, wentOff: true })).toBe(false)
+    expect(keptCleanSheet({ ...kept, sentOff: true })).toBe(false)
+    expect(keptCleanSheet({ ...kept, starter: false })).toBe(false)
+    expect(keptCleanSheet({ ...kept, goalsAgainst: 1 })).toBe(false)
+    expect(keptCleanSheet({ ...kept, goalsAgainst: null })).toBe(false)
   })
 
   it('counts the goals of a player who came on from the bench as substitute goals', async () => {
