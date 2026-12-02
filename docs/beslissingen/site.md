@@ -9631,7 +9631,7 @@
   - **Waar en wanneer:** alleen bij een seizoen met minstens één verslag dat klaar is, en niet op `/spelers/cijfers/alle`: de opstellingen kennen we maar van een deel van de seizoenen, dus een telling over alle seizoenen zou spelers overslaan (#1207, #1226).
     De kaarten volgen de keuze van competitie en zeggen onder de kaart van hoeveel gespeelde wedstrijden ze geen verslag hebben, met dezelfde zin als de kaarten ernaast.
   - **Leeg:** de kaart blijft staan met een zin, zonder knop voor een afbeelding: "Nog niemand speelde een volle wedstrijd.", "Nog niemand werd gewisseld." en "Nog niemand viel in.", en voor een afgelopen seizoen met zijn naam, zoals "In 2005/06 viel niemand in." (zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_).
-  - **Volgorde en plek:** na Invallers die scoorden in de zijkolom, met de ankers `#negentig-minuten`, `#starters` en `#finishers`, en in de balk "Op deze pagina:" de links Negentig minuten, Gewisseld en Ingevallen.
+  - **Volgorde en plek:** na Invallers die scoorden in de zijkolom, met de ankers `#negentig-minuten`, `#starters` en `#finishers`, en in de balk "Op deze pagina:" de links Negentig minuten, Starters en Finishers.
   - **Geen migratie:** `readPlayerReportStats` geeft per speler `wholeMatches` erbij, naast `starts` en `substitutedOff`.
     Er is geen nieuwe kolom en geen nieuwe vraag.
 - **Waarom:** de gegevens zijn er al, en de drie vragen horen bij een supporter die over spelers praat: wie speelt altijd door, wie gaat vaak eruit, wie is de invaller.
