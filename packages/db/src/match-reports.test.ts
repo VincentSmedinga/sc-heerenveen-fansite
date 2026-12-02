@@ -611,6 +611,7 @@ describe('the numbers of the players from the reports', () => {
     substitutedOff: 0,
     substituteGoals: 0,
     substitutions: 0,
+    wholeMatches: 0,
     yellowCards: 0,
     yellowRedCards: 0,
   }
@@ -628,6 +629,7 @@ describe('the numbers of the players from the reports', () => {
         name: 'Luca Oyen',
         playerId: oyen,
         starts: 2,
+        wholeMatches: 1,
         yellowCards: 1,
         yellowRedCards: 1,
       },
@@ -663,6 +665,56 @@ describe('the numbers of the players from the reports', () => {
     expect(found.find((row) => row.name === 'Sander Vos')).toMatchObject({ substitutedOff: 1 })
     // Oyen was sent off in the cup match with a yellow-red card: he did not go off for another.
     expect(found.find((row) => row.playerId === oyen)).toMatchObject({ substitutedOff: 0 })
+  })
+
+  it('counts the whole matches: in the line-up, not taken off and not sent off, extra time included', async () => {
+    const full = await player('Piet Heel', 1)
+    const off = await player('Sander Eruit', 2)
+    const sentOff = await player('Rik Rood', 3)
+    const cameOn = await player('Jan Erin', 4)
+    const cameOnAndOff = await player('Kees Erin Eruit', 5)
+    const benched = await player('Bas Bank', 6)
+    const late = await player('Lars Laat', 8)
+    const replaced = await player('Wim Vervangen', 7)
+    const match = await playedMatch({ competition: 'KNVB Beker', extraTime: true, round: 'Eerste ronde' })
+
+    await report(match)
+
+    await appearance(match, { playerId: full, shirtNumber: 1, sourceName: 'Piet Heel' })
+    const o = await appearance(match, { playerId: off, shirtNumber: 2, sourceName: 'Sander Eruit' })
+    const r = await appearance(match, { playerId: sentOff, shirtNumber: 3, sourceName: 'Rik Rood' })
+    const w = await appearance(match, { playerId: replaced, shirtNumber: 7, sourceName: 'Wim Vervangen' })
+    const c = await appearance(match, { playerId: cameOn, shirtNumber: 4, sourceName: 'Jan Erin', starter: false })
+    const e = await appearance(match, {
+      playerId: cameOnAndOff,
+      shirtNumber: 5,
+      sourceName: 'Kees Erin Eruit',
+      starter: false,
+    })
+
+    const l = await appearance(match, { playerId: late, shirtNumber: 8, sourceName: 'Lars Laat', starter: false })
+
+    await appearance(match, { playerId: benched, shirtNumber: 6, sourceName: 'Bas Bank', starter: false })
+    await database.db.insert(matchSubstitutions).values([
+      { appearanceInId: c, appearanceOutId: o, matchId: match, minute: 60, ours: true },
+      { appearanceInId: e, appearanceOutId: w, matchId: match, minute: 70, ours: true },
+      { appearanceInId: l, appearanceOutId: e, matchId: match, minute: 100, ours: true },
+    ])
+    await database.db
+      .insert(matchCards)
+      .values([{ appearanceId: r, kind: 'rood', matchId: match, minute: 40, ours: true }])
+
+    const found = await readPlayerReportStats(database.db, season)
+    const whole = (name: string) => found.find((row) => row.name === name)?.wholeMatches
+
+    expect(whole('Piet Heel')).toBe(1)
+    expect(whole('Sander Eruit')).toBe(0)
+    expect(whole('Rik Rood')).toBe(0)
+    expect(whole('Jan Erin')).toBe(0)
+    expect(whole('Kees Erin Eruit')).toBe(0)
+    expect(whole('Wim Vervangen')).toBe(0)
+    expect(whole('Bas Bank')).toBe(0)
+    expect(whole('Lars Laat')).toBe(0)
   })
 
   it('counts the goals of a player who came on from the bench as substitute goals', async () => {

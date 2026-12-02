@@ -18,6 +18,7 @@ const none = {
   substitutedOff: 0,
   substituteGoals: 0,
   substitutions: 0,
+  wholeMatches: 0,
   yellowCards: 0,
   yellowRedCards: 0,
 }
@@ -30,9 +31,9 @@ export const reportPlayer = (
 ): PlayerReportStats => ({ ...none, name, playerId, ...values })
 
 /**
- * Five players of ours: Oyen with the most minutes, Vos and Mees with the same minutes and Vos
- * with the same assists as Bank, Reserve who was on the bench and never came on, and Bank who
- * came on and scored twice.
+ * Five players of ours: Oyen with the most minutes, Vos and Mees with the same minutes and the
+ * same whole matches, Vos with the same assists as Bank, Reserve who was on the bench and never
+ * came on, and Bank who came on and scored twice.
  */
 export const reportPlayers: PlayerReportStats[] = [
   reportPlayer(1, 'Luca Oyen', {
@@ -45,6 +46,7 @@ export const reportPlayers: PlayerReportStats[] = [
     starts: 10,
     substitutedOff: 4,
     substitutions: 2,
+    wholeMatches: 6,
     yellowCards: 3,
   }),
   reportPlayer(2, 'Sander Vos', {
@@ -56,6 +58,7 @@ export const reportPlayers: PlayerReportStats[] = [
     personGivenName: 'Sander',
     redCards: 1,
     starts: 10,
+    wholeMatches: 9,
     yellowCards: 1,
     yellowRedCards: 1,
   }),
@@ -76,6 +79,8 @@ export const reportPlayers: PlayerReportStats[] = [
     personFamilyName: 'Mees',
     personGivenName: 'Pim',
     starts: 10,
+    substitutedOff: 1,
+    wholeMatches: 9,
   }),
 ]
 

@@ -6,16 +6,24 @@ import { capitaliseName } from '@fansite/shared/player-name'
 import { playerHref } from './player-address'
 import { personNameParts, personSortName } from './player-name'
 
-// What the cards of the page Spelers work out from the match reports (#832): the lists of
-// the assists, the minutes and the substitutes who scored (#1224), and the table of all the
-// players. The numbers come from `readPlayerReportStats`, which counts the reports that are
-// `klaar`; this file only puts them in order and in the shape the components show.
+// What the cards of the page Spelers work out from the match reports (#832): the lists of the
+// assists, the minutes, the substitutes who scored (#1224), the whole matches, the times off
+// and the times on (#1881), and the table of all the players. The numbers come from
+// `readPlayerReportStats`, which counts the reports that are `klaar`; this file only puts them
+// in order and in the shape the components show.
 
 /** How many places the lists of the assists and the minutes have, as the goal scorers do. */
 export const reportPlaces = 5
 
-/** A figure the lists are for. */
-export type RankedFigure = 'assists' | 'minutes' | 'substituteGoals'
+/**
+ * A figure the lists are for. `substituted` is the times a player came on (the column
+ * `substituted`, ingevallen) and `substitutedOff` the times he went off for another player.
+ */
+export type RankedFigure = 'assists' | 'minutes' | 'substituted' | 'substitutedOff' | 'substituteGoals' | 'wholeMatches'
+
+/** The count of a player that each list ranks by. */
+const rankedCount = (stats: PlayerReportStats, figure: RankedFigure) =>
+  figure === 'substituted' ? stats.substitutions : stats[figure]
 
 /** The figures of the players of a season and a competition choice, and what they rest on. */
 export type ReportFigures = {
@@ -57,22 +65,25 @@ export function figureRows(players: readonly PlayerReportStats[]): PlayerFigures
 }
 
 /**
- * The places of a list of assists or minutes: the players with more than nothing, from the most
- * down, equal figures sharing a place (the first of them is the place, so two players on the
- * second place are followed by the fourth). The list is cut to the first five places when `top`
- * is set, and a tie that reaches over the edge keeps all its players, as the goal scorers do.
- * Each place is a row, with every player who shares it.
+ * The places of a list of assists, minutes or another figure of `RankedFigure`: the players
+ * with more than nothing, from the most down, equal figures sharing a place (the first of them
+ * is the place, so two players on the second place are followed by the fourth). The list is cut
+ * to the first five places when `top` is set, and a tie that reaches over the edge keeps all
+ * its players, as the goal scorers do. Each place is a row, with every player who shares it.
  */
 export function rankedPlaces(
   players: readonly PlayerReportStats[],
   figure: RankedFigure,
   top: boolean,
 ): { rows: TopScorersTableRow[]; total: number } {
-  const counted = players.filter((stats) => stats[figure] > 0).toSorted((a, b) => b[figure] - a[figure] || byName(a, b))
+  const counted = players
+    .filter((stats) => rankedCount(stats, figure) > 0)
+    .toSorted((a, b) => rankedCount(b, figure) - rankedCount(a, figure) || byName(a, b))
   const rows: TopScorersTableRow[] = []
 
   for (const stats of counted) {
-    const position = counted.findIndex((other) => other[figure] === stats[figure]) + 1
+    const count = rankedCount(stats, figure)
+    const position = counted.findIndex((other) => rankedCount(other, figure) === count) + 1
     const player = { id: stats.playerId, ...nameOf(stats), ...hrefOf(stats) }
     const last = rows.at(-1)
 
@@ -82,7 +93,7 @@ export function rankedPlaces(
     if (last?.position === position) {
       last.players.push(player)
     } else {
-      rows.push({ goals: stats[figure], players: [player], position })
+      rows.push({ goals: count, players: [player], position })
     }
   }
 

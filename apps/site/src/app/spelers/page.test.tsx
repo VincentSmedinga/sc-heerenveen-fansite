@@ -225,6 +225,9 @@ describe('the page /spelers', () => {
       'assists',
       'minuten',
       'invallers-die-scoorden',
+      'volle-wedstrijden',
+      'vaakst-gewisseld',
+      'vaakst-ingevallen',
     ]) {
       expect(html).not.toContain(`id="${id}"`)
     }

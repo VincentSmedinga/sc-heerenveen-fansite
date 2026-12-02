@@ -21,6 +21,17 @@ vi.mock('#src/matches', async (importOriginal) => ({
 vi.mock('#src/season-player-stats', () => ({ getSeasonPlayerStats: vi.fn() }))
 vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn(), seasonHasReports: vi.fn() }))
 
+/** The cards with the figures of the reports. */
+const cardIds = [
+  'alle-spelers',
+  'assists',
+  'invallers-die-scoorden',
+  'minuten',
+  'vaakst-gewisseld',
+  'vaakst-ingevallen',
+  'volle-wedstrijden',
+]
+
 // The afternoon of Friday 23 October 2026 in the Netherlands.
 const now = new Date('2026-10-23T13:40:00Z')
 
@@ -55,10 +66,10 @@ afterEach(() => {
 })
 
 describe('the cards with the figures of the match reports on /spelers/cijfers', () => {
-  it('has the cards Alle spelers, Assists and Minuten for a season with a report that is klaar', async () => {
+  it('has the cards Alle spelers, Assists, Minuten and the five of the substitutions for a season with a report that is klaar', async () => {
     const html = await render()
 
-    for (const id of ['alle-spelers', 'assists', 'invallers-die-scoorden', 'minuten']) {
+    for (const id of cardIds) {
       expect(html).toContain(`id="${id}"`)
     }
   })
@@ -73,7 +84,10 @@ describe('the cards with the figures of the match reports on /spelers/cijfers', 
     expect(sidebar).not.toContain('id="alle-spelers"')
     expect(sidebar.indexOf('id="assists"')).toBeLessThan(sidebar.indexOf('id="minuten"'))
     expect(sidebar.indexOf('id="minuten"')).toBeLessThan(sidebar.indexOf('id="invallers-die-scoorden"'))
-    expect(sidebar.indexOf('id="invallers-die-scoorden"')).toBeLessThan(sidebar.indexOf('id="bijzondere-doelpunten"'))
+    expect(sidebar.indexOf('id="invallers-die-scoorden"')).toBeLessThan(sidebar.indexOf('id="volle-wedstrijden"'))
+    expect(sidebar.indexOf('id="volle-wedstrijden"')).toBeLessThan(sidebar.indexOf('id="vaakst-gewisseld"'))
+    expect(sidebar.indexOf('id="vaakst-gewisseld"')).toBeLessThan(sidebar.indexOf('id="vaakst-ingevallen"'))
+    expect(sidebar.indexOf('id="vaakst-ingevallen"')).toBeLessThan(sidebar.indexOf('id="bijzondere-doelpunten"'))
     expect(sidebar.indexOf('id="bijzondere-doelpunten"')).toBeLessThan(sidebar.indexOf('Bron: Wikipedia'))
   })
 
@@ -87,7 +101,7 @@ describe('the cards with the figures of the match reports on /spelers/cijfers', 
   it('says how many of the played matches each card rests on, and names no source: the figures are our own', async () => {
     const html = await render()
 
-    for (const id of ['alle-spelers', 'assists', 'invallers-die-scoorden', 'minuten']) {
+    for (const id of cardIds) {
       const card = cardOf(html, id)
 
       expect(plain(card)).toContain('Van 2 van de 14 wedstrijden kennen we ')
@@ -98,7 +112,7 @@ describe('the cards with the figures of the match reports on /spelers/cijfers', 
   it('has a button for an image on each card', async () => {
     const html = await render()
 
-    for (const id of ['alle-spelers', 'assists', 'invallers-die-scoorden', 'minuten']) {
+    for (const id of cardIds) {
       expect(cardOf(html, id)).toMatch(/hf-card-shareable/)
     }
   })
@@ -142,6 +156,96 @@ describe('the cards with the figures of the match reports on /spelers/cijfers', 
     expect(plain(html)).toContain('Van 2 van de 14 wedstrijden kennen we de invallers niet.')
   })
 
+  it('has the whole matches with level players on one place, and says how many players played one', async () => {
+    const card = plain(cardOf(await render(), 'volle-wedstrijden'))
+
+    expect(card).toContain('3 spelers speelden een volle wedstrijd')
+    expect(card).toContain(
+      'De top 5 van de spelers met de meeste volle wedstrijden bij sc Heerenveen in het seizoen 2026/27, in alle competities',
+    )
+    expect(card).toMatch(/1.*Pim Mees, Sander Vos.*9.*3.*Luca Oyen.*6/s)
+  })
+
+  it('has the players who were taken off most, and says how many were', async () => {
+    const card = plain(cardOf(await render(), 'vaakst-gewisseld'))
+
+    expect(card).toContain('2 spelers werden gewisseld')
+    expect(card).toContain(
+      'De top 5 van de spelers die het vaakst werden gewisseld bij sc Heerenveen in het seizoen 2026/27, in alle competities',
+    )
+    expect(card).toMatch(/1.*Luca Oyen.*4.*2.*Pim Mees.*1/s)
+  })
+
+  it('has the players who came on most, and a player who came on and went off is in both lists', async () => {
+    const html = await render()
+    const card = plain(cardOf(html, 'vaakst-ingevallen'))
+
+    expect(card).toContain('2 spelers vielen in')
+    expect(card).toContain(
+      'De top 5 van de spelers die het vaakst invielen voor sc Heerenveen in het seizoen 2026/27, in alle competities',
+    )
+    expect(card).toMatch(/1.*Jan Bank.*6.*2.*Luca Oyen.*2/s)
+    // Oyen came on twice and was taken off four times.
+    expect(plain(cardOf(html, 'vaakst-gewisseld'))).toContain('Luca Oyen')
+  })
+
+  it('has a column header for each of the new cards that a screen reader can read', async () => {
+    const html = await render()
+
+    expect(cardOf(html, 'volle-wedstrijden')).toContain('basis')
+    expect(cardOf(html, 'vaakst-gewisseld')).toContain('gewisseld')
+    expect(cardOf(html, 'vaakst-ingevallen')).toContain('ingevallen')
+    for (const id of ['volle-wedstrijden', 'vaakst-gewisseld', 'vaakst-ingevallen']) {
+      expect(cardOf(html, id)).toContain('<caption class="hf-visually-hidden">')
+      expect(cardOf(html, id)).toMatch(/<th scope="col"/)
+    }
+  })
+
+  it('has the three cards with a sentence and no table or button when nobody has a figure', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({
+      ...figuresData,
+      players: figuresData.players.map((player) => ({
+        ...player,
+        substitutedOff: 0,
+        substitutions: 0,
+        wholeMatches: 0,
+      })),
+    })
+
+    const html = await render()
+
+    for (const [id, sentence] of [
+      ['volle-wedstrijden', 'Nog niemand speelde een volle wedstrijd.'],
+      ['vaakst-gewisseld', 'Nog niemand werd gewisseld.'],
+      ['vaakst-ingevallen', 'Nog niemand viel in.'],
+    ] as const) {
+      expect(plain(cardOf(html, id))).toContain(sentence)
+      expect(cardOf(html, id)).not.toContain('<table')
+      expect(cardOf(html, id)).not.toContain('hf-card-shareable')
+    }
+  })
+
+  it('keeps the three cards for a competition without a report, and says what they rest on', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({
+      known: 0,
+      maxMinutes: 0,
+      played: 12,
+      players: [],
+      seasonHasReports: true,
+    })
+
+    const html = await render({ competitie: 'eredivisie' })
+
+    for (const [id, unknown] of [
+      ['volle-wedstrijden', 'de volle wedstrijden'],
+      ['vaakst-gewisseld', 'de wissels'],
+      ['vaakst-ingevallen', 'de invallers'],
+    ] as const) {
+      expect(plain(cardOf(html, id))).toContain(`Van 12 van de 12 wedstrijden kennen we ${unknown} niet.`)
+      expect(cardOf(html, id)).not.toContain('hf-card-shareable')
+    }
+  })
+
   it('has the table with every player of the reports, with a caption and column headers that have a scope, and the bench player with zeros', async () => {
     const html = cardOf(await render(), 'alle-spelers')
 
@@ -174,7 +278,7 @@ describe('the cards with the figures of the match reports on /spelers/cijfers', 
 
     const html = await render()
 
-    for (const id of ['alle-spelers', 'assists', 'invallers-die-scoorden', 'minuten']) {
+    for (const id of cardIds) {
       expect(html).not.toContain(`id="${id}"`)
     }
     expect(html).not.toContain('Op basis van')

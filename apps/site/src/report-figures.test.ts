@@ -12,6 +12,30 @@ describe('rankedPlaces', () => {
     expect(rows[0]?.players.map((player) => player.surname)).toEqual(['Bank'])
   })
 
+  it('ranks the whole matches, the times a player went off and the times he came on, each from the most down', () => {
+    const places = (figure: 'substituted' | 'substitutedOff' | 'wholeMatches') =>
+      rankedPlaces(reportPlayers, figure, false).rows.map((row) => [
+        row.position,
+        row.goals,
+        row.players.map((player) => player.surname),
+      ])
+
+    // Mees and Vos share the first place, so Oyen is third.
+    expect(places('wholeMatches')).toEqual([
+      [1, 9, ['Mees', 'Vos']],
+      [3, 6, ['Oyen']],
+    ])
+    expect(places('substitutedOff')).toEqual([
+      [1, 4, ['Oyen']],
+      [2, 1, ['Mees']],
+    ])
+    // The times he came on are `substitutions` of the player.
+    expect(places('substituted')).toEqual([
+      [1, 6, ['Bank']],
+      [2, 2, ['Oyen']],
+    ])
+  })
+
   it('puts players with the same figure on one place, as one row, in the order of their names, and the next place after them', () => {
     const { rows, total } = rankedPlaces(reportPlayers, 'assists', false)
 
