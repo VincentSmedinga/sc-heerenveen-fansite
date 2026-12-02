@@ -73,12 +73,13 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/resultaten/2025-26', () => {
-  it('has the theme as its only h1, then the four cards as h2, in the order of a phone, and no groups', async () => {
+  it('has the theme as its only h1, then the five cards as h2, in the order of a phone, and no groups', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual([
       '1 ',
       '2 uitslagen-geteld',
+      '2 per-dag-van-de-week',
       '2 thuis-en-uit',
       '2 records',
       '2 opponents-link-heading',
@@ -92,7 +93,10 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
     const html = await render()
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
-    expect(sections.map(([, label]) => label)).toEqual(['De uitslagen', 'Thuis en uit, de records en de tegenstanders'])
+    expect(sections.map(([, label]) => label)).toEqual([
+      'De uitslagen en de dagen van de week',
+      'Thuis en uit, de records en de tegenstanders',
+    ])
     expect(html.indexOf('id="uitslagen-geteld"')).toBeLessThan(sections[1]!.index)
     expect(html.indexOf('id="thuis-en-uit"')).toBeGreaterThan(sections[1]!.index)
     // The choices and the key figures come before the cards, for the eye and for the keyboard.
@@ -125,6 +129,54 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
     expect(cardOf(html, 'thuis-en-uit')).toMatch(/<th scope="row">Gespeeld<\/th><td[^>]*>0<\/td><td[^>]*>1<\/td>/)
     expect(cardOf(html, 'records')).toContain('Voorbeeld United')
     expect(cardOf(html, 'records')).not.toContain('Vorig Seizoen FC')
+  })
+
+  describe('the card Per dag van de week', () => {
+    // The matches are on Saturday 20 September (a win), Saturday 4 October (a draw) and
+    // Tuesday 28 October (a defeat in the cup).
+    const rowsOf = (html: string) =>
+      [...cardOf(html, 'per-dag-van-de-week').matchAll(/<tr><th scope="row">([^<]*)<\/th>(.*?)<\/tr>/g)].map(
+        ([, day, cells]) => [day, ...[...(cells ?? '').matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(([, cell]) => cell)],
+      )
+
+    it('comes after Uitslagen geteld, with the day as the header of its row and the days in a fixed order', async () => {
+      const html = await render()
+
+      expect(html.indexOf('id="uitslagen-geteld"')).toBeLessThan(html.indexOf('id="per-dag-van-de-week"'))
+      expect(html.indexOf('id="per-dag-van-de-week"')).toBeLessThan(html.indexOf('id="thuis-en-uit"'))
+      expect(cardOf(html, 'per-dag-van-de-week')).toContain(
+        'De uitslagen van sc Heerenveen per dag van de week in 2025/26',
+      )
+      // The matches are in another order than the week, and the days stand in the order of it.
+      expect(rowsOf(html).map(([day]) => day)).toEqual(['Dinsdag', 'Zaterdag'])
+    })
+
+    it('counts the days of all the matches, without points where the cup is among them', async () => {
+      const html = await render()
+      const card = cardOf(html, 'per-dag-van-de-week')
+
+      expect(rowsOf(html)).toEqual([
+        ['Dinsdag', '1', '0', '0', '1'],
+        ['Zaterdag', '2', '1', '1', '0'],
+      ])
+      expect(card).not.toContain('punten per wedstrijd')
+      expect(card).toContain('Telt de gespeelde wedstrijden met een uitslag in alle competities.')
+      expect(card).not.toContain('<table class="hf-data-table hf-data-table-sortable')
+    })
+
+    it('follows the choice of competition, and gives the points per match for the Eredivisie', async () => {
+      const league = await render({ competitie: 'eredivisie' })
+      const cup = await render({ competitie: 'beker' })
+
+      expect(rowsOf(league)).toEqual([['Zaterdag', '2', '1', '1', '0', '2,00']])
+      expect(cardOf(league, 'per-dag-van-de-week')).toContain('in de Eredivisie.')
+      expect(rowsOf(cup)).toEqual([['Dinsdag', '1', '0', '0', '1']])
+      expect(cardOf(cup, 'per-dag-van-de-week')).toContain('in de KNVB Beker en de Johan Cruijff Schaal.')
+    })
+
+    it('has the button for an image, as the cards beside it do', async () => {
+      expect(cardOf(await render(), 'per-dag-van-de-week')).toContain('data-hf-card-share')
+    })
   })
 
   it('has the choices beside the heading: the season, with "Alle seizoenen" first, and the switch', async () => {

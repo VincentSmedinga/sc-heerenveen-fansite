@@ -1162,7 +1162,7 @@ await withEmptyDatabase((database) =>
     )
 
     // The theme page Resultaten (#1814): the theme as the heading, the choices beside it, four
-    // key figures and four cards of level 2, the last with a link (#1818), without a bar "Op
+    // key figures and five cards of level 2, the last with a link (#1818), without a bar "Op
     // deze pagina".
     const resultsPage = await fetch(`${origin}/wedstrijden/resultaten`)
     const resultsHtml = await resultsPage.text()
@@ -1171,7 +1171,7 @@ await withEmptyDatabase((database) =>
     assert.match(resultsHtml, /<h1 class="hf-heading-1">Resultaten<\/h1><\/div><div class="hf-page-toolbar"/)
     assert.deepEqual(
       [...resultsHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
-      ['2 uitslagen-geteld', '2 thuis-en-uit', '2 records', '2 opponents-link-heading'],
+      ['2 uitslagen-geteld', '2 per-dag-van-de-week', '2 thuis-en-uit', '2 records', '2 opponents-link-heading'],
     )
     assert.deepEqual(
       [...resultsHtml.matchAll(/<span class="hf-key-figure-label">([^<]+)<\/span>/g)].map(([, label]) => label),
@@ -1283,6 +1283,12 @@ await withEmptyDatabase((database) =>
     assert.match(
       resultsHtml,
       /<h2[^>]*id="uitslagen-geteld">.*?Uitslagen getel.*?<\/h2>.*?<div aria-hidden="true" class="hf-donut-chart">.*?<div class="hf-data-table-group hf-data-table-group-fit"[^>]*>.*?<th scope="col"><span aria-hidden="true">Winst \d+×<\/span><span class="hf-visually-hidden">Winst, \d+ keer<\/span><\/th>.*?<th scope="row"><span aria-hidden="true" class="hf-donut-chart-swatch [^"]*" style="--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"><\/span><span class="hf-data-table-marked">(?:<a href="\/wedstrijden\/zoeken\?[^"]*">)?\d+–\d+(?:<span class="hf-visually-hidden">, toon de [^<]*<\/span><\/a>)?<\/span><span class="hf-visually-hidden">, (?:winst|gelijk|verlies)<\/span><\/th>/s,
+    )
+    // The card Per dag van de week (#1822): a table with a row for each day we played, the day
+    // as the header of its row.
+    assert.match(
+      resultsHtml,
+      /<h2[^>]*id="per-dag-van-de-week">.*?<caption class="hf-visually-hidden">De uitslagen van sc Heerenveen per dag van de week dit seizoen<\/caption>.*?<th scope="row">(?:Maandag|Dinsdag|Woensdag|Donderdag|Vrijdag|Zaterdag|Zondag)<\/th>/s,
     )
     const allResultsPage = await fetch(`${origin}/wedstrijden/resultaten/alle?competitie=eredivisie`)
     const allResultsHtml = await allResultsPage.text()
