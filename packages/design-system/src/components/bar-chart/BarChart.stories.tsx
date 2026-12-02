@@ -24,7 +24,7 @@ const meta = preview.meta({
     },
     bars: {
       description:
-        'De staafjes, één per plek: een staafje of een paar van twee naast elkaar, op dezelfde schaal. `null` is een plek zonder staafje.',
+        'De staafjes, één per plek: een staafje of een paar van twee naast elkaar, op dezelfde schaal. `null` is een plek zonder staafje. Met `hatched` heeft een staafje schuine strepen in zijn kleur, voor een getal dat minder zeker is.',
     },
     children: { description: 'Lagen op dezelfde grafiek, zoals een `BarChart.Trend`.' },
     dividers: {
@@ -58,6 +58,7 @@ const meta = preview.meta({
           'Een plek zonder staafje toont alleen de grond, zodat de grafiek laat zien hoe lang de reeks wordt.',
           'Een plek kan ook twee staafjes naast elkaar hebben, zoals de doelpunten voor en tegen: ze delen de schaal, dus je ziet per plek welke hoger is.',
           'Een `BarChart.Swatch` is de sleutel in de kleur van een staafje, voor de legenda en de kopjes van de tabel, en `BarChart.WithTable` zet de grafiek en zijn tabel naast elkaar waar de kaart ruimte heeft.',
+          'Een staafje kan gearceerd zijn, voor een getal dat minder zeker is; zeg in woorden naast de grafiek wat het patroon betekent.',
           'Het onderdeel weet niets over wat de staafjes meten: de tonen, de schaal en de nummers zijn van de pagina.',
           'Een `BarChart.Trend` tekent er een vloeiende lijn overheen, op dezelfde schaal.',
           'Met `slices` snijden vlakken met een naam de grafiek in stukken, zoals de periodes van de hoofdtrainers: de lijn loopt eroverheen, en de pagina zegt in welke rij van de zone erboven elke naam staat.',
@@ -626,4 +627,48 @@ export const SlicesWithoutNames = meta.story({
       ]}
     />
   ),
+})
+
+/** A made-up share of players from abroad per season, in percent. */
+const shares = [
+  4, 10, 10, 4, 8, 14, 30, 48, 62, 57, 44, 40, 40, 44, 58, 52, 52, 40, 63, 55, 37, 22, 55, 49, 49, 53, 46, 31, 55, 60,
+  38, 43, 55, 63, 40, 50, 45,
+]
+const uncertain = new Set([10, 11, 12, 13, 14, 16, 19, 20, 21, 22, 31, 33])
+
+const OriginCard = ({ inline }: { inline: string }) => (
+  <div style={{ maxInlineSize: inline }}>
+    <Card aria-labelledby="herkomst-kop">
+      <Heading id="herkomst-kop" level={2}>
+        Herkomst door de jaren
+      </Heading>
+      <BarChart
+        axis={{
+          labels: [0, 10, 20, 30, 36].map((index) => ({ at: index + 0.5, text: `${1990 + index}` })),
+        }}
+        bars={shares.map((value, index) => ({ hatched: uncertain.has(index), tone: 'plain', value }))}
+        max={100}
+        ticks={[0, 50, 100]}
+      />
+      <Text appearance="meta">
+        Gearceerd: een seizoen waarvan de selectie waarschijnlijk niet compleet is. 12 van de 37.
+      </Text>
+    </Card>
+  </div>
+)
+
+export const Hatched = meta.story({
+  name: 'Gearceerde staafjes voor getallen die minder zeker zijn, naast gewone',
+  render: () => <OriginCard inline="46rem" />,
+})
+
+export const HatchedPhone = meta.story({
+  name: 'Gearceerde staafjes op een smalle kaart, waar een staafje maar een paar pixels breed is',
+  render: () => <OriginCard inline="18rem" />,
+})
+
+export const HatchedDark = meta.story({
+  globals: { theme: 'dark' },
+  name: 'Gearceerde staafjes in donker: de strepen blijven in de kleur van het staafje',
+  render: () => <OriginCard inline="46rem" />,
 })
