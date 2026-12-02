@@ -119,9 +119,13 @@ describe('the names of the made-up squad of the seed', () => {
 })
 
 describe('isPlayerSlug', () => {
-  it('refuses cijfers, kies and anything that looks like a season', () => {
+  it('refuses the addresses of the pages below /spelers and anything that looks like a season', () => {
     expect(isPlayerSlug('jan-de-vries')).toBe(true)
     expect(isPlayerSlug('cijfers')).toBe(false)
+    // The three theme pages of the figures of the players (#1885).
+    expect(isPlayerSlug('doelpunten')).toBe(false)
+    expect(isPlayerSlug('speeltijd')).toBe(false)
+    expect(isPlayerSlug('historie')).toBe(false)
     expect(isPlayerSlug('kies')).toBe(false)
     expect(isPlayerSlug('overzicht')).toBe(false)
     expect(isPlayerSlug('zoeken')).toBe(false)

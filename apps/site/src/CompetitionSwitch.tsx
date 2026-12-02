@@ -1,7 +1,5 @@
-import type { PublicMatch } from '@fansite/db/queries'
-
 import { type CompetitionChoice, competitionChoices, competitionQuery, leagueLabel } from './competition'
-import { competitionOptionsOf } from './matches'
+import { competitionOptionsOf, type ScoredMatch } from './matches'
 import { SwitchLinks } from './SwitchLinks'
 
 /**
@@ -56,7 +54,8 @@ export function CompetitionSwitch({
 }: {
   address: string
   competition: CompetitionChoice
-  matches: PublicMatch[]
+  /** The matches of the season, or of all seasons, whatever else they have. */
+  matches: readonly Omit<ScoredMatch, 'goals'>[]
 }) {
   return (
     <CompetitionLinks

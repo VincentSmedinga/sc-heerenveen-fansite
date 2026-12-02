@@ -6,6 +6,7 @@ import { formatNumber } from '@fansite/design-system/number'
 import type { CompetitionTally } from './competitionTally'
 import type { CountryTally } from './countryTally'
 import type { HomeAwayTally } from './matches'
+import type { PlayerGoals } from './player-goals'
 
 import { type CompetitionChoice, leagueWords } from './competition'
 import { ourClub } from './match-page'
@@ -218,6 +219,51 @@ export function historyKeyFigures(
         },
         ...counted,
       ]
+}
+
+/**
+ * The key figures of the theme page Doelpunten of Spelers: the goals of our players, how many
+ * of them scored, the penalties they scored and the own goals, all of the matches of the
+ * choice. The own goals are of both kinds, and the note says how many of them were for us (the
+ * opponent scored in his own goal) and how many against us (a player of ours did). `since` is
+ * the first season, for the page with all seasons. Without a played match there is nothing to
+ * count, and there are no figures.
+ */
+export function playerGoalsKeyFigures(
+  goals: PlayerGoals,
+  choice: CompetitionChoice,
+  competitions: Iterable<string>,
+  since?: string,
+): KeyFigure[] {
+  if (goals.played === 0) {
+    return []
+  }
+
+  const scope = `${scopeOf(choice, competitions)}${since === undefined ? '' : ` sinds ${since}`}`
+  const own = goals.ownGoalsFor + goals.ownGoalsAgainst
+
+  return [
+    {
+      figure: formatNumber(goals.goals),
+      label: goals.goals === 1 ? 'doelpunt van spelers' : 'doelpunten van spelers',
+      note: scope,
+    },
+    {
+      figure: formatNumber(goals.scorers),
+      label: goals.scorers === 1 ? 'speler scoorde' : 'spelers scoorden',
+      note: scope,
+    },
+    {
+      figure: formatNumber(goals.penalties),
+      label: goals.penalties === 1 ? 'strafschop benut' : 'strafschoppen benut',
+      note: scope,
+    },
+    {
+      figure: formatNumber(own),
+      label: own === 1 ? 'eigen doelpunt' : 'eigen doelpunten',
+      note: `${formatNumber(goals.ownGoalsFor)} voor ons, ${formatNumber(goals.ownGoalsAgainst)} tegen ons`,
+    },
+  ]
 }
 
 /**

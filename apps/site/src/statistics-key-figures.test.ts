@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { CompetitionTally } from './competitionTally'
 import type { CountryTally } from './countryTally'
 import type { HomeAwayTally } from './matches'
+import type { PlayerGoals } from './player-goals'
 import type { PointsCount } from './points'
 
 import {
@@ -13,6 +14,7 @@ import {
   cupEuropeKeyFigures,
   goalsKeyFigures,
   historyKeyFigures,
+  playerGoalsKeyFigures,
   resultsKeyFigures,
   seasonKeyFigures,
 } from './statistics-key-figures'
@@ -301,5 +303,54 @@ describe('cupEuropeKeyFigures', () => {
     expect(text(cupEuropeKeyFigures({ ...none, countries: [country(null, 2)] }, '1990/91'))).toEqual([
       '2 wedstrijden in Europa, gespeeld sinds 1990/91',
     ])
+  })
+})
+
+describe('playerGoalsKeyFigures', () => {
+  const goals = (extra: Partial<PlayerGoals> = {}): PlayerGoals => ({
+    goals: 2123,
+    known: 1385,
+    ownGoalsAgainst: 42,
+    ownGoalsFor: 43,
+    penalties: 129,
+    played: 1385,
+    scorers: 239,
+    ...extra,
+  })
+
+  it('has the goals of the players, the people who scored, the penalties and the own goals, with how many were for and against us', () => {
+    expect(text(playerGoalsKeyFigures(goals(), 'all', league, '1990/91'))).toEqual([
+      '2.123 doelpunten van spelers, in alle competities sinds 1990/91',
+      '239 spelers scoorden, in alle competities sinds 1990/91',
+      '129 strafschoppen benut, in alle competities sinds 1990/91',
+      '85 eigen doelpunten, 43 voor ons, 42 tegen ons',
+    ])
+  })
+
+  it('names the choice of competition, and has no season in the scope of a page of one season', () => {
+    expect(text(playerGoalsKeyFigures(goals({ goals: 65 }), 'league', league))[0]).toBe(
+      '65 doelpunten van spelers, in de Eredivisie',
+    )
+  })
+
+  it('says one in the singular', () => {
+    expect(
+      text(
+        playerGoalsKeyFigures(
+          goals({ goals: 1, ownGoalsAgainst: 0, ownGoalsFor: 1, penalties: 1, scorers: 1 }),
+          'all',
+          league,
+        ),
+      ),
+    ).toEqual([
+      '1 doelpunt van spelers, in alle competities',
+      '1 speler scoorde, in alle competities',
+      '1 strafschop benut, in alle competities',
+      '1 eigen doelpunt, 1 voor ons, 0 tegen ons',
+    ])
+  })
+
+  it('has no figures without a played match', () => {
+    expect(playerGoalsKeyFigures(goals({ played: 0 }), 'all', league)).toEqual([])
   })
 })

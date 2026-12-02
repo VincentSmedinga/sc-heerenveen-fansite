@@ -126,6 +126,7 @@ const notInSitemap: string[] = [
   '/spelers/[seizoen]',
   // The figures of the players of a season that is over: only /spelers/cijfers is listed.
   '/spelers/cijfers/[seizoen]',
+  '/spelers/doelpunten/[seizoen]',
   // The matches of a season that is over: only the current season, /wedstrijden, is listed.
   '/wedstrijden/[seizoen]',
   // One page for every match with a report that is klaar: the sitemap lists them from the
