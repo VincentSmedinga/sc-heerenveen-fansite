@@ -8,12 +8,20 @@ import { matchGoalPlayerMaxLength, standingsClubMaxLength } from '@fansite/db/sc
 import type { ReadGoal, ReadMatch, ReadResult } from './read-wikipedia.ts'
 
 import { clean, clubName, cupRoundName, linkedPage, months, plain, readMatch, withoutRefn } from './read-wikipedia.ts'
-import { findHeadingAbove, findHeadingStart, findSectionHeadings } from './wikitext-headings.ts'
+import { findHeadingAbove, findHeadings, findHeadingStart, findSectionHeadings } from './wikitext-headings.ts'
 
 export type ReadCupTables = { kind: 'error'; message: string } | { kind: 'read'; matches: ReadMatch[] }
 
 export type ReadProgrammeTables =
   { kind: 'error'; message: string } | { kind: 'read'; matches: ReadMatch[]; results: ReadResult[]; unread: string[] }
+
+/**
+ * The seasons whose cup page has its matches in tables per round and no Footballbox2 blocks,
+ * with the number of matches of ours on it (#1865). The league and the other pages of such a
+ * season are read in the usual way. 2007/08 is not here: all its pages are in the list of
+ * `footballBoxPages`.
+ */
+export const cupTableSeasons: Readonly<Record<string, number>> = { '2010/11': 2 }
 
 /** The headers of a round table on the cup page, in the order of its columns. */
 const cupHeaders = ['Datum', 'Wedstrijd', 'Uitslag', 'Scoreverloop']
@@ -35,9 +43,10 @@ const roundHeading = /^(?:Inhaal )?Eredivisie (\d{4}\/\d{2}) Ronde (\d{1,2})$/u
 /**
  * Reads the round tables of the cup page for the matches of sc Heerenveen: the day, the two
  * clubs, the result with the half-time score, and the goals with their minutes. The round is
- * the heading of the second level above the table. A match of "Jong sc Heerenveen" is not one
- * of ours. A match of ours with extra time or a shoot-out is a row we do not know. The page
- * must have `matches` matches of ours.
+ * the heading of the second or third level above the table: `== 2e ronde ==` on the page of
+ * 2007/08, `=== 3e ronde ===` under `== Wedstrijden ==` on that of 2010/11. A match of
+ * "Jong sc Heerenveen" is not one of ours. A match of ours with extra time or a shoot-out is a
+ * row we do not know. The page must have `matches` matches of ours.
  */
 export function readCupTables(
   text: string,
@@ -45,7 +54,8 @@ export function readCupTables(
 ): ReadCupTables {
   const cleaned = withoutRefn(clean(text))
   const name = `the page '${title}'`
-  const headings = findSectionHeadings(cleaned)
+  // A heading of exactly two or three signs: the `====Wedstrijd====` of a final is no round.
+  const headings = findHeadings(cleaned, 3).filter(({ level, opening }) => opening === level)
   const matches: ReadMatch[] = []
   const problems: string[] = []
 

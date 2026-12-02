@@ -1,0 +1,76 @@
+== Wedstrijden ==
+=== 3e ronde ===
+Vanaf de derde ronde deden ook alle clubs uit het betaalde voetbal en FC Oss mee. De clubs die [[Europees voetbal]] speelden konden niet tegen elkaar worden geloot. Indien een amateurclub tegen een club uit het betaald voetbal speelde, speelde de amateurclub een thuiswedstrijd. De wedstrijd tussen de Rijnsburgse Boys en SV Deurne werd al na zes minuten gestaakt wegens het uitvallen van de lichtinstallatie.<ref>[https://www.telegraaf.nl/telesport/voetbal/7726136/__Licht_uit_voor_Rijnsburgse_Boys__.html?p=5,1 Licht uit voor Rijnsburgse Boys]{{Dode link|datum=november 2019 |bot=InternetArchiveBot }}, website De Telegraaf (22 september 2010)</ref> Het duel werd op 29 september hervat en na verlenging gewonnen door de thuisploeg.
+
+{{Sticky header}}
+{| class="wikitable vatop sticky-header" style="width:100%; font-size:85%;"
+|-
+! style="text-align:left width:13%" | Datum
+! style="text-align:left width:20%" | Wedstrijd
+! style="text-align:left width:11%" | Uitslag
+! style="text-align:left" | Scoreverloop
+|-
+| 21 september 2010
+| [[FC Emmen]] – '''[[sc Heerenveen]]'''
+| 1 – 3 (0 – 0)
+| 69' [[Viktor Elm]] 0-1, 82' [[Bas Dost]] 0-2, 84' [[Tjaronn Chery]] 1-2, 86' [[Mika Väyrynen]] 1-3
+|-
+| 21 september 2010
+| [[Excelsior '31]] – '''[[ADO Den Haag]]'''
+| 0 – 2 (0 – 1)
+| 23' [[Lex Immers]] 0-1, 80' [[Dmitri Bulykin]] 0-2
+|}
+
+=== 4e ronde ===
+In de vierde ronde speelden de 32 winnaars van de derde ronde. De loting werd op 23 september 2010 verricht. De duels werden gespeeld op 9, 10 en 11 november 2010.
+
+{{Sticky header}}
+{| class="wikitable vatop sticky-header" style="width:100%; font-size:85%;"
+|-
+! style="text-align:left width:13%" | Datum
+! style="text-align:left width:20%" | Wedstrijd
+! style="text-align:left width:11%" | Uitslag
+! style="text-align:left" | Scoreverloop
+|-
+| 9 november 2010
+| [[SC Cambuur]] – '''[[RKC Waalwijk]]'''
+| 1 – 4 (0 – 2)
+| 36' [[Fred Benson]] ([[Strafschop|pen]]) 0-1, 45' [[Donny de Groot]] 0-2, 60' [[Derk Boerrigter]] 0-3, 70' [[Oğuzhan Türk]] 1-3, 80' [[Roald van Hout]] 1-4
+|-
+| 9 november 2010
+| [[FC Dordrecht]] – '''[[FC Volendam]]'''
+| 1 – 2 (0 – 1)
+| 1' [[László Zsidai]] 0-1, 65' [[Moussa Kalisse]] 1-1, 78' [[Henny Schilder]] 1-2
+|-
+| 9 november 2010
+| [[sc Heerenveen]] – '''[[NAC Breda]]'''
+|0 – 2 (0 – 0)
+|48' [[Matthew Amoah]] 0-1, 53' [[Robbert Schilder]] 0-2
+|-
+| 9 november 2010
+| [[PEC Zwolle|FC Zwolle]] – '''[[FC Twente]]'''
+| 1 – 1 n.v. (1 – 1) (0 – 0)
+| 82' [[Nacer Chadli]] 0-1, 87' [[Yanic Wildschut]] 1-1<br />''FC Twente wint na strafschoppen''
+|}
+
+===Finale===
+De finale werd in het [[Stadion Feijenoord|Feyenoord Stadion]] op 8 mei 2011 gespeeld. Na afloop werd de beker uitgereikt door oud-voetballer [[Theo Pahlplatz]]. De finale werd gespeeld in de week voorafgaand aan de laatste speelronde van de [[Eredivisie 2010/11 (mannen)|Eredivisie]], waarin Ajax koploper FC Twente ontving. Beide ploegen konden nog landskampioen worden. Een week later werd Ajax kampioen van de eredivisie.
+
+====Wedstrijd====
+{{Footballbox
+| date  = <small>8 mei 2011</small><br><small>18:00</small>
+| round = <small>'''Finale [[KNVB Beker]]'''</small>
+| team1 = <big>'''[[FC Twente]]'''</big>
+| team2 = <big>'''[[AFC Ajax|Ajax]]'''</big>
+| score = <big>3 – 2  ([[Verlenging|n.v.]]) (2 – 2) (1 – 2)</big>
+| goals1= [[Wout Brama]] {{goal|45}}<br />[[Theo Janssen]] {{goal|56}}<br />[[Marc Janko]] {{goal|117}}
+| goals2= {{goal|19}} [[Demy de Zeeuw]]<br />{{goal|40}} [[Lorenzo Ebecilio]]
+| report=
+| stadium = [[Stadion Feijenoord|De Kuip]], [[Rotterdam (hoofdbetekenis)|Rotterdam]]
+| attendance =45.000
+| referee = [[Kevin Blom]]
+| penaltyscore= 
+| penalties1  = 
+| penalties2 =
+}}
+
