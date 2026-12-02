@@ -91,7 +91,7 @@ describe('the bar of /spelers/cijfers and the choice of the matches', () => {
 })
 
 describe('the links to the cards with the figures of the match reports, in the current season', () => {
-  it('has the links to Alle spelers, Linies, Assists, Minuten, Invallers, Volle wedstrijden, Gewisseld and Ingevallen, in the order of the cards, when the season has reports', async () => {
+  it('has the links to Alle spelers, Linies, Assists, Minuten, Invallers, Negentig minuten, Starters and Finishers, in the order of the cards, when the season has reports', async () => {
     vi.mocked(seasonHasReports).mockResolvedValue(true)
 
     const html = await render()
@@ -107,9 +107,9 @@ describe('the links to the cards with the figures of the match reports, in the c
       ['#assists', 'Assists'],
       ['#minuten', 'Minuten'],
       ['#invallers-die-scoorden', 'Invallers'],
-      ['#volle-wedstrijden', 'Volle wedstrijden'],
-      ['#vaakst-gewisseld', 'Gewisseld'],
-      ['#vaakst-ingevallen', 'Ingevallen'],
+      ['#negentig-minuten', 'Negentig minuten'],
+      ['#starters', 'Starters'],
+      ['#finishers', 'Finishers'],
       ['#bijzondere-doelpunten', 'Bijzondere doelpunten'],
     ])
     expect(seasonHasReports).toHaveBeenCalledWith('2026/27')

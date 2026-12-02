@@ -205,7 +205,7 @@ export async function PlayerFiguresPage({
 
 /**
  * The figures from the match reports for the cards Alle spelers, Assists, Minuten, Invallers
- * die scoorden, Volle wedstrijden, Vaakst gewisseld and Vaakst ingevallen, or undefined when
+ * die scoorden, Negentig minuten, Starters and Finishers, or undefined when
  * they could not be read (the error is logged). The cards are an extra: the page is as it was
  * without them.
  */

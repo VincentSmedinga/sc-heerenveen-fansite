@@ -14,7 +14,7 @@ export const playerFiguresShortcuts = [
  * The bar of /spelers/cijfers for a season: the links above, and when the season has match
  * reports the cards from them (#832) in the order of the page: the table Alle spelers after
  * Doelpuntenmakers in the main column, and the lists Assists, Minuten, Invallers die scoorden,
- * Volle wedstrijden, Vaakst gewisseld and Vaakst ingevallen at the start of the sidebar. A
+ * Negentig minuten, Starters and Finishers at the start of the sidebar. A
  * season without reports has none of these cards, so the bar has no links to them.
  */
 export function playerFiguresShortcutsFor(hasReports: boolean) {
@@ -31,9 +31,9 @@ export function playerFiguresShortcutsFor(hasReports: boolean) {
     { href: '#assists', label: 'Assists' },
     { href: '#minuten', label: 'Minuten' },
     { href: '#invallers-die-scoorden', label: 'Invallers' },
-    { href: '#volle-wedstrijden', label: 'Volle wedstrijden' },
-    { href: '#vaakst-gewisseld', label: 'Gewisseld' },
-    { href: '#vaakst-ingevallen', label: 'Ingevallen' },
+    { href: '#negentig-minuten', label: 'Negentig minuten' },
+    { href: '#starters', label: 'Starters' },
+    { href: '#finishers', label: 'Finishers' },
     special,
   ] as const
 }

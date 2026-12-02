@@ -671,6 +671,7 @@ describe('the numbers of the players from the reports', () => {
     const full = await player('Piet Heel', 1)
     const off = await player('Sander Eruit', 2)
     const sentOff = await player('Rik Rood', 3)
+    const yellowRed = await player('Gijs Geelrood', 9)
     const cameOn = await player('Jan Erin', 4)
     const cameOnAndOff = await player('Kees Erin Eruit', 5)
     const benched = await player('Bas Bank', 6)
@@ -683,6 +684,7 @@ describe('the numbers of the players from the reports', () => {
     await appearance(match, { playerId: full, shirtNumber: 1, sourceName: 'Piet Heel' })
     const o = await appearance(match, { playerId: off, shirtNumber: 2, sourceName: 'Sander Eruit' })
     const r = await appearance(match, { playerId: sentOff, shirtNumber: 3, sourceName: 'Rik Rood' })
+    const g = await appearance(match, { playerId: yellowRed, shirtNumber: 9, sourceName: 'Gijs Geelrood' })
     const w = await appearance(match, { playerId: replaced, shirtNumber: 7, sourceName: 'Wim Vervangen' })
     const c = await appearance(match, { playerId: cameOn, shirtNumber: 4, sourceName: 'Jan Erin', starter: false })
     const e = await appearance(match, {
@@ -700,9 +702,10 @@ describe('the numbers of the players from the reports', () => {
       { appearanceInId: e, appearanceOutId: w, matchId: match, minute: 70, ours: true },
       { appearanceInId: l, appearanceOutId: e, matchId: match, minute: 100, ours: true },
     ])
-    await database.db
-      .insert(matchCards)
-      .values([{ appearanceId: r, kind: 'rood', matchId: match, minute: 40, ours: true }])
+    await database.db.insert(matchCards).values([
+      { appearanceId: r, kind: 'rood', matchId: match, minute: 40, ours: true },
+      { appearanceId: g, kind: 'geel-rood', matchId: match, minute: 50, ours: true },
+    ])
 
     const found = await readPlayerReportStats(database.db, season)
     const whole = (name: string) => found.find((row) => row.name === name)?.wholeMatches
@@ -710,6 +713,7 @@ describe('the numbers of the players from the reports', () => {
     expect(whole('Piet Heel')).toBe(1)
     expect(whole('Sander Eruit')).toBe(0)
     expect(whole('Rik Rood')).toBe(0)
+    expect(whole('Gijs Geelrood')).toBe(0)
     expect(whole('Jan Erin')).toBe(0)
     expect(whole('Kees Erin Eruit')).toBe(0)
     expect(whole('Wim Vervangen')).toBe(0)

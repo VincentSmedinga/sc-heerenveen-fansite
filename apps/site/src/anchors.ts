@@ -38,7 +38,7 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   '/spelers': ['selectie'],
   // The cards that moved from /spelers (#1218). The old anchor topscorers comes along. The
   // cards Alle spelers, Assists, Minuten (#832), Invallers die scoorden (#1224), Volle
-  // wedstrijden, Vaakst gewisseld and Vaakst ingevallen (#1881) are there for a season with a
+  // wedstrijden, Starters and Finishers (#1881) are there for a season with a
   // match report that is klaar, which the made-up season has.
   '/spelers/cijfers': [
     'doelpuntenmakers',
@@ -48,9 +48,9 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'assists',
     'minuten',
     'invallers-die-scoorden',
-    'volle-wedstrijden',
-    'vaakst-gewisseld',
-    'vaakst-ingevallen',
+    'negentig-minuten',
+    'starters',
+    'finishers',
     'doelpunten-per-linie',
   ],
   // All seasons (#1219). The made-up data has no hattrick, so the card Hattricks (anchor

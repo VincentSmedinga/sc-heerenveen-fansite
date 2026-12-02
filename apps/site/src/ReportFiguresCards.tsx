@@ -3,6 +3,7 @@ import {
   DataTable,
   Heading,
   PlayerFiguresTable,
+  type TableColumn,
   tableColumns,
   Text,
   TopScorersTable,
@@ -25,6 +26,12 @@ import { figureRows, type RankedFigure, rankedPlaces, reportPlaces } from './rep
 function Footing({ figures, what }: { figures: Pick<ReportFigures, 'known' | 'played'>; what: string }) {
   return <DataLine missing={[missingData(figures.known, figures.played, what)]} />
 }
+
+/**
+ * The column of the card Negentig minuten: the count is the matches he played from start to
+ * end, so `tableColumns.started` (basis, the line-ups) would name the wrong number.
+ */
+const wholeMatchesColumn = { icon: 'started', name: 'volle wedstrijden' } as const satisfies TableColumn
 
 const rankings = {
   assists: {
@@ -50,23 +57,23 @@ const rankings = {
     unknown: 'de minuten',
   },
   substituted: {
-    anchor: 'vaakst-ingevallen',
+    anchor: 'finishers',
     caption: 'spelers die het vaakst invielen voor sc Heerenveen',
     column: tableColumns.substituted,
     empty: 'Nog niemand viel in.',
     emptyOver: (season: string) => `In ${season} viel niemand in.`,
-    heading: 'Vaakst ingevallen',
+    heading: 'Finishers',
     line: (total: number) => (total === 1 ? '1 speler viel in' : `${total} spelers vielen in`),
     topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die invielen`,
     unknown: 'de invallers',
   },
   substitutedOff: {
-    anchor: 'vaakst-gewisseld',
+    anchor: 'starters',
     caption: 'spelers die het vaakst werden gewisseld bij sc Heerenveen',
     column: tableColumns.substitutedOff,
     empty: 'Nog niemand werd gewisseld.',
     emptyOver: (season: string) => `In ${season} werd niemand gewisseld.`,
-    heading: 'Vaakst gewisseld',
+    heading: 'Starters',
     line: (total: number) => (total === 1 ? '1 speler werd gewisseld' : `${total} spelers werden gewisseld`),
     topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die werden gewisseld`,
     unknown: 'de wissels',
@@ -83,12 +90,12 @@ const rankings = {
     unknown: 'de invallers',
   },
   wholeMatches: {
-    anchor: 'volle-wedstrijden',
+    anchor: 'negentig-minuten',
     caption: 'spelers met de meeste volle wedstrijden bij sc Heerenveen',
-    column: tableColumns.started,
+    column: wholeMatchesColumn,
     empty: 'Nog niemand speelde een volle wedstrijd.',
     emptyOver: (season: string) => `In ${season} speelde niemand een volle wedstrijd.`,
-    heading: 'Volle wedstrijden',
+    heading: 'Negentig minuten',
     line: (total: number) =>
       total === 1 ? '1 speler speelde een volle wedstrijd' : `${total} spelers speelden een volle wedstrijd`,
     topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die een volle wedstrijd speelden`,

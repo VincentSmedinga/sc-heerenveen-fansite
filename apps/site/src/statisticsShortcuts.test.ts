@@ -17,7 +17,7 @@ describe('playerFiguresShortcutsFor', () => {
     expect(playerFiguresShortcutsFor(false)).toBe(playerFiguresShortcuts)
   })
 
-  it('adds Alle spelers after Doelpuntenmakers, Doelpunten per linie after it, and Assists, Minuten, Invallers, Volle wedstrijden, Vaakst gewisseld and Vaakst ingevallen before the special goals when there are reports, with no anchor twice', () => {
+  it('adds Alle spelers after Doelpuntenmakers, Doelpunten per linie after it, and Assists, Minuten, Invallers, Negentig minuten, Starters and Finishers before the special goals when there are reports, with no anchor twice', () => {
     const links = playerFiguresShortcutsFor(true)
 
     expect(links.map(({ href }) => href)).toEqual([
@@ -27,9 +27,9 @@ describe('playerFiguresShortcutsFor', () => {
       '#assists',
       '#minuten',
       '#invallers-die-scoorden',
-      '#volle-wedstrijden',
-      '#vaakst-gewisseld',
-      '#vaakst-ingevallen',
+      '#negentig-minuten',
+      '#starters',
+      '#finishers',
       '#bijzondere-doelpunten',
     ])
     expect(new Set(links.map(({ href }) => href)).size).toBe(links.length)
