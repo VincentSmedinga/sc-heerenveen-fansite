@@ -271,6 +271,8 @@ Start hem na elke deploy die een stap aan de opdracht toevoegt of wijzigt:
    Daar staat per stap één regel, zoals `Old site, step clubs: 63 new, 6 updated, 22 unchanged, 0 skipped`, met daaronder een regel voor elke nieuwe club en elke club die aan een bestaande is gekoppeld.
    De laatste regel is `Old site: 4 of 4 steps done.`
    Een tweede run meldt overal `0 new, 0 updated`.
+   De bekerwedstrijden van 1990/91 tot en met 2006/07 hebben de naam van hun ronde uit `old-site-cup-rounds.ts` (#1866): de migratie zet de namen bij de deploy, en de eerste run daarna past negen wedstrijden aan, zeven datums en de kant en de uitslag van Emmen (1995/96) en NEC (1997/98).
+   Daarna zijn de datums goed, en een tweede run meldt `0 updated`.
 
 - Met de keuze `report` draait de workflow `--old-site --report`.
   Dat schrijft niets in de database: het zet een verslag in Markdown in het logboek en in de samenvatting van de run, over wat er nog ontbreekt of niet klopt.

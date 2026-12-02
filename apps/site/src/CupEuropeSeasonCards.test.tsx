@@ -29,8 +29,8 @@ const cupSeasons: CupSeason[] = [
   { last: undefined, progress: { kind: 'text', text: 'Nog bezig' }, season: '2026/27' },
   {
     // The line of Wikipedia ends with an asterisk.
-    last: lastMatch('1992/93', { goalsAgainst: 6, goalsFor: 2, opponent: 'Voorbeeld United *', round: 'Wedstrijd 6' }),
-    progress: { kind: 'unnamed' },
+    last: lastMatch('1992/93', { goalsAgainst: 6, goalsFor: 2, opponent: 'Voorbeeld United *', round: 'Finale' }),
+    progress: { kind: 'text', text: 'Verloren in de finale' },
     season: '1992/93',
   },
 ]
@@ -63,7 +63,7 @@ const rowsOf = (html: string) =>
 const rowLinksOf = (html: string) =>
   [...html.matchAll(/<th scope="row"><a [^>]*href="([^"]+)"/g)].map(([, href]) => href)
 
-const footnote = 'Van de seizoenen tot en met 2006/07 kennen we de ronde niet.'
+const footnote = 'Van de Europese wedstrijden tot en met 2006/07 kennen we de ronde niet.'
 
 describe('the card De beker per seizoen', () => {
   it('has the heading of level 2 with its anchor, and a caption that says what it counts', () => {
@@ -104,11 +104,11 @@ describe('the card De beker per seizoen', () => {
     expect(html.match(/<td[^>]*><a /g)).toHaveLength(1)
   })
 
-  it('has a dash with the footnote under the table for a round without a name, never its number', () => {
+  it('says how far the old seasons got, in words, with no footnote about a round without a name', () => {
     const html = cupCard()
 
-    expect(rowsOf(html)[2]).toEqual(['1992/93', `–*, ${footnote}`, 'Voorbeeld United 2–6'])
-    expect(html).toContain(`<span aria-hidden="true">*</span> ${footnote}`)
+    expect(rowsOf(html)[2]).toEqual(['1992/93', 'Verloren in de finale', 'Voorbeeld United 2–6'])
+    expect(html).not.toContain(footnote)
     expect(html).not.toMatch(/Wedstrijd \d/)
   })
 

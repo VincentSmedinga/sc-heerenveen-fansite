@@ -519,10 +519,11 @@ Historie en Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijd
   De beker per seizoen zegt hoe ver we kwamen (`cupOutcomeOf`), of "Nog bezig" voor het lopende seizoen (`cupRunningOf`), met de laatste gespeelde wedstrijd, die naar haar pagina linkt als die er is.
   Een zin onder de tabel noemt de eerdere seizoenen zonder bekerwedstrijden.
   Europa per seizoen telt de Europese bekers van de schakelaar: het toernooi, en de ronde van de laatste wedstrijd zonder het deel na de komma.
-  Een ronde zonder naam, zoals "Wedstrijd 6", is een streepje met een voetnoot.
+  De bekerwedstrijden van 1990/91 tot en met 2006/07 hebben de naam van hun ronde (#1866), en een seizoen dat eindigt in de Verliezersfinale van 1997/98 zegt "Uitgeschakeld in de halve finale", ook als we die wedstrijd wonnen.
+  Een Europese wedstrijd van de oude seizoenen heeft nog een ronde zonder naam, zoals "Wedstrijd 6": dat is een streepje met een voetnoot.
   Op een smalle kaart staan de laatste wedstrijd en het toernooi achter "Toon meer".
   De vier kerngetallen (`cupEuropeKeyFigures`) zijn de wedstrijden in de KNVB Beker, hoe vaak we die wonnen, de wedstrijden in Europa en het aantal landen van onze Europese tegenstanders.
-  Gewonnen telt de gewonnen finales die we kennen (`cupFinalsWonOf` in `src/cup-outcome.ts`): een oude wedstrijd zonder naam van de ronde telt niet.
+  Gewonnen telt de gewonnen finales die we kennen (`cupFinalsWonOf` in `src/cup-outcome.ts`): een wedstrijd zonder naam van de ronde telt niet.
   Zonder gespeelde wedstrijd in de beker of in Europa ontbreken die kerngetallen, en zonder Europese wedstrijd, gespeeld of nog te spelen, heeft de pagina geen tweede kolom.
 
 ### De punten voor winst

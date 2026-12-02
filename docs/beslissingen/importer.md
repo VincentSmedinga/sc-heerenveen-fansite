@@ -2734,6 +2734,8 @@
 - **Later:** zie _De import van de oude fansite koppelt een wedstrijd op datum, en een datum die verandert staat in een lijst_ (24 november 2026): `import:old-site` zoekt een opgeslagen wedstrijd van de oude fansite eerst op club en datum, en pas daarna op de ronde.
   De ronde is dan een eigenschap van de rij, niet haar identiteit.
 - **Later:** zie _De import laat "X." voor de naam van een scheidsrechter weg_ (30 november 2026).
+- **Later:** zie _De 58 bekerwedstrijden van de oude Fansite hebben hun ronde in een vaste lijst_ (2 december 2026): een bekerwedstrijd van 1990/91 tot en met 2006/07 heet niet meer `Wedstrijd N` maar de naam van zijn ronde.
+  De regel voor `Wedstrijd N` blijft voor de andere competities, en de regel voor neutraal terrein in mei en juni blijft zoals hij is.
 
 ## De stappen `spelers` en `doelpunten` slaan een lijst doelpunten alleen op als ze optellen tot de uitslag
 
@@ -4476,6 +4478,7 @@
   Eén wedstrijd is één ronde, dus het enkelvoud, en de site kan een ronde zo ook herkennen (zie _Het bekerkaartje noemt de ronde van de uitschakeling_ in `site.md`).
 - **Alternatieven:** het meervoud van de kopjes houden; cijfers als `3e ronde`; de namen alleen in de site omzetten (dan staat de database nog steeds door elkaar).
 - **Later:** vervangt de ronde `Halve finales` en `2e ronde` tot en met `4e ronde` in _De ronde is de kop boven de wedstrijd, en de versie van een pagina is de `Last-Modified`_: de kop boven de wedstrijd blijft de ronde, maar in deze schrijfwijze.
+- **Later:** de oude seizoenen, 1990/91 tot en met 2006/07, die #1397 buiten zich hield, hebben sinds 2 december 2026 dezelfde namen; zie _De 58 bekerwedstrijden van de oude Fansite hebben hun ronde in een vaste lijst_ (#1866).
 
 ## De eindstand van 1990/91 tot en met 2009/10 komt van de Nederlandse Wikipedia, per seizoen uit een lijst
 
@@ -4794,6 +4797,7 @@
 - **Alternatieven:** de sleutel op de ronde houden en een verschoven wedstrijd met SQL herstellen (bij elke nieuwe kopie van de gegevens opnieuw); de ronde in het bestand bewaren (het bestand kent de ronde niet); terugvallen op de oude ronde binnen dezelfde club en kant (te losjes: er zijn twee thuiswedstrijden tegen een club in een seizoen); een doorverwijzing van oud naar nieuw adres.
 - **Later:** de lijst heeft sinds 24 november 2026 een tweede regel: Heracles Almelo thuis in 2006/07, van 27 januari 2007 naar 26 januari 2007 (Nederlandse Wikipedia, #1637); het bestand `matches-0607.json` heeft de nieuwe datum.
 - **Later:** zie _De importer past een datum in dezelfde ronde aan, houdt één speler per persoon en laat gekoppelde doelpunten staan_ (24 november 2026): ook bij een wedstrijd met een bewaarde uitslag volgt de datum het bestand, binnen dezelfde ronde en daarbuiten.
+- **Later:** de lijst heeft sinds 2 december 2026 zeven regels voor bekerwedstrijden erbij; zie _De zeven datums van de bekerwedstrijden die van Wikipedia verschillen, staan in dezelfde lijst_ (#1866).
 
 ## De programmatabel gaat vóór de kruistabel, en het archief gaat nog steeds voor
 
@@ -5047,3 +5051,64 @@
 - **Besluit:** de wedstrijden hebben de competitie `Nacompetitie`, en zo heet ze op de site (#1804).
 - **Waarom:** zo heette ze toen en zo heet de pagina op Wikipedia.
 - **Alternatieven:** "Play-offs om promotie" (past bij de andere namen, maar zo heette ze in 1993 niet); de wedstrijden bij de Eerste divisie bewaren (de competitie telt dan 38 wedstrijden naast een stand van 34).
+
+## De 58 bekerwedstrijden van de oude Fansite hebben hun ronde in een vaste lijst
+
+- **Datum:** 2 december 2026
+- **Besluit:** de rondes van de 58 bekerwedstrijden van 1990/91 tot en met 2006/07 staan in een vaste lijst in de importer, `old-site-cup-rounds.ts`, naast `oldSiteDateCorrections` (#1866).
+  Elke regel heeft het seizoen, de club, thuis of uit, de datum en de ronde, en als bron de Nederlandse Wikipedia.
+  De stap `matches` zet de ronde uit de lijst in plaats van `Wedstrijd N`; de andere competities van de oude Fansite houden hun nummer.
+  De importer leest de pagina's van Wikipedia voor deze seizoenen niet.
+  Een test houdt de lijst aan de bestanden: elke bekerwedstrijd van de bestanden staat er precies één keer in, geen regel past op twee wedstrijden, geen seizoen heeft twee keer dezelfde ronde en elke naam is een van de toegestane.
+- **Waarom:** de seizoenen zijn af, en de pagina's hebben drie vormen en vier groepsfases.
+  Een lezer voor alle drie kost veel meer code dan een lijst van 58 regels met een test.
+  De stap `matches` van _Import old site_ vraagt zo nog steeds niemand iets.
+- **Alternatieven:** een lezer die de 17 pagina's bij elke import ophaalt.
+
+## Een wedstrijd uit de groepsfase heet `Groepsfase, wedstrijd N`, en de verliezersfinale heet `Verliezersfinale`
+
+- **Datum:** 2 december 2026
+- **Besluit:** een wedstrijd uit de groepsfase heet `Groepsfase, wedstrijd N`, met N de volgorde op de datum van Wikipedia (#1866, en de besluiten van #1397).
+  De laatste bekerwedstrijd van 1997/98 heet `Verliezersfinale`.
+  De bekerkaart en Beker en Europa zeggen over een seizoen dat in een verliezersfinale eindigt: "Uitgeschakeld in de halve finale", ook als we die wedstrijd wonnen.
+  Een verloren finale blijft "Verloren in de finale".
+  `cupRunningOf` noemt een gewonnen verliezersfinale niet "nog bezig".
+- **Waarom:** de verliezersfinale is geen halve finale en geen finale.
+  Alleen de verliezers van een halve finale spelen hem, dus we waren eruit.
+  Een gewonnen laatste wedstrijd zou anders lijken op een beker die nog loopt.
+- **Alternatieven:** de ronde `Halve finale` noemen (de naam klopt niet en de sleutel seizoen, competitie, ronde breekt); de wedstrijd tonen zonder regel.
+
+## De zeven datums van de bekerwedstrijden die van Wikipedia verschillen, staan in dezelfde lijst
+
+- **Datum:** 2 december 2026
+- **Besluit:** zeven bekerwedstrijden hebben in de bestanden een andere datum dan op Wikipedia: Geldrop (1 oktober 1990, Wikipedia 14 oktober), PSV (17 november 1991, 16 november), DOS Kampen (30 september 1994, 3 september), HZVV (2 oktober 1994, 6 september), Sneek (1 juli 1996, 18 september), VVOG (1 september 1997, 16 augustus) en Fortuna Sittard (30 maart 1998, 31 maart) (#1866).
+  `oldSiteDateCorrections` heeft er zeven regels bij, met als bron de Nederlandse Wikipedia, en de datums in de bestanden zijn hersteld, zoals bij de eerste regel van die lijst.
+  De import koppelt de opgeslagen rij op de oude datum en schrijft de nieuwe.
+- **Waarom:** de volgorde van de groepsfase hangt van de datum af, en een datum van 1 juli 1996 voor een wedstrijd van september is een fout die we nu kennen.
+  Bij Sneek en VVOG verandert de volgorde van de groepsfase door de datum.
+- **Alternatieven:** de datums laten staan en de volgorde van de lijst volgen.
+- **Later:** het adres van zo'n wedstrijd krijgt zijn nieuwe datum, en het oude adres geeft de gewone pagina "niet gevonden" (zie _De import van de oude fansite koppelt een wedstrijd op datum, en een datum die verandert staat in een lijst_).
+
+## Een migratie zet de rondes van de 58 bekerwedstrijden op hun naam
+
+- **Datum:** 2 december 2026
+- **Besluit:** de migratie `0122_set_old_cup_round_names` zet de 58 rijen op hun naam, en de importer schrijft dezelfde namen (#1866).
+  De migratie vindt elke rij op seizoen, tegenstander en opgeslagen datum, en raakt alleen rijen met de bron `oude-fansite` en een ronde `Wedstrijd N` in de `KNVB Beker`.
+  Ze kan opnieuw draaien.
+- **Waarom:** de migratie zet de namen bij de deploy op de plaats, en de importer zet ze niet terug.
+  De nieuwe namen lijken niet op `Wedstrijd N`, dus de sleutel (seizoen, competitie, ronde) botst nergens, en de importer vindt de rijen daarna onder dezelfde sleutel en maakt er geen tweede van.
+- **Alternatieven:** alleen de importer, en wachten op de run van de Operator.
+
+## Twee bekerwedstrijden staan bij ons verkeerd, en dezelfde lijst zet ze goed
+
+- **Datum:** 2 december 2026
+- **Besluit:** de groepswedstrijd tegen Emmen van 12 augustus 1995 was thuis en is met 2-1 gewonnen, en de wedstrijd bij NEC van 11 februari 1998 was uit en is met 3-1 gewonnen (#1866).
+  Het archief van de Fansite had Emmen als uit en met 1-2 verloren, en NEC als thuis.
+  Die twee regels in `old-site-cup-rounds.ts` hebben een `correction` met de kant en de volgorde van de uitslag zoals Wikipedia ze heeft.
+  De stap leest de wedstrijd dan zo, en laat de wedstrijd van het bestand zelf ongemoeid, zodat de andere stappen hem op zijn eigen code blijven vinden.
+  De rij wordt bij de eerste import na de migratie op de ronde gevonden en aangepast.
+- **Waarom:** twee bronnen zeggen hetzelfde.
+  De pagina's van de KNVB Beker en van sc Heerenveen in het seizoen op de Nederlandse Wikipedia noemen bij Emmen sc Heerenveen als thuisclub in het Abe Lenstra Stadion (2-1), en bij NEC als thuisclub in het Goffertstadion (1-3).
+  Worldfootball.net heeft Emmen thuis met 2-1, en NEC thuis met 1-3 (die site dateert de wedstrijd op 10 februari 1998).
+  Alle drie de groepswedstrijden van 1995/96 stonden als uit, wat in een groep van vier niet past.
+- **Alternatieven:** de bestanden van de oude Fansite aanpassen (ze bewaren de feiten van de oude database zoals ze waren); `oldSiteResultCorrections` (die zet alleen een uitslag goed, geen kant).

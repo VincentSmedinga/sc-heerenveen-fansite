@@ -6737,6 +6737,8 @@
   De tekening is versiering en voor een schermlezer verborgen; de winst staat ook in de uitslag van de finale zelf.
   Een gewonnen beker verdient een eigen moment, en alleen dan, zodat het een verrassing blijft.
 - **Alternatieven:** een eigen kaart met de weg door de beker (#404); de tekening in elk seizoen; een foto of een logo van de KNVB (rechten en een verzoek naar derden).
+- **Later:** een bekerwedstrijd van 1990/91 tot en met 2006/07 heeft sinds 2 december 2026 de naam van zijn ronde, dus het kaartje zegt ook voor die seizoenen hoe ver we kwamen (#1866).
+  Een seizoen dat eindigt in de `Verliezersfinale` van 1997/98 zegt "Uitgeschakeld in de halve finale", ook als we die wedstrijd wonnen; zie _Een wedstrijd uit de groepsfase heet `Groepsfase, wedstrijd N`, en de verliezersfinale heet `Verliezersfinale`_ in `importer.md`.
 
 ## De tabel van een groepsfase staat op de kaart van de competitie, onder de wedstrijden
 
@@ -9197,6 +9199,9 @@
     Een sterretje aan het eind van een naam uit Wikipedia, zoals "AZ *", valt daar weg: het zou op een voetnoot lijken.
   - **De zin onder de beker** noemt het lopende seizoen niet, want de beker kan nog beginnen.
   - **Een afgelaste wedstrijd** telt in geen van beide kaarten.
+- **Later:** sinds 2 december 2026 hebben de bekerwedstrijden van 1990/91 tot en met 2006/07 de naam van hun ronde (#1866), dus De beker per seizoen toont voor elk seizoen een regel.
+  Het streepje met de voetnoot is er nog voor de Europese wedstrijden van die seizoenen, en de voetnoot zegt dat: "Van de Europese wedstrijden tot en met 2006/07 kennen we de ronde niet."
+  Een seizoen van de beker waarvan we de ronde niet kennen, is `onbekend`, nooit een streepje met de voetnoot.
 
 ## Toeschouwers toont bij alle seizoenen het gemiddelde per seizoen
 

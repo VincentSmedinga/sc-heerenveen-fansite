@@ -315,7 +315,7 @@
       "attendance": 800,
       "code": "doskampen.bekeruit",
       "competition": 2,
-      "dateTime": "1994-09-30 20:00:00",
+      "dateTime": "1994-09-03 20:00:00",
       "events": [
         {"assist": null, "event": 1, "kind": null, "minute": 16, "playerCode": "leeroy.echteld", "playerName": null},
         {"assist": null, "event": 1, "kind": null, "minute": 30, "playerCode": null, "playerName": "Mulder"},
@@ -384,7 +384,7 @@
       "attendance": 0,
       "code": "hzvv.bekerthuis",
       "competition": 2,
-      "dateTime": "1994-10-02 14:30:00",
+      "dateTime": "1994-09-06 14:30:00",
       "events": [],
       "lineup": [],
       "note": "Datum is een gokje",

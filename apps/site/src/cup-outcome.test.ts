@@ -50,6 +50,25 @@ describe('cupOutcomeOf', () => {
     })
   })
 
+  it('says a season that ends in the Verliezersfinale was out in the semi-final, won or lost', () => {
+    const semi = cupMatch('Halve finale', '1998-05-07', { goalsAgainst: 3, goalsFor: 0 })
+    const out = { kind: 'lost', line: 'Uitgeschakeld in de halve finale' }
+
+    expect(cupOutcomeOf([semi, cupMatch('Verliezersfinale', '1998-05-14', { goalsAgainst: 1, goalsFor: 3 })])).toEqual(
+      out,
+    )
+    expect(cupOutcomeOf([semi, cupMatch('Verliezersfinale', '1998-05-14', { goalsAgainst: 3, goalsFor: 1 })])).toEqual(
+      out,
+    )
+    // Not played yet: no outcome.
+    expect(
+      cupOutcomeOf([
+        semi,
+        cupMatch('Verliezersfinale', '1998-05-14', { goalsAgainst: null, goalsFor: null, status: 'scheduled' }),
+      ]),
+    ).toBeUndefined()
+  })
+
   it('has no outcome while the cup goes on, or when the last result is not there', () => {
     expect(
       cupOutcomeOf([
@@ -115,6 +134,10 @@ describe('cupRunningOf', () => {
     expect(
       cupRunningOf([cupMatch('Tweede ronde', '2026-12-02', { goalsAgainst: 1, penaltiesAgainst: 3, penaltiesFor: 4 })]),
     ).toBe(true)
+  })
+
+  it('is over after a won Verliezersfinale: it was the last match of the cup for us', () => {
+    expect(cupRunningOf([cupMatch('Verliezersfinale', '1998-05-14', { goalsAgainst: 1, goalsFor: 3 })])).toBe(false)
   })
 
   it('is over after a lost match, a won final or a result we miss', () => {

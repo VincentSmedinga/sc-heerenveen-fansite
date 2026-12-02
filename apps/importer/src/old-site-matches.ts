@@ -11,6 +11,7 @@ import type { OldSiteClub, OldSiteMatch } from './old-site-file.ts'
 import type { OldSiteContext, OldSiteDatabase, OldSiteStepReport } from './old-site-step.ts'
 
 import { crossTableKey, crossTableSeasons, crossTableSeasonsOf, readCrossTableScores } from './old-site-cross-tables.ts'
+import { cupRoundOf } from './old-site-cup-rounds.ts'
 import { oldSiteDateCorrections } from './old-site-date-corrections.ts'
 import { correctionFor } from './old-site-result-corrections.ts'
 import { amsterdamToUtc } from './read-wikipedia.ts'
@@ -98,23 +99,27 @@ type ResultNote =
  * matches in that order.
  */
 export function deriveOldSiteMatches(oldMatches: readonly OldSiteMatch[]): DerivedOldSiteMatch[] {
-  const sorted = [...oldMatches].sort((a, b) => a.dateTime.localeCompare(b.dateTime) || a.code.localeCompare(b.code))
+  const adjusted = oldMatches.map((match) => adjustToWikipedia(match))
+  const sorted = [...adjusted].sort(
+    (a, b) => a.read.dateTime.localeCompare(b.read.dateTime) || a.read.code.localeCompare(b.read.code),
+  )
   const sizes = new Map<string, number>()
   const numbers = new Map<string, number>()
 
-  for (const match of sorted) {
-    const group = `${match.season}/${match.competition}`
+  for (const { read } of sorted) {
+    const group = `${read.season}/${read.competition}`
 
     sizes.set(group, (sizes.get(group) ?? 0) + 1)
   }
 
-  return sorted.map((match) => {
-    const group = `${match.season}/${match.competition}`
+  return sorted.map(({ original, read, round }) => {
+    const group = `${read.season}/${read.competition}`
     const number = (numbers.get(group) ?? 0) + 1
 
     numbers.set(group, number)
 
-    return deriveOne(match, number, sizes.get(group) ?? 0)
+    // The match of the file stays as it is, so the other steps find it by its own code.
+    return { ...deriveOne(read, number, sizes.get(group) ?? 0, round), match: original }
   })
 }
 
@@ -145,6 +150,51 @@ export function readResultNote(note: null | string): ResultNote {
   return { away: Number(score[2]), home: Number(score[1]), kind: score[3] === 'n.v.' ? 'extra-score' : 'shootout' }
 }
 
+/**
+ * The match of a file as it is read: the name of its round and, where Wikipedia has the side
+ * or the score differently, those (#1866). The cup matches of 1990/91 to 2006/07 have a line
+ * in `oldSiteCupRounds`. `original` is the match of the file, and `read` the one the step
+ * derives its row from.
+ */
+function adjustToWikipedia(original: OldSiteMatch): { original: OldSiteMatch; read: OldSiteMatch; round?: string } {
+  const [clubCode = '', side = ''] = original.code.split('.')
+  const competition = oldSiteCompetitions[original.competition]
+  const home = side.endsWith('thuis') ? true : side.endsWith('uit') ? false : undefined
+  const [date = ''] = original.dateTime.split(' ')
+  const season = oldSiteSeason(original.season)
+  let read = original
+  let round: string | undefined
+
+  if (competition === undefined || home === undefined) {
+    return { original, read }
+  }
+
+  if (competition === 'KNVB Beker') {
+    const line = cupRoundOf({ clubCode, date, home, season })
+
+    round = line?.round
+    if (line?.correction !== undefined) {
+      const { result } = original
+
+      read = {
+        ...read,
+        code: `${clubCode}.beker${line.correction.home ? 'thuis' : 'uit'}`,
+        result: line.correction.swapResult
+          ? {
+              ...result,
+              awayFullTime: result.homeFullTime,
+              awayHalfTime: result.homeHalfTime,
+              homeFullTime: result.awayFullTime,
+              homeHalfTime: result.awayHalfTime,
+            }
+          : result,
+      }
+    }
+  }
+
+  return { original, read, ...(round === undefined ? {} : { round }) }
+}
+
 /** Asks for the cross tables of the seasons that have a match with nothing recorded. */
 async function askWikipedia(
   db: Pick<OldSiteDatabase, 'select'>,
@@ -158,7 +208,7 @@ async function askWikipedia(
     : readCrossTableScores(db, await crossTables(seasons))
 }
 
-function deriveOne(match: OldSiteMatch, number: number, groupSize: number): DerivedOldSiteMatch {
+function deriveOne(match: OldSiteMatch, number: number, groupSize: number, round?: string): DerivedOldSiteMatch {
   const [clubCode = '', side = ''] = match.code.split('.')
   const lines: string[] = []
   const label = `${oldSiteSeason(match.season)} ${match.code}`
@@ -311,7 +361,7 @@ function deriveOne(match: OldSiteMatch, number: number, groupSize: number): Deri
       penaltiesFor: penalties?.for ?? null,
       referee,
       resultSetAt: null,
-      round: league ? `Speelronde ${number}` : `Wedstrijd ${number}`,
+      round: round ?? (league ? `Speelronde ${number}` : `Wedstrijd ${number}`),
       season: oldSiteSeason(match.season),
       sourceLine: null,
       stadium: null,

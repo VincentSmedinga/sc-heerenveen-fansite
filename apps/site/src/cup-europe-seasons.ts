@@ -24,8 +24,8 @@ export type EuropeSeason = {
 
 /**
  * How far we got in a season: in words, or not known. `unnamed` is not known because the round
- * has no name, as in the old matches, and `unknown` for any other reason, such as a result we
- * miss.
+ * has no name, as in the old European matches (the old cup matches have their names since
+ * #1866), and `unknown` for any other reason, such as a result we miss.
  */
 export type SeasonProgress = { kind: 'text'; text: string } | { kind: 'unknown' } | { kind: 'unnamed' }
 
@@ -42,7 +42,7 @@ function cupProgressOf(matches: readonly AllMatch[], current: boolean): SeasonPr
     return { kind: 'text', text: 'Nog bezig' }
   }
 
-  return { kind: numberedRound.test(matches.at(-1)?.round ?? '') ? 'unnamed' : 'unknown' }
+  return { kind: 'unknown' }
 }
 
 /**

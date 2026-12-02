@@ -12,8 +12,8 @@ import { seasonAddress } from './seasons'
 
 type Cell = DataTableTextRow['cells'][number]
 
-/** The footnote of a season whose round has no name, the same on both cards. */
-const unnamedRound = 'Van de seizoenen tot en met 2006/07 kennen we de ronde niet.'
+/** The footnote of a season whose round has no name: the old European matches. */
+const unnamedRound = 'Van de Europese wedstrijden tot en met 2006/07 kennen we de ronde niet.'
 
 /** A dash for the eye, and in words for a screen reader why there is nothing. */
 const dash = (words: string) => (
