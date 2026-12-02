@@ -1,0 +1,131 @@
+import { describe, expect, it } from 'vitest'
+
+import { ageOnFirstSeptember, squadAgeOf, type SquadAgeSeason, squadAgeSentenceOf, squadAgeStoryOf } from './squad-age'
+
+const season = (name: string, average: number | undefined, incomplete = false): SquadAgeSeason => ({
+  average,
+  incomplete,
+  known: average === undefined ? 0 : 20,
+  players: 24,
+  season: name,
+})
+
+describe('ageOnFirstSeptember', () => {
+  it('gives the days since the birth on 1 September of the first year, divided by 365,2425', () => {
+    // 1 September 1970 to 1 September 1990: 7.305 days.
+    expect(ageOnFirstSeptember('1970-09-01', '1990/91')).toBeCloseTo(7305 / 365.2425, 10)
+    expect(ageOnFirstSeptember('2000-03-01', '2026/27')).toBeCloseTo(26.5, 1)
+  })
+})
+
+describe('squadAgeOf', () => {
+  // Made-up persons. 1990/91: Een and Twee with a full birth date. 1991/92: Een, and Drie with
+  // only a year, so none of the persons' birth dates holds him. 1992/93: Drie again, and Vier
+  // without a birth date. Vijf has a birth date but was never in a squad.
+  const seasonsOfPerson = new Map([
+    [1, ['1990/91', '1991/92']],
+    [2, ['1990/91', '1990/91']],
+    [3, ['1991/92', '1992/93']],
+    [4, ['1992/93']],
+  ])
+  const births = new Map([
+    [1, '1970-09-01'],
+    [2, '1966-09-01'],
+    [5, '1980-01-01'],
+  ])
+  const levels = new Map([
+    ['1990/91', 'compleet'],
+    ['1991/92', 'bijna'],
+    ['1992/93', 'deels'],
+  ] as const)
+
+  it('averages the age on 1 September of the players with a full birth date, each player once', () => {
+    const [first] = squadAgeOf(seasonsOfPerson, births, levels).seasons
+
+    // 20 and 24 years to the day.
+    expect(first?.average).toBe(22)
+    expect(first).toMatchObject({ incomplete: false, known: 2, players: 2, season: '1990/91' })
+  })
+
+  it('leaves a player with only a year of birth out of the average, but counts him in the squad', () => {
+    const [, second] = squadAgeOf(seasonsOfPerson, births, levels).seasons
+
+    expect(second?.average).toBe(21)
+    expect(second).toMatchObject({ known: 1, players: 2, season: '1991/92' })
+  })
+
+  it('has no age for a season without a birth date, and counts each player without one once', () => {
+    const { missing, players, seasons } = squadAgeOf(seasonsOfPerson, births, levels)
+
+    expect(seasons[2]).toEqual({ average: undefined, incomplete: true, known: 0, players: 2, season: '1992/93' })
+    // Drie is in two squads and counts once, as a player of a squad does in the line of data.
+    expect(players).toBe(4)
+    expect(missing).toBe(2)
+  })
+
+  it('rounds the average to one decimal, so no age to the day reaches the page', () => {
+    const born = '1970-01-15'
+    const [only] = squadAgeOf(new Map([[1, ['1990/91']]]), new Map([[1, born]]), new Map()).seasons
+
+    expect(ageOnFirstSeptember(born, '1990/91')).not.toBe(20.6)
+    expect(ageOnFirstSeptember(born, '1990/91')).toBeCloseTo(20.6, 1)
+    expect(only?.average).toBe(20.6)
+  })
+
+  it('marks a squad of the levels deels, weinig or onbekend, or without a level, as probably not complete', () => {
+    const { seasons } = squadAgeOf(
+      new Map([[1, ['1990/91', '1991/92', '1992/93', '1993/94', '1994/95', '1995/96']]]),
+      new Map([[1, '1970-01-01']]),
+      new Map([
+        ['1990/91', 'deels'],
+        ['1991/92', 'weinig'],
+        ['1992/93', 'onbekend'],
+        ['1994/95', 'bijna'],
+        ['1995/96', 'compleet'],
+      ]),
+    )
+
+    expect(seasons.map(({ incomplete }) => incomplete)).toEqual([true, true, true, true, false, false])
+  })
+})
+
+describe('squadAgeStoryOf', () => {
+  it('tells the first season and the youngest of the complete squads', () => {
+    const seasons = [
+      season('1990/91', 24.3),
+      season('2000/01', 21, true),
+      season('2014/15', 21.7),
+      season('2019/20', 20, true),
+      season('2026/27', 23.6),
+    ]
+
+    expect(squadAgeStoryOf(seasons).map(({ season }) => season)).toEqual(['1990/91', '2014/15'])
+  })
+
+  it('starts at the first season with an age', () => {
+    expect(squadAgeStoryOf([season('1989/90', undefined), season('1990/91', 24)]).map(({ season }) => season)).toEqual([
+      '1990/91',
+    ])
+  })
+
+  it('tells the first season alone when no complete squad is younger', () => {
+    expect(squadAgeStoryOf([season('1990/91', 23.4), season('1991/92', 23.4)])).toHaveLength(1)
+    expect(squadAgeStoryOf([season('1990/91', 23), season('1991/92', 25)])).toHaveLength(1)
+    expect(squadAgeStoryOf([season('1990/91', 23), season('1991/92', 21, true)])).toHaveLength(1)
+    expect(squadAgeStoryOf([season('1990/91', undefined)])).toEqual([])
+  })
+})
+
+describe('squadAgeSentenceOf', () => {
+  it('gives the ages of the two seasons as text, on one decimal', () => {
+    expect(squadAgeSentenceOf([season('1990/91', 24.3), season('2014/15', 21.7)])).toBe(
+      'De gemiddelde leeftijd op 1 september, per seizoen. 24,3 jaar in 1990/91, 21,7 in 2014/15.',
+    )
+  })
+
+  it('gives the first season alone', () => {
+    expect(squadAgeSentenceOf([season('1990/91', 24)])).toBe(
+      'De gemiddelde leeftijd op 1 september, per seizoen. 24,0 jaar in 1990/91.',
+    )
+  })
+})

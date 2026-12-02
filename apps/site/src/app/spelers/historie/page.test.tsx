@@ -8,6 +8,7 @@ import {
   getEditedMatches,
   getMatchSeasons,
   getMatchSource,
+  getPersonBirthDates,
   getPersonSeasons,
   getPersonTraits,
   getSquadLevels,
@@ -26,6 +27,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getEditedMatches: vi.fn(),
   getMatchSeasons: vi.fn(),
   getMatchSource: vi.fn(),
+  getPersonBirthDates: vi.fn(),
   getPersonSeasons: vi.fn(),
   getPersonTraits: vi.fn(),
   getSquadLevels: vi.fn(),
@@ -108,6 +110,11 @@ const levels = new Map([
   ['2004/05', 'compleet'],
   ['2026/27', 'compleet'],
 ] as const)
+// Made-up full birth dates of Een and Twee. Of Drie we know only a year, so he has none here.
+const births = new Map([
+  [1, '1975-09-01'],
+  [2, '1985-03-01'],
+])
 
 const render = async () => withoutIcons(renderToStaticMarkup(await PlayersHistoryPage()))
 
@@ -140,6 +147,7 @@ beforeEach(() => {
   vi.mocked(getEditedMatches).mockResolvedValue(false)
   vi.mocked(getMatchSeasons).mockResolvedValue(matchSeasons)
   vi.mocked(getMatchSource).mockResolvedValue('wikipedia')
+  vi.mocked(getPersonBirthDates).mockResolvedValue(births)
   vi.mocked(getPersonSeasons).mockResolvedValue(personSeasons)
   vi.mocked(getPersonTraits).mockResolvedValue(traits)
   vi.mocked(getSquadLevels).mockResolvedValue(levels)
@@ -189,7 +197,7 @@ describe('Historie of the players, /spelers/historie', () => {
     expect(cardOf(html, 'herkomst-door-de-jaren')).toContain(
       'Herkomst door de jaren We kennen het land van de spelers van de selectie nog niet.',
     )
-    expect(html).not.toContain('hf-bar-chart')
+    expect(html.slice(0, html.indexOf('aria-labelledby="clubtopscorer-per-seizoen"'))).not.toContain('hf-bar-chart')
     expect(keyFiguresOf(html)).toEqual([
       '3 spelers sinds 1998/99, in de selectie van een seizoen',
       '4 seizoenen, met een selectie',
@@ -197,18 +205,22 @@ describe('Historie of the players, /spelers/historie', () => {
     ])
   })
 
-  it('has Herkomst door de jaren across, Clubtopscorer per seizoen in the first column and Meeste seizoenen in de selectie, soft, in the second', async () => {
+  it('has Herkomst door de jaren across, Clubtopscorer per seizoen in the first column, and Leeftijd van de selectie above Meeste seizoenen in de selectie, soft, in the second', async () => {
     const html = await render()
 
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'herkomst-door-de-jaren',
       'clubtopscorer-per-seizoen',
+      'leeftijd-van-de-selectie',
       'meeste-seizoenen-in-de-selectie',
     ])
     expect(html).toContain('aria-label="De clubtopscorer van elk seizoen"')
-    expect(html).toContain('aria-label="De spelers met de meeste seizoenen"')
+    expect(html).toContain('aria-label="De leeftijd van de selectie en de spelers met de meeste seizoenen"')
     expect(html.indexOf('id="clubtopscorer-per-seizoen"')).toBeLessThan(html.indexOf('style="grid-area:side"'))
-    expect(html.indexOf('id="meeste-seizoenen-in-de-selectie"')).toBeGreaterThan(html.indexOf('style="grid-area:side"'))
+    expect(html.indexOf('id="leeftijd-van-de-selectie"')).toBeGreaterThan(html.indexOf('style="grid-area:side"'))
+    expect(html.indexOf('id="meeste-seizoenen-in-de-selectie"')).toBeGreaterThan(
+      html.indexOf('id="leeftijd-van-de-selectie"'),
+    )
     // Two columns as wide as each other.
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
     // Only Meeste seizoenen in de selectie is soft.
@@ -281,6 +293,51 @@ describe('Historie of the players, /spelers/historie', () => {
     expect(card).toMatch(/2004\/05 1 1 100%/)
   })
 
+  it('has Leeftijd van de selectie, white, with a line through the average age on 1 September and its numbers as text', async () => {
+    const html = await render()
+    const card = cardOf(html, 'leeftijd-van-de-selectie')
+
+    expect(html).toContain('<section class="hf-card" aria-labelledby="leeftijd-van-de-selectie">')
+    // The sentence above the chart: the first season, and the youngest complete squad.
+    expect(card).toContain(
+      'Leeftijd van de selectie De gemiddelde leeftijd op 1 september, per seizoen. 23,0 jaar in 1998/99, 19,5 in 2004/05.',
+    )
+    // A chart without bars, with lines at 10, 20 and 30 years. The line itself is a picture,
+    // which `withoutIcons` takes out: see SquadAgeCard.test.tsx.
+    const start = html.indexOf('class="hf-bar-chart', html.indexOf('id="leeftijd-van-de-selectie"'))
+    const chart = html.slice(start, html.indexOf('Gestippeld', start))
+
+    expect(chart).not.toMatch(/hf-bar-chart-bar[ "]/)
+    expect([...chart.matchAll(/hf-bar-chart-scale-number[^>]*>(\d+)</g)].map(([, tick]) => tick)).toEqual([
+      '10',
+      '20',
+      '30',
+    ])
+    expect(card).toContain('Gestippeld: een seizoen waarvan de selectie waarschijnlijk niet compleet is. 1 van de 4.')
+    // Every season in the table behind the fold, the newest first, with a footnote at 2003/04:
+    // the players with a known birth date, the players of the squad and the average age.
+    expect(card).toContain('Toon de cijfers per seizoen')
+    expect(card).toMatch(/2026\/27 1 1 51,0 .*2004\/05 1 2 19,5 .*2003\/04 .*2 2 23,3 .*1998\/99 1 1 23,0/)
+    expect(card).toContain('De selectie is waarschijnlijk niet compleet.')
+    // Of Drie we don't know the full birth date.
+    expect(card).toContain('Van 1 van de 3 spelers kennen we de volledige geboortedatum niet.')
+    // No name and no birth date, also not in a tooltip.
+    expect(card).not.toContain('Pier')
+    expect(card).not.toMatch(/1975|1985|09-01|03-01/)
+  })
+
+  it('shows the heading of Leeftijd van de selectie and one sentence when we know no birth date', async () => {
+    vi.mocked(getPersonBirthDates).mockResolvedValue(new Map())
+
+    const html = await render()
+    const card = cardOf(html, 'leeftijd-van-de-selectie')
+
+    expect(card).toContain(
+      'Leeftijd van de selectie We kennen de geboortedatum van de spelers van de selectie nog niet.',
+    )
+    expect(card).not.toContain('Toon de cijfers')
+  })
+
   it('has the credit of the sources under the cards', async () => {
     const html = await render()
 
@@ -295,7 +352,9 @@ describe('Historie of the players, /spelers/historie', () => {
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'herkomst-door-de-jaren',
       'meeste-seizoenen-in-de-selectie',
+      'leeftijd-van-de-selectie',
     ])
+    expect(html).toContain('aria-label="De leeftijd van de selectie"')
     expect(keyFiguresOf(html)).toHaveLength(4)
   })
 

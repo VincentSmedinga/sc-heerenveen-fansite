@@ -681,7 +681,8 @@ Nieuw of weg is wie op de kaart Selectie van het ene seizoen staat en in geen en
 Is een van de twee seizoenen `bijna`, dan zegt de laatste regel dat een naam er ten onrechte kan staan.
 Zolang de kaart er staat, noemt de bronvermelding ook de pagina's van de selectie van het seizoen ervoor, en Wikidata als die daaruit komt.
 Kan dat seizoen niet worden gelezen, dan valt alleen deze kaart weg en logt de site de fout.
-De zijkolom begint met de zachte kaart "In het kort" (`SquadSummaryCard` in `src/SquadSummaryCard.tsx`, de cijfers uit `getSquadSummary` in `src/squad-summary.ts`): het aantal spelers van de kaart Selectie, het aantal landen en, alleen in het lopende seizoen, de gemiddelde, jongste en oudste leeftijd (`ageOf`, alleen bij minstens drie kwart van de spelers).
+De zijkolom begint met de zachte kaart "In het kort" (`SquadSummaryCard` in `src/SquadSummaryCard.tsx`, de cijfers uit `getSquadSummary` in `src/squad-summary.ts`): het aantal spelers van de kaart Selectie, het aantal landen en, alleen in het lopende seizoen, de gemiddelde, jongste en oudste leeftijd van vandaag (`ageOf`, alleen bij minstens drie kwart van de spelers).
+De regel heet "Gemiddelde leeftijd nu", want Leeftijd van de selectie op Historie toont de leeftijd op 1 september.
 Missen we van een speler de leeftijd of het land, dan zegt een zin onder de regels van hoeveel spelers (zie `DataLine`); kent de pagina de selectie niet, dan is er geen kaart, en een geboortedatum verlaat de server niet.
 Daaronder staat de kaart "Uitblinker", wit met het watermerk en de kop in de kleur van het spel (`SeasonUitblinkerCard`, wat erop staat leest `readSeasonUitblinker` in `src/fans/season-uitblinker.ts`, #1647).
 Een voorbij seizoen toont de Uitblinker van het jaar, met de bronregel als het cijfer van de Fansite komt, en de link "Uitblinker van het jaar".
@@ -809,14 +810,20 @@ Ze leest `?competitie=` niet, dus een waarde die we niet kennen is geen "niet ge
 De link staat in de balk van Spelers (zie _De balk van Spelers_).
 
 - **De pagina** is `PlayerHistoryPage` in `app/spelers/historie/history-page.tsx`.
-  De eerste kolom heeft Clubtopscorer per seizoen (`ClubTopScorersCard`, wit), de tweede Meeste seizoenen in de selectie (`SquadSeasonsCard`, zacht).
+  De eerste kolom heeft Clubtopscorer per seizoen (`ClubTopScorersCard`, wit), de tweede Leeftijd van de selectie (`SquadAgeCard`, wit) boven Meeste seizoenen in de selectie (`SquadSeasonsCard`, zacht).
+  Zonder Clubtopscorer staat Meeste seizoenen in de eerste kolom.
   Beide houden het anker dat ze op de pagina Cijfers hadden.
   Een kaart zonder gegevens staat er niet, en zonder speler heeft de pagina de kop en één zin.
   Kan de database niet worden gelezen, dan toont de pagina de foutpagina.
-  Boven de twee kolommen staat Herkomst door de jaren (`OriginBySeasonCard`, wit, met `full`), en in de tweede kolom is plaats voor Leeftijd van de selectie (#1897), met de volgorde van `side`.
+  Boven de twee kolommen staat Herkomst door de jaren (`OriginBySeasonCard`, wit, met `full`).
 - **Herkomst door de jaren** toont per seizoen het aandeel buitenlandse spelers in de selectie (`originBySeasonOf` in `src/origin-by-season.ts`), met een tooltip per staaf.
   Een selectie die waarschijnlijk niet compleet is (`getSquadLevels`), heeft een gearceerde staaf en in de tabel een voetnoot.
   Kennen we van geen speler het land, dan heeft de kaart de kop en één zin, zodat het anker blijft.
+- **Leeftijd van de selectie** toont per seizoen de gemiddelde leeftijd van de selectie op 1 september (`squadAgeOf` in `src/squad-age.ts`), als een lijn met een tooltip per seizoen.
+  Alleen een speler met een volledige geboortedatum telt mee (`getPersonBirthDates`), en de regel over de gegevens zegt van hoeveel spelers die ontbreekt.
+  Een selectie die waarschijnlijk niet compleet is, heeft een gestippeld stuk lijn (`apart` van `BarChart.Trend`) en in de tabel een voetnoot.
+  De kaart toont geen naam en geen geboortedatum.
+  Kennen we van geen speler de geboortedatum, zoals in de seed, dan heeft de kaart de kop en één zin.
 - **Clubtopscorer per seizoen** telt alle competities en zegt dat in de regel over de gegevens onder de tabel ("In alle wedstrijden"), niet onder de kop.
   Elke rij linkt met het seizoen naar Doelpunten van dat seizoen (`playerGoalsPath`), zonder keuze van competitie.
 - **De kerngetallen** komen uit `playerHistoryOf` (`src/all-time-players.ts`) en `playerHistoryKeyFigures` (`src/statistics-key-figures.ts`): de spelers met een rij in de selectie van een seizoen (het aantal van het Overzicht), de seizoenen met een selectie, de landen van die spelers (`persons.country`) en het grootste aantal seizoenen dat één speler in een selectie stond.

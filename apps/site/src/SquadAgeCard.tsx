@@ -1,0 +1,106 @@
+import { BarChart, Card, DataTable, Disclosure, Heading, Strong, Text } from '@fansite/design-system'
+import { formatNumber } from '@fansite/design-system/number'
+
+import { counted, DataLine, missingData } from './DataLine'
+import { axisLabelsOf } from './OriginBySeasonCard'
+import { ageText, type SquadAge, squadAgeSentenceOf, squadAgeStoryOf } from './squad-age'
+
+/** The sentence of the card when we know the full birth date of no player of a squad. */
+export const noBirthDates = 'We kennen de geboortedatum van de spelers van de selectie nog niet.'
+
+/** The footnote of a season in the table whose squad is probably not complete. */
+const incompleteFootnote = 'De selectie is waarschijnlijk niet compleet.'
+
+/** The lines across the chart, in years. The scale starts at 0, as on every `BarChart`. */
+const ticks = [10, 20, 30]
+
+/**
+ * The card Leeftijd van de selectie, in the second column of Historie of Spelers: a line
+ * through the average age of the squad on 1 September of each season, over a `BarChart` without
+ * bars on a scale from 0, with lines at 10, 20 and 30 years. A season whose squad is probably
+ * not complete is a dotted stretch of the line (`apart`), and the legend under the chart counts
+ * them; a season without a known birth date has no point. The chart is hidden from a screen
+ * reader: the sentence above it tells the first season and the youngest probably complete
+ * squad, and the table behind the fold has every season, with a footnote at a season whose
+ * squad is probably not complete. Each point has a tooltip with the season and the age. The
+ * line of data says of how many players we don't know the full birth date. The card shows no
+ * name and no birth date. When we know the birth date of no player of a squad, the card has its
+ * heading and one sentence, so its anchor stays. Without a squad there is no card.
+ */
+export function SquadAgeCard({ age }: { age: SquadAge }) {
+  const { missing, players, seasons } = age
+
+  if (seasons.length === 0) {
+    return null
+  }
+
+  const heading = (
+    <Heading anchor id="leeftijd-van-de-selectie" level={2}>
+      Leeftijd van de selectie
+    </Heading>
+  )
+
+  // Without a birth date the card keeps its heading, so a link to its anchor still works.
+  if (seasons.every(({ average }) => average === undefined)) {
+    return (
+      <Card aria-labelledby="leeftijd-van-de-selectie">
+        {heading}
+        <Text>{noBirthDates}</Text>
+      </Card>
+    )
+  }
+
+  const incomplete = seasons.filter((season) => season.incomplete).length
+  const highest = Math.max(...seasons.map(({ average }) => average ?? 0))
+
+  return (
+    <Card aria-labelledby="leeftijd-van-de-selectie">
+      {heading}
+      <Text>{squadAgeSentenceOf(squadAgeStoryOf(seasons))}</Text>
+      <BarChart
+        axis={{ labels: axisLabelsOf(seasons.map(({ season }) => season)) }}
+        bars={seasons.map(() => null)}
+        max={Math.max(30, Math.ceil(highest))}
+        ticks={ticks}
+      >
+        <BarChart.Trend
+          apart={seasons.map(({ average, incomplete: dotted }) => (dotted ? (average ?? null) : null))}
+          labels={seasons.map(({ average, season }) =>
+            average === undefined ? null : (
+              <>
+                {`${season}: `}
+                <Strong>{`${ageText(average)} jaar`}</Strong>
+              </>
+            ),
+          )}
+          values={seasons.map(({ average, incomplete: dotted }) => (dotted ? null : (average ?? null)))}
+        />
+      </BarChart>
+      {incomplete > 0 && (
+        <Text appearance="meta">
+          {`Gestippeld: een seizoen waarvan de selectie waarschijnlijk niet compleet is. ${formatNumber(incomplete)} van de ${formatNumber(seasons.length)}.`}
+        </Text>
+      )}
+      <Disclosure summary="Toon de cijfers per seizoen">
+        <DataTable
+          caption="De gemiddelde leeftijd van de selectie van sc Heerenveen op 1 september per seizoen, met het aantal spelers van wie we de geboortedatum kennen en het aantal spelers in de selectie"
+          // The seasons sort from old to new, not on the letters of the row.
+          columns={[{ date: true, name: 'Seizoen' }, 'Met geboortedatum', 'Spelers', 'Leeftijd']}
+          rows={seasons.toReversed().map(({ average, incomplete: unsure, known, players: squad, season }) => ({
+            cells: [
+              known,
+              squad,
+              average === undefined
+                ? { sortValue: null, text: 'Onbekend' }
+                : { sortValue: average, text: ageText(average) },
+            ],
+            ...(unsure ? { footnote: incompleteFootnote } : {}),
+            header: season,
+            sortHeader: season,
+          }))}
+        />
+      </Disclosure>
+      <DataLine missing={[missingData(players - missing, players, 'de volledige geboortedatum', counted.players)]} />
+    </Card>
+  )
+}

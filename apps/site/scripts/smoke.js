@@ -2023,7 +2023,8 @@ await withEmptyDatabase((database) =>
     // Clubtopscorer per seizoen, white, which says it counts every match in its line of data
     // and links each season to Doelpunten of that season, and Meeste seizoenen in de selectie,
     // soft, in the second column. Herkomst door de jaren (#1896) is across, above them: a
-    // chart, with its numbers as text above it and in a table behind a fold.
+    // chart, with its numbers as text above it and in a table behind a fold. Leeftijd van de
+    // selectie (#1897) is above Meeste seizoenen in de selectie, white, in the same way.
     const playerHistoryPage = await fetch(`${origin}/spelers/historie`)
     const playerHistoryHtml = await playerHistoryPage.text()
     assert.equal(playerHistoryPage.status, 200)
@@ -2032,7 +2033,12 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(playerHistoryHtml, /Op deze pagina|class="hf-page-shortcuts-link"|<form|competitie=/)
     assert.deepEqual(
       [...playerHistoryHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
-      ['herkomst-door-de-jaren', 'clubtopscorer-per-seizoen', 'meeste-seizoenen-in-de-selectie'],
+      [
+        'herkomst-door-de-jaren',
+        'clubtopscorer-per-seizoen',
+        'leeftijd-van-de-selectie',
+        'meeste-seizoenen-in-de-selectie',
+      ],
     )
     // Herkomst door de jaren needs a player of a squad with a country, as the key figure of the
     // countries does. The seed gives its countries to the players of the squad and not to their
@@ -2047,9 +2053,11 @@ await withEmptyDatabase((database) =>
       playerHistoryHtml,
       /style="grid-area:main" aria-label="De clubtopscorer van elk seizoen"><section class="hf-card hf-card-shareable" aria-labelledby="clubtopscorer-per-seizoen">/,
     )
+    // Leeftijd van de selectie has a chart when a player of a squad has a full birth date. The
+    // seed has none, so there the card says it in one sentence and keeps its anchor.
     assert.match(
       playerHistoryHtml,
-      /style="grid-area:side" aria-label="De spelers met de meeste seizoenen"><section class="hf-card hf-card-soft" aria-labelledby="meeste-seizoenen-in-de-selectie">/,
+      /style="grid-area:side" aria-label="De leeftijd van de selectie en de spelers met de meeste seizoenen"><section class="hf-card" aria-labelledby="leeftijd-van-de-selectie">.*?<\/h2>(?:<p>We kennen de geboortedatum van de spelers van de selectie nog niet\.<\/p>|<p>De gemiddelde leeftijd op 1 september, per seizoen\. \d+,\d jaar in \d{4}\/\d{2}[,.].*?<div aria-hidden="true" class="hf-bar-chart".*?<summary>Toon de cijfers per seizoen<\/summary>.*?)<\/section><section class="hf-card hf-card-soft" aria-labelledby="meeste-seizoenen-in-de-selectie">/s,
     )
     assert.match(playerHistoryHtml, /<p class="hf-meta">In alle wedstrijden<\/p>/)
     assert.match(
