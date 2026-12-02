@@ -9741,6 +9741,8 @@
 - **Besluit:** de themapagina Historie van Spelers (#1889) is een pagina zonder keuzes, op `/spelers/historie`, en leest `?competitie=` niet.
   - **Clubtopscorer per seizoen** zegt dat de kaart alle wedstrijden telt, in de regel over de gegevens onder de tabel ("In alle wedstrijden"), en niet onder de kop.
     Een rij linkt met het seizoen naar Doelpunten van dat seizoen, zonder keuze van competitie.
+    De naam van de link is alleen het seizoen ("2024/25"), zoals op Cijfers, en niet "Doelpunten van 2024/25": de tabel met tekst van het designsysteem toont alleen de kolomtekst als naam van de link.
+    De kolom Seizoen geeft de rij zijn context.
   - **De kerngetallen** hebben een korte toelichting, omdat het onderdeel er een eist: de spelers "in de selectie van een seizoen", de seizoenen "met een selectie", de landen "waar de spelers vandaan komen" en de langste tijd "van één speler".
     Ze tellen alle seizoenen en alle competities, dus ze noemen geen competitie.
   - **De landen:** kennen we van niemand een land, dan staat het kerngetal er niet, want een nul zou zeggen dat niemand ergens vandaan kwam.
@@ -9750,4 +9752,4 @@
 - **Waarom:** _Inleidingen en toelichtingen_ in het hoofdstuk Redactie zegt dat een beperking nooit onder de kop staat, maar in de ene korte regel onderaan de kaart.
   Op een pagina zonder schakelaar telt Clubtopscorer anders dan de variant met alleen de Eredivisie op Doelpuntenmakers, dus de kaart zegt het zelf.
   Een nul bij de landen zou de bezoeker iets verkeerds vertellen.
-- **Alternatieven:** de zin onder de kop van de kaart; geen zin, omdat alles op de pagina alles telt; een nul bij de landen.
+- **Alternatieven:** de zin onder de kop van de kaart; geen zin, omdat alles op de pagina alles telt; een nul bij de landen; een eigen linktekst "Doelpunten van 2024/25", die een wijziging in het designsysteem vraagt en een eigen issue is.
