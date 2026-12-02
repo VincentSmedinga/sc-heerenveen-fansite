@@ -46,7 +46,9 @@ import { shownAppearanceName, shownGoalName, shownPlayerName, shownSearchTerm } 
  * What a player did in the matches with a report that is `klaar`. `matches` is the number of
  * matches he played (in the line-up or from the bench), `starts` the line-ups, `substitutions`
  * the times he came on, `substitutedOff` the times he went off for another player (not a red
- * card), `minutes` the minutes from `minutesPlayed`, and `goals` the goals he
+ * card), `wholeMatches` the line-ups in which he was not taken off and not sent off (a red or
+ * yellow-red card), as in `wholeMatches` of `playerSeasonsOf` and with extra time counting as
+ * part of the match, `minutes` the minutes from `minutesPlayed`, and `goals` the goals he
  * scored without own goals. `assists` are the goals he gave. A match that is `bezig` counts for
  * nobody. A player of ours who was on the bench and did not come on has an entry with zeros, so
  * he does not disappear from a list of all the players of the reports.
@@ -70,6 +72,7 @@ export type PlayerReportStats = {
   /** The goals he scored without own goals after coming on from the bench. */
   substituteGoals: number
   substitutions: number
+  wholeMatches: number
   yellowCards: number
   yellowRedCards: number
 }
@@ -519,6 +522,7 @@ export async function readPlayerReportStats(
           substitutedOff: 0,
           substituteGoals: 0,
           substitutions: 0,
+          wholeMatches: 0,
           yellowCards: 0,
           yellowRedCards: 0,
         }
@@ -540,13 +544,22 @@ export async function readPlayerReportStats(
       found.matches++
       found.minutes += minutesPlayed(report, match, player.id)
 
+      const wentOff = report.substitutions.some((substitution) => substitution.outId === player.id)
+      const sentOff = report.cards.some(
+        (card) => card.appearanceId === player.id && (card.kind === 'rood' || card.kind === 'geel-rood'),
+      )
+
       if (player.starter) {
         found.starts++
+
+        if (!wentOff && !sentOff) {
+          found.wholeMatches++
+        }
       } else {
         found.substitutions++
       }
 
-      if (report.substitutions.some((substitution) => substitution.outId === player.id)) {
+      if (wentOff) {
         found.substitutedOff++
       }
     }

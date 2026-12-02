@@ -9,11 +9,11 @@ import { hydrated } from './hydrated'
 // shows, and the check of a window of 320 pixels needs the bar in its wrapped form. Both pages
 // have the bar, with the links to their own cards: Wedstrijden six (the made-up season has a
 // result in three competitions and a head coach in the table) and the figures of the players
-// seven (the made-up season has a match report). The checks of how it behaves while scrolling
+// ten (the made-up season has a match report). The checks of how it behaves while scrolling
 // are on /spelers/cijfers below, the page with the most links.
 const withBar = [
   { links: 6, path: '/wedstrijden' },
-  { links: 7, path: '/spelers/cijfers' },
+  { links: 10, path: '/spelers/cijfers' },
 ] as const
 
 for (const { links, path } of withBar) {
@@ -88,7 +88,7 @@ test.describe('how the bar under the header of /spelers/cijfers behaves', () => 
     const menu = page.getByRole('navigation', { name: 'Hoofdmenu' })
     const bar = page.getByRole('navigation', { name: 'Op deze pagina:' })
 
-    await expect(bar.getByRole('link')).toHaveCount(7)
+    await expect(bar.getByRole('link')).toHaveCount(10)
     await menu.getByRole('link', { name: 'Nieuws' }).click()
     await expect(page).toHaveURL(/\/nieuws$/)
     await expect(page.locator('.hf-page-shortcuts')).toHaveCount(0)
@@ -97,7 +97,7 @@ test.describe('how the bar under the header of /spelers/cijfers behaves', () => 
     await menu.getByRole('link', { name: 'Spelers' }).click()
     await menu.getByRole('link', { name: 'Cijfers' }).click()
     await expect(page).toHaveURL(/\/spelers\/cijfers$/)
-    await expect(bar.getByRole('link')).toHaveCount(7)
+    await expect(bar.getByRole('link')).toHaveCount(10)
 
     // The other page with a bar has its own links, not those of the page before.
     await menu.getByRole('link', { name: 'Wedstrijden' }).click()
@@ -172,7 +172,7 @@ test.describe('how the bar under the header of /spelers/cijfers behaves', () => 
       const walk = async (key: 'Shift+Tab' | 'Tab', names: string[]) => {
         for (const name of names) {
           await page.keyboard.press(key)
-          await expect(links.filter({ hasText: name })).toBeFocused()
+          await expect(links.filter({ hasText: new RegExp(`^${name}$`) })).toBeFocused()
           // The scrolling and the fade follow the scroll position a frame later.
           await expect
             .poll(async () => {
@@ -185,8 +185,28 @@ test.describe('how the bar under the header of /spelers/cijfers behaves', () => 
       }
 
       await links.first().focus()
-      await walk('Tab', ['Alle spelers', 'Linies', 'Assists', 'Minuten', 'Invallers', 'Bijzondere doelpunten'])
-      await walk('Shift+Tab', ['Invallers', 'Minuten', 'Assists', 'Linies', 'Alle spelers', 'Doelpuntenmakers'])
+      await walk('Tab', [
+        'Alle spelers',
+        'Linies',
+        'Assists',
+        'Minuten',
+        'Invallers',
+        'Negentig minuten',
+        'Starters',
+        'Finishers',
+        'Bijzondere doelpunten',
+      ])
+      await walk('Shift+Tab', [
+        'Finishers',
+        'Starters',
+        'Negentig minuten',
+        'Invallers',
+        'Minuten',
+        'Assists',
+        'Linies',
+        'Alle spelers',
+        'Doelpuntenmakers',
+      ])
     })
   }
 
@@ -347,27 +367,33 @@ test.describe('how the bar under the header of /spelers/cijfers behaves', () => 
 })
 
 // The figures of the players have three cards and, for a season with a match report that is
-// klaar (the seed makes up one for the current season), four more, so the bar has seven links
+// klaar (the seed makes up one for the current season), seven more, so the bar has ten links
 // or three. It is gone from 52rem on, like the other bars, because the cards then sit in the
 // main column and the sidebar side by side.
 test.describe('the bar under the header of /spelers/cijfers', () => {
   for (const colorScheme of ['light', 'dark'] as const) {
-    test(`has seven links on a phone, to the cards, and passes axe in ${colorScheme}`, async ({ page }) => {
+    test(`has ten links on a phone, to the cards, and passes axe in ${colorScheme}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme })
       await page.setViewportSize({ height: 800, width: 390 })
       await page.goto('/spelers/cijfers')
 
       const bar = page.getByRole('navigation', { name: 'Op deze pagina:' })
 
-      await expect(bar.getByRole('link')).toHaveCount(7)
+      await expect(bar.getByRole('link')).toHaveCount(10)
       await bar.getByRole('link', { name: 'Doelpuntenmakers' }).click()
       await expect(page).toHaveURL(/#doelpuntenmakers$/)
       await bar.getByRole('link', { name: 'Alle spelers' }).click()
       await expect(page).toHaveURL(/#alle-spelers$/)
       await bar.getByRole('link', { name: 'Assists' }).click()
       await expect(page).toHaveURL(/#assists$/)
-      await bar.getByRole('link', { name: 'Minuten' }).click()
+      await bar.getByRole('link', { exact: true, name: 'Minuten' }).click()
       await expect(page).toHaveURL(/#minuten$/)
+      await bar.getByRole('link', { name: 'Negentig minuten' }).click()
+      await expect(page).toHaveURL(/#negentig-minuten$/)
+      await bar.getByRole('link', { name: 'Starters' }).click()
+      await expect(page).toHaveURL(/#starters$/)
+      await bar.getByRole('link', { name: 'Finishers' }).click()
+      await expect(page).toHaveURL(/#finishers$/)
       await bar.getByRole('link', { name: 'Bijzondere doelpunten' }).click()
       await expect(page).toHaveURL(/#bijzondere-doelpunten$/)
       expect(await checkPage(page)).toEqual([])
@@ -393,7 +419,7 @@ test.describe('the bar under the header of /spelers/cijfers', () => {
       ['Minuten', 'minuten'],
       ['Alle spelers', 'alle-spelers'],
     ] as const) {
-      await bar.getByRole('link', { name }).click()
+      await bar.getByRole('link', { exact: true, name }).click()
       await expect(page).toHaveURL(new RegExp(`#${hash}$`))
     }
   })

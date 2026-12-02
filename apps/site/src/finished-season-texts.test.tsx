@@ -268,6 +268,9 @@ describe('the cards with the figures of the reports in a season that is over', (
     ['assists', 'Er is nog geen assist in de verslagen.', 'In de verslagen van 2007/08 staat geen assist.'],
     ['minutes', 'Er zijn nog geen minuten in de verslagen.', 'In de verslagen van 2007/08 staan geen minuten.'],
     ['substituteGoals', 'Nog geen invaller scoorde.', 'In 2007/08 scoorde geen invaller.'],
+    ['wholeMatches', 'Nog niemand speelde een volle wedstrijd.', 'In 2007/08 speelde niemand een volle wedstrijd.'],
+    ['substitutedOff', 'Nog niemand werd gewisseld.', 'In 2007/08 werd niemand gewisseld.'],
+    ['substituted', 'Nog niemand viel in.', 'In 2007/08 viel niemand in.'],
   ] as const)('names the season on the ranking of %s', (figure, current, finished) => {
     expect(plain(html(<RankingCard {...props} figure={figure} seasonOnImage={over} />))).toContain(finished)
     expect(plain(html(<RankingCard {...props} figure={figure} seasonOnImage={over} />))).not.toMatch(

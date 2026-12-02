@@ -168,6 +168,30 @@ export async function PlayerFiguresPage({
               season={season}
               seasonOnImage={onImage}
             />
+            <RankingCard
+              competition={competition}
+              competitions={competitions}
+              figure="wholeMatches"
+              figures={figures}
+              season={season}
+              seasonOnImage={onImage}
+            />
+            <RankingCard
+              competition={competition}
+              competitions={competitions}
+              figure="substitutedOff"
+              figures={figures}
+              season={season}
+              seasonOnImage={onImage}
+            />
+            <RankingCard
+              competition={competition}
+              competitions={competitions}
+              figure="substituted"
+              figures={figures}
+              season={season}
+              seasonOnImage={onImage}
+            />
           </>
         )}
         <SpecialGoalsCard competition={competition} matches={data.matches} seasonOnImage={onImage} />
@@ -180,9 +204,10 @@ export async function PlayerFiguresPage({
 }
 
 /**
- * The figures from the match reports for the cards Alle spelers, Assists, Minuten and
- * Invallers die scoorden, or undefined when they could not be read (the error is logged).
- * The cards are an extra: the page is as it was without them.
+ * The figures from the match reports for the cards Alle spelers, Assists, Minuten, Invallers
+ * die scoorden, Negentig minuten, Starters and Finishers, or undefined when
+ * they could not be read (the error is logged). The cards are an extra: the page is as it was
+ * without them.
  */
 async function loadFigures(season: string, competition: CompetitionChoice) {
   try {

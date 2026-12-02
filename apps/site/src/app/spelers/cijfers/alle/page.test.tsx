@@ -244,7 +244,9 @@ describe('the page with all seasons, /spelers/cijfers/alle', () => {
 
     expect(side).toContain('aria-labelledby="hattricks"')
     expect(side).toContain('aria-labelledby="strafschoppen"')
-    expect(html).not.toMatch(/id="(alle-spelers|assists|minuten|doelpuntenmakers|bijzondere-doelpunten)"/)
+    expect(html).not.toMatch(
+      /id="(alle-spelers|assists|minuten|invallers-die-scoorden|negentig-minuten|starters|finishers|doelpuntenmakers|bijzondere-doelpunten)"/,
+    )
     expect(side.indexOf('id="hattricks"')).toBeLessThan(side.indexOf('id="strafschoppen"'))
   })
 
