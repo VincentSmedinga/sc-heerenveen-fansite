@@ -2063,10 +2063,12 @@ await withEmptyDatabase((database) =>
     assert.deepEqual(noReportHtml.match(/<h1[^>]*>.*?<\/h1>/g), ['<h1 class="hf-heading-1">Speeltijd</h1>'])
     assert.match(noReportHtml, new RegExp(`<title>Speeltijd ${noReportSeason.replace('/', '\\/')}[^<]*</title>`))
     assert.ok(noReportHtml.includes(`Van ${noReportSeason} hebben we geen opstellingen, minuten of assists.`))
-    assert.ok(
-      noReportHtml.includes(`<a href="/spelers/doelpunten/${noReportSlug}">Doelpunten van ${noReportSeason}</a>`),
-    )
-    assert.ok(noReportHtml.includes(`<a href="/spelers/speeltijd">Speeltijd van ${seasonOf(new Date())}</a>`))
+    // A link of the notice has the icon of a card link inside it, so match on the address and
+    // the text without the markup.
+    const linkText = (href) =>
+      new RegExp(`<a [^>]*href="${href}"[^>]*>(.*?)</a>`, 's').exec(noReportHtml)?.[1]?.replaceAll(/<[^>]*>/g, '')
+    assert.equal(linkText(`/spelers/doelpunten/${noReportSlug}`), `Doelpunten van ${noReportSeason}`)
+    assert.equal(linkText('/spelers/speeltijd'), `Speeltijd van ${seasonOf(new Date())}`)
     assert.doesNotMatch(noReportHtml, /<h2|aria-label="Kerngetallen"/)
     assert.match(noReportHtml, /<form [^>]*action="\/spelers\/speeltijd\/kies"/)
     // There is no page for all seasons, the picker sends `alle` back to the page, and an
