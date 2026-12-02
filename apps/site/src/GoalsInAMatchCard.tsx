@@ -27,10 +27,11 @@ const height = { '--hf-bar-chart-height': '9rem' } as CSSProperties
  * The card of the theme page Doelpunten with the matches by the goals in them: in how many
  * matches sc Heerenveen scored 0, 1, 2, 3 and 4 or more goals (Gemaakt) and in how many it
  * conceded that many (Gekregen), as a chart with two bars on each place on one scale, with
- * the same numbers in a table beside it (see `BarChart.WithTable`). The sentence under the
- * chart says in how many matches we didn't score and in how many we kept a clean sheet; the
- * second is the number of the card De nul gehouden. The chart is hidden from a screen reader
- * and the table is its text. Without a played match with a score there is no card.
+ * the same numbers in a table (see `BarChart.WithTable`, which puts it beside the chart from
+ * 40rem and otherwise under the sentence). The sentence under the chart says in how many
+ * matches we didn't score and in how many we kept a clean sheet; the second is the number of
+ * the card De nul gehouden. The chart is hidden from a screen reader and the table is its
+ * text. Without a played match with a score there is no card.
  */
 export function GoalsInAMatchCard({
   competition,
