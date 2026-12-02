@@ -79,6 +79,13 @@ export const playerGoalsPath = `${playersPath}/doelpunten`
 export const playerPlayingTimePath = `${playersPath}/speeltijd`
 
 /**
+ * The address of the theme page Historie of Spelers, the third one. It has no season and no
+ * choice of competition: everything on it counts every season. `historie` is a reserved address
+ * below `/spelers`.
+ */
+export const playerHistoryPath = `${playersPath}/historie`
+
+/**
  * The matches, the table and the Wikipedia pages of a season, and the seasons to choose from,
  * or what went wrong. A page that throws gets an empty page with a 500 from Next.js, and the
  * text only after JavaScript runs. So the page catches the error and shows the error page

@@ -268,6 +268,55 @@ export function playerGoalsKeyFigures(
 }
 
 /**
+ * The key figures of the theme page Historie of Spelers, over all seasons (see
+ * `playerHistoryOf`): the players with a row in a squad since `since`, the seasons with a
+ * squad, the countries the players come from, and the most seasons one player was in a squad.
+ * They count every season and every competition, so the notes say what is counted, not where.
+ * The countries are left out when we know none, because a figure of 0 would say that no player
+ * came from anywhere. Without a player there is nothing to count, and there are no figures.
+ */
+export function playerHistoryKeyFigures({
+  countries,
+  longest,
+  players,
+  seasons,
+  since,
+}: {
+  countries: number
+  longest: number
+  players: number
+  seasons: number
+  since: string
+}): KeyFigure[] {
+  if (players === 0) {
+    return []
+  }
+
+  return [
+    {
+      figure: formatNumber(players),
+      label: `${players === 1 ? 'speler' : 'spelers'} sinds ${since}`,
+      note: 'in de selectie van een seizoen',
+    },
+    { figure: formatNumber(seasons), label: seasons === 1 ? 'seizoen' : 'seizoenen', note: 'met een selectie' },
+    ...(countries === 0
+      ? []
+      : [
+          {
+            figure: formatNumber(countries),
+            label: countries === 1 ? 'land' : 'landen',
+            note: 'waar de spelers vandaan komen',
+          },
+        ]),
+    {
+      figure: formatNumber(longest),
+      label: `${longest === 1 ? 'seizoen' : 'seizoenen'}: de langste tijd bij de club`,
+      note: 'van één speler',
+    },
+  ]
+}
+
+/**
  * The key figures of the theme page Speeltijd of Spelers: the players who stood in a match
  * report, the goals that have an assist, the cards, and how many of the played matches have a
  * report that is `klaar`. That last one says how much of the rest to believe. A card counts as

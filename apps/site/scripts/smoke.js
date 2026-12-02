@@ -2083,6 +2083,47 @@ await withEmptyDatabase((database) =>
     assert.equal((await fetch(`${origin}/spelers/speeltijd/2099-00`)).status, 404)
     assert.equal((await fetch(`${origin}/spelers/speeltijd/onzin`)).status, 404)
 
+    // The theme page Historie of Spelers (#1889), the third one. It has no choice: no season
+    // picker, no switch and no `?competitie=`. The heading is the only h1, there is no bar "Op
+    // deze pagina", and the four key figures count over all seasons. The two cards are
+    // Clubtopscorer per seizoen, white, which says it counts every match in its line of data
+    // and links each season to Doelpunten of that season, and Meeste seizoenen in de selectie,
+    // soft, in the second column.
+    const playerHistoryPage = await fetch(`${origin}/spelers/historie`)
+    const playerHistoryHtml = await playerHistoryPage.text()
+    assert.equal(playerHistoryPage.status, 200)
+    assert.deepEqual(playerHistoryHtml.match(/<h1[^>]*>.*?<\/h1>/g), ['<h1 class="hf-heading-1">Historie</h1>'])
+    assert.match(playerHistoryHtml, /<title>Historie sinds 1990\/91[^<]*<\/title>/)
+    assert.doesNotMatch(playerHistoryHtml, /Op deze pagina|class="hf-page-shortcuts-link"|<form|competitie=/)
+    assert.deepEqual(
+      [...playerHistoryHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
+      ['clubtopscorer-per-seizoen', 'meeste-seizoenen-in-de-selectie'],
+    )
+    assert.match(
+      playerHistoryHtml,
+      /style="grid-area:main" aria-label="De clubtopscorer van elk seizoen"><section class="hf-card hf-card-shareable" aria-labelledby="clubtopscorer-per-seizoen">/,
+    )
+    assert.match(
+      playerHistoryHtml,
+      /style="grid-area:side" aria-label="De spelers met de meeste seizoenen"><section class="hf-card hf-card-soft" aria-labelledby="meeste-seizoenen-in-de-selectie">/,
+    )
+    assert.match(playerHistoryHtml, /<p class="hf-meta">In alle wedstrijden<\/p>/)
+    assert.match(
+      playerHistoryHtml,
+      /<a href="\/spelers\/doelpunten(?:\/\d{4}-\d{2})?"><span class="hf-data-table-whole">\d{4}\/\d{2}</,
+    )
+    // The key figures: the players, the seasons, the countries (when the seed knows one) and
+    // the longest stay.
+    const playerHistoryFigures = keyFiguresOf(playerHistoryHtml)
+    assert.match(playerHistoryFigures[0], /^\d+ spelers? sinds \d{4}\/\d{2}, in de selectie van een seizoen$/)
+    assert.match(playerHistoryFigures[1], /^\d+ seizoen(?:en)?, met een selectie$/)
+    assert.match(playerHistoryFigures.at(-1), /^\d+ seizoen(?:en)?: de langste tijd bij de club, van één speler$/)
+    assert.ok(playerHistoryFigures.length >= 3 && playerHistoryFigures.length <= 4)
+    assert.match(playerHistoryHtml, closedWikipediaCredit)
+    // The page does not read the choice of competition, so a value that is not known is no
+    // reason for "niet gevonden".
+    assert.equal((await fetch(`${origin}/spelers/historie?competitie=onzin`)).status, 200)
+
     // The old addresses under Statistieken are gone, with no redirect (the site is not public).
     for (const old of ['/statistieken/spelers', '/statistieken/spelers/2025-26', '/statistieken/spelers/kies']) {
       const gone = await fetch(`${origin}${old}`, { redirect: 'manual' })

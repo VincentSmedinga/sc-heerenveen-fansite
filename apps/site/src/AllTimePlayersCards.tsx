@@ -120,18 +120,27 @@ const unknownScorers = 'Van een deel van de wedstrijden van dit seizoen kennen w
  * sorts every season. The goals of a season whose scorers we don't all know have a footnote
  * that says so (see `DataTable`). The card is white and stands in the main column, under
  * Topscorers sinds 1990/91.
+ *
+ * On the theme page Historie of Spelers (`withoutSwitch`) the page has no switch, so the card
+ * counts every competition and says so in its line of data under the table, and a row links to
+ * Doelpunten of its season (`path`, without a choice of competition).
  */
 export function ClubTopScorersCard({
   competition,
   current,
   matches,
+  path = playerFiguresPath,
   seasons,
+  withoutSwitch = false,
 }: {
   competition: CompetitionChoice
   /** The current season, whose figures have the address of the page itself. */
   current: string
   matches: readonly AllTimeMatch[]
+  /** The theme page that a row links to, with its season. */
+  path?: string
   seasons: readonly ClubTopScorerSeason[]
+  withoutSwitch?: boolean
 }) {
   return (
     <Card aria-labelledby="clubtopscorer-per-seizoen" shareable={imageCredit(true, undefined, [...matches])}>
@@ -164,10 +173,11 @@ export function ClubTopScorersCard({
               { content: goals, footnote: incomplete ? unknownScorers : undefined, sortValue: goals },
             ],
             header: season,
-            href: `${seasonAddress(playerFiguresPath, season, current)}${competitionQuery(competition)}`,
+            href: `${seasonAddress(path, season, current)}${withoutSwitch ? '' : competitionQuery(competition)}`,
           }))}
         />
       </ShowAll>
+      {withoutSwitch && <DataLine limits={['in alle wedstrijden']} />}
     </Card>
   )
 }

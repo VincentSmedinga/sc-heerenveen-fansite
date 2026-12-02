@@ -74,6 +74,9 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // has no hattrick of three goals, as /spelers/cijfers/alle does.
   '/spelers/doelpunten': ['doelpuntenmakers', 'records', 'hattricks', 'strafschoppen', 'doelpunten-per-linie'],
   '/spelers/doelpunten/alle': ['doelpuntenmakers', 'records', 'strafschoppen'],
+  // The theme page Historie of Spelers (#1889): the two cards keep the anchors they had on
+  // /spelers/cijfers/alle.
+  '/spelers/historie': ['clubtopscorer-per-seizoen', 'meeste-seizoenen-in-de-selectie'],
   // The theme page Speeltijd of Spelers (#1888), for a season with line-ups: the cards Alle
   // spelers, Minuten, Assists and Invallers die scoorden, and Negentig minuten, Starters and
   // Finishers (#1881) after them. They keep the anchors they had on /spelers/cijfers. The
