@@ -7,7 +7,8 @@ import { formatNumber } from '@fansite/design-system/number'
 import { type CompetitionChoice, competitionQuery } from './competition'
 import { attendanceOf, attendanceRecordsOf, cleanSheetsOf, extremesOf, homeAwayOf, type HomeAwayTally } from './matches'
 import { opponentsPath } from './opponents'
-import { aroundPath, goalsPath, playerFiguresPath, resultsPath } from './season-page'
+import { seasonCupEuropeFact } from './season-cup-europe'
+import { aroundPath, cupEuropePath, goalsPath, playerFiguresPath, resultsPath } from './season-page'
 import { allSeasonsAddress, seasonAddress } from './seasons'
 
 /**
@@ -53,12 +54,13 @@ export function goalsSince(matches: PublicMatch[], choice: CompetitionChoice) {
 
 /**
  * The card "Meer van 2025/26" of Seizoen: for each theme with data of the season, a link to
- * its page of that season and one fact. The facts count every match, while cards beside it
- * count the league and the page has no switch, so its last line says so, as that of Reeksen
- * does. Without such a theme there is no card.
+ * its page of that season and one fact. Beker en Europa has no page of a season, so its link
+ * goes to the page as it is. The facts count every match, while cards beside it count the
+ * league and the page has no switch, so its last line says so, as that of Reeksen does.
+ * Without such a theme there is no card.
  */
 export function MoreOfSeasonCard({ matches, now, season }: { matches: PublicMatch[]; now: Date; season: string }) {
-  const facts = seasonFactsOf(matches)
+  const facts = seasonFactsOf(matches, season, season === seasonOf(now))
 
   return facts.length === 0 ? null : (
     <Card aria-labelledby="more-of-season-heading" surface="soft">
@@ -69,7 +71,9 @@ export function MoreOfSeasonCard({ matches, now, season }: { matches: PublicMatc
         {facts.map(({ fact, path, theme }) => (
           <DescriptionList.Item
             key={theme}
-            term={<Link href={seasonAddress(path, season, seasonOf(now))}>{theme}</Link>}
+            term={
+              <Link href={path === cupEuropePath ? path : seasonAddress(path, season, seasonOf(now))}>{theme}</Link>
+            }
           >
             {fact}
           </DescriptionList.Item>
@@ -156,8 +160,9 @@ export function ScorersLinkCard({
 /**
  * The themes of "Meer van …" with a fact of the season, from every match of it, counted as the
  * cards on the page of the theme count it. A theme without data of the season is left out.
+ * `current` is whether it is the season going on.
  */
-export function seasonFactsOf(matches: PublicMatch[]) {
+export function seasonFactsOf(matches: PublicMatch[], season: string, current: boolean) {
   const { away, home, total } = homeAwayOf(matches, 'all')
   const { biggestWin } = extremesOf(matches, 'all')
   const { average } = attendanceOf(matches)
@@ -178,7 +183,11 @@ export function seasonFactsOf(matches: PublicMatch[]) {
   const around =
     average === undefined ? [] : [{ fact: `Gemiddeld ${visitors(average)} thuis`, path: aroundPath, theme: 'Rondom' }]
 
-  return [...results, ...around]
+  const cupEuropeFact = seasonCupEuropeFact(matches, season, current)
+  const cupEurope =
+    cupEuropeFact === undefined ? [] : [{ fact: cupEuropeFact, path: cupEuropePath, theme: 'Beker en Europa' }]
+
+  return [...results, ...around, ...cupEurope]
 }
 
 /**

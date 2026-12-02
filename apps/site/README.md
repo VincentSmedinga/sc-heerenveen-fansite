@@ -557,6 +557,7 @@ De themapagina's wijzen naar elkaar (`src/ThemeLinks.tsx`, #1818).
   - "Records" op Historie gaat naar `/wedstrijden/resultaten/alle#records`, met de keuze;
   - "Meer van 2025/26" op Seizoen heeft per thema een link en een feit van dat seizoen, over alle wedstrijden (`seasonFactsOf`).
     Resultaten noemt thuis en uit en de grootste zege, Doelpunten voor, tegen en de nul, en Rondom het gemiddelde thuis.
+    Beker en Europa zegt hoe ver we kwamen in de beker, in Europa en in de play-offs (`seasonCupEuropeFact`), met de woorden van de kaarten op Beker en Europa, en linkt naar die pagina zonder seizoen.
     Een thema zonder gegevens van het seizoen ontbreekt, en zonder zege noemt Resultaten er geen.
 
 ### De balk van Wedstrijden
