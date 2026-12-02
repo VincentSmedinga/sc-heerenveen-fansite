@@ -11,8 +11,10 @@ import { reasonOf } from '#src/errors'
 import { goalsByLineOf, type PersonTraits } from '#src/goal-groups'
 import { GoalsPerLineCard } from '#src/GoalGroupsCards'
 import { sourceOf } from '#src/match-sources'
+import { matchWinnersOf } from '#src/match-winners'
 import { choiceFor, getPersonTraits, homeAwayOf, specialGoalsOf } from '#src/matches'
 import { SourceCredit, TopScorersCard } from '#src/MatchViews'
+import { MatchWinnersCard } from '#src/MatchWinnersCard'
 import { readBirthDates, readReportHrefs } from '#src/player-goal-data'
 import { basedOnSentence, playerGoalsOf } from '#src/player-goals'
 import { PlayerPenaltiesCard, SeasonHattricksCard } from '#src/PlayerGoalsCards'
@@ -39,13 +41,13 @@ export const playerGoalsMetadata = (season: string): Promise<Metadata> =>
  * Doelpunten of the players of a season: `/spelers/doelpunten` for the current season and
  * `/spelers/doelpunten/2025-26` for another, which is what the two routes render. It is a theme
  * page (see ThemePage), the first of Spelers: the choices are the season and the competition,
- * the key figures count the goals of the players, the wide column has Doelpuntenmakers and
- * Records and the side column Hattricks, Strafschoppen and Doelpunten per linie. Doelpunten per
- * land counts all seasons, so a season has no such card. Records has no most goals in a season,
- * and a season without a known goal has no Records, Hattricks or Strafschoppen. The key
- * figures and the cards count all the matches, or those of one choice of competition; a choice
- * without a match in the season counts them all. A season that is over has its cards put the
- * season on the image.
+ * the key figures count the goals of the players, the wide column has Doelpuntenmakers,
+ * Matchwinnaars and Records and the side column Hattricks, Strafschoppen and Doelpunten per
+ * linie. Doelpunten per land counts all seasons, so a season has no such card. Records has no
+ * most goals in a season, and a season without a known goal has no Records, Hattricks or
+ * Strafschoppen; one without a win has no Matchwinnaars. The key figures and the cards count
+ * all the matches, or those of one choice of competition; a choice without a match in the
+ * season counts them all. A season that is over has its cards put the season on the image.
  *
  * We know the scorers of some matches only, in some seasons: a line under the key figures says
  * from how many matches the numbers come. Under it stands the line "Sinds 1990/91: …", which
@@ -116,7 +118,8 @@ export async function PlayerGoalsPage({
   // The most goals in a season is the first place of Doelpuntenmakers: not a record here.
   const seasonMatches = data.matches.map((match) => ({ ...match, season: data.season }))
   const records = playerRecordsOf(seasonMatches, competition, birthDates, 'season')
-  const reportHrefs = await readReportHrefs(playerGoalsPath, records, [])
+  const winners = matchWinnersOf(seasonMatches, competition)
+  const reportHrefs = await readReportHrefs(playerGoalsPath, records, winners.list)
   const coverage = { known: goals.known, played: goals.played }
 
   return (
@@ -156,6 +159,13 @@ export async function PlayerGoalsPage({
               stats={stats}
               surface="default"
             />
+            <MatchWinnersCard
+              competition={competition}
+              matches={data.matches}
+              reportHrefs={reportHrefs}
+              seasonOnImage={imageSeason}
+              winners={winners}
+            />
             {Object.keys(records).length > 0 && (
               <PlayerRecordsCard
                 coverage={coverage}
@@ -168,7 +178,7 @@ export async function PlayerGoalsPage({
             )}
           </>
         ),
-        label: 'De doelpuntenmakers en de records van het seizoen',
+        label: 'De doelpuntenmakers, de matchwinnaars en de records van het seizoen',
       }}
       side={{
         cards: (

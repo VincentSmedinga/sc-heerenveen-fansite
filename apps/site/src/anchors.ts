@@ -42,9 +42,16 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // or a country, so that card is left out of all seasons. The cards Records, Hattricks and
   // Strafschoppen came with #1887: a season has all three. All seasons has Records and
   // Strafschoppen, and leaves Hattricks out, because the made-up data has no hattrick of three
-  // goals.
-  '/spelers/doelpunten': ['doelpuntenmakers', 'records', 'hattricks', 'strafschoppen', 'doelpunten-per-linie'],
-  '/spelers/doelpunten/alle': ['doelpuntenmakers', 'records', 'strafschoppen'],
+  // goals. Matchwinnaars (#1892) is on both: the made-up data has wins with their minutes.
+  '/spelers/doelpunten': [
+    'doelpuntenmakers',
+    'matchwinnaars',
+    'records',
+    'hattricks',
+    'strafschoppen',
+    'doelpunten-per-linie',
+  ],
+  '/spelers/doelpunten/alle': ['doelpuntenmakers', 'matchwinnaars', 'records', 'strafschoppen'],
   // The theme page Historie of Spelers (#1889): the two cards keep the anchors they had on
   // page Cijfers of all seasons, which is gone.
   '/spelers/historie': ['clubtopscorer-per-seizoen', 'meeste-seizoenen-in-de-selectie'],
