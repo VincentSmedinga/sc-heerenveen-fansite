@@ -41,10 +41,10 @@ export const playerPlayingTimeMetadata = (season: string): Promise<Metadata> =>
  * page (see ThemePage), the second of Spelers, for what only the seasons with match reports
  * have. The choices are the season, without "Alle seizoenen" because only some seasons have
  * line-ups, and the competition. The key figures count the players of the reports, the goals
- * with an assist, the cards and how many played matches have a report; the line under them
- * says which seasons have line-ups. The wide column has Alle spelers and, for a season with
- * ratings and for the running one, Cijfers van de fans, which count all matches and say so.
- * The side column has Minuten, Assists, Invallers die scoorden, Negentig minuten, Starters and
+ * with an assist, the cards and how many played matches have a report; the line under them says
+ * which seasons have line-ups. The wide column has Alle spelers and, for a season with ratings
+ * and for the running one, Cijfers van de fans, which count all matches and say so. The side
+ * column has Minuten, Assists, Invallers die scoorden, Kaarten, Negentig minuten, Starters and
  * Finishers. A season that has some reports shows what they count, and every card says of how
  * many matches it misses the report. A season without a report has a sentence and two ways on
  * in place of the figures and the cards. A season without a played match has the sentence of
@@ -177,12 +177,13 @@ export async function PlayerPlayingTimePage({
             {ranking('minutes')}
             {ranking('assists')}
             {ranking('substituteGoals')}
+            {ranking('cards')}
             {ranking('wholeMatches')}
             {ranking('substitutedOff')}
             {ranking('substituted')}
           </>
         ),
-        label: 'De minuten, assists, invallers en wissels',
+        label: 'De minuten, assists, invallers, kaarten en wissels',
       }}
       theme="Speeltijd"
     />

@@ -108,13 +108,15 @@ describe('the page /spelers/speeltijd', () => {
 
     expect(html.match(/<h1[^>]*>.*?<\/h1>/g)).toEqual(['<h1 class="hf-heading-1">Speeltijd</h1>'])
     // The wide column has Alle spelers and Cijfers van de fans, the side column the lists, with
-    // the three cards of the whole matches and the substitutions after Invallers die scoorden.
+    // Kaarten after Invallers die scoorden and then the three cards of the whole matches and
+    // the substitutions.
     expect(cardsOf(html)).toEqual([
       'alle-spelers',
       'cijfers-van-supporters',
       'minuten',
       'assists',
       'invallers-die-scoorden',
+      'kaarten',
       'negentig-minuten',
       'starters',
       'finishers',
@@ -133,7 +135,15 @@ describe('the page /spelers/speeltijd', () => {
     expect(main).toContain('aria-labelledby="alle-spelers"')
     expect(main).toContain('aria-labelledby="cijfers-van-supporters"')
     expect(side).not.toContain('alle-spelers')
-    for (const id of ['minuten', 'assists', 'invallers-die-scoorden', 'negentig-minuten', 'starters', 'finishers']) {
+    for (const id of [
+      'minuten',
+      'assists',
+      'invallers-die-scoorden',
+      'kaarten',
+      'negentig-minuten',
+      'starters',
+      'finishers',
+    ]) {
       expect(side).toMatch(new RegExp(`class="hf-card hf-card-soft[^"]*" aria-labelledby="${id}"`))
     }
   })
@@ -175,9 +185,37 @@ describe('the page /spelers/speeltijd', () => {
   it('says on every card of a season that is partly covered from how many matches it comes', async () => {
     const html = await render()
 
-    for (const id of ['alle-spelers', 'minuten', 'assists', 'invallers-die-scoorden', 'negentig-minuten']) {
+    for (const id of ['alle-spelers', 'minuten', 'assists', 'invallers-die-scoorden', 'kaarten', 'negentig-minuten']) {
       expect(cardText(html, id)).toContain('Van 2 van de 14 wedstrijden kennen we')
     }
+    expect(cardText(html, 'kaarten')).toContain('Van 2 van de 14 wedstrijden kennen we de kaarten niet.')
+  })
+
+  it('has the card Kaarten with the yellow and the red of each player, a yellow-red card as one of each, and the sentence that says so', async () => {
+    const html = await render({ competitie: 'eredivisie' })
+    const card = html.slice(
+      html.indexOf('aria-labelledby="kaarten"'),
+      html.indexOf('aria-labelledby="negentig-minuten"'),
+    )
+
+    expect(card).toMatch(/<h2 class="hf-heading-2[^"]*" id="kaarten">/)
+    expect(card).toContain(
+      '<caption class="hf-visually-hidden">De top 5 van de spelers met de meeste kaarten bij sc Heerenveen in het seizoen 2026/27, in de Eredivisie</caption>',
+    )
+    // Vos has a yellow, a yellow-red and a red card: two of each, four in all, so he is above
+    // Oyen with his three yellow cards. A shared place is in the tests of rankedPlaces.
+    const rows = [...card.matchAll(/<tr>(.*?)<\/tr>/gs)]
+      .slice(1)
+      .map(([, row]) =>
+        [...row!.matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/gs)].map(([, cell]) => cell!.replaceAll(/<[^>]*>/g, '')),
+      )
+    expect(rows).toEqual([
+      ['1', 'Sander Vos', '2', '2'],
+      ['2', 'Luca Oyen', '3', '0'],
+    ])
+    expect(cardText(html, 'kaarten')).toContain('2 spelers kregen een kaart')
+    expect(cardText(html, 'kaarten')).toContain('Een geel-rode kaart telt als een gele en een rode.')
+    expect(card).toContain('hf-card-shareable')
   })
 
   it('has the season picker without "Alle seizoenen", which asks /spelers/speeltijd/kies, and the switch of the competition', async () => {
