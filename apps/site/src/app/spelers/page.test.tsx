@@ -169,7 +169,7 @@ describe('the page /spelers', () => {
     expect(sidebar).toMatch(/^[^>]*>\s*<section class="hf-card hf-card-soft" aria-labelledby="in-het-kort">/u)
     expect(sidebar.indexOf('id="in-het-kort"')).toBeLessThan(sidebar.indexOf('id="uitblinker"'))
     expect(sidebar.indexOf('id="uitblinker"')).toBeLessThan(sidebar.indexOf('kort-topscorers'))
-    expect(plain(sidebar)).toContain('Spelers5Gemiddelde leeftijd24,3 jaarJongste17 jaarOudste34 jaarLanden3')
+    expect(plain(sidebar)).toContain('Spelers5Gemiddelde leeftijd nu24,3 jaarJongste17 jaarOudste34 jaarLanden3')
     expect(getSquadSummary).toHaveBeenCalledWith(squadData, '2026/27', now)
   })
 
