@@ -683,6 +683,51 @@ describe('BarChart.Trend', () => {
     vi.restoreAllMocks()
   })
 
+  it('gives the tooltip of the nearest bar with one, at the top of that bar', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      bottom: 64,
+      height: 64,
+      left: 0,
+      right: 600,
+      toJSON: () => ({}),
+      top: 0,
+      width: 600,
+      x: 0,
+      y: 0,
+    })
+
+    const { container } = render(
+      <BarChart
+        bars={[
+          { tone: 'plain', tooltip: 'een', value: 1 },
+          { hatched: true, tone: 'plain', tooltip: 'twee', value: 2 },
+          { tone: 'plain', value: 4 },
+          null,
+        ]}
+        max={4}
+      />,
+    )
+    const layer = container.querySelector('.hf-bar-chart-pointer')!
+
+    // Over the third and the fourth place the second bar is the nearest with a tooltip.
+    fireEvent.pointerMove(layer, { clientX: 590, pointerType: 'mouse' })
+    expect(container.querySelector('.hf-tooltip')?.textContent).toBe('twee')
+    expect(
+      container.querySelector<HTMLElement>('.hf-bar-chart-trend-dot')?.style.getPropertyValue('--hf-bar-chart-at'),
+    ).toBe('50')
+
+    fireEvent.pointerMove(layer, { clientX: 10, pointerType: 'mouse' })
+    expect(container.querySelector('.hf-tooltip')?.textContent).toBe('een')
+
+    vi.restoreAllMocks()
+  })
+
+  it('has no pointer without a tooltip on a bar', () => {
+    const { container } = render(<BarChart bars={bars} max={3} />)
+
+    expect(container.querySelector('.hf-bar-chart-pointer')).toBeNull()
+  })
+
   it('starts the numbers at the place asked, that first one at its stroke', () => {
     const { container } = render(<BarChart axis={{ from: 2 }} bars={bars} max={3} />)
     const numbers = [...container.querySelectorAll('.hf-bar-chart-number')]

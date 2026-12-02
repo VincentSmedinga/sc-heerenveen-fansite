@@ -9,6 +9,7 @@ import {
   listSeasonPlayerBirths,
   listSeasonPlayers,
   listSquad,
+  listSquadLevels,
   listSquadPages,
   searchPublic,
 } from './queries.ts'
@@ -662,6 +663,21 @@ describe('findSquadCompleteness', () => {
       playerCount: 28,
     })
     await database.pool.query('DELETE FROM squad_complete_marks')
+  })
+})
+
+describe('listSquadLevels', () => {
+  it('gives the level of every season with a row, in the order of the season', async () => {
+    await database.pool.query('DELETE FROM squad_completeness')
+    await database.pool.query(
+      "INSERT INTO squad_completeness (season, probability, level, player_count, best_source, checks, calculated_at) VALUES ('2026/27', 95, 'compleet', 28, 'selectie', '[]', UTC_TIMESTAMP()), ('1990/91', 40, 'deels', 24, 'statistieken', '[]', UTC_TIMESTAMP())",
+    )
+
+    expect(await listSquadLevels(database.db)).toEqual([
+      { level: 'deels', season: '1990/91' },
+      { level: 'compleet', season: '2026/27' },
+    ])
+    await database.pool.query('DELETE FROM squad_completeness')
   })
 })
 
