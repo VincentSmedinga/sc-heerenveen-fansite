@@ -9529,7 +9529,9 @@
     De minuten van de doelpunten spelen geen rol.
     Het aantal wedstrijden waarin we niets kregen is dat van De nul gehouden en van de kerncijfers, en een test controleert dat.
   - **De indeling:** de legenda (Gemaakt, Gekregen), de grafiek, de zin en de tabel, zoals `BarChart.WithTable` die zet: op een brede kolom staat de tabel naast de grafiek en de zin eronder, op een telefoon staat alles onder elkaar.
-  - **De zin:** "In 7 wedstrijden scoorden we niet. In 9 wedstrijden hielden we de nul." met "In 1 wedstrijd" bij één, "We scoorden in elke wedstrijd." bij nul en "We hielden niet één keer de nul." bij nul.
+  - **De zin:** "In 7 wedstrijden scoorden we niet. In 9 wedstrijden hielden we de nul."
+    Bij één staat "In 1 wedstrijd".
+    Gebeurde het nooit, dan staat er "We scoorden in elke wedstrijd." en "We hielden niet één keer de nul."
   - **Zonder uitslag geen kaart.** Een keuze zonder wedstrijd in het seizoen telt al alle wedstrijden, dus de kaart ontbreekt alleen als er helemaal geen uitslag is, en dan toont de pagina zijn zin in plaats van de kaarten.
 - **Waarom:** je vergelijkt per aantal wat we maakten en kregen, en de tabel geeft dezelfde cijfers aan wie de grafiek niet ziet.
   De grafiek is voor een schermlezer verborgen en de tabel is zijn tekst.
