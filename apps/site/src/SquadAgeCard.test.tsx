@@ -11,11 +11,11 @@ const age: SquadAge = {
   missing: 1,
   players: 12,
   seasons: [
-    { average: 24.33, incomplete: false, known: 3, players: 4, season: '1990/91' },
-    { average: 23.95, incomplete: false, known: 3, players: 3, season: '1991/92' },
+    { average: 24.3, incomplete: false, known: 3, players: 4, season: '1990/91' },
+    { average: 24, incomplete: false, known: 3, players: 3, season: '1991/92' },
     { average: 23.1, incomplete: true, known: 3, players: 3, season: '1992/93' },
     { average: undefined, incomplete: false, known: 0, players: 2, season: '1993/94' },
-    { average: 21.66, incomplete: false, known: 3, players: 3, season: '1994/95' },
+    { average: 21.7, incomplete: false, known: 3, players: 3, season: '1994/95' },
   ],
 }
 

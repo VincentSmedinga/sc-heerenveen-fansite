@@ -9775,6 +9775,7 @@
   Op een pagina zonder schakelaar telt Clubtopscorer anders dan de variant met alleen de Eredivisie op Doelpuntenmakers, dus de kaart zegt het zelf.
   Een nul bij de landen zou de bezoeker iets verkeerds vertellen.
 - **Alternatieven:** de zin onder de kop van de kaart; geen zin, omdat alles op de pagina alles telt; een nul bij de landen; een eigen linktekst "Doelpunten van 2024/25", die een wijziging in het designsysteem vraagt en een eigen issue is.
+- **Later:** sinds #1897 staat Leeftijd van de selectie in de tweede kolom, ook als Meeste seizoenen in de selectie naar de eerste kolom gaat.
 
 ## De balk van Spelers houdt het seizoen en de keuze vast waar de volgende pagina ze heeft
 
@@ -9840,6 +9841,8 @@
     Alleen een speler met een volledige geboortedatum (de precisie `day`) telt mee.
     Zijn leeftijd is het aantal dagen van de geboorte tot 1 september van het eerste jaar van het seizoen, gedeeld door 365,2425.
     Een seizoen zonder bekende geboortedatum heeft geen punt.
+    Het gemiddelde is afgerond op één decimaal voordat de grafiek, de tooltip en de tabel het krijgen.
+    Een leeftijd tot op de dag zou van een seizoen met één bekende geboortedatum die datum prijsgeven.
   - **Wat we missen:** de regel over de gegevens zegt van hoeveel spelers we de volledige geboortedatum niet kennen, in de kopie van acceptatie van 25 november 2026: "Van 13 van de 471 spelers kennen we de volledige geboortedatum niet."
     Per seizoen staat het in de tabel, in de kolom "Met geboortedatum" naast "Spelers".
     Zo volgt de kaart het hoofdstuk Redactie: wat we niet weten staat in die ene regel aan het eind, niet onder de grafiek.

@@ -24,8 +24,10 @@ export type SquadAge = {
 /** One season of the card. */
 export type SquadAgeSeason = {
   /**
-   * The average age on 1 September, in years with their fraction, or undefined without a
-   * player with a full birth date.
+   * The average age on 1 September, in years on one decimal, or undefined without a player
+   * with a full birth date. It is rounded here, before the line, the tooltip and the table get
+   * it, so the page never holds an age to the day: of a season with one known birth date, that
+   * would give the date away.
    */
   average: number | undefined
   /** Whether the squad is probably not complete: its stretch of the line is dotted. */
@@ -96,7 +98,8 @@ export function squadAgeOf(
       const ages = squad.flatMap((born) => (born === undefined ? [] : [ageOnFirstSeptember(born, season)]))
 
       return {
-        average: ages.length === 0 ? undefined : ages.reduce((sum, age) => sum + age, 0) / ages.length,
+        average:
+          ages.length === 0 ? undefined : Math.round((ages.reduce((sum, age) => sum + age, 0) / ages.length) * 10) / 10,
         incomplete: level === undefined || !completeLevels.includes(level),
         known: ages.length,
         players: squad.length,
@@ -133,8 +136,7 @@ export function squadAgeSentenceOf(story: readonly SquadAgeSeason[]): string {
  * The two seasons that tell the story: the first with an age, and the one with the lowest age
  * among the seasons whose squad is probably complete, the earliest of a tie. A squad that is
  * probably not complete doesn't tell it. The second is left out when it is the first, or is no
- * younger than the first. Compared on the age as the card writes it, so the sentence never
- * says that 23,4 is younger than 23,4.
+ * younger than the first.
  */
 export function squadAgeStoryOf(seasons: readonly SquadAgeSeason[]): SquadAgeSeason[] {
   const first = seasons.find(({ average }) => average !== undefined)
@@ -143,16 +145,14 @@ export function squadAgeStoryOf(seasons: readonly SquadAgeSeason[]): SquadAgeSea
     return []
   }
 
-  const rounded = (age: number) => Math.round(age * 10)
   const lowest = seasons
     .filter(({ average, incomplete }) => !incomplete && average !== undefined)
     .reduce<SquadAgeSeason | undefined>(
-      (best, season) =>
-        best?.average === undefined || rounded(season.average ?? Infinity) < rounded(best.average) ? season : best,
+      (best, season) => (best?.average === undefined || (season.average ?? Infinity) < best.average ? season : best),
       undefined,
     )
 
-  return lowest?.average === undefined || lowest === first || rounded(lowest.average) >= rounded(first.average)
+  return lowest?.average === undefined || lowest === first || lowest.average >= first.average
     ? [first]
     : [first, lowest]
 }
