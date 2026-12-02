@@ -8,16 +8,24 @@ type CupMatch = Pick<
   'competition' | 'goalsAgainst' | 'goalsFor' | 'matchDate' | 'penaltiesAgainst' | 'penaltiesFor' | 'round' | 'status'
 >
 
-/** The rounds that have a name we can put in a sentence; `Wedstrijd 6` has not. */
-const roundNames = /^(?:(?:Eerste|Tweede|Derde|Vierde|Vijfde) ronde|Achtste finale|Kwartfinale|Halve finale|Finale)$/u
+/** The rounds that have a name we can put in a sentence; a bare number has not. */
+const roundNames =
+  /^(?:(?:Eerste|Tweede|Derde|Vierde|Vijfde) ronde|Achtste finale|Kwartfinale|Halve finale|Finale|Verliezersfinale)$/u
+
+/**
+ * The match that the two losers of the semi-finals played in 1997/98, for a place in Europe
+ * (#1866). Whoever plays it was out of the cup in the semi-final, whatever the result.
+ */
+const consolationFinale = 'Verliezersfinale'
 
 /**
  * How the cup ended for us in a season: `won` when the last match is a won final, and a line
  * such as "Uitgeschakeld in de achtste finale" when the last match is a lost one in a round
- * we can name (a lost final says "Verloren in de finale"). Undefined while the cup is still
- * going (a match that is not played yet), when the last result is missing, and for a round
- * without a name, such as `Wedstrijd 6` of the old matches. A season without cup matches has
- * no outcome.
+ * we can name (a lost final says "Verloren in de finale", and a season that ends in the
+ * Verliezersfinale, won or lost, says "Uitgeschakeld in de halve finale"). Undefined while the
+ * cup is still going (a match that is not played yet), when the last result is missing, and
+ * for a round without a name, such as `Wedstrijd 6`. A season without cup matches has no
+ * outcome.
  */
 export function cupOutcomeOf(matches: readonly CupMatch[]): CupOutcome | undefined {
   const cup = matches
@@ -27,6 +35,10 @@ export function cupOutcomeOf(matches: readonly CupMatch[]): CupOutcome | undefin
 
   if (last === undefined || last.status !== 'played' || !roundNames.test(last.round)) {
     return undefined
+  }
+
+  if (last.round === consolationFinale) {
+    return { kind: 'lost', line: 'Uitgeschakeld in de halve finale' }
   }
 
   const won = wonBy(last)
@@ -46,8 +58,8 @@ export function cupOutcomeOf(matches: readonly CupMatch[]): CupOutcome | undefin
 
 /**
  * Whether the cup of a season is still going for us, as far as the matches tell: the last cup
- * match is still to be played, or it is a won match that is not the final, so another one
- * follows. A cancelled match is not looked at.
+ * match is still to be played, or it is a won match that is not the final or the
+ * Verliezersfinale, so another one follows. A cancelled match is not looked at.
  */
 export function cupRunningOf(matches: readonly CupMatch[]) {
   const last = matches
@@ -62,13 +74,12 @@ export function cupRunningOf(matches: readonly CupMatch[]) {
     return true
   }
 
-  return last.status === 'played' && last.round !== 'Finale' && wonBy(last) === true
+  return last.status === 'played' && last.round !== 'Finale' && last.round !== consolationFinale && wonBy(last) === true
 }
 
 /**
  * How often sc Heerenveen won the KNVB Beker, as far as we know: the finals we know that we
- * played and won. A final whose round has no name, such as `Wedstrijd 6` of the old matches,
- * counts for nothing.
+ * played and won. A final whose round has no name, such as `Wedstrijd 6`, counts for nothing.
  */
 export const cupFinalsWonOf = (matches: readonly CupMatch[]) =>
   matches.filter(

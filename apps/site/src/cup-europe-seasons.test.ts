@@ -22,7 +22,9 @@ const lost = { goalsAgainst: 3, goalsFor: 1 }
 describe('cupSeasonsOf', () => {
   const matches = [
     cup('2008/09', '2009-05-17', 'Finale', { goalsAgainst: 2, goalsFor: 2, penaltiesAgainst: 4, penaltiesFor: 5 }),
-    cup('1992/93', '1993-05-20', 'Wedstrijd 6', lost),
+    cup('1992/93', '1993-05-20', 'Finale', lost),
+    cup('1997/98', '1998-05-14', 'Verliezersfinale', { goalsAgainst: 1, goalsFor: 3 }),
+    cup('1990/91', '1990-10-14', 'Wedstrijd 1', lost),
     cup('1996/97', '1997-05-08', 'Finale', lost),
     cup('2011/12', '2012-03-21', 'Halve finale', lost),
     cup('2011/12', '2012-01-31', 'Kwartfinale'),
@@ -33,13 +35,24 @@ describe('cupSeasonsOf', () => {
   const seasons = cupSeasonsOf(matches, '2026/27')
 
   it('has a row for each season with a cup match, the newest first, and none without one', () => {
-    expect(seasons.map(({ season }) => season)).toEqual(['2026/27', '2011/12', '2008/09', '1996/97', '1992/93'])
+    expect(seasons.map(({ season }) => season)).toEqual([
+      '2026/27',
+      '2011/12',
+      '2008/09',
+      '1997/98',
+      '1996/97',
+      '1992/93',
+      '1990/91',
+    ])
   })
 
-  it('says a won cup, a lost final, an elimination, a cup still going and a round without a name', () => {
+  it('says a won cup, a lost final, an elimination, the Verliezersfinale and a cup still going', () => {
     expect(Object.fromEntries(seasons.map(({ progress, season }) => [season, progress]))).toEqual({
-      '1992/93': { kind: 'unnamed' },
+      // A round that is only a number tells nothing, and the footnote is for European matches.
+      '1990/91': { kind: 'unknown' },
+      '1992/93': { kind: 'text', text: 'Verloren in de finale' },
       '1996/97': { kind: 'text', text: 'Verloren in de finale' },
+      '1997/98': { kind: 'text', text: 'Uitgeschakeld in de halve finale' },
       '2008/09': { kind: 'text', text: 'Gewonnen' },
       '2011/12': { kind: 'text', text: 'Uitgeschakeld in de halve finale' },
       '2026/27': { kind: 'text', text: 'Nog bezig' },
@@ -51,8 +64,10 @@ describe('cupSeasonsOf', () => {
       '2026-10-28',
       '2012-03-21',
       '2009-05-17',
+      '1998-05-14',
       '1997-05-08',
       '1993-05-20',
+      '1990-10-14',
     ])
   })
 

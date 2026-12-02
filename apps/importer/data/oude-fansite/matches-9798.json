@@ -295,7 +295,7 @@
       "attendance": 0,
       "code": "vvog.bekeruit",
       "competition": 2,
-      "dateTime": "1997-09-01 00:00:00",
+      "dateTime": "1997-08-16 00:00:00",
       "events": [],
       "lineup": [],
       "note": null,
@@ -1494,7 +1494,7 @@
       "attendance": 7000,
       "code": "fortunasittard.bekerthuis",
       "competition": 2,
-      "dateTime": "1998-03-30 19:30:00",
+      "dateTime": "1998-03-31 19:30:00",
       "events": [
         {"assist": null, "event": 1, "kind": null, "minute": 18, "playerCode": "radu.gusatu", "playerName": null},
         {"assist": null, "event": 1, "kind": null, "minute": 84, "playerCode": "jeffrey.talan", "playerName": null},

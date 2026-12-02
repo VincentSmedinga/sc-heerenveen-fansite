@@ -2698,6 +2698,12 @@ Hij doet dit:
   De uitslag staat thuis-uit in het bestand en wordt `goals_for` en `goals_against` vanuit sc Heerenveen.
 - De ronde is `Speelronde N` bij een volledig seizoen van 34 wedstrijden in de Eredivisie of de Eerste divisie, anders `Wedstrijd N`, steeds in volgorde van datum.
   De oude rondenummers worden niet gebruikt.
+- De 58 bekerwedstrijden van 1990/91 tot en met 2006/07 hebben de naam van hun ronde uit de lijst `oldSiteCupRounds` in [`src/old-site-cup-rounds.ts`](src/old-site-cup-rounds.ts) (#1866), met als bron de Nederlandse Wikipedia: `Eerste ronde` tot en met `Vierde ronde`, `Achtste finale`, `Kwartfinale`, `Halve finale`, `Finale`, `Groepsfase, wedstrijd 1` tot en met `3` (op de datum van Wikipedia) en `Verliezersfinale` (1997/98).
+  Een regel past op seizoen, club, thuis of uit, en de datum van het bestand; de andere competities houden `Wedstrijd N`.
+  Een test (`old-site-cup-rounds.test.ts`) houdt de lijst aan de bestanden.
+  Twee regels hebben een `correction`: de groepswedstrijd tegen Emmen (12 augustus 1995) en de achtste finale bij NEC (11 februari 1998) staan in het bestand met de verkeerde kant, en de stap leest ze zoals Wikipedia ze heeft (thuis, 2-1; uit, 3-1).
+  Zeven datums van bekerwedstrijden zijn in de bestanden hersteld en staan met hun oude datum in `oldSiteDateCorrections`.
+  De migratie `0122_set_old_cup_round_names` zet de 58 opgeslagen rijen bij de deploy op hun naam, en de eerste import daarna past negen rijen aan: de zeven datums en de kant en de uitslag van Emmen en NEC.
 - De opmerking van de uitslag geeft verlenging en strafschoppen (zie de beslissing in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md)).
 - `dt` is Amsterdamse tijd.
   Bij `00:00` blijft `kickoff_at` leeg en is het een datum zonder tijd.

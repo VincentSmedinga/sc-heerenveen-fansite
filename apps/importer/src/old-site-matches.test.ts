@@ -24,7 +24,13 @@ import type { OldSiteContext } from './old-site-step.ts'
 import { importOldSiteClubs, oldSiteClubIds } from './old-site-clubs.ts'
 import { oldSiteDateCorrections } from './old-site-date-corrections.ts'
 import { readOldSiteData } from './old-site-file.ts'
-import { deriveOldSiteMatches, importOldSiteMatches, oldSiteSeason, readResultNote } from './old-site-matches.ts'
+import {
+  deriveOldSiteMatches,
+  importOldSiteMatches,
+  oldSiteCompetitions,
+  oldSiteSeason,
+  readResultNote,
+} from './old-site-matches.ts'
 
 let database: TestDatabase
 
@@ -1493,7 +1499,9 @@ describe('a date that changes (#1631)', () => {
         all.filter(
           (match) =>
             oldSiteSeason(match.season) === line.season &&
-            match.code === `${line.clubCode}.${line.home ? 'thuis' : 'uit'}` &&
+            match.code.startsWith(`${line.clubCode}.`) &&
+            match.code.endsWith(line.home ? 'thuis' : 'uit') &&
+            oldSiteCompetitions[match.competition] === line.competition &&
             match.dateTime.startsWith(line.to),
         ),
         `${line.season} ${line.clubCode} ${line.to}`,

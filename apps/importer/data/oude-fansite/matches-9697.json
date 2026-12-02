@@ -18,7 +18,7 @@
       "attendance": 0,
       "code": "sneek.bekeruit",
       "competition": 2,
-      "dateTime": "1996-07-01 19:50:00",
+      "dateTime": "1996-09-18 19:50:00",
       "events": [
         {"assist": null, "event": 1, "kind": null, "minute": 20, "playerCode": "ali.elkhattabi", "playerName": null},
         {"assist": null, "event": 1, "kind": null, "minute": 22, "playerCode": null, "playerName": "Van der Staay"},
