@@ -2000,7 +2000,8 @@ await withEmptyDatabase((database) =>
     // deze pagina", and the four key figures count over all seasons. The two cards are
     // Clubtopscorer per seizoen, white, which says it counts every match in its line of data
     // and links each season to Doelpunten of that season, and Meeste seizoenen in de selectie,
-    // soft, in the second column.
+    // soft, in the second column. Herkomst door de jaren (#1896) is across, above them: a
+    // chart, with its numbers as text above it and in a table behind a fold.
     const playerHistoryPage = await fetch(`${origin}/spelers/historie`)
     const playerHistoryHtml = await playerHistoryPage.text()
     assert.equal(playerHistoryPage.status, 200)
@@ -2009,7 +2010,16 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(playerHistoryHtml, /Op deze pagina|class="hf-page-shortcuts-link"|<form|competitie=/)
     assert.deepEqual(
       [...playerHistoryHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
-      ['clubtopscorer-per-seizoen', 'meeste-seizoenen-in-de-selectie'],
+      ['herkomst-door-de-jaren', 'clubtopscorer-per-seizoen', 'meeste-seizoenen-in-de-selectie'],
+    )
+    // Herkomst door de jaren needs a player of a squad with a country, as the key figure of the
+    // countries does. The seed gives its countries to the players of the squad and not to their
+    // persons, so without that figure the card says it in one sentence.
+    assert.match(
+      playerHistoryHtml,
+      /<span class="hf-key-figure-label">landen?<\/span>/.test(playerHistoryHtml)
+        ? /style="grid-area:full"><section class="hf-card" aria-labelledby="herkomst-door-de-jaren">.*?<p>Het aandeel buitenlandse spelers in de selectie, per seizoen\. In \d{4}\/\d{2} was .*? buitenlands[,.].*?<div aria-hidden="true" class="hf-bar-chart".*?<summary>Toon de cijfers per seizoen<\/summary>/s
+        : /style="grid-area:full"><section class="hf-card" aria-labelledby="herkomst-door-de-jaren">.*?<\/h2><p>We kennen het land van de spelers van de selectie nog niet\.<\/p><\/section>/s,
     )
     assert.match(
       playerHistoryHtml,

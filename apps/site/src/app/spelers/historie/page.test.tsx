@@ -10,6 +10,7 @@ import {
   getMatchSource,
   getPersonSeasons,
   getPersonTraits,
+  getSquadLevels,
   getSquadPeople,
 } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
@@ -27,6 +28,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchSource: vi.fn(),
   getPersonSeasons: vi.fn(),
   getPersonTraits: vi.fn(),
+  getSquadLevels: vi.fn(),
   getSquadPeople: vi.fn(),
 }))
 vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
@@ -99,6 +101,13 @@ const traits = new Map([
   [3, { country: 'DK', line: null }],
   [9, { country: 'BR', line: null }],
 ])
+// The squad of 2003/04 is probably not complete.
+const levels = new Map([
+  ['1998/99', 'bijna'],
+  ['2003/04', 'deels'],
+  ['2004/05', 'compleet'],
+  ['2026/27', 'compleet'],
+] as const)
 
 const render = async () => withoutIcons(renderToStaticMarkup(await PlayersHistoryPage()))
 
@@ -133,6 +142,7 @@ beforeEach(() => {
   vi.mocked(getMatchSource).mockResolvedValue('wikipedia')
   vi.mocked(getPersonSeasons).mockResolvedValue(personSeasons)
   vi.mocked(getPersonTraits).mockResolvedValue(traits)
+  vi.mocked(getSquadLevels).mockResolvedValue(levels)
   vi.mocked(getSquadPeople).mockResolvedValue(squadPeople)
   vi.mocked(getSourcePages).mockResolvedValue(sourcePages)
 })
@@ -171,20 +181,27 @@ describe('Historie of the players, /spelers/historie', () => {
     expect(keyFiguresOf(await render())[3]).toBe('3 seizoenen: de langste tijd bij de club, van één speler')
   })
 
-  it('leaves out the countries when we know the country of nobody', async () => {
+  it('leaves out the countries, and Herkomst door de jaren says so, when we know the country of nobody', async () => {
     vi.mocked(getPersonTraits).mockResolvedValue(new Map())
 
-    expect(keyFiguresOf(await render())).toEqual([
+    const html = await render()
+
+    expect(cardOf(html, 'herkomst-door-de-jaren')).toContain(
+      'Herkomst door de jaren We kennen het land van de spelers van de selectie nog niet.',
+    )
+    expect(html).not.toContain('hf-bar-chart')
+    expect(keyFiguresOf(html)).toEqual([
       '3 spelers sinds 1998/99, in de selectie van een seizoen',
       '4 seizoenen, met een selectie',
       '3 seizoenen: de langste tijd bij de club, van één speler',
     ])
   })
 
-  it('has Clubtopscorer per seizoen in the first column and Meeste seizoenen in de selectie, soft, in the second', async () => {
+  it('has Herkomst door de jaren across, Clubtopscorer per seizoen in the first column and Meeste seizoenen in de selectie, soft, in the second', async () => {
     const html = await render()
 
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
+      'herkomst-door-de-jaren',
       'clubtopscorer-per-seizoen',
       'meeste-seizoenen-in-de-selectie',
     ])
@@ -227,6 +244,43 @@ describe('Historie of the players, /spelers/historie', () => {
     expect(card).toContain('Een speler die wegging en terugkwam, telt elk seizoen één keer.')
   })
 
+  it('has Herkomst door de jaren across the page, white, with a bar per season and its numbers as text', async () => {
+    const html = await render()
+    const card = cardOf(html, 'herkomst-door-de-jaren')
+
+    expect(html).toContain(
+      '<div class="hf-page-cell" style="grid-area:full"><section class="hf-card" aria-labelledby="herkomst-door-de-jaren">',
+    )
+    expect(html.indexOf('id="herkomst-door-de-jaren"')).toBeLessThan(html.indexOf('style="grid-area:main"'))
+    // The sentence above the chart: the first season, and the highest share of a complete
+    // squad.
+    expect(card).toContain(
+      'Het aandeel buitenlandse spelers in de selectie, per seizoen. In 1998/99 was geen van de 1 speler buitenlands, in 2004/05 1 van de 2.',
+    )
+    expect(card.indexOf('In 1998/99')).toBeLessThan(card.indexOf('Gearceerd'))
+    // A bar for each of the four seasons with a squad, the one of 2003/04 hatched.
+    const chart = html.slice(html.indexOf('class="hf-bar-chart'), html.indexOf('Gearceerd'))
+
+    expect(chart.match(/class="hf-bar-chart-slot"/g)).toHaveLength(4)
+    expect(chart.match(/hf-bar-chart-bar-hatched/g)).toHaveLength(1)
+    expect(card).toContain('Gearceerd: een seizoen waarvan de selectie waarschijnlijk niet compleet is. 1 van de 4.')
+    // Every season in the table behind the fold, the newest first, with a footnote at 2003/04.
+    expect(card).toContain('Toon de cijfers per seizoen')
+    expect(card).toMatch(/2026\/27 1 0 0% .*2004\/05 2 1 50% .*2003\/04 .*2 0 0% .*1998\/99 1 0 0%/)
+    expect(card).toContain('De selectie is waarschijnlijk niet compleet.')
+    // We know the country of every player, so there is no line of data.
+    expect(card).not.toContain('kennen we het land niet')
+  })
+
+  it("says in the line of data of how many players we don't know the country, and counts them in neither number", async () => {
+    vi.mocked(getPersonTraits).mockResolvedValue(new Map([[3, { country: 'DK', line: null }]]))
+
+    const card = cardOf(await render(), 'herkomst-door-de-jaren')
+
+    expect(card).toContain('Van 2 van de 3 spelers kennen we het land niet.')
+    expect(card).toMatch(/2004\/05 1 1 100%/)
+  })
+
   it('has the credit of the sources under the cards', async () => {
     const html = await render()
 
@@ -239,6 +293,7 @@ describe('Historie of the players, /spelers/historie', () => {
     const html = await render()
 
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
+      'herkomst-door-de-jaren',
       'meeste-seizoenen-in-de-selectie',
     ])
     expect(keyFiguresOf(html)).toHaveLength(4)
