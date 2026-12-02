@@ -27,6 +27,12 @@ export const standingsCardOf = (current: boolean) =>
  */
 export const coachResultsCard = { id: 'resultaten-per-hoofdtrainer', name: 'Resultaten per hoofdtrainer' } as const
 
+/**
+ * The name and the anchor of the card with the round numbers of matches, wins and goals in the
+ * Eredivisie, on Historie.
+ */
+export const milestonesCard = { id: 'mijlpalen', name: 'Mijlpalen' } as const
+
 /** The name and the anchor of the card with our place after each round, on Seizoen. */
 export const placePerRoundCard = { id: 'verloop-op-de-ranglijst', name: 'Verloop op de ranglijst' } as const
 

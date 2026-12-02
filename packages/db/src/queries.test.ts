@@ -2561,6 +2561,11 @@ describe('the matches and the table of a season', () => {
       ])
       expect(rows[0]).toMatchObject({ pointsDeducted: 2 })
       expect(rows[0]!.played).toBe(madeUpTable(new Date('2024-10-25T12:00:00Z'))[4]!.played)
+      // The wins and the goals scored come with it, for the card Mijlpalen.
+      expect(rows[0]).toMatchObject({
+        goalsFor: madeUpTable(new Date('2024-10-25T12:00:00Z'))[4]!.goalsFor,
+        won: madeUpTable(new Date('2024-10-25T12:00:00Z'))[4]!.won,
+      })
       expect(await listClubStandings(database.db, 'Onbekend')).toEqual([])
     })
 
