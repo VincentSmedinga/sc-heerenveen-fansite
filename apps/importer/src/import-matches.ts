@@ -25,7 +25,7 @@ import type { Judgement } from './classify-change.ts'
 import type { Fetcher } from './fetcher.ts'
 import type { ResultCounts } from './league-results.ts'
 import type { LinkedGoal, Proposal } from './match-changes.ts'
-import type { ReadGoal, ReadMatch, ReadResult, ReadStandingsRow } from './read-wikipedia.ts'
+import type { ReadGoal, ReadMatch, ReadProgramme, ReadResult, ReadStandingsRow } from './read-wikipedia.ts'
 
 import { checkGoals, checkMatches, checkResults, checkStandings } from './check-wikipedia.ts'
 import {
@@ -61,7 +61,7 @@ import {
   similarPersonsWarning,
 } from './person-pages.ts'
 import { footballBoxPages, footballBoxPagesGiveLeague, readFootballBoxes } from './read-football-box.ts'
-import { readCupTables, readProgrammeTables } from './read-round-tables.ts'
+import { cupTableSeasons, readCupTables, readProgrammeTables } from './read-round-tables.ts'
 import { nameKey, searchTerm } from './read-squad.ts'
 import {
   europaLeaguePage,
@@ -871,7 +871,10 @@ async function readAndStore(
 
   const textOf = (kind: WikipediaPageKind) => pages.find((page) => page.kind === kind)?.text ?? ''
   const league = readLeague(textOf('programme'), season)
-  const cup = readCup(textOf('cup'))
+  const cup = readCupOf(
+    season,
+    pages.find((page) => page.kind === 'cup'),
+  )
   const table = readStandings(textOf('standings'))
   const playoffs = pages.some((page) => page.kind === 'playoffs') ? readPlayoffs(textOf('playoffs')) : undefined
   const europaLeague = pages.some((page) => page.kind === 'europa-league')
@@ -1176,6 +1179,23 @@ async function readAndStoreFootballBoxes(
       ...(league?.warnings ?? []),
     ],
   }
+}
+
+/**
+ * Reads the cup page of the season. A season whose page has tables per round and no template
+ * (`cupTableSeasons`) is read from those tables, and must have its number of matches of ours;
+ * any other page is read from its templates.
+ */
+function readCupOf(season: string, page: PageRead | undefined): ReadProgramme {
+  const expected = cupTableSeasons[season]
+
+  if (expected === undefined || page === undefined) {
+    return readCup(page?.text ?? '')
+  }
+
+  const read = readCupTables(page.text, { matches: expected, title: page.title })
+
+  return read.kind === 'error' ? read : { hasTemplates: true, kind: 'read', lastPlayedOn: null, matches: read.matches }
 }
 
 /**

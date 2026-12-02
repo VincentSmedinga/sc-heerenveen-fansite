@@ -1412,7 +1412,12 @@ await withEmptyDatabase((database) =>
       [
         ...linkCardOf(seasonThemeHtml, 'more-of-season-heading').matchAll(/<a href="([^"]+)">([^<]+)<\/a><\/dt><dd>/g),
       ].map(([, href, theme]) => `${theme} ${href}`),
-      ['Resultaten /wedstrijden/resultaten', 'Doelpunten /wedstrijden/doelpunten', 'Rondom /wedstrijden/rondom'],
+      [
+        'Resultaten /wedstrijden/resultaten',
+        'Doelpunten /wedstrijden/doelpunten',
+        'Rondom /wedstrijden/rondom',
+        'Beker en Europa /wedstrijden/beker-en-europa',
+      ],
     )
     assert.deepEqual(
       [...seasonThemeHtml.matchAll(/<span class="hf-key-figure-label">([^<]+)<\/span>/g)].map(([, label]) => label),

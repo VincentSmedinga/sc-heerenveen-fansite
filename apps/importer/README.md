@@ -1943,6 +1943,11 @@ De beslissingen zijn _De wedstrijden van 2007/08 tot en met 2009/10 komen uit de
   Een doelpunt heeft een minuut, een speler en de stand erna, die zegt voor welke club het telt; `(pen)` is een strafschop en `(e.d.)` een eigen doelpunt.
   Staat er iets wat de lezer niet kent, dan krijgt de wedstrijd geen doelpuntenlijst en de regel `no scorers`.
   Een rij van ons met verlenging of strafschoppen kent de lezer niet, en dat is een fout.
+- **De beker van 2010/11:** de pagina `KNVB Beker 2010/11 (mannen)` heeft geen blokken `Footballbox2`, maar tabellen per ronde, onder een kop van het derde niveau (`=== 3e ronde ===`).
+  `readCupTables` leest ze, en `cupTableSeasons` in [`src/read-round-tables.ts`](src/read-round-tables.ts) zegt dat de pagina 2 wedstrijden van ons heeft: `Derde ronde` (FC Emmen uit) en `Vierde ronde` (NAC Breda thuis).
+  De competitie en de stand van dat seizoen komen van hun eigen pagina's, zoals bij elk seizoen dat niet in de lijst van `footballBoxPages` staat.
+  Heeft de pagina een ander aantal wedstrijden van ons, of een rij die de lezer niet kent, dan schrijft `pnpm import:season 2010/11` niets en noemt de melding de pagina.
+  De pagina staat in `wikipedia_pages` met de soort `cup`.
 - **De rondes:** `Finale` (Johan Cruijff Schaal), `Speelronde 12`, `Tweede ronde` tot en met `Vierde ronde` en de kop van de bekerpagina (`Kwartfinale`), `Play-offronde, wedstrijd 1/2`, `Groepsfase, wedstrijd 2/6`, `Eerste ronde, wedstrijd 1/2`, en voor de play-offs van 2008 `Halve finale, wedstrijd 1/2` (Ajax) en `Ronde 2, wedstrijd 1/2` (NAC Breda).
 - **De controles:** elke pagina heeft het aantal wedstrijden uit de lijst, elke wedstrijd staat onder een kop en in een ronde die we kennen, en elke wedstrijd heeft een uitslag.
   Elk van de drie seizoenen moet 34 competitiewedstrijden hebben, 17 thuis en 17 uit, en 2007/08 twee bekerwedstrijden.
