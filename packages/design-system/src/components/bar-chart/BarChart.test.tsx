@@ -54,6 +54,64 @@ describe('BarChart', () => {
     expect(container.querySelector('.hf-bar-chart-stub')).toBeNull()
   })
 
+  it('hatches only the bars that ask for it, and gives them the height, the tone and the label of a plain bar', () => {
+    const { container } = render(
+      <BarChart
+        bars={[
+          { label: '12', tone: 'plain', value: 2 },
+          { hatched: true, label: '30', tone: 'plain', value: 3 },
+          { hatched: false, tone: 'plain', value: 1 },
+          { hatched: true, tone: 'plain', value: 0 },
+        ]}
+        max={4}
+      />,
+    )
+    const drawn = [...container.querySelectorAll<HTMLElement>('.hf-bar-chart-bar')]
+
+    expect(drawn.map((bar) => bar.classList.contains('hf-bar-chart-bar-hatched'))).toEqual([false, true, false, true])
+    expect(sharesOf(container)).toEqual([50, 75, 25, 0])
+    expect(drawn.every((bar) => bar.classList.contains('hf-chart-tone-plain'))).toBe(true)
+    expect(drawn[1]?.querySelector('.hf-bar-chart-bar-label')?.textContent).toBe('30')
+    expect(drawn[3]?.classList.contains('hf-bar-chart-stub')).toBe(true)
+  })
+
+  it('draws a chart without a hatched bar as it was, with no class for the pattern', () => {
+    const { container } = render(<BarChart bars={bars} max={3} />)
+
+    expect(container.querySelector('.hf-bar-chart-bar-hatched')).toBeNull()
+  })
+
+  it('hatches one bar of a pair, and keeps the pair side by side', () => {
+    const { container } = render(
+      <BarChart
+        bars={[
+          [
+            { tone: 'positive', value: 2 },
+            { hatched: true, tone: 'negative', value: 1 },
+          ],
+        ]}
+        max={3}
+      />,
+    )
+    const [first, second] = container.querySelectorAll('.hf-bar-chart-bar')
+
+    expect(first?.classList.contains('hf-bar-chart-bar-hatched')).toBe(false)
+    expect(second?.classList.contains('hf-bar-chart-bar-hatched')).toBe(true)
+    expect(second?.classList.contains('hf-bar-chart-bar-second')).toBe(true)
+  })
+
+  it('draws a trend over a hatched bar as over a plain one', () => {
+    const { container } = render(
+      <BarChart bars={[{ hatched: true, tone: 'plain', value: 2 }, win]} max={3}>
+        <BarChart.Trend labels={['een', 'twee']} values={[1, 2]} />
+      </BarChart>,
+    )
+
+    expect(container.querySelector('.hf-bar-chart-bar-hatched')).not.toBeNull()
+    expect(container.querySelector('.hf-bar-chart-trend-line')).not.toBeNull()
+    expect(container.querySelector('.hf-bar-chart-trend')).not.toBeNull()
+  })
+
   it('gives a bar the tone class of its tone, which gives it its colour', () => {
     const { container } = render(<BarChart bars={bars} max={3} />)
 

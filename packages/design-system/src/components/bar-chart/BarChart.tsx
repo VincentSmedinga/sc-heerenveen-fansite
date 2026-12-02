@@ -67,6 +67,15 @@ export type BarChartAxisText = string | { long: string; short: string }
 /** One bar: how high it is, on the scale of the chart, and the tone that gives its colour. */
 export type BarChartBar = {
   /**
+   * Whether the bar is hatched: slanting stripes in the colour of the bar, with the face of the
+   * card between them, in place of a solid bar. It has the same height, width and colour as a
+   * plain bar, and a whole edge. It is for a number that is less certain than the others, such
+   * as a season of which the squad is probably not complete. The default is a solid bar. The
+   * pattern means nothing to a screen reader, and the chart is hidden from one: the page says
+   * in words which numbers are less certain, and why, next to the chart.
+   */
+  hatched?: boolean
+  /**
    * A short text above the bar, such as its number. It is part of the picture, so it is hidden
    * from a screen reader like the chart: give the numbers as text next to the chart as well.
    */
@@ -325,6 +334,7 @@ const drawBar = (bar: BarChartBar, max: number, zero: 'none' | 'stub', className
         'hf-bar-chart-bar',
         `hf-chart-tone-${bar.tone}`,
         bar.value <= 0 && 'hf-bar-chart-stub',
+        bar.hatched === true && 'hf-bar-chart-bar-hatched',
         className,
       )}
       style={{ '--hf-bar-chart-share': percentOf(bar.value, max) } as CSSProperties}
