@@ -155,9 +155,53 @@ describe('bar-chart.css', () => {
   })
 
   it('shows the bars and the line in a system colour in forced colours, and the edge in the colour of the page', () => {
-    expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.hf-bar-chart-bar \{\s*background-color: CanvasText/u)
+    expect(css).toMatch(
+      /@media \(forced-colors: active\) \{\s*\.hf-bar-chart-bar,\s*\.hf-bar-chart-swatch \{\s*background-color: CanvasText/u,
+    )
     expect(css).toMatch(/\.hf-bar-chart-trend-line \{\s*stroke: CanvasText/u)
     expect(css).toMatch(/\.hf-bar-chart-trend-edge \{\s*stroke: Canvas/u)
+  })
+
+  it('puts a pair of bars side by side in the middle of its place, 3px apart, each at most 1.875rem wide', () => {
+    const pair = declarationsOf('.hf-bar-chart-slot-pair')
+
+    expect(pair).toMatch(/column-gap: 3px/u)
+    expect(pair).toMatch(/grid-template-columns: repeat\(2, minmax\(0, 1\.875rem\)\)/u)
+    expect(pair).toMatch(/justify-content: center/u)
+    expect(pair).toMatch(/padding-inline: 5px/u)
+    expect(declarationsOf('.hf-bar-chart-bar-second')).toMatch(/grid-column: 2/u)
+  })
+
+  it('writes the value above a bar of a pair in 0.65em of the text round it, centred on the bar and on one line', () => {
+    const label = declarationsOf('.hf-bar-chart-slot-pair .hf-bar-chart-bar-label')
+
+    expect(label).toMatch(/font-size: 0\.65em/u)
+    expect(label).toMatch(/inset-inline: -0\.5rem/u)
+    expect(label).toMatch(/white-space: nowrap/u)
+  })
+
+  it('shows the long text of a place from the width at which the numbers at the side show, and the short before', () => {
+    expect(css).toMatch(/\.hf-bar-chart-text-long,[^{}]*\{\s*display: none/u)
+    expect(css).toMatch(
+      /@container hf-bar-chart \(inline-size >= 24rem\) \{[\s\S]*?\.hf-bar-chart-text-short \{\s*display: none[\s\S]*?\.hf-bar-chart-text-long \{\s*display: inline/u,
+    )
+  })
+
+  it('colours the swatch as a bar, from the tone and not the scales', () => {
+    expect(declarationsOf('.hf-bar-chart-swatch')).toMatch(
+      /background-color: color-mix\(in srgb, var\(--hf-chart-colour\) var\(--hf-chart-strength\), transparent\)/u,
+    )
+  })
+
+  it('puts the table beside the chart, and the sentence under both, where the place has room for them', () => {
+    expect(declarationsOf('.hf-bar-chart-with-table')).toMatch(/container-type: inline-size/u)
+    // The grid is inside the container, which a container query cannot style.
+    expect(declarationsOf('.hf-bar-chart-with-table-body')).toMatch(/display: grid/u)
+    expect(css).toMatch(
+      /@container hf-bar-chart-with-table \(inline-size >= 40rem\) \{\s*\.hf-bar-chart-with-table-body \{[\s\S]*?grid-template-columns: minmax\(0, 26rem\) minmax\(0, 1fr\)/u,
+    )
+    expect(css).toMatch(/> :nth-child\(3\) \{\s*grid-column: 1 \/ -1;\s*grid-row: 3/u)
+    expect(css).toMatch(/> :nth-child\(4\) \{\s*grid-column: 2;\s*grid-row: 1 \/ span 2/u)
   })
 
   it('has no animation, no transition and no hover or focus rule, so nothing moves and nothing is clicked', () => {

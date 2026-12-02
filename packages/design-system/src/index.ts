@@ -14,9 +14,13 @@ export { BarChart } from './components/bar-chart/BarChart'
 export type {
   BarChartAxis,
   BarChartAxisLabel,
+  BarChartAxisText,
   BarChartBar,
+  BarChartPair,
   BarChartProps,
+  BarChartSwatchProps,
   BarChartTrendProps,
+  BarChartWithTableProps,
 } from './components/bar-chart/BarChart'
 export { BarList } from './components/bar-list/BarList'
 export type { BarListProps, BarListRow } from './components/bar-list/BarList'

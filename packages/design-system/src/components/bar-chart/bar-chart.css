@@ -123,6 +123,94 @@
   }
 
   /*
+   * Two bars on one place, side by side on the same ground and the same scale. Each is at most
+   * 1.875rem wide and they stand 3px apart, in the middle of the place: on a narrow chart they
+   * take what the place leaves, with some 10px between one pair and the next, and on a wide
+   * one they stop growing. The second bar keeps its column when the first has no bar (zero is
+   * none). A value above a bar is a little smaller, and it may be wider than its bar, such as a
+   * number of three digits on a narrow chart: it stays in the middle of the bar.
+   */
+  .hf-bar-chart-slot-pair {
+    column-gap: 3px;
+    grid-template-columns: repeat(2, minmax(0, 1.875rem));
+    justify-content: center;
+    padding-inline: 5px;
+  }
+
+  .hf-bar-chart-bar-second {
+    grid-column: 2;
+  }
+
+  .hf-bar-chart-slot-pair .hf-bar-chart-bar-label {
+    font-size: 0.65em;
+    inset-inline: -0.5rem;
+    white-space: nowrap;
+  }
+
+  /*
+   * The key of a bar in a legend and in the header of a table: the colour of the bar and the
+   * strength of its tone, as a small square with the corners of the one of a donut chart.
+   */
+  .hf-bar-chart-swatch {
+    background-color: color-mix(in srgb, var(--hf-chart-colour) var(--hf-chart-strength), transparent);
+    block-size: 1rem;
+    border-radius: 0.25rem;
+    display: inline-block;
+    inline-size: 1rem;
+    margin-inline-end: var(--hf-space-xs);
+    vertical-align: -0.1875rem;
+  }
+
+  /*
+   * A chart, its table, and the legend and the sentence that go with them, in the order of
+   * reading: legend, chart, sentence, table. The place is the container, and the grid is in the
+   * element inside it, because a container query styles what is inside the container and not
+   * the container itself. Where the place has room for a chart that shows the numbers at the
+   * side (26rem) and a table beside it, the legend and the chart stand at the start, the table
+   * at the end beside both and the sentence under them; where it has not, they stand under
+   * each other.
+   */
+  .hf-bar-chart-with-table {
+    container-name: hf-bar-chart-with-table;
+    container-type: inline-size;
+  }
+
+  .hf-bar-chart-with-table-body {
+    display: grid;
+    gap: var(--hf-space-m);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @container hf-bar-chart-with-table (inline-size >= 40rem) {
+    .hf-bar-chart-with-table-body {
+      column-gap: var(--hf-space-xl);
+      grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+
+      /* A table taller than the chart takes room under the chart, not above it. */
+      grid-template-rows: auto minmax(0, 1fr) auto;
+
+      > :nth-child(1),
+      > :nth-child(2) {
+        grid-column: 1;
+      }
+
+      > :nth-child(2) {
+        align-self: start;
+      }
+
+      > :nth-child(3) {
+        grid-column: 1 / -1;
+        grid-row: 3;
+      }
+
+      > :nth-child(4) {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+      }
+    }
+  }
+
+  /*
    * The line is drawn in the units of the data, so it is stretched over the chart, and its
    * stroke keeps its width in pixels (non-scaling-stroke). The edge is a wider line under
    * it, in the colour of the surface the chart is on, which parts the line from the bars.
@@ -269,6 +357,8 @@
     inset-inline-start: max(50%, 100% - 1.35em);
   }
 
+  /* The long text of a place shows with the numbers at the side, the short one before it. */
+  .hf-bar-chart-text-long,
   .hf-bar-chart-number-wide,
   .hf-bar-chart-number-from-12,
   .hf-bar-chart-number-from-18,
@@ -338,6 +428,24 @@
       display: block;
     }
 
+    .hf-bar-chart-text-short {
+      display: none;
+    }
+
+    /* The long text stays on one line, such as "4 of meer" under the last place. */
+    .hf-bar-chart-text-long {
+      display: inline;
+      white-space: nowrap;
+    }
+
+    .hf-bar-chart-slot-pair {
+      padding-inline: 2px;
+    }
+
+    .hf-bar-chart-slot-pair .hf-bar-chart-bar-label {
+      font-size: 0.7em;
+    }
+
     .hf-bar-chart-number-from-24 {
       display: block;
     }
@@ -351,7 +459,8 @@
 
   /* In forced colours a background colour is replaced, unless it is a system colour. */
   @media (forced-colors: active) {
-    .hf-bar-chart-bar {
+    .hf-bar-chart-bar,
+    .hf-bar-chart-swatch {
       background-color: CanvasText;
     }
 
