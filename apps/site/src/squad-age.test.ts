@@ -20,12 +20,12 @@ describe('ageOnFirstSeptember', () => {
 
 describe('squadAgeOf', () => {
   // Made-up persons. 1990/91: Een and Twee with a full birth date. 1991/92: Een, and Drie with
-  // only a year, so none of the persons' birth dates holds him. 1992/93: Vier, without a birth
-  // date. Vijf has a birth date but was never in a squad.
+  // only a year, so none of the persons' birth dates holds him. 1992/93: Drie again, and Vier
+  // without a birth date. Vijf has a birth date but was never in a squad.
   const seasonsOfPerson = new Map([
     [1, ['1990/91', '1991/92']],
     [2, ['1990/91', '1990/91']],
-    [3, ['1991/92']],
+    [3, ['1991/92', '1992/93']],
     [4, ['1992/93']],
   ])
   const births = new Map([
@@ -53,10 +53,11 @@ describe('squadAgeOf', () => {
     expect(second).toMatchObject({ known: 1, players: 2, season: '1991/92' })
   })
 
-  it('has no age for a season without a birth date, and counts the players without one', () => {
+  it('has no age for a season without a birth date, and counts each player without one once', () => {
     const { missing, players, seasons } = squadAgeOf(seasonsOfPerson, births, levels)
 
-    expect(seasons[2]).toEqual({ average: undefined, incomplete: true, known: 0, players: 1, season: '1992/93' })
+    expect(seasons[2]).toEqual({ average: undefined, incomplete: true, known: 0, players: 2, season: '1992/93' })
+    // Drie is in two squads and counts once, as a player of a squad does in the line of data.
     expect(players).toBe(4)
     expect(missing).toBe(2)
   })
