@@ -223,7 +223,9 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
   it('has the card Strafschoppen with the sentence of the share and the players with the most penalties above the number of matches it counts', async () => {
     const card = cardOf(await render(), 'strafschoppen')
 
-    expect(card).toContain('Strafschoppen 1 van de 82 doelpunten was een strafschop (1%)')
+    expect(card).toContain('1 van de 82 doelpunten was een strafschop (1%)')
+    // The first five places stand above the sentence.
+    expect(card.indexOf('Pier Drie')).toBeLessThan(card.indexOf('1 van de 82 doelpunten'))
     expect(card).toContain('Pier Drie')
     expect(card).toContain('Van 1 van de 15 wedstrijden kennen we de doelpunten niet.')
   })

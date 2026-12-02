@@ -150,6 +150,7 @@ export async function PlayerGoalsPage({
                 matches={seasonMatches}
                 records={records}
                 reportHrefs={reportHrefs}
+                seasonOnImage={imageSeason}
                 surface="default"
               />
             )}

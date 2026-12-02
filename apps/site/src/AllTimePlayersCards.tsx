@@ -320,6 +320,7 @@ export function PlayerRecordsCard({
   matches,
   records,
   reportHrefs,
+  seasonOnImage,
   surface = 'soft',
   withSeason = false,
 }: {
@@ -328,6 +329,8 @@ export function PlayerRecordsCard({
   matches: readonly AllTimeMatch[]
   records: PlayerRecords
   reportHrefs: ReadonlyMap<string, string>
+  /** The season that the image of a season that is over says it is about. */
+  seasonOnImage?: string | undefined
   surface?: 'default' | 'soft'
   withSeason?: boolean
 }) {
@@ -354,7 +357,7 @@ export function PlayerRecordsCard({
   }
 
   return (
-    <Card aria-labelledby="records" shareable={imageCredit(true, undefined, [...matches])} surface={surface}>
+    <Card aria-labelledby="records" shareable={imageCredit(true, seasonOnImage, [...matches])} surface={surface}>
       <Heading anchor id="records" level={2}>
         Records
       </Heading>

@@ -5762,7 +5762,7 @@
 - **Later:** zie _De rest van een lijst komt met een knop in dezelfde tabel of lijst erbij_ (26 november 2026): de plaatsen 11 tot en met 25 staan niet meer in een tweede tabel onder een `Disclosure`, maar in dezelfde tabel achter de knop "Toon de top 25".
   De hattricks houden hun `Disclosure`.
 - **Later:** zie _Bijzondere doelpunten is gesplitst, zodat elke kaart bij een seizoen en bij alle seizoenen bestaat_ (2 december 2026): Hattricks en Strafschoppen staan op Doelpunten van Spelers, bij een seizoen en bij alle seizoenen.
-  De kaart heet daar Strafschoppen in plaats van Strafschoppen benut, en toont boven de top 5 een zin met het aandeel van onze doelpunten dat een strafschop was.
+  De kaart heet daar Strafschoppen in plaats van Strafschoppen benut, en toont onder de top 5 een zin met het aandeel van onze doelpunten dat een strafschop was.
   Op `/spelers/cijfers/alle` blijven de kaarten tot #1890 zoals ze waren.
 
 ## Spelers · Cijfers heeft de kaart Invallers die scoorden

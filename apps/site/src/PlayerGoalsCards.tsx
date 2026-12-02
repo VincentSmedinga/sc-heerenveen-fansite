@@ -59,7 +59,7 @@ export function penaltiesSentence(penalties: number, goals: number) {
 /**
  * The card Strafschoppen of the theme page Doelpunten of Spelers: how many of our goals were a
  * penalty. With all seasons, the first five places of the players who scored the most of them
- * stand under that sentence (`top`). The card is soft, in the side column, and a line says for
+ * stand above that sentence (`top`). The card is soft, in the side column, and a line says for
  * how many matches we know the goals. Without a goal there is no card.
  */
 export function PlayerPenaltiesCard({
@@ -87,7 +87,6 @@ export function PlayerPenaltiesCard({
       <Heading anchor id="strafschoppen" level={2}>
         Strafschoppen
       </Heading>
-      <Text>{penaltiesSentence(goals.penalties, goals.goals)}</Text>
       {top !== undefined && top.length > 0 && (
         <TopScorersTable
           caption={`De top ${shortListPlaces} van de spelers die de meeste strafschoppen benutten voor sc Heerenveen, in ${competitionWords(competition, competitions)}`}
@@ -95,6 +94,7 @@ export function PlayerPenaltiesCard({
           rows={countRows(top)}
         />
       )}
+      <Text>{penaltiesSentence(goals.penalties, goals.goals)}</Text>
       <DataLine missing={[missingData(goals.known, goals.played, 'de doelpunten')]} />
     </Card>
   )
