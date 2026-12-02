@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { barChartSliceSteps } from './slices'
+
 const css = readFileSync(join(import.meta.dirname, 'bar-chart.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
 
 /** The declarations of the first rule with this selector. */
@@ -202,6 +204,99 @@ describe('bar-chart.css', () => {
     )
     expect(css).toMatch(/> :nth-child\(3\) \{\s*grid-column: 1 \/ -1;\s*grid-row: 3/u)
     expect(css).toMatch(/> :nth-child\(4\) \{\s*grid-column: 2;\s*grid-row: 1 \/ span 2/u)
+  })
+
+  it('tints the slices from the tokens, two blues in turn and sand for a slice apart', () => {
+    expect(declarationsOf('.hf-bar-chart-slice')).toMatch(
+      /background-color: var\(--hf-colour-background-chart-slice\)/u,
+    )
+    expect(declarationsOf('.hf-bar-chart-slice-odd')).toMatch(
+      /background-color: var\(--hf-colour-background-chart-slice-alternate\)/u,
+    )
+    expect(declarationsOf('.hf-bar-chart-slice-apart')).toMatch(
+      /background-color: var\(--hf-colour-background-chart-slice-apart\)/u,
+    )
+  })
+
+  it('draws the slices from the name zone to the ground, with a hairline of 1px at the start of all but the first', () => {
+    expect(declarationsOf('.hf-bar-chart-slices')).toMatch(/inset-block: calc\(var\(--hf-bar-chart-zone\) \* -1\) 0/u)
+    expect(declarationsOf('.hf-bar-chart-slice')).toMatch(/inset-block: 0/u)
+    expect(declarationsOf('.hf-bar-chart-slice')).not.toMatch(/min-inline-size/u)
+
+    const hairline = declarationsOf('.hf-bar-chart-slice:not(.hf-bar-chart-slice-first)::before')
+
+    expect(hairline).toMatch(/inline-size: 1px/u)
+    expect(hairline).toMatch(/background-color: var\(--hf-card-line-graphic, var\(--hf-colour-marker-graphic\)\)/u)
+    expect(css).not.toMatch(/dashed[^;]*slice|slice[^}]*dashed/u)
+  })
+
+  it('writes a name in the regular weight, in the heading colour, with an edge of the colour of the card', () => {
+    const name = declarationsOf('.hf-bar-chart-name')
+
+    expect(name).toMatch(/font-weight: var\(--hf-body-font-weight\)/u)
+    expect(name).toMatch(/color: var\(--hf-colour-text-heading\)/u)
+    expect(name).toMatch(/--hf-bar-chart-edge-colour: var\(--hf-colour-chart-line-edge\)/u)
+    expect(name).toMatch(/text-shadow: var\(--hf-bar-chart-name-edge\)/u)
+    // A stroke round the text is read by a contrast check as the colour of the text.
+    expect(name).not.toMatch(/text-stroke/u)
+    expect(name).toMatch(/white-space: nowrap/u)
+    expect(declarationsOf('.hf-bar-chart-name-apart')).toMatch(/font-style: italic/u)
+  })
+
+  it('gives the name zone the rows and the name size of the steps of barChartSliceSteps, at the widths of the steps', () => {
+    const { medium, narrow, wide } = barChartSliceSteps
+    // The size is in em of the text of the card, 16px.
+    const em = (px: number) => `${Math.round((px / 16) * 10000) / 10000}em`
+
+    // The default is the narrow step.
+    expect(css).toMatch(
+      new RegExp(
+        `\\.hf-bar-chart-frame \\{\\s*--hf-bar-chart-name-pitch: [^;]*;\\s*--hf-bar-chart-name-rows: ${narrow.rows};`,
+        'u',
+      ),
+    )
+    expect(declarationsOf('.hf-bar-chart-name')).toContain(`font-size: ${em(narrow.sizePx)}`)
+    expect(css).toMatch(
+      new RegExp(
+        `@container hf-bar-chart \\(inline-size >= ${medium.fromRem}rem\\) \\{[^@]*\\.hf-bar-chart-name \\{[^}]*font-size: ${em(medium.sizePx)}`,
+        'u',
+      ),
+    )
+    expect(css).toMatch(
+      new RegExp(
+        `@container hf-bar-chart \\(inline-size >= ${wide.fromRem}rem\\) \\{\\s*\\.hf-bar-chart-frame \\{[^}]*--hf-bar-chart-name-rows: ${wide.rows}`,
+        'u',
+      ),
+    )
+    expect(medium.rows).toBe(narrow.rows)
+    expect(medium.sizePx).toBe(wide.sizePx)
+  })
+
+  it('has room for the name zone above the plot, rows high, with 0.875rem between the last row and the plot', () => {
+    expect(css).toMatch(
+      /--hf-bar-chart-zone: calc\(var\(--hf-bar-chart-name-rows\) \* var\(--hf-bar-chart-name-pitch\) \+ 0\.875rem\)/u,
+    )
+    expect(declarationsOf('.hf-bar-chart-sliced .hf-bar-chart-frame')).toMatch(
+      /padding-block-start: var\(--hf-bar-chart-zone\)/u,
+    )
+  })
+
+  it('takes the row of the step, and leaves a name out or ends it at the edge in the step where the page says so', () => {
+    expect(declarationsOf('.hf-bar-chart-name')).toMatch(/--hf-bar-chart-row: var\(--hf-bar-chart-row-narrow\)/u)
+    expect(css).toMatch(/\.hf-bar-chart-name \{\s*--hf-bar-chart-row: var\(--hf-bar-chart-row-medium\)/u)
+    expect(css).toMatch(/\.hf-bar-chart-name \{\s*--hf-bar-chart-row: var\(--hf-bar-chart-row-wide\)/u)
+    expect(declarationsOf('.hf-bar-chart-name-off-narrow')).toMatch(/display: none/u)
+    expect(declarationsOf('.hf-bar-chart-name-end-narrow')).toMatch(/inset-inline: auto 0/u)
+    expect(css).toMatch(/\.hf-bar-chart-name-off-medium \{\s*display: none/u)
+    expect(css).toMatch(/\.hf-bar-chart-name-off-wide \{\s*display: none/u)
+    expect(css).toMatch(/\.hf-bar-chart-name-end-medium \{\s*inset-inline: auto 0/u)
+    expect(css).toMatch(/\.hf-bar-chart-name-end-wide \{\s*inset-inline: auto 0/u)
+  })
+
+  it('shows the slices and the names in system colours in forced colours', () => {
+    expect(css).toMatch(/@media \(forced-colors: active\)[\s\S]*\.hf-bar-chart-slice \{\s*background-color: Canvas/u)
+    expect(css).toMatch(/\.hf-bar-chart-slice::before \{\s*background-color: GrayText/u)
+    expect(css).toMatch(/\.hf-bar-chart-name \{\s*color: CanvasText/u)
   })
 
   it('has no animation, no transition and no hover or focus rule, so nothing moves and nothing is clicked', () => {
