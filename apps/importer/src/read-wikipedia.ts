@@ -1543,7 +1543,7 @@ function readMatch(
   const name = `${round ?? 'a match'} (${competition})`
   const [team1, team2] = [box.params.get('team1') ?? '', box.params.get('team2') ?? '']
   const home = linkTarget(team1).toLowerCase() === ourClub.toLowerCase()
-  const opponent = plain(home ? team2 : team1)
+  const opponent = clubName(home ? team2 : team1)
   const stadium = plain(box.params.get('stadium') ?? '') || null
   const day = parseDate(box.params.get('date') ?? '', season)
   const time = parseTime(box.params.get('time') ?? '')

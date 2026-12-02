@@ -1332,3 +1332,38 @@ describe('a match with a report (issue 1077)', () => {
     },
   )
 })
+
+describe('an opponent stored with the asterisk of a footnote (#1853)', () => {
+  const withAsterisk = { opponent: 'FC Twente *' }
+
+  it('takes the name without the asterisk over in the match that is there, and makes no second match', async () => {
+    const { server } = await serve()
+
+    await importAt(server, first)
+
+    const before = await row(roundOne)
+
+    await database.db.update(matches).set(withAsterisk).where(eq(matches.id, before!.id))
+
+    const report = await importAt(server, later(first, 2))
+
+    expect(report).toMatchObject({ kind: 'imported', matches: { added: 0, held: 0, updated: 1 } })
+    expect(await database.db.select().from(matches).where(eq(matches.round, roundOne))).toMatchObject([
+      { clubId: before!.clubId, id: before!.id, opponent: 'FC Twente' },
+    ])
+    expect(await database.db.select().from(matchChanges)).toEqual([])
+  })
+
+  it('does the same for a match the editors changed, which keeps their change', async () => {
+    const { server } = await serve()
+
+    await importAt(server, first)
+    await enter(roundOne, { ...withAsterisk, stadium: 'Sportpark Test' }, ['facts'])
+    await importAt(server, later(first, 2))
+
+    expect(await database.db.select().from(matches).where(eq(matches.round, roundOne))).toMatchObject([
+      { opponent: 'FC Twente', stadium: 'Sportpark Test' },
+    ])
+    expect(await edits()).toMatchObject([{ factsEdited: true }])
+  })
+})
