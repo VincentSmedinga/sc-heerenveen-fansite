@@ -182,7 +182,7 @@ describe('the page /spelers', () => {
     expect(html).toContain('kort-topscorers')
   })
 
-  it('puts the card Uitblinker at the top of the sidebar without a summary, with its watermark', async () => {
+  it('puts the card Uitblinker below the card Meer van without a summary, with its watermark', async () => {
     vi.mocked(getSquadSummary).mockResolvedValue(undefined)
     vi.mocked(readSeasonUitblinker).mockResolvedValue({
       kind: 'last-match',
@@ -193,8 +193,10 @@ describe('the page /spelers', () => {
     const sidebar = html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))
 
     expect(sidebar).toMatch(
-      /^[^>]*>\s*<section class="hf-card hf-card-game hf-card-game-uitblinker" aria-labelledby="uitblinker">/u,
+      /^[^>]*>\s*<section class="hf-card hf-card-soft" aria-labelledby="more-of-players-heading">/u,
     )
+    expect(sidebar).toContain('hf-card hf-card-game hf-card-game-uitblinker')
+    expect(sidebar.indexOf('id="more-of-players-heading"')).toBeLessThan(sidebar.indexOf('id="uitblinker"'))
     expect(sidebar.indexOf('id="uitblinker"')).toBeLessThan(sidebar.indexOf('kort-topscorers'))
     expect(readSeasonUitblinker).toHaveBeenCalledWith('2026/27')
   })
@@ -210,15 +212,15 @@ describe('the page /spelers', () => {
     )
   })
 
-  it('has the card Meer van 2026/27 in the sidebar after "In het kort" and the Uitblinker and before the small cards, in the order of a phone', async () => {
+  it('has the card Meer van 2026/27 in the sidebar straight after "In het kort", before the Uitblinker and the small cards, in the order of a phone', async () => {
     vi.mocked(readSeasonUitblinker).mockResolvedValue({ kind: 'last-match', openMatch: 'sc Heerenveen – FC Twente' })
 
     const html = await render()
     const sidebar = html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))
 
-    expect(sidebar.indexOf('id="in-het-kort"')).toBeLessThan(sidebar.indexOf('id="uitblinker"'))
-    expect(sidebar.indexOf('id="uitblinker"')).toBeLessThan(sidebar.indexOf('id="more-of-players-heading"'))
-    expect(sidebar.indexOf('id="more-of-players-heading"')).toBeLessThan(sidebar.indexOf('id="kort-topscorers"'))
+    expect(sidebar.indexOf('id="in-het-kort"')).toBeLessThan(sidebar.indexOf('id="more-of-players-heading"'))
+    expect(sidebar.indexOf('id="more-of-players-heading"')).toBeLessThan(sidebar.indexOf('id="uitblinker"'))
+    expect(sidebar.indexOf('id="uitblinker"')).toBeLessThan(sidebar.indexOf('id="kort-topscorers"'))
     // The small cards stay beside it, and point to the same pages.
     expect(sidebar).toContain('<a href="/spelers/doelpunten#doelpuntenmakers">Alle doelpuntenmakers</a>')
   })

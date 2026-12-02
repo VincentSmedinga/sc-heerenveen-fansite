@@ -9809,7 +9809,7 @@
 ## Meer van 2026/27 telt alle wedstrijden, zegt wat ze mist en laat een thema zonder gegevens weg
 
 - **Datum:** 2 december 2026
-- **Besluit:** de kaart Meer van 2026/27 staat zacht in de zijkolom van `/spelers` en van elk seizoen, na "In het kort" en de Uitblinker en voor de vier korte kaarten (#1891).
+- **Besluit:** de kaart Meer van 2026/27 staat zacht in de zijkolom van `/spelers` en van elk seizoen, direct na "In het kort", voor de Uitblinker en de vier korte kaarten (#1891).
   Ze heet "Meer van 2025/26" in een ander seizoen dan het lopende, en heeft geen anker.
   - **Eén feit per thema, met een link die zegt waar hij heen gaat:** "11 spelers scoorden, Naam 7 keer" met "Naar Doelpunten 2026/27", "De meeste minuten: Naam, 1.350" met "Naar Speeltijd 2026/27", en "Dit seizoen: 14 van 29 spelers buitenlands" met "Naar Historie".
     Delen twee spelers de eerste plek, dan staan beide namen erbij ("Naam en Naam 7 keer"), elk een link waar de speler een pagina heeft.
@@ -9826,4 +9826,4 @@
     Het is dezelfde regel als in Doelpunten per land, en #1896 gebruikt de functie die hier staat (`foreignPlayersOf`).
 - **Waarom:** de kaart wijst de weg naar de drie pagina's, en een thema zonder gegevens zou een link zonder inhoud zijn.
   Een feit dat afwijkt van de kaart op de themapagina, omdat het een andere wedstrijdenkeuze telt of andere wedstrijden mist, zou de bezoeker twee getallen geven, dus de kaart zegt zelf wat ze telt.
-- **Alternatieven:** de kaart direct na "In het kort", voor de Uitblinker (de Uitblinker blijft dan niet bovenaan als er geen "In het kort" is); een feit per competitie; de feiten van een seizoen met een deel van de verslagen weglaten.
+- **Alternatieven:** de kaart na de Uitblinker, zodat de Uitblinker bovenaan blijft als er geen "In het kort" is; een feit per competitie; de feiten van een seizoen met een deel van de verslagen weglaten.
