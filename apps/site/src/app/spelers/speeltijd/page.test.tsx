@@ -191,7 +191,7 @@ describe('the page /spelers/speeltijd', () => {
     expect(html).toContain('href="/spelers/speeltijd?competitie=eredivisie"')
   })
 
-  it('has the card Cijfers van de fans with the sentence that it counts all matches, which ignores the switch', async () => {
+  it('has the card Cijfers van de fans with the sentence that it counts all matches, under the table', async () => {
     vi.stubEnv('FANS_ACCOUNTS', 'on')
     vi.stubEnv('FANS_UITBLINKER', 'on')
 
@@ -199,6 +199,7 @@ describe('the page /spelers/speeltijd', () => {
       const card = cardText(await render(query), 'cijfers-van-supporters')
 
       expect(card).toContain('Telt alle wedstrijden, ook als je Eredivisie of Beker kiest.')
+      expect(card.indexOf('Telt alle wedstrijden')).toBeGreaterThan(card.indexOf('Speler A'))
       expect(card).toContain('Speler A')
       expect(card).not.toContain('Speler D')
     }

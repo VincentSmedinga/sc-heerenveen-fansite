@@ -391,7 +391,13 @@ describe('playerPlayingTimeKeyFigures', () => {
     ])
   })
 
-  it('has no figures without a report that is klaar', () => {
-    expect(playerPlayingTimeKeyFigures({ known: 0, played: 12, players: [] }, 'all', league)).toEqual([])
+  it('keeps only how many matches have a report when none of them has', () => {
+    expect(text(playerPlayingTimeKeyFigures({ known: 0, played: 5, players: [] }, 'cup', league))).toEqual([
+      '0 van 5 wedstrijden met een verslag, in de Beker',
+    ])
+  })
+
+  it('has no figures without a played match', () => {
+    expect(playerPlayingTimeKeyFigures({ known: 0, played: 0, players: [] }, 'all', league)).toEqual([])
   })
 })

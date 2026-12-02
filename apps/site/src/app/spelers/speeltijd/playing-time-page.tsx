@@ -22,7 +22,7 @@ import { SeasonRankingCard } from '#src/SupporterRatingsCards'
 import { themeSeasonMetadata } from '#src/theme-data'
 import { NoMatchesYet, ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePage'
 
-/** What stands under the heading of the card Cijfers van de fans: it ignores the switch. */
+/** The line about the data under the table of Cijfers van de fans: it ignores the switch. */
 const ratingsNote = 'Telt alle wedstrijden, ook als je Eredivisie of Beker kiest.'
 
 /** The title, description and canonical address of Speeltijd of Spelers of a season. */

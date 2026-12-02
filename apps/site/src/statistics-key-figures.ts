@@ -272,15 +272,16 @@ export function playerGoalsKeyFigures(
  * report, the goals that have an assist, the cards, and how many of the played matches have a
  * report that is `klaar`. That last one says how much of the rest to believe. A card counts as
  * the table Alle spelers counts it: a yellow-red card is both a yellow and a red one, so the
- * yellow and the red add up to the cards. Without a report there is nothing to count, and
- * there are no figures.
+ * yellow and the red add up to the cards. Without a played match there are no figures. When
+ * none of the played matches has a report, for a competition that has none in a season that
+ * does, only the last figure is left: it says that, and the other three would be zeros.
  */
 export function playerPlayingTimeKeyFigures(
   figures: Pick<ReportFigures, 'known' | 'played' | 'players'>,
   choice: CompetitionChoice,
   competitions: Iterable<string>,
 ): KeyFigure[] {
-  if (figures.known === 0) {
+  if (figures.played === 0) {
     return []
   }
 
@@ -292,6 +293,15 @@ export function playerPlayingTimeKeyFigures(
   const yellow = sum((player) => player.yellowCards + player.yellowRedCards)
   const red = sum((player) => player.redCards + player.yellowRedCards)
   const cards = yellow + red
+  const coverage = {
+    figure: `${formatNumber(figures.known)} van ${formatNumber(figures.played)}`,
+    label: figures.played === 1 ? 'wedstrijd met een verslag' : 'wedstrijden met een verslag',
+    note: scope,
+  }
+
+  if (figures.known === 0) {
+    return [coverage]
+  }
 
   return [
     {
@@ -309,11 +319,7 @@ export function playerPlayingTimeKeyFigures(
       label: `${cards === 1 ? 'kaart' : 'kaarten'}: ${formatNumber(yellow)} geel, ${formatNumber(red)} rood`,
       note: scope,
     },
-    {
-      figure: `${formatNumber(figures.known)} van ${formatNumber(figures.played)}`,
-      label: figures.played === 1 ? 'wedstrijd met een verslag' : 'wedstrijden met een verslag',
-      note: scope,
-    },
+    coverage,
   ]
 }
 

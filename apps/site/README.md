@@ -789,10 +789,11 @@ Tot #1890 staat de pagina naast Cijfers, zonder link in de balk van Spelers.
 - **De pagina van een seizoen** is `PlayerPlayingTimePage` in `app/spelers/speeltijd/playing-time-page.tsx`.
   De brede kolom heeft Alle spelers (`AllPlayersCard`) en Cijfers van de fans (`SeasonRankingCard`), de smalle kolom Minuten, Assists, Invallers die scoorden, Negentig minuten, Starters en Finishers (`RankingCard`).
   De kaarten zijn die van Cijfers, met dezelfde ankers, en tellen de verslagen van de gekozen competitie (`getSeasonReportFigures`).
-- **Cijfers van de fans** telt alle wedstrijden, ook bij een gekozen competitie, en zegt dat onder de kop.
+- **Cijfers van de fans** telt alle wedstrijden, ook bij een gekozen competitie, en zegt dat in de regel over de gegevens onderaan de kaart, niet onder de kop.
   De kaart staat er bij een seizoen met cijfers en bij het lopende seizoen, dat zegt dat er nog geen zijn.
   Een ander seizoen laat haar weg, en dat doet de kaart ook zolang de Uitblinker uit staat.
 - **De kerngetallen** komen uit `playerPlayingTimeKeyFigures` (`src/statistics-key-figures.ts`): de spelers in de verslagen (ook wie op de bank bleef), de doelpunten met een assist, de kaarten met de verdeling in de naam, en hoeveel van de gespeelde wedstrijden een verslag hebben dat klaar is.
+  Heeft geen enkele gespeelde wedstrijd van de gekozen competitie zo'n verslag, dan blijft alleen dat laatste kerngetal over, bijvoorbeeld "0 van 5 wedstrijden met een verslag".
   Een geel-rode kaart telt in beide mee, zoals de kolommen Geel en Rood van Alle spelers.
 - **De regel eronder** zegt van welke seizoenen we opstellingen hebben, uit de gegevens (`lineupLine` in `src/all-time-players.ts`).
   Seizoenen die op elkaar volgen zijn één periode, en een periode die tot het lopende seizoen loopt, begint met "vanaf".

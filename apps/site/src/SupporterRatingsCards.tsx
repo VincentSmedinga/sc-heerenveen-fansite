@@ -27,7 +27,7 @@ export function SeasonRankingCard({
 }: {
   /** Whether it is the running season, which has no ratings yet when `rows` is empty. */
   current: boolean
-  /** A line under the heading, such as what the ratings count. */
+  /** What the ratings count, in the line about the data under the table. */
   note?: string
   /** Whether the numbers come from the old fansite, so the source stands under them. */
   oldSource: boolean
@@ -41,7 +41,6 @@ export function SeasonRankingCard({
       <Heading id="cijfers-van-supporters" level={2}>
         Cijfers van de fans
       </Heading>
-      {note === undefined ? null : <Text appearance="meta">{note}</Text>}
       {rows.length === 0 ? (
         <Text>{current ? noRatingsYet : noElection(season)}</Text>
       ) : (
@@ -64,6 +63,7 @@ export function SeasonRankingCard({
               sortable={false}
             />
           </ShowAll>
+          {note === undefined ? null : <Text appearance="meta">{note}</Text>}
         </>
       )}
       {oldSource ? <Text appearance="meta">{oldSourceLine}</Text> : null}
