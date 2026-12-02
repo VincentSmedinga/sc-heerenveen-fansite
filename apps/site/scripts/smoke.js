@@ -2005,6 +2005,82 @@ await withEmptyDatabase((database) =>
     assert.match(allGoalsHtml, closedWikipediaCredit)
     assert.equal((await fetch(`${origin}/spelers/doelpunten/alle?competitie=onzin`)).status, 404)
 
+    // The theme page Speeltijd of Spelers (#1888), for a season with line-ups. The made-up
+    // season has one match report that is klaar, so the heading is the only h1, the cards of
+    // the reports are there (Alle spelers white in the wide column; Minuten, Assists, Invallers
+    // die scoorden, Negentig minuten, Starters and Finishers soft in the side column), there is
+    // no bar "Op deze pagina", and the season picker has no "Alle seizoenen".
+    const playingTimePage = await fetch(`${origin}/spelers/speeltijd`)
+    const playingTimeHtml = await playingTimePage.text()
+    assert.equal(playingTimePage.status, 200)
+    assert.deepEqual(playingTimeHtml.match(/<h1[^>]*>.*?<\/h1>/g), ['<h1 class="hf-heading-1">Speeltijd</h1>'])
+    assert.match(playingTimeHtml, /<title>Speeltijd \d{4}\/\d{2}[^<]*<\/title>/)
+    assert.doesNotMatch(playingTimeHtml, /Op deze pagina|class="hf-page-shortcuts-link"/)
+    assert.deepEqual(
+      [...playingTimeHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)]
+        .map(([, id]) => id)
+        .filter((id) => id !== 'cijfers-van-supporters'),
+      ['alle-spelers', 'minuten', 'assists', 'invallers-die-scoorden', 'negentig-minuten', 'starters', 'finishers'],
+    )
+    assert.match(
+      playingTimeHtml,
+      /style="grid-area:main" aria-label="Alle spelers in de verslagen en de cijfers van de fans"><section class="hf-card hf-card-shareable" aria-labelledby="alle-spelers">/,
+    )
+    assert.match(
+      playingTimeHtml,
+      /style="grid-area:side" aria-label="De minuten, assists, invallers en wissels"><section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="minuten">/,
+    )
+    assert.match(playingTimeHtml, /<form [^>]*action="\/spelers\/speeltijd\/kies"/)
+    assert.doesNotMatch(playingTimeHtml, /Alle seizoenen/)
+    assert.match(
+      playingTimeHtml,
+      /<div aria-label="Welke wedstrijden"[^>]*>.*?href="\/spelers\/speeltijd\?competitie=eredivisie"/s,
+    )
+    // The four key figures, and the line under them that says which seasons have line-ups,
+    // from the data: the seed's season is the current one, so the line ends with "vanaf".
+    const playingTimeFigures = keyFiguresOf(playingTimeHtml)
+    assert.equal(playingTimeFigures.length, 4)
+    assert.match(playingTimeFigures[0], /^\d+ spelers? in de verslagen, in alle competities$/)
+    assert.match(playingTimeFigures[1], /^\d+ doelpunten? met een assist, in alle competities$/)
+    assert.match(playingTimeFigures[2], /^\d+ kaarten?: \d+ geel, \d+ rood, in alle competities$/)
+    assert.match(playingTimeFigures[3], /^\d+ van \d+ wedstrijden? met een verslag, in alle competities$/)
+    assert.match(
+      playingTimeHtml.replaceAll(/<[^>]*>/g, ''),
+      /Opstellingen kennen we (?:in|vanaf|van) [^.]*\d{4}\/\d{2}\. Van sommige seizoenen kennen we maar een deel van de wedstrijden\./,
+    )
+    assert.match(playingTimeHtml, closedWikipediaCredit)
+    const playingTimeLeague = await (await fetch(`${origin}/spelers/speeltijd?competitie=eredivisie`)).text()
+    assert.match(keyFiguresOf(playingTimeLeague)[0], /^\d+ spelers? in de verslagen, in de Eredivisie$/)
+    // A season without a match report (the seed has matches of earlier seasons) keeps the
+    // heading and the choices, and says so in one sentence with two links that say where they
+    // go: the goals of that season, and the latest season with line-ups, which is the current
+    // one.
+    const noReportSeason = seasonsAgo(1)
+    const noReportSlug = noReportSeason.replace('/', '-')
+    const noReportPage = await fetch(`${origin}/spelers/speeltijd/${noReportSlug}`)
+    const noReportHtml = await noReportPage.text()
+    assert.equal(noReportPage.status, 200)
+    assert.deepEqual(noReportHtml.match(/<h1[^>]*>.*?<\/h1>/g), ['<h1 class="hf-heading-1">Speeltijd</h1>'])
+    assert.match(noReportHtml, new RegExp(`<title>Speeltijd ${noReportSeason.replace('/', '\\/')}[^<]*</title>`))
+    assert.ok(noReportHtml.includes(`Van ${noReportSeason} hebben we geen opstellingen, minuten of assists.`))
+    assert.ok(
+      noReportHtml.includes(`<a href="/spelers/doelpunten/${noReportSlug}">Doelpunten van ${noReportSeason}</a>`),
+    )
+    assert.ok(noReportHtml.includes(`<a href="/spelers/speeltijd">Speeltijd van ${seasonOf(new Date())}</a>`))
+    assert.doesNotMatch(noReportHtml, /<h2|aria-label="Kerngetallen"/)
+    assert.match(noReportHtml, /<form [^>]*action="\/spelers\/speeltijd\/kies"/)
+    // There is no page for all seasons, the picker sends `alle` back to the page, and an
+    // unknown season or choice of competition is "niet gevonden".
+    assert.equal((await fetch(`${origin}/spelers/speeltijd/alle`)).status, 404)
+    const pickedPlayingTime = await fetch(`${origin}/spelers/speeltijd/kies?seizoen=alle&competitie=eredivisie`, {
+      redirect: 'manual',
+    })
+    assert.equal(pickedPlayingTime.status, 303)
+    assert.equal(pickedPlayingTime.headers.get('location'), '/spelers/speeltijd?competitie=eredivisie')
+    assert.equal((await fetch(`${origin}/spelers/speeltijd?competitie=onzin`)).status, 404)
+    assert.equal((await fetch(`${origin}/spelers/speeltijd/2099-00`)).status, 404)
+    assert.equal((await fetch(`${origin}/spelers/speeltijd/onzin`)).status, 404)
+
     // The old addresses under Statistieken are gone, with no redirect (the site is not public).
     for (const old of ['/statistieken/spelers', '/statistieken/spelers/2025-26', '/statistieken/spelers/kies']) {
       const gone = await fetch(`${origin}${old}`, { redirect: 'manual' })

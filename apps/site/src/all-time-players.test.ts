@@ -7,6 +7,7 @@ import {
   clubTopScorersOf,
   countRows,
   hattricksOf,
+  lineupLine,
   lineupSentence,
   penaltiesOf,
   playerRecordsOf,
@@ -252,6 +253,22 @@ describe('lineupSentence', () => {
 
   it('says so when no season has line-ups', () => {
     expect(lineupSentence([], '2026/27')).toContain('nog van geen enkel seizoen')
+  })
+})
+
+describe('lineupLine', () => {
+  it('says the stretches whose line-ups we have and that some cover a part of the matches', () => {
+    expect(lineupLine(['1990/91', '1991/92', '2005/06', '2026/27'], '2026/27')).toBe(
+      'Opstellingen kennen we van 1990/91 tot en met 1991/92, in 2005/06 en vanaf 2026/27. Van sommige seizoenen kennen we maar een deel van de wedstrijden.',
+    )
+  })
+
+  it('says "in" for one season and "vanaf" for a stretch that is still open', () => {
+    expect(lineupLine(['2004/05', '2025/26', '2026/27'], '2026/27')).toContain('in 2004/05 en vanaf 2025/26')
+  })
+
+  it('says so when no season has line-ups', () => {
+    expect(lineupLine([], '2026/27')).toBe('Opstellingen kennen we nog van geen enkel seizoen.')
   })
 })
 

@@ -11,15 +11,16 @@ const slug = earlierSeasonSlug()
 const listOf = (page: Page) => page.getByRole('combobox', { exact: true, name: 'Seizoen' })
 
 // The season picker next to the title of /wedstrijden, /wedstrijden/resultaten, /spelers,
-// /spelers/cijfers and /spelers/doelpunten, which share it: it works without JavaScript, with
-// JavaScript it changes the page as soon as a season is chosen, and a keyboard can reach every
-// season without the page changing at each arrow key.
+// /spelers/cijfers, /spelers/doelpunten and /spelers/speeltijd, which share it: it works
+// without JavaScript, with JavaScript it changes the page as soon as a season is chosen, and a
+// keyboard can reach every season without the page changing at each arrow key.
 const pickerPages = [
   { heading: 'Wedstrijden', path: '/wedstrijden' },
   { heading: 'Resultaten', path: '/wedstrijden/resultaten' },
   { heading: 'Spelers', path: '/spelers' },
   { heading: 'Cijfers van de spelers', path: '/spelers/cijfers' },
   { heading: 'Doelpunten', path: '/spelers/doelpunten' },
+  { heading: 'Speeltijd', path: '/spelers/speeltijd' },
 ] as const
 
 for (const { heading, path } of pickerPages) {

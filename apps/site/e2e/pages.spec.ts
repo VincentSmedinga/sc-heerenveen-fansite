@@ -167,6 +167,20 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/spelers/doelpunten?competitie=onzin', status: 404 },
   { path: '/spelers/doelpunten/2099-00', status: 404 },
   { path: '/spelers/doelpunten/onzin', status: 404 },
+  // The theme page Speeltijd of Spelers (#1888): the current season, which has a made-up match
+  // report, an earlier season and a season of the old matches (both without a report in the
+  // seed, so the sentence with two ways on), the route behind the season picker, the choice of
+  // competition and the addresses that say "niet gevonden", `/alle` among them.
+  { path: '/spelers/speeltijd', status: 200 },
+  { path: `/spelers/speeltijd/${earlierSeasonSlug()}`, status: 200 },
+  { path: '/spelers/speeltijd/1992-93', status: 200 },
+  { path: '/spelers/speeltijd?competitie=eredivisie', status: 200 },
+  { path: `/spelers/speeltijd/kies?seizoen=${earlierSeasonSlug()}&competitie=eredivisie`, status: 200 },
+  { path: '/spelers/speeltijd/kies?seizoen=alle', status: 200 },
+  { path: '/spelers/speeltijd/alle', status: 404 },
+  { path: '/spelers/speeltijd?competitie=onzin', status: 404 },
+  { path: '/spelers/speeltijd/2099-00', status: 404 },
+  { path: '/spelers/speeltijd/onzin', status: 404 },
   // The overview of all players, by name and by country (#1138).
   { path: '/spelers/overzicht', status: 200 },
   { path: '/spelers/overzicht/land', status: 200 },

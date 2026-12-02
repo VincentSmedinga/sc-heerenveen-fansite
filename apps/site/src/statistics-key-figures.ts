@@ -7,6 +7,7 @@ import type { CompetitionTally } from './competitionTally'
 import type { CountryTally } from './countryTally'
 import type { HomeAwayTally } from './matches'
 import type { PlayerGoals } from './player-goals'
+import type { ReportFigures } from './report-figures'
 
 import { type CompetitionChoice, leagueWords } from './competition'
 import { ourClub } from './match-page'
@@ -262,6 +263,56 @@ export function playerGoalsKeyFigures(
       figure: formatNumber(own),
       label: own === 1 ? 'eigen doelpunt' : 'eigen doelpunten',
       note: `${formatNumber(goals.ownGoalsFor)} voor ons, ${formatNumber(goals.ownGoalsAgainst)} tegen ons`,
+    },
+  ]
+}
+
+/**
+ * The key figures of the theme page Speeltijd of Spelers: the players who stood in a match
+ * report, the goals that have an assist, the cards, and how many of the played matches have a
+ * report that is `klaar`. That last one says how much of the rest to believe. A card counts as
+ * the table Alle spelers counts it: a yellow-red card is both a yellow and a red one, so the
+ * yellow and the red add up to the cards. Without a report there is nothing to count, and
+ * there are no figures.
+ */
+export function playerPlayingTimeKeyFigures(
+  figures: Pick<ReportFigures, 'known' | 'played' | 'players'>,
+  choice: CompetitionChoice,
+  competitions: Iterable<string>,
+): KeyFigure[] {
+  if (figures.known === 0) {
+    return []
+  }
+
+  const scope = scopeOf(choice, competitions)
+  const { players } = figures
+  const sum = (count: (player: (typeof players)[number]) => number) =>
+    players.reduce((total, player) => total + count(player), 0)
+  const assists = sum((player) => player.assists)
+  const yellow = sum((player) => player.yellowCards + player.yellowRedCards)
+  const red = sum((player) => player.redCards + player.yellowRedCards)
+  const cards = yellow + red
+
+  return [
+    {
+      figure: formatNumber(players.length),
+      label: players.length === 1 ? 'speler in de verslagen' : 'spelers in de verslagen',
+      note: scope,
+    },
+    {
+      figure: formatNumber(assists),
+      label: assists === 1 ? 'doelpunt met een assist' : 'doelpunten met een assist',
+      note: scope,
+    },
+    {
+      figure: formatNumber(cards),
+      label: `${cards === 1 ? 'kaart' : 'kaarten'}: ${formatNumber(yellow)} geel, ${formatNumber(red)} rood`,
+      note: scope,
+    },
+    {
+      figure: `${formatNumber(figures.known)} van ${formatNumber(figures.played)}`,
+      label: figures.played === 1 ? 'wedstrijd met een verslag' : 'wedstrijden met een verslag',
+      note: scope,
     },
   ]
 }

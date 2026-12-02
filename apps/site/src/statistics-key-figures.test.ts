@@ -15,9 +15,11 @@ import {
   goalsKeyFigures,
   historyKeyFigures,
   playerGoalsKeyFigures,
+  playerPlayingTimeKeyFigures,
   resultsKeyFigures,
   seasonKeyFigures,
 } from './statistics-key-figures'
+import { reportPlayers } from './test-report-figures'
 
 const row = (
   club: string,
@@ -352,5 +354,44 @@ describe('playerGoalsKeyFigures', () => {
 
   it('has no figures without a played match', () => {
     expect(playerGoalsKeyFigures(goals({ played: 0 }), 'all', league)).toEqual([])
+  })
+})
+
+describe('playerPlayingTimeKeyFigures', () => {
+  it('has the players in the reports, the goals with an assist, the cards and how many matches have a report', () => {
+    // The made-up players have 10 assists, 5 yellow and 2 red cards: a yellow-red card is both.
+    expect(text(playerPlayingTimeKeyFigures({ known: 7, played: 35, players: reportPlayers }, 'all', league))).toEqual([
+      '5 spelers in de verslagen, in alle competities',
+      '10 doelpunten met een assist, in alle competities',
+      '7 kaarten: 5 geel, 2 rood, in alle competities',
+      '7 van 35 wedstrijden met een verslag, in alle competities',
+    ])
+  })
+
+  it('names the choice of competition and says one in the singular', () => {
+    const [player] = reportPlayers
+
+    expect(
+      text(
+        playerPlayingTimeKeyFigures(
+          {
+            known: 1,
+            played: 1,
+            players: [{ ...player!, assists: 1, redCards: 0, yellowCards: 1, yellowRedCards: 0 }],
+          },
+          'league',
+          league,
+        ),
+      ),
+    ).toEqual([
+      '1 speler in de verslagen, in de Eredivisie',
+      '1 doelpunt met een assist, in de Eredivisie',
+      '1 kaart: 1 geel, 0 rood, in de Eredivisie',
+      '1 van 1 wedstrijd met een verslag, in de Eredivisie',
+    ])
+  })
+
+  it('has no figures without a report that is klaar', () => {
+    expect(playerPlayingTimeKeyFigures({ known: 0, played: 12, players: [] }, 'all', league)).toEqual([])
   })
 })

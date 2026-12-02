@@ -1,7 +1,7 @@
 # @fansite/site
 
 De site van de sc Heerenveen Fansite.
-De site heeft deze pagina's, en een pagina per tegenstander: de homepage met het nieuwste artikel van de redactie, de nieuwste koppen, de wedstrijden en het forum, `/nieuws` met alle koppen en een filter per bron, `/wedstrijden` met het programma, de uitslagen en de stand, de zes themapagina's van Wedstrijden met de cijfers over de wedstrijden (zoals `/wedstrijden/resultaten`), `/spelers` met de selectie, `/spelers/cijfers` met de cijfers van de spelers, `/spelers/doelpunten` met de doelpunten van de spelers (de eerste van de drie themapagina's die Cijfers vervangen), `/tegenstanders` met de onderlinge resultaten (en een pagina per club), `/nieuws/podcasts` met de afleveringen van de podcasts, `/nieuws/zoeken` om te zoeken in onze koppen, `/spelers/zoeken` om een speler op zijn naam te zoeken, `/redactie` met alle artikelen van de redactie, tien per pagina, `/bronnen` met de bronnen uit het register, `/over-ons` over de site, `/privacy` met de privacyverklaring, `/contact` met het contactformulier, en `/updates` met wat er per versie veranderd is, met een RSS-feed.
+De site heeft deze pagina's, en een pagina per tegenstander: de homepage met het nieuwste artikel van de redactie, de nieuwste koppen, de wedstrijden en het forum, `/nieuws` met alle koppen en een filter per bron, `/wedstrijden` met het programma, de uitslagen en de stand, de zes themapagina's van Wedstrijden met de cijfers over de wedstrijden (zoals `/wedstrijden/resultaten`), `/spelers` met de selectie, `/spelers/cijfers` met de cijfers van de spelers, `/spelers/doelpunten` met de doelpunten van de spelers en `/spelers/speeltijd` met de minuten, assists, wissels en kaarten uit de verslagen (de eerste twee van de drie themapagina's die Cijfers vervangen), `/tegenstanders` met de onderlinge resultaten (en een pagina per club), `/nieuws/podcasts` met de afleveringen van de podcasts, `/nieuws/zoeken` om te zoeken in onze koppen, `/spelers/zoeken` om een speler op zijn naam te zoeken, `/redactie` met alle artikelen van de redactie, tien per pagina, `/bronnen` met de bronnen uit het register, `/over-ons` over de site, `/privacy` met de privacyverklaring, `/contact` met het contactformulier, en `/updates` met wat er per versie veranderd is, met een RSS-feed.
 De andere pagina's komen met de volgende issues.
 De keuzes over de site staan in [`docs/beslissingen/site.md`](../../docs/beslissingen/site.md).
 
@@ -779,6 +779,29 @@ Tot #1890 staat de pagina naast Cijfers, zonder link in de balk van Spelers.
 - **Een seizoen zonder gespeelde wedstrijd** heeft de kop, de keuzes en de zin van `NoMatchesYet`.
   De bezoekteller telt `/spelers/doelpunten/<seizoen>` als een bezoek aan `/spelers/doelpunten`.
 
+### Speeltijd van de spelers
+
+`/spelers/speeltijd` is de tweede themapagina van Spelers (#1885, #1888), voor wat alleen de seizoenen met wedstrijdverslagen hebben.
+Het is een themapagina op `ThemePage` zoals Doelpunten, met de adressen `/spelers/speeltijd` en `/spelers/speeltijd/<seizoen>`, en de route `app/spelers/speeltijd/kies` voor de kiezer (`playerPlayingTimePath` in `src/season-page.ts`).
+Er is geen `/spelers/speeltijd/alle`: dat adres is "niet gevonden", en de kiezer heeft geen "Alle seizoenen" (`ThemeChoices` met `allSeasons={false}`).
+Tot #1890 staat de pagina naast Cijfers, zonder link in de balk van Spelers.
+
+- **De pagina van een seizoen** is `PlayerPlayingTimePage` in `app/spelers/speeltijd/playing-time-page.tsx`.
+  De brede kolom heeft Alle spelers (`AllPlayersCard`) en Cijfers van de fans (`SeasonRankingCard`), de smalle kolom Minuten, Assists, Invallers die scoorden, Negentig minuten, Starters en Finishers (`RankingCard`).
+  De kaarten zijn die van Cijfers, met dezelfde ankers, en tellen de verslagen van de gekozen competitie (`getSeasonReportFigures`).
+- **Cijfers van de fans** telt alle wedstrijden, ook bij een gekozen competitie, en zegt dat onder de kop.
+  De kaart staat er bij een seizoen met cijfers en bij het lopende seizoen, dat zegt dat er nog geen zijn.
+  Een ander seizoen laat haar weg, en dat doet de kaart ook zolang de Uitblinker uit staat.
+- **De kerngetallen** komen uit `playerPlayingTimeKeyFigures` (`src/statistics-key-figures.ts`): de spelers in de verslagen (ook wie op de bank bleef), de doelpunten met een assist, de kaarten met de verdeling in de naam, en hoeveel van de gespeelde wedstrijden een verslag hebben dat klaar is.
+  Een geel-rode kaart telt in beide mee, zoals de kolommen Geel en Rood van Alle spelers.
+- **De regel eronder** zegt van welke seizoenen we opstellingen hebben, uit de gegevens (`lineupLine` in `src/all-time-players.ts`).
+  Seizoenen die op elkaar volgen zijn één periode, en een periode die tot het lopende seizoen loopt, begint met "vanaf".
+- **Een seizoen zonder verslag** heeft de kop, de keuzes en één zin met twee links: de doelpunten van dat seizoen en het laatste seizoen met opstellingen.
+  Een seizoen met een deel van de verslagen toont zijn kaarten, en elke kaart zegt van hoeveel wedstrijden we de cijfers niet kennen.
+  Een seizoen zonder gespeelde wedstrijd heeft de zin van `NoMatchesYet`, zonder link naar alle seizoenen.
+  Kunnen de verslagen niet worden gelezen, dan toont de pagina de foutpagina.
+- De bezoekteller telt `/spelers/speeltijd/<seizoen>` als een bezoek aan `/spelers/speeltijd`.
+
 ## De tegenstanders
 
 `/tegenstanders` is een subpagina van Wedstrijden, naast de themapagina's, met de pagina van elke club eronder op `/tegenstanders/<club>`; de oude adressen bestaan niet meer en hebben geen omleiding (zie _Tegenstanders hoort bij Wedstrijden_).
@@ -933,7 +956,7 @@ De lijst staat in `src/pages.ts`, dus in de sitemap en de bezoekteller; elke clu
 
 ## De keuze van de competitie
 
-In de werkbalk van Resultaten, Doelpunten, Rondom, Historie, `/spelers/cijfers`, `/spelers/doelpunten`, `/tegenstanders` en de pagina van een club en van een speler staat een schakelaar (`SwitchLinks`, via `CompetitionSwitch` en `CompetitionLinks` in `src/CompetitionSwitch.tsx`) met vijf links: Alles, Eredivisie, Play-offs, Beker en Europa.
+In de werkbalk van Resultaten, Doelpunten, Rondom, Historie, `/spelers/cijfers`, `/spelers/doelpunten`, `/spelers/speeltijd`, `/tegenstanders` en de pagina van een club en van een speler staat een schakelaar (`SwitchLinks`, via `CompetitionSwitch` en `CompetitionLinks` in `src/CompetitionSwitch.tsx`) met vijf links: Alles, Eredivisie, Play-offs, Beker en Europa.
 Alles is de standaard en heeft geen parameter; de andere zijn `?competitie=eredivisie`, `?competitie=play-offs`, `?competitie=beker` en `?competitie=europa`.
 Alles telt elke gespeelde wedstrijd.
 Play-offs telt de vier soorten play-offs voor Europees voetbal (#1282) en de nacompetitie van 1993 (#1804): wedstrijden tegen Nederlandse clubs, dus niet bij Eredivisie en niet bij Europa.
