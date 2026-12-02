@@ -765,9 +765,14 @@ Het is een themapagina zoals die van Wedstrijden (zie `ThemePage`), met de adres
 `doelpunten`, `speeltijd` en `historie` zijn gereserveerde adressen onder `/spelers` (`reservedPlayerSlugs`).
 Tot #1890 staat de pagina naast Cijfers, zonder link in de balk van Spelers.
 
-- **De pagina van een seizoen** is `PlayerGoalsPage` in `app/spelers/doelpunten/goals-page.tsx`: de brede kolom heeft Doelpuntenmakers (`TopScorersCard`, zonder het oude anker `#topscorers`) en de smalle Doelpunten per linie.
-- **Alle seizoenen** is `AllPlayerGoalsPage` in `app/spelers/doelpunten/all-goals-page.tsx`: de kaart Doelpuntenmakers is hier de lijst van alle seizoenen met de jaren bij de club (`AllTimeScorersCard` met `asScorers`, met hetzelfde anker `#doelpuntenmakers`), en de smalle kolom heeft Doelpunten per linie en Doelpunten per land.
+- **De pagina van een seizoen** is `PlayerGoalsPage` in `app/spelers/doelpunten/goals-page.tsx`: de brede kolom heeft Doelpuntenmakers (`TopScorersCard`, zonder het oude anker `#topscorers`) en Records (`PlayerRecordsCard`, zonder de meeste doelpunten in een seizoen).
+  De smalle kolom heeft Hattricks met de dubbelslagen (`SeasonHattricksCard`, uit `specialGoalsOf`), Strafschoppen (`PlayerPenaltiesCard`) en Doelpunten per linie.
+- **Alle seizoenen** is `AllPlayerGoalsPage` in `app/spelers/doelpunten/all-goals-page.tsx`: de kaart Doelpuntenmakers is hier de lijst van alle seizoenen met de jaren bij de club (`AllTimeScorersCard` met `asScorers`, met hetzelfde anker `#doelpuntenmakers`), met Records eronder (met het seizoen bij elke regel).
+  De smalle kolom heeft Hattricks (`HattricksCard`), Strafschoppen met de top 5, Doelpunten per linie en Doelpunten per land.
   Een kaart zonder doelpunt om te tonen staat er niet.
+- **De kaarten Records, Hattricks en Strafschoppen** nemen een lijst wedstrijden, dus een seizoen is dezelfde berekening op minder wedstrijden (`playerRecordsOf`, `hattricksOf` en `penaltiesOf` in `src/all-time-players.ts`).
+  De geboortedatums en de adressen van de pagina's van de wedstrijden komen uit `src/player-goal-data.ts`.
+  Kan de pagina ze niet lezen, dan toont ze de kaarten zonder, en logt ze de fout.
 - **De kerngetallen** komen uit `playerGoalsOf` (`src/player-goals.ts`) en `playerGoalsKeyFigures` (`src/statistics-key-figures.ts`): de doelpunten van de spelers, hoeveel spelers scoorden (geteld zoals `topScorersOf` telt), de benutte strafschoppen en de eigen doelpunten, met in de naam hoeveel er voor en tegen ons waren.
   Ze tellen de wedstrijden van de gekozen competitie waarvan we de doelpuntenmakers kennen.
   Kennen we ze van een deel van de gespeelde wedstrijden, dan zegt een regel eronder "Op basis van 7 van de 34 wedstrijden." (`basedOnSentence`).

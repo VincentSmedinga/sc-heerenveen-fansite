@@ -1903,10 +1903,10 @@ await withEmptyDatabase((database) =>
 
     // The theme page Doelpunten of Spelers (#1886), next to Cijfers until Cijfers ends (#1890).
     // The heading is the only h1, and the page has no bar "Op deze pagina". The made-up season
-    // has its cards Doelpuntenmakers, white in the wide column, and Doelpunten per linie, soft
-    // in the side column, both with an anchor; the old anchor `topscorers` is not on this new
-    // page. The four key figures count the goals of the players, and the route behind the
-    // season picker keeps the choice of competition.
+    // has its cards Doelpuntenmakers and Records, white in the wide column, and Hattricks,
+    // Strafschoppen and Doelpunten per linie, soft in the side column, all with an anchor; the
+    // old anchor `topscorers` is not on this new page. The four key figures count the goals of
+    // the players, and the route behind the season picker keeps the choice of competition.
     const keyFiguresOf = (html) =>
       [...(/<ul aria-label="Kerngetallen".*?<\/ul>/s.exec(html)?.[0] ?? '').matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(
         ([, item]) =>
@@ -1924,17 +1924,36 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(playerGoalsHtml, /Op deze pagina|class="hf-page-shortcuts-link"/)
     assert.deepEqual(
       [...playerGoalsHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
-      ['doelpuntenmakers', 'doelpunten-per-linie'],
+      ['doelpuntenmakers', 'records', 'hattricks', 'strafschoppen', 'doelpunten-per-linie'],
     )
     assert.doesNotMatch(playerGoalsHtml, /hf-heading-alias|doelpunten-per-land/)
     assert.match(
       playerGoalsHtml,
-      /style="grid-area:main" aria-label="De doelpuntenmakers van het seizoen"><section class="hf-card hf-card-shareable" aria-labelledby="doelpuntenmakers">/,
+      /style="grid-area:main" aria-label="De doelpuntenmakers en de records van het seizoen"><section class="hf-card hf-card-shareable" aria-labelledby="doelpuntenmakers">/,
     )
     assert.match(
       playerGoalsHtml,
-      /style="grid-area:side" aria-label="De doelpunten per linie"><section class="hf-card hf-card-soft" aria-labelledby="doelpunten-per-linie">/,
+      /style="grid-area:side" aria-label="De hattricks, de strafschoppen en de doelpunten per linie"><section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="hattricks">/,
     )
+    // Records is white, in the wide column, and a season has no record of the most goals in a
+    // season. Hattricks has the players with a hattrick and with two goals in one match (the
+    // made-up season has two doubles and no hattrick), and Strafschoppen has the sentence with
+    // the share and no list of players.
+    const playerGoalsCard = (html, id) =>
+      new RegExp(`<section[^>]*aria-labelledby="${id}">.*?</section>`, 's').exec(html)?.[0] ?? ''
+    const recordsCard = playerGoalsCard(playerGoalsHtml, 'records')
+    assert.match(recordsCard, /^<section class="hf-card hf-card-shareable"/)
+    assert.match(recordsCard, /Meeste doelpunten in één wedstrijd/)
+    assert.doesNotMatch(recordsCard, /Meeste doelpunten in één seizoen/)
+    assert.ok(playerGoalsHtml.indexOf('id="records"') < playerGoalsHtml.indexOf('style="grid-area:side"'))
+    const hattricksCard = playerGoalsCard(playerGoalsHtml, 'hattricks')
+    assert.match(hattricksCard, /<dt[^>]*>Hattricks<\/dt><dd[^>]*>.*?Nog geen/s)
+    assert.match(hattricksCard, /<dt[^>]*>Dubbelslagen<\/dt><dd[^>]*>.*?Demo.*?Proefman/s)
+    assert.match(
+      playerGoalsCard(playerGoalsHtml, 'strafschoppen').replaceAll(/<[^>]*>/g, ''),
+      /Strafschoppen1 van de \d+ doelpunten was een strafschop \(\d+%\)/,
+    )
+    assert.doesNotMatch(playerGoalsCard(playerGoalsHtml, 'strafschoppen'), /<table/)
     assert.match(playerGoalsHtml, /<form [^>]*action="\/spelers\/doelpunten\/kies"/)
     assert.match(playerGoalsHtml, /<option value="alle">Alle seizoenen<\/option>/)
     assert.match(
@@ -1959,7 +1978,8 @@ await withEmptyDatabase((database) =>
     assert.equal(pickedGoals.status, 303)
     assert.equal(pickedGoals.headers.get('location'), '/spelers/doelpunten/alle?competitie=eredivisie')
     // All seasons: the same page with the card of the list of all seasons, which has the years
-    // and the same anchor as the card of a season. Its key figures count from the first season.
+    // and the same anchor as the card of a season, and the cards Records and Strafschoppen. Its
+    // key figures count from the first season.
     const allGoalsPage = await fetch(`${origin}/spelers/doelpunten/alle`)
     const allGoalsHtml = await allGoalsPage.text()
     assert.equal(allGoalsPage.status, 200)
@@ -1968,9 +1988,15 @@ await withEmptyDatabase((database) =>
     assert.match(allGoalsHtml, /<option value="alle" selected="">Alle seizoenen<\/option>/)
     assert.deepEqual(
       [...allGoalsHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
-      ['doelpuntenmakers'],
+      ['doelpuntenmakers', 'records', 'strafschoppen'],
     )
     assert.doesNotMatch(allGoalsHtml, /topscorers-sinds-1990-91|Op deze pagina/)
+    // The made-up data has no hattrick, so that card is left out of all seasons. Records has
+    // the most goals in a season too, and every line names the season. Strafschoppen has the
+    // players with the most penalties under its sentence.
+    assert.match(playerGoalsCard(allGoalsHtml, 'records'), /Meeste doelpunten in één seizoen/)
+    assert.match(playerGoalsCard(allGoalsHtml, 'records'), /seizoen \d{4}\/\d{2}/)
+    assert.match(playerGoalsCard(allGoalsHtml, 'strafschoppen'), /<table/)
     assert.match(allGoalsHtml, /<th class="hf-top-scorers-years-column" scope="col">Jaren<\/th>/)
     assert.match(
       keyFiguresOf(allGoalsHtml)[0],

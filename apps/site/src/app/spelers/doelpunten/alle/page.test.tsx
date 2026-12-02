@@ -8,10 +8,13 @@ import {
   getEditedMatches,
   getMatchSeasons,
   getMatchSource,
+  getPersonBirthDates,
   getPersonSeasons,
   getPersonTraits,
+  getReportSeasons,
 } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
+import { getReportAddresses } from '#src/report-data'
 import { matchSeasons, sourcePages } from '#src/test-opponents'
 import { withoutIcons } from '#src/without-icons'
 
@@ -24,9 +27,12 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getEditedMatches: vi.fn(),
   getMatchSeasons: vi.fn(),
   getMatchSource: vi.fn(),
+  getPersonBirthDates: vi.fn(),
   getPersonSeasons: vi.fn(),
   getPersonTraits: vi.fn(),
+  getReportSeasons: vi.fn(),
 }))
+vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
 vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
 
 type Goal = AllTimeMatch['goals'][number]
@@ -83,6 +89,18 @@ const matches: AllTimeMatch[] = [
 const render = async (searchParams: Record<string, string | string[] | undefined> = {}) =>
   withoutIcons(renderToStaticMarkup(await AllSeasonsPlayerGoalsPage({ searchParams: Promise.resolve(searchParams) })))
 
+/** The text of a card, from its heading to the next card, without the markup. */
+const cardOf = (html: string, id: string) => {
+  const start = html.indexOf(`aria-labelledby="${id}"`)
+  const next = html.indexOf('aria-labelledby=', start + 1)
+
+  return html
+    .slice(start, next === -1 ? undefined : next)
+    .replaceAll(/<[^>]*>/g, ' ')
+    .replaceAll(/\s+/g, ' ')
+    .trim()
+}
+
 const keyFiguresOf = (html: string) =>
   [...html.matchAll(/<li class="hf-card hf-key-figure"[^>]*>(.*?)<\/li>/gs)].map(([, item]) =>
     item!
@@ -107,7 +125,10 @@ beforeEach(() => {
   vi.mocked(getEditedMatches).mockResolvedValue(false)
   vi.mocked(getMatchSeasons).mockResolvedValue(matchSeasons)
   vi.mocked(getMatchSource).mockResolvedValue('wikipedia')
+  vi.mocked(getPersonBirthDates).mockResolvedValue(new Map())
   vi.mocked(getPersonSeasons).mockResolvedValue(new Map())
+  vi.mocked(getReportSeasons).mockResolvedValue([])
+  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
   vi.mocked(getPersonTraits).mockResolvedValue(new Map())
   vi.mocked(getSourcePages).mockResolvedValue(sourcePages)
 })
@@ -131,10 +152,17 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(html).toMatch(/<form [^>]*action="\/spelers\/doelpunten\/kies"/)
   })
 
-  it('has one card, Doelpuntenmakers, with the anchor of the card of a season and the years, and no card without a goal to show', async () => {
+  it('has the cards Doelpuntenmakers and Records in the main column and Hattricks and Strafschoppen in the side column, and none without a goal to show', async () => {
     const html = await render()
 
-    expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual(['doelpuntenmakers'])
+    expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
+      'doelpuntenmakers',
+      'records',
+      'hattricks',
+      'strafschoppen',
+    ])
+    expect(html.indexOf('id="records"')).toBeLessThan(html.indexOf('style="grid-area:side"'))
+    expect(html.indexOf('id="hattricks"')).toBeGreaterThan(html.indexOf('style="grid-area:side"'))
     expect(html).not.toContain('topscorers-sinds-1990-91')
     expect(html).not.toContain('hf-heading-alias')
     expect(html).toContain('<th class="hf-top-scorers-years-column" scope="col">Jaren</th>')
@@ -142,6 +170,23 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(html).toContain('Toon de top 25')
     expect(html).not.toContain('doelpunten-per-linie')
     expect(html).not.toContain('Op deze pagina')
+  })
+
+  it('has under Records the most goals in a season and in a match, each with the season, and the fastest goal without the goals that have no minute', async () => {
+    vi.mocked(getAllTimeMatches).mockResolvedValue([
+      match('1998/99', [goal('Een', { minute: null }), goal('Een', { minute: null })]),
+      match('2003/04', [goal('Drie', { minute: 7 }), goal('Drie'), goal('Drie')], { matchDate: '2003-09-12' }),
+    ])
+
+    const card = cardOf(await render(), 'records')
+
+    expect(card).toContain('Meeste doelpunten in één seizoen 3 doelpunten Pier Drie , 2003/04')
+    expect(card).toContain(
+      'Meeste doelpunten in één wedstrijd 3 doelpunten Pier Drie , sc Heerenveen 3–0 FC Proef, 12 september 2003, seizoen 2003/04',
+    )
+    expect(card).toContain('Snelste doelpunt minuut 7 Pier Drie')
+    // Nobody has a date of birth.
+    expect(card).not.toContain('Jongste doelpuntenmaker')
   })
 
   it('has the cards Doelpunten per linie and Doelpunten per land in the side column when we know the line and the country', async () => {
@@ -155,11 +200,62 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
 
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'doelpuntenmakers',
+      'records',
+      'hattricks',
+      'strafschoppen',
       'doelpunten-per-linie',
       'doelpunten-per-land',
     ])
     expect(html.indexOf('id="doelpuntenmakers"')).toBeLessThan(html.indexOf('style="grid-area:side"'))
     expect(html.indexOf('id="doelpunten-per-linie"')).toBeGreaterThan(html.indexOf('style="grid-area:side"'))
+  })
+
+  it('has the card Hattricks of all seasons with the number, the players with the most and every hattrick', async () => {
+    const card = cardOf(await render(), 'hattricks')
+
+    expect(card).toContain('Hattricks 1 hattrick')
+    expect(card).toContain('De hattrick')
+    expect(card).toContain('Pier Drie 12 september 2003 · sc Heerenveen 4–0 FC Proef')
+    // Dubbelslagen are for a season only.
+    expect(card).not.toContain('Dubbelslagen')
+  })
+
+  it('has the card Strafschoppen with the sentence of the share and the players with the most penalties above the number of matches it counts', async () => {
+    const card = cardOf(await render(), 'strafschoppen')
+
+    expect(card).toContain('1 van de 82 doelpunten was een strafschop (1%)')
+    // The first five places stand above the sentence.
+    expect(card.indexOf('Pier Drie')).toBeLessThan(card.indexOf('1 van de 82 doelpunten'))
+    expect(card).toContain('Pier Drie')
+    expect(card).toContain('Van 1 van de 15 wedstrijden kennen we de doelpunten niet.')
+  })
+
+  it('follows the choice of competition in the three cards', async () => {
+    const cup = await render({ competitie: 'beker' })
+
+    // The one goal of the cup is not a penalty, and no player scored three.
+    expect(cardOf(cup, 'strafschoppen')).toContain('Ons enige doelpunt was geen strafschop')
+    expect(cup).not.toContain('id="hattricks"')
+    expect(cardOf(cup, 'records')).toContain('Meeste doelpunten in één wedstrijd 1 doelpunt')
+  })
+
+  it('has the youngest and the oldest scorer when the date of birth is known, and links the match of a record to its page', async () => {
+    vi.mocked(getAllTimeMatches).mockResolvedValue([
+      match('1998/99', [goal('Een'), goal('Twee')], { matchDate: '1998-09-12' }),
+    ])
+    vi.mocked(getPersonBirthDates).mockResolvedValue(new Map([[goal('Een').personId!, '1980-03-01']]))
+    vi.mocked(getReportSeasons).mockResolvedValue(['1998/99'])
+    vi.mocked(getReportAddresses).mockResolvedValue(
+      new Map([['Eredivisie|Speelronde 1', '/wedstrijden/1998-99/1998-09-12-fc-proef']]),
+    )
+
+    const html = await render()
+    const card = cardOf(html, 'records')
+
+    expect(card).toContain('Jongste doelpuntenmaker 18 jaar en 195 dagen Pier Een')
+    expect(card).toContain('Oudste doelpuntenmaker 18 jaar en 195 dagen Pier Een')
+    expect(html).toContain('href="/wedstrijden/1998-99/1998-09-12-fc-proef"')
+    expect(getReportAddresses).toHaveBeenCalledExactlyOnceWith('1998/99')
   })
 
   it('has the key figures count every match since the first season, and says from how many matches they come', async () => {
@@ -202,6 +298,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(keyFiguresOf(html)[0]).toBe('0 doelpunten van spelers, in alle competities sinds 2003/04')
     expect(html).toContain('We hebben nog geen doelpuntenmakers. Kijk straks nog eens.')
     expect(html).not.toContain('<h2')
+    expect(html).not.toContain('id="strafschoppen"')
   })
 
   it('is "niet gevonden" for a choice of competition that is not known, or given twice', async () => {

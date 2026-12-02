@@ -3,7 +3,8 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getMatchData, getMatchSeasons, getPersonTraits } from '#src/matches'
+import { getMatchData, getMatchSeasons, getPersonBirthDates, getPersonTraits, getReportSeasons } from '#src/matches'
+import { getReportAddresses } from '#src/report-data'
 import { getSeasonPlayerStats } from '#src/season-player-stats'
 import { matchData } from '#src/test-matches'
 import { withoutIcons } from '#src/without-icons'
@@ -15,8 +16,11 @@ vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
+  getPersonBirthDates: vi.fn(),
   getPersonTraits: vi.fn(),
+  getReportSeasons: vi.fn(),
 }))
+vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
 vi.mock('#src/season-player-stats', () => ({ getSeasonPlayerStats: vi.fn() }))
 
 // The afternoon of Friday 23 October 2026 in the Netherlands, in the season 2026/27.
@@ -50,6 +54,18 @@ const earlier = {
   season: '2025/26',
 }
 
+/** The text of a card, from its heading to the next card, without the markup. */
+const cardOf = (html: string, id: string) => {
+  const start = html.indexOf(`aria-labelledby="${id}"`)
+  const next = html.indexOf('aria-labelledby=', start + 1)
+
+  return html
+    .slice(start, next === -1 ? undefined : next)
+    .replaceAll(/<[^>]*>/g, ' ')
+    .replaceAll(/\s+/g, ' ')
+    .trim()
+}
+
 const page = (seizoen: string, searchParams: SearchParams = {}) =>
   SeasonPlayerGoalsPage({ params: Promise.resolve({ seizoen }), searchParams: Promise.resolve(searchParams) })
 
@@ -77,6 +93,9 @@ beforeEach(() => {
       [2, { country: 'NL', line: 'verdediger' }],
     ]),
   )
+  vi.mocked(getPersonBirthDates).mockResolvedValue(new Map())
+  vi.mocked(getReportSeasons).mockResolvedValue([])
+  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
   vi.mocked(getSeasonPlayerStats).mockResolvedValue([])
 })
 
@@ -87,17 +106,40 @@ afterEach(() => {
 })
 
 describe('the page /spelers/doelpunten/2025-26', () => {
-  it('asks for the data of the season, and has the cards of a season: Doelpuntenmakers and Doelpunten per linie', async () => {
+  it('asks for the data of the season, and has the cards of a season: Doelpuntenmakers, Records, Hattricks, Strafschoppen and Doelpunten per linie', async () => {
     const html = await render()
 
     expect(getMatchData).toHaveBeenCalledExactlyOnceWith('2025/26')
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'doelpuntenmakers',
+      'records',
+      'hattricks',
+      'strafschoppen',
       'doelpunten-per-linie',
     ])
     expect(html).toMatch(/<option value="2025-26" selected="">/)
     expect(html).toContain('Aanvallers')
     expect(html).toMatch(/hf-bar-list-value">2</)
+  })
+
+  it('says "Geen" for a season that is over without hattricks and doubles, and counts the hattrick of a player', async () => {
+    const hattrick = {
+      ...earlier,
+      matches: [{ ...earlier.matches[0]!, goals: [goal('Speler A', 1), goal('Speler A', 1), goal('Speler A', 1)] }],
+    }
+
+    expect(cardOf(await render(), 'hattricks')).toContain('Hattricks Geen Dubbelslagen Speler A')
+
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...earlier,
+      matches: [{ ...earlier.matches[0]!, goals: [goal('Speler A', 1), goal('Speler B', 2)] }],
+    })
+
+    expect(cardOf(await render(), 'hattricks')).toContain('Hattricks Geen Dubbelslagen Geen')
+
+    vi.mocked(getMatchData).mockResolvedValue(hattrick)
+
+    expect(cardOf(await render(), 'hattricks')).toContain('Hattricks Speler A Dubbelslagen Geen')
   })
 
   it('puts the season of a season that is over on the cards, and leaves out Doelpunten per land', async () => {

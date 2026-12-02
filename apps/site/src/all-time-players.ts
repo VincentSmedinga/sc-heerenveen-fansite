@@ -402,12 +402,14 @@ type SquadRowPlayer = NameParts & { href: string | undefined; id: string; years:
  * match, from a full date of birth, so a player known by a year or a month alone is not in the
  * youngest or the oldest. The fastest goal needs a minute from 1 to 90. Players who share a
  * record are all in it, once for each season or match. `birthDates` maps a person to the full
- * date of birth.
+ * date of birth. The matches of one season (`scope` is `season`) have no most goals in a
+ * season: the first place of Doelpuntenmakers says it already.
  */
 export function playerRecordsOf(
   matches: readonly AllTimeMatch[],
   choice: CompetitionChoice,
   birthDates: ReadonlyMap<number, string>,
+  scope: 'all' | 'season' = 'all',
 ): PlayerRecords {
   const records: PlayerRecords = {}
   const bestOf = (entries: { entry: RecordEntry; score: number }[], best: 'high' | 'low') => {
@@ -432,7 +434,7 @@ export function playerRecordsOf(
   const seasons = clubTopScorersOf(matches, choice)
   const topSeason = seasons.reduce((most, { goals }) => Math.max(most, goals), 0)
 
-  if (topSeason > 0) {
+  if (topSeason > 0 && scope === 'all') {
     const entries = seasons
       .filter(({ goals }) => goals === topSeason)
       .flatMap(({ players, season }) =>

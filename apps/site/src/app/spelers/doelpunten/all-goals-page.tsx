@@ -4,8 +4,8 @@ import { Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 
-import { allTimeScorersOf } from '#src/all-time-players'
-import { AllTimeScorersCard } from '#src/AllTimePlayersCards'
+import { allTimeScorersOf, hattricksOf, penaltiesOf, playerRecordsOf } from '#src/all-time-players'
+import { AllTimeScorersCard, HattricksCard, PlayerRecordsCard } from '#src/AllTimePlayersCards'
 import { parseCompetition } from '#src/competition'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
@@ -23,7 +23,9 @@ import {
 import { pageMetadata } from '#src/metadata'
 import { getSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
+import { readBirthDates, readReportHrefs } from '#src/player-goal-data'
 import { basedOnSentence, playerGoalsOf } from '#src/player-goals'
+import { PlayerPenaltiesCard } from '#src/PlayerGoalsCards'
 import { playerGoalsPath, type SearchParams } from '#src/season-page'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { playerGoalsKeyFigures } from '#src/statistics-key-figures'
@@ -73,9 +75,9 @@ export async function allPlayerGoalsMetadata(): Promise<Metadata> {
  * Doelpunten of the players over all seasons since 1990/91, `/spelers/doelpunten/alle`: the
  * theme page of a season (see PlayerGoalsPage) with every card counting every match. The card
  * Doelpuntenmakers is the list of all seasons, with the years each player was with the club;
- * the side column has Doelpunten per linie and, only here, Doelpunten per land. A card without
- * a goal to show is left out. A value of `?competitie=` that is not known, or given twice, is
- * the page "niet gevonden".
+ * Records stands under it. The side column has Hattricks, Strafschoppen, Doelpunten per linie
+ * and, only here, Doelpunten per land. A card without a goal to show is left out. A value of
+ * `?competitie=` that is not known, or given twice, is the page "niet gevonden".
  */
 export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { competitie } = await searchParams
@@ -109,9 +111,34 @@ export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promi
   const goals = playerGoalsOf(matches, competition)
   const basedOn = basedOnSentence(goals)
   const scorers = allTimeScorersOf(matches, competition, personSeasons)
+  const records = playerRecordsOf(matches, competition, await readBirthDates(allPlayerGoalsPath))
+  const hattricks = hattricksOf(matches, competition)
+  const penalties = penaltiesOf(matches, competition)
+  const reportHrefs = await readReportHrefs(allPlayerGoalsPath, records, hattricks.list)
+  const coverage = { known: goals.known, played: goals.played }
   const goalsPerLine = goalsByLineOf(matches, competition, traits)
   const goalsPerCountry = goalsByCountryOf(matches, competition, traits)
   const side = [
+    hattricks.total > 0 && (
+      <HattricksCard
+        competition={competition}
+        coverage={coverage}
+        hattricks={hattricks}
+        key="hattricks"
+        matches={matches}
+        reportHrefs={reportHrefs}
+      />
+    ),
+    goals.goals > 0 && (
+      <PlayerPenaltiesCard
+        competition={competition}
+        competitions={competitions}
+        goals={goals}
+        key="strafschoppen"
+        matches={matches}
+        top={penalties.top}
+      />
+    ),
     goalsPerLine.groups.length > 0 && (
       <GoalsPerLineCard
         competition={competition}
@@ -137,15 +164,32 @@ export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promi
       figures={playerGoalsKeyFigures(goals, competition, competitions, scorers.since ?? '1990/91')}
       line={basedOn === undefined ? undefined : <Text appearance="meta">{basedOn}</Text>}
       main={{
-        cards:
-          scorers.total > 0 ? (
-            <AllTimeScorersCard asScorers competition={competition} matches={matches} scorers={scorers} />
-          ) : (
-            <Text>We hebben nog geen doelpuntenmakers. Kijk straks nog eens.</Text>
-          ),
-        label: 'De doelpuntenmakers van alle seizoenen',
+        cards: (
+          <>
+            {scorers.total > 0 ? (
+              <AllTimeScorersCard asScorers competition={competition} matches={matches} scorers={scorers} />
+            ) : (
+              <Text>We hebben nog geen doelpuntenmakers. Kijk straks nog eens.</Text>
+            )}
+            {Object.keys(records).length > 0 && (
+              <PlayerRecordsCard
+                coverage={coverage}
+                matches={matches}
+                records={records}
+                reportHrefs={reportHrefs}
+                surface="default"
+                withSeason
+              />
+            )}
+          </>
+        ),
+        label: 'De doelpuntenmakers en de records van alle seizoenen',
       }}
-      side={side.length === 0 ? undefined : { cards: side, label: 'De doelpunten per linie en per land' }}
+      side={
+        side.length === 0
+          ? undefined
+          : { cards: side, label: 'De hattricks, de strafschoppen en de doelpunten per linie en per land' }
+      }
       theme="Doelpunten"
     />
   )

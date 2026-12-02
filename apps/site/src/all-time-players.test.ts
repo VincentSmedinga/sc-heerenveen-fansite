@@ -361,6 +361,18 @@ describe('playerRecordsOf', () => {
     expect(playerRecordsOf([inSeason('2001/02', [], { goalsFor: 2 })], 'all', born)).toEqual({})
   })
 
+  it('has no most goals in a season for the matches of one season, and keeps the other records', () => {
+    const matches = [inSeason('2001/02', [person(1, 'Aap', { minute: 4 }), person(1, 'Aap')])]
+
+    expect(playerRecordsOf(matches, 'all', born).mostInSeason?.value).toBe(2)
+
+    const records = playerRecordsOf(matches, 'all', born, 'season')
+
+    expect(records.mostInSeason).toBeUndefined()
+    expect(records.mostInMatch?.value).toBe(2)
+    expect(records.fastest?.value).toBe(4)
+  })
+
   it('takes the most in a season from the same count as Clubtopscorer per seizoen, and shares it', () => {
     const records = playerRecordsOf(
       [
