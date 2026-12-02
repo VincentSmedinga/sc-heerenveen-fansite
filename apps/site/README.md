@@ -737,7 +737,7 @@ De kaart Records (`#records`, `PlayerRecordsCard`, met `playerRecordsOf` in `src
 Delen spelers een record, dan staan ze allemaal op de regel, en de wedstrijd is een link als ze een pagina heeft.
 De kaarten Hattricks (`#hattricks`: de eerste vijf plaatsen, met alle hattricks in een `Disclosure`, de wedstrijd als link als ze een pagina heeft), Strafschoppen benut (`#strafschoppen`: de eerste vijf plaatsen en het totaal) en Meeste seizoenen in de selectie (`#meeste-seizoenen-in-de-selectie`, `SquadSeasonsCard`: de eerste vijf plaatsen met de jaren bij de club en het aantal seizoenen, uit `getPersonSeasons` en `getSquadPeople`; ze volgt de keuze van competitie niet), dan de kaarten Doelpunten per linie (`#doelpunten-per-linie`) en Doelpunten per land (`#doelpunten-per-land`, de vijf landen met de meeste doelpunten; `GoalGroupsCards`, geteld door `goalsByLineOf` en `goalsByCountryOf` met `getPersonTraits`; ze volgen de keuze van competitie en laten een doelpunt zonder persoon, linie of land buiten de staven, met een zin die zegt van hoeveel doelpunten we de linie of het land niet kennen), en de bronvermelding.
 Een kaart zonder inhoud in de gekozen competitie ontbreekt.
-De kaarten Alle spelers, Assists, Minuten, Invallers die scoorden, Negentig minuten, Starters en Finishers staan hier niet: we hebben de opstellingen van alle seizoenen niet.
+De kaarten Alle spelers, Assists, Minuten, Invallers die scoorden, Kaarten, Negentig minuten, Starters en Finishers staan hier niet: we hebben de opstellingen van alle seizoenen niet.
 De kaarten Alle spelers, Assists, Minuten, Invallers die scoorden, Negentig minuten, Starters en Finishers (`AllPlayersCard` en `RankingCard` in `src/ReportFiguresCards.tsx`, #832, #1224 en #1881) staan er alleen bij een seizoen met minstens één verslag dat `klaar` is: Alle spelers in de hoofdkolom onder Doelpuntenmakers, de andere zes in die volgorde in de zijkolom.
 Negentig minuten telt de wedstrijden waarin een speler in de basis stond, niet werd gewisseld en geen rode of geel-rode kaart kreeg (`wholeMatches` van `readPlayerReportStats`); Starters en Finishers tellen de kolommen gewisseld en ingevallen van Alle spelers.
 De tabel Alle spelers heeft de kolommen minuten, basis, gewisseld, ingevallen, doelpunten, assists, geel en rood, in die volgorde.
@@ -783,8 +783,9 @@ Er is geen `/spelers/speeltijd/alle`: dat adres is "niet gevonden", en de kiezer
 De link staat in de balk van Spelers (zie _De balk van Spelers_).
 
 - **De pagina van een seizoen** is `PlayerPlayingTimePage` in `app/spelers/speeltijd/playing-time-page.tsx`.
-  De brede kolom heeft Alle spelers (`AllPlayersCard`) en Cijfers van de fans (`SeasonRankingCard`), de smalle kolom Minuten, Assists, Invallers die scoorden, Negentig minuten, Starters en Finishers (`RankingCard`).
+  De brede kolom heeft Alle spelers (`AllPlayersCard`) en Cijfers van de fans (`SeasonRankingCard`), de smalle kolom Minuten, Assists, Invallers die scoorden, Kaarten, Negentig minuten, Starters en Finishers (`RankingCard`).
   De kaarten hebben de ankers die ze op de pagina Cijfers hadden, en tellen de verslagen van de gekozen competitie (`getSeasonReportFigures`).
+  Kaarten (`#kaarten`, #1893) staat op het totaal van geel en rood, met een geel-rode kaart als een van elk, en heeft de kolommen Geel en Rood (`secondFigure` van `TopScorersTable`).
 - **Cijfers van de fans** telt alle wedstrijden, ook bij een gekozen competitie, en zegt dat in de regel over de gegevens onderaan de kaart, niet onder de kop.
   De kaart staat er bij een seizoen met cijfers en bij het lopende seizoen, dat zegt dat er nog geen zijn.
   Een ander seizoen laat haar weg, en dat doet de kaart ook zolang de Uitblinker uit staat.

@@ -18,6 +18,10 @@ const meta = preview.meta({
       description:
         'De doelpunten die een hele balk vullen. Een tabel met alleen een later deel van de lijst geeft hier de doelpunten van de topscorer van de hele lijst.',
     },
+    secondFigure: {
+      description:
+        'Een tweede kolom met cijfers na de eerste, uit `tableColumns`, zoals rood naast geel. Elke rij geeft dan haar `second`. De volgorde telt beide samen, dus de tabel heeft geen balk en geen vette kolom.',
+    },
     showGoalsPerMatch: {
       description: 'Voegt de kolom doelpunten per wedstrijd toe. Elke speler krijgt dan een eigen rij.',
     },
@@ -32,6 +36,7 @@ const meta = preview.meta({
         component: [
           'De doelpuntenmakers van sc Heerenveen in het seizoen, als echte `table`: iedereen die scoorde, van veel naar weinig doelpunten, met de plaats, de speler en een balk bij de doelpunten.',
           'Spelers met evenveel doelpunten hebben dezelfde plaats; een korte lijst voegt ze samen in één rij, een lange lijst houdt een rij per speler. Met `figure` telt de lijst iets anders, zoals de assists of de minuten.',
+          'Met `secondFigure` krijgt de tabel een tweede kolom met cijfers, zoals de gele en de rode kaarten. De plaats volgt dan beide samen, dus er is geen balk en geen vette kolom.',
           'De balk is versiering die een schermlezer overslaat, en op een te smalle plek verdwijnt hij. Zonder doelpunten geeft de pagina geen tabel maar een zin in de kaart.',
           'Hij is gebouwd uit `PlaceCell`, `PlayerName` en `Bar`, met de kolommen uit `tableColumns`, in een `Card` onder een kop van niveau 2.',
         ].join('\n'),
@@ -166,6 +171,24 @@ const minutesRows: TopScorersTableRow[] = [
   { goals: 90, players: [{ givenName: 'Pieter', id: 5, surname: 'Voorbeeld' }], position: 5 },
 ]
 
+// The cards of the same players: the yellow and the red, and the places by both together. Two
+// players share the second place with another split, so each has a row; two with the same
+// split share one.
+const cardRows: TopScorersTableRow[] = [
+  { goals: 4, players: [{ givenName: 'Wouter', id: 1, surname: 'Proefman' }], position: 1, second: 1 },
+  { goals: 3, players: [{ givenName: 'Gerrit', id: 2, surname: 'Nepper' }], position: 2, second: 0 },
+  { goals: 2, players: [{ givenName: 'Joris', id: 3, surname: 'Testvoort' }], position: 2, second: 1 },
+  {
+    goals: 2,
+    players: [
+      { givenName: 'Rick', id: 4, surname: 'Demo' },
+      { givenName: 'Pieter', id: 5, surname: 'Voorbeeld' },
+    ],
+    position: 4,
+    second: 0,
+  },
+]
+
 const render =
   (
     maxInlineSize: string,
@@ -202,6 +225,31 @@ export const Default = meta.story({
 export const Minutes = meta.story({
   name: 'Een lijst van de minuten, met het pictogram van de minuten',
   render: render('32rem', minutesRows, false, tableColumns.minutes),
+})
+
+export const Cards = meta.story({
+  name: 'Twee cijferkolommen: de gele en de rode kaarten',
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole('columnheader', { name: 'geel' })).toBeVisible()
+    await expect(canvas.getByRole('columnheader', { name: 'rood' })).toBeVisible()
+    // The places follow both columns together, so no bar says that one of them is the order.
+    await expect(canvasElement.querySelector('.hf-bar')).toBeNull()
+  },
+  render: () => (
+    <div style={{ maxInlineSize: '32rem' }}>
+      <Card aria-labelledby="kaarten-kop">
+        <Heading id="kaarten-kop" level={2}>
+          Kaarten
+        </Heading>
+        <TopScorersTable
+          caption="De top 5 van de spelers met de meeste kaarten van sc Heerenveen in het seizoen 2026/27"
+          figure={tableColumns.yellow}
+          rows={cardRows}
+          secondFigure={tableColumns.red}
+        />
+      </Card>
+    </div>
+  ),
 })
 
 export const Long = meta.story({

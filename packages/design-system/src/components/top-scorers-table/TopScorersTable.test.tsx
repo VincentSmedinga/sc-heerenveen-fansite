@@ -420,6 +420,55 @@ describe('TopScorersTable', () => {
     expect(container.querySelector('span[title="Minuten"]')).toBeTruthy()
   })
 
+  it('adds a second column of figures with its own icon and word, without a bar or a bold column', () => {
+    const { container } = render(
+      <TopScorersTable
+        {...props}
+        figure={tableColumns.yellow}
+        rows={[
+          { goals: 2, players: [{ givenName: 'Wouter', id: 1, surname: 'Proefman' }], position: 1, second: 1 },
+          { goals: 3, players: [{ givenName: 'Gerrit', id: 2, surname: 'Nepper' }], position: 1, second: 0 },
+          { goals: 0, players: [{ id: 3, surname: 'Testvoort' }], position: 3, second: 1 },
+        ]}
+        secondFigure={tableColumns.red}
+      />,
+    )
+
+    expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toEqual([
+      '#plaats',
+      'Speler',
+      'geel',
+      'rood',
+    ])
+    expect(screen.getByRole('columnheader', { name: 'geel' })).toBeTruthy()
+    expect(screen.getByRole('columnheader', { name: 'rood' })).toBeTruthy()
+    expect(
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) =>
+          within(row)
+            .getAllByRole('cell')
+            .map((cell) => cell.textContent),
+        ),
+    ).toEqual([
+      ['1', '2', '1'],
+      ['⋮gedeeld 1', '3', '0'],
+      ['3', '0', '1'],
+    ])
+    expect(legendOf(container)).toEqual(['geel', 'rood'])
+    expect(barLengths(container)).toEqual([])
+    expect(container.querySelector('.hf-key')).toBeNull()
+  })
+
+  it('has one column of figures, bold and with bars, without a second figure', () => {
+    const { container } = render(<TopScorersTable {...props} />)
+
+    expect(container.querySelectorAll('tbody tr')[0]!.querySelectorAll('td')).toHaveLength(2)
+    expect(container.querySelectorAll('.hf-key')).toHaveLength(rows.length)
+    expect(barLengths(container)).toHaveLength(rows.length)
+  })
+
   it('makes the name of a player with a page a link, and leaves the others as text', () => {
     render(
       <TopScorersTable
