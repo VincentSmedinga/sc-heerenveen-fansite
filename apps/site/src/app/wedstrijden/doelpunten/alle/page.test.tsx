@@ -146,6 +146,7 @@ describe('the page /wedstrijden/doelpunten/alle', () => {
 
     expect(html).toContain('We hebben nog geen uitslagen.')
     expect(html).not.toContain('<h2')
+    expect(html).not.toContain('doelpunten-in-een-wedstrijd')
     expect(html).not.toContain('Kerngetallen')
   })
 

@@ -74,6 +74,7 @@ describe('the page /wedstrijden/doelpunten', () => {
     expect(html).toContain('aria-label="Seizoen kiezen"')
     expect(html).toContain('Van 2026/27 is nog geen wedstrijd gespeeld.')
     expect(html).not.toContain('<h2')
+    expect(html).not.toContain('doelpunten-in-een-wedstrijd')
     expect(html).not.toContain('Kerngetallen')
     expect(html).toContain('href="/wedstrijden/doelpunten/2025-26?competitie=beker"')
     expect(html).toContain('href="/wedstrijden/doelpunten/alle?competitie=beker"')
