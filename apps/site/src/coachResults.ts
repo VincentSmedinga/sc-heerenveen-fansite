@@ -159,3 +159,7 @@ export function periodOf(coach: PublicStaff) {
 
   return `${monthOf(coach.startDate, coach.startPrecision)} – ${end}`
 }
+
+/** The line under a name: the period, with "interim" in front where the coach stood in. */
+export const periodLineOf = ({ interim, period }: Pick<CoachResult, 'interim' | 'period'>) =>
+  interim ? `interim \u00b7 ${period}` : period

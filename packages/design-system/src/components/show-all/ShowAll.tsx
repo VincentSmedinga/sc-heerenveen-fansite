@@ -8,8 +8,8 @@ import { classNames } from '../classNames'
 
 export type ShowAllProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /**
-   * One table (`DataTable` or `TopScorersTable`) or one `PredictionList` with every row of the
-   * list, and the legend that goes with it.
+   * One table (`DataTable` or `TopScorersTable`), one `PredictionList` or one `PlayerList` with
+   * every row of the list, and the legend that goes with it.
    */
   children: ReactNode
   /** The text of the button while the list is open. */
@@ -19,6 +19,12 @@ export type ShowAllProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
    * `Toon alle 24 spelers`.
    */
   moreLabel: string
+  /**
+   * Leave the button and the hiding of the rows to a block narrower than 32rem, such as a
+   * phone. A list that has room for columns on a wider block shows every row there, and has no
+   * button.
+   */
+  narrow?: boolean
   /** How many rows show while the list is closed. */
   shown: number
   /** How many rows the list has. With `shown` rows or fewer there is no button. */
@@ -42,6 +48,7 @@ export const ShowAll = ({
   className,
   lessLabel = 'Toon minder',
   moreLabel,
+  narrow = false,
   shown,
   total,
   ...props
@@ -49,8 +56,9 @@ export const ShowAll = ({
   const [open, setOpen] = useState(false)
   const id = useId()
   const more = total > shown
-  // The rows of a table or of a PredictionList in this block, and of no other.
-  const rows = `[data-show-all="${id}"] :is(tbody > tr, .hf-prediction-list > li):nth-child(n + ${shown + 1})`
+  // The rows of a table, a PredictionList or a PlayerList in this block, and of no other.
+  const rows = `[data-show-all="${id}"] :is(tbody > tr, .hf-prediction-list > li, .hf-player-list > li):nth-child(n + ${shown + 1})`
+  const hide = `${rows} { display: none; }`
 
   const toggle = ({ currentTarget }: MouseEvent<HTMLButtonElement>) => {
     // The rows must be gone before we can see where the button is.
@@ -62,8 +70,14 @@ export const ShowAll = ({
   }
 
   return (
-    <div {...props} className={classNames('hf-show-all', 'hf-flow', className)} data-show-all={id}>
-      {more && !open && <style>{`@media (scripting: enabled) { ${rows} { display: none; } }`}</style>}
+    <div
+      {...props}
+      className={classNames('hf-show-all', 'hf-flow', narrow && 'hf-show-all-narrow', className)}
+      data-show-all={id}
+    >
+      {more && !open && (
+        <style>{`@media (scripting: enabled) { ${narrow ? `@container hf-show-all (inline-size < 32rem) { ${hide} }` : hide} }`}</style>
+      )}
       {children}
       {more && (
         <Button

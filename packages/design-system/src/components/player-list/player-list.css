@@ -33,4 +33,11 @@
       columns: 2;
     }
   }
+
+  /* A list of three columns has them from 48rem: three names of about 13rem and two gaps. */
+  @container hf-player-list (inline-size >= 48rem) {
+    .hf-player-list-three {
+      columns: 3;
+    }
+  }
 }

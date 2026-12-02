@@ -30,13 +30,14 @@ export const historyMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(
 /**
  * Historie, `/wedstrijden/historie`: every season since 1990/91 side by side. It is a theme
  * page (see ThemePage) of all seasons, with the switch between the competitions as its one
- * choice and no season picker. The chart of our place, the card Seizoen voor seizoen, is
- * across the page; under it are two columns as wide as each other, with the table De seizoenen
- * on the left and on the right Resultaten per hoofdtrainer with under it Mijlpalen (#1824) and
- * the card with the link "Records". Everything follows the choice, except our place, which is
- * that in the league of the season, and Mijlpalen, which counts the Eredivisie alone. A value
- * of `?competitie=` that is not known, or given twice, is the page "niet gevonden". Without a
- * played match there is a sentence in place of the figures and the cards.
+ * choice and no season picker. The chart of our place, the card Seizoen voor seizoen, is across
+ * the page, sliced by the periods of the head coaches (#1825); under it are two columns as wide
+ * as each other, with the table De seizoenen on the left and on the right Resultaten per
+ * hoofdtrainer with under it Mijlpalen (#1824) and the card with the link "Records". Everything
+ * follows the choice, except our place, which is that in the league of the season, and
+ * Mijlpalen, which counts the Eredivisie alone. A value of `?competitie=` that is not known, or
+ * given twice, is the page "niet gevonden". Without a played match there is a sentence in place
+ * of the figures and the cards.
  */
 export async function HistoryPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { competitie } = await searchParams
@@ -64,8 +65,9 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
 
   const tallies = seasonTalliesOf(matches, competition)
   const competitions = matches.map((match) => match.competition)
-  const [places, coachResults, milestones] = await Promise.all([
+  const [places, coaches, coachResults, milestones] = await Promise.all([
     readFinalPlaces(),
+    readCoaches(),
     readCoachResults(competition),
     readMilestones(matches),
   ])
@@ -82,7 +84,7 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
         seasons.at(-1) ?? '1990/91',
         competitions,
       )}
-      full={<PlaceBySeasonCard places={places} />}
+      full={<PlaceBySeasonCard coaches={coaches} now={new Date()} places={places} />}
       main={{
         cards: (
           <SeasonsCard
@@ -110,6 +112,22 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
       theme="Historie"
     />
   )
+}
+
+/**
+ * The head coaches with their periods, for the slices of the chart in the card Seizoen voor
+ * seizoen. They come from the table with the staff, so a coach without a match in our data is
+ * here too. When they can't be read the chart is the line alone and the error is logged: the
+ * rest of the page doesn't need them.
+ */
+async function readCoaches() {
+  try {
+    return (await getCoachResultData()).coaches
+  } catch (error) {
+    console.error(`Could not read the head coaches for the chart of ${historyPath}: ${reasonOf(error)}`)
+
+    return []
+  }
 }
 
 /**

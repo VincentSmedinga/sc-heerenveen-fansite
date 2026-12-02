@@ -23,6 +23,12 @@ export type PlayerListItem = {
 
 export type PlayerListProps = Omit<ComponentPropsWithoutRef<'ul'>, 'children'> & {
   /**
+   * How many columns a wide block has. `3` is for a short list that is read across a whole
+   * card, such as the head coaches. A block of less than 32rem has one column either way, and
+   * one of less than 48rem has two. Defaults to `2`.
+   */
+  columns?: 2 | 3 | undefined
+  /**
    * How a name reads. `surname-first` is `Aken, Joost van`, for a list put in order by family
    * name. `given-first` is `Joost van Aken` (`PlayerName`), for a list of results. Defaults to
    * `surname-first`.
@@ -39,9 +45,13 @@ export type PlayerListProps = Omit<ComponentPropsWithoutRef<'ul'>, 'children'> &
  * narrow column the rows stand in one column; in a wide one in two, read from top to bottom.
  * player-list.css gives the look.
  */
-export const PlayerList = ({ className, order = 'surname-first', players, ...props }: PlayerListProps) => (
+export const PlayerList = ({ className, columns = 2, order = 'surname-first', players, ...props }: PlayerListProps) => (
   <div className="hf-player-list-container">
-    <ul {...props} className={classNames('hf-player-list', className)} role="list">
+    <ul
+      {...props}
+      className={classNames('hf-player-list', columns === 3 && 'hf-player-list-three', className)}
+      role="list"
+    >
       {players.map(({ facts, href, key, rest, surname }) => {
         const name =
           order === 'given-first' ? (
