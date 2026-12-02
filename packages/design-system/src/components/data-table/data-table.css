@@ -29,12 +29,14 @@
    * space beside its text, so such a word does not make the page scroll sideways. A name is a
    * row header with a link or with the name of a player or a country, every row header of a
    * table with the place of a bar (bar.css), such as the standings and the figures of the
-   * players, and the whole first column of a table in DataTable.More. Other row headers, such
+   * players, the first column of a table whose headers are the key of a chart (a column with a
+   * `marker`, `hf-data-table-keyed`), and the whole first column of a table in DataTable.More. Other row headers, such
    * as a label in a table without "Toon meer", break as in the rule above. The exceptions are
    * in the next rule and with the columns behind a button.
    */
   .hf-bar-table tbody th[scope='row'],
   .hf-data-table tbody th:has(a, .hf-player-name, .hf-country-name),
+  .hf-data-table-keyed :is(tbody th, thead th:first-child),
   .hf-data-table-more :is(.hf-data-table, .hf-bar-table) :is(tbody th, thead th:first-child) {
     hyphens: manual;
     max-inline-size: calc(100cqi - 2 * var(--hf-space-s));

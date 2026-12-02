@@ -197,6 +197,13 @@ describe('DataTable', () => {
     expect(header.firstElementChild?.getAttribute('data-testid')).toBe('swatch')
     expect(header.textContent).toBe('Gemaakt')
     expect(screen.getByRole('columnheader', { name: 'Gekregen' }).querySelector('[data-testid]')).toBeNull()
+    expect(screen.getByRole('table').className).toContain('hf-data-table-keyed')
+  })
+
+  it('has no marker class on a table without a marker in a header', () => {
+    render(<DataTable {...props} />)
+
+    expect(screen.getByRole('table').className).not.toContain('hf-data-table-keyed')
   })
 
   it('shows the text of a column and gives a screen reader its name, with no abbreviation', () => {

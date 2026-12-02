@@ -33,6 +33,8 @@ describe('data-table.css', () => {
     ".hf-bar-table tbody th[scope='row'],",
     // A row header with a link or the name of a player or a country, in any other table.
     '.hf-data-table tbody th:has(a, .hf-player-name, .hf-country-name),',
+    // The first column of a table whose headers are the key of a chart.
+    '.hf-data-table-keyed :is(tbody th, thead th:first-child),',
     // The whole first column of a table in "Toon meer".
     '.hf-data-table-more :is(.hf-data-table, .hf-bar-table) :is(tbody th, thead th:first-child) {',
   ])('breaks a name only between words, and never wider than its block: %s', (selector) => {

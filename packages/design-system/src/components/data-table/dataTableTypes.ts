@@ -53,6 +53,8 @@ export type DataTableColumn = {
    * A decoration before the text of the header, such as the `BarChart.Swatch` that is the key
    * of the bars of the column. It must be hidden from a screen reader (`aria-hidden`), so the
    * `name` says what it means. It stands in front of the icon, the abbreviation or the words.
+   * A table with a marker keeps its first column whole, so where it does not fit it scrolls in
+   * its own block, and the key does not break into letters.
    */
   marker?: ReactNode
   /**
