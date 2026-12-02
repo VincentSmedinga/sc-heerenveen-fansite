@@ -322,6 +322,10 @@ describe('visitOf', () => {
     expect(visitOf(request('/spelers/doelpunten/alle'))).toMatchObject({ path: '/spelers/doelpunten/alle' })
   })
 
+  it('counts Historie of Spelers as a visit to its own address, as it has no season', () => {
+    expect(visitOf(request('/spelers/historie'))).toMatchObject({ path: '/spelers/historie' })
+  })
+
   it('counts the page of a season of Speeltijd of Spelers as a visit to /spelers/speeltijd', () => {
     expect(visitOf(request('/spelers/speeltijd'))).toMatchObject({ path: '/spelers/speeltijd' })
     expect(visitOf(request('/spelers/speeltijd/2005-06'))).toMatchObject({ path: '/spelers/speeltijd' })

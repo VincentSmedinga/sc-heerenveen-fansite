@@ -10,6 +10,7 @@ import {
   lineupLine,
   lineupSentence,
   penaltiesOf,
+  playerHistoryOf,
   playerRecordsOf,
   squadSeasonsOf,
   yearsAtClub,
@@ -533,5 +534,50 @@ describe('squadSeasonsOf', () => {
   it('leaves out a person without a name, and gives nothing when nobody was in a squad', () => {
     expect(squadSeasonsOf(new Map([[9, ['2000/01']]]), people)).toEqual([])
     expect(squadSeasonsOf(new Map(), people)).toEqual([])
+  })
+})
+
+describe('playerHistoryOf', () => {
+  it('counts the people with a row in a squad, the seasons with a squad and the countries they come from', () => {
+    const history = playerHistoryOf(
+      new Map([
+        [1, ['1990/91', '1991/92']],
+        [2, ['1991/92']],
+        [3, ['2000/01']],
+      ]),
+      new Map([
+        [1, { country: 'NL' }],
+        [2, { country: 'NL' }],
+        [3, { country: 'DK' }],
+        // Somebody with a country who was never in a squad is not counted.
+        [9, { country: 'BR' }],
+      ]),
+    )
+
+    expect(history).toEqual({ countries: 2, longest: 2, players: 3, seasons: 3, since: '1990/91' })
+  })
+
+  it('counts the seasons of the longest stay, not a stretch, and a season once', () => {
+    expect(
+      playerHistoryOf(
+        new Map([
+          [1, ['1993/94', '1994/95', '1994/95', '2003/04', '2004/05']],
+          [2, ['2000/01', '2001/02']],
+        ]),
+        new Map(),
+      ).longest,
+    ).toBe(4)
+  })
+
+  it('leaves out an unknown country, and has nothing to count without a squad', () => {
+    expect(playerHistoryOf(new Map([[1, ['2000/01']]]), new Map([[1, { country: null }]])).countries).toBe(0)
+    expect(playerHistoryOf(new Map([[1, ['2000/01']]]), new Map([[1, { country: '' }]])).countries).toBe(0)
+    expect(playerHistoryOf(new Map(), new Map())).toEqual({
+      countries: 0,
+      longest: 0,
+      players: 0,
+      seasons: 0,
+      since: undefined,
+    })
   })
 })

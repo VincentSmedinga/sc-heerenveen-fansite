@@ -93,6 +93,11 @@ export const pages = [
   },
   {
     description:
+      'De clubtopscorer van elk seizoen sinds 1990/91 en de spelers met de meeste seizoenen in de selectie. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/spelers/historie',
+  },
+  {
+    description:
       'Alle spelers die ooit in de selectie van sc Heerenveen stonden, op achternaam, met hun linie en jaren. Bron: Wikipedia en sc Heerenveen Fansite.',
     path: '/spelers/overzicht',
   },

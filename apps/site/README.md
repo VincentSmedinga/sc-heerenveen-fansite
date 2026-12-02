@@ -1,7 +1,7 @@
 # @fansite/site
 
 De site van de sc Heerenveen Fansite.
-De site heeft deze pagina's, en een pagina per tegenstander: de homepage met het nieuwste artikel van de redactie, de nieuwste koppen, de wedstrijden en het forum, `/nieuws` met alle koppen en een filter per bron, `/wedstrijden` met het programma, de uitslagen en de stand, de zes themapagina's van Wedstrijden met de cijfers over de wedstrijden (zoals `/wedstrijden/resultaten`), `/spelers` met de selectie, `/spelers/cijfers` met de cijfers van de spelers, `/spelers/doelpunten` met de doelpunten van de spelers en `/spelers/speeltijd` met de minuten, assists, wissels en kaarten uit de verslagen (de eerste twee van de drie themapagina's die Cijfers vervangen), `/tegenstanders` met de onderlinge resultaten (en een pagina per club), `/nieuws/podcasts` met de afleveringen van de podcasts, `/nieuws/zoeken` om te zoeken in onze koppen, `/spelers/zoeken` om een speler op zijn naam te zoeken, `/redactie` met alle artikelen van de redactie, tien per pagina, `/bronnen` met de bronnen uit het register, `/over-ons` over de site, `/privacy` met de privacyverklaring, `/contact` met het contactformulier, en `/updates` met wat er per versie veranderd is, met een RSS-feed.
+De site heeft deze pagina's, en een pagina per tegenstander: de homepage met het nieuwste artikel van de redactie, de nieuwste koppen, de wedstrijden en het forum, `/nieuws` met alle koppen en een filter per bron, `/wedstrijden` met het programma, de uitslagen en de stand, de zes themapagina's van Wedstrijden met de cijfers over de wedstrijden (zoals `/wedstrijden/resultaten`), `/spelers` met de selectie, `/spelers/cijfers` met de cijfers van de spelers, `/spelers/doelpunten` met de doelpunten van de spelers en `/spelers/speeltijd` met de minuten, assists, wissels en kaarten uit de verslagen en `/spelers/historie` met wat alle seizoenen vertellen (de drie themapagina's die Cijfers vervangen), `/tegenstanders` met de onderlinge resultaten (en een pagina per club), `/nieuws/podcasts` met de afleveringen van de podcasts, `/nieuws/zoeken` om te zoeken in onze koppen, `/spelers/zoeken` om een speler op zijn naam te zoeken, `/redactie` met alle artikelen van de redactie, tien per pagina, `/bronnen` met de bronnen uit het register, `/over-ons` over de site, `/privacy` met de privacyverklaring, `/contact` met het contactformulier, en `/updates` met wat er per versie veranderd is, met een RSS-feed.
 De andere pagina's komen met de volgende issues.
 De keuzes over de site staan in [`docs/beslissingen/site.md`](../../docs/beslissingen/site.md).
 
@@ -802,6 +802,28 @@ Tot #1890 staat de pagina naast Cijfers, zonder link in de balk van Spelers.
   Een seizoen zonder gespeelde wedstrijd heeft de zin van `NoMatchesYet`, zonder link naar alle seizoenen.
   Kunnen de verslagen niet worden gelezen, dan toont de pagina de foutpagina.
 - De bezoekteller telt `/spelers/speeltijd/<seizoen>` als een bezoek aan `/spelers/speeltijd`.
+
+### Historie van de spelers
+
+`/spelers/historie` is de derde themapagina van Spelers (#1885, #1889), voor wat alle seizoenen vertellen: wie er scoorden en wie het langst bleven.
+Het is een themapagina op `ThemePage` met `columns="equal"`, op één adres zonder seizoen: `playerHistoryPath` in `src/season-page.ts`.
+Ze heeft geen keuzes, dus geen kiezer, geen schakelaar en geen `kies`-route.
+Ze leest `?competitie=` niet, dus een waarde die we niet kennen is geen "niet gevonden".
+Tot #1890 staat de pagina naast Cijfers, zonder link in de balk van Spelers.
+
+- **De pagina** is `PlayerHistoryPage` in `app/spelers/historie/history-page.tsx`.
+  De eerste kolom heeft Clubtopscorer per seizoen (`ClubTopScorersCard` met `withoutSwitch`, wit), de tweede Meeste seizoenen in de selectie (`SquadSeasonsCard`, zacht).
+  Beide houden het anker dat ze op Cijfers hadden.
+  Een kaart zonder gegevens staat er niet, en zonder speler heeft de pagina de kop en één zin.
+  Kan de database niet worden gelezen, dan toont de pagina de foutpagina.
+  Boven de twee kolommen is plaats voor de kaart Herkomst door de jaren (#1896) en in de tweede kolom voor Leeftijd van de selectie (#1897), met `full` en de volgorde van `side`.
+- **Clubtopscorer per seizoen** telt alle competities en zegt dat in de regel over de gegevens onder de tabel ("In alle wedstrijden"), niet onder de kop.
+  Elke rij linkt met het seizoen naar Doelpunten van dat seizoen (`playerGoalsPath`), zonder keuze van competitie.
+- **De kerngetallen** komen uit `playerHistoryOf` (`src/all-time-players.ts`) en `playerHistoryKeyFigures` (`src/statistics-key-figures.ts`): de spelers met een rij in de selectie van een seizoen (het aantal van het Overzicht), de seizoenen met een selectie, de landen van die spelers (`persons.country`) en het grootste aantal seizoenen dat één speler in een selectie stond.
+  Dat laatste telt seizoenen en geen reeks, zoals Meeste seizoenen in de selectie.
+  Kennen we van niemand een land, dan blijft het getal van de landen weg.
+  Er is geen regel onder de kerngetallen.
+- De bezoekteller telt `/spelers/historie` als een bezoek aan zichzelf, want de pagina heeft geen seizoen.
 
 ## De tegenstanders
 

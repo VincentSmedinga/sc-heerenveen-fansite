@@ -1,5 +1,7 @@
 import type { listAllMatchGoals } from '@fansite/db/queries'
 
+import type { PersonTraits } from './goal-groups'
+
 import { type CompetitionChoice, countsFor } from './competition'
 import {
   keyOf,
@@ -414,6 +416,46 @@ export type SquadPerson = {
 export type SquadSeasons = ReturnType<typeof squadSeasonsOf>
 
 type SquadRowPlayer = NameParts & { href: string | undefined; id: string; years: string }
+
+/**
+ * What the squads say over all seasons, for the key figures of the theme page Historie of
+ * Spelers: the people with a row in the squad of a season (the ones the overview counts), the
+ * seasons that have such a row, the countries those people come from (`traits` has the country
+ * of a person who has one) and the most seasons one of them was in a squad. A person who left
+ * and came back counts each season once, as the card Meeste seizoenen in de selectie does.
+ * `since` is the first season with a squad, or undefined when there is none.
+ */
+export function playerHistoryOf(
+  seasonsOfPerson: ReadonlyMap<number, readonly string[]>,
+  traits: ReadonlyMap<number, Pick<PersonTraits, 'country'>>,
+) {
+  const seasons = new Set<string>()
+  const countries = new Set<string>()
+  let longest = 0
+
+  for (const [person, list] of seasonsOfPerson) {
+    const own = new Set(list)
+    const country = traits.get(person)?.country
+
+    for (const season of own) {
+      seasons.add(season)
+    }
+
+    if (country !== undefined && country !== null && country !== '') {
+      countries.add(country)
+    }
+
+    longest = Math.max(longest, own.size)
+  }
+
+  return {
+    countries: countries.size,
+    longest,
+    players: [...seasonsOfPerson.values()].filter((list) => list.length > 0).length,
+    seasons: seasons.size,
+    since: [...seasons].sort()[0],
+  }
+}
 
 /**
  * The records of the players: the most goals in one season (the first place of the card

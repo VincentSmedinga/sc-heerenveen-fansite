@@ -15,6 +15,7 @@ import {
   goalsKeyFigures,
   historyKeyFigures,
   playerGoalsKeyFigures,
+  playerHistoryKeyFigures,
   playerPlayingTimeKeyFigures,
   resultsKeyFigures,
   seasonKeyFigures,
@@ -399,5 +400,43 @@ describe('playerPlayingTimeKeyFigures', () => {
 
   it('has no figures without a played match', () => {
     expect(playerPlayingTimeKeyFigures({ known: 0, played: 0, players: [] }, 'all', league)).toEqual([])
+  })
+})
+
+describe('playerHistoryKeyFigures', () => {
+  it('has the players since the first season, the seasons, the countries and the longest stay', () => {
+    expect(
+      text(playerHistoryKeyFigures({ countries: 56, longest: 11, players: 471, seasons: 37, since: '1990/91' })),
+    ).toEqual([
+      '471 spelers sinds 1990/91, in de selectie van een seizoen',
+      '37 seizoenen, met een selectie',
+      '56 landen, waar de spelers vandaan komen',
+      '11 seizoenen: de langste tijd bij de club, van één speler',
+    ])
+  })
+
+  it('leaves out the countries when we know none, as a zero would say that nobody came from anywhere', () => {
+    expect(
+      text(playerHistoryKeyFigures({ countries: 0, longest: 2, players: 5, seasons: 3, since: '1990/91' })),
+    ).toEqual([
+      '5 spelers sinds 1990/91, in de selectie van een seizoen',
+      '3 seizoenen, met een selectie',
+      '2 seizoenen: de langste tijd bij de club, van één speler',
+    ])
+  })
+
+  it('uses the singular for one', () => {
+    expect(
+      text(playerHistoryKeyFigures({ countries: 1, longest: 1, players: 1, seasons: 1, since: '2026/27' })),
+    ).toEqual([
+      '1 speler sinds 2026/27, in de selectie van een seizoen',
+      '1 seizoen, met een selectie',
+      '1 land, waar de spelers vandaan komen',
+      '1 seizoen: de langste tijd bij de club, van één speler',
+    ])
+  })
+
+  it('has no figures without a player', () => {
+    expect(playerHistoryKeyFigures({ countries: 0, longest: 0, players: 0, seasons: 0, since: '1990/91' })).toEqual([])
   })
 })
