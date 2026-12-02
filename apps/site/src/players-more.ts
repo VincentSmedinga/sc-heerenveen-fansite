@@ -14,8 +14,11 @@ import { cardPlayers, type SeasonSquad } from './season-squad'
  * page of the theme may count the league alone, the fact never does.
  */
 
-/** The levels at which the list of players is probably the whole squad. */
-const completeLevels: readonly string[] = ['bijna', 'compleet']
+/**
+ * The levels at which the list of players is probably the whole squad. The card Herkomst door
+ * de jaren hatches the bar of every other level, so the two agree.
+ */
+export const completeLevels: readonly string[] = ['bijna', 'compleet']
 
 /** Who played most minutes in a season. */
 export type MinutesFact = {

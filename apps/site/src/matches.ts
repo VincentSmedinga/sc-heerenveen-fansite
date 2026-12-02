@@ -19,6 +19,7 @@ import {
   listSeasonFormations,
   listSeasonMatches,
   listSeasonStandings,
+  listSquadLevels,
   listSquadPeople,
   listStaffInSeason,
   listStandingsSeasons,
@@ -473,6 +474,16 @@ export const getPersonSeasons = cacheFor(pastSeasonPeriod, async () => {
 export const getSquadPeople = cacheFor(
   pastSeasonPeriod,
   async () => new Map((await listSquadPeople(getDatabase().db)).map((person) => [person.personId, person])),
+)
+
+/**
+ * The level of the chance that the squad of a season is whole, by season, for the hatched bars
+ * of the card Herkomst door de jaren. A season without one is `onbekend`. One query for all
+ * seasons, kept for an hour.
+ */
+export const getSquadLevels = cacheFor(
+  pastSeasonPeriod,
+  async () => new Map((await listSquadLevels(getDatabase().db)).map(({ level, season }) => [season, level])),
 )
 
 /**

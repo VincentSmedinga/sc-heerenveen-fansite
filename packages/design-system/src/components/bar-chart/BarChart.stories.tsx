@@ -24,7 +24,7 @@ const meta = preview.meta({
     },
     bars: {
       description:
-        'De staafjes, één per plek: een staafje of een paar van twee naast elkaar, op dezelfde schaal. `null` is een plek zonder staafje. Met `hatched` heeft een staafje schuine strepen in zijn kleur, voor een getal dat minder zeker is.',
+        'De staafjes, één per plek: een staafje of een paar van twee naast elkaar, op dezelfde schaal. `null` is een plek zonder staafje. Met `hatched` heeft een staafje schuine strepen in zijn kleur, voor een getal dat minder zeker is. Met `tooltip` toont het staafje een tooltip als je ernaar wijst of erop tikt.',
     },
     children: { description: 'Lagen op dezelfde grafiek, zoals een `BarChart.Trend`.' },
     dividers: {
@@ -646,7 +646,17 @@ const OriginCard = ({ inline }: { inline: string }) => (
         axis={{
           labels: [0, 10, 20, 30, 36].map((index) => ({ at: index + 0.5, text: `${1990 + index}` })),
         }}
-        bars={shares.map((value, index) => ({ hatched: uncertain.has(index), tone: 'plain', value }))}
+        bars={shares.map((value, index) => ({
+          hatched: uncertain.has(index),
+          tone: 'plain',
+          tooltip: (
+            <>
+              {`${1990 + index}: `}
+              <Strong>{`${value}%`}</Strong>
+            </>
+          ),
+          value,
+        }))}
         max={100}
         ticks={[0, 50, 100]}
       />
@@ -659,6 +669,24 @@ const OriginCard = ({ inline }: { inline: string }) => (
 
 export const Hatched = meta.story({
   name: 'Gearceerde staafjes voor getallen die minder zeker zijn, naast gewone',
+  render: () => <OriginCard inline="46rem" />,
+})
+
+export const BarTooltip = meta.story({
+  name: 'Met tooltip bij een staafje, open',
+  play: async ({ canvasElement }) => {
+    const layer = canvasElement.querySelector<HTMLElement>('.hf-bar-chart-pointer')
+
+    if (layer) {
+      const box = layer.getBoundingClientRect()
+
+      // At the nineteenth bar, the highest of the solid ones.
+      await userEvent.pointer({
+        coords: { clientX: box.left + box.width * (18.5 / shares.length), clientY: box.top + box.height / 2 },
+        target: layer,
+      })
+    }
+  },
   render: () => <OriginCard inline="46rem" />,
 })
 

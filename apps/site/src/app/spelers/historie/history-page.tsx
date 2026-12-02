@@ -15,11 +15,14 @@ import {
   getMatchSource,
   getPersonSeasons,
   getPersonTraits,
+  getSquadLevels,
   getSquadPeople,
 } from '#src/matches'
 import { pageMetadata } from '#src/metadata'
 import { getSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
+import { originBySeasonOf } from '#src/origin-by-season'
+import { OriginBySeasonCard } from '#src/OriginBySeasonCard'
 import { playerGoalsPath, playerHistoryPath } from '#src/season-page'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { playerHistoryKeyFigures } from '#src/statistics-key-figures'
@@ -34,18 +37,30 @@ import { withBranch } from '#src/title'
  */
 const load = cache(async () => {
   try {
-    const [matches, personSeasons, squadPeople, traits, seasons, pages, edited, source] = await Promise.all([
+    const [matches, personSeasons, squadPeople, traits, levels, seasons, pages, edited, source] = await Promise.all([
       getAllTimeMatches(),
       getPersonSeasons(),
       getSquadPeople(),
       getPersonTraits(),
+      getSquadLevels(),
       getMatchSeasons(),
       getSourcePages(),
       getEditedMatches(),
       getMatchSource(),
     ])
 
-    return { edited, kind: 'found', matches, pages, personSeasons, seasons, source, squadPeople, traits } as const
+    return {
+      edited,
+      kind: 'found',
+      levels,
+      matches,
+      pages,
+      personSeasons,
+      seasons,
+      source,
+      squadPeople,
+      traits,
+    } as const
   } catch (error) {
     console.error(`Could not read the players for ${playerHistoryPath}: ${reasonOf(error)}`)
 
@@ -68,10 +83,11 @@ export async function playerHistoryMetadata(): Promise<Metadata> {
  * told over all seasons. It has no choice at all: no season picker and no switch, and it does
  * not read `?competitie=`. Everything on it counts every season and every competition. The key
  * figures are the players with a row in a squad, the seasons with a squad, the countries they
- * come from and the most seasons one player was in a squad. The first column has Clubtopscorer
- * per seizoen, white, and the second has Meeste seizoenen in de selectie, soft, in two columns
- * as wide as each other, with room for the charts of #1896 and #1897 across and in the second
- * column. A card without data is left out. Without a player the page has a sentence in place of
+ * come from and the most seasons one player was in a squad. Across the page, above the columns,
+ * is Herkomst door de jaren (#1896), white. The first column has Clubtopscorer per seizoen,
+ * white, and the second has Meeste seizoenen in de selectie, soft, in two columns as wide as
+ * each other, with room for the chart of #1897 in the second column. A card without data is
+ * left out. Without a player the page has a sentence in place of
  * the figures and the cards.
  */
 export async function PlayerHistoryPage() {
@@ -81,7 +97,7 @@ export async function PlayerHistoryPage() {
     return <ServerError retryHref={playerHistoryPath} />
   }
 
-  const { edited, matches, pages, personSeasons, seasons, source, squadPeople, traits } = loaded
+  const { edited, levels, matches, pages, personSeasons, seasons, source, squadPeople, traits } = loaded
   const history = playerHistoryOf(personSeasons, traits)
 
   if (history.players === 0 || history.since === undefined) {
@@ -110,6 +126,7 @@ export async function PlayerHistoryPage() {
       columns="equal"
       credit={<OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={source} />}
       figures={playerHistoryKeyFigures({ ...history, since: history.since })}
+      full={<OriginBySeasonCard origin={originBySeasonOf(personSeasons, traits, levels)} />}
       main={{
         cards: first ?? <Text>We hebben nog geen cijfers over de spelers van vroeger. Kijk straks nog eens.</Text>,
         label: clubTopScorers.length > 0 ? 'De clubtopscorer van elk seizoen' : 'De spelers met de meeste seizoenen',

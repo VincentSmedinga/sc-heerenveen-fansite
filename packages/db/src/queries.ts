@@ -1239,6 +1239,18 @@ export function listSquad(db: Database, season: string) {
 }
 
 /**
+ * The level of the chance that the list of players is the whole squad, of every season that
+ * has one, in the order of the season, for the card Herkomst door de jaren. A season without a
+ * row has no players, which the site reads as `onbekend`.
+ */
+export async function listSquadLevels(db: Database) {
+  return db
+    .select({ level: squadCompleteness.level, season: squadCompleteness.season })
+    .from(squadCompleteness)
+    .orderBy(asc(squadCompleteness.season))
+}
+
+/**
  * Every Wikipedia page a squad of a season was read from, such as `2018/19`: a season can have
  * several (a table and a list of transfers, or the English page). The title, the moment it was
  * last read, in the order of the title. The `Last-Modified` of a page stays internal.

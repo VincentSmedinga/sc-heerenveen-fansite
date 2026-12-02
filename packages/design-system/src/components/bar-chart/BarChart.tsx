@@ -85,6 +85,14 @@ export type BarChartBar = {
    * something, the same as the bars of a table and a list.
    */
   tone: 'plain' | ChartTone
+  /**
+   * The text of a tooltip at the bar, such as `<>2008/09: <Strong>63%</Strong></>`. With a
+   * tooltip on a bar the chart gets the same pointer as a `BarChart.Trend` with `labels`: a
+   * mouse or a pen over the chart shows the tooltip of the nearest bar with one, at its top,
+   * and a finger with a tap. A bar of a pair has none. The chart stays hidden from a screen
+   * reader, so give the same numbers as text.
+   */
+  tooltip?: ReactNode
   /** From 0 to `max`. Higher is clamped, lower is 0. */
   value: number
 }
@@ -405,6 +413,14 @@ export const BarChart = ({
       })))
     : []
   const drawn = drawnSlices(slices, slots)
+  // The tooltips of the bars, at the top of each bar that has one.
+  const barPoints = bars.some((slot) => slot !== null && !isPair(slot) && slot.tooltip !== undefined)
+    ? bars.map((slot, index) =>
+        slot === null || isPair(slot) || slot.tooltip === undefined
+          ? null
+          : { across: acrossOf(index + 0.5, slots), at: percentOf(slot.value, max), label: slot.tooltip },
+      )
+    : null
   const layers = Children.map(children, (child) =>
     isValidElement<BarChartTrendProps>(child) && child.type === Trend ? cloneElement(child, { max }) : child,
   )
@@ -488,6 +504,7 @@ export const BarChart = ({
             ))}
           </div>
           {layers}
+          {barPoints && <TrendPointer points={barPoints} />}
           {drawn.length > 0 && (
             <div className="hf-bar-chart-names">
               {drawn.map((slice) => {
