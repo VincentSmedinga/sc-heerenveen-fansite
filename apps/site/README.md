@@ -578,7 +578,7 @@ De balk houdt het seizoen en de keuze van competitie vast waar de volgende pagin
 
 De items van het menu zelf houden de keuze niet vast, en het seizoen alleen op de pagina van een seizoen: op `/wedstrijden/resultaten/2025-26` gaan Wedstrijden en Spelers naar `/wedstrijden/2025-26` en `/spelers/2025-26` (`hrefOf` in `src/SiteNavigation.tsx`).
 De keuze staat in de query string, en die kan een clientcomponent in de layout alleen lezen met `useSearchParams` en een Suspense-grens, en dat raakt elke pagina.
-Daarom tekent het slot `@subnav` van de layout de balk op de server (`app/@subnav/wedstrijden` en `app/@subnav/tegenstanders`), en geeft de layout hem aan `SiteNavigation` (`matchesBar`), dat hem aan het item Wedstrijden geeft (`bar` van `Navigation`).
+Daarom tekent het slot `@subnav` van de layout de balk op de server (`app/@subnav/wedstrijden`, `app/@subnav/tegenstanders` en `app/@subnav/spelers`), en geeft de layout hem aan `SiteNavigation` (`subnav`), dat hem aan het item Wedstrijden of Spelers geeft (`bar` van `Navigation`).
 `matchesSubitems` in `src/SiteNavigation.tsx` zegt alleen welke subpagina de huidige is.
 Alleen de pagina's van Wedstrijden, Tegenstanders en Spelers hebben een route in het slot, en zij worden al per verzoek gemaakt; elke andere pagina krijgt een leeg slot.
 Op `/wedstrijden` en zijn seizoenen is geen subpagina de huidige.
@@ -701,7 +701,7 @@ De pagina van een speler heeft die balk wel (`playerShortcutsOf` in `src/player-
 De pagina Cijfers van Spelers en alles eronder bestaan niet meer, zonder omleiding (#1890): het adres `cijfers` onder `/spelers`, met een seizoen, met `alle` en met `kies`, is "niet gevonden" (de smoke test controleert dat).
 `cijfers` blijft een gereserveerd adres onder `/spelers` (`reservedPlayerSlugs`), net als `doelpunten`, `speeltijd`, `historie`, `kies`, `overzicht` en `zoeken`, zodat het nooit de pagina van een speler wordt.
 De naam van een speler is hier een link naar zijn pagina als hij er een heeft.
-De kaart Doelpuntenmakers heeft het anker `#doelpuntenmakers` en het oude anker `#topscorers`.
+De kaart Doelpuntenmakers heeft het anker `#doelpuntenmakers`, zonder het oude anker `#topscorers`.
 Dit is de enige plek voor de doelpuntenmakers: de top 5 bij de cijfers van de wedstrijden is vervallen (#774).
 De kaart komt uit `TopScorersCard` in `src/MatchViews.tsx`, op het witte vlak (`surface="default"`), met een rij per speler.
 De kaart heeft een kolom D/W, de doelpunten per wedstrijd, alleen als voor elke speler in de lijst vaststaat hoeveel wedstrijden hij speelde en de cijfers kloppen; anders heeft hij geen D/W, ook geen streepje en geen uitleg (alles of niets).
@@ -720,7 +720,6 @@ De pagina van een club heeft er een korte vorm van, de eerste vijf plaatsen (`to
   Spelers met evenveel doelpunten hebben dezelfde plaats en staan op alfabet van de achternaam zonder voorvoegsel: Joost van Aken staat onder de A.
   Naast het getal staat dezelfde balk als in de stand (`bar.css` in het designsysteem): de lengte is het aandeel van de doelpunten van de topscorer, die de balk vult.
   Direct onder de kop, boven de tabel, staat hoeveel spelers er scoorden, zoals "11 spelers hebben gescoord": dezelfde plek en stijl als bij de nul gehouden.
-  Het oude anker `#topscorers` blijft werken: het is een oud anker (`aliases`) op de kop.
   Mist van een gespeelde wedstrijd met een doelpunt van ons de doelpuntenmakers, dan staat onder de tabel "Van 2 van de 11 wedstrijden kennen we de doelpuntenmakers niet."
   De kop van de doelpunten is het pictogram van de doelpunten, met het woord erbij onder de tabel.
   Zonder doelpunten staat er een zin in plaats van een tabel.
