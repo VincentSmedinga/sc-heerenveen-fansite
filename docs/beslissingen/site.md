@@ -5604,7 +5604,8 @@
 - **Alternatieven:** één pagina Cijfers houden met meer kaarten; een eigen onderdeel in het hoofdmenu.
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812), alleen voor het deel van Wedstrijden: haar cijfers staan op zes themapagina's.
   `/spelers/cijfers` blijft zoals het is.
-- **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): ook de pagina Cijfers van Spelers bestaat niet meer (#1885, #1890). Haar kaarten staan op de themapagina's Doelpunten, Speeltijd en Historie.
+- **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): ook de pagina Cijfers van Spelers bestaat niet meer (#1885, #1890).
+  Haar kaarten staan op de themapagina's Doelpunten, Speeltijd en Historie.
 
 ## Een pagina Cijfers telt één seizoen of alle seizoenen, en de seizoenskiezer kiest
 
@@ -5617,7 +5618,8 @@
 - **Alternatieven:** eigen pagina's Records of Historie in het submenu; een bereik van seizoenen (van, tot) in de werkbalk.
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): bij Wedstrijden biedt een themapagina alleen een keuze als elke kaart haar volgt.
   Spelers · Cijfers blijft zoals hier staat.
-- **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): Spelers · Cijfers bestaat niet meer (#1885, #1890). "Alle seizoenen" is er alleen op Doelpunten (`/spelers/doelpunten/alle`); Speeltijd heeft het niet, en Historie heeft geen keuzes.
+- **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): Spelers · Cijfers bestaat niet meer (#1885, #1890).
+  "Alle seizoenen" is er alleen op Doelpunten (`/spelers/doelpunten/alle`); Speeltijd heeft het niet, en Historie heeft geen keuzes.
 
 ## De keuze van competitie heeft vier waarden, en Alles telt elke wedstrijd
 
@@ -5674,7 +5676,8 @@
 - **Alternatieven:** alle kaarten onder elkaar; een pagina per groep in het submenu.
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): Wedstrijden heeft geen pagina met groepen en geen balk "Op deze pagina:" met groepen meer.
   Spelers · Cijfers blijft zoals hier staat.
-- **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): Spelers · Cijfers bestaat niet meer (#1885, #1890), dus ook zijn witte hoofdkolom en zijkolom. De kaarten staan op de themapagina's van Spelers.
+- **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): Spelers · Cijfers bestaat niet meer (#1885, #1890), dus ook zijn witte hoofdkolom en zijkolom.
+  De kaarten staan op de themapagina's van Spelers.
 
 ## Er komt voor de lancering geen label "Nieuw"
 
@@ -5728,7 +5731,9 @@
 - **Later:** zie _De kaart toont alleen wat we kennen, en zegt hoeveel dat is_ (14 november 2026): de zijkolom van `/spelers` heeft ook de zachte kaart "De selectie in het kort".
 - **Later:** zie _Spelers · Cijfers telt ook alle seizoenen, met de topscorers sinds 1990/91_ (14 november 2026): de kaart Sinds 1990/91 is terug op `/spelers/cijfers/alle`, met het anker `#topscorers-sinds-1990-91` in plaats van `#sinds-1990-91`.
 - **Later:** zie _De pagina Spelers toont de top van het seizoen in vier kleine kaarten_ (16 november 2026): de sterke kaart "Cijfers van dit seizoen" is weg, en vier kleine kaarten staan ervoor in de plaats.
-- **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): `/spelers/cijfers` en alles eronder zijn "niet gevonden" (#1885, #1890). `cijfers` blijft een gereserveerd adres. De cijfers staan op Doelpunten, Speeltijd en Historie, en de balk van Spelers heeft vijf links in plaats van Cijfers, Overzicht en Zoeken.
+- **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): `/spelers/cijfers` en alles eronder zijn "niet gevonden" (#1885, #1890).
+  `cijfers` blijft een gereserveerd adres.
+  De cijfers staan op Doelpunten, Speeltijd en Historie, en de balk van Spelers heeft vijf links in plaats van Cijfers, Overzicht en Zoeken.
 
 ## Spelers · Cijfers telt ook alle seizoenen, met de topscorers sinds 1990/91
 
@@ -5769,7 +5774,8 @@
 - **Later:** zie _Bijzondere doelpunten is gesplitst, zodat elke kaart bij een seizoen en bij alle seizoenen bestaat_ (2 december 2026): Hattricks en Strafschoppen staan op Doelpunten van Spelers, bij een seizoen en bij alle seizoenen.
   De kaart heet daar Strafschoppen in plaats van Strafschoppen benut, en toont onder de top 5 een zin met het aandeel van onze doelpunten dat een strafschop was.
   Op `/spelers/cijfers/alle` blijven de kaarten tot #1890 zoals ze waren.
-- **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): `/spelers/cijfers/alle` bestaat niet meer (#1885, #1890). De topscorers sinds 1990/91 staan in de kaart Doelpuntenmakers op `/spelers/doelpunten/alle`.
+- **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): `/spelers/cijfers/alle` bestaat niet meer (#1885, #1890).
+  De topscorers sinds 1990/91 staan in de kaart Doelpuntenmakers op `/spelers/doelpunten/alle`.
 
 ## Spelers · Cijfers heeft de kaart Invallers die scoorden
 
@@ -5835,7 +5841,8 @@
 - **Alternatieven:** de kaart in de zijkolom (de tabel is breder dan een zijkaart); een rij per seizoen met alleen de eerste van een gedeelde plek; alle seizoenen open in plaats van achter een `Disclosure`.
 - **Later:** zie _De rest van een lijst komt met een knop in dezelfde tabel of lijst erbij_ (26 november 2026): de oudere seizoenen staan in dezelfde tabel, achter de knop "Toon alle <n> seizoenen", en sorteren gaat over alle seizoenen.
 - **Later:** sinds 30 november 2026 zijn het sterretje en de regel eronder een voetnoot van `DataTable`, en hoort een schermlezer de uitleg achter het aantal (#1800).
-- **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): de kaart staat op Historie (`/spelers/historie`), niet meer op `/spelers/cijfers/alle` (#1885, #1890). Een rij linkt naar Doelpunten van dat seizoen.
+- **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): de kaart staat op Historie (`/spelers/historie`), niet meer op `/spelers/cijfers/alle` (#1885, #1890).
+  Een rij linkt naar Doelpunten van dat seizoen.
 
 ## Wedstrijden · Cijfers heeft de kaart Formaties, alleen bij een seizoen met opstellingen
 

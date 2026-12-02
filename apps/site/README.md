@@ -598,7 +598,7 @@ Hij houdt het seizoen en de keuze van competitie vast waar de volgende pagina ze
 - Historie, Overzicht en Zoeken krijgen geen seizoen en geen keuze: Historie telt alle seizoenen en leest de keuze niet, en Overzicht en Zoeken hebben eigen pagina's zonder seizoen en zonder keuze.
 
 Het menu zelf houdt het seizoen vast op `/spelers/<seizoen>`, `/spelers/doelpunten/<seizoen>` en `/spelers/speeltijd/<seizoen>` (`seasonOfPath` in `src/SiteNavigation.tsx`, met een test).
-`/spelers/cijfers` bestaat niet meer (zie _De spelers_).
+De pagina Cijfers van Spelers bestaat niet meer (zie _De spelers_).
 
 ### Wat de kaarten tellen
 
@@ -698,7 +698,7 @@ Een kaart zonder gegevens staat er niet; Assists en Minuten alleen in een seizoe
 `/spelers` heeft één kaart en dus geen balk "Op deze pagina:": het slot `app/@shortcuts/spelers` is leeg.
 De pagina van een speler heeft die balk wel (`playerShortcutsOf` in `src/player-shortcuts.ts`, `app/@shortcuts/spelers/[seizoen]`): korte links naar Per seizoen, Loopbaan, de grafiek per seizoen, Wanneer hij scoort en Record, voor de kaarten die er voor deze speler zijn; met minder dan twee links is er geen balk.
 
-`/spelers/cijfers` en alles eronder bestaan niet meer, zonder omleiding (#1890): het adres, `/spelers/cijfers/<seizoen>`, `/spelers/cijfers/alle` en `/spelers/cijfers/kies` zijn "niet gevonden" (de smoke test controleert dat).
+De pagina Cijfers van Spelers en alles eronder bestaan niet meer, zonder omleiding (#1890): het adres `cijfers` onder `/spelers`, met een seizoen, met `alle` en met `kies`, is "niet gevonden" (de smoke test controleert dat).
 `cijfers` blijft een gereserveerd adres onder `/spelers` (`reservedPlayerSlugs`), net als `doelpunten`, `speeltijd`, `historie`, `kies`, `overzicht` en `zoeken`, zodat het nooit de pagina van een speler wordt.
 De naam van een speler is hier een link naar zijn pagina als hij er een heeft.
 De kaart Doelpuntenmakers heeft het anker `#doelpuntenmakers` en het oude anker `#topscorers`.
