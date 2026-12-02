@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest'
 import type { FinalPlace } from './matches'
 import type { SeasonTally } from './seasonTally'
 
+import { coachSlicesOf } from './coachSlices'
+import { nameRowsOf } from './nameRows'
 import { lineOf, PlaceBySeasonCard, SeasonsCard } from './SeasonBySeasonCard'
 import { realCoaches } from './test-coaches'
 import { legendsOf } from './test-legend'
@@ -438,6 +440,19 @@ describe('the chart of the card Seizoen voor seizoen with the head coaches', () 
     // A name that the chart leaves out on a phone is in the list.
     expect(items.some((item) => item.includes('Olde Riekerink|2018 – apr 2019'))).toBe(true)
     expect(items.some((item) => item.includes('Tobiassen|interim · feb 2022 – jun 2022'))).toBe(true)
+  })
+
+  it('has every name that the chart leaves out on some width in the list', () => {
+    const left = nameRowsOf(coachSlicesOf(realCoaches, '1990/91', now), 37).flatMap(({ name, places }) =>
+      Object.values(places).includes(null) ? [name.toLowerCase()] : [],
+    )
+    const listed = [...html().matchAll(/hf-player-name-surname">([^<]+)</g)].map(([, name]) => name!.toLowerCase())
+
+    expect(left.length).toBeGreaterThan(0)
+
+    for (const name of left) {
+      expect(listed).toContain(name)
+    }
   })
 
   it('shows five head coaches on a phone with a button under them, and every one without script', () => {
