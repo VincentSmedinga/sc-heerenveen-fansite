@@ -1,0 +1,84 @@
+import type { PublicMatch } from '@fansite/db/queries'
+
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+
+import { pointsOfSeason, pointsOverSeasons } from './points'
+import { matchData } from './test-matches'
+import { WeekdaysCard } from './WeekdaysCard'
+import { withoutIcons } from './without-icons'
+
+const [first] = matchData.matches
+const played = (matchDate: string, values: Partial<PublicMatch> = {}) =>
+  ({
+    ...first!,
+    competition: 'Eredivisie',
+    goalsAgainst: 0,
+    goalsFor: 1,
+    matchDate,
+    status: 'played',
+    ...values,
+  }) as PublicMatch
+
+const html = (element: Parameters<typeof renderToStaticMarkup>[0]) => withoutIcons(renderToStaticMarkup(element))
+const plain = (markup: string) => markup.replaceAll(/<[^>]*>/g, ' ').replaceAll(/\s+/g, ' ')
+
+describe('the card Per dag van de week', () => {
+  const matches = [played('2026-10-24'), played('2026-10-25')]
+
+  it('has a caption, the day as the header of its row and a legend with the short columns', () => {
+    const card = html(<WeekdaysCard competition="all" matches={matches} />)
+
+    expect(card).toContain(
+      '<caption class="hf-visually-hidden">De uitslagen van sc Heerenveen per dag van de week dit seizoen',
+    )
+    expect(card).toContain('<th scope="row">Zaterdag</th>')
+    expect(card).toContain('<th scope="row">Zondag</th>')
+    expect(plain(card)).toContain('gespeeld winst gelijk verlies punten per wedstrijd')
+    expect(card).toContain('id="per-dag-van-de-week"')
+  })
+
+  it('has no points per match for a cup match, and a column for them without', () => {
+    const cup = [...matches, played('2026-10-28', { competition: 'KNVB Beker' })]
+
+    expect(html(<WeekdaysCard competition="all" matches={cup} />)).not.toContain('punten per wedstrijd')
+    expect(html(<WeekdaysCard competition="league" matches={cup} />)).toContain('punten per wedstrijd')
+  })
+
+  it('says under the table which matches it counts', () => {
+    expect(plain(html(<WeekdaysCard competition="league" matches={matches} />))).toContain(
+      'Telt de gespeelde wedstrijden met een uitslag in de Eredivisie.',
+    )
+  })
+
+  it('says of how many matches it does not know the day', () => {
+    const card = plain(html(<WeekdaysCard competition="all" matches={[...matches, played('')]} />))
+
+    expect(card).toContain('Van 1 van de 3 wedstrijden kennen we de dag niet.')
+  })
+
+  it('says the rule of the points when a season gave two for a win', () => {
+    const early = [{ ...played('1993-10-23'), season: '1993/94' }]
+
+    expect(
+      plain(
+        html(<WeekdaysCard competition="league" matches={early} points={pointsOfSeason('1993/94')} season="1993/94" />),
+      ),
+    ).toContain('Punten: 2 voor winst en 1 voor gelijk.')
+    expect(
+      plain(
+        html(<WeekdaysCard competition="league" matches={early} points={pointsOverSeasons(early)} since="1993/94" />),
+      ),
+    ).toContain('Punten: 3 voor winst en 1 voor gelijk, ook tot en met')
+    expect(plain(html(<WeekdaysCard competition="league" matches={matches} />))).not.toContain('Punten:')
+  })
+
+  it('names a season that is over, and is a sentence without a table when there is no result', () => {
+    expect(html(<WeekdaysCard competition="all" matches={[]} season="2007/08" />)).toContain(
+      'Van 2007/08 hebben we geen uitslagen.',
+    )
+    expect(html(<WeekdaysCard competition="all" matches={[]} />)).not.toContain('<table')
+    expect(html(<WeekdaysCard competition="all" matches={matches} season="2007/08" />)).toContain('in 2007/08')
+    expect(html(<WeekdaysCard competition="all" matches={[]} />)).not.toContain('data-hf-card-share')
+  })
+})

@@ -17,6 +17,7 @@ import { resultsKeyFigures } from '#src/statistics-key-figures'
 import { loadAllSeasons, readSearchableMatches, themeAllSeasonsMetadata } from '#src/theme-data'
 import { OpponentsLinkCard } from '#src/ThemeLinks'
 import { ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePage'
+import { WeekdaysCard } from '#src/WeekdaysCard'
 
 /** The address of Resultaten of all seasons, `/wedstrijden/resultaten/alle`. */
 export const allResultsPath = '/wedstrijden/resultaten/alle'
@@ -76,16 +77,19 @@ export async function AllResultsPage({ searchParams }: { searchParams: Promise<S
       )}
       main={{
         cards: (
-          <ScoreCountsCard
-            beside
-            competition={competition}
-            matches={matches}
-            search={search}
-            since={since}
-            surface="default"
-          />
+          <>
+            <ScoreCountsCard
+              beside
+              competition={competition}
+              matches={matches}
+              search={search}
+              since={since}
+              surface="default"
+            />
+            <WeekdaysCard competition={competition} matches={matches} points={points} since={since} surface="default" />
+          </>
         ),
-        label: 'De uitslagen',
+        label: 'De uitslagen en de dagen van de week',
       }}
       side={{
         cards: (

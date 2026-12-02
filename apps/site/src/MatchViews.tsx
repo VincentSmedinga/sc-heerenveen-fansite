@@ -159,7 +159,7 @@ export const imageCredit = (
  * What a card says about the time it counts: the season it is about when it is over, "dit
  * seizoen" for the current one, and "sinds 1990/91" when it counts all seasons (`since`).
  */
-const whenOf = (season?: string, since?: string) =>
+export const whenOf = (season?: string, since?: string) =>
   since === undefined ? (season === undefined ? 'dit seizoen' : `in ${season}`) : `sinds ${since}`
 
 /**
@@ -173,7 +173,7 @@ export const noResultsSentence = (season?: string, of = '') =>
     : `Van ${season} hebben we geen uitslagen${of}.`
 
 /** The scope of the image of a card: all seasons since `since`, or the season. */
-const scopeOf = (season?: string, since?: string) => (since === undefined ? season : { since })
+export const scopeOf = (season?: string, since?: string) => (since === undefined ? season : { since })
 
 /**
  * The line at the end of a card with figures when its figures count only some of the played
@@ -499,7 +499,7 @@ export function EredivisieOnly() {
 }
 
 /** A number with a comma and two decimals, as in 1,83, or a dash when there is no match. */
-const perMatch = (value: number | undefined) => (value === undefined ? '–' : formatNumber(value, 2))
+export const perMatch = (value: number | undefined) => (value === undefined ? '–' : formatNumber(value, 2))
 
 /**
  * The card of a theme page with the visitors at the home matches of the season: a bar

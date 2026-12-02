@@ -16,6 +16,7 @@ import { resultsKeyFigures } from '#src/statistics-key-figures'
 import { readAllMatches, readSearchableMatches, themeSeasonMetadata } from '#src/theme-data'
 import { OpponentsLinkCard, resultsSince, sinceLine } from '#src/ThemeLinks'
 import { NoMatchesYet, ThemeChoices, ThemePage } from '#src/ThemePage'
+import { WeekdaysCard } from '#src/WeekdaysCard'
 
 /** The title, description and canonical address of Resultaten of a season. */
 export const resultsMetadata = (season: string): Promise<Metadata> =>
@@ -31,12 +32,12 @@ export const resultsMetadata = (season: string): Promise<Metadata> =>
  * Resultaten of a season: `/wedstrijden/resultaten` for the current season and
  * `/wedstrijden/resultaten/2025-26` for another, which is what the two routes render. It is a
  * theme page (see ThemePage): the choices are the season and the competition, the key figures
- * count the results, the wide column has Uitslagen geteld and the side column Thuis en uit,
- * Records and the card with the link "Tegen wie?". The line under the key figures counts all
- * seasons and links to them (see `sinceLine`). The figures and the cards count all the
- * matches, or those of one choice of competition; a choice without a match in the season
- * counts them all. A season until 1994/95 counts two points for a win (see `pointsOfSeason`).
- * A season that is over has its cards put the season on the image. A season
+ * count the results, the wide column has Uitslagen geteld and Per dag van de week and the side
+ * column Thuis en uit, Records and the card with the link "Tegen wie?". The line under the key
+ * figures counts all seasons and links to them (see `sinceLine`). The figures and the cards
+ * count all the matches, or those of one choice of competition; a choice without a match in
+ * the season counts them all. A season until 1994/95 counts two points for a win (see
+ * `pointsOfSeason`). A season that is over has its cards put the season on the image. A season
  * without a played match has a sentence in place of the figures and the cards. A season that
  * we have no matches of and a value of `?competitie=` that is not known, or given twice, are
  * the page "niet gevonden".
@@ -114,16 +115,25 @@ export async function ResultsPage({ searchParams, season }: { searchParams: Prom
       })}
       main={{
         cards: (
-          <ScoreCountsCard
-            beside
-            competition={competition}
-            matches={data.matches}
-            search={search}
-            season={imageSeason}
-            surface="default"
-          />
+          <>
+            <ScoreCountsCard
+              beside
+              competition={competition}
+              matches={data.matches}
+              search={search}
+              season={imageSeason}
+              surface="default"
+            />
+            <WeekdaysCard
+              competition={competition}
+              matches={data.matches}
+              points={points}
+              season={imageSeason}
+              surface="default"
+            />
+          </>
         ),
-        label: 'De uitslagen',
+        label: 'De uitslagen en de dagen van de week',
       }}
       side={{
         cards: (
