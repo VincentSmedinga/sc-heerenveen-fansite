@@ -12,7 +12,7 @@ import { isOldSeason, rankSeason, ratingFigures } from '#src/fans/season-ratings
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, getReportSeasons, homeAwayOf } from '#src/matches'
 import { SourceCredit } from '#src/MatchViews'
-import { AllPlayersCard, RankingCard } from '#src/ReportFiguresCards'
+import { AllPlayersCard, GoalkeepersCard, RankingCard } from '#src/ReportFiguresCards'
 import { loadSeasonPage, playerGoalsPath, playerPlayingTimePath, type SearchParams } from '#src/season-page'
 import { getSeasonReportFigures } from '#src/season-report-figures'
 import { seasonAddress } from '#src/seasons'
@@ -44,12 +44,12 @@ export const playerPlayingTimeMetadata = (season: string): Promise<Metadata> =>
  * with an assist, the cards and how many played matches have a report; the line under them says
  * which seasons have line-ups. The wide column has Alle spelers and, for a season with ratings
  * and for the running one, Cijfers van de fans, which count all matches and say so. The side
- * column has Minuten, Assists, Invallers die scoorden, Kaarten, Negentig minuten, Starters and
- * Finishers. A season that has some reports shows what they count, and every card says of how
- * many matches it misses the report. A season without a report has a sentence and two ways on
- * in place of the figures and the cards. A season without a played match has the sentence of
- * the theme pages. A season that we have no matches of, and a `?competitie=` that is not known
- * or is given twice, are the page "niet gevonden".
+ * column has Minuten, Assists, Invallers die scoorden, Kaarten, Doelmannen, Negentig minuten,
+ * Starters and Finishers. A season that has some reports shows what they count, and every card
+ * says of how many matches it misses the report. A season without a report has a sentence and
+ * two ways on in place of the figures and the cards. A season without a played match has the
+ * sentence of the theme pages. A season that we have no matches of, and a `?competitie=` that
+ * is not known or is given twice, are the page "niet gevonden".
  */
 export async function PlayerPlayingTimePage({
   searchParams,
@@ -178,12 +178,19 @@ export async function PlayerPlayingTimePage({
             {ranking('assists')}
             {ranking('substituteGoals')}
             {ranking('cards')}
+            <GoalkeepersCard
+              competition={competition}
+              competitions={competitions}
+              figures={figures}
+              season={season}
+              seasonOnImage={imageSeason}
+            />
             {ranking('wholeMatches')}
             {ranking('substitutedOff')}
             {ranking('substituted')}
           </>
         ),
-        label: 'De minuten, assists, invallers, kaarten en wissels',
+        label: 'De minuten, assists, invallers, kaarten, doelmannen en wissels',
       }}
       theme="Speeltijd"
     />

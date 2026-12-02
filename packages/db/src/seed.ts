@@ -1646,11 +1646,19 @@ const madeUpSides: Record<string, 'links' | 'midden' | 'rechts'> = {
 
 /**
  * Gives each made-up player of the season a person, as the import does (one for each page, with
- * the name kept in parts), for the players that have none yet.
+ * the name kept in parts), for the players that have none yet. A goalkeeper's person has the
+ * line `doelman`, so the card Doelmannen of Speeltijd has rows (#1894); the other persons have
+ * no line, as before.
  */
 async function personsForMadeUpPlayers(db: Pick<Database, 'insert' | 'select' | 'update'>, season: string) {
   const squad = await db
-    .select({ id: players.id, name: players.sourceName, page: players.wikipediaPage, searchTerm: players.searchTerm })
+    .select({
+      id: players.id,
+      name: players.sourceName,
+      page: players.wikipediaPage,
+      position: players.position,
+      searchTerm: players.searchTerm,
+    })
     .from(players)
     .where(and(eq(players.season, season), isNotNull(players.wikipediaPage), isNull(players.personId)))
 
@@ -1665,6 +1673,7 @@ async function personsForMadeUpPlayers(db: Pick<Database, 'insert' | 'select' | 
         ...madeUpPersonName(player.name, player.searchTerm),
         name: player.name,
         nameSource: 'manual',
+        ...(player.position === 'doelman' ? { line: 'doelman' as const } : {}),
         ...(madeUpSides[player.name] === undefined ? {} : { side: madeUpSides[player.name] }),
         wikipediaPage: player.page,
       })

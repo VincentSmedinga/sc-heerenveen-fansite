@@ -108,8 +108,8 @@ describe('the page /spelers/speeltijd', () => {
 
     expect(html.match(/<h1[^>]*>.*?<\/h1>/g)).toEqual(['<h1 class="hf-heading-1">Speeltijd</h1>'])
     // The wide column has Alle spelers and Cijfers van de fans, the side column the lists, with
-    // Kaarten after Invallers die scoorden and then the three cards of the whole matches and
-    // the substitutions.
+    // Kaarten and Doelmannen after Invallers die scoorden and then the three cards of the whole
+    // matches and the substitutions.
     expect(cardsOf(html)).toEqual([
       'alle-spelers',
       'cijfers-van-supporters',
@@ -117,6 +117,7 @@ describe('the page /spelers/speeltijd', () => {
       'assists',
       'invallers-die-scoorden',
       'kaarten',
+      'doelmannen',
       'negentig-minuten',
       'starters',
       'finishers',
@@ -140,6 +141,7 @@ describe('the page /spelers/speeltijd', () => {
       'assists',
       'invallers-die-scoorden',
       'kaarten',
+      'doelmannen',
       'negentig-minuten',
       'starters',
       'finishers',
@@ -185,18 +187,66 @@ describe('the page /spelers/speeltijd', () => {
   it('says on every card of a season that is partly covered from how many matches it comes', async () => {
     const html = await render()
 
-    for (const id of ['alle-spelers', 'minuten', 'assists', 'invallers-die-scoorden', 'kaarten', 'negentig-minuten']) {
+    for (const id of [
+      'alle-spelers',
+      'minuten',
+      'assists',
+      'invallers-die-scoorden',
+      'kaarten',
+      'doelmannen',
+      'negentig-minuten',
+    ]) {
       expect(cardText(html, id)).toContain('Van 2 van de 14 wedstrijden kennen we')
     }
     expect(cardText(html, 'kaarten')).toContain('Van 2 van de 14 wedstrijden kennen we de kaarten niet.')
+    expect(cardText(html, 'doelmannen')).toContain('Van 2 van de 14 wedstrijden kennen we de doelmannen niet.')
+  })
+
+  it('has the card Doelmannen with a row for each goalkeeper, also the one on the bench, the most minutes first', async () => {
+    const html = await render({ competitie: 'eredivisie' })
+    const card = html.slice(
+      html.indexOf('aria-labelledby="doelmannen"'),
+      html.indexOf('aria-labelledby="negentig-minuten"'),
+    )
+
+    expect(card).toMatch(/<h2 class="hf-heading-2[^"]*" id="doelmannen">/)
+    expect(card).toContain(
+      '<caption class="hf-visually-hidden">De doelmannen van sc Heerenveen in het seizoen 2026/27, in de Eredivisie, met hun wedstrijden, minuten en keren de nul gehouden</caption>',
+    )
+    // The columns are named for a screen reader by the words of tableColumns.
+    expect(
+      [...card.matchAll(/<th[^>]*scope="col"[^>]*>(.*?)<\/th>/gs)].map(([, cell]) => cell!.replaceAll(/<[^>]*>/g, '')),
+    ).toEqual(['Doelman', 'gespeeld', 'minuten', 'nul'])
+    const rows = [...card.matchAll(/<tr>(.*?)<\/tr>/gs)]
+      .slice(1)
+      .map(([, row]) =>
+        [...row!.matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/gs)].map(([, cell]) => cell!.replaceAll(/<[^>]*>/g, '')),
+      )
+    expect(rows).toEqual([
+      ['Pim Mees', '10', '900', '4'],
+      ['Kees Reserve', '0', '0', '0'],
+    ])
+    expect(cardText(html, 'doelmannen')).toContain('2 doelmannen staan in de verslagen')
+    expect(html).toContain('class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="doelmannen"')
+  })
+
+  it('says on the card Doelmannen that no goalkeeper is in the reports yet, without a table or an image', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({
+      ...figuresData,
+      players: figuresData.players.map((player) => ({ ...player, personLine: null })),
+    })
+    const html = await render()
+
+    expect(cardText(html, 'doelmannen')).toContain('Nog geen doelman in de verslagen.')
+    expect(html).toContain('class="hf-card hf-card-soft" aria-labelledby="doelmannen"')
+    expect(
+      html.slice(html.indexOf('aria-labelledby="doelmannen"'), html.indexOf('aria-labelledby="negentig-minuten"')),
+    ).not.toContain('<table')
   })
 
   it('has the card Kaarten with the yellow and the red of each player, a yellow-red card as one of each, and the sentence that says so', async () => {
     const html = await render({ competitie: 'eredivisie' })
-    const card = html.slice(
-      html.indexOf('aria-labelledby="kaarten"'),
-      html.indexOf('aria-labelledby="negentig-minuten"'),
-    )
+    const card = html.slice(html.indexOf('aria-labelledby="kaarten"'), html.indexOf('aria-labelledby="doelmannen"'))
 
     expect(card).toMatch(/<h2 class="hf-heading-2[^"]*" id="kaarten">/)
     expect(card).toContain(

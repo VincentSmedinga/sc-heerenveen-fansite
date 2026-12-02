@@ -17,7 +17,7 @@ import {
   SeasonCard,
   TopScorersCard,
 } from './MatchViews'
-import { AllPlayersCard, RankingCard } from './ReportFiguresCards'
+import { AllPlayersCard, GoalkeepersCard, RankingCard } from './ReportFiguresCards'
 import { SeasonSquadCard } from './SeasonSquadCard'
 import { matchData } from './test-matches'
 import { withoutIcons } from './without-icons'
@@ -244,6 +244,13 @@ describe('the cards with the figures of the reports in a season that is over', (
       'In de verslagen van 2007/08 staan geen spelers.',
     )
     expect(plain(html(<AllPlayersCard {...props} />))).toContain('Er staan nog geen spelers in de verslagen.')
+  })
+
+  it('names the season on the card Doelmannen', () => {
+    expect(plain(html(<GoalkeepersCard {...props} seasonOnImage={over} />))).toContain(
+      'In de verslagen van 2007/08 staat geen doelman.',
+    )
+    expect(plain(html(<GoalkeepersCard {...props} />))).toContain('Nog geen doelman in de verslagen.')
   })
 })
 

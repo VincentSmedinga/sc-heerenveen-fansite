@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { figureRows, rankedPlaces } from './report-figures'
+import { figureRows, goalkeeperRows, rankedPlaces } from './report-figures'
 import { reportPlayer, reportPlayers } from './test-report-figures'
 
 describe('rankedPlaces', () => {
@@ -161,5 +161,33 @@ describe('figureRows', () => {
       substitutedOff: 0,
       yellow: 0,
     })
+  })
+})
+
+describe('goalkeeperRows', () => {
+  it('has every goalkeeper of the reports, also one on the bench, the most minutes first and then by family name, with a link where he has a page', () => {
+    const keeper = (id: number, given: string, family: string, values: Parameters<typeof reportPlayer>[2]) =>
+      reportPlayer(id, `${given} ${family}`, {
+        personFamilyName: family,
+        personGivenName: given,
+        personLine: 'doelman',
+        ...values,
+      })
+    const rows = goalkeeperRows([
+      keeper(1, 'Tom', 'Wouda', { matches: 1, minutes: 90 }),
+      keeper(2, 'Bas', 'Aal', { cleanSheets: 6, matches: 15, minutes: 1350, personSlug: 'bas-aal' }),
+      keeper(3, 'Cor', 'Bok', {}),
+      keeper(4, 'Dirk', 'Eik', { matches: 1, minutes: 90 }),
+      // A field player with a clean sheet is no goalkeeper, nor is a player without a line.
+      reportPlayer(5, 'Evert Fok', { cleanSheets: 3, matches: 5, minutes: 450, personLine: 'verdediger' }),
+      reportPlayer(6, 'Frits Gans', { cleanSheets: 2, matches: 3, minutes: 270 }),
+    ])
+
+    expect(rows.map((row) => [row.surname, row.matches, row.minutes, row.cleanSheets, row.href])).toEqual([
+      ['Aal', 15, 1350, 6, '/spelers/bas-aal'],
+      ['Eik', 1, 90, 0, undefined],
+      ['Wouda', 1, 90, 0, undefined],
+      ['Bok', 0, 0, 0, undefined],
+    ])
   })
 })

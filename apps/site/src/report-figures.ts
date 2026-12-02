@@ -8,9 +8,9 @@ import { personNameParts, personSortName } from './player-name'
 
 // What the cards of the page Spelers work out from the match reports (#832): the lists of the
 // assists, the minutes, the substitutes who scored (#1224), the whole matches, the times off
-// and the times on (#1881), the cards (#1893), and the table of all the players. The numbers
-// come from `readPlayerReportStats`, which counts the reports that are `klaar`; this file only
-// puts them in order and in the shape the components show.
+// and the times on (#1881), the cards (#1893), the goalkeepers (#1894), and the table of all
+// the players. The numbers come from `readPlayerReportStats`, which counts the reports that
+// are `klaar`; this file only puts them in order and in the shape the components show.
 
 /** How many places the lists of the assists and the minutes have, as the goal scorers do. */
 export const reportPlaces = 5
@@ -31,6 +31,18 @@ const cardsOf = (stats: PlayerReportStats) => ({
   red: stats.redCards + stats.yellowRedCards,
   yellow: stats.yellowCards + stats.yellowRedCards,
 })
+
+/** A row of the card Doelmannen: a goalkeeper with his matches, minutes and clean sheets. */
+export type GoalkeeperRow = {
+  cleanSheets: number
+  givenName?: string | undefined
+  href?: string
+  id: number
+  matches: number
+  minutes: number
+  name: string
+  surname: string
+}
 
 /** The figures of the players of a season and a competition choice, and what they rest on. */
 export type ReportFigures = {
@@ -65,6 +77,27 @@ export function figureRows(players: readonly PlayerReportStats[]): PlayerFigures
       substituted: stats.substitutions,
       substitutedOff: stats.substitutedOff,
       ...cardsOf(stats),
+      ...nameOf(stats),
+      ...hrefOf(stats),
+    }))
+}
+
+/**
+ * The rows of the card Doelmannen (#1894): every player of ours with the line `doelman` who
+ * stood in a report, also on the bench without coming on, the most minutes first and then by
+ * name. The matches are the ones he played, in the line-up or from the bench, and the clean
+ * sheets those of `cleanSheets`.
+ */
+export function goalkeeperRows(players: readonly PlayerReportStats[]): GoalkeeperRow[] {
+  return players
+    .filter((stats) => stats.personLine === 'doelman')
+    .toSorted((a, b) => b.minutes - a.minutes || byName(a, b))
+    .map((stats) => ({
+      cleanSheets: stats.cleanSheets,
+      id: stats.playerId,
+      matches: stats.matches,
+      minutes: stats.minutes,
+      name: stats.name,
       ...nameOf(stats),
       ...hrefOf(stats),
     }))

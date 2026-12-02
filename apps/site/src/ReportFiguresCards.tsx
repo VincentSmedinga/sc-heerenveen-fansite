@@ -3,8 +3,10 @@ import {
   DataTable,
   Heading,
   PlayerFiguresTable,
+  PlayerName,
   type TableColumn,
   tableColumns,
+  tableLegend,
   Text,
   TopScorersTable,
 } from '@fansite/design-system'
@@ -13,15 +15,15 @@ import type { ReportFigures } from './report-figures'
 
 import { type CompetitionChoice, competitionWords } from './competition'
 import { DataLine, missingData } from './DataLine'
-import { figureRows, type RankedFigure, rankedPlaces, reportPlaces } from './report-figures'
+import { figureRows, goalkeeperRows, type RankedFigure, rankedPlaces, reportPlaces } from './report-figures'
 
 // The cards of the page Spelers with the figures of the match reports (#832): the lists of the
 // assists, the minutes, the substitutes who scored, the whole matches, the times a player went
-// off and the times he came on (#1881), the cards (#1893), and the table of all the players.
-// They count only the reports that are `klaar`, say of how many played matches they miss that
-// report, and name no source: they are our own data. Only a season that is over has its name
-// on the image (`seasonOnImage`), and a card of it without anything to show names it and
-// doesn't say "nog".
+// off and the times he came on (#1881), the cards (#1893), the goalkeepers (#1894), and the
+// table of all the players. They count only the reports that are `klaar`, say of how many
+// played matches they miss that report, and name no source: they are our own data. Only a
+// season that is over has its name on the image (`seasonOnImage`), and a card of it without
+// anything to show names it and doesn't say "nog".
 
 /** What the figures rest on: the line under the content of a card. */
 function Footing({ figures, what }: { figures: Pick<ReportFigures, 'known' | 'played'>; what: string }) {
@@ -234,6 +236,69 @@ export function RankingCard({
         </>
       )}
       <Footing figures={figures} what={words.unknown} />
+    </Card>
+  )
+}
+
+/** The columns of the card Doelmannen: the matches he played, his minutes, his clean sheets. */
+const goalkeeperColumns = [tableColumns.played, tableColumns.minutes, tableColumns.cleanSheets] as const
+
+/**
+ * The card Doelmannen (#1894): a row for each goalkeeper of the reports, also one who stayed on
+ * the bench, with the matches he played, his minutes and his clean sheets, the most minutes
+ * first (`goalkeeperRows`). A clean sheet is a line-up in which he was not taken off or sent
+ * off and we conceded nothing. Under it what the figures rest on. The card is soft and in the
+ * sidebar, after Kaarten, and has the button for an image.
+ */
+export function GoalkeepersCard({
+  competition,
+  competitions,
+  figures,
+  season,
+  seasonOnImage,
+}: {
+  competition: CompetitionChoice
+  /** The competitions of the matches of the season, which name the league. */
+  competitions: readonly string[]
+  figures: ReportFigures
+  season: string
+  seasonOnImage?: string | undefined
+}) {
+  const rows = goalkeeperRows(figures.players)
+
+  return (
+    <Card
+      aria-labelledby="doelmannen"
+      shareable={rows.length > 0 ? { season: seasonOnImage } : undefined}
+      surface="soft"
+    >
+      <Heading anchor id="doelmannen" level={2}>
+        Doelmannen
+      </Heading>
+      {rows.length === 0 ? (
+        <Text>
+          {seasonOnImage === undefined
+            ? 'Nog geen doelman in de verslagen.'
+            : `In de verslagen van ${seasonOnImage} staat geen doelman.`}
+        </Text>
+      ) : (
+        <>
+          <Text>
+            {rows.length === 1 ? '1 doelman staat in de verslagen' : `${rows.length} doelmannen staan in de verslagen`}
+          </Text>
+          <DataTable
+            caption={`De doelmannen van sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition, competitions)}, met hun wedstrijden, minuten en keren de nul gehouden`}
+            columns={['Doelman', tableColumns.played, { ...tableColumns.minutes, key: true }, tableColumns.cleanSheets]}
+            legend={tableLegend(goalkeeperColumns, { fullStop: true })}
+            rows={rows.map((row) => ({
+              cells: [row.matches, row.minutes, row.cleanSheets],
+              display: <PlayerName givenName={row.givenName} href={row.href} surname={row.surname} />,
+              header: row.name,
+            }))}
+          />
+        </>
+      )}
+      <Footing figures={figures} what="de doelmannen" />
     </Card>
   )
 }

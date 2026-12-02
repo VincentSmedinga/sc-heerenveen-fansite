@@ -9850,3 +9850,32 @@
 - **Waarom:** supporters willen weten wie de meeste kaarten kreeg, en de verslagen hebben ze: 760 kaarten van ons in 407 wedstrijden, in de kopie van acceptatie van 25 november 2026.
   Een bestaande kaart met één extra kolom houdt de zijkolom rustig.
 - **Alternatieven:** twee kaarten, een voor geel en een voor rood (de rode lijst is bijna altijd een of twee namen); een kolom met het totaal erbij (drie getallen in een smalle kaart, en het totaal is Geel plus Rood); de geel-rode kaart als derde kolom (zo telt geen andere tabel van de site).
+
+## Speeltijd heeft de kaart Doelmannen: wedstrijden, minuten en keren de nul gehouden per doelman
+
+- **Datum:** 3 december 2026
+- **Besluit:** de zijkolom van Speeltijd heeft de zachte kaart Doelmannen, direct na Kaarten en voor Negentig minuten, met het anker `#doelmannen` (#1894).
+  Ze heeft de knop voor een afbeelding, zoals de kaarten ernaast.
+  - **Wie een doelman is:** een speler van ons met de linie `doelman` (`persons.line`).
+    Elke doelman die in een verslag van het seizoen stond, heeft een rij, ook wie op de bank bleef: die heeft 0, 0 en 0.
+  - **De kolommen:** gespeeld, minuten en nul, de woorden en iconen van `tableColumns` die de tabel van een doelman op zijn eigen pagina ook heeft, met de legenda eronder.
+    Gespeeld zijn de wedstrijden in het veld, in de basis of als invaller; minuten zijn de `minutes` van `readPlayerReportStats`, zoals in Alle spelers.
+  - **De nul:** een wedstrijd in de basis waarin hij niet werd gewisseld, geen rode of geel-rode kaart kreeg en we niets tegenkregen (`goals_against` van de wedstrijd is 0).
+    Dat is de regel van `wholeMatches` met een tegendoelpunt minder, dezelfde als voor de nul op de pagina van een doelman.
+    Een tegendoelpunt in de verlenging telt mee, de strafschoppen na de verlenging niet.
+    Een doelman die inviel, krijgt de nul niet.
+    `readPlayerReportStats` geeft dit als `cleanSheets` en de linie als `personLine`; de kaart leest ze alleen voor een doelman.
+  - **De volgorde:** de meeste minuten eerst, dan op achternaam; de minuten zijn het kerngetal van de tabel, en de bezoeker kan sorteren.
+    De tabel is een `DataTable` zonder plekken, omdat ze geen ranglijst is.
+  - **Wat de gegevens beperkt:** de regel onderaan de kaart is dezelfde als bij Kaarten en Assists: "Van 2 van de 14 wedstrijden kennen we de doelmannen niet.".
+    Rust de kaart op alle gespeelde wedstrijden, dan staat er niets.
+    Het issue noemde "Op basis van X van de Y gespeelde wedstrijden"; de kaart volgt Kaarten en het hoofdstuk Redactie.
+  - **Leeg:** "Nog geen doelman in de verslagen." in het lopende seizoen, en "In de verslagen van 2005/06 staat geen doelman." in een afgelopen seizoen.
+  - **Waar en wanneer:** alleen bij een seizoen met minstens één verslag dat klaar is, zoals de kaarten ernaast, en ze volgt de keuze van competitie.
+    Niet over alle seizoenen: dat wacht op de opstellingen van alle seizoenen (#1226).
+  - **De gegevens om te testen:** in de seed krijgen de verzonnen doelmannen de linie `doelman`, zodat de kaart in de rooktest en op de screenshots rijen heeft.
+    De andere verzonnen personen houden geen linie.
+- **Waarom:** supporters willen weten hoe vaak onze doelman de nul hield.
+  In de kopie van acceptatie van 25 november 2026 begon in elk van de 520 wedstrijden met een opstelling één van 10 doelmannen, en in 155 kregen we niets tegen.
+  Vijf doelmannen in de basis gingen eruit voor een wissel, twee daarvan in wedstrijden zonder tegendoelpunt, dus de kaart telt 153 keer de nul.
+- **Alternatieven:** de nul ook voor een doelman die gewisseld werd of inviel (dan krijgen twee doelmannen in één wedstrijd de nul); een top 5 op de keren de nul (de bank en de weinig gebruikte doelmannen vallen dan weg); nieuwe woorden "Wedstrijden" en "Nul gehouden" in `tableColumns` (dan heeft dezelfde kolom op twee pagina's twee namen).

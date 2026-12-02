@@ -1917,8 +1917,9 @@ await withEmptyDatabase((database) =>
     // The theme page Speeltijd of Spelers (#1888), for a season with line-ups. The made-up
     // season has one match report that is klaar, so the heading is the only h1, the cards of
     // the reports are there (Alle spelers white in the wide column; Minuten, Assists, Invallers
-    // die scoorden, Kaarten (#1893), Negentig minuten, Starters and Finishers soft in the side
-    // column), there is no bar "Op deze pagina", and the season picker has no "Alle seizoenen".
+    // die scoorden, Kaarten (#1893), Doelmannen (#1894), Negentig minuten, Starters and
+    // Finishers soft in the side column), there is no bar "Op deze pagina", and the season
+    // picker has no "Alle seizoenen".
     const playingTimePage = await fetch(`${origin}/spelers/speeltijd`)
     const playingTimeHtml = await playingTimePage.text()
     assert.equal(playingTimePage.status, 200)
@@ -1935,6 +1936,7 @@ await withEmptyDatabase((database) =>
         'assists',
         'invallers-die-scoorden',
         'kaarten',
+        'doelmannen',
         'negentig-minuten',
         'starters',
         'finishers',
@@ -1946,13 +1948,13 @@ await withEmptyDatabase((database) =>
     )
     assert.match(
       playingTimeHtml,
-      /style="grid-area:side" aria-label="De minuten, assists, invallers, kaarten en wissels"><section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="minuten">/,
+      /style="grid-area:side" aria-label="De minuten, assists, invallers, kaarten, doelmannen en wissels"><section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="minuten">/,
     )
     // Kaarten (#1893): the made-up report has a yellow and a yellow-red card of one player, so
     // the list has the columns Geel and Rood, his row, and the sentence on the yellow-red card.
     const cardsCard = playingTimeHtml.slice(
       playingTimeHtml.indexOf('aria-labelledby="kaarten"'),
-      playingTimeHtml.indexOf('aria-labelledby="negentig-minuten"'),
+      playingTimeHtml.indexOf('aria-labelledby="doelmannen"'),
     )
     assert.match(cardsCard, /<caption class="hf-visually-hidden">De top 5 van de spelers met de meeste kaarten/)
     assert.match(
@@ -1961,6 +1963,15 @@ await withEmptyDatabase((database) =>
     )
     assert.match(cardsCard, /<th scope="row">.*?Boerema/s)
     assert.match(cardsCard, /Een geel-rode kaart telt als een gele en een rode\./)
+    // Doelmannen (#1894): the made-up goalkeeper in the line-up has a row, and so has the one
+    // on the bench, under the columns gespeeld, minuten and nul.
+    const goalkeepersCard = playingTimeHtml.slice(
+      playingTimeHtml.indexOf('aria-labelledby="doelmannen"'),
+      playingTimeHtml.indexOf('aria-labelledby="negentig-minuten"'),
+    )
+    assert.match(goalkeepersCard, /<caption class="hf-visually-hidden">De doelmannen van sc Heerenveen in het seizoen/)
+    assert.match(goalkeepersCard, />gespeeld<.*?>minuten<.*?>nul</s)
+    assert.match(goalkeepersCard, /<th scope="row">.*?Brandsma.*?<th scope="row">.*?Oosting/s)
     assert.match(playingTimeHtml, /<form [^>]*action="\/spelers\/speeltijd\/kies"/)
     assert.doesNotMatch(playingTimeHtml, /Alle seizoenen/)
     assert.match(
