@@ -2,6 +2,7 @@ import { fireEvent, render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { BarChart, type BarChartBar } from './BarChart'
+import { type BarChartSlice } from './slices'
 
 const win: BarChartBar = { tone: 'positive', value: 3 }
 const draw: BarChartBar = { tone: 'neutral', value: 1 }
@@ -683,5 +684,213 @@ describe('BarChart.Trend', () => {
     expect(container.querySelector('.hf-bar-chart-bar-label')?.textContent).toBe('7')
     expect(container.querySelector('.hf-bar-chart')?.className).toContain('hf-bar-chart-labelled')
     expect(container.querySelector('.hf-chart-tone-plain')).not.toBeNull()
+  })
+})
+
+describe('BarChart slices', () => {
+  const none = { medium: null, narrow: null, wide: null }
+  const sliceBars = Array.from({ length: 40 }, () => null)
+
+  const first: BarChartSlice = {
+    from: 0,
+    name: 'Eerste',
+    places: { medium: { row: 1 }, narrow: { row: 2 }, wide: { row: 0 } },
+    to: 2.25,
+  }
+
+  /** The place of each slice in percent of the plot, as the chart gives it to its style. */
+  const placesOf = (container: HTMLElement) =>
+    [...container.querySelectorAll<HTMLElement>('.hf-bar-chart-slice')].map((slice) => [
+      Number(slice.style.getPropertyValue('--hf-bar-chart-from')),
+      Number(slice.style.getPropertyValue('--hf-bar-chart-to')),
+    ])
+
+  it('gives the same output without slices as with an empty list, and nothing of the zone', () => {
+    const plain = render(<BarChart bars={sliceBars} max={18} />)
+    const empty = render(<BarChart bars={sliceBars} max={18} slices={[]} />)
+
+    expect(empty.container.innerHTML).toBe(plain.container.innerHTML)
+    expect(plain.container.innerHTML).not.toMatch(/slice|hf-bar-chart-name/u)
+  })
+
+  it('draws no slice for a list of slices that do not reach into the chart or have no length', () => {
+    const { container } = render(
+      <BarChart
+        bars={sliceBars}
+        max={18}
+        slices={[
+          { from: 40, name: 'Buiten', places: none, to: 45 },
+          { from: -3, name: 'Voor', places: none, to: 0 },
+          { from: 5, name: 'Leeg', places: none, to: 5 },
+        ]}
+      />,
+    )
+
+    expect(container.querySelector('.hf-bar-chart-sliced')).toBeNull()
+    expect(container.querySelector('.hf-bar-chart-slices')).toBeNull()
+  })
+
+  it('places a slice in percent of the plot, from the place where it begins, with decimals', () => {
+    const { container } = render(
+      <BarChart
+        bars={sliceBars}
+        max={18}
+        slices={[
+          first,
+          { from: 2.25, name: 'Tweede', places: none, to: 14 },
+          { from: 14, name: 'Derde', places: none, to: 60 },
+        ]}
+      />,
+    )
+
+    // 2.25 of 40 places is 5.63%, the last slice stops at the end of the chart.
+    expect(placesOf(container)).toEqual([
+      [0, 5.63],
+      [5.63, 35],
+      [35, 100],
+    ])
+  })
+
+  it('does not make a slice of a few days wider than it is', () => {
+    const { container } = render(
+      <BarChart bars={sliceBars} max={18} slices={[{ from: 10, name: 'Kort', places: none, to: 10.05 }]} />,
+    )
+
+    expect(placesOf(container)).toEqual([[25, 25.13]])
+    expect(container.querySelector<HTMLElement>('.hf-bar-chart-slice')?.style.minInlineSize).toBe('')
+  })
+
+  it('tints the slices in turn, and a slice that is apart is sand and does not count in the turn', () => {
+    const { container } = render(
+      <BarChart
+        bars={sliceBars}
+        max={18}
+        slices={[
+          { from: 0, name: 'A', places: none, to: 5 },
+          { from: 5, name: 'B', places: none, to: 8 },
+          { apart: true, from: 8, name: 'C', places: none, to: 9 },
+          { from: 9, name: 'D', places: none, to: 12 },
+          { from: 12, name: 'E', places: none, to: 20 },
+        ]}
+      />,
+    )
+
+    expect(
+      [...container.querySelectorAll('.hf-bar-chart-slice')].map((slice) =>
+        [...slice.classList].find((name) => /even|odd|apart/u.test(name)),
+      ),
+    ).toEqual([
+      'hf-bar-chart-slice-even',
+      'hf-bar-chart-slice-odd',
+      'hf-bar-chart-slice-apart',
+      'hf-bar-chart-slice-even',
+      'hf-bar-chart-slice-odd',
+    ])
+  })
+
+  it('gives the first slice no hairline, because the plot begins there', () => {
+    const { container } = render(
+      <BarChart bars={sliceBars} max={18} slices={[first, { from: 2.25, name: 'Tweede', places: none, to: 9 }]} />,
+    )
+
+    expect(
+      [...container.querySelectorAll('.hf-bar-chart-slice')].map((slice) =>
+        slice.classList.contains('hf-bar-chart-slice-first'),
+      ),
+    ).toEqual([true, false])
+  })
+
+  it('puts the name in the row of each step, and in italics for a slice that is apart', () => {
+    const { container } = render(
+      <BarChart
+        bars={sliceBars}
+        max={18}
+        slices={[first, { ...first, apart: true, from: 2.25, name: 'Interim', to: 3 }]}
+      />,
+    )
+    const [name, interim] = [...container.querySelectorAll<HTMLElement>('.hf-bar-chart-name')]
+
+    expect(name?.textContent).toBe('Eerste')
+    expect(
+      ['narrow', 'medium', 'wide'].map((step) => name?.style.getPropertyValue(`--hf-bar-chart-row-${step}`)),
+    ).toEqual(['2', '1', '0'])
+    expect(name?.style.getPropertyValue('--hf-bar-chart-from')).toBe('0')
+    expect(name?.className).not.toMatch(/apart|off|end/u)
+    expect(interim?.className).toContain('hf-bar-chart-name-apart')
+  })
+
+  it('leaves a name out in a step where the page gives it no row, or a row that step has no room for', () => {
+    const { container } = render(
+      <BarChart
+        bars={sliceBars}
+        max={18}
+        slices={[
+          {
+            from: 0,
+            name: 'Weg',
+            // The narrow step has five rows, so row 5 is not there, and the wide step has four.
+            places: { medium: null, narrow: { row: 5 }, wide: { row: 4 } },
+            to: 9,
+          },
+          { from: 9, name: 'Smal weg', places: { medium: { row: 1 }, narrow: null, wide: { row: 3 } }, to: 12 },
+        ]}
+      />,
+    )
+    const names = [...container.querySelectorAll<HTMLElement>('.hf-bar-chart-name')]
+
+    // A name that is left out in every step is not drawn at all.
+    expect(names.map((name) => name.textContent)).toEqual(['Smal weg'])
+    expect(names[0]?.className).toContain('hf-bar-chart-name-off-narrow')
+    expect(names[0]?.className).not.toContain('hf-bar-chart-name-off-medium')
+    expect(names[0]?.className).not.toContain('hf-bar-chart-name-off-wide')
+  })
+
+  it('lets a name end at the right edge in the steps where the page says so', () => {
+    const { container } = render(
+      <BarChart
+        bars={sliceBars}
+        max={18}
+        slices={[
+          {
+            from: 30,
+            name: 'Rand',
+            places: { medium: { end: true, row: 0 }, narrow: { row: 1 }, wide: { row: 0 } },
+            to: 40,
+          },
+        ]}
+      />,
+    )
+    const classes = container.querySelector('.hf-bar-chart-name')?.className ?? ''
+
+    expect(classes).toContain('hf-bar-chart-name-end-medium')
+    expect(classes).not.toContain('hf-bar-chart-name-end-narrow')
+    expect(classes).not.toContain('hf-bar-chart-name-end-wide')
+  })
+
+  it('keeps the slices and the names out of the reach of a screen reader and the keyboard', () => {
+    const { container } = render(<BarChart bars={sliceBars} max={18} slices={[first]} />)
+
+    expect(container.firstElementChild?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelector('a, button, input, [tabindex]')).toBeNull()
+  })
+
+  it('draws the slices under the layers of the chart, and the names over them', () => {
+    const { container } = render(
+      <BarChart bars={sliceBars} max={18} slices={[first]}>
+        <BarChart.Trend values={sliceBars.map((_, index) => index)} />
+      </BarChart>,
+    )
+    const plot = container.querySelector('.hf-bar-chart-plot')
+    const order = [...(plot?.children ?? [])].map((child) => child.getAttribute('class'))
+
+    expect(order[0]).toBe('hf-bar-chart-slices')
+    expect(order.at(-1)).toBe('hf-bar-chart-names')
+    expect(order.indexOf('hf-bar-chart-bars')).toBeLessThan(order.indexOf('hf-bar-chart-trend'))
+  })
+
+  it('gives a chart with slices the room of the name zone above the plot', () => {
+    const { container } = render(<BarChart bars={sliceBars} max={18} slices={[first]} />)
+
+    expect(container.querySelector('.hf-bar-chart')?.className).toContain('hf-bar-chart-sliced')
   })
 })

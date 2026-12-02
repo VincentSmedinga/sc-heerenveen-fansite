@@ -13,6 +13,7 @@ import { formatNumber } from '../../number'
 import { monotonePath, type TrendCurve } from '../chart/trend'
 import { classNames } from '../classNames'
 import { axisLabels, axisLabelWidths } from './axis'
+import { type BarChartSlice, type BarChartSliceStep, barChartSliceSteps, drawnSlices, isRowOf } from './slices'
 import { TrendPointer } from './TrendPointer'
 
 export type BarChartAxis = {
@@ -110,6 +111,15 @@ export type BarChartProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & 
   /** The value of a full bar. It is the scale of the chart, and of a trend on it. */
   max: number
   /**
+   * Stretches of the plot with a tint and a name, such as the periods of the head coaches: from
+   * the ground up to a name zone above the plot, with a hairline at each change. A line over
+   * the chart runs over them, and a stretch of it under the ground stays outside. The names
+   * stand in rows of the zone, and the page says which: the chart measures no text. Without
+   * slices the chart is as it was. Slices and names are part of the picture, so give what they
+   * mean as text next to the chart. See `barChartSliceSteps` for the widths and the rows.
+   */
+  slices?: readonly BarChartSlice[]
+  /**
    * Lines across the chart at these values, and on a chart with room the numbers at the side. A
    * line at 0 is the ground, which is always there. Give only as many as fit under each other:
    * at the default height of 4rem that is three.
@@ -168,6 +178,8 @@ export type BarChartTrendProps = {
   /** One value per place, on the scale of the chart. `null` is a gap, where the line stops. */
   values: readonly (null | number)[]
 }
+
+const barChartSliceStepList = Object.keys(barChartSliceSteps) as BarChartSliceStep[]
 
 const isPair = (slot: BarChartBar | BarChartPair | null): slot is BarChartPair => Array.isArray(slot)
 
@@ -339,6 +351,7 @@ export const BarChart = ({
   className,
   dividers = [],
   max,
+  slices = [],
   style,
   ticks = [],
   tickText = formatNumber,
@@ -381,6 +394,7 @@ export const BarChart = ({
         width: 0,
       })))
     : []
+  const drawn = drawnSlices(slices, slots)
   const layers = Children.map(children, (child) =>
     isValidElement<BarChartTrendProps>(child) && child.type === Trend ? cloneElement(child, { max }) : child,
   )
@@ -393,6 +407,7 @@ export const BarChart = ({
         'hf-bar-chart',
         bars.some((slot) => (isPair(slot) ? slot : [slot]).some((bar) => bar?.label !== undefined)) &&
           'hf-bar-chart-labelled',
+        drawn.length > 0 && 'hf-bar-chart-sliced',
         className,
       )}
       style={{ ...style, '--hf-bar-chart-slots': slots } as CSSProperties}
@@ -410,6 +425,25 @@ export const BarChart = ({
           ))}
         </div>
         <div className="hf-bar-chart-plot">
+          {drawn.length > 0 && (
+            <div className="hf-bar-chart-slices">
+              {drawn.map((slice) => (
+                <span
+                  className={classNames(
+                    'hf-bar-chart-slice',
+                    slices[slice.index]?.apart === true
+                      ? 'hf-bar-chart-slice-apart'
+                      : slice.tint === 0
+                        ? 'hf-bar-chart-slice-even'
+                        : 'hf-bar-chart-slice-odd',
+                    slice.from <= 0 && 'hf-bar-chart-slice-first',
+                  )}
+                  key={slice.index}
+                  style={{ '--hf-bar-chart-from': slice.from, '--hf-bar-chart-to': slice.to } as CSSProperties}
+                />
+              ))}
+            </div>
+          )}
           {ticks
             .filter((tick) => tick > 0)
             .map((tick) => (
@@ -444,6 +478,42 @@ export const BarChart = ({
             ))}
           </div>
           {layers}
+          {drawn.length > 0 && (
+            <div className="hf-bar-chart-names">
+              {drawn.map((slice) => {
+                const own = slices[slice.index]
+                const places = barChartSliceStepList.map((step) => {
+                  const place = own?.places[step] ?? null
+
+                  return { place: isRowOf(step, place) ? place : null, step }
+                })
+
+                return own === undefined || places.every(({ place }) => place === null) ? null : (
+                  <span
+                    className={classNames(
+                      'hf-bar-chart-name',
+                      own.apart === true && 'hf-bar-chart-name-apart',
+                      ...places.flatMap(({ place, step }) => [
+                        place === null && `hf-bar-chart-name-off-${step}`,
+                        place?.end === true && `hf-bar-chart-name-end-${step}`,
+                      ]),
+                    )}
+                    key={slice.index}
+                    style={
+                      {
+                        '--hf-bar-chart-from': slice.from,
+                        ...Object.fromEntries(
+                          places.map(({ place, step }) => [`--hf-bar-chart-row-${step}`, place?.row ?? 0]),
+                        ),
+                      } as CSSProperties
+                    }
+                  >
+                    {own.name}
+                  </span>
+                )
+              })}
+            </div>
+          )}
         </div>
         {axis && (
           <div className="hf-meta hf-bar-chart-axis">

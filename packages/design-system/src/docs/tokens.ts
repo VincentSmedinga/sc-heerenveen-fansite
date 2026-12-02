@@ -294,6 +294,18 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
         name: '--hf-colour-chart-line-edge',
         use: 'Rand om die lijn, die haar losmaakt van de staafjes: wit in licht, de kleur van de kaart in donker',
       },
+      {
+        name: '--hf-colour-background-chart-slice',
+        use: 'Vlak van een staafdiagram, zoals de periode van een hoofdtrainer: de ene lichte tint',
+      },
+      {
+        name: '--hf-colour-background-chart-slice-alternate',
+        use: 'Het volgende vlak van een staafdiagram: de andere tint, zodat twee vlakken naast elkaar te scheiden zijn',
+      },
+      {
+        name: '--hf-colour-background-chart-slice-apart',
+        use: 'Vlak dat apart staat, zoals een interim-trainer: zand',
+      },
       { name: '--hf-colour-border-input', use: 'Rand van invoervelden' },
       { name: '--hf-colour-border-button-soft', use: 'Rand van de zachte knop' },
       { name: '--hf-colour-border-highlight', use: 'Rand van een label met nadruk' },
