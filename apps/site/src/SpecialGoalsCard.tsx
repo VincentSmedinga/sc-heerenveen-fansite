@@ -1,13 +1,11 @@
 import type { PublicMatch } from '@fansite/db/queries'
 
-import { Card, DescriptionList, Heading, PlayerName, Text } from '@fansite/design-system'
-import { Fragment } from 'react'
-
-import type { MultiGoalScorer } from './matches'
+import { Card, DescriptionList, Heading, Text } from '@fansite/design-system'
 
 import { type CompetitionChoice } from './competition'
 import { specialGoalsOf } from './matches'
 import { BasedOn, imageCredit } from './MatchViews'
+import { MultiGoalValue } from './PlayerGoalsCards'
 
 /**
  * The card of the page Spelers with the goals that stand out: the hattricks and doubles of the
@@ -80,29 +78,6 @@ export function SpecialGoalsCard({
         </Text>
       )}
     </Card>
-  )
-}
-
-/**
- * The players of the hattricks or the doubles on one line, each with his name as one name (see
- * `PlayerName`), separated by commas, and for a player who did it more than once how often
- * (`2×`). Nobody has any: the words of `nobody` (the pair marks it as empty, so it is quiet).
- */
-function MultiGoalValue({ nobody, players }: { nobody: string; players: MultiGoalScorer[] }) {
-  if (players.length === 0) {
-    return <Text>{nobody}</Text>
-  }
-
-  return (
-    <Text>
-      {players.map(({ givenName, href, id, surname, times }, index) => (
-        <Fragment key={id}>
-          {index > 0 && ', '}
-          <PlayerName givenName={givenName} href={href} surname={surname} />
-          {times > 1 && ` ${times}×`}
-        </Fragment>
-      ))}
-    </Text>
   )
 }
 

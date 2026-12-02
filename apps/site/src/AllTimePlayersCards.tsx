@@ -180,11 +180,14 @@ export function ClubTopScorersCard({
  */
 export function HattricksCard({
   competition,
+  coverage,
   hattricks,
   matches,
   reportHrefs,
 }: {
   competition: CompetitionChoice
+  /** The played matches of the card, and of them the ones whose goals we know. */
+  coverage?: { known: number; played: number }
   hattricks: { list: Hattrick[]; top: CountPlace[]; total: number }
   matches: readonly AllTimeMatch[]
   reportHrefs: ReadonlyMap<string, string>
@@ -225,6 +228,7 @@ export function HattricksCard({
           })}
         </List>
       </Disclosure>
+      {coverage !== undefined && <DataLine missing={[missingData(coverage.known, coverage.played, 'de doelpunten')]} />}
     </Card>
   )
 }
@@ -304,17 +308,28 @@ const recordNames = [
  * youngest and the oldest scorer and the fastest goal, each with the player and the match or
  * the season. Players who share a record are all on its line. The match is a link when it has a
  * page (`reportHrefs`, by season, competition and round). It is built like the card Records of
- * the theme page Resultaten: a soft card with a stacked `DescriptionList`, the name above each
- * value. It stands on top of the sidebar. A record the data has nothing for is left out.
+ * the theme page Resultaten: a stacked `DescriptionList`, the name above each value. It is soft
+ * and stands on top of the sidebar of Cijfers. A record the data has nothing for is left out.
+ *
+ * On the theme page Doelpunten of Spelers it is white, in the main column, and a line under
+ * it says for how many matches we know the goals (`coverage`). With all seasons (`withSeason`)
+ * each line names the season of the match too.
  */
 export function PlayerRecordsCard({
+  coverage,
   matches,
   records,
   reportHrefs,
+  surface = 'soft',
+  withSeason = false,
 }: {
+  /** The played matches of the card, and of them the ones whose goals we know. */
+  coverage?: { known: number; played: number }
   matches: readonly AllTimeMatch[]
   records: PlayerRecords
   reportHrefs: ReadonlyMap<string, string>
+  surface?: 'default' | 'soft'
+  withSeason?: boolean
 }) {
   const entryLine = (entry: RecordEntry) => {
     const { match, scorer, season } = entry
@@ -331,6 +346,7 @@ export function PlayerRecordsCard({
             {', '}
             {href === undefined ? match.label : <Link href={href}>{match.label}</Link>}
             {`, ${formatTableDay(match.date)}`}
+            {withSeason && `, seizoen ${match.season}`}
           </>
         )}
       </Text>
@@ -338,7 +354,7 @@ export function PlayerRecordsCard({
   }
 
   return (
-    <Card aria-labelledby="records" shareable={imageCredit(true, undefined, [...matches])} surface="soft">
+    <Card aria-labelledby="records" shareable={imageCredit(true, undefined, [...matches])} surface={surface}>
       <Heading anchor id="records" level={2}>
         Records
       </Heading>
@@ -360,6 +376,7 @@ export function PlayerRecordsCard({
         De leeftijd is op de dag van de wedstrijd. Spelers zonder geboortedag tellen niet mee voor de jongste en de
         oudste.
       </Text>
+      {coverage !== undefined && <DataLine missing={[missingData(coverage.known, coverage.played, 'de doelpunten')]} />}
     </Card>
   )
 }

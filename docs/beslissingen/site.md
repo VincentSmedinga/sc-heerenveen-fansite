@@ -5761,6 +5761,9 @@
 - **Alternatieven:** de jaren van de eerste tot de laatste doelpunten (zegt niets over zijn tijd bij de club); een tabel met de top 25 in de `Disclosure`, ook de eerste tien (dubbel); een eigen pagina Records.
 - **Later:** zie _De rest van een lijst komt met een knop in dezelfde tabel of lijst erbij_ (26 november 2026): de plaatsen 11 tot en met 25 staan niet meer in een tweede tabel onder een `Disclosure`, maar in dezelfde tabel achter de knop "Toon de top 25".
   De hattricks houden hun `Disclosure`.
+- **Later:** zie _Bijzondere doelpunten is gesplitst, zodat elke kaart bij een seizoen en bij alle seizoenen bestaat_ (2 december 2026): Hattricks en Strafschoppen staan op Doelpunten van Spelers, bij een seizoen en bij alle seizoenen.
+  De kaart heet daar Strafschoppen in plaats van Strafschoppen benut, en toont boven de top 5 een zin met het aandeel van onze doelpunten dat een strafschop was.
+  Op `/spelers/cijfers/alle` blijven de kaarten tot #1890 zoals ze waren.
 
 ## Spelers · Cijfers heeft de kaart Invallers die scoorden
 
@@ -5863,6 +5866,9 @@
 - **Waarom:** de records van onze spelers horen bij de erelijst van de pagina, en wat we uit doelpunten en geboortedatums kunnen weten, is genoeg.
   Records over wedstrijden, minuten, assists of kaarten per speler staan er niet, omdat we de opstellingen van 2007/08 tot en met 2025/26 missen (zie #1207).
 - **Alternatieven:** een record voor de speler met de meeste wedstrijden (de opstellingen ontbreken); bij een gedeeld record alleen de eerste tonen; de geboortedatum tonen.
+- **Later:** zie _Bijzondere doelpunten is gesplitst, zodat elke kaart bij een seizoen en bij alle seizoenen bestaat_ (2 december 2026): Records staat ook op Doelpunten van Spelers, op het witte vlak in de hoofdkolom na Doelpuntenmakers, en bij een seizoen zonder de meeste doelpunten in een seizoen.
+  Bij alle seizoenen noemt elke regel ook het seizoen van de wedstrijd.
+  Op `/spelers/cijfers/alle` blijft de kaart tot #1890 zoals ze was.
 
 ## Wedstrijden · Cijfers heeft de kaart Seizoen voor seizoen, met een rij per seizoen
 
@@ -9681,3 +9687,32 @@
   Het is dus de pagina die voor elk seizoen werkt, met dezelfde opbouw en dezelfde regels als de themapagina's van Wedstrijden.
   Eén opbouw voor beide scheelt onderhoud en houdt de pagina's gelijk voor wie ze met een toetsenbord of een schermlezer gebruikt.
 - **Alternatieven:** een eigen opbouw voor Spelers; de kaart Topscorers sinds 1990/91 houden naast Doelpuntenmakers bij alle seizoenen; de regel "Op basis van" met de woorden van `BasedOn` ("Van 27 van de 34 wedstrijden kennen we de doelpunten niet.").
+
+## Bijzondere doelpunten is gesplitst, zodat elke kaart bij een seizoen en bij alle seizoenen bestaat
+
+- **Datum:** 2 december 2026
+- **Besluit:** de kaart Bijzondere doelpunten komt niet terug op Doelpunten van Spelers.
+  Haar delen zijn drie kaarten die er wel zijn, bij een seizoen en bij alle seizoenen (#1887):
+  - **Records** is wit, in de brede kolom na Doelpuntenmakers (`#records`).
+    De regels zijn de meeste doelpunten in één wedstrijd, de jongste en de oudste doelpuntenmaker en het snelste doelpunt.
+    Bij alle seizoenen staat de meeste doelpunten in één seizoen erbij, en noemt elke regel het seizoen.
+    Bij een seizoen vervalt die regel, want de bovenste rij van Doelpuntenmakers zegt het al (`playerRecordsOf` met `scope` `season`).
+  - **Hattricks** is zacht, in de zijkolom (`#hattricks`).
+    Bij alle seizoenen is het de kaart van Cijfers: het aantal, de spelers met de meeste en elke hattrick achter "Toon meer".
+    Bij een seizoen staan onder "Hattricks" de spelers die er een maakten, met "2×" bij een speler die het vaker deed, en onder "Dubbelslagen" de spelers met twee doelpunten in één wedstrijd.
+    Een speler met een hattrick staat in die wedstrijd niet ook bij de dubbelslagen, en kan er in een andere wedstrijd wel een hebben.
+    Zonder hattricks staat er "Nog geen", en bij een seizoen dat voorbij is "Geen".
+  - **Strafschoppen** is zacht, in de zijkolom na Hattricks (`#strafschoppen`).
+    De zin is "3 van de 65 doelpunten was een strafschop (5%)", met een nul als getal ("0 van de 65") en bij één doelpunt in woorden.
+    Een aandeel dat naar 0 afrondt, staat als "minder dan 1%", zodat een strafschop er nooit uitziet als geen.
+    Bij alle seizoenen staan boven de zin de eerste vijf plaatsen van de spelers met de meeste strafschoppen.
+  - **De eigen doelpunten** zijn een kerngetal van Doelpunten (#1886) en hebben geen kaart.
+  - **Zonder doelpunt van ons** zijn er geen Records, Hattricks en Strafschoppen: een seizoen waarvan we geen doelpunten kennen heeft er niets over te zeggen.
+  - **Onder elke kaart** staat met `DataLine` van hoeveel wedstrijden we de doelpunten niet kennen, zoals onder Doelpuntenmakers.
+  - **De volgorde:** brede kolom Doelpuntenmakers, Records; zijkolom Hattricks, Strafschoppen, Doelpunten per linie en bij alle seizoenen Doelpunten per land.
+    Matchwinnaars (#1892) komt later tussen Doelpuntenmakers en Records.
+  - **De kaarten op Cijfers** blijven tot #1890 zoals ze zijn, ook de kaart Bijzondere doelpunten.
+- **Waarom:** de kaart Bijzondere doelpunten bestond alleen bij een seizoen, en Records, Hattricks en Strafschoppen benut alleen bij alle seizoenen.
+  De kaarten nemen een lijst wedstrijden, dus een seizoen is dezelfde berekening op minder wedstrijden.
+  Zo heeft elke kaart van Doelpunten beide bereiken, en past de pagina bij haar seizoenskiezer met "Alle seizoenen".
+- **Alternatieven:** de kaart Bijzondere doelpunten houden bij een seizoen en de drie kaarten alleen bij alle seizoenen; Records ook bij een seizoen met de meeste doelpunten in een seizoen (de eerste rij van Doelpuntenmakers zegt het al).

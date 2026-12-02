@@ -4,14 +4,18 @@ import { seasonOf } from '@fansite/db/season'
 import { Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
+import { playerRecordsOf } from '#src/all-time-players'
+import { PlayerRecordsCard } from '#src/AllTimePlayersCards'
 import { parseCompetition } from '#src/competition'
 import { reasonOf } from '#src/errors'
 import { goalsByLineOf, type PersonTraits } from '#src/goal-groups'
 import { GoalsPerLineCard } from '#src/GoalGroupsCards'
 import { sourceOf } from '#src/match-sources'
-import { choiceFor, getPersonTraits, homeAwayOf } from '#src/matches'
+import { choiceFor, getPersonTraits, homeAwayOf, specialGoalsOf } from '#src/matches'
 import { SourceCredit, TopScorersCard } from '#src/MatchViews'
+import { readBirthDates, readReportHrefs } from '#src/player-goal-data'
 import { basedOnSentence, playerGoalsOf } from '#src/player-goals'
+import { PlayerPenaltiesCard, SeasonHattricksCard } from '#src/PlayerGoalsCards'
 import { loadSeasonPage, playerGoalsPath, type SearchParams } from '#src/season-page'
 import { getSeasonPlayerStats } from '#src/season-player-stats'
 import { seasonAddress } from '#src/seasons'
@@ -34,11 +38,13 @@ export const playerGoalsMetadata = (season: string): Promise<Metadata> =>
  * Doelpunten of the players of a season: `/spelers/doelpunten` for the current season and
  * `/spelers/doelpunten/2025-26` for another, which is what the two routes render. It is a theme
  * page (see ThemePage), the first of Spelers: the choices are the season and the competition,
- * the key figures count the goals of the players, the wide column has Doelpuntenmakers and the
- * side column Doelpunten per linie. Doelpunten per land counts all seasons, so a season has no
- * such card. The key figures and the cards count all the matches, or those of one choice of
- * competition; a choice without a match in the season counts them all. A season that is over
- * has its cards put the season on the image.
+ * the key figures count the goals of the players, the wide column has Doelpuntenmakers and
+ * Records and the side column Hattricks, Strafschoppen and Doelpunten per linie. Doelpunten per
+ * land counts all seasons, so a season has no such card. Records has no most goals in a season,
+ * and a season without a known goal has no Records, Hattricks or Strafschoppen. The key
+ * figures and the cards count all the matches, or those of one choice of competition; a choice
+ * without a match in the season counts them all. A season that is over has its cards put the
+ * season on the image.
  *
  * We know the scorers of some matches only, in some seasons: a line under the key figures says
  * from how many matches the numbers come. A season without a played match has a sentence in
@@ -98,7 +104,17 @@ export async function PlayerGoalsPage({
   const basedOn = basedOnSentence(goals)
   // The cards of a season that is over say which one on their image.
   const imageSeason = season === seasonOf(new Date()) ? undefined : season
-  const [stats, traits] = await Promise.all([loadStats(season), loadTraits()])
+  const [stats, traits, birthDates] = await Promise.all([
+    loadStats(season),
+    loadTraits(),
+    readBirthDates(playerGoalsPath),
+  ])
+  const { doubles, hattricks } = specialGoalsOf(data.matches, competition)
+  // The most goals in a season is the first place of Doelpuntenmakers: not a record here.
+  const seasonMatches = data.matches.map((match) => ({ ...match, season: data.season }))
+  const records = playerRecordsOf(seasonMatches, competition, birthDates, 'season')
+  const reportHrefs = await readReportHrefs(playerGoalsPath, records, [])
+  const coverage = { known: goals.known, played: goals.played }
 
   return (
     <ThemePage
@@ -118,28 +134,57 @@ export async function PlayerGoalsPage({
       line={basedOn === undefined ? undefined : <Text appearance="meta">{basedOn}</Text>}
       main={{
         cards: (
-          <TopScorersCard
-            aliased={false}
-            competition={competition}
-            matches={data.matches}
-            season={data.season}
-            seasonOnImage={imageSeason}
-            stats={stats}
-            surface="default"
-          />
+          <>
+            <TopScorersCard
+              aliased={false}
+              competition={competition}
+              matches={data.matches}
+              season={data.season}
+              seasonOnImage={imageSeason}
+              stats={stats}
+              surface="default"
+            />
+            {Object.keys(records).length > 0 && (
+              <PlayerRecordsCard
+                coverage={coverage}
+                matches={seasonMatches}
+                records={records}
+                reportHrefs={reportHrefs}
+                surface="default"
+              />
+            )}
+          </>
         ),
-        label: 'De doelpuntenmakers van het seizoen',
+        label: 'De doelpuntenmakers en de records van het seizoen',
       }}
       side={{
         cards: (
-          <GoalsPerLineCard
-            competition={competition}
-            competitions={competitions}
-            groups={goalsByLineOf(data.matches, competition, traits)}
-            over={imageSeason}
-          />
+          <>
+            {goals.goals > 0 && (
+              <SeasonHattricksCard
+                coverage={coverage}
+                doubles={doubles}
+                hattricks={hattricks}
+                matches={data.matches}
+                seasonOnImage={imageSeason}
+              />
+            )}
+            <PlayerPenaltiesCard
+              competition={competition}
+              competitions={competitions}
+              goals={goals}
+              matches={data.matches}
+              seasonOnImage={imageSeason}
+            />
+            <GoalsPerLineCard
+              competition={competition}
+              competitions={competitions}
+              groups={goalsByLineOf(data.matches, competition, traits)}
+              over={imageSeason}
+            />
+          </>
         ),
-        label: 'De doelpunten per linie',
+        label: 'De hattricks, de strafschoppen en de doelpunten per linie',
       }}
       theme="Doelpunten"
     />
