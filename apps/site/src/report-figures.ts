@@ -8,9 +8,9 @@ import { personNameParts, personSortName } from './player-name'
 
 // What the cards of the page Spelers work out from the match reports (#832): the lists of the
 // assists, the minutes, the substitutes who scored (#1224), the whole matches, the times off
-// and the times on (#1881), and the table of all the players. The numbers come from
-// `readPlayerReportStats`, which counts the reports that are `klaar`; this file only puts them
-// in order and in the shape the components show.
+// and the times on (#1881), the cards (#1893), and the table of all the players. The numbers
+// come from `readPlayerReportStats`, which counts the reports that are `klaar`; this file only
+// puts them in order and in the shape the components show.
 
 /** How many places the lists of the assists and the minutes have, as the goal scorers do. */
 export const reportPlaces = 5
@@ -18,12 +18,19 @@ export const reportPlaces = 5
 /**
  * A figure the lists are for. `substituted` is the times a player came on (the column
  * `substituted`, ingevallen) and `substitutedOff` the times he went off for another player.
+ * `cards` is the yellow and the red cards together.
  */
-export type RankedFigure = 'assists' | 'minutes' | 'substituted' | 'substitutedOff' | 'substituteGoals' | 'wholeMatches'
+export type RankedFigure =
+  'assists' | 'cards' | 'minutes' | 'substituted' | 'substitutedOff' | 'substituteGoals' | 'wholeMatches'
 
-/** The count of a player that each list ranks by. */
-const rankedCount = (stats: PlayerReportStats, figure: RankedFigure) =>
-  figure === 'substituted' ? stats.substitutions : stats[figure]
+/**
+ * The yellow and the red cards of a player, as the columns Geel and Rood of the table of all
+ * the players count them: a yellow-red card counts as a yellow and a red card.
+ */
+const cardsOf = (stats: PlayerReportStats) => ({
+  red: stats.redCards + stats.yellowRedCards,
+  yellow: stats.yellowCards + stats.yellowRedCards,
+})
 
 /** The figures of the players of a season and a competition choice, and what they rest on. */
 export type ReportFigures = {
@@ -54,11 +61,10 @@ export function figureRows(players: readonly PlayerReportStats[]): PlayerFigures
       goals: stats.goals,
       id: stats.playerId,
       minutes: stats.minutes,
-      red: stats.redCards + stats.yellowRedCards,
       started: stats.starts,
       substituted: stats.substitutions,
       substitutedOff: stats.substitutedOff,
-      yellow: stats.yellowCards + stats.yellowRedCards,
+      ...cardsOf(stats),
       ...nameOf(stats),
       ...hrefOf(stats),
     }))
@@ -70,6 +76,8 @@ export function figureRows(players: readonly PlayerReportStats[]): PlayerFigures
  * is the place, so two players on the second place are followed by the fourth). The list is cut
  * to the first five places when `top` is set, and a tie that reaches over the edge keeps all
  * its players, as the goal scorers do. Each place is a row, with every player who shares it.
+ * For the cards, players who share a place share a row only when they have as many yellow and
+ * as many red cards; another split gets a row of its own on the same place.
  */
 export function rankedPlaces(
   players: readonly PlayerReportStats[],
@@ -85,15 +93,18 @@ export function rankedPlaces(
     const count = rankedCount(stats, figure)
     const position = counted.findIndex((other) => rankedCount(other, figure) === count) + 1
     const player = { id: stats.playerId, ...nameOf(stats), ...hrefOf(stats) }
-    const last = rows.at(-1)
+    const shown = shownOf(stats, figure)
+    const same = rows.find(
+      (row) => row.position === position && row.goals === shown.goals && row.second === shown.second,
+    )
 
     if (top && position > reportPlaces) {
       continue
     }
-    if (last?.position === position) {
-      last.players.push(player)
+    if (same === undefined) {
+      rows.push({ ...shown, players: [player], position })
     } else {
-      rows.push({ goals: count, players: [player], position })
+      same.players.push(player)
     }
   }
 
@@ -115,6 +126,31 @@ function hrefOf(stats: PlayerReportStats) {
 /** A player's name in the two parts `PlayerName` shows: his person's, else the whole name. */
 function nameOf(stats: PlayerReportStats) {
   return personNameParts(stats) ?? { givenName: capitaliseName(stats.name), surname: '' }
+}
+
+/** The count of a player that each list ranks by. */
+function rankedCount(stats: PlayerReportStats, figure: RankedFigure) {
+  if (figure === 'cards') {
+    const { red, yellow } = cardsOf(stats)
+
+    return yellow + red
+  }
+
+  return figure === 'substituted' ? stats.substitutions : stats[figure]
+}
+
+/**
+ * What a row of a list shows: the count it ranks by, or for the cards the yellow ones, with the
+ * red ones in the second column.
+ */
+function shownOf(stats: PlayerReportStats, figure: RankedFigure): { goals: number; second?: number } {
+  if (figure === 'cards') {
+    const { red, yellow } = cardsOf(stats)
+
+    return { goals: yellow, second: red }
+  }
+
+  return { goals: rankedCount(stats, figure) }
 }
 
 /** What puts players with the same figure in order: the family name, then the whole name. */

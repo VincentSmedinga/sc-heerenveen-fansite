@@ -1917,8 +1917,8 @@ await withEmptyDatabase((database) =>
     // The theme page Speeltijd of Spelers (#1888), for a season with line-ups. The made-up
     // season has one match report that is klaar, so the heading is the only h1, the cards of
     // the reports are there (Alle spelers white in the wide column; Minuten, Assists, Invallers
-    // die scoorden, Negentig minuten, Starters and Finishers soft in the side column), there is
-    // no bar "Op deze pagina", and the season picker has no "Alle seizoenen".
+    // die scoorden, Kaarten (#1893), Negentig minuten, Starters and Finishers soft in the side
+    // column), there is no bar "Op deze pagina", and the season picker has no "Alle seizoenen".
     const playingTimePage = await fetch(`${origin}/spelers/speeltijd`)
     const playingTimeHtml = await playingTimePage.text()
     assert.equal(playingTimePage.status, 200)
@@ -1929,7 +1929,16 @@ await withEmptyDatabase((database) =>
       [...playingTimeHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)]
         .map(([, id]) => id)
         .filter((id) => id !== 'cijfers-van-supporters'),
-      ['alle-spelers', 'minuten', 'assists', 'invallers-die-scoorden', 'negentig-minuten', 'starters', 'finishers'],
+      [
+        'alle-spelers',
+        'minuten',
+        'assists',
+        'invallers-die-scoorden',
+        'kaarten',
+        'negentig-minuten',
+        'starters',
+        'finishers',
+      ],
     )
     assert.match(
       playingTimeHtml,
@@ -1937,8 +1946,21 @@ await withEmptyDatabase((database) =>
     )
     assert.match(
       playingTimeHtml,
-      /style="grid-area:side" aria-label="De minuten, assists, invallers en wissels"><section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="minuten">/,
+      /style="grid-area:side" aria-label="De minuten, assists, invallers, kaarten en wissels"><section class="hf-card hf-card-soft hf-card-shareable" aria-labelledby="minuten">/,
     )
+    // Kaarten (#1893): the made-up report has a yellow and a yellow-red card of one player, so
+    // the list has the columns Geel and Rood, his row, and the sentence on the yellow-red card.
+    const cardsCard = playingTimeHtml.slice(
+      playingTimeHtml.indexOf('aria-labelledby="kaarten"'),
+      playingTimeHtml.indexOf('aria-labelledby="negentig-minuten"'),
+    )
+    assert.match(cardsCard, /<caption class="hf-visually-hidden">De top 5 van de spelers met de meeste kaarten/)
+    assert.match(
+      cardsCard,
+      /<th class="hf-numeric" scope="col">.*?>geel<.*?<th class="hf-numeric" scope="col">.*?>rood</s,
+    )
+    assert.match(cardsCard, /<th scope="row">.*?Boerema/s)
+    assert.match(cardsCard, /Een geel-rode kaart telt als een gele en een rode\./)
     assert.match(playingTimeHtml, /<form [^>]*action="\/spelers\/speeltijd\/kies"/)
     assert.doesNotMatch(playingTimeHtml, /Alle seizoenen/)
     assert.match(

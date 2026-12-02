@@ -55,6 +55,13 @@ export type TopScorersTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'childr
    */
   scaleTo?: number | undefined
   /**
+   * A second column of figures after the first, such as the red cards beside the yellow ones
+   * (`tableColumns.red` beside `tableColumns.yellow`), with the `second` of each row. The page
+   * then puts the places in order by something neither column shows alone, such as the cards
+   * together, so neither column is bold and there is no bar. A table without it is as it was.
+   */
+  secondFigure?: TableColumn | undefined
+  /**
    * Adds the column goals per match, after the goals, with the `goalsPerMatch` of each
    * player. A table with the column has a row for each player, also where players share a
    * place and a row has more than one: the row is split, and the players keep their place and
@@ -84,6 +91,11 @@ export type TopScorersTableRow = {
   players: [TopScorersTablePlayer, ...TopScorersTablePlayer[]]
   /** The place in the list, from 1. Players with the same goals have the same place. */
   position: number
+  /**
+   * The figure of the second column (`secondFigure`) of each player in the row: players who
+   * share a row have the same number in both columns.
+   */
+  second?: number | undefined
 }
 
 /** What the goals per match are, under the table of a card that has the column. */
@@ -119,6 +131,11 @@ const onePlayerPerRow = (rows: TopScorersTableRow[]): TopScorersTableRow[] =>
  *
  * With `figure` the list is of something else, such as the assists or the minutes: the places
  * and the bar are the same, and the header and the legend have its icon and word.
+ *
+ * With `secondFigure` there is a second column of figures after the first, such as the yellow
+ * and the red cards, each with its icon in the header and its word for a screen reader and in
+ * the legend. The places follow what the page counts, so the table has no bar and no bold
+ * column.
  */
 export const TopScorersTable = ({
   caption,
@@ -126,16 +143,20 @@ export const TopScorersTable = ({
   figure = tableColumns.goals,
   rows: placedRows,
   scaleTo,
+  secondFigure,
   showGoalsPerMatch = false,
   showYears = false,
   ...props
 }: TopScorersTableProps) => {
   const rows = showGoalsPerMatch || showYears ? onePlayerPerRow(placedRows) : placedRows
   const shares =
-    scaleTo === undefined
-      ? sharesOf(rows.map((row) => row.goals))
-      : (sharesOf([scaleTo, ...rows.map((row) => row.goals)])?.slice(1) ?? null)
+    secondFigure !== undefined
+      ? null
+      : scaleTo === undefined
+        ? sharesOf(rows.map((row) => row.goals))
+        : (sharesOf([scaleTo, ...rows.map((row) => row.goals)])?.slice(1) ?? null)
   const shared = sharedPlaces(rows.map((row) => row.position))
+  const figures = secondFigure === undefined ? [figure] : [figure, secondFigure]
 
   return (
     <div
@@ -162,6 +183,11 @@ export const TopScorersTable = ({
               <th className={classNames('hf-numeric', shares !== null && 'hf-bar-head')} scope="col">
                 <TableColumnHead icon={figure.icon} name={figure.name} />
               </th>
+              {secondFigure === undefined ? null : (
+                <th className="hf-numeric" scope="col">
+                  <TableColumnHead icon={secondFigure.icon} name={secondFigure.name} />
+                </th>
+              )}
               {showGoalsPerMatch ? (
                 <th className="hf-numeric" scope="col">
                   <TableColumnHead icon={tableColumns.goalsPerMatch.icon} name={tableColumns.goalsPerMatch.name} />
@@ -188,10 +214,11 @@ export const TopScorersTable = ({
                   ) : null}
                 </th>
                 {showYears ? <td className="hf-top-scorers-years-column">{row.players[0].years}</td> : null}
-                <td className="hf-numeric hf-key">
+                <td className={classNames('hf-numeric', secondFigure === undefined && 'hf-key')}>
                   {formatNumber(row.goals)}
                   {shares !== null ? <Bar share={shares[index]!} /> : null}
                 </td>
+                {secondFigure === undefined ? null : <td className="hf-numeric">{formatNumber(row.second ?? 0)}</td>}
                 {showGoalsPerMatch ? <td className="hf-numeric">{row.players[0].goalsPerMatch}</td> : null}
               </tr>
             ))}
@@ -201,10 +228,10 @@ export const TopScorersTable = ({
       <p className="hf-meta hf-bar-legend">
         {showGoalsPerMatch ? (
           <>
-            {tableLegend([figure, tableColumns.goalsPerMatch], { fullStop: true })} {goalsPerMatchSentence}
+            {tableLegend([...figures, tableColumns.goalsPerMatch], { fullStop: true })} {goalsPerMatchSentence}
           </>
         ) : (
-          tableLegend([figure])
+          tableLegend(figures)
         )}
       </p>
     </div>

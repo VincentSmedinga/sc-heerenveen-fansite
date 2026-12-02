@@ -17,10 +17,11 @@ import { figureRows, type RankedFigure, rankedPlaces, reportPlaces } from './rep
 
 // The cards of the page Spelers with the figures of the match reports (#832): the lists of the
 // assists, the minutes, the substitutes who scored, the whole matches, the times a player went
-// off and the times he came on (#1881), and the table of all the players. They count only the
-// reports that are `klaar`, say of how many played matches they miss that report, and name no
-// source: they are our own data. Only a season that is over has its name on the image
-// (`seasonOnImage`), and a card of it without anything to show names it and doesn't say "nog".
+// off and the times he came on (#1881), the cards (#1893), and the table of all the players.
+// They count only the reports that are `klaar`, say of how many played matches they miss that
+// report, and name no source: they are our own data. Only a season that is over has its name
+// on the image (`seasonOnImage`), and a card of it without anything to show names it and
+// doesn't say "nog".
 
 /** What the figures rest on: the line under the content of a card. */
 function Footing({ figures, what }: { figures: Pick<ReportFigures, 'known' | 'played'>; what: string }) {
@@ -33,6 +34,23 @@ function Footing({ figures, what }: { figures: Pick<ReportFigures, 'known' | 'pl
  */
 const wholeMatchesColumn = { icon: 'started', name: 'volle wedstrijden' } as const satisfies TableColumn
 
+/** The words and columns of a card with a top five. */
+type Ranking = {
+  anchor: string
+  caption: string
+  column: TableColumn
+  empty: string
+  emptyOver: (season: string) => string
+  heading: string
+  line: (total: number) => string
+  /** A sentence under the table that says how the list counts, when it needs one. */
+  note?: string
+  /** The second column of figures, beside `column`. */
+  second?: TableColumn
+  topLine: (total: number) => string
+  unknown: string
+}
+
 const rankings = {
   assists: {
     anchor: 'assists',
@@ -44,6 +62,21 @@ const rankings = {
     line: (total: number) => (total === 1 ? '1 speler gaf een assist' : `${total} spelers gaven een assist`),
     topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die een assist gaven`,
     unknown: 'de assists',
+  },
+  cards: {
+    anchor: 'kaarten',
+    caption: 'spelers met de meeste kaarten bij sc Heerenveen',
+    column: tableColumns.yellow,
+    empty: 'Nog geen kaarten.',
+    emptyOver: (season: string) => `In ${season} kreeg niemand een kaart.`,
+    heading: 'Kaarten',
+    line: (total: number) => (total === 1 ? '1 speler kreeg een kaart' : `${total} spelers kregen een kaart`),
+    // The list is on the yellow and the red together, as the table of all the players counts
+    // them: the sentence under it says how a yellow-red card counts.
+    note: 'Een geel-rode kaart telt als een gele en een rode.',
+    second: tableColumns.red,
+    topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die een kaart kregen`,
+    unknown: 'de kaarten',
   },
   minutes: {
     anchor: 'minuten',
@@ -101,7 +134,7 @@ const rankings = {
     topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die een volle wedstrijd speelden`,
     unknown: 'de volle wedstrijden',
   },
-} as const satisfies Record<RankedFigure, object>
+} as const satisfies Record<RankedFigure, Ranking>
 
 /**
  * The card with the table of all the players of the reports: the matches, the line-ups, the
@@ -155,9 +188,11 @@ export function AllPlayersCard({
 
 /**
  * A card with the top five of a figure (the assists, the minutes, the goals of substitutes, the
- * whole matches, the times off or the times on): a line under the heading for how many players
- * it is, the table with equal places shared, and under it what the figures rest on. The card is
- * soft and in the sidebar, and has the button for an image.
+ * whole matches, the times off, the times on or the cards): a line under the heading for how
+ * many players it is, the table with equal places shared, and under it what the figures rest
+ * on. The cards have two columns, the yellow and the red, and a sentence under the table that
+ * says how a yellow-red card counts. The card is soft and in the sidebar, and has the button
+ * for an image.
  */
 export function RankingCard({
   competition,
@@ -175,7 +210,7 @@ export function RankingCard({
   season: string
   seasonOnImage?: string | undefined
 }) {
-  const words = rankings[figure]
+  const words: Ranking = rankings[figure]
   const { rows, total } = rankedPlaces(figures.players, figure, true)
   const everybody = rankedPlaces(figures.players, figure, false).rows.length
 
@@ -193,7 +228,9 @@ export function RankingCard({
             caption={`De top ${reportPlaces} van de ${words.caption} in het seizoen ${season}, in ${competitionWords(competition, competitions)}`}
             figure={words.column}
             rows={rows}
+            secondFigure={words.second}
           />
+          {words.note === undefined ? null : <Text appearance="meta">{words.note}</Text>}
         </>
       )}
       <Footing figures={figures} what={words.unknown} />
