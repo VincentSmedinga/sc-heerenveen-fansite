@@ -2,11 +2,14 @@ import type { CompletenessLevel } from '@fansite/db/squad-completeness'
 
 import { formatNumber } from '@fansite/design-system/number'
 
+import { foreignPlayersOf } from './players-more'
+
 /**
  * The card Herkomst door de jaren on Historie of Spelers: per season the players with a row in
  * the squad, once per person, and how many of them come from abroad. A player is foreign when
  * the country of the person is not `NL`, the country the cards Doelpunten per land and the
- * overview of the players count by. A player without a country counts in neither number.
+ * overview of the players count by (`foreignPlayersOf`). A player without a country counts in
+ * neither number.
  */
 
 /** The levels at which the list of players is probably the whole squad. */
@@ -48,7 +51,7 @@ export function originBySeasonOf(
   traits: ReadonlyMap<number, { country: null | string }>,
   levels: ReadonlyMap<string, CompletenessLevel>,
 ): OriginBySeason {
-  const tallies = new Map<string, { foreign: number; known: number }>()
+  const squads = new Map<string, { country: null | string }[]>()
   let players = 0
   let missing = 0
 
@@ -62,24 +65,19 @@ export function originBySeasonOf(
     const country = traits.get(person)?.country ?? null
 
     players += 1
-    missing += country === null || country === '' ? 1 : 0
+    missing += country === null ? 1 : 0
 
     for (const season of own) {
-      const tally = tallies.get(season) ?? { foreign: 0, known: 0 }
-
-      if (country !== null && country !== '') {
-        tally.known += 1
-        tally.foreign += country === 'NL' ? 0 : 1
-      }
-
-      tallies.set(season, tally)
+      squads.set(season, [...(squads.get(season) ?? []), { country }])
     }
   }
 
-  const seasons = [...tallies.entries()]
+  const seasons = [...squads.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([season, { foreign, known }]) => {
+    .map(([season, squad]) => {
       const level = levels.get(season)
+      // The rule of the fact on Spelers ("Meer van"), so the two count a player alike.
+      const { foreign, known } = foreignPlayersOf(squad)
 
       return {
         foreign,

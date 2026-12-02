@@ -812,7 +812,10 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Beide houden het anker dat ze op de pagina Cijfers hadden.
   Een kaart zonder gegevens staat er niet, en zonder speler heeft de pagina de kop en één zin.
   Kan de database niet worden gelezen, dan toont de pagina de foutpagina.
-  Boven de twee kolommen is plaats voor de kaart Herkomst door de jaren (#1896) en in de tweede kolom voor Leeftijd van de selectie (#1897), met `full` en de volgorde van `side`.
+  Boven de twee kolommen staat Herkomst door de jaren (`OriginBySeasonCard`, wit, met `full`), en in de tweede kolom is plaats voor Leeftijd van de selectie (#1897), met de volgorde van `side`.
+- **Herkomst door de jaren** toont per seizoen het aandeel buitenlandse spelers in de selectie (`originBySeasonOf` in `src/origin-by-season.ts`), met een tooltip per staaf.
+  Een selectie die waarschijnlijk niet compleet is (`getSquadLevels`), heeft een gearceerde staaf en in de tabel een voetnoot.
+  Kennen we van geen speler het land, dan heeft de kaart de kop en één zin, zodat het anker blijft.
 - **Clubtopscorer per seizoen** telt alle competities en zegt dat in de regel over de gegevens onder de tabel ("In alle wedstrijden"), niet onder de kop.
   Elke rij linkt met het seizoen naar Doelpunten van dat seizoen (`playerGoalsPath`), zonder keuze van competitie.
 - **De kerngetallen** komen uit `playerHistoryOf` (`src/all-time-players.ts`) en `playerHistoryKeyFigures` (`src/statistics-key-figures.ts`): de spelers met een rij in de selectie van een seizoen (het aantal van het Overzicht), de seizoenen met een selectie, de landen van die spelers (`persons.country`) en het grootste aantal seizoenen dat één speler in een selectie stond.
