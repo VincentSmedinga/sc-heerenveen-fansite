@@ -9533,7 +9533,7 @@
     De brede kolom van Doelpunten is 558 pixels breed, dus de tabel staat op deze pagina altijd onder de zin, net als op een telefoon.
     Naast elkaar past niet: de tabel met haar hele kopjes is 309 pixels breed en de grafiek 26rem, samen ongeveer 757 pixels.
     Of de kolom breder moet worden, is aan de projecteigenaar.
-  - **De zin:** "In 7 wedstrijden scoorden we niet. In 9 wedstrijden hielden we de nul."
+  - **De zin** staat onder de grafiek: "In 7 wedstrijden scoorden we niet." en "In 9 wedstrijden hielden we de nul."
     Bij één staat "In 1 wedstrijd".
     Gebeurde het nooit, dan staat er "We scoorden in elke wedstrijd." en "We hielden niet één keer de nul."
   - **Zonder uitslag geen kaart.**
