@@ -152,6 +152,21 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/spelers/cijfers/kies?seizoen=alle', status: 200 },
   { path: '/spelers/cijfers/2099-00', status: 404 },
   { path: '/spelers/cijfers/onzin', status: 404 },
+  // The theme page Doelpunten of Spelers (#1886): the current season, an earlier season, a
+  // season of the old matches (whose scorers we know in part), all seasons, the route behind
+  // the season picker, the choice of competition and the addresses that say "niet gevonden".
+  { path: '/spelers/doelpunten', status: 200 },
+  { path: `/spelers/doelpunten/${earlierSeasonSlug()}`, status: 200 },
+  { path: '/spelers/doelpunten/1992-93', status: 200 },
+  { path: '/spelers/doelpunten/alle', status: 200 },
+  { path: '/spelers/doelpunten/alle?competitie=eredivisie', status: 200 },
+  { path: '/spelers/doelpunten?competitie=eredivisie', status: 200 },
+  { path: `/spelers/doelpunten/kies?seizoen=${earlierSeasonSlug()}&competitie=eredivisie`, status: 200 },
+  { path: '/spelers/doelpunten/kies?seizoen=alle', status: 200 },
+  { path: '/spelers/doelpunten/kies?seizoen=onzin', status: 200 },
+  { path: '/spelers/doelpunten?competitie=onzin', status: 404 },
+  { path: '/spelers/doelpunten/2099-00', status: 404 },
+  { path: '/spelers/doelpunten/onzin', status: 404 },
   // The overview of all players, by name and by country (#1138).
   { path: '/spelers/overzicht', status: 200 },
   { path: '/spelers/overzicht/land', status: 200 },

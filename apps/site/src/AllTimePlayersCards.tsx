@@ -61,12 +61,18 @@ const playersIn = (places: readonly YearsPlace[]) => places.reduce((sum, place) 
  * as the card of a season counts them, with the years each was with the club. A button under
  * the table shows the places 11 to 25 in that table, and a line says for how many matches
  * we don't know the scorers. The card is white and stands in the main column.
+ *
+ * On the theme page Doelpunten of Spelers (`asScorers`) it is the card Doelpuntenmakers, the
+ * same card a season has, with the anchor `doelpuntenmakers`, and the line above the table
+ * names the first season.
  */
 export function AllTimeScorersCard({
+  asScorers = false,
   competition,
   matches,
   scorers,
 }: {
+  asScorers?: boolean
   competition: CompetitionChoice
   matches: readonly AllTimeMatch[]
   scorers: ReturnType<typeof allTimeScorersOf>
@@ -76,18 +82,20 @@ export function AllTimeScorersCard({
   const caption = (part: string) =>
     `${part} van sc Heerenveen sinds ${since ?? ''}, in ${wordsOf(competition, matches)}, met de jaren bij de club`
   const cut = playersIn(top) < total
+  const id = asScorers ? 'doelpuntenmakers' : 'topscorers-sinds-1990-91'
+  const sinceText = asScorers ? ` sinds ${since ?? ''}` : ''
 
   return (
-    <Card aria-labelledby="topscorers-sinds-1990-91" shareable={imageCredit(true, undefined, [...matches])}>
-      <Heading anchor id="topscorers-sinds-1990-91" level={2}>
-        {`Topscorers sinds ${since ?? ''}`}
+    <Card aria-labelledby={id} shareable={imageCredit(true, undefined, [...matches])}>
+      <Heading anchor id={id} level={2}>
+        {asScorers ? 'Doelpuntenmakers' : `Topscorers sinds ${since ?? ''}`}
       </Heading>
       <Text>
         {cut
-          ? `De top ${scorersShown} van ${total} spelers die scoorden`
+          ? `De top ${scorersShown} van ${total} spelers die scoorden${sinceText}`
           : total === 1
-            ? '1 speler heeft gescoord'
-            : `${total} spelers hebben gescoord`}
+            ? `1 speler heeft gescoord${sinceText}`
+            : `${total} spelers hebben gescoord${sinceText}`}
       </Text>
       <ShowAll
         moreLabel={`Toon de top ${scorersMore}`}

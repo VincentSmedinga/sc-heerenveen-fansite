@@ -1,8 +1,9 @@
-import type { PublicMatch } from '@fansite/db/queries'
 import type { ReactNode } from 'react'
 
 import { seasonOf } from '@fansite/db/season'
 import { Card, CardLink, Heading, type KeyFigure, KeyFigures, Page, SeasonPicker, Text } from '@fansite/design-system'
+
+import type { ScoredMatch } from './matches'
 
 import { type CompetitionChoice, competitionFields, competitionQuery } from './competition'
 import { CompetitionSwitch } from './CompetitionSwitch'
@@ -10,10 +11,10 @@ import { pickerPathOf } from './season-page'
 import { allSeasonsAddress, allSeasonsSlug, seasonAddress, seasonChoicesWithAll, seasonSlug } from './seasons'
 
 /**
- * The theme pages of Wedstrijden: one subject each, such as Resultaten, for one season or for
- * all seasons. This file is what they share: the layout (`ThemePage`), the choices beside the
- * heading (`ThemeChoices`) and the sentences for a page with nothing to show. The data they
- * share is in theme-data.ts.
+ * The theme pages of Wedstrijden and of Spelers: one subject each, such as Resultaten or the
+ * Doelpunten of the players, for one season or for all seasons. This file is what they share:
+ * the layout (`ThemePage`), the choices beside the heading (`ThemeChoices`) and the sentences
+ * for a page with nothing to show. The data the pages of Wedstrijden share is in theme-data.ts.
  */
 
 /** A column of cards, with the name its section has for a screen reader. */
@@ -115,7 +116,7 @@ export function ThemeChoices({
 }: {
   competition: CompetitionChoice
   /** The matches of the season of the page, or of all seasons. */
-  matches: PublicMatch[]
+  matches: readonly Omit<ScoredMatch, 'goals'>[]
   /** The base address of the theme, which is the address of its current season. */
   path: string
   season?: string | undefined

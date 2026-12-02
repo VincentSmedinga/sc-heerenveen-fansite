@@ -83,6 +83,16 @@ export const pages = [
   },
   {
     description:
+      'De doelpuntenmakers van sc Heerenveen 1 dit seizoen en de doelpunten per linie, met de bron erbij: de Nederlandse Wikipedia.',
+    path: '/spelers/doelpunten',
+  },
+  {
+    description:
+      'De doelpuntenmakers van sc Heerenveen 1 sinds 1990/91, met de doelpunten per linie en per land. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/spelers/doelpunten/alle',
+  },
+  {
+    description:
       'Alle spelers die ooit in de selectie van sc Heerenveen stonden, op achternaam, met hun linie en jaren. Bron: Wikipedia en sc Heerenveen Fansite.',
     path: '/spelers/overzicht',
   },

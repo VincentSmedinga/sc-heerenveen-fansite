@@ -5,12 +5,13 @@ import { earlierSeasonSlug } from './earlier-season'
 const slug = earlierSeasonSlug()
 
 // The switch of the matches (all, the Eredivisie, the cup and Europe) on
-// /wedstrijden/resultaten and /spelers/cijfers is a row of links, so it works without
-// JavaScript, and the choice stays in the address when the season is picked. The seed has
-// played cup ties in the current season.
+// /wedstrijden/resultaten, /spelers/cijfers and /spelers/doelpunten is a row of links, so it
+// works without JavaScript, and the choice stays in the address when the season is picked.
+// The seed has played cup ties in the current season.
 const switchPages = [
   { heading: 'Resultaten', path: '/wedstrijden/resultaten' },
   { heading: 'Cijfers van de spelers', path: '/spelers/cijfers' },
+  { heading: 'Doelpunten', path: '/spelers/doelpunten' },
 ] as const
 
 for (const { heading, path } of switchPages) {

@@ -37,9 +37,9 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // the title.
   '/spelers': ['selectie'],
   // The cards that moved from /spelers (#1218). The old anchor topscorers comes along. The
-  // cards Alle spelers, Assists, Minuten (#832), Invallers die scoorden (#1224), Volle
-  // wedstrijden, Starters and Finishers (#1881) are there for a season with a
-  // match report that is klaar, which the made-up season has.
+  // cards Alle spelers, Assists, Minuten (#832), Invallers die scoorden (#1224), Negentig
+  // minuten, Starters and Finishers (#1881) are there for a season with a match report that is
+  // klaar, which the made-up season has.
   '/spelers/cijfers': [
     'doelpuntenmakers',
     'topscorers',
@@ -64,6 +64,13 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'strafschoppen',
     'meeste-seizoenen-in-de-selectie',
   ],
+  // The theme page Doelpunten of Spelers (#1886), of a season and of all seasons. The card
+  // Doelpuntenmakers is one card with one anchor, for a season and for all seasons. The anchor
+  // `topscorers-sinds-1990-91` is only on /spelers/cijfers/alle, until #1890. The made-up
+  // season has goals, so the card Doelpunten per linie is on it. No made-up person has a line
+  // or a country, so that card is left out of all seasons, as on /spelers/cijfers/alle.
+  '/spelers/doelpunten': ['doelpuntenmakers', 'doelpunten-per-linie'],
+  '/spelers/doelpunten/alle': ['doelpuntenmakers'],
   // The card Stadion(s) is on the page of every club that has one; the smoke test checks the
   // made-up club with two names of its stadium. The card Nieuws is on the page of a club that
   // headlines name (#777); the smoke test gives Testdorp FC six, so its page is the one that

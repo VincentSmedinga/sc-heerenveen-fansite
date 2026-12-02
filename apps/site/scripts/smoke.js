@@ -1755,8 +1755,8 @@ await withEmptyDatabase((database) =>
       [...figuresHtml.matchAll(/class="hf-page-shortcuts-link" href="(#[^"]+)">/g)].map(([, href]) => href),
       // The seed makes up one match report that is klaar, so the three cards with its figures
       // are there (#832): Alle spelers after Doelpuntenmakers, then Doelpunten per linie
-      // (#1223), Assists, Minuten, Invallers die scoorden (#1224), Negentig minuten, Vaakst
-      // gewisseld and Finishers (#1881) before the special goals.
+      // (#1223), Assists, Minuten, Invallers die scoorden (#1224), Negentig minuten, Starters
+      // and Finishers (#1881) before the special goals.
       [
         '#doelpuntenmakers',
         '#alle-spelers',
@@ -1900,6 +1900,84 @@ await withEmptyDatabase((database) =>
       ],
     )
     assert.match(allHtml, closedWikipediaCredit)
+
+    // The theme page Doelpunten of Spelers (#1886), next to Cijfers until Cijfers ends (#1890).
+    // The heading is the only h1, and the page has no bar "Op deze pagina". The made-up season
+    // has its cards Doelpuntenmakers, white in the wide column, and Doelpunten per linie, soft
+    // in the side column, both with an anchor; the old anchor `topscorers` is not on this new
+    // page. The four key figures count the goals of the players, and the route behind the
+    // season picker keeps the choice of competition.
+    const keyFiguresOf = (html) =>
+      [...(/<ul aria-label="Kerngetallen".*?<\/ul>/s.exec(html)?.[0] ?? '').matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(
+        ([, item]) =>
+          item
+            .replaceAll(/<[^>]*>/g, ' ')
+            .replaceAll(/\s+/g, ' ')
+            .replaceAll(' ,', ',')
+            .trim(),
+      )
+    const playerGoalsPage = await fetch(`${origin}/spelers/doelpunten`)
+    const playerGoalsHtml = await playerGoalsPage.text()
+    assert.equal(playerGoalsPage.status, 200)
+    assert.deepEqual(playerGoalsHtml.match(/<h1[^>]*>.*?<\/h1>/g), ['<h1 class="hf-heading-1">Doelpunten</h1>'])
+    assert.match(playerGoalsHtml, /<title>Doelpunten \d{4}\/\d{2}[^<]*<\/title>/)
+    assert.doesNotMatch(playerGoalsHtml, /Op deze pagina|class="hf-page-shortcuts-link"/)
+    assert.deepEqual(
+      [...playerGoalsHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
+      ['doelpuntenmakers', 'doelpunten-per-linie'],
+    )
+    assert.doesNotMatch(playerGoalsHtml, /hf-heading-alias|doelpunten-per-land/)
+    assert.match(
+      playerGoalsHtml,
+      /style="grid-area:main" aria-label="De doelpuntenmakers van het seizoen"><section class="hf-card hf-card-shareable" aria-labelledby="doelpuntenmakers">/,
+    )
+    assert.match(
+      playerGoalsHtml,
+      /style="grid-area:side" aria-label="De doelpunten per linie"><section class="hf-card hf-card-soft" aria-labelledby="doelpunten-per-linie">/,
+    )
+    assert.match(playerGoalsHtml, /<form [^>]*action="\/spelers\/doelpunten\/kies"/)
+    assert.match(playerGoalsHtml, /<option value="alle">Alle seizoenen<\/option>/)
+    assert.match(
+      playerGoalsHtml,
+      /<div aria-label="Welke wedstrijden"[^>]*>.*?href="\/spelers\/doelpunten\?competitie=eredivisie"/s,
+    )
+    const playerGoalsFigures = keyFiguresOf(playerGoalsHtml)
+    assert.equal(playerGoalsFigures.length, 4)
+    assert.match(playerGoalsFigures[0], /^\d+ (?:doelpunt|doelpunten) van spelers, in alle competities$/)
+    assert.match(playerGoalsFigures[1], /^\d+ spelers? scoorde[n]?, in alle competities$/)
+    assert.match(playerGoalsFigures[2], /^\d+ (?:strafschop|strafschoppen) benut, in alle competities$/)
+    assert.match(playerGoalsFigures[3], /^\d+ eigen (?:doelpunt|doelpunten), \d+ voor ons, \d+ tegen ons$/)
+    assert.match(playerGoalsHtml, closedWikipediaCredit)
+    const playerGoalsLeague = await (await fetch(`${origin}/spelers/doelpunten?competitie=eredivisie`)).text()
+    assert.match(keyFiguresOf(playerGoalsLeague)[0], /^\d+ (?:doelpunt|doelpunten) van spelers, in de Eredivisie$/)
+    assert.equal((await fetch(`${origin}/spelers/doelpunten?competitie=onzin`)).status, 404)
+    assert.equal((await fetch(`${origin}/spelers/doelpunten/2099-00`)).status, 404)
+    assert.equal((await fetch(`${origin}/spelers/doelpunten/onzin`)).status, 404)
+    const pickedGoals = await fetch(`${origin}/spelers/doelpunten/kies?seizoen=alle&competitie=eredivisie`, {
+      redirect: 'manual',
+    })
+    assert.equal(pickedGoals.status, 303)
+    assert.equal(pickedGoals.headers.get('location'), '/spelers/doelpunten/alle?competitie=eredivisie')
+    // All seasons: the same page with the card of the list of all seasons, which has the years
+    // and the same anchor as the card of a season. Its key figures count from the first season.
+    const allGoalsPage = await fetch(`${origin}/spelers/doelpunten/alle`)
+    const allGoalsHtml = await allGoalsPage.text()
+    assert.equal(allGoalsPage.status, 200)
+    assert.deepEqual(allGoalsHtml.match(/<h1[^>]*>.*?<\/h1>/g), ['<h1 class="hf-heading-1">Doelpunten</h1>'])
+    assert.match(allGoalsHtml, /<title>Doelpunten sinds 1990\/91[^<]*<\/title>/)
+    assert.match(allGoalsHtml, /<option value="alle" selected="">Alle seizoenen<\/option>/)
+    assert.deepEqual(
+      [...allGoalsHtml.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id),
+      ['doelpuntenmakers'],
+    )
+    assert.doesNotMatch(allGoalsHtml, /topscorers-sinds-1990-91|Op deze pagina/)
+    assert.match(allGoalsHtml, /<th class="hf-top-scorers-years-column" scope="col">Jaren<\/th>/)
+    assert.match(
+      keyFiguresOf(allGoalsHtml)[0],
+      /^\d+ (?:doelpunt|doelpunten) van spelers, in alle competities sinds \d{4}\/\d{2}$/,
+    )
+    assert.match(allGoalsHtml, closedWikipediaCredit)
+    assert.equal((await fetch(`${origin}/spelers/doelpunten/alle?competitie=onzin`)).status, 404)
 
     // The old addresses under Statistieken are gone, with no redirect (the site is not public).
     for (const old of ['/statistieken/spelers', '/statistieken/spelers/2025-26', '/statistieken/spelers/kies']) {
