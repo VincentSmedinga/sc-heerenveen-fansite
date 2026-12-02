@@ -9557,6 +9557,8 @@
     Op een brede kolom staan er zijcijfers bij, en een telefoon heeft er geen.
   - **De kop van een kolom van `DataTable` kan een `marker` hebben,** het vierkantje van `BarChart.Swatch`, zodat Gemaakt en Gekregen in de tabel dezelfde vierkantjes hebben als de legenda.
     Het vierkantje is een versiering en staat voor de woorden; de kop zegt nog steeds alleen "Gemaakt" of "Gekregen".
+    Een tabel met zo'n kop houdt zijn kopjes heel (klasse `hf-data-table-keyed`): waar hij niet past, schuift hij in zijn eigen vlak, in plaats van "Doelpunten" per letter af te breken.
+    Op 320 pixels schuift de tabel van deze kaart daardoor een klein stuk.
 - **Waarom:** twee staven die dezelfde schaal delen, moeten dezelfde lijnen delen, en lijnen bij 133 en 267 lezen slecht.
   Een stap van 250 laat 401 op 500 uitkomen in plaats van op 600.
   De `marker` is de kleinste wijziging aan `DataTable`: de rij had er al een, en de kop gebruikt dezelfde naam.
