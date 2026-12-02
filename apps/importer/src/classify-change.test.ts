@@ -309,6 +309,15 @@ describe('the rest of a match', () => {
       class: 'new',
       overwrites: false,
     })
+    // The same in a season that is over, like the cup matches of 2015/16 to 2018/19.
+    expect(judge({ after: 10 * day, before, now: played, pastSeason: true })).toMatchObject({
+      changed: ['opponent'],
+      class: 'new',
+      overwrites: false,
+    })
+    expect(judge({ after: 10 * day, before, now: { ...played, opponent: 'Twente' }, pastSeason: true }).class).toBe(
+      'suspicious',
+    )
     expect(judge({ after: 10 * day, before, now: { ...played, opponent: 'Twente' } }).class).toBe('suspicious')
   })
 
