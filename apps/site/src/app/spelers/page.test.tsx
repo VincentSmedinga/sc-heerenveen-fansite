@@ -95,6 +95,7 @@ describe('the page /spelers', () => {
       '<h3 class="hf-heading-3">Middenvelders</h3>',
       '<h3 class="hf-heading-3">Aanvallers</h3>',
       '<h2 class="hf-heading-2" id="in-het-kort">In het kort</h2>',
+      '<h2 class="hf-heading-2" id="more-of-players-heading">Meer van 2026/27</h2>',
       '<h2 class="hf-heading-2" id="kort-topscorers">Topscorers</h2>',
       '<h2 class="hf-heading-2" id="kort-de-nul-gehouden">De nul gehouden</h2>',
     ])
@@ -205,8 +206,67 @@ describe('the page /spelers', () => {
 
     expect(html).not.toContain('hf-card-game-uitblinker')
     expect(html).toMatch(
-      /aria-label="Meer over de spelers"><section class="hf-card hf-card-soft" aria-labelledby="kort-topscorers">/u,
+      /aria-label="Meer over de spelers"><section class="hf-card hf-card-soft" aria-labelledby="more-of-players-heading">/u,
     )
+  })
+
+  it('has the card Meer van 2026/27 in the sidebar after "In het kort" and the Uitblinker and before the small cards, in the order of a phone', async () => {
+    vi.mocked(readSeasonUitblinker).mockResolvedValue({ kind: 'last-match', openMatch: 'sc Heerenveen – FC Twente' })
+
+    const html = await render()
+    const sidebar = html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))
+
+    expect(sidebar.indexOf('id="in-het-kort"')).toBeLessThan(sidebar.indexOf('id="uitblinker"'))
+    expect(sidebar.indexOf('id="uitblinker"')).toBeLessThan(sidebar.indexOf('id="more-of-players-heading"'))
+    expect(sidebar.indexOf('id="more-of-players-heading"')).toBeLessThan(sidebar.indexOf('id="kort-topscorers"'))
+    // The small cards stay beside it, and point to the same pages.
+    expect(sidebar).toContain('<a href="/spelers/doelpunten#doelpuntenmakers">Alle doelpuntenmakers</a>')
+  })
+
+  it('has in the card a fact and a link for Doelpunten and Historie, and for Speeltijd only with a match report', async () => {
+    const without = plain(await render())
+
+    expect(without).toContain('Meer van 2026/27')
+    expect(without).toContain('Naar Doelpunten 2026/27')
+    expect(without).toContain('Naar Historie')
+    expect(without).not.toContain('Naar Speeltijd')
+
+    vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
+
+    const html = await render()
+
+    expect(html).toContain('<a href="/spelers/speeltijd">Naar Speeltijd 2026/27</a>')
+    expect(plain(html)).toContain('De meeste minuten: Luca Oyen, 930.')
+    expect(plain(html)).toContain('Alle wedstrijden van het seizoen.')
+  })
+
+  it('keeps the season of another page in the name and the links of the card, and says "In 2025/26"', async () => {
+    vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26'])
+    vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
+
+    const html = withoutIcons(renderToStaticMarkup(await PlayersPageOf({ season: '2025/26' })))
+
+    expect(html).toContain('>Meer van 2025/26</h2>')
+    expect(html).toContain('<a href="/spelers/doelpunten/2025-26">Naar Doelpunten 2025/26</a>')
+    expect(html).toContain('<a href="/spelers/speeltijd/2025-26">Naar Speeltijd 2025/26</a>')
+    expect(html).toContain('<a href="/spelers/historie">Naar Historie</a>')
+    expect(plain(html)).toContain('In 2025/26: 2 van 4 spelers buitenlands.')
+  })
+
+  it('leaves out Historie for a squad that is probably not complete, and the whole card when no theme has a fact', async () => {
+    vi.mocked(getSeasonSquad).mockResolvedValue({
+      ...squadData,
+      completeness: { ...squadData.completeness!, level: 'deels' },
+    })
+
+    expect(await render()).not.toContain('Naar Historie')
+
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...matchData,
+      matches: matchData.matches.map((item) => ({ ...item, goals: [] })),
+    })
+
+    expect(await render()).not.toContain('more-of-players-heading')
   })
 
   it('has no date of birth anywhere in the page', async () => {

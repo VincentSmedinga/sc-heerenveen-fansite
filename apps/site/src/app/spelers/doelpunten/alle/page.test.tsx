@@ -280,6 +280,20 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(html).toContain('href="/spelers/doelpunten/alle?competitie=eredivisie"')
   })
 
+  it('has under the key figures a line that says where they start and links to the season going on, with the same choice', async () => {
+    const html = await render()
+    const line = (page: string) => /<p[^>]*>(Sinds .*?)<\/p>/.exec(page)?.[1] ?? ''
+    const hrefOf = (page: string) => /<a href="([^"]+)"/.exec(line(page))?.[1]
+
+    expect(line(html).replaceAll(/<[^>]*>/g, '')).toBe(
+      'Sinds 2022/23, het eerste seizoen waarvan we wedstrijden hebben. Naar 2026/27',
+    )
+    expect(hrefOf(html)).toBe('/spelers/doelpunten')
+    expect(hrefOf(await render({ competitie: 'beker' }))).toBe('/spelers/doelpunten?competitie=beker')
+    expect(html.indexOf('Op basis van')).toBeLessThan(html.indexOf('Sinds 2022/23'))
+    expect(html.indexOf('Sinds 2022/23')).toBeLessThan(html.indexOf('id="doelpuntenmakers"'))
+  })
+
   it('says that we have no results without a played match', async () => {
     vi.mocked(getAllTimeMatches).mockResolvedValue([])
 

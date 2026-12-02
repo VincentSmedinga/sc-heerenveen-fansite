@@ -11,6 +11,7 @@ import { seasonSourceOf, sourceName, sourceOf } from '#src/match-sources'
 import { SourceCredit } from '#src/MatchViews'
 import { pageMetadata, seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
+import { PlayersMoreCard } from '#src/PlayersMoreCard'
 import { CleanSheetsShortCard, ReportShortCard, TopScorersShortCard } from '#src/PlayersTopCards'
 import {
   goalsPath,
@@ -69,7 +70,8 @@ export async function playersMetadata(season: string): Promise<Metadata> {
  * Doelpunten and Speeltijd, so the toolbar has no choice of competition. The sidebar
  * has the soft card "In het kort" (`SquadSummaryCard`, when the squad is known), the card
  * "Uitblinker" (`SeasonUitblinkerCard`, when the season has one or the window is open), the
- * four small soft cards Topscorers, Assists, Minuten and De nul
+ * soft card "Meer van 2026/27" (`PlayersMoreCard`, one fact and a link for each theme page with
+ * data of the season), the four small soft cards Topscorers, Assists, Minuten and De nul
  * gehouden (`PlayersTopCards`), each with the first three places of its figure and a link to
  * its large card for the same season, and ends with the credit, which also names the pages of
  * the squad of the season before while the changes are shown. A card without figures is left
@@ -125,6 +127,7 @@ export async function PlayersPage({ season }: { season: string }) {
       <Page.Section area="side" aria-label="Meer over de spelers">
         {summary === undefined ? null : <SquadSummaryCard summary={summary} />}
         {uitblinker === undefined ? null : <SeasonUitblinkerCard uitblinker={uitblinker} />}
+        <PlayersMoreCard current={current} figures={figures} matches={data.matches} season={season} squad={squad} />
         <TopScorersShortCard href={`${playerGoals}#doelpuntenmakers`} matches={data.matches} />
         {showsReports && <ReportShortCard figure="assists" figures={figures} href={`${playingTime}#assists`} />}
         {showsReports && <ReportShortCard figure="minutes" figures={figures} href={`${playingTime}#minuten`} />}

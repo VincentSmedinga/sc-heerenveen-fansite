@@ -9,7 +9,7 @@ import { reviewBranch } from './env'
 import { reasonOf } from './errors'
 import { getSearchWorld } from './match-search-data'
 import { seasonSourceOf, sourceName } from './match-sources'
-import { getAllMatches, getEditedMatches, getMatchSeasons } from './matches'
+import { getAllMatches, getAllTimeMatches, getEditedMatches, getMatchSeasons } from './matches'
 import { pageMetadata, seasonPageMetadata } from './metadata'
 import { getSourcePages } from './opponents'
 import { loadSeasonPage } from './season-page'
@@ -56,6 +56,21 @@ export async function readAllMatches(path: string) {
     return await getAllMatches()
   } catch (error) {
     console.error(`Could not read the matches of all seasons for ${path}: ${reasonOf(error)}`)
+
+    return []
+  }
+}
+
+/**
+ * Every match of every season with its goals, for the line under the key figures of Doelpunten
+ * of Spelers (see `playerGoalsSince`). It is no more than a line: when the matches can't be
+ * read, the page is shown without it and the error is logged.
+ */
+export async function readAllTimeMatches(path: string) {
+  try {
+    return await getAllTimeMatches()
+  } catch (error) {
+    console.error(`Could not read the goals of all seasons for ${path}: ${reasonOf(error)}`)
 
     return []
   }

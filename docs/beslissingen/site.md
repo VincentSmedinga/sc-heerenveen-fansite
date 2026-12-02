@@ -6231,6 +6231,7 @@
 - **Later:** sinds 25 november 2026 staat de kaart Uitblinker bovenaan de zijkolom, is "De selectie in het kort" naar de brede kolom verhuisd en komt De nul gehouden na Minuten (zie _Spelers toont de Uitblinker van het seizoen bovenaan de zijkolom, en "In het kort" boven de selectie_, #1647).
 - **Later:** zie _Elk aantal vanaf 1.000 krijgt een punt_ (30 november 2026) in `redactie.md`: de zin schrijft nu "1.170".
 - **Later:** sinds 1 december 2026 geldt de zin met "Nog niet" alleen voor het lopende seizoen (#1821); zie _Een afgelopen seizoen zegt niet "nog"_.
+- **Later:** sinds 2 december 2026 staat naast de vier kaarten de kaart "Meer van 2026/27", met één feit en één link per thema (zie _De korte kaarten op Spelers blijven naast Meer van 2026/27_, #1891).
 
 ## De kwaliteit van wedstrijden staat onder Wedstrijden, en elk onderwerp krijgt zijn eigen kwaliteitslijst
 
@@ -9796,3 +9797,33 @@
   Hetzelfde gold voor `/wedstrijden/cijfers`.
 - **Alternatieven:** een omleiding naar Doelpunten.
 - **Later:** dit vervangt de beslissingen over Spelers · Cijfers, voor zover ze over de pagina gaan: _Cijfers is twee pagina's, onder Wedstrijden en onder Spelers_, _De cijfers van de spelers staan op `/spelers/cijfers`, en `/spelers` toont alleen de selectie_ en de beslissingen over haar kaarten, die elk een regel **Later:** hebben die hiernaar verwijst.
+
+## De korte kaarten op Spelers blijven naast Meer van 2026/27
+
+- **Datum:** 2 december 2026
+- **Besluit:** Doelpuntenmakers, Assists en Minuten op `/spelers` en op de pagina van een seizoen blijven staan, naast de kaart Meer van 2026/27 (#1891), die naar dezelfde pagina's linkt.
+- **Waarom:** de selectie blijft zoals ze is, op de kaart Meer van na.
+  De korte kaarten tonen de top van een lijst, Meer van een feit per thema.
+- **Alternatieven:** de korte kaarten schrappen zodra Meer van er is.
+
+## Meer van 2026/27 telt alle wedstrijden, zegt wat ze mist en laat een thema zonder gegevens weg
+
+- **Datum:** 2 december 2026
+- **Besluit:** de kaart Meer van 2026/27 staat zacht in de zijkolom van `/spelers` en van elk seizoen, na "In het kort" en de Uitblinker en voor de vier korte kaarten (#1891).
+  Ze heet "Meer van 2025/26" in een ander seizoen dan het lopende, en heeft geen anker.
+  - **Eén feit per thema, met een link die zegt waar hij heen gaat:** "11 spelers scoorden, Naam 7 keer" met "Naar Doelpunten 2026/27", "De meeste minuten: Naam, 1.350" met "Naar Speeltijd 2026/27", en "Dit seizoen: 14 van 29 spelers buitenlands" met "Naar Historie".
+    Delen twee spelers de eerste plek, dan staan beide namen erbij ("Naam en Naam 7 keer"), elk een link waar de speler een pagina heeft.
+    Delen drie of meer spelers die plek, dan staat er het aantal en geen namen, zoals op de korte kaarten.
+  - **De feiten komen uit dezelfde berekeningen als de kaarten op de pagina van het thema:** `topScorersOf` en `scorersByPlace` voor de doelpunten en `rankedPlaces` voor de minuten.
+    Een test leest de kaart naast de pagina's Doelpunten en Speeltijd voor het lopende seizoen, voor een seizoen met één verslag en voor een seizoen zonder verslag.
+  - **Alle wedstrijden, en wat we missen:** een feit telt elke wedstrijd van het seizoen, ook als de pagina van het thema een competitie laat kiezen.
+    De regel onderaan de kaart zegt dat ("Alle wedstrijden van het seizoen."), en volgt het hoofdstuk Redactie: een beperking staat in de regel over de gegevens aan het eind, nooit onder de kop.
+    Kennen we de doelpuntenmakers of de minuten van maar een deel van de wedstrijden, dan staat daar ook de zin die zegt hoeveel we missen ("Van 28 van de 35 wedstrijden kennen we de minuten niet.").
+  - **Een thema zonder gegevens staat er niet:** Doelpunten ontbreekt voor een seizoen zonder doelpunt, Speeltijd voor een seizoen zonder verslag dat klaar is, en Historie voor een selectie die waarschijnlijk niet compleet is (het niveau van `squad_completeness` is niet `bijna` of `compleet`, dezelfde grens als de gearceerde staven van Herkomst door de jaren, #1896).
+    Heeft geen thema een feit, dan is er geen kaart.
+  - **Buitenlands:** een speler van de selectie is buitenlands als `persons.country` iets anders is dan `NL`.
+    Een speler zonder land telt in geen van beide getallen.
+    Het is dezelfde regel als in Doelpunten per land, en #1896 gebruikt de functie die hier staat (`foreignPlayersOf`).
+- **Waarom:** de kaart wijst de weg naar de drie pagina's, en een thema zonder gegevens zou een link zonder inhoud zijn.
+  Een feit dat afwijkt van de kaart op de themapagina, omdat het een andere wedstrijdenkeuze telt of andere wedstrijden mist, zou de bezoeker twee getallen geven, dus de kaart zegt zelf wat ze telt.
+- **Alternatieven:** de kaart direct na "In het kort", voor de Uitblinker (de Uitblinker blijft dan niet bovenaan als er geen "In het kort" is); een feit per competitie; de feiten van een seizoen met een deel van de verslagen weglaten.
