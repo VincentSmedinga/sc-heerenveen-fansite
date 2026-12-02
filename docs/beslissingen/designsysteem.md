@@ -4865,6 +4865,7 @@
   Laadt het script niet terwijl JavaScript aanstaat, dan blijven de regels verborgen en doet de knop niets.
   Zoeken in de pagina vindt verborgen regels niet.
 - **Alternatieven:** een link met `?alle=1` (herlaadt de pagina); een selectievakje met `:has()` (een schermlezer hoort geen knop); verbergen pas als het script draait, zoals `DataTable.More` (de lange lijst klapt na het laden dicht); een optie op elke tabel en lijst (drie keer gebouwd); een knop die na de klik verdwijnt en de focus verplaatst (meer code en niet te sluiten); vaste CSS-regels per aantal.
+- **Later:** zie _`ShowAll` kan alleen op een smal blok verbergen, en `PlayerList` kan drie kolommen hebben_ (2 december 2026, #1825): `narrow` verbergt de regels alleen in een blok van minder dan 32rem, en het blok kent ook een `PlayerList`.
 
 ## De gespeelde score valt op met de markeringsband
 
@@ -5810,3 +5811,20 @@
 - **Nadeel:** de pagina moet de rijen per stap uitrekenen en meegeven, drie sets in plaats van één.
   Een naam die in geen enkele stap een rij heeft, staat er niet, en de pagina moet dan de tekst erbij geven.
 - **Buiten dit besluit:** een tooltip met de trainer van een seizoen, en het uitrekenen van de vlakken uit de periodes (#1825).
+
+## `ShowAll` kan alleen op een smal blok verbergen, en `PlayerList` kan drie kolommen hebben
+
+- **Datum:** 2 december 2026
+- **Besluit:** `ShowAll` heeft `narrow`, en kent ook een `PlayerList` (#1825).
+  Een `PlayerList` heeft `columns={3}`.
+  - **`narrow`:** het blok is een container (`hf-show-all`), en de regels na de eerste `shown` zijn alleen verborgen, en de knop is alleen te zien, in een blok van minder dan 32rem.
+    In een breder blok staan alle regels er en is er geen knop.
+    De regel staat nog steeds in de `style` van het blok, onder `@media (scripting: enabled)`, nu met een `@container` eromheen.
+    Zonder `narrow` doet het blok wat het deed.
+  - **`PlayerList`:** `ShowAll` verbergt ook `.hf-player-list > li`.
+    `columns={3}` zet de lijst vanaf 48rem van de lijst zelf in drie kolommen, waar twee kolommen vanaf 32rem blijft gelden, en een smal blok heeft er één.
+- **Waarom:** het lijstje met hoofdtrainers van Seizoen voor seizoen heeft op een telefoon vijf regels en een knop nodig, en op een brede kaart in drie kolommen alle 18.
+  Een knop die op een brede kaart niets verbergt, is geen knop.
+  Drie kolommen zijn 18 regels in zes rijen, waar twee kolommen er negen hebben.
+- **Alternatieven:** twee lijsten, een voor een telefoon en een voor een brede kaart (de tekst staat dan twee keer in de pagina, en een schermlezer hoort hem twee keer); een `DataTable` met een rij per hoofdtrainer (het lijstje is geen tabel, en er is geen kolom om op te sorteren); altijd alle 18 regels tonen (op een telefoon is dat een lange lijst onder een grafiek).
+- **Later:** zie _`ShowAll` toont de eerste regels van een tabel of lijst, met een knop voor de rest_ (26 november 2026): wat daar staat, blijft gelden zonder `narrow`.

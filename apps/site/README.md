@@ -29,6 +29,7 @@ Next.js leest alleen een `.env` in deze map, dus `next.config.ts` laadt de `.env
 | `pnpm --filter site smoke <map>`           | Start die map en controleert wat een bezoeker en een zoekmachine krijgen                        |
 | `pnpm --filter site share-image`           | Maakt `public/share-image.png` opnieuw, de afbeelding bij het delen van links                   |
 | `pnpm --filter site icons`                 | Maakt de iconen van de site, Storybook en het Forum opnieuw uit de vector van het designsysteem |
+| `pnpm --filter site measure-name-widths`   | Meet de breedte van elke letter van het lettertype, voor de namen in Seizoen voor seizoen       |
 | `pnpm test:a11y`                           | Toetst de pagina's van de gebouwde site met axe (zie _Toegankelijkheid controleren_)            |
 | `pnpm screenshots <adres> <pad>...`        | Maakt plaatjes van een draaiende build (zie _Screenshots maken_)                                |
 | `pnpm --filter site test-data`             | Zet de verzonnen gegevens van de controle in de database, voor die plaatjes                     |
@@ -497,6 +498,11 @@ Historie en Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijd
   Elk seizoen in De seizoenen linkt naar zijn pagina Seizoen.
   Onder de grafiek staan wat ze toont, waar de cijfers staan, de afgetrokken punten en de seizoenen in de Eerste divisie; onder de tabel de link, wat de cijfers tellen en welke competitiewedstrijden ontbreken.
   De vier kerngetallen (`historyKeyFigures`) zijn het aantal seizoenen met een wedstrijd van de keuze, de wedstrijden, gewonnen–gelijk–verloren en de doelpunten.
+  De hoofdtrainers in Seizoen voor seizoen: de periodes uit de tabel met de staf snijden de grafiek in vlakken met de achternamen erin, en onder de grafiek staat het ingeklapte lijstje "De 18 hoofdtrainers met hun periode" (`PlaceBySeasonCard`, `CoachPeriods`).
+  `coachSlicesOf` (`coachSlices.ts`) zet de periodes op de plekken van de grafiek, en `nameRowsOf` (`nameRows.ts`) geeft elke naam een rij voor de drie breedtestappen van `BarChart`, uit de letterbreedtes in `name-widths.json`.
+  Dat bestand maakt `pnpm --filter site measure-name-widths`; draai het opnieuw als het lettertype of zijn versie verandert, en controleer daarna de rijen met `pnpm test`.
+  De breedte van de plot per stap staat in `name-plots.ts`, en `e2e/coach-slices.spec.ts` meet ze in de browser.
+  Zonder staf, of zonder hoofdtrainer met een periode, is de grafiek alleen de lijn.
 - **Verloop op de ranglijst:** een witte kaart op Seizoen (anker `#verloop-op-de-ranglijst`, `PlacePerRoundCard` in `src/PlacePerRoundCard.tsx`, #411, tot #1816 op `/wedstrijden`), met de laatste regel "Alleen de Eredivisie".
   De lijn is `BarChart.Trend` met plek 1 bovenaan en de speelrondes onderaan; ze is voor een schermlezer verborgen.
   De x-as heeft een streepje met een getal bij ronde 1, een kwart, de helft, driekwart en de laatste ronde (1, 8, 17, 25 en 34), de y-as bij plek 1, de helft en de laatste plek (1, 9 en 18) (`axisTicks` in `src/placeHistory.ts`), en de tooltip zegt "Ronde 12: plek 4" met alleen de plek vet.

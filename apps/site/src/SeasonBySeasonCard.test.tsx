@@ -1,3 +1,4 @@
+import type { PublicStaff } from '@fansite/db/queries'
 import type { StandingsCompetition } from '@fansite/db/schema'
 
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -7,6 +8,7 @@ import type { FinalPlace } from './matches'
 import type { SeasonTally } from './seasonTally'
 
 import { lineOf, PlaceBySeasonCard, SeasonsCard } from './SeasonBySeasonCard'
+import { realCoaches } from './test-coaches'
 import { legendsOf } from './test-legend'
 import { withoutIcons } from './without-icons'
 
@@ -23,6 +25,9 @@ const row = (
   pointsDeducted,
   position,
 })
+
+/** The afternoon of Wednesday 2 December 2026, in the season 2026/27. */
+const now = new Date('2026-12-02T14:00:00Z')
 
 const places: FinalPlace[] = [
   { now: false, row: row(4, 0, -2), season: '2023/24' },
@@ -51,7 +56,7 @@ const complete = new Map(seasons.map((season) => [season, tally(31, 60, 30)]))
 type Props = Parameters<typeof SeasonsCard>[0]
 
 /** The two cards of Historie: the chart across the page, and under it the table. */
-const renderCards = (props: Partial<Props> = {}) => {
+const renderCards = (props: Partial<Props> = {}, coaches: PublicStaff[] = []) => {
   const all: Props = {
     choice: 'all',
     competitions: ['Eredivisie', 'KNVB Beker'],
@@ -64,7 +69,7 @@ const renderCards = (props: Partial<Props> = {}) => {
   }
 
   return {
-    chart: withoutIcons(renderToStaticMarkup(<PlaceBySeasonCard places={all.places} />)),
+    chart: withoutIcons(renderToStaticMarkup(<PlaceBySeasonCard coaches={coaches} now={now} places={all.places} />)),
     table: withoutIcons(renderToStaticMarkup(<SeasonsCard {...all} />)),
   }
 }
@@ -373,5 +378,93 @@ describe('the card De seizoenen with league results we miss', () => {
     expect(table({ leagueTallies: new Map(), seasons: ['2026/27', '2025/26'] })).not.toContain(
       'competitiewedstrijden van 2023/24',
     )
+  })
+})
+
+describe('the chart of the card Seizoen voor seizoen with the head coaches', () => {
+  /** A place for every season from 1990/91 to 2026/27, as the card has them on Historie. */
+  const allPlaces: FinalPlace[] = Array.from({ length: 37 }, (_, index) => ({
+    now: index === 36,
+    row: row(1 + (index % 12)),
+    season: `${1990 + index}/${String(91 + index).slice(-2)}`,
+  }))
+  const html = (coaches: PublicStaff[] = realCoaches) => renderCards({ places: allPlaces }, coaches).chart
+
+  it('slices the chart into the 18 periods, with a name for each on the wide chart', () => {
+    const chart = html()
+
+    expect(chart.match(/class="hf-bar-chart-slice[ "]/g)).toHaveLength(18)
+    expect(chart.match(/class="hf-bar-chart-name[ "]/g)).toHaveLength(18)
+    expect(chart.match(/hf-bar-chart-name-apart/g)).toHaveLength(5)
+  })
+
+  it('leaves the names out of the chart that do not fit, on the steps where they do not', () => {
+    // Five names go on a phone, and one (Brugge) on a tablet, as the classes of their step say.
+    expect(html().match(/hf-bar-chart-name-off-narrow/g)).toHaveLength(5)
+    expect(html().match(/hf-bar-chart-name-off-medium/g)).toHaveLength(1)
+    expect(html()).not.toContain('hf-bar-chart-name-off-wide')
+  })
+
+  it('says what the slices are, then has the fold, then the sentences that were there', () => {
+    const chart = html()
+    const sentence = '<p class="hf-meta">De vlakken zijn de hoofdtrainers. <em>Cursief</em> is interim.</p>'
+    const fold = chart.indexOf('<details')
+
+    expect(chart).toContain(sentence)
+    expect(chart.indexOf(sentence)).toBeGreaterThan(chart.indexOf('hf-bar-chart-title'))
+    expect(chart.indexOf(sentence)).toBeLessThan(fold)
+    expect(fold).toBeLessThan(chart.indexOf('Onze plek per seizoen'))
+  })
+
+  it('has the fold closed, with the number of head coaches from the data', () => {
+    const chart = html()
+
+    expect(chart).toMatch(/<details class="hf-disclosure"><summary>De 18 hoofdtrainers met hun periode/)
+    expect(html(realCoaches.slice(0, 3))).toContain('De 3 hoofdtrainers met hun periode')
+    expect(html(realCoaches.slice(0, 7))).toContain('Toon alle 7 hoofdtrainers')
+    // Five or fewer need no button.
+    expect(html(realCoaches.slice(0, 3))).not.toContain('Toon alle')
+  })
+
+  it('lists every head coach with the period, the newest first, interim in front where it is one', () => {
+    const items = [...html().matchAll(/<li class="hf-player-list-row">(.*?)<\/li>/g)].map(([, item]) =>
+      item!.replaceAll(/<[^>]*>/g, '|').replaceAll(/\|+/g, '|'),
+    )
+
+    expect(items).toHaveLength(18)
+    expect(items[0]).toBe('|Robin| |Veldman|mrt 2025 – nu|')
+    expect(items[1]).toBe('|Henk| |Brugge|interim · feb 2025 – mrt 2025|')
+    expect(items.at(-1)).toBe('|Fritz| |Korbach|jul 1990 – okt 1992|')
+    // A name that the chart leaves out on a phone is in the list.
+    expect(items.some((item) => item.includes('Olde Riekerink|2018 – apr 2019'))).toBe(true)
+    expect(items.some((item) => item.includes('Tobiassen|interim · feb 2022 – jun 2022'))).toBe(true)
+  })
+
+  it('shows five head coaches on a phone with a button under them, and every one without script', () => {
+    const chart = html()
+
+    expect(chart).toContain('nth-child(n + 6)')
+    expect(chart).toContain('@container hf-show-all (inline-size < 32rem)')
+    expect(chart).toContain('Toon alle 18 hoofdtrainers')
+    expect(chart).toContain('class="hf-player-list hf-player-list-three"')
+  })
+
+  it('is the chart as it was, without slices, names or fold, when there is no head coach', () => {
+    const chart = html([])
+
+    expect(chart).toContain('hf-bar-chart')
+    expect(chart).not.toContain('hf-bar-chart-slice')
+    expect(chart).not.toContain('hf-bar-chart-name')
+    expect(chart).not.toContain('<details')
+    expect(chart).not.toContain('De vlakken')
+    expect(chart).toContain('Onze plek per seizoen in de competitie waarin we speelden.')
+  })
+
+  it('has no chart, no sentence and no fold when we do not know the place yet', () => {
+    const chart = renderCards({ places: [] }, realCoaches).chart
+
+    expect(chart).toContain('De plek kennen we nog niet.')
+    expect(chart).not.toContain('<details')
+    expect(chart).not.toContain('De vlakken')
   })
 })

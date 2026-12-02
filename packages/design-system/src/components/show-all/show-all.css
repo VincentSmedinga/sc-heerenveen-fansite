@@ -15,4 +15,20 @@
       display: inline-block;
     }
   }
+
+  /*
+   * A list with `narrow` is a container, so it can tell a phone from a block with room for
+   * columns (ShowAll hides the rows with a rule of its own, at the same width). Where it has
+   * room, every row is there and the button goes.
+   */
+  .hf-show-all-narrow {
+    container-name: hf-show-all;
+    container-type: inline-size;
+  }
+
+  @container hf-show-all (inline-size >= 32rem) {
+    .hf-show-all-narrow .hf-show-all-button {
+      display: none;
+    }
+  }
 }

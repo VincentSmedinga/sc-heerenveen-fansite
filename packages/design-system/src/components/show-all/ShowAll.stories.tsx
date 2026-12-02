@@ -4,6 +4,7 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { DataTable } from '../data-table/DataTable'
+import { PlayerList } from '../player-list/PlayerList'
 import { PredictionList } from '../prediction-list/PredictionList'
 import { ShowAll } from './ShowAll'
 
@@ -66,9 +67,17 @@ const matches = (
 
 const meta = preview.meta({
   argTypes: {
-    children: { control: false, description: 'Een tabel of een `PredictionList` met alle regels, met de legenda.' },
+    children: {
+      control: false,
+      description: 'Een tabel, een `PredictionList` of een `PlayerList` met alle regels, met de legenda.',
+    },
     lessLabel: { control: 'text', description: 'De tekst van de knop als de lijst open is.' },
     moreLabel: { control: 'text', description: 'De tekst van de knop als de lijst dicht is. Hij zegt wat erbij komt.' },
+    narrow: {
+      control: 'boolean',
+      description:
+        'Verbergt de regels en toont de knop alleen in een blok van minder dan 32rem, zoals een telefoon. In een breder blok staan alle regels er, in kolommen.',
+    },
     shown: { control: 'number', description: 'Hoeveel regels er staan als de lijst dicht is.' },
     total: { control: false, description: 'Hoeveel regels de lijst heeft.' },
   },
@@ -77,7 +86,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'Toont de eerste regels van een tabel of lijst, met een knop voor de rest. Het blijft één lijst: één bijschrift, één legenda, en sorteren gaat over alle regels.',
+          'Toont de eerste regels van een tabel of lijst, met een knop voor de rest. Met `narrow` doet hij dat alleen op een smal blok, en heeft een breed blok alle regels. Het blijft één lijst: één bijschrift, één legenda, en sorteren gaat over alle regels.',
           'Kies dit als de rest van dezelfde lijst komt. Kies een `Disclosure` als er iets anders achter zit, zoals uitleg, een tabel bij een grafiek of een actie.',
           'Zonder JavaScript staan alle regels er en is er geen knop.',
         ].join('\n'),
@@ -123,4 +132,28 @@ export const Sortable = meta.story({
 export const WithList = meta.story({
   args: { children: matches, moreLabel: 'Toon alle 4 wedstrijden', shown: 2, total: 4 },
   name: 'Met een lijst',
+})
+
+export const OnlyNarrow = meta.story({
+  name: 'Alleen op een telefoon: een lijst van drie kolommen heeft op een brede kaart alle regels',
+  render: () => {
+    const coaches = players.map((surname, index) => ({
+      facts: index % 3 === 0 ? 'interim · feb 2022 – jun 2022' : 'jul 2022 – jun 2024',
+      key: surname,
+      rest: 'Voornaam',
+      surname,
+    }))
+
+    return (
+      <div className="hf-flow">
+        {['70rem', '18rem'].map((width) => (
+          <div key={width} style={{ maxInlineSize: width }}>
+            <ShowAll moreLabel="Toon alle 7 spelers" narrow shown={3} total={coaches.length}>
+              <PlayerList columns={3} order="given-first" players={coaches} />
+            </ShowAll>
+          </div>
+        ))}
+      </div>
+    )
+  },
 })
