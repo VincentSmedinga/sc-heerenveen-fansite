@@ -22,6 +22,8 @@ export type {
   BarChartTrendProps,
   BarChartWithTableProps,
 } from './components/bar-chart/BarChart'
+export { barChartSliceSteps } from './components/bar-chart/slices'
+export type { BarChartSlice, BarChartSliceName, BarChartSliceStep } from './components/bar-chart/slices'
 export { BarList } from './components/bar-list/BarList'
 export type { BarListProps, BarListRow } from './components/bar-list/BarList'
 export { Bar, BarPlace, sharesOf } from './components/bar/Bar'

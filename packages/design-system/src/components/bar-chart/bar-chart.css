@@ -19,8 +19,19 @@
    * One column on a narrow chart. A chart with room has a column for the numbers at the
    * side as well. The row under the plot holds the numbers of the places and the caption,
    * and it sits in the column of the plot, so the numbers line up with the places.
+   *
+   * The slices have a name zone above the plot, which is part of the chart: as many rows as the
+   * step of the width has, and 0.875rem between the last row and the top of the plot. It is room
+   * of the frame above the plot, and the slices and the names reach up into it. The rows and
+   * the size of the names follow the step of the width of the chart (below, and in
+   * `barChartSliceSteps`): the default is the narrow step. The size is in em, so it is 12px
+   * and 10.5px in the text of the card, and follows it in a denser page.
    */
   .hf-bar-chart-frame {
+    --hf-bar-chart-name-pitch: calc(14.5 / 16 * 1rem);
+    --hf-bar-chart-name-rows: 5;
+    --hf-bar-chart-zone: calc(var(--hf-bar-chart-name-rows) * var(--hf-bar-chart-name-pitch) + 0.875rem);
+
     display: grid;
 
     /* The numbers under the plot are a little apart from its ground. */
@@ -33,6 +44,11 @@
 
   .hf-bar-chart-scale {
     display: none;
+  }
+
+  /* A chart with slices has room for the name zone above its plot (see the frame above). */
+  .hf-bar-chart-sliced .hf-bar-chart-frame {
+    padding-block-start: var(--hf-bar-chart-zone);
   }
 
   /*
@@ -63,6 +79,93 @@
     inset-block: 0;
     inset-inline-start: calc(var(--hf-bar-chart-across) * 1%);
     position: absolute;
+  }
+
+  /*
+   * The slices: stretches of the plot with a tint, from the name zone to the ground. They are
+   * placed in percentages of the plot, like the line, and lie under everything else in it. A
+   * hairline of 1px at the start of each but the first marks the change, and it shows a slice
+   * of a few days, which is about one pixel wide on a phone and is not made wider.
+   */
+  .hf-bar-chart-slices {
+    inset-block: calc(var(--hf-bar-chart-zone) * -1) 0;
+    inset-inline: 0;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .hf-bar-chart-slice {
+    background-color: var(--hf-colour-background-chart-slice);
+    inline-size: calc((var(--hf-bar-chart-to) - var(--hf-bar-chart-from)) * 1%);
+    inset-block: 0;
+    inset-inline-start: calc(var(--hf-bar-chart-from) * 1%);
+    position: absolute;
+  }
+
+  .hf-bar-chart-slice-odd {
+    background-color: var(--hf-colour-background-chart-slice-alternate);
+  }
+
+  .hf-bar-chart-slice-apart {
+    background-color: var(--hf-colour-background-chart-slice-apart);
+  }
+
+  .hf-bar-chart-slice:not(.hf-bar-chart-slice-first)::before {
+    background-color: var(--hf-card-line-graphic, var(--hf-colour-marker-graphic));
+    content: '';
+    inline-size: 1px;
+    inset-block: 0;
+    inset-inline-start: 0;
+    position: absolute;
+  }
+
+  /*
+   * The names, in the rows of the zone. A name starts a little after the start of its slice, in
+   * the regular weight, in italics for a slice that is apart, in the colour of the headings. It
+   * has an edge of the colour of the card, drawn as a text shadow in all directions (a stroke
+   * round the text would be read by a contrast check as the colour of the text), so a hairline
+   * never strikes through it. The page
+   * gives the row for each step of the width, and the classes tell where a name is left out
+   * (`off`) or ends at the right edge (`end`) in a step. Only the row of the step shows.
+   */
+  .hf-bar-chart-names {
+    block-size: calc(var(--hf-bar-chart-name-rows) * var(--hf-bar-chart-name-pitch));
+    inset-block-start: calc(var(--hf-bar-chart-zone) * -1);
+    inset-inline: 0;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .hf-bar-chart-name {
+    --hf-bar-chart-edge-colour: var(--hf-colour-chart-line-edge);
+    --hf-bar-chart-name-edge:
+      -1.5px 0 var(--hf-bar-chart-edge-colour), 1.5px 0 var(--hf-bar-chart-edge-colour),
+      0 -1.5px var(--hf-bar-chart-edge-colour), 0 1.5px var(--hf-bar-chart-edge-colour),
+      -1px -1px var(--hf-bar-chart-edge-colour), 1px -1px var(--hf-bar-chart-edge-colour),
+      -1px 1px var(--hf-bar-chart-edge-colour), 1px 1px var(--hf-bar-chart-edge-colour);
+    --hf-bar-chart-row: var(--hf-bar-chart-row-narrow);
+
+    color: var(--hf-colour-text-heading);
+    font-size: 0.6563em;
+    font-weight: var(--hf-body-font-weight);
+    inset-block-start: calc(var(--hf-bar-chart-row) * var(--hf-bar-chart-name-pitch));
+    inset-inline: calc(var(--hf-bar-chart-from) * 1% + 3px) auto;
+    line-height: var(--hf-bar-chart-name-pitch);
+    position: absolute;
+    text-shadow: var(--hf-bar-chart-name-edge);
+    white-space: nowrap;
+  }
+
+  .hf-bar-chart-name-apart {
+    font-style: italic;
+  }
+
+  .hf-bar-chart-name-off-narrow {
+    display: none;
+  }
+
+  .hf-bar-chart-name-end-narrow {
+    inset-inline: auto 0;
   }
 
   /*
@@ -457,6 +560,61 @@
     }
   }
 
+  /*
+   * The steps of the width for the names of the slices, the same as `barChartSliceSteps`: from
+   * 32rem a name is 12px, and from 56rem the zone has four rows instead of five. A name takes
+   * the row, the place and the edge of its step, and a name that is left out in a step is not
+   * there.
+   */
+  @container hf-bar-chart (inline-size >= 32rem) {
+    .hf-bar-chart-frame {
+      --hf-bar-chart-name-pitch: 1rem;
+    }
+
+    .hf-bar-chart-name {
+      --hf-bar-chart-row: var(--hf-bar-chart-row-medium);
+
+      font-size: 0.75em;
+      inset-inline: calc(var(--hf-bar-chart-from) * 1% + 3px) auto;
+    }
+
+    .hf-bar-chart-name-off-narrow {
+      display: block;
+    }
+
+    .hf-bar-chart-name-off-medium {
+      display: none;
+    }
+
+    .hf-bar-chart-name-end-medium {
+      inset-inline: auto 0;
+    }
+  }
+
+  @container hf-bar-chart (inline-size >= 56rem) {
+    .hf-bar-chart-frame {
+      --hf-bar-chart-name-rows: 4;
+    }
+
+    .hf-bar-chart-name {
+      --hf-bar-chart-row: var(--hf-bar-chart-row-wide);
+
+      inset-inline: calc(var(--hf-bar-chart-from) * 1% + 3px) auto;
+    }
+
+    .hf-bar-chart-name-off-medium {
+      display: block;
+    }
+
+    .hf-bar-chart-name-off-wide {
+      display: none;
+    }
+
+    .hf-bar-chart-name-end-wide {
+      inset-inline: auto 0;
+    }
+  }
+
   /* In forced colours a background colour is replaced, unless it is a system colour. */
   @media (forced-colors: active) {
     .hf-bar-chart-bar,
@@ -474,6 +632,18 @@
 
     .hf-bar-chart-divider {
       border-inline-start-color: GrayText;
+    }
+
+    .hf-bar-chart-slice {
+      background-color: Canvas;
+    }
+
+    .hf-bar-chart-slice::before {
+      background-color: GrayText;
+    }
+
+    .hf-bar-chart-name {
+      color: CanvasText;
     }
 
     .hf-bar-chart-number::before {

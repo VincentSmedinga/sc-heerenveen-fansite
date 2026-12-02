@@ -14,6 +14,7 @@ import { Heading } from '../heading/Heading'
 import { Strong } from '../strong/Strong'
 import { Text } from '../text/Text'
 import { BarChart, type BarChartBar, type BarChartPair } from './BarChart'
+import { type BarChartSlice, type BarChartSliceName } from './slices'
 
 const meta = preview.meta({
   argTypes: {
@@ -31,6 +32,10 @@ const meta = preview.meta({
         'Gestreepte verticale lijnen waar iets verandert, zoals een nieuwe trainer: 12 is de lijn tussen de twaalfde en de dertiende plek.',
     },
     max: { description: 'De waarde van een vol staafje. Ook de schaal van de lijn.' },
+    slices: {
+      description:
+        'Vlakken met een tint en een naam over de plekken, zoals de periodes van de hoofdtrainers. De pagina geeft per naam de rij op elke breedtestap van de grafiek, want het onderdeel meet geen tekst.',
+    },
     ticks: {
       description:
         'Hulplijnen op deze waarden, en op een brede grafiek de getallen aan de zijkant. In een grafiek van de gewone hoogte passen er drie onder elkaar.',
@@ -55,6 +60,7 @@ const meta = preview.meta({
           'Een `BarChart.Swatch` is de sleutel in de kleur van een staafje, voor de legenda en de kopjes van de tabel, en `BarChart.WithTable` zet de grafiek en zijn tabel naast elkaar waar de kaart ruimte heeft.',
           'Het onderdeel weet niets over wat de staafjes meten: de tonen, de schaal en de nummers zijn van de pagina.',
           'Een `BarChart.Trend` tekent er een vloeiende lijn overheen, op dezelfde schaal.',
+          'Met `slices` snijden vlakken met een naam de grafiek in stukken, zoals de periodes van de hoofdtrainers: de lijn loopt eroverheen, en de pagina zegt in welke rij van de zone erboven elke naam staat.',
           'Met `labels` op de lijn volgt een tooltip de aanwijzer en toont de tekst van het dichtstbijzijnde punt; een tik of sleep met de vinger doet hetzelfde.',
           'De grafiek is een plaatje van getallen en daarom verborgen voor een schermlezer: zet dezelfde getallen als tekst of in een `DataTable` ernaast.',
         ].join('\n'),
@@ -510,5 +516,114 @@ export const PairsWithZeros = meta.story({
         />
       </Card>
     </div>
+  ),
+})
+
+const at = (row: number, end = false): BarChartSliceName => (end ? { end, row } : { row })
+
+/**
+ * The 18 head coaches of the card "Seizoen voor seizoen", from 1990/91 on, with their real
+ * periods in places (a season is a place: 2.25 is a quarter into 1992/93) and where each name
+ * stands on the three steps of the width. The rows are given by hand here; a page works them
+ * out from the width of the text, for the smallest width of each step.
+ */
+const coaches: BarChartSlice[] = (
+  [
+    ['Korbach', 0, 2.253, false, at(1), at(1), at(0)],
+    ['De Haan', 2.253, 14, false, at(0), at(0), at(0)],
+    ['Verbeek', 14, 18, false, at(0), at(0), at(0)],
+    ['Sollied', 18, 19.169, false, at(3), at(2), at(0)],
+    ['De Jonge', 19.169, 19.592, true, at(4), at(3), at(1)],
+    ['Everse', 19.592, 20, true, null, at(4), at(2)],
+    ['Jans', 20, 21.914, false, at(2), at(1), at(0)],
+    ['Van Basten', 21.914, 24.003, false, at(1), at(0), at(0)],
+    ['Lodeweges', 24.003, 25.306, false, null, at(1), at(1)],
+    ['De Haan', 25.306, 26, true, null, at(4), at(2)],
+    ['Streppel', 26, 27.869, false, at(3), at(2), at(0)],
+    ['Olde Riekerink', 27.869, 28.778, false, null, at(3), at(1)],
+    ['Jansen', 28.778, 31.567, false, at(0), at(0), at(0)],
+    ['Tobiassen', 31.567, 32, true, null, at(4), at(1)],
+    ['Van Wonderen', 32, 34, false, at(2, true), at(1, true), at(0)],
+    ['Van Persie', 34, 34.647, false, null, at(2, true), at(2)],
+    ['Brugge', 34.647, 34.722, true, at(1, true), null, at(3)],
+    ['Veldman', 34.722, 36.45, false, at(4, true), at(0, true), at(1)],
+  ] as const
+).map(([name, from, to, apart, narrow, medium, wide]) => ({
+  apart,
+  from,
+  name,
+  places: { medium, narrow, wide },
+  to,
+}))
+
+/** Made-up places for 37 seasons; the second and the third are in the Eerste divisie. */
+const coachSeasons = [
+  17, 3, 2, 13, 9, 7, 6, 9, 5, 7, 8, 6, 5, 9, 7, 6, 8, 10, 7, 6, 4, 5, 6, 3, 2, 4, 6, 5, 7, 9, 7, 6, 8, 5, 3, 6, 4,
+].map((place, index) => ({ league: index === 1 || index === 2 ? 'Eerste divisie' : 'Eredivisie', place }))
+
+const CoachSlices = ({ inline, slices = coaches }: { inline: string; slices?: readonly BarChartSlice[] }) => (
+  <div style={{ maxInlineSize: inline }}>
+    <Card aria-labelledby="trainers-kop">
+      <Heading id="trainers-kop" level={2}>
+        Seizoen voor seizoen
+      </Heading>
+      <BarChart
+        axis={{
+          from: 3,
+          labelOf: (slot) => String(90 + slot).slice(-2) + '/' + String(91 + slot).slice(-2),
+          title: 'Seizoen',
+        }}
+        bars={coachSeasons.map(() => null)}
+        max={18}
+        slices={slices}
+        style={{ '--hf-bar-chart-height': '8.125rem' } as CSSProperties}
+        ticks={[1, 9, 18]}
+        tickText={(height) => String(19 - height)}
+      >
+        <BarChart.Trend
+          apart={coachSeasons.map(({ league, place }) => (league === 'Eredivisie' ? null : -place))}
+          values={coachSeasons.map(({ league, place }) => (league === 'Eredivisie' ? 19 - place : null))}
+        />
+      </BarChart>
+      <Text appearance="meta">
+        De vlakken zijn de hoofdtrainers. <em>Cursief</em> is interim.
+      </Text>
+    </Card>
+  </div>
+)
+
+export const Slices = meta.story({
+  name: 'Vlakken met namen: de hoofdtrainers, op een brede kaart, vier rijen',
+  render: () => <CoachSlices inline="70rem" />,
+})
+
+export const SlicesMedium = meta.story({
+  name: 'Vlakken met namen op een kaart van een tablet, vijf rijen, een naam die wegblijft',
+  render: () => <CoachSlices inline="40rem" />,
+})
+
+export const SlicesPhone = meta.story({
+  name: 'Vlakken met namen op een telefoon van 320 pixels, vijf rijen en zes namen die wegblijven',
+  render: () => <CoachSlices inline="18rem" />,
+})
+
+export const SlicesDark = meta.story({
+  globals: { theme: 'dark' },
+  name: 'Vlakken met namen in donker: de tinten, de haarlijnen en de rand om de namen',
+  render: () => <CoachSlices inline="70rem" />,
+})
+
+export const SlicesWithoutNames = meta.story({
+  name: 'Vlakken zonder naam en zonder plek in de grafiek: alleen de haarlijnen en tinten',
+  render: () => (
+    <CoachSlices
+      inline="40rem"
+      slices={[
+        { from: 0, name: 'Eerste', places: { medium: null, narrow: null, wide: null }, to: 10.5 },
+        { from: 10.5, name: 'Tweede', places: { medium: null, narrow: null, wide: null }, to: 10.52 },
+        { apart: true, from: 10.52, name: 'Derde', places: { medium: null, narrow: null, wide: null }, to: 20 },
+        { from: 36, name: 'Buiten', places: { medium: null, narrow: null, wide: null }, to: 40 },
+      ]}
+    />
   ),
 })

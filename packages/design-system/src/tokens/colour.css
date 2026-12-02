@@ -422,6 +422,23 @@
     --hf-colour-chart-line-apart: light-dark(var(--hf-colour-sand-500), var(--hf-colour-sand-300));
 
     /*
+     * The slices of a bar chart, such as the periods of the head coaches: two tints in turn, and
+     * a third of sand for a slice that is apart, such as an interim coach. Each is a quiet step
+     * from the card it lies on, in light two blues (blue-50 and blue-100) and sand-100, in dark
+     * blue-800 and a step towards blue-600, and sand-700. The hairline between them and the
+     * names are the contrast; the tints are only the ground. The names are in the heading colour
+     * and reach 8.49:1 or more on all three, and the hairline (the graphic line of the card)
+     * 3.45:1 or more, in light and in dark. The dark alternate is about #093b7c, a step from the
+     * card; the design has #0a3a7e.
+     */
+    --hf-colour-background-chart-slice: light-dark(var(--hf-colour-blue-50), var(--hf-colour-blue-800));
+    --hf-colour-background-chart-slice-alternate: light-dark(
+      var(--hf-colour-blue-100),
+      color-mix(in srgb, var(--hf-colour-blue-800) 78%, var(--hf-colour-blue-600))
+    );
+    --hf-colour-background-chart-slice-apart: light-dark(var(--hf-colour-sand-100), var(--hf-colour-sand-700));
+
+    /*
      * Lines between rows and the horizontal rule outside a card, the same values as the surface
      * border. Inside a card they take the border of that card (--hf-card-line), so this is what
      * they are where no card is.
@@ -563,6 +580,9 @@
       --hf-colour-chart-line: var(--hf-colour-blue-900);
       --hf-colour-chart-line-edge: var(--hf-colour-white);
       --hf-colour-chart-line-apart: var(--hf-colour-sand-500);
+      --hf-colour-background-chart-slice: var(--hf-colour-blue-50);
+      --hf-colour-background-chart-slice-alternate: var(--hf-colour-blue-100);
+      --hf-colour-background-chart-slice-apart: var(--hf-colour-sand-100);
       --hf-colour-border-default: var(--hf-colour-grey-200);
       --hf-colour-border-input: var(--hf-colour-grey-500);
       --hf-colour-border-button-soft: var(--hf-colour-blue-500);
