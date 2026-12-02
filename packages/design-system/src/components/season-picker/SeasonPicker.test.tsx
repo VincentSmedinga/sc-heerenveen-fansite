@@ -46,10 +46,12 @@ describe('SeasonPicker', () => {
   })
 
   it('names the form and the list after the label that it is given, for a second picker on a page', () => {
-    render(<SeasonPicker action="/spelers/cijfers" label="Seizoen van de cijfers" options={options} value="2025-26" />)
+    render(
+      <SeasonPicker action="/spelers/doelpunten" label="Seizoen van de doelpunten" options={options} value="2025-26" />,
+    )
 
-    expect(screen.getByRole('form', { name: 'Seizoen van de cijfers kiezen' })).toBeTruthy()
-    expect(screen.getByRole('combobox', { name: 'Seizoen van de cijfers' })).toBeTruthy()
+    expect(screen.getByRole('form', { name: 'Seizoen van de doelpunten kiezen' })).toBeTruthy()
+    expect(screen.getByRole('combobox', { name: 'Seizoen van de doelpunten' })).toBeTruthy()
   })
 
   it('does not let the browser fill the list from an earlier visit, so it always shows the season of the page', () => {

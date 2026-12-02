@@ -64,10 +64,10 @@ const switches: SwitchCase[] = [
     to: 'Competitie',
   },
   {
-    after: /\/spelers\/cijfers\?competitie=eredivisie$/,
+    after: /\/spelers\/doelpunten\?competitie=eredivisie$/,
     from: 'Alles',
     group: 'Welke wedstrijden',
-    path: '/spelers/cijfers',
+    path: '/spelers/doelpunten',
     to: 'Eredivisie',
   },
   {

@@ -1,0 +1,20 @@
+import type { SearchParams } from '#src/season-page'
+
+import { PlayersBar } from '#src/playersBar'
+
+// Render on each request, like the page it belongs to: the bar reads `?competitie=`.
+export const dynamic = 'force-dynamic'
+
+/**
+ * The bar of Speeltijd of a season such as /spelers/speeltijd/2025-26, with Speeltijd as the
+ * current sub-page.
+ */
+export default async function SeasonPlayingTimeSubnav({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ seizoen: string }>
+  searchParams: Promise<SearchParams>
+}) {
+  return PlayersBar({ current: 'playing-time', searchParams, seasonSlug: (await params).seizoen })
+}

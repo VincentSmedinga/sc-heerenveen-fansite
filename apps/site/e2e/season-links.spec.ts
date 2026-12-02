@@ -15,7 +15,8 @@ const seasonPages = [
   '/wedstrijden/doelpunten',
   '/wedstrijden/rondom',
   '/spelers',
-  '/spelers/cijfers',
+  '/spelers/doelpunten',
+  '/spelers/speeltijd',
 ]
 // The theme pages that count every season, so they have none to keep.
 const allSeasonsPages = ['/wedstrijden/historie', '/wedstrijden/beker-en-europa']
@@ -35,10 +36,14 @@ test.describe('the links between the pages of a season', () => {
       // of a theme page, which goes to all seasons of the same page and says so (#1818).
       const lineName = 'Toon alle seizoenen'
       const allSeasons = path.replace(slug, 'alle')
+      // The other: a season of Speeltijd without line-ups links to the latest season that has
+      // them, "Speeltijd van 2026/27", and says so (#1888).
+      const latestName = /^Speeltijd van /u
       const toSeasonPages = links
         .filter((link): link is { href: string; name: string } => link.href?.startsWith('/') === true)
         .map(({ href, name }) => ({ name, target: new URL(href, 'http://example.test').pathname }))
         .filter(({ name, target }) => !(name === lineName && target === allSeasons))
+        .filter(({ name }) => !latestName.test(name))
         .map(({ target }) => target)
         .filter((target) => seasonPages.some((base) => target === base || target.startsWith(`${base}/`)))
         // The addresses of the picker, the search for a match, the pages of all seasons and
@@ -51,7 +56,7 @@ test.describe('the links between the pages of a season', () => {
             !target.startsWith('/tegenstanders'),
         )
         // The page of a player is `/spelers/<name>`: a name, not a season (#1087).
-        .filter((target) => !/^\/spelers\/(?!\d{4}-\d{2}$|cijfers(?:\/|$))/u.test(target))
+        .filter((target) => !/^\/spelers\/(?!\d{4}-\d{2}$|(?:doelpunten|speeltijd)(?:\/|$))/u.test(target))
 
       // The menu alone links to two other pages of a season, so the walk cannot pass by finding
       // nothing.

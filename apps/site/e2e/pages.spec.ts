@@ -141,17 +141,6 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: `/spelers/kies?seizoen=${earlierSeasonSlug()}`, status: 200 },
   { path: '/spelers/kies?seizoen=onzin', status: 200 },
   { path: '/spelers/kies', status: 200 },
-  // The figures of the players (#1218), with the same set of addresses. `cijfers` is no player.
-  { path: '/spelers/cijfers', status: 200 },
-  { path: `/spelers/cijfers/${earlierSeasonSlug()}`, status: 200 },
-  { path: `/spelers/cijfers/kies?seizoen=${earlierSeasonSlug()}`, status: 200 },
-  { path: '/spelers/cijfers/kies?seizoen=onzin', status: 200 },
-  { path: '/spelers/cijfers/kies', status: 200 },
-  // All seasons (#1219): `alle` is the second scope of the page, and no season.
-  { path: '/spelers/cijfers/alle', status: 200 },
-  { path: '/spelers/cijfers/kies?seizoen=alle', status: 200 },
-  { path: '/spelers/cijfers/2099-00', status: 404 },
-  { path: '/spelers/cijfers/onzin', status: 404 },
   // The theme page Doelpunten of Spelers (#1886): the current season, an earlier season, a
   // season of the old matches (whose scorers we know in part), all seasons, the route behind
   // the season picker, the choice of competition and the addresses that say "niet gevonden".
@@ -261,15 +250,6 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/statistieken/spelers', status: 404 },
   { path: '/statistieken/tegenstanders', status: 404 },
   { path: '/statistieken/tegenstanders/testdorp-fc', status: 404 },
-  // The choice between all the matches and the Eredivisie on the figures of the players:
-  // anything else than a known value, or the same twice, says "niet gevonden". The route behind
-  // the season picker keeps the choice, and drops a value it does not know.
-  { path: '/spelers/cijfers?competitie=eredivisie', status: 200 },
-  { path: '/spelers/cijfers?competitie=onzin', status: 404 },
-  { path: '/spelers/cijfers/alle?competitie=eredivisie', status: 200 },
-  { path: '/spelers/cijfers/alle?competitie=onzin', status: 404 },
-  { path: '/spelers/cijfers/kies?seizoen=alle&competitie=eredivisie', status: 200 },
-  { path: `/spelers/cijfers/kies?seizoen=${earlierSeasonSlug()}&competitie=eredivisie`, status: 200 },
   // /spelers has no choice of competition, so it ignores one.
   { path: '/spelers?competitie=onzin', status: 200 },
   // The podcasts: all, one (with the card about it), both (which is all), the second page, and

@@ -108,7 +108,7 @@ describe('the page of an earlier season, /spelers/2025-26', () => {
     expect(html).toContain('<h1 class="hf-heading-1">Spelers</h1>')
     expect(html).not.toContain('Spelers 2025/26</h1>')
     expect(html).toContain('id="selectie"')
-    expect(html).toContain('href="/spelers/cijfers/2025-26#doelpuntenmakers"')
+    expect(html).toContain('href="/spelers/doelpunten/2025-26#doelpuntenmakers"')
     expect(html).toContain('href="/wedstrijden/doelpunten/2025-26#de-nul-gehouden"')
     expect(html).not.toContain('<table')
   })

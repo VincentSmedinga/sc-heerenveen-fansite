@@ -29,6 +29,15 @@ function linksWith(html: string, value: 'page' | 'true') {
   ].map(([, label]) => label)
 }
 
+/** The links of the bar of Spelers when there is no slot, with the plain addresses. */
+const playersBarLinks = [
+  ['/spelers/doelpunten', 'Doelpunten'],
+  ['/spelers/speeltijd', 'Speeltijd'],
+  ['/spelers/historie', 'Historie'],
+  ['/spelers/overzicht', 'Overzicht'],
+  ['/spelers/zoeken', 'Zoeken'],
+]
+
 /** The links of the bar of Wedstrijden when there is no slot, with the plain addresses. */
 const matchesBarLinks = [
   ['/wedstrijden/seizoen', 'Seizoen'],
@@ -41,10 +50,10 @@ const matchesBarLinks = [
   ['/wedstrijden/zoeken', 'Zoeken'],
 ]
 
-function render(pathname: string, matchesBar?: ReactNode, fans?: FansMenu) {
+function render(pathname: string, subnav?: ReactNode, fans?: FansMenu) {
   vi.mocked(usePathname).mockReturnValue(pathname)
 
-  return renderToStaticMarkup(<SiteNavigation fans={fans} matchesBar={matchesBar} />)
+  return renderToStaticMarkup(<SiteNavigation fans={fans} subnav={subnav} />)
 }
 
 describe('SiteNavigation', () => {
@@ -157,27 +166,25 @@ describe('SiteNavigation', () => {
     expect(barLinks(html)).toEqual(matchesBarLinks)
   })
 
-  it.each([
-    ['/spelers', '/spelers/cijfers'],
-    ['/spelers/2025-26', '/spelers/cijfers/2025-26'],
-  ])(
-    'marks Spelers as the current page on %s, with the bar Cijfers, Overzicht and Zoeken and none of them current',
-    (path, figures) => {
+  it.each(['/spelers', '/spelers/2025-26', '/spelers/jan-de-vries'])(
+    'marks Spelers as the current page on %s, with the bar of five links and none of them current',
+    (path) => {
       const html = render(path)
 
       expect(currentLinks(html)).toEqual(['Spelers'])
       expect(linksWith(html, 'true')).toEqual([])
-      expect(barLinks(html)).toEqual([
-        [figures, 'Cijfers'],
-        ['/spelers/overzicht', 'Overzicht'],
-        ['/spelers/zoeken', 'Zoeken'],
-      ])
+      expect(barLinks(html)).toEqual(playersBarLinks)
     },
   )
 
   it.each([
-    ['/spelers/cijfers', 'Cijfers'],
-    ['/spelers/cijfers/2025-26', 'Cijfers'],
+    ['/spelers/doelpunten', 'Doelpunten'],
+    ['/spelers/doelpunten/2025-26', 'Doelpunten'],
+    ['/spelers/doelpunten/alle', 'Doelpunten'],
+    ['/spelers/doelpunten/kies', 'Doelpunten'],
+    ['/spelers/speeltijd', 'Speeltijd'],
+    ['/spelers/speeltijd/2025-26', 'Speeltijd'],
+    ['/spelers/historie', 'Historie'],
     ['/spelers/overzicht', 'Overzicht'],
     ['/spelers/overzicht/land', 'Overzicht'],
     ['/spelers/zoeken', 'Zoeken'],
@@ -186,6 +193,11 @@ describe('SiteNavigation', () => {
 
     expect(currentLinks(html)).toEqual([label])
     expect(linksWith(html, 'true')).toEqual(['Spelers'])
+    expect(barLinks(html)).toEqual(playersBarLinks)
+  })
+
+  it('has no sub-page Cijfers any more', () => {
+    expect(render('/spelers')).not.toContain('Cijfers')
   })
 
   it('marks Zoeken as the current sub-page on /wedstrijden/zoeken, and Wedstrijden as the item that holds it', () => {
@@ -204,6 +216,9 @@ describe('SiteNavigation', () => {
       '/tegenstanders',
       '/spelers',
       '/spelers/2025-26',
+      '/spelers/doelpunten/2025-26',
+      '/spelers/speeltijd',
+      '/spelers/historie',
     ]) {
       expect(render(path).match(/aria-current="page"/g)).toHaveLength(1)
     }
@@ -249,10 +264,20 @@ describe('SiteNavigation', () => {
       expect(html).toMatch(/<a [^>]*href="\/wedstrijden[^"]*"[^>]*>Wedstrijden<\/a><div class="hf-navigation-bar">/)
     })
 
-    it('draws no bar on Spelers, which has no sub-pages', () => {
-      expect(render('/spelers/2025-26', bar)).toBe(render('/spelers/2025-26'))
-      expect(currentOf('/spelers/2025-26')).toEqual({ item: '/spelers' })
-    })
+    it.each(['/spelers', '/spelers/2025-26', '/spelers/doelpunten/2025-26', '/spelers/historie'])(
+      'draws the bar of the slot on %s too, in the item of Spelers',
+      (path) => {
+        const html = render(path, bar)
+
+        expect(barLinks(html)).toEqual([
+          ['/wedstrijden/resultaten?competitie=eredivisie', 'Resultaten'],
+          ['/tegenstanders?competitie=eredivisie', 'Tegenstanders'],
+          ['/wedstrijden/zoeken', 'Zoeken'],
+        ])
+        expect(html.match(/hf-navigation-bar/g)).toHaveLength(1)
+        expect(html).toMatch(/<a [^>]*href="\/spelers[^"]*"[^>]*>Spelers<\/a><div class="hf-navigation-bar">/)
+      },
+    )
 
     it('takes the season of the page along in the main menu, and no choice', () => {
       const html = render('/wedstrijden/resultaten/2025-26', bar)
@@ -266,7 +291,7 @@ describe('SiteNavigation', () => {
       ])
     })
 
-    it.each(['/', '/nieuws', '/nieuws/podcasts', '/spelers', '/bronnen'])(
+    it.each(['/', '/nieuws', '/nieuws/podcasts', '/bronnen'])(
       'leaves the other pages as they are, with their own bar or none, on %s',
       (path) => {
         expect(render(path, bar)).toBe(render(path))
@@ -308,6 +333,8 @@ describe('the addresses of the main menu', () => {
     '/wedstrijden/doelpunten/2023-24',
     '/wedstrijden/rondom/2023-24',
     '/spelers/2023-24',
+    '/spelers/doelpunten/2023-24',
+    '/spelers/speeltijd/2023-24',
   ])('take the season of the page along on %s, in the HTML of the server', (path) => {
     expect(menuAddresses(path)).toEqual(inSeason)
   })
@@ -320,6 +347,10 @@ describe('the addresses of the main menu', () => {
     '/wedstrijden/historie',
     '/wedstrijden/beker-en-europa',
     '/spelers',
+    '/spelers/doelpunten',
+    '/spelers/doelpunten/alle',
+    '/spelers/speeltijd',
+    '/spelers/historie',
     '/tegenstanders',
     '/tegenstanders/ado-den-haag',
     '/nieuws',
@@ -334,6 +365,9 @@ describe('the addresses of the main menu', () => {
     '/wedstrijden/resultaten/kies',
     '/wedstrijden/historie/2023-24',
     '/spelers/kies',
+    '/spelers/doelpunten/kies',
+    '/spelers/speeltijd/kies',
+    '/spelers/historie/2023-24',
     '/spelers/onzin',
     '/spelers/2023-24/onzin',
     '/tegenstanders/2023-24',
@@ -360,6 +394,10 @@ describe('seasonOfPath', () => {
     ['/wedstrijden/resultaten/alle', undefined],
     ['/wedstrijden/historie', undefined],
     ['/spelers/2023-24', '2023/24'],
+    ['/spelers/doelpunten/2023-24', '2023/24'],
+    ['/spelers/speeltijd/2023-24', '2023/24'],
+    ['/spelers/doelpunten/alle', undefined],
+    ['/spelers/historie', undefined],
     ['/wedstrijden', undefined],
     ['/spelers', undefined],
     ['/wedstrijden/2023-25', undefined],
@@ -373,25 +411,36 @@ describe('seasonOfPath', () => {
 
 describe('hrefOf', () => {
   it('takes the season of a theme page along to Wedstrijden and Spelers, and the other way', () => {
-    for (const theme of ['seizoen', 'resultaten', 'doelpunten', 'rondom']) {
-      const path = `/wedstrijden/${theme}/2023-24`
+    for (const theme of [
+      'wedstrijden/seizoen',
+      'wedstrijden/resultaten',
+      'wedstrijden/doelpunten',
+      'wedstrijden/rondom',
+      'spelers/doelpunten',
+      'spelers/speeltijd',
+    ]) {
+      const path = `/${theme}/2023-24`
 
       expect(hrefOf('/wedstrijden', path), theme).toBe('/wedstrijden/2023-24')
       expect(hrefOf('/spelers', path), theme).toBe('/spelers/2023-24')
-      expect(hrefOf('/spelers/cijfers', path), theme).toBe('/spelers/cijfers/2023-24')
     }
 
     expect(hrefOf('/spelers', '/wedstrijden/2023-24')).toBe('/spelers/2023-24')
-    expect(hrefOf('/spelers', '/spelers/cijfers/2023-24')).toBe('/spelers/2023-24')
-    expect(hrefOf('/spelers/cijfers', '/spelers/2023-24')).toBe('/spelers/cijfers/2023-24')
-    expect(hrefOf('/spelers/cijfers', '/wedstrijden')).toBe('/spelers/cijfers')
     expect(hrefOf('/wedstrijden', '/spelers/2023-24')).toBe('/wedstrijden/2023-24')
   })
 
-  it('gives Spelers its own address on a page without a season', () => {
-    expect(hrefOf('/spelers', '/wedstrijden')).toBe('/spelers')
-    expect(hrefOf('/spelers', '/spelers/kies')).toBe('/spelers')
-    expect(hrefOf('/spelers', '/spelers/cijfers')).toBe('/spelers')
+  it('gives Spelers and Wedstrijden their own address on a page without a season', () => {
+    for (const path of [
+      '/wedstrijden',
+      '/spelers/kies',
+      '/spelers/historie',
+      '/spelers/doelpunten',
+      '/spelers/speeltijd',
+    ]) {
+      expect(hrefOf('/spelers', path), path).toBe('/spelers')
+    }
+
+    expect(hrefOf('/wedstrijden', '/spelers/historie')).toBe('/wedstrijden')
   })
 
   it('takes "Alle seizoenen" along to the pages that have it and to no page that has no /alle', () => {
@@ -399,11 +448,13 @@ describe('hrefOf', () => {
       '/wedstrijden/resultaten',
       '/wedstrijden/doelpunten',
       '/wedstrijden/rondom',
-      '/spelers/cijfers',
+      '/spelers/doelpunten',
     ]) {
       const path = `${from}/alle`
 
-      expect(hrefOf('/spelers/cijfers', path), from).toBe('/spelers/cijfers/alle')
+      expect(hrefOf('/spelers/doelpunten', path), from).toBe('/spelers/doelpunten/alle')
+      expect(hrefOf('/spelers/speeltijd', path), from).toBe('/spelers/speeltijd')
+      expect(hrefOf('/spelers/historie', path), from).toBe('/spelers/historie')
       expect(hrefOf('/wedstrijden', path), from).toBe('/wedstrijden')
       expect(hrefOf('/spelers', path), from).toBe('/spelers')
       expect(hrefOf('/wedstrijden/resultaten', path), from).toBe('/wedstrijden/resultaten/alle')
@@ -412,7 +463,7 @@ describe('hrefOf', () => {
       expect(hrefOf('/wedstrijden/seizoen', path), from).toBe('/wedstrijden/seizoen')
     }
 
-    expect(hrefOf('/spelers/cijfers', '/spelers/cijfers')).toBe('/spelers/cijfers')
+    expect(hrefOf('/spelers/doelpunten', '/spelers/doelpunten')).toBe('/spelers/doelpunten')
   })
 
   it('leaves the other items alone, also on the page of a season', () => {
@@ -478,9 +529,16 @@ describe('currentOf', () => {
     ['/wedstrijden/beker-en-europa', { item: '/wedstrijden', subitem: '/wedstrijden/beker-en-europa' }],
     ['/spelers', { item: '/spelers' }],
     ['/spelers/2025-26', { item: '/spelers' }],
-    ['/spelers/cijfers', { item: '/spelers', subitem: '/spelers/cijfers' }],
-    ['/spelers/cijfers/2025-26', { item: '/spelers', subitem: '/spelers/cijfers' }],
-    ['/spelers/cijfers/kies', { item: '/spelers', subitem: '/spelers/cijfers' }],
+    ['/spelers/jan-de-vries', { item: '/spelers' }],
+    ['/spelers/doelpunten', { item: '/spelers', subitem: '/spelers/doelpunten' }],
+    ['/spelers/doelpunten/2025-26', { item: '/spelers', subitem: '/spelers/doelpunten' }],
+    ['/spelers/doelpunten/alle', { item: '/spelers', subitem: '/spelers/doelpunten' }],
+    ['/spelers/doelpunten/kies', { item: '/spelers', subitem: '/spelers/doelpunten' }],
+    ['/spelers/speeltijd', { item: '/spelers', subitem: '/spelers/speeltijd' }],
+    ['/spelers/speeltijd/2025-26', { item: '/spelers', subitem: '/spelers/speeltijd' }],
+    ['/spelers/historie', { item: '/spelers', subitem: '/spelers/historie' }],
+    ['/spelers/overzicht/land', { item: '/spelers', subitem: '/spelers/overzicht' }],
+    ['/spelers/zoeken', { item: '/spelers', subitem: '/spelers/zoeken' }],
     ['/wedstrijden/resultaten/spelers', { item: '/wedstrijden', subitem: '/wedstrijden/resultaten' }],
     ['/tegenstanders', { item: '/wedstrijden', subitem: '/tegenstanders' }],
     ['/tegenstanders/ado-den-haag', { item: '/wedstrijden', subitem: '/tegenstanders' }],

@@ -1674,12 +1674,10 @@ const onePlayerPlace = (scorer: TopScorer, goalsPerMatch?: string): ScorerPlace 
 
 /**
  * The card Doelpuntenmakers of the figures of the players, with the whole list. The card is
- * soft unless the page gives it another surface: on /spelers/cijfers it is white, in the main
- * column. The heading keeps the old anchor `topscorers` (`aliased`), except on the theme page
- * Doelpunten of Spelers, which is new and has no link to keep.
+ * soft unless the page gives it another surface: on the theme page Doelpunten of Spelers it is
+ * white, in the main column.
  */
 export function TopScorersCard({
-  aliased = true,
   competition,
   matches,
   season,
@@ -1687,7 +1685,6 @@ export function TopScorersCard({
   stats,
   surface,
 }: {
-  aliased?: boolean
   competition: CompetitionChoice
   matches: PublicMatch[]
   season: string
@@ -1702,7 +1699,7 @@ export function TopScorersCard({
       shareable={imageCredit(topScorersOf(matches, competition).length > 0, seasonOnImage, matches)}
       surface={surface}
     >
-      <Heading aliases={aliased ? ['topscorers'] : []} anchor id="doelpuntenmakers" level={2}>
+      <Heading anchor id="doelpuntenmakers" level={2}>
         Doelpuntenmakers
       </Heading>
       <TopScorers

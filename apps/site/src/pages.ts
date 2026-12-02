@@ -73,16 +73,6 @@ export const pages = [
   },
   {
     description:
-      'De cijfers van de spelers van sc Heerenveen 1 dit seizoen, zoals de doelpuntenmakers en de bijzondere doelpunten, met de bron erbij: Wikipedia.',
-    path: '/spelers/cijfers',
-  },
-  {
-    description:
-      'De topscorers, hattricks en strafschoppen van sc Heerenveen 1 sinds 1990/91, met de bronnen erbij: Wikipedia en de sc Heerenveen Fansite.',
-    path: '/spelers/cijfers/alle',
-  },
-  {
-    description:
       'De doelpuntenmakers van sc Heerenveen 1 dit seizoen en de doelpunten per linie, met de bron erbij: de Nederlandse Wikipedia.',
     path: '/spelers/doelpunten',
   },

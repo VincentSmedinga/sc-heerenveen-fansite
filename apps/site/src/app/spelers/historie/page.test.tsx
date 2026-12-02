@@ -216,7 +216,7 @@ describe('Historie of the players, /spelers/historie', () => {
     expect(html).toContain('href="/spelers/doelpunten/2003-04"')
     // The current season is the page of Doelpunten itself.
     expect(html).toContain('href="/spelers/doelpunten"')
-    expect(html).not.toContain('/spelers/cijfers')
+    expect(html).not.toMatch(/\/cijfers/)
     expect(html).not.toMatch(/href="\/spelers\/doelpunten[^"]*\?/)
   })
 

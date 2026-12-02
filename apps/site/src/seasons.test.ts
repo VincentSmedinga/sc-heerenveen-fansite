@@ -73,7 +73,7 @@ describe('seasonChoices', () => {
 describe('the choice Alle seizoenen', () => {
   it('is the address part alle under a base address, which is no season', () => {
     expect(allSeasonsSlug).toBe('alle')
-    expect(allSeasonsAddress('/spelers/cijfers')).toBe('/spelers/cijfers/alle')
+    expect(allSeasonsAddress('/spelers/doelpunten')).toBe('/spelers/doelpunten/alle')
     expect(seasonFromSlug(allSeasonsSlug)).toBeUndefined()
   })
 
@@ -114,8 +114,10 @@ describe('pickedAddress', () => {
   })
 
   it('goes to <base>/alle for the value alle on a page that can count all seasons, and nowhere else', () => {
-    expect(pickedAddress('/spelers/cijfers', 'alle', { ...known, allSeasons: true })).toBe('/spelers/cijfers/alle')
-    expect(pickedAddress('/spelers/cijfers', 'alle', known)).toBe('/spelers/cijfers')
+    expect(pickedAddress('/spelers/doelpunten', 'alle', { ...known, allSeasons: true })).toBe(
+      '/spelers/doelpunten/alle',
+    )
+    expect(pickedAddress('/spelers/doelpunten', 'alle', known)).toBe('/spelers/doelpunten')
   })
 
   it('works for a base address that is not /wedstrijden', () => {

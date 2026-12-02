@@ -12,7 +12,14 @@ import { SourceCredit } from '#src/MatchViews'
 import { pageMetadata, seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
 import { CleanSheetsShortCard, ReportShortCard, TopScorersShortCard } from '#src/PlayersTopCards'
-import { goalsPath, loadSeasonPage, pickerPathOf, playerFiguresPath, playersPath } from '#src/season-page'
+import {
+  goalsPath,
+  loadSeasonPage,
+  pickerPathOf,
+  playerGoalsPath,
+  playerPlayingTimePath,
+  playersPath,
+} from '#src/season-page'
 import { getSeasonReportFigures } from '#src/season-report-figures'
 import { getSeasonSquad, type SeasonSquad } from '#src/season-squad'
 import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
@@ -58,8 +65,8 @@ export async function playersMetadata(season: string): Promise<Metadata> {
  * and the season picker, and the card Selectie with every player of the season in parts by
  * position and, under the heading, how complete that list is. That card is white: the squad is
  * what the page is for. Under it stands the white card "Mutaties" (`SquadChangesCard`, when
- * this season and the one before say enough). The figures of the players are on their own page
- * (Cijfers, see `PlayerFiguresPage`), so the toolbar has no choice of competition. The sidebar
+ * this season and the one before say enough). The figures of the players are on the theme pages
+ * Doelpunten and Speeltijd, so the toolbar has no choice of competition. The sidebar
  * has the soft card "In het kort" (`SquadSummaryCard`, when the squad is known), the card
  * "Uitblinker" (`SeasonUitblinkerCard`, when the season has one or the window is open), the
  * four small soft cards Topscorers, Assists, Minuten and De nul
@@ -95,7 +102,8 @@ export async function PlayersPage({ season }: { season: string }) {
   const uitblinker = await readSeasonUitblinker(season)
   const current = seasonOf(new Date())
   const over = season === current ? undefined : season
-  const playerFigures = seasonAddress(playerFiguresPath, season, current)
+  const playerGoals = seasonAddress(playerGoalsPath, season, current)
+  const playingTime = seasonAddress(playerPlayingTimePath, season, current)
   const showsReports = figures?.seasonHasReports === true
   const squadSource = {
     pages: [...squad.pages, ...(changes?.source.pages.map((page) => ({ ...page, season: changes.previous })) ?? [])],
@@ -117,9 +125,9 @@ export async function PlayersPage({ season }: { season: string }) {
       <Page.Section area="side" aria-label="Meer over de spelers">
         {summary === undefined ? null : <SquadSummaryCard summary={summary} />}
         {uitblinker === undefined ? null : <SeasonUitblinkerCard uitblinker={uitblinker} />}
-        <TopScorersShortCard href={`${playerFigures}#doelpuntenmakers`} matches={data.matches} />
-        {showsReports && <ReportShortCard figure="assists" figures={figures} href={`${playerFigures}#assists`} />}
-        {showsReports && <ReportShortCard figure="minutes" figures={figures} href={`${playerFigures}#minuten`} />}
+        <TopScorersShortCard href={`${playerGoals}#doelpuntenmakers`} matches={data.matches} />
+        {showsReports && <ReportShortCard figure="assists" figures={figures} href={`${playingTime}#assists`} />}
+        {showsReports && <ReportShortCard figure="minutes" figures={figures} href={`${playingTime}#minuten`} />}
         <CleanSheetsShortCard
           href={`${seasonAddress(goalsPath, season, current)}#de-nul-gehouden`}
           matches={data.matches}

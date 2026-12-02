@@ -29,59 +29,30 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   '/fans/spelregels': ['prognose', 'uitblinker', 'fjouwer', 'account'],
   '/over-ons': ['wie-we-zijn', 'hoe-we-werken', 'gegevens', 'als-app'],
   '/privacy': ['tellen', 'hosting', 'cookies', 'account', 'berichten', 'andere-sites', 'vragen'],
-  // The card Selectie is the only card of the page Spelers (#1218). The cards Doelpuntenmakers,
-  // Bijzondere doelpunten, Alle spelers, Assists and Minuten moved to /spelers/cijfers with
-  // their anchors, without a redirect: a link to them on /spelers breaks. The card Sinds
-  // 1990/91 and its anchor `sinds-1990-91` are on neither page now, on purpose: the card came
-  // back as Topscorers sinds 1990/91 on /spelers/cijfers/alle (#1219), and an anchor follows
-  // the title.
+  // The card Selectie is the only card of the page Spelers (#1218). The cards that were on the
+  // page Cijfers of Spelers are on its theme pages below. The anchors of that page are gone on
+  // purpose (#1890): /spelers/cijfers and the pages below it ended without a redirect. The
+  // anchors `bijzondere-doelpunten`, `topscorers` and `topscorers-sinds-1990-91` are on no page
+  // now: the card Bijzondere doelpunten was split into Hattricks and Strafschoppen, and
+  // Topscorers sinds 1990/91 is part of Doelpuntenmakers.
   '/spelers': ['selectie'],
-  // The cards that moved from /spelers (#1218). The old anchor topscorers comes along. The
-  // cards Alle spelers, Assists, Minuten (#832), Invallers die scoorden (#1224), Negentig
-  // minuten, Starters and Finishers (#1881) are there for a season with a match report that is
-  // klaar, which the made-up season has.
-  '/spelers/cijfers': [
-    'doelpuntenmakers',
-    'topscorers',
-    'alle-spelers',
-    'bijzondere-doelpunten',
-    'assists',
-    'minuten',
-    'invallers-die-scoorden',
-    'negentig-minuten',
-    'starters',
-    'finishers',
-    'doelpunten-per-linie',
-  ],
-  // All seasons (#1219). The made-up data has no hattrick, so the card Hattricks (anchor
-  // `hattricks`) is left out there, as it is for any choice that has none. No person has a line
-  // or a country, so the cards Doelpunten per linie and per land (#1223) are left out too. The
-  // smoke test checks the cards that the made-up data has.
-  '/spelers/cijfers/alle': [
-    'topscorers-sinds-1990-91',
-    'clubtopscorer-per-seizoen',
-    'records',
-    'strafschoppen',
-    'meeste-seizoenen-in-de-selectie',
-  ],
   // The theme page Doelpunten of Spelers (#1886), of a season and of all seasons. The card
-  // Doelpuntenmakers is one card with one anchor, for a season and for all seasons. The anchor
-  // `topscorers-sinds-1990-91` is only on /spelers/cijfers/alle, until #1890. The made-up
+  // Doelpuntenmakers is one card with one anchor, for a season and for all seasons. The made-up
   // season has goals, so the card Doelpunten per linie is on it. No made-up person has a line
-  // or a country, so that card is left out of all seasons, as on /spelers/cijfers/alle. The
-  // cards Records, Hattricks and Strafschoppen came with #1887: a season has all three. All
-  // seasons has Records and Strafschoppen, and leaves Hattricks out, because the made-up data
-  // has no hattrick of three goals, as /spelers/cijfers/alle does.
+  // or a country, so that card is left out of all seasons. The cards Records, Hattricks and
+  // Strafschoppen came with #1887: a season has all three. All seasons has Records and
+  // Strafschoppen, and leaves Hattricks out, because the made-up data has no hattrick of three
+  // goals.
   '/spelers/doelpunten': ['doelpuntenmakers', 'records', 'hattricks', 'strafschoppen', 'doelpunten-per-linie'],
   '/spelers/doelpunten/alle': ['doelpuntenmakers', 'records', 'strafschoppen'],
   // The theme page Historie of Spelers (#1889): the two cards keep the anchors they had on
-  // /spelers/cijfers/alle.
+  // page Cijfers of all seasons, which is gone.
   '/spelers/historie': ['clubtopscorer-per-seizoen', 'meeste-seizoenen-in-de-selectie'],
   // The theme page Speeltijd of Spelers (#1888), for a season with line-ups: the cards Alle
   // spelers, Minuten, Assists and Invallers die scoorden, and Negentig minuten, Starters and
-  // Finishers (#1881) after them. They keep the anchors they had on /spelers/cijfers. The
-  // made-up season has a match report that is klaar. Cijfers van de fans has no anchor, as on
-  // Cijfers.
+  // Finishers (#1881) after them. They keep the anchors they had on the page Cijfers, which is
+  // gone. The made-up season has a match report that is klaar. Cijfers van de fans has no
+  // anchor.
   '/spelers/speeltijd': [
     'alle-spelers',
     'minuten',
