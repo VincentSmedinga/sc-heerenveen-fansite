@@ -117,7 +117,7 @@ describe('the card Meer van 2026/27', () => {
     )
     expect(
       textOf(render({ matches: withScorers(goal('Dijkstra', 1), goal('Bouma', 2), goal('Hoekstra', 3)) })),
-    ).toContain('3 spelers scoorden, 3 spelers 1 keer.')
+    ).toContain('3 spelers scoorden, 3 van hen 1 keer.')
   })
 
   it('names every player who shares the most minutes', () => {

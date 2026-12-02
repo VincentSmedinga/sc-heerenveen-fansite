@@ -54,7 +54,7 @@ export function PlayersMoreCard({
         {scorers === undefined ? null : (
           <DescriptionList.Item term="Doelpunten">
             {`${formatNumber(scorers.scorers)} ${scorers.scorers === 1 ? 'speler scoorde' : 'spelers scoorden'}, `}
-            <Names place={scorers.place} />
+            {isCrowded(scorers.place) ? `${scorers.place.players.length} van hen` : <Names place={scorers.place} />}
             {` ${formatNumber(scorers.goals)} keer. `}
             <Link href={goalsHref}>{`Naar Doelpunten ${season}`}</Link>
           </DescriptionList.Item>
@@ -86,7 +86,7 @@ const originSentence = ({ foreign, known }: OriginFact) =>
 /**
  * The player or players of a place, each a link to the page of the player where there is one:
  * "Naam", or "Naam en Naam". A place of three or more players is a number instead, as on the
- * small cards.
+ * small cards ("4 spelers"); the sentence of the scorers says "4 van hen" for it.
  */
 function Names({ place }: { place: TopScorersTableRow }): ReactNode {
   if (isCrowded(place)) {

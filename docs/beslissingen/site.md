@@ -9813,7 +9813,7 @@
   Ze heet "Meer van 2025/26" in een ander seizoen dan het lopende, en heeft geen anker.
   - **Eén feit per thema, met een link die zegt waar hij heen gaat:** "11 spelers scoorden, Naam 7 keer" met "Naar Doelpunten 2026/27", "De meeste minuten: Naam, 1.350" met "Naar Speeltijd 2026/27", en "Dit seizoen: 14 van 29 spelers buitenlands" met "Naar Historie".
     Delen twee spelers de eerste plek, dan staan beide namen erbij ("Naam en Naam 7 keer"), elk een link waar de speler een pagina heeft.
-    Delen drie of meer spelers die plek, dan staat er het aantal en geen namen, zoals op de korte kaarten.
+    Delen drie of meer spelers die plek, dan staan er geen namen maar een aantal, zoals op de korte kaarten: "11 spelers scoorden, 3 van hen 7 keer", en bij Speeltijd "De meeste minuten: 4 spelers, 210".
   - **De feiten komen uit dezelfde berekeningen als de kaarten op de pagina van het thema:** `topScorersOf` en `scorersByPlace` voor de doelpunten en `rankedPlaces` voor de minuten.
     Een test leest de kaart naast de pagina's Doelpunten en Speeltijd voor het lopende seizoen, voor een seizoen met één verslag en voor een seizoen zonder verslag.
   - **Alle wedstrijden, en wat we missen:** een feit telt elke wedstrijd van het seizoen, ook als de pagina van het thema een competitie laat kiezen.
