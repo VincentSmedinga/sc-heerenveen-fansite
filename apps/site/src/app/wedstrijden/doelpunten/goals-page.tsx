@@ -34,8 +34,8 @@ export const goalsMetadata = (season: string): Promise<Metadata> =>
  * `/wedstrijden/doelpunten/2025-26` for another, which is what the two routes render. It is a
  * theme page (see ThemePage): the choices are the season and the competition, the key figures
  * count the goals, the wide column has Doelpunten per kwartier and Doelpunten in een wedstrijd
- * and the side column De nul
- * gehouden, Strafschoppen and the card with the link "Wie scoorden?". The line under the key
+ * and the side column De nul gehouden, Strafschoppen and the card with the link "Wie
+ * scoorden?". The line under the key
  * figures counts all seasons and links to them (see `sinceLine`). The figures and the cards
  * count all the matches, or those of one choice of competition; a choice without a match in
  * the season counts them all. The list of De nul gehouden grows with `?nul=`, on this

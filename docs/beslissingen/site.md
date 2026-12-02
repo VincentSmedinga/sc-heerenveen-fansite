@@ -9528,11 +9528,17 @@
     Het zijn dezelfde wedstrijden en dezelfde stand als bij De nul gehouden (`playedMatchesOf`): na een verlenging de stand erna, een strafschoppenserie nooit, en een wedstrijd zonder uitslag niet.
     De minuten van de doelpunten spelen geen rol.
     Het aantal wedstrijden waarin we niets kregen is dat van De nul gehouden en van de kerncijfers, en een test controleert dat.
-  - **De indeling:** de legenda (Gemaakt, Gekregen), de grafiek, de zin en de tabel, zoals `BarChart.WithTable` die zet: op een brede kolom staat de tabel naast de grafiek en de zin eronder, op een telefoon staat alles onder elkaar.
+  - **De indeling:** de legenda (Gemaakt, Gekregen), de grafiek, de zin en de tabel, zoals `BarChart.WithTable` die zet.
+    Daar staat de tabel naast de grafiek en de zin eronder, maar pas vanaf 40rem.
+    De brede kolom van Doelpunten is 558 pixels breed, dus de tabel staat op deze pagina altijd onder de zin, net als op een telefoon.
+    Naast elkaar past niet: de tabel met haar hele kopjes is 309 pixels breed en de grafiek 26rem, samen ongeveer 757 pixels.
+    Of de kolom breder moet worden, is aan de projecteigenaar.
   - **De zin:** "In 7 wedstrijden scoorden we niet. In 9 wedstrijden hielden we de nul."
     Bij één staat "In 1 wedstrijd".
     Gebeurde het nooit, dan staat er "We scoorden in elke wedstrijd." en "We hielden niet één keer de nul."
-  - **Zonder uitslag geen kaart.** Een keuze zonder wedstrijd in het seizoen telt al alle wedstrijden, dus de kaart ontbreekt alleen als er helemaal geen uitslag is, en dan toont de pagina zijn zin in plaats van de kaarten.
+  - **Zonder uitslag geen kaart.**
+    Een keuze zonder wedstrijd in het seizoen telt al alle wedstrijden.
+    De kaart ontbreekt dus alleen als er helemaal geen uitslag is, en dan toont de pagina zijn zin in plaats van de kaarten.
 - **Waarom:** je vergelijkt per aantal wat we maakten en kregen, en de tabel geeft dezelfde cijfers aan wie de grafiek niet ziet.
   De grafiek is voor een schermlezer verborgen en de tabel is zijn tekst.
 - **Alternatieven:** horizontale paren; twee ringen en een tabel zoals Doelpunten per kwartier; twee losse staafgrafieken; de tabel achter "Toon tabel".
@@ -9555,11 +9561,7 @@
   - **Voorbeelden:** 12 blijft 12, met lijnen bij 0, 4, 8 en 12; 389 wordt 400, met 0, 200 en 400; vroeg in een seizoen is het hoogste 2, en dan loopt de schaal tot 2.
   - **De lijnen:** de kaart geeft de waarden van de lijnen altijd mee.
     Op een brede kolom staan er zijcijfers bij, en een telefoon heeft er geen.
-  - **De kop van een kolom van `DataTable` kan een `marker` hebben,** het vierkantje van `BarChart.Swatch`, zodat Gemaakt en Gekregen in de tabel dezelfde vierkantjes hebben als de legenda.
-    Het vierkantje is een versiering en staat voor de woorden; de kop zegt nog steeds alleen "Gemaakt" of "Gekregen".
-    Een tabel met zo'n kop houdt zijn kopjes heel (klasse `hf-data-table-keyed`): waar hij niet past, schuift hij in zijn eigen vlak, in plaats van "Doelpunten" per letter af te breken.
-    Op 320 pixels schuift de tabel van deze kaart daardoor een klein stuk.
 - **Waarom:** twee staven die dezelfde schaal delen, moeten dezelfde lijnen delen, en lijnen bij 133 en 267 lezen slecht.
   Een stap van 250 laat 401 op 500 uitkomen in plaats van op 600.
-  De `marker` is de kleinste wijziging aan `DataTable`: de rij had er al een, en de kop gebruikt dezelfde naam.
-- **Alternatieven:** de schaal tot precies de hoogste waarde (lijnen bij rare getallen); altijd vier stappen; de vierkantjes in de kolomnaam zetten (een schermlezer leest ze dan voor); een tabel zonder vierkantjes, met alleen de legenda erboven.
+  De `marker` in de kop van een tabel is een beslissing van het designsysteem (zie _De kop van een kolom van DataTable kan een marker hebben_ in `designsysteem.md`).
+- **Alternatieven:** de schaal tot precies de hoogste waarde (lijnen bij rare getallen); altijd vier stappen; een tabel zonder vierkantjes, met alleen de legenda erboven.
