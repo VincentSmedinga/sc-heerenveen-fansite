@@ -46,13 +46,7 @@
     display: none;
   }
 
-  /*
-   * The slices have a name zone above the plot, which is part of the chart: as many rows as the
-   * step of the width has, and a margin of 0.875rem between the last row and the top of the
-   * plot. The zone is the room of the frame above the plot, and the slices and the names reach
-   * up into it. The rows and the size of the names follow the step of the width of the chart
-   * (see below, and `barChartSliceSteps`).
-   */
+  /* A chart with slices has room for the name zone above its plot (see the frame above). */
   .hf-bar-chart-sliced .hf-bar-chart-frame {
     padding-block-start: var(--hf-bar-chart-zone);
   }
