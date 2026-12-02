@@ -7,7 +7,9 @@ import { counted, DataLine, missingData } from './DataLine'
 
 /**
  * The card "In het kort" on the page Spelers: how many players the card Selectie
- * shows, the average age, the youngest and the oldest, and the number of countries, as lines
+ * shows, the average age of today ("Gemiddelde leeftijd nu", where Leeftijd van de selectie on
+ * Historie has the age on 1 September), the youngest and the oldest, and the number of
+ * countries, as lines
  * with the name on the left and the figure on the right. It is a soft card at the top of the
  * side column. The lines with an age are there only in the current season and only when enough
  * players have an age; under the lines, a sentence says of how many players we miss the age or
@@ -26,7 +28,9 @@ export function SquadSummaryCard({ summary }: { summary: SquadSummary }) {
         <DescriptionList.Item term="Spelers">{summary.players}</DescriptionList.Item>
         {ages === undefined ? null : (
           <>
-            <DescriptionList.Item term="Gemiddelde leeftijd">{formatNumber(ages.average, 1)} jaar</DescriptionList.Item>
+            <DescriptionList.Item term="Gemiddelde leeftijd nu">
+              {formatNumber(ages.average, 1)} jaar
+            </DescriptionList.Item>
             <DescriptionList.Item term="Jongste">{ages.youngest} jaar</DescriptionList.Item>
             <DescriptionList.Item term="Oudste">{ages.oldest} jaar</DescriptionList.Item>
           </>

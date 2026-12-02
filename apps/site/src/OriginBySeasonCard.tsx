@@ -11,10 +11,11 @@ export const noCountries = 'We kennen het land van de spelers van de selectie no
 const incompleteFootnote = 'De selectie is waarschijnlijk niet compleet.'
 
 /**
- * The numbers under the chart: the first season, the last, and each season with which a decade
- * starts, such as `2000/01`. All of them may drop out on a narrow chart.
+ * The numbers under a chart of the seasons: the first season, the last, and each season with
+ * which a decade starts, such as `2000/01`. All of them may drop out on a narrow chart. The
+ * card Leeftijd van de selectie uses them too.
  */
-const axisLabelsOf = (seasons: readonly string[]) =>
+export const axisLabelsOf = (seasons: readonly string[]) =>
   seasons.flatMap((season, index) =>
     index === 0 || index === seasons.length - 1 || season.slice(3, 4) === '0'
       ? [{ at: index + 0.5, optional: true, text: season }]

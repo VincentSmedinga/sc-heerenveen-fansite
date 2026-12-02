@@ -16,7 +16,9 @@ describe('the card "In het kort"', () => {
     expect(html).toContain('<section class="hf-card hf-card-soft" aria-labelledby="in-het-kort">')
     expect(html).toContain('<h2 class="hf-heading-2" id="in-het-kort">In het kort</h2>')
     expect(html).toContain('<dl class="hf-description-list hf-description-list-stacked hf-description-list-aligned">')
-    expect(plain(html)).toContain('Spelers 28 Gemiddelde leeftijd 24,3 jaar Jongste 17 jaar Oudste 34 jaar Landen 11')
+    expect(plain(html)).toContain(
+      'Spelers 28 Gemiddelde leeftijd nu 24,3 jaar Jongste 17 jaar Oudste 34 jaar Landen 11',
+    )
     expect(html).not.toContain('kennen we')
   })
 

@@ -54,8 +54,13 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   '/spelers/doelpunten/alle': ['doelpuntenmakers', 'matchwinnaars', 'records', 'strafschoppen'],
   // The theme page Historie of Spelers (#1889): the two cards keep the anchors they had on
   // page Cijfers of all seasons, which is gone. Herkomst door de jaren (#1896) is across them,
-  // above.
-  '/spelers/historie': ['herkomst-door-de-jaren', 'clubtopscorer-per-seizoen', 'meeste-seizoenen-in-de-selectie'],
+  // above, and Leeftijd van de selectie (#1897) is in the second column.
+  '/spelers/historie': [
+    'herkomst-door-de-jaren',
+    'clubtopscorer-per-seizoen',
+    'leeftijd-van-de-selectie',
+    'meeste-seizoenen-in-de-selectie',
+  ],
   // The theme page Speeltijd of Spelers (#1888), for a season with line-ups: the cards Alle
   // spelers, Minuten, Assists and Invallers die scoorden, and Negentig minuten, Starters and
   // Finishers (#1881) after them. They keep the anchors they had on the page Cijfers, which is
