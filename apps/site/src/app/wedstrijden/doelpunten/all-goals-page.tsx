@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { parseCompetition } from '#src/competition'
+import { GoalsInAMatchCard } from '#src/GoalsInAMatchCard'
 import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, cleanSheetsOf, homeAwayOf } from '#src/matches'
@@ -75,9 +76,12 @@ export async function AllGoalsPage({ searchParams }: { searchParams: Promise<Sea
       )}
       main={{
         cards: (
-          <GoalsPerQuarterCard beside competition={competition} matches={matches} since={since} surface="default" />
+          <>
+            <GoalsPerQuarterCard beside competition={competition} matches={matches} since={since} surface="default" />
+            <GoalsInAMatchCard competition={competition} matches={matches} since={since} />
+          </>
         ),
-        label: 'De doelpunten per kwartier',
+        label: 'De doelpunten per kwartier en per wedstrijd',
       }}
       side={{
         cards: (

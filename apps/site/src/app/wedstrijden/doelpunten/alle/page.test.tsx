@@ -72,7 +72,7 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/doelpunten/alle', () => {
-  it('has the theme as its only h1 and the same four cards as a season, in the same order', async () => {
+  it('has the theme as its only h1 and the same five cards as a season, in the same order', async () => {
     const html = await render()
     const headings = [...html.matchAll(/<h([1-6])[^>]*?(?: id="([^"]+)")?>/g)].map(
       ([, level, id]) => `${level} ${id ?? ''}`,
@@ -81,6 +81,7 @@ describe('the page /wedstrijden/doelpunten/alle', () => {
     expect(headings).toEqual([
       '1 ',
       '2 doelpunten-per-kwartier',
+      '2 doelpunten-in-een-wedstrijd',
       '2 de-nul-gehouden',
       '2 strafschoppen',
       '2 scorers-link-heading',
@@ -105,6 +106,24 @@ describe('the page /wedstrijden/doelpunten/alle', () => {
     expect(card).toContain('/wedstrijden/zoeken')
     expect(card).not.toContain('<ul')
     expect(card).not.toContain('Laad 5 meer')
+  })
+
+  it('has the card Doelpunten in een wedstrijd with the matches of all seasons, and the same clean sheets', async () => {
+    const html = await render()
+    const card = cardOf(html, 'doelpunten-in-een-wedstrijd')
+
+    expect(html.indexOf('id="doelpunten-per-kwartier"')).toBeLessThan(html.indexOf('id="doelpunten-in-een-wedstrijd"'))
+    expect(card).toContain('<div class="hf-bar-chart-with-table">')
+    expect(card).toContain('hielden we de nul.')
+    // The clean sheets are the ones of the key figures and of De nul gehouden: 2 in 4 matches.
+    expect(card).toContain('In <strong>2</strong> wedstrijden hielden we de nul.')
+    expect(cardOf(html, 'de-nul-gehouden')).toContain('2 keer de nul gehouden in 4 wedstrijden.')
+  })
+
+  it('has the card follow the choice of competition', async () => {
+    const card = cardOf(await render({ competitie: 'beker' }), 'doelpunten-in-een-wedstrijd')
+
+    expect(card).toContain('We hielden niet één keer de nul.')
   })
 
   it('follows the choice of competition, and keeps it in the picker and the switch', async () => {

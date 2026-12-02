@@ -56,9 +56,17 @@ const textOf = (cell: DataTableCell) => {
  * a button too, so speech control can say "click gespeeld", WCAG 2.5.3), or the abbreviation
  * with the whole word, or the name itself when the column has neither. A column with `shown`
  * has that text for the eye and `name` for a screen reader, in a table whose headers are no
- * buttons.
+ * buttons. A `marker` stands before any of them.
  */
-export const ColumnText = ({ column, named = false }: { column: DataTableColumn; named?: boolean }) =>
+export const ColumnText = ({ column, named = false }: { column: DataTableColumn; named?: boolean }) => (
+  <>
+    {column.marker}
+    <ColumnWords column={column} named={named} />
+  </>
+)
+
+/** The words of the header of a column, without its marker. */
+const ColumnWords = ({ column, named }: { column: DataTableColumn; named: boolean }) =>
   column.shown !== undefined && !named ? (
     <>
       <span aria-hidden="true">{column.shown}</span>

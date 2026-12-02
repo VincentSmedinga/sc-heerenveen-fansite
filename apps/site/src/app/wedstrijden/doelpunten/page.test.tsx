@@ -49,12 +49,13 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/doelpunten', () => {
-  it('shows the current season, with the four cards and the season chosen', async () => {
+  it('shows the current season, with the five cards and the season chosen', async () => {
     const html = await render()
 
     expect(getMatchData).toHaveBeenCalledExactlyOnceWith('2026/27')
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'doelpunten-per-kwartier',
+      'doelpunten-in-een-wedstrijd',
       'de-nul-gehouden',
       'strafschoppen',
       'scorers-link-heading',

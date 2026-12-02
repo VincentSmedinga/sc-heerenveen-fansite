@@ -83,9 +83,20 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // data has cup and European matches, so it has all four cards.
   '/wedstrijden/beker-en-europa': ['per-competitie', 'de-beker-per-seizoen', 'europa-per-land', 'europa-per-seizoen'],
   // The theme page Doelpunten (#1815), of a season and of all seasons: the same three cards
-  // with an anchor. The cards with a link on the theme pages have none (#1818).
-  '/wedstrijden/doelpunten': ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen'],
-  '/wedstrijden/doelpunten/alle': ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen'],
+  // with an anchor, and Doelpunten in een wedstrijd (#1823) is a fourth. The cards with a link
+  // on the theme pages have none (#1818).
+  '/wedstrijden/doelpunten': [
+    'doelpunten-per-kwartier',
+    'doelpunten-in-een-wedstrijd',
+    'de-nul-gehouden',
+    'strafschoppen',
+  ],
+  '/wedstrijden/doelpunten/alle': [
+    'doelpunten-per-kwartier',
+    'doelpunten-in-een-wedstrijd',
+    'de-nul-gehouden',
+    'strafschoppen',
+  ],
   // The theme page Historie (#1816): the chart, the table of the seasons and the head coaches.
   // The card Mijlpalen (#1824, anchor `mijlpalen`) needs 250 matches of the Eredivisie in the
   // standings, which the made-up data has not, so it is not published here.

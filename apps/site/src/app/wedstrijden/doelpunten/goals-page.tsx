@@ -4,6 +4,7 @@ import { seasonOf } from '@fansite/db/season'
 import { notFound } from 'next/navigation'
 
 import { parseCompetition } from '#src/competition'
+import { GoalsInAMatchCard } from '#src/GoalsInAMatchCard'
 import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, cleanSheetsOf, homeAwayOf, parseCleanSheetCount } from '#src/matches'
@@ -32,7 +33,8 @@ export const goalsMetadata = (season: string): Promise<Metadata> =>
  * Doelpunten of a season: `/wedstrijden/doelpunten` for the current season and
  * `/wedstrijden/doelpunten/2025-26` for another, which is what the two routes render. It is a
  * theme page (see ThemePage): the choices are the season and the competition, the key figures
- * count the goals, the wide column has Doelpunten per kwartier and the side column De nul
+ * count the goals, the wide column has Doelpunten per kwartier and Doelpunten in een wedstrijd
+ * and the side column De nul
  * gehouden, Strafschoppen and the card with the link "Wie scoorden?". The line under the key
  * figures counts all seasons and links to them (see `sinceLine`). The figures and the cards
  * count all the matches, or those of one choice of competition; a choice without a match in
@@ -115,15 +117,18 @@ export async function GoalsPage({ searchParams, season }: { searchParams: Promis
       })}
       main={{
         cards: (
-          <GoalsPerQuarterCard
-            beside
-            competition={competition}
-            matches={data.matches}
-            season={imageSeason}
-            surface="default"
-          />
+          <>
+            <GoalsPerQuarterCard
+              beside
+              competition={competition}
+              matches={data.matches}
+              season={imageSeason}
+              surface="default"
+            />
+            <GoalsInAMatchCard competition={competition} matches={data.matches} season={imageSeason} />
+          </>
         ),
-        label: 'De doelpunten per kwartier',
+        label: 'De doelpunten per kwartier en per wedstrijd',
       }}
       side={{
         cards: (

@@ -474,7 +474,7 @@ Historie en Beker en Europa tellen alle seizoenen en staan alleen op `/wedstrijd
 - **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld, met de ring naast de tabellen waar de kaart breed genoeg is (`DonutChart.WithTables`), en Per dag van de week (`WeekdaysCard`, met de telling `weekdaysOf`), en in de zijkolom Thuis en uit, Records en de kaart "Tegen wie?".
   De punten per wedstrijd tellen elke wedstrijd van de keuze, met de punten voor winst van de pagina (zie _De punten voor winst_).
   Records van een seizoen (`ExtremesCard`) toont de grootste overwinning en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
-- **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier, met de twee ringen naast de tabel waar de kaart breed genoeg is (`DonutChart.WithTables` met `DonutChart.Table`), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
+- **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier, met de twee ringen naast de tabel waar de kaart breed genoeg is (`DonutChart.WithTables` met `DonutChart.Table`), en Doelpunten in een wedstrijd (`GoalsInAMatchCard`, met de telling `goalsInAMatchOf` en de schaal `goalsScaleOf`: twee staven per aantal doelpunten naast de tabel, met `BarChart.WithTable`), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
   "Laad 5 meer" van De nul gehouden laadt het adres van de pagina opnieuw, met `?nul=`.
 - **Rondom** (`app/wedstrijden/rondom`): twee even brede kolommen met links Toeschouwers en rechts Scheidsrechters en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het gemiddelde thuis, de drukste thuiswedstrijd en het aantal scheidsrechters.
   Een kerngetal zonder gegevens ontbreekt.
@@ -925,7 +925,7 @@ De bijschriften van de kaarten noemen wat meetelt: "de Eredivisie en de play-off
 Een eerder seizoen werkt hetzelfde; is zijn beker niet geïmporteerd, dan telt Alles alleen de wedstrijden die er zijn.
 De cijfers van Wikipedia per speler (`player_season_stats`) kennen alleen de Eredivisie en de KNVB Beker: bij Europa hebben de kaarten die daarop rusten, zoals de kolom W bij de doelpuntenmakers, die kolom niet (`goalsPerMatchOf`).
 
-De kaarten die de keuze volgen, zijn Reeksen, Thuis en uit, Per dag van de week, Toeschouwers, Uitslagen geteld, Doelpuntenmakers (op `/spelers/cijfers`), Bijzondere doelpunten (op `/spelers/cijfers`), Doelpunten per linie, Doelpunten per land (op `/spelers/cijfers/alle`), De nul gehouden, Doelpunten per kwartier en Records.
+De kaarten die de keuze volgen, zijn Reeksen, Thuis en uit, Per dag van de week, Toeschouwers, Uitslagen geteld, Doelpuntenmakers (op `/spelers/cijfers`), Bijzondere doelpunten (op `/spelers/cijfers`), Doelpunten per linie, Doelpunten per land (op `/spelers/cijfers/alle`), De nul gehouden, Doelpunten per kwartier, Doelpunten in een wedstrijd en Records.
 De kaarten Verloop van het seizoen en Hoe de wedstrijden verlopen tellen alleen de competitie van het seizoen, omdat ze op de speelrondes en de stand na 90 minuten rusten.
 Dat is de Eredivisie, of de Eerste divisie in een seizoen met wedstrijden daarvan (`leagueOf` in `src/matches.ts`).
 Ze staan op Seizoen, dat geen schakelaar heeft, en elk noemt de competitie in zijn label en in zijn laatste regel, zoals "Alleen de Eerste divisie".

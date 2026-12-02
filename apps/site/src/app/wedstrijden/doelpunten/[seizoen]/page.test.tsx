@@ -81,12 +81,13 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/doelpunten/2025-26', () => {
-  it('has the theme as its only h1, then the four cards as h2, in the order of a phone, and no groups', async () => {
+  it('has the theme as its only h1, then the five cards as h2, in the order of a phone, and no groups', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual([
       '1 ',
       '2 doelpunten-per-kwartier',
+      '2 doelpunten-in-een-wedstrijd',
       '2 de-nul-gehouden',
       '2 strafschoppen',
       '2 scorers-link-heading',
@@ -101,7 +102,7 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
     expect(sections.map(([, label]) => label)).toEqual([
-      'De doelpunten per kwartier',
+      'De doelpunten per kwartier en per wedstrijd',
       'De nul, de strafschoppen en de doelpuntenmakers',
     ])
     expect(html.indexOf('id="doelpunten-per-kwartier"')).toBeLessThan(sections[1]!.index)
@@ -144,6 +145,29 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
     expect(card.indexOf('hf-donut-chart-group')).toBeLessThan(card.indexOf('<table'))
     expect(card.indexOf('<table')).toBeLessThan(card.indexOf('Na de 80e minuut'))
     expect(card).toContain('Na de 80e minuut: 1 voor, 1 tegen.')
+  })
+
+  it('has the card Doelpunten in een wedstrijd under the card per quarter, with a chart and a table', async () => {
+    const html = await render()
+    const card = cardOf(html, 'doelpunten-in-een-wedstrijd')
+
+    expect(html.indexOf('id="doelpunten-per-kwartier"')).toBeLessThan(html.indexOf('id="doelpunten-in-een-wedstrijd"'))
+    expect(html.indexOf('id="doelpunten-in-een-wedstrijd"')).toBeLessThan(html.indexOf('id="de-nul-gehouden"'))
+    expect(card).toContain('<div class="hf-bar-chart-with-table">')
+    expect(card).toContain(
+      'In <strong>1</strong> wedstrijd scoorden we niet. In <strong>1</strong> wedstrijd hielden we de nul.',
+    )
+    expect(card).toContain('<th scope="row">4 of meer</th>')
+    expect(html).toContain('<section class="hf-card hf-card-shareable" aria-labelledby="doelpunten-in-een-wedstrijd">')
+  })
+
+  it('has the card follow the choice of competition, with the clean sheets of De nul gehouden', async () => {
+    const cup = await render({ competitie: 'beker' })
+
+    expect(cardOf(cup, 'doelpunten-in-een-wedstrijd')).toContain(
+      'In <strong>1</strong> wedstrijd scoorden we niet. We hielden niet één keer de nul.',
+    )
+    expect(cardOf(cup, 'de-nul-gehouden')).toContain('In 2025/26 hebben we de nul niet gehouden.')
   })
 
   it('has the wide card on the default surface and the side cards soft', async () => {

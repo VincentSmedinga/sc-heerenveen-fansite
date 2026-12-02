@@ -9518,3 +9518,44 @@
   Twaalf rijen passen op één kaart, en met de regel over de volgende mijlpaal heeft de kaart ook iets te vertellen over wat komt.
   Van vóór 1990 hebben we geen wedstrijden, dus "de 1.000e" is geen clubrecord.
 - **Alternatieven:** ook de Eerste divisie tellen (de 1.000e valt dan in 2019/20); de schakelaar volgen en bij Alles en Europa te weinig tellen; alleen de zes grootste mijlpalen; dezelfde twaalf zonder de regel met de volgende; één zin boven de tabel in plaats van "sinds 1990/91" in elke rij; de wedstrijd raden bij een seizoen met ontbrekende uitslagen.
+
+## Doelpunten in een wedstrijd is een staafgrafiek met twee staven per aantal, en de tabel staat altijd open
+
+- **Datum:** 2 december 2026
+- **Besluit:** Doelpunten krijgt de kaart "Doelpunten in een wedstrijd" (anker `doelpunten-in-een-wedstrijd`), in de brede kolom onder Doelpunten per kwartier, bij een seizoen en bij Alle seizoenen (#1823).
+  Het is een staafgrafiek met twee staven per aantal doelpunten, verticaal, met de tabel er altijd bij.
+  - **De telling:** de gespeelde wedstrijden met een uitslag in de gekozen competitie, per aantal doelpunten dat we maakten en kregen (0, 1, 2, 3, 4 of meer).
+    Het zijn dezelfde wedstrijden en dezelfde stand als bij De nul gehouden (`playedMatchesOf`): na een verlenging de stand erna, een strafschoppenserie nooit, en een wedstrijd zonder uitslag niet.
+    De minuten van de doelpunten spelen geen rol.
+    Het aantal wedstrijden waarin we niets kregen is dat van De nul gehouden en van de kerncijfers, en een test controleert dat.
+  - **De indeling:** de legenda (Gemaakt, Gekregen), de grafiek, de zin en de tabel, zoals `BarChart.WithTable` die zet: op een brede kolom staat de tabel naast de grafiek en de zin eronder, op een telefoon staat alles onder elkaar.
+  - **De zin:** "In 7 wedstrijden scoorden we niet. In 9 wedstrijden hielden we de nul." met "In 1 wedstrijd" bij één, "We scoorden in elke wedstrijd." bij nul en "We hielden niet één keer de nul." bij nul.
+  - **Zonder uitslag geen kaart.** Een keuze zonder wedstrijd in het seizoen telt al alle wedstrijden, dus de kaart ontbreekt alleen als er helemaal geen uitslag is, en dan toont de pagina zijn zin in plaats van de kaarten.
+- **Waarom:** je vergelijkt per aantal wat we maakten en kregen, en de tabel geeft dezelfde cijfers aan wie de grafiek niet ziet.
+  De grafiek is voor een schermlezer verborgen en de tabel is zijn tekst.
+- **Alternatieven:** horizontale paren; twee ringen en een tabel zoals Doelpunten per kwartier; twee losse staafgrafieken; de tabel achter "Toon tabel".
+
+## Gemaakt is effen groen en Gekregen effen rood, zonder patroon
+
+- **Datum:** 2 december 2026
+- **Besluit:** Gemaakt heeft de toon `plain` en Gekregen de toon `negative`, effen, zonder patroon, voor nu.
+- **Waarom:** het zijn de kleuren van een winst en een verlies op de rest van de site.
+  Een hoge rode staaf bij 0 betekent dat we vaak de nul hielden, en dat is goed.
+  De legenda, de kopjes en de zin zeggen dat, Gemaakt staat altijd links en elke staaf heeft zijn waarde erboven.
+  De toegankelijkheid van alle grafieken, met een vorm naast de kleur, komt in een eigen issue (#1875), en deze kaart is daar het eerste proefgeval.
+- **Alternatieven:** groen en gearceerd zand, dat de verkeerde lezing van een rode staaf voorkomt en een vorm toevoegt.
+
+## De schaal van Doelpunten in een wedstrijd loopt naar boven tot een rond getal met ronde stappen
+
+- **Datum:** 2 december 2026
+- **Besluit:** de schaal loopt tot de hoogste van de tien waarden, naar boven afgerond op het eerste getal dat in drie of anders twee gelijke stappen te delen is die zelf rond zijn.
+  Een ronde stap is één cijfer met nullen erachter, of 25 met nullen (`goalsScaleOf`).
+  - **Voorbeelden:** 12 blijft 12, met lijnen bij 0, 4, 8 en 12; 389 wordt 400, met 0, 200 en 400; vroeg in een seizoen is het hoogste 2, en dan loopt de schaal tot 2.
+  - **De lijnen:** de kaart geeft de waarden van de lijnen altijd mee.
+    Op een brede kolom staan er zijcijfers bij, en een telefoon heeft er geen.
+  - **De kop van een kolom van `DataTable` kan een `marker` hebben,** het vierkantje van `BarChart.Swatch`, zodat Gemaakt en Gekregen in de tabel dezelfde vierkantjes hebben als de legenda.
+    Het vierkantje is een versiering en staat voor de woorden; de kop zegt nog steeds alleen "Gemaakt" of "Gekregen".
+- **Waarom:** twee staven die dezelfde schaal delen, moeten dezelfde lijnen delen, en lijnen bij 133 en 267 lezen slecht.
+  Een stap van 250 laat 401 op 500 uitkomen in plaats van op 600.
+  De `marker` is de kleinste wijziging aan `DataTable`: de rij had er al een, en de kop gebruikt dezelfde naam.
+- **Alternatieven:** de schaal tot precies de hoogste waarde (lijnen bij rare getallen); altijd vier stappen; de vierkantjes in de kolomnaam zetten (een schermlezer leest ze dan voor); een tabel zonder vierkantjes, met alleen de legenda erboven.
