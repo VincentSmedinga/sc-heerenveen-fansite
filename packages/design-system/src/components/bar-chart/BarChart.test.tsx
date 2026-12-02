@@ -270,6 +270,189 @@ describe('BarChart', () => {
   })
 })
 
+describe('BarChart with pairs of bars', () => {
+  const pairs: (null | readonly [BarChartBar, BarChartBar])[] = [
+    [
+      { label: '7', tone: 'plain', value: 7 },
+      { label: '9', tone: 'negative', value: 9 },
+    ],
+    [
+      { label: '0', tone: 'plain', value: 0 },
+      { label: '4', tone: 'negative', value: 4 },
+    ],
+    null,
+  ]
+
+  /** The bars of each place, as their share of the chart and their tone. */
+  const placesOf = (container: HTMLElement) =>
+    [...container.querySelectorAll('.hf-bar-chart-slot')].map((slot) =>
+      [...slot.querySelectorAll<HTMLElement>('.hf-bar-chart-bar')].map((bar) => [
+        Number(bar.style.getPropertyValue('--hf-bar-chart-share')),
+        [...bar.classList].find((name) => name.startsWith('hf-chart-tone-')),
+      ]),
+    )
+
+  it('puts two bars on a place, the first before the second, on one scale', () => {
+    const { container } = render(<BarChart bars={pairs} max={12} />)
+
+    expect(container.querySelectorAll('.hf-bar-chart-slot')).toHaveLength(3)
+    expect(placesOf(container)).toEqual([
+      [
+        [58.33, 'hf-chart-tone-plain'],
+        [75, 'hf-chart-tone-negative'],
+      ],
+      [
+        [0, 'hf-chart-tone-plain'],
+        [33.33, 'hf-chart-tone-negative'],
+      ],
+      [],
+    ])
+  })
+
+  it('marks a place with a pair, and not a place with one bar or none', () => {
+    const { container } = render(<BarChart bars={[...pairs, { tone: 'plain', value: 3 }]} max={12} />)
+
+    expect(
+      [...container.querySelectorAll('.hf-bar-chart-slot')].map((slot) =>
+        slot.classList.contains('hf-bar-chart-slot-pair'),
+      ),
+    ).toEqual([true, true, false, false])
+  })
+
+  it('draws a pair with a value of 0 as a stub on the ground, with its 0, and an empty place as nothing', () => {
+    const { container } = render(<BarChart bars={pairs} max={12} />)
+    const [stub] = container.querySelectorAll('.hf-bar-chart-stub')
+
+    expect(container.querySelectorAll('.hf-bar-chart-stub')).toHaveLength(1)
+    expect(stub?.closest('.hf-bar-chart-slot')).toBe(container.querySelectorAll('.hf-bar-chart-slot')[1])
+    expect(stub?.textContent).toBe('0')
+    expect(container.querySelectorAll('.hf-bar-chart-slot')[2]?.children).toHaveLength(0)
+  })
+
+  it('keeps the second bar in its own column when the first has none, with a zero that is none', () => {
+    const { container } = render(<BarChart bars={pairs} max={12} zero="none" />)
+    const slot = container.querySelectorAll('.hf-bar-chart-slot')[1]!
+
+    expect(slot.querySelectorAll('.hf-bar-chart-bar')).toHaveLength(1)
+    expect(slot.querySelector('.hf-bar-chart-bar')?.classList.contains('hf-bar-chart-bar-second')).toBe(true)
+  })
+
+  it('writes the value above each bar, and makes room for it above the chart', () => {
+    const { container } = render(<BarChart bars={pairs} max={12} />)
+
+    expect([...container.querySelectorAll('.hf-bar-chart-bar-label')].map((label) => label.textContent)).toEqual([
+      '7',
+      '9',
+      '0',
+      '4',
+    ])
+    expect(container.firstElementChild?.classList.contains('hf-bar-chart-labelled')).toBe(true)
+  })
+
+  it('makes room above the chart when only the second bar of a pair has a value above it', () => {
+    const { container } = render(
+      <BarChart
+        bars={[
+          [
+            { tone: 'plain', value: 1 },
+            { label: '2', tone: 'negative', value: 2 },
+          ],
+        ]}
+        max={2}
+      />,
+    )
+
+    expect(container.firstElementChild?.classList.contains('hf-bar-chart-labelled')).toBe(true)
+  })
+
+  it('has the same output for bars without pairs as before: no class of a pair anywhere', () => {
+    const { container } = render(<BarChart bars={bars} max={3} />)
+
+    expect(container.innerHTML).not.toMatch(/pair|second/u)
+    expect([...container.querySelectorAll('.hf-bar-chart-slot')].map((slot) => slot.className)).toEqual(
+      Array.from({ length: 6 }, () => 'hf-bar-chart-slot'),
+    )
+  })
+
+  it('is hidden from a screen reader and takes no focus, also with pairs', () => {
+    const { container } = render(<BarChart bars={pairs} max={12} />)
+
+    expect(container.firstElementChild?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelector('a, button, input, [tabindex]')).toBeNull()
+  })
+
+  it('gives a number under a place a short and a long text, and a plain one just its text', () => {
+    const { container } = render(
+      <BarChart
+        axis={{
+          labels: [
+            { at: 0.5, text: '0' },
+            { at: 1.5, text: { long: '4 of meer', short: '4+' } },
+          ],
+        }}
+        bars={[null, null]}
+        max={3}
+      />,
+    )
+    const [plain, both] = [...container.querySelectorAll('.hf-bar-chart-number')]
+
+    expect(plain?.children).toHaveLength(0)
+    expect(plain?.textContent).toBe('0')
+    expect(both?.querySelector('.hf-bar-chart-text-short')?.textContent).toBe('4+')
+    expect(both?.querySelector('.hf-bar-chart-text-long')?.textContent).toBe('4 of meer')
+  })
+
+  it('takes the short and the long text from labelOf too', () => {
+    const { container } = render(
+      <BarChart
+        axis={{ labelOf: (slot) => ({ long: `plek ${slot + 1}`, short: String(slot + 1) }) }}
+        bars={[null, null]}
+        max={3}
+      />,
+    )
+
+    expect(container.querySelector('.hf-bar-chart-number .hf-bar-chart-text-long')?.textContent).toBe('plek 1')
+  })
+})
+
+describe('BarChart.Swatch', () => {
+  it('is a decoration, in the class of the tone of its bar', () => {
+    const { container } = render(<BarChart.Swatch tone="negative" />)
+    const swatch = container.firstElementChild!
+
+    expect(swatch.getAttribute('aria-hidden')).toBe('true')
+    expect(swatch.classList.contains('hf-bar-chart-swatch')).toBe(true)
+    expect(swatch.classList.contains('hf-chart-tone-negative')).toBe(true)
+    expect(swatch.textContent).toBe('')
+  })
+
+  it('passes other props to the element', () => {
+    const { container } = render(<BarChart.Swatch className="extra" data-testid="key" tone="plain" />)
+
+    expect(container.querySelector('[data-testid="key"]')?.classList.contains('extra')).toBe(true)
+  })
+})
+
+describe('BarChart.WithTable', () => {
+  it('holds its children in the order they come, and passes other props', () => {
+    const { container } = render(
+      <BarChart.WithTable className="extra" data-testid="layout">
+        <p>legend</p>
+        <p>chart</p>
+        <p>sentence</p>
+        <p>table</p>
+      </BarChart.WithTable>,
+    )
+    const layout = container.querySelector('[data-testid="layout"]')!
+
+    expect(layout.classList.contains('hf-bar-chart-with-table')).toBe(true)
+    expect(layout.classList.contains('extra')).toBe(true)
+    expect(
+      [...layout.querySelector('.hf-bar-chart-with-table-body')!.children].map((child) => child.textContent),
+    ).toEqual(['legend', 'chart', 'sentence', 'table'])
+  })
+})
+
 describe('BarChart.Trend', () => {
   const values = [null, null, 1, 2, 3, null]
 

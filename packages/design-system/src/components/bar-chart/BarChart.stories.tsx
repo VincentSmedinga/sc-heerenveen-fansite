@@ -13,7 +13,7 @@ import { DataTable } from '../data-table/DataTable'
 import { Heading } from '../heading/Heading'
 import { Strong } from '../strong/Strong'
 import { Text } from '../text/Text'
-import { BarChart, type BarChartBar } from './BarChart'
+import { BarChart, type BarChartBar, type BarChartPair } from './BarChart'
 
 const meta = preview.meta({
   argTypes: {
@@ -21,7 +21,10 @@ const meta = preview.meta({
       description:
         'De nummers onder de plekken, elk met een streepje erboven, en het bijschrift, of `false` voor niets. Een eigen nummer met `optional` valt weg waar de grafiek te smal is voor alle: eerst om de ander, het eerste blijft altijd.',
     },
-    bars: { description: 'De staafjes, één per plek. `null` is een plek zonder staafje.' },
+    bars: {
+      description:
+        'De staafjes, één per plek: een staafje of een paar van twee naast elkaar, op dezelfde schaal. `null` is een plek zonder staafje.',
+    },
     children: { description: 'Lagen op dezelfde grafiek, zoals een `BarChart.Trend`.' },
     dividers: {
       description:
@@ -48,6 +51,8 @@ const meta = preview.meta({
           'Een staafdiagram zet een reeks waarden naast elkaar: een staafje per plek, van links naar rechts, zo hoog als de waarde bij de schaal past.',
           'Een staafje dat alleen telt is groen, zoals de balken van een tabel en een lijst; groen is dan een aantal, en rood en grijs zijn alleen een uitslag.',
           'Een plek zonder staafje toont alleen de grond, zodat de grafiek laat zien hoe lang de reeks wordt.',
+          'Een plek kan ook twee staafjes naast elkaar hebben, zoals de doelpunten voor en tegen: ze delen de schaal, dus je ziet per plek welke hoger is.',
+          'Een `BarChart.Swatch` is de sleutel in de kleur van een staafje, voor de legenda en de kopjes van de tabel, en `BarChart.WithTable` zet de grafiek en zijn tabel naast elkaar waar de kaart ruimte heeft.',
           'Het onderdeel weet niets over wat de staafjes meten: de tonen, de schaal en de nummers zijn van de pagina.',
           'Een `BarChart.Trend` tekent er een vloeiende lijn overheen, op dezelfde schaal.',
           'Met `labels` op de lijn volgt een tooltip de aanwijzer en toont de tekst van het dichtstbijzijnde punt; een tik of sleep met de vinger doet hetzelfde.',
@@ -347,4 +352,163 @@ export const PlaceTooltip = meta.story({
     }
   },
   render: () => <PlaceLine rounds={places} />,
+})
+
+/** Made-up matches by the goals scored and conceded in them: 0, 1, 2, 3 and 4 or more. */
+const oneSeason = { clean: 9, conceded: [9, 12, 8, 4, 1], scored: [7, 10, 9, 5, 3] }
+
+/** Made-up totals over many seasons: three digits above the bars on a narrow chart. */
+const manySeasons = { clean: 266, conceded: [266, 341, 290, 131, 102], scored: [214, 372, 281, 158, 97] }
+
+type Totals = typeof oneSeason
+
+/** The places 0 to 3 of the axis; the fifth has a short and a long text, and goes with them. */
+const placeLabels = [0, 1, 2, 3].map((goals) => ({ at: goals + 0.5, text: String(goals) }))
+
+const pairsOf = (totals: Totals, labelled = true): BarChartPair[] =>
+  totals.scored.map((scored, index) => [
+    { ...(labelled && { label: String(scored) }), tone: 'plain', value: scored },
+    { ...(labelled && { label: String(totals.conceded[index]) }), tone: 'negative', value: totals.conceded[index]! },
+  ])
+
+const GoalsInAMatch = ({
+  inline,
+  max,
+  ticks,
+  totals,
+}: {
+  inline: string
+  max: number
+  ticks: number[]
+  totals: Totals
+}) => (
+  <div style={{ inlineSize: inline, maxInlineSize: '100%' }}>
+    <Card aria-labelledby={`wedstrijd-kop-${inline}`}>
+      <Heading id={`wedstrijd-kop-${inline}`} level={2}>
+        Doelpunten in een wedstrijd
+      </Heading>
+      <BarChart.WithTable>
+        <Text>
+          <BarChart.Swatch tone="plain" />
+          Gemaakt
+          <BarChart.Swatch style={{ marginInlineStart: '1rem' }} tone="negative" />
+          Gekregen
+        </Text>
+        <BarChart
+          axis={{
+            labels: [...placeLabels, { at: 4.5, text: { long: '4 of meer', short: '4+' } }],
+            title: 'Aantal doelpunten',
+          }}
+          bars={pairsOf(totals)}
+          max={max}
+          style={{ '--hf-bar-chart-height': '9rem' } as CSSProperties}
+          ticks={ticks}
+        />
+        <Text>
+          In <Strong>{totals.scored[0]}</Strong> wedstrijden scoorden we niet. In <Strong>{totals.clean}</Strong>{' '}
+          wedstrijden hielden we de nul.
+        </Text>
+        <DataTable
+          caption="Aantal wedstrijden met 0, 1, 2, 3 of 4 en meer doelpunten gemaakt en gekregen"
+          columns={['Doelpunten', 'Gemaakt', 'Gekregen']}
+          rows={totals.scored.map((scored, index) => ({
+            cells: [scored, totals.conceded[index]!],
+            header: index === 4 ? '4 of meer' : String(index),
+          }))}
+          sortable={false}
+        />
+      </BarChart.WithTable>
+    </Card>
+  </div>
+)
+
+export const Pairs = meta.story({
+  args: {
+    axis: {
+      labels: [...placeLabels, { at: 4.5, text: { long: '4 of meer', short: '4+' } }],
+      title: 'Aantal doelpunten',
+    },
+    bars: pairsOf(oneSeason),
+    max: 12,
+    ticks: [0, 4, 8, 12],
+  },
+  name: 'Twee staafjes naast elkaar op één schaal, met legenda en tabel, met besturing',
+  render: (args) => (
+    <div style={{ maxInlineSize: '46rem' }}>
+      <Card aria-labelledby="paren-kop">
+        <Heading id="paren-kop" level={2}>
+          Doelpunten in een wedstrijd
+        </Heading>
+        <BarChart.WithTable>
+          <Text>
+            <BarChart.Swatch tone="plain" />
+            Gemaakt
+            <BarChart.Swatch style={{ marginInlineStart: '1rem' }} tone="negative" />
+            Gekregen
+          </Text>
+          <BarChart {...args} style={{ '--hf-bar-chart-height': '9rem' } as CSSProperties} />
+          <Text>
+            In <Strong>7</Strong> wedstrijden scoorden we niet. In <Strong>9</Strong> wedstrijden hielden we de nul.
+          </Text>
+          <DataTable
+            caption="Aantal wedstrijden met 0, 1, 2, 3 of 4 en meer doelpunten gemaakt en gekregen"
+            columns={['Doelpunten', 'Gemaakt', 'Gekregen']}
+            rows={oneSeason.scored.map((scored, index) => ({
+              cells: [scored, oneSeason.conceded[index]!],
+              header: index === 4 ? '4 of meer' : String(index),
+            }))}
+            sortable={false}
+          />
+        </BarChart.WithTable>
+      </Card>
+    </div>
+  ),
+})
+
+export const PairsNarrow = meta.story({
+  name: 'Twee staafjes op een smalle kaart, met getallen van drie cijfers, korte tekst en alles onder elkaar',
+  render: () => <GoalsInAMatch inline="19rem" max={400} ticks={[]} totals={manySeasons} />,
+})
+
+export const PairsWithZeros = meta.story({
+  name: 'Twee staafjes met nullen: een stompje met zijn 0',
+  render: () => (
+    <div style={{ maxInlineSize: '19rem' }}>
+      <Card aria-labelledby="nullen-kop">
+        <Heading id="nullen-kop" level={2}>
+          Doelpunten in een wedstrijd
+        </Heading>
+        <BarChart
+          axis={{
+            labels: [...placeLabels, { at: 4.5, text: { long: '4 of meer', short: '4+' } }],
+            title: 'Aantal doelpunten',
+          }}
+          bars={[
+            [
+              { label: '0', tone: 'plain', value: 0 },
+              { label: '1', tone: 'negative', value: 1 },
+            ],
+            [
+              { label: '3', tone: 'plain', value: 3 },
+              { label: '2', tone: 'negative', value: 2 },
+            ],
+            [
+              { label: '4', tone: 'plain', value: 4 },
+              { label: '5', tone: 'negative', value: 5 },
+            ],
+            [
+              { label: '1', tone: 'plain', value: 1 },
+              { label: '2', tone: 'negative', value: 2 },
+            ],
+            [
+              { label: '0', tone: 'plain', value: 0 },
+              { label: '0', tone: 'negative', value: 0 },
+            ],
+          ]}
+          max={5}
+          style={{ '--hf-bar-chart-height': '9rem' } as CSSProperties}
+        />
+      </Card>
+    </div>
+  ),
 })

@@ -49,9 +49,9 @@
      * The large building blocks: a table, a group of data tables, a table with a button for
      * more columns, the place of the table of the standings, of the top scorers or of a record
      * (the table with its legend, which bar.css keeps the medium step from), a bar chart, a
-     * donut chart on its own, in a group or with its tables, the chart of the form, the table
-     * of a form, the grid of tiles and a list with a ShowAll. A new large block goes in this
-     * list, and the test in flow-css.test.ts checks the list.
+     * bar chart with its table, a donut chart on its own, in a group or with its tables, the
+     * chart of the form, the table of a form, the grid of tiles and a list with a ShowAll. A
+     * new large block goes in this list, and the test in flow-css.test.ts checks the list.
      */
     > :is(h1, h2, h3, h4, h5, h6),
     > :where(
@@ -62,6 +62,7 @@
       .hf-data-table-beside,
       .hf-bar-place,
       .hf-bar-chart,
+      .hf-bar-chart-with-table,
       .hf-donut-chart,
       .hf-donut-chart-group,
       .hf-donut-chart-with-tables,

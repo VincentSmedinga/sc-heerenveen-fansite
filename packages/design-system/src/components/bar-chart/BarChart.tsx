@@ -27,7 +27,7 @@ export type BarChartAxis = {
    * The text of the number of a place, from the place counted from 0. The default is the
    * number counted from 1.
    */
-  labelOf?: (slot: number) => string
+  labelOf?: (slot: number) => BarChartAxisText
   /**
    * The numbers at the places the page picks, in place of the ones the chart picks itself
    * (the first place and every fifth). All of them show, also on a narrow chart, so give only
@@ -52,8 +52,16 @@ export type BarChartAxisLabel = {
    * axis, in the order of `at`.
    */
   optional?: boolean
-  text: string
+  /** The text, or a short and a long one: an optional number fits by its long text. */
+  text: BarChartAxisText
 }
+
+/**
+ * The text under a place: one text for every width, or a short and a long one. The short one
+ * shows on a narrow chart and the long one on a chart with room, the width at which the numbers
+ * at the side show, such as `4+` and `4 of meer`.
+ */
+export type BarChartAxisText = string | { long: string; short: string }
 
 /** One bar: how high it is, on the scale of the chart, and the tone that gives its colour. */
 export type BarChartBar = {
@@ -71,6 +79,12 @@ export type BarChartBar = {
   value: number
 }
 
+/**
+ * Two bars on one place, side by side: the first on the start side, the second after it. They
+ * stand on the same ground and have the same scale, so they can be compared.
+ */
+export type BarChartPair = readonly [BarChartBar, BarChartBar]
+
 export type BarChartProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /**
    * The numbers under the ground: a chart of a place per match, say. `false` has none. Without
@@ -79,10 +93,11 @@ export type BarChartProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & 
    */
   axis?: BarChartAxis | false
   /**
-   * The bars, one per place from the start side. `null` is a place that has no bar yet: only
-   * the ground shows there. The number of bars is the number of places of the chart.
+   * The bars, one per place from the start side: a bar, or a pair of two that stand side by
+   * side on the place, such as the goals for and against. `null` is a place that has no bar
+   * yet: only the ground shows there. The number of places is the number of bars and pairs.
    */
-  bars: readonly (BarChartBar | null)[]
+  bars: readonly (BarChartBar | BarChartPair | null)[]
   /** Layers on the same chart, such as a `BarChart.Trend`. They sit right on the places. */
   children?: ReactNode
   /**
@@ -153,6 +168,11 @@ export type BarChartTrendProps = {
   /** One value per place, on the scale of the chart. `null` is a gap, where the line stops. */
   values: readonly (null | number)[]
 }
+
+const isPair = (slot: BarChartBar | BarChartPair | null): slot is BarChartPair => Array.isArray(slot)
+
+/** The text of a number under the ground at its longest, which is what must fit. */
+const longTextOf = (text: BarChartAxisText) => (typeof text === 'string' ? text : text.long)
 
 const acrossOf = (at: number, slots: number) => Math.round((at / slots) * 10000) / 100
 
@@ -274,6 +294,33 @@ const Trend = ({
 // The name in React's developer tools and in the code examples in Storybook.
 Trend.displayName = 'BarChart.Trend'
 
+/** The short and the long text of a number under the ground, of which the chart shows one. */
+const textOf = (text: BarChartAxisText) =>
+  typeof text === 'string' ? (
+    text
+  ) : (
+    <>
+      <span className="hf-bar-chart-text-short">{text.short}</span>
+      <span className="hf-bar-chart-text-long">{text.long}</span>
+    </>
+  )
+
+/** One bar of a place, or nothing for a value of 0 when the chart shows no stub. */
+const drawBar = (bar: BarChartBar, max: number, zero: 'none' | 'stub', className?: string) =>
+  (bar.value > 0 || zero === 'stub') && (
+    <span
+      className={classNames(
+        'hf-bar-chart-bar',
+        `hf-chart-tone-${bar.tone}`,
+        bar.value <= 0 && 'hf-bar-chart-stub',
+        className,
+      )}
+      style={{ '--hf-bar-chart-share': percentOf(bar.value, max) } as CSSProperties}
+    >
+      {bar.label === undefined ? null : <span className="hf-bar-chart-bar-label">{bar.label}</span>}
+    </span>
+  )
+
 /**
  * A row of bars, one per place, with the ground under them and, if you ask, lines across and
  * numbers under the places. Every place has the same room, from the start side, also a place
@@ -303,7 +350,10 @@ export const BarChart = ({
   const from = (axis ? axis.from : undefined) ?? 0
   // The numbers under the ground: the ones the page picks, or every fifth place by default.
   const optional = axis ? (axis.labels?.filter((label) => label.optional) ?? []) : []
-  const optionalWidths = axisLabelWidths(optional, slots)
+  const optionalWidths = axisLabelWidths(
+    optional.map((label) => ({ at: label.at, text: longTextOf(label.text) })),
+    slots,
+  )
   const numbers = axis
     ? (axis.labels?.flatMap((label) => {
         // The width of the chart from which it shows: an optional number may have none.
@@ -341,7 +391,8 @@ export const BarChart = ({
       aria-hidden="true"
       className={classNames(
         'hf-bar-chart',
-        bars.some((bar) => bar?.label !== undefined) && 'hf-bar-chart-labelled',
+        bars.some((slot) => (isPair(slot) ? slot : [slot]).some((bar) => bar?.label !== undefined)) &&
+          'hf-bar-chart-labelled',
         className,
       )}
       style={{ ...style, '--hf-bar-chart-slots': slots } as CSSProperties}
@@ -378,20 +429,16 @@ export const BarChart = ({
               />
             ))}
           <div className="hf-bar-chart-bars">
-            {bars.map((bar, index) => (
+            {bars.map((slot, index) => (
               // The places never change order, so the number of the place is its key.
-              <div className="hf-bar-chart-slot" key={index}>
-                {bar && (bar.value > 0 || zero === 'stub') && (
-                  <span
-                    className={classNames(
-                      'hf-bar-chart-bar',
-                      `hf-chart-tone-${bar.tone}`,
-                      bar.value <= 0 && 'hf-bar-chart-stub',
-                    )}
-                    style={{ '--hf-bar-chart-share': percentOf(bar.value, max) } as CSSProperties}
-                  >
-                    {bar.label === undefined ? null : <span className="hf-bar-chart-bar-label">{bar.label}</span>}
-                  </span>
+              <div className={classNames('hf-bar-chart-slot', isPair(slot) && 'hf-bar-chart-slot-pair')} key={index}>
+                {isPair(slot) ? (
+                  <>
+                    {drawBar(slot[0], max, zero)}
+                    {drawBar(slot[1], max, zero, 'hf-bar-chart-bar-second')}
+                  </>
+                ) : (
+                  slot && drawBar(slot, max, zero)
                 )}
               </div>
             ))}
@@ -413,7 +460,7 @@ export const BarChart = ({
                   key={number.at}
                   style={{ '--hf-bar-chart-across': acrossOf(number.at, slots) } as CSSProperties}
                 >
-                  {number.text}
+                  {textOf(number.text)}
                 </span>
               ))}
             </div>
@@ -425,4 +472,46 @@ export const BarChart = ({
   )
 }
 
+export type BarChartSwatchProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'> & {
+  children?: never
+  /** The tone of the bar the swatch is the key of. */
+  tone: BarChartBar['tone']
+}
+
+/**
+ * A small square in the colour of a bar, for a legend and for the header of the column of a
+ * table that is the key of the chart. It is given the `tone` of its bar, so it has exactly the
+ * colour of the bar. It is a decoration: the words next to it say the same.
+ */
+const Swatch = ({ className, tone, ...props }: BarChartSwatchProps) => (
+  <span
+    {...props}
+    aria-hidden="true"
+    className={classNames('hf-bar-chart-swatch', `hf-chart-tone-${tone}`, className)}
+  />
+)
+
+// The name in React's developer tools and in the code examples in Storybook.
+Swatch.displayName = 'BarChart.Swatch'
+
+export type BarChartWithTableProps = ComponentPropsWithoutRef<'div'>
+
+/**
+ * A chart with the table that gives its numbers, and the legend and the sentence that go with
+ * it. It takes four children, in the order of reading: the legend, the `BarChart`, the sentence
+ * and the table. They stand as that where the place is narrow. Where the place has room, the
+ * legend and the chart stand at the start, the table at the end, and the sentence under both.
+ * bar-chart.css gives the look.
+ */
+const WithTable = ({ children, className, ...props }: BarChartWithTableProps) => (
+  <div {...props} className={classNames('hf-bar-chart-with-table', className)}>
+    <div className="hf-bar-chart-with-table-body">{children}</div>
+  </div>
+)
+
+// The name in React's developer tools and in the code examples in Storybook.
+WithTable.displayName = 'BarChart.WithTable'
+
+BarChart.Swatch = Swatch
 BarChart.Trend = Trend
+BarChart.WithTable = WithTable
