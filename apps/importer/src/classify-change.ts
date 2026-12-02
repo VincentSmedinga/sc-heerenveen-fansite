@@ -11,6 +11,8 @@ import { goalFieldsOf } from '@fansite/db/match-edits'
 
 import type { ReadGoal } from './read-wikipedia.ts'
 
+import { clubName } from './read-wikipedia.ts'
+
 const hour = 60 * 60 * 1000
 const day = 24 * hour
 
@@ -325,6 +327,10 @@ function judge({ at, before, beforeGoals, now, nowGoals, previousReadAt }: Chang
 
   if (!sameIdentity) {
     judgement = worse(judgement, shown('opponent', 'the opponent or the venue'))
+  } else if (before.opponent !== now.opponent && clubName(before.opponent) === now.opponent) {
+    // The stored name still has the asterisk of a footnote, which the reader now leaves out
+    // (#1853). It is the same name, so the change is a spelling and waits for nobody.
+    judgement = worse(judgement, part('opponent', 'new'))
   } else if (before.opponent !== now.opponent) {
     judgement = worse(judgement, shown('opponent', 'the name of the opponent'))
   } else if (before.clubId !== now.clubId) {

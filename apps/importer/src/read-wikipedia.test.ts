@@ -937,6 +937,20 @@ describe('the cup', () => {
     expect(readCup(played)).toMatchObject({ matches: [{ goalsAgainst: 1, goalsFor: 3, status: 'played' }] })
   })
 
+  it('leaves the asterisk of a footnote out of the name of the opponent, at home and away (#1853)', () => {
+    const away = readCup(cupPage.replace('|team1 = [[Excelsior Maassluis]]', '|team1 = [[Excelsior Maassluis]] *'))
+    const home = readCup(
+      cupPage
+        .replace('|team1 = [[Excelsior Maassluis]]', '|team1 = [[sc Heerenveen]]')
+        .replace('|team2 = [[sc Heerenveen]]', '|team2 = [[Excelsior Maassluis]] **'),
+    )
+
+    expect(away).toMatchObject({ matches: [{ home: false, opponent: 'Excelsior Maassluis' }] })
+    expect(home).toMatchObject({
+      matches: [{ home: true, opponent: 'Excelsior Maassluis', opponentPage: 'Excelsior Maassluis' }],
+    })
+  })
+
   it('has no match of ours before the draw or after we are out, and that is fine', () => {
     expect(readCup(cupPage.replace('[[sc Heerenveen]]', '[[FC Volendam]]'))).toMatchObject({
       hasTemplates: true,

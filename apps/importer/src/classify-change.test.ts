@@ -301,6 +301,26 @@ describe('the rest of a match', () => {
     ).toMatchObject({ class: 'new', overwrites: false })
   })
 
+  it('is new when only the asterisk of a footnote leaves the name of the opponent', () => {
+    const before = { ...played, opponent: 'FC Twente *', resultSetAt: kickoff }
+
+    expect(judge({ after: 10 * day, before, now: played })).toMatchObject({
+      changed: ['opponent'],
+      class: 'new',
+      overwrites: false,
+    })
+    // The same in a season that is over, like the cup matches of 2015/16 to 2018/19.
+    expect(judge({ after: 10 * day, before, now: played, pastSeason: true })).toMatchObject({
+      changed: ['opponent'],
+      class: 'new',
+      overwrites: false,
+    })
+    expect(judge({ after: 10 * day, before, now: { ...played, opponent: 'Twente' }, pastSeason: true }).class).toBe(
+      'suspicious',
+    )
+    expect(judge({ after: 10 * day, before, now: { ...played, opponent: 'Twente' } }).class).toBe('suspicious')
+  })
+
   it('overwrites when the name of the opponent, the stadium or the date text had a value', () => {
     const renamed = { ...played, opponent: 'Twente' }
     const moved = { ...played, stadium: 'De Grolsch Veste' }
