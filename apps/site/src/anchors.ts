@@ -87,6 +87,8 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   '/wedstrijden/doelpunten': ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen'],
   '/wedstrijden/doelpunten/alle': ['doelpunten-per-kwartier', 'de-nul-gehouden', 'strafschoppen'],
   // The theme page Historie (#1816): the chart, the table of the seasons and the head coaches.
+  // The card Mijlpalen (#1824, anchor `mijlpalen`) needs 250 matches of the Eredivisie in the
+  // standings, which the made-up data has not, so it is not published here.
   '/wedstrijden/historie': ['seizoen-voor-seizoen', 'de-seizoenen', 'resultaten-per-hoofdtrainer'],
   // The theme page Resultaten (#1814), of a season and of all seasons: the same three cards
   // with an anchor.

@@ -636,8 +636,9 @@ export function listClubRecords(
 
 /**
  * The row of one club in the league table of every season, the oldest season first: the
- * place, the league the table is of, the matches the table counts, the points (after a
- * deduction), the goal difference and the points lost to a deduction. A season in which the
+ * place, the league the table is of, the matches the table counts, the matches won, the goals
+ * scored, the points (after a deduction), the goal difference and the points lost to a
+ * deduction. A season in which the
  * club is not in the table (or has no table) gives no row. The club is written as the table
  * writes it (`sc Heerenveen`). The table of the current season is not final, so the caller
  * decides how to show it.
@@ -647,11 +648,13 @@ export function listClubStandings(db: Database, club: string) {
     .select({
       competition: standings.competition,
       goalDifference: standings.goalDifference,
+      goalsFor: standings.goalsFor,
       played: standings.played,
       points: standings.points,
       pointsDeducted: standings.pointsDeducted,
       position: standings.position,
       season: standings.season,
+      won: standings.won,
     })
     .from(standings)
     .where(eq(standings.club, club))

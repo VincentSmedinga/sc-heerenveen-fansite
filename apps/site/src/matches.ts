@@ -40,6 +40,7 @@ import { firstCleanSheets, moreCleanSheets } from './items-per-card'
 import { lastDayOf } from './match-format'
 import { letterOf, type MatchResult, resultOf, type Scored } from './match-result'
 import { type MatchSource, sourceOf } from './match-sources'
+import { leagueTotalsOf } from './milestones'
 import { playerHref } from './player-address'
 import { type NameParts, personNameParts, personSortName, splitPersonName, textSortName } from './player-name'
 
@@ -423,6 +424,16 @@ async function loadFinalPlaces(): Promise<FinalPlace[]> {
  * for five minutes, like the data of the current season, which is in it.
  */
 export const getFinalPlaces = cacheFor(currentSeasonPeriod, loadFinalPlaces)
+
+/**
+ * What the standings say about our matches, wins and goals in each season we are in a table,
+ * for the card Mijlpalen (see `milestonesOf`): the seasons of the Eredivisie with their
+ * totals, and apart from them the seasons of the Eerste divisie, which don't count. It is kept
+ * for five minutes, like the table of the current season, which is in it.
+ */
+export const getLeagueTotals = cacheFor(currentSeasonPeriod, async () =>
+  leagueTotalsOf(await listClubStandings(getDatabase().db, ourClub)),
+)
 
 /**
  * Every match of every season with its goals, for the theme pages that count all seasons: about

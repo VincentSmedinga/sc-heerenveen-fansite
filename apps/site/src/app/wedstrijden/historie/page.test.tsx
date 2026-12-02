@@ -5,8 +5,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AllMatch, FinalPlace } from '#src/matches'
 
-import { getAllMatches, getCoachResultData, getEditedMatches, getFinalPlaces, getMatchSeasons } from '#src/matches'
+import {
+  getAllMatches,
+  getCoachResultData,
+  getEditedMatches,
+  getFinalPlaces,
+  getLeagueTotals,
+  getMatchSeasons,
+} from '#src/matches'
 import { getSourcePages } from '#src/opponents'
+import { getMatchPages } from '#src/report-data'
 import { coachResultData, matchData } from '#src/test-matches'
 import { earlierResults } from '#src/test-results'
 import { withoutIcons } from '#src/without-icons'
@@ -20,9 +28,11 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getCoachResultData: vi.fn(),
   getEditedMatches: vi.fn(),
   getFinalPlaces: vi.fn(),
+  getLeagueTotals: vi.fn(),
   getMatchSeasons: vi.fn(),
 }))
 vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
+vi.mock('#src/report-data', () => ({ getMatchPages: vi.fn() }))
 
 // The three matches of 2025/26, a match of the current season and one of the Eerste divisie
 // from the archive of the old fansite.
@@ -54,6 +64,16 @@ const places: FinalPlace[] = [
   { now: false, row: row(9), season: '2025/26' },
   { now: true, row: row(6), season: '2026/27' },
 ]
+
+// 248 matches of the Eredivisie in 1990/91, so the 250th is the second of 2025/26, which has
+// two of them. 1991/92 was in the Eerste divisie, and doesn't count.
+const leagueTotals = {
+  firstDivision: ['1991/92'],
+  totals: [
+    { goalsFor: 400, played: 248, season: '1990/91', won: 90 },
+    { goalsFor: 5, played: 2, season: '2025/26', won: 1 },
+  ],
+}
 
 const render = async (searchParams: Record<string, string | string[]> = {}) =>
   withoutIcons(renderToStaticMarkup(await HistoryRoute({ searchParams: Promise.resolve(searchParams) })))
@@ -87,6 +107,8 @@ beforeEach(() => {
   vi.mocked(getCoachResultData).mockResolvedValue(coachResultData)
   vi.mocked(getEditedMatches).mockResolvedValue(false)
   vi.mocked(getFinalPlaces).mockResolvedValue(places)
+  vi.mocked(getLeagueTotals).mockResolvedValue(leagueTotals)
+  vi.mocked(getMatchPages).mockResolvedValue(new Map())
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '1991/92'])
   vi.mocked(getSourcePages).mockResolvedValue([
     { kind: 'results', language: 'nl', readAt: new Date('2026-10-23T10:00:00Z'), season: '2026/27', title: 'x' },
@@ -100,7 +122,7 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/historie', () => {
-  it('has the theme as its only h1, then the chart, the seasons, the head coaches and Records as h2', async () => {
+  it('has the theme as its only h1, then the chart, the seasons, the head coaches, Mijlpalen and Records as h2', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual([
@@ -108,6 +130,7 @@ describe('the page /wedstrijden/historie', () => {
       '2 seizoen-voor-seizoen',
       '2 de-seizoenen',
       '2 resultaten-per-hoofdtrainer',
+      '2 mijlpalen',
       '2 records-link-heading',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Historie</h1>')
@@ -119,7 +142,10 @@ describe('the page /wedstrijden/historie', () => {
     const html = await render()
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
-    expect(sections.map(([, label]) => label)).toEqual(['De seizoenen op een rij', 'De hoofdtrainers en de records'])
+    expect(sections.map(([, label]) => label)).toEqual([
+      'De seizoenen op een rij',
+      'De hoofdtrainers, de mijlpalen en de records',
+    ])
     // The chart comes before both columns, in a cell of its own over the width of the page.
     expect(html.indexOf('id="seizoen-voor-seizoen"')).toBeLessThan(sections[0]!.index)
     expect(html).toContain(
@@ -207,6 +233,61 @@ describe('the page /wedstrijden/historie', () => {
     }
   })
 
+  it('has the card Mijlpalen under the head coaches and over Records, with the matches in which we reached them', async () => {
+    const html = await render()
+    const card = cardOf(html, 'mijlpalen').replaceAll(/<[^>]*>/g, '')
+
+    expect(html.indexOf('id="resultaten-per-hoofdtrainer"')).toBeLessThan(html.indexOf('id="mijlpalen"'))
+    expect(html.indexOf('id="mijlpalen"')).toBeLessThan(html.indexOf('id="records-link-heading"'))
+    expect(card).toContain('250e Eredivisie-wedstrijd sinds 1990/91')
+    expect(card).toContain('Testdorp FC')
+    expect(card).toContain('Volgende: de 100e overwinning, nog 9 te gaan.')
+  })
+
+  it('counts the Eredivisie alone, whatever the choice, so the card is the same for every choice', async () => {
+    const all = cardOf(await render(), 'mijlpalen')
+
+    for (const competitie of ['eredivisie', 'play-offs', 'beker', 'europa']) {
+      expect(cardOf(await render({ competitie }), 'mijlpalen'), competitie).toBe(all)
+    }
+
+    expect(all).toContain(
+      'Alleen de Eredivisie telt, ook bij een andere keuze. In 1991/92 speelden we in de Eerste divisie.',
+    )
+  })
+
+  it('asks for the pages of the matches of the rows only', async () => {
+    await render()
+
+    expect(vi.mocked(getMatchPages).mock.calls[0]?.[0]).toMatchObject([
+      { competition: 'Eredivisie', season: '2025/26' },
+    ])
+  })
+
+  it('has no card without a reached milestone', async () => {
+    vi.mocked(getLeagueTotals).mockResolvedValue({
+      firstDivision: [],
+      totals: [{ goalsFor: 5, played: 3, season: '2025/26', won: 1 }],
+    })
+
+    const html = await render()
+
+    expect(html).not.toContain('mijlpalen')
+    expect(html).toContain('aria-label="De hoofdtrainers en de records"')
+  })
+
+  it('shows the page without the card Mijlpalen when the standings can not be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getLeagueTotals).mockRejectedValue(new Error('down'))
+
+    const html = await render()
+
+    expect(html).not.toContain('id="mijlpalen"')
+    expect(html).toContain('id="resultaten-per-hoofdtrainer"')
+    expect(error).toHaveBeenCalledWith('Could not read the milestones for /wedstrijden/historie: down')
+  })
+
   it('credits Wikipedia and the old fansite when matches come from it', async () => {
     const html = await render()
 
@@ -236,8 +317,8 @@ describe('the page /wedstrijden/historie', () => {
 
     expect(html).not.toContain('resultaten-per-hoofdtrainer')
     expect(html).not.toContain('De hoofdtrainers')
-    // The second column then has the card Records alone.
-    expect(html).toContain('aria-label="De records"')
+    // The second column then has the cards Mijlpalen and Records.
+    expect(html).toContain('aria-label="De mijlpalen en de records"')
     expect(html).toContain('id="records-link-heading"')
     expect(html).toContain('id="de-seizoenen"')
     expect(error).toHaveBeenCalledWith('Could not read the results per head coach for /wedstrijden/historie: down')

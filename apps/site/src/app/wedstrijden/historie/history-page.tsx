@@ -8,9 +8,13 @@ import { CoachResultsCard } from '#src/CoachResultsCard'
 import { type CompetitionChoice, parseCompetition } from '#src/competition'
 import { CompetitionSwitch } from '#src/CompetitionSwitch'
 import { reasonOf } from '#src/errors'
+import { listOf } from '#src/match-search'
 import { sourceOf } from '#src/match-sources'
-import { choiceFor, getCoachResultData, getFinalPlaces, homeAwayOf } from '#src/matches'
+import { type AllMatch, choiceFor, getCoachResultData, getFinalPlaces, getLeagueTotals, homeAwayOf } from '#src/matches'
+import { milestonesOf } from '#src/milestones'
+import { MilestonesCard } from '#src/MilestonesCard'
 import { OpponentsCredit } from '#src/OpponentViews'
+import { getMatchPages } from '#src/report-data'
 import { historyPath, type SearchParams } from '#src/season-page'
 import { PlaceBySeasonCard, SeasonsCard } from '#src/SeasonBySeasonCard'
 import { seasonTalliesOf } from '#src/seasonTally'
@@ -28,11 +32,11 @@ export const historyMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(
  * page (see ThemePage) of all seasons, with the switch between the competitions as its one
  * choice and no season picker. The chart of our place, the card Seizoen voor seizoen, is
  * across the page; under it are two columns as wide as each other, with the table De seizoenen
- * on the left and on the right Resultaten per hoofdtrainer with under it the card with the
- * link "Records". Everything follows the choice,
- * except our place, which is that in the league of the season. A value of `?competitie=` that
- * is not known, or given twice, is the page "niet gevonden". Without a played match there is a
- * sentence in place of the figures and the cards.
+ * on the left and on the right Resultaten per hoofdtrainer with under it Mijlpalen (#1824) and
+ * the card with the link "Records". Everything follows the choice, except our place, which is
+ * that in the league of the season, and Mijlpalen, which counts the Eredivisie alone. A value
+ * of `?competitie=` that is not known, or given twice, is the page "niet gevonden". Without a
+ * played match there is a sentence in place of the figures and the cards.
  */
 export async function HistoryPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { competitie } = await searchParams
@@ -60,7 +64,11 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
 
   const tallies = seasonTalliesOf(matches, competition)
   const competitions = matches.map((match) => match.competition)
-  const [places, coachResults] = await Promise.all([readFinalPlaces(), readCoachResults(competition)])
+  const [places, coachResults, milestones] = await Promise.all([
+    readFinalPlaces(),
+    readCoachResults(competition),
+    readMilestones(matches),
+  ])
 
   return (
     <ThemePage
@@ -93,10 +101,11 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
         cards: (
           <>
             {coachResults}
+            {milestones}
             <RecordsLinkCard competition={competition} />
           </>
         ),
-        label: coachResults === undefined ? 'De records' : 'De hoofdtrainers en de records',
+        label: sideLabelOf([coachResults, milestones]),
       }}
       theme="Historie"
     />
@@ -142,4 +151,51 @@ async function readFinalPlaces() {
 
     return []
   }
+}
+
+/**
+ * The card "Mijlpalen", or undefined when no milestone is reached or the standings could not be
+ * read (the error is logged): the rest of the page doesn't need it. It doesn't follow the
+ * choice of the page: only the Eredivisie counts.
+ */
+async function readMilestones(matches: readonly AllMatch[]) {
+  try {
+    const { firstDivision, totals } = await getLeagueTotals()
+    const { next, rows } = milestonesOf(totals, matches)
+    const since = totals.map(({ season }) => season).toSorted()[0]
+
+    if (since === undefined || rows.length === 0) {
+      return undefined
+    }
+
+    return (
+      <MilestonesCard
+        firstDivision={firstDivision}
+        matches={matches}
+        matchPages={await getMatchPages(rows.flatMap(({ match }) => match ?? []))}
+        next={next}
+        now={new Date()}
+        rows={rows}
+        since={since}
+      />
+    )
+  } catch (error) {
+    console.error(`Could not read the milestones for ${historyPath}: ${reasonOf(error)}`)
+
+    return undefined
+  }
+}
+
+/**
+ * The name of the second column, from the cards it has besides Records: "De records",
+ * "De hoofdtrainers en de records", "De hoofdtrainers, de mijlpalen en de records".
+ */
+function sideLabelOf([coachResults, milestones]: readonly unknown[]) {
+  const words = listOf([
+    ...(coachResults === undefined ? [] : ['de hoofdtrainers']),
+    ...(milestones === undefined ? [] : ['de mijlpalen']),
+    'de records',
+  ])
+
+  return `${words.charAt(0).toUpperCase()}${words.slice(1)}`
 }
