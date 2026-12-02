@@ -164,7 +164,7 @@ export type Hattrick = {
 }
 
 /** The first `places` places of a count per player, with all who share the last of them. */
-function countPlaces(counts: Map<string, { goal: ScorerGoal; times: number }>, places: number): CountPlace[] {
+export function countPlaces(counts: Map<string, { goal: ScorerGoal; times: number }>, places: number): CountPlace[] {
   const sorted = [...counts.entries()]
     .map(([id, { goal, times }]) => ({ id, scorer: scorerLine(goal), sort: scorerSortName(goal), times }))
     .sort(

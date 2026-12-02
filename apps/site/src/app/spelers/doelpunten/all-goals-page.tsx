@@ -11,6 +11,7 @@ import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { goalsByCountryOf, goalsByLineOf } from '#src/goal-groups'
 import { GoalsPerCountryCard, GoalsPerLineCard } from '#src/GoalGroupsCards'
+import { matchWinnersOf } from '#src/match-winners'
 import {
   choiceFor,
   getAllTimeMatches,
@@ -20,6 +21,7 @@ import {
   getPersonSeasons,
   getPersonTraits,
 } from '#src/matches'
+import { MatchWinnersCard } from '#src/MatchWinnersCard'
 import { pageMetadata } from '#src/metadata'
 import { getSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
@@ -75,9 +77,10 @@ export async function allPlayerGoalsMetadata(): Promise<Metadata> {
  * Doelpunten of the players over all seasons since 1990/91, `/spelers/doelpunten/alle`: the
  * theme page of a season (see PlayerGoalsPage) with every card counting every match. The card
  * Doelpuntenmakers is the list of all seasons, with the years each player was with the club;
- * Records stands under it. The side column has Hattricks, Strafschoppen, Doelpunten per linie
- * and, only here, Doelpunten per land. A card without a goal to show is left out. A value of
- * `?competitie=` that is not known, or given twice, is the page "niet gevonden".
+ * Matchwinnaars and Records stand under it. The side column has Hattricks, Strafschoppen,
+ * Doelpunten per linie and, only here, Doelpunten per land. A card without a goal to show is
+ * left out. A value of `?competitie=` that is not known, or given twice, is the page "niet
+ * gevonden".
  */
 export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { competitie } = await searchParams
@@ -114,7 +117,8 @@ export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promi
   const records = playerRecordsOf(matches, competition, await readBirthDates(allPlayerGoalsPath))
   const hattricks = hattricksOf(matches, competition)
   const penalties = penaltiesOf(matches, competition)
-  const reportHrefs = await readReportHrefs(allPlayerGoalsPath, records, hattricks.list)
+  const winners = matchWinnersOf(matches, competition)
+  const reportHrefs = await readReportHrefs(allPlayerGoalsPath, records, [...hattricks.list, ...winners.list])
   const coverage = { known: goals.known, played: goals.played }
   const goalsPerLine = goalsByLineOf(matches, competition, traits)
   const goalsPerCountry = goalsByCountryOf(matches, competition, traits)
@@ -171,6 +175,13 @@ export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promi
             ) : (
               <Text>We hebben nog geen doelpuntenmakers. Kijk straks nog eens.</Text>
             )}
+            <MatchWinnersCard
+              competition={competition}
+              matches={matches}
+              reportHrefs={reportHrefs}
+              winners={winners}
+              withSeason
+            />
             {Object.keys(records).length > 0 && (
               <PlayerRecordsCard
                 coverage={coverage}
@@ -183,7 +194,7 @@ export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promi
             )}
           </>
         ),
-        label: 'De doelpuntenmakers en de records van alle seizoenen',
+        label: 'De doelpuntenmakers, de matchwinnaars en de records van alle seizoenen',
       }}
       side={
         side.length === 0

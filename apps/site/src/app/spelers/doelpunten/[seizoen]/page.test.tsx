@@ -112,6 +112,7 @@ describe('the page /spelers/doelpunten/2025-26', () => {
     expect(getMatchData).toHaveBeenCalledExactlyOnceWith('2025/26')
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'doelpuntenmakers',
+      'matchwinnaars',
       'records',
       'hattricks',
       'strafschoppen',

@@ -102,6 +102,7 @@ describe('the page /spelers/doelpunten', () => {
     expect(html.match(/<h1[^>]*>.*?<\/h1>/g)).toEqual(['<h1 class="hf-heading-1">Doelpunten</h1>'])
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'doelpuntenmakers',
+      'matchwinnaars',
       'records',
       'hattricks',
       'strafschoppen',
@@ -111,6 +112,69 @@ describe('the page /spelers/doelpunten', () => {
     expect(html).not.toContain('hf-heading-alias')
     expect(html).not.toContain('doelpunten-per-land')
     expect(getMatchData).toHaveBeenCalledExactlyOnceWith('2026/27')
+  })
+
+  describe('the card Matchwinnaars', () => {
+    const cardOf = (html: string) =>
+      /<section[^>]*aria-labelledby="matchwinnaars">.*?<\/section>/s.exec(html)?.[0] ?? ''
+    const textOf = (html: string) =>
+      cardOf(html)
+        .replaceAll(/<[^>]*>/g, ' ')
+        .replaceAll(/\s+/g, ' ')
+        .trim()
+
+    it('stands between Doelpuntenmakers and Records, as a white card with the players, how many wins it rests on and a closed block with the matches', async () => {
+      vi.mocked(getMatchData).mockResolvedValue({
+        ...matchData,
+        // 2–0, decided by the first goal; and a win with a goal that has no minute.
+        matches: [
+          ...withGoals([goal('Speler A', { minute: 20 }), goal('Speler B', { minute: 70 })]),
+          ...withGoals([goal('Speler C', { minute: null })]),
+        ],
+      })
+
+      const html = await render()
+      const card = cardOf(html)
+
+      expect(html.indexOf('id="doelpuntenmakers"')).toBeLessThan(html.indexOf('id="matchwinnaars"'))
+      expect(html.indexOf('id="matchwinnaars"')).toBeLessThan(html.indexOf('id="records"'))
+      expect(card).toMatch(/^<section class="hf-card hf-card-shareable"/)
+      expect(card).toMatch(/<h2[^>]*id="matchwinnaars"/)
+      expect(card).toContain('zeges beslist')
+      expect(
+        [...card.matchAll(/<th scope="row">(.*?)<\/th>/g)].map(([, name]) => name!.replaceAll(/<[^>]*>/g, '')),
+      ).toEqual(['Speler A'])
+      expect(textOf(html)).toContain('Gebaseerd op 1 van 2 zeges.')
+      expect(card).toMatch(/<details(?![^>]*\bopen\b)[^>]*><summary>Toon de wedstrijden<\/summary>/)
+      expect(textOf(html)).toContain('20e minuut · Thuis tegen')
+    })
+
+    it('says in how many wins an own goal of the opponent decided, and that we know no player for the rest', async () => {
+      vi.mocked(getMatchData).mockResolvedValue({
+        ...matchData,
+        matches: withGoals([goal('Hij', { minute: 5, ownGoal: true }), goal('Speler A', { minute: 50 })]),
+      })
+
+      const text = textOf(await render())
+
+      expect(text).toContain('Van dit seizoen kennen we nog geen beslissend doelpunt.')
+      expect(text).toContain('Bij 1 zege was een eigen doelpunt van de tegenstander beslissend.')
+      expect(text).not.toContain('Toon de wedstrijden')
+    })
+
+    it('counts the wins of the choice of competition only', async () => {
+      vi.mocked(getMatchData).mockResolvedValue({
+        ...matchData,
+        matches: [
+          ...withGoals([goal('Speler A')]),
+          ...withGoals([goal('Speler B')]).map((item) => ({ ...item, competition: 'KNVB Beker' as const })),
+        ],
+      })
+
+      expect(textOf(await render())).toMatch(/Speler A.*Speler B|Speler B.*Speler A/)
+      expect(textOf(await render({ competitie: 'eredivisie' }))).toMatch(/Speler A/)
+      expect(textOf(await render({ competitie: 'eredivisie' }))).not.toMatch(/Speler B/)
+    })
   })
 
   it('has the choices beside the heading, with the season chosen and Alle seizoenen first', async () => {
@@ -201,6 +265,8 @@ describe('the page /spelers/doelpunten', () => {
     expect(html).not.toContain('id="records"')
     expect(html).not.toContain('id="hattricks"')
     expect(html).not.toContain('id="strafschoppen"')
+    // A season without a win has no card Matchwinnaars.
+    expect(html).not.toContain('id="matchwinnaars"')
   })
 
   it('has the heading, the choices, the sentence and the ways on before the first match of the season', async () => {

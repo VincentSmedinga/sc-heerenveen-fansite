@@ -157,6 +157,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
 
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'doelpuntenmakers',
+      'matchwinnaars',
       'records',
       'hattricks',
       'strafschoppen',
@@ -200,6 +201,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
 
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'doelpuntenmakers',
+      'matchwinnaars',
       'records',
       'hattricks',
       'strafschoppen',
