@@ -9968,12 +9968,13 @@
 - **Alternatieven:** de ankers `volgende-wedstrijd`, `daarna` en `daarna-2` (een link wijst na een aftrap naar een andere wedstrijd).
 
 - **Datum:** 3 december 2026
-- **Besluit:** wat op de pagina vaker staat, noemt voor een schermlezer zijn wedstrijd, met tekst die je niet ziet (`hf-visually-hidden`).
+- **Besluit:** de koppen en de knoppen die vaker op de pagina staan, noemen voor een schermlezer hun wedstrijd, met tekst die je niet ziet (`hf-visually-hidden`).
   De kop "Volgende wedstrijd" wordt "Volgende wedstrijd: Proefstad SV", ook op de gesloten kaart, en de knoppen "Voorspellen", "Voorspelling opslaan" en "Wijziging opslaan" krijgen ", <tegenstander>" erachter.
   De kop "Daarna: <tegenstander>" noemt de wedstrijd al zichtbaar.
   Na een opgeslagen voorspelling gaat de focus naar de bevestiging van die kaart; na een fout, zoals tot nu, naar de lijst met fouten van dat formulier.
 - **Waarom:** met een gesloten kaart erboven staan er twee koppen "Volgende wedstrijd", en drie knoppen met dezelfde naam zeggen een schermlezer niet bij welke wedstrijd ze horen.
   Wat je ziet, blijft zoals het ontwerp het heeft.
+  De legenda en de velden in een kaart hoeven dat niet: de kaart is een regio die naar zijn wedstrijd heet.
 - **Alternatieven:** de tegenstander zichtbaar in elke kop (wijkt af van het ontwerp); `aria-label` op de knoppen (een vertaaltool en de zichtbare tekst lopen dan uit elkaar).
 
 - **Datum:** 3 december 2026
