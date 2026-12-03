@@ -16,8 +16,8 @@ import { matches, predictions, supporterReminders, supporters } from './schema.t
 
 // The reminder by e-mail for the game Prognose (issue 1461), a step of the run that cron starts
 // every quarter of an hour. On the day before a match, from the reminder hour on, it mails the
-// supporters who turned the reminder on and did not predict yet. It asks the same question as
-// the page which match can be predicted, and sends only while that form is open.
+// supporters who turned the reminder on and did not predict yet. It reminds only of the first
+// match to come (`next` of `predictionMatches`), and sends only while its form is open.
 
 const timeZone = 'Europe/Amsterdam'
 const day = 24 * 60 * 60 * 1000
@@ -109,7 +109,7 @@ export function reminderMail(match: PredictionMatch, to: string, origin: string,
 
 /**
  * Sends the reminders that are due, and removes the records of old matches. It sends nothing
- * while the game is off, and for a match only when it is the match of the form, the form is
+ * while the game is off, and for a match only when it is the first match to come, its form is
  * open, its kick-off is tomorrow in Dutch time and the Dutch hour is the reminder hour or
  * later.
  * A supporter gets it only with the reminder on, not blocked and without a prediction for the

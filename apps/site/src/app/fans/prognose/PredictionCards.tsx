@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { Card, CardLink, Heading, PredictionCrowd, ScoreGrid, Tag, Text } from '@fansite/design-system'
 
+import { ForScreenReaders } from '#src/fans/ForScreenReaders'
 import { NoMatchCard as GameNoMatchCard, MatchLine } from '#src/fans/GameCards'
 import {
   clubsOf,
@@ -45,7 +46,7 @@ export function ClosedCard({
   return (
     <Card aria-labelledby={id} game="prognose">
       <Heading id={id} level={2}>
-        Volgende wedstrijd
+        Volgende wedstrijd<ForScreenReaders>{`: ${match.opponent}`}</ForScreenReaders>
       </Heading>
       <Text>
         <Tag tone="closed">Gesloten</Tag>
@@ -75,25 +76,23 @@ export function NoMatchCard({ heading, id }: { heading: string; id: string }) {
 }
 
 /**
- * The card of the match that can be predicted: the heading with the Tag and the deadline, the
- * match, and then the form for a supporter who is logged in, or the way in for a visitor. With
- * no known kick-off the form stays closed and a line says why. `heading` is "Volgende
- * wedstrijd" for the first card, and "Daarna" for the one under a match that has begun, whose
- * form is behind a Disclosure.
+ * The card of a match to come: the heading with the Tag and the deadline, the match, and then
+ * the form for a supporter who is logged in, or the way in for a visitor. With no known
+ * kick-off the form stays closed and a line says why. The `first` card is "Volgende wedstrijd"
+ * with the form in the card; the ones after it are "Daarna: <tegenstander>", with the form
+ * behind the button Voorspellen.
  */
 export function OpenCard({
-  heading,
+  first,
   id,
-  inDisclosure = false,
   loggedIn,
   match,
   now,
   remindByEmail = false,
   saved,
 }: {
-  heading: string
+  first: boolean
   id: string
-  inDisclosure?: boolean
   loggedIn: boolean
   match: PredictionMatch
   now: Date
@@ -103,6 +102,12 @@ export function OpenCard({
 }) {
   const open = isOpen(match, now)
   const clubs = clubsOf(match)
+  const inDisclosure = !first
+  const behind = (
+    <>
+      Voorspellen<ForScreenReaders>{`, ${match.opponent}`}</ForScreenReaders>
+    </>
+  )
 
   let body: ReactNode
 
@@ -111,7 +116,8 @@ export function OpenCard({
   } else if (!loggedIn) {
     body = (
       <PageLogIn
-        {...(inDisclosure ? { before: <Text>{scoringLine}</Text>, behind: 'Voorspellen' } : {})}
+        {...(inDisclosure ? { before: <Text>{scoringLine}</Text>, behind } : {})}
+        idPrefix={`${id}-`}
         message="Log in om te voorspellen."
         returnTo={predictionPath}
       />
@@ -123,6 +129,7 @@ export function OpenCard({
         behindButton={inDisclosure}
         homeName={clubs.home}
         matchId={match.id}
+        opponent={match.opponent}
         remindByEmail={remindByEmail}
         saved={saved}
       />
@@ -132,7 +139,13 @@ export function OpenCard({
   return (
     <Card aria-labelledby={id} game="prognose">
       <Heading id={id} level={2}>
-        {heading}
+        {first ? (
+          <>
+            Volgende wedstrijd<ForScreenReaders>{`: ${match.opponent}`}</ForScreenReaders>
+          </>
+        ) : (
+          `Daarna: ${match.opponent}`
+        )}
       </Heading>
       <Text>
         {open && match.kickoffAt !== null ? (

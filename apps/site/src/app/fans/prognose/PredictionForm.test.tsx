@@ -22,6 +22,7 @@ const render = (remindByEmail: boolean) =>
       awayName="FC Twente"
       homeName="sc Heerenveen"
       matchId={7}
+      opponent="FC Twente"
       remindByEmail={remindByEmail}
       saved={undefined}
     />,

@@ -82,11 +82,15 @@ describe('the page with the rules', () => {
     expect(html).toContain('id="account"')
   })
 
-  it('shows the rules of the Prognose: 90 minutes, no prizes, the editors decide, the tie rule', () => {
+  it('shows the rules of the Prognose: three matches, 90 minutes, no prizes, the editors decide, the tie rule', () => {
     stub({ FANS_PROGNOSE: 'on' })
     const html = render()
 
     expect(html).toContain('90 minuten plus blessuretijd')
+    expect(html).toContain(
+      'Je voorspelt de eerste drie wedstrijden van sc Heerenveen 1 die nog niet begonnen zijn: competitie, beker, play-offs en Europa.',
+    )
+    expect(html).toContain('Begint een wedstrijd of wordt hij afgelast, dan komt de volgende erbij.')
     expect(html).toContain('Er zijn geen prijzen. Bij een onenigheid beslist de redactie.')
     expect(html).toContain(tieRule)
     expect(tieRule).toBe(

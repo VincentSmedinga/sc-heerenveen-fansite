@@ -51,6 +51,7 @@ describe('FansPage', () => {
 
     expect(html).not.toContain('Fantest')
     expect(html.match(/komt eraan/g)).toHaveLength(3)
+    expect(html).toContain('Voorspel de rust- en eindstand van de komende wedstrijden.')
   })
 
   it('has the buttons Account maken and Inloggen, to their pages, and the links to the rules and to what we keep', async () => {

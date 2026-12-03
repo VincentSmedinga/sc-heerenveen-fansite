@@ -27,7 +27,7 @@ export const generateMetadata = (): Metadata => {
 // What each game does, in one sentence, for the card "Wat komt er", which stands only while no
 // game is on. Fantest is not in that list.
 const coming = [
-  { part: 'prognose', sentence: 'Voorspel de rust- en eindstand van de volgende wedstrijd.' },
+  { part: 'prognose', sentence: 'Voorspel de rust- en eindstand van de komende wedstrijden.' },
   { part: 'uitblinker', sentence: 'Geef de spelers en de trainer na elke wedstrijd een cijfer.' },
   { part: 'vier', sentence: 'Kies vier spelers die punten scoren.' },
 ] as const

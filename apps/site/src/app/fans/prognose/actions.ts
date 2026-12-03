@@ -7,9 +7,9 @@ import { getDatabase } from '#src/database'
 import {
   clubsOf,
   matchField,
+  openFormMatch,
   parsePrediction,
   predictionFields,
-  predictionMatches,
   predictionPath,
   type PredictionState,
   savePrediction,
@@ -20,9 +20,9 @@ import { requireSupporter } from '#src/fans/require-supporter'
  * Stores the prediction of the supporter who is logged in for a match, whose number is the
  * value of the button that sent the form (`matchField`). It answers "not found" while the
  * game is off, sends a visitor without a session to log in and a blocked account to its page
- * (`requireSupporter`), and writes only for the match that can be predicted now, and only
- * before its kick-off. It returns what the form shows: the errors per field, the values that
- * were typed, and whether it stored them.
+ * (`requireSupporter`), and writes only for a match whose form is open now, one of the matches
+ * to come (`openFormMatch`), and only before its kick-off. It returns what the form shows: the
+ * errors per field, the values that were typed, and whether it stored them.
  */
 export async function savePredictionAction(_previous: PredictionState, formData: FormData): Promise<PredictionState> {
   requireFansPart('prognose', notFound)
@@ -30,14 +30,14 @@ export async function savePredictionAction(_previous: PredictionState, formData:
   const { supporterId } = await requireSupporter({ from: predictionPath })
   const { db } = getDatabase()
   const matchId = Number(formData.get(matchField))
-  const { next } = await predictionMatches(db)
+  const match = await openFormMatch(db, matchId)
   const entries = Object.fromEntries(predictionFields.map((field) => [field, formData.get(field)]))
 
-  if (next === undefined || next.id !== matchId) {
+  if (match === undefined) {
     return { errors: {}, failure: 'closed', values: {} }
   }
 
-  const parsed = parsePrediction(entries, clubsOf(next))
+  const parsed = parsePrediction(entries, clubsOf(match))
 
   if (parsed.errors !== undefined) {
     return { errors: parsed.errors, values: parsed.values }

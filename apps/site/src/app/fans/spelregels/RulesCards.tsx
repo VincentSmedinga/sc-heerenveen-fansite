@@ -127,12 +127,13 @@ export function PredictionRulesCard() {
       <Heading anchor id="prognose" level={2}>
         Prognose
       </Heading>
-      <Text>Voorspel de ruststand en de eindstand van de volgende wedstrijd.</Text>
+      <Text>Voorspel de ruststand en de eindstand van de komende wedstrijden.</Text>
       <List role="list">
         <List.Item>
-          Je voorspelt de eerstvolgende wedstrijd van sc Heerenveen 1: competitie, beker, play-offs en Europa. Een
-          oefenwedstrijd telt niet.
+          Je voorspelt de eerste drie wedstrijden van sc Heerenveen 1 die nog niet begonnen zijn: competitie, beker,
+          play-offs en Europa. Een oefenwedstrijd telt niet.
         </List.Item>
+        <List.Item>Begint een wedstrijd of wordt hij afgelast, dan komt de volgende erbij.</List.Item>
         <List.Item>Je kunt je voorspelling wijzigen tot de aftrap. Daarna staat hij vast.</List.Item>
         <List.Item>
           De eindstand is de stand na 90 minuten plus blessuretijd, ook bij een wedstrijd met verlenging.

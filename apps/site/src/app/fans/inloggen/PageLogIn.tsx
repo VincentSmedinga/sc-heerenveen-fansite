@@ -19,18 +19,21 @@ export function PageLogIn({
   before,
   behind,
   card,
+  idPrefix,
   message,
   returnTo,
 }: {
   /** What stands above it, inside the fold of `behind`. */
   before?: ReactNode
   /** Puts it behind a fold with this summary, which opens when the form came back. */
-  behind?: string
+  behind?: ReactNode
   /**
    * The level of the heading of the white card, one under the heading above it. Leave it out
    * inside the card of a game, whose heading is of level 2.
    */
   card?: 2 | 3
+  /** Goes before the ids of the form, for a page with more than one: `wedstrijd-12-`. */
+  idPrefix?: string
   /** What logging in is for on this page: one sentence, which stands out. */
   message: string
   returnTo: string
@@ -44,6 +47,7 @@ export function PageLogIn({
       </Text>
       <LogInFields
         beside={<Link href={signUpPaths.form}>Maak een account</Link>}
+        {...(idPrefix === undefined ? {} : { idPrefix })}
         logIn={logIn}
         returnTo={returnTo}
         summaryLevel={card === 3 ? 4 : 3}

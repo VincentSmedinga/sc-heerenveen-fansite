@@ -137,7 +137,7 @@ describe('the match of the form', () => {
   })
 
   it('has no match when there is none to come', async () => {
-    expect(await predictionMatches(database.db, now)).toEqual({})
+    expect(await predictionMatches(database.db, now)).toEqual({ upcoming: [] })
   })
 
   it('keeps a match without a known time as the next one, with the form closed', async () => {
@@ -168,6 +168,95 @@ describe('the match of the form', () => {
 
     expect(found.next).toBeUndefined()
     expect(found.started?.id).toBe(id)
+  })
+})
+
+describe('the matches to come', () => {
+  const ids = async (at: Date = now) => (await predictionMatches(database.db, at)).upcoming.map((match) => match.id)
+
+  it('are the first three that have not begun, in the order of the kick-off, and the first is next', async () => {
+    const third = await addMatch(at(150))
+    const first = await addMatch(at(30))
+    const fourth = await addMatch(at(200))
+    const second = await addMatch(at(80))
+    const found = await predictionMatches(database.db, now)
+
+    expect(found.upcoming.map((match) => match.id)).toEqual([first, second, third])
+    expect(found.next?.id).toBe(first)
+    expect(fourth).not.toBe(third)
+  })
+
+  it('are fewer than three when fewer are known', async () => {
+    const first = await addMatch(at(30))
+    const second = await addMatch(at(80))
+
+    expect(await ids()).toEqual([first, second])
+  })
+
+  it('let the fourth move in when one of the three is cancelled', async () => {
+    const first = await addMatch(at(30))
+    const second = await addMatch(at(80))
+    const third = await addMatch(at(150))
+    const fourth = await addMatch(at(200))
+
+    await database.db.update(matches).set({ status: 'cancelled' }).where(eq(matches.id, second))
+
+    expect(await ids()).toEqual([first, third, fourth])
+  })
+
+  it('leave out a match postponed without a date, which comes back with its predictions', async () => {
+    const first = await addMatch(atLive(30))
+    const second = await addMatch(atLive(80))
+    const third = await addMatch(atLive(150))
+    const fourth = await addMatch(atLive(200))
+
+    expect(await savePrediction(database.db, { goals, matchId: second, supporterId }, live)).toMatchObject({
+      answer: 'saved',
+    })
+    await database.db
+      .update(matches)
+      .set({ dateText: 'uitgesteld', kickoffAt: null, status: 'postponed' })
+      .where(eq(matches.id, second))
+
+    expect(await ids(live)).toEqual([first, third, fourth])
+    expect(await savePrediction(database.db, { goals, matchId: second, supporterId }, live)).toEqual({
+      answer: 'closed',
+    })
+
+    // A new date makes it the same match again, with what was predicted.
+    await database.db
+      .update(matches)
+      .set({ dateText: null, kickoffAt: atLive(100), status: 'scheduled' })
+      .where(eq(matches.id, second))
+
+    expect(await ids(live)).toEqual([first, second, third])
+    expect(await findPrediction(database.db, supporterId, second)).toEqual({
+      fullTimeAway: '1',
+      fullTimeHome: '2',
+      halftimeAway: '0',
+      halftimeHome: '1',
+    })
+  })
+
+  it('count a match without a known time, with its form closed', async () => {
+    const first = await addMatch(at(30))
+    const unknown = await addMatch(null, { matchDate: '2026-11-22' })
+    const third = await addMatch(at(150))
+    const found = await predictionMatches(database.db, now)
+
+    expect(found.upcoming.map((match) => match.id)).toEqual([first, unknown, third])
+    expect(found.upcoming.map((match) => isOpen(match, now))).toEqual([true, false, true])
+  })
+
+  it('leave out the match that began, which is in started', async () => {
+    const begun = await addMatch(at(-1))
+    const first = await addMatch(at(30))
+    const second = await addMatch(at(80))
+    const third = await addMatch(at(150))
+    const found = await predictionMatches(database.db, now)
+
+    expect(found.started?.id).toBe(begun)
+    expect(found.upcoming.map((match) => match.id)).toEqual([first, second, third])
   })
 })
 
@@ -269,13 +358,40 @@ describe('storing a prediction', () => {
     expect(await database.db.select().from(predictions)).toEqual([])
   })
 
-  it('refuses a match that is not the one to predict', async () => {
+  it('stores the second and the third match to come, each with its own deadline', async () => {
     await addMatch(atLive(30))
 
-    const later = await addMatch(atLive(200))
+    const second = await addMatch(atLive(80))
+    const third = await addMatch(atLive(150))
+
+    expect(await savePrediction(database.db, { goals, matchId: second, supporterId }, live)).toEqual({
+      answer: 'saved',
+      changed: false,
+    })
+    expect(await savePrediction(database.db, { goals, matchId: third, supporterId }, live)).toEqual({
+      answer: 'saved',
+      changed: false,
+    })
+    // After the kick-off of the second, the third is still open.
+    expect(await savePrediction(database.db, { goals, matchId: second, supporterId }, atLive(81))).toEqual({
+      answer: 'closed',
+    })
+    expect(await savePrediction(database.db, { goals, matchId: third, supporterId }, atLive(81))).toEqual({
+      answer: 'saved',
+      changed: true,
+    })
+    expect(await database.db.select().from(predictions)).toHaveLength(2)
+  })
+
+  it('refuses a match that is not one of the three to predict', async () => {
+    await addMatch(atLive(30))
+    await addMatch(atLive(80))
+    await addMatch(atLive(150))
+
+    const fourth = await addMatch(atLive(200))
     const begun = await addMatch(atLive(-1), { round: 'Speelronde 0' })
 
-    expect(await savePrediction(database.db, { goals, matchId: later, supporterId }, live)).toEqual({
+    expect(await savePrediction(database.db, { goals, matchId: fourth, supporterId }, live)).toEqual({
       answer: 'closed',
     })
     expect(await savePrediction(database.db, { goals, matchId: begun, supporterId }, live)).toEqual({
@@ -295,6 +411,23 @@ describe('storing a prediction', () => {
     const early = new Date(Date.now() - 2 * 60 * 1000)
 
     expect(await savePrediction(database.db, { goals, matchId, supporterId }, early)).toEqual({ answer: 'closed' })
+    expect(await database.db.select().from(predictions)).toEqual([])
+  })
+
+  it('checks the deadline of the third match with the clock of the database too', async () => {
+    // The server thinks it is three hours earlier: all three matches are open by its clock, but
+    // by the clock of the database the third began a minute ago.
+    const early = atLive(-3)
+
+    await addMatch(atLive(-2.5))
+    await addMatch(atLive(-2))
+
+    const third = await addMatch(new Date(Date.now() - 60 * 1000))
+
+    expect((await predictionMatches(database.db, early)).upcoming.map((match) => match.id)).toContain(third)
+    expect(await savePrediction(database.db, { goals, matchId: third, supporterId }, early)).toEqual({
+      answer: 'closed',
+    })
     expect(await database.db.select().from(predictions)).toEqual([])
   })
 

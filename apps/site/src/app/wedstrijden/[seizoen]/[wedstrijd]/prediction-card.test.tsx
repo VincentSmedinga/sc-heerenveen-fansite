@@ -110,7 +110,10 @@ beforeEach(() => {
   vi.mocked(getPublicReport).mockResolvedValue(undefined)
   vi.mocked(getPreviewMatch).mockResolvedValue(preview())
   // The form is open for match 1, the next match, with the kick-off of the preview.
-  vi.mocked(predictionMatches).mockResolvedValue({ next: { id: 1, kickoffAt } } as never)
+  vi.mocked(predictionMatches).mockResolvedValue({
+    next: { id: 1, kickoffAt },
+    upcoming: [{ id: 1, kickoffAt }],
+  } as never)
   vi.mocked(matchCrowd).mockReset()
   vi.mocked(oldMatchCrowd).mockReset()
 })
@@ -131,9 +134,31 @@ describe('the card Prognose on the Voorbeschouwing', () => {
     expect(headings(html)).toContain('Prognose')
     expect(text).toContain('Van de fans')
     expect(text).toContain('48 fans voorspelden deze wedstrijd. Wat ze voorspelden, zie je bij de aftrap.')
-    expect(html).toMatch(/<a[^>]*href="\/fans\/prognose"[^>]*>Voorspel ook<\/a>/)
+    expect(html).toMatch(/<a[^>]*href="\/fans\/prognose#wedstrijd-1"[^>]*>Voorspel ook<\/a>/)
     expect(matchCrowd).toHaveBeenCalledWith(1, false)
     expect(html).not.toContain('hf-outcome-bar')
+  })
+
+  it('links the second and the third match to come to their own card on the page of the game', async () => {
+    const later = new Date('2026-11-25T19:00:00Z')
+
+    vi.mocked(predictionMatches).mockResolvedValue({
+      next: { id: 1, kickoffAt },
+      upcoming: [
+        { id: 1, kickoffAt },
+        { id: 2, kickoffAt: later },
+        { id: 3, kickoffAt: later },
+      ],
+    } as never)
+    vi.mocked(matchCrowd).mockResolvedValue(undefined)
+
+    for (const id of [2, 3]) {
+      vi.mocked(getPreviewMatch).mockResolvedValue(preview({ id, kickoffAt: later }))
+
+      expect(await render()).toMatch(
+        new RegExp(`<a[^>]*href="/fans/prognose#wedstrijd-${id}"[^>]*>Voorspel als eerste</a>`),
+      )
+    }
   })
 
   it('has no link when the form is for another match, a match further away', async () => {
@@ -167,7 +192,7 @@ describe('the card Prognose on the Voorbeschouwing', () => {
     expect(html).toMatch(/<h2[^>]*>.*?Prognose.*?<\/h2>/s)
     expect(text).toContain('Van de fans')
     expect(text).toContain('Nog niemand voorspelde deze wedstrijd.')
-    expect(html).toMatch(/<a[^>]*href="\/fans\/prognose"[^>]*>Voorspel als eerste<\/a>/)
+    expect(html).toMatch(/<a[^>]*href="\/fans\/prognose#wedstrijd-1"[^>]*>Voorspel als eerste<\/a>/)
     expect(text).not.toContain('Voorspel ook')
     expect(text).not.toContain('Wat ze voorspelden')
   })
@@ -287,7 +312,7 @@ describe('the card Prognose on the page of a match with a report', () => {
 
     expect(headings(html)).toContain('Prognose')
     expect(plain(html)).toContain('Nog niemand voorspelde deze wedstrijd.')
-    expect(html).toMatch(/<a[^>]*href="\/fans\/prognose"[^>]*>Voorspel als eerste<\/a>/)
+    expect(html).toMatch(/<a[^>]*href="\/fans\/prognose#wedstrijd-1"[^>]*>Voorspel als eerste<\/a>/)
   })
 
   it('has no card when the game is off', async () => {

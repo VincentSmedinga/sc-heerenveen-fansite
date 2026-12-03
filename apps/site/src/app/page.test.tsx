@@ -1377,7 +1377,7 @@ describe('the cards of the open games on the homepage', () => {
     vi.mocked(getHeadlines).mockResolvedValue(headlines)
     vi.mocked(getMatchData).mockResolvedValue(matchData)
     vi.mocked(predictionMatches).mockReset()
-    vi.mocked(predictionMatches).mockResolvedValue({ next: match })
+    vi.mocked(predictionMatches).mockResolvedValue({ next: match, upcoming: [match] })
     vi.mocked(fjouwerMatch).mockReset()
     vi.mocked(fjouwerMatch).mockResolvedValue(match)
     vi.mocked(findRatingWindow).mockReset()

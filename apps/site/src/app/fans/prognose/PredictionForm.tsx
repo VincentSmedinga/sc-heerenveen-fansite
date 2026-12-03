@@ -6,6 +6,7 @@ import { Button, Disclosure, ErrorSummary, Form, Link, Notice, ScoreGrid, Text }
 import { useActionState, useEffect } from 'react'
 
 import { accountPath } from '#src/fans/account-form'
+import { ForScreenReaders } from '#src/fans/ForScreenReaders'
 import {
   closedMessage,
   fieldId,
@@ -23,12 +24,14 @@ import { savePredictionAction } from './actions'
 // component only to show what the server says: the form is a plain POST that works without
 // JavaScript, and with JavaScript the page doesn't reload. The notice is in the page from the
 // start, empty, so a screen reader announces it when it fills. After an error the focus goes to
-// the summary, whose links bring it to the fields.
+// the summary, whose links bring it to the fields; after a save it goes to the notice. A page
+// has a form for each match to come, so the buttons name the opponent for a screen reader.
 export function PredictionForm({
   awayName,
   behindButton = false,
   homeName,
   matchId,
+  opponent,
   remindByEmail,
   saved,
 }: {
@@ -40,6 +43,8 @@ export function PredictionForm({
   behindButton?: boolean
   homeName: string
   matchId: number
+  /** The club we play, which the buttons name for a screen reader. */
+  opponent: string
   /** Whether the supporter has the reminder by e-mail on. */
   remindByEmail: boolean
   /** What the supporter predicted before, or nothing. */
@@ -68,7 +73,7 @@ export function PredictionForm({
   useEffect(() => {
     if (summary.length > 0) {
       document.getElementById(summaryId)?.focus()
-    } else if (state.failure !== undefined) {
+    } else if (state.failure !== undefined || state.saved !== undefined) {
       document.getElementById(noticeId)?.focus()
     }
     // Only a new answer of the server moves the focus.
@@ -100,13 +105,21 @@ export function PredictionForm({
         <RulesLink />
         <Button name={matchField} type="submit" value={matchId}>
           {hasPrediction ? 'Wijziging opslaan' : 'Voorspelling opslaan'}
+          <ForScreenReaders>{`, ${opponent}`}</ForScreenReaders>
         </Button>
       </Form>
     </>
   )
 
   return behindButton ? (
-    <Disclosure open={answered || undefined} summary="Voorspellen">
+    <Disclosure
+      open={answered || undefined}
+      summary={
+        <>
+          Voorspellen<ForScreenReaders>{`, ${opponent}`}</ForScreenReaders>
+        </>
+      }
+    >
       {form}
     </Disclosure>
   ) : (

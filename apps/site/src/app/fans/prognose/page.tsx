@@ -7,7 +7,7 @@ import { notFound, redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
 import { logInPaths } from '#src/fans/log-in'
-import { findPrediction, predictionMatches } from '#src/fans/prediction'
+import { findPrediction, matchAnchor, predictionMatches } from '#src/fans/prediction'
 import { matchRanking, placeFigure, seasonRanking } from '#src/fans/prediction-ranking'
 import { crowdFigures, scoredPredictions } from '#src/fans/prediction-results'
 import { currentSupporter } from '#src/fans/require-supporter'
@@ -33,11 +33,12 @@ export const generateMetadata = (): Metadata => {
 }
 
 /**
- * The page of the game Prognose: the match that can be predicted now, with the form for a
- * supporter who is logged in and the way in for a visitor who is not. From the kick-off the
- * card shows the match as closed, and under it the next match is already open. The page is the
- * same for a visitor, so it names no personal data; the personal part (the prediction) is read
- * only with a session. A blocked account goes to the page that says so.
+ * The page of the game Prognose: the matches to come that can be predicted now, each with its
+ * own card and its own form for a supporter who is logged in, and the way in for a visitor who
+ * is not. From the kick-off the card shows the match as closed above them, and the next match
+ * moves in. The page is the same for a visitor, so it names no personal data; the personal part
+ * (the predictions) is read only with a session. A blocked account goes to the page that says
+ * so.
  */
 export default async function PredictionPage({
   searchParams,
@@ -55,7 +56,7 @@ export default async function PredictionPage({
   const { alle } = await searchParams
   const now = new Date()
   const { db } = getDatabase()
-  const { next, started } = await predictionMatches(db, now)
+  const { started, upcoming } = await predictionMatches(db, now)
   const supporterId = supporter?.id
   const savedOf = async (match: undefined | { id: number }) =>
     supporterId === undefined || match === undefined ? undefined : findPrediction(db, supporterId, match.id)
@@ -80,48 +81,36 @@ export default async function PredictionPage({
     <Page.Main areas={areas}>
       <Page.Cell area="head">
         <Heading level={1}>Prognose</Heading>
-        <Text appearance="intro">Voorspel de rust- en eindstand van de volgende wedstrijd van sc Heerenveen.</Text>
+        <Text appearance="intro">Voorspel de rust- en eindstand van de komende wedstrijden van sc Heerenveen.</Text>
       </Page.Cell>
       <Page.Cell area="next">
-        {started === undefined ? (
-          next === undefined ? (
-            <NoMatchCard heading="Volgende wedstrijd" id="volgende-wedstrijd" />
-          ) : (
-            <OpenCard
-              heading="Volgende wedstrijd"
-              id="volgende-wedstrijd"
-              loggedIn={loggedIn}
-              match={next}
-              now={now}
-              remindByEmail={remindByEmail}
-              saved={await savedOf(next)}
-            />
-          )
+        {started === undefined ? null : (
+          <ClosedCard
+            crowd={await readPredictionCrowd(started, now)}
+            id={matchAnchor(started.id)}
+            loggedIn={loggedIn}
+            match={started}
+            now={now}
+            saved={await savedOf(started)}
+          />
+        )}
+        {upcoming.length === 0 ? (
+          <NoMatchCard heading="Volgende wedstrijd" id="geen-wedstrijd" />
         ) : (
-          <>
-            <ClosedCard
-              crowd={await readPredictionCrowd(started, now)}
-              id="volgende-wedstrijd"
-              loggedIn={loggedIn}
-              match={started}
-              now={now}
-              saved={await savedOf(started)}
-            />
-            {next === undefined ? (
-              <NoMatchCard heading="Daarna" id="daarna" />
-            ) : (
+          await Promise.all(
+            upcoming.map(async (match, index) => (
               <OpenCard
-                heading="Daarna"
-                id="daarna"
-                inDisclosure
+                first={index === 0}
+                id={matchAnchor(match.id)}
+                key={match.id}
                 loggedIn={loggedIn}
-                match={next}
+                match={match}
                 now={now}
                 remindByEmail={remindByEmail}
-                saved={await savedOf(next)}
+                saved={await savedOf(match)}
               />
-            )}
-          </>
+            )),
+          )
         )}
       </Page.Cell>
       <Page.Cell area="mine">
