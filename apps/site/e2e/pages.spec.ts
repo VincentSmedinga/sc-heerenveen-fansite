@@ -642,6 +642,9 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/redactie/bestaat-niet', status: 404 },
   { path: `/redactie/${testArticles.published.slug.toUpperCase()}`, status: 404 },
   { path: '/bestaat-niet', status: 404 },
+  // The page that the web server shows when the app doesn't answer (#1927). Here the site
+  // serves it from public, as any file.
+  { path: '/storing.html', status: 200 },
 ]
 
 /** Puts the numbers of the made-up articles in the path. */

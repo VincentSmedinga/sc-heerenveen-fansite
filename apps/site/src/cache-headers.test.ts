@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { cacheHeaders, iconCache, publicFileCaches, themeScriptCache } from './cache-headers'
+import { cacheHeaders, errorPageCache, iconCache, publicFileCaches, themeScriptCache } from './cache-headers'
 
 const maxAge = (value: string) => Number(/max-age=(\d+)/.exec(value)?.[1])
 
@@ -27,6 +27,7 @@ describe('the cache of the files in public/', () => {
   it('keeps a file without a hash for a day or an hour, and never for a year or as immutable', () => {
     expect(maxAge(iconCache)).toBe(86400)
     expect(maxAge(themeScriptCache)).toBe(3600)
+    expect(maxAge(errorPageCache)).toBe(3600)
 
     for (const { cacheControl } of publicFileCaches) {
       expect(cacheControl).toMatch(/^public, max-age=\d+$/)

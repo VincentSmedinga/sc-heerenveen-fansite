@@ -20,6 +20,13 @@ export const iconCache = 'public, max-age=86400'
  */
 export const themeScriptCache = 'public, max-age=3600'
 
+/**
+ * An hour, for the error page `storing.html`. This rule counts only when the app serves it;
+ * when the app doesn't answer, the web server shows its copy in the document root (see
+ * docs/acceptatieomgeving.md). It is a page, so a new text must not stay old for long.
+ */
+export const errorPageCache = 'public, max-age=3600'
+
 /** The files in `public/` and the `Cache-Control` of each. */
 export const publicFileCaches: readonly { cacheControl: string; path: string }[] = [
   { cacheControl: iconCache, path: '/apple-touch-icon.png' },
@@ -29,6 +36,7 @@ export const publicFileCaches: readonly { cacheControl: string; path: string }[]
   { cacheControl: iconCache, path: '/icon-maskable-512.png' },
   { cacheControl: iconCache, path: '/icon.svg' },
   { cacheControl: iconCache, path: '/share-image.png' },
+  { cacheControl: errorPageCache, path: '/storing.html' },
   { cacheControl: themeScriptCache, path: '/theme.js' },
 ]
 
