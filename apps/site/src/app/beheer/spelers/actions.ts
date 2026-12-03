@@ -15,6 +15,7 @@ import {
   addPlayer,
   editPlayer,
   findAdminPlayer,
+  findLineUpsWithOldNumber,
   listPlayerSeasons,
   readPlayerValues,
   removePlayer,
@@ -187,7 +188,10 @@ export async function submitPlayer(
   const checked = validatePlayer(values, 'edit')
 
   if (checked.errors !== undefined) {
-    return { errors: checked.errors, values }
+    // A choice of what happened to the number stays on the form, with its count (issue 1930).
+    const lineUps = values.rugnummerwissel === '' ? undefined : await findLineUpsWithOldNumber(getDatabase().db, id)
+
+    return { errors: checked.errors, ...(lineUps === undefined ? {} : { lineUps }), values }
   }
 
   let outcome: Awaited<ReturnType<typeof editPlayer>>
@@ -201,10 +205,11 @@ export async function submitPlayer(
   }
 
   if (outcome.status === 'refused') {
-    const { merge } = outcome
+    const { lineUps, merge } = outcome
 
     return {
       errors: outcome.errors,
+      ...(lineUps === undefined ? {} : { lineUps }),
       ...(merge === undefined ? {} : { merge: { href: mergePath({ ...merge, playerId: id }), label: merge.label } }),
       values: { ...values, ...outcome.values },
     }

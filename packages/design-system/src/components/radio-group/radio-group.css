@@ -4,7 +4,9 @@
  * group and looks like the label of a field, so the group stands level with the fields around
  * it. The radio buttons are next to each other where they fit, and each is a row as high as a
  * field (--hf-size-control), so the group lines up with a field next to it and a finger can
- * hit it. The whole label can be clicked. The space under the group is not the group's: the
+ * hit it. The whole label can be clicked. An option with a hint of its own has the hint under
+ * its label, in line with the text of the label, and then the options are under each other,
+ * so each hint stays with its option. The space under the group is not the group's: the
  * form it is in sets it (see utilities/flow.css).
  */
 
@@ -38,6 +40,12 @@
     gap: 0 var(--hf-space-l);
   }
 
+  /* Options with a hint of their own are under each other. */
+  .hf-radio-group-options:has(.hf-radio-group-option) {
+    flex-direction: column;
+    gap: var(--hf-space-xs);
+  }
+
   .hf-radio-group-label {
     align-items: center;
     cursor: pointer;
@@ -45,5 +53,24 @@
     font-weight: var(--hf-body-font-weight);
     min-block-size: var(--hf-size-control);
     overflow-wrap: anywhere;
+  }
+
+  /*
+   * An option with a hint: two columns, the radio button and its text. The label takes both
+   * columns (subgrid), and the hint the second, so it starts where the text of the label starts.
+   */
+  .hf-radio-group-option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+
+    > .hf-radio-group-label {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+  }
+
+  .hf-radio-group-hint {
+    grid-column: 2;
   }
 }

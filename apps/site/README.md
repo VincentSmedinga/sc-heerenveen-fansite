@@ -1643,7 +1643,9 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
   De geboortedatum is een jaar of een datum, met de bron `manual`, die de importer niet vervangt; leeg haalt hem weg, zodat de importer hem weer invult.
   Opslaan vraagt geen reden (die mag leeg), en schrijft `person.edit` met wat er veranderde, zonder de geboortedatum zelf.
 - Een speler kan een **vorig rugnummer** hebben met de dag vanaf wanneer het huidige nummer geldt ("Vorig rugnummer" en "Nieuw nummer vanaf", beide of geen, elk met een eigen fout; #1076).
-  Verandert de redactie het nummer van een speler die met zijn oude nummer in een opgeslagen opstelling staat, dan zet het formulier het oude nummer in Vorig rugnummer en vraagt het om de dag.
+  Verandert de redactie het nummer van een speler die met zijn oude nummer in een opgeslagen opstelling staat, dan vraagt het formulier eerst wat er met het nummer is gebeurd (#1930).
+  Veranderde het tijdens het seizoen, dan zet het formulier het oude nummer in Vorig rugnummer en vraagt het om de dag.
+  Was het vanaf het begin fout, dan krijgen de opgeslagen opstellingen van dat seizoen met het oude nummer ook het nieuwe nummer, behalve bij een botsing met een andere speler.
   `readSquad` (`src/beheer/match-reports.ts`) geeft de selectie met het nummer van de dag van de wedstrijd, voor het formulier van het verslag, het plakken en het live verslag; een opgeslagen verslag houdt zijn nummers.
   De knop die de vorige opstelling overneemt, geeft elke speler uit de selectie het nummer van de dag van deze wedstrijd, en het formulier meldt bij een rij een ingevuld rugnummer dat daarvan afwijkt (`checkReportForm`, bij de waarschuwingen onder het veld van de rij; opslaan blijft mogelijk; #1122).
 - Onder het formulier staat "Dezelfde persoon als", voor een speler die er als twee personen in staat, zoals na een naamswijziging (#977).

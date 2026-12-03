@@ -19,6 +19,7 @@ import {
 import { listMatchSeasons } from '@fansite/db/queries'
 import {
   matchAppearances,
+  matches,
   matchGoals,
   type Person,
   personPages,
@@ -32,7 +33,13 @@ import {
   playerSeasonStats,
 } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
-import { type NamedPlayer, readNamedPlayers, shownPlayerName, shownSearchTerm } from '@fansite/db/shown-name'
+import {
+  type NamedPlayer,
+  readNamedPlayers,
+  shownAppearanceName,
+  shownPlayerName,
+  shownSearchTerm,
+} from '@fansite/db/shown-name'
 import { storeCompleteness } from '@fansite/db/store-completeness'
 import { and, asc, count, eq, getTableColumns, gt, inArray, isNull, max, min, ne, or, sql } from 'drizzle-orm'
 
@@ -42,10 +49,13 @@ import { checkCountry, checkDeathYear, checkLine, checkName, checkPage } from '.
 import { personLabels } from './person-labels'
 import {
   emptyPlayerValues,
+  type LineUpsWithOldNumber,
   newPersonChoice,
   type PlayerErrors,
   type PlayerFieldName,
   type PlayerValues,
+  type ShirtNumberChange,
+  shirtNumberChangeChoices,
 } from './player-fields'
 
 /** What adding did: the player is there, or the form is refused with the errors. */
@@ -85,10 +95,18 @@ export type AdminPlayerRow = Pick<Player, 'id' | 'inSquad' | 'position' | 'shirt
 /**
  * What changing did. `unchanged` is a save that changes nothing, which writes no row. A save
  * that is refused because the page belongs to another person names the two (`merge`), so the
- * form can lead to the page that merges them (issue 977).
+ * form can lead to the page that merges them (issue 977). A save that is refused because the
+ * old number is in saved line-ups says how many (`lineUps`), so the form asks what happened to
+ * the number (issue 1930).
  */
 export type EditPlayerOutcome =
-  | { errors: PlayerErrors; merge?: MergeOffer; status: 'refused'; values?: Partial<PlayerValues> }
+  | {
+      errors: PlayerErrors
+      lineUps?: LineUpsWithOldNumber
+      merge?: MergeOffer
+      status: 'refused'
+      values?: Partial<PlayerValues>
+    }
   | { status: 'changed' | 'missing' | 'unchanged' }
 
 /** The two persons a refused save says may be one: that of the player and that of the page. */
@@ -129,6 +147,12 @@ export type PlayerEntry = {
   /** The number he wore before it changed in the season, with `shirtNumberFrom`. Null: none. */
   previousShirtNumber: null | number
   shirtNumber: null | number
+  /**
+   * What happened to the number, for a player in a saved line-up with his old number (issue
+   * 1930): `tijdens`, it changed in the season, or `fout`, it was wrong from the start. Null
+   * when the editor did not choose, and in the form that adds a player.
+   */
+  shirtNumberChange: null | ShirtNumberChange
   /** The day from which `shirtNumber` counts, as `2026-10-15`. Null for none. */
   shirtNumberFrom: null | string
 }
@@ -147,17 +171,33 @@ type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0]
 /** The errors of a player that is refused, thrown to roll back the transaction. */
 class Refusal extends Error {
   errors: PlayerErrors
+  /** The saved line-ups with the old number, for which the form asks what happened to it. */
+  lineUps: LineUpsWithOldNumber | undefined
   merge: MergeOffer | undefined
   /** Values the form shows when it comes back, such as the old number a save asks a day for. */
   values: Partial<PlayerValues> | undefined
 
-  constructor(errors: PlayerErrors, merge?: MergeOffer, values?: Partial<PlayerValues>) {
+  constructor(
+    errors: PlayerErrors,
+    merge?: MergeOffer,
+    values?: Partial<PlayerValues>,
+    lineUps?: LineUpsWithOldNumber,
+  ) {
     super('The player is refused')
     this.errors = errors
+    this.lineUps = lineUps
     this.merge = merge
     this.values = values
   }
 }
+
+/** A day as the editors read it: `3 december 2026`. */
+const longDayFormat = new Intl.DateTimeFormat('nl-NL', {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+  year: 'numeric',
+})
 
 /**
  * The numbers that two or more players who are still in the squad have, by number, with the
@@ -433,6 +473,17 @@ export function validatePlayer(
     }
   }
 
+  const shirtNumberChange =
+    shirtNumberChangeChoices.find((choice) => choice.value === values.rugnummerwissel)?.value ?? null
+
+  if (values.rugnummerwissel !== '' && shirtNumberChange === null) {
+    errors.rugnummerwissel = 'Kies wat er met het rugnummer is gebeurd.'
+  } else if (shirtNumberChange === 'fout' && (values.vorigrugnummer !== '' || values.rugnummervanaf !== '')) {
+    // A number that was wrong from the start did not change on a day.
+    errors.rugnummerwissel =
+      'Een nummer dat vanaf het begin fout was, heeft geen vorig rugnummer. Maak Vorig rugnummer en Nieuw nummer vanaf leeg, of kies dat het nummer tijdens het seizoen veranderde.'
+  }
+
   // The two belong together: one without the other says nothing.
   if (values.vorigrugnummer !== '' && values.rugnummervanaf === '') {
     errors.rugnummervanaf = 'Vul in vanaf welke dag het rugnummer geldt, of maak het vorige rugnummer leeg.'
@@ -467,6 +518,7 @@ export function validatePlayer(
       position,
       previousShirtNumber,
       shirtNumber,
+      shirtNumberChange: mode === 'edit' ? shirtNumberChange : null,
       shirtNumberFrom,
     },
   }
@@ -489,6 +541,92 @@ function alreadyThere(
   const now = same.name.toLocaleLowerCase('nl') === wanted.name.toLocaleLowerCase('nl') ? '' : `, nu ${same.name}`
 
   return `Het seizoen ${season} heeft al een speler met de naam ${wanted.name}${now}. Pas die speler aan, of geef deze een andere naam.`
+}
+
+/**
+ * Gives the saved line-ups of the season in which the player has his old number the new one,
+ * for a number that was wrong from the start (issue 1930), and returns how many it changed. A
+ * line-up with another number stays: that number was filled in for that match. It refuses the
+ * save, without the choice, when the editor did not say what happened to the number; for a
+ * number that changed in the season, which asks for the day as before (issue 1076); for no new
+ * number; and when another row of ours has the new number in one of those matches, which it
+ * names, so the editor corrects that one first.
+ */
+async function correctLineUps(
+  transaction: Transaction,
+  {
+    entry,
+    lineUps,
+    old,
+    player,
+  }: { entry: PlayerEntry; lineUps: LineUpsWithOldNumber; old: number; player: NamedPlayer },
+): Promise<number> {
+  if (entry.shirtNumberChange === null) {
+    throw new Refusal(
+      {
+        rugnummerwissel: `${player.name} staat met rugnummer ${old} in ${lineUpCount(lineUps.count)} van ${lineUps.season}. Kies wat er met het rugnummer is gebeurd.`,
+      },
+      undefined,
+      undefined,
+      lineUps,
+    )
+  }
+  if (entry.shirtNumberChange === 'tijdens') {
+    throw new Refusal(
+      {
+        rugnummervanaf: `${player.name} staat met rugnummer ${old} in een opgeslagen opstelling. Vul in vanaf welke dag het nieuwe rugnummer geldt, zodat die wedstrijden het oude nummer houden.`,
+      },
+      undefined,
+      { vorigrugnummer: String(old) },
+      lineUps,
+    )
+  }
+  if (entry.shirtNumber === null) {
+    throw new Refusal(
+      { rugnummer: 'Vul het rugnummer in dat hij vanaf het begin droeg.' },
+      undefined,
+      undefined,
+      lineUps,
+    )
+  }
+
+  const held = and(eq(matchAppearances.playerId, player.id), eq(matchAppearances.shirtNumber, old))
+  const clashes = await transaction
+    .select({ matchDate: matches.matchDate, name: shownAppearanceName(), opponent: matches.opponent })
+    .from(matchAppearances)
+    .innerJoin(matches, eq(matches.id, matchAppearances.matchId))
+    .where(
+      and(
+        inArray(
+          matchAppearances.matchId,
+          transaction.select({ id: matchAppearances.matchId }).from(matchAppearances).where(held),
+        ),
+        eq(matchAppearances.ours, true),
+        eq(matchAppearances.shirtNumber, entry.shirtNumber),
+        or(isNull(matchAppearances.playerId), ne(matchAppearances.playerId, player.id)),
+      ),
+    )
+    .orderBy(asc(matches.matchDate))
+
+  if (clashes.length > 0) {
+    const named = clashes.map(
+      (clash) =>
+        `${longDayFormat.format(new Date(`${clash.matchDate}T12:00:00Z`))} tegen ${clash.opponent} (${clash.name})`,
+    )
+
+    throw new Refusal(
+      {
+        rugnummerwissel: `Rugnummer ${entry.shirtNumber} staat al bij een andere speler in ${clashes.length === 1 ? 'deze wedstrijd' : 'deze wedstrijden'}: ${named.join('; ')}. Verbeter eerst het nummer van die speler in het verslag. Er is niets opgeslagen.`,
+      },
+      undefined,
+      undefined,
+      lineUps,
+    )
+  }
+
+  const [result] = await transaction.update(matchAppearances).set({ shirtNumber: entry.shirtNumber }).where(held)
+
+  return result.affectedRows
 }
 
 async function findPerson(db: Pick<Database, 'select'>, id: number) {
@@ -521,6 +659,29 @@ function isDay(text: string) {
   const moment = new Date(`${text}T00:00:00Z`)
 
   return !Number.isNaN(moment.getTime()) && moment.toISOString().startsWith(text)
+}
+
+/** "1 opgeslagen opstelling" or "11 opgeslagen opstellingen". */
+function lineUpCount(n: number) {
+  return `${n} opgeslagen ${n === 1 ? 'opstelling' : 'opstellingen'}`
+}
+
+/**
+ * The saved line-ups of the season of the player in which he has `number`, as the form counts
+ * them: undefined for none. The line-ups of a player are those of his row, which is one season.
+ */
+async function lineUpsWithNumber(
+  db: Pick<Database, 'select'>,
+  player: Pick<Player, 'id' | 'season'>,
+  number: number,
+): Promise<LineUpsWithOldNumber | undefined> {
+  const [held] = await db
+    .select({ n: count() })
+    .from(matchAppearances)
+    .where(and(eq(matchAppearances.playerId, player.id), eq(matchAppearances.shirtNumber, number)))
+  const n = held?.n ?? 0
+
+  return n === 0 ? undefined : { count: n, season: player.season }
 }
 
 /**
@@ -824,27 +985,22 @@ async function storePlayerEdit(
         throw new Refusal({ wikipedia: alreadyThere(same, { name, page: entry.page, personId }, player.season) })
       }
 
-      // A number that changes for a player who is in a saved line-up with his old number: the
-      // old number is kept with the day the new one counts from, and the day is asked for.
+      // A number that changes for a player who is in a saved line-up with his old number. The
+      // editor chooses what happened (issue 1930): it changed in the season, and the old number
+      // is kept with the day the new one counts from, which is asked for; or it was wrong from
+      // the start, and those line-ups get the new number too.
+      let corrected = 0
+
       if (
         entry.shirtNumber !== player.shirtNumber &&
         player.shirtNumber !== null &&
         entry.previousShirtNumber === null &&
         entry.shirtNumberFrom === null
       ) {
-        const [held] = await transaction
-          .select({ n: count() })
-          .from(matchAppearances)
-          .where(and(eq(matchAppearances.playerId, id), eq(matchAppearances.shirtNumber, player.shirtNumber)))
+        const lineUps = await lineUpsWithNumber(transaction, player, player.shirtNumber)
 
-        if ((held?.n ?? 0) > 0) {
-          throw new Refusal(
-            {
-              rugnummervanaf: `${player.name} staat met rugnummer ${player.shirtNumber} in een opgeslagen opstelling. Vul in vanaf welke dag het nieuwe rugnummer geldt, zodat die wedstrijden het oude nummer houden.`,
-            },
-            undefined,
-            { vorigrugnummer: String(player.shirtNumber) },
-          )
+        if (lineUps !== undefined) {
+          corrected = await correctLineUps(transaction, { entry, lineUps, old: player.shirtNumber, player })
         }
       }
 
@@ -868,7 +1024,7 @@ async function storePlayerEdit(
         renamed && name !== player.name ? `naam: ${player.name} → ${name}` : undefined,
         entry.shirtNumber === player.shirtNumber
           ? undefined
-          : `rugnummer: ${player.shirtNumber ?? 'geen'} → ${entry.shirtNumber ?? 'geen'}`,
+          : `rugnummer: ${player.shirtNumber ?? 'geen'} → ${entry.shirtNumber ?? 'geen'}${corrected === 0 ? '' : `, verbeterd in ${corrected} ${corrected === 1 ? 'opstelling' : 'opstellingen'}`}`,
         entry.previousShirtNumber === player.previousShirtNumber && entry.shirtNumberFrom === player.shirtNumberFrom
           ? undefined
           : `vorig rugnummer: ${player.previousShirtNumber ?? 'geen'} tot ${player.shirtNumberFrom ?? 'geen'} → ${entry.previousShirtNumber ?? 'geen'} tot ${entry.shirtNumberFrom ?? 'geen'}`,
@@ -940,6 +1096,7 @@ async function storePlayerEdit(
       return {
         errors: error.errors,
         status: 'refused',
+        ...(error.lineUps === undefined ? {} : { lineUps: error.lineUps }),
         ...(error.merge === undefined ? {} : { merge: error.merge }),
         ...(error.values === undefined ? {} : { values: error.values }),
       }
@@ -1083,6 +1240,24 @@ export async function editPlayer(
   }
 
   return outcome
+}
+
+/**
+ * The saved line-ups that hold the number the player has now, for a form that comes back with
+ * an error while the editor chose what happened to the number: the choice stays on the form.
+ */
+export async function findLineUpsWithOldNumber(
+  db: Pick<Database, 'select'>,
+  id: number,
+): Promise<LineUpsWithOldNumber | undefined> {
+  const [player] = await db
+    .select({ id: players.id, season: players.season, shirtNumber: players.shirtNumber })
+    .from(players)
+    .where(eq(players.id, id))
+
+  return player === undefined || player.shirtNumber === null
+    ? undefined
+    : lineUpsWithNumber(db, player, player.shirtNumber)
 }
 
 /**

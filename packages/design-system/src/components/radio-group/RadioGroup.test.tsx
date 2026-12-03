@@ -112,6 +112,26 @@ describe('RadioGroup', () => {
     expect(document.getElementById('kant-error')?.textContent).toBe('Fout: Kies voor welk team het was.')
   })
 
+  it('ties the hint of an option to its own radio button, outside its label, and stacks such options', () => {
+    render(
+      <RadioGroup
+        id="wissel"
+        legend="Wat gebeurde er?"
+        name="wissel"
+        options={[
+          { label: 'Het veranderde', value: 'tijdens' },
+          { hint: 'Verbetert ook 3 opstellingen.', label: 'Het was fout', value: 'fout' },
+        ]}
+      />,
+    )
+    const fout = screen.getByRole('radio', { name: 'Het was fout' })
+
+    expect(fout.getAttribute('aria-describedby')).toBe('wissel-2-hint')
+    expect(document.getElementById('wissel-2-hint')?.textContent).toBe('Verbetert ook 3 opstellingen.')
+    expect(fout.closest('label')?.textContent).toBe('Het was fout')
+    expect(screen.getByRole('radio', { name: 'Het veranderde' }).hasAttribute('aria-describedby')).toBe(false)
+  })
+
   it('has no description when there is no hint and no error', () => {
     render(<RadioGroup id="v" legend="Verlenging" name="v" options={options} />)
 
@@ -156,5 +176,14 @@ describe('radio-group.css', () => {
 
   it('puts the options next to each other where they fit, and under each other where they do not', () => {
     expect(css).toMatch(/\.hf-radio-group-options \{[^}]*display: flex;[^}]*flex-wrap: wrap;/u)
+  })
+
+  it('puts options with a hint of their own under each other', () => {
+    expect(css).toMatch(/\.hf-radio-group-options:has\(\.hf-radio-group-option\) \{[^}]*flex-direction: column;/u)
+  })
+
+  it('starts the hint of an option where the text of its label starts, in the second column', () => {
+    expect(css).toMatch(/> \.hf-radio-group-label \{[^}]*grid-template-columns: subgrid;/u)
+    expect(css).toMatch(/\.hf-radio-group-hint \{[^}]*grid-column: 2;/u)
   })
 })

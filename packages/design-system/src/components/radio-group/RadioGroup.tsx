@@ -4,6 +4,11 @@ import { classNames } from '../classNames'
 import { Text } from '../text/Text'
 
 export type RadioGroupOption = {
+  /**
+   * Extra help for this option only, under its label, such as what choosing it changes. Plain
+   * text. The radio button is described by it, so a screen reader reads it with the option.
+   */
+  hint?: string | undefined
   /** What the radio button says, such as `Ja`. */
   label: string
   /** What the form sends when it is chosen, such as `ja`. */
@@ -48,7 +53,8 @@ export type RadioGroupProps = Omit<
 /**
  * A choice of one from two or three values, such as yes or no: a `fieldset` with a `legend` and
  * a radio button for each option, next to each other where they fit. Each radio button has a
- * label that is part of the click target. For more choices, or long ones, use a Select. It
+ * label that is part of the click target. An option with a hint of its own has the hint under
+ * its label, and the options are then under each other. For more choices, use a Select. It
  * works without JavaScript and with the keyboard: the browser keeps the choice and sends it
  * with the form, and the arrow keys move between the buttons. The error, the hint and the
  * legend are tied together as in a Field. radio-group.css gives it its look.
@@ -100,19 +106,35 @@ export const RadioGroup = ({
         </div>
       ) : null}
       <div className="hf-radio-group-options">
-        {options.map((option, index) => (
-          <label className="hf-radio-group-label" key={option.value}>
-            <input
-              defaultChecked={option.value === value}
-              id={index === 0 ? id : `${id}-${index + 1}`}
-              name={name}
-              required={required}
-              type="radio"
-              value={option.value}
-            />
-            <span>{option.label}</span>
-          </label>
-        ))}
+        {options.map((option, index) => {
+          const inputId = index === 0 ? id : `${id}-${index + 1}`
+          const label = (
+            <label className="hf-radio-group-label" key={option.value}>
+              <input
+                aria-describedby={option.hint ? `${inputId}-hint` : undefined}
+                defaultChecked={option.value === value}
+                id={inputId}
+                name={name}
+                required={required}
+                type="radio"
+                value={option.value}
+              />
+              <span>{option.label}</span>
+            </label>
+          )
+
+          // The hint is outside the label, so it is not part of the name of the radio button.
+          return option.hint ? (
+            <div className="hf-radio-group-option" key={option.value}>
+              {label}
+              <Text appearance="meta" className="hf-radio-group-hint" id={`${inputId}-hint`}>
+                {option.hint}
+              </Text>
+            </div>
+          ) : (
+            label
+          )
+        })}
       </div>
     </fieldset>
   )

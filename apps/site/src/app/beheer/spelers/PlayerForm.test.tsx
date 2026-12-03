@@ -97,6 +97,44 @@ describe('the form of a player', () => {
     expect(screen.getAllByText('Vul in vanaf welke dag het rugnummer geldt.').length).toBeGreaterThan(0)
   })
 
+  it('asks what happened to the number only after a refusal that names the line-ups (#1930)', async () => {
+    const values = { ...emptyPlayerValues, achternaam: 'Amersfoort', rugnummer: '9' }
+
+    show({ errors: {}, values }, { submitLabel: 'Opslaan' })
+    expect(screen.queryByRole('group', { name: 'Wat is er met het rugnummer gebeurd?' })).toBeNull()
+    expect(screen.queryByRole('radio')).toBeNull()
+
+    cleanup()
+    show(
+      {
+        errors: { rugnummerwissel: 'Kies wat er met het rugnummer is gebeurd.' },
+        lineUps: { count: 11, season: '2026/27' },
+        values,
+      },
+      { submitLabel: 'Opslaan' },
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Opslaan' }))
+    await waitFor(() => expect(document.activeElement?.id).toBe('fouten'))
+
+    const group = screen.getByRole('group', { name: 'Wat is er met het rugnummer gebeurd?' })
+
+    expect(group.tagName).toBe('FIELDSET')
+    expect(group.getAttribute('aria-describedby')).toBe('rugnummerwissel-error')
+    // The link in the list of errors goes to the first choice.
+    expect(screen.getByRole('link', { name: 'Kies wat er met het rugnummer is gebeurd.' }).getAttribute('href')).toBe(
+      '#rugnummerwissel',
+    )
+    expect(document.getElementById('rugnummerwissel')?.getAttribute('value')).toBe('tijdens')
+
+    const wrong = screen.getByRole('radio', { name: 'Het nummer was vanaf het begin fout' })
+
+    expect(wrong.getAttribute('value')).toBe('fout')
+    expect(document.getElementById(wrong.getAttribute('aria-describedby') ?? '')?.textContent).toBe(
+      'Verbetert ook 11 opgeslagen opstellingen van 2026/27.',
+    )
+    expect(screen.getByRole('radio', { name: 'Het nummer veranderde tijdens het seizoen' })).toBeTruthy()
+  })
+
   it('starts with the number the chosen person had the season before, and follows the choice (#1076)', () => {
     const withNumbers = [
       { id: 7, label: 'Pelle van Amersfoort (2018/19)', suggestion: { number: 21, season: '2018/19' } },

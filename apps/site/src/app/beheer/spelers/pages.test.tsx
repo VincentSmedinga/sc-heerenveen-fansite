@@ -112,6 +112,7 @@ beforeEach(async () => {
     position: 'middenvelder',
     previousShirtNumber: null,
     shirtNumber: 14,
+    shirtNumberChange: null,
     shirtNumberFrom: null,
   })
 
