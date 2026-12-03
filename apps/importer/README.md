@@ -2750,6 +2750,11 @@ De stap `opstellingen` ([`src/old-site-lineups.ts`](src/old-site-lineups.ts)) ma
 Wat een verslag wordt, rekent [`src/old-site-report.ts`](src/old-site-report.ts) uit zonder database, zodat een test en het controleverslag hetzelfde resultaat kunnen lezen (`judgeStoredOldSiteMatch` in `src/old-site-lineups.ts` zet het samen met de bewaarde doelpunten).
 
 - De wissels volgen uit de minuut erin en de minuut eruit: een invaller vervangt een speler van zijn team die op dezelfde minuut eruit gaat.
+  Op het einde van de wedstrijd gaat iedereen die uitspeelde op die minuut eruit.
+  Gaan er dan meer spelers van het team eruit dan er invallers komen, dan wijst de stap niemand aan (#1915).
+  De invaller krijgt geen wissel, en het verslag blijft `bezig`, met de reden dat het archief niet zegt wie eruit ging.
+  De lijst `oldSiteSubstitutionCorrections` in [`src/old-site-substitution-corrections.ts`](src/old-site-substitution-corrections.ts) zegt wie het was, nu voor twee wedstrijden: NEC uit in 2000/01 en Roda JC uit in 2001/02.
+  Een regel die niet op de bestanden past, komt in de log en verandert niets.
 - Onze ploeg krijgt een formatie (`formation_ours`) als de volgorde van de elf beginspelers en hun linie het eens zijn (`deriveOldSiteFormation` in [`src/old-site-formation.ts`](src/old-site-formation.ts)).
   De linie staat per speler in `players.json` als `line` (`doelman`, `verdediger`, `middenvelder`, `aanvaller` of `null`), uit `speler.linie` van de oude database.
   Het land staat er als `country` (twee hoofdletters of `null`), uit `speler.nationaliteit`, in de codes van de oude site.
@@ -2849,7 +2854,7 @@ Het neemt de lock van de import niet, want het leest alleen, en het kan niet sam
 Voor de kruistabellen vraagt het de Nederlandse Wikipedia om één pagina per seizoen van de competitie, met de fetcher van de importer.
 
 - Een tabel per seizoen telt de wedstrijden in het bestand en in de database, de doelpunten die optellen, ontbreken of een deel zijn, de opstellingen, de verslagen `klaar` en `bezig`, de scheidsrechters, de toeschouwers, de cijfers en de wedstrijden zonder aanvangstijd.
-- Daarna komen de lijsten: wedstrijden die in het bestand maar niet in de database staan, en omgekeerd; rondes met een ander nummer; opmerkingen van de oude redacteuren; doelpunten die niet optellen; verslagen die `bezig` zijn, met de reden per regel; spelers van wie de code geen rij in de oude tabel had; kaarten die de import oversloeg of afleidde; doelpuntenmakers en assists zonder speler; nieuwe clubs en clubs die aan een bestaande zijn gekoppeld.
+- Daarna komen de lijsten: wedstrijden die in het bestand maar niet in de database staan, en omgekeerd; rondes met een ander nummer; opmerkingen van de oude redacteuren; doelpunten die niet optellen; verslagen die `bezig` zijn, met de reden per regel; spelers van wie de code geen rij in de oude tabel had; kaarten die de import oversloeg of afleidde; regels van `oldSiteSubstitutionCorrections` die niet passen; doelpuntenmakers en assists zonder speler; nieuwe clubs en clubs die aan een bestaande zijn gekoppeld.
 - Het hoofdstuk _Uitslagen naast de kruistabellen van Wikipedia_ heeft een deel per seizoen van 1990/91 tot en met 2006/07 ([`src/old-site-cross-tables.ts`](src/old-site-cross-tables.ts)).
   `readCrossTable` in [`src/read-cross-table.ts`](src/read-cross-table.ts) leest de tabel onder het kopje _Uitslagen_ van `Eredivisie <seizoen>`, of van `Eerste divisie <seizoen>` voor 1991/92 en 1992/93.
   Het deel noemt de wedstrijden van sc Heerenveen waarvan de uitslag in de database anders is, en de wedstrijden die in de tabel staan en niet in de database.

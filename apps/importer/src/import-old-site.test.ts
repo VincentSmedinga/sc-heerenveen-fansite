@@ -90,6 +90,13 @@ async function run(options: Parameters<typeof runOldSiteImport>[1] = {}) {
 const clubCount = async () => (await database.db.select().from(clubs)).length
 
 describe('the command', () => {
+  // The files of these tests have no matches, so the lines of the list of corrections of
+  // substitutions (#1915) do not fit, and the step says so.
+  const unfitCorrections = [
+    "  the correction 'thomas.holm' on for 'dennis.denooijer' does not fit: 0001 nec.uit is not a match with a line-up in the files",
+    "  the correction 'thomas.holm' on for 'jeffrey.talan' does not fit: 0102 rodajc.uit is not a match with a line-up in the files",
+  ]
+
   it('runs the step clubs and writes a line for it', async () => {
     const { code, text } = await run()
 
@@ -104,6 +111,7 @@ describe('the command', () => {
       '  0 matches get goals, 0 add up without goals, 0 have a score and no goals, 0 have part of the goals',
       'Old site, step opstellingen: 0 new, 0 updated, 0 unchanged, 0 skipped',
       '  0 reports: 0 klaar, 0 bezig',
+      ...unfitCorrections,
       'Old site, step personen: 0 new, 0 updated, 0 unchanged, 0 skipped',
       '  0 of 0 players without a person linked, 0 new persons, 0 left alone',
       'Old site, step doelpunten tegen ons: 0 new, 0 updated, 0 unchanged, 0 skipped',
@@ -137,6 +145,7 @@ describe('the command', () => {
         '  0 matches get goals, 0 add up without goals, 0 have a score and no goals, 0 have part of the goals',
         'Old site, step opstellingen: 0 new, 0 updated, 0 unchanged, 0 skipped',
         '  0 reports: 0 klaar, 0 bezig',
+        ...unfitCorrections,
         'Old site, step personen: 0 new, 0 updated, 0 unchanged, 0 skipped',
         '  0 of 0 players without a person linked, 0 new persons, 0 left alone',
         'Old site, step doelpunten tegen ons: 0 new, 0 updated, 0 unchanged, 0 skipped',
