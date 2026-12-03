@@ -21,18 +21,19 @@ De site luistert op <http://localhost:3000>, in een gewone checkout.
 In een worktree gebruikt hij de poort en de database van die worktree (zie _Poorten per worktree_).
 Next.js leest alleen een `.env` in deze map, dus `next.config.ts` laadt de `.env` uit de root zelf.
 
-| Opdracht                                   | Wat het doet                                                                                    |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `pnpm --filter site dev`                   | De site met live herladen                                                                       |
-| `pnpm --filter site build`                 | De build, als standalone map in `.next/standalone`                                              |
-| `pnpm --filter site assemble <nieuwe map>` | Zet de standalone build en de statische bestanden in één map, zonder symbolische links          |
-| `pnpm --filter site smoke <map>`           | Start die map en controleert wat een bezoeker en een zoekmachine krijgen                        |
-| `pnpm --filter site share-image`           | Maakt `public/share-image.png` opnieuw, de afbeelding bij het delen van links                   |
-| `pnpm --filter site icons`                 | Maakt de iconen van de site, Storybook en het Forum opnieuw uit de vector van het designsysteem |
-| `pnpm --filter site measure-name-widths`   | Meet de breedte van elke letter van het lettertype, voor de namen in Seizoen voor seizoen       |
-| `pnpm test:a11y`                           | Toetst de pagina's van de gebouwde site met axe (zie _Toegankelijkheid controleren_)            |
-| `pnpm screenshots <adres> <pad>...`        | Maakt plaatjes van een draaiende build (zie _Screenshots maken_)                                |
-| `pnpm --filter site test-data`             | Zet de verzonnen gegevens van de controle in de database, voor die plaatjes                     |
+| Opdracht                                   | Wat het doet                                                                                                        |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `pnpm --filter site dev`                   | De site met live herladen                                                                                           |
+| `pnpm --filter site build`                 | De build, als standalone map in `.next/standalone`                                                                  |
+| `pnpm --filter site assemble <nieuwe map>` | Zet de standalone build en de statische bestanden in één map, zonder symbolische links                              |
+| `pnpm --filter site smoke <map>`           | Start die map en controleert wat een bezoeker en een zoekmachine krijgen                                            |
+| `pnpm --filter site share-image`           | Maakt `public/share-image.png` opnieuw, de afbeelding bij het delen van links                                       |
+| `pnpm --filter site icons`                 | Maakt de iconen van de site, Storybook en het Forum opnieuw uit de vector van het designsysteem                     |
+| `pnpm --filter site error-pages`           | Maakt `public/storing.html` opnieuw, de storingspagina als de app niet antwoordt (zie `docs/acceptatieomgeving.md`) |
+| `pnpm --filter site measure-name-widths`   | Meet de breedte van elke letter van het lettertype, voor de namen in Seizoen voor seizoen                           |
+| `pnpm test:a11y`                           | Toetst de pagina's van de gebouwde site met axe (zie _Toegankelijkheid controleren_)                                |
+| `pnpm screenshots <adres> <pad>...`        | Maakt plaatjes van een draaiende build (zie _Screenshots maken_)                                                    |
+| `pnpm --filter site test-data`             | Zet de verzonnen gegevens van de controle in de database, voor die plaatjes                                         |
 
 De rooktest heeft een MariaDB nodig, zoals de tests van `@fansite/db`: `docker compose up -d --wait`.
 Hij leest `DATABASE_URL` uit de `.env` in de root, als die er is.
