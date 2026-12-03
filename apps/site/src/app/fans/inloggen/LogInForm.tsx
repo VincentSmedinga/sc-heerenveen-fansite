@@ -8,9 +8,7 @@ import { failureMessage } from '#src/fans/sign-up-form'
 
 import { requestLogIn } from './actions'
 
-const summaryId = 'fouten'
-const failureId = 'mislukt'
-const fieldId = 'e-mail'
+const fieldName = 'e-mail'
 
 /** The state of the form of logging in and its action, for the form and for what holds it. */
 export const useLogIn = () => useActionState<LogInState, FormData>(requestLogIn, emptyLogInState)
@@ -22,16 +20,21 @@ export const useLogIn = () => useActionState<LogInState, FormData>(requestLogIn,
  */
 export function LogInFields({
   beside,
+  idPrefix = '',
   logIn: [state, action],
   returnTo,
   summaryLevel = 2,
 }: {
   beside?: ReactNode
+  idPrefix?: string
   logIn: ReturnType<typeof useLogIn>
   returnTo: string | undefined
   summaryLevel?: 2 | 3 | 4
 }) {
   const { error, failure, value } = state
+  const summaryId = `${idPrefix}fouten`
+  const failureId = `${idPrefix}mislukt`
+  const fieldId = `${idPrefix}${fieldName}`
 
   // After a submit the visitor must hear what is wrong: the focus goes to the summary, or to
   // the notice of a limit, which is in the page from the start, so it is announced.
@@ -41,6 +44,8 @@ export function LogInFields({
     } else if (state.failure !== undefined) {
       document.getElementById(failureId)?.focus()
     }
+    // Only a new answer of the server moves the focus.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state])
 
   const send = <Button type="submit">Stuur me een link</Button>
@@ -65,7 +70,7 @@ export function LogInFields({
             autoComplete="email"
             autoCorrect="off"
             defaultValue={value}
-            name={fieldId}
+            name={fieldName}
             spellCheck={false}
             type="email"
           />

@@ -4,8 +4,9 @@ import type { Database } from './client.ts'
 
 import { clubs, matches } from './schema.ts'
 
-// Which match the game Prognose is about (issue 1447). It lives here, next to the schema, so
-// the importer asks the same question for the reminder by e-mail (issue 1461) as the page does.
+// Which matches the game Prognose is about (issues 1447 and 1907). It lives here, next to the
+// schema, so the importer asks the same question for the reminder by e-mail (issue 1461) as the
+// page does.
 
 /**
  * How long after the kick-off a match that has begun stays on the page as "Gesloten": a match
@@ -28,11 +29,19 @@ export type PredictionMatch = {
   status: 'cancelled' | 'played' | 'postponed' | 'result_unknown' | 'scheduled'
 }
 
+/** How many matches to come the game is open for, each until its own kick-off. */
+export const upcomingCount = 3
+
 /**
- * The matches of the page: `next` is the one match that can be predicted now, and `started` is
- * the match that began less than `closedCardHours` ago, shown as closed above it.
+ * The matches of the page: `upcoming` are the first `upcomingCount` matches that have not
+ * begun, in the order of their kick-off, and `next` is the first of them. `started` is the
+ * match that began less than `closedCardHours` ago, shown as closed above them.
  */
-export type PredictionMatches = { next?: PredictionMatch; started?: PredictionMatch }
+export type PredictionMatches = {
+  next?: PredictionMatch
+  started?: PredictionMatch
+  upcoming: PredictionMatch[]
+}
 
 const columns = {
   clubSlug: clubs.slug,
@@ -59,12 +68,12 @@ const orderOf = (match: PredictionMatch) =>
   `${match.matchDate} ${match.kickoffAt === null ? '99:99' : match.kickoffAt.toISOString().slice(11, 16)}`
 
 /**
- * Which match the form is for. All matches of the first team count: the league, the cup, the
- * play-offs and Europe. A match that is cancelled, or postponed without a new date, doesn't
- * count, so the form moves on to the next one. A match that was postponed and got a new date
- * is the same match, so what was predicted stays. The next match is the first one that has not
- * begun; one without a known time counts while its day is not over. The deadline is the
- * kick-off by the clock of the server (`now`).
+ * Which matches the forms are for. All matches of the first team count: the league, the cup,
+ * the play-offs and Europe. A match that is cancelled, or postponed without a new date, doesn't
+ * count, so the match after the three moves in. A match that was postponed and got a new date
+ * is the same match, so what was predicted stays. The matches to come are the first ones that
+ * have not begun; one without a known time counts while its day is not over, with its form
+ * closed (`isOpen`). The deadline of each is its kick-off by the clock of the server (`now`).
  */
 export async function predictionMatches(db: Database, now = new Date()): Promise<PredictionMatches> {
   const since = new Date(now.getTime() - closedCardHours * hour)
@@ -83,14 +92,19 @@ export async function predictionMatches(db: Database, now = new Date()): Promise
       ),
     )
   const sorted = found.toSorted((a, b) => orderOf(a).localeCompare(orderOf(b)))
-  const next = sorted.find(
-    (match) => match.status === 'scheduled' && (match.kickoffAt === null || match.kickoffAt.getTime() > now.getTime()),
-  )
+  const upcoming = sorted
+    .filter(
+      (match) =>
+        match.status === 'scheduled' && (match.kickoffAt === null || match.kickoffAt.getTime() > now.getTime()),
+    )
+    .slice(0, upcomingCount)
+  const [next] = upcoming
   const started = sorted.findLast((match) => match.kickoffAt !== null && match.kickoffAt.getTime() <= now.getTime())
 
   return {
     ...(next === undefined ? {} : { next }),
     ...(started === undefined ? {} : { started }),
+    upcoming,
   }
 }
 

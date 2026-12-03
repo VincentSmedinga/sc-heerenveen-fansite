@@ -162,9 +162,44 @@ describe('the action of the prediction', () => {
     expect(await savePredictionAction(empty, form(filled))).toMatchObject({ failure: 'closed' })
   })
 
-  it('refuses a match that is not the one to predict', async () => {
+  it('refuses a match that does not exist', async () => {
     expect(await savePredictionAction(empty, form(filled, matchId + 100))).toMatchObject({ failure: 'closed' })
     expect(await database.db.select().from(predictions)).toEqual([])
+  })
+
+  it('stores the second and the third match to come, and refuses the fourth', async () => {
+    const [club] = await database.db.select().from(clubs)
+    const later = async (days: number, opponent: string) => {
+      const kickoffAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000)
+      const [match] = await database.db.insert(matches).values({
+        clubId: club?.id ?? 0,
+        competition: 'KNVB Beker',
+        home: false,
+        kickoffAt,
+        matchDate: kickoffAt.toISOString().slice(0, 10),
+        opponent,
+        round: `Ronde ${days}`,
+        season: '2026/27',
+        status: 'scheduled',
+      })
+
+      return match.insertId
+    }
+    const second = await later(5, 'Go Ahead Eagles')
+    const third = await later(9, 'PEC Zwolle')
+    const fourth = await later(12, 'NEC')
+
+    expect(await savePredictionAction(empty, form(filled, second))).toMatchObject({ saved: { changed: false } })
+    // The errors name the clubs of that match, sc Heerenveen away.
+    expect(await savePredictionAction(empty, form({ ...filled, halftimeHome: '' }, third))).toEqual({
+      errors: { halftimeHome: 'Vul de goals van PEC Zwolle bij de ruststand in.' },
+      values: { ...filled, halftimeHome: '' },
+    })
+    expect(await savePredictionAction(empty, form(filled, third))).toMatchObject({ saved: { changed: false } })
+    expect(await savePredictionAction(empty, form(filled, fourth))).toMatchObject({ failure: 'closed' })
+    expect((await database.db.select().from(predictions)).map((row) => row.matchId).toSorted()).toEqual(
+      [second, third].toSorted(),
+    )
   })
 
   it('refuses after the kick-off', async () => {

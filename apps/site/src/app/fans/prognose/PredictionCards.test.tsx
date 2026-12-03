@@ -27,15 +27,13 @@ const match: PredictionMatch = {
 const saved = { fullTimeAway: '1', fullTimeHome: '2', halftimeAway: '0', halftimeHome: '1' }
 
 const open = (props: Partial<Parameters<typeof OpenCard>[0]> = {}) =>
-  renderToStaticMarkup(
-    <OpenCard heading="Volgende wedstrijd" id="kop" loggedIn match={match} now={now} saved={undefined} {...props} />,
-  )
+  renderToStaticMarkup(<OpenCard first id="kop" loggedIn match={match} now={now} saved={undefined} {...props} />)
 
 describe('the card of the match to predict', () => {
   it('has the heading, the Tag with the deadline and the match', () => {
     const html = open()
 
-    expect(html).toMatch(/<h2[^>]*>Volgende wedstrijd<\/h2>/)
+    expect(html).toMatch(/<h2[^>]*>Volgende wedstrijd<span class="hf-visually-hidden">: FC Twente<\/span><\/h2>/)
     expect(html).toMatch(/hf-tag-open[^>]*>Open tot za 16\.45</)
     expect(html).toContain('sc Heerenveen')
     expect(html).toContain('FC Twente')
@@ -50,14 +48,16 @@ describe('the card of the match to predict', () => {
     expect(html).toContain('Ruststand')
     expect(html).toContain('Eindstand')
     expect(html).toContain('Na 90 minuten plus blessuretijd, ook in de beker.')
-    expect(html).toMatch(/<button[^>]*>Voorspelling opslaan<\/button>/)
+    expect(html).toMatch(
+      /<button[^>]*>Voorspelling opslaan<span class="hf-visually-hidden">, FC Twente<\/span><\/button>/,
+    )
     expect(html).not.toContain('Hoogstens 30 punten')
   })
 
   it('fills the form with an earlier prediction and offers the change', () => {
     const html = open({ saved })
 
-    expect(html).toMatch(/<button[^>]*>Wijziging opslaan<\/button>/)
+    expect(html).toMatch(/<button[^>]*>Wijziging opslaan<span[^>]*>, FC Twente<\/span><\/button>/)
     expect(html).toMatch(/name="fullTimeHome"[^>]*value="2"|value="2"[^>]*name="fullTimeHome"/)
   })
 
@@ -88,18 +88,27 @@ describe('the card of the match to predict', () => {
     expect(html).not.toContain('hf-tag-open')
   })
 
-  it('puts the form of the match under a match that has begun behind the button Voorspellen', () => {
-    const html = open({ heading: 'Daarna', inDisclosure: true })
+  it('calls a card after the first "Daarna" with the opponent, its form behind the button Voorspellen', () => {
+    const html = open({ first: false })
 
+    expect(html).toMatch(/<h2[^>]*id="kop"[^>]*>Daarna: FC Twente<\/h2>/)
     expect(html).toMatch(/<details[^>]*><summary[^>]*>[^]*Voorspellen[^]*<\/summary>[^]*Ruststand/)
+    // The button names the match for a screen reader, as there are more on the page.
+    expect(html).toMatch(/<summary[^>]*>Voorspellen<span class="hf-visually-hidden">, FC Twente<\/span>/)
   })
 
-  it('puts the way in behind the button Voorspellen for a visitor', () => {
-    const html = open({ inDisclosure: true, loggedIn: false })
+  it('puts the way in behind the button Voorspellen for a visitor, with ids of its own', () => {
+    const html = open({ first: false, loggedIn: false })
 
     expect(html).toMatch(/<details[^>]*><summary[^>]*>[^]*Voorspellen[^]*<\/summary>[^]*Log in om te voorspellen/)
+    expect(html).toMatch(/<summary[^>]*>Voorspellen<span class="hf-visually-hidden">, FC Twente<\/span>/)
     expect(html).toContain('Hoogstens 30 punten per wedstrijd.')
     expect(html).not.toMatch(/<details[^>]* open/)
+    // The page has a way in for each match, so the field and its label have ids of the card.
+    expect(html).toContain('id="kop-e-mail"')
+    expect(html).toContain('for="kop-e-mail"')
+    expect(html).toContain('name="e-mail"')
+    expect(html).not.toContain('id="e-mail"')
   })
 
   it('has no way in without a known kick-off', () => {
@@ -124,6 +133,8 @@ describe('the card of a match that has begun', () => {
     const html = closed()
 
     expect(html).toMatch(/hf-tag-closed[^>]*>Gesloten</)
+    // The heading names the match for a screen reader, as the open card under it has the same.
+    expect(html).toMatch(/<h2[^>]*>Volgende wedstrijd<span class="hf-visually-hidden">: FC Twente<\/span><\/h2>/)
     expect(html).toContain('De wedstrijd is begonnen. Na de rust zie je je eerste punten.')
     expect(html).toContain('href="/wedstrijden/2026-27/2026-11-21-fc-twente"')
     expect(html).toContain('Naar de <span class="hf-icon-tail">wedstrijd')
@@ -177,7 +188,7 @@ describe('the card of a match that has begun', () => {
 
 describe('the card without a match', () => {
   it('says that the next match is not known yet', () => {
-    expect(renderToStaticMarkup(<NoMatchCard heading="Daarna" id="kop" />)).toContain(
+    expect(renderToStaticMarkup(<NoMatchCard heading="Volgende wedstrijd" id="kop" />)).toContain(
       'De volgende wedstrijd is nog niet bekend.',
     )
   })

@@ -1,8 +1,8 @@
+import { predictionMatches } from '@fansite/db/prediction-matches'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { fjouwerCrowd } from '#src/fans/fjouwer-crowd'
-import { predictionMatches } from '#src/fans/prediction'
 import { matchCrowd, oldMatchCrowd } from '#src/fans/prediction-crowd'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { getLeagueResults, getMatchData } from '#src/matches'
@@ -26,7 +26,7 @@ vi.mock('#src/fans/prediction-crowd', async (importOriginal) => ({
   matchCrowd: vi.fn(),
   oldMatchCrowd: vi.fn(),
 }))
-vi.mock('#src/fans/prediction', async (importOriginal) => ({
+vi.mock('@fansite/db/prediction-matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   predictionMatches: vi.fn(),
 }))
@@ -113,7 +113,7 @@ beforeEach(() => {
   vi.mocked(getPublicReport).mockImplementation((season, slug) =>
     Promise.resolve(season === '2026/27' && slug === '2026-10-24-testdorp-fc' ? played() : undefined),
   )
-  vi.mocked(predictionMatches).mockResolvedValue({ next: { id: 1 } } as never)
+  vi.mocked(predictionMatches).mockResolvedValue({ next: { id: 1 }, upcoming: [{ id: 1 }] } as never)
   vi.mocked(matchCrowd).mockReset().mockResolvedValue(undefined)
   vi.mocked(oldMatchCrowd).mockReset()
   vi.mocked(fjouwerCrowd).mockReset().mockResolvedValue(crowd)

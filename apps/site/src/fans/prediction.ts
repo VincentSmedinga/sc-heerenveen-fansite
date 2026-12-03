@@ -5,10 +5,10 @@ import { isOpen, type PredictionMatch, predictionMatches } from '@fansite/db/pre
 import { predictionMaxGoals, predictions } from '@fansite/db/schema'
 import { and, eq, sql } from 'drizzle-orm'
 
-// The game Prognose (issue 1447): which match a supporter can predict, the checks of the four
-// numbers, and the write that keeps the deadline. The page and the action only call these. The
-// rule of which match can be predicted is in `@fansite/db/prediction-matches`, so the importer
-// can use it for the reminder (issue 1461).
+// The game Prognose (issues 1447 and 1907): which matches a supporter can predict, the checks
+// of the four numbers, and the write that keeps the deadline. The page and the action only call
+// these. The rule of which matches can be predicted is in `@fansite/db/prediction-matches`, so
+// the importer can use it for the reminder (issue 1461).
 
 export {
   closedCardHours,
@@ -16,10 +16,17 @@ export {
   type PredictionMatch,
   type PredictionMatches,
   predictionMatches,
+  upcomingCount,
 } from '@fansite/db/prediction-matches'
 
 /** The address of the page of the game. */
 export const predictionPath = '/fans/prognose'
+
+/** The anchor of the card of a match on the page of the game: `wedstrijd-1234`. */
+export const matchAnchor = (matchId: number) => `wedstrijd-${matchId}`
+
+/** The address of the card of a match on the page of the game. */
+export const matchCardPath = (matchId: number) => `${predictionPath}#${matchAnchor(matchId)}`
 
 /** The name of the button that saves the form: its value is the number of the match. */
 export const matchField = 'wedstrijd'
@@ -94,14 +101,23 @@ export type ParsedPrediction =
 export type SaveResult = { answer: 'closed' } | { answer: 'saved'; changed: boolean }
 
 /**
- * Whether the form stands open for the match now: it is the match that can be predicted
- * (`predictionMatches`), and its kick-off is known and has not come. The write and the card
- * Prognose on the page of a match ask this one question, so the rule lives in one place.
+ * Whether the form stands open for the match now (`openFormMatch`). The write, the action and
+ * the card Prognose on the page of a match ask this one question, so the rule lives in one
+ * place.
  */
 export async function isFormOpen(db: Database, matchId: number, now = new Date()) {
-  const { next } = await predictionMatches(db, now)
+  return (await openFormMatch(db, matchId, now)) !== undefined
+}
 
-  return next !== undefined && next.id === matchId && isOpen(next, now)
+/**
+ * The match of a form, while its form stands open now: it is one of the matches to come
+ * (`upcoming` of `predictionMatches`), and its kick-off is known and has not come. Otherwise
+ * `undefined`.
+ */
+export async function openFormMatch(db: Database, matchId: number, now = new Date()) {
+  const { upcoming } = await predictionMatches(db, now)
+
+  return upcoming.find((match) => match.id === matchId && isOpen(match, now))
 }
 
 /**

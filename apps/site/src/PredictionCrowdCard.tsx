@@ -12,7 +12,7 @@ import { isFansPartOn } from '@fansite/shared/fans-env'
 
 import { getDatabase } from '#src/database'
 import { reasonOf } from '#src/errors'
-import { isFormOpen, isOpen, predictionPath } from '#src/fans/prediction'
+import { isFormOpen, isOpen, matchCardPath, predictionPath } from '#src/fans/prediction'
 import { type MatchCrowd, matchCrowd, oldMatchCrowd, shareText } from '#src/fans/prediction-crowd'
 
 // The card Prognose on the page of a match (issue 1453): what supporters predicted, as figures
@@ -101,8 +101,8 @@ export async function loadPredictionCrowd(
   }
 
   const reveal = match.kickoffAt !== null && match.kickoffAt.getTime() <= now.getTime()
-  // The form is not open for every match to come. `isOpen` first, so a match that has begun or
-  // has no known kick-off asks the database nothing more.
+  // The form is open for the first matches to come only (`isFormOpen`). `isOpen` first, so a
+  // match that has begun or has no known kick-off asks the database nothing more.
   const formOpen = isOpen(match, now) && (await isFormOpen(getDatabase().db, match.id, now))
   const crowd = await matchCrowd(match.id, reveal)
 
@@ -130,9 +130,9 @@ export function OldPredictionCrowdCard({ crowd }: { crowd: MatchCrowd }) {
 
 /**
  * The card Prognose: the heading with "Van de fans" beside it, and the figures. The link to the
- * game stands there while the form of this match is open: "Voorspel als eerste" when nobody
- * predicted, "Voorspel ook" after that. "Stand Prognose" after the match goes to the ranking of
- * this match.
+ * card of this match on the page of the game stands there while its form is open: "Voorspel als
+ * eerste" when nobody predicted, "Voorspel ook" after that. "Stand Prognose" after the match
+ * goes to the ranking of this match.
  */
 export function PredictionCrowdCard({
   data,
@@ -150,7 +150,9 @@ export function PredictionCrowdCard({
       </GameHeading>
       <PredictionCrowd {...crowdProps(data)} />
       {data.formOpen ? (
-        <CardLink href={predictionPath}>{data.crowd.count === 0 ? 'Voorspel als eerste' : 'Voorspel ook'}</CardLink>
+        <CardLink href={matchCardPath(matchId)}>
+          {data.crowd.count === 0 ? 'Voorspel als eerste' : 'Voorspel ook'}
+        </CardLink>
       ) : null}
       {played && data.crowd.after !== undefined ? (
         <CardLink href={`${predictionPath}/stand?wedstrijd=${matchId}`}>Stand Prognose</CardLink>

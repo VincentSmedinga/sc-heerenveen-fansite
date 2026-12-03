@@ -54,7 +54,7 @@ beforeEach(() => {
   }
 
   vi.mocked(predictionMatches).mockReset()
-  vi.mocked(predictionMatches).mockResolvedValue({ next: match })
+  vi.mocked(predictionMatches).mockResolvedValue({ next: match, upcoming: [match] })
   vi.mocked(findRatingWindow).mockReset()
   vi.mocked(findRatingWindow).mockResolvedValue(openWindow)
   vi.mocked(fjouwerMatch).mockReset()
@@ -128,7 +128,7 @@ describe('the games that are open', () => {
       { ...match, kickoffAt: null },
       { ...match, kickoffAt: new Date('2026-11-20T10:00:00Z') },
     ]) {
-      vi.mocked(predictionMatches).mockResolvedValue(next === undefined ? {} : { next })
+      vi.mocked(predictionMatches).mockResolvedValue(next === undefined ? { upcoming: [] } : { next, upcoming: [next] })
       expect(await names()).not.toContain('prognose')
     }
   })
