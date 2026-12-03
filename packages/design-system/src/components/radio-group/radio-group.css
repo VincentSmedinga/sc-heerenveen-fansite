@@ -46,11 +46,6 @@
     gap: var(--hf-space-xs);
   }
 
-  /* In line with the text of the label: past the radio button and the space after it. */
-  .hf-radio-group-hint {
-    padding-inline-start: calc(1.5rem + var(--hf-space-s));
-  }
-
   .hf-radio-group-label {
     align-items: center;
     cursor: pointer;
@@ -58,5 +53,24 @@
     font-weight: var(--hf-body-font-weight);
     min-block-size: var(--hf-size-control);
     overflow-wrap: anywhere;
+  }
+
+  /*
+   * An option with a hint: two columns, the radio button and its text. The label takes both
+   * columns (subgrid), and the hint the second, so it starts where the text of the label starts.
+   */
+  .hf-radio-group-option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+
+    > .hf-radio-group-label {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+  }
+
+  .hf-radio-group-hint {
+    grid-column: 2;
   }
 }

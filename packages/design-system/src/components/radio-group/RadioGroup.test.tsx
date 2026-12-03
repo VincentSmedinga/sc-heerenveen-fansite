@@ -181,4 +181,9 @@ describe('radio-group.css', () => {
   it('puts options with a hint of their own under each other', () => {
     expect(css).toMatch(/\.hf-radio-group-options:has\(\.hf-radio-group-option\) \{[^}]*flex-direction: column;/u)
   })
+
+  it('starts the hint of an option where the text of its label starts, in the second column', () => {
+    expect(css).toMatch(/> \.hf-radio-group-label \{[^}]*grid-template-columns: subgrid;/u)
+    expect(css).toMatch(/\.hf-radio-group-hint \{[^}]*grid-column: 2;/u)
+  })
 })
