@@ -261,6 +261,35 @@ describe('the card Prognose on the page of a match with a report', () => {
     expect(html).not.toContain('hf-outcome-bar')
   })
 
+  it('invites to be the first on the report of a match to come, while its form is open', async () => {
+    const reported = played()
+
+    vi.mocked(getPublicReport).mockImplementation((season, slug) =>
+      Promise.resolve(
+        season === '2026/27' && slug === '2026-10-24-testdorp-fc'
+          ? {
+              ...reported,
+              match: {
+                ...reported.match,
+                goalsAgainst: null,
+                goalsFor: null,
+                id: 1,
+                kickoffAt,
+                status: 'scheduled' as const,
+              },
+            }
+          : undefined,
+      ),
+    )
+    vi.mocked(matchCrowd).mockResolvedValue(undefined)
+
+    const html = await render('2026-27', '2026-10-24-testdorp-fc')
+
+    expect(headings(html)).toContain('Prognose')
+    expect(plain(html)).toContain('Nog niemand voorspelde deze wedstrijd.')
+    expect(html).toMatch(/<a[^>]*href="\/fans\/prognose"[^>]*>Voorspel als eerste<\/a>/)
+  })
+
   it('has no card when the game is off', async () => {
     vi.stubEnv('FANS_PROGNOSE', 'off')
 
