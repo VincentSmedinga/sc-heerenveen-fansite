@@ -85,4 +85,14 @@ export const releaseNotes: ReleaseNotes = {
     'Wedstrijden: 2006/07 en 2007/08 zijn aangevuld, en de nacompetitie van 1993 staat erbij.',
     'Nieuws: nieuwe bron L1 Nieuws. Een verhaal uit meer kranten van Mediahuis zie je nog maar één keer.',
   ],
+  '0.9.0': [
+    "Wedstrijden: Cijfers is vervangen door pagina's per thema. In de balk staan Seizoen, Resultaten, Doelpunten, Rondom, Historie en Beker en Europa.",
+    'Op Seizoen: hoe ver we kwamen in de beker, in Europa en in de play-offs. In de grafiek staat het seizoen ervoor als stippellijn.',
+    'Op Historie: de hoofdtrainers in Seizoen voor seizoen, en onze mijlpalen in de Eredivisie.',
+    'Op Resultaten: de uitslagen per dag van de week. Op Doelpunten: de meeste doelpunten in één wedstrijd. Op Rondom: de toeschouwers per seizoen in een grafiek.',
+    'Spelers: ook per thema. In de balk staan Doelpunten, Speeltijd, Historie, Overzicht en Zoeken.',
+    'Op Doelpunten: records, hattricks, strafschoppen en matchwinnaars. Op Speeltijd: kaarten, doelmannen en wie de hele wedstrijd speelde.',
+    'Op Historie van Spelers: waar onze spelers vandaan kwamen door de jaren, en hoe oud de selectie was.',
+    'Tot 1995 kreeg je 2 punten voor een zege. Zo tellen de kaarten van die seizoenen nu ook. De bekerrondes van 1990/91 tot 2006/07 hebben nu een naam.',
+  ],
 }
