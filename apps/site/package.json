@@ -20,6 +20,7 @@
     "assemble": "node scripts/assemble.js",
     "build": "node ../../scripts/heavy-lock.js -- sh -c 'tsc -b && next build'",
     "dev": "node ../../scripts/worktree-env.js run --database --seed --ports site -- next dev --port {SITE_PORT}",
+    "error-pages": "node scripts/make-error-pages.js",
     "icons": "node scripts/make-icons.js",
     "measure-name-widths": "node scripts/measure-name-widths.js",
     "screenshots": "node scripts/screenshots.js",

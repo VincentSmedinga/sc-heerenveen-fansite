@@ -23,6 +23,7 @@ De workflow [`acceptance.yml`](../.github/workflows/acceptance.yml) doet bij elk
    De database krijgt de tabellen maar niet de seed, dus er zijn geen feeds en de importer vraagt geen echte site iets.
    Start de importer niet of bereikt hij de database niet, dan wordt de run rood.
 4. Hij kopieert de map met rsync over SSH, op poort 26, naar de map van de app op de host.
+   Daarna kopieert hij de storingspagina `storing.html` naar de documentroot (zie _De storingspagina_).
 5. Hij raakt `tmp/restart.txt` aan, zodat de host de app opnieuw start.
 6. Hij vraagt <https://acc.sc.heerenveen.org/bronnen> op, tot een minuut lang.
    Hij faalt als de pagina niet met 200 antwoordt, geen echte bron toont (de link naar de site van de Leeuwarder Courant, `https://www.lc.nl`) of nog een testbron toont (Testkrant).
@@ -407,6 +408,7 @@ Een agent heeft daar geen toegang.
    | `SSH_HOST`        | De hostnaam van de SSH-server                                      |
    | `SSH_USER`        | De gebruikersnaam voor SSH, dezelfde als die van DirectAdmin       |
    | `DEPLOY_PATH`     | Het volledige pad van de map van de app, zonder slash aan het eind |
+   | `DOCUMENT_ROOT`   | Het volledige pad van `public_html`, zie _De storingspagina_       |
 
 7. **Eerste deploy.**
    Start de workflow met _Actions → Acceptance → Run workflow_, of voeg een wijziging samen met `main`.
@@ -559,6 +561,66 @@ Zo kan niemand nagaan wie een account heeft.
   FROM audit_log l JOIN admin_users u ON u.id = l.user_id
   ORDER BY l.id DESC LIMIT 20
   ```
+
+## De storingspagina
+
+Antwoordt de app niet, dan toont de host onze eigen pagina `storing.html` in plaats van zijn kale foutpagina.
+Dat gebeurt na een crash, of als de app na een deploy of een herstart niet opstart.
+LiteSpeed geeft dan status 503.
+Een regel `ErrorDocument` in de `.htaccess` van `public_html` laat LiteSpeed dan ons bestand tonen, met dezelfde status.
+Een bestand in `public_html` gaat voor de app (zie _Wat de eerste deploy ons leerde_), dus de pagina werkt ook zonder app.
+De eigen foutpagina van de site, als de database niet werkt, maakt de app zelf; die blijft zoals hij is.
+
+Het bestand staat in de repository, in `apps/site/public/storing.html`.
+`pnpm --filter site error-pages` maakt het uit de kleuren en het logo van het designsysteem.
+Een test faalt als het bestand niet meer gelijk is aan wat het script maakt.
+Het bestand staat op zichzelf: het laadt geen ander bestand en gebruikt het lettertype van het systeem.
+
+Bij elke deploy kopieert de workflow alleen dat ene bestand naar de documentroot.
+Hij verwijdert daar niets en raakt de `.htaccess` nooit aan.
+Hij kopieert vóór de herstart, zodat de pagina er al staat als de nieuwe app niet opstart.
+Ontbreekt het geheim `DOCUMENT_ROOT`, dan slaat hij de stap over met de melding _Error page skipped_, en de run gaat door.
+Eindigt het pad niet op `/domains/acc.sc.heerenveen.org/public_html`, dan stopt de run.
+
+### Eenmalig instellen
+
+De eigenaar doet dit zelf, één keer.
+Een agent heeft geen toegang tot de host.
+
+1. Zet in GitHub, in de omgeving `acceptatie`, het geheim `DOCUMENT_ROOT`: het volledige pad van `public_html`, zonder slash aan het eind.
+   Dat is `DEPLOY_PATH` met `public_html` in plaats van de map van de app, dus `/home/<gebruiker>/domains/acc.sc.heerenveen.org/public_html`.
+2. Start de workflow met _Actions → Acceptance → Run workflow_.
+   Kijk daarna of `https://acc.sc.heerenveen.org/storing.html` de pagina toont.
+3. Open met SSH de `.htaccess` in `public_html` en zet deze drie regels **onder** het blok van CloudLinux:
+
+   ```apache
+   ErrorDocument 502 /storing.html
+   ErrorDocument 503 /storing.html
+   ErrorDocument 504 /storing.html
+   ```
+
+   Er komt geen regel voor 500.
+   Die fout geeft de app zelf, met zijn eigen foutpagina.
+
+### Controleren dat het werkt
+
+Laat de app crashen bij het opstarten, zoals we op 3 december 2026 deden.
+Doe dat met SSH en niet in DirectAdmin, want een wijziging daar kan de regels weghalen (zie hieronder).
+Geef in de map van de app `apps/site/server.js` tijdelijk een andere naam, en raak `tmp/restart.txt` aan.
+Vraag dan een pagina op:
+
+```sh
+curl -sS -o /dev/null -w '%{http_code}\n' https://acc.sc.heerenveen.org/
+```
+
+Dat moet `503` geven, en in de browser zie je de kop "De site doet het even niet".
+Geef daarna `apps/site/server.js` zijn naam terug, raak `tmp/restart.txt` weer aan en controleer dat de site weer antwoordt.
+
+### Na een wijziging van de app in DirectAdmin
+
+Wijzig je de instellingen van de app in DirectAdmin, dan schrijft DirectAdmin het blok van CloudLinux in de `.htaccess` opnieuw.
+Niet getest is of de regels van `ErrorDocument` dan blijven staan.
+Kijk daarom na zo'n wijziging of de drie regels er nog staan, en zet ze terug als ze weg zijn.
 
 ## Controleren
 
@@ -847,3 +909,4 @@ Productie komt met #33, met een eigen omgeving in GitHub en een eigen app op de 
 Die app krijgt `SITE_ENV=production`; zonder die waarde blijft de site uit de zoekmachines.
 De regels van `FANS_` laat hij weg, zodat het hoofdstuk Fans uit staat tot de projecteigenaar een regel zet.
 De back-ups van productie gaan zoals in [`back-ups.md`](back-ups.md), met een eigen bestand met instellingen en een eigen map.
+De storingspagina krijgt op productie dezelfde stap in de workflow, met een eigen geheim `DOCUMENT_ROOT`, en dezelfde regels in de eigen `.htaccess` (zie _De storingspagina_).

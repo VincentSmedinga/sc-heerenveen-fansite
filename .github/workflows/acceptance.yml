@@ -1,6 +1,6 @@
 # Puts every merge to main on the acceptance environment, https://acc.sc.heerenveen.org. It builds the site and the
-# importer, starts the build the way the host does to check it, runs the importer once, copies both over SSH and checks
-# the sources page. The site makes its own tables and puts the real sources in them when the host starts it, and cron
+# importer, starts the build the way the host does to check it, runs the importer once, copies both over SSH, puts the
+# error page storing.html in the document root and checks the sources page. The site makes its own tables and puts the real sources in them when the host starts it, and cron
 # starts the importer there. docs/acceptatieomgeving.md says what the owner sets up on the host and in GitHub. Until the
 # secrets are there, the job builds and checks, and skips the copy and the last check with a notice, so main stays green.
 
@@ -122,6 +122,36 @@ jobs:
           rsync -az --delete --exclude=/tmp/ --exclude=/.htaccess --exclude=/stderr.log \
             -e "ssh -p 26 -i $HOME/.ssh/acceptance_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
             "$RUNNER_TEMP/site/" "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+
+      # The page that the web server shows when the app doesn't answer, through the ErrorDocument lines that the owner put
+      # in the .htaccess of the document root (see docs/acceptatieomgeving.md). It is the one file this step writes there:
+      # it copies that file by its name, deletes nothing and never reads or writes the .htaccess. It comes before the
+      # restart, so the page is there if the new app doesn't start. Without the secret DOCUMENT_ROOT the step says so and
+      # the run goes on. A path that is not the document root of acc.sc.heerenveen.org stops the run, as in storybook.yml:
+      # absolute, without .., and ending in /domains/acc.sc.heerenveen.org/public_html.
+      - name: Copy the error page to the document root
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          DOCUMENT_ROOT: ${{ secrets.DOCUMENT_ROOT }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          if [ -z "$DOCUMENT_ROOT" ]; then
+            echo "::notice title=Error page skipped::DOCUMENT_ROOT is not set in the environment acceptatie. See docs/acceptatieomgeving.md."
+            exit 0
+          fi
+          if ! printf '%s\n' "$DOCUMENT_ROOT" | grep -Eq '^/[A-Za-z0-9._/-]+/domains/acc\.sc\.heerenveen\.org/public_html$' \
+            || printf '%s\n' "$DOCUMENT_ROOT" | grep -Fq '..'; then
+            echo "::error title=Error page stopped::DOCUMENT_ROOT in the environment acceptatie is not the document root of acc.sc.heerenveen.org (an absolute path that ends in /domains/acc.sc.heerenveen.org/public_html). See docs/acceptatieomgeving.md."
+            exit 1
+          fi
+          if [ ! -s apps/site/public/storing.html ]; then
+            echo "::error title=Error page stopped::apps/site/public/storing.html is missing or empty, so nothing is copied."
+            exit 1
+          fi
+          rsync -tz --chmod=F644 \
+            -e "ssh -p 26 -i $HOME/.ssh/acceptance_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes" \
+            apps/site/public/storing.html "$SSH_USER@$SSH_HOST:$DOCUMENT_ROOT/storing.html"
 
       # The host starts the app again when tmp/restart.txt changes.
       - name: Restart the app
