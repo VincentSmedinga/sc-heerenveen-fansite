@@ -1,11 +1,12 @@
+import { predictionMatches } from '@fansite/db/prediction-matches'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { predictionMatches } from '#src/fans/prediction'
 import { type MatchCrowd, matchCrowd, oldMatchCrowd } from '#src/fans/prediction-crowd'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import { getClubNews, getClubPage, getSquadPersonIds, getStadiumPlace } from '#src/opponents'
+import { loadPredictionCrowd, PredictionCrowdCard } from '#src/PredictionCrowdCard'
 import { getPreviewMatch, getPublicReport } from '#src/report-data'
 import { matchData } from '#src/test-matches'
 import { reportedMatch } from '#src/test-reports'
@@ -14,6 +15,8 @@ import { withoutIcons } from '#src/without-icons'
 import MatchPage from './page'
 
 // The card Prognose on the page of a match (issue 1453), on the report and on the preview.
+// While the form of a match is open, the preview has the card without predictions too (issue
+// 1906).
 
 vi.mock('#src/database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('#src/fans/prediction-crowd', async (importOriginal) => ({
@@ -21,7 +24,7 @@ vi.mock('#src/fans/prediction-crowd', async (importOriginal) => ({
   matchCrowd: vi.fn(),
   oldMatchCrowd: vi.fn(),
 }))
-vi.mock('#src/fans/prediction', async (importOriginal) => ({
+vi.mock('@fansite/db/prediction-matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   predictionMatches: vi.fn(),
 }))
@@ -48,6 +51,7 @@ vi.mock('#src/report-data', async (importOriginal) => ({
 
 // The afternoon of Friday 20 November 2026, the day before the match of the preview.
 const now = new Date('2026-11-20T13:40:00Z')
+const kickoffAt = new Date('2026-11-21T19:00:00Z')
 
 const render = async (seizoen = '2026-27', wedstrijd = '2026-11-21-testdorp-fc') =>
   withoutIcons(renderToStaticMarkup(await MatchPage({ params: Promise.resolve({ seizoen, wedstrijd }) })))
@@ -68,7 +72,7 @@ const preview = (values = {}) => ({
     goalsAgainst: null,
     goalsFor: null,
     home: false,
-    kickoffAt: new Date('2026-11-21T19:00:00Z'),
+    kickoffAt,
     matchDate: '2026-11-21',
     referee: null,
     round: 'Speelronde 13',
@@ -105,7 +109,8 @@ beforeEach(() => {
   vi.mocked(getStadiumPlace).mockResolvedValue('Testdorp')
   vi.mocked(getPublicReport).mockResolvedValue(undefined)
   vi.mocked(getPreviewMatch).mockResolvedValue(preview())
-  vi.mocked(predictionMatches).mockResolvedValue({ next: { id: 1 } } as never)
+  // The form is open for match 1, the next match, with the kick-off of the preview.
+  vi.mocked(predictionMatches).mockResolvedValue({ next: { id: 1, kickoffAt } } as never)
   vi.mocked(matchCrowd).mockReset()
   vi.mocked(oldMatchCrowd).mockReset()
 })
@@ -151,10 +156,35 @@ describe('the card Prognose on the Voorbeschouwing', () => {
     expect(predictionMatches).not.toHaveBeenCalled()
   })
 
-  it('has no card for a match nobody predicted', async () => {
+  it('invites the visitor to be the first while the form of this match is open and nobody predicted', async () => {
     vi.mocked(matchCrowd).mockResolvedValue(undefined)
+    vi.mocked(getPreviewMatch).mockResolvedValue(preview({ id: 1 }))
+
+    const html = await render()
+    const text = plain(html)
+
+    expect(headings(html)).toContain('Prognose')
+    expect(html).toMatch(/<h2[^>]*>.*?Prognose.*?<\/h2>/s)
+    expect(text).toContain('Van de fans')
+    expect(text).toContain('Nog niemand voorspelde deze wedstrijd.')
+    expect(html).toMatch(/<a[^>]*href="\/fans\/prognose"[^>]*>Voorspel als eerste<\/a>/)
+    expect(text).not.toContain('Voorspel ook')
+    expect(text).not.toContain('Wat ze voorspelden')
+  })
+
+  it('has no card for a match nobody predicted when the form is for another match', async () => {
+    vi.mocked(matchCrowd).mockResolvedValue(undefined)
+    vi.mocked(getPreviewMatch).mockResolvedValue(preview({ id: 2 }))
 
     expect(headings(await render())).not.toContain('Prognose')
+  })
+
+  it('has no card for a match nobody predicted without a known kick-off', async () => {
+    vi.mocked(matchCrowd).mockResolvedValue(undefined)
+    vi.mocked(getPreviewMatch).mockResolvedValue(preview({ id: 1, kickoffAt: null }))
+
+    expect(headings(await render())).not.toContain('Prognose')
+    expect(predictionMatches).not.toHaveBeenCalled()
   })
 
   it('keeps the page when the figures cannot be read', async () => {
@@ -305,5 +335,76 @@ describe('the card Prognose on the page of an old match (issue 1457)', () => {
 
     expect(headings(await render('2026-27', '2026-10-24-testdorp-fc'))).not.toContain('Prognose')
     expect(oldMatchCrowd).not.toHaveBeenCalled()
+  })
+})
+
+describe('loadPredictionCrowd', () => {
+  const open = { id: 1, kickoffAt }
+
+  it('gives a count of 0 for an open match nobody predicted', async () => {
+    vi.mocked(matchCrowd).mockResolvedValue(undefined)
+
+    expect(await loadPredictionCrowd(open, now)).toEqual({ crowd: { count: 0 }, formOpen: true, reveal: false })
+    expect(matchCrowd).toHaveBeenCalledWith(1, false)
+  })
+
+  it('gives the count for an open match with one prediction, and with many', async () => {
+    vi.mocked(matchCrowd).mockResolvedValue({ count: 1 })
+
+    expect(await loadPredictionCrowd(open, now)).toEqual({ crowd: { count: 1 }, formOpen: true, reveal: false })
+
+    vi.mocked(matchCrowd).mockResolvedValue({ count: 1234 })
+
+    expect(await loadPredictionCrowd(open, now)).toEqual({ crowd: { count: 1234 }, formOpen: true, reveal: false })
+  })
+
+  it('gives nothing for a closed match nobody predicted: another match, no kick-off or after it', async () => {
+    vi.mocked(matchCrowd).mockResolvedValue(undefined)
+
+    expect(await loadPredictionCrowd({ id: 2, kickoffAt }, now)).toBeUndefined()
+    expect(await loadPredictionCrowd({ id: 1, kickoffAt: null }, now)).toBeUndefined()
+    expect(await loadPredictionCrowd(open, new Date('2026-11-21T19:30:00Z'))).toBeUndefined()
+  })
+
+  it('keeps the count of a closed match that was predicted, without the form', async () => {
+    vi.mocked(matchCrowd).mockResolvedValue({ count: 3 })
+
+    expect(await loadPredictionCrowd({ id: 2, kickoffAt }, now)).toEqual({
+      crowd: { count: 3 },
+      formOpen: false,
+      reveal: false,
+    })
+  })
+
+  it('gives nothing and asks nothing when the game is off', async () => {
+    vi.stubEnv('FANS_PROGNOSE', 'off')
+
+    expect(await loadPredictionCrowd(open, now)).toBeUndefined()
+    expect(matchCrowd).not.toHaveBeenCalled()
+    expect(predictionMatches).not.toHaveBeenCalled()
+  })
+})
+
+describe('PredictionCrowdCard', () => {
+  const card = (count: number, formOpen = true) =>
+    renderToStaticMarkup(
+      <PredictionCrowdCard data={{ crowd: { count }, formOpen, reveal: false }} matchId={1} played={false} />,
+    )
+
+  it('invites to be the first without predictions', () => {
+    const html = card(0)
+
+    expect(plain(html)).toContain('Prognose Van de fans Nog niemand voorspelde deze wedstrijd. Voorspel als eerste')
+    expect(html).toMatch(/<h2[^>]*id="prognose-supporters"/)
+  })
+
+  it('says the count with predictions, and "Voorspel ook"', () => {
+    expect(plain(card(1))).toContain('1 fan voorspelde deze wedstrijd. Wat ze voorspelden, zie je bij de aftrap.')
+    expect(plain(card(1))).toContain('Voorspel ook')
+    expect(plain(card(2))).toContain('2 fans voorspelden deze wedstrijd.')
+  })
+
+  it('has no link while the form is not open', () => {
+    expect(card(3, false)).not.toContain('<a')
   })
 })

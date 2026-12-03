@@ -7557,6 +7557,8 @@
 - **Later:** zie _De kaarten in de smalle kolom van een wedstrijdpagina staan in één sectie_ (26 november 2026): op de voorbeschouwing staat de kaart Prognose onder "Onze schutters" en boven "Onderling" en "Nieuws".
   Op de pagina van een wedstrijd staat hij in de sectie "Van de fans en de bron".
 - **Later:** zie _De kaarten van de fans staan op elk scherm direct onder de uitslag_ (30 november 2026): op de pagina van een wedstrijd met verslag staat de kaart Prognose in de rij onder de uitslag, in de sectie "Van de fans".
+- **Later:** zie _De kaart Prognose staat op de pagina van een komende wedstrijd zolang het formulier openstaat, ook zonder voorspellingen_ (2 december 2026): de kaart Prognose heeft dan niet altijd iets te tonen.
+  Een spel zonder iets te tonen heeft nog steeds geen kaart na de aftrap, en bij een komende wedstrijd waarvoor het formulier niet openstaat.
 
 - **Datum:** 21 november 2026
 - **Besluit:** de cijfers van de kaart Prognose komen uit één lezing per wedstrijd (`matchCrowd`), een minuut gecachet voor elk van de twee standen: voor de aftrap en vanaf de aftrap.
@@ -9918,3 +9920,18 @@
   De kaart volgt de verslagen.
   In die kopie staat in twee verslagen dat de doelman in de 90e minuut het veld verliet, dus telt de kaart 153 keer de nul, tot die verslagen zijn verbeterd.
 - **Alternatieven:** de nul ook voor een doelman die gewisseld werd of inviel (dan krijgen twee doelmannen in één wedstrijd de nul); een top 5 op de keren de nul (de bank en de weinig gebruikte doelmannen vallen dan weg); nieuwe woorden "Wedstrijden" en "Nul gehouden" in `tableColumns` (dan heeft dezelfde kolom op twee pagina's twee namen).
+
+## De kaart Prognose staat op de pagina van een komende wedstrijd zolang het formulier openstaat, ook zonder voorspellingen
+
+- **Datum:** 2 december 2026
+- **Besluit:** de kaart toont bij een wedstrijd waarvoor het formulier openstaat het aantal voorspellingen, of zegt dat niemand voorspelde, en linkt naar het spel (#1906).
+  Een wedstrijd waarvoor het formulier niet openstaat, houdt de kaart alleen als iemand voorspelde.
+  - **De tekst zonder voorspellingen:** "Nog niemand voorspelde deze wedstrijd." en de link "Voorspel als eerste" naar `/fans/prognose`.
+    Met voorspellingen blijft het "Voorspel ook".
+  - **Wanneer het formulier openstaat:** dat zegt één functie, `isFormOpen` in `apps/site/src/fans/prediction.ts`: de wedstrijd die nu te voorspellen is (`predictionMatches`), met een bekende aftrap die nog niet is geweest.
+    De kaart en het opslaan van een voorspelling vragen het allebei daar.
+    Nu is dat de eerstvolgende wedstrijd; #1907 maakt er drie van, op die ene plek.
+  - **Niets persoonlijks:** de kaart leest alleen het aantal (`matchCrowd`, een minuut gecachet) en of het formulier openstaat, zodat de pagina voor elke bezoeker gelijk blijft.
+- **Waarom:** de pagina van een komende wedstrijd is de plek waar een fan het spel kan vinden, en zonder kaart weet hij niet dat het er is.
+  De beslissing dat een spel zonder iets te tonen geen kaart heeft, bedoelde een afgelopen wedstrijd zonder cijfers.
+- **Alternatieven:** de kaart alleen met voorspellingen, zoals tot nu; een link bij de wedstrijd in plaats van een kaart.

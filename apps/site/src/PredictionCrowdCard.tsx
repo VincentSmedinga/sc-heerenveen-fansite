@@ -12,15 +12,18 @@ import { isFansPartOn } from '@fansite/shared/fans-env'
 
 import { getDatabase } from '#src/database'
 import { reasonOf } from '#src/errors'
-import { isOpen, predictionMatches, predictionPath } from '#src/fans/prediction'
+import { isFormOpen, isOpen, predictionPath } from '#src/fans/prediction'
 import { type MatchCrowd, matchCrowd, oldMatchCrowd, shareText } from '#src/fans/prediction-crowd'
 
 // The card Prognose on the page of a match (issue 1453): what supporters predicted, as figures
 // for a group and never a name. The page is the same for every visitor, so the card reads
-// nothing personal: only the cached figures of the match and the state of the form.
+// nothing personal: only the cached figures of the match and the state of the form. While the
+// form of the match is open, the card is there without predictions too, and invites the
+// visitor to be the first (issue 1906).
 
 /** What the card needs, or nothing when the match has no card. */
 export type PredictionCrowdData = {
+  /** The figures, with a count of 0 while the form is open and nobody predicted. */
   crowd: MatchCrowd
   /** Whether the form is open for this match, so the card can link to it. */
   formOpen: boolean
@@ -34,6 +37,10 @@ const people = (count: number) =>
 /** The properties of `PredictionCrowd` for the figures of a match. */
 export function crowdProps({ crowd, reveal }: Pick<PredictionCrowdData, 'crowd' | 'reveal'>): PredictionCrowdProps {
   const { after, count, spread } = crowd
+
+  if (count === 0) {
+    return { children: 'Nog niemand voorspelde deze wedstrijd.' }
+  }
 
   if (spread === undefined) {
     return { children: reveal ? people(count) : `${people(count)} Wat ze voorspelden, zie je bij de aftrap.` }
@@ -80,9 +87,10 @@ export async function loadOldPredictionCrowd(match: { id: number }): Promise<Mat
 }
 
 /**
- * What the card shows for a match: nothing when the game is off or nobody predicted. Before
- * the kick-off it is the count; from the kick-off the figures too. The match is the one of the
- * page, so the cache gets keys of matches that exist.
+ * What the card shows for a match: nothing when the game is off, or when nobody predicted and
+ * the form of the match is not open. Before the kick-off it is the count, which is 0 when the
+ * form is open and nobody predicted; from the kick-off the figures too. The match is the one of
+ * the page, so the cache gets keys of matches that exist.
  */
 export async function loadPredictionCrowd(
   match: { id: number; kickoffAt: Date | null },
@@ -93,15 +101,14 @@ export async function loadPredictionCrowd(
   }
 
   const reveal = match.kickoffAt !== null && match.kickoffAt.getTime() <= now.getTime()
+  // The form is not open for every match to come. `isOpen` first, so a match that has begun or
+  // has no known kick-off asks the database nothing more.
+  const formOpen = isOpen(match, now) && (await isFormOpen(getDatabase().db, match.id, now))
   const crowd = await matchCrowd(match.id, reveal)
 
   if (crowd === undefined) {
-    return undefined
+    return formOpen ? { crowd: { count: 0 }, formOpen, reveal } : undefined
   }
-
-  // The form is for the first match that has not begun, which is not always this one.
-  const formOpen =
-    !reveal && isOpen(match, now) && (await predictionMatches(getDatabase().db, now)).next?.id === match.id
 
   return { crowd, formOpen, reveal }
 }
@@ -122,9 +129,10 @@ export function OldPredictionCrowdCard({ crowd }: { crowd: MatchCrowd }) {
 }
 
 /**
- * The card Prognose: the heading with "Van de fans" beside it, and the figures. The link
- * "Voorspel ook" stands there while the form of this match is open; "Stand Prognose" after the
- * match goes to the ranking of this match.
+ * The card Prognose: the heading with "Van de fans" beside it, and the figures. The link to the
+ * game stands there while the form of this match is open: "Voorspel als eerste" when nobody
+ * predicted, "Voorspel ook" after that. "Stand Prognose" after the match goes to the ranking of
+ * this match.
  */
 export function PredictionCrowdCard({
   data,
@@ -141,7 +149,9 @@ export function PredictionCrowdCard({
         Prognose
       </GameHeading>
       <PredictionCrowd {...crowdProps(data)} />
-      {data.formOpen ? <CardLink href={predictionPath}>Voorspel ook</CardLink> : null}
+      {data.formOpen ? (
+        <CardLink href={predictionPath}>{data.crowd.count === 0 ? 'Voorspel als eerste' : 'Voorspel ook'}</CardLink>
+      ) : null}
       {played && data.crowd.after !== undefined ? (
         <CardLink href={`${predictionPath}/stand?wedstrijd=${matchId}`}>Stand Prognose</CardLink>
       ) : null}
