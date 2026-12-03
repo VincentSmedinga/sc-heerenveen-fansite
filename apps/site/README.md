@@ -1840,7 +1840,9 @@ Het hoofdmenu en de balk met de spellen komen uit `fansMenu()` in `src/fans.ts`,
 ### De herinnering voor de Prognose
 
 Een stap van de import (`sendReminders` in `packages/db/src/send-reminders.ts`) mailt elke run, dus elk kwartier, supporters met de herinnering aan.
-Hij stuurt alleen de dag voor de aftrap van de eerstvolgende wedstrijd, als het formulier daarvan open staat, vanaf het Nederlandse uur `FANS_REMINDER_HOUR` (standaard 9), en hoogstens `FANS_REMINDER_LIMIT` berichten per run (standaard 100).
+Hij stuurt de dag voor de aftrap van elke open wedstrijd (`upcoming` van `predictionMatches`) een bericht, als het formulier daarvan open staat, vanaf het Nederlandse uur `FANS_REMINDER_HOUR` (standaard 9).
+Liggen twee open wedstrijden op dezelfde dag, dan krijgt een supporter twee berichten.
+Een run stuurt hoogstens `FANS_REMINDER_LIMIT` berichten (standaard 100), voor alle wedstrijden samen en de vroegste aftrap eerst.
 Bij de limiet krijgt de redactie één mail, en de rest volgt bij de volgende runs.
 `FANS_REMINDER_SECRET` (minstens 32 tekens, voor elke omgeving een andere) ondertekent de link in het bericht; zonder die variabele stuurt de stap niets en zegt het logboek het.
 De link opent `/fans/herinnering/uitzetten`, een pagina met een knop die de herinnering uitzet zonder in te loggen.
