@@ -20,11 +20,13 @@ import type {
   OldSiteStoredGoal,
 } from './old-site-report.ts'
 import type { OldSiteDatabase, OldSiteStepReport } from './old-site-step.ts'
+import type { OldSiteSubstitutionCorrection } from './old-site-substitution-corrections.ts'
 
 import { deriveOldSiteGoals, orderedOldSiteGoalEvents } from './old-site-goals.ts'
 import { deriveOldSiteMatches, matchKey, oldSiteSource } from './old-site-matches.ts'
 import { oldSitePlayerIds } from './old-site-players.ts'
 import { deriveOldSiteReport, judgeOldSiteReport, looseNameKey } from './old-site-report.ts'
+import { oldSiteSubstitutionCorrections } from './old-site-substitution-corrections.ts'
 
 /** The key of an appearance within a match, the same as the derived report uses. */
 const appearanceKey = (ours: boolean, name: string) => `${ours ? 'ours' : 'theirs'}|${looseNameKey(name)}`
@@ -48,11 +50,14 @@ type StoredReport = {
  * doubtful, else `bezig`; a match without a line-up gets no report. A match whose report the
  * editors saved (`match_reports.saved_by`) or whose goals they filled in (`goals_edited`) is
  * left as it is, and so is a match from another source. A second run changes nothing.
+ * `corrections` say who went off where the files don't (#1915); a line whose match is not
+ * in the files with a line-up is a line in the log.
  */
 export async function importOldSiteLineups(
   db: Pick<OldSiteDatabase, 'delete' | 'insert' | 'select' | 'update'>,
   oldMatches: readonly OldSiteMatch[],
   oldPlayers: readonly OldSitePlayer[],
+  corrections: readonly OldSiteSubstitutionCorrection[] = oldSiteSubstitutionCorrections,
 ): Promise<OldSiteStepReport> {
   const report: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
   const byCode = new Map(oldPlayers.map((player) => [player.code, player]))
@@ -88,6 +93,14 @@ export async function importOldSiteLineups(
 
   const counts = { bezig: 0, klaar: 0 }
 
+  for (const line of corrections) {
+    if (!oldMatches.some((one) => one.season === line.season && one.code === line.matchCode && one.lineup.length > 0)) {
+      report.lines.push(
+        `the correction '${line.playerIn}' on for '${line.playerOut}' does not fit: ${line.season} ${line.matchCode} is not a match with a line-up in the files`,
+      )
+    }
+  }
+
   for (const one of derived) {
     const { match, values } = one
 
@@ -119,6 +132,7 @@ export async function importOldSiteLineups(
       storedGoals,
       byCode,
       playerIds,
+      corrections,
     )
 
     counts[verdict.status] += 1
@@ -153,7 +167,7 @@ export async function importOldSiteLineups(
  * goals as the database has them and the players of the season. The step `opstellingen` stores
  * the result, and the check report (#880) reads the same result, so they can't drift apart.
  * `aligned` says whether the stored goals are the goals of the files, the only case in which
- * the report links to them.
+ * the report links to them. `corrections` say who went off where the files don't (#1915).
  */
 export function judgeStoredOldSiteMatch(
   match: OldSiteMatch,
@@ -162,6 +176,7 @@ export function judgeStoredOldSiteMatch(
   storedGoals: readonly OldSiteStoredGoal[],
   byCode: ReadonlyMap<string, OldSitePlayer>,
   playerIds: ReadonlyMap<string, number>,
+  corrections: readonly OldSiteSubstitutionCorrection[] = oldSiteSubstitutionCorrections,
 ): { aligned: boolean; verdict: OldSiteReportVerdict; wanted: DerivedOldSiteReport } {
   const { goals, state } = deriveOldSiteGoals(
     match,
@@ -176,6 +191,7 @@ export function judgeStoredOldSiteMatch(
     ? goals.flatMap((goal, index) => (events[index] === undefined ? [] : [{ event: events[index], goal }]))
     : []
   const wanted = deriveOldSiteReport(match, {
+    corrections,
     extraTime: stored.extraTime,
     goals: pairs,
     hasPlayerRow: (key) => playerIds.has(key),

@@ -153,6 +153,10 @@ export function describeNotice(
       return `${cardName(kind)} voor ${subject}: staat niet in de opstelling (de trainer of geen speler), weggelaten`
     case 'card-twice':
       return `${subject} heeft twee keer een ${cardName(kind)}: de tweede is weggelaten`
+    case 'correction-does-not-fit':
+      return kind === 'no-substitute'
+        ? `de correctie '${subject}' erin voor '${other ?? 'onbekend'}' past niet: '${subject}' valt in deze wedstrijd niet in`
+        : `de correctie '${subject}' erin voor '${other ?? 'onbekend'}' past niet: '${other ?? 'onbekend'}' gaat niet in ${minuteText(minute)} eruit of is al vervangen`
     case 'duplicate-player':
       return `${subject} staat twee keer in de opstelling: de tweede is weggelaten`
     case 'early-exit':
@@ -171,6 +175,8 @@ export function describeNotice(
       return `${subject} komt in ${minuteText(minute)} erin en niemand van het team gaat er dan uit`
     case 'red-card-without-minute':
       return `${cardName(kind)} voor ${subject}: geen minuut en ook geen minuut van weggaan, weggelaten`
+    case 'unknown-substitute-out':
+      return `${subject} komt in ${minuteText(minute)} erin, op het einde van de wedstrijd, en het archief zegt niet wie eruit ging`
     case 'unusable-minute':
       return kind === 'lineup'
         ? `${subject} komt erin of gaat eruit na minuut 120: de speler is weggelaten`
