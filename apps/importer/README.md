@@ -2750,6 +2750,10 @@ De stap `opstellingen` ([`src/old-site-lineups.ts`](src/old-site-lineups.ts)) ma
 Wat een verslag wordt, rekent [`src/old-site-report.ts`](src/old-site-report.ts) uit zonder database, zodat een test en het controleverslag hetzelfde resultaat kunnen lezen (`judgeStoredOldSiteMatch` in `src/old-site-lineups.ts` zet het samen met de bewaarde doelpunten).
 
 - De wissels volgen uit de minuut erin en de minuut eruit: een invaller vervangt een speler van zijn team die op dezelfde minuut eruit gaat.
+  Op het einde van de wedstrijd gaat iedereen die uitspeelde op die minuut eruit.
+  Gaan er dan meer spelers van het team eruit dan er invallers komen, dan wijst de stap niemand aan: de invaller krijgt geen wissel, en het verslag blijft `bezig` met de reden dat het archief niet zegt wie eruit ging (#1915).
+  De lijst `oldSiteSubstitutionCorrections` in [`src/old-site-substitution-corrections.ts`](src/old-site-substitution-corrections.ts) zegt wie het was, nu voor twee wedstrijden: NEC uit in 2000/01 en Roda JC uit in 2001/02.
+  Een regel die niet op de bestanden past, komt in de log en verandert niets.
 - Onze ploeg krijgt een formatie (`formation_ours`) als de volgorde van de elf beginspelers en hun linie het eens zijn (`deriveOldSiteFormation` in [`src/old-site-formation.ts`](src/old-site-formation.ts)).
   De linie staat per speler in `players.json` als `line` (`doelman`, `verdediger`, `middenvelder`, `aanvaller` of `null`), uit `speler.linie` van de oude database.
   Het land staat er als `country` (twee hoofdletters of `null`), uit `speler.nationaliteit`, in de codes van de oude site.
