@@ -5144,12 +5144,15 @@
 ## De import kiest niet wie eruit gaat als het archief het niet zegt, en een correctielijst vult het aan
 
 - **Datum:** 3 december 2026
-- **Besluit:** de stap `opstellingen` van `import:old-site` wijst geen speler aan die eruit gaat bij een invaller op het einde van de wedstrijd, als op die minuut meer spelers van zijn team eruit gaan dan er invallers komen (#1915).
+- **Besluit:** de stap `opstellingen` van `import:old-site` verzint niet meer wie eruit gaat bij een invaller op het einde van de wedstrijd (#1915).
+  Gaan op die minuut meer spelers van zijn team eruit dan er invallers komen, dan wijst de stap niemand aan.
   Het einde is minuut 90, of na verlenging de laatste minuut die iemand van het team speelde.
-  De invaller krijgt dan geen wissel, en het verslag blijft `bezig` met de reden `unknown-substitute-out`: het archief zegt niet wie eruit ging.
+  De invaller krijgt dan geen wissel.
+  Het verslag blijft `bezig`, met de reden `unknown-substitute-out`: het archief zegt niet wie eruit ging.
   De reden staat in het logboek en in het controleverslag.
   - **De correctielijst.**
-    `oldSiteSubstitutionCorrections` in `apps/importer/src/old-site-substitution-corrections.ts` noemt per wissel het seizoen en de code van de wedstrijd in het archief, de code van de invaller, de code van de speler die eruit ging en de bron.
+    `oldSiteSubstitutionCorrections` staat in `apps/importer/src/old-site-substitution-corrections.ts`.
+    Per wissel noemt de lijst het seizoen, de code van de wedstrijd in het archief, de invaller, de speler die eruit ging en de bron.
     Er staan twee regels in, met de projecteigenaar als bron: `nec.uit` in `0001` (`thomas.holm` erin voor `dennis.denooijer`) en `rodajc.uit` in `0102` (`thomas.holm` erin voor `jeffrey.talan`).
     Noemt de lijst een wissel, dan volgt de import de lijst, ook vóór het einde.
   - **Een regel die niet past.**
