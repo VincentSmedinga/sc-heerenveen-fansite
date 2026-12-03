@@ -238,6 +238,32 @@ describe('the check report', () => {
     expect(check.yellowWithoutMinute).toBe(1)
   })
 
+  it('lists a line of the corrections of substitutions that does not fit the files', async () => {
+    const data = dataOf(matchesOfTheSeason)
+
+    await importAll(data)
+
+    const line = {
+      matchCode: 'nec.thuis',
+      playerIn: 'nol.speler',
+      playerOut: ourCode(0),
+      season: '0102',
+      source: 'a test',
+    }
+    const check = await buildOldSiteCheck(database.db, data, [line])
+
+    expect(check.corrections).toEqual([
+      {
+        match: { competition: 'Eredivisie', date: '2001-09-01', opponent: 'NEC', season: '2001/02' },
+        text: "de correctie 'nol.speler' erin voor 'aap.speler' past niet: 'nol.speler' valt in deze wedstrijd niet in",
+      },
+    ])
+    expect(formatOldSiteCheck(check, '2026-12-03')).toContain(
+      "## Correcties van wissels die niet passen\n\nEen regel van de lijst `oldSiteSubstitutionCorrections` die niet op de bestanden past.\nDe import leidt de wissel dan af alsof de regel er niet is.\n\n- 2001/02, Eredivisie, 1 september 2001, NEC: de correctie 'nol.speler'",
+    )
+    expect((await buildOldSiteCheck(database.db, data)).corrections).toEqual([])
+  })
+
   it('lists the players whose name comes from their code, once for each code', async () => {
     await importAll(dataOf(matchesOfTheSeason))
 

@@ -10,10 +10,12 @@ import { checkMatchReport } from '@fansite/shared/match-report'
 
 import type { OldSiteEvent, OldSiteLine, OldSiteMatch, OldSitePlayer } from './old-site-file.ts'
 import type { DerivedOldSiteGoal } from './old-site-goals.ts'
+import type { OldSiteSubstitutionCorrection } from './old-site-substitution-corrections.ts'
 
 import { deriveOldSiteFormation } from './old-site-formation.ts'
 import { cleanOldSiteName } from './old-site-names.ts'
 import { isOurCode, oldSitePlayerKey, resolveOldSiteCode } from './old-site-players.ts'
+import { oldSiteSubstitutionCorrections } from './old-site-substitution-corrections.ts'
 
 /** The last minute the database accepts for a substitution or a card. */
 const lastMinute = 120
@@ -87,7 +89,9 @@ export type OldSiteReportAnomaly = { about: OldSiteReportAbout; code: OldSiteRep
  * out. `duplicate-player`: a name twice in a team, the second is left out. `early-exit`: a
  * player goes off before the end without a substitute and without a red card.
  * `no-player-row`: a player of ours has no row in `players`. `no-substitute-out`: a
- * substitute whom nobody replaces.
+ * substitute whom nobody replaces. `unknown-substitute-out`: a substitute who comes on at the
+ * end of the match, when more players of his team go off than substitutes come on, so the
+ * files do not say whom he replaced (#1915).
  * `red-card-without-minute`: a red or yellow-red card that has no minute and no minute of
  * leaving, so it is left out. `unusable-minute`: a minute that the database does not accept.
  */
@@ -97,6 +101,7 @@ export type OldSiteReportAnomalyCode =
   | 'no-player-row'
   | 'no-substitute-out'
   | 'red-card-without-minute'
+  | 'unknown-substitute-out'
   | 'unusable-minute'
 
 export type OldSiteReportNote = { about: OldSiteReportAbout; code: OldSiteReportNoteCode; text: string }
@@ -105,9 +110,17 @@ export type OldSiteReportNote = { about: OldSiteReportAbout; code: OldSiteReport
  * What was left out of the report or added to it, and does not make it `bezig`, each with a
  * line. `yellow-derived`: a yellow-red card whose player has no yellow card in the match gets
  * one, without a minute, because a yellow-red card is a second yellow card.
+ * `correction-does-not-fit`: a line of `oldSiteSubstitutionCorrections` for the match that does
+ * not fit the files, so the substitution is worked out as without it.
  */
 export type OldSiteReportNoteCode =
-  'assist-empty' | 'assist-not-found' | 'card-not-in-lineup' | 'card-twice' | 'goal-scorer-not-found' | 'yellow-derived'
+  | 'assist-empty'
+  | 'assist-not-found'
+  | 'card-not-in-lineup'
+  | 'card-twice'
+  | 'correction-does-not-fit'
+  | 'goal-scorer-not-found'
+  | 'yellow-derived'
 
 /** A name as the report compares it: without accents, capitals and punctuation. */
 export function looseNameKey(name: string): string {
@@ -136,17 +149,19 @@ export type OldSiteStoredGoal = { minute: null | number; ours: boolean; ownGoal:
  * The report of a match with a line-up. `season` is the season of the match (`1999/00`),
  * `extraTime` says whether it had extra time. `goals` are the goals as the step `doelpunten`
  * stores them, or none when that step stores none. `hasPlayerRow` says whether a player of ours
- * has a row in `players` for the season.
+ * has a row in `players` for the season. `corrections` say who went off where the files don't.
  */
 export function deriveOldSiteReport(
   match: OldSiteMatch,
   {
+    corrections = oldSiteSubstitutionCorrections,
     extraTime,
     goals,
     hasPlayerRow,
     oldPlayers,
     season,
   }: {
+    corrections?: readonly OldSiteSubstitutionCorrection[]
     extraTime: boolean
     goals: readonly OldSiteGoalWithEvent[]
     hasPlayerRow: (playerKey: string) => boolean
@@ -157,6 +172,8 @@ export function deriveOldSiteReport(
   const anomalies: OldSiteReportAnomaly[] = []
   const notes: OldSiteReportNote[] = []
   const appearances: DerivedOldSiteAppearance[] = []
+  /** The code of each player of ours in `appearances`, else null. */
+  const codes: (null | string)[] = []
   const found = new Map<string, number>()
 
   // The players, in the order of the file. A name twice in a team is left out the second time.
@@ -213,6 +230,7 @@ export function deriveOldSiteReport(
     }
 
     found.set(key, appearances.length)
+    codes.push(ours ? entry.playerCode : null)
     appearances.push({
       line: player === undefined ? null : (oldPlayers.get(player.code)?.line ?? null),
       minuteIn: entry.minuteIn,
@@ -225,7 +243,8 @@ export function deriveOldSiteReport(
   }
 
   const cards = deriveCards(match, season, oldPlayers, appearances, found, anomalies, notes)
-  const substitutions = deriveSubstitutions(appearances, cards, extraTime, anomalies)
+  const lines = corrections.filter((line) => line.season === match.season && line.matchCode === match.code)
+  const substitutions = deriveSubstitutions(appearances, codes, cards, extraTime, lines, anomalies, notes)
 
   return {
     anomalies,
@@ -385,16 +404,33 @@ function deriveCards(
  * The substitutions: the file has the minute in and the minute out of every player, not who
  * replaced whom. Someone who comes on at minute m replaces a player of the same team who goes
  * off at minute m, is on the pitch and has not been replaced yet; with more than one such
- * player the order of the file decides. Someone who is sent off is not replaced.
+ * player the order of the file decides. At the end of the match that is a guess: everyone who
+ * played it out goes off then. So when more players of the team go off at the end than
+ * substitutes come on, the substitute replaces nobody, unless a line of `lines` (#1915) names
+ * the player; a line names him at any minute, as long as it fits. Someone who is sent off is
+ * not replaced.
  */
 function deriveSubstitutions(
   appearances: readonly DerivedOldSiteAppearance[],
+  codes: readonly (null | string)[],
   cards: readonly DerivedOldSiteCard[],
   extraTime: boolean,
+  lines: readonly OldSiteSubstitutionCorrection[],
   anomalies: OldSiteReportAnomaly[],
+  notes: OldSiteReportNote[],
 ): DerivedOldSiteSubstitution[] {
   const substitutions: DerivedOldSiteSubstitution[] = []
   const sentOff = new Set(cards.filter((card) => card.kind !== 'geel').map((card) => card.appearance))
+
+  for (const line of lines) {
+    if (!appearances.some((one, place) => one.ours && !one.starter && codes[place] === line.playerIn)) {
+      notes.push({
+        about: { kind: 'no-substitute', other: line.playerOut, subject: line.playerIn },
+        code: 'correction-does-not-fit',
+        text: `the correction '${line.playerIn}' on for '${line.playerOut}' does not fit: '${line.playerIn}' does not come on in the match`,
+      })
+    }
+  }
 
   for (const ours of [true, false]) {
     const team = appearances.flatMap((one, place) => (one.ours === ours ? [place] : []))
@@ -407,9 +443,9 @@ function deriveSubstitutions(
       .filter((place) => !appearances[place]!.starter)
       .toSorted((a, b) => appearances[a]!.minuteIn - appearances[b]!.minuteIn)
 
-    for (const place of substitutes) {
+    for (const [index, place] of substitutes.entries()) {
       const sub = appearances[place]!
-      const out = team.find(
+      const candidates = team.filter(
         (other) =>
           other !== place &&
           entered.has(other) &&
@@ -418,7 +454,30 @@ function deriveSubstitutions(
           appearances[other]!.minuteOut === sub.minuteIn &&
           (appearances[other]!.starter || appearances[other]!.minuteIn < sub.minuteIn),
       )
+      const line = lines.find((one) => ours && codes[place] === one.playerIn)
+      let out = line === undefined ? undefined : candidates.find((other) => codes[other] === line.playerOut)
 
+      if (line !== undefined && out === undefined) {
+        notes.push({
+          about: { kind: 'no-player-out', minute: sub.minuteIn, other: line.playerOut, subject: line.playerIn },
+          code: 'correction-does-not-fit',
+          text: `the correction '${line.playerIn}' on for '${line.playerOut}' does not fit: '${line.playerOut}' does not go off in minute ${sub.minuteIn} or is replaced already`,
+        })
+      }
+      if (out === undefined) {
+        const comingOn = substitutes.slice(index).filter((other) => appearances[other]!.minuteIn === sub.minuteIn)
+
+        if (sub.minuteIn === end && candidates.length > comingOn.length) {
+          anomalies.push({
+            about: { minute: sub.minuteIn, subject: sub.name },
+            code: 'unknown-substitute-out',
+            text: `${sub.name} comes on in minute ${sub.minuteIn}, at the end of the match, and the files do not say who went off: ${candidates.length} players of the team go off then`,
+          })
+          continue
+        }
+
+        out = candidates[0]
+      }
       if (out === undefined) {
         anomalies.push({
           about: { minute: sub.minuteIn, subject: sub.name },
