@@ -1126,6 +1126,15 @@ await withEmptyDatabase((database) =>
     assert.match(previewHtml, /class="hf-match-header-outcome">Voorbeschouwing</)
     assert.match(previewHtml, /Nog niet gespeeld: /)
     assert.match(previewHtml, /<meta name="robots" content="noindex/)
+    // It is the first match to come with a kick-off, so the form of the Prognose is open for
+    // it, and nobody predicted it in this database: the card Prognose invites the visitor to be
+    // the first (#1906).
+    assert.match(previewHtml, /<h2[^>]*id="prognose-supporters"[^>]*>(?:(?!<\/h2>).)*Prognose/s)
+    assert.match(previewHtml, /Nog niemand voorspelde deze wedstrijd\./)
+    assert.match(
+      previewHtml,
+      /<a [^>]*href="\/fans\/prognose"[^>]*>Voorspel als (?:<span class="hf-icon-tail">)?eerste/,
+    )
     // The page of a match has the bar of Wedstrijden under the menu, as the page of its season
     // has, with no current sub-page and the theme pages of its season (#1320). The match is of
     // the current season, whose pages have the plain addresses.

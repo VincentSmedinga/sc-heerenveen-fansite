@@ -94,6 +94,17 @@ export type ParsedPrediction =
 export type SaveResult = { answer: 'closed' } | { answer: 'saved'; changed: boolean }
 
 /**
+ * Whether the form stands open for the match now: it is the match that can be predicted
+ * (`predictionMatches`), and its kick-off is known and has not come. The write and the card
+ * Prognose on the page of a match ask this one question, so the rule lives in one place.
+ */
+export async function isFormOpen(db: Database, matchId: number, now = new Date()) {
+  const { next } = await predictionMatches(db, now)
+
+  return next !== undefined && next.id === matchId && isOpen(next, now)
+}
+
+/**
  * Reads the four fields of the form. Each one is one digit from 0 to 9: an empty field is
  * missing, anything else is invalid. It names the club of the field in the error.
  */
@@ -126,7 +137,7 @@ export function parsePrediction(
 
 /**
  * Stores the prediction of a supporter for the match, and replaces an earlier one. It writes
- * only for the match that can be predicted now (`predictionMatches`), and the write checks the
+ * only while the form of the match is open (`isFormOpen`), and the write checks the
  * deadline once more with the clock of the database (`kickoff_at > UTC_TIMESTAMP()`), so a slow
  * request that began before the kick-off can't get in after it.
  */
@@ -135,9 +146,7 @@ export async function savePrediction(
   input: { goals: Record<ScoreField, number>; matchId: number; supporterId: number },
   now = new Date(),
 ): Promise<SaveResult> {
-  const { next } = await predictionMatches(db, now)
-
-  if (next === undefined || next.id !== input.matchId || !isOpen(next, now)) {
+  if (!(await isFormOpen(db, input.matchId, now))) {
     return { answer: 'closed' }
   }
 

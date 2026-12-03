@@ -165,7 +165,8 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
   const { data, editorSources, neighbours, reported, season } = loaded
   const now = new Date()
   const phase = phaseOf(reported.match, now)
-  // The card Prognose, in the row of the cards of the fans; it is not there without figures.
+  // The card Prognose, in the row of the cards of the fans; it is not there without figures,
+  // unless the form of the match is open (issue 1906): then it invites to be the first.
   // An old match has the counts of the old fansite instead (see `OldPredictionCrowdCard`).
   const oldMatch = reported.match.dataSource === 'oude-fansite'
   const prediction = oldMatch ? undefined : await readPredictionCrowd(reported.match)
