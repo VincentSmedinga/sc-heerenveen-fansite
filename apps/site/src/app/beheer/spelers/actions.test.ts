@@ -302,11 +302,23 @@ describe('submitPlayer', () => {
       .insert(matchAppearances)
       .values({ matchId, ours: true, playerId: id, shirtNumber: 14, sourceName: 'Pelle van Amersfoort', starter: true })
 
+    // First the editor says what happened to the number (#1930), with the count of line-ups.
     expect(await edit(id, form({ rugnummer: '9' }))).toMatchObject({
+      errors: { rugnummerwissel: expect.stringContaining('Kies wat er met het rugnummer is gebeurd') as string },
+      lineUps: { count: 1, season: '2019/20' },
+    })
+    expect(await edit(id, form({ rugnummer: '9', rugnummerwissel: 'tijdens' }))).toMatchObject({
       errors: { rugnummervanaf: expect.stringContaining('Vul in vanaf welke dag') as string },
       values: { rugnummer: '9', rugnummervanaf: '', vorigrugnummer: '14' },
     })
     expect(await stored()).toMatchObject([{ previousShirtNumber: null, shirtNumber: 14 }])
+    // A number that was wrong from the start has no previous number. The choice stays on the
+    // form.
+    expect(await edit(id, form({ rugnummer: '9', rugnummerwissel: 'fout', vorigrugnummer: '14' }))).toMatchObject({
+      errors: { rugnummerwissel: expect.stringContaining('Maak Vorig rugnummer') as string },
+      lineUps: { count: 1, season: '2019/20' },
+      values: { rugnummerwissel: 'fout' },
+    })
     // With the day, the number changes and the old one is kept.
     expect(await edit(id, form({ rugnummer: '9', rugnummervanaf: '2019-10-01', vorigrugnummer: '14' }))).toEqual({
       redirect: `/beheer/spelers/${id}?gedaan=opgeslagen`,

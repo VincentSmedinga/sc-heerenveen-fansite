@@ -1,6 +1,18 @@
 'use client'
 
-import { Button, Card, ErrorSummary, Field, Form, Heading, Input, Link, Select, Text } from '@fansite/design-system'
+import {
+  Button,
+  Card,
+  ErrorSummary,
+  Field,
+  Form,
+  Heading,
+  Input,
+  Link,
+  RadioGroup,
+  Select,
+  Text,
+} from '@fansite/design-system'
 import { useActionState, useEffect, useState } from 'react'
 
 import type { CountryChoice } from '#src/beheer/countries'
@@ -13,6 +25,7 @@ import {
   type PlayerFormState,
   type PlayerValues,
   positionChoices,
+  shirtNumberChangeChoices,
 } from '#src/beheer/player-fields'
 
 import { CountryField, DeathYearField, LineField, NameFields } from './PersonFields'
@@ -33,6 +46,11 @@ const summaryId = 'fouten'
  * under "In dit seizoen" is for a season that differs. Both are lists of the browser itself,
  * so a keyboard and a screen reader work them as any list, and typing the first letters of a
  * country finds it. A player without a person has neither field (`withoutPerson`).
+ *
+ * A new number for a player who is in saved line-ups with his old one is refused once, and the
+ * form then asks what happened to the number (issue 1930): radio buttons under the number, and
+ * under the choice that changes the line-ups too, how many of the season it changes. Only a
+ * refusal of the server shows them (`lineUps`), so they work without JavaScript as well.
  */
 export function PlayerForm({
   action,
@@ -61,7 +79,7 @@ export function PlayerForm({
   withoutPerson?: boolean
 }) {
   const [state, formAction, pending] = useActionState(action, { errors: {}, values: initial })
-  const { errors, merge, values } = state
+  const { errors, lineUps, merge, values } = state
   const choosing = people !== undefined && people.length > 0
   const [chosenId, setChosenId] = useState(values.persoon)
   // The number the person had in the season before, for a person from the list (issue 1076).
@@ -195,6 +213,24 @@ export function PlayerForm({
         >
           <Input {...field('rugnummer')} autoComplete="off" inputMode="numeric" width="narrow" />
         </Field>
+        {lineUps === undefined ? null : (
+          <RadioGroup
+            error={errors.rugnummerwissel}
+            id="rugnummerwissel"
+            key={`rugnummerwissel-${values.rugnummerwissel}`}
+            legend="Wat is er met het rugnummer gebeurd?"
+            name="rugnummerwissel"
+            options={shirtNumberChangeChoices.map((choice) => ({
+              ...choice,
+              ...(choice.value === 'fout'
+                ? {
+                    hint: `Verbetert ook ${lineUps.count} opgeslagen ${lineUps.count === 1 ? 'opstelling' : 'opstellingen'} van ${lineUps.season}.`,
+                  }
+                : {}),
+            }))}
+            value={values.rugnummerwissel}
+          />
+        )}
         <Field
           error={errors.vorigrugnummer}
           hint="Het nummer dat hij in dit seizoen eerst droeg, als het nummer hierboven later is veranderd. Laat leeg als het nummer niet veranderde."

@@ -26,7 +26,7 @@ const meta = preview.meta({
     name: { description: 'De naam waaronder het formulier de gekozen waarde verstuurt.' },
     options: {
       description:
-        'De keuzerondjes, in de volgorde waarin ze staan: een `label` voor de bezoeker en een `value` voor het formulier.',
+        'De keuzerondjes, in de volgorde waarin ze staan: een `label` voor de bezoeker en een `value` voor het formulier. Een `hint` geeft één keuze een eigen hulptekst onder het label. De keuzes staan dan onder elkaar.',
     },
     required: { description: 'Of er één gekozen moet zijn. Zonder `required={false}` is dat zo.' },
     value: { description: 'De waarde die gekozen is als de pagina opent. Zonder `value` is er niets gekozen.' },
@@ -75,6 +75,24 @@ export const WithError = meta.story({
     options,
   },
   name: 'Met hulptekst en fout',
+  render: inCard,
+})
+
+export const WithOptionHint = meta.story({
+  args: {
+    id: 'rugnummerwissel',
+    legend: 'Wat is er met het rugnummer gebeurd?',
+    name: 'rugnummerwissel',
+    options: [
+      { label: 'Het nummer veranderde tijdens het seizoen', value: 'tijdens' },
+      {
+        hint: 'Verbetert ook 3 opgeslagen opstellingen van 2026/27.',
+        label: 'Het nummer was vanaf het begin fout',
+        value: 'fout',
+      },
+    ],
+  },
+  name: 'Met een hulptekst bij een keuze',
   render: inCard,
 })
 

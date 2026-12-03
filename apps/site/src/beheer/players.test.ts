@@ -24,6 +24,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import { createAccount } from './accounts'
 import { findMatch, saveEntry } from './match-entries'
+import { readSquad } from './match-reports'
 import { emptyPlayerValues, type PlayerValues } from './player-fields'
 import {
   addPlayer,
@@ -113,6 +114,7 @@ const entry = (overrides: Partial<PlayerEntry> = {}): PlayerEntry => ({
   position: 'middenvelder',
   previousShirtNumber: null,
   shirtNumber: 14,
+  shirtNumberChange: null,
   shirtNumberFrom: null,
   ...overrides,
 })
@@ -1170,10 +1172,14 @@ describe('the shirt number that changes in a season (#1076)', () => {
 
     await lineUp(id, 14)
 
-    expect(await editPlayer(database.db, userId, id, entry({ shirtNumber: 9 }), t0)).toEqual({
+    // Since #1930 the editor first says the number changed in the season.
+    expect(
+      await editPlayer(database.db, userId, id, entry({ shirtNumber: 9, shirtNumberChange: 'tijdens' }), t0),
+    ).toEqual({
       errors: {
         rugnummervanaf: expect.stringContaining('Vul in vanaf welke dag het nieuwe rugnummer geldt') as string,
       },
+      lineUps: { count: 1, season },
       status: 'refused',
       values: { vorigrugnummer: '14' },
     })
@@ -1208,6 +1214,183 @@ describe('the shirt number that changes in a season (#1076)', () => {
     await lineUp(id, 3)
 
     expect(await editPlayer(database.db, userId, id, entry({ shirtNumber: 9 }), t0)).toEqual({ status: 'changed' })
+  })
+})
+
+describe('a shirt number that was wrong from the start (#1930)', () => {
+  const added = async (overrides: Partial<PlayerEntry> = {}) => {
+    const outcome = await addPlayer(database.db, userId, season, entry(overrides), t0)
+
+    await database.pool.query('DELETE FROM audit_log')
+
+    return 'id' in outcome ? outcome.id : 0
+  }
+
+  /**
+   * Four saved line-ups of made-up matches of the season (the match of every test and three
+   * more), with the player in each: twice with his old number 14, once with a third number and
+   * once without a number. Returns the ids of the matches, in that order.
+   */
+  const fourLineUps = async (playerId: number) => {
+    await database.db.insert(matches).values(
+      await withClubs(
+        database.db,
+        ['Testclub Noord', 'Testclub Zuid', 'Testclub Oost'].map((opponent, index) => ({
+          competition: 'Eredivisie' as const,
+          goalsAgainst: 0,
+          goalsFor: 1,
+          home: false,
+          kickoffAt: new Date(`2019-10-0${index + 1}T12:30:00Z`),
+          matchDate: `2019-10-0${index + 1}`,
+          opponent,
+          round: `Speelronde ${index + 6}`,
+          season,
+          status: 'played' as const,
+        })),
+      ),
+    )
+
+    const ids = (await database.db.select({ id: matches.id }).from(matches).orderBy(asc(matches.matchDate))).map(
+      (match) => match.id,
+    )
+
+    for (const [index, id] of ids.entries()) {
+      await database.db.insert(matchReports).values({ matchId: id, status: 'klaar' })
+      await database.db.insert(matchAppearances).values({
+        matchId: id,
+        ours: true,
+        playerId,
+        shirtNumber: [14, 14, 3, null][index] ?? null,
+        sourceName: 'Pelle van Amersfoort',
+        starter: true,
+      })
+    }
+
+    return ids
+  }
+
+  const numbers = async (playerId: number) =>
+    (
+      await database.db
+        .select({ matchId: matchAppearances.matchId, shirtNumber: matchAppearances.shirtNumber })
+        .from(matchAppearances)
+        .where(eq(matchAppearances.playerId, playerId))
+        .orderBy(asc(matchAppearances.matchId))
+    ).map((row) => row.shirtNumber)
+
+  it('asks what happened to the number, with how many line-ups of the season hold the old one', async () => {
+    const id = await added()
+
+    await fourLineUps(id)
+
+    expect(await editPlayer(database.db, userId, id, entry({ shirtNumber: 9 }), t0)).toEqual({
+      errors: {
+        rugnummerwissel:
+          'Pelle van Amersfoort staat met rugnummer 14 in 2 opgeslagen opstellingen van 2019/20. Kies wat er met het rugnummer is gebeurd.',
+      },
+      lineUps: { count: 2, season },
+      status: 'refused',
+    })
+    expect((await allPlayers())[0]?.shirtNumber).toBe(14)
+    expect(await numbers(id)).toEqual([14, 14, 3, null])
+    expect(await log()).toEqual([])
+  })
+
+  it('gives the player and only his line-ups with the old number the new one, and writes one line', async () => {
+    const id = await added()
+
+    await fourLineUps(id)
+
+    expect(await editPlayer(database.db, userId, id, entry({ shirtNumber: 9, shirtNumberChange: 'fout' }), t0)).toEqual(
+      {
+        status: 'changed',
+      },
+    )
+    expect((await allPlayers())[0]).toMatchObject({ previousShirtNumber: null, shirtNumber: 9, shirtNumberFrom: null })
+    // The line-up with a third number and the one without a number stay as they are.
+    expect(await numbers(id)).toEqual([9, 9, 3, null])
+    // The list of a report gives the new number for every match of the season, the first too.
+    for (const day of ['2019-09-01', '2019-10-03']) {
+      expect((await readSquad(database.db, season, day)).find((row) => row.id === id)?.shirtNumber).toBe(9)
+    }
+    expect((await log()).map((row) => [row.action, row.detail])).toEqual([
+      ['player.edit', 'Aangepast: Pelle van Amersfoort, 2019/20. rugnummer: 14 → 9, verbeterd in 2 opstellingen'],
+    ])
+  })
+
+  it('refuses when another player of ours has the new number in one of those matches, and changes nothing', async () => {
+    const id = await added()
+    const [first] = await fourLineUps(id)
+    const [{ insertId: otherId }] = await database.db
+      .insert(players)
+      .values({ searchTerm: 'Testspeler', season, shirtNumber: 9, sourceName: 'Kees Testspeler' })
+
+    await database.db.insert(matchAppearances).values({
+      matchId: first ?? 0,
+      ours: true,
+      playerId: otherId,
+      shirtNumber: 9,
+      sourceName: 'Kees Testspeler',
+      starter: true,
+    })
+
+    expect(await editPlayer(database.db, userId, id, entry({ shirtNumber: 9, shirtNumberChange: 'fout' }), t0)).toEqual(
+      {
+        errors: {
+          rugnummerwissel:
+            'Rugnummer 9 staat al bij een andere speler in deze wedstrijd: 1 september 2019 tegen Oefenstad AZ (Kees Testspeler). Verbeter eerst het nummer van die speler in het verslag. Er is niets opgeslagen.',
+        },
+        lineUps: { count: 2, season },
+        status: 'refused',
+      },
+    )
+    expect((await allPlayers()).find((player) => player.id === id)?.shirtNumber).toBe(14)
+    expect(await numbers(id)).toEqual([14, 14, 3, null])
+    expect(await log()).toEqual([])
+  })
+
+  it('wants a new number for a number that was wrong', async () => {
+    const id = await added()
+
+    await fourLineUps(id)
+
+    expect(
+      await editPlayer(database.db, userId, id, entry({ shirtNumber: null, shirtNumberChange: 'fout' }), t0),
+    ).toMatchObject({ errors: { rugnummer: 'Vul het rugnummer in dat hij vanaf het begin droeg.' }, status: 'refused' })
+    expect(await numbers(id)).toEqual([14, 14, 3, null])
+  })
+
+  it('reads the choice, refuses one it does not know, and wants the fields of a change in the season empty', () => {
+    expect(validatePlayer(filled({ rugnummerwissel: 'fout' }), 'edit').entry?.shirtNumberChange).toBe('fout')
+    expect(validatePlayer(filled({ rugnummerwissel: 'tijdens' }), 'edit').entry?.shirtNumberChange).toBe('tijdens')
+    expect(validatePlayer(filled(), 'edit').entry?.shirtNumberChange).toBeNull()
+    expect(validatePlayer(filled({ rugnummerwissel: 'later' }), 'edit').errors).toEqual({
+      rugnummerwissel: 'Kies wat er met het rugnummer is gebeurd.',
+    })
+    expect(
+      validatePlayer(filled({ rugnummervanaf: '2019-10-01', rugnummerwissel: 'fout', vorigrugnummer: '7' }), 'edit')
+        .errors,
+    ).toEqual({
+      rugnummerwissel: expect.stringContaining('Maak Vorig rugnummer en Nieuw nummer vanaf leeg') as string,
+    })
+  })
+
+  it('leaves the route of a number that changed in the season as it was', async () => {
+    const id = await added()
+
+    await fourLineUps(id)
+
+    expect(
+      await editPlayer(
+        database.db,
+        userId,
+        id,
+        entry({ previousShirtNumber: 14, shirtNumber: 9, shirtNumberChange: 'tijdens', shirtNumberFrom: '2019-10-02' }),
+        t0,
+      ),
+    ).toEqual({ status: 'changed' })
+    expect((await allPlayers())[0]).toMatchObject({ previousShirtNumber: 14, shirtNumber: 9 })
+    expect(await numbers(id)).toEqual([14, 14, 3, null])
   })
 })
 
