@@ -2828,13 +2828,13 @@
   Daarom blijven die 35 bezig tot de eigenaar het wil; het is een kleine wijziging in `deriveCards`.
 - **Later:** op 8 november 2026 koos de projecteigenaar om de ontbrekende gele kaart toch af te leiden (#900).
   Een speler met een geel-rode kaart en zonder gele kaart in dezelfde wedstrijd krijgt een gele kaart zonder minuut, vlak voor zijn geel-rode kaart; heeft hij al een gele kaart, dan verandert er niets.
-- **Later:** zie _De import kiest niet wie eruit gaat als het archief het niet zegt, en een correctielijst vult het aan_.
-  De volgorde in het bestand telt nog bij meer kandidaten vóór het einde van de wedstrijd, en bij evenveel kandidaten als invallers op het einde.
   De log noemt het per wedstrijd, en het controleverslag zet het onder _Kaarten die de import oversloeg of afleidde_.
   Het zijn 36 gele kaarten in 35 verslagen; 31 daarvan gingen van `bezig` naar `klaar`, want de andere 4 houden een andere reden (een invaller zonder speler die eruit gaat).
   De spelers in die verslagen hebben nu één gele kaart meer in de cijfers, en die verslagen komen voor het eerst in de cijfers.
 - **Later:** zie _De formatie van onze ploeg wordt afgeleid uit de linie van de oude fansite, alleen als de volgorde en de lijnen het eens zijn_ (8 november 2026): een verslag zonder formatie is er niet meer.
   Een verslag waarvan volgorde en lijnen kloppen krijgt een formatie voor onze ploeg, en een tweede run volgt een andere afleiding ook naar leeg.
+- **Later:** zie _De import kiest niet wie eruit gaat als het archief het niet zegt, en een correctielijst vult het aan_.
+  De volgorde in het bestand telt nog bij meer kandidaten vóór het einde van de wedstrijd, en bij evenveel kandidaten als invallers op het einde.
 
 ## Het controleverslag van de oude fansite is een opdracht die niets schrijft
 

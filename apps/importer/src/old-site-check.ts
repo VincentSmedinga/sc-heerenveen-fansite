@@ -17,6 +17,7 @@ import type { OldSiteData } from './old-site-file.ts'
 import type { OldSiteNameSpelling } from './old-site-name-clusters.ts'
 import type { OldSiteReportAbout, OldSiteReportAnomalyCode, OldSiteReportNoteCode } from './old-site-report.ts'
 import type { OldSiteDatabase } from './old-site-step.ts'
+import type { OldSiteSubstitutionCorrection } from './old-site-substitution-corrections.ts'
 
 import { findOldSiteClubs } from './old-site-clubs.ts'
 import { deriveOldSiteGoals } from './old-site-goals.ts'
@@ -24,6 +25,7 @@ import { judgeStoredOldSiteMatch } from './old-site-lineups.ts'
 import { deriveOldSiteMatches, matchKey, oldSiteSource } from './old-site-matches.ts'
 import { countOldSiteNames, findOldSiteNameClusters } from './old-site-name-clusters.ts'
 import { deriveOldSitePlayers, oldSitePlayerIds } from './old-site-players.ts'
+import { oldSiteSubstitutionCorrections } from './old-site-substitution-corrections.ts'
 
 /** Everything the report says. */
 export type OldSiteCheck = {
@@ -39,6 +41,8 @@ export type OldSiteCheck = {
   clubsNew: string[]
   /** How many clubs have the name of the old fansite. */
   clubsSame: number
+  /** Lines of the list of corrections of substitutions (#1915) that do not fit the files. */
+  corrections: OldSiteCheckItem[]
   goals: OldSiteCheckItem[]
   /** Names that look alike and may be one person, for the owner to decide. */
   nameClusters: OldSiteNameSpelling[][]
@@ -213,9 +217,14 @@ const emptySeason = (season: string): OldSiteCheckSeason => ({
 /**
  * Works out the report from the files and the database. It reads and never writes. A match
  * that is not in the database as a match of the old fansite counts in the files and in the
- * list `notInDatabase`, and has no numbers of the database.
+ * list `notInDatabase`, and has no numbers of the database. `corrections` are the substitutions
+ * the step `opstellingen` takes from its list (#1915).
  */
-export async function buildOldSiteCheck(db: OldSiteCheckDatabase, data: OldSiteData): Promise<OldSiteCheck> {
+export async function buildOldSiteCheck(
+  db: OldSiteCheckDatabase,
+  data: OldSiteData,
+  corrections: readonly OldSiteSubstitutionCorrection[] = oldSiteSubstitutionCorrections,
+): Promise<OldSiteCheck> {
   const byCode = new Map(data.players.map((player) => [player.code, player]))
   const derived = deriveOldSiteMatches(data.matches)
   const clubNames = new Map(data.clubs.map((club) => [club.code, club.name]))
@@ -247,6 +256,7 @@ export async function buildOldSiteCheck(db: OldSiteCheckDatabase, data: OldSiteD
     clubsMissing: [],
     clubsNew: [],
     clubsSame: 0,
+    corrections: [],
     goals: [],
     nameClusters: [],
     notInDatabase: [],
@@ -364,6 +374,7 @@ export async function buildOldSiteCheck(db: OldSiteCheckDatabase, data: OldSiteD
       goalsOf.get(before.id) ?? [],
       byCode,
       playerIds,
+      corrections,
     )
 
     if (verdict.status === 'klaar') {
@@ -392,6 +403,8 @@ export async function buildOldSiteCheck(db: OldSiteCheckDatabase, data: OldSiteD
         check.scorers.push(item)
       } else if (note.code === 'assist-empty' || note.code === 'assist-not-found') {
         check.assists.push(item)
+      } else if (note.code === 'correction-does-not-fit') {
+        check.corrections.push(item)
       }
     }
     for (const anomaly of wanted.anomalies) {
@@ -642,6 +655,14 @@ export function formatOldSiteCheck(
       `Daarnaast hebben ${check.yellowWithoutMinute} gele kaarten een lege minuut in het verslag, want de oude fansite kende de minuut niet (ook de afgeleide).`,
     ],
     check.cards.map(itemText),
+  )
+  section(
+    'Correcties van wissels die niet passen',
+    [
+      'Een regel van de lijst `oldSiteSubstitutionCorrections` die niet op de bestanden past.',
+      'De import leidt de wissel dan af alsof de regel er niet is.',
+    ],
+    check.corrections.map(itemText),
   )
   section(
     'Doelpuntenmakers die niet in de opstelling staan',
