@@ -10009,6 +10009,7 @@
   Het bestand staat op zichzelf en gebruikt het lettertype van het systeem.
   - **Gemaakt, niet geschreven:** `pnpm --filter site error-pages` maakt `apps/site/public/storing.html` uit de kleurtokens en het logo van het designsysteem en uit `public/theme.js` (`src/error-page.ts`).
     `error-page.test.ts` faalt als het bestand in de repository iets anders is dan wat het script maakt, en Prettier slaat het over.
+    Serveert de app het bestand zelf, dan krijgt het een uur cache (`errorPageCache` in `src/cache-headers.ts`), net als `theme.js`.
   - **Geen sjabloon:** het bestand is HTML met eigen CSS, buiten de app.
     De regel _Sjablonen bevatten geen HTML, alleen componenten uit het designsysteem_ geldt er niet voor.
   - **Licht en donker:** de kleuren staan als hexwaarden in een `@media (prefers-color-scheme: dark)` en onder `[data-theme='dark']`, zonder `light-dark()`, zodat ook een browser die `light-dark()` niet kent het juiste thema krijgt.

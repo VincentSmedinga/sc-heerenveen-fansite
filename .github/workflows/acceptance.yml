@@ -1,8 +1,9 @@
 # Puts every merge to main on the acceptance environment, https://acc.sc.heerenveen.org. It builds the site and the
 # importer, starts the build the way the host does to check it, runs the importer once, copies both over SSH, puts the
-# error page storing.html in the document root and checks the sources page. The site makes its own tables and puts the real sources in them when the host starts it, and cron
-# starts the importer there. docs/acceptatieomgeving.md says what the owner sets up on the host and in GitHub. Until the
-# secrets are there, the job builds and checks, and skips the copy and the last check with a notice, so main stays green.
+# error page storing.html in the document root and checks the sources page. The site makes its own tables and puts the
+# real sources in them when the host starts it, and cron starts the importer there. docs/acceptatieomgeving.md says what
+# the owner sets up on the host and in GitHub. Until the secrets are there, the job builds and checks, and skips the
+# copy and the last check with a notice, so main stays green.
 
 name: Acceptance
 
