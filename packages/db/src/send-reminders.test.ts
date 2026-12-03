@@ -291,7 +291,8 @@ describe('each open match', () => {
   })
 
   it('skips a match without a known kick-off, and goes on with the next', async () => {
-    await addMatch(null)
+    // A match of today without a time is the first of the three, with its form closed.
+    await addMatch(null, { matchDate: '2026-11-20' })
     await addMatch(kickoff)
     await addSupporter('Aan')
 
