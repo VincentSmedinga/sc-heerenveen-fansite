@@ -16,8 +16,8 @@ import { matches, predictions, supporterReminders, supporters } from './schema.t
 
 // The reminder by e-mail for the game Prognose (issue 1461), a step of the run that cron starts
 // every quarter of an hour. On the day before a match, from the reminder hour on, it mails the
-// supporters who turned the reminder on and did not predict yet. It reminds only of the first
-// match to come (`next` of `predictionMatches`), and sends only while its form is open.
+// supporters who turned the reminder on and did not predict that match yet. It reminds of each
+// open match (`upcoming` of `predictionMatches`, issue 1908), and only while its form is open.
 
 const timeZone = 'Europe/Amsterdam'
 const day = 24 * 60 * 60 * 1000
@@ -109,13 +109,14 @@ export function reminderMail(match: PredictionMatch, to: string, origin: string,
 
 /**
  * Sends the reminders that are due, and removes the records of old matches. It sends nothing
- * while the game is off, and for a match only when it is the first match to come, its form is
- * open, its kick-off is tomorrow in Dutch time and the Dutch hour is the reminder hour or
- * later.
- * A supporter gets it only with the reminder on, not blocked and without a prediction for the
- * match. The record of a mail is made just before it goes out and removed when it fails, so a
- * run that is repeated sends nothing twice and a mail that did not go out is tried again. It
- * gives only counts, and throws when the secret for the link is missing.
+ * while the game is off, and for a match only when it is one of the open matches (`upcoming`),
+ * its form is open, its kick-off is tomorrow in Dutch time and the Dutch hour is the reminder
+ * hour or later.
+ * A supporter gets one mail per match, only with the reminder on, not blocked and without a
+ * prediction for that match. The limit counts the mails of all matches together, in the order
+ * of kick-off. The record of a mail is made just before it goes out and removed when it fails,
+ * so a run that is repeated sends nothing twice and a mail that did not go out is tried again.
+ * It gives only counts, and throws when the secret for the link is missing.
  */
 export async function sendReminders(
   db: Database,
@@ -142,81 +143,80 @@ export async function sendReminders(
 
   const { hour, limit } = readReminderSettings(env)
 
-  const { next } = await predictionMatches(db, now)
-  const time = amsterdamTime(now)
+  if (amsterdamTime(now).hour < hour) {
+    return report
+  }
 
-  if (
-    next === undefined ||
-    next.kickoffAt === null ||
-    !isOpen(next, now) ||
-    amsterdamTime(next.kickoffAt).date !== dayAfter(now) ||
-    time.hour < hour
-  ) {
+  const tomorrow = dayAfter(now)
+  const { upcoming } = await predictionMatches(db, now)
+  // `upcoming` is in the order of kick-off, so the limit serves the earliest match first.
+  const due = upcoming.filter(
+    (match) => match.kickoffAt !== null && isOpen(match, now) && amsterdamTime(match.kickoffAt).date === tomorrow,
+  )
+
+  if (due.length === 0) {
     return report
   }
 
   const [already] = await db
     .select({ count: count() })
     .from(supporterReminders)
-    .where(eq(supporterReminders.matchId, next.id))
-  const due = await db
-    .select({ email: supporters.email, id: supporters.id })
-    .from(supporters)
-    .leftJoin(predictions, and(eq(predictions.supporterId, supporters.id), eq(predictions.matchId, next.id)))
-    .leftJoin(
-      supporterReminders,
-      and(eq(supporterReminders.supporterId, supporters.id), eq(supporterReminders.matchId, next.id)),
-    )
     .where(
-      and(
-        eq(supporters.remindByEmail, true),
-        isNull(supporters.disabledAt),
-        isNull(predictions.id),
-        isNull(supporterReminders.id),
+      inArray(
+        supporterReminders.matchId,
+        due.map((match) => match.id),
       ),
     )
-    .orderBy(supporters.id)
-    .limit(limit + 1)
 
-  if (due.length === 0) {
-    return report
-  }
-
-  // Only now: a server without the secret says so when there is something to send.
-  const secret = readReminderSecret(env)
-
-  report.limited = due.length > limit
-
-  const origin = siteOrigins[parseEnv(siteEnvSchema, env).SITE_ENV]
-
+  let secret: string | undefined
   let streak = 0
 
-  for (const { email, id } of due.slice(0, limit)) {
-    if (streak >= failuresInARow) {
-      break
-    }
+  for (const match of due) {
+    const left = limit - report.sent - report.failed
+    const waiting = await waitingFor(db, match.id, left + 1)
 
-    const [claimed] = await db.insert(supporterReminders).ignore().values({ matchId: next.id, supporterId: id })
+    report.limited = waiting.length > left
 
-    if (claimed.affectedRows === 0) {
+    if (waiting.length === 0) {
       continue
     }
 
-    try {
-      await send(reminderMail(next, email, origin, makeReminderCode(id, secret, now)))
-      report.sent += 1
-      streak = 0
-    } catch {
-      await db
-        .delete(supporterReminders)
-        .where(and(eq(supporterReminders.supporterId, id), eq(supporterReminders.matchId, next.id)))
-      report.failed += 1
-      streak += 1
+    // Only now: a server without the secret says so when there is something to send.
+    secret ??= readReminderSecret(env)
+
+    const origin = siteOrigins[parseEnv(siteEnvSchema, env).SITE_ENV]
+
+    for (const { email, id } of waiting.slice(0, left)) {
+      if (streak >= failuresInARow) {
+        break
+      }
+
+      const [claimed] = await db.insert(supporterReminders).ignore().values({ matchId: match.id, supporterId: id })
+
+      if (claimed.affectedRows === 0) {
+        continue
+      }
+
+      try {
+        await send(reminderMail(match, email, origin, makeReminderCode(id, secret, now)))
+        report.sent += 1
+        streak = 0
+      } catch {
+        await db
+          .delete(supporterReminders)
+          .where(and(eq(supporterReminders.supporterId, id), eq(supporterReminders.matchId, match.id)))
+        report.failed += 1
+        streak += 1
+      }
+    }
+
+    if (report.limited || streak >= failuresInARow) {
+      break
     }
   }
 
-  // One mail to the editors, from the run that begins the reminders of this match, so it
-  // doesn't come every quarter of an hour.
+  // One mail to the editors, from the run that begins the reminders of tomorrow's matches, so
+  // it doesn't come every quarter of an hour, or once for each match.
   if (report.limited && streak < failuresInARow && (already?.count ?? 0) === 0) {
     await send(limitMail(limit)).catch(() => undefined)
   }
@@ -236,4 +236,26 @@ function limitMail(limit: number): Mail {
     ].join('\n'),
     to: contactEmail,
   }
+}
+
+/** The supporters who wait for the reminder of a match, at most `most` of them. */
+function waitingFor(db: Database, matchId: number, most: number) {
+  return db
+    .select({ email: supporters.email, id: supporters.id })
+    .from(supporters)
+    .leftJoin(predictions, and(eq(predictions.supporterId, supporters.id), eq(predictions.matchId, matchId)))
+    .leftJoin(
+      supporterReminders,
+      and(eq(supporterReminders.supporterId, supporters.id), eq(supporterReminders.matchId, matchId)),
+    )
+    .where(
+      and(
+        eq(supporters.remindByEmail, true),
+        isNull(supporters.disabledAt),
+        isNull(predictions.id),
+        isNull(supporterReminders.id),
+      ),
+    )
+    .orderBy(supporters.id)
+    .limit(most)
 }

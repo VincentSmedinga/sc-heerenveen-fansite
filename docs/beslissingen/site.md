@@ -7487,6 +7487,8 @@
 - **Alternatieven:** een herinnering alleen in het uur van de instelling (bij meer supporters dan de limiet per run valt de rest eruit); één keer per dag draaien (een wedstrijd om 12.30 en een om 20.45 vragen een ander moment); een afmeldlink die meteen afmeldt (een mailscanner doet dat voor de supporter); een afmeldlink met een willekeurig token in de database (een tabel erbij zonder reden).
 - **Let op:** het bericht gaat uit met `sendMail`, dus de zendlimiet per uur van de hosting en de SPF- en DKIM-records van het zendadres moeten kloppen voordat de Prognose op productie aan gaat (de eigenaar controleert dat bij mijn.host).
   Zonder `FANS_REMINDER_SECRET` stuurt de stap niets en zegt het logboek dat.
+- **Later:** zie _De herinnering voor de Prognose gaat per wedstrijd uit_ (2 december 2026): het bericht gaat de dag voor elke open wedstrijd uit, niet alleen voor de eerstvolgende, en de limiet telt alle wedstrijden van een run samen.
+  Het uur, de tekst, de afmeldlink en de code blijven zoals hier.
 
 - **Datum:** 21 november 2026
 - **Besluit:** `supporter_reminders` bewaart per supporter en wedstrijd dat het bericht is verstuurd (`UNIQUE(supporter_id, match_id)`), zonder adres of naam.
@@ -9982,3 +9984,20 @@
   De Prognose geeft elk formulier de ids van zijn kaart, zoals `wedstrijd-12-e-mail`; de andere pagina's houden `e-mail`, `fouten` en `mislukt`.
 - **Waarom:** een bezoeker ziet op de Prognose een weg in bij elke open wedstrijd, en met dezelfde ids zou elk label naar het eerste veld wijzen.
 - **Alternatieven:** alleen de eerste kaart een weg in geven (het issue vraagt hem bij elke kaart); `useId` van React (ids zonder betekenis in de links van de lijst met fouten).
+
+## De herinnering voor de Prognose gaat per wedstrijd uit
+
+- **Datum:** 2 december 2026
+- **Besluit:** de dag voor de aftrap van elke open wedstrijd krijgt een supporter met de herinnering aan een bericht, als hij die wedstrijd nog niet voorspelde (#1908).
+  - **Welke wedstrijden:** `sendReminders` loopt over `upcoming` van `predictionMatches`, op volgorde van aftrap.
+    Een wedstrijd krijgt een bericht als zijn aftrap bekend is, nog niet is geweest en op de Nederlandse dag na vandaag valt.
+    Een wedstrijd buiten de drie krijgt niets; komt hij er weer in, dan gaat zijn bericht alsnog uit.
+  - **Het bericht:** per wedstrijd één, met het onderwerp en de tekst van tot nu.
+    Liggen twee open wedstrijden op dezelfde dag, dan krijgt een supporter er twee.
+  - **De limiet:** `FANS_REMINDER_LIMIT` telt de berichten van alle wedstrijden samen, de vroegste aftrap eerst; de rest volgt bij de volgende runs.
+  - **De mail aan de redactie:** hoogstens één per run, en alleen uit de run die de herinneringen voor de wedstrijden van morgen begint.
+    Zo komt hij niet elk kwartier en niet voor elke wedstrijd.
+  - **Geen migratie:** `supporter_reminders` houdt al per supporter en wedstrijd bij dat het bericht uitging (`UNIQUE(supporter_id, match_id)`).
+- **Waarom:** elke open wedstrijd heeft zijn eigen deadline, en een supporter die drie wedstrijden kan voorspellen, wil voor elk ervan een seintje.
+  De limiet per run beschermt de zendlimiet van de hosting, dus hij telt alle berichten van een run samen.
+- **Alternatieven:** alleen een herinnering voor de eerstvolgende wedstrijd, zoals tot nu; één mail met alle wedstrijden die een supporter nog niet voorspelde (een ander bericht, buiten #1908); een limiet per wedstrijd (een run kan dan drie keer zoveel berichten sturen); een mail aan de redactie voor elke wedstrijd die de limiet haalt.

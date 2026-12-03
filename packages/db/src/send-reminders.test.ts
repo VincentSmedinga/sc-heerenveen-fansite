@@ -214,13 +214,13 @@ describe('when the reminder goes out', () => {
     expect((await run()).sent).toBe(0)
   })
 
-  it('does not go out while the form is for an earlier match', async () => {
-    // The form is open for the match of this evening, so the match of tomorrow is not next.
+  it('goes out also while the form of an earlier match is open', async () => {
+    // The match of this evening is the first of the three, and the one of tomorrow is open too.
     await addMatch(new Date('2026-11-20T19:45:00Z'))
     await addMatch(kickoff)
     await addSupporter('Aan')
 
-    expect((await run()).sent).toBe(0)
+    expect((await run()).sent).toBe(1)
   })
 
   it('does not catch up once the form is closed', async () => {
@@ -228,6 +228,122 @@ describe('when the reminder goes out', () => {
     await addSupporter('Aan')
 
     expect((await run(new Date('2026-11-21T16:00:00Z'))).sent).toBe(0)
+  })
+})
+
+describe('each open match', () => {
+  // Tuesday 24 November 2026, 20.00 Dutch time: the second open match, three days later.
+  const later = new Date('2026-11-24T19:00:00Z')
+  const subjects = () => mails.map((mail) => mail.subject)
+
+  it('goes out on the day before each match, and not earlier', async () => {
+    await addMatch(kickoff)
+    await addMatch(later, { home: false, opponent: 'Proefstad SV' })
+    await addSupporter('Aan')
+
+    expect((await run()).sent).toBe(1)
+    // Saturday and Sunday: the second match is still two or three days away.
+    expect((await run(new Date('2026-11-21T10:00:00Z'))).sent).toBe(0)
+    expect((await run(new Date('2026-11-22T10:00:00Z'))).sent).toBe(0)
+    expect((await run(new Date('2026-11-23T10:00:00Z'))).sent).toBe(1)
+    expect(subjects()).toEqual(['Voorspel sc Heerenveen – FC Twente', 'Voorspel Proefstad SV – sc Heerenveen'])
+  })
+
+  it('sends a mail for each match on the same day, but not for a match that was predicted', async () => {
+    const first = await addMatch(new Date('2026-11-21T11:30:00Z'), { opponent: 'Proefstad SV' })
+    const predicted = await addSupporter('Voorspeld')
+
+    await addMatch(kickoff)
+    await addSupporter('Aan')
+    await database.db.insert(predictions).values({
+      fullTimeAway: 1,
+      fullTimeHome: 2,
+      halftimeAway: 0,
+      halftimeHome: 1,
+      matchId: first,
+      supporterId: predicted,
+    })
+
+    expect((await run()).sent).toBe(3)
+    expect(mails.filter((mail) => mail.to === 'Aan@example.org').map((mail) => mail.subject)).toEqual([
+      'Voorspel sc Heerenveen – Proefstad SV',
+      'Voorspel sc Heerenveen – FC Twente',
+    ])
+    expect(mails.filter((mail) => mail.to === 'Voorspeld@example.org').map((mail) => mail.subject)).toEqual([
+      'Voorspel sc Heerenveen – FC Twente',
+    ])
+  })
+
+  it('skips a match outside the three, and sends once it is one of them again', async () => {
+    // Three matches this Friday, at 14.00, 17.00 and 20.00 Dutch time, before the one of
+    // tomorrow.
+    for (const at of ['2026-11-20T13:00:00Z', '2026-11-20T16:00:00Z', '2026-11-20T19:00:00Z']) {
+      await addMatch(new Date(at), { opponent: 'Proefstad SV' })
+    }
+
+    await addMatch(kickoff)
+    await addSupporter('Aan')
+
+    expect((await run()).sent).toBe(0)
+    // After the kick-off at 14.00 the match of tomorrow is the third, and its form is open.
+    expect((await run(new Date('2026-11-20T13:15:00Z'))).sent).toBe(1)
+    expect(subjects()).toEqual(['Voorspel sc Heerenveen – FC Twente'])
+  })
+
+  it('skips a match without a known kick-off, and goes on with the next', async () => {
+    await addMatch(null)
+    await addMatch(kickoff)
+    await addSupporter('Aan')
+
+    expect((await run()).sent).toBe(1)
+  })
+
+  it('counts the limit over all matches, in the order of kick-off, and tells the editors once', async () => {
+    await addMatch(kickoff)
+    await addMatch(new Date('2026-11-21T11:30:00Z'), { opponent: 'Proefstad SV' })
+
+    for (const name of ['A', 'B', 'C']) {
+      await addSupporter(name)
+    }
+
+    const small = { ...env, FANS_REMINDER_LIMIT: '4' }
+    const reminders = () => mails.filter((mail) => mail.subject.startsWith('Voorspel'))
+    const editors = () => mails.filter((mail) => mail.to.endsWith('@heerenveen.org'))
+
+    expect(await run(now, small)).toEqual({ failed: 0, limited: true, sent: 4 })
+    expect(reminders().map((mail) => `${mail.to} ${mail.subject}`)).toEqual([
+      'A@example.org Voorspel sc Heerenveen – Proefstad SV',
+      'B@example.org Voorspel sc Heerenveen – Proefstad SV',
+      'C@example.org Voorspel sc Heerenveen – Proefstad SV',
+      'A@example.org Voorspel sc Heerenveen – FC Twente',
+    ])
+    expect(editors()).toHaveLength(1)
+
+    expect(await run(new Date(now.getTime() + 15 * 60 * 1000), small)).toEqual({
+      failed: 0,
+      limited: false,
+      sent: 2,
+    })
+    expect(reminders()).toHaveLength(6)
+    expect(editors()).toHaveLength(1)
+  })
+
+  it('says the limit is reached when the first match fills it and the next has supporters waiting', async () => {
+    await addMatch(kickoff)
+    await addMatch(new Date('2026-11-21T11:30:00Z'), { opponent: 'Proefstad SV' })
+    await addSupporter('A')
+
+    expect(await run(now, { ...env, FANS_REMINDER_LIMIT: '1' })).toEqual({ failed: 0, limited: true, sent: 1 })
+  })
+
+  it('sends no second mail for any match when the run is repeated', async () => {
+    await addMatch(kickoff)
+    await addMatch(new Date('2026-11-21T11:30:00Z'), { opponent: 'Proefstad SV' })
+    await addSupporter('Aan')
+
+    expect((await run()).sent).toBe(2)
+    expect((await run(new Date(now.getTime() + 15 * 60 * 1000))).sent).toBe(0)
+    expect(mails).toHaveLength(2)
   })
 })
 
