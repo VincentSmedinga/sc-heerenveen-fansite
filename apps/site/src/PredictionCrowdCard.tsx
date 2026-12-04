@@ -46,17 +46,15 @@ export function crowdProps({ crowd, reveal }: Pick<PredictionCrowdData, 'crowd' 
     return { children: reveal ? people(count) : `${people(count)} Wat ze voorspelden, zie je bij de aftrap.` }
   }
 
-  const listed = spread.scores.some((score) => score.label === spread.actual?.score)
+  // The score that was played always has a row of its own (issue 1946), so the line above the
+  // list only says how many predicted.
   const scores = [
     ...spread.scores.map((score) => ({ ...score, actual: score.label === spread.actual?.score })),
     ...(spread.other > 0 ? [{ count: spread.other, label: 'anders' }] : []),
   ]
 
   return {
-    children:
-      spread.actual === undefined || listed
-        ? people(count)
-        : `${people(count)} De eindstand was ${spread.actual.score}.`,
+    children: people(count),
     ...(after === undefined
       ? {}
       : {

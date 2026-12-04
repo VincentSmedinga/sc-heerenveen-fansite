@@ -4880,6 +4880,8 @@
   Een kleur voor goed of fout zou lezen als winst of verlies.
   Zonder spoor in de kleur van de kaart haalt de staaf in licht 2,98:1 tegen de band, en is het grijze spoor bijna niet te zien.
 - **Alternatieven:** een staaf in een eigen kleur (lijkt op winst of verlies); een label "Uitslag" (kost breedte op een telefoon); een zachtere tint (in donker gelijk aan de kaart, dus een nieuw token); ook nadruk in de regel boven de lijst (twee opvallende punten in één kaart).
+- **Later:** zie _De gespeelde eindstand staat altijd als gemarkeerde rij in de lijst van de Prognose_ in `site.md` (4 december 2026): de gespeelde score heeft nu altijd een gemarkeerde rij, ook als minder dan drie supporters hem voorspelden.
+  De band, de vette score en "(uitslag)" blijven zoals hier staat.
 
 ## Bij weinig ruimte staat de balk van `BarList` onder de naam en het getal
 

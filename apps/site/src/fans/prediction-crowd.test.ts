@@ -125,8 +125,17 @@ describe('the figures of a match', () => {
 
     const crowd = await loadMatchCrowd(database.db, id, true)
 
-    expect(crowd?.spread).toMatchObject({ draws: 1, losses: 1, scores: [{ count: 4, label: '1–2' }], wins: 4 })
     // The match ended 3–0 for sc Heerenveen, away: 0–3 as it is written, and that is a win.
+    // Nobody predicted it, so its row has 0 (issue 1946).
+    expect(crowd?.spread).toMatchObject({
+      draws: 1,
+      losses: 1,
+      scores: [
+        { count: 4, label: '1–2' },
+        { count: 0, label: '0–3' },
+      ],
+      wins: 4,
+    })
     expect(crowd?.spread?.actual).toEqual({ outcome: 'win', score: '0–3' })
   })
 
@@ -142,6 +151,70 @@ describe('the figures of a match', () => {
     expect(crowd?.spread?.actual).toEqual({ outcome: 'win', score: '2–1' })
   })
 
+  it('marks the score that was played in its own row when it was listed', async () => {
+    const id = await addMatch()
+
+    await predict(id, [...many([2, 1], 4), ...many([1, 0], 3), [0, 0], [3, 0]])
+
+    expect((await loadMatchCrowd(database.db, id, true))?.spread).toMatchObject({
+      actual: { outcome: 'win', score: '2–1' },
+      other: 2,
+      scores: [
+        { count: 4, label: '2–1' },
+        { count: 3, label: '1–0' },
+      ],
+    })
+  })
+
+  it('gives the score that was played a row with 0 when nobody predicted it (issue 1946)', async () => {
+    const id = await addMatch({ goalsAgainst: 3, goalsFor: 1 })
+
+    await predict(id, [...many([2, 1], 4), [0, 0], [4, 0]])
+
+    expect((await loadMatchCrowd(database.db, id, true))?.spread).toMatchObject({
+      actual: { outcome: 'loss', score: '1–3' },
+      other: 2,
+      scores: [
+        { count: 4, label: '2–1' },
+        { count: 0, label: '1–3' },
+      ],
+    })
+  })
+
+  it('takes the count of a rare score that was played out of anders, down to none (issue 1946)', async () => {
+    const id = await addMatch()
+    const allId = await addMatch()
+
+    await predict(id, [...many([1, 0], 3), ...many([2, 1], 2), [0, 0]])
+    await predict(allId, [...many([1, 0], 4), [2, 1]])
+
+    expect((await loadMatchCrowd(database.db, id, true))?.spread).toMatchObject({
+      other: 1,
+      scores: [
+        { count: 3, label: '1–0' },
+        { count: 2, label: '2–1' },
+      ],
+    })
+    expect((await loadMatchCrowd(database.db, allId, true))?.spread).toMatchObject({
+      other: 0,
+      scores: [
+        { count: 4, label: '1–0' },
+        { count: 1, label: '2–1' },
+      ],
+    })
+  })
+
+  it('marks nothing for a match whose result is unknown', async () => {
+    const id = await addMatch({ goalsAgainst: null, goalsFor: null, status: 'result_unknown' })
+
+    await predict(id, [...many([2, 1], 4), [0, 0]])
+
+    const spread = (await loadMatchCrowd(database.db, id, true))?.spread
+
+    expect(spread?.actual).toBeUndefined()
+    expect(spread).toMatchObject({ other: 1, scores: [{ count: 4, label: '2–1' }] })
+  })
+
   it('takes the score after 90 minutes as the result', async () => {
     const id = await addMatch({
       afterNinetyAgainst: 2,
@@ -155,6 +228,27 @@ describe('the figures of a match', () => {
     await predict(id, many([2, 2], 5))
 
     expect((await loadMatchCrowd(database.db, id, true))?.spread?.actual).toEqual({ outcome: 'draw', score: '2–2' })
+  })
+
+  it('gives the score after 90 minutes the row, not the score after extra time (issue 1946)', async () => {
+    const id = await addMatch({
+      afterNinetyAgainst: 2,
+      afterNinetyFor: 2,
+      competition: 'KNVB Beker',
+      extraTime: true,
+      goalsAgainst: 3,
+      goalsFor: 4,
+    })
+
+    await predict(id, [...many([1, 0], 4), [2, 2], [4, 3]])
+
+    expect((await loadMatchCrowd(database.db, id, true))?.spread).toMatchObject({
+      other: 1,
+      scores: [
+        { count: 4, label: '1–0' },
+        { count: 1, label: '2–2' },
+      ],
+    })
   })
 
   it('leaves a blocked account out and counts a closed account as an anonymous number', async () => {
@@ -217,6 +311,8 @@ describe('loadOldMatchCrowd (issue 1457)', () => {
     expect(await loadOldMatchCrowd(database.db, matchId)).toEqual({
       count: 56,
       spread: {
+        // The match was played, 2–1: that row is marked (issue 1946).
+        actual: { outcome: 'win', score: '2–1' },
         draws: 13,
         losses: 10,
         other: 2,
@@ -243,18 +339,75 @@ describe('loadOldMatchCrowd (issue 1457)', () => {
   })
 
   it('puts a score under "other" under three predictions, and shows only the count under five', async () => {
-    const matchId = await addMatch()
+    const matchId = await addMatch({ goalsAgainst: null, goalsFor: null, status: 'result_unknown' })
     const fewId = await addMatch()
 
     await database.db
       .insert(matchPredictionCounts)
       .values([count(matchId, 1, 0, 3), count(matchId, 2, 0, 2), count(fewId, 1, 0, 3), count(fewId, 0, 0, 1)])
 
-    expect((await loadOldMatchCrowd(database.db, matchId))?.spread).toMatchObject({
+    // The result is unknown, so no score is marked and none gets a row of its own.
+    expect((await loadOldMatchCrowd(database.db, matchId))?.spread).toEqual({
+      draws: 0,
+      losses: 0,
       other: 2,
       scores: [{ count: 3, label: '1–0' }],
+      wins: 5,
     })
     expect(await loadOldMatchCrowd(database.db, fewId)).toEqual({ count: 4 })
+  })
+
+  it('marks the score that was played away, home first, in a row with 0 when nobody predicted it', async () => {
+    // sc Heerenveen won 3–0 away: 0–3 as it is written.
+    const matchId = await addMatch({ goalsAgainst: 0, goalsFor: 3, home: false })
+
+    await database.db.insert(matchPredictionCounts).values([count(matchId, 1, 2, 6), count(matchId, 0, 0, 2)])
+
+    expect((await loadOldMatchCrowd(database.db, matchId))?.spread).toMatchObject({
+      actual: { outcome: 'win', score: '0–3' },
+      other: 2,
+      scores: [
+        { count: 6, label: '1–2' },
+        { count: 0, label: '0–3' },
+      ],
+    })
+  })
+
+  it('takes the count of a rare score that was played out of anders, after 90 minutes', async () => {
+    const matchId = await addMatch({
+      afterNinetyAgainst: 1,
+      afterNinetyFor: 1,
+      competition: 'KNVB Beker',
+      extraTime: true,
+      goalsFor: 3,
+    })
+    const allId = await addMatch()
+
+    await database.db
+      .insert(matchPredictionCounts)
+      .values([
+        count(matchId, 2, 0, 5),
+        count(matchId, 1, 1, 2),
+        count(matchId, 3, 1, 1),
+        count(allId, 1, 0, 5),
+        count(allId, 2, 1, 1),
+      ])
+
+    expect((await loadOldMatchCrowd(database.db, matchId))?.spread).toMatchObject({
+      actual: { outcome: 'draw', score: '1–1' },
+      other: 1,
+      scores: [
+        { count: 5, label: '2–0' },
+        { count: 2, label: '1–1' },
+      ],
+    })
+    expect((await loadOldMatchCrowd(database.db, allId))?.spread).toMatchObject({
+      other: 0,
+      scores: [
+        { count: 5, label: '1–0' },
+        { count: 1, label: '2–1' },
+      ],
+    })
   })
 
   it('has no figures for a match without counts', async () => {
