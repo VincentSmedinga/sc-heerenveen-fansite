@@ -270,13 +270,17 @@ async function storeReport(
 
   const current = await readStored(db, matchId)
 
-  // The players: matched by team and name, changed in place.
+  // The players: matched by team and name, changed in place. The place of a player is his
+  // order in the archive within his team (#1937), so a player whose row was added again later
+  // still stands where the archive has him.
+  const counts = { opponent: 0, ours: 0 }
   const wantedRows = wanted.appearances.map((one) => ({
     key: appearanceKey(one.ours, one.name),
     row: {
       captain: false,
       matchId,
       ours: one.ours,
+      place: one.ours ? ++counts.ours : ++counts.opponent,
       playerId: one.playerKey === null ? null : (playerIds.get(one.playerKey) ?? null),
       shirtNumber: null,
       sourceName: one.name,
@@ -300,6 +304,7 @@ async function storeReport(
 
     if (
       was.sourceName !== row.sourceName ||
+      was.place !== row.place ||
       was.playerId !== row.playerId ||
       was.starter !== row.starter ||
       was.captain ||
@@ -309,6 +314,7 @@ async function storeReport(
         .update(matchAppearances)
         .set({
           captain: false,
+          place: row.place,
           playerId: row.playerId,
           shirtNumber: null,
           sourceName: row.sourceName,

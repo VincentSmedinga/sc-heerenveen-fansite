@@ -927,6 +927,41 @@ describe('the step opstellingen', () => {
     expect(await appearanceRows()).toEqual([])
   })
 
+  it('gives each team the order of the file as places, from 1', async () => {
+    await run([oldMatch()])
+
+    const rows = await appearanceRows()
+
+    expect(rows.filter((row) => row.ours).map((row) => [row.sourceName, row.place])).toEqual(
+      Array.from({ length: 11 }, (_nothing, index) => [ourName(index), index + 1]),
+    )
+    expect(rows.filter((row) => !row.ours).map((row) => row.place)).toEqual(
+      Array.from({ length: 11 }, (_nothing, index) => index + 1),
+    )
+  })
+
+  it('puts a player whose row was added again later back on his place of the file (#1937)', async () => {
+    const list = [oldMatch()]
+
+    await run(list)
+
+    // As after a new spelling of a name: the row of the third player goes, and comes back last.
+    const [third] = (await appearanceRows()).filter((row) => row.ours && row.sourceName === ourName(2))
+    const { id, ...copy } = third!
+
+    await database.db.delete(matchAppearances).where(eq(matchAppearances.id, id))
+    await database.db.insert(matchAppearances).values({ ...copy, place: 12 })
+
+    expect(await importOldSiteLineups(database.db, list, oldPlayers)).toMatchObject({ changed: 1 })
+
+    const ours = (await appearanceRows()).filter((row) => row.ours)
+
+    expect(ours.at(-1)).toMatchObject({ place: 3, sourceName: ourName(2) })
+    expect(ours.toSorted((a, b) => a.place - b.place || a.id - b.id).map((row) => row.sourceName)).toEqual(
+      Array.from({ length: 11 }, (_nothing, index) => ourName(index)),
+    )
+  })
+
   it('gives our team a formation when the order and the lines agree, and the opponent none', async () => {
     const list = [oldMatch()]
     const result = await run(list, withLines(...fourFourTwo))
