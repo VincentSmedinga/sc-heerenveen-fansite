@@ -50,8 +50,11 @@ export function matchPageDataOf(
       stored.report.source === oldSiteReportSource &&
       stored.report.savedBy === null,
     formations: { opponent: stored.report.formationOpponent, ours: stored.report.formationOurs },
+    // A goal without a player is a goal of an opponent whose line-up the report doesn't have,
+    // with only the name of its scorer (#1934).
     goals: stored.goals.flatMap((goal) =>
-      goal.appearanceId === null || !players.has(goal.appearanceId)
+      (goal.appearanceId === null && goal.name.trim() === '') ||
+      (goal.appearanceId !== null && !players.has(goal.appearanceId))
         ? []
         : [
             {
@@ -61,6 +64,7 @@ export function matchPageDataOf(
               ownGoal: goal.ownGoal,
               penalty: goal.penalty,
               playerId: goal.appearanceId,
+              ...(goal.appearanceId === null ? { scorerName: nameOfPlayer(goal.name, undefined) } : {}),
               stoppageMinutes: goal.stoppageMinutes,
             },
           ],

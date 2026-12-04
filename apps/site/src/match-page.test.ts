@@ -1,3 +1,5 @@
+import type { ReportGoal } from '@fansite/db/match-reports'
+
 import { describe, expect, it } from 'vitest'
 
 import { buildMatchPage, type MatchPageData, type MatchPagePlayer, ourClub } from './match-page'
@@ -114,14 +116,15 @@ const goal = (
   stoppageMinutes: extra.stoppageMinutes ?? null,
 })
 
-/** The score of each goal in the timeline, as the line writes it with its tone. */
-function scoresOf(overrides: Partial<MatchPageData>) {
-  const page = buildMatchPage({ ...cup(), penalties: null, ...overrides })
-
-  return page.events.flatMap((event) =>
+/** The score of each goal in the timeline of a page, home club first. */
+const scoresOfPage = (page: ReturnType<typeof buildMatchPage>) =>
+  page.events.flatMap((event) =>
     event.kind === 'goal' ? [event.score === undefined ? null : `${event.score.home}–${event.score.away}`] : [],
   )
-}
+
+/** The score of each goal in the timeline, as the line writes it with its tone. */
+const scoresOf = (overrides: Partial<MatchPageData>) =>
+  scoresOfPage(buildMatchPage({ ...cup(), penalties: null, ...overrides }))
 
 describe('the score after a goal', () => {
   const players = [player(1, true, 1), player(12, false, 1)]
@@ -396,17 +399,6 @@ describe('the score bar and the result', () => {
     expect(built().scoreBarAgrees).toBe(true)
   })
 
-  it('have a bar for a report that is complete, also with a goal of the opponent without a player', () => {
-    const changed = data()
-
-    // The rules let a complete report have a goal of an opponent whose line-up is not known:
-    // it has no player, so it is not in the goals of the page.
-    changed.goals = changed.goals.filter((goal) => goal.ours)
-
-    expect(changed.complete).toBe(true)
-    expect(buildMatchPage(changed).scoreBarAgrees).toBe(true)
-  })
-
   it('do not agree when the report has fewer goals than the result, such as a report still being filled in', () => {
     const changed = data()
 
@@ -605,5 +597,105 @@ describe('a player of the opponent', () => {
     expect(built.pitch.opponent?.players[8]?.lead).toBe('F.')
     expect(built.scorersAgainst[0]?.player).toBe('Frank Dummydijk')
     expect(built.substitutes.opponent?.[0]?.name.surname).toBe('')
+  })
+})
+
+describe('a goal of which only the name of the scorer is known (#1934)', () => {
+  /**
+   * The made-up match without the line-up of the opponent: the goals of the opponent have no
+   * player, only the name of their scorer. `change` changes those goals further.
+   */
+  function withoutTheirLineup(change: (goal: ReportGoal) => Partial<ReportGoal> = () => ({})) {
+    const reported = reportedMatch()
+
+    reported.stored.report.opponentComplete = false
+    reported.stored.appearances = reported.stored.appearances.filter((one) => one.ours)
+    reported.stored.cards = reported.stored.cards.filter((card) => card.ours)
+    reported.stored.substitutions = reported.stored.substitutions.filter((one) => one.ours)
+    reported.stored.goals = reported.stored.goals.map((goal) =>
+      goal.ours !== goal.ownGoal ? goal : { ...goal, appearanceId: null, ...change(goal) },
+    )
+
+    return buildMatchPage(matchPageDataOf(reported, [], true))
+  }
+
+  it('is in the course of the match with the name of its scorer, without a link, and the score after it', () => {
+    const page = withoutTheirLineup()
+    const goals = page.events.filter((event) => event.kind === 'goal')
+
+    expect(goals).toHaveLength(3)
+    expect(goals[1]).toMatchObject({
+      minute: 40,
+      ours: false,
+      penalty: true,
+      player: { givenName: 'Dummydijk', surname: '' },
+      team: 'Testdorp FC',
+    })
+    expect(goals[1]?.kind === 'goal' && goals[1].player).not.toHaveProperty('href')
+    expect(scoresOfPage(page)).toEqual(['1–0', '1–1', '2–1'])
+  })
+
+  it('is in the header under the club that gets it, without a link', () => {
+    const { scorersAgainst } = withoutTheirLineup()
+
+    expect(scorersAgainst).toEqual([
+      { minute: 40, ownGoal: false, penalty: true, player: 'Dummydijk', stoppageMinutes: null },
+    ])
+  })
+
+  it('is on the score bar, which then reaches the result', () => {
+    const page = withoutTheirLineup()
+
+    expect(page.scoreBar).toEqual([
+      { minute: 12, ours: true, stoppageMinutes: null },
+      { minute: 40, ours: false, stoppageMinutes: null },
+      { minute: 78, ours: true, stoppageMinutes: null },
+    ])
+    expect(page.scoreBarAgrees).toBe(true)
+  })
+
+  it('counts as an own goal for the club that gets it, with the team of its scorer in the course of the match', () => {
+    const page = withoutTheirLineup()
+    const ownGoal = page.events.find((event) => event.kind === 'goal' && event.ownGoal === true)
+
+    expect(ownGoal).toMatchObject({ minute: 78, ours: false, player: { givenName: 'Proefland', surname: '' } })
+    expect(ownGoal?.team).toBe('Testdorp FC')
+    expect(page.scorersFor.map((scorer) => [scorer.player, scorer.ownGoal])).toContainEqual(['Proefland', true])
+  })
+
+  it('without a minute is in the header and the course of the match, but not on the score bar', () => {
+    const page = withoutTheirLineup((goal) => (goal.ownGoal ? {} : { minute: null }))
+
+    expect(page.scorersAgainst).toMatchObject([{ minute: null, player: 'Dummydijk' }])
+    expect(page.events.filter((event) => event.kind === 'goal').at(-1)).toMatchObject({
+      minute: null,
+      player: { givenName: 'Dummydijk' },
+    })
+    expect(page.scoreBar).toHaveLength(2)
+    expect(page.scoreBarAgrees).toBe(false)
+    expect(scoresOfPage(page)).toEqual([null, null, null])
+  })
+
+  it('keeps the opponent off the pitch and the bench, and adds no player for its scorer', () => {
+    const page = withoutTheirLineup()
+
+    expect(page.pitch.opponent).toBeUndefined()
+    expect(page.substitutes.opponent).toBeUndefined()
+    expect(page.pitch.ours.players).toHaveLength(11)
+  })
+
+  it('is left out when it has no name either', () => {
+    const page = withoutTheirLineup((goal) => (goal.ownGoal ? {} : { name: ' ' }))
+
+    expect(page.scorersAgainst).toEqual([])
+    expect(page.events.filter((event) => event.kind === 'goal')).toHaveLength(2)
+  })
+
+  it('changes nothing for a report in which every goal has a player of the line-up', () => {
+    const page = built()
+
+    expect(data().goals.every((goal) => goal.playerId !== null && goal.scorerName === undefined)).toBe(true)
+    expect(page.events.filter((event) => event.kind === 'goal')).toHaveLength(3)
+    expect(scoresOfPage(page)).toEqual(['1–0', '1–1', '2–1'])
   })
 })
