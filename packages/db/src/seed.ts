@@ -1096,7 +1096,9 @@ export const madeUpPlayerStats: Record<
 /**
  * Made-up matches of the old fansite (1990 to 2007), for the pages and the accessibility
  * checks: a match of the Eerste divisie and one of the Intertoto Cup that have a day and no
- * time (a played match shows its day only), and one of the UEFA Cup with a kick-off. Unlike
+ * time (a played match shows its day only), and one of the UEFA Cup with a kick-off. A lost
+ * quarter-final of the cup ends a season of the cup, so Beker has the card Hoe ver we kwamen
+ * (#1939): the cup of the current season is still going. Unlike
  * `madeUpMatches` they are in fixed seasons, because the old seasons never move. They have the
  * source `oude-fansite`, so the page names the archive of the old fansite as their source.
  * Each has an opponent of its own that the current season does not meet, so the page of that
@@ -1127,6 +1129,17 @@ export function madeUpOldMatches(): MadeUpMatch[] {
       matchDate: '1996-06-22',
       opponent: 'SV Archiefdorp',
       round: 'Wedstrijd 1',
+      season: '1996/97',
+    },
+    {
+      ...base,
+      competition: 'KNVB Beker',
+      goalsAgainst: 2,
+      goalsFor: 1,
+      home: true,
+      matchDate: '1997-02-26',
+      opponent: 'SV Archiefdorp',
+      round: 'Kwartfinale',
       season: '1996/97',
     },
     {

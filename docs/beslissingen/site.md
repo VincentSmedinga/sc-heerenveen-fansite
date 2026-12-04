@@ -3713,6 +3713,8 @@
 - **Alternatieven:** één algemene bronregel voor de hele site (zegt niet wat waar vandaan komt); de Eerste divisie als "de competitie" van haar seizoen laten tellen bij de keuze Eredivisie (het label van de schakelaar zou per seizoen moeten wisselen en elke kaart met "Eredivisie" in de tekst ook); de bron van het archief achter een uitklap met een link (er is niets om heen te linken); een datum als "21 november 1992" in `date_text` (zie _De wedstrijden van de oude fansite komen in `matches`_ in `hosting-en-data.md`).
 - **Later:** zie _Een pagina met gegevens van Wikipedia heeft één bronvermelding_ (`redactie.md`, 11 november 2026): `ArchiveCredit` is weg.
   Een pagina of kaart met alleen wedstrijden van de sc Heerenveen Fansite heeft geen bronvermelding, en bij allebei noemt de uitklap van `WikipediaCredit` nog steeds beide.
+- **Later:** sinds 4 december 2026 zet de seed er een vierde wedstrijd bij: een verloren kwartfinale van de KNVB Beker in 1996/97 tegen SV Archiefdorp, zonder tijd (#1939).
+  Zo heeft de site met de verzonnen gegevens een afgelopen bekerseizoen, en Beker de kaart Hoe ver we kwamen.
 
 ## Een afgeleide formatie wordt als zodanig getoond
 
@@ -10122,6 +10124,8 @@
 - **Besluit:** op Beker staat De beker per seizoen in de brede kolom, en de smalle kolom blijft leeg, zoals bij Rondom zonder tweede kolom (#1938).
 - **Waarom:** zo blijft de opbouw van de themapagina's gelijk, en een tabel van vier kolommen over de hele breedte wordt erg breed.
 - **Alternatieven:** de kaart over de hele pagina.
+- **Later:** zie _Hoe ver we kwamen telt per seizoen de laatste ronde, en alleen de rondes vanaf het eind_ (4 december 2026, #1939): de smalle kolom heeft nu de kaart Hoe ver we kwamen.
+  Ze blijft alleen leeg zolang er geen afgelopen bekerseizoen is.
 
 ## Seizoen heeft een regel Beker en een regel Europa
 
@@ -10133,3 +10137,26 @@
   De woorden blijven die van de vierde regel van 2 december 2026.
 - **Waarom:** elke regel linkt naar zijn eigen pagina, en de play-offs gaan ook om een plek in Europa.
 - **Alternatieven:** één regel die naar Beker linkt.
+
+## Hoe ver we kwamen telt per seizoen de laatste ronde, en alleen de rondes vanaf het eind
+
+- **Datum:** 4 december 2026
+- **Besluit:** Beker heeft in de smalle kolom, op het zachte vlak, de kaart Hoe ver we kwamen (#1939).
+  Een tabel telt hoeveel seizoenen eindigden in de Finale, de Halve finale, de Kwartfinale, de Achtste finale of Eerder.
+  Een seizoen telt één keer, bij de laatste ronde die we speelden, dezelfde als in De beker per seizoen (`cupSeasonsOf`).
+  De Vierde ronde telt als Achtste finale, de Verliezersfinale van 1997/98 als Halve finale, en een gewonnen finale als Finale.
+  De andere rondes met een nummer en de groepsfase zijn samen Eerder.
+  Het lopende seizoen telt pas mee als we uitgeschakeld zijn of de finale hebben gespeeld.
+- **Waarom:** de finale, de halve finale, de kwartfinale en de achtste finale betekenen elk jaar hetzelfde, en de rondes met een nummer niet.
+  De Vierde ronde is in 1992/93, 2008/09 en 2009/10 elke keer de ronde van de laatste zestien.
+- **Alternatieven:** elke gespeelde ronde tellen, waarmee een seizoen in meer rijen staat.
+  De rondes met een nummer elk een eigen rij geven, waarmee één rij rondes van verschillende diepte telt.
+  De Vierde ronde onder Eerder laten, waarmee 2009/10 onder Eerder staat terwijl we toen de achtste finale speelden.
+- **Keuzes bij het bouwen** (4 december 2026):
+  - **De naam van de kolom** voor een schermlezer is "De rondes", omdat de kaart al "Hoe ver we kwamen" heet en twee gebieden niet dezelfde naam mogen hebben.
+  - **Een ronde zonder plek:** een seizoen waarvan de laatste ronde alleen een nummer heeft, zoals `Wedstrijd 6` van vóór #1866, telt niet mee.
+    Zo'n ronde kan elke diepte zijn, en Eerder zou dan te veel tellen.
+  - **Zonder afgelopen seizoen:** zolang de tabel geen seizoen heeft, is er geen kaart en blijft de smalle kolom leeg.
+    Dat is zo als alleen het lopende seizoen een bekerwedstrijd heeft.
+  - **De verzonnen gegevens:** de seed heeft een verloren kwartfinale van de beker in 1996/97, zodat de site met de verzonnen gegevens de kaart toont.
+    De beker van het verzonnen lopende seizoen loopt nog en telt dus niet.

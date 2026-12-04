@@ -5,7 +5,9 @@ import { seasonOf } from '@fansite/db/season'
 import { competitionTalliesOf } from '#src/competitionTally'
 import { cupSeasonsOf, seasonsWithoutCup } from '#src/cup-europe-seasons'
 import { cupFinalsWonOf } from '#src/cup-outcome'
+import { cupRoundsOf } from '#src/cup-rounds'
 import { CupBySeasonCard } from '#src/CupEuropeSeasonCards'
+import { CupRoundsCard } from '#src/CupRoundsCard'
 import { sourceOf } from '#src/match-sources'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { getMatchPages } from '#src/report-data'
@@ -21,8 +23,9 @@ export const cupMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(cupP
 /**
  * Beker, `/wedstrijden/beker`: the KNVB Beker of every season since 1990/91 (#1938). It is a
  * theme page (see ThemePage) without a choice, so it reads no `?competitie=`. The card De beker
- * per seizoen is in the wide column, and the narrow one stays empty. Without a cup match there
- * is a sentence in place of the figures and the card.
+ * per seizoen is in the wide column, and Hoe ver we kwamen (#1939) in the narrow one, which
+ * stays empty while no season has ended. Without a cup match there is a sentence in place of
+ * the figures and the cards.
  */
 export async function CupPage() {
   const loaded = await loadAllSeasons(cupPath)
@@ -41,6 +44,7 @@ export async function CupPage() {
 
   const since = seasons.at(-1) ?? '1990/91'
   const matchPages = await getMatchPages(cup.flatMap(({ last }) => last ?? []))
+  const rounds = cupRoundsOf(cup, current)
 
   return (
     <ThemePage
@@ -57,6 +61,9 @@ export async function CupPage() {
         ),
         label: 'De beker',
       }}
+      // The narrow column is named after the rounds, because a region and the card in it must
+      // not have the same name.
+      side={rounds.length === 0 ? undefined : { cards: <CupRoundsCard rounds={rounds} />, label: 'De rondes' }}
       theme="Beker"
     />
   )

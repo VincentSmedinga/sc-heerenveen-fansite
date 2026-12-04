@@ -76,7 +76,7 @@ const sectionsOf = (html: string) =>
 
 const rowLinksOf = (card: string) => [...card.matchAll(/<th scope="row"><a href="([^"]+)"/g)].map(([, href]) => href)
 
-const allHeadings = ['1 ', '2 de-beker-per-seizoen']
+const allHeadings = ['1 ', '2 de-beker-per-seizoen', '2 hoe-ver-we-kwamen']
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -98,7 +98,7 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/beker', () => {
-  it('has Beker as its only h1, and De beker per seizoen as h2', async () => {
+  it('has Beker as its only h1, and De beker per seizoen and Hoe ver we kwamen as h2', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual(allHeadings)
@@ -106,14 +106,36 @@ describe('the page /wedstrijden/beker', () => {
     expect(html).not.toContain('Op deze pagina')
   })
 
-  it('has the card in the wide column and leaves the narrow one empty', async () => {
+  it('has De beker per seizoen in the wide column and Hoe ver we kwamen in the narrow one', async () => {
+    const html = await render()
+
+    expect(sectionsOf(html)).toEqual(['De beker', 'De rondes'])
+    expect(html).toContain('--hf-page-columns:var(--hf-page-columns-side)')
+    expect(html).toContain('&quot;main side&quot;')
+    expect(html.indexOf('aria-label="De rondes"')).toBeLessThan(html.indexOf('id="hoe-ver-we-kwamen"'))
+    expect(html).not.toContain('id="per-competitie"')
+    expect(html).not.toContain('id="europa-per')
+  })
+
+  it('counts the seasons by the same last round as De beker per seizoen', async () => {
+    // 2001/02 and 2000/01 end in a final, won and lost, and 2025/26 in the Tweede ronde.
+    const card = cardOf(await render(), 'hoe-ver-we-kwamen')
+    const rows = [...card.matchAll(/<tr><th scope="row">(.*?)<\/th><td[^>]*>(.*?)<\/td><\/tr>/gs)]
+
+    expect(rows.map(([, round, seasons]) => `${round} ${seasons}`)).toEqual(['Finale 2', 'Eerder 1'])
+  })
+
+  it('leaves the narrow column empty while no season of the cup has ended', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([
+      league,
+      { ...cupDefeat, goalsAgainst: 0, goalsFor: 2, round: 'Eerste ronde', season: '2026/27' },
+    ])
+
     const html = await render()
 
     expect(sectionsOf(html)).toEqual(['De beker'])
-    expect(html).toContain('--hf-page-columns:var(--hf-page-columns-side)')
     expect(html).toContain('&quot;main .&quot;')
-    expect(html).not.toContain('id="per-competitie"')
-    expect(html).not.toContain('id="europa-per')
+    expect(html).not.toContain('id="hoe-ver-we-kwamen"')
   })
 
   it('has no choice: no season picker and no switch of the competitions', async () => {
