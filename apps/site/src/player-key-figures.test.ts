@@ -15,6 +15,7 @@ const season = (name: string, extra: Partial<PlayerSeason> = {}): PlayerSeason =
   matchesInSeason: 34,
   minutes: 2500,
   played: 30,
+  playedHow: undefined,
   red: 0,
   reportedMatches: 34,
   season: name,

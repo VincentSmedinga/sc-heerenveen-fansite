@@ -4762,6 +4762,7 @@
 - **Waarom:** een grafiek laat in één blik zien wanneer een speler op zijn best was en wanneer hij scoort, maar een grafiek van drie getallen vertelt niets.
 - **Later:** zie _De grafieken van een speler staan in de zijkolom, in zachte kaarten_ (11 november 2026): de kaarten staan niet meer onder de loopbaan, en het spoor van een balk heeft op een zacht vlak de tint van het spoor van de schakelaar.
 - **Later:** zie _Een balk die een aantal toont is groen_ in `designsysteem.md` (24 november 2026): de balken zijn niet meer blauw maar groen, en het token `--hf-colour-chart-bar` bestaat niet meer.
+- **Later:** zie _`OutcomeBar` wordt `SplitBar`, een balk in delen die zijn getallen kan tonen_ in `designsysteem.md` (4 december 2026): de balk van de uitslagen is een `SplitBar` met de aantallen erin.
 - **Alternatieven:** altijd alle drie de kaarten tonen; de kwartieren als tabel; de getallen als zichtbare regel onder de grafiek; het groen van een winst voor de balken (het ontwerp heeft blauw, en groen betekent winst).
 
 ## Een wedstrijd telt voor een speler alleen als hij op het veld stond
@@ -4865,6 +4866,7 @@
 - **Waarom:** de grafieken horen bij de andere cijfers, en de hoofdkolom blijft voor de tabel en de loopbaan.
 - **Alternatieven:** de grafieken in de hoofdkolom houden, op het witte vlak (de eerste keuze, #1085); een eigen token voor het spoor op een zacht vlak (de tint van het spoor van de schakelaar past al); de grafieken onderaan de zijkolom (de uitslagen staan dan ver van de cijfers per competitie).
 - **Later:** met weinig ruimte, zoals met tekst op 200% op een telefoon, staat de balk van `BarList` onder de naam en het getal (_Bij weinig ruimte staat de balk van `BarList` onder de naam en het getal_ in `designsysteem.md`, 26 november 2026).
+- **Later:** na de uitslagen staat de kaart Hoe hij speelde (_De pagina van een speler toont hoe hij zijn wedstrijden speelde_, 4 december 2026).
 
 ## Het adres van een speler schrijft letters zonder los accent uit
 
@@ -6386,6 +6388,7 @@
   Er is voorlopig geen invulveld voor de redactie, zoals een naam voor een derby of een inleiding.
   Niet op de pagina: "Op deze pagina", `MatchNeighbours`, een kaart Stadion en cijfers van ons eigen seizoen, zoals de schutters van dit seizoen.
 - **Waarom:** de pagina blijft klein en komt volledig uit gegevens; de rest van de site doet het zo.
+- **Later:** `OutcomeBar` is `SplitBar` geworden, en de onderlinge uitslagen tonen hun aantallen in de balk (_`OutcomeBar` wordt `SplitBar`, een balk in delen die zijn getallen kan tonen_ in `designsysteem.md`, 4 december 2026).
 - **Alternatieven:** een veld voor de redactie, dat elke week werk kost.
 
 ## De onderlinge wedstrijden van de Voorbeschouwing tellen alleen dezelfde kant, en een eigen doelpunt telt nooit voor onze schutters
@@ -10247,3 +10250,31 @@
   Bij 61 voorspelde niemand hem.
   Een rij met 0 is ook een antwoord.
 - **Alternatieven:** de zin "De eindstand was …" houden (dan blijft "anders" een raadsel); de rij op de plek zetten waar hij op aantal hoort (de lijst staat al op aantal en de extra rij heeft het kleinste aantal, dus dat is dezelfde plek); ook een lijst van ruststanden met markering (een grotere kaart, en niet gevraagd).
+
+## De pagina van een speler toont hoe hij zijn wedstrijden speelde
+
+- **Datum:** 2 december 2026, aangevuld op 4 december 2026
+- **Besluit:** de pagina van een speler krijgt in de zijkolom een zachte kaart "Hoe hij speelde", direct na de kaart met de uitslagen (#1880).
+  Boven staat een balk met de aantallen in de delen, daaronder een legenda, een zin met de aantallen en de regel die zegt hoeveel van zijn wedstrijden de kaart telt.
+  De balk en de legenda zijn versiering en verborgen voor een schermlezer; de zin draagt de betekenis, en een kleur is nooit het enige teken.
+  - **De delen:** elke wedstrijd waarin hij op het veld stond, telt één keer, in deze volgorde.
+    Ingevallen: hij kwam erin, ook als hij later werd gewisseld.
+    Weggestuurd: hij kreeg een rode of geel-rode kaart.
+    Gewisseld: hij stond in de basis en ging eruit voor een ander.
+    De hele wedstrijd: hij stond in de basis, werd niet gewisseld en kreeg geen rood, dezelfde regel als de nul van een doelman.
+    De delen tellen op tot het aantal wedstrijden dat de kaart telt.
+    `playerSeasonsOf` telt ze per seizoen (`playedHow`), zonder nieuwe vraag aan de database, en `howHePlayedOf` in `apps/site/src/player-charts.ts` telt ze op.
+  - **De balk:** De hele wedstrijd, Gewisseld en Ingevallen in één blauw, het sterkst voor de meeste speeltijd, en Weggestuurd in het rood van een rode kaart, achteraan.
+    Weggestuurd staat er alleen als het minstens één keer gebeurde, in de balk, de legenda en de zin.
+  - **De zin:** "In 74 van zijn 100 wedstrijden speelde hij de hele wedstrijd. 18 keer werd hij gewisseld en 8 keer viel hij in.", met "en 2 keer werd hij weggestuurd" aan het eind als het gebeurde.
+  - **De telling:** de wedstrijden van de seizoenen met een opstelling (`lineups` en `some-lineups`), in de competitie die de schakelaar op de pagina kiest.
+    De kaart volgt de keuze dus, net als de tabel Per seizoen; de kaart met de uitslagen telt alle competities.
+    De regel eronder zegt met `missingData` van hoeveel van zijn wedstrijden we de opstelling niet kennen: die van een seizoen met de cijfers van Wikipedia.
+    Met een keuze telt zo'n seizoen niet mee in die regel, want de tabel van Wikipedia splitst de competities niet.
+  - **Te weinig om te zeggen:** de kaart ontbreekt bij minder dan 5 wedstrijden met een opstelling.
+  - **Op deze pagina:** de kaart heeft een link "Hoe hij speelde", als laatste, net als de kaart op de pagina.
+  - **Getallen in de balk:** de kaart met de uitslagen en de onderlinge uitslagen in de Voorbeschouwing tonen nu ook hun aantallen in de balk, zonder legenda: hun zin noemt de delen in de volgorde van de balk.
+- **Waarom:** de pagina van een speler laat de uitslagen met hem in het veld al zo zien, en één kaart past waar de tabel vol is.
+  De zin geeft de aantallen, de balk laat de verhouding in één blik zien.
+  Groen, grijs en rood lezen als goed en slecht, en de hele wedstrijd is niet goed en gewisseld is niet slecht.
+- **Alternatieven:** twee kolommen erbij in Per seizoen (te breed op 320 pixels); alleen een zin onder de kerngetallen (zegt niets over invallen); percentages in plaats van aantallen (aantallen kan iedereen narekenen); een balk per seizoen (een nieuw grafiekpatroon, kan later); het groen en rood van de uitslagen hergebruiken; een legenda zonder zin.

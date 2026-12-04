@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { CareerGoal, CareerMatch, PlayerSeason } from './player-seasons'
 
-import { goalQuartersOf, playerRecordOf, seasonBarsOf } from './player-charts'
+import { goalQuartersOf, howHePlayedOf, playerRecordOf, seasonBarsOf } from './player-charts'
 
 const match = (extra: Partial<CareerMatch> = {}): CareerMatch => ({
   competition: 'Eredivisie',
@@ -34,6 +34,7 @@ const season = (name: string, extra: Partial<PlayerSeason> = {}): PlayerSeason =
   matchesInSeason: 34,
   minutes: 2500,
   played: 20,
+  playedHow: undefined,
   red: 0,
   reportedMatches: 34,
   season: name,
@@ -132,5 +133,31 @@ describe('playerRecordOf', () => {
       'Uitslagen met hem in het doel',
     )
     expect(playerRecordOf([season('2003/04')], false)).toBeUndefined()
+  })
+})
+
+describe('howHePlayedOf', () => {
+  const how = (whole: number, substituted: number, cameOn: number, sentOff = 0) => ({
+    cameOn,
+    sentOff,
+    substituted,
+    whole,
+  })
+
+  it('adds up the parts of the seasons with a line-up, and counts all his matches for the line under it', () => {
+    expect(
+      howHePlayedOf([
+        season('2004/05', { played: 30, playedHow: how(20, 6, 3, 1) }),
+        season('2003/04', { played: 12, playedHow: how(8, 2, 2), source: 'some-lineups' }),
+        season('2002/03', { played: 31, playedHow: undefined, source: 'wikipedia' }),
+        season('2001/02', { played: undefined, playedHow: undefined, source: 'none' }),
+      ]),
+    ).toEqual({ cameOn: 5, counted: 42, played: 73, sentOff: 1, substituted: 8, whole: 28 })
+  })
+
+  it('has no card with fewer than 5 matches with a line-up', () => {
+    expect(howHePlayedOf([season('2003/04', { played: 4, playedHow: how(2, 1, 1) })])).toBeUndefined()
+    expect(howHePlayedOf([season('2003/04', { played: 5, playedHow: how(2, 1, 1, 1) })])?.counted).toBe(5)
+    expect(howHePlayedOf([season('2003/04', { played: 30, source: 'wikipedia' })])).toBeUndefined()
   })
 })

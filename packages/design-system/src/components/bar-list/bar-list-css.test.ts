@@ -52,8 +52,8 @@ describe('the bars', () => {
   })
 
   it('give the bars of the results the thick or the thin size and the same corner', () => {
-    expect(read('outcome-bar/outcome-bar.css')).toContain('block-size: var(--hf-size-bar-thick)')
-    expect(read('outcome-bar/outcome-bar.css')).toContain('border-radius: var(--hf-radius-bar)')
+    expect(read('split-bar/split-bar.css')).toContain('block-size: var(--hf-size-bar-thick)')
+    expect(read('split-bar/split-bar.css')).toContain('border-radius: var(--hf-radius-bar)')
     expect(read('outcome-line/outcome-line.css')).toContain('block-size: var(--hf-size-bar-thin)')
     expect(read('match-score-bar/match-score-bar.css')).toContain('block-size: var(--hf-size-bar-thin)')
     expect(read('match-score-bar/match-score-bar.css')).toContain('border-radius: var(--hf-radius-bar)')

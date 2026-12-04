@@ -17,13 +17,15 @@ import { playerSeasonsCardId, playerSeasonsTable } from './PlayerSeasonsCard'
  * than two links there is no bar. The ids are those of the headings (a test checks it). The
  * card Cijfers van de fans (#1466) is there when the page has it (`ratings`), between Per
  * seizoen and Loopbaan, as on the page. The card Tegen ons (#1545) stands after Loopbaan
- * (`against`).
+ * (`against`). The card Hoe hij speelde (#1880) stands last, after the results, when the page
+ * has it (`how`): it follows the choice of competition, which this function doesn't know.
  */
 export function playerShortcutsOf(
   seasons: readonly PlayerSeason[],
   line: PlayerPage['line'],
   ratings = false,
   against = false,
+  how = false,
 ): PageShortcutsItem[] {
   const goalkeeper = line === 'doelman'
   const bars = seasonBarsOf(seasons, line)
@@ -41,6 +43,7 @@ export function playerShortcutsOf(
     ...(playerRecordOf(seasons, goalkeeper) === undefined
       ? []
       : [{ href: `#${playerChartIds.record}`, label: 'Record' }]),
+    ...(how ? [{ href: `#${playerChartIds.how}`, label: 'Hoe hij speelde' }] : []),
   ]
 
   return items.length < 2 ? [] : items

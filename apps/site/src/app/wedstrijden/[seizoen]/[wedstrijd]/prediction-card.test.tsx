@@ -136,7 +136,7 @@ describe('the card Prognose on the Voorbeschouwing', () => {
     expect(text).toContain('48 fans voorspelden deze wedstrijd. Wat ze voorspelden, zie je bij de aftrap.')
     expect(html).toMatch(/<a[^>]*href="\/fans\/prognose#wedstrijd-1"[^>]*>Voorspel ook<\/a>/)
     expect(matchCrowd).toHaveBeenCalledWith(1, false)
-    expect(html).not.toContain('hf-outcome-bar')
+    expect(html).not.toContain('hf-split-bar')
   })
 
   it('links the second and the third match to come to their own card on the page of the game', async () => {
@@ -283,7 +283,7 @@ describe('the card Prognose on the page of a match with a report', () => {
 
     expect(plain(html)).toContain('4 fans voorspelden deze wedstrijd.')
     expect(html).not.toContain('Stand Prognose')
-    expect(html).not.toContain('hf-outcome-bar')
+    expect(html).not.toContain('hf-split-bar')
   })
 
   it('invites to be the first on the report of a match to come, while its form is open', async () => {
@@ -382,7 +382,7 @@ describe('the card Prognose on the page of an old match (issue 1457)', () => {
     const html = await render('2026-27', '2026-10-24-testdorp-fc')
 
     expect(plain(html)).toContain('4 fans voorspelden deze wedstrijd.')
-    expect(html).not.toContain('hf-outcome-bar')
+    expect(html).not.toContain('hf-split-bar')
   })
 
   it('has no card for an old match without counts', async () => {

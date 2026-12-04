@@ -1,10 +1,13 @@
 import type { PlayerPage } from './player-page'
-import type { PlayerSeason } from './player-seasons'
+import type { PlayedHow, PlayerSeason } from './player-seasons'
 
 import { resultOf } from './match-result'
 
 /** The fewest goals (with a minute) that make a chart worth drawing. */
 const fewestGoals = 5
+
+/** The fewest matches with a line-up that make the card Hoe hij speelde worth showing. */
+const fewestLineupMatches = 5
 
 /** The six quarters of a match, as the labels of the chart and the card. */
 export const quarters = ['1–15', '16–30', '31–45', '46–60', '61–75', '76–90'] as const
@@ -17,6 +20,17 @@ export type GoalQuarters = {
   total: number
   /** The goals that have no minute. */
   unknown: number
+}
+
+/**
+ * The card Hoe hij speelde: how he played the matches with a line-up, and how many of his
+ * matches those are.
+ */
+export type HowHePlayed = PlayedHow & {
+  /** The matches with a line-up, which the card counts: the parts add up to it. */
+  counted: number
+  /** All his matches that we know of, also those of a season with the figures of Wikipedia. */
+  played: number
 }
 
 /** The card Uitslagen: the matches he was in, won, drawn and lost. */
@@ -63,6 +77,33 @@ export function goalQuartersOf(seasons: readonly PlayerSeason[]): GoalQuarters |
   }
 
   return { counts, total: goals.length, unknown: goals.length - known.length }
+}
+
+/**
+ * How he played his matches (#1880): the parts of the matches of the seasons with a line-up
+ * (`lineups` and `some-lineups`), and all his matches that we know of, for the line that says
+ * how many of them the card counts. A season with the figures of Wikipedia counts only in that
+ * line, and only for all competitions: its table doesn't split them. There is no card with
+ * fewer than 5 matches with a line-up.
+ */
+export function howHePlayedOf(seasons: readonly PlayerSeason[]): HowHePlayed | undefined {
+  const how: PlayedHow = { cameOn: 0, sentOff: 0, substituted: 0, whole: 0 }
+  let played = 0
+
+  for (const season of seasons) {
+    played += season.played ?? 0
+
+    if (season.playedHow !== undefined) {
+      how.cameOn += season.playedHow.cameOn
+      how.sentOff += season.playedHow.sentOff
+      how.substituted += season.playedHow.substituted
+      how.whole += season.playedHow.whole
+    }
+  }
+
+  const counted = how.whole + how.substituted + how.cameOn + how.sentOff
+
+  return counted < fewestLineupMatches ? undefined : { ...how, counted, played }
 }
 
 /**

@@ -50,6 +50,14 @@ export type CareerMatch = {
 }
 
 /**
+ * The matches he was on the pitch in, each counted once, in this order (#1880): he came on
+ * (`cameOn`, also when he was substituted later), he got a red or a yellow-red card
+ * (`sentOff`), he started and went off for another (`substituted`), or he started and played
+ * the whole match (`whole`, the matches of `cleanSheets`). Together they are `played`.
+ */
+export type PlayedHow = { cameOn: number; sentOff: number; substituted: number; whole: number }
+
+/**
  * What the site knows of one season of a player. A figure we do not have is `undefined` and
  * never 0: a block shows it as a dash. Every block of the page of a player reads these (the
  * table Per seizoen, the core figures, the career, the charts and the sidebar), so a number is
@@ -80,6 +88,11 @@ export type PlayerSeason = {
   minutes: number | undefined
   /** The matches in which he was on the pitch: in the line-up or came on as a substitute. */
   played: number | undefined
+  /**
+   * How he played the matches he was on the pitch in (#1880), from the line-ups: only for a
+   * season whose figures come from them (`lineups` or `some-lineups`), else `undefined`.
+   */
+  playedHow: PlayedHow | undefined
   /** The red cards, and the yellow-red cards. */
   red: number | undefined
   /** The matches of the season that have a report with a line-up. */
@@ -255,6 +268,7 @@ export function playerSeasonsOf(allFacts: PlayerSeasonFacts, only?: readonly Com
               .reduce((total, appearance) => total + appearance.minutes, 0)
           : undefined,
       played: fromLineups ? onPitch.length : only === undefined ? table?.appearances : undefined,
+      playedHow: fromLineups ? playedHowOf(onPitch) : undefined,
       red: fromLineups ? sum(lineups, (appearance) => appearance.red) : undefined,
       reportedMatches,
       season,
@@ -580,6 +594,19 @@ function minutesOf(
     appearance,
     appearance.id,
   )
+}
+
+/** How he played the matches he was on the pitch in, each counted once (see `PlayedHow`). */
+function playedHowOf(onPitch: readonly SeasonAppearance[]): PlayedHow {
+  const how: PlayedHow = { cameOn: 0, sentOff: 0, substituted: 0, whole: 0 }
+
+  for (const { cameOn, red, substituted } of onPitch) {
+    const part = cameOn ? 'cameOn' : red ? 'sentOff' : substituted ? 'substituted' : 'whole'
+
+    how[part] += 1
+  }
+
+  return how
 }
 
 /**

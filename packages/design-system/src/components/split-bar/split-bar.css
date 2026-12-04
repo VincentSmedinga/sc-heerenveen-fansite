@@ -1,0 +1,110 @@
+/*
+ * A bar in parts: the parts side by side, each as wide as its count, with a thin gap between
+ * them. The tones of a chart (chart.css) give a win, a draw and a loss the colours of the other
+ * charts; the tones of how a player played are below. Each part reaches 3:1 on the card.
+ *
+ * Without numbers a part takes the strength of its tone, as the other charts do. With numbers
+ * the bar is thicker, from the line height of the small text, and every part takes the full
+ * colour of its tone, so its number reaches 4.5:1 on it. A part is then at least as wide as
+ * its number and a little room on both sides: a part of 1 next to a part of 170 still shows
+ * its number, and the other parts share the rest by their counts.
+ */
+
+@layer hf.components {
+  .hf-split-bar {
+    block-size: var(--hf-size-bar-thick);
+    display: flex;
+    gap: 2px;
+  }
+
+  .hf-split-bar-part {
+    background-color: color-mix(in srgb, var(--hf-chart-colour) var(--hf-chart-strength, 100%), transparent);
+    border-radius: var(--hf-radius-bar);
+    flex: var(--hf-split-bar-count) 1 0;
+  }
+
+  /*
+   * The parts of how a player played: one blue from most to least playing time, and the red of
+   * a red card.
+   */
+  .hf-split-bar-tone-whole {
+    --hf-chart-colour: var(--hf-colour-appearance-whole);
+  }
+
+  .hf-split-bar-tone-substituted {
+    --hf-chart-colour: var(--hf-colour-appearance-substituted);
+  }
+
+  .hf-split-bar-tone-came-on {
+    --hf-chart-colour: var(--hf-colour-appearance-came-on);
+  }
+
+  .hf-split-bar-tone-sent-off {
+    --hf-chart-colour: var(--hf-colour-appearance-sent-off);
+  }
+
+  /*
+   * The number is the small text, bold and in tabular figures, centred in its part. The height
+   * is its line and a little room above and below, which makes the bar thicker than the thick
+   * bar. A flex item is never narrower than its content, so the padding gives the room on the
+   * sides.
+   */
+  .hf-split-bar-numbers {
+    block-size: auto;
+  }
+
+  .hf-split-bar-numbers .hf-split-bar-part {
+    align-items: center;
+    background-color: var(--hf-chart-colour);
+    color: var(--hf-colour-text-on-part);
+    display: flex;
+    font-size: var(--hf-meta-font-size);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--hf-figure-font-weight);
+    justify-content: center;
+    line-height: var(--hf-meta-line-height);
+    padding-block: calc(var(--hf-space-xs) / 2);
+    padding-inline: var(--hf-space-xs);
+  }
+
+  /*
+   * The legend under a bar with numbers: a square in the full colour of each part and its word,
+   * in the small text, the items side by side and on more lines where the place is narrow.
+   */
+  .hf-split-bar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--hf-meta-font-size);
+    gap: var(--hf-space-xs) calc(var(--hf-space-s) + var(--hf-space-xs));
+    line-height: var(--hf-meta-line-height);
+  }
+
+  .hf-split-bar-legend-item {
+    align-items: center;
+    display: inline-flex;
+    gap: calc(var(--hf-space-xs) * 1.5);
+  }
+
+  .hf-split-bar-swatch {
+    background-color: var(--hf-chart-colour);
+    block-size: 0.75rem;
+    border-radius: var(--hf-radius-bar);
+    flex: none;
+    inline-size: 0.75rem;
+  }
+
+  /*
+   * In forced colours a background colour is replaced, unless it is a system colour. The number
+   * takes the colour of the canvas, so it stays readable on the part.
+   */
+  @media (forced-colors: active) {
+    .hf-split-bar-part {
+      background-color: CanvasText;
+      color: Canvas;
+    }
+
+    .hf-split-bar-swatch {
+      background-color: CanvasText;
+    }
+  }
+}

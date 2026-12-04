@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { type AgainstMatch, loadAgainstMatches } from '#src/player-against'
 import { loadPlayerPage, periodsOf, type PlayerPage, playerPageOf } from '#src/player-page'
 import { loadPlayerRatings, type PlayerRatings } from '#src/player-ratings'
-import { loadPlayerSeasonFacts, loadPlayerSeasons, type PlayerSeason } from '#src/player-seasons'
+import { loadPlayerSeasonFacts, loadPlayerSeasons, type PlayerSeason, playerSeasonsOf } from '#src/player-seasons'
 import { getReportAddresses } from '#src/report-data'
 import { withoutIcons } from '#src/without-icons'
 
@@ -47,6 +47,7 @@ const madeUpSeason: PlayerSeason = {
   matchesInSeason: 34,
   minutes: 2500,
   played: 30,
+  playedHow: undefined,
   red: 0,
   reportedMatches: 34,
   season: '2003/04',
@@ -150,6 +151,54 @@ const cupFacts = {
   players: [{ season: '2003/04', shirtNumber: 9 }],
   tables: [],
 }
+
+describe('the card Hoe hij speelde (#1880)', () => {
+  // Four matches in the Eredivisie and two in the cup: six in all, four in the Eredivisie.
+  const competitions = ['Eredivisie', 'Eredivisie', 'Eredivisie', 'Eredivisie', 'KNVB Beker', 'KNVB Beker'] as const
+  const facts = {
+    ...cupFacts,
+    appearances: competitions.map((competition, index) => ({
+      ...cupFacts.appearances[0]!,
+      cameOn: index === 1,
+      match: matchOf(index + 1, competition),
+      starter: index !== 1,
+      substituted: index === 2,
+    })),
+    matchCounts: [{ lineups: 6, played: 6, reported: 6, season: '2003/04' }],
+  }
+
+  beforeEach(() => {
+    vi.mocked(loadPlayerSeasonFacts).mockResolvedValue(facts)
+    vi.mocked(loadPlayerSeasons).mockResolvedValue(playerSeasonsOf(facts))
+    vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: player })
+  })
+
+  it('stands after the results in the side column, with the numbers in words and in the bar Op deze pagina', async () => {
+    const html = await render()
+    const bar = withoutIcons(
+      renderToStaticMarkup(await playerShortcuts({ searchParams: Promise.resolve({}), slug: 'jan-de-vries' })),
+    )
+
+    expect(html).toMatch(/<h2[^>]*id="hoe-hij-speelde"[^>]*>Hoe hij speelde<\/h2>/)
+    expect(html.indexOf('>Uitslagen met hem in het veld<')).toBeLessThan(html.indexOf('>Hoe hij speelde<'))
+    expect(html).toContain(
+      'In 4 van zijn 6 wedstrijden speelde hij de hele wedstrijd. 1 keer werd hij gewisseld en 1 keer viel hij in.',
+    )
+    expect(bar).toContain('href="#hoe-hij-speelde"')
+  })
+
+  it('follows the choice of competition, and is not there with fewer than 5 matches', async () => {
+    const html = await render({}, { competitie: 'eredivisie' })
+    const bar = withoutIcons(
+      renderToStaticMarkup(
+        await playerShortcuts({ searchParams: Promise.resolve({ competitie: 'eredivisie' }), slug: 'jan-de-vries' }),
+      ),
+    )
+
+    expect(html).not.toContain('Hoe hij speelde')
+    expect(bar).not.toContain('Hoe hij speelde')
+  })
+})
 
 describe('the switch of the table Per seizoen', () => {
   it('is there for a player who played or scored outside the Eredivisie, and then only the table follows it', async () => {

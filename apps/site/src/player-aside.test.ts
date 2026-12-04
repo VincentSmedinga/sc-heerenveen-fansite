@@ -29,6 +29,7 @@ const seasonOf = (season: string, extra: Partial<PlayerSeason> = {}): PlayerSeas
   matchesInSeason: 34,
   minutes: 2500,
   played: undefined,
+  playedHow: undefined,
   red: undefined,
   reportedMatches: 34,
   season,

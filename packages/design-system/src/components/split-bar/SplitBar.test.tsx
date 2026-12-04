@@ -1,0 +1,137 @@
+import { render } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+import { contrast, fallback, role, scale } from '../../tokens/colourRoles'
+import { SplitBar } from './SplitBar'
+
+const results = (wins: number, draws: number, losses: number) =>
+  [
+    { count: wins, tone: 'positive' },
+    { count: draws, tone: 'neutral' },
+    { count: losses, tone: 'negative' },
+  ] as const
+
+describe('SplitBar', () => {
+  it('is hidden from a screen reader and has no text without numbers', () => {
+    const { container } = render(<SplitBar parts={results(3, 1, 2)} />)
+
+    expect(container.firstElementChild?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.firstElementChild?.className).toBe('hf-split-bar')
+    expect(container.textContent).toBe('')
+  })
+
+  it('makes a part as wide as its count, in the colour of its tone, and leaves out a part of 0', () => {
+    const { container } = render(<SplitBar parts={results(3, 0, 2)} />)
+    const parts = [...container.querySelectorAll<HTMLElement>('.hf-split-bar-part')]
+
+    expect(parts.map((part) => part.className)).toEqual([
+      'hf-split-bar-part hf-chart-tone-positive',
+      'hf-split-bar-part hf-chart-tone-negative',
+    ])
+    expect(parts.map((part) => part.style.getPropertyValue('--hf-split-bar-count'))).toEqual(['3', '2'])
+  })
+
+  it('gives the parts of how a player played a tone of their own, in the order it gets them', () => {
+    const { container } = render(
+      <SplitBar
+        parts={[
+          { count: 71, tone: 'whole' },
+          { count: 18, tone: 'substituted' },
+          { count: 9, tone: 'came-on' },
+          { count: 2, tone: 'sent-off' },
+        ]}
+      />,
+    )
+
+    expect([...container.querySelectorAll('.hf-split-bar-part')].map((part) => part.className)).toEqual([
+      'hf-split-bar-part hf-split-bar-tone-whole',
+      'hf-split-bar-part hf-split-bar-tone-substituted',
+      'hf-split-bar-part hf-split-bar-tone-came-on',
+      'hf-split-bar-part hf-split-bar-tone-sent-off',
+    ])
+  })
+
+  it('shows the number of each part, the Dutch way, when it has numbers', () => {
+    const { container } = render(<SplitBar numbers parts={results(1250, 0, 25)} />)
+
+    expect(container.firstElementChild?.className).toBe('hf-split-bar hf-split-bar-numbers')
+    expect([...container.querySelectorAll('.hf-split-bar-part')].map((part) => part.textContent)).toEqual([
+      '1.250',
+      '25',
+    ])
+  })
+})
+
+// jsdom doesn't apply rules in a cascade layer, so these read the text of the files.
+const css = readFileSync(join(import.meta.dirname, 'split-bar.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
+const rule = (selector: string) =>
+  css.match(new RegExp(`${selector.replaceAll('.', '\\.')} \\{[^}]*\\}`, 'u'))?.[0] ?? ''
+
+describe('split-bar.css', () => {
+  it('takes the strength of a tone without numbers, and the full colour with numbers', () => {
+    expect(rule('.hf-split-bar-part')).toContain('var(--hf-chart-strength, 100%)')
+    expect(rule('.hf-split-bar-numbers .hf-split-bar-part')).toContain('background-color: var(--hf-chart-colour);')
+    expect(rule('.hf-split-bar-numbers .hf-split-bar-part')).toContain('color: var(--hf-colour-text-on-part);')
+  })
+
+  it('takes the colours of how a player played from their role tokens, never the scales', () => {
+    expect(rule('.hf-split-bar-tone-whole')).toContain('var(--hf-colour-appearance-whole)')
+    expect(rule('.hf-split-bar-tone-substituted')).toContain('var(--hf-colour-appearance-substituted)')
+    expect(rule('.hf-split-bar-tone-came-on')).toContain('var(--hf-colour-appearance-came-on)')
+    expect(rule('.hf-split-bar-tone-sent-off')).toContain('var(--hf-colour-appearance-sent-off)')
+    expect(css).not.toMatch(/--hf-colour-(?:blue|red|green|grey|sand)-\d/u)
+  })
+})
+
+describe('the colours of the parts', () => {
+  const surfaces = ['surface', 'surface-soft', 'surface-warm'] as const
+  // Weggestuurd is the red of a red card.
+  const cardRed = role('card-red')
+  const parts = {
+    'came-on': role('appearance-came-on'),
+    draw: role('outcome-draw'),
+    loss: role('outcome-loss'),
+    'sent-off': cardRed,
+    substituted: role('appearance-substituted'),
+    whole: role('appearance-whole'),
+    win: role('outcome-win'),
+  }
+
+  it('are one blue from strongest to weakest, and the red of a red card', () => {
+    expect(role('appearance-whole')).toEqual({ dark: scale('blue-100'), light: scale('blue-900') })
+    expect(role('appearance-substituted')).toEqual({ dark: scale('blue-300'), light: scale('blue-700') })
+    expect(role('appearance-came-on')).toEqual({ dark: scale('blue-400'), light: scale('blue-500') })
+    expect(readFileSync(join(import.meta.dirname, '../../tokens/colour.css'), 'utf8')).toContain(
+      '--hf-colour-appearance-sent-off: var(--hf-colour-card-red);',
+    )
+  })
+
+  it('reach 3:1 against every surface they stand on, in light and dark', () => {
+    for (const [name, colour] of Object.entries(parts)) {
+      for (const surface of surfaces) {
+        const background = role(`background-${surface}`)
+
+        expect(contrast(colour.light, background.light), `${name} on ${surface}, light`).toBeGreaterThanOrEqual(3)
+        expect(contrast(colour.dark, background.dark), `${name} on ${surface}, dark`).toBeGreaterThanOrEqual(3)
+      }
+    }
+  })
+
+  it('give their number 4.5:1, in light and dark', () => {
+    const ink = role('text-on-part')
+
+    for (const [name, colour] of Object.entries(parts)) {
+      expect(contrast(ink.light, colour.light), `${name}, light`).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(ink.dark, colour.dark), `${name}, dark`).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('are the light ones in a browser without light-dark()', () => {
+    expect(fallback('appearance-whole')).toBe(scale('blue-900'))
+    expect(fallback('appearance-substituted')).toBe(scale('blue-700'))
+    expect(fallback('appearance-came-on')).toBe(scale('blue-500'))
+    expect(fallback('text-on-part')).toBe(scale('white'))
+  })
+})
