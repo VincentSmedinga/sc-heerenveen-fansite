@@ -110,8 +110,13 @@ export type MatchPageGoal = {
   ours: boolean
   ownGoal: boolean
   penalty: boolean
-  /** The player who scored. */
-  playerId: number
+  /**
+   * The player who scored, or null for a goal of which only the name of the scorer is known
+   * (#1934): a goal of an opponent whose line-up the report doesn't have.
+   */
+  playerId: null | number
+  /** The name of the scorer of a goal without a player. The page shows it without a link. */
+  scorerName?: MatchPlayerName
   stoppageMinutes: null | number
 }
 
@@ -244,7 +249,7 @@ function eventsOf(
   const events: MatchTimelineEvent[] = []
 
   for (const goal of data.goals) {
-    const scorer = byId.get(goal.playerId)
+    const scorer = scorerOf(goal, byId)
 
     if (scorer === undefined) {
       continue
@@ -323,6 +328,22 @@ function eventsOf(
 }
 
 /**
+ * The scorer of a goal as the page shows him: the player in the report, or the name of a goal
+ * without a player (#1934), whose team is the one that does not gain from an own goal.
+ * Undefined for a goal whose player is not in the report.
+ */
+function scorerOf(
+  goal: MatchPageGoal,
+  byId: ReadonlyMap<number, MatchPagePlayer>,
+): undefined | { name: MatchPlayerName; ours: boolean } {
+  if (goal.playerId !== null) {
+    return byId.get(goal.playerId)
+  }
+
+  return goal.scorerName === undefined ? undefined : { name: goal.scorerName, ours: goal.ours !== goal.ownGoal }
+}
+
+/**
  * Gives each goal the score after it (#1412), counting the goals in the order of the clock. The
  * score is written with the home club first, as the header has it. An own goal has the team of
  * the player who made it, so it counts for the other club.
@@ -356,10 +377,10 @@ function withScores(data: MatchPageData, events: MatchTimelineEvent[]): MatchTim
 /** The goals under a club in the header, in the order of the clock. */
 const scorersOf = (data: MatchPageData, byId: ReadonlyMap<number, MatchPagePlayer>, ours: boolean) =>
   data.goals
-    .filter((goal) => goal.ours === ours && byId.has(goal.playerId))
+    .filter((goal) => goal.ours === ours && scorerOf(goal, byId) !== undefined)
     .toSorted(byClock)
     .map((goal): MatchHeaderScorer => {
-      const name = byId.get(goal.playerId)?.name ?? { surname: '' }
+      const name = scorerOf(goal, byId)?.name ?? { surname: '' }
 
       return {
         ...(name.href === undefined ? {} : { href: name.href }),
@@ -487,14 +508,14 @@ export function buildMatchPage(data: MatchPageData): BuiltMatchPage {
   const byId = new Map(withShortOpponentNames(data.players).map((player) => [player.id, player]))
   const ours = teamOf(data, byId, true)
   const theirs = teamOf(data, byId, false)
-  const known = data.goals.filter((goal) => byId.has(goal.playerId))
+  const known = data.goals.filter((goal) => scorerOf(goal, byId) !== undefined)
   // A goal without a minute has no place on the bar, so the bar would not reach the score.
   const scoreBar = known.flatMap((goal) =>
     goal.minute === null ? [] : [{ minute: goal.minute, ours: goal.ours, stoppageMinutes: goal.stoppageMinutes }],
   )
 
-  // A report that is complete passed the rules, which let a goal of an opponent without a
-  // line-up have no player: its bar is the bar of the goals it has.
+  // A report that is complete passed the rules, so its goals make the result: a goal of an
+  // opponent without a line-up counts too, by the name of its scorer (#1934).
   const scoreBarAgrees =
     scoreBar.length === known.length &&
     (data.complete ||
