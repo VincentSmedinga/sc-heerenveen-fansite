@@ -14,7 +14,7 @@ export const generateMetadata = (): Metadata => pageMetadata('/toegankelijkheid'
 
 // The day the statement was drawn up or last updated, as YYYY-MM-DD. Change it here whenever
 // the text changes.
-const statementDate = '2026-12-01'
+const statementDate = '2026-12-04'
 
 // A short statement that promises only what has been checked. When what we check or find
 // changes, this text changes with it, in the same pull request.

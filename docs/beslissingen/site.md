@@ -10084,7 +10084,7 @@
 - **Waarom:** het zijn twee onderwerpen, en wie de beker zoekt, hoeft niet langs Europa.
 - **Alternatieven:** één pagina houden; de namen KNVB Beker en Europa, wat de balk langer maakt.
 - **Keuzes bij het bouwen** (4 december 2026):
-  - **De kop en de titel:** de kop is Beker en Europa, de titel "KNVB Beker sinds 1990/91" en "Europa sinds 1990/91".
+  - **De koppen en de titels:** Beker heeft de kop Beker en de titel "KNVB Beker sinds 1990/91", Europa de kop Europa en de titel "Europa sinds 1990/91".
   - **Niets te tonen:** zonder bekerwedstrijd zegt Beker "We hebben nog geen bekerwedstrijden.", en zonder Europese wedstrijd zegt Europa "We hebben nog geen Europese wedstrijden.".
     Een wedstrijd die nog moet komen, telt als wedstrijd: dan staat de kaart er, met het seizoen, en zonder kerngetallen.
   - **De kerngetallen** blijven die van Beker en Europa: twee op Beker (`cupKeyFigures`) en twee op Europa (`europeKeyFigures`).
