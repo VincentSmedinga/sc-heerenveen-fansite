@@ -751,6 +751,8 @@ export async function saveReport(
 
     const playerIds: (null | number)[] = []
     const appearanceIds: number[] = []
+    // The place of each player is the order of the form within his team (#1937).
+    const places = { opponent: 0, ours: 0 }
 
     for (const [index, player] of sourced.appearances.entries()) {
       let playerId = known[index]?.id ?? null
@@ -777,6 +779,7 @@ export async function saveReport(
           matchId: id,
           ours: player.ours,
           personId: player.personId,
+          place: player.ours ? ++places.ours : ++places.opponent,
           playerId,
           shirtNumber: player.shirtNumber,
           sourceName: player.sourceName,

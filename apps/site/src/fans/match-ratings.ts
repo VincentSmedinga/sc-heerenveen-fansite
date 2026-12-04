@@ -105,7 +105,7 @@ export async function loadMatchRatings(
       ),
     )
     .where(and(eq(matchPlayerRatings.matchId, matchId), eq(matchPlayerRatings.source, source)))
-    .orderBy(asc(matchAppearances.id), asc(shownPlayerName()))
+    .orderBy(asc(matchAppearances.place), asc(matchAppearances.id), asc(shownPlayerName()))
 
   if (rows.length === 0) {
     return undefined
