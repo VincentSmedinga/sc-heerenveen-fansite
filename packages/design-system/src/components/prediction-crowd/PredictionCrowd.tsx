@@ -2,7 +2,7 @@ import { formatNumber } from '../../number'
 import { BarList } from '../bar-list/BarList'
 import { Heading, type HeadingLevel } from '../heading/Heading'
 import { type KeyFigure, KeyFigures } from '../key-figures/KeyFigures'
-import { OutcomeBar } from '../outcome-bar/OutcomeBar'
+import { SplitBar } from '../split-bar/SplitBar'
 import { Text } from '../text/Text'
 
 /** How supporters predicted the outcome of the match, for sc Heerenveen. */
@@ -65,7 +65,13 @@ export const PredictionCrowd = ({ children, figures, headingLevel = 3, outcomes,
       <Text>{children}</Text>
       {outcomes === undefined ? null : (
         <>
-          <OutcomeBar draws={outcomes.draws} losses={outcomes.losses} wins={outcomes.wins} />
+          <SplitBar
+            parts={[
+              { count: outcomes.wins, tone: 'positive' },
+              { count: outcomes.draws, tone: 'neutral' },
+              { count: outcomes.losses, tone: 'negative' },
+            ]}
+          />
           <Text>{legend}</Text>
         </>
       )}

@@ -13,8 +13,8 @@ import {
   MatchHeader,
   type MatchHeaderFact,
   NewsItem,
-  OutcomeBar,
   PlayerName,
+  SplitBar,
   tableColumns,
   tableLegend,
   Text,
@@ -180,7 +180,14 @@ export function PreviewHeadToHeadCard({
       <Heading appearance={3} level={3}>
         {`${tally.played} keer ${home ? `thuis tegen ${name}` : where} sinds ${since}`}
       </Heading>
-      <OutcomeBar draws={tally.drawn} losses={tally.lost} wins={tally.won} />
+      <SplitBar
+        numbers
+        parts={[
+          { count: tally.won, tone: 'positive' },
+          { count: tally.drawn, tone: 'neutral' },
+          { count: tally.lost, tone: 'negative' },
+        ]}
+      />
       <Text>
         {`${tally.won} gewonnen · ${tally.drawn} gelijk · ${tally.lost} verloren · doelpunten ${tally.goalsFor}–${tally.goalsAgainst}`}
       </Text>

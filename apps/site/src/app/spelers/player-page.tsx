@@ -26,7 +26,7 @@ import { pageAreas } from '#src/page-areas'
 import { againstByClub, type AgainstMatch, loadAgainstMatches } from '#src/player-against'
 import { type PlayerAside, playerAsideOf } from '#src/player-aside'
 import { type CareerMomentChoice, careerMoments } from '#src/player-career'
-import { goalQuartersOf, playerRecordOf, seasonBarsOf } from '#src/player-charts'
+import { goalQuartersOf, howHePlayedOf, playerRecordOf, seasonBarsOf } from '#src/player-charts'
 import { playerKeyFigures } from '#src/player-key-figures'
 import { lastArchiveSeason, loadPlayerPage, periodsOf, playerAddress, type PlayerPage } from '#src/player-page'
 import { loadPlayerRatings, type PlayerRatings } from '#src/player-ratings'
@@ -41,7 +41,7 @@ import { playerShortcutsOf } from '#src/player-shortcuts'
 import { PlayerAgainstCard } from '#src/PlayerAgainstCard'
 import { PlayerAside as PlayerAsideColumn } from '#src/PlayerAside'
 import { PlayerCareerCard } from '#src/PlayerCareerCard'
-import { PlayerQuartersCard, PlayerRecordCard, PlayerSeasonBarsCard } from '#src/PlayerChartsCards'
+import { PlayerHowCard, PlayerQuartersCard, PlayerRecordCard, PlayerSeasonBarsCard } from '#src/PlayerChartsCards'
 import { PlayerRatingsCard } from '#src/PlayerRatingsCard'
 import { PlayerSeasonsCard } from '#src/PlayerSeasonsCard'
 import { getReportAddresses } from '#src/report-data'
@@ -110,8 +110,8 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
 
   const { page } = loaded
   const seasons = await readSeasons(page)
-  // The table Per seizoen alone follows the choice (#1103); a page with nothing to choose
-  // counts the same under both.
+  // The table Per seizoen and the card Hoe hij speelde follow the choice (#1103, #1880); a page
+  // with nothing to choose counts the same under both.
   const facts = seasons === undefined ? undefined : await readFacts(page)
   const options = facts === undefined ? [] : playerCompetitionOptions(facts)
   // A choice he has nothing in counts as `all`, so the card never shows an empty table.
@@ -139,6 +139,8 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   const seasonBars = seasons === undefined ? undefined : seasonBarsOf(seasons, page.line)
   const goalQuarters = seasons === undefined ? undefined : goalQuartersOf(seasons)
   const record = seasons === undefined ? undefined : playerRecordOf(seasons, page.line === 'doelman')
+  // Hoe hij speelde follows the choice, like the table Per seizoen (#1880).
+  const how = tableSeasons === undefined ? undefined : howHePlayedOf(tableSeasons)
 
   return (
     <>
@@ -238,6 +240,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
               )}
               {goalQuarters === undefined ? null : <PlayerQuartersCard quarters={goalQuarters} />}
               {record === undefined ? null : <PlayerRecordCard record={record} />}
+              {how === undefined ? null : <PlayerHowCard how={how} />}
             </>
           }
           credit={<PlayerCredit page={page} />}
@@ -255,7 +258,9 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
  * no query. The links stay on the page, so they keep the choice.
  */
 export async function playerShortcuts({ searchParams, slug }: { searchParams: Promise<SearchParams>; slug: string }) {
-  if (parseCompetition((await searchParams)[competitionParam]) === undefined) {
+  const competition = parseCompetition((await searchParams)[competitionParam])
+
+  if (competition === undefined) {
     return null
   }
 
@@ -272,8 +277,14 @@ export async function playerShortcuts({ searchParams, slug }: { searchParams: Pr
   const against =
     (await readAgainst(loaded.page)) !== undefined ||
     (seasons !== undefined && playerAsideOf(seasons, facts ?? {}, loaded.page.line === 'doelman').against !== undefined)
+  // The card Hoe hij speelde follows the choice, as on the page.
+  const options = facts === undefined ? [] : playerCompetitionOptions(facts)
+  const only = competitionMembers(options.includes(competition) ? competition : 'all')
+  const how =
+    seasons !== undefined &&
+    howHePlayedOf(only === undefined || facts === undefined ? seasons : playerSeasonsOf(facts, only)) !== undefined
   const items =
-    seasons === undefined ? [] : playerShortcutsOf(seasons, loaded.page.line, ratings !== undefined, against)
+    seasons === undefined ? [] : playerShortcutsOf(seasons, loaded.page.line, ratings !== undefined, against, how)
 
   return items.length === 0 ? null : <Page.Shortcuts items={items} label="Op deze pagina:" />
 }

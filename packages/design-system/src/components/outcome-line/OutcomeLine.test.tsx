@@ -12,6 +12,6 @@ describe('OutcomeLine', () => {
     )
 
     expect(screen.getByText('9 gewonnen · 15 gelijk · 52 verloren')).toBeTruthy()
-    expect(container.querySelector('.hf-outcome-bar')?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelector('.hf-split-bar')?.getAttribute('aria-hidden')).toBe('true')
   })
 })

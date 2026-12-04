@@ -102,7 +102,7 @@
 @import url('./components/bar/bar.css');
 @import url('./components/bar-list/bar-list.css');
 @import url('./components/player-list/player-list.css');
-@import url('./components/outcome-bar/outcome-bar.css');
+@import url('./components/split-bar/split-bar.css');
 @import url('./components/chart/chart.css');
 @import url('./components/donut-chart/donut-chart.css');
 @import url('./components/tooltip/tooltip.css');

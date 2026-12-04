@@ -200,6 +200,19 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
     ],
   },
   {
+    label: 'Hoe een speler speelde',
+    tokens: [
+      { name: '--hf-colour-appearance-whole', use: 'Deel van een balk: hij speelde de hele wedstrijd' },
+      { name: '--hf-colour-appearance-substituted', use: 'Deel van een balk: hij werd gewisseld' },
+      { name: '--hf-colour-appearance-came-on', use: 'Deel van een balk: hij viel in' },
+      {
+        name: '--hf-colour-appearance-sent-off',
+        use: 'Deel van een balk: hij werd weggestuurd, het rood van een rode kaart',
+      },
+      { name: '--hf-colour-text-on-part', use: 'Getal in een deel van een balk met getallen' },
+    ],
+  },
+  {
     label: 'Kaarten bij een wedstrijd',
     tokens: [
       { name: '--hf-colour-card-yellow', use: 'Vulling van de gele kaart in de pictogrammen van een wedstrijd' },
@@ -602,6 +615,18 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       pair('chart-line', 'surface', 'Lijn door een staafdiagram op een vlak', 'grafisch'),
       pair('chart-line', 'surface-soft', 'Lijn door een staafdiagram op een zacht vlak', 'grafisch'),
       pair('chart-line', 'surface-warm', 'Lijn door een staafdiagram op een warm vlak', 'grafisch'),
+      pair('appearance-whole', 'surface', 'Deel van een balk (De hele wedstrijd) op een vlak', 'grafisch'),
+      pair('appearance-whole', 'surface-soft', 'Deel van een balk (De hele wedstrijd) op een zacht vlak', 'grafisch'),
+      pair('appearance-whole', 'surface-warm', 'Deel van een balk (De hele wedstrijd) op een warm vlak', 'grafisch'),
+      pair('appearance-substituted', 'surface', 'Deel van een balk (Gewisseld) op een vlak', 'grafisch'),
+      pair('appearance-substituted', 'surface-soft', 'Deel van een balk (Gewisseld) op een zacht vlak', 'grafisch'),
+      pair('appearance-substituted', 'surface-warm', 'Deel van een balk (Gewisseld) op een warm vlak', 'grafisch'),
+      pair('appearance-came-on', 'surface', 'Deel van een balk (Ingevallen) op een vlak', 'grafisch'),
+      pair('appearance-came-on', 'surface-soft', 'Deel van een balk (Ingevallen) op een zacht vlak', 'grafisch'),
+      pair('appearance-came-on', 'surface-warm', 'Deel van een balk (Ingevallen) op een warm vlak', 'grafisch'),
+      pair('appearance-sent-off', 'surface', 'Deel van een balk (Weggestuurd) op een vlak', 'grafisch'),
+      pair('appearance-sent-off', 'surface-soft', 'Deel van een balk (Weggestuurd) op een zacht vlak', 'grafisch'),
+      pair('appearance-sent-off', 'surface-warm', 'Deel van een balk (Weggestuurd) op een warm vlak', 'grafisch'),
     ],
     text: false,
   },

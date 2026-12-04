@@ -21,7 +21,7 @@ const players = ['Aken', 'Bakker', 'Claes', 'Dijk'].map(
 const markup = {
   across: `<ul class="hf-key-figures hf-key-figures-four hf-key-figures-across" role="list">${figures.join('')}</ul>`,
   four: `<ul class="hf-key-figures hf-key-figures-four" role="list">${figures.join('')}</ul>`,
-  line: '<div class="hf-outcome-line"><div class="hf-outcome-bar hf-outcome-line-bar"></div><span>9 gewonnen</span></div>',
+  line: '<div class="hf-outcome-line"><div class="hf-split-bar hf-outcome-line-bar"></div><span>9 gewonnen</span></div>',
   list: `<div class="hf-player-list-container"><ul class="hf-player-list" role="list">${players.join('')}</ul></div>`,
   questions: `<ul class="hf-question-grid" role="list">${questions.join('')}</ul>`,
 }

@@ -1,17 +1,61 @@
-import { BarChart, BarList, Card, Heading, Link, OutcomeBar, Text } from '@fansite/design-system'
+import { BarChart, BarList, Card, Heading, Link, SplitBar, Text } from '@fansite/design-system'
+import { formatNumber } from '@fansite/design-system/number'
 
-import type { GoalQuarters, PlayerRecord, SeasonBars } from './player-charts'
+import type { GoalQuarters, HowHePlayed, PlayerRecord, SeasonBars } from './player-charts'
 
 import { counted, DataLine, missingData } from './DataLine'
 import { quarters } from './player-charts'
 
 /** The ids of the cards, for the headings that name them and the bar "Op deze pagina:". */
 export const playerChartIds = {
+  how: 'hoe-hij-speelde',
   quarters: 'wanneer-hij-scoort',
   record: 'uitslagen',
   seasons: 'grafiek-per-seizoen',
 } as const
 const ids = playerChartIds
+
+/**
+ * "In 74 van zijn 100 wedstrijden speelde hij de hele wedstrijd. 18 keer werd hij gewisseld en
+ * 8 keer viel hij in.", with "2 keer werd hij weggestuurd" at the end when he was sent off.
+ */
+export function howSentence({ cameOn, counted, sentOff, substituted, whole }: HowHePlayed) {
+  const times = [
+    `${formatNumber(substituted)} keer werd hij gewisseld`,
+    `${formatNumber(cameOn)} keer viel hij in`,
+    ...(sentOff > 0 ? [`${formatNumber(sentOff)} keer werd hij weggestuurd`] : []),
+  ]
+  const rest = `${times.slice(0, -1).join(', ')} en ${times.at(-1)}`
+
+  return `In ${formatNumber(whole)} van zijn ${formatNumber(counted)} wedstrijden speelde hij de hele wedstrijd. ${rest}.`
+}
+
+/**
+ * The card Hoe hij speelde (#1880): a bar with the number of each part, its legend, a sentence
+ * with all the numbers and the line that says how many of his matches the card counts. The bar
+ * and the legend are decoration; the sentence carries the meaning. Weggestuurd is only there
+ * when it happened.
+ */
+export function PlayerHowCard({ how }: { how: HowHePlayed }) {
+  const parts = [
+    { count: how.whole, label: 'De hele wedstrijd', tone: 'whole' },
+    { count: how.substituted, label: 'Gewisseld', tone: 'substituted' },
+    { count: how.cameOn, label: 'Ingevallen', tone: 'came-on' },
+    { count: how.sentOff, label: 'Weggestuurd', tone: 'sent-off' },
+  ] as const
+
+  return (
+    <Card aria-labelledby={ids.how} surface="soft">
+      <Heading id={ids.how} level={2}>
+        Hoe hij speelde
+      </Heading>
+      <SplitBar numbers parts={parts} />
+      <SplitBar.Legend parts={parts} />
+      <Text>{howSentence(how)}</Text>
+      <DataLine missing={[missingData(how.counted, how.played, 'de opstelling')]} />
+    </Card>
+  )
+}
 
 /**
  * The card "Wanneer hij scoort": six bars, one per quarter of an hour, and the same numbers as
@@ -41,9 +85,9 @@ export function PlayerQuartersCard({ quarters: goals }: { quarters: GoalQuarters
 }
 
 /**
- * The card with the results of the matches he was in: a sentence with the three numbers, and a
- * bar in three parts that shows them. The sentence says everything; a colour is never the only
- * sign.
+ * The card with the results of the matches he was in: a bar in three parts with their numbers,
+ * and a sentence with the same numbers. The sentence says everything and names the parts in the
+ * order of the bar, so the card needs no legend; a colour is never the only sign.
  */
 export function PlayerRecordCard({ record }: { record: PlayerRecord }) {
   return (
@@ -51,7 +95,14 @@ export function PlayerRecordCard({ record }: { record: PlayerRecord }) {
       <Heading id={ids.record} level={2}>
         {record.title}
       </Heading>
-      <OutcomeBar draws={record.draws} losses={record.losses} wins={record.wins} />
+      <SplitBar
+        numbers
+        parts={[
+          { count: record.wins, tone: 'positive' },
+          { count: record.draws, tone: 'neutral' },
+          { count: record.losses, tone: 'negative' },
+        ]}
+      />
       <Text>{`${record.wins} gewonnen, ${record.draws} gelijk en ${record.losses} verloren.`}</Text>
       <Text appearance="meta">Telt de wedstrijden waarvan we de opstelling hebben.</Text>
     </Card>

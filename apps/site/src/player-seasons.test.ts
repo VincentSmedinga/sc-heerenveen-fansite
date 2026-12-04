@@ -253,3 +253,56 @@ describe('the minutes of a season', () => {
     expect(season?.minutes).toBeUndefined()
   })
 })
+
+describe('how he played his matches (#1880)', () => {
+  const players = [{ season: '2003/04', shirtNumber: 9 }]
+  const lineups = (appearances: SeasonAppearance[], reported = appearances.length) =>
+    playerSeasonsOf({
+      ...none,
+      appearances,
+      matchCounts: [{ lineups: reported, played: reported, reported, season: '2003/04' }],
+      players,
+    })[0]
+
+  it('counts each match he was on the pitch in once, in one part', () => {
+    const season = lineups([
+      // The whole match.
+      appearance('2003/04'),
+      // Substituted.
+      appearance('2003/04', { substituted: true }),
+      // Came on, and was substituted later: came on.
+      appearance('2003/04', { cameOn: true, starter: false, substituted: true }),
+      // Sent off.
+      appearance('2003/04', { red: true }),
+      // Came on and sent off: came on.
+      appearance('2003/04', { cameOn: true, red: true, starter: false }),
+      // On the bench and never came on: no match for him.
+      appearance('2003/04', { starter: false }),
+      // The whole match, with extra time and penalties.
+      appearance('2003/04', { match: { ...matchOf('2003/04', 2), penaltiesAgainst: 3, penaltiesFor: 4 } }),
+    ])
+
+    expect(season?.playedHow).toEqual({ cameOn: 2, sentOff: 1, substituted: 1, whole: 2 })
+    expect(season?.played).toBe(6)
+  })
+
+  it('has no parts for a season with the figures of Wikipedia or without a line-up', () => {
+    const [wikipedia, without] = playerSeasonsOf({
+      ...none,
+      appearances: [appearance('2004/05')],
+      matchCounts: [
+        { lineups: 1, played: 34, reported: 1, season: '2004/05' },
+        { lineups: 0, played: 34, reported: 0, season: '2003/04' },
+      ],
+      players: [
+        { season: '2004/05', shirtNumber: 9 },
+        { season: '2003/04', shirtNumber: 9 },
+      ],
+      tables: [{ appearances: 30, assists: 2, season: '2004/05' }],
+    })
+
+    expect(wikipedia?.source).toBe('wikipedia')
+    expect(wikipedia?.playedHow).toBeUndefined()
+    expect(without?.playedHow).toBeUndefined()
+  })
+})

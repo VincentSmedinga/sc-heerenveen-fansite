@@ -3,16 +3,18 @@ import { readDatabaseEnv } from '@fansite/db/env'
 import { updatePlayerAddresses } from '@fansite/db/person-slugs'
 import {
   matchAppearances,
+  matchCards,
   matches,
   matchGoals,
   matchReports,
+  matchSubstitutions,
   persons,
   personSlugs,
   players,
   playerSeasonStats,
 } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
-import { and, asc, eq, inArray } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, notInArray } from 'drizzle-orm'
 import path from 'node:path'
 
 /**
@@ -59,6 +61,8 @@ export async function addPersons() {
     try {
       const names = people.map(({ name }) => name)
 
+      // The reports of his line-ups take their appearances, substitutions and cards with them.
+      await db.delete(matchReports).where(eq(matchReports.source, lineupReportSource))
       await db.delete(matchGoals).where(eq(matchGoals.sourceName, forwardGoalName))
       await db.delete(matchAppearances).where(eq(matchAppearances.sourceName, forwardOpponentName))
       await db.delete(players).where(inArray(players.sourceName, names))
@@ -118,6 +122,7 @@ export async function addPersons() {
     await addFigures(db)
     await addGoals(db)
     await addAgainst(db)
+    await addLineups(db)
     // The site gives the addresses when it starts, before these persons were there.
     await updatePlayerAddresses(db)
   } finally {
@@ -249,6 +254,98 @@ async function addAgainst(db: ReturnType<typeof connect>['db']) {
       starter: true,
     })),
   )
+}
+
+/** The source of the made-up reports with the forward in our line-up, to remove them. */
+const lineupReportSource = 'Verzonnen opstellingen van de aanvaller'
+
+/**
+ * Reports with the forward in our line-up, in six played matches of the season before the
+ * current one that have no report, so his page has the card Hoe hij speelde
+ * (#1880) with every part: three whole matches, one substituted, one came on and one sent off.
+ * A report holds only him and the player he changed places with, which is not a line-up of
+ * eleven, so the pages of those matches show no pitch. Nothing is added when there are fewer
+ * than six such matches, as in a development database without the made-up season.
+ */
+async function addLineups(db: ReturnType<typeof connect>['db']) {
+  const now = new Date()
+  // The season of `earlierSeason()` in earlier-season.ts, which this file does not import.
+  const season = seasonOf(new Date(Date.UTC(now.getUTCFullYear() - 1, now.getUTCMonth(), now.getUTCDate())))
+  const [person] = await db.select({ id: persons.id }).from(persons).where(eq(persons.name, 'Verzonnen Aanvaller'))
+  const [player] =
+    person === undefined
+      ? []
+      : await db
+          .select({ id: players.id })
+          .from(players)
+          .where(and(eq(players.personId, person.id), eq(players.season, season)))
+  // The match in which he scored against us: he can't be in our line-up there.
+  const against = db
+    .select({ id: matchGoals.matchId })
+    .from(matchGoals)
+    .where(and(eq(matchGoals.sourceName, forwardGoalName), eq(matchGoals.ours, false)))
+  const free = await db
+    .select({ id: matches.id })
+    .from(matches)
+    .leftJoin(matchReports, eq(matchReports.matchId, matches.id))
+    .where(
+      and(
+        eq(matches.season, season),
+        eq(matches.status, 'played'),
+        isNull(matchReports.matchId),
+        notInArray(matches.id, against),
+      ),
+    )
+    .orderBy(asc(matches.id))
+    .limit(6)
+
+  if (person === undefined || player === undefined || free.length < 6) {
+    return
+  }
+
+  const ways = ['whole', 'whole', 'whole', 'substituted', 'came-on', 'sent-off'] as const
+
+  for (const [index, { id: matchId }] of free.entries()) {
+    const way = ways[index]
+
+    await db.insert(matchReports).values({ matchId, source: lineupReportSource, status: 'klaar' })
+
+    const [forward] = await db
+      .insert(matchAppearances)
+      .values({
+        matchId,
+        ours: true,
+        personId: person.id,
+        playerId: player.id,
+        shirtNumber: 9,
+        sourceName: 'Verzonnen Aanvaller',
+        starter: way !== 'came-on',
+      })
+      .$returningId()
+
+    if (forward === undefined) {
+      continue
+    }
+    if (way === 'sent-off') {
+      await db.insert(matchCards).values({ appearanceId: forward.id, kind: 'rood', matchId, minute: 70, ours: true })
+    }
+    if (way === 'substituted' || way === 'came-on') {
+      const [other] = await db
+        .insert(matchAppearances)
+        .values({ matchId, ours: true, shirtNumber: 14, sourceName: 'Verzonnen Wissel', starter: way === 'came-on' })
+        .$returningId()
+
+      if (other !== undefined) {
+        await db.insert(matchSubstitutions).values({
+          appearanceInId: way === 'substituted' ? other.id : forward.id,
+          appearanceOutId: way === 'substituted' ? forward.id : other.id,
+          matchId,
+          minute: 60,
+          ours: true,
+        })
+      }
+    }
+  }
 }
 
 /**

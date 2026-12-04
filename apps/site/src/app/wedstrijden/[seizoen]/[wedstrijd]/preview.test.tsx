@@ -294,7 +294,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(text).toContain('eigen doelpunt')
     expect(html).toContain('href="/wedstrijden/zoeken?tegen=testdorp-fc&amp;waar=uit"')
     expect(html).toContain('href="/tegenstanders/testdorp-fc"')
-    expect(html).toContain('class="hf-outcome-bar"')
+    expect(html).toContain('class="hf-split-bar hf-split-bar-numbers"')
     // On a phone it stands under the cards of the narrow column and above Nieuws.
     expect(text.indexOf('Vorm')).toBeLessThan(text.indexOf('Onderling in'))
     expect(text.indexOf('Onderling in')).toBeLessThan(text.indexOf('Nieuws over'))

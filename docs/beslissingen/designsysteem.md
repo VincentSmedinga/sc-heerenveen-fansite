@@ -3474,6 +3474,7 @@
     Dat laatste doet `::details-content`, dat nog niet overal werkt: zonder blijft het een uitklapper, die werkt ook.
   - **Chip:** een keuze die geldt, als link die de keuze weghaalt, met een kruis dat versiering is en de tekst "weghalen" voor een schermlezer.
   - **OutcomeLine:** de `OutcomeBar` smal naast een tekst met de aantallen; de tekst draagt de betekenis.
+    Later: die balk is nu een `SplitBar` zonder getallen (_`OutcomeBar` wordt `SplitBar`, een balk in delen die zijn getallen kan tonen_, 4 december 2026).
   - **Page.Sidebar `start`:** de zijbalk staat vóór de hoofdkolom in de bron, op een breed scherm als kolom links van 17,5rem, en op een telefoon boven de hoofdkolom.
 - **Waarom:** de filters horen bij een telefoon boven de resultaten en bij een breed scherm ernaast, en alleen zo blijft de volgorde in de bron gelijk aan die op het scherm.
   De aantallen achter de vakjes en de chips hebben anders geen eigen plek.
@@ -4529,6 +4530,7 @@
   De staven van `BarChart` hebben dezelfde hoek aan hun bovenkant.
 - **Waarom:** een tabelcel is één regel hoog en heeft een dunne balk nodig, een lijst heeft ruimte voor een dikke.
   Dezelfde hoek laat de balken bij elkaar horen.
+- **Later:** zie _`OutcomeBar` wordt `SplitBar`, een balk in delen die zijn getallen kan tonen_ (4 december 2026): `OutcomeBar` heet nu `SplitBar`, en met getallen is hij dikker dan de dikke balk.
 - **Alternatieven:** één hoogte voor alles; de hoek per component laten.
 
 ## Een balk in een lijst heeft een spoor, een balk in een tabelcel niet
@@ -4544,7 +4546,8 @@
 - **Besluit:** `OutcomeBar`, `OutcomeLine` en `MatchScoreBar` houden hun kleuren en sterkten (70% voor winst en verlies, 80% voor gelijkspel) en nemen alleen de maat en de hoek van de gedeelde balk over.
   `OutcomeBar` heeft de hoek nu op elk deel, niet alleen aan de uiteinden.
 - **Waarom:** ze tonen een uitslag of een aandeel, geen aantal, dus groen, grijs en rood blijven wat ze zeggen.
-- **Alternatieven:** alleen de hoek delen; ze helemaal laten zoals ze zijn.
+- **Later:** zie _`OutcomeBar` wordt `SplitBar`, een balk in delen die zijn getallen kan tonen_ (4 december 2026): `OutcomeBar` heet nu `SplitBar`, en een balk met getallen neemt de volle kleur van elke toon.
+  Zonder getallen blijven de sterkten van dit besluit.
 
 ## `CardColumns` heeft de optie `columns`, met drie kolommen vanaf 52 rem
 
@@ -5905,3 +5908,26 @@
   Het aantal hoort bij die keuze, niet bij de hele groep.
 - **Alternatieven:** het aantal in de hint van de groep; dan leest een schermlezer het bij beide keuzes.
   Of een eigen groep keuzerondjes in Beheer; dan zijn er twee groepen die hetzelfde doen.
+
+## `OutcomeBar` wordt `SplitBar`, een balk in delen die zijn getallen kan tonen
+
+- **Datum:** 4 december 2026
+- **Besluit:** `OutcomeBar` is vervangen door het algemene onderdeel `SplitBar`: een lijst van delen, elk met een aantal en een toon (#1880).
+  Alles wat `OutcomeBar` gebruikte, gebruikt nu `SplitBar`: `OutcomeLine`, `PredictionCrowd`, de kaart met de uitslagen van een speler en de onderlinge uitslagen in de Voorbeschouwing.
+  - **Tonen:** de tonen van een grafiek (`positive`, `neutral` en `negative`, uit `chart.css`) en vier voor hoe een speler speelde: `whole`, `substituted`, `came-on` en `sent-off`.
+    Die vier zijn één blauw, het sterkst voor de meeste speeltijd, en het rood van een rode kaart.
+    Ze hebben eigen rol-tokens: `--hf-colour-appearance-whole` (blauw 900 in licht, 100 in donker), `-substituted` (700 en 300), `-came-on` (500 en 400) en `-sent-off`, dat `--hf-colour-card-red` is.
+    Er is geen nieuwe stap in de reeksen.
+  - **Met getallen** (`numbers`): elk deel toont zijn aantal, vet en in de kleine tekst, en heeft de volle kleur van zijn toon.
+    Het getal heeft `--hf-colour-text-on-part` (wit in licht, blauw 950 in donker) en haalt 4,5:1 op elk deel; op de mengkleur van 70% haalde wit in licht maar 3,4:1 tot 4,4:1.
+    De balk is dan dikker dan de dikke balk: de regel van de kleine tekst en een beetje ruimte erboven en eronder.
+    Een deel is minstens zo breed als zijn getal en wat ruimte aan beide kanten, dus de balk geeft de verhouding niet altijd precies weer.
+  - **Zonder getallen** is de balk zoals `OutcomeBar` was: de sterkte van de toon (70% of 80%) en geen kleinste breedte.
+  - **Legenda:** `SplitBar.Legend` zet onder de balk een vlakje in de volle kleur en een woord voor elk deel dat er is.
+    De balk en de legenda zijn versiering en verborgen voor een schermlezer; de pagina zegt de aantallen in een zin.
+  - **Geforceerde kleuren:** elk deel wordt `CanvasText`, en het getal `Canvas`.
+- **Waarom:** Hoe hij speelde heeft vier delen en eigen kleuren nodig, en een balk met getallen is in één blik te lezen.
+  Eén onderdeel houdt de balken van de site gelijk.
+  De afwijking van de verhouding is gemeten op de kopie van acceptatie van 25 november 2026: de gemiddelde speler klopt precies, en alleen een lange loopbaan met bijna alleen hele wedstrijden en een paar kleine delen wijkt veel af.
+  Het blauw van Ingevallen blijft blauw 500 in licht: blauw 400 haalt maar 2,7:1 op het zachte vlak.
+- **Alternatieven:** een eigen onderdeel naast `OutcomeBar`; meer props op `OutcomeBar`; de namen `StackedBar` en `PartsBar`; blauw voor een start en zand voor invallen (zand lijkt op het grijs van gelijk in de kaart erboven); de getallen alleen in de zin.

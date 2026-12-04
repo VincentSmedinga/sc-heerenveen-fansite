@@ -8,7 +8,7 @@ describe('PredictionCrowd', () => {
     const { container } = render(<PredictionCrowd>48 fans voorspelden deze wedstrijd.</PredictionCrowd>)
 
     expect(screen.getByText('48 fans voorspelden deze wedstrijd.')).toBeTruthy()
-    expect(container.querySelector('.hf-outcome-bar')).toBeNull()
+    expect(container.querySelector('.hf-split-bar')).toBeNull()
     expect(screen.queryByRole('list')).toBeNull()
     expect(screen.queryByRole('heading')).toBeNull()
   })
@@ -20,7 +20,7 @@ describe('PredictionCrowd', () => {
       </PredictionCrowd>,
     )
 
-    expect(container.querySelector('.hf-outcome-bar')).not.toBeNull()
+    expect(container.querySelector('.hf-split-bar')).not.toBeNull()
     expect(screen.getByText('Winst 33 · Gelijk 13 · Verlies 8')).toBeTruthy()
   })
 

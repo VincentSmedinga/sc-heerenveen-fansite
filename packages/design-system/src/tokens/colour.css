@@ -264,6 +264,19 @@
     --hf-colour-card-red: light-dark(var(--hf-colour-red-600), var(--hf-colour-red-400));
 
     /*
+     * The parts of a bar that shows how a player played his matches (SplitBar): one blue, the
+     * strongest for the most playing time (the whole match, substituted, came on), and the red
+     * of a red card for a player who was sent off. Each part reaches 3:1 on every surface, in
+     * light and dark. The number on a part is --hf-colour-text-on-part, which reaches 4.5:1 on
+     * every part of a bar with numbers, the colours of the results included.
+     */
+    --hf-colour-appearance-whole: light-dark(var(--hf-colour-blue-900), var(--hf-colour-blue-100));
+    --hf-colour-appearance-substituted: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-300));
+    --hf-colour-appearance-came-on: light-dark(var(--hf-colour-blue-500), var(--hf-colour-blue-400));
+    --hf-colour-appearance-sent-off: var(--hf-colour-card-red);
+    --hf-colour-text-on-part: light-dark(var(--hf-colour-white), var(--hf-colour-blue-950));
+
+    /*
      * The colours of the shirt and the boot in the icons of the table columns (MatchIcon).
      * Only for those shapes: the rim in the colour of the text (--hf-colour-text-default)
      * gives the shape its 3:1, as on the cards, so the fill itself need not reach it. The
@@ -544,6 +557,10 @@
       --hf-colour-outcome-draw: var(--hf-colour-grey-600);
       --hf-colour-card-yellow: var(--hf-colour-yellow-400);
       --hf-colour-card-red: var(--hf-colour-red-600);
+      --hf-colour-appearance-whole: var(--hf-colour-blue-900);
+      --hf-colour-appearance-substituted: var(--hf-colour-blue-700);
+      --hf-colour-appearance-came-on: var(--hf-colour-blue-500);
+      --hf-colour-text-on-part: var(--hf-colour-white);
       --hf-colour-icon-shirt: var(--hf-colour-blue-100);
       --hf-colour-icon-shirt-number: var(--hf-colour-blue-950);
       --hf-colour-icon-boot: var(--hf-colour-grey-400);
