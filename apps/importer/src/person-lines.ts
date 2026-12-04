@@ -29,7 +29,7 @@ export const wikidataPositionLines: ReadonlyMap<string, PlayerPosition> = new Ma
  * right. It goes before everything and is never replaced. Add a person after you checked the
  * line.
  *
- * The five persons here (#1941) started more than half of their matches with a formation, over
+ * The persons of #1941 started more than half of their matches with a formation, over
  * their whole time at the club and with at least five starts, in another line than the one we
  * kept: the line-ups of those matches showed it.
  */
