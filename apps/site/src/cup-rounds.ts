@@ -12,9 +12,9 @@ export type CupRoundCount = { round: CupRound; seasons: number }
  * the same every year, so they have a row of their own. The Vierde ronde is the round of the
  * last sixteen in each season we played it (1992/93, 2008/09 and 2009/10), so it counts as the
  * Achtste finale, and the Verliezersfinale of 1997/98 is played by the losers of the
- * semi-finals.
- * The other numbered rounds and the group stage of 1994/95 to 1997/98 are Eerder. A round we
- * cannot place, such as `Wedstrijd 6` before #1866 named the old rounds, has no row.
+ * semi-finals. The other numbered rounds (the Eerste, Tweede, Derde and Vijfde ronde) and the
+ * group stage of 1994/95 to 1997/98 are Eerder. A round we cannot place, such as `Wedstrijd 6`
+ * before #1866 named the old rounds, has no row.
  */
 function rowOf(round: string): CupRound | undefined {
   switch (round) {
@@ -28,7 +28,7 @@ function rowOf(round: string): CupRound | undefined {
     case 'Verliezersfinale':
       return 'Halve finale'
     default:
-      return /^(?:(?:Eerste|Tweede|Derde) ronde|Groepsfase\b)/u.test(round) ? 'Eerder' : undefined
+      return /^(?:(?:Eerste|Tweede|Derde|Vijfde) ronde|Groepsfase\b)/u.test(round) ? 'Eerder' : undefined
   }
 }
 

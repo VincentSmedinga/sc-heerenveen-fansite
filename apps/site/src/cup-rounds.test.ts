@@ -40,6 +40,7 @@ describe('cupRoundsOf', () => {
         cup('2023/24', '2023-11-01', 'Tweede ronde', lost),
         cup('2013/14', '2013-10-30', 'Derde ronde', lost),
         cup('2016/17', '2016-09-21', 'Eerste ronde', lost),
+        cup('2000/01', '2000-12-20', 'Vijfde ronde', lost),
       ]),
     ).toEqual([
       // A won final and a lost one are both a Finale.
@@ -47,7 +48,7 @@ describe('cupRoundsOf', () => {
       { round: 'Halve finale', seasons: 1 },
       { round: 'Kwartfinale', seasons: 1 },
       { round: 'Achtste finale', seasons: 1 },
-      { round: 'Eerder', seasons: 3 },
+      { round: 'Eerder', seasons: 4 },
     ])
   })
 

@@ -1098,12 +1098,12 @@ export const madeUpPlayerStats: Record<
  * checks: a match of the Eerste divisie and one of the Intertoto Cup that have a day and no
  * time (a played match shows its day only), and one of the UEFA Cup with a kick-off. A lost
  * quarter-final of the cup ends a season of the cup, so Beker has the card Hoe ver we kwamen
- * (#1939): the cup of the current season is still going. Unlike
- * `madeUpMatches` they are in fixed seasons, because the old seasons never move. They have the
- * source `oude-fansite`, so the page names the archive of the old fansite as their source.
- * Each has an opponent of its own that the current season does not meet, so the page of that
- * club has the archive as its only source. The import of the old fansite replaces them: it
- * removes a match of its source that is not in its files.
+ * (#1939): the cup of the current season is still going. Unlike `madeUpMatches` they are in
+ * fixed seasons, because the old seasons never move. They have the source `oude-fansite`, so
+ * the page names the archive of the old fansite as their source. Each has an opponent that the
+ * current season does not meet, so the page of that club has the archive as its only source;
+ * SV Archiefdorp is the opponent of both matches of 1996/97. The import of the old fansite
+ * replaces them: it removes a match of its source that is not in its files.
  */
 export function madeUpOldMatches(): MadeUpMatch[] {
   const base = { dataSource: 'oude-fansite', resultSetAt: null, stadium: null, status: 'played' } as const
