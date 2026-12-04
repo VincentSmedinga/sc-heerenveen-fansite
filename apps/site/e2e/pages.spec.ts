@@ -127,10 +127,15 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/wedstrijden/historie', status: 200 },
   { path: '/wedstrijden/historie?competitie=eredivisie', status: 200 },
   { path: '/wedstrijden/historie?competitie=onzin', status: 404 },
-  // The theme page Beker en Europa (#1817). It has no choice, so it reads no `?competitie=`.
-  { path: '/wedstrijden/beker-en-europa', status: 200 },
-  { path: '/wedstrijden/beker-en-europa?competitie=onzin', status: 200 },
-  { path: '/wedstrijden/beker-en-europa/2025-26', status: 404 },
+  // The theme pages Beker and Europa (#1938). They have no choice, so they read no
+  // `?competitie=`. The page Beker en Europa that they replaced is gone, without a redirect.
+  { path: '/wedstrijden/beker', status: 200 },
+  { path: '/wedstrijden/beker?competitie=onzin', status: 200 },
+  { path: '/wedstrijden/beker/2025-26', status: 404 },
+  { path: '/wedstrijden/europa', status: 200 },
+  { path: '/wedstrijden/europa?competitie=onzin', status: 200 },
+  { path: '/wedstrijden/europa/2025-26', status: 404 },
+  { path: '/wedstrijden/beker-en-europa', status: 404 },
   // The old addresses of Cijfers are gone, without a redirect (#1208).
   { path: '/cijfers', status: 404 },
   { path: `/cijfers/${earlierSeasonSlug()}`, status: 404 },

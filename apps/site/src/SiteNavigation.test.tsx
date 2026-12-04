@@ -45,7 +45,8 @@ const matchesBarLinks = [
   ['/wedstrijden/doelpunten', 'Doelpunten'],
   ['/wedstrijden/rondom', 'Rondom'],
   ['/wedstrijden/historie', 'Historie'],
-  ['/wedstrijden/beker-en-europa', 'Beker en Europa'],
+  ['/wedstrijden/beker', 'Beker'],
+  ['/wedstrijden/europa', 'Europa'],
   ['/tegenstanders', 'Tegenstanders'],
   ['/wedstrijden/zoeken', 'Zoeken'],
 ]
@@ -157,7 +158,8 @@ describe('SiteNavigation', () => {
     ['/wedstrijden/doelpunten/2025-26', 'Doelpunten'],
     ['/wedstrijden/rondom', 'Rondom'],
     ['/wedstrijden/historie', 'Historie'],
-    ['/wedstrijden/beker-en-europa', 'Beker en Europa'],
+    ['/wedstrijden/beker', 'Beker'],
+    ['/wedstrijden/europa', 'Europa'],
   ])('marks %s as the current sub-page %s, and Wedstrijden as the item that holds it', (path, label) => {
     const html = render(path)
 
@@ -345,7 +347,8 @@ describe('the addresses of the main menu', () => {
     '/wedstrijden/resultaten',
     '/wedstrijden/resultaten/alle',
     '/wedstrijden/historie',
-    '/wedstrijden/beker-en-europa',
+    '/wedstrijden/beker',
+    '/wedstrijden/europa',
     '/spelers',
     '/spelers/doelpunten',
     '/spelers/doelpunten/alle',
@@ -526,7 +529,8 @@ describe('currentOf', () => {
     ['/wedstrijden/doelpunten/alle', { item: '/wedstrijden', subitem: '/wedstrijden/doelpunten' }],
     ['/wedstrijden/rondom/kies', { item: '/wedstrijden', subitem: '/wedstrijden/rondom' }],
     ['/wedstrijden/historie', { item: '/wedstrijden', subitem: '/wedstrijden/historie' }],
-    ['/wedstrijden/beker-en-europa', { item: '/wedstrijden', subitem: '/wedstrijden/beker-en-europa' }],
+    ['/wedstrijden/beker', { item: '/wedstrijden', subitem: '/wedstrijden/beker' }],
+    ['/wedstrijden/europa', { item: '/wedstrijden', subitem: '/wedstrijden/europa' }],
     ['/spelers', { item: '/spelers' }],
     ['/spelers/2025-26', { item: '/spelers' }],
     ['/spelers/jan-de-vries', { item: '/spelers' }],

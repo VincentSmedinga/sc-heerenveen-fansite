@@ -15,7 +15,7 @@ afterEach(() => {
 const hrefs = (items: { href: string }[]) => items.map(({ href }) => href)
 
 describe('matchesBarItems', () => {
-  it('has the six theme pages, Tegenstanders and Zoeken, in this order, with the plain addresses', () => {
+  it('has the seven theme pages, Tegenstanders and Zoeken, in this order, with the plain addresses', () => {
     const items = matchesBarItems({ competition: 'all', current: undefined })
 
     expect(items.map(({ href, label }) => [label, href])).toEqual([
@@ -24,7 +24,8 @@ describe('matchesBarItems', () => {
       ['Doelpunten', '/wedstrijden/doelpunten'],
       ['Rondom', '/wedstrijden/rondom'],
       ['Historie', '/wedstrijden/historie'],
-      ['Beker en Europa', '/wedstrijden/beker-en-europa'],
+      ['Beker', '/wedstrijden/beker'],
+      ['Europa', '/wedstrijden/europa'],
       ['Tegenstanders', '/tegenstanders'],
       ['Zoeken', '/wedstrijden/zoeken'],
     ])
@@ -37,7 +38,8 @@ describe('matchesBarItems', () => {
       '/wedstrijden/doelpunten?competitie=eredivisie',
       '/wedstrijden/rondom?competitie=eredivisie',
       '/wedstrijden/historie?competitie=eredivisie',
-      '/wedstrijden/beker-en-europa',
+      '/wedstrijden/beker',
+      '/wedstrijden/europa',
       '/tegenstanders?competitie=eredivisie',
       '/wedstrijden/zoeken',
     ])
@@ -50,7 +52,8 @@ describe('matchesBarItems', () => {
       '/wedstrijden/doelpunten/2023-24',
       '/wedstrijden/rondom/2023-24',
       '/wedstrijden/historie',
-      '/wedstrijden/beker-en-europa',
+      '/wedstrijden/beker',
+      '/wedstrijden/europa',
       '/tegenstanders',
       '/wedstrijden/zoeken',
     ])
@@ -72,7 +75,8 @@ describe('matchesBarItems', () => {
       '/wedstrijden/doelpunten/alle?competitie=europa',
       '/wedstrijden/rondom/alle?competitie=europa',
       '/wedstrijden/historie?competitie=europa',
-      '/wedstrijden/beker-en-europa',
+      '/wedstrijden/beker',
+      '/wedstrijden/europa',
       '/tegenstanders?competitie=europa',
       '/wedstrijden/zoeken',
     ])
@@ -91,7 +95,8 @@ describe('matchesBarItems', () => {
     ['goals', 'Doelpunten'],
     ['around', 'Rondom'],
     ['history', 'Historie'],
-    ['cup-europe', 'Beker en Europa'],
+    ['cup', 'Beker'],
+    ['europe', 'Europa'],
     ['opponents', 'Tegenstanders'],
     ['search', 'Zoeken'],
     [undefined, undefined],
@@ -140,11 +145,12 @@ describe('MatchesBar', () => {
     expect(await render(withQuery(value))).not.toContain('competitie')
   })
 
-  it('keeps "Alle seizoenen" for the address `alle`, and for Historie and Beker en Europa', async () => {
+  it('keeps "Alle seizoenen" for the address `alle`, and for Historie, Beker and Europa', async () => {
     for (const props of [
       { current: 'results', seasonSlug: 'alle' },
       { current: 'history' },
-      { current: 'cup-europe' },
+      { current: 'cup' },
+      { current: 'europe' },
     ] as const) {
       const html = await render(props)
 
@@ -153,11 +159,11 @@ describe('MatchesBar', () => {
     }
   })
 
-  it('is one list of eight links, with the current sub-page marked with aria-current="page"', async () => {
+  it('is one list of nine links, with the current sub-page marked with aria-current="page"', async () => {
     const html = await render()
 
     expect(html).toContain('class="hf-navigation-bar"')
-    expect(html.match(/<a /g)).toHaveLength(8)
+    expect(html.match(/<a /g)).toHaveLength(9)
     expect(html).toMatch(/aria-current="page"[^>]*href="\/tegenstanders"/)
     expect(html.match(/aria-current/g)).toHaveLength(1)
   })

@@ -19,7 +19,7 @@ const seasonPages = [
   '/spelers/speeltijd',
 ]
 // The theme pages that count every season, so they have none to keep.
-const allSeasonsPages = ['/wedstrijden/historie', '/wedstrijden/beker-en-europa']
+const allSeasonsPages = ['/wedstrijden/historie', '/wedstrijden/beker', '/wedstrijden/europa']
 const pathsInSeason = seasonPages.map((base) => `${base}/${slug}`)
 
 test.describe('the links between the pages of a season', () => {

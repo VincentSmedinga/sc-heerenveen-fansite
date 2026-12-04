@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AllMatch, FinalPlace } from '#src/matches'
 
+import { getSearchWorld } from '#src/match-search-data'
 import {
   getAllMatches,
   getCoachResultData,
@@ -31,6 +32,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getLeagueTotals: vi.fn(),
   getMatchSeasons: vi.fn(),
 }))
+vi.mock('#src/match-search-data', () => ({ getSearchWorld: vi.fn() }))
 vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
 vi.mock('#src/report-data', () => ({ getMatchPages: vi.fn() }))
 
@@ -110,6 +112,7 @@ beforeEach(() => {
   vi.mocked(getLeagueTotals).mockResolvedValue(leagueTotals)
   vi.mocked(getMatchPages).mockResolvedValue(new Map())
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '1991/92'])
+  vi.mocked(getSearchWorld).mockResolvedValue({ clubs: [], matches: [], seasons: [] } as never)
   vi.mocked(getSourcePages).mockResolvedValue([
     { kind: 'results', language: 'nl', readAt: new Date('2026-10-23T10:00:00Z'), season: '2026/27', title: 'x' },
   ] as never)
@@ -122,7 +125,7 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/historie', () => {
-  it('has the theme as its only h1, then the chart, the seasons, the head coaches, Mijlpalen and Records as h2', async () => {
+  it('has the theme as its only h1, then the chart, the seasons, the head coaches, Per competitie, Mijlpalen and Records as h2', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual([
@@ -130,6 +133,7 @@ describe('the page /wedstrijden/historie', () => {
       '2 seizoen-voor-seizoen',
       '2 de-seizoenen',
       '2 resultaten-per-hoofdtrainer',
+      '2 per-competitie',
       '2 mijlpalen',
       '2 records-link-heading',
     ])
@@ -144,7 +148,7 @@ describe('the page /wedstrijden/historie', () => {
 
     expect(sections.map(([, label]) => label)).toEqual([
       'De seizoenen op een rij',
-      'De hoofdtrainers, de mijlpalen en de records',
+      'De hoofdtrainers, de competities, de mijlpalen en de records',
     ])
     // The chart comes before both columns, in a cell of its own over the width of the page.
     expect(html.indexOf('id="seizoen-voor-seizoen"')).toBeLessThan(sections[0]!.index)
@@ -154,6 +158,24 @@ describe('the page /wedstrijden/historie', () => {
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
     expect(html.indexOf('id="de-seizoenen"')).toBeLessThan(sections[1]!.index)
     expect(html.indexOf('id="resultaten-per-hoofdtrainer"')).toBeGreaterThan(sections[1]!.index)
+    expect(html.indexOf('id="per-competitie"')).toBeGreaterThan(html.indexOf('id="resultaten-per-hoofdtrainer"'))
+    expect(html.indexOf('id="per-competitie"')).toBeLessThan(html.indexOf('id="mijlpalen"'))
+  })
+
+  it('has Per competitie with a row for each kind of competition of the choice, each linked to the search', async () => {
+    const rowLinksOf = (card: string) =>
+      [...card.matchAll(/<th scope="row"><a href="([^"]+)"/g)].map(([, href]) => href)
+    const all = cardOf(await render(), 'per-competitie')
+    const cup = cardOf(await render({ competitie: 'beker' }), 'per-competitie')
+
+    expect(rowLinksOf(all)).toEqual([
+      '/wedstrijden/zoeken?competitie=eredivisie',
+      '/wedstrijden/zoeken?competitie=eerste-divisie',
+      '/wedstrijden/zoeken?competitie=knvb-beker',
+    ])
+    expect(all).toContain('<p class="hf-meta">Sinds 1991/92</p>')
+    expect(rowLinksOf(cup)).toEqual(['/wedstrijden/zoeken?competitie=knvb-beker'])
+    expect(cup).toContain('<p class="hf-meta">Alleen de KNVB Beker en de Johan Cruijff Schaal, sinds 1991/92</p>')
   })
 
   it('has the switch as its one choice, without a season picker', async () => {
@@ -320,7 +342,7 @@ describe('the page /wedstrijden/historie', () => {
     const html = await render()
 
     expect(html).not.toContain('mijlpalen')
-    expect(html).toContain('aria-label="De hoofdtrainers en de records"')
+    expect(html).toContain('aria-label="De hoofdtrainers, de competities en de records"')
   })
 
   it('shows the page without the card Mijlpalen when the standings can not be read', async () => {
@@ -364,8 +386,8 @@ describe('the page /wedstrijden/historie', () => {
 
     expect(html).not.toContain('resultaten-per-hoofdtrainer')
     expect(html).not.toContain('De hoofdtrainers')
-    // The second column then has the cards Mijlpalen and Records.
-    expect(html).toContain('aria-label="De mijlpalen en de records"')
+    // The second column then has the cards Per competitie, Mijlpalen and Records.
+    expect(html).toContain('aria-label="De competities, de mijlpalen en de records"')
     expect(html).toContain('id="records-link-heading"')
     expect(html).toContain('id="de-seizoenen"')
     expect(error).toHaveBeenCalledWith('Could not read the results per head coach for /wedstrijden/historie: down')

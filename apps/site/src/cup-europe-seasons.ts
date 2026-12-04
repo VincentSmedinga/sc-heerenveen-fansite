@@ -11,8 +11,8 @@ export type CupSeason<Match extends SeasonMatch = AllMatch> = {
 }
 
 /**
- * What the cards De beker per seizoen and Europa per seizoen of the theme page Beker en Europa
- * say about each season (#1819). A cancelled match counts for nothing.
+ * What the cards De beker per seizoen and Europa per seizoen of the theme pages Beker and
+ * Europa say about each season (#1819). A cancelled match counts for nothing.
  */
 
 export type EuropeSeason = {

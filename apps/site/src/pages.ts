@@ -34,8 +34,13 @@ export const pages = [
   },
   {
     description:
-      'Hoe sc Heerenveen 1 het sinds 1990/91 deed per competitie en per land in Europa. Bron: Wikipedia en het archief van de Fansite.',
-    path: '/wedstrijden/beker-en-europa',
+      'Hoe ver sc Heerenveen 1 sinds 1990/91 kwam in de KNVB Beker, seizoen voor seizoen. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/wedstrijden/beker',
+  },
+  {
+    description:
+      'De Europese seizoenen van sc Heerenveen 1 sinds 1990/91, en onze uitslagen per land. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/wedstrijden/europa',
   },
   {
     description:

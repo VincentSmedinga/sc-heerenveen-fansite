@@ -8,10 +8,11 @@ import ClubSubnav from '../tegenstanders/[club]/page'
 import OpponentsSubnav from '../tegenstanders/page'
 import MatchSubnav from './[seizoen]/[wedstrijd]/page'
 import SeasonMatchesSubnav from './[seizoen]/page'
-import CupEuropeSubnav from './beker-en-europa/page'
+import CupSubnav from './beker/page'
 import SeasonGoalsSubnav from './doelpunten/[seizoen]/page'
 import AllGoalsSubnav from './doelpunten/alle/page'
 import GoalsSubnav from './doelpunten/page'
+import EuropeSubnav from './europa/page'
 import HistorySubnav from './historie/page'
 import MatchesSubnav from './page'
 import SeasonResultsSubnav from './resultaten/[seizoen]/page'
@@ -63,7 +64,8 @@ const themePages: [string, string, (query: Query) => Promise<React.ReactNode> | 
   ['Rondom', 'of another season', (query) => SeasonAroundSubnav(search(query))],
   ['Rondom', 'of all seasons', (query) => AllAroundSubnav(search(query))],
   ['Historie', 'of all seasons', (query) => HistorySubnav(search(query))],
-  ['Beker en Europa', 'of all seasons', () => CupEuropeSubnav()],
+  ['Beker', 'of all seasons', () => CupSubnav()],
+  ['Europa', 'of all seasons', () => EuropeSubnav()],
 ]
 
 describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => {
@@ -95,9 +97,15 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
     },
     {
       click: 'Resultaten',
-      from: 'Beker en Europa',
-      page: () => CupEuropeSubnav(),
+      from: 'Beker',
+      page: () => CupSubnav(),
       to: '/wedstrijden/resultaten/alle',
+    },
+    {
+      click: 'Doelpunten',
+      from: 'Europa',
+      page: () => EuropeSubnav(),
+      to: '/wedstrijden/doelpunten/alle',
     },
     {
       click: 'Rondom',
@@ -109,10 +117,10 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
     expect(linkTo(await draw(page()), click)).toBe(to)
   })
 
-  it.each(themePages)('marks %s, the theme page %s, and has the eight links', async (theme, _, page) => {
+  it.each(themePages)('marks %s, the theme page %s, and has the nine links', async (theme, _, page) => {
     const html = await draw(page({}))
 
-    expect(links(html)).toHaveLength(8)
+    expect(links(html)).toHaveLength(9)
     expect(current(html)).toBe(theme)
     expect(html.match(/aria-current/g)).toHaveLength(1)
   })
@@ -121,8 +129,8 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
     'goes from %s, the theme page %s, to Tegenstanders with the choice and to Zoeken without anything',
     async (theme, _, page) => {
       const html = await draw(page({ competitie: 'beker' }))
-      // Seizoen and Beker en Europa have no choice, so their bar reads none.
-      const choice = theme === 'Seizoen' || theme === 'Beker en Europa' ? '' : '?competitie=beker'
+      // Seizoen, Beker and Europa have no choice, so their bar reads none.
+      const choice = ['Beker', 'Europa', 'Seizoen'].includes(theme) ? '' : '?competitie=beker'
 
       expect(linkTo(html, 'Tegenstanders')).toBe(`/tegenstanders${choice}`)
       expect(linkTo(html, 'Zoeken')).toBe('/wedstrijden/zoeken')
@@ -138,7 +146,8 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
       '/wedstrijden/doelpunten/2025-26?competitie=eredivisie',
       '/wedstrijden/rondom/2025-26?competitie=eredivisie',
       '/wedstrijden/historie?competitie=eredivisie',
-      '/wedstrijden/beker-en-europa',
+      '/wedstrijden/beker',
+      '/wedstrijden/europa',
       '/tegenstanders?competitie=eredivisie',
       '/wedstrijden/zoeken',
     ])
@@ -154,7 +163,8 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
       '/wedstrijden/doelpunten',
       '/wedstrijden/rondom',
       '/wedstrijden/historie',
-      '/wedstrijden/beker-en-europa',
+      '/wedstrijden/beker',
+      '/wedstrijden/europa',
       '/tegenstanders',
       '/wedstrijden/zoeken',
     ])

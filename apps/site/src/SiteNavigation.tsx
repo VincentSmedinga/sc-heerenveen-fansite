@@ -26,7 +26,7 @@ const opponentsPath = '/tegenstanders'
 const matchesPath = '/wedstrijden'
 
 // The theme pages of Wedstrijden. The first four have a season below them, and all but the
-// first also have a page with all seasons; Historie and Beker en Europa count every season.
+// first also have a page with all seasons; Historie, Beker and Europa count every season.
 const seasonThemePath = `${matchesPath}/seizoen`
 
 const resultsPath = `${matchesPath}/resultaten`
@@ -37,7 +37,9 @@ const aroundPath = `${matchesPath}/rondom`
 
 const historyPath = `${matchesPath}/historie`
 
-const cupEuropePath = `${matchesPath}/beker-en-europa`
+const cupPath = `${matchesPath}/beker`
+
+const europePath = `${matchesPath}/europa`
 
 const matchesSearchPath = `${matchesPath}/zoeken`
 
@@ -47,7 +49,8 @@ const themeSubitems = [
   { href: goalsPath, label: 'Doelpunten' },
   { href: aroundPath, label: 'Rondom' },
   { href: historyPath, label: 'Historie' },
-  { href: cupEuropePath, label: 'Beker en Europa' },
+  { href: cupPath, label: 'Beker' },
+  { href: europePath, label: 'Europa' },
 ]
 
 const matchesSubitems = [

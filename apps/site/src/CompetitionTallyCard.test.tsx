@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
+import type { CompetitionChoice } from './competition'
 import type { CompetitionTally } from './competitionTally'
 
 import { CompetitionTallyCard } from './CompetitionTallyCard'
@@ -31,8 +32,12 @@ const tallies: CompetitionTally[] = [
   },
 ]
 
-const render = (rows = tallies) =>
-  withoutIcons(renderToStaticMarkup(<CompetitionTallyCard since="1990/91" tallies={rows} />))
+const render = (rows = tallies, choice: CompetitionChoice = 'all') =>
+  withoutIcons(
+    renderToStaticMarkup(
+      <CompetitionTallyCard choice={choice} competitions={['Eredivisie']} since="1990/91" tallies={rows} />,
+    ),
+  )
 
 describe('CompetitionTallyCard', () => {
   it('has no card without a match', () => {
@@ -51,8 +56,18 @@ describe('CompetitionTallyCard', () => {
     expect(html).toContain('<caption')
   })
 
-  it('says under the table that it counts every match, as the cards beside it count less', () => {
-    expect(render()).toMatch(/<\/div><p class="hf-meta">Alle wedstrijden sinds 1990\/91<\/p><\/section>$/)
+  it('says under the table what it counts: the choice of the switch and since when', () => {
+    expect(render()).toMatch(/<\/div><p class="hf-meta">Sinds 1990\/91<\/p><\/section>$/)
+    expect(render(tallies, 'cup')).toMatch(
+      /<p class="hf-meta">Alleen de KNVB Beker en de Johan Cruijff Schaal, sinds 1990\/91<\/p><\/section>$/,
+    )
+    expect(render(tallies, 'europe')).toContain('<p class="hf-meta">Alleen Europa, sinds 1990/91</p>')
+    expect(render()).not.toContain('Alle wedstrijden')
+  })
+
+  it('names the choice in the caption of the table, and nothing for all competitions', () => {
+    expect(render(tallies, 'europe')).toContain('de doelpunten voor en tegen, in Europa</caption>')
+    expect(render()).toContain('de doelpunten voor en tegen</caption>')
   })
 
   it('lets won, drawn and lost wait behind the button of DataTable.More where the card is narrow', () => {

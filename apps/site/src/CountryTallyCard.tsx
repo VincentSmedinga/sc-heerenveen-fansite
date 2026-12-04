@@ -30,7 +30,7 @@ const legend = tableLegend(figureColumns)
 const unknown = 'Land onbekend'
 
 /**
- * The card "Europa per land" of the theme page Beker en Europa: a row for each country of the
+ * The card "Europa per land" of the theme page Europa: a row for each country of the
  * clubs we played a European match against (see `countryTalliesOf`), with the flag and the
  * country in words, the matches, won, drawn and lost and the goals for and against, the same
  * columns as Per competitie. The countries with the most matches come first, and the matches

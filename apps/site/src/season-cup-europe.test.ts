@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { AllMatch } from './matches'
 
 import { cupSeasonsOf, europeSeasonsOf, type SeasonProgress } from './cup-europe-seasons'
-import { seasonCupEuropeFact } from './season-cup-europe'
+import { seasonCupFact, seasonEuropeFact } from './season-cup-europe'
 import { earlierResults } from './test-results'
 
 const [league] = earlierResults as [AllMatch]
@@ -27,31 +27,32 @@ const playOff = (
 const lost = { goalsAgainst: 3, goalsFor: 1 }
 const to = { goalsAgainst: null, goalsFor: null, status: 'scheduled' as const }
 
-/** The line of a season; the tests don't mind which season the matches are of. */
-const fact = (matches: AllMatch[], current = false) => seasonCupEuropeFact(matches, '2025/26', current)
+/** The lines of a season; the tests don't mind which season the matches are of. */
+const cupFact = (matches: AllMatch[], current = false) => seasonCupFact(matches, '2025/26', current)
+const europeFact = (matches: AllMatch[]) => seasonEuropeFact(matches, '2025/26')
 
-describe('seasonCupEuropeFact', () => {
+describe('seasonCupFact and seasonEuropeFact', () => {
   describe('the cup', () => {
     it('says how the cup ended, as the card De beker per seizoen says it', () => {
-      expect(fact([cup('2026-01-10', 'Kwartfinale', lost)])).toBe('KNVB Beker: uitgeschakeld in de kwartfinale')
-      expect(fact([cup('2026-04-10', 'Finale', lost)])).toBe('KNVB Beker: verloren in de finale')
-      expect(fact([cup('2026-04-10', 'Finale')])).toBe('KNVB Beker: gewonnen')
+      expect(cupFact([cup('2026-01-10', 'Kwartfinale', lost)])).toBe('KNVB Beker: uitgeschakeld in de kwartfinale')
+      expect(cupFact([cup('2026-04-10', 'Finale', lost)])).toBe('KNVB Beker: verloren in de finale')
+      expect(cupFact([cup('2026-04-10', 'Finale')])).toBe('KNVB Beker: gewonnen')
     })
 
     it('says "nog bezig" while the cup of the current season goes on, and not for a season that is over', () => {
       const going = [cup('2025-10-28', 'Eerste ronde'), cup('2025-12-02', 'Tweede ronde', to)]
 
-      expect(fact(going, true)).toBe('KNVB Beker: nog bezig')
-      expect(fact(going.slice(0, 1), true)).toBe('KNVB Beker: nog bezig')
-      expect(fact(going.slice(0, 1))).toBe('KNVB Beker: 1 wedstrijd')
+      expect(cupFact(going, true)).toBe('KNVB Beker: nog bezig')
+      expect(cupFact(going.slice(0, 1), true)).toBe('KNVB Beker: nog bezig')
+      expect(cupFact(going.slice(0, 1))).toBe('KNVB Beker: 1 wedstrijd')
     })
 
     it('says the number of matches played for a round without a name, and for an outcome we do not know', () => {
       expect(
-        fact([cup('1993-01-01', 'Wedstrijd 1'), cup('1993-02-01', 'Wedstrijd 2'), cup('1993-03-01', 'Wedstrijd 3')]),
+        cupFact([cup('1993-01-01', 'Wedstrijd 1'), cup('1993-02-01', 'Wedstrijd 2'), cup('1993-03-01', 'Wedstrijd 3')]),
       ).toBe('KNVB Beker: 3 wedstrijden')
       expect(
-        fact([
+        cupFact([
           cup('2026-01-01', 'Tweede ronde'),
           cup('2026-02-01', 'Achtste finale', { goalsAgainst: null, goalsFor: null, status: 'result_unknown' }),
         ]),
@@ -61,23 +62,26 @@ describe('seasonCupEuropeFact', () => {
     it('counts nothing of a cancelled match, and has no part for a cup without a played match', () => {
       const cancelled = cup('2026-02-01', 'Kwartfinale', { ...to, status: 'cancelled' })
 
-      expect(fact([cup('2026-01-01', 'Achtste finale', lost), cancelled])).toBe(
+      expect(cupFact([cup('2026-01-01', 'Achtste finale', lost), cancelled])).toBe(
         'KNVB Beker: uitgeschakeld in de achtste finale',
       )
-      expect(fact([cancelled])).toBeUndefined()
+      expect(cupFact([cancelled])).toBeUndefined()
     })
   })
 
   describe('Europe', () => {
     it('says the tournament and the round of the last match, without what follows the comma', () => {
       expect(
-        fact([europe('2025-09-18', 'Groepsfase, wedstrijd 1/6'), europe('2025-12-11', 'Groepsfase, wedstrijd 6/6')]),
+        europeFact([
+          europe('2025-09-18', 'Groepsfase, wedstrijd 1/6'),
+          europe('2025-12-11', 'Groepsfase, wedstrijd 6/6'),
+        ]),
       ).toBe('Europa League: groepsfase')
     })
 
     it('names both tournaments when we played two, with the round of the last', () => {
       expect(
-        fact([
+        europeFact([
           match({ competition: 'Champions League', matchDate: '2025-08-12', round: 'Derde voorronde, wedstrijd 2/2' }),
           europe('2025-12-11', 'Groepsfase, wedstrijd 6/6'),
         ]),
@@ -86,23 +90,23 @@ describe('seasonCupEuropeFact', () => {
 
     it('says the number of matches for a round without a name', () => {
       expect(
-        fact([
+        europeFact([
           match({ competition: 'UEFA Cup', matchDate: '2005-09-15', round: 'Wedstrijd 1' }),
           match({ competition: 'UEFA Cup', matchDate: '2005-12-15', round: 'Wedstrijd 2' }),
         ]),
       ).toBe('UEFA Cup: 2 wedstrijden')
     })
 
-    it('leaves out the play-offs for a European place', () => {
+    it('has the play-offs for a European place after Europe, separated by a full stop', () => {
       expect(
-        fact([europe('2025-09-18', 'Groepsfase, wedstrijd 1/6'), playOff('2026-05-21', 'Halve finale', 2, 3)]),
+        europeFact([europe('2025-09-18', 'Groepsfase, wedstrijd 1/6'), playOff('2026-05-21', 'Halve finale', 2, 3)]),
       ).toBe('Europa League: groepsfase. Play-offs Conference League: uitgeschakeld in de halve finale')
     })
   })
 
   describe('the play-offs', () => {
     it('says the competition and that we lost the round, as 2025/26 has it', () => {
-      expect(fact([playOff('2026-05-21', 'Halve finale', 2, 3)])).toBe(
+      expect(europeFact([playOff('2026-05-21', 'Halve finale', 2, 3)])).toBe(
         'Play-offs Conference League: uitgeschakeld in de halve finale',
       )
     })
@@ -110,7 +114,7 @@ describe('seasonCupEuropeFact', () => {
     it('says the outcome of the last round only, and that we won it', () => {
       // 2007/08: the semi-final is lost to Ajax and the second round is won against NAC Breda.
       expect(
-        fact([
+        europeFact([
           playOff('2008-05-01', 'Halve finale, wedstrijd 1/2', 1, 2),
           playOff('2008-05-05', 'Halve finale, wedstrijd 2/2', 1, 3),
           playOff('2008-05-08', 'Ronde 2, wedstrijd 1/2', 2, 0),
@@ -121,13 +125,13 @@ describe('seasonCupEuropeFact', () => {
 
     it('takes the total of the two matches of a round, so a lost second match can still win it', () => {
       expect(
-        fact([
+        europeFact([
           playOff('2015-05-21', 'Eerste ronde, wedstrijd 1/2', 3, 0),
           playOff('2015-05-24', 'Eerste ronde, wedstrijd 2/2', 0, 2),
         ]),
       ).toBe('Play-offs Conference League: eerste ronde gewonnen')
       expect(
-        fact([
+        europeFact([
           playOff('2015-05-21', 'Tweede ronde, wedstrijd 1/2', 2, 2),
           playOff('2015-05-24', 'Tweede ronde, wedstrijd 2/2', 2, 5),
         ]),
@@ -138,25 +142,25 @@ describe('seasonCupEuropeFact', () => {
       const first = playOff('2015-05-21', 'Eerste ronde, wedstrijd 1/2', 1, 0)
 
       expect(
-        fact([
+        europeFact([
           first,
           playOff('2015-05-24', 'Eerste ronde, wedstrijd 2/2', 0, 1, { penaltiesAgainst: 5, penaltiesFor: 4 }),
         ]),
       ).toBe('Play-offs Conference League: uitgeschakeld in de eerste ronde')
       expect(
-        fact([
+        europeFact([
           first,
           playOff('2015-05-24', 'Eerste ronde, wedstrijd 2/2', 0, 1, { penaltiesAgainst: 3, penaltiesFor: 4 }),
         ]),
       ).toBe('Play-offs Conference League: eerste ronde gewonnen')
-      expect(fact([first, playOff('2015-05-24', 'Eerste ronde, wedstrijd 2/2', 0, 1)])).toBe(
+      expect(europeFact([first, playOff('2015-05-24', 'Eerste ronde, wedstrijd 2/2', 0, 1)])).toBe(
         'Play-offs Conference League: eerste ronde',
       )
     })
 
     it('says "nog bezig" while a match of the round is still to be played', () => {
       expect(
-        fact([
+        europeFact([
           playOff('2026-05-21', 'Halve finale, wedstrijd 1/2', 2, 0),
           playOff('2026-05-24', 'Halve finale, wedstrijd 2/2', 0, 0, to),
         ]),
@@ -168,10 +172,14 @@ describe('seasonCupEuropeFact', () => {
         playOff(matchDate, round, 1, 0, { competition: 'Play-offs UEFA Cup' })
 
       expect(
-        fact([old('2006-04-22', 'Wedstrijd 1'), old('2006-04-26', 'Wedstrijd 2'), old('2006-04-30', 'Wedstrijd 3')]),
+        europeFact([
+          old('2006-04-22', 'Wedstrijd 1'),
+          old('2006-04-26', 'Wedstrijd 2'),
+          old('2006-04-30', 'Wedstrijd 3'),
+        ]),
       ).toBe('Play-offs UEFA Cup: 3 wedstrijden')
       expect(
-        fact([
+        europeFact([
           playOff('2015-05-21', 'Eerste ronde, wedstrijd 1/2', 1, 0),
           playOff('2015-05-24', 'Eerste ronde, wedstrijd 2/2', 0, 0, {
             goalsAgainst: null,
@@ -184,7 +192,7 @@ describe('seasonCupEuropeFact', () => {
 
     it('counts nothing of a cancelled match', () => {
       expect(
-        fact([
+        europeFact([
           playOff('2026-05-21', 'Halve finale', 2, 3),
           playOff('2026-05-25', 'Finale', 0, 0, { ...to, status: 'cancelled' }),
         ]),
@@ -192,35 +200,37 @@ describe('seasonCupEuropeFact', () => {
     })
   })
 
-  describe('the line', () => {
-    it('has the cup, Europe and the play-offs in that order, separated by a full stop', () => {
-      expect(
-        fact([
-          playOff('2026-05-21', 'Halve finale', 2, 3),
-          europe('2025-12-11', 'Groepsfase, wedstrijd 6/6'),
-          cup('2026-01-10', 'Kwartfinale', lost),
-        ]),
-      ).toBe(
-        'KNVB Beker: uitgeschakeld in de kwartfinale. Europa League: groepsfase. Play-offs Conference League: uitgeschakeld in de halve finale',
+  describe('the lines', () => {
+    it('has the cup on its own line, and Europe and the play-offs on the other', () => {
+      const season = [
+        playOff('2026-05-21', 'Halve finale', 2, 3),
+        europe('2025-12-11', 'Groepsfase, wedstrijd 6/6'),
+        cup('2026-01-10', 'Kwartfinale', lost),
+      ]
+
+      expect(cupFact(season)).toBe('KNVB Beker: uitgeschakeld in de kwartfinale')
+      expect(europeFact(season)).toBe(
+        'Europa League: groepsfase. Play-offs Conference League: uitgeschakeld in de halve finale',
       )
     })
 
-    it('leaves out a part without matches, and has no line for a season without any of the three', () => {
-      expect(fact([cup('2026-01-10', 'Kwartfinale', lost), playOff('2026-05-21', 'Halve finale', 2, 3)])).toBe(
-        'KNVB Beker: uitgeschakeld in de kwartfinale. Play-offs Conference League: uitgeschakeld in de halve finale',
-      )
-      expect(fact([league])).toBeUndefined()
-      expect(fact([])).toBeUndefined()
+    it('has no line Beker without a cup match, and no line Europa without Europe and the play-offs', () => {
+      expect(cupFact([playOff('2026-05-21', 'Halve finale', 2, 3)])).toBeUndefined()
+      expect(europeFact([cup('2026-01-10', 'Kwartfinale', lost)])).toBeUndefined()
+      expect(cupFact([league])).toBeUndefined()
+      expect(europeFact([league])).toBeUndefined()
+      expect(cupFact([])).toBeUndefined()
+      expect(europeFact([])).toBeUndefined()
     })
 
-    it('does not count the Johan Cruijff Schaal for the cup, as Beker en Europa does not', () => {
+    it('does not count the Johan Cruijff Schaal for the cup, as the page Beker does not', () => {
       expect(
-        fact([match({ competition: 'Johan Cruijff Schaal', matchDate: '2025-08-01', round: 'Finale' })]),
+        cupFact([match({ competition: 'Johan Cruijff Schaal', matchDate: '2025-08-01', round: 'Finale' })]),
       ).toBeUndefined()
     })
   })
 
-  describe('against the cards of Beker en Europa', () => {
+  describe('against the cards of Beker and Europa', () => {
     const matches = [
       cup('1993-05-20', 'Wedstrijd 6', lost),
       cup('1993-03-20', 'Wedstrijd 5'),
@@ -245,7 +255,7 @@ describe('seasonCupEuropeFact', () => {
 
     it('says for every season the words that the card De beker per seizoen says', () => {
       for (const { progress, season } of cupSeasonsOf(matches, '')) {
-        const line = seasonCupEuropeFact(
+        const line = seasonCupFact(
           matches.filter((candidate) => candidate.season === season),
           season,
           false,
@@ -253,7 +263,7 @@ describe('seasonCupEuropeFact', () => {
 
         expect(line).toBeDefined()
         expect(line!.startsWith('KNVB Beker: ')).toBe(true)
-        expect(line!.split('. ')[0]!.slice('KNVB Beker: '.length)).toEqual(
+        expect(line!.slice('KNVB Beker: '.length)).toEqual(
           wordsOf(progress) ?? expect.stringMatching(/^\d+ wedstrijd/u),
         )
       }
@@ -261,10 +271,9 @@ describe('seasonCupEuropeFact', () => {
 
     it('says for every season the tournament and the round that the card Europa per seizoen says', () => {
       for (const { progress, season, tournaments } of europeSeasonsOf(matches)) {
-        const line = seasonCupEuropeFact(
+        const line = seasonEuropeFact(
           matches.filter((candidate) => candidate.season === season),
           season,
-          false,
         )!
         const part = line.split('. ').find((candidate) => candidate.startsWith(`${tournaments.join(', ')}: `))!
 

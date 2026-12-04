@@ -19,7 +19,8 @@ const barNames = [
   'Doelpunten',
   'Rondom',
   'Historie',
-  'Beker en Europa',
+  'Beker',
+  'Europa',
   'Tegenstanders',
   'Zoeken',
 ]
@@ -27,7 +28,7 @@ const barNames = [
 test.describe('the menu and the bar of Wedstrijden without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('has the eight links on Wedstrijden, and on the page of a season the links of that season', async ({ page }) => {
+  test('has the nine links on Wedstrijden, and on the page of a season the links of that season', async ({ page }) => {
     for (const [path, results] of [
       ['/wedstrijden', '/wedstrijden/resultaten'],
       [`/wedstrijden/${slug}`, `/wedstrijden/resultaten/${slug}`],
@@ -36,7 +37,8 @@ test.describe('the menu and the bar of Wedstrijden without JavaScript', () => {
 
       await expect(menu(page).locator('.hf-navigation-bar').getByRole('link')).toHaveText(barNames)
       await expect(bar(page, 'Resultaten')).toHaveAttribute('href', results)
-      await expect(bar(page, 'Beker en Europa')).toHaveAttribute('href', '/wedstrijden/beker-en-europa')
+      await expect(bar(page, 'Beker')).toHaveAttribute('href', '/wedstrijden/beker')
+      await expect(bar(page, 'Europa')).toHaveAttribute('href', '/wedstrijden/europa')
       await expect(bar(page, 'Tegenstanders')).toHaveAttribute('href', '/tegenstanders')
       await expect(bar(page, 'Zoeken')).toHaveAttribute('href', '/wedstrijden/zoeken')
       await expect(bar(page, 'Wedstrijden')).toHaveAttribute('aria-current', 'page')
@@ -175,7 +177,7 @@ test.describe('the bar of Wedstrijden on a phone', () => {
   })
 
   for (const [path, name] of [
-    ['/wedstrijden/beker-en-europa', 'Beker en Europa'],
+    ['/wedstrijden/europa', 'Europa'],
     ['/tegenstanders', 'Tegenstanders'],
     ['/wedstrijden/zoeken', 'Zoeken'],
   ] as const) {

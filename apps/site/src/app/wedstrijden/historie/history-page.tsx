@@ -7,7 +7,10 @@ import { coachResultsOf, firstSeasonOf } from '#src/coachResults'
 import { CoachResultsCard } from '#src/CoachResultsCard'
 import { type CompetitionChoice, parseCompetition } from '#src/competition'
 import { CompetitionSwitch } from '#src/CompetitionSwitch'
+import { competitionTalliesOf } from '#src/competitionTally'
+import { CompetitionTallyCard } from '#src/CompetitionTallyCard'
 import { reasonOf } from '#src/errors'
+import { matchLink } from '#src/match-links'
 import { listOf } from '#src/match-search'
 import { sourceOf } from '#src/match-sources'
 import { type AllMatch, choiceFor, getCoachResultData, getFinalPlaces, getLeagueTotals, homeAwayOf } from '#src/matches'
@@ -20,7 +23,7 @@ import { PlaceBySeasonCard, SeasonsCard } from '#src/SeasonBySeasonCard'
 import { seasonTalliesOf } from '#src/seasonTally'
 import { ServerError } from '#src/ServerError'
 import { historyKeyFigures } from '#src/statistics-key-figures'
-import { loadAllSeasons, themeAllSeasonsMetadata } from '#src/theme-data'
+import { loadAllSeasons, readSearchableMatches, themeAllSeasonsMetadata } from '#src/theme-data'
 import { RecordsLinkCard } from '#src/ThemeLinks'
 import { ThemeNotice, ThemePage } from '#src/ThemePage'
 
@@ -33,11 +36,11 @@ export const historyMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(
  * choice and no season picker. The chart of our place, the card Seizoen voor seizoen, is across
  * the page, sliced by the periods of the head coaches (#1825); under it are two columns as wide
  * as each other, with the table De seizoenen on the left and on the right Resultaten per
- * hoofdtrainer with under it Mijlpalen (#1824) and the card with the link "Records". Everything
- * follows the choice, except our place, which is that in the league of the season, and
- * Mijlpalen, which counts the Eredivisie alone. A value of `?competitie=` that is not known, or
- * given twice, is the page "niet gevonden". Without a played match there is a sentence in place
- * of the figures and the cards.
+ * hoofdtrainer with under it Per competitie (#1938), Mijlpalen (#1824) and the card with the
+ * link "Records". Everything follows the choice, except our place, which is that in the league
+ * of the season, and Mijlpalen, which counts the Eredivisie alone. A value of `?competitie=`
+ * that is not known, or given twice, is the page "niet gevonden". Without a played match there
+ * is a sentence in place of the figures and the cards.
  */
 export async function HistoryPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { competitie } = await searchParams
@@ -65,12 +68,26 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
 
   const tallies = seasonTalliesOf(matches, competition)
   const competitions = matches.map((match) => match.competition)
-  const [places, coaches, coachResults, milestones] = await Promise.all([
+  const since = seasons.at(-1) ?? '1990/91'
+  const perCompetition = competitionTalliesOf(matches, competition)
+  const [places, coaches, coachResults, milestones, searchable] = await Promise.all([
     readFinalPlaces(),
     readCoaches(),
     readCoachResults(competition),
     readMilestones(matches),
+    perCompetition.length === 0 ? [] : readSearchableMatches(historyPath),
   ])
+  // Every match of the choice is in a kind of competition, so the card is there with a match.
+  const competitionCard =
+    perCompetition.length === 0 ? undefined : (
+      <CompetitionTallyCard
+        choice={competition}
+        competitions={competitions}
+        matchLink={(value) => matchLink(searchable, { competition: 'all' }, { competitions: [value] })}
+        since={since}
+        tallies={perCompetition}
+      />
+    )
 
   return (
     <ThemePage
@@ -81,7 +98,7 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
         tallies.size,
         homeAwayOf(matches, competition).total,
         competition,
-        seasons.at(-1) ?? '1990/91',
+        since,
         competitions,
       )}
       full={<PlaceBySeasonCard coaches={coaches} now={new Date()} places={places} />}
@@ -103,11 +120,12 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
         cards: (
           <>
             {coachResults}
+            {competitionCard}
             {milestones}
             <RecordsLinkCard competition={competition} />
           </>
         ),
-        label: sideLabelOf([coachResults, milestones]),
+        label: sideLabelOf([coachResults, competitionCard, milestones]),
       }}
       theme="Historie"
     />
@@ -206,11 +224,13 @@ async function readMilestones(matches: readonly AllMatch[]) {
 
 /**
  * The name of the second column, from the cards it has besides Records: "De records",
- * "De hoofdtrainers en de records", "De hoofdtrainers, de mijlpalen en de records".
+ * "De hoofdtrainers en de records", "De hoofdtrainers, de competities, de mijlpalen en de
+ * records".
  */
-function sideLabelOf([coachResults, milestones]: readonly unknown[]) {
+function sideLabelOf([coachResults, competitionCard, milestones]: readonly unknown[]) {
   const words = listOf([
     ...(coachResults === undefined ? [] : ['de hoofdtrainers']),
+    ...(competitionCard === undefined ? [] : ['de competities']),
     ...(milestones === undefined ? [] : ['de mijlpalen']),
     'de records',
   ])

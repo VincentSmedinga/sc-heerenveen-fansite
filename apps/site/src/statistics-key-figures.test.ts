@@ -11,7 +11,8 @@ import type { PointsCount } from './points'
 import {
   allSeasonsKeyFigures,
   aroundKeyFigures,
-  cupEuropeKeyFigures,
+  cupKeyFigures,
+  europeKeyFigures,
   goalsKeyFigures,
   historyKeyFigures,
   playerGoalsKeyFigures,
@@ -259,51 +260,55 @@ describe('the key figures of the theme page Historie', () => {
   })
 })
 
-describe('cupEuropeKeyFigures', () => {
+describe('cupKeyFigures', () => {
   const competition = (value: CompetitionTally['value'], played: number) => ({ played, value }) as CompetitionTally
-  const country = (code: null | string, played: number) => ({ country: code, played }) as CountryTally
 
-  it('has the cup matches, the cup wins, the European matches and the countries, with a point between the thousands', () => {
+  it('has the cup matches and the cup wins, with a point between the thousands', () => {
     expect(
       text(
-        cupEuropeKeyFigures(
-          {
-            competitions: [competition('eredivisie', 1200), competition('knvb-beker', 1110)],
-            countries: [country('DE', 6), country('GB', 4), country(null, 1)],
-            cupWins: 1,
-          },
+        cupKeyFigures(
+          { competitions: [competition('eredivisie', 1200), competition('knvb-beker', 1110)], cupWins: 1 },
           '1990/91',
         ),
       ),
     ).toEqual([
       '1.110 wedstrijden in de beker, gespeeld sinds 1990/91',
       '1 keer de beker gewonnen, de gewonnen finales die we kennen sinds 1990/91',
+    ])
+  })
+
+  it('says one match in the singular, and that we never won the cup', () => {
+    expect(text(cupKeyFigures({ competitions: [competition('knvb-beker', 1)], cupWins: 0 }, '1990/91'))).toEqual([
+      '1 wedstrijd in de beker, gespeeld sinds 1990/91',
+      '0 keer de beker gewonnen, de gewonnen finales die we kennen sinds 1990/91',
+    ])
+  })
+
+  it('has no figures without a match in the cup', () => {
+    expect(cupKeyFigures({ competitions: [competition('eredivisie', 34)], cupWins: 0 }, '1990/91')).toEqual([])
+  })
+})
+
+describe('europeKeyFigures', () => {
+  const country = (code: null | string, played: number) => ({ country: code, played }) as CountryTally
+
+  it('has the European matches and the countries', () => {
+    expect(text(europeKeyFigures([country('DE', 6), country('GB', 4), country(null, 1)], '1990/91'))).toEqual([
       '11 wedstrijden in Europa, gespeeld sinds 1990/91',
       '2 landen, van onze Europese tegenstanders sinds 1990/91',
     ])
   })
 
-  it('says one match and one country in the singular, and that we never won the cup', () => {
-    expect(
-      text(
-        cupEuropeKeyFigures(
-          { competitions: [competition('knvb-beker', 1)], countries: [country('DE', 1)], cupWins: 0 },
-          '1990/91',
-        ),
-      ),
-    ).toEqual([
-      '1 wedstrijd in de beker, gespeeld sinds 1990/91',
-      '0 keer de beker gewonnen, de gewonnen finales die we kennen sinds 1990/91',
+  it('says one match and one country in the singular', () => {
+    expect(text(europeKeyFigures([country('DE', 1)], '1990/91'))).toEqual([
       '1 wedstrijd in Europa, gespeeld sinds 1990/91',
       '1 land, van onze Europese tegenstanders sinds 1990/91',
     ])
   })
 
-  it('leaves out the figures of a part without a match, and the countries when we know none', () => {
-    const none = { competitions: [competition('eredivisie', 34)], countries: [], cupWins: 0 }
-
-    expect(cupEuropeKeyFigures(none, '1990/91')).toEqual([])
-    expect(text(cupEuropeKeyFigures({ ...none, countries: [country(null, 2)] }, '1990/91'))).toEqual([
+  it('has no figures without a European match, and leaves out the countries when we know none', () => {
+    expect(europeKeyFigures([], '1990/91')).toEqual([])
+    expect(text(europeKeyFigures([country(null, 2)], '1990/91'))).toEqual([
       '2 wedstrijden in Europa, gespeeld sinds 1990/91',
     ])
   })

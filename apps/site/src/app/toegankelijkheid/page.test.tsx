@@ -83,7 +83,7 @@ describe('the page Toegankelijkheid', () => {
 
   it('names what does not work yet with text at 200%', () => {
     expect(plain).toMatch(
-      /Met tekst op 200% schuiven de pagina(&#x27;|')s Rondom, Historie en “Beker en Europa” nog zijwaarts, net als de clubpagina(&#x27;|')s\./,
+      /Met tekst op 200% schuiven de pagina(&#x27;|')s Doelpunten, Rondom, Historie en Europa nog zijwaarts, net als de clubpagina(&#x27;|')s\./,
     )
     expect(html).toContain('Soms lopen dan jaren door elkaar.')
   })

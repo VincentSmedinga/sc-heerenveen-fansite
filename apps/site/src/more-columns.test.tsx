@@ -43,6 +43,8 @@ const cards = [
   [
     'Per competitie',
     <CompetitionTallyCard
+      choice="all"
+      competitions={['Eredivisie']}
       key="competition"
       since="1990/91"
       tallies={[{ ...figures, goalsAgainst: 1, goalsFor: 2, label: 'Eredivisie', value: 'eredivisie' }]}

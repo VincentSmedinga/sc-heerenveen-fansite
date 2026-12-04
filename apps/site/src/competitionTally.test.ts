@@ -69,6 +69,16 @@ describe('competitionTalliesOf', () => {
     })
   })
 
+  it('counts only the kinds of competition of the choice of the switch', () => {
+    const valuesOf = (choice: Parameters<typeof competitionTalliesOf>[1]) =>
+      competitionTalliesOf([...matches, match('Johan Cruijff Schaal', 1, 0)], choice).map(({ value }) => value)
+
+    expect(valuesOf('cup')).toEqual(['knvb-beker', 'johan-cruijff-schaal'])
+    expect(valuesOf('europe')).toEqual(['uefa-cup', 'intertoto-cup'])
+    expect(valuesOf('league')).toEqual(['eredivisie'])
+    expect(valuesOf('playoffs')).toEqual(['play-offs'])
+  })
+
   it('is empty without a played match', () => {
     expect(competitionTalliesOf([match('Eredivisie', 1, 0, { status: 'scheduled' })])).toEqual([])
   })
