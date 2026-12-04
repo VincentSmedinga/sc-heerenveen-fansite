@@ -448,7 +448,8 @@ De pagina's komen uit `wikipedia_pages` (alleen die van de wedstrijden, niet de 
 De pagina's laden niets van een ander domein en hebben geen JavaScript nodig, en er staan geen clubwapens, alleen de namen.
 
 `pnpm test:a11y` gebruikt de verzonnen wedstrijden, stand en uitslagen van alle clubs van de seed (`madeUpMatches`, `madeUpTable` en `madeUpLeagueResults`), met de pagina's die ze bronnen (`madeUpWikipediaPages`).
-Drie verzonnen wedstrijden van de sc Heerenveen Fansite (`madeUpOldMatches`, in 1992/93, 1996/97 en 2004/05) laten de nieuwe competities, een dag zonder tijd en de bronvermelding van het archief zien.
+Vier verzonnen wedstrijden van de sc Heerenveen Fansite (`madeUpOldMatches`, in 1992/93, 1996/97 en 2004/05) laten de nieuwe competities, een dag zonder tijd en de bronvermelding van het archief zien.
+De verloren kwartfinale van de beker in 1996/97 is een afgelopen bekerseizoen, zodat Beker de kaart Hoe ver we kwamen heeft.
 Voor de pagina van Testdorp FC zet ze er drie oudere wedstrijden bij (`e2e/older-meetings.ts`).
 Die club heeft dan vijf gespeelde wedstrijden en zijn pagina toont de rij "Laatste wedstrijden".
 De andere clubs hebben er minder en hebben geen rij.
@@ -522,7 +523,9 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Het lopende seizoen toont de lijn tot de laatste complete ronde.
   Een seizoen zonder uitslagen van alle clubs, of met afgetrokken punten, heeft de kaart niet.
 - **Beker** (`app/wedstrijden/beker`) en **Europa** (`app/wedstrijden/europa`): alle seizoenen, zonder keuze, en de pagina's lezen `?competitie=` niet (#1938).
-  Beker heeft De beker per seizoen in de brede kolom, en de smalle kolom blijft leeg.
+  Beker heeft De beker per seizoen in de brede kolom en Hoe ver we kwamen (`CupRoundsCard`) in de smalle kolom (#1939).
+  Hoe ver we kwamen telt per ronde vanaf de achtste finale hoeveel seizoenen daar eindigden, en `src/cup-rounds.ts` rekent dat uit met de seizoenen van De beker per seizoen.
+  Zonder afgelopen bekerseizoen is er geen kaart en blijft de smalle kolom leeg.
   Europa heeft twee even brede kolommen: links Europa per seizoen en rechts Europa per land (`CountryTallyCard`), met alle Europese wedstrijden.
   De kaarten per seizoen staan in `src/CupEuropeSeasonCards.tsx` (#1819), het nieuwste seizoen bovenaan, en `src/cup-europe-seasons.ts` rekent ze uit.
   Een seizoen linkt naar zijn pagina Seizoen.

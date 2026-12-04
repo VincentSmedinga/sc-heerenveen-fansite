@@ -56,6 +56,9 @@ export const europeByCountryCard = { id: 'europa-per-land', name: 'Europa per la
  */
 export const cupBySeasonCard = { id: 'de-beker-per-seizoen', name: 'De beker per seizoen' } as const
 
+/** The same for the card that counts the seasons per last round of the cup on Beker (#1939). */
+export const cupRoundsCard = { id: 'hoe-ver-we-kwamen', name: 'Hoe ver we kwamen' } as const
+
 /** The same for our European matches, on Europa. */
 export const europeBySeasonCard = { id: 'europa-per-seizoen', name: 'Europa per seizoen' } as const
 

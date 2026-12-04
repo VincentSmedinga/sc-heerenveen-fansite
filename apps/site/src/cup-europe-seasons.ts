@@ -47,6 +47,9 @@ export type SeasonMatch = Pick<
  */
 export type SeasonProgress = { kind: 'text'; text: string } | { kind: 'unknown' } | { kind: 'unnamed' }
 
+/** What De beker per seizoen says of the cup of the current season while it is still going. */
+export const cupRunning = 'Nog bezig'
+
 /** The name of a round of the old matches, `Wedstrijd 6`, which is only a number. */
 const numberedRound = /^Wedstrijd \d+$/u
 
@@ -57,7 +60,7 @@ function cupProgressOf(matches: readonly SeasonMatch[], current: boolean): Seaso
     return { kind: 'text', text: outcome.kind === 'won' ? 'Gewonnen' : outcome.line }
   }
   if (current && cupRunningOf(matches)) {
-    return { kind: 'text', text: 'Nog bezig' }
+    return { kind: 'text', text: cupRunning }
   }
 
   return { kind: 'unknown' }

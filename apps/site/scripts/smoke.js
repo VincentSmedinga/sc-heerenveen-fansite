@@ -1564,7 +1564,7 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(cupHtml, /<select|aria-label="Welke wedstrijden"|Op deze pagina/)
     assert.deepEqual(
       [...cupHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
-      ['2 de-beker-per-seizoen'],
+      ['2 de-beker-per-seizoen', '2 hoe-ver-we-kwamen'],
     )
     assert.match(
       cupHtml,

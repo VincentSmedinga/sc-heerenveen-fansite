@@ -929,7 +929,7 @@ describe('the made-up matches', () => {
     expect(await database.db.select().from(leagueResults)).toHaveLength(madeUpLeagueResults(now).length)
   })
 
-  it('puts three made-up matches of the old fansite in old seasons, two of them without a time', async () => {
+  it('puts four made-up matches of the old fansite in old seasons, three of them without a time', async () => {
     await seedMatches(database.db, now)
 
     const old = await database.db.select().from(matches).where(eq(matches.dataSource, 'oude-fansite'))
@@ -937,10 +937,11 @@ describe('the made-up matches', () => {
     expect(old.map((match) => [match.season, match.competition, match.kickoffAt === null]).sort()).toEqual([
       ['1992/93', 'Eerste divisie', true],
       ['1996/97', 'Intertoto Cup', true],
+      ['1996/97', 'KNVB Beker', true],
       ['2004/05', 'UEFA Cup', false],
     ])
     expect(old.every((match) => match.status === 'played' && match.dateText === null)).toBe(true)
-    expect(madeUpOldMatches()).toHaveLength(3)
+    expect(madeUpOldMatches()).toHaveLength(4)
   })
 
   it('leaves the old fansite alone when the database has matches of it already', async () => {
