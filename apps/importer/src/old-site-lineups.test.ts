@@ -962,6 +962,33 @@ describe('the step opstellingen', () => {
     )
   })
 
+  it('keeps the row of a player whose stored name was spelled another way, with its id, place and events (#1937)', async () => {
+    const list = [oldMatch({ events: [...goals(), event(2, 30, { code: ourCode(8) })] })]
+
+    await run(list)
+
+    const before = (await appearanceRows()).find((row) => row.ours && row.sourceName === ourName(8))!
+    const cardsBefore = await database.db.select().from(matchCards).orderBy(asc(matchCards.id))
+    const goalsBefore = await goalRows()
+
+    // As after a new spelling of the name: the stored row still has the old one.
+    await database.db
+      .update(matchAppearances)
+      .set({ sourceName: 'Oude Spelling' })
+      .where(eq(matchAppearances.id, before.id))
+
+    expect(await importOldSiteLineups(database.db, list, oldPlayers)).toMatchObject({ changed: 1 })
+    expect((await appearanceRows()).find((row) => row.id === before.id)).toMatchObject({
+      place: before.place,
+      playerId: before.playerId,
+      sourceName: ourName(8),
+    })
+    expect(await database.db.select().from(matchCards).orderBy(asc(matchCards.id))).toEqual(cardsBefore)
+    expect(cardsBefore.some((card) => card.appearanceId === before.id)).toBe(true)
+    expect(await goalRows()).toEqual(goalsBefore)
+    expect(goalsBefore.some((goal) => goal.appearanceId === before.id)).toBe(true)
+  })
+
   it('gives our team a formation when the order and the lines agree, and the opponent none', async () => {
     const list = [oldMatch()]
     const result = await run(list, withLines(...fourFourTwo))
