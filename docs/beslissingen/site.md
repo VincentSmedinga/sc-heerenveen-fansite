@@ -10173,6 +10173,10 @@
     De beker van het verzonnen lopende seizoen loopt nog en telt dus niet.
 - **Later:** zie _Uitgeschakeld door telt per seizoen de club die ons als laatste versloeg, ook in de finale_ (4 december 2026, #1944): de smalle kolom heeft ook de kaart Uitgeschakeld door, en heet voor een schermlezer nu "Rondes en tegenstanders".
   De seed heeft er een verloren achtste finale van 1992/93 bij, tegen dezelfde club als de kwartfinale van 1996/97.
+- **Later:** sinds 4 december 2026 telt de Vierde ronde alleen als Achtste finale in de seizoenen waarin ze de ronde van de laatste zestien was: 1992/93, 2008/09 en 2009/10 (#1944).
+  In 2010/11 was ze de ronde van de laatste 32, met de achtste finales erna, en dat seizoen telt onder Eerder.
+  Zo staat het op de pagina's "KNVB Beker <seizoen>" van de Nederlandse Wikipedia.
+  De wedstrijden van 2010/11 kwamen met #1868, na deze beslissing.
 
 ## Uitgeschakeld door telt per seizoen de club die ons als laatste versloeg, ook in de finale
 

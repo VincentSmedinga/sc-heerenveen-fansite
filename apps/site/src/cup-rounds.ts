@@ -8,18 +8,25 @@ export type CupRound = (typeof cupRounds)[number]
 export type CupRoundCount = { round: CupRound; seasons: number }
 
 /**
- * The row of the last round we played in a season. Only the rounds counted from the end mean
- * the same every year, so they have a row of their own. The Vierde ronde is the round of the
- * last sixteen in each season we played it (1992/93, 2008/09 and 2009/10), so it counts as the
- * Achtste finale, and the Verliezersfinale of 1997/98 is played by the losers of the
- * semi-finals. The other numbered rounds (the Eerste, Tweede, Derde and Vijfde ronde) and the
- * group stage of 1994/95 to 1997/98 are Eerder. A round we cannot place, such as `Wedstrijd 6`
- * before #1866 named the old rounds, has no row.
+ * The seasons whose Vierde ronde was the round of the last sixteen, as the pages `KNVB Beker
+ * <season>` of the Dutch Wikipedia have it: in 1992/93 and 2008/09 the Kwartfinales came next,
+ * and in 2009/10 the round after the Derde ronde is the Achtste finale there. In 2010/11 the
+ * Vierde ronde was the round of the last 32, with the Achtste finales after it (#1944).
  */
-function rowOf(round: string): CupRound | undefined {
+const lastSixteenFourthRounds: ReadonlySet<string> = new Set(['1992/93', '2008/09', '2009/10'])
+
+/**
+ * The row of the last round we played in a season. Only the rounds counted from the end mean
+ * the same every year, so they have a row of their own. The Vierde ronde is the Achtste finale
+ * in a season where it was the round of the last sixteen (see `lastSixteenFourthRounds`), and
+ * Eerder in any other, such as 2010/11. The Verliezersfinale of 1997/98 is played by the losers
+ * of the semi-finals. The other numbered rounds (the Eerste, Tweede, Derde and Vijfde ronde)
+ * and the group stage of 1994/95 to 1997/98 are Eerder. A round we cannot place, such as
+ * `Wedstrijd 6` before #1866 named the old rounds, has no row.
+ */
+function rowOf(round: string, season: string): CupRound | undefined {
   switch (round) {
     case 'Achtste finale':
-    case 'Vierde ronde':
       return 'Achtste finale'
     case 'Finale':
     case 'Halve finale':
@@ -27,6 +34,8 @@ function rowOf(round: string): CupRound | undefined {
       return round
     case 'Verliezersfinale':
       return 'Halve finale'
+    case 'Vierde ronde':
+      return lastSixteenFourthRounds.has(season) ? 'Achtste finale' : 'Eerder'
     default:
       return /^(?:(?:Eerste|Tweede|Derde|Vijfde) ronde|Groepsfase\b)/u.test(round) ? 'Eerder' : undefined
   }
@@ -51,7 +60,8 @@ export function cupRoundsOf(seasons: readonly CupSeason<SeasonMatch>[], current:
   const counts = new Map<CupRound, number>()
 
   for (const season of seasons) {
-    const row = season.last === undefined || !ended(season, current) ? undefined : rowOf(season.last.round)
+    const row =
+      season.last === undefined || !ended(season, current) ? undefined : rowOf(season.last.round, season.season)
 
     if (row !== undefined) {
       counts.set(row, (counts.get(row) ?? 0) + 1)
