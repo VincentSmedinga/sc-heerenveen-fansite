@@ -7588,6 +7588,7 @@
 - **Waarom:** de pagina van een wedstrijd blijft voor elke bezoeker gelijk en vraagt de database weinig; een minuut houdt de cijfers na de uitslag vers.
 - **Alternatieven:** de cijfers bij elk bezoek berekenen (zwaar bij een drukke wedstrijd); vijf minuten cachen (de verdeling staat dan te lang achter de aftrap aan).
 - **Later:** sinds _De ranglijst van de Prognose is er per seizoen en per wedstrijd_ (21 november 2026) staan de plekken in de kaart "Je punten" en staat de kaart "Stand" in de smalle kolom.
+- **Later:** zie _De gespeelde eindstand staat altijd als gemarkeerde rij in de lijst van de Prognose_ (4 december 2026): na de wedstrijd valt de gespeelde eindstand niet meer onder "anders", maar staat hij in een eigen rij, ook bij minder dan drie voorspellingen.
 
 ## De ranglijst van de Prognose is er per seizoen en per wedstrijd
 
@@ -10241,6 +10242,8 @@
   De gespeelde eindstand is die na 90 minuten plus blessuretijd, zoals in het spel.
   Alleen de eindstanden krijgen dit, want de kaart heeft geen lijst van ruststanden.
 - **Waarom:** na de wedstrijd wil een supporter weten hoeveel fans het goed hadden.
-  Bij meer dan de helft van de wedstrijden uit het archief stond het antwoord niet in de lijst: van 250 gespeelde wedstrijden met vijf voorspellingen of meer zat de gespeelde score bij 76 in "anders", en bij 61 voorspelde niemand hem.
+  Bij meer dan de helft van de wedstrijden uit het archief stond het antwoord niet in de lijst.
+  Van de 250 gespeelde wedstrijden met vijf voorspellingen of meer zat de gespeelde score bij 76 in "anders".
+  Bij 61 voorspelde niemand hem.
   Een rij met 0 is ook een antwoord.
 - **Alternatieven:** de zin "De eindstand was …" houden (dan blijft "anders" een raadsel); de rij op de plek zetten waar hij op aantal hoort (de lijst staat al op aantal en de extra rij heeft het kleinste aantal, dus dat is dezelfde plek); ook een lijst van ruststanden met markering (een grotere kaart, en niet gevraagd).

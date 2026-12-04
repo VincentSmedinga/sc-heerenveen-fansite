@@ -493,7 +493,10 @@ describe('PredictionCrowdCard', () => {
     expect(text).toContain('22 fans voorspelden deze wedstrijd. Winst')
     expect(text).not.toContain('De eindstand was')
     expect(text).toContain('2–1 14 1–0 6 1–3 (uitslag) 0 anders 4')
-    expect(html).toMatch(/hf-bar-list-highlight[^>]*><span[^>]*><strong>1–3<\/strong> \(uitslag\)/)
+    // Bold and marked; "(uitslag)" is there for a screen reader only.
+    expect(html).toMatch(
+      /hf-bar-list-highlight[^>]*><span[^>]*><strong>1–3<\/strong><span class="hf-visually-hidden"> \(uitslag\)<\/span>/,
+    )
   })
 
   it('has no row anders when the score that was played took all of it', () => {
