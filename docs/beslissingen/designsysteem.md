@@ -4880,6 +4880,8 @@
   Een kleur voor goed of fout zou lezen als winst of verlies.
   Zonder spoor in de kleur van de kaart haalt de staaf in licht 2,98:1 tegen de band, en is het grijze spoor bijna niet te zien.
 - **Alternatieven:** een staaf in een eigen kleur (lijkt op winst of verlies); een label "Uitslag" (kost breedte op een telefoon); een zachtere tint (in donker gelijk aan de kaart, dus een nieuw token); ook nadruk in de regel boven de lijst (twee opvallende punten in één kaart).
+- **Later:** zie _De gespeelde eindstand staat altijd als gemarkeerde rij in de lijst van de Prognose_ in `site.md` (4 december 2026): de gespeelde score heeft nu altijd een gemarkeerde rij, ook als minder dan drie supporters hem voorspelden.
+  De band en de vette score blijven zoals hier staat; "(uitslag)" in de rij hoort nu alleen een schermlezer, zie _De rij van de gespeelde score zegt "uitslag" alleen voor een schermlezer_.
 
 ## Bij weinig ruimte staat de balk van `BarList` onder de naam en het getal
 
@@ -5905,3 +5907,15 @@
   Het aantal hoort bij die keuze, niet bij de hele groep.
 - **Alternatieven:** het aantal in de hint van de groep; dan leest een schermlezer het bij beide keuzes.
   Of een eigen groep keuzerondjes in Beheer; dan zijn er twee groepen die hetzelfde doen.
+
+## De rij van de gespeelde score zegt "uitslag" alleen voor een schermlezer
+
+- **Datum:** 4 december 2026
+- **Besluit:** in de lijst "Meest voorspelde eindstanden" van `PredictionCrowd` staat het woord "(uitslag)" niet meer zichtbaar achter de gespeelde score (#1946).
+  Het staat er nog wel voor een schermlezer (`hf-visually-hidden`), die "1–3 (uitslag), 0" hoort.
+  Zichtbaar is de rij gemarkeerd met de band en de vette score.
+  De regel met winst, gelijk en verlies houdt "(uitslag)" zichtbaar.
+- **Waarom:** de naam van een rij in `BarList` heeft een smalle kolom, en "(uitslag)" ging daar op een tweede regel, op een telefoon en op een bureaublad.
+  Daardoor werd de gemarkeerde rij hoger dan de andere.
+  De vette score is een teken dat geen kleur is, dus kleur blijft niet het enige teken.
+- **Alternatieven:** het woord zichtbaar houden (de rij breekt); een bredere kolom voor de naam (de staven worden korter in elke `BarList`); het woord helemaal weglaten (een schermlezer hoort dan niet welke rij de uitslag is).

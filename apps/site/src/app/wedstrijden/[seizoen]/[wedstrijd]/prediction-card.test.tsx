@@ -329,10 +329,17 @@ describe('the card Prognose on the page of an old match (issue 1457)', () => {
 
     return { ...reported, match: { ...reported.match, dataSource: 'oude-fansite' as const } }
   }
-  // The old counts know no result: nothing is marked "uitslag".
+  // The old match was played 1–3 and few predicted it: its row comes last, marked (issue 1946).
   const crowd: MatchCrowd = {
     count: 212,
-    spread: { draws: 13, losses: 8, other: 4, scores: spread.scores, wins: 33 },
+    spread: {
+      actual: { outcome: 'loss', score: '1–3' },
+      draws: 13,
+      losses: 8,
+      other: 3,
+      scores: [...spread.scores, { count: 1, label: '1–3' }],
+      wins: 33,
+    },
   }
 
   beforeEach(() => {
@@ -348,10 +355,10 @@ describe('the card Prognose on the page of an old match (issue 1457)', () => {
 
     expect(headings(html)).toContain('Wat fans toen voorspelden')
     expect(text).toContain('212 fans voorspelden deze wedstrijd.')
-    expect(text).toContain('Winst 33 · Gelijk 13 · Verlies 8')
+    expect(text).toContain('Winst 33 · Gelijk 13 · Verlies 8 (uitslag)')
     expect(text).toContain('Meest voorspelde eindstanden')
-    expect(text).toContain('anders')
-    expect(text).not.toContain('uitslag')
+    expect(text).toContain('2–1 14 1–0 6 1–3 (uitslag) 1 anders 3')
+    expect(text).not.toContain('De eindstand was')
     expect(text).toContain('Voorspellingen van bezoekers van de Fansite, 2001 tot 2007.')
     // No points, no average, no ranking and no link to predict: the match is long over.
     expect(text).not.toContain('gemiddeld voorspeld')
@@ -460,5 +467,62 @@ describe('PredictionCrowdCard', () => {
 
   it('has no link while the form is not open', () => {
     expect(card(3, false)).not.toContain('<a')
+  })
+
+  it('marks the score that was played in its own row with 0, before anders, without a line about it', () => {
+    const html = renderToStaticMarkup(
+      <PredictionCrowdCard
+        data={{
+          crowd: {
+            count: 22,
+            spread: {
+              ...spread,
+              actual: { outcome: 'loss', score: '1–3' },
+              scores: [...spread.scores, { count: 0, label: '1–3' }],
+            },
+          },
+          formOpen: false,
+          reveal: true,
+        }}
+        matchId={1}
+        played
+      />,
+    )
+    const text = plain(html)
+
+    expect(text).toContain('22 fans voorspelden deze wedstrijd. Winst')
+    expect(text).not.toContain('De eindstand was')
+    expect(text).toContain('2–1 14 1–0 6 1–3 (uitslag) 0 anders 4')
+    // Bold and marked; "(uitslag)" is there for a screen reader only.
+    expect(html).toMatch(
+      /hf-bar-list-highlight[^>]*><span[^>]*><strong>1–3<\/strong><span class="hf-visually-hidden"> \(uitslag\)<\/span>/,
+    )
+  })
+
+  it('has no row anders when the score that was played took all of it', () => {
+    const text = plain(
+      renderToStaticMarkup(
+        <PredictionCrowdCard
+          data={{
+            crowd: {
+              count: 22,
+              spread: {
+                ...spread,
+                actual: { outcome: 'loss', score: '1–3' },
+                other: 0,
+                scores: [...spread.scores, { count: 2, label: '1–3' }],
+              },
+            },
+            formOpen: false,
+            reveal: true,
+          }}
+          matchId={1}
+          played
+        />,
+      ),
+    )
+
+    expect(text).toContain('1–3 (uitslag) 2')
+    expect(text).not.toContain('anders')
   })
 })

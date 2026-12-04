@@ -38,9 +38,13 @@ export type MatchCrowd = {
     actual?: { outcome: 'draw' | 'loss' | 'win'; score: string }
     draws: number
     losses: number
-    /** The scores that were predicted less often, together. */
+    /** The scores that were predicted less often, together, without the played score. */
     other: number
-    /** The scores predicted `scoreMinimum` times or more, the most predicted first. */
+    /**
+     * The scores predicted `scoreMinimum` times or more, the most predicted first. Once the
+     * match is over, the score that was played is always one of them: when it was predicted
+     * less often, it comes last, with its count (also 0) taken out of `other` (issue 1946).
+     */
     scores: CrowdScore[]
     wins: number
   }
@@ -73,6 +77,41 @@ export async function countedPredictions(db: Database, matchId: number) {
 
 const sign = (home: number, away: number) => Math.sign(home - away)
 
+/** The columns of a match that say whether and how it was played. */
+const resultColumns = {
+  afterNinetyAgainst: matches.afterNinetyAgainst,
+  afterNinetyFor: matches.afterNinetyFor,
+  goalsAgainst: matches.goalsAgainst,
+  goalsFor: matches.goalsFor,
+  home: matches.home,
+  status: matches.status,
+}
+
+type ResultColumns = Pick<typeof matches.$inferSelect, keyof typeof resultColumns>
+
+/**
+ * The full-time score of a match, home first, once it is played: the score after 90 minutes
+ * plus added time, as in the game (see `resultOf` in prediction-results.ts), else the goals.
+ */
+function playedScore(match: ResultColumns) {
+  const goalsFor = match.afterNinetyFor ?? match.goalsFor
+  const goalsAgainst = match.afterNinetyAgainst ?? match.goalsAgainst
+
+  if (match.status !== 'played' || goalsFor === null || goalsAgainst === null) {
+    return undefined
+  }
+
+  return match.home ? { away: goalsAgainst, home: goalsFor } : { away: goalsFor, home: goalsAgainst }
+}
+
+const outcomes = ['loss', 'draw', 'win'] as const
+
+/** The outcome for sc Heerenveen and the score as it is written, of a played score. */
+const actualOf = (result: { away: number; home: number }, home: boolean) => ({
+  outcome: outcomes[(home ? sign(result.home, result.away) : sign(result.away, result.home)) + 1] ?? 'draw',
+  score: scoreText(result.home, result.away),
+})
+
 /**
  * The figures of one match. `reveal` is whether the kick-off has been: without it the reading
  * has the count alone. A match without a prediction has no figures (`undefined`).
@@ -80,17 +119,7 @@ const sign = (home: number, away: number) => Math.sign(home - away)
 export async function loadMatchCrowd(db: Database, matchId: number, reveal: boolean): Promise<MatchCrowd | undefined> {
   const [rows, [match]] = await Promise.all([
     countedPredictions(db, matchId),
-    db
-      .select({
-        afterNinetyAgainst: matches.afterNinetyAgainst,
-        afterNinetyFor: matches.afterNinetyFor,
-        goalsAgainst: matches.goalsAgainst,
-        goalsFor: matches.goalsFor,
-        home: matches.home,
-        status: matches.status,
-      })
-      .from(matches)
-      .where(eq(matches.id, matchId)),
+    db.select(resultColumns).from(matches).where(eq(matches.id, matchId)),
   ])
   const count = rows.length
 
@@ -114,36 +143,15 @@ export async function loadMatchCrowd(db: Database, matchId: number, reveal: bool
     tally.set(label, (tally.get(label) ?? 0) + 1)
   }
 
-  const listed = [...tally]
-    .filter(([, times]) => times >= scoreMinimum)
-    .map(([label, times]) => ({ count: times, label }))
-    .toSorted((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'nl'))
-  // The full-time score is the one after 90 minutes plus added time, and counts once the match
-  // is played (see `resultOf` in prediction-results.ts).
-  const goalsFor = match.afterNinetyFor ?? match.goalsFor
-  const goalsAgainst = match.afterNinetyAgainst ?? match.goalsAgainst
-  const result =
-    match.status === 'played' && goalsFor !== null && goalsAgainst !== null
-      ? home
-        ? { away: goalsAgainst, home: goalsFor }
-        : { away: goalsFor, home: goalsAgainst }
-      : undefined
-  const outcomes = ['loss', 'draw', 'win'] as const
-  const actual =
-    result === undefined
-      ? undefined
-      : {
-          outcome: outcomes[(home ? sign(result.home, result.away) : sign(result.away, result.home)) + 1] ?? 'draw',
-          score: scoreText(result.home, result.away),
-        }
+  const result = playedScore(match)
+  const actual = result === undefined ? undefined : actualOf(result, home)
   const figures: MatchCrowd = {
     count,
     spread: {
       ...(actual === undefined ? {} : { actual }),
       draws: rows.filter((row) => ours(row) === 0).length,
       losses: rows.filter((row) => ours(row) < 0).length,
-      other: [...tally].filter(([, times]) => times < scoreMinimum).reduce((sum, [, times]) => sum + times, 0),
-      scores: listed,
+      ...scoreRows(tally, actual?.score),
       wins: rows.filter((row) => ours(row) > 0).length,
     },
   }
@@ -165,9 +173,9 @@ export async function loadMatchCrowd(db: Database, matchId: number, reveal: bool
 /**
  * The figures of an old match (issue 1457): what visitors of the old fansite predicted, from
  * the counts that the import keeps. The match is long over, so the figures are the ones from
- * the kick-off, without the result and without what a prediction scored. A match without
- * counts has no figures (`undefined`); under `crowdMinimum` predictions there is the count
- * alone.
+ * the kick-off, with the score that was played marked (issue 1946), but without what a
+ * prediction scored. A match without counts has no figures (`undefined`); under `crowdMinimum`
+ * predictions there is the count alone.
  */
 export async function loadOldMatchCrowd(db: Database, matchId: number): Promise<MatchCrowd | undefined> {
   const [rows, [match]] = await Promise.all([
@@ -185,7 +193,7 @@ export async function loadOldMatchCrowd(db: Database, matchId: number): Promise<
           eq(matchPredictionCounts.kind, 'full_time'),
         ),
       ),
-    db.select({ home: matches.home }).from(matches).where(eq(matches.id, matchId)),
+    db.select(resultColumns).from(matches).where(eq(matches.id, matchId)),
   ])
   const count = rows.reduce((sum, row) => sum + row.count, 0)
 
@@ -201,21 +209,43 @@ export async function loadOldMatchCrowd(db: Database, matchId: number): Promise<
     match.home ? sign(row.home, row.away) : sign(row.away, row.home)
   const total = (keep: (row: { away: number; home: number }) => boolean) =>
     rows.filter(keep).reduce((sum, row) => sum + row.count, 0)
-  const listed = rows
-    .filter((row) => row.count >= scoreMinimum)
-    .map((row) => ({ count: row.count, label: scoreText(row.home, row.away) }))
-    .toSorted((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'nl'))
+  const tally = new Map(rows.map((row) => [scoreText(row.home, row.away), row.count]))
+  const result = playedScore(match)
+  const actual = result === undefined ? undefined : actualOf(result, match.home)
 
   return {
     count,
     spread: {
+      ...(actual === undefined ? {} : { actual }),
       draws: total((row) => ours(row) === 0),
       losses: total((row) => ours(row) < 0),
-      other: rows.filter((row) => row.count < scoreMinimum).reduce((sum, row) => sum + row.count, 0),
-      scores: listed,
+      ...scoreRows(tally, actual?.score),
       wins: total((row) => ours(row) > 0),
     },
   }
+}
+
+/**
+ * The rows of the most predicted scores and the rest under "anders", from how often each score
+ * was predicted. The score that was played always has a row (issue 1946): when it was predicted
+ * less than `scoreMinimum` times, its row comes last, and its count goes out of `other`, so the
+ * rows still add up to the count.
+ */
+function scoreRows(tally: ReadonlyMap<string, number>, actual: string | undefined) {
+  const scores = [...tally]
+    .filter(([, times]) => times >= scoreMinimum)
+    .map(([label, times]) => ({ count: times, label }))
+    .toSorted((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'nl'))
+  let other = [...tally].filter(([, times]) => times < scoreMinimum).reduce((sum, [, times]) => sum + times, 0)
+
+  if (actual !== undefined && !scores.some((score) => score.label === actual)) {
+    const times = tally.get(actual) ?? 0
+
+    scores.push({ count: times, label: actual })
+    other -= times
+  }
+
+  return { other, scores }
 }
 
 /** How the card shows a share of the supporters: `26 procent`. */
