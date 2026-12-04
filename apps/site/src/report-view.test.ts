@@ -132,7 +132,7 @@ describe('matchPageDataOf', () => {
     })
   })
 
-  it('gives the goals with the team that gets them, and leaves out a goal without a player', () => {
+  it('gives the goals with the team that gets them, and a goal without a player with the name of its scorer', () => {
     expect(data.goals.map((goal) => [goal.minute, goal.ours, goal.ownGoal, goal.assistId])).toEqual([
       [12, true, false, 10],
       [40, false, false, null],
@@ -141,9 +141,23 @@ describe('matchPageDataOf', () => {
 
     const reported = reportedMatch()
 
-    reported.stored.goals[0]!.appearanceId = null
+    reported.stored.goals[1]!.appearanceId = null
 
-    expect(matchPageDataOf(reported, [], true).goals).toHaveLength(2)
+    expect(matchPageDataOf(reported, [], true).goals[1]).toMatchObject({
+      minute: 40,
+      playerId: null,
+      scorerName: { givenName: 'Dummydijk', surname: '' },
+    })
+  })
+
+  it('leaves out a goal without a player and without a name, and a goal whose player is not in the report', () => {
+    const reported = reportedMatch()
+
+    reported.stored.goals[0]!.appearanceId = 999
+    reported.stored.goals[1]!.appearanceId = null
+    reported.stored.goals[1]!.name = ''
+
+    expect(matchPageDataOf(reported, [], true).goals.map((goal) => goal.minute)).toEqual([78])
   })
 
   it('takes the kicks of the shoot-out with their player, and the rest of the events by player', () => {
