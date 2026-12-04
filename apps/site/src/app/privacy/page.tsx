@@ -134,8 +134,8 @@ export default function PrivacyPage() {
         </Heading>
         <Text>
           Kies je met de knop bovenaan een licht of donker thema, dan bewaart je browser die keuze, alleen op dit
-          apparaat. Wij zien dat niet. Wis de gegevens van de site in je browser om hem weg te halen. Je browser bewaart
-          ook één pagina van de site, zonder gegevens over jou, voor als je geen verbinding hebt.
+          apparaat. Wij zien dat niet. Je browser bewaart ook één pagina van de site, zonder gegevens over jou, voor als
+          je geen verbinding hebt. Wis de gegevens van de site in je browser om ze weg te halen.
         </Text>
         <Text>
           {accounts ? 'Een' : 'Alleen een'} redacteur die inlogt in het beheer krijgt een cookie. Het bevat een nummer

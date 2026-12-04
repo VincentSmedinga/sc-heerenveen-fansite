@@ -2029,7 +2029,10 @@ Haal hem daarom zo weg:
 1. Haal `<ServiceWorker />` uit `src/app/layout.tsx` en verwijder `src/ServiceWorker.tsx` met zijn test.
 2. Kopieer `src/sw-off.js` over `public/sw.js`.
    Die versie gooit de caches van de site weg en meldt zichzelf af (`self.registration.unregister()`).
-3. Laat `public/sw.js` minstens een jaar zo op de site staan, zodat ook een bezoeker die laat terugkomt de worker kwijtraakt.
+3. Die versie heeft geen regel `const version`, dus haal in `scripts/make-error-pages.js` de stap weg die de versie in `sw.js` zet.
+   Laat het script `offline.html` niet meer maken, en verwijder `src/sw-version.ts`.
+4. Haal in `src/sw.test.ts` de tests van de versie en van `public/sw.js` weg.
+   Laat de tests van `sw-off.js` staan, maar laat ze `public/sw.js` lezen, zodat ze toetsen wat bezoekers krijgen.
+5. Laat `public/sw.js` minstens een jaar zo op de site staan, zodat ook een bezoeker die laat terugkomt de worker kwijtraakt.
    Laat ook de regel voor `sw.js` in `src/cache-headers.ts` staan.
-
-`src/sw.test.ts` toetst ook wat `sw-off.js` doet.
+   `offline.html` en zijn regel mogen weg.
