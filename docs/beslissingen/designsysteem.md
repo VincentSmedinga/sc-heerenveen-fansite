@@ -4548,6 +4548,7 @@
 - **Waarom:** ze tonen een uitslag of een aandeel, geen aantal, dus groen, grijs en rood blijven wat ze zeggen.
 - **Later:** zie _`OutcomeBar` wordt `SplitBar`, een balk in delen die zijn getallen kan tonen_ (4 december 2026): `OutcomeBar` heet nu `SplitBar`, en een balk met getallen neemt de volle kleur van elke toon.
   Zonder getallen blijven de sterkten van dit besluit.
+- **Alternatieven:** alleen de hoek delen; ze helemaal laten zoals ze zijn.
 
 ## `CardColumns` heeft de optie `columns`, met drie kolommen vanaf 52 rem
 

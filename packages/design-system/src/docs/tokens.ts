@@ -373,6 +373,14 @@ const pair = (
   ...(under && { under: `--hf-colour-background-${under}` }),
 })
 
+/** The number in a part of a bar with numbers (`SplitBar`): the part is its background. */
+const onPart = (part: string, label: string): Pair => ({
+  background: `--hf-colour-${part}`,
+  foreground: '--hf-colour-text-on-part',
+  label: `Getal in een deel van een balk (${label})`,
+  requirement: 'AA',
+})
+
 export const pairGroups: { description: string; label: string; pairs: Pair[]; text: boolean }[] = [
   {
     description: 'Lopende tekst moet AAA halen.',
@@ -500,6 +508,13 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       pair('text-on-button', 'button-danger-hover', 'Tekst op een gevaarlijke knop onder de muis', 'AA'),
       pair('text-on-button-soft', 'button-soft', 'Tekst op een zachte knop', 'AA'),
       pair('text-on-button-soft', 'button-soft-hover', 'Tekst op een zachte knop onder de muis', 'AA'),
+      onPart('outcome-win', 'gewonnen'),
+      onPart('outcome-draw', 'gelijk'),
+      onPart('outcome-loss', 'verloren'),
+      onPart('appearance-whole', 'De hele wedstrijd'),
+      onPart('appearance-substituted', 'Gewisseld'),
+      onPart('appearance-came-on', 'Ingevallen'),
+      onPart('appearance-sent-off', 'Weggestuurd'),
       pair('text-default', 'thumb', 'Gekozen keuze van de schakelaar, op de knop', 'AA'),
       pair('text-secondary', 'track', 'Andere keuzes van de schakelaar, op de baan op de pagina', 'AA', 'page'),
       pair('text-secondary', 'track', 'Andere keuzes van de schakelaar, op de baan op een vlak', 'AA', 'surface'),

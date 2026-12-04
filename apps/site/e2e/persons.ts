@@ -14,7 +14,7 @@ import {
   playerSeasonStats,
 } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
-import { and, asc, eq, inArray, isNull, notInArray } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, notInArray } from 'drizzle-orm'
 import path from 'node:path'
 
 /**
@@ -260,12 +260,14 @@ async function addAgainst(db: ReturnType<typeof connect>['db']) {
 const lineupReportSource = 'Verzonnen opstellingen van de aanvaller'
 
 /**
- * Reports with the forward in our line-up, in six played matches of the season before the
+ * Reports with the forward in our line-up, in five played matches of the season before the
  * current one that have no report, so his page has the card Hoe hij speelde
- * (#1880) with every part: three whole matches, one substituted, one came on and one sent off.
+ * (#1880) with every part: two whole matches, one substituted, one came on and one sent off.
+ * The last played match of that season stays without a report: the checks of the match report
+ * fill it in (`playedMatchId` in matches.ts).
  * A report holds only him and the player he changed places with, which is not a line-up of
  * eleven, so the pages of those matches show no pitch. Nothing is added when there are fewer
- * than six such matches, as in a development database without the made-up season.
+ * than five such matches, as in a development database without the made-up season.
  */
 async function addLineups(db: ReturnType<typeof connect>['db']) {
   const now = new Date()
@@ -284,6 +286,12 @@ async function addLineups(db: ReturnType<typeof connect>['db']) {
     .select({ id: matchGoals.matchId })
     .from(matchGoals)
     .where(and(eq(matchGoals.sourceName, forwardGoalName), eq(matchGoals.ours, false)))
+  const [last] = await db
+    .select({ id: matches.id })
+    .from(matches)
+    .where(and(eq(matches.season, season), eq(matches.status, 'played')))
+    .orderBy(desc(matches.id))
+    .limit(1)
   const free = await db
     .select({ id: matches.id })
     .from(matches)
@@ -294,16 +302,17 @@ async function addLineups(db: ReturnType<typeof connect>['db']) {
         eq(matches.status, 'played'),
         isNull(matchReports.matchId),
         notInArray(matches.id, against),
+        notInArray(matches.id, [last?.id ?? 0]),
       ),
     )
     .orderBy(asc(matches.id))
-    .limit(6)
+    .limit(5)
 
-  if (person === undefined || player === undefined || free.length < 6) {
+  if (person === undefined || player === undefined || free.length < 5) {
     return
   }
 
-  const ways = ['whole', 'whole', 'whole', 'substituted', 'came-on', 'sent-off'] as const
+  const ways = ['whole', 'whole', 'substituted', 'came-on', 'sent-off'] as const
 
   for (const [index, { id: matchId }] of free.entries()) {
     const way = ways[index]
