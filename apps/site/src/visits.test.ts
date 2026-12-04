@@ -666,3 +666,34 @@ describe('countVisit', () => {
     expect(record).toHaveBeenCalledTimes(21)
   })
 })
+
+describe('the service worker (#1928)', () => {
+  it('does not count the worker keeping /offline.html, nor the worker itself', () => {
+    const record = vi.fn()
+    const recordSkipped = vi.fn()
+    const waitUntil = vi.fn()
+
+    // What the worker asks for when it installs, and the same with the Accept of a page.
+    for (const path of ['/offline.html', '/sw.js']) {
+      for (const accept of ['*/*', 'text/html,application/xhtml+xml']) {
+        expect(requestOf(request(path, { accept })), `${path} with ${accept}`).toBeUndefined()
+        countVisit(request(path, { accept }), waitUntil, record, recordSkipped)
+      }
+    }
+
+    expect(record).not.toHaveBeenCalled()
+    expect(recordSkipped).not.toHaveBeenCalled()
+    expect(waitUntil).not.toHaveBeenCalled()
+  })
+
+  it('counts a page that opens through the worker once: its navigation preload is the request', async () => {
+    const record = vi.fn().mockResolvedValue(undefined)
+    const waitUntil = vi.fn()
+
+    countVisit(request('/privacy', { 'service-worker-navigation-preload': 'true' }), waitUntil, record)
+    await waitUntil.mock.calls[0]?.[0]
+
+    expect(record).toHaveBeenCalledOnce()
+    expect(record).toHaveBeenCalledWith(expect.objectContaining({ path: '/privacy' }))
+  })
+})

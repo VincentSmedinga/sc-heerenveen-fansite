@@ -21,19 +21,19 @@ De site luistert op <http://localhost:3000>, in een gewone checkout.
 In een worktree gebruikt hij de poort en de database van die worktree (zie _Poorten per worktree_).
 Next.js leest alleen een `.env` in deze map, dus `next.config.ts` laadt de `.env` uit de root zelf.
 
-| Opdracht                                   | Wat het doet                                                                                                        |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| `pnpm --filter site dev`                   | De site met live herladen                                                                                           |
-| `pnpm --filter site build`                 | De build, als standalone map in `.next/standalone`                                                                  |
-| `pnpm --filter site assemble <nieuwe map>` | Zet de standalone build en de statische bestanden in één map, zonder symbolische links                              |
-| `pnpm --filter site smoke <map>`           | Start die map en controleert wat een bezoeker en een zoekmachine krijgen                                            |
-| `pnpm --filter site share-image`           | Maakt `public/share-image.png` opnieuw, de afbeelding bij het delen van links                                       |
-| `pnpm --filter site icons`                 | Maakt de iconen van de site, Storybook en het Forum opnieuw uit de vector van het designsysteem                     |
-| `pnpm --filter site error-pages`           | Maakt `public/storing.html` opnieuw, de storingspagina als de app niet antwoordt (zie `docs/acceptatieomgeving.md`) |
-| `pnpm --filter site measure-name-widths`   | Meet de breedte van elke letter van het lettertype, voor de namen in Seizoen voor seizoen                           |
-| `pnpm test:a11y`                           | Toetst de pagina's van de gebouwde site met axe (zie _Toegankelijkheid controleren_)                                |
-| `pnpm screenshots <adres> <pad>...`        | Maakt plaatjes van een draaiende build (zie _Screenshots maken_)                                                    |
-| `pnpm --filter site test-data`             | Zet de verzonnen gegevens van de controle in de database, voor die plaatjes                                         |
+| Opdracht                                   | Wat het doet                                                                                                           |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `pnpm --filter site dev`                   | De site met live herladen                                                                                              |
+| `pnpm --filter site build`                 | De build, als standalone map in `.next/standalone`                                                                     |
+| `pnpm --filter site assemble <nieuwe map>` | Zet de standalone build en de statische bestanden in één map, zonder symbolische links                                 |
+| `pnpm --filter site smoke <map>`           | Start die map en controleert wat een bezoeker en een zoekmachine krijgen                                               |
+| `pnpm --filter site share-image`           | Maakt `public/share-image.png` opnieuw, de afbeelding bij het delen van links                                          |
+| `pnpm --filter site icons`                 | Maakt de iconen van de site, Storybook en het Forum opnieuw uit de vector van het designsysteem                        |
+| `pnpm --filter site error-pages`           | Maakt `public/storing.html` en `public/offline.html` opnieuw, en de versie in `public/sw.js` (zie _De service worker_) |
+| `pnpm --filter site measure-name-widths`   | Meet de breedte van elke letter van het lettertype, voor de namen in Seizoen voor seizoen                              |
+| `pnpm test:a11y`                           | Toetst de pagina's van de gebouwde site met axe (zie _Toegankelijkheid controleren_)                                   |
+| `pnpm screenshots <adres> <pad>...`        | Maakt plaatjes van een draaiende build (zie _Screenshots maken_)                                                       |
+| `pnpm --filter site test-data`             | Zet de verzonnen gegevens van de controle in de database, voor die plaatjes                                            |
 
 De rooktest heeft een MariaDB nodig, zoals de tests van `@fansite/db`: `docker compose up -d --wait`.
 Hij leest `DATABASE_URL` uit de `.env` in de root, als die er is.
@@ -1971,7 +1971,7 @@ De proxy geeft Mijn account en zijn pagina's de header `X-Robots-Tag: noindex, n
 ## Icoon en manifest
 
 De site is installeerbaar: een bezoeker kan hem als app op een computer zetten of op het beginscherm van een telefoon.
-Er is geen service worker, dus de site werkt niet offline (zie `docs/beslissingen/redactie.md`).
+Een kleine service worker bewaart één pagina voor als je geen verbinding hebt, maar de site werkt niet offline (zie _De service worker_).
 Het manifest is `src/app/manifest.ts`, dat Next.js op `/manifest.webmanifest` zet.
 De iconen en de `theme-color` staan in `src/app/layout.tsx`.
 
@@ -1998,3 +1998,37 @@ Die strook staat altijd op de pagina, ook als de kop is weggescrolt, zodat de st
 De kleur verandert alleen als de modus wisselt: met de knop Licht of Donker of als het systeem van thema wisselt (`refreshTopEdge` in `src/theme.ts`, dat de strook twee beeldjes van de pagina haalt, omdat Safari de nieuwe kleur anders niet leest).
 Een vast element of een balk die vastplakt bovenaan mag niet over de strook liggen, want dan neemt Safari de kleur daarvan: de balk "Op deze pagina:" plakt onder de strook vast.
 `e2e/safe-area.spec.ts` toetst de kleur van de strook in licht en donker, ook na het scrollen; de kleur van de statusbalk zelf is alleen op een telefoon of in de iOS-simulator te zien.
+
+## De service worker
+
+`public/sw.js` is de service worker van de site (#1928).
+Hij bewaart bij een eerste bezoek één pagina, `public/offline.html`, en toont die alleen als het openen van een pagina geen antwoord krijgt.
+Elk antwoord van de server geeft hij ongewijzigd door, ook een fout, en elk ander verzoek laat hij aan de browser.
+Zo ziet een bezoeker zonder verbinding een pagina van ons in plaats van de foutmelding van de browser.
+`src/ServiceWorker.tsx` in de layout registreert hem, alleen in een build en niet bij `pnpm dev`.
+In de tests in de browser staat hij uit (`serviceWorkers: 'block'` in `playwright.config.ts`), behalve in `e2e/offline.spec.ts`.
+
+`offline.html` heeft twee teksten.
+Meldt de browser dat er geen netwerk is, dan staat er "Je bent offline", en de pagina laadt zichzelf opnieuw zodra er weer een netwerk is.
+Anders staat er "De site is nu niet bereikbaar", want dan ligt het aan de verbinding of aan de host.
+Zonder JavaScript staat die tweede tekst er.
+
+### Bijwerken
+
+`pnpm --filter site error-pages` maakt `offline.html` en zet in `sw.js` de versie, een hash van de pagina.
+Verandert de pagina, dan verandert de versie, en de browser van een bezoeker haalt bij zijn volgende bezoek de nieuwe worker en de nieuwe pagina.
+`src/sw.test.ts` faalt als de versie niet bij de pagina past.
+`sw.js` krijgt `Cache-Control: no-cache`, zodat de browser elke keer vraagt of hij veranderd is.
+
+### Uitzetten
+
+Een worker blijft in de browser van een bezoeker staan, ook als hij van de site verdwijnt.
+Haal hem daarom zo weg:
+
+1. Haal `<ServiceWorker />` uit `src/app/layout.tsx` en verwijder `src/ServiceWorker.tsx` met zijn test.
+2. Kopieer `src/sw-off.js` over `public/sw.js`.
+   Die versie gooit de caches van de site weg en meldt zichzelf af (`self.registration.unregister()`).
+3. Laat `public/sw.js` minstens een jaar zo op de site staan, zodat ook een bezoeker die laat terugkomt de worker kwijtraakt.
+   Laat ook de regel voor `sw.js` in `src/cache-headers.ts` staan.
+
+`src/sw.test.ts` toetst ook wat `sw-off.js` doet.

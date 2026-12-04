@@ -10,5 +10,6 @@ packages/db/drizzle/
 
 # Facts of the old fansite database, written by `pnpm export:old-site` in its own format.
 apps/importer/data/
-# Written by `pnpm --filter site error-pages`; a test checks that it is what the script makes.
+# Written by `pnpm --filter site error-pages`; a test checks that they are what the script makes.
+apps/site/public/offline.html
 apps/site/public/storing.html

@@ -81,7 +81,9 @@ export default defineConfig({
   // Not the default HTML report, which opens a server after a failure.
   reporter: 'list',
   testDir: 'e2e',
-  use: { baseURL: origin },
+  // The service worker of the site (public/sw.js) stays out of the checks, so a check sees each
+  // request itself. e2e/offline.spec.ts lets it in, to check what it does.
+  use: { baseURL: origin, serviceWorkers: 'block' },
   // Two browsers at a time while sessions share the computer. The default is half the cores,
   // five on the owner's computer. CI keeps it (see docs/beslissingen/werkwijze.md).
   ...(process.env['CI'] === undefined ? { workers: 2 } : {}),

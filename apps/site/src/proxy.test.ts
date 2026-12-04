@@ -185,6 +185,20 @@ describe('proxy', () => {
     error.mockRestore()
   })
 
+  it('gives the service worker and the page it keeps the same headers as every page (#1928)', () => {
+    vi.stubEnv('SITE_ENV', 'production')
+
+    for (const path of ['/sw.js', '/offline.html']) {
+      const { headers } = proxy(path)
+
+      // Without worker-src, script-src 'self' is the rule for the worker, and it allows /sw.js.
+      expect(headers.get('Content-Security-Policy'), path).toBe(contentSecurityPolicy)
+      expect(contentSecurityPolicy, path).not.toContain('worker-src')
+      expect(headers.get('X-Frame-Options'), path).toBe('DENY')
+      expect(headers.get('Cross-Origin-Opener-Policy'), path).toBe('same-origin')
+    }
+  })
+
   it('runs for every path', () => {
     expect(config.matcher).toBe('/:path*')
   })

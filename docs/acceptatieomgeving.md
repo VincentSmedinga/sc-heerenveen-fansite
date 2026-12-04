@@ -580,7 +580,8 @@ Bij elke deploy kopieert de workflow alleen dat ene bestand naar de documentroot
 Hij verwijdert daar niets en raakt de `.htaccess` nooit aan.
 Hij kopieert vóór de herstart, zodat de pagina er al staat als de nieuwe app niet opstart.
 Ontbreekt het geheim `DOCUMENT_ROOT`, dan slaat hij de stap over met de melding _Error page skipped_, en de run gaat door.
-Eindigt het pad niet op `/domains/acc.sc.heerenveen.org/public_html`, dan stopt de run.
+Eindigt het pad niet op `/domains/acc.sc.heerenveen.org/public_html`, dan stopt de run al bij _Check the secrets_, vóór de eerste kopie naar de host.
+Zo stopt een fout pad de deploy nooit halverwege.
 
 ### Eenmalig instellen
 

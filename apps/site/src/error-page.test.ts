@@ -1,7 +1,15 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { errorPageOf, roleColourOf } from './error-page'
+import {
+  errorPageOf,
+  offlinePageOf,
+  offlineText,
+  offlineTitle,
+  roleColourOf,
+  unreachableText,
+  unreachableTitle,
+} from './error-page'
 
 // The page that scripts/make-error-pages.js writes into public, and what it is made of.
 const root = new URL('../../../', import.meta.url)
@@ -13,6 +21,7 @@ const sources = {
   themeScript: read('apps/site/public/theme.js'),
 }
 const committed = read('apps/site/public/storing.html')
+const offline = read('apps/site/public/offline.html')
 
 describe('roleColourOf', () => {
   it('resolves a role made of light-dark() to the two scale colours', () => {
@@ -96,5 +105,65 @@ describe('storing.html in public', () => {
     expect(committed).toContain("localStorage.getItem('fansite-theme')")
     expect(committed).toContain(":root[data-theme='dark']")
     expect(committed).toContain(":root:not([data-theme='light'])")
+  })
+})
+
+describe('offline.html in public', () => {
+  const main = offline.slice(offline.indexOf('<main>'), offline.indexOf('</main>'))
+
+  it('is what scripts/make-error-pages.js makes now: run `pnpm --filter site error-pages` and commit it', () => {
+    expect(offline).toBe(offlinePageOf(sources))
+  })
+
+  it('has the same form as storing.html: the head with its colours and script, and the header', () => {
+    const shell = (page: string) => page.slice(0, page.indexOf('<main>')).replace(/<title>.*<\/title>/, '')
+
+    expect(shell(offline)).toBe(shell(committed))
+  })
+
+  it('loads no other file: no link, no src, no url() and no @import, so the worker needs to keep nothing else', () => {
+    expect(offline).not.toMatch(/<link\b|\ssrc=|url\(\s*['"]?(?!#)|@import|@font-face/i)
+  })
+
+  it('links only to its own address, so "Probeer het opnieuw" opens the address the visitor opened', () => {
+    expect([...offline.matchAll(/href="([^"]*)"/g)].map((match) => match[1])).toEqual([
+      ...[...offline.matchAll(/<use href="(#[^"]+)"/g)].map((match) => match[1]),
+      '',
+    ])
+    expect(offline).toContain('<p><a href="">Probeer het opnieuw</a></p>')
+  })
+
+  it('is in Dutch, keeps out of search engines and has the title of the text without JavaScript', () => {
+    expect(offline).toContain('<html lang="nl">')
+    expect(offline).toContain('<meta name="robots" content="noindex">')
+    expect(offline).toContain(`<title>${unreachableTitle} – sc Heerenveen Fansite</title>`)
+  })
+
+  it('has one h1 and, in the HTML, the text for a network without an answer', () => {
+    expect(offline.match(/<h1>/g)).toHaveLength(1)
+    expect(unreachableTitle).toBe('De site is nu niet bereikbaar')
+    expect(unreachableText).toBe(
+      'Misschien ligt het aan je verbinding, bijvoorbeeld wifi zonder internet. Of de site is even helemaal weg. Probeer het over een paar minuten opnieuw.',
+    )
+    expect(main).toContain(`<h1>${unreachableTitle}</h1>\n        <p>${unreachableText}</p>`)
+  })
+
+  it('swaps in the offline text right after it, when the browser says it has no network, and reloads when it has one', () => {
+    const script = main.slice(main.indexOf('</div>'))
+
+    expect(offlineTitle).toBe('Je bent offline')
+    expect(offlineText).toBe(
+      'Je apparaat heeft nu geen verbinding met internet. Zodra die er weer is, laadt de pagina vanzelf.',
+    )
+    expect(script).toMatch(/^<\/div>\s*<script>\s*if \(!navigator\.onLine\) \{/)
+    expect(script).toContain(`document.title = '${offlineTitle} – sc Heerenveen Fansite'`)
+    expect(script).toContain(`document.querySelector('h1').textContent = '${offlineTitle}'`)
+    expect(script).toContain(`document.querySelector('main p').textContent = '${offlineText}'`)
+    expect(script).toContain("addEventListener('online', () => location.reload())")
+  })
+
+  it('follows the choice of the theme switch, as storing.html does', () => {
+    expect(offline).toContain("localStorage.getItem('fansite-theme')")
+    expect(offline).toContain(":root[data-theme='dark']")
   })
 })
