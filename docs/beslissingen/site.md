@@ -7591,6 +7591,7 @@
 - **Waarom:** de pagina van een wedstrijd blijft voor elke bezoeker gelijk en vraagt de database weinig; een minuut houdt de cijfers na de uitslag vers.
 - **Alternatieven:** de cijfers bij elk bezoek berekenen (zwaar bij een drukke wedstrijd); vijf minuten cachen (de verdeling staat dan te lang achter de aftrap aan).
 - **Later:** sinds _De ranglijst van de Prognose is er per seizoen en per wedstrijd_ (21 november 2026) staan de plekken in de kaart "Je punten" en staat de kaart "Stand" in de smalle kolom.
+- **Later:** zie _De gespeelde eindstand staat altijd als gemarkeerde rij in de lijst van de Prognose_ (4 december 2026): na de wedstrijd valt de gespeelde eindstand niet meer onder "anders", maar staat hij in een eigen rij, ook bij minder dan drie voorspellingen.
 
 ## De ranglijst van de Prognose is er per seizoen en per wedstrijd
 
@@ -7717,6 +7718,8 @@
   Een oude wedstrijd heeft geen formulier en geen stand meer, dus de kaart toont alleen wat supporters toen voorspelden.
 - **Alternatieven:** de oude aantallen altijd tonen; ze op de nieuwe kaart zetten met de punten (de oude punten komen niet terug).
 - **Later:** zie _De kaarten van de fans staan op elk scherm direct onder de uitslag_ (30 november 2026): de kaart staat in de rij onder de uitslag, voor de opstelling.
+- **Later:** zie _De gespeelde eindstand staat altijd als gemarkeerde rij in de lijst van de Prognose_ (4 december 2026): de kaart markeert nu de gespeelde eindstand, met de winst, het gelijkspel of het verlies in de regel erboven.
+  Een gespeelde eindstand met minder dan drie voorspellingen staat niet meer onder "anders", maar in een eigen rij.
 
 ## De kaart Uitblinker staat bij de oude wedstrijden, achter de schakelaar van de Uitblinker
 
@@ -10230,6 +10233,23 @@
 - **Alternatieven:** alleen Beker hernoemen; alleen strafschoppen afkorten en verlenging weglaten.
 - **Keuzes bij het bouwen** (4 december 2026): de regel met de afkortingen staat onder de tabel, ook als de laatste wedstrijd op een smalle kaart achter "Toon meer" staat.
   Zo staat hij op dezelfde plek als de zin over de seizoenen zonder bekerwedstrijden.
+
+## De gespeelde eindstand staat altijd als gemarkeerde rij in de lijst van de Prognose
+
+- **Datum:** 4 december 2026
+- **Besluit:** na de wedstrijd staat de gespeelde eindstand altijd als gemarkeerde rij in "Meest voorspelde eindstanden" (#1946).
+  Dat geldt voor de kaart van nu, de gesloten kaart op `/fans/prognose` en de kaart van het archief van de Fansite.
+  Voorspelden minder dan drie supporters hem, dan staat hij als eigen rij direct voor "anders", met zijn aantal (ook 0).
+  Dat aantal gaat van "anders" af, zodat alle rijen samen het aantal voorspellingen blijven.
+  De zin "De eindstand was …" boven de lijst vervalt.
+  De gespeelde eindstand is die na 90 minuten plus blessuretijd, zoals in het spel.
+  Alleen de eindstanden krijgen dit, want de kaart heeft geen lijst van ruststanden.
+- **Waarom:** na de wedstrijd wil een supporter weten hoeveel fans het goed hadden.
+  Bij meer dan de helft van de wedstrijden uit het archief stond het antwoord niet in de lijst.
+  Van de 250 gespeelde wedstrijden met vijf voorspellingen of meer zat de gespeelde score bij 76 in "anders".
+  Bij 61 voorspelde niemand hem.
+  Een rij met 0 is ook een antwoord.
+- **Alternatieven:** de zin "De eindstand was …" houden (dan blijft "anders" een raadsel); de rij op de plek zetten waar hij op aantal hoort (de lijst staat al op aantal en de extra rij heeft het kleinste aantal, dus dat is dezelfde plek); ook een lijst van ruststanden met markering (een grotere kaart, en niet gevraagd).
 
 ## De pagina van een speler toont hoe hij zijn wedstrijden speelde
 

@@ -86,3 +86,18 @@ export const AfterTheMatch = meta.story({
   },
   name: 'Na de wedstrijd',
 })
+
+export const ActualOutsideTheList = meta.story({
+  args: {
+    outcomes: { actual: 'loss', draws: 13, losses: 8, wins: 33 },
+    scores: [
+      { count: 14, label: '2–1' },
+      { count: 11, label: '1–0' },
+      { count: 8, label: '1–1' },
+      { count: 6, label: '3–1' },
+      { actual: true, count: 0, label: '1–3' },
+      { count: 15, label: 'anders' },
+    ],
+  },
+  name: 'Uitslag buiten de lijst',
+})

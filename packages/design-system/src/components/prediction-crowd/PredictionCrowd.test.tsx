@@ -45,6 +45,8 @@ describe('PredictionCrowd', () => {
     expect(rows.map((row) => row.textContent)).toEqual(['2–1 (uitslag)14', '1–09', 'anders5'])
     expect(rows.map((row) => row.classList.contains('hf-bar-list-highlight'))).toEqual([true, false, false])
     expect(rows[0]?.querySelector('strong')?.textContent).toBe('2–1')
+    // The word is for a screen reader only, so the row keeps one line (issue 1946).
+    expect(rows[0]?.querySelector('.hf-visually-hidden')?.textContent).toBe(' (uitslag)')
   })
 
   it('marks no row when the score that was played is not in the list', () => {

@@ -29,7 +29,7 @@ export type PredictionCrowdProps = {
 
 /** One row of the most predicted final scores. */
 export type PredictionCrowdScore = {
-  /** Whether this is the score that was played. Its row is marked, and it says so in words. */
+  /** Whether this is the score that was played. Its row is marked, also for a screen reader. */
   actual?: boolean | undefined
   /** How many supporters predicted it. */
   count: number
@@ -43,9 +43,10 @@ const outcomeWords = { draw: 'Gelijk', loss: 'Verlies', win: 'Winst' } as const
  * What a group of supporters predicted for one match, without a name: a line with how many
  * predicted, and from the kick-off the outcome bar with its words and the list of the most
  * predicted scores. After the match the key figures stand on top. The row of the score that
- * was played is marked. The colours are never the only sign: the outcome and the score that
- * were played carry the word "uitslag". It has no card or heading of its own, so the page
- * puts it in the card of the game.
+ * was played is marked, with the score in bold. The colours are never the only sign: the
+ * outcome that was played carries the word "uitslag", and so does the row of the score, for a
+ * screen reader only, so the row keeps one line (issue 1946). It has no card or heading of its
+ * own, so the page puts it in the card of the game.
  */
 export const PredictionCrowd = ({ children, figures, headingLevel = 3, outcomes, scores }: PredictionCrowdProps) => {
   const legend =
@@ -87,7 +88,8 @@ export const PredictionCrowd = ({ children, figures, headingLevel = 3, outcomes,
               label:
                 actual === true ? (
                   <>
-                    <strong>{label}</strong> (uitslag)
+                    <strong>{label}</strong>
+                    <span className="hf-visually-hidden"> (uitslag)</span>
                   </>
                 ) : (
                   label
