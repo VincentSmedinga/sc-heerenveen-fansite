@@ -5173,3 +5173,22 @@
   Een wissel zonder speler die eruit gaat (vraagt een migratie en een aanpassing van de wedstrijdpagina, het beheer, het live-verslag en de cijfers, voor twee wedstrijden).
   De invaller laten staan als reserve die niet inviel (hij verliest een wedstrijd die hij speelde).
   De redactie zet het in het beheer goed (blijft alleen op acceptatie, en een import op een nieuwe database maakt het weer fout).
+
+## Vijf spelers krijgen de linie waarin ze de meeste wedstrijden begonnen, met de hand in `personLines`
+
+- **Datum:** 4 december 2026
+- **Besluit:** de linie van een speler volgt de linie waarin hij de meeste wedstrijden begon, met de hand vastgelegd in `personLines` in `apps/importer/src/person-lines.ts` (#1941).
+  Meerderheid betekent meer dan de helft van de basisplaatsen in wedstrijden met een formatie, over zijn hele tijd bij de club, met minstens vijf basisplaatsen.
+  Invallen telt niet mee.
+  Dat gaf vijf spelers een andere linie dan die van Wikidata: Joop Gall en Harry Decheiver worden middenvelder, Stanley MacDonald en Erik ten Voorde verdediger, en René van der Gijp aanvaller.
+  Een linie die de redactie met de hand vastlegt, blijft staan: de bron `manual`, uit het beheer of uit `personLines`, vervangt geen enkele import.
+- **Waarom:** de opstellingen van de wedstrijden met een formatie lieten het zien.
+  Alleen de opstellingen van 1990/91 en 1991/92 en die van de redactie zeggen per wedstrijd iets nieuws over de linie.
+  In de seizoenen uit het archief van de Fansite komt de linie per wedstrijd uit de ene linie van de speler zelf.
+  De bewaarde linie is één linie voor een hele loopbaan, dus de telling gaat ook over de hele loopbaan.
+  Onder vijf basisplaatsen zegt een linie te weinig, en een wissel zegt niets over de linie.
+  Een vaste lijst is klein, gaat met de deploy mee naar elke omgeving en wordt door geen import overschreven.
+- **Alternatieven:** een regel in de importer die de meerderheid uit alle opstellingen berekent en boven Wikidata zet.
+  Die zet in feite het archief van de Fansite boven Wikidata, tegen _De bronnen van de linie en het land hebben een vaste volgorde_, en maakt van een vleugelspits in een 4-2-3-1 een middenvelder.
+  De redactie zet de linie met de hand in het beheer: twee keer werk, op acceptatie en op productie, en niets in de repository.
+  Alleen de twee seizoenen 1990/91 en 1991/92 tellen: dan verandert ook een middenvelder die in 1991/92 vooral aanvaller was, maar in latere seizoenen middenvelder.
