@@ -12,6 +12,7 @@ import { preload } from 'react-dom'
 import { headerColour } from '../colours'
 import { reviewBranch } from '../env'
 import { fansMenu } from '../fans'
+import { ServiceWorker } from '../ServiceWorker'
 import { SiteNavigation } from '../SiteNavigation'
 import { SupporterButton } from '../SupporterButton'
 import { ThemeToggle } from '../ThemeToggle'
@@ -118,6 +119,7 @@ export default async function RootLayout({
       <Head script="/theme.js" />
       <Body>
         <PullToRefresh />
+        <ServiceWorker />
         <Page>
           <Page.Header>
             <Link href="/">

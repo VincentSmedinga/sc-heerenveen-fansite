@@ -3,11 +3,11 @@ import type { MetadataRoute } from 'next'
 import { headerColour } from '../colours'
 import { siteName } from '../pages'
 
-// What a browser needs to offer the site as an app: a name, icons and colours. There is no
-// service worker, so the site can be installed but not used offline (see
-// docs/beslissingen/redactie.md). The icons are files in public, made by
-// scripts/make-icons.js. The theme and the background are the dark blue of the header, as the
-// tile of the icons is.
+// What a browser needs to offer the site as an app: a name, icons and colours. The service
+// worker (public/sw.js) keeps only one page, for when there is no connection, so the site can
+// be installed but not read offline (see docs/beslissingen/redactie.md). The icons are files in
+// public, made by scripts/make-icons.js. The theme and the background are the dark blue of the
+// header, as the tile of the icons is.
 export default function manifest(): MetadataRoute.Manifest {
   return {
     background_color: headerColour.light,

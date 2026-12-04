@@ -1,9 +1,18 @@
 import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { cacheHeaders, errorPageCache, iconCache, publicFileCaches, themeScriptCache } from './cache-headers'
+import {
+  cacheHeaders,
+  errorPageCache,
+  iconCache,
+  publicFileCaches,
+  themeScriptCache,
+  workerCache,
+} from './cache-headers'
 
 const maxAge = (value: string) => Number(/max-age=(\d+)/.exec(value)?.[1])
+// Every file but the service worker, which is never kept without asking.
+const keptFiles = publicFileCaches.filter(({ path }) => path !== '/sw.js')
 
 describe('the cache of the files in public/', () => {
   it('has a rule for every file in public/, so a new file has to be given a cache on purpose', () => {
@@ -29,11 +38,17 @@ describe('the cache of the files in public/', () => {
     expect(maxAge(themeScriptCache)).toBe(3600)
     expect(maxAge(errorPageCache)).toBe(3600)
 
-    for (const { cacheControl } of publicFileCaches) {
+    for (const { cacheControl } of keptFiles) {
       expect(cacheControl).toMatch(/^public, max-age=\d+$/)
       expect(maxAge(cacheControl)).toBeLessThanOrEqual(86400)
       expect(cacheControl).not.toContain('immutable')
     }
+  })
+
+  it('gives the service worker no-cache, so a new version or the one that switches it off reaches every visitor', () => {
+    expect(workerCache).toBe('no-cache')
+    expect(publicFileCaches.find(({ path }) => path === '/sw.js')?.cacheControl).toBe(workerCache)
+    expect(publicFileCaches.find(({ path }) => path === '/offline.html')?.cacheControl).toBe(errorPageCache)
   })
 
   it('keeps the script that blocks the first paint for less time than the icons', () => {

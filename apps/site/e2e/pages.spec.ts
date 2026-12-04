@@ -645,6 +645,9 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // The page that the web server shows when the app doesn't answer (#1927). Here the site
   // serves it from public, as any file.
   { path: '/storing.html', status: 200 },
+  // The page that the service worker shows when opening a page gets no answer (#1928). Opened
+  // with a connection, it has the text for when the site doesn't answer.
+  { path: '/offline.html', status: 200 },
 ]
 
 /** Puts the numbers of the made-up articles in the path. */

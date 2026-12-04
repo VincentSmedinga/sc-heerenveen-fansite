@@ -141,7 +141,19 @@ describe('the page Privacy', () => {
 
     expect(paragraph).toContain('bewaart je browser die keuze, alleen op dit apparaat')
     expect(paragraph).toContain('Wij zien dat niet.')
-    expect(paragraph).toContain('Wis de gegevens van de site in je browser om hem weg te halen.')
+    expect(paragraph).toContain('Wis de gegevens van de site in je browser om ze weg te halen.')
+  })
+
+  it('says in one sentence that the browser keeps one page of the site for when there is no connection, with nothing about the visitor', () => {
+    const paragraph = html.match(/<p[^>]*>(Kies je met de knop.*?)<\/p>/)?.[1] ?? ''
+
+    expect(paragraph).toContain(
+      'Je browser bewaart ook één pagina van de site, zonder gegevens over jou, voor als je geen verbinding hebt.',
+    )
+    // The way to remove them comes after both, so it holds for the page too.
+    expect(paragraph).toMatch(/geen verbinding hebt\. Wis de gegevens van de site in je browser om ze weg te halen\.$/)
+    // What the site puts on the device is still only that: the counting puts nothing there.
+    expect(html).toContain('Het tellen zet niets op je apparaat.')
   })
 
   it('says that only an editor who logs in to the admin gets a cookie, with a number and nothing about the visitor', () => {

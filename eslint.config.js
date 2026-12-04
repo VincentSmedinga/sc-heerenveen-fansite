@@ -18,7 +18,7 @@ const notBrowserFiles = [
   '**/*.config.{js,ts}',
   '**/*.test.{ts,tsx}',
   '**/.storybook/main.ts',
-  'apps/site/src/{admin,database,env,headlines,instrumentation,instrumentation-node,proxy,sources}.ts',
+  'apps/site/src/{admin,database,env,headlines,instrumentation,instrumentation-node,proxy,sources,sw-version}.ts',
   'apps/site/src/app/robots.ts',
 ]
 
@@ -62,6 +62,14 @@ export default defineConfig([
       globals: globals.node,
     },
     name: 'fansite/node',
+  },
+  {
+    // The service worker and the version that switches it off run in the scope of a worker.
+    files: ['apps/site/public/sw.js', 'apps/site/src/sw-off.js'],
+    languageOptions: {
+      globals: globals.serviceworker,
+    },
+    name: 'fansite/service-worker',
   },
   {
     // Only Baseline widely available features (see packages/design-system/README.md). The

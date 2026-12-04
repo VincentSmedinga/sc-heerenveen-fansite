@@ -27,6 +27,14 @@ export const themeScriptCache = 'public, max-age=3600'
  */
 export const errorPageCache = 'public, max-age=3600'
 
+/**
+ * No cache without asking, for the service worker `sw.js` (#1928): the browser asks the server
+ * each time whether it changed, so a new version, or the one that switches the worker off,
+ * reaches every visitor on their next visit. `offline.html`, the page the worker keeps, has the
+ * hour of `errorPageCache`; the worker fetches it past the cache of the browser.
+ */
+export const workerCache = 'no-cache'
+
 /** The files in `public/` and the `Cache-Control` of each. */
 export const publicFileCaches: readonly { cacheControl: string; path: string }[] = [
   { cacheControl: iconCache, path: '/apple-touch-icon.png' },
@@ -35,8 +43,10 @@ export const publicFileCaches: readonly { cacheControl: string; path: string }[]
   { cacheControl: iconCache, path: '/icon-512.png' },
   { cacheControl: iconCache, path: '/icon-maskable-512.png' },
   { cacheControl: iconCache, path: '/icon.svg' },
+  { cacheControl: errorPageCache, path: '/offline.html' },
   { cacheControl: iconCache, path: '/share-image.png' },
   { cacheControl: errorPageCache, path: '/storing.html' },
+  { cacheControl: workerCache, path: '/sw.js' },
   { cacheControl: themeScriptCache, path: '/theme.js' },
 ]
 

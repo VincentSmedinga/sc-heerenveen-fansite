@@ -57,15 +57,101 @@ const roles = {
  * scrolls sideways at 320 pixels with 200% text. scripts/make-error-pages.js writes it into
  * public, and error-page.test.ts checks that the file there is what this function makes.
  */
-export function errorPageOf({
-  colourCss,
-  logoSvg,
-  themeScript,
-}: {
-  colourCss: string
-  logoSvg: string
-  themeScript: string
-}) {
+export function errorPageOf(sources: PageSources) {
+  return pageOf(sources, {
+    content: `<div>
+        <h1>De site doet het even niet</h1>
+        <p>Dat ligt aan ons, niet aan jou. Probeer het over een paar minuten opnieuw. Lukt het dan nog niet, meld het dan op <a href="https://forum.heerenveen.org">het forum</a>.</p>
+        <p><a href="">Probeer het opnieuw</a></p>
+      </div>`,
+    title: 'De site doet het even niet',
+  })
+}
+
+/** The title of `offline.html` when the browser says it has no network. */
+export const offlineTitle = 'Je bent offline'
+
+/** The title of `offline.html` otherwise, and without JavaScript. */
+export const unreachableTitle = 'De site is nu niet bereikbaar'
+
+/** The text of `offline.html` when the browser says it has no network. */
+export const offlineText =
+  'Je apparaat heeft nu geen verbinding met internet. Zodra die er weer is, laadt de pagina vanzelf.'
+
+/** The text of `offline.html` otherwise, and without JavaScript. */
+export const unreachableText =
+  'Misschien ligt het aan je verbinding, bijvoorbeeld wifi zonder internet. Of de site is even helemaal weg. Probeer het over een paar minuten opnieuw.'
+
+/** What a page is made of: the colour tokens and the logo of the design system, theme.js. */
+export type PageSources = { colourCss: string; logoSvg: string; themeScript: string }
+
+/**
+ * The page `offline.html`, which the service worker `public/sw.js` keeps and shows when opening
+ * a page gets no answer at all (#1928). It is made the same way as `storing.html`, and stands
+ * on its own for the same reason: the worker keeps this one file and nothing else. It has two
+ * texts. When the browser says it has no network, the visitor is offline, and the page loads
+ * itself again as soon as the browser has one (the event `online`). When the browser does have
+ * a network, we can't tell whether its connection or the whole host is down, so the text names
+ * both; that is the text in the HTML, so it is there without JavaScript too. The script right
+ * after the text swaps it while the page is read, before the first paint, so a screen reader
+ * never hears the other one. The worker shows the page under the address the visitor opened, so
+ * "Probeer het opnieuw" and the reload open that address.
+ */
+export function offlinePageOf(sources: PageSources) {
+  return pageOf(sources, {
+    content: `<div>
+        <h1>${unreachableTitle}</h1>
+        <p>${unreachableText}</p>
+        <p><a href="">Probeer het opnieuw</a></p>
+      </div>
+      <script>
+        if (!navigator.onLine) {
+          document.title = '${offlineTitle} – sc Heerenveen Fansite'
+          document.querySelector('h1').textContent = '${offlineTitle}'
+          document.querySelector('main p').textContent = '${offlineText}'
+          addEventListener('online', () => location.reload())
+        }
+      </script>`,
+    title: unreachableTitle,
+  })
+}
+
+/** The custom properties of one theme, one per line. */
+function coloursFor(colours: Record<string, RoleColour>, theme: keyof RoleColour, indent: string) {
+  return Object.entries(colours)
+    .map(([name, colour]) => `${indent}--${name}: ${colour[theme]};`)
+    .join('\n')
+}
+
+/**
+ * The logo of the design system for inside the page: without its comment and its title, and
+ * hidden from a screen reader, because the logo as a whole has the name of the site.
+ */
+function markOf(logoSvg: string) {
+  const viewBox = logoSvg.match(/<svg [^>]*viewBox="([^"]+)"/)?.[1]
+
+  if (viewBox === undefined) {
+    throw new Error('The logo has no svg element with a viewBox.')
+  }
+
+  return logoSvg
+    .replace(/<svg [^>]*>/, `<svg aria-hidden="true" class="mark" focusable="false" viewBox="${viewBox}">`)
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<title>[\s\S]*?<\/title>/, '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '')
+    .join('')
+}
+
+/**
+ * A page that stands on its own, with the header of the site, the colours of the theme and the
+ * script of the theme switch. `content` is what the main holds.
+ */
+function pageOf(
+  { colourCss, logoSvg, themeScript }: PageSources,
+  { content, title }: { content: string; title: string },
+) {
   const colours = Object.fromEntries(Object.entries(roles).map(([name, role]) => [name, roleColourOf(colourCss, role)]))
   // The script without the comment at its top, which is about the file in public.
   const script = themeScript.replace(/^(?:\/\/.*\n)+/, '').trim()
@@ -77,7 +163,7 @@ export function errorPageOf({
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
-    <title>De site doet het even niet – sc Heerenveen Fansite</title>
+    <title>${title} – sc Heerenveen Fansite</title>
     <script>
 ${script}
     </script>
@@ -210,41 +296,9 @@ ${coloursFor(colours, 'dark', '        ')}
       <span aria-label="sc Heerenveen Fansite" class="logo" role="img">${markOf(logoSvg)}<span class="wordmark">sc Heerenveen Fansite</span></span>
     </header>
     <main>
-      <div>
-        <h1>De site doet het even niet</h1>
-        <p>Dat ligt aan ons, niet aan jou. Probeer het over een paar minuten opnieuw. Lukt het dan nog niet, meld het dan op <a href="https://forum.heerenveen.org">het forum</a>.</p>
-        <p><a href="">Probeer het opnieuw</a></p>
-      </div>
+      ${content}
     </main>
   </body>
 </html>
 `
-}
-
-/** The custom properties of one theme, one per line. */
-function coloursFor(colours: Record<string, RoleColour>, theme: keyof RoleColour, indent: string) {
-  return Object.entries(colours)
-    .map(([name, colour]) => `${indent}--${name}: ${colour[theme]};`)
-    .join('\n')
-}
-
-/**
- * The logo of the design system for inside the page: without its comment and its title, and
- * hidden from a screen reader, because the logo as a whole has the name of the site.
- */
-function markOf(logoSvg: string) {
-  const viewBox = logoSvg.match(/<svg [^>]*viewBox="([^"]+)"/)?.[1]
-
-  if (viewBox === undefined) {
-    throw new Error('The logo has no svg element with a viewBox.')
-  }
-
-  return logoSvg
-    .replace(/<svg [^>]*>/, `<svg aria-hidden="true" class="mark" focusable="false" viewBox="${viewBox}">`)
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<title>[\s\S]*?<\/title>/, '')
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line !== '')
-    .join('')
 }
