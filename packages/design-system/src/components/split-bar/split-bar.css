@@ -23,7 +23,10 @@
     flex: var(--hf-split-bar-count) 1 0;
   }
 
-  /* The parts of how a player played: one blue from most to least playing time, and the red of a red card. */
+  /*
+   * The parts of how a player played: one blue from most to least playing time, and the red of
+   * a red card.
+   */
   .hf-split-bar-tone-whole {
     --hf-chart-colour: var(--hf-colour-appearance-whole);
   }
