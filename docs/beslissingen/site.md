@@ -3715,6 +3715,8 @@
   Een pagina of kaart met alleen wedstrijden van de sc Heerenveen Fansite heeft geen bronvermelding, en bij allebei noemt de uitklap van `WikipediaCredit` nog steeds beide.
 - **Later:** sinds 4 december 2026 zet de seed er een vierde wedstrijd bij: een verloren kwartfinale van de KNVB Beker in 1996/97 tegen SV Archiefdorp, zonder tijd (#1939).
   Zo heeft de site met de verzonnen gegevens een afgelopen bekerseizoen, en Beker de kaart Hoe ver we kwamen.
+- **Later:** sinds 4 december 2026 zet de seed er een vijfde wedstrijd bij: een achtste finale van de KNVB Beker in 1992/93, verloren na verlenging tegen SV Archiefdorp, zonder tijd (#1944).
+  Zo heeft de kaart Uitgeschakeld door met de verzonnen gegevens een rij, en Per seizoen een "n.v.".
 
 ## Een afgeleide formatie wordt als zodanig getoond
 
@@ -6148,6 +6150,7 @@
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1817): de kaart staat nu op Beker en Europa, rechts van Per competitie.
   Die pagina heeft geen keuze, dus de kaart telt daar altijd alle Europese wedstrijden.
 - **Later:** zie _Beker en Europa zijn twee themapagina's onder Wedstrijden_ (4 december 2026, #1938): de kaart staat nu op Europa, rechts van Europa per seizoen, en telt daar nog altijd alle Europese wedstrijden.
+- **Later:** zie _De kaarten per seizoen van Beker en Europa heten allebei Per seizoen, en schrijven n.v. en n.s. af_ (4 december 2026, #1944): de kaart links van Europa per land heet nu Per seizoen.
 
 ## De redactie geeft een club een land op de pagina van de club en op een werklijst
 
@@ -9252,6 +9255,8 @@
   Een seizoen van de beker waarvan we de ronde niet kennen, is `onbekend`, nooit een streepje met de voetnoot.
 - **Later:** zie _Seizoen zegt in een vierde regel hoe ver we kwamen in de beker, in Europa en in de play-offs_ (2 december 2026): de play-offs staan op Seizoen en niet op Beker en Europa, en de woorden van de beker en van Europa komen uit dezelfde code als deze kaarten.
 - **Later:** zie _Beker en Europa zijn twee themapagina's onder Wedstrijden_ (4 december 2026, #1938): De beker per seizoen staat nu op Beker en Europa per seizoen op Europa; wat de kaarten tonen, blijft.
+- **Later:** zie _De kaarten per seizoen van Beker en Europa heten allebei Per seizoen, en schrijven n.v. en n.s. af_ (4 december 2026, #1944): beide kaarten heten nu Per seizoen, met het anker `#per-seizoen`, en de laatste wedstrijd schrijft strafschoppen als "2–2 (5–4 n.s.)".
+  Zie ook _Per seizoen zegt alleen de ronde_ (4 december 2026, #1944): Per seizoen op Beker zegt nu "Finale" of "Kwartfinale" in plaats van "Verloren in de finale" of "Uitgeschakeld in de kwartfinale".
 
 ## Toeschouwers toont bij alle seizoenen het gemiddelde per seizoen
 
@@ -9516,6 +9521,8 @@
     De Europese wedstrijden van die seizoenen en de play-offs van 2005/06 houden `Wedstrijd N` en dus het aantal wedstrijden.
 - **Later:** zie _Seizoen heeft een regel Beker en een regel Europa_ (4 december 2026, #1938): de vierde regel is nu twee regels, Beker met de beker en Europa met Europa en de play-offs, elk met een link naar zijn eigen pagina.
   De woorden van de delen blijven.
+- **Later:** zie _Per seizoen zegt alleen de ronde_ (4 december 2026, #1944): de kaart Per seizoen op Beker zegt nu alleen de ronde, en Seizoen houdt zijn zin, zoals "uitgeschakeld in de kwartfinale".
+  De test legt nu vast dat de zin van Seizoen eindigt op de ronde van de kaart.
 
 ## Resultaten telt de uitslagen per dag van de week
 
@@ -10096,6 +10103,8 @@
     Gemeten op 360 pixels breed met letters van 32 pixels, op de build met de verzonnen gegevens van de toegankelijkheidscontrole.
     Beker schuift niet, Europa evenveel als Historie: de kaart Europa per seizoen is te breed, zoals op de oude pagina Beker en Europa.
     Doelpunten schuift door de kaart Doelpunten in een wedstrijd (#1823), die na de meting van 1 december 2026 kwam.
+- **Later:** zie _De kaarten per seizoen van Beker en Europa heten allebei Per seizoen, en schrijven n.v. en n.s. af_ (4 december 2026, #1944): De beker per seizoen en Europa per seizoen heten nu allebei Per seizoen.
+  De brede kolom van Beker heet voor een schermlezer nog "De beker".
 
 ## Het oude adres van Beker en Europa vervalt zonder omleiding
 
@@ -10105,6 +10114,7 @@
 - **Waarom:** de site is nog niet openbaar, dus er zijn geen links om te bewaren.
   Zo ging het ook met `/spelers/cijfers` op 2 december 2026.
 - **Alternatieven:** een omleiding met 308 naar Beker, waarmee de ankers van Europa op de verkeerde pagina uitkomen.
+- **Later:** zie _De kaarten per seizoen van Beker en Europa heten allebei Per seizoen, en schrijven n.v. en n.s. af_ (4 december 2026, #1944): `#de-beker-per-seizoen` en `#europa-per-seizoen` zijn nu allebei `#per-seizoen`, zonder het oude anker.
 
 ## Per competitie staat op Historie en volgt de schakelaar
 
@@ -10126,6 +10136,7 @@
 - **Alternatieven:** de kaart over de hele pagina.
 - **Later:** zie _Hoe ver we kwamen telt per seizoen de laatste ronde, en alleen de rondes vanaf het eind_ (4 december 2026, #1939): de smalle kolom heeft nu de kaart Hoe ver we kwamen.
   Ze blijft alleen leeg zolang er geen afgelopen bekerseizoen is.
+- **Later:** zie _De kaarten per seizoen van Beker en Europa heten allebei Per seizoen, en schrijven n.v. en n.s. af_ (4 december 2026, #1944): de kaart in de brede kolom heet nu Per seizoen.
 
 ## Seizoen heeft een regel Beker en een regel Europa
 
@@ -10160,3 +10171,59 @@
     Dat is zo als alleen het lopende seizoen een bekerwedstrijd heeft.
   - **De verzonnen gegevens:** de seed heeft een verloren kwartfinale van de beker in 1996/97, zodat de site met de verzonnen gegevens de kaart toont.
     De beker van het verzonnen lopende seizoen loopt nog en telt dus niet.
+- **Later:** zie _Uitgeschakeld door telt per seizoen de club die ons als laatste versloeg, ook in de finale_ (4 december 2026, #1944): de smalle kolom heeft ook de kaart Uitgeschakeld door, en heet voor een schermlezer nu "Rondes en tegenstanders".
+  De seed heeft er een verloren achtste finale van 1992/93 bij, tegen dezelfde club als de kwartfinale van 1996/97.
+- **Later:** sinds 4 december 2026 telt de Vierde ronde alleen als Achtste finale in de seizoenen waarin ze de ronde van de laatste zestien was: 1992/93, 2008/09 en 2009/10 (#1944).
+  In 2010/11 was ze de ronde van de laatste 32, met de achtste finales erna, en dat seizoen telt onder Eerder.
+  Zo staat het op de pagina's "KNVB Beker <seizoen>" van de Nederlandse Wikipedia.
+  De wedstrijden van 2010/11 kwamen met #1868, na deze beslissing.
+
+## Uitgeschakeld door telt per seizoen de club die ons als laatste versloeg, ook in de finale
+
+- **Datum:** 4 december 2026
+- **Besluit:** Beker heeft in de smalle kolom, onder Hoe ver we kwamen en op het zachte vlak, de kaart Uitgeschakeld door (#1944).
+  Per seizoen telt één club: de tegenstander van de laatste wedstrijd, als we die verloren, op doelpunten of na strafschoppen.
+  Een verloren finale telt ook.
+  In 1997/98 telt de tegenstander van de halve finale, want de Verliezersfinale speelden alleen de verliezers van de halve finales.
+  Een gewonnen beker, het lopende seizoen zolang we erin zitten, een wedstrijd zonder uitslag en een afgelaste wedstrijd tellen niet.
+  We tellen per club, met de naam die Tegenstanders gebruikt: Cambuur Lwd. telt als SC Cambuur.
+  De clubs met twee keer of meer staan in een tabel met Club en Keer, de meeste eerst en bij een gelijk aantal op naam, en linken naar hun pagina.
+  De clubs van één keer staan in een zin eronder, op naam.
+- **Waarom:** elk seizoen dat we niet wonnen, eindigde tegen één club, en zo telt de kaart dezelfde seizoenen als Hoe ver we kwamen.
+  Acht clubs van één keer als rijen maken de smalle kolom lang zonder iets te zeggen.
+- **Alternatieven:** een verloren finale niet tellen; elke club als rij; alleen de vijf clubs met de meeste.
+- **Keuzes bij het bouwen** (4 december 2026):
+  - **De naam van de smalle kolom** voor een schermlezer is "Rondes en tegenstanders": hij past bij beide kaarten en is gelijk aan geen van de twee.
+  - **De clubs van één keer** zijn tekst zonder links, zodat de zin kort blijft; hun pagina vind je onder Tegenstanders.
+  - **De zin onder de kaart** begint met "Elk seizoen", zoals die van Hoe ver we kwamen, en niet met "Per seizoen", want zo heet de kaart in de brede kolom.
+  - **De club** komt uit de wedstrijd: `listAllMatches` geeft elke wedstrijd nu de naam en de slug van haar club (`clubName` en `clubSlug`).
+  - **De verzonnen gegevens:** de seed heeft er een verloren achtste finale van 1992/93 bij, na verlenging, tegen SV Archiefdorp, de club van de verloren kwartfinale van 1996/97.
+    Zo heeft de kaart met de verzonnen gegevens een rij.
+
+## Per seizoen zegt alleen de ronde
+
+- **Datum:** 4 december 2026
+- **Besluit:** de kolom Hoe ver van Per seizoen op Beker zegt alleen de ronde waarin we eruit gingen, met een hoofdletter: "Achtste finale", "Kwartfinale", "Tweede ronde" (#1944).
+  Een verloren finale is "Finale", en een seizoen dat eindigt in de Verliezersfinale is "Halve finale".
+  "Gewonnen", "Nog bezig" en het streepje blijven.
+  De regel Beker op Seizoen houdt zijn zin, zoals "uitgeschakeld in de kwartfinale" en "verloren in de finale".
+- **Waarom:** de kolom heet Hoe ver, dus de woorden "Uitgeschakeld in de" herhalen in elke rij wat de kolom al zegt.
+  De laatste wedstrijd laat de uitslag zien.
+  Op Seizoen is het een zin, en zonder die woorden zegt hij niets.
+- **Alternatieven:** "Finale verloren"; dezelfde woorden als Seizoen houden.
+- **Keuzes bij het bouwen** (4 december 2026): `cupOutcomeOf` geeft bij een verloren seizoen naast de zin van Seizoen ook de ronde voor de kaart, zodat de twee uit dezelfde code komen.
+
+## De kaarten per seizoen van Beker en Europa heten allebei Per seizoen, en schrijven n.v. en n.s. af
+
+- **Datum:** 4 december 2026
+- **Besluit:** De beker per seizoen op Beker en Europa per seizoen op Europa heten allebei "Per seizoen", met het anker `#per-seizoen` (#1944).
+  De oude ankers `#de-beker-per-seizoen` en `#europa-per-seizoen` vervallen zonder doorverwijzing, want het anker volgt de titel.
+  De laatste wedstrijd schrijft verlenging en strafschoppen af zoals de wedstrijdregels en Op deze dag: "Quick Boys 2–3 n.v." en "FC Twente 2–2 (5–4 n.s.)", zonder n.v. bij strafschoppen.
+  Een schermlezer hoort "na verlenging" en "na strafschoppen".
+  Onder de tabel staat een regel met de volle woorden van alleen de afkortingen die erin staan, zoals "n.v. na verlenging, n.s. na strafschoppen".
+- **Waarom:** de pagina zegt al welk toernooi het is, en de twee kaarten zijn een tweeling.
+  De afkortingen zijn die van de wedstrijdregels en Op deze dag, met dezelfde uitleg eronder.
+  Een `title` toont een telefoon niet, dus de uitleg is tekst.
+- **Alternatieven:** alleen Beker hernoemen; alleen strafschoppen afkorten en verlenging weglaten.
+- **Keuzes bij het bouwen** (4 december 2026): de regel met de afkortingen staat onder de tabel, ook als de laatste wedstrijd op een smalle kaart achter "Toon meer" staat.
+  Zo staat hij op dezelfde plek als de zin over de seizoenen zonder bekerwedstrijden.

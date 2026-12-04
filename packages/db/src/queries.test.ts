@@ -1887,9 +1887,16 @@ describe('the matches and the table of a season', () => {
       const season = await listSeasonMatches(database.db, '2026/27')
 
       expect(all[0]).toMatchObject({ opponent: 'Oude Gast', season: '2001/02' })
-      expect(all.filter((match) => match.season === '2026/27')).toEqual(
-        season.map((match) => ({ ...match, opponentCountry: null, season: '2026/27' })),
-      )
+      expect(
+        all
+          .filter((match) => match.season === '2026/27')
+          .map(({ clubName, clubSlug, ...match }) => {
+            void clubName
+            void clubSlug
+
+            return match
+          }),
+      ).toEqual(season.map((match) => ({ ...match, opponentCountry: null, season: '2026/27' })))
       expect(all.map((match) => match.season)).toEqual([...all.map((match) => match.season)].sort())
     })
 
@@ -1930,6 +1937,31 @@ describe('the matches and the table of a season', () => {
         ['Oude Gast', 'DE'],
         ['Verre Gast', null],
       ])
+    })
+
+    it('gives each match the name and the slug of its club, whatever the name was that day', async () => {
+      await database.db.insert(matches).values(
+        await withClubs(database.db, [
+          {
+            competition: 'KNVB Beker',
+            goalsAgainst: 2,
+            goalsFor: 1,
+            home: false,
+            kickoffAt: new Date('2001-10-01T18:30:00Z'),
+            matchDate: '2001-10-01',
+            opponent: 'Oude Gast',
+            round: 'Tweede ronde',
+            season: '2001/02',
+            status: 'played',
+          },
+        ]),
+      )
+      // The name of that day stays on the match; the club has the name of now.
+      await database.db.update(matches).set({ opponent: 'Oude Gast Lwd.' })
+
+      expect(
+        (await listAllMatches(database.db)).map(({ clubName, clubSlug, opponent }) => [opponent, clubName, clubSlug]),
+      ).toEqual([['Oude Gast Lwd.', 'Oude Gast', 'oude-gast']])
     })
 
     it('is empty without a match', async () => {

@@ -6,7 +6,7 @@ import type { AllMatch } from './matches'
 
 import { matchPageKey } from './match-pages'
 import { listOf } from './match-search'
-import { cupBySeasonCard, europeBySeasonCard } from './matchShortcuts'
+import { bySeasonCard } from './matchShortcuts'
 import { seasonThemePath } from './season-page'
 import { seasonAddress } from './seasons'
 
@@ -28,11 +28,13 @@ const dash = (words: string) => (
 )
 
 /**
- * The card "De beker per seizoen" of the theme page Beker: a row for each season with
- * a cup match, the newest first, with how far we got and our last match. The season links to
- * its page Seizoen and the match to its own page, if it has one. Where the card is narrow, as
- * on a phone, the last match waits behind the button Toon meer. Under the table a sentence
- * names the seasons we have no cup match of. Without a cup match there is no card.
+ * The card "Per seizoen" of the theme page Beker: a row for each season with a cup match, the
+ * newest first, with how far we got and our last match. How far is the round alone, such as
+ * "Kwartfinale" (#1944), as the column says the rest. The season links to its page Seizoen and
+ * the match to its own page, if it has one. Where the card is narrow, as on a phone, the last
+ * match waits behind the button Toon meer. Under the table a line gives the full words of the
+ * abbreviations in it, and a sentence names the seasons we have no cup match of. Without a cup
+ * match there is no card.
  */
 export function CupBySeasonCard({
   current,
@@ -52,17 +54,20 @@ export function CupBySeasonCard({
   }
 
   return (
-    <Card aria-labelledby={cupBySeasonCard.id}>
-      <Heading anchor id={cupBySeasonCard.id} level={2}>
-        {cupBySeasonCard.name}
+    <Card aria-labelledby={bySeasonCard.id}>
+      <Heading anchor id={bySeasonCard.id} level={2}>
+        {bySeasonCard.name}
       </Heading>
-      <DataTable.More about={`kolommen van ${cupBySeasonCard.name}`}>
+      <DataTable.More about={`kolommen van ${bySeasonCard.name}`}>
         <DataTable
           appearance="text"
           caption="De seizoenen van sc Heerenveen in de KNVB Beker, het nieuwste bovenaan: hoe ver we kwamen en onze laatste wedstrijd"
           columns={['Seizoen', 'Hoe ver', { more: true, name: 'Laatste wedstrijd' }]}
           rows={seasons.map((season) => ({
-            cells: [progressCell(season.progress), lastMatchCell(season, matchPages)],
+            cells: [
+              progressCell(season.outIn === undefined ? season.progress : { kind: 'text', text: season.outIn }),
+              lastMatchCell(season, matchPages),
+            ],
             header: season.season,
             href: seasonAddress(seasonThemePath, season.season, current),
           }))}
@@ -70,6 +75,7 @@ export function CupBySeasonCard({
           sortable={false}
         />
       </DataTable.More>
+      <Legend seasons={seasons} />
       {without.length === 0 ? null : (
         <Text appearance="meta">{`Van ${listOf(without)} hebben we geen bekerwedstrijden.`}</Text>
       )}
@@ -78,7 +84,7 @@ export function CupBySeasonCard({
 }
 
 /**
- * The card "Europa per seizoen" of the theme page Europa: a row for each season with a
+ * The card "Per seizoen" of the theme page Europa: a row for each season with a
  * European match, the newest first, with the tournament and how far we got. The season links
  * to its page Seizoen. Where the card is narrow, the tournament waits behind the button Toon
  * meer. Without a European match there is no card.
@@ -89,11 +95,11 @@ export function EuropeBySeasonCard({ current, seasons }: { current: string; seas
   }
 
   return (
-    <Card aria-labelledby={europeBySeasonCard.id}>
-      <Heading anchor id={europeBySeasonCard.id} level={2}>
-        {europeBySeasonCard.name}
+    <Card aria-labelledby={bySeasonCard.id}>
+      <Heading anchor id={bySeasonCard.id} level={2}>
+        {bySeasonCard.name}
       </Heading>
-      <DataTable.More about={`kolommen van ${europeBySeasonCard.name}`}>
+      <DataTable.More about={`kolommen van ${bySeasonCard.name}`}>
         <DataTable
           appearance="text"
           caption="De Europese seizoenen van sc Heerenveen, het nieuwste bovenaan: het toernooi en hoe ver we kwamen"
@@ -150,8 +156,38 @@ const Score = ({ ours, theirs }: { ours: number; theirs: number }) => (
   <Text as="span" className="hf-data-table-whole">{`${ours}–${theirs}`}</Text>
 )
 
-/** The opponent and the result, our goals first, and the shoot-out when there was one. */
-function Result({ goalsAgainst, goalsFor, opponent, penaltiesAgainst, penaltiesFor }: AllMatch) {
+type ResultMatch = Pick<
+  AllMatch,
+  'extraTime' | 'goalsAgainst' | 'goalsFor' | 'opponent' | 'penaltiesAgainst' | 'penaltiesFor'
+>
+
+const hasShootOut = ({ penaltiesAgainst, penaltiesFor }: ResultMatch) =>
+  penaltiesFor !== null && penaltiesAgainst !== null
+
+/**
+ * The full words of the abbreviations in the column Laatste wedstrijd, and nothing when there
+ * are none: a title only shows under a mouse, so the words are text, as under the lines of
+ * matches (see `MatchLegend`).
+ */
+function Legend({ seasons }: { seasons: readonly CupSeason[] }) {
+  const results = seasons.flatMap(({ last }) =>
+    last === undefined || last.goalsFor === null || last.goalsAgainst === null ? [] : [last],
+  )
+  const legend = [
+    results.some((match) => match.extraTime && !hasShootOut(match)) && 'n.v. na verlenging',
+    results.some(hasShootOut) && 'n.s. na strafschoppen',
+  ].filter((part) => part !== false)
+
+  return legend.length > 0 ? <Text appearance="meta">{legend.join(', ')}</Text> : null
+}
+
+/**
+ * The opponent and the result, our goals first, written as the lines of matches do (#1944):
+ * "2–3 n.v." after extra time, and "2–2 (5–4 n.s.)" after a shoot-out, without n.v. A screen
+ * reader hears the full words, "na verlenging" and "na strafschoppen", in place of the
+ * abbreviations, and the line under the table gives them to the eye (see `Legend`).
+ */
+function Result({ extraTime, goalsAgainst, goalsFor, opponent, penaltiesAgainst, penaltiesFor }: ResultMatch) {
   // Some names from Wikipedia end with an asterisk, which would read as a footnote.
   const name = opponent.replace(/\s*\*$/u, '')
 
@@ -163,13 +199,27 @@ function Result({ goalsAgainst, goalsFor, opponent, penaltiesAgainst, penaltiesF
     <>
       {`${name} `}
       <Score ours={goalsFor} theirs={goalsAgainst} />
-      {penaltiesFor === null || penaltiesAgainst === null ? null : (
+      {penaltiesFor !== null && penaltiesAgainst !== null ? (
         <>
-          {', '}
-          <Score ours={penaltiesFor} theirs={penaltiesAgainst} />
-          {' na strafschoppen'}
+          <Text aria-hidden="true" as="span">
+            {' ('}
+            <Score ours={penaltiesFor} theirs={penaltiesAgainst} />
+            {'\u00a0n.s.)'}
+          </Text>
+          <Text as="span" className="hf-visually-hidden">
+            {`, na strafschoppen ${penaltiesFor}–${penaltiesAgainst}`}
+          </Text>
         </>
-      )}
+      ) : extraTime ? (
+        <>
+          <Text aria-hidden="true" as="span">
+            {'\u00a0n.v.'}
+          </Text>
+          <Text as="span" className="hf-visually-hidden">
+            , na verlenging
+          </Text>
+        </>
+      ) : null}
     </>
   )
 }

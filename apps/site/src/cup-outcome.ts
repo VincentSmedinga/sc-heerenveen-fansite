@@ -1,7 +1,12 @@
 import type { PublicMatch } from '@fansite/db/queries'
 
-/** How a season of the cup ended for sc Heerenveen, when it is known (#1397). */
-export type CupOutcome = { kind: 'lost'; line: string } | { kind: 'won' }
+/**
+ * How a season of the cup ended for sc Heerenveen, when it is known (#1397). A lost season has
+ * the `line` that Seizoen says, and the `round` we went out in with a capital, which the card
+ * Per seizoen of Beker says (#1944): "Achtste finale", "Finale" for a lost final and "Halve
+ * finale" for a season that ends in the Verliezersfinale.
+ */
+export type CupOutcome = { kind: 'lost'; line: string; round: string } | { kind: 'won' }
 
 type CupMatch = Pick<
   PublicMatch,
@@ -38,7 +43,7 @@ export function cupOutcomeOf(matches: readonly CupMatch[]): CupOutcome | undefin
   }
 
   if (last.round === consolationFinale) {
-    return { kind: 'lost', line: 'Uitgeschakeld in de halve finale' }
+    return { kind: 'lost', line: 'Uitgeschakeld in de halve finale', round: 'Halve finale' }
   }
 
   const won = wonBy(last)
@@ -53,6 +58,7 @@ export function cupOutcomeOf(matches: readonly CupMatch[]): CupOutcome | undefin
   return {
     kind: 'lost',
     line: last.round === 'Finale' ? 'Verloren in de finale' : `Uitgeschakeld in de ${last.round.toLowerCase()}`,
+    round: last.round,
   }
 }
 

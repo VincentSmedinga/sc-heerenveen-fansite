@@ -33,7 +33,7 @@ const europeFact = (matches: AllMatch[]) => seasonEuropeFact(matches, '2025/26')
 
 describe('seasonCupFact and seasonEuropeFact', () => {
   describe('the cup', () => {
-    it('says how the cup ended, as the card De beker per seizoen says it', () => {
+    it('says how the cup ended in a sentence, where the card Per seizoen says the round alone', () => {
       expect(cupFact([cup('2026-01-10', 'Kwartfinale', lost)])).toBe('KNVB Beker: uitgeschakeld in de kwartfinale')
       expect(cupFact([cup('2026-04-10', 'Finale', lost)])).toBe('KNVB Beker: verloren in de finale')
       expect(cupFact([cup('2026-04-10', 'Finale')])).toBe('KNVB Beker: gewonnen')
@@ -253,8 +253,8 @@ describe('seasonCupFact and seasonEuropeFact', () => {
     /** The words of a progress of the cards, or the number of matches when it has none. */
     const wordsOf = (progress: SeasonProgress) => (progress.kind === 'text' ? progress.text.toLowerCase() : undefined)
 
-    it('says for every season the words that the card De beker per seizoen says', () => {
-      for (const { progress, season } of cupSeasonsOf(matches, '')) {
+    it('says for every season the words of the card Per seizoen of Beker, in a sentence where we went out', () => {
+      for (const { outIn, progress, season } of cupSeasonsOf(matches, '')) {
         const line = seasonCupFact(
           matches.filter((candidate) => candidate.season === season),
           season,
@@ -263,13 +263,16 @@ describe('seasonCupFact and seasonEuropeFact', () => {
 
         expect(line).toBeDefined()
         expect(line!.startsWith('KNVB Beker: ')).toBe(true)
+        // The card says "Kwartfinale" where Seizoen says "uitgeschakeld in de kwartfinale".
         expect(line!.slice('KNVB Beker: '.length)).toEqual(
-          wordsOf(progress) ?? expect.stringMatching(/^\d+ wedstrijd/u),
+          outIn === undefined
+            ? (wordsOf(progress) ?? expect.stringMatching(/^\d+ wedstrijd/u))
+            : expect.stringMatching(new RegExp(`^(?:uitgeschakeld|verloren) in de ${outIn.toLowerCase()}$`, 'u')),
         )
       }
     })
 
-    it('says for every season the tournament and the round that the card Europa per seizoen says', () => {
+    it('says for every season the tournament and the round that the card Per seizoen of Europa says', () => {
       for (const { progress, season, tournaments } of europeSeasonsOf(matches)) {
         const line = seasonEuropeFact(
           matches.filter((candidate) => candidate.season === season),

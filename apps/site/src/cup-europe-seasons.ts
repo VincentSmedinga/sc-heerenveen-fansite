@@ -1,18 +1,30 @@
 import type { AllMatch } from './matches'
 
 import { countsFor } from './competition'
-import { cupOutcomeOf, cupRunningOf } from './cup-outcome'
+import { type CupOutcome, cupOutcomeOf, cupRunningOf } from './cup-outcome'
 
 export type CupSeason<Match extends SeasonMatch = AllMatch> = {
   /** The last cup match of the season that has been played, if there is one. */
   last: Match | undefined
+  /**
+   * The match that put us out of the cup (#1944): the last match when we lost it, and for a
+   * season that ends in the Verliezersfinale, the semi-final before it. Undefined when we won
+   * the cup, while it goes on and when we don't know how it ended.
+   */
+  outBy: Match | undefined
+  /**
+   * The round we went out in, as the card Per seizoen of Beker says it (see `CupOutcome`), and
+   * undefined when we did not go out or don't know how.
+   */
+  outIn: string | undefined
+  /** How far we got, as the line Beker of Seizoen says it. */
   progress: SeasonProgress
   season: string
 }
 
 /**
- * What the cards De beker per seizoen and Europa per seizoen of the theme pages Beker and
- * Europa say about each season (#1819). A cancelled match counts for nothing.
+ * What the cards Per seizoen of the theme pages Beker and Europa say about each season (#1819,
+ * #1944). A cancelled match counts for nothing.
  */
 
 export type EuropeSeason = {
@@ -47,15 +59,17 @@ export type SeasonMatch = Pick<
  */
 export type SeasonProgress = { kind: 'text'; text: string } | { kind: 'unknown' } | { kind: 'unnamed' }
 
-/** What De beker per seizoen says of the cup of the current season while it is still going. */
+/** What Per seizoen on Beker says of the cup of the current season while it is still going. */
 export const cupRunning = 'Nog bezig'
 
 /** The name of a round of the old matches, `Wedstrijd 6`, which is only a number. */
 const numberedRound = /^Wedstrijd \d+$/u
 
-function cupProgressOf(matches: readonly SeasonMatch[], current: boolean): SeasonProgress {
-  const outcome = cupOutcomeOf(matches)
-
+function cupProgressOf(
+  matches: readonly SeasonMatch[],
+  outcome: CupOutcome | undefined,
+  current: boolean,
+): SeasonProgress {
   if (outcome !== undefined) {
     return { kind: 'text', text: outcome.kind === 'won' ? 'Gewonnen' : outcome.line }
   }
@@ -64,6 +78,19 @@ function cupProgressOf(matches: readonly SeasonMatch[], current: boolean): Seaso
   }
 
   return { kind: 'unknown' }
+}
+
+/**
+ * The match of a lost season of the cup that put us out: the last one, or the last played
+ * semi-final when the last one is the Verliezersfinale, which only the losers of the
+ * semi-finals played (1997/98).
+ */
+function outByOf<Match extends SeasonMatch>(matches: readonly Match[]) {
+  const last = matches.at(-1)
+
+  return last?.round === 'Verliezersfinale'
+    ? matches.findLast((match) => match.round === 'Halve finale' && match.status === 'played')
+    : last
 }
 
 /**
@@ -84,17 +111,25 @@ function perSeason<Match extends SeasonMatch>(matches: readonly Match[], counts:
 
 /**
  * How the KNVB Beker went in each season with a cup match: how it ended (see `cupOutcomeOf`),
- * or "Nog bezig" while the cup of the current season is still going.
+ * or "Nog bezig" while the cup of the current season is still going, and the match and the
+ * round we went out in.
  */
 export const cupSeasonsOf = <Match extends SeasonMatch>(
   matches: readonly Match[],
   current: string,
 ): CupSeason<Match>[] =>
-  perSeason(matches, (match) => match.competition === 'KNVB Beker').map(({ matches: own, season }) => ({
-    last: own.findLast((match) => match.status === 'played' || match.status === 'result_unknown'),
-    progress: cupProgressOf(own, season === current),
-    season,
-  }))
+  perSeason(matches, (match) => match.competition === 'KNVB Beker').map(({ matches: own, season }) => {
+    const outcome = cupOutcomeOf(own)
+    const lost = outcome?.kind === 'lost' ? outcome : undefined
+
+    return {
+      last: own.findLast((match) => match.status === 'played' || match.status === 'result_unknown'),
+      outBy: lost === undefined ? undefined : outByOf(own),
+      outIn: lost?.round,
+      progress: cupProgressOf(own, outcome, season === current),
+      season,
+    }
+  })
 
 /**
  * Our European seasons: the European cups of the switch of competitions, without the play-offs

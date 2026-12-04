@@ -12,6 +12,8 @@ import { matchData } from './test-matches'
 
 const earlier = (match: Partial<PublicMatch>): AllMatch => ({
   ...(matchData.matches[0] as PublicMatch),
+  clubName: null,
+  clubSlug: null,
   opponentCountry: null,
   season: '2025/26',
   ...match,

@@ -13,9 +13,17 @@ const [, , cupDefeat] = earlierResults as [AllMatch, AllMatch, AllMatch]
 
 const lastMatch = (season: string, own: Partial<AllMatch> = {}): AllMatch => ({ ...cupDefeat, season, ...own })
 
+/** A season we went out of the cup in, in `round`, with `last` as the match that did it. */
+const lostSeason = (season: string, round: string, own: Partial<AllMatch>, line: string): CupSeason => {
+  const last = lastMatch(season, { round, ...own })
+
+  return { last, outBy: last, outIn: round, progress: { kind: 'text', text: line }, season }
+}
+
 const cupSeasons: CupSeason[] = [
   {
     last: lastMatch('2008/09', {
+      extraTime: true,
       goalsAgainst: 2,
       goalsFor: 2,
       opponent: 'Testdorp FC',
@@ -23,16 +31,31 @@ const cupSeasons: CupSeason[] = [
       penaltiesFor: 5,
       round: 'Finale',
     }),
+    outBy: undefined,
+    outIn: undefined,
     progress: { kind: 'text', text: 'Gewonnen' },
     season: '2008/09',
   },
-  { last: undefined, progress: { kind: 'text', text: 'Nog bezig' }, season: '2026/27' },
   {
-    // The line of Wikipedia ends with an asterisk.
-    last: lastMatch('1992/93', { goalsAgainst: 6, goalsFor: 2, opponent: 'Voorbeeld United *', round: 'Finale' }),
-    progress: { kind: 'text', text: 'Verloren in de finale' },
-    season: '1992/93',
+    last: undefined,
+    outBy: undefined,
+    outIn: undefined,
+    progress: { kind: 'text', text: 'Nog bezig' },
+    season: '2026/27',
   },
+  lostSeason(
+    '2001/02',
+    'Achtste finale',
+    { extraTime: true, goalsAgainst: 3, goalsFor: 2, opponent: 'Quick Proef' },
+    'Uitgeschakeld in de achtste finale',
+  ),
+  // The line of Wikipedia ends with an asterisk.
+  lostSeason(
+    '1992/93',
+    'Finale',
+    { goalsAgainst: 6, goalsFor: 2, opponent: 'Voorbeeld United *' },
+    'Verloren in de finale',
+  ),
 ]
 
 const matchPages = new Map([
@@ -65,11 +88,11 @@ const rowLinksOf = (html: string) =>
 
 const footnote = 'Van de Europese wedstrijden tot en met 2006/07 kennen we de ronde niet.'
 
-describe('the card De beker per seizoen', () => {
-  it('has the heading of level 2 with its anchor, and a caption that says what it counts', () => {
+describe('the card Per seizoen on Beker', () => {
+  it('has the heading Per seizoen of level 2 with its anchor, and a caption that says what it counts', () => {
     const html = cupCard()
 
-    expect(html).toMatch(/<h2[^>]* id="de-beker-per-seizoen"/)
+    expect(html).toMatch(/<h2[^>]* id="per-seizoen"[^>]*>(?:<[^>]+>)*Per seizoen/)
     expect(html).toContain('De seizoenen van sc Heerenveen in de KNVB Beker')
   })
 
@@ -77,6 +100,7 @@ describe('the card De beker per seizoen', () => {
     expect(rowLinksOf(cupCard())).toEqual([
       '/wedstrijden/seizoen/2008-09',
       '/wedstrijden/seizoen',
+      '/wedstrijden/seizoen/2001-02',
       '/wedstrijden/seizoen/1992-93',
     ])
   })
@@ -84,15 +108,56 @@ describe('the card De beker per seizoen', () => {
   it('says per season how far we got and the last match, our goals first, with the shoot-out', () => {
     const rows = rowsOf(cupCard())
 
-    expect(rows[0]).toEqual(['2008/09', 'Gewonnen', 'Testdorp FC 2–2, 5–4 na strafschoppen, KNVB Beker 2008/09'])
+    // The shoot-out is short for the eye and in full for a screen reader.
+    expect(rows[0]).toEqual([
+      '2008/09',
+      'Gewonnen',
+      'Testdorp FC 2–2 (5–4\u00a0n.s.), na strafschoppen 5–4, KNVB Beker 2008/09',
+    ])
     expect(rows[1]).toEqual(['2026/27', 'Nog bezig', '–nog niet gespeeld'])
+  })
+
+  it('says only the round we went out in, with a capital, and Finale for a lost final', () => {
+    const rows = rowsOf(cupCard())
+
+    expect(rows.map((row) => row[1])).toEqual(['Gewonnen', 'Nog bezig', 'Achtste finale', 'Finale'])
+    expect(cupCard()).not.toMatch(/Uitgeschakeld in de|Verloren in de/)
+  })
+
+  it('writes n.v. after extra time and n.s. after a shoot-out, without n.v., in full for a screen reader', () => {
+    const html = cupCard()
+
+    expect(rowsOf(html)[2]?.[2]).toBe('Quick Proef 2–3\u00a0n.v., na verlenging')
+    expect(html).toContain(
+      '<span aria-hidden="true">\u00a0n.v.</span><span class="hf-visually-hidden">, na verlenging</span>',
+    )
+    expect(html).toContain('\u00a0n.s.)</span><span class="hf-visually-hidden">, na strafschoppen 5–4</span>')
+    // The shoot-out of 2008/09 was after extra time too, and says no n.v.
+    expect(rowsOf(html)[0]?.[2]).not.toContain('n.v.')
+  })
+
+  it('gives the full words of only the abbreviations in the table, in a line under it', () => {
+    expect(cupCard()).toContain('<p class="hf-meta">n.v. na verlenging, n.s. na strafschoppen</p>')
+
+    const shootOutOnly = renderToStaticMarkup(
+      <CupBySeasonCard current="2026/27" matchPages={matchPages} seasons={cupSeasons.slice(0, 2)} without={[]} />,
+    )
+
+    expect(shootOutOnly).toContain('>n.s. na strafschoppen</p>')
+    expect(shootOutOnly).not.toContain('n.v. na verlenging')
+
+    const neither = renderToStaticMarkup(
+      <CupBySeasonCard current="2026/27" matchPages={matchPages} seasons={cupSeasons.slice(3)} without={[]} />,
+    )
+
+    expect(neither).not.toMatch(/na verlenging|na strafschoppen/)
   })
 
   it('keeps each score in one piece, so a narrow table does not break it after the dash', () => {
     // A season stays whole too; the scores are the parts with a dash.
     const scores = [...cupCard().matchAll(/<span class="[^"]*hf-data-table-whole[^"]*">([^<]*–[^<]*)<\/span>/g)]
 
-    expect(scores.map(([, score]) => score)).toEqual(['2–2', '5–4', '2–6'])
+    expect(scores.map(([, score]) => score)).toEqual(['2–2', '5–4', '2–3', '2–6'])
   })
 
   it('links a last match with a page of its own, and names the season in the link', () => {
@@ -107,7 +172,7 @@ describe('the card De beker per seizoen', () => {
   it('says how far the old seasons got, in words, with no footnote about a round without a name', () => {
     const html = cupCard()
 
-    expect(rowsOf(html)[2]).toEqual(['1992/93', 'Verloren in de finale', 'Voorbeeld United 2–6'])
+    expect(rowsOf(html)[3]).toEqual(['1992/93', 'Finale', 'Voorbeeld United 2–6'])
     expect(html).not.toContain(footnote)
     expect(html).not.toMatch(/Wedstrijd \d/)
   })
@@ -120,6 +185,8 @@ describe('the card De beker per seizoen', () => {
         seasons={[
           {
             last: lastMatch('2016/17', { goalsAgainst: null, goalsFor: null, status: 'result_unknown' }),
+            outBy: undefined,
+            outIn: undefined,
             progress: { kind: 'unknown' },
             season: '2016/17',
           },
@@ -151,11 +218,11 @@ describe('the card De beker per seizoen', () => {
   })
 })
 
-describe('the card Europa per seizoen', () => {
-  it('has the heading of level 2 with its anchor, and a link to Seizoen per season', () => {
+describe('the card Per seizoen on Europa', () => {
+  it('has the heading Per seizoen of level 2 with its anchor, and a link to Seizoen per season', () => {
     const html = europeCard()
 
-    expect(html).toMatch(/<h2[^>]* id="europa-per-seizoen"/)
+    expect(html).toMatch(/<h2[^>]* id="per-seizoen"[^>]*>(?:<[^>]+>)*Per seizoen/)
     expect(rowLinksOf(html)).toEqual(['/wedstrijden/seizoen/2008-09', '/wedstrijden/seizoen/2000-01'])
   })
 

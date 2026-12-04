@@ -1259,7 +1259,7 @@ export const TextTableMoreColumns = meta.story({
   render: () => (
     <Card aria-labelledby="bekerseizoenen-kop" style={{ maxInlineSize: '21rem' }}>
       <Heading id="bekerseizoenen-kop" level={2}>
-        De beker per seizoen
+        Per seizoen
       </Heading>
       <DataTable.More>
         <DataTable

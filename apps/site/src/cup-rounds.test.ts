@@ -23,7 +23,7 @@ const lost = { goalsAgainst: 3, goalsFor: 1 }
 
 const current = '2026/27'
 
-/** The rows of the card for these matches, through the seasons of De beker per seizoen. */
+/** The rows of the card for these matches, through the seasons of Per seizoen. */
 const roundsOf = (matches: AllMatch[]) => cupRoundsOf(cupSeasonsOf(matches, current), current)
 
 describe('cupRoundsOf', () => {
@@ -52,14 +52,22 @@ describe('cupRoundsOf', () => {
     ])
   })
 
-  it('counts the Vierde ronde as the Achtste finale', () => {
+  it('counts the Vierde ronde as the Achtste finale in the seasons where it was the last sixteen', () => {
     expect(
       roundsOf([
+        cup('1992/93', '1992-12-15', 'Vierde ronde', lost),
+        cup('2008/09', '2009-01-20', 'Vierde ronde', lost),
         cup('2009/10', '2009-12-16', 'Vierde ronde', lost),
         cup('2009/10', '2009-11-11', 'Derde ronde'),
         cup('2024/25', '2025-01-15', 'Achtste finale', lost),
       ]),
-    ).toEqual([{ round: 'Achtste finale', seasons: 2 }])
+    ).toEqual([{ round: 'Achtste finale', seasons: 4 }])
+  })
+
+  it('counts the Vierde ronde of 2010/11, the last 32, as Eerder', () => {
+    expect(
+      roundsOf([cup('2010/11', '2010-11-09', 'Vierde ronde', lost), cup('2010/11', '2010-09-22', 'Derde ronde')]),
+    ).toEqual([{ round: 'Eerder', seasons: 1 }])
   })
 
   it('counts a season that ends in the Verliezersfinale, won or lost, as the Halve finale', () => {

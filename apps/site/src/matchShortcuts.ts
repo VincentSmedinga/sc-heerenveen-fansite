@@ -51,16 +51,16 @@ export const competitionTallyCard = { id: 'per-competitie', name: 'Per competiti
 export const europeByCountryCard = { id: 'europa-per-land', name: 'Europa per land' } as const
 
 /**
- * The name and the anchor of the card that says per season how far we got in the cup, on
- * Beker.
+ * The name and the anchor of the card that says per season how far we got, on Beker and on
+ * Europa: the page says which tournament it is (#1944).
  */
-export const cupBySeasonCard = { id: 'de-beker-per-seizoen', name: 'De beker per seizoen' } as const
+export const bySeasonCard = { id: 'per-seizoen', name: 'Per seizoen' } as const
 
 /** The same for the card that counts the seasons per last round of the cup on Beker (#1939). */
 export const cupRoundsCard = { id: 'hoe-ver-we-kwamen', name: 'Hoe ver we kwamen' } as const
 
-/** The same for our European matches, on Europa. */
-export const europeBySeasonCard = { id: 'europa-per-seizoen', name: 'Europa per seizoen' } as const
+/** The same for the card that counts the clubs that put us out of the cup on Beker (#1944). */
+export const cupEliminatedByCard = { id: 'uitgeschakeld-door', name: 'Uitgeschakeld door' } as const
 
 /** The name and the anchor of the card with our results per referee, on Rondom. */
 export const refereesCard = { id: 'scheidsrechters', name: 'Scheidsrechters' } as const
