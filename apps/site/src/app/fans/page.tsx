@@ -52,12 +52,13 @@ function introOf(invitations: readonly string[]) {
 /**
  * The areas of the page (issue 1948): from 52rem two equal columns of cards under the heading,
  * the first half of the cards on the left and the rest on the right, and the links under both.
- * On a phone and at 200% text one column, in the order of the source.
+ * On a phone and at 200% text one column, in the order of the source. With a single card there
+ * is no right column, so no empty row adds the space of the grid twice.
  */
-const areas = {
-  narrow: ['head', 'left', 'right', 'links'],
-  wide: ['head head', 'left right', 'links links'],
-}
+const areasOf = (twoColumns: boolean) => ({
+  narrow: twoColumns ? ['head', 'left', 'right', 'links'] : ['head', 'left', 'links'],
+  wide: ['head head', twoColumns ? 'left right' : 'left .', 'links links'],
+})
 
 /**
  * The cards in two halves, in their order: the first half for the left column and the rest
@@ -153,7 +154,7 @@ export default async function FansPage({
   )
 
   return (
-    <Page.Main areas={areas} columns="equal">
+    <Page.Main areas={areasOf(right.length > 0)} columns="equal">
       <Page.Cell area="head">
         <Heading level={1}>Fans</Heading>
         <Text appearance="intro">

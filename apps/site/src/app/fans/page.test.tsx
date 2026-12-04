@@ -336,5 +336,8 @@ describe('FansPage, its columns while no game is on', () => {
 
     expect(columns(html)).toEqual({ left: ['Wat komt er'], right: [] })
     expect(html).not.toContain('grid-area:right')
+    // Without a right column the areas have no row for it, so no empty row adds space.
+    expect(html).toContain('--hf-page-areas-narrow:&quot;head&quot; &quot;left&quot; &quot;links&quot;')
+    expect(html).toContain('&quot;left .&quot;')
   })
 })
