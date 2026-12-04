@@ -1445,7 +1445,10 @@ export async function searchPublic(
   return { hits, total: Number(found[0]?.total ?? 0) + Number(written[0]?.total ?? 0) }
 }
 
-/** The matches of `matchesWithGoals` with their `clubId` and the country of that club. */
+/**
+ * The matches of `matchesWithGoals` with their `clubId` and the name, the slug and the country
+ * of that club (`clubName`, `clubSlug` and `opponentCountry`).
+ */
 async function matchesWithClub(db: Database, where: SQL | undefined) {
   const rows = await db
     .select({
