@@ -57,6 +57,9 @@ test.describe('the links between the pages of a season', () => {
         )
         // The page of a player is `/spelers/<name>`: a name, not a season (#1087).
         .filter((target) => !/^\/spelers\/(?!\d{4}-\d{2}$|(?:doelpunten|speeltijd)(?:\/|$))/u.test(target))
+        // The page of a match of the season, `/wedstrijden/<season>/<match>`, keeps the season
+        // in its address; the made-up line-ups of persons.ts give some of them a page (#1880).
+        .filter((target) => !target.startsWith(`/wedstrijden/${slug}/`))
 
       // The menu alone links to two other pages of a season, so the walk cannot pass by finding
       // nothing.

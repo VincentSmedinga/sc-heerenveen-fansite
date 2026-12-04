@@ -719,7 +719,9 @@ test('an old address of a player answers 308 with the address of now', async ({ 
 
 // The table Per seizoen has a column for each figure that a season has (#1082): the made-up
 // goalkeeper and forward have the table of Wikipedia for 2002/03 and nothing for 2001/02, which
-// is a row of dashes with its sentence. The columns by line are tested without a browser.
+// is a row of dashes with its sentence. The forward also has made-up line-ups (#1880, see
+// persons.ts), which add the columns basis, geel and rood and 6 matches to the total. The
+// columns by line are tested without a browser.
 test('the table Per seizoen has the columns of the figures that we have, and a dash for a season without', async ({
   page,
 }) => {
@@ -730,13 +732,17 @@ test('the table Per seizoen has the columns of the figures that we have, and a d
   expect(await table.locator('thead th').allTextContents()).toEqual([
     'Seizoen',
     'gespeeld',
+    'basis',
     'minuten',
     'doelpunten',
     'assists',
+    'geel',
+    'rood',
   ])
   await expect(table.getByRole('row', { name: /2002\/03/ })).toContainText('28')
   await expect(table.getByRole('row', { name: /2001\/02/ })).toContainText('–')
-  await expect(table.getByRole('row', { name: /Totaal/ })).toContainText('28')
+  // 28 from Wikipedia and the 6 made-up line-ups.
+  await expect(table.getByRole('row', { name: /Totaal/ })).toContainText('34')
   await expect(page.getByText('Een streepje: van dat seizoen hebben we geen opstellingen.')).toBeVisible()
   await expect(page.getByText(/Cijfers van Wikipedia: \d{4}\/\d{2}/)).toBeVisible()
 
