@@ -74,7 +74,7 @@ const cardOf = (html: string, id: string) => {
 
 const rowLinksOf = (card: string) => [...card.matchAll(/<th scope="row"><a href="([^"]+)"/g)].map(([, href]) => href)
 
-const allHeadings = ['1 ', '2 europa-per-seizoen', '2 europa-per-land']
+const allHeadings = ['1 ', '2 per-seizoen', '2 europa-per-land']
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -97,7 +97,7 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/europa', () => {
-  it('has Europa as its only h1, then Europa per seizoen and Europa per land as h2', async () => {
+  it('has Europa as its only h1, then Per seizoen and Europa per land as h2', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual(allHeadings)
@@ -111,11 +111,11 @@ describe('the page /wedstrijden/europa', () => {
 
     expect(sections.map(([, label]) => label)).toEqual(['De seizoenen', 'De landen'])
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
-    expect(html.indexOf('id="europa-per-seizoen"')).toBeLessThan(sections[1]!.index)
+    expect(html.indexOf('id="per-seizoen"')).toBeLessThan(sections[1]!.index)
     expect(html.indexOf('id="europa-per-land"')).toBeGreaterThan(sections[1]!.index)
     expect(html).toContain('<section class="hf-card" aria-labelledby="europa-per-land">')
     expect(html).not.toContain('id="per-competitie"')
-    expect(html).not.toContain('id="de-beker-per-seizoen"')
+    expect(html).not.toContain('id="hoe-ver-we-kwamen"')
   })
 
   it('has no choice: no season picker and no switch of the competitions', async () => {
@@ -140,8 +140,8 @@ describe('the page /wedstrijden/europa', () => {
     expect(card.indexOf('Duitsland')).toBeLessThan(card.indexOf('Land onbekend'))
   })
 
-  it('has our European seasons under Europa per seizoen', async () => {
-    expect(rowLinksOf(cardOf(await render(), 'europa-per-seizoen'))).toEqual(['/wedstrijden/seizoen/2001-02'])
+  it('has our European seasons under Per seizoen', async () => {
+    expect(rowLinksOf(cardOf(await render(), 'per-seizoen'))).toEqual(['/wedstrijden/seizoen/2001-02'])
   })
 
   it('has the seasons alone when no European match is played yet', async () => {
@@ -159,7 +159,7 @@ describe('the page /wedstrijden/europa', () => {
 
     const html = await render()
 
-    expect(headingsOf(html)).toEqual(['1 ', '2 europa-per-seizoen'])
+    expect(headingsOf(html)).toEqual(['1 ', '2 per-seizoen'])
     expect(html).not.toContain('aria-label="De landen"')
     expect(keyFiguresOf(html)).toEqual([])
   })

@@ -26,13 +26,13 @@ describe('cupOutcomeOf', () => {
     ).toEqual({ kind: 'won' })
   })
 
-  it('names the round we lost in, in lower case', () => {
+  it('names the round we lost in, in lower case in the line and with a capital alone', () => {
     expect(
       cupOutcomeOf([
         cupMatch('Tweede ronde', '2025-09-01'),
         cupMatch('Achtste finale', '2025-12-01', { goalsAgainst: 2, goalsFor: 1 }),
       ]),
-    ).toEqual({ kind: 'lost', line: 'Uitgeschakeld in de achtste finale' })
+    ).toEqual({ kind: 'lost', line: 'Uitgeschakeld in de achtste finale', round: 'Achtste finale' })
   })
 
   it('counts a lost shoot-out as a loss', () => {
@@ -40,19 +40,20 @@ describe('cupOutcomeOf', () => {
       cupOutcomeOf([
         cupMatch('Derde ronde', '2012-12-19', { goalsAgainst: 2, goalsFor: 2, penaltiesAgainst: 7, penaltiesFor: 6 }),
       ]),
-    ).toEqual({ kind: 'lost', line: 'Uitgeschakeld in de derde ronde' })
+    ).toEqual({ kind: 'lost', line: 'Uitgeschakeld in de derde ronde', round: 'Derde ronde' })
   })
 
   it('says a lost final was lost, not that we were knocked out', () => {
     expect(cupOutcomeOf([cupMatch('Finale', '1997-05-01', { goalsAgainst: 4, goalsFor: 2 })])).toEqual({
       kind: 'lost',
       line: 'Verloren in de finale',
+      round: 'Finale',
     })
   })
 
   it('says a season that ends in the Verliezersfinale was out in the semi-final, won or lost', () => {
     const semi = cupMatch('Halve finale', '1998-05-07', { goalsAgainst: 3, goalsFor: 0 })
-    const out = { kind: 'lost', line: 'Uitgeschakeld in de halve finale' }
+    const out = { kind: 'lost', line: 'Uitgeschakeld in de halve finale', round: 'Halve finale' }
 
     expect(cupOutcomeOf([semi, cupMatch('Verliezersfinale', '1998-05-14', { goalsAgainst: 1, goalsFor: 3 })])).toEqual(
       out,

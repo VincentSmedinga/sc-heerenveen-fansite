@@ -100,7 +100,7 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // data has cup and European matches, so they have all four cards. The address
   // /wedstrijden/beker-en-europa is gone on purpose, without a redirect, and Per competitie
   // moved to Historie. Hoe ver we kwamen (#1939) is the card in the narrow column of Beker.
-  '/wedstrijden/beker': ['de-beker-per-seizoen', 'hoe-ver-we-kwamen'],
+  '/wedstrijden/beker': ['per-seizoen', 'hoe-ver-we-kwamen', 'uitgeschakeld-door'],
   // The theme page Doelpunten (#1815), of a season and of all seasons: the same three cards
   // with an anchor, and Doelpunten in een wedstrijd (#1823) is a fourth. The cards with a link
   // on the theme pages have none (#1818).
@@ -117,7 +117,7 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'strafschoppen',
   ],
   // The theme page Europa (#1938), split from Beker en Europa as Beker above.
-  '/wedstrijden/europa': ['europa-per-seizoen', 'europa-per-land'],
+  '/wedstrijden/europa': ['per-seizoen', 'europa-per-land'],
   // The theme page Historie (#1816): the chart, the table of the seasons, the head coaches and
   // Per competitie (#1938).
   // The card Mijlpalen (#1824, anchor `mijlpalen`) needs 250 matches of the Eredivisie in the

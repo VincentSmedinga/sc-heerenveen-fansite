@@ -22,8 +22,8 @@ export const europeMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(e
 /**
  * Europa, `/wedstrijden/europa`: our European seasons since 1990/91 and the countries of our
  * opponents there (#1938). It is a theme page (see ThemePage) without a choice, so it reads no
- * `?competitie=`, with two columns as wide as each other: Europa per seizoen on the left and
- * Europa per land on the right. A European match that is still to come gives a season, and no
+ * `?competitie=`, with two columns as wide as each other: Per seizoen on the left and Europa
+ * per land on the right. A European match that is still to come gives a season, and no
  * country yet, so then there is no second column. Without a European match there is a sentence
  * in place of the figures and the cards.
  */

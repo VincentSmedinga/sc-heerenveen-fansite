@@ -311,7 +311,9 @@ export async function listAllMatchDays(db: Database) {
  * all seasons. It is three queries for all of them, as for one season, so it costs a
  * little more than the page of a season and nothing per season. Each match also has
  * `opponentCountry`, the country of the club of the opponent as the club has it now (#1264), or
- * null for a club without one, for the card Europa per land.
+ * null for a club without one, for the card Europa per land, and `clubName` and `clubSlug`, the
+ * name and the slug of that club as Tegenstanders has them, for the card Uitgeschakeld door
+ * (#1944).
  */
 export async function listAllMatches(db: Database) {
   return (await matchesWithClub(db, undefined)).map(({ clubId, ...match }) => {
@@ -1451,6 +1453,8 @@ async function matchesWithClub(db: Database, where: SQL | undefined) {
       afterNinetyFor: matches.afterNinetyFor,
       attendance: matches.attendance,
       clubId: matches.clubId,
+      clubName: clubs.name,
+      clubSlug: clubs.slug,
       competition: matches.competition,
       dataSource: matches.dataSource,
       dateText: matches.dateText,
@@ -1485,8 +1489,10 @@ async function matchesWithClub(db: Database, where: SQL | undefined) {
 async function matchesWithGoals(db: Database, where: SQL | undefined) {
   // The pages of a season need neither the `id` nor the club, so they stay out of what they
   // get.
-  return (await matchesWithClub(db, where)).map(({ clubId, opponentCountry, ...match }) => {
+  return (await matchesWithClub(db, where)).map(({ clubId, clubName, clubSlug, opponentCountry, ...match }) => {
     void clubId
+    void clubName
+    void clubSlug
     void opponentCountry
 
     return omitId(match)

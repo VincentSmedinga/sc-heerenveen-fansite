@@ -1554,7 +1554,8 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(cupHistoryHtml, /<th scope="row"><a href="\/wedstrijden\/zoeken\?competitie=eredivisie"/)
     // The theme pages Beker and Europa (#1938): no choice, the key figures, their cards and
     // their link in the bar as the current one. The made-up opponents of Europe have no
-    // country, so the figure of the countries is left out.
+    // country, so the figure of the countries is left out. The made-up club that put us out of
+    // the cup in 1992/93 and 1996/97 has a row in Uitgeschakeld door (#1944).
     const cupPage = await fetch(`${origin}/wedstrijden/beker?competitie=onzin`)
     const cupHtml = await cupPage.text()
     assert.equal(cupPage.status, 200)
@@ -1564,7 +1565,11 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(cupHtml, /<select|aria-label="Welke wedstrijden"|Op deze pagina/)
     assert.deepEqual(
       [...cupHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
-      ['2 de-beker-per-seizoen', '2 hoe-ver-we-kwamen'],
+      ['2 per-seizoen', '2 hoe-ver-we-kwamen', '2 uitgeschakeld-door'],
+    )
+    assert.match(
+      cupHtml,
+      /id="uitgeschakeld-door".*?<th scope="row"><a href="\/tegenstanders\/sv-archiefdorp">SV Archiefdorp<\/a><\/th><td[^>]*>2<\/td>/s,
     )
     assert.match(
       cupHtml,
@@ -1580,7 +1585,7 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(europeHtml, /<select|aria-label="Welke wedstrijden"|Op deze pagina/)
     assert.deepEqual(
       [...europeHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
-      ['2 europa-per-seizoen', '2 europa-per-land'],
+      ['2 per-seizoen', '2 europa-per-land'],
     )
     assert.match(europeHtml, /<span class="hf-key-figure-label">wedstrijd(?:en)? in Europa<\/span>/)
     assert.match(europeHtml, closedWikipediaCredit)

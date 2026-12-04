@@ -448,8 +448,9 @@ De pagina's komen uit `wikipedia_pages` (alleen die van de wedstrijden, niet de 
 De pagina's laden niets van een ander domein en hebben geen JavaScript nodig, en er staan geen clubwapens, alleen de namen.
 
 `pnpm test:a11y` gebruikt de verzonnen wedstrijden, stand en uitslagen van alle clubs van de seed (`madeUpMatches`, `madeUpTable` en `madeUpLeagueResults`), met de pagina's die ze bronnen (`madeUpWikipediaPages`).
-Vier verzonnen wedstrijden van de sc Heerenveen Fansite (`madeUpOldMatches`, in 1992/93, 1996/97 en 2004/05) laten de nieuwe competities, een dag zonder tijd en de bronvermelding van het archief zien.
+Vijf verzonnen wedstrijden van de sc Heerenveen Fansite (`madeUpOldMatches`, in 1992/93, 1996/97 en 2004/05) laten de nieuwe competities, een dag zonder tijd en de bronvermelding van het archief zien.
 De verloren kwartfinale van de beker in 1996/97 is een afgelopen bekerseizoen, zodat Beker de kaart Hoe ver we kwamen heeft.
+De achtste finale van 1992/93, verloren na verlenging tegen dezelfde club, geeft Uitgeschakeld door een rij en Per seizoen een "n.v.".
 Voor de pagina van Testdorp FC zet ze er drie oudere wedstrijden bij (`e2e/older-meetings.ts`).
 Die club heeft dan vijf gespeelde wedstrijden en zijn pagina toont de rij "Laatste wedstrijden".
 De andere clubs hebben er minder en hebben geen rij.
@@ -523,16 +524,21 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Het lopende seizoen toont de lijn tot de laatste complete ronde.
   Een seizoen zonder uitslagen van alle clubs, of met afgetrokken punten, heeft de kaart niet.
 - **Beker** (`app/wedstrijden/beker`) en **Europa** (`app/wedstrijden/europa`): alle seizoenen, zonder keuze, en de pagina's lezen `?competitie=` niet (#1938).
-  Beker heeft De beker per seizoen in de brede kolom en Hoe ver we kwamen (`CupRoundsCard`) in de smalle kolom (#1939).
-  Hoe ver we kwamen telt per ronde vanaf de achtste finale hoeveel seizoenen daar eindigden, en `src/cup-rounds.ts` rekent dat uit met de seizoenen van De beker per seizoen.
-  Zonder afgelopen bekerseizoen is er geen kaart en blijft de smalle kolom leeg.
-  Europa heeft twee even brede kolommen: links Europa per seizoen en rechts Europa per land (`CountryTallyCard`), met alle Europese wedstrijden.
-  De kaarten per seizoen staan in `src/CupEuropeSeasonCards.tsx` (#1819), het nieuwste seizoen bovenaan, en `src/cup-europe-seasons.ts` rekent ze uit.
+  Beker heeft Per seizoen in de brede kolom, en Hoe ver we kwamen (`CupRoundsCard`, #1939) en Uitgeschakeld door (`CupEliminatedByCard`, #1944) in de smalle kolom Rondes en tegenstanders.
+  Hoe ver we kwamen telt per ronde vanaf de achtste finale hoeveel seizoenen daar eindigden, en `src/cup-rounds.ts` rekent dat uit met de seizoenen van Per seizoen.
+  Uitgeschakeld door telt per seizoen de club die ons als laatste versloeg, ook in de finale, en `src/cup-eliminated-by.ts` rekent dat uit met dezelfde seizoenen.
+  Een club telt met de naam en de pagina die Tegenstanders haar geeft, niet met de naam van die dag.
+  De clubs van twee keer of meer staan in een tabel met een link naar hun pagina, die van één keer in een zin eronder.
+  Zonder afgelopen bekerseizoen zijn er geen kaarten en is er geen smalle kolom.
+  Europa heeft twee even brede kolommen: links Per seizoen en rechts Europa per land (`CountryTallyCard`), met alle Europese wedstrijden.
+  De kaarten Per seizoen van Beker en Europa hebben allebei het anker `#per-seizoen`; ze staan in `src/CupEuropeSeasonCards.tsx` (#1819), het nieuwste seizoen bovenaan, en `src/cup-europe-seasons.ts` rekent ze uit.
   Een seizoen linkt naar zijn pagina Seizoen.
-  De beker per seizoen zegt hoe ver we kwamen (`cupOutcomeOf`), of "Nog bezig" voor het lopende seizoen (`cupRunningOf`), met de laatste gespeelde wedstrijd, die naar haar pagina linkt als die er is.
+  Per seizoen op Beker zegt alleen de ronde waarin we eruit gingen, zoals "Kwartfinale", of "Gewonnen", of "Nog bezig" voor het lopende seizoen (`cupRunningOf`), met de laatste gespeelde wedstrijd, die naar haar pagina linkt als die er is.
+  De laatste wedstrijd schrijft "n.v." na verlenging en "(5–4 n.s.)" na strafschoppen, en een regel onder de tabel geeft de volle woorden van de afkortingen die erin staan.
   Een zin onder de tabel noemt de eerdere seizoenen zonder bekerwedstrijden.
-  Europa per seizoen telt de Europese bekers van de schakelaar: het toernooi, en de ronde van de laatste wedstrijd zonder het deel na de komma.
-  De bekerwedstrijden van 1990/91 tot en met 2006/07 hebben de naam van hun ronde (#1866), en een seizoen dat eindigt in de Verliezersfinale van 1997/98 zegt "Uitgeschakeld in de halve finale", ook als we die wedstrijd wonnen.
+  Per seizoen op Europa telt de Europese bekers van de schakelaar: het toernooi, en de ronde van de laatste wedstrijd zonder het deel na de komma.
+  De bekerwedstrijden van 1990/91 tot en met 2006/07 hebben de naam van hun ronde (#1866).
+  Een verloren finale is "Finale", en een seizoen dat eindigt in de Verliezersfinale van 1997/98 is "Halve finale", ook als we die wedstrijd wonnen; Seizoen zegt het in een zin (`cupOutcomeOf`), zoals "uitgeschakeld in de halve finale".
   Een Europese wedstrijd van de oude seizoenen heeft nog een ronde zonder naam, zoals "Wedstrijd 6": dat is een streepje met een voetnoot.
   Op een smalle kaart staan de laatste wedstrijd en het toernooi achter "Toon meer".
   Een regel in Europa per land linkt naar Zoeken in wedstrijden, met dat land en Europa gekozen; "Land onbekend" linkt niet.

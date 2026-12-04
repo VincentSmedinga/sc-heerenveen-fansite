@@ -2464,6 +2464,8 @@ describe('recordsOf', () => {
   const run = (scores: [number, number, string][], extra: Partial<PublicMatch> = {}) =>
     scores.map(([goalsFor, goalsAgainst, season], index) => ({
       ...match(`Speelronde ${index + 1}`, 'played', `2026-08-${String(index + 1).padStart(2, '0')}`),
+      clubName: null,
+      clubSlug: null,
       goalsAgainst,
       goalsFor,
       opponentCountry: null,

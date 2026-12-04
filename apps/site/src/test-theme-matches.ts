@@ -23,6 +23,8 @@ const goal = (minute: number, ours: boolean, penalty = false, stoppageMinutes: n
 
 const themed = (match: Partial<PublicMatch>): AllMatch => ({
   ...(matchData.matches[0] as PublicMatch),
+  clubName: null,
+  clubSlug: null,
   opponentCountry: null,
   season: '2025/26',
   ...match,

@@ -41,6 +41,8 @@ vi.mock('#src/report-data', () => ({ getMatchPages: vi.fn() }))
 const matches: AllMatch[] = [
   {
     ...(matchData.matches[0] as PublicMatch),
+    clubName: null,
+    clubSlug: null,
     competition: 'Eerste divisie',
     dataSource: 'oude-fansite',
     matchDate: '1991-09-01',
@@ -49,7 +51,13 @@ const matches: AllMatch[] = [
     season: '1991/92',
   },
   ...earlierResults,
-  { ...(matchData.matches[0] as PublicMatch), opponentCountry: null, season: '2026/27' },
+  {
+    ...(matchData.matches[0] as PublicMatch),
+    clubName: null,
+    clubSlug: null,
+    opponentCountry: null,
+    season: '2026/27',
+  },
 ]
 
 const row = (position: number, competition: 'Eerste divisie' | 'Eredivisie' = 'Eredivisie') => ({

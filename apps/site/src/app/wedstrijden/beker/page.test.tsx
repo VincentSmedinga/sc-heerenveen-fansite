@@ -22,7 +22,10 @@ vi.mock('#src/matches', async (importOriginal) => ({
 vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
 vi.mock('#src/report-data', () => ({ getMatchPages: vi.fn() }))
 
-const [league, draw, cupDefeat] = earlierResults as [AllMatch, AllMatch, AllMatch]
+const [league, draw, cupDefeatOf2025] = earlierResults as [AllMatch, AllMatch, AllMatch]
+
+// The club of the defeat in the cup of 2025/26 is the club of the lost final of 2000/01 too.
+const cupDefeat: AllMatch = { ...cupDefeatOf2025, clubName: 'Voorbeeld United', clubSlug: 'voorbeeld-united' }
 
 const european = (opponent: string, opponentCountry: null | string, matchDate: string): AllMatch => ({
   ...league,
@@ -76,7 +79,7 @@ const sectionsOf = (html: string) =>
 
 const rowLinksOf = (card: string) => [...card.matchAll(/<th scope="row"><a href="([^"]+)"/g)].map(([, href]) => href)
 
-const allHeadings = ['1 ', '2 de-beker-per-seizoen', '2 hoe-ver-we-kwamen']
+const allHeadings = ['1 ', '2 per-seizoen', '2 hoe-ver-we-kwamen', '2 uitgeschakeld-door']
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -98,7 +101,7 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/beker', () => {
-  it('has Beker as its only h1, and De beker per seizoen and Hoe ver we kwamen as h2', async () => {
+  it('has Beker as its only h1, and Per seizoen, Hoe ver we kwamen and Uitgeschakeld door as h2', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual(allHeadings)
@@ -106,23 +109,43 @@ describe('the page /wedstrijden/beker', () => {
     expect(html).not.toContain('Op deze pagina')
   })
 
-  it('has De beker per seizoen in the wide column and Hoe ver we kwamen in the narrow one', async () => {
+  it('has Per seizoen in the wide column, and Hoe ver we kwamen and Uitgeschakeld door in the narrow one', async () => {
     const html = await render()
 
-    expect(sectionsOf(html)).toEqual(['De beker', 'De rondes'])
+    expect(sectionsOf(html)).toEqual(['De beker', 'Rondes en tegenstanders'])
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-side)')
     expect(html).toContain('&quot;main side&quot;')
-    expect(html.indexOf('aria-label="De rondes"')).toBeLessThan(html.indexOf('id="hoe-ver-we-kwamen"'))
+    expect(html.indexOf('aria-label="Rondes en tegenstanders"')).toBeLessThan(html.indexOf('id="hoe-ver-we-kwamen"'))
+    expect(html.indexOf('id="hoe-ver-we-kwamen"')).toBeLessThan(html.indexOf('id="uitgeschakeld-door"'))
     expect(html).not.toContain('id="per-competitie"')
     expect(html).not.toContain('id="europa-per')
   })
 
-  it('counts the seasons by the same last round as De beker per seizoen', async () => {
+  it('counts the seasons by the same last round as Per seizoen', async () => {
     // 2001/02 and 2000/01 end in a final, won and lost, and 2025/26 in the Tweede ronde.
     const card = cardOf(await render(), 'hoe-ver-we-kwamen')
     const rows = [...card.matchAll(/<tr><th scope="row">(.*?)<\/th><td[^>]*>(.*?)<\/td><\/tr>/gs)]
 
     expect(rows.map(([, round, seasons]) => `${round} ${seasons}`)).toEqual(['Finale 2', 'Eerder 1'])
+  })
+
+  it('counts the club that put us out of the cup in the seasons of Hoe ver we kwamen, without the cup we won', async () => {
+    // The lost final of 2000/01 and the Tweede ronde of 2025/26; 2001/02 we won.
+    const card = cardOf(await render(), 'uitgeschakeld-door')
+
+    expect(card).toMatch(
+      /<tr><th scope="row"><a href="\/tegenstanders\/voorbeeld-united">Voorbeeld United<\/a><\/th><td[^>]*>2<\/td><\/tr>/,
+    )
+    expect(card).not.toContain('Eén keer')
+  })
+
+  it('says in Per seizoen only the round we went out in', async () => {
+    const card = cardOf(await render(), 'per-seizoen')
+    const rounds = [...card.matchAll(/<\/th><td>(.*?)<\/td>/g)].map(([, round]) => round)
+
+    expect(rounds).toEqual(['Tweede ronde', 'Gewonnen', 'Finale'])
+    expect(card).not.toMatch(/Uitgeschakeld in de|Verloren in de/)
+    expect(card).toContain('n.s. na strafschoppen</p>')
   })
 
   it('leaves the narrow column empty while no season of the cup has ended', async () => {
@@ -136,6 +159,7 @@ describe('the page /wedstrijden/beker', () => {
     expect(sectionsOf(html)).toEqual(['De beker'])
     expect(html).toContain('&quot;main .&quot;')
     expect(html).not.toContain('id="hoe-ver-we-kwamen"')
+    expect(html).not.toContain('id="uitgeschakeld-door"')
   })
 
   it('has no choice: no season picker and no switch of the competitions', async () => {
@@ -160,7 +184,7 @@ describe('the page /wedstrijden/beker', () => {
       new Map([[matchPageKey(final), { href: '/wedstrijden/2001-02/finale', live: false, preview: false }]]),
     )
 
-    const card = cardOf(await render(), 'de-beker-per-seizoen')
+    const card = cardOf(await render(), 'per-seizoen')
 
     expect(rowLinksOf(card)).toEqual([
       '/wedstrijden/seizoen/2025-26',
@@ -181,7 +205,7 @@ describe('the page /wedstrijden/beker', () => {
   it('says which earlier seasons have no cup match', async () => {
     vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2010/11', '2001/02', '2000/01'])
 
-    expect(cardOf(await render(), 'de-beker-per-seizoen')).toContain('Van 2010/11 hebben we geen bekerwedstrijden.')
+    expect(cardOf(await render(), 'per-seizoen')).toContain('Van 2010/11 hebben we geen bekerwedstrijden.')
   })
 
   it('credits Wikipedia', async () => {

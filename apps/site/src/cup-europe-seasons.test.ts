@@ -24,6 +24,7 @@ describe('cupSeasonsOf', () => {
     cup('2008/09', '2009-05-17', 'Finale', { goalsAgainst: 2, goalsFor: 2, penaltiesAgainst: 4, penaltiesFor: 5 }),
     cup('1992/93', '1993-05-20', 'Finale', lost),
     cup('1997/98', '1998-05-14', 'Verliezersfinale', { goalsAgainst: 1, goalsFor: 3 }),
+    cup('1997/98', '1998-05-07', 'Halve finale', lost),
     cup('1990/91', '1990-10-14', 'Wedstrijd 1', lost),
     cup('1996/97', '1997-05-08', 'Finale', lost),
     cup('2011/12', '2012-03-21', 'Halve finale', lost),
@@ -56,6 +57,30 @@ describe('cupSeasonsOf', () => {
       '2008/09': { kind: 'text', text: 'Gewonnen' },
       '2011/12': { kind: 'text', text: 'Uitgeschakeld in de halve finale' },
       '2026/27': { kind: 'text', text: 'Nog bezig' },
+    })
+  })
+
+  it('has the round we went out in alone, Finale for a lost final and Halve finale for the Verliezersfinale', () => {
+    expect(Object.fromEntries(seasons.map(({ outIn, season }) => [season, outIn]))).toEqual({
+      '1990/91': undefined,
+      '1992/93': 'Finale',
+      '1996/97': 'Finale',
+      '1997/98': 'Halve finale',
+      '2008/09': undefined,
+      '2011/12': 'Halve finale',
+      '2026/27': undefined,
+    })
+  })
+
+  it('has the match that put us out: the last one, and the semi-final before the Verliezersfinale', () => {
+    expect(Object.fromEntries(seasons.map(({ outBy, season }) => [season, outBy?.matchDate]))).toEqual({
+      '1990/91': undefined,
+      '1992/93': '1993-05-20',
+      '1996/97': '1997-05-08',
+      '1997/98': '1998-05-07',
+      '2008/09': undefined,
+      '2011/12': '2012-03-21',
+      '2026/27': undefined,
     })
   })
 
