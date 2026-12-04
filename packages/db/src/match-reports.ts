@@ -1,7 +1,7 @@
 import type { MatchReport as ReportForRules, ReportMatch } from '@fansite/shared/match-report'
 
 import { minutesPlayed, playedMatch } from '@fansite/shared/match-report'
-import { and, asc, eq, getTableColumns, inArray, isNull, ne, or } from 'drizzle-orm'
+import { and, asc, desc, eq, getTableColumns, inArray, isNull, ne, or } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/mysql-core'
 
 import type { Database } from './client.ts'
@@ -485,8 +485,11 @@ export async function readMatchReport(db: ReportDatabase, matchId: number): Prom
     return undefined
   }
 
+  // Our team first, then the opponent, each in the order of its line-up (#1937).
   const [appearances, substitutions, cards, incidents, goals, shootout] = await Promise.all([
-    selectReportAppearances(db).where(eq(matchAppearances.matchId, matchId)).orderBy(asc(matchAppearances.id)),
+    selectReportAppearances(db)
+      .where(eq(matchAppearances.matchId, matchId))
+      .orderBy(desc(matchAppearances.ours), asc(matchAppearances.place), asc(matchAppearances.id)),
     db.select().from(matchSubstitutions).where(eq(matchSubstitutions.matchId, matchId)),
     db.select().from(matchCards).where(eq(matchCards.matchId, matchId)),
     db.select().from(matchIncidents).where(eq(matchIncidents.matchId, matchId)),
@@ -1069,7 +1072,9 @@ async function readStoredReports(db: ReportDatabase, ids: number[]) {
 
   const [reports, appearances, substitutions, cards, incidents, goals, shootout] = await Promise.all([
     db.select().from(matchReports).where(inArray(matchReports.matchId, ids)),
-    selectReportAppearances(db).where(inArray(matchAppearances.matchId, ids)).orderBy(asc(matchAppearances.id)),
+    selectReportAppearances(db)
+      .where(inArray(matchAppearances.matchId, ids))
+      .orderBy(desc(matchAppearances.ours), asc(matchAppearances.place), asc(matchAppearances.id)),
     db.select().from(matchSubstitutions).where(inArray(matchSubstitutions.matchId, ids)),
     db.select().from(matchCards).where(inArray(matchCards.matchId, ids)),
     db.select().from(matchIncidents).where(inArray(matchIncidents.matchId, ids)),

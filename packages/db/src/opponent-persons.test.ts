@@ -84,7 +84,7 @@ const addPerson = async (name: string) => {
 const addAppearance = async (name: string, values: Partial<typeof matchAppearances.$inferInsert> = {}) => {
   const [added] = await database.db
     .insert(matchAppearances)
-    .values({ matchId, ours: false, sourceName: name, starter: true, ...values })
+    .values({ matchId, ours: false, place: 1, sourceName: name, starter: true, ...values })
     .$returningId()
 
   return added?.id ?? 0

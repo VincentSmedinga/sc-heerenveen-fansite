@@ -349,6 +349,7 @@ export async function addRatingMatch(email: string, { coach = false }: { coach?:
       await db.insert(matchAppearances).values({
         matchId,
         ours: true,
+        place: 1,
         playerId: player.insertId,
         shirtNumber: index + 1,
         sourceName: name,

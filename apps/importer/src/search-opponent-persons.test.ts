@@ -106,7 +106,7 @@ async function addMatch(clubId: number, season: string, ...names: string[]) {
   if (names.length > 0) {
     await connection.db
       .insert(matchAppearances)
-      .values(names.map((name) => ({ matchId, ours: false, sourceName: name, starter: true })))
+      .values(names.map((name) => ({ matchId, ours: false, place: 1, sourceName: name, starter: true })))
   }
 
   return matchId
@@ -386,7 +386,7 @@ describe('searchOpponentPersons', () => {
     await addMatch(without, '1995/96', 'Zonder Nummer')
     await connection.db
       .insert(matchAppearances)
-      .values({ matchId, ours: true, sourceName: 'Een Van Ons', starter: true })
+      .values({ matchId, ours: true, place: 1, sourceName: 'Een Van Ons', starter: true })
 
     const [named] = await connection.db.insert(persons).values({ name: 'Via Naam' }).$returningId()
 

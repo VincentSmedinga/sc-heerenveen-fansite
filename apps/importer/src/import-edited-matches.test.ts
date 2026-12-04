@@ -466,7 +466,7 @@ describe('Wikipedia has something else', () => {
 
     const [appearance] = await database.db
       .insert(matchAppearances)
-      .values({ matchId, ours: true, shirtNumber: 9, sourceName: 'Oyen', starter: true })
+      .values({ matchId, ours: true, place: 1, shirtNumber: 9, sourceName: 'Oyen', starter: true })
       .$returningId()
 
     await enter(roundOne, {}, ['goals'], [{ minute: 52, ours: true, player: 'Oyen' }])
@@ -1321,8 +1321,8 @@ describe('a match with a report (issue 1077)', () => {
     const [scorer, passer] = await database.db
       .insert(matchAppearances)
       .values([
-        { matchId, ours: true, shirtNumber: 9, sourceName: 'Oyen', starter: true },
-        { matchId, ours: true, shirtNumber: 7, sourceName: 'Klaverboer', starter: true },
+        { matchId, ours: true, place: 1, shirtNumber: 9, sourceName: 'Oyen', starter: true },
+        { matchId, ours: true, place: 2, shirtNumber: 7, sourceName: 'Klaverboer', starter: true },
       ])
       .$returningId()
 

@@ -1112,9 +1112,15 @@ describe('the shirt number that changes in a season (#1076)', () => {
   /** A saved line-up of the match with the player in it, with the number he wore. */
   const lineUp = async (playerId: number, shirtNumber: number) => {
     await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
-    await database.db
-      .insert(matchAppearances)
-      .values({ matchId, ours: true, playerId, shirtNumber, sourceName: 'Pelle van Amersfoort', starter: true })
+    await database.db.insert(matchAppearances).values({
+      matchId,
+      ours: true,
+      place: 1,
+      playerId,
+      shirtNumber,
+      sourceName: 'Pelle van Amersfoort',
+      starter: true,
+    })
   }
 
   it('understands the previous number and the day, and wants both or neither', () => {

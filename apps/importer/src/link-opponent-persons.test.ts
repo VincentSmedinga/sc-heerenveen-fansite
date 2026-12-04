@@ -113,8 +113,8 @@ describe('importOpponentPersons', () => {
     const [person] = await database.db.insert(persons).values({ name: 'Jan de Vries' }).$returningId()
 
     await database.db.insert(matchAppearances).values([
-      { matchId, ours: false, sourceName: 'Jan de Vries', starter: true },
-      { matchId, ours: false, sourceName: 'Onbekend Persoon', starter: true },
+      { matchId, ours: false, place: 1, sourceName: 'Jan de Vries', starter: true },
+      { matchId, ours: false, place: 2, sourceName: 'Onbekend Persoon', starter: true },
     ])
 
     expect(await importOpponentPersons(database.db)).toEqual([

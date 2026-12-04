@@ -87,6 +87,7 @@ async function addPlayer(name: string, options: { inLineUp: boolean; inSquad?: b
     await database.db.insert(matchAppearances).values({
       matchId,
       ours: true,
+      place: 1,
       playerId: result.insertId,
       shirtNumber: result.insertId,
       sourceName: name,

@@ -81,7 +81,7 @@ async function appearance(matchId: number, name: string, shirtNumber: number, st
   const playerId = await ourPlayer(playerName, shirtNumber === 1 ? 'doelman' : 'middenvelder')
   const [inserted] = await database.db
     .insert(matchAppearances)
-    .values({ matchId, ours: true, playerId, shirtNumber, sourceName: name, starter })
+    .values({ matchId, ours: true, place: 1, playerId, shirtNumber, sourceName: name, starter })
     .$returningId()
 
   return inserted!.id

@@ -51,7 +51,7 @@ beforeEach(async () => {
 async function appearance(matchId: number, name: string, playerId: number, starter = true) {
   const [inserted] = await database.db
     .insert(matchAppearances)
-    .values({ matchId, ours: true, playerId, shirtNumber: playerId + 20, sourceName: name, starter })
+    .values({ matchId, ours: true, place: 1, playerId, shirtNumber: playerId + 20, sourceName: name, starter })
     .$returningId()
 
   return inserted!.id

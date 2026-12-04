@@ -72,7 +72,7 @@ const season = '2026/27'
 async function appearance(matchId: number, values: Partial<NewMatchAppearance> & { sourceName: string }) {
   const [inserted] = await database.db
     .insert(matchAppearances)
-    .values({ matchId, ours: true, shirtNumber: 1, starter: true, ...values })
+    .values({ matchId, ours: true, place: 1, shirtNumber: 1, starter: true, ...values })
     .$returningId()
 
   return inserted!.id
@@ -150,7 +150,8 @@ describe('the tables of a report', () => {
 
     const stored = await readMatchReport(database.db, matchId)
 
-    expect(reportForRules(stored!).appearances.map((one) => one.shirtNumber)).toEqual([null, null, null, null, 9])
+    // Our team first, then the opponent (#1937).
+    expect(reportForRules(stored!).appearances.map((one) => one.shirtNumber)).toEqual([null, null, 9, null, null])
   })
 
   it('needs a name, a shirt number from 1 to 99, and a report to belong to', async () => {
@@ -377,6 +378,24 @@ describe('what goes with what', () => {
 describe('reading a report', () => {
   it('gives nothing for a match without a report', async () => {
     expect(await readMatchReport(database.db, await playedMatch())).toBeUndefined()
+  })
+
+  it('gives our players and then the opponent, each in the order of their place and not of their id (#1937)', async () => {
+    const matchId = await playedMatch()
+
+    await database.db.insert(matchReports).values({ matchId, status: 'bezig' })
+    // Added in another order than the line-up, as a row that was added again later.
+    await appearance(matchId, { ours: false, place: 1, shirtNumber: 1, sourceName: 'Tegenstander' })
+    await appearance(matchId, { place: 3, shirtNumber: 9, sourceName: 'Spits' })
+    await appearance(matchId, { place: 1, shirtNumber: 1, sourceName: 'Keeper' })
+    await appearance(matchId, { place: 2, shirtNumber: 4, sourceName: 'Verdediger' })
+
+    expect((await readMatchReport(database.db, matchId))?.appearances.map((one) => one.sourceName)).toEqual([
+      'Keeper',
+      'Verdediger',
+      'Spits',
+      'Tegenstander',
+    ])
   })
 
   it('gives the events in the order of the minute, the added time and then id', async () => {

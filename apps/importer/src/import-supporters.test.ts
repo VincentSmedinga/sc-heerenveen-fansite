@@ -219,6 +219,7 @@ describe('the closing of the window of the Uitblinker in the import', () => {
       .values({
         matchId: match?.id ?? 0,
         ours: true,
+        place: 1,
         playerId: player?.id ?? 0,
         sourceName: 'Test Speler',
         starter: true,

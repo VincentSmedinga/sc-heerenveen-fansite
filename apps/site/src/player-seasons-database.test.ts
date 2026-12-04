@@ -65,7 +65,7 @@ async function match(season: string, day: number, goalsAgainst: number, report: 
 const appear = async (matchId: number, playerId: number, shirtNumber: number, starter = true) => {
   const [{ insertId }] = await database.db
     .insert(matchAppearances)
-    .values({ matchId, ours: true, playerId, shirtNumber, sourceName: `Speler ${shirtNumber}`, starter })
+    .values({ matchId, ours: true, place: 1, playerId, shirtNumber, sourceName: `Speler ${shirtNumber}`, starter })
 
   return insertId
 }
@@ -196,7 +196,7 @@ describe('reading the seasons of a person', () => {
     const out = await appear(first, playerId, 4)
     const [{ insertId: other }] = await database.db
       .insert(matchAppearances)
-      .values({ matchId: first, ours: true, shirtNumber: 14, sourceName: 'Invaller', starter: false })
+      .values({ matchId: first, ours: true, place: 1, shirtNumber: 14, sourceName: 'Invaller', starter: false })
 
     await database.db
       .insert(matchSubstitutions)
@@ -235,7 +235,7 @@ describe('reading the seasons of a person', () => {
     const cameOn = await appear(second, playerId, 12, false)
     const [{ insertId: out }] = await database.db
       .insert(matchAppearances)
-      .values({ matchId: second, ours: true, shirtNumber: 5, sourceName: 'Basisspeler', starter: true })
+      .values({ matchId: second, ours: true, place: 1, shirtNumber: 5, sourceName: 'Basisspeler', starter: true })
 
     await database.db
       .insert(matchSubstitutions)
@@ -260,13 +260,13 @@ describe('reading the minutes of a person', () => {
       for (let number = 20; number < 20 + count; number += 1) {
         await database.db
           .insert(matchAppearances)
-          .values({ matchId, ours: true, shirtNumber: number, sourceName: `Maat ${number}`, starter: true })
+          .values({ matchId, ours: true, place: 1, shirtNumber: number, sourceName: `Maat ${number}`, starter: true })
       }
     }
     const substitute = async (matchId: number) => {
       const [{ insertId }] = await database.db
         .insert(matchAppearances)
-        .values({ matchId, ours: true, shirtNumber: 14, sourceName: 'Invaller', starter: false })
+        .values({ matchId, ours: true, place: 1, shirtNumber: 14, sourceName: 'Invaller', starter: false })
 
       return insertId
     }

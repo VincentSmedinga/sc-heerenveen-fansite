@@ -116,16 +116,18 @@ describe('the line-ups in a 4-3-3 from the database', () => {
       ...Array.from({ length: starters }, (_nothing, index) => ({
         matchId: insertId,
         ours: true,
+        place: index + 1,
         sourceName: `Speler ${index + 1}`,
         starter: true,
       })),
       ...Array.from({ length: bench }, (_nothing, index) => ({
         matchId: insertId,
         ours: true,
+        place: starters + index + 1,
         sourceName: `Bank ${index + 1}`,
         starter: false,
       })),
-      { matchId: insertId, ours: false, sourceName: 'Tegenstander', starter: true },
+      { matchId: insertId, ours: false, place: 1, sourceName: 'Tegenstander', starter: true },
     ])
 
     return insertId

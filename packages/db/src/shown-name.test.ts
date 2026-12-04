@@ -114,9 +114,9 @@ describe('the name of a line, a goal and a player of an opponent', () => {
     await database.db.insert(matchReports).values({ matchId, status: 'bezig' })
     await database.db.insert(matchAppearances).values([
       // A line of ours takes the person of its row, also when the line names another.
-      { matchId, ours: true, personId: theirs, playerId: player, sourceName: 'Bron een', starter: true },
-      { matchId, ours: false, personId: theirs, sourceName: 'Bron twee', starter: true },
-      { matchId, ours: false, sourceName: 'Bron drie', starter: true },
+      { matchId, ours: true, personId: theirs, place: 1, playerId: player, sourceName: 'Bron een', starter: true },
+      { matchId, ours: false, personId: theirs, place: 1, sourceName: 'Bron twee', starter: true },
+      { matchId, ours: false, place: 2, sourceName: 'Bron drie', starter: true },
     ])
     await database.db.insert(matchGoals).values([
       { matchId, ours: true, personId: own, playerId: player, sourceName: 'Doelpunt een' },

@@ -249,6 +249,7 @@ async function addAgainst(db: ReturnType<typeof connect>['db']) {
       matchId,
       ours: false,
       personId: person.id,
+      place: 1,
       shirtNumber: 99,
       sourceName: forwardOpponentName,
       starter: true,
