@@ -28,6 +28,25 @@ vi.mock('next/navigation', () => ({
 
 afterEach(() => vi.unstubAllEnvs())
 
+/** The h2 of each column, from the cells of the page in the order of the source. */
+function columns(html: string) {
+  const cell = (area: string) => {
+    const start = html.indexOf(`grid-area:${area}`)
+
+    if (start === -1) {
+      return []
+    }
+
+    const end = Math.min(
+      ...['right', 'links'].map((next) => html.indexOf(`grid-area:${next}`, start + 1)).filter((index) => index > 0),
+    )
+
+    return [...html.slice(start, end).matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(([, text]) => text)
+  }
+
+  return { left: cell('left'), right: cell('right') }
+}
+
 describe('FansPage', () => {
   it('answers "not found" while accounts are off', async () => {
     vi.stubEnv('FANS_ACCOUNTS', 'off')
@@ -219,7 +238,7 @@ describe('FansPage, with games on', () => {
       'Voorspel de uitslag, geef de spelers een cijfer, kies de vier die jij opstelt en doe de Fantest.',
     )
     expect(headings(html)).toEqual(['Inloggen', 'Prognose', 'Uitblinker', 'Fjouwer', 'Fantest'])
-    expect(html).toContain('hf-card-columns')
+    expect(html).not.toContain('hf-card-columns')
     expect(html).toContain('<strong>Log in om mee te doen.</strong> We mailen je een link en een code.')
     expect(html).toMatch(/name="terug"[^>]*value="\/fans"/)
     expect(html).not.toContain('action="/fans/inloggen"')
@@ -262,5 +281,60 @@ describe('FansPage, with games on', () => {
     for (const read of [readPrognoseCard, readUitblinkerCard, readFjouwerCard, readFantestCard]) {
       expect(read).toHaveBeenCalledWith(supporter)
     }
+  })
+
+  it('puts the first half of the cards of a supporter in the left column and the rest in the right', async () => {
+    currentSupporter.mockResolvedValue({ createdAt: new Date('2026-01-01'), screenName: 'Tjalle99' })
+
+    expect(columns(await render())).toEqual({
+      left: ['Prognose', 'Uitblinker'],
+      right: ['Fjouwer', 'Fantest'],
+    })
+  })
+
+  it('gives the left column one more card when the number is odd, starting with the card to log in', async () => {
+    expect(columns(await render())).toEqual({
+      left: ['Inloggen', 'Prognose', 'Uitblinker'],
+      right: ['Fjouwer', 'Fantest'],
+    })
+
+    currentSupporter.mockResolvedValue({ createdAt: new Date('2026-01-01'), screenName: 'Tjalle99' })
+    vi.stubEnv('FANS_FANTEST', 'off')
+
+    expect(columns(await render())).toEqual({ left: ['Prognose', 'Uitblinker'], right: ['Fjouwer'] })
+  })
+
+  it('has the heading on top, the two columns and the links under them, in that order in the source', async () => {
+    const html = await render()
+    const order = ['grid-area:head', 'grid-area:left', 'grid-area:right', 'grid-area:links'].map((area) =>
+      html.indexOf(area),
+    )
+
+    expect(order.every((index) => index >= 0)).toBe(true)
+    expect(order).toEqual(order.toSorted((a, b) => a - b))
+    expect(html.indexOf('<h1')).toBeLessThan(order[1] ?? 0)
+    expect(html.indexOf('Spelregels van alle spellen')).toBeGreaterThan(order[3] ?? 0)
+    // The columns are cells, not sections: no new landmarks.
+    expect(html).not.toContain('hf-page-section')
+  })
+})
+
+describe('FansPage, its columns while no game is on', () => {
+  afterEach(() => currentSupporter.mockResolvedValue(undefined))
+
+  it('puts the card to make an account on the left and "Wat komt er" on the right', async () => {
+    vi.stubEnv('FANS_ACCOUNTS', 'on')
+
+    expect(columns(await render())).toEqual({ left: ['Maak alvast een account'], right: ['Wat komt er'] })
+  })
+
+  it('puts a single card on the left, with no right column', async () => {
+    vi.stubEnv('FANS_ACCOUNTS', 'on')
+    currentSupporter.mockResolvedValue({ createdAt: new Date('2026-01-01'), screenName: 'Tjalle99' })
+
+    const html = await render()
+
+    expect(columns(html)).toEqual({ left: ['Wat komt er'], right: [] })
+    expect(html).not.toContain('grid-area:right')
   })
 })
