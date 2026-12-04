@@ -38,8 +38,8 @@ export const seasonThemeMetadata = (season: string): Promise<Metadata> =>
  * verlopen, which all count the league; the chart of the first holds the season before as a
  * dotted line when we have every result of it (see `seasonComparisonOf`). The side column has
  * Reeksen and, under it, "Meer van …", with a link and a fact of the season for each theme that
- * has data of it, ending with Beker en Europa (how far we got in the cup, in Europe and in the
- * play-offs); both count every match of the season. Each card says on its last line what
+ * has data of it, ending with Beker (how far we got in the cup) and Europa (in Europe and in
+ * the play-offs); both count every match of the season. Each card says on its last line what
  * it counts. A season whose results are not of all clubs, or in which points were taken off,
  * has no card Verloop op de ranglijst (see `placePerRoundOf`). A season until 1994/95 counts
  * two points for a win (see `pointsOfSeason`). There is no switch between competitions, so the

@@ -280,9 +280,12 @@ describe('visitOf', () => {
     expect(visitOf(request('/wedstrijden/resultaten/2025-26/2025-11-01-fc-twente'))).toBeUndefined()
   })
 
-  it('counts Beker en Europa as itself, and no season below it or below Historie', () => {
-    expect(visitOf(request('/wedstrijden/beker-en-europa'))).toMatchObject({ path: '/wedstrijden/beker-en-europa' })
-    expect(visitOf(request('/wedstrijden/beker-en-europa/2025-26'))).toBeUndefined()
+  it('counts Beker and Europa each as itself, and no season below them or below Historie', () => {
+    expect(visitOf(request('/wedstrijden/beker'))).toMatchObject({ path: '/wedstrijden/beker' })
+    expect(visitOf(request('/wedstrijden/europa'))).toMatchObject({ path: '/wedstrijden/europa' })
+    expect(visitOf(request('/wedstrijden/beker/2025-26'))).toBeUndefined()
+    expect(visitOf(request('/wedstrijden/europa/2025-26'))).toBeUndefined()
+    expect(visitOf(request('/wedstrijden/beker-en-europa'))).toBeUndefined()
     expect(visitOf(request('/wedstrijden/historie/2025-26'))).toBeUndefined()
   })
 

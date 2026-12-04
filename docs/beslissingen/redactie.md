@@ -3492,6 +3492,8 @@
   Zonder regel kan een bezoeker denken dat Reeksen dat ook doet.
 - **Alternatieven:** geen regel, want volledige gegevens zijn stil (dan zegt niets dat Reeksen anders telt); een schakelaar op Seizoen (zie _Seizoen heeft geen schakelaar van de competitie_ in `site.md`).
 - **Later:** sinds 1 december 2026 geldt het ook voor Per competitie op Beker en Europa, nu daar kaarten onder staan die alleen de beker of Europa tellen: "Alle wedstrijden sinds 1990/91" (#1819).
+- **Later:** zie _Per competitie staat op Historie en volgt de schakelaar_ in `site.md` (4 december 2026, #1938): Per competitie staat nu op Historie en volgt de schakelaar, dus ze zegt niet meer dat ze alles telt, maar wat ze telt.
+  Voor Reeksen op Seizoen blijft dit besluit gelden.
 
 ## Een zege heeft één beslissend doelpunt: ons doelpunt "tegendoelpunten plus één"
 

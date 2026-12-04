@@ -4,11 +4,12 @@ import { countsFor } from './competition'
 import { cupSeasonsOf, europeSeasonsOf, type SeasonProgress } from './cup-europe-seasons'
 
 /**
- * The line "Beker en Europa" of the card "Meer van …" on Seizoen (#1827): how far we got in the
- * season in the KNVB Beker, in Europe and in the play-offs, in the words of the cards of the
- * theme page Beker en Europa (see `cup-europe-seasons.ts`), which it reuses. The play-offs are
- * on this line only: Beker en Europa leaves them out, as the switch of competitions has them
- * apart. A cancelled match counts for nothing.
+ * The lines "Beker" and "Europa" of the card "Meer van …" on Seizoen (#1827, #1938): how far we
+ * got in the season in the KNVB Beker, and in Europe and in the play-offs, in the words of the
+ * cards of the theme pages Beker and Europa (see `cup-europe-seasons.ts`), which it reuses. The
+ * play-offs are on the line Europa only: the page Europa leaves them out, as the switch of
+ * competitions has them apart, but they are about a place in Europe too. A cancelled match
+ * counts for nothing.
  */
 
 /** A match as far as the play-offs need it. */
@@ -70,16 +71,24 @@ function partOf(name: string, progress: SeasonProgress, matches: readonly Pick<P
 const roundOf = (round: string) => round.split(',')[0] ?? round
 
 /**
- * The fact of the line "Beker en Europa" for the `matches` of a season: the parts for the cup,
- * Europe and the play-offs that the season has, each as "Competitie: how far we got" and
- * separated by a full stop. Undefined without a match in any of the three, so the season has no
- * line. `current` is whether it is the season going on, whose cup says "nog bezig".
+ * The fact of the line "Beker" for the `matches` of a season: how far we got in the KNVB Beker,
+ * as "KNVB Beker: how far we got". Undefined without a cup match, so the season has no line.
+ * `current` is whether it is the season going on, whose cup says "nog bezig".
  */
-export function seasonCupEuropeFact(matches: readonly PublicMatch[], season: string, current: boolean) {
+export function seasonCupFact(matches: readonly PublicMatch[], season: string, current: boolean) {
   const tagged = matches.map((match) => ({ ...match, season }))
-  const parts = [cupPart(tagged, season, current), europePart(tagged, season), playOffsPart(matches)].filter(
-    (part) => part !== undefined,
-  )
+
+  return cupPart(tagged, season, current)
+}
+
+/**
+ * The fact of the line "Europa" for the `matches` of a season: the parts for Europe and the
+ * play-offs that the season has, each as "Competitie: how far we got" and separated by a full
+ * stop. Undefined without a match in either, so the season has no line.
+ */
+export function seasonEuropeFact(matches: readonly PublicMatch[], season: string) {
+  const tagged = matches.map((match) => ({ ...match, season }))
+  const parts = [europePart(tagged, season), playOffsPart(matches)].filter((part) => part !== undefined)
 
   return parts.length === 0 ? undefined : parts.join('. ')
 }

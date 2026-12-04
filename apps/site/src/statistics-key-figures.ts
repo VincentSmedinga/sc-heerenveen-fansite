@@ -104,41 +104,45 @@ export function aroundKeyFigures(
 }
 
 /**
- * The key figures of the theme page Beker en Europa, since `since`, the first season we have
- * matches of: the matches played in the KNVB Beker and how often we won it (`cupWins`), the
- * matches played in Europe and the number of countries of our opponents there. The matches come
- * from the tally per competition (`competitions`) and the countries from the tally per country
- * (`countries`), the same numbers as in the two cards of the page. Without a match in the cup
- * its two figures are left out, as are those of Europe without a European match, and the
- * countries when we know none.
+ * The key figures of the theme page Beker, since `since`, the first season we have matches of:
+ * the matches played in the KNVB Beker and how often we won it (`cupWins`). The matches come
+ * from the tally per competition (`competitions`). Without a match in the cup there are no
+ * figures.
  */
-export function cupEuropeKeyFigures(
-  {
-    competitions,
-    countries,
-    cupWins,
-  }: { competitions: readonly CompetitionTally[]; countries: readonly CountryTally[]; cupWins: number },
+export function cupKeyFigures(
+  { competitions, cupWins }: { competitions: readonly CompetitionTally[]; cupWins: number },
   since: string,
 ): KeyFigure[] {
   const cup = competitions.find(({ value }) => value === 'knvb-beker')?.played ?? 0
+
+  return cup === 0
+    ? []
+    : [
+        {
+          figure: formatNumber(cup),
+          label: `${cup === 1 ? 'wedstrijd' : 'wedstrijden'} in de beker`,
+          note: `gespeeld sinds ${since}`,
+        },
+        {
+          figure: formatNumber(cupWins),
+          label: 'keer de beker gewonnen',
+          note: `de gewonnen finales die we kennen sinds ${since}`,
+        },
+      ]
+}
+
+/**
+ * The key figures of the theme page Europa, since `since`, the first season we have matches of:
+ * the matches played in Europe and the number of countries of our opponents there. Both come
+ * from the tally per country (`countries`), the same numbers as in the card Europa per land.
+ * Without a European match there are no figures, and the countries are left out when we know
+ * none.
+ */
+export function europeKeyFigures(countries: readonly CountryTally[], since: string): KeyFigure[] {
   const europe = countries.reduce((sum, { played }) => sum + played, 0)
   const known = countries.filter(({ country }) => country !== null).length
 
   return [
-    ...(cup === 0
-      ? []
-      : [
-          {
-            figure: formatNumber(cup),
-            label: `${cup === 1 ? 'wedstrijd' : 'wedstrijden'} in de beker`,
-            note: `gespeeld sinds ${since}`,
-          },
-          {
-            figure: formatNumber(cupWins),
-            label: 'keer de beker gewonnen',
-            note: `de gewonnen finales die we kennen sinds ${since}`,
-          },
-        ]),
     ...(europe === 0
       ? []
       : [

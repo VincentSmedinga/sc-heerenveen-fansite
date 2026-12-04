@@ -5935,6 +5935,7 @@
 - **Later:** sinds 30 november 2026 is die regel een voetnoot bij de rij Play-offs (#1766); zie _Uitleg bij een rij is een voetnoot met een sterretje_ in `designsysteem.md`.
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1817): de kaart staat nu op Beker en Europa, op het witte vlak.
 - **Later:** sinds 1 december 2026 zegt de kaart wel dat ze alles telt, met de regel "Alle wedstrijden sinds 1990/91" (#1819); zie _Een kaart die alles telt naast kaarten die minder tellen, zegt dat_ in `redactie.md`.
+- **Later:** zie _Per competitie staat op Historie en volgt de schakelaar_ (4 december 2026, #1938): de kaart staat nu op Historie en volgt daar wel de keuze van competitie, en de regel onder de tabel zegt wat ze telt.
 
 ## Spelers · Cijfers van alle seizoenen heeft de kaart Meeste seizoenen in de selectie
 
@@ -6058,6 +6059,7 @@
   De link onder een kaart heet nu "Alle … wedstrijden …", Records heeft geen link meer en Thuis en uit alleen bij een seizoen.
   De links in de rijen van een tabel heten nog "Toon de …".
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): dit geldt nu voor de themapagina's, en Per competitie staat op Beker en Europa.
+- **Later:** zie _Per competitie staat op Historie en volgt de schakelaar_ (4 december 2026, #1938): Per competitie staat nu op Historie, en haar rijen linken zoals hier.
 
 ## Overal een `Match`, en `ShortMatch` vervalt
 
@@ -6143,6 +6145,7 @@
 - **Later:** de kaart telt sinds #1282 de play-offs niet meer, want die zijn tegen Nederlandse clubs; de regel Nederland valt weg als er geen echte Europese wedstrijd tegen een Nederlandse club is; zie _De play-offs voor Europees voetbal zijn een keuze van een eigen, tussen Eredivisie en Beker_.
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1817): de kaart staat nu op Beker en Europa, rechts van Per competitie.
   Die pagina heeft geen keuze, dus de kaart telt daar altijd alle Europese wedstrijden.
+- **Later:** zie _Beker en Europa zijn twee themapagina's onder Wedstrijden_ (4 december 2026, #1938): de kaart staat nu op Europa, rechts van Europa per seizoen, en telt daar nog altijd alle Europese wedstrijden.
 
 ## De redactie geeft een club een land op de pagina van de club en op een werklijst
 
@@ -9145,6 +9148,8 @@
     Zonder zege noemt het feit van Resultaten geen grootste zege.
     Onder de lijst staat "Alle wedstrijden van het seizoen", zoals bij Reeksen, omdat de kaarten in de brede kolom alleen de competitie tellen.
   - **Zonder anker:** de kop heeft een `id` om de kaart te noemen, maar geen anker en geen plek in `anchors.ts`.
+- **Later:** zie _Beker en Europa zijn twee themapagina's onder Wedstrijden_ (4 december 2026, #1938): de pagina Beker en Europa is nu de twee pagina's Beker en Europa, en de balk heeft zeven themapagina's.
+  De keuzes bij het bouwen van #1817 gelden nu voor die twee pagina's, behalve dat Per competitie op Historie staat.
 
 ## De themapagina's heten Seizoen, Resultaten, Doelpunten, Rondom, Historie en Beker en Europa
 
@@ -9152,6 +9157,7 @@
 - **Besluit:** dit zijn de zes namen in de balk van Wedstrijden en boven de pagina's.
 - **Waarom:** het zijn korte woorden die zeggen wat er staat, en ze passen in de balk.
 - **Alternatieven:** Verloop voor Seizoen, Door de jaren voor Historie, Uitslagen voor Resultaten, Competities voor Beker en Europa.
+- **Later:** zie _Beker en Europa zijn twee themapagina's onder Wedstrijden_ (4 december 2026, #1938): de pagina Beker en Europa is nu de pagina's Beker en Europa, elk met een eigen naam in de balk; de andere vijf namen blijven.
 
 ## Wat een kaart verbergt, blijft op de themapagina's verborgen
 
@@ -9243,6 +9249,7 @@
   Het streepje met de voetnoot is er nog voor de Europese wedstrijden van die seizoenen, en de voetnoot zegt dat: "Van de Europese wedstrijden tot en met 2006/07 kennen we de ronde niet."
   Een seizoen van de beker waarvan we de ronde niet kennen, is `onbekend`, nooit een streepje met de voetnoot.
 - **Later:** zie _Seizoen zegt in een vierde regel hoe ver we kwamen in de beker, in Europa en in de play-offs_ (2 december 2026): de play-offs staan op Seizoen en niet op Beker en Europa, en de woorden van de beker en van Europa komen uit dezelfde code als deze kaarten.
+- **Later:** zie _Beker en Europa zijn twee themapagina's onder Wedstrijden_ (4 december 2026, #1938): De beker per seizoen staat nu op Beker en Europa per seizoen op Europa; wat de kaarten tonen, blijft.
 
 ## Toeschouwers toont bij alle seizoenen het gemiddelde per seizoen
 
@@ -9505,6 +9512,8 @@
   - **Voor en na #1866:** de rondes van de bekerwedstrijden van 1990/91 tot en met 2006/07 heten nu `Wedstrijd N`, dus die seizoenen zeggen "KNVB Beker: 8 wedstrijden".
     Zodra #1866 ze de echte naam geeft, zegt de regel hoe ver we kwamen, zonder dat deze code verandert, want ze volgt `cupSeasonsOf`.
     De Europese wedstrijden van die seizoenen en de play-offs van 2005/06 houden `Wedstrijd N` en dus het aantal wedstrijden.
+- **Later:** zie _Seizoen heeft een regel Beker en een regel Europa_ (4 december 2026, #1938): de vierde regel is nu twee regels, Beker met de beker en Europa met Europa en de play-offs, elk met een link naar zijn eigen pagina.
+  De woorden van de delen blijven.
 
 ## Resultaten telt de uitslagen per dag van de week
 
@@ -10065,3 +10074,62 @@
 - **Alternatieven:** de import van het boek een speler van de tegenstander laten maken voor elke scorer (verzint dat hij in de basis stond, en wijkt af van wat de redactie opslaat).
   De stand per moment verbergen als er zo'n doelpunt is (de bezoeker ziet dan minder, terwijl de gegevens er zijn).
   Voor de scorer een speler zonder opstelling toevoegen, zoals het voorbeeld in het beheer doet (zo'n speler kan op de bank of het veld terechtkomen).
+
+## Beker en Europa zijn twee themapagina's onder Wedstrijden
+
+- **Datum:** 4 december 2026
+- **Besluit:** de pagina Beker en Europa wordt twee pagina's: Beker op `/wedstrijden/beker` en Europa op `/wedstrijden/europa`, na Historie in de balk van Wedstrijden (#1938).
+  De balk heeft nu negen links: Seizoen, Resultaten, Doelpunten, Rondom, Historie, Beker, Europa, Tegenstanders en Zoeken.
+  Beide pagina's tellen alle seizoenen, hebben geen keuze en lezen geen `?competitie=`.
+- **Waarom:** het zijn twee onderwerpen, en wie de beker zoekt, hoeft niet langs Europa.
+- **Alternatieven:** één pagina houden; de namen KNVB Beker en Europa, wat de balk langer maakt.
+- **Keuzes bij het bouwen** (4 december 2026):
+  - **De koppen en de titels:** Beker heeft de kop Beker en de titel "KNVB Beker sinds 1990/91", Europa de kop Europa en de titel "Europa sinds 1990/91".
+  - **Niets te tonen:** zonder bekerwedstrijd zegt Beker "We hebben nog geen bekerwedstrijden.", en zonder Europese wedstrijd zegt Europa "We hebben nog geen Europese wedstrijden.".
+    Een wedstrijd die nog moet komen, telt als wedstrijd: dan staat de kaart er, met het seizoen, en zonder kerngetallen.
+  - **De kerngetallen** blijven die van Beker en Europa: twee op Beker (`cupKeyFigures`) en twee op Europa (`europeKeyFigures`).
+  - **De namen van de kolommen** voor een schermlezer: "De beker" op Beker, omdat de kaart al "De beker per seizoen" heet en twee gebieden niet dezelfde naam mogen hebben, en "De seizoenen" en "De landen" op Europa.
+  - **Europa zonder land:** een Europese wedstrijd die nog moet komen, geeft een seizoen en nog geen land; dan heeft Europa één kolom, zoals Beker en Europa toen.
+  - **Tekst op 200%:** de pagina Toegankelijkheid noemt nu Doelpunten, Rondom, Historie en Europa als de themapagina's die dan nog zijwaarts schuiven.
+    Gemeten op 360 pixels breed met letters van 32 pixels, op de build met de verzonnen gegevens van de toegankelijkheidscontrole.
+    Beker schuift niet, Europa evenveel als Historie: de kaart Europa per seizoen is te breed, zoals op de oude pagina Beker en Europa.
+    Doelpunten schuift door de kaart Doelpunten in een wedstrijd (#1823), die na de meting van 1 december 2026 kwam.
+
+## Het oude adres van Beker en Europa vervalt zonder omleiding
+
+- **Datum:** 4 december 2026
+- **Besluit:** `/wedstrijden/beker-en-europa` geeft "niet gevonden", zonder omleiding (#1938).
+  De ankers verhuizen met hun kaart: `#de-beker-per-seizoen` naar Beker, `#europa-per-seizoen` en `#europa-per-land` naar Europa, en `#per-competitie` naar Historie.
+- **Waarom:** de site is nog niet openbaar, dus er zijn geen links om te bewaren.
+  Zo ging het ook met `/spelers/cijfers` op 2 december 2026.
+- **Alternatieven:** een omleiding met 308 naar Beker, waarmee de ankers van Europa op de verkeerde pagina uitkomen.
+
+## Per competitie staat op Historie en volgt de schakelaar
+
+- **Datum:** 4 december 2026
+- **Besluit:** de kaart Per competitie staat op Historie, in de rechterkolom onder Resultaten per hoofdtrainer en boven Mijlpalen (#1938).
+  Ze volgt de schakelaar: bij Alles staat elke soort competitie erin, bij Europa elke Europese beker en bij Beker de KNVB Beker en de Johan Cruijff Schaal.
+  De regel onder de tabel zegt wat ze telt, zoals Resultaten per hoofdtrainer: "Sinds 1990/91", of "Alleen Europa, sinds 1990/91".
+  Een rij blijft een link naar Zoeken in wedstrijden.
+- **Waarom:** de kaart telt elke soort competitie over alle seizoenen, en dat is wat Historie doet.
+  Een pagina biedt alleen een keuze als elke kaart haar volgt.
+- **Alternatieven:** de kaart op Beker; op beide pagina's; de kaart weglaten; op Historie zonder de schakelaar te volgen.
+- **Keuzes bij het bouwen** (4 december 2026): de rechterkolom van Historie heet voor een schermlezer nu ook naar de competities, zoals "De hoofdtrainers, de competities, de mijlpalen en de records".
+
+## Beker heeft één kaart in de brede kolom
+
+- **Datum:** 4 december 2026
+- **Besluit:** op Beker staat De beker per seizoen in de brede kolom, en de smalle kolom blijft leeg, zoals bij Rondom zonder tweede kolom (#1938).
+- **Waarom:** zo blijft de opbouw van de themapagina's gelijk, en een tabel van vier kolommen over de hele breedte wordt erg breed.
+- **Alternatieven:** de kaart over de hele pagina.
+
+## Seizoen heeft een regel Beker en een regel Europa
+
+- **Datum:** 4 december 2026
+- **Besluit:** in de kaart "Meer van …" op Seizoen wordt de regel "Beker en Europa" twee regels (#1938).
+  "Beker" zegt hoe ver we kwamen in de beker en linkt naar Beker.
+  "Europa" zegt hoe ver we kwamen in Europa en in de play-offs en linkt naar Europa.
+  Een seizoen zonder bekerwedstrijd heeft geen regel Beker, en een seizoen zonder Europese wedstrijd en zonder play-offs geen regel Europa.
+  De woorden blijven die van de vierde regel van 2 december 2026.
+- **Waarom:** elke regel linkt naar zijn eigen pagina, en de play-offs gaan ook om een plek in Europa.
+- **Alternatieven:** één regel die naar Beker linkt.

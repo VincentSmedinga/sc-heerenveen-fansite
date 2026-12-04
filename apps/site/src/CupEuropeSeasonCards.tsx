@@ -28,7 +28,7 @@ const dash = (words: string) => (
 )
 
 /**
- * The card "De beker per seizoen" of the theme page Beker en Europa: a row for each season with
+ * The card "De beker per seizoen" of the theme page Beker: a row for each season with
  * a cup match, the newest first, with how far we got and our last match. The season links to
  * its page Seizoen and the match to its own page, if it has one. Where the card is narrow, as
  * on a phone, the last match waits behind the button Toon meer. Under the table a sentence
@@ -78,7 +78,7 @@ export function CupBySeasonCard({
 }
 
 /**
- * The card "Europa per seizoen" of the theme page Beker en Europa: a row for each season with a
+ * The card "Europa per seizoen" of the theme page Europa: a row for each season with a
  * European match, the newest first, with the tournament and how far we got. The season links
  * to its page Seizoen. Where the card is narrow, the tournament waits behind the button Toon
  * meer. Without a European match there is no card.

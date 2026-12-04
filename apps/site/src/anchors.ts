@@ -96,9 +96,11 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // keeps its anchor on its theme page, below. The groups of cards and the card Uitersten are
   // gone.
   //
-  // The theme page Beker en Europa (#1817), with the cards per season (#1819). The made-up
-  // data has cup and European matches, so it has all four cards.
-  '/wedstrijden/beker-en-europa': ['per-competitie', 'de-beker-per-seizoen', 'europa-per-land', 'europa-per-seizoen'],
+  // The theme pages Beker and Europa (#1938), with the cards per season (#1819). The made-up
+  // data has cup and European matches, so they have all three cards. The address
+  // /wedstrijden/beker-en-europa is gone on purpose, without a redirect, and Per competitie
+  // moved to Historie.
+  '/wedstrijden/beker': ['de-beker-per-seizoen'],
   // The theme page Doelpunten (#1815), of a season and of all seasons: the same three cards
   // with an anchor, and Doelpunten in een wedstrijd (#1823) is a fourth. The cards with a link
   // on the theme pages have none (#1818).
@@ -114,10 +116,13 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'de-nul-gehouden',
     'strafschoppen',
   ],
-  // The theme page Historie (#1816): the chart, the table of the seasons and the head coaches.
+  // The theme page Europa (#1938), split from Beker en Europa as Beker above.
+  '/wedstrijden/europa': ['europa-per-seizoen', 'europa-per-land'],
+  // The theme page Historie (#1816): the chart, the table of the seasons, the head coaches and
+  // Per competitie (#1938).
   // The card Mijlpalen (#1824, anchor `mijlpalen`) needs 250 matches of the Eredivisie in the
   // standings, which the made-up data has not, so it is not published here.
-  '/wedstrijden/historie': ['seizoen-voor-seizoen', 'de-seizoenen', 'resultaten-per-hoofdtrainer'],
+  '/wedstrijden/historie': ['seizoen-voor-seizoen', 'de-seizoenen', 'resultaten-per-hoofdtrainer', 'per-competitie'],
   // The theme page Resultaten (#1814), of a season and of all seasons: the same four cards
   // with an anchor; Per dag van de week came with #1822.
   '/wedstrijden/resultaten': ['uitslagen-geteld', 'per-dag-van-de-week', 'thuis-en-uit', 'records'],

@@ -46,10 +46,16 @@ export const seasonThemePath = '/wedstrijden/seizoen'
 export const historyPath = '/wedstrijden/historie'
 
 /**
- * The address of the theme page Beker en Europa: every season split by competition. It is a
- * page of all seasons too, without a season below it.
+ * The address of the theme page Beker: every season of the KNVB Beker. It is a page of all
+ * seasons too, without a season below it.
  */
-export const cupEuropePath = '/wedstrijden/beker-en-europa'
+export const cupPath = '/wedstrijden/beker'
+
+/**
+ * The address of the theme page Europa: every European season and every country of our
+ * opponents there. It is a page of all seasons too, without a season below it.
+ */
+export const europePath = '/wedstrijden/europa'
 
 /**
  * The base address of the page Spelers, which is the address of its current

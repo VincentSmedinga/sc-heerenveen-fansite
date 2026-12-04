@@ -8,7 +8,8 @@ import { matchSearchPath } from './match-search'
 import { opponentsPath } from './opponents'
 import {
   aroundPath,
-  cupEuropePath,
+  cupPath,
+  europePath,
   goalsPath,
   historyPath,
   resultsPath,
@@ -19,10 +20,10 @@ import { allSeasonsAddress, allSeasonsSlug, seasonAddress, seasonFromSlug } from
 
 /** The sub-page of Wedstrijden that the visitor is on, or none (the page of a season). */
 export type MatchesSubpage =
-  'around' | 'cup-europe' | 'goals' | 'history' | 'opponents' | 'results' | 'search' | 'season' | undefined
+  'around' | 'cup' | 'europe' | 'goals' | 'history' | 'opponents' | 'results' | 'search' | 'season' | undefined
 
 /** The pages that count every season and have no season below them. */
-const alwaysAllSeasons: readonly MatchesSubpage[] = ['cup-europe', 'history']
+const alwaysAllSeasons: readonly MatchesSubpage[] = ['cup', 'europe', 'history']
 
 /**
  * The bar of Wedstrijden for the page the visitor is on, built on the server from the address:
@@ -49,7 +50,7 @@ export async function MatchesBar({
 }
 
 /**
- * The links in the bar under the main menu while the visitor is on Wedstrijden: the six theme
+ * The links in the bar under the main menu while the visitor is on Wedstrijden: the seven theme
  * pages, Tegenstanders and Zoeken. A link keeps the season and the choice of competition of the
  * page, where the page it goes to has them. Seizoen, Resultaten, Doelpunten and Rondom keep the
  * season, as the main menu does for Wedstrijden and Spelers (see SiteNavigation). From a page
@@ -81,7 +82,8 @@ export function matchesBarItems({
     { current: current === 'goals', href: ofScope(goalsPath), label: 'Doelpunten' },
     { current: current === 'around', href: ofScope(aroundPath), label: 'Rondom' },
     { current: current === 'history', href: `${historyPath}${query}`, label: 'Historie' },
-    { current: current === 'cup-europe', href: cupEuropePath, label: 'Beker en Europa' },
+    { current: current === 'cup', href: cupPath, label: 'Beker' },
+    { current: current === 'europe', href: europePath, label: 'Europa' },
     { current: current === 'opponents', href: `${opponentsPath}${query}`, label: 'Tegenstanders' },
     // The search keeps no choice of competition: it has filters of its own.
     { current: current === 'search', href: matchSearchPath, label: 'Zoeken' },

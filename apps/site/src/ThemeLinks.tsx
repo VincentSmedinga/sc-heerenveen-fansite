@@ -16,8 +16,8 @@ import {
 } from './matches'
 import { opponentsPath } from './opponents'
 import { playerGoalsOf } from './player-goals'
-import { seasonCupEuropeFact } from './season-cup-europe'
-import { aroundPath, cupEuropePath, goalsPath, playerGoalsPath, resultsPath } from './season-page'
+import { seasonCupFact, seasonEuropeFact } from './season-cup-europe'
+import { aroundPath, cupPath, europePath, goalsPath, playerGoalsPath, resultsPath } from './season-page'
 import { allSeasonsAddress, seasonAddress } from './seasons'
 
 /**
@@ -86,10 +86,13 @@ export function latestSeasonLine({
   )
 }
 
+/** The themes of "Meer van …" without a page of a season. */
+const allSeasonsOnly: readonly string[] = [cupPath, europePath]
+
 /**
  * The card "Meer van 2025/26" of Seizoen: for each theme with data of the season, a link to
- * its page of that season and one fact. Beker en Europa has no page of a season, so its link
- * goes to the page as it is. The facts count every match, while cards beside it count the
+ * its page of that season and one fact. Beker and Europa have no page of a season, so their
+ * links go to the page as it is. The facts count every match, while cards beside it count the
  * league and the page has no switch, so its last line says so, as that of Reeksen does.
  * Without such a theme there is no card.
  */
@@ -106,7 +109,9 @@ export function MoreOfSeasonCard({ matches, now, season }: { matches: PublicMatc
           <DescriptionList.Item
             key={theme}
             term={
-              <Link href={path === cupEuropePath ? path : seasonAddress(path, season, seasonOf(now))}>{theme}</Link>
+              <Link href={allSeasonsOnly.includes(path) ? path : seasonAddress(path, season, seasonOf(now))}>
+                {theme}
+              </Link>
             }
           >
             {fact}
@@ -228,11 +233,12 @@ export function seasonFactsOf(matches: PublicMatch[], season: string, current: b
   const around =
     average === undefined ? [] : [{ fact: `Gemiddeld ${visitors(average)} thuis`, path: aroundPath, theme: 'Rondom' }]
 
-  const cupEuropeFact = seasonCupEuropeFact(matches, season, current)
-  const cupEurope =
-    cupEuropeFact === undefined ? [] : [{ fact: cupEuropeFact, path: cupEuropePath, theme: 'Beker en Europa' }]
+  const cupFact = seasonCupFact(matches, season, current)
+  const cup = cupFact === undefined ? [] : [{ fact: cupFact, path: cupPath, theme: 'Beker' }]
+  const europeFact = seasonEuropeFact(matches, season)
+  const europe = europeFact === undefined ? [] : [{ fact: europeFact, path: europePath, theme: 'Europa' }]
 
-  return [...results, ...around, ...cupEurope]
+  return [...results, ...around, ...cup, ...europe]
 }
 
 /**

@@ -1223,7 +1223,8 @@ await withEmptyDatabase((database) =>
       'Doelpunten /wedstrijden/doelpunten',
       'Rondom /wedstrijden/rondom',
       'Historie /wedstrijden/historie',
-      'Beker en Europa /wedstrijden/beker-en-europa',
+      'Beker /wedstrijden/beker',
+      'Europa /wedstrijden/europa',
       'Tegenstanders /tegenstanders',
       'Zoeken /wedstrijden/zoeken',
     ])
@@ -1263,7 +1264,8 @@ await withEmptyDatabase((database) =>
       'Doelpunten /wedstrijden/doelpunten?competitie=eredivisie',
       'Rondom /wedstrijden/rondom?competitie=eredivisie',
       'Historie /wedstrijden/historie?competitie=eredivisie',
-      'Beker en Europa /wedstrijden/beker-en-europa',
+      'Beker /wedstrijden/beker',
+      'Europa /wedstrijden/europa',
       'Tegenstanders /tegenstanders?competitie=eredivisie',
       'Zoeken /wedstrijden/zoeken',
     ])
@@ -1445,7 +1447,8 @@ await withEmptyDatabase((database) =>
         'Resultaten /wedstrijden/resultaten',
         'Doelpunten /wedstrijden/doelpunten',
         'Rondom /wedstrijden/rondom',
-        'Beker en Europa /wedstrijden/beker-en-europa',
+        'Beker /wedstrijden/beker',
+        'Europa /wedstrijden/europa',
       ],
     )
     assert.deepEqual(
@@ -1493,7 +1496,7 @@ await withEmptyDatabase((database) =>
     assert.equal((await fetch(`${origin}/wedstrijden/seizoen/2099-00`)).status, 404)
     // The theme page Historie (#1816): the switch as its one choice, four key figures, the
     // chart of our place across the page, then the table of the seasons, each with a link to
-    // its page Seizoen, and the results per head coach.
+    // its page Seizoen, the results per head coach and Per competitie (#1938).
     const historyPage = await fetch(`${origin}/wedstrijden/historie`)
     const historyHtml = await historyPage.text()
     assert.equal(historyPage.status, 200)
@@ -1501,7 +1504,13 @@ await withEmptyDatabase((database) =>
     assert.match(historyHtml, /<h1 class="hf-heading-1">Historie<\/h1><\/div><div class="hf-page-toolbar"/)
     assert.deepEqual(
       [...historyHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
-      ['2 seizoen-voor-seizoen', '2 de-seizoenen', '2 resultaten-per-hoofdtrainer', '2 records-link-heading'],
+      [
+        '2 seizoen-voor-seizoen',
+        '2 de-seizoenen',
+        '2 resultaten-per-hoofdtrainer',
+        '2 per-competitie',
+        '2 records-link-heading',
+      ],
     )
     assert.deepEqual(wayOf(historyHtml, 'records-link-heading'), [
       '/wedstrijden/resultaten/alle#records',
@@ -1535,30 +1544,50 @@ await withEmptyDatabase((database) =>
     assert.match(historyHtml, /Een seizoen linkt naar zijn pagina Seizoen\./)
     assert.match(historyHtml, /Onze plek per seizoen in de competitie waarin we speelden\./)
     assert.equal((await fetch(`${origin}/wedstrijden/historie?competitie=onzin`)).status, 404)
-    // The theme page Beker en Europa (#1817): no choice, the key figures, Per competitie and
-    // Europa per land, and its link in the bar as the current one. The made-up opponents of
-    // Europe have no country, so the fourth figure, the countries, is left out.
-    const cupEuropePage = await fetch(`${origin}/wedstrijden/beker-en-europa`)
-    const cupEuropeHtml = await cupEuropePage.text()
-    assert.equal(cupEuropePage.status, 200)
-    assert.match(cupEuropeHtml, /<title>Beker en Europa sinds 1990\/91[^<]*<\/title>/)
-    assert.match(cupEuropeHtml, /<h1 class="hf-heading-1">Beker en Europa<\/h1>/)
-    assert.ok(barOf(cupEuropeHtml).includes('Beker en Europa /wedstrijden/beker-en-europa (current)'))
-    assert.doesNotMatch(cupEuropeHtml, /<select|aria-label="Welke wedstrijden"|Op deze pagina/)
+    // Per competitie has a row for each kind of competition with a match, each a link to the
+    // search of matches with that competition chosen. Every European cup has a row of its own
+    // (#1354), and there is no row Europa. It follows the switch (#1938).
+    assert.match(historyHtml, /<th scope="row"><a href="\/wedstrijden\/zoeken\?competitie=eredivisie"/)
+    assert.doesNotMatch(historyHtml, /<th scope="row"><a href="\/wedstrijden\/zoeken\?competitie=europa"/)
+    const cupHistoryHtml = await (await fetch(`${origin}/wedstrijden/historie?competitie=beker`)).text()
+    assert.match(cupHistoryHtml, /id="per-competitie".*?Alleen de KNVB Beker en de Johan Cruijff Schaal, sinds/s)
+    assert.doesNotMatch(cupHistoryHtml, /<th scope="row"><a href="\/wedstrijden\/zoeken\?competitie=eredivisie"/)
+    // The theme pages Beker and Europa (#1938): no choice, the key figures, their cards and
+    // their link in the bar as the current one. The made-up opponents of Europe have no
+    // country, so the figure of the countries is left out.
+    const cupPage = await fetch(`${origin}/wedstrijden/beker?competitie=onzin`)
+    const cupHtml = await cupPage.text()
+    assert.equal(cupPage.status, 200)
+    assert.match(cupHtml, /<title>KNVB Beker sinds 1990\/91[^<]*<\/title>/)
+    assert.match(cupHtml, /<h1 class="hf-heading-1">Beker<\/h1>/)
+    assert.ok(barOf(cupHtml).includes('Beker /wedstrijden/beker (current)'))
+    assert.doesNotMatch(cupHtml, /<select|aria-label="Welke wedstrijden"|Op deze pagina/)
     assert.deepEqual(
-      [...cupEuropeHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
-      ['2 per-competitie', '2 de-beker-per-seizoen', '2 europa-per-land', '2 europa-per-seizoen'],
+      [...cupHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
+      ['2 de-beker-per-seizoen'],
     )
     assert.match(
-      cupEuropeHtml,
-      /<span class="hf-key-figure-label">wedstrijd(?:en)? in de beker<\/span>.*?<span class="hf-key-figure-label">keer de beker gewonnen<\/span>.*?<span class="hf-key-figure-label">wedstrijd(?:en)? in Europa<\/span>/s,
+      cupHtml,
+      /<span class="hf-key-figure-label">wedstrijd(?:en)? in de beker<\/span>.*?<span class="hf-key-figure-label">keer de beker gewonnen<\/span>/s,
     )
-    // A row for each kind of competition with a match, each a link to the search of matches
-    // with that competition chosen. Every European cup has a row of its own (#1354), and there
-    // is no row Europa.
-    assert.match(cupEuropeHtml, /<th scope="row"><a href="\/wedstrijden\/zoeken\?competitie=eredivisie"/)
-    assert.doesNotMatch(cupEuropeHtml, /<th scope="row"><a href="\/wedstrijden\/zoeken\?competitie=europa"/)
-    assert.match(cupEuropeHtml, closedWikipediaCredit)
+    assert.match(cupHtml, closedWikipediaCredit)
+    const europePage = await fetch(`${origin}/wedstrijden/europa`)
+    const europeHtml = await europePage.text()
+    assert.equal(europePage.status, 200)
+    assert.match(europeHtml, /<title>Europa sinds 1990\/91[^<]*<\/title>/)
+    assert.match(europeHtml, /<h1 class="hf-heading-1">Europa<\/h1>/)
+    assert.ok(barOf(europeHtml).includes('Europa /wedstrijden/europa (current)'))
+    assert.doesNotMatch(europeHtml, /<select|aria-label="Welke wedstrijden"|Op deze pagina/)
+    assert.deepEqual(
+      [...europeHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
+      ['2 europa-per-seizoen', '2 europa-per-land'],
+    )
+    assert.match(europeHtml, /<span class="hf-key-figure-label">wedstrijd(?:en)? in Europa<\/span>/)
+    assert.match(europeHtml, closedWikipediaCredit)
+    // The page Beker en Europa became Beker and Europa, without a redirect (#1938).
+    for (const old of ['/wedstrijden/beker-en-europa', '/wedstrijden/beker/2025-26', '/wedstrijden/europa/2025-26']) {
+      assert.equal((await fetch(`${origin}${old}`, { redirect: 'manual' })).status, 404, old)
+    }
     // Cijfers is gone, with no redirect (#1817), and so are the addresses of Statistieken, as
     // it was called before.
     for (const old of [

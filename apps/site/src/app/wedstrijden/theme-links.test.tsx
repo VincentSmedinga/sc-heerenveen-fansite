@@ -282,7 +282,7 @@ describe('the card "Records" of Historie', () => {
     const markup = await history()
     const card = cardOf(markup, 'records-link-heading')
 
-    expect(sideHeadingsOf(markup)).toEqual(['Records'])
+    expect(sideHeadingsOf(markup)).toEqual(['Per competitie', 'Records'])
     expect(textOf(card)).toBe(`RecordsDe grootste overwinning, de langste reeks, de meeste doelpunten.${name}`)
     expect(hrefsOf(card, name)).toEqual(['/wedstrijden/resultaten/alle#records'])
     expect(card).toContain('<section class="hf-card" aria-labelledby="records-link-heading">')
@@ -306,7 +306,7 @@ describe('the card "Meer van …" of Seizoen', () => {
       ['Resultaten', '/wedstrijden/resultaten/2025-26', 'Thuis 1–0–1, uit 0–1–0. Grootste zege: 3–0'],
       ['Doelpunten', '/wedstrijden/doelpunten/2025-26', '5 voor, 6 tegen. 1 keer de nul gehouden'],
       ['Rondom', '/wedstrijden/rondom/2025-26', 'Gemiddeld 22.500 toeschouwers thuis'],
-      ['Beker en Europa', '/wedstrijden/beker-en-europa', 'KNVB Beker: uitgeschakeld in de tweede ronde'],
+      ['Beker', '/wedstrijden/beker', 'KNVB Beker: uitgeschakeld in de tweede ronde'],
     ])
     expect(cardOf(markup, 'more-of-season-heading')).not.toMatch(/hf-heading-link|hf-card-shareable/)
   })
@@ -342,30 +342,34 @@ describe('the card "Meer van …" of Seizoen', () => {
   it('leaves out a theme without data of the season', async () => {
     vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: bareMatches, season: '2025/26' })
 
-    expect(factsOf(await seasonTheme()).map(([theme]) => theme)).toEqual([
-      'Resultaten',
-      'Doelpunten',
-      'Beker en Europa',
-    ])
+    expect(factsOf(await seasonTheme()).map(([theme]) => theme)).toEqual(['Resultaten', 'Doelpunten', 'Beker'])
   })
 
-  it('has the line Beker en Europa for a season with Europe and the play-offs, and not for one without', async () => {
+  it('has a line Beker and a line Europa, with the play-offs, each for a season that has them', async () => {
     const [league, , cup] = themeMatches as [AllMatch, AllMatch, AllMatch]
     const europe = { ...league, competition: 'Europa League' as const, round: 'Groepsfase, wedstrijd 4/6' }
     const playOff = { ...league, competition: 'Play-offs Conference League' as const, round: 'Halve finale' }
-    const lineOf = async (matches: AllMatch[]) => {
+    const linesOf = async (matches: AllMatch[]) => {
       vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches, season: '2025/26' })
 
-      return factsOf(await seasonTheme()).find(([theme]) => theme === 'Beker en Europa')?.[2]
+      return factsOf(await seasonTheme()).filter(([theme]) => theme === 'Beker' || theme === 'Europa')
     }
 
-    expect(await lineOf([league, cup, europe, playOff])).toBe(
-      'KNVB Beker: uitgeschakeld in de tweede ronde. Europa League: groepsfase. Play-offs Conference League: halve finale gewonnen',
-    )
-    expect(await lineOf([league, cup, playOff])).toBe(
-      'KNVB Beker: uitgeschakeld in de tweede ronde. Play-offs Conference League: halve finale gewonnen',
-    )
-    expect(await lineOf([league])).toBeUndefined()
+    expect(await linesOf([league, cup, europe, playOff])).toEqual([
+      ['Beker', '/wedstrijden/beker', 'KNVB Beker: uitgeschakeld in de tweede ronde'],
+      [
+        'Europa',
+        '/wedstrijden/europa',
+        'Europa League: groepsfase. Play-offs Conference League: halve finale gewonnen',
+      ],
+    ])
+    expect(await linesOf([league, playOff])).toEqual([
+      ['Europa', '/wedstrijden/europa', 'Play-offs Conference League: halve finale gewonnen'],
+    ])
+    expect(await linesOf([league, cup])).toEqual([
+      ['Beker', '/wedstrijden/beker', 'KNVB Beker: uitgeschakeld in de tweede ronde'],
+    ])
+    expect(await linesOf([league])).toEqual([])
   })
 
   it('names no biggest win in a season without a win', async () => {
@@ -382,7 +386,7 @@ describe('the card "Meer van …" of Seizoen', () => {
       '/wedstrijden/resultaten',
       '/wedstrijden/doelpunten',
       '/wedstrijden/rondom',
-      '/wedstrijden/beker-en-europa',
+      '/wedstrijden/beker',
     ])
   })
 })
