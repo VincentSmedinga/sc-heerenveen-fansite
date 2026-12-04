@@ -42,7 +42,7 @@ const ended = ({ last, progress, season }: CupSeason<SeasonMatch>, current: stri
 
 /**
  * How often each season of the cup ended in each round (#1939): a season counts once, in the
- * row of the last round we played (see `cupSeasonsOf`, which De beker per seizoen shows too, so
+ * row of the last round we played (see `cupSeasonsOf`, which Per seizoen on Beker shows too, so
  * the two cards say the same). A won final counts as Finale. A season without a played match
  * counts for nothing, as does a cancelled match. The rows go from the Finale to Eerder, and a
  * row without a season is left out.

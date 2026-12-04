@@ -23,7 +23,7 @@ const lost = { goalsAgainst: 3, goalsFor: 1 }
 
 const current = '2026/27'
 
-/** The rows of the card for these matches, through the seasons of De beker per seizoen. */
+/** The rows of the card for these matches, through the seasons of Per seizoen. */
 const roundsOf = (matches: AllMatch[]) => cupRoundsOf(cupSeasonsOf(matches, current), current)
 
 describe('cupRoundsOf', () => {
