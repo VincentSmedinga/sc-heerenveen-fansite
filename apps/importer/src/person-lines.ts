@@ -26,12 +26,20 @@ export const wikidataPositionLines: ReadonlyMap<string, PlayerPosition> = new Ma
 
 /**
  * The line of a person, by his title, for a line that neither Wikidata nor the squad lists get
- * right. It goes before everything and is never replaced. The list starts empty: add a person
- * after you checked the line.
+ * right. It goes before everything and is never replaced. Add a person after you checked the
+ * line.
  *
- * Example: `{ line: 'middenvelder', title: 'Joost van Aken' }`.
+ * The persons of #1941 started more than half of their matches with a formation, over
+ * their whole time at the club and with at least five starts, in another line than the one we
+ * kept: the line-ups of those matches showed it.
  */
-export const personLines: readonly PersonLineEntry[] = []
+export const personLines: readonly PersonLineEntry[] = [
+  { line: 'middenvelder', title: 'Harry Decheiver' },
+  { line: 'verdediger', title: 'Erik ten Voorde' },
+  { line: 'middenvelder', title: 'Joop Gall' },
+  { line: 'aanvaller', title: 'René van der Gijp' },
+  { line: 'verdediger', title: 'Stanley MacDonald' },
+]
 
 /** The map for `applyManualLines` and the import: a title to its line. */
 export function lineMap(list: readonly PersonLineEntry[]): Map<string, PlayerPosition> {
