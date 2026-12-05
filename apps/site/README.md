@@ -555,7 +555,7 @@ Tot en met 1994/95 gaf een overwinning 2 punten, en vanaf 1995/96 geeft ze er 3 
 
 - **Een kaart over één seizoen** telt zoals dat seizoen telde (`pointsOfSeason`).
   Tot en met 1994/95 zijn dat Verloop van het seizoen, met in de grafiek een schaal van 0 tot 2, Hoe de wedstrijden verlopen, de kerngetallen "punten" en "punten per wedstrijd", Thuis en uit en Scheidsrechters.
-  Elke kaart zegt dan "2 voor winst en 1 voor gelijk": in de sleutel van de grafiek of in een regel onder haar tabel (`PointsLine`).
+  Elke kaart zegt dan "2 voor winst en 1 voor gelijk": in de sleutel van de grafiek, in een regel onder haar tabel (`PointsLine`) of onder het kerngetal punten per wedstrijd van Resultaten (`resultsKeyFigures`).
   Onder het kerngetal Punten van Seizoen staat in plaats daarvan het totaal met 3 punten voor winst, na een eventuele aftrek: "Met 3 voor winst: 52, in de Eredivisie" (`seasonKeyFigures`).
   Een seizoen vanaf 1995/96 zegt niets extra.
 - **Een kaart over meer seizoenen** telt overal 3 punten voor winst (`pointsOverSeasons`), zodat haar cijfers te vergelijken zijn.
