@@ -1874,8 +1874,9 @@ De stap maakt de rij vlak voor het bericht uitgaat en haalt hem weg als het vers
 Zolang een spel aan staat, krijgt een bezoeker bovenaan de kaart om in te loggen, en toont de pagina per spel dat aan staat een kaart (`GameStatusCard` uit het designsysteem), in de volgorde Prognose, Uitblinker, Fjouwer, Fantest.
 Vanaf 52 rem staat de pagina in twee gelijke kolommen, zoals Wedstrijden (#1948).
 De kop, de intro, de meldingen en de regel met je schermnaam staan over de hele breedte, en de links naar de spelregels en de privacy onder de kolommen.
-Van de kaarten staat de eerste helft links en de rest rechts; bij een oneven aantal krijgt links er één meer.
-Op een telefoon staat alles in één kolom, in dezelfde volgorde.
+Elke kaart staat in een eigen cel van het raster, en de kaarten staan in rijen van twee, in hun volgorde.
+Bij een oneven aantal staat de laatste kaart links en blijft de rechterhelft van die rij leeg.
+Op een telefoon staat alles in één kolom, in dezelfde volgorde, met overal dezelfde ruimte tussen de kaarten.
 Elk spel heeft een lezer die zegt wat er op zijn kaart staat: `read-game-cards.ts` en `uitblinker-card.ts`.
 Of de Prognose en Fjouwer open zijn, zegt `readOpenGame` (`src/fans/open-games.ts`), dezelfde regel als op de homepage en Wedstrijden.
 De Tag zegt "Open tot za 16.45" (met het moment waarop het spel sluit), "Nog te doen", "Gesloten" of "Nog niet open".

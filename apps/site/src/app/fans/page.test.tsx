@@ -28,24 +28,30 @@ vi.mock('next/navigation', () => ({
 
 afterEach(() => vi.unstubAllEnvs())
 
-/** The h2 of each column, from the cells of the page in the order of the source. */
-function columns(html: string) {
-  const cell = (area: string) => {
-    const start = html.indexOf(`grid-area:${area}`)
+/** The custom property of the main with the areas of a width, as rows of names. */
+const areasOf = (html: string, width: 'narrow' | 'wide') =>
+  [...(new RegExp(`--hf-page-areas-${width}:(.*?);--`).exec(html)?.[1] ?? '').matchAll(/&quot;(.*?)&quot;/g)].map(
+    ([, row]) => (row ?? '').split(' '),
+  )
 
-    if (start === -1) {
-      return []
-    }
+/** The h2 in the cell of an area, from the cells of the page in the order of the source. */
+function headingIn(html: string, area: string) {
+  const start = html.indexOf(`grid-area:${area}"`)
 
-    const end = Math.min(
-      ...['right', 'links'].map((next) => html.indexOf(`grid-area:${next}`, start + 1)).filter((index) => index > 0),
-    )
-
-    return [...html.slice(start, end).matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map(([, text]) => text)
+  if (start === -1) {
+    return undefined
   }
 
-  return { left: cell('left'), right: cell('right') }
+  const end = html.indexOf('grid-area:', start + 1)
+
+  return /<h2[^>]*>(.*?)<\/h2>/.exec(html.slice(start, end === -1 ? undefined : end))?.[1]
 }
+
+/** The cards on a wide screen, row by row: the h2 of each, `null` for an empty half. */
+const rows = (html: string) =>
+  areasOf(html, 'wide')
+    .filter(([name]) => name !== 'head' && name !== 'links')
+    .map((row) => row.map((name) => (name === '.' ? null : headingIn(html, name))))
 
 describe('FansPage', () => {
   it('answers "not found" while accounts are off', async () => {
@@ -283,61 +289,64 @@ describe('FansPage, with games on', () => {
     }
   })
 
-  it('puts the first half of the cards of a supporter in the left column and the rest in the right', async () => {
+  it('puts the cards of a supporter in rows of two, in their order', async () => {
     currentSupporter.mockResolvedValue({ createdAt: new Date('2026-01-01'), screenName: 'Tjalle99' })
 
-    expect(columns(await render())).toEqual({
-      left: ['Prognose', 'Uitblinker'],
-      right: ['Fjouwer', 'Fantest'],
-    })
+    expect(rows(await render())).toEqual([
+      ['Prognose', 'Uitblinker'],
+      ['Fjouwer', 'Fantest'],
+    ])
   })
 
-  it('gives the left column one more card when the number is odd, starting with the card to log in', async () => {
-    expect(columns(await render())).toEqual({
-      left: ['Inloggen', 'Prognose', 'Uitblinker'],
-      right: ['Fjouwer', 'Fantest'],
-    })
-
-    currentSupporter.mockResolvedValue({ createdAt: new Date('2026-01-01'), screenName: 'Tjalle99' })
-    vi.stubEnv('FANS_FANTEST', 'off')
-
-    expect(columns(await render())).toEqual({ left: ['Prognose', 'Uitblinker'], right: ['Fjouwer'] })
+  it('starts with the card to log in, and leaves the right half of an odd last row empty', async () => {
+    expect(rows(await render())).toEqual([
+      ['Inloggen', 'Prognose'],
+      ['Uitblinker', 'Fjouwer'],
+      ['Fantest', null],
+    ])
   })
 
-  it('has the heading on top, the two columns and the links under them, in that order in the source', async () => {
+  it('has the heading on top, a cell for each card and the links under them, in that order', async () => {
     const html = await render()
-    const order = ['grid-area:head', 'grid-area:left', 'grid-area:right', 'grid-area:links'].map((area) =>
-      html.indexOf(area),
+    const order = ['head', 'card-0', 'card-1', 'card-2', 'card-3', 'card-4', 'links'].map((area) =>
+      html.indexOf(`grid-area:${area}"`),
     )
 
     expect(order.every((index) => index >= 0)).toBe(true)
     expect(order).toEqual(order.toSorted((a, b) => a - b))
-    expect(html.indexOf('<h1')).toBeLessThan(order[1] ?? 0)
-    expect(html.indexOf('Spelregels van alle spellen')).toBeGreaterThan(order[3] ?? 0)
-    // The columns are cells, not sections: no new landmarks.
+    // On a phone the same order, in one column.
+    expect(areasOf(html, 'narrow')).toEqual([
+      ['head'],
+      ['card-0'],
+      ['card-1'],
+      ['card-2'],
+      ['card-3'],
+      ['card-4'],
+      ['links'],
+    ])
+    expect(html.indexOf('Spelregels van alle spellen')).toBeGreaterThan(order[6] ?? 0)
+    // Each card stands in a cell of the grid itself: no column around it and no new landmarks.
     expect(html).not.toContain('hf-page-section')
+    expect(html).not.toContain('hf-card-columns')
   })
 })
 
-describe('FansPage, its columns while no game is on', () => {
+describe('FansPage, its rows while no game is on', () => {
   afterEach(() => currentSupporter.mockResolvedValue(undefined))
 
-  it('puts the card to make an account on the left and "Wat komt er" on the right', async () => {
+  it('puts the card to make an account beside "Wat komt er"', async () => {
     vi.stubEnv('FANS_ACCOUNTS', 'on')
 
-    expect(columns(await render())).toEqual({ left: ['Maak alvast een account'], right: ['Wat komt er'] })
+    expect(rows(await render())).toEqual([['Maak alvast een account', 'Wat komt er']])
   })
 
-  it('puts a single card on the left, with no right column', async () => {
+  it('puts a single card on the left, with the right half empty', async () => {
     vi.stubEnv('FANS_ACCOUNTS', 'on')
     currentSupporter.mockResolvedValue({ createdAt: new Date('2026-01-01'), screenName: 'Tjalle99' })
 
     const html = await render()
 
-    expect(columns(html)).toEqual({ left: ['Wat komt er'], right: [] })
-    expect(html).not.toContain('grid-area:right')
-    // Without a right column the areas have no row for it, so no empty row adds space.
-    expect(html).toContain('--hf-page-areas-narrow:&quot;head&quot; &quot;left&quot; &quot;links&quot;')
-    expect(html).toContain('&quot;left .&quot;')
+    expect(rows(html)).toEqual([['Wat komt er', null]])
+    expect(areasOf(html, 'narrow')).toEqual([['head'], ['card-0'], ['links']])
   })
 })

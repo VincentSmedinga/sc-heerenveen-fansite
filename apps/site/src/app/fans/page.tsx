@@ -40,6 +40,23 @@ const games = [
   { invitation: 'doe de Fantest', part: 'fantest', read: readFantestCard },
 ] as const
 
+/**
+ * The areas of the page (issue 1948): the heading on top, then a cell for each card, and the
+ * links under them. From 52rem the cards stand in rows of two equal columns, in their order,
+ * so the order of reading is the order on the screen; an odd last card stands on the left, with
+ * the other half of its row empty. On a phone and at 200% text one column, in the same order.
+ * The space between the cards is the gap of the grid, across and down.
+ */
+function areasOf(count: number) {
+  const names = Array.from({ length: count }, (_, index) => `card-${index}`)
+  const rows = Array.from(
+    { length: Math.ceil(count / 2) },
+    (_, row) => `${names[row * 2]} ${names[row * 2 + 1] ?? '.'}`,
+  )
+
+  return { narrow: ['head', ...names, 'links'], wide: ['head head', ...rows, 'links links'] }
+}
+
 /** "Voorspel de uitslag, geef de spelers een cijfer en doe de Fantest." */
 function introOf(invitations: readonly string[]) {
   const last = invitations.at(-1) ?? ''
@@ -47,28 +64,6 @@ function introOf(invitations: readonly string[]) {
   const text = first.length === 0 ? last : `${first.join(', ')} en ${last}`
 
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`
-}
-
-/**
- * The areas of the page (issue 1948): from 52rem two equal columns of cards under the heading,
- * the first half of the cards on the left and the rest on the right, and the links under both.
- * On a phone and at 200% text one column, in the order of the source. With a single card there
- * is no right column, so no empty row adds the space of the grid twice.
- */
-const areasOf = (twoColumns: boolean) => ({
-  narrow: twoColumns ? ['head', 'left', 'right', 'links'] : ['head', 'left', 'links'],
-  wide: ['head head', twoColumns ? 'left right' : 'left .', 'links links'],
-})
-
-/**
- * The cards in two halves, in their order: the first half for the left column and the rest
- * for the right. With an odd number the left column gets one more, and a single card stands
- * on the left.
- */
-function halves<T>(cards: readonly T[]): [T[], T[]] {
-  const middle = Math.ceil(cards.length / 2)
-
-  return [cards.slice(0, middle), cards.slice(middle)]
 }
 
 /** How long after making the account the welcome can still show. */
@@ -87,8 +82,8 @@ const justCreated = (createdAt: Date) => Date.now() - createdAt.getTime() < welc
  * account. After logging out (`?uitgelogd=1`) a Notice says so. After confirming a new account
  * (`?welkom=1`) another welcomes the supporter by the screen name of the session, and only in
  * the minutes after the account was made, so the address of the page doesn't show it again
- * later. The page never comes in a cache. On a wide screen the cards stand in two equal
- * columns, the first half on the left (issue 1948).
+ * later. The page never comes in a cache. On a wide screen the cards stand in rows of two
+ * equal columns (issue 1948).
  */
 export default async function FansPage({
   searchParams,
@@ -108,7 +103,7 @@ export default async function FansPage({
   const cards = (await Promise.all(on.map(({ read }) => read(supporter)))).filter((card) => card !== undefined)
 
   // The way in comes first, then the games in their order, then "Wat komt er" while no game
-  // is on: one list, cut in two halves for the columns.
+  // is on: one list, each card in a cell of its own.
   const wayIn =
     supporter !== undefined ? null : on.length > 0 ? (
       <PageLogIn card={2} key="inloggen" message="Log in om mee te doen." returnTo={logInPaths.home} />
@@ -149,12 +144,12 @@ export default async function FansPage({
         </List>
       </Card>
     ) : null
-  const [left, right] = halves(
-    [wayIn, ...cards.map((card) => <GameCard key={card.game} {...card} />), comingCard].filter((card) => card !== null),
+  const all = [wayIn, ...cards.map((card) => <GameCard key={card.game} {...card} />), comingCard].filter(
+    (card) => card !== null,
   )
 
   return (
-    <Page.Main areas={areasOf(right.length > 0)} columns="equal">
+    <Page.Main areas={areasOf(all.length)} columns="equal">
       <Page.Cell area="head">
         <Heading level={1}>Fans</Heading>
         <Text appearance="intro">
@@ -172,8 +167,11 @@ export default async function FansPage({
           </Text>
         )}
       </Page.Cell>
-      <Page.Cell area="left">{left}</Page.Cell>
-      {right.length === 0 ? null : <Page.Cell area="right">{right}</Page.Cell>}
+      {all.map((card, index) => (
+        <Page.Cell area={`card-${index}`} key={card.key}>
+          {card}
+        </Page.Cell>
+      ))}
       <Page.Cell area="links">
         <Text appearance="meta">
           <Link href={rulesPath}>Spelregels van alle spellen</Link> ·{' '}

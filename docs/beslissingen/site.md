@@ -8445,7 +8445,7 @@
   Ze komt nooit in een cache, dus persoonlijke inhoud kan hier.
 - **Alternatieven:** een lichtere pagina met alleen de staat, één zin en een link per spel.
 - **Later:** zie _Een fan vraagt de inloglink op de pagina van het spel zelf_ (25 november 2026, #1660): de kaart "Doe mee" is de witte kaart "Inloggen".
-- **Later:** zie _`/fans` staat in twee gelijke kolommen, met de kaarten in twee helften_ (4 december 2026): de kaarten staan niet meer in een of twee kolommen van `CardColumns`, maar in de twee gelijke kolommen van de pagina.
+- **Later:** zie _`/fans` staat in twee gelijke kolommen, met de kaarten in rijen van twee_ (5 december 2026): de kaarten staan niet meer in een of twee kolommen van `CardColumns`, maar in rijen van twee in het raster van de pagina.
 
 ## `/fans` blijft vindbaar voor zoekmachines, ook met de korte standen
 
@@ -10280,18 +10280,21 @@
   Groen, grijs en rood lezen als goed en slecht, en de hele wedstrijd is niet goed en gewisseld is niet slecht.
 - **Alternatieven:** twee kolommen erbij in Per seizoen (te breed op 320 pixels); alleen een zin onder de kerngetallen (zegt niets over invallen); percentages in plaats van aantallen (aantallen kan iedereen narekenen); een balk per seizoen (een nieuw grafiekpatroon, kan later); het groen en rood van de uitslagen hergebruiken; een legenda zonder zin.
 
-## `/fans` staat in twee gelijke kolommen, met de kaarten in twee helften
+## `/fans` staat in twee gelijke kolommen, met de kaarten in rijen van twee
 
-- **Datum:** 4 december 2026
+- **Datum:** 5 december 2026
 - **Besluit:** `/fans` gebruikt op een breed scherm het patroon met twee gelijke kolommen (`Page.Main` met `areas` en `columns="equal"`), zoals Wedstrijden (#1948).
-  De kop, de intro, de meldingen en de regel met de schermnaam staan over de hele breedte, en de links naar de spelregels en de privacy onder de kolommen ook.
-  De kaarten houden hun volgorde: de eerste helft staat links, de rest rechts, en bij een oneven aantal krijgt links er één meer.
-  De kolommen zijn een `Page.Cell` en geen oriëntatiepunten.
+  De kop, de intro, de meldingen en de regel met de schermnaam staan over de hele breedte, en de links naar de spelregels en de privacy onder de kaarten ook.
+  Elke kaart staat in een eigen cel van het raster (`Page.Cell` met een eigen `area`), zonder kolom eromheen, en de cellen zijn geen oriëntatiepunten.
+  De kaarten houden hun volgorde en staan in rijen van twee: de eerste links, de tweede rechts, en zo verder.
+  Bij een oneven aantal staat de laatste kaart links en blijft de rechterhelft van die rij leeg; een enkele kaart staat ook links.
+  De ruimte tussen de kaarten is de ruimte van het raster, 2 rem, naast en onder elkaar, ook op een telefoon.
+  Een rij is zo hoog als de hoogste kaart erin.
   De subpagina's van Fans houden hun brede kolom met een zijkolom.
 - **Waarom:** in de smalle kolom van 38 rem kregen de kaarten van de spellen op een breed scherm weinig ruimte, terwijl naast de pagina ruimte over was.
   In twee gelijke kolommen krijgt elke kaart de breedte van een kolom op Wedstrijden.
-  Een verdeling in helften blijft in evenwicht als een spel uit staat, en op een telefoon blijft de volgorde zoals ze was.
+  Rijen van twee lezen in de volgorde van het scherm, en op een telefoon blijft de volgorde zoals ze was.
+  Het raster geeft de ruimte tussen de kaarten, dus die is overal gelijk.
+  Een laatste kaart op halve breedte houdt de breedte van de andere kaarten.
   De subpagina's hebben een formulier of een lange lijst, en die hebben de brede kolom nodig.
-- **Alternatieven:** vaste kolommen, met Prognose en Uitblinker links en Fjouwer en Fantest rechts (dan kan een kolom leeg blijven als spellen uit staan); de kaarten om en om links en rechts over de hele breedte met `CardColumns` (dan laat een korte kaart een gat onder zich); ook de subpagina's in twee gelijke kolommen (dat verandert het goedgekeurde ontwerp van vijf pagina's).
-- **Keuzes bij het bouwen** (5 december 2026): staat er maar één kaart, dan is er geen rechterkolom in de code.
-  De plek blijft op een breed scherm leeg.
+- **Alternatieven:** de eerste helft links en de rest rechts, in een cel per kolom (dan staan de kaarten in een kolom 1 rem uit elkaar, en 2 rem tussen de helften); een oneven laatste kaart over de hele breedte (dan is die kaart breder dan de andere, en een formulier wordt erg breed); vaste kolommen, met Prognose en Uitblinker links en Fjouwer en Fantest rechts (dan kan een kolom leeg blijven als spellen uit staan); de kaarten om en om links en rechts over de hele breedte met `CardColumns` (dan laat een korte kaart een gat onder zich); ook de subpagina's in twee gelijke kolommen (dat verandert het goedgekeurde ontwerp van vijf pagina's).
