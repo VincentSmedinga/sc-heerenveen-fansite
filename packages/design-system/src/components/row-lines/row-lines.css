@@ -26,6 +26,7 @@
   .hf-description-list-stacked > div,
   .hf-match-event,
   .hf-on-this-day-match,
+  .hf-round-results-match,
   .hf-match-pitch-roster-list > li {
     padding-block: var(--hf-space-s);
   }
@@ -41,6 +42,7 @@
   .hf-description-list-stacked > div,
   .hf-match-event,
   .hf-on-this-day-match,
+  .hf-round-results-match,
   .hf-match-pitch-roster-list > li {
     border-block-start: 1px solid var(--hf-card-line, var(--hf-colour-border-default));
   }
@@ -52,6 +54,7 @@
   .hf-description-list-stacked > div:last-child,
   .hf-match-event:last-child,
   .hf-on-this-day-match:last-child,
+  .hf-round-results-match:last-child,
   .hf-match-pitch-roster-list > li:last-child {
     padding-block-end: 0;
   }

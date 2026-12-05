@@ -10429,3 +10429,45 @@
   Twee velden werken zonder JavaScript, met keuzerondjes en een selectievakje.
   De gemiddelden uit het archief van de Fansite (1 tot 10) en de nieuwe (3 tot 9½) liggen bijna helemaal op elkaar, dus een regel zou een verschil uitleggen dat niemand ziet.
 - **Alternatieven:** "7,5" in de decimale notatie van de site; één veld met "7,5", dat alleen met JavaScript te vullen is; een regel onder de tabellen met de oude gemiddelden.
+
+## De andere uitslagen van een speelronde staan op de pagina van de wedstrijd, niet op Wedstrijden
+
+- **Datum:** 6 december 2026
+- **Besluit:** de kaart Speelronde staat op de pagina van een competitiewedstrijd en toont de speelronde van die wedstrijd (#786).
+  Wedstrijden krijgt geen kaart.
+  Op een breed scherm staat hij in de tweede kolom onder Verloop, op een telefoon na Verloop en voor de vorige en de volgende wedstrijd.
+  Hij staat in de cel van Verloop, buiten het deel dat ververst, en niet in een rij van zijn eigen: een rij naast de hoge Opstelling krijgt een deel van haar hoogte, en dan komt er een gat onder Verloop.
+- **Waarom:** een speelronde hoort bij een wedstrijd, dus de vraag welke ronde de kaart toont, heeft dan één antwoord.
+  Op de pagina van de wedstrijd zijn de andere uitslagen context bij onze uitslag.
+  De zijkolom van Wedstrijden heeft al Stand, met Laatste 5, en Hoofdtrainers.
+  Onder Verloop is plaats, want de kaart Opstelling is veel hoger dan Verloop.
+- **Alternatieven:** een kaart onder Stand op Wedstrijden met de laatste speelronde van het lopende seizoen (een volle zijkolom, en de ronde staat los van een wedstrijd); allebei (twee kaarten met hetzelfde); de kaart over de hele breedte onder de twee kolommen (een lege plek onder Verloop).
+
+## De kaart Speelronde staat er vanaf de aftrap, niet in de voorbeschouwing, en ververst niet live
+
+- **Datum:** 6 december 2026
+- **Besluit:** de kaart staat op de pagina van een wedstrijd die bezig is of gespeeld is (#786).
+  De voorbeschouwing heeft hem niet.
+  Tijdens de wedstrijd is de kaart geen deel dat live ververst: hij verandert als de pagina opnieuw wordt geladen.
+- **Waarom:** voor de aftrap is het grootste deel van de ronde meestal nog niet gespeeld, en de voorbeschouwing heeft al Stand en Vorm.
+  De uitslagen van andere clubs komen met de import binnen en staan tot vijf minuten in de cache, dus elke 15 seconden verversen voegt niets toe.
+- **Alternatieven:** ook in de voorbeschouwing, met de wedstrijden van de ronde die al gespeeld zijn; de kaart als deel dat live ververst.
+
+## Onze eigen wedstrijd staat niet in de kaart Speelronde
+
+- **Datum:** 6 december 2026
+- **Besluit:** de kaart toont de andere wedstrijden van de ronde, zonder die van sc Heerenveen (#786).
+- **Waarom:** onze uitslag staat al bovenaan de pagina.
+  Zo blijft de kaart klein, en hoeft de site niet te kiezen tussen de uitslag in `matches` en die in `league_results`.
+- **Alternatieven:** alle wedstrijden van de ronde, met de onze vet op een lichtblauwe band.
+
+## Een speelronde die nog niet af is, zegt hoeveel wedstrijden er nog komen
+
+- **Datum:** 6 december 2026
+- **Besluit:** in het lopende seizoen staat onder de lijst van de kaart Speelronde "Nog 4 wedstrijden te spelen." als er minder andere wedstrijden gespeeld zijn dan de ronde heeft (#786).
+  Het aantal is de helft van het aantal clubs in de stand van het seizoen, min onze wedstrijd, min de gespeelde.
+  Een afgelopen seizoen heeft de regel niet, en een seizoen zonder stand ook niet.
+- **Waarom:** zonder de regel lijkt een halve ronde een kleine ronde.
+  Het aantal clubs uit de stand werkt ook voor een seizoen met een ander aantal clubs dan 18.
+  In een afgelopen seizoen komen de ontbrekende wedstrijden nooit meer, zoals in speelronde 22 van 2019/20.
+- **Alternatieven:** geen regel; uitgaan van 18 clubs (klopt nu voor elk seizoen met een pagina, maar niet vanzelf voor elk seizoen); de wedstrijden die nog komen met hun dag tonen (`league_results` bewaart alleen gespeelde wedstrijden).

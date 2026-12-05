@@ -53,7 +53,7 @@ const declarations = (file: string): Declaration[] => {
 const row = new RegExp(
   [
     String.raw`\.hf-(match|news-item|discussion-item|short-line|short-fact|short-staff|match-event)`,
-    String.raw`\.hf-(winner-list-item|prediction-list-item|figure-list-item|on-this-day-match)`,
+    String.raw`\.hf-(winner-list-item|prediction-list-item|figure-list-item|on-this-day-match|round-results-match)`,
   ]
     .map((classes) => `${classes}(?![\\w-])[^ >+~]*$`)
     .concat([
@@ -78,6 +78,7 @@ const dense = [
   '.hf-description-list-stacked > div',
   '.hf-match-event',
   '.hf-on-this-day-match',
+  '.hf-round-results-match',
   '.hf-match-pitch-roster-list > li',
 ]
 

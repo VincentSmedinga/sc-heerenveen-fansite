@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getMatchNeighbours } from '#src/match-neighbours'
-import { getMatchData } from '#src/matches'
+import { getLeagueResults, getMatchData } from '#src/matches'
 import { getPublicReport } from '#src/report-data'
 import { matchData } from '#src/test-matches'
 import { reportedMatch } from '#src/test-reports'
@@ -15,6 +15,7 @@ vi.mock('#src/match-neighbours', () => ({ getMatchNeighbours: vi.fn() }))
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   getEditorSources: vi.fn(() => Promise.resolve([])),
+  getLeagueResults: vi.fn(),
   getMatchData: vi.fn(),
 }))
 vi.mock('#src/report-data', async (importOriginal) => ({
@@ -48,6 +49,8 @@ beforeEach(() => {
   vi.mocked(getMatchNeighbours).mockResolvedValue({ next: undefined, previous: undefined })
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockResolvedValue(matchData)
+  vi.mocked(getLeagueResults).mockReset()
+  vi.mocked(getLeagueResults).mockResolvedValue([])
   vi.mocked(getPublicReport).mockReset()
   vi.mocked(getPublicReport).mockImplementation((season, slug) =>
     Promise.resolve(season === '2026/27' && slug === '2026-10-24-testdorp-fc' ? reportedMatch() : undefined),
@@ -781,5 +784,111 @@ describe('the page of a match that is still being played', () => {
     expect(metadata.description).not.toMatch(/\d–\d/u)
     expect(`${metadata.title}`).not.toMatch(/\d–\d/u)
     expect(metadata.robots).toEqual({ index: false })
+  })
+})
+
+describe('the card Speelronde on the page of a match', () => {
+  const result = (
+    round: number,
+    playedOn: string,
+    homeClub: string,
+    awayClub: string,
+    homeGoals = 1,
+    awayGoals = 0,
+  ) => ({
+    awayClub,
+    awayGoals,
+    homeClub,
+    homeGoals,
+    playedOn,
+    round,
+  })
+
+  /** The other results of round 1, ours among them, and one of round 2. */
+  const results = [
+    result(1, '2026-10-25', 'Voorbeeld United', 'Proef Boys', 3, 2),
+    result(1, '2026-10-24', 'sc Heerenveen', 'Testdorp FC', 2, 1),
+    result(1, '2026-10-24', 'Oefenstad', 'Demo Boys', 0, 0),
+    result(2, '2026-10-31', 'Testwijk', 'Proefkamp'),
+  ]
+
+  /** A table of 18 clubs, so a round has nine matches. */
+  const standings = Array.from({ length: 18 }, (_, index) => ({
+    ...matchData.standings[0]!,
+    club: `Club ${index + 1}`,
+  }))
+
+  beforeEach(() => {
+    vi.mocked(getLeagueResults).mockResolvedValue(results)
+    vi.mocked(getMatchData).mockResolvedValue({ ...matchData, standings })
+  })
+
+  it('shows the other played matches of the round of a league match, by day, without ours', async () => {
+    const html = await render()
+    const card = /<section[^>]*hf-round-results.*?<\/section>/su.exec(html)?.[0] ?? ''
+
+    expect(plain(card)).toBe(
+      'Speelronde 1 Oefenstad 0–0 Demo Boys Oefenstad tegen Demo Boys, uitslag 0 tegen 0 Voorbeeld United 3–2 Proef Boys Voorbeeld United tegen Proef Boys, uitslag 3 tegen 2 Nog 6 wedstrijden te spelen.',
+    )
+    expect(card).not.toContain('Testwijk')
+    expect(vi.mocked(getLeagueResults)).toHaveBeenCalledWith('2026/27')
+  })
+
+  it('stands under Verloop, before the credit, and outside the part a refresh replaces', async () => {
+    const html = await render()
+    const course = /<div class="hf-page-cell" data-live-region="course">.*?(?=<section[^>]*hf-round-results)/su.exec(
+      html,
+    )?.[0]
+
+    expect(html.indexOf('Eerste helft')).toBeLessThan(html.indexOf('hf-round-results'))
+    expect(html.indexOf('hf-round-results')).toBeLessThan(html.indexOf('Bron: het wedstrijdformulier.'))
+    expect(course).toContain('Verloop')
+    expect(course).not.toContain('Speelronde')
+  })
+
+  it('is there while the match is being played, and not before the kick-off', async () => {
+    const reported = reportedMatch()
+
+    reported.match.goalsAgainst = null
+    reported.match.goalsFor = null
+    reported.match.matchDate = '2026-10-30'
+    reported.match.status = 'scheduled'
+    reported.stored.report.status = 'bezig'
+    reported.match.kickoffAt = new Date('2026-10-30T12:30:00Z')
+    vi.mocked(getPublicReport).mockResolvedValue(reported)
+
+    expect(await render()).toContain('hf-round-results')
+
+    reported.match.kickoffAt = new Date('2026-10-30T18:30:00Z')
+
+    expect(await render()).not.toContain('hf-round-results')
+  })
+
+  it('is not there for a match of the cup, or when no other match of the round was played', async () => {
+    const reported = reportedMatch()
+
+    reported.match.competition = 'KNVB Beker'
+    reported.match.round = 'Eerste ronde'
+    vi.mocked(getPublicReport).mockResolvedValue(reported)
+
+    expect(await render()).not.toContain('hf-round-results')
+    expect(vi.mocked(getLeagueResults)).not.toHaveBeenCalled()
+
+    vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
+    vi.mocked(getLeagueResults).mockResolvedValue(results.filter(({ round }) => round !== 1).concat(results[1]!))
+
+    expect(await render()).not.toContain('hf-round-results')
+  })
+
+  it('leaves the card out and says so in the log when the results cannot be read', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getLeagueResults).mockRejectedValue(new Error('boem'))
+
+    const html = await render()
+
+    expect(html).not.toContain('hf-round-results')
+    expect(plain(html)).toContain('Verloop')
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('Could not read the league results'))
   })
 })
