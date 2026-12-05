@@ -10,8 +10,9 @@ import {
   getMatchSource,
   getPersonBirthDates,
   getPersonSeasons,
+  getPersonSeasonSources,
   getPersonTraits,
-  getSquadLevels,
+  getSquadCompleteness,
   getSquadPeople,
 } from '#src/matches'
 import { getSourcePages } from '#src/opponents'
@@ -29,8 +30,9 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchSource: vi.fn(),
   getPersonBirthDates: vi.fn(),
   getPersonSeasons: vi.fn(),
+  getPersonSeasonSources: vi.fn(),
   getPersonTraits: vi.fn(),
-  getSquadLevels: vi.fn(),
+  getSquadCompleteness: vi.fn(),
   getSquadPeople: vi.fn(),
 }))
 vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
@@ -92,6 +94,9 @@ const personSeasons = new Map([
   [2, ['2003/04', '2004/05']],
   [3, ['2004/05']],
 ])
+/** The rows with a source that the cards read, for these seasons of each person. */
+const sourcesOf = (seasons: ReadonlyMap<number, readonly string[]>) =>
+  [...seasons].flatMap(([personId, list]) => list.map((season) => ({ personId, season, source: 'selectie' as const })))
 const squadPeople = new Map([
   [1, person(1, 'Pier', 'Een')],
   [2, person(2, 'Pier', 'Twee')],
@@ -104,12 +109,16 @@ const traits = new Map([
   [9, { country: 'BR', line: null }],
 ])
 // The squad of 2003/04 is probably not complete.
-const levels = new Map([
-  ['1998/99', 'bijna'],
-  ['2003/04', 'deels'],
-  ['2004/05', 'compleet'],
-  ['2026/27', 'compleet'],
-] as const)
+const completeness = new Map(
+  (
+    [
+      ['1998/99', 'bijna'],
+      ['2003/04', 'deels'],
+      ['2004/05', 'compleet'],
+      ['2026/27', 'compleet'],
+    ] as const
+  ).map(([season, level]) => [season, { bestSource: 'selectie' as const, level, markedComplete: false }]),
+)
 // Made-up full birth dates of Een and Twee. Of Drie we know only a year, so he has none here.
 const births = new Map([
   [1, '1975-09-01'],
@@ -149,8 +158,9 @@ beforeEach(() => {
   vi.mocked(getMatchSource).mockResolvedValue('wikipedia')
   vi.mocked(getPersonBirthDates).mockResolvedValue(births)
   vi.mocked(getPersonSeasons).mockResolvedValue(personSeasons)
+  vi.mocked(getPersonSeasonSources).mockResolvedValue(sourcesOf(personSeasons))
   vi.mocked(getPersonTraits).mockResolvedValue(traits)
-  vi.mocked(getSquadLevels).mockResolvedValue(levels)
+  vi.mocked(getSquadCompleteness).mockResolvedValue(completeness)
   vi.mocked(getSquadPeople).mockResolvedValue(squadPeople)
   vi.mocked(getSourcePages).mockResolvedValue(sourcePages)
 })
@@ -305,8 +315,8 @@ describe('Historie of the players, /spelers/historie', () => {
   it('has Leeftijd van de selectie, white, with a line through the average age on 1 September and its numbers as text', async () => {
     // Vier and Vijf, made up, are in the squads of 1998/99 and 2004/05, so those two have the
     // three birth dates that give an age. 2003/04 and 2026/27 have fewer, and a dash.
-    vi.mocked(getPersonSeasons).mockResolvedValue(
-      new Map([...personSeasons, [4, ['1998/99', '2004/05']], [5, ['1998/99', '2004/05']]]),
+    vi.mocked(getPersonSeasonSources).mockResolvedValue(
+      sourcesOf(new Map([...personSeasons, [4, ['1998/99', '2004/05']], [5, ['1998/99', '2004/05']]])),
     )
     vi.mocked(getPersonBirthDates).mockResolvedValue(new Map([...births, [4, '1975-09-01'], [5, '1975-09-01']]))
 

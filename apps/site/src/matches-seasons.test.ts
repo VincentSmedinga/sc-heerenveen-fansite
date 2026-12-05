@@ -1,7 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { leagueResults, matches, standings, wikipediaPages } from '@fansite/db/schema'
+import { leagueResults, matches, persons, players, standings, wikipediaPages } from '@fansite/db/schema'
 import { madeUpLeagueResults, madeUpMatches, madeUpTable } from '@fansite/db/seed'
 import { seedStaff } from '@fansite/db/staff-seed'
 import { createTestDatabase } from '@fansite/db/test-database'
@@ -215,5 +215,33 @@ describe('getMatchSeasons', () => {
     const { getMatchSeasons } = await import('./matches')
 
     expect(await getMatchSeasons()).toEqual(['2026/27', '2025/26'])
+  })
+})
+
+describe('getPersonSeasons and getPersonSeasonSources (#1954)', () => {
+  afterEach(async () => {
+    await database.pool.query('DELETE FROM players')
+    await database.pool.query('DELETE FROM persons')
+  })
+
+  it('gives the cards the source of each row, and the years at the club each season once', async () => {
+    const { getPersonSeasons, getPersonSeasonSources } = await import('./matches')
+    const [{ insertId: personId }] = await database.db
+      .insert(persons)
+      .values({ familyName: 'Oud', givenName: 'Jan', name: 'Jan Oud' })
+
+    await database.db.insert(players).values([
+      { personId, searchTerm: 'Oud Jan', season: '2010/11', sourceName: 'Jan Oud' },
+      { personId, searchTerm: 'Oud', season: '2010/11', source: 'verslag', sourceName: 'Oud' },
+      { personId, searchTerm: 'Oud', season: '2011/12', source: 'verslag', sourceName: 'Oud' },
+    ])
+
+    expect(await getPersonSeasonSources()).toEqual([
+      { personId, season: '2010/11', source: 'selectie' },
+      { personId, season: '2010/11', source: 'verslag' },
+      { personId, season: '2011/12', source: 'verslag' },
+    ])
+    // The years on Doelpunten and Meeste seizoenen count every season with a row, as before.
+    expect(await getPersonSeasons()).toEqual(new Map([[personId, ['2010/11', '2011/12']]]))
   })
 })

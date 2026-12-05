@@ -1,7 +1,15 @@
 import { squadCompleteness } from '@fansite/db/squad-completeness'
 import { describe, expect, it } from 'vitest'
 
-import { cardPlayers, completenessSentence, isEnglishPage, squadPageName, squadParts } from './season-squad'
+import {
+  cardPlayers,
+  completenessSentence,
+  isEnglishPage,
+  type PersonSeason,
+  squadPageName,
+  squadParts,
+  squadPersonsOf,
+} from './season-squad'
 import { squadData } from './test-squad'
 
 const base = squadData.players[0]!
@@ -193,6 +201,56 @@ describe('a squad the editors marked as complete (#1675)', () => {
 
   it('says nothing about the editors for a complete squad without a mark', () => {
     expect(completenessSentence({ ...marked, bestSource: 'selectie', markedComplete: false })).not.toContain('redactie')
+  })
+})
+
+describe('the players the cards on Historie count (#1954)', () => {
+  const sources = (bestSource: 'selectie' | 'verslag', markedComplete = false, level = 'compleet' as const) => ({
+    bestSource,
+    level,
+    markedComplete,
+  })
+  // 2001/02 has a better source than the reports, 2002/03 has only the reports, and 2003/04 is
+  // complete by the mark of the editors. 2004/05 has a better source, but only report rows.
+  const rows: PersonSeason[] = [
+    { personId: 1, season: '2001/02', source: 'selectie' },
+    { personId: 2, season: '2001/02', source: 'verslag' },
+    { personId: 1, season: '2002/03', source: 'verslag' },
+    { personId: 3, season: '2002/03', source: 'verslag' },
+    { personId: 1, season: '2003/04', source: 'selectie' },
+    { personId: 2, season: '2003/04', source: 'verslag' },
+    { personId: 4, season: '2004/05', source: 'verslag' },
+  ]
+  const completeness = new Map([
+    ['2001/02', sources('selectie')],
+    ['2002/03', sources('verslag')],
+    ['2003/04', sources('selectie', true)],
+    ['2004/05', sources('selectie')],
+  ])
+
+  it('leaves out the players from the reports as the card Selectie does, and a season left without players', () => {
+    expect(squadPersonsOf(rows, completeness)).toEqual(
+      new Map([
+        ['2001/02', [1]],
+        ['2002/03', [1, 3]],
+        ['2003/04', [1, 2]],
+      ]),
+    )
+  })
+
+  it('counts a person once in a season, also with a row from the reports next to a better one', () => {
+    const twice: PersonSeason[] = [
+      { personId: 1, season: '2001/02', source: 'selectie' },
+      { personId: 1, season: '2001/02', source: 'transfers' },
+      { personId: 1, season: '2001/02', source: 'verslag' },
+    ]
+
+    expect(squadPersonsOf(twice, new Map([['2001/02', sources('verslag')]]))).toEqual(new Map([['2001/02', [1]]]))
+  })
+
+  it('leaves the players from the reports out of a season without completeness, as the card does', () => {
+    expect(squadPersonsOf(rows.slice(0, 2), new Map())).toEqual(new Map([['2001/02', [1]]]))
+    expect(cardPlayers({ ...squadData, completeness: undefined, players: [player({ source: 'verslag' })] })).toEqual([])
   })
 })
 

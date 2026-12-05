@@ -15,8 +15,9 @@ import {
   getMatchSource,
   getPersonBirthDates,
   getPersonSeasons,
+  getPersonSeasonSources,
   getPersonTraits,
-  getSquadLevels,
+  getSquadCompleteness,
   getSquadPeople,
 } from '#src/matches'
 import { pageMetadata } from '#src/metadata'
@@ -40,31 +41,44 @@ import { withBranch } from '#src/title'
  */
 const load = cache(async () => {
   try {
-    const [matches, personSeasons, squadPeople, traits, levels, births, seasons, pages, edited, source] =
-      await Promise.all([
-        getAllTimeMatches(),
-        getPersonSeasons(),
-        getSquadPeople(),
-        getPersonTraits(),
-        getSquadLevels(),
-        getPersonBirthDates(),
-        getMatchSeasons(),
-        getSourcePages(),
-        getEditedMatches(),
-        getMatchSource(),
-      ])
+    const [
+      matches,
+      personSeasons,
+      squadRows,
+      squadPeople,
+      traits,
+      completeness,
+      births,
+      seasons,
+      pages,
+      edited,
+      source,
+    ] = await Promise.all([
+      getAllTimeMatches(),
+      getPersonSeasons(),
+      getPersonSeasonSources(),
+      getSquadPeople(),
+      getPersonTraits(),
+      getSquadCompleteness(),
+      getPersonBirthDates(),
+      getMatchSeasons(),
+      getSourcePages(),
+      getEditedMatches(),
+      getMatchSource(),
+    ])
 
     return {
       births,
+      completeness,
       edited,
       kind: 'found',
-      levels,
       matches,
       pages,
       personSeasons,
       seasons,
       source,
       squadPeople,
+      squadRows,
       traits,
     } as const
   } catch (error) {
@@ -103,7 +117,19 @@ export async function PlayerHistoryPage() {
     return <ServerError retryHref={playerHistoryPath} />
   }
 
-  const { births, edited, levels, matches, pages, personSeasons, seasons, source, squadPeople, traits } = loaded
+  const {
+    births,
+    completeness,
+    edited,
+    matches,
+    pages,
+    personSeasons,
+    seasons,
+    source,
+    squadPeople,
+    squadRows,
+    traits,
+  } = loaded
   const history = playerHistoryOf(personSeasons, traits)
 
   if (history.players === 0 || history.since === undefined) {
@@ -127,14 +153,14 @@ export async function PlayerHistoryPage() {
   ].filter((card) => card !== false)
   const [first, second] = cards
   // A player is in a squad, so the card Leeftijd van de selectie is always there.
-  const age = <SquadAgeCard age={squadAgeOf(personSeasons, births, levels)} key="leeftijd-van-de-selectie" />
+  const age = <SquadAgeCard age={squadAgeOf(squadRows, births, completeness)} key="leeftijd-van-de-selectie" />
 
   return (
     <ThemePage
       columns="equal"
       credit={<OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={source} />}
       figures={playerHistoryKeyFigures({ ...history, since: history.since })}
-      full={<OriginBySeasonCard origin={originBySeasonOf(personSeasons, traits, levels)} />}
+      full={<OriginBySeasonCard origin={originBySeasonOf(squadRows, traits, completeness)} />}
       main={{
         cards: first ?? <Text>We hebben nog geen cijfers over de spelers van vroeger. Kijk straks nog eens.</Text>,
         label: clubTopScorers.length > 0 ? 'De clubtopscorer van elk seizoen' : 'De spelers met de meeste seizoenen',

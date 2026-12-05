@@ -840,16 +840,22 @@ export async function listPersonBirthDates(db: Database) {
 }
 
 /**
- * The seasons in which each person was in the squad, for the years a player was with the club:
- * one row per person and season, in the order of the season. A player without a person has no
- * row, and a season in which the person has more than one title is one row.
+ * The seasons in which each person was in the squad, for the years a player was with the club,
+ * with the source of the row, so the cards on Historie of Spelers can leave out the players
+ * from our reports as the card Selectie does (#1954): one row per person, season and source, in
+ * the order of the season. A player without a person has no row, and a season in which the
+ * person has more than one title from one source is one row.
  */
 export async function listPersonSeasons(db: Database) {
   return db
-    .selectDistinct({ personId: sql<number>`${players.personId}`.mapWith(Number), season: players.season })
+    .selectDistinct({
+      personId: sql<number>`${players.personId}`.mapWith(Number),
+      season: players.season,
+      source: players.source,
+    })
     .from(players)
     .where(isNotNull(players.personId))
-    .orderBy(asc(players.season), asc(sql`${players.personId}`))
+    .orderBy(asc(players.season), asc(sql`${players.personId}`), asc(players.source))
 }
 
 /**
@@ -1241,15 +1247,24 @@ export function listSquad(db: Database, season: string) {
 }
 
 /**
- * The level of the chance that the list of players is the whole squad, of every season that
- * has one, in the order of the season, for the card Herkomst door de jaren. A season without a
- * row has no players, which the site reads as `onbekend`.
+ * The chance that the list of players is the whole squad, of every season that has one, in the
+ * order of the season, for the cards on Historie of Spelers: the level, the source it rests on
+ * and whether the editors marked the squad as complete, as `findSquadCompleteness` gives them
+ * for one season. A season without a row has no players, which the site reads as `onbekend`.
  */
-export async function listSquadLevels(db: Database) {
-  return db
-    .select({ level: squadCompleteness.level, season: squadCompleteness.season })
+export async function listSquadCompleteness(db: Database) {
+  const rows = await db
+    .select({
+      bestSource: squadCompleteness.bestSource,
+      level: squadCompleteness.level,
+      markedSeason: squadCompleteMarks.season,
+      season: squadCompleteness.season,
+    })
     .from(squadCompleteness)
+    .leftJoin(squadCompleteMarks, eq(squadCompleteMarks.season, squadCompleteness.season))
     .orderBy(asc(squadCompleteness.season))
+
+  return rows.map(({ markedSeason, ...completeness }) => ({ ...completeness, markedComplete: markedSeason !== null }))
 }
 
 /**

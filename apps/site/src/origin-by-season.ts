@@ -1,22 +1,23 @@
-import type { CompletenessLevel } from '@fansite/db/squad-completeness'
-
 import { formatNumber } from '@fansite/design-system/number'
 
 import { completeLevels, foreignPlayersOf } from './players-more'
+import { type PersonSeason, squadPersonsOf, type SquadSources } from './season-squad'
 
 /**
- * The card Herkomst door de jaren on Historie of Spelers: per season the players with a row in
- * the squad, once per person, and how many of them come from abroad. A player is foreign when
- * the country of the person is not `NL`, the country the cards Doelpunten per land and the
- * overview of the players count by (`foreignPlayersOf`). A player without a country counts in
- * neither number.
+ * The card Herkomst door de jaren on Historie of Spelers: per season the players of the squad,
+ * once per person, and how many of them come from abroad. These are the players that the card
+ * Selectie and the fact in Meer van count (`squadPersonsOf`, #1954): without the players we
+ * know only from a match report, unless the reports are the best source of the season or the
+ * editors marked the squad as complete. A player is foreign when the country of the person is
+ * not `NL`, the country the cards Doelpunten per land and the overview of the players count by
+ * (`foreignPlayersOf`). A player without a country counts in neither number.
  */
 
 /** What the card shows: the seasons, from the first, and how many players have no country. */
 export type OriginBySeason = {
-  /** The players of a squad, each once, that have no country. */
+  /** The players the card counts in a squad, each once, that have no country. */
   missing: number
-  /** The players with a row in a squad, each once. */
+  /** The players the card counts in a squad, each once. */
   players: number
   seasons: OriginSeason[]
 }
@@ -38,43 +39,35 @@ export type OriginSeason = {
 }
 
 /**
- * The seasons of the card, from the first with a squad to the last. `seasonsOfPerson` gives the
- * seasons of each person in a squad (`getPersonSeasons`), `traits` the country of a person, and
- * `levels` the level of the completeness of each squad (`getSquadLevels`): a season without a
+ * The seasons of the card, from the first with a squad to the last. `rows` gives the seasons of
+ * each person in a squad with the source of the row (`getPersonSeasonSources`), `traits` the
+ * country of a person, and `completeness` the completeness of each squad
+ * (`getSquadCompleteness`), which decides with the sources who counts: a season without a
  * level, or with `deels`, `weinig` or `onbekend`, is probably not complete.
  */
 export function originBySeasonOf(
-  seasonsOfPerson: ReadonlyMap<number, readonly string[]>,
+  rows: readonly PersonSeason[],
   traits: ReadonlyMap<number, { country: null | string }>,
-  levels: ReadonlyMap<string, CompletenessLevel>,
+  completeness: ReadonlyMap<string, SquadSources>,
 ): OriginBySeason {
-  const squads = new Map<string, { country: null | string }[]>()
-  let players = 0
-  let missing = 0
+  const persons = new Set<number>()
+  const countryOf = (person: number) => traits.get(person)?.country ?? null
 
-  for (const [person, list] of seasonsOfPerson) {
-    const own = new Set(list)
-
-    if (own.size === 0) {
-      continue
-    }
-
-    const country = traits.get(person)?.country ?? null
-
-    players += 1
-    missing += country === null ? 1 : 0
-
-    for (const season of own) {
-      squads.set(season, [...(squads.get(season) ?? []), { country }])
-    }
-  }
-
-  const seasons = [...squads.entries()]
+  const seasons = [...squadPersonsOf(rows, completeness)]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([season, squad]) => {
-      const level = levels.get(season)
-      // The rule of the fact on Spelers ("Meer van"), so the two count a player alike.
-      const { foreign, known } = foreignPlayersOf(squad)
+      const level = completeness.get(season)?.level
+
+      for (const person of squad) {
+        persons.add(person)
+      }
+
+      // The rule of the fact on Spelers ("Meer van"), over the same players (`squadPersonsOf`),
+      // so the two give the same numbers for a season, with three exceptions (#1954). The fact
+      // counts rows: a row without a person, and a person twice with two rows in one season.
+      // And it takes the country of the row when the person has none. None of the three is in
+      // the copy of acceptance of 25 November 2026.
+      const { foreign, known } = foreignPlayersOf(squad.map((person) => ({ country: countryOf(person) })))
 
       return {
         foreign,
@@ -85,7 +78,9 @@ export function originBySeasonOf(
       }
     })
 
-  return { missing, players, seasons }
+  const missing = [...persons].filter((person) => countryOf(person) === null).length
+
+  return { missing, players: persons.size, seasons }
 }
 
 /**

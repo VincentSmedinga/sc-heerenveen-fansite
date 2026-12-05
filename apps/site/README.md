@@ -838,8 +838,12 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Een kaart zonder gegevens staat er niet, en zonder speler heeft de pagina de kop en één zin.
   Kan de database niet worden gelezen, dan toont de pagina de foutpagina.
   Boven de twee kolommen staat Herkomst door de jaren (`OriginBySeasonCard`, wit, met `full`).
+- **De twee kaarten over de selectie,** Herkomst door de jaren en Leeftijd van de selectie, tellen dezelfde spelers als de kaart Selectie en het feit in Meer van (`squadPersonsOf` in `src/season-squad.ts`, #1954).
+  Ze lezen de seizoenen van elke persoon met de bron van de rij (`getPersonSeasonSources`) en per seizoen het niveau, de beste bron en de markering van de redactie (`getSquadCompleteness`).
+  Een speler die we alleen uit een verslag kennen, telt niet mee als een betere bron het seizoen heeft, tenzij de redactie de selectie compleet heeft gemaakt (`shownPlayers`).
+  De kerngetallen, Meeste seizoenen in de selectie en de jaren bij de club tellen elk seizoen met een rij (`getPersonSeasons`).
 - **Herkomst door de jaren** toont per seizoen het aandeel buitenlandse spelers in de selectie (`originBySeasonOf` in `src/origin-by-season.ts`), met een tooltip per staaf.
-  Een selectie die waarschijnlijk niet compleet is (`getSquadLevels`), heeft een gearceerde staaf en in de tabel een voetnoot.
+  Een selectie die waarschijnlijk niet compleet is (het niveau van `getSquadCompleteness`), heeft een gearceerde staaf en in de tabel een voetnoot.
   Kennen we van geen speler het land, dan heeft de kaart de kop en één zin, zodat het anker blijft.
 - **Leeftijd van de selectie** toont per seizoen de gemiddelde leeftijd van de selectie op 1 september (`squadAgeOf` in `src/squad-age.ts`), als een lijn met een tooltip per seizoen.
   Alleen een speler met een volledige geboortedatum telt mee (`getPersonBirthDates`), en de regel over de gegevens zegt van hoeveel spelers die ontbreekt.

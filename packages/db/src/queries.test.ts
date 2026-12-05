@@ -2064,7 +2064,7 @@ describe('the matches and the table of a season', () => {
       expect(rows[1]?.goals).toEqual([])
     })
 
-    it('gives the seasons each person was in the squad, once each, and none for a player without a person', async () => {
+    it('gives the seasons each person was in the squad with the source, once each, and none for a player without a person', async () => {
       const [{ insertId: personId }] = await database.db
         .insert(persons)
         .values({ familyName: 'Oud', givenName: 'Jan', name: 'Jan Oud' })
@@ -2073,12 +2073,15 @@ describe('the matches and the table of a season', () => {
         { personId: personId, searchTerm: 'Oud Jan', season: '2011/12', sourceName: 'Jan Oud' },
         { personId: personId, searchTerm: 'Oud J', season: '2011/12', sourceName: 'J. Oud' },
         { personId: personId, searchTerm: 'Oud Jan', season: '2010/11', sourceName: 'Jan Oud' },
+        { personId: personId, searchTerm: 'Oud', season: '2010/11', source: 'verslag', sourceName: 'Oud' },
         { searchTerm: 'Zonder', season: '2010/11', sourceName: 'Zonder Persoon' },
       ])
 
+      // Two titles from one source are one row; a row from the reports is its own (#1954).
       expect(await listPersonSeasons(database.db)).toEqual([
-        { personId: personId, season: '2010/11' },
-        { personId: personId, season: '2011/12' },
+        { personId: personId, season: '2010/11', source: 'selectie' },
+        { personId: personId, season: '2010/11', source: 'verslag' },
+        { personId: personId, season: '2011/12', source: 'selectie' },
       ])
       expect(await listSquadPeople(database.db)).toEqual([
         { familyName: 'Oud', familyNamePrefix: null, givenName: 'Jan', personId: personId, slug: null },

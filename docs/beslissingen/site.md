@@ -4137,6 +4137,8 @@
 - **Alternatieven:** spelers uit verslagen onder een echte selectie bijvoegen; spelers groeperen naar wat de verslagen zeggen, zoals doelmannen uit de opstelling (gokwerk).
 - **Later:** zie _De kaart zegt dat de redactie het zegt_ (26 november 2026): bij een selectie die volgens de redactie compleet is, toont de kaart alle spelers.
 - **Later:** sinds 1 december 2026 noemt de zin van een afgelopen seizoen dat seizoen: "We kennen 25 spelers van 2007/08, uit de verslagen." (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site.md`.
+- **Later:** zie _Herkomst door de jaren en Leeftijd van de selectie tellen de selectie zoals Spelers die toont_ (5 december 2026): de twee kaarten op Historie van Spelers volgen dezelfde regel, met één functie (`shownPlayers`).
+  Deze regel blijft gelden.
 
 ## De homepage kiest zijn kaartvlakken op soort inhoud, en dit geldt alleen voor de homepage
 
@@ -9923,6 +9925,9 @@
   Een grafiek over alle seizoenen heeft een vast peilmoment nodig, en de leeftijd van nu bestaat niet voor een afgelopen seizoen.
   Het verschil tussen de twee getallen komt door de datum en door de spelers die al vertrokken: in de kopie van acceptatie van 25 november 2026 was 2026/27 23,6 jaar op 1 september.
 - **Alternatieven:** de leeftijd op de eerste wedstrijd van het seizoen; de leeftijd van nu, alleen voor het lopende seizoen; per seizoen een zin onder de grafiek over de spelers zonder geboortedatum (dat waren er twaalf in de kopie, te veel zinnen voor één kaart).
+- **Later:** zie _Herkomst door de jaren en Leeftijd van de selectie tellen de selectie zoals Spelers die toont_ (5 december 2026).
+  Een speler die we alleen uit een verslag kennen, telt niet meer mee als een betere bron het seizoen heeft, tenzij de redactie de selectie compleet heeft gemaakt.
+  De rest blijft gelden.
 - **Later:** zie _Leeftijd van de selectie toont een leeftijd pas vanaf drie bekende geboortedata_ (5 december 2026).
   Afronden op één decimaal is niet genoeg: een seizoen met minder dan drie bekende geboortedata heeft geen punt en geen leeftijd.
   De rest blijft gelden.
@@ -10380,3 +10385,25 @@
   Stond de kaart om in te loggen naast Prognose, dan schoven alle spellen na het inloggen een plek op.
   De subpagina's hebben een formulier of een lange lijst, en die hebben de brede kolom nodig.
 - **Alternatieven:** vaste kolommen, met Prognose en Uitblinker links en Fjouwer en Fantest rechts (dan kan een kolom leeg blijven als spellen uit staan); de kaarten om en om links en rechts over de hele breedte met `CardColumns` (dan laat een korte kaart een gat onder zich); ook de subpagina's in twee gelijke kolommen (dat verandert het goedgekeurde ontwerp van vijf pagina's); de eerste helft links en de rest rechts, in een cel per kolom (dan staan de kaarten in een kolom 1 rem uit elkaar, en 2 rem tussen de helften); een oneven laatste kaart over de hele breedte (dan is een enkele kaart zo breed als de pagina); de kaart om in te loggen in de rij met de spellen (dan wisselen de spellen na het inloggen van kolom); de kaart om in te loggen over de hele breedte (dan is het formulier zo breed als de pagina).
+
+## Herkomst door de jaren en Leeftijd van de selectie tellen de selectie zoals Spelers die toont
+
+- **Datum:** 5 december 2026
+- **Besluit:** Herkomst door de jaren en Leeftijd van de selectie op Spelers · Historie tellen dezelfde spelers als de kaart Selectie en het feit in Meer van (#1954).
+  Dat is iedereen van de selectie zonder de spelers die we alleen uit een verslag kennen, behalve als de verslagen de beste bron zijn of als de redactie de selectie compleet heeft gemaakt.
+  De database geeft daarvoor de bron per speler en per seizoen mee, zonder migratie.
+  - **Eén regel:** `shownPlayers` in `src/season-squad.ts` is de regel voor de kaart Selectie (`cardPlayers`), het feit in Meer van en de twee kaarten, via `squadPersonsOf`.
+  - **De gegevens:** `listPersonSeasons` geeft per persoon en seizoen ook de bron van de rij, en `listSquadCompleteness` (eerst `listSquadLevels`) geeft per seizoen ook de beste bron en de markering van de redactie.
+  - **Wat hetzelfde blijft:** de jaren bij de club op Doelpunten en Meeste seizoenen in de selectie tellen elk seizoen met een rij, ook uit een verslag (`getPersonSeasons`).
+    De kerngetallen van Historie ook.
+    De gearceerde staven en de stippellijn volgen het niveau van de selectie, zoals eerst.
+  - **Een seizoen zonder spelers:** laat de regel van een seizoen niemand over, dan staat het niet op de kaarten.
+    In de kopie van acceptatie van 25 november 2026 komt dat niet voor.
+  - **Drie uitzonderingen:** Meer van telt rijen, en de twee kaarten tellen personen.
+    Een rij zonder persoon telt dus alleen in Meer van, en een persoon met twee rijen in één seizoen telt daar twee keer.
+    Heeft een persoon geen land en zijn rij wel, dan neemt Meer van het land van de rij en de kaarten niet.
+    In de kopie van acceptatie van 25 november 2026 komt geen van de drie voor.
+  - **Wat bezoekers zien:** in die kopie tellen 1992/93, 1997/98, 2006/07 en 2026/27 een tot zeven spelers minder.
+- **Waarom:** twee kaarten over hetzelfde seizoen moeten hetzelfde getal geven, en de lijst van de selectie op Spelers laat die spelers ook weg.
+  De twee kaarten op Historie lezen dezelfde gegevens, dus ze veranderen samen.
+- **Alternatieven:** alle kaarten alle spelers van de selectie laten tellen, ook die uit alleen een verslag; alleen Herkomst door de jaren aanpassen.

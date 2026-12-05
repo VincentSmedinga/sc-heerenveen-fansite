@@ -3532,6 +3532,9 @@
 - **Waarom:** het is hetzelfde land als in Doelpunten per land en in het Overzicht per land, dus de getallen spreken elkaar niet tegen.
   Het geboorteland alleen zegt niets over een speler die in Nederland opgroeide.
 - **Alternatieven:** het geboorteland alleen; het land waarvoor hij speelde alleen; de nationaliteit (die hebben we niet van elke speler).
+- **Later:** zie _Herkomst door de jaren en Leeftijd van de selectie tellen de selectie zoals Spelers die toont_ in `site.md` (5 december 2026).
+  Een speler die we alleen uit een verslag kennen, telt niet meer mee als een betere bron het seizoen heeft, tenzij de redactie de selectie compleet heeft gemaakt.
+  Wie buitenlands is, blijft zoals hier staat.
 
 ## Een service worker bewaart één pagina voor als er geen verbinding is
 

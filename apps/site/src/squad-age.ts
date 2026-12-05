@@ -1,22 +1,24 @@
-import type { CompletenessLevel } from '@fansite/db/squad-completeness'
-
 import { formatNumber } from '@fansite/design-system/number'
 
 import { completeLevels } from './players-more'
+import { type PersonSeason, squadPersonsOf, type SquadSources } from './season-squad'
 
 /**
  * The card Leeftijd van de selectie on Historie of Spelers: per season the average age of the
- * players with a row in the squad, once per person, on 1 September of the first year of the
- * season. Only a player whose full birth date we know counts: one with only a year or a month
- * has no age to the day. The average is over every player of the squad, also those who left
- * during the season. The birth dates stay on the server: the card shows averages only.
+ * players of the squad, once per person, on 1 September of the first year of the season. These
+ * are the players that the card Selectie and the fact in Meer van count (`squadPersonsOf`,
+ * #1954): without the players we know only from a match report, unless the reports are the best
+ * source of the season or the editors marked the squad as complete. Only a player whose full
+ * birth date we know counts: one with only a year or a month has no age to the day. The average
+ * is over every player of the squad, also those who left during the season. The birth dates
+ * stay on the server: the card shows averages only.
  */
 
 /** What the card shows: the seasons, from the first, and the players without a birth date. */
 export type SquadAge = {
-  /** The players of a squad, each once, whose full birth date we don't know. */
+  /** The players the card counts in a squad, each once, whose full birth date we don't know. */
   missing: number
-  /** The players with a row in a squad, each once. */
+  /** The players the card counts in a squad, each once. */
   players: number
   seasons: SquadAgeSeason[]
 }
@@ -63,43 +65,31 @@ export function ageOnFirstSeptember(birthDate: string, season: string): number {
 }
 
 /**
- * The seasons of the card, from the first with a squad to the last. `seasonsOfPerson` gives the
- * seasons of each person in a squad (`getPersonSeasons`), `births` the full birth date of a
- * person (`getPersonBirthDates`, only those known to the day), and `levels` the level of the
- * completeness of each squad (`getSquadLevels`): a season without a level, or with `deels`,
- * `weinig` or `onbekend`, is probably not complete.
+ * The seasons of the card, from the first with a squad to the last. `rows` gives the seasons of
+ * each person in a squad with the source of the row (`getPersonSeasonSources`), `births` the
+ * full birth date of a person (`getPersonBirthDates`, only those known to the day), and
+ * `completeness` the completeness of each squad (`getSquadCompleteness`), which decides with
+ * the sources who counts: a season without a level, or with `deels`, `weinig` or `onbekend`, is
+ * probably not complete.
  */
 export function squadAgeOf(
-  seasonsOfPerson: ReadonlyMap<number, readonly string[]>,
+  rows: readonly PersonSeason[],
   births: ReadonlyMap<number, string>,
-  levels: ReadonlyMap<string, CompletenessLevel>,
+  completeness: ReadonlyMap<string, SquadSources>,
 ): SquadAge {
-  const squads = new Map<string, (string | undefined)[]>()
-  let players = 0
-  let missing = 0
+  const persons = new Set<number>()
 
-  for (const [person, list] of seasonsOfPerson) {
-    const own = new Set(list)
-
-    if (own.size === 0) {
-      continue
-    }
-
-    const born = births.get(person)
-
-    players += 1
-    missing += born === undefined ? 1 : 0
-
-    for (const season of own) {
-      squads.set(season, [...(squads.get(season) ?? []), born])
-    }
-  }
-
-  const seasons = [...squads.entries()]
+  const seasons = [...squadPersonsOf(rows, completeness)]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([season, squad]) => {
-      const level = levels.get(season)
-      const ages = squad.flatMap((born) => (born === undefined ? [] : [ageOnFirstSeptember(born, season)]))
+      const level = completeness.get(season)?.level
+      const ages = squad.flatMap((person) => {
+        const born = births.get(person)
+
+        persons.add(person)
+
+        return born === undefined ? [] : [ageOnFirstSeptember(born, season)]
+      })
 
       return {
         average:
@@ -113,7 +103,9 @@ export function squadAgeOf(
       }
     })
 
-  return { missing, players, seasons }
+  const missing = [...persons].filter((person) => !births.has(person)).length
+
+  return { missing, players: persons.size, seasons }
 }
 
 /** An age as the card writes it, on one decimal: `24,3`. */
