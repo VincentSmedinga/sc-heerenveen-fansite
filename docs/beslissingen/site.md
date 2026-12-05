@@ -10284,17 +10284,14 @@
 
 - **Datum:** 5 december 2026
 - **Besluit:** `/fans` gebruikt op een breed scherm het patroon met twee gelijke kolommen (`Page.Main` met `areas` en `columns="equal"`), zoals Wedstrijden (#1948).
-  De kop, de intro, de meldingen en de regel met de schermnaam staan over de hele breedte, en de links naar de spelregels en de privacy onder de kaarten ook.
-  Elke kaart staat in een eigen cel van het raster (`Page.Cell` met een eigen `area`), zonder kolom eromheen, en de cellen zijn geen oriëntatiepunten.
-  De kaarten houden hun volgorde en staan in rijen van twee: de eerste links, de tweede rechts, en zo verder.
-  Bij een oneven aantal staat de laatste kaart links en blijft de rechterhelft van die rij leeg; een enkele kaart staat ook links.
-  De ruimte tussen de kaarten is de ruimte van het raster, 2 rem, naast en onder elkaar, ook op een telefoon.
-  Een rij is zo hoog als de hoogste kaart erin.
+  De kop, de intro, de meldingen en de regel met de schermnaam staan over de hele breedte, en de links naar de spelregels en de privacy onder de kolommen ook.
+  De kaarten houden hun volgorde en staan in rijen van twee, elk in een eigen cel van het raster: de eerste links, de tweede rechts, en zo verder.
+  Een oneven laatste kaart staat links, en de rechterhelft van die rij blijft leeg.
+  De cellen zijn geen oriëntatiepunten.
   De subpagina's van Fans houden hun brede kolom met een zijkolom.
 - **Waarom:** in de smalle kolom van 38 rem kregen de kaarten van de spellen op een breed scherm weinig ruimte, terwijl naast de pagina ruimte over was.
   In twee gelijke kolommen krijgt elke kaart de breedte van een kolom op Wedstrijden.
-  Rijen van twee lezen in de volgorde van het scherm, en op een telefoon blijft de volgorde zoals ze was.
-  Het raster geeft de ruimte tussen de kaarten, dus die is overal gelijk.
-  Een laatste kaart op halve breedte houdt de breedte van de andere kaarten.
+  Rijen van twee blijven in evenwicht als een spel uit staat, en op een telefoon blijft de volgorde zoals ze was.
+  Met elke kaart in een eigen cel is de ruimte tussen de kaarten overal die van het raster, 2 rem, zonder een kolom eromheen.
   De subpagina's hebben een formulier of een lange lijst, en die hebben de brede kolom nodig.
-- **Alternatieven:** de eerste helft links en de rest rechts, in een cel per kolom (dan staan de kaarten in een kolom 1 rem uit elkaar, en 2 rem tussen de helften); een oneven laatste kaart over de hele breedte (dan is die kaart breder dan de andere, en een formulier wordt erg breed); vaste kolommen, met Prognose en Uitblinker links en Fjouwer en Fantest rechts (dan kan een kolom leeg blijven als spellen uit staan); de kaarten om en om links en rechts over de hele breedte met `CardColumns` (dan laat een korte kaart een gat onder zich); ook de subpagina's in twee gelijke kolommen (dat verandert het goedgekeurde ontwerp van vijf pagina's).
+- **Alternatieven:** vaste kolommen, met Prognose en Uitblinker links en Fjouwer en Fantest rechts (dan kan een kolom leeg blijven als spellen uit staan); de kaarten om en om links en rechts over de hele breedte met `CardColumns` (dan laat een korte kaart een gat onder zich); ook de subpagina's in twee gelijke kolommen (dat verandert het goedgekeurde ontwerp van vijf pagina's); de eerste helft links en de rest rechts, in een cel per kolom (dan staan de kaarten in een kolom 1 rem uit elkaar, en 2 rem tussen de helften); een oneven laatste kaart over de hele breedte (dan is een enkele kaart zo breed als de pagina).
