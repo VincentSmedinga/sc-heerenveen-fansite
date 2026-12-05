@@ -936,7 +936,7 @@ await withEmptyDatabase((database) =>
     assert.match(html, /We hebben nog geen nieuws gevonden\. Kijk straks nog eens\./)
     // With no headlines there is no count line, and the link to the archive has its new name.
     assert.doesNotMatch(html, /artikelen? over de laatste/)
-    assert.match(html, /<a href="\/nieuws">Al het <span[^>]*>nieuws<svg/)
+    assert.match(html, /<a href="\/nieuws">Al het <span class="hf-icon-word">nieuw<span class="hf-icon-tail">s<svg/)
     assert.doesNotMatch(html, /Alle nieuws/)
     // The homepage has no text about the sources; the footer links to them.
     assert.doesNotMatch(html, /Welke media we volgen/)
@@ -2177,7 +2177,7 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(opponentsHtml, /<th[^>]*scope="col"[^>]*><button/)
     assert.match(opponentsHtml, /<span class="hf-visually-hidden">punten<\/span>/)
     assert.match(opponentsHtml, /<span class="hf-visually-hidden">doelsaldo<\/span>/)
-    assert.match(opponentsHtml, /punten(?:<!-- -->)? \(3 per winst, 1 per gelijkspel\).*?doelsaldo/)
+    assert.match(opponentsHtml, /punten(?:<!-- -->|<\/span>)? \(3 per winst, 1 per gelijkspel\).*?doelsaldo/)
     // The line under the list says how many clubs it has, and since when. The made-up matches
     // go back to 1992/93, a season with two points for a win, and the line says that the list
     // counts three all the same.
