@@ -20,13 +20,14 @@
   }
 
   /*
-   * A window narrower than 20em is a phone with larger text: at 320 pixels ordinary text is
-   * 20em. There a word that doesn't fit breaks with a hyphen, where the browser knows the
-   * language of the page; elsewhere it breaks without one (see above). Only a word of 10 letters
-   * or more breaks, with at least 4 on each side, so a short word goes to the next line whole.
-   * Hyphens are not on everywhere, because a browser also hyphenates a word at the end of a line
-   * that would fit on the next one, and then headings with ordinary text would change. A browser
-   * without `hyphenate-limit-chars` (Safari) may also hyphenate a shorter word there.
+   * A window narrower than 20em is a phone with larger text: at 320 pixels ordinary text
+   * is 20em. There a word that doesn't fit breaks with a hyphen, where the browser knows the
+   * language of the page; elsewhere it breaks without one (see above). Only a word of 10
+   * letters or more breaks, with at least 4 on each side, so a short word goes to the next
+   * line whole. Hyphens are not on everywhere, because a browser also hyphenates a word at
+   * the end of a line that would fit on the next one, and then headings with ordinary text
+   * would change. A browser without `hyphenate-limit-chars` (Safari) may also hyphenate a
+   * shorter word there.
    */
   @media (width < 20em) {
     :is(h1, h2, h3, h4, h5, h6) {
