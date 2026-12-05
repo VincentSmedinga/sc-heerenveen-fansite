@@ -170,7 +170,7 @@
 
   /*
    * A number sits under a mark only where the row has room for it with a gap to the next one
-   * (see tickLevel in MatchScoreBar.tsx). The first and the last mark always have one; level 1
+   * (see tickLevel in score-bar.ts). The first and the last mark always have one; level 1
    * adds 45, or 60 with extra time; level 2 adds 30 and 90 with extra time; level 3 adds the
    * rest. The mark itself always stays. The widths are in rem, so with large text fewer numbers
    * show on the same row, and no two touch. A number is 0.55 rem a digit, with 0.5 rem between

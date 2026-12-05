@@ -2988,6 +2988,9 @@
   - **Het bijschrift** is onzichtbaar en zegt de eindstand: "Strafschoppenserie, stand 5–4".
     Het kopje Nr. heet voor een schermlezer "Ronde".
   - **De kaart eromheen** hoort bij de pagina: het onderdeel heeft een eigen kop en geen kaart, zoals `MatchScoreBar`.
+- **Later:** sinds 5 december 2026 staat de tabel in `TableScroll` en schuift ze in haar eigen vak als ze niet past, zoals met grote tekst; op een kaart smaller dan 15rem breken de namen alleen tussen woorden (#1792).
+  Zie _Met grote tekst past de pagina van een wedstrijd op een telefoon_.
+  Bij gewone tekst past de tabel op 320 pixels nog, en breken de namen zoals eerst.
 
 ## Een wissel is één regel met één pictogram: "A voor B"
 
@@ -5417,6 +5420,7 @@
 - **Later:** sinds 1 december 2026 houdt `DataTable` een seizoen in een tekst zelf heel (#1821); zie _Een tabel houdt een seizoen zelf heel_.
 - **Later:** sinds 1 december 2026 schuift het vlak om een tabel alleen opzij, nooit omhoog of omlaag (#1843); zie _Het vlak om een tabel schuift alleen opzij_.
 - **Later:** sinds 1 december 2026 kan een kolom pas achter "Toon meer" gaan waar het blok nog smaller is dan 25rem (#1851); zie _Een kolom kan pas op een smaller blok achter "Toon meer" gaan_.
+- **Later:** sinds 5 december 2026 staat ook de tabel van `MatchPenaltySeries` in `TableScroll` (#1792); zie _Met grote tekst past de pagina van een wedstrijd op een telefoon_.
 
 ## Twee kaarten staan pas naast elkaar als elk zo breed is als op een telefoon
 
