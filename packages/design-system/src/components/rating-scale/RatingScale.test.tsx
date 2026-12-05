@@ -177,6 +177,13 @@ describe('the look of a RatingScale', () => {
     )
   })
 
+  it('puts the number at the top, beside the name: the legend floats, so it is in the content', () => {
+    // A legend that is drawn in the border of the fieldset is above the content, so the number,
+    // placed from the top of the content, would stand a line lower than the name.
+    expect(css).toMatch(/> legend \{\s*float: inline-start;/)
+    expect(css).toMatch(/\.hf-rating-scale-shown \{[^}]*inset-block-start: 0;[^}]*position: absolute;/)
+  })
+
   it('marks only the whole grades of a group with an error', () => {
     expect(css).toContain(
       ".hf-rating-scale[data-invalid] .hf-rating-scale-grade > input[type='radio']:not(:checked) + span",
