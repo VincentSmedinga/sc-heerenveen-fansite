@@ -6034,11 +6034,11 @@
   - **Keuzes:** `SegmentedControl` en `SegmentedLinks` breken geen woord meer in losse letters.
     Passen de keuzes niet naast elkaar, dan zet `useSegmentedThumb` `data-stacked` op de groep, en staan ze onder elkaar, elk zo breed als de baan.
     De knop schuift dan op en neer; hij krijgt ook een hoogte en een plek in de hoogte.
-    Bij elke andere maat probeert de groep de keuzes eerst weer naast elkaar.
+    Verandert de maat van de groep of van haar plek, dan probeert de groep de keuzes eerst weer naast elkaar.
     Zonder script lopen de keuzes door op zoveel regels als nodig.
     Elke keuze is minstens zo hoog als de baan, 44 of 36 pixels.
 - **Waarom:** met tekst op 200 procent maakten "doelpunten (voor–tegen)" en "punten per wedstrijd" `/wedstrijden/europa` en `/wedstrijden/historie` 81 pixels te breed op 320 en 41 op 360.
-  Op `/tegenstanders` deed "punten (3 per winst, 1 per gelijkspel)" dat al met alleen de tekstafstand van WCAG 1.4.12: 52 pixels op 320 en 12 op 360.
+  Op `/tegenstanders` deed "punten (3 per winst, 1 per gelijkspel)" dat al met alleen de tekstafstand van WCAG 1.4.12: 34 pixels op 320 en 12 op 360, gemeten voor het issue.
   In Op deze dag liepen de namen over de uitslag, en Alle, Thuis en Uit braken met tekst op 150 procent in losse letters.
   Na de wijziging maken deze onderdelen geen pagina breder, gemeten met de tekstgrootte van de browser op 150 en 200 procent en met de tekstafstand, op 320 en 360 pixels, met de verzonnen gegevens.
 - **Alternatieven:** de legenda en de tabel samen laten schuiven (de legenda hoort bij de pagina, niet bij de tabel); de uitslag inkorten of de namen afkappen (dan valt er iets weg); keuzes over twee regels laten doorlopen, ook met script (een rij van twee en een van één leest niet als één keuze); een keuzelijst in plaats van de schakelaar op een smalle plek (een tweede bediening voor dezelfde keuze).

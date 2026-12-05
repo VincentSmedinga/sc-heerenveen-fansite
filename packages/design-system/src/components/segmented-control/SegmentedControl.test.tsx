@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { measureOptions } from './measure-options'
 import { SegmentedControl } from './SegmentedControl'
@@ -12,6 +12,10 @@ const options = [
 measureOptions()
 
 describe('SegmentedControl', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   it('is a group with a name, with a button for each option', () => {
     render(<SegmentedControl label="Thema" onChange={vi.fn()} options={options} value="light" />)
 
@@ -124,6 +128,34 @@ describe('SegmentedControl', () => {
 
     expect(group.style.getPropertyValue('--hf-segmented-x')).toBe('160px')
     expect(group.style.getPropertyValue('--hf-segmented-width')).toBe('80px')
+  })
+
+  it('places the thumb again when the group or its place changes size', () => {
+    const watched: Element[] = []
+    const callbacks: (() => void)[] = []
+
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          callbacks.push(callback)
+        }
+
+        disconnect() {}
+
+        observe(target: Element) {
+          watched.push(target)
+        }
+      },
+    )
+    render(
+      <div data-testid="place">
+        <SegmentedControl label="Thema" onChange={vi.fn()} options={options} value="dark" />
+      </div>,
+    )
+
+    expect(watched).toEqual([screen.getByRole('group', { name: 'Thema' }), screen.getByTestId('place')])
+    expect(callbacks).toHaveLength(1)
   })
 
   it('leaves the thumb out when the value is none of the options', () => {

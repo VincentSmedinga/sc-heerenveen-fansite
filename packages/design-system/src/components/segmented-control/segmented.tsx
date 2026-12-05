@@ -4,7 +4,8 @@ import { type ReactNode, type RefObject, useLayoutEffect } from 'react'
  * Puts the options under each other when they do not fit side by side, and the thumb under the
  * chosen option. The options wrap onto a second line when they do not fit, as with large text
  * on a phone; the group then marks itself with `data-stacked`, and the stylesheet puts them all
- * under each other. Each time the group changes size it tries them side by side again first.
+ * under each other. Each time the group or its place changes size it tries them side by side
+ * again first.
  *
  * The options are as wide as their text, so the thumb cannot be placed from a count and an
  * index: the group measures the chosen option and gives the thumb its place and size as four
@@ -50,8 +51,10 @@ export const useSegmentedThumb = (group: RefObject<HTMLDivElement | null>, value
 
     place()
 
-    // The options change size when the font arrives, when the text gets larger and when the
-    // place gets narrower.
+    // The options change size when the font arrives and when the text gets larger, and the
+    // place changes when the window does. Options under each other make the group as wide as
+    // the widest option, so a place that gets wider does not change the group: the observer
+    // watches the place too, so the options go side by side again when they fit.
     if (typeof ResizeObserver === 'undefined') {
       return
     }
@@ -59,6 +62,10 @@ export const useSegmentedThumb = (group: RefObject<HTMLDivElement | null>, value
     const observer = new ResizeObserver(place)
 
     observer.observe(element)
+
+    if (element.parentElement) {
+      observer.observe(element.parentElement)
+    }
 
     return () => {
       observer.disconnect()
