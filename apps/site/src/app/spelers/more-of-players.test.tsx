@@ -136,18 +136,34 @@ describe('the facts of the card Meer van agree with the cards on the pages of th
     expect(cardText(time, 'minuten')).toContain('Van 2 van de 14 wedstrijden kennen we de minuten niet.')
   })
 
-  it('agree in a season of which we have one report of the 14 matches', async () => {
-    const more = cardText(await renderPlayers('2025/26'), 'more-of-players-heading')
+  it('leave the minutes out of the card in a season of which we have one report of the 14 matches', async () => {
+    const html = await renderPlayers('2025/26')
+    const more = cardText(html, 'more-of-players-heading')
     const goals = await renderGoals('2025/26')
     const time = await renderTime('2025/26')
 
     expect(more).toContain('Meer van 2025/26')
     expect(more).toContain('Doelpunten 3 spelers scoorden, Proefman 2 keer.')
     expect(cardText(goals, 'doelpuntenmakers')).toContain('plaats Speler doelpunten 1 Proefman 2 ')
-    expect(more).toContain('Speeltijd De meeste minuten: Jan Bank, 90.')
+    // One report of 14 says nothing about the season, so Meer van and the short cards have no
+    // fact from it. The theme page still has the minutes, with what it misses.
+    expect(more).not.toContain('Speeltijd')
+    expect(html).not.toContain('kort-minuten')
+    expect(html).not.toContain('kort-assists')
     expect(cardText(time, 'minuten')).toContain('plaats Speler minuten 1 Jan Bank 90 ')
-    expect(more).toContain('Van 13 van de 14 wedstrijden kennen we de minuten niet.')
     expect(cardText(time, 'minuten')).toContain('Van 13 van de 14 wedstrijden kennen we de minuten niet.')
+  })
+
+  it('agree on the minutes in a season of which half of the matches have a report', async () => {
+    vi.mocked(getSeasonReportFigures).mockResolvedValue({ ...partial, known: 7 })
+
+    const html = await renderPlayers('2025/26')
+    const more = cardText(html, 'more-of-players-heading')
+
+    expect(more).toContain('Speeltijd De meeste minuten: Jan Bank, 90.')
+    expect(more).toContain('Van 7 van de 14 wedstrijden kennen we de minuten niet.')
+    expect(html).toContain('kort-minuten')
+    expect(cardText(await renderTime('2025/26'), 'minuten')).toContain('plaats Speler minuten 1 Jan Bank 90 ')
   })
 
   it('leave Speeltijd out of the card in a season without a report, as the page of the theme has no cards then', async () => {

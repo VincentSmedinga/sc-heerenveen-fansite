@@ -113,6 +113,11 @@ describe('the fact about the minutes', () => {
     expect(minutesFactOf({ ...figuresData, known: 14 })?.missing).toBeUndefined()
   })
 
+  it('is a fact from half of the played matches, and none from fewer', () => {
+    expect(minutesFactOf({ ...figuresData, known: 7 })?.minutes).toBe(930)
+    expect(minutesFactOf({ ...figuresData, known: 6 })).toBeUndefined()
+  })
+
   it('is no fact for a season without a match report, with no minutes, or without the figures', () => {
     expect(minutesFactOf(noReports)).toBeUndefined()
     expect(minutesFactOf({ ...figuresData, players: [reportPlayer(1, 'Luca Oyen')] })).toBeUndefined()

@@ -333,7 +333,10 @@ export const TextTableRows = ({
             {row.href === undefined ? (
               wholeSeasons(row.header)
             ) : (
-              <Link href={row.href}>{wholeSeasons(row.header)}</Link>
+              <Link href={row.href}>
+                {row.linkPrefix === undefined ? null : <span className="hf-visually-hidden">{row.linkPrefix} </span>}
+                {wholeSeasons(row.header)}
+              </Link>
             )}
             {row.secondary === undefined ? null : (
               <span className="hf-meta hf-data-table-secondary">{wholeSeasons(row.secondary)}</span>

@@ -129,6 +129,18 @@ describe('the card Hoe hij speelde', () => {
     )
   })
 
+  it('leaves a part of 0 out of the sentence, as the bar does, with no "en" for one part left', () => {
+    expect(howSentence(how({ cameOn: 0, counted: 100, sentOff: 0, substituted: 18, whole: 82 }))).toBe(
+      'In 82 van zijn 100 wedstrijden speelde hij de hele wedstrijd. 18 keer werd hij gewisseld.',
+    )
+    expect(howSentence(how({ cameOn: 8, counted: 100, sentOff: 2, substituted: 0, whole: 90 }))).toBe(
+      'In 90 van zijn 100 wedstrijden speelde hij de hele wedstrijd. 8 keer viel hij in en 2 keer werd hij weggestuurd.',
+    )
+    expect(howSentence(how({ cameOn: 0, counted: 30, sentOff: 0, substituted: 0, whole: 30 }))).toBe(
+      'In 30 van zijn 30 wedstrijden speelde hij de hele wedstrijd.',
+    )
+  })
+
   it('says "1 keer" for a single one', () => {
     expect(howSentence(how({ cameOn: 1, counted: 6, sentOff: 1, substituted: 1, whole: 3 }))).toBe(
       'In 3 van zijn 6 wedstrijden speelde hij de hele wedstrijd. 1 keer werd hij gewisseld, 1 keer viel hij in en 1 keer werd hij weggestuurd.',

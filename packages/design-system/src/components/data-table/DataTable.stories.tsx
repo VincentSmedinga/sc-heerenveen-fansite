@@ -327,6 +327,8 @@ export const FootnoteInText = meta.story({
   name: 'Een voetnoot in een tabel met tekst',
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('table')).toHaveAccessibleDescription(/niet alle doelpuntenmakers/)
+    // The link of a season says where it goes, with hidden text before the season.
+    await expect(canvas.getAllByRole('link')[0]).toHaveTextContent('Doelpunten van 2001/02')
   },
   render: () => (
     <DataTable
@@ -334,13 +336,20 @@ export const FootnoteInText = meta.story({
       caption="De clubtopscorer per seizoen"
       columns={[{ date: true, name: 'Seizoen' }, 'Speler', tableColumns.goals]}
       rows={[
-        { cells: ['Proefman', { content: 17, sortValue: 17 }], header: '2001/02' },
+        {
+          cells: ['Proefman', { content: 17, sortValue: 17 }],
+          header: '2001/02',
+          href: '#2001-02',
+          linkPrefix: 'Doelpunten van',
+        },
         {
           cells: [
             'Testdorp',
             { content: 9, footnote: 'Van dit seizoen kennen we niet alle doelpuntenmakers.', sortValue: 9 },
           ],
           header: '2000/01',
+          href: '#2000-01',
+          linkPrefix: 'Doelpunten van',
         },
       ]}
     />

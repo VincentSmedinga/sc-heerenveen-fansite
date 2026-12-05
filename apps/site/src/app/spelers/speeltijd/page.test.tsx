@@ -217,6 +217,9 @@ describe('the page /spelers/speeltijd', () => {
     expect(
       [...card.matchAll(/<th[^>]*scope="col"[^>]*>(.*?)<\/th>/gs)].map(([, cell]) => cell!.replaceAll(/<[^>]*>/g, '')),
     ).toEqual(['Doelman', 'gespeeld', 'minuten', 'nul'])
+    // On the narrowest screens the matches go behind Toon meer, so the table fits on 320 px.
+    expect(card).toContain('hf-data-table-more')
+    expect(card).toMatch(/<th class="[^"]*hf-more-narrowest"[^>]*>.*?gespeeld.*?<\/th>/s)
     const rows = [...card.matchAll(/<tr>(.*?)<\/tr>/gs)]
       .slice(1)
       .map(([, row]) =>

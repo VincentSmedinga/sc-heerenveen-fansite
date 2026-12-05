@@ -24,10 +24,11 @@ export type SquadAge = {
 /** One season of the card. */
 export type SquadAgeSeason = {
   /**
-   * The average age on 1 September, in years on one decimal, or undefined without a player
-   * with a full birth date. It is rounded here, before the line, the tooltip and the table get
-   * it, so the page never holds an age to the day: of a season with one known birth date, that
-   * would give the date away.
+   * The average age on 1 September, in years on one decimal, or undefined with fewer than
+   * `fewestBirthDates` players with a full birth date. It is rounded here, before the line, the
+   * tooltip and the table get it, so the page never holds an age to the day. Rounding is not
+   * enough on its own: of a season with one known birth date, an age on one decimal gives the
+   * month of birth away, and with the year of birth on the page of the player almost the date.
    */
   average: number | undefined
   /** Whether the squad is probably not complete: its stretch of the line is dotted. */
@@ -39,6 +40,9 @@ export type SquadAgeSeason = {
   /** `1990/91`. */
   season: string
 }
+
+/** The fewest known birth dates that give a squad an age, so no age points to one player. */
+export const fewestBirthDates = 3
 
 /** The days of an average year, so an age in days becomes years. */
 const daysPerYear = 365.2425
@@ -99,7 +103,9 @@ export function squadAgeOf(
 
       return {
         average:
-          ages.length === 0 ? undefined : Math.round((ages.reduce((sum, age) => sum + age, 0) / ages.length) * 10) / 10,
+          ages.length < fewestBirthDates
+            ? undefined
+            : Math.round((ages.reduce((sum, age) => sum + age, 0) / ages.length) * 10) / 10,
         incomplete: level === undefined || !completeLevels.includes(level),
         known: ages.length,
         players: squad.length,

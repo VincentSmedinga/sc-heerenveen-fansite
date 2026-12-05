@@ -63,6 +63,14 @@ export type ReportFigures = {
 }
 
 /**
+ * Whether the reports say enough about the season for a fact about minutes or assists: at
+ * least half of the played matches have a report that is `klaar`. A fact from 2 of 39 matches
+ * says nothing about the season, and a share grows with it, also for an old season.
+ */
+export const reportsCoverSeason = ({ known, played }: Pick<ReportFigures, 'known' | 'played'>) =>
+  played > 0 && known * 2 >= played
+
+/**
  * The rows of the table of all the players: everybody who stood in a report, the most minutes
  * first and then by name, so a player of the bench who did not come on is at the end with
  * zeros.
