@@ -19,7 +19,7 @@ import {
   listSeasonFormations,
   listSeasonMatches,
   listSeasonStandings,
-  listSquadLevels,
+  listSquadCompleteness,
   listSquadPeople,
   listStaffInSeason,
   listStandingsSeasons,
@@ -454,18 +454,32 @@ export type AllMatch = Awaited<ReturnType<typeof getAllMatches>>[number]
 export const getAllTimeMatches = cacheFor(pastSeasonPeriod, () => listAllMatchGoals(getDatabase().db))
 
 /**
- * The seasons in which each person was in the squad, by the id of the person, for the years a
- * scorer of all time was with the club. One query for all seasons, kept for an hour.
+ * The seasons in which each person was in the squad, with the source of the row, for the cards
+ * on Historie of Spelers that count the squad as the card Selectie does (`squadPersonsOf`). One
+ * query for all seasons, kept for an hour.
  */
-export const getPersonSeasons = cacheFor(pastSeasonPeriod, async () => {
+export const getPersonSeasonSources = cacheFor(pastSeasonPeriod, () => listPersonSeasons(getDatabase().db))
+
+/**
+ * The seasons in which each person was in the squad, by the id of the person, each once, for
+ * the years a scorer of all time was with the club: every season with a row, whatever its
+ * source. It reads `getPersonSeasonSources`, so it costs no query of its own.
+ */
+export async function getPersonSeasons() {
   const seasons = new Map<number, string[]>()
 
-  for (const { personId, season } of await listPersonSeasons(getDatabase().db)) {
-    seasons.set(personId, [...(seasons.get(personId) ?? []), season])
+  // The rows come in the order of the season, so the rows of one season of a person follow
+  // each other.
+  for (const { personId, season } of await getPersonSeasonSources()) {
+    const own = seasons.get(personId) ?? []
+
+    if (own.at(-1) !== season) {
+      seasons.set(personId, [...own, season])
+    }
   }
 
   return seasons
-})
+}
 
 /**
  * The name and the page of each person who was in a squad, by the id of the person, for the
@@ -477,13 +491,17 @@ export const getSquadPeople = cacheFor(
 )
 
 /**
- * The level of the chance that the squad of a season is whole, by season, for the hatched bars
- * of the card Herkomst door de jaren. A season without one is `onbekend`. One query for all
- * seasons, kept for an hour.
+ * The chance that the squad of a season is whole, by season, for the cards on Historie of
+ * Spelers: the level, for the hatched bars and the dotted line, and the best source and the
+ * mark of the editors, for the players they count (`squadPersonsOf`). A season without one is
+ * `onbekend`. One query for all seasons, kept for an hour.
  */
-export const getSquadLevels = cacheFor(
+export const getSquadCompleteness = cacheFor(
   pastSeasonPeriod,
-  async () => new Map((await listSquadLevels(getDatabase().db)).map(({ level, season }) => [season, level])),
+  async () =>
+    new Map(
+      (await listSquadCompleteness(getDatabase().db)).map(({ season, ...completeness }) => [season, completeness]),
+    ),
 )
 
 /**

@@ -1,6 +1,23 @@
+import type { CompletenessLevel } from '@fansite/db/squad-completeness'
+
 import { describe, expect, it } from 'vitest'
 
+import type { PersonSeason, SquadSources } from './season-squad'
+
 import { ageOnFirstSeptember, squadAgeOf, type SquadAgeSeason, squadAgeSentenceOf, squadAgeStoryOf } from './squad-age'
+
+/** The rows of `getPersonSeasonSources` for seasons per person, all from one source. */
+const rowsOf = (seasons: ReadonlyMap<number, readonly string[]>, source: PersonSeason['source'] = 'selectie') =>
+  [...seasons].flatMap(([personId, list]) => list.map((season): PersonSeason => ({ personId, season, source })))
+
+/** The completeness of each season with these levels, from the page of the squad, unmarked. */
+const completenessOf = (levels: Iterable<readonly [string, CompletenessLevel]>) =>
+  new Map(
+    [...levels].map(([season, level]): [string, SquadSources] => [
+      season,
+      { bestSource: 'selectie', level, markedComplete: false },
+    ]),
+  )
 
 const season = (name: string, average: number | undefined, incomplete = false): SquadAgeSeason => ({
   average,
@@ -37,14 +54,14 @@ describe('squadAgeOf', () => {
     [6, '1968-09-01'],
     [7, '1972-09-01'],
   ])
-  const levels = new Map([
+  const levels = completenessOf([
     ['1990/91', 'compleet'],
     ['1991/92', 'bijna'],
     ['1992/93', 'deels'],
-  ] as const)
+  ])
 
   it('averages the age on 1 September of the players with a full birth date, each player once', () => {
-    const [first] = squadAgeOf(seasonsOfPerson, births, levels).seasons
+    const [first] = squadAgeOf(rowsOf(seasonsOfPerson), births, levels).seasons
 
     // 20, 24 and 22 years to the day.
     expect(first?.average).toBe(22)
@@ -52,7 +69,7 @@ describe('squadAgeOf', () => {
   })
 
   it('leaves a player with only a year of birth out of the average, but counts him in the squad', () => {
-    const [, second] = squadAgeOf(seasonsOfPerson, births, levels).seasons
+    const [, second] = squadAgeOf(rowsOf(seasonsOfPerson), births, levels).seasons
 
     // 21, 23 and 19 years.
     expect(second?.average).toBe(21)
@@ -60,7 +77,7 @@ describe('squadAgeOf', () => {
   })
 
   it('has no age for a season without a birth date, and counts each player without one once', () => {
-    const { missing, players, seasons } = squadAgeOf(seasonsOfPerson, births, levels)
+    const { missing, players, seasons } = squadAgeOf(rowsOf(seasonsOfPerson), births, levels)
 
     expect(seasons[2]).toEqual({ average: undefined, incomplete: true, known: 0, players: 2, season: '1992/93' })
     // Drie is in two squads and counts once, as a player of a squad does in the line of data.
@@ -73,15 +90,18 @@ describe('squadAgeOf', () => {
     const born = new Map(Array.from({ length: 3 }, (_, index) => [index, '1970-09-01']))
 
     for (const count of [1, 2]) {
-      expect(squadAgeOf(squad(count), born, new Map()).seasons[0]).toMatchObject({ average: undefined, known: count })
+      expect(squadAgeOf(rowsOf(squad(count)), born, new Map()).seasons[0]).toMatchObject({
+        average: undefined,
+        known: count,
+      })
     }
-    expect(squadAgeOf(squad(3), born, new Map()).seasons[0]).toMatchObject({ average: 20, known: 3 })
+    expect(squadAgeOf(rowsOf(squad(3)), born, new Map()).seasons[0]).toMatchObject({ average: 20, known: 3 })
   })
 
   it('rounds the average to one decimal, so no age to the day reaches the page', () => {
     const born = '1970-01-15'
     const [only] = squadAgeOf(
-      new Map([1, 2, 3].map((person) => [person, ['1990/91']])),
+      rowsOf(new Map([1, 2, 3].map((person) => [person, ['1990/91']]))),
       new Map([1, 2, 3].map((person) => [person, born])),
       new Map(),
     ).seasons
@@ -91,11 +111,38 @@ describe('squadAgeOf', () => {
     expect(only?.average).toBe(20.6)
   })
 
+  it('leaves out the players from the reports when a better source has the season, as Spelers does (#1954)', () => {
+    const rows: PersonSeason[] = [
+      ...rowsOf(new Map([1, 2, 3].map((person) => [person, ['1990/91', '1991/92']]))),
+      { personId: 4, season: '1990/91', source: 'verslag' },
+      { personId: 5, season: '1990/91', source: 'verslag' },
+      { personId: 4, season: '1991/92', source: 'verslag' },
+    ]
+    const born = new Map([1, 2, 3, 4].map((person) => [person, `${1969 + person}-09-01`]))
+    const { missing, players, seasons } = squadAgeOf(
+      rows,
+      born,
+      new Map([
+        ['1990/91', { bestSource: 'selectie', level: 'compleet', markedComplete: false }],
+        ['1991/92', { bestSource: 'verslag', level: 'deels', markedComplete: false }],
+      ]),
+    )
+
+    // 1990/91: Een, Twee and Drie (20, 19 and 18). 1991/92 has the reports as its best source,
+    // so Vier counts too (21, 20, 19 and 18); Vijf is in no squad that the card counts.
+    expect(seasons).toEqual([
+      { average: 19, incomplete: false, known: 3, players: 3, season: '1990/91' },
+      { average: 19.5, incomplete: true, known: 4, players: 4, season: '1991/92' },
+    ])
+    expect(players).toBe(4)
+    expect(missing).toBe(0)
+  })
+
   it('marks a squad of the levels deels, weinig or onbekend, or without a level, as probably not complete', () => {
     const { seasons } = squadAgeOf(
-      new Map([[1, ['1990/91', '1991/92', '1992/93', '1993/94', '1994/95', '1995/96']]]),
+      rowsOf(new Map([[1, ['1990/91', '1991/92', '1992/93', '1993/94', '1994/95', '1995/96']]])),
       new Map([[1, '1970-01-01']]),
-      new Map([
+      completenessOf([
         ['1990/91', 'deels'],
         ['1991/92', 'weinig'],
         ['1992/93', 'onbekend'],
