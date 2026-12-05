@@ -69,7 +69,7 @@ describe('Button', () => {
       expect(button.getAttribute('aria-expanded')).toBe(String(expanded))
       expect(arrow?.getAttribute('aria-hidden')).toBe('true')
       // The arrow stays with the last word of the text.
-      expect(arrow?.closest('.hf-icon-tail')?.textContent).toBe('meer')
+      expect(arrow?.closest('.hf-icon-word')?.textContent).toBe('meer')
     },
   )
 
@@ -105,7 +105,7 @@ describe('Button', () => {
     const button = screen.getByRole('button')
 
     expect(button.innerHTML).toMatch(
-      /^<span class="hf-icon-head"><svg [^>]*class="hf-icon"[^>]*>.*<\/svg>Laad<\/span> 5 meer$/,
+      /^<span class="hf-icon-word"><span class="hf-icon-head"><svg [^>]*class="hf-icon"[^>]*>.*<\/svg>L<\/span>aad<\/span> 5 meer$/,
     )
   })
 

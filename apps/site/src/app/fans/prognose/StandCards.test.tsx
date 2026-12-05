@@ -71,7 +71,7 @@ describe('the card Stand', () => {
     expect(html).toContain('supporter30')
     expect(html).toContain('Jij')
     expect(html).toContain('href="/fans/prognose/stand"')
-    expect(html).toContain('Hele <span class="hf-icon-tail">stand')
+    expect(html).toContain('Hele <span class="hf-icon-word">stan<span class="hf-icon-tail">d')
     expect(html).not.toMatch(/hf-card-(soft|strong|warm)/)
   })
 
@@ -89,6 +89,8 @@ describe('the link "Spelregels" under the table of the ranking (issue 1455)', ()
   it('goes to the part of the Prognose on the page with the rules', () => {
     const html = renderToStaticMarkup(<StandTable caption="Stand" ranking={ranking} supporterId={undefined} />)
 
-    expect(html).toContain('<a href="/fans/spelregels#prognose"><span class="hf-icon-tail">Spelregels<svg')
+    expect(html).toContain(
+      '<a href="/fans/spelregels#prognose"><span class="hf-icon-word">Spelregel<span class="hf-icon-tail">s<svg',
+    )
   })
 })

@@ -110,7 +110,7 @@ describe('DataTable.More', () => {
 
     expect(button.querySelector('.hf-visually-hidden')?.textContent).toBe(', kolommen van De tegenstanders')
     // The arrow stays with the last word that shows, not with the words for a screen reader.
-    expect(button.querySelector('.hf-icon-tail')?.textContent).toBe('meer')
+    expect(button.querySelector('.hf-icon-word')?.textContent).toBe('meer')
     expect(button.querySelector('.hf-icon-tail .hf-icon')).not.toBeNull()
   })
 

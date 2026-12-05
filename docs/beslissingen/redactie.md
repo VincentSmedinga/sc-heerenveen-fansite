@@ -652,6 +652,9 @@
 - **Alternatieven:** een onzichtbaar teken ertussen (een woordverbinder); dat komt in de naam van de link, in een kopie van de tekst en in de test van de naam.
   Het hele label niet laten afbreken; dat laat een lange link over de rand van een smal scherm lopen.
 - **Later:** zie _De link onderaan een kaart is `CardLink`, en een controle laat een kale kaartlink niet terugkomen_ in `designsysteem.md`; `CardLink` gebruikt `attachIcon` voor zijn pictogram, en een kaartlink kiest dat pictogram zelf.
+- **Later:** zie _Een pictogram blijft bij de letter naast zich, en het woord mag afbreken als het niet op een regel past_ in `designsysteem.md` (5 december 2026).
+  De groep die niet afbreekt, houdt nu alleen de letter naast het pictogram; het woord eromheen breekt af als het langer is dan de regel.
+  Het pictogram staat nog steeds nooit alleen op een regel.
 
 ## Een link naar ons e-mailadres krijgt een envelop vóór de tekst
 

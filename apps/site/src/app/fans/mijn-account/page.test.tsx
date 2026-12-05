@@ -137,7 +137,9 @@ describe('the page to change the name', () => {
   it('has the link back, the intro, the field with its hint and the buttons', async () => {
     const html = renderToStaticMarkup(await ChangeNamePage())
 
-    expect(html).toMatch(/^<main[^>]*><div[^>]*><p><a href="\/fans\/mijn-account">[\s\S]*?Mijn<\/span> account<\/a>/)
+    expect(html).toMatch(
+      /^<main[^>]*><div[^>]*><p><a href="\/fans\/mijn-account">[\s\S]*?M<\/span>ijn<\/span> account<\/a>/,
+    )
     expect(html).toMatch(/<h1[^>]*>Schermnaam wijzigen<\/h1>/)
     expect(html).toContain('Je nieuwe naam staat meteen in alle standen, ook bij wat je eerder speelde.')
     expect(html).toContain('Nieuwe schermnaam')
@@ -176,11 +178,13 @@ describe('Mijn account, with the cards of #1454', () => {
     expect(html).toMatch(/<h2[^>]*>Wat je speelde<\/h2>/)
     expect(html).toContain('Er is nog geen spel.')
     expect(html).toMatch(
-      /href="\/fans\/mijn-account\/gegevens">Alles wat we van je <span class="hf-icon-tail">bewaren</,
+      /href="\/fans\/mijn-account\/gegevens">Alles wat we van je <span class="hf-icon-word">beware<span class="hf-icon-tail">n</,
     )
     expect(html).toMatch(/<h2[^>]*>Account opheffen<\/h2>/)
     expect(html).toContain('Je naam en je e-mailadres gaan weg. Wat je speelde, blijft zonder naam in de cijfers.')
-    expect(html).toMatch(/href="\/fans\/mijn-account\/opheffen">Account <span class="hf-icon-tail">opheffen</)
+    expect(html).toMatch(
+      /href="\/fans\/mijn-account\/opheffen">Account <span class="hf-icon-word">opheffe<span class="hf-icon-tail">n</,
+    )
   })
 
   it('has a row for each game that is on, which says when nothing was played', async () => {

@@ -2,7 +2,8 @@
  * A disclosure: a `details` in a border, with a summary that is at least 44px high to press
  * with a thumb. The browser's own marker is gone, the arrow is the mark, and the summary is
  * the colour of a link because it does something. The focus ring is the ordinary one of the
- * page.
+ * page. The words of the summary break between them first, and a word longer than the line
+ * breaks inside, so the arrow stays inside the border with large text on a phone too.
  */
 
 @layer hf.components {
@@ -21,6 +22,7 @@
       justify-content: space-between;
       list-style: none;
       min-block-size: var(--hf-size-control);
+      overflow-wrap: anywhere;
       padding-inline: var(--hf-space-m);
 
       &::-webkit-details-marker {

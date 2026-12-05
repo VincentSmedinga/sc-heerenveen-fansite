@@ -72,7 +72,7 @@ describe('the page Contact', () => {
     const button = html.match(/<button [^>]*type="submit".*?<\/button>/)?.[0] ?? ''
 
     expect(button).toMatch(
-      /^<button [^>]*><span class="hf-icon-head"><svg aria-hidden="true" class="hf-icon"[^>]*>.*<\/svg>Versturen<\/span><\/button>$/,
+      /^<button [^>]*><span class="hf-icon-word"><span class="hf-icon-head"><svg aria-hidden="true" class="hf-icon"[^>]*>.*<\/svg>V<\/span>ersturen<\/span><\/button>$/,
     )
     expect(button).toContain('<path d="m2.5 5 5.5 4 5.5-4"></path>')
     expect(html.match(/<svg /g)).toHaveLength(1)

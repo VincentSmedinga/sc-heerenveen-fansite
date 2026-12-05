@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createAccount } from '#src/beheer/accounts'
+import { withoutIcons } from '#src/without-icons'
 
 import LiveReportPage, { metadata } from './page'
 
@@ -112,7 +113,7 @@ describe('the screen "Verslag bijhouden"', () => {
 
     for (const name of ['Doelpunt', 'Kaart', 'Wissel']) {
       expect(html).toContain(`>${name}</h2>`)
-      expect(html).toContain(`${name}</span> opslaan</button>`)
+      expect(withoutIcons(html)).toContain(`${name} opslaan</button>`)
     }
 
     // The minute opens the number keyboard on a phone.

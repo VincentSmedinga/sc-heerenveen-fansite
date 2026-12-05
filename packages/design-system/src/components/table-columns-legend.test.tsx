@@ -79,6 +79,32 @@ describe('tableLegend', () => {
     expect(container.querySelector('.hf-table-legend-item.hf-more-narrowest')?.textContent).toContain('geel')
   })
 
+  it('keeps the icon with the first word of an item, and the rest of the item after it', () => {
+    const { container } = render(
+      <p>{tableLegend([{ ...tableColumns.points, note: '3 per winst, 1 per gelijkspel' }])}</p>,
+    )
+    const item = container.querySelector('.hf-table-legend-item')
+    const head = item?.querySelector('.hf-table-legend-head')
+
+    expect(head?.textContent).toBe(' punten')
+    expect(head?.querySelector('svg')).not.toBeNull()
+    expect(item?.textContent).toBe(' punten (3 per winst, 1 per gelijkspel)')
+    expect(
+      render(<p>{tableLegend([tableColumns.pointsPerMatch])}</p>).container.querySelector('.hf-table-legend-item')
+        ?.lastChild?.textContent,
+    ).toBe(' per wedstrijd')
+  })
+
+  it('breaks an item only when it is longer than the line, and never between the icon and its word', () => {
+    const css = readFileSync(join(import.meta.dirname, 'table-columns.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const item = css.slice(css.indexOf('.hf-table-legend-item {'))
+
+    expect(item.slice(0, item.indexOf('}'))).toContain('display: inline-block;')
+    expect(item.slice(0, item.indexOf('}'))).toContain('max-inline-size: 100%;')
+    expect(item.slice(0, item.indexOf('}'))).not.toContain('nowrap')
+    expect(css).toMatch(/\.hf-table-legend-head \{\s*white-space: nowrap;/)
+  })
+
   it('hides every full stop for a step until its width, where each step shows one', () => {
     const css = readFileSync(join(import.meta.dirname, 'table-columns.css'), 'utf8')
     const rule =

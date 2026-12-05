@@ -103,9 +103,9 @@ describe('the cards in the table Per seizoen', () => {
     // The first shows with every column, the second while geel and rood are behind the button.
     // The line-ups, the cards and the minutes all go before assists, so it ends the legend on
     // every narrow card, and its full stop shows at each of the three widths.
-    expect(html).toMatch(/ rood<span class="hf-table-legend-stop">\.<\/span><\/span><\/span> /)
+    expect(html).toMatch(/ rood<\/span><span class="hf-table-legend-stop">\.<\/span><\/span><\/span> /)
     expect(html).toMatch(
-      / assists<span class="hf-table-legend-stop-1 hf-table-legend-stop-2 hf-table-legend-stop-3">\.<\/span><\/span>/,
+      / assists<\/span><span class="hf-table-legend-stop-1 hf-table-legend-stop-2 hf-table-legend-stop-3">\.<\/span><\/span>/,
     )
     expect(html).not.toMatch(/<\/span><\/span>\./)
   })
@@ -114,9 +114,9 @@ describe('the cards in the table Per seizoen', () => {
     const html = render([season('2004/05', { cleanSheets: 3, conceded: 20 })], true)
 
     // Rood goes first, then the minutes: geel ends the legend until it goes as well (#1851).
-    expect(html).toMatch(/ geel<span class="hf-table-legend-stop-1 hf-table-legend-stop-2">\.<\/span><\/span>/)
-    expect(html).toMatch(/ tegendoelpunten<span class="hf-table-legend-stop-3">\.<\/span><\/span>/)
-    expect(html).toMatch(/ rood<span class="hf-table-legend-stop">\.<\/span><\/span><\/span> /)
+    expect(html).toMatch(/ geel<\/span><span class="hf-table-legend-stop-1 hf-table-legend-stop-2">\.<\/span><\/span>/)
+    expect(html).toMatch(/ tegendoelpunten<\/span><span class="hf-table-legend-stop-3">\.<\/span><\/span>/)
+    expect(html).toMatch(/ rood<\/span><span class="hf-table-legend-stop">\.<\/span><\/span><\/span> /)
   })
 
   it('puts the narrow classes on the header, the cells and the legend of the minutes and of geel', () => {

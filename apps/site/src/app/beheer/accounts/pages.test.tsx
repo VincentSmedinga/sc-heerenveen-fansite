@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createAccount, revokeAccount } from '#src/beheer/accounts'
+import { withoutIcons } from '#src/without-icons'
 
 import MyAccountPage, { metadata as myMetadata } from '../mijn-account/page'
 import AccountPage, { metadata as accountMetadata } from './[id]/page'
@@ -128,7 +129,7 @@ describe('the list', () => {
   it('has the button for a new account under the card, as a form with method get', async () => {
     const html = await list()
 
-    expect(html.indexOf('Nieuw')).toBeGreaterThan(html.indexOf('hf-figure-list'))
+    expect(withoutIcons(html).indexOf('Nieuw')).toBeGreaterThan(withoutIcons(html).indexOf('hf-figure-list'))
     expect(html).toMatch(
       /<form[^>]*action="\/beheer\/accounts\/nieuw"[^>]*method="get"|<form[^>]*method="get"[^>]*action="\/beheer\/accounts\/nieuw"/u,
     )

@@ -127,7 +127,7 @@ describe('the thumb of the segmented control', () => {
   it('slides with a transition on translate that takes its time and curve from the motion tokens', () => {
     expect(placed).toContain('translate var(--hf-motion-duration-medium) var(--hf-motion-ease-change)')
     expect(placed).toContain('inline-size var(--hf-motion-duration-medium) var(--hf-motion-ease-change)')
-    expect(placed).toContain('translate: var(--hf-segmented-x) 0;')
+    expect(placed).toContain('translate: var(--hf-segmented-x) var(--hf-segmented-y);')
   })
 
   it('lets the letters of an option go from regular to bold in the duration of the thumb', () => {
@@ -142,6 +142,11 @@ describe('the thumb of the segmented control', () => {
   it('is as wide as the chosen option, which the component measures', () => {
     expect(placed).toContain('inline-size: var(--hf-segmented-width);')
     expect(css).toContain('--hf-segmented-edge: var(--hf-space-xs);')
+  })
+
+  it('is as high as the chosen option, less the edge above and below, so it fits an option under the others', () => {
+    expect(placed).toContain('block-size: calc(var(--hf-segmented-height) - 2 * var(--hf-segmented-edge));')
+    expect(placed).toContain('inset-block-start: var(--hf-segmented-edge);')
   })
 
   it('is drawn by the chosen option itself until it is measured, so the HTML of the server is right', () => {
@@ -176,9 +181,22 @@ describe('the sizes of the segmented control', () => {
     expect(compact.slice(0, compact.indexOf('}'))).not.toContain('min-block-size')
   })
 
-  it('is 44 pixels high, and the small size takes its height from the token', () => {
-    expect(css).toContain('min-block-size: var(--hf-size-control);')
-    expect(css.slice(css.indexOf('&.hf-size-small'))).toContain('min-block-size: var(--hf-size-control-small);')
+  it('is 44 pixels high, and the small size takes its height from the token, for the track and each option', () => {
+    expect(css).toContain('--hf-segmented-size: var(--hf-size-control);')
+    expect(css.slice(css.indexOf('&.hf-size-small'))).toContain('--hf-segmented-size: var(--hf-size-control-small);')
+    expect(css.match(/min-block-size: var\(--hf-segmented-size\);/g)).toHaveLength(2)
+  })
+})
+
+describe('options that do not fit side by side', () => {
+  it('wrap without script, and stand under each other once the component has seen that', () => {
+    expect(css).toContain('flex-wrap: wrap;')
+    expect(css).toMatch(/&\[data-stacked\] \{\s*flex-direction: column;/)
+  })
+
+  it('never break a word into loose letters, only a word longer than the whole line', () => {
+    expect(css).not.toContain('overflow-wrap: anywhere;')
+    expect(css).toContain('overflow-wrap: break-word;')
   })
 })
 

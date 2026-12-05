@@ -27,7 +27,7 @@ describe('ServerError', () => {
 
   it('draws the icon for a link to another site behind the link to the forum, and at no other link', () => {
     expect(html).toMatch(
-      /<a href="https:\/\/forum\.heerenveen\.org">het <span class="hf-icon-tail">forum<svg [^>]*class="hf-icon"/,
+      /<a href="https:\/\/forum\.heerenveen\.org">het <span class="hf-icon-word">foru<span class="hf-icon-tail">m<svg [^>]*class="hf-icon"/,
     )
     expect(html.match(/<svg /g)).toHaveLength(1)
   })

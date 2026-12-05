@@ -1,10 +1,15 @@
 import { type ReactNode, type RefObject, useLayoutEffect } from 'react'
 
 /**
- * Puts the thumb under the chosen option. The options are as wide as their text, so the thumb
- * cannot be placed from a count and an index: the group measures the chosen option and gives
- * the thumb its place and width as two custom properties, `--hf-segmented-x` and
- * `--hf-segmented-width`, and marks itself with `data-placed`. The stylesheet slides the thumb
+ * Puts the options under each other when they do not fit side by side, and the thumb under the
+ * chosen option. The options wrap onto a second line when they do not fit, as with large text
+ * on a phone; the group then marks itself with `data-stacked`, and the stylesheet puts them all
+ * under each other. Each time the group changes size it tries them side by side again first.
+ *
+ * The options are as wide as their text, so the thumb cannot be placed from a count and an
+ * index: the group measures the chosen option and gives the thumb its place and size as four
+ * custom properties, `--hf-segmented-x`, `--hf-segmented-y`, `--hf-segmented-width` and
+ * `--hf-segmented-height`, and marks itself with `data-placed`. The stylesheet slides the thumb
  * with a transition, which the motion tokens make instant with reduced motion. Without script,
  * and on a page that was rendered on the server, the chosen option draws the thumb itself, in
  * the same place, so nothing is wrong before the script runs. A value that is none of the
@@ -19,6 +24,15 @@ export const useSegmentedThumb = (group: RefObject<HTMLDivElement | null>, value
     }
 
     const place = () => {
+      // Side by side first, and under each other only when an option went onto a new line.
+      element.removeAttribute('data-stacked')
+
+      const options = [...element.children].filter((option) => option instanceof HTMLElement)
+
+      if (options.some((option) => option.offsetTop !== options[0]?.offsetTop)) {
+        element.setAttribute('data-stacked', '')
+      }
+
       const chosen = element.querySelector<HTMLElement>(':scope > [aria-current], :scope > [aria-pressed="true"]')
 
       if (!chosen) {
@@ -28,13 +42,16 @@ export const useSegmentedThumb = (group: RefObject<HTMLDivElement | null>, value
       }
 
       element.style.setProperty('--hf-segmented-x', `${chosen.offsetLeft}px`)
+      element.style.setProperty('--hf-segmented-y', `${chosen.offsetTop}px`)
       element.style.setProperty('--hf-segmented-width', `${chosen.offsetWidth}px`)
+      element.style.setProperty('--hf-segmented-height', `${chosen.offsetHeight}px`)
       element.setAttribute('data-placed', '')
     }
 
     place()
 
-    // The options change width when the font arrives and when the place gets narrower.
+    // The options change size when the font arrives, when the text gets larger and when the
+    // place gets narrower.
     if (typeof ResizeObserver === 'undefined') {
       return
     }

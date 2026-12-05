@@ -41,7 +41,7 @@ describe('the buttons to save in the toolbar', () => {
       />,
     )
 
-    expect(html.indexOf('Opslaan en volgende')).toBeLessThan(html.lastIndexOf('Opslaan</span>'))
+    expect(html.indexOf('Opslaan en volgende')).toBeLessThan(html.lastIndexOf('O</span>pslaan</span>'))
     expect(html).toContain('hf-button-soft')
   })
 })

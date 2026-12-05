@@ -118,4 +118,8 @@ describe('the CSS of the icons', () => {
     expect(css).toMatch(/inline-size: calc\(var\(--hf-icon-size\) \* 1em\)/)
     expect(css).toMatch(/\.hf-icon-head,\s*\.hf-icon-tail\s*\{\s*white-space: nowrap/)
   })
+
+  it('lets the word with the icon break when it does not fit on a line of its own, so the icon stays inside', () => {
+    expect(css).toMatch(/\.hf-icon-word\s*\{\s*overflow-wrap: anywhere;/)
+  })
 })

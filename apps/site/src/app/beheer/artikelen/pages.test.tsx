@@ -150,7 +150,7 @@ describe('the list', () => {
     expect(html).toMatch(
       /<form[^>]*action="\/beheer\/artikelen\/nieuw"[^>]*method="get"|<form[^>]*method="get"[^>]*action="\/beheer\/artikelen\/nieuw"/u,
     )
-    expect(html).toMatch(/<button type="submit">.*Nieuw<\/span> artikel<\/button>/u)
+    expect(html).toMatch(/<button type="submit">.*N<\/span>ieuw<\/span> artikel<\/button>/u)
     expect(html).toContain('Er zijn nog geen artikelen.')
   })
 

@@ -1,3 +1,5 @@
+import { expect } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
@@ -51,6 +53,7 @@ const meta = preview.meta({
           'De warme kaart met de wedstrijden die op de datum van vandaag in eerdere jaren zijn gespeeld: het jaar, de clubs en de uitslag, en een link naar meer. De uitslag aan het eind van de rij staat op het gewicht van een getal, in de kleur van de uitkomst voor ons: groen, grijs of rood. De kleur is niet het enige teken: de clubs en de uitslag staan erbij, na strafschoppen ook de stand daarvan, zoals "(5–4 n.s.)", en de inleiding telt de uitkomsten.',
           'Kies hem om een bezoeker een reden te geven om terug te kijken; op een dag zonder wedstrijden laat je de kaart weg.',
           'Boven elke wedstrijd staat een dunne lijn, ook boven de eerste, met de krappe maat van de meeste lijsten.',
+          'Op een smalle plek breken de namen van de clubs eerst af. Past de uitslag dan nog niet naast de namen, dan staat hij eronder. De uitslag breekt nooit af.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -66,5 +69,43 @@ export const Default = meta.story({
     <OnThisDay {...args}>
       <CardLink href="/wedstrijden/zoeken?maand=11">Alle 112 wedstrijden in november</CardLink>
     </OnThisDay>
+  ),
+})
+
+export const Narrow = meta.story({
+  name: 'Op een smalle plek',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Zoals bij grote letters op een telefoon: de namen breken af en de uitslag staat eronder, heel en rechts. Niets loopt over elkaar.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+
+    for (const row of canvasElement.querySelectorAll('.hf-on-this-day-match')) {
+      const clubs = document.createRange()
+
+      clubs.selectNodeContents(row.querySelector('.hf-on-this-day-clubs') ?? row)
+
+      const score = row.querySelector('.hf-on-this-day-score')?.getBoundingClientRect()
+      const box = row.getBoundingClientRect()
+
+      // The score stays inside the row, and no line of the clubs runs into it.
+      await expect(score?.right ?? 0).toBeLessThanOrEqual(box.right + 0.5)
+      for (const line of clubs.getClientRects()) {
+        const beside = line.bottom > (score?.top ?? 0) && line.top < (score?.bottom ?? 0)
+
+        await expect(beside && line.right > (score?.left ?? 0) + 0.5).toBe(false)
+      }
+    }
+  },
+  // As wide as a card on a phone of 320px leaves it with letters of twice the size.
+  render: (args) => (
+    <div style={{ inlineSize: '10rem' }}>
+      <OnThisDay {...args} />
+    </div>
   ),
 })

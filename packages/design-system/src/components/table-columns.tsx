@@ -96,7 +96,8 @@ export const tableColumns = {
  * more text can follow it. When a sentence follows, ask for the `fullStop` here instead of
  * writing it after the legend: it is part of the last item, so it never stands alone at the
  * start of a line. While the last items are behind the button of `MoreColumns`, it stands
- * after the last item that shows.
+ * after the last item that shows. The icon and the first word of an item stay together; an
+ * item longer than the line breaks after that (table-columns.css).
  */
 export const tableLegend = (
   columns: readonly TableColumn[],
@@ -123,7 +124,10 @@ export const tableLegend = (
     <span className={classNames('hf-table-legend', className)}>
       {columns.map(({ icon, more, name, note }, index) => (
         <span className={classNames('hf-table-legend-item', moreColumnClass(more))} key={name}>
-          <MatchIcon name={icon} /> {name}
+          <span className="hf-table-legend-head">
+            <MatchIcon name={icon} /> {name.split(' ', 1)[0]}
+          </span>
+          {name.slice(name.split(' ', 1)[0]?.length)}
           {note === undefined ? '' : ` (${note})`}
           {fullStop && index === last ? <span className="hf-table-legend-stop">.</span> : null}
           {fullStop && !staged && index === lastShown && index !== last ? (

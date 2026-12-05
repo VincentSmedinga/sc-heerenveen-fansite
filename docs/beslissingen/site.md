@@ -9420,6 +9420,8 @@
     Alle tegenstanders zet "Winst telt hier 3 punten, ook tot en met 1994/95." in de regel over de gegevens, en Resultaten sinds achter de sleutel van de grafiek.
   - **Niet in de legenda:** een item van een legenda breekt niet af, dus met de zin erin schoof Tegenstanders op een telefoon zijwaarts.
     Het item laten afbreken was het alternatief; dan verandert elke legenda van het designsysteem.
+    **Later:** sinds 5 december 2026 breekt een item dat niet op de regel past wel af; zie _Met grote tekst breken legenda's en Op deze dag eerst af, en keuzes die niet naast elkaar passen staan onder elkaar_ in `designsysteem.md`.
+    De zin blijft buiten de legenda.
   - **Alleen wat de kaart telt:** een kaart zegt het alleen als een getelde wedstrijd van zo'n seizoen is.
     Bij de keuze Europa staat de zin er dus niet.
     `listClubRecords` geeft daarvoor per club het oudste getelde seizoen (`firstPlayedSeason`).

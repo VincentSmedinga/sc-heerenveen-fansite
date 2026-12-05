@@ -495,7 +495,7 @@ describe('the podcast episodes on the homepage', () => {
     expect(html.indexOf('media-heading')).toBeLessThan(html.indexOf('episodes-heading'))
     expect(html.indexOf('episodes-heading')).toBeLessThan(html.indexOf(sidebarStart))
     expect(await renderEpisodes()).toMatch(
-      /^<section class="hf-card" aria-labelledby="episodes-heading"><h2 class="hf-heading-2" id="episodes-heading">Nieuwste podcasts<\/h2><ul role="list">.*<\/ul><p><a href="\/nieuws\/podcasts">Alle <span class="hf-icon-tail">podcasts<svg [^>]*class="hf-icon"[^>]*>.*?<\/svg><\/span><\/a><\/p><\/section>$/,
+      /^<section class="hf-card" aria-labelledby="episodes-heading"><h2 class="hf-heading-2" id="episodes-heading">Nieuwste podcasts<\/h2><ul role="list">.*<\/ul><p><a href="\/nieuws\/podcasts">Alle <span class="hf-icon-word">podcast<span class="hf-icon-tail">s<svg [^>]*class="hf-icon"[^>]*>.*?<\/svg><\/span><\/span><\/a><\/p><\/section>$/,
     )
   })
 
@@ -681,7 +681,7 @@ describe('the discussions in the sidebar of the homepage', () => {
     const link = html.match(/<a href="https:\/\/forum\.heerenveen\.org">.*?<\/a>/)?.[0] ?? ''
 
     expect(link).toMatch(
-      /^<a href="[^"]*">Naar het <span class="hf-icon-tail">forum<svg aria-hidden="true" class="hf-icon"/,
+      /^<a href="[^"]*">Naar het <span class="hf-icon-word">foru<span class="hf-icon-tail">m<svg aria-hidden="true" class="hf-icon"/,
     )
     expect(link).toContain('<path d="M9.5 2.5h4v4"></path>')
     expect(link.replace(/<[^>]*>/g, '')).toBe('Naar het forum (externe site)')

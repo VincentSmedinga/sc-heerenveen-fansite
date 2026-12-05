@@ -14,13 +14,13 @@ describe('CardLink', () => {
     expect(link.getAttribute('href')).toBe('/fans/prognose/spelregels')
     expect(link.parentElement?.tagName).toBe('P')
     expect(container.querySelector('svg')).not.toBeNull()
-    expect(link.querySelector('.hf-icon-tail')?.textContent).toBe('Spelregels')
+    expect(link.querySelector('.hf-icon-word')?.textContent).toBe('Spelregels')
   })
 
   it('keeps the arrow with the last word of a long text', () => {
     render(<CardLink href="/wedstrijden">Alle wedstrijden van het seizoen</CardLink>)
 
-    expect(screen.getByRole('link').querySelector('.hf-icon-tail')?.textContent).toBe('seizoen')
+    expect(screen.getByRole('link').querySelector('.hf-icon-word')?.textContent).toBe('seizoen')
   })
 
   it('says in hidden text that a link to another site leaves the site, in its name', () => {

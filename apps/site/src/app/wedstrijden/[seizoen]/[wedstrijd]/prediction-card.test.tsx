@@ -57,7 +57,7 @@ const render = async (seizoen = '2026-27', wedstrijd = '2026-11-21-testdorp-fc')
   withoutIcons(renderToStaticMarkup(await MatchPage({ params: Promise.resolve({ seizoen, wedstrijd }) })))
 
 const plain = (html: string) =>
-  html
+  withoutIcons(html)
     .replaceAll(/<[^>]*>/g, ' ')
     .replaceAll(/\s+/g, ' ')
     .trim()
