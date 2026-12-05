@@ -44,11 +44,14 @@ describe('the card Uitgeschakeld door', () => {
     expect(html).toContain('<a href="/tegenstanders/testdorp-fc">')
   })
 
-  it('names the clubs of one time in a sentence under the table, and says what it counts', () => {
+  it('names the clubs of one time in a sentence under the table, each a link to its page, and says what it counts', () => {
     const html = card(clubs)
+    const sentence = html.match(/<p class="hf-meta">Eén keer: (.*?)<\/p>/)?.[1] ?? ''
 
-    expect(html).toContain('Eén keer: FC Maquette, Oefenstad FC en SV Voorbeelddorp.')
-    expect(html).not.toContain('/tegenstanders/fc-maquette')
+    expect(sentence.replaceAll(/<[^>]*>/g, '')).toBe('FC Maquette, Oefenstad FC en SV Voorbeelddorp.')
+    expect(sentence).toContain('<a href="/tegenstanders/fc-maquette">FC Maquette</a>')
+    expect(sentence).toContain('<a href="/tegenstanders/oefenstad-fc">Oefenstad FC</a>')
+    expect(sentence).toContain('<a href="/tegenstanders/sv-voorbeelddorp">SV Voorbeelddorp</a>')
     expect(html).toContain('Elk seizoen telt de club die ons als laatste versloeg, ook in de finale.')
   })
 
@@ -56,7 +59,7 @@ describe('the card Uitgeschakeld door', () => {
     const html = card([{ name: 'FC Maquette', seasons: 1, slug: 'fc-maquette' }])
 
     expect(html).not.toContain('<table')
-    expect(html).toContain('Eén keer: FC Maquette.')
+    expect(html.replaceAll(/<[^>]*>/g, '')).toContain('Eén keer: FC Maquette.')
   })
 
   it('has no sentence of one time when every club did it more often', () => {

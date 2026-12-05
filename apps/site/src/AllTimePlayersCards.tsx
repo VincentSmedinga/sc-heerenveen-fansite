@@ -4,6 +4,7 @@ import {
   DescriptionList,
   Disclosure,
   Heading,
+  JoinedNames,
   Link,
   List,
   PlayerName,
@@ -113,7 +114,8 @@ const unknownScorers = 'Van een deel van de wedstrijden van dit seizoen kennen w
  * sorts every season. The goals of a season whose scorers we don't all know have a footnote
  * that says so (see `DataTable`). The card is for the theme page Historie of Spelers, which has
  * no switch, so the card counts every competition and says so in its line of data under the
- * table, and a row links to Doelpunten of its season (`path`, without a choice of competition).
+ * table, and a row links to Doelpunten of its season (`path`, without a choice of competition):
+ * the screen shows the season, and a screen reader hears "Doelpunten van 2024/25".
  */
 export function ClubTopScorersCard({
   competition,
@@ -150,18 +152,21 @@ export function ClubTopScorersCard({
           rows={seasons.map(({ goals, incomplete, players, season }) => ({
             cells: [
               {
-                content: players.map((player, index) => (
-                  <Text as="span" key={player.id}>
-                    {index > 0 && ', '}
-                    <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />
-                  </Text>
-                )),
+                content: (
+                  <JoinedNames
+                    names={players.map((player) => ({
+                      key: player.id,
+                      name: <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />,
+                    }))}
+                  />
+                ),
                 sortValue: players.map((player) => textSortName(player.surname)).join(', '),
               },
               { content: goals, footnote: incomplete ? unknownScorers : undefined, sortValue: goals },
             ],
             header: season,
             href: seasonAddress(path, season, current),
+            linkPrefix: 'Doelpunten van',
           }))}
         />
       </ShowAll>

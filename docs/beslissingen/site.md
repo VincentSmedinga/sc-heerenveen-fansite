@@ -4394,6 +4394,8 @@
 - **Waarom:** de redactie vult de linies en landen één keer in, op de omgeving die er nu is.
 - **Alternatieven:** lijsten in de repository (`personLines` en een lijst voor landen) waar elke omgeving ze uit leest.
   Op productie opnieuw invullen.
+- **Later:** zie _De linie van een speler is een uitzondering op acceptatie als leidende omgeving_ (5 december 2026).
+  De linie staat sinds #1941 met de hand in `personLines` in de repository; voor al het andere blijft dit gelden.
 
 ## Een werklijst in het beheer vult de linie en het land van personen aan
 
@@ -9419,6 +9421,9 @@
     Bij de keuze Europa staat de zin er dus niet.
     `listClubRecords` geeft daarvoor per club het oudste getelde seizoen (`firstPlayedSeason`).
     Het eerste seizoen dat we hebben gebruiken was het alternatief; dan stond de zin ook bij Europa en de play-offs.
+- **Later:** zie _Een seizoen met 2 punten voor winst zegt onder het kerngetal wat het met 3 punten zou zijn_ (5 december 2026).
+  Onder het kerngetal Punten van Seizoen staat niet meer "2 voor winst en 1 voor gelijk", maar het totaal met 3 punten voor winst.
+  De rest blijft gelden: het kerngetal, de regels onder tabellen en Resultaten tellen zoals hier staat.
 
 ## Elke tekst van een afgelopen seizoen noemt dat seizoen
 
@@ -9866,6 +9871,9 @@
 - **Waarom:** de kaart wijst de weg naar de drie pagina's, en een thema zonder gegevens zou een link zonder inhoud zijn.
   Een feit dat afwijkt van de kaart op de themapagina, omdat het een andere wedstrijdenkeuze telt of andere wedstrijden mist, zou de bezoeker twee getallen geven, dus de kaart zegt zelf wat ze telt.
 - **Alternatieven:** de kaart na de Uitblinker, zodat de Uitblinker bovenaan blijft als er geen "In het kort" is; een feit per competitie; de feiten van een seizoen met een deel van de verslagen weglaten.
+- **Later:** zie _Een feit over minuten of assists staat er pas als de helft van de wedstrijden een verslag heeft_ (5 december 2026).
+  Speeltijd staat er niet meer zodra één verslag klaar is, maar pas als minstens de helft van de gespeelde wedstrijden een verslag heeft.
+  De rest blijft gelden.
 
 ## Speeltijd heeft de kaart Kaarten: de spelers met de meeste gele en rode kaarten
 
@@ -9915,6 +9923,9 @@
   Een grafiek over alle seizoenen heeft een vast peilmoment nodig, en de leeftijd van nu bestaat niet voor een afgelopen seizoen.
   Het verschil tussen de twee getallen komt door de datum en door de spelers die al vertrokken: in de kopie van acceptatie van 25 november 2026 was 2026/27 23,6 jaar op 1 september.
 - **Alternatieven:** de leeftijd op de eerste wedstrijd van het seizoen; de leeftijd van nu, alleen voor het lopende seizoen; per seizoen een zin onder de grafiek over de spelers zonder geboortedatum (dat waren er twaalf in de kopie, te veel zinnen voor één kaart).
+- **Later:** zie _Leeftijd van de selectie toont een leeftijd pas vanaf drie bekende geboortedata_ (5 december 2026).
+  Afronden op één decimaal is niet genoeg: een seizoen met minder dan drie bekende geboortedata heeft geen punt en geen leeftijd.
+  De rest blijft gelden.
 
 ## Geen kaart met verjaardagen
 
@@ -10206,6 +10217,8 @@
   - **De club** komt uit de wedstrijd: `listAllMatches` geeft elke wedstrijd nu de naam en de slug van haar club (`clubName` en `clubSlug`).
   - **De verzonnen gegevens:** de seed heeft er een verloren achtste finale van 1992/93 bij, na verlenging, tegen SV Archiefdorp, de club van de verloren kwartfinale van 1996/97.
     Zo heeft de kaart met de verzonnen gegevens een rij.
+- **Later:** zie _Elke club in Uitgeschakeld door is een link_ (5 december 2026).
+  De clubs van één keer zijn nu ook een link; de rest blijft gelden.
 
 ## Per seizoen zegt alleen de ronde
 
@@ -10279,6 +10292,76 @@
   De zin geeft de aantallen, de balk laat de verhouding in één blik zien.
   Groen, grijs en rood lezen als goed en slecht, en de hele wedstrijd is niet goed en gewisseld is niet slecht.
 - **Alternatieven:** twee kolommen erbij in Per seizoen (te breed op 320 pixels); alleen een zin onder de kerngetallen (zegt niets over invallen); percentages in plaats van aantallen (aantallen kan iedereen narekenen); een balk per seizoen (een nieuw grafiekpatroon, kan later); het groen en rood van de uitslagen hergebruiken; een legenda zonder zin.
+
+## Een seizoen met 2 punten voor winst zegt onder het kerngetal wat het met 3 punten zou zijn
+
+- **Datum:** 5 december 2026
+- **Besluit:** bij een seizoen tot en met 1994/95 blijft het kerngetal Punten op Seizoen het totaal van dat seizoen (#1861).
+  De regel eronder zegt het totaal met 3 punten voor een overwinning: "Met 3 voor winst: 52, in de Eredivisie".
+  Bij een puntenaftrek volgt ", na 2 punten aftrek", en ook het totaal met 3 punten is na die aftrek.
+  De regels onder tabellen en de kerngetallen van Resultaten blijven zoals ze zijn.
+- **Waarom:** een supporter wil een oud seizoen naast een nieuw kunnen leggen.
+  Het getal staat in de toelichting en niet als tweede kerngetal, dus er staan geen twee totalen naast elkaar.
+- **Alternatieven:** de regel "2 voor winst en 1 voor gelijk" houden; het totaal met 3 punten overal tonen, ook onder tabellen.
+
+## Een feit over minuten of assists staat er pas als de helft van de wedstrijden een verslag heeft
+
+- **Datum:** 5 december 2026
+- **Besluit:** Meer van en de korte kaarten Assists en Minuten op `/spelers` tonen een feit uit de verslagen alleen als minstens de helft van de gespeelde wedstrijden van het seizoen een verslag heeft dat klaar is (#1861).
+  Anders valt het weg, zoals bij een seizoen zonder verslag.
+  De themapagina Speeltijd toont haar kaarten wel, met de zin die zegt hoeveel we missen.
+- **Waarom:** een feit uit twee van de 39 wedstrijden zegt niets over het seizoen.
+  Een drempel als deel van het seizoen groeit mee en werkt ook voor oude seizoenen.
+- **Alternatieven:** een vast aantal, zoals tien verslagen; het feit houden, omdat de kaart al zegt van hoeveel wedstrijden de minuten komen.
+
+## Leeftijd van de selectie toont een leeftijd pas vanaf drie bekende geboortedata
+
+- **Datum:** 5 december 2026
+- **Besluit:** een seizoen met minder dan drie bekende geboortedata heeft in Leeftijd van de selectie een streepje in plaats van een leeftijd, en geen punt in de grafiek (#1861).
+- **Waarom:** bij één bekende datum verraadt een leeftijd op één decimaal ongeveer de geboortemaand, en samen met het geboortejaar op de pagina van de speler bijna de datum.
+- **Alternatieven:** een minimum van vijf; afronden op hele jaren.
+- **Keuzes bij het bouwen** (5 december 2026):
+  - **Onbekend en het streepje:** een seizoen zonder bekende geboortedatum houdt "Onbekend" in de tabel.
+    Het streepje staat bij één of twee bekende data: die leeftijd kennen we wel, maar we tonen haar niet.
+  - **Geen enkel seizoen met een leeftijd:** de kaart houdt haar kop en één zin.
+    Kennen we geen geboortedatum, dan blijft dat "We kennen de geboortedatum van de spelers van de selectie nog niet."
+    Kennen we er wel een paar, dan staat er "We kennen de geboortedatum van te weinig spelers per selectie om een leeftijd te tonen.", want de eerste zin zou dan niet kloppen.
+
+## Een smalle tabel zet de kolommen die het minst zeggen achter "Toon meer"
+
+- **Datum:** 5 december 2026
+- **Besluit:** de tabellen van Leeftijd van de selectie, Herkomst door de jaren en Doelmannen zetten op een smal scherm kolommen achter "Toon meer", tot alleen het seizoen of de doelman en het belangrijkste getal over zijn (#1861):
+  - Leeftijd van de selectie: eerst "Met geboortedatum", op de smalste breedte ook "Spelers";
+  - Herkomst door de jaren: eerst "Spelers", op de smalste breedte ook "Buitenlands";
+  - Doelmannen: op de smalste breedte "gespeeld".
+- **Waarom:** dat zijn de kolommen die het minst zeggen over waar de kaart om gaat, en zo schuift niets zijwaarts.
+  Bij Leeftijd en Herkomst was één kolom niet genoeg: op 320 pixels was de tabel nog 7 tot 43 pixels te breed.
+  Het is hetzelfde middel als bij Per seizoen op de pagina van een speler.
+- **Alternatieven:** kortere koppen, zoals "Bekend" (dat is op 320 pixels niet genoeg); één kolom per tabel, zoals het issue vroeg (de tabel schuift dan nog).
+
+## Elke club in Uitgeschakeld door is een link
+
+- **Datum:** 5 december 2026
+- **Besluit:** in Uitgeschakeld door op Beker linkt elke club naar haar pagina onder Tegenstanders, ook een club die ons één keer uitschakelde (#1861).
+- **Waarom:** de naam van een club is op de site overal een link naar haar pagina, en de zin wordt er niet langer van.
+- **Alternatieven:** de clubs van één keer als tekst houden.
+
+## De aantallen in de index van de beslissingen gaan weg
+
+- **Datum:** 5 december 2026
+- **Besluit:** `docs/beslissingen/index.md` noemt geen aantal beslissingen per bestand meer (#1861).
+- **Waarom:** elke pull request moest het aantal bijhouden, en het liep ver uit de pas.
+  Wie het wil weten, telt de koppen.
+- **Alternatieven:** de aantallen opnieuw tellen en blijven bijhouden.
+
+## De linie van een speler is een uitzondering op acceptatie als leidende omgeving
+
+- **Datum:** 5 december 2026
+- **Besluit:** de linie van een speler blijft met de hand in `personLines` in de repository, zoals #1941 besloot (#1861).
+  Dat is een uitzondering op _Acceptatie is voorlopig de leidende omgeving voor wat de redactie invult_.
+- **Waarom:** geen import overschrijft de lijst, en de geschiedenis staat in de repository.
+  Dubbel werk is geen reden, want productie start eenmalig met de database van acceptatie.
+- **Alternatieven:** de linie in het beheer op acceptatie invullen en de lijst uit de repository halen (een eigen issue).
 
 ## `/fans` staat in twee gelijke kolommen, met de kaarten in rijen van twee
 

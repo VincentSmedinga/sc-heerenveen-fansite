@@ -141,7 +141,7 @@ const renderWithSubpagesAndShortcuts = (_args: unknown, context: Globals) => (
 
 const equalColumns = {
   main: ['Onze plek in de competitie', 'Verloop van het seizoen', 'Reeksen'],
-  sidebar: ['Doelpuntenmakers', 'Doelpunten per kwartier', 'Uitersten'],
+  sidebar: ['Doelpuntenmakers', 'Doelpunten per kwartier', 'Records'],
 }
 
 const idOf = (title: string) => title.toLowerCase().replaceAll(' ', '-')

@@ -1,9 +1,10 @@
-import { type ComponentPropsWithoutRef, Fragment } from 'react'
+import type { ComponentPropsWithoutRef } from 'react'
 
 import { formatNumber } from '../../number'
 import { Bar, sharesOf } from '../bar/Bar'
 import { classNames } from '../classNames'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
+import { JoinedNames } from '../player-name/JoinedNames'
 import { PlayerName } from '../player-name/PlayerName'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { type TableColumn, tableColumns, tableLegend } from '../table-columns'
@@ -200,12 +201,12 @@ export const TopScorersTable = ({
               <tr key={row.players[0].id}>
                 <PlaceCell position={row.position} shared={shared[index]!} />
                 <th scope="row">
-                  {row.players.map((player, place) => (
-                    <Fragment key={player.id}>
-                      <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />
-                      {place === row.players.length - 1 ? null : ', '}
-                    </Fragment>
-                  ))}
+                  <JoinedNames
+                    names={row.players.map((player) => ({
+                      key: player.id,
+                      name: <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />,
+                    }))}
+                  />
                   {showYears && row.players[0].years ? (
                     <>
                       {' '}

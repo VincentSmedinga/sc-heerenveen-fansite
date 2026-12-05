@@ -56,8 +56,9 @@
   }
 
   /*
-   * An option with a hint: two columns, the radio button and its text. The label takes both
-   * columns (subgrid), and the hint the second, so it starts where the text of the label starts.
+   * An option with a hint: two columns, the radio button and its text. The label takes
+   * both columns (subgrid), and the hint the second, so it starts where the text of the label
+   * starts.
    */
   .hf-radio-group-option {
     display: grid;

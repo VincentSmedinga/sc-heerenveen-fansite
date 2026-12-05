@@ -303,6 +303,28 @@ describe('DataTable with text', () => {
     ],
   } as const
 
+  it('puts the hidden text of a row before its header in the link, and shows only the header', () => {
+    render(
+      <DataTable
+        appearance="text"
+        caption="Clubtopscorers"
+        columns={['Seizoen', 'Speler']}
+        rows={[
+          { cells: ['Proefman'], header: '2024/25', href: '/2024-25', linkPrefix: 'Doelpunten van' },
+          { cells: ['Testdorp'], header: '2023/24', href: '/2023-24' },
+        ]}
+      />,
+    )
+
+    const [first, second] = screen.getAllByRole('link')
+
+    // A screen reader reads the whole text of the link; the screen shows only the season.
+    expect(first?.textContent).toBe('Doelpunten van 2024/25')
+    expect(first?.querySelector('.hf-visually-hidden')?.textContent).toBe('Doelpunten van ')
+    expect(second?.textContent).toBe('2023/24')
+    expect(second?.querySelector('.hf-visually-hidden')).toBeNull()
+  })
+
   it('aligns a column with a bar to the end and puts its header over the number and the bar', () => {
     render(
       <DataTable

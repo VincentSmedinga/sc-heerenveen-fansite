@@ -287,10 +287,20 @@ describe('the page /spelers', () => {
       'assists',
       'minuten',
       'invallers-die-scoorden',
+      'kaarten',
       'doelmannen',
       'negentig-minuten',
       'starters',
       'finishers',
+      'matchwinnaars',
+      'hattricks',
+      'strafschoppen',
+      'doelpunten-per-linie',
+      'doelpunten-per-land',
+      'herkomst-door-de-jaren',
+      'leeftijd-van-de-selectie',
+      'clubtopscorer-per-seizoen',
+      'meeste-seizoenen-in-de-selectie',
     ]) {
       expect(html).not.toContain(`id="${id}"`)
     }

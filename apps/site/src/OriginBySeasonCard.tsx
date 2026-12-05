@@ -90,23 +90,32 @@ export function OriginBySeasonCard({ origin }: { origin: OriginBySeason }) {
         </Text>
       )}
       <Disclosure summary="Toon de cijfers per seizoen">
-        <DataTable
-          caption="Het aantal spelers in de selectie van sc Heerenveen per seizoen, hoeveel daarvan buitenlands waren en hun aandeel"
-          // The seasons sort from old to new, not on the letters of the row.
-          columns={[{ date: true, name: 'Seizoen' }, 'Spelers', 'Buitenlands', 'Aandeel']}
-          rows={seasons.toReversed().map(({ foreign, incomplete: unsure, known, season, share }) => ({
-            cells: [
-              known,
-              foreign,
-              share === undefined
-                ? { sortValue: null, text: 'Onbekend' }
-                : { sortValue: share, text: formatPercent(share) },
-            ],
-            ...(unsure ? { footnote: incompleteFootnote } : {}),
-            header: season,
-            sortHeader: season,
-          }))}
-        />
+        <DataTable.More about="kolommen van Herkomst door de jaren">
+          <DataTable
+            caption="Het aantal spelers in de selectie van sc Heerenveen per seizoen, hoeveel daarvan buitenlands waren en hun aandeel"
+            // The seasons sort from old to new, not on the letters of the row.
+            // On narrow screens the players go behind the button, and on the narrowest the
+            // foreign players too, so the table fits on 320 pixels with the share.
+            columns={[
+              { date: true, name: 'Seizoen' },
+              { more: 'narrow', name: 'Spelers' },
+              { more: 'narrowest', name: 'Buitenlands' },
+              'Aandeel',
+            ]}
+            rows={seasons.toReversed().map(({ foreign, incomplete: unsure, known, season, share }) => ({
+              cells: [
+                known,
+                foreign,
+                share === undefined
+                  ? { sortValue: null, text: 'Onbekend' }
+                  : { sortValue: share, text: formatPercent(share) },
+              ],
+              ...(unsure ? { footnote: incompleteFootnote } : {}),
+              header: season,
+              sortHeader: season,
+            }))}
+          />
+        </DataTable.More>
       </Disclosure>
       <DataLine missing={[missingData(players - missing, players, 'het land', counted.players)]} />
     </Card>

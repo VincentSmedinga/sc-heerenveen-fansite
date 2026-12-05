@@ -1,7 +1,9 @@
 /*
  * The line of the results: a thin bar next to the text: the whole width in a narrow column,
  * with the text under it, and a fixed width in a wide one. The line is the container; the bar
- * asks it. The bar is the `SplitBar` with the thin height.
+ * asks it. The bar is the `SplitBar` with the thin height. Its rules name the line too, so they
+ * beat the thick height of `.hf-split-bar`, which is in the same layer and comes later in
+ * index.css.
  */
 
 @layer hf.components {
@@ -15,7 +17,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .hf-outcome-line-bar {
+  .hf-outcome-line > .hf-outcome-line-bar {
     block-size: var(--hf-size-bar-thin);
     flex: none;
     inline-size: 100%;
@@ -23,7 +25,7 @@
 
   /* The bar of 10rem and a short text side by side need 40rem. */
   @container hf-outcome-line (inline-size >= 40rem) {
-    .hf-outcome-line-bar {
+    .hf-outcome-line > .hf-outcome-line-bar {
       inline-size: 10rem;
     }
   }

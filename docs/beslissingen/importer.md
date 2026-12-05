@@ -5192,3 +5192,6 @@
   Die zet in feite het archief van de Fansite boven Wikidata, tegen _De bronnen van de linie en het land hebben een vaste volgorde_, en maakt van een vleugelspits in een 4-2-3-1 een middenvelder.
   De redactie zet de linie met de hand in het beheer: twee keer werk, op acceptatie en op productie, en niets in de repository.
   Alleen de twee seizoenen 1990/91 en 1991/92 tellen: dan verandert ook een middenvelder die in 1991/92 vooral aanvaller was, maar in latere seizoenen middenvelder.
+- **Later:** zie _De linie van een speler is een uitzondering op acceptatie als leidende omgeving_ in `site.md` (5 december 2026).
+  Het besluit blijft, maar "twee keer werk" was de verkeerde reden om het beheer af te wijzen: productie start eenmalig met de database van acceptatie.
+  De goede reden is dat geen import de lijst overschrijft en dat de geschiedenis in de repository staat.

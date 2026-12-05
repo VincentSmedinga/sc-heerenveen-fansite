@@ -11,7 +11,7 @@ import type { ReportFigures } from './report-figures'
 
 import { type CompetitionChoice, leagueWords } from './competition'
 import { ourClub } from './match-page'
-import { type PointsCount, pointsNote, pointsOfSeason, pointsRule, threePoints } from './points'
+import { type PointsCount, pointsOfSeason, pointsRule, threePoints } from './points'
 
 /**
  * What the matches of the choice are called under the figures: "in de Eredivisie". The league
@@ -428,7 +428,8 @@ export function resultsKeyFigures(
  * given: 2 for a win until 1995, less any points taken off. Without a row of ours with a match,
  * they are counted from the results (`total`, of the league `league`), with the points for a
  * win that the season gave, and there is no place. Under the points of a season until 1994/95
- * stands how they count. Without both there are no figures.
+ * stands what they would have been with 3 for a win, less the same points taken off, so that a
+ * visitor can put an old season beside a new one. Without both there are no figures.
  */
 export function seasonKeyFigures(
   standings: readonly PublicStandingsRow[],
@@ -448,8 +449,8 @@ export function seasonKeyFigures(
   const count = pointsOfSeason(season)
   const points = ours?.points ?? total.won * count.perWin + total.drawn
   const deducted = ours?.pointsDeducted ?? 0
-  const rule = pointsNote(count)
-  const pointsScope = rule === undefined ? scope : `${rule}, ${scope}`
+  const pointsScope =
+    count.perWin === 3 ? scope : `Met 3 voor winst: ${formatNumber(won * 3 + drawn - deducted)}, ${scope}`
 
   return [
     ...(ours === undefined

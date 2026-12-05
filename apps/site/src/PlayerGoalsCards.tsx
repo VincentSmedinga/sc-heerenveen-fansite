@@ -1,8 +1,16 @@
 import type { PublicMatch } from '@fansite/db/queries'
 
-import { Card, DescriptionList, Heading, PlayerName, tableColumns, Text, TopScorersTable } from '@fansite/design-system'
+import {
+  Card,
+  DescriptionList,
+  Heading,
+  JoinedNames,
+  PlayerName,
+  tableColumns,
+  Text,
+  TopScorersTable,
+} from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
-import { Fragment } from 'react'
 
 import { type CountPlace, countRows, shortListPlaces } from './all-time-players'
 import { type CompetitionChoice, competitionWords } from './competition'
@@ -27,13 +35,17 @@ export function MultiGoalValue({ nobody, players }: { nobody: string; players: M
 
   return (
     <Text>
-      {players.map(({ givenName, href, id, surname, times }, index) => (
-        <Fragment key={id}>
-          {index > 0 && ', '}
-          <PlayerName givenName={givenName} href={href} surname={surname} />
-          {times > 1 && ` ${times}×`}
-        </Fragment>
-      ))}
+      <JoinedNames
+        names={players.map(({ givenName, href, id, surname, times }) => ({
+          key: id,
+          name: (
+            <>
+              <PlayerName givenName={givenName} href={href} surname={surname} />
+              {times > 1 && ` ${times}×`}
+            </>
+          ),
+        }))}
+      />
     </Text>
   )
 }

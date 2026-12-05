@@ -184,15 +184,15 @@ describe('the key figures of the theme page Seizoen', () => {
       '17e plek in de Eredivisie, in de eindstand',
       '34 wedstrijden in de Eredivisie, gespeeld in 1990/91',
       '9–6–19 gewonnen, gelijk, verloren, in de Eredivisie',
-      '24 punten, 2 voor winst en 1 voor gelijk, in de Eredivisie',
+      '24 punten, Met 3 voor winst: 33, in de Eredivisie',
     ])
   })
 
-  it('says how the points count until 1994/95, and nothing about it from 1995/96 on', () => {
+  it('says the points with 3 for a win until 1994/95, and nothing about it from 1995/96 on', () => {
     const points = (season: string) =>
       text(seasonKeyFigures([ours()], tally(), 'Eredivisie', { current: false, season }))[3]
 
-    expect(points('1994/95')).toBe('24 punten, 2 voor winst en 1 voor gelijk, in de Eredivisie')
+    expect(points('1994/95')).toBe('24 punten, Met 3 voor winst: 33, in de Eredivisie')
     expect(points('1995/96')).toBe('24 punten, in de Eredivisie')
   })
 
@@ -214,10 +214,11 @@ describe('the key figures of the theme page Seizoen', () => {
     ])
   })
 
-  it('says how many points were taken off', () => {
+  it('says how many points were taken off, also from the points with 3 for a win', () => {
     const figures = seasonKeyFigures([ours({ points: 1, pointsDeducted: 2 })], tally(), 'Eredivisie', past)
 
-    expect(text(figures)[3]).toBe('1 punt, 2 voor winst en 1 voor gelijk, in de Eredivisie, na 2 punten aftrek')
+    // 9 wins and 6 draws: 33 points with 3 for a win, less the 2 taken off.
+    expect(text(figures)[3]).toBe('1 punt, Met 3 voor winst: 31, in de Eredivisie, na 2 punten aftrek')
   })
 
   it('counts the results of the league with the points of the season and no place, without a row of ours with a match', () => {
@@ -226,7 +227,7 @@ describe('the key figures of the theme page Seizoen', () => {
       expect(text(seasonKeyFigures(standings, tally(), 'Eerste divisie', past))).toEqual([
         '39 wedstrijden in de Eerste divisie, gespeeld in 1990/91',
         '15–10–14 gewonnen, gelijk, verloren, in de Eerste divisie',
-        '40 punten, 2 voor winst en 1 voor gelijk, in de Eerste divisie',
+        '40 punten, Met 3 voor winst: 55, in de Eerste divisie',
       ])
       expect(
         text(seasonKeyFigures(standings, tally(), 'Eerste divisie', { current: false, season: '1995/96' }))[2],

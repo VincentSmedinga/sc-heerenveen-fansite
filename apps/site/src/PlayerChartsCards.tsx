@@ -17,17 +17,25 @@ const ids = playerChartIds
 
 /**
  * "In 74 van zijn 100 wedstrijden speelde hij de hele wedstrijd. 18 keer werd hij gewisseld en
- * 8 keer viel hij in.", with "2 keer werd hij weggestuurd" at the end when he was sent off.
+ * 8 keer viel hij in.", with "2 keer werd hij weggestuurd" at the end when he was sent off. A
+ * part of 0 is left out, as the bar and the legend leave it out: one part left has no "en", and
+ * with none left the sentence is the first one alone.
  */
 export function howSentence({ cameOn, counted, sentOff, substituted, whole }: HowHePlayed) {
   const times = [
-    `${formatNumber(substituted)} keer werd hij gewisseld`,
-    `${formatNumber(cameOn)} keer viel hij in`,
+    ...(substituted > 0 ? [`${formatNumber(substituted)} keer werd hij gewisseld`] : []),
+    ...(cameOn > 0 ? [`${formatNumber(cameOn)} keer viel hij in`] : []),
     ...(sentOff > 0 ? [`${formatNumber(sentOff)} keer werd hij weggestuurd`] : []),
   ]
-  const rest = `${times.slice(0, -1).join(', ')} en ${times.at(-1)}`
+  const first = `In ${formatNumber(whole)} van zijn ${formatNumber(counted)} wedstrijden speelde hij de hele wedstrijd.`
 
-  return `In ${formatNumber(whole)} van zijn ${formatNumber(counted)} wedstrijden speelde hij de hele wedstrijd. ${rest}.`
+  if (times.length === 0) {
+    return first
+  }
+
+  const rest = times.length === 1 ? times[0] : `${times.slice(0, -1).join(', ')} en ${times.at(-1)}`
+
+  return `${first} ${rest}.`
 }
 
 /**

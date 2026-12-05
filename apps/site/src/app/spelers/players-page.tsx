@@ -13,6 +13,7 @@ import { pageMetadata, seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
 import { PlayersMoreCard } from '#src/PlayersMoreCard'
 import { CleanSheetsShortCard, ReportShortCard, TopScorersShortCard } from '#src/PlayersTopCards'
+import { reportsCoverSeason } from '#src/report-figures'
 import {
   goalsPath,
   loadSeasonPage,
@@ -62,23 +63,23 @@ export async function playersMetadata(season: string): Promise<Metadata> {
 
 /**
  * The page Spelers of a season: `/spelers` for the current season and
- * `/spelers/2025-26` for another, which is what the two routes render. It has the title row
- * and the season picker, and the card Selectie with every player of the season in parts by
- * position and, under the heading, how complete that list is. That card is white: the squad is
- * what the page is for. Under it stands the white card "Mutaties" (`SquadChangesCard`, when
- * this season and the one before say enough). The figures of the players are on the theme pages
- * Doelpunten and Speeltijd, so the toolbar has no choice of competition. The sidebar
- * has the soft card "In het kort" (`SquadSummaryCard`, when the squad is known), straight
- * after it the soft card "Meer van 2026/27" (`PlayersMoreCard`, one fact and a link for each
- * theme page with data of the season), the card "Uitblinker" (`SeasonUitblinkerCard`, when the
- * season has one or the window is open), the four small soft cards Topscorers, Assists,
- * Minuten and De nul gehouden (`PlayersTopCards`), each with the first three places of its
- * figure and a link to its large card for the same season, and ends with the credit, which
- * also names the pages of the squad of the season before while the changes are shown. A card
- * without figures is left out, and so are Assists and Minuten when the season has no match
- * report that is `klaar`. The sidebar follows the main column on a phone, so the squad comes
- * first there. The page has no bar "Op deze pagina:". A season that has no matches in the
- * database is the page "niet gevonden".
+ * `/spelers/2025-26` for another, which is what the two routes render. It has the title row and
+ * the season picker, and the card Selectie with every player of the season in parts by position
+ * and, under the heading, how complete that list is. That card is white: the squad is what the
+ * page is for. Under it stands the white card "Mutaties" (`SquadChangesCard`, when this season
+ * and the one before say enough). The figures of the players are on the theme pages Doelpunten
+ * and Speeltijd, so the toolbar has no choice of competition. The sidebar has the soft card "In
+ * het kort" (`SquadSummaryCard`, when the squad is known), straight after it the soft card
+ * "Meer van 2026/27" (`PlayersMoreCard`, one fact and a link for each theme page with data of
+ * the season), the card "Uitblinker" (`SeasonUitblinkerCard`, when the season has one or the
+ * window is open), the four small soft cards Topscorers, Assists, Minuten and De nul gehouden
+ * (`PlayersTopCards`), each with the first three places of its figure and a link to its large
+ * card for the same season, and ends with the credit, which also names the pages of the squad
+ * of the season before while the changes are shown. A card without figures is left out, and so
+ * are Assists and Minuten when less than half of the played matches of the season have a match
+ * report that is `klaar` (`reportsCoverSeason`). The sidebar follows the main column on a
+ * phone, so the squad comes first there. The page has no bar "Op deze pagina:". A season that
+ * has no matches in the database is the page "niet gevonden".
  */
 export async function PlayersPage({ season }: { season: string }) {
   const loaded = await loadSeasonPage(season, playersPath)
@@ -106,7 +107,7 @@ export async function PlayersPage({ season }: { season: string }) {
   const over = season === current ? undefined : season
   const playerGoals = seasonAddress(playerGoalsPath, season, current)
   const playingTime = seasonAddress(playerPlayingTimePath, season, current)
-  const showsReports = figures?.seasonHasReports === true
+  const showsReports = figures !== undefined && reportsCoverSeason(figures)
   const squadSource = {
     pages: [...squad.pages, ...(changes?.source.pages.map((page) => ({ ...page, season: changes.previous })) ?? [])],
     wikidata: squad.players.some((player) => player.source === 'wikidata') || changes?.source.wikidata === true,

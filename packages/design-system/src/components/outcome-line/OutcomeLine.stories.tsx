@@ -1,3 +1,5 @@
+import { expect } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
@@ -32,7 +34,17 @@ const meta = preview.meta({
   title: 'Componenten/Weergave/OutcomeLine',
 })
 
-export const Default = meta.story({ name: 'De uitslagen in één regel' })
+export const Default = meta.story({
+  name: 'De uitslagen in één regel',
+  play: async ({ canvasElement }) => {
+    // The bar is the thin one, not the thick bar of SplitBar.
+    const bar = canvasElement.querySelector<HTMLElement>('.hf-outcome-line-bar')!
+    const thin = getComputedStyle(document.documentElement).getPropertyValue('--hf-size-bar-thin').trim()
+    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+
+    await expect(bar.getBoundingClientRect().height).toBeCloseTo(Number.parseFloat(thin) * rem, 0)
+  },
+})
 
 export const Narrow = meta.story({
   name: 'In een smalle kolom staat de balk boven de tekst',

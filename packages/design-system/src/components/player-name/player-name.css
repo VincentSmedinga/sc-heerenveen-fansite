@@ -109,4 +109,16 @@
     inset-inline-start: 0;
     position: absolute;
   }
+
+  /*
+   * A name with the comma behind it (`JoinedNames`): no line break between the name and the
+   * comma, and the name itself still breaks as it does on its own.
+   */
+  .hf-joined-name {
+    white-space: nowrap;
+  }
+
+  .hf-joined-name > * {
+    white-space: normal;
+  }
 }

@@ -91,7 +91,8 @@ export function originBySeasonOf(
 /**
  * The sentence above the chart, with the numbers of the story: "Het aandeel buitenlandse
  * spelers in de selectie, per seizoen. In 1990/91 was 1 van de 24 spelers buitenlands, in
- * 2008/09 30 van de 48."
+ * 2008/09 30 van de 48." A first season with one player with a country says so in words, as
+ * "1 van de 1" reads oddly: "In 1990/91 was de enige speler met een bekend land buitenlands".
  */
 export function originSentenceOf(story: readonly OriginSeason[]): string {
   const [first, peak] = story
@@ -102,8 +103,10 @@ export function originSentenceOf(story: readonly OriginSeason[]): string {
   }
 
   const firstCount = first.foreign === 0 ? 'geen' : formatNumber(first.foreign)
-  const firstPlayers = `${formatNumber(first.known)} ${first.known === 1 ? 'speler' : 'spelers'}`
-  const firstPart = `In ${first.season} was ${firstCount} van de ${firstPlayers} buitenlands`
+  const firstPart =
+    first.known === 1
+      ? `In ${first.season} was de enige speler met een bekend land ${first.foreign === 0 ? 'niet ' : ''}buitenlands`
+      : `In ${first.season} was ${firstCount} van de ${formatNumber(first.known)} spelers buitenlands`
 
   return peak === undefined
     ? `${lead} ${firstPart}.`

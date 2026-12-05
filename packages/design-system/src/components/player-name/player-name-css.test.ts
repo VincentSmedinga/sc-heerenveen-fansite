@@ -45,3 +45,10 @@ describe('the line behind the name in player-name.css', () => {
     expect(body).toContain('padding-block: var(--hf-space-xs);')
   })
 })
+
+describe('the names with a comma in player-name.css', () => {
+  it('keeps the comma on the line of the name before it, and lets the name itself break', () => {
+    expect(rule(String.raw`\.hf-joined-name`)).toContain('white-space: nowrap;')
+    expect(rule(String.raw`\.hf-joined-name > \*`)).toContain('white-space: normal;')
+  })
+})

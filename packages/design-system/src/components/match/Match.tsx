@@ -160,7 +160,7 @@ type MatchBaseProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /**
    * Puts the line with the competition, the round and the day under the clubs, after `extra`
    * and before the line with the stadium and the referee. For a match that something above it
-   * already introduces, such as a name on the card Uitersten: the clubs then follow that name.
+   * already introduces, such as a name on the card Records: the clubs then follow that name.
    */
   detailsBelow?: boolean | undefined
   /**

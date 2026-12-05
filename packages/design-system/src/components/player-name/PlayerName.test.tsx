@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { JoinedNames } from './JoinedNames'
 import { PlayerName } from './PlayerName'
 
 describe('PlayerName', () => {
@@ -327,5 +328,27 @@ describe('PlayerName with a country', () => {
 
       expect(screen.queryByRole('link')).toBeNull()
     })
+  })
+})
+
+describe('JoinedNames', () => {
+  const names = ['Proefmans', 'Testdorp', 'Nepstra'].map((surname) => ({
+    key: surname,
+    name: <PlayerName href={`#${surname}`} surname={surname} />,
+  }))
+
+  it('puts a comma between the names, and none after the last', () => {
+    const { container } = render(<JoinedNames names={names} />)
+
+    expect(container.textContent).toBe('Proefmans, Testdorp, Nepstra')
+  })
+
+  it('keeps each comma with the name before it, and the space outside, so the line breaks after the comma', () => {
+    const { container } = render(<JoinedNames names={names} />)
+    const joined = [...container.querySelectorAll('.hf-joined-name')]
+
+    expect(joined.map((name) => name.textContent)).toEqual(['Proefmans,', 'Testdorp,'])
+    expect(joined[0]?.nextSibling?.textContent).toBe(' ')
+    expect(container.lastElementChild?.className).toBe('hf-player-name')
   })
 })

@@ -3,7 +3,7 @@ import type { TopScorersTableRow } from '@fansite/design-system'
 
 import { missingData } from './DataLine'
 import { scorersByPlace, scorersCoverage, topScorersOf } from './matches'
-import { rankedPlaces, type ReportFigures } from './report-figures'
+import { rankedPlaces, type ReportFigures, reportsCoverSeason } from './report-figures'
 import { cardPlayers, type SeasonSquad } from './season-squad'
 
 /**
@@ -58,12 +58,12 @@ export function foreignPlayersOf(players: readonly { country: null | string }[])
 }
 
 /**
- * The player with the most minutes, or undefined for a season without a match report or a
- * player with a minute. Several players with the same minutes share the place, as on the card
- * Minuten.
+ * The player with the most minutes, or undefined for a season in which less than half of the
+ * played matches have a match report (see `reportsCoverSeason`) or without a player with a
+ * minute. Several players with the same minutes share the place, as on the card Minuten.
  */
 export function minutesFactOf(figures: ReportFigures | undefined): MinutesFact | undefined {
-  if (figures === undefined || !figures.seasonHasReports) {
+  if (figures === undefined || !reportsCoverSeason(figures)) {
     return undefined
   }
 

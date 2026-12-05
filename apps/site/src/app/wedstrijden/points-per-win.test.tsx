@@ -179,7 +179,7 @@ describe('the pages of a season until 1994/95', () => {
   it('has the same total in Verloop van het seizoen as the points of the table in the key figures', async () => {
     const html = await seasonPage.season('1994/95')
 
-    expect(keyFiguresOf(html).at(-1)).toBe('3 punten, 2 voor winst en 1 voor gelijk, in de Eredivisie')
+    expect(keyFiguresOf(html).at(-1)).toBe('3 punten, Met 3 voor winst: 4, in de Eredivisie')
     expect(
       rowsOf(cardOf(html, 'verloop-van-het-seizoen'))
         .find(([name]) => name === 'Totaal')
@@ -191,7 +191,7 @@ describe('the pages of a season until 1994/95', () => {
     serve({ ...seasonData('1994/95', 3), standings: [] })
 
     expect(keyFiguresOf(await seasonPage.season('1994/95')).at(-1)).toBe(
-      '3 punten, 2 voor winst en 1 voor gelijk, in de Eredivisie',
+      '3 punten, Met 3 voor winst: 4, in de Eredivisie',
     )
   })
 
