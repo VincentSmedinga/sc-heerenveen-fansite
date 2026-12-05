@@ -298,10 +298,20 @@ describe('FansPage, with games on', () => {
     ])
   })
 
-  it('starts with the card to log in, and leaves the right half of an odd last row empty', async () => {
+  it('gives the card to log in a row of its own, so the games stand where they stand for a supporter', async () => {
     expect(rows(await render())).toEqual([
-      ['Inloggen', 'Prognose'],
-      ['Uitblinker', 'Fjouwer'],
+      ['Inloggen', null],
+      ['Prognose', 'Uitblinker'],
+      ['Fjouwer', 'Fantest'],
+    ])
+  })
+
+  it('leaves the right half of an odd last row of games empty, under the card to log in', async () => {
+    vi.stubEnv('FANS_VIER', 'off')
+
+    expect(rows(await render())).toEqual([
+      ['Inloggen', null],
+      ['Prognose', 'Uitblinker'],
       ['Fantest', null],
     ])
   })

@@ -44,17 +44,21 @@ const games = [
  * The areas of the page (issue 1948): the heading on top, then a cell for each card, and the
  * links under them. From 52rem the cards stand in rows of two equal columns, in their order,
  * so the order of reading is the order on the screen; an odd last card stands on the left, with
- * the other half of its row empty. On a phone and at 200% text one column, in the same order.
- * The space between the cards is the gap of the grid, across and down.
+ * the other half of its row empty. While a game is on, the card to log in has a row of its own,
+ * on the left, so the games stand in the same place before and after logging in. On a phone and
+ * at 200% text one column, in the same order. The space between the cards is the gap of the
+ * grid, across and down.
  */
-function areasOf(count: number) {
+function areasOf(count: number, firstAlone: boolean) {
   const names = Array.from({ length: count }, (_, index) => `card-${index}`)
+  const paired = firstAlone ? names.slice(1) : names
   const rows = Array.from(
-    { length: Math.ceil(count / 2) },
-    (_, row) => `${names[row * 2]} ${names[row * 2 + 1] ?? '.'}`,
+    { length: Math.ceil(paired.length / 2) },
+    (_, row) => `${paired[row * 2]} ${paired[row * 2 + 1] ?? '.'}`,
   )
+  const alone = firstAlone ? [`${names[0]} .`] : []
 
-  return { narrow: ['head', ...names, 'links'], wide: ['head head', ...rows, 'links links'] }
+  return { narrow: ['head', ...names, 'links'], wide: ['head head', ...alone, ...rows, 'links links'] }
 }
 
 /** "Voorspel de uitslag, geef de spelers een cijfer en doe de Fantest." */
@@ -103,7 +107,7 @@ export default async function FansPage({
   const cards = (await Promise.all(on.map(({ read }) => read(supporter)))).filter((card) => card !== undefined)
 
   // The way in comes first, then the games in their order, then "Wat komt er" while no game
-  // is on: one list, each card in a cell of its own.
+  // is on: one list, each card in a cell of its own. The card to log in has a row of its own.
   const wayIn =
     supporter !== undefined ? null : on.length > 0 ? (
       <PageLogIn card={2} key="inloggen" message="Log in om mee te doen." returnTo={logInPaths.home} />
@@ -149,7 +153,7 @@ export default async function FansPage({
   )
 
   return (
-    <Page.Main areas={areasOf(all.length)} columns="equal">
+    <Page.Main areas={areasOf(all.length, wayIn !== null && on.length > 0)} columns="equal">
       <Page.Cell area="head">
         <Heading level={1}>Fans</Heading>
         <Text appearance="intro">
