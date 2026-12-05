@@ -6024,6 +6024,8 @@
 - **Besluit:** dezelfde regel als in #1791: eerst afbreken, dan onder elkaar, en niets verbergen (#1793).
   - **Legenda:** een item is een inline blok tot de breedte van de regel, zonder `white-space: nowrap`.
     Past het op de regel, dan blijft het heel; anders breekt het tussen zijn woorden.
+    Het item is zo breed als zijn woorden (`max-content`), tot de breedte van de legenda, en de legenda is hoogstens zo breed als haar alinea.
+    Een breedte die het item zelf zoekt, telt de ruimte achter het item niet mee, en breekt een item dat nog op de regel past.
     Het pictogram en het eerste woord staan in een groep die niet afbreekt (`hf-table-legend-head`).
     Een voetnoot onder de legenda breekt af als een gewone zin.
   - **Op deze dag:** de namen van de clubs breken eerst tussen hun woorden.

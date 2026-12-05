@@ -100,8 +100,10 @@ describe('tableLegend', () => {
     const item = css.slice(css.indexOf('.hf-table-legend-item {'))
 
     expect(item.slice(0, item.indexOf('}'))).toContain('display: inline-block;')
+    expect(item.slice(0, item.indexOf('}'))).toContain('inline-size: max-content;')
     expect(item.slice(0, item.indexOf('}'))).toContain('max-inline-size: 100%;')
     expect(item.slice(0, item.indexOf('}'))).not.toContain('nowrap')
+    expect(css).toMatch(/\.hf-table-legend \{[^}]*max-inline-size: 100%;/)
     expect(css).toMatch(/\.hf-table-legend-head \{\s*white-space: nowrap;/)
   })
 
