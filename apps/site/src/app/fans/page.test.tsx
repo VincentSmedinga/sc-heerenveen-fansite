@@ -28,6 +28,31 @@ vi.mock('next/navigation', () => ({
 
 afterEach(() => vi.unstubAllEnvs())
 
+/** The custom property of the main with the areas of a width, as rows of names. */
+const areasOf = (html: string, width: 'narrow' | 'wide') =>
+  [...(new RegExp(`--hf-page-areas-${width}:(.*?);--`).exec(html)?.[1] ?? '').matchAll(/&quot;(.*?)&quot;/g)].map(
+    ([, row]) => (row ?? '').split(' '),
+  )
+
+/** The h2 in the cell of an area, from the cells of the page in the order of the source. */
+function headingIn(html: string, area: string) {
+  const start = html.indexOf(`grid-area:${area}"`)
+
+  if (start === -1) {
+    return undefined
+  }
+
+  const end = html.indexOf('grid-area:', start + 1)
+
+  return /<h2[^>]*>(.*?)<\/h2>/.exec(html.slice(start, end === -1 ? undefined : end))?.[1]
+}
+
+/** The cards on a wide screen, row by row: the h2 of each, `null` for an empty half. */
+const rows = (html: string) =>
+  areasOf(html, 'wide')
+    .filter(([name]) => name !== 'head' && name !== 'links')
+    .map((row) => row.map((name) => (name === '.' ? null : headingIn(html, name))))
+
 describe('FansPage', () => {
   it('answers "not found" while accounts are off', async () => {
     vi.stubEnv('FANS_ACCOUNTS', 'off')
@@ -219,7 +244,7 @@ describe('FansPage, with games on', () => {
       'Voorspel de uitslag, geef de spelers een cijfer, kies de vier die jij opstelt en doe de Fantest.',
     )
     expect(headings(html)).toEqual(['Inloggen', 'Prognose', 'Uitblinker', 'Fjouwer', 'Fantest'])
-    expect(html).toContain('hf-card-columns')
+    expect(html).not.toContain('hf-card-columns')
     expect(html).toContain('<strong>Log in om mee te doen.</strong> We mailen je een link en een code.')
     expect(html).toMatch(/name="terug"[^>]*value="\/fans"/)
     expect(html).not.toContain('action="/fans/inloggen"')
@@ -262,5 +287,76 @@ describe('FansPage, with games on', () => {
     for (const read of [readPrognoseCard, readUitblinkerCard, readFjouwerCard, readFantestCard]) {
       expect(read).toHaveBeenCalledWith(supporter)
     }
+  })
+
+  it('puts the cards of a supporter in rows of two, in their order', async () => {
+    currentSupporter.mockResolvedValue({ createdAt: new Date('2026-01-01'), screenName: 'Tjalle99' })
+
+    expect(rows(await render())).toEqual([
+      ['Prognose', 'Uitblinker'],
+      ['Fjouwer', 'Fantest'],
+    ])
+  })
+
+  it('gives the card to log in a row of its own, so the games stand where they stand for a supporter', async () => {
+    expect(rows(await render())).toEqual([
+      ['Inloggen', null],
+      ['Prognose', 'Uitblinker'],
+      ['Fjouwer', 'Fantest'],
+    ])
+  })
+
+  it('leaves the right half of an odd last row of games empty, under the card to log in', async () => {
+    vi.stubEnv('FANS_VIER', 'off')
+
+    expect(rows(await render())).toEqual([
+      ['Inloggen', null],
+      ['Prognose', 'Uitblinker'],
+      ['Fantest', null],
+    ])
+  })
+
+  it('has the heading on top, a cell for each card and the links under them, in that order', async () => {
+    const html = await render()
+    const order = ['head', 'card-0', 'card-1', 'card-2', 'card-3', 'card-4', 'links'].map((area) =>
+      html.indexOf(`grid-area:${area}"`),
+    )
+
+    expect(order.every((index) => index >= 0)).toBe(true)
+    expect(order).toEqual(order.toSorted((a, b) => a - b))
+    // On a phone the same order, in one column.
+    expect(areasOf(html, 'narrow')).toEqual([
+      ['head'],
+      ['card-0'],
+      ['card-1'],
+      ['card-2'],
+      ['card-3'],
+      ['card-4'],
+      ['links'],
+    ])
+    expect(html.indexOf('Spelregels van alle spellen')).toBeGreaterThan(order[6] ?? 0)
+    // Each card stands in a cell of the grid itself: no column around it and no new landmarks.
+    expect(html).not.toContain('hf-page-section')
+    expect(html).not.toContain('hf-card-columns')
+  })
+})
+
+describe('FansPage, its rows while no game is on', () => {
+  afterEach(() => currentSupporter.mockResolvedValue(undefined))
+
+  it('puts the card to make an account beside "Wat komt er"', async () => {
+    vi.stubEnv('FANS_ACCOUNTS', 'on')
+
+    expect(rows(await render())).toEqual([['Maak alvast een account', 'Wat komt er']])
+  })
+
+  it('puts a single card on the left, with the right half empty', async () => {
+    vi.stubEnv('FANS_ACCOUNTS', 'on')
+    currentSupporter.mockResolvedValue({ createdAt: new Date('2026-01-01'), screenName: 'Tjalle99' })
+
+    const html = await render()
+
+    expect(rows(html)).toEqual([['Wat komt er', null]])
+    expect(areasOf(html, 'narrow')).toEqual([['head'], ['card-0'], ['links']])
   })
 })
