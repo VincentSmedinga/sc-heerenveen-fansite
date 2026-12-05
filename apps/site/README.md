@@ -1908,7 +1908,8 @@ Wat de spellen verder delen, staat in `src/fans/GameCards.tsx`: de wedstrijdrege
 
 ### De Uitblinker
 
-`/fans/uitblinker` (`app/fans/uitblinker`) laat een fan de spelers en de trainer van de laatste wedstrijd een cijfer van 1 tot 10 geven.
+`/fans/uitblinker` (`app/fans/uitblinker`) laat een fan de spelers en de trainer van de laatste wedstrijd een cijfer van 3 tot 9½ geven.
+Een cijfer is een heel cijfer van 3 tot 9, met of zonder +½: het formulier stuurt twee velden, `cijfer-<id>` en `half-<id>`, en voor de trainer `cijfer-trainer` en `half-trainer` (#1956).
 De regels van het venster staan op één plek, `packages/db/src/rating-window.ts`: welke wedstrijd, wie in de lijst staat (minstens 30 minuten volgens het verslag, `ratingMinimumMinutes`), wanneer het venster sluit en het opslaan, dat het sluitmoment in de `INSERT` nog eens met de klok van de database controleert.
 De pagina en de actie roepen alleen `src/fans/rating.ts` aan, en het formulier (`RatingForm.tsx`) is een gewone `POST` die zonder JavaScript werkt.
 Bovenaan de zijkolom staat altijd de kaart "Eerdere winnaars" (`EarlierWinnersCard`), met de uitblinker van elke wedstrijd van het seizoen en de link "Uitblinker van het jaar" (#1661).

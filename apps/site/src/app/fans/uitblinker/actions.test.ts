@@ -15,6 +15,7 @@ import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { errorMessage, halfAloneMessage } from '#src/fans/rating'
 import { ratingData } from '#src/fans/rating-data'
 
 import { saveRatingsAction } from './actions'
@@ -68,13 +69,34 @@ const form = (grades: Record<number, string>, number: null | number = matchId) =
   }
 
   for (const [appearance, grade] of Object.entries(grades)) {
-    data.set(`cijfer-${appearance}`, grade)
+    setGrade(data, appearance, grade)
   }
 
   return data
 }
 
+/**
+ * Puts a grade in the form as the rating scale sends it (issue 1956): "7" is the whole grade,
+ * "7½" also sends "+½", and "½" sends only "+½".
+ */
+function setGrade(data: FormData, key: string, grade: string) {
+  const whole = grade.replace('½', '')
+
+  if (whole !== '') {
+    data.set(`cijfer-${key}`, whole)
+  }
+
+  if (grade.endsWith('½')) {
+    data.set(`half-${key}`, '1')
+  }
+}
+
 const all = (grade: string) => Object.fromEntries(appearances.map((appearance) => [appearance, grade]))
+
+/** What the form shows again of a whole grade without "+½". */
+const chosen = (grade: string) => ({ grade, half: false })
+
+const allChosen = (grade: string) => Object.fromEntries(appearances.map((appearance) => [appearance, chosen(grade)]))
 
 beforeAll(async () => {
   database = await createTestDatabase()
@@ -214,7 +236,10 @@ describe('the action of the grades', () => {
   it('shows the grades with the page of what we keep of a supporter', async () => {
     expect(await ratingData(database.db, supporterId)).toBeUndefined()
 
-    await saveRatingsAction(empty, form({ ...all('8'), [appearances[0] ?? 0]: '3' })).catch(() => undefined)
+    await saveRatingsAction(
+      empty,
+      form({ ...all('8'), [appearances[0] ?? 0]: '3', [appearances[1] ?? 0]: '7½' }),
+    ).catch(() => undefined)
 
     const data = await ratingData(database.db, supporterId)
 
@@ -222,7 +247,7 @@ describe('the action of the grades', () => {
     expect(data?.columns).toEqual(['Wedstrijd', 'Speler', 'Cijfer'])
     expect(data?.rows.map((row) => row.cells)).toEqual([
       ['Anne Spits', '3'],
-      ['Bas Keeper', '8'],
+      ['Bas Keeper', '7½'],
       ['Cor Back', '8'],
     ])
     expect(data?.rows[0]?.header).toMatch(/^sc Heerenveen – FC Twente, \d+ \w+ 20\d\d$/)
@@ -230,12 +255,41 @@ describe('the action of the grades', () => {
 
   it('replaces the grades when they are changed', async () => {
     await saveRatingsAction(empty, form(all('8'))).catch(() => undefined)
-    await saveRatingsAction(empty, form({ ...all('8'), [appearances[0] ?? 0]: '2' })).catch(() => undefined)
+    await saveRatingsAction(empty, form({ ...all('8'), [appearances[0] ?? 0]: '4' })).catch(() => undefined)
 
     const rows = await database.db.select().from(playerRatings)
 
     expect(rows).toHaveLength(3)
-    expect(rows.find((row) => row.appearanceId === appearances[0])?.grade).toBe(2)
+    expect(rows.find((row) => row.appearanceId === appearances[0])?.grade).toBe(4)
+  })
+
+  it('stores the whole grade plus a half when "+½" is on, from 3 to 9.5 (issue 1956)', async () => {
+    await expect(
+      saveRatingsAction(
+        empty,
+        form({ [appearances[0] ?? 0]: '3', [appearances[1] ?? 0]: '7½', [appearances[2] ?? 0]: '9½' }),
+      ),
+    ).rejects.toMatchObject({ url: '/fans/uitblinker?opgeslagen=1' })
+
+    const rows = await database.db.select().from(playerRatings)
+
+    expect(Object.fromEntries(rows.map((row) => [row.appearanceId, row.grade]))).toEqual({
+      [appearances[0] ?? 0]: 3,
+      [appearances[1] ?? 0]: 7.5,
+      [appearances[2] ?? 0]: 9.5,
+    })
+  })
+
+  it('stores nothing for "+½" without a whole grade, says so, and keeps the "+½" on', async () => {
+    const [first] = appearances
+
+    const result = await saveRatingsAction(empty, form({ ...all('6'), [first ?? 0]: '½' }))
+
+    expect(result).toEqual({
+      errors: { [first ?? 0]: halfAloneMessage('Anne Spits') },
+      values: { ...allChosen('6'), [first ?? 0]: { half: true } },
+    })
+    expect(await database.db.select().from(playerRatings)).toEqual([])
   })
 
   it('stores nothing for a gap, names the player, and keeps the grades that were chosen', async () => {
@@ -244,22 +298,22 @@ describe('the action of the grades', () => {
     const result = await saveRatingsAction(empty, form({ [first ?? 0]: '6', [third ?? 0]: '9' }))
 
     expect(result).toEqual({
-      errors: { [second ?? 0]: 'Geef Bas Keeper een cijfer.' },
-      values: { [first ?? 0]: '6', [third ?? 0]: '9' },
+      errors: { [second ?? 0]: errorMessage('Bas Keeper') },
+      values: { [first ?? 0]: chosen('6'), [third ?? 0]: chosen('9') },
     })
     expect(await database.db.select().from(playerRatings)).toEqual([])
   })
 
-  it('stores nothing for a grade of 0 or 11', async () => {
-    expect(await saveRatingsAction(empty, form({ ...all('5'), [appearances[0] ?? 0]: '11' }))).toHaveProperty('errors')
-    expect(await saveRatingsAction(empty, form({ ...all('5'), [appearances[1] ?? 0]: '0' }))).toHaveProperty('errors')
+  it('stores nothing for a grade of 2 or 10, the ends of the archive', async () => {
+    expect(await saveRatingsAction(empty, form({ ...all('5'), [appearances[0] ?? 0]: '10' }))).toHaveProperty('errors')
+    expect(await saveRatingsAction(empty, form({ ...all('5'), [appearances[1] ?? 0]: '2' }))).toHaveProperty('errors')
     expect(await database.db.select().from(playerRatings)).toEqual([])
   })
 
   it('refuses a form without the number of a match, and another match', async () => {
     expect(await saveRatingsAction(empty, form(all('7'), null))).toMatchObject({
       failure: 'closed',
-      values: all('7'),
+      values: allChosen('7'),
     })
     expect(await saveRatingsAction(empty, form(all('7'), matchId + 100))).toMatchObject({ failure: 'closed' })
     expect(await database.db.select().from(playerRatings)).toEqual([])
@@ -294,7 +348,7 @@ describe('the action of the grades', () => {
       const data = form(grades)
 
       if (coach !== undefined) {
-        data.set('cijfer-trainer', coach)
+        setGrade(data, 'trainer', coach)
       }
 
       return data
@@ -308,42 +362,46 @@ describe('the action of the grades', () => {
 
     it('stores the grade of the coach with those of the players, and replaces it', async () => {
       await saveRatingsAction(empty, withCoach(all('8'), '6')).catch(() => undefined)
-      await saveRatingsAction(empty, withCoach(all('8'), '9')).catch(() => undefined)
+      await saveRatingsAction(empty, withCoach(all('8'), '9½')).catch(() => undefined)
 
       expect(await database.db.select().from(playerRatings)).toHaveLength(3)
-      expect(await database.db.select().from(coachRatings)).toMatchObject([{ grade: 9, matchId }])
+      expect(await database.db.select().from(coachRatings)).toMatchObject([{ grade: 9.5, matchId }])
     })
 
     it('stores nothing without a grade for the coach, names him, and keeps the other grades', async () => {
       const result = await saveRatingsAction(empty, withCoach(all('8')))
 
       expect(result).toEqual({
-        coachError: 'Geef Robin Veldman een cijfer.',
+        coachError: errorMessage('Robin Veldman'),
         errors: {},
-        values: all('8'),
+        values: allChosen('8'),
       })
       expect(await database.db.select().from(playerRatings)).toEqual([])
       expect(await database.db.select().from(coachRatings)).toEqual([])
     })
 
-    it('stores nothing for a grade of 0 or 11 for the coach', async () => {
-      expect(await saveRatingsAction(empty, withCoach(all('8'), '11'))).toHaveProperty('coachError')
-      expect(await saveRatingsAction(empty, withCoach(all('8'), '0'))).toHaveProperty('coachError')
+    it('stores nothing for a grade of 2 or 10, or "+½" alone, for the coach', async () => {
+      expect(await saveRatingsAction(empty, withCoach(all('8'), '10'))).toHaveProperty('coachError')
+      expect(await saveRatingsAction(empty, withCoach(all('8'), '2'))).toHaveProperty('coachError')
+      expect(await saveRatingsAction(empty, withCoach(all('8'), '½'))).toMatchObject({
+        coachError: halfAloneMessage('Robin Veldman'),
+        coachValue: { half: true },
+      })
       expect(await database.db.select().from(coachRatings)).toEqual([])
     })
 
     it('keeps the grade of the coach in the form when the grades of the players have a gap or the window is closed', async () => {
       const [first] = appearances
 
-      expect(await saveRatingsAction(empty, withCoach({ [first ?? 0]: '6' }, '7'))).toMatchObject({
-        coachValue: '7',
+      expect(await saveRatingsAction(empty, withCoach({ [first ?? 0]: '6' }, '7½'))).toMatchObject({
+        coachValue: { grade: '7', half: true },
         errors: expect.any(Object) as unknown,
       })
       const other = withCoach(all('7'), '5')
 
       other.set('wedstrijd', String(matchId + 100))
 
-      expect(await saveRatingsAction(empty, other)).toMatchObject({ coachValue: '5', failure: 'closed' })
+      expect(await saveRatingsAction(empty, other)).toMatchObject({ coachValue: chosen('5'), failure: 'closed' })
     })
 
     it('shows the grade in the table of what is kept of a supporter, after the players', async () => {

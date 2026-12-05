@@ -9,7 +9,7 @@ import { notFound, redirect } from 'next/navigation'
 import { getDatabase } from '#src/database'
 import { logInPaths } from '#src/fans/log-in'
 import { fansMatchRatings, loadRunningCoachRating, loadRunningRatings, seasonWinners } from '#src/fans/match-ratings'
-import { findOwnCoachRating, findOwnRatings, findRatingWindow, ratingPath } from '#src/fans/rating'
+import { chosenOf, findOwnCoachRating, findOwnRatings, findRatingWindow, ratingPath } from '#src/fans/rating'
 import { currentSupporter } from '#src/fans/require-supporter'
 import { pageAreas } from '#src/page-areas'
 
@@ -128,10 +128,10 @@ export default async function RatingPage({
         ) : (
           <RatingForm
             coach={window.coach}
-            {...(coachGrade === undefined ? {} : { coachSaved: String(coachGrade) })}
+            {...(coachGrade === undefined ? {} : { coachSaved: chosenOf(coachGrade) })}
             matchId={window.match.id}
             players={window.players}
-            saved={Object.fromEntries([...grades].map(([appearanceId, grade]) => [appearanceId, String(grade)]))}
+            saved={Object.fromEntries([...grades].map(([appearanceId, grade]) => [appearanceId, chosenOf(grade)]))}
           />
         )}
       </OpenCard>

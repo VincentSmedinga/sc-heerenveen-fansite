@@ -7772,6 +7772,7 @@
   Zeven dagen houdt de zomer niet maanden open.
   #38 stelde 48 uur voor; dat is te kort voor wie de wedstrijd pas later terugkijkt.
 - **Alternatieven:** een cijfer voor een deel van de spelers (ongelijke aantallen cijfers); geen wijzigen (zoals vroeger); 48 uur.
+- **Later:** zie _Een supporter geeft een cijfer van 3 tot 9½, en ziet zijn eigen cijfer zoals hij het koos_ (5 december 2026, #1956): het cijfer is geen geheel cijfer van 1 tot 10 meer.
 
 ## De kaarten naast het hoofdvlak van een spel hebben het zachte oppervlak, en meldingen zijn altijd de Notice
 
@@ -10407,3 +10408,22 @@
 - **Waarom:** twee kaarten over hetzelfde seizoen moeten hetzelfde getal geven, en de lijst van de selectie op Spelers laat die spelers ook weg.
   De twee kaarten op Historie lezen dezelfde gegevens, dus ze veranderen samen.
 - **Alternatieven:** alle kaarten alle spelers van de selectie laten tellen, ook die uit alleen een verslag; alleen Herkomst door de jaren aanpassen.
+
+## Een supporter geeft een cijfer van 3 tot 9½, en ziet zijn eigen cijfer zoals hij het koos
+
+- **Datum:** 5 december 2026
+- **Besluit:** in de Uitblinker geeft een supporter elke speler en de trainer een heel cijfer van 3 tot 9, met of zonder +½ (#1956).
+  - Het formulier stuurt twee velden per speler: `cijfer-<verschijning>` met het hele cijfer en `half-<verschijning>` met de waarde `1`.
+    Voor de trainer zijn dat `cijfer-trainer` en `half-trainer`.
+    Elke andere waarde telt als een gat.
+  - Alleen +½ zonder heel cijfer is een gat.
+    De fout bij de groep is "Kies ook een heel cijfer voor `<naam>`.", met daarachter "Alleen +½ is geen cijfer."
+    De link in de ErrorSummary zegt alleen de eerste zin.
+    De teller telt alleen een heel cijfer.
+  - Het eigen cijfer staat er zoals de supporter het koos, "7½", in de kolom Jij na het opslaan en op "Alles wat we van je bewaren".
+    Gemiddelden houden één decimaal ("7,6").
+  - De oude gemiddelden krijgen geen uitleg over de schaal.
+- **Waarom:** de supporter herkent het cijfer van de knop.
+  Twee velden werken zonder JavaScript, met keuzerondjes en een selectievakje.
+  De gemiddelden uit het archief van de Fansite (1 tot 10) en de nieuwe (3 tot 9½) liggen bijna helemaal op elkaar, dus een regel zou een verschil uitleggen dat niemand ziet.
+- **Alternatieven:** "7,5" in de decimale notatie van de site; één veld met "7,5", dat alleen met JavaScript te vullen is; een regel onder de tabellen met de oude gemiddelden.

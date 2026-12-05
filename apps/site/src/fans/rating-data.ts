@@ -8,6 +8,7 @@ import { desc, eq } from 'drizzle-orm'
 import type { GameData } from './my-data'
 
 import { clubsOf } from './prediction'
+import { ownGradeText } from './rating'
 
 // What the game Uitblinker keeps of a supporter (issue 1470), for the page "Alles wat we van je
 // bewaren" and the card "Wat je speelde": the grades the supporter gave, with the match.
@@ -81,7 +82,7 @@ export async function ratingData(db: Database, supporterId: number): Promise<Gam
       const sides = clubsOf(row)
 
       return {
-        cells: [row.name, String(row.grade)],
+        cells: [row.name, ownGradeText(row.grade)],
         header: `${sides.home} – ${sides.away}, ${dateFormat.format(new Date(`${row.matchDate}T12:00:00Z`))}`,
       }
     }),

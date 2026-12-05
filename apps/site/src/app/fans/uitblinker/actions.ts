@@ -5,9 +5,12 @@ import { notFound, redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
 import {
+  type ChosenGrade,
   coachField,
+  coachHalfField,
   findRatingWindow,
   gradeField,
+  halfField,
   parseRatings,
   ratingMatchField,
   ratingPath,
@@ -23,7 +26,8 @@ import { requireSupporter } from '#src/fans/require-supporter'
  * account to its page (`requireSupporter`), and writes only while the window is open, for an
  * account that is older than the match, and only when every player of the list has a grade
  * (`saveRatings` checks the window and the account again in the write). The head coach of the
- * match, when it has one, needs a grade too (issue 1478). With a gap it returns
+ * match, when it has one, needs a grade too (issue 1478). A grade is a whole grade with "+½"
+ * or without, two fields of the form (issue 1956). With a gap it returns
  * the errors and the grades that were chosen, and stores nothing. After a save it goes to the
  * page, which shows what was stored.
  */
@@ -48,12 +52,17 @@ export async function saveRatingsAction(_previous: RatingState, formData: FormDa
   }
 
   const entries = new Map(
-    window.players.map((player) => [player.appearanceId, formData.get(gradeField(player.appearanceId))]),
+    window.players.map((player) => [
+      player.appearanceId,
+      { grade: formData.get(gradeField(player.appearanceId)), half: formData.get(halfField(player.appearanceId)) },
+    ]),
   )
   const parsed = parseRatings(
     entries,
     window.players,
-    window.coach === null ? undefined : { entry: formData.get(coachField), name: window.coach.name },
+    window.coach === null
+      ? undefined
+      : { grade: formData.get(coachField), half: formData.get(coachHalfField), name: window.coach.name },
   )
 
   if (parsed.errors !== undefined) {
@@ -84,18 +93,28 @@ export async function saveRatingsAction(_previous: RatingState, formData: FormDa
   }
 }
 
-/** The grades in a form, by the number of the appearance, and the one of the coach. */
+/**
+ * The grades in a form, by the number of the appearance, and the one of the coach: the whole
+ * grade and whether "+½" was on (issue 1956).
+ */
 function chosenIn(formData: FormData) {
-  const chosen: Record<number, string> = {}
-  const coach = formData.get(coachField)
+  const players: Record<number, ChosenGrade> = {}
+  const chosen = (key: string): ChosenGrade => {
+    const grade = formData.get(`cijfer-${key}`)
+    const text = typeof grade === 'string' ? grade.trim() : ''
 
-  for (const [name, value] of formData.entries()) {
-    const found = /^cijfer-(\d+)$/.exec(name)
+    return { ...(text === '' ? {} : { grade: text }), half: formData.get(`half-${key}`) === '1' }
+  }
 
-    if (found?.[1] !== undefined && typeof value === 'string') {
-      chosen[Number(found[1])] = value.trim()
+  for (const name of formData.keys()) {
+    const found = /^(?:cijfer|half)-(\d+)$/.exec(name)
+
+    if (found?.[1] !== undefined) {
+      players[Number(found[1])] = chosen(found[1])
     }
   }
 
-  return { coach: typeof coach === 'string' && coach.trim() !== '' ? coach.trim() : undefined, players: chosen }
+  const coach = chosen('trainer')
+
+  return { coach: coach.grade === undefined && !coach.half ? undefined : coach, players }
 }

@@ -4,10 +4,10 @@ import { addRatingMatch, ratingCoach, ratingPlayers } from './admin'
 import { checkPage } from './check-page'
 import { sentMails } from './fake-mail'
 
-// A supporter gives the players of the last match a grade (#1470). The match is put in the
-// database with a finished report of three players, because the made-up data has no played
-// match that is the last one. The account is made older than the match by the same helper.
-// Each test makes an account of its own.
+// A supporter gives the players of the last match a grade (#1470), from 3 to 9½ (#1956). The
+// match is put in the database with a finished report of three players, because the made-up
+// data has no played match that is the last one. The account is made older than the match by
+// the same helper. Each test makes an account of its own.
 
 // The last match played is one for the whole database, so the tests of this file run one after
 // the other, in one worker.
@@ -45,10 +45,16 @@ const give = (page: Page, player: string, grade: number) =>
     .getByRole('radio', { exact: true, name: String(grade) })
     .check()
 
+/** "+½" of a player or the coach (issue 1956): a checkbox named after them. */
+const half = (page: Page, player: string) =>
+  scale(page, player).getByRole('checkbox', { name: `+½ voor ${player.replace(/^trainer /, '')}` })
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('gives grades, refuses a gap and keeps the other grades, and changes them', async ({ page }) => {
+  test('gives grades with a half, refuses a gap and "+½" alone, keeps the other grades, and changes them', async ({
+    page,
+  }) => {
     const address = await signUp(page)
     const remove = await addRatingMatch(address)
 
@@ -59,20 +65,27 @@ test.describe('without JavaScript', () => {
       await expect(page.getByText('Cijferploeg')).toBeVisible()
       await expect(page.getByText('te gaan')).toHaveCount(0)
 
-      // A gap: the middle player has no grade. The other two stay, and nothing is stored.
+      // A gap: the middle player has only "+½", which is no grade. The other two stay, with
+      // their halves, and nothing is stored.
       await give(page, ratingPlayers[0], 7)
-      await give(page, ratingPlayers[2], 1)
+      await half(page, ratingPlayers[0]).check()
+      await give(page, ratingPlayers[2], 3)
+      await half(page, ratingPlayers[1]).check()
       await page.getByRole('button', { name: 'Cijfers opslaan' }).click()
 
       const summary = page.getByRole('region', { name: 'Nog 1 cijfer' })
 
-      await expect(summary.getByRole('link')).toHaveText(['Geef Cijfer Keeper een cijfer.'])
+      await expect(summary.getByRole('link')).toHaveText(['Kies ook een heel cijfer voor Cijfer Keeper.'])
+      await expect(scale(page, ratingPlayers[1])).toContainText('Alleen +½ is geen cijfer.')
       await expect(page.getByText('Je andere cijfers staan nog ingevuld.')).toBeVisible()
       await expect(scale(page, ratingPlayers[0]).getByRole('radio', { name: '7' })).toBeChecked()
-      await expect(scale(page, ratingPlayers[2]).getByRole('radio', { exact: true, name: '1' })).toBeChecked()
+      await expect(half(page, ratingPlayers[0])).toBeChecked()
+      await expect(half(page, ratingPlayers[1])).toBeChecked()
+      await expect(scale(page, ratingPlayers[2]).getByRole('radio', { exact: true, name: '3' })).toBeChecked()
       await expect(page.getByText('Je kunt ze wijzigen tot')).toBeVisible()
 
-      await give(page, ratingPlayers[1], 10)
+      // With "+½" still on, 9 makes 9½, the highest grade.
+      await give(page, ratingPlayers[1], 9)
       await page.getByRole('button', { name: 'Cijfers opslaan' }).click()
 
       // After the save the supporter sees the own grades and the standing so far, not the form.
@@ -82,15 +95,23 @@ test.describe('without JavaScript', () => {
       await expect(page.getByRole('columnheader', { name: 'Gem' })).toBeVisible()
       await expect(page.getByText('nog te weinig cijfers').first()).toBeVisible()
       await expect(page.getByRole('radio')).toHaveCount(0)
-
-      // Wijzigen shows the form with the grades that were stored.
-      await page.getByRole('button', { name: 'Wijzigen' }).click()
-      await expect(scale(page, ratingPlayers[1]).getByRole('radio', { name: '10' })).toBeChecked()
-      await give(page, ratingPlayers[1], 4)
-      await page.getByRole('button', { name: 'Cijfers opslaan' }).click()
       await expect(
         page.getByRole('table', { name: 'Jouw cijfers' }).getByRole('row', { name: /Keeper/ }),
-      ).toContainText('4')
+      ).toContainText('9½')
+
+      // Wijzigen shows the form with the grades that were stored, the halves included.
+      await page.getByRole('button', { name: 'Wijzigen' }).click()
+      await expect(scale(page, ratingPlayers[1]).getByRole('radio', { name: '9' })).toBeChecked()
+      await expect(half(page, ratingPlayers[1])).toBeChecked()
+      await expect(half(page, ratingPlayers[2])).not.toBeChecked()
+      await give(page, ratingPlayers[1], 4)
+      await half(page, ratingPlayers[1]).uncheck()
+      await page.getByRole('button', { name: 'Cijfers opslaan' }).click()
+
+      const keeper = page.getByRole('table', { name: 'Jouw cijfers' }).getByRole('row', { name: /Keeper/ })
+
+      await expect(keeper).toContainText('4')
+      await expect(keeper).not.toContainText('½')
     } finally {
       await remove()
     }
@@ -116,12 +137,13 @@ test('also rates the head coach of the match, who is the last group and a row af
     await expect(summary.getByRole('link')).toHaveText([`Geef ${ratingCoach} een cijfer.`])
     await checkPage(page)
     await give(page, `trainer ${ratingCoach}`, 5)
+    await half(page, `trainer ${ratingCoach}`).check()
     await page.getByRole('button', { name: 'Cijfers opslaan' }).click()
 
     const rows = page.getByRole('table', { name: 'Jouw cijfers' }).getByRole('row')
 
     await expect(rows.last()).toContainText(`${ratingCoach} (trainer)`)
-    await expect(rows.last()).toContainText('5')
+    await expect(rows.last()).toContainText('5½')
     await checkPage(page)
   } finally {
     await remove()
@@ -153,6 +175,9 @@ test('counts the grades that are left, and puts the focus on the summary after a
     await expect(page.getByText('Nog 3 van 3 te gaan')).toBeVisible()
     await checkPage(page)
     await give(page, ratingPlayers[0], 6)
+    await expect(page.getByText('Nog 2 van 3 te gaan')).toBeVisible()
+    // "+½" alone is no grade, so the counter stays (issue 1956).
+    await half(page, ratingPlayers[1]).check()
     await expect(page.getByText('Nog 2 van 3 te gaan')).toBeVisible()
     await page.getByRole('button', { name: 'Cijfers opslaan' }).click()
 

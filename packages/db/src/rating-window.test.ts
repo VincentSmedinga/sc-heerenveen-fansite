@@ -299,9 +299,9 @@ describe('saving the grades', () => {
     expect(
       await saveRatings(database.db, {
         grades: new Map([
-          [keeper, 1],
+          [keeper, 3.5],
           [mid, 8],
-          [on, 10],
+          [on, 9.5],
         ]),
         matchId,
         supporterId: fan,
@@ -312,9 +312,9 @@ describe('saving the grades', () => {
     })
     expect(await findOwnRatings(database.db, fan, matchId)).toEqual(
       new Map([
-        [keeper, 1],
+        [keeper, 3.5],
         [mid, 8],
-        [on, 10],
+        [on, 9.5],
       ]),
     )
     expect(await database.db.select().from(playerRatings)).toHaveLength(3)
@@ -480,13 +480,25 @@ describe('closing the window', () => {
     expect(describeClosedWindows({ closed: 1 })).toEqual(['Uitblinker: 1 window closed, averages stored'])
   })
 
+  it('averages half grades as they are: 7.5 and 8 give 7.75 (issue 1956)', async () => {
+    const { keeper, matchId, now } = await closedMatch()
+
+    await rate(keeper, await supporter(), 7.5)
+    await rate(keeper, await supporter(), 8)
+
+    expect(await closeRatingWindows(database.db, now, on)).toEqual({ closed: 1 })
+    expect(
+      (await database.db.select().from(matchPlayerRatings)).map((row) => [row.matchId, row.average, row.spread]),
+    ).toEqual([[matchId, '7.75', '0.25']])
+  })
+
   it('does not count the grades of a blocked account', async () => {
     const { keeper, now } = await closedMatch()
     const fine = await supporter()
     const blocked = await supporter(undefined, { disabledAt: new Date() })
 
     await rate(keeper, fine, 6)
-    await rate(keeper, blocked, 1)
+    await rate(keeper, blocked, 3)
     await closeRatingWindows(database.db, now, on)
 
     const [row] = await database.db.select().from(matchPlayerRatings)
@@ -533,9 +545,9 @@ describe('recounting when an account is blocked or released (issue 1476)', () =>
     const other = await supporter()
 
     await rate(keeper, fine, 6)
-    await rate(keeper, other, 2)
+    await rate(keeper, other, 4)
     await closeRatingWindows(database.db, now, on)
-    expect(await averages()).toEqual([['4.00', 2]])
+    expect(await averages()).toEqual([['5.00', 2]])
 
     await block(other)
     expect(await recountRatingsOf(database.db, other, now, on)).toBe(1)
@@ -543,7 +555,7 @@ describe('recounting when an account is blocked or released (issue 1476)', () =>
 
     await release(other)
     await recountRatingsOf(database.db, other, now, on)
-    expect(await averages()).toEqual([['4.00', 2]])
+    expect(await averages()).toEqual([['5.00', 2]])
   })
 
   it('removes the average of a player when every grade drops out, and brings it back', async () => {
@@ -582,7 +594,7 @@ describe('recounting when an account is blocked or released (issue 1476)', () =>
     const other = await supporter()
 
     await rate(keeper, fine, 6)
-    await rate(keeper, other, 2)
+    await rate(keeper, other, 4)
 
     await block(other)
     expect(await recountRatingsOf(database.db, other, new Date(now.getTime() - 5 * day), on)).toBe(0)
@@ -599,7 +611,7 @@ describe('recounting when an account is blocked or released (issue 1476)', () =>
     const blocked = await supporter()
     const fine = await supporter()
 
-    await rate(keeper, blocked, 1)
+    await rate(keeper, blocked, 3)
     await rate(keeper, fine, 7)
     await rate(mid, fine, 8)
     await block(blocked)
@@ -611,7 +623,7 @@ describe('recounting when an account is blocked or released (issue 1476)', () =>
     expect(stored.map((row) => [row.supporterId, row.blocked, row.grade]).toSorted()).toEqual([
       [null, false, 7],
       [null, false, 8],
-      [null, true, 1],
+      [null, true, 3],
     ])
     await closeRatingWindows(database.db, now, on)
     expect((await averages()).toSorted()).toEqual([
@@ -684,11 +696,11 @@ describe('the head coach in the Uitblinker', () => {
     })
     expect(await findOwnCoachRating(database.db, fan, matchId)).toBe(6)
     expect(await database.db.select().from(coachRatings)).toMatchObject([{ grade: 6, matchId, staffId }])
-    expect(await saveRatings(database.db, { coachGrade: 9, grades, matchId, supporterId: fan })).toEqual({
+    expect(await saveRatings(database.db, { coachGrade: 9.5, grades, matchId, supporterId: fan })).toEqual({
       answer: 'saved',
       changed: true,
     })
-    expect(await findOwnCoachRating(database.db, fan, matchId)).toBe(9)
+    expect(await findOwnCoachRating(database.db, fan, matchId)).toBe(9.5)
     expect(await database.db.select().from(coachRatings)).toHaveLength(1)
   })
 
@@ -733,7 +745,7 @@ describe('the head coach in the Uitblinker', () => {
     await database.db.insert(coachRatings).values([
       { grade: 6, matchId, staffId, supporterId: first },
       { grade: 8, matchId, staffId, supporterId: null },
-      { grade: 1, matchId, staffId, supporterId: blocked },
+      { grade: 3, matchId, staffId, supporterId: blocked },
     ])
 
     expect(await closeRatingWindows(database.db, now, on)).toEqual({ closed: 1 })
@@ -767,10 +779,10 @@ describe('the head coach in the Uitblinker', () => {
 
       await database.db.insert(coachRatings).values([
         { grade: 6, matchId, staffId, supporterId: fine },
-        { grade: 2, matchId, staffId, supporterId: other },
+        { grade: 4, matchId, staffId, supporterId: other },
       ])
       await closeRatingWindows(database.db, now, on)
-      expect(await averages()).toEqual([['4.00', 2]])
+      expect(await averages()).toEqual([['5.00', 2]])
 
       await block(other)
       expect(await recountRatingsOf(database.db, other, now, on)).toBe(1)
@@ -778,7 +790,7 @@ describe('the head coach in the Uitblinker', () => {
 
       await release(other)
       await recountRatingsOf(database.db, other, now, on)
-      expect(await averages()).toEqual([['4.00', 2]])
+      expect(await averages()).toEqual([['5.00', 2]])
     })
 
     it('removes the average of the coach when every grade drops out, and leaves an open window to the closing step', async () => {
@@ -805,7 +817,7 @@ describe('the head coach in the Uitblinker', () => {
       const released = await supporter()
 
       await database.db.insert(coachRatings).values([
-        { grade: 1, matchId, staffId, supporterId: blocked },
+        { grade: 3, matchId, staffId, supporterId: blocked },
         { grade: 7, matchId, staffId, supporterId: fine },
         { grade: 9, matchId, staffId, supporterId: released },
       ])
@@ -823,7 +835,7 @@ describe('the head coach in the Uitblinker', () => {
       ).toEqual([
         [null, false, 7],
         [null, false, 9],
-        [null, true, 1],
+        [null, true, 3],
       ])
       await closeRatingWindows(database.db, now, on)
       expect(await averages()).toEqual([['8.00', 2]])

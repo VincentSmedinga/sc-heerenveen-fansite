@@ -3247,8 +3247,21 @@ export const ratingSources = ['oude-fansite', 'fans'] as const
 
 export type RatingSource = (typeof ratingSources)[number]
 
-/** The lowest and the highest grade a supporter can give. */
+/**
+ * The lowest and the highest average of a player or a coach in a match, in a season, or in the
+ * archive of the Fansite, where visitors gave grades from 1 to 10.
+ */
 export const ratingLimits = { maxGrade: 10, minGrade: 1 } as const
+
+/**
+ * The lowest and the highest grade a supporter can give today (issue 1956): a whole grade from
+ * 3 to 9, with or without a half, so 3 to 9.5 in steps of a half.
+ */
+export const gradeLimits = { maxGrade: 9.5, minGrade: 3 } as const
+
+/** The check of a grade of a supporter: from 3 to 9.5, in steps of a half (issue 1956). */
+const gradeCheck = (column: AnyMySqlColumn) =>
+  sql`${column} between ${sql.raw(String(gradeLimits.minGrade))} and ${sql.raw(String(gradeLimits.maxGrade))} and ${column} * 2 = floor(${column} * 2)`
 
 /**
  * The average of the ratings that supporters gave one of our players in one match (issues 1465
@@ -3322,14 +3335,14 @@ export type MatchCoachRating = typeof matchCoachRatings.$inferSelect
 
 /**
  * The ratings that supporters give the players of the last match in the game Uitblinker (issue
- * 1470): one grade from 1 to 10 for one player of the report of a match, by one supporter. The
- * player is the appearance in the match (`match_appearances`), so a rating goes with the match
- * and its report. A supporter has one row for each appearance, which they can change until the
- * window closes. `supporter_id` is emptied when the account is closed (`ON DELETE SET NULL`),
- * so the grade stays as an anonymous grade, without a link to a person. `blocked` is set when
- * the account is closed while the editors had blocked it (issue 1476), so the grade keeps not
- * counting; it is a mark without a person. When the window closes,
- * the averages go to `match_player_ratings` with the source `fans`. Times are UTC.
+ * 1470): one grade from 3 to 9.5, in halves (issue 1956), for one player of the report of a
+ * match, by one supporter. The player is the appearance in the match (`match_appearances`), so
+ * a rating goes with the match and its report. A supporter has one row for each appearance,
+ * which they can change until the window closes. `supporter_id` is emptied when the account is
+ * closed (`ON DELETE SET NULL`), so the grade stays as an anonymous grade, without a link to a
+ * person. `blocked` is set when the account is closed while the editors had blocked it (issue
+ * 1476), so the grade keeps not counting; it is a mark without a person. When the window
+ * closes, the averages go to `match_player_ratings` with the source `fans`. Times are UTC.
  */
 export const playerRatings = mysqlTable(
   'player_ratings',
@@ -3339,7 +3352,7 @@ export const playerRatings = mysqlTable(
     appearanceId: int('appearance_id', { unsigned: true })
       .notNull()
       .references(() => matchAppearances.id, { onDelete: 'cascade' }),
-    grade: tinyint('grade', { unsigned: true }).notNull(),
+    grade: decimal('grade', { mode: 'number', precision: 3, scale: 1 }).notNull(),
     blocked: boolean('blocked').notNull().default(false),
     createdAt: datetime('created_at')
       .notNull()
@@ -3351,10 +3364,7 @@ export const playerRatings = mysqlTable(
   (table) => [
     unique('player_ratings_supporter_id_appearance_id_unique').on(table.supporterId, table.appearanceId),
     index('player_ratings_appearance_id_idx').on(table.appearanceId),
-    check(
-      'player_ratings_grade_in_range',
-      sql`${table.grade} between ${sql.raw(String(ratingLimits.minGrade))} and ${sql.raw(String(ratingLimits.maxGrade))}`,
-    ),
+    check('player_ratings_grade_in_range', gradeCheck(table.grade)),
   ],
 )
 
@@ -3362,10 +3372,11 @@ export type PlayerRating = typeof playerRatings.$inferSelect
 
 /**
  * The rating that a supporter gives the head coach of the last match in the game Uitblinker
- * (issue 1478): one grade from 1 to 10 for one match, by one supporter. `staff_id` is the head
- * coach of that match when the grade was given. A supporter has one row for each match, which
- * they can change until the window closes. `supporter_id` is emptied when the account is closed
- * (`ON DELETE SET NULL`), so the grade stays as an anonymous grade. `blocked` is set when the
+ * (issue 1478): one grade from 3 to 9.5, in halves (issue 1956), for one match, by one
+ * supporter. `staff_id` is the head coach of that match when the grade was given. A supporter
+ * has one row for each match, which they can change until the window closes. `supporter_id` is
+ * emptied when the account is closed (`ON DELETE SET NULL`), so the grade stays as an anonymous
+ * grade. `blocked` is set when the
  * account is closed while the editors had blocked it (issue 1479), as for `player_ratings`.
  * When the window closes, the average goes to `match_coach_ratings` with the source `fans`.
  * Times are UTC.
@@ -3381,7 +3392,7 @@ export const coachRatings = mysqlTable(
     staffId: int('staff_id', { unsigned: true })
       .notNull()
       .references(() => staff.id, { onDelete: 'cascade' }),
-    grade: tinyint('grade', { unsigned: true }).notNull(),
+    grade: decimal('grade', { mode: 'number', precision: 3, scale: 1 }).notNull(),
     blocked: boolean('blocked').notNull().default(false),
     createdAt: datetime('created_at')
       .notNull()
@@ -3394,10 +3405,7 @@ export const coachRatings = mysqlTable(
     unique('coach_ratings_supporter_id_match_id_unique').on(table.supporterId, table.matchId),
     index('coach_ratings_match_id_idx').on(table.matchId),
     index('coach_ratings_staff_id_idx').on(table.staffId),
-    check(
-      'coach_ratings_grade_in_range',
-      sql`${table.grade} between ${sql.raw(String(ratingLimits.minGrade))} and ${sql.raw(String(ratingLimits.maxGrade))}`,
-    ),
+    check('coach_ratings_grade_in_range', gradeCheck(table.grade)),
   ],
 )
 

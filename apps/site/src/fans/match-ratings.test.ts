@@ -327,7 +327,7 @@ describe('the ratings that come in while a window is open', () => {
 
     const [appearance] = await database.db.select().from(matchAppearances).where(eq(matchAppearances.matchId, matchId))
 
-    await give(await account(true), appearance!.id, 1)
+    await give(await account(true), appearance!.id, 3)
     await database.db.insert(playerRatings).values({ appearanceId: appearance!.id, grade: 8, supporterId: null })
 
     const running = await loadRunningRatings(database.db, matchId)
@@ -480,8 +480,8 @@ describe('the head coach in the ratings of a match (issue 1479)', () => {
 
     await database.db.insert(coachRatings).values([
       { grade: 8, matchId, staffId, supporterId: fine },
-      { grade: 2, matchId, staffId, supporterId: blocked },
-      { blocked: true, grade: 1, matchId, staffId, supporterId: null },
+      { grade: 3, matchId, staffId, supporterId: blocked },
+      { blocked: true, grade: 3, matchId, staffId, supporterId: null },
       { grade: 6, matchId, staffId, supporterId: null },
     ])
 

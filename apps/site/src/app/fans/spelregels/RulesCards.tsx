@@ -182,8 +182,8 @@ export function RatingRulesCard() {
       <Text>Geef de spelers na een wedstrijd een cijfer. Wie het hoogst scoort, is de uitblinker.</Text>
       <List role="list">
         <List.Item>
-          Je geeft elke speler die 30 minuten of meer speelde een cijfer van 1 tot 10, en ook de trainer. Je geeft ze
-          allemaal, anders slaan we niets op.
+          Je geeft elke speler die 30 minuten of meer speelde een cijfer van 3 tot 9½, en ook de trainer. Met +½ komt er
+          een half punt bij. Je geeft ze allemaal, anders slaan we niets op.
         </List.Item>
         <List.Item>
           Het kan zodra het verslag van de wedstrijd klaar is, tot de volgende aftrap en hoogstens zeven dagen. Je kunt

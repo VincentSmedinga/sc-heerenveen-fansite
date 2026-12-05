@@ -261,15 +261,15 @@ describe('the grades of a blocked account (issue 1476)', () => {
 
     await database.db.insert(playerRatings).values([
       { appearanceId: appearance!.id, grade: 8, supporterId: fine },
-      { appearanceId: appearance!.id, grade: 2, supporterId: rotzak },
+      { appearanceId: appearance!.id, grade: 4, supporterId: rotzak },
     ])
     await database.db.insert(matchPlayerRatings).values({
-      average: '5.00',
+      average: '6.00',
       matchId: match!.id,
       playerId: player!.id,
       ratingCount: 2,
       source: 'fans',
-      spread: '3.00',
+      spread: '2.00',
     })
 
     const averages = async () =>
@@ -280,7 +280,7 @@ describe('the grades of a blocked account (issue 1476)', () => {
     await blockSupporter(database.db, editor, rotzak, 'misbruik van een spel', start)
     expect(await averages()).toEqual([['8.00', 1]])
     await unblockSupporter(database.db, editor, rotzak, start)
-    expect(await averages()).toEqual([['5.00', 2]])
+    expect(await averages()).toEqual([['6.00', 2]])
     vi.unstubAllEnvs()
   })
 })

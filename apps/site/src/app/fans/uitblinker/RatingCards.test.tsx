@@ -68,7 +68,9 @@ describe('the card with the form', () => {
     )
 
     expect(plain).not.toContain('de trainer')
-    expect(withCoach).toContain('een cijfer van 1 tot 10, en de trainer.')
+    expect(withCoach).toContain('een cijfer van 3 tot 9, en de trainer.')
+    expect(withCoach).toContain('Met +½ komt er een half punt bij.')
+    expect(plain).toContain('een cijfer van 3 tot 9.')
   })
 
   it('is a card of the game with a heading of level 2, the green tag and the match', () => {
@@ -82,7 +84,8 @@ describe('the card with the form', () => {
 
   it('says who gets a grade and until when they can be changed, and then shows what it was given', () => {
     expect(html).toContain('30 minuten of langer')
-    expect(html).toContain('een cijfer van 1 tot 10')
+    expect(html).toContain('een cijfer van 3 tot 9.')
+    expect(html).toContain('Met +½ komt er een half punt bij.')
     expect(html).toContain('Je kunt ze wijzigen tot donderdag 26 november, 20.00 uur.')
     expect(html.indexOf('Je kunt ze wijzigen')).toBeLessThan(html.indexOf('FORM'))
   })
@@ -144,7 +147,7 @@ describe('what is shown after saving', () => {
       coach={null}
       grades={
         new Map([
-          [11, 7],
+          [11, 7.5],
           [12, 9],
         ])
       }
@@ -174,7 +177,8 @@ describe('what is shown after saving', () => {
   it('has the columns Speler, Jij and Gem, with the own grade and the average of everyone', () => {
     expect(text(rows[0] ?? '')).toBe('Speler Jij Gem')
     expect(text(rows[1] ?? '')).toContain('Luca Oyen')
-    expect(text(rows[1] ?? '')).toContain('7 7,2')
+    // The own grade with the sign ½ (issue 1956), the average with a decimal comma.
+    expect(text(rows[1] ?? '')).toContain('7½ 7,2')
   })
 
   it('marks the Uitblinker in words in his row, and only his', () => {
@@ -334,7 +338,7 @@ describe('the head coach in what is shown after saving', () => {
     <SavedView
       closesAt={closesAt}
       coach={{ name: 'Robin Veldman', staffId: 3 }}
-      coachGrade={6}
+      coachGrade={6.5}
       grades={
         new Map([
           [11, 7],
@@ -350,7 +354,7 @@ describe('the head coach in what is shown after saving', () => {
     expect(withCoach).toContain('Robin Veldman (trainer)')
     expect(withCoach.indexOf('Pim Spits')).toBeLessThan(withCoach.indexOf('Robin Veldman (trainer)'))
     expect(withCoach).toContain('hf-data-table-total')
-    expect(withCoach).toContain('>6<')
+    expect(withCoach).toContain('>6½<')
   })
 
   it('shows the running average of the coach in the last row, and says "nog te weinig cijfers" under five', () => {
