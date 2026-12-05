@@ -273,7 +273,7 @@ ${coloursFor(colours, 'dark', '        ')}
       /* As the headings of the site (heading.css): a hyphen on a phone with larger text. */
       @media (width < 20em) {
         h1 {
-          hyphenate-limit-chars: 10 4 4;
+          hyphenate-limit-chars: 6 3 3;
           hyphens: auto;
         }
       }

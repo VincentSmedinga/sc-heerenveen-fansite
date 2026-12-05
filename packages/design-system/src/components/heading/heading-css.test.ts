@@ -139,9 +139,9 @@ describe('a long word in a heading', () => {
     expect(base).not.toContain('hyphens')
   })
 
-  it('breaks with a hyphen only in a window narrower than 20em, a phone with larger text, and only a long word', () => {
+  it('breaks with a hyphen only in a window narrower than 20em, a phone with larger text, and not a short word', () => {
     expect(narrow).toContain('hyphens: auto;')
-    expect(narrow).toContain('hyphenate-limit-chars: 10 4 4;')
+    expect(narrow).toContain('hyphenate-limit-chars: 6 3 3;')
     // Nowhere else, so headings with ordinary text keep their line breaks.
     expect(css.match(/hyphens/g)).toHaveLength(1)
   })

@@ -93,7 +93,7 @@ describe('storing.html in public', () => {
 
   it('breaks a long word of the h1 as the headings of the site do, with a hyphen on a phone with large text', () => {
     expect(committed).toMatch(/\n {6}h1 \{[^}]*overflow-wrap: anywhere;/)
-    expect(committed).toMatch(/@media \(width < 20em\) \{\s*h1 \{\s*hyphenate-limit-chars: 10 4 4;\s*hyphens: auto;/)
+    expect(committed).toMatch(/@media \(width < 20em\) \{\s*h1 \{\s*hyphenate-limit-chars: 6 3 3;\s*hyphens: auto;/)
   })
 
   it('has the colours of the roles of the design system, in light and in dark', () => {

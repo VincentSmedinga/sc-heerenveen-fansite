@@ -6105,7 +6105,8 @@
 - **Besluit:** de regel hierboven, voor wat #1792 en #1793 niet raakten (#1791).
   Een woord dat op de regel past, blijft heel, dus met gewone tekst verandert er niets.
   - **Koppen:** een woord in een kop dat langer is dan de regel, breekt af (`overflow-wrap: anywhere` op `h1` tot `h6`).
-    Is het venster smaller dan 20em, dan met een koppelteken (`hyphens: auto`), en alleen in een woord van minstens 10 letters, met minstens 4 aan elke kant.
+    Is het venster smaller dan 20em, dan met een koppelteken (`hyphens: auto`), en alleen in een woord van minstens 6 letters, met minstens 3 aan elke kant.
+    Zo gaat een kort woord als "tegen" heel naar de volgende regel, en staat er nooit een losse letter van een woord op een regel.
     Bij gewone tekst is een venster van 320 pixels 20em, dus dit geldt alleen voor een telefoon met grotere tekst.
     Kent de browser de taal niet, dan breekt het woord zonder koppelteken.
     Een kop in een kaart met een knop voor een afbeelding blijft naast die knop.
@@ -6124,5 +6125,7 @@
   Na de wijziging maken deze onderdelen geen pagina breder, gemeten met de verzonnen gegevens van de toegankelijkheidscontrole, met alle uitklapvakken open.
   Chromium breekt "DOELPUNTENMAKERS" in hoofdletters met een koppelteken af als de pagina Nederlands is.
   Het zet ook een koppelteken in een woord aan het eind van een regel dat op de volgende regel had gepast, zoals "TE-GEN".
-  Daarom staan koppeltekens alleen aan onder 20em, en alleen in lange woorden.
-- **Alternatieven:** overal koppeltekens in koppen (dan verandert ook een kop met gewone tekst); nergens koppeltekens, alleen afbreken (een afgebroken woord zonder teken leest slechter); `overflow-wrap: anywhere` op `body` (dan breken ook woorden in een tabel die nu schuift); de links in de balk inkorten of verbergen op een telefoon (dan valt er iets weg); het tekstveld een vaste kleinere breedte geven (te smal met gewone tekst).
+  Daarom staan koppeltekens alleen aan onder 20em.
+  Daar nemen we het voor lief: met grote tekst op een telefoon kan een kop "TEST-DORP" tonen, ook als "TESTDORP" op de volgende regel had gepast.
+  Met een grens van 10 letters brak "UITSLAGEN" (9 letters) in een kaart op de pagina van een club zonder koppelteken af, met de N alleen op een regel.
+- **Alternatieven:** overal koppeltekens in koppen (dan verandert ook een kop met gewone tekst); koppeltekens alleen in woorden van 10 letters of meer (dan staat er een losse letter op een regel); nergens koppeltekens, alleen afbreken (een afgebroken woord zonder teken leest slechter); `overflow-wrap: anywhere` op `body` (dan breken ook woorden in een tabel die nu schuift); de links in de balk inkorten of verbergen op een telefoon (dan valt er iets weg); het tekstveld een vaste kleinere breedte geven (te smal met gewone tekst).
