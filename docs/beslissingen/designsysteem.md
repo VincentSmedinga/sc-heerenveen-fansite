@@ -6063,6 +6063,9 @@
   - **Strafschoppenserie:** de teams en de schoten blijven binnen de kaart.
     Alleen de tabel schuift opzij, in een eigen vak (`TableScroll`), zoals andere tabellen.
     Past de tabel, dan is het vak er voor een schermlezer niet.
+    Is de kaart smaller dan 15 rem, zoals met grote tekst op een telefoon, dan breekt een naam in de tabel alleen tussen woorden, en schuift de tabel verder.
+    Dat is dezelfde regel als _Een naam in een tabel breekt alleen tussen woorden, en de tabel schuift_.
+    Bij gewone tekst is de kaart op 320 pixels breder dan 15 rem, en breekt een naam zoals eerst.
   - **Opstelling:** de formatie breekt niet meer bij een streepje.
     Past ze niet naast de naam van de club, dan staat ze eronder.
     Een uitleg in de legenda staat onder zijn teken als hij er niet naast past.
@@ -6078,4 +6081,4 @@
   Met verlenging raakten 105 en 120 elkaar al bij gewone tekst op een telefoon.
   Na de wijziging maken deze onderdelen geen pagina breder, gemeten met tekst op 200 procent en met de tekstafstand van WCAG 1.4.12, van 320 tot 900 pixels, met de verzonnen gegevens.
   Bij gewone tekst ziet alles eruit zoals eerst, op de getallen onder de balk bij een verlenging na.
-- **Alternatieven:** de hele uitslag op één regel houden en de namen eerst laten afbreken (de uitslag is breder dan de kaart); "Voorbeschouwing" afbreken met een koppelteken (niet elke browser doet dat in het Nederlands); de strafschoppenserie als rijen onder elkaar in plaats van een tabel (een tweede vorm van dezelfde tabel); de getallen onder de balk kleiner maken (onleesbaar bij weinig ruimte); de stand boven een smal stuk afkappen, zoals eerst (dan staat er een half getal).
+- **Alternatieven:** de hele uitslag op één regel houden en de namen eerst laten afbreken (de uitslag is breder dan de kaart); "Voorbeschouwing" afbreken met een koppelteken (niet elke browser doet dat in het Nederlands); de strafschoppenserie als rijen onder elkaar in plaats van een tabel (een tweede vorm van dezelfde tabel); de getallen onder de balk kleiner maken (onleesbaar bij weinig ruimte); de stand boven een smal stuk afkappen, zoals eerst (dan staat er een half getal); de namen in de tabel van de strafschoppenserie overal laten afbreken, zoals eerst (dan staan er een of twee letters op een regel).

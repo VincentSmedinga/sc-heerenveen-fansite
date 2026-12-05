@@ -11,6 +11,7 @@
    * kicks wrap, and only the table scrolls sideways, in its own block (TableScroll).
    */
   .hf-match-penalty-series {
+    container: hf-match-penalty-series / inline-size;
     display: grid;
     gap: var(--hf-space-s);
     grid-template-columns: minmax(0, 1fr);
@@ -95,6 +96,23 @@
     td.hf-match-penalty-standing,
     thead th:last-child {
       padding-inline: var(--hf-space-s);
+    }
+  }
+
+  /*
+   * Where the card is too narrow for the table with whole words, as with large text, a word
+   * in a cell breaks only between words and the table scrolls, as in DataTable (#1813): a name
+   * of one or two letters a line can't be read. At 320 pixels with normal text the card is 16
+   * rem wide and the table fits as it did. With whole words the table needs about 17 rem.
+   */
+  @container hf-match-penalty-series (inline-size < 15rem) {
+    .hf-match-penalty-table :is(td, th) {
+      overflow-wrap: break-word;
+
+      /* What stands in the cell, such as the name of a player, breaks the same way. */
+      * {
+        overflow-wrap: inherit;
+      }
     }
   }
 

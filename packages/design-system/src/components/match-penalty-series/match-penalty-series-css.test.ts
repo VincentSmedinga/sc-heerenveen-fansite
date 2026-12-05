@@ -15,6 +15,13 @@ describe('match-penalty-series.css', () => {
     expect(css).not.toMatch(/overflow-x|scroll|min-inline-size|min-width/u)
   })
 
+  it('keeps the words of a cell whole where the card is narrow, so the table scrolls instead', () => {
+    expect(css).toMatch(/\.hf-match-penalty-series \{[^}]*container: hf-match-penalty-series \/ inline-size/su)
+    expect(css).toMatch(
+      /@container hf-match-penalty-series \(inline-size < 15rem\) \{\s*\.hf-match-penalty-table :is\(td, th\) \{[^}]*overflow-wrap: break-word;\s*\* \{\s*overflow-wrap: inherit/su,
+    )
+  })
+
   it('leaves an open space before the deciding rounds', () => {
     expect(css).toMatch(/\.hf-match-penalty-deciding \{\s*margin-inline-start: var\(--hf-space-s\)/u)
   })
