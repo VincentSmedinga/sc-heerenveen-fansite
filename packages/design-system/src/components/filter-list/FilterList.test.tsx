@@ -31,4 +31,10 @@ describe('FilterList', () => {
     expect(row).toContain('--hf-card-line-strong: var(--hf-colour-line-darker-surface-warm)')
     expect(row).toContain('--hf-card-line-graphic: var(--hf-colour-line-graphic-surface-warm)')
   })
+  it('has one column that is never wider than the list, so a wide field or name does not make the page wider', () => {
+    const css = readFileSync(join(import.meta.dirname, 'filter-list.css'), 'utf8').replace(/\/\*.*?\*\//gs, '')
+    const list = css.match(/\n {2}\.hf-filter-list \{([^}]*)/)?.[1] ?? ''
+
+    expect(list).toContain('grid-template-columns: minmax(0, 1fr);')
+  })
 })

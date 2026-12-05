@@ -129,3 +129,20 @@ describe('the anchor in heading.css', () => {
     expect(css).not.toMatch(/transition|animation|(?<!text-)transform|scroll-behavior/)
   })
 })
+
+describe('a long word in a heading', () => {
+  const base = /\n {2}:is\(h1, h2, h3, h4, h5, h6\) \{([^}]*)\}/.exec(css)?.[1] ?? ''
+  const narrow = /@media \(width < 20em\) \{\s*:is\(h1, h2, h3, h4, h5, h6\) \{([^}]*)\}/.exec(css)?.[1] ?? ''
+
+  it('breaks anywhere when it does not fit, also without a hyphen, so the page does not get wider (#1791)', () => {
+    expect(base).toContain('overflow-wrap: anywhere;')
+    expect(base).not.toContain('hyphens')
+  })
+
+  it('breaks with a hyphen only in a window narrower than 20em, a phone with larger text, and only a long word', () => {
+    expect(narrow).toContain('hyphens: auto;')
+    expect(narrow).toContain('hyphenate-limit-chars: 10 4 4;')
+    // Nowhere else, so headings with ordinary text keep their line breaks.
+    expect(css.match(/hyphens/g)).toHaveLength(1)
+  })
+})

@@ -7,9 +7,14 @@
  */
 
 @layer hf.components {
+  /*
+   * One column, never wider than the field's place, so a text field that is wider than that by
+   * itself, as with large text on a phone, gets as narrow as the place (#1791).
+   */
   .hf-field {
     display: grid;
     gap: var(--hf-space-xs);
+    grid-template-columns: minmax(0, 1fr);
 
     /* A field with a width of its own keeps it, instead of being stretched over the column. */
     > :is(input, select, textarea) {
@@ -29,6 +34,7 @@
   .hf-field-text {
     display: grid;
     gap: 0.125rem;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hf-field-label {

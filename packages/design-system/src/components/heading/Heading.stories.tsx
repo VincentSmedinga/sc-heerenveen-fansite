@@ -1,8 +1,12 @@
+import { expect } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
+import { expectInside, largeTextRoom } from '../../docs/large-text'
 import { Card } from '../card/Card'
 import { Text } from '../text/Text'
+import { WikipediaCredit } from '../wikipedia-credit/WikipediaCredit'
 import { Heading, headingLevels } from './Heading'
 
 const meta = preview.meta({
@@ -148,5 +152,58 @@ export const Target = meta.story({
         De uitslagen
       </Heading>
     </Card>
+  ),
+})
+
+export const Narrow = meta.story({
+  name: 'Op een smalle plek',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Zoals bij grote letters op een telefoon: een woord dat niet op de regel past, breekt af. Is het venster smaller dan 20em, zoals een telefoon met grote tekst, dan met een streepje, waar de browser de taal kent. Een kop in een kaart met een knop voor een afbeelding blijft naast die knop.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const room = canvasElement.querySelector('[data-room]') ?? canvasElement
+
+    await expectInside(room)
+
+    // The heading of the card stays beside the button: no line of it runs under the button.
+    const heading = room.querySelector('#smal-doelpuntenmakers')
+    const share = room.querySelector('.hf-card-share-button')
+    const range = document.createRange()
+
+    range.selectNodeContents(heading ?? room)
+
+    const right = Math.max(...[...range.getClientRects()].map((rect) => rect.right))
+
+    await expect(right).toBeLessThanOrEqual((share?.getBoundingClientRect().left ?? Infinity) + 0.5)
+  },
+  render: () => (
+    <div
+      data-room
+      style={{
+        display: 'grid',
+        gap: 'var(--hf-space-xl)',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        // The room inside a card on a phone with large text, and the padding of the card.
+        inlineSize: `calc(${largeTextRoom} + 2 * var(--hf-space-m))`,
+      }}
+    >
+      <Heading level={1}>Tegenstanders</Heading>
+      <Heading level={2}>Alle tegenstanders</Heading>
+      <Card
+        aria-labelledby="smal-doelpuntenmakers"
+        shareable={{ source: <WikipediaCredit compact lead="Gegevens van" /> }}
+        surface="soft"
+      >
+        <Heading id="smal-doelpuntenmakers" level={2}>
+          Doelpuntenmakers tegen Testdorp FC
+        </Heading>
+        <Text>De doelpuntenmakers van alle wedstrijden.</Text>
+      </Card>
+    </div>
   ),
 })
