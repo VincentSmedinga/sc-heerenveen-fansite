@@ -1,6 +1,9 @@
+import { expect } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
+import { expectInside, largeTextRoom } from '../../docs/large-text'
 import { Card } from '../card/Card'
 import { DescriptionList } from '../description-list/DescriptionList'
 import { Heading } from '../heading/Heading'
@@ -542,6 +545,50 @@ export const Results = meta.story({
 export const Cup = meta.story({
   name: 'Beker: na verlenging en na strafschoppen',
   render: renderCup,
+})
+
+export const CupNarrow = meta.story({
+  name: 'Na verlenging en strafschoppen op een smalle plek',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Zoals bij grote letters op een telefoon: de uitslag blijft heel, en de woorden over de verlenging en de strafschoppen gaan naar de volgende regel. Een schermlezer hoort hetzelfde.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const box = canvasElement.querySelector('[data-room]') ?? canvasElement
+
+    await expectInside(box)
+
+    // Each part of the result, such as "2–2" and "5–4 n.s.", stays on one line.
+    for (const part of box.querySelectorAll('.hf-match-score-part')) {
+      const lines = new Set([...part.getClientRects()].map((rect) => Math.round(rect.top)))
+
+      await expect(lines.size).toBe(1)
+    }
+  },
+  render: () => (
+    <div data-room style={{ inlineSize: largeTextRoom }}>
+      <Match
+        afterNinetyAgainst={2}
+        afterNinetyFor={2}
+        competition="KNVB Beker"
+        dateTime="2027-01-20"
+        extraTime
+        goalsAgainst={2}
+        goalsFor={2}
+        home={false}
+        opponent="Proefstad SV"
+        penaltiesAgainst={5}
+        penaltiesFor={4}
+        round="Achtste finale"
+        status="played"
+        time="wo 20 jan"
+      />
+    </div>
+  ),
 })
 
 export const Scorers = meta.story({

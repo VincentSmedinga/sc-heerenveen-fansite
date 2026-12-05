@@ -67,6 +67,16 @@ describe('MatchPenaltySeries', () => {
     expect(table?.querySelector('caption')?.classList.contains('hf-visually-hidden')).toBe(true)
   })
 
+  it('puts the table in a block of its own that scrolls sideways, named after it while it scrolls', () => {
+    const { container } = show()
+    const block = container.querySelector('.hf-match-penalty-scroll')
+
+    expect(block?.classList.contains('hf-table-scroll')).toBe(true)
+    expect(block?.firstElementChild?.tagName).toBe('TABLE')
+    // jsdom has no layout, so the block counts as one that can scroll.
+    expect(block?.getAttribute('aria-label')).toBe('Strafschoppenserie, stand 2–2')
+  })
+
   it('has column headers with a scope, none of them empty, and a row header for each round', () => {
     const { container } = show()
     const headers = [...container.querySelectorAll('thead th')]

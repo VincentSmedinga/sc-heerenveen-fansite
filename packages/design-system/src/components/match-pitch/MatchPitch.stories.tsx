@@ -1,6 +1,9 @@
+import { expect } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
+import { expectInside, largeTextRoom } from '../../docs/large-text'
 import { Card } from '../card/Card'
 import { MatchSubstitutes } from '../match-substitutes/MatchSubstitutes'
 import { Text } from '../text/Text'
@@ -265,6 +268,37 @@ export const HalfPitch = meta.story({
   },
   decorators: [phone],
   name: 'Het halve veld van sc Heerenveen',
+})
+
+export const HalfPitchNarrow = meta.story({
+  args: {
+    headingLevel: 3,
+    opponent: opponent(null),
+    ours: ours('4-2-3-1'),
+  },
+  name: 'Het halve veld op een smalle plek',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Zoals bij grote letters op een telefoon: de formatie blijft op één regel, en staat onder de naam van de club als ze er niet naast past.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const box = canvasElement.querySelector('[data-room]') ?? canvasElement
+    const name = box.querySelector('.hf-match-pitch-team-club')?.getBoundingClientRect()
+    const formation = box.querySelector('.hf-match-pitch-formation')
+
+    await expectInside(box)
+    await expect(formation?.getClientRects()).toHaveLength(1)
+    await expect(formation?.getBoundingClientRect().top ?? 0).toBeGreaterThanOrEqual(name?.bottom ?? 0)
+  },
+  render: (args) => (
+    <div data-room style={{ inlineSize: largeTextRoom }}>
+      <MatchPitch {...args} />
+    </div>
+  ),
 })
 
 export const HalfPitchOpponent = meta.story({

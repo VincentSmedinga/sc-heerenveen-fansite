@@ -2883,6 +2883,8 @@
 - **Waarom:** de balk is dun, en de cijfers erboven zijn dan altijd te lezen.
   Een schermlezer slaat de balk over en hoort per stuk de stand en de minuten, dus kleur is niet het enige teken.
 - **Alternatieven:** de cijfers in de balk (te klein, en in donker niet altijd leesbaar).
+- **Later:** zie _Met grote tekst past de pagina van een wedstrijd op een telefoon_ (5 december 2026): de stand staat er ook alleen als hij bij de grootte van de tekst in zijn stuk past.
+  Een stuk van een tiende blijft de ondergrens.
 
 ## De balk Wedstrijdverloop loopt bij een verlenging door tot 120 minuten
 
@@ -2893,6 +2895,8 @@
   Meer blessuretijd dan de ruimte past, komt aan het eind van die ruimte te staan.
 - **Waarom:** de pagina blijft daardoor één balk, ook bij een beker.
 - **Alternatieven:** een tweede balk voor de verlenging.
+- **Later:** zie _Met grote tekst past de pagina van een wedstrijd op een telefoon_ (5 december 2026): de markering staat er elke 15 minuten, maar het getal alleen als er ruimte voor is.
+  De verlenging, de stippellijn en de ruimte voor de blessuretijd blijven zoals ze zijn.
 
 ## De opstelling staat als veld, uit de formatie en de volgorde van de spelers
 
@@ -6042,3 +6046,36 @@
   In Op deze dag liepen de namen over de uitslag, en Alle, Thuis en Uit braken met tekst op 150 procent in losse letters.
   Na de wijziging maken deze onderdelen geen pagina breder, gemeten met de tekstgrootte van de browser op 150 en 200 procent en met de tekstafstand, op 320 en 360 pixels, met de verzonnen gegevens.
 - **Alternatieven:** de legenda en de tabel samen laten schuiven (de legenda hoort bij de pagina, niet bij de tabel); de uitslag inkorten of de namen afkappen (dan valt er iets weg); keuzes over twee regels laten doorlopen, ook met script (een rij van twee en een van één leest niet als één keuze); een keuzelijst in plaats van de schakelaar op een smalle plek (een tweede bediening voor dezelfde keuze).
+
+## Met grote tekst past de pagina van een wedstrijd op een telefoon
+
+- **Datum:** 5 december 2026
+- **Besluit:** dezelfde regel als in #1791 en #1793: eerst afbreken, dan onder elkaar, en niets verbergen (#1792).
+  Een deel van de getallen onder een balk mag weg als er weinig ruimte is.
+  - **Uitslag in `Match`:** de uitslag zelf blijft heel, zoals "2–2".
+    "n.v. (2–2)," en "5–4 n.s." zijn elk een deel dat heel blijft, en de regel mag tussen de delen afbreken.
+    Zo gaat de toevoeging over verlenging en strafschoppen naar de volgende regel.
+    De tekst en wat een schermlezer hoort, blijven gelijk.
+    Op deze dag houdt zijn eigen regel: daar breekt de uitslag nooit af.
+  - **Wedstrijdkop:** de kop, `MatchPitch`, `MatchPenaltySeries` en `MatchScoreBar` zijn zo breed als hun plek en nooit breder.
+    Een woord in de pil dat langer is dan de regel, zoals "Voorbeschouwing", breekt binnen de pil af.
+    Een kolom van `DescriptionList` is minstens 8 rem, of de hele breedte waar de lijst smaller is.
+  - **Strafschoppenserie:** de teams en de schoten blijven binnen de kaart.
+    Alleen de tabel schuift opzij, in een eigen vak (`TableScroll`), zoals andere tabellen.
+    Past de tabel, dan is het vak er voor een schermlezer niet.
+  - **Opstelling:** de formatie breekt niet meer bij een streepje.
+    Past ze niet naast de naam van de club, dan staat ze eronder.
+    Een uitleg in de legenda staat onder zijn teken als hij er niet naast past.
+  - **Wedstrijdverloop:** elke markering blijft, maar het getal eronder staat er alleen als er ruimte is.
+    De volgorde is: eerst 0 en 90, dan 45, dan de rest.
+    Met verlenging is het eerst 0 en 120, dan 60, dan 30 en 90, dan de rest.
+    De grenzen staan in rem, dus met grote tekst staan er minder getallen, en geen twee raken elkaar.
+    De stand boven een stuk staat er alleen als hij bij de grootte van de tekst in het stuk past.
+  - **Schakelaar:** de tekst van `Switch` breekt af, ook in een woord dat langer is dan de regel.
+- **Waarom:** met de tekst van de browser op 200 procent maakte "2–2 n.v. (2–2), 5–4 n.s." `/wedstrijden`, de pagina van een seizoen en de pagina van een club 67 pixels te breed op 320 en 27 op 360.
+  Op de pagina van een wedstrijd stak de kaart Strafschoppenserie tot 140 pixels uit, de formatie 32, "Voorbeschouwing" 7 en "Ververs automatisch" 6.
+  Onder de balk raakten 75 en 90 elkaar van 320 tot 468 pixels.
+  Met verlenging raakten 105 en 120 elkaar al bij gewone tekst op een telefoon.
+  Na de wijziging maken deze onderdelen geen pagina breder, gemeten met tekst op 200 procent en met de tekstafstand van WCAG 1.4.12, van 320 tot 900 pixels, met de verzonnen gegevens.
+  Bij gewone tekst ziet alles eruit zoals eerst, op de getallen onder de balk bij een verlenging na.
+- **Alternatieven:** de hele uitslag op één regel houden en de namen eerst laten afbreken (de uitslag is breder dan de kaart); "Voorbeschouwing" afbreken met een koppelteken (niet elke browser doet dat in het Nederlands); de strafschoppenserie als rijen onder elkaar in plaats van een tabel (een tweede vorm van dezelfde tabel); de getallen onder de balk kleiner maken (onleesbaar bij weinig ruimte); de stand boven een smal stuk afkappen, zoals eerst (dan staat er een half getal).

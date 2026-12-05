@@ -5,6 +5,7 @@ import { Heading, type HeadingLevel } from '../heading/Heading'
 import { MatchIcon } from '../match-icon/MatchIcon'
 import { type MatchPlayerName } from '../match-timeline/MatchTimeline'
 import { PlayerName } from '../player-name/PlayerName'
+import { TableScroll } from '../table-scroll/TableScroll'
 import { type MatchPenaltyResult, penaltySeriesFigures } from './penalty-series'
 
 export type { MatchPenaltyResult } from './penalty-series'
@@ -119,43 +120,45 @@ export const MatchPenaltySeries = ({
         <Team goals={ours} kicks={rounds.map((round) => round.ours)} name={ourClub} />
         <Team goals={theirs} kicks={rounds.map((round) => round.theirs)} name={opponent} />
       </div>
-      <table className="hf-match-penalty-table">
-        <caption className="hf-visually-hidden">
-          Strafschoppenserie, stand {ours}–{theirs}
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">
-              <span aria-hidden="true">Nr.</span>
-              <span className="hf-visually-hidden">Ronde</span>
-            </th>
-            <th scope="col">{ourClub}</th>
-            <th scope="col">{opponent}</th>
-            <th scope="col">Stand</th>
-          </tr>
-        </thead>
-        <tbody>
-          {figures.map(({ number, round, standing }) => (
-            <tr key={number}>
-              <th scope="row">{number}</th>
-              <td>
-                <Kick kick={round.ours} />
-              </td>
-              <td>
-                <Kick kick={round.theirs} />
-              </td>
-              <td className="hf-match-penalty-standing">
-                <span aria-hidden="true">
-                  {standing[0]}–{standing[1]}
-                </span>
-                <span className="hf-visually-hidden">
-                  {standing[0]} tegen {standing[1]}
-                </span>
-              </td>
+      <TableScroll className="hf-match-penalty-scroll" label={`Strafschoppenserie, stand ${ours}–${theirs}`}>
+        <table className="hf-match-penalty-table">
+          <caption className="hf-visually-hidden">
+            Strafschoppenserie, stand {ours}–{theirs}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">
+                <span aria-hidden="true">Nr.</span>
+                <span className="hf-visually-hidden">Ronde</span>
+              </th>
+              <th scope="col">{ourClub}</th>
+              <th scope="col">{opponent}</th>
+              <th scope="col">Stand</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {figures.map(({ number, round, standing }) => (
+              <tr key={number}>
+                <th scope="row">{number}</th>
+                <td>
+                  <Kick kick={round.ours} />
+                </td>
+                <td>
+                  <Kick kick={round.theirs} />
+                </td>
+                <td className="hf-match-penalty-standing">
+                  <span aria-hidden="true">
+                    {standing[0]}–{standing[1]}
+                  </span>
+                  <span className="hf-visually-hidden">
+                    {standing[0]} tegen {standing[1]}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableScroll>
     </div>
   )
 }

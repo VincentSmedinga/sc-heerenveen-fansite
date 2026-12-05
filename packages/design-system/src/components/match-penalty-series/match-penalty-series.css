@@ -6,14 +6,20 @@
  */
 
 @layer hf.components {
+  /*
+   * The card is as wide as its room and never wider, also with large text: the teams and the
+   * kicks wrap, and only the table scrolls sideways, in its own block (TableScroll).
+   */
   .hf-match-penalty-series {
     display: grid;
     gap: var(--hf-space-s);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hf-match-penalty-teams {
     display: grid;
     gap: var(--hf-space-s);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* The name and the total on a line, the kicks under them on a line of their own. */
@@ -21,7 +27,7 @@
     align-items: center;
     display: grid;
     gap: var(--hf-space-xs) var(--hf-space-s);
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .hf-match-penalty-name {
@@ -61,7 +67,10 @@
     margin-inline-start: var(--hf-space-s);
   }
 
-  /* The cells of the table: the icon and the player on one line that wraps, never scrolls. */
+  /*
+   * The cells of the table: the icon and the player on one line that wraps. A table that is
+   * still too wide, as with large text, scrolls in its own block.
+   */
   .hf-match-penalty-table {
     /* Tighter than other tables: the names need the room on a phone of 320 pixels. */
     td,

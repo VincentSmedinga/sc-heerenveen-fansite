@@ -1,16 +1,18 @@
 /*
  * How the score stood during a match: a thin bar with a piece for each score, the score as
- * small text above a piece that is wide enough, and a mark with the minute every 15 minutes
- * under it. The component gives each element its place as a share of the bar, in custom
- * properties, and the rows stack on top of each other. The bar is decoration for a screen
- * reader (aria-hidden), and the text for a screen reader has the same scores, so colour is
- * never the only sign.
+ * small text above a piece that is wide enough, and a mark every 15 minutes under it, with the
+ * minute where there is room. The component gives each element its place as a share of the
+ * bar, in custom properties, and the rows stack on top of each other. The bar is decoration for
+ * a screen reader (aria-hidden), and the text for a screen reader has the same scores, so
+ * colour is never the only sign.
  */
 
 @layer hf.components {
+  /* As wide as its place and never wider, also with large text. */
   .hf-match-score-bar {
     display: grid;
     gap: var(--hf-space-xs);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* The graphic is the container of the rows, and of the dashed line through all three. */
@@ -31,14 +33,21 @@
     block-size: var(--hf-size-bar-thin);
   }
 
+  /* The row of the marks asks how wide it is, to choose the numbers that fit under them. */
+  .hf-match-score-bar-ticks {
+    container: hf-match-score-bar-ticks / inline-size;
+  }
+
   /*
    * The score sits in the middle of its piece. It is small text in the colour of the text, so
    * it reaches 4.5:1 on every surface in light and in dark. The piece it belongs to is as wide
-   * as the text allows or wider, so the text does not run into the score next to it; what is
-   * wider than its piece is cut off at the edge rather than laid over a neighbour.
+   * as the text allows or wider, so the text does not run into the score next to it. The score
+   * is the container of its text: on a piece narrower than the text, as with large text, the
+   * score is left out rather than cut off at the edge or laid over a neighbour.
    */
   .hf-match-score-bar-score {
     color: var(--hf-colour-text-default);
+    container: hf-match-score-bar-score / inline-size;
     font-size: var(--hf-meta-font-size);
     font-variant-numeric: tabular-nums;
     font-weight: var(--hf-figure-font-weight);
@@ -49,6 +58,29 @@
     position: absolute;
     text-align: center;
     white-space: nowrap;
+  }
+
+  /*
+   * The text is 0.55 rem a digit and 0.45 rem for the dash, so "1–0" needs 1.6 rem, "10–0" 2.15
+   * rem and "10–10" 2.7 rem.
+   */
+  @container hf-match-score-bar-score (inline-size < 1.6rem) {
+    .hf-match-score-bar-score-text {
+      display: none;
+    }
+  }
+
+  @container hf-match-score-bar-score (inline-size < 2.15rem) {
+    .hf-match-score-bar-score-wide .hf-match-score-bar-score-text,
+    .hf-match-score-bar-score-wider .hf-match-score-bar-score-text {
+      display: none;
+    }
+  }
+
+  @container hf-match-score-bar-score (inline-size < 2.7rem) {
+    .hf-match-score-bar-score-wider .hf-match-score-bar-score-text {
+      display: none;
+    }
   }
 
   /*
@@ -133,6 +165,53 @@
       &::before {
         margin-inline-end: 0;
       }
+    }
+  }
+
+  /*
+   * A number sits under a mark only where the row has room for it with a gap to the next one
+   * (see tickLevel in MatchScoreBar.tsx). The first and the last mark always have one; level 1
+   * adds 45, or 60 with extra time; level 2 adds 30 and 90 with extra time; level 3 adds the
+   * rest. The mark itself always stays. The widths are in rem, so with large text fewer numbers
+   * show on the same row, and no two touch. A number is 0.55 rem a digit, with 0.5 rem between
+   * two, and the last one ends at its mark.
+   */
+  .hf-match-score-bar-tick-level-1,
+  .hf-match-score-bar-tick-level-2,
+  .hf-match-score-bar-tick-level-3 {
+    & .hf-match-score-bar-minute {
+      display: none;
+    }
+  }
+
+  @container hf-match-score-bar-ticks (inline-size >= 4.5rem) {
+    .hf-match-score-bar-tick-level-1 .hf-match-score-bar-minute {
+      display: inline;
+    }
+  }
+
+  @container hf-match-score-bar-ticks (inline-size >= 14.5rem) {
+    .hf-match-score-bar-tick-level-3 .hf-match-score-bar-minute {
+      display: inline;
+    }
+  }
+
+  /* With extra time the row runs to 120, so the marks are closer and 120 is wider. */
+  @container hf-match-score-bar-ticks (inline-size < 5.5rem) {
+    .hf-match-score-bar-ticks-extra-time .hf-match-score-bar-tick-level-1 .hf-match-score-bar-minute {
+      display: none;
+    }
+  }
+
+  @container hf-match-score-bar-ticks (inline-size >= 10.5rem) {
+    .hf-match-score-bar-tick-level-2 .hf-match-score-bar-minute {
+      display: inline;
+    }
+  }
+
+  @container hf-match-score-bar-ticks (inline-size < 26.5rem) {
+    .hf-match-score-bar-ticks-extra-time .hf-match-score-bar-tick-level-3 .hf-match-score-bar-minute {
+      display: none;
     }
   }
 

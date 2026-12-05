@@ -1,6 +1,9 @@
+import { expect } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
+import { expectInside, largeTextRoom } from '../../docs/large-text'
 import { Card } from '../card/Card'
 import { type MatchPenaltyKick, type MatchPenaltyRound, MatchPenaltySeries } from './MatchPenaltySeries'
 
@@ -92,4 +95,30 @@ export const DecidingRounds = meta.story({
 export const UnknownPlayer = meta.story({
   args: { headingLevel: 2, opponent: 'Testdorp FC', rounds: unknownPlayer },
   name: 'Een schot van een onbekende speler',
+})
+
+export const Narrow = meta.story({
+  args: { headingLevel: 2, opponent: 'Testdorp FC', rounds: decidingRounds },
+  name: 'Op een smalle plek',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Zoals bij grote letters op een telefoon: de teams en de schoten blijven binnen de kaart, en alleen de tabel schuift opzij in haar eigen vak.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const box = canvasElement.querySelector('[data-room]') ?? canvasElement
+    const block = box.querySelector('.hf-table-scroll')
+
+    // The heading is #1791: a word of a heading that is longer than the line.
+    await expectInside(box, 'h2')
+    await expect(block?.scrollWidth ?? 0).toBeGreaterThan(block?.clientWidth ?? 0)
+  },
+  render: (args) => (
+    <div data-room style={{ inlineSize: largeTextRoom }}>
+      <MatchPenaltySeries {...args} />
+    </div>
+  ),
 })

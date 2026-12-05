@@ -91,12 +91,20 @@
   }
 
   /*
-   * The result keeps its digits the same width and stays on one line, so "2–0" is never split.
-   * The dash of a match that is not played yet is lighter, since it says only "against".
+   * The result keeps its digits the same width. The dash of a match that is not played yet is
+   * lighter, since it says only "against".
    */
   .hf-match-score {
     font-variant-numeric: tabular-nums;
     font-weight: var(--hf-figure-font-weight);
+  }
+
+  /*
+   * A part of the result stays on one line, so "2–0" is never split. The words about extra time
+   * and the shoot-out are parts of their own, "n.v. (2–2)," and "5–4 n.s.", so with large text
+   * a narrow line breaks between them and the result stays whole.
+   */
+  .hf-match-score-part {
     white-space: nowrap;
   }
 

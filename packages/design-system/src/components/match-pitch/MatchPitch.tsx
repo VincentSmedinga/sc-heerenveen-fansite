@@ -204,17 +204,19 @@ export const MatchPitch = ({
 
               return (
                 <span className="hf-match-pitch-team-name" key={placed.team.name}>
-                  <span
-                    aria-hidden="true"
-                    className={classNames(
-                      'hf-match-pitch-swatch',
-                      isOurs && 'hf-match-pitch-swatch-ours',
-                      club !== undefined && 'hf-match-pitch-swatch-club',
-                    )}
-                    style={club === undefined ? undefined : ({ '--hf-club-colour': club } as CSSProperties)}
-                  />
-                  {placed.team.name}
-                  <Tag>{placed.formation ?? ''}</Tag>
+                  <span className="hf-match-pitch-team-club">
+                    <span
+                      aria-hidden="true"
+                      className={classNames(
+                        'hf-match-pitch-swatch',
+                        isOurs && 'hf-match-pitch-swatch-ours',
+                        club !== undefined && 'hf-match-pitch-swatch-club',
+                      )}
+                      style={club === undefined ? undefined : ({ '--hf-club-colour': club } as CSSProperties)}
+                    />
+                    {placed.team.name}
+                  </span>
+                  <Tag className="hf-match-pitch-formation">{placed.formation ?? ''}</Tag>
                 </span>
               )
             })}

@@ -1,6 +1,7 @@
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
+import { expectInside, largeTextRoom } from '../../docs/large-text'
 import { Card } from '../card/Card'
 import { Heading } from '../heading/Heading'
 import { Time } from '../time/Time'
@@ -247,4 +248,25 @@ export const PreviewWithReferee = meta.story({
     pill: 'Voorbeschouwing',
   },
   name: 'Voorbeschouwing met de scheidsrechter na het stadion',
+})
+
+export const PreviewNarrow = meta.story({
+  args: Preview.input.args,
+  name: 'Voorbeschouwing op een smalle plek',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Zoals bij grote letters op een telefoon: de kop blijft binnen de kaart, en een woord dat langer is dan de regel, zoals "Voorbeschouwing", breekt binnen de pil af.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expectInside(canvasElement.querySelector('[data-room]') ?? canvasElement)
+  },
+  render: (args) => (
+    <div data-room style={{ inlineSize: largeTextRoom }}>
+      <MatchHeader {...args} />
+    </div>
+  ),
 })

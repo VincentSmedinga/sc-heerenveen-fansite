@@ -32,6 +32,12 @@ export type ScoreBarSegment = {
 }
 
 export type ScoreBarTick = {
+  /**
+   * How much room the mark needs before it shows its number. 0 is the first and the last mark,
+   * which always have one. 1 is the middle: 45, or 60 with extra time. 2 is 30 and 90 with
+   * extra time, and 3 every other mark. match-score-bar.css says from which width each shows.
+   */
+  level: 0 | 1 | 2 | 3
   minute: number
   /** Where the mark sits on the bar, from 0 to 100. */
   position: number
@@ -93,6 +99,20 @@ const lengthOf = (extraTime: boolean) =>
     ? endOfExtraTime + stoppageRoom.firstHalf + stoppageRoom.regular + stoppageRoom.extraTime
     : fullTime + stoppageRoom.firstHalf + stoppageRoom.regular
 
+/** How much room a mark needs before it shows its number: see `ScoreBarTick`. */
+const tickLevel = (minute: number, lastMinute: number, extraTime: boolean): ScoreBarTick['level'] =>
+  minute === 0 || minute === lastMinute
+    ? 0
+    : extraTime
+      ? minute % 60 === 0
+        ? 1
+        : minute % 30 === 0
+          ? 2
+          : 3
+      : minute % 45 === 0
+        ? 1
+        : 3
+
 const clock = (minute: number, stoppageMinutes: number) =>
   stoppageMinutes > 0 ? `${minute}+${stoppageMinutes}` : String(minute)
 
@@ -149,7 +169,11 @@ export function scoreBarLayout(goals: readonly ScoreBarGoal[], extraTime: boolea
   const ticks: ScoreBarTick[] = []
 
   for (let minute = 0; minute <= lastMinute; minute += tickInterval) {
-    ticks.push({ minute, position: place(barMinutes(minute, 0, extraTime)) })
+    ticks.push({
+      level: tickLevel(minute, lastMinute, extraTime),
+      minute,
+      position: place(barMinutes(minute, 0, extraTime)),
+    })
   }
 
   return {

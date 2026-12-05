@@ -75,6 +75,14 @@ describe('scoreBarLayout', () => {
     expect(tickInterval).toBe(15)
   })
 
+  it('shows the number of the first and the last mark always, and the middle before the others', () => {
+    const levels = (extraTime: boolean) =>
+      Object.fromEntries(scoreBarLayout([], extraTime).ticks.map((tick) => [tick.minute, tick.level]))
+
+    expect(levels(false)).toEqual({ 0: 0, 15: 3, 30: 3, 45: 1, 60: 3, 75: 3, 90: 0 })
+    expect(levels(true)).toEqual({ 0: 0, 15: 3, 30: 2, 45: 3, 60: 1, 75: 3, 90: 2, 105: 3, 120: 0 })
+  })
+
   it('puts the marks in order, the first at the start and none past the end', () => {
     for (const extraTime of [false, true]) {
       const { ticks } = scoreBarLayout([], extraTime)
