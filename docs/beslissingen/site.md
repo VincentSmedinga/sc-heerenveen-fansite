@@ -10399,6 +10399,10 @@
     De gearceerde staven en de stippellijn volgen het niveau van de selectie, zoals eerst.
   - **Een seizoen zonder spelers:** laat de regel van een seizoen niemand over, dan staat het niet op de kaarten.
     In de kopie van acceptatie van 25 november 2026 komt dat niet voor.
+  - **Drie uitzonderingen:** Meer van telt rijen, en de twee kaarten tellen personen.
+    Een rij zonder persoon telt dus alleen in Meer van, en een persoon met twee rijen in één seizoen telt daar twee keer.
+    Heeft een persoon geen land en zijn rij wel, dan neemt Meer van het land van de rij en de kaarten niet.
+    In de kopie van acceptatie van 25 november 2026 komt geen van de drie voor.
   - **Wat bezoekers zien:** in die kopie tellen 1992/93, 1997/98, 2006/07 en 2026/27 een tot zeven spelers minder.
 - **Waarom:** twee kaarten over hetzelfde seizoen moeten hetzelfde getal geven, en de lijst van de selectie op Spelers laat die spelers ook weg.
   De twee kaarten op Historie lezen dezelfde gegevens, dus ze veranderen samen.

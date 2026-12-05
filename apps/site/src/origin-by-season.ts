@@ -63,7 +63,10 @@ export function originBySeasonOf(
       }
 
       // The rule of the fact on Spelers ("Meer van"), over the same players (`squadPersonsOf`),
-      // so the two give the same numbers for a season.
+      // so the two give the same numbers for a season, with three exceptions (#1954). The fact
+      // counts rows: a row without a person, and a person twice with two rows in one season.
+      // And it takes the country of the row when the person has none. None of the three is in
+      // the copy of acceptance of 25 November 2026.
       const { foreign, known } = foreignPlayersOf(squad.map((person) => ({ country: countryOf(person) })))
 
       return {
