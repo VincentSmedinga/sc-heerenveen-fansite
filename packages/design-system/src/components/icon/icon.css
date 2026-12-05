@@ -25,12 +25,18 @@
   }
 
   /*
-   * The icon with the last word of a link, or the first word of a button, so a line never breaks between them and the icon
-   * never stands alone on a line. See attachIcon.
+   * The icon with the letter next to it, of the last word of a link or the first word of a
+   * button, so a line never breaks between them and the icon never stands alone on a line. The
+   * rest of the word may break anywhere, but only when the word does not fit on a line of its
+   * own, so the icon stays inside its button or card with large text too. See attachIcon.
    */
   .hf-icon-head,
   .hf-icon-tail {
     white-space: nowrap;
+  }
+
+  .hf-icon-word {
+    overflow-wrap: anywhere;
   }
 
   /* The text of a button is bold, so its icon is a little larger to stand next to it. The line stays as thick. */

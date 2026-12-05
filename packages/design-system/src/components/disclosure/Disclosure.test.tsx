@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { Disclosure } from './Disclosure'
@@ -77,5 +79,16 @@ describe('Disclosure', () => {
     )
 
     expect(container.querySelector('.hf-disclosure-value')).toBeNull()
+  })
+})
+
+describe('the CSS of Disclosure', () => {
+  it('lets a word of the summary that is longer than the line break, so the arrow stays inside the border', () => {
+    // jsdom doesn't apply rules in a cascade layer, so the test reads the text, without
+    // comments.
+    const css = readFileSync(join(import.meta.dirname, 'disclosure.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const summary = css.slice(css.indexOf('> summary {'))
+
+    expect(summary.slice(0, summary.indexOf('}'))).toContain('overflow-wrap: anywhere;')
   })
 })

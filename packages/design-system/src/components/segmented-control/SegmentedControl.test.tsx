@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { measureOptions } from './measure-options'
 import { SegmentedControl } from './SegmentedControl'
@@ -12,6 +12,10 @@ const options = [
 measureOptions()
 
 describe('SegmentedControl', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
   it('is a group with a name, with a button for each option', () => {
     render(<SegmentedControl label="Thema" onChange={vi.fn()} options={options} value="light" />)
 
@@ -44,7 +48,9 @@ describe('SegmentedControl', () => {
 
     expect(light.querySelector('svg')?.getAttribute('fill')).toBe('none')
     expect(dark.querySelector('svg')?.getAttribute('fill')).toBe('currentColor')
-    expect(light.querySelector('.hf-segmented-label')?.firstElementChild?.className).toBe('hf-icon-head')
+    expect(light.querySelector('.hf-segmented-label')?.firstElementChild?.firstElementChild?.className).toBe(
+      'hf-icon-head',
+    )
     expect(light.textContent).toBe('Licht')
     expect(dark.textContent).toBe('Donker')
   })
@@ -105,8 +111,11 @@ describe('SegmentedControl', () => {
     const group = screen.getByRole('group', { name: 'Thema' })
 
     expect(group.style.getPropertyValue('--hf-segmented-x')).toBe('80px')
+    expect(group.style.getPropertyValue('--hf-segmented-y')).toBe('0px')
     expect(group.style.getPropertyValue('--hf-segmented-width')).toBe('80px')
+    expect(group.style.getPropertyValue('--hf-segmented-height')).toBe('44px')
     expect(group.hasAttribute('data-placed')).toBe(true)
+    expect(group.hasAttribute('data-stacked')).toBe(false)
 
     rerender(
       <SegmentedControl
@@ -119,6 +128,34 @@ describe('SegmentedControl', () => {
 
     expect(group.style.getPropertyValue('--hf-segmented-x')).toBe('160px')
     expect(group.style.getPropertyValue('--hf-segmented-width')).toBe('80px')
+  })
+
+  it('places the thumb again when the group or its place changes size', () => {
+    const watched: Element[] = []
+    const callbacks: (() => void)[] = []
+
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          callbacks.push(callback)
+        }
+
+        disconnect() {}
+
+        observe(target: Element) {
+          watched.push(target)
+        }
+      },
+    )
+    render(
+      <div data-testid="place">
+        <SegmentedControl label="Thema" onChange={vi.fn()} options={options} value="dark" />
+      </div>,
+    )
+
+    expect(watched).toEqual([screen.getByRole('group', { name: 'Thema' }), screen.getByTestId('place')])
+    expect(callbacks).toHaveLength(1)
   })
 
   it('leaves the thumb out when the value is none of the options', () => {
@@ -160,5 +197,28 @@ describe('SegmentedControl', () => {
     const button = screen.getByRole('button', { name: 'Licht' })
 
     expect(button.querySelector('.hf-segmented-label')?.getAttribute('data-label')).toBe('Licht')
+  })
+})
+
+// Last in the file: it measures the options under each other, and gives jsdom its own
+// measures back after it.
+describe('SegmentedControl with options that do not fit side by side', () => {
+  measureOptions('stacked')
+
+  it('puts the options under each other, and the thumb under the pressed one', () => {
+    render(
+      <SegmentedControl
+        label="Thema"
+        onChange={vi.fn()}
+        options={[...options, { label: 'Systeem', value: 'system' }]}
+        value="system"
+      />,
+    )
+    const group = screen.getByRole('group', { name: 'Thema' })
+
+    expect(group.hasAttribute('data-stacked')).toBe(true)
+    expect(group.style.getPropertyValue('--hf-segmented-x')).toBe('0px')
+    expect(group.style.getPropertyValue('--hf-segmented-y')).toBe('88px')
+    expect(group.style.getPropertyValue('--hf-segmented-height')).toBe('44px')
   })
 })

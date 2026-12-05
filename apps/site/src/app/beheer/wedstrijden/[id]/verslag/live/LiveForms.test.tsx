@@ -66,7 +66,7 @@ describe('the forms of the quick screen', () => {
     expect(html).not.toContain('Wie scoorde?')
     expect(html).toContain('>Rood<')
     expect(html).not.toContain('Geel-rood')
-    expect(html).toMatch(/<button type="submit"><span class="hf-icon-head"><svg/u)
+    expect(html).toMatch(/<button type="submit"><span class="hf-icon-word"><span class="hf-icon-head"><svg/u)
   })
 
   it('has no repeated question in the open part of an event', () => {

@@ -64,7 +64,9 @@ describe('the link "Spelregels" under the ScoreGrid (issue 1455)', () => {
 
     const html = render(false)
 
-    expect(html).toContain('<a href="/fans/spelregels#prognose"><span class="hf-icon-tail">Spelregels<svg')
-    expect(html.indexOf('Na 90 minuten')).toBeLessThan(html.indexOf('Spelregels'))
+    expect(html).toContain(
+      '<a href="/fans/spelregels#prognose"><span class="hf-icon-word">Spelregel<span class="hf-icon-tail">s<svg',
+    )
+    expect(html.indexOf('Na 90 minuten')).toBeLessThan(html.indexOf('Spelregel<span'))
   })
 })

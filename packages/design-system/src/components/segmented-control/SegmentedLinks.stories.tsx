@@ -27,7 +27,7 @@ const meta = preview.meta({
       description: {
         component: [
           'Dezelfde baan met een knop als SegmentedControl, voor een keuze die een adres is, zoals de wedstrijden die een pagina telt. Je kiest hem als de keuze in het adres moet staan en ook zonder JavaScript moet werken.',
-          'Elke keuze is zo breed als zijn tekst, dus een schakelaar met drie keuzes is korter dan een met vijf. Staat hij op een plek die smaller is dan hijzelf, zoals de werkbalk van een pagina, dan wordt hij strakker: iets kleinere letters en minder ruimte aan weerskanten. De plek beslist dat, de pagina niet.',
+          'Elke keuze is zo breed als zijn tekst, dus een schakelaar met drie keuzes is korter dan een met vijf. Staat hij op een plek die smaller is dan hijzelf, zoals de werkbalk van een pagina, dan wordt hij strakker: iets kleinere letters en minder ruimte aan weerskanten. De plek beslist dat, de pagina niet. Passen de keuzes dan nog niet naast elkaar, dan staan ze onder elkaar.',
           'Geef de schakelaar met `place` een plek, zoals `stand`, dan schuift de knop als de volgende pagina dezelfde schakelaar met een andere keuze heeft.',
         ].join('\n'),
       },
@@ -95,29 +95,42 @@ export const HomeAndAway = meta.story({
 
 export const HomeAndAwayCramped = meta.story({
   args: HomeAndAway.input.args,
-  name: 'Thuis en uit op een heel smalle plek',
+  name: 'Thuis en uit onder elkaar op een heel smalle plek',
   parameters: {
     docs: {
       description: {
         story:
-          'Past een pictogram niet naast het woord, zoals bij grote letters op een telefoon, dan komt het erboven.',
+          'Passen de keuzes niet naast elkaar, zoals bij grote letters op een telefoon, dan staan ze onder elkaar. Een woord breekt nooit in losse letters.',
       },
     },
   },
   play: async ({ canvas }) => {
     await document.fonts.ready
 
-    for (const option of canvas.getAllByRole('link')) {
+    const group = canvas.getByRole('group')
+    const links = canvas.getAllByRole('link')
+
+    // The options stand under each other, each as wide as the track, and the thumb is under
+    // the chosen one.
+    await expect(group).toHaveAttribute('data-stacked')
+    await expect(new Set(links.map((link) => link.offsetLeft)).size).toBe(1)
+    await expect(new Set(links.map((link) => link.offsetTop)).size).toBe(links.length)
+    await expect(group.style.getPropertyValue('--hf-segmented-y')).toBe(`${links[1]?.offsetTop ?? 0}px`)
+
+    for (const option of links) {
       const box = option.getBoundingClientRect()
       const content = document.createRange()
 
       content.selectNodeContents(option.querySelector('.hf-segmented-label') ?? option)
 
-      // Every word and icon stays inside its own option, give or take half a pixel.
+      // Every word and icon stays inside its own option, give or take half a pixel, on one
+      // line.
       for (const part of content.getClientRects()) {
         await expect(part.left).toBeGreaterThanOrEqual(box.left - 0.5)
         await expect(part.right).toBeLessThanOrEqual(box.right + 0.5)
       }
+
+      await expect(new Set([...content.getClientRects()].map((part) => Math.round(part.top))).size).toBe(1)
     }
   },
   // As wide as a phone of 320px leaves it with letters of twice the size.

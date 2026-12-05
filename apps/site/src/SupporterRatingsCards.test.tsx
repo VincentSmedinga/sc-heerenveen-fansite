@@ -69,7 +69,7 @@ describe('the card Cijfers van de fans', () => {
     expect(html).not.toContain('<form')
     expect(html).not.toContain('<select')
     expect(html).toContain(`href="${yearWinnersPath}"`)
-    expect(html).toContain('Uitblinker van het <span class="hf-icon-tail">jaar')
+    expect(html).toContain('Uitblinker van het <span class="hf-icon-word">jaa<span class="hf-icon-tail">r')
   })
 
   it('says there was no election in an earlier season without a player', () => {

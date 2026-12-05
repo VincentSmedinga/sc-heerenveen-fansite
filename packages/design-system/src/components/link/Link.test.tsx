@@ -38,8 +38,10 @@ describe('Link', () => {
     )
     const link = screen.getByRole('link')
 
-    expect(link.innerHTML).toMatch(/^Alle <span class="hf-icon-tail">podcasts<svg [^>]*class="hf-icon"/)
-    expect(link.lastElementChild?.lastElementChild?.tagName).toBe('svg')
+    expect(link.innerHTML).toMatch(
+      /^Alle <span class="hf-icon-word">podcast<span class="hf-icon-tail">s<svg [^>]*class="hf-icon"/,
+    )
+    expect(link.querySelector('.hf-icon-tail')?.lastElementChild?.tagName).toBe('svg')
   })
 
   it('puts the arrow to the left in front of the text, because it points back', () => {
@@ -50,7 +52,7 @@ describe('Link', () => {
     )
 
     expect(screen.getByRole('link').innerHTML).toMatch(
-      /^<span class="hf-icon-head"><svg [^>]*class="hf-icon"[^>]*>.*<\/svg>Vorige<\/span>$/,
+      /^<span class="hf-icon-word"><span class="hf-icon-head"><svg [^>]*class="hf-icon"[^>]*>.*<\/svg>V<\/span>orige<\/span>$/,
     )
   })
 

@@ -1,4 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { CardLink } from '../card-link/CardLink'
@@ -86,5 +88,26 @@ describe('OnThisDay', () => {
     rerender(<OnThisDay intro="Twee keer." matches={matches} title="Titel" />)
 
     expect(screen.queryByRole('link')).toBeNull()
+  })
+})
+
+describe('the CSS of OnThisDay', () => {
+  // jsdom doesn't apply rules in a cascade layer, so the test reads the text, without comments.
+  const css = readFileSync(join(import.meta.dirname, 'on-this-day.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const rule = (selector: string) => {
+    const start = css.indexOf(`${selector} {`)
+
+    return css.slice(start, css.indexOf('}', start))
+  }
+
+  it('keeps the result whole, and puts it under the clubs when it does not fit beside them', () => {
+    expect(rule('.hf-on-this-day-match')).toContain('flex-wrap: wrap;')
+    expect(rule('.hf-on-this-day-score')).toContain('white-space: nowrap;')
+    expect(rule('.hf-on-this-day-score')).toContain('margin-inline-start: auto;')
+  })
+
+  it('lets the clubs break between their words first, never narrower than their longest word', () => {
+    expect(rule('.hf-on-this-day-clubs')).not.toContain('min-inline-size')
+    expect(rule('.hf-on-this-day-clubs')).toContain('max-inline-size: 100%;')
   })
 })

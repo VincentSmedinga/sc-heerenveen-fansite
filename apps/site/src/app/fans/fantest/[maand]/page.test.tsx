@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { QuizState, QuizView } from '#src/fans/fantest'
 
+import { withoutIcons } from '#src/without-icons'
+
 import FantestMonthPage, { generateMetadata } from './page'
 
 const { closedFigures, currentSupporter, findAnswers, loadQuiz, useActionState } = vi.hoisted(() => ({
@@ -175,7 +177,7 @@ describe('the page of a month of the Fantest', () => {
       const html = await render()
 
       expect(html).toContain('href="/fans/fantest/2003-05"')
-      expect(html).toContain('Opnieuw')
+      expect(withoutIcons(html)).toContain('Opnieuw')
     })
 
     it('has no percentages and no average for a month with too few participants', async () => {

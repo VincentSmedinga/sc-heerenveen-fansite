@@ -392,7 +392,7 @@ describe('the match', () => {
     ]) {
       expect(html).toContain(`>${label}`)
     }
-    expect(html).toMatch(/Doelpunt<\/span> toevoegen<\/button>/u)
+    expect(html).toMatch(/D<\/span>oelpunt<\/span> toevoegen<\/button>/u)
     expect(html).not.toContain('Weghalen')
     // The hidden first button makes Enter save.
     expect(html.indexOf('value="opslaan"')).toBeLessThan(html.indexOf('value="doelpunt-toevoegen"'))

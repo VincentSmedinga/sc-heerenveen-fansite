@@ -3748,6 +3748,9 @@
   Op 320 pixels is de werkbalk 288 pixels breed en past vijf keuzes na de extra stap in ongeveer 278 pixels.
   Een zijkolom van ongeveer 16 rem, op een telefoon op zijn kant met een grote inzet, is smaller dan dat: daar breekt het langste woord, maar de pagina scrolt niet zijwaarts.
 - **Alternatieven:** een extra rij onder de kop als hij te breed is (de projecteigenaar wilde geen terugvalrij); een kleinere schakelaar met minder keuzes; de grenzen uit de inhoud van de schakelaar laten volgen (een containerquery kan niet vragen naar de breedte van wat erin staat).
+- **Later:** zie _Met grote tekst breken legenda's en Op deze dag eerst af, en keuzes die niet naast elkaar passen staan onder elkaar_ (5 december 2026).
+  Het langste woord breekt niet meer: passen de keuzes na de strakke stap nog niet naast elkaar, dan staan ze onder elkaar.
+  De strakke stap blijft zoals hier staat.
 
 ## De werkbalk staat naast de kop, de terugkeerlink heeft een gebied, en Kop 1 en Kop 2 krijgen meer lucht
 
@@ -5995,3 +5998,47 @@
   - hele cijfers met +¼, +½ en +¾: drie rijen knoppen per speler, en terug naar een heel cijfer vraagt zonder JavaScript een vierde knop;
   - het bereik 3 tot 10, of 1 tot 10 zoals eerst, plus +½: drie rijen op een telefoon;
   - het getal naast de naam met JavaScript, in een clientcomponent.
+
+## Een pictogram blijft bij de letter naast zich, en het woord mag afbreken als het niet op een regel past
+
+- **Datum:** 5 december 2026
+- **Besluit:** `attachIcon` zet het pictogram met alleen de letter ernaast in een groep die niet afbreekt (`hf-icon-tail` of `hf-icon-head`) (#1793).
+  Het hele woord staat eromheen in een `span` met `overflow-wrap: anywhere` (`hf-icon-word`).
+  - Een woord dat op een regel past, blijft heel: de regel breekt ervoor, zoals eerst.
+  - Een woord dat langer is dan de regel, zoals "doelpuntenmakers" met tekst op 200 procent op 320 pixels, breekt af.
+    Het pictogram blijft bij de laatste letter, binnen de knop of de kaart.
+  - Dit geldt voor `Link`, `CardLink`, `Button`, `Pagination` en de keuzes van `SegmentedControl` en `SegmentedLinks`.
+    `keep: 'letter'` blijft voor een e-mailadres en een kop met een anker, waar het element zelf zegt hoe het woord breekt.
+  - Een `Disclosure` laat een woord van de samenvatting afbreken als het niet op de regel past, zodat de pijl binnen de rand blijft.
+- **Waarom:** met de groep om het hele woord maakten "Alle doelpuntenmakers", "Per thuiswedstrijd" en de links op `/bronnen` en `/privacy` een pagina op 320 pixels te breed.
+  Het pictogram van de knop met alle hoofdtrainers stond buiten de knop.
+  Een breuk vóór het pictogram is er in Chromium en WebKit altijd, ook met `overflow-wrap`.
+  Daarom moet de letter in de groep, en kan het hele woord dat niet zijn.
+- **Alternatieven:** een woordverbinder (U+2060) tussen het woord en het pictogram; de browser breekt dan toch ervoor als het woord net past en het pictogram niet.
+  De groep als `inline-flex`; dan valt de onderstreping van een link weg.
+  Het pictogram met CSS achter het woord; elk pictogram is een eigen `svg`.
+
+## Met grote tekst breken legenda's en Op deze dag eerst af, en keuzes die niet naast elkaar passen staan onder elkaar
+
+- **Datum:** 5 december 2026
+- **Besluit:** dezelfde regel als in #1791: eerst afbreken, dan onder elkaar, en niets verbergen (#1793).
+  - **Legenda:** een item is een inline blok tot de breedte van de regel, zonder `white-space: nowrap`.
+    Past het op de regel, dan blijft het heel; anders breekt het tussen zijn woorden.
+    Het item is zo breed als zijn woorden (`max-content`), tot de breedte van de legenda, en de legenda is hoogstens zo breed als haar alinea.
+    Een breedte die het item zelf zoekt, telt de ruimte achter het item niet mee, en breekt een item dat nog op de regel past.
+    Het pictogram en het eerste woord staan in een groep die niet afbreekt (`hf-table-legend-head`).
+    Een voetnoot onder de legenda breekt af als een gewone zin.
+  - **Op deze dag:** de namen van de clubs breken eerst tussen hun woorden.
+    Past de uitslag dan nog niet naast het langste woord, dan staat ze rechts onder de clubs.
+    De uitslag breekt nooit af, ook niet met de regel van de strafschoppen.
+  - **Keuzes:** `SegmentedControl` en `SegmentedLinks` breken geen woord meer in losse letters.
+    Passen de keuzes niet naast elkaar, dan zet `useSegmentedThumb` `data-stacked` op de groep, en staan ze onder elkaar, elk zo breed als de baan.
+    De knop schuift dan op en neer; hij krijgt ook een hoogte en een plek in de hoogte.
+    Verandert de maat van de groep of van haar plek, dan probeert de groep de keuzes eerst weer naast elkaar.
+    Zonder script lopen de keuzes door op zoveel regels als nodig.
+    Elke keuze is minstens zo hoog als de baan, 44 of 36 pixels.
+- **Waarom:** met tekst op 200 procent maakten "doelpunten (voor–tegen)" en "punten per wedstrijd" `/wedstrijden/europa` en `/wedstrijden/historie` 81 pixels te breed op 320 en 41 op 360.
+  Op `/tegenstanders` deed "punten (3 per winst, 1 per gelijkspel)" dat al met alleen de tekstafstand van WCAG 1.4.12: 34 pixels op 320 en 12 op 360, gemeten voor het issue.
+  In Op deze dag liepen de namen over de uitslag, en Alle, Thuis en Uit braken met tekst op 150 procent in losse letters.
+  Na de wijziging maken deze onderdelen geen pagina breder, gemeten met de tekstgrootte van de browser op 150 en 200 procent en met de tekstafstand, op 320 en 360 pixels, met de verzonnen gegevens.
+- **Alternatieven:** de legenda en de tabel samen laten schuiven (de legenda hoort bij de pagina, niet bij de tabel); de uitslag inkorten of de namen afkappen (dan valt er iets weg); keuzes over twee regels laten doorlopen, ook met script (een rij van twee en een van één leest niet als één keuze); een keuzelijst in plaats van de schakelaar op een smalle plek (een tweede bediening voor dezelfde keuze).

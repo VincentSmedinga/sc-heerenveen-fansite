@@ -545,7 +545,7 @@ describe('the page of a club', () => {
       const linkOf = (label: string) =>
         [...card.matchAll(/<a [^>]*>(?:(?!<\/a>).)*<\/a>/g)]
           .map(([link]) => link)
-          .find((link) => plain(link) === label) ?? ''
+          .find((link) => plain(withoutIcons(link)) === label) ?? ''
 
       expect(linkOf('Alle')).not.toContain('<svg')
       expect(linkOf('Thuis')).toMatch(/<svg [^>]*fill="currentColor"/)

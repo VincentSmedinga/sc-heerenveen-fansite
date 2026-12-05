@@ -3,19 +3,30 @@
 @layer hf.components {
   /*
    * The legend under a table: an icon and a word for each column, with room between the items
-   * and no commas. An item does not break between its icon and its word, and the items wrap
-   * where the line is full. The lines of a legend that wraps are balanced, so a legend is not
-   * five items on the first line and one on the second. Balancing needs a block, so the legend
-   * is an inline block.
+   * and no commas. The items wrap where the line is full, and an item that fits on a line stays
+   * whole. An item longer than the line, such as "punten (3 per winst, 1 per gelijkspel)" with
+   * large text on a phone, breaks between its words; its icon stays with the first word. The
+   * lines of a legend that wraps are balanced, so a legend is not five items on the first line
+   * and one on the second. Balancing needs a block, so the legend is an inline block.
+   *
+   * An item is as wide as its words, up to the width of the legend, and the legend is at most
+   * as wide as its paragraph. A width that the item finds itself would leave out the room
+   * behind it, and break an item that still fits on the line.
    */
   .hf-table-legend {
     display: inline-block;
+    max-inline-size: 100%;
     text-wrap: balance;
   }
 
   .hf-table-legend-item {
     display: inline-block;
+    inline-size: max-content;
     margin-inline-end: 1.25em;
+    max-inline-size: 100%;
+  }
+
+  .hf-table-legend-head {
     white-space: nowrap;
   }
 
@@ -34,7 +45,10 @@
     display: none;
   }
 
-  /* A footnote of a table, on a line of its own right under the legend. */
+  /*
+   * A footnote of a table, on a line of its own right under the legend. It breaks between its
+   * words like any sentence, so it never makes the page wider.
+   */
   .hf-table-footnote {
     display: block;
   }

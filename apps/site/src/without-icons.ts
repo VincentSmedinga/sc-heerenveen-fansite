@@ -7,6 +7,8 @@ export const withoutIcons = (html: string) =>
   html
     .replace(/<svg\b.*?<\/svg>/g, '')
     .replace(/<span class="hf-icon-(?:head|tail)">(.*?)<\/span>/g, '$1')
+    // The word around such a group, which may break: after the group, so it holds no span.
+    .replace(/<span class="hf-icon-word">(.*?)<\/span>/g, '$1')
     // The word joiner that keeps an icon behind small print with the text before it.
     .replaceAll('\u2060', '')
 

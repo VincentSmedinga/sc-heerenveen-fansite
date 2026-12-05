@@ -12,39 +12,49 @@ const html = (node: React.ReactNode) => {
 }
 
 describe('attachIcon', () => {
-  it('puts the icon behind the last word, in a group that does not break', () => {
+  it('puts the icon behind the last letter of the last word, in a group that does not break', () => {
     expect(html(attachIcon('Alle podcasts', icon, 'after'))).toBe(
-      'Alle <span class="hf-icon-tail">podcasts<svg data-testid="icon"></svg></span>',
+      'Alle <span class="hf-icon-word">podcast<span class="hf-icon-tail">s<svg data-testid="icon"></svg></span></span>',
     )
   })
 
-  it('puts the icon in front of the first word, in a group that does not break', () => {
+  it('puts the icon in front of the first letter of the first word, in a group that does not break', () => {
     expect(html(attachIcon('Laad 5 meer', icon, 'before'))).toBe(
-      '<span class="hf-icon-head"><svg data-testid="icon"></svg>Laad</span> 5 meer',
+      '<span class="hf-icon-word"><span class="hf-icon-head"><svg data-testid="icon"></svg>L</span>aad</span> 5 meer',
     )
   })
 
-  it('groups a text of one word whole', () => {
+  it('puts the word with the icon in a span that may break, so a word longer than the line breaks', () => {
+    const { container } = render(<p>{attachIcon('Alle doelpuntenmakers', icon, 'after')}</p>)
+
+    expect(container.querySelector('.hf-icon-word')?.textContent).toBe('doelpuntenmakers')
+    expect(container.querySelector('.hf-icon-word > .hf-icon-tail')?.textContent).toBe('s')
+  })
+
+  it('takes a text of one word whole in the span', () => {
     expect(html(attachIcon('Volgende', icon, 'after'))).toBe(
-      '<span class="hf-icon-tail">Volgende<svg data-testid="icon"></svg></span>',
+      '<span class="hf-icon-word">Volgend<span class="hf-icon-tail">e<svg data-testid="icon"></svg></span></span>',
     )
     expect(html(attachIcon('Vorige', icon, 'before'))).toBe(
-      '<span class="hf-icon-head"><svg data-testid="icon"></svg>Vorige</span>',
+      '<span class="hf-icon-word"><span class="hf-icon-head"><svg data-testid="icon"></svg>V</span>orige</span>',
+    )
+    expect(html(attachIcon('A', icon, 'after'))).toBe(
+      '<span class="hf-icon-word"><span class="hf-icon-tail">A<svg data-testid="icon"></svg></span></span>',
     )
   })
 
   it('leaves out the white space at the end of the last word and at the start of the first', () => {
     expect(html(attachIcon('Alle podcasts \n', icon, 'after'))).toBe(
-      'Alle <span class="hf-icon-tail">podcasts<svg data-testid="icon"></svg></span>',
+      'Alle <span class="hf-icon-word">podcast<span class="hf-icon-tail">s<svg data-testid="icon"></svg></span></span>',
     )
     expect(html(attachIcon('\n  Laad 5 meer', icon, 'before'))).toBe(
-      '<span class="hf-icon-head"><svg data-testid="icon"></svg>Laad</span> 5 meer',
+      '<span class="hf-icon-word"><span class="hf-icon-head"><svg data-testid="icon"></svg>L</span>aad</span> 5 meer',
     )
   })
 
   it('splits the last text of several children, and keeps the rest as it is', () => {
     expect(html(attachIcon([<b key="a">Apple</b>, ' Podcasts nu'], icon, 'after'))).toBe(
-      '<b>Apple</b> Podcasts <span class="hf-icon-tail">nu<svg data-testid="icon"></svg></span>',
+      '<b>Apple</b> Podcasts <span class="hf-icon-word">n<span class="hf-icon-tail">u<svg data-testid="icon"></svg></span></span>',
     )
   })
 

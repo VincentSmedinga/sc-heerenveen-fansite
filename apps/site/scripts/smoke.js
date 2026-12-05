@@ -936,7 +936,7 @@ await withEmptyDatabase((database) =>
     assert.match(html, /We hebben nog geen nieuws gevonden\. Kijk straks nog eens\./)
     // With no headlines there is no count line, and the link to the archive has its new name.
     assert.doesNotMatch(html, /artikelen? over de laatste/)
-    assert.match(html, /<a href="\/nieuws">Al het <span[^>]*>nieuws<svg/)
+    assert.match(html, /<a href="\/nieuws">Al het <span class="hf-icon-word">nieuw<span class="hf-icon-tail">s<svg/)
     assert.doesNotMatch(html, /Alle nieuws/)
     // The homepage has no text about the sources; the footer links to them.
     assert.doesNotMatch(html, /Welke media we volgen/)
@@ -1027,7 +1027,7 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(archiveHtml, /<fieldset|type="checkbox"/)
     assert.match(archiveHtml, /<section class="hf-page-section"[^>]*>.*<h2[^>]*>Podcasts<\/h2>.*<\/section>/s)
     assert.doesNotMatch(archiveHtml, /Wedstrijden<\/h2>|Stand<\/h2>|Nieuwste discussies/)
-    assert.match(html, /<a href="\/nieuws">Al het <span class="hf-icon-tail">nieuws</)
+    assert.match(html, /<a href="\/nieuws">Al het <span class="hf-icon-word">nieuw<span class="hf-icon-tail">s</)
     assert.equal((await fetch(`${origin}/nieuws?bron=leeuwarder-courant`)).status, 404)
     assert.equal((await fetch(`${origin}/nieuws?bron=bestaat-niet`)).status, 404)
     assert.equal((await fetch(`${origin}/nieuws?bron=leeuwarder-courant&bron=nos`)).status, 404)
@@ -1082,10 +1082,13 @@ await withEmptyDatabase((database) =>
     )
     assert.doesNotMatch(archiveHtml, /Archief/)
     assert.match(matchesHtml, /Testdorp FC/)
-    assert.match(matchesHtml, /<a href="\/wedstrijden\/seizoen">Onze plek in de <span class="hf-icon-tail">competitie</)
     assert.match(
       matchesHtml,
-      /<a href="\/wedstrijden\/seizoen#verloop-van-het-seizoen">Het verloop van het <span class="hf-icon-tail">seizoen</,
+      /<a href="\/wedstrijden\/seizoen">Onze plek in de <span class="hf-icon-word">competiti<span class="hf-icon-tail">e</,
+    )
+    assert.match(
+      matchesHtml,
+      /<a href="\/wedstrijden\/seizoen#verloop-van-het-seizoen">Het verloop van het <span class="hf-icon-word">seizoe<span class="hf-icon-tail">n</,
     )
     // The cards with figures are on the theme pages: none of them is left on this one.
     assert.doesNotMatch(matchesHtml, /id="(?:onze-plek-in-de-competitie|reeksen|doelpuntenmakers|records)"/)
@@ -1147,7 +1150,7 @@ await withEmptyDatabase((database) =>
 
     assert.match(
       previewHtml,
-      /<a [^>]*href="\/fans\/prognose#wedstrijd-\d+"[^>]*>Voorspel als (?:<span class="hf-icon-tail">)?eerste/,
+      /<a [^>]*href="\/fans\/prognose#wedstrijd-\d+"[^>]*>Voorspel als (?:<span class="hf-icon-word">eerst<span class="hf-icon-tail">e|eerste)/,
     )
     // The page of a match has the bar of Wedstrijden under the menu, as the page of its season
     // has, with no current sub-page and the theme pages of its season (#1320). The match is of
@@ -1426,7 +1429,7 @@ await withEmptyDatabase((database) =>
     // anchor and no link to it on this page.
     assert.doesNotMatch(
       goalsHtml,
-      /id="(?:doelpuntenmakers|topscorers)"|Alle <span class="hf-icon-tail">doelpuntenmakers/,
+      /id="(?:doelpuntenmakers|topscorers)"|Alle <span class="hf-icon-word">doelpuntenmaker<span class="hf-icon-tail">s/,
     )
     // The made-up season has finished reports with a formation, so Rondom counts them (#1216).
     assert.match(await (await fetch(`${origin}/wedstrijden/rondom`)).text(), /aria-labelledby="formaties"/)
@@ -2174,7 +2177,7 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(opponentsHtml, /<th[^>]*scope="col"[^>]*><button/)
     assert.match(opponentsHtml, /<span class="hf-visually-hidden">punten<\/span>/)
     assert.match(opponentsHtml, /<span class="hf-visually-hidden">doelsaldo<\/span>/)
-    assert.match(opponentsHtml, /punten(?:<!-- -->)? \(3 per winst, 1 per gelijkspel\).*?doelsaldo/)
+    assert.match(opponentsHtml, /punten(?:<!-- -->|<\/span>)? \(3 per winst, 1 per gelijkspel\).*?doelsaldo/)
     // The line under the list says how many clubs it has, and since when. The made-up matches
     // go back to 1992/93, a season with two points for a win, and the line says that the list
     // counts three all the same.
@@ -2546,7 +2549,7 @@ await withServer({ database: unreachable.href, siteEnv: 'acceptance' }, async (s
   // assistive technology.
   assert.match(
     sourcesHtml,
-    /<a href="https:\/\/forum\.heerenveen\.org">het <span class="hf-icon-tail">forum<svg aria-hidden="true" class="hf-icon"/,
+    /<a href="https:\/\/forum\.heerenveen\.org">het <span class="hf-icon-word">foru<span class="hf-icon-tail">m<svg aria-hidden="true" class="hf-icon"/,
   )
   assert.match(sourcesHtml, /<a href="\/bronnen">Probeer het opnieuw<\/a>/)
   assert.match(sourcesHtml, /<a href="\/">Naar de homepage<\/a>/)
@@ -2667,14 +2670,19 @@ await withEmptyDatabase((database) =>
     assert.ok(cupAddress && cupAnchor, 'the cup match must have a page and a card of its own')
     assert.match(
       await (await fetch(origin + cupAddress)).text(),
-      new RegExp(`<a [^>]*href="/fans/prognose#${cupAnchor}"[^>]*>Voorspel als (?:<span class="hf-icon-tail">)?eerste`),
+      new RegExp(
+        `<a [^>]*href="/fans/prognose#${cupAnchor}"[^>]*>Voorspel als (?:<span class="hf-icon-word">eerst<span class="hf-icon-tail">e|eerste)`,
+      ),
     )
     // The scoring is for everybody, and a visitor has no list of predictions.
     assert.match(predictionHtml, /De telling van de Fansite\. Hoogstens 30 punten per wedstrijd\./)
     assert.doesNotMatch(predictionHtml, /Jouw voorspellingen/)
     // The card Stand with the way to the whole ranking, which says nothing was predicted yet.
     assert.match(predictionHtml, /<h2[^>]*>Stand<\/h2>/)
-    assert.match(predictionHtml, /<a [^>]*href="\/fans\/prognose\/stand"[^>]*>Hele <span class="hf-icon-tail">stand</)
+    assert.match(
+      predictionHtml,
+      /<a [^>]*href="\/fans\/prognose\/stand"[^>]*>Hele <span class="hf-icon-word">stan<span class="hf-icon-tail">d</,
+    )
 
     const ranking = await fetch(`${origin}/fans/prognose/stand`)
 
@@ -2734,7 +2742,10 @@ await withEmptyDatabase((database) =>
     assert.equal(fantestRanking.headers.get('x-robots-tag'), 'noindex, nofollow')
     // The card of the game on Fans, with its way to the page.
     assert.match(html, /<h2[^>]*>Uitblinker<\/h2>/)
-    assert.match(html, /<a [^>]*href="\/fans\/uitblinker"[^>]*>Naar de <span class="hf-icon-tail">Uitblinker</)
+    assert.match(
+      html,
+      /<a [^>]*href="\/fans\/uitblinker"[^>]*>Naar de <span class="hf-icon-word">Uitblinke<span class="hf-icon-tail">r</,
+    )
 
     // The game Fjouwer: a visitor sees the card with the next match and the way in, no list of
     // players, and no search engine may index it. Fans has its card, with a link.
@@ -2758,7 +2769,10 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(fourHtml, /Eerdere wedstrijden/)
     assert.equal(four.headers.get('cache-control'), 'no-store')
     assert.equal(four.headers.get('x-robots-tag'), 'noindex, nofollow')
-    assert.match(html, /<a [^>]*href="\/fans\/fjouwer"[^>]*>Naar <span class="hf-icon-tail">Fjouwer</)
+    assert.match(
+      html,
+      /<a [^>]*href="\/fans\/fjouwer"[^>]*>Naar <span class="hf-icon-word">Fjouwe<span class="hf-icon-tail">r</,
+    )
 
     // The rules of all games: a card for each game that is on, for everybody.
     const rules = await fetch(`${origin}/fans/spelregels`)
@@ -2770,7 +2784,7 @@ await withEmptyDatabase((database) =>
     assert.match(rulesHtml, /<h2[^>]*id="account"/)
     assert.match(
       predictionHtml,
-      /<a [^>]*href="\/fans\/spelregels#prognose"[^>]*><span class="hf-icon-tail">Spelregels</,
+      /<a [^>]*href="\/fans\/spelregels#prognose"[^>]*><span class="hf-icon-word">Spelregel<span class="hf-icon-tail">s</,
     )
   }),
 )

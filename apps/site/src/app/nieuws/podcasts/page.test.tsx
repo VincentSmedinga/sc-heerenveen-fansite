@@ -354,10 +354,10 @@ describe('the card about the podcast in the section with the filter', () => {
 
     expect(links).toHaveLength(2)
     expect(links[0]).toMatch(
-      /Omroep Abe op <\/span>Apple <span class="hf-icon-tail">Podcasts<svg aria-hidden="true" class="hf-icon"/,
+      /Omroep Abe op <\/span>Apple <span class="hf-icon-word">Podcast<span class="hf-icon-tail">s<svg aria-hidden="true" class="hf-icon"/,
     )
     expect(links[1]).toMatch(
-      /Omroep Abe op <\/span><span class="hf-icon-tail">Spotify<svg aria-hidden="true" class="hf-icon"/,
+      /Omroep Abe op <\/span><span class="hf-icon-word">Spotif<span class="hf-icon-tail">y<svg aria-hidden="true" class="hf-icon"/,
     )
     expect(links.map((content) => content.replace(/<svg.*?<\/svg>/, '').replace(/<[^>]*>/g, ''))).toEqual([
       'Omroep Abe op Apple Podcasts',
@@ -492,10 +492,10 @@ describe('the pagination', () => {
     const next = html.match(/<a class="hf-pagination-link hf-pagination-next".*?<\/a>/)?.[0] ?? ''
 
     expect(previous).toMatch(
-      /rel="prev"><span class="hf-icon-head"><svg aria-hidden="true" class="hf-icon"[^>]*><path d="M13.5 8h-11"><\/path>.*<\/svg>Vorige<\/span><\/a>$/,
+      /rel="prev"><span class="hf-icon-word"><span class="hf-icon-head"><svg aria-hidden="true" class="hf-icon"[^>]*><path d="M13.5 8h-11"><\/path>.*<\/svg>V<\/span>orige<\/span><\/a>$/,
     )
     expect(next).toMatch(
-      /rel="next"><span class="hf-icon-tail">Volgende<svg aria-hidden="true" class="hf-icon"[^>]*><path d="M2.5 8h11"><\/path>.*<\/svg><\/span><\/a>$/,
+      /rel="next"><span class="hf-icon-word">Volgend<span class="hf-icon-tail">e<svg aria-hidden="true" class="hf-icon"[^>]*><path d="M2.5 8h11"><\/path>.*<\/svg><\/span><\/span><\/a>$/,
     )
   })
 

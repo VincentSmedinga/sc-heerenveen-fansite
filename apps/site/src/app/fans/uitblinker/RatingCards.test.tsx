@@ -128,7 +128,9 @@ describe('the other cards', () => {
     expect(html).toContain('zeven dagen')
     expect(html).toContain('wijzigen')
     expect(html).toContain('zien alle fans de uitslag')
-    expect(html).toContain('<a href="/fans/spelregels#uitblinker"><span class="hf-icon-tail">Spelregels<svg')
+    expect(html).toContain(
+      '<a href="/fans/spelregels#uitblinker"><span class="hf-icon-word">Spelregel<span class="hf-icon-tail">s<svg',
+    )
   })
 })
 
@@ -315,9 +317,9 @@ describe('the card Eerdere winnaars', () => {
     expect(html).toContain('7,8')
     expect(html).toContain('Thuis tegen Sparta Rotterdam, 3–1')
     expect(html).toContain('Uit tegen Ajax, 2–2')
-    expect(html).toContain('>Alle <span class="hf-icon-tail">wedstrijden<svg')
+    expect(html).toContain('>Alle <span class="hf-icon-word">wedstrijde<span class="hf-icon-tail">n<svg')
     expect(html).toContain(
-      'href="/fans/uitblinker/van-het-jaar">Uitblinker van het <span class="hf-icon-tail">jaar<svg',
+      'href="/fans/uitblinker/van-het-jaar">Uitblinker van het <span class="hf-icon-word">jaa<span class="hf-icon-tail">r<svg',
     )
     expect(html.indexOf('Dylan Vente')).toBeLessThan(html.indexOf('Andries Noppert'))
   })
@@ -328,7 +330,7 @@ describe('the card Eerdere winnaars', () => {
     expect(html).toMatch(/<h2[^>]*>Eerdere winnaars<\/h2>/)
     expect(html).toContain('Dit seizoen is er nog geen Uitblinker.')
     expect(html).not.toContain('hf-winner-list')
-    expect(html).toContain('>Alle <span class="hf-icon-tail">wedstrijden<svg')
+    expect(html).toContain('>Alle <span class="hf-icon-word">wedstrijde<span class="hf-icon-tail">n<svg')
     expect(html).toContain('href="/fans/uitblinker/van-het-jaar"')
   })
 })

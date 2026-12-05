@@ -143,7 +143,9 @@ describe('the page Over ons', () => {
 
   it('draws the icon for a link to another site behind "ons forum" only, hidden from screen readers', () => {
     const iconLinks = [
-      ...plain.matchAll(/<a href="([^"]*)">(?:[^<]*)<span class="hf-icon-tail">[^<]*<svg aria-hidden="true"/g),
+      ...plain.matchAll(
+        /<a href="([^"]*)">(?:[^<]*)<span class="hf-icon-word">[^<]*<span class="hf-icon-tail">[^<]*<svg aria-hidden="true"/g,
+      ),
     ]
 
     expect(iconLinks.map(([, href]) => href)).toEqual(['https://forum.heerenveen.org'])
