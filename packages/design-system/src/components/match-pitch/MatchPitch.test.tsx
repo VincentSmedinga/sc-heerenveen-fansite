@@ -68,6 +68,9 @@ describe('MatchPitch', () => {
 
     expect(names[0]?.textContent).toBe('sc Heerenveen4-3-3')
     expect(names[1]?.textContent).toBe('Testdorp FC3-5-2')
+    // The swatch stays with the name; the formation is a part of its own that can go under it.
+    expect(names[0]?.querySelector('.hf-match-pitch-team-club .hf-match-pitch-swatch')).not.toBeNull()
+    expect(names[0]?.querySelector('.hf-match-pitch-formation')?.textContent).toBe('4-3-3')
     expect(container.querySelector('.hf-match-pitch-swatch-ours')).not.toBeNull()
     expect(container.querySelectorAll('.hf-match-pitch-swatch')).toHaveLength(2)
   })

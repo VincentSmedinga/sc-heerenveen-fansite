@@ -6,10 +6,14 @@
  */
 
 @layer hf.components {
+  /*
+   * A column is at least 8 rem, or the whole width where the list is narrower, as in the head
+   * of a match with large text on a phone.
+   */
   .hf-description-list {
     display: grid;
     gap: var(--hf-space-s) var(--hf-space-l);
-    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
   }
 
   /* This layer comes after hf.typography, so this wins over the weight of `.hf-meta`. */

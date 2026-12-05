@@ -18,10 +18,12 @@
  */
 
 @layer hf.components {
+  /* As wide as its place and never wider, also with large text: what is in it wraps. */
   .hf-match-pitch {
     container: hf-match-pitch / inline-size;
     display: grid;
     gap: var(--hf-space-s);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* Above the pitch: each team with the colour of its disc and its formation. */
@@ -32,11 +34,28 @@
     justify-content: space-between;
   }
 
+  /*
+   * The club and its formation on a line. The formation stays on one line, so "4-2-3-1" never
+   * breaks at a dash; when it does not fit beside the name, as with large text, it stands under
+   * it. The swatch stays with the name, and a name longer than the line breaks.
+   */
   .hf-match-pitch-team-name {
     align-items: center;
     display: flex;
+    flex-wrap: wrap;
     font-weight: var(--hf-strong-font-weight);
     gap: var(--hf-space-xs);
+  }
+
+  .hf-match-pitch-team-club {
+    align-items: center;
+    display: flex;
+    gap: var(--hf-space-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .hf-match-pitch-formation {
+    white-space: nowrap;
   }
 
   .hf-match-pitch-swatch {
@@ -228,10 +247,16 @@
     margin: 0;
     padding: 0;
 
+    /*
+     * The words stand beside their sign, or under it where they do not fit, as with large text;
+     * a word longer than the line breaks.
+     */
     > li {
       align-items: center;
       display: flex;
+      flex-wrap: wrap;
       gap: var(--hf-space-xs);
+      overflow-wrap: anywhere;
     }
   }
 

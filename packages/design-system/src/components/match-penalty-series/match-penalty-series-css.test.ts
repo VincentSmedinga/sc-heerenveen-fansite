@@ -9,10 +9,17 @@ describe('match-penalty-series.css', () => {
     expect(css).toMatch(/\.hf-match-penalty-total \{[^}]*font-family: var\(--hf-font-family-display\)/su)
   })
 
-  it('lets the kicks wrap and the words of a cell break, so nothing scrolls sideways on a phone', () => {
+  it('lets the kicks wrap and the words of a cell break, and leaves scrolling to TableScroll', () => {
     expect(css).toMatch(/\.hf-match-penalty-kicks \{[^}]*flex-wrap: wrap/su)
     expect(css).toMatch(/overflow-wrap: anywhere/u)
     expect(css).not.toMatch(/overflow-x|scroll|min-inline-size|min-width/u)
+  })
+
+  it('keeps the words of a cell whole where the card is narrow, so the table scrolls instead', () => {
+    expect(css).toMatch(/\.hf-match-penalty-series \{[^}]*container: hf-match-penalty-series \/ inline-size/su)
+    expect(css).toMatch(
+      /@container hf-match-penalty-series \(inline-size < 15rem\) \{\s*\.hf-match-penalty-table :is\(td, th\) \{[^}]*overflow-wrap: break-word;\s*\* \{\s*overflow-wrap: inherit/su,
+    )
   })
 
   it('leaves an open space before the deciding rounds', () => {

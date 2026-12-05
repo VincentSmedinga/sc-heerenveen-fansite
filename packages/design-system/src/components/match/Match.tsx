@@ -410,25 +410,36 @@ export const Match = ({
         )}
       >
         <span aria-hidden="true">
-          {score.shown}
+          {/*
+           * Each part stays in one piece: the result itself, "n.v. (1–1)," and "5–3 n.s.". A
+           * narrow line breaks between the parts, so the words about extra time and the
+           * shoot-out go to the next line and the result stays whole. The non-breaking spaces
+           * keep the text the same as before.
+           */}
+          <span className="hf-match-score-part">{score.shown}</span>
           {afterNinety ? (
-            // A non-breaking space keeps "n.v. (1–1)" and "5–3 n.s." in one piece, so a
-            // narrow card breaks the line between the parts.
             <span className="hf-match-extra">
               {' '}
-              <abbr title="Na verlenging">n.v.</abbr>
-              {`\u00a0(${sides(home, afterNinetyFor, afterNinetyAgainst, '–')})`}
+              <span className="hf-match-score-part">
+                <abbr title="Na verlenging">n.v.</abbr>
+                {`\u00a0(${sides(home, afterNinetyFor, afterNinetyAgainst, '–')})${shootOut ? ',' : ''}`}
+              </span>
               {shootOut ? (
                 <>
-                  {`, ${sides(home, penaltiesFor, penaltiesAgainst, '–')}\u00a0`}
-                  <abbr title="Na strafschoppen">n.s.</abbr>
+                  {' '}
+                  <span className="hf-match-score-part">
+                    {`${sides(home, penaltiesFor, penaltiesAgainst, '–')}\u00a0`}
+                    <abbr title="Na strafschoppen">n.s.</abbr>
+                  </span>
                 </>
               ) : null}
             </span>
           ) : shootOut ? (
             <span className="hf-match-extra">
               {' '}
-              ({sides(home, penaltiesFor, penaltiesAgainst, '–')} <abbr title="Na strafschoppen">n.s.</abbr>)
+              <span className="hf-match-score-part">
+                ({sides(home, penaltiesFor, penaltiesAgainst, '–')} <abbr title="Na strafschoppen">n.s.</abbr>)
+              </span>
             </span>
           ) : extraTime ? (
             <span className="hf-match-extra">

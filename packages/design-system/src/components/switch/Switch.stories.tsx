@@ -1,6 +1,7 @@
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
+import { expectInside, largeTextRoom } from '../../docs/large-text'
 import { Switch } from './Switch'
 
 const meta = preview.meta({
@@ -26,3 +27,22 @@ const meta = preview.meta({
 export const On = meta.story({ name: 'Aan' })
 
 export const Off = meta.story({ args: { checked: false }, name: 'Uit' })
+
+export const Narrow = meta.story({
+  name: 'Op een smalle plek',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Zoals bij grote letters op een telefoon: de tekst breekt af, en de schakelaar blijft binnen zijn plek.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expectInside(canvasElement.querySelector('[data-room]') ?? canvasElement)
+  },
+  render: (args) => (
+    <div data-room style={{ inlineSize: largeTextRoom }}>
+      <Switch {...args} />
+    </div>
+  ),
+})

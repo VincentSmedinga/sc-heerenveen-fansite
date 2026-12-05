@@ -44,6 +44,11 @@ describe('match.css', () => {
     expect(rule('.hf-match-clubs .hf-match-own')).toMatch(/font-weight: var\(--hf-name-font-weight\)/u)
   })
 
+  it('keeps each part of the result on one line, and lets a line break between the parts', () => {
+    expect(rule('.hf-match-score')).not.toMatch(/white-space/u)
+    expect(rule('.hf-match-score-part')).toMatch(/white-space: nowrap/u)
+  })
+
   it('has no line of its own for the link any more', () => {
     expect(css).not.toMatch(/hf-match-report|hf-match-live/u)
   })

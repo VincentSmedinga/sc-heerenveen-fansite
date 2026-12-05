@@ -91,6 +91,37 @@ describe('MatchScoreBar', () => {
     ])
   })
 
+  it('gives each mark between the first and the last the level of room it needs for its number', () => {
+    const levels = (extraTime: boolean) => {
+      const { container } = render(<MatchScoreBar extraTime={extraTime} goals={[]} headingLevel={2} />)
+
+      return [...container.querySelectorAll('.hf-match-score-bar-tick')].map(
+        (tick) => /level-(\d)/u.exec(tick.className)?.[1] ?? 'always',
+      )
+    }
+
+    expect(levels(false)).toEqual(['always', '3', '3', '1', '3', '3', 'always'])
+    expect(levels(true)).toEqual(['always', '3', '2', '3', '1', '3', '2', '3', 'always'])
+  })
+
+  it('puts the score in a text of its own, with a class for a score of more digits', () => {
+    const { container } = render(
+      <MatchScoreBar goals={[...Array.from({ length: 10 }, () => goal(10, true)), goal(50, false)]} headingLevel={2} />,
+    )
+    const scores = [...container.querySelectorAll('.hf-match-score-bar-score')]
+
+    expect(scores.map((score) => score.querySelector('.hf-match-score-bar-score-text')?.textContent)).toEqual([
+      '0–0',
+      '10–0',
+      '10–1',
+    ])
+    expect(scores.map((score) => score.className)).toEqual([
+      'hf-match-score-bar-score',
+      'hf-match-score-bar-score hf-match-score-bar-score-wide',
+      'hf-match-score-bar-score hf-match-score-bar-score-wide',
+    ])
+  })
+
   it('runs to 120 minutes with a dashed line where extra time begins', () => {
     const { container } = render(<MatchScoreBar extraTime goals={[goal(100, true)]} headingLevel={2} />)
 

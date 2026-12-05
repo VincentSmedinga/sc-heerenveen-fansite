@@ -1,6 +1,9 @@
+import { expect } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
+import { expectInside, largeTextRoom } from '../../docs/large-text'
 import { Card } from '../card/Card'
 import { MatchScoreBar, type MatchScoreBarGoal } from './MatchScoreBar'
 
@@ -79,4 +82,65 @@ export const ExtraTime = meta.story({
     headingLevel: 2,
   },
   name: 'Met verlenging',
+})
+
+/**
+ * Checks the numbers under the marks that show: no two touch, and the first and the last are
+ * there. Also no score above a piece runs out of it.
+ */
+const playNarrow = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  const box = canvasElement.querySelector('[data-room]') ?? canvasElement
+  const minutes = [...box.querySelectorAll('.hf-match-score-bar-minute')].filter(
+    (minute) => minute.getClientRects().length > 0,
+  )
+  const boxes = minutes.map((minute) => minute.getBoundingClientRect())
+
+  // The heading is #1791: a word of a heading that is longer than the line.
+  await expectInside(box, 'h2')
+  await expect(minutes.length).toBeGreaterThanOrEqual(2)
+  for (const [index, rect] of boxes.entries()) {
+    if (index > 0) {
+      await expect(rect.left).toBeGreaterThan(boxes[index - 1]!.right)
+    }
+  }
+  for (const score of box.querySelectorAll('.hf-match-score-bar-score')) {
+    await expect(score.scrollWidth).toBeLessThanOrEqual(score.clientWidth)
+  }
+}
+
+export const Narrow = meta.story({
+  args: Default.input.args,
+  name: 'Op een smalle plek',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Zoals bij grote letters op een telefoon: onder de balk staat een deel van de minuten, en geen twee raken elkaar. Een stand die niet boven zijn stuk past, staat er niet.',
+      },
+    },
+  },
+  play: playNarrow,
+  render: (args) => (
+    <div data-room style={{ inlineSize: largeTextRoom }}>
+      <MatchScoreBar {...args} />
+    </div>
+  ),
+})
+
+export const ExtraTimeNarrow = meta.story({
+  args: ExtraTime.input.args,
+  name: 'Met verlenging op een smalle plek',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Met verlenging staan de minuten dichter bij elkaar, dus bij weinig ruimte staan er minder.',
+      },
+    },
+  },
+  play: playNarrow,
+  render: (args) => (
+    <div data-room style={{ inlineSize: largeTextRoom }}>
+      <MatchScoreBar {...args} />
+    </div>
+  ),
 })

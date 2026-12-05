@@ -27,14 +27,23 @@ export type MatchScoreBarProps = Omit<ComponentPropsWithoutRef<'div'>, 'children
 /** Below this share of the bar there is no room for the score in small letters. */
 const labelMinimumShare = 10
 
+/**
+ * A score with more digits needs a wider piece before it shows: "10–0" and "10–10" have a class
+ * of their own, and "1–0" has none.
+ */
+const scoreWidthClass = (score: string) =>
+  score.length > 4 ? 'hf-match-score-bar-score-wider' : score.length > 3 ? 'hf-match-score-bar-score-wide' : undefined
+
 /** The score of a piece in the order the page writes it: sc Heerenveen first. */
 const scoreOf = (piece: { goalsAgainst: number; goalsFor: number }) => `${piece.goalsFor}–${piece.goalsAgainst}`
 
 /**
  * How the score stood during the match, as a thin bar with a piece for each score: green while
  * sc Heerenveen was ahead, grey when it was level and red when it was behind. The score is
- * written as small text above a piece, where the piece is wide enough, and under the bar is a
- * mark every 15 minutes. The bar and its marks are hidden from a screen reader; a text that
+ * written as small text above a piece, where the piece is wide enough for it at the size of the
+ * text, and under the bar is a mark every 15 minutes. Where the bar is too narrow for every
+ * number under the marks, as with large text, only some marks have one, such as 0, 45 and 90,
+ * and no two numbers touch. The bar and its marks are hidden from a screen reader; a text that
  * only they hear gives the score of every piece with its minutes. The pieces are the only
  * place where colour means something, and the text beside them says the same, so colour is
  * never the only sign. match-score-bar.css gives it its look.
@@ -55,11 +64,11 @@ export const MatchScoreBar = ({ className, extraTime = false, goals, headingLeve
           {segments.map((piece) =>
             piece.end - piece.start >= labelMinimumShare ? (
               <span
-                className="hf-match-score-bar-score"
+                className={classNames('hf-match-score-bar-score', scoreWidthClass(scoreOf(piece)))}
                 key={piece.start}
                 style={{ '--hf-score-end': `${piece.end}%`, '--hf-score-start': `${piece.start}%` } as CSSProperties}
               >
-                {scoreOf(piece)}
+                <span className="hf-match-score-bar-score-text">{scoreOf(piece)}</span>
               </span>
             ) : null,
           )}
@@ -76,14 +85,17 @@ export const MatchScoreBar = ({ className, extraTime = false, goals, headingLeve
             />
           ))}
         </div>
-        <div className="hf-match-score-bar-ticks">
+        <div className={classNames('hf-match-score-bar-ticks', extraTime && 'hf-match-score-bar-ticks-extra-time')}>
           {ticks.map((tick) => (
             <span
-              className="hf-match-score-bar-tick"
+              className={classNames(
+                'hf-match-score-bar-tick',
+                tick.level > 0 && `hf-match-score-bar-tick-level-${tick.level}`,
+              )}
               key={tick.minute}
               style={{ '--hf-tick-position': `${tick.position}%` } as CSSProperties}
             >
-              {tick.minute}
+              <span className="hf-match-score-bar-minute">{tick.minute}</span>
             </span>
           ))}
         </div>

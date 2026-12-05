@@ -1,6 +1,9 @@
+import { expect } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
+import { expectInside, largeTextRoom } from '../../docs/large-text'
 import { Card } from '../card/Card'
 import { type MatchPenaltyKick, type MatchPenaltyRound, MatchPenaltySeries } from './MatchPenaltySeries'
 
@@ -92,4 +95,58 @@ export const DecidingRounds = meta.story({
 export const UnknownPlayer = meta.story({
   args: { headingLevel: 2, opponent: 'Testdorp FC', rounds: unknownPlayer },
   name: 'Een schot van een onbekende speler',
+})
+
+export const Narrow = meta.story({
+  args: { headingLevel: 2, opponent: 'Testdorp FC', rounds: decidingRounds },
+  name: 'Op een smalle plek',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Zoals bij grote letters op een telefoon: de teams en de schoten blijven binnen de kaart, en alleen de tabel schuift opzij in haar eigen vak. Een naam in de tabel breekt alleen tussen woorden.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const box = canvasElement.querySelector('[data-room]') ?? canvasElement
+    const block = box.querySelector('.hf-table-scroll')
+
+    // The heading is #1791: a word of a heading that is longer than the line.
+    await expectInside(box, 'h2')
+    await expect(block?.scrollWidth ?? 0).toBeGreaterThan(block?.clientWidth ?? 0)
+
+    // A name breaks only between words: no more lines than words. Text for a screen reader only
+    // doesn't count.
+    for (const cell of box.querySelectorAll('table :is(th, td)')) {
+      const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT)
+      const tops = new Set<number>()
+      let text = ''
+
+      for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+        if (node.parentElement?.closest('.hf-visually-hidden') || node.textContent?.trim() === '') {
+          continue
+        }
+
+        const range = document.createRange()
+
+        range.selectNodeContents(node)
+        text += ` ${node.textContent ?? ''}`
+        for (const rect of range.getClientRects()) {
+          if (rect.width > 0) {
+            tops.add(Math.round(rect.top))
+          }
+        }
+      }
+
+      const words = text.trim().split(/\s+/u).length
+
+      await expect(tops.size, text).toBeLessThanOrEqual(words)
+    }
+  },
+  render: (args) => (
+    <div data-room style={{ inlineSize: largeTextRoom }}>
+      <MatchPenaltySeries {...args} />
+    </div>
+  ),
 })

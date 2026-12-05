@@ -9,11 +9,13 @@
  */
 
 @layer hf.components {
+  /* As wide as its place and never wider, also with large text: what is in it wraps. */
   .hf-match-header {
     container-name: hf-match-header;
     container-type: inline-size;
     display: grid;
     gap: var(--hf-space-m);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hf-match-header-board {
@@ -66,7 +68,8 @@
 
   /*
    * The pill with the outcome: a rim and the text in the colour of the outcome, which reaches
-   * 4.5:1 as text. The word says it, and the colour only adds to it.
+   * 4.5:1 as text. The word says it, and the colour only adds to it. A word longer than the
+   * line, such as "Voorbeschouwing" with large text on a phone, breaks inside the rim.
    */
   .hf-match-header-outcome {
     border: 1px solid currentcolor;
@@ -74,6 +77,8 @@
     font-size: var(--hf-meta-font-size);
     font-weight: var(--hf-name-font-weight);
     line-height: 1.4;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
     padding-inline: var(--hf-space-s);
   }
 

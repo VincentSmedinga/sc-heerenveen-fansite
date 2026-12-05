@@ -427,6 +427,35 @@ describe('Match', () => {
       expect(heard(container)).toBe('1 tegen 1, na strafschoppen 5 tegen 3')
     })
 
+    it('keeps the result whole and each part after it in one piece, so a line breaks only between them', () => {
+      const parts = (container: HTMLElement) =>
+        [...(seen(container)?.querySelectorAll('.hf-match-score-part') ?? [])].map((part) => part.textContent)
+      const { container, rerender } = render(
+        <Match
+          {...cup}
+          afterNinetyAgainst={2}
+          afterNinetyFor={2}
+          extraTime
+          goalsAgainst={2}
+          goalsFor={2}
+          penaltiesAgainst={4}
+          penaltiesFor={5}
+        />,
+      )
+
+      expect(parts(container)).toEqual(['2–2', 'n.v.\u00a0(2–2),', '5–4\u00a0n.s.'])
+      // The space between two parts is the only place the line may break.
+      expect(seen(container)?.textContent).toBe('2–2 n.v.\u00a0(2–2), 5–4\u00a0n.s.')
+
+      rerender(<Match {...cup} extraTime penaltiesAgainst={3} penaltiesFor={5} />)
+
+      expect(parts(container)).toEqual(['1–1', '(5–3 n.s.)'])
+
+      rerender(<Match {...cup} afterNinetyAgainst={1} afterNinetyFor={1} extraTime goalsFor={2} />)
+
+      expect(parts(container)).toEqual(['2–1', 'n.v.\u00a0(1–1)'])
+    })
+
     it('says only "n.v." when the score after 90 minutes is not known, as before', () => {
       const { container } = render(<Match {...cup} extraTime goalsFor={2} />)
 
