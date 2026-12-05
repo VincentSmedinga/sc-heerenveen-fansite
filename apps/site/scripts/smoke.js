@@ -1783,7 +1783,8 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(summaryCard, /\d{4}-\d{2}-\d{2}/)
     // Under it stands the soft card Meer van, with one fact and one link for each theme page
     // that has data of the season (#1891), before the small cards of the top of the season. It
-    // says it counts every match. The made-up season has goals, a report and a whole squad.
+    // says it counts every match. The made-up season has goals and a whole squad, but a report
+    // of fewer than half of its matches, so there is no fact or link of Speeltijd (#1861).
     const moreCard =
       /<section class="hf-card hf-card-soft" aria-labelledby="more-of-players-heading">.*?<\/section>/s.exec(
         playersHtml,
@@ -1796,13 +1797,12 @@ await withEmptyDatabase((database) =>
       ]),
       [
         ['/spelers/doelpunten', 'Naar Doelpunten S'],
-        ['/spelers/speeltijd', 'Naar Speeltijd S'],
         ['/spelers/historie', 'Naar Historie'],
       ],
     )
     assert.match(
       moreCard.replaceAll('<!-- -->', '').replaceAll(/<[^>]*>/g, ''),
-      /\d+ spelers? scoorde[n]?, .+ \d+ keer\..*De meeste minuten: .+, \d+\..*(?:Dit seizoen|In \d{4}\/\d{2}): \d+ van \d+ spelers? buitenlands\..*Alle wedstrijden van het seizoen\./s,
+      /\d+ spelers? scoorde[n]?, .+ \d+ keer\..*(?:Dit seizoen|In \d{4}\/\d{2}): \d+ van \d+ spelers? buitenlands\..*Alle wedstrijden van het seizoen\./s,
     )
     assert.ok(playersHtml.indexOf('id="in-het-kort"') < playersHtml.indexOf('id="more-of-players-heading"'))
     assert.ok(playersHtml.indexOf('id="more-of-players-heading"') < playersHtml.indexOf('id="kort-topscorers"'))
@@ -2121,16 +2121,17 @@ await withEmptyDatabase((database) =>
       playerHistoryHtml,
       /style="grid-area:main" aria-label="De clubtopscorer van elk seizoen"><section class="hf-card hf-card-shareable" aria-labelledby="clubtopscorer-per-seizoen">/,
     )
-    // Leeftijd van de selectie has a chart when a player of a squad has a full birth date. The
-    // seed has none, so there the card says it in one sentence and keeps its anchor.
+    // Leeftijd van de selectie has a chart when three players of a squad have a full birth date
+    // (#1861). The seed has none, or too few, so there the card says it in one sentence and
+    // keeps its anchor.
     assert.match(
       playerHistoryHtml,
-      /style="grid-area:side" aria-label="De leeftijd van de selectie en de spelers met de meeste seizoenen"><section class="hf-card" aria-labelledby="leeftijd-van-de-selectie">.*?<\/h2>(?:<p>We kennen de geboortedatum van de spelers van de selectie nog niet\.<\/p>|<p>De gemiddelde leeftijd op 1 september, per seizoen\. \d+,\d jaar in \d{4}\/\d{2}[,.].*?<div aria-hidden="true" class="hf-bar-chart".*?<summary>Toon de cijfers per seizoen<\/summary>.*?)<\/section><section class="hf-card hf-card-soft" aria-labelledby="meeste-seizoenen-in-de-selectie">/s,
+      /style="grid-area:side" aria-label="De leeftijd van de selectie en de spelers met de meeste seizoenen"><section class="hf-card" aria-labelledby="leeftijd-van-de-selectie">.*?<\/h2>(?:<p>We kennen de geboortedatum van (?:de spelers van de selectie nog niet|te weinig spelers per selectie om een leeftijd te tonen)\.<\/p>|<p>De gemiddelde leeftijd op 1 september, per seizoen\. \d+,\d jaar in \d{4}\/\d{2}[,.].*?<div aria-hidden="true" class="hf-bar-chart".*?<summary>Toon de cijfers per seizoen<\/summary>.*?)<\/section><section class="hf-card hf-card-soft" aria-labelledby="meeste-seizoenen-in-de-selectie">/s,
     )
     assert.match(playerHistoryHtml, /<p class="hf-meta">In alle wedstrijden<\/p>/)
     assert.match(
       playerHistoryHtml,
-      /<a href="\/spelers\/doelpunten(?:\/\d{4}-\d{2})?"><span class="hf-data-table-whole">\d{4}\/\d{2}</,
+      /<a href="\/spelers\/doelpunten(?:\/\d{4}-\d{2})?"><span class="hf-visually-hidden">Doelpunten van(?:<!-- -->)? <\/span><span class="hf-data-table-whole">\d{4}\/\d{2}</,
     )
     // The key figures: the players, the seasons, the countries (when the seed knows one) and
     // the longest stay.
@@ -2272,11 +2273,12 @@ await withEmptyDatabase((database) =>
       clubHtml,
       /id="uitslagen-geteld".*<h2[^>]*id="doelpuntenmakers">Doelpuntenmakers tegen Testdorp FC<\/h2>.*<caption class="hf-visually-hidden">Doelpuntenmakers van sc Heerenveen tegen Testdorp FC, in de Eredivisie<\/caption>.*Van 1 van de 5 wedstrijden kennen we de doelpuntenmakers niet\./s,
     )
-    // Players with the same goals share a row, with a comma between the names: Dummy, Monster,
-    // Nepper, Probeer and Proefman each scored once against Testdorp FC, so one row holds them.
+    // Players with the same goals share a row, with a comma between the names that stays with
+    // the name before it (#1861): Dummy, Monster, Nepper, Probeer and Proefman each scored once
+    // against Testdorp FC, so one row holds them.
     assert.match(
       clubHtml,
-      /id="doelpuntenmakers".*<th scope="row">(?:(?!<\/th>).)*?Dummy<\/span><\/span>, (?:(?!<\/th>).)*?Monster<\/span><\/span>, .*?Proefman/s,
+      /id="doelpuntenmakers".*<th scope="row">(?:(?!<\/th>).)*?Dummy<\/span><\/span>,<\/span> (?:(?!<\/th>).)*?Monster<\/span><\/span>,<\/span> .*?Proefman/s,
     )
     // The sidebar has the card Uitslagen geteld directly under the summary.
     assert.match(clubHtml, /id="onze-uitslagen".*<h2[^>]*id="uitslagen-geteld">Uitslagen geteld<\/h2>/s)
