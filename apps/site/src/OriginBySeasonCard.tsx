@@ -94,11 +94,12 @@ export function OriginBySeasonCard({ origin }: { origin: OriginBySeason }) {
           <DataTable
             caption="Het aantal spelers in de selectie van sc Heerenveen per seizoen, hoeveel daarvan buitenlands waren en hun aandeel"
             // The seasons sort from old to new, not on the letters of the row.
-            // On the narrowest screens the players go behind the button, so the table fits.
+            // On narrow screens the players go behind the button, and on the narrowest the
+            // foreign players too, so the table fits on 320 pixels with the share.
             columns={[
               { date: true, name: 'Seizoen' },
-              { more: 'narrowest', name: 'Spelers' },
-              'Buitenlands',
+              { more: 'narrow', name: 'Spelers' },
+              { more: 'narrowest', name: 'Buitenlands' },
               'Aandeel',
             ]}
             rows={seasons.toReversed().map(({ foreign, incomplete: unsure, known, season, share }) => ({

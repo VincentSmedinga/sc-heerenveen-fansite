@@ -86,11 +86,12 @@ describe('SquadAgeCard', () => {
     expect(container.querySelector('tbody')?.textContent).not.toContain('1995/9623Onbekend')
   })
 
-  it('puts the column Met geboortedatum behind Toon meer on the narrowest screens', () => {
+  it('puts the columns Met geboortedatum and Spelers behind Toon meer on narrow screens', () => {
     const container = card()
 
     expect(container.querySelector('.hf-data-table-more')).not.toBeNull()
-    expect(container.querySelector('th.hf-more-narrowest')?.textContent).toBe('Met geboortedatum')
+    expect(container.querySelector('th.hf-more-narrow')?.textContent).toBe('Met geboortedatum')
+    expect(container.querySelector('th.hf-more-narrowest')?.textContent).toBe('Spelers')
   })
 
   it('says that we know too few birth dates when no squad has three, and that we know none without one', () => {

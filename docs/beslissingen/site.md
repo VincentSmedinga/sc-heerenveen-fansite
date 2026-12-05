@@ -10326,13 +10326,17 @@
     Kennen we geen geboortedatum, dan blijft dat "We kennen de geboortedatum van de spelers van de selectie nog niet."
     Kennen we er wel een paar, dan staat er "We kennen de geboortedatum van te weinig spelers per selectie om een leeftijd te tonen.", want de eerste zin zou dan niet kloppen.
 
-## Een smalle tabel laat op de smalste breedte één kolom achter "Toon meer"
+## Een smalle tabel zet de kolommen die het minst zeggen achter "Toon meer"
 
 - **Datum:** 5 december 2026
-- **Besluit:** de tabellen van Leeftijd van de selectie, Herkomst door de jaren en Doelmannen zetten op de smalste breedte één kolom achter "Toon meer": "Met geboortedatum", "Spelers" en "gespeeld" (#1861).
-- **Waarom:** dat is de kolom die het minst zegt over waar de kaart om gaat, en zo schuift niets zijwaarts.
+- **Besluit:** de tabellen van Leeftijd van de selectie, Herkomst door de jaren en Doelmannen zetten op een smal scherm kolommen achter "Toon meer", tot alleen het seizoen of de doelman en het belangrijkste getal over zijn (#1861):
+  - Leeftijd van de selectie: eerst "Met geboortedatum", op de smalste breedte ook "Spelers";
+  - Herkomst door de jaren: eerst "Spelers", op de smalste breedte ook "Buitenlands";
+  - Doelmannen: op de smalste breedte "gespeeld".
+- **Waarom:** dat zijn de kolommen die het minst zeggen over waar de kaart om gaat, en zo schuift niets zijwaarts.
+  Bij Leeftijd en Herkomst was één kolom niet genoeg: op 320 pixels was de tabel nog 7 tot 43 pixels te breed.
   Het is hetzelfde middel als bij Per seizoen op de pagina van een speler.
-- **Alternatieven:** kortere koppen, zoals "Bekend" (dat is op 320 pixels mogelijk niet genoeg).
+- **Alternatieven:** kortere koppen, zoals "Bekend" (dat is op 320 pixels niet genoeg); één kolom per tabel, zoals het issue vroeg (de tabel schuift dan nog).
 
 ## Elke club in Uitgeschakeld door is een link
 

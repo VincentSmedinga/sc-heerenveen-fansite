@@ -285,8 +285,10 @@ describe('Historie of the players, /spelers/historie', () => {
     expect(card).toContain('Toon de cijfers per seizoen')
     expect(card).toMatch(/2026\/27 1 0 0% .*2004\/05 2 1 50% .*2003\/04 .*2 0 0% .*1998\/99 1 0 0%/)
     expect(card).toContain('De selectie is waarschijnlijk niet compleet.')
-    // On the narrowest screens the players go behind Toon meer, so the table fits.
-    expect(html).toMatch(/<th class="[^"]*hf-more-narrowest"[^>]*>Spelers<\/th>/)
+    // On narrow screens the players go behind Toon meer, and on the narrowest the foreign
+    // players too, so the table fits.
+    expect(html).toMatch(/<th class="[^"]*hf-more-narrow"[^>]*>Spelers<\/th>/)
+    expect(html).toMatch(/<th class="[^"]*hf-more-narrowest"[^>]*>Buitenlands<\/th>/)
     // We know the country of every player, so there is no line of data.
     expect(card).not.toContain('kennen we het land niet')
   })
@@ -335,8 +337,10 @@ describe('Historie of the players, /spelers/historie', () => {
     expect(card).toContain('De selectie is waarschijnlijk niet compleet.')
     // Of Drie we don't know the full birth date.
     expect(card).toContain('Van 1 van de 5 spelers kennen we de volledige geboortedatum niet.')
-    // On the narrowest screens the birth dates go behind Toon meer, so the table fits.
-    expect(html).toMatch(/<th class="[^"]*hf-more-narrowest"[^>]*>Met geboortedatum<\/th>/)
+    // On narrow screens the birth dates go behind Toon meer, and on the narrowest the players
+    // too, so the table fits.
+    expect(html).toMatch(/<th class="[^"]*hf-more-narrow"[^>]*>Met geboortedatum<\/th>/)
+    expect(html).toMatch(/<th class="[^"]*hf-more-narrowest"[^>]*>Spelers<\/th>/)
     // No name and no birth date, also not in a tooltip.
     expect(card).not.toContain('Pier')
     expect(card).not.toMatch(/1975|1985|09-01|03-01/)

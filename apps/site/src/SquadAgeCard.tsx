@@ -94,11 +94,12 @@ export function SquadAgeCard({ age }: { age: SquadAge }) {
           <DataTable
             caption="De gemiddelde leeftijd van de selectie van sc Heerenveen op 1 september per seizoen, met het aantal spelers van wie we de geboortedatum kennen en het aantal spelers in de selectie"
             // The seasons sort from old to new, not on the letters of the row.
-            // On the narrowest screens the birth dates go behind the button, so the table fits.
+            // On narrow screens the birth dates go behind the button, and on the narrowest the
+            // players too, so the table fits on 320 pixels with the age.
             columns={[
               { date: true, name: 'Seizoen' },
-              { more: 'narrowest', name: 'Met geboortedatum' },
-              'Spelers',
+              { more: 'narrow', name: 'Met geboortedatum' },
+              { more: 'narrowest', name: 'Spelers' },
               'Leeftijd',
             ]}
             rows={seasons.toReversed().map(({ average, incomplete: unsure, known, players: squad, season }) => ({
