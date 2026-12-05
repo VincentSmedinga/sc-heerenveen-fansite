@@ -3,7 +3,7 @@ import type * as React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { RatingPlayer, RatingState } from '#src/fans/rating'
+import { type ChosenGrade, errorMessage, halfAloneMessage, type RatingPlayer, type RatingState } from '#src/fans/rating'
 
 import { RatingForm } from './RatingForm'
 
@@ -21,7 +21,11 @@ const before: RatingState = { errors: {}, values: {} }
 
 const coach = { name: 'Robin Veldman', staffId: 3 }
 
-const render = (saved: Record<number, string> = {}, withCoach: null | typeof coach = null, coachSaved?: string) =>
+const render = (
+  saved: Record<number, ChosenGrade> = {},
+  withCoach: null | typeof coach = null,
+  coachSaved?: ChosenGrade,
+) =>
   renderToStaticMarkup(
     <RatingForm
       coach={withCoach}
@@ -38,11 +42,14 @@ beforeEach(() => {
 })
 
 describe('the form of the grades', () => {
-  it('has a group of ten buttons for each player, named after him, in the order of the list', () => {
+  it('has a group of seven buttons and "+½" for each player, named after him, in the order of the list', () => {
     const html = render()
 
     expect(html.match(/<fieldset/g)).toHaveLength(3)
-    expect(html.match(/type="radio"/g)).toHaveLength(30)
+    expect(html.match(/type="radio"/g)).toHaveLength(21)
+    expect(html.match(/type="checkbox"/g)).toHaveLength(3)
+    expect(html).toContain('name="half-11"')
+    expect(html).toContain('name="cijfer-11"')
     expect(html.indexOf('Luca Oyen')).toBeLessThan(html.indexOf('Pim Spits'))
     expect(html).toContain('<legend>Luca Oyen</legend>')
     expect(html).toContain('aria-label="Cijfer voor Luca Oyen"')
@@ -61,11 +68,16 @@ describe('the form of the grades', () => {
   it('shows the grades that were stored', () => {
     expect(useActionState).not.toHaveBeenCalled()
 
-    useActionState.mockReturnValue([{ errors: {}, values: { 11: '8', 12: '1' } }, vi.fn()])
+    const saved = { 11: { grade: '8', half: true }, 12: { grade: '3', half: false } }
 
-    const html = render({ 11: '8', 12: '1' })
+    useActionState.mockReturnValue([{ errors: {}, values: saved }, vi.fn()])
 
-    expect(html.match(/checked/g)).toHaveLength(2)
+    const html = render(saved)
+
+    // 8 with "+½", and 3: three checked controls.
+    expect(html.match(/checked/g)).toHaveLength(3)
+    expect(html).toMatch(/name="half-11" checked=""/)
+    expect(html).not.toMatch(/name="half-12" checked=""/)
   })
 
   it('has the button that sends the number of the match, and no counter without JavaScript', () => {
@@ -78,8 +90,8 @@ describe('the form of the grades', () => {
   it('names each player without a grade in the summary, with a link to his group, and keeps the other grades', () => {
     useActionState.mockReturnValue([
       {
-        errors: { 11: 'Geef Luca Oyen een cijfer.', 13: 'Geef Rik Back een cijfer.' },
-        values: { 12: '6' },
+        errors: { 11: errorMessage('Luca Oyen'), 13: errorMessage('Rik Back') },
+        values: { 12: { grade: '6', half: false } },
       },
       vi.fn(),
     ])
@@ -96,6 +108,24 @@ describe('the form of the grades', () => {
     expect(html).toContain('id="cijfer-11"')
   })
 
+  it('says in the summary that "+½" alone is no grade, keeps the "+½" on and leaves its pill without the red border', () => {
+    useActionState.mockReturnValue([
+      {
+        errors: { 11: halfAloneMessage('Luca Oyen') },
+        values: { 11: { half: true }, 12: { grade: '6', half: false } },
+      },
+      vi.fn(),
+    ])
+
+    const html = render()
+
+    expect(html).toMatch(/<h3[^>]*>Nog 1 cijfer<\/h3>/)
+    expect(html).toContain('<a href="#cijfer-11">Kies ook een heel cijfer voor Luca Oyen.</a>')
+    expect(html).toContain('Kies ook een heel cijfer voor Luca Oyen. Alleen +½ is geen cijfer.')
+    expect(html).toMatch(/name="half-11" checked=""/)
+    expect(html.match(/data-invalid/g)).toHaveLength(1)
+  })
+
   it('has no group for a coach when the match has none', () => {
     expect(render()).not.toContain('Trainer')
     expect(render().match(/<fieldset/g)).toHaveLength(3)
@@ -105,7 +135,8 @@ describe('the form of the grades', () => {
     const html = render({}, coach)
 
     expect(html.match(/<fieldset/g)).toHaveLength(4)
-    expect(html.match(/type="radio"/g)).toHaveLength(40)
+    expect(html.match(/type="radio"/g)).toHaveLength(28)
+    expect(html).toContain('name="half-trainer"')
     expect(html).toContain('<legend>Robin Veldman</legend>')
     expect(html).toContain('aria-label="Cijfer voor trainer Robin Veldman"')
     expect(html).toContain('Trainer')
@@ -115,14 +146,19 @@ describe('the form of the grades', () => {
   })
 
   it('shows the grade that was stored for the coach', () => {
-    useActionState.mockReturnValue([{ coachValue: '7', errors: {}, values: {} }, vi.fn()])
+    const coachValue = { grade: '7', half: true }
 
-    expect(render({}, coach, '7').match(/checked/g)).toHaveLength(1)
+    useActionState.mockReturnValue([{ coachValue, errors: {}, values: {} }, vi.fn()])
+
+    const html = render({}, coach, coachValue)
+
+    expect(html.match(/checked/g)).toHaveLength(2)
+    expect(html).toMatch(/name="half-trainer" checked=""/)
   })
 
   it('names the coach without a grade in the summary, like a player, with the same red buttons', () => {
     useActionState.mockReturnValue([
-      { coachError: 'Geef Robin Veldman een cijfer.', errors: { 11: 'Geef Luca Oyen een cijfer.' }, values: {} },
+      { coachError: errorMessage('Robin Veldman'), errors: { 11: errorMessage('Luca Oyen') }, values: {} },
       vi.fn(),
     ])
 

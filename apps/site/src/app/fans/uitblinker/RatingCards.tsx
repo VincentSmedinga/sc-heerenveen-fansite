@@ -34,6 +34,7 @@ import {
   deadlineTag,
   lateMessage,
   nextDayText,
+  ownGradeText,
   type RatingCoach,
   type RatingMatch,
   ratingPath,
@@ -171,8 +172,8 @@ export function OpenCard({
       </Text>
       <MatchLine match={match} now={now} played />
       <Text>
-        Geef elke speler die 30 minuten of langer speelde een cijfer van 1 tot 10{withCoach ? ', en de trainer' : ''}.
-        Je kunt ze wijzigen tot {closingText(closesAt)}.
+        Geef elke speler die 30 minuten of langer speelde een cijfer van 3 tot 9{withCoach ? ', en de trainer' : ''}.
+        Met +½ komt er een half punt bij. Je kunt ze wijzigen tot {closingText(closesAt)}.
       </Text>
       {children}
     </Card>
@@ -239,7 +240,7 @@ export function SavedView({
 
             return {
               cells: [
-                grades.get(player.appearanceId) ?? 0,
+                ownGradeText(grades.get(player.appearanceId) ?? 0),
                 found !== undefined && found.count >= ratingMinimum
                   ? gradeText(found.average)
                   : 'nog te weinig cijfers',
@@ -257,7 +258,7 @@ export function SavedView({
             : [
                 {
                   cells: [
-                    coachGrade ?? 0,
+                    ownGradeText(coachGrade ?? 0),
                     runningCoach !== undefined && runningCoach.count >= ratingMinimum
                       ? gradeText(runningCoach.average)
                       : 'nog te weinig cijfers',

@@ -1,19 +1,26 @@
 /*
- * A grade from 1 to 10 as ten buttons: a fieldset without the border and the padding the base
- * styles give it, because the group sits in a card that has its own. The legend is the name of
- * the one who is graded, and the line under it is small. The buttons are radio buttons: the
- * input covers the whole button, so a tap or a click lands on it, and it is invisible, so the
- * button around it shows the state. Each button is as high and as wide as a control
- * (--hf-size-control). The buttons are in two rows of five while the card is narrow, and in one
- * row once the card is wide enough: a container query on the box around them, so it follows the
- * width of the card and not of the screen. A group with an error has red borders, and the error
- * itself is text under the legend, so the colour is never the only sign. The chosen button has
- * a thicker border besides its fill, so it shows without colour too.
+ * A grade from 3 to 9½ (issue 1956): seven buttons for the whole grades and one button "+½", in
+ * a fieldset without the border and the padding the base styles give it, because the group sits
+ * in a card that has its own. The legend is the name of the one who is graded, and the line
+ * under it is small. The buttons are a radio button for each whole grade and a checkbox for the
+ * half: the input covers the whole button, so a tap or a click lands on it, and it is
+ * invisible, so the button around it shows the state. "+½" is a pill, so it does not read as
+ * one more grade. Each button is at least as high and as wide as a control (--hf-size-control)
+ * and at most 4rem wide. A container query on the box around them follows the width of the
+ * card, not of the screen, and it is in rem, so it follows the size of the text too: one row of
+ * eight from 24.25rem (eight controls, seven gaps and a little more before "+½"), two rows of
+ * four from 11.75rem, and rows of two below that, as with very large text on a phone. A group
+ * with an error has red borders on its whole grades, and the error itself is text under the
+ * legend, so the colour is never the only sign. A chosen button has a thicker border besides
+ * its fill, so it shows without colour too, and in forced colours it takes the colours of a
+ * selection. The number beside the legend is drawn from what is chosen, with :has(), so it
+ * needs no JavaScript; it is hidden from a screen reader, which hears the buttons.
  */
 
 @layer hf.components {
   .hf-rating-scale {
     border: 0;
+    position: relative;
     display: grid;
     gap: var(--hf-space-xs);
     grid-template-columns: minmax(0, 1fr);
@@ -25,7 +32,38 @@
       /* stylelint-disable-next-line declaration-property-value-allowed-list -- A gap does not reach the legend of a fieldset, so the space under the legend is a margin. */
       margin-block-end: 0.125rem;
       padding: 0;
+
+      /* Room for the number beside it. */
+      padding-inline-end: var(--hf-space-xl);
     }
+  }
+
+  /* The grade as a number beside the legend: each part shows only when its button is chosen. */
+  .hf-rating-scale-shown {
+    color: var(--hf-colour-text-highlight);
+    font-size: var(--hf-intro-font-size);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--hf-figure-font-weight);
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    line-height: 1;
+    position: absolute;
+
+    > span {
+      display: none;
+    }
+  }
+
+  .hf-rating-scale:has(input[value='3']:checked) [data-grade='3'],
+  .hf-rating-scale:has(input[value='4']:checked) [data-grade='4'],
+  .hf-rating-scale:has(input[value='5']:checked) [data-grade='5'],
+  .hf-rating-scale:has(input[value='6']:checked) [data-grade='6'],
+  .hf-rating-scale:has(input[value='7']:checked) [data-grade='7'],
+  .hf-rating-scale:has(input[value='8']:checked) [data-grade='8'],
+  .hf-rating-scale:has(input[value='9']:checked) [data-grade='9'],
+  .hf-rating-scale:has(.hf-rating-scale-half > input:checked) [data-half],
+  .hf-rating-scale:has(.hf-rating-scale-half > input:checked):not(:has(input[type='radio']:checked)) [data-plus] {
+    display: inline;
   }
 
   .hf-rating-scale-box {
@@ -36,12 +74,26 @@
   .hf-rating-scale-grades {
     display: grid;
     gap: var(--hf-space-xs);
-    grid-template-columns: repeat(5, minmax(var(--hf-size-control), 4rem));
+    grid-template-columns: repeat(2, minmax(var(--hf-size-control), 4rem));
   }
 
-  @container hf-rating-scale (inline-size >= 37.5rem) {
+  @container hf-rating-scale (inline-size >= 11.75rem) {
     .hf-rating-scale-grades {
-      grid-template-columns: repeat(10, minmax(var(--hf-size-control), 1fr));
+      grid-template-columns: repeat(4, minmax(var(--hf-size-control), 4rem));
+    }
+  }
+
+  @container hf-rating-scale (inline-size >= 24.25rem) {
+    .hf-rating-scale-grades {
+      grid-template-columns: repeat(7, minmax(var(--hf-size-control), 4rem)) minmax(
+          calc(var(--hf-size-control) + var(--hf-space-s)),
+          calc(4rem + var(--hf-space-s))
+        );
+    }
+
+    /* A little more room before "+½" than between the grades. */
+    .hf-rating-scale-half {
+      padding-inline-start: var(--hf-space-s);
     }
   }
 
@@ -74,6 +126,11 @@
       pointer-events: none;
     }
 
+    /* "+½" is a pill. */
+    &.hf-rating-scale-half > span {
+      border-radius: calc(var(--hf-size-control) / 2);
+    }
+
     > input:checked + span {
       background-color: var(--hf-colour-background-button);
       border-color: var(--hf-colour-background-button);
@@ -95,7 +152,16 @@
     }
   }
 
-  .hf-rating-scale[data-invalid] .hf-rating-scale-grade > input:not(:checked) + span {
+  .hf-rating-scale[data-invalid] .hf-rating-scale-grade > input[type='radio']:not(:checked) + span {
     border-color: var(--hf-colour-text-accent);
+  }
+
+  /* In forced colours a background colour is replaced, unless it is a system colour. */
+  @media (forced-colors: active) {
+    .hf-rating-scale-grade > input:checked + span {
+      background-color: Highlight;
+      border-color: Highlight;
+      color: HighlightText;
+    }
   }
 }

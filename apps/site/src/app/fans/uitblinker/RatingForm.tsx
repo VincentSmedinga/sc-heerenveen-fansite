@@ -4,12 +4,15 @@ import { Button, ErrorSummary, Form, Notice, RatingScale, Text } from '@fansite/
 import { type ChangeEvent, useActionState, useEffect, useState, useSyncExternalStore } from 'react'
 
 import {
+  type ChosenGrade,
   closedMessage,
   coachField,
+  coachHalfField,
   coachLabel,
   coachLine,
   counterText,
   gradeField,
+  halfField,
   keptText,
   lateMessage,
   playerLine,
@@ -38,11 +41,11 @@ export function RatingForm({
   /** The head coach of the match, who is rated too, or `null` for a match without one. */
   coach: null | RatingCoach
   /** The grade the supporter gave the coach before. */
-  coachSaved?: string
+  coachSaved?: ChosenGrade
   matchId: number
   players: readonly RatingPlayer[]
   /** The grades the supporter gave before, by the number of the appearance. */
-  saved: Readonly<Record<number, string>>
+  saved: Readonly<Record<number, ChosenGrade>>
 }) {
   const [state, action] = useActionState<RatingState, FormData>(saveRatingsAction, {
     ...(coachSaved === undefined ? {} : { coachValue: coachSaved }),
@@ -58,16 +61,16 @@ export function RatingForm({
     () => false,
   )
   const total = players.length + (coach === null ? 0 : 1)
+  // Only a whole grade counts: "+½" alone is not a grade (issue 1956).
+  const graded = Object.values(state.values).filter((chosen) => chosen.grade !== undefined).length
   const left =
-    counted?.state === state
-      ? counted.left
-      : total - Object.keys(state.values).length - (state.coachValue === undefined ? 0 : 1)
+    counted?.state === state ? counted.left : total - graded - (state.coachValue?.grade === undefined ? 0 : 1)
   const summary = players.flatMap((player) => {
     const message = state.errors[player.appearanceId]
 
-    return message === undefined ? [] : [{ id: scaleId(player.appearanceId), message }]
+    return message === undefined ? [] : [{ id: scaleId(player.appearanceId), message: message.summary }]
   })
-  const coachErrors = state.coachError === undefined ? [] : [{ id: coachField, message: state.coachError }]
+  const coachErrors = state.coachError === undefined ? [] : [{ id: coachField, message: state.coachError.summary }]
   const errors = [...summary, ...coachErrors]
   const notice = state.failure === 'closed' ? closedMessage : state.failure === 'late' ? lateMessage : undefined
 
@@ -100,26 +103,30 @@ export function RatingForm({
         {players.map((player) => (
           <RatingScale
             aria-label={`Cijfer voor ${player.name}`}
-            error={state.errors[player.appearanceId]}
+            error={state.errors[player.appearanceId]?.field}
+            half={state.values[player.appearanceId]?.half}
+            halfName={halfField(player.appearanceId)}
             id={scaleId(player.appearanceId)}
             key={player.appearanceId}
             legend={player.name}
             line={playerLine(player)}
             name={gradeField(player.appearanceId)}
             required={false}
-            value={state.values[player.appearanceId]}
+            value={state.values[player.appearanceId]?.grade}
           />
         ))}
         {coach === null ? null : (
           <RatingScale
             aria-label={coachLabel(coach.name)}
-            error={state.coachError}
+            error={state.coachError?.field}
+            half={state.coachValue?.half}
+            halfName={coachHalfField}
             id={coachField}
             legend={coach.name}
             line={coachLine}
             name={coachField}
             required={false}
-            value={state.coachValue}
+            value={state.coachValue?.grade}
           />
         )}
         <Button name={ratingMatchField} type="submit" value={matchId}>

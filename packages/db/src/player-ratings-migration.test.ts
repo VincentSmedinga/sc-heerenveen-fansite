@@ -67,13 +67,13 @@ describe(`the migration ${migration}`, () => {
     expect(collation).toEqual([{ collation: 'utf8mb4_unicode_ci' }])
   })
 
-  it('accepts a grade from 1 to 10, one for each supporter and player, and refuses another grade', async () => {
+  it('accepts a grade in the range of today, 3 to 9.5 since 0123_half_grades, one for each supporter and player, and refuses another grade', async () => {
     const { appearanceId, supporterId } = await addAppearanceAndSupporter()
 
-    await expect(rate(supporterId, appearanceId, 0)).rejects.toThrow()
-    await expect(rate(supporterId, appearanceId, 11)).rejects.toThrow()
-    await expect(rate(supporterId, appearanceId, 1)).resolves.toBeDefined()
-    await expect(rate(supporterId, appearanceId, 10)).rejects.toThrow(/Duplicate entry/)
+    await expect(rate(supporterId, appearanceId, 2.5)).rejects.toThrow()
+    await expect(rate(supporterId, appearanceId, 10)).rejects.toThrow()
+    await expect(rate(supporterId, appearanceId, 3)).resolves.toBeDefined()
+    await expect(rate(supporterId, appearanceId, 9.5)).rejects.toThrow(/Duplicate entry/)
   })
 
   it('keeps the grade without a link when the account goes, and loses it with the player of the report', async () => {
@@ -84,7 +84,8 @@ describe(`the migration ${migration}`, () => {
 
     const [kept] = await database.pool.query<RowDataPacket[]>('SELECT supporter_id, grade FROM player_ratings')
 
-    expect(kept).toEqual([{ grade: 7, supporter_id: null }])
+    // A decimal since 0123_half_grades, which the pool reads as text.
+    expect(kept).toEqual([{ grade: '7.0', supporter_id: null }])
 
     await database.pool.query('DELETE FROM match_appearances WHERE id = ?', [appearanceId])
 

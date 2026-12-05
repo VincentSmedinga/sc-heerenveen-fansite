@@ -143,7 +143,7 @@ describe('the page of the Uitblinker', () => {
     expect(html).toMatch(/<h2[^>]*>Geef je cijfers<\/h2>/)
     expect(html.indexOf('Geef je cijfers')).toBeLessThan(html.indexOf('Zo werkt het'))
     expect(html).toContain('<form')
-    expect(html.match(/type="radio"/g)).toHaveLength(20)
+    expect(html.match(/type="radio"/g)).toHaveLength(14)
   })
 
   it('shows a visitor the form to log in inside the card of the match, and no grades', async () => {
@@ -188,16 +188,18 @@ describe('the page of the Uitblinker', () => {
     findOwnRatings.mockResolvedValue(
       new Map([
         [11, 6],
-        [12, 8],
+        [12, 8.5],
       ]),
     )
     useActionState.mockImplementation((_action: unknown, state: unknown) => [state, vi.fn()])
 
     const html = await render({ wijzigen: '1' })
 
-    expect(html.match(/type="radio"/g)).toHaveLength(20)
+    expect(html.match(/type="radio"/g)).toHaveLength(14)
     expect(html).toMatch(/<h2[^>]*>Geef je cijfers<\/h2>/)
-    expect(html.match(/checked/g)).toHaveLength(2)
+    // 6, and 8 with "+½" (issue 1956).
+    expect(html.match(/checked/g)).toHaveLength(3)
+    expect(html).toContain('name="half-12" checked=""')
     expect(html).toContain('Cijfers opslaan')
   })
 
@@ -223,7 +225,7 @@ describe('the page of the Uitblinker', () => {
 
     const form = await render()
 
-    expect(form.match(/type="radio"/g)).toHaveLength(30)
+    expect(form.match(/type="radio"/g)).toHaveLength(21)
     expect(form).toContain('Robin Veldman')
     expect(form).toContain('Cijfers opslaan')
     expect(form).toContain('en de trainer')
