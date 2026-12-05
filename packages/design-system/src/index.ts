@@ -228,6 +228,7 @@ export type { PlayerFiguresRow, PlayerFiguresTableProps } from './components/pla
 export { PlayerList } from './components/player-list/PlayerList'
 export type { PlayerListItem, PlayerListProps } from './components/player-list/PlayerList'
 export { countryName } from './components/player-name/flags'
+export { JoinedNames } from './components/player-name/JoinedNames'
 export { PlayerName } from './components/player-name/PlayerName'
 export type { PlayerNameProps } from './components/player-name/PlayerName'
 export { PredictionCrowd } from './components/prediction-crowd/PredictionCrowd'

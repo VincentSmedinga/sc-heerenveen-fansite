@@ -141,8 +141,8 @@ describe('TopScorersTable', () => {
       expect(third.querySelectorAll('th .hf-player-name-surname')).toHaveLength(3)
       expect(third.querySelector('th')?.innerHTML).toBe(
         [
-          '<span class="hf-player-name"><span class="hf-player-name-given">Rick</span> <span class="hf-player-name-surname">Demo</span></span>, ',
-          '<span class="hf-player-name"><span class="hf-player-name-given">Jan</span> <span class="hf-player-name-surname">Van der Meer</span></span>, ',
+          '<span class="hf-joined-name"><span class="hf-player-name"><span class="hf-player-name-given">Rick</span> <span class="hf-player-name-surname">Demo</span></span>,</span> ',
+          '<span class="hf-joined-name"><span class="hf-player-name"><span class="hf-player-name-given">Jan</span> <span class="hf-player-name-surname">Van der Meer</span></span>,</span> ',
           '<span class="hf-player-name"><span class="hf-player-name-surname">Zonnetje</span></span>',
         ].join(''),
       )

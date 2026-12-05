@@ -37,7 +37,9 @@ describe('the CSS of the container queries of #1421', () => {
     const css = read('../outcome-line/outcome-line.css')
 
     expect(css).toMatch(/\.hf-outcome-line \{\s*container-name: hf-outcome-line;\s*container-type: inline-size;/u)
-    expect(css).toMatch(/@container hf-outcome-line \(inline-size >= 40rem\) \{\s*\.hf-outcome-line-bar \{/u)
+    expect(css).toMatch(
+      /@container hf-outcome-line \(inline-size >= 40rem\) \{\s*\.hf-outcome-line > \.hf-outcome-line-bar \{/u,
+    )
     expect(css).not.toMatch(/@media \(width/u)
   })
 })

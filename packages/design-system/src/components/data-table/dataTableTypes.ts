@@ -243,6 +243,12 @@ export type DataTableTextRow = {
   header: string
   /** Makes the row header a link, as in a row with numbers. The link repeats the header. */
   href?: string
+  /**
+   * Hidden text before the header in the link, for a screen reader, when the header alone
+   * doesn't say where the link goes: "Doelpunten van" makes "Doelpunten van 2024/25", and the
+   * screen still shows "2024/25". Only with `href`.
+   */
+  linkPrefix?: string
   /** A second line under the row header, in secondary text, such as the date of a match. */
   secondary?: string
   /** What the row header sorts on, as in a row with numbers. */

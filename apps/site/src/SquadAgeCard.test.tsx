@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { SquadAge } from './squad-age'
 
-import { SquadAgeCard } from './SquadAgeCard'
+import { noBirthDates, SquadAgeCard, tooFewBirthDates } from './SquadAgeCard'
 
 // Five made-up seasons: the third is probably not complete, the fourth has no birth date.
 const age: SquadAge = {
@@ -70,6 +70,36 @@ describe('SquadAgeCard', () => {
 
   it('says Onbekend in the table for a season without an age', () => {
     expect(card().querySelector('tbody')?.textContent).toContain('1993/9402Onbekend')
+  })
+
+  it('has a dash in the table for a season with one or two known birth dates, and no point', () => {
+    const container = render(
+      <SquadAgeCard
+        age={{
+          ...age,
+          seasons: [...age.seasons, { average: undefined, incomplete: false, known: 2, players: 3, season: '1995/96' }],
+        }}
+      />,
+    ).container
+
+    expect(container.querySelector('tbody')?.textContent).toContain('1995/9623–')
+    expect(container.querySelector('tbody')?.textContent).not.toContain('1995/9623Onbekend')
+  })
+
+  it('puts the column Met geboortedatum behind Toon meer on the narrowest screens', () => {
+    const container = card()
+
+    expect(container.querySelector('.hf-data-table-more')).not.toBeNull()
+    expect(container.querySelector('th.hf-more-narrowest')?.textContent).toBe('Met geboortedatum')
+  })
+
+  it('says that we know too few birth dates when no squad has three, and that we know none without one', () => {
+    const few = { ...age, seasons: age.seasons.map((season) => ({ ...season, average: undefined, known: 1 })) }
+    const none = { ...age, seasons: age.seasons.map((season) => ({ ...season, average: undefined, known: 0 })) }
+
+    expect(render(<SquadAgeCard age={few} />).container.textContent).toContain(tooFewBirthDates)
+    cleanup()
+    expect(render(<SquadAgeCard age={none} />).container.textContent).toContain(noBirthDates)
   })
 
   it('is not there without a season', () => {

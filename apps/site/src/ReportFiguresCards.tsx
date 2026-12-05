@@ -286,17 +286,25 @@ export function GoalkeepersCard({
           <Text>
             {rows.length === 1 ? '1 doelman staat in de verslagen' : `${rows.length} doelmannen staan in de verslagen`}
           </Text>
-          <DataTable
-            caption={`De doelmannen van sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition, competitions)}, met hun wedstrijden, minuten en keren de nul gehouden`}
-            columns={['Doelman', tableColumns.played, { ...tableColumns.minutes, key: true }, tableColumns.cleanSheets]}
-            legend={tableLegend(goalkeeperColumns, { fullStop: true })}
-            rows={rows.map((row) => ({
-              cells: [row.matches, row.minutes, row.cleanSheets],
-              display: <PlayerName givenName={row.givenName} href={row.href} surname={row.surname} />,
-              header: row.name,
-              sortHeader: row.sortName,
-            }))}
-          />
+          <DataTable.More about="kolommen van Doelmannen">
+            <DataTable
+              caption={`De doelmannen van sc Heerenveen in het seizoen ${season}, in ${competitionWords(competition, competitions)}, met hun wedstrijden, minuten en keren de nul gehouden`}
+              // On the narrowest screens the matches go behind the button, so the table fits.
+              columns={[
+                'Doelman',
+                { ...tableColumns.played, more: 'narrowest' },
+                { ...tableColumns.minutes, key: true },
+                tableColumns.cleanSheets,
+              ]}
+              legend={tableLegend(goalkeeperColumns, { fullStop: true })}
+              rows={rows.map((row) => ({
+                cells: [row.matches, row.minutes, row.cleanSheets],
+                display: <PlayerName givenName={row.givenName} href={row.href} surname={row.surname} />,
+                header: row.name,
+                sortHeader: row.sortName,
+              }))}
+            />
+          </DataTable.More>
         </>
       )}
       <Footing figures={figures} what="de doelmannen" />

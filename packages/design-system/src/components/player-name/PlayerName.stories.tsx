@@ -1,3 +1,5 @@
+import { expect } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
@@ -5,6 +7,7 @@ import { Link } from '../link/Link'
 import { List } from '../list/List'
 import { Text } from '../text/Text'
 import { countryNames } from './flags'
+import { JoinedNames } from './JoinedNames'
 import { PlayerName } from './PlayerName'
 
 const meta = preview.meta({
@@ -259,6 +262,50 @@ export const LongInHeaderAndList = meta.story({
           <PlayerName givenName="Johannes Christiaan" surname="De Wit van Testvoort" />
         </List.Item>
       </List>
+    </div>
+  ),
+})
+
+const sharedPlace = [
+  { givenName: 'Pier', id: 1, surname: 'Proefmans' },
+  { givenName: 'Jan', id: 2, surname: 'Testdorp' },
+  { givenName: 'Kees', id: 3, surname: 'van Voorbeeld' },
+  { givenName: 'Sjoerd', id: 4, surname: 'Nepstra' },
+]
+
+export const Joined = meta.story({
+  name: 'Namen achter elkaar, met een komma',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Spelers die een plek delen, staan in één regel met een komma tussen de namen (`JoinedNames`). De komma blijft bij de naam ervoor, dus een regel begint nooit met een komma.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    // Each comma stands on the line where the name before it ends.
+    for (const joined of canvasElement.querySelectorAll('.hf-joined-name')) {
+      const lines = joined.querySelector('a')?.getClientRects()
+      const comma = document.createRange()
+
+      comma.selectNodeContents(joined.lastChild as Node)
+      await expect(comma.toString()).toBe(',')
+      await expect(
+        Math.abs(comma.getBoundingClientRect().bottom - (lines?.[lines.length - 1]?.bottom ?? 0)),
+      ).toBeLessThan(8)
+    }
+  },
+  render: () => (
+    <div style={{ maxInlineSize: '11rem' }}>
+      <Text>
+        <JoinedNames
+          names={sharedPlace.map(({ givenName, id, surname }) => ({
+            key: id,
+            name: <PlayerName givenName={givenName} href={`#speler-${id}`} surname={surname} />,
+          }))}
+        />
+      </Text>
     </div>
   ),
 })

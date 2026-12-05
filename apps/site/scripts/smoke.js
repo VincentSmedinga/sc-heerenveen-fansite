@@ -500,7 +500,20 @@ async function checkCounting(database) {
       ],
     )
 
-    const [visitors] = await pool.query('SELECT CAST(day AS CHAR) AS day, visitors FROM daily_visitors')
+    // The visitors are counted after the views, so wait for them the same way (#1926 once read
+    // them before the second visitor was in).
+    let visitors = []
+
+    for (let attempt = 0; attempt < 40; attempt++) {
+      ;[visitors] = await pool.query('SELECT CAST(day AS CHAR) AS day, visitors FROM daily_visitors')
+
+      if (visitors.reduce((total, row) => total + row.visitors, 0) >= 2) {
+        break
+      }
+
+      await sleep(250)
+    }
+
     assert.deepEqual(
       visitors.map(({ day, visitors }) => ({ day, visitors })),
       [{ day, visitors: 2 }],

@@ -242,6 +242,11 @@ describe('Historie of the players, /spelers/historie', () => {
     const html = await render()
 
     expect(html).toContain('href="/spelers/doelpunten/1998-99"')
+    // A screen reader hears where the link goes, and the screen shows the season.
+    expect(html).toContain(
+      '<span class="hf-visually-hidden">Doelpunten van </span><span class="hf-data-table-whole">1998/99</span></a>',
+    )
+    expect(cardOf(html, 'clubtopscorer-per-seizoen')).toContain('Doelpunten van 1998/99 Pier Een 2')
     expect(html).toContain('href="/spelers/doelpunten/2003-04"')
     // The current season is the page of Doelpunten itself.
     expect(html).toContain('href="/spelers/doelpunten"')
@@ -267,7 +272,7 @@ describe('Historie of the players, /spelers/historie', () => {
     // The sentence above the chart: the first season, and the highest share of a complete
     // squad.
     expect(card).toContain(
-      'Het aandeel buitenlandse spelers in de selectie, per seizoen. In 1998/99 was geen van de 1 speler buitenlands, in 2004/05 1 van de 2.',
+      'Het aandeel buitenlandse spelers in de selectie, per seizoen. In 1998/99 was de enige speler met een bekend land niet buitenlands, in 2004/05 1 van de 2.',
     )
     expect(card.indexOf('In 1998/99')).toBeLessThan(card.indexOf('Gearceerd'))
     // A bar for each of the four seasons with a squad, the one of 2003/04 hatched.
@@ -280,6 +285,8 @@ describe('Historie of the players, /spelers/historie', () => {
     expect(card).toContain('Toon de cijfers per seizoen')
     expect(card).toMatch(/2026\/27 1 0 0% .*2004\/05 2 1 50% .*2003\/04 .*2 0 0% .*1998\/99 1 0 0%/)
     expect(card).toContain('De selectie is waarschijnlijk niet compleet.')
+    // On the narrowest screens the players go behind Toon meer, so the table fits.
+    expect(html).toMatch(/<th class="[^"]*hf-more-narrowest"[^>]*>Spelers<\/th>/)
     // We know the country of every player, so there is no line of data.
     expect(card).not.toContain('kennen we het land niet')
   })
@@ -294,13 +301,20 @@ describe('Historie of the players, /spelers/historie', () => {
   })
 
   it('has Leeftijd van de selectie, white, with a line through the average age on 1 September and its numbers as text', async () => {
+    // Vier and Vijf, made up, are in the squads of 1998/99 and 2004/05, so those two have the
+    // three birth dates that give an age. 2003/04 and 2026/27 have fewer, and a dash.
+    vi.mocked(getPersonSeasons).mockResolvedValue(
+      new Map([...personSeasons, [4, ['1998/99', '2004/05']], [5, ['1998/99', '2004/05']]]),
+    )
+    vi.mocked(getPersonBirthDates).mockResolvedValue(new Map([...births, [4, '1975-09-01'], [5, '1975-09-01']]))
+
     const html = await render()
     const card = cardOf(html, 'leeftijd-van-de-selectie')
 
     expect(html).toContain('<section class="hf-card" aria-labelledby="leeftijd-van-de-selectie">')
     // The sentence above the chart: the first season, and the youngest complete squad.
     expect(card).toContain(
-      'Leeftijd van de selectie De gemiddelde leeftijd op 1 september, per seizoen. 23,0 jaar in 1998/99, 19,5 in 2004/05.',
+      'Leeftijd van de selectie De gemiddelde leeftijd op 1 september, per seizoen. 23,0 jaar in 1998/99.',
     )
     // A chart without bars, with lines at 10, 20 and 30 years. The line itself is a picture,
     // which `withoutIcons` takes out: see SquadAgeCard.test.tsx.
@@ -317,10 +331,12 @@ describe('Historie of the players, /spelers/historie', () => {
     // Every season in the table behind the fold, the newest first, with a footnote at 2003/04:
     // the players with a known birth date, the players of the squad and the average age.
     expect(card).toContain('Toon de cijfers per seizoen')
-    expect(card).toMatch(/2026\/27 1 1 51,0 .*2004\/05 1 2 19,5 .*2003\/04 .*2 2 23,3 .*1998\/99 1 1 23,0/)
+    expect(card).toMatch(/2026\/27 1 1 – .*2004\/05 3 4 25,8 .*2003\/04 .*2 2 – .*1998\/99 3 3 23,0/)
     expect(card).toContain('De selectie is waarschijnlijk niet compleet.')
     // Of Drie we don't know the full birth date.
-    expect(card).toContain('Van 1 van de 3 spelers kennen we de volledige geboortedatum niet.')
+    expect(card).toContain('Van 1 van de 5 spelers kennen we de volledige geboortedatum niet.')
+    // On the narrowest screens the birth dates go behind Toon meer, so the table fits.
+    expect(html).toMatch(/<th class="[^"]*hf-more-narrowest"[^>]*>Met geboortedatum<\/th>/)
     // No name and no birth date, also not in a tooltip.
     expect(card).not.toContain('Pier')
     expect(card).not.toMatch(/1975|1985|09-01|03-01/)

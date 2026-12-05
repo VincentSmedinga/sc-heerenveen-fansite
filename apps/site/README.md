@@ -528,7 +528,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Hoe ver we kwamen telt per ronde vanaf de achtste finale hoeveel seizoenen daar eindigden, en `src/cup-rounds.ts` rekent dat uit met de seizoenen van Per seizoen.
   Uitgeschakeld door telt per seizoen de club die ons als laatste versloeg, ook in de finale, en `src/cup-eliminated-by.ts` rekent dat uit met dezelfde seizoenen.
   Een club telt met de naam en de pagina die Tegenstanders haar geeft, niet met de naam van die dag.
-  De clubs van twee keer of meer staan in een tabel met een link naar hun pagina, die van één keer in een zin eronder.
+  De clubs van twee keer of meer staan in een tabel met een link naar hun pagina, die van één keer in een zin eronder, elk ook met een link.
   Zonder afgelopen bekerseizoen zijn er geen kaarten en is er geen smalle kolom.
   Europa heeft twee even brede kolommen: links Per seizoen en rechts Europa per land (`CountryTallyCard`), met alle Europese wedstrijden.
   De kaarten Per seizoen van Beker en Europa hebben allebei het anker `#per-seizoen`; ze staan in `src/CupEuropeSeasonCards.tsx` (#1819), het nieuwste seizoen bovenaan, en `src/cup-europe-seasons.ts` rekent ze uit.
@@ -555,7 +555,8 @@ Tot en met 1994/95 gaf een overwinning 2 punten, en vanaf 1995/96 geeft ze er 3 
 
 - **Een kaart over één seizoen** telt zoals dat seizoen telde (`pointsOfSeason`).
   Tot en met 1994/95 zijn dat Verloop van het seizoen, met in de grafiek een schaal van 0 tot 2, Hoe de wedstrijden verlopen, de kerngetallen "punten" en "punten per wedstrijd", Thuis en uit en Scheidsrechters.
-  Elke kaart zegt dan "2 voor winst en 1 voor gelijk": in de sleutel van de grafiek, onder het kerngetal of in een regel onder haar tabel (`PointsLine`).
+  Elke kaart zegt dan "2 voor winst en 1 voor gelijk": in de sleutel van de grafiek of in een regel onder haar tabel (`PointsLine`).
+  Onder het kerngetal Punten van Seizoen staat in plaats daarvan het totaal met 3 punten voor winst, na een eventuele aftrek: "Met 3 voor winst: 52, in de Eredivisie" (`seasonKeyFigures`).
   Een seizoen vanaf 1995/96 zegt niets extra.
 - **Een kaart over meer seizoenen** telt overal 3 punten voor winst (`pointsOverSeasons`), zodat haar cijfers te vergelijken zijn.
   Telt ze een wedstrijd van een seizoen tot en met 1994/95 mee, dan zegt ze dat met "ook tot en met 1994/95".
@@ -712,7 +713,9 @@ De getallen komen uit dezelfde functies als de grote kaarten (`topScorersOf`, `r
 Onder Minuten staat het maximum: 90 minuten voor elke wedstrijd met een verslag dat klaar is, en 120 voor een wedstrijd met verlenging (`maxMinutes` in `getSeasonReportFigures`).
 De nul gehouden toont één zin, met het aantal keren dikgedrukt, die ook de laatste keer noemt (`cleanSheetsOf`, `cleanSheetsSentence`), en geen lijst.
 Elke kaart eindigt met een link naar haar grote kaart voor hetzelfde seizoen: `#doelpuntenmakers` op Doelpunten, `#assists` en `#minuten` op Speeltijd, en `#de-nul-gehouden` op Wedstrijden › Doelpunten.
-Een kaart zonder gegevens staat er niet; Assists en Minuten alleen in een seizoen met een verslag dat klaar is, en een verslag dat niet te lezen is, laat alleen die twee kaarten weg.
+Een kaart zonder gegevens staat er niet.
+Assists en Minuten staan er alleen als minstens de helft van de gespeelde wedstrijden van het seizoen een verslag heeft dat klaar is (`reportsCoverSeason` in `src/report-figures.ts`), en hetzelfde geldt voor het feit over de minuten in "Meer van".
+Een verslag dat niet te lezen is, laat alleen die twee kaarten weg.
 `/spelers` heeft één kaart en dus geen balk "Op deze pagina:": het slot `app/@shortcuts/spelers` is leeg.
 De pagina van een speler heeft die balk wel (`playerShortcutsOf` in `src/player-shortcuts.ts`, `app/@shortcuts/spelers/[seizoen]`): korte links naar Per seizoen, Loopbaan, de grafiek per seizoen, Wanneer hij scoort, Record en Hoe hij speelde, voor de kaarten die er voor deze speler zijn; met minder dan twee links is er geen balk.
 
@@ -842,9 +845,11 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Alleen een speler met een volledige geboortedatum telt mee (`getPersonBirthDates`), en de regel over de gegevens zegt van hoeveel spelers die ontbreekt.
   Een selectie die waarschijnlijk niet compleet is, heeft een gestippeld stuk lijn (`apart` van `BarChart.Trend`) en in de tabel een voetnoot.
   De kaart toont geen naam en geen geboortedatum.
-  Kennen we van geen speler de geboortedatum, zoals in de seed, dan heeft de kaart de kop en één zin.
+  Een seizoen met minder dan drie bekende geboortedata (`fewestBirthDates`) heeft geen punt, en in de tabel een streepje.
+  Heeft geen enkel seizoen een leeftijd, zoals in de seed, dan heeft de kaart de kop en één zin.
 - **Clubtopscorer per seizoen** telt alle competities en zegt dat in de regel over de gegevens onder de tabel ("In alle wedstrijden"), niet onder de kop.
   Elke rij linkt met het seizoen naar Doelpunten van dat seizoen (`playerGoalsPath`), zonder keuze van competitie.
+  Een schermlezer hoort "Doelpunten van 2024/25" (`linkPrefix` van `DataTable`), en op het scherm staat "2024/25".
 - **De kerngetallen** komen uit `playerHistoryOf` (`src/all-time-players.ts`) en `playerHistoryKeyFigures` (`src/statistics-key-figures.ts`): de spelers met een rij in de selectie van een seizoen (het aantal van het Overzicht), de seizoenen met een selectie, de landen van die spelers (`persons.country`) en het grootste aantal seizoenen dat één speler in een selectie stond.
   Dat laatste telt seizoenen en geen reeks, zoals Meeste seizoenen in de selectie.
   Kennen we van niemand een land, dan blijft het getal van de landen weg.
@@ -2044,10 +2049,20 @@ Haal hem daarom zo weg:
 1. Haal `<ServiceWorker />` uit `src/app/layout.tsx` en verwijder `src/ServiceWorker.tsx` met zijn test.
 2. Kopieer `src/sw-off.js` over `public/sw.js`.
    Die versie gooit de caches van de site weg en meldt zichzelf af (`self.registration.unregister()`).
+   Het commentaar bovenaan begint met "Not in use", en dat klopt dan niet meer.
+   Zet er in `public/sw.js` een commentaar voor in de plaats dat zegt wat het bestand doet.
 3. Die versie heeft geen regel `const version`, dus haal in `scripts/make-error-pages.js` de stap weg die de versie in `sw.js` zet.
-   Laat het script `offline.html` niet meer maken, en verwijder `src/sw-version.ts`.
-4. Haal in `src/sw.test.ts` de tests van de versie en van `public/sw.js` weg.
+   Laat het script `offline.html` niet meer maken, haal `offlinePageOf` uit de import, en verwijder `src/sw-version.ts`.
+4. Haal in `src/sw.test.ts` de tests van de versie en van de werkende `public/sw.js` weg, met de import uit `sw-version` en het lezen van `offline.html`.
    Laat de tests van `sw-off.js` staan, maar laat ze `public/sw.js` lezen, zodat ze toetsen wat bezoekers krijgen.
-5. Laat `public/sw.js` minstens een jaar zo op de site staan, zodat ook een bezoeker die laat terugkomt de worker kwijtraakt.
+   Die tests geven `versionIn(worker)` mee als naam van een oude cache.
+   De versie zonder worker heeft geen versie, dus `versionIn` faalt daar: zet er een vaste naam voor in de plaats, zoals `offline-0123456789ab`.
+5. Verwijder `e2e/offline.spec.ts`, want die toetst de werkende worker.
+   Haal in `playwright.config.ts` de zin over dat bestand weg uit het commentaar bij `serviceWorkers: 'block'`.
+6. Laat `public/sw.js` minstens een jaar zo op de site staan, zodat ook een bezoeker die laat terugkomt de worker kwijtraakt.
    Laat ook de regel voor `sw.js` in `src/cache-headers.ts` staan.
-   `offline.html` en zijn regel mogen weg.
+7. Haal `public/offline.html` weg, met wat het maakt of leest:
+   - in `src/error-page.ts` `offlinePageOf` en de teksten die alleen die pagina gebruikt (`offlineTitle`, `offlineText`, `unreachableTitle` en `unreachableText`);
+   - in `src/error-page.test.ts` de tests van `offline.html` en van die teksten;
+   - de regel voor `/offline.html` in `src/cache-headers.ts`, en zijn test in `src/cache-headers.test.ts`;
+   - `/offline.html` in de lijst van `e2e/pages.spec.ts` en in de test van de headers in `src/proxy.test.ts`.

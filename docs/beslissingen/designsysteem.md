@@ -5946,3 +5946,24 @@
   De afwijking van de verhouding is gemeten op de kopie van acceptatie van 25 november 2026: de gemiddelde speler klopt precies, en alleen een lange loopbaan met bijna alleen hele wedstrijden en een paar kleine delen wijkt veel af.
   Het blauw van Ingevallen blijft blauw 500 in licht: blauw 400 haalt maar 2,7:1 op het zachte vlak.
 - **Alternatieven:** een eigen onderdeel naast `OutcomeBar`; meer props op `OutcomeBar`; de namen `StackedBar` en `PartsBar`; blauw voor een start en zand voor invallen (zand lijkt op het grijs van gelijk in de kaart erboven); de getallen alleen in de zin.
+
+## Namen met een komma ertussen houden de komma bij de naam ervoor, met `JoinedNames`
+
+- **Datum:** 5 december 2026
+- **Besluit:** spelers die een plek delen, staan in één regel met een komma tussen de namen, en die komma blijft bij de naam ervoor (#1861).
+  `JoinedNames` zet elke naam behalve de laatste met zijn komma in een `span` met `white-space: nowrap`, en de spatie erna buiten die `span`.
+  De naam zelf krijgt `white-space: normal` terug, dus een lange naam breekt nog op een spatie.
+  `TopScorersTable` en de drie plekken in de site die namen zo aan elkaar zetten, gebruiken het.
+- **Waarom:** een naam met een link is een blok in de regel (`inline-block` in `player-name.css`), en de regel kon breken vóór de komma die erop volgde.
+  Een regel begon dan met een komma.
+- **Alternatieven:** een woordverbinder (U+2060) voor de komma, waarvan niet zeker is dat elke browser hem naast een blok in de regel volgt; de komma in de link zetten, waardoor hij onderstreept wordt en in de naam van de link komt.
+
+## Een rij met tekst in `DataTable` kan haar link een verborgen begin geven
+
+- **Datum:** 5 december 2026
+- **Besluit:** een rij van een tabel met tekst heeft de optie `linkPrefix`: verborgen tekst vóór de kop in de link, voor een schermlezer (#1861).
+  Clubtopscorer per seizoen geeft "Doelpunten van" mee: een schermlezer hoort "Doelpunten van 2024/25", en op het scherm staat "2024/25".
+  De tekst staat in een `span` met `hf-visually-hidden`, met de spatie erin, zoals in `Winner` en `NewsItem`.
+- **Waarom:** een link die alleen "2024/25" heet, zegt niet waar hij heen gaat.
+  De naam van de link bevat de tekst die je ziet, dus wie met spraak bedient, kan "2024/25" zeggen.
+- **Alternatieven:** `aria-label` op de link (vertaalhulpen slaan die over, en het project gebruikt verborgen tekst); de zichtbare kop "Doelpunten 2024/25" (de kolom wordt breder op een telefoon).

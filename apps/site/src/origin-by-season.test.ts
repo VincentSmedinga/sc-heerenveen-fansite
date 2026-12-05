@@ -104,4 +104,13 @@ describe('originSentenceOf', () => {
       'Het aandeel buitenlandse spelers in de selectie, per seizoen. In 1990/91 was geen van de 22 spelers buitenlands.',
     )
   })
+
+  it('says in words that the first season has one player with a country, foreign or not', () => {
+    expect(originSentenceOf([season('1990/91', 1, 1), season('2008/09', 30, 48)])).toBe(
+      'Het aandeel buitenlandse spelers in de selectie, per seizoen. In 1990/91 was de enige speler met een bekend land buitenlands, in 2008/09 30 van de 48.',
+    )
+    expect(originSentenceOf([season('1990/91', 0, 1)])).toBe(
+      'Het aandeel buitenlandse spelers in de selectie, per seizoen. In 1990/91 was de enige speler met een bekend land niet buitenlands.',
+    )
+  })
 })

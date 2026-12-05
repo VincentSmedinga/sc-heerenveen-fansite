@@ -8,6 +8,13 @@ import { ageText, type SquadAge, squadAgeSentenceOf, squadAgeStoryOf } from './s
 /** The sentence of the card when we know the full birth date of no player of a squad. */
 export const noBirthDates = 'We kennen de geboortedatum van de spelers van de selectie nog niet.'
 
+/**
+ * The sentence of the card when we know some birth dates, but no squad has the three that give
+ * it an age (see `fewestBirthDates`).
+ */
+export const tooFewBirthDates =
+  'We kennen de geboortedatum van te weinig spelers per selectie om een leeftijd te tonen.'
+
 /** The footnote of a season in the table whose squad is probably not complete. */
 const incompleteFootnote = 'De selectie is waarschijnlijk niet compleet.'
 
@@ -19,13 +26,14 @@ const ticks = [10, 20, 30]
  * through the average age of the squad on 1 September of each season, over a `BarChart` without
  * bars on a scale from 0, with lines at 10, 20 and 30 years. A season whose squad is probably
  * not complete is a dotted stretch of the line (`apart`), and the legend under the chart counts
- * them; a season without a known birth date has no point. The chart is hidden from a screen
- * reader: the sentence above it tells the first season and the youngest probably complete
- * squad, and the table behind the fold has every season, with a footnote at a season whose
- * squad is probably not complete. Each point has a tooltip with the season and the age. The
- * line of data says of how many players we don't know the full birth date. The card shows no
- * name and no birth date. When we know the birth date of no player of a squad, the card has its
- * heading and one sentence, so its anchor stays. Without a squad there is no card.
+ * them; a season with fewer than three known birth dates has no point, and a dash in the table.
+ * The chart is hidden from a screen reader: the sentence above it tells the first season and
+ * the youngest probably complete squad, and the table behind the fold has every season, with a
+ * footnote at a season whose squad is probably not complete. Each point has a tooltip with the
+ * season and the age. The line of data says of how many players we don't know the full birth
+ * date. The card shows no name and no birth date. When no squad has an age, the card has its
+ * heading and one sentence, which says whether we know no birth date or too few, so its anchor
+ * stays. Without a squad there is no card.
  */
 export function SquadAgeCard({ age }: { age: SquadAge }) {
   const { missing, players, seasons } = age
@@ -40,12 +48,12 @@ export function SquadAgeCard({ age }: { age: SquadAge }) {
     </Heading>
   )
 
-  // Without a birth date the card keeps its heading, so a link to its anchor still works.
+  // Without an age the card keeps its heading, so a link to its anchor still works.
   if (seasons.every(({ average }) => average === undefined)) {
     return (
       <Card aria-labelledby="leeftijd-van-de-selectie">
         {heading}
-        <Text>{noBirthDates}</Text>
+        <Text>{seasons.every(({ known }) => known === 0) ? noBirthDates : tooFewBirthDates}</Text>
       </Card>
     )
   }
@@ -82,23 +90,32 @@ export function SquadAgeCard({ age }: { age: SquadAge }) {
         </Text>
       )}
       <Disclosure summary="Toon de cijfers per seizoen">
-        <DataTable
-          caption="De gemiddelde leeftijd van de selectie van sc Heerenveen op 1 september per seizoen, met het aantal spelers van wie we de geboortedatum kennen en het aantal spelers in de selectie"
-          // The seasons sort from old to new, not on the letters of the row.
-          columns={[{ date: true, name: 'Seizoen' }, 'Met geboortedatum', 'Spelers', 'Leeftijd']}
-          rows={seasons.toReversed().map(({ average, incomplete: unsure, known, players: squad, season }) => ({
-            cells: [
-              known,
-              squad,
-              average === undefined
-                ? { sortValue: null, text: 'Onbekend' }
-                : { sortValue: average, text: ageText(average) },
-            ],
-            ...(unsure ? { footnote: incompleteFootnote } : {}),
-            header: season,
-            sortHeader: season,
-          }))}
-        />
+        <DataTable.More about="kolommen van Leeftijd van de selectie">
+          <DataTable
+            caption="De gemiddelde leeftijd van de selectie van sc Heerenveen op 1 september per seizoen, met het aantal spelers van wie we de geboortedatum kennen en het aantal spelers in de selectie"
+            // The seasons sort from old to new, not on the letters of the row.
+            // On the narrowest screens the birth dates go behind the button, so the table fits.
+            columns={[
+              { date: true, name: 'Seizoen' },
+              { more: 'narrowest', name: 'Met geboortedatum' },
+              'Spelers',
+              'Leeftijd',
+            ]}
+            rows={seasons.toReversed().map(({ average, incomplete: unsure, known, players: squad, season }) => ({
+              cells: [
+                known,
+                squad,
+                average === undefined
+                  ? // Fewer than three birth dates give no age (see `fewestBirthDates`), so a dash.
+                    { sortValue: null, text: known === 0 ? 'Onbekend' : '–' }
+                  : { sortValue: average, text: ageText(average) },
+              ],
+              ...(unsure ? { footnote: incompleteFootnote } : {}),
+              header: season,
+              sortHeader: season,
+            }))}
+          />
+        </DataTable.More>
       </Disclosure>
       <DataLine missing={[missingData(players - missing, players, 'de volledige geboortedatum', counted.players)]} />
     </Card>

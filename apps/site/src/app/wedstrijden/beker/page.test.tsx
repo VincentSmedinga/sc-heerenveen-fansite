@@ -19,7 +19,10 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getEditedMatches: vi.fn(),
   getMatchSeasons: vi.fn(),
 }))
-vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
+vi.mock('#src/opponents', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getSourcePages: vi.fn(),
+}))
 vi.mock('#src/report-data', () => ({ getMatchPages: vi.fn() }))
 
 const [league, draw, cupDefeatOf2025] = earlierResults as [AllMatch, AllMatch, AllMatch]

@@ -1,8 +1,17 @@
 import type { PublicMatch } from '@fansite/db/queries'
 
-import { BarList, Card, Heading, Link, PlayerName, Strong, Text, type TopScorersTableRow } from '@fansite/design-system'
+import {
+  BarList,
+  Card,
+  Heading,
+  JoinedNames,
+  Link,
+  PlayerName,
+  Strong,
+  Text,
+  type TopScorersTableRow,
+} from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
-import { Fragment } from 'react'
 
 import { cleanSheetsOf, scorersByPlace, topScorersOf } from './matches'
 import { cleanSheetsSentence, crowdedLabel, firstPlaces, isCrowded } from './players-top'
@@ -18,14 +27,12 @@ const barRowsOf = (places: readonly TopScorersTableRow[]) =>
     label: isCrowded(place) ? (
       crowdedLabel(place)
     ) : (
-      <>
-        {place.players.map((player, index) => (
-          <Fragment key={player.id}>
-            {index === 0 ? null : ', '}
-            <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />
-          </Fragment>
-        ))}
-      </>
+      <JoinedNames
+        names={place.players.map((player) => ({
+          key: player.id,
+          name: <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />,
+        }))}
+      />
     ),
     value: place.goals,
   }))
