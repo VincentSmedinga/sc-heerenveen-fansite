@@ -249,7 +249,9 @@ describe('the shirt and the overlays', () => {
 
 describe('the legend', () => {
   it('balances its lines, so a legend that wraps is not five items and then one', () => {
-    expect(read('../table-columns.css')).toMatch(/\.hf-table-legend \{\s*display: inline-block;\s*text-wrap: balance;/u)
+    expect(read('../table-columns.css')).toMatch(
+      /\.hf-table-legend \{\s*display: inline-block;[^}]*text-wrap: balance;/u,
+    )
   })
 })
 
