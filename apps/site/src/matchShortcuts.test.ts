@@ -8,6 +8,7 @@ import {
   resultsCardsOf,
   scoreCountsCard,
   standingsCardOf,
+  standoutResultsCard,
 } from './matchShortcuts'
 
 describe('matchShortcutsOf', () => {
@@ -66,6 +67,30 @@ describe('matchShortcutsOf with head coaches', () => {
 
   it('has no link without a coach', () => {
     expect(matchShortcutsOf(true, 0)).toEqual(matchShortcuts)
+  })
+})
+
+describe('matchShortcutsOf with the card Opvallende uitslagen', () => {
+  it('links to the card between the table and the head coach when the season has it', () => {
+    const hrefs = (current: boolean) => matchShortcutsOf(current, 1, [], true).map(({ href }) => href)
+
+    expect(hrefs(true)).toEqual(['#programma', '#uitslagen', '#stand', '#opvallende-uitslagen', '#hoofdtrainer'])
+    expect(hrefs(false)).toEqual(['#eindstand', '#opvallende-uitslagen', '#hoofdtrainer', '#uitslagen'])
+    expect(matchShortcutsOf(false, 0, [], true)).toContainEqual({
+      href: '#opvallende-uitslagen',
+      label: 'Opvallende uitslagen',
+    })
+  })
+
+  it('has no link when the season has no card', () => {
+    for (const current of [true, false]) {
+      expect(matchShortcutsOf(current, 1, [], false).map(({ href }) => href)).not.toContain('#opvallende-uitslagen')
+      expect(matchShortcutsOf(current, 1).map(({ href }) => href)).not.toContain('#opvallende-uitslagen')
+    }
+  })
+
+  it('has the anchor of the heading of the card', () => {
+    expect(standoutResultsCard).toEqual({ id: 'opvallende-uitslagen', name: 'Opvallende uitslagen' })
   })
 })
 

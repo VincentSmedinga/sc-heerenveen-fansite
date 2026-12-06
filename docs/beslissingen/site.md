@@ -10471,3 +10471,42 @@
   Het aantal clubs uit de stand werkt ook voor een seizoen met een ander aantal clubs dan 18.
   In een afgelopen seizoen komen de ontbrekende wedstrijden nooit meer, zoals in speelronde 22 van 2019/20.
 - **Alternatieven:** geen regel; uitgaan van 18 clubs (klopt nu voor elk seizoen met een pagina, maar niet vanzelf voor elk seizoen); de wedstrijden die nog komen met hun dag tonen (`league_results` bewaart alleen gespeelde wedstrijden).
+
+## Een kaart Opvallende uitslagen onder Stand of Eindstand
+
+- **Datum:** 6 december 2026
+- **Besluit:** onder Stand of Eindstand op Wedstrijden staat de kaart Opvallende uitslagen (#1963).
+  Hij toont elke andere club in de volgorde van de stand, met onze uitslag thuis en uit, zoals hij gespeeld is, met de thuisclub eerst.
+  Alleen de competitie telt.
+  In het lopende seizoen is de volgorde die van de stand van nu over het hele seizoen, ook als Stand de laatste vijf wedstrijden toont.
+  Onze eigen rij is het enige hulpmiddel voor het overzicht.
+  De kaart heeft geen deelknop.
+- **Waarom:** de kleuren boven en onder onze rij laten zien of we de clubs onder ons versloegen en van de clubs boven ons verloren.
+  De stand met de thuisclub eerst is hoe de site elke uitslag schrijft.
+- **Alternatieven:** de kop "Tegen elke club", "Onderling" of "Thuis en uit" (die laatste heeft al een kaart van Cijfers); onze doelpunten eerst in beide kolommen; twee zinnen met tellingen onder de tabel; twee balken "Boven ons" en "Onder ons" boven de tabel; een deelknop zoals bij Stand.
+
+## Opvallend is een winst of verlies op 5 plekken, en een gelijkspel op 8
+
+- **Datum:** 6 december 2026
+- **Besluit:** opvallend is een winst tegen een club 5 of meer plekken boven ons, een verlies tegen een club 5 of meer plekken onder ons, of een gelijkspel tegen een club 8 of meer plekken boven of onder ons (#1963).
+  In het lopende seizoen tellen de plekken van nu, vanaf de eerste speelronde.
+  Een wedstrijd die nog niet of nooit gespeeld is, is nooit opvallend.
+  De legenda zegt alleen "opvallende uitslag", de regel zelf staat niet in de kaart.
+- **Waarom:** zo zijn het er ongeveer 5 per seizoen, genoeg om op te vallen en niet zo veel dat ze niet meer opvallen.
+  Op de kopie van acceptatie van 25 november 2026 zijn het er 2 tot 9 per seizoen.
+  Een regel die pas later in het seizoen begint, maakt de kaart ingewikkelder voor weinig winst.
+- **Alternatieven:** een gelijkspel op 5 plekken (4,5 per seizoen meer, tot 11 van de 34 in 2014/15); alleen een gelijkspel tegen een club ver boven ons; 4 plekken voor winst en 6 voor verlies (een op de vier wedstrijden); elke winst boven ons en elk verlies onder ons; vaste zones voor de bovenste en onderste vier; markeringen in het lopende seizoen pas na 17 wedstrijden.
+
+## De kaart Opvallende uitslagen is er alleen voor een seizoen waarin elke club bij zijn wedstrijden hoort
+
+- **Datum:** 6 december 2026
+- **Besluit:** de kaart verschijnt alleen als elke andere club van de stand precies één thuis- en één uitwedstrijd van ons in die competitie heeft, en elke wedstrijd bij precies één club van de stand hoort (#1963).
+  Een afgelaste of nog te spelen wedstrijd telt mee.
+  Anders is er geen kaart, geen lege plek en geen link in de balk Op deze pagina.
+  Een wedstrijd hoort bij een club van de stand als de naam in de stand een van de namen van de club van die wedstrijd is: de naam, de andere spellingen en de tegenstander van elke wedstrijd tegen die club (`clubKeysOf`, vergeleken met `normaliseClubName`).
+  De namen uit de eigen lijst van een club komen daar mee binnen, als tegenstander van de wedstrijden uit die jaren.
+- **Waarom:** een club zonder wedstrijden zou een streepje krijgen alsof hij nog moet spelen, en dat klopt niet.
+  Zodra de ontbrekende namen bij hun club horen, krijgen de oudere seizoenen de kaart zonder nieuwe code.
+  Op de kopie van 25 november 2026 hebben het lopende seizoen en elk seizoen van 2003/04 tot en met 2025/26 behalve 2007/08 de kaart.
+  De namen komen uit gegevens die de site al bewaart (alle wedstrijden en alle clubs, elk vijf minuten), dus de kaart vraagt niets per club aan de database.
+- **Alternatieven:** ook de seizoenen 1990/91 tot 2002/03 tonen, met een streepje voor een club die niet aansluit; per club de eigen lijst met namen lezen, zoals de pagina van een club (een vraag aan de database per club per seizoen).

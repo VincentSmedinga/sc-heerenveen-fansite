@@ -4,11 +4,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { loadOpenGames, type OpenMatch } from '#src/fans/open-games'
-import { getLeagueResults, getMatchData, getMatchSeasons } from '#src/matches'
+import { getAllMatches, getLeagueResults, getMatchData, getMatchSeasons } from '#src/matches'
 import { matchShortcutsOf } from '#src/matchShortcuts'
 import { getLiveReports, getPreviewAddresses, getReportAddresses } from '#src/report-data'
 import { legendsOf } from '#src/test-legend'
-import { leagueResultsData, leagueRoundOf, matchData } from '#src/test-matches'
+import { allMatchesOf, leagueResultsData, leagueRoundOf, matchData } from '#src/test-matches'
 import { withoutIcons } from '#src/without-icons'
 
 import { MatchesPage as MatchesView } from './matches-page'
@@ -17,10 +17,17 @@ import MatchesPage, { generateMetadata } from './page'
 // Only the query is replaced: the split into the programme and the results is the real one.
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  getAllMatches: vi.fn(() => Promise.resolve([])),
   getEditorSources: vi.fn(() => Promise.resolve([])),
   getLeagueResults: vi.fn(),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
+}))
+
+// The card Opvallende uitslagen takes the names of the clubs from here; the tests give none.
+vi.mock('#src/opponents', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getClubLastWins: vi.fn(() => Promise.resolve([])),
 }))
 
 // Which games are open is tested on its own (open-games.test.ts); here the page shows them.
@@ -65,6 +72,8 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
+  vi.mocked(getAllMatches).mockReset()
+  vi.mocked(getAllMatches).mockResolvedValue([])
   vi.mocked(getLeagueResults).mockReset()
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchSeasons).mockReset()
@@ -1284,6 +1293,45 @@ describe('the switch of the card Stand, between the whole season and the latest 
 
     expect(html).toContain('action="/wedstrijden/kies"')
     expect(html).not.toContain('name="stand"')
+  })
+})
+
+describe('the card Opvallende uitslagen of the current season', () => {
+  // The table of now: Demo Boys first, us second, Testdorp FC third. We beat both at home, and
+  // the matches away are still to play.
+  beforeEach(() => {
+    vi.mocked(getAllMatches).mockResolvedValue(
+      allMatchesOf('2026/27', [
+        ['Demo Boys', true, [3, 1]],
+        ['Testdorp FC', true, [2, 0]],
+        ['Demo Boys', false, null],
+        ['Testdorp FC', false, null],
+      ]),
+    )
+    vi.mocked(getLeagueResults).mockResolvedValue(leagueResultsData)
+  })
+
+  const clubsOf = (card: string) =>
+    [...card.matchAll(/<th class="hf-standout-results-club" role="rowheader" scope="row">([^<]+)/g)].map(
+      ([, club]) => club,
+    )
+
+  it('stands right after Stand, with the matches still to play as a dash', async () => {
+    const html = await render()
+    const card = section(html, 'opvallende-uitslagen')
+
+    expect(html.indexOf('id="opvallende-uitslagen"')).toBeGreaterThan(html.indexOf('id="stand"'))
+    expect(html).toContain('aria-label="De stand en de opvallende uitslagen"')
+    expect(card).toContain('op volgorde van de stand van nu</caption>')
+    expect(card).toContain('<span class="hf-visually-hidden">nog te spelen</span>')
+    expect(clubsOf(card)).toEqual(['Demo Boys', 'sc Heerenveen', 'Testdorp FC'])
+  })
+
+  it('keeps the order of the whole season when the table shows the latest five matches', async () => {
+    const html = await render({ stand: 'laatste-5' })
+
+    // The table puts us first over the latest five matches; the card keeps the standing of now.
+    expect(clubsOf(section(html, 'opvallende-uitslagen'))).toEqual(['Demo Boys', 'sc Heerenveen', 'Testdorp FC'])
   })
 })
 

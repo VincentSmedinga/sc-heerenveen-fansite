@@ -1,0 +1,197 @@
+/*
+ * Our results against every club, in the order of the standings. The table takes its lines,
+ * its places and the look of our own row from base/table.css and standings-table.css; this
+ * file adds the blocks of the results, the mark of a result that stands out, the legend and
+ * the form of a row in a narrow place.
+ */
+
+@layer hf.components {
+  /*
+   * The block around the table is as wide as the inside of the card, so its width decides the
+   * form of a row. The legend stands close under the table.
+   */
+  .hf-standout-results {
+    container: hf-standout-results / inline-size;
+    display: grid;
+    gap: var(--hf-space-s);
+  }
+
+  /*
+   * A club name breaks between its words, and inside a word only as the last way out. The
+   * table sets no hyphens of its own.
+   */
+  .hf-standout-results-table th.hf-standout-results-club {
+    overflow-wrap: break-word;
+  }
+
+  /* The two columns of results are as wide as their blocks, with the block in the middle. */
+  .hf-standout-results-table :is(.hf-standout-results-home, .hf-standout-results-away) {
+    inline-size: 1%;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /*
+   * The score as it was played, bold and on one line, in a small block with the light colour of
+   * its outcome and the text in the colour of the outcome. The border is transparent: it shows
+   * only in forced colours, where the background goes.
+   */
+  .hf-standout-results-score {
+    border: 1px solid transparent;
+    border-radius: 0.25rem;
+    box-sizing: border-box;
+    display: inline-block;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--hf-figure-font-weight);
+    min-inline-size: 2.75em;
+    padding-block: 0.0625em;
+    padding-inline: 0.375em;
+    position: relative;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .hf-standout-results-win {
+    background-color: var(--hf-colour-background-outcome-win);
+    color: var(--hf-colour-outcome-win);
+  }
+
+  .hf-standout-results-draw {
+    background-color: var(--hf-colour-background-outcome-draw);
+    color: var(--hf-colour-outcome-draw);
+  }
+
+  .hf-standout-results-loss {
+    background-color: var(--hf-colour-background-outcome-loss);
+    color: var(--hf-colour-outcome-loss);
+  }
+
+  /* A result that stands out: a ring inside the block in the colour of its outcome. */
+  .hf-standout-results-standout {
+    box-shadow: inset 0 0 0 2px currentcolor;
+  }
+
+  /*
+   * The mark of a result that stands out: a small filled circle with "!" on the top end corner
+   * of the block, in the colour of the outcome, with the "!" in the light colour of the block.
+   * It is hidden from a screen reader, which hears ", opvallend" instead.
+   */
+  .hf-standout-results-mark {
+    background-color: currentcolor;
+    block-size: 0.9375rem;
+    border-radius: 50%;
+    font-size: 0.6875rem;
+    font-weight: var(--hf-strong-font-weight);
+    inline-size: 0.9375rem;
+    inset-block-start: -0.375rem;
+    inset-inline-end: -0.375rem;
+    line-height: 0.9375rem;
+    position: absolute;
+    text-align: center;
+  }
+
+  /* The "!" takes the light colour of its block, on the circle in the colour of the outcome. */
+  .hf-standout-results-win .hf-standout-results-mark {
+    color: var(--hf-colour-background-outcome-win);
+  }
+
+  .hf-standout-results-draw .hf-standout-results-mark {
+    color: var(--hf-colour-background-outcome-draw);
+  }
+
+  .hf-standout-results-loss .hf-standout-results-mark {
+    color: var(--hf-colour-background-outcome-loss);
+  }
+
+  /* A match without a score: a dash in the colour of secondary text, without a block. */
+  .hf-standout-results-none {
+    color: var(--hf-colour-text-secondary);
+  }
+
+  /* The third item of the legend keeps the room between items that the legend has. */
+  .hf-standout-results-legend > .hf-table-legend {
+    margin-inline-end: 1.25em;
+  }
+
+  /* The mark in the legend: the same circle, in the colour of the text. */
+  .hf-standout-results-legend-mark {
+    background-color: var(--hf-colour-text-default);
+    block-size: 1.15em;
+    border-radius: 50%;
+    color: var(--hf-colour-background-surface);
+    display: inline-block;
+    font-size: 0.8em;
+    font-weight: var(--hf-strong-font-weight);
+    inline-size: 1.15em;
+    line-height: 1.15em;
+    text-align: center;
+  }
+
+  /*
+   * In forced colours a background colour is replaced, and a shadow goes. The block then has a
+   * border in the colour of the text, the ring is a thicker border, and the circle with "!" is
+   * the colour of the text with the "!" in the colour of the page.
+   */
+  @media (forced-colors: active) {
+    .hf-standout-results-score {
+      border-color: CanvasText;
+    }
+
+    .hf-standout-results-standout {
+      border-width: 3px;
+    }
+
+    .hf-standout-results-mark,
+    .hf-standout-results-legend-mark {
+      background-color: CanvasText;
+      color: Canvas;
+    }
+  }
+
+  /*
+   * Narrower than 15em inside, the club no longer fits beside two blocks. A row then runs over
+   * two lines: the place and the club, and under them the two results at the end, under the
+   * icons of the header. The table elements get another display, and keep their roles from the
+   * markup, so a screen reader still hears a table.
+   */
+  @container hf-standout-results (inline-size < 15em) {
+    .hf-standout-results-table,
+    .hf-standout-results-table :is(thead, tbody) {
+      display: block;
+    }
+
+    .hf-standout-results-table tr {
+      display: grid;
+      grid-template-areas:
+        'place club club club'
+        '. . home away';
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+    }
+
+    .hf-standout-results-table .hf-standout-results-place {
+      grid-area: place;
+      inline-size: auto;
+    }
+
+    .hf-standout-results-table .hf-standout-results-club {
+      grid-area: club;
+    }
+
+    .hf-standout-results-table .hf-standout-results-home {
+      grid-area: home;
+      inline-size: auto;
+      padding-block-start: 0;
+    }
+
+    .hf-standout-results-table .hf-standout-results-away {
+      grid-area: away;
+      inline-size: auto;
+      padding-block-start: 0;
+    }
+
+    /* Our own row has no results, so it has no second line. */
+    .hf-standout-results-own :is(.hf-standout-results-home, .hf-standout-results-away) {
+      padding-block: 0;
+    }
+  }
+}

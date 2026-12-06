@@ -59,6 +59,7 @@ const components = [
   'Select',
   'SideBySide',
   'StandingsTable',
+  'StandoutResultsTable',
   'Strong',
   'Tag',
   'Text',

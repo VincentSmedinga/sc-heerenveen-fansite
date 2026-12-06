@@ -197,6 +197,18 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
       { name: '--hf-colour-outcome-win', use: 'Uitslag van een gewonnen wedstrijd van sc Heerenveen' },
       { name: '--hf-colour-outcome-loss', use: 'Uitslag van een verloren wedstrijd van sc Heerenveen' },
       { name: '--hf-colour-outcome-draw', use: 'Uitslag van een gelijkspel, ook in de beker zonder strafschoppen' },
+      {
+        name: '--hf-colour-background-outcome-win',
+        use: 'Blokje achter een gewonnen uitslag, met de kleur van de uitkomst als tekst erop',
+      },
+      {
+        name: '--hf-colour-background-outcome-loss',
+        use: 'Blokje achter een verloren uitslag, met de kleur van de uitkomst als tekst erop',
+      },
+      {
+        name: '--hf-colour-background-outcome-draw',
+        use: 'Blokje achter een gelijkspel, met de kleur van de uitkomst als tekst erop',
+      },
     ],
   },
   {
@@ -469,6 +481,9 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       pair('outcome-draw', 'surface-strong', 'Uitslag van een gelijkspel op een sterk vlak', 'AA'),
       pair('outcome-draw', 'surface-soft', 'Uitslag van een gelijkspel op een zacht vlak', 'AA'),
       pair('outcome-draw', 'surface-warm', 'Uitslag van een gelijkspel op een warm vlak', 'AA'),
+      pair('outcome-win', 'outcome-win', 'Gewonnen uitslag in zijn blokje', 'AA'),
+      pair('outcome-draw', 'outcome-draw', 'Uitslag van een gelijkspel in zijn blokje', 'AA'),
+      pair('outcome-loss', 'outcome-loss', 'Verloren uitslag in zijn blokje', 'AA'),
       pair('marker-text', 'page', 'Nummer of positie op de pagina', 'AA'),
       pair('marker-text', 'surface', 'Nummer of positie op een vlak', 'AA'),
       pair('marker-text', 'surface-strong', 'Nummer of positie op een sterk vlak', 'AA'),

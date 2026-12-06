@@ -6109,3 +6109,28 @@
 - **Waarom:** `Match` heeft altijd sc Heerenveen aan één kant, en `OnThisDay` heeft het warme vlak, het jaar en de kleur van onze uitslag.
   "Tegen" tussen de doelpunten volgt hoe `Match` een uitslag laat voorlezen, en het woord "uitslag" volgt _De rij van de gespeelde score zegt "uitslag" alleen voor een schermlezer_.
 - **Alternatieven:** `Match` uitbreiden met een wedstrijd zonder sc Heerenveen (een component met twee rollen); `OnThisDay` hergebruiken (verkeerd vlak en kleuren).
+
+## Drie lichte achtergronden voor de uitkomst van een wedstrijd
+
+- **Datum:** 6 december 2026
+- **Besluit:** `--hf-colour-background-outcome-win`, `-draw` en `-loss` zijn de achtergrond van een uitslag in een blokje, met de bestaande tokens van de uitkomst als tekst erop (#1963).
+  In licht zijn het green-100, grey-100 en red-100, in donker green-900, blue-800 en red-900.
+  De tekst haalt erop 5,35:1 of meer in licht en 6,31:1 of meer in donker.
+- **Waarom:** de kleur van de uitkomst alleen op tekst is te stil voor een tabel van 34 uitslagen.
+  Een lichte achtergrond laat het patroon zien, en de tekst erop haalt in licht en donker ruim 4,5:1.
+- **Alternatieven:** alleen gekleurde tekst, zonder blokje; volle kleuren met witte tekst (te zwaar naast elkaar); de bestaande tokens van een `Tag`.
+
+## Een nieuw component voor onze uitslagen tegen elke club
+
+- **Datum:** 6 december 2026
+- **Besluit:** `StandoutResultsTable` toont een ranglijst met onze uitslag thuis en uit tegen elke club, met `PlaceCell`, `TableColumnHead`, `tableLegend` en de look van onze rij uit `StandingsTable` (#1963).
+  Een opvallende uitslag krijgt een ring van 2 pixels aan de binnenkant en een rondje met "!", en een schermlezer hoort ", opvallend".
+  Welke uitslag opvallend is, beslist de site.
+  Is het blok van de tabel van binnen smaller dan 15em, dan loopt een rij over twee regels: de plek en de club, en daaronder de twee uitslagen.
+  De delen van de tabel krijgen dan een andere `display`, dus ze dragen hun rol (`table`, `rowgroup`, `row`, `columnheader`, `rowheader` en `cell`) ook in de code, zodat een schermlezer een tabel blijft horen.
+  In geforceerde kleuren krijgt het blokje een rand in `CanvasText`, is de ring een rand van 3 pixels en is het rondje `CanvasText` met het "!" in `Canvas`.
+- **Waarom:** `StandingsTable` heeft punten en doelsaldo en geen uitslagen, en een tweede rol zou dat component te ingewikkeld maken.
+  De grens van 15em is dezelfde als die van `RoundResults`.
+  Sommige browsers laten de tabelbetekenis vallen als een tabel een andere `display` krijgt; bij `InputTable` kon dat, omdat elk veld een eigen label heeft, maar een uitslag zegt zonder zijn kolom niet of hij thuis of uit was.
+  Een schaduw en een achtergrond verdwijnen in geforceerde kleuren, een rand niet.
+- **Alternatieven:** `StandingsTable` uitbreiden met een kolom thuis en uit; de rijen op een smalle kaart laten schuiven met `TableScroll`; op een smalle kaart de tabelbetekenis laten vallen, zoals `InputTable`.

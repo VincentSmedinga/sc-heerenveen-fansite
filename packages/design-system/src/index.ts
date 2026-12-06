@@ -296,6 +296,12 @@ export { SplitBar, splitBarTones } from './components/split-bar/SplitBar'
 export type { SplitBarLegendProps, SplitBarPart, SplitBarProps, SplitBarTone } from './components/split-bar/SplitBar'
 export { StandingsTable } from './components/standings-table/StandingsTable'
 export type { StandingsTableProps, StandingsTableRow } from './components/standings-table/StandingsTable'
+export { StandoutResultsTable } from './components/standout-results-table/StandoutResultsTable'
+export type {
+  StandoutResultsCell,
+  StandoutResultsTableProps,
+  StandoutResultsTableRow,
+} from './components/standout-results-table/StandoutResultsTable'
 export { Strong } from './components/strong/Strong'
 export { Switch } from './components/switch/Switch'
 export type { SwitchProps } from './components/switch/Switch'

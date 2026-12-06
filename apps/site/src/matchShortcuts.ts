@@ -23,6 +23,12 @@ export const standingsCardOf = (current: boolean) =>
   current ? ({ id: 'stand', name: 'Stand' } as const) : ({ id: 'eindstand', name: 'Eindstand' } as const)
 
 /**
+ * The name and the anchor of the card with our results against every club of the league, under
+ * the table (see `standoutRowsOf`).
+ */
+export const standoutResultsCard = { id: 'opvallende-uitslagen', name: 'Opvallende uitslagen' } as const
+
+/**
  * The name and the anchor of the card with the results per head coach, on Historie.
  */
 export const coachResultsCard = { id: 'resultaten-per-hoofdtrainer', name: 'Resultaten per hoofdtrainer' } as const
@@ -114,18 +120,23 @@ export const coachesCardOf = (coachCount: number) =>
  * The links of the bar for the page of a season, in the order of the cards in the source, which
  * is the order on a narrow screen. The current season has Programma first, then a link for each
  * card with results (`withResults` are the competitions that have one, see `resultsCardsOf`),
- * then Stand, and after it the card with the head coaches when the season has a coach in the
- * table (`coachCount` above 0). A season that is over has Eindstand first, then that card, and
- * then the results.
+ * then Stand, Opvallende uitslagen when the season has that card (`standout`), and after them
+ * the card with the head coaches when the season has a coach in the table (`coachCount` above
+ * 0). A season that is over has Eindstand first, then those cards, and then the results.
  */
 export const matchShortcutsOf = (
   current: boolean,
   coachCount = 0,
   withResults: readonly Competition[] = [],
+  standout = false,
 ): Shortcut[] => {
   const standings = standingsCardOf(current)
   const coaches = coachesCardOf(coachCount)
   const links: Shortcut[] = [{ href: `#${standings.id}`, label: standings.name }]
+
+  if (standout) {
+    links.push({ href: `#${standoutResultsCard.id}`, label: standoutResultsCard.name })
+  }
 
   if (coachCount > 0) {
     links.push({ href: `#${coaches.id}`, label: coaches.name })
