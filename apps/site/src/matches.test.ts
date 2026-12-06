@@ -2433,6 +2433,20 @@ describe('placePerRoundOf', () => {
     expect(places?.[1]?.points).toBe(4)
   })
 
+  it('counts a club that changed its name in the season as one club, with the identity of the club', () => {
+    // Club 02 plays under its old name in round 1 and its new name in round 2, and wins both.
+    const renamed = (number: number, name: string) =>
+      round(number, { 0: [0, 0], 1: [3, 0] }).map((result) =>
+        result.homeClub === 'Club 02' ? { ...result, homeClub: name } : result,
+      )
+    const results = [...renamed(1, 'Club 02'), ...renamed(2, 'Nieuwe Club 02'), ...round(3)]
+    const identityOf = (name: string) => (name.endsWith('Club 02') ? 'club-2' : name)
+
+    // Under two names the club has three points twice, and we are one place lower.
+    expect(placePerRoundOf(results, table)?.[1]).toEqual({ points: 2, position: 18, round: 2 })
+    expect(placePerRoundOf(results, table, identityOf)?.[1]).toEqual({ points: 2, position: 17, round: 2 })
+  })
+
   it('stops at the last complete round in a season that is going on', () => {
     const places = placePerRoundOf([...round(1), ...round(2)], table)
 

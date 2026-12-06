@@ -40,6 +40,7 @@ import {
 import { pageMetadata, seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
 import { getLiveReports, getPreviewAddresses, getReportAddresses } from '#src/report-data'
+import { getNameBook } from '#src/season-names'
 import { loadSeasonPage, matchesPath, pickerPathOf, type SearchParams, seasonThemePath } from '#src/season-page'
 import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
@@ -128,7 +129,9 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
   const tableName =
     data.standings[0]?.competition === 'Eerste divisie' ? `${standingsCard.name} Eerste divisie` : standingsCard.name
   // The results of every club, for the switch of the table, which only this season has.
-  const lastFive = current ? lastFiveOfSeason(data, await leagueResultsOfSeason(data)) : undefined
+  const lastFive = current
+    ? lastFiveOfSeason(data, await leagueResultsOfSeason(data), (await getNameBook()).identityOf)
+    : undefined
   const lastFiveShown = lastFive !== undefined && parseStandingsView(standingsChoice) === 'last-five'
   const coachesCard = coachesCardOf(data.coaches.length)
   // Our results against every club, in the order of the standings of the whole season, also
@@ -313,12 +316,16 @@ function currentAreas(resultAreas: readonly string[]) {
  * switch: the results of every club are not complete enough (see `lastFiveOf`), or they could
  * not be read, which leaves the card as it is without them.
  */
-function lastFiveOfSeason(data: MatchData, results: PublicLeagueResult[] | undefined) {
+function lastFiveOfSeason(
+  data: MatchData,
+  results: PublicLeagueResult[] | undefined,
+  identityOf: (name: string) => string,
+) {
   if (data.standings.length === 0 || results === undefined) {
     return undefined
   }
 
-  return lastFiveOf(data.matches, results, data.standings)
+  return lastFiveOf(data.matches, results, data.standings, identityOf)
 }
 
 /**
