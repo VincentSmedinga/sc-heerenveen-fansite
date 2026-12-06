@@ -1206,7 +1206,8 @@ Elke uitslag heeft de kleur van de uitkomst voor ons.
 Besliste een strafschoppenserie, dan staat de stand daarvan onder de uitslag, zoals "(5–4 n.s.)".
 De kaarten zijn `QuestionCard` en de kaart `OnThisDay` van het designsysteem.
 De volgorde `doelsaldo` zet de grootste winst bovenaan (doelsaldo, dan doelpunten, dan de nieuwste) in één lijst zonder seizoenskoppen.
-Elke rij toont de naam die de club op de dag van de wedstrijd had, als de club een lijst van namen heeft (`withSeasonNames`, #1968), zoals de andere lijsten met wedstrijden; het filter op club en de chips houden de naam van nu.
+Elke rij toont de naam die de club op de dag van de wedstrijd had, als de club een lijst van namen heeft (`withSeasonNames`, #1968), zoals de andere lijsten met wedstrijden.
+Het filter op club en de chips houden de naam van nu.
 `match-search.ts` doet het werk op de lijst van alle gespeelde wedstrijden (`listSearchableMatches` in `@fansite/db/match-search`, vijf minuten vastgehouden door `match-search-data.ts`): het leest het adres, filtert, telt de aantallen achter elke waarde, schrijft de zin en de chips en groepeert de resultaten per seizoen.
 Alleen de doelpuntenmaker vraagt de database per zoekopdracht (`listScorerMatchIds`).
 `MatchSearchViews.tsx` tekent het formulier en de resultaten; elke wedstrijd is `MatchLine`, zoals op de seizoenspagina's.
