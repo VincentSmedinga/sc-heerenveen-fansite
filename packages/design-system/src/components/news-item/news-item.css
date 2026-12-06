@@ -7,14 +7,18 @@
 
 @layer hf.components {
   /*
-   * The line is a container for the query below: an element can't query its own size, so the grid is inside it. It looks
-   * at its own width and not at the window, so it also fits a narrow column such as the sidebar. It has no padding or
-   * border on the inline sides, so its width is the width of the line. A long word breaks instead of making the page
-   * scroll sideways, as body.css says.
+   * The line is a container for the query below: an element can't query its own size, so the
+   * grid is inside it. It looks at its own width and not at the window, so it also fits a
+   * narrow column such as the sidebar. It has no padding or border on the inline sides, so its
+   * width is the width of the line. A long word breaks instead of making the page scroll
+   * sideways. Anywhere, because the headline and the meta line are only as wide as their text
+   * (the body is a column that starts its items), so a headline must get narrower than its
+   * longest word.
    */
   .hf-news-item {
     container-name: hf-news-item;
     container-type: inline-size;
+    overflow-wrap: anywhere;
   }
 
   /*
