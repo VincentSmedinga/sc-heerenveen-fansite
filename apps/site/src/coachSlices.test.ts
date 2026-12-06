@@ -89,6 +89,17 @@ describe('coachSlicesOf, with the 18 real periods', () => {
     expect(slices[5]!.from).toBeLessThan(placeOnChart(new Date('2010-02-05T00:00:00Z'), 1990) + day)
   })
 
+  it('lets a coach who served out the season end where the next season begins, and his successor begin there', () => {
+    // Jans to 30 June 2012 and Van Basten from July 2012; Streppel to 30 June 2018 and Olde
+    // Riekerink from "2018" (#1973).
+    expect(slices[6]!.name).toBe('Jans')
+    expect(slices[6]!.to).toBeCloseTo(22, 10)
+    expect(slices[7]!.from).toBeCloseTo(22, 10)
+    expect(slices[10]!.name).toBe('Streppel')
+    expect(slices[10]!.to).toBeCloseTo(28, 10)
+    expect(slices[11]!.from).toBeCloseTo(28, 10)
+  })
+
   it('does not let a period that began on a month or a year overlap the one before', () => {
     // Lodeweges began "in 2014", but Van Basten had the job until July 2014.
     expect(slices[8]!.from).toBe(slices[7]!.to)

@@ -19,9 +19,9 @@ const coach = (
 
 /**
  * The 18 periods of the head coaches of sc Heerenveen from 1 July 1990, as the table with the
- * staff has them (the copy of acceptance of 25 November 2026): public facts, with the dates
- * that are known to the month or the year only, the periods that overlap and the gap of a few
- * days (3 to 5 February 2010). In the order they began.
+ * staff has them (the copy of acceptance of 25 November 2026, with the dates of #1973): public
+ * facts, with the dates that are known to the month or the year only, the periods that overlap
+ * and the gap of a few days (3 to 5 February 2010). In the order they began.
  */
 export const realCoaches: PublicStaff[] = [
   coach('Fritz Korbach', ['1990-07-01', 'day'], ['1992-10-01', 'month']),
@@ -30,11 +30,11 @@ export const realCoaches: PublicStaff[] = [
   coach('Trond Sollied', ['2008-07-01', 'month'], ['2009-08-31', 'day']),
   coach('Jan de Jonge', ['2009-09-01', 'day'], ['2010-02-03', 'day'], true),
   coach('Jan Everse', ['2010-02-05', 'day'], ['2010-06-30', 'day'], true),
-  coach('Ron Jans', ['2010-07-01', 'day'], ['2012-05-29', 'day']),
-  coach('Marco van Basten', ['2012-06-01', 'month'], ['2014-07-01', 'month']),
+  coach('Ron Jans', ['2010-07-01', 'day'], ['2012-06-30', 'day']),
+  coach('Marco van Basten', ['2012-07-01', 'month'], ['2014-07-01', 'month']),
   coach('Dwight Lodeweges', ['2014-01-01', 'year'], ['2015-10-20', 'day']),
   coach('Foppe de Haan', ['2015-10-21', 'day'], ['2016-06-30', 'day'], true),
-  coach('Jurgen Streppel', ['2016-07-01', 'day'], ['2018-05-13', 'day']),
+  coach('Jurgen Streppel', ['2016-07-01', 'day'], ['2018-06-30', 'day']),
   coach('Jan Olde Riekerink', ['2018-01-01', 'year'], ['2019-04-10', 'day']),
   coach('Johnny Jansen', ['2019-04-10', 'day'], ['2022-01-24', 'day']),
   coach('Ole Tobiassen', ['2022-02-04', 'day'], ['2022-06-30', 'day'], true),

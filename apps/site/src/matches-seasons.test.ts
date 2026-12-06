@@ -14,7 +14,11 @@ import {
 import { madeUpLeagueResults, madeUpMatches, madeUpTable } from '@fansite/db/seed'
 import { seedStaff } from '@fansite/db/staff-seed'
 import { createTestDatabase } from '@fansite/db/test-database'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { CoachesCard } from './MatchViews'
 
 // The matches page asks the database for one season at a time. This reads them the way the page
 // does, from a real database with two seasons in it: the current one and an earlier one, made
@@ -226,6 +230,21 @@ describe('getMatchData', () => {
     // The end of Van Persie is the day of the announcement of the club, known to the day.
     expect((await getMatchData('2024/25')).coaches[0]).toMatchObject({ endDate: '2025-02-23', endPrecision: 'day' })
     expect((await getMatchData('2010/11')).coaches.map((coach) => coach.name)).toEqual(['Ron Jans'])
+  })
+
+  it('shows one head coach without a period on the card of 2011/12 and of 2012/13 (#1973)', async () => {
+    const { getMatchData } = await import('./matches')
+    // The items of the list, each as its text between the tags: `|Ron| |Jans|`.
+    const itemsOf = async (season: string) =>
+      [
+        ...renderToStaticMarkup(createElement(CoachesCard, { coaches: (await getMatchData(season)).coaches })).matchAll(
+          /<li[^>]*>(.*?)<\/li>/g,
+        ),
+      ].map(([, item]) => item!.replaceAll(/<[^>]*>/g, '|').replaceAll(/\|+/g, '|'))
+
+    // Jans coached to the end of 2011/12, and Van Basten began in July 2012.
+    expect(await itemsOf('2011/12')).toEqual(['|Ron| |Jans|'])
+    expect(await itemsOf('2012/13')).toEqual(['|Marco| |van Basten|'])
   })
 
   it('keeps the current season for the homepage after a visit to an earlier season', async () => {

@@ -186,6 +186,15 @@ describe('the staff of a season', () => {
     expect(names(await listStaffInSeason(database.db, 'coach', '2013/14'))).toEqual(['Marco van Basten'])
   })
 
+  it('gives the coach who served out a season only in that season, and his successor only from the next (#1973)', async () => {
+    expect(names(await listStaffInSeason(database.db, 'coach', '2011/12'))).toEqual(['Ron Jans'])
+    expect(names(await listStaffInSeason(database.db, 'coach', '2012/13'))).toEqual(['Marco van Basten'])
+    expect(names(await listStaffInSeason(database.db, 'coach', '2018/19'))).toEqual([
+      'Jan Olde Riekerink',
+      'Johnny Jansen',
+    ])
+  })
+
   it('gives the people of the role that is asked for, and nobody of another role', async () => {
     expect(names(await listStaffInSeason(database.db, 'coach', '1990/91'))).toEqual(['Fritz Korbach'])
     expect(names(await listStaffInSeason(database.db, otherRole, '1990/91'))).toEqual(['Iemand Anders'])
@@ -244,9 +253,28 @@ describe('the staff on a day', () => {
     })
   })
 
+  it('has Ron Jans for certain to the last day of 2011/12, and only maybe Van Basten on 1 July 2012', async () => {
+    // The last match of 2011/12 was on 6 May 2012; Van Basten began "in July 2012" (#1973).
+    for (const day of ['2012-05-06', '2012-05-29', '2012-06-30']) {
+      expect(await findStaffOn(database.db, 'coach', day), day).toMatchObject({
+        kind: 'certain',
+        member: { name: 'Ron Jans' },
+      })
+    }
+
+    const answer = await findStaffOn(database.db, 'coach', '2012-07-01')
+
+    expect(answer.kind).toBe('uncertain')
+    expect(candidatesOf(answer)).toEqual(['Marco van Basten'])
+    expect(await findStaffOn(database.db, 'coach', '2012-08-01')).toMatchObject({
+      member: { name: 'Marco van Basten' },
+    })
+  })
+
   it('is uncertain in a year a date is known to, and certain once the year is over', async () => {
-    // Olde Riekerink began "in 2018", and Streppel ended on 13 May 2018.
+    // Olde Riekerink began "in 2018", and Streppel served out 2017/18, to 30 June 2018.
     expect(await findStaffOn(database.db, 'coach', '2018-05-13')).toMatchObject({ member: { name: 'Jurgen Streppel' } })
+    expect(await findStaffOn(database.db, 'coach', '2018-06-30')).toMatchObject({ member: { name: 'Jurgen Streppel' } })
     expect(candidatesOf(await findStaffOn(database.db, 'coach', '2018-08-01'))).toEqual(['Jan Olde Riekerink'])
     expect(await findStaffOn(database.db, 'coach', '2019-01-01')).toMatchObject({
       member: { name: 'Jan Olde Riekerink' },
