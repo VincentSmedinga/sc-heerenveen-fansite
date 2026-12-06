@@ -6211,6 +6211,7 @@
 - **Keuzes bij het bouwen:**
   - De regel staat op `body` in `body.css`, en alles erft hem.
     `heading.css` heeft geen eigen koppeltekens meer.
+    De pagina's `offline.html` en `storing.html` zetten dezelfde regel nu ook op `body`.
   - Wat geen koppelteken krijgt, zet `hyphens: manual`.
     Een datum of tijd (`time`) doet dat in de basislaag.
     Een `mailto:`-link en een link waarvan de tekst een adres is, doen het in `link.css`.

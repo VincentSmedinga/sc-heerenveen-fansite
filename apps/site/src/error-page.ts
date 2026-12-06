@@ -270,9 +270,9 @@ ${coloursFor(colours, 'dark', '        ')}
         text-transform: uppercase;
       }
 
-      /* As the headings of the site (heading.css): a hyphen on a phone with larger text. */
+      /* As all text of the site (body.css): a hyphen on a phone with larger text. */
       @media (width < 20em) {
-        h1 {
+        body {
           hyphens: auto;
 
           @supports (hyphenate-limit-chars: 6 3 3) {
