@@ -12,9 +12,14 @@
  */
 
 @layer hf.components {
+  /*
+   * One column, never wider than the list: what is inside a row breaks or wraps there, and does
+   * not make the page wider (#1791).
+   */
   .hf-filter-list {
     display: grid;
     gap: var(--hf-space-s);
+    grid-template-columns: minmax(0, 1fr);
 
     > .hf-disclosure {
       background-color: var(--hf-colour-background-surface-warm);

@@ -17,11 +17,16 @@
     overflow-wrap: anywhere;
   }
 
-  /* The period keeps its width, so the names of the lines start at the same place. */
+  /*
+   * The period keeps its width, so the names of the lines start at the same place. A period
+   * wider than the line, as with large text on a phone, stands on a line of its own, gets as
+   * narrow as the line and breaks: between its words first, inside a word only when it must
+   * (#1791). It never grows, and its least width is never more than the line.
+   */
   .hf-short-line-when {
     color: var(--hf-colour-text-secondary);
-    flex: none;
-    min-inline-size: 4.5rem;
+    flex: 0 1 auto;
+    min-inline-size: min(4.5rem, 100%);
   }
 
   /*

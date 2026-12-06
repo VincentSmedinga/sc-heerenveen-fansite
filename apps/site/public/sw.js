@@ -9,7 +9,7 @@
 // The name of the cache. `pnpm --filter site error-pages` sets it from the content of
 // offline.html, so a new page means a new cache, and src/sw.test.ts fails when it doesn't
 // match.
-const version = 'offline-c5bd8fe1d6fa'
+const version = 'offline-8a62bcf77dae'
 const offlinePage = '/offline.html'
 
 // Keeps the page, fresh from the server and not from the cache of the browser. A new version

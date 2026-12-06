@@ -91,6 +91,13 @@ describe('storing.html in public', () => {
     )
   })
 
+  it('breaks a long word of the h1 as the headings of the site do, with a hyphen on a phone with large text', () => {
+    expect(committed).toMatch(/\n {6}h1 \{[^}]*overflow-wrap: anywhere;/)
+    expect(committed).toMatch(
+      /@media \(width < 20em\) \{\s*h1 \{\s*hyphens: auto;\s*@supports \(hyphenate-limit-chars: 6 3 3\) \{\s*hyphenate-limit-chars: 6 3 3;/,
+    )
+  })
+
   it('has the colours of the roles of the design system, in light and in dark', () => {
     const page = roleColourOf(colourCss, '--hf-colour-background-page')
     const header = roleColourOf(colourCss, '--hf-colour-background-header')

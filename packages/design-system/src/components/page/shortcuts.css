@@ -274,7 +274,10 @@
    * not scroll sideways (WCAG 1.4.10), so the label and the links wrap and nothing scrolls. The
    * row takes the whole width under the label, without a mask, and the list is pulled back by
    * the padding of a link, so the text of the first link is in line with the label. The links
-   * stay 36px high.
+   * are at least 36px high. A link that doesn't fit on a line, as with large text on a phone,
+   * stands on a line of its own and runs over more lines: between its words first, inside a
+   * word only when it must (#1791). The row that scrolls, above 20em, keeps its links on one
+   * line.
    */
   @media (width <= 20em) {
     .hf-page-shortcuts {
@@ -298,6 +301,14 @@
       inline-size: auto;
       margin-inline-start: calc(-1 * var(--hf-space-s));
       padding-inline: 0;
+    }
+
+    .hf-page-shortcuts-link {
+      block-size: auto;
+      line-height: var(--hf-label-line-height);
+      min-block-size: 2.25rem;
+      overflow-wrap: anywhere;
+      white-space: normal;
     }
   }
 }

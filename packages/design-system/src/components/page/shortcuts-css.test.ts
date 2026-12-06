@@ -193,4 +193,12 @@ describe('the wrapped bar in shortcuts.css', () => {
   it('pulls the list back by the padding of a link, so the text of the first link is in line with the label', () => {
     expect(narrow).toMatch(/\.hf-page-shortcuts-list \{[^}]*margin-inline-start: calc\(-1 \* var\(--hf-space-s\)\);/)
   })
+  it('lets a link that does not fit run over more lines, at least 36 pixels high, and breaks a word only when it must', () => {
+    const link = narrow.match(/\.hf-page-shortcuts-link \{([^}]*)\}/)?.[1] ?? ''
+
+    expect(link).toContain('white-space: normal;')
+    expect(link).toContain('overflow-wrap: anywhere;')
+    expect(link).toContain('block-size: auto;')
+    expect(link).toContain('min-block-size: 2.25rem;')
+  })
 })

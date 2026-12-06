@@ -1,6 +1,7 @@
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
+import { expectInside, largeTextRoom } from '../../docs/large-text'
 import { Chip, ChipList } from './Chip'
 
 const meta = preview.meta({
@@ -38,5 +39,28 @@ export const Several = meta.story({
         </Chip>
       ))}
     </ChipList>
+  ),
+})
+
+export const Narrow = meta.story({
+  name: 'Op een smalle plek',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Zoals bij grote letters op een telefoon: een naam die niet op de regel past, breekt af binnen de keuze, en het kruisje blijft ernaast.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expectInside(canvasElement.querySelector('[data-room]') ?? canvasElement)
+  },
+  render: () => (
+    <div data-room style={{ inlineSize: largeTextRoom }}>
+      <ChipList label="Gekozen filters">
+        <Chip href="#zonder-voorbeelddorp">SV Voorbeelddorp</Chip>
+        <Chip href="#zonder-uit">Uit</Chip>
+      </ChipList>
+    </div>
   ),
 })

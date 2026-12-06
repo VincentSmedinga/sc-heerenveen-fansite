@@ -266,7 +266,19 @@ ${coloursFor(colours, 'dark', '        ')}
         font-weight: 700;
         line-height: 1.15;
         margin: 0 0 1rem;
+        overflow-wrap: anywhere;
         text-transform: uppercase;
+      }
+
+      /* As the headings of the site (heading.css): a hyphen on a phone with larger text. */
+      @media (width < 20em) {
+        h1 {
+          hyphens: auto;
+
+          @supports (hyphenate-limit-chars: 6 3 3) {
+            hyphenate-limit-chars: 6 3 3;
+          }
+        }
       }
 
       p {
