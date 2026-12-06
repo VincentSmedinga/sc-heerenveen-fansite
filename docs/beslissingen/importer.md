@@ -839,6 +839,9 @@
   Een bekerpagina zonder sjablonen altijd tegenhouden (vroeg in het seizoen blokkeert dat de competitie wekenlang).
 - **Later:** zie _De play-offs voor de Conference League zijn een derde competitie, een ontbrekende pagina is geen mislukking_.
   De import leest daarna vier pagina's; alleen de pagina van de play-offs mag ontbreken (404).
+- **Later:** zie _Een wedstrijd zonder score die de reader niet kan lezen, laat de import weg_ (6 december 2026).
+  Alleen een gespeelde wedstrijd die de reader niet kan lezen, houdt het seizoen nog tegen.
+  Een wedstrijd zonder score laat de import weg, met een waarschuwing, en de rest wordt bewaard.
 
 ## Een uitslag die verandert, nemen we over, en na drie dagen met een waarschuwing
 
@@ -1170,6 +1173,9 @@
   Op andere pagina's, en voor een datum van meer dagen, blijft een datum zonder jaar een fout.
 - **Later:** zie _Het herstel van clubs onder een doorverwijzing hoort bij de import, zoals dat van de lijst_ (3 november 2026): `repairKnownClubs` doet nu twee stappen, eerst het herstel van de doorverwijzingen en dan dat van de lijst.
   De rest blijft: aan het begin van elke run, in een eigen transactie, en een fout is een waarschuwing.
+- **Later:** zie _Een datum als lijst van mogelijke dagen lezen we als een reeks van dagen_ en _Een wedstrijd zonder score die de reader niet kan lezen, laat de import weg_ (6 december 2026).
+  De reader kent nu ook een lijst van dagen, zoals `12, 13 of 14 januari 2027`.
+  Een wedstrijd met een datum die we niet kennen, houdt het seizoen alleen nog tegen als hij een score heeft.
 
 ## Een gestaakte wedstrijd telt niet, de latere uitslag geldt
 
@@ -5220,3 +5226,50 @@
   De namen in de stand vervangen bij het lezen (de stand schrijft dan niet meer wat de pagina zegt waar de bronvermelding naar wijst).
   Een migratie die de namen in `club_names` zet (geen regel in het logboek van de run).
 - **Later:** zie _De tabellen van een seizoen noemen een club met de naam uit zijn lijst_ in `site.md` (6 december 2026): dat besluit verving niets in de stand zelf en gaat over wat de site toont, niet over het vinden van een club.
+
+## Een datum als lijst van mogelijke dagen lezen we als een reeks van dagen
+
+- **Datum:** 6 december 2026
+- **Besluit:** de reader leest een lijst van dagen in één maand, met komma's en `of` of `en` voor de laatste dag (#1979).
+  Voorbeelden zijn `12, 13 of 14 januari 2027`, `12 of 13 januari 2027` en `12 en 13 januari 2027`.
+  De import bewaart zo'n datum zoals een reeks van dagen: de eerste dag in `match_date`, de tekst van Wikipedia in `date_text` en geen aftrap.
+  De site toont de tekst zonder jaar en zonder "weekend", zoals "12, 13 of 14 januari".
+  De laatste dag van de lijst telt als de laatste dag waarop de wedstrijd gespeeld kan worden.
+  Een lijst met een dag die niet bestaat, een dag die niet na de vorige komt of zonder jaar, blijft een datum die we niet kennen.
+- **Waarom:** de KNVB noemt bij een loting vaak drie mogelijke dagen.
+  Dat is dezelfde soort datum als een weekend.
+- **Alternatieven:** de lijst als fout laten staan (het seizoen staat dan weken stil tot de KNVB de dagen vastlegt).
+
+## Een wedstrijd zonder score die de reader niet kan lezen, laat de import weg
+
+- **Datum:** 6 december 2026
+- **Besluit:** een wedstrijd van sc Heerenveen zonder score op de pagina die de reader niet kan lezen, laat de import weg met een waarschuwing (#1979).
+  De rest van het seizoen wordt bewaard, en de lezing telt als geslaagd.
+  - Dat geldt op elke pagina die de import leest: de competitie, de beker, de play-offs en de Europa League.
+  - Zonder score betekent: geen score, geen verlenging en geen strafschoppen, ook niet in het blok dat een gestaakte wedstrijd afmaakt.
+  - De waarschuwing noemt de ronde en de reden, in de uitvoer van de run en in `match_imports.last_warning`.
+  - Een weggelaten wedstrijd die al in de database staat, blijft zoals hij is.
+    De import ziet hem niet als een wedstrijd die Wikipedia heeft verwijderd.
+  - Een gespeelde wedstrijd die de reader niet kan lezen, houdt het hele seizoen tegen, zoals eerst.
+  - De controles op de wedstrijden en de stand draaien zoals eerst.
+    Mist een controle daardoor een wedstrijd, dan faalt die controle.
+    Op de pagina van de Europa League is dat altijd zo: die hoort bij een afgelopen seizoen en moet vier wedstrijden hebben.
+- **Waarom:** een toekomstige wedstrijd heeft geen uitslag die verkeerd kan zijn.
+  Eén onbekende schrijfwijze legde nu twee keer (#532 en #1979) alle nieuwe uitslagen en de stand dagen stil.
+  Bij een gespeelde wedstrijd blijft een gok erger dan een fout.
+- **Nadeel:** een weggelaten wedstrijd zonder ronde (een blok zonder kop) heeft geen sleutel.
+  Staat hij al in de database, dan kan de import hem niet herkennen, en ziet hij hem als verwijderd.
+  Een verwijdering wacht dan zeven dagen, zoals elke verwijdering.
+- **Alternatieven:** alles blijven tegenhouden (het volgende onbekende blok legt alles weer stil).
+  Alleen in de beker weglaten (de competitie en de play-offs houden dan hetzelfde risico).
+
+## Een tegenstander als "X of Y" is nog geen tegenstander
+
+- **Datum:** 6 december 2026
+- **Besluit:** een tegenstander die twee clubs noemt met `of` ertussen, zoals `[[Excelsior '31]] of [[N.E.C.]]`, is een fout van de reader (#1979).
+  Zo'n wedstrijd heeft geen score, dus de import laat hem weg met een waarschuwing.
+  Een clubnaam met "of" in de naam zelf, zonder twee links, blijft een naam.
+- **Waarom:** een wedstrijd heeft één club nodig (`matches.club_id` is verplicht).
+  Anders koppelt de import de wedstrijd aan de eerste club van de twee.
+  Tot Wikipedia één club noemt, laat de import de wedstrijd weg.
+- **Alternatieven:** "X of Y" als tekst tonen, met een wedstrijd zonder club (dat raakt 28 bestanden en komt in #1980).

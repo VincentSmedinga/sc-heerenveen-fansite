@@ -1021,12 +1021,14 @@ In de transfers is een rij zonder naam (het sjabloon dat niemand invulde, zoals 
   De dagen staan achter elkaar met een koppelteken of een gedachtestreepje, met of zonder spaties erom: `12-14 februari 2027`, `1–3 december 2026` en `1 – 3 december 2026`.
   Over twee maanden staat de tweede maand erbij: `30 november–2 december 2026`.
   Het jaar staat achter de laatste dag, en mag ook achter de eerste staan: `31 december 2026 – 2 januari 2027`.
+  Een lijst van mogelijke dagen in één maand is ook een datum van meer dagen: `12, 13 of 14 januari 2027`, `12 of 13 januari 2027` en `12 en 13 januari 2027`.
+  Elke dag van de lijst komt na de vorige, en het jaar staat erachter.
   Staat het jaar alleen achter de laatste dag en loopt de datum door het nieuwe jaar (`31 december–2 januari 2027`), dan hoort de eerste dag bij het jaar ervoor.
   Een datum van meer dagen heeft nooit een aftrap, ook niet als de pagina een tijd geeft: `kickoff_at` is leeg, en `date_text` heeft de tekst van Wikipedia.
   Een datum van één dag zonder jaar (`15 december`) krijgt op de wedstrijdpagina van de competitie het jaar van het seizoen: augustus tot en met december het eerste jaar, januari tot en met juli het tweede.
   Het seizoen komt van de aanroep, niet uit de pagina.
   Op de pagina's van de beker en de play-offs, en bij een datum van meer dagen, kent de import een datum zonder jaar niet.
-  Een datum zonder jaar daar, een laatste dag voor de eerste of een dag die niet bestaat kent de import niet: dat is een fout, en de import verandert niets (zie _Slaagt of mislukt_).
+  Een datum zonder jaar daar, een laatste dag voor de eerste of een dag die niet bestaat kent de import niet (zie _Slaagt of mislukt_).
 - De stand heeft alleen gewonnen, gelijk, verloren en de doelpunten; gespeeld en punten rekent de import uit.
   `valid_on` is de dag van de laatste competitiewedstrijd die iemand speelde.
 - Van elke club in de competitie bewaart hij de uitslag van de gespeelde competitiewedstrijden in `league_results`, uit dezelfde pagina met het programma (zie _De uitslagen van alle clubs_).
@@ -1581,8 +1583,23 @@ Een pagina zonder uitslagen van andere clubs geeft geen waarschuwing, want de ta
 ### Slaagt of mislukt
 
 De import van de wedstrijden slaagt of mislukt als geheel, in één transactie.
-Is een pagina niet te lezen (ook de pagina van de beker), is de opbouw veranderd (een sjabloon dat ontbreekt of niets oplevert, een datum, tijd of score van sc Heerenveen die we niet kennen) of faalt een controle, dan verandert er niets in de database.
+Is een pagina niet te lezen (ook de pagina van de beker), is de opbouw veranderd (een sjabloon dat ontbreekt of niets oplevert, of een gespeelde wedstrijd van sc Heerenveen die we niet kunnen lezen) of faalt een controle, dan verandert er niets in de database.
 De laatste goede versie blijft staan.
+Alleen een gespeelde wedstrijd houdt het seizoen tegen: een wedstrijd met een score, een verlenging of strafschoppen op de pagina.
+
+Een wedstrijd van sc Heerenveen zonder score die we niet kunnen lezen, laat de import weg (#1979).
+Dat kan een datum, een tijd, een tegenstander of een ronde zijn, op elke pagina die de import leest.
+Een tegenstander als `[[Excelsior '31]] of [[N.E.C.]]`, voordat de vorige ronde is gespeeld, is zo'n wedstrijd.
+De rest van het seizoen wordt bewaard en de lezing telt als geslaagd: `failures_in_a_row` gaat naar 0.
+De waarschuwing staat in de uitvoer van de run en in `match_imports.last_warning`:
+
+```text
+Matches 2026/27: warning, left out, no score yet: Achtste finale (KNVB Beker) has two possible opponents: 'Excelsior '31 of N.E.C.'
+```
+
+Staat de wedstrijd al in de database, dan blijft hij zoals hij is, en ziet de import hem niet als verwijderd.
+De controles draaien zoals altijd: mist een controle een weggelaten wedstrijd, dan faalt hij.
+
 Een pagina van de beker die er wel is maar nog geen wedstrijdsjabloon heeft, zoals vroeg in een seizoen, telt als nog geen bekerwedstrijd.
 Heeft de import eerder bekerwedstrijden van die pagina gelezen, dan is zo'n pagina veranderd en houdt ze de import tegen.
 De import schrijft een regel met de reden:

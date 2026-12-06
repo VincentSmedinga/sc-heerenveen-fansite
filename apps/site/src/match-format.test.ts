@@ -93,6 +93,11 @@ describe('lastDayOf', () => {
     expect(lastDayOf('31 december-2 januari', '2026-12-31')).toBe('2027-01-02')
   })
 
+  it('gives the last day of a list of days the match may be played on (#1979)', () => {
+    expect(lastDayOf('12, 13 of 14 januari 2027', '2027-01-12')).toBe('2027-01-14')
+    expect(lastDayOf('8 en 9 april', '2027-04-08')).toBe('2027-04-09')
+  })
+
   it('gives the day itself for a single day, a text it does not know and no text', () => {
     expect(lastDayOf('13 februari 2027', '2027-02-13')).toBe('2027-02-13')
     expect(lastDayOf('februari 2027', '2027-02-01')).toBe('2027-02-01')
@@ -106,6 +111,9 @@ describe('weekendText', () => {
     ['12–14 februari', 'weekend 12–14 februari'],
     ['30 januari-1 februari 2027', 'weekend 30 januari–1 februari'],
     ['13 februari 2027', '13 februari'],
+    ['12, 13 of 14 januari 2027', '12, 13 of 14 januari'],
+    ['12 of 13 januari 2027', '12 of 13 januari'],
+    ['12 en 13 januari', '12 en 13 januari'],
     ['in het voorjaar', 'in het voorjaar'],
   ])('writes %j as %j', (text, expected) => {
     expect(weekendText(text)).toBe(expected)

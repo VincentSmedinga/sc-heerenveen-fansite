@@ -968,14 +968,88 @@ describe('a cup round with days instead of a day', () => {
     })
   })
 
-  it('still stops on a date it does not know, and keeps the last good copy', async () => {
-    const { server } = await serve({ cup: withSecondRound.replaceAll('1–3 december 2026', 'begin december') })
+  it('still stops on a played match with a date it does not know, and keeps the last good copy', async () => {
+    const played = withSecondRound
+      .replaceAll('1–3 december 2026', 'begin december')
+      .replace(
+        '|score = \n|half time score = \n|aet = \n|team2 = [[De Treffers]]',
+        '|score = 2 – 0\n|team2 = [[De Treffers]]',
+      )
+    const { server } = await serve({ cup: played })
     const report = await importAt(server, first)
 
+    expect(played).toContain('|score = 2 – 0\n|team2 = [[De Treffers]]')
     expect(formatMatchReport(report)).toContain(
       "Matches 2026/27: warning, nothing changed and the last good copy stays: Tweede ronde (KNVB Beker) has a date we do not know: 'begin december'",
     )
     expect(await database.db.select().from(matches)).toEqual([])
+  })
+})
+
+describe('a match without a score that the reader cannot read (#1979)', () => {
+  /** The cup page with the round of 16 as Wikipedia has it after the draw of 4 December. */
+  const roundOf16 = `${original.cup}\n${fixture('wikipedia-cup-round-of-16.wiki')}`
+  const oneOpponent = roundOf16.replace("[[Excelsior '31]] of [[N.E.C.]]", '[[N.E.C.]]')
+  const roundOf16Row = async () =>
+    (await database.db.select().from(matches).where(eq(matches.round, 'Achtste finale')))[0]
+  const warning =
+    "left out, no score yet: Achtste finale (KNVB Beker) has two possible opponents: 'Excelsior '31 of N.E.C.'"
+
+  it('is left out with a warning, and the rest of the season is stored and counts as a success', async () => {
+    const { pages, server } = await serve({
+      cup: roundOf16.replace('|date = 2 december 2026', '|date = begin december'),
+    })
+
+    // A played match the reader cannot read still stops the season.
+    expect(await importAt(server, first)).toMatchObject({ kind: 'error' })
+    expect(await health()).toMatchObject({ failuresInARow: 1, lastOutcome: 'error' })
+
+    pages.cup = roundOf16
+
+    const report = await importAt(server, new Date(first.getTime() + hours(1)))
+
+    expect(report).toMatchObject({ kind: 'imported', warnings: expect.arrayContaining([warning]) })
+    expect(formatMatchReport(report)).toContain(`Matches 2026/27: warning, ${warning}`)
+    expect(await health()).toMatchObject({
+      failuresInARow: 0,
+      lastOutcome: 'imported',
+      lastWarning: expect.stringContaining(warning),
+    })
+    expect(await roundOf16Row()).toBeUndefined()
+    expect(
+      await database.db
+        .select({ goalsFor: matches.goalsFor, opponent: matches.opponent, status: matches.status })
+        .from(matches)
+        .where(eq(matches.round, 'Tweede ronde')),
+    ).toEqual([{ goalsFor: 3, opponent: 'De Treffers', status: 'played' }])
+    expect(await database.db.select().from(standings)).not.toEqual([])
+  })
+
+  it('leaves a stored copy of the match as it is, and does not take it for a match the page removed', async () => {
+    const { pages, server } = await serve({ cup: oneOpponent })
+
+    expect(await importAt(server, first)).toMatchObject({ kind: 'imported' })
+
+    const stored = await roundOf16Row()
+
+    expect(stored).toMatchObject({
+      dateText: '12, 13 of 14 januari 2027',
+      kickoffAt: null,
+      matchDate: '2027-01-12',
+      opponent: 'N.E.C.',
+    })
+
+    pages.cup = roundOf16
+
+    for (const at of [1, 24 * 8, 24 * 30]) {
+      expect(await importAt(server, new Date(first.getTime() + hours(at)))).toMatchObject({
+        kind: 'imported',
+        matches: { held: 0, removed: 0, updated: 0 },
+        warnings: expect.arrayContaining([warning]),
+      })
+    }
+    expect(await roundOf16Row()).toEqual(stored)
+    expect(await database.db.select().from(matchChanges)).toEqual([])
   })
 })
 
@@ -2390,8 +2464,8 @@ describe('a read that fails a check or a page that has changed', () => {
       'the cup page has no Footballbox2 templates, and we have cup matches from it',
     ],
     [
-      'a date we do not know',
-      (pages) => ({ programme: pages.programme.replace('|date = 31 oktober 2026', '|date = eind oktober') }),
+      'a played match with a date we do not know',
+      (pages) => ({ programme: pages.programme.replace('|date = 22 augustus 2026', '|date = eind augustus') }),
       'has a date we do not know',
     ],
   ]

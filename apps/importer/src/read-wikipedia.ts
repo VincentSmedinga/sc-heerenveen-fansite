@@ -21,6 +21,15 @@ export type { ReadGoal, ReadMatch, Template }
 // What the reader of the `football box` blocks shares with this file (`read-football-box.ts`).
 export { findTemplates, linkTarget, months, readMatch, withoutRefn }
 
+/**
+ * A match of ours without a score on the page that the reader could not read (#1979). It is
+ * left out with a warning, and the rest of the season is read: a match that is not played has
+ * no result that can be wrong. `message` says why, and starts with the round and the
+ * competition. The import leaves the stored copy of the match with that competition and round
+ * alone.
+ */
+export type LeftOut = { competition: Competition; message: string; round: null | string }
+
 export type ReadProgramme =
   | {
       /** Whether the page has any Footballbox2 template at all. */
@@ -28,6 +37,8 @@ export type ReadProgramme =
       kind: 'read'
       /** The day of the last match anyone played in the league, or null before the first. */
       lastPlayedOn: null | string
+      /** The matches of ours without a score that could not be read, and were left out. */
+      leftOut?: LeftOut[]
       matches: ReadMatch[]
     }
   | { kind: 'error'; message: string }
@@ -280,21 +291,26 @@ export function readCup(text: string): ReadProgramme {
   }
 
   const matches: ReadMatch[] = []
+  const leftOut: LeftOut[] = []
   const problems: string[] = []
 
   for (const box of boxes.filter((found) => isOurs(found) && !isRestOfStopped(found, boxes))) {
-    const match = readMatch(box, 'KNVB Beker', cupRoundName(box.heading), restOf(box, boxes))
+    const round = cupRoundName(box.heading)
+    const rest = restOf(box, boxes)
+    const match = readMatch(box, 'KNVB Beker', round, rest)
 
-    if (typeof match === 'string') {
-      problems.push(match)
-    } else {
+    if (typeof match !== 'string') {
       matches.push(match)
+    } else if (isUnplayed(box, rest)) {
+      leftOut.push({ competition: 'KNVB Beker', message: match, round })
+    } else {
+      problems.push(match)
     }
   }
 
   return problems.length > 0
     ? { kind: 'error', message: problems.join('; ') }
-    : { hasTemplates: true, kind: 'read', lastPlayedOn: null, matches }
+    : { hasTemplates: true, kind: 'read', lastPlayedOn: null, leftOut, matches }
 }
 
 /**
@@ -315,6 +331,7 @@ export function readEuropaLeague(text: string, season: string): ReadProgramme {
   const headings = findSectionHeadings(cleaned)
   const timesKnown = /Times are \[\[Central European Summer Time/iu.test(cleaned.slice(0, headings[0]?.index))
   const matches: ReadMatch[] = []
+  const leftOut: LeftOut[] = []
   const problems: string[] = []
 
   for (const [index, heading] of headings.entries()) {
@@ -347,13 +364,13 @@ export function readEuropaLeague(text: string, season: string): ReadProgramme {
         continue
       }
 
-      const read = readMatch(
-        { ...box, heading: null, params: dutchBox(box, timesKnown) },
-        'Europa League',
-        `${round}, wedstrijd ${leg + 1}/2`,
-      )
+      const dutch = { ...box, heading: null, params: dutchBox(box, timesKnown) }
+      const legRound = `${round}, wedstrijd ${leg + 1}/2`
+      const read = readMatch(dutch, 'Europa League', legRound)
 
-      if (typeof read === 'string') {
+      if (typeof read === 'string' && isUnplayed(dutch, undefined)) {
+        leftOut.push({ competition: 'Europa League', message: `${name}: ${read}`, round: legRound })
+      } else if (typeof read === 'string') {
         problems.push(`${name}: ${read}`)
       } else if (read.status !== 'played') {
         problems.push(`${name}: ${read.round} has no result`)
@@ -370,13 +387,19 @@ export function readEuropaLeague(text: string, season: string): ReadProgramme {
     matches.push(...tie)
   }
 
+  // A match that was left out still counts as missing here: the page is of a season that is
+  // over.
   if (problems.length === 0 && matches.length !== 4) {
-    problems.push(`${name} has ${matches.length} matches of ${ourClub}, not 4`)
+    problems.push(
+      [`${name} has ${matches.length} matches of ${ourClub}, not 4`, ...leftOut.map(({ message }) => message)].join(
+        '; ',
+      ),
+    )
   }
 
   return problems.length > 0
     ? { kind: 'error', message: problems.join('; ') }
-    : { hasTemplates: true, kind: 'read', lastPlayedOn: null, matches }
+    : { hasTemplates: true, kind: 'read', lastPlayedOn: null, leftOut, matches }
 }
 
 /**
@@ -397,6 +420,7 @@ export function readLeague(text: string, season?: string): ReadProgramme {
   }
 
   const matches: ReadMatch[] = []
+  const leftOut: LeftOut[] = []
   const problems: string[] = []
   let lastPlayedOn: null | string = null
 
@@ -415,19 +439,22 @@ export function readLeague(text: string, season?: string): ReadProgramme {
       lastPlayedOn = day.isoDate
     }
     if (isOurs(box) && !isRestOfStopped(box, boxes)) {
-      const match = readMatch(box, 'Eredivisie', round.name, restOf(box, boxes), season)
+      const rest = restOf(box, boxes)
+      const match = readMatch(box, 'Eredivisie', round.name, rest, season)
 
-      if (typeof match === 'string') {
-        problems.push(match)
-      } else {
+      if (typeof match !== 'string') {
         matches.push(match)
+      } else if (isUnplayed(box, rest)) {
+        leftOut.push({ competition: 'Eredivisie', message: match, round: round.name })
+      } else {
+        problems.push(match)
       }
     }
   }
 
   return problems.length > 0
     ? { kind: 'error', message: problems.join('; ') }
-    : { hasTemplates: true, kind: 'read', lastPlayedOn, matches }
+    : { hasTemplates: true, kind: 'read', lastPlayedOn, leftOut, matches }
 }
 
 /**
@@ -529,23 +556,27 @@ export function readPlayoffs(text: string): ReadProgramme {
     .map(({ index, title }) => ({ index, title: plain(title) }))
   const boxes = findTemplates(section.text, /\{\{\s*Footballbox2\s*(?=\||\n)/giu)
   const matches: ReadMatch[] = []
+  const leftOut: LeftOut[] = []
   const problems: string[] = []
 
   for (const box of boxes.filter((found) => isOurs(found) && !isRestOfStopped(found, boxes))) {
     const heading = findHeadingAbove(rounds, box.index)?.title
     const round = heading === undefined ? null : playoffRound(heading, plain(box.params.get('round') ?? ''))
-    const match = readMatch(box, competition, round, restOf(box, boxes))
+    const rest = restOf(box, boxes)
+    const match = readMatch(box, competition, round, rest)
 
-    if (typeof match === 'string') {
-      problems.push(match)
-    } else {
+    if (typeof match !== 'string') {
       matches.push(match)
+    } else if (isUnplayed(box, rest)) {
+      leftOut.push({ competition, message: match, round })
+    } else {
+      problems.push(match)
     }
   }
 
   return problems.length > 0
     ? { kind: 'error', message: problems.join('; ') }
-    : { hasTemplates: boxes.length > 0, kind: 'read', lastPlayedOn: null, matches }
+    : { hasTemplates: boxes.length > 0, kind: 'read', lastPlayedOn: null, leftOut, matches }
 }
 
 /**
@@ -873,6 +904,21 @@ function isStoppedByReport(box: Template): boolean {
 }
 
 /**
+ * Whether a match of ours has no score on the page: neither its block nor the block that
+ * finishes it (see `restOf`) has a score, extra time or a shoot-out. Such a match is left out
+ * when it cannot be read (`LeftOut`).
+ */
+function isUnplayed(box: Template, rest: Template | undefined): boolean {
+  return [box, rest].every(
+    (block) =>
+      block === undefined ||
+      (!hasResult(block) &&
+        plain(block.params.get('aet') ?? '') === '' &&
+        plain(block.params.get('penaltyscore') ?? '') === ''),
+  )
+}
+
+/**
  * The round of the league a block counts for, or null when it counts for none. A block under
  * `Speelronde 17` is in that round. A match that was postponed is on the page twice: a block
  * without a score under its own round, and the block with the score under `Inhaalronde 17`,
@@ -922,8 +968,11 @@ function matchBoxes(text: string): Template[] {
  * januari 2027`); a date without a year is not one we know, because the year would be a guess.
  * The one exception is a single day with no year (`15 december`) on a page for which the caller
  * says the season: a season runs from August to July, so the month gives the year, August to
- * December the first and January to July the second. The date is the first day, and `text` is
- * what Wikipedia wrote.
+ * December the first and January to July the second. A list of the days a match may be played
+ * on, in one month, is several days as well (#1979): the days joined by commas, with `of` or
+ * `en` before the last, as in `12, 13 of 14 januari 2027` and `12 en 13 januari 2027`. Each day
+ * must come after the one before it, and the year is required. The date is the first day, and
+ * `text` is what Wikipedia wrote.
  */
 function parseDate(
   value: string,
@@ -938,9 +987,24 @@ function parseDate(
   const several = new RegExp(`^(\\d{1,2})(?: ${month}(?: (\\d{4}))?)?${dash}(\\d{1,2}) ${month} (\\d{4})$`, 'u').exec(
     normalised,
   )
+  const list = new RegExp(`^((?:\\d{1,2}, )*\\d{1,2}) (?:of|en) (\\d{1,2}) ${month} (\\d{4})$`, 'u').exec(normalised)
   let first: undefined | { day: number; monthName: string; year: number }
 
-  if (single !== null) {
+  if (list !== null) {
+    const days = [...(list[1] ?? '').split(', '), list[2] ?? ''].map(Number)
+    const monthIndex = months.indexOf(list[3] ?? '')
+    const year = Number(list[4])
+    // Each day exists in the month and comes after the one before it.
+    const valid = days.every(
+      (day, index) =>
+        new Date(Date.UTC(year, monthIndex, day)).getUTCDate() === day && (index === 0 || day > (days[index - 1] ?? 0)),
+    )
+
+    if (!valid) {
+      return undefined
+    }
+    first = { day: days[0] ?? 0, monthName: list[3] ?? '', year }
+  } else if (single !== null) {
     first = { day: Number(single[1]), monthName: single[2] ?? '', year: Number(single[3]) }
   } else if (yearless !== null) {
     const monthName = yearless[2] ?? ''
@@ -1567,6 +1631,10 @@ function readMatch(
   }
   if (opponent === '' || opponent.length > matchLimits.opponent) {
     return `${name} has no usable opponent`
+  }
+  // Two linked clubs with `of` between them: the winner of a match still to be played (#1979).
+  if (/\]\]\s*of\s*\[\[/u.test(home ? team2 : team1)) {
+    return `${name} has two possible opponents: '${opponent.slice(0, 60)}'`
   }
   if (stadium !== null && stadium.length > matchLimits.stadium) {
     return `${name} has no usable stadium`
