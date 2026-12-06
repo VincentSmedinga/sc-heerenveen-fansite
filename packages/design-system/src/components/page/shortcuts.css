@@ -307,6 +307,8 @@
       block-size: auto;
       line-height: var(--hf-label-line-height);
       min-block-size: 2.25rem;
+
+      /* Anywhere: a link in the row must get narrower than its longest word (#1791). */
       overflow-wrap: anywhere;
       white-space: normal;
     }

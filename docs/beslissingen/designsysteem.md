@@ -2697,6 +2697,8 @@
 - **Alternatieven:** het blok laten staan (de rij blijft rustig, maar de naam bepaalt de breedte van de kolom); een spatie die niet afbreekt in de naam zelf (dezelfde streng als het blok, maar dan in elke tabel en lijst).
 - **Later:** vervangt de regel "Het afbreken" in _Een rij van de tabel met doelpuntenmakers heeft een of meer spelers_ (4 november 2026).
 - **Later:** sinds 1 december 2026 breekt een woord van een naam in de eerste kolom van een `DataTable.More` met alle kolommen alleen als het breder is dan het vlak van de tabel; zie _Een naam in een tabel breekt alleen tussen woorden, en de tabel schuift_ (#1813).
+- **Later:** sinds 6 december 2026 krijgt een naam van een speler nooit een koppelteken (`hyphens: manual` op `PlayerName`); zie _Tekst breekt af volgens één basis, met een koppelteken alleen op een telefoon met grote tekst_ (#1960).
+  `overflow-wrap: anywhere` blijft.
 
 ## Een vinkje en een keuzerondje zijn 24 pixels groot
 
@@ -5675,6 +5677,8 @@
 - **Nadeel:** een naam die alleen tekst is in een tabel zonder "Toon meer", breekt op een smal scherm nog middenin.
   Op een breed scherm schuift een tabel die eerst een naam brak, zoals die van de toeschouwers tegen een club.
 - **Alternatieven:** elke rijkop heel houden (zie _Waarom_); zachte koppeltekens in lange onderdelen in de site (elke nieuwe lange kop vraagt er dan een); alleen de tabellen met "Toon meer" en de spelerstabellen aanpassen (namen in andere tabellen, zoals bij de cijfers van de fans, breken dan nog).
+- **Later:** sinds 6 december 2026 breekt een naam ook daar, waar hij zoals eerst afbreekt, zonder koppelteken; zie _Tekst breekt af volgens één basis, met een koppelteken alleen op een telefoon met grote tekst_ (#1960).
+  Andere rijkoppen houden hun koppeltekens.
 
 ## `FormChart` krijgt de punten voor winst als eigenschap
 
@@ -6100,6 +6104,7 @@
   De grens van 15em is de breedte waarbij de langste woorden in een clubnaam nog naast de uitslag passen: twee kolommen van 5,5em, de uitslag en twee tussenruimtes.
   De volgorde gaat al op de dag, en de kleuren voor winst en verlies horen bij onze eigen wedstrijden.
 - **Alternatieven:** één regel met de clubs links en de uitslag rechts, zoals een rij van Op deze dag (het kleinst); twee regels per wedstrijd met de doelpunten van elke club, zoals een scorebord (twee keer zo hoog); op een smalle kaart de drie delen onder elkaar in het midden; een regel met de dag boven elke dag (drie regels meer).
+- **Later:** sinds 6 december 2026 zet de kaart wel `hyphens: manual` op een rij: een clubnaam krijgt nooit een koppelteken; zie _Tekst breekt af volgens één basis, met een koppelteken alleen op een telefoon met grote tekst_ (#1960).
 
 ## Een nieuw component voor de uitslagen van een speelronde
 
@@ -6152,6 +6157,8 @@
   Daar nemen we het voor lief: met grote tekst op een telefoon kan een kop "TEST-DORP" tonen, ook als "TESTDORP" op de volgende regel had gepast.
   Met een grens van 10 letters brak "UITSLAGEN" (9 letters) in een kaart op de pagina van een club zonder koppelteken af, met de N alleen op een regel.
 - **Alternatieven:** overal koppeltekens in koppen (dan verandert ook een kop met gewone tekst); koppeltekens alleen in woorden van 10 letters of meer (dan staat er een losse letter op een regel); nergens koppeltekens, alleen afbreken (een afgebroken woord zonder teken leest slechter); `overflow-wrap: anywhere` op `body` (dan breken ook woorden in een tabel die nu schuift); de links in de balk inkorten of verbergen op een telefoon (dan valt er iets weg); het tekstveld een vaste kleinere breedte geven (te smal met gewone tekst).
+- **Later:** sinds 6 december 2026 staat de regel voor koppeltekens niet meer bij de koppen maar op `body`, voor alle tekst; zie _Tekst breekt af volgens één basis, met een koppelteken alleen op een telefoon met grote tekst_ (#1960).
+  Voor koppen verandert er niets.
 
 ## Drie lichte achtergronden voor de uitkomst van een wedstrijd
 
@@ -6184,3 +6191,38 @@
   Op 320 en 360 pixels gebeurt dat bij een lang woord, zoals "Heerenveen": dat is dan bijna zo breed als de regel.
   Bij gewone tekst passen de vier kolommen op 320 pixels.
 - **Alternatieven:** `StandingsTable` uitbreiden met een kolom thuis en uit; op een smalle kaart de vier kolommen houden en de tabel laten schuiven met `TableScroll`; op een smalle kaart de tabelbetekenis laten vallen, zoals `InputTable`; een naam alleen tussen woorden laten breken en de tabel laten schuiven, zoals de strafschoppenserie (dan staan de uitslagen op 320 pixels met tekst op 200 procent buiten beeld, 57 pixels voorbij de kaart).
+
+## Tekst breekt af volgens één basis, met een koppelteken alleen op een telefoon met grote tekst
+
+- **Datum:** 6 december 2026
+- **Besluit:** één regel in de basislaag laat alle tekst in een venster smaller dan 20em afbreken met een koppelteken, alleen in een woord van minstens 6 letters met minstens 3 aan elke kant (#1960).
+  Bij 20em of breder breekt een te lang woord zonder koppelteken af, zoals _Met grote tekst breken koppen, de balk Op deze pagina, lange woorden, korte regels en zoekvelden af_ vastlegt.
+  Namen van spelers en clubs, e-mailadressen en URL's krijgen nooit een koppelteken.
+  Uitslagen, getallen, seizoenen en tijden breken nooit binnen zichzelf af.
+  Een eigen regel in een component blijft alleen waar de basis niet volstaat, met de reden erbij.
+- **Waarom:** met grote tekst op een telefoon brak hetzelfde soort woord op drie manieren af, of helemaal niet.
+  Een koppelteken leest beter dan een woord dat bij een willekeurige letter breekt.
+  Een grens van 10 letters liet "UITSLAGEN" zonder koppelteken afbreken, met de N alleen op een regel.
+  Met 6 letters gebeurt dat niet, en koppen en tekst houden één grens.
+  Een browser zet ook een koppelteken in een woord dat op de volgende regel had gepast, dus met koppeltekens op elk formaat zou tekst met gewone grootte er anders uitzien.
+  Nederlandse lettergrepen breken een buitenlandse naam vaak verkeerd af.
+  Een uitslag als "0–" en "0" op twee regels leest als iets anders.
+- **Alternatieven:** koppeltekens bij elke tekstgrootte (dan verandert veel tekst die nu goed staat); alleen de basis toevoegen en de eigen regels laten staan (dan blijven de afbrekingen zonder koppelteken); alle eigen regels weghalen (dan kan een rij naast iets anders niet smaller worden en schuift de pagina opzij); de basis en het opruimen in twee pull requests (dan is de site tussendoor niet consequent).
+- **Keuzes bij het bouwen:**
+  - De regel staat op `body` in `body.css`, en alles erft hem.
+    `heading.css` heeft geen eigen koppeltekens meer.
+    De pagina's `offline.html` en `storing.html` zetten dezelfde regel nu ook op `body`.
+  - Wat geen koppelteken krijgt, zet `hyphens: manual`.
+    Een datum of tijd (`time`) doet dat in de basislaag.
+    Een `mailto:`-link en een link waarvan de tekst een adres is, doen het in `link.css`.
+    `Link` geeft een link waarvan de tekst een adres is zelf de klasse `hf-link-address`; een `mailto:`-link vindt `link.css` aan zijn `href`.
+    De namen doen het bij hun component: `PlayerName`, de clubs en de doelpuntenmakers in `Match` en `MatchHeader`, de clubs in `MatchNeighbours`, `MatchPenaltySeries`, `MatchPitch`, `OnThisDay`, `RoundResults`, `ScoreGrid` en `StandoutResultsTable`, de namen in `Winner` en `WinnerList`, en een link of land in een rijkop van `DataTable`.
+  - Een `time` breekt ook niet binnen een woord (`overflow-wrap: normal`), zodat "2019/20" en "21:00" heel blijven.
+    Uitslagen en seizoenen in tabellen en wedstrijden stonden al op één regel, met `white-space: nowrap`.
+  - `overflow-wrap: anywhere` is weg waar de breedte van het vak niet van zijn langste woord afhangt, zoals in een kolom van `minmax(0, 1fr)`.
+    Het blijft waar tekst naast iets anders smaller moet kunnen worden dan zijn langste woord, zoals naast een vinkje, een pictogram, een schakelaar of een minuut, of waar een vak zo breed is als zijn tekst, zoals de pil met de uitkomst in `MatchHeader`.
+    Een commentaar zegt waarom.
+  - Rijkoppen van `DataTable` die geen naam zijn, het veld (`pitch-player.css` en `pitch-sketch.css`) en de open lijst van `Select` houden hun eigen regels, zoals hun beslissingen zeggen.
+  - Een adres in lopende tekst dat geen link is, heeft geen eigen element en volgt de basis.
+    Chromium breekt zo'n adres op een telefoon met grote tekst met een koppelteken af, zoals "omrop-fryslan".
+    Een adres dat de redactie typt, is bijna altijd een link.

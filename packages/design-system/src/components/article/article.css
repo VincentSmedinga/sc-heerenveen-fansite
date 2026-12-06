@@ -7,11 +7,6 @@
  */
 
 @layer hf.components {
-  .hf-article {
-    /* A long word, such as an address in the text, breaks instead of making the page scroll. */
-    overflow-wrap: anywhere;
-  }
-
   .hf-article-meta {
     color: var(--hf-colour-text-secondary);
   }

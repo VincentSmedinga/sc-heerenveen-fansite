@@ -182,9 +182,9 @@ describe('StandoutResultsTable', () => {
     )
   })
 
-  it('sets no hyphens of its own, and breaks a club name only as the last way out', () => {
-    expect(css).not.toMatch(/hyphens/u)
-    expect(css).toMatch(/th\.hf-standout-results-club \{[^}]*overflow-wrap: break-word;/u)
+  it('never gives a club name a hyphen, and breaks it only as the last way out, as body.css does', () => {
+    expect(css).toMatch(/th\.hf-standout-results-club \{[^}]*hyphens: manual;/u)
+    expect(css).not.toMatch(/hyphens: auto|overflow-wrap/u)
   })
 
   it('takes the block from the outcome tokens, with a ring and a mark in the colour of the outcome', () => {

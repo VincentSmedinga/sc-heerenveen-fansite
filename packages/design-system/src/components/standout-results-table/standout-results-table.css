@@ -19,12 +19,12 @@
   }
 
   /*
-   * A club name breaks between its words, and inside a word only as the last way out, as a row
-   * header with only text does in other tables: on a narrow card the results stay in view. The
-   * table sets no hyphens of its own.
+   * A club name breaks between its words, and inside a word only as the last way out
+   * (body.css), as a row header with only text does in other tables: on a narrow card the
+   * results stay in view. Never with a hyphen (#1960).
    */
   .hf-standout-results-table th.hf-standout-results-club {
-    overflow-wrap: break-word;
+    hyphens: manual;
   }
 
   /*

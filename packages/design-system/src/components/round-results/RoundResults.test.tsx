@@ -68,8 +68,9 @@ describe('RoundResults', () => {
     )
   })
 
-  it('keeps the score together and sets no hyphens of its own', () => {
+  it('keeps the score together and never gives a club a hyphen', () => {
     expect(css).toMatch(/\.hf-round-results-score \{[^}]*white-space: nowrap;/u)
-    expect(css).not.toMatch(/hyphens/u)
+    expect(css).toMatch(/\.hf-round-results-row \{[^}]*hyphens: manual;/u)
+    expect(css).not.toMatch(/hyphens: auto/u)
   })
 })

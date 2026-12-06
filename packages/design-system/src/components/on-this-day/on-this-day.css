@@ -21,11 +21,14 @@
     inline-size: 3em;
   }
 
-  /* A name longer than the whole line breaks inside the word, as the last way out. */
+  /*
+   * A name longer than the whole line breaks inside the word, as the last way out (body.css),
+   * and never with a hyphen (#1960).
+   */
   .hf-on-this-day-clubs {
     flex: 1 1 0;
+    hyphens: manual;
     max-inline-size: 100%;
-    overflow-wrap: break-word;
   }
 
   .hf-on-this-day-score {

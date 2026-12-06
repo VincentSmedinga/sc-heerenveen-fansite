@@ -31,8 +31,8 @@ export type ArticleCardProps = Omit<ComponentPropsWithoutRef<'section'>, 'childr
  * link "Lees verder". The card is a `section` named by its heading, on the warm surface, so it
  * stands apart from the news under it. The title and "Lees verder"
  * go to the same page; the name of the second link says which article it is for, which starts
- * with its text, so a speech control that says "Lees verder" finds it. article-card.css gives
- * it its look.
+ * with its text, so a speech control that says "Lees verder" finds it. Card, Heading and the
+ * classes of the space give it its look.
  */
 export const ArticleCard = ({ className, date, dateTime, href, intro, title, ...props }: ArticleCardProps) => {
   const headingId = useId()

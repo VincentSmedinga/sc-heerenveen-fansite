@@ -119,7 +119,9 @@ describe('the list', () => {
       `<a href="/beheer/accounts/${ids.editor}">Ruben<span class="hf-visually-hidden"> (redacteur@example.test)</span></a>`,
     )
     expect(rows[1]).toContain('redacteur · aan')
-    expect(rows[2]).toContain(`<a href="/beheer/accounts/${ids.author}">auteur@example.test</a>`)
+    expect(rows[2]).toContain(
+      `<a href="/beheer/accounts/${ids.author}" class="hf-link-address">auteur@example.test</a>`,
+    )
     expect(rows[2]).toContain('zonder voornaam')
     expect(rows[2]).toContain('auteur · uit')
     expect(html).toContain('3 accounts.')

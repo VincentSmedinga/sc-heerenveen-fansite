@@ -120,10 +120,15 @@
     text-transform: uppercase;
   }
 
+  /*
+   * The name of a player, large, beside the star: it must get narrower than its longest word,
+   * so a word that is longer than the line breaks anywhere, and never with a hyphen (#1960).
+   */
   .hf-winner-name {
     color: var(--hf-colour-text-heading);
     font-size: var(--hf-heading-2-font-size);
     font-weight: var(--hf-figure-font-weight);
+    hyphens: manual;
     line-height: 1.2;
     overflow-wrap: anywhere;
   }

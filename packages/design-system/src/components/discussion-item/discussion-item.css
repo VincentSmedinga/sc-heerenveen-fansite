@@ -5,7 +5,11 @@
  */
 
 @layer hf.components {
-  /* A long word in a title or a name breaks instead of making the page scroll sideways. */
+  /*
+   * A long word in a title or a name breaks instead of making the page scroll sideways.
+   * Anywhere, because the title is only as wide as its text, so it must get narrower than its
+   * longest word.
+   */
   .hf-discussion-item {
     display: grid;
     gap: 0.125rem;

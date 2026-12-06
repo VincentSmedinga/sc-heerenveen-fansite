@@ -1,12 +1,6 @@
 /*
  * The card with the newest article of our own editors. The title is a link in a heading, with
  * the colour and the underline of a link. The date sits close under it: the title has the class
- * hf-space-end-xs, which wins over the flow of the card (see utilities/flow.css).
+ * hf-space-end-xs, which wins over the flow of the card (see utilities/flow.css). The card has
+ * no rules of its own: a long word, such as an address in the intro, breaks as body.css says.
  */
-
-@layer hf.components {
-  /* A long word, such as an address in the intro, breaks instead of making the page scroll. */
-  .hf-article-card {
-    overflow-wrap: anywhere;
-  }
-}

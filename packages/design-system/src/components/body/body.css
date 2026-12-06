@@ -1,4 +1,4 @@
-/* The body element: the colour, font and margin of all text on the page. */
+/* The body element: the colour, font and margin of all text on the page, and how it breaks. */
 
 @layer hf.base {
   /*
@@ -16,5 +16,38 @@
     line-height: var(--hf-body-line-height);
     margin: 0;
     overflow-wrap: break-word;
+  }
+
+  /*
+   * The one place for hyphens, for headings and text alike (#1960). A window narrower than 20em
+   * is a phone with larger text: at 320 pixels ordinary text is 20em. There a word that doesn't
+   * fit breaks with a hyphen, where the browser knows the language of the page; elsewhere it
+   * breaks without one (see above). Only a word of 6 letters or more breaks, with at least 3 on
+   * each side, so a short word such as "tegen" goes to the next line whole, and no line holds
+   * only a letter or two of a word. Hyphens are not on everywhere, because a browser also
+   * hyphenates a word at the end of a line that would fit on the next one, and then text of
+   * ordinary size would change. A browser without `hyphenate-limit-chars` (Safari) may also
+   * hyphenate a shorter word there. Everything inherits it, so a component that must not take
+   * it sets `hyphens: manual` itself.
+   */
+  @media (width < 20em) {
+    body {
+      hyphens: auto;
+
+      @supports (hyphenate-limit-chars: 6 3 3) {
+        hyphenate-limit-chars: 6 3 3;
+      }
+    }
+  }
+
+  /*
+   * What never gets a hyphen. A date or a time breaks only between its words: "2019/20" or
+   * "21:00" never breaks inside, and "november" stays whole. Addresses, the names of players
+   * and clubs, scores and numbers have their rule with the component that shows them, such as
+   * link.css, player-name.css and the class hf-numeric of a table.
+   */
+  time {
+    hyphens: manual;
+    overflow-wrap: normal;
   }
 }

@@ -17,6 +17,8 @@
     display: inline-flex;
     gap: var(--hf-space-s);
     min-block-size: var(--hf-size-control-small);
+
+    /* Anywhere: the text beside the cross must get narrower than its longest word. */
     overflow-wrap: anywhere;
     padding-inline: var(--hf-space-m) var(--hf-space-s);
     text-decoration: none;

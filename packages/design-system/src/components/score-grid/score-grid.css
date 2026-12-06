@@ -39,11 +39,14 @@
     gap: var(--hf-space-s);
   }
 
+  /*
+   * The name of a club breaks in its column, which is never wider than its share of the row
+   * (body.css), and never with a hyphen (#1960).
+   */
   .hf-score-grid-club {
     font-weight: var(--hf-name-font-weight);
-    hyphens: auto;
+    hyphens: manual;
     line-height: 1.25;
-    overflow-wrap: anywhere;
     text-align: center;
   }
 

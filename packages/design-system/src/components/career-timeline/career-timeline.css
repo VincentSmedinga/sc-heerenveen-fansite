@@ -34,7 +34,6 @@
     flex-direction: column;
     gap: var(--hf-space-s);
     min-inline-size: 0;
-    overflow-wrap: anywhere;
     padding-block: var(--hf-space-m) var(--hf-space-l);
     padding-inline-start: var(--hf-space-l);
     position: relative;

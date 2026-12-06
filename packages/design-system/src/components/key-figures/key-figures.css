@@ -28,7 +28,6 @@
     container-type: inline-size;
     flex: 1 1 9.375rem;
     min-inline-size: 0;
-    overflow-wrap: anywhere;
     padding: calc(var(--hf-space-m) * 0.75) var(--hf-space-m);
   }
 

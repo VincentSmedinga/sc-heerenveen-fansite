@@ -47,10 +47,15 @@
     gap: var(--hf-space-xs);
   }
 
+  /*
+   * The name of the club beside its swatch: the text must get narrower than its longest word,
+   * so a word longer than the line breaks anywhere, and never with a hyphen (#1960).
+   */
   .hf-match-pitch-team-club {
     align-items: center;
     display: flex;
     gap: var(--hf-space-xs);
+    hyphens: manual;
     overflow-wrap: anywhere;
   }
 
@@ -249,7 +254,8 @@
 
     /*
      * The words stand beside their sign, or under it where they do not fit, as with large text;
-     * a word longer than the line breaks.
+     * a word longer than the line breaks. Anywhere, because the words beside the sign must get
+     * narrower than their longest word.
      */
     > li {
       align-items: center;

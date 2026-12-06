@@ -46,10 +46,6 @@
     line-height: 1.1;
   }
 
-  .hf-prediction-list-prediction {
-    overflow-wrap: anywhere;
-  }
-
   .hf-prediction-list-unit,
   .hf-prediction-list-guess {
     font-variant-numeric: tabular-nums;
@@ -87,6 +83,8 @@
       column-gap: var(--hf-space-m);
       display: flex;
       flex-wrap: wrap;
+
+      /* Anywhere: the parts of this row must get narrower than their longest word. */
       overflow-wrap: anywhere;
       text-align: start;
       white-space: normal;

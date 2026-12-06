@@ -24,6 +24,8 @@
     cursor: pointer;
     display: flex;
     min-block-size: 2rem;
+
+    /* Anywhere: the text beside the box must get narrower than its longest word. */
     overflow-wrap: anywhere;
     padding-block: var(--hf-space-xs);
 

@@ -59,7 +59,6 @@
 
   .hf-bar-list-label {
     font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
   }
 
   .hf-bar-list-value {

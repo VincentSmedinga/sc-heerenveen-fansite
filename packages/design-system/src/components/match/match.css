@@ -7,12 +7,14 @@
  */
 
 @layer hf.components {
-  /* A long club name or stadium breaks instead of making the page scroll sideways. */
+  /*
+   * A long club name or stadium breaks instead of making the page scroll sideways: the column
+   * is never wider than the line, and body.css breaks the word.
+   */
   .hf-match {
     display: grid;
     gap: 0.125rem;
     grid-template-columns: minmax(0, 1fr);
-    overflow-wrap: anywhere;
   }
 
   .hf-match-extra-lines > * {
@@ -83,6 +85,9 @@
   .hf-match-clubs {
     font-size: var(--hf-body-font-size);
     font-weight: var(--hf-headline-font-weight);
+
+    /* A club name never gets a hyphen (#1960). */
+    hyphens: manual;
     text-wrap: balance;
   }
 
@@ -146,10 +151,11 @@
    * has the colour of the result for the club that scored, and a goal of sc Heerenveen is also
    * bold, so the colour is never the only sign; a forced colour replaces it and the weight
    * stays. A screen reader hears the club in hidden text. The names are in the colour of the
-   * text around them.
+   * text around them, and never get a hyphen (#1960).
    */
   .hf-match-goals {
     font-size: var(--hf-meta-font-size);
+    hyphens: manual;
     line-height: var(--hf-meta-line-height);
   }
 

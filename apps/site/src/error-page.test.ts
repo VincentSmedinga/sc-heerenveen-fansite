@@ -93,8 +93,9 @@ describe('storing.html in public', () => {
 
   it('breaks a long word of the h1 as the headings of the site do, with a hyphen on a phone with large text', () => {
     expect(committed).toMatch(/\n {6}h1 \{[^}]*overflow-wrap: anywhere;/)
+    // The hyphen is for all text, as body.css does on the site.
     expect(committed).toMatch(
-      /@media \(width < 20em\) \{\s*h1 \{\s*hyphens: auto;\s*@supports \(hyphenate-limit-chars: 6 3 3\) \{\s*hyphenate-limit-chars: 6 3 3;/,
+      /@media \(width < 20em\) \{\s*body \{\s*hyphens: auto;\s*@supports \(hyphenate-limit-chars: 6 3 3\) \{\s*hyphenate-limit-chars: 6 3 3;/,
     )
   })
 

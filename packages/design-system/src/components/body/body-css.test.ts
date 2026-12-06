@@ -1,18 +1,106 @@
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+const components = join(import.meta.dirname, '..')
+
 // jsdom doesn't apply rules in a cascade layer or break lines, so the test reads the text of
-// the file, without the comments.
-const css = readFileSync(join(import.meta.dirname, 'body.css'), 'utf8').replace(/\/\*.*?\*\//gs, '')
+// the files, without the comments.
+const read = (file: string) => readFileSync(join(components, file), 'utf8').replace(/\/\*.*?\*\//gs, '')
+
+const css = read('body/body.css')
+
+// The declarations of the first rule with this selector in a text, or '' when there is none.
+const block = (text: string, selector: string) => {
+  const start = text.indexOf(`${selector} {`)
+  if (start === -1) return ''
+  const open = text.indexOf('{', start)
+  let depth = 0
+  for (let i = open; i < text.length; i += 1) {
+    if (text[i] === '{') depth += 1
+    if (text[i] === '}') depth -= 1
+    if (depth === 0) return text.slice(open + 1, i)
+  }
+  return ''
+}
 
 describe('body.css', () => {
+  const narrow = /@media \(width < 20em\) \{\s*body \{([^}]*\{[^}]*\})[^}]*\}\s*\}/.exec(css)?.[1] ?? ''
+
   it('breaks a word that is longer than its line, so running text and lists do not make the page wider (#1791)', () => {
-    expect(css).toMatch(/body \{[^}]*overflow-wrap: break-word;/)
+    expect(block(css, '\n  body')).toContain('overflow-wrap: break-word;')
   })
 
   it('leaves the narrowest width of a box alone, so a column of a table keeps its longest word whole', () => {
     expect(css).not.toContain('anywhere')
-    expect(css).not.toContain('hyphens')
+  })
+
+  it('gives all text a hyphen only in a window narrower than 20em, and only in a word of 6 letters or more (#1960)', () => {
+    expect(narrow).toContain('hyphens: auto;')
+    expect(narrow).toMatch(/@supports \(hyphenate-limit-chars: 6 3 3\) \{\s*hyphenate-limit-chars: 6 3 3;/)
+    // Nowhere else, so text of ordinary size keeps its line breaks.
+    expect(css.match(/hyphens: auto/g)).toHaveLength(1)
+    expect(block(css, '\n  body')).not.toContain('hyphens')
+  })
+
+  it('breaks a date or a time only between its words, without a hyphen', () => {
+    const time = block(css, 'time')
+
+    expect(time).toContain('hyphens: manual;')
+    expect(time).toContain('overflow-wrap: normal;')
+  })
+
+  it('never gives an address a hyphen: a link to a mail, or a link whose text is an address', () => {
+    expect(block(read('link/link.css'), ":is(a[href^='mailto:' i], .hf-link-address)")).toContain('hyphens: manual;')
+  })
+})
+
+describe('the one place for hyphens', () => {
+  it('is body.css: headings take it from there', () => {
+    expect(read('heading/heading.css')).not.toContain('hyphens')
+  })
+
+  it('has hyphens at every width only where a decision says so: the row headers of a table and the pitch', () => {
+    // Each file with `hyphens: auto` of its own, and how many times.
+    const own = Object.fromEntries(
+      readdirSync(components, { recursive: true })
+        .map(String)
+        .filter((file) => file.endsWith('.css'))
+        .map((file) => [file.split(sep).join('/'), read(file).match(/hyphens: auto/g)?.length ?? 0])
+        .filter(([, count]) => count),
+    )
+
+    expect(own).toEqual({
+      'body/body.css': 1,
+      'data-table/data-table.css': 3,
+      'match-pitch/pitch-player.css': 1,
+      'match-pitch/pitch-sketch.css': 1,
+    })
+  })
+})
+
+// A name of a player or a club never gets a hyphen: it breaks at a space, and only when a word
+// is longer than the line inside the word, without one (#1960).
+const names = [
+  ['player-name/player-name.css', '.hf-player-name'],
+  ['match/match.css', '.hf-match-clubs'],
+  ['match/match.css', '.hf-match-goals'],
+  ['match-header/match-header.css', '.hf-match-header-name'],
+  ['match-header/match-header.css', '.hf-match-header-scorers'],
+  ['match-neighbours/match-neighbours.css', '.hf-match-neighbours-item'],
+  ['match-penalty-series/match-penalty-series.css', '.hf-match-penalty-name'],
+  ['match-pitch/match-pitch.css', '.hf-match-pitch-team-club'],
+  ['on-this-day/on-this-day.css', '.hf-on-this-day-clubs'],
+  ['round-results/round-results.css', '.hf-round-results-row'],
+  ['score-grid/score-grid.css', '.hf-score-grid-club'],
+  ['standout-results-table/standout-results-table.css', '.hf-standout-results-table th.hf-standout-results-club'],
+  ['winner/winner.css', '.hf-winner-name'],
+  ['winner-list/winner-list.css', '.hf-winner-list-name'],
+  ['data-table/data-table.css', '.hf-data-table :is(tbody th, thead th:first-child) :is(a, .hf-country-name)'],
+] as const
+
+describe.each(names)('the name in %s', (file, selector) => {
+  it(`never gets a hyphen: ${selector}`, () => {
+    expect(block(read(file), selector)).toContain('hyphens: manual;')
   })
 })

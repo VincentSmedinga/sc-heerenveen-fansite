@@ -13,10 +13,12 @@
     justify-content: space-between;
   }
 
-  /* A long name wraps, and an unbroken one does too, so the row never scrolls sideways. */
+  /*
+   * A long name wraps, and an unbroken one does too (body.css), so the row never scrolls
+   * sideways: the name may get narrower than its longest word.
+   */
   .hf-figure-list-name {
     min-inline-size: 0;
-    overflow-wrap: anywhere;
   }
 
   .hf-figure-list-note {

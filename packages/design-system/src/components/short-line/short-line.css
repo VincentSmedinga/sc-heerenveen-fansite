@@ -14,6 +14,8 @@
     display: flex;
     flex-wrap: wrap;
     font-size: var(--hf-body-font-size);
+
+    /* Anywhere: the period and the text must get narrower than their longest word. */
     overflow-wrap: anywhere;
   }
 

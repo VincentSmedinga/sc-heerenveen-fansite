@@ -34,20 +34,23 @@
 
   /*
    * The clubs wrap at a space and a long name breaks instead of making the page scroll
-   * sideways.
+   * sideways (body.css), without a hyphen (#1960). The column is never wider than the line.
    */
   .hf-match-header-name {
-    overflow-wrap: anywhere;
+    hyphens: manual;
   }
 
   .hf-match-header-goals {
     font-variant-numeric: tabular-nums;
   }
 
-  /* The goals are in small letters (the Meta style), and take the whole row. */
+  /*
+   * The goals are in small letters (the Meta style), and take the whole row. The names of the
+   * scorers never get a hyphen (#1960).
+   */
   .hf-match-header-scorers {
     grid-column: 1 / -1;
-    overflow-wrap: anywhere;
+    hyphens: manual;
   }
 
   /* The dotted line under an abbreviation has the colour of the text beside it. */
@@ -69,7 +72,8 @@
   /*
    * The pill with the outcome: a rim and the text in the colour of the outcome, which reaches
    * 4.5:1 as text. The word says it, and the colour only adds to it. A word longer than the
-   * line, such as "Voorbeschouwing" with large text on a phone, breaks inside the rim.
+   * line, such as "Voorbeschouwing" with large text on a phone, breaks inside the rim. The
+   * pill is as wide as its text, so only `anywhere` lets it get narrower than that word.
    */
   .hf-match-header-outcome {
     border: 1px solid currentcolor;
