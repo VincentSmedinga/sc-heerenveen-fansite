@@ -13,6 +13,11 @@ import { staff } from './schema.ts'
  * took and why. A date that comes from another source than Wikipedia, such as the end of Robin
  * van Persie, which is from the announcement of the club, says so in a comment and in the note.
  *
+ * A coach who serves out the season ends on 30 June, its last day, and the next begins on 1
+ * July or later, also when the club announced the change or the coach signed elsewhere before
+ * that. A day after the last match of a season and before 1 July is therefore never the end or
+ * the begin of a coach (#1546, #1973).
+ *
  * The seed finds a row by its role, name and begin date and updates it, at every start of the
  * site, so a changed end date or note reaches a database that already has the row. A row with
  * another begin date is a new row, so a change to a begin date is a migration.
@@ -74,10 +79,10 @@ export const headCoaches = [
     wikipediaPage: 'Jan Everse',
   },
   {
-    endDate: '2012-05-29',
+    endDate: '2012-06-30',
     endPrecision: 'day',
     name: 'Ron Jans',
-    note: 'Op 29 mei 2012 tekende hij bij Standard Luik. Zijn laatste dag bij ons staat niet op Wikipedia.',
+    note: 'Op 29 mei 2012 tekende hij bij Standard Luik, na het seizoen. Zijn laatste dag bij ons staat niet op Wikipedia, dus we nemen de laatste dag van 2011/12: hij was de trainer tot het seizoen om was.',
     startDate: '2010-07-01',
     startPrecision: 'day',
     wikipediaPage: 'Ron Jans',
@@ -86,8 +91,8 @@ export const headCoaches = [
     endDate: '2014-07-01',
     endPrecision: 'month',
     name: 'Marco van Basten',
-    note: 'Aangekondigd op 13 februari 2012. Maakte op 29 januari 2014 bekend niet te verlengen. Wikipedia geeft alleen de maanden van begin en einde.',
-    startDate: '2012-06-01',
+    note: 'Op 13 februari 2012 aangekondigd als trainer voor 2012/13. Maakte op 29 januari 2014 bekend niet te verlengen. Wikipedia geeft alleen de maanden van begin en einde, dus zijn begin is juli 2012, de eerste maand van het seizoen.',
+    startDate: '2012-07-01',
     startPrecision: 'month',
     wikipediaPage: 'Marco van Basten',
   },
@@ -111,10 +116,10 @@ export const headCoaches = [
     wikipediaPage: 'Foppe de Haan',
   },
   {
-    endDate: '2018-05-13',
+    endDate: '2018-06-30',
     endPrecision: 'day',
     name: 'Jurgen Streppel',
-    note: 'Aangekondigd op 16 maart 2016. Zijn vertrek werd al op 13 maart 2018 bekendgemaakt. De data zijn die van de Engelse Wikipedia.',
+    note: 'Aangekondigd op 16 maart 2016. Zijn vertrek werd op 13 maart 2018 bekend en ging in na afloop van 2017/18, dus we nemen de laatste dag van het seizoen. Zijn begin is dat van de Engelse Wikipedia.',
     startDate: '2016-07-01',
     startPrecision: 'day',
     wikipediaPage: 'Jurgen Streppel',
