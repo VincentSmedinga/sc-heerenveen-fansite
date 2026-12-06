@@ -5,12 +5,14 @@
  */
 
 @layer hf.components {
-  /* A long word in a title or a name breaks instead of making the page scroll sideways. */
+  /*
+   * A long word in a title or a name breaks instead of making the page scroll sideways: the
+   * column is never wider than the line, and body.css breaks the word.
+   */
   .hf-discussion-item {
     display: grid;
     gap: 0.125rem;
     grid-template-columns: minmax(0, 1fr);
-    overflow-wrap: anywhere;
   }
 
   /*

@@ -40,6 +40,8 @@
     letter-spacing: normal;
     line-height: var(--hf-body-line-height);
     margin: 0;
+
+    /* Anywhere: a legend sets the narrowest width of its fieldset. */
     overflow-wrap: anywhere;
     padding: 0;
     text-transform: none;
@@ -69,6 +71,7 @@
     }
 
     > span {
+      /* Anywhere: the answer beside its button must get narrower than its longest word. */
       overflow-wrap: anywhere;
     }
   }

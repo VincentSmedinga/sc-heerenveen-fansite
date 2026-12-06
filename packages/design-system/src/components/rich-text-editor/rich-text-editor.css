@@ -77,9 +77,6 @@
     border-radius: 0.25rem;
     box-sizing: border-box;
     color: var(--hf-colour-text-default);
-
-    /* A long word, such as an address, breaks instead of making the field scroll. */
-    overflow-wrap: anywhere;
     max-inline-size: 40rem;
     min-block-size: 12rem;
     padding-block: var(--hf-space-s);

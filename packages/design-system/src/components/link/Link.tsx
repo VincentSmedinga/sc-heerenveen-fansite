@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef } from 'react'
 
+import { classNames } from '../classNames'
 import { attachIcon } from '../icon/attachIcon'
 import { Icon } from '../icon/Icon'
 
@@ -30,9 +31,18 @@ export type LinkProps = ComponentPropsWithoutRef<'a'> & {
   icon?: LinkIcon
 }
 
-/** A link, underlined as link.css makes it. Its text says where it goes, also on its own. */
-export const Link = ({ children, icon, ...props }: LinkProps) => (
-  <a {...props}>
+// A text that is an address: of a website, such as www.example.nl, or an e-mail address.
+const address = /^\s*(?:(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S+|[^\s@]+@[^\s@]+\.[^\s@]+)\s*$/i
+
+/**
+ * A link, underlined as link.css makes it. Its text says where it goes, also on its own. A link
+ * whose text is an address gets the class hf-link-address, so it never gets a hyphen.
+ */
+export const Link = ({ children, className, icon, ...props }: LinkProps) => (
+  <a
+    className={classNames(typeof children === 'string' && address.test(children) && 'hf-link-address', className)}
+    {...props}
+  >
     {icon === undefined
       ? children
       : // An address is one long word that has to be able to break on a narrow screen (see link.css), so

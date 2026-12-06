@@ -11,6 +11,8 @@
     align-content: start;
     display: grid;
     gap: var(--hf-space-s);
+
+    /* Anywhere: the column of the grid must not take the width of the longest word. */
     overflow-wrap: anywhere;
   }
 

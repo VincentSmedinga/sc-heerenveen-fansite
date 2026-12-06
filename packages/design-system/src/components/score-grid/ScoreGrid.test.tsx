@@ -134,7 +134,9 @@ describe('the look of the grid', () => {
 
   it('keeps four columns that can shrink, so a long club name breaks instead of pushing the fields out', () => {
     expect(css).toContain('grid-template-columns: max-content minmax(0, 1fr) 1rem minmax(0, 1fr);')
-    expect(css).toContain('overflow-wrap: anywhere;')
+    // The name breaks as body.css says, and never with a hyphen.
+    expect(css).toMatch(/\.hf-score-grid-club \{[^}]*hyphens: manual;/)
+    expect(css).not.toContain('hyphens: auto')
   })
 
   it('puts the label of a row above its fields when the grid itself has little room', () => {

@@ -7,12 +7,14 @@
  */
 
 @layer hf.components {
-  /* A long club name or stadium breaks instead of making the page scroll sideways. */
+  /*
+   * A long club name or stadium breaks instead of making the page scroll sideways: the column
+   * is never wider than the line, and body.css breaks the word.
+   */
   .hf-match {
     display: grid;
     gap: 0.125rem;
     grid-template-columns: minmax(0, 1fr);
-    overflow-wrap: anywhere;
   }
 
   .hf-match-extra-lines > * {
@@ -83,6 +85,9 @@
   .hf-match-clubs {
     font-size: var(--hf-body-font-size);
     font-weight: var(--hf-headline-font-weight);
+
+    /* A club name never gets a hyphen (#1960). */
+    hyphens: manual;
     text-wrap: balance;
   }
 

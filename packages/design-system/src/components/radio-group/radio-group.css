@@ -52,6 +52,8 @@
     display: flex;
     font-weight: var(--hf-body-font-weight);
     min-block-size: var(--hf-size-control);
+
+    /* Anywhere: the text beside the button must get narrower than its longest word. */
     overflow-wrap: anywhere;
   }
 

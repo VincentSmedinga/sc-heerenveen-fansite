@@ -84,6 +84,8 @@
         margin: var(--hf-space-xs);
         margin-inline-start: 0;
         overflow-inline: hidden;
+
+        /* Anywhere: the open list is never wider than the screen (see the decision). */
         overflow-wrap: anywhere;
         overscroll-behavior: contain;
         padding: var(--hf-space-xs);

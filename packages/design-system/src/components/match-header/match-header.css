@@ -34,10 +34,10 @@
 
   /*
    * The clubs wrap at a space and a long name breaks instead of making the page scroll
-   * sideways.
+   * sideways (body.css), without a hyphen (#1960). The column is never wider than the line.
    */
   .hf-match-header-name {
-    overflow-wrap: anywhere;
+    hyphens: manual;
   }
 
   .hf-match-header-goals {
@@ -47,7 +47,6 @@
   /* The goals are in small letters (the Meta style), and take the whole row. */
   .hf-match-header-scorers {
     grid-column: 1 / -1;
-    overflow-wrap: anywhere;
   }
 
   /* The dotted line under an abbreviation has the colour of the text beside it. */
@@ -78,7 +77,6 @@
     font-weight: var(--hf-name-font-weight);
     line-height: 1.4;
     max-inline-size: 100%;
-    overflow-wrap: anywhere;
     padding-inline: var(--hf-space-s);
   }
 

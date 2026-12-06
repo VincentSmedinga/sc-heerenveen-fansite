@@ -24,6 +24,28 @@ describe('Link', () => {
     expect(link.getAttribute('rel')).toBe('noopener')
   })
 
+  it.each(['https://www.omropfryslan.nl/sport', 'www.omropfryslan.nl', 'redactie@example.nl'])(
+    'marks a link whose text is the address %s, so it never gets a hyphen',
+    (text) => {
+      render(
+        <Link className="extra" href="https://www.omropfryslan.nl/" icon="external-link">
+          {text}
+        </Link>,
+      )
+
+      expect(screen.getByRole('link').className).toBe('hf-link-address extra')
+    },
+  )
+
+  it.each(['Omrop Fryslân', 'Lees meer op www.omropfryslan.nl', 'Mail de redactie'])(
+    'does not mark a link whose text is no address: %s',
+    (text) => {
+      render(<Link href="mailto:redactie@example.nl">{text}</Link>)
+
+      expect(screen.getByRole('link').hasAttribute('class')).toBe(false)
+    },
+  )
+
   it('has no icon and no extra markup without the prop icon', () => {
     render(<Link href="/bronnen">Onze bronnen</Link>)
 

@@ -22,6 +22,8 @@
       justify-content: space-between;
       list-style: none;
       min-block-size: var(--hf-size-control);
+
+      /* Anywhere: the text beside the arrow must get narrower than its longest word. */
       overflow-wrap: anywhere;
       padding-inline: var(--hf-space-m);
 

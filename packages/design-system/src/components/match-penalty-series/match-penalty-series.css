@@ -31,9 +31,10 @@
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
+  /* The name of a club: it breaks as body.css says, and never with a hyphen (#1960). */
   .hf-match-penalty-name {
     font-weight: var(--hf-name-font-weight);
-    overflow-wrap: anywhere;
+    hyphens: manual;
   }
 
   /* The total is a large figure in the font of the headings. */

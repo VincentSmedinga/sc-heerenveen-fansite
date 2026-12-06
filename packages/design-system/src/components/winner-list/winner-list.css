@@ -29,8 +29,13 @@
     line-height: 1.2;
   }
 
+  /*
+   * The name of a player, beside the average: it must get narrower than its longest word, so a
+   * word that is longer than the line breaks anywhere, and never with a hyphen (#1960).
+   */
   .hf-winner-list-name {
     font-size: var(--hf-heading-3-font-size);
+    hyphens: manual;
     overflow-wrap: anywhere;
   }
 

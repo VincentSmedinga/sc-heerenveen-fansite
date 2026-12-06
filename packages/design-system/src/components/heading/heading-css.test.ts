@@ -40,14 +40,15 @@ describe('the balanced line breaks in heading.css', () => {
     }
   })
 
-  it('keeps overflow-wrap: anywhere in the components, so a long word breaks and the page does not scroll sideways', () => {
+  it('leaves a long word in the components to body.css, which breaks it so the page does not scroll sideways', () => {
     for (const file of [
       'article-card/article-card.css',
       'discussion-item/discussion-item.css',
       'news-item/news-item.css',
     ]) {
-      expect(read(file), file).toMatch(/overflow-wrap: anywhere;/)
+      expect(read(file), file).not.toContain('overflow-wrap')
     }
+    expect(read('body/body.css')).toMatch(/body \{[^}]*overflow-wrap: break-word;/)
   })
 })
 
@@ -132,17 +133,13 @@ describe('the anchor in heading.css', () => {
 
 describe('a long word in a heading', () => {
   const base = /\n {2}:is\(h1, h2, h3, h4, h5, h6\) \{([^}]*)\}/.exec(css)?.[1] ?? ''
-  const narrow = /@media \(width < 20em\) \{\s*:is\(h1, h2, h3, h4, h5, h6\) \{([^}]*)\}/.exec(css)?.[1] ?? ''
 
   it('breaks anywhere when it does not fit, also without a hyphen, so the page does not get wider (#1791)', () => {
     expect(base).toContain('overflow-wrap: anywhere;')
-    expect(base).not.toContain('hyphens')
   })
 
-  it('breaks with a hyphen only in a window narrower than 20em, a phone with larger text, and not a short word', () => {
-    expect(narrow).toContain('hyphens: auto;')
-    expect(narrow).toContain('hyphenate-limit-chars: 6 3 3;')
-    // Nowhere else, so headings with ordinary text keep their line breaks.
-    expect(css.match(/hyphens/g)).toHaveLength(1)
+  it('takes its hyphens from body.css, as all text does, and sets none of its own (#1960)', () => {
+    expect(css).not.toContain('hyphens')
+    expect(read('body/body.css')).toMatch(/@media \(width < 20em\) \{\s*body \{\s*hyphens: auto;/)
   })
 })

@@ -73,6 +73,15 @@
     max-inline-size: none;
     overflow-wrap: anywhere;
   }
+
+  /*
+   * A name never gets a hyphen, also where it breaks anywhere (#1960): a link, such as the name
+   * of a club, or the name of a country in a row header. The name of a player has the same rule
+   * in player-name.css. Other row headers, such as Doelpuntengemiddelde, keep their hyphens.
+   */
+  .hf-data-table :is(tbody th, thead th:first-child) :is(a, .hf-country-name) {
+    hyphens: manual;
+  }
 }
 
 @layer hf.components {

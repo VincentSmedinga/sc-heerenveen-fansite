@@ -5,7 +5,13 @@
  */
 
 @layer hf.components {
+  /*
+   * A name breaks at a space, and a word of it only when it is longer than the line, then
+   * anywhere: a name in a row next to something else, such as a figure, must get narrower too.
+   * Never with a hyphen: Dutch syllables often break a foreign name in the wrong place (#1960).
+   */
   .hf-player-name {
+    hyphens: manual;
     overflow-wrap: anywhere;
   }
 

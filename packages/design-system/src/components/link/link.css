@@ -24,8 +24,12 @@
   /*
    * An address is one long word. It stays whole on a line of its own, and only when it is longer
    * than the line does it break, so it never pushes a card or the page wider than the screen.
+   * Anywhere, as the link of an icon (attachIcon) needs, and never with a hyphen (#1960): a
+   * browser would break "www.omropfryslan.nl" as "www.-" and "omrop-fryslan". An address is a
+   * link to a mail, or a link whose text is an address (Link).
    */
-  a[href^='mailto:' i] {
+  :is(a[href^='mailto:' i], .hf-link-address) {
+    hyphens: manual;
     overflow-wrap: anywhere;
   }
 }

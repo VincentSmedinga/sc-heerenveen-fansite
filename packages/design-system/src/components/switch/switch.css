@@ -13,11 +13,10 @@
   }
 
   /*
-   * The label breaks between its words and, with large text, in a word longer than the line,
-   * so the switch stays inside its card.
+   * The label breaks between its words and, with large text, in a word longer than the line
+   * (body.css), so the switch stays inside its card: it may get narrower than that word.
    */
   .hf-switch > span {
     min-inline-size: 0;
-    overflow-wrap: anywhere;
   }
 }

@@ -54,6 +54,8 @@
     align-items: start;
     column-gap: var(--hf-space-s);
     display: flex;
+
+    /* Anywhere: the text beside the minute must get narrower than its longest word. */
     overflow-wrap: anywhere;
   }
 

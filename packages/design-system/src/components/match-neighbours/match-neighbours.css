@@ -22,10 +22,13 @@
     }
   }
 
-  /* A long name of a club breaks instead of making the page scroll sideways. */
+  /*
+   * A long name of a club breaks instead of making the page scroll sideways (body.css), and
+   * never with a hyphen (#1960).
+   */
   .hf-match-neighbours-item {
+    hyphens: manual;
     min-inline-size: 0;
-    overflow-wrap: anywhere;
   }
 
   /* "Volgende" stands at the right, also when "Vorige" is not there. */

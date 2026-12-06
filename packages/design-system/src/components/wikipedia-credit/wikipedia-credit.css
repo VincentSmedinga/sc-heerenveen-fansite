@@ -4,10 +4,8 @@
  */
 
 @layer hf.components {
-  /* An address in a link breaks instead of making the page scroll sideways. */
   .hf-wikipedia-credit {
     color: var(--hf-colour-text-secondary);
-    overflow-wrap: anywhere;
 
     /* The paragraph inside the fold is the text of the credit and has no space of its own. */
     > p {

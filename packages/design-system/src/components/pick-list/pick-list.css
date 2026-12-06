@@ -88,7 +88,6 @@
   .hf-pick-list-text {
     display: grid;
     min-inline-size: 0;
-    overflow-wrap: anywhere;
   }
 
   .hf-pick-list-name {

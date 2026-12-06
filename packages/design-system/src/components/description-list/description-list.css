@@ -41,10 +41,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .hf-description-list-stacked dd {
-    overflow-wrap: anywhere;
-  }
-
   /* The term on the left and the description on the right of one row. */
   .hf-description-list-aligned > div {
     align-items: baseline;

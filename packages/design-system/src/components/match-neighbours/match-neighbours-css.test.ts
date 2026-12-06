@@ -14,8 +14,7 @@ describe('match-neighbours.css', () => {
     expect(css).toMatch(/\[data-side='next'\] \{\s*@container[^{]*\{\s*grid-column: 2/u)
   })
 
-  it('lets a long name break instead of scrolling the page sideways', () => {
-    expect(css).toMatch(/overflow-wrap: anywhere/u)
-    expect(css).toMatch(/min-inline-size: 0/u)
+  it('lets a long name break instead of scrolling the page sideways, without a hyphen', () => {
+    expect(css).toMatch(/\.hf-match-neighbours-item \{[^}]*hyphens: manual;[^}]*min-inline-size: 0;/u)
   })
 })

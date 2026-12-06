@@ -10,12 +10,11 @@
    * The line is a container for the query below: an element can't query its own size, so the grid is inside it. It looks
    * at its own width and not at the window, so it also fits a narrow column such as the sidebar. It has no padding or
    * border on the inline sides, so its width is the width of the line. A long word breaks instead of making the page
-   * scroll sideways.
+   * scroll sideways, as body.css says.
    */
   .hf-news-item {
     container-name: hf-news-item;
     container-type: inline-size;
-    overflow-wrap: anywhere;
   }
 
   /*
