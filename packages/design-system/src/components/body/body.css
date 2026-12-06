@@ -1,6 +1,13 @@
 /* The body element: the colour, font and margin of all text on the page. */
 
 @layer hf.base {
+  /*
+   * A word in running text or a list that is longer than its line breaks, instead of making the
+   * page wider, as "doelpuntenmakers" did with large text on a phone (#1791). A word that fits
+   * stays whole, so with ordinary text nothing changes. `break-word` and not `anywhere`: it
+   * leaves the narrowest width of a box alone, so a column of a table stays as wide as its
+   * longest word, and the table scrolls (see data-table.css).
+   */
   body {
     color: var(--hf-colour-text-default);
     font-family: var(--hf-font-family-text);
@@ -8,5 +15,6 @@
     font-weight: var(--hf-body-font-weight);
     line-height: var(--hf-body-line-height);
     margin: 0;
+    overflow-wrap: break-word;
   }
 }
