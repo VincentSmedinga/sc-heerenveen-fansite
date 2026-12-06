@@ -2,6 +2,7 @@ import { migrate } from 'drizzle-orm/mysql2/migrator'
 
 import { migrateArticleBodies } from './article-body-migration.ts'
 import { connect } from './client.ts'
+import { migrateClubNamePeriods } from './club-name-history.ts'
 import { lockNameFor, withLock } from './lock.ts'
 import { updatePlayerAddresses } from './person-slugs.ts'
 import { removeTestSources, seedMatches, seedRealSources, seedSquad } from './seed.ts'
@@ -79,6 +80,7 @@ export async function prepareDatabase({
       }
 
       await migrateStadiums(db)
+      await migrateClubNamePeriods(db)
     })
 
     if (!ran) {

@@ -13,6 +13,7 @@
     "./close-account": "./src/close-account.ts",
     "./clean-up-supporters": "./src/clean-up-supporters.ts",
     "./club-colours": "./src/club-colours.ts",
+    "./club-name-history": "./src/club-name-history.ts",
     "./club-name-periods": "./src/club-name-periods.ts",
     "./british-places": "./src/british-places.ts",
     "./clubs": "./src/clubs.ts",

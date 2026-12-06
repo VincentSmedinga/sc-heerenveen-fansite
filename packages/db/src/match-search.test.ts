@@ -5,7 +5,7 @@ import type { TestDatabase } from './test-database.ts'
 
 import { withClubs } from './clubs.ts'
 import { listScorerMatchIds, listSearchableMatches } from './match-search.ts'
-import { matches, matchGoals, persons, personSlugs, players } from './schema.ts'
+import { clubNamePeriods, matches, matchGoals, persons, personSlugs, players } from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
 
 let database: TestDatabase
@@ -19,7 +19,7 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  for (const table of ['match_goals', 'matches', 'person_slugs', 'players', 'persons']) {
+  for (const table of ['match_goals', 'matches', 'club_name_periods', 'person_slugs', 'players', 'persons']) {
     await database.pool.query(`DELETE FROM ${table}`)
   }
 })
@@ -82,6 +82,29 @@ describe('listSearchableMatches', () => {
       goalsFor: 2,
       status: 'played',
     })
+  })
+
+  it('gives each match the name its club had on the day, and keeps the name of now for the club', async () => {
+    const early = await addMatch({ matchDate: '1991-09-01', opponent: 'Testdorp FC', season: '1991/92' })
+    const late = await addMatch({ matchDate: '2001-09-01', opponent: 'Testdorp FC', season: '2001/02' })
+    const clubId = (await database.db.select().from(matches))[0]!.clubId
+
+    await database.db.insert(clubNamePeriods).values([
+      { clubId, name: 'Oud Testdorp', position: 0 },
+      { clubId, name: 'Testdorp Nieuw', position: 1, startSeason: '1999/00' },
+    ])
+
+    const found = await listSearchableMatches(database.db)
+    const byId = new Map(found.map((match) => [match.id, match]))
+
+    expect(byId.get(early)).toMatchObject({ clubName: 'Testdorp FC', opponent: 'Oud Testdorp' })
+    expect(byId.get(late)).toMatchObject({ clubName: 'Testdorp FC', opponent: 'Testdorp Nieuw' })
+  })
+
+  it('keeps the spelling of the source for a club without a list', async () => {
+    await addMatch({ opponent: 'Testdorp FC' })
+
+    expect((await listSearchableMatches(database.db))[0]).toMatchObject({ opponent: 'Testdorp FC' })
   })
 })
 

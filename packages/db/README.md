@@ -981,7 +981,7 @@ De rijen gaan weg met hun club.
 ### Zoeken in wedstrijden
 
 `match-search.ts` (`@fansite/db/match-search`) heeft de twee vragen van `/wedstrijden/zoeken` (#1150).
-`listSearchableMatches` geeft elke gespeelde wedstrijd met de naam en de adresnaam van zijn club, van oud naar nieuw; de pagina filtert en telt ze in het geheugen.
+`listSearchableMatches` geeft elke gespeelde wedstrijd met de naam en de adresnaam van zijn club, van oud naar nieuw, en met de naam die de club op de dag van de wedstrijd had in `opponent` (zie _De tabel `club_name_periods`_); de pagina filtert en telt ze in het geheugen.
 `listScorerMatchIds` geeft de wedstrijden waarin een speler van ons scoorde, met de woorden gezocht zoals `searchPlayers` doet (dus ook onder een oude naam).
 Een eigen doelpunt telt niet voor de speler, en een doelpunt dat niet aan een speler is gekoppeld vindt niemand.
 
@@ -990,7 +990,17 @@ Een eigen doelpunt telt niet voor de speler, en een doelpunt dat niet aan een sp
 De namen die een club droeg, met een start en een toelichting, die de redactie bijhoudt in het beheer (zie _De namen van een club_ in de [README van de site](../../apps/site/README.md)).
 De lijst is alleen voor de weergave: de pagina van de club zegt "Eerder" uit deze lijst, en de lijsten met wedstrijden tonen de naam van het seizoen.
 De importer bepaalt de naam in de kop en de slug, en vindt een hernoemde club via `club_names`, waar elke naam van de lijst bij het opslaan ook in komt.
-De migratie `0039_add_club_name_periods` maakt de tabel leeg: de redactie vult de clubs in die het nodig hebben.
+De migratie `0039_add_club_name_periods` maakt de tabel leeg.
+De lijsten van de clubs die van naam veranderden komen uit een stap erna, `migrateClubNamePeriods` (#1968), die `prepareDatabase` en `pnpm db:migrate` draaien:
+
+- `clubNameHistory` in `@fansite/db/club-name-history` is de vaste tabel: 14 clubs, elk met zijn adres en zijn namen in volgorde, met een start als seizoen of als dag.
+  De namen en de starts komen uit het artikel van elke club op nl.wikipedia.
+  FC Emmen staat er niet in, want het artikel noemt alleen jaren.
+- `fillClubNamePeriods(db)` geeft elke club uit de tabel die bestaat een lijst, en zet de namen die `club_names` nog niet kent daar bij, zoals opslaan in het beheer doet.
+  Een club met een lijst slaat hij over, en ook een club waarvan een redacteur een lijst opsloeg of weghaalde (`club-name.save` of `club-name.reset` in het logboek): een lijst die de redactie weghaalde, komt niet terug.
+  Hoort een naam van de tabel bij een andere club, dan slaat hij die hele club over en schrijft hij één regel met de naam en de andere club.
+  Hij schrijft niets in het logboek, verandert geen naam, adres of club en kan opnieuw draaien: de tweede keer schrijft hij niets.
+  Elke club is één transactie.
 
 De kolommen en de controles in de tabel zijn die van `stadium_names` (`stadium_id` in plaats van `club_id`, `club_id`, `position`, `name` van 1 tot 100 tekens, `start_season`, `start_day`, `note` van hoogstens 200 tekens).
 Zes functies in `@fansite/db/club-name-periods` horen erbij:
@@ -1002,7 +1012,8 @@ Zes functies in `@fansite/db/club-name-periods` horen erbij:
 - `nameOnDay(lines, day)` geeft de naam die op een dag gold (een seizoen telt als 1 juli, een dag als die dag), of niets voor een dag vóór de eerste start;
 - `listClubsWithNames(db)` geeft elke club met een lijst met zijn namen (de naam in de kop, `club_names`, de lijst en de tegenstander van zijn wedstrijden), zodat de site de rij van een tabel bij zijn club kan zoeken;
 - `withSeasonNames(db, rows)` geeft wedstrijden de naam van hun dag in `opponent`, en laat een club zonder lijst, of zonder naam voor die dag, met de schrijfwijze van Wikipedia.
-  `listSeasonMatches` en `listClubMatches` gebruiken dat, zodat elke pagina de naam van het seizoen krijgt.
+  `listSeasonMatches`, `listClubMatches` en `listSearchableMatches` gebruiken dat, zodat elke pagina en de zoekresultaten de naam van het seizoen krijgen.
+  `clubName` in `listSearchableMatches` blijft de naam van nu, want het filter op club kiest een club over alle seizoenen.
   De schermen voor wedstrijden in het beheer lezen `matches.opponent` zelf en tonen de schrijfwijze van Wikipedia.
 
 Het logboek krijgt het nummer van de club en de aantallen, en nooit de tekst van een toelichting.
@@ -1162,6 +1173,7 @@ De exports zijn TypeScript-bronnen, zoals bij de andere packages:
 - `@fansite/db/visits`: `createVisitCounter(db)` geeft `record({ address, now, path, userAgent })`, dat een paginaweergave en, als de bezoeker vandaag nog niet is gezien, een bezoeker telt; `removeVisitorData(db, now)` gooit het zout en de kenmerken van eerdere dagen weg, `visitDay(moment)` geeft de dag in Nederland en `visitorHash(salt, address, userAgent)` het kenmerk;
 - `@fansite/db/stadium-admin`: `listAdminStadiums`, `findAdminStadium`, `listClubHomeGrounds`, `saveStadium`, `resetStadiumToWikidata`, `saveClubHomeGrounds` en `setClubWikidataId` voor het beheer van de stadions;
 - `@fansite/db/stadiums`: `fillStadiumsFromHomeGrounds`, `homeGroundOnTheDay`, `isOnNeutralGround`, `stadiumOnTheDay`, `listClubStadiumLines`, `findStadium`, `resolveStadium`, `loadStadiumIndex`, `linkMatchToStadium`, `linkMatchesToStadiums`, `replaceHomeGrounds`, `seedStadiums`, `migrateStadiums`, `nameKey` en `startDate` voor de stadions (zie _De tabellen van de stadions_);
+- `@fansite/db/club-name-history`: `clubNameHistory`, `fillClubNamePeriods` en `migrateClubNamePeriods` voor de vaste tabel met de namen van de clubs die van naam veranderden (zie _De tabel `club_name_periods`_);
 - `@fansite/db/club-name-periods`: `listClubNamePeriods`, `listClubsWithNamePeriods`, `listClubsWithNames`, `replaceClubNamePeriods`, `removeClubNamePeriods`, `nameOnDay` en `withSeasonNames` voor de lijsten van namen (zie _De tabel `club_name_periods`_);
 - `@fansite/db/persons`: `createPersonBook(db, { aliases, redirects })` geeft `resolve(titel)`, dat de persoon van een titel vindt of maakt en zijn titels in `person_pages` zet, met `knownPersonPages` en `rememberedPersonArticles` voor de titels in `person_pages`;
 - `@fansite/db/clubs`: `createClubBook(db, { fullNames, redirects })` geeft `resolve({ name, page, season })`, dat de club van een tegenstander vindt of maakt en de regels voor het logboek geeft, en een naam uit de lijst met volledige namen eerst als de volledige naam neemt, en een titel die een doorverwijzing is als het artikel waar hij naartoe gaat; `repairClubs(db, fullNames)` voegt een club uit die lijst samen die er twee keer staat; `repairClubPages(db, doorverwijzingen)` voegt clubs samen die op hetzelfde artikel uitkomen, met `knownClubPages`, `rememberedClubArticles` en `unrememberedClubPages` voor de titels in `club_pages`; `withClubs(db, wedstrijden)` zet de club bij wedstrijden die er nog geen hebben; `clubSlug(naam)` en `normaliseClubName(naam)` rekenen de slug en de vergelijkingsvorm uit;
