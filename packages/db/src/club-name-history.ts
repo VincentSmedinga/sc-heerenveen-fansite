@@ -3,13 +3,14 @@
 // editors keep the lists in the admin. The step sits after the migrations, as `migrateStadiums`
 // does, and not in a migration: production starts with an empty database, where a migration
 // runs before the import has made the clubs, and the step fills a club as soon as it is there.
-import { and, eq, inArray, ne, sql } from 'drizzle-orm'
+import { eq, ne, sql } from 'drizzle-orm'
 
 import type { Database } from './client.ts'
 import type { NamePeriodLine } from './club-name-periods.ts'
 
+import { hasLoggedAction } from './audit-log.ts'
 import { normaliseClubName } from './clubs.ts'
-import { auditLog, clubNamePeriods, clubNames, clubs } from './schema.ts'
+import { clubNamePeriods, clubNames, clubs } from './schema.ts'
 
 /** A club that changed its name: its address on the site and its names, in order. */
 export type ClubNameHistory = { names: readonly ClubNameStart[]; slug: string }
@@ -130,13 +131,9 @@ export async function fillClubNamePeriods(
         .from(clubNamePeriods)
         .where(eq(clubNamePeriods.clubId, club.id))
         .limit(1)
-      const [edited] = await transaction
-        .select({ id: auditLog.id })
-        .from(auditLog)
-        .where(and(eq(auditLog.itemId, club.id), inArray(auditLog.action, ['club-name.save', 'club-name.reset'])))
-        .limit(1)
+      const edited = await hasLoggedAction(transaction, club.id, ['club-name.save', 'club-name.reset'])
 
-      if (list !== undefined || edited !== undefined) {
+      if (list !== undefined || edited) {
         return 'skipped'
       }
 

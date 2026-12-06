@@ -1,3 +1,5 @@
+import { and, eq, inArray } from 'drizzle-orm'
+
 import type { Database } from './client.ts'
 import type { AuditAction } from './schema.ts'
 
@@ -22,11 +24,30 @@ export type AuditEntry = {
 }
 
 /**
+ * Whether the log has a row for this item with one of these actions. It is the one read of
+ * the log, for a step that must leave alone what an editor did, as `migrateClubNamePeriods`.
+ */
+export async function hasLoggedAction(
+  db: Pick<Database, 'select'>,
+  itemId: number,
+  actions: readonly AuditAction[],
+): Promise<boolean> {
+  const [row] = await db
+    .select({ id: auditLog.id })
+    .from(auditLog)
+    .where(and(eq(auditLog.itemId, itemId), inArray(auditLog.action, [...actions])))
+    .limit(1)
+
+  return row !== undefined
+}
+
+/**
  * The one function that writes to the log of the admin, and the only code that touches the
  * table `audit_log`: every action of the admin calls it, in the same transaction as the change
  * itself, so there is no change without a row and no row without a change. The importer calls
  * it too, for what it does to a match an editor filled in. It only adds. Nothing in the site or
- * the importer changes or removes a row, and a test of the site keeps it that way.
+ * the importer changes or removes a row, and a test of the site keeps it that way. The one
+ * thing that reads the log is `hasLoggedAction` below.
  *
  * It copies the five fields it knows and nothing else, so a request body or a token can't end
  * up in the log by accident. A `detail` that is too long is cut off with an ellipsis.
