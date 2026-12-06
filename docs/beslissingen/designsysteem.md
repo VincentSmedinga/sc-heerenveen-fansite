@@ -6215,7 +6215,7 @@
   - Wat geen koppelteken krijgt, zet `hyphens: manual`.
     Een datum of tijd (`time`) doet dat in de basislaag.
     Een `mailto:`-link en een link waarvan de tekst een adres is, doen het in `link.css`.
-    `Link` geeft zo'n link zelf de klasse `hf-link-address`.
+    `Link` geeft een link waarvan de tekst een adres is zelf de klasse `hf-link-address`; een `mailto:`-link vindt `link.css` aan zijn `href`.
     De namen doen het bij hun component: `PlayerName`, de clubs en de doelpuntenmakers in `Match` en `MatchHeader`, de clubs in `MatchNeighbours`, `MatchPenaltySeries`, `MatchPitch`, `OnThisDay`, `RoundResults`, `ScoreGrid` en `StandoutResultsTable`, de namen in `Winner` en `WinnerList`, en een link of land in een rijkop van `DataTable`.
   - Een `time` breekt ook niet binnen een woord (`overflow-wrap: normal`), zodat "2019/20" en "21:00" heel blijven.
     Uitslagen en seizoenen in tabellen en wedstrijden stonden al op één regel, met `white-space: nowrap`.

@@ -38,6 +38,12 @@ describe('Link', () => {
     },
   )
 
+  it('gives a mailto link no class, because link.css finds it by its href', () => {
+    expect(renderToStaticMarkup(<Link href="mailto:redactie@example.nl">redactie@example.nl</Link>)).toBe(
+      '<a href="mailto:redactie@example.nl">redactie@example.nl</a>',
+    )
+  })
+
   it('keeps the attributes in the order they are given, the class too', () => {
     expect(
       renderToStaticMarkup(

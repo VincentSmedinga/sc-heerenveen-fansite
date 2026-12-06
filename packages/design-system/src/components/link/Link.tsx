@@ -34,15 +34,22 @@ export type LinkProps = ComponentPropsWithoutRef<'a'> & {
 // A text that is an address: of a website, such as www.example.nl, or an e-mail address.
 const address = /^\s*(?:(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S+|[^\s@]+@[^\s@]+\.[^\s@]+)\s*$/i
 
+// A link that opens a mail: link.css finds it by its href, so it needs no class.
+const mail = /^\s*mailto:/i
+
 /**
  * A link, underlined as link.css makes it. Its text says where it goes, also on its own. A link
- * whose text is an address gets the class hf-link-address, so it never gets a hyphen.
+ * whose text is an address gets the class hf-link-address, so it never gets a hyphen; a mailto
+ * link doesn't need it.
  */
 export const Link = ({ children, icon, ...props }: LinkProps) => (
   <a
     // className stays in props, so a class that is given keeps its place among the attributes.
     {...props}
-    className={classNames(typeof children === 'string' && address.test(children) && 'hf-link-address', props.className)}
+    className={classNames(
+      typeof children === 'string' && address.test(children) && !mail.test(props.href ?? '') && 'hf-link-address',
+      props.className,
+    )}
   >
     {icon === undefined
       ? children
