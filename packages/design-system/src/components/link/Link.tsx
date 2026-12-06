@@ -38,10 +38,11 @@ const address = /^\s*(?:(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S+|[^\s@]+@[^\s@]+\.[^\s
  * A link, underlined as link.css makes it. Its text says where it goes, also on its own. A link
  * whose text is an address gets the class hf-link-address, so it never gets a hyphen.
  */
-export const Link = ({ children, className, icon, ...props }: LinkProps) => (
+export const Link = ({ children, icon, ...props }: LinkProps) => (
   <a
+    // className stays in props, so a class that is given keeps its place among the attributes.
     {...props}
-    className={classNames(typeof children === 'string' && address.test(children) && 'hf-link-address', className)}
+    className={classNames(typeof children === 'string' && address.test(children) && 'hf-link-address', props.className)}
   >
     {icon === undefined
       ? children

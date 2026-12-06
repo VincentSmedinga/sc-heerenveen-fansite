@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { Link, linkIcons } from './Link'
@@ -36,6 +37,19 @@ describe('Link', () => {
       expect(screen.getByRole('link').className).toBe('hf-link-address extra')
     },
   )
+
+  it('keeps the attributes in the order they are given, the class too', () => {
+    expect(
+      renderToStaticMarkup(
+        <Link aria-current="page" className="hf-navigation-link" href="/wedstrijden">
+          Wedstrijden
+        </Link>,
+      ),
+    ).toBe('<a aria-current="page" class="hf-navigation-link" href="/wedstrijden">Wedstrijden</a>')
+    expect(renderToStaticMarkup(<Link href="/wedstrijden">Wedstrijden</Link>)).toBe(
+      '<a href="/wedstrijden">Wedstrijden</a>',
+    )
+  })
 
   it.each(['Omrop Fryslân', 'Lees meer op www.omropfryslan.nl', 'Mail de redactie'])(
     'does not mark a link whose text is no address: %s',
