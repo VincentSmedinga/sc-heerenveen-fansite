@@ -3,10 +3,10 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getLeagueResults, getMatchData, getMatchSeasons } from '#src/matches'
+import { getAllMatches, getLeagueResults, getMatchData, getMatchSeasons } from '#src/matches'
 import { matchShortcutsOf } from '#src/matchShortcuts'
 import { getLiveReports, getPreviewAddresses, getReportAddresses } from '#src/report-data'
-import { leagueRoundOf, matchData } from '#src/test-matches'
+import { allMatchesOf, leagueRoundOf, matchData } from '#src/test-matches'
 import { withoutIcons } from '#src/without-icons'
 
 import SeasonMatchesPage, { generateMetadata } from './page'
@@ -14,10 +14,17 @@ import SeasonMatchesPage, { generateMetadata } from './page'
 // Only the queries are replaced: the page of a season is the real one.
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  getAllMatches: vi.fn(() => Promise.resolve([])),
   getEditorSources: vi.fn(() => Promise.resolve([])),
   getLeagueResults: vi.fn(),
   getMatchData: vi.fn(),
   getMatchSeasons: vi.fn(),
+}))
+
+// The card Opvallende uitslagen takes the names of the clubs from here; the tests give none.
+vi.mock('#src/opponents', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getClubLastWins: vi.fn(() => Promise.resolve([])),
 }))
 
 vi.mock('#src/report-data', async (importOriginal) => ({
@@ -66,6 +73,8 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
+  vi.mocked(getAllMatches).mockReset()
+  vi.mocked(getAllMatches).mockResolvedValue([])
   vi.mocked(getLeagueResults).mockReset()
   vi.mocked(getLeagueResults).mockResolvedValue([])
   vi.mocked(getMatchData).mockReset()
@@ -638,6 +647,54 @@ describe('the page of an earlier season without the card Verloop op de ranglijst
 
     expect(html.indexOf('id="hoofdtrainer"')).toBeGreaterThan(html.indexOf('id="eindstand"'))
     expect(html).toContain('aria-label="De eindstand en de hoofdtrainer"')
+  })
+})
+
+describe('the card Opvallende uitslagen of a season that is over', () => {
+  // The Eindstand of 2025/26 has Demo Boys first and us second; Demo Boys beat us away.
+  const complete = allMatchesOf('2025/26', [
+    ['Demo Boys', true, [2, 2]],
+    ['Demo Boys', false, [0, 1]],
+  ])
+
+  it('stands between the Eindstand and the head coach, in the section that names all three', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue(complete)
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...earlier,
+      coaches: [
+        {
+          endDate: null,
+          endPrecision: null,
+          interim: false,
+          name: 'Proef Trainer',
+          startDate: '2025-07-01',
+          startPrecision: 'day',
+          wikipediaPage: null,
+        },
+      ],
+    })
+
+    const html = await render('2025-26')
+
+    expect(html.indexOf('id="opvallende-uitslagen"')).toBeGreaterThan(html.indexOf('id="eindstand"'))
+    expect(html.indexOf('id="opvallende-uitslagen"')).toBeLessThan(html.indexOf('id="hoofdtrainer"'))
+    expect(html).toContain('aria-label="De eindstand, de opvallende uitslagen en de hoofdtrainer"')
+    expect(html).toContain('<section class="hf-card" aria-labelledby="opvallende-uitslagen">')
+    expect(html).toContain(
+      '<caption class="hf-visually-hidden">Onze uitslagen tegen elke club in de Eredivisie 2025/26, op volgorde van de eindstand</caption>',
+    )
+    // At home 2–2, away 1–0 for Demo Boys, home club first.
+    expect(html).toContain('2–2<span class="hf-visually-hidden">, gelijk</span>')
+    expect(html).toContain('1–0<span class="hf-visually-hidden">, verlies</span>')
+  })
+
+  it('is not there, and leaves no empty place, when a club of the Eindstand misses a match', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue(complete.slice(0, 1))
+
+    const html = await render('2025-26')
+
+    expect(html).not.toContain('opvallende-uitslagen')
+    expect(html).not.toContain('Opvallende uitslagen')
   })
 })
 

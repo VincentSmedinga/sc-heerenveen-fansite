@@ -2,7 +2,17 @@ import type { PublicLeagueResult } from '@fansite/db/queries'
 import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
-import { Card, CardLink, Cup, Heading, Page, SeasonPicker, StandingsTable, Text } from '@fansite/design-system'
+import {
+  Card,
+  CardLink,
+  Cup,
+  Heading,
+  Page,
+  SeasonPicker,
+  StandingsTable,
+  StandoutResultsTable,
+  Text,
+} from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
 import { cupOutcomeOf } from '#src/cup-outcome'
@@ -15,7 +25,7 @@ import { lastFiveOf } from '#src/last-five'
 import { seasonSourceOf, sourceName, sourceOf } from '#src/match-sources'
 import { getLeagueResults, type MatchData, overviewOf, resultsOfSeason, resultsPerCompetition } from '#src/matches'
 import { getEditorSources } from '#src/matches'
-import { coachesCardOf, resultsCardOf, standingsCardOf } from '#src/matchShortcuts'
+import { coachesCardOf, resultsCardOf, standingsCardOf, standoutResultsCard } from '#src/matchShortcuts'
 import {
   CoachesCard,
   EditorSources,
@@ -35,6 +45,7 @@ import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { parseStandingsView, standingsViewParam } from '#src/standings-view'
 import { StandingsSwitch } from '#src/StandingsSwitch'
+import { getStandoutRows } from '#src/standout-results'
 import { withBranch } from '#src/title'
 
 /** The route that sends the season picker on to its season (app/wedstrijden/kies). */
@@ -120,6 +131,15 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
   const lastFive = current ? lastFiveOfSeason(data, await leagueResultsOfSeason(data)) : undefined
   const lastFiveShown = lastFive !== undefined && parseStandingsView(standingsChoice) === 'last-five'
   const coachesCard = coachesCardOf(data.coaches.length)
+  // Our results against every club, in the order of the standings of the whole season, also
+  // when the table shows the latest five matches. A season without them all has no card.
+  const standoutRows = await getStandoutRows(data)
+  // What the part with the table holds, for its name: the table, our results, the coaches.
+  const standParts = [
+    current ? 'de stand' : 'de eindstand',
+    ...(standoutRows === undefined ? [] : [`de ${standoutResultsCard.name.toLowerCase()}`]),
+    ...(data.coaches.length > 0 ? [`de ${coachesCard.name.toLowerCase()}`] : []),
+  ]
   // The matches that have a page of their own: their line links to it.
   const reportAddresses = await reportAddressesOf(season)
   const liveReports = reportAddresses === undefined ? undefined : await getLiveReports(season, now)
@@ -132,10 +152,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
   const seasonTheme = seasonAddress(seasonThemePath, season, seasonOf(now))
 
   const standSection = (
-    <Page.Section
-      area="stand"
-      aria-label={`${current ? 'De stand' : 'De eindstand'}${data.coaches.length > 0 ? ` en de ${coachesCard.name.toLowerCase()}` : ''}`}
-    >
+    <Page.Section area="stand" aria-label={sentenceStart(listOf(standParts))}>
       <Card
         aria-labelledby={standingsCard.id}
         shareable={imageCredit(data.standings.length > 0, imageSeason)}
@@ -171,6 +188,17 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
           </>
         )}
       </Card>
+      {standoutRows !== undefined && (
+        <Card aria-labelledby={standoutResultsCard.id}>
+          <Heading anchor id={standoutResultsCard.id} level={2}>
+            {standoutResultsCard.name}
+          </Heading>
+          <StandoutResultsTable
+            caption={`Onze uitslagen tegen elke club in de ${data.standings[0]?.competition ?? ''} ${season}, op volgorde van de ${current ? 'stand van nu' : 'eindstand'}`}
+            rows={standoutRows}
+          />
+        </Card>
+      )}
       <CoachesCard coaches={data.coaches} />
       {(data.matches.length > 0 || data.standings.length > 0) && (
         <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf(data.matches)} />
@@ -307,6 +335,11 @@ async function leagueResultsOfSeason(data: MatchData) {
   }
 }
 
+/** A list of parts as Dutch writes it: `a`, `a en b`, `a, b en c`. */
+function listOf(parts: readonly string[]) {
+  return parts.length < 2 ? (parts[0] ?? '') : `${parts.slice(0, -1).join(', ')} en ${parts.at(-1)}`
+}
+
 /**
  * The addresses of the pages of the matches of a season, for the links in the results. A page
  * is more than a link: when they can't be read, the results are shown without links and the
@@ -325,4 +358,9 @@ async function reportAddressesOf(season: string) {
 /** The link under the results to the card with the course of the season, on Seizoen. */
 function SeasonCourseLink({ href }: { href: string }) {
   return <CardLink href={href}>Het verloop van het seizoen</CardLink>
+}
+
+/** The text with a capital at the start. */
+function sentenceStart(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }
