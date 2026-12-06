@@ -1427,9 +1427,11 @@ describe('the clubs of the opponents', () => {
 
     expect(report).toMatchObject({ clubs: [], kind: 'imported', matches: { added: 0, unchanged: 35, updated: 0 } })
     expect(await database.db.select().from(clubs)).toEqual(before)
-    // The only other names are the spellings of Excelsior Rotterdam, from the list.
+    // The only other names are the spellings of the clubs from the list of full names.
     expect((await database.db.select().from(clubNames)).map((row) => row.name).sort()).toEqual([
+      'Cambuur Leeuwarden',
       'Excelsior',
+      'FC Den Haag',
       'SBV Excelsior',
     ])
   })
@@ -1563,7 +1565,7 @@ describe('the clubs of the opponents', () => {
           { club: 'Excelsior Rotterdam', name: 'SBV Excelsior' },
         ]),
       )
-      expect(found.names).toHaveLength(2)
+      expect(found.names.filter((row) => row.club === 'Excelsior Rotterdam')).toHaveLength(2)
       expect(clubLines(report)).toHaveLength(18)
       expect(formatMatchReport(report)).toContain("new name 'SBV Excelsior' for club 'Excelsior Rotterdam'")
     })
@@ -1709,6 +1711,69 @@ describe('the clubs of the opponents', () => {
 
       expect(again).toMatchObject({ clubs: [], matches: { added: 0, unchanged: 35, updated: 0 } })
       expect(await excelsior()).toEqual(before)
+    })
+
+    it('gives the clubs of the old final rankings their spellings, and keeps their names and addresses (#1964)', async () => {
+      const current = [
+        { name: 'NAC Breda', slug: 'nac-breda', wikipediaPage: 'NAC Breda' },
+        { name: 'RKC Waalwijk', slug: 'rkc-waalwijk', wikipediaPage: 'RKC Waalwijk' },
+        { name: 'SC Cambuur', slug: 'sc-cambuur', wikipediaPage: 'SC Cambuur' },
+        { name: 'ADO Den Haag', slug: 'ado-den-haag', wikipediaPage: 'ADO Den Haag' },
+        { name: 'Heracles Almelo', slug: 'heracles-almelo', wikipediaPage: 'Heracles Almelo' },
+        { name: 'RBC Roosendaal', slug: 'rbc-roosendaal', wikipediaPage: 'RBC (voetbalclub)' },
+        { name: 'TOP Oss', slug: 'top-oss', wikipediaPage: 'TOP Oss' },
+        { name: 'FC Den Bosch', slug: 'fc-den-bosch', wikipediaPage: null },
+        { name: 'Haarlem', slug: 'haarlem', wikipediaPage: null },
+      ]
+      const clubRows = () =>
+        database.db
+          .select({ id: clubs.id, name: clubs.name, slug: clubs.slug, wikipediaPage: clubs.wikipediaPage })
+          .from(clubs)
+          .orderBy(clubs.id)
+      const nameRows = () =>
+        database.db
+          .select({ club: clubs.name, name: clubNames.name })
+          .from(clubNames)
+          .innerJoin(clubs, eq(clubNames.clubId, clubs.id))
+          .orderBy(clubs.id, clubNames.name)
+
+      await database.db.insert(clubs).values(current)
+
+      const before = await clubRows()
+      const lines = await repairKnownClubs(database.db, fetcherFor([]), null)
+
+      expect(lines).toEqual([
+        "Clubs: new name 'NAC' for club 'NAC Breda'",
+        "Clubs: new name 'RKC' for club 'RKC Waalwijk'",
+        "Clubs: new name 'Cambuur Leeuwarden' for club 'SC Cambuur'",
+        "Clubs: new name 'FC Den Haag' for club 'ADO Den Haag'",
+        "Clubs: new name 'Heracles '74' for club 'Heracles Almelo'",
+        "Clubs: new name 'SC Heracles '74' for club 'Heracles Almelo'",
+        "Clubs: new name 'RBC' for club 'RBC Roosendaal'",
+        "Clubs: new name 'TOP' for club 'TOP Oss'",
+        "Clubs: new name 'BVV Den Bosch' for club 'FC Den Bosch'",
+        "Clubs: new name 'FC Haarlem' for club 'Haarlem'",
+      ])
+      // No club is merged, renamed or moved to another address.
+      expect(await clubRows()).toEqual(before)
+      expect(await nameRows()).toEqual([
+        { club: 'NAC Breda', name: 'NAC' },
+        { club: 'RKC Waalwijk', name: 'RKC' },
+        { club: 'SC Cambuur', name: 'Cambuur Leeuwarden' },
+        { club: 'ADO Den Haag', name: 'FC Den Haag' },
+        { club: 'Heracles Almelo', name: "Heracles '74" },
+        { club: 'Heracles Almelo', name: "SC Heracles '74" },
+        { club: 'RBC Roosendaal', name: 'RBC' },
+        { club: 'TOP Oss', name: 'TOP' },
+        { club: 'FC Den Bosch', name: 'BVV Den Bosch' },
+        { club: 'Haarlem', name: 'FC Haarlem' },
+      ])
+
+      const names = await nameRows()
+
+      expect(await repairKnownClubs(database.db, fetcherFor([]), null)).toEqual([])
+      expect(await clubRows()).toEqual(before)
+      expect(await nameRows()).toEqual(names)
     })
   })
 

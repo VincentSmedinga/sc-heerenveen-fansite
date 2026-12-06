@@ -1,4 +1,4 @@
-import { clubSlug } from '@fansite/db/clubs'
+import { clubSlug, normaliseClubName } from '@fansite/db/clubs'
 import { lostLetters } from '@fansite/db/slug-letters'
 import { describe, expect, it } from 'vitest'
 
@@ -13,6 +13,31 @@ describe('the list of full names of clubs', () => {
         expect(lostLetters(alias), alias).toEqual([])
       }
     }
+  })
+
+  it('has each name once, so no spelling belongs to two clubs', () => {
+    const keys = clubFullNames.flatMap(({ aliases, name }) => [name, ...aliases].map(normaliseClubName))
+
+    expect(new Set(keys).size).toBe(keys.length)
+  })
+
+  it.each([
+    ['NAC', 'NAC Breda'],
+    ['RKC', 'RKC Waalwijk'],
+    ['Cambuur Leeuwarden', 'SC Cambuur'],
+    ['FC Den Haag', 'ADO Den Haag'],
+    ["Heracles '74", 'Heracles Almelo'],
+    ["SC Heracles '74", 'Heracles Almelo'],
+    ['RBC', 'RBC Roosendaal'],
+    ['TOP', 'TOP Oss'],
+    ['BVV Den Bosch', 'FC Den Bosch'],
+    ['FC Haarlem', 'Haarlem'],
+  ])('keeps %s of the old final rankings with the club the site calls %s (#1964)', (spelling, name) => {
+    const rows = clubFullNames.filter((entry) =>
+      [entry.name, ...entry.aliases].some((one) => normaliseClubName(one) === normaliseClubName(spelling)),
+    )
+
+    expect(rows).toEqual([expect.objectContaining({ aliases: expect.arrayContaining([spelling]), name })])
   })
 
   it('gives the two clubs that lost a letter the address of their name', () => {

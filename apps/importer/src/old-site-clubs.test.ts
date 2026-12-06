@@ -1,7 +1,7 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { mergeChosenClubs } from '@fansite/db/club-merge'
-import { createClubBook } from '@fansite/db/clubs'
+import { createClubBook, normaliseClubName } from '@fansite/db/clubs'
 import {
   auditLog,
   clubNamePeriods,
@@ -311,11 +311,14 @@ describe('the step clubs', () => {
     for (const code of Object.keys(oldSiteClubNames)) {
       expect(codes.has(code), code).toBe(true)
     }
-    // A name of the list of full names is never in this list: that one is looked at first.
-    const listed = new Set(clubFullNames.flatMap((entry) => [entry.name, ...entry.aliases]))
+    // A club whose name the list of full names knows is never in this list: that one gives the
+    // club already. A name the list doesn't know may lead to a club of that list.
+    const listed = new Set(clubFullNames.flatMap((entry) => [entry.name, ...entry.aliases]).map(normaliseClubName))
 
-    for (const [code, name] of Object.entries(oldSiteClubNames)) {
-      expect(listed.has(name), code).toBe(false)
+    for (const code of Object.keys(oldSiteClubNames)) {
+      const old = oldClubs.find((one) => one.code === code)
+
+      expect(listed.has(normaliseClubName(old?.name ?? '')), code).toBe(false)
     }
     expect(oldClubs.every((one) => oldSiteClubSchema.safeParse(one).success)).toBe(true)
   })
