@@ -145,11 +145,12 @@ export function clean(text: string): string {
 }
 
 /**
- * The name of a club in a table or a programme: what the link shows, without the asterisks
- * after it that point to a footnote (`FC Twente *`).
+ * The name of a club in a table or a programme: what the link shows, without what points to a
+ * footnote: the asterisks after it (`FC Twente *`) and a mark in `<sup>`, such as the 1 in
+ * `[[FC Eindhoven|Eindhoven]]<sup>1</sup>` (#1976).
  */
 export function clubName(value: string): string {
-  return plain(value).replace(/\s*\*+$/u, '')
+  return plain(value.replace(/<sup\b[^>]*>[\s\S]*?<\/sup>/giu, '')).replace(/\s*\*+$/u, '')
 }
 
 /**

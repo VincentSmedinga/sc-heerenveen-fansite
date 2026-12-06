@@ -2214,6 +2214,11 @@ describe('the pages of the older seasons', () => {
     expect(clubName('[[FC Twente]] **')).toBe('FC Twente')
     expect(clubName('[[sc Heerenveen]]')).toBe('sc Heerenveen')
   })
+
+  it('takes the mark of a footnote in <sup> off the name of a club', () => {
+    expect(clubName('[[FC Eindhoven|Eindhoven]]<sup>1</sup>')).toBe('Eindhoven')
+    expect(clubName("[[Heracles '74]]")).toBe("Heracles '74")
+  })
 })
 
 describe('the table of the older seasons', () => {
@@ -2287,6 +2292,23 @@ describe('the table of the older seasons', () => {
         20,
         { club: 'sc Heerenveen', played: 38, position: 3 },
       ])
+    })
+
+    it('reads FC Eindhoven in 1991/92 without the mark of the footnote after its name', () => {
+      const read = readStandings(season('1991-92'))
+
+      expect(read.kind === 'read' ? read.rows[13] : read).toMatchObject({
+        club: 'Eindhoven',
+        drawn: 13,
+        goalDifference: 1,
+        goalsAgainst: 48,
+        goalsFor: 49,
+        lost: 13,
+        played: 38,
+        points: 37,
+        position: 14,
+        won: 12,
+      })
     })
   })
 
