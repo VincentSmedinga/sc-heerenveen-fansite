@@ -84,7 +84,9 @@ describe('the one place for hyphens', () => {
 const names = [
   ['player-name/player-name.css', '.hf-player-name'],
   ['match/match.css', '.hf-match-clubs'],
+  ['match/match.css', '.hf-match-goals'],
   ['match-header/match-header.css', '.hf-match-header-name'],
+  ['match-header/match-header.css', '.hf-match-header-scorers'],
   ['match-neighbours/match-neighbours.css', '.hf-match-neighbours-item'],
   ['match-penalty-series/match-penalty-series.css', '.hf-match-penalty-name'],
   ['match-pitch/match-pitch.css', '.hf-match-pitch-team-club'],

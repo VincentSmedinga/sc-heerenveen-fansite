@@ -40,8 +40,8 @@ const address = /^\s*(?:(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S+|[^\s@]+@[^\s@]+\.[^\s
  */
 export const Link = ({ children, className, icon, ...props }: LinkProps) => (
   <a
-    className={classNames(typeof children === 'string' && address.test(children) && 'hf-link-address', className)}
     {...props}
+    className={classNames(typeof children === 'string' && address.test(children) && 'hf-link-address', className)}
   >
     {icon === undefined
       ? children

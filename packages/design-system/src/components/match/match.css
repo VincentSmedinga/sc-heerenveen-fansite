@@ -151,10 +151,11 @@
    * has the colour of the result for the club that scored, and a goal of sc Heerenveen is also
    * bold, so the colour is never the only sign; a forced colour replaces it and the weight
    * stays. A screen reader hears the club in hidden text. The names are in the colour of the
-   * text around them.
+   * text around them, and never get a hyphen (#1960).
    */
   .hf-match-goals {
     font-size: var(--hf-meta-font-size);
+    hyphens: manual;
     line-height: var(--hf-meta-line-height);
   }
 

@@ -6216,11 +6216,12 @@
     Een datum of tijd (`time`) doet dat in de basislaag.
     Een `mailto:`-link en een link waarvan de tekst een adres is, doen het in `link.css`.
     `Link` geeft zo'n link zelf de klasse `hf-link-address`.
-    De namen doen het bij hun component: `PlayerName`, de clubs in `Match`, `MatchHeader`, `MatchNeighbours`, `MatchPenaltySeries`, `MatchPitch`, `OnThisDay`, `RoundResults`, `ScoreGrid` en `StandoutResultsTable`, de namen in `Winner` en `WinnerList`, en een link of land in een rijkop van `DataTable`.
+    De namen doen het bij hun component: `PlayerName`, de clubs en de doelpuntenmakers in `Match` en `MatchHeader`, de clubs in `MatchNeighbours`, `MatchPenaltySeries`, `MatchPitch`, `OnThisDay`, `RoundResults`, `ScoreGrid` en `StandoutResultsTable`, de namen in `Winner` en `WinnerList`, en een link of land in een rijkop van `DataTable`.
   - Een `time` breekt ook niet binnen een woord (`overflow-wrap: normal`), zodat "2019/20" en "21:00" heel blijven.
     Uitslagen en seizoenen in tabellen en wedstrijden stonden al op één regel, met `white-space: nowrap`.
   - `overflow-wrap: anywhere` is weg waar de breedte van het vak niet van zijn langste woord afhangt, zoals in een kolom van `minmax(0, 1fr)`.
-    Het blijft waar tekst naast iets anders smaller moet kunnen worden dan zijn langste woord, zoals naast een vinkje, een pictogram of een minuut, met een commentaar dat zegt waarom.
+    Het blijft waar tekst naast iets anders smaller moet kunnen worden dan zijn langste woord, zoals naast een vinkje, een pictogram, een schakelaar of een minuut, of waar een vak zo breed is als zijn tekst, zoals de pil met de uitkomst in `MatchHeader`.
+    Een commentaar zegt waarom.
   - Rijkoppen van `DataTable` die geen naam zijn, het veld (`pitch-player.css` en `pitch-sketch.css`) en de open lijst van `Select` houden hun eigen regels, zoals hun beslissingen zeggen.
   - Een adres in lopende tekst dat geen link is, heeft geen eigen element en volgt de basis.
     Chromium breekt zo'n adres op een telefoon met grote tekst met een koppelteken af, zoals "omrop-fryslan".
