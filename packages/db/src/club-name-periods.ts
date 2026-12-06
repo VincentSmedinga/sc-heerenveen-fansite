@@ -1,6 +1,7 @@
 // The own list of names of a club, which the editors keep in the admin (`club_name_periods`).
 // It is for display: the page of a club says "Eerder" from it, and the lists of matches show
-// the name of the season (`withSeasonNames`). The importer still decides the name in the
+// the name of the season (`withSeasonNames`), and so do the tables of a season, which the site
+// names from `listClubsWithNames`. The importer still decides the name in the
 // heading and the slug, and finds a renamed club through `club_names`, which gets every name
 // of a list when it is saved. Saving a list or taking it away is one transaction with its row
 // in the log.
@@ -10,7 +11,20 @@ import type { Database } from './client.ts'
 
 import { recordAction } from './audit-log.ts'
 import { normaliseClubName } from './clubs.ts'
-import { clubNamePeriods, clubNames, clubs } from './schema.ts'
+import { clubNamePeriods, clubNames, clubs, matches } from './schema.ts'
+
+/**
+ * A club that has an own list, with the names the site needs to tell which table rows are its
+ * rows: the name in its heading, its other spellings (`club_names`), the spelling of Wikipedia
+ * in every match against it (`opponents`, each once), and its list in order.
+ */
+export type ClubWithNames = {
+  id: number
+  lines: NamePeriodLine[]
+  name: string
+  opponents: string[]
+  otherNames: string[]
+}
 
 /**
  * A name of a list that another club has: the line (counting from 0), the name and the club it
@@ -54,6 +68,52 @@ export async function listClubsWithNamePeriods(db: Pick<Database, 'selectDistinc
   const rows = await db.selectDistinct({ clubId: clubNamePeriods.clubId }).from(clubNamePeriods)
 
   return new Set(rows.map((row) => row.clubId))
+}
+
+/**
+ * Every club that has an own list with its names (see `ClubWithNames`), in the order of the
+ * clubs. The tables of a season write a club as Wikipedia did that season, and these names tell
+ * which club a row is of. It takes one query for all the lists, and two more for the other
+ * names and the opponents of those clubs; without a list it takes the one.
+ */
+export async function listClubsWithNames(db: Pick<Database, 'select' | 'selectDistinct'>): Promise<ClubWithNames[]> {
+  const found = await db
+    .select({
+      clubId: clubNamePeriods.clubId,
+      clubName: clubs.name,
+      name: clubNamePeriods.name,
+      note: clubNamePeriods.note,
+      startDay: clubNamePeriods.startDay,
+      startSeason: clubNamePeriods.startSeason,
+    })
+    .from(clubNamePeriods)
+    .innerJoin(clubs, eq(clubNamePeriods.clubId, clubs.id))
+    .orderBy(asc(clubNamePeriods.clubId), asc(clubNamePeriods.position))
+
+  if (found.length === 0) {
+    return []
+  }
+
+  const ids = [...new Set(found.map((line) => line.clubId))]
+  const [others, opponents] = await Promise.all([
+    db.select({ clubId: clubNames.clubId, name: clubNames.name }).from(clubNames).where(inArray(clubNames.clubId, ids)),
+    db
+      .selectDistinct({ clubId: matches.clubId, opponent: matches.opponent })
+      .from(matches)
+      .where(inArray(matches.clubId, ids)),
+  ])
+
+  return ids.map((id) => {
+    const own = found.filter((line) => line.clubId === id)
+
+    return {
+      id,
+      lines: own.map(({ name, note, startDay, startSeason }) => ({ name, note, startDay, startSeason })),
+      name: own[0]!.clubName,
+      opponents: opponents.filter((row) => row.clubId === id).map((row) => row.opponent),
+      otherNames: others.filter((row) => row.clubId === id).map((row) => row.name),
+    }
+  })
 }
 
 /**

@@ -30,6 +30,13 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   getClubLastWins: vi.fn(() => Promise.resolve([])),
 }))
 
+// The names of the clubs come from the database; the tests have no club with a list of names.
+vi.mock('#src/season-names', async (importOriginal) => {
+  const original = await importOriginal<{ emptyNameBook: unknown }>()
+
+  return { ...original, getNameBook: vi.fn(() => Promise.resolve(original.emptyNameBook)) }
+})
+
 // Which games are open is tested on its own (open-games.test.ts); here the page shows them.
 vi.mock('#src/fans/open-games', () => ({ loadOpenGames: vi.fn() }))
 vi.mock('next/headers', () => ({

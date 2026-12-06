@@ -20,6 +20,13 @@ vi.mock('#src/opponents', async (importOriginal) => ({
   getClubLastWins: vi.fn(() => Promise.resolve([])),
 }))
 
+// The names of the clubs come from the database; the tests have no club with a list of names.
+vi.mock('#src/season-names', async (importOriginal) => {
+  const original = await importOriginal<{ emptyNameBook: unknown }>()
+
+  return { ...original, getNameBook: vi.fn(() => Promise.resolve(original.emptyNameBook)) }
+})
+
 beforeEach(() => {
   vi.mocked(getAllMatches).mockReset()
   vi.mocked(getAllMatches).mockResolvedValue([])

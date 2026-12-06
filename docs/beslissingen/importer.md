@@ -5219,3 +5219,4 @@
   Een regel in `normaliseClubName` die een afkorting herkent (raden, wat het besluit van 31 oktober 2026 afwees).
   De namen in de stand vervangen bij het lezen (de stand schrijft dan niet meer wat de pagina zegt waar de bronvermelding naar wijst).
   Een migratie die de namen in `club_names` zet (geen regel in het logboek van de run).
+- **Later:** zie _De tabellen van een seizoen noemen een club met de naam uit zijn lijst_ in `site.md` (6 december 2026): dat besluit verving niets in de stand zelf en gaat over wat de site toont, niet over het vinden van een club.

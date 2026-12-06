@@ -1,7 +1,16 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { leagueResults, matches, persons, players, standings, wikipediaPages } from '@fansite/db/schema'
+import {
+  clubNamePeriods,
+  clubs,
+  leagueResults,
+  matches,
+  persons,
+  players,
+  standings,
+  wikipediaPages,
+} from '@fansite/db/schema'
 import { madeUpLeagueResults, madeUpMatches, madeUpTable } from '@fansite/db/seed'
 import { seedStaff } from '@fansite/db/staff-seed'
 import { createTestDatabase } from '@fansite/db/test-database'
@@ -32,6 +41,7 @@ beforeEach(async () => {
   vi.resetModules()
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
+  await database.pool.query('DELETE FROM club_name_periods')
   await database.pool.query('DELETE FROM matches')
   await database.pool.query('DELETE FROM standings')
   await database.pool.query('DELETE FROM league_results')
@@ -111,6 +121,67 @@ describe('getLeagueResults', () => {
 
     vi.setSystemTime(new Date(now.getTime() + 61 * 60 * 1000))
     expect(await getLeagueResults('2025/26')).not.toBe(firstEarlier)
+  })
+})
+
+describe('the tables of a season with the name of the season of a club', () => {
+  // Demo Boys has a list: FC Demo until 5 October 2026, a day in the middle of the current
+  // season, and Demo Boys after it. The table of the earlier season is all FC Demo.
+  async function nameDemoBoys() {
+    const club = (await database.db.select({ id: clubs.id, name: clubs.name }).from(clubs)).find(
+      (candidate) => candidate.name === 'Demo Boys',
+    )
+
+    await database.db.insert(clubNamePeriods).values([
+      { clubId: club!.id, name: 'FC Demo', position: 0 },
+      { clubId: club!.id, name: 'Demo Boys', position: 1, startDay: '2026-10-05' },
+    ])
+  }
+
+  it('names the clubs of the table on the day the table holds for, and keeps the other clubs as written', async () => {
+    await nameDemoBoys()
+
+    const { getMatchData } = await import('./matches')
+    const current = (await getMatchData('2026/27')).standings.map((row) => row.club)
+    const earlierTable = (await getMatchData('2025/26')).standings.map((row) => row.club)
+
+    expect(current).toContain('Demo Boys')
+    expect(earlierTable).toContain('FC Demo')
+    expect(earlierTable).not.toContain('Demo Boys')
+    expect(earlierTable).toContain('Proefstad SV')
+    expect(earlierTable).toContain('sc Heerenveen')
+  })
+
+  it('names the clubs of a result on the day it was played, also in the middle of a season', async () => {
+    await nameDemoBoys()
+
+    const { getLeagueResults } = await import('./matches')
+    const results = await getLeagueResults('2026/27')
+    const demo = results.filter((result) => [result.homeClub, result.awayClub].some((club) => /Demo/.test(club)))
+
+    expect(demo.map((result) => [result.playedOn, result.homeClub])).toEqual([
+      ['2026-10-02', 'FC Demo'],
+      ['2026-10-09', 'Demo Boys'],
+    ])
+  })
+
+  it('leaves the stored table and results as Wikipedia wrote them', async () => {
+    await nameDemoBoys()
+
+    const { getMatchData } = await import('./matches')
+
+    await getMatchData('2025/26')
+
+    const stored = await database.db.select({ club: standings.club }).from(standings)
+
+    expect(stored.map((row) => row.club)).toContain('Demo Boys')
+    expect(stored.map((row) => row.club)).not.toContain('FC Demo')
+  })
+
+  it('keeps the spelling of Wikipedia for every club when no club has a list', async () => {
+    const { getMatchData } = await import('./matches')
+
+    expect((await getMatchData('2025/26')).standings.map((row) => row.club)).toContain('Demo Boys')
   })
 })
 

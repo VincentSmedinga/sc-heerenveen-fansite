@@ -3,10 +3,12 @@ import type { StandoutResultsCell, StandoutResultsTableRow } from '@fansite/desi
 
 import { normaliseClubName } from '@fansite/db/clubs'
 
+import { clubKeysOf } from './club-keys'
 import { reasonOf } from './errors'
 import { type MatchResult, resultOf } from './match-result'
 import { getAllMatches, type MatchData } from './matches'
-import { clubKeysOf, getClubLastWins } from './opponents'
+import { getClubLastWins } from './opponents'
+import { getNameBook } from './season-names'
 
 const oursKey = normaliseClubName('sc Heerenveen')
 
@@ -34,9 +36,12 @@ export async function getStandoutRows(data: MatchData): Promise<StandoutResultsT
   }
 
   try {
-    const [all, clubs] = await Promise.all([getAllMatches(), getClubLastWins()])
+    const [all, clubs, book] = await Promise.all([getAllMatches(), getClubLastWins(), getNameBook()])
+    // The standings show the name of the list, so the names of a list are names of the club
+    // here, whether or not saving the list put them in `club_names`.
+    const named = clubs.map((club) => ({ ...club, otherNames: [...club.otherNames, ...book.listNamesOf(club.id)] }))
 
-    return standoutRowsOf(data.standings, standoutMatchesOf(data.season, competition, all, clubs))
+    return standoutRowsOf(data.standings, standoutMatchesOf(data.season, competition, all, named))
   } catch (error) {
     console.error(`Could not read the matches for the card Opvallende uitslagen: ${reasonOf(error)}`)
 
@@ -60,7 +65,9 @@ export function isStandout(result: MatchResult, theirs: number, ours: number): b
  * The league matches of the season of `data` with the names of their clubs: each club has the
  * names of `clubKeysOf`, from its name, its other spellings and the opponent of every match
  * against it. The names of its own list are among its other spellings: saving the list puts
- * them there. A match without a club has only its own opponent.
+ * them there, and `getStandoutRows` adds them too. The standings show the name that the club
+ * had that season (see `nameBookOf`), which is one of these names. A match without a club has
+ * only its own opponent.
  */
 export function standoutMatchesOf(
   season: string,

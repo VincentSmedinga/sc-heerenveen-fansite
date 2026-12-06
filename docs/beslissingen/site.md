@@ -2475,6 +2475,7 @@
   De regel "Eerder" legt het uit.
 - **Nadeel:** dezelfde club heeft op één pagina twee namen: de kop en de rijen eronder.
 - **Alternatieven:** overal de naam van nu (de uitslag van 2011/12 noemt dan een club die nog niet zo heette); de naam bepalen in elke pagina (een regel code per pagina die er een vergeet).
+- **Later:** zie _De tabellen van een seizoen noemen een club met de naam uit zijn lijst_ (6 december 2026): ook de Stand, de Eindstand, Speelronde en Opvallende uitslagen tonen de naam van het seizoen, dus op die pagina's heeft een club niet meer twee namen.
 - **Later:** de zoekresultaten van Wedstrijden zoeken tonen sinds 6 december 2026 ook de naam van de dag (`listSearchableMatches` gebruikt `withSeasonNames`, #1968), en de lijsten van 14 clubs komen uit een vaste tabel (zie _De namen per periode komen één keer uit een vaste tabel, en daarna van de redactie_ in `hosting-en-data.md`).
   Het filter op club houdt de naam van nu, want het kiest een club over alle seizoenen.
 
@@ -10512,3 +10513,32 @@
   Op de kopie van 25 november 2026 hebben het lopende seizoen en elk seizoen van 2003/04 tot en met 2025/26 behalve 2007/08 de kaart.
   De namen komen uit gegevens die de site al bewaart (alle wedstrijden en alle clubs, elk vijf minuten), dus de kaart vraagt niets per club aan de database.
 - **Alternatieven:** ook de seizoenen 1990/91 tot 2002/03 tonen, met een streepje voor een club die niet aansluit; per club de eigen lijst met namen lezen, zoals de pagina van een club (een vraag aan de database per club per seizoen).
+- **Later:** zie _De tabellen van een seizoen noemen een club met de naam uit zijn lijst_ (6 december 2026): de stand toont voor een club met een lijst de naam van het seizoen, en niet meer de schrijfwijze van de pagina van Wikipedia.
+  De kaart vindt zijn wedstrijden nog steeds, want de namen van de lijst horen bij de namen van de club (`getStandoutRows` voegt ze toe).
+
+## De tabellen van een seizoen noemen een club met de naam uit zijn lijst
+
+- **Datum:** 6 december 2026
+- **Besluit:** de Stand, de Eindstand, Speelronde en Opvallende uitslagen tonen voor een club met een lijst de naam van de dag van de rij (#1969).
+  De dag van een rij in de stand is `valid_on`, en die van een uitslag in Speelronde is `played_on`.
+  Zonder lijst, zonder club of voor een dag vóór de eerste start blijft het de tekst van Wikipedia, en sc Heerenveen houdt altijd zijn eigen schrijfwijze.
+  Pagina's over meer seizoenen en de kop van een club houden de naam van nu, en een bezoeker herkent een oude naam via de regel "Eerder" op de pagina van de club.
+  Er komt geen tweede naam in een cel.
+  - **Welke rij bij welke club hoort:** de naam van de rij is een van de namen van de club (`clubKeysOf`: de naam in de kop, de schrijfwijzen in `club_names`, de namen uit de lijst en de tegenstander van elke wedstrijd tegen de club), vergeleken met `normaliseClubName`.
+  - **Waar de naam wordt bepaald:** één keer per seizoen dat de site laadt, in `loadSeason` en `loadLeagueResults` van `src/matches.ts`, met `withTableNames` en `nameBookOf` uit `src/season-names.ts`.
+    De lijsten komen uit één query (`listClubsWithNames` in `@fansite/db`), met twee kleine voor de andere namen en de tegenstanders van de clubs die een lijst hebben.
+  - **Wat blijft:** `standings` en `league_results` houden de tekst van Wikipedia, want de import vergelijkt daarmee, en `listGroupStandings` blijft de naam van nu tonen.
+    De bronvermelding blijft zoals ze is: de cijfers komen van Wikipedia, en de naam is onze weergave, zoals in de wedstrijdlijsten sinds 4 november 2026.
+- **Waarom:** een club heeft dan in één seizoen op elke pagina dezelfde naam.
+  De lijst van de redactie is gecontroleerd, en Wikipedia schrijft een club op de pagina van een seizoen soms anders dan bij de wedstrijden.
+- **Nadeel:** een tabel schrijft een club soms anders dan de pagina van Wikipedia waar de bronvermelding naar wijst.
+- **Alternatieven:** de tabellen houden de tekst van Wikipedia (twee namen voor één club in één seizoen); de naam van nu naast de oude naam in elke rij (een nieuwe vorm in smalle cellen op een telefoon).
+
+## Een club met twee namen in één seizoen telt als één club in Laatste 5 en Verloop op de ranglijst
+
+- **Datum:** 6 december 2026
+- **Besluit:** `lastFiveOf` en `placePerRoundOf` vergelijken clubs niet op hun tekst maar op de club (`identityOf` van het boek met namen), zodat een club die midden in een seizoen van naam verandert één club blijft (#1969).
+  Zonder die functie is een naam zijn eigen club, zoals voorheen.
+- **Waarom:** de stand toont de naam van zijn dag en de uitslagen die van hun eigen dag.
+  Bij een lijst met een start op een dag midden in een seizoen hebben die twee dan twee namen voor één club, en het tellen per naam zou er twee clubs van maken: Laatste 5 zou niet verschijnen en Verloop op de ranglijst zou de punten splitsen.
+- **Alternatieven:** de tabellen één naam voor het hele seizoen geven (dat wijkt af van de regel van de dag); de berekeningen op de tekst van Wikipedia laten lopen en pas bij het tonen een naam kiezen (elke pagina die een naam toont moet het dan zelf doen, en een pagina die het vergeet toont twee namen).

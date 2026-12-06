@@ -44,6 +44,7 @@ import { type MatchSource, sourceOf } from './match-sources'
 import { leagueTotalsOf } from './milestones'
 import { playerHref } from './player-address'
 import { type NameParts, personNameParts, personSortName, splitPersonName, textSortName } from './player-name'
+import { getNameBook, readNameBook, withTableNames } from './season-names'
 
 /** The name of our own club in the table. */
 const ourClub = 'sc Heerenveen'
@@ -203,16 +204,25 @@ export function describeShowDelay(season: string, now = new Date()): string {
 
 async function loadSeason(season: string): Promise<MatchData> {
   const { db } = getDatabase()
-  const [matches, standings, groupStandings, pages, coaches, edited] = await Promise.all([
+  const [matches, standings, groupStandings, pages, coaches, edited, book] = await Promise.all([
     listSeasonMatches(db, season),
     listSeasonStandings(db, season),
     listGroupStandings(db, season),
     listWikipediaPages(db, season),
     listStaffInSeason(db, 'coach', season),
     hasEditedMatches(db),
+    readNameBook(db),
   ])
 
-  return { coaches, edited, groupStandings, matches, pages, season, standings }
+  return {
+    coaches,
+    edited,
+    groupStandings,
+    matches,
+    pages,
+    season,
+    standings: withTableNames(book, standings, { clubs: ['club'], dayOf: (row) => row.validOn }),
+  }
 }
 
 const currentSeasonData = cacheForKey(currentSeasonPeriod, loadSeason)
@@ -241,8 +251,19 @@ export function getEditorSources(season = seasonOf(new Date())) {
   return season === seasonOf(new Date()) ? currentEditorSources(season) : pastEditorSources(season)
 }
 
-const currentLeagueResults = cacheForKey(currentSeasonPeriod, (season) => listLeagueResults(getDatabase().db, season))
-const pastLeagueResults = cacheForKey(pastSeasonPeriod, (season) => listLeagueResults(getDatabase().db, season))
+/**
+ * The results of the league of a season with the clubs under the name they had on the day of
+ * the match (see `withTableNames`). The stored results keep the spelling of Wikipedia.
+ */
+async function loadLeagueResults(season: string) {
+  const { db } = getDatabase()
+  const [results, book] = await Promise.all([listLeagueResults(db, season), readNameBook(db)])
+
+  return withTableNames(book, results, { clubs: ['homeClub', 'awayClub'], dayOf: (row) => row.playedOn })
+}
+
+const currentLeagueResults = cacheForKey(currentSeasonPeriod, loadLeagueResults)
+const pastLeagueResults = cacheForKey(pastSeasonPeriod, loadLeagueResults)
 
 const currentFormations = cacheForKey(currentSeasonPeriod, (season) => listSeasonFormations(getDatabase().db, season))
 const pastFormations = cacheForKey(pastSeasonPeriod, (season) => listSeasonFormations(getDatabase().db, season))
@@ -333,7 +354,7 @@ const eredivisieClubs = 18
 const matchesPerRound = eredivisieClubs / 2
 const roundsPerSeason = (eredivisieClubs - 1) * 2
 
-type RoundTally = { club: string; goalsAgainst: number; goalsFor: number; points: number }
+type RoundTally = { club: string; goalsAgainst: number; goalsFor: number; name: string; points: number }
 
 /**
  * Our place after each round of a season, for the card "Verloop op de ranglijst" of the theme
@@ -341,9 +362,9 @@ type RoundTally = { club: string; goalsAgainst: number; goalsFor: number; points
  * queries are kept like the data of the season.
  */
 export async function getPlacePerRound(season: string) {
-  const [data, results] = await Promise.all([getMatchData(season), getLeagueResults(season)])
+  const [data, results, book] = await Promise.all([getMatchData(season), getLeagueResults(season), getNameBook()])
 
-  return placePerRoundOf(results, data.standings)
+  return placePerRoundOf(results, data.standings, book.identityOf)
 }
 
 /**
@@ -358,11 +379,14 @@ export async function getPlacePerRound(season: string) {
  * `undefined` means the season has no such line: it has no results, no table, a club lost
  * points (the results do not show it), or not one round has the results of all 18 clubs, as in
  * a season whose page lists only our matches. The card is then left out. `standings` is the
- * table of the season, which says whether points were taken off.
+ * table of the season, which says whether points were taken off. `identityOf` says which club a
+ * name is of (see `NameBook`), because a club that changed its name in the season has two
+ * names in the results; without it a name is its own club.
  */
 export function placePerRoundOf(
   results: readonly PublicLeagueResult[],
   standings: readonly Pick<PublicStandingsRow, 'pointsDeducted'>[],
+  identityOf: (name: string) => string = (name) => name,
 ): (null | PlaceInRound)[] | undefined {
   if (results.length === 0 || standings.length === 0 || standings.some((row) => row.pointsDeducted > 0)) {
     return undefined
@@ -372,8 +396,9 @@ export function placePerRoundOf(
   const places: (null | PlaceInRound)[] = []
   let complete = true
 
-  const add = (club: string, goalsFor: number, goalsAgainst: number) => {
-    const tally = tallies.get(club) ?? { club, goalsAgainst: 0, goalsFor: 0, points: 0 }
+  const add = (name: string, goalsFor: number, goalsAgainst: number) => {
+    const club = identityOf(name)
+    const tally = tallies.get(club) ?? { club, goalsAgainst: 0, goalsFor: 0, name, points: 0 }
 
     tally.goalsAgainst += goalsAgainst
     tally.goalsFor += goalsFor
@@ -383,7 +408,7 @@ export function placePerRoundOf(
 
   for (let round = 1; round <= roundsPerSeason; round++) {
     const ofRound = results.filter((result) => result.round === round)
-    const clubs = new Set(ofRound.flatMap((result) => [result.homeClub, result.awayClub]))
+    const clubs = new Set(ofRound.flatMap((result) => [result.homeClub, result.awayClub].map(identityOf)))
 
     complete = complete && ofRound.length === matchesPerRound && clubs.size === eredivisieClubs
 
@@ -402,7 +427,7 @@ export function placePerRoundOf(
         b.points - a.points ||
         b.goalsFor - b.goalsAgainst - (a.goalsFor - a.goalsAgainst) ||
         b.goalsFor - a.goalsFor ||
-        a.club.localeCompare(b.club, 'nl'),
+        a.name.localeCompare(b.name, 'nl'),
     )
     const index = table.findIndex((tally) => tally.club === ourClub)
 
