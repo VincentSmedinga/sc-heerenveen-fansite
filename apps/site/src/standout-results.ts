@@ -59,8 +59,8 @@ export function isStandout(result: MatchResult, theirs: number, ours: number): b
 /**
  * The league matches of the season of `data` with the names of their clubs: each club has the
  * names of `clubKeysOf`, from its name, its other spellings and the opponent of every match
- * against it. The names of its own list are the opponents of its matches of those years. A
- * match without a club has only its own opponent.
+ * against it. The names of its own list are among its other spellings: saving the list puts
+ * them there. A match without a club has only its own opponent.
  */
 export function standoutMatchesOf(
   season: string,
