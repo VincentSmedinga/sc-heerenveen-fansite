@@ -19,7 +19,8 @@
   }
 
   /*
-   * A club name breaks between its words, and inside a word only as the last way out. The
+   * A club name breaks between its words, and inside a word only as the last way out, as a row
+   * header with only text does in other tables: on a narrow card the results stay in view. The
    * table sets no hyphens of its own.
    */
   .hf-standout-results-table th.hf-standout-results-club {
@@ -173,6 +174,15 @@
     .hf-standout-results-table,
     .hf-standout-results-table :is(thead, tbody) {
       display: block;
+    }
+
+    /*
+     * The table is as wide as its widest row, and at least as wide as its block, so every row
+     * has the same width and the blocks stand under each other, also when the table scrolls.
+     */
+    .hf-standout-results-table {
+      inline-size: fit-content;
+      min-inline-size: 100%;
     }
 
     .hf-standout-results-table tr {
