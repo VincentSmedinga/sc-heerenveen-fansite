@@ -218,6 +218,28 @@ describe('hasEnoughLeagueResults', () => {
   })
 })
 
+describe('a club that changed its name in the season', () => {
+  // The table (the day of its last match) writes the new name; the first result the old one.
+  const table = [row('Nieuwe Naam', 2), row('PSV', 2)]
+  const results = [
+    result('Oude Naam', 2, 0, 'PSV', '2026-09-01', 1),
+    result('PSV', 1, 1, 'Nieuwe Naam', '2026-09-08', 2),
+  ]
+  const identityOf = (name: string) => (name.endsWith('Naam') ? 'club-1' : name)
+
+  it('counts the results under both names for the club when the identity says they are one club', () => {
+    expect(hasEnoughLeagueResults(table, results)).toBe(false)
+    expect(hasEnoughLeagueResults(table, results, identityOf)).toBe(true)
+  })
+
+  it('has the table over the latest five with the results of both names, under the name of the table', () => {
+    expect(lastFiveOf([], results, table, identityOf)?.rows.map((r) => [r.club, r.played, r.points])).toEqual([
+      ['Nieuwe Naam', 2, 4],
+      ['PSV', 2, 1],
+    ])
+  })
+})
+
 describe('lastFiveOf', () => {
   it('is undefined when the results are incomplete, and the table otherwise', () => {
     const table = [row('Ajax', 1), row('sc Heerenveen', 1)]

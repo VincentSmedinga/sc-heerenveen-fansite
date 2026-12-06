@@ -1128,6 +1128,24 @@ describe('clubPlacesOf', () => {
     ])
   })
 
+  it('finds the places of a club when the table shows a name of its list and no other spelling has it', () => {
+    // The stand shows the name the club had that season, as its list says, whatever Wikipedia
+    // wrote there.
+    const rows = [table('2022/23', 'PEC Zwolle', 11), table('2025/26', 'FC Zwolle', 16)]
+    const keys = clubKeysOf(
+      club(
+        [
+          { name: 'FC Zwolle', note: null, startDay: null, startSeason: null },
+          { name: 'PEC Zwolle', note: null, startDay: null, startSeason: '2012/13' },
+        ],
+        [],
+        [],
+      ),
+    )
+
+    expect(clubPlacesOf(places, rows, keys).map((place) => place.theirs)).toEqual([16, 11])
+  })
+
   it('also knows a club by its other names and by the name of its matches', () => {
     const rows = [table('2022/23', 'Zwolle', 11), table('2025/26', 'Zwolse Boys', 16)]
     const keys = clubKeysOf(club([], ['Zwolle'], ['Zwolse Boys']))

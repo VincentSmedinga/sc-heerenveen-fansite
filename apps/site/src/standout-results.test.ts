@@ -167,6 +167,66 @@ describe('standoutRowsOf', () => {
   })
 })
 
+describe('the standings with the name of a list', () => {
+  // Heracles '74 in the stand of 1991/92 and SC Heracles '74 in the matches: the list of the
+  // club says Heracles Almelo for both seasons, and the standings show it.
+  const clubs = [
+    { name: "SC Heracles '74", otherNames: ['Heracles Almelo', "Heracles '74"], slug: 'heracles-74' },
+    { name: 'Oefenstad', otherNames: [], slug: 'oefenstad' },
+  ]
+  const base = { goalsAgainst: 0, goalsFor: 1, home: true, status: 'played' as const }
+  const all = [
+    {
+      ...base,
+      clubName: "SC Heracles '74",
+      clubSlug: 'heracles-74',
+      competition: 'Eredivisie',
+      opponent: "Heracles '74",
+      season: '1991/92',
+    },
+    {
+      ...base,
+      clubName: "SC Heracles '74",
+      clubSlug: 'heracles-74',
+      competition: 'Eredivisie',
+      home: false,
+      opponent: "SC Heracles '74",
+      season: '1991/92',
+    },
+    {
+      ...base,
+      clubName: 'Oefenstad',
+      clubSlug: 'oefenstad',
+      competition: 'Eredivisie',
+      opponent: 'Oefenstad',
+      season: '1991/92',
+    },
+    {
+      ...base,
+      clubName: 'Oefenstad',
+      clubSlug: 'oefenstad',
+      competition: 'Eredivisie',
+      home: false,
+      opponent: 'Oefenstad',
+      season: '1991/92',
+    },
+  ]
+
+  it('finds the matches of a club whose row has the name of its list', () => {
+    const rows = standoutRowsOf(
+      [
+        { club: 'sc Heerenveen', position: 1 },
+        { club: 'Heracles Almelo', position: 2 },
+        { club: 'Oefenstad', position: 3 },
+      ],
+      standoutMatchesOf('1991/92', 'Eredivisie', all, clubs),
+    )
+
+    expect(rows?.map((row) => row.club)).toEqual(['sc Heerenveen', 'Heracles Almelo', 'Oefenstad'])
+    expect(rows?.[1]).toMatchObject({ home: { awayGoals: 0, homeGoals: 1 } })
+  })
+})
+
 describe('standoutMatchesOf', () => {
   const base = { clubName: null, clubSlug: null, goalsAgainst: 0, goalsFor: 1, home: true, status: 'played' as const }
   const all = [

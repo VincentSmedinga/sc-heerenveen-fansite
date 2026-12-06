@@ -34,7 +34,11 @@ type Tally = { goalsAgainst: number; goalsFor: number; points: number }
  * table; more than one behind, a result more than the table has and a season that was not
  * imported again all fail this.
  */
-export function hasEnoughLeagueResults(standings: PublicStandingsRow[], results: PublicLeagueResult[]) {
+export function hasEnoughLeagueResults(
+  standings: PublicStandingsRow[],
+  results: PublicLeagueResult[],
+  identityOf: (name: string) => string = (name) => name,
+) {
   if (results.length === 0 || !standings.some((row) => row.played > 0)) {
     return false
   }
@@ -42,16 +46,16 @@ export function hasEnoughLeagueResults(standings: PublicStandingsRow[], results:
   const counts = new Map<string, number>()
 
   for (const { awayClub, homeClub } of results) {
-    counts.set(homeClub, (counts.get(homeClub) ?? 0) + 1)
-    counts.set(awayClub, (counts.get(awayClub) ?? 0) + 1)
+    counts.set(identityOf(homeClub), (counts.get(identityOf(homeClub)) ?? 0) + 1)
+    counts.set(identityOf(awayClub), (counts.get(identityOf(awayClub)) ?? 0) + 1)
   }
 
-  const clubs = new Set(standings.map((row) => row.club))
+  const clubs = new Set(standings.map((row) => identityOf(row.club)))
 
   return (
     [...counts.keys()].every((club) => clubs.has(club)) &&
     standings.every((row) => {
-      const behind = row.played - (counts.get(row.club) ?? 0)
+      const behind = row.played - (counts.get(identityOf(row.club)) ?? 0)
 
       return behind === 0 || behind === 1
     })
@@ -62,14 +66,17 @@ export function hasEnoughLeagueResults(standings: PublicStandingsRow[], results:
  * The table over the latest five matches of the season with the day of the last result, or
  * undefined when the results of the clubs are not complete enough (see
  * `hasEnoughLeagueResults`). The clubs are those of the table of the season, and the matches of
- * sc Heerenveen are the ones the editors may have entered.
+ * sc Heerenveen are the ones the editors may have entered. `identityOf` says which club a name
+ * is of (see `NameBook`): a club that changed its name in the season is one club in the table
+ * and the results although they spell it two ways.
  */
 export function lastFiveOf(
   matches: PublicMatch[],
   results: PublicLeagueResult[],
   standings: PublicStandingsRow[],
+  identityOf: (name: string) => string = (name) => name,
 ): LastFive | undefined {
-  if (!hasEnoughLeagueResults(standings, results)) {
+  if (!hasEnoughLeagueResults(standings, results, identityOf)) {
     return undefined
   }
 
@@ -86,6 +93,7 @@ export function lastFiveOf(
     rows: lastFiveStandings(
       standings.map((row) => row.club),
       all,
+      identityOf,
     ),
   }
 }
@@ -95,17 +103,25 @@ export function lastFiveOf(
  * were played last, by day and for the same day by round. A club that played fewer counts what
  * it has, and a club with no match has no points and no goals. Three points for a win, one for
  * a draw. The order is points, goal difference, goals for, then the name from A to Z, and the
- * places run from 1 with none shared.
+ * places run from 1 with none shared. A result belongs to a club when `identityOf` gives the
+ * same club for the name in the result and the name in `clubs`.
  */
-export function lastFiveStandings(clubs: string[], results: PublicLeagueResult[]): LastFiveRow[] {
+export function lastFiveStandings(
+  clubs: string[],
+  results: PublicLeagueResult[],
+  identityOf: (name: string) => string = (name) => name,
+): LastFiveRow[] {
   const ordered = [...results].sort((a, b) => a.playedOn.localeCompare(b.playedOn) || a.round - b.round)
   const rows = clubs.map((club) => {
     const latest = ordered
-      .filter((result) => result.homeClub === club || result.awayClub === club)
+      .filter(
+        (result) =>
+          identityOf(result.homeClub) === identityOf(club) || identityOf(result.awayClub) === identityOf(club),
+      )
       .slice(-matchesCounted)
     const tally = latest.reduce<Tally>(
       (sum, result) => {
-        const home = result.homeClub === club
+        const home = identityOf(result.homeClub) === identityOf(club)
         const goalsFor = home ? result.homeGoals : result.awayGoals
         const goalsAgainst = home ? result.awayGoals : result.homeGoals
 

@@ -8,6 +8,7 @@ import type { TestDatabase } from './test-database.ts'
 import {
   listClubNamePeriods,
   listClubsWithNamePeriods,
+  listClubsWithNames,
   nameOnDay,
   removeClubNamePeriods,
   replaceClubNamePeriods,
@@ -257,6 +258,48 @@ describe('listClubsWithNamePeriods', () => {
     await replaceClubNamePeriods(database.db, adminId, zwolleId, list)
 
     expect(await listClubsWithNamePeriods(database.db)).toEqual(new Set([zwolleId]))
+  })
+})
+
+describe('listClubsWithNames', () => {
+  const played = (opponent: string, matchDate: string, round: string): NewMatchWithoutClub => ({
+    competition: 'Eredivisie',
+    goalsAgainst: 0,
+    goalsFor: 1,
+    home: true,
+    kickoffAt: new Date(`${matchDate}T18:45:00Z`),
+    matchDate,
+    opponent,
+    round,
+    season: '2011/12',
+    status: 'played',
+  })
+
+  it('has no club when no club has a list', async () => {
+    expect(await listClubsWithNames(database.db)).toEqual([])
+  })
+
+  it('has the clubs with a list with their names, each name once, and not a club without one', async () => {
+    await database.db
+      .insert(matches)
+      .values(
+        await withClubs(database.db, [
+          played('PEC Oefenstad', '2011-10-01', 'Ronde 1'),
+          played('PEC Oefenstad', '2011-11-01', 'Ronde 2'),
+          played('Oefenstad AZ', '2011-12-01', 'Ronde 3'),
+        ]),
+      )
+    await replaceClubNamePeriods(database.db, adminId, zwolleId, list)
+
+    expect(await listClubsWithNames(database.db)).toEqual([
+      {
+        id: zwolleId,
+        lines: list,
+        name: 'PEC Oefenstad',
+        opponents: ['PEC Oefenstad'],
+        otherNames: ['FC Oefenstad', 'Oefenstad Boys'],
+      },
+    ])
   })
 })
 

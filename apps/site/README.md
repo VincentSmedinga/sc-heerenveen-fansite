@@ -388,6 +388,11 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
 - **Stand:** de volledige tabel met een balk naast de punten, en een bijschrift met de dag waarvoor de stand geldt; alleen een schermlezer krijgt dat bijschrift.
   Heeft een club een puntenaftrek, dan staat onder de tabel een regel als "FC Twente: 6 punten aftrek."; de punten in de tabel zijn die na de aftrek, en "Laatste 5" heeft de regel niet.
   Een eerder seizoen noemt de kaart en het bijschrift "Eindstand", met het anker `eindstand`.
+  Een club met een lijst van namen staat er met de naam die hij had op de dag waarvoor de stand geldt (`valid_on`), en in de uitslagen van Speelronde en "Laatste 5" met de naam van de dag van de uitslag (`played_on`).
+  Opvallende uitslagen heeft dezelfde namen als de stand van dat seizoen.
+  Een club zonder lijst, een naam die bij geen club hoort en een dag vóór de eerste start van een lijst houden de tekst van Wikipedia, en sc Heerenveen houdt altijd zijn eigen schrijfwijze.
+  De naam komt uit `withTableNames` en `nameBookOf` in `src/season-names.ts`, bij het laden van het seizoen in `src/matches.ts`; de tabellen `standings` en `league_results` en de tabellen van de groepen in Europa blijven zoals ze waren.
+  Een club die van naam verandert op een dag midden in een seizoen telt als één club in "Laatste 5" en in Verloop op de ranglijst (`identityOf`).
   De balk verdwijnt op een smalle plek.
   Is bij een wedstrijd van het lopende seizoen de uitslag er twee uur na de aanvang nog niet (`standingsLag` in `src/matches.ts`, op `lacksResult`), dan staat onder de tabel "Gegevens nog niet bijgewerkt" (`StandingsBehind` in `src/MatchViews.tsx`), in `Text appearance="meta"`, in hetzelfde rood als "Gegevens nog niet beschikbaar" (`hf-text-missing`) en boven de link.
   Een Eindstand krijgt de regel niet, een kaart zonder tabel ook niet, en de afbeelding van de kaart laat haar weg (`data-hf-card-share-skip`).
