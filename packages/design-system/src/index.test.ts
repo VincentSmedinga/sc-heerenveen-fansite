@@ -54,6 +54,7 @@ const components = [
   'RecordTable',
   'Root',
   'RoundButton',
+  'RoundResults',
   'ScoreGrid',
   'Select',
   'SideBySide',

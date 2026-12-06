@@ -6086,3 +6086,26 @@
   Na de wijziging maken deze onderdelen geen pagina breder, gemeten met tekst op 200 procent en met de tekstafstand van WCAG 1.4.12, van 320 tot 900 pixels, met de verzonnen gegevens.
   Bij gewone tekst ziet alles eruit zoals eerst, op de getallen onder de balk bij een verlenging na.
 - **Alternatieven:** de hele uitslag op één regel houden en de namen eerst laten afbreken (de uitslag is breder dan de kaart); "Voorbeschouwing" afbreken met een koppelteken (niet elke browser doet dat in het Nederlands); de strafschoppenserie als rijen onder elkaar in plaats van een tabel (een tweede vorm van dezelfde tabel); de getallen onder de balk kleiner maken (onleesbaar bij weinig ruimte); de stand boven een smal stuk afkappen, zoals eerst (dan staat er een half getal); de namen in de tabel van de strafschoppenserie overal laten afbreken, zoals eerst (dan staan er een of twee letters op een regel).
+
+## In `RoundResults` staat de uitslag tussen de twee clubs, en wordt een rij een doorlopende regel op een smalle kaart
+
+- **Datum:** 6 december 2026
+- **Besluit:** een rij van `RoundResults` heeft de thuisclub rechts uitgelijnd, de vette uitslag in het midden en de uitclub links uitgelijnd (#786).
+  Is de kaart van binnen smaller dan 15em, gemeten met een container query op de lijst, dan wordt de rij één doorlopende regel en blijft alleen de uitslag bij elkaar.
+  Er zijn geen regels met de dag en geen kleuren voor de uitslag.
+  De kaart zet zelf geen `hyphens`: een naam breekt tussen woorden af, en binnen een woord alleen als laatste uitweg.
+- **Waarom:** de uitslag in het midden leest als de kop van een wedstrijd, en de projecteigenaar koos die vorm.
+  Een doorlopende regel past bij elke breedte en bij tekst op 200%.
+  De grens van 15em is de breedte waarbij de langste woorden in een clubnaam nog naast de uitslag passen: twee kolommen van 5,5em, de uitslag en twee tussenruimtes.
+  De volgorde gaat al op de dag, en de kleuren voor winst en verlies horen bij onze eigen wedstrijden.
+- **Alternatieven:** één regel met de clubs links en de uitslag rechts, zoals een rij van Op deze dag (het kleinst); twee regels per wedstrijd met de doelpunten van elke club, zoals een scorebord (twee keer zo hoog); op een smalle kaart de drie delen onder elkaar in het midden; een regel met de dag boven elke dag (drie regels meer).
+
+## Een nieuw component voor de uitslagen van een speelronde
+
+- **Datum:** 6 december 2026
+- **Besluit:** `RoundResults` toont de wedstrijden van twee andere clubs, met `Card`, `Heading`, `List` en de dichte rijen (#786).
+  Een schermlezer hoort per wedstrijd de thuisclub, de uitclub en de uitslag in woorden, zoals "Testdorp FC tegen Proef Boys, uitslag 3 tegen 1".
+  De rij die je ziet, is voor een schermlezer verborgen.
+- **Waarom:** `Match` heeft altijd sc Heerenveen aan één kant, en `OnThisDay` heeft het warme vlak, het jaar en de kleur van onze uitslag.
+  "Tegen" tussen de doelpunten volgt hoe `Match` een uitslag laat voorlezen, en het woord "uitslag" volgt _De rij van de gespeelde score zegt "uitslag" alleen voor een schermlezer_.
+- **Alternatieven:** `Match` uitbreiden met een wedstrijd zonder sc Heerenveen (een component met twee rollen); `OnThisDay` hergebruiken (verkeerd vlak en kleuren).

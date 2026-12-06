@@ -211,7 +211,7 @@ function withShootOut() {
 }
 
 describe('the order of the page of a match', () => {
-  it('has the link back, the result, the cards of the fans, the line-up, the course, the shoot-out, the previous and next match and the credit', async () => {
+  it('has the link back, the result, the cards of the fans, the line-up, the course, the shoot-out, the round, the previous and next match and the credit', async () => {
     vi.mocked(getPublicReport).mockResolvedValue(withShootOut())
 
     const html = await report()
@@ -226,6 +226,7 @@ describe('the order of the page of a match', () => {
       'id="opstelling"',
       'id="verloop"',
       'Strafschoppenserie',
+      'hf-round-results',
       'aria-label="Vorige en volgende wedstrijd"',
       'Bron: het wedstrijdformulier.',
       'hf-wikipedia-credit',
@@ -256,6 +257,24 @@ describe('the order of the page of a match', () => {
     expectInOrder(cellOf(html, 'course'), ['id="verloop"', 'Strafschoppenserie'])
     expect(cellOf(html, 'source')).toContain('Bron: het wedstrijdformulier.')
     expect(cellOf(html, 'source')).toContain('hf-wikipedia-credit')
+  })
+
+  it('has the card Speelronde under the course, in its cell, with and without the cards of the fans', async () => {
+    const withFans = await report()
+
+    vi.mocked(readNewMatchRatings).mockResolvedValue(undefined)
+    vi.mocked(readPredictionCrowd).mockResolvedValue(undefined)
+    vi.mocked(readFjouwerCard).mockResolvedValue(undefined)
+
+    const withoutFans = await report()
+
+    for (const html of [withFans, withoutFans]) {
+      expectInOrder(cellOf(html, 'course'), ['id="verloop"', 'hf-round-results'])
+      expect(rowsOf(html, 'wide')).toContain('lineup course')
+      expect(sourceAreas(html)).not.toContain('round')
+    }
+
+    expect(sectionOf(withoutFans, fansName)).toBe('')
   })
 })
 
@@ -331,6 +350,8 @@ describe('the parts of a live page of a match that a refresh replaces', () => {
   }
 
   it('are the result, the cell of the line-up and the cell of the course, also before a shoot-out', async () => {
+    vi.mocked(getLeagueResults).mockResolvedValue([])
+
     const html = await liveReport()
     const lineup = cellOf(html, 'lineup')
     const course = cellOf(html, 'course')
@@ -349,6 +370,17 @@ describe('the parts of a live page of a match that a refresh replaces', () => {
     expect(`${lineup}${course}`).not.toContain('role="status"')
     expect(`${lineup}${course}`).not.toContain('data-live-state')
     expect(sectionOf(html, fansName)).not.toContain('data-live-region')
+  })
+
+  it('are, with the card Speelronde, the course in a flow of its own and not the card under it', async () => {
+    const course = cellOf(await liveReport(), 'course')
+    const part = elementOf(course, 'div', 'data-live-region="course"')
+
+    expect(startTag(course)).not.toContain('data-live-region')
+    expect(startTag(part)).toContain('class="hf-page-cell"')
+    expect(part).toContain('id="verloop"')
+    expect(part).not.toContain('hf-round-results')
+    expect(course).toContain('hf-round-results')
   })
 
   it('are, in the head, the notice and the result in a flow of their own, between the link back and the control', async () => {
@@ -401,6 +433,8 @@ describe('the narrow column of the Voorbeschouwing', () => {
     const html = await preview()
     const section = sectionOf(html, sideName)
 
+    // The results of the round are there from the kick-off on, not in the Voorbeschouwing.
+    expect(html).not.toContain('hf-round-results')
     expect(headings(section)).toEqual([
       'Stand',
       'Vorm',

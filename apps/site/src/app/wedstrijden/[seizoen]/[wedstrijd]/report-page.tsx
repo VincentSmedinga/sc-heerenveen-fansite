@@ -12,6 +12,7 @@ import {
   type MatchHeaderFact,
   MatchNeighbours,
   Page,
+  RoundResults,
   Text,
   Time,
 } from '@fansite/design-system'
@@ -25,7 +26,7 @@ import { LiveRefresh, LiveState } from '#src/LiveRefresh'
 import { matchMoment } from '#src/match-format'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { sourceOf } from '#src/match-sources'
-import { getEditorSources, getMatchData, type MatchData } from '#src/matches'
+import { getEditorSources, getLeagueResults, getMatchData, type MatchData } from '#src/matches'
 import { MatchCourseCards, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
 import {
   NewMatchRatingsCard,
@@ -43,6 +44,7 @@ import {
 } from '#src/PredictionCrowdCard'
 import { getPublicReport, halfTimeOf, isCompleteReport, reportAddress } from '#src/report-data'
 import { matchPageDataOf, ourClub } from '#src/report-view'
+import { roundResultsOf } from '#src/round-results'
 import { matchesPath } from '#src/season-page'
 import { seasonAddress, seasonFromSlug } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
@@ -179,6 +181,8 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
   const newRatings = oldMatch ? undefined : await readNewMatchRatings(reported.match)
   const page = matchPageDataOf(reported, factsOf(reported, now, phase), isCompleteReport(reported), phase)
   const live = phase === 'live'
+  // The other results of the round, from the kick-off on: the Voorbeschouwing has none.
+  const round = live || reported.match.status === 'played' ? await readRoundResults(reported.match, data) : undefined
   const liveState = <LiveState {...liveStateOf(reported, phase)} />
   // The cards of the fans that are there, in the order of the row: Uitblinker, Prognose and
   // Fjouwer. Their number sets the columns of the row.
@@ -235,9 +239,22 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
         <Page.Cell area="lineup" data-live-region="lineup">
           <MatchLineupCard data={page} />
         </Page.Cell>
-        <Page.Cell area="course" data-live-region="course">
-          <MatchCourseCards data={page} />
-        </Page.Cell>
+        {round === undefined ? (
+          <Page.Cell area="course" data-live-region="course">
+            <MatchCourseCards data={page} />
+          </Page.Cell>
+        ) : (
+          // The card Speelronde stands under the course in its column, so it fills the place
+          // beside the tall line-up. It is outside the live region: it changes when the page
+          // is loaded again. The inner cell is a block with a flow of its own, so the outer
+          // cell spaces the course and the card as it spaces two cards.
+          <Page.Cell area="course">
+            <Page.Cell data-live-region="course">
+              <MatchCourseCards data={page} />
+            </Page.Cell>
+            <RoundResults matches={round.matches} note={round.note} title={`Speelronde ${round.round}`} />
+          </Page.Cell>
+        )}
         <Page.Cell area="neighbours">
           <MatchNeighbours next={neighbours.next} previous={neighbours.previous} />
         </Page.Cell>
@@ -254,7 +271,9 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
  * there are any, the line-up and the course in two columns of the same width
  * (`columns="equal"`), the previous and next match across the page, and the credit in the first
  * column. Under 52rem they stand under each other in the order of the source. A row without a
- * cell would still take space, so a page without cards of the fans has no row for them.
+ * cell would still take space, so a page without cards of the fans has no row for them. The
+ * card Speelronde is in the cell of the course, not in a row of its own: a row beside the tall
+ * line-up would take a share of its height, and leave a gap under the course.
  * `pageAreas` knows only a main column with cells beside it, so the page names its own.
  */
 function areasOf(fans: boolean): NonNullable<ComponentProps<typeof Page.Main>['areas']> {
@@ -263,6 +282,27 @@ function areasOf(fans: boolean): NonNullable<ComponentProps<typeof Page.Main>['a
   return {
     narrow: [...top, 'lineup', 'course', 'neighbours', 'source'],
     wide: [...top.map((area) => `${area} ${area}`), 'lineup course', 'neighbours neighbours', 'source .'],
+  }
+}
+
+/**
+ * The other results of the round of a league match (see `roundResultsOf`), or undefined when
+ * there are none or they could not be read: the page is then as it was, without the card, and
+ * the error is logged.
+ */
+async function readRoundResults(match: ReportedMatch['match'], data: MatchData) {
+  if (match.competition !== 'Eredivisie') {
+    return undefined
+  }
+
+  try {
+    const results = await getLeagueResults(data.season)
+
+    return roundResultsOf(match, results, data.standings, data.season === seasonOf(new Date()))
+  } catch (error) {
+    console.error(`Could not read the league results for ${matchesPath}/${data.season}: ${reasonOf(error)}`)
+
+    return undefined
   }
 }
 
@@ -355,7 +395,11 @@ function liveStopAt({ kickoffAt, matchDate }: ReportedMatch['match']) {
   return (kickoffAt ?? new Date(`${matchDate}T00:00:00Z`)).getTime() + liveDuration
 }
 
-/** The credit under the page: the source of the report when it is not ours, and Wikipedia. */
+/**
+ * The credit under the page: the source of the report when it is not ours, and Wikipedia. The
+ * pages of the season include the one of the table, which the results of the card Speelronde
+ * come from.
+ */
 function ReportCredit({
   data,
   editorSources,

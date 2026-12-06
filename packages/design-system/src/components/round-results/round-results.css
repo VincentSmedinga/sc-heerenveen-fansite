@@ -1,0 +1,48 @@
+/* The results of the other matches of a round of the league. */
+
+@layer hf.components {
+  /* The list is as wide as the inside of the card, so its width decides the form of a row. */
+  .hf-round-results-list {
+    container: hf-round-results / inline-size;
+  }
+
+  /*
+   * The home club right-aligned, the score in the middle and the away club, on the first
+   * baseline, like the head of a match (lines: row-lines.css). The columns of the names are
+   * equal, so the scores stand under each other. A name breaks between its words, and inside a
+   * word only as the last way out. The card sets no hyphens of its own.
+   */
+  .hf-round-results-row {
+    align-items: baseline;
+    column-gap: calc(var(--hf-space-s) + var(--hf-space-xs));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .hf-round-results-home {
+    overflow-wrap: break-word;
+    text-align: end;
+  }
+
+  .hf-round-results-away {
+    overflow-wrap: break-word;
+  }
+
+  .hf-round-results-score {
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--hf-figure-font-weight);
+    white-space: nowrap;
+  }
+
+  /*
+   * Narrower than 15em inside, the longest word of a name no longer fits beside the score: two
+   * columns of 5.5em, the score and the two gaps. The row is then one line of running text,
+   * left-aligned, that wraps where it doesn't fit. Only the score keeps together.
+   */
+  @container hf-round-results (inline-size < 15em) {
+    .hf-round-results-row {
+      display: block;
+      overflow-wrap: break-word;
+    }
+  }
+}
