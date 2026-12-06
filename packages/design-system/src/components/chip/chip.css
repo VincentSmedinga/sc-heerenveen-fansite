@@ -1,7 +1,9 @@
 /*
  * A chip: a choice as a link that takes the choice away. It is as high as a small control and
  * rounded like a pill. The text is the colour of a heading on the soft surface, and the rim
- * reaches 3:1 for the shape of a control.
+ * reaches 3:1 for the shape of a control. A word longer than the line, such as the name of a
+ * club with large text on a phone, breaks inside the chip, and the cross stays beside it
+ * (#1791).
  */
 
 @layer hf.components {
@@ -15,6 +17,7 @@
     display: inline-flex;
     gap: var(--hf-space-s);
     min-block-size: var(--hf-size-control-small);
+    overflow-wrap: anywhere;
     padding-inline: var(--hf-space-m) var(--hf-space-s);
     text-decoration: none;
 

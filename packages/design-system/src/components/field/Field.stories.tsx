@@ -1,6 +1,7 @@
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
+import { expectInside, largeTextRoom } from '../../docs/large-text'
 import { Input } from '../input/Input'
 import { Field } from './Field'
 
@@ -77,4 +78,31 @@ export const HiddenOptional = meta.story({
     required: false,
   },
   name: 'Zonder "niet verplicht"',
+})
+
+export const Narrow = meta.story({
+  args: {
+    children: <Input name="doelpuntenmaker" />,
+    hint: 'Een speler die een doelpunt maakte, ook als invaller.',
+    id: 'doelpuntenmaker',
+    label: 'Doelpuntenmaker',
+    required: false,
+  },
+  name: 'Op een smalle plek',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Zoals bij grote letters op een telefoon: het label en de hulptekst breken af, en het veld is zo breed als zijn plek.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expectInside(canvasElement.querySelector('[data-room]') ?? canvasElement)
+  },
+  render: (args) => (
+    <div data-room style={{ inlineSize: largeTextRoom }}>
+      <Field {...args} />
+    </div>
+  ),
 })

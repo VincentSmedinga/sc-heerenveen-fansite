@@ -1,6 +1,7 @@
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
+import { expectInside, largeTextRoom } from '../../docs/large-text'
 import { Card } from '../card/Card'
 import { Heading } from '../heading/Heading'
 import { List } from '../list/List'
@@ -124,4 +125,31 @@ export const ChangeOfCoach = meta.story({
       'Hoofdtrainers',
       'staf-drie',
     ),
+})
+
+export const Narrow = meta.story({
+  name: 'Op een smalle plek',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Zoals bij grote letters op een telefoon: een periode die niet op de regel past, staat op een eigen regel en breekt af, eerst tussen de woorden.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expectInside(canvasElement.querySelector('[data-room]') ?? canvasElement)
+  },
+  render: () => (
+    <div data-room style={{ inlineSize: largeTextRoom }}>
+      <List role="list">
+        <List.Item>
+          <ShortStaff name="Tijdelijk Stadion" period="10 aug 2019 t/m 2019/20" />
+        </List.Item>
+        <List.Item>
+          <ShortStaff givenName="Testtrainer" period="vanaf 1 mei 2026" surname="Drie" />
+        </List.Item>
+      </List>
+    </div>
+  ),
 })
