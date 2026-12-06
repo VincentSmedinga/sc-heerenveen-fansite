@@ -1302,7 +1302,9 @@ De regels staan op één plek, `createClubBook` in [`clubs.ts`](../../packages/d
    De import bepaalt de naam in de kop en de slug, ook voor een club met zo'n lijst.
 
 Een lijst met volledige namen gaat vóór deze regels (`clubFullNames` in [`src/club-names.ts`](src/club-names.ts)).
-Ze zegt van een club hoe hij heet en welke andere schrijfwijzen dezelfde club zijn: nu `Excelsior Rotterdam` met `Excelsior` en `SBV Excelsior`.
+Ze zegt van een club hoe hij heet en welke andere schrijfwijzen dezelfde club zijn, zoals `Excelsior Rotterdam` met `Excelsior` en `SBV Excelsior`.
+De lijst heeft ook de schrijfwijzen van de oude eindstanden van 1990/91 tot en met 2002/03, zoals `NAC` voor `NAC Breda` (#1964).
+Daar is de volledige naam de naam die de club nu op de site heeft, dus de run zet alleen de schrijfwijzen in `club_names`.
 De import zoekt een naam eerst in die lijst, met of zonder artikel, en een naam die erin staat is altijd de volledige naam.
 Een club die de import onder zo'n naam maakt, krijgt de slug van de volledige naam (`excelsior-rotterdam`) en de andere schrijfwijzen als andere namen.
 Een naam die niet in de lijst staat, werkt zoals hierboven: `Excelsior Maassluis`, een amateurclub in de beker, is een andere club.
