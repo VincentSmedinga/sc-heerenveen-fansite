@@ -8,12 +8,14 @@
 @layer hf.components {
   /*
    * The block around the table is as wide as the inside of the card, so its width decides the
-   * form of a row. The legend stands close under the table.
+   * form of a row. The legend stands close under the table. The column is never wider than the
+   * block, so a table that is too wide scrolls in its own block instead of widening the card.
    */
   .hf-standout-results {
     container: hf-standout-results / inline-size;
     display: grid;
     gap: var(--hf-space-s);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /*
@@ -24,11 +26,20 @@
     overflow-wrap: break-word;
   }
 
-  /* The two columns of results are as wide as their blocks, with the block in the middle. */
+  /*
+   * The two columns of results are as wide as their blocks, with the block in the middle and a
+   * small room at its sides, so the four columns fit at 320 pixels. The last column keeps the
+   * room for the mark behind its block.
+   */
   .hf-standout-results-table :is(.hf-standout-results-home, .hf-standout-results-away) {
     inline-size: 1%;
+    padding-inline: var(--hf-space-xs);
     text-align: center;
     white-space: nowrap;
+  }
+
+  .hf-standout-results-table .hf-standout-results-away {
+    padding-inline-end: var(--hf-space-s);
   }
 
   /*
@@ -77,29 +88,31 @@
    * It is hidden from a screen reader, which hears ", opvallend" instead.
    */
   .hf-standout-results-mark {
-    background-color: currentcolor;
-    block-size: 0.9375rem;
+    block-size: 1.375em;
     border-radius: 50%;
-    font-size: 0.6875rem;
+    font-size: 0.6875em;
     font-weight: var(--hf-strong-font-weight);
-    inline-size: 0.9375rem;
-    inset-block-start: -0.375rem;
-    inset-inline-end: -0.375rem;
-    line-height: 0.9375rem;
+    inline-size: 1.375em;
+    inset-block-start: -0.5em;
+    inset-inline-end: -0.5em;
+    line-height: 1.375em;
     position: absolute;
     text-align: center;
   }
 
-  /* The "!" takes the light colour of its block, on the circle in the colour of the outcome. */
+  /* The circle has the colour of the outcome, and the "!" the light colour of its block. */
   .hf-standout-results-win .hf-standout-results-mark {
+    background-color: var(--hf-colour-outcome-win);
     color: var(--hf-colour-background-outcome-win);
   }
 
   .hf-standout-results-draw .hf-standout-results-mark {
+    background-color: var(--hf-colour-outcome-draw);
     color: var(--hf-colour-background-outcome-draw);
   }
 
   .hf-standout-results-loss .hf-standout-results-mark {
+    background-color: var(--hf-colour-outcome-loss);
     color: var(--hf-colour-background-outcome-loss);
   }
 
@@ -151,8 +164,10 @@
   /*
    * Narrower than 15em inside, the club no longer fits beside two blocks. A row then runs over
    * two lines: the place and the club, and under them the two results at the end, under the
-   * icons of the header. The table elements get another display, and keep their roles from the
-   * markup, so a screen reader still hears a table.
+   * icons of the header. The result at home takes the room under the place and the club, so the
+   * place needs no room on the second line. Each result cell is as wide as a block, so an icon
+   * stands in the middle above its blocks. The table elements get another display, and keep
+   * their roles from the markup, so a screen reader still hears a table.
    */
   @container hf-standout-results (inline-size < 15em) {
     .hf-standout-results-table,
@@ -163,30 +178,53 @@
     .hf-standout-results-table tr {
       display: grid;
       grid-template-areas:
-        'place club club club'
-        '. . home away';
-      grid-template-columns: auto minmax(0, 1fr) auto auto;
+        'place club club'
+        'home home away';
+      grid-template-columns: auto minmax(0, 1fr) auto;
     }
 
+    /*
+     * Each row is a grid of its own, so the place and the club keep their room small: the club
+     * needs the room for the longest word of a name. The bar of our own row takes the place of
+     * the room at the start, so its club starts where the others do.
+     */
     .hf-standout-results-table .hf-standout-results-place {
       grid-area: place;
       inline-size: auto;
+      padding-inline: var(--hf-space-xs);
+    }
+
+    .hf-standout-results-table .hf-standout-results-own > .hf-standout-results-place {
+      padding-inline-start: 0;
     }
 
     .hf-standout-results-table .hf-standout-results-club {
       grid-area: club;
+      padding-inline: var(--hf-space-xs);
+    }
+
+    /*
+     * The two blocks stand close together at the end of the second line, with a small space
+     * between them. The last one keeps the room for its mark behind it, so the mark stays inside
+     * the block that scrolls.
+     */
+    .hf-standout-results-table :is(.hf-standout-results-home, .hf-standout-results-away) {
+      box-sizing: content-box;
+      inline-size: auto;
+      min-inline-size: 2.75em;
+      padding-block-start: 0;
+      padding-inline: 0;
     }
 
     .hf-standout-results-table .hf-standout-results-home {
       grid-area: home;
-      inline-size: auto;
-      padding-block-start: 0;
+      justify-self: end;
+      padding-inline-end: var(--hf-space-xs);
     }
 
     .hf-standout-results-table .hf-standout-results-away {
       grid-area: away;
-      inline-size: auto;
-      padding-block-start: 0;
+      padding-inline-end: var(--hf-space-s);
     }
 
     /* Our own row has no results, so it has no second line. */

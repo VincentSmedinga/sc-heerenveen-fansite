@@ -5,6 +5,7 @@ import { type Outcome, outcomeOf } from '../outcome'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { tableColumns, tableLegend } from '../table-columns'
+import { TableScroll } from '../table-scroll/TableScroll'
 
 /**
  * A match of sc Heerenveen against the club of a row: the score as it was played, with the
@@ -103,61 +104,64 @@ const Result = ({ cell, side }: { cell: StandoutResultsCell; side: 'away' | 'hom
  * The block of the table is the container of its own width. Narrower than 15em inside, a row
  * runs over two lines: the place and the club, and under them the two results at the end. The
  * table elements then get another `display`, so the table and its parts carry their roles
- * explicitly: a screen reader keeps hearing a table with the same cells.
+ * explicitly: a screen reader keeps hearing a table with the same cells. A table that is still
+ * wider than its room, with a word of a club longer than the line, scrolls in its own block.
  */
 export const StandoutResultsTable = ({ caption, className, rows, ...props }: StandoutResultsTableProps) => {
   const shared = sharedPlaces(rows.map((row) => row.position))
 
   return (
     <div {...props} className={classNames('hf-standout-results', className)}>
-      <table className="hf-standout-results-table" role="table">
-        <caption className="hf-visually-hidden">{caption}</caption>
-        <thead role="rowgroup">
-          <tr role="row">
-            <th className="hf-numeric hf-standout-results-place" role="columnheader" scope="col">
-              <abbr title="Positie">
-                <span aria-hidden="true">#</span>
-                <span className="hf-visually-hidden">positie</span>
-              </abbr>
-            </th>
-            <th className="hf-standout-results-club" role="columnheader" scope="col">
-              Club
-            </th>
-            <th className="hf-standout-results-home" role="columnheader" scope="col">
-              <TableColumnHead icon={tableColumns.home.icon} name={tableColumns.home.name} />
-            </th>
-            <th className="hf-standout-results-away" role="columnheader" scope="col">
-              <TableColumnHead icon={tableColumns.away.icon} name={tableColumns.away.name} />
-            </th>
-          </tr>
-        </thead>
-        <tbody role="rowgroup">
-          {rows.map((row, index) => (
-            <tr
-              className={row.own ? 'hf-highlight hf-standings-table-own hf-standout-results-own' : undefined}
-              key={`${row.position}|${row.club}`}
-              role="row"
-            >
-              <PlaceCell
-                className="hf-standout-results-place"
-                position={row.position}
-                role="cell"
-                shared={shared[index]!}
-              />
-              <th className="hf-standout-results-club" role="rowheader" scope="row">
-                {row.club}
-                {row.own ? <span className="hf-visually-hidden"> (onze club)</span> : null}
+      <TableScroll className="hf-table-block" label={caption}>
+        <table className="hf-standout-results-table" role="table">
+          <caption className="hf-visually-hidden">{caption}</caption>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th className="hf-numeric hf-standout-results-place" role="columnheader" scope="col">
+                <abbr title="Positie">
+                  <span aria-hidden="true">#</span>
+                  <span className="hf-visually-hidden">positie</span>
+                </abbr>
               </th>
-              <td className="hf-standout-results-home" role="cell">
-                {row.own || row.home === undefined ? null : <Result cell={row.home} side="home" />}
-              </td>
-              <td className="hf-standout-results-away" role="cell">
-                {row.own || row.away === undefined ? null : <Result cell={row.away} side="away" />}
-              </td>
+              <th className="hf-standout-results-club" role="columnheader" scope="col">
+                Club
+              </th>
+              <th className="hf-standout-results-home" role="columnheader" scope="col">
+                <TableColumnHead icon={tableColumns.home.icon} name={tableColumns.home.name} />
+              </th>
+              <th className="hf-standout-results-away" role="columnheader" scope="col">
+                <TableColumnHead icon={tableColumns.away.icon} name={tableColumns.away.name} />
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody role="rowgroup">
+            {rows.map((row, index) => (
+              <tr
+                className={row.own ? 'hf-highlight hf-standings-table-own hf-standout-results-own' : undefined}
+                key={`${row.position}|${row.club}`}
+                role="row"
+              >
+                <PlaceCell
+                  className="hf-standout-results-place"
+                  position={row.position}
+                  role="cell"
+                  shared={shared[index]!}
+                />
+                <th className="hf-standout-results-club" role="rowheader" scope="row">
+                  {row.club}
+                  {row.own ? <span className="hf-visually-hidden"> (onze club)</span> : null}
+                </th>
+                <td className="hf-standout-results-home" role="cell">
+                  {row.own || row.home === undefined ? null : <Result cell={row.home} side="home" />}
+                </td>
+                <td className="hf-standout-results-away" role="cell">
+                  {row.own || row.away === undefined ? null : <Result cell={row.away} side="away" />}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableScroll>
       <p className="hf-meta hf-standout-results-legend">
         {tableLegend(legendColumns)}{' '}
         <span className="hf-table-legend-item">

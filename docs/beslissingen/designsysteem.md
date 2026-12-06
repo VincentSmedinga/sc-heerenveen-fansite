@@ -6128,9 +6128,15 @@
   Welke uitslag opvallend is, beslist de site.
   Is het blok van de tabel van binnen smaller dan 15em, dan loopt een rij over twee regels: de plek en de club, en daaronder de twee uitslagen.
   De delen van de tabel krijgen dan een andere `display`, dus ze dragen hun rol (`table`, `rowgroup`, `row`, `columnheader`, `rowheader` en `cell`) ook in de code, zodat een schermlezer een tabel blijft horen.
+  Een naam breekt tussen woorden, en binnen een woord alleen als laatste uitweg, zoals in `RoundResults`.
+  De tabel staat in `TableScroll`, voor het geval ze toch breder is dan haar plek.
   In geforceerde kleuren krijgt het blokje een rand in `CanvasText`, is de ring een rand van 3 pixels en is het rondje `CanvasText` met het "!" in `Canvas`.
 - **Waarom:** `StandingsTable` heeft punten en doelsaldo en geen uitslagen, en een tweede rol zou dat component te ingewikkeld maken.
   De grens van 15em is dezelfde als die van `RoundResults`.
   Sommige browsers laten de tabelbetekenis vallen als een tabel een andere `display` krijgt; bij `InputTable` kon dat, omdat elk veld een eigen label heeft, maar een uitslag zegt zonder zijn kolom niet of hij thuis of uit was.
   Een schaduw en een achtergrond verdwijnen in geforceerde kleuren, een rand niet.
+  Met de tekst van de browser op 200 procent maakt de kaart geen pagina breder, gemeten op 320, 360 en 390 pixels, met de verzonnen gegevens.
+  Op 390 pixels breekt geen naam binnen een woord.
+  Op 320 en 360 pixels gebeurt dat bij een lang woord, zoals "Heerenveen": dat is dan bijna zo breed als de regel.
+  Bij gewone tekst passen de vier kolommen op 320 pixels.
 - **Alternatieven:** `StandingsTable` uitbreiden met een kolom thuis en uit; de rijen op een smalle kaart laten schuiven met `TableScroll`; op een smalle kaart de tabelbetekenis laten vallen, zoals `InputTable`.

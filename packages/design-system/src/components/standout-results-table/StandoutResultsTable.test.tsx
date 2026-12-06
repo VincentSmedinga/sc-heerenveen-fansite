@@ -150,16 +150,35 @@ describe('StandoutResultsTable', () => {
     expect(legend.querySelector('.hf-standout-results-legend-mark')?.getAttribute('aria-hidden')).toBe('true')
   })
 
-  it('has nothing to click', () => {
+  it('has nothing to click: only the block that scrolls can take the focus, to scroll it', () => {
     const { container } = renderTable()
 
-    expect(container.querySelectorAll('a, button, [tabindex]')).toHaveLength(0)
+    expect(container.querySelectorAll('a, button')).toHaveLength(0)
+    expect([...container.querySelectorAll('[tabindex]')].map((element) => element.className)).toEqual([
+      'hf-table-block hf-table-scroll',
+    ])
   })
 
   it('makes its block the container of its own width, and runs a row over two lines under 15em', () => {
     expect(css).toMatch(/\.hf-standout-results \{[^}]*container: hf-standout-results \/ inline-size;/u)
     expect(css).toMatch(
-      /@container hf-standout-results \(inline-size < 15em\) \{[^@]*\.hf-standout-results-table tr \{[^}]*display: grid;[^}]*'place club club club'\s*'\. \. home away'/u,
+      /@container hf-standout-results \(inline-size < 15em\) \{[^@]*\.hf-standout-results-table tr \{[^}]*display: grid;[^}]*'place club club'\s*'home home away'/u,
+    )
+  })
+
+  it('puts the table in a block that scrolls, which is never wider than the card', () => {
+    const { container } = renderTable()
+
+    expect(container.querySelector('.hf-standout-results > .hf-table-scroll > table')).not.toBeNull()
+    expect(css).toMatch(/\.hf-standout-results \{[^}]*grid-template-columns: minmax\(0, 1fr\);/u)
+  })
+
+  it('keeps room for the mark behind the last block, in a row on one line and on two', () => {
+    expect(css).toMatch(
+      /\.hf-standout-results-table \.hf-standout-results-away \{[^}]*padding-inline-end: var\(--hf-space-s\);/u,
+    )
+    expect(css).toMatch(
+      /@container hf-standout-results \(inline-size < 15em\) \{[^@]*\.hf-standout-results-away \{[^}]*padding-inline-end: var\(--hf-space-s\);/u,
     )
   })
 
@@ -179,6 +198,15 @@ describe('StandoutResultsTable', () => {
     }
 
     expect(css).toMatch(/\.hf-standout-results-standout \{[^}]*box-shadow: inset 0 0 0 2px currentcolor;/u)
+
+    for (const outcome of ['win', 'draw', 'loss']) {
+      expect(css).toMatch(
+        new RegExp(
+          `\\.hf-standout-results-${outcome} \\.hf-standout-results-mark \\{[^}]*background-color: var\\(--hf-colour-outcome-${outcome}\\);[^}]*color: var\\(--hf-colour-background-outcome-${outcome}\\);`,
+          'u',
+        ),
+      )
+    }
   })
 
   it('shows the block, the ring and the mark in forced colours', () => {
