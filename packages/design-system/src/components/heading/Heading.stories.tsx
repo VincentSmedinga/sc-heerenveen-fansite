@@ -161,7 +161,7 @@ export const Narrow = meta.story({
     docs: {
       description: {
         story:
-          'Zoals bij grote letters op een telefoon: een woord dat niet op de regel past, breekt af. Is het venster smaller dan 20em, zoals een telefoon met grote tekst, dan met een streepje, waar de browser de taal kent. Een kop in een kaart met een knop voor een afbeelding blijft naast die knop.',
+          'Zoals bij grote letters op een telefoon: een woord dat niet op de regel past, breekt af. Is het venster smal, zoals een telefoon met grote tekst, dan met een streepje, waar de browser de taal kent. Een kop in een kaart met een knop voor een afbeelding blijft naast die knop.',
       },
     },
   },
