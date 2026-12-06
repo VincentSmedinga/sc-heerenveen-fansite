@@ -91,7 +91,7 @@ export const headCoaches = [
     endDate: '2014-07-01',
     endPrecision: 'month',
     name: 'Marco van Basten',
-    note: 'Op 13 februari 2012 aangekondigd als trainer voor 2012/13. Maakte op 29 januari 2014 bekend niet te verlengen. Wikipedia geeft alleen de maanden van begin en einde, dus zijn begin is juli 2012, de eerste maand van het seizoen.',
+    note: 'Op 13 februari 2012 aangekondigd als trainer voor 2012/13. Maakte op 29 januari 2014 bekend niet te verlengen. Wikipedia geeft alleen de maanden van begin en einde, en als begin juni 2012. We nemen juli 2012, de eerste maand van het seizoen waarvoor hij is aangekondigd, omdat Ron Jans 2011/12 uitdeed.',
     startDate: '2012-07-01',
     startPrecision: 'month',
     wikipediaPage: 'Marco van Basten',

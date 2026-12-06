@@ -3578,7 +3578,8 @@
   - **Jurgen Streppel** eindigt op 30 juni 2018, met de precisie `day`.
     Zijn vertrek werd op 13 maart 2018 bekend en ging in na afloop van 2017/18; tot nu stond 13 mei 2018 als einde.
   - **Marco van Basten** begint in juli 2012, met de precisie `month`, zoals Trond Sollied in 2008.
-    Hij werd aangekondigd als trainer voor 2012/13, en Wikipedia geeft alleen maanden.
+    Hij werd aangekondigd als trainer voor 2012/13.
+    Wikipedia geeft alleen maanden, en als begin juni 2012; we nemen juli, de eerste maand van dat seizoen.
     De begindatum hoort bij de sleutel van de rij, dus migratie `0124_set_van_basten_start` zet hem in de bestaande rij om, met een `UPDATE`.
     Een nieuwe rij met een `DELETE` van de oude zou zijn cijfers in `match_coach_ratings` wissen.
 - **Waarom:** met 29 mei 2012 als einde en juni 2012 als begin toonde de seizoenspagina van 2011/12 twee trainers, met "tot 29 mei 2012" en "vanaf jun 2012".
