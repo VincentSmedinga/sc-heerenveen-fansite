@@ -211,9 +211,9 @@ describe('the log is only added to', () => {
     expect(code).not.toMatch(/(truncate|drop|delete\s+from|update)\s+(table\s+)?`?audit_log\b/iu)
     // The log module inserts and has one read, `hasLoggedAction`; it never changes a row.
     expect(
-      readFileSync(path.join(root, 'packages/db/src/audit-log.ts'), 'utf8').match(
-        /\.(insert|update|delete|select)\(/gu,
-      ),
+      readFileSync(path.join(root, 'packages/db/src/audit-log.ts'), 'utf8')
+        .match(/\.(insert|update|delete|select)\(/gu)
+        ?.toSorted(),
     ).toEqual(['.insert(', '.select('])
   })
 })
