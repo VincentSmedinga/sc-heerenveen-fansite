@@ -41,14 +41,13 @@ describe('the balanced line breaks in heading.css', () => {
   })
 
   it('leaves a long word in the components to body.css, which breaks it so the page does not scroll sideways', () => {
-    for (const file of ['article-card/article-card.css', 'discussion-item/discussion-item.css']) {
-      expect(read(file), file).not.toContain('overflow-wrap')
-    }
+    expect(read('article-card/article-card.css')).not.toContain('overflow-wrap')
     expect(read('body/body.css')).toMatch(/body \{[^}]*overflow-wrap: break-word;/)
   })
 
-  it('keeps overflow-wrap: anywhere in a news line, whose headline is only as wide as its text', () => {
+  it('keeps overflow-wrap: anywhere in a news line and a discussion, whose title is only as wide as its text', () => {
     expect(read('news-item/news-item.css')).toMatch(/\.hf-news-item \{[^}]*overflow-wrap: anywhere;/)
+    expect(read('discussion-item/discussion-item.css')).toMatch(/\.hf-discussion-item \{[^}]*overflow-wrap: anywhere;/)
   })
 })
 
