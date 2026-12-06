@@ -259,7 +259,7 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
           <MatchNeighbours next={neighbours.next} previous={neighbours.previous} />
         </Page.Cell>
         <Page.Cell area="source">
-          <ReportCredit data={data} editorSources={editorSources} reported={reported} round={round !== undefined} />
+          <ReportCredit data={data} editorSources={editorSources} reported={reported} />
         </Page.Cell>
       </Page.Main>
     </>
@@ -397,20 +397,17 @@ function liveStopAt({ kickoffAt, matchDate }: ReportedMatch['match']) {
 
 /**
  * The credit under the page: the source of the report when it is not ours, and Wikipedia. The
- * pages of the season name the page that the results of the card Speelronde come from, the one
- * of the table, and with the card (`round`) the credit names Wikipedia for a match of the
- * archive too.
+ * pages of the season include the one of the table, which the results of the card Speelronde
+ * come from.
  */
 function ReportCredit({
   data,
   editorSources,
   reported,
-  round,
 }: {
   data: MatchData
   editorSources: Awaited<ReturnType<typeof getEditorSources>>
   reported: ReportedMatch
-  round: boolean
 }) {
   const { source } = reported.stored.report
 
@@ -422,12 +419,7 @@ function ReportCredit({
         </Card>
       )}
       <EditorSources sources={editorSources.filter((added) => added.id === reported.match.id)} />
-      <SourceCredit
-        edited={data.edited}
-        pages={data.pages}
-        season={data.season}
-        source={sourceOf([reported.match, ...(round ? [{ dataSource: 'wikipedia' } as const] : [])])}
-      />
+      <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf([reported.match])} />
     </>
   )
 }
