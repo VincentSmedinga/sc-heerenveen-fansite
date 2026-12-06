@@ -255,8 +255,8 @@
 
     /*
      * The light fill of a block that holds a result in the colour of its outcome
-     * (StandoutResultsTable). The outcome tokens above are the text on it, and each pair reaches
-     * 4.5:1 in both themes. A draw in dark is blue, like its text.
+     * (StandoutResultsTable). The outcome tokens above are the text on it, and each pair
+     * reaches 4.5:1 in both themes. A draw in dark is blue, like its text.
      */
     --hf-colour-background-outcome-win: light-dark(var(--hf-colour-green-100), var(--hf-colour-green-900));
     --hf-colour-background-outcome-loss: light-dark(var(--hf-colour-red-100), var(--hf-colour-red-900));

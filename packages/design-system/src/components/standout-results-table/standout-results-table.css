@@ -215,8 +215,8 @@
 
     /*
      * The two blocks stand close together at the end of the second line, with a small space
-     * between them. The last one keeps the room for its mark behind it, so the mark stays inside
-     * the block that scrolls.
+     * between them. The last one keeps the room for its mark behind it, so the mark stays
+     * inside the block that scrolls.
      */
     .hf-standout-results-table :is(.hf-standout-results-home, .hf-standout-results-away) {
       box-sizing: content-box;
