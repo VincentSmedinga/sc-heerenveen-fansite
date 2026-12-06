@@ -37,7 +37,9 @@ export const emptyNameBook = nameBookOf([])
 
 /**
  * The names of the clubs of the tables of a season, kept for five minutes like the other clubs
- * of the site. A page of a season reads the book fresh (`readNameBook`) when it loads its data.
+ * of the site. The names of the rows of a season are read fresh (`readNameBook`) when the
+ * season loads. This cached book only says which club a name is of (`identityOf`) and which
+ * names a list has (`listNamesOf`), so it can be up to five minutes behind a change of a list.
  */
 export const getNameBook = cacheFor(5 * 60 * 1000, () => readNameBook(getDatabase().db))
 
