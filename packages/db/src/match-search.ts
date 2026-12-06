@@ -2,6 +2,7 @@ import { and, asc, eq, inArray, or } from 'drizzle-orm'
 
 import type { Database } from './client.ts'
 
+import { withSeasonNames } from './club-name-periods.ts'
 import { searchPlayers } from './person-slugs.ts'
 import { clubs, matches, matchGoals, players } from './schema.ts'
 import { stadiumOnTheDay } from './stadiums.ts'
@@ -9,8 +10,9 @@ import { stadiumOnTheDay } from './stadiums.ts'
 /**
  * A played match as the search of matches (#1150) needs it: the match with the club of the
  * opponent, so a visitor can choose the club by its address name. The score is the one after
- * extra time, the shoot-out not included. `opponent` is the name as Wikipedia wrote it in this
- * match.
+ * extra time, the shoot-out not included. `opponent` is the name the club had on the day of the
+ * match when it has a list of names (`withSeasonNames`), and otherwise the name as Wikipedia
+ * wrote it in this match. `clubName` is the name of now, which the filter on a club keeps.
  */
 export type SearchableMatch = Awaited<ReturnType<typeof listSearchableMatches>>[number]
 
@@ -84,7 +86,9 @@ export async function listSearchableMatches(db: Pick<Database, 'select'>) {
     .where(eq(matches.status, 'played'))
     .orderBy(asc(matches.season), asc(matches.matchDate), asc(matches.kickoffAt), asc(matches.id))
 
-  return rows.flatMap(({ goalsAgainst, goalsFor, ...row }) =>
+  const played = rows.flatMap(({ goalsAgainst, goalsFor, ...row }) =>
     goalsAgainst === null || goalsFor === null ? [] : [{ ...row, goalsAgainst, goalsFor, status: 'played' as const }],
   )
+
+  return withSeasonNames(db, played)
 }

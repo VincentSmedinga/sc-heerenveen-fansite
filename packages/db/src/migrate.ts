@@ -5,6 +5,7 @@ import type { Database } from './client.ts'
 
 import { migrateArticleBodies } from './article-body-migration.ts'
 import { connect } from './client.ts'
+import { migrateClubNamePeriods } from './club-name-history.ts'
 import { readDatabaseEnv } from './env.ts'
 import { migrateStadiums } from './stadiums.ts'
 
@@ -18,6 +19,7 @@ export async function migrateDatabase(db: Database) {
   await migrate(db, { migrationsFolder: fileURLToPath(new URL('../drizzle', import.meta.url)) })
   await migrateArticleBodies(db)
   await migrateStadiums(db)
+  await migrateClubNamePeriods(db)
 }
 
 if (import.meta.main) {
