@@ -1138,6 +1138,9 @@
   `SBV Excelsior` is een doorverwijzing naar `Excelsior Rotterdam`, dus voor Excelsior Rotterdam komt de waarschuwing niet meer voor; ze blijft voor een lijstclub met twee echte artikelen.
   "Meer clubs komen alleen op de lijst als de projecteigenaar het per club beslist" blijft voor namen, maar een titel die een doorverwijzing is, hoeft er niet op: de importer vraagt dat aan Wikipedia.
   `clubFullNames` blijft zoals hij is.
+- **Later:** zie _De schrijfwijzen van de oude eindstanden staan in de lijst van de importer_ (6 december 2026): "Nu is dat één club" klopt niet meer.
+  De lijst heeft sindsdien ook negen clubs met de schrijfwijzen van de oude eindstanden, met hun huidige naam als volledige naam.
+  De rest blijft: de projecteigenaar beslist per club, en de importer herstelt de gegevens bij de volgende run.
 
 ## Het herstel van de clubs draait aan het begin van elke run, en een datum van meer dagen is een datum in elke schrijfwijze
 
@@ -2685,6 +2688,8 @@
   Een lijst op de code laat een wijziging in een naam in het bestand geen club naar een andere wijzen.
 - **Alternatieven:** elke club meteen bij Wikipedia opzoeken (de importer vraagt dan voor ongeveer 90 clubs om een pagina, buiten wat de Wikipedia-import al doet).
   De lijst van volledige namen gebruiken voor alle schrijfwijzen (die lijst werkt op de naam, en geldt ook voor de import van Wikipedia).
+- **Later:** zie _De schrijfwijzen van de oude eindstanden staan in de lijst van de importer_ (6 december 2026): "een club in de lijst van volledige namen staat er niet in" geldt nu voor de naam van de oude site.
+  SC Cambuur staat in beide lijsten, want de lijst van volledige namen kent `Cambuur Lwd.` niet; `nac` verdween uit `oldSiteClubNames`.
 
 ## De stap `matches` leidt ronde, verlenging, strafschoppen en aftrap af uit het bestand
 
@@ -5195,3 +5200,22 @@
 - **Later:** zie _De linie van een speler is een uitzondering op acceptatie als leidende omgeving_ in `site.md` (5 december 2026).
   Het besluit blijft, maar "twee keer werk" was de verkeerde reden om het beheer af te wijzen: productie start eenmalig met de database van acceptatie.
   De goede reden is dat geen import de lijst overschrijft en dat de geschiedenis in de repository staat.
+
+## De schrijfwijzen van de oude eindstanden staan in de lijst van de importer
+
+- **Datum:** 6 december 2026
+- **Besluit:** `clubFullNames` krijgt negen clubs met de schrijfwijzen uit de eindstanden van 1990/91 tot en met 2002/03 (#1964).
+  Dat zijn NAC Breda (`NAC`), RKC Waalwijk (`RKC`), SC Cambuur (`Cambuur Leeuwarden`), ADO Den Haag (`FC Den Haag`), Heracles Almelo (`Heracles '74` en `SC Heracles '74`), RBC Roosendaal (`RBC`), TOP Oss (`TOP`), FC Den Bosch (`BVV Den Bosch`) en Haarlem (`FC Haarlem`).
+  De volledige naam blijft de huidige naam van de club, dus geen club verandert van naam of adres.
+  De projecteigenaar keurde elke club goed, zoals het besluit van 31 oktober 2026 vraagt.
+  - `repairClubs` zet de tien schrijfwijzen bij de eerste run na de deploy in `club_names`, met een regel `new name … for club …` in het logboek.
+  - `oldSiteClubNames` van de import van de oude site verliest `nac`: de oude site schrijft `NAC Breda`, en die naam staat nu in de lijst van volledige namen.
+    `cambuurleeuwarden` blijft, want `Cambuur Lwd.` is geen schrijfwijze in die lijst.
+    De regel van de test wordt: een club waarvan de lijst van volledige namen de naam van de oude site kent, staat niet in `oldSiteClubNames`.
+- **Waarom:** de stand en de wedstrijden komen van verschillende pagina's van Wikipedia, die een club anders schrijven: `NAC` in de stand, `NAC Breda` bij de wedstrijden.
+  De site vindt een club in een stand via de namen van die club, dus de kaart "De plek van <club> en de onze" miste 28 seizoenen bij deze negen clubs.
+  De lijst is de plek waar de importer al vastlegt welke schrijfwijzen één club zijn, en `repairClubs` zet ze in `club_names` met een regel in het logboek.
+- **Alternatieven:** de lijst van namen in het beheer (werk voor de redactie per club, en `NAC` of `RKC` is een afkorting, geen naam uit een periode).
+  Een regel in `normaliseClubName` die een afkorting herkent (raden, wat het besluit van 31 oktober 2026 afwees).
+  De namen in de stand vervangen bij het lezen (de stand schrijft dan niet meer wat de pagina zegt waar de bronvermelding naar wijst).
+  Een migratie die de namen in `club_names` zet (geen regel in het logboek van de run).

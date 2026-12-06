@@ -254,6 +254,15 @@
     --hf-colour-outcome-draw: light-dark(var(--hf-colour-grey-600), var(--hf-colour-blue-200));
 
     /*
+     * The light fill of a block that holds a result in the colour of its outcome
+     * (StandoutResultsTable). The outcome tokens above are the text on it, and each pair
+     * reaches 4.5:1 in both themes. A draw in dark is blue, like its text.
+     */
+    --hf-colour-background-outcome-win: light-dark(var(--hf-colour-green-100), var(--hf-colour-green-900));
+    --hf-colour-background-outcome-loss: light-dark(var(--hf-colour-red-100), var(--hf-colour-red-900));
+    --hf-colour-background-outcome-draw: light-dark(var(--hf-colour-grey-100), var(--hf-colour-blue-800));
+
+    /*
      * The fill of the yellow and the red card in the icons of a match (MatchIcon). The card is
      * a shape with a rim in the colour of the text (--hf-colour-text-default), and the rim is
      * what reaches 3:1 against the surfaces in both themes: the yellow alone would not (1,7:1
@@ -555,6 +564,9 @@
       --hf-colour-outcome-win: var(--hf-colour-green-700);
       --hf-colour-outcome-loss: var(--hf-colour-red-700);
       --hf-colour-outcome-draw: var(--hf-colour-grey-600);
+      --hf-colour-background-outcome-win: var(--hf-colour-green-100);
+      --hf-colour-background-outcome-loss: var(--hf-colour-red-100);
+      --hf-colour-background-outcome-draw: var(--hf-colour-grey-100);
       --hf-colour-card-yellow: var(--hf-colour-yellow-400);
       --hf-colour-card-red: var(--hf-colour-red-600);
       --hf-colour-appearance-whole: var(--hf-colour-blue-900);

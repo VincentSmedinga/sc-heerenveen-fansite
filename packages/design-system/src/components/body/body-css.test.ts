@@ -91,6 +91,7 @@ const names = [
   ['on-this-day/on-this-day.css', '.hf-on-this-day-clubs'],
   ['round-results/round-results.css', '.hf-round-results-row'],
   ['score-grid/score-grid.css', '.hf-score-grid-club'],
+  ['standout-results-table/standout-results-table.css', '.hf-standout-results-table th.hf-standout-results-club'],
   ['winner/winner.css', '.hf-winner-name'],
   ['winner-list/winner-list.css', '.hf-winner-list-name'],
   ['data-table/data-table.css', '.hf-data-table :is(tbody th, thead th:first-child) :is(a, .hf-country-name)'],

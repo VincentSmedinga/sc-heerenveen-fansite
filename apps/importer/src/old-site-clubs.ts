@@ -17,15 +17,15 @@ import { clubFullNames } from './club-names.ts'
  * point a club at the wrong one.
  *
  * Add a club only after you checked that it is the same club: a club that merged or moved is a
- * club of its own until a decision says otherwise. `Roda JC` and `Excelsior` are in the list
- * of full names (`club-names.ts`) and so not here.
+ * club of its own until a decision says otherwise. A code is here only when the list of full
+ * names (`club-names.ts`) doesn't know its name: `Roda JC`, `Excelsior` and `NAC Breda` are in
+ * that list and so not here, and `Cambuur Lwd.` is no spelling there.
  */
 export const oldSiteClubNames: Readonly<Record<string, string>> = {
   cambuurleeuwarden: 'SC Cambuur',
   eindhoven: 'FC Eindhoven',
   emmen: 'FC Emmen',
   fczwolle: 'PEC Zwolle',
-  nac: 'NAC Breda',
   sparta: 'Sparta Rotterdam',
   stormvogelstelstar: 'Telstar',
 }

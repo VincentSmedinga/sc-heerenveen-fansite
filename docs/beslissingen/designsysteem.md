@@ -6160,6 +6160,38 @@
 - **Later:** sinds 6 december 2026 staat de regel voor koppeltekens niet meer bij de koppen maar op `body`, voor alle tekst; zie _Tekst breekt af volgens één basis, met een koppelteken alleen op een telefoon met grote tekst_ (#1960).
   Voor koppen verandert er niets.
 
+## Drie lichte achtergronden voor de uitkomst van een wedstrijd
+
+- **Datum:** 6 december 2026
+- **Besluit:** `--hf-colour-background-outcome-win`, `-draw` en `-loss` zijn de achtergrond van een uitslag in een blokje, met de bestaande tokens van de uitkomst als tekst erop (#1963).
+  In licht zijn het green-100, grey-100 en red-100, in donker green-900, blue-800 en red-900.
+  De tekst haalt erop 5,35:1 of meer in licht en 6,31:1 of meer in donker.
+- **Waarom:** de kleur van de uitkomst alleen op tekst is te stil voor een tabel van 34 uitslagen.
+  Een lichte achtergrond laat het patroon zien, en de tekst erop haalt in licht en donker ruim 4,5:1.
+- **Alternatieven:** alleen gekleurde tekst, zonder blokje; volle kleuren met witte tekst (te zwaar naast elkaar); de bestaande tokens van een `Tag`.
+
+## Een nieuw component voor onze uitslagen tegen elke club
+
+- **Datum:** 6 december 2026
+- **Besluit:** `StandoutResultsTable` toont een ranglijst met onze uitslag thuis en uit tegen elke club, met `PlaceCell`, `TableColumnHead`, `tableLegend` en de look van onze rij uit `StandingsTable` (#1963).
+  Een opvallende uitslag krijgt een ring van 2 pixels aan de binnenkant en een rondje met "!", en een schermlezer hoort ", opvallend".
+  Welke uitslag opvallend is, beslist de site.
+  Is het blok van de tabel van binnen smaller dan 15em, dan loopt een rij over twee regels: de plek en de club, en daaronder de twee uitslagen.
+  De delen van de tabel krijgen dan een andere `display`, dus ze dragen hun rol (`table`, `rowgroup`, `row`, `columnheader`, `rowheader` en `cell`) ook in de code, zodat een schermlezer een tabel blijft horen.
+  Een naam breekt tussen woorden, en binnen een woord alleen als laatste uitweg.
+  Zo doen `RoundResults` en een rijkop met alleen tekst in andere tabellen dat ook (_Een naam in een tabel breekt ook zonder knop alleen bij een spatie of streepje_).
+  De tabel staat in `TableScroll`, voor het geval ze toch breder is dan haar plek.
+  In geforceerde kleuren krijgt het blokje een rand in `CanvasText`, is de ring een rand van 3 pixels en is het rondje `CanvasText` met het "!" in `Canvas`.
+- **Waarom:** `StandingsTable` heeft punten en doelsaldo en geen uitslagen, en een tweede rol zou dat component te ingewikkeld maken.
+  De grens van 15em is dezelfde als die van `RoundResults`.
+  Sommige browsers laten de tabelbetekenis vallen als een tabel een andere `display` krijgt; bij `InputTable` kon dat, omdat elk veld een eigen label heeft, maar een uitslag zegt zonder zijn kolom niet of hij thuis of uit was.
+  Een schaduw en een achtergrond verdwijnen in geforceerde kleuren, een rand niet.
+  Met de tekst van de browser op 200 procent maakt de kaart geen pagina breder, gemeten op 320, 360 en 390 pixels, met de verzonnen gegevens.
+  Op 390 pixels breekt geen naam binnen een woord.
+  Op 320 en 360 pixels gebeurt dat bij een lang woord, zoals "Heerenveen": dat is dan bijna zo breed als de regel.
+  Bij gewone tekst passen de vier kolommen op 320 pixels.
+- **Alternatieven:** `StandingsTable` uitbreiden met een kolom thuis en uit; op een smalle kaart de vier kolommen houden en de tabel laten schuiven met `TableScroll`; op een smalle kaart de tabelbetekenis laten vallen, zoals `InputTable`; een naam alleen tussen woorden laten breken en de tabel laten schuiven, zoals de strafschoppenserie (dan staan de uitslagen op 320 pixels met tekst op 200 procent buiten beeld, 57 pixels voorbij de kaart).
+
 ## Tekst breekt af volgens één basis, met een koppelteken alleen op een telefoon met grote tekst
 
 - **Datum:** 6 december 2026
@@ -6183,7 +6215,7 @@
     Een datum of tijd (`time`) doet dat in de basislaag.
     Een `mailto:`-link en een link waarvan de tekst een adres is, doen het in `link.css`.
     `Link` geeft zo'n link zelf de klasse `hf-link-address`.
-    De namen doen het bij hun component: `PlayerName`, de clubs in `Match`, `MatchHeader`, `MatchNeighbours`, `MatchPenaltySeries`, `MatchPitch`, `OnThisDay`, `RoundResults` en `ScoreGrid`, de namen in `Winner` en `WinnerList`, en een link of land in een rijkop van `DataTable`.
+    De namen doen het bij hun component: `PlayerName`, de clubs in `Match`, `MatchHeader`, `MatchNeighbours`, `MatchPenaltySeries`, `MatchPitch`, `OnThisDay`, `RoundResults`, `ScoreGrid` en `StandoutResultsTable`, de namen in `Winner` en `WinnerList`, en een link of land in een rijkop van `DataTable`.
   - Een `time` breekt ook niet binnen een woord (`overflow-wrap: normal`), zodat "2019/20" en "21:00" heel blijven.
     Uitslagen en seizoenen in tabellen en wedstrijden stonden al op één regel, met `white-space: nowrap`.
   - `overflow-wrap: anywhere` is weg waar de breedte van het vak niet van zijn langste woord afhangt, zoals in een kolom van `minmax(0, 1fr)`.

@@ -754,7 +754,11 @@ export type ClubPlace = { competition: StandingsCompetition; ours: number; seaso
  * against it. The table of a season writes the club as Wikipedia did that season, so a club
  * that changed its name is found under each of them.
  */
-export function clubKeysOf(page: Pick<ClubPage, 'club' | 'matches' | 'names'>): Set<string> {
+export function clubKeysOf(page: {
+  club: Pick<ClubPage['club'], 'name' | 'otherNames'>
+  matches: readonly Pick<PublicClubMatch, 'opponent'>[]
+  names: readonly Pick<NamePeriodLine, 'name'>[]
+}): Set<string> {
   return new Set(
     [
       page.club.name,
@@ -793,7 +797,11 @@ export function clubPlacesOf(
 
 const standingsPlaces = cacheFor(period, () => listStandingsPlaces(getDatabase().db))
 
-const clubLastWins = cacheFor(period, () => listClubLastWins(getDatabase().db))
+/**
+ * Every club we played, with its name, its other spellings and the day of our last win against
+ * it (see `listClubLastWins`). The card Opvallende uitslagen takes the names from it.
+ */
+export const getClubLastWins = cacheFor(period, () => listClubLastWins(getDatabase().db))
 
 /** One club on the card "Laatste overwinning": the last win, and how long ago. */
 export type LastWinPlace = {
@@ -832,7 +840,7 @@ export async function getClubPage(slug: string): Promise<ClubPage | undefined> {
  * all or for none.
  */
 export async function getLastWinPlaces(today: string): Promise<Record<Venue, LastWinPlace[]> | undefined> {
-  const [table, clubs] = await Promise.all([standingsPlaces(), clubLastWins()])
+  const [table, clubs] = await Promise.all([standingsPlaces(), getClubLastWins()])
   const all = lastWinsOf(table, clubs, today, 'all')
 
   if (all === undefined) {
