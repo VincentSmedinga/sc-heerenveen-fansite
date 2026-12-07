@@ -710,7 +710,7 @@ describe('the page of a club', () => {
   describe('the competitions and the goals', () => {
     const goalsOf = (html: string) => {
       const text = plain(scoreCardOf(html))
-      const found = /Doelpunten: (\d+) gemaakt, (\d+) tegen\./.exec(text)
+      const found = /Doelpunten: (\d+) voor, (\d+) tegen\./.exec(text)
 
       return found === null ? undefined : { against: Number(found[2]), for: Number(found[1]) }
     }
@@ -789,12 +789,12 @@ describe('the page of a club', () => {
       // The small chart has the caption Doelsaldo above it and the goals in the hole.
       expect(plain(scoreCardOf(all))).toMatch(/Doelsaldo\s*10–4/)
       expect(plain(scoreCardOf(league))).toMatch(/Doelsaldo\s*10–3/)
-      expect(scoreCardOf(all)).not.toContain('Gemaakt')
+      expect(scoreCardOf(all)).not.toContain('>Voor<')
     })
 
     it('says the goals as text for a screen reader, right after the charts and before the tables', async () => {
       const card = scoreCardOf(await render())
-      const sentence = card.indexOf('<p class="hf-visually-hidden">Doelpunten: 10 gemaakt, 4 tegen.</p>')
+      const sentence = card.indexOf('<p class="hf-visually-hidden">Doelpunten: 10 voor, 4 tegen.</p>')
 
       expect(sentence).toBeGreaterThan(card.lastIndexOf('hf-donut-chart-small'))
       expect(sentence).toBeLessThan(card.indexOf('<table'))

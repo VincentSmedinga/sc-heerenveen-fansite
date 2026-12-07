@@ -74,25 +74,23 @@ describe('the card Mijlpalen', () => {
     expect(html).not.toContain('aria-sort')
   })
 
-  it('has the milestone as the header of its row, with "sinds 1990/91" in every row', () => {
+  it('has the number and what it counts as the header of its row, without the Eredivisie and the season (#1998)', () => {
     const headers = [...card().matchAll(/<th scope="row">(.*?)<\/th>/gs)].map(([, header]) =>
       header?.replaceAll(/<[^>]*>/g, ''),
     )
 
-    expect(headers).toEqual([
-      '1.000e Eredivisie-wedstrijd sinds 1990/91',
-      '300e overwinning in de Eredivisie sinds 1990/91',
-      '500e doelpunt in de Eredivisie sinds 1990/91',
-    ])
+    expect(headers).toEqual(['1.000e wedstrijd', '300e overwinning', '500e doelpunt'])
   })
 
-  it('says the opponent, the score with our goals first, and the day with its year', () => {
+  it('says the opponent, the score with our goals first, and the day with its year under it', () => {
     expect(rowsOf(card())[0]).toEqual([
-      '1.000e Eredivisie-wedstrijd sinds 1990/91',
-      'Testdorp FC 3–1, 1.000e Eredivisie-wedstrijd',
-      'za 12 feb 2022',
+      '1.000e wedstrijd',
+      'Testdorp FC 3–1, 1.000e Eredivisie-wedstrijdza 12 feb 2022',
     ])
-    expect(rowsOf(card())[1]?.[1]).toBe('Voorbeeld United 3–1')
+    expect(rowsOf(card())[1]?.[1]).toMatch(/^Voorbeeld United 3–1/)
+    expect(card()).toContain(
+      '<span class="hf-meta hf-data-table-secondary"><time dateTime="2022-02-12">za 12 feb 2022</time></span>',
+    )
   })
 
   it('links a match with a page of its own and names the milestone in the link', () => {
@@ -105,25 +103,18 @@ describe('the card Mijlpalen', () => {
   })
 
   it('names only the season of a milestone whose match we do not know, and says so', () => {
-    expect(rowsOf(card())[2]).toEqual([
-      '500e doelpunt in de Eredivisie sinds 1990/91',
-      'We kennen de wedstrijd niet',
-      'Seizoen 2007/08',
-    ])
+    expect(rowsOf(card())[2]).toEqual(['500e doelpunt', 'We kennen de wedstrijd nietSeizoen 2007/08'])
   })
 
-  it('puts the day behind Toon meer, the match in the column before it', () => {
+  it('has two columns and no button Toon meer: the day is in the cell of the match', () => {
     const html = card()
 
     expect([...html.matchAll(/<th[^>]*scope="col"[^>]*>(.*?)<\/th>/g)].map(([, name]) => name)).toEqual([
       'Mijlpaal',
       'Wedstrijd',
-      'Wanneer',
     ])
-    expect(html).toMatch(/<td><a [^>]*>Testdorp FC.*?<\/td><td class="hf-more-column"><time dateTime="2022-02-12">/s)
-
-    expect(html).toContain('class="hf-data-table-more hf-flow"')
-    expect(html.match(/<th class="hf-more-column"[^>]*>(.*?)<\/th>/)?.[1]).toBe('Wanneer')
+    expect(html).not.toContain('hf-data-table-more')
+    expect(html).not.toContain('hf-more-column')
   })
 
   it('says which milestone is next and how many are to go, one as well', () => {
@@ -137,12 +128,14 @@ describe('the card Mijlpalen', () => {
     expect(card({ next: undefined })).not.toContain('Volgende')
   })
 
-  it('says that only the Eredivisie counts and which seasons were in the Eerste divisie, from the data', () => {
+  it('says once that only the Eredivisie since its first season counts, and which seasons were in the Eerste divisie', () => {
     const html = card()
 
     expect(html).toContain(
-      'Alleen de Eredivisie telt, ook bij een andere keuze. In 1991/92 en 1992/93 speelden we in de Eerste divisie.',
+      'Alleen de Eredivisie sinds 1990/91 telt, ook bij een andere keuze. In 1991/92 en 1992/93 speelden we in de Eerste divisie.',
     )
+    // The caption for a screen reader says it too, and no row does.
+    expect(html.match(/<t[hd][^>]*>[^<]*sinds/g)).toBeNull()
     expect(card({ firstDivision: ['1991/92'] })).toContain('In 1991/92 speelden we in de Eerste divisie.')
     expect(card({ firstDivision: [] })).not.toContain('Eerste divisie')
   })

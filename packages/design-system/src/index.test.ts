@@ -38,6 +38,7 @@ const components = [
   'MarkRow',
   'Match',
   'MatchHeader',
+  'MatchBars',
   'MatchIcon',
   'MatchPenaltySeries',
   'MatchPitch',

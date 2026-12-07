@@ -10,20 +10,17 @@ import type { DataTableCell, FormResult, MarkRowMark } from '@fansite/design-sys
 import {
   averagesOf,
   BarChart,
-  Button,
   Card,
   CardLink,
   DataTable,
   DescriptionList,
   Disclosure,
   DonutChart,
-  Form,
   formatAverage,
   FormChart,
   type GameLinkItem,
   GameLinks,
   Heading,
-  Input,
   List,
   MarkRow,
   Match,
@@ -44,10 +41,10 @@ import { Fragment, type ReactNode } from 'react'
 import type { MatchLinks } from './match-links'
 import type { FlowRow, HomeAwayTally, MatchData } from './matches'
 
-import { type CompetitionChoice, competitionFields, countsFor } from './competition'
+import { CleanSheetLists } from './CleanSheetLists'
+import { type CompetitionChoice, countsFor } from './competition'
 import { type Counted, counted, DataLine, missingData } from './DataLine'
 import { goalsPerMatchOf } from './goals-per-match'
-import { firstCleanSheets, moreCleanSheets } from './items-per-card'
 import { coachPeriods, creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
 import { shootOutOf } from './match-result'
 import { type MatchSource, sourceOf } from './match-sources'
@@ -85,11 +82,10 @@ import {
 import { MatchSearchLink, rowLinkText } from './MatchSearchLink'
 import { coachesCardOf, scoreCountsCard } from './matchShortcuts'
 import { splitPersonName } from './player-name'
-import { noCleanSheetSentence } from './players-top'
+import { cleanSheetsSentence, noCleanSheetSentence } from './players-top'
 import { type PointsCount, threePoints } from './points'
 import { PointsLine } from './PointsLine'
 import { comparisonSentence, type SeasonComparison } from './season-comparison'
-import { goalsPath } from './season-page'
 import { isEnglishPage, squadPageName } from './season-squad'
 import { figureCell } from './table-values'
 
@@ -203,6 +199,10 @@ export function BasedOn({
   return <DataLine limits={limits ?? []} missing={[missingData(known, played, what, noun), ...missing]} />
 }
 
+/** The two parts of `cleanSheetsSentence` as one line of text. */
+const sentenceOf = ({ count, rest }: { count?: string; rest: string }) =>
+  count === undefined ? rest : `${count} ${rest}`
+
 /** How many of the clean sheets ended 0–0, as a sentence. */
 const goallessSentence = (count: number) =>
   count === 0
@@ -210,39 +210,31 @@ const goallessSentence = (count: number) =>
     : `${formatNumber(count)} daarvan ${count === 1 ? 'eindigde' : 'eindigden'} in 0–0.`
 
 /**
- * The card of a theme page with the matches in which sc Heerenveen kept a clean sheet.
- * For a season they are short lines with the newest first, and above them how many there are
- * in how many matches. It starts with `count` lines, and the button under them loads the next
- * ones, as on the homepage: it works without JavaScript, because the form loads the page again
- * with a larger number in the address, and the part after the hash brings the visitor to the
- * first new line. `path` is the address of the page the card is on, which differs per season.
- * Over all seasons (`since`) there is no list: two sentences say how many there are, and how
- * many of those ended 0–0.
+ * The card of a theme page with the matches in which sc Heerenveen kept a clean sheet. For a
+ * season it says how many there are in how many matches, and under that the two lists Thuis and
+ * Uit with all of them, newest first (`CleanSheetLists`, which the small card on Spelers shows
+ * too). Over all seasons (`since`) there are no lists: two sentences say how many there are,
+ * and how many of those ended 0–0, with the link to the search under them.
  */
 export function CleanSheetsCard({
   competition,
-  count = firstCleanSheets,
   matches,
-  now,
-  path = goalsPath,
+  reportAddresses,
   search,
   season,
   since,
 }: {
   competition: CompetitionChoice
-  /** How many lines the list of a season shows. */
-  count?: number
   matches: PublicMatch[]
-  now: Date
-  path?: string
+  /** The addresses of the pages of the matches of the season, by `<competition>|<round>`. */
+  reportAddresses?: ReadonlyMap<string, string> | undefined
   /** The links to the matches behind the figure, in the search of matches. */
   search?: MatchLinks | undefined
   season?: string | undefined
-  /** The first season of a card that counts all seasons, which has no list. */
+  /** The first season of a card that counts all seasons, which has no lists. */
   since?: string | undefined
 }) {
   const { matches: sheets, played } = cleanSheetsOf(matches, competition)
-  const shown = sheets.slice(0, count)
 
   return (
     <Card
@@ -274,37 +266,8 @@ export function CleanSheetsCard({
         </>
       ) : (
         <>
-          <Text>{`${formatNumber(sheets.length)} keer de nul gehouden in ${formatNumber(played)} ${played === 1 ? 'wedstrijd' : 'wedstrijden'}`}</Text>
-          <List role="list">
-            {shown.map((match, index) => (
-              <List.Item id={`nul-${index + 1}`} key={`${match.matchDate}-${match.competition}-${match.opponent}`}>
-                <Match
-                  // Only played matches with both scores are in the list, so these are numbers.
-                  competition={competition === 'all' ? match.competition : undefined}
-                  {...matchMoment(match, now)}
-                  goalsAgainst={match.goalsAgainst ?? 0}
-                  goalsFor={match.goalsFor ?? 0}
-                  {...shootOutOf(match)}
-                  home={match.home}
-                  opponent={match.opponent}
-                  round={match.round}
-                  status="played"
-                />
-              </List.Item>
-            ))}
-          </List>
-          {sheets.length > shown.length && (
-            <Form action={`${path}#nul-${shown.length + 1}`} method="get">
-              {/* The form replaces the query of the address, so it carries the choice. */}
-              {Object.entries(competitionFields(competition)).map(([name, value]) => (
-                <Input key={name} name={name} type="hidden" value={value} />
-              ))}
-              <Button appearance="soft" icon="plus" name="nul" type="submit" value={String(count + moreCleanSheets)}>
-                {`Laad ${moreCleanSheets} meer`}
-              </Button>
-            </Form>
-          )}
-          <MatchSearchLink link={search?.cleanSheets()} what="waarin we de nul hielden" />
+          <Text>{sentenceOf(cleanSheetsSentence({ played, sheets: sheets.length }))}</Text>
+          <CleanSheetLists id="de-nul-gehouden" reportAddresses={reportAddresses} sheets={sheets} />
         </>
       )}
     </Card>
@@ -1346,12 +1309,12 @@ export function ScoreCountsView({
                       // The ring goes clockwise from the top: the goals against first, so the
                       // goals for come after them and sit at the left, as in "45–31".
                       { label: 'Tegen', tone: 'negative', value: goals.against },
-                      { label: 'Gemaakt', tone: 'positive', value: goals.for },
+                      { label: 'Voor', tone: 'positive', value: goals.for },
                     ]}
                     title="Doelsaldo"
                   />
                 </DonutChart.Group>
-                <Text className="hf-visually-hidden">{`Doelpunten: ${formatNumber(goals.for)} gemaakt, ${formatNumber(goals.against)} tegen.`}</Text>
+                <Text className="hf-visually-hidden">{`Doelpunten: ${formatNumber(goals.for)} voor, ${formatNumber(goals.against)} tegen.`}</Text>
               </>
             )}
             <DataTable.Group rowLength={scoreRowLength(counts)}>

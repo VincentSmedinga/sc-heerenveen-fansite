@@ -316,7 +316,8 @@ describe('the page /wedstrijden/historie', () => {
 
     expect(html.indexOf('id="resultaten-per-hoofdtrainer"')).toBeLessThan(html.indexOf('id="mijlpalen"'))
     expect(html.indexOf('id="mijlpalen"')).toBeLessThan(html.indexOf('id="records-link-heading"'))
-    expect(card).toContain('250e Eredivisie-wedstrijd sinds 1990/91')
+    expect(card).toContain('250e wedstrijd')
+    expect(card).toContain('Alleen de Eredivisie sinds 1990/91 telt')
     expect(card).toContain('Testdorp FC')
     expect(card).toContain('Volgende: de 100e overwinning, nog 9 te gaan.')
   })
@@ -329,7 +330,7 @@ describe('the page /wedstrijden/historie', () => {
     }
 
     expect(all).toContain(
-      'Alleen de Eredivisie telt, ook bij een andere keuze. In 1991/92 speelden we in de Eerste divisie.',
+      'Alleen de Eredivisie sinds 1990/91 telt, ook bij een andere keuze. In 1991/92 speelden we in de Eerste divisie.',
     )
   })
 

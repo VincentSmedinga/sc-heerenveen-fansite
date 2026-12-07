@@ -60,6 +60,7 @@ describe('PlayerFiguresTable', () => {
     const headers = screen.getAllByRole('columnheader')
 
     expect(headers.map((header) => header.textContent)).toEqual([
+      '#plaats',
       'Speler',
       'minuten',
       'basis',
@@ -70,7 +71,7 @@ describe('PlayerFiguresTable', () => {
       'geel',
       'rood',
     ])
-    expect(headers.slice(1).every((header) => header.querySelectorAll('svg[aria-hidden="true"]').length === 1)).toBe(
+    expect(headers.slice(2).every((header) => header.querySelectorAll('svg[aria-hidden="true"]').length === 1)).toBe(
       true,
     )
     expect(headers.every((header) => header.getAttribute('scope') === 'col')).toBe(true)
@@ -91,13 +92,13 @@ describe('PlayerFiguresTable', () => {
       within(screen.getByRole('row', { name: /Proefman/u }))
         .getAllByRole('cell')
         .map((cell) => cell.textContent),
-    ).toEqual(['1.710', '18', '1', '1', '5', '2', '3', '0'])
+    ).toEqual(['1', '1.710', '18', '1', '1', '5', '2', '3', '0'])
     // A player of the bench who did not come on has a row with zeros.
     expect(
       within(screen.getByRole('row', { name: /Nepper/u }))
         .getAllByRole('cell')
         .map((cell) => cell.textContent),
-    ).toEqual(['0', '0', '0', '0', '0', '0', '0', '0'])
+    ).toEqual(['2', '0', '0', '0', '0', '0', '0', '0', '0'])
     expect(document.querySelectorAll('tbody th[scope="row"]')).toHaveLength(3)
   })
 
@@ -143,10 +144,17 @@ describe('PlayerFiguresTable', () => {
     expect(itemOf('.hf-table-legend-stop-closed')).toBe('assists.')
   })
 
-  it('has no bars and no place column', () => {
+  it('has no bars', () => {
     const { container } = render(<PlayerFiguresTable {...props} />)
 
     expect(container.querySelector('.hf-bar')).toBeNull()
-    expect(screen.queryByRole('columnheader', { name: 'plaats' })).toBeNull()
+  })
+
+  it('numbers the rows in the first column, in the order it is given (#1998)', () => {
+    const { container } = render(<PlayerFiguresTable {...props} rows={[...rows].reverse()} />)
+
+    expect(screen.getByRole('columnheader', { name: 'plaats' })).toBeTruthy()
+    expect([...container.querySelectorAll('tbody td.hf-rank')].map((cell) => cell.textContent)).toEqual(['1', '2', '3'])
+    expect(container.querySelector('tbody tr')?.firstElementChild?.className).toBe('hf-numeric hf-rank')
   })
 })

@@ -1368,8 +1368,11 @@ await withEmptyDatabase((database) =>
       assert.equal(themePage.status, 200)
       assert.match(themeHtml, new RegExp(`<title>${title} \\d{4}/\\d{2}[^<]*</title>`))
       assert.match(themeHtml, new RegExp(`<h1 class="hf-heading-1">${title}</h1></div><div class="hf-page-toolbar"`))
+      // The lists Thuis and Uit of De nul gehouden have headings of their own (#2002).
       assert.deepEqual(
-        [...themeHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
+        [...themeHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)]
+          .filter(([, , id]) => !/^de-nul-gehouden-(thuis|uit)$/.test(id))
+          .map(([, level, id]) => `${level} ${id}`),
         cards.map((id) => `2 ${id}`),
       )
       assert.deepEqual(
@@ -1397,8 +1400,7 @@ await withEmptyDatabase((database) =>
       assert.equal(pickedTheme.headers.get('location'), `/wedstrijden/${theme}/alle?competitie=eredivisie`)
       assert.equal((await fetch(`${origin}/wedstrijden/${theme}?competitie=onzin`)).status, 404)
     }
-    // The charts of Doelpunten per kwartier stand in one wrapper with their table, and the list
-    // of De nul gehouden asks for more on the address of the page.
+    // The charts of Doelpunten per kwartier stand in one wrapper with their table.
     const goalsHtml = await (await fetch(`${origin}/wedstrijden/doelpunten`)).text()
     assert.deepEqual(wayOf(goalsHtml, 'scorers-link-heading')[0], '/spelers/doelpunten')
     assert.match(wayOf(goalsHtml, 'scorers-link-heading')[1], /Naar de doelpuntenmakers$/)
@@ -1809,18 +1811,15 @@ await withEmptyDatabase((database) =>
     )
     assert.ok(playersHtml.indexOf('id="in-het-kort"') < playersHtml.indexOf('id="more-of-players-heading"'))
     assert.ok(playersHtml.indexOf('id="more-of-players-heading"') < playersHtml.indexOf('id="kort-topscorers"'))
-    // Below it are the small cards of the top of the season, each linking to its large card.
+    // Below it are the small cards of the top of the season: Topscorers links to its large
+    // card, and De nul gehouden lists its matches instead (#2002).
     assert.doesNotMatch(playersHtml, /cijfers-van-dit-seizoen/)
-    for (const [id, link] of [
-      ['kort-topscorers', '/spelers/doelpunten#doelpuntenmakers'],
-      ['kort-de-nul-gehouden', '/wedstrijden/doelpunten#de-nul-gehouden'],
-    ]) {
-      const card = new RegExp(`<section class="hf-card hf-card-soft" aria-labelledby="${id}">.*?</section>`, 's').exec(
+    const smallCard = (id) =>
+      new RegExp(`<section class="hf-card hf-card-soft" aria-labelledby="${id}">.*?</section>`, 's').exec(
         playersHtml,
       )?.[0]
-      assert.ok(card, `/spelers has the card ${id}`)
-      assert.ok(card.includes(`href="${link}"`), `the card ${id} links to ${link}`)
-    }
+    assert.ok(smallCard('kort-topscorers')?.includes('href="/spelers/doelpunten#doelpuntenmakers"'))
+    assert.ok(smallCard('kort-de-nul-gehouden'), '/spelers has the card kort-de-nul-gehouden')
     assert.match(playersHtml, closedWikipediaCredit)
     // The route behind the season picker sends the visitor on to the page of the season.
     const pickedPlayers = await fetch(`${origin}/spelers/kies?seizoen=2099-00`, { redirect: 'manual' })
@@ -2308,7 +2307,7 @@ await withEmptyDatabase((database) =>
     // and last the number of matches, in the short form.
     assert.match(
       clubHtml,
-      /id="uitslagen-geteld".*?hf-donut-chart-group.*?hf-donut-chart-small.*?Doelpunten: \d+ gemaakt, \d+ tegen\..*?<th scope="col"><span aria-hidden="true">\w+ \d+×.*?<th[^>]* scope="col">Competitie<\/th>/s,
+      /id="uitslagen-geteld".*?hf-donut-chart-group.*?hf-donut-chart-small.*?Doelpunten: \d+ voor, \d+ tegen\..*?<th scope="col"><span aria-hidden="true">\w+ \d+×.*?<th[^>]* scope="col">Competitie<\/th>/s,
     )
     assert.doesNotMatch(clubHtml, /\d+ keer (?:gewonnen|gelijk|verloren)/)
     // Voorbeeld United was visited twice in the league, in a stadium with two names, so it has

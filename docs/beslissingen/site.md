@@ -2328,6 +2328,7 @@
   Het eerste diagram heeft nu waarden rond de ring en heeft die breedte nodig.
   Met meer dan 18 uitslagen heeft het geen waarden, en blijven de twee naast elkaar.
   Zie _Een donut toont rond de ring alleen de waarden_ in `designsysteem.md`.
+- **Later:** sinds 7 december 2026 hoort een schermlezer bij de ring Doelsaldo "Doelpunten: 45 voor, 31 tegen." (zie _Doelpunten in een wedstrijd en de ring Doelsaldo zeggen Voor en Tegen_).
 
 ## Tegenstanders heeft een zijkolom met de kaart Gemiddeld resultaat, en "Alle tegenstanders" is wit
 
@@ -3492,6 +3493,7 @@
 - **Later:** vervangt de kaarten die #493 vroeg, en vult _De cijfers van een speler staan in een eigen tabel, per seizoen en competitie_ in `importer.md` aan.
 - **Later:** sinds 1 december 2026 zegt de kaart van een afgelopen seizoen "In de verslagen van 2007/08 staat geen assist." (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site.md`.
 - **Later:** zie _Spelers · Cijfers heeft de kaarten Negentig minuten, Starters en Finishers_ (2 december 2026): drie kaarten lezen ook alleen de verslagen en zeggen hoeveel wedstrijden ze tellen, zoals Assists en Minuten.
+- **Later:** zie _De kaarten Minuten tonen het deel van de speeltijd_ (7 december 2026): Minuten toont per plaats een percentage, en de tabel Alle spelers nummert zijn rijen (zie _Alle spelers nummert zijn rijen_).
 
 ## De cijfers van Wikipedia blijven een controle op onze verslagen, en een verschil gaat naar het logboek
 
@@ -6088,6 +6090,8 @@
   De links in de rijen van een tabel heten nog "Toon de …".
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): dit geldt nu voor de themapagina's, en Per competitie staat op Beker en Europa.
 - **Later:** zie _Per competitie staat op Historie en volgt de schakelaar_ (4 december 2026, #1938): Per competitie staat nu op Historie, en haar rijen linken zoals hier.
+- **Later:** zie _De nul gehouden toont bij een seizoen twee lijsten, Thuis en Uit_ (7 december 2026, #2002): De nul gehouden linkt alleen bij alle seizoenen naar Zoeken.
+  Bij een seizoen staan alle wedstrijden op de kaart zelf.
 
 ## Overal een `Match`, en `ShortMatch` vervalt
 
@@ -6101,6 +6105,7 @@
 - **Alternatieven:** een eigenschap `showCompetition` op `Match` (meer API, terwijl weglaten van `competition` hetzelfde doet); de eerste regel van `Match` aanpassen zodat de datum altijd bovenaan staat (de eigenaar wil dat later bekijken).
 - **Later:** zie _`Match` is voor een volledige lijst, `ShortMatch` voor een selectie_ (4 november 2026).
 - **Later:** zie _De lijnen tussen rijen staan in één CSS-bestand_ in `designsysteem.md` (25 november 2026): de lijnen staan nu in `row-lines.css`, en de regels voor een naam boven een wedstrijd zijn weg.
+- **Later:** zie _De nul gehouden toont bij een seizoen twee lijsten, Thuis en Uit_ (7 december 2026, #2002): De nul gehouden toont geen `Match` meer, maar een korte regel met de tegenstander en de uitslag.
 
 ## Stadion en scheidsrechter staan alleen op de lijsten met detail
 
@@ -6269,6 +6274,8 @@
 - **Later:** zie _Elk aantal vanaf 1.000 krijgt een punt_ (30 november 2026) in `redactie.md`: de zin schrijft nu "1.170".
 - **Later:** sinds 1 december 2026 geldt de zin met "Nog niet" alleen voor het lopende seizoen (#1821); zie _Een afgelopen seizoen zegt niet "nog"_.
 - **Later:** sinds 2 december 2026 staat naast de vier kaarten de kaart "Meer van 2026/27", met één feit en één link per thema (zie _De korte kaarten op Spelers blijven naast Meer van 2026/27_, #1891).
+- **Later:** zie _De nul gehouden toont bij een seizoen twee lijsten, Thuis en Uit_ (7 december 2026, #2002): de kleine kaart De nul gehouden noemt de laatste keer niet meer en heeft geen link, maar toont alle wedstrijden van het seizoen in twee lijsten.
+  De andere drie kaarten blijven zoals hier.
 
 ## De kwaliteit van wedstrijden staat onder Wedstrijden, en elk onderwerp krijgt zijn eigen kwaliteitslijst
 
@@ -8813,6 +8820,7 @@
   Ook op een telefoon naast elkaar.
   De koppen "Nieuw" en "Niet meer in de selectie" houden.
   Een zachte kaart.
+- **Later:** zie _De delen van Mutaties heten Plus en Min_ (7 december 2026): de koppen zijn "Plus 3" en "Min 5", met de ankers `#plus` en `#min`; de plek en de kolommen blijven.
 
 ## De mutaties staan op achternaam
 
@@ -8822,6 +8830,7 @@
 - **Waarom:** zonder kopjes per positie zoek je een naam het snelst op alfabet.
 - **Alternatieven:** de volgorde van de kaart "Selectie".
   Ook de selectie op achternaam.
+- **Later:** sinds 7 december 2026 heten de delen "Plus" en "Min" (zie _De delen van Mutaties heten Plus en Min_); de volgorde blijft.
 
 ## De kaarten in de smalle kolom van een wedstrijdpagina staan in één sectie
 
@@ -9070,6 +9079,8 @@
 - **Alternatieven:** de lijst overal weg; een donut met de verdeling (de kaart Uitslagen geteld toont de uitslagen al).
 - **Keuzes bij het bouwen:** de twee zinnen vormen samen één alinea.
   De pagina met alle seizoenen leest `?nul=` niet meer.
+- **Later:** zie _De nul gehouden toont bij een seizoen twee lijsten, Thuis en Uit_ (7 december 2026, #2002): een seizoen houdt geen lijst met een knop, maar krijgt de twee lijsten Thuis en Uit.
+  Bij alle seizoenen blijven de twee zinnen en de link.
 
 ## Een scheidsrechter telt bij alle seizoenen mee vanaf 5 wedstrijden
 
@@ -9201,6 +9212,7 @@
   Ze volgen de breedte van de kaart, dus een kaart in een brede kolom toont vanzelf meer.
 - **Waarom:** de lijsten blijven lang, telefoons blijven smal en tekst kan groter.
 - **Alternatieven:** alles tonen op de ruimere pagina's.
+- **Later:** zie _De nul gehouden toont bij een seizoen twee lijsten, Thuis en Uit_ (7 december 2026, #2002): De nul gehouden heeft geen "Laad 5 meer" meer, en toont alle wedstrijden van een seizoen.
 
 ## Het meest op Rondom is de drukste thuiswedstrijd
 
@@ -9611,6 +9623,7 @@
   Twaalf rijen passen op één kaart, en met de regel over de volgende mijlpaal heeft de kaart ook iets te vertellen over wat komt.
   Van vóór 1990 hebben we geen wedstrijden, dus "de 1.000e" is geen clubrecord.
 - **Alternatieven:** ook de Eerste divisie tellen (de 1.000e valt dan in 2019/20); de schakelaar volgen en bij Alles en Europa te weinig tellen; alleen de zes grootste mijlpalen; dezelfde twaalf zonder de regel met de volgende; één zin boven de tabel in plaats van "sinds 1990/91" in elke rij; de wedstrijd raden bij een seizoen met ontbrekende uitslagen.
+- **Later:** zie _Mijlpalen noemt de Eredivisie en het seizoen één keer, en de dag staat onder de wedstrijd_ (7 december 2026): een rij zegt niet meer "sinds 1990/91", dat staat één keer onder de tabel, en de dag staat onder de wedstrijd in plaats van achter "Toon meer"; de rijen, de telling en de regel "Volgende" blijven.
 
 ## Historie toont de hoofdtrainers als vlakken in Seizoen voor seizoen
 
@@ -9679,6 +9692,7 @@
 - **Waarom:** je vergelijkt per aantal wat we maakten en kregen, en de tabel geeft dezelfde cijfers aan wie de grafiek niet ziet.
   De grafiek is voor een schermlezer verborgen en de tabel is zijn tekst.
 - **Alternatieven:** horizontale paren; twee ringen en een tabel zoals Doelpunten per kwartier; twee losse staafgrafieken; de tabel achter "Toon tabel".
+- **Later:** sinds 7 december 2026 heet de legenda Voor en Tegen (zie _Doelpunten in een wedstrijd en de ring Doelsaldo zeggen Voor en Tegen_).
 
 ## Gemaakt is effen groen en Gekregen effen rood, zonder patroon
 
@@ -9689,6 +9703,7 @@
   De legenda, de kopjes en de zin zeggen dat, Gemaakt staat altijd links en elke staaf heeft zijn waarde erboven.
   De toegankelijkheid van alle grafieken, met een vorm naast de kleur, komt in een eigen issue (#1875), en deze kaart is daar het eerste proefgeval.
 - **Alternatieven:** groen en gearceerd zand, dat de verkeerde lezing van een rode staaf voorkomt en een vorm toevoegt.
+- **Later:** sinds 7 december 2026 heten de reeksen "Voor" en "Tegen" (zie _Doelpunten in een wedstrijd en de ring Doelsaldo zeggen Voor en Tegen_); de tonen blijven.
 
 ## De schaal van Doelpunten in een wedstrijd loopt naar boven tot een rond getal met ronde stappen
 
@@ -10711,3 +10726,96 @@
   In de 395 opstellingsregels van 2025/26 en 2026/27 kwam geen enkel nummer voor dat afweek van de selectie op die dag.
   Een echte wissel van nummer loopt via Vorig rugnummer.
 - **Alternatieven:** het nummer als tekst in de kolom (dubbel met de keuzelijst); het nummer als tekst met een knop voor een ander nummer in deze wedstrijd (een extra knop in elke rij voor iets wat niet voorkomt); het veld houden en altijd vooraf invullen (het veld blijft, met het werk en de twijfel).
+
+## De nul gehouden toont bij een seizoen twee lijsten, Thuis en Uit
+
+- **Datum:** 7 december 2026
+- **Besluit:** de grote kaart op Wedstrijden › Doelpunten en de kleine kaart op Spelers tonen bij een seizoen alle wedstrijden waarin we de nul hielden, in twee lijsten: Thuis en Uit (#2002).
+  - **De lijsten:** elke lijst heeft de nieuwste wedstrijd bovenaan.
+    Een regel heeft de tegenstander en de uitslag, de thuisclub eerst, en eronder klein en grijs de competitie en de ronde.
+  - **Wat vervalt:** bij een seizoen de link naar Zoeken, de knop "Laad 5 meer" met `?nul=` en de ankers `nul-1`, `nul-2` enzovoort.
+    Op de kleine kaart vervallen de zin over de laatste keer en de link naar de grote kaart.
+  - **Bij alle seizoenen** blijft de grote kaart zoals ze was: het aantal, de zin over 0–0 en de link naar Zoeken.
+  - **Eén stuk code:** beide kaarten gebruiken `CleanSheetLists`, gemaakt met `CardColumns`, `Card`, `Heading`, `List`, `Link` en `Text` uit het designsysteem, zonder nieuw onderdeel.
+  - **Het uiterlijk:** elke wedstrijd heeft een dunne lijn erboven, zonder opsommingsteken en zonder extra ruimte (`List` met `lines`).
+    Thuis en Uit staan naast elkaar, ook in de smalle kaart op Spelers en op een telefoon (`CardColumns` met `compact`).
+    Alleen bij grote tekst staan ze onder elkaar.
+    De projecteigenaar koos dat bij de review: zo leest het rijtje als de tabellen van Hoe de wedstrijden verlopen.
+    De twee eigenschappen zijn nieuw in het designsysteem (zie _Een lijst kan lijnen hebben, en twee korte delen staan ook smal naast elkaar_ in `designsysteem.md`).
+- **Waarom:** thuis en uit apart zegt meer dan één lijst.
+  Een seizoen heeft hoogstens zo'n twaalf wedstrijden per kant, dus de hele lijst past.
+- **Alternatieven:** echte tabellen met kolomkoppen (een tweede regel onder een link past niet in een cel); lijsten met opsommingstekens en ruimte tussen de wedstrijden, die alleen in een brede kaart naast elkaar staan (minder rustig, en op Spelers altijd onder elkaar); vijf per kant op de kleine kaart, met de link naar de grote kaart; lijsten ook bij alle seizoenen (honderden regels).
+- **Keuzes bij het bouwen:**
+  - De grijze regel noemt de competitie ook als de schakelaar één competitie kiest, zoals de beschrijving van het issue zegt.
+  - "n.v." en "n.s." staan er zoals bij `Match`, maar zonder `abbr`: de site schrijft geen HTML-elementen buiten het designsysteem.
+    Daarom staat er onder de lijsten een regel met de volle woorden, zoals `MatchLegend` doet, als een wedstrijd ze gebruikt.
+  - De adressen van de pagina's leest de pagina met `getReportAddresses`.
+    Lukt dat niet, dan staan de regels er zonder links en komt de fout in het log.
+
+## Een regel van De nul gehouden is een link als de wedstrijd een eigen pagina heeft
+
+- **Datum:** 7 december 2026
+- **Besluit:** de regel met de tegenstander en de uitslag is een link naar de pagina van de wedstrijd als die er is, en anders gewone tekst, zoals bij `Match` (#2002).
+  Een schermlezer hoort eerst de kant en dan de uitslag in woorden, zoals "thuis tegen Ajax, 2 tegen 0", zodat de regel ook buiten de lijst zegt welke wedstrijd het is.
+  De naam van een link eindigt met "verslag".
+- **Waarom:** zo werkt een wedstrijd overal op de site, en een link naar Zoeken voor één wedstrijd zegt niets wat de regel niet al zegt.
+- **Alternatieven:** elke regel een link naar Zoeken.
+
+## De kaarten Minuten tonen het deel van de speeltijd
+
+- **Datum:** 7 december 2026
+- **Besluit:** de kleine kaart Minuten op Spelers en de kaart Minuten op Spelers › Speeltijd tonen per plaats het deel van de speeltijd als percentage, en niet meer de minuten (#1998).
+  - **Het deel:** de minuten van de speler gedeeld door het maximum van de verslagen, `maxMinutes`: 90 per wedstrijd, en 120 bij een verlenging.
+    De zin onder beide kaarten noemt dat maximum: "Van het maximum van 1.080 minuten in 12 wedstrijden."
+  - **De schrijfwijze:** "100%" zonder decimaal, en anders één decimaal met een komma, zoals "87,5%" en "50,0%" (`playingTimeShare`).
+    Een deel dat naar 100 zou afronden, blijft "99,9%", zodat alleen wie elke minuut speelde "100%" heeft.
+  - **De plaatsen en de staven** volgen nog steeds de minuten, dus de volgorde verandert niet.
+  - **De kolom** van de grote kaart heeft het pictogram van de minuten en heet voor een schermlezer en in de legenda "deel van de speeltijd".
+    Dat is een uitzondering op de regel dat elke kolom een eigen pictogram heeft, zoals bij "volle wedstrijden" van Negentig minuten.
+    Het deel is de speeltijd zelf, als percentage, dus het pictogram van de minuten zegt wat de kolom meet.
+    De legenda en de naam voor een schermlezer zeggen welk getal er staat, en het teken % staat bij elk getal.
+  - **Het designsysteem:** een rij van `BarList` en van `TopScorersTable` kan een eigen `text` hebben, die in plaats van het getal staat.
+- **Waarom:** de kaarten ernaast tonen de minuten al.
+  Een percentage zegt meteen hoeveel van het seizoen een speler speelde, ook als een seizoen nog maar een paar verslagen heeft.
+- **Alternatieven:** het percentage met een eenheid in `BarList` (`unit="%"`; dan wordt 50 "50%" en niet "50,0%"); de minuten met het percentage erachter (een smalle kaart heeft daar geen ruimte voor); hele percentages (bij een paar wedstrijden zeggen ze te weinig).
+
+## Alle spelers nummert zijn rijen
+
+- **Datum:** 7 december 2026
+- **Besluit:** de tabel Alle spelers op Spelers › Speeltijd heeft een eerste kolom met een nummer per rij: 1 voor de bovenste speler, 2 voor de volgende, enzovoort (#1998).
+  De kolom staat in `PlayerFiguresTable` zelf, met de kop "#" en voor een schermlezer "plaats", in een `PlaceCell`, zoals de andere ranglijsten.
+  Spelers met evenveel minuten hebben elk een eigen nummer.
+- **Waarom:** het issue vraagt een nummer per rij, en de tabel is een lijst om een speler op te zoeken, geen ranglijst.
+  Een eigen nummer per rij zegt hoe ver je in de lijst bent.
+- **Alternatieven:** gedeelde plaatsen bij evenveel minuten, met ⋮ zoals in `TopScorersTable` (onderaan staan dan veel spelers met 0 minuten op één plaats); het nummer alleen op de site en niet in het component (de tabel komt maar op één plek voor).
+
+## De delen van Mutaties heten Plus en Min
+
+- **Datum:** 7 december 2026
+- **Besluit:** de twee delen van de kaart Mutaties heten "Plus" en "Min", met het aantal erachter zonder haakjes: "Plus 3" en "Min 5" (#1998).
+  De ankers volgen de koppen: `#plus` en `#min`.
+  De oude ankers `#erin` en `#eruit` vervallen zonder doorverwijzing.
+- **Waarom:** het zijn kortere koppen, en het aantal leest als een saldo.
+  Een anker hoort bij zijn kop, en een oud anker zou alleen een link van buiten helpen die er niet is.
+- **Alternatieven:** "Erin (3)" en "Eruit (5)" houden; de oude ankers ernaast laten werken.
+
+## Mijlpalen noemt de Eredivisie en het seizoen één keer, en de dag staat onder de wedstrijd
+
+- **Datum:** 7 december 2026
+- **Besluit:** een rij van de kaart Mijlpalen zegt alleen het getal en wat het telt: "1.000e wedstrijd", "500e overwinning", "1.500e doelpunt" (#1998).
+  - **De regel onder de tabel** zegt één keer dat het om de Eredivisie sinds het eerste seizoen gaat: "Alleen de Eredivisie sinds 1990/91 telt, ook bij een andere keuze."
+  - **De kolom Wanneer vervalt:** de dag staat als grijze regel onder de wedstrijd, in dezelfde cel.
+    Daarmee is de knop "Toon meer" niet meer nodig.
+    Bij een mijlpaal zonder bekende wedstrijd staat het seizoen in die grijze regel.
+  - **Voor een schermlezer** zegt de link van een wedstrijd nog steeds welke mijlpaal het is, met de hele naam: ", 1.000e Eredivisie-wedstrijd".
+- **Waarom:** "sinds 1990/91" in elke rij herhaalde twaalf keer hetzelfde.
+  Met de dag onder de wedstrijd past de tabel in twee kolommen op een telefoon, zonder knop.
+- **Alternatieven:** "sinds 1990/91" in elke rij houden; de dag achter "Toon meer" houden.
+
+## Doelpunten in een wedstrijd en de ring Doelsaldo zeggen Voor en Tegen
+
+- **Datum:** 7 december 2026
+- **Besluit:** de kaart Doelpunten in een wedstrijd noemt haar reeksen "Voor" en "Tegen", in de legenda, de koppen en het bijschrift van de tabel ("… doelpunten voor en tegen") (#1998).
+  De ring Doelsaldo noemt zijn delen ook "Voor" en "Tegen", en een schermlezer hoort "Doelpunten: 45 voor, 31 tegen.".
+- **Waarom:** zo heten ze op de rest van de site, en de ring mengde "Gemaakt" en "Tegen".
+- **Alternatieven:** "Gemaakt" en "Gekregen" houden, ook in de ring.

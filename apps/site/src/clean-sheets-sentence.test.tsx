@@ -25,14 +25,7 @@ const sheet = (round: number, goalsFor: number, competition: PublicMatch['compet
 /** The paragraph of the card of all seasons. */
 const sentences = (matches: PublicMatch[], competition: CompetitionChoice = 'all') =>
   /<p>([^<]*de nul gehouden[^<]*)<\/p>/u.exec(
-    renderToStaticMarkup(
-      <CleanSheetsCard
-        competition={competition}
-        matches={matches}
-        now={new Date('2026-11-30T12:00:00Z')}
-        since="1990/91"
-      />,
-    ),
+    renderToStaticMarkup(<CleanSheetsCard competition={competition} matches={matches} since="1990/91" />),
   )?.[1]
 
 describe('the sentences of De nul gehouden over all seasons', () => {

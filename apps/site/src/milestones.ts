@@ -67,7 +67,17 @@ const valueOf = (kind: MilestoneKind, { goalsAgainst, goalsFor }: AllMatch) =>
 /** The ordinal of a number as the card writes it, with the point of thousands: `1.000e`. */
 export const ordinalOf = (number: number) => `${formatNumber(number)}e`
 
-/** The number with what it counts, as a row header says it: `1.000e Eredivisie-wedstrijd`. */
+/**
+ * The number with what it counts, as a row header says it: `1.000e wedstrijd`. The line under
+ * the table says that it is the Eredivisie, once for every row (#1998).
+ */
+export const milestoneShortName = (kind: MilestoneKind, number: number) =>
+  `${ordinalOf(number)} ${kind === 'matches' ? 'wedstrijd' : kind === 'wins' ? 'overwinning' : 'doelpunt'}`
+
+/**
+ * The number with what it counts and where, as a screen reader hears it in the link of the
+ * match: `1.000e Eredivisie-wedstrijd`.
+ */
 export const milestoneName = (kind: MilestoneKind, number: number) =>
   kind === 'matches'
     ? `${ordinalOf(number)} Eredivisie-wedstrijd`

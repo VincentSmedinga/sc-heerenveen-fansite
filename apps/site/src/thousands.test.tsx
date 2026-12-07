@@ -136,9 +136,7 @@ describe('the figures of the matches', () => {
     const html = textOf(
       <CleanSheetsCard
         competition="all"
-        count={1}
         matches={many as unknown as PublicMatch[]}
-        now={new Date('2026-11-30T12:00:00Z')}
         search={{
           cleanSheets: () => ({ count: 1001, href: '/' }),
           score: () => undefined,
@@ -164,7 +162,7 @@ describe('the figures of the matches', () => {
     expect(html).toContain('Winst 1.200×')
     expect(html).toContain('Winst, 1.200 keer')
     expect(html).toContain('>1.200×<')
-    expect(html).toContain('Doelpunten: 1.892 gemaakt, 1.817 tegen.')
+    expect(html).toContain('Doelpunten: 1.892 voor, 1.817 tegen.')
     expect(html).toContain('>1.892–1.817<')
     expect(html).toContain('hf-donut-chart-total">1.200<')
   })

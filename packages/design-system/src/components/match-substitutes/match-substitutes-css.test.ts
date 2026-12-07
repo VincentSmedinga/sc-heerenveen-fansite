@@ -19,6 +19,10 @@ describe('match-substitutes.css', () => {
     expect(css).toMatch(/\.hf-match-substitutes-columns \{\s*display: grid/u)
   })
 
+  it('gives a single list in a group the full width', () => {
+    expect(css).toMatch(/&:has\(> :only-child\) \{\s*grid-template-columns: 1fr;/u)
+  })
+
   it('keeps the disc its size when the text is long', () => {
     expect(css).toMatch(/\.hf-pitch-player-disc \{\s*flex: none/u)
   })

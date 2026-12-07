@@ -12,6 +12,9 @@ import { withoutIcons } from '#src/without-icons'
 
 import SeasonPlayersPage, { generateMetadata } from './page'
 
+// The pages of the matches come from the database; a test that needs one gives it.
+vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+
 // Only the queries are replaced: the page of a season is the real one.
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -102,14 +105,14 @@ describe('the page of an earlier season, /spelers/2025-26', () => {
     expect(getSquadSummary).toHaveBeenCalledWith(squadData, '2025/26', expect.any(Date))
   })
 
-  it('has the heading Spelers, without the season, the card Selectie, and the links to the large cards of that season', async () => {
+  it('has the heading Spelers, without the season, the card Selectie, and the link to Doelpunten of that season', async () => {
     const html = await render()
 
     expect(html).toContain('<h1 class="hf-heading-1">Spelers</h1>')
     expect(html).not.toContain('Spelers 2025/26</h1>')
     expect(html).toContain('id="selectie"')
     expect(html).toContain('href="/spelers/doelpunten/2025-26#doelpuntenmakers"')
-    expect(html).toContain('href="/wedstrijden/doelpunten/2025-26#de-nul-gehouden"')
+    expect(html).not.toContain('#de-nul-gehouden')
     expect(html).not.toContain('<table')
   })
 

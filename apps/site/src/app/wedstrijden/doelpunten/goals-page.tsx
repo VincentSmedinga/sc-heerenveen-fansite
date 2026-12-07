@@ -5,17 +5,17 @@ import { notFound } from 'next/navigation'
 
 import { parseCompetition } from '#src/competition'
 import { GoalsInAMatchCard } from '#src/GoalsInAMatchCard'
-import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
-import { choiceFor, cleanSheetsOf, homeAwayOf, parseCleanSheetCount } from '#src/matches'
+import { choiceFor, cleanSheetsOf, homeAwayOf } from '#src/matches'
 import { CleanSheetsCard, GoalsPerQuarterCard, SourceCredit } from '#src/MatchViews'
 import { matchPenaltiesOf } from '#src/penalties'
 import { PenaltiesCard } from '#src/PenaltiesCard'
 import { goalsPath, loadSeasonPage, type SearchParams } from '#src/season-page'
+import { readReportAddresses } from '#src/season-report-addresses'
 import { seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { goalsKeyFigures } from '#src/statistics-key-figures'
-import { readAllMatches, readSearchableMatches, themeSeasonMetadata } from '#src/theme-data'
+import { readAllMatches, themeSeasonMetadata } from '#src/theme-data'
 import { goalsSince, ScorersLinkCard, sinceLine } from '#src/ThemeLinks'
 import { NoMatchesYet, ThemeChoices, ThemePage } from '#src/ThemePage'
 
@@ -37,8 +37,8 @@ export const goalsMetadata = (season: string): Promise<Metadata> =>
  * and the side column De nul gehouden, Strafschoppen and the card with the link "Wie
  * scoorden?". The line under the key figures counts all seasons and links to them (see
  * `sinceLine`). The figures and the cards count all the matches, or those of one choice of
- * competition; a choice without a match in the season counts them all. The list of De nul
- * gehouden grows with `?nul=`, on this address. A season that is over has its cards put the
+ * competition; a choice without a match in the season counts them all. The lines of De nul
+ * gehouden link to the pages of their matches. A season that is over has its cards put the
  * season on the image.
  *
  * A season without a played match has a sentence in place of the figures and the cards. A
@@ -46,7 +46,7 @@ export const goalsMetadata = (season: string): Promise<Metadata> =>
  * twice, are the page "niet gevonden".
  */
 export async function GoalsPage({ searchParams, season }: { searchParams: Promise<SearchParams>; season: string }) {
-  const { competitie, nul } = await searchParams
+  const { competitie } = await searchParams
   const chosen = parseCompetition(competitie)
   const loaded = await loadSeasonPage(season, goalsPath)
 
@@ -86,8 +86,10 @@ export async function GoalsPage({ searchParams, season }: { searchParams: Promis
   const competition = choiceFor(data.matches, chosen)
   // The cards of a season that is over say which one on their image.
   const imageSeason = season === seasonOf(now) ? undefined : season
-  const [searchable, allMatches] = await Promise.all([readSearchableMatches(goalsPath), readAllMatches(goalsPath)])
-  const search = matchLinksOf(searchable, { competition, season })
+  const [allMatches, reportAddresses] = await Promise.all([
+    readAllMatches(goalsPath),
+    readReportAddresses(goalsPath, season),
+  ])
 
   return (
     <ThemePage
@@ -135,11 +137,8 @@ export async function GoalsPage({ searchParams, season }: { searchParams: Promis
           <>
             <CleanSheetsCard
               competition={competition}
-              count={parseCleanSheetCount(nul)}
               matches={data.matches}
-              now={now}
-              path={address}
-              search={search}
+              reportAddresses={reportAddresses}
               season={imageSeason}
             />
             <PenaltiesCard {...matchPenaltiesOf(data.matches, competition)} />

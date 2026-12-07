@@ -120,6 +120,7 @@ export function PasteOutcome({ state }: { state: PasteRead_ }) {
               <List.Item key={`${choice.line}-${choice.message}`}>
                 {choice.message}
                 {choice.names.length === 0 ? '' : ` Het kan ${choice.names.join(' of ')} zijn.`}
+                {choice.left === undefined ? '' : ` ${choice.left}`}
               </List.Item>
             ))}
           </List>

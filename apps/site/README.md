@@ -417,7 +417,8 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
   Een wedstrijd met een `note` in de database (een gestaakte wedstrijd die later is uitgespeeld) toont die tekst als laatste regel onder de wedstrijd, ook onder die zin.
   `MatchLine` in `src/MatchViews.tsx` geeft hem door aan `Match`.
   Programma, Uitslagen en de kaart Wedstrijden op de pagina van een club gebruiken dezelfde `MatchLine`.
-  De kaarten die wedstrijden uitkiezen (Records, De nul gehouden, Reeksen en de ontmoetingen op de pagina van een club) tonen ook een `Match`, zonder de scheidsrechter.
+  De kaarten die wedstrijden uitkiezen (Records, Reeksen en de ontmoetingen op de pagina van een club) tonen ook een `Match`, zonder de scheidsrechter.
+  De nul gehouden toont geen `Match` maar een korte regel per wedstrijd (zie _De spelers_).
   Waar de kaart een wedstrijd een naam geeft (Records en "Onze uitslagen tegen …"), is de lijst een `DescriptionList` met `stacked`: de naam is de `dt` en de `Match` of de tekst staat in de `dd`, zodat een schermlezer de naam bij de wedstrijd hoort.
   Ze geven `competition` alleen door bij de keuze "alle competities" (zie de beslissing van 14 november 2026 in `docs/beslissingen/site.md`).
   De `dt` zegt alleen de naam.
@@ -487,7 +488,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   De punten per wedstrijd tellen elke wedstrijd van de keuze, met de punten voor winst van de pagina (zie _De punten voor winst_).
   Records van een seizoen (`ExtremesCard`) toont de grootste overwinning en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
 - **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier, met de twee ringen naast de tabel waar de kaart breed genoeg is (`DonutChart.WithTables` met `DonutChart.Table`), en Doelpunten in een wedstrijd (`GoalsInAMatchCard`, met de telling `goalsInAMatchOf` en de schaal `goalsScaleOf`: twee staven per aantal doelpunten, met `BarChart.WithTable`: de tabel staat naast de grafiek vanaf 40rem, en de brede kolom is smaller, dus hier staat ze eronder), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
-  "Laad 5 meer" van De nul gehouden laadt het adres van de pagina opnieuw, met `?nul=`.
+  De nul gehouden toont bij een seizoen alle wedstrijden waarin we de nul hielden, in de lijsten Thuis en Uit (`CleanSheetLists`, zie _De spelers_).
 - **Rondom** (`app/wedstrijden/rondom`): twee even brede kolommen met links Toeschouwers en rechts Scheidsrechters en Formaties, en tot drie kerngetallen (`aroundKeyFigures`): het gemiddelde thuis, de drukste thuiswedstrijd en het aantal scheidsrechters.
   Een kerngetal zonder gegevens ontbreekt.
   Bij alle seizoenen is Toeschouwers `AttendanceRecordsCard`, met een lijn van het gemiddelde thuis per seizoen, toont Scheidsrechters de top 5 en zijn er geen Formaties.
@@ -695,7 +696,7 @@ Telt de markering van de redactie (`markedComplete` en het niveau `compleet`, #1
 Bij de beste bron `verslag` (een seizoen met alleen spelers uit onze verslagen) zegt de zin dat de lijst uit de verslagen komt, en staat er één lijst met alleen namen; spelers uit verslagen staan niet op de kaart als een betere bron het seizoen heeft (`cardPlayers`).
 De spelers komen uit `listSeasonPlayers` in `@fansite/db/queries`, in de volgorde van het rugnummer en daarna de zoekterm en de naam.
 De werkbalk van `/spelers` heeft alleen de seizoenskiezer, zonder keuze van competitie, en `/spelers` leest `?competitie=` niet.
-Onder de selectie, in de hoofdkolom, staat de witte kaart "Mutaties" (`SquadChangesCard` in `src/SquadChangesCard.tsx`, de vergelijking uit `getSquadChanges` in `src/squad-changes.ts`, #788), met de delen "Erin (x)" en "Eruit (y)" en het aantal namen in elke kop.
+Onder de selectie, in de hoofdkolom, staat de witte kaart "Mutaties" (`SquadChangesCard` in `src/SquadChangesCard.tsx`, de vergelijking uit `getSquadChanges` in `src/squad-changes.ts`, #788), met de delen "Plus x" en "Min y" en het aantal namen in elke kop.
 De delen staan naast elkaar als de kaart breed genoeg is, en anders onder elkaar (`CardColumns`).
 Elke lijst staat op achternaam zonder voorvoegsel en dan op voornaam (`compareByName` in `src/player-name.ts`, dezelfde regel als de lijst op naam); een deel zonder spelers zegt "Niemand.".
 De kaart is er alleen als het opgeslagen niveau van het seizoen en van het seizoen ervoor `bijna` of `compleet` is.
@@ -716,8 +717,16 @@ De drie kaarten met een ranglijst tonen de eerste drie plaatsen als een regel pe
 Delen drie of meer spelers een plaats, dan staat er "4 spelers" zonder namen (`src/players-top.ts`).
 De getallen komen uit dezelfde functies als de grote kaarten (`topScorersOf`, `rankedPlaces`), en tellen alle competities van het gekozen seizoen.
 Onder Minuten staat het maximum: 90 minuten voor elke wedstrijd met een verslag dat klaar is, en 120 voor een wedstrijd met verlenging (`maxMinutes` in `getSeasonReportFigures`).
-De nul gehouden toont één zin, met het aantal keren dikgedrukt, die ook de laatste keer noemt (`cleanSheetsOf`, `cleanSheetsSentence`), en geen lijst.
-Elke kaart eindigt met een link naar haar grote kaart voor hetzelfde seizoen: `#doelpuntenmakers` op Doelpunten, `#assists` en `#minuten` op Speeltijd, en `#de-nul-gehouden` op Wedstrijden › Doelpunten.
+Topscorers, Assists en Minuten eindigen met een link naar hun grote kaart voor hetzelfde seizoen: `#doelpuntenmakers` op Doelpunten en `#assists` en `#minuten` op Speeltijd.
+De nul gehouden toont de zin met het aantal keren dikgedrukt (`cleanSheetsOf`, `cleanSheetsSentence`), en daaronder alle wedstrijden van het seizoen in twee lijsten, Thuis en Uit (`src/CleanSheetLists.tsx`, #2002).
+De grote kaart op Wedstrijden › Doelpunten toont bij een seizoen dezelfde zin en dezelfde lijsten, dus de kleine kaart heeft geen link.
+Elke lijst heeft een kop van niveau 3 en de nieuwste wedstrijd bovenaan.
+Een regel is de tegenstander met de uitslag, de thuisclub eerst, zoals "Ajax 2–0" onder Thuis en "Ajax 0–2" onder Uit, met "n.v." of "n.s." zoals bij `Match`.
+De regel is een link als de wedstrijd een eigen pagina heeft (`getReportAddresses`), en anders gewone tekst.
+Eronder staan klein en grijs de competitie en de ronde.
+Een kant zonder wedstrijd zegt "Geen.".
+Elke wedstrijd heeft een dunne lijn erboven en geen opsommingsteken (`List` met `lines`).
+De lijsten staan naast elkaar, ook in een smalle kaart en op een telefoon, en alleen bij grote tekst onder elkaar (`CardColumns` met `compact`).
 Een kaart zonder gegevens staat er niet.
 Assists en Minuten staan er alleen als minstens de helft van de gespeelde wedstrijden van het seizoen een verslag heeft dat klaar is (`reportsCoverSeason` in `src/report-figures.ts`), en hetzelfde geldt voor het feit over de minuten in "Meer van".
 Een verslag dat niet te lezen is, laat alleen die twee kaarten weg.
@@ -955,7 +964,7 @@ Ze heeft acht delen:
   De twee staan naast elkaar in een `DonutChart.Group`, ook op een telefoon van 390 pixels.
   Is de kaart daar te smal voor, zoals op 320 pixels, dan staat het kleine diagram onder het eerste.
   Met meer dan 18 uitslagen heeft de eerste ring geen waarden, en blijven de twee ook daar naast elkaar.
-  Het diagram is verborgen voor een schermlezer, die direct na de diagrammen de zin hoort "Doelpunten: 45 gemaakt, 31 tegen.".
+  Het diagram is verborgen voor een schermlezer, die direct na de diagrammen de zin hoort "Doelpunten: 45 voor, 31 tegen.".
   Onder de tabellen van de uitslagen staat een tabel met de competities van de getelde wedstrijden en hun aantal (`competitionCounts`), met de meeste wedstrijden bovenaan en bij gelijk aantal in de volgorde van de site; de schakelaar bepaalt de rijen.
   Onder de kaart staat niets over het aantal wedstrijden: volledige gegevens zijn stil (zie `DataLine`).
   Een club zonder gespeelde wedstrijd krijgt de kaart niet.
@@ -1053,7 +1062,7 @@ Doelpunten in de verlenging blijven buiten de tabel van Doelpunten per kwartier,
 Die kaart en de twee zinnen tellen een wedstrijd alleen als we van elk doelpunt de minuut kennen, of als hij in 0–0 eindigde (`goalsPerQuarter` in `src/matches.ts`).
 De hulpfuncties in `src/matches.ts` krijgen de keuze als laatste argument (`CompetitionChoice`); wie het weglaat, krijgt wat de kaart tot nu toe deed.
 
-De keuze blijft bij elke link: de schakelaar zelf, de knop "Laad 5 meer" van De nul gehouden (die een formulier met een verborgen veld is) en de seizoenskiezer, die de keuze als verborgen veld (`fields`) naar de route `kies` stuurt.
+De keuze blijft bij elke link: de schakelaar zelf en de seizoenskiezer, die de keuze als verborgen veld (`fields`) naar de route `kies` stuurt.
 `pickedSeasonResponse` stuurt de keuze mee naar het adres van het seizoen (`keepCompetition`) en laat een waarde weg die de pagina niet kent, zodat de kiezer niemand naar "niet gevonden" stuurt.
 De balk "Op deze pagina:" heeft alleen verwijzingen naar een plek op dezelfde pagina, dus hij houdt het seizoen en de keuze vanzelf vast.
 De balk onder het hoofdmenu houdt het seizoen en de keuze vast (zie _Het hoofdmenu en de balk van Nieuws_).

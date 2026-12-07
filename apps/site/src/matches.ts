@@ -37,7 +37,6 @@ import { type PointsPerWin, seasonOf } from '@fansite/db/season'
 import { cacheFor, cacheForKey } from './cache'
 import { type CompetitionChoice, competitionWords, countsFor, leagueWords, optionsOf } from './competition'
 import { getDatabase } from './database'
-import { firstCleanSheets, moreCleanSheets } from './items-per-card'
 import { lastDayOf } from './match-format'
 import { letterOf, type MatchResult, resultOf, type Scored } from './match-result'
 import { type MatchSource, sourceOf } from './match-sources'
@@ -1319,22 +1318,6 @@ export function lacksResult(
   }
 
   return match.kickoffAt === null || match.kickoffAt.getTime() + waitForResult <= now.getTime()
-}
-
-/**
- * The number of clean sheets that the address asks for with `?nul=`: a whole number from
- * `firstCleanSheets`, in steps of `moreCleanSheets`. Anything else, such as no number, a number
- * twice, `5`, `12`, `0`, `-5`, `1e1`, `010` or `abc`, gives the first ones. A number that is
- * more than there are shows them all, which costs nothing: the matches are already read.
- */
-export function parseCleanSheetCount(value: string | string[] | undefined) {
-  if (typeof value !== 'string' || !/^[1-9]\d{0,2}$/u.test(value)) {
-    return firstCleanSheets
-  }
-
-  const count = Number(value)
-
-  return count >= firstCleanSheets && (count - firstCleanSheets) % moreCleanSheets === 0 ? count : firstCleanSheets
 }
 
 /**

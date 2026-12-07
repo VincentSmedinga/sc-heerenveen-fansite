@@ -20,8 +20,11 @@ import {
 /** The most lines that are read. A text can not be made long with short lines. */
 export const pasteMaxLines = 500
 
-/** A line with a doubt: the editor chooses in the form. `names` are the players it may be. */
-export type PasteChoice = { line: number; message: string; names: string[]; text: string }
+/**
+ * A line with a doubt: the editor chooses in the form. `names` are the players it may be, and
+ * `left` says what to do when one of them left the squad: the list Speler no longer offers him.
+ */
+export type PasteChoice = { left?: string; line: number; message: string; names: string[]; text: string }
 
 /** A line that was read, and what it was read as. */
 export type PasteRead = { line: number; meaning: string; text: string }
@@ -193,8 +196,14 @@ export function readPastedReport(
   const miss = (entry: Entry, reason: string) => unread.push({ line: entry.line, reason, text: shown(entry.text) })
   // What an editor typed comes back in a sentence, so a sentence is as long as a line may be.
   const cap = (sentence: string) => (sentence.length > 300 ? `${sentence.slice(0, 299)}…` : sentence)
-  const doubt = (entry: Entry, message: string, names: string[] = []) =>
-    choices.push({ line: entry.line, message: cap(message), names, text: shown(entry.text) })
+  const doubt = (entry: Entry, message: string, names: string[] = [], left?: string) =>
+    choices.push({
+      line: entry.line,
+      message: cap(message),
+      names,
+      text: shown(entry.text),
+      ...(left === undefined ? {} : { left }),
+    })
   const meant = (entry: Entry, meaning: string) =>
     read.push({ line: entry.line, meaning: cap(meaning), text: shown(entry.text) })
   const sideWords = (of: Side) => (of === 'wij' ? 'sc Heerenveen' : 'de tegenstander')
@@ -352,7 +361,17 @@ export function readPastedReport(
         row.naam = name
 
         if (names.length > 0) {
-          doubt(entry, `Regel ${entry.line}: ${label}. Kies de speler in het formulier.`, names)
+          // A player who left is no longer in the list Speler (#1997): only his whole name
+          // under Andere speler links the row to him when the report is saved.
+          const gone = names.filter((option) =>
+            squad.some((player) => player.name === option && player.inSquad === false),
+          )
+          const left =
+            gone.length === 0
+              ? undefined
+              : `Is het ${gone.join(' of ')}? Die staat niet meer in de selectie: typ dan de hele naam onder Andere speler.`
+
+          doubt(entry, `Regel ${entry.line}: ${label}. Kies de speler in het formulier.`, names, left)
         } else {
           doubt(
             entry,
