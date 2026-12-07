@@ -72,23 +72,6 @@ export default definePreview({
       // Only Card has controls so far, and the accessibility check is what every story needs;
       // show that panel first.
       selectedPanel: 'storybook/a11y/panel',
-      storySort: {
-        // Inside a group the titles run alphabetically, so a new component doesn't touch this
-        // list.
-        method: 'alphabetical',
-        order: [
-          'Huisstijl',
-          'Tokens',
-          ['Kleur', 'Typografie', 'Beweging'],
-          'Redactie',
-          'HTML-elementen',
-          ['Koppen', 'Tekst', 'Links', 'Lijsten', 'Citaat', 'Scheidingslijn', 'Figuur', 'Tabel', 'Code', 'Formulier'],
-          'Componenten',
-          ['Pagina', 'Tekst', 'Formulier', 'Navigatie', 'Weergave'],
-          'Patronen',
-          'Hulpklassen',
-        ],
-      },
     },
     viewport: {
       // The standard screens, one between the width where the columns sit side by side and the

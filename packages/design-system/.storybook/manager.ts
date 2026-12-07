@@ -27,7 +27,7 @@ const applyManagerTheme = () =>
   addons.setConfig({ theme: { ...(isDark(choice) ? managerDarkTheme : lightTheme), brandTitle: brand } })
 
 addons.setConfig({
-  // Chapters in the order of storySort, rather than loose pages above the groups.
+  // Chapters in the order of storySorts in main.ts, rather than loose pages above the groups.
   sidebar: {
     showRoots: false,
   },

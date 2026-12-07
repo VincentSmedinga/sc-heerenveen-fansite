@@ -105,7 +105,6 @@ export const Default = meta.story({
 
 export const Open = meta.story({
   args: { children: ranking, moreLabel: 'Toon alle 7 spelers', shown: 3, total: players.length },
-  name: 'Open',
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole('button', { name: 'Toon alle 7 spelers' })
 

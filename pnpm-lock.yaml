@@ -172,7 +172,6 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@storybook/react-vite>@joshwooding/vite-plugin-react-docgen-typescript': 0.9.1
   '@esbuild-kit/core-utils>esbuild': 0.25.12
 
 importers:
@@ -450,7 +449,7 @@ importers:
         version: 11.0.2(@vitest/browser-playwright@5.1.2)(@vitest/browser@5.1.2(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2))(react@19.3.1)(storybook@11.0.2(@types/react@19.3.3)(prettier@3.10.2)(react@19.3.1))(vitest@5.1.2)
       '@storybook/react-vite':
         specifier: 11.0.2
-        version: 11.0.2(@joshwooding/vite-plugin-react-docgen-typescript@0.9.1(typescript@6.0.3)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-docgen-typescript@2.4.0(typescript@6.0.3))(react-docgen@8.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.2(@types/react@19.3.3)(prettier@3.10.2)(react@19.3.1))(typescript@6.0.3)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+        version: 11.0.2(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-docgen-typescript@2.4.0(typescript@6.0.3))(react-docgen@8.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.2(@types/react@19.3.3)(prettier@3.10.2)(react@19.3.1))(typescript@6.0.3)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       '@testing-library/dom':
         specifier: 10.4.2
         version: 10.4.2
@@ -1317,16 +1316,6 @@ packages:
   '@isaacs/nonrecursive-glob-match@1.1.0':
     resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
 
-  '@joshwooding/vite-plugin-react-docgen-typescript@0.9.1':
-    resolution: {integrity: sha512-nftJ7dfWsyiTquyY2cWhS+4pZi0+OIexa6XDLPTda9DXQeSk/kGxemWCnHq6cg5r1X+P3KLtsC8frI5iZQX69Q==}
-    engines: {node: 20 || >=22}
-    peerDependencies:
-      typescript: '>=4.3.0 <7 || >=7.1.0-0 <8'
-      vite: ^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
-    peerDependenciesMeta:
-      typescript:
-        optional: true
-
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
 
@@ -1907,7 +1896,7 @@ packages:
   '@storybook/react-vite@11.0.2':
     resolution: {integrity: sha512-HIPmIrR3TWWBZXSaR5mvj0eecTgZBGN3wIWjXmDgQKK5qElUKOfdhIHIDNj5FXE17KVIgw03tciEjIwmWY9B1g==}
     peerDependencies:
-      '@joshwooding/vite-plugin-react-docgen-typescript': 0.9.1
+      '@joshwooding/vite-plugin-react-docgen-typescript': ^0.7.0
       react: ^18.0.0 || ^19.0.0
       react-docgen: ^8.0.2
       react-docgen-typescript: ^2.2.2
@@ -4402,15 +4391,6 @@ snapshots:
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
-  '@joshwooding/vite-plugin-react-docgen-typescript@0.9.1(typescript@6.0.3)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))':
-    dependencies:
-      react-docgen-typescript: 2.4.0(typescript@6.0.3)
-      tinyglobby: 0.2.17
-      vite: 8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
-    optionalDependencies:
-      typescript: 6.0.3
-    optional: true
-
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
@@ -4779,7 +4759,7 @@ snapshots:
       - '@tmcp/auth'
       - typescript
 
-  '@storybook/react-vite@11.0.2(@joshwooding/vite-plugin-react-docgen-typescript@0.9.1(typescript@6.0.3)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-docgen-typescript@2.4.0(typescript@6.0.3))(react-docgen@8.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.2(@types/react@19.3.3)(prettier@3.10.2)(react@19.3.1))(typescript@6.0.3)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))':
+  '@storybook/react-vite@11.0.2(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-docgen-typescript@2.4.0(typescript@6.0.3))(react-docgen@8.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.2(@types/react@19.3.3)(prettier@3.10.2)(react@19.3.1))(typescript@6.0.3)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@storybook/builder-vite': 11.0.2(storybook@11.0.2(@types/react@19.3.3)(prettier@3.10.2)(react@19.3.1))(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       '@storybook/react': 11.0.2(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-docgen-typescript@2.4.0(typescript@6.0.3))(react-docgen@8.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.2(@types/react@19.3.3)(prettier@3.10.2)(react@19.3.1))(typescript@6.0.3)
@@ -4789,7 +4769,6 @@ snapshots:
       typescript: 6.0.3
       vite: 8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
     optionalDependencies:
-      '@joshwooding/vite-plugin-react-docgen-typescript': 0.9.1(typescript@6.0.3)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       react-docgen: 8.0.4
       react-docgen-typescript: 2.4.0(typescript@6.0.3)
     transitivePeerDependencies:

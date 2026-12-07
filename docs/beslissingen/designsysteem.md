@@ -1137,6 +1137,8 @@
 - **Gevolg:** de stories verhuizen met #350.
 - **Alternatieven:** de groep Composities of Pagina's noemen in plaats van Patronen.
   Subgroepen op soort component in plaats van op functie.
+- **Later:** sinds Storybook 11 (7 december 2026) staat de volgorde in `storySorts` in `.storybook/main.ts`.
+  Storybook 11 leest `storySort` in `.storybook/preview.tsx` niet meer.
 
 ## Axe draait op elke story, in licht en donker
 

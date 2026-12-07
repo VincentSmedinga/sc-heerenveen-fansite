@@ -13,16 +13,15 @@ export default defineMain({
     // The HTML panel next to Code and Accessibility. It runs in Storybook only, never in the
     // site.
     '@linus_janns/storybook-addon-html',
-    {
-      // The MCP server for agents, at /mcp on the dev server. The docs and dev toolsets are on.
-      // The test toolset is off: `pnpm test:stories` runs the stories (see vitest.config.ts).
-      name: '@storybook/addon-mcp',
-      options: { toolsets: { dev: true, docs: true, test: false } },
-    },
+    // The MCP server for agents, at /mcp on the dev server. Since Storybook 11 it turns its
+    // tools on from the project, so it also offers run-story-tests, because the Vitest addon
+    // is there. Agents don't use that tool: `pnpm test:stories` runs the stories and takes the
+    // slot of the heavy checks (see vitest.config.ts and AGENTS.md).
+    '@storybook/addon-mcp',
   ],
   core: {
     // No telemetry and no 'what's new' notification. The storybook script also skips the
-    // version check (--no-version-updates). Storybook 10.6 still fetches its 'what's new' feed
+    // version check (--no-version-updates). Storybook 11 still fetches its 'what's new' feed
     // in development; that can't be switched off. The pages themselves only talk to the local
     // server.
     disableTelemetry: true,
@@ -59,6 +58,25 @@ export default defineMain({
     { from: '../src/assets/icons/storybook', to: '/' },
   ],
   stories: ['../src/**/*.mdx', '../src/**/*.stories.tsx'],
+  // The order of the sidebar. Inside a group the titles run alphabetically, so a new component
+  // doesn't touch this list. Since Storybook 11 it is read here, not from the preview.
+  storySorts: [
+    {
+      method: 'alphabetical',
+      order: [
+        'Huisstijl',
+        'Tokens',
+        ['Kleur', 'Typografie', 'Beweging'],
+        'Redactie',
+        'HTML-elementen',
+        ['Koppen', 'Tekst', 'Links', 'Lijsten', 'Citaat', 'Scheidingslijn', 'Figuur', 'Tabel', 'Code', 'Formulier'],
+        'Componenten',
+        ['Pagina', 'Tekst', 'Formulier', 'Navigatie', 'Weergave'],
+        'Patronen',
+        'Hulpklassen',
+      ],
+    },
+  ],
   // The build minifies the CSS with lightningcss, for Vite's default target (Chrome 111, Safari
   // 16.4 and so on). That is older than light-dark(), so lightningcss rewrites it to variables
   // that only work on :root, and a story with its own data-theme keeps the light tokens. The

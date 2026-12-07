@@ -83,6 +83,7 @@ export type WikipediaCreditProps =
        * under the image of a card.
        */
       lead?: string
+      open?: never
       pages?: never
       readAt?: never
       readAtDateTime?: never

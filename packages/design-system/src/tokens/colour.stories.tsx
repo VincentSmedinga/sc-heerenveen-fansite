@@ -17,7 +17,6 @@ export const SemanticTokens = meta.story({
 })
 
 export const Contrast = meta.story({
-  name: 'Contrast',
   render: () => (
     <>
       <ContrastTables theme="light" />

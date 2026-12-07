@@ -368,3 +368,5 @@
   Dat klopt, maar dan blijven de oude versies in het lockfile staan, en een volgende melding over dezelfde pakketten komt weer.
   Voor `glob`: `glob` 14 onder de plugin 0.7.0 zetten.
   Dat is een major-update buiten wat de plugin vraagt, terwijl plugin 0.9.1 `glob` helemaal niet meer gebruikt.
+- **Later:** de override voor `@joshwooding/vite-plugin-react-docgen-typescript` is weg sinds Storybook 11 (7 december 2026).
+  `@storybook/react-vite` 11 haalt de props met de TypeScript-compiler op en heeft de plugin niet meer nodig.

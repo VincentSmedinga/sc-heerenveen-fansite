@@ -16,7 +16,6 @@ const meta = preview.meta({
 })
 
 export const Tokens = meta.story({
-  name: 'Tokens',
   render: () => <MotionTokenTable />,
 })
 

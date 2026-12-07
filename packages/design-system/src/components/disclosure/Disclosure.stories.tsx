@@ -49,7 +49,6 @@ export const Default = meta.story({
 
 export const Open = meta.story({
   args: { children: content, open: true, summary: 'Invoer weghalen' },
-  name: 'Open',
 })
 
 export const WithValue = meta.story({

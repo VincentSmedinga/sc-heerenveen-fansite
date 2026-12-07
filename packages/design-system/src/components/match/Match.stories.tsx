@@ -547,7 +547,9 @@ export const Cup = meta.story({
   render: renderCup,
 })
 
-export const CupNarrow = meta.story({
+// Storybook 11 infers a type for this story that is too long for TypeScript to write out
+// (TS7056), so it is named here.
+export const CupNarrow: ReturnType<typeof meta.story> = meta.story({
   name: 'Na verlenging en strafschoppen op een smalle plek',
   parameters: {
     docs: {
