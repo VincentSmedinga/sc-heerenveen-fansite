@@ -6311,8 +6311,9 @@
     Een balkje is altijd minstens 2 pixels hoog, zodat een invaller in de laatste minuten te zien is.
   - **Niet gespeeld:** alleen een grondlijn in de nieuwe rol `--hf-colour-chart-baseline` (blauw 100 in licht, blauw 700 in donker).
     Die lijn is versiering.
-  - **Geen opstelling:** de volle hoogte, in de tint van de grondlijn met schuine lijnen in de nieuwe rol `--hf-colour-chart-hatch`.
+  - **Geen opstelling:** de volle hoogte, met schuine lijnen in de nieuwe rol `--hf-colour-chart-hatch` en het vlak van de kaart ertussen.
     Dat is grijs 600 in licht (5,92:1 op het zachte vlak) en staal 500 in donker (3,76:1).
+    Er ligt geen tint onder de lijnen: op de tint van de grondlijn haalde staal 500 in donker maar 2,2:1.
   - **Het label boven de rij:** is de rij smaller dan 13 keer de kleine tekst, dan staat het label boven zijn rij.
     Dat gebeurt op een telefoon bij 200% tekst, en niet in de smalste zijkolom bij gewone tekst.
   - **Legenda:** `MatchBars.Legend` toont een vlakje en een woord voor elk deel dat de pagina geeft.
@@ -6320,7 +6321,8 @@
   - **Toegankelijkheid:** de rijen en de legenda zijn versiering en verborgen voor een schermlezer; de pagina zegt de aantallen in een zin en een tabel.
     Er is geen tooltip, link, hover, focus of beweging.
   - **Geforceerde kleuren:** de balkjes worden `CanvasText`, de grondlijn en de arcering `GrayText`.
+    Een browser laat een verloop in geforceerde kleuren weg, dus de arcering zet het forceren uit (`forced-color-adjust: none`, in `@supports`) en tekent haar lijnen zelf in `GrayText`.
 - **Waarom:** de rijen moeten onder elkaar uitlijnen, met even brede plaatsen en zonder as.
   De kaart Hoe hij speelde is de eerste die het gebruikt (#2008).
   Staal 500 ligt het dichtst bij het gedempte blauw van het ontwerp en haalt 3:1 op het zachte vlak; staal 400 haalt meer, maar is lichter dan het ontwerp.
-- **Alternatieven:** `BarChart` eenmaal per rij (een as per rij, andere tonen, en de arcering in de kleur van de balk); de tonen en de arcering aan `BarChart` toevoegen (maakt een al groot onderdeel nog groter, voor een ander patroon); een hoogte in rem, die met de tekst meegroeit.
+- **Alternatieven:** `BarChart` eenmaal per rij (een as per rij, andere tonen, en de arcering in de kleur van de balk); de tonen en de arcering aan `BarChart` toevoegen (maakt een al groot onderdeel nog groter, voor een ander patroon); een hoogte in rem, die met de tekst meegroeit; de tint van de grondlijn onder de arcering, met een lichter blauw (staal 400) voor de lijnen in donker.

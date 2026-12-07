@@ -71,11 +71,11 @@
   }
 
   /*
-   * A match without a line-up: the full height, the tint of the baseline with slanting lines
-   * over it that reach 3:1 on the soft surface.
+   * A match without a line-up: the full height, slanting lines with the card between them. The
+   * lines lie on the surface itself, so they reach 3:1 on the soft surface, the card of the
+   * rows.
    */
   .hf-match-bars-no-line-up {
-    background-color: var(--hf-colour-chart-baseline);
     background-image: repeating-linear-gradient(135deg, var(--hf-colour-chart-hatch) 0 1px, transparent 1px 3px);
     block-size: 100%;
     border-radius: 1px;
@@ -148,13 +148,14 @@
   }
 
   .hf-match-bars-swatch-no-line-up {
-    background-color: var(--hf-colour-chart-baseline);
     background-image: repeating-linear-gradient(135deg, var(--hf-colour-chart-hatch) 0 1px, transparent 1px 3px);
   }
 
   /*
    * In forced colours a background colour is replaced, unless it is a system colour. The bars
-   * take the colour of the text, and the baseline and the hatching the grey of the system.
+   * take the colour of the text, and the baseline and the hatching the grey of the system. A
+   * gradient would be dropped, so the hatching opts out of the forcing and draws its lines in
+   * GrayText itself.
    */
   @media (forced-colors: active) {
     .hf-match-bars-bar,
@@ -170,8 +171,14 @@
     .hf-match-bars-no-line-up,
     .hf-match-bars-swatch-no-line-up {
       --hf-colour-chart-hatch: GrayText;
+    }
 
-      background-color: transparent;
+    /* Every browser with forced colours knows the property; Safari has no forced colours. */
+    @supports (forced-color-adjust: none) {
+      .hf-match-bars-no-line-up,
+      .hf-match-bars-swatch-no-line-up {
+        forced-color-adjust: none;
+      }
     }
   }
 }

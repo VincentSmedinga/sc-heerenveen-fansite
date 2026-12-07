@@ -150,6 +150,12 @@ describe('match-bars.css', () => {
     expect(rule('.hf-match-bars-bar')).toContain('block-size: max(2px, calc(var(--hf-match-bars-share) * 100%));')
   })
 
+  it('draws the hatching straight on the card, so its 3:1 on the soft surface holds', () => {
+    expect(rule('.hf-match-bars-no-line-up')).toContain('var(--hf-colour-chart-hatch)')
+    expect(rule('.hf-match-bars-no-line-up')).not.toContain('background-color')
+    expect(rule('.hf-match-bars-swatch-no-line-up')).not.toContain('background-color')
+  })
+
   it('takes the baseline and the hatching from their role tokens, never the scales', () => {
     expect(rule('.hf-match-bars-not-played')).toContain('var(--hf-colour-chart-baseline)')
     expect(rule('.hf-match-bars-no-line-up')).toContain('var(--hf-colour-chart-hatch)')
@@ -171,6 +177,10 @@ describe('match-bars.css', () => {
     )
     expect(forced).toMatch(
       /\.hf-match-bars-no-line-up,\s*\.hf-match-bars-swatch-no-line-up \{\s*--hf-colour-chart-hatch: GrayText;/u,
+    )
+    // A gradient is dropped in forced colours, so the hatching opts out and draws in GrayText.
+    expect(forced).toMatch(
+      /@supports \(forced-color-adjust: none\) \{\s*\.hf-match-bars-no-line-up,\s*\.hf-match-bars-swatch-no-line-up \{\s*forced-color-adjust: none;/u,
     )
   })
 })
