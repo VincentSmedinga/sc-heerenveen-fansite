@@ -72,6 +72,13 @@ describe('the open list in select.css', () => {
     )
   })
 
+  it('shows at most five and a half options without calc-size(), which Safari 27.2 does not know', () => {
+    const limit = /max-block-size: ([^;]*);/.exec(css)?.[1]
+
+    expect(limit).toBe('min(var(--hf-select-list-size), 100% - var(--hf-space-xs) * 2)')
+    expect(limit).not.toContain('calc-size')
+  })
+
   it('tries at most five places, because Chromium ignores a sixth', () => {
     const fallbacks = /position-try-fallbacks:([^;]*);/.exec(css)![1]!.split(',')
 

@@ -100,9 +100,17 @@
         padding: var(--hf-space-xs);
 
         /*
-         * The list is as tall as its content, or five and a half options when that is less,
-         * and never taller than the room on its side (`max-block-size: stretch` of the
-         * browser). It must be at least that tall, or as half of the screen minus the field
+         * The list is never taller than five and a half options, nor than the room on its side:
+         * the cell of `position-area`, without the margins of the list. That limit has no
+         * `calc-size()`, so it also holds in a browser that has `appearance: base-select` but
+         * drops the two rules after it, such as Safari 27.2 (see the decision of 7 December
+         * 2026). There a longer list scrolls, and it stays below the field.
+         */
+        max-block-size: min(var(--hf-select-list-size), 100% - var(--hf-space-xs) * 2);
+
+        /*
+         * The list is as tall as its content, or five and a half options when that is less.
+         * It must be at least that tall, or as half of the screen minus the field
          * and the margins when that is less: where there is less room below than that, the
          * browser takes the next place, above the field. So a list that fits opens below, a
          * list that fits only above opens above, and a list that fits on neither side takes

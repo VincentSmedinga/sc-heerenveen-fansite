@@ -353,11 +353,26 @@ test.describe('the open list of the season picker', () => {
   // on the page, by a margin above it.
   const open = async (
     page: Page,
-    { count, fieldAt, height, lowerBy }: { count: number; fieldAt?: number; height: number; lowerBy: number },
+    {
+      count,
+      fieldAt,
+      height,
+      lowerBy,
+      withoutCalcSize = false,
+    }: { count: number; fieldAt?: number; height: number; lowerBy: number; withoutCalcSize?: boolean },
   ) => {
     await page.setViewportSize({ height, width: 390 })
     await page.goto('/wedstrijden')
     await hydrated(page)
+
+    // A browser with `appearance: base-select` but without `calc-size()`, such as Safari 27.2,
+    // drops the two rules of the open list that use it. Chromium can't switch it off, so the
+    // rules get their initial value here, which wins over the layer of select.css.
+    if (withoutCalcSize) {
+      await page.addStyleTag({
+        content: '.hf-select-styled::picker(select) { block-size: initial; min-block-size: initial; }',
+      })
+    }
 
     const list = listOf(page)
 
@@ -381,6 +396,11 @@ test.describe('the open list of the season picker', () => {
     )
     await list.click()
     await expect.poll(() => list.evaluate((select) => select.matches(':open'))).toBe(true)
+
+    // The rules with `calc-size()` are really gone: auto is 0 for the list, which is a popover.
+    if (withoutCalcSize) {
+      expect(await list.evaluate((select) => getComputedStyle(select, '::picker(select)').minBlockSize)).toBe('0px')
+    }
 
     const field = (await list.boundingBox())!
     const menu = await list.evaluate(measureMenu)
@@ -452,4 +472,53 @@ test.describe('the open list of the season picker', () => {
       expect(inView.filter((share) => share <= 0.99)).toEqual([expect.closeTo(0.5, 1)])
     })
   }
+
+  // The same in a browser without `calc-size()`, such as Safari 27.2 (#1985): the share of each
+  // option in view, between the padding and the border of the open list.
+  const inViewOf = (page: Page, { bottom, top }: { bottom: number; top: number }) =>
+    listOf(page).evaluate(
+      (select: HTMLSelectElement, { bottom, top }) => {
+        const picker = getComputedStyle(select, '::picker(select)')
+        const from = top + parseFloat(picker.paddingBlockStart) + parseFloat(picker.borderBlockStartWidth)
+        const to = bottom - parseFloat(picker.paddingBlockEnd) - parseFloat(picker.borderBlockEndWidth)
+
+        return [...select.options]
+          .map((option) => {
+            const box = option.getBoundingClientRect()
+
+            return (Math.min(box.bottom, to) - Math.max(box.top, from)) / box.height
+          })
+          .filter((share) => share > 0)
+      },
+      { bottom, top },
+    )
+
+  for (const count of [6, 30]) {
+    test(`shows five and a half of ${count} options, and scrolls, without calc-size()`, async ({ page }) => {
+      const { menu } = await open(page, { count, fieldAt: 300, height: 844, lowerBy: 0, withoutCalcSize: true })
+
+      expect(menu.optionsHeight).toBeGreaterThan(menu.bottom - menu.top)
+
+      const shares = await inViewOf(page, menu)
+
+      expect(shares.filter((share) => share > 0.99)).toHaveLength(5)
+      expect(shares.filter((share) => share <= 0.99)).toEqual([expect.closeTo(0.5, 1)])
+    })
+  }
+
+  test('shows a short list whole and without scrolling, without calc-size()', async ({ page }) => {
+    const { field, menu } = await open(page, { count: 4, fieldAt: 300, height: 844, lowerBy: 0, withoutCalcSize: true })
+
+    expect(menu.top).toBeGreaterThanOrEqual(field.y + field.height)
+    expect(menu.optionsHeight).toBeLessThanOrEqual(menu.bottom - menu.top)
+    expect(await inViewOf(page, menu)).toEqual([1, 1, 1, 1].map(() => expect.closeTo(1, 1)))
+  })
+
+  test('stays inside a low screen, without calc-size()', async ({ page }) => {
+    const { menu } = await open(page, { count: 30, fieldAt: 150, height: 256, lowerBy: 0, withoutCalcSize: true })
+
+    expect(menu.top).toBeGreaterThanOrEqual(0)
+    expect(menu.bottom).toBeLessThanOrEqual(256)
+    expect(menu.optionsHeight).toBeGreaterThan(menu.bottom - menu.top)
+  })
 })
