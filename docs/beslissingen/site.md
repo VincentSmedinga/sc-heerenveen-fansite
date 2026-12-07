@@ -10236,6 +10236,8 @@
   In 2010/11 was ze de ronde van de laatste 32, met de achtste finales erna, en dat seizoen telt onder Eerder.
   Zo staat het op de pagina's "KNVB Beker <seizoen>" van de Nederlandse Wikipedia.
   De wedstrijden van 2010/11 kwamen met #1868, na deze beslissing.
+- **Later:** sinds 8 december 2026 heeft de smalle kolom ook Verlenging en strafschoppen (#2020), en staat ze er zodra een van haar kaarten er staat.
+  Zonder afgelopen seizoen is er nog steeds geen Hoe ver we kwamen, maar met een gespeelde bekerwedstrijd blijft de smalle kolom niet meer leeg.
 
 ## Uitgeschakeld door telt per seizoen de club die ons als laatste versloeg, ook in de finale
 
@@ -10260,6 +10262,8 @@
     Zo heeft de kaart met de verzonnen gegevens een rij.
 - **Later:** zie _Elke club in Uitgeschakeld door is een link_ (5 december 2026).
   De clubs van één keer zijn nu ook een link; de rest blijft gelden.
+- **Later:** zie _Verlenging en strafschoppen telt elke gespeelde bekerwedstrijd, ook de groepsfase_ (8 december 2026, #2020): de smalle kolom heeft ook de kaart Verlenging en strafschoppen, en heet voor een schermlezer nu "Meer over de beker".
+  Ze staat er zodra een van de drie kaarten er staat, dus ook als alleen het lopende seizoen een gespeelde bekerwedstrijd heeft.
 
 ## Per seizoen zegt alleen de ronde
 
@@ -10885,3 +10889,34 @@
   - Een zege na strafschoppen staat in de lijst zoals bij de wedstrijden zonder tegendoelpunt: "1–1 (4–3 n.s.)", met de woorden voor een schermlezer.
     Zo leest ze niet als een gelijkspel, zoals _Verlenging en strafschoppen worden bewaard en getoond_ wil.
     Staat er zo'n zege in de kaart, dan zegt een regel onder de tabel "n.s. na strafschoppen".
+
+## Verlenging en strafschoppen telt elke gespeelde bekerwedstrijd, ook de groepsfase
+
+- **Datum:** 8 december 2026
+- **Besluit:** Beker heeft in de smalle kolom, onder Uitgeschakeld door en op het zachte vlak, de kaart Verlenging en strafschoppen (#2020).
+  Ze telt elke gespeelde wedstrijd in de KNVB Beker met een uitslag, van alle seizoenen: het lopende seizoen, de groepsfase van 1994/95 tot en met 1997/98 en de Verliezersfinale van 1997/98 tellen mee.
+  Een afgelaste wedstrijd en een wedstrijd zonder uitslag tellen niet.
+  Een wedstrijd met de uitslag van een serie strafschoppen eindigde na strafschoppen.
+  Een wedstrijd met een verlenging en zonder serie eindigde na verlenging, en al het andere in 90 minuten.
+  De tabel heeft die drie rijen in die volgorde, ook een rij met 0, en sorteert niet.
+- **Waarom:** de kaart zegt hoe al onze bekerwedstrijden afliepen, en een wedstrijd in de groepsfase liep af in 90 minuten.
+  Zo telt de kaart dezelfde wedstrijden als Per competitie op Historie.
+- **Alternatieven:** alleen de wedstrijden met een winnaar tellen, waar een verlenging kon (91 in 90 minuten in plaats van 103).
+  Dan ontbreken twaalf wedstrijden en is er geen gelijkspel.
+- **Keuzes bij het bouwen** (8 december 2026):
+  - **De naam van de smalle kolom** voor een schermlezer is "Meer over de beker": hij past bij de drie kaarten en is gelijk aan geen van de drie.
+  - **De kop van de eerste kolom** is "Afloop".
+  - **De smalle kolom** staat er zodra een van de drie kaarten er staat.
+    Zonder gespeelde bekerwedstrijd is er geen Verlenging en strafschoppen.
+  - **De verzonnen gegevens** hebben al een wedstrijd in elke rij: de verloren kwartfinale van 1996/97 in 90 minuten, een gewonnen eerste ronde van het lopende seizoen en de verloren achtste finale van 1992/93 na verlenging, en een gewonnen en een verloren serie strafschoppen.
+
+## Verlenging en strafschoppen splitst elke rij in winst, gelijk en verlies, en winst na strafschoppen telt als winst
+
+- **Datum:** 8 december 2026
+- **Besluit:** elke rij van Verlenging en strafschoppen telt de wedstrijden gespeeld, gewonnen, gelijk en verloren, met de pictogrammen en de legenda van de andere tabellen (#2020).
+  Een wedstrijd die we na strafschoppen wonnen, telt als winst, en een die we na strafschoppen verloren als verlies, zoals overal op de site (#845).
+  Gelijk komt daarom alleen voor in de rij In 90 minuten: de gelijke spelen in de groepsfase.
+  Er is geen lijst van de wedstrijden achter de cijfers.
+- **Waarom:** na het aantal wil een fan weten hoe het afliep, en #845 telt winst na strafschoppen overal als winst.
+- **Alternatieven:** alleen het aantal per soort, waarmee die vraag blijft liggen.
+  Een lijst van de wedstrijden, die meer bouwwerk is en die Per seizoen deels al geeft.

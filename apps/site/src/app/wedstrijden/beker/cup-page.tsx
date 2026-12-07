@@ -4,10 +4,12 @@ import { seasonOf } from '@fansite/db/season'
 
 import { competitionTalliesOf } from '#src/competitionTally'
 import { cupEliminatedByOf } from '#src/cup-eliminated-by'
+import { cupEndingsOf } from '#src/cup-endings'
 import { cupSeasonsOf, seasonsWithoutCup } from '#src/cup-europe-seasons'
 import { cupFinalsWonOf } from '#src/cup-outcome'
 import { cupRoundsOf } from '#src/cup-rounds'
 import { CupEliminatedByCard } from '#src/CupEliminatedByCard'
+import { CupEndingsCard } from '#src/CupEndingsCard'
 import { CupBySeasonCard } from '#src/CupEuropeSeasonCards'
 import { CupRoundsCard } from '#src/CupRoundsCard'
 import { sourceOf } from '#src/match-sources'
@@ -25,9 +27,9 @@ export const cupMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(cupP
 /**
  * Beker, `/wedstrijden/beker`: the KNVB Beker of every season since 1990/91 (#1938). It is a
  * theme page (see ThemePage) without a choice, so it reads no `?competitie=`. The card Per
- * seizoen is in the wide column, and Hoe ver we kwamen (#1939) and Uitgeschakeld door (#1944)
- * are in the narrow one, which is left out while no season has ended. Without a cup match there
- * is a sentence in place of the figures and the cards.
+ * seizoen is in the wide column, and Hoe ver we kwamen (#1939), Uitgeschakeld door (#1944) and
+ * Verlenging en strafschoppen (#2020) are in the narrow one, which is there as soon as one of
+ * its cards is. Without a cup match there is a sentence in place of the figures and the cards.
  */
 export async function CupPage() {
   const loaded = await loadAllSeasons(cupPath)
@@ -48,6 +50,7 @@ export async function CupPage() {
   const matchPages = await getMatchPages(cup.flatMap(({ last }) => last ?? []))
   const rounds = cupRoundsOf(cup, current)
   const eliminatedBy = cupEliminatedByOf(cup)
+  const endings = cupEndingsOf(matches)
 
   return (
     <ThemePage
@@ -67,16 +70,17 @@ export async function CupPage() {
       // The narrow column has a name of its own, because a region and a card in it must not
       // have the same name.
       side={
-        rounds.length === 0 && eliminatedBy.length === 0
+        rounds.length === 0 && eliminatedBy.length === 0 && endings.every(({ played }) => played === 0)
           ? undefined
           : {
               cards: (
                 <>
                   <CupRoundsCard rounds={rounds} />
                   <CupEliminatedByCard clubs={eliminatedBy} />
+                  <CupEndingsCard endings={endings} />
                 </>
               ),
-              label: 'Rondes en tegenstanders',
+              label: 'Meer over de beker',
             }
       }
       theme="Beker"

@@ -1575,7 +1575,9 @@ await withEmptyDatabase((database) =>
     // The theme pages Beker and Europa (#1938): no choice, the key figures, their cards and
     // their link in the bar as the current one. The made-up opponents of Europe have no
     // country, so the figure of the countries is left out. The made-up club that put us out of
-    // the cup in 1992/93 and 1996/97 has a row in Uitgeschakeld door (#1944).
+    // the cup in 1992/93 and 1996/97 has a row in Uitgeschakeld door (#1944). Verlenging en
+    // strafschoppen has a match in each row: a defeat of 1996/97 in 90 minutes, a win and the
+    // defeat of 1992/93 after extra time, and a shoot-out won and one lost (#2020).
     const cupPage = await fetch(`${origin}/wedstrijden/beker?competitie=onzin`)
     const cupHtml = await cupPage.text()
     assert.equal(cupPage.status, 200)
@@ -1585,7 +1587,16 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(cupHtml, /<select|aria-label="Welke wedstrijden"|Op deze pagina/)
     assert.deepEqual(
       [...cupHtml.matchAll(/<h([23])[^>]*? id="([^"]+)"/g)].map(([, level, id]) => `${level} ${id}`),
-      ['2 per-seizoen', '2 hoe-ver-we-kwamen', '2 uitgeschakeld-door'],
+      ['2 per-seizoen', '2 hoe-ver-we-kwamen', '2 uitgeschakeld-door', '2 verlenging-en-strafschoppen'],
+    )
+    assert.match(cupHtml, /aria-label="Meer over de beker"/)
+    assert.deepEqual(
+      [
+        ...(cupHtml.split('id="verlenging-en-strafschoppen"')[1] ?? '').matchAll(
+          /<tr><th scope="row">([^<]+)<\/th><td[^>]*>(\d+)<\/td><td[^>]*>(\d+)<\/td><td[^>]*>(\d+)<\/td><td[^>]*>(\d+)<\/td><\/tr>/g,
+        ),
+      ].map((row) => row.slice(1).join(' ')),
+      ['In 90 minuten 1 0 0 1', 'Na verlenging 2 1 0 1', 'Na strafschoppen 2 1 0 1'],
     )
     assert.match(
       cupHtml,

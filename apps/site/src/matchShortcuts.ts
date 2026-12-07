@@ -73,6 +73,9 @@ export const cupRoundsCard = { id: 'hoe-ver-we-kwamen', name: 'Hoe ver we kwamen
 /** The same for the card that counts the clubs that put us out of the cup on Beker (#1944). */
 export const cupEliminatedByCard = { id: 'uitgeschakeld-door', name: 'Uitgeschakeld door' } as const
 
+/** The same for the card that counts how our cup matches ended on Beker (#2020). */
+export const cupEndingsCard = { id: 'verlenging-en-strafschoppen', name: 'Verlenging en strafschoppen' } as const
+
 /** The name and the anchor of the card with our results per referee, on Rondom. */
 export const refereesCard = { id: 'scheidsrechters', name: 'Scheidsrechters' } as const
 
