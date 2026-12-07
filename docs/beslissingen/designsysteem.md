@@ -6321,7 +6321,8 @@
   - **Toegankelijkheid:** de rijen en de legenda zijn versiering en verborgen voor een schermlezer; de pagina zegt de aantallen in een zin en een tabel.
     Er is geen tooltip, link, hover, focus of beweging.
   - **Geforceerde kleuren:** de balkjes worden `CanvasText`, de grondlijn en de arcering `GrayText`.
-    Een browser laat een verloop in geforceerde kleuren weg, dus de arcering zet het forceren uit (`forced-color-adjust: none`, in `@supports`) en tekent haar lijnen zelf in `GrayText`.
+    Een browser laat een verloop in geforceerde kleuren weg.
+    Daarom zet de arcering het forceren uit (`forced-color-adjust: none`, in `@supports`) en tekent ze haar lijnen zelf in `GrayText`.
 - **Waarom:** de rijen moeten onder elkaar uitlijnen, met even brede plaatsen en zonder as.
   De kaart Hoe hij speelde is de eerste die het gebruikt (#2008).
   Staal 500 ligt het dichtst bij het gedempte blauw van het ontwerp en haalt 3:1 op het zachte vlak; staal 400 haalt meer, maar is lichter dan het ontwerp.
