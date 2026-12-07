@@ -13,7 +13,15 @@ import { reasonOf } from '#src/errors'
 import { matchLink } from '#src/match-links'
 import { listOf } from '#src/match-search'
 import { sourceOf } from '#src/match-sources'
-import { type AllMatch, choiceFor, getCoachResultData, getFinalPlaces, getLeagueTotals, homeAwayOf } from '#src/matches'
+import {
+  type AllMatch,
+  choiceFor,
+  getCoachResultData,
+  getFinalPlaces,
+  getLeagueTotals,
+  homeAwayOf,
+  winStreaksOf,
+} from '#src/matches'
 import { milestonesOf } from '#src/milestones'
 import { MilestonesCard } from '#src/MilestonesCard'
 import { OpponentsCredit } from '#src/OpponentViews'
@@ -26,6 +34,7 @@ import { historyKeyFigures } from '#src/statistics-key-figures'
 import { loadAllSeasons, readSearchableMatches, themeAllSeasonsMetadata } from '#src/theme-data'
 import { RecordsLinkCard } from '#src/ThemeLinks'
 import { ThemeNotice, ThemePage } from '#src/ThemePage'
+import { WinStreaksCard } from '#src/WinStreaksCard'
 
 /** The title, description and canonical address of Historie. */
 export const historyMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(historyPath, 'Historie sinds 1990/91')
@@ -36,9 +45,10 @@ export const historyMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(
  * choice and no season picker. The chart of our place, the card Seizoen voor seizoen, is across
  * the page, sliced by the periods of the head coaches (#1825); under it are two columns as wide
  * as each other, with the table De seizoenen on the left and on the right Resultaten per
- * hoofdtrainer with under it Per competitie (#1938), Mijlpalen (#1824) and the card with the
- * link "Records". Everything follows the choice, except our place, which is that in the league
- * of the season, and Mijlpalen, which counts the Eredivisie alone. A value of `?competitie=`
+ * hoofdtrainer with under it Per competitie (#1938), Mijlpalen (#1824), Zegereeksen (#2013) and
+ * the card with the link "Records". Everything follows the choice, except our place, which is
+ * that in the league of the season, and Mijlpalen, which counts the Eredivisie alone. A value
+ * of `?competitie=`
  * that is not known, or given twice, is the page "niet gevonden". Without a played match there
  * is a sentence in place of the figures and the cards.
  */
@@ -70,11 +80,12 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
   const competitions = matches.map((match) => match.competition)
   const since = seasons.at(-1) ?? '1990/91'
   const perCompetition = competitionTalliesOf(matches, competition)
-  const [places, coaches, coachResults, milestones, searchable] = await Promise.all([
+  const [places, coaches, coachResults, milestones, winStreaks, searchable] = await Promise.all([
     readFinalPlaces(),
     readCoaches(),
     readCoachResults(competition),
     readMilestones(matches),
+    readWinStreaks(matches, competition, since),
     perCompetition.length === 0 ? [] : readSearchableMatches(historyPath),
   ])
   // Every match of the choice is in a kind of competition, so the card is there with a match.
@@ -122,10 +133,11 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
             {coachResults}
             {competitionCard}
             {milestones}
+            {winStreaks}
             <RecordsLinkCard competition={competition} />
           </>
         ),
-        label: sideLabelOf([coachResults, competitionCard, milestones]),
+        label: sideLabelOf([coachResults, competitionCard, milestones, winStreaks]),
       }}
       theme="Historie"
     />
@@ -223,15 +235,46 @@ async function readMilestones(matches: readonly AllMatch[]) {
 }
 
 /**
- * The name of the second column, from the cards it has besides Records: "De records",
- * "De hoofdtrainers en de records", "De hoofdtrainers, de competities, de mijlpalen en de
- * records".
+ * The card "Zegereeksen", which follows the choice, or undefined without two wins in a row of
+ * the choice. Only the pages of the matches of its series are asked for. When they can't be
+ * read the card is left out and the error is logged: the rest of the page doesn't need it.
  */
-function sideLabelOf([coachResults, competitionCard, milestones]: readonly unknown[]) {
+async function readWinStreaks(matches: readonly AllMatch[], competition: CompetitionChoice, since: string) {
+  const streaks = winStreaksOf(matches, competition)
+
+  if (streaks.length === 0) {
+    return undefined
+  }
+
+  try {
+    return (
+      <WinStreaksCard
+        choice={competition}
+        matches={matches}
+        matchPages={await getMatchPages(streaks.flatMap((streak) => streak.matches))}
+        now={new Date()}
+        since={since}
+        streaks={streaks}
+      />
+    )
+  } catch (error) {
+    console.error(`Could not read the series of wins for ${historyPath}: ${reasonOf(error)}`)
+
+    return undefined
+  }
+}
+
+/**
+ * The name of the second column, from the cards it has besides Records: "De records",
+ * "De hoofdtrainers en de records", "De hoofdtrainers, de competities, de mijlpalen, de
+ * zegereeksen en de records".
+ */
+function sideLabelOf([coachResults, competitionCard, milestones, winStreaks]: readonly unknown[]) {
   const words = listOf([
     ...(coachResults === undefined ? [] : ['de hoofdtrainers']),
     ...(competitionCard === undefined ? [] : ['de competities']),
     ...(milestones === undefined ? [] : ['de mijlpalen']),
+    ...(winStreaks === undefined ? [] : ['de zegereeksen']),
     'de records',
   ])
 

@@ -1766,6 +1766,14 @@ export type SeasonRecords = {
   winless: RecordStreak | undefined
 }
 
+/** A series of wins in a row for the card Zegereeksen (see `winStreaksOf`). */
+export type WinStreak = {
+  /** The wins of the series, the oldest first: at least two. */
+  matches: (AllMatch & LeagueMatch)[]
+  /** Whether the series ends with the latest played match of the choice, so it still runs. */
+  running: boolean
+}
+
 /**
  * The average attendance at our home matches in each season, for the chart of all seasons, the
  * oldest first: every season of the matches given, also one the choice counts no home match of.
@@ -1880,6 +1888,47 @@ export function recordsOf(matches: readonly AllMatch[], choice: CompetitionChoic
     unbeaten: longestStreak(played, (match) => resultOf(match) !== 'loss'),
     winless: longestStreak(played, (match) => resultOf(match) !== 'win'),
   }
+}
+
+/**
+ * The series of wins for the card Zegereeksen of Historie (#2013): the record of wins in a row
+ * with its nearest rival. They are every series as long as the longest, and when the longest
+ * stands alone, also every series of the length after it. A series is at least two wins in a
+ * row of the played matches with a score that the choice counts (see `playedMatchesOf`), in the
+ * order they were played. A win is what `resultOf` calls one, so a shoot-out won counts, as in
+ * `recordsOf` and `streaksOf`; a match without a score counts for nothing, so it breaks no
+ * series either. The longest come first, and series of the same length the newest first. Unlike
+ * `recordsOf`, which keeps the earlier of two runs of the same length, this gives them all.
+ * Without two wins in a row the list is empty.
+ */
+export function winStreaksOf(matches: readonly AllMatch[], choice: CompetitionChoice = 'all'): WinStreak[] {
+  const played = playedMatchesOf(matches, choice)
+  const series: (AllMatch & LeagueMatch)[][] = []
+  let current: (AllMatch & LeagueMatch)[] = []
+
+  for (const match of [...played, undefined]) {
+    if (match !== undefined && resultOf(match) === 'win') {
+      current.push(match)
+      continue
+    }
+
+    if (current.length >= 2) {
+      series.push(current)
+    }
+
+    current = []
+  }
+
+  const lengths = [...new Set(series.map((wins) => wins.length))].toSorted((a, b) => b - a)
+  const [longest = 0, next = 0] = lengths
+  const shortest = series.filter((wins) => wins.length === longest).length === 1 ? next : longest
+  const last = played.at(-1)
+
+  return series
+    .filter((wins) => wins.length >= shortest)
+    .toReversed()
+    .toSorted((a, b) => b.length - a.length)
+    .map((wins) => ({ matches: wins, running: wins.at(-1) === last }))
 }
 
 /**

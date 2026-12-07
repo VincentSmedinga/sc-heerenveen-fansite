@@ -39,6 +39,11 @@ export const coachResultsCard = { id: 'resultaten-per-hoofdtrainer', name: 'Resu
  */
 export const milestonesCard = { id: 'mijlpalen', name: 'Mijlpalen' } as const
 
+/**
+ * The name and the anchor of the card with the longest series of wins in a row, on Historie.
+ */
+export const winStreaksCard = { id: 'zegereeksen', name: 'Zegereeksen' } as const
+
 /** The name and the anchor of the card with our place after each round, on Seizoen. */
 export const placePerRoundCard = { id: 'verloop-op-de-ranglijst', name: 'Verloop op de ranglijst' } as const
 
