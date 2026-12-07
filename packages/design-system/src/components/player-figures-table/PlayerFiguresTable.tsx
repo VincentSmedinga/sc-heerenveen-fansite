@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef } from 'react'
 
 import { formatNumber } from '../../number'
 import { classNames } from '../classNames'
+import { PlaceCell } from '../place-cell/PlaceCell'
 import { PlayerName } from '../player-name/PlayerName'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { tableColumns, tableLegend } from '../table-columns'
@@ -43,7 +44,7 @@ export type PlayerFiguresTableProps = Omit<ComponentPropsWithoutRef<'div'>, 'chi
   caption: string
   /** A table of the figures of the players has no children: everything comes from the props. */
   children?: never
-  /** The players, in the order they are shown: the page orders them. */
+  /** The players, in the order they are shown: the page orders them, and the numbers follow. */
   rows: PlayerFiguresRow[]
 }
 
@@ -62,9 +63,11 @@ const columns = [
 /**
  * The figures of every player of the match reports: a real `table` with a caption that is not
  * shown, column headers with `scope` and a row header for each player, whose name is a
- * `PlayerName`. The columns are the minutes, the line-ups, the times he went off, the times he
- * came on, the goals, the assists and the yellow and red cards, each with the icon of
- * `tableColumns` in the header, which a screen reader reads as the whole word. The matches he
+ * `PlayerName`. The first column numbers the rows, 1 for the top one, in the order they are
+ * given, in a `PlaceCell`: players with as many minutes get a number each. The columns are
+ * the minutes, the line-ups, the times he went off, the times he came on, the goals, the
+ * assists and the yellow and red cards, each with the icon of `tableColumns` in the header,
+ * which a screen reader reads as the whole word. The matches he
  * played are not a column: they are the line-ups and the times he came on together. The
  * minutes come first and are bold, because the page orders the list by them: they are the key
  * figure of the table. Under the table stand the icons with their words, and that a
@@ -81,6 +84,12 @@ export const PlayerFiguresTable = ({ caption, className, rows, ...props }: Playe
         <caption className="hf-visually-hidden">{caption}</caption>
         <thead>
           <tr>
+            <th className="hf-numeric" scope="col">
+              <abbr title="Plaats">
+                <span aria-hidden="true">#</span>
+                <span className="hf-visually-hidden">plaats</span>
+              </abbr>
+            </th>
             <th scope="col">Speler</th>
             {columns.map(({ column, id }) => (
               <th className={classNames('hf-numeric', 'more' in column && 'hf-more-column')} key={id} scope="col">
@@ -90,8 +99,9 @@ export const PlayerFiguresTable = ({ caption, className, rows, ...props }: Playe
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
+          {rows.map((row, index) => (
             <tr key={row.id}>
+              <PlaceCell position={index + 1} />
               <th scope="row">
                 <PlayerName givenName={row.givenName} href={row.href} surname={row.surname} />
               </th>

@@ -15,7 +15,15 @@ import type { ReportFigures } from './report-figures'
 
 import { type CompetitionChoice, competitionWords } from './competition'
 import { DataLine, missingData } from './DataLine'
-import { figureRows, goalkeeperRows, type RankedFigure, rankedPlaces, reportPlaces } from './report-figures'
+import {
+  figureRows,
+  goalkeeperRows,
+  maxMinutesSentence,
+  type RankedFigure,
+  rankedPlaces,
+  reportPlaces,
+  withPlayingTimeShares,
+} from './report-figures'
 
 // The cards of the page Spelers with the figures of the match reports (#832): the lists of the
 // assists, the minutes, the substitutes who scored, the whole matches, the times a player went
@@ -36,6 +44,9 @@ function Footing({ figures, what }: { figures: Pick<ReportFigures, 'known' | 'pl
  */
 const wholeMatchesColumn = { icon: 'started', name: 'volle wedstrijden' } as const satisfies TableColumn
 
+/** The column of the card Minuten: the share of the playing time, not the minutes (#1998). */
+const playingTimeColumn = { icon: 'minutes', name: 'deel van de speeltijd' } as const satisfies TableColumn
+
 /** The words and columns of a card with a top five. */
 type Ranking = {
   anchor: string
@@ -46,9 +57,11 @@ type Ranking = {
   heading: string
   line: (total: number) => string
   /** A sentence under the table that says how the list counts, when it needs one. */
-  note?: string
+  note?: (figures: ReportFigures) => string
   /** The second column of figures, beside `column`. */
   second?: TableColumn
+  /** The places show their minutes as a share of the most a player could have played. */
+  shares?: true
   topLine: (total: number) => string
   unknown: string
 }
@@ -75,19 +88,21 @@ const rankings = {
     line: (total: number) => (total === 1 ? '1 speler kreeg een kaart' : `${total} spelers kregen een kaart`),
     // The list is on the yellow and the red together, as the table of all the players counts
     // them: the sentence under it says how a yellow-red card counts.
-    note: 'Een geel-rode kaart telt als een gele en een rode.',
+    note: () => 'Een geel-rode kaart telt als een gele en een rode.',
     second: tableColumns.red,
     topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die een kaart kregen`,
     unknown: 'de kaarten',
   },
   minutes: {
     anchor: 'minuten',
-    caption: 'minuten van sc Heerenveen',
-    column: tableColumns.minutes,
+    caption: 'spelers met de meeste speeltijd bij sc Heerenveen',
+    column: playingTimeColumn,
     empty: 'Er zijn nog geen minuten in de verslagen.',
     emptyOver: (season: string) => `In de verslagen van ${season} staan geen minuten.`,
     heading: 'Minuten',
     line: (total: number) => (total === 1 ? '1 speler heeft gespeeld' : `${total} spelers hebben gespeeld`),
+    note: maxMinutesSentence,
+    shares: true,
     topLine: (total: number) => `De top ${reportPlaces} van ${total} spelers die speelden`,
     unknown: 'de minuten',
   },
@@ -213,7 +228,9 @@ export function RankingCard({
   seasonOnImage?: string | undefined
 }) {
   const words: Ranking = rankings[figure]
-  const { rows, total } = rankedPlaces(figures.players, figure, true)
+  const ranked = rankedPlaces(figures.players, figure, true)
+  const { total } = ranked
+  const rows = words.shares ? withPlayingTimeShares(ranked.rows, figures.maxMinutes) : ranked.rows
   const everybody = rankedPlaces(figures.players, figure, false).rows.length
 
   return (
@@ -232,7 +249,7 @@ export function RankingCard({
             rows={rows}
             secondFigure={words.second}
           />
-          {words.note === undefined ? null : <Text appearance="meta">{words.note}</Text>}
+          {words.note === undefined ? null : <Text appearance="meta">{words.note(figures)}</Text>}
         </>
       )}
       <Footing figures={figures} what={words.unknown} />

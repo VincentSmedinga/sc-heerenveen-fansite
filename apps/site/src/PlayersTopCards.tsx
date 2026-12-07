@@ -11,19 +11,21 @@ import {
   Text,
   type TopScorersTableRow,
 } from '@fansite/design-system'
-import { formatNumber } from '@fansite/design-system/number'
 
 import { CleanSheetLists } from './CleanSheetLists'
 import { cleanSheetsOf, scorersByPlace, topScorersOf } from './matches'
 import { cleanSheetsSentence, crowdedLabel, firstPlaces, isCrowded } from './players-top'
-import { rankedPlaces, type ReportFigures } from './report-figures'
+import { maxMinutesSentence, rankedPlaces, type ReportFigures, withPlayingTimeShares } from './report-figures'
 
 // The four small cards of the page Spelers (#1286): the top of the season in a few lines each.
 // Topscorers, Assists and Minuten end with a link to the large card of the same figures; De nul
 // gehouden lists all its matches instead (#2002). They count all the competitions
 // and take their numbers from the same functions as the large cards, so the numbers agree.
 
-/** The rows of a ranked card: the names of a place or how many share it, and the number. */
+/**
+ * The rows of a ranked card: the names of a place or how many share it, and the number, or the
+ * text of the place where it has one, such as a share of the playing time.
+ */
 const barRowsOf = (places: readonly TopScorersTableRow[]) =>
   places.map((place) => ({
     label: isCrowded(place) ? (
@@ -36,6 +38,7 @@ const barRowsOf = (places: readonly TopScorersTableRow[]) =>
         }))}
       />
     ),
+    text: place.text,
     value: place.goals,
   }))
 
@@ -84,7 +87,10 @@ export function CleanSheetsShortCard({
   )
 }
 
-/** The card Assists or Minuten: the first three places, and no card without a number. */
+/**
+ * The card Assists or Minuten: the first three places, and no card without a number. Minuten
+ * shows each place as a share of the most minutes a player could have played (#1998).
+ */
 export function ReportShortCard({
   figure,
   figures,
@@ -108,8 +114,8 @@ export function ReportShortCard({
       href={href}
       id="kort-minuten"
       linkText="Alle minuten"
-      note={`Van het maximum van ${formatNumber(figures.maxMinutes)} minuten in ${figures.known} ${figures.known === 1 ? 'wedstrijd' : 'wedstrijden'}.`}
-      places={rows}
+      note={maxMinutesSentence(figures)}
+      places={withPlayingTimeShares(rows, figures.maxMinutes)}
     />
   )
 }

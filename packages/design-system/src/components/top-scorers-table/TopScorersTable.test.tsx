@@ -420,6 +420,19 @@ describe('TopScorersTable', () => {
     expect(container.querySelector('span[title="Minuten"]')).toBeTruthy()
   })
 
+  it('shows the text of a row in place of its figure, and keeps the bars on the figure', () => {
+    const shares = rows.map((row) => ({ ...row, text: row.goals === 8 ? '100%' : '50,0%' }))
+    const { container } = render(<TopScorersTable {...props} rows={shares} />)
+
+    expect([...container.querySelectorAll('td.hf-key')].map((cell) => cell.textContent)).toEqual([
+      '100%',
+      '50,0%',
+      '50,0%',
+      '50,0%',
+    ])
+    expect(barLengths(container)).toEqual(['100', '50', '50', '12.5'])
+  })
+
   it('adds a second column of figures with its own icon and word, without a bar or a bold column', () => {
     const { container } = render(
       <TopScorersTable

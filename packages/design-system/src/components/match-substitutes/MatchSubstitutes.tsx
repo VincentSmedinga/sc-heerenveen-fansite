@@ -182,7 +182,7 @@ export type MatchSubstitutesGroupProps = ComponentPropsWithoutRef<'div'>
 
 /**
  * The substitutes of the two teams together: side by side from 22 rem wide, and one under the
- * other below that, in the order you give them. A single team takes the first column. It only
+ * other below that, in the order you give them. A single team takes the full width. It only
  * works with `MatchSubstitutes` in it, so it is written as `MatchSubstitutes.Group`.
  */
 const Group = ({ children, className, ...props }: MatchSubstitutesGroupProps) => (

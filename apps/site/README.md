@@ -696,7 +696,7 @@ Telt de markering van de redactie (`markedComplete` en het niveau `compleet`, #1
 Bij de beste bron `verslag` (een seizoen met alleen spelers uit onze verslagen) zegt de zin dat de lijst uit de verslagen komt, en staat er één lijst met alleen namen; spelers uit verslagen staan niet op de kaart als een betere bron het seizoen heeft (`cardPlayers`).
 De spelers komen uit `listSeasonPlayers` in `@fansite/db/queries`, in de volgorde van het rugnummer en daarna de zoekterm en de naam.
 De werkbalk van `/spelers` heeft alleen de seizoenskiezer, zonder keuze van competitie, en `/spelers` leest `?competitie=` niet.
-Onder de selectie, in de hoofdkolom, staat de witte kaart "Mutaties" (`SquadChangesCard` in `src/SquadChangesCard.tsx`, de vergelijking uit `getSquadChanges` in `src/squad-changes.ts`, #788), met de delen "Erin (x)" en "Eruit (y)" en het aantal namen in elke kop.
+Onder de selectie, in de hoofdkolom, staat de witte kaart "Mutaties" (`SquadChangesCard` in `src/SquadChangesCard.tsx`, de vergelijking uit `getSquadChanges` in `src/squad-changes.ts`, #788), met de delen "Plus x" en "Min y" en het aantal namen in elke kop.
 De delen staan naast elkaar als de kaart breed genoeg is, en anders onder elkaar (`CardColumns`).
 Elke lijst staat op achternaam zonder voorvoegsel en dan op voornaam (`compareByName` in `src/player-name.ts`, dezelfde regel als de lijst op naam); een deel zonder spelers zegt "Niemand.".
 De kaart is er alleen als het opgeslagen niveau van het seizoen en van het seizoen ervoor `bijna` of `compleet` is.
@@ -964,7 +964,7 @@ Ze heeft acht delen:
   De twee staan naast elkaar in een `DonutChart.Group`, ook op een telefoon van 390 pixels.
   Is de kaart daar te smal voor, zoals op 320 pixels, dan staat het kleine diagram onder het eerste.
   Met meer dan 18 uitslagen heeft de eerste ring geen waarden, en blijven de twee ook daar naast elkaar.
-  Het diagram is verborgen voor een schermlezer, die direct na de diagrammen de zin hoort "Doelpunten: 45 gemaakt, 31 tegen.".
+  Het diagram is verborgen voor een schermlezer, die direct na de diagrammen de zin hoort "Doelpunten: 45 voor, 31 tegen.".
   Onder de tabellen van de uitslagen staat een tabel met de competities van de getelde wedstrijden en hun aantal (`competitionCounts`), met de meeste wedstrijden bovenaan en bij gelijk aantal in de volgorde van de site; de schakelaar bepaalt de rijen.
   Onder de kaart staat niets over het aantal wedstrijden: volledige gegevens zijn stil (zie `DataLine`).
   Een club zonder gespeelde wedstrijd krijgt de kaart niet.

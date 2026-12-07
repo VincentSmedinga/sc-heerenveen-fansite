@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { figureRows, goalkeeperRows, rankedPlaces } from './report-figures'
+import { figureRows, goalkeeperRows, playingTimeShare, rankedPlaces } from './report-figures'
 import { reportPlayer, reportPlayers } from './test-report-figures'
 
 describe('rankedPlaces', () => {
@@ -128,6 +128,19 @@ describe('rankedPlaces', () => {
 
   it('gives nothing without players', () => {
     expect(rankedPlaces([], 'minutes', true)).toEqual({ rows: [], total: 0 })
+  })
+})
+
+describe('playingTimeShare', () => {
+  it('writes 100% for every minute, and one decimal with a comma for less (#1998)', () => {
+    expect(playingTimeShare(3060, 3060)).toBe('100%')
+    expect(playingTimeShare(2677.5, 3060)).toBe('87,5%')
+    expect(playingTimeShare(1530, 3060)).toBe('50,0%')
+    expect(playingTimeShare(1, 3060)).toBe('0,0%')
+  })
+
+  it('keeps a share that rounds up to 100 below it', () => {
+    expect(playingTimeShare(3059, 3060)).toBe('99,9%')
   })
 })
 

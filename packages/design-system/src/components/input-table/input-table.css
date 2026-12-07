@@ -109,6 +109,19 @@
     flex: 0 0 auto;
     inline-size: min-content;
     min-inline-size: 4.5rem;
+
+    /*
+     * The grids of a field let it shrink to nothing (field.css, #1791), so here they count the
+     * label: otherwise the column is 4.5rem and "Rugnummer" breaks in the middle (#1998). The
+     * label takes no hyphen, so it stays one word, also with large text on a phone.
+     */
+    & :is(.hf-field, .hf-field-text) {
+      grid-template-columns: minmax(min-content, 1fr);
+    }
+
+    & .hf-field-label {
+      hyphens: manual;
+    }
   }
 
   .hf-input-table-natural {

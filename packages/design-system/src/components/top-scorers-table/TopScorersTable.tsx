@@ -97,6 +97,11 @@ export type TopScorersTableRow = {
    * share a row have the same number in both columns.
    */
   second?: number | undefined
+  /**
+   * The figure as the row shows it, when that is not `goals` itself, such as a share of the
+   * playing time as `87,5%`. The places and the bar still follow `goals`.
+   */
+  text?: string | undefined
 }
 
 /** What the goals per match are, under the table of a card that has the column. */
@@ -216,7 +221,7 @@ export const TopScorersTable = ({
                 </th>
                 {showYears ? <td className="hf-top-scorers-years-column">{row.players[0].years}</td> : null}
                 <td className={classNames('hf-numeric', secondFigure === undefined && 'hf-key')}>
-                  {formatNumber(row.goals)}
+                  {row.text ?? formatNumber(row.goals)}
                   {shares !== null ? <Bar share={shares[index]!} /> : null}
                 </td>
                 {secondFigure === undefined ? null : <td className="hf-numeric">{formatNumber(row.second ?? 0)}</td>}
