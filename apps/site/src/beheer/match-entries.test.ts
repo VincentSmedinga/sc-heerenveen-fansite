@@ -29,7 +29,6 @@ import type { MatchEntry } from './match-form'
 import { createAccount } from './accounts'
 import {
   countHeldChanges,
-  countMatchesToComplete,
   countWaitingDifferences,
   decideDifference,
   decideHeldChange,
@@ -40,6 +39,7 @@ import {
   undoEntry,
 } from './match-entries'
 import { valuesOf } from './match-form'
+import { readStartWork, readUpNext } from './up-next'
 
 let database: TestDatabase
 let userId: number
@@ -758,8 +758,8 @@ describe('undoEntry', () => {
   })
 })
 
-describe('countMatchesToComplete', () => {
-  it('counts the matches of the current season that lack a result, a report, a half-time score or the attendance', async () => {
+describe('readStartWork', () => {
+  it('names the step of the card and counts the other matches of the current season that lack work', async () => {
     // Played and complete: a half-time score, the attendance and a report that is done.
     const complete = await addMatch({
       attendance: 26_100,
@@ -787,13 +787,39 @@ describe('countMatchesToComplete', () => {
     // Without a result two hours after the kick-off.
     await addMatch({ kickoffAt: new Date('2026-10-31T17:45:00Z'), round: 'Speelronde 11' })
     await addMatch({ kickoffAt: new Date('2026-11-01T09:00:00Z'), matchDate: '2026-11-01', round: 'Speelronde 12' })
-    // Still being played, in the future and in another season: not counted.
-    await addMatch({ kickoffAt: new Date('2026-11-01T11:00:00Z'), matchDate: '2026-11-01', round: 'Speelronde 13' })
+    // Being played at noon, with a report and the goals so far; in the future; another season.
+    const live = await addMatch({
+      home: false,
+      kickoffAt: new Date('2026-11-01T11:00:00Z'),
+      matchDate: '2026-11-01',
+      opponent: 'PEC Zwolle',
+      round: 'Speelronde 13',
+    })
+
+    await database.db.insert(matchReports).values({ matchId: live, status: 'bezig' })
+    await database.db.insert(matchGoals).values([
+      { matchId: live, minute: 12, ours: false, sourceName: 'Thy' },
+      { matchId: live, minute: 30, ours: true, sourceName: 'Van Persie' },
+      { matchId: live, minute: 41, ours: false, sourceName: 'Thy' },
+    ])
     await addMatch({ kickoffAt: new Date('2026-12-05T17:45:00Z'), matchDate: '2026-12-05', round: 'Speelronde 15' })
     await addMatch({ season: '2025/26' })
 
-    expect(await countMatchesToComplete(database.db, '2026/27', new Date('2026-11-01T12:00:00Z'))).toBe(3)
-    expect(await countMatchesToComplete(database.db, '2024/25', t0)).toBe(0)
+    // The match being played is up; it lacks nothing yet, so the three others are counted.
+    expect(await readStartWork(database.db, t0)).toEqual({
+      others: 3,
+      step: { href: `/beheer/wedstrijden/${live}/verslag/live`, label: 'Bijhouden: PEC Zwolle - sc Heerenveen' },
+    })
+    // The card shows the score of the screen Bijhouden, in the order of the match.
+    const { rows } = await listAdminMatches(database.db, '2026/27', t0)
+
+    expect((await readUpNext(database.db, rows, t0))?.state).toBe('Live · stand 2 - 1 uit het verslag')
+
+    // Two hours on it lacks its result: it is the step, and not one of the others.
+    expect(await readStartWork(database.db, new Date('2026-11-01T15:00:00Z'))).toEqual({
+      others: 3,
+      step: { href: `/beheer/wedstrijden/${live}/uitslag`, label: 'Uitslag invullen: PEC Zwolle - sc Heerenveen' },
+    })
   })
 })
 

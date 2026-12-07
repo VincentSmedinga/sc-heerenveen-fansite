@@ -41,7 +41,7 @@ import type { EntryGoal, MatchEntry, SquadPlayer } from './match-form'
 import { lacksResult } from '../matches'
 import { accountName } from './account-name'
 import { recordAction } from './audit-log'
-import { lacksOf, workLacks } from './match-lacks'
+import { lacksOf } from './match-lacks'
 import { listReportsToCheck } from './match-reports'
 import { stadiumChoices } from './stadiums'
 
@@ -93,17 +93,6 @@ export async function countHeldChanges(db: Pick<Database, 'select'>): Promise<{ 
       .reverse(),
     total: found.reduce((sum, row) => sum + row.total, 0),
   }
-}
-
-/**
- * How many matches of the current season lack a result, a report, a half-time score or the
- * attendance (`workLacks`): what the list shows in its group Te doen, besides Wikipedia. The
- * start page tells the number and links to that group.
- */
-export async function countMatchesToComplete(db: Database, season: string, now: Date): Promise<number> {
-  const { rows } = await listAdminMatches(db, season, now)
-
-  return rows.filter((row) => row.lacks.some((lack) => workLacks.has(lack))).length
 }
 
 /**

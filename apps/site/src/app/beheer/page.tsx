@@ -4,14 +4,14 @@ import { countWaitingFieldDifferences } from '@fansite/db/player-field-differenc
 import { countWaitingStatDifferences } from '@fansite/db/player-stat-differences'
 import { adminRoles } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
-import { Card, Heading, Link, List, Page, Text, Tile } from '@fansite/design-system'
+import { Card, Heading, Link, List, Page, Strong, Text, Tile } from '@fansite/design-system'
 import { isFansPartOn } from '@fansite/shared/fans-env'
 
 import { roleLabels } from '#src/beheer/account-fields'
 import { adminAreas, todoAreas } from '#src/beheer/areas'
 import { clubCountryListPath, countClubsWithoutCountry } from '#src/beheer/club-country'
 import { compact } from '#src/beheer/density'
-import { countHeldChanges, countMatchesToComplete, countWaitingDifferences } from '#src/beheer/match-entries'
+import { countHeldChanges, countWaitingDifferences } from '#src/beheer/match-entries'
 import { countReportsToCheck } from '#src/beheer/match-reports'
 import { personQualityPath, readPersonGaps } from '#src/beheer/person-table'
 import { plural } from '#src/beheer/plural'
@@ -19,6 +19,7 @@ import { fieldDifferencesPath, matchQualityPath, stadiumQualityPath, statDiffere
 import { readMatchGaps } from '#src/beheer/quality-table'
 import { requireRole } from '#src/beheer/require-role'
 import { readStadiumGaps } from '#src/beheer/stadium-quality'
+import { readStartWork } from '#src/beheer/up-next'
 import { getDatabase } from '#src/database'
 
 import { quizzesPath } from './fantest/paths'
@@ -29,8 +30,11 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Beheer' }
 
-/** One line of the card Te doen: a link that says what waits, with the number in it. */
-type TodoItem = { href: string; text: string }
+/**
+ * One line of the card Te doen: a link that says what waits, with the number in it. The step of
+ * the card Aan de beurt is the first line, in bold.
+ */
+type TodoItem = { href: string; strong?: boolean; text: string }
 
 // The start of the admin: who is logged in, a tile for every screen the role may see, and what
 // is left to do in a card Te doen, which comes before the tiles on a phone. An author sees his
@@ -49,9 +53,9 @@ export default async function AdminPage() {
   const season = seasons.includes(current) ? current : seasons[0]
   const { seasons: heldSeasons, total: held } = editor ? await countHeldChanges(db) : { seasons: [], total: 0 }
   const heldSeason = heldSeasons.includes(current) ? current : heldSeasons[0]
-  // The matches of this season that lack a result, a report, a half-time score or the
-  // attendance.
-  const toComplete = editor ? await countMatchesToComplete(db, current, now) : 0
+  // The step of the card Aan de beurt, and the other matches of this season that lack a result,
+  // a report, a half-time score or the attendance.
+  const { others, step } = editor ? await readStartWork(db, now) : { others: 0, step: undefined }
   // The reports that were klaar and are no longer right, which the list shows as "Klopt niet".
   const { seasons: wrongSeasons, total: wrong } = editor ? await countReportsToCheck(db) : { seasons: [], total: 0 }
   const wrongSeason = wrongSeasons.includes(current) ? current : wrongSeasons[0]
@@ -74,7 +78,7 @@ export default async function AdminPage() {
   const stadiumGaps = editor ? await readStadiumGaps(db) : undefined
   // What the list of the clubs without a country counts (#1306).
   const withoutCountry = editor ? (await countClubsWithoutCountry(db)).total : 0
-  const todo: TodoItem[] = []
+  const todo: TodoItem[] = step === undefined ? [] : [{ href: step.href, strong: true, text: step.label }]
 
   if (waiting > 0) {
     todo.push({
@@ -88,10 +92,14 @@ export default async function AdminPage() {
       text: `${plural(held, 'wijziging van Wikipedia wacht', 'wijzigingen van Wikipedia wachten')} op een besluit`,
     })
   }
-  if (toComplete > 0) {
+  if (others > 0) {
     todo.push({
       href: listPath(current, { todo: true }),
-      text: plural(toComplete, 'wedstrijd waar nog iets ontbreekt', 'wedstrijden waar nog iets ontbreekt'),
+      // Besides the match of the step, when there is one.
+      text:
+        step === undefined
+          ? plural(others, 'wedstrijd waar nog iets ontbreekt', 'wedstrijden waar nog iets ontbreekt')
+          : plural(others, 'andere wedstrijd waar nog iets ontbreekt', 'andere wedstrijden waar nog iets ontbreekt'),
     })
   }
 
@@ -169,7 +177,7 @@ export default async function AdminPage() {
             <List role="list">
               {todo.map((item) => (
                 <List.Item key={item.href + item.text}>
-                  <Link href={item.href}>{item.text}</Link>
+                  <Link href={item.href}>{item.strong === true ? <Strong>{item.text}</Strong> : item.text}</Link>
                 </List.Item>
               ))}
             </List>

@@ -10,7 +10,6 @@ import AdminPage, { metadata as adminMetadata } from './page'
 const {
   countClubsWithoutCountry,
   countHeldChanges,
-  countMatchesToComplete,
   countReportsToCheck,
   countWaitingDifferences,
   countWaitingFieldDifferences,
@@ -20,12 +19,12 @@ const {
   readMatchGaps,
   readPersonGaps,
   readStadiumGaps,
+  readStartWork,
   requireRole,
   sessionToken,
 } = vi.hoisted(() => ({
   countClubsWithoutCountry: vi.fn(),
   countHeldChanges: vi.fn(),
-  countMatchesToComplete: vi.fn(),
   countReportsToCheck: vi.fn(),
   countWaitingDifferences: vi.fn(),
   countWaitingFieldDifferences: vi.fn(),
@@ -35,6 +34,7 @@ const {
   readMatchGaps: vi.fn(),
   readPersonGaps: vi.fn(),
   readStadiumGaps: vi.fn(),
+  readStartWork: vi.fn(),
   requireRole: vi.fn(),
   sessionToken: vi.fn(),
 }))
@@ -46,7 +46,6 @@ vi.mock('#src/beheer/club-country', async (importOriginal) => ({
 }))
 vi.mock('#src/beheer/match-entries', () => ({
   countHeldChanges,
-  countMatchesToComplete,
   countWaitingDifferences,
 }))
 vi.mock('#src/beheer/match-reports', () => ({ countReportsToCheck }))
@@ -58,6 +57,7 @@ vi.mock('#src/beheer/person-table', async (importOriginal) => ({
 }))
 vi.mock('#src/beheer/quality-table', () => ({ readMatchGaps }))
 vi.mock('#src/beheer/stadium-quality', () => ({ readStadiumGaps }))
+vi.mock('#src/beheer/up-next', () => ({ readStartWork }))
 vi.mock('#src/beheer/require-role', () => ({ requireRole, sessionToken }))
 vi.mock('#src/beheer/sessions', () => ({ findSession, loginLinkWorks }))
 vi.mock('next/navigation', () => ({
@@ -71,8 +71,6 @@ beforeEach(() => {
   countClubsWithoutCountry.mockResolvedValue({ europe: 0, total: 0 })
   countHeldChanges.mockReset()
   countHeldChanges.mockResolvedValue({ seasons: [], total: 0 })
-  countMatchesToComplete.mockReset()
-  countMatchesToComplete.mockResolvedValue(0)
   countReportsToCheck.mockReset()
   countReportsToCheck.mockResolvedValue({ seasons: [], total: 0 })
   countWaitingDifferences.mockReset()
@@ -83,6 +81,8 @@ beforeEach(() => {
   readMatchGaps.mockResolvedValue([])
   readPersonGaps.mockReset()
   readPersonGaps.mockResolvedValue([])
+  readStartWork.mockReset()
+  readStartWork.mockResolvedValue({ others: 0 })
   readStadiumGaps.mockReset()
   readStadiumGaps.mockResolvedValue({ total: 0 })
   countWaitingStatDifferences.mockReset()
@@ -131,7 +131,7 @@ describe('the admin', () => {
       '<a class="hf-tile-link" href="/beheer/mijn-account">Mijn account</a>',
     ])
     expect(html).toContain('Schrijf je eigen artikelen en publiceer ze.')
-    expect(countMatchesToComplete).not.toHaveBeenCalled()
+    expect(readStartWork).not.toHaveBeenCalled()
   })
 
   it('shows an editor a tile for every screen but the accounts, and says the role', async () => {
@@ -185,7 +185,7 @@ describe('the admin', () => {
 
   it('puts the card Te doen in the area todo before the tiles, so it comes first on a phone', async () => {
     requireRole.mockResolvedValue({ email: 'jelle@example.org', role: 'editor', userId: 1 })
-    countMatchesToComplete.mockResolvedValue(1)
+    readStartWork.mockResolvedValue({ others: 1 })
 
     const html = renderToStaticMarkup(await AdminPage())
     const section = (html.match(/<section[\s\S]*?<\/section>/) ?? [])[0] ?? ''
@@ -260,23 +260,58 @@ describe('the admin', () => {
 
   it('tells an editor how many matches of the season still lack something, and nobody else', async () => {
     requireRole.mockResolvedValue({ email: 'jelle@example.org', role: 'editor', userId: 1 })
-    countMatchesToComplete.mockResolvedValue(1)
+    readStartWork.mockResolvedValue({ others: 1 })
     expect(renderToStaticMarkup(await AdminPage())).toContain('>1 wedstrijd waar nog iets ontbreekt</a>')
 
-    countMatchesToComplete.mockResolvedValue(4)
+    readStartWork.mockResolvedValue({ others: 4 })
     const html = renderToStaticMarkup(await AdminPage())
     const slug = currentSeason.replace('/', '-')
 
-    expect(countMatchesToComplete).toHaveBeenLastCalledWith({}, currentSeason, expect.any(Date))
+    expect(readStartWork).toHaveBeenLastCalledWith({}, expect.any(Date))
     expect(html).toContain(
       `<a href="/beheer/wedstrijden?seizoen=${slug}#te-doen">4 wedstrijden waar nog iets ontbreekt</a>`,
     )
     expect(html).not.toContain('zonder uitslag')
 
     requireRole.mockResolvedValue({ email: 'sanne@example.org', role: 'author', userId: 2 })
-    countMatchesToComplete.mockClear()
+    readStartWork.mockClear()
     expect(renderToStaticMarkup(await AdminPage())).not.toContain('ontbreekt')
-    expect(countMatchesToComplete).not.toHaveBeenCalled()
+    expect(readStartWork).not.toHaveBeenCalled()
+  })
+
+  it('puts the step of the card Aan de beurt first, in bold, and counts the other matches apart', async () => {
+    requireRole.mockResolvedValue({ email: 'jelle@example.org', role: 'editor', userId: 1 })
+    countWaitingDifferences.mockResolvedValue({ seasons: [currentSeason], total: 1 })
+    readStartWork.mockResolvedValue({
+      others: 3,
+      step: { href: '/beheer/wedstrijden/412/verslag', label: 'Verslag maken: sc Heerenveen - SC Cambuur' },
+    })
+
+    const html = renderToStaticMarkup(await AdminPage())
+    const lines = [...html.matchAll(/<li>(.*?)<\/li>/g)].map(([, line]) => line ?? '')
+
+    expect(lines[0]).toBe(
+      '<a href="/beheer/wedstrijden/412/verslag"><strong>Verslag maken: sc Heerenveen - SC Cambuur</strong></a>',
+    )
+    expect(lines.map((line) => line.replace(/<[^>]*>/g, ''))).toEqual([
+      'Verslag maken: sc Heerenveen - SC Cambuur',
+      '1 afwijking van Wikipedia wacht op een besluit',
+      '3 andere wedstrijden waar nog iets ontbreekt',
+    ])
+
+    // Only the step, without other matches: no line about them.
+    readStartWork.mockResolvedValue({
+      others: 0,
+      step: { href: '/beheer/wedstrijden/413/verslag/live', label: 'Bijhouden: SC Cambuur - sc Heerenveen' },
+    })
+    expect(renderToStaticMarkup(await AdminPage())).not.toContain('ontbreekt')
+
+    // A calm card has no step: the line keeps its own words.
+    readStartWork.mockResolvedValue({ others: 1 })
+    const calm = renderToStaticMarkup(await AdminPage())
+
+    expect(calm).not.toContain('<strong>')
+    expect(calm).toContain('>1 wedstrijd waar nog iets ontbreekt</a>')
   })
 
   it('tells an editor how many gaps the matches have, with a link to the table, and nobody else (#1304)', async () => {
@@ -396,7 +431,7 @@ describe('the admin', () => {
     requireRole.mockResolvedValue({ email: 'jelle@example.org', role: 'editor', userId: 1 })
     countWaitingDifferences.mockResolvedValue({ seasons: [currentSeason], total: 2 })
     countHeldChanges.mockResolvedValue({ seasons: ['2013/14'], total: 1 })
-    countMatchesToComplete.mockResolvedValue(3)
+    readStartWork.mockResolvedValue({ others: 3 })
 
     const html = renderToStaticMarkup(await AdminPage())
     const section = (html.match(/<section[\s\S]*?<\/section>/) ?? [])[0] ?? ''

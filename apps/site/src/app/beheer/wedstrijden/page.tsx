@@ -11,13 +11,16 @@ import type { MatchLack } from '#src/beheer/match-lacks'
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { listAdminMatches } from '#src/beheer/match-entries'
+import { clubsOf, whenOf } from '#src/beheer/match-line'
 import { matchQualityPath } from '#src/beheer/quality'
 import { requireRole } from '#src/beheer/require-role'
+import { readUpNext } from '#src/beheer/up-next'
 import { getDatabase } from '#src/database'
 import { describeShowDelay, hasBegun } from '#src/matches'
 import { seasonChoices, seasonFromSlug, seasonSlug } from '#src/seasons'
 
 import { addPath, livePath, matchesPath, matchPath, reportPath, todoAnchor } from './paths'
+import { UpNextCard } from './UpNextCard'
 
 // Render on each request: who is logged in and which matches have an entry are not known when
 // the site is built.
@@ -42,7 +45,8 @@ const notices: Record<string, string> = {
 // what a match still lacks (`lacksOf`), only when something does; Gespeeld, the latest first;
 // and Nog te spelen, the first first. A match in Te doen is in its own group too. What a match
 // lacks is told in words, never in colour alone. An old address with `?tonen=` shows the list:
-// the filters it chose are gone (issue 1991).
+// the filters it chose are gone (issue 1991). Above the list of the current season, the card
+// Aan de beurt says what is up now, with one step (issue 1992).
 export default async function MatchesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireRole('owner', 'editor')
 
@@ -56,6 +60,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
   const requested = typeof seizoen === 'string' ? seasonFromSlug(seizoen) : undefined
   const season = requested !== undefined && seasons.includes(requested) ? requested : current
   const { rows } = await listAdminMatches(db, season, now)
+  const upNext = season === current ? await readUpNext(db, rows, now) : undefined
   const latestFirst = [...rows].reverse()
   const groups: { id: string; matches: AdminMatchRow[]; title: string }[] = [
     {
@@ -88,6 +93,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
       </Page.Cell>
       <Page.Cell area="main">
         {notice === undefined ? null : <Notice>{notice}</Notice>}
+        {upNext === undefined ? null : <UpNextCard upNext={upNext} />}
         {rows.length === 0 ? (
           <Text>Er zijn nog geen wedstrijden in het seizoen {season}.</Text>
         ) : (
@@ -163,31 +169,6 @@ const resultWordOf = (match: AdminMatchRow) =>
       : `${match.goalsAgainst} - ${match.goalsFor}`
     : null
 
-const clubsOf = (match: Pick<AdminMatchRow, 'home' | 'opponent'>) =>
-  match.home ? `sc Heerenveen - ${match.opponent}` : `${match.opponent} - sc Heerenveen`
-
-/** Where the link of a match goes: what the editor wants to do with it in its state. */
-function targetOf(match: Pick<AdminMatchRow, 'id' | 'live' | 'reportable'>) {
-  if (match.live) {
-    return livePath(match.id)
-  }
-
-  return match.reportable ? reportPath(match.id) : matchPath(match.id)
-}
-
-const shortDay = new Intl.DateTimeFormat('nl-NL', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'Europe/Amsterdam',
-  weekday: 'short',
-})
-const shortTime = new Intl.DateTimeFormat('nl-NL', {
-  hour: '2-digit',
-  hourCycle: 'h23',
-  minute: '2-digit',
-  timeZone: 'Europe/Amsterdam',
-})
-
 /**
  * The state of the report in one word: `Geen`, `Niet af`, `Klaar`, or `Live` while the match is
  * being played. A report that was done and does not fit the match any more is `Klopt niet`.
@@ -223,6 +204,15 @@ function ReportCell({ match }: { match: AdminMatchRow }) {
   // In the current season a report that is missing or not done is work to do; in an older one
   // it is a plain word, because most old matches have none.
   return match.lacks.includes('verslag') ? <Tag tone="todo">{word}</Tag> : word
+}
+
+/** Where the link of a match goes: what the editor wants to do with it in its state. */
+function targetOf(match: Pick<AdminMatchRow, 'id' | 'live' | 'reportable'>) {
+  if (match.live) {
+    return livePath(match.id)
+  }
+
+  return match.reportable ? reportPath(match.id) : matchPath(match.id)
 }
 
 /** The tags of the result column, for what a match lacks; the report has its own column. */
@@ -278,13 +268,4 @@ function ResultCell({ match }: { match: AdminMatchRow }) {
       })}
     </>
   )
-}
-
-/** The short day and the time, no year: `za 1 nov, 20.00`. An old match has no time. */
-function whenOf(match: Pick<AdminMatchRow, 'kickoffAt' | 'matchDate'>) {
-  const day = (date: Date) => shortDay.format(date).replaceAll('.', '')
-
-  return match.kickoffAt === null
-    ? day(new Date(`${match.matchDate}T12:00:00Z`))
-    : `${day(match.kickoffAt)}, ${shortTime.format(match.kickoffAt).replace(':', '.')}`
 }
