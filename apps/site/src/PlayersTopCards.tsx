@@ -13,12 +13,14 @@ import {
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
+import { CleanSheetLists } from './CleanSheetLists'
 import { cleanSheetsOf, scorersByPlace, topScorersOf } from './matches'
 import { cleanSheetsSentence, crowdedLabel, firstPlaces, isCrowded } from './players-top'
 import { rankedPlaces, type ReportFigures } from './report-figures'
 
-// The four small cards of the page Spelers (#1286): the top of the season in a few lines each,
-// ending with a link to the large card of the same figures. They count all the competitions
+// The four small cards of the page Spelers (#1286): the top of the season in a few lines each.
+// Topscorers, Assists and Minuten end with a link to the large card of the same figures; De nul
+// gehouden lists all its matches instead (#2002). They count all the competitions
 // and take their numbers from the same functions as the large cards, so the numbers agree.
 
 /** The rows of a ranked card: the names of a place or how many share it, and the number. */
@@ -38,21 +40,21 @@ const barRowsOf = (places: readonly TopScorersTableRow[]) =>
   }))
 
 /**
- * The card De nul gehouden: one sentence with the number of times in bold, and the link to the
- * large card on the theme page Doelpunten. It is there once a match is played, also
- * with zero.
+ * The card De nul gehouden: the sentence with the number of times in bold, and under it all the
+ * clean sheets of the season in the two lists Thuis and Uit, as on the large card on the theme
+ * page Doelpunten (`CleanSheetLists`). It has no link to that card: the lists are the whole
+ * season already. It is there once a match is played, also with zero.
  */
 export function CleanSheetsShortCard({
-  href,
   matches,
-  now,
   over,
+  reportAddresses,
 }: {
-  href: string
   matches: PublicMatch[]
-  now: Date
   /** The season when it is over, such as "2025/26"; the current one has none. */
   over?: string | undefined
+  /** The addresses of the pages of the matches of the season, by `<competition>|<round>`. */
+  reportAddresses?: ReadonlyMap<string, string> | undefined
 }) {
   const { matches: sheets, played } = cleanSheetsOf(matches, 'all')
 
@@ -60,7 +62,7 @@ export function CleanSheetsShortCard({
     return null
   }
 
-  const { count, rest } = cleanSheetsSentence({ last: sheets[0], played, sheets: sheets.length }, now, over)
+  const { count, rest } = cleanSheetsSentence({ played, sheets: sheets.length }, over)
 
   return (
     <Card aria-labelledby="kort-de-nul-gehouden" surface="soft">
@@ -75,9 +77,9 @@ export function CleanSheetsShortCard({
         )}
         {rest}
       </Text>
-      <Link href={href} icon="arrow-right">
-        Alle wedstrijden waarin we de nul hielden
-      </Link>
+      {sheets.length === 0 ? null : (
+        <CleanSheetLists id="kort-de-nul-gehouden" reportAddresses={reportAddresses} sheets={sheets} />
+      )}
     </Card>
   )
 }

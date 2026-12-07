@@ -86,13 +86,7 @@ export async function AllGoalsPage({ searchParams }: { searchParams: Promise<Sea
       side={{
         cards: (
           <>
-            <CleanSheetsCard
-              competition={competition}
-              matches={matches}
-              now={new Date()}
-              search={search}
-              since={since}
-            />
+            <CleanSheetsCard competition={competition} matches={matches} search={search} since={since} />
             <PenaltiesCard {...matchPenaltiesOf(matches, competition)} />
             <ScorersLinkCard competition={competition} since={since} />
           </>

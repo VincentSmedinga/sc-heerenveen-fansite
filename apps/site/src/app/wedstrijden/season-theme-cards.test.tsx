@@ -33,6 +33,9 @@ import CurrentSeasonThemeRoute from './seizoen/page'
  * choices and titles, have tests of their own next to them.
  */
 
+// The pages of the matches come from the database; a test that needs one gives it.
+vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+
 // Only the query is replaced: the split into the programme and the results is the real one.
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -82,6 +85,13 @@ function section(html: string, id: string) {
   const end = html.indexOf('<h', start + 1)
 
   return html.slice(start, end === -1 ? undefined : end)
+}
+
+/** The whole card of the heading with this id, with its headings Thuis and Uit. */
+function wholeCard(html: string, id: string) {
+  const start = html.indexOf(`id="${id}"`)
+
+  return html.slice(start, html.indexOf('</section>', start))
 }
 
 beforeEach(() => {
@@ -210,61 +220,50 @@ describe('the cards of the theme pages of a season', () => {
 
   describe('the clean sheets', () => {
     // Played matches that don't have a clean sheet are the rounds 7 and 9. The cup tie of the
-    // test data and the round 8 are the two with a clean sheet.
+    // test data (away) and the round 8 (at home) are the two with a clean sheet.
     const manyMatches = (cleanSheets: number): PublicMatch[] =>
       Array.from({ length: cleanSheets }, (_, index) => ({
         ...matchData.matches[1]!,
         goals: [],
         goalsAgainst: 0,
+        home: index % 2 === 0,
         matchDate: `2026-09-${String(index + 1).padStart(2, '0')}`,
         opponent: `Proefclub ${index + 1}`,
         round: `Speelronde ${100 + index}`,
       }))
 
-    it('shows the matches with no goal against, the newest first, as short lines with the count above', async () => {
-      const sheets = section(await render(), 'de-nul-gehouden')
+    /** The text of some HTML, as a screen reader and a copy have it. */
+    const plain = (html: string) => html.replaceAll(/<[^>]*>/g, '')
 
-      expect(sheets).toContain('2 keer de nul gehouden in 4 wedstrijden')
-      expect(sheets.match(/<div class="hf-match"/g)).toHaveLength(2)
-      expect(sheets.indexOf('SV Proefdorp')).toBeLessThan(sheets.indexOf('Testdorp FC'))
-      expect(sheets).toContain('di 20 okt')
-      expect(sheets).not.toContain('hf-short-line')
-      // Away, the home club and its goals come first: our 1–0 is "SV Proefdorp 0–1".
-      expect(sheets).toContain('<span>SV Proefdorp</span> <span class="hf-match-score hf-match-win">')
-      expect(sheets).toContain('0–1')
-      expect(sheets).toContain('0 tegen 1')
-      expect(sheets).toContain('2–0')
-      expect(sheets).toContain('2 tegen 0')
+    it('shows the count, and under it every clean sheet in the lists Thuis and Uit', async () => {
+      const sheets = wholeCard(await render(), 'de-nul-gehouden')
+
+      expect(sheets).toContain('<p>2 keer de nul gehouden in 4 wedstrijden</p>')
+      expect(sheets).toContain('<h3 class="hf-heading-3" id="de-nul-gehouden-thuis">Thuis</h3>')
+      expect(sheets).toContain('<h3 class="hf-heading-3" id="de-nul-gehouden-uit">Uit</h3>')
+      expect(sheets.indexOf('id="de-nul-gehouden-thuis"')).toBeLessThan(sheets.indexOf('id="de-nul-gehouden-uit"'))
+      expect(sheets.match(/<li/g)).toHaveLength(2)
+      // The home club and its goals come first: our 1–0 away is "SV Proefdorp 0–1".
+      expect(plain(sheets)).toContain('Thuis' + 'Testdorp FC 2–02 tegen 0Eredivisie · Speelronde 8')
+      expect(plain(sheets)).toContain('Uit' + 'SV Proefdorp 0–10 tegen 1KNVB Beker · Tweede ronde')
+      expect(sheets).not.toContain('hf-match')
+      expect(sheets).not.toContain('okt')
+      expect(sheets).not.toContain('Stadion Proeflaan')
       expect(sheets).not.toContain('Oud Resultaat')
       expect(sheets).not.toContain('Voorbeeld United')
     })
 
-    it('names the competition and the round of a match under all competitions, and not under one', async () => {
-      const all = section(await render(), 'de-nul-gehouden')
+    it('names the competition and the round, also under one competition', async () => {
+      const league = wholeCard(await render(eredivisie), 'de-nul-gehouden')
 
-      expect(all).toContain(
-        'KNVB Beker</span> <span aria-hidden="true">·</span> <span class="hf-match-part">Tweede ronde',
-      )
-      expect(all).toContain(
-        'Eredivisie</span> <span aria-hidden="true">·</span> <span class="hf-match-part">Speelronde 8',
-      )
-      expect(all).not.toContain('Stadion Proeflaan')
-      expect(all).not.toContain('Proefman')
-      expect(all).toContain('hf-match-win')
-
-      const league = section(await render(eredivisie), 'de-nul-gehouden')
-
-      expect(league).not.toContain('Eredivisie')
+      expect(plain(league)).toContain('Eredivisie · Speelronde 8')
       expect(league).not.toContain('KNVB Beker')
-      expect(league).toContain('Speelronde 8')
-      expect(league).toContain('hf-match-win')
     })
 
-    it('is a list with an item for every line, and no button when there are ten or fewer', async () => {
-      const sheets = section(await render(), 'de-nul-gehouden')
+    it('says "Geen." under a side without a clean sheet', async () => {
+      const league = wholeCard(await render(eredivisie), 'de-nul-gehouden')
 
-      expect(sheets.match(/<li/g)).toHaveLength(2)
-      expect(sheets).not.toContain('<button')
+      expect(league).toContain('<h3 class="hf-heading-3" id="de-nul-gehouden-uit">Uit</h3><p>Geen.</p>')
     })
 
     it('counts a 0–0 and a match that went to extra time, and not a match that is postponed or still to come', async () => {
@@ -276,60 +275,34 @@ describe('the cards of the theme pages of a season', () => {
         ],
       })
 
-      const sheets = section(await render(), 'de-nul-gehouden')
+      const sheets = wholeCard(await render(), 'de-nul-gehouden')
 
       expect(sheets).toContain('3 keer de nul gehouden in 5 wedstrijden')
-      expect(sheets).toContain('Nul Nul FC')
-      expect(sheets).toContain('0–0')
+      expect(plain(sheets)).toContain('Nul Nul FC 0–0 n.v.')
+      expect(plain(sheets)).toContain('n.v. na verlenging')
       expect(sheets).not.toContain('Demo Boys')
       expect(sheets).not.toContain('Proefstad SV')
     })
 
-    it('shows ten lines and the button "Laad 5 meer", and the count above counts all of them', async () => {
-      vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: manyMatches(11) })
+    it('shows all the clean sheets of the season, newest first, without a button, a link to the search or anchors', async () => {
+      vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: manyMatches(21) })
 
-      const sheets = section(await render(), 'de-nul-gehouden')
+      const sheets = wholeCard(await render({ nul: '15' }), 'de-nul-gehouden')
 
-      expect(sheets).toContain('11 keer de nul gehouden in 11 wedstrijden')
-      expect(sheets.match(/<div class="hf-match"/g)).toHaveLength(10)
-      expect(sheets).toContain('Laad 5 meer')
-      expect(sheets).toContain('action="/wedstrijden/doelpunten#nul-11"')
-      expect(sheets).toContain('name="nul"')
-      expect(sheets).toContain('value="15"')
-      expect(sheets).toContain('id="nul-10"')
-    })
-
-    it('shows ten lines and no button when there are exactly ten', async () => {
-      vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: manyMatches(10) })
-
-      const sheets = section(await render(), 'de-nul-gehouden')
-
-      expect(sheets.match(/<div class="hf-match"/g)).toHaveLength(10)
+      expect(sheets).toContain('21 keer de nul gehouden in 21 wedstrijden')
+      expect(sheets.match(/<li/g)).toHaveLength(21)
+      expect(sheets.indexOf('Proefclub 21')).toBeLessThan(sheets.indexOf('Proefclub 19'))
+      expect(sheets.indexOf('Proefclub 20')).toBeLessThan(sheets.indexOf('Proefclub 18'))
       expect(sheets).not.toContain('<button')
-    })
-
-    it('shows five more lines with ?nul=15, and the button again while there are more', async () => {
-      vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: manyMatches(21) })
-
-      const sheets = section(await render({ nul: '15' }), 'de-nul-gehouden')
-
-      expect(sheets.match(/<div class="hf-match"/g)).toHaveLength(15)
-      expect(sheets).toContain('action="/wedstrijden/doelpunten#nul-16"')
-      expect(sheets).toContain('value="20"')
-    })
-
-    it('starts with ten lines for a number in the address that is none of the steps', async () => {
-      vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: manyMatches(21) })
-
-      expect(section(await render({ nul: '12' }), 'de-nul-gehouden').match(/<div class="hf-match"/g)).toHaveLength(10)
+      expect(sheets).not.toContain('<form')
+      expect(sheets).not.toContain('Laad')
+      expect(sheets).not.toContain('/wedstrijden/zoeken')
+      expect(sheets).not.toMatch(/id="nul-\d/)
     })
 
     it('says so when no match is played yet', () => {
       const unplayed = matchData.matches.filter((match) => match.status !== 'played')
-      const sheets = section(
-        cardAlone(<CleanSheetsCard competition="all" matches={unplayed} now={now} />),
-        'de-nul-gehouden',
-      )
+      const sheets = section(cardAlone(<CleanSheetsCard competition="all" matches={unplayed} />), 'de-nul-gehouden')
 
       expect(sheets).toContain('We hebben nog geen gespeelde wedstrijden van dit seizoen.')
       expect(sheets).not.toContain('<ul')
@@ -350,7 +323,7 @@ describe('the cards of the theme pages of a season', () => {
     it('says without "nog" that a season that is over had no clean sheet', () => {
       const conceded = matchData.matches.filter((match) => match.goalsAgainst !== 0)
       const sheets = section(
-        cardAlone(<CleanSheetsCard competition="all" matches={conceded} now={now} season="1991/92" />),
+        cardAlone(<CleanSheetsCard competition="all" matches={conceded} season="1991/92" />),
         'de-nul-gehouden',
       )
 
@@ -1464,7 +1437,7 @@ describe('the choice between all the matches and the Eredivisie on the cards of 
       'De reeksen van sc Heerenveen in de Eredivisie en de KNVB Beker dit seizoen',
     )
     expect(section(html, 'thuis-en-uit')).not.toContain(' kennen we ')
-    expect(section(html, 'de-nul-gehouden')).toContain('SV Proefdorp')
+    expect(wholeCard(html, 'de-nul-gehouden')).toContain('SV Proefdorp')
   })
 
   it('counts the Eredivisie alone with ?competitie=eredivisie: no cup tie in the cards that follow the switch', async () => {
@@ -1571,28 +1544,18 @@ describe('the choice between all the matches and the Eredivisie on the cards of 
     }
   })
 
-  it('keeps the choice in the season picker and in the button of the clean sheets', async () => {
-    const many = Array.from({ length: 12 }, (_, index) => ({
-      ...matchData.matches[1]!,
-      goals: [],
-      goalsAgainst: 0,
-      matchDate: `2026-09-${String(index + 1).padStart(2, '0')}`,
-      opponent: `Proefclub ${index + 1}`,
-      round: `Speelronde ${100 + index}`,
-    }))
-
-    vi.mocked(getMatchData).mockResolvedValue({ ...matchData, matches: [...matchData.matches, ...many] })
+  it('keeps the choice in the season picker', async () => {
     vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26'])
 
     const league = await render(eredivisie)
     const all = await render()
     const hidden = (html: string) => [...html.matchAll(/<input [^>]*type="hidden"[^>]*>/g)].map(([input]) => input)
 
-    // The pickers of Resultaten, Doelpunten and Rondom, and the button of the clean sheets.
-    expect(hidden(league)).toHaveLength(4)
+    // The pickers of Resultaten, Doelpunten and Rondom; De nul gehouden has no button any more.
+    expect(hidden(league)).toHaveLength(3)
     expect(hidden(league).join('')).toMatch(/name="competitie"/)
     expect(hidden(league).join('')).toMatch(/value="eredivisie"/)
-    expect(section(league, 'de-nul-gehouden')).toMatch(/<input [^>]*name="competitie"[^>]*value="eredivisie"/)
+    expect(wholeCard(league, 'de-nul-gehouden')).not.toContain('<input')
     expect(league).toMatch(/<form [^>]*aria-label="Seizoen kiezen"[^>]*>(<input [^>]*name="competitie"[^>]*>)/)
     expect(hidden(all)).toHaveLength(0)
   })

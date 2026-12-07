@@ -32,6 +32,9 @@ import SeasonThemeRoute from './seizoen/[seizoen]/page'
  * pages, so a card that is given no season would show here.
  */
 
+// The pages of the matches come from the database; a test that needs one gives it.
+vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+
 // Only the queries are replaced: the pages and their cards are the real ones.
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),

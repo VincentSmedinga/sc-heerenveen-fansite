@@ -19,7 +19,6 @@ import {
   leagueResultsOf,
   matchFlowOf,
   overviewOf,
-  parseCleanSheetCount,
   placePerRoundOf,
   programmeOf,
   recordsOf,
@@ -1466,21 +1465,6 @@ describe('streaksOf', () => {
     streaksOf(matches)
     expect(matches).toEqual(copy)
   })
-})
-
-describe('parseCleanSheetCount', () => {
-  it('gives the number in the address when it is ten or more, in steps of five', () => {
-    expect(parseCleanSheetCount('10')).toBe(10)
-    expect(parseCleanSheetCount('15')).toBe(15)
-    expect(parseCleanSheetCount('40')).toBe(40)
-  })
-
-  it.each([undefined, ['15', '20'], '5', '12', '0', '-5', '1e1', '010', 'abc', '', '1000'])(
-    'gives ten for %j',
-    (value) => {
-      expect(parseCleanSheetCount(value)).toBe(10)
-    },
-  )
 })
 
 describe('lateGoalsOf', () => {

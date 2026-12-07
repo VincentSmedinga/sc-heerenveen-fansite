@@ -3,12 +3,11 @@ import { describe, expect, it } from 'vitest'
 
 import type { ReportFigures } from './report-figures'
 
+import { cleanSheetsOf } from './matches'
 import { CleanSheetsShortCard, ReportShortCard, TopScorersShortCard } from './PlayersTopCards'
 import { matchData } from './test-matches'
 import { reportPlayer } from './test-report-figures'
 import { withoutIcons } from './without-icons'
-
-const now = new Date('2026-10-23T13:40:00Z')
 
 /** The text of some HTML, as a screen reader and a copy have it. */
 const plain = (html: string) => html.replaceAll(/<[^>]*>/g, '')
@@ -79,27 +78,49 @@ describe('the small cards with a ranking', () => {
 })
 
 describe('the small card De nul gehouden', () => {
-  const render = (matches = matchData.matches, over?: string) =>
+  const render = (matches = matchData.matches, over?: string, addresses?: ReadonlyMap<string, string>) =>
     withoutIcons(
-      renderToStaticMarkup(
-        <CleanSheetsShortCard href="/wedstrijden/doelpunten#de-nul-gehouden" matches={matches} now={now} over={over} />,
-      ),
+      renderToStaticMarkup(<CleanSheetsShortCard matches={matches} over={over} reportAddresses={addresses} />),
     )
 
-  it('is one sentence with the number of times in bold, and no list', () => {
+  it('has the sentence with the number of times in bold, without the last time, and no link to the large card', () => {
     const html = render()
+    const sheets = cleanSheetsOf(matchData.matches, 'all')
 
-    expect(html).toMatch(/<p><strong>\d+ keer<\/strong> de nul gehouden in \d+ wedstrijden?\./)
-    expect(plain(html)).toMatch(
-      /\d+ keer de nul gehouden in \d+ wedstrijden?\. De laatste keer: \d–0 (thuis tegen|uit bij) .+, .+\./,
-    )
-    expect(html).not.toContain('<li')
     expect(html).toContain(
-      '<a href="/wedstrijden/doelpunten#de-nul-gehouden">Alle wedstrijden waarin we de nul hielden</a>',
+      `<p><strong>${sheets.matches.length} keer</strong> de nul gehouden in ${sheets.played} wedstrijden</p>`,
     )
+    expect(html).not.toContain('De laatste keer')
+    expect(html).not.toContain('Alle wedstrijden waarin we de nul hielden')
+    expect(html).not.toContain('#de-nul-gehouden')
   })
 
-  it('says "Nog niet" without a line about the last time when we have not kept a clean sheet', () => {
+  it('lists every clean sheet of the season under Thuis and Uit, as the large card does', () => {
+    const html = render()
+    const { matches: sheets } = cleanSheetsOf(matchData.matches, 'all')
+
+    expect(sheets.length).toBeGreaterThan(0)
+    expect(html).toContain('<h3 class="hf-heading-3" id="kort-de-nul-gehouden-thuis">Thuis</h3>')
+    expect(html).toContain('<h3 class="hf-heading-3" id="kort-de-nul-gehouden-uit">Uit</h3>')
+    expect(html.match(/<li/g) ?? []).toHaveLength(sheets.length)
+    for (const sheet of sheets) {
+      expect(plain(html)).toContain(`${sheet.opponent} ${sheet.home ? `${sheet.goalsFor}–0` : `0–${sheet.goalsFor}`}`)
+    }
+  })
+
+  it('links a line to the page of its match when it has one', () => {
+    const [first] = cleanSheetsOf(matchData.matches, 'all').matches
+    const html = render(
+      matchData.matches,
+      undefined,
+      new Map([[`${first!.competition}|${first!.round}`, '/wedstrijden/2026-27/verslag']]),
+    )
+
+    expect(html).toContain(`<a href="/wedstrijden/2026-27/verslag">${first!.opponent} `)
+    expect(html.match(/<a /g)).toHaveLength(1)
+  })
+
+  it('says "Nog niet", without lists, when we have not kept a clean sheet', () => {
     const conceded = matchData.matches.map((match) => ({
       ...match,
       goalsAgainst: match.status === 'played' ? 1 : null,
@@ -108,7 +129,7 @@ describe('the small card De nul gehouden', () => {
 
     expect(plain(html)).toContain('Nog niet de nul gehouden dit seizoen.')
     expect(html).not.toContain('<strong>')
-    expect(html).not.toContain('De laatste keer')
+    expect(html).not.toContain('<h3')
   })
 
   it('says without "nog" that we did not keep a clean sheet in a season that is over', () => {
