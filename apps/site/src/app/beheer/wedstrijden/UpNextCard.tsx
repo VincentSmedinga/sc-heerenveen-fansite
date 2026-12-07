@@ -32,12 +32,15 @@ export function UpNextCard({ upNext }: { upNext: UpNext }) {
       {action === undefined ? (
         <Text>Het verslag kan vanaf de dag zelf.</Text>
       ) : (
-        <Link href={action.href} icon="arrow-right">
-          {action.label}
-          <Text as="span" className="hf-visually-hidden">
-            : {clubs}
-          </Text>
-        </Link>
+        // In a paragraph, so the link has a line of its own and the space of the card below it.
+        <Text>
+          <Link href={action.href} icon="arrow-right">
+            {action.label}
+            <Text as="span" className="hf-visually-hidden">
+              : {clubs}
+            </Text>
+          </Link>
+        </Text>
       )}
       {action === undefined || next === undefined ? null : (
         <Text appearance="meta">

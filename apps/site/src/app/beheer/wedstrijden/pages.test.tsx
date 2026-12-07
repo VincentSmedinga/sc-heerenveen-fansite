@@ -549,6 +549,7 @@ describe('the card Aan de beurt', () => {
       `${whenOf({ kickoffAt: at('12-05T19:00:00'), matchDate: `${year}-12-05` })} · Eredivisie, Speelronde 11`,
       'Uitslag 2 - 1',
       'Nog te doen: verslag (nog niet begonnen), ruststand, toeschouwers.',
+      'Verslag maken: sc Heerenveen - N.E.C.',
       `Daarna: sc Heerenveen - Go Ahead Eagles, ${whenOf(next)}.`,
     ])
     expect(card).toContain('<p class="hf-intro"><b><strong>sc Heerenveen - N.E.C.</strong></b></p>')
@@ -558,7 +559,7 @@ describe('the card Aan de beurt', () => {
       href: `/beheer/wedstrijden/${id}/verslag`,
       name: 'Verslag maken: sc Heerenveen - N.E.C.',
     })
-    expect(card).toMatch(/toeschouwers\.<\/p><a [^>]*>[\s\S]*?<\/a><p class="hf-meta">Daarna/u)
+    expect(card).toMatch(/toeschouwers\.<\/p><p><a [^>]*>[\s\S]*?<\/a><\/p><p class="hf-meta">Daarna/u)
     expect(card).toContain('hf-icon-tail')
     expect(card.match(/<a /g)).toHaveLength(1)
     // The notice of an action, then the card, then the list, in reading order.
@@ -571,7 +572,7 @@ describe('the card Aan de beurt', () => {
 
     const html = await list()
 
-    expect(linesOf(html).slice(3)).toEqual(['Live'])
+    expect(linesOf(html).slice(3)).toEqual(['Live', 'Bijhouden: sc Heerenveen - N.E.C.'])
     expect(stepOf(html)).toEqual({
       href: `/beheer/wedstrijden/${id}/verslag/live`,
       name: 'Bijhouden: sc Heerenveen - N.E.C.',
