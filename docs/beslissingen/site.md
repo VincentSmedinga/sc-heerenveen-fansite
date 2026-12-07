@@ -10702,9 +10702,14 @@
     Op de kleine kaart vervallen de zin over de laatste keer en de link naar de grote kaart.
   - **Bij alle seizoenen** blijft de grote kaart zoals ze was: het aantal, de zin over 0–0 en de link naar Zoeken.
   - **Eén stuk code:** beide kaarten gebruiken `CleanSheetLists`, gemaakt met `CardColumns`, `Card`, `Heading`, `List`, `Link` en `Text` uit het designsysteem, zonder nieuw onderdeel.
+  - **Het uiterlijk:** elke wedstrijd heeft een dunne lijn erboven, zonder opsommingsteken en zonder extra ruimte (`List` met `lines`).
+    Thuis en Uit staan naast elkaar, ook in de smalle kaart op Spelers en op een telefoon (`CardColumns` met `compact`).
+    Alleen bij grote tekst staan ze onder elkaar.
+    De projecteigenaar koos dat bij de review: zo leest het rijtje als de tabellen van Hoe de wedstrijden verlopen.
+    De twee eigenschappen zijn nieuw in het designsysteem (zie _Een lijst kan lijnen hebben, en twee korte delen staan ook smal naast elkaar_ in `designsysteem.md`).
 - **Waarom:** thuis en uit apart zegt meer dan één lijst.
   Een seizoen heeft hoogstens zo'n twaalf wedstrijden per kant, dus de hele lijst past.
-- **Alternatieven:** echte tabellen met kolomkoppen (een tweede regel onder een link past niet in een cel); vijf per kant op de kleine kaart, met de link naar de grote kaart; lijsten ook bij alle seizoenen (honderden regels).
+- **Alternatieven:** echte tabellen met kolomkoppen (een tweede regel onder een link past niet in een cel); lijsten met opsommingstekens en ruimte tussen de wedstrijden, die alleen in een brede kaart naast elkaar staan (minder rustig, en op Spelers altijd onder elkaar); vijf per kant op de kleine kaart, met de link naar de grote kaart; lijsten ook bij alle seizoenen (honderden regels).
 - **Keuzes bij het bouwen:**
   - De grijze regel noemt de competitie ook als de schakelaar één competitie kiest, zoals de beschrijving van het issue zegt.
   - "n.v." en "n.s." staan er zoals bij `Match`, maar zonder `abbr`: de site schrijft geen HTML-elementen buiten het designsysteem.
@@ -10716,6 +10721,7 @@
 
 - **Datum:** 7 december 2026
 - **Besluit:** de regel met de tegenstander en de uitslag is een link naar de pagina van de wedstrijd als die er is, en anders gewone tekst, zoals bij `Match` (#2002).
-  De naam van de link eindigt voor een schermlezer met thuis of uit en "verslag", zodat hij ook buiten de lijst zegt welke wedstrijd het is.
+  Een schermlezer hoort eerst de kant en dan de uitslag in woorden, zoals "thuis tegen Ajax, 2 tegen 0", zodat de regel ook buiten de lijst zegt welke wedstrijd het is.
+  De naam van een link eindigt met "verslag".
 - **Waarom:** zo werkt een wedstrijd overal op de site, en een link naar Zoeken voor één wedstrijd zegt niets wat de regel niet al zegt.
 - **Alternatieven:** elke regel een link naar Zoeken.

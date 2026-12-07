@@ -29,6 +29,12 @@ type LooseProps = {
    */
   columns?: boolean
   /**
+   * A thin line above each item and a little space around it, without markers or indent: for
+   * rows of short data that the eye goes down, such as matches with their score. row-lines.css
+   * draws the lines. The list has no markers, so give it `role="list"`, as with `plain`.
+   */
+  lines?: boolean
+  /**
    * A loose list, as Markdown calls it: there is space between the items, with or
    * without a paragraph in them.
    */
@@ -53,7 +59,7 @@ Item.displayName = 'List.Item'
 /** A list of List.Item elements, bulleted or numbered. list.css gives it its look. */
 export const List = (props: ListProps) => {
   if (props.as === 'ol') {
-    const { as: Element, className, columns, loose, plain, ...rest } = props
+    const { as: Element, className, columns, lines, loose, plain, ...rest } = props
 
     return (
       <Element
@@ -61,6 +67,7 @@ export const List = (props: ListProps) => {
           loose && 'hf-list-loose',
           plain && 'hf-list-plain',
           columns && 'hf-list-columns',
+          lines && 'hf-list-lines',
           className,
         )}
         {...rest}
@@ -68,7 +75,7 @@ export const List = (props: ListProps) => {
     )
   }
 
-  const { as: Element = 'ul', className, columns, loose, plain, ...rest } = props
+  const { as: Element = 'ul', className, columns, lines, loose, plain, ...rest } = props
 
   return (
     <Element
@@ -76,6 +83,7 @@ export const List = (props: ListProps) => {
         loose && 'hf-list-loose',
         plain && 'hf-list-plain',
         columns && 'hf-list-columns',
+        lines && 'hf-list-lines',
         className,
       )}
       {...rest}

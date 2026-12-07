@@ -130,9 +130,7 @@ describe('the page /spelers', () => {
     const sidebar = html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))
 
     expect(sidebar).toContain('<a href="/spelers/doelpunten#doelpuntenmakers">Alle doelpuntenmakers</a>')
-    expect(sidebar).toContain(
-      '<ul class="hf-list-loose hf-list-plain" aria-labelledby="kort-de-nul-gehouden-thuis" role="list">',
-    )
+    expect(sidebar).toContain('<ul class="hf-list-lines" aria-labelledby="kort-de-nul-gehouden-thuis" role="list">')
     expect(sidebar).not.toContain('#de-nul-gehouden')
     expect(sidebar).not.toContain('Alle wedstrijden waarin we de nul hielden')
     expect(sidebar.indexOf('kort-topscorers')).toBeLessThan(sidebar.indexOf('kort-de-nul-gehouden'))

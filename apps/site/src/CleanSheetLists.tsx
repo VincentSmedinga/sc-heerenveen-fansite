@@ -30,11 +30,12 @@ const sides = (home: boolean, ours: number, theirs: number, dash: string) =>
  * has a heading of level 3, under the card's of level 2, and a list that the heading names;
  * a part without a match says "Geen.". The ids of the headings start with `id`, the id of the
  * card's heading, so they are unique on the page; they are not anchors to share. The parts
- * stand side by side when the card is wide enough (`CardColumns`), Thuis on the left, and Thuis
- * comes first in the code too. A line is the opponent and the score, the home club's goals
- * first, and under it a small line with the competition and the round (see `SheetLine`), in a
- * plain list without markers, with space between the matches. A line under the lists gives the
- * full words of "n.v." and "n.s." when a match uses them, as `MatchLegend` does.
+ * stand side by side also in a narrow card and on a phone (`CardColumns` with `compact`), and
+ * one under the other only under large text; Thuis is on the left and comes first in the code.
+ * A line is the opponent and the score, the home club's goals first, and under it a small line
+ * with the competition and the round (see `SheetLine`), in a list with a thin line above each
+ * match and no markers (`List` with `lines`). A line under the lists gives the full words of
+ * "n.v." and "n.s." when a match uses them, as `MatchLegend` does.
  */
 export function CleanSheetLists({
   id,
@@ -65,7 +66,7 @@ export function CleanSheetLists({
 
   return (
     <>
-      <CardColumns>
+      <CardColumns compact>
         {parts.map((part) => (
           <Card as="div" key={part.id} surface="transparent">
             <Heading id={part.id} level={3}>
@@ -74,7 +75,7 @@ export function CleanSheetLists({
             {part.sheets.length === 0 ? (
               <Text>Geen.</Text>
             ) : (
-              <List aria-labelledby={part.id} loose plain role="list">
+              <List aria-labelledby={part.id} lines role="list">
                 {part.sheets.map((sheet) => (
                   <List.Item key={`${sheet.matchDate}-${sheet.competition}-${sheet.round}`}>
                     <SheetLine href={reportAddresses?.get(`${sheet.competition}|${sheet.round}`)} sheet={sheet} />
@@ -93,10 +94,10 @@ export function CleanSheetLists({
 /**
  * One clean sheet: the opponent and the score, as "Ajax 2–0" at home and "Ajax 0–2" away, and
  * after extra time or a shoot-out the same words as `Match` writes, such as "n.v." or
- * "(4–2 n.s.)". A screen reader hears "2 tegen 0" and the full words, as with `Match`. It is a
- * link only when the match has a page of its own (`href`), whose name ends with the side and
- * "verslag", so it says which match it is outside the list too. Under it, small and grey, stand
- * the competition and the round, and no day or stadium.
+ * "(4–2 n.s.)". A screen reader hears the side before the opponent and the score in words, as
+ * "thuis tegen Ajax, 2 tegen 0", so the line says which match it is outside its list too. It
+ * is a link only when the match has a page of its own (`href`), whose name ends with "verslag".
+ * Under it, small and grey, stand the competition and the round, and no day or stadium.
  */
 function SheetLine({ href, sheet }: { href: string | undefined; sheet: Sheet }) {
   const { afterNinetyAgainst, afterNinetyFor, extraTime, home, penaltiesAgainst, penaltiesFor } = sheet
@@ -132,12 +133,15 @@ function SheetLine({ href, sheet }: { href: string | undefined; sheet: Sheet }) 
 
   const line = (
     <>
+      <Text as="span" className="hf-visually-hidden">
+        {`${home ? 'thuis' : 'uit'} tegen `}
+      </Text>
       {`${sheet.opponent} `}
       <Text aria-hidden="true" as="span">
         {shown}
       </Text>
       <Text as="span" className="hf-visually-hidden">
-        {hidden}
+        {`, ${hidden}`}
       </Text>
     </>
   )
@@ -151,7 +155,7 @@ function SheetLine({ href, sheet }: { href: string | undefined; sheet: Sheet }) 
           <Link href={href}>
             {line}
             <Text as="span" className="hf-visually-hidden">
-              {`, ${home ? 'thuis' : 'uit'}, verslag`}
+              , verslag
             </Text>
           </Link>
         )}

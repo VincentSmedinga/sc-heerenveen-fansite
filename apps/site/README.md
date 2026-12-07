@@ -725,7 +725,8 @@ Een regel is de tegenstander met de uitslag, de thuisclub eerst, zoals "Ajax 2â€
 De regel is een link als de wedstrijd een eigen pagina heeft (`getReportAddresses`), en anders gewone tekst.
 Eronder staan klein en grijs de competitie en de ronde.
 Een kant zonder wedstrijd zegt "Geen.".
-De lijsten staan naast elkaar als de kaart breed genoeg is (`CardColumns`), en anders onder elkaar.
+Elke wedstrijd heeft een dunne lijn erboven en geen opsommingsteken (`List` met `lines`).
+De lijsten staan naast elkaar, ook in een smalle kaart en op een telefoon, en alleen bij grote tekst onder elkaar (`CardColumns` met `compact`).
 Een kaart zonder gegevens staat er niet.
 Assists en Minuten staan er alleen als minstens de helft van de gespeelde wedstrijden van het seizoen een verslag heeft dat klaar is (`reportsCoverSeason` in `src/report-figures.ts`), en hetzelfde geldt voor het feit over de minuten in "Meer van".
 Een verslag dat niet te lezen is, laat alleen die twee kaarten weg.

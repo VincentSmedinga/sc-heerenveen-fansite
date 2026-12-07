@@ -159,4 +159,17 @@ describe('List.Item', () => {
     expect(container.firstElementChild?.hasAttribute('columns')).toBe(false)
     expect([...container.querySelectorAll('li')].map((item) => item.textContent)).toEqual(['Een', 'Twee'])
   })
+
+  it('has lines between its items, without markers, when lines', () => {
+    const { container } = render(
+      <List lines role="list">
+        <List.Item>Een</List.Item>
+        <List.Item>Twee</List.Item>
+      </List>,
+    )
+
+    expect(container.firstElementChild?.className).toBe('hf-list-lines')
+    expect(container.firstElementChild?.hasAttribute('lines')).toBe(false)
+    expect([...container.querySelectorAll('li')].map((item) => item.textContent)).toEqual(['Een', 'Twee'])
+  })
 })

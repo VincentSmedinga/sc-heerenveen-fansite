@@ -208,10 +208,25 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
       new Map([[`${sheet!.competition}|${sheet!.round}`, '/wedstrijden/2025-26/2025-09-01-nul-1']]),
     )
 
-    expect(cardOf(await render(), 'de-nul-gehouden')).toContain(
-      '<a href="/wedstrijden/2025-26/2025-09-01-nul-1">Nul 1 ',
+    expect(cardOf(await render(), 'de-nul-gehouden')).toMatch(
+      /<a href="\/wedstrijden\/2025-26\/2025-09-01-nul-1"><span class="hf-visually-hidden">(thuis|uit) tegen <\/span>Nul 1 /,
     )
     expect(getReportAddresses).toHaveBeenCalledWith('2025/26')
+  })
+
+  it('shows the clean sheets without links, and logs the error, when the pages of the matches cannot be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getMatchData).mockResolvedValue({ ...earlier, matches: cleanSheets(2) })
+    vi.mocked(getReportAddresses).mockRejectedValue(new Error('connect ECONNREFUSED'))
+
+    const card = cardOf(await render(), 'de-nul-gehouden')
+
+    expect(card.match(/<li/g)).toHaveLength(2)
+    expect(card).not.toContain('<a href="/wedstrijden/')
+    expect(error).toHaveBeenCalledExactlyOnceWith(
+      'Could not read the match reports for /wedstrijden/doelpunten: connect ECONNREFUSED',
+    )
   })
 
   it('has the choices beside the heading: the season, with "Alle seizoenen" first, and the switch', async () => {

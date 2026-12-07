@@ -53,18 +53,16 @@ describe('the lists of De nul gehouden', () => {
     expect(html).not.toContain('hf-heading-anchor')
   })
 
-  it('stand side by side when the card is wide enough', () => {
-    expect(render(sheets)).toMatch(/^<div class="hf-card-columns">/)
+  it('stand side by side also in a narrow card', () => {
+    expect(render(sheets)).toMatch(/^<div class="hf-card-columns hf-card-columns-compact">/)
   })
 
-  it('hang each list on its heading and put every clean sheet on its side, newest first', () => {
+  it('hang each list, with lines, on its heading and put every clean sheet on its side, newest first', () => {
     const html = render(sheets)
     const home = partOf(html, 'de-nul-gehouden-thuis')
     const away = partOf(html, 'de-nul-gehouden-uit')
 
-    expect(home).toContain(
-      '<ul class="hf-list-loose hf-list-plain" aria-labelledby="de-nul-gehouden-thuis" role="list">',
-    )
+    expect(home).toContain('<ul class="hf-list-lines" aria-labelledby="de-nul-gehouden-thuis" role="list">')
     expect(away).toContain('aria-labelledby="de-nul-gehouden-uit"')
     expect(home.match(/<li/g)).toHaveLength(2)
     expect(home.indexOf('Ajax')).toBeLessThan(home.indexOf('Go Ahead Eagles'))
@@ -75,19 +73,24 @@ describe('the lists of De nul gehouden', () => {
   it('write the opponent and the score with the home club first, and the competition and round under it', () => {
     const html = render(sheets)
 
-    expect(plain(partOf(html, 'de-nul-gehouden-thuis'))).toContain('Ajax 2–02 tegen 0Eredivisie · Speelronde 9')
-    expect(plain(partOf(html, 'de-nul-gehouden-uit'))).toContain('NEC 0–20 tegen 2Eredivisie · Speelronde 8')
+    expect(plain(partOf(html, 'de-nul-gehouden-thuis'))).toContain(
+      'thuis tegen Ajax 2–0, 2 tegen 0Eredivisie · Speelronde 9',
+    )
+    expect(plain(partOf(html, 'de-nul-gehouden-uit'))).toContain(
+      'uit tegen NEC 0–2, 0 tegen 2Eredivisie · Speelronde 8',
+    )
     expect(html).toContain('<p class="hf-meta">Eredivisie <span aria-hidden="true">·</span> Speelronde 9</p>')
     expect(html).not.toContain('sc Heerenveen')
     expect(html).not.toMatch(/okt|sep/)
   })
 
-  it('make a line a link only when its match has a page, with the side in the name of the link', () => {
+  it('make a line a link only when its match has a page, with the side first in the name of the link', () => {
     const html = render(sheets, new Map([['Eredivisie|Speelronde 9', '/wedstrijden/2026-27/2026-10-18-ajax']]))
 
     expect(html).toContain(
-      '<a href="/wedstrijden/2026-27/2026-10-18-ajax">Ajax <span aria-hidden="true">2–0</span>' +
-        '<span class="hf-visually-hidden">2 tegen 0</span><span class="hf-visually-hidden">, thuis, verslag</span></a>',
+      '<a href="/wedstrijden/2026-27/2026-10-18-ajax"><span class="hf-visually-hidden">thuis tegen </span>Ajax ' +
+        '<span aria-hidden="true">2–0</span><span class="hf-visually-hidden">, 2 tegen 0</span>' +
+        '<span class="hf-visually-hidden">, verslag</span></a>',
     )
     expect(html.match(/<a /g)).toHaveLength(1)
   })
@@ -118,10 +121,10 @@ describe('the lists of De nul gehouden', () => {
       }),
     ])
 
-    expect(plain(extra)).toContain('1–0 n.v.1 tegen 0, na verlenging')
+    expect(plain(extra)).toContain('1–0 n.v., 1 tegen 0, na verlenging')
     expect(plain(extra)).toContain('n.v. na verlenging')
     expect(plain(extra)).not.toContain('n.s.')
-    expect(plain(shootOut)).toContain('0–0 (2–4\u00a0n.s.)0 tegen 0, na strafschoppen 2 tegen 4')
+    expect(plain(shootOut)).toContain('0–0 (2–4\u00a0n.s.), 0 tegen 0, na strafschoppen 2 tegen 4')
     expect(plain(shootOut)).toContain('n.s. na strafschoppen')
     expect(plain(shootOut)).not.toContain('n.v.')
     expect(plain(both)).toContain('0–0 n.v.\u00a0(0–0), 5–3\u00a0n.s.')
