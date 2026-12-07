@@ -32,9 +32,9 @@ const sides = (home: boolean, ours: number, theirs: number, dash: string) =>
  * card's heading, so they are unique on the page; they are not anchors to share. The parts
  * stand side by side when the card is wide enough (`CardColumns`), Thuis on the left, and Thuis
  * comes first in the code too. A line is the opponent and the score, the home club's goals
- * first, and under it a small line with the competition and the round (see `SheetLine`). A
- * line under the lists gives the full words of "n.v." and "n.s." when a match uses them, as
- * `MatchLegend` does.
+ * first, and under it a small line with the competition and the round (see `SheetLine`), in a
+ * plain list without markers, with space between the matches. A line under the lists gives the
+ * full words of "n.v." and "n.s." when a match uses them, as `MatchLegend` does.
  */
 export function CleanSheetLists({
   id,
@@ -74,7 +74,7 @@ export function CleanSheetLists({
             {part.sheets.length === 0 ? (
               <Text>Geen.</Text>
             ) : (
-              <List aria-labelledby={part.id} role="list">
+              <List aria-labelledby={part.id} loose plain role="list">
                 {part.sheets.map((sheet) => (
                   <List.Item key={`${sheet.matchDate}-${sheet.competition}-${sheet.round}`}>
                     <SheetLine href={reportAddresses?.get(`${sheet.competition}|${sheet.round}`)} sheet={sheet} />

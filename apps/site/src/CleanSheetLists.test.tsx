@@ -62,7 +62,9 @@ describe('the lists of De nul gehouden', () => {
     const home = partOf(html, 'de-nul-gehouden-thuis')
     const away = partOf(html, 'de-nul-gehouden-uit')
 
-    expect(home).toContain('aria-labelledby="de-nul-gehouden-thuis"')
+    expect(home).toContain(
+      '<ul class="hf-list-loose hf-list-plain" aria-labelledby="de-nul-gehouden-thuis" role="list">',
+    )
     expect(away).toContain('aria-labelledby="de-nul-gehouden-uit"')
     expect(home.match(/<li/g)).toHaveLength(2)
     expect(home.indexOf('Ajax')).toBeLessThan(home.indexOf('Go Ahead Eagles'))
