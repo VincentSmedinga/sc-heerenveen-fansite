@@ -22,6 +22,7 @@ const meta = preview.meta({
           'Een lijst om één antwoord uit te kiezen. Zet het altijd in een `Field`, dat het zijn label geeft.',
           'Kies hem als er te veel antwoorden zijn voor keuzerondjes. Elke keuze is een `Select.Option`; een lange lijst deel je in met `Select.Group`.',
           'Met `className="hf-select-styled"` krijgt de lijst de opmaak van de site, in een browser die dat kan.',
+          'Open toont die lijst hoogstens vijf en een halve keuze: de halve keuze laat zien dat de lijst verder gaat.',
         ].join('\n'),
       },
       page: ControlsDocsPage,

@@ -348,8 +348,9 @@ test.describe('the open list of the season picker', () => {
     }
   })
 
-  // The short menu and the two situations of the list that does not fit below: measured with
-  // the field at a place on the page, by a margin above it.
+  // The short menu, the two situations of the list that does not fit below and the highest
+  // list: measured with exactly `count` seasons, the first one chosen, and the field at a place
+  // on the page, by a margin above it.
   const open = async (
     page: Page,
     { count, fieldAt, height, lowerBy }: { count: number; fieldAt?: number; height: number; lowerBy: number },
@@ -365,12 +366,15 @@ test.describe('the open list of the season picker', () => {
 
     await list.evaluate(
       (select: HTMLSelectElement, { count, lowerBy }) => {
+        select.replaceChildren()
+
         for (let year = 2000; year < 2000 + count; year++) {
           const season = `${year}-${String(year + 1).slice(2)}`
 
           select.add(new Option(season, season))
         }
 
+        select.value = '2000-01'
         select.closest('form')!.style.marginBlockStart = `${lowerBy}px`
       },
       { count, lowerBy: margin },
@@ -385,7 +389,7 @@ test.describe('the open list of the season picker', () => {
   }
 
   test('opens a short list below the field, also when there is more room above', async ({ page }) => {
-    const { field, menu, roomAbove, roomBelow } = await open(page, { count: 0, fieldAt: 408, height: 844, lowerBy: 0 })
+    const { field, menu, roomAbove, roomBelow } = await open(page, { count: 4, fieldAt: 408, height: 844, lowerBy: 0 })
 
     expect(roomAbove).toBeGreaterThan(roomBelow)
     expect(menu.optionsHeight).toBeLessThan(roomBelow)
@@ -397,7 +401,8 @@ test.describe('the open list of the season picker', () => {
   test('opens above the field, without scrolling, when the list does not fit below but does fit above', async ({
     page,
   }) => {
-    const { field, menu, roomAbove, roomBelow } = await open(page, { count: 6, height: 844, lowerBy: 480 })
+    // Five options, which the list shows whole, with the field low on the screen.
+    const { field, menu, roomAbove, roomBelow } = await open(page, { count: 5, fieldAt: 700, height: 844, lowerBy: 0 })
 
     expect(menu.optionsHeight).toBeGreaterThan(roomBelow)
     expect(menu.optionsHeight).toBeLessThan(roomAbove)
@@ -407,7 +412,8 @@ test.describe('the open list of the season picker', () => {
   })
 
   test('opens a list that fits nowhere on the side with most room, a little below the middle too', async ({ page }) => {
-    const { field, menu, roomAbove, roomBelow } = await open(page, { count: 30, height: 600, lowerBy: 100 })
+    // A low screen, where even five and a half options fit on neither side of the field.
+    const { field, menu, roomAbove, roomBelow } = await open(page, { count: 30, fieldAt: 150, height: 300, lowerBy: 0 })
 
     expect(menu.optionsHeight).toBeGreaterThan(Math.max(roomAbove, roomBelow))
     expect(roomBelow).toBeLessThan(roomAbove)
@@ -415,4 +421,35 @@ test.describe('the open list of the season picker', () => {
     expect(menu.top).toBeGreaterThanOrEqual(0)
     expect(menu.bottom - menu.top).toBeLessThanOrEqual(roomAbove)
   })
+
+  // Six options, the fewest that scroll, and a long list: five whole options and half of the
+  // sixth, which shows that the list goes on.
+  for (const count of [6, 30]) {
+    test(`shows five and a half of ${count} options, and scrolls`, async ({ page }) => {
+      const { menu } = await open(page, { count, fieldAt: 300, height: 844, lowerBy: 0 })
+      const list = listOf(page)
+      expect(menu.optionsHeight).toBeGreaterThan(menu.bottom - menu.top)
+
+      // How much of each option is in view, between the padding and the border of the list.
+      const inView = await list.evaluate(
+        (select: HTMLSelectElement, { bottom, top }) => {
+          const picker = getComputedStyle(select, '::picker(select)')
+          const from = top + parseFloat(picker.paddingBlockStart) + parseFloat(picker.borderBlockStartWidth)
+          const to = bottom - parseFloat(picker.paddingBlockEnd) - parseFloat(picker.borderBlockEndWidth)
+
+          return [...select.options]
+            .map((option) => {
+              const box = option.getBoundingClientRect()
+
+              return (Math.min(box.bottom, to) - Math.max(box.top, from)) / box.height
+            })
+            .filter((share) => share > 0)
+        },
+        { bottom: menu.bottom, top: menu.top },
+      )
+
+      expect(inView.filter((share) => share > 0.99)).toHaveLength(5)
+      expect(inView.filter((share) => share <= 0.99)).toEqual([expect.closeTo(0.5, 1)])
+    })
+  }
 })

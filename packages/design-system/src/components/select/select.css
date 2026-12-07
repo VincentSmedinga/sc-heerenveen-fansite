@@ -69,9 +69,18 @@
        * and grows to the right, or to the left from the right edge of the closed list where
        * that does not fit. Where the whole list does not fit below, it opens above. Where it
        * fits on neither side it opens on the side with most room, as high as that room, so it
-       * scrolls inside itself and not the page.
+       * scrolls inside itself and not the page. It shows at most five and a half options: the
+       * half one says that the list goes on (see the decision).
        */
       &::picker(select) {
+        /*
+         * The height of an option: the height of a control, or of a line and its padding when
+         * that is more. The highest list is five and a half of them, with the padding and the
+         * border of the list.
+         */
+        --hf-select-option-size: max(var(--hf-size-control), calc(1lh + var(--hf-space-s) * 2));
+        --hf-select-list-size: calc(var(--hf-select-option-size) * 5.5 + var(--hf-space-xs) * 2 + 2px);
+
         background-color: var(--hf-colour-background-surface);
         border: 1px solid;
         border-color: var(--hf-colour-border-input);
@@ -91,16 +100,18 @@
         padding: var(--hf-space-xs);
 
         /*
-         * The list is never taller than the room on its side (`max-block-size: stretch` of
-         * the browser). It must be at least as tall as its content, or as half of the screen
-         * minus the field and the margins when that is less: where there is less room below than that, the
+         * The list is as tall as its content, or five and a half options when that is less,
+         * and never taller than the room on its side (`max-block-size: stretch` of the
+         * browser). It must be at least that tall, or as half of the screen minus the field
+         * and the margins when that is less: where there is less room below than that, the
          * browser takes the next place, above the field. So a list that fits opens below, a
          * list that fits only above opens above, and a list that fits on neither side takes
          * the side with most room, where it scrolls inside itself.
          */
+        block-size: calc-size(max-content, min(size, var(--hf-select-list-size)));
         min-block-size: calc-size(
           max-content,
-          min(size, calc((100dvb - anchor-size(block)) / 2 - var(--hf-space-xs) * 2 - 1px))
+          min(size, var(--hf-select-list-size), calc((100dvb - anchor-size(block)) / 2 - var(--hf-space-xs) * 2 - 1px))
         );
         position-try-fallbacks: --hf-select-below-end, flip-block, --hf-select-above-end;
         position-try-order: normal;
@@ -149,6 +160,10 @@
       }
 
       /* A small list has small options, so the open list matches the closed one. */
+      &.hf-size-small::picker(select) {
+        --hf-select-option-size: max(var(--hf-size-control-small), calc(1lh + var(--hf-space-xs) * 2));
+      }
+
       &.hf-size-small option {
         min-block-size: var(--hf-size-control-small);
         padding-block: var(--hf-space-xs);
