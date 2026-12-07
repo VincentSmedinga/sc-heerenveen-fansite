@@ -46,7 +46,7 @@ const notices: Record<string, string> = {
 // and Nog te spelen, the first first. A match in Te doen is in its own group too. What a match
 // lacks is told in words, never in colour alone. An old address with `?tonen=` shows the list:
 // the filters it chose are gone (issue 1991). Above the list of the current season, the card
-// Aan de beurt says what is up now, with one button (issue 1992).
+// Aan de beurt says what is up now, with one step (issue 1992).
 export default async function MatchesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireRole('owner', 'editor')
 

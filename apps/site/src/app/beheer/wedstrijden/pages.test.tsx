@@ -520,7 +520,14 @@ describe('the card Aan de beurt', () => {
   const linesOf = (html: string) =>
     [...cardOf(html).matchAll(/<(?:h2|p)[^>]*>(.*?)<\/(?:h2|p)>/g)].map(([, line]) => line?.replace(/<[^>]*>/g, ''))
 
-  it('shows the match that is up above the list, what it lacks and one button that names the match', async () => {
+  /** The address and the accessible name of the link of the step, the arrow left out. */
+  const stepOf = (html: string) => {
+    const [, href, content] = /<a href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/u.exec(cardOf(html)) ?? []
+
+    return { href, name: content?.replace(/<svg[\s\S]*?<\/svg>/gu, '').replace(/<[^>]*>/gu, '') }
+  }
+
+  it('shows the match that is up above the list, what it lacks and one link that names the match', async () => {
     const id = await addMatch({
       goalsAgainst: 1,
       goalsFor: 2,
@@ -542,14 +549,17 @@ describe('the card Aan de beurt', () => {
       `${whenOf({ kickoffAt: at('12-05T19:00:00'), matchDate: `${year}-12-05` })} · Eredivisie, Speelronde 11`,
       'Uitslag 2 - 1',
       'Nog te doen: verslag (nog niet begonnen), ruststand, toeschouwers.',
-      'Verslag maken: sc Heerenveen - N.E.C.',
       `Daarna: sc Heerenveen - Go Ahead Eagles, ${whenOf(next)}.`,
     ])
     expect(card).toContain('<p class="hf-intro"><b><strong>sc Heerenveen - N.E.C.</strong></b></p>')
-    // The button is a link, named with the match for a screen reader; "Daarna" is plain text.
-    expect(card).toContain(
-      `href="/beheer/wedstrijden/${id}/verslag">Verslag maken<span class="hf-visually-hidden">: sc Heerenveen - N.E.C.</span></a>`,
-    )
+    // The step is a link with an arrow on a line of its own, between the sentence of what lacks
+    // and "Daarna", named with the match for a screen reader; "Daarna" is plain text.
+    expect(stepOf(html)).toEqual({
+      href: `/beheer/wedstrijden/${id}/verslag`,
+      name: 'Verslag maken: sc Heerenveen - N.E.C.',
+    })
+    expect(card).toMatch(/toeschouwers\.<\/p><a [^>]*>[\s\S]*?<\/a><p class="hf-meta">Daarna/u)
+    expect(card).toContain('hf-icon-tail')
     expect(card.match(/<a /g)).toHaveLength(1)
     // The notice of an action, then the card, then the list, in reading order.
     expect(html.indexOf('hf-notice')).toBeLessThan(html.indexOf('aan-de-beurt-kop'))
@@ -561,11 +571,14 @@ describe('the card Aan de beurt', () => {
 
     const html = await list()
 
-    expect(linesOf(html).slice(3)).toEqual(['Live', 'Bijhouden: sc Heerenveen - N.E.C.'])
-    expect(cardOf(html)).toContain(`href="/beheer/wedstrijden/${id}/verslag/live">Bijhouden<span`)
+    expect(linesOf(html).slice(3)).toEqual(['Live'])
+    expect(stepOf(html)).toEqual({
+      href: `/beheer/wedstrijden/${id}/verslag/live`,
+      name: 'Bijhouden: sc Heerenveen - N.E.C.',
+    })
   })
 
-  it('is calm without a button when everything is in: "Alles is bij" with the next match', async () => {
+  it('is calm without a link when everything is in: "Alles is bij" with the next match', async () => {
     const next = coming('12-12T17:45:00')
 
     await addMatch(next)
@@ -576,7 +589,8 @@ describe('the card Aan de beurt', () => {
     expect(linesOf(html)).toEqual([
       'Alles is bij',
       'Volgende: sc Heerenveen - Go Ahead Eagles',
-      `${whenOf(next)} · Eredivisie, Speelronde 16`,
+      // Only the day and the kick-off.
+      whenOf(next),
       'Het verslag kan vanaf de dag zelf.',
     ])
     expect(cardOf(html)).not.toContain('<a ')

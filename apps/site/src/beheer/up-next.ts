@@ -35,7 +35,7 @@ export type UpNext<Row extends UpNextRow = UpNextRow> = {
   todo: string[]
 }
 
-/** The one step of the card: the words of the button and where it goes. */
+/** The one step of the card: the words of its link and where it goes. */
 export type UpNextAction = { href: string; label: string }
 
 /** The facts of a match of the list that the card needs. */
@@ -82,7 +82,7 @@ const scoreOf = (match: Pick<UpNextRow, 'home'>, ours: number, opponent: number)
 /**
  * What the start page of the admin tells about the matches of the current season: the step of
  * the card, and how many other matches lack a result, a report, a half-time score or the
- * attendance (`workLacks`). The match of a card with a button is not one of the others.
+ * attendance (`workLacks`). The match of a card with a step is not one of the others.
  */
 export async function readStartWork(db: Database, now: Date): Promise<{ others: number; step?: UpNextAction }> {
   const { rows } = await listAdminMatches(db, seasonOf(now), now)
@@ -128,7 +128,7 @@ export async function readUpNext<Row extends UpNextRow>(
  * 1. a match being played (`live`): "Bijhouden", with the score from its report if it has one;
  * 2. the match of today (in Dutch time) before its kick-off: "Opstelling klaarzetten";
  * 3. the latest match that is over, when it lacks a result, a report, a half-time score or the
- *    attendance, or its report is not right any more: the button for the first of them;
+ *    attendance, or its report is not right any more: the step for the first of them;
  * 4. otherwise a calm card with the next match, "Alles is bij" when nothing of the season is in
  *    Te doen and "Volgende wedstrijd" when something is.
  *
@@ -200,7 +200,7 @@ export function upNextOf<Row extends UpNextRow>(
   }
 }
 
-/** The button for the first lack of a match that is over. */
+/** The step for the first lack of a match that is over. */
 function actionOf(lack: MatchLack, match: UpNextRow): UpNextAction {
   switch (lack) {
     case 'ruststand': {

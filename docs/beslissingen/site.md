@@ -2163,7 +2163,7 @@
 - **Later:** zie _Uitloggen is de laatste knop van de balk van het beheer_ (2 november 2026): de knop Uitloggen staat niet meer onder de tegels maar in de balk van het beheer.
 - **Later:** zie _De pagina's van het beheer gebruiken het raster, met de knoppen om op te slaan in de werkbalk_ (12 november 2026): de kaart Te doen is geen zijbalk (`aside`) meer maar een sectie in `main`, en staat op een telefoon vóór de tegels.
 - **Later:** zie _Een kaart Aan de beurt boven de lijst, een lijst zonder filters, en de actie van de kaart als eerste regel op de startpagina_ (7 december 2026): de regels over afwijkingen, vastgehouden wijzigingen en verslagen die niet kloppen gaan naar de groep Te doen van de lijst (`#te-doen`), niet meer naar "Aangepast", "Wikipedia wacht" of "Alles".
-- **Later:** zie _De kaart Aan de beurt kiest één wedstrijd, en de startpagina toont dezelfde stap als eerste regel_ (7 december 2026): heeft de kaart Aan de beurt een knop, dan is die stap de eerste, vette regel van Te doen, en telt de regel "andere wedstrijden waar nog iets ontbreekt" de wedstrijd van die stap niet mee.
+- **Later:** zie _De kaart Aan de beurt kiest één wedstrijd, en de startpagina toont dezelfde stap als eerste regel_ (7 december 2026): heeft de kaart Aan de beurt een stap, dan is die stap de eerste, vette regel van Te doen, en telt de regel "andere wedstrijden waar nog iets ontbreekt" de wedstrijd van die stap niet mee.
   De regel "wedstrijden zonder uitslag" heet nu "wedstrijden waar nog iets ontbreekt" (#1991).
 
 ## Uitloggen is de laatste knop van de balk van het beheer
@@ -10568,6 +10568,7 @@
   De lijst opende op "Zonder uitslag", meestal een lege regel, en bij "Alles" stond de laatste wedstrijd halverwege de pagina.
 - **Alternatieven:** twee filters, "Te doen" (standaard) en "Alles": de kleinste wijziging, maar de volgende stap blijft een regel in een tabel.
   Alleen de startpagina laat het werk zien en de lijst verliest alleen zijn filters: wie Wedstrijden direct opent, ziet dan niets bijzonders.
+- **Later:** zie _De stap op de kaart Aan de beurt is een link met een pijl, geen knop_ (7 december 2026): de knop van de kaart is een link met een pijl; de rest van dit besluit blijft gelden.
 
 ## Wat een wedstrijd mist, bepaalt één functie, voor de lijst, de startpagina en de kaart Aan de beurt
 
@@ -10619,10 +10620,10 @@
 ## De kaart Aan de beurt kiest één wedstrijd, en de startpagina toont dezelfde stap als eerste regel
 
 - **Datum:** 7 december 2026
-- **Besluit:** `upNextOf` in `apps/site/src/beheer/up-next.ts` kiest de wedstrijd van de kaart Aan de beurt, de knop en het doel van de knop (#1992).
+- **Besluit:** `upNextOf` in `apps/site/src/beheer/up-next.ts` kiest de wedstrijd van de kaart Aan de beurt, de stap en het doel van de stap (#1992).
   De volgorde: een wedstrijd die bezig is ("Bijhouden"), de wedstrijd van vandaag voor de aftrap ("Opstelling klaarzetten"), en de laatste wedstrijd die voorbij is, als hij iets mist.
-  De knop hoort dan bij het eerste wat hij mist, in de volgorde van `lacksOf`; Wikipedia telt hier niet mee.
-  Anders is de kaart rustig, zonder knop, met de volgende wedstrijd, en zonder volgende wedstrijd staat er geen kaart.
+  De stap hoort dan bij het eerste wat hij mist, in de volgorde van `lacksOf`; Wikipedia telt hier niet mee.
+  Anders is de kaart rustig, zonder stap, met de volgende wedstrijd, en zonder volgende wedstrijd staat er geen kaart.
   De kaart staat alleen bij het lopende seizoen.
   De startpagina gebruikt dezelfde functie (`readStartWork`): de stap van de kaart is de eerste, vette regel van Te doen, en de regel over de wedstrijden telt die wedstrijd niet mee ("n andere wedstrijden waar nog iets ontbreekt").
 - **Waarom:** de kaart en de startpagina zeggen zo altijd hetzelfde over dezelfde wedstrijd.
@@ -10632,21 +10633,21 @@
 ## De kaart toont de wedstrijd van vandaag al voor de aftrap, met "Opstelling klaarzetten"
 
 - **Datum:** 7 december 2026
-- **Besluit:** op de dag van een wedstrijd (in Nederlandse tijd) toont de kaart Aan de beurt die wedstrijd al voor de aftrap, met de knop "Opstelling klaarzetten" naar het verslag (#1992).
+- **Besluit:** op de dag van een wedstrijd (in Nederlandse tijd) toont de kaart Aan de beurt die wedstrijd al voor de aftrap, met de stap "Opstelling klaarzetten" naar het verslag (#1992).
 - **Waarom:** een verslag kan vanaf de dag zelf, en de opstelling is het eerste werk op een wedstrijddag.
 - **Alternatieven:** pas vanaf de aftrap.
 
 ## De rustige kaart heet "Volgende wedstrijd" zolang Te doen niet leeg is
 
 - **Datum:** 7 december 2026
-- **Besluit:** een kaart Aan de beurt zonder knop heet "Alles is bij" als Te doen van het lopende seizoen leeg is, en anders "Volgende wedstrijd" (#1992).
+- **Besluit:** een kaart Aan de beurt zonder stap heet "Alles is bij" als Te doen van het lopende seizoen leeg is, en anders "Volgende wedstrijd" (#1992).
 - **Waarom:** "Alles is bij" klopt niet als oudere wedstrijden nog iets missen.
 - **Alternatieven:** altijd "Alles is bij".
 
 ## De regel "Daarna" op de kaart is gewone tekst
 
 - **Datum:** 7 december 2026
-- **Besluit:** een kaart Aan de beurt met een knop noemt onderaan de volgende wedstrijd, "Daarna: …", als gewone tekst en niet als link (#1992).
+- **Besluit:** een kaart Aan de beurt met een stap noemt onderaan de volgende wedstrijd, "Daarna: …", als gewone tekst en niet als link (#1992).
 - **Waarom:** de kaart heeft één actie, en de volgende wedstrijd staat met een link in Nog te spelen.
 - **Alternatieven:** een link naar de volgende wedstrijd.
 
@@ -10656,3 +10657,13 @@
 - **Besluit:** zijn er twee wedstrijden op één dag, zoals een beker- en een competitiewedstrijd, dan kiest de kaart Aan de beurt voor de aftrap de eerste die nog niet begonnen is, en daarna de laatste die voorbij is (#1992).
 - **Waarom:** zo is de keuze altijd dezelfde en te toetsen.
 - **Alternatieven:** de competitie gaat voor de beker.
+
+## De stap op de kaart Aan de beurt is een link met een pijl, geen knop
+
+- **Datum:** 7 december 2026
+- **Besluit:** de stap op de kaart Aan de beurt is een `Link` met een pijl (`icon="arrow-right"`), op een eigen regel, en geen `Button` (#1992).
+  Zijn naam voor een schermlezer bevat de wedstrijd ("Verslag maken: sc Heerenveen - SC Cambuur"), met de wedstrijd in tekst die alleen een schermlezer leest.
+  Het designsysteem verandert niet: een `Button` blijft een `<button>` en krijgt geen `href`.
+- **Waarom:** de stap gaat naar een andere pagina, en het designsysteem mengt links en knoppen niet.
+  Een link met een pijl is daar al de vorm voor, zoals "Naar het verslag" op het scherm Bijhouden.
+- **Alternatieven:** `Button` een `href` geven, zodat hij een link wordt die eruitziet als een knop (een wijziging in het designsysteem); een klein formulier met een knop die de pagina opent (voor een schermlezer een knop, geen link).
