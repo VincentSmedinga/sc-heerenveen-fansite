@@ -13,7 +13,6 @@ import { checkMatchReport, formationChoices, formationProblem } from '@fansite/s
 
 import {
   cardKindChoices,
-  dayInWords,
   type FieldName,
   formationId,
   formationOwnId,
@@ -35,8 +34,10 @@ import {
   rowKinds,
   rowNames,
   shootoutOutcomeChoices,
+  showsShirtNumber,
   type Side,
   sides,
+  squadShirtNumberOf,
   statusChoices,
 } from './report-fields'
 
@@ -210,10 +211,6 @@ export function checkReportForm(values: ReportValues, context: ReportContext): C
     failRow(...args)
   }
 
-  // What is not wrong but worth a look, by field: a number that is not the one the player
-  // wears on the day of the match (`readSquad`, issue 1122). It never stops a save.
-  const fieldNotices: Record<string, string[]> = {}
-
   const status = statusChoices.find((choice) => choice.value === values.status)?.value
 
   if (status === undefined) {
@@ -347,10 +344,13 @@ export function checkReportForm(values: ReportValues, context: ReportContext): C
             )
           : undefined
       const known = chosen ?? sameName
-      // The shirt number may stay empty: a player of the squad then has his own, and anybody
-      // else has none.
-      let shirtNumber: null | number = known?.shirtNumber ?? null
-      const typedText = (row.rugnummer ?? '').trim()
+      // A player chosen from the squad with a number on the day of the match always gets that
+      // number: his row has no field, and a number sent anyway does not count (issue 1996).
+      // Anybody else may leave the field empty: one with the name of a player of the squad then
+      // has the number of the squad, and anybody else has none.
+      const fixed = squadShirtNumberOf(row, side, context.squad)
+      let shirtNumber: null | number = fixed ?? known?.shirtNumber ?? null
+      const typedText = fixed === null ? (row.rugnummer ?? '').trim() : ''
 
       if (typedText !== '') {
         const typed = /^\d{1,2}$/u.test(typedText) ? Number(typedText) : undefined
@@ -366,14 +366,6 @@ export function checkReportForm(values: ReportValues, context: ReportContext): C
           failed = true
         } else {
           shirtNumber = typed
-
-          if (chosen?.shirtNumber !== undefined && chosen.shirtNumber !== null && chosen.shirtNumber !== typed) {
-            const id = rowFieldId('speler', side, number, 'rugnummer')
-
-            fieldNotices[id] = [
-              `${where('speler', side, number)}: rugnummer ${typed}, maar ${chosen.name} draagt op ${dayInWords(context.match.matchDate)} nummer ${chosen.shirtNumber}. Laat het veld leeg voor dat nummer.`,
-            ]
-          }
         }
       }
 
@@ -664,7 +656,7 @@ export function checkReportForm(values: ReportValues, context: ReportContext): C
   }
 
   if (parseFailed) {
-    return { errors, plan: undefined, warnings: { ...fieldNotices } }
+    return { errors, plan: undefined, warnings: {} }
   }
 
   // The events in the order of the clock, and for the same moment as they were typed. The
@@ -748,11 +740,15 @@ export function checkReportForm(values: ReportValues, context: ReportContext): C
     }
 
     const [id, message] = placeIssue(issue, placesOf, where)
+    // The row of a player of the squad with a number has no field Rugnummer (issue 1996): a
+    // number twice is told at his list Speler, where the number shows.
+    const row = /^speler-wij-(\d+)-rugnummer$/u.exec(id)
+    const shown = row === null || showsShirtNumber(values.wij.speler[Number(row[1]) - 1] ?? {}, 'wij', context.squad)
 
-    fail(id, message)
+    fail(shown ? id : rowFieldId('speler', 'wij', Number(row[1]), 'keuze'), message)
   }
 
-  const warnings: Record<string, string[]> = { ...fieldNotices }
+  const warnings: Record<string, string[]> = {}
 
   for (const issue of checked.warnings) {
     const [id, message] = placeIssue(issue, placesOf, where, true)

@@ -106,6 +106,16 @@ describe('the players in the preview', () => {
     expect(nobody.players.filter((one) => one.ours).map((one) => one.shirtNumber)).toEqual([null])
   })
 
+  it('give a player of the squad with a number that number, whatever his row holds, as a save does (#1996)', () => {
+    const data = dataOf(values({ speler: [player({ keuze: '3', rol: 'basis', rugnummer: '30' })] }))
+    const nobody = previewDataOf(values({ speler: [player({ keuze: '3', rol: 'basis', rugnummer: '30' })] }), match, [
+      { id: 3, name: 'Speler 3', searchTerm: 'Speler 3', shirtNumber: null },
+    ])
+
+    expect(data.players.filter((one) => one.ours).map((one) => one.shirtNumber)).toEqual([3])
+    expect(nobody.players.filter((one) => one.ours).map((one) => one.shirtNumber)).toEqual([30])
+  })
+
   it('keep the order the form has, also when it is not the order of the shirt numbers', () => {
     const reversed = values({ speler: values().wij.speler.slice(0, 11).toReversed() })
 

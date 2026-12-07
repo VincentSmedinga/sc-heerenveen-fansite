@@ -334,7 +334,7 @@ export function applyReportButton(
   if (button.kind === 'add') {
     next[side][row] = [...values[side][row], emptyRow(row, values[side][row].length)]
 
-    return { focus: rowFieldId(row, side, next[side][row].length, rowFields[row][0]), values: next }
+    return { focus: rowFieldId(row, side, next[side][row].length, firstFieldOf(row, side)), values: next }
   }
 
   next[side][row] = values[side][row].filter((_row, index) => index + 1 !== button.number)
@@ -391,7 +391,7 @@ export function applyReportButton(
   return {
     // The focus goes to the row that took the place of the removed one, or else to the heading
     // of the list: the button that was pressed is gone.
-    focus: left >= button.number ? rowFieldId(row, side, button.number, rowFields[row][0]) : listId(row, side),
+    focus: left >= button.number ? rowFieldId(row, side, button.number, firstFieldOf(row, side)) : listId(row, side),
     values: next,
   }
 }
@@ -461,7 +461,7 @@ export function playerOf(
   const name = chosen === undefined ? (row.naam ?? '') : chosen.name
   const typed = /^\d{1,2}$/u.test(row.rugnummer ?? '') ? Number(row.rugnummer) : null
 
-  return name === '' ? undefined : { name, shirtNumber: typed ?? chosen?.shirtNumber ?? null }
+  return name === '' ? undefined : { name, shirtNumber: squadShirtNumberOf(row, side, squad) ?? typed }
 }
 
 /** The rows of the players of a side on the pitch when substitution `index` takes place. */
@@ -571,6 +571,22 @@ export function roleChoicesForRow(values: ReportValues, side: Side, index: numbe
   return roleChoices.filter((role) => !(taken && role.value === 'aanvoerder'))
 }
 
+/**
+ * Whether a row has the field Rugnummer. Every row of the opponent has it, and a row of ours
+ * only with Andere speler or with a player of the squad who has no number on the day of the
+ * match. A player of the squad with a number gets that number, which the list Speler already
+ * shows, and a row without a player has nothing to number yet (issue 1996).
+ */
+export function showsShirtNumber(row: Row, side: Side, squad: readonly ReportSquadPlayer[]): boolean {
+  if (side === 'zij' || row.keuze === otherPlayer) {
+    return true
+  }
+
+  const chosen = squad.find((player) => String(player.id) === row.keuze)
+
+  return chosen !== undefined && chosen.shirtNumber === null
+}
+
 /** The sides in words. */
 export function sideName(side: Side, opponent: string) {
   return side === 'wij' ? 'sc Heerenveen' : opponent
@@ -642,12 +658,31 @@ export function squadOnRows(values: ReportValues, side: Side, index: number) {
   return squadAt(squad, { at: own === undefined ? Infinity : clockOfRow(own), index })
 }
 
+/**
+ * The shirt number of a player of ours chosen from the squad, the one of the day of the match
+ * (`shirtNumberOn`), or `null` when the row has no such player or he has no number on that day.
+ * A report always gives him that number: a number typed or sent for him does not count (issue
+ * 1996).
+ */
+export function squadShirtNumberOf(row: Row, side: Side, squad: readonly ReportSquadPlayer[]): null | number {
+  return side === 'wij' ? (squad.find((player) => String(player.id) === row.keuze)?.shirtNumber ?? null) : null
+}
+
 /** The place on the clock of a row: minute and added time, or `Infinity` with no minute. */
 function clockOfRow(row: Row) {
   const minute = /^\d{1,3}$/u.test(row.minuut ?? '') ? Number(row.minuut) : Infinity
   const extra = /^\d{1,2}$/u.test(row.extra ?? '') ? Number(row.extra) : 0
 
   return minute + extra / 100
+}
+
+/**
+ * The field that gets the focus when a row is added or takes the place of a removed one: the
+ * first field of the row, and for a row of our players the list Speler, which every row of
+ * ours has. Its field Rugnummer is only there for some players (`showsShirtNumber`).
+ */
+function firstFieldOf(row: RowKind, side: Side): FieldName {
+  return row === 'speler' && side === 'wij' ? 'keuze' : rowFields[row][0]
 }
 
 /**

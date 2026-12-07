@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { ReportSquadPlayer } from './report-fields'
 
+import { checkReportForm, type ReportMatch } from './report-form'
 import { pasteMaxLines, readPastedReport } from './report-paste'
 
 const squad: ReportSquadPlayer[] = [
@@ -15,6 +16,18 @@ const squad: ReportSquadPlayer[] = [
 ]
 
 const read = (text: string) => readPastedReport(text, squad)
+const match: ReportMatch = {
+  afterNinetyAgainst: null,
+  afterNinetyFor: null,
+  extraTime: false,
+  goalsAgainst: 0,
+  goalsFor: 0,
+  matchDate: '2026-10-31',
+  opponent: 'Testclub',
+  penaltiesAgainst: null,
+  penaltiesFor: null,
+  status: 'played',
+}
 
 describe('the headings', () => {
   it('reads every heading of our side, without caring for capitals, a colon or the order', () => {
@@ -96,6 +109,20 @@ describe('a player of ours', () => {
 
     expect(result.values.wij.speler[0]).toMatchObject({ keuze: '20', rugnummer: '30' })
     expect(result.choices).toEqual([])
+  })
+
+  it('gets the number of the squad on a save when the text gives him another, and keeps the number of the text without one (#1996)', () => {
+    const { values } = read('Opstelling\n30 van aken\n30 Sander Vos')
+    const checked = checkReportForm(values, { match, squad })
+
+    expect(values.wij.speler.map((row) => [row.keuze, row.rugnummer])).toEqual([
+      ['4', '30'],
+      ['20', '30'],
+    ])
+    expect(checked.plan?.appearances.map((player) => [player.name, player.shirtNumber])).toEqual([
+      ['Joost van Aken', 4],
+      ['Sander Vos', 30],
+    ])
   })
 
   it('is found by the surname, with a prefix and without capitals or accents', () => {
