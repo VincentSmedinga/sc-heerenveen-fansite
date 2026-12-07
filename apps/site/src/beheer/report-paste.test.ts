@@ -604,6 +604,10 @@ describe('a number that two players of the season have (#1076)', () => {
     expect(other.choices).toHaveLength(1)
   })
 
+  it('still finds the one who left by his name, for an older match (#1997)', () => {
+    expect(readPastedReport('Opstelling\nVertrokken', twins).values.wij.speler[0]).toMatchObject({ keuze: '50' })
+  })
+
   it('lets the editor choose when two players of the squad have the number, or none of them is in it', () => {
     const bothIn = twins.map((player) => ({ ...player, inSquad: true }))
     const bothOut = twins.map((player) => ({ ...player, inSquad: false }))

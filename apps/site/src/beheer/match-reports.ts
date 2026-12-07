@@ -45,6 +45,7 @@ import type { ReportContext, ReportPlan } from './report-form'
 
 import {
   dayInWords,
+  defaultRole,
   emptyRow,
   emptySide,
   formationValueOf,
@@ -139,7 +140,9 @@ export async function countReportsToCheck(db: Pick<Database, 'select'>): Promise
  * has a report with players of ours. On the same day it only counts when its kick-off is
  * earlier. `undefined` when there is none. `label` says which match it was, as the notice does:
  * `Opponent, 3 november 2025`. The squad is the one of this match's season, so a player not
- * in it comes back as Andere speler with his name.
+ * in it comes back as Andere speler with his name. A player who left the squad since
+ * (`inSquad` off) does not come back: his row keeps its role, without a player or a number, so
+ * the editor chooses who took his place (issue 1997).
  */
 export async function findPreviousLineUp(
   db: Pick<Database, 'select'>,
@@ -186,8 +189,12 @@ export async function findPreviousLineUp(
   // `shirtNumberOn`), not the ones the previous match had: a player whose number changed in
   // between gets the number he wears on this day. A player of the squad without a number, and
   // one who is not in the squad, keep what the previous match had.
-  const speler = values.wij.speler.map((row) => {
+  const speler = values.wij.speler.map((row, index) => {
     const own = squad.find((player) => String(player.id) === row.keuze)
+
+    if (own?.inSquad === false) {
+      return { ...emptyRow('speler', index), rol: row.rol ?? defaultRole(index) }
+    }
 
     return own === undefined || own.shirtNumber === null ? row : { ...row, rugnummer: String(own.shirtNumber) }
   })

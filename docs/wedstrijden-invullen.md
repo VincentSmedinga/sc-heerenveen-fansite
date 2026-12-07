@@ -208,6 +208,8 @@ Het verslag heeft een eigen scherm, `/beheer/wedstrijden/<nummer>/verslag`.
 1. Schrijf bij Bron de naam van wat je overtypt, zoals "wedstrijdformulier" of "uitzending".
    Schrijf nooit een tekst van een verslag, en neem geen hele tabellen over van een site met statistieken.
 2. Kies voor sc Heerenveen de spelers uit de selectie, of kies "Andere speler" en schrijf zijn naam.
+   Een speler die de selectie heeft verlaten, staat niet meer in de lijst.
+   Speelde hij in een oudere wedstrijd, kies dan "Andere speler" en schrijf zijn naam: het verslag koppelt hem bij het opslaan aan zijn eigen rij.
    Laat het rugnummer leeg als het hetzelfde is als in de selectie, of als de speler geen rugnummer had.
    Voor de tegenstander schrijf je de naam, en de velden bieden de selectie van de club en de namen uit eerdere verslagen aan: begin te typen en kies een naam, of schrijf zelf een naam.
    Een naam uit de selectie krijgt bij het opslaan zijn persoon.
