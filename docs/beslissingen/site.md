@@ -3350,6 +3350,7 @@
 - **Later:** zie _De bank kiest uit wie niet in de basis staat_ (7 november 2026): een speler staat in het verslag één keer, in de basis of op de bank, en de keuzelijst van elke plek houdt daar rekening mee.
 - **Later:** zie _Een rugnummer mag ontbreken_ in `hosting-en-data.md` (8 november 2026): een speler van de tegenstander is een naam, met of zonder rugnummer, en het rugnummer van een speler van ons mag leeg blijven zonder dat de selectie er een geeft.
 - **Later:** zie _De selectie onthoudt één vorig rugnummer met de datum van de wissel_ (11 november 2026): het standaardnummer in de keuzelijst en bij het plakken hangt af van de dag van de wedstrijd.
+- **Later:** zie _Een speler die de selectie heeft verlaten, staat niet meer in de keuzelijst Speler van het verslag_ (7 december 2026): een speler met `in_squad` uit staat niet meer in de keuzelijst, behalve in de rij die hem al heeft, en voor een oudere wedstrijd typ je zijn naam bij Andere speler.
 
 ## "Klaar" kan alleen zonder fouten, en een verslag dat later niet meer klopt, krijgt "Controleer"
 
@@ -4565,6 +4566,7 @@
 - **Waarom:** sc Heerenveen speelt vaak met bijna dezelfde elf als de wedstrijd ervoor, en de eerste wedstrijd van een seizoen heeft anders geen voorganger.
   Een knop die niets overschrijft kan geen werk kosten.
 - **Alternatieven:** alleen hetzelfde seizoen (de eerste wedstrijd blijft leeg); alles wat is ingevuld vervangen na een bevestiging (meer klikken en een kans op verlies); ook de wissels en kaarten overnemen (die verschillen elke wedstrijd).
+- **Later:** zie _Een speler die de selectie heeft verlaten, staat niet meer in de keuzelijst Speler van het verslag_ (7 december 2026): een speler die sindsdien de selectie verliet, komt niet terug; zijn rij houdt haar rol, zonder speler en zonder rugnummer.
 
 ## De tabel met spelers in het beheer volgt dezelfde regel voor de positie als de pagina van een seizoen
 
@@ -10667,3 +10669,17 @@
 - **Waarom:** de stap gaat naar een andere pagina, en het designsysteem mengt links en knoppen niet.
   Een link met een pijl is daar al de vorm voor, zoals "Naar het verslag" op het scherm Bijhouden.
 - **Alternatieven:** `Button` een `href` geven, zodat hij een link wordt die eruitziet als een knop (een wijziging in het designsysteem); een klein formulier met een knop die de pagina opent (voor een schermlezer een knop, geen link).
+
+## Een speler die de selectie heeft verlaten, staat niet meer in de keuzelijst Speler van het verslag
+
+- **Datum:** 7 december 2026
+- **Besluit:** de keuzelijst Speler van het verslag biedt geen speler aan die uit de selectie is (`in_squad` uit), in geen enkele wedstrijd (#1997).
+  Een rij die hem al heeft, houdt hem, en voor een oudere wedstrijd typ je zijn naam bij Andere speler, die bij opslaan aan zijn bestaande rij in `players` koppelt.
+  - **De keuzelijst:** `squadChoicesForRow` laat een speler met `in_squad` uit weg, behalve uit de rij die hem nu heeft.
+    `readSquad` leest de hele selectie van het seizoen, ook wie vertrok, zodat een opgeslagen verslag hem als gekozen speler toont en opslaan een getypte naam en een geplakte opstelling aan zijn rij koppelt.
+  - **De vorige opstelling overnemen:** een speler die sindsdien de selectie verliet, komt niet terug.
+    `findPreviousLineUp` laat zijn rij leeg, met dezelfde rol, zonder speler en zonder rugnummer, zodat de redacteur kiest wie zijn plaats nam.
+  - **Wat niet verandert:** de lijsten bij wissels, doelpunten, kaarten en strafschoppen nemen de spelers uit de opstelling en de bank, en het plakken vindt een speler die vertrok nog op naam.
+  - **De hint** boven de opstelling zegt dat een speler die de selectie heeft verlaten onder Andere speler staat, met zijn naam.
+- **Waarom:** de lijst is voor de wedstrijden van nu, en `left_squad_at` zegt niet wanneer een speler vertrok, alleen wanneer we het merkten.
+- **Alternatieven:** aanbieden in wedstrijden vóór `left_squad_at` (dan staat hij er nog weken na zijn vertrek in); aanbieden tot zijn laatste wedstrijd in een verslag (een regel die niemand ziet en die bij een speler zonder verslag niets zegt).

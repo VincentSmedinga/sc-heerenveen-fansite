@@ -27,7 +27,7 @@ import {
   squadCompleteness,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
-import { asc, eq } from 'drizzle-orm'
+import { asc, eq, inArray } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { createAccount } from './accounts'
@@ -56,6 +56,7 @@ import {
   type ReportSquadPlayer,
   type ReportValues,
   type Row,
+  squadChoicesForRow,
 } from './report-fields'
 import { report as baseReport, card, goal, squadOf, substitution } from './report-fixtures'
 import { checkReportForm, type ReportPlan } from './report-form'
@@ -1469,6 +1470,66 @@ describe('findPreviousLineUp', () => {
     expect(found?.speler.map((row) => row.keuze)).toEqual(squad.slice(0, 11).map((player) => String(player.id)))
     expect(found?.speler.every((row) => row.naam === '')).toBe(true)
     expect(Object.keys(found ?? {}).toSorted()).toEqual(['formatie', 'label', 'speler'])
+  })
+
+  it('leaves the row of a player who left the squad since empty, with his role and without a number (#1997)', async () => {
+    const previous = await addMatch({ matchDate: '2026-09-01', opponent: 'Eerste Tegenstander', season: '2026/27' })
+    const rows = squad.slice(0, 13).map((player, index) => ({
+      ...emptyRow('speler', index),
+      keuze: String(player.id),
+      rol: index === 0 ? 'aanvoerder' : index < 11 ? 'basis' : 'bank',
+      rugnummer: String(player.shirtNumber),
+    }))
+
+    await lineUp(previous, rows)
+    await database.db
+      .update(players)
+      .set({ inSquad: false })
+      .where(inArray(players.sourceName, ['Speler 1', 'Speler 5', 'Speler 12']))
+
+    const found = await findPreviousLineUp(database.db, here(), await readSquad(database.db, '2026/27', '2026-10-31'))
+
+    expect(found?.speler).toHaveLength(13)
+    expect(found?.speler[0]).toEqual({ ...emptyRow('speler', 0), rol: 'aanvoerder' })
+    expect(found?.speler[4]).toEqual({ ...emptyRow('speler', 4), rol: 'basis' })
+    expect(found?.speler[11]).toEqual({ ...emptyRow('speler', 11), rol: 'bank' })
+    expect(found?.speler[1]).toMatchObject({ keuze: String(squad[1]?.id), rugnummer: '2' })
+  })
+})
+
+describe('a player who left the squad (#1997)', () => {
+  const leave = (name: string) =>
+    database.db.update(players).set({ inSquad: false }).where(eq(players.sourceName, name))
+
+  it('stays the chosen player of his row in a saved report, which saves as it is', async () => {
+    await save(report())
+    await leave('Speler 2')
+
+    const screen = await findReportScreen(database.db, matchId)
+    const values = valuesOfReport(screen?.report, screen?.goals ?? [], screen?.squad ?? [], screen?.match)
+    const two = String(squad[1]?.id)
+
+    expect(values.wij.speler[1]).toMatchObject({ keuze: two, naam: '' })
+    expect(squadChoicesForRow(values, 1, screen?.squad ?? []).map((player) => String(player.id))).toContain(two)
+    expect(await save(values, t1)).toEqual({ status: 'unchanged' })
+  })
+
+  it('is linked to his own row when the editor types his name as Andere speler', async () => {
+    const [gone] = await database.db
+      .insert(players)
+      .values({ inSquad: false, searchTerm: 'Speler', season: '2026/27', shirtNumber: 15, sourceName: 'Speler 15' })
+      .$returningId()
+    const rows = report().wij.speler.map((row) => ({ ...row }))
+
+    rows[13] = { ...emptyRow('speler'), keuze: otherPlayer, naam: 'Speler 15', rol: 'bank', rugnummer: '' }
+    expect(await save(report({ wij: { speler: rows } }))).toEqual({ status: 'saved' })
+
+    const all = await database.db.select().from(players)
+    const appearance = (await database.db.select().from(matchAppearances)).find((one) => one.sourceName === 'Speler 15')
+
+    expect(all.filter((player) => player.source === 'verslag')).toEqual([])
+    expect(all.filter((player) => player.sourceName === 'Speler 15')).toHaveLength(1)
+    expect(appearance?.playerId).toBe(gone?.id)
   })
 })
 

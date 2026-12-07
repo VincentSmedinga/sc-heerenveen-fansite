@@ -10,6 +10,7 @@ import {
   emptySide,
   noFormation,
   type ReportFormState,
+  type ReportSquadPlayer,
   type ReportValues,
   type Row,
 } from '#src/beheer/report-fields'
@@ -37,7 +38,7 @@ const values: ReportValues = {
 }
 const initial: ReportFormState = { errors: {}, values, version: 0, warnings: {} }
 
-const show = () =>
+const show = (players: readonly ReportSquadPlayer[] = squad) =>
   render(
     <ReportFormProvider
       action={() => Promise.resolve(initial)}
@@ -47,7 +48,7 @@ const show = () =>
         opponent: 'Testclub',
         series: null,
         showDelay: 'binnen vijf minuten',
-        squad,
+        squad: players,
       }}
       initial={initial}
       title="Dit is nog niet af"
@@ -282,6 +283,26 @@ describe('the places of the line-up and the bench in the form of a report', () =
     // can take him, and the bench lists only players who are not in the line-up.
     expect(optionsOf('speler-wij-2-keuze')).toEqual(['', '2', '4', '5', 'andere'])
     expect(optionsOf('speler-wij-4-keuze')).toEqual(['', '4', '5', 'andere'])
+  })
+})
+
+describe('a player who left the squad in the form of a report (#1997)', () => {
+  // Player 2 is in the line-up and player 4 is free; both left the squad.
+  const left = squad.map((player) => ({ ...player, inSquad: player.id !== 2 && player.id !== 4 }))
+
+  it('keeps him in the list of the row that has him, and offers him nowhere else', () => {
+    show(left)
+
+    expect(optionsOf('speler-wij-2-keuze')).toEqual(['', '2', '3', '5', 'andere'])
+    expect(optionsOf('speler-wij-4-keuze')).toEqual(['', '5', 'andere'])
+  })
+
+  it('says above the line-up that he is under Andere speler, with his name', () => {
+    show(left)
+
+    expect(document.body.textContent).toContain(
+      'Kies een speler uit de selectie, of Andere speler als hij er niet in staat of de selectie heeft verlaten, en typ dan zijn naam.',
+    )
   })
 })
 
