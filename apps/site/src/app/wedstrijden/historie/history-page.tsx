@@ -48,9 +48,8 @@ export const historyMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(
  * hoofdtrainer with under it Per competitie (#1938), Mijlpalen (#1824), Zegereeksen (#2013) and
  * the card with the link "Records". Everything follows the choice, except our place, which is
  * that in the league of the season, and Mijlpalen, which counts the Eredivisie alone. A value
- * of `?competitie=`
- * that is not known, or given twice, is the page "niet gevonden". Without a played match there
- * is a sentence in place of the figures and the cards.
+ * of `?competitie=` that is not known, or given twice, is the page "niet gevonden". Without a
+ * played match there is a sentence in place of the figures and the cards.
  */
 export async function HistoryPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { competitie } = await searchParams

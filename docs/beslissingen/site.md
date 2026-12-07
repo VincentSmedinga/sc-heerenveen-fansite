@@ -10882,3 +10882,6 @@
     Liggen er seizoenen tussen, ook seizoenen zonder wedstrijd van de keuze, dan is het "Seizoenen 1997/98 tot 2000/01.".
   - Kan de site de pagina's van de wedstrijden van de reeksen niet lezen, dan laat Historie de kaart weg en schrijft de fout in het log, zoals bij Mijlpalen.
   - De rechterkolom heet voor een schermlezer nu ook naar de zegereeksen: "De hoofdtrainers, de competities, de mijlpalen, de zegereeksen en de records".
+  - Een zege na strafschoppen staat in de lijst zoals bij de wedstrijden zonder tegendoelpunt: "1–1 (4–3 n.s.)", met de woorden voor een schermlezer.
+    Zo leest ze niet als een gelijkspel, zoals _Verlenging en strafschoppen worden bewaard en getoond_ wil.
+    Staat er zo'n zege in de kaart, dan zegt een regel onder de tabel "n.s. na strafschoppen".

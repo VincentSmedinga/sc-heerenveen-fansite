@@ -46,6 +46,7 @@ const countWords: Record<CompetitionChoice, string> = {
  * the label "Loopt nog" when the series still runs, the seasons in a grey line and a button,
  * closed, with the wins behind it. A line under the table says which matches count; a
  * shoot-out does not exist in the league, so that line names it for the other choices only.
+ * When a win of the card came after a shoot-out, a line after it gives the words of "n.s.".
  * Without a series there is no card.
  */
 export function WinStreaksCard({
@@ -69,6 +70,8 @@ export function WinStreaksCard({
     return null
   }
 
+  const shootOut = streaks.some((streak) => streak.matches.some(hasShootOut))
+
   return (
     <Card aria-labelledby={winStreaksCard.id} shareable={imageCredit(true, { since }, matches)}>
       <Heading anchor id={winStreaksCard.id} level={2}>
@@ -82,14 +85,20 @@ export function WinStreaksCard({
       <Text appearance="meta">
         {choice === 'league' ? countWords[choice] : `${countWords[choice]} Een zege na strafschoppen telt mee.`}
       </Text>
+      {shootOut ? <Text appearance="meta">n.s. na strafschoppen</Text> : null}
     </Card>
   )
 }
 
+/** Whether a shoot-out decided the match, which then has both its numbers. */
+const hasShootOut = ({ penaltiesAgainst, penaltiesFor }: AllMatch) => penaltiesFor !== null && penaltiesAgainst !== null
+
 /**
  * A win of a series: the opponent and the score, our goals first, as a link to the page of the
- * match when it has one; under it in grey its day, its competition with the round, and whether
- * we played at home or away.
+ * match when it has one. A win after a shoot-out has it after the score, "1–1 (4–3 n.s.)", as
+ * the clean sheets write it, so it doesn't read as a draw; a screen reader hears the words.
+ * Under it in grey stand its day, its competition with the round, and whether we played at home
+ * or away.
  */
 function MatchLine({ href, match, now }: { href: string | undefined; match: AllMatch; now: Date }) {
   // Some names from Wikipedia end with an asterisk, which would read as a footnote. Word
@@ -98,6 +107,16 @@ function MatchLine({ href, match, now }: { href: string | undefined; match: AllM
     <>
       {`${match.opponent.replace(/\s*\*$/u, '')} `}
       <Strong>{`${match.goalsFor ?? 0}\u2060–\u2060${match.goalsAgainst ?? 0}`}</Strong>
+      {hasShootOut(match) ? (
+        <>
+          <Text aria-hidden="true" as="span">
+            {` (${match.penaltiesFor}\u2060–\u2060${match.penaltiesAgainst}\u00a0n.s.)`}
+          </Text>
+          <Text as="span" className="hf-visually-hidden">
+            {`, na strafschoppen ${match.penaltiesFor} tegen ${match.penaltiesAgainst}`}
+          </Text>
+        </>
+      ) : null}
     </>
   )
   const { dateTime, time } = matchMoment(match, now, { withYear: true })

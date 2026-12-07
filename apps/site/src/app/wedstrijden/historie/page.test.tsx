@@ -444,7 +444,7 @@ describe('the page /wedstrijden/historie', () => {
 
     expect(html).not.toContain('resultaten-per-hoofdtrainer')
     expect(html).not.toContain('De hoofdtrainers')
-    // The second column then has the cards Per competitie, Mijlpalen and Records.
+    // The second column then has the cards Per competitie, Mijlpalen, Zegereeksen and Records.
     expect(html).toContain('aria-label="De competities, de mijlpalen, de zegereeksen en de records"')
     expect(html).toContain('id="records-link-heading"')
     expect(html).toContain('id="de-seizoenen"')
