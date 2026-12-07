@@ -188,6 +188,24 @@ export const BothTeams = meta.story({
   ),
 })
 
+export const OneTeamInGroup = meta.story({
+  args: { headingLevel: 3, ours: true, substitutes: ours, team: 'sc Heerenveen' },
+  name: 'Eén team in de groep',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Kennen we alleen onze eigen wissels, dan staat er één team in de groep. Dat team krijgt de volle breedte.',
+      },
+    },
+  },
+  render: (args) => (
+    <MatchSubstitutes.Group>
+      <MatchSubstitutes {...args} />
+    </MatchSubstitutes.Group>
+  ),
+})
+
 export const OpponentLightColour = meta.story({
   args: { colour: '#ffd500', headingLevel: 3, ours: false, substitutes: theirs, team: 'Testdorp FC' },
   name: 'Een tegenstander met een lichte clubkleur',

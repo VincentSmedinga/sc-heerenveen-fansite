@@ -718,10 +718,10 @@ describe('the card Mutaties on /spelers', () => {
     expect(sidebar).not.toContain('id="mutaties"')
     // The order of reading is that of the screen: Selectie, Mutaties, In het kort, small cards.
     expect(
-      [...html.matchAll(/<h[23][^>]*id="(selectie|mutaties|erin|eruit|in-het-kort|kort-topscorers)"/g)].map(
+      [...html.matchAll(/<h[23][^>]*id="(selectie|mutaties|plus|min|in-het-kort|kort-topscorers)"/g)].map(
         (match) => match[1],
       ),
-    ).toEqual(['selectie', 'mutaties', 'erin', 'eruit', 'in-het-kort', 'kort-topscorers'])
+    ).toEqual(['selectie', 'mutaties', 'plus', 'min', 'in-het-kort', 'kort-topscorers'])
     expect(sidebar).toContain('Selectie 2025/26')
     expect(sidebar).toContain('Sc_Heerenveen_in_het_seizoen_2025/26_(mannen)')
     expect(sidebar).toContain('Selectie 2026/27')

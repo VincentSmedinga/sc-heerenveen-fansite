@@ -208,4 +208,29 @@ describe('what the reading says', () => {
     expect(html).toContain('Wat we lazen')
     expect(html).toContain('Opstelling sc Heerenveen: 1 Speler 1')
   })
+
+  it('says behind a choice how to name a player who left the squad (#1998)', () => {
+    const left =
+      'Is het Testspeler Vertrokken? Die staat niet meer in de selectie: typ dan de hele naam onder Andere speler.'
+    const choice = { line: 3, message: 'Kies de speler in het formulier.', text: '9 Speler' }
+    const outcome = (choices: (typeof choice & { left?: string; names: string[] })[]) =>
+      renderToStaticMarkup(
+        <PasteOutcome
+          state={{
+            choices,
+            form: { errors: {}, values: result.values, version: 0, warnings: {} },
+            kind: 'read',
+            read: result.read,
+            unread: [],
+            version: 1,
+          }}
+        />,
+      )
+    const names = ['Testspeler Huidige', 'Testspeler Vertrokken']
+
+    expect(outcome([{ ...choice, left, names }])).toContain(
+      `Kies de speler in het formulier. Het kan Testspeler Huidige of Testspeler Vertrokken zijn. ${left}`,
+    )
+    expect(outcome([{ ...choice, names }])).not.toContain('Andere speler')
+  })
 })

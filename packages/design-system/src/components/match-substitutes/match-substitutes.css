@@ -3,7 +3,7 @@
  * disc with a ring, on the right his name, followed by his goals, with the substitution in small
  * text under it. The disc is the one of the pitch (pitch-player.css), a little smaller and
  * without the quiet track under the arc. The lists of two teams stand side by side from 22 rem
- * in a group, and one under the other below it.
+ * in a group, and one under the other below it. A single list in a group takes the full width.
  */
 
 @layer hf.components {
@@ -98,6 +98,11 @@
 
     @container hf-match-substitutes (min-width: 22rem) {
       grid-template-columns: 1fr 1fr;
+    }
+
+    /* One list, such as only our own substitutes, has no second column to share the width. */
+    &:has(> :only-child) {
+      grid-template-columns: 1fr;
     }
   }
 }

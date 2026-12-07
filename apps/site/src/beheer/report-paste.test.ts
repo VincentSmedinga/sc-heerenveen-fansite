@@ -631,6 +631,17 @@ describe('a number that two players of the season have (#1076)', () => {
     expect(other.choices).toHaveLength(1)
   })
 
+  it('says that a player who left needs his whole name under Andere speler (#1998)', () => {
+    const [choice] = readPastedReport('Opstelling\n5 Vertrokken', twins).choices
+
+    expect(choice?.names).toEqual(['Testspeler Huidige', 'Testspeler Vertrokken'])
+    expect(choice?.left).toBe(
+      'Is het Testspeler Vertrokken? Die staat niet meer in de selectie: typ dan de hele naam onder Andere speler.',
+    )
+    // Players of the squad need no such words: the list Speler offers them.
+    expect(readPastedReport('Opstelling\n40 Testvoort', squad).choices[0]?.left).toBeUndefined()
+  })
+
   it('still finds the one who left by his name, for an older match (#1997)', () => {
     expect(readPastedReport('Opstelling\nVertrokken', twins).values.wij.speler[0]).toMatchObject({ keuze: '50' })
   })

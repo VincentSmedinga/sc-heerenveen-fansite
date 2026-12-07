@@ -72,6 +72,23 @@ describe('BarList', () => {
     )
   })
 
+  it('shows the text of a row in place of its number, without the unit, and keeps the bar on the number', () => {
+    const { container } = render(
+      <BarList
+        rows={[
+          { label: 'a', text: '100%', value: 1800 },
+          { label: 'b', text: '87,5%', value: 1575 },
+        ]}
+        unit=" min"
+      />,
+    )
+
+    expect(container.textContent).toBe('a100%' + 'b87,5%')
+    expect(container.querySelector<HTMLElement>('.hf-bar-list')?.style.getPropertyValue('--hf-bar-list-digits')).toBe(
+      '5',
+    )
+  })
+
   it('marks only the row that asks for it', () => {
     const { container } = render(
       <BarList

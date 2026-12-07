@@ -36,18 +36,18 @@ describe('the card Mutaties', () => {
     expect(html.match(/<h3[^>]*>[^<]*<\/h3>/g)).toHaveLength(2)
 
     for (const [id, heading, name] of [
-      ['erin', 'Erin \\(1\\)', 'Nina'],
-      ['eruit', 'Eruit \\(1\\)', 'Victor'],
+      ['plus', 'Plus 1', 'Nina'],
+      ['min', 'Min 1', 'Victor'],
     ]) {
       expect(html).toMatch(new RegExp(`id="${id}">${heading}</h3><ul[^>]*aria-labelledby="${id}"[^>]*>.*?${name}`))
     }
 
-    expect(html.indexOf('id="erin"')).toBeLessThan(html.indexOf('id="eruit"'))
+    expect(html.indexOf('id="plus"')).toBeLessThan(html.indexOf('id="min"'))
   })
 
   it('puts the two parts in the columns that stand side by side when the card is wide enough', () => {
     expect(render()).toMatch(
-      /class="hf-card-columns"><div class="hf-card-columns-grid"><div class="hf-card hf-card-transparent"><h3[^>]*id="erin"/,
+      /class="hf-card-columns"><div class="hf-card-columns-grid"><div class="hf-card hf-card-transparent"><h3[^>]*id="plus"/,
     )
   })
 
@@ -63,7 +63,7 @@ describe('the card Mutaties', () => {
   it('keeps the heading of an empty part and says nobody', () => {
     const html = render({ departed: [] })
 
-    expect(plain(html)).toContain('Eruit (0) Niemand.')
+    expect(plain(html)).toContain('Min 0 Niemand.')
     expect(html.match(/<ul/g)).toHaveLength(1)
   })
 

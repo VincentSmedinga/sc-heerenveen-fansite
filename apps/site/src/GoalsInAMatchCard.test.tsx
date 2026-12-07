@@ -31,7 +31,7 @@ describe('the card Doelpunten in een wedstrijd', () => {
     expect(card).toContain('>Doelpunten in een wedstrijd</a>')
     expect(card).toContain('<div class="hf-bar-chart-with-table">')
 
-    const order = ['Gemaakt', 'hf-bar-chart ', 'scoorden we niet', '<table'].map((part) => card.indexOf(part))
+    const order = ['Voor', 'hf-bar-chart ', 'scoorden we niet', '<table'].map((part) => card.indexOf(part))
 
     expect(order.every((at) => at > 0)).toBe(true)
     expect(order).toEqual([...order].sort((a, b) => a - b))
@@ -54,7 +54,7 @@ describe('the card Doelpunten in een wedstrijd', () => {
     expect(chart).not.toContain('<a ')
   })
 
-  it('puts Gemaakt left of Gekregen on every place, with the value above each bar', () => {
+  it('puts Voor left of Tegen on every place, with the value above each bar', () => {
     const card = html(<GoalsInAMatchCard competition="all" matches={matches} />)
     const pairs = [...card.matchAll(/<div class="hf-bar-chart-slot hf-bar-chart-slot-pair">(.*?)<\/div>/g)].map(
       ([, pair]) => [...(pair ?? '').matchAll(/hf-chart-tone-(\w+)[^>]*><span class="hf-bar-chart-bar-label">(\d+)</g)],
@@ -75,11 +75,11 @@ describe('the card Doelpunten in een wedstrijd', () => {
     const table = card.slice(card.indexOf('<table'), card.indexOf('</table>'))
 
     expect(table).toContain(
-      '<caption class="hf-visually-hidden">Aantal wedstrijden met 0, 1, 2, 3 of 4 en meer doelpunten gemaakt en gekregen</caption>',
+      '<caption class="hf-visually-hidden">Aantal wedstrijden met 0, 1, 2, 3 of 4 en meer doelpunten voor en tegen</caption>',
     )
     expect(
       [...table.matchAll(/<th[^>]*scope="col"[^>]*>(.*?)<\/th>/g)].map(([, header]) => plain(header ?? '').trim()),
-    ).toEqual(['Doelpunten', 'Gemaakt', 'Gekregen'])
+    ).toEqual(['Doelpunten', 'Voor', 'Tegen'])
     expect([...table.matchAll(/<th scope="row">([^<]+)<\/th>/g)].map(([, header]) => header)).toEqual([
       '0',
       '1',
