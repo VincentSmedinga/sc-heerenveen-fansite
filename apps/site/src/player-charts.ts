@@ -1,7 +1,11 @@
-import type { PlayerPage } from './player-page'
-import type { PlayedHow, PlayerSeason } from './player-seasons'
+import type { MatchBarsPlace, MatchBarsRow, MatchBarsTone } from '@fansite/design-system'
 
+import type { PlayerPage } from './player-page'
+import type { PlayedHow, PlayedPart, PlayerSeason, PlayerSeasonFacts } from './player-seasons'
+
+import { type CompetitionChoice, competitionMembers, countsFor } from './competition'
 import { resultOf } from './match-result'
+import { playedPartOf, playerSeasonsOf } from './player-seasons'
 
 /** The fewest goals (with a minute) that make a chart worth drawing. */
 const fewestGoals = 5
@@ -31,6 +35,18 @@ export type HowHePlayed = PlayedHow & {
   counted: number
   /** All his matches that we know of, also those of a season with the figures of Wikipedia. */
   played: number
+}
+
+/**
+ * The card Hoe hij speelde, per match (#2008): a row per season, the oldest on top, and the
+ * table In cijfers per seizoen with the seasons that have places.
+ */
+export type HowPerMatch = {
+  /** How many places every row has: his longest season, and at least `fewestPlaces`. */
+  places: number
+  rows: MatchBarsRow[]
+  /** The seasons of the table, the oldest first, with the parts as `PlayedHow` counts them. */
+  seasons: { how: PlayedHow; season: string; someLineups: boolean }[]
 }
 
 /** The card Uitslagen: the matches he was in, won, drawn and lost. */
@@ -146,4 +162,89 @@ export function seasonBarsOf(seasons: readonly PlayerSeason[], line: PlayerPage[
   }
 
   return { kind, rows, title: seasonTitles[kind] }
+}
+
+/** The tone of `MatchBars` for each part of `PlayedHow`, the colours of the `SplitBar`. */
+export const playedTones: Record<PlayedPart, MatchBarsTone> = {
+  cameOn: 'came-on',
+  sentOff: 'sent-off',
+  substituted: 'substituted',
+  whole: 'whole',
+}
+
+/**
+ * The fewest places of a row, so a short or a current season doesn't get fat bars: a season of
+ * the league for all matches and the league, and 12 for the play-offs, the cup and Europe, so
+ * a bar is at most about three times as wide as in a row of 34.
+ */
+const fewestPlaces = (choice: CompetitionChoice) => (choice === 'all' || choice === 'league' ? 34 : 12)
+
+/**
+ * The rows of the card Hoe hij speelde (#2008), a row per season, the oldest on top, with a
+ * place per played match of the club in the competitions of the choice, by day. A match with a
+ * report that is `klaar` is a bar when he was on the pitch, as high as his minutes against the
+ * length of the match (90, or 120 with extra time), in the tone of the part he counts for in
+ * `PlayedHow`; else it is `not-played`, the bench and not in the squad alike. A match without
+ * such a report is `no-line-up`. A season whose figures don't come from the line-ups
+ * (`wikipedia` or `none`) has the text "geen opstellingen", only after a season with places. A
+ * season without a match of the club in the choice has no row. There are no rows without a
+ * season with places.
+ */
+export function howPerMatchOf(facts: PlayerSeasonFacts, choice: CompetitionChoice): HowPerMatch | undefined {
+  const seasons = [...playerSeasonsOf(facts, competitionMembers(choice))].reverse()
+  const clubMatches = (facts.clubMatches ?? [])
+    .filter(({ competition }) => countsFor(competition, choice))
+    .sort((first, second) => first.matchDate.localeCompare(second.matchDate) || first.id - second.id)
+  const onPitch = new Map(
+    facts.appearances
+      .filter(({ cameOn, starter }) => starter || cameOn)
+      .map((appearance) => [appearance.match.id, appearance]),
+  )
+  const minutes = new Map(facts.minutes.map((row) => [row.matchId, row.minutes]))
+  const rows: MatchBarsRow[] = []
+  const table: HowPerMatch['seasons'] = []
+
+  for (const season of seasons) {
+    const inSeason = clubMatches.filter((match) => match.season === season.season)
+
+    if (inSeason.length === 0) {
+      continue
+    }
+    if (season.playedHow === undefined) {
+      if (table.length > 0) {
+        rows.push({ label: season.season, text: 'geen opstellingen' })
+      }
+
+      continue
+    }
+
+    const places = inSeason.map((match): MatchBarsPlace => {
+      const appearance = onPitch.get(match.id)
+
+      if (!match.finished) {
+        return 'no-line-up'
+      }
+      if (appearance === undefined) {
+        return 'not-played'
+      }
+
+      const part = playedPartOf(appearance)
+      const length = match.extraTime ? 120 : 90
+
+      return { height: part === 'whole' ? 1 : (minutes.get(match.id) ?? 0) / length, tone: playedTones[part] }
+    })
+
+    rows.push({ label: season.season, places })
+    table.push({ how: season.playedHow, season: season.season, someLineups: places.includes('no-line-up') })
+  }
+
+  if (table.length === 0) {
+    return undefined
+  }
+
+  return {
+    places: Math.max(fewestPlaces(choice), ...rows.map((row) => ('places' in row ? row.places.length : 0))),
+    rows,
+    seasons: table,
+  }
 }

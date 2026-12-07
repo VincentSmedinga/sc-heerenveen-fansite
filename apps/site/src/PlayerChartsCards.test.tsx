@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import type { HowHePlayed } from './player-charts'
+import type { HowHePlayed, HowPerMatch } from './player-charts'
 
 import {
   howSentence,
@@ -11,6 +11,12 @@ import {
   PlayerSeasonBarsCard,
 } from './PlayerChartsCards'
 import { withoutIcons } from './without-icons'
+
+/** The words of the legend of the card Hoe hij speelde, in their order. */
+const legendOf = (html: string) =>
+  [...html.matchAll(/<span class="hf-match-bars-legend-item"><span [^>]*><\/span>([^<]+)<\/span>/g)].map(
+    ([, word]) => word,
+  )
 
 describe('PlayerChartsCards', () => {
   it('gives each season as a link with its number as text', () => {
@@ -110,10 +116,8 @@ describe('the card Hoe hij speelde', () => {
       'hf-split-bar-tone-came-on 9',
       'hf-split-bar-tone-sent-off 2',
     ])
-    expect(html).toContain('<div aria-hidden="true" class="hf-split-bar-legend">')
-    expect(
-      [...html.matchAll(/<span class="hf-split-bar-legend-item">.*?<\/span>([^<]+)<\/span>/g)].map(([, word]) => word),
-    ).toEqual(['De hele wedstrijd', 'Gewisseld', 'Ingevallen', 'Weggestuurd'])
+    expect(html).toContain('<div aria-hidden="true" class="hf-match-bars-legend">')
+    expect(legendOf(html)).toEqual(['De hele wedstrijd', 'Gewisseld', 'Ingevallen', 'Weggestuurd'])
     expect(html).toContain(
       'In 71 van zijn 100 wedstrijden speelde hij de hele wedstrijd. 18 keer werd hij gewisseld, 9 keer viel hij in en 2 keer werd hij weggestuurd.',
     )
@@ -152,5 +156,69 @@ describe('the card Hoe hij speelde', () => {
       'Van 31 van de 131 wedstrijden kennen we de opstelling niet.',
     )
     expect(renderToStaticMarkup(<PlayerHowCard how={how({})} />)).not.toContain('kennen we')
+  })
+})
+
+describe('the rows per match of the card Hoe hij speelde', () => {
+  const perMatch: HowPerMatch = {
+    places: 34,
+    rows: [
+      { label: '2005/06', places: [{ height: 1, tone: 'whole' }, 'not-played', 'no-line-up'] },
+      { label: '2007/08', text: 'geen opstellingen' },
+      { label: '2026/27', places: [{ height: 0.5, tone: 'came-on' }] },
+    ],
+    seasons: [
+      { how: { cameOn: 0, sentOff: 0, substituted: 18, whole: 70 }, season: '2005/06', someLineups: true },
+      { how: { cameOn: 8, sentOff: 0, substituted: 0, whole: 4 }, season: '2026/27', someLineups: false },
+    ],
+  }
+
+  it('puts the rows under the bar with "Per wedstrijd" above them, all hidden from a screen reader', () => {
+    const html = renderToStaticMarkup(<PlayerHowCard how={how({})} perMatch={perMatch} />)
+
+    expect(html).toContain('<p class="hf-meta" aria-hidden="true"><strong>Per wedstrijd</strong></p>')
+    expect(html).toMatch(/<div aria-hidden="true" class="hf-match-bars" style="--hf-match-bars-places:34">/)
+    expect(html.indexOf('hf-split-bar-numbers')).toBeLessThan(html.indexOf('Per wedstrijd'))
+    expect(html.indexOf('hf-match-bars"')).toBeLessThan(html.indexOf('hf-match-bars-legend'))
+    expect(html.indexOf('hf-match-bars-legend')).toBeLessThan(html.indexOf('In 74 van zijn'))
+    expect(html).toContain('geen opstellingen')
+  })
+
+  it('names Niet gespeeld and Geen opstelling in the legend only when the rows have them', () => {
+    const html = renderToStaticMarkup(<PlayerHowCard how={how({})} perMatch={perMatch} />)
+
+    expect(legendOf(html)).toEqual(['De hele wedstrijd', 'Gewisseld', 'Ingevallen', 'Niet gespeeld', 'Geen opstelling'])
+
+    const played: HowPerMatch = { ...perMatch, rows: [{ label: '2026/27', places: [{ height: 1, tone: 'whole' }] }] }
+
+    expect(legendOf(renderToStaticMarkup(<PlayerHowCard how={how({})} perMatch={played} />))).toEqual([
+      'De hele wedstrijd',
+      'Gewisseld',
+      'Ingevallen',
+    ])
+  })
+
+  it('has a closed block with the parts per season, the oldest first, the total of the bar, and a footnote', () => {
+    const html = withoutIcons(
+      renderToStaticMarkup(
+        <PlayerHowCard how={how({ counted: 100, substituted: 18, whole: 74 })} perMatch={perMatch} />,
+      ),
+    )
+    const rows = [...html.matchAll(/<tr[^>]*><th scope="row"[^>]*>(.*?)<\/th>(.*?)<\/tr>/g)].map(
+      ([, header, cells]) => [
+        header?.replace(/<[^>]+>/g, ''),
+        ...[...(cells ?? '').matchAll(/<td[^>]*>(.*?)<\/td>/g)].map(([, cell]) => cell),
+      ],
+    )
+
+    expect(html).toMatch(/<details class="hf-disclosure"><summary>In cijfers per seizoen/)
+    expect(html).not.toMatch(/<details[^>]* open/)
+    expect(rows).toEqual([
+      ['2005/06*, Telt alleen de wedstrijden met een opstelling.', '70', '18', '0', '0'],
+      ['2026/27', '4', '0', '8', '0'],
+      ['Totaal', '74', '18', '8', '0'],
+    ])
+    expect(html).toContain('H: de hele wedstrijd · Gw: gewisseld · In: ingevallen · Wg: weggestuurd.')
+    expect(html).toContain('Telt alleen de wedstrijden met een opstelling.')
   })
 })
