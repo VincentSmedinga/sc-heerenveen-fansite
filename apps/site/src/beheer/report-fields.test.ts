@@ -380,6 +380,13 @@ describe('squadChoicesForRow', () => {
 
     expect(squadChoicesForRow(other, 1, players)).toHaveLength(5)
   })
+
+  it('does not offer a player who left the squad, except in the row that has him (#1997)', () => {
+    const left = players.map((player) => (player.id === 1 || player.id === 4 ? { ...player, inSquad: false } : player))
+
+    expect(squadChoicesForRow(base, 3, left).map((player) => player.id)).toEqual([3, 5])
+    expect(squadChoicesForRow(base, 0, left).map((player) => player.id)).toEqual([1, 3, 5])
+  })
 })
 
 describe('clearTakenPlayers', () => {

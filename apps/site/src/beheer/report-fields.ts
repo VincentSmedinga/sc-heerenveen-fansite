@@ -581,8 +581,10 @@ export function sideName(side: Side, opponent: string) {
  * the line-up or on the bench: a place on the bench takes the players of the squad who are not
  * in the line-up and not on the bench already, and a place in the line-up takes those who are
  * not in the line-up already, so a player of the bench can be chosen for the line-up (see
- * `clearTakenPlayers`, which then empties his place on the bench). The player the row has now
- * stays in the list.
+ * `clearTakenPlayers`, which then empties his place on the bench). A player who left the squad
+ * (`inSquad` off) is not offered: for an older match the editor types his name under Andere
+ * speler, which links to his row (issue 1997). The player the row has now stays in the list,
+ * also when he left.
  */
 export function squadChoicesForRow(
   values: ReportValues,
@@ -600,7 +602,9 @@ export function squadChoicesForRow(
     ),
   )
 
-  return squad.filter((player) => !taken.has(String(player.id)) || String(player.id) === own?.keuze)
+  return squad.filter((player) =>
+    String(player.id) === own?.keuze ? true : player.inSquad !== false && !taken.has(String(player.id)),
+  )
 }
 
 /**
