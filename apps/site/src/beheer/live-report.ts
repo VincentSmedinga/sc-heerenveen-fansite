@@ -411,13 +411,13 @@ export function describeEvent(
     .join(' ')
 }
 
-/** The text of the minute: `23'` or `45+2'`, and none for a goal without a minute. */
+/** The text of the minute: `23’` or `45+2’`, and none for a goal without a minute. */
 export function describeMinute(moment: { minute: null | number; stoppageMinutes: null | number }) {
   return moment.minute === null
     ? ''
     : moment.stoppageMinutes === null
-      ? `${moment.minute}'`
-      : `${moment.minute}+${moment.stoppageMinutes}'`
+      ? `${moment.minute}’`
+      : `${moment.minute}+${moment.stoppageMinutes}’`
 }
 
 /**

@@ -169,7 +169,7 @@
     }
   }
 
-  /* "eruit 62'" under the name, only where the pitch is wide enough for a third line. */
+  /* "eruit 62’" under the name, only where the pitch is wide enough for a third line. */
   .hf-pitch-player-off {
     color: var(--hf-colour-text-secondary);
     display: none;

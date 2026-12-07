@@ -65,15 +65,15 @@ export type PitchPlayerProps = Omit<ComponentPropsWithoutRef<'li'>, 'children'> 
     ours: boolean
   }
 
-/** A minute as the page writes it: `12'` or, in added time, `90+2'`. Empty for no minute. */
+/** A minute as the page writes it: `12’` or, in added time, `90+2’`. Empty for no minute. */
 export const pitchMinute = (minute: null | number, stoppageMinutes?: number | undefined) =>
   minute === null
     ? ''
     : stoppageMinutes === undefined || stoppageMinutes === 0
-      ? `${minute}'`
-      : `${minute}+${stoppageMinutes}'`
+      ? `${minute}’`
+      : `${minute}+${stoppageMinutes}’`
 
-/** A word and its minute for the sentence, such as `doelpunt 12'`, or the word alone. */
+/** A word and its minute for the sentence, such as `doelpunt 12’`, or the word alone. */
 const withMinute = (word: string, minute: null | number, stoppageMinutes?: number | undefined) =>
   minute === null ? word : `${word} ${pitchMinute(minute, stoppageMinutes)}`
 

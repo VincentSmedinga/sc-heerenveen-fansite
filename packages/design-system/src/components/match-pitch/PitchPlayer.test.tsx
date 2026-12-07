@@ -25,14 +25,14 @@ const arcOf = (container: HTMLElement) => {
 describe('pitchPlayerSentence', () => {
   it('says every mark in words, in the order of the match', () => {
     expect(pitchPlayerSentence(visser)).toBe(
-      "Bram Visser, rugnummer 1, aanvoerder, doelpunt 12', gele kaart 27', eruit 62', 62 minuten",
+      'Bram Visser, rugnummer 1, aanvoerder, doelpunt 12’, gele kaart 27’, eruit 62’, 62 minuten',
     )
   })
 
   it('has his name and no word about the number for a player without a shirt number', () => {
     const sentence = pitchPlayerSentence({ ...visser, shirtNumber: null })
 
-    expect(sentence).toBe("Bram Visser, aanvoerder, doelpunt 12', gele kaart 27', eruit 62', 62 minuten")
+    expect(sentence).toBe('Bram Visser, aanvoerder, doelpunt 12’, gele kaart 27’, eruit 62’, 62 minuten')
     expect(sentence).not.toMatch(/rugnummer|null|leeg/)
   })
 
@@ -45,7 +45,7 @@ describe('pitchPlayerSentence', () => {
       shirtNumber: 4,
     })
 
-    expect(sentence).toBe("Dummy, rugnummer 4, eigen doelpunt 90+3', doelpunt 12', geel-rode kaart 45+2', 1 minuut")
+    expect(sentence).toBe('Dummy, rugnummer 4, eigen doelpunt 90+3’, doelpunt 12’, geel-rode kaart 45+2’, 1 minuut')
     expect(
       pitchPlayerSentence({
         card: { kind: 'red-card', minute: 80 },
@@ -53,7 +53,7 @@ describe('pitchPlayerSentence', () => {
         name: { surname: 'X' },
         shirtNumber: 2,
       }),
-    ).toContain("rode kaart 80'")
+    ).toContain('rode kaart 80’')
   })
 
   it('names a goal and a card without a minute, and says nothing about the minute', () => {
@@ -66,7 +66,7 @@ describe('pitchPlayerSentence', () => {
     })
 
     expect(sentence).toBe('Rick Demo, rugnummer 9, doelpunt, eigen doelpunt, gele kaart, 90 minuten')
-    expect(sentence).not.toMatch(/null|leeg|0'/u)
+    expect(sentence).not.toMatch(/null|leeg|0['’]/u)
   })
 
   it('leaves out what did not happen', () => {
@@ -149,7 +149,7 @@ describe('PitchPlayer', () => {
 
     expect(container.querySelector('.hf-pitch-player-number')?.textContent).toContain('1')
     expect(container.querySelector('.hf-pitch-player-surname')?.textContent).toBe('Visser')
-    expect(container.querySelector('.hf-pitch-player-off')?.textContent).toBe("eruit 62'")
+    expect(container.querySelector('.hf-pitch-player-off')?.textContent).toBe('eruit 62’')
     expect(container.querySelector('.hf-pitch-player-mark-goal')).not.toBeNull()
     expect(container.querySelector('.hf-pitch-player-mark-card')).not.toBeNull()
     expect(container.querySelector('.hf-pitch-player-mark-out')).not.toBeNull()

@@ -71,7 +71,7 @@ describe('the forms of the quick screen', () => {
 
   it('has no repeated question in the open part of an event', () => {
     const html = renderToStaticMarkup(
-      <LiveEvents events={[{ action, id: 1, kind: 'kaart', text: "Gele kaart 12' Speler 9" } as never]} />,
+      <LiveEvents events={[{ action, id: 1, kind: 'kaart', text: 'Gele kaart 12’ Speler 9' } as never]} />,
     )
 
     expect(html).toContain('Haal weg: Gele kaart')
