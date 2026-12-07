@@ -4551,13 +4551,13 @@
     Met JavaScript verdwijnt hij zodra de redacteur iets invult, en de server vult niets als de opstelling toch niet leeg is.
   - **Na de knop:** de focus staat op de kop van de kaart Opstelling en bank van sc Heerenveen, en een regel met `role="status"` in die kaart zegt "Opstelling overgenomen van" de tegenstander en de datum.
     De regel is er leeg voordat de knop is gebruikt.
-- **Later:** zie _Een speler die de selectie heeft verlaten, staat niet meer in de keuzelijst Speler van het verslag_ (7 december 2026): een speler die sindsdien de selectie verliet, komt niet terug; zijn rij houdt haar rol, zonder speler en zonder rugnummer.
   - **De invoer in de browser:** wat de server na een knop teruggeeft, is invoer die nog niet is opgeslagen, dus de browser bewaart hem zoals getypte invoer (de beslissing over de invoer van het verslag in `localStorage`).
     De melding Herstel en Weggooien gaat over wat er lag toen de pagina openging en vergelijkt met wat de pagina bij het openen van de server kreeg (`baseline`), niet met het laatste antwoord van de server.
     Dat is een aanpassing van die beslissing: eerder vergeleek de browser met het laatste antwoord, en dan ging een bewaarde invoer na een knop of een geweigerde opslag weer weg.
 - **Waarom:** sc Heerenveen speelt vaak met bijna dezelfde elf als de wedstrijd ervoor, en de eerste wedstrijd van een seizoen heeft anders geen voorganger.
   Een knop die niets overschrijft kan geen werk kosten.
 - **Alternatieven:** alleen hetzelfde seizoen (de eerste wedstrijd blijft leeg); alles wat is ingevuld vervangen na een bevestiging (meer klikken en een kans op verlies); ook de wissels en kaarten overnemen (die verschillen elke wedstrijd).
+- **Later:** zie _Een speler die de selectie heeft verlaten, staat niet meer in de keuzelijst Speler van het verslag_ (7 december 2026): een speler die sindsdien de selectie verliet, komt niet terug; zijn rij houdt haar rol, zonder speler en zonder rugnummer.
 
 ## De tabel met spelers in het beheer volgt dezelfde regel voor de positie als de pagina van een seizoen
 
