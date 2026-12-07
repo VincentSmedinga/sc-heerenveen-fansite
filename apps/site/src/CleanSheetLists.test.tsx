@@ -33,7 +33,7 @@ const render = (list: PublicMatch[], addresses?: ReadonlyMap<string, string>) =>
   renderToStaticMarkup(<CleanSheetLists id="de-nul-gehouden" reportAddresses={addresses} sheets={list} />)
 
 /** The text of some HTML, as a screen reader and a copy have it. */
-const plain = (html: string) => html.replaceAll(/<[^>]*>/g, '')
+const plain = (html: string) => html.replaceAll(/<[^>]*>/g, '').replaceAll('\u2060', '')
 
 /** The part of the HTML from the heading with this id to the end of its list or sentence. */
 const partOf = (html: string, id: string) => {
@@ -89,10 +89,19 @@ describe('the lists of De nul gehouden', () => {
 
     expect(html).toContain(
       '<a href="/wedstrijden/2026-27/2026-10-18-ajax"><span class="hf-visually-hidden">thuis tegen </span>Ajax ' +
-        '<span aria-hidden="true">2–0</span><span class="hf-visually-hidden">, 2 tegen 0</span>' +
+        '<span aria-hidden="true">2–\u20600</span><span class="hf-visually-hidden">, 2 tegen 0</span>' +
         '<span class="hf-visually-hidden">, verslag</span></a>',
     )
     expect(html.match(/<a /g)).toHaveLength(1)
+  })
+
+  it('never break a score in a narrow column: a word joiner follows each visible dash', () => {
+    const shootOut = render([
+      sheet({ competition: 'KNVB Beker', extraTime: true, goalsFor: 0, penaltiesAgainst: 2, penaltiesFor: 4 }),
+    ])
+
+    expect(render(sheets)).toContain('<span aria-hidden="true">2–\u20600</span>')
+    expect(shootOut).toContain('0–\u20600 (4–\u20602\u00a0n.s.)')
   })
 
   it('say "Geen." under a side without a clean sheet', () => {

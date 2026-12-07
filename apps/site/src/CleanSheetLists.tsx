@@ -19,9 +19,12 @@ type Sheet = Pick<
   | 'round'
 >
 
-/** The two numbers of a score from the home club's side, such as `2–0`, with this dash. */
-const sides = (home: boolean, ours: number, theirs: number, dash: string) =>
-  home ? `${ours}${dash}${theirs}` : `${theirs}${dash}${ours}`
+/** The dash of a visible score, with a word joiner, so a narrow column never breaks a score. */
+const dash = '–\u2060'
+
+/** The two numbers of a score from the home club's side, such as `2–0`, with `between`. */
+const sides = (home: boolean, ours: number, theirs: number, between: string) =>
+  home ? `${ours}${between}${theirs}` : `${theirs}${between}${ours}`
 
 /**
  * The two lists of the card De nul gehouden for one season (#2002), Thuis and Uit, which the
@@ -107,13 +110,13 @@ function SheetLine({ href, sheet }: { href: string | undefined; sheet: Sheet }) 
   const shootOut = penaltiesFor !== null && penaltiesAgainst !== null
   const afterNinety = extraTime && afterNinetyFor !== null && afterNinetyAgainst !== null
   const shown = [
-    sides(home, goalsFor, goalsAgainst, '–'),
+    sides(home, goalsFor, goalsAgainst, dash),
     afterNinety
-      ? ` n.v.\u00a0(${sides(home, afterNinetyFor, afterNinetyAgainst, '–')})${
-          shootOut ? `, ${sides(home, penaltiesFor, penaltiesAgainst, '–')}\u00a0n.s.` : ''
+      ? ` n.v.\u00a0(${sides(home, afterNinetyFor, afterNinetyAgainst, dash)})${
+          shootOut ? `, ${sides(home, penaltiesFor, penaltiesAgainst, dash)}\u00a0n.s.` : ''
         }`
       : shootOut
-        ? ` (${sides(home, penaltiesFor, penaltiesAgainst, '–')}\u00a0n.s.)`
+        ? ` (${sides(home, penaltiesFor, penaltiesAgainst, dash)}\u00a0n.s.)`
         : extraTime
           ? ' n.v.'
           : '',

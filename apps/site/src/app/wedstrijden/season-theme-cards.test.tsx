@@ -233,7 +233,7 @@ describe('the cards of the theme pages of a season', () => {
       }))
 
     /** The text of some HTML, as a screen reader and a copy have it. */
-    const plain = (html: string) => html.replaceAll(/<[^>]*>/g, '')
+    const plain = (html: string) => html.replaceAll(/<[^>]*>/g, '').replaceAll('\u2060', '')
 
     it('shows the count, and under it every clean sheet in the lists Thuis and Uit', async () => {
       const sheets = wholeCard(await render(), 'de-nul-gehouden')

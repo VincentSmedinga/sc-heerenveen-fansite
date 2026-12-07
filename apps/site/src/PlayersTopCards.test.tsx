@@ -10,7 +10,7 @@ import { reportPlayer } from './test-report-figures'
 import { withoutIcons } from './without-icons'
 
 /** The text of some HTML, as a screen reader and a copy have it. */
-const plain = (html: string) => html.replaceAll(/<[^>]*>/g, '')
+const plain = (html: string) => html.replaceAll(/<[^>]*>/g, '').replaceAll('\u2060', '')
 
 /** Players with an assist each: the places are 5 (one), 3 (two), 2 (four players) and 1. */
 const players = [
