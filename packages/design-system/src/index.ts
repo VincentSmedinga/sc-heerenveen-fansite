@@ -72,7 +72,7 @@ export type {
 } from './components/data-table/DataTable'
 export { DescriptionList } from './components/description-list/DescriptionList'
 export type { DescriptionListItemProps, DescriptionListProps } from './components/description-list/DescriptionList'
-export { Disclosure } from './components/disclosure/Disclosure'
+export { Disclosure, disclosureAppearances } from './components/disclosure/Disclosure'
 export type { DisclosureProps } from './components/disclosure/Disclosure'
 export { DiscussionItem } from './components/discussion-item/DiscussionItem'
 export type { DiscussionItemProps } from './components/discussion-item/DiscussionItem'
@@ -311,6 +311,8 @@ export type {
   StandoutResultsTableProps,
   StandoutResultsTableRow,
 } from './components/standout-results-table/StandoutResultsTable'
+export { StreakTable } from './components/streak-table/StreakTable'
+export type { StreakTableProps, StreakTableRow } from './components/streak-table/StreakTable'
 export { Strong } from './components/strong/Strong'
 export { Switch } from './components/switch/Switch'
 export type { SwitchProps } from './components/switch/Switch'

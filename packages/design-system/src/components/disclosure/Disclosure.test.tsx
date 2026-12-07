@@ -60,6 +60,20 @@ describe('Disclosure', () => {
     expect(details?.id).toBe('weghalen')
   })
 
+  it('has no class for its look unless it is plain', () => {
+    const { container, rerender } = render(<Disclosure summary="De 2 wedstrijden">Een lijst</Disclosure>)
+
+    expect(container.querySelector('details')?.className).toBe('hf-disclosure')
+
+    rerender(
+      <Disclosure appearance="plain" summary="De 2 wedstrijden">
+        Een lijst
+      </Disclosure>,
+    )
+
+    expect(container.querySelector('details')?.className).toBe('hf-disclosure hf-disclosure-plain')
+  })
+
   it('shows the value after the summary, with a comma for a screen reader', () => {
     const { container } = render(
       <Disclosure summary="Tegenstander" value="Ajax">
@@ -90,5 +104,31 @@ describe('the CSS of Disclosure', () => {
     const summary = css.slice(css.indexOf('> summary {'))
 
     expect(summary.slice(0, summary.indexOf('}'))).toContain('overflow-wrap: anywhere;')
+  })
+})
+
+describe('the CSS of the plain Disclosure', () => {
+  // jsdom doesn't apply rules in a cascade layer, so the test reads the text, without comments.
+  const css = readFileSync(join(import.meta.dirname, 'disclosure.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const plain = css.slice(css.indexOf('.hf-disclosure-plain {'))
+  const block = (selector: string) => {
+    const start = plain.indexOf(selector)
+
+    return plain.slice(start, plain.indexOf('}', start))
+  }
+
+  it('has no border and no room at the sides', () => {
+    expect(block('.hf-disclosure-plain {')).toContain('border: 0;')
+    expect(block('> summary {')).toContain('padding-inline: 0;')
+    expect(block('> .hf-disclosure-content {')).toContain('padding-inline: 0;')
+  })
+
+  it('puts the arrow right after the text, not at the end of the line', () => {
+    expect(block('> summary {')).toContain('justify-content: flex-start;')
+    expect(block('> summary {')).toContain('display: inline-flex;')
+  })
+
+  it('keeps the height of the target', () => {
+    expect(block('> summary {')).not.toContain('min-block-size')
   })
 })

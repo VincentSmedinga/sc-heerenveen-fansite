@@ -61,6 +61,7 @@ const components = [
   'SideBySide',
   'StandingsTable',
   'StandoutResultsTable',
+  'StreakTable',
   'Strong',
   'Tag',
   'Text',

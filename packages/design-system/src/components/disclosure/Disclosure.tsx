@@ -3,7 +3,19 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { classNames } from '../classNames'
 import { Icon } from '../icon/Icon'
 
+/**
+ * The looks a Disclosure can have: `default` is a block in a border, `plain` is the summary
+ * alone, for a button in a cell or a line.
+ */
+export const disclosureAppearances = ['default', 'plain'] as const
+
 export type DisclosureProps = Omit<ComponentPropsWithoutRef<'details'>, 'children'> & {
+  /**
+   * `default` is a block in a border with the arrow at the end of the line. `plain` has no
+   * border and no room at the sides, and the arrow stands right after the text: for a button in
+   * a table cell or under a line of text, such as "De 9 wedstrijden".
+   */
+  appearance?: (typeof disclosureAppearances)[number]
   /** What is behind the summary. */
   children: ReactNode
   /**
@@ -23,10 +35,21 @@ export type DisclosureProps = Omit<ComponentPropsWithoutRef<'details'>, 'childre
  * the browser makes it reachable with the keyboard (Enter and Space) and announces whether it
  * is open. disclosure.css gives it its look: the summary is a target of at least 44 pixels
  * high, with the arrow of the other folds that points down while it is closed and up when it
- * is open. Put a heading in the block only when the block holds a section of its own.
+ * is open. The plain look keeps that target and the arrow, without the border. Put a heading in
+ * the block only when the block holds a section of its own.
  */
-export const Disclosure = ({ children, className, summary, value, ...props }: DisclosureProps) => (
-  <details className={classNames('hf-disclosure', className)} {...props}>
+export const Disclosure = ({
+  appearance = 'default',
+  children,
+  className,
+  summary,
+  value,
+  ...props
+}: DisclosureProps) => (
+  <details
+    className={classNames('hf-disclosure', appearance !== 'default' && `hf-disclosure-${appearance}`, className)}
+    {...props}
+  >
     <summary>
       {summary}
       {value !== undefined && value !== '' && (

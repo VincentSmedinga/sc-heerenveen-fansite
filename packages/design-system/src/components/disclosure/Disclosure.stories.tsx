@@ -2,10 +2,16 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { Button } from '../button/Button'
-import { Disclosure } from './Disclosure'
+import { List } from '../list/List'
+import { Disclosure, disclosureAppearances } from './Disclosure'
 
 const meta = preview.meta({
   argTypes: {
+    appearance: {
+      control: 'inline-radio',
+      description: 'Een blok met een rand, of zonder rand voor een knop in een cel of onder een regel.',
+      options: disclosureAppearances,
+    },
     children: { control: false, description: 'Wat er achter de samenvatting zit.' },
     open: { control: 'boolean', description: 'Of het blok open is.' },
     summary: {
@@ -22,6 +28,7 @@ const meta = preview.meta({
           'Een blok dat open- en dichtklapt, voor wat de meeste bezoekers niet nodig hebben, zoals een actie die je niet snel doet.',
           'Het is een `details` met een samenvatting, dus het werkt zonder JavaScript en met het toetsenbord.',
           'De samenvatting zegt wat erachter zit.',
+          'Zonder rand past het als knop in een cel van een tabel of onder een regel tekst.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -54,4 +61,19 @@ export const Open = meta.story({
 export const WithValue = meta.story({
   args: { children: content, summary: 'Tegenstander', value: 'Ajax' },
   name: 'Met een keuze',
+})
+
+export const Plain = meta.story({
+  args: {
+    appearance: 'plain',
+    children: (
+      <List lines plain role="list">
+        <List.Item>Testclub 2–0</List.Item>
+        <List.Item>Demo Boys 3–1</List.Item>
+      </List>
+    ),
+    open: true,
+    summary: 'De 2 wedstrijden',
+  },
+  name: 'Zonder rand',
 })
