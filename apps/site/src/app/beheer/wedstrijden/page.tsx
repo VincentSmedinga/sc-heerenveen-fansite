@@ -57,9 +57,8 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
   const season = requested !== undefined && seasons.includes(requested) ? requested : current
   const { rows } = await listAdminMatches(db, season, now)
   const latestFirst = [...rows].reverse()
-  const groups: { about?: string; id: string; matches: AdminMatchRow[]; title: string }[] = [
+  const groups: { id: string; matches: AdminMatchRow[]; title: string }[] = [
     {
-      about: 'Elke wedstrijd waar nog iets aan ontbreekt, de laatste eerst.',
       id: todoAnchor,
       matches: latestFirst.filter((match) => match.lacks.length > 0),
       title: 'Te doen',
@@ -103,7 +102,6 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
                   <Heading id={group.id} level={2}>
                     {group.title} ({group.matches.length})
                   </Heading>
-                  {group.about === undefined ? null : <Text appearance="meta">{group.about}</Text>}
                   <DataTable
                     appearance="text"
                     caption={`${group.title} in het seizoen ${season}`}
