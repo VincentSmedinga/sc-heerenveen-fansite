@@ -17,10 +17,11 @@ import { seasonOf } from '@fansite/db/season'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createAccount } from '#src/beheer/accounts'
 import { saveEntry } from '#src/beheer/match-entries'
+import { whenOf } from '#src/beheer/match-line'
 import { saveReport } from '#src/beheer/match-reports'
 import { report as reportOf, squadOf } from '#src/beheer/report-fixtures'
 import { checkReportForm } from '#src/beheer/report-form'
@@ -223,9 +224,13 @@ const nextWeek = {
   round: 'Speelronde 20',
 } satisfies Partial<NewMatch>
 
+/** The page without the card Aan de beurt, for the tests of the list under it. */
+const withoutCard = (html: string) =>
+  html.replace(/<section[^>]*aria-labelledby="aan-de-beurt-kop"[\s\S]*?<\/section>/, '')
+
 /** The names of the matches of the list in their order, as their links say them. */
 const linked = (html: string) =>
-  [...html.matchAll(/<a href="\/beheer\/wedstrijden\/\d+[^"]*">(.*?)<\/a>/g)].map(([, name]) => name)
+  [...withoutCard(html).matchAll(/<a href="\/beheer\/wedstrijden\/\d+[^"]*">(.*?)<\/a>/g)].map(([, name]) => name)
 
 describe('the list', () => {
   it('shows Te doen, Gespeeld and Nog te spelen, each with an h2 with the number and a caption', async () => {
@@ -235,7 +240,7 @@ describe('the list', () => {
 
     const html = await list()
 
-    expect(headings(html)).toEqual([
+    expect(headings(withoutCard(html))).toEqual([
       'h1 Wedstrijden',
       'h2 Wedstrijden in het seizoen ' + season,
       'h2 Te doen (1)',
@@ -482,6 +487,124 @@ describe('the list', () => {
 
     expect(html).toMatch(/<p class="hf-notice" role="status">Deze wedstrijd bestaat niet/u)
     expect(headings(html)).not.toContain('h2 Deze wedstrijd bestaat niet')
+  })
+})
+
+describe('the card Aan de beurt', () => {
+  // The clock stands still on Sunday 6 December of the season, 16.00 in Dutch time.
+  const year = season.slice(0, 4)
+  const at = (time: string) => new Date(`${year}-${time}Z`)
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(at('12-06T15:00:00'))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  /** A match that has not begun, on a day and at a kick-off in UTC. */
+  const coming = (time: string) => ({
+    kickoffAt: at(time),
+    matchDate: `${year}-${time.slice(0, 5)}`,
+    opponent: 'Go Ahead Eagles',
+    round: 'Speelronde 16',
+  })
+
+  /** The card, from the start of its section to its end. */
+  const cardOf = (html: string) =>
+    (html.match(/<section[^>]*aria-labelledby="aan-de-beurt-kop"[\s\S]*?<\/section>/) ?? [])[0] ?? ''
+
+  /** The texts of the paragraphs of the card, without their tags. */
+  const linesOf = (html: string) =>
+    [...cardOf(html).matchAll(/<(?:h2|p)[^>]*>(.*?)<\/(?:h2|p)>/g)].map(([, line]) => line?.replace(/<[^>]*>/g, ''))
+
+  it('shows the match that is up above the list, what it lacks and one button that names the match', async () => {
+    const id = await addMatch({
+      goalsAgainst: 1,
+      goalsFor: 2,
+      kickoffAt: at('12-05T19:00:00'),
+      matchDate: `${year}-12-05`,
+      status: 'played',
+    })
+    const next = coming('12-12T17:45:00')
+
+    await addMatch(next)
+
+    const html = await list({ fout: 'weg' })
+    const card = cardOf(html)
+
+    expect(card).toMatch(/^<section class="hf-card hf-card-soft[^"]*" aria-labelledby="aan-de-beurt-kop">/u)
+    expect(linesOf(html)).toEqual([
+      'Aan de beurt',
+      'sc Heerenveen - N.E.C.',
+      `${whenOf({ kickoffAt: at('12-05T19:00:00'), matchDate: `${year}-12-05` })} · Eredivisie, Speelronde 11`,
+      'Uitslag 2 - 1',
+      'Nog te doen: verslag (nog niet begonnen), ruststand, toeschouwers.',
+      'Verslag maken: sc Heerenveen - N.E.C.',
+      `Daarna: sc Heerenveen - Go Ahead Eagles, ${whenOf(next)}.`,
+    ])
+    expect(card).toContain('<p class="hf-intro"><b><strong>sc Heerenveen - N.E.C.</strong></b></p>')
+    // The button is a link, named with the match for a screen reader; "Daarna" is plain text.
+    expect(card).toContain(
+      `href="/beheer/wedstrijden/${id}/verslag">Verslag maken<span class="hf-visually-hidden">: sc Heerenveen - N.E.C.</span></a>`,
+    )
+    expect(card.match(/<a /g)).toHaveLength(1)
+    // The notice of an action, then the card, then the list, in reading order.
+    expect(html.indexOf('hf-notice')).toBeLessThan(html.indexOf('aan-de-beurt-kop'))
+    expect(html.indexOf('aan-de-beurt-kop')).toBeLessThan(html.indexOf('wedstrijden-kop'))
+  })
+
+  it('keeps up a match that is being played, without a line of what lacks', async () => {
+    const id = await addMatch({ kickoffAt: at('12-06T13:30:00'), matchDate: `${year}-12-06` })
+
+    const html = await list()
+
+    expect(linesOf(html).slice(3)).toEqual(['Live', 'Bijhouden: sc Heerenveen - N.E.C.'])
+    expect(cardOf(html)).toContain(`href="/beheer/wedstrijden/${id}/verslag/live">Bijhouden<span`)
+  })
+
+  it('is calm without a button when everything is in: "Alles is bij" with the next match', async () => {
+    const next = coming('12-12T17:45:00')
+
+    await addMatch(next)
+
+    const html = await list()
+
+    expect(cardOf(html)).toMatch(/^<section class="hf-card"[^>]* aria-labelledby="aan-de-beurt-kop">/u)
+    expect(linesOf(html)).toEqual([
+      'Alles is bij',
+      'Volgende: sc Heerenveen - Go Ahead Eagles',
+      `${whenOf(next)} · Eredivisie, Speelronde 16`,
+      'Het verslag kan vanaf de dag zelf.',
+    ])
+    expect(cardOf(html)).not.toContain('<a ')
+  })
+
+  it('heads a calm card "Volgende wedstrijd" while an older match is in Te doen', async () => {
+    await addMatch({
+      goalsAgainst: 0,
+      goalsFor: 0,
+      kickoffAt: at('11-29T13:30:00'),
+      matchDate: `${year}-11-29`,
+      round: 'Speelronde 14',
+      status: 'played',
+    })
+    await addCompleteMatch({ kickoffAt: at('12-05T19:00:00'), matchDate: `${year}-12-05` })
+    await addMatch(coming('12-12T17:45:00'))
+
+    const html = await list()
+
+    expect(linesOf(html).slice(0, 2)).toEqual(['Volgende wedstrijd', 'sc Heerenveen - Go Ahead Eagles'])
+    expect(headings(withoutCard(html))).toContain('h2 Te doen (1)')
+  })
+
+  it('is not there in an older season, nor without a next match when everything is in', async () => {
+    await addMatch({ season: '2024/25' })
+
+    expect(await list({ seizoen: '2024-25' })).not.toContain('aan-de-beurt-kop')
+    expect(await list()).not.toContain('aan-de-beurt-kop')
   })
 })
 
@@ -985,7 +1108,7 @@ describe('the match', () => {
 
       const html = await list()
 
-      expect(headings(html)).toEqual([
+      expect(headings(withoutCard(html))).toEqual([
         'h1 Wedstrijden',
         'h2 Wedstrijden in het seizoen ' + season,
         'h2 Te doen (1)',
@@ -1264,7 +1387,7 @@ describe('the match', () => {
         .set({ ...nextWeek, goalsAgainst: null, goalsFor: null, resultSetAt: null, status: 'scheduled' })
         .where(eq(matches.id, id))
 
-      expect(headings(await list())).toEqual([
+      expect(headings(withoutCard(await list()))).toEqual([
         'h1 Wedstrijden',
         'h2 Wedstrijden in het seizoen ' + season,
         'h2 Te doen (1)',

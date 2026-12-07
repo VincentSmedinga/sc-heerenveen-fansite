@@ -9,7 +9,12 @@ Bij een wedstrijd uit een eerder seizoen duurt dat hoogstens een uur, want de si
 ## Invullen
 
 1. Open `/beheer/wedstrijden`.
-   De lijst toont de wedstrijden van het seizoen in drie groepen.
+   Bovenaan staat de kaart **Aan de beurt**, alleen in het lopende seizoen.
+   Ze toont de wedstrijd die nu aan de beurt is, wat er nog moet en één knop voor de eerste stap.
+   Tijdens een wedstrijd is dat "Bijhouden", op de wedstrijddag voor de aftrap "Opstelling klaarzetten", en na de wedstrijd de knop voor het eerste wat ontbreekt, zoals "Verslag maken".
+   Is alles bij, dan noemt de kaart de volgende wedstrijd, zonder knop.
+   Dezelfde stap staat als eerste regel in Te doen op de startpagina van het beheer.
+   Onder de kaart toont de lijst de wedstrijden van het seizoen in drie groepen.
    **Te doen** heeft elke wedstrijd waar nog iets aan ontbreekt, de laatste eerst, en staat er alleen als er iets ontbreekt.
    **Gespeeld** heeft de wedstrijden die begonnen of voorbij zijn, de laatste eerst, en **Nog te spelen** de rest, de eerste eerst.
    Een wedstrijd in Te doen staat ook in zijn eigen groep.
