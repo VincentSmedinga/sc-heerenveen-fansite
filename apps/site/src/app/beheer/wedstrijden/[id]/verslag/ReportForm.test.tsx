@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { formationChoices } from '@fansite/shared/match-report'
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -15,7 +15,7 @@ import {
   type Row,
 } from '#src/beheer/report-fields'
 
-import { ReportDraftNotice, ReportErrorSummary, ReportFields, ReportFormProvider } from './ReportForm'
+import { ReportDraftNotice, ReportFields, ReportFormProvider } from './ReportForm'
 
 afterEach(() => {
   // Vitest has no globals here, so Testing Library doesn't clean up by itself.
@@ -703,119 +703,104 @@ describe('the shoot-out in the form of a report', () => {
   })
 })
 
-describe('the notice at a shirt number that is not the one of the day (#1122)', () => {
-  const id = 'speler-wij-1-rugnummer'
-  const message = 'Speler 1 van sc Heerenveen: rugnummer 7, maar Speler 1 draagt op 31 oktober 2026 nummer 1.'
-  const typedNumber: ReportValues = {
+describe('the field Rugnummer in the form of a report (#1996)', () => {
+  // Player 6 is in the squad without a number, as in an old season.
+  const withoutNumber = [...squad, { id: 6, name: 'Speler 6', shirtNumber: null }]
+  // A player of the squad with a number, Andere speler, a player without a number and an
+  // empty row.
+  const rows: ReportValues = {
     ...values,
-    wij: { ...values.wij, speler: [{ ...row('1'), rugnummer: '7' }, ...values.wij.speler.slice(1)] },
+    wij: {
+      ...emptySide(),
+      speler: [
+        { ...row('1'), rugnummer: '7' },
+        { ...row('andere'), naam: 'Iemand Anders', rugnummer: '12' },
+        row('6'),
+        row('', 'bank'),
+      ],
+    },
+    zij: { ...emptySide(), speler: [{ ...emptyRow('speler'), naam: 'Tegenstander Een', rol: 'basis' }] },
   }
-  const showWith = (state: ReportFormState, answer: ReportFormState = state) =>
-    render(
-      <ReportFormProvider
-        action={() => Promise.resolve(answer)}
-        choices={{
-          home: true,
-          matchHref: '/beheer/wedstrijden/7',
-          opponent: 'Testclub',
-          series: null,
-          showDelay: 'binnen vijf minuten',
-          squad,
-        }}
-        initial={state}
-        title="Dit is nog niet af"
-      >
-        <ReportErrorSummary />
-        <ReportFields />
-      </ReportFormProvider>,
+  const state: ReportFormState = { errors: {}, values: rows, version: 0, warnings: {} }
+  const form = (
+    <ReportFormProvider
+      action={() => Promise.resolve(state)}
+      choices={{
+        home: true,
+        matchHref: '/beheer/wedstrijden/7',
+        opponent: 'Testclub',
+        series: null,
+        showDelay: 'binnen vijf minuten',
+        squad: withoutNumber,
+      }}
+      initial={state}
+      title="Dit is nog niet af"
+    >
+      <ReportFields />
+    </ReportFormProvider>
+  )
+  /** Whether the field is shown. A hidden field is in a hidden and disabled group: not sent. */
+  const shown = (id: string) => {
+    const group = document.getElementById(id)?.closest('fieldset')
+
+    expect(group?.disabled).toBe(group?.hidden)
+
+    return group?.hidden === false
+  }
+
+  it('has no field for a player of the squad with a number, whose list Speler shows the number', () => {
+    render(form)
+
+    expect(shown('speler-wij-1-rugnummer')).toBe(false)
+    expect(select('speler-wij-1-keuze').selectedOptions[0]?.text).toBe('1 Speler 1')
+    // A screen reader meets the field of the opponent's first row only.
+    expect(
+      screen.queryAllByRole('textbox', { name: 'Rugnummer, speler 1' }).map((field) => field.getAttribute('name')),
+    ).toEqual(['speler-zij-1-rugnummer'])
+  })
+
+  it('has the field for Andere speler and for a player without a number, with what was typed', () => {
+    render(form)
+
+    expect(shown('speler-wij-2-rugnummer')).toBe(true)
+    expect((document.getElementById('speler-wij-2-rugnummer') as HTMLInputElement).value).toBe('12')
+    expect(shown('speler-wij-3-rugnummer')).toBe(true)
+  })
+
+  it('has no field in a row without a player, and shows it as soon as one is chosen who needs it', () => {
+    render(form)
+
+    expect(shown('speler-wij-4-rugnummer')).toBe(false)
+    choose('speler-wij-4-keuze', 'andere')
+    expect(shown('speler-wij-4-rugnummer')).toBe(true)
+    choose('speler-wij-4-keuze', '5')
+    expect(shown('speler-wij-4-rugnummer')).toBe(false)
+    choose('speler-wij-4-keuze', '')
+    expect(shown('speler-wij-4-rugnummer')).toBe(false)
+  })
+
+  it('keeps the field in every row of the opponent', () => {
+    render(form)
+
+    expect(shown('speler-zij-1-rugnummer')).toBe(true)
+  })
+
+  it('leaves the field out before the page is live too, so a page without JavaScript sends no number', () => {
+    const html = renderToStaticMarkup(form)
+    const group = (id: string) => new RegExp(`<fieldset[^>]*>(?:(?!</fieldset>).)*id="${id}"`, 'su').exec(html)?.[0]
+
+    expect(group('speler-wij-1-rugnummer')).toMatch(/^<fieldset[^>]* disabled="" hidden=""/u)
+    expect(group('speler-wij-2-rugnummer')).not.toContain('hidden=""')
+    expect(group('speler-zij-1-rugnummer')).not.toContain('hidden=""')
+  })
+
+  it('says above the line-up who gets the number of the squad and where the field is', () => {
+    render(form)
+
+    expect(document.body.textContent).toContain(
+      'Een speler uit de selectie krijgt het rugnummer van de selectie. Het veld Rugnummer staat alleen bij Andere speler en bij een speler zonder nummer, en mag leeg blijven.',
     )
-
-  it('shows the notice with the field, read for a screen reader, and ties the field to it', () => {
-    showWith({ errors: {}, values: typedNumber, version: 0, warnings: { [id]: [message] } })
-
-    const notice = document.getElementById(`${id}-melding`) as HTMLElement
-    const field = document.getElementById(id) as HTMLInputElement
-
-    expect(notice.textContent).toBe(`Let op: ${message}`)
-    expect(notice.querySelector('.hf-visually-hidden')?.textContent).toBe('Let op:')
-    expect(field.getAttribute('aria-describedby')).toContain(`${id}-melding`)
-    expect(field.getAttribute('aria-invalid')).toBeNull()
-    // It leads to the field, and it comes before the table in the card of the line-up.
-    expect(notice.querySelector('a')?.getAttribute('href')).toBe(`#${id}`)
-    expect(notice.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  })
-
-  it('shows nothing for a field without a notice', () => {
-    showWith({ errors: {}, values: typedNumber, version: 0, warnings: {} })
-
-    expect(document.getElementById(`${id}-melding`)).toBeNull()
-    expect(document.getElementById(id)?.getAttribute('aria-describedby')).toBeNull()
-  })
-
-  it('does not take the focus on the page as it opens', () => {
-    showWith({ errors: {}, values: typedNumber, version: 0, warnings: { [id]: [message] } })
-
-    expect(document.activeElement).toBe(document.body)
-  })
-
-  it('gives the focus to the first notice after an answer of the server without an error', async () => {
-    const answer: ReportFormState = { errors: {}, values: typedNumber, version: 1, warnings: { [id]: [message] } }
-
-    showWith({ errors: {}, values, version: 0, warnings: {} }, answer)
-    fireEvent.click(
-      [...document.querySelectorAll('button')].find((candidate) => /toevoegen$/u.test(candidate.textContent))!,
-    )
-
-    await waitFor(() => expect(document.activeElement?.id).toBe(`${id}-melding`))
-  })
-
-  it('gives the focus to the list of errors when there is an error as well', async () => {
-    const answer: ReportFormState = {
-      errors: { bron: 'Vul de bron in.' },
-      values: typedNumber,
-      version: 1,
-      warnings: { [id]: [message] },
-    }
-
-    showWith({ errors: {}, values, version: 0, warnings: {} }, answer)
-    fireEvent.click(
-      [...document.querySelectorAll('button')].find((candidate) => /toevoegen$/u.test(candidate.textContent))!,
-    )
-
-    await waitFor(() => expect(document.activeElement?.id).toBe('fouten'))
-    expect(document.getElementById(`${id}-melding`)).not.toBeNull()
-  })
-
-  it('keeps a copied line-up with corrected numbers in the input the browser keeps, and puts it back with Herstel', () => {
-    const corrected: ReportValues = {
-      ...values,
-      wij: { ...values.wij, speler: [{ ...row('1'), rugnummer: '9' }, ...values.wij.speler.slice(1)] },
-    }
-
-    saveDraft(7, corrected, values, Date.now())
-    render(
-      <ReportFormProvider
-        action={() => Promise.resolve(initial)}
-        choices={{
-          home: true,
-          matchHref: '/beheer/wedstrijden/7',
-          matchId: 7,
-          opponent: 'Testclub',
-          series: null,
-          showDelay: 'binnen vijf minuten',
-          squad,
-        }}
-        initial={initial}
-        title="Titel"
-      >
-        <ReportDraftNotice savedAt={undefined} />
-        <ReportFields />
-      </ReportFormProvider>,
-    )
-
-    expect((document.getElementById(id) as HTMLInputElement).value).toBe('')
-    fireEvent.click([...document.querySelectorAll('button')].find((candidate) => candidate.textContent === 'Herstel')!)
-    expect((document.getElementById(id) as HTMLInputElement).value).toBe('9')
+    expect(document.body.textContent).not.toContain('Laat het rugnummer leeg')
   })
 })
 
@@ -1074,6 +1059,31 @@ describe('the input that the browser keeps for the form of a report', () => {
     )
   })
 
+  it('keeps nothing when a field of a stored report is left without a change (#1996)', () => {
+    // As `valuesOfReport` reads a stored report: no number for a player of the squad with one,
+    // whose row has no field, and the stored number for a player without one.
+    const players = [...squad, { id: 6, name: 'Speler 6', shirtNumber: null }]
+    const stored: ReportValues = {
+      ...values,
+      wij: { ...values.wij, speler: [...values.wij.speler, { ...row('6', 'bank'), rugnummer: '7' }] },
+    }
+    const state: ReportFormState = { errors: {}, values: stored, version: 0, warnings: {} }
+
+    render(
+      <ReportFormProvider
+        action={() => Promise.resolve(state)}
+        choices={{ ...choices, squad: players }}
+        initial={state}
+        title="Titel"
+      >
+        <ReportFields />
+      </ReportFormProvider>,
+    )
+    fireEvent.blur(bron())
+
+    expect(localStorage.getItem('fansite-verslag-7')).toBeNull()
+  })
+
   it('says nothing about the input it keeps while the editor types on the same page', () => {
     open()
     fireEvent.change(bron(), { target: { value: 'Uitzending' } })
@@ -1322,9 +1332,7 @@ describe('the button for the line-up of the previous match in the form of a repo
     openWith(empty)
     expect(takeOver()).toBeDefined()
 
-    fireEvent.change(document.getElementById('speler-wij-1-rugnummer') as HTMLInputElement, {
-      target: { value: '9' },
-    })
+    choose('speler-wij-1-keuze', '1')
 
     expect(takeOver()).toBeUndefined()
   })

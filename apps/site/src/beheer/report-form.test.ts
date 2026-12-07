@@ -427,9 +427,21 @@ describe('checkReportForm', () => {
     })
 
     it('does not store two players of a team with the same shirt number, since the database has it once', () => {
-      const rows = report().wij.speler.map((row, index) => (index === 1 ? { ...row, rugnummer: '1' } : row))
+      // Andere speler with the number of a player of the squad, in the row after him.
+      const other = { keuze: 'andere', naam: 'Andere Speler', rugnummer: '1' }
+      const rows = report().wij.speler.map((row, index) => (index === 1 ? { ...row, ...other } : row))
       const checked = says(report({ wij: { speler: rows } }), 'speler-wij-2-rugnummer', /Rugnummer 1 staat twee keer/u)
 
+      expect(checked.plan).toBeUndefined()
+    })
+
+    it('tells a shirt number twice at the list Speler of a player of the squad, whose row has no field (#1996)', () => {
+      // Andere speler with the number of a player of the squad, in the row before him.
+      const other = { keuze: 'andere', naam: 'Andere Speler', rugnummer: '2' }
+      const rows = report().wij.speler.map((row, index) => (index === 0 ? { ...row, ...other } : row))
+      const checked = says(report({ wij: { speler: rows } }), 'speler-wij-2-keuze', /Rugnummer 2 staat twee keer/u)
+
+      expect(checked.errors['speler-wij-2-rugnummer']).toBeUndefined()
       expect(checked.plan).toBeUndefined()
     })
 
@@ -731,63 +743,57 @@ describe('checkReportForm', () => {
   })
 })
 
-describe('checkReportForm for a shirt number that is not the one of the day (#1122)', () => {
-  /** The first player typed with this number, where the squad gives him 1 (Speler 1). */
-  const withNumber = (rugnummer: string) => {
-    const base = report()
+describe('checkReportForm for the shirt number of a player of the squad (#1996)', () => {
+  /** The first player with this text in his field Rugnummer, where the squad gives him 1. */
+  const withNumber = (rugnummer: string, values = report()) =>
+    report({ wij: { speler: [{ ...values.wij.speler[0]!, rugnummer }, ...values.wij.speler.slice(1)] } })
 
-    return report({ wij: { speler: [{ ...base.wij.speler[0]!, rugnummer }, ...base.wij.speler.slice(1)] } })
-  }
+  it('stores the number of the day for a player of the squad, also when the request sends another', () => {
+    for (const sent of ['', '1', '77', 'x', '0']) {
+      const checked = checkReportForm(withNumber(sent), context)
 
-  /** The ids of the notices of fields: the shirt number of a row. */
-  const noticesOf = (checked: ReturnType<typeof checkReportForm>) =>
-    Object.keys(checked.warnings).filter((id) => id.endsWith('-rugnummer'))
-
-  it('says at the field that the number differs from the one the player wears on the day, and still stores', () => {
-    const checked = checkReportForm(withNumber('77'), context)
-
-    expect(checked.warnings['speler-wij-1-rugnummer']).toEqual([
-      'Speler 1 van sc Heerenveen: rugnummer 77, maar Speler 1 draagt op 31 oktober 2026 nummer 1. Laat het veld leeg voor dat nummer.',
-    ])
-    expect(checked.errors).toEqual({})
-    expect(checked.plan?.appearances[0]).toMatchObject({ shirtNumber: 77 })
+      expect(checked.errors).toEqual({})
+      expect(Object.keys(checked.warnings).filter((id) => id.endsWith('-rugnummer'))).toEqual([])
+      expect(checked.plan?.appearances[0]).toMatchObject({ shirtNumber: 1, squadId: squad[0]!.id })
+    }
   })
 
-  it('says nothing when the number is the one of the day, when the field is empty, and for another team', () => {
-    expect(noticesOf(checkReportForm(withNumber('1'), context))).toEqual([])
-    expect(noticesOf(checkReportForm(withNumber(''), context))).toEqual([])
+  it('gives a stored report with another number the number of the squad on the next save', () => {
+    // As the form reads a stored report: the row has the number that was stored.
+    const stored = withNumber('9')
 
-    const base = report()
-    const opponent = { ...emptyRow('speler'), naam: 'Tegenstander Een', rugnummer: '77' }
-
-    expect(noticesOf(checkReportForm({ ...base, zij: { ...base.zij, speler: [opponent] } }, context))).toEqual([])
+    expect(checkReportForm(stored, context).plan?.appearances[0]).toMatchObject({ shirtNumber: 1 })
   })
 
-  it('says nothing for a player the squad gives no number, and for a player who is typed by name', () => {
+  it('stores the typed number, or none, for a player the squad gives no number on the day', () => {
     const noNumber = {
       match,
       squad: squad.map((player, index) => (index === 0 ? { ...player, shirtNumber: null } : player)),
     }
 
-    expect(noticesOf(checkReportForm(withNumber('77'), noNumber))).toEqual([])
-
-    const base = report()
-    const typedByName = { ...emptyRow('speler'), keuze: 'andere', naam: 'Andere Speler', rugnummer: '77' }
-
-    expect(
-      noticesOf(
-        checkReportForm({ ...base, wij: { ...base.wij, speler: [typedByName, ...base.wij.speler.slice(1)] } }, context),
-      ),
-    ).toEqual([])
+    expect(checkReportForm(withNumber('77'), noNumber).plan?.appearances[0]).toMatchObject({ shirtNumber: 77 })
+    expect(checkReportForm(withNumber(''), noNumber).plan?.appearances[0]).toMatchObject({ shirtNumber: null })
+    expect(checkReportForm(withNumber('x'), noNumber).errors['speler-wij-1-rugnummer']).toContain(
+      'schrijf een heel getal van 1 tot 99',
+    )
   })
 
-  it('keeps the notice when another field of the row cannot be read, so the report is not stored', () => {
+  it('stores the typed number for Andere speler and for a player of the opponent', () => {
     const base = report()
-    const row = { ...base.wij.speler[0]!, rol: 'onbekend', rugnummer: '77' }
-    const checked = checkReportForm(report({ wij: { speler: [row, ...base.wij.speler.slice(1)] } }), context)
+    const other = { ...emptyRow('speler'), keuze: 'andere', naam: 'Andere Speler', rol: 'bank', rugnummer: '77' }
+    const opponent = { ...emptyRow('speler'), naam: 'Tegenstander Een', rol: 'basis', rugnummer: '77' }
+    const checked = checkReportForm(
+      { ...base, wij: { ...base.wij, speler: [...base.wij.speler, other] }, zij: { ...base.zij, speler: [opponent] } },
+      context,
+    )
 
-    expect(checked.plan).toBeUndefined()
-    expect(noticesOf(checked)).toEqual(['speler-wij-1-rugnummer'])
+    expect(checked.errors).toEqual({})
+    expect(checked.plan?.appearances).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'Andere Speler', ours: true, shirtNumber: 77 }),
+        expect.objectContaining({ name: 'Tegenstander Een', ours: false, shirtNumber: 77 }),
+      ]),
+    )
   })
 })
 

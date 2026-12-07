@@ -196,8 +196,20 @@ describe('submitReport', () => {
     expect(await reports()).toMatchObject([{ status: 'bezig' }])
   })
 
+  it('stores the number of the day for a player of the squad, also when the request sends another (#1996)', async () => {
+    const rows = report().wij.speler.map((row, index) => (index === 0 ? { ...row, rugnummer: '77' } : row))
+
+    expect(await submit(matchId, report({ wij: { speler: rows } }))).toEqual({ redirect: reportAddress('klaar') })
+
+    const [first] = await database.db.select().from(matchAppearances).where(eq(matchAppearances.playerId, squad[0]!.id))
+
+    expect(first?.shirtNumber).toBe(squad[0]!.shirtNumber)
+  })
+
   it('does not store a report that the database could not hold, and gives the form back with its values and errors', async () => {
-    const rows = report().wij.speler.map((row, index) => (index === 1 ? { ...row, rugnummer: '1' } : row))
+    // Andere speler with the number of the first player of the squad.
+    const other = { keuze: 'andere', naam: 'Andere Speler', rugnummer: '1' }
+    const rows = report().wij.speler.map((row, index) => (index === 1 ? { ...row, ...other } : row))
     const answer = (await submit(matchId, { ...report({ wij: { speler: rows } }), status: 'bezig' })) as ReportFormState
 
     expect(answer.version).toBe(1)

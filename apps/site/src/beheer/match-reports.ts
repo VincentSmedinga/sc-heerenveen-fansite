@@ -936,13 +936,20 @@ export function valuesOfReport(
   } else {
     for (const appearance of stored.appearances) {
       const side = sideOf(appearance.ours)
-      const inSquad = side === 'wij' && squad.some((player) => player.id === appearance.playerId)
+      const own = side === 'wij' ? squad.find((player) => player.id === appearance.playerId) : undefined
+      const inSquad = own !== undefined
 
       values[side].speler.push({
         keuze: side === 'wij' ? (inSquad ? String(appearance.playerId) : otherPlayer) : '',
         naam: inSquad ? '' : appearance.name,
         rol: appearance.captain ? 'aanvoerder' : appearance.starter ? 'basis' : 'bank',
-        rugnummer: appearance.shirtNumber === null ? '' : String(appearance.shirtNumber),
+        // A player of the squad with a number on the day has no field Rugnummer, so the form
+        // sends none: the value is empty, as the form has it, and a save gives him that number
+        // (issue 1996).
+        rugnummer:
+          appearance.shirtNumber === null || (own !== undefined && own.shirtNumber !== null)
+            ? ''
+            : String(appearance.shirtNumber),
       })
       place.set(appearance.id, `${side}-${values[side].speler.length}`)
     }
