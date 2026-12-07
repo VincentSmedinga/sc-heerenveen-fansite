@@ -1,0 +1,74 @@
+<!--
+  A trimmed piece of https://nl.wikipedia.org/wiki/KNVB_Beker_2026/27_(mannen)?action=raw, read on 7 December 2026.
+  Text of the Dutch Wikipedia, licence CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.nl).
+  The round of 16 after the draw of 4 December 2026 (#1979): every match has a list of three possible days,
+  and our opponent is the winner of a second-round match still to be played.
+  Left out: the other matches of the page and the text around the templates. See the tests.
+-->
+== Wedstrijden ==
+
+=== Hoofdtoernooi ===
+==== Tweede ronde ====
+{{Footballbox2
+|date = 2 december 2026
+|time = 18:45 uur
+|team1 = '''[[sc Heerenveen]]'''
+|score = 3&nbsp;–&nbsp;0
+|half time score = 2&nbsp;–&nbsp;0
+|team2 = [[De Treffers]]
+|goals1 = [[Luca Oyen|Oyen]] {{goal|18}}<br />[[Jacob Trenskow|Trenskow]] {{goal|39}}<br />[[Marko Farji|Farji]] {{goal|59}}
+|location = [[Heerenveen (plaats)|Heerenveen]]
+|stadium = [[Abe Lenstra Stadion]]
+|attendance = 
+|referee = [[Martin Pérez|M. Pérez]]
+|report = [https://nos.nl/artikel/2642011-twente-strandt-bij-fortuna-heerenveen-en-fc-eindhoven-langs-topamateurs-in-de-beker Verslag]
+}}
+==== Achtste finales ====
+{{Footballbox2
+|date = 12, 13 of 14 januari 2027
+|time = 
+|team1 = [[HSV Hoek]] of [[AZ (voetbalclub)|AZ]]
+|score = 
+|half time score = 
+|aet = 
+|team2 = [[FC Utrecht]]
+|goals1 = 
+|goals2 = 
+|location = [[Hoek (Zeeland)|Hoek]] of [[AFAS Stadion]], [[Alkmaar]]
+|stadium = [[Sportpark Denoek]]
+|attendance = 
+|referee = 
+|report = 
+}}
+{{Footballbox2
+|date = 12, 13 of 14 januari 2027
+|time = 
+|team1 = [[Almere City FC]]
+|score = 
+|half time score = 
+|aet = 
+|team2 = [[Willem II (voetbalclub)|Willem II]]
+|goals1 = 
+|goals2 = 
+|location = [[Almere]]
+|stadium = [[Yanmar Hanasaka Stadion]]
+|attendance = 
+|referee = 
+|report = 
+}}
+{{Footballbox2
+|date = 12, 13 of 14 januari 2027
+|time = 
+|team1 = [[sc Heerenveen]]
+|score = 
+|half time score = 
+|aet = 
+|team2 = [[Excelsior '31]] of [[N.E.C.]]
+|goals1 = 
+|goals2 = 
+|location = [[Heerenveen (plaats)|Heerenveen]]
+|stadium = [[Abe Lenstra Stadion]]
+|attendance = 
+|referee = 
+|report = 
+}}

@@ -38,6 +38,12 @@ const longTimeFormat = new Intl.DateTimeFormat('nl-NL', {
 /** Two days, "12-14 februari 2027" or "30 januari-1 februari 2027". The year is optional. */
 const range = /^(\d{1,2})(?: (\p{L}+))?\s*[-–]\s*(\d{1,2}) (\p{L}+)(?: \d{4})?$/u
 
+/**
+ * "12, 13 of 14 januari 2027": the days a match may be played on, in one month, with `of` or
+ * `en` before the last (#1979). The year is optional.
+ */
+const dayList = /^((?:\d{1,2}, )*\d{1,2} (?:of|en) (\d{1,2}) \p{L}+)(?: \d{4})?$/u
+
 /** "13 februari 2027": one day, the year is optional. */
 const singleDay = /^(\d{1,2}) (\p{L}+)(?: \d{4})?$/u
 
@@ -143,10 +149,17 @@ export function formatStaffDate({ date, precision }: { date: string; precision: 
 /**
  * The last day a match without a kick-off can be played, as a calendar day such as
  * `2027-02-14`. `matchDate` is the first day, so for a weekend ("12-14 februari 2027") it is
- * the last day of the range, also when the range runs into the next month. A single day, or a
- * text the function does not know, gives `matchDate` itself.
+ * the last day of the range, also when the range runs into the next month. For a list of days
+ * ("12, 13 of 14 januari 2027") it is the last day of the list. A single day, or a text the
+ * function does not know, gives `matchDate` itself.
  */
 export function lastDayOf(dateText: null | string, matchDate: string) {
+  const list = dateText === null ? null : dayList.exec(dateText)
+
+  if (list !== null) {
+    return `${matchDate.slice(0, 8)}${(list[2] ?? '').padStart(2, '0')}`
+  }
+
   const days = dateText === null ? null : range.exec(dateText)
 
   if (days === null) {
@@ -265,10 +278,17 @@ export function stadiumPeriods(
 
 /**
  * The text Wikipedia gives for a date that has no time yet, as visitors say it: "12-14 februari
- * 2027" is "weekend 12–14 februari", "13 februari 2027" is "13 februari". A text the function
- * does not know stays as it is.
+ * 2027" is "weekend 12–14 februari", "13 februari 2027" is "13 februari", and the list "12, 13
+ * of 14 januari 2027" is "12, 13 of 14 januari". A text the function does not know stays as it
+ * is.
  */
 export function weekendText(dateText: string) {
+  const list = dayList.exec(dateText)
+
+  if (list !== null) {
+    return list[1] ?? dateText
+  }
+
   const days = range.exec(dateText)
 
   if (days !== null) {

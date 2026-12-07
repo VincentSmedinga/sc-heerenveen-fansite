@@ -248,7 +248,7 @@ describe('the programme and the results', () => {
     ['with three days', '1–3–5 december 2026'],
     ['with a word between', '1 tot 3 december 2026'],
   ])('does not know a date of several days %s', (_name, date) => {
-    expect(readLeague(leagueWith(box({ date, time: '' })))).toEqual({
+    expect(readLeague(leagueWith(box({ date, score: '1 – 0', time: '' })))).toEqual({
       kind: 'error',
       message: `Speelronde 12 (Eredivisie) has a date we do not know: '${date}'`,
     })
@@ -319,12 +319,12 @@ describe('the programme and the results', () => {
   })
 
   it.each([
-    ['a date we do not know', box({ date: 'ergens in november' })],
-    ['a time we do not know', box({ time: 'in de avond' })],
+    ['a date we do not know', box({ date: 'ergens in november', score: '1 – 0' })],
+    ['a time we do not know', box({ score: '1 – 0', time: 'in de avond' })],
     ['a score we do not know', box({ score: "Gestaakt 64' (1 – 3)" })],
-    ['a date that does not exist', box({ date: '31 november 2026' })],
-    ['a time that does not exist', box({ time: '25:00 uur' })],
-  ])('gives an error for a match of ours with %s', (_name, text) => {
+    ['a date that does not exist', box({ date: '31 november 2026', score: '1 – 0' })],
+    ['a time that does not exist', box({ score: '1 – 0', time: '25:00 uur' })],
+  ])('gives an error for a played match of ours with %s', (_name, text) => {
     expect(readLeague(leagueWith(text)).kind).toBe('error')
   })
 
@@ -898,6 +898,7 @@ describe('the cup', () => {
       hasTemplates: true,
       kind: 'read',
       lastPlayedOn: null,
+      leftOut: [],
       matches: [
         {
           afterNinetyAgainst: null,
@@ -1968,6 +1969,7 @@ describe('the play-offs for the Conference League', () => {
       hasTemplates: true,
       kind: 'read',
       lastPlayedOn: null,
+      leftOut: [],
       matches: [],
     })
   })
@@ -2103,6 +2105,7 @@ describe('the play-offs for the Europa League', () => {
       hasTemplates: true,
       kind: 'read',
       lastPlayedOn: null,
+      leftOut: [],
       matches: [],
     })
   })
@@ -2633,6 +2636,14 @@ describe('the Europa League matches of 2012/13 on the English Wikipedia', () => 
     )
   })
 
+  it('is still an error for a match without a score it cannot read, since the season is over (#1979)', () => {
+    const unplayed = europaLeaguePage2012
+      .replaceAll('{{Start date|2012|8|2|df=y}}', 'August 2012')
+      .replace(/(\|date\s*= August 2012\n(?:.*\n){2}\|score\s*=).*/gu, '$1')
+
+    expect(messageOf(unplayed)).toMatch(/not 4; .*has a date we do not know/u)
+  })
+
   it('is an error when the page has no section of a round we know', () => {
     expect(messageOf('Nothing here')).toBe('the Europa League page of 2012/13 has 0 matches of sc Heerenveen, not 4')
   })
@@ -3026,5 +3037,147 @@ describe('cupRoundName', () => {
       'Voorronde',
     ])
     expect(cupRoundName(null)).toBeNull()
+  })
+})
+
+describe('a date as a list of possible days, and a match that is not played yet (#1979)', () => {
+  const roundOf16 = readFileSync(new URL('./fixtures/wikipedia-cup-round-of-16.wiki', import.meta.url), 'utf8')
+
+  it.each([
+    ['12, 13 of 14 januari 2027', '2027-01-12'],
+    ['12 of 13 januari 2027', '2027-01-12'],
+    ['12 en 13 januari 2027', '2027-01-12'],
+    ['8, 9 en 10 april 2027', '2027-04-08'],
+  ])('reads the list %s as the first day, with the text as it is written and no kick-off', (date, first) => {
+    expect(readLeague(leagueWith(box({ date, time: '' })))).toMatchObject({
+      leftOut: [],
+      matches: [{ dateText: date, kickoffAt: null, matchDate: first, status: 'scheduled' }],
+    })
+  })
+
+  it.each([
+    ['with a day that does not exist', '30, 31 of 32 januari 2027'],
+    ['with a day that does not exist in the month', '28, 29 of 30 februari 2027'],
+    ['with a day that does not come after the one before it', '12, 14 of 13 januari 2027'],
+    ['with a day twice', '12 of 12 januari 2027'],
+    ['without a year', '12, 13 of 14 januari'],
+    ['with two months', '31 januari of 1 februari 2027'],
+    ['without of or en', '12, 13, 14 januari 2027'],
+  ])('does not know a list of days %s', (_name, date) => {
+    expect(readLeague(leagueWith(box({ date, score: '1 – 0', time: '' })), '2026/27')).toEqual({
+      kind: 'error',
+      message: `Speelronde 12 (Eredivisie) has a date we do not know: '${date}'`,
+    })
+  })
+
+  it('gives an error for an opponent that names two clubs with of between them', () => {
+    const read = readLeague(leagueWith(box({ score: '1 – 0', team2: "[[Excelsior '31]] of [[N.E.C.]]" })))
+
+    expect(read).toEqual({
+      kind: 'error',
+      message: "Speelronde 12 (Eredivisie) has two possible opponents: 'Excelsior '31 of N.E.C.'",
+    })
+  })
+
+  it('keeps a club with of in its name, without two links, as a name', () => {
+    expect(readLeague(leagueWith(box({ team2: '[[Club of Friends]]' })))).toMatchObject({
+      matches: [{ opponent: 'Club of Friends' }],
+    })
+    expect(readLeague(leagueWith(box({ team2: 'Excelsior of NEC' })))).toMatchObject({
+      matches: [{ opponent: 'Excelsior of NEC' }],
+    })
+  })
+
+  it.each([
+    ['a date', { date: 'ergens in januari' }, 'has a date we do not know'],
+    ['a time', { time: 'in de avond' }, 'has a time we do not know'],
+    ['an opponent', { team2: "[[Excelsior '31]] of [[N.E.C.]]" }, 'has two possible opponents'],
+  ])('leaves out a league match without a score with %s it cannot read', (_name, fields, reason) => {
+    const read = readLeague(leagueWith(box(fields), box({ score: '2 – 0', team2: '[[PSV (voetbalclub)|PSV]]' })))
+
+    expect(read).toMatchObject({
+      kind: 'read',
+      leftOut: [{ competition: 'Eredivisie', message: expect.stringContaining(reason), round: 'Speelronde 12' }],
+      matches: [{ opponent: 'PSV', status: 'played' }],
+    })
+  })
+
+  it('leaves out a match without a round heading, and keeps the round null', () => {
+    const read = readCup(box({ time: 'in de avond' }))
+
+    expect(read).toMatchObject({
+      kind: 'read',
+      leftOut: [
+        { competition: 'KNVB Beker', message: 'a match (KNVB Beker) has no usable round heading', round: null },
+      ],
+      matches: [],
+    })
+  })
+
+  it.each([
+    ['a score', { score: '1 – 0' }],
+    ['extra time', { aet: 'J' }],
+    ['a shoot-out', { penaltyscore: '4 – 3' }],
+  ])('still gives an error for a match with %s that it cannot read', (_name, fields) => {
+    expect(readLeague(leagueWith(box({ date: 'ergens in januari', ...fields })))).toEqual({
+      kind: 'error',
+      message: "Speelronde 12 (Eredivisie) has a date we do not know: 'ergens in januari'",
+    })
+  })
+
+  it('reads the round of 16 of 2026/27 as the page has it: the played match stays, the next one is left out', () => {
+    const read = readCup(roundOf16)
+
+    expect(read).toMatchObject({
+      kind: 'read',
+      leftOut: [
+        {
+          competition: 'KNVB Beker',
+          message: "Achtste finale (KNVB Beker) has two possible opponents: 'Excelsior '31 of N.E.C.'",
+          round: 'Achtste finale',
+        },
+      ],
+      matches: [{ goalsAgainst: 0, goalsFor: 3, opponent: 'De Treffers', round: 'Tweede ronde', status: 'played' }],
+    })
+  })
+
+  it('reads the round of 16 once Wikipedia names one opponent, with the list of days', () => {
+    const read = readCup(roundOf16.replace("[[Excelsior '31]] of [[N.E.C.]]", '[[N.E.C.]]'))
+
+    expect(read).toMatchObject({
+      leftOut: [],
+      matches: [
+        { round: 'Tweede ronde' },
+        {
+          dateText: '12, 13 of 14 januari 2027',
+          kickoffAt: null,
+          matchDate: '2027-01-12',
+          opponent: 'N.E.C.',
+          round: 'Achtste finale',
+          status: 'scheduled',
+        },
+      ],
+    })
+  })
+
+  it('leaves out a play-off match without a score that it cannot read, and still fails on a played one', () => {
+    const unplayed = playoffPages[2026]?.replace(
+      '|date = 21 mei 2026\n|time = 21:00 uur\n|team1 = [[FC Utrecht]]\n|score = 3 – 2',
+      '|date = ergens in mei\n|time = 21:00 uur\n|team1 = [[FC Utrecht]]\n|score = ',
+    )
+    const played = playoffPages[2026]?.replace(
+      '|date = 21 mei 2026\n|time = 21:00 uur',
+      '|date = ergens in mei\n|time = 21:00 uur',
+    )
+
+    expect(unplayed).not.toBe(playoffPages[2026])
+    expect(readPlayoffs(unplayed ?? '')).toMatchObject({
+      kind: 'read',
+      leftOut: [
+        { competition: 'Play-offs Conference League', message: expect.stringContaining('has a date we do not know') },
+      ],
+      matches: [],
+    })
+    expect(readPlayoffs(played ?? '')).toMatchObject({ kind: 'error' })
   })
 })

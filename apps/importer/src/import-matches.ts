@@ -614,6 +614,11 @@ type Entry =
 type StoreContext = {
   /** The import has never read this season, so nothing stored comes from Wikipedia. */
   firstRead: boolean
+  /**
+   * The keys (`key`) of the matches without a score that the readers left out (`LeftOut`). A
+   * stored match with such a key stays as it is, and is not taken for a match the page removed.
+   */
+  leftOut?: ReadonlySet<string>
   pastSeason: boolean
   /** Where the titles of persons that were new to the database end (`lookUpPersonPages`). */
   personRedirects: ReadonlyMap<string, string>
@@ -899,6 +904,8 @@ async function readAndStore(
 
   const now = clock()
   const pastSeason = isPastSeason(season, now)
+  // The matches without a score that could not be read: left out, with a warning (#1979).
+  const leftOut = [league, cup, playoffs, europaLeague].flatMap((read) => read?.leftOut ?? [])
   const found = cancelledOf(
     [...league.matches, ...cup.matches, ...(playoffs?.matches ?? []), ...(europaLeague?.matches ?? [])],
     pastSeason,
@@ -944,6 +951,9 @@ async function readAndStore(
       { europaLeague: europaLeague !== undefined, playoffs: playoffs !== undefined },
       {
         firstRead: read === undefined,
+        leftOut: new Set(
+          leftOut.flatMap(({ competition, round }) => (round === null ? [] : [key({ competition, round })])),
+        ),
         pastSeason,
         personRedirects: personLookup.redirects,
         previousReadAt,
@@ -1012,6 +1022,7 @@ async function readAndStore(
     standings: table.rows.length,
     validOn,
     warnings: [
+      ...leftOut.map(({ message }) => `left out, no score yet: ${message}`),
       ...stored.warnings,
       ...personLookup.warnings,
       ...guessedNameWarnings(personNames.guessed),
@@ -1279,7 +1290,7 @@ async function storeMatches(
   found: ReadMatch[],
   now: Date,
   read: { europaLeague: boolean; playoffs: boolean },
-  { firstRead, pastSeason, personRedirects, previousReadAt, redirects }: StoreContext,
+  { firstRead, leftOut, pastSeason, personRedirects, previousReadAt, redirects }: StoreContext,
 ) {
   const clubLines: string[] = []
   // This import reads, changes and removes only the matches it made itself. A match of the old
@@ -1535,6 +1546,11 @@ async function storeMatches(
       (!read.playoffs && playoffCompetitions.includes(row.competition)) ||
       (!read.europaLeague && row.competition === 'Europa League')
     ) {
+      continue
+    }
+    if (leftOut?.has(key(row)) === true) {
+      // The page still has the match, but the readers could not read it (#1979).
+      counts.unchanged++
       continue
     }
 
