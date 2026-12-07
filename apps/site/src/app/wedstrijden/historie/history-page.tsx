@@ -113,16 +113,22 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
       )}
       full={<PlaceBySeasonCard coaches={coaches} now={new Date()} places={places} />}
       main={{
+        // Per competitie and Zegereeksen stand under De seizoenen (#2016), so the two columns
+        // are about as long as each other.
         cards: (
-          <SeasonsCard
-            choice={competition}
-            competitions={competitions}
-            current={seasonOf(new Date())}
-            leagueTallies={seasonTalliesOf(matches, 'league')}
-            places={places}
-            seasons={seasons}
-            tallies={tallies}
-          />
+          <>
+            <SeasonsCard
+              choice={competition}
+              competitions={competitions}
+              current={seasonOf(new Date())}
+              leagueTallies={seasonTalliesOf(matches, 'league')}
+              places={places}
+              seasons={seasons}
+              tallies={tallies}
+            />
+            {competitionCard}
+            {winStreaks}
+          </>
         ),
         label: 'De seizoenen op een rij',
       }}
@@ -130,13 +136,11 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
         cards: (
           <>
             {coachResults}
-            {competitionCard}
             {milestones}
-            {winStreaks}
             <RecordsLinkCard competition={competition} />
           </>
         ),
-        label: sideLabelOf([coachResults, competitionCard, milestones, winStreaks]),
+        label: sideLabelOf([coachResults, milestones]),
       }}
       theme="Historie"
     />
@@ -265,15 +269,12 @@ async function readWinStreaks(matches: readonly AllMatch[], competition: Competi
 
 /**
  * The name of the second column, from the cards it has besides Records: "De records",
- * "De hoofdtrainers en de records", "De hoofdtrainers, de competities, de mijlpalen, de
- * zegereeksen en de records".
+ * "De hoofdtrainers en de records", "De hoofdtrainers, de mijlpalen en de records".
  */
-function sideLabelOf([coachResults, competitionCard, milestones, winStreaks]: readonly unknown[]) {
+function sideLabelOf([coachResults, milestones]: readonly unknown[]) {
   const words = listOf([
     ...(coachResults === undefined ? [] : ['de hoofdtrainers']),
-    ...(competitionCard === undefined ? [] : ['de competities']),
     ...(milestones === undefined ? [] : ['de mijlpalen']),
-    ...(winStreaks === undefined ? [] : ['de zegereeksen']),
     'de records',
   ])
 
