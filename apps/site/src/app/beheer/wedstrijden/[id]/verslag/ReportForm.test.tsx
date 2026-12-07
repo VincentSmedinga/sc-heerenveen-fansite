@@ -1059,6 +1059,31 @@ describe('the input that the browser keeps for the form of a report', () => {
     )
   })
 
+  it('keeps nothing when a field of a stored report is left without a change (#1996)', () => {
+    // As `valuesOfReport` reads a stored report: no number for a player of the squad with one,
+    // whose row has no field, and the stored number for a player without one.
+    const players = [...squad, { id: 6, name: 'Speler 6', shirtNumber: null }]
+    const stored: ReportValues = {
+      ...values,
+      wij: { ...values.wij, speler: [...values.wij.speler, { ...row('6', 'bank'), rugnummer: '7' }] },
+    }
+    const state: ReportFormState = { errors: {}, values: stored, version: 0, warnings: {} }
+
+    render(
+      <ReportFormProvider
+        action={() => Promise.resolve(state)}
+        choices={{ ...choices, squad: players }}
+        initial={state}
+        title="Titel"
+      >
+        <ReportFields />
+      </ReportFormProvider>,
+    )
+    fireEvent.blur(bron())
+
+    expect(localStorage.getItem('fansite-verslag-7')).toBeNull()
+  })
+
   it('says nothing about the input it keeps while the editor types on the same page', () => {
     open()
     fireEvent.change(bron(), { target: { value: 'Uitzending' } })

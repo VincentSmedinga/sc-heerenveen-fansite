@@ -10644,6 +10644,7 @@
     Een rij zonder gekozen speler heeft het nog niet.
     Het veld verschijnt en verdwijnt met de keuze, zoals het veld Naam van de andere speler, en zonder JavaScript na een knop of opslaan.
     Een verborgen veld wordt niet meegestuurd.
+    Daarom leest `valuesOfReport` bij zo'n speler ook geen nummer uit een opgeslagen verslag, zodat het formulier zonder wijziging geen bewaarde invoer maakt.
   - **Opslaan:** `checkReportForm` geeft zo'n speler het nummer van `squadShirtNumberOf`, het nummer van de dag (`shirtNumberOn`).
     Een nummer dat het verzoek toch meestuurt, telt niet, en een opgeslagen verslag met een ander nummer krijgt bij het volgende opslaan het nummer van de selectie.
     De voorvertoning rekent op dezelfde manier.
