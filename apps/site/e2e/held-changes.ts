@@ -43,7 +43,7 @@ export const statSeasonSlug = () => seasonOf(new Date()).replace('/', '-')
 /**
  * Puts a made-up change that waits for a decision on a played match of the season before this
  * one (see earlier-season.ts), and returns the function that takes it out again. The pages of
- * the admin show it on the match, in the list under "Wikipedia wacht" and on the start page.
+ * the admin show it on the match, in the group Te doen of the list and on the start page.
  * The same match gets a made-up difference between two sources, and the first player of the
  * made-up squad a made-up difference in his goals, for the page of Kwaliteit that lists them,
  * and a made-up shirt number of the import that differs from his own, for the page next to it.

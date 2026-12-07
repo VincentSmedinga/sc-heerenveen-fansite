@@ -1341,7 +1341,7 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   Onder het hoofdmenu staat op elke pagina onder `/beheer` (behalve de inlogpagina's) de balk met de schermen van de rol: `NavigationBar` van het designsysteem, met een `label`, getekend door `AdminBar` in het slot `@shortcuts` (`app/@shortcuts/beheer`).
   De knop Uitloggen is het laatste item van die balk (de prop `end`): een knop in een formulier met de serveractie `logOut`, dus een POST die ook zonder JavaScript werkt.
   Op een bureaublad staat hij rechts in de balk; op een telefoon schuift hij mee met de schermen.
-  De kaart "Te doen" staat in een sectie met een naam naast de tegels (`Page.Section`) en er alleen als er iets wacht: afwijkingen van Wikipedia op een besluit, vastgehouden wijzigingen van Wikipedia op een besluit (`countHeldChanges`), wedstrijden zonder uitslag in het lopende seizoen (`countMatchesWithoutResult`) en verslagen die klaar waren en niet meer kloppen (`countReportsToCheck`, alleen verslagen die een redacteur opsloeg), elk een koppeling naar de lijst.
+  De kaart "Te doen" staat in een sectie met een naam naast de tegels (`Page.Section`) en er alleen als er iets wacht: afwijkingen van Wikipedia op een besluit, vastgehouden wijzigingen van Wikipedia op een besluit (`countHeldChanges`), wedstrijden van het lopende seizoen waar een uitslag, een verslag, een ruststand of de toeschouwers ontbreken (`countMatchesToComplete`, met `lacksOf`) en verslagen die klaar waren en niet meer kloppen (`countReportsToCheck`, alleen verslagen die een redacteur opsloeg), elk een koppeling naar de groep Te doen van de lijst.
   Een volgend scherm voegt een regel toe door een item aan `todo` in `src/app/beheer/page.tsx` toe te voegen.
   Op een telefoon staat de kaart boven de tegels, want de gebieden van de pagina zetten de sectie op een smal scherm vóór de tegels.
 - `/beheer/berichten` is alleen voor de eigenaar en de redacteuren: de 50 nieuwste berichten van alle bronnen die op de site staan of die er niet op staan, met bron, kop als link, tijd en wie een bericht verborg (zie _Berichten verbergen_).
@@ -1487,11 +1487,18 @@ De fouten staan in een `ErrorSummary` en bij het veld, en met JavaScript krijgt 
 ### Wedstrijden invullen
 
 `/beheer/wedstrijden` (`src/app/beheer/wedstrijden`) is alleen voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden".
-De lijst is één tabel van de wedstrijden van een seizoen, met de wedstrijd als enige koppeling in een rij, de uitslag en de status in woorden, en een label voor wat de redactie moet zien: "Uitslag ontbreekt", "Aangepast" en "Wikipedia wijkt af".
-Een filter met de aantallen kiest wat de lijst toont: `?tonen=alles`, `?tonen=aangepast` en, zonder zoekopdracht, de wedstrijden zonder uitslag (twee uur na de aftrap, zoals `lacksResult`), met de wedstrijden zonder uitslag eerst bij "Alles".
-Het zijn gewone koppelingen, dus het werkt zonder JavaScript.
-Wachten er afwijkingen van Wikipedia op een besluit, dan zegt de kaart "Te doen" op de startpagina van het beheer het aantal, en de koppeling erbij gaat naar `?tonen=aangepast` van het lopende seizoen, of van het nieuwste seizoen dat er heeft (`countWaitingDifferences` in `src/beheer/match-entries.ts`).
-Een wijziging van Wikipedia die de importer vasthoudt, omdat ze verdacht lijkt (een rij in `match_changes` met de status `pending` en zonder `part`), heeft een eigen keuze `?tonen=wikipedia-wacht` ("Wikipedia wacht (n)") en een eigen regel op de kaart "Te doen", met een koppeling naar het lopende seizoen of het nieuwste seizoen dat er een heeft (`countHeldChanges`).
+De lijst heeft geen filters, maar drie groepen in één kaart, elk met een h2 met het aantal en een tabel met de wedstrijd als enige koppeling in een rij, de uitslag en de status in woorden, en het verslag.
+**Te doen** (anker `#te-doen`) heeft elke wedstrijd die iets mist, de laatste eerst, en staat er alleen als hij niet leeg is.
+**Gespeeld** heeft elke wedstrijd die begonnen of voorbij is (`hasBegun`), de laatste eerst, en **Nog te spelen** de rest, de eerste eerst.
+Een wedstrijd in Te doen staat ook in zijn eigen groep, en een groep zonder wedstrijden staat er niet.
+Wat een wedstrijd mist, bepaalt één functie, `lacksOf` in `src/beheer/match-lacks.ts`, voor de lijst, de startpagina en later de kaart Aan de beurt.
+In elk seizoen: een uitslag twee uur na de aftrap (`lacksResult`), een verslag dat niet meer klopt en een wijziging of afwijking van Wikipedia, ook bij een wedstrijd die nog niet gespeeld is.
+Alleen in het lopende seizoen ook: een verslag dat er niet is of niet af is, een ruststand en de toeschouwers, behalve bij de KNVB Beker en de Johan Cruijff Schaal.
+De kolom Uitslag heeft een label met de toon `attention` per punt: "Uitslag ontbreekt", "Ruststand ontbreekt", "Toeschouwers ontbreken", "Wikipedia wacht" en "Wikipedia wijkt af".
+In de kolom Verslag zijn "Geen" en "Niet af" in het lopende seizoen een label met de toon `todo`, en "Klopt niet" een label met de toon `attention`.
+Een oud adres met `?tonen=` toont de lijst: de parameter doet niets meer.
+Wachten er afwijkingen van Wikipedia op een besluit, dan zegt de kaart "Te doen" op de startpagina van het beheer het aantal, en de koppeling erbij gaat naar de groep Te doen van het lopende seizoen, of van het nieuwste seizoen dat er heeft (`countWaitingDifferences` in `src/beheer/match-entries.ts`).
+Een wijziging van Wikipedia die de importer vasthoudt, omdat ze verdacht lijkt (een rij in `match_changes` met de status `pending` en zonder `part`), zet de wedstrijd in Te doen met het label "Wikipedia wacht", en heeft een eigen regel op de kaart "Te doen", met een koppeling naar de groep Te doen van het lopende seizoen of het nieuwste seizoen dat er een heeft (`countHeldChanges`).
 De pagina van de wedstrijd heeft per vastgehouden wijziging een kaart, met wat de site heeft en wat Wikipedia zegt (`describeHeldChange` in `src/beheer/held-changes.ts`, uit het voorstel van de import), waarom ze wacht (`explainHold`, de Nederlandse tekst bij de Engelse reden van de import), wat er zonder besluit gebeurt (`describeWithoutDecision`), een koppeling naar de pagina van het seizoen op Wikipedia en het formulier `HeldChangeForm`: "Neem Wikipedia over" en "Wijs af", met een verplichte reden.
 De actie `submitHeldChange` roept `decideChange` van `@fansite/db/match-changes` aan, dezelfde code als de opdracht `pnpm run import:changes` van de importer.
 De controles zetten er een verzonnen wijziging voor in `e2e/held-changes.ts`.

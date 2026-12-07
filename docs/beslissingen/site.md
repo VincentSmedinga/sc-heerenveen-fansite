@@ -2162,6 +2162,8 @@
 - **Alternatieven:** een doorverwijzing naar het vaakst gebruikte scherm (werkt niet voor twee rollen met andere schermen); alleen de lijst houden (blijft onduidelijk wat wacht); de kaart boven de tegels op een telefoon met `order` (breekt de leesvolgorde en vraagt een aanpassing aan `Page`); het aantal als label op de tegel (een tegel is één link, en een label zegt niet waar het naartoe gaat); een lege kaart "Niets te doen" (een kaart die niets zegt, naast de lege hoofdkolom).
 - **Later:** zie _Uitloggen is de laatste knop van de balk van het beheer_ (2 november 2026): de knop Uitloggen staat niet meer onder de tegels maar in de balk van het beheer.
 - **Later:** zie _De pagina's van het beheer gebruiken het raster, met de knoppen om op te slaan in de werkbalk_ (12 november 2026): de kaart Te doen is geen zijbalk (`aside`) meer maar een sectie in `main`, en staat op een telefoon vóór de tegels.
+- **Later:** zie _Een kaart Aan de beurt boven de lijst, een lijst zonder filters, en de actie van de kaart als eerste regel op de startpagina_ (7 december 2026): de regels over afwijkingen, vastgehouden wijzigingen en verslagen die niet kloppen gaan naar de groep Te doen van de lijst (`#te-doen`), niet meer naar "Aangepast", "Wikipedia wacht" of "Alles".
+  De regel "wedstrijden zonder uitslag" heet nu "wedstrijden waar nog iets ontbreekt" (#1991).
 
 ## Uitloggen is de laatste knop van de balk van het beheer
 
@@ -2635,6 +2637,8 @@
   Eén nieuwe pagina met alle wijzigingen van alle seizoenen (verworpen: een nieuw scherm naast drie die het al kunnen, en de wedstrijd zelf staat er niet bij).
   Nieuwe soorten in het logboek (verworpen: het vraagt een migratie van de enum, en de twee soorten zeggen al wat er gebeurt).
 - **Later:** zie _De reden bij een opslag of een besluit in het beheer is optioneel_ (12 november 2026): de reden bij het besluit mag leeg.
+- **Later:** zie _Een wedstrijd waarop Wikipedia wacht of afwijkt, staat in Te doen, ook als hij nog niet gespeeld is_ (7 december 2026): de keuze "Wikipedia wacht (n)" in de lijst is weg, de wedstrijd staat nu in de groep Te doen met de tag "Wikipedia wacht" (#1991).
+  Wie beslist, en de kaart op de pagina van de wedstrijd, blijven zoals ze zijn.
 
 ## Een vastgehouden wijziging in een afgelopen seizoen neemt alleen een mens over
 
@@ -4093,6 +4097,9 @@
   Alleen "Uitslag ontbreekt", "Wikipedia wacht" en "Wikipedia wijkt af" staan als tag in de regel; "Aangepast" staat alleen in het filter en op de pagina van de wedstrijd.
 - **Waarom:** "Gespeeld" naast elke uitslag herhaalt zich, en "Aangepast" vraagt geen actie.
 - **Alternatieven:** de kolommen samenvoegen en alle tags houden.
+- **Later:** zie _Een gespeelde wedstrijd mist in elk seizoen een uitslag, een verslag dat klopt en Wikipedia, en in het lopende seizoen ook een verslag, een ruststand en de toeschouwers_ (7 december 2026): "Aangepast" stond alleen in het filter, dat weg is.
+  Er komen de tags "Ruststand ontbreekt" en "Toeschouwers ontbreken" bij, en in het lopende seizoen zijn "Geen" en "Niet af" in de kolom Verslag een tag met de toon `todo` (#1991).
+  Een tag vraagt nog steeds alleen om actie.
 
 ## Datum, tijd, competitie en ronde staan als één regel onder de naam van de wedstrijd
 
@@ -4258,6 +4265,7 @@
 - **Alternatieven:** vier filters erbij in `/beheer/wedstrijden`; een tabel met getallen en afkortingen die opzij schuift; `similarPersons` in de site nog een keer schrijven.
 - **Later:** zie _De pagina Kwaliteit is een werktabel met een kolom per deel van de gegevens_ (12 november 2026): de zinnen per seizoen en de werklijsten maken plaats voor een tabel met een teken per gat (#1163).
 - **Later:** het adres van een werklijst, `/beheer/kwaliteit/<seizoen>/<lijst>`, bestaat sinds 16 november 2026 niet meer, ook niet als doorverwijzing; zie _De kwaliteit van wedstrijden staat onder Wedstrijden, en elk onderwerp krijgt zijn eigen kwaliteitslijst_ (#1304).
+- **Later:** zie _Een kaart Aan de beurt boven de lijst, een lijst zonder filters, en de actie van de kaart als eerste regel op de startpagina_ (7 december 2026): de lijst van `/beheer/wedstrijden` heeft geen filters meer, maar de groep Te doen (#1991).
 
 ## Spelers voegt de redactie toe door een persoon te kiezen of te maken
 
@@ -10544,6 +10552,69 @@
 - **Waarom:** de stand toont de naam van zijn dag en de uitslagen die van hun eigen dag.
   Bij een lijst met een start op een dag midden in een seizoen hebben die twee dan twee namen voor één club, en het tellen per naam zou er twee clubs van maken: Laatste 5 zou niet verschijnen en Verloop op de ranglijst zou de punten splitsen.
 - **Alternatieven:** de tabellen één naam voor het hele seizoen geven (dat wijkt af van de regel van de dag); de berekeningen op de tekst van Wikipedia laten lopen en pas bij het tonen een naam kiezen (elke pagina die een naam toont moet het dan zelf doen, en een pagina die het vergeet toont twee namen).
+
+## Een kaart Aan de beurt boven de lijst, een lijst zonder filters, en de actie van de kaart als eerste regel op de startpagina
+
+- **Datum:** 7 december 2026
+- **Besluit:** het scherm Wedstrijden zegt bovenaan wat er nu aan de beurt is, met één knop (#1992).
+  De lijst eronder heeft geen filters meer, maar drie groepen, elk met een h2 met het aantal: Te doen, Gespeeld en Nog te spelen (#1991).
+  De startpagina van het beheer zet de actie van de kaart als eerste regel in de kaart Te doen (#1992), en de regels over wedstrijden gaan naar de groep Te doen (`#te-doen`).
+  - **Te doen** heeft elke wedstrijd die iets mist, de laatste eerst, en staat er alleen als hij niet leeg is.
+  - **Gespeeld** heeft elke wedstrijd die begonnen of voorbij is, ook met "Uitslag onbekend" of "Geannuleerd", de laatste eerst.
+  - **Nog te spelen** heeft elke wedstrijd die gepland is en nog niet begonnen, of uitgesteld, de eerste eerst.
+  - Een wedstrijd in Te doen staat ook in zijn eigen groep, en een groep zonder wedstrijden staat er niet.
+  - Een oud adres met `?tonen=` toont de lijst, en de parameter doet niets meer.
+- **Waarom:** een redacteur wil weten wat nu moet, en de volgende stap hoort een knop te zijn, geen regel tussen andere regels.
+  De vier filters (Alles, Zonder uitslag, Aangepast en Wikipedia wacht) telden bijna altijd 0.
+  De lijst opende op "Zonder uitslag", meestal een lege regel, en bij "Alles" stond de laatste wedstrijd halverwege de pagina.
+- **Alternatieven:** twee filters, "Te doen" (standaard) en "Alles": de kleinste wijziging, maar de volgende stap blijft een regel in een tabel.
+  Alleen de startpagina laat het werk zien en de lijst verliest alleen zijn filters: wie Wedstrijden direct opent, ziet dan niets bijzonders.
+
+## Wat een wedstrijd mist, bepaalt één functie, voor de lijst, de startpagina en de kaart Aan de beurt
+
+- **Datum:** 7 december 2026
+- **Besluit:** `lacksOf` in `apps/site/src/beheer/match-lacks.ts` geeft per wedstrijd wat ontbreekt, in een vaste volgorde: uitslag, verslag, verslag nakijken, ruststand, toeschouwers, Wikipedia wacht en Wikipedia wijkt af (#1991).
+  De groep Te doen en de tags van de lijst, de regel "wedstrijden waar nog iets ontbreekt" op de startpagina (`countMatchesToComplete`) en later de kaart Aan de beurt gebruiken die functie allemaal.
+  `countMatchesWithoutResult` is erin opgegaan.
+- **Waarom:** zo zeggen ze nooit iets anders over dezelfde wedstrijd.
+- **Alternatieven:** elk scherm telt zelf, zoals `countMatchesWithoutResult` naast de lijst deed.
+
+## Een gespeelde wedstrijd mist in elk seizoen een uitslag, een verslag dat klopt en Wikipedia, en in het lopende seizoen ook een verslag, een ruststand en de toeschouwers
+
+- **Datum:** 7 december 2026
+- **Besluit:** in elk seizoen mist een wedstrijd iets als de uitslag ontbreekt (`lacksResult`), het verslag niet meer klopt ("Klopt niet"), of Wikipedia wacht of afwijkt (#1991).
+  Alleen in het lopende seizoen ook: een wedstrijd die voorbij is zonder verslag of met een verslag dat niet af is, een ruststand die ontbreekt, of toeschouwers die ontbreken.
+  In een ouder seizoen zijn "Geen" en "Niet af" daarom gewone woorden, geen tag.
+- **Waarom:** de oudere seizoenen hebben bijna geen verslagen en geen enkele ruststand.
+  In 2025/26 hebben 37 van de 39 wedstrijden geen verslag, dus bijna elke oude wedstrijd zou in Te doen staan.
+  De gaten van oudere seizoenen blijven op Kwaliteit van wedstrijden.
+- **Alternatieven:** alles telt in elk seizoen.
+
+## De ruststand telt voor elke gespeelde wedstrijd van het lopende seizoen met een uitslag
+
+- **Datum:** 7 december 2026
+- **Besluit:** een gespeelde wedstrijd van het lopende seizoen met een uitslag en zonder ruststand mist zijn ruststand (#1991).
+  Een wedstrijd met "Uitslag onbekend", "Uitgesteld" of "Geannuleerd" mist geen ruststand en geen toeschouwers.
+- **Waarom:** elke wedstrijd heeft een ruststand, en een redacteur vult ze in één keer aan.
+  Te doen begint daarom met ongeveer 13 regels.
+- **Alternatieven:** alleen voor wedstrijden vanaf nu.
+
+## De toeschouwers tellen niet bij een bekerwedstrijd
+
+- **Datum:** 7 december 2026
+- **Besluit:** een wedstrijd in de KNVB Beker of de Johan Cruijff Schaal mist nooit zijn toeschouwers (#1991).
+- **Waarom:** sinds 2020/21 is elke gespeelde wedstrijd zonder aantal toeschouwers een bekerwedstrijd.
+  Wikipedia noemt daar geen aantal, en vaak kent niemand het, dus zo'n wedstrijd zou altijd in Te doen blijven staan.
+  Het gat blijft zichtbaar op Kwaliteit van wedstrijden.
+- **Alternatieven:** een vakje "Aantal onbekend" in het deel Gegevens (een nieuwe kolom en een migratie); altijd tellen, zonder uitweg.
+
+## Een wedstrijd waarop Wikipedia wacht of afwijkt, staat in Te doen, ook als hij nog niet gespeeld is
+
+- **Datum:** 7 december 2026
+- **Besluit:** een wedstrijd met een vastgehouden wijziging of een afwijking van Wikipedia staat in Te doen, in elk seizoen en ook als hij nog niet gespeeld is, met de tag "Wikipedia wacht" of "Wikipedia wijkt af" (#1991).
+- **Waarom:** zo verbergt het weghalen van het filter "Wikipedia wacht" geen enkele vastgehouden wijziging.
+  De pagina van de wedstrijd houdt zijn kaart "Wikipedia wacht", en de startpagina houdt zijn regel.
+- **Alternatieven:** alleen gespeelde wedstrijden in Te doen, en een wijziging voor een wedstrijd die nog komt alleen op de pagina van de wedstrijd en de startpagina.
 
 ## Een speler die de selectie heeft verlaten, staat niet meer in de keuzelijst Speler van het verslag
 

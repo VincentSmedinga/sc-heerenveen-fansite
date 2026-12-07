@@ -164,24 +164,125 @@ const playedAway = {
   status: 'played',
 } satisfies Partial<NewMatch>
 
+/** A match of the current season that was played and lacks nothing. Returns its number. */
+async function addCompleteMatch(overrides: Partial<Omit<NewMatch, 'clubId'>> = {}) {
+  const id = await withReport('klaar')
+
+  await database.db
+    .update(matches)
+    .set({ attendance: 26_100, halfTimeAgainst: 0, halfTimeFor: 1, halfTimeSource: 'redactie', ...overrides })
+    .where(eq(matches.id, id))
+
+  return id
+}
+
+/** A match that was played 2-1, with a squad and a report of this status. */
+async function withReport(status: 'bezig' | 'klaar') {
+  const id = await addMatch({ goalsAgainst: 1, goalsFor: 2, status: 'played' })
+
+  await database.db.insert(players).values(
+    squadOf(1).map((player) => ({
+      searchTerm: player.name,
+      season,
+      shirtNumber: player.shirtNumber,
+      sourceName: player.name,
+    })),
+  )
+
+  const squad = (await database.db.select().from(players)).map((player) => ({
+    id: player.id,
+    name: player.sourceName,
+    shirtNumber: player.shirtNumber,
+  }))
+  const checked = checkReportForm(reportOf(squad), {
+    match: {
+      afterNinetyAgainst: null,
+      afterNinetyFor: null,
+      extraTime: false,
+      goalsAgainst: 1,
+      goalsFor: 2,
+      matchDate: '2026-10-31',
+      opponent: 'N.E.C.',
+      penaltiesAgainst: null,
+      penaltiesFor: null,
+      status: 'played',
+    },
+    squad,
+  })
+
+  await saveReport(database.db, userId, id, { ...checked.plan!, status })
+
+  return id
+}
+
+/** A match that has not begun: next week. */
+const nextWeek = {
+  kickoffAt: new Date(Math.floor(Date.now() / 1000) * 1000 + 7 * 24 * 60 * 60 * 1000),
+  matchDate: '2026-12-31',
+  opponent: 'Go Ahead Eagles',
+  round: 'Speelronde 20',
+} satisfies Partial<NewMatch>
+
+/** The names of the matches of the list in their order, as their links say them. */
+const linked = (html: string) =>
+  [...html.matchAll(/<a href="\/beheer\/wedstrijden\/\d+[^"]*">(.*?)<\/a>/g)].map(([, name]) => name)
+
 describe('the list', () => {
-  it('opens on the matches without a result, with the match as its only link and no heading in a row', async () => {
+  it('shows Te doen, Gespeeld and Nog te spelen, each with an h2 with the number and a caption', async () => {
+    await addCompleteMatch()
     await addMatch(playedAway)
-    await addMatch()
+    await addMatch(nextWeek)
 
     const html = await list()
 
-    expect(headings(html)).toEqual(['h1 Wedstrijden', 'h2 Wedstrijden in het seizoen ' + season])
-    expect(html.match(/<a href="\/beheer\/wedstrijden\/\d+[^"]*">(.*?)<\/a>/g)).toEqual([
-      expect.stringContaining('sc Heerenveen - N.E.C.'),
+    expect(headings(html)).toEqual([
+      'h1 Wedstrijden',
+      'h2 Wedstrijden in het seizoen ' + season,
+      'h2 Te doen (1)',
+      'h2 Gespeeld (2)',
+      'h2 Nog te spelen (1)',
     ])
-    expect(html).toContain('Uitslag ontbreekt')
-    expect(html).not.toContain('FC Twente - sc Heerenveen')
-    expect(html).toContain('Speelronde 11')
+    expect(html).toContain('<h2 class="hf-heading-2" id="te-doen">')
+    expect(html).toContain(`Te doen in het seizoen ${season}</caption>`)
+    expect(html).toContain(`Gespeeld in het seizoen ${season}</caption>`)
+    expect(html).toContain(`Nog te spelen in het seizoen ${season}</caption>`)
+    // A match in Te doen is in its own group too; Gespeeld has the latest first.
+    expect(linked(html)).toEqual([
+      'FC Twente - sc Heerenveen',
+      'sc Heerenveen - N.E.C.',
+      'FC Twente - sc Heerenveen',
+      'sc Heerenveen - Go Ahead Eagles',
+    ])
+    expect(html).not.toContain('Wedstrijden filteren')
+  })
+
+  it('puts the latest match first in Te doen and Gespeeld, and the first first in Nog te spelen', async () => {
+    await addMatch({ ...playedAway, opponent: 'Ajax' })
+    await addMatch({ ...playedAway, matchDate: '2026-08-16', opponent: 'PSV', round: 'Speelronde 2' })
+    await addMatch({ ...nextWeek, matchDate: '2027-01-10', opponent: 'NAC Breda', round: 'Speelronde 21' })
+    await addMatch(nextWeek)
+
+    expect(linked(await list())).toEqual([
+      'PSV - sc Heerenveen',
+      'Ajax - sc Heerenveen',
+      'PSV - sc Heerenveen',
+      'Ajax - sc Heerenveen',
+      'sc Heerenveen - Go Ahead Eagles',
+      'sc Heerenveen - NAC Breda',
+    ])
+  })
+
+  it('leaves out a group without matches, Te doen too when nothing lacks', async () => {
+    await addCompleteMatch()
+
+    const html = await list()
+
+    expect(headings(html)).toEqual(['h1 Wedstrijden', 'h2 Wedstrijden in het seizoen ' + season, 'h2 Gespeeld (1)'])
+    expect(html).not.toContain('id="te-doen"')
   })
 
   it('is a table of three columns, with the day and the competition as a line under the name', async () => {
-    await addMatch()
+    await addMatch(nextWeek)
 
     const html = await list()
 
@@ -192,34 +293,17 @@ describe('the list', () => {
     ])
     expect(html).not.toContain('hf-data-table-fold')
     expect(html).toContain('<span class="hf-meta hf-data-table-secondary">')
-    expect(html).toContain('Eredivisie, Speelronde 11')
+    expect(html).toContain('Eredivisie, Speelronde 20')
     expect(html).toContain('hf-page-main hf-page-main-grid hf-density-compact')
   })
 
-  it('shows the filter with the numbers, as links with the choice in the address', async () => {
+  it('shows the score in the order of the match, and the status in words', async () => {
     await addMatch(playedAway)
-    await addMatch()
+    await addMatch(nextWeek)
 
     const html = await list()
 
-    expect(html).toContain('aria-label="Wedstrijden filteren"')
-    expect(html).toMatch(/<a [^>]*href="\/beheer\/wedstrijden\?tonen=alles"[^>]*>Alles \(2\)/u)
-    expect(html).toMatch(/<a [^>]*aria-current="page"[^>]*>Zonder uitslag \(1\)/u)
-    expect(html).toMatch(/href="\/beheer\/wedstrijden\?tonen=aangepast"[^>]*>Aangepast \(0\)/u)
-  })
-
-  it('shows all matches with the missing ones on top, the score in the order of the match, and the status in words', async () => {
-    await addMatch(playedAway)
-    await addMatch()
-
-    const html = await list({ tonen: 'alles' })
-
-    expect(html.match(/<a href="\/beheer\/wedstrijden\/\d+[^"]*">(.*?)<\/a>/g)).toEqual([
-      expect.stringContaining('sc Heerenveen - N.E.C.'),
-      expect.stringContaining('FC Twente - sc Heerenveen'),
-    ])
     expect(html).toContain('2 - 1')
-    expect(html).not.toContain('Gespeeld')
     expect(html).toContain('Gepland')
   })
 
@@ -236,7 +320,7 @@ describe('the list', () => {
       status: 'played',
     })
 
-    const html = await list({ tonen: 'alles' })
+    const html = await list()
 
     expect(html).not.toContain('>Status</th>')
     expect(html).not.toContain('>Datum</th>')
@@ -246,43 +330,86 @@ describe('the list', () => {
     expect(html).toContain('zo 1 nov, 20.00 · Eredivisie, Speelronde 11')
     // An old match has no time.
     expect(html).toContain('za 5 dec · Eredivisie, Speelronde 20')
+    // A postponed match is still to be played.
+    expect(headings(html)).toContain('h2 Nog te spelen (1)')
   })
 
-  it('says Geannuleerd for a cancelled match, which is not one without a result', async () => {
+  it('puts a cancelled match or one without a result under Gespeeld, with nothing to do', async () => {
     await addMatch({ status: 'cancelled' })
-
-    const html = await list({ tonen: 'alles' })
-
-    expect(html).toContain('Geannuleerd')
-    expect(html).not.toContain('Uitslag ontbreekt')
-    expect(await list()).toContain('Alle wedstrijden hebben een uitslag.')
-  })
-
-  it('says in one line that every match has a result, instead of an empty table', async () => {
-    await addMatch(playedAway)
+    await addMatch({ round: 'Speelronde 12', status: 'result_unknown' })
 
     const html = await list()
 
-    expect(html).toContain('Alle wedstrijden hebben een uitslag.')
-    expect(html).not.toContain('<table')
+    expect(headings(html)).toEqual(['h1 Wedstrijden', 'h2 Wedstrijden in het seizoen ' + season, 'h2 Gespeeld (2)'])
+    expect(html).toContain('Geannuleerd')
+    expect(html).toContain('Uitslag onbekend')
+    expect(html).not.toContain('hf-tag')
   })
 
-  it('tags a match the editors changed in words, and finds it under "Aangepast"', async () => {
-    await editMatch(await addMatch())
-    await addMatch({ round: 'Speelronde 12' })
-
-    const changed = await list({ tonen: 'aangepast' })
-
-    expect(changed.match(/<a href="\/beheer\/wedstrijden\/\d+[^"]*">/g)).toHaveLength(1)
-    // The tag is only on the page of the match; the list has the filter.
-    expect(changed).not.toMatch(/hf-tag-highlight/u)
-    expect(changed).toContain('Aangepast (1)')
-  })
-
-  it('says so when the editors changed no match', async () => {
+  it('tags what a played match lacks in words, and a missing report as work to do', async () => {
+    await addMatch(playedAway)
     await addMatch()
 
-    expect(await list({ tonen: 'aangepast' })).toContain('nog geen wedstrijd aangepast')
+    const html = await list()
+    const tags = [...html.matchAll(/<span class="hf-meta hf-tag hf-tag-(\w+)">(.*?)<\/span>/g)].map(
+      ([, tone, text]) => `${tone} ${text}`,
+    )
+
+    // Each match twice: in Te doen and in Gespeeld.
+    expect(tags).toEqual([
+      'attention Uitslag ontbreekt',
+      'todo Geen',
+      'attention Ruststand ontbreekt',
+      'attention Toeschouwers ontbreken',
+      'todo Geen',
+      'attention Uitslag ontbreekt',
+      'todo Geen',
+      'attention Ruststand ontbreekt',
+      'attention Toeschouwers ontbreken',
+      'todo Geen',
+    ])
+  })
+
+  it('does not ask for the attendance of a cup match', async () => {
+    await addCompleteMatch({ attendance: null, competition: 'KNVB Beker', round: 'Tweede ronde' })
+
+    const html = await list()
+
+    expect(html).not.toContain('Toeschouwers ontbreken')
+    expect(html).not.toContain('id="te-doen"')
+  })
+
+  it('asks in an older season only for a result, a report that is not right and Wikipedia', async () => {
+    await addMatch({ ...playedAway, season: '2025/26' })
+    await addMatch({ season: '2025/26' })
+
+    const html = await list({ seizoen: '2025-26' })
+
+    expect(headings(html)).toEqual([
+      'h1 Wedstrijden',
+      'h2 Wedstrijden in het seizoen 2025/26',
+      'h2 Te doen (1)',
+      'h2 Gespeeld (2)',
+    ])
+    expect(html).toContain('Uitslag ontbreekt')
+    expect(html).not.toContain('Ruststand ontbreekt')
+    expect(html).not.toContain('Toeschouwers ontbreken')
+    // A report that is missing is a plain word there.
+    expect(html).not.toContain('hf-tag-todo')
+    expect(html).toContain('>Geen<')
+  })
+
+  it('gives a match the editors changed no tag, and ignores an old filter in the address', async () => {
+    await editMatch(await addMatch())
+    await addMatch(nextWeek)
+
+    const html = await list()
+
+    expect(html).not.toMatch(/hf-tag-highlight/u)
+    expect(html).not.toContain('Aangepast')
+    for (const tonen of ['aangepast', 'alles', 'wikipedia-wacht', 'zonder-uitslag', 'onzin']) {
+      expect(await list({ tonen })).toBe(html)
+    }
   })
 
   it('gives a second meeting of two clubs a name of its own, so the rows can be told apart', async () => {
@@ -306,13 +433,11 @@ describe('the list', () => {
     })
     await addMatch()
 
-    const earlier = await list({ seizoen: '2025-26', tonen: 'alles' })
+    const earlier = await list({ seizoen: '2025-26' })
 
     expect(earlier).toContain('Vitesse')
     expect(earlier).not.toContain('N.E.C.')
-    // The choices of the filter keep the season.
-    expect(earlier).toContain('href="/beheer/wedstrijden?seizoen=2025-26"')
-    expect(earlier).toContain('href="/beheer/wedstrijden?seizoen=2025-26&amp;tonen=aangepast"')
+    expect(earlier).toContain('Gespeeld in het seizoen 2025/26')
     expect(await list({ seizoen: '2099-00' })).toContain('N.E.C.')
     expect(await list({ seizoen: 'onzin' })).toContain('N.E.C.')
   })
@@ -843,22 +968,30 @@ describe('the match', () => {
       await withDifference()
       await addMatch({ round: 'Speelronde 12' })
 
-      const html = await list({ tonen: 'alles' })
+      const html = await list()
 
-      expect(html.match(/<span class="hf-meta hf-tag hf-tag-attention">Wikipedia wijkt af<\/span>/g)).toHaveLength(1)
+      // In Te doen and in Gespeeld, for the one match.
+      expect(html.match(/<span class="hf-meta hf-tag hf-tag-attention">Wikipedia wijkt af<\/span>/g)).toHaveLength(2)
+      expect(html).not.toContain('hf-tag-highlight')
     })
 
-    it('tags the match "Wikipedia wijkt af" next to "Aangepast", and finds it under "Aangepast"', async () => {
-      await withDifference()
-      await addMatch({ round: 'Speelronde 12' })
+    it('puts a match with a difference in Te doen, also before it is played', async () => {
+      const id = await withDifference()
 
-      const html = await list({ tonen: 'aangepast' })
+      await database.db
+        .update(matches)
+        .set({ ...nextWeek, goalsAgainst: null, goalsFor: null, status: 'scheduled' })
+        .where(eq(matches.id, id))
 
-      expect(html).toContain('Aangepast (1)')
-      expect(html).not.toContain('hf-tag-highlight')
-      expect(html.match(/<span class="hf-meta hf-tag hf-tag-attention">Wikipedia wijkt af<\/span>/g)).toHaveLength(1)
-      expect(html).toContain('N.E.C.')
-      expect(html).not.toContain('Speelronde 12')
+      const html = await list()
+
+      expect(headings(html)).toEqual([
+        'h1 Wedstrijden',
+        'h2 Wedstrijden in het seizoen ' + season,
+        'h2 Te doen (1)',
+        'h2 Nog te spelen (1)',
+      ])
+      expect(html).toContain('hf-tag-attention">Wikipedia wijkt af</span>')
     })
 
     it('finds the match of an earlier season at the address of the start page', async () => {
@@ -890,10 +1023,10 @@ describe('the match', () => {
         status: 'pending',
       })
 
-      const html = await list({ seizoen: '2024-25', tonen: 'aangepast' })
+      const html = await list({ seizoen: '2024-25' })
 
-      expect(html).toContain('N.E.C.')
-      expect(html.match(/<span class="hf-meta hf-tag hf-tag-attention">Wikipedia wijkt af<\/span>/g)).toHaveLength(1)
+      expect(html).toContain('<h2 class="hf-heading-2" id="te-doen">Te doen (1)</h2>')
+      expect(html.match(/<span class="hf-meta hf-tag hf-tag-attention">Wikipedia wijkt af<\/span>/g)).toHaveLength(2)
     })
 
     it('tells the editor on the list that a difference was decided already', async () => {
@@ -1101,26 +1234,42 @@ describe('the match', () => {
       expect(await form(id)).not.toContain('Wikipedia wacht')
     })
 
-    it('finds the match under "Wikipedia wacht (n)" for any season, with a label in words', async () => {
+    it('finds the match in Te doen for any season, with a label in words', async () => {
       await withHeldChange()
-      await addMatch({ competition: 'Eredivisie', round: 'Speelronde 12', season: '2013/14' })
+      await addMatch({
+        competition: 'Eredivisie',
+        goalsAgainst: 0,
+        goalsFor: 0,
+        round: 'Speelronde 12',
+        season: '2013/14',
+        status: 'played',
+      })
 
-      const html = await list({ seizoen: '2013-14', tonen: 'wikipedia-wacht' })
+      const html = await list({ seizoen: '2013-14' })
+      const todo = html.slice(html.indexOf('id="te-doen"'), html.indexOf('id="gespeeld"'))
 
-      expect(html).toContain('Wikipedia wacht (1)')
-      expect(html).toContain('Alles (2)')
-      expect(html.match(/<span class="hf-meta hf-tag hf-tag-attention">Wikipedia wacht<\/span>/g)).toHaveLength(1)
-      expect(html).toContain('Achtste finale')
-      expect(html).not.toContain('Speelronde 12')
+      expect(headings(html)).toContain('h2 Te doen (1)')
+      expect(headings(html)).toContain('h2 Gespeeld (2)')
+      expect(todo.match(/<span class="hf-meta hf-tag hf-tag-attention">Wikipedia wacht<\/span>/g)).toHaveLength(1)
+      expect(todo).toContain('Achtste finale')
+      expect(todo).not.toContain('Speelronde 12')
       expect(html).not.toContain('hf-tag-attention">Wikipedia wijkt af')
     })
 
-    it('says so when no change waits in the season of the choice', async () => {
-      await addMatch()
+    it('finds a match in Te doen when Wikipedia holds a change before it is played', async () => {
+      const { id } = await withHeldChange({}, season)
 
-      expect(await list({ tonen: 'wikipedia-wacht' })).toContain(
-        'Er wacht geen wijziging van Wikipedia op een besluit in dit seizoen.',
-      )
+      await database.db
+        .update(matches)
+        .set({ ...nextWeek, goalsAgainst: null, goalsFor: null, resultSetAt: null, status: 'scheduled' })
+        .where(eq(matches.id, id))
+
+      expect(headings(await list())).toEqual([
+        'h1 Wedstrijden',
+        'h2 Wedstrijden in het seizoen ' + season,
+        'h2 Te doen (1)',
+        'h2 Nog te spelen (1)',
+      ])
     })
 
     it('tells the list that the match is removed, from the address', async () => {
@@ -1133,7 +1282,7 @@ describe('the match', () => {
       requireRole.mockRejectedValue(new Error('not found'))
 
       await expect(form(id)).rejects.toThrow('not found')
-      await expect(list({ tonen: 'wikipedia-wacht' })).rejects.toThrow('not found')
+      await expect(list()).rejects.toThrow('not found')
     })
   })
 
@@ -1240,54 +1389,16 @@ describe('the parts of the form of a match (#1162)', () => {
 })
 
 describe('the report in the list and on the match', () => {
-  /** A match that was played 2-1, with a squad and a report of this status. */
-  async function withReport(status: 'bezig' | 'klaar') {
-    const id = await addMatch({ goalsAgainst: 1, goalsFor: 2, status: 'played' })
-
-    await database.db.insert(players).values(
-      squadOf(1).map((player) => ({
-        searchTerm: player.name,
-        season,
-        shirtNumber: player.shirtNumber,
-        sourceName: player.name,
-      })),
-    )
-
-    const squad = (await database.db.select().from(players)).map((player) => ({
-      id: player.id,
-      name: player.sourceName,
-      shirtNumber: player.shirtNumber,
-    }))
-    const checked = checkReportForm(reportOf(squad), {
-      match: {
-        afterNinetyAgainst: null,
-        afterNinetyFor: null,
-        extraTime: false,
-        goalsAgainst: 1,
-        goalsFor: 2,
-        matchDate: '2026-10-31',
-        opponent: 'N.E.C.',
-        penaltiesAgainst: null,
-        penaltiesFor: null,
-        status: 'played',
-      },
-      squad,
-    })
-
-    await saveReport(database.db, userId, id, { ...checked.plan!, status })
-
-    return id
-  }
-
   it('has a column Verslag with one word, and a dash for a match that was not played', async () => {
     await addMatch(playedAway)
     // A match of a later day has no report yet; one of today or before can have one.
     await addMatch({ matchDate: '2099-01-01' })
 
-    const html = await list({ tonen: 'alles' })
+    const html = await list()
 
     expect(html).toContain('scope="col">Verslag</th>')
-    expect(html).toMatch(/<td>Geen<\/td>/u)
+    // A played match of the current season without a report: work to do.
+    expect(html).toContain('<td><span class="hf-meta hf-tag hf-tag-todo">Geen</span></td>')
     expect(html).toContain('Geen verslag: de wedstrijd is niet gespeeld')
     // The name of the match is the only link in a row.
     expect(html).not.toMatch(/>(Invullen|Openen|Bijhouden)</u)
@@ -1296,14 +1407,18 @@ describe('the report in the list and on the match', () => {
   it('says in words if the report is not finished, done or does not fit', async () => {
     const id = await withReport('klaar')
 
-    expect(await list({ tonen: 'alles' })).toMatch(/<td>Klaar<\/td>/u)
+    expect(await list()).toMatch(/<td>Klaar<\/td>/u)
 
     await database.db.update(matches).set({ goalsFor: 3 }).where(eq(matches.id, id))
-    expect(await list({ tonen: 'alles' })).toContain('hf-tag-attention">Klopt niet</span>')
+    expect(await list()).toContain('hf-tag-attention">Klopt niet</span>')
 
     await database.db.update(matches).set({ goalsFor: 2 }).where(eq(matches.id, id))
     await database.pool.query("UPDATE match_reports SET status = 'bezig'")
-    expect(await list({ tonen: 'alles' })).toMatch(/<td>Niet af<\/td>/u)
+    expect(await list()).toContain('<td><span class="hf-meta hf-tag hf-tag-todo">Niet af</span></td>')
+
+    // In an older season a report that is not done is a plain word.
+    await database.db.update(matches).set({ season: '2025/26' }).where(eq(matches.id, id))
+    expect(await list({ seizoen: '2025-26' })).toMatch(/<td>Niet af<\/td>/u)
   })
 
   it('sends the link of a match to Bijhouden while it is played, to the report when it can have one, and else to the match', async () => {
@@ -1312,7 +1427,7 @@ describe('the report in the list and on the match', () => {
     const planned = await addMatch({ matchDate: '2099-01-01', round: 'Speelronde 13' })
     const postponed = await addMatch({ round: 'Speelronde 14', status: 'postponed' })
 
-    const html = await list({ tonen: 'alles' })
+    const html = await list()
     const link = (id: number) => new RegExp(`<a href="/beheer/wedstrijden/${id}[^"]*">`, 'u').exec(html)?.[0]
 
     expect(link(live)).toBe(`<a href="/beheer/wedstrijden/${live}/verslag/live">`)

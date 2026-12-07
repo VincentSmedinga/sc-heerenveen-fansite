@@ -18,21 +18,17 @@ export function finishPath(id: number) {
   return `${matchesPath}/${id}/verslag/afgelopen`
 }
 
+/** The anchor of the group Te doen in the list of the matches. */
+export const todoAnchor = 'te-doen'
+
 /**
- * The address of the list of the matches of a season (none is the current one) with a filter
- * (`tonen`, none is the default one: the matches without a result).
+ * The address of the list of the matches of a season (none is the current one), at its group
+ * Te doen when `todo` is set.
  */
-export function listPath(season?: string, show?: string) {
-  const query = new URLSearchParams()
+export function listPath(season?: string, { todo = false }: { todo?: boolean } = {}) {
+  const path = season === undefined ? matchesPath : `${matchesPath}?seizoen=${seasonSlug(season)}`
 
-  if (season !== undefined) {
-    query.set('seizoen', seasonSlug(season))
-  }
-  if (show !== undefined) {
-    query.set('tonen', show)
-  }
-
-  return query.size === 0 ? matchesPath : `${matchesPath}?${query}`
+  return todo ? `${path}#${todoAnchor}` : path
 }
 
 /** The address of the quick screen that keeps a report up to date during the match. */
