@@ -215,7 +215,9 @@ Het verslag heeft een eigen scherm, `/beheer/wedstrijden/<nummer>/verslag`.
 2. Kies voor sc Heerenveen de spelers uit de selectie, of kies "Andere speler" en schrijf zijn naam.
    Een speler die de selectie heeft verlaten, staat niet meer in de lijst.
    Speelde hij in een oudere wedstrijd, kies dan "Andere speler" en schrijf zijn naam: het verslag koppelt hem bij het opslaan aan zijn eigen rij.
-   Laat het rugnummer leeg als het hetzelfde is als in de selectie, of als de speler geen rugnummer had.
+   Een speler uit de selectie krijgt het rugnummer van de selectie: de lijst toont het voor zijn naam, en er staat geen veld Rugnummer bij.
+   Alleen bij "Andere speler" en bij een speler zonder nummer staat het veld Rugnummer.
+   Laat het leeg als de speler geen rugnummer had.
    Voor de tegenstander schrijf je de naam, en de velden bieden de selectie van de club en de namen uit eerdere verslagen aan: begin te typen en kies een naam, of schrijf zelf een naam.
    Een naam uit de selectie krijgt bij het opslaan zijn persoon.
    Een speler staat in het verslag één keer, in de basis of op de bank (de rol).
@@ -294,7 +296,7 @@ De tekst heeft kopjes, elk op een eigen regel, en daaronder een regel per speler
 
 - `Opstelling` en `Bank`: een rugnummer en een naam, zoals `4 Van Aken`.
   Zet `(a)` achter de aanvoerder.
-  Voor sc Heerenveen volstaat het rugnummer van de selectie.
+  Voor sc Heerenveen volstaat het rugnummer van de selectie, en een speler uit de selectie krijgt bij het opslaan altijd dat nummer.
   Had een speler geen rugnummer, schrijf dan alleen zijn naam, zoals `Van Aken`.
 - `Wissels`: de minuut, wie erin komt en voor wie, zoals `61 12 voor 8` of `90+2 Smit voor Jansen`.
 - `Doelpunten`: de minuut en de speler die scoorde, met `assist Jansen`, `strafschop` of `eigen doelpunt` erachter.

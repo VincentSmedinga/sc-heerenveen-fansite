@@ -22,6 +22,7 @@ import {
   type ReportValues,
   roleChoicesForRow,
   type Row,
+  showsShirtNumber,
   squadChoicesForRow,
 } from './report-fields'
 
@@ -172,6 +173,23 @@ describe('applyReportButton', () => {
     expect(applyReportButton(start, { kind: 'remove', number: 3, row: 'wissel', side: 'wij' }).focus).toBe('wissel-wij')
   })
 
+  it('puts the focus on the list Speler of a row of ours, which always shows, and on Rugnummer of theirs (#1996)', () => {
+    expect(applyReportButton(values(), { kind: 'add', row: 'speler', side: 'wij' }).focus).toBe('speler-wij-1-keuze')
+    expect(applyReportButton(values(), { kind: 'add', row: 'speler', side: 'zij' }).focus).toBe(
+      'speler-zij-1-rugnummer',
+    )
+
+    const rows = [
+      { ...emptyRow('speler'), keuze: '4' },
+      { ...emptyRow('speler'), keuze: '5' },
+    ]
+    const start = values({ wij: { ...emptySide(), speler: rows } })
+
+    expect(applyReportButton(start, { kind: 'remove', number: 1, row: 'speler', side: 'wij' }).focus).toBe(
+      'speler-wij-1-keuze',
+    )
+  })
+
   it('clears what pointed to a removed player and moves the numbers behind him', () => {
     const player = (naam: string): Row => ({ ...emptyRow('speler'), keuze: 'andere', naam, rugnummer: '1' })
     const start = values({
@@ -312,6 +330,22 @@ describe('moving a player', () => {
   })
 })
 
+describe('showsShirtNumber (#1996)', () => {
+  const rowOf = (fields: Row): Row => ({ ...emptyRow('speler'), ...fields })
+
+  it('is there for Andere speler, a player of the squad without a number and every row of the opponent', () => {
+    expect(showsShirtNumber(rowOf({ keuze: 'andere' }), 'wij', squad)).toBe(true)
+    expect(showsShirtNumber(rowOf({ keuze: '5' }), 'wij', squad)).toBe(true)
+    expect(showsShirtNumber(rowOf({}), 'zij', squad)).toBe(true)
+    expect(showsShirtNumber(rowOf({ naam: 'Sibbing' }), 'zij', squad)).toBe(true)
+  })
+
+  it('is not there for a player of the squad with a number, or a row of ours without a player', () => {
+    expect(showsShirtNumber(rowOf({ keuze: '4', rugnummer: '21' }), 'wij', squad)).toBe(false)
+    expect(showsShirtNumber(rowOf({}), 'wij', squad)).toBe(false)
+  })
+})
+
 describe('playerChoices', () => {
   it('lists the players with a name as number and name, with the number of the squad as default', () => {
     const rows: Row[] = [
@@ -326,6 +360,14 @@ describe('playerChoices', () => {
       { label: '9 Luca Oyen', value: '1' },
       { label: '21 Pelle van Amersfoort', value: '3' },
       { label: 'Invaller', value: '4' },
+    ])
+  })
+
+  it('gives a player of the squad with a number that number, whatever his row holds (#1996)', () => {
+    const rows: Row[] = [{ ...emptyRow('speler'), keuze: '4', rugnummer: '21' }]
+
+    expect(playerChoices(values({ wij: { ...emptySide(), speler: rows } }), 'wij', squad)).toEqual([
+      { label: '9 Luca Oyen', value: '1' },
     ])
   })
 

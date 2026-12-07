@@ -28,6 +28,7 @@ import {
   shootoutOutcomeChoices,
   type Side,
   sides,
+  squadShirtNumberOf,
 } from './report-fields'
 
 // The preview next to the form of a report: the page of the match, built again at every change
@@ -104,10 +105,12 @@ export function previewDataOf(
 
       const chosen = side === 'wij' ? squad.find((candidate) => String(candidate.id) === row.keuze) : undefined
       const name = chosen === undefined ? (row.naam ?? '') : chosen.name
-      const typedText = (row.rugnummer ?? '').trim()
+      // A player of the squad with a number on the day has that number, as on a save (issue
+      // 1996). For anybody else an empty field gives no number.
+      const fixed = squadShirtNumberOf(row, side, squad)
+      const typedText = fixed === null ? (row.rugnummer ?? '').trim() : ''
       const typed = /^\d{1,2}$/u.test(typedText) ? Number(typedText) : undefined
-      // An empty field gives the number of a player of the squad, and else none.
-      const shirtNumber = typedText === '' ? (chosen?.shirtNumber ?? null) : typed
+      const shirtNumber = fixed ?? (typedText === '' ? null : typed)
       const role = roleChoices.find((choice) => choice.value === row.rol)?.value
 
       if (

@@ -866,6 +866,28 @@ describe('the report as the form reads it', () => {
     })
   })
 
+  it('leaves the number empty for a player of the squad with a number, as the form sends it, and keeps the others (#1996)', async () => {
+    // The first player of the squad has no number on the day, so his row has the field.
+    const first = squad[0]!.id
+
+    await database.db.update(players).set({ shirtNumber: null }).where(eq(players.id, first))
+    squad = squad.map((player) => (player.id === first ? { ...player, shirtNumber: null } : player))
+
+    const rows = report().wij.speler.map((row, index) => (index === 0 ? { ...row, rugnummer: '77' } : row))
+    const values = report({
+      wij: { speler: rows },
+      zij: { speler: [{ ...emptyRow('speler'), naam: 'Sibbing', rol: 'basis', rugnummer: '5' }] },
+    })
+
+    await save(values)
+
+    const screen = (await findReportScreen(database.db, matchId))!
+    const again = valuesOfReport(screen.report, screen.goals, screen.squad)
+
+    expect(again.wij.speler.map((row) => row.rugnummer)).toEqual(['77', ...Array.from({ length: 13 }, () => '')])
+    expect(again.zij.speler.map((row) => row.rugnummer)).toEqual(['5'])
+  })
+
   it('keeps a goal and a yellow card without a minute empty, and saving the form again changes nothing', async () => {
     await wikipediaGoals()
 
@@ -912,10 +934,11 @@ describe('the report as the form reads it', () => {
 
     // The form gets the same order back.
     const screen = (await findReportScreen(database.db, matchId))!
+    const numberOf = (row: Row) => screen.squad.find((player) => String(player.id) === row.keuze)?.shirtNumber
 
-    expect(valuesOfReport(screen.report, screen.goals, screen.squad).wij.speler.map((row) => row.rugnummer)).toEqual(
-      [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 11, 12, 13, 14].map(String),
-    )
+    expect(valuesOfReport(screen.report, screen.goals, screen.squad).wij.speler.map(numberOf)).toEqual([
+      10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 11, 12, 13, 14,
+    ])
   })
 
   it('starts a match without a report with eleven empty players and the goals of Wikipedia by name', async () => {

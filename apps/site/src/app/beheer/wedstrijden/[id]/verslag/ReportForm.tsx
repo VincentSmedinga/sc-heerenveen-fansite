@@ -74,6 +74,7 @@ import {
   type RowKind,
   rowNames,
   shootoutOutcomeChoices,
+  showsShirtNumber,
   type Side,
   sides,
   squadChoicesForRow,
@@ -176,14 +177,6 @@ export function ReportErrorSummary() {
   })
 
   return <ErrorSummary errors={summary} id={summaryId} level={2} tabIndex={-1} title={title} />
-}
-
-/** The `id` of the notice of a field, which the field points to with `aria-describedby`. */
-const noticeId = (fieldId: string) => `${fieldId}-melding`
-
-/** The notices of the fields of one list, as `[id, sentences]`, in the order of the rows. */
-function fieldNoticesOf(warnings: Record<string, string[]>, kind: RowKind, side: Side) {
-  return Object.entries(warnings).filter(([id]) => id.startsWith(`${kind}-${side}-`) && /-\d+-[a-z]+$/u.test(id))
 }
 
 const draftNoticeId = 'bewaarde-invoer'
@@ -321,16 +314,7 @@ export function ReportFields() {
   ) => ({
     control: (
       <Input
-        aria-describedby={
-          [
-            warnings[rowFieldId(kind, side, number, field)] === undefined
-              ? undefined
-              : noticeId(rowFieldId(kind, side, number, field)),
-            opponent && offered ? opponentNamesHintId : undefined,
-          ]
-            .filter(Boolean)
-            .join(' ') || undefined
-        }
+        aria-describedby={opponent && offered ? opponentNamesHintId : undefined}
         autoComplete="off"
         defaultValue={row[field] ?? ''}
         inputMode={narrow ? 'numeric' : undefined}
@@ -475,16 +459,6 @@ export function ReportFields() {
         {listTitles[kind]} van {club(side)}
       </Heading>
       <Text appearance="meta">{hint}</Text>
-      {fieldNoticesOf(warnings, kind, side).map(([id, messages]) =>
-        messages.map((message) => (
-          <Text id={noticeId(id)} key={id} tabIndex={-1}>
-            <Text as="span" className="hf-visually-hidden">
-              Let op:
-            </Text>{' '}
-            <Link href={`#${id}`}>{message}</Link>
-          </Text>
-        )),
-      )}
       {(warnings[listId(kind, side)] ?? []).map((warning) => (
         <Text key={warning}>
           <Text as="span" className="hf-visually-hidden">
@@ -527,7 +501,7 @@ export function ReportFields() {
         'speler',
         side,
         own
-          ? 'Kies een speler uit de selectie, of Andere speler als hij er niet in staat of de selectie heeft verlaten, en typ dan zijn naam. Laat het rugnummer leeg voor het nummer van de selectie, of als de speler geen rugnummer had. Zet de spelers van de opstelling in deze volgorde: de keeper, dan elke rij van achter naar voren, en elke rij van links naar rechts gezien in de richting van de aanval. Die volgorde bepaalt waar een speler op het veld staat.'
+          ? 'Kies een speler uit de selectie, of Andere speler als hij er niet in staat of de selectie heeft verlaten, en typ dan zijn naam. Een speler uit de selectie krijgt het rugnummer van de selectie. Het veld Rugnummer staat alleen bij Andere speler en bij een speler zonder nummer, en mag leeg blijven. Zet de spelers van de opstelling in deze volgorde: de keeper, dan elke rij van achter naar voren, en elke rij van links naar rechts gezien in de richting van de aanval. Die volgorde bepaalt waar een speler op het veld staat.'
           : 'Schrijf de naam van de speler zoals de bron hem schrijft. Het rugnummer mag leeg blijven. Een kant die niet af is, mag leeg blijven. Zet de spelers van de opstelling in deze volgorde: de keeper, dan elke rij van achter naar voren, en elke rij van links naar rechts gezien in de richting van de aanval. Die volgorde bepaalt waar een speler op het veld staat.',
         <>
           {own ? (
@@ -577,7 +551,12 @@ export function ReportFields() {
               { name: 'Rol', width: 'natural' as const },
             ],
             (row, number) => [
-              text('speler', side, number, 'rugnummer', row, true),
+              // A player of the squad with a number has no field: the list Speler shows his
+              // number, and the report gives him that one (issue 1996).
+              {
+                ...text('speler', side, number, 'rugnummer', row, true),
+                hidden: !showsShirtNumber(row, side, choices.squad),
+              },
               ...(own
                 ? [
                     choice(
@@ -983,12 +962,7 @@ export function ReportFormShell({
       return
     }
 
-    // Notices of fields, such as a shirt number that is not the one of the day, come after the
-    // errors: without an error the focus goes to the first notice, so it is read.
-    const firstNotice = Object.keys(state.warnings).find((id) => /^speler-(?:wij|zij)-\d+-[a-z]+$/u.test(id))
-    const target =
-      state.focus ??
-      (Object.keys(state.errors).length > 0 ? summaryId : firstNotice === undefined ? undefined : noticeId(firstNotice))
+    const target = state.focus ?? (Object.keys(state.errors).length > 0 ? summaryId : undefined)
 
     if (target !== undefined) {
       // The list of the kicks is gone when its last row was removed from a match without a
