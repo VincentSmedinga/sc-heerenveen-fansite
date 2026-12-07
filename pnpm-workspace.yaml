@@ -26,10 +26,6 @@ allowBuilds:
 # Transitive dependencies Dependabot can't update itself, because a parent pins an
 # older range. Each override has an exact version (see `docs/beslissingen/werkruimte.md`).
 overrides:
-  # Dependabot alerts 3, 4 and 5 (glob and minimatch): Storybook 10 asks for the docgen
-  # plugin ^0.7.0, which pins glob 13 and minimatch 10. Version 0.9.1 uses tinyglobby
-  # instead. Remove it once @storybook/react-vite no longer uses this plugin (version 11).
-  '@storybook/react-vite>@joshwooding/vite-plugin-react-docgen-typescript': 0.9.1
   # Dependabot alert 1 (esbuild): drizzle-kit depends on @esbuild-kit/core-utils, which pins
   # esbuild ~0.18. Remove it once drizzle-kit no longer depends on @esbuild-kit.
   '@esbuild-kit/core-utils>esbuild': 0.25.12

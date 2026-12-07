@@ -46,7 +46,7 @@ export const servers = [
     port: 3000,
   },
   {
-    args: ['--filter', 'design-system', 'storybook', '--port', '6006', '--no-open', '--exact-port'],
+    args: ['--filter', 'design-system', 'storybook', '--port', '6006', '--exact-port'],
     label: 'Storybook',
     name: 'Storybook',
     owner: /\bstorybook\b/,

@@ -257,15 +257,7 @@ test('starts the site on port 3000 and Storybook on port 6006, in the review fol
   )
 
   assert.deepEqual(siteCommand.args, ['--filter', 'site', 'dev', '--port', '3000'])
-  assert.deepEqual(storybookCommand.args, [
-    '--filter',
-    'design-system',
-    'storybook',
-    '--port',
-    '6006',
-    '--no-open',
-    '--exact-port',
-  ])
+  assert.deepEqual(storybookCommand.args, ['--filter', 'design-system', 'storybook', '--port', '6006', '--exact-port'])
 
   for (const { cwd, env: serverEnv } of [siteCommand, storybookCommand]) {
     assert.equal(cwd, reviewFolder)

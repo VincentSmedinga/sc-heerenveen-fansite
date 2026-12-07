@@ -267,8 +267,9 @@ It lists the components of the design system with their props and types, the doc
 `.mcp.json` in the root makes it known to Claude Code, which asks each person once to trust it.
 
 - Before you build with components or write a story, ask the server: `docs-list` for the overview, then `docs-show` for each component you use.
-  Before you write a story, also call `get-storybook-story-instructions`.
   Don't dig the props out of the code.
+- Don't use the server's `test-run` tool.
+  Storybook 11 turns it on because the Vitest addon is there, but it runs the stories outside the slot of the heavy checks; run them as _De controles_ in `CONTRIBUTING.md` says.
 - Our conventions win where Storybook's instructions differ.
   The instructions are generic and still show CSF 3 (`Meta`, `StoryObj`); we write CSF Next (`preview.meta()` and `meta.story()`), and `packages/design-system/README.md` holds the rest.
 - A component's page is short (see _Een pagina in Storybook_ in that README, and the decision of 23 October 2026):
@@ -285,7 +286,7 @@ It lists the components of the design system with their props and types, the doc
   A worktree's Storybook is on a port of its own (see _Database and ports per worktree_), but `.mcp.json` points at port 6006, so only a Storybook on the default ports is the server.
   Read your own changes in your own code, not through the server.
   To see whose Storybook holds port 6006: `lsof -a -d cwd -p $(lsof -tiTCP:6006 -sTCP:LISTEN)`.
-- If Storybook isn't running, start it in the background from your own worktree: `pnpm --filter design-system storybook --no-open`.
+- If Storybook isn't running, start it in the background from your own worktree: `pnpm --filter design-system storybook`.
   It listens on the port of your worktree (`pnpm worktree:env` says which) and stops with a message when that port is busy.
   Leave another worktree's Storybook alone.
   Stop the one you started when you are done.

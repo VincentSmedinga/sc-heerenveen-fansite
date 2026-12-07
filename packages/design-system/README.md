@@ -151,7 +151,7 @@ Wat de code en [`docs/beslissingen/designsysteem.md`](../../docs/beslissingen/de
 - **Reviewer:** elk visueel component heeft een story, en de reviewer kijkt naar de pagina's van de site in licht en donker.
 - **Indeling:** een component is één element of een algemeen onderdeel dat op elke site past, en een patroon zet componenten samen voor één soort inhoud van deze site.
   De titel van een story is `Componenten/<Subgroep>/<Naam>` of `Patronen/<Naam>`, met de subgroep Pagina, Tekst, Formulier, Navigatie of Weergave.
-  `storySort` in `.storybook/preview.tsx` zet de groepen vast en sorteert binnen een groep op alfabet, zodat een nieuw component geen instelling aanraakt.
+  `storySorts` in `.storybook/main.ts` zet de groepen vast en sorteert binnen een groep op alfabet, zodat een nieuw component geen instelling aanraakt.
 
 ## Alleen Baseline 'widely available'
 

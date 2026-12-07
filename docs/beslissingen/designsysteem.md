@@ -411,6 +411,9 @@
   Ze staan er nu wel, naast deze lokale server: zie _De MCP-server van het designsysteem staat op ds.heerenveen.org/mcp_.
 - **Later:** zie _Axe draait op elke story, in licht en donker_.
   `@storybook/addon-vitest` komt er dan toch, voor de controle met axe op de stories.
+- **Later:** sinds Storybook 11 (7 december 2026) kan de add-on geen hulpmiddelen meer uitzetten.
+  Het hulpmiddel voor tests, `test-run`, staat aan omdat de Vitest-addon er is.
+  Agents gebruiken het niet, zegt `AGENTS.md`: het draait de stories buiten het slot van de zware controles.
 
 ## Storybook haalt de props uit react-component-meta
 
@@ -1137,6 +1140,8 @@
 - **Gevolg:** de stories verhuizen met #350.
 - **Alternatieven:** de groep Composities of Pagina's noemen in plaats van Patronen.
   Subgroepen op soort component in plaats van op functie.
+- **Later:** sinds Storybook 11 (7 december 2026) staat de volgorde in `storySorts` in `.storybook/main.ts`.
+  Storybook 11 leest `storySort` in `.storybook/preview.tsx` niet meer.
 
 ## Axe draait op elke story, in licht en donker
 
