@@ -52,7 +52,20 @@
       .hf-card-columns-grid {
         display: grid-lanes;
       }
+
+      /* Cards of equal height stay in rows: in grid lanes a card has no row to fill. */
+      .hf-card-columns-equal > .hf-card-columns-grid {
+        display: grid;
+      }
     }
+  }
+
+  /*
+   * Equal: the cards of a row are as tall as the tallest of them. Where they stand one under the
+   * other, every row has one card, so each keeps its own height.
+   */
+  .hf-card-columns-equal > .hf-card-columns-grid {
+    align-items: stretch;
   }
 
   /* Three columns from 52rem, two from 28rem, as for two columns. */
