@@ -1,18 +1,12 @@
 /*
  * The table of series. The table takes its lines and its column of figures from
- * base/table.css; this file makes the number large, the row header ordinary text, and keeps the
- * two rows of one series together: the line stands above the series, not between its rows.
+ * base/table.css, with the room of every table beside a cell. The number keeps the baseline of
+ * the table, so it stands on the first line of the header. This file makes the number large,
+ * the row header ordinary text, and keeps the two rows of one series together: the line stands
+ * above the series, not between its rows.
  */
 
 @layer hf.components {
-  /*
-   * The cells stand close at their sides, so the dates keep their room in a narrow card. The
-   * number keeps the baseline of the table, so it stands on the first line of the header.
-   */
-  .hf-streak-table :is(th, td) {
-    padding-inline: var(--hf-space-xs);
-  }
-
   /* Each series is a tbody, so the line goes above the series and not between its rows. */
   .hf-streak-table tbody {
     border-block-start: 1px solid var(--hf-card-line, var(--hf-colour-border-default));
