@@ -14,8 +14,9 @@ Bij een wedstrijd uit een eerder seizoen duurt dat hoogstens een uur, want de si
    **Gespeeld** heeft de wedstrijden die begonnen of voorbij zijn, de laatste eerst, en **Nog te spelen** de rest, de eerste eerst.
    Een wedstrijd in Te doen staat ook in zijn eigen groep.
    Wat ontbreekt, zegt een label in de kolom Uitslag: "Uitslag ontbreekt", "Ruststand ontbreekt", "Toeschouwers ontbreken", "Wikipedia wacht" of "Wikipedia wijkt af".
-   Een verslag dat er niet is of niet af is, staat in de kolom Verslag als label "Geen" of "Niet af".
-   In het lopende seizoen ontbreekt een wedstrijd ook een verslag, een ruststand of het aantal toeschouwers, maar bij de KNVB Beker en de Johan Cruijff Schaal tellen de toeschouwers niet.
+   In het lopende seizoen mist een wedstrijd ook een verslag, een ruststand of het aantal toeschouwers.
+   Bij de KNVB Beker en de Johan Cruijff Schaal tellen de toeschouwers niet.
+   Een verslag dat er in het lopende seizoen niet is of niet af is, staat in de kolom Verslag als label "Geen" of "Niet af".
    In een ouder seizoen telt alleen een uitslag die ontbreekt, een verslag dat niet meer klopt en Wikipedia.
    De andere gaten van een ouder seizoen staan op Kwaliteit van wedstrijden.
    Een ouder seizoen kies je naast de titel.
@@ -95,6 +96,7 @@ De import leest Wikipedia elk uur, en kijkt voor elk onderdeel dat jij invulde (
 - **Wikipedia heeft nog niets:** jouw invoer blijft staan.
   Je hoeft niets te doen.
 - **Wikipedia heeft hetzelfde:** de wedstrijd is niet meer van de redactie, en het onderdeel volgt Wikipedia.
+  Het label "Aangepast" op de pagina van de wedstrijd verdwijnt als alle onderdelen zo zijn overgenomen.
   Het logboek zegt dat Wikipedia is bijgekomen.
 - **Wikipedia zegt iets anders:** jouw invoer blijft staan.
   De import schrijft het verschil één keer op, met beide waarden, in het logboek en in de waarschuwing van de import (`pnpm run import:status`).
@@ -111,6 +113,7 @@ Per onderdeel dat afwijkt, staan onze invoer en wat Wikipedia zegt naast elkaar.
 Schrijf bij "Reden" waarom je beslist, als dat iets toevoegt, en kies:
 
 - **Neem Wikipedia over:** het onderdeel wordt wat Wikipedia zegt en volgt Wikipedia weer.
+  Het label "Aangepast" op de pagina van de wedstrijd verdwijnt als er geen onderdeel van jullie meer over is.
 - **Houd onze invoer:** jullie invoer blijft staan.
   De import meldt dit verschil niet nog eens, tenzij Wikipedia iets anders gaat zeggen.
 
