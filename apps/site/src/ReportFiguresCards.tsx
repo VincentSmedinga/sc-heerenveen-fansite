@@ -44,7 +44,11 @@ function Footing({ figures, what }: { figures: Pick<ReportFigures, 'known' | 'pl
  */
 const wholeMatchesColumn = { icon: 'started', name: 'volle wedstrijden' } as const satisfies TableColumn
 
-/** The column of the card Minuten: the share of the playing time, not the minutes (#1998). */
+/**
+ * The column of the card Minuten: the share of the playing time, not the minutes (#1998). It
+ * keeps the icon of the minutes, because the share is the playing time; its word and the % sign
+ * at each figure say which number it is.
+ */
 const playingTimeColumn = { icon: 'minutes', name: 'deel van de speeltijd' } as const satisfies TableColumn
 
 /** The words and columns of a card with a top five. */
