@@ -99,8 +99,9 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   // The theme pages Beker and Europa (#1938), with the cards per season (#1819). The made-up
   // data has cup and European matches, so they have all four cards. The address
   // /wedstrijden/beker-en-europa is gone on purpose, without a redirect, and Per competitie
-  // moved to Historie. Hoe ver we kwamen (#1939) is the card in the narrow column of Beker.
-  '/wedstrijden/beker': ['per-seizoen', 'hoe-ver-we-kwamen', 'uitgeschakeld-door'],
+  // moved to Historie. Hoe ver we kwamen (#1939), Uitgeschakeld door (#1944) and Verlenging en
+  // strafschoppen (#2020) are the cards in the narrow column of Beker.
+  '/wedstrijden/beker': ['per-seizoen', 'hoe-ver-we-kwamen', 'uitgeschakeld-door', 'verlenging-en-strafschoppen'],
   // The theme page Doelpunten (#1815), of a season and of all seasons: the same three cards
   // with an anchor, and Doelpunten in een wedstrijd (#1823) is a fourth. The cards with a link
   // on the theme pages have none (#1818).
