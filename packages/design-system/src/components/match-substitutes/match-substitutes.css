@@ -100,7 +100,7 @@
       grid-template-columns: 1fr 1fr;
     }
 
-    /* One list, such as only our own substitutes, has no second column to share the width with. */
+    /* One list, such as only our own substitutes, has no second column to share the width. */
     &:has(> :only-child) {
       grid-template-columns: 1fr;
     }
