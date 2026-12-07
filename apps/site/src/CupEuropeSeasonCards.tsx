@@ -104,12 +104,20 @@ export function EuropeBySeasonCard({ current, seasons }: { current: string; seas
           appearance="text"
           caption="De Europese seizoenen van sc Heerenveen, het nieuwste bovenaan: het toernooi en hoe ver we kwamen"
           columns={['Seizoen', { more: true, name: 'Toernooi' }, 'Hoe ver']}
-          rows={seasons.map(({ progress, season, tournaments }) => ({
-            cells: [tournaments.join(', '), progressCell(progress)],
-            header: season,
-            href: seasonAddress(seasonThemePath, season, current),
-          }))}
-          // The seasons stand in their order, the newest first.
+          rows={seasons.flatMap(({ progress, season, tournaments }, index): DataTableTextRow[] => {
+            const row = {
+              cells: [tournaments.join(', '), progressCell(progress)],
+              header: season,
+              href: seasonAddress(seasonThemePath, season, current),
+            }
+            const older = seasons[index + 1]?.season
+
+            // Seasons without Europe between this one and the one under it get a row (#2016).
+            return older === undefined || seasonAfter(older, 1) === season
+              ? [row]
+              : [row, { cells: [], gap: true, header: skippedWords(older, season) }]
+          })}
+          // The seasons stand in their order, the newest first, with the gaps between them.
           sortable={false}
         />
       </DataTable.More>
@@ -149,6 +157,24 @@ function progressCell(progress: SeasonProgress): Cell {
   }
 
   return progress.kind === 'unnamed' ? { content: '–', footnote: unnamedRound, sortValue: null } : dash('onbekend')
+}
+
+/** The season `count` seasons after a season: `2003/04` one after `2002/03`. */
+function seasonAfter(season: string, count: number) {
+  const start = Number(season.slice(0, 4)) + count
+
+  return `${start}/${String((start + 1) % 100).padStart(2, '0')}`
+}
+
+/**
+ * What a screen reader hears for the seasons without Europe between two European ones: "geen
+ * Europees voetbal in 2003/04", or "van 2003/04 tot en met 2008/09" for more than one.
+ */
+function skippedWords(older: string, newer: string) {
+  const first = seasonAfter(older, 1)
+  const last = seasonAfter(newer, -1)
+
+  return first === last ? `geen Europees voetbal in ${first}` : `geen Europees voetbal van ${first} tot en met ${last}`
 }
 
 /** A score, such as `2–1`, on one line: a narrow table would break it after its dash. */

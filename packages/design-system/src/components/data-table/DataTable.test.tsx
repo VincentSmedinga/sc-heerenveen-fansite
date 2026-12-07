@@ -119,6 +119,49 @@ describe('DataTable', () => {
     expect(gaps[0]?.querySelectorAll('td')).toHaveLength(1)
   })
 
+  it('shows a gap in a table with text as a sign that a screen reader reads as the words of its header', () => {
+    const { container } = render(
+      <DataTable
+        appearance="text"
+        caption="Europese seizoenen"
+        columns={['Seizoen', 'Toernooi', { fold: true, name: 'Hoe ver' }]}
+        rows={[
+          { cells: ['Europa League', 'Groepsfase'], header: '2025/26' },
+          { cells: [], gap: true, header: 'geen Europees voetbal in 2024/25' },
+          { cells: [], gap: true, header: 'geen Europees voetbal in 2022/23' },
+          { cells: ['Europa League', 'Voorronde'], header: '2023/24' },
+        ]}
+        sortable={false}
+      />,
+    )
+    const gaps = [...container.querySelectorAll('tbody tr.hf-data-table-gap')]
+
+    expect(gaps).toHaveLength(2)
+    expect(gaps[0]?.querySelector('th [aria-hidden="true"]')?.textContent).toBe('⋮')
+    expect(gaps[0]?.querySelector('th .hf-visually-hidden')?.textContent).toBe('geen Europees voetbal in 2024/25')
+    // An empty cell for each column, and the one of a folding column folds with it.
+    expect([...(gaps[0]?.querySelectorAll('td') ?? [])].map((cell) => cell.className)).toEqual([
+      '',
+      'hf-data-table-fold-column',
+    ])
+  })
+
+  it('throws for a table with text and a gap that sorts', () => {
+    expect(() =>
+      renderToStaticMarkup(
+        <DataTable
+          appearance="text"
+          caption="Europese seizoenen"
+          columns={['Seizoen', 'Toernooi']}
+          rows={[
+            { cells: ['Europa League'], header: '2025/26' },
+            { cells: [], gap: true, header: 'geen Europees voetbal in 2024/25' },
+          ]}
+        />,
+      ),
+    ).toThrow('A table with a position, a total row or a gap row cannot sort')
+  })
+
   it('shows an abbreviation as the column header and gives a screen reader the whole word', () => {
     render(
       <DataTable

@@ -1292,6 +1292,43 @@ export const TextTableMoreColumns = meta.story({
   ),
 })
 
+export const TextTableWithGap = meta.story({
+  name: 'Tabel met tekst en een onderbreking',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Ook een rij van een tabel met tekst kan een onderbreking zijn (`gap: true`), zoals de seizoenen zonder Europees voetbal tussen twee seizoenen met. Een schermlezer hoort de woorden van `header` in plaats van het teken.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole('rowheader', { name: 'geen Europees voetbal van 2021/22 tot en met 2023/24' }),
+    ).toBeVisible()
+  },
+  render: () => (
+    <Card aria-labelledby="europa-kop" style={{ maxInlineSize: '21rem' }}>
+      <Heading id="europa-kop" level={2}>
+        Per seizoen
+      </Heading>
+      <DataTable
+        appearance="text"
+        caption="De Europese seizoenen van Testclub, het nieuwste bovenaan: het toernooi en hoe ver we kwamen"
+        columns={['Seizoen', 'Toernooi', 'Hoe ver']}
+        rows={[
+          { cells: ['Conference League', 'Groepsfase'], header: '2025/26', href: '#seizoen' },
+          { cells: ['Europa League', 'Tweede voorronde'], header: '2024/25', href: '#seizoen' },
+          { cells: [], gap: true, header: 'geen Europees voetbal van 2021/22 tot en met 2023/24' },
+          { cells: ['Europa League', 'Derde voorronde'], header: '2020/21', href: '#seizoen' },
+        ]}
+        // The gap stays where it is, so the table does not sort.
+        sortable={false}
+      />
+    </Card>
+  ),
+})
+
 export const TextTableWithBars = meta.story({
   name: 'Tabel met tekst en balken',
   parameters: {
