@@ -95,7 +95,6 @@ De import leest Wikipedia elk uur, en kijkt voor elk onderdeel dat jij invulde (
 - **Wikipedia heeft nog niets:** jouw invoer blijft staan.
   Je hoeft niets te doen.
 - **Wikipedia heeft hetzelfde:** de wedstrijd is niet meer van de redactie, en het onderdeel volgt Wikipedia.
-  Het label "Aangepast" verdwijnt als alle onderdelen zo zijn overgenomen.
   Het logboek zegt dat Wikipedia is bijgekomen.
 - **Wikipedia zegt iets anders:** jouw invoer blijft staan.
   De import schrijft het verschil één keer op, met beide waarden, in het logboek en in de waarschuwing van de import (`pnpm run import:status`).
@@ -112,7 +111,6 @@ Per onderdeel dat afwijkt, staan onze invoer en wat Wikipedia zegt naast elkaar.
 Schrijf bij "Reden" waarom je beslist, als dat iets toevoegt, en kies:
 
 - **Neem Wikipedia over:** het onderdeel wordt wat Wikipedia zegt en volgt Wikipedia weer.
-  Het label "Aangepast" verdwijnt als er geen onderdeel van jullie meer over is.
 - **Houd onze invoer:** jullie invoer blijft staan.
   De import meldt dit verschil niet nog eens, tenzij Wikipedia iets anders gaat zeggen.
 
