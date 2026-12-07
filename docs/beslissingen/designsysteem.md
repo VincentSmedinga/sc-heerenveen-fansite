@@ -2454,6 +2454,8 @@
   Firefox en Safari zijn niet bekeken; zonder `base-select` houden ze de lijst die ze hebben.
 - **Later:** zie _Het menu opent onder het veld en omhoog alleen als het daar niet past, met alleen CSS_.
   De kant en de hoogte van het menu zijn daar vervangen: onder eerst, geen `position-try-order: most-block-size` meer, en de plekken zijn andere dan hier genoemd (er zijn er drie, zonder een plek over de hele breedte van het scherm).
+- **Later:** zie _Het open menu van een keuzelijst met de opmaak van de site toont hoogstens vijf en een halve optie_ (6 december 2026).
+  Het menu heeft nu wel een vaste grens, in opties en niet in pixels; de rest van de breedte en het scherm blijft gelden.
 - **Alternatieven:** precies zo breed als het veld (een lange optie wordt afgekapt of breekt in smalle regels, en het vinkje vraagt zelf ruimte).
   Een vaste maximumhoogte van ongeveer acht opties (een maat die we moeten onderhouden, en op een laag scherm nog te hoog).
   Alleen scrollen binnen het menu, zonder eis aan zoom (laat de zwaarste situatie ongetest).
@@ -2485,6 +2487,8 @@
   JavaScript dat de kant bij het openen meet.
   Een vaste maximumhoogte (zie #668).
 - **Later:** de breedte-regels van _Het menu van een keuzelijst met de opmaak van de site blijft binnen het scherm_ gelden nog, behalve de plek over de hele breedte van het scherm.
+- **Later:** zie _Het open menu van een keuzelijst met de opmaak van de site toont hoogstens vijf en een halve optie_ (6 december 2026).
+  Het menu is nu hoogstens vijf en een halve optie hoog, en de `min-block-size` rekent met die grens; de richting blijft zoals hier.
 
 ## Tabelcijfers in de keuzelijst met seizoenen
 
@@ -6226,3 +6230,30 @@
   - Een adres in lopende tekst dat geen link is, heeft geen eigen element en volgt de basis.
     Chromium breekt zo'n adres op een telefoon met grote tekst met een koppelteken af, zoals "omrop-fryslan".
     Een adres dat de redactie typt, is bijna altijd een link.
+
+## Het open menu van een keuzelijst met de opmaak van de site toont hoogstens vijf en een halve optie
+
+- **Datum:** 6 december 2026
+- **Besluit:** het open menu van een `Select` met `hf-select-styled` toont hoogstens vijf en een halve optie (#1982).
+  Bij vijf opties of minder is het zo hoog als zijn opties en scrolt het niet.
+  Bij zes of meer staat de zesde half in beeld en scrolt het menu.
+  - De grens is `--hf-select-list-size` in `select.css`: vijfenhalf keer de hoogte van een optie, plus de opvulling en de rand van het menu.
+    De hoogte van een optie is de hoogte van een veld (`--hf-size-control`, of `--hf-size-control-small` bij de kleine maat), of een regel met zijn opvulling als dat meer is.
+    Zo groeit de grens mee met de tekstgrootte; alleen de rand van het menu telt in pixels.
+  - Het menu krijgt `block-size: calc-size(max-content, min(size, <de grens>))`, en de `min-block-size` rekent met dezelfde grens.
+    Een lang menu dat onder het veld past, opent dus onder.
+  - De ruimte naast het veld blijft de bovengrens (`max-block-size: stretch` van de browser).
+    Bij grote tekst of op een laag scherm wint die ruimte, en staat de laatste optie niet precies half in beeld.
+  - De richting en de breedte blijven zoals ze waren, en er is geen JavaScript.
+- **Waarom:** met tientallen seizoenen vulde het menu bijna het hele scherm, en scrolde je de pagina en de lijst allebei.
+  Vijf opties zijn makkelijker te overzien dan meer, en een halve optie onderaan laat zien dat de lijst verder gaat.
+  Eén grens voor elke lengte is voorspelbaar.
+  De regel staat in de opmaak van de `Select`, zodat elke lijst met die opmaak hetzelfde doet.
+- **Nadeel:** zonder `calc-size()` valt de regel weg, en is het menu weer zo hoog als de ruimte naast het veld.
+  Een optie die over meer regels afbreekt, is hoger dan de andere, en dan valt de halve optie anders uit.
+- **Alternatieven:** de hoogte van de ruimte naast het veld, zoals het was (te hoog bij een lange lijst).
+  Een vaste grens van ongeveer acht opties, die #668 afwees.
+  Zes en een halve optie (de eerste wens; vijf zijn makkelijker te overzien).
+  Zes opties nog helemaal tonen en pas vanaf zeven scrollen (de grens is dan geen vast getal).
+  JavaScript dat het menu bij weinig ruimte altijd op een halve optie laat eindigen (meer code, en zonder hydratatie werkt het niet).
+  De grens alleen voor de seizoenskiezer (een latere lijst met dezelfde opmaak doet dan iets anders).

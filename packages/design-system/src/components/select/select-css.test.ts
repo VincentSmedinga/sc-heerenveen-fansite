@@ -55,7 +55,20 @@ describe('the open list in select.css', () => {
   it('is as tall as its content, or half of the screen minus the field, and never taller than its room', () => {
     expect(css).not.toMatch(/max-block-size: none/)
     expect(css).toMatch(
-      /min-block-size: calc-size\(\s*max-content,\s*min\(size, calc\(\(100dvb - anchor-size\(block\)\) \/ 2 - var\(--hf-space-xs\) \* 2 - 1px\)\)\s*\);/,
+      /min-block-size: calc-size\(\s*max-content,\s*min\(\s*size,\s*var\(--hf-select-list-size\),\s*calc\(\(100dvb - anchor-size\(block\)\) \/ 2 - var\(--hf-space-xs\) \* 2 - 1px\)\s*\)\s*\);/,
+    )
+  })
+
+  it('shows at most five and a half options, of the height of an option in each size', () => {
+    expect(css).toContain('block-size: calc-size(max-content, min(size, var(--hf-select-list-size)));')
+    expect(css).toContain(
+      '--hf-select-list-size: calc(var(--hf-select-option-size) * 5.5 + var(--hf-space-xs) * 2 + 2px);',
+    )
+    expect(css).toMatch(
+      /&::picker\(select\) \{[^}]*--hf-select-option-size: max\(var\(--hf-size-control\), calc\(1lh \+ var\(--hf-space-s\) \* 2\)\);/,
+    )
+    expect(css).toMatch(
+      /&\.hf-size-small::picker\(select\) \{\s*--hf-select-option-size: max\(var\(--hf-size-control-small\), calc\(1lh \+ var\(--hf-space-xs\) \* 2\)\);/,
     )
   })
 
@@ -66,7 +79,7 @@ describe('the open list in select.css', () => {
     expect(css.match(/@position-try /g)!.length).toBeLessThanOrEqual(5)
   })
 
-  it('scrolls itself and not the page, with no fixed height', () => {
+  it('scrolls itself and not the page, with a height in options and not in pixels', () => {
     expect(css).toContain('overscroll-behavior: contain')
     expect(css).not.toMatch(/(?:max-)?block-size: \d/)
     expect(css).not.toMatch(/max-height/)
