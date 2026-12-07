@@ -199,11 +199,10 @@ describe('the rows per match of the card Hoe hij speelde', () => {
   })
 
   it('has a closed block with the parts per season, the oldest first, the total of the bar, and a footnote', () => {
-    const html = withoutIcons(
-      renderToStaticMarkup(
-        <PlayerHowCard how={how({ counted: 100, substituted: 18, whole: 74 })} perMatch={perMatch} />,
-      ),
+    const full = renderToStaticMarkup(
+      <PlayerHowCard how={how({ counted: 100, substituted: 18, whole: 74 })} perMatch={perMatch} />,
     )
+    const html = withoutIcons(full)
     const rows = [...html.matchAll(/<tr[^>]*><th scope="row"[^>]*>(.*?)<\/th>(.*?)<\/tr>/g)].map(
       ([, header, cells]) => [
         header?.replace(/<[^>]+>/g, ''),
@@ -218,7 +217,19 @@ describe('the rows per match of the card Hoe hij speelde', () => {
       ['2026/27', '4', '0', '8', '0'],
       ['Totaal', '74', '18', '8', '0'],
     ])
-    expect(html).toContain('H: de hele wedstrijd · Gw: gewisseld · In: ingevallen · Wg: weggestuurd.')
+    // Gewisseld and Ingevallen are the columns of tableColumns, with their icons and words.
+    const head = full.slice(full.indexOf('<thead'), full.indexOf('</thead>'))
+
+    expect([...head.matchAll(/<th[^>]*>(.*?)<\/th>/g)].map(([, cell]) => cell?.replace(/<[^>]+>/g, ''))).toEqual([
+      'Seizoen',
+      'Hde hele wedstrijd',
+      'gewisseld',
+      'ingevallen',
+      'Wgweggestuurd',
+    ])
+    expect(head).toContain('hf-match-icon-arrow-out')
+    expect(head).toContain('hf-match-icon-arrow-in')
+    expect(full.replace(/<[^>]+>/g, '')).toContain(' gewisseld ingevallen. H: de hele wedstrijd · Wg: weggestuurd.')
     expect(html).toContain('Telt alleen de wedstrijden met een opstelling.')
   })
 })

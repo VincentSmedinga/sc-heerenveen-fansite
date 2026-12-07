@@ -10788,9 +10788,9 @@
   Bij Beker en Europa krijgen de balkjes hoogstens ongeveer drie keer de gewone breedte, zodat een paar wedstrijden geen dikke blokken worden.
 - **Alternatieven:** even grote blokjes met alleen een kleur, zonder minuten; een balkje dat bij een basisplaats op de grond staat en bij invallen van boven hangt (leest zonder kleur, maar moet je leren); één seizoen met een keuze van seizoen (een nieuwe knop en een andere reikwijdte dan de `SplitBar`); de rijen in plaats van de `SplitBar`; een eigen teken voor een invaller die op de bank bleef; altijd 90 minuten als vol balkje; altijd minstens 34 plaatsen, ook bij Beker en Europa; een lege rij voor een seizoen zonder wedstrijd in de keuze; de naam "Hoe hij speelde per seizoen" voor de uitklapper.
 - **Keuzes bij het bouwen:**
-  - De kolommen H, Gw, In en Wg zijn afkortingen, met de volle woorden in de regel onder de tabel.
-    `tableColumns` heeft wel Ingevallen en Gewisseld, maar met een pictogram, en geen kolom voor De hele wedstrijd of Weggestuurd.
-    Vier kolommen met letters lezen beter dan twee pictogrammen naast twee letters.
+  - Gewisseld en Ingevallen zijn de kolommen van `tableColumns`, met hun pictogram en hun woord in de legenda, zoals in elke tabel van de site.
+    `tableColumns` heeft geen kolom voor De hele wedstrijd en Weggestuurd, dus die zijn de letters H en Wg.
+    De regel onder de tabel noemt eerst de pictogrammen met hun woord, en dan H en Wg met hun woorden.
   - Een seizoen met een deel van de opstellingen krijgt in de tabel een sterretje, met de voetnoot "Telt alleen de wedstrijden met een opstelling."
     Zo noemt de regel geen lange rij seizoenen bij een speler uit de jaren negentig.
   - Een seizoen zonder enige wedstrijd van de club in de database krijgt ook bij Alles geen rij: er is niets om te tekenen.

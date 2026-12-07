@@ -10,6 +10,8 @@ import {
   type MatchBarsLegendPart,
   SplitBar,
   Strong,
+  tableColumns,
+  tableLegend,
   Text,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
@@ -52,13 +54,28 @@ export function howSentence({ cameOn, counted, sentOff, substituted, whole }: Ho
   return `${first} ${rest}.`
 }
 
-/** The columns of the table In cijfers per seizoen, in the order of the `SplitBar`. */
+/**
+ * The columns of the table In cijfers per seizoen, in the order of the `SplitBar`. Gewisseld
+ * and Ingevallen are those of `tableColumns`, with their icons; De hele wedstrijd and
+ * Weggestuurd have no column there, so they are letters.
+ */
 const howColumns = [
-  { abbreviation: 'H', name: 'De hele wedstrijd' },
-  { abbreviation: 'Gw', name: 'Gewisseld' },
-  { abbreviation: 'In', name: 'Ingevallen' },
-  { abbreviation: 'Wg', name: 'Weggestuurd' },
+  { abbreviation: 'H', name: 'de hele wedstrijd' },
+  tableColumns.substitutedOff,
+  tableColumns.substituted,
+  { abbreviation: 'Wg', name: 'weggestuurd' },
 ] as const
+
+/**
+ * The legend under the table: the icon and the word of the columns of `tableColumns`, then the
+ * letters and their words.
+ */
+const howLegend = (
+  <>
+    {tableLegend([tableColumns.substitutedOff, tableColumns.substituted], { fullStop: true })} H: de hele wedstrijd ·
+    Wg: weggestuurd.
+  </>
+)
 
 /** The footnote of a season of which only some matches have a line-up. */
 export const someLineupsFootnote = 'Telt alleen de wedstrijden met een opstelling.'
@@ -172,7 +189,7 @@ function HowPerSeasonTable({ how, seasons }: { how: HowHePlayed; seasons: HowPer
       <DataTable
         caption="Hoe hij speelde per seizoen, het oudste seizoen eerst, met het totaal onderaan"
         columns={['Seizoen', ...howColumns]}
-        legend={`${howColumns.map(({ abbreviation, name }) => `${abbreviation}: ${name.toLowerCase()}`).join(' · ')}.`}
+        legend={howLegend}
         rows={[
           ...seasons.map(({ how: part, season, someLineups }) => ({
             cells: cells(part),
