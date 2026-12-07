@@ -3,6 +3,8 @@ import type { PublicLeagueResult, PublicMatch, PublicStandingsRow } from '@fansi
 import { competitions } from '@fansite/db/schema'
 import { describe, expect, it } from 'vitest'
 
+import type { CompetitionChoice } from './competition'
+
 import {
   type AllMatch,
   attendanceBySeasonOf,
@@ -34,6 +36,7 @@ import {
   streaksOf,
   topFiveOf,
   topScorersOf,
+  winStreaksOf,
 } from './matches'
 
 const match = (round: string, status: PublicMatch['status'], matchDate: string): PublicMatch => ({
@@ -2533,6 +2536,96 @@ describe('recordsOf', () => {
       unbeaten: undefined,
       winless: undefined,
     })
+  })
+})
+
+describe('winStreaksOf', () => {
+  // A match for each letter, W a win, D a draw and L a loss, a day apart from `first`.
+  const games = (letters: string, season = '2001/02', first = 1, extra: Partial<PublicMatch> = {}): AllMatch[] =>
+    [...letters].map((letter, index) => ({
+      ...match(`Speelronde ${first + index}`, 'played', `2026-01-01`),
+      clubName: null,
+      clubSlug: null,
+      goalsAgainst: letter === 'W' ? 0 : 1,
+      goalsFor: letter === 'L' ? 0 : 1,
+      matchDate: new Date(Date.UTC(2001, 0, first + index)).toISOString().slice(0, 10),
+      opponentCountry: null,
+      season,
+      ...extra,
+    }))
+
+  // Each series as its length and the day of its first match.
+  const shapeOf = (matches: AllMatch[], choice: CompetitionChoice = 'all') =>
+    winStreaksOf(matches, choice).map(({ matches: wins }) => `${wins.length} ${wins[0]?.matchDate}`)
+
+  it('has the record alone with every series of the length after it, the newest first', () => {
+    expect(shapeOf(games('WWLWWWLWWLW'))).toEqual(['3 2001-01-04', '2 2001-01-08', '2 2001-01-01'])
+  })
+
+  it('has every series as long as a shared record, and none of the length after it', () => {
+    expect(shapeOf(games('WWWLWWLWWWD'))).toEqual(['3 2001-01-08', '3 2001-01-01'])
+  })
+
+  it('counts a shoot-out won as a win, and a shoot-out lost as no win', () => {
+    const matches = [
+      ...games('W'),
+      ...games('D', '2001/02', 2, { competition: 'KNVB Beker', penaltiesAgainst: 3, penaltiesFor: 4 }),
+      ...games('WW', '2001/02', 3),
+      ...games('D', '2001/02', 5, { competition: 'KNVB Beker', penaltiesAgainst: 5, penaltiesFor: 4 }),
+      ...games('W', '2001/02', 6),
+    ]
+
+    expect(shapeOf(matches)).toEqual(['4 2001-01-01'])
+  })
+
+  it('skips a match without a score, so it does not break a series', () => {
+    const matches = [
+      ...games('W'),
+      ...games('W', '2001/02', 2, { goalsAgainst: null, goalsFor: null, status: 'result_unknown' }),
+      ...games('W', '2001/02', 3),
+      ...games('L', '2001/02', 4),
+    ]
+
+    expect(winStreaksOf(matches).map(({ matches: wins }) => wins.map((win) => win.matchDate))).toEqual([
+      ['2001-01-01', '2001-01-03'],
+    ])
+  })
+
+  it('runs a series over two seasons, keeping the season of each match', () => {
+    const matches = [...games('LWW', '2001/02'), ...games('WL', '2002/03', 4)]
+
+    expect(winStreaksOf(matches)[0]?.matches.map(({ season }) => season)).toEqual(['2001/02', '2001/02', '2002/03'])
+  })
+
+  it('says a series still runs when it ends with the latest played match of the choice', () => {
+    const later = games('W', '2001/02', 9, { goalsAgainst: null, goalsFor: null, status: 'scheduled' })
+
+    expect(winStreaksOf([...games('WWLWW'), ...later]).map(({ running }) => running)).toEqual([true, false])
+    expect(winStreaksOf(games('WWLWWL')).map(({ running }) => running)).toEqual([false, false])
+  })
+
+  it('counts the matches of the choice, so a cup tie breaks no series of the league', () => {
+    const matches = [
+      ...games('W'),
+      ...games('L', '2001/02', 2, { competition: 'KNVB Beker' }),
+      ...games('W', '2001/02', 3),
+    ]
+
+    expect(shapeOf(matches, 'league')).toEqual(['2 2001-01-01'])
+    expect(shapeOf(matches, 'all')).toEqual([])
+  })
+
+  it('has nothing without two wins in a row', () => {
+    expect(winStreaksOf(games('WLWDW'))).toEqual([])
+    expect(winStreaksOf([])).toEqual([])
+  })
+
+  it('has the longest series of one season as long as Gewonnen of streaksOf', () => {
+    const matches = games('WWDWWWWLWWWD')
+    const won = streaksOf(matches, 'league').streaks.find(({ label }) => label === 'Gewonnen')
+
+    expect(won?.longest).toBe(4)
+    expect(winStreaksOf(matches, 'league')[0]?.matches).toHaveLength(won?.longest ?? 0)
   })
 })
 

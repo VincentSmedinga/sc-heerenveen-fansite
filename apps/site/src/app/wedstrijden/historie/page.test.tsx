@@ -133,7 +133,7 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/historie', () => {
-  it('has the theme as its only h1, then the chart, the seasons, the head coaches, Per competitie, Mijlpalen and Records as h2', async () => {
+  it('has the theme as its only h1, then the chart, the seasons, the head coaches, Per competitie, Mijlpalen, Zegereeksen and Records as h2', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual([
@@ -143,6 +143,7 @@ describe('the page /wedstrijden/historie', () => {
       '2 resultaten-per-hoofdtrainer',
       '2 per-competitie',
       '2 mijlpalen',
+      '2 zegereeksen',
       '2 records-link-heading',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Historie</h1>')
@@ -156,7 +157,7 @@ describe('the page /wedstrijden/historie', () => {
 
     expect(sections.map(([, label]) => label)).toEqual([
       'De seizoenen op een rij',
-      'De hoofdtrainers, de competities, de mijlpalen en de records',
+      'De hoofdtrainers, de competities, de mijlpalen, de zegereeksen en de records',
     ])
     // The chart comes before both columns, in a cell of its own over the width of the page.
     expect(html.indexOf('id="seizoen-voor-seizoen"')).toBeLessThan(sections[0]!.index)
@@ -337,8 +338,9 @@ describe('the page /wedstrijden/historie', () => {
   it('asks for the pages of the matches of the rows only', async () => {
     await render()
 
-    expect(vi.mocked(getMatchPages).mock.calls[0]?.[0]).toMatchObject([
-      { competition: 'Eredivisie', season: '2025/26' },
+    // The card Zegereeksen asks for the pages of its own matches too (see below).
+    expect(vi.mocked(getMatchPages).mock.calls.map(([matches]) => matches)).toContainEqual([
+      expect.objectContaining({ competition: 'Eredivisie', opponent: 'Testdorp FC', season: '2025/26' }),
     ])
   })
 
@@ -351,7 +353,7 @@ describe('the page /wedstrijden/historie', () => {
     const html = await render()
 
     expect(html).not.toContain('mijlpalen')
-    expect(html).toContain('aria-label="De hoofdtrainers, de competities en de records"')
+    expect(html).toContain('aria-label="De hoofdtrainers, de competities, de zegereeksen en de records"')
   })
 
   it('shows the page without the card Mijlpalen when the standings can not be read', async () => {
@@ -364,6 +366,53 @@ describe('the page /wedstrijden/historie', () => {
     expect(html).not.toContain('id="mijlpalen"')
     expect(html).toContain('id="resultaten-per-hoofdtrainer"')
     expect(error).toHaveBeenCalledWith('Could not read the milestones for /wedstrijden/historie: down')
+  })
+
+  it('has the card Zegereeksen under Mijlpalen and over Records, with its series closed', async () => {
+    const html = await render()
+    const card = cardOf(html, 'zegereeksen')
+
+    expect(html.indexOf('id="mijlpalen"')).toBeLessThan(html.indexOf('id="zegereeksen"'))
+    expect(html.indexOf('id="zegereeksen"')).toBeLessThan(html.indexOf('id="records-link-heading"'))
+    // The win in the Eerste divisie of 1991/92 and the first of 2025/26: a draw follows.
+    expect(card.replaceAll(/<[^>]*>/g, ' ').replaceAll(/\s+/g, ' ')).toContain(
+      '2 1 sep 1991 tot 20 sep 2025 Seizoenen 1991/92 tot 2025/26. De 2 wedstrijden van 1 sep 1991 tot 20 sep 2025',
+    )
+    expect(card).toContain('<details class="hf-disclosure hf-disclosure-plain">')
+    expect(card).not.toContain('Loopt nog')
+    expect(card).toContain('Alle wedstrijden tellen, ook de beker en Europa. Een zege na strafschoppen telt mee.')
+  })
+
+  it('follows the choice with Zegereeksen, and has no card without two wins in a row', async () => {
+    expect(cardOf(await render({ competitie: 'eredivisie' }), 'zegereeksen')).toContain('Alleen de competitie telt.')
+
+    const cup = await render({ competitie: 'beker' })
+
+    expect(cup).not.toContain('zegereeksen')
+    expect(cup).toContain('aria-label="De hoofdtrainers, de competities, de mijlpalen en de records"')
+  })
+
+  it('asks for the pages of the matches of the series only', async () => {
+    await render()
+
+    expect(vi.mocked(getMatchPages).mock.calls.map(([matches]) => matches)).toContainEqual([
+      expect.objectContaining({ matchDate: '1991-09-01', season: '1991/92' }),
+      expect.objectContaining({ matchDate: '2025-09-20', season: '2025/26' }),
+    ])
+  })
+
+  it('shows the page without the card Zegereeksen when the pages of its matches can not be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getMatchPages).mockImplementation(async (wanted) =>
+      wanted.length === 2 ? Promise.reject(new Error('down')) : new Map(),
+    )
+
+    const html = await render()
+
+    expect(html).not.toContain('id="zegereeksen"')
+    expect(html).toContain('id="mijlpalen"')
+    expect(error).toHaveBeenCalledWith('Could not read the series of wins for /wedstrijden/historie: down')
   })
 
   it('credits Wikipedia and the old fansite when matches come from it', async () => {
@@ -395,8 +444,8 @@ describe('the page /wedstrijden/historie', () => {
 
     expect(html).not.toContain('resultaten-per-hoofdtrainer')
     expect(html).not.toContain('De hoofdtrainers')
-    // The second column then has the cards Per competitie, Mijlpalen and Records.
-    expect(html).toContain('aria-label="De competities, de mijlpalen en de records"')
+    // The second column then has the cards Per competitie, Mijlpalen, Zegereeksen and Records.
+    expect(html).toContain('aria-label="De competities, de mijlpalen, de zegereeksen en de records"')
     expect(html).toContain('id="records-link-heading"')
     expect(html).toContain('id="de-seizoenen"')
     expect(error).toHaveBeenCalledWith('Could not read the results per head coach for /wedstrijden/historie: down')

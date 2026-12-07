@@ -118,11 +118,17 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   ],
   // The theme page Europa (#1938), split from Beker en Europa as Beker above.
   '/wedstrijden/europa': ['per-seizoen', 'europa-per-land'],
-  // The theme page Historie (#1816): the chart, the table of the seasons, the head coaches and
-  // Per competitie (#1938).
+  // The theme page Historie (#1816): the chart, the table of the seasons, the head coaches,
+  // Per competitie (#1938) and Zegereeksen (#2013), from the two wins in a row of the seed.
   // The card Mijlpalen (#1824, anchor `mijlpalen`) needs 250 matches of the Eredivisie in the
   // standings, which the made-up data has not, so it is not published here.
-  '/wedstrijden/historie': ['seizoen-voor-seizoen', 'de-seizoenen', 'resultaten-per-hoofdtrainer', 'per-competitie'],
+  '/wedstrijden/historie': [
+    'seizoen-voor-seizoen',
+    'de-seizoenen',
+    'resultaten-per-hoofdtrainer',
+    'per-competitie',
+    'zegereeksen',
+  ],
   // The theme page Resultaten (#1814), of a season and of all seasons: the same four cards
   // with an anchor; Per dag van de week came with #1822.
   '/wedstrijden/resultaten': ['uitslagen-geteld', 'per-dag-van-de-week', 'thuis-en-uit', 'records'],
