@@ -1309,12 +1309,12 @@ export function ScoreCountsView({
                       // The ring goes clockwise from the top: the goals against first, so the
                       // goals for come after them and sit at the left, as in "45–31".
                       { label: 'Tegen', tone: 'negative', value: goals.against },
-                      { label: 'Gemaakt', tone: 'positive', value: goals.for },
+                      { label: 'Voor', tone: 'positive', value: goals.for },
                     ]}
                     title="Doelsaldo"
                   />
                 </DonutChart.Group>
-                <Text className="hf-visually-hidden">{`Doelpunten: ${formatNumber(goals.for)} gemaakt, ${formatNumber(goals.against)} tegen.`}</Text>
+                <Text className="hf-visually-hidden">{`Doelpunten: ${formatNumber(goals.for)} voor, ${formatNumber(goals.against)} tegen.`}</Text>
               </>
             )}
             <DataTable.Group rowLength={scoreRowLength(counts)}>

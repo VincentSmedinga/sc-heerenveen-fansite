@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest'
 
 import type { AllMatch } from './matches'
 
-import { type LeagueTotals, leagueTotalsOf, milestoneName, milestonesOf, nextMilestoneName } from './milestones'
+import {
+  type LeagueTotals,
+  leagueTotalsOf,
+  milestoneName,
+  milestoneShortName,
+  milestonesOf,
+  nextMilestoneName,
+} from './milestones'
 import { earlierResults } from './test-results'
 
 const [base] = earlierResults as [AllMatch]
@@ -181,6 +188,9 @@ describe('the words', () => {
     expect(milestoneName('matches', 1000)).toBe('1.000e Eredivisie-wedstrijd')
     expect(milestoneName('wins', 100)).toBe('100e overwinning in de Eredivisie')
     expect(milestoneName('goals', 1500)).toBe('1.500e doelpunt in de Eredivisie')
+    expect(milestoneShortName('matches', 1000)).toBe('1.000e wedstrijd')
+    expect(milestoneShortName('wins', 500)).toBe('500e overwinning')
+    expect(milestoneShortName('goals', 1500)).toBe('1.500e doelpunt')
     expect(nextMilestoneName('wins', 500)).toBe('de 500e overwinning')
     expect(nextMilestoneName('matches', 1250)).toBe('de 1.250e wedstrijd')
     expect(nextMilestoneName('goals', 2000)).toBe('het 2.000e doelpunt')

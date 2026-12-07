@@ -19,11 +19,20 @@ export type BarListRow = {
   highlight?: boolean
   /** The name of the row, such as a season. A link is fine: the bar is not part of it. */
   label: ReactNode
+  /**
+   * The number as the row shows it, when that is not `value` itself, such as a share of a
+   * whole as `87,5%`. The bar still follows `value`, and `unit` is not added.
+   */
+  text?: string | undefined
   /** The number the bar is as long as, and the number the row shows as text. */
   value: number
   /** The row is only there on a wide screen, so a narrow one gets a shorter list. */
   wideOnly?: boolean
 }
+
+/** The text of the number of a row: its own `text`, or the number and the unit. */
+const shownValue = ({ text, value }: Pick<BarListRow, 'text' | 'value'>, unit: string) =>
+  text ?? `${formatNumber(value)}${unit}`
 
 /**
  * A list of lying bars, one row per name: the name, the bar and the number after it. The name
@@ -35,7 +44,7 @@ export type BarListRow = {
 export const BarList = ({ className, rows, unit = '', wide = false, ...props }: BarListProps) => {
   const shares = sharesOf(rows.map(({ value }) => value))
   // The number column is as wide as the longest number, so four digits (minutes) don't spill.
-  const digits = Math.max(0, ...rows.map(({ value }) => formatNumber(value).length + unit.length))
+  const digits = Math.max(0, ...rows.map((row) => shownValue(row, unit).length))
 
   return (
     <ul
@@ -44,7 +53,7 @@ export const BarList = ({ className, rows, unit = '', wide = false, ...props }: 
       role="list"
       style={{ '--hf-bar-list-digits': digits, ...props.style } as CSSProperties}
     >
-      {rows.map(({ highlight, label, value, wideOnly }, index) => (
+      {rows.map(({ highlight, label, text, value, wideOnly }, index) => (
         <li
           className={classNames(
             'hf-bar-list-row',
@@ -60,7 +69,7 @@ export const BarList = ({ className, rows, unit = '', wide = false, ...props }: 
               style={{ '--hf-bar-list-share': shares?.[index] ?? 0 } as CSSProperties}
             />
           </span>
-          <span className="hf-bar-list-value">{`${formatNumber(value)}${unit}`}</span>
+          <span className="hf-bar-list-value">{shownValue({ text, value }, unit)}</span>
         </li>
       ))}
     </ul>

@@ -5874,6 +5874,7 @@
 - **Nadeel:** op 320 pixels schuift de tabel van Doelpunten in een wedstrijd een klein stuk.
   Een kleiner vierkantje scheelt ongeveer 8 pixels en lost dat niet op.
 - **Alternatieven:** het vierkantje in de naam van de kolom zetten (een schermlezer leest het dan voor); een tabel zonder vierkantjes, met alleen de legenda erboven; de kolomkopjes laten afbreken, zoals elke tabel.
+- **Later:** sinds 7 december 2026 heten de kopjes Voor en Tegen (#1998); de marker blijft.
 
 ## Een staaf van `BarChart` kan gearceerd zijn, voor een getal dat minder zeker is
 
@@ -6327,3 +6328,13 @@
   De kaart Hoe hij speelde is de eerste die het gebruikt (#2008).
   Staal 500 ligt het dichtst bij het gedempte blauw van het ontwerp en haalt 3:1 op het zachte vlak; staal 400 haalt meer, maar is lichter dan het ontwerp.
 - **Alternatieven:** `BarChart` eenmaal per rij (een as per rij, andere tonen, en de arcering in de kleur van de balk); de tonen en de arcering aan `BarChart` toevoegen (maakt een al groot onderdeel nog groter, voor een ander patroon); een hoogte in rem, die met de tekst meegroeit; de tint van de grondlijn onder de arcering, met een lichter blauw (staal 400) voor de lijnen in donker.
+
+## Een smalle kolom van `InputTable` is zo breed als het woord van zijn label
+
+- **Datum:** 7 december 2026
+- **Besluit:** in een kolom met `width: 'narrow'` tellen de rasters van het veld de breedte van het label mee, en het label krijgt geen afbreekstreepje (#1998).
+  De kolom is dan zo breed als het label, zoals "Rugnummer", en nooit smaller dan 4,5 rem.
+- **Waarom:** de rasters van `Field` mogen sinds #1791 krimpen tot niets (`minmax(0, 1fr)`), zodat een veld bij grote tekst op een telefoon smal genoeg wordt.
+  Daardoor zag `min-content` het label niet meer, bleef de kolom 4,5 rem (72 pixels) en brak "Rugnummer" (89 pixels) midden in het woord.
+  Gemeten met de tekst van de browser op 200% staat het label nu op één regel: 178 pixels, op 320 en 360 pixels breed en op een breed scherm.
+- **Alternatieven:** het label laten afbreken met een streepje bij grote tekst op een telefoon ("Rugnum-mer"); de kolom breder maken voor alle velden (een minuut heeft dat niet nodig).

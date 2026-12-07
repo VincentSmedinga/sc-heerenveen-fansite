@@ -25,8 +25,8 @@ const height = { '--hf-bar-chart-height': '9rem' } as CSSProperties
 
 /**
  * The card of the theme page Doelpunten with the matches by the goals in them: in how many
- * matches sc Heerenveen scored 0, 1, 2, 3 and 4 or more goals (Gemaakt) and in how many it
- * conceded that many (Gekregen), as a chart with two bars on each place on one scale, with
+ * matches sc Heerenveen scored 0, 1, 2, 3 and 4 or more goals (Voor) and in how many it
+ * conceded that many (Tegen), as a chart with two bars on each place on one scale, with
  * the same numbers in a table (see `BarChart.WithTable`, which puts it beside the chart from
  * 40rem and otherwise under the sentence). The sentence under the chart says in how many
  * matches we didn't score and in how many we kept a clean sheet; the second is the number of
@@ -69,9 +69,9 @@ export function GoalsInAMatchCard({
       <BarChart.WithTable>
         <Text>
           <BarChart.Swatch tone="plain" />
-          Gemaakt
+          Voor
           <BarChart.Swatch style={{ marginInlineStart: '1rem' }} tone="negative" />
-          Gekregen
+          Tegen
         </Text>
         <BarChart
           axis={{ labels: axisLabels, title: 'Aantal doelpunten' }}
@@ -82,11 +82,11 @@ export function GoalsInAMatchCard({
         />
         <GoalsInAMatchSentence clean={clean} none={scored[0] ?? 0} />
         <DataTable
-          caption="Aantal wedstrijden met 0, 1, 2, 3 of 4 en meer doelpunten gemaakt en gekregen"
+          caption="Aantal wedstrijden met 0, 1, 2, 3 of 4 en meer doelpunten voor en tegen"
           columns={[
             'Doelpunten',
-            { marker: <BarChart.Swatch tone="plain" />, name: 'Gemaakt' },
-            { marker: <BarChart.Swatch tone="negative" />, name: 'Gekregen' },
+            { marker: <BarChart.Swatch tone="plain" />, name: 'Voor' },
+            { marker: <BarChart.Swatch tone="negative" />, name: 'Tegen' },
           ]}
           rows={rowHeaders.map((header, index) => ({
             cells: [scored[index] ?? 0, conceded[index] ?? 0],

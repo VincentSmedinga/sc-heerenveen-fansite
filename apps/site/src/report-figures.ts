@@ -1,6 +1,7 @@
 import type { PlayerReportStats } from '@fansite/db/match-reports'
 import type { PlayerFiguresRow, TopScorersTableRow } from '@fansite/design-system'
 
+import { formatNumber } from '@fansite/design-system/number'
 import { capitaliseName } from '@fansite/shared/player-name'
 
 import { playerHref } from './player-address'
@@ -69,6 +70,28 @@ export type ReportFigures = {
  */
 export const reportsCoverSeason = ({ known, played }: Pick<ReportFigures, 'known' | 'played'>) =>
   played > 0 && known * 2 >= played
+
+/**
+ * The minutes of a player as a share of the most he could have played (`maxMinutes`), as the
+ * cards Minuten show it (#1998): `100%` for all of them, and one decimal for less, such as
+ * `87,5%`. A share that rounds up to 100 stays `99,9%`, so only a player who played every
+ * minute has `100%`.
+ */
+export function playingTimeShare(minutes: number, maxMinutes: number): string {
+  if (minutes >= maxMinutes) {
+    return '100%'
+  }
+
+  return `${formatNumber(Math.min(99.9, Math.round((minutes / maxMinutes) * 1000) / 10), 1)}%`
+}
+
+/** The line under a card Minuten: what its shares are of. */
+export const maxMinutesSentence = ({ known, maxMinutes }: Pick<ReportFigures, 'known' | 'maxMinutes'>) =>
+  `Van het maximum van ${formatNumber(maxMinutes)} minuten in ${known} ${known === 1 ? 'wedstrijd' : 'wedstrijden'}.`
+
+/** The places of the minutes with the share of each in their text (`playingTimeShare`). */
+export const withPlayingTimeShares = (rows: readonly TopScorersTableRow[], maxMinutes: number): TopScorersTableRow[] =>
+  rows.map((row) => ({ ...row, text: playingTimeShare(row.goals, maxMinutes) }))
 
 /**
  * The rows of the table of all the players: everybody who stood in a report, the most minutes
