@@ -112,7 +112,7 @@ claude mcp remove ds
 claude mcp add --transport http ds https://ds.heerenveen.org/mcp/
 ```
 
-Agents in deze repository gebruiken de lokale server van Storybook (zie `AGENTS.md`); die heeft ook de gereedschappen om te ontwikkelen en te testen, en toont de worktree waarin hij draait.
+Agents in deze repository lezen de documentatie met `storybook tools`, zonder server (zie _Reading the design system_ in `AGENTS.md`); dat toont hun eigen worktree.
 
 **Een beperking voor agents in datacenters:** AI-agents die in een datacenter draaien, kunnen door de beveiliging van mijn.host geweigerd worden, op <https://ds.heerenveen.org> en op de MCP-server.
 Ze krijgen dan de wachtpagina "One moment, please..." of een andere weigering.
