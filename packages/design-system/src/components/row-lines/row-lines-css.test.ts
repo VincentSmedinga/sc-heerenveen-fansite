@@ -59,6 +59,7 @@ const row = new RegExp(
     .concat([
       String.raw`\.hf-description-list-stacked > div[^ >+~]*$`,
       String.raw`\.hf-match-pitch-roster-list > li[^ >+~]*$`,
+      String.raw`\.hf-list-lines > li[^ >+~]*$`,
     ])
     .join('|'),
 )
@@ -80,6 +81,7 @@ const dense = [
   '.hf-on-this-day-match',
   '.hf-round-results-match',
   '.hf-match-pitch-roster-list > li',
+  '.hf-list-lines > li',
 ]
 
 describe('the lines between the rows of a list', () => {

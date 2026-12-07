@@ -136,9 +136,7 @@ describe('the figures of the matches', () => {
     const html = textOf(
       <CleanSheetsCard
         competition="all"
-        count={1}
         matches={many as unknown as PublicMatch[]}
-        now={new Date('2026-11-30T12:00:00Z')}
         search={{
           cleanSheets: () => ({ count: 1001, href: '/' }),
           score: () => undefined,

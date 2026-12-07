@@ -25,33 +25,25 @@ describe('a crowded place', () => {
 })
 
 describe('cleanSheetsSentence', () => {
-  const last = {
-    dateText: null,
-    goalsAgainst: 0,
-    goalsFor: 2,
-    home: false,
-    kickoffAt: null,
-    matchDate: '2026-10-18',
-    opponent: 'NEC',
-    status: 'played',
-  } as never
-  const now = new Date('2026-10-23T13:40:00Z')
-
-  it('names the matches played, the score, the side, the opponent and the day', () => {
-    expect(cleanSheetsSentence({ last, played: 39, sheets: 9 }, now)).toEqual({
+  it('names the number of times and the matches played, and not the last time', () => {
+    expect(cleanSheetsSentence({ played: 39, sheets: 9 })).toEqual({
       count: '9 keer',
-      rest: 'de nul gehouden in 39 wedstrijden. De laatste keer: 2–0 uit bij NEC, zo 18 okt.',
+      rest: 'de nul gehouden in 39 wedstrijden',
+    })
+    expect(cleanSheetsSentence({ played: 1, sheets: 1 })).toEqual({
+      count: '1 keer',
+      rest: 'de nul gehouden in 1 wedstrijd',
     })
   })
 
-  it('says "Nog niet" and nothing about the last time without a clean sheet this season', () => {
-    expect(cleanSheetsSentence({ last: undefined, played: 3, sheets: 0 }, now)).toEqual({
+  it('says "Nog niet" without a clean sheet this season', () => {
+    expect(cleanSheetsSentence({ played: 3, sheets: 0 })).toEqual({
       rest: 'Nog niet de nul gehouden dit seizoen.',
     })
   })
 
   it('says without "nog" that a season that is over had no clean sheet', () => {
-    expect(cleanSheetsSentence({ last: undefined, played: 3, sheets: 0 }, now, '1991/92')).toEqual({
+    expect(cleanSheetsSentence({ played: 3, sheets: 0 }, '1991/92')).toEqual({
       rest: 'In 1991/92 hebben we de nul niet gehouden.',
     })
   })
