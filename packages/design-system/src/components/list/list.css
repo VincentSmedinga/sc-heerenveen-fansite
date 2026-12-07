@@ -79,3 +79,14 @@
     }
   }
 }
+
+/*
+ * A list with lines: no marker and no indent, as a plain list. The line above each item and its
+ * space are in row-lines.css.
+ */
+@layer hf.components {
+  .hf-list-lines {
+    list-style-type: none;
+    padding-inline-start: 0;
+  }
+}

@@ -1,7 +1,6 @@
-import type { PublicMatch } from '@fansite/db/queries'
 import type { TopScorersTableRow } from '@fansite/design-system'
 
-import { matchMoment } from './match-format'
+import { formatNumber } from '@fansite/design-system/number'
 
 /** How many places a small card of the page Spelers shows. */
 export const topPlaces = 3
@@ -26,28 +25,22 @@ export const noCleanSheetSentence = (over?: string) =>
   over === undefined ? 'Nog niet de nul gehouden dit seizoen.' : `In ${over} hebben we de nul niet gehouden.`
 
 /**
- * The sentence of the card De nul gehouden, in two parts so the page can bold the number:
- * `count` ("3 keer") and what follows it, "de nul gehouden in 39 wedstrijden. De laatste keer:
- * 2–0 thuis tegen NEC, zo 18 okt." The last time is the score, the side, the opponent and the
- * day. Without a clean sheet there is no `count` and the sentence says so (see
- * `noCleanSheetSentence`; `over` is the season when it is over). `last` is the newest clean
- * sheet, a played match with both scores.
+ * The sentence of both cards De nul gehouden of a season, in two parts so the small card can
+ * bold the number: `count` ("7 keer") and what follows it, "de nul gehouden in 13 wedstrijden".
+ * The lists Thuis and Uit under it name the matches (see `CleanSheetLists`). Without a clean
+ * sheet there is no `count` and the sentence says so (see `noCleanSheetSentence`; `over` is the
+ * season when it is over).
  */
 export function cleanSheetsSentence(
-  { last, played, sheets }: { last: PublicMatch | undefined; played: number; sheets: number },
-  now: Date,
+  { played, sheets }: { played: number; sheets: number },
   over?: string,
 ): { count?: string; rest: string } {
-  if (sheets === 0 || last === undefined) {
+  if (sheets === 0) {
     return { rest: noCleanSheetSentence(over) }
   }
 
-  const { time } = matchMoment(last, now)
-  const score = `${last.goalsFor ?? 0}\u2013${last.goalsAgainst ?? 0}`
-  const side = last.home ? 'thuis tegen' : 'uit bij'
-
   return {
-    count: `${sheets} keer`,
-    rest: `de nul gehouden in ${played} ${played === 1 ? 'wedstrijd' : 'wedstrijden'}. De laatste keer: ${score} ${side} ${last.opponent}, ${time}.`,
+    count: `${formatNumber(sheets)} keer`,
+    rest: `de nul gehouden in ${formatNumber(played)} ${played === 1 ? 'wedstrijd' : 'wedstrijden'}`,
   }
 }

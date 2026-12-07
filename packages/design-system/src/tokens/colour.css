@@ -286,9 +286,9 @@
     --hf-colour-text-on-part: light-dark(var(--hf-colour-white), var(--hf-colour-blue-950));
 
     /*
-     * The rows of small bars with a place per match (MatchBars). The baseline under a match he
-     * didn't play is a quiet tint (blue-100 in light, blue-700 in dark): it is decoration, like a
-     * grid line. The hatching of a match without a line-up reaches 3:1 on the soft surface, the
+     * The rows of small bars with a place per match (MatchBars). The baseline under a match
+     * he didn't play is a quiet tint (blue-100 in light, blue-700 in dark): it is decoration,
+     * like a grid line. The hatching of a match without a line-up reaches 3:1 on the soft surface, the
      * card it stands on: grey-600 in light (5.92:1) and steel-500 in dark (3.76:1).
      */
     --hf-colour-chart-baseline: light-dark(var(--hf-colour-blue-100), var(--hf-colour-blue-700));

@@ -185,19 +185,16 @@ describe('the links of the theme pages to the search', () => {
       renderToStaticMarkup(
         <CleanSheetsCard
           competition="all"
-          count={1}
           matches={played}
-          now={new Date('2026-11-30T12:00:00Z')}
           search={matchLinksOf(all, { competition: 'all' })}
           since={since}
         />,
       ),
     )
 
-  it('ends the card De nul gehouden of a season with the link, after the button for more', () => {
-    expect(cleanSheets()).toMatch(
-      /Laad \d+ meer.*<\/form>.*href="\/wedstrijden\/zoeken\?zij=0"[^>]*>(<[^>]+>)*Alle \d+ wedstrijden waarin we de nul hielden/,
-    )
+  it('has no link on the card De nul gehouden of a season: its lists hold every clean sheet', () => {
+    expect(cleanSheets()).toContain('id="de-nul-gehouden-thuis"')
+    expect(cleanSheets()).not.toContain('/wedstrijden/zoeken')
   })
 
   it('has over all seasons one paragraph and the link, without a list or a button', () => {

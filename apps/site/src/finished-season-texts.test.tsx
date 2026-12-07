@@ -66,7 +66,7 @@ describe('a card without a result in a season that is over', () => {
   it.each([
     [
       'De nul gehouden',
-      (season?: string) => <CleanSheetsCard competition="all" matches={none} now={new Date()} season={season} />,
+      (season?: string) => <CleanSheetsCard competition="all" matches={none} season={season} />,
       'We hebben nog geen gespeelde wedstrijden van dit seizoen.',
       'Van 2007/08 hebben we geen gespeelde wedstrijden.',
     ],

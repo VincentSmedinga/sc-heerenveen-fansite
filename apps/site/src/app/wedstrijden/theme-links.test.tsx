@@ -39,6 +39,9 @@ import CurrentSeasonThemeRoute from './seizoen/page'
  * "Records" and "Meer van …".
  */
 
+// The pages of the matches come from the database; a test that needs one gives it.
+vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+
 // Only the queries are replaced: the pages and their counting are the real ones.
 vi.mock('#src/matches', async (importOriginal) => ({
   ...(await importOriginal<object>()),

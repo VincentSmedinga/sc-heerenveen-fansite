@@ -6088,6 +6088,8 @@
   De links in de rijen van een tabel heten nog "Toon de …".
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): dit geldt nu voor de themapagina's, en Per competitie staat op Beker en Europa.
 - **Later:** zie _Per competitie staat op Historie en volgt de schakelaar_ (4 december 2026, #1938): Per competitie staat nu op Historie, en haar rijen linken zoals hier.
+- **Later:** zie _De nul gehouden toont bij een seizoen twee lijsten, Thuis en Uit_ (7 december 2026, #2002): De nul gehouden linkt alleen bij alle seizoenen naar Zoeken.
+  Bij een seizoen staan alle wedstrijden op de kaart zelf.
 
 ## Overal een `Match`, en `ShortMatch` vervalt
 
@@ -6101,6 +6103,7 @@
 - **Alternatieven:** een eigenschap `showCompetition` op `Match` (meer API, terwijl weglaten van `competition` hetzelfde doet); de eerste regel van `Match` aanpassen zodat de datum altijd bovenaan staat (de eigenaar wil dat later bekijken).
 - **Later:** zie _`Match` is voor een volledige lijst, `ShortMatch` voor een selectie_ (4 november 2026).
 - **Later:** zie _De lijnen tussen rijen staan in één CSS-bestand_ in `designsysteem.md` (25 november 2026): de lijnen staan nu in `row-lines.css`, en de regels voor een naam boven een wedstrijd zijn weg.
+- **Later:** zie _De nul gehouden toont bij een seizoen twee lijsten, Thuis en Uit_ (7 december 2026, #2002): De nul gehouden toont geen `Match` meer, maar een korte regel met de tegenstander en de uitslag.
 
 ## Stadion en scheidsrechter staan alleen op de lijsten met detail
 
@@ -6269,6 +6272,8 @@
 - **Later:** zie _Elk aantal vanaf 1.000 krijgt een punt_ (30 november 2026) in `redactie.md`: de zin schrijft nu "1.170".
 - **Later:** sinds 1 december 2026 geldt de zin met "Nog niet" alleen voor het lopende seizoen (#1821); zie _Een afgelopen seizoen zegt niet "nog"_.
 - **Later:** sinds 2 december 2026 staat naast de vier kaarten de kaart "Meer van 2026/27", met één feit en één link per thema (zie _De korte kaarten op Spelers blijven naast Meer van 2026/27_, #1891).
+- **Later:** zie _De nul gehouden toont bij een seizoen twee lijsten, Thuis en Uit_ (7 december 2026, #2002): de kleine kaart De nul gehouden noemt de laatste keer niet meer en heeft geen link, maar toont alle wedstrijden van het seizoen in twee lijsten.
+  De andere drie kaarten blijven zoals hier.
 
 ## De kwaliteit van wedstrijden staat onder Wedstrijden, en elk onderwerp krijgt zijn eigen kwaliteitslijst
 
@@ -9070,6 +9075,8 @@
 - **Alternatieven:** de lijst overal weg; een donut met de verdeling (de kaart Uitslagen geteld toont de uitslagen al).
 - **Keuzes bij het bouwen:** de twee zinnen vormen samen één alinea.
   De pagina met alle seizoenen leest `?nul=` niet meer.
+- **Later:** zie _De nul gehouden toont bij een seizoen twee lijsten, Thuis en Uit_ (7 december 2026, #2002): een seizoen houdt geen lijst met een knop, maar krijgt de twee lijsten Thuis en Uit.
+  Bij alle seizoenen blijven de twee zinnen en de link.
 
 ## Een scheidsrechter telt bij alle seizoenen mee vanaf 5 wedstrijden
 
@@ -9201,6 +9208,7 @@
   Ze volgen de breedte van de kaart, dus een kaart in een brede kolom toont vanzelf meer.
 - **Waarom:** de lijsten blijven lang, telefoons blijven smal en tekst kan groter.
 - **Alternatieven:** alles tonen op de ruimere pagina's.
+- **Later:** zie _De nul gehouden toont bij een seizoen twee lijsten, Thuis en Uit_ (7 december 2026, #2002): De nul gehouden heeft geen "Laad 5 meer" meer, en toont alle wedstrijden van een seizoen.
 
 ## Het meest op Rondom is de drukste thuiswedstrijd
 
@@ -10711,3 +10719,37 @@
   In de 395 opstellingsregels van 2025/26 en 2026/27 kwam geen enkel nummer voor dat afweek van de selectie op die dag.
   Een echte wissel van nummer loopt via Vorig rugnummer.
 - **Alternatieven:** het nummer als tekst in de kolom (dubbel met de keuzelijst); het nummer als tekst met een knop voor een ander nummer in deze wedstrijd (een extra knop in elke rij voor iets wat niet voorkomt); het veld houden en altijd vooraf invullen (het veld blijft, met het werk en de twijfel).
+
+## De nul gehouden toont bij een seizoen twee lijsten, Thuis en Uit
+
+- **Datum:** 7 december 2026
+- **Besluit:** de grote kaart op Wedstrijden › Doelpunten en de kleine kaart op Spelers tonen bij een seizoen alle wedstrijden waarin we de nul hielden, in twee lijsten: Thuis en Uit (#2002).
+  - **De lijsten:** elke lijst heeft de nieuwste wedstrijd bovenaan.
+    Een regel heeft de tegenstander en de uitslag, de thuisclub eerst, en eronder klein en grijs de competitie en de ronde.
+  - **Wat vervalt:** bij een seizoen de link naar Zoeken, de knop "Laad 5 meer" met `?nul=` en de ankers `nul-1`, `nul-2` enzovoort.
+    Op de kleine kaart vervallen de zin over de laatste keer en de link naar de grote kaart.
+  - **Bij alle seizoenen** blijft de grote kaart zoals ze was: het aantal, de zin over 0–0 en de link naar Zoeken.
+  - **Eén stuk code:** beide kaarten gebruiken `CleanSheetLists`, gemaakt met `CardColumns`, `Card`, `Heading`, `List`, `Link` en `Text` uit het designsysteem, zonder nieuw onderdeel.
+  - **Het uiterlijk:** elke wedstrijd heeft een dunne lijn erboven, zonder opsommingsteken en zonder extra ruimte (`List` met `lines`).
+    Thuis en Uit staan naast elkaar, ook in de smalle kaart op Spelers en op een telefoon (`CardColumns` met `compact`).
+    Alleen bij grote tekst staan ze onder elkaar.
+    De projecteigenaar koos dat bij de review: zo leest het rijtje als de tabellen van Hoe de wedstrijden verlopen.
+    De twee eigenschappen zijn nieuw in het designsysteem (zie _Een lijst kan lijnen hebben, en twee korte delen staan ook smal naast elkaar_ in `designsysteem.md`).
+- **Waarom:** thuis en uit apart zegt meer dan één lijst.
+  Een seizoen heeft hoogstens zo'n twaalf wedstrijden per kant, dus de hele lijst past.
+- **Alternatieven:** echte tabellen met kolomkoppen (een tweede regel onder een link past niet in een cel); lijsten met opsommingstekens en ruimte tussen de wedstrijden, die alleen in een brede kaart naast elkaar staan (minder rustig, en op Spelers altijd onder elkaar); vijf per kant op de kleine kaart, met de link naar de grote kaart; lijsten ook bij alle seizoenen (honderden regels).
+- **Keuzes bij het bouwen:**
+  - De grijze regel noemt de competitie ook als de schakelaar één competitie kiest, zoals de beschrijving van het issue zegt.
+  - "n.v." en "n.s." staan er zoals bij `Match`, maar zonder `abbr`: de site schrijft geen HTML-elementen buiten het designsysteem.
+    Daarom staat er onder de lijsten een regel met de volle woorden, zoals `MatchLegend` doet, als een wedstrijd ze gebruikt.
+  - De adressen van de pagina's leest de pagina met `getReportAddresses`.
+    Lukt dat niet, dan staan de regels er zonder links en komt de fout in het log.
+
+## Een regel van De nul gehouden is een link als de wedstrijd een eigen pagina heeft
+
+- **Datum:** 7 december 2026
+- **Besluit:** de regel met de tegenstander en de uitslag is een link naar de pagina van de wedstrijd als die er is, en anders gewone tekst, zoals bij `Match` (#2002).
+  Een schermlezer hoort eerst de kant en dan de uitslag in woorden, zoals "thuis tegen Ajax, 2 tegen 0", zodat de regel ook buiten de lijst zegt welke wedstrijd het is.
+  De naam van een link eindigt met "verslag".
+- **Waarom:** zo werkt een wedstrijd overal op de site, en een link naar Zoeken voor één wedstrijd zegt niets wat de regel niet al zegt.
+- **Alternatieven:** elke regel een link naar Zoeken.

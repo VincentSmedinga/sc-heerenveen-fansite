@@ -18,6 +18,11 @@ const meta = preview.meta({
       description:
         'De items in twee kolommen, na elkaar: eerst de eerste helft naar beneden, dan de rest. De leesvolgorde blijft die van de code.',
     },
+    lines: {
+      control: 'boolean',
+      description:
+        'Een dunne lijn boven elk item, zonder opsommingstekens: voor rijen met korte gegevens, zoals wedstrijden met hun uitslag.',
+    },
     loose: {
       control: 'boolean',
       description: 'Een ruime lijst, zoals Markdown die kent: elk item heeft ruimte onder zich.',
@@ -87,6 +92,26 @@ export const Columns = meta.story({
       <List.Item>Noord-Amerika 1</List.Item>
       <List.Item>Zuid-Amerika 0</List.Item>
       <List.Item>Oceanië 0</List.Item>
+    </List>
+  ),
+})
+
+export const Lines = meta.story({
+  name: 'Met lijnen',
+  render: () => (
+    <List lines role="list">
+      <List.Item>
+        <Text>Testdorp FC 2–0</Text>
+        <Text appearance="meta">Eredivisie · Speelronde 9</Text>
+      </List.Item>
+      <List.Item>
+        <Text>Voorbeeld United 1–0</Text>
+        <Text appearance="meta">Eredivisie · Speelronde 6</Text>
+      </List.Item>
+      <List.Item>
+        <Text>SV Proefdorp 3–0</Text>
+        <Text appearance="meta">KNVB Beker · Eerste ronde</Text>
+      </List.Item>
     </List>
   ),
 })

@@ -5,6 +5,12 @@ import { classNames } from '../classNames'
 export type CardColumnsProps = ComponentPropsWithoutRef<'div'> & {
   /** 2 columns from 28rem (the default), or 3 from 52rem and 2 from 28rem. */
   columns?: 2 | 3
+  /**
+   * Two columns from 16rem instead of 28rem, with less space between them: for two short parts
+   * of one card, such as two lists of matches, that stay side by side in a narrow card and on a
+   * phone. Under large text they stand one under the other. Only with two columns and no lead.
+   */
+  compact?: boolean
   /** A card that gets the first column to itself, with the other cards beside it. */
   lead?: ReactNode
 }
@@ -23,11 +29,19 @@ export type CardColumnsProps = ComponentPropsWithoutRef<'div'> & {
  * columns beside it, and under it in a narrow place.
  * card-columns.css gives it its look.
  */
-export const CardColumns = ({ children, className, columns = 2, lead, ...props }: CardColumnsProps) => {
+export const CardColumns = ({ children, className, columns = 2, compact, lead, ...props }: CardColumnsProps) => {
   const grid = <div className="hf-card-columns-grid">{children}</div>
 
   return (
-    <div {...props} className={classNames('hf-card-columns', columns === 3 && 'hf-card-columns-three', className)}>
+    <div
+      {...props}
+      className={classNames(
+        'hf-card-columns',
+        columns === 3 && 'hf-card-columns-three',
+        compact && 'hf-card-columns-compact',
+        className,
+      )}
+    >
       {lead ? (
         <div className="hf-card-columns-split">
           {lead}

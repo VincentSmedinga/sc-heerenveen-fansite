@@ -3,11 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getSearchWorld } from '#src/match-search-data'
 import { getAllMatches, getMatchData, getMatchSeasons } from '#src/matches'
+import { getReportAddresses } from '#src/report-data'
 import { matchData } from '#src/test-matches'
 import { themeMatches } from '#src/test-theme-matches'
 import { withoutIcons } from '#src/without-icons'
 
 import SeasonGoalsPage, { generateMetadata } from './page'
+
+// The pages of the matches come from the database; a test that needs one gives it.
+vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
 
 // Only the queries are replaced: the page and its counting are the real ones.
 vi.mock('#src/matches', async (importOriginal) => ({
@@ -71,6 +75,7 @@ beforeEach(() => {
   vi.mocked(getMatchSeasons).mockReset()
   vi.mocked(getMatchSeasons).mockResolvedValue(['2026/27', '2025/26', '2024/25'])
   vi.mocked(getSearchWorld).mockReset()
+  vi.mocked(getReportAddresses).mockReset()
   vi.mocked(getSearchWorld).mockResolvedValue({ clubs: [], matches: themeMatches, seasons: [] } as never)
 })
 
@@ -89,6 +94,8 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
       '2 doelpunten-per-kwartier',
       '2 doelpunten-in-een-wedstrijd',
       '2 de-nul-gehouden',
+      '3 de-nul-gehouden-thuis',
+      '3 de-nul-gehouden-uit',
       '2 strafschoppen',
       '2 scorers-link-heading',
     ])
@@ -178,26 +185,47 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
     expect(html).toContain('<section class="hf-card hf-card-soft" aria-labelledby="strafschoppen">')
   })
 
-  it('loads five more clean sheets on its own address, without JavaScript, and keeps the choice', async () => {
+  it('lists all the clean sheets of the season under Thuis and Uit, without a button or a choice in the address', async () => {
     vi.mocked(getMatchData).mockResolvedValue({ ...earlier, matches: cleanSheets(12) })
 
-    const html = await render()
+    const html = await render({ competitie: 'eredivisie', nul: '15' })
+    const card = cardOf(html, 'de-nul-gehouden')
 
-    expect(cardOf(html, 'de-nul-gehouden')).toMatch(
-      /<form [^>]*action="\/wedstrijden\/doelpunten\/2025-26#nul-11" method="get"/,
+    expect(card).toContain('id="de-nul-gehouden-thuis"')
+    expect(card).toContain('id="de-nul-gehouden-uit"')
+    expect(card.match(/<li/g)).toHaveLength(12)
+    expect(card).toContain('Nul 1 ')
+    expect(card).not.toContain('Laad 5 meer')
+    expect(card).not.toContain('<form')
+    expect(card).not.toMatch(/id="nul-\d/)
+  })
+
+  it('links a clean sheet to the page of its match when it has one', async () => {
+    const [sheet] = cleanSheets(1)
+
+    vi.mocked(getMatchData).mockResolvedValue({ ...earlier, matches: [sheet!] })
+    vi.mocked(getReportAddresses).mockResolvedValue(
+      new Map([[`${sheet!.competition}|${sheet!.round}`, '/wedstrijden/2025-26/2025-09-01-nul-1']]),
     )
-    expect(cardOf(html, 'de-nul-gehouden')).toContain('Laad 5 meer')
-    expect(cardOf(html, 'de-nul-gehouden')).toMatch(/<button[^>]*value="15" name="nul">/)
-    expect(html).not.toContain('Nul 1<')
 
-    const more = await render({ competitie: 'eredivisie', nul: '15' })
+    expect(cardOf(await render(), 'de-nul-gehouden')).toMatch(
+      /<a href="\/wedstrijden\/2025-26\/2025-09-01-nul-1"><span class="hf-visually-hidden">(thuis|uit) tegen <\/span>Nul 1 /,
+    )
+    expect(getReportAddresses).toHaveBeenCalledWith('2025/26')
+  })
 
-    expect(more).toContain('Nul 1<')
-    expect(cardOf(more, 'de-nul-gehouden')).not.toContain('Laad 5 meer')
-    const withChoice = await render({ competitie: 'eredivisie' })
+  it('shows the clean sheets without links, and logs the error, when the pages of the matches cannot be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
-    expect(cardOf(withChoice, 'de-nul-gehouden')).toContain(
-      '<input type="hidden" name="competitie" value="eredivisie"/>',
+    vi.mocked(getMatchData).mockResolvedValue({ ...earlier, matches: cleanSheets(2) })
+    vi.mocked(getReportAddresses).mockRejectedValue(new Error('connect ECONNREFUSED'))
+
+    const card = cardOf(await render(), 'de-nul-gehouden')
+
+    expect(card.match(/<li/g)).toHaveLength(2)
+    expect(card).not.toContain('<a href="/wedstrijden/')
+    expect(error).toHaveBeenCalledExactlyOnceWith(
+      'Could not read the match reports for /wedstrijden/doelpunten: connect ECONNREFUSED',
     )
   })
 
@@ -221,8 +249,8 @@ describe('the page /wedstrijden/doelpunten/2025-26', () => {
     expect(html).toContain('href="/wedstrijden/doelpunten/2025-26?competitie=beker"')
   })
 
-  it('links the clean sheets to the search with the season filled in', async () => {
-    expect(cardOf(await render(), 'de-nul-gehouden')).toContain('/wedstrijden/zoeken?van=2025%2F26&amp;tot=2025%2F26')
+  it('has no link to the search under the clean sheets of a season', async () => {
+    expect(cardOf(await render(), 'de-nul-gehouden')).not.toContain('/wedstrijden/zoeken')
   })
 
   it('says that we have no results of a season without a played match, with the way to all seasons', async () => {

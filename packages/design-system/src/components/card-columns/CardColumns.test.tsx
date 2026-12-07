@@ -26,6 +26,11 @@ describe('CardColumns', () => {
     expect(renderToStaticMarkup(<CardColumns columns={3} />)).toContain('class="hf-card-columns hf-card-columns-three"')
   })
 
+  it('is compact only when asked', () => {
+    expect(renderToStaticMarkup(<CardColumns />)).not.toContain('hf-card-columns-compact')
+    expect(renderToStaticMarkup(<CardColumns compact />)).toContain('class="hf-card-columns hf-card-columns-compact"')
+  })
+
   it('puts a lead card before the grid of the others, in the order of reading', () => {
     const html = renderToStaticMarkup(
       <CardColumns columns={3} lead={<p>A</p>}>
@@ -78,6 +83,13 @@ describe('card-columns.css', () => {
   it('gives a transparent card that is a part of a card no space at the sides', () => {
     expect(css).toMatch(
       /\.hf-card \.hf-card-columns-grid > \.hf-card-transparent \{\s*border-width: 0;\s*padding-inline: 0;\s*\}/,
+    )
+  })
+
+  it('puts the compact parts side by side from 16rem, with the medium space between them', () => {
+    expect(css).toMatch(/\.hf-card-columns-compact > \.hf-card-columns-grid \{\s*column-gap: var\(--hf-space-m\);/)
+    expect(css).toMatch(
+      /@container hf-card-columns \(width >= 16rem\) \{\s*\.hf-card-columns-compact > \.hf-card-columns-grid \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/,
     )
   })
 

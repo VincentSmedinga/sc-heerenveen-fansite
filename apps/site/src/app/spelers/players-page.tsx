@@ -14,14 +14,8 @@ import { pageAreas } from '#src/page-areas'
 import { PlayersMoreCard } from '#src/PlayersMoreCard'
 import { CleanSheetsShortCard, ReportShortCard, TopScorersShortCard } from '#src/PlayersTopCards'
 import { reportsCoverSeason } from '#src/report-figures'
-import {
-  goalsPath,
-  loadSeasonPage,
-  pickerPathOf,
-  playerGoalsPath,
-  playerPlayingTimePath,
-  playersPath,
-} from '#src/season-page'
+import { loadSeasonPage, pickerPathOf, playerGoalsPath, playerPlayingTimePath, playersPath } from '#src/season-page'
+import { readReportAddresses } from '#src/season-report-addresses'
 import { getSeasonReportFigures } from '#src/season-report-figures'
 import { getSeasonSquad, type SeasonSquad } from '#src/season-squad'
 import { seasonAddress, seasonChoices, seasonSlug } from '#src/seasons'
@@ -73,9 +67,10 @@ export async function playersMetadata(season: string): Promise<Metadata> {
  * "Meer van 2026/27" (`PlayersMoreCard`, one fact and a link for each theme page with data of
  * the season), the card "Uitblinker" (`SeasonUitblinkerCard`, when the season has one or the
  * window is open), the four small soft cards Topscorers, Assists, Minuten and De nul gehouden
- * (`PlayersTopCards`), each with the first three places of its figure and a link to its large
- * card for the same season, and ends with the credit, which also names the pages of the squad
- * of the season before while the changes are shown. A card without figures is left out, and so
+ * (`PlayersTopCards`): the first three with the first three places of their figure and a link
+ * to their large card for the same season, and De nul gehouden with its matches in the lists
+ * Thuis and Uit. It ends with the credit, which also names the pages of the squad of the season
+ * before while the changes are shown. A card without figures is left out, and so
  * are Assists and Minuten when less than half of the played matches of the season have a match
  * report that is `klaar` (`reportsCoverSeason`). The sidebar follows the main column on a
  * phone, so the squad comes first there. The page has no bar "Op deze pagina:". A season that
@@ -103,6 +98,7 @@ export async function PlayersPage({ season }: { season: string }) {
   const changes = await loadChanges(squad, season, seasons)
   const figures = await loadFigures(season)
   const uitblinker = await readSeasonUitblinker(season)
+  const reportAddresses = await readReportAddresses(playersPath, season)
   const current = seasonOf(new Date())
   const over = season === current ? undefined : season
   const playerGoals = seasonAddress(playerGoalsPath, season, current)
@@ -132,12 +128,7 @@ export async function PlayersPage({ season }: { season: string }) {
         <TopScorersShortCard href={`${playerGoals}#doelpuntenmakers`} matches={data.matches} />
         {showsReports && <ReportShortCard figure="assists" figures={figures} href={`${playingTime}#assists`} />}
         {showsReports && <ReportShortCard figure="minutes" figures={figures} href={`${playingTime}#minuten`} />}
-        <CleanSheetsShortCard
-          href={`${seasonAddress(goalsPath, season, current)}#de-nul-gehouden`}
-          matches={data.matches}
-          now={new Date()}
-          over={over}
-        />
+        <CleanSheetsShortCard matches={data.matches} over={over} reportAddresses={reportAddresses} />
         {(data.matches.length > 0 || data.standings.length > 0 || squad.pages.length > 0) && (
           <SourceCredit
             edited={data.edited}

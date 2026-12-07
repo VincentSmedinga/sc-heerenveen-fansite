@@ -107,3 +107,40 @@ export const DelenVanEenKaart = meta.story({
     </Card>
   ),
 })
+
+export const SmalleDelen = meta.story({
+  args: { compact: true },
+  name: 'Smalle delen naast elkaar',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Met `compact` staan twee korte delen van één kaart al naast elkaar in een smalle kaart en op een telefoon. Met grote tekst staan ze onder elkaar.',
+      },
+    },
+  },
+  render: (args) => (
+    <div style={{ maxInlineSize: '20rem' }}>
+      <Card>
+        <Heading level={2}>De nul gehouden</Heading>
+        <CardColumns {...args}>
+          {['Thuis', 'Uit'].map((part) => (
+            <Card as="div" key={part} surface="transparent">
+              <Heading level={3}>{part}</Heading>
+              <List lines role="list">
+                <List.Item>
+                  <Text>Testdorp FC {part === 'Thuis' ? '2–0' : '0–1'}</Text>
+                  <Text appearance="meta">Eredivisie · Speelronde 9</Text>
+                </List.Item>
+                <List.Item>
+                  <Text>SV Proefdorp {part === 'Thuis' ? '1–0' : '0–3'}</Text>
+                  <Text appearance="meta">Eredivisie · Speelronde 4</Text>
+                </List.Item>
+              </List>
+            </Card>
+          ))}
+        </CardColumns>
+      </Card>
+    </div>
+  ),
+})
