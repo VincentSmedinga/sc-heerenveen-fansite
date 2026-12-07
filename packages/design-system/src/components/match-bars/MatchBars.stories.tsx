@@ -32,6 +32,7 @@ const season = (matches: string): MatchBarsPlace[] =>
   })
 
 const career: MatchBarsRow[] = [
+  { label: '2002/03', places: season('XXXXXXXXXXXXXXXXXXXXXXXXXIXXXXXXXX') },
   { label: '2003/04', places: season('NNINNIINGNINNHHNIHHGHNNHHHHGHHHGHH') },
   { label: '2004/05', places: season('HHHGHHHHHGHHIHHHHHGHHHHWNNHHHHGHHH') },
   { label: '2005/06', places: season('HHGHHHHNNNNNNNNNIIHGHHHHHGHHHHHHHH') },
@@ -57,7 +58,7 @@ const meta = preview.meta({
       description: {
         component: [
           'Rijen van smalle balkjes, een rij per seizoen en een plaats per wedstrijd, zodat je een loopbaan in één blik ziet: wanneer een speler vaste basisspeler was, invaller of er niet bij.',
-          'Een balkje staat op de grond, zo hoog als zijn minuten, in de kleur van hoe hij speelde, zoals in de `SplitBar`; een lege plaats is alleen de grondlijn, en een wedstrijd zonder opstelling is gearceerd.',
+          'Een balkje staat op de grond, zo hoog als zijn minuten, in de kleur van hoe hij speelde, zoals in de `SplitBar`; een lege plaats is alleen de grondlijn, en wedstrijden zonder opstelling na elkaar zijn samen één grijze lijn met een klein vraagteken erboven, als er ruimte is.',
           'Kies het onder een `SplitBar` met de aantallen, als het verloop over de wedstrijden telt; voor één reeks getallen met een as is er de `BarChart`.',
           'De rijen en de legenda (`MatchBars.Legend`) zijn versiering: zet de aantallen ook in een zin en een tabel bij de rijen.',
         ].join('\n'),
