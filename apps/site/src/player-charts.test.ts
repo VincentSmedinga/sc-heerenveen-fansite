@@ -1,8 +1,17 @@
+import type { Competition } from '@fansite/db/schema'
+
 import { describe, expect, it } from 'vitest'
 
-import type { CareerGoal, CareerMatch, PlayerSeason } from './player-seasons'
+import type {
+  CareerGoal,
+  CareerMatch,
+  ClubMatch,
+  PlayerSeason,
+  PlayerSeasonFacts,
+  SeasonAppearance,
+} from './player-seasons'
 
-import { goalQuartersOf, howHePlayedOf, playerRecordOf, seasonBarsOf } from './player-charts'
+import { goalQuartersOf, howHePlayedOf, howPerMatchOf, playerRecordOf, seasonBarsOf } from './player-charts'
 
 const match = (extra: Partial<CareerMatch> = {}): CareerMatch => ({
   competition: 'Eredivisie',
@@ -159,5 +168,182 @@ describe('howHePlayedOf', () => {
     expect(howHePlayedOf([season('2003/04', { played: 4, playedHow: how(2, 1, 1) })])).toBeUndefined()
     expect(howHePlayedOf([season('2003/04', { played: 5, playedHow: how(2, 1, 1, 1) })])?.counted).toBe(5)
     expect(howHePlayedOf([season('2003/04', { played: 30, source: 'wikipedia' })])).toBeUndefined()
+  })
+})
+
+describe('howPerMatchOf', () => {
+  /**
+   * A made-up player: the club's matches, his appearances with their minutes, and the seasons
+   * he has a row in. A season whose every match has a report that is `klaar` has its figures
+   * from the line-ups; `table` gives a season the figures of Wikipedia.
+   */
+  type Played = { cameOn?: boolean; minutes: number; red?: boolean; starter?: boolean; substituted?: boolean }
+  type Game = {
+    competition?: Competition
+    extraTime?: boolean
+    finished?: boolean
+    him?: Played
+    season: string
+  }
+
+  const factsOf = (games: readonly Game[], tables: readonly string[] = []): PlayerSeasonFacts => {
+    const clubMatches: ClubMatch[] = games.map((game, index) => ({
+      competition: game.competition ?? 'Eredivisie',
+      extraTime: game.extraTime ?? false,
+      finished: game.finished ?? true,
+      id: index + 1,
+      matchDate: `${game.season.slice(0, 4)}-09-${String(index + 1).padStart(2, '0')}`,
+      season: game.season,
+    }))
+    const appearances: SeasonAppearance[] = games.flatMap((game, index) =>
+      game.him === undefined || game.finished === false
+        ? []
+        : [
+            {
+              cameOn: game.him.cameOn ?? false,
+              goalsAgainst: 0,
+              match: match({ competition: game.competition ?? 'Eredivisie', id: index + 1, season: game.season }),
+              red: game.him.red ?? false,
+              season: game.season,
+              starter: game.him.starter ?? !(game.him.cameOn ?? false),
+              substituted: game.him.substituted ?? false,
+              yellow: false,
+            },
+          ],
+    )
+    const seasons = [...new Set([...games.map((game) => game.season), ...tables])]
+
+    return {
+      appearances,
+      assists: [],
+      clubMatches,
+      goals: [],
+      matchCounts: seasons.map((name) => {
+        const inSeason = clubMatches.filter((game) => game.season === name)
+
+        return {
+          lineups: 0,
+          played: inSeason.length,
+          reported: inSeason.filter(({ finished }) => finished).length,
+          season: name,
+        }
+      }),
+      minutes: games.flatMap((game, index) =>
+        game.him === undefined
+          ? []
+          : [
+              {
+                competition: game.competition ?? 'Eredivisie',
+                matchId: index + 1,
+                minutes: game.him.minutes,
+                season: game.season,
+              },
+            ],
+      ),
+      players: seasons.map((name) => ({ season: name, shirtNumber: null })),
+      tables: tables.map((name) => ({ appearances: 20, assists: 0, season: name })),
+    }
+  }
+  const whole: Played = { minutes: 90 }
+  const placesOf = (facts: PlayerSeasonFacts, choice: Parameters<typeof howPerMatchOf>[1] = 'all') =>
+    howPerMatchOf(facts, choice)?.rows.map((row) => ('places' in row ? row.places : row.text))
+
+  it('gives each match a bar as high as his minutes, in the tone of how he played it', () => {
+    const facts = factsOf([
+      { him: whole, season: '2003/04' },
+      { him: { minutes: 60, substituted: true }, season: '2003/04' },
+      { him: { cameOn: true, minutes: 20 }, season: '2003/04' },
+      // A substitute who was sent off counts as Ingevallen, with his minutes up to the card.
+      { him: { cameOn: true, minutes: 15, red: true }, season: '2003/04' },
+      { him: { minutes: 30, red: true }, season: '2003/04' },
+    ])
+
+    expect(placesOf(facts)).toEqual([
+      [
+        { height: 1, tone: 'whole' },
+        { height: 60 / 90, tone: 'substituted' },
+        { height: 20 / 90, tone: 'came-on' },
+        { height: 15 / 90, tone: 'came-on' },
+        { height: 30 / 90, tone: 'sent-off' },
+      ],
+    ])
+  })
+
+  it('counts the minutes of a match with extra time against 120, and the whole match as a full bar', () => {
+    const facts = factsOf([
+      { competition: 'KNVB Beker', extraTime: true, him: { minutes: 100, substituted: true }, season: '2003/04' },
+      { competition: 'KNVB Beker', extraTime: true, him: { minutes: 120 }, season: '2003/04' },
+    ])
+
+    expect(placesOf(facts)?.[0]).toEqual([
+      { height: 100 / 120, tone: 'substituted' },
+      { height: 1, tone: 'whole' },
+    ])
+  })
+
+  it('has the bench and not in the squad as not played, and a match without a finished report as no line-up', () => {
+    const facts = factsOf([
+      { him: whole, season: '2003/04' },
+      // On the bench: in the report, but not in the line-up and he didn't come on.
+      { him: { minutes: 0, starter: false }, season: '2003/04' },
+      { season: '2003/04' },
+      { finished: false, him: whole, season: '2003/04' },
+    ])
+
+    expect(placesOf(facts)?.[0]).toEqual([{ height: 1, tone: 'whole' }, 'not-played', 'not-played', 'no-line-up'])
+  })
+
+  it('has "geen opstellingen" for a season without line-ups between two with, and none before the first', () => {
+    const facts = factsOf(
+      [
+        { finished: false, season: '2001/02' },
+        { him: whole, season: '2002/03' },
+        { finished: false, season: '2003/04' },
+        { him: whole, season: '2004/05' },
+      ],
+      ['2001/02', '2003/04'],
+    )
+
+    expect(howPerMatchOf(facts, 'all')?.rows.map(({ label }) => label)).toEqual(['2002/03', '2003/04', '2004/05'])
+    expect(placesOf(facts)?.[1]).toBe('geen opstellingen')
+  })
+
+  it('leaves out a season without a match of the club in the choice, and has no rows without one with places', () => {
+    const facts = factsOf([
+      { competition: 'KNVB Beker', him: whole, season: '2003/04' },
+      { him: whole, season: '2003/04' },
+      { him: whole, season: '2004/05' },
+    ])
+
+    expect(howPerMatchOf(facts, 'cup')?.rows).toEqual([{ label: '2003/04', places: [{ height: 1, tone: 'whole' }] }])
+    expect(howPerMatchOf(facts, 'league')?.rows.map(({ label }) => label)).toEqual(['2003/04', '2004/05'])
+    expect(howPerMatchOf(facts, 'europe')).toBeUndefined()
+  })
+
+  it('has at least 34 places for all matches and the league, at least 12 for the cup, and his longest season', () => {
+    const cup = factsOf([{ competition: 'KNVB Beker', him: whole, season: '2003/04' }])
+    const long = factsOf(Array.from({ length: 40 }, () => ({ him: whole, season: '2003/04' })))
+
+    expect(howPerMatchOf(cup, 'all')?.places).toBe(34)
+    expect(howPerMatchOf(cup, 'cup')?.places).toBe(12)
+    expect(howPerMatchOf(long, 'league')?.places).toBe(40)
+  })
+
+  it('gives the table the parts of each season with places, and says which have only some line-ups', () => {
+    const facts = factsOf(
+      [
+        { him: whole, season: '2002/03' },
+        { him: { cameOn: true, minutes: 20 }, season: '2002/03' },
+        { finished: false, season: '2002/03' },
+        { finished: false, season: '2003/04' },
+        { him: { minutes: 60, substituted: true }, season: '2004/05' },
+      ],
+      ['2003/04'],
+    )
+
+    expect(howPerMatchOf(facts, 'all')?.seasons).toEqual([
+      { how: { cameOn: 1, sentOff: 0, substituted: 0, whole: 1 }, season: '2002/03', someLineups: true },
+      { how: { cameOn: 0, sentOff: 0, substituted: 1, whole: 0 }, season: '2004/05', someLineups: false },
+    ])
   })
 })

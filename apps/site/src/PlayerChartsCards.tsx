@@ -1,7 +1,23 @@
-import { BarChart, BarList, Card, Heading, Link, SplitBar, Text } from '@fansite/design-system'
+import {
+  BarChart,
+  BarList,
+  Card,
+  DataTable,
+  Disclosure,
+  Heading,
+  Link,
+  MatchBars,
+  type MatchBarsLegendPart,
+  SplitBar,
+  Strong,
+  tableColumns,
+  tableLegend,
+  Text,
+} from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
-import type { GoalQuarters, HowHePlayed, PlayerRecord, SeasonBars } from './player-charts'
+import type { GoalQuarters, HowHePlayed, HowPerMatch, PlayerRecord, SeasonBars } from './player-charts'
+import type { PlayedHow } from './player-seasons'
 
 import { counted, DataLine, missingData } from './DataLine'
 import { quarters } from './player-charts'
@@ -39,18 +55,52 @@ export function howSentence({ cameOn, counted, sentOff, substituted, whole }: Ho
 }
 
 /**
- * The card Hoe hij speelde (#1880): a bar with the number of each part, its legend, a sentence
- * with all the numbers and the line that says how many of his matches the card counts. The bar
- * and the legend are decoration; the sentence carries the meaning. Weggestuurd is only there
- * when it happened.
+ * The columns of the table In cijfers per seizoen, in the order of the `SplitBar`. Gewisseld
+ * and Ingevallen are those of `tableColumns`, with their icons; De hele wedstrijd and
+ * Weggestuurd have no column there, so they are letters.
  */
-export function PlayerHowCard({ how }: { how: HowHePlayed }) {
+const howColumns = [
+  { abbreviation: 'H', name: 'de hele wedstrijd' },
+  tableColumns.substitutedOff,
+  tableColumns.substituted,
+  { abbreviation: 'Wg', name: 'weggestuurd' },
+] as const
+
+/**
+ * The legend under the table: the icon and the word of the columns of `tableColumns`, then the
+ * letters and their words.
+ */
+const howLegend = (
+  <>
+    {tableLegend([tableColumns.substitutedOff, tableColumns.substituted], { fullStop: true })} H: de hele wedstrijd ·
+    Wg: weggestuurd.
+  </>
+)
+
+/** The footnote of a season of which only some matches have a line-up. */
+export const someLineupsFootnote = 'Telt alleen de wedstrijden met een opstelling.'
+
+/**
+ * The card Hoe hij speelde (#1880, #2008): a bar with the number of each part, a row per season
+ * with a bar per match under the label "Per wedstrijd", one legend for both, a sentence with
+ * all the numbers, the line that says how many of his matches the card counts, and a closed
+ * block with the parts per season in a table. The bar, the rows and the legend are decoration;
+ * the sentence and the table carry the meaning. Weggestuurd is only in the legend when it
+ * happened, and Niet gespeeld and Geen opstelling only when the rows have them.
+ */
+export function PlayerHowCard({ how, perMatch }: { how: HowHePlayed; perMatch?: HowPerMatch | undefined }) {
   const parts = [
     { count: how.whole, label: 'De hele wedstrijd', tone: 'whole' },
     { count: how.substituted, label: 'Gewisseld', tone: 'substituted' },
     { count: how.cameOn, label: 'Ingevallen', tone: 'came-on' },
     { count: how.sentOff, label: 'Weggestuurd', tone: 'sent-off' },
   ] as const
+  const places = perMatch?.rows.flatMap((row) => ('places' in row ? row.places : [])) ?? []
+  const legend: MatchBarsLegendPart[] = [
+    ...parts.filter(({ count }) => count > 0).map(({ label, tone }) => ({ label, place: tone })),
+    ...(places.includes('not-played') ? [{ label: 'Niet gespeeld', place: 'not-played' } as const] : []),
+    ...(places.includes('no-line-up') ? [{ label: 'Geen opstelling', place: 'no-line-up' } as const] : []),
+  ]
 
   return (
     <Card aria-labelledby={ids.how} surface="soft">
@@ -58,9 +108,18 @@ export function PlayerHowCard({ how }: { how: HowHePlayed }) {
         Hoe hij speelde
       </Heading>
       <SplitBar numbers parts={parts} />
-      <SplitBar.Legend parts={parts} />
+      {perMatch === undefined ? null : (
+        <>
+          <Text appearance="meta" aria-hidden="true">
+            <Strong>Per wedstrijd</Strong>
+          </Text>
+          <MatchBars places={perMatch.places} rows={perMatch.rows} />
+        </>
+      )}
+      <MatchBars.Legend parts={legend} />
       <Text>{howSentence(how)}</Text>
       <DataLine missing={[missingData(how.counted, how.played, 'de opstelling')]} />
+      {perMatch === undefined ? null : <HowPerSeasonTable how={how} seasons={perMatch.seasons} />}
     </Card>
   )
 }
@@ -114,6 +173,35 @@ export function PlayerRecordCard({ record }: { record: PlayerRecord }) {
       <Text>{`${record.wins} gewonnen, ${record.draws} gelijk en ${record.losses} verloren.`}</Text>
       <Text appearance="meta">Telt de wedstrijden waarvan we de opstelling hebben.</Text>
     </Card>
+  )
+}
+
+/**
+ * The closed block In cijfers per seizoen: the parts of each season with line-ups, the oldest
+ * first as in the rows, and their total, which is the `SplitBar`. A season of which only some
+ * matches have a line-up gets a footnote that says it counts only those.
+ */
+function HowPerSeasonTable({ how, seasons }: { how: HowHePlayed; seasons: HowPerMatch['seasons'] }) {
+  const cells = ({ cameOn, sentOff, substituted, whole }: PlayedHow) => [whole, substituted, cameOn, sentOff]
+
+  return (
+    <Disclosure summary="In cijfers per seizoen">
+      <DataTable
+        caption="Hoe hij speelde per seizoen, het oudste seizoen eerst, met het totaal onderaan"
+        columns={['Seizoen', ...howColumns]}
+        legend={howLegend}
+        rows={[
+          ...seasons.map(({ how: part, season, someLineups }) => ({
+            cells: cells(part),
+            header: season,
+            ...(someLineups ? { footnote: someLineupsFootnote } : {}),
+          })),
+          { cells: cells(how), header: 'Totaal', total: true },
+        ]}
+        // The seasons stand in the order of the rows above, with the total at the bottom.
+        sortable={false}
+      />
+    </Disclosure>
   )
 }
 

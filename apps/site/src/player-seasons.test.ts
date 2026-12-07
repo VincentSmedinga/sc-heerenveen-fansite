@@ -216,6 +216,7 @@ describe('the seasons of a player', () => {
 describe('the minutes of a season', () => {
   const minutes = (season: string, count: number, competition: 'Eredivisie' | 'KNVB Beker' = 'Eredivisie') => ({
     competition,
+    matchId: count,
     minutes: count,
     season,
   })

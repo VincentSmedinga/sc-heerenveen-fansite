@@ -134,6 +134,41 @@ describe('reading the seasons of a person', () => {
     ])
     expect(facts.tables).toEqual([{ appearances: 30, assists: 4, season: '2003/04' }])
     expect(playerSeasonsOf(facts)[0]).toMatchObject({ goals: 4, source: 'wikipedia' })
+    // The played matches of the club in his season, with or without a report that is klaar.
+    expect([...(facts.clubMatches ?? [])].sort((a, b) => a.id - b.id)).toEqual([
+      {
+        competition: 'Eredivisie',
+        extraTime: false,
+        finished: true,
+        id: first,
+        matchDate: '2003-09-01',
+        season: '2003/04',
+      },
+      {
+        competition: 'Eredivisie',
+        extraTime: false,
+        finished: true,
+        id: second,
+        matchDate: '2003-09-02',
+        season: '2003/04',
+      },
+      {
+        competition: 'Eredivisie',
+        extraTime: false,
+        finished: false,
+        id: third,
+        matchDate: '2003-09-03',
+        season: '2003/04',
+      },
+      {
+        competition: 'Eredivisie',
+        extraTime: false,
+        finished: false,
+        id: fourth,
+        matchDate: '2003-09-04',
+        season: '2003/04',
+      },
+    ])
   })
 
   it('has a substitution as a match he did not play to the end, and nothing for a person without a row', async () => {
@@ -164,6 +199,7 @@ describe('reading the seasons of a person', () => {
     expect(await readPlayerSeasonFacts(personId + 1000)).toEqual({
       appearances: [],
       assists: [],
+      clubMatches: [],
       goals: [],
       matchCounts: [],
       minutes: [],
@@ -242,7 +278,12 @@ describe('reading the minutes of a person', () => {
     const complete = await readPlayerSeasonFacts(personId)
 
     expect(complete.matchCounts).toEqual([{ lineups: 2, played: 2, reported: 1, season: '2003/04' }])
-    expect(complete.minutes.map(({ minutes }) => minutes).sort()).toEqual([30, 60])
+    expect(complete.minutes.map(({ matchId, minutes }) => [matchId, minutes])).toEqual(
+      expect.arrayContaining([
+        [first, 60],
+        [second, 30],
+      ]),
+    )
     // The other figures still count the finished report only.
     expect(complete.appearances).toHaveLength(1)
     expect(playerSeasonsOf(complete)[0]).toMatchObject({ minutes: 90, source: 'some-lineups' })

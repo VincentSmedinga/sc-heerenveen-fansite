@@ -26,7 +26,7 @@ import { pageAreas } from '#src/page-areas'
 import { againstByClub, type AgainstMatch, loadAgainstMatches } from '#src/player-against'
 import { type PlayerAside, playerAsideOf } from '#src/player-aside'
 import { type CareerMomentChoice, careerMoments } from '#src/player-career'
-import { goalQuartersOf, howHePlayedOf, playerRecordOf, seasonBarsOf } from '#src/player-charts'
+import { goalQuartersOf, howHePlayedOf, howPerMatchOf, playerRecordOf, seasonBarsOf } from '#src/player-charts'
 import { playerKeyFigures } from '#src/player-key-figures'
 import { lastArchiveSeason, loadPlayerPage, periodsOf, playerAddress, type PlayerPage } from '#src/player-page'
 import { loadPlayerRatings, type PlayerRatings } from '#src/player-ratings'
@@ -141,6 +141,8 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   const record = seasons === undefined ? undefined : playerRecordOf(seasons, page.line === 'doelman')
   // Hoe hij speelde follows the choice, like the table Per seizoen (#1880).
   const how = tableSeasons === undefined ? undefined : howHePlayedOf(tableSeasons)
+  // Its rows with a bar per match follow the choice too (#2008).
+  const perMatch = how === undefined || facts === undefined ? undefined : howPerMatchOf(facts, chosen)
 
   return (
     <>
@@ -240,7 +242,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
               )}
               {goalQuarters === undefined ? null : <PlayerQuartersCard quarters={goalQuarters} />}
               {record === undefined ? null : <PlayerRecordCard record={record} />}
-              {how === undefined ? null : <PlayerHowCard how={how} />}
+              {how === undefined ? null : <PlayerHowCard how={how} perMatch={perMatch} />}
             </>
           }
           credit={<PlayerCredit page={page} />}
