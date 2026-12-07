@@ -71,7 +71,7 @@
     "@fansite/design-system": "workspace:*",
     "@fansite/shared": "workspace:*",
     "drizzle-orm": "0.45.4",
-    "mysql2": "3.24.6",
+    "mysql2": "3.26.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
