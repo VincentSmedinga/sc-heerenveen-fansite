@@ -83,13 +83,6 @@
     --hf-flag-code-font-size: 0.625rem;
 
     /*
-     * The question mark above a run of matches without a line-up (MatchBars). It is in pixels,
-     * like the bars it stands between, so it keeps its size when the text grows: it is
-     * decoration, and the sentence and the table beside the rows carry the meaning.
-     */
-    --hf-match-bars-unknown-font-size: 11px;
-
-    /*
      * 24 px at 14 px (about 22 px in the compact density). 1.4 was cramped, and 24 px sits on
      * the 4 px grid.
      */
@@ -114,6 +107,13 @@
 
     /* The bar "Op deze pagina" */
     --hf-anchor-font-size: 1rem;
+
+    /*
+     * The question mark above a run of matches without a line-up (MatchBars). It is in pixels,
+     * like the bars it stands between, so it keeps its size when the text grows: it is
+     * decoration, and the sentence and the table beside the rows carry the meaning.
+     */
+    --hf-match-bars-unknown-font-size: 11px;
 
     /*
      * A small figure: a mark in a row of marks, the average of a winner and the one in a star
