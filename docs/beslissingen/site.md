@@ -2163,8 +2163,8 @@
 - **Later:** zie _Uitloggen is de laatste knop van de balk van het beheer_ (2 november 2026): de knop Uitloggen staat niet meer onder de tegels maar in de balk van het beheer.
 - **Later:** zie _De pagina's van het beheer gebruiken het raster, met de knoppen om op te slaan in de werkbalk_ (12 november 2026): de kaart Te doen is geen zijbalk (`aside`) meer maar een sectie in `main`, en staat op een telefoon vóór de tegels.
 - **Later:** zie _Een kaart Aan de beurt boven de lijst, een lijst zonder filters, en de actie van de kaart als eerste regel op de startpagina_ (7 december 2026): de regels over afwijkingen, vastgehouden wijzigingen en verslagen die niet kloppen gaan naar de groep Te doen van de lijst (`#te-doen`), niet meer naar "Aangepast", "Wikipedia wacht" of "Alles".
-- **Later:** zie _De kaart Aan de beurt kiest één wedstrijd, en de startpagina toont dezelfde stap als eerste regel_ (7 december 2026): heeft de kaart Aan de beurt een stap, dan is die stap de eerste, vette regel van Te doen, en telt de regel "andere wedstrijden waar nog iets ontbreekt" de wedstrijd van die stap niet mee.
   De regel "wedstrijden zonder uitslag" heet nu "wedstrijden waar nog iets ontbreekt" (#1991).
+- **Later:** zie _De kaart Aan de beurt kiest één wedstrijd, en de startpagina toont dezelfde stap als eerste regel_ (7 december 2026): heeft de kaart Aan de beurt een stap, dan is die stap de eerste, vette regel van Te doen, en telt de regel "andere wedstrijden waar nog iets ontbreekt" de wedstrijd van die stap niet mee.
 
 ## Uitloggen is de laatste knop van de balk van het beheer
 
