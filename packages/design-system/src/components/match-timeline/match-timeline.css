@@ -6,7 +6,8 @@
  * other when the place they are in is wide enough, and under each other when it is not: the
  * width is that of the place the timeline is in, such as a card, and not of the screen. Nothing
  * here depends on a colour: the weight of the minute says whose event it is to the eye, and the
- * hidden text says it in words. The score of a goal has a colour, but the figures say who leads.
+ * hidden text says it in words. The score of a goal has a colour, but the figures say who
+ * leads.
  */
 
 @layer hf.components {
