@@ -448,13 +448,12 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // a match with and without a notice, and the addresses that say "niet gevonden".
   { admin: 'editor', path: '/beheer/wedstrijden/nieuw', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden', status: 200 },
-  { admin: 'editor', path: '/beheer/wedstrijden?tonen=alles', status: 200 },
+  // An old address with the filter that is gone shows the list.
   { admin: 'editor', path: '/beheer/wedstrijden?tonen=aangepast', status: 200 },
-  { admin: 'editor', path: `/beheer/wedstrijden?seizoen=${earlierSeasonSlug()}&tonen=alles`, status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden?fout=weg', status: 200 },
-  // A change of Wikipedia that is held back: its choice in the list, in an earlier season, and
+  // A change of Wikipedia that is held back: in the group Te doen of an earlier season, and
   // the card on the match, with the form that decides it.
-  { admin: 'editor', path: `/beheer/wedstrijden?seizoen=${earlierSeasonSlug()}&tonen=wikipedia-wacht`, status: 200 },
+  { admin: 'editor', path: `/beheer/wedstrijden?seizoen=${earlierSeasonSlug()}`, status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden?gedaan=verwijderd', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{held}', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{held}?gedaan=wijziging-afgewezen', status: 200 },

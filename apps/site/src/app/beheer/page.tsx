@@ -11,7 +11,7 @@ import { roleLabels } from '#src/beheer/account-fields'
 import { adminAreas, todoAreas } from '#src/beheer/areas'
 import { clubCountryListPath, countClubsWithoutCountry } from '#src/beheer/club-country'
 import { compact } from '#src/beheer/density'
-import { countHeldChanges, countMatchesWithoutResult, countWaitingDifferences } from '#src/beheer/match-entries'
+import { countHeldChanges, countMatchesToComplete, countWaitingDifferences } from '#src/beheer/match-entries'
 import { countReportsToCheck } from '#src/beheer/match-reports'
 import { personQualityPath, readPersonGaps } from '#src/beheer/person-table'
 import { plural } from '#src/beheer/plural'
@@ -41,15 +41,17 @@ export default async function AdminPage() {
   const { email, firstName, role } = await requireRole(...adminRoles)
   const editor = role !== 'author'
   const now = new Date()
-  // The list that holds the differences: this season's if it has any, else the newest season
-  // that has.
+  // The group Te doen of the list that holds the differences: this season's if it has any, else
+  // the newest season that has.
   const current = seasonOf(now)
   const { db } = getDatabase()
   const { seasons, total: waiting } = editor ? await countWaitingDifferences(db) : { seasons: [], total: 0 }
   const season = seasons.includes(current) ? current : seasons[0]
   const { seasons: heldSeasons, total: held } = editor ? await countHeldChanges(db) : { seasons: [], total: 0 }
   const heldSeason = heldSeasons.includes(current) ? current : heldSeasons[0]
-  const withoutResult = editor ? await countMatchesWithoutResult(db, current, now) : 0
+  // The matches of this season that lack a result, a report, a half-time score or the
+  // attendance.
+  const toComplete = editor ? await countMatchesToComplete(db, current, now) : 0
   // The reports that were klaar and are no longer right, which the list shows as "Klopt niet".
   const { seasons: wrongSeasons, total: wrong } = editor ? await countReportsToCheck(db) : { seasons: [], total: 0 }
   const wrongSeason = wrongSeasons.includes(current) ? current : wrongSeasons[0]
@@ -76,26 +78,26 @@ export default async function AdminPage() {
 
   if (waiting > 0) {
     todo.push({
-      href: season === undefined ? matchesPath : listPath(season, 'aangepast'),
+      href: season === undefined ? matchesPath : listPath(season, { todo: true }),
       text: `${plural(waiting, 'afwijking van Wikipedia wacht', 'afwijkingen van Wikipedia wachten')} op een besluit`,
     })
   }
   if (held > 0) {
     todo.push({
-      href: heldSeason === undefined ? matchesPath : listPath(heldSeason, 'wikipedia-wacht'),
+      href: heldSeason === undefined ? matchesPath : listPath(heldSeason, { todo: true }),
       text: `${plural(held, 'wijziging van Wikipedia wacht', 'wijzigingen van Wikipedia wachten')} op een besluit`,
     })
   }
-  if (withoutResult > 0) {
+  if (toComplete > 0) {
     todo.push({
-      href: matchesPath,
-      text: plural(withoutResult, 'wedstrijd zonder uitslag', 'wedstrijden zonder uitslag'),
+      href: listPath(current, { todo: true }),
+      text: plural(toComplete, 'wedstrijd waar nog iets ontbreekt', 'wedstrijden waar nog iets ontbreekt'),
     })
   }
 
   if (wrong > 0) {
     todo.push({
-      href: wrongSeason === undefined ? matchesPath : listPath(wrongSeason, 'alles'),
+      href: wrongSeason === undefined ? matchesPath : listPath(wrongSeason, { todo: true }),
       text: plural(wrong, 'verslag klopt niet', 'verslagen kloppen niet'),
     })
   }

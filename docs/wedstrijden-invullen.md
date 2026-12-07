@@ -9,8 +9,16 @@ Bij een wedstrijd uit een eerder seizoen duurt dat hoogstens een uur, want de si
 ## Invullen
 
 1. Open `/beheer/wedstrijden`.
-   De lijst opent op "Zonder uitslag": de wedstrijden zonder uitslag, twee uur na de aftrap.
-   Kies "Alles" voor alle wedstrijden van het seizoen, met die zonder uitslag bovenaan, of "Aangepast" voor wat de redactie aanpaste.
+   De lijst toont de wedstrijden van het seizoen in drie groepen.
+   **Te doen** heeft elke wedstrijd waar nog iets aan ontbreekt, de laatste eerst, en staat er alleen als er iets ontbreekt.
+   **Gespeeld** heeft de wedstrijden die begonnen of voorbij zijn, de laatste eerst, en **Nog te spelen** de rest, de eerste eerst.
+   Een wedstrijd in Te doen staat ook in zijn eigen groep.
+   Wat ontbreekt, zegt een label in de kolom Uitslag: "Uitslag ontbreekt", "Ruststand ontbreekt", "Toeschouwers ontbreken", "Wikipedia wacht" of "Wikipedia wijkt af".
+   In het lopende seizoen mist een wedstrijd ook een verslag, een ruststand of het aantal toeschouwers.
+   Bij de KNVB Beker en de Johan Cruijff Schaal tellen de toeschouwers niet.
+   Een verslag dat er in het lopende seizoen niet is of niet af is, staat in de kolom Verslag als label "Geen" of "Niet af".
+   In een ouder seizoen telt alleen een uitslag die ontbreekt, een verslag dat niet meer klopt en Wikipedia.
+   De andere gaten van een ouder seizoen staan op Kwaliteit van wedstrijden.
    Een ouder seizoen kies je naast de titel.
 2. Kies de wedstrijd.
    De naam in de eerste kolom is de enige koppeling in een regel, en onder de naam staan de dag, de tijd en de competitie.
@@ -88,12 +96,12 @@ De import leest Wikipedia elk uur, en kijkt voor elk onderdeel dat jij invulde (
 - **Wikipedia heeft nog niets:** jouw invoer blijft staan.
   Je hoeft niets te doen.
 - **Wikipedia heeft hetzelfde:** de wedstrijd is niet meer van de redactie, en het onderdeel volgt Wikipedia.
-  Het label "Aangepast" verdwijnt als alle onderdelen zo zijn overgenomen.
+  Het label "Aangepast" op de pagina van de wedstrijd verdwijnt als alle onderdelen zo zijn overgenomen.
   Het logboek zegt dat Wikipedia is bijgekomen.
 - **Wikipedia zegt iets anders:** jouw invoer blijft staan.
   De import schrijft het verschil één keer op, met beide waarden, in het logboek en in de waarschuwing van de import (`pnpm run import:status`).
   De eigenaar en de redacteuren krijgen een mail, en op `/beheer/wedstrijden` staat bij de wedstrijd het label "Wikipedia wijkt af".
-  De kaart "Te doen" op de startpagina van het beheer zegt hoeveel afwijkingen op een besluit wachten, en de koppeling erbij opent de lijst "Aangepast" van het seizoen waar ze staan.
+  De kaart "Te doen" op de startpagina van het beheer zegt hoeveel afwijkingen op een besluit wachten, en de koppeling erbij opent de groep Te doen van het seizoen waar ze staan.
 
 De uitslag en de doelpunten tellen apart.
 Wikipedia zet meestal eerst de uitslag, en pas later de doelpuntenmakers.
@@ -105,7 +113,7 @@ Per onderdeel dat afwijkt, staan onze invoer en wat Wikipedia zegt naast elkaar.
 Schrijf bij "Reden" waarom je beslist, als dat iets toevoegt, en kies:
 
 - **Neem Wikipedia over:** het onderdeel wordt wat Wikipedia zegt en volgt Wikipedia weer.
-  Het label "Aangepast" verdwijnt als er geen onderdeel van jullie meer over is.
+  Het label "Aangepast" op de pagina van de wedstrijd verdwijnt als er geen onderdeel van jullie meer over is.
 - **Houd onze invoer:** jullie invoer blijft staan.
   De import meldt dit verschil niet nog eens, tenzij Wikipedia iets anders gaat zeggen.
 
@@ -166,7 +174,7 @@ De import houdt soms een wijziging van Wikipedia vast, omdat hij verdacht lijkt.
 Een voorbeeld is een uitslag die verandert nadat hij een dag stond, een doelpunt in een wedstrijd van een week geleden, of een wedstrijd die van de pagina verdwijnt.
 Tot iemand beslist, blijven de wedstrijd en de doelpunten zoals ze zijn.
 Een vastgehouden wijziging staat op de kaart "Te doen" van de startpagina.
-Op `/beheer/wedstrijden` staat ze onder "Wikipedia wacht", met hetzelfde label bij de wedstrijd.
+Op `/beheer/wedstrijden` staat de wedstrijd in de groep Te doen, met het label "Wikipedia wacht".
 Dat werkt ook voor een seizoen dat voorbij is.
 
 Open de wedstrijd.
