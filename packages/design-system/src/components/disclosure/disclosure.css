@@ -4,6 +4,11 @@
  * the colour of a link because it does something. The focus ring is the ordinary one of the
  * page. The words of the summary break between them first, and a word longer than the line
  * breaks inside, so the arrow stays inside the border with large text on a phone too.
+ *
+ * The plain look is the summary alone, for a button in a table cell or under a line: no border
+ * and no room at the sides, the arrow right after the text, and the content straight under the
+ * summary. The summary is in the size of meta text, as a quiet line under the text it belongs
+ * to, and keeps the height of the target.
  */
 
 @layer hf.components {
@@ -60,5 +65,22 @@
   .hf-disclosure-content {
     padding-block-end: var(--hf-space-m);
     padding-inline: var(--hf-space-m);
+  }
+
+  .hf-disclosure-plain {
+    border: 0;
+    border-radius: 0;
+
+    > summary {
+      display: inline-flex;
+      font-size: var(--hf-meta-font-size);
+      justify-content: flex-start;
+      padding-inline: 0;
+    }
+
+    > .hf-disclosure-content {
+      padding-block-end: 0;
+      padding-inline: 0;
+    }
   }
 }
