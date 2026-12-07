@@ -1,0 +1,184 @@
+/*
+ * Rows of small bars, a place per match: the season in the small text, then the places side by
+ * side. Every row has as many places (--hf-match-bars-places), so the places of all rows are as
+ * wide and stand under each other; a row with fewer places leaves the rest empty. A place is
+ * a bar standing on the ground in a fill of split-bar.css, only the baseline, or hatched over
+ * the full height.
+ */
+
+@layer hf.components {
+  /* The width of the rows decides whether the label stands beside its bars or above them. */
+  .hf-match-bars {
+    container: hf-match-bars / inline-size;
+    font-size: var(--hf-meta-font-size);
+    line-height: var(--hf-meta-line-height);
+
+    /*
+     * A full bar is as high as the SplitBar with numbers at the normal size of the text: its
+     * line of the small text and a little room above and below. It is in pixels, so the bars
+     * keep their height when the text grows.
+     */
+    --hf-match-bars-height: 28px;
+  }
+
+  /* The labels share a column as wide as the widest, so the places of all rows line up. */
+  .hf-match-bars-rows {
+    align-items: center;
+    gap: calc(var(--hf-space-xs) * 1.5) var(--hf-space-s);
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .hf-match-bars-row {
+    display: contents;
+  }
+
+  .hf-match-bars-label {
+    color: var(--hf-colour-text-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* A place per match, with a gap of a pixel between them. */
+  .hf-match-bars-places {
+    block-size: var(--hf-match-bars-height);
+    column-gap: 1px;
+    display: grid;
+    grid-template-columns: repeat(var(--hf-match-bars-places), minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .hf-match-bars-place {
+    align-self: end;
+  }
+
+  /*
+   * A bar he played: its share of the full height, and at least a sliver, so a substitute in
+   * the last minutes still shows. The colour is the full colour of its tone, which reaches 3:1
+   * on every surface (split-bar.css).
+   */
+  .hf-match-bars-bar {
+    background-color: var(--hf-chart-colour);
+    block-size: max(2px, calc(var(--hf-match-bars-share) * 100%));
+    border-start-end-radius: 1px;
+    border-start-start-radius: 1px;
+  }
+
+  /* A match he didn't play: only the baseline, in a quiet tint. It is decoration. */
+  .hf-match-bars-not-played {
+    background-color: var(--hf-colour-chart-baseline);
+    block-size: 2px;
+  }
+
+  /*
+   * A match without a line-up: the full height, slanting lines with the card between them. The
+   * lines lie on the surface itself, so they reach 3:1 on the soft surface, the card of the
+   * rows.
+   */
+  .hf-match-bars-no-line-up {
+    background-image: repeating-linear-gradient(135deg, var(--hf-colour-chart-hatch) 0 1px, transparent 1px 3px);
+    block-size: 100%;
+    border-radius: 1px;
+  }
+
+  /* A text in place of the bars, as high as a row of bars. */
+  .hf-match-bars-text {
+    align-items: center;
+    color: var(--hf-colour-text-secondary);
+    display: flex;
+    font-style: italic;
+    min-block-size: var(--hf-match-bars-height);
+  }
+
+  /*
+   * Where the label no longer fits beside the bars without squeezing them, such as at 200%
+   * text, it stands above its row, and the bars keep their height. 13em is the label of a
+   * season, the gap and room for bars of a few pixels each.
+   */
+  @container hf-match-bars (inline-size < 13em) {
+    .hf-match-bars-rows {
+      align-items: stretch;
+      display: flex;
+      flex-direction: column;
+      row-gap: var(--hf-space-s);
+    }
+
+    .hf-match-bars-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--hf-space-xs);
+    }
+
+    .hf-match-bars-label {
+      white-space: normal;
+    }
+  }
+
+  /*
+   * The legend: a square and a word for each part, in the small text, the items side by side
+   * and on more lines where the place is narrow, as the legend of SplitBar.
+   */
+  .hf-match-bars-legend {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--hf-meta-font-size);
+    gap: var(--hf-space-xs) calc(var(--hf-space-s) + var(--hf-space-xs));
+    line-height: var(--hf-meta-line-height);
+  }
+
+  .hf-match-bars-legend-item {
+    align-items: center;
+    display: inline-flex;
+    gap: calc(var(--hf-space-xs) * 1.5);
+  }
+
+  .hf-match-bars-swatch {
+    block-size: 0.75rem;
+    border-radius: 2px;
+    flex: none;
+    inline-size: 0.75rem;
+  }
+
+  .hf-match-bars-swatch-bar {
+    background-color: var(--hf-chart-colour);
+  }
+
+  .hf-match-bars-swatch-not-played {
+    background-color: var(--hf-colour-chart-baseline);
+  }
+
+  .hf-match-bars-swatch-no-line-up {
+    background-image: repeating-linear-gradient(135deg, var(--hf-colour-chart-hatch) 0 1px, transparent 1px 3px);
+  }
+
+  /*
+   * In forced colours a background colour is replaced, unless it is a system colour. The bars
+   * take the colour of the text, and the baseline and the hatching the grey of the system. A
+   * gradient would be dropped, so the hatching opts out of the forcing and draws its lines in
+   * GrayText itself.
+   */
+  @media (forced-colors: active) {
+    .hf-match-bars-bar,
+    .hf-match-bars-swatch-bar {
+      background-color: CanvasText;
+    }
+
+    .hf-match-bars-not-played,
+    .hf-match-bars-swatch-not-played {
+      background-color: GrayText;
+    }
+
+    .hf-match-bars-no-line-up,
+    .hf-match-bars-swatch-no-line-up {
+      --hf-colour-chart-hatch: GrayText;
+    }
+
+    /* Every browser with forced colours knows the property; Safari has no forced colours. */
+    @supports (forced-color-adjust: none) {
+      .hf-match-bars-no-line-up,
+      .hf-match-bars-swatch-no-line-up {
+        forced-color-adjust: none;
+      }
+    }
+  }
+}
