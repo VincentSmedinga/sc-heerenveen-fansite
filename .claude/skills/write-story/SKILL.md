@@ -7,17 +7,16 @@ argument-hint: <issue number>
 # Components and stories
 
 You are the Builder of issue $ARGUMENTS, and it touches the design system.
-The conventions are in `packages/design-system/README.md` (_Afspraken_), the decisions in `docs/beslissingen/designsysteem.md`, and the Storybook server's own instructions are generic: where they differ, ours win.
+The conventions are in `packages/design-system/README.md` (_Afspraken_), the decisions in `docs/beslissingen/designsysteem.md`, and Storybook's own texts are generic: where they differ, ours win.
 Use the Builder role (`roles:build`) for everything around this.
 
-## 1. Ask the Storybook server first
+## 1. Read the design system first
 
-- `docs-list` once, then `docs-show` for each component you use or change.
-  Don't dig the props out of the code, and don't assume a prop exists: if the server doesn't show it, it doesn't exist.
-- The server shows the Storybook of whichever worktree started it, and `.mcp.json` points at port 6006, while a worktree's Storybook is on a port of its own.
-  See _The Storybook server_ in `AGENTS.md` for how to start yours (`pnpm --filter design-system storybook`) and to leave another worktree's alone.
-  Read your own changes in your own code, not through the server.
-- If the tools are missing after you started Storybook, say so once and carry on from the code.
+- From the root of your worktree, `pnpm --filter design-system exec storybook tools docs list` once, then `docs show --id <id>` for each component you use or change.
+  Don't dig the props out of the code, and don't assume a prop exists: if `docs show` doesn't list it, it doesn't exist.
+- The command reads your own worktree, changes you haven't committed included, and needs no running Storybook.
+  See _Reading the design system_ in `AGENTS.md`.
+- Never `storybook tools test run`: run the stories as _De controles_ in `CONTRIBUTING.md` says.
 
 ## 2. The component
 

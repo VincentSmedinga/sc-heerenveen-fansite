@@ -414,6 +414,8 @@
 - **Later:** sinds Storybook 11 (7 december 2026) kan de add-on geen hulpmiddelen meer uitzetten.
   Het hulpmiddel voor tests, `test-run`, staat aan omdat de Vitest-addon er is.
   Agents gebruiken het niet, zegt `AGENTS.md`: het draait de stories buiten het slot van de zware controles.
+- **Later:** zie _Agents lezen het designsysteem met storybook tools, niet met de MCP-server_ in `werkwijze.md` (7 december 2026): agents lezen het designsysteem met `storybook tools`, zonder draaiende Storybook.
+  De add-on en `.mcp.json` blijven, voor wie Storybook laat draaien.
 
 ## Storybook haalt de props uit react-component-meta
 

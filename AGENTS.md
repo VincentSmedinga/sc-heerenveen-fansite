@@ -260,44 +260,44 @@ The address has `?raw=true` and `blob`, so that GitHub shows the image:
 
 The Reviewer can't render a page, so it can't check the images themselves: it reports screenshots that are missing from a visible change as a finding (not a blocker), and the owner looks at what is there.
 
-## The Storybook server
+## Reading the design system
 
-Storybook has an MCP server for agents, in the dev server at `http://localhost:6006/mcp`.
-It lists the components of the design system with their props and types, the documentation and the stories.
-`.mcp.json` in the root makes it known to Claude Code, which asks each person once to trust it.
+Storybook has a terminal command that gives agents the documentation of the design system: the components with their props and types, the documentation pages and the stories.
+It reads the folder you run it in, so it shows your own worktree, changes you haven't committed included.
+It needs no running Storybook and answers in about a second.
+From the root of your worktree:
 
-- Before you build with components or write a story, ask the server: `docs-list` for the overview, then `docs-show` for each component you use.
+```sh
+pnpm --filter design-system exec storybook tools docs list
+pnpm --filter design-system exec storybook tools docs show --id componenten-tekst-heading
+pnpm --filter design-system exec storybook tools docs show-story --storyId componenten-pagina-page-footer--default
+```
+
+- Before you build with components or write a story, run `docs list` for the overview, then `docs show` for each component you use, with an id from that list.
+  `docs show` gives the first three stories; `docs show-story` gives another one.
   Don't dig the props out of the code.
-- Don't use the server's `test-run` tool.
-  Storybook 11 turns it on because the Vitest addon is there, but it runs the stories outside the slot of the heavy checks; run them as _De controles_ in `CONTRIBUTING.md` says.
 - Our conventions win where Storybook's instructions differ.
-  The instructions are generic and still show CSF 3 (`Meta`, `StoryObj`); we write CSF Next (`preview.meta()` and `meta.story()`), and `packages/design-system/README.md` holds the rest.
+  Its texts are generic and still show CSF 3 (`Meta`, `StoryObj`); we write CSF Next (`preview.meta()` and `meta.story()`), and `packages/design-system/README.md` holds the rest.
+- Don't use `storybook tools test run` or the MCP server's `test-run` tool: they run the stories outside the slot of the heavy checks.
+  Run them as _De controles_ in `CONTRIBUTING.md` says.
+  Storybook's own skills (`storybook skills setup`) aren't ours either: `.claude/skills/write-story` holds our conventions.
 - A component's page is short (see _Een pagina in Storybook_ in that README, and the decision of 23 October 2026):
   one paragraph on why the component exists and when to choose it, with no margins, sizes, rem, pixels or breakpoints;
   the example with controls, and one story for each variant that looks different, not for each prop.
   Light and dark come from the theme switch, so only a component that changes with the theme itself, such as on a dark surface, gets its own dark story.
   Hover, focus, visited and the widths are not in every component's stories.
-- A second server, public and read-only, runs on the published Storybook at `https://ds.heerenveen.org/mcp/`: the same `docs-list`, `docs-show` and `docs-show-story`, without the development tools.
-  It is for agents in other repositories, such as the forum, and for sessions without Storybook; they add it with `claude mcp add --transport http ds https://ds.heerenveen.org/mcp/`.
-  Agents in this repository keep using the local server, which also has the development tools and shows your own worktree.
-  `.mcp.json` doesn't change.
-  It is the app in `apps/design-system-mcp`; `docs/designsysteem-publiceren.md` says how it runs.
-- The server shows the Storybook of the worktree where it runs, which isn't always yours.
-  A worktree's Storybook is on a port of its own (see _Database and ports per worktree_), but `.mcp.json` points at port 6006, so only a Storybook on the default ports is the server.
-  Read your own changes in your own code, not through the server.
-  To see whose Storybook holds port 6006: `lsof -a -d cwd -p $(lsof -tiTCP:6006 -sTCP:LISTEN)`.
-- If Storybook isn't running, start it in the background from your own worktree: `pnpm --filter design-system storybook`.
+- The command makes no request to another domain.
+  Storybook's telemetry is off with `core.disableTelemetry` in `packages/design-system/.storybook/main.ts`; keep it off.
+- Start Storybook only to look at a story: `pnpm --filter design-system storybook`, in the background from your own worktree.
   It listens on the port of your worktree (`pnpm worktree:env` says which) and stops with a message when that port is busy.
-  Leave another worktree's Storybook alone.
-  Stop the one you started when you are done.
-- Claude Code connects to the server when a session starts.
-  If Storybook wasn't running then, the server shows as failed in `/mcp`, and starting Storybook later doesn't change that (we tried, over thirty seconds later it was still failed).
-  Only a reconnect helps: the owner chooses Reconnect for `storybook` in `/mcp`, or starts a new session.
-  You can't do it yourself.
-  If the tools are missing after you started Storybook, say so once and carry on.
-- Without the server you work as before, from the code.
-  The server is a help, not a condition.
-- The Reviewer doesn't use the server: it reads the code, which is the source.
+  Leave another worktree's Storybook alone, and stop the one you started when you are done.
+- The MCP server in the dev server stays, for whoever keeps Storybook running: `.mcp.json` points Claude Code at `http://localhost:6006/mcp`.
+  Agents don't rely on it.
+  Port 6006 is the Storybook of a normal checkout or of `pnpm review`, often not your worktree, and when Storybook wasn't running as a session started, the server stays failed until the owner reconnects it in `/mcp`.
+- A second server, public and read-only, runs on the published Storybook at `https://ds.heerenveen.org/mcp/`: the same `docs-list`, `docs-show` and `docs-show-story`, without the development tools.
+  It is for agents in other repositories, such as the forum; they add it with `claude mcp add --transport http ds https://ds.heerenveen.org/mcp/`.
+  It is the app in `apps/design-system-mcp`; `docs/designsysteem-publiceren.md` says how it runs.
+- The Reviewer doesn't use the command: it reads the code, which is the source.
 
 ## Database and ports per worktree
 
@@ -339,8 +339,7 @@ Agents don't use that command and don't work in the review folder.
 `pnpm clean-up` leaves it alone.
 
 `pnpm review` stops the fansite's site and Storybook on those ports, whichever folder they run from.
-That includes the Storybook you started for the MCP server (see _The Storybook server_): the server then shows as failed in `/mcp` until the owner reconnects.
-That is expected; carry on from the code.
+`storybook tools` needs no running Storybook, so that doesn't stop an agent reading the design system (see _Reading the design system_).
 
 ## A worktree for an issue
 
@@ -355,7 +354,7 @@ cd .claude/worktrees/<issue>-<description> && pnpm install
 
 If the code reads environment variables, copy `.env.example` to `.env` in the worktree and fill it in.
 Leave `DATABASE_URL` at `fansite`: the scripts turn it into the database of your worktree (see _Database and ports per worktree_).
-For components and stories, ask the Storybook server first (see _The Storybook server_).
+For components and stories, read the design system with `storybook tools` first (see _Reading the design system_).
 Write the body of a pull request or a comment to a file outside the repository.
 After the merge, `pnpm clean-up` removes your worktree, branch and database once nothing is lost; rebase a branch that builds on the merged one onto `main`.
 

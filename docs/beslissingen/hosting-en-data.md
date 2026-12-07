@@ -302,6 +302,8 @@
 - **Later:** op 7 december 2026 ging `@storybook/mcp` met Storybook naar 11.0.2.
   De broncode is opnieuw nagekeken: de enige `fetch` zit nog in de standaardbron voor manifests, en `telemetry` is nog alleen gegevens in de antwoorden.
   De licentie blijft MIT, en het pakket heeft geen installatiescript.
+- **Later:** zie _Agents lezen het designsysteem met storybook tools, niet met de MCP-server_ in `werkwijze.md` (7 december 2026): agents in deze repository lezen de documentatie met `storybook tools`, niet met een lokale server.
+  Deze openbare server blijft, voor agents in andere repositories.
 
 ## De MCP-server is een eigen kleine app zonder sessies
 
