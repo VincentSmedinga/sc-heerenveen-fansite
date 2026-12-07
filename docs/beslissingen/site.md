@@ -10236,6 +10236,8 @@
   In 2010/11 was ze de ronde van de laatste 32, met de achtste finales erna, en dat seizoen telt onder Eerder.
   Zo staat het op de pagina's "KNVB Beker <seizoen>" van de Nederlandse Wikipedia.
   De wedstrijden van 2010/11 kwamen met #1868, na deze beslissing.
+- **Later:** sinds 8 december 2026 heeft de smalle kolom ook Verlenging en strafschoppen (#2020), en staat ze er zodra een van haar kaarten er staat.
+  Zonder afgelopen seizoen is er nog steeds geen Hoe ver we kwamen, maar met een gespeelde bekerwedstrijd blijft de smalle kolom niet meer leeg.
 
 ## Uitgeschakeld door telt per seizoen de club die ons als laatste versloeg, ook in de finale
 
