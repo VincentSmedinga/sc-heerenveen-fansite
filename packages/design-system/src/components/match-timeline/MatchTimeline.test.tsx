@@ -89,13 +89,17 @@ describe('MatchTimeline', () => {
     expect(container.querySelector('h3')).toBeNull()
   })
 
-  it('shows the minute for the eye in a pill, filled for sc Heerenveen and open for the opponent', () => {
+  it('shows the minute for the eye as a plain number, marked as ours for sc Heerenveen', () => {
     const { container } = render(<MatchTimeline events={events} />)
-    const pills = [...container.querySelectorAll('.hf-match-event-minute')]
+    const minutes = [...container.querySelectorAll('.hf-match-event-minute')]
 
-    expect(pills.map((pill) => pill.textContent)).toEqual(['12’', '34’', '45+2’'])
-    expect(pills.map((pill) => pill.classList.contains('hf-match-event-minute-ours'))).toEqual([true, true, false])
-    expect(pills.every((pill) => pill.getAttribute('aria-hidden') === 'true')).toBe(true)
+    expect(minutes.map((minute) => minute.textContent)).toEqual(['12’', '34’', '45+2’'])
+    expect(minutes.map((minute) => minute.classList.contains('hf-match-event-minute-ours'))).toEqual([
+      true,
+      true,
+      false,
+    ])
+    expect(minutes.every((minute) => minute.getAttribute('aria-hidden') === 'true')).toBe(true)
   })
 
   it('says the team, the minute and the kind first to a screen reader', () => {
@@ -243,10 +247,10 @@ describe('MatchTimeline', () => {
     it('shows a dash instead of a minute, never 0, and a screen reader skips the dash', () => {
       const { container } = render(<MatchTimeline events={[unknown('goal')]} />)
       const [item] = items(blocks(container)[2]!)
-      const pill = item!.querySelector('.hf-match-event-minute')
+      const minute = item!.querySelector('.hf-match-event-minute')
 
-      expect(pill?.textContent).toBe('–')
-      expect(pill?.getAttribute('aria-hidden')).toBe('true')
+      expect(minute?.textContent).toBe('–')
+      expect(minute?.getAttribute('aria-hidden')).toBe('true')
       expect(container.textContent).not.toMatch(/\b0’|null/u)
     })
 
