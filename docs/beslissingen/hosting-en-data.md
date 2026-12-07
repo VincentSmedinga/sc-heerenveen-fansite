@@ -135,6 +135,9 @@
 - **Alternatieven:** `node-linker=hoisted` in pnpm voor de hele werkruimte.
   Dat verandert de installatie van alle packages voor een probleem van één map.
   Of een startbestand dat Node de paden voorbereidt; dat hangt af van interne details van Next.js en Node.
+- **Later:** sinds 7 december 2026 slaat het script een tweede versie van een pakket over als die alleen `package.json` bevat.
+  De trace van Next.js nam de `package.json` van semver 6.3.2 mee, de versie die pnpm verborgen hoist, naast semver 7.8.6 van `sharp`.
+  Twee versies met code blijven een fout.
 
 ## Adressen: sc.heerenveen.org voor productie, acc.sc.heerenveen.org voor acceptatie
 
@@ -296,6 +299,9 @@
   De rest van dit besluit blijft.
 - **Later:** zie _Bij de wachtpagina controleert de deploy vanaf de host_ (29 november 2026): weigert de beveiliging van de host de runner, dan vraagt `check.js` vanaf de host.
   Slaagt dat, dan is de run groen met een waarschuwing.
+- **Later:** op 7 december 2026 ging `@storybook/mcp` met Storybook naar 11.0.2.
+  De broncode is opnieuw nagekeken: de enige `fetch` zit nog in de standaardbron voor manifests, en `telemetry` is nog alleen gegevens in de antwoorden.
+  De licentie blijft MIT, en het pakket heeft geen installatiescript.
 
 ## De MCP-server is een eigen kleine app zonder sessies
 

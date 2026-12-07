@@ -14,7 +14,7 @@ export default defineMain({
     // site.
     '@linus_janns/storybook-addon-html',
     // The MCP server for agents, at /mcp on the dev server. Since Storybook 11 it turns its
-    // tools on from the project, so it also offers run-story-tests, because the Vitest addon
+    // tools on from the project, so it also offers test-run, because the Vitest addon
     // is there. Agents don't use that tool: `pnpm test:stories` runs the stories and takes the
     // slot of the heavy checks (see vitest.config.ts and AGENTS.md).
     '@storybook/addon-mcp',

@@ -45,9 +45,16 @@ function flattenModules(root) {
 
     for (const { full, name } of ownPackages(path.join(folder, 'node_modules'))) {
       if (copied.has(name)) {
-        throw new Error(
-          `${name} is in the build twice, as ${copied.get(name)} and ${id}. A flat node_modules holds one version.`,
-        )
+        // A second version with only its package.json loads no code, so the version with the
+        // code stays. Two versions with code can't both be in one flat node_modules.
+        if (onlyManifest(full)) continue
+        if (!onlyManifest(path.join(flat, name))) {
+          throw new Error(
+            `${name} is in the build twice, as ${copied.get(name)} and ${id}. A flat node_modules holds one version.`,
+          )
+        }
+
+        rmSync(path.join(flat, name), { recursive: true })
       }
 
       copied.set(name, id)
@@ -68,6 +75,17 @@ function flattenModules(root) {
   if (left.length > 0) {
     throw new Error(`The folder still has symbolic links, which the host can't follow reliably:\n${left.join('\n')}`)
   }
+}
+
+/**
+ * Whether a package holds nothing but its package.json. The trace of Next.js copies only the
+ * package.json of a package it found but never loads code from, such as the version of semver
+ * that pnpm hoists in node_modules/.pnpm/node_modules.
+ */
+function onlyManifest(folder) {
+  const names = readdirSync(folder)
+
+  return names.length === 1 && names[0] === 'package.json'
 }
 
 /**

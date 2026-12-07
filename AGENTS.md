@@ -267,9 +267,8 @@ It lists the components of the design system with their props and types, the doc
 `.mcp.json` in the root makes it known to Claude Code, which asks each person once to trust it.
 
 - Before you build with components or write a story, ask the server: `docs-list` for the overview, then `docs-show` for each component you use.
-  Before you write a story, also call `get-storybook-story-instructions`.
   Don't dig the props out of the code.
-- Don't use the server's `run-story-tests` tool.
+- Don't use the server's `test-run` tool.
   Storybook 11 turns it on because the Vitest addon is there, but it runs the stories outside the slot of the heavy checks; run them as _De controles_ in `CONTRIBUTING.md` says.
 - Our conventions win where Storybook's instructions differ.
   The instructions are generic and still show CSF 3 (`Meta`, `StoryObj`); we write CSF Next (`preview.meta()` and `meta.story()`), and `packages/design-system/README.md` holds the rest.
