@@ -6285,3 +6285,30 @@
 - **Alternatieven:** de opmaak van de site alleen geven aan een browser die ook `calc-size()` kent, zodat Safari zijn eigen lijst toont (Safari verliest dan het pijltje, het vinkje en de kleuren van de site).
   JavaScript dat de hoogte meet bij het openen (meer code, en zonder hydratatie werkt het niet).
   Ook de richting nabootsen zonder `calc-size()` (een kort menu wordt te hoog).
+
+## Een nieuw onderdeel `MatchBars` voor rijen van balkjes met een plaats per wedstrijd
+
+- **Datum:** 7 december 2026
+- **Besluit:** een nieuw onderdeel voor rijen van balkjes met een label, één plaats per wedstrijd, met een eigen legenda (#2007).
+  Het gebruikt de vier tonen van de `SplitBar` en voegt een gearceerde plaats en een grondlijn toe.
+  - **De rijen:** `MatchBars` krijgt het aantal plaatsen (`places`) en de rijen, elk met een label en de plaatsen of een tekst, zoals "geen opstellingen".
+    Alle rijen hebben even brede plaatsen en staan onder elkaar; een kortere rij laat de rest leeg.
+    Een plaats is gespeeld (een hoogte van 0 tot 1 en een toon), `not-played` of `no-line-up`.
+  - **Gespeeld:** een balkje dat op de grond staat, in de volle kleur van zijn toon, met de klassen van `split-bar.css`.
+    Een vol balkje is 28 pixels hoog, zo hoog als de `SplitBar` met getallen bij gewone tekst, en blijft zo hoog als de tekst groter wordt.
+    Een balkje is altijd minstens 2 pixels hoog, zodat een invaller in de laatste minuten te zien is.
+  - **Niet gespeeld:** alleen een grondlijn in de nieuwe rol `--hf-colour-chart-baseline` (blauw 100 in licht, blauw 700 in donker).
+    Die lijn is versiering.
+  - **Geen opstelling:** de volle hoogte, in de tint van de grondlijn met schuine lijnen in de nieuwe rol `--hf-colour-chart-hatch`.
+    Dat is grijs 600 in licht (5,92:1 op het zachte vlak) en staal 500 in donker (3,76:1).
+  - **Het label boven de rij:** is de rij smaller dan 13 keer de kleine tekst, dan staat het label boven zijn rij.
+    Dat gebeurt op een telefoon bij 200% tekst, en niet in de smalste zijkolom bij gewone tekst.
+  - **Legenda:** `MatchBars.Legend` toont een vlakje en een woord voor elk deel dat de pagina geeft.
+    Het vlakje van Niet gespeeld heeft de kleur van de grondlijn, dat van Geen opstelling de arcering.
+  - **Toegankelijkheid:** de rijen en de legenda zijn versiering en verborgen voor een schermlezer; de pagina zegt de aantallen in een zin en een tabel.
+    Er is geen tooltip, link, hover, focus of beweging.
+  - **Geforceerde kleuren:** de balkjes worden `CanvasText`, de grondlijn en de arcering `GrayText`.
+- **Waarom:** de rijen moeten onder elkaar uitlijnen, met even brede plaatsen en zonder as.
+  De kaart Hoe hij speelde is de eerste die het gebruikt (#2008).
+  Staal 500 ligt het dichtst bij het gedempte blauw van het ontwerp en haalt 3:1 op het zachte vlak; staal 400 haalt meer, maar is lichter dan het ontwerp.
+- **Alternatieven:** `BarChart` eenmaal per rij (een as per rij, andere tonen, en de arcering in de kleur van de balk); de tonen en de arcering aan `BarChart` toevoegen (maakt een al groot onderdeel nog groter, voor een ander patroon); een hoogte in rem, die met de tekst meegroeit.

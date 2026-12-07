@@ -104,6 +104,7 @@
 @import url('./components/bar-list/bar-list.css');
 @import url('./components/player-list/player-list.css');
 @import url('./components/split-bar/split-bar.css');
+@import url('./components/match-bars/match-bars.css');
 @import url('./components/chart/chart.css');
 @import url('./components/donut-chart/donut-chart.css');
 @import url('./components/tooltip/tooltip.css');

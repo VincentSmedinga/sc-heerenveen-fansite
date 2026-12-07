@@ -143,6 +143,15 @@ export { Logo } from './components/logo/Logo'
 export type { LogoProps } from './components/logo/Logo'
 export { MarkRow } from './components/mark-row/MarkRow'
 export type { MarkRowMark, MarkRowProps } from './components/mark-row/MarkRow'
+export { MatchBars, matchBarsTones } from './components/match-bars/MatchBars'
+export type {
+  MatchBarsLegendPart,
+  MatchBarsLegendProps,
+  MatchBarsPlace,
+  MatchBarsProps,
+  MatchBarsRow,
+  MatchBarsTone,
+} from './components/match-bars/MatchBars'
 export { MatchHeader } from './components/match-header/MatchHeader'
 export type { MatchHeaderFact, MatchHeaderProps, MatchHeaderScorer } from './components/match-header/MatchHeader'
 export { MatchIcon, matchIconNames, matchIconSizes } from './components/match-icon/MatchIcon'
