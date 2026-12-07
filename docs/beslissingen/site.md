@@ -10186,6 +10186,7 @@
   Een pagina biedt alleen een keuze als elke kaart haar volgt.
 - **Alternatieven:** de kaart op Beker; op beide pagina's; de kaart weglaten; op Historie zonder de schakelaar te volgen.
 - **Keuzes bij het bouwen** (4 december 2026): de rechterkolom van Historie heet voor een schermlezer nu ook naar de competities, zoals "De hoofdtrainers, de competities, de mijlpalen en de records".
+- **Later:** zie _Per competitie en Zegereeksen staan op Historie onder De seizoenen_ (8 december 2026, #2016): de kaart staat nu in de linkerkolom, onder De seizoenen.
 
 ## Beker heeft één kaart in de brede kolom
 
@@ -10889,6 +10890,7 @@
   - Een zege na strafschoppen staat in de lijst zoals bij de wedstrijden zonder tegendoelpunt: "1–1 (4–3 n.s.)", met de woorden voor een schermlezer.
     Zo leest ze niet als een gelijkspel, zoals _Verlenging en strafschoppen worden bewaard en getoond_ wil.
     Staat er zo'n zege in de kaart, dan zegt een regel onder de tabel "n.s. na strafschoppen".
+- **Later:** zie _Per competitie en Zegereeksen staan op Historie onder De seizoenen_ (8 december 2026, #2016): de kaart staat nu in de linkerkolom, onder Per competitie, en de rechterkolom noemt haar niet meer.
 
 ## Verlenging en strafschoppen telt elke gespeelde bekerwedstrijd, ook de groepsfase
 
@@ -10920,3 +10922,31 @@
 - **Waarom:** na het aantal wil een fan weten hoe het afliep, en #845 telt winst na strafschoppen overal als winst.
 - **Alternatieven:** alleen het aantal per soort, waarmee die vraag blijft liggen.
   Een lijst van de wedstrijden, die meer bouwwerk is en die Per seizoen deels al geeft.
+
+## Per competitie en Zegereeksen staan op Historie onder De seizoenen
+
+- **Datum:** 8 december 2026
+- **Besluit:** op Wedstrijden › Historie staan de kaarten Per competitie en Zegereeksen in de linkerkolom, onder De seizoenen: eerst Per competitie en dan Zegereeksen (#2016).
+  Rechts blijven Resultaten per hoofdtrainer, Mijlpalen en de link naar Records.
+  De rechterkolom heet voor een schermlezer naar wat er nog staat, zoals "De hoofdtrainers, de mijlpalen en de records".
+- **Waarom:** de rechterkolom was veel langer dan de linker, met vijf kaarten naast één tabel.
+- **Alternatieven:** alleen Zegereeksen verplaatsen; de kaarten over de hele breedte onder beide kolommen.
+
+## De tabel Per seizoen van Europa toont waar seizoenen zijn overgeslagen
+
+- **Datum:** 8 december 2026
+- **Besluit:** de tabel Per seizoen op Wedstrijden › Europa heeft tussen twee seizoenen die niet op elkaar volgen een rij met een verticaal beletselteken (⋮), zoals de tabel Per seizoen van een speler (#2016).
+  Een schermlezer hoort daar welke seizoenen het zijn: "geen Europees voetbal in 2008/09", of "geen Europees voetbal van 2001/02 tot en met 2007/08".
+  Tussen twee seizoenen die wel op elkaar volgen, staat geen extra rij.
+- **Waarom:** zonder die rij lijkt het alsof sc Heerenveen elk jaar Europees speelde.
+- **Alternatieven:** het aantal overgeslagen seizoenen als zichtbare tekst in de rij, zoals "9 clubs ertussen" in een stuk van de stand; een rij voor elk seizoen zonder Europees voetbal.
+- **Keuzes bij het bouwen** (8 december 2026): een tabel met tekst in het designsysteem kan nu ook zo'n rij hebben; zie _Een rij van een tabel met tekst kan een onderbreking zijn_ in `designsysteem.md`.
+
+## De drie kaarten van de fans op de pagina van een wedstrijd zijn even hoog
+
+- **Datum:** 8 december 2026
+- **Besluit:** staan Uitblinker, Prognose en Fjouwer naast elkaar, dan zijn ze even hoog: de hoogste kaart bepaalt de hoogte van de rij (#2016).
+  Staan ze op een smal scherm onder elkaar, dan houdt elke kaart zijn eigen hoogte.
+  Bij twee kaarten blijft het zoals het was.
+- **Waarom:** drie kaarten van ongelijke hoogte naast elkaar ogen rommelig.
+- **Alternatieven:** ook twee kaarten even hoog maken; de kaarten in een vaste hoogte.
