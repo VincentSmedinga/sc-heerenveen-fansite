@@ -29,6 +29,7 @@ import {
   players,
   stadiumNames,
 } from '@fansite/db/schema'
+import { seasonOf } from '@fansite/db/season'
 import { shownPlayerName } from '@fansite/db/shown-name'
 import { listAdminStadiums } from '@fansite/db/stadium-admin'
 import { hasChosenStadium, linkMatchToStadium } from '@fansite/db/stadiums'
@@ -40,6 +41,7 @@ import type { EntryGoal, MatchEntry, SquadPlayer } from './match-form'
 import { lacksResult } from '../matches'
 import { accountName } from './account-name'
 import { recordAction } from './audit-log'
+import { lacksOf, workLacks } from './match-lacks'
 import { listReportsToCheck } from './match-reports'
 import { stadiumChoices } from './stadiums'
 
@@ -94,28 +96,14 @@ export async function countHeldChanges(db: Pick<Database, 'select'>): Promise<{ 
 }
 
 /**
- * How many matches of a season have no result two hours after their kick-off (`lacksResult`,
- * as the list has it). The start page tells the number and links to the list, which opens on
- * those matches.
+ * How many matches of the current season lack a result, a report, a half-time score or the
+ * attendance (`workLacks`): what the list shows in its group Te doen, besides Wikipedia. The
+ * start page tells the number and links to that group.
  */
-export async function countMatchesWithoutResult(
-  db: Pick<Database, 'select'>,
-  season: string,
-  now: Date,
-): Promise<number> {
-  const found = await db
-    .select({
-      dateText: matches.dateText,
-      goalsAgainst: matches.goalsAgainst,
-      goalsFor: matches.goalsFor,
-      kickoffAt: matches.kickoffAt,
-      matchDate: matches.matchDate,
-      status: matches.status,
-    })
-    .from(matches)
-    .where(eq(matches.season, season))
+export async function countMatchesToComplete(db: Database, season: string, now: Date): Promise<number> {
+  const { rows } = await listAdminMatches(db, season, now)
 
-  return found.filter((match) => lacksResult(match, now)).length
+  return rows.filter((row) => row.lacks.some((lack) => workLacks.has(lack))).length
 }
 
 /**
@@ -244,9 +232,10 @@ export async function findMatch(db: Pick<Database, 'select'>, id: number) {
 }
 
 /**
- * The matches of a season for the list: the matches without a result two hours after their
- * kick-off first (`lacksResult`, as the pages of visitors have it), then the rest in the order
- * of the season. `edited` says which parts the editors hold, `differs` how many of them
+ * The matches of a season for the list, in the order of the season. `lacksResult` says that a
+ * match has no result two hours after its kick-off (as the pages of visitors have it), and
+ * `lacks` what it still lacks (`lacksOf`), in the current season more than in an older one.
+ * `edited` says which parts the editors hold, `differs` how many of them
  * Wikipedia says something else about, which waits for a decision, and `held` how many changes
  * of Wikipedia the importer holds back for the match. `reportStatus` is the status of its
  * match report (none for a match without one), `reportable` that the match can have a report,
@@ -258,11 +247,14 @@ export async function listAdminMatches(db: Database, season: string, now: Date) 
     .select({
       afterNinetyAgainst: matches.afterNinetyAgainst,
       afterNinetyFor: matches.afterNinetyFor,
+      attendance: matches.attendance,
       competition: matches.competition,
       dateText: matches.dateText,
       extraTime: matches.extraTime,
       goalsAgainst: matches.goalsAgainst,
       goalsFor: matches.goalsFor,
+      halfTimeAgainst: matches.halfTimeAgainst,
+      halfTimeFor: matches.halfTimeFor,
       home: matches.home,
       id: matches.id,
       kickoffAt: matches.kickoffAt,
@@ -288,22 +280,31 @@ export async function listAdminMatches(db: Database, season: string, now: Date) 
     .from(matchChanges)
     .where(and(eq(matchChanges.season, season), eq(matchChanges.status, 'pending'), isNull(matchChanges.part)))
   const checking = await listReportsToCheck(db, found)
-  const rows = found.map((match) => ({
-    ...match,
-    // A report that was `klaar` and is not right any more, such as after a new result.
-    differs: differing.filter((change) => change.matchId === match.id).length,
-    edited: edits.has(match.id) ? markedParts(edits.get(match.id) as MatchEdit) : [],
-    held: holding.filter((change) => change.matchId === match.id).length,
-    lacksResult: lacksResult(match, now),
-    // From the kick-off until the match lacks its result (two hours on), so an old match that
-    // was never filled in is not "live" for ever.
-    live: phaseOf(match, now) === 'live' && !lacksResult(match, now),
-    // A match that is being played can have a report, and says "Live" from its kick-off.
-    reportable: mayHaveReport(match, now),
-    reportToCheck: checking.has(match.id),
-  }))
+  const current = season === seasonOf(now)
+  const rows = found.map((match) => {
+    const facts = {
+      ...match,
+      differs: differing.filter((change) => change.matchId === match.id).length,
+      held: holding.filter((change) => change.matchId === match.id).length,
+      // A report that was `klaar` and is not right any more, such as after a new result.
+      reportToCheck: checking.has(match.id),
+    }
 
-  return { rows: [...rows.filter((row) => row.lacksResult), ...rows.filter((row) => !row.lacksResult)] }
+    return {
+      ...facts,
+      edited: edits.has(match.id) ? markedParts(edits.get(match.id) as MatchEdit) : [],
+      // What the match still lacks, in the one order of `lacksOf`.
+      lacks: lacksOf(facts, { current, now }),
+      lacksResult: lacksResult(match, now),
+      // From the kick-off until the match lacks its result (two hours on), so an old match that
+      // was never filled in is not "live" for ever.
+      live: phaseOf(match, now) === 'live' && !lacksResult(match, now),
+      // A match that is being played can have a report, and says "Live" from its kick-off.
+      reportable: mayHaveReport(match, now),
+    }
+  })
+
+  return { rows }
 }
 
 /**

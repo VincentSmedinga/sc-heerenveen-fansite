@@ -10,6 +10,7 @@ import {
   matchEdits,
   matches,
   matchGoals,
+  matchReports,
   type NewMatch,
   persons,
   players,
@@ -28,7 +29,7 @@ import type { MatchEntry } from './match-form'
 import { createAccount } from './accounts'
 import {
   countHeldChanges,
-  countMatchesWithoutResult,
+  countMatchesToComplete,
   countWaitingDifferences,
   decideDifference,
   decideHeldChange,
@@ -757,16 +758,33 @@ describe('undoEntry', () => {
   })
 })
 
-describe('countMatchesWithoutResult', () => {
-  it('counts the matches of the season that have begun and have no result, as the list does', async () => {
-    await addMatch({
+describe('countMatchesToComplete', () => {
+  it('counts the matches of the current season that lack a result, a report, a half-time score or the attendance', async () => {
+    // Played and complete: a half-time score, the attendance and a report that is done.
+    const complete = await addMatch({
+      attendance: 26_100,
       goalsAgainst: 0,
       goalsFor: 1,
+      halfTimeAgainst: 0,
+      halfTimeFor: 0,
+      halfTimeSource: 'redactie',
       kickoffAt: new Date('2026-08-09T14:45:00Z'),
       matchDate: '2026-08-09',
       round: 'Speelronde 1',
       status: 'played',
     })
+
+    await database.db.insert(matchReports).values({ matchId: complete, status: 'klaar' })
+    // Played, without a half-time score, the attendance or a report: one match, counted once.
+    await addMatch({
+      goalsAgainst: 1,
+      goalsFor: 1,
+      kickoffAt: new Date('2026-08-16T14:45:00Z'),
+      matchDate: '2026-08-16',
+      round: 'Speelronde 2',
+      status: 'played',
+    })
+    // Without a result two hours after the kick-off.
     await addMatch({ kickoffAt: new Date('2026-10-31T17:45:00Z'), round: 'Speelronde 11' })
     await addMatch({ kickoffAt: new Date('2026-11-01T09:00:00Z'), matchDate: '2026-11-01', round: 'Speelronde 12' })
     // Still being played, in the future and in another season: not counted.
@@ -774,13 +792,13 @@ describe('countMatchesWithoutResult', () => {
     await addMatch({ kickoffAt: new Date('2026-12-05T17:45:00Z'), matchDate: '2026-12-05', round: 'Speelronde 15' })
     await addMatch({ season: '2025/26' })
 
-    expect(await countMatchesWithoutResult(database.db, '2026/27', new Date('2026-11-01T12:00:00Z'))).toBe(2)
-    expect(await countMatchesWithoutResult(database.db, '2024/25', t0)).toBe(0)
+    expect(await countMatchesToComplete(database.db, '2026/27', new Date('2026-11-01T12:00:00Z'))).toBe(3)
+    expect(await countMatchesToComplete(database.db, '2024/25', t0)).toBe(0)
   })
 })
 
 describe('listAdminMatches and findMatch', () => {
-  it('puts the matches without a result first, labels the entries, and keeps the order of the season otherwise', async () => {
+  it('keeps the order of the season, labels the entries and says what each match lacks', async () => {
     const played = await addMatch({
       goalsAgainst: 0,
       goalsFor: 1,
@@ -805,11 +823,11 @@ describe('listAdminMatches and findMatch', () => {
 
     const { rows } = await listAdminMatches(database.db, '2026/27', new Date('2026-11-01T12:00:00Z'))
 
-    expect(rows.map((row) => [row.id, row.lacksResult, row.edited])).toEqual([
-      [soon, true, []],
-      [played, false, []],
-      [noResult, false, ['result']],
-      [future, false, []],
+    expect(rows.map((row) => [row.id, row.lacksResult, row.edited, row.lacks])).toEqual([
+      [played, false, [], ['verslag', 'ruststand', 'toeschouwers']],
+      [noResult, false, ['result'], ['verslag', 'ruststand', 'toeschouwers']],
+      [soon, true, [], ['uitslag', 'verslag']],
+      [future, false, [], []],
     ])
   })
 

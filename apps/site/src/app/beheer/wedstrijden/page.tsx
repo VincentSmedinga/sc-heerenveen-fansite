@@ -2,9 +2,11 @@ import type { Metadata } from 'next'
 
 import { listMatchSeasons } from '@fansite/db/queries'
 import { seasonOf } from '@fansite/db/season'
-import { Card, DataTable, Filter, Heading, Link, Notice, Page, SeasonPicker, Tag, Text } from '@fansite/design-system'
+import { Card, DataTable, Heading, Link, Notice, Page, SeasonPicker, Tag, Text } from '@fansite/design-system'
+import { Fragment } from 'react'
 
 import type { AdminMatchRow } from '#src/beheer/match-entries'
+import type { MatchLack } from '#src/beheer/match-lacks'
 
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
@@ -12,10 +14,10 @@ import { listAdminMatches } from '#src/beheer/match-entries'
 import { matchQualityPath } from '#src/beheer/quality'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
-import { describeShowDelay } from '#src/matches'
+import { describeShowDelay, hasBegun } from '#src/matches'
 import { seasonChoices, seasonFromSlug, seasonSlug } from '#src/seasons'
 
-import { addPath, listPath, livePath, matchesPath, matchPath, reportPath } from './paths'
+import { addPath, livePath, matchesPath, matchPath, reportPath, todoAnchor } from './paths'
 
 // Render on each request: who is logged in and which matches have an entry are not known when
 // the site is built.
@@ -24,17 +26,6 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Wedstrijden' }
 
 type SearchParams = Record<string, string | string[] | undefined>
-
-/**
- * What the list shows: the matches without a result, those the editors changed, those with a
- * change that Wikipedia holds back, or all.
- */
-type Show = 'aangepast' | 'alles' | 'wikipedia-wacht' | 'zonder-uitslag'
-
-const shows: readonly Show[] = ['zonder-uitslag', 'alles', 'aangepast', 'wikipedia-wacht']
-
-/** The list opens on what is left to do. */
-const defaultShow: Show = 'zonder-uitslag'
 
 const done: Record<string, string> = {
   verwijderd: 'De wedstrijd is weggehaald, omdat hij niet meer op de pagina van Wikipedia staat.',
@@ -47,13 +38,15 @@ const notices: Record<string, string> = {
   weg: 'Deze wedstrijd bestaat niet. Er is niets veranderd. Kies hieronder een wedstrijd.',
 }
 
-// The matches of a season for an editor, to fill in or to correct. The list opens on the
-// matches without a result, because Wikipedia is behind there; "Alles" keeps them on top.
-// What an editor entered is told in words, never in colour alone.
+// The matches of a season for an editor, to fill in or to correct, in three groups: Te doen,
+// what a match still lacks (`lacksOf`), only when something does; Gespeeld, the latest first;
+// and Nog te spelen, the first first. A match in Te doen is in its own group too. What a match
+// lacks is told in words, never in colour alone. An old address with `?tonen=` shows the list:
+// the filters it chose are gone (issue 1991).
 export default async function MatchesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireRole('owner', 'editor')
 
-  const { fout, gedaan, seizoen, tonen } = await searchParams
+  const { fout, gedaan, seizoen } = await searchParams
   const now = new Date()
   const current = seasonOf(now)
   const { db } = getDatabase()
@@ -62,14 +55,18 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
   const seasons = [current, ...(await listMatchSeasons(db)).filter((known) => known < current)].sort().reverse()
   const requested = typeof seizoen === 'string' ? seasonFromSlug(seizoen) : undefined
   const season = requested !== undefined && seasons.includes(requested) ? requested : current
-  const show = shows.find((choice) => choice === tonen) ?? defaultShow
   const { rows } = await listAdminMatches(db, season, now)
-  const lacking = rows.filter((match) => match.lacksResult)
-  const edited = rows.filter((match) => match.edited.length > 0)
-  const holding = rows.filter((match) => match.held > 0)
-  const shown = { aangepast: edited, alles: rows, 'wikipedia-wacht': holding, 'zonder-uitslag': lacking }[show]
-  const address = (choice: Show) =>
-    listPath(season === current ? undefined : season, choice === defaultShow ? undefined : choice)
+  const latestFirst = [...rows].reverse()
+  const groups: { about?: string; id: string; matches: AdminMatchRow[]; title: string }[] = [
+    {
+      about: 'Elke wedstrijd waar nog iets aan ontbreekt, de laatste eerst.',
+      id: todoAnchor,
+      matches: latestFirst.filter((match) => match.lacks.length > 0),
+      title: 'Te doen',
+    },
+    { id: 'gespeeld', matches: latestFirst.filter((match) => hasBegun(match, now)), title: 'Gespeeld' },
+    { id: 'nog-te-spelen', matches: rows.filter((match) => !hasBegun(match, now)), title: 'Nog te spelen' },
+  ]
   const notice = typeof fout === 'string' ? notices[fout] : typeof gedaan === 'string' ? done[gedaan] : undefined
 
   return (
@@ -77,12 +74,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
       <Page.Cell area="head">
         <Page.Title>
           <Heading level={1}>Wedstrijden</Heading>
-          <SeasonPicker
-            action={matchesPath}
-            fields={show === defaultShow ? {} : { tonen: show }}
-            options={seasonChoices(seasons)}
-            value={seasonSlug(season)}
-          />
+          <SeasonPicker action={matchesPath} options={seasonChoices(seasons)} value={seasonSlug(season)} />
         </Page.Title>
         <Text appearance="intro">
           Vul een wedstrijd in of verbeter hem, als Wikipedia achterloopt of een fout heeft. Wat je opslaat, staat{' '}
@@ -104,45 +96,27 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
             <Heading className="hf-visually-hidden" id="wedstrijden-kop" level={2}>
               Wedstrijden in het seizoen {season}
             </Heading>
-            <Filter
-              items={[
-                { current: show === 'alles', href: address('alles'), label: `Alles (${rows.length})` },
-                {
-                  current: show === 'zonder-uitslag',
-                  href: address('zonder-uitslag'),
-                  label: `Zonder uitslag (${lacking.length})`,
-                },
-                { current: show === 'aangepast', href: address('aangepast'), label: `Aangepast (${edited.length})` },
-                {
-                  current: show === 'wikipedia-wacht',
-                  href: address('wikipedia-wacht'),
-                  label: `Wikipedia wacht (${holding.length})`,
-                },
-              ]}
-              label="Wedstrijden filteren"
-            />
-            {shown.length === 0 ? (
-              <Text>{emptyTexts[show]}</Text>
-            ) : (
-              <DataTable
-                appearance="text"
-                caption={`Wedstrijden in het seizoen ${season}`}
-                columns={[{ date: true, name: 'Wedstrijd' }, 'Uitslag', 'Verslag']}
-                rows={tableRows(shown)}
-              />
-            )}
+            {groups
+              .filter((group) => group.matches.length > 0)
+              .map((group) => (
+                <Fragment key={group.id}>
+                  <Heading id={group.id} level={2}>
+                    {group.title} ({group.matches.length})
+                  </Heading>
+                  {group.about === undefined ? null : <Text appearance="meta">{group.about}</Text>}
+                  <DataTable
+                    appearance="text"
+                    caption={`${group.title} in het seizoen ${season}`}
+                    columns={[{ date: true, name: 'Wedstrijd' }, 'Uitslag', 'Verslag']}
+                    rows={tableRows(group.matches)}
+                  />
+                </Fragment>
+              ))}
           </Card>
         )}
       </Page.Cell>
     </Page.Main>
   )
-}
-
-const emptyTexts: Record<Show, string> = {
-  aangepast: 'De redactie heeft in dit seizoen nog geen wedstrijd aangepast.',
-  alles: '',
-  'wikipedia-wacht': 'Er wacht geen wijziging van Wikipedia op een besluit in dit seizoen.',
-  'zonder-uitslag': 'Alle wedstrijden hebben een uitslag.',
 }
 
 /**
@@ -242,12 +216,29 @@ function ReportCell({ match }: { match: AdminMatchRow }) {
     return <Tag tone="attention">Klopt niet</Tag>
   }
 
-  return match.reportStatus === 'klaar' ? 'Klaar' : match.reportStatus === 'bezig' ? 'Niet af' : 'Geen'
+  if (match.reportStatus === 'klaar') {
+    return 'Klaar'
+  }
+
+  const word = match.reportStatus === 'bezig' ? 'Niet af' : 'Geen'
+
+  // In the current season a report that is missing or not done is work to do; in an older one
+  // it is a plain word, because most old matches have none.
+  return match.lacks.includes('verslag') ? <Tag tone="todo">{word}</Tag> : word
+}
+
+/** The tags of the result column, for what a match lacks; the report has its own column. */
+const lackTags: Partial<Record<MatchLack, string>> = {
+  ruststand: 'Ruststand ontbreekt',
+  toeschouwers: 'Toeschouwers ontbreken',
+  uitslag: 'Uitslag ontbreekt',
+  'wikipedia-wacht': 'Wikipedia wacht',
+  'wikipedia-wijkt-af': 'Wikipedia wijkt af',
 }
 
 /**
  * The score in the order of the match, or the status in a word when there is none yet. Only
- * what asks for action is a Tag: a missing result and a change of Wikipedia.
+ * what asks for action is a Tag: what the match lacks (`lacksOf`), in words.
  */
 function ResultCell({ match }: { match: AdminMatchRow }) {
   const played = match.status === 'played'
@@ -277,24 +268,16 @@ function ResultCell({ match }: { match: AdminMatchRow }) {
           Geen uitslag
         </Text>
       ) : null}
-      {match.lacksResult ? (
-        <>
-          {' '}
-          <Tag tone="attention">Uitslag ontbreekt</Tag>
-        </>
-      ) : null}
-      {match.held === 0 ? null : (
-        <>
-          {' '}
-          <Tag tone="attention">Wikipedia wacht</Tag>
-        </>
-      )}
-      {match.differs === 0 ? null : (
-        <>
-          {' '}
-          <Tag tone="attention">Wikipedia wijkt af</Tag>
-        </>
-      )}
+      {match.lacks.map((lack) => {
+        const tag = lackTags[lack]
+
+        return tag === undefined ? null : (
+          <Fragment key={lack}>
+            {' '}
+            <Tag tone="attention">{tag}</Tag>
+          </Fragment>
+        )
+      })}
     </>
   )
 }

@@ -401,9 +401,11 @@ for (const [name, javaScriptEnabled] of [
         await expect(page.getByRole('button', { name: 'Doelpunt toevoegen' })).toBeFocused()
       }
 
-      // The filter finds the match, which is the link of its row.
-      await page.goto('/beheer/wedstrijden?tonen=aangepast')
-      await expect(page.locator(`a[href^="${address}"]`).first()).toBeVisible()
+      // The group Te doen has the match, which lacks its report now, as the link of its row.
+      await page.goto('/beheer/wedstrijden')
+      await expect(
+        page.getByRole('table', { name: /^Te doen in het seizoen/u }).locator(`a[href^="${address}"]`),
+      ).toBeVisible()
 
       // Taking the entry away needs no reason, and brings the match back.
       await page.goto(address)
@@ -478,7 +480,7 @@ for (const [name, javaScriptEnabled] of [
       await expect(page.getByRole('status').filter({ hasText: 'Bewaard als bezig.' })).toBeVisible()
 
       // The list says so in words, and the name of the match links to the report.
-      await page.goto(`/beheer/wedstrijden?seizoen=${earlierSeasonSlug()}&tonen=alles`)
+      await page.goto(`/beheer/wedstrijden?seizoen=${earlierSeasonSlug()}`)
       await expect(page.locator(`a[href="${address}"]`).first()).toBeVisible()
       await expect(page.locator('tr', { has: page.locator(`a[href="${address}"]`) }).first()).toContainText('Niet af')
 
