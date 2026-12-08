@@ -44,12 +44,12 @@ export const historyMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(
  * page (see ThemePage) of all seasons, with the switch between the competitions as its one
  * choice and no season picker. The chart of our place, the card Seizoen voor seizoen, is across
  * the page, sliced by the periods of the head coaches (#1825); under it are two columns as wide
- * as each other, with the table De seizoenen on the left and on the right Resultaten per
- * hoofdtrainer with under it Per competitie (#1938), Mijlpalen (#1824), Zegereeksen (#2013) and
- * the card with the link "Records". Everything follows the choice, except our place, which is
- * that in the league of the season, and Mijlpalen, which counts the Eredivisie alone. A value
- * of `?competitie=` that is not known, or given twice, is the page "niet gevonden". Without a
- * played match there is a sentence in place of the figures and the cards.
+ * as each other. On the left are the table De seizoenen and under it Per competitie (#1938)
+ * and Zegereeksen (#2013), and on the right Resultaten per hoofdtrainer, Mijlpalen (#1824) and
+ * the card with the link "Records" (#2016). Everything follows the choice, except our place,
+ * which is that in the league of the season, and Mijlpalen, which counts the Eredivisie alone.
+ * A value of `?competitie=` that is not known, or given twice, is the page "niet gevonden".
+ * Without a played match there is a sentence in place of the figures and the cards.
  */
 export async function HistoryPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { competitie } = await searchParams
@@ -113,34 +113,56 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
       )}
       full={<PlaceBySeasonCard coaches={coaches} now={new Date()} places={places} />}
       main={{
+        // Per competitie and Zegereeksen stand under De seizoenen (#2016), so the two columns
+        // are about as long as each other.
         cards: (
-          <SeasonsCard
-            choice={competition}
-            competitions={competitions}
-            current={seasonOf(new Date())}
-            leagueTallies={seasonTalliesOf(matches, 'league')}
-            places={places}
-            seasons={seasons}
-            tallies={tallies}
-          />
+          <>
+            <SeasonsCard
+              choice={competition}
+              competitions={competitions}
+              current={seasonOf(new Date())}
+              leagueTallies={seasonTalliesOf(matches, 'league')}
+              places={places}
+              seasons={seasons}
+              tallies={tallies}
+            />
+            {competitionCard}
+            {winStreaks}
+          </>
         ),
-        label: 'De seizoenen op een rij',
+        label: columnLabelOf([
+          'de seizoenen',
+          ...(competitionCard === undefined ? [] : ['de competities']),
+          ...(winStreaks === undefined ? [] : ['de zegereeksen']),
+        ]),
       }}
       side={{
         cards: (
           <>
             {coachResults}
-            {competitionCard}
             {milestones}
-            {winStreaks}
             <RecordsLinkCard competition={competition} />
           </>
         ),
-        label: sideLabelOf([coachResults, competitionCard, milestones, winStreaks]),
+        label: columnLabelOf([
+          ...(coachResults === undefined ? [] : ['de hoofdtrainers']),
+          ...(milestones === undefined ? [] : ['de mijlpalen']),
+          'de records',
+        ]),
       }}
       theme="Historie"
     />
   )
+}
+
+/**
+ * The name of a column for a screen reader, from the cards it has: "De seizoenen en de
+ * zegereeksen", "De hoofdtrainers, de mijlpalen en de records".
+ */
+function columnLabelOf(cards: readonly string[]) {
+  const words = listOf(cards)
+
+  return `${words.charAt(0).toUpperCase()}${words.slice(1)}`
 }
 
 /**
@@ -261,21 +283,4 @@ async function readWinStreaks(matches: readonly AllMatch[], competition: Competi
 
     return undefined
   }
-}
-
-/**
- * The name of the second column, from the cards it has besides Records: "De records",
- * "De hoofdtrainers en de records", "De hoofdtrainers, de competities, de mijlpalen, de
- * zegereeksen en de records".
- */
-function sideLabelOf([coachResults, competitionCard, milestones, winStreaks]: readonly unknown[]) {
-  const words = listOf([
-    ...(coachResults === undefined ? [] : ['de hoofdtrainers']),
-    ...(competitionCard === undefined ? [] : ['de competities']),
-    ...(milestones === undefined ? [] : ['de mijlpalen']),
-    ...(winStreaks === undefined ? [] : ['de zegereeksen']),
-    'de records',
-  ])
-
-  return `${words.charAt(0).toUpperCase()}${words.slice(1)}`
 }

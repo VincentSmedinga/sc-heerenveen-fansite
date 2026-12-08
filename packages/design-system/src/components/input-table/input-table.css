@@ -31,9 +31,15 @@
     padding: 0;
   }
 
+  /*
+   * The rows and the column of fields in a row may get narrower than a field's own width, such
+   * as a list whose longest choice is wider than a phone with large text: the field gets
+   * narrower, and the row never makes the page wider (#2016).
+   */
   .hf-input-table tbody {
     display: grid;
     gap: var(--hf-space-m);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hf-input-table tr {
@@ -47,7 +53,7 @@
       'number action'
       'first first'
       'second second';
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     padding: var(--hf-space-m);
   }
 
@@ -142,7 +148,7 @@
       grid-template-areas:
         'number first action'
         '. second .';
-      grid-template-columns: 2.5rem 1fr auto;
+      grid-template-columns: 2.5rem minmax(0, 1fr) auto;
       padding: var(--hf-space-m) 0;
     }
 

@@ -15,6 +15,7 @@ const meta = preview.meta({
           'Een cijferlijst zet een paar namen onder elkaar, elk met een getal aan het eind van de regel, op het gewicht van een getal.',
           'Kies hem voor een klein blok in een zijkolom, zoals de doelpunten van een speler per competitie. Cijfers in kolommen zijn een `DataTable`.',
           'Elke regel is een `FigureList.Item`, dat alleen in een cijferlijst werkt.',
+          'Een rustige regel boven de naam (`note`) of eronder (`detail`) zegt meer over de rij, zoals de wedstrijden naast de doelpunten.',
           'Boven elke rij staat een dunne lijn, ook boven de eerste, met de krappe maat van de meeste lijsten.',
         ].join('\n'),
       },
@@ -47,6 +48,23 @@ export const WithNote = meta.story({
       <FigureList>
         <FigureList.Item figure="5′" note="8 mei 1997">
           <Link href="#">Roda JC – sc Heerenveen 4–2</Link>
+        </FigureList.Item>
+      </FigureList>
+    </Card>
+  ),
+})
+
+export const WithDetail = meta.story({
+  name: 'Met een regel eronder',
+  render: () => (
+    <Card surface="soft">
+      <Heading level={2}>Doelpunten per competitie</Heading>
+      <FigureList>
+        <FigureList.Item detail="80 wedstrijden" figure={12}>
+          Eredivisie
+        </FigureList.Item>
+        <FigureList.Item detail="6 wedstrijden" figure={3}>
+          Europa League
         </FigureList.Item>
       </FigureList>
     </Card>

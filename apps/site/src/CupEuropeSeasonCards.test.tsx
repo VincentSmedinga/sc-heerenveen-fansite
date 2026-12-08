@@ -240,6 +240,36 @@ describe('the card Per seizoen on Europa', () => {
     expect(europeCard().match(/<th class="hf-more-column"[^>]*>(.*?)<\/th>/)?.[1]).toBe('Toernooi')
   })
 
+  it('has a row with a vertical ellipsis between two seasons that do not follow each other', () => {
+    const gapsOf = (html: string) =>
+      [...html.matchAll(/<tr class="hf-data-table-gap">(.*?)<\/tr>/gs)].map(([, row]) => row)
+    const gaps = gapsOf(europeCard())
+
+    expect(gaps).toHaveLength(1)
+    expect(gaps[0]).toContain('<span aria-hidden="true">⋮</span>')
+    expect(gaps[0]).toContain(
+      '<span class="hf-visually-hidden">geen Europees voetbal van 2001/02 tot en met 2007/08</span>',
+    )
+    // The gap stands between the two seasons.
+    expect(europeCard().indexOf('2008/09')).toBeLessThan(europeCard().indexOf('geen Europees voetbal'))
+    expect(europeCard().indexOf('geen Europees voetbal')).toBeLessThan(europeCard().indexOf('2000/01'))
+
+    const one = renderToStaticMarkup(
+      <EuropeBySeasonCard
+        current="2026/27"
+        seasons={[
+          { progress: { kind: 'text', text: 'Groepsfase' }, season: '2010/11', tournaments: ['Europa League'] },
+          { progress: { kind: 'text', text: 'Groepsfase' }, season: '2009/10', tournaments: ['Europa League'] },
+          { progress: { kind: 'text', text: 'Groepsfase' }, season: '2007/08', tournaments: ['UEFA Cup'] },
+        ]}
+      />,
+    )
+
+    // Seasons that follow each other have no row between them, and one skipped season is named.
+    expect(gapsOf(one)).toHaveLength(1)
+    expect(one).toContain('<span class="hf-visually-hidden">geen Europees voetbal in 2008/09</span>')
+  })
+
   it('is left out without a European match', () => {
     expect(renderToStaticMarkup(<EuropeBySeasonCard current="2026/27" seasons={[]} />)).toBe('')
   })

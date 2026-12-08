@@ -31,6 +31,13 @@ describe('CardColumns', () => {
     expect(renderToStaticMarkup(<CardColumns compact />)).toContain('class="hf-card-columns hf-card-columns-compact"')
   })
 
+  it('has cards of equal height only when asked', () => {
+    expect(renderToStaticMarkup(<CardColumns />)).not.toContain('hf-card-columns-equal')
+    expect(renderToStaticMarkup(<CardColumns columns={3} equal />)).toContain(
+      'class="hf-card-columns hf-card-columns-three hf-card-columns-equal"',
+    )
+  })
+
   it('puts a lead card before the grid of the others, in the order of reading', () => {
     const html = renderToStaticMarkup(
       <CardColumns columns={3} lead={<p>A</p>}>
@@ -90,6 +97,13 @@ describe('card-columns.css', () => {
     expect(css).toMatch(/\.hf-card-columns-compact > \.hf-card-columns-grid \{\s*column-gap: var\(--hf-space-m\);/)
     expect(css).toMatch(
       /@container hf-card-columns \(width >= 16rem\) \{\s*\.hf-card-columns-compact > \.hf-card-columns-grid \{\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/,
+    )
+  })
+
+  it('stretches the cards of a row for equal, and keeps them in rows where grid lanes would take over', () => {
+    expect(css).toMatch(/\.hf-card-columns-equal > \.hf-card-columns-grid \{\s*align-items: stretch;/)
+    expect(css).toMatch(
+      /@supports \(display: grid-lanes\) \{[^@]*\.hf-card-columns-equal > \.hf-card-columns-grid \{\s*display: grid;/,
     )
   })
 

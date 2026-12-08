@@ -1,4 +1,4 @@
-import { Card, DescriptionList, FigureList, Heading, Link, Page } from '@fansite/design-system'
+import { Card, DescriptionList, FigureList, Heading, Link, Page, Text } from '@fansite/design-system'
 import { type ReactNode } from 'react'
 
 import type { PlayerAside as PlayerAsideData } from './player-aside'
@@ -47,12 +47,35 @@ export function PlayerAside({
             {competitions.title}
           </Heading>
           <FigureList>
-            {competitions.rows.map(({ competition, count }) => (
-              <FigureList.Item figure={count} key={competition}>
-                {competition}
-              </FigureList.Item>
-            ))}
+            {competitions.rows.map(({ competition, count, matches }) =>
+              matches === undefined ? (
+                <FigureList.Item figure={count} key={competition}>
+                  {competition}
+                </FigureList.Item>
+              ) : (
+                // Two numbers in a row: a screen reader hears which is which (#2016).
+                <FigureList.Item
+                  detail={matches === 0 ? undefined : matches === 1 ? '1 wedstrijd' : `${matches} wedstrijden`}
+                  figure={
+                    <>
+                      {count}
+                      <Text as="span" className="hf-visually-hidden">
+                        {count === 1 ? ' doelpunt' : ' doelpunten'}
+                      </Text>
+                    </>
+                  }
+                  key={competition}
+                >
+                  {competition}
+                </FigureList.Item>
+              ),
+            )}
           </FigureList>
+          {competitions.missing === undefined ? null : (
+            <Text appearance="meta">
+              {`Van ${competitions.missing} hebben we niet alle opstellingen. De wedstrijden tellen alleen de opstellingen die we hebben.`}
+            </Text>
+          )}
         </Card>
       )}
       {charts}

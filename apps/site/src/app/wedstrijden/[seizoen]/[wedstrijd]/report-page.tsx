@@ -233,7 +233,10 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
         </Page.Cell>
         {fanCards.length === 0 ? null : (
           <Page.Section area="fans" aria-label="Van de fans">
-            <CardColumns columns={fanCards.length === 3 ? 3 : 2}>{fanCards}</CardColumns>
+            {/* Three cards side by side are as tall as each other (#2016). */}
+            <CardColumns columns={fanCards.length === 3 ? 3 : 2} equal={fanCards.length === 3}>
+              {fanCards}
+            </CardColumns>
           </Page.Section>
         )}
         <Page.Cell area="lineup" data-live-region="lineup">

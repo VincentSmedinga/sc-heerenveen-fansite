@@ -279,7 +279,7 @@ describe('the order of the page of a match', () => {
 })
 
 describe('the cards of the fans on the page of a match', () => {
-  it('are one section "Van de fans" with Uitblinker, Prognose and Fjouwer in three columns', async () => {
+  it('are one section "Van de fans" with Uitblinker, Prognose and Fjouwer in three columns of equal height', async () => {
     const html = await report()
     const section = sectionOf(html, fansName)
 
@@ -288,7 +288,7 @@ describe('the cards of the fans on the page of a match', () => {
       expect.stringContaining('Prognose'),
       expect.stringContaining('Fjouwer'),
     ])
-    expect(section).toContain('hf-card-columns hf-card-columns-three')
+    expect(section).toContain('hf-card-columns hf-card-columns-three hf-card-columns-equal')
     expect(section).not.toContain('hf-wikipedia-credit')
     expect(html).not.toContain('Van de fans en de bron')
     expect(html.match(/<section[^>]*aria-label=/gu)).toHaveLength(1)
@@ -304,6 +304,7 @@ describe('the cards of the fans on the page of a match', () => {
     expect(headings(section)).toEqual([expect.stringContaining('Uitblinker'), expect.stringContaining('Prognose')])
     expect(section).toContain('hf-card-columns')
     expect(section).not.toContain('hf-card-columns-three')
+    expect(section).not.toContain('hf-card-columns-equal')
   })
 
   it('are two columns for one card, which so takes half of the row', async () => {

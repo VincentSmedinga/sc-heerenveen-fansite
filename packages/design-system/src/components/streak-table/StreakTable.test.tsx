@@ -122,6 +122,22 @@ describe('the CSS of StreakTable', () => {
     expect(block('.hf-streak-table-figure')).toContain('min-inline-size: 0;')
   })
 
+  it('keeps no room at the outer sides of a narrow table, so a word breaks with a hyphen first (#2016)', () => {
+    expect(block('.hf-streak-table')).toContain('container: hf-streak-table / inline-size;')
+
+    const narrow = css.slice(css.indexOf('@container hf-streak-table (inline-size < 10em)'))
+
+    expect(narrow).toMatch(/^@container[^{]*\{\s*\.hf-streak-table-figure \{\s*padding-inline-start: 0;/)
+    expect(narrow).toMatch(/\.hf-streak-table-header \{\s*padding-inline-end: 0;/)
+    expect(narrow).toMatch(
+      /\.hf-streak-table-more > td > \.hf-meta \{\s*margin-inline-end: calc\(-1 \* var\(--hf-space-s\)\);/,
+    )
+  })
+
+  it('keeps the room beside the button under the header, for its focus ring', () => {
+    expect(css).not.toMatch(/hf-streak-table-more > td[,\s]*\{[^}]*padding-inline-end: 0/)
+  })
+
   it('lets the label wrap under the header when the column is narrow', () => {
     expect(block('.hf-streak-table-header-line')).toContain('flex-wrap: wrap;')
   })

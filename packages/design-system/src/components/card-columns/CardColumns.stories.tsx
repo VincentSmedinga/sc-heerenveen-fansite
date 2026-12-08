@@ -62,6 +62,31 @@ export const DrieKolommen = meta.story({
   ),
 })
 
+export const EvenHoog = meta.story({
+  args: { columns: 3, equal: true },
+  name: 'Even hoog',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Met `equal` zijn kaarten naast elkaar even hoog: de hoogste kaart bepaalt de hoogte van de rij. Dat past bij een paar kaarten van één soort in één rij. Onder elkaar houdt elke kaart zijn eigen hoogte.',
+      },
+    },
+  },
+  render: (args) => (
+    <CardColumns {...args}>
+      {letters.slice(0, 3).map((letter, index) => (
+        <Card key={letter}>
+          <Heading level={2}>{letter}</Heading>
+          {Array.from({ length: lengths[index] ?? 2 }, (_, line) => (
+            <Text key={line}>Regel {line + 1}</Text>
+          ))}
+        </Card>
+      ))}
+    </CardColumns>
+  ),
+})
+
 export const EersteKaartApart = meta.story({
   args: { columns: 3 },
   render: (args) => (

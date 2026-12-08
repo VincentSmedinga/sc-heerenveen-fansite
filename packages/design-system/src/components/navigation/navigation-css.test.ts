@@ -177,6 +177,16 @@ describe('the bar on its own in navigation.css', () => {
     expect(narrow).toMatch(/\.hf-navigation-header \.hf-navigation-bar,/)
   })
 
+  it('lets a link that does not fit run over more lines at 20em, at least 36 pixels high (#2016)', () => {
+    const narrow = css.match(/@media \(width <= 20em\) \{(.*)\n\s*\}\n\}/s)?.[1] ?? ''
+    const link = narrow.match(/\.hf-navigation-bar \.hf-navigation-sublink \{([^}]*)\}/)?.[1] ?? ''
+
+    expect(link).toContain('white-space: normal;')
+    expect(link).toContain('overflow-wrap: anywhere;')
+    expect(link).toContain('block-size: auto;')
+    expect(link).toContain('min-block-size: 2.25rem;')
+  })
+
   it('puts the button at the end of a bar that is wider than the row, and keeps it a pill', () => {
     expect(css).toMatch(/\.hf-navigation-bar-list \{[^}]*min-inline-size: 100%/)
     expect(css).toMatch(/\.hf-navigation-bar-end \{[^}]*margin-inline-start: auto/)
@@ -251,7 +261,8 @@ describe('the row of the bar of sub-pages', () => {
     expect(shortcuts).toContain('overflow-x: auto;')
     expect(shortcuts).toContain('animation-timeline: scroll(x self);')
     expect(shortcuts).toContain('scroll-snap-type: x proximity;')
-    expect(css).not.toMatch(/overflow|mask-image|scroll-snap|animation/)
+    // A long link may wrap (overflow-wrap), but nothing here scrolls of its own.
+    expect(css).not.toMatch(/overflow(?!-wrap)|mask-image|scroll-snap|animation/)
   })
 })
 
