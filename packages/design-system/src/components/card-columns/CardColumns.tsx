@@ -11,6 +11,12 @@ export type CardColumnsProps = ComponentPropsWithoutRef<'div'> & {
    * phone. Under large text they stand one under the other. Only with two columns and no lead.
    */
   compact?: boolean
+  /**
+   * The cards side by side are as tall as the tallest of them, for a few cards of one kind in
+   * one row, such as the three cards of the fans of a match. One under the other, each keeps
+   * its own height. Not with `lead`.
+   */
+  equal?: boolean
   /** A card that gets the first column to itself, with the other cards beside it. */
   lead?: ReactNode
 }
@@ -23,13 +29,13 @@ export type CardColumnsProps = ComponentPropsWithoutRef<'div'> & {
  * cards in the order they are written.
  * A card that is taller than its neighbour leaves a gap under the neighbour.
  * In a browser that knows grid lanes, every card goes to the shortest column instead, and
- * the gaps are gone.
+ * the gaps are gone. With `equal` the cards of a row are as tall as each other instead.
  * With `lead`, that card is read first and has the first column to itself, so a card that is
  * much longer than the others leaves no gaps between them. The others stand in the one or two
  * columns beside it, and under it in a narrow place.
  * card-columns.css gives it its look.
  */
-export const CardColumns = ({ children, className, columns = 2, compact, lead, ...props }: CardColumnsProps) => {
+export const CardColumns = ({ children, className, columns = 2, compact, equal, lead, ...props }: CardColumnsProps) => {
   const grid = <div className="hf-card-columns-grid">{children}</div>
 
   return (
@@ -39,6 +45,7 @@ export const CardColumns = ({ children, className, columns = 2, compact, lead, .
         'hf-card-columns',
         columns === 3 && 'hf-card-columns-three',
         compact && 'hf-card-columns-compact',
+        equal && 'hf-card-columns-equal',
         className,
       )}
     >

@@ -239,6 +239,14 @@ export type DataTableTextRow = {
    * sort.
    */
   cells: readonly (DataTableTextValueCell | ReactNode)[]
+  /**
+   * Makes this row an interruption in the rows, as in a row with numbers: a vertical ellipsis
+   * (⋮) in the row header and empty cells, such as the seasons without European football
+   * between two that had it. The sign is hidden from a screen reader, which reads `header`
+   * instead. The header of such a row need not be unique. It is for a table that is not
+   * sortable (`sortable={false}`, or it throws), and `cells` stay empty.
+   */
+  gap?: boolean
   /** What the row is about, as plain text. It is the row header, so it must be unique. */
   header: string
   /** Makes the row header a link, as in a row with numbers. The link repeats the header. */

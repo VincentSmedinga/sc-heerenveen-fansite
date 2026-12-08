@@ -69,6 +69,30 @@ describe('the side column of a player', () => {
     expect(order).toEqual([...order].sort((a, b) => a - b))
   })
 
+  it('puts his matches under the competition and names the seasons without every line-up (#2016)', () => {
+    const html = render({
+      ...empty,
+      competitions: {
+        missing: '1990/91 t/m 1994/95',
+        rows: [
+          { competition: 'Eredivisie', count: 12, matches: 80 },
+          { competition: 'KNVB Beker', count: 1, matches: 1 },
+          { competition: 'UEFA Cup', count: 1, matches: 0 },
+        ],
+        title: 'Doelpunten per competitie',
+      },
+    })
+
+    expect(html).toContain(
+      'Eredivisie<span class="hf-meta hf-figure-list-note">80 wedstrijden</span></span><span class="hf-figure-list-figure">12<span class="hf-visually-hidden"> doelpunten</span>',
+    )
+    expect(html).toContain('KNVB Beker<span class="hf-meta hf-figure-list-note">1 wedstrijd</span>')
+    expect(html).toContain('<span class="hf-figure-list-name">UEFA Cup</span>')
+    expect(html).toContain(
+      'Van 1990/91 t/m 1994/95 hebben we niet alle opstellingen. De wedstrijden tellen alleen de opstellingen die we hebben.',
+    )
+  })
+
   it('gives each row a name and a number, with the clubs as links to their page', () => {
     const html = render(full)
 

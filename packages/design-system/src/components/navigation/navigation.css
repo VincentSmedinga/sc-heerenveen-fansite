@@ -435,7 +435,9 @@
    * not scroll sideways (WCAG 1.4.10), so the links wrap, as in the bar "Op deze pagina" (see
    * shortcuts.css). With no label to line up with, the list is not pulled back: the bar's own
    * padding already puts the text of the first link on the inset. The end side keeps the margin
-   * of the page, since the row no longer runs to the edge.
+   * of the page, since the row no longer runs to the edge. A link that doesn't fit on a line,
+   * such as "Mijn account" with a first name in large text on a phone, runs over more lines:
+   * between its words first, inside a word only when it must, as in "Op deze pagina" (#2016).
    */
   @media (width <= 20em) {
     .hf-navigation-header .hf-navigation-bar,
@@ -445,6 +447,14 @@
 
     .hf-navigation-bar .hf-page-shortcuts-list {
       margin-inline-start: 0;
+    }
+
+    .hf-navigation-bar .hf-navigation-sublink {
+      block-size: auto;
+      line-height: var(--hf-label-line-height);
+      min-block-size: 2.25rem;
+      overflow-wrap: anywhere;
+      white-space: normal;
     }
   }
 }

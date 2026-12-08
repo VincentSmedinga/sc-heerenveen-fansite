@@ -48,9 +48,27 @@
     --hf-card-line-graphic: var(--hf-colour-line-graphic-surface);
   }
 
-  /* The heading of a card with a button for an image leaves room for it, so it never runs under it. */
+  /*
+   * The heading of a card with a button for an image leaves room for it, so it never runs under
+   * it. In a window narrower than 20em, a phone with larger text (see body.css), only the lines
+   * beside the button leave that room: an empty float as high as the part of the button beside
+   * the heading. The lines under it have the whole width, so the last word of a long heading
+   * does not break off a letter on a line of its own (#2016).
+   */
   .hf-card-shareable > :first-child:is(h1, h2, h3, h4, h5, h6) {
     padding-inline-end: calc(var(--hf-space-xl) + var(--hf-space-s));
+
+    @media (width < 20em) {
+      padding-inline-end: 0;
+
+      &::before {
+        /* The button is 2.75rem high and starts 0.5rem above the heading (card-share.css). */
+        block-size: 2.25rem;
+        content: '';
+        float: inline-end;
+        inline-size: calc(var(--hf-space-xl) + var(--hf-space-s));
+      }
+    }
   }
 
   .hf-card-strong {
