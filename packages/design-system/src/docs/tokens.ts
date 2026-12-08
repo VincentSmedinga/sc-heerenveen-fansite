@@ -223,7 +223,7 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
       },
       { name: '--hf-colour-text-on-part', use: 'Getal in een deel van een balk met getallen' },
       { name: '--hf-colour-chart-baseline', use: 'Grondlijn onder een wedstrijd die hij niet speelde' },
-      { name: '--hf-colour-chart-hatch', use: 'Arcering van een wedstrijd zonder opstelling' },
+      { name: '--hf-colour-chart-unknown', use: 'Lijn en vraagteken van een wedstrijd zonder opstelling' },
     ],
   },
   {
@@ -659,7 +659,12 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       pair('appearance-sent-off', 'surface', 'Deel van een balk (Weggestuurd) op een vlak', 'grafisch'),
       pair('appearance-sent-off', 'surface-soft', 'Deel van een balk (Weggestuurd) op een zacht vlak', 'grafisch'),
       pair('appearance-sent-off', 'surface-warm', 'Deel van een balk (Weggestuurd) op een warm vlak', 'grafisch'),
-      pair('chart-hatch', 'surface-soft', 'Arcering van een wedstrijd zonder opstelling op een zacht vlak', 'grafisch'),
+      pair(
+        'chart-unknown',
+        'surface-soft',
+        'Lijn en vraagteken van een wedstrijd zonder opstelling op een zacht vlak',
+        'grafisch',
+      ),
     ],
     text: false,
   },

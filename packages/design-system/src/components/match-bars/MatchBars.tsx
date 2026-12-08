@@ -10,8 +10,9 @@ export const matchBarsTones = ['whole', 'substituted', 'came-on', 'sent-off'] as
 
 /**
  * One place of a row, for one match. A match he played is a bar standing on the ground, as
- * high as its share of a full bar (from 0 to 1), in a tone. `not-played` is only the baseline,
- * and `no-line-up` a hatched place over the full height.
+ * high as its share of a full bar (from 0 to 1), in a tone. `not-played` is only the baseline.
+ * `no-line-up` is a match without a line-up: places of that kind that follow each other are
+ * drawn as one run, a grey line on the ground with a small question mark above it.
  */
 export type MatchBarsPlace = 'no-line-up' | 'not-played' | { height: number; tone: MatchBarsTone }
 
@@ -37,9 +38,30 @@ const toneClass = (tone: MatchBarsTone) => `hf-split-bar-tone-${tone}`
 /** A share from 0 to 1; a number outside that is held to its edge. */
 const share = (height: number) => Math.min(1, Math.max(0, Number.isFinite(height) ? height : 0))
 
-const Place = ({ place }: { place: MatchBarsPlace }) => {
+/** A place to draw: a match, or a run of `count` matches without a line-up after each other. */
+type Drawn = Exclude<MatchBarsPlace, 'no-line-up'> | { count: number; run: 'no-line-up' }
+
+/** The places of a row, with every run of matches without a line-up taken together. */
+const drawn = (places: readonly MatchBarsPlace[]) =>
+  places.reduce<Drawn[]>((all, place) => {
+    const last = all.at(-1)
+
+    if (place !== 'no-line-up') all.push(place)
+    else if (typeof last === 'object' && 'run' in last) last.count += 1
+    else all.push({ count: 1, run: 'no-line-up' })
+
+    return all
+  }, [])
+
+const Place = ({ place }: { place: Drawn }) => {
   if (place === 'not-played') return <span className="hf-match-bars-place hf-match-bars-not-played" />
-  if (place === 'no-line-up') return <span className="hf-match-bars-place hf-match-bars-no-line-up" />
+  if ('run' in place)
+    return (
+      <span
+        className="hf-match-bars-place hf-match-bars-no-line-up"
+        style={{ '--hf-match-bars-run': place.count } as CSSProperties}
+      />
+    )
 
   return (
     <span
@@ -53,8 +75,9 @@ const Place = ({ place }: { place: MatchBarsPlace }) => {
  * Rows of small bars, a row per label (such as a season) and a place per match, in the order
  * the page gives them. All rows have as many places, so the places stand under each other. A
  * place is a bar he played, as high as its share and in a tone of `SplitBar`, a match he didn't
- * play (only the baseline), or a match without a line-up (hatched). A row can have a short text
- * in place of its bars.
+ * play (only the baseline), or a match without a line-up. Matches without a line-up that follow
+ * each other are one run: a grey line on the ground, with a small question mark above it where
+ * the run is wide enough. A row can have a short text in place of its bars.
  *
  * It is decoration (`aria-hidden`), like `SplitBar`: the page says the same in a sentence and a
  * table. match-bars.css gives the look: the label goes above its row where it doesn't fit
@@ -76,7 +99,7 @@ export const MatchBars = ({ className, places, rows, style, ...props }: MatchBar
             <span className="hf-match-bars-label">{row.label}</span>
             {'places' in row ? (
               <span className="hf-match-bars-places">
-                {row.places.map((place, at) => (
+                {drawn(row.places).map((place, at) => (
                   // A place has no identity of its own but its position in the row.
                   <Place key={at} place={place} />
                 ))}
@@ -107,9 +130,10 @@ const swatchClass = (place: MatchBarsLegendPart['place']) => {
 }
 
 /**
- * The key of the rows: a small square and a word for each part the page gives, in its order.
+ * The key of the rows: a small swatch and a word for each part the page gives, in its order.
  * The square of a tone has its colour, the one of Niet gespeeld the colour of the baseline, and
- * the one of Geen opstelling the hatching. It is decoration (`aria-hidden`), like the rows.
+ * Geen opstelling is a piece of the grey line with the question mark above it. It is decoration
+ * (`aria-hidden`), like the rows.
  */
 const Legend = ({ className, parts, ...props }: MatchBarsLegendProps) => (
   <div {...props} aria-hidden="true" className={classNames('hf-match-bars-legend', className)}>

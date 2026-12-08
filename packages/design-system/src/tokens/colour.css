@@ -288,12 +288,12 @@
     /*
      * The rows of small bars with a place per match (MatchBars). The baseline under a match
      * he didn't play is a quiet tint (blue-100 in light, blue-700 in dark): it is decoration,
-     * like a grid line. The hatching of a match without a line-up reaches 3:1 on the soft
-     * surface, the card it stands on: grey-600 in light (5.92:1) and steel-500 in dark
-     * (3.76:1).
+     * like a grid line. The line and the question mark of a match without a line-up
+     * reach 3:1 on the soft surface, the card they stand on: grey-600 in light (5.92:1) and
+     * steel-500 in dark (3.76:1).
      */
     --hf-colour-chart-baseline: light-dark(var(--hf-colour-blue-100), var(--hf-colour-blue-700));
-    --hf-colour-chart-hatch: light-dark(var(--hf-colour-grey-600), var(--hf-colour-steel-500));
+    --hf-colour-chart-unknown: light-dark(var(--hf-colour-grey-600), var(--hf-colour-steel-500));
 
     /*
      * The colours of the shirt and the boot in the icons of the table columns (MatchIcon).
@@ -584,7 +584,7 @@
       --hf-colour-appearance-came-on: var(--hf-colour-blue-500);
       --hf-colour-text-on-part: var(--hf-colour-white);
       --hf-colour-chart-baseline: var(--hf-colour-blue-100);
-      --hf-colour-chart-hatch: var(--hf-colour-grey-600);
+      --hf-colour-chart-unknown: var(--hf-colour-grey-600);
       --hf-colour-icon-shirt: var(--hf-colour-blue-100);
       --hf-colour-icon-shirt-number: var(--hf-colour-blue-950);
       --hf-colour-icon-boot: var(--hf-colour-grey-400);

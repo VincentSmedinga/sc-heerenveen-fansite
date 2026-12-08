@@ -109,6 +109,13 @@
     --hf-anchor-font-size: 1rem;
 
     /*
+     * The question mark above a run of matches without a line-up (MatchBars). It is in pixels,
+     * like the bars it stands between, so it keeps its size when the text grows: it is
+     * decoration, and the sentence and the table beside the rows carry the meaning.
+     */
+    --hf-match-bars-unknown-font-size: 11px;
+
+    /*
      * A small figure: a mark in a row of marks, the average of a winner and the one in a star
      */
     --hf-figure-font-size: 1.125rem;

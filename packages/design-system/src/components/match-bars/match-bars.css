@@ -2,8 +2,9 @@
  * Rows of small bars, a place per match: the season in the small text, then the places side by
  * side. Every row has as many places (--hf-match-bars-places), so the places of all rows are as
  * wide and stand under each other; a row with fewer places leaves the rest empty. A place is
- * a bar standing on the ground in a fill of split-bar.css, only the baseline, or hatched over
- * the full height.
+ * a bar standing on the ground in a fill of split-bar.css or only the baseline. Matches without
+ * a line-up that follow each other are one run: a grey line on the ground with a small question
+ * mark above it where the run is wide enough.
  */
 
 @layer hf.components {
@@ -71,14 +72,48 @@
   }
 
   /*
-   * A match without a line-up: the full height, slanting lines with the card between them. The
-   * lines lie on the surface itself, so they reach 3:1 on the soft surface, the card of the
-   * rows.
+   * A run of matches without a line-up: as wide as its places and the gaps between them
+   * (MatchBars gives the number), so it lines up with the places of the other rows. It is a
+   * line on the ground, as high as the baseline, with a small bold question mark centred above
+   * it. Both lie on the card itself, so they reach 3:1 on the soft surface. The question mark
+   * comes from the CSS, so search on the page doesn't find it, and it is in pixels, like the
+   * bars, so it keeps its size when the text grows.
    */
   .hf-match-bars-no-line-up {
-    background-image: repeating-linear-gradient(135deg, var(--hf-colour-chart-hatch) 0 1px, transparent 1px 3px);
-    block-size: 100%;
-    border-radius: 1px;
+    align-self: stretch;
+    container: hf-match-bars-run / inline-size;
+    grid-column: span var(--hf-match-bars-run, 1);
+    position: relative;
+  }
+
+  .hf-match-bars-no-line-up::before,
+  .hf-match-bars-swatch-no-line-up::before {
+    background-color: var(--hf-colour-chart-unknown);
+    block-size: 2px;
+    content: '';
+    inset-block-end: 0;
+    inset-inline: 0;
+    position: absolute;
+  }
+
+  .hf-match-bars-no-line-up::after,
+  .hf-match-bars-swatch-no-line-up::after {
+    color: var(--hf-colour-chart-unknown);
+    content: '?';
+    font-size: var(--hf-match-bars-unknown-font-size);
+    font-weight: var(--hf-strong-font-weight);
+    inset-block-end: 4px;
+    inset-inline: 0;
+    line-height: 1;
+    position: absolute;
+    text-align: center;
+  }
+
+  /* A run narrower than 8 pixels has no room for the question mark: only the line stays. */
+  @container hf-match-bars-run (inline-size < 8px) {
+    .hf-match-bars-no-line-up::after {
+      display: none;
+    }
   }
 
   /* A text in place of the bars, as high as a row of bars. */
@@ -147,15 +182,28 @@
     background-color: var(--hf-colour-chart-baseline);
   }
 
+  /*
+   * The line with the question mark above it, a little smaller to fit in the swatch (10 pixels
+   * at the small text of the legend). Like the swatch, it grows with the text.
+   */
   .hf-match-bars-swatch-no-line-up {
-    background-image: repeating-linear-gradient(135deg, var(--hf-colour-chart-hatch) 0 1px, transparent 1px 3px);
+    position: relative;
+  }
+
+  .hf-match-bars-swatch-no-line-up::before {
+    block-size: 0.125rem;
+  }
+
+  .hf-match-bars-swatch-no-line-up::after {
+    font-size: 0.7143em;
+    inset-block-end: 0.1875rem;
   }
 
   /*
    * In forced colours a background colour is replaced, unless it is a system colour. The bars
-   * take the colour of the text, and the baseline and the hatching the grey of the system. A
-   * gradient would be dropped, so the hatching opts out of the forcing and draws its lines in
-   * GrayText itself.
+   * take the colour of the text, and the baseline, the line and the question mark the grey of
+   * the system. The line of a run differs from the baseline by its shape: continuous, with the
+   * question mark where there is room.
    */
   @media (forced-colors: active) {
     .hf-match-bars-bar,
@@ -168,17 +216,14 @@
       background-color: GrayText;
     }
 
-    .hf-match-bars-no-line-up,
-    .hf-match-bars-swatch-no-line-up {
-      --hf-colour-chart-hatch: GrayText;
+    .hf-match-bars-no-line-up::before,
+    .hf-match-bars-swatch-no-line-up::before {
+      background-color: GrayText;
     }
 
-    /* Every browser with forced colours knows the property; Safari has no forced colours. */
-    @supports (forced-color-adjust: none) {
-      .hf-match-bars-no-line-up,
-      .hf-match-bars-swatch-no-line-up {
-        forced-color-adjust: none;
-      }
+    .hf-match-bars-no-line-up::after,
+    .hf-match-bars-swatch-no-line-up::after {
+      color: GrayText;
     }
   }
 }
