@@ -397,7 +397,7 @@ export type LiveView = {
   score: { opponent: number; ours: number }
 }
 
-/** An event in words, for the log and the overview: `Doelpunt 23' Van Aken`. */
+/** An event in words, for the log and the overview: `Doelpunt 23’ Van Aken`. */
 export function describeEvent(
   label: string,
   moment: { minute: null | number; stoppageMinutes: null | number },

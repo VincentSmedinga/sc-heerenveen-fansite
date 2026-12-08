@@ -1291,7 +1291,7 @@ describe('the match', () => {
       expect(headings(html)).toEqual(
         expect.arrayContaining(['h1 sc Heerenveen - Ajax', 'h2 Wikipedia wacht: doelpunten']),
       )
-      expect(html).toContain('Op de site: 12&#x27; Hakim Ziyech. Wikipedia: 12&#x27; Hakim Ziyech (strafschop).')
+      expect(html).toContain('Op de site: 12’ Hakim Ziyech. Wikipedia: 12’ Hakim Ziyech (strafschop).')
       expect(html).toContain('De doelpunten van een wedstrijd die 4 dagen geleden werd gespeeld, zijn veranderd.')
       expect(html).toContain('Wikipedia zegt dit sinds 1 november 2026')
       expect(html).toContain('De import zag het 2 keer, voor het laatst op 3 november 2026')
@@ -1581,7 +1581,7 @@ describe('the report in the list and on the match', () => {
 
     expect(html).toMatch(new RegExp(`href="/beheer/wedstrijden/${id}/verslag"[^>]*>Verslag</a>`, 'u'))
     expect(html).toContain('De doelpunten van deze wedstrijd staan in het verslag.')
-    expect(html).toContain('12&#x27; Speler 9')
+    expect(html).toContain('12’ Speler 9')
     expect(html).not.toContain('doelpunt-1-minuut')
     expect(html).not.toContain('value="doelpunt-toevoegen"')
     // The rest of the form is there.

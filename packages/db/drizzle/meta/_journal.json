@@ -876,6 +876,13 @@
       "when": 1796591983686,
       "tag": "0124_set_van_basten_start",
       "breakpoints": true
+    },
+    {
+      "idx": 125,
+      "version": "5",
+      "when": 1796712056857,
+      "tag": "0125_curly_goal_minutes",
+      "breakpoints": true
     }
   ]
 }

@@ -137,7 +137,7 @@ describe('the mail about a difference', () => {
 
   it('is one mail for each difference', async () => {
     await waits()
-    await waits({ changed: 'doelpunten', newValue: "13' Oyen", oldValue: "12' Oyen", part: 'goals' })
+    await waits({ changed: 'doelpunten', newValue: '13’ Oyen', oldValue: '12’ Oyen', part: 'goals' })
     await run()
 
     expect(mails).toHaveLength(4)

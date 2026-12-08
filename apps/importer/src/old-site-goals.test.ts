@@ -911,7 +911,7 @@ describe('the steps spelers and doelpunten', () => {
         changed: 'doelpunten',
         competition: partial!.competition,
         matchId: partial!.id,
-        newValue: "10' Jan Janssen, 30' Piet Pietersen (tegenstander)",
+        newValue: '10’ Jan Janssen, 30’ Piet Pietersen (tegenstander)',
         oldValue: 'geen doelpunten',
         part: 'goals',
         reason: oldSiteGoalsReason,
@@ -957,7 +957,7 @@ describe('the steps spelers and doelpunten', () => {
     const matchId = await correctResult()
     const { goals } = await run(list)
     const kept = await changeRows()
-    const line = "10' Jan Janssen, 30' Piet Pietersen (tegenstander), 80' Joost van Aken"
+    const line = '10’ Jan Janssen, 30’ Piet Pietersen (tegenstander), 80’ Joost van Aken'
     const fields = before.map((goal) => ({ minute: goal.minute, player: goal.sourceName, playerId: goal.playerId }))
 
     expect(await goalRows()).toHaveLength(0)
@@ -1050,8 +1050,8 @@ describe('the steps spelers and doelpunten', () => {
     await run([oldMatch({ events: winGoals.slice(0, 1) })])
 
     expect(await changeRows()).toMatchObject([
-      { newValue: "10' Jan Janssen, 30' Piet Pietersen (tegenstander)", resolution: 'replaced', status: 'rejected' },
-      { newValue: "10' Jan Janssen", status: 'pending' },
+      { newValue: '10’ Jan Janssen, 30’ Piet Pietersen (tegenstander)', resolution: 'replaced', status: 'rejected' },
+      { newValue: '10’ Jan Janssen', status: 'pending' },
     ])
   })
 
@@ -1061,9 +1061,9 @@ describe('the steps spelers and doelpunten', () => {
     await run([oldMatch({ events: winGoals.slice(0, 2) })])
 
     expect((await changeRows()).map((change) => [change.newValue, change.status])).toEqual([
-      ["10' Jan Janssen, 30' Piet Pietersen (tegenstander)", 'rejected'],
-      ["10' Jan Janssen", 'rejected'],
-      ["10' Jan Janssen, 30' Piet Pietersen (tegenstander)", 'pending'],
+      ['10’ Jan Janssen, 30’ Piet Pietersen (tegenstander)', 'rejected'],
+      ['10’ Jan Janssen', 'rejected'],
+      ['10’ Jan Janssen, 30’ Piet Pietersen (tegenstander)', 'pending'],
     ])
   })
 

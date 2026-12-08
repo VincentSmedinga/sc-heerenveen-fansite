@@ -118,7 +118,7 @@ export function describeEntryFacts(facts: FactsFields): string {
   ].join(', ')
 }
 
-/** The goals as a line: `12' Van Bergen, 45+1' Meijer (tegenstander, eigen doelpunt)`. */
+/** The goals as a line: `12’ Van Bergen, 45+1’ Meijer (tegenstander, eigen doelpunt)`. */
 export function describeEntryGoals(goals: GoalFields[]): string {
   if (goals.length === 0) {
     return 'geen doelpunten'
@@ -133,7 +133,7 @@ export function describeEntryGoals(goals: GoalFields[]): string {
       ].filter((note) => note !== undefined)
 
       const minute =
-        goal.minute === null ? '' : `${goal.minute}${goal.stoppageMinutes === null ? '' : `+${goal.stoppageMinutes}`}' `
+        goal.minute === null ? '' : `${goal.minute}${goal.stoppageMinutes === null ? '' : `+${goal.stoppageMinutes}`}’ `
 
       return `${minute}${goal.player}${notes.length === 0 ? '' : ` (${notes.join(', ')})`}`
     })

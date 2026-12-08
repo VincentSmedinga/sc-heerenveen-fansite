@@ -348,7 +348,7 @@ describe('the lines the log and the page use', () => {
           stoppageMinutes: null,
         },
       ]),
-    ).toBe("12' Oyen, 45+1' Sibbing (tegenstander, eigen doelpunt), 80' Van Dijk (tegenstander, strafschop)")
+    ).toBe('12’ Oyen, 45+1’ Sibbing (tegenstander, eigen doelpunt), 80’ Van Dijk (tegenstander, strafschop)')
   })
 
   it('writes a goal without a minute with its player only', () => {
