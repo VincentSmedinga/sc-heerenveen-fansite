@@ -28,6 +28,19 @@ describe('FigureList', () => {
     expect(container.querySelector('.hf-figure-list-note')?.textContent).toBe('8 mei 1997')
   })
 
+  it('puts a detail under the name, before the number', () => {
+    const { container } = render(
+      <FigureList>
+        <FigureList.Item detail="80 wedstrijden" figure={12}>
+          Eredivisie
+        </FigureList.Item>
+      </FigureList>,
+    )
+
+    expect(container.querySelector('li')?.textContent).toBe('Eredivisie80 wedstrijden12')
+    expect(container.querySelector('.hf-figure-list-note')?.textContent).toBe('80 wedstrijden')
+  })
+
   it('is an ol when the order is the point', () => {
     const { container } = render(
       <FigureList as="ol">
