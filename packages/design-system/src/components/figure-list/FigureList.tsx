@@ -5,6 +5,8 @@ import { classNames } from '../classNames'
 export type FigureListItemProps = ComponentPropsWithoutRef<'li'> & {
   /** What the row is about: a name, or a link to the page of what it names. */
   children: ReactNode
+  /** A small quiet line under the name, such as the matches beside the goals. */
+  detail?: ReactNode
   /** The number that belongs to it, at the end of the row, such as `12`. */
   figure: ReactNode
   /** A small quiet line above the name, such as the day of a match. */
@@ -19,13 +21,14 @@ export type FigureListProps = ComponentPropsWithoutRef<'ol'> & {
 /**
  * One row of a FigureList: the name and, at the end of the row, its number in bold. It only
  * works inside a FigureList, so it is written as FigureList.Item. A screen reader reads the
- * name and then the number.
+ * name, the lines above and under it, and then the number.
  */
-const Item = ({ children, className, figure, note, ...props }: FigureListItemProps) => (
+const Item = ({ children, className, detail, figure, note, ...props }: FigureListItemProps) => (
   <li className={classNames('hf-figure-list-item', className)} {...props}>
     <span className="hf-figure-list-name">
       {note === undefined ? null : <span className="hf-meta hf-figure-list-note">{note}</span>}
       {children}
+      {detail === undefined ? null : <span className="hf-meta hf-figure-list-note">{detail}</span>}
     </span>
     <span className="hf-figure-list-figure">{figure}</span>
   </li>

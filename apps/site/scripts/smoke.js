@@ -1514,8 +1514,8 @@ await withEmptyDatabase((database) =>
     assert.equal((await fetch(`${origin}/wedstrijden/seizoen/2099-00`)).status, 404)
     // The theme page Historie (#1816): the switch as its one choice, four key figures, the
     // chart of our place across the page, then the table of the seasons, each with a link to
-    // its page Seizoen, the results per head coach, Per competitie (#1938) and Zegereeksen
-    // (#2013), from the two wins in a row of the seed.
+    // its page Seizoen, Per competitie (#1938) and Zegereeksen (#2013) under it (#2016), from
+    // the two wins in a row of the seed, and the results per head coach in the second column.
     const historyPage = await fetch(`${origin}/wedstrijden/historie`)
     const historyHtml = await historyPage.text()
     assert.equal(historyPage.status, 200)
@@ -1526,9 +1526,9 @@ await withEmptyDatabase((database) =>
       [
         '2 seizoen-voor-seizoen',
         '2 de-seizoenen',
-        '2 resultaten-per-hoofdtrainer',
         '2 per-competitie',
         '2 zegereeksen',
+        '2 resultaten-per-hoofdtrainer',
         '2 records-link-heading',
       ],
     )

@@ -6180,6 +6180,8 @@
 - **Alternatieven:** overal koppeltekens in koppen (dan verandert ook een kop met gewone tekst); koppeltekens alleen in woorden van 10 letters of meer (dan staat er een losse letter op een regel); nergens koppeltekens, alleen afbreken (een afgebroken woord zonder teken leest slechter); `overflow-wrap: anywhere` op `body` (dan breken ook woorden in een tabel die nu schuift); de links in de balk inkorten of verbergen op een telefoon (dan valt er iets weg); het tekstveld een vaste kleinere breedte geven (te smal met gewone tekst).
 - **Later:** sinds 6 december 2026 staat de regel voor koppeltekens niet meer bij de koppen maar op `body`, voor alle tekst; zie _Tekst breekt af volgens één basis, met een koppelteken alleen op een telefoon met grote tekst_ (#1960).
   Voor koppen verandert er niets.
+- **Later:** sinds 8 december 2026 doet de balk van de subpagina's (`NavigationBar`, zoals de balk van Beheer) hetzelfde als de balk Op deze pagina (#2016).
+  Daar maakte "Mijn account" met een voornaam erachter de pagina breder dan een telefoon met grote tekst.
 
 ## Drie lichte achtergronden voor de uitkomst van een wedstrijd
 
@@ -6374,6 +6376,61 @@
   Een optie in `DataTable` voor beide zou een groot component nog ingewikkelder maken voor één kaart.
   Met een tweede rij noemt een schermlezer bij het getal alleen de periode, niet de knop eronder.
 - **Alternatieven:** `DataTable` uitbreiden met verborgen koppen en een rijkop in een andere kolom; de periode in de eerste kolom zetten en het getal erachter; een `details` met eigen opmaak op de site; de grijze regel en de knop in de rijkop zelf, verborgen voor de naam met `aria-labelledby` (een `th` krijgt zijn naam van zijn inhoud, en niet elke schermlezer volgt dat); de samenvatting in de maat van gewone tekst.
+- **Later:** zie _Een smalle tabel van reeksen houdt geen ruimte aan de buitenkant_ (8 december 2026, #2016): in een smalle tabel gaat de ruimte aan de buitenkant naar de kop, zodat een woord eerst met een koppelteken breekt.
+
+## Een smalle tabel van reeksen houdt geen ruimte aan de buitenkant
+
+- **Datum:** 8 december 2026
+- **Besluit:** een `StreakTable` die smaller is dan 10em, zoals met tekst op 200% op een telefoon, houdt aan de buitenkant geen ruimte in de cellen (#2016).
+  Het getal begint aan de rand, en de tekst loopt door tot de rand.
+  De cel onder de kop houdt haar ruimte voor de focusrand van de knop met de wedstrijden.
+  Alleen de regel tekst boven die knop loopt door tot de rand.
+  Bij gewone tekst verandert er niets.
+- **Waarom:** bij 200% op 320 pixels was de kolom van de kop 135 pixels breed, en braken "Loopt nog", "wedstrijden" en "2026/27" midden in het woord, zonder koppelteken.
+  Met de 32 pixels erbij breekt een lang woord met een koppelteken en blijft een seizoen heel.
+  Breken midden in een woord blijft de laatste uitweg.
+  Zonder ruimte naast de knop viel de rechterkant van de focusrand weg, omdat de tabel in een schuivend vlak staat.
+- **Alternatieven:** de grijze regel en de knop onder het getal door laten lopen (de tabel ziet er dan bij elke breedte anders uit); de tabel laten schuiven (in strijd met _Een eigen tabel voor reeksen, en een `Disclosure` zonder rand_).
+
+## De kop van een kaart met een knop voor een afbeelding houdt alleen ruimte naast de knop
+
+- **Datum:** 8 december 2026
+- **Besluit:** in een venster smaller dan 20em, een telefoon met grotere tekst, houdt de kop van een kaart met de knop voor een afbeelding alleen ruimte vrij op de regels naast de knop (#2016).
+  Een lege float zo hoog als het deel van de knop naast de kop neemt die ruimte in, en de regels eronder hebben de hele breedte.
+  Bij 20em en breder houdt elke regel van de kop die ruimte, zoals eerst.
+- **Waarom:** bij 200% op 320 pixels was de kop "Zegereeksen" maar 109 pixels breed, op elke regel.
+  De laatste letter en het pictogram van het anker passen dan niet achter de laatste lettergreep, en de N stond los op een regel.
+- **Alternatieven:** de knop onder de kop zetten (de kaart wordt dan hoger, ook waar de kop kort is); de kop kleiner maken; het pictogram van het anker aan meer letters vastmaken.
+
+## Kaarten naast elkaar kunnen even hoog zijn
+
+- **Datum:** 8 december 2026
+- **Besluit:** `CardColumns` heeft de prop `equal`: de kaarten naast elkaar zijn dan even hoog, en de hoogste bepaalt de hoogte van de rij (#2016).
+  Met `equal` blijven de kaarten in rijen, ook in een browser met grid lanes.
+  Onder elkaar houdt elke kaart zijn eigen hoogte.
+  De rij Van de fans op de pagina van een wedstrijd gebruikt het als er drie kaarten zijn.
+- **Waarom:** in grid lanes heeft een kaart geen rij om te vullen, dus even hoog en grid lanes gaan niet samen.
+  Een prop houdt het standaardgedrag, zonder gaten, voor de andere pagina's.
+- **Alternatieven:** een eigen regel in de site; even hoog voor elke `CardColumns`.
+
+## Een rij van een tabel met tekst kan een onderbreking zijn
+
+- **Datum:** 8 december 2026
+- **Besluit:** een rij van een `DataTable` met `appearance="text"` kan `gap: true` hebben, zoals een rij van een tabel met getallen (#2016).
+  De rij toont een verticaal beletselteken (⋮) en lege cellen, en een schermlezer hoort de woorden van `header`.
+  Een lege cel van een kolom die opvouwt of achter de knop staat, gaat met die kolom mee.
+  Een tabel met zo'n rij sorteert niet.
+- **Waarom:** de tabel Per seizoen van Europa is een tabel met tekst, en moet laten zien waar seizoenen zijn overgeslagen.
+- **Alternatieven:** de tabel van Europa omzetten naar een tabel met getallen (die kan geen tekst in een cel tonen); een onderbreking op de site zelf, buiten de tabel.
+
+## De rijen van een InputTable worden nooit breder dan de tabel
+
+- **Datum:** 8 december 2026
+- **Besluit:** de rijen van een `InputTable` en de kolom met velden in een rij mogen smaller worden dan de eigen breedte van een veld (`minmax(0, 1fr)`) (#2016).
+  Een keuzelijst wordt dan smaller dan haar langste keuze, en de pagina schuift niet opzij.
+- **Waarom:** in het formulier van een verslag maakte de lijst Speler de pagina bij tekst op 200% in 360 pixels 411 pixels breed.
+  Een `1fr` telt de kleinste breedte van wat erin staat mee, en een keuzelijst is minstens zo breed als haar langste keuze.
+- **Alternatieven:** een kleinere minimumbreedte op de keuzelijst zelf (dat hielp niet: de rij rekende nog met de lijst); de lijst van Speler korter maken.
 
 ## De minuut in het verloop is een gewoon getal: vet voor sc Heerenveen, grijs voor de tegenstander
 

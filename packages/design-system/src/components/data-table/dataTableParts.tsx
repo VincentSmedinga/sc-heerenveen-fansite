@@ -324,8 +324,29 @@ export const TextTableRows = ({
   rows: readonly DataTableTextRow[]
 }) => (
   <tbody>
-    {rows.map((row) => {
+    {rows.map((row, rowIndex) => {
       const folded = row.cells.filter((_cell, index) => columns[index + 1]?.fold === true)
+
+      if (row.gap === true) {
+        return (
+          <tr className="hf-data-table-gap" key={`gap-${rowIndex}`}>
+            <th scope="row">
+              <span aria-hidden="true">⋮</span>
+              <span className="hf-visually-hidden">{row.header}</span>
+            </th>
+            {columns.slice(1).map((column) => (
+              // An empty cell goes where its column goes: folded, or behind the button.
+              <td
+                className={classNames(
+                  column.fold === true && 'hf-data-table-fold-column',
+                  column.more === true && 'hf-more-column',
+                )}
+                key={column.name}
+              />
+            ))}
+          </tr>
+        )
+      }
 
       return (
         <tr key={row.header}>

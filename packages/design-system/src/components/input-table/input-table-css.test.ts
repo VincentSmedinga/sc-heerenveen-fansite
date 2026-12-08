@@ -9,4 +9,10 @@ describe('input-table.css', () => {
     expect(css).toMatch(/:is\(\.hf-field, \.hf-field-text\) \{\s*grid-template-columns: minmax\(min-content, 1fr\);/u)
     expect(css).toMatch(/\.hf-field-label \{\s*hyphens: manual;/u)
   })
+
+  it('lets a row and its fields get narrower than a field, so a long list never widens the page (#2016)', () => {
+    expect(css).toMatch(/\.hf-input-table tbody \{[^}]*grid-template-columns: minmax\(0, 1fr\);/u)
+    expect(css).toMatch(/grid-template-columns: minmax\(0, 1fr\) auto;/u)
+    expect(css).toMatch(/grid-template-columns: 2\.5rem minmax\(0, 1fr\) auto;/u)
+  })
 })

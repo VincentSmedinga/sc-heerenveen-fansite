@@ -5,7 +5,7 @@ import { expect, type Page, test } from '@playwright/test'
 
 const path = '/wedstrijden/historie'
 
-const card = (page: Page) => page.getByRole('region', { name: 'De seizoenen' })
+const card = (page: Page) => page.getByRole('region', { exact: true, name: 'De seizoenen' })
 const button = (page: Page) => card(page).locator('.hf-show-all-button')
 
 /** How many rows of the table there are, and how many of them show. */

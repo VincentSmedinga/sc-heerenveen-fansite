@@ -133,17 +133,17 @@ afterEach(() => {
 })
 
 describe('the page /wedstrijden/historie', () => {
-  it('has the theme as its only h1, then the chart, the seasons, the head coaches, Per competitie, Mijlpalen, Zegereeksen and Records as h2', async () => {
+  it('has the theme as its only h1, then the chart, the seasons, Per competitie, Zegereeksen, the head coaches, Mijlpalen and Records as h2', async () => {
     const html = await render()
 
     expect(headingsOf(html)).toEqual([
       '1 ',
       '2 seizoen-voor-seizoen',
       '2 de-seizoenen',
-      '2 resultaten-per-hoofdtrainer',
       '2 per-competitie',
-      '2 mijlpalen',
       '2 zegereeksen',
+      '2 resultaten-per-hoofdtrainer',
+      '2 mijlpalen',
       '2 records-link-heading',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Historie</h1>')
@@ -156,8 +156,8 @@ describe('the page /wedstrijden/historie', () => {
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
     expect(sections.map(([, label]) => label)).toEqual([
-      'De seizoenen op een rij',
-      'De hoofdtrainers, de competities, de mijlpalen, de zegereeksen en de records',
+      'De seizoenen, de competities en de zegereeksen',
+      'De hoofdtrainers, de mijlpalen en de records',
     ])
     // The chart comes before both columns, in a cell of its own over the width of the page.
     expect(html.indexOf('id="seizoen-voor-seizoen"')).toBeLessThan(sections[0]!.index)
@@ -165,10 +165,12 @@ describe('the page /wedstrijden/historie', () => {
       '--hf-page-areas-wide:&quot;head toolbar&quot; &quot;figures figures&quot; &quot;full full&quot; &quot;main side&quot;',
     )
     expect(html).toContain('--hf-page-columns:var(--hf-page-columns-equal)')
-    expect(html.indexOf('id="de-seizoenen"')).toBeLessThan(sections[1]!.index)
+    // The first column has De seizoenen, then Per competitie and Zegereeksen under it (#2016).
+    expect(html.indexOf('id="de-seizoenen"')).toBeLessThan(html.indexOf('id="per-competitie"'))
+    expect(html.indexOf('id="per-competitie"')).toBeLessThan(html.indexOf('id="zegereeksen"'))
+    expect(html.indexOf('id="zegereeksen"')).toBeLessThan(sections[1]!.index)
     expect(html.indexOf('id="resultaten-per-hoofdtrainer"')).toBeGreaterThan(sections[1]!.index)
-    expect(html.indexOf('id="per-competitie"')).toBeGreaterThan(html.indexOf('id="resultaten-per-hoofdtrainer"'))
-    expect(html.indexOf('id="per-competitie"')).toBeLessThan(html.indexOf('id="mijlpalen"'))
+    expect(html.indexOf('id="mijlpalen"')).toBeGreaterThan(html.indexOf('id="resultaten-per-hoofdtrainer"'))
   })
 
   it('has Per competitie with a row for each kind of competition of the choice, each linked to the search', async () => {
@@ -353,7 +355,7 @@ describe('the page /wedstrijden/historie', () => {
     const html = await render()
 
     expect(html).not.toContain('mijlpalen')
-    expect(html).toContain('aria-label="De hoofdtrainers, de competities, de zegereeksen en de records"')
+    expect(html).toContain('aria-label="De hoofdtrainers en de records"')
   })
 
   it('shows the page without the card Mijlpalen when the standings can not be read', async () => {
@@ -368,12 +370,12 @@ describe('the page /wedstrijden/historie', () => {
     expect(error).toHaveBeenCalledWith('Could not read the milestones for /wedstrijden/historie: down')
   })
 
-  it('has the card Zegereeksen under Mijlpalen and over Records, with its series closed', async () => {
+  it('has the card Zegereeksen under Per competitie in the first column, with its series closed', async () => {
     const html = await render()
     const card = cardOf(html, 'zegereeksen')
 
-    expect(html.indexOf('id="mijlpalen"')).toBeLessThan(html.indexOf('id="zegereeksen"'))
-    expect(html.indexOf('id="zegereeksen"')).toBeLessThan(html.indexOf('id="records-link-heading"'))
+    expect(html.indexOf('id="per-competitie"')).toBeLessThan(html.indexOf('id="zegereeksen"'))
+    expect(html.indexOf('id="zegereeksen"')).toBeLessThan(html.indexOf('id="resultaten-per-hoofdtrainer"'))
     // The win in the Eerste divisie of 1991/92 and the first of 2025/26: a draw follows.
     expect(card.replaceAll(/<[^>]*>/g, ' ').replaceAll(/\s+/g, ' ')).toContain(
       '2 1 sep 1991 tot 20 sep 2025 Seizoenen 1991/92 tot 2025/26. De 2 wedstrijden van 1 sep 1991 tot 20 sep 2025',
@@ -389,7 +391,7 @@ describe('the page /wedstrijden/historie', () => {
     const cup = await render({ competitie: 'beker' })
 
     expect(cup).not.toContain('zegereeksen')
-    expect(cup).toContain('aria-label="De hoofdtrainers, de competities, de mijlpalen en de records"')
+    expect(cup).toContain('aria-label="De hoofdtrainers, de mijlpalen en de records"')
   })
 
   it('asks for the pages of the matches of the series only', async () => {
@@ -444,8 +446,8 @@ describe('the page /wedstrijden/historie', () => {
 
     expect(html).not.toContain('resultaten-per-hoofdtrainer')
     expect(html).not.toContain('De hoofdtrainers')
-    // The second column then has the cards Per competitie, Mijlpalen, Zegereeksen and Records.
-    expect(html).toContain('aria-label="De competities, de mijlpalen, de zegereeksen en de records"')
+    // The second column then has the cards Mijlpalen and Records.
+    expect(html).toContain('aria-label="De mijlpalen en de records"')
     expect(html).toContain('id="records-link-heading"')
     expect(html).toContain('id="de-seizoenen"')
     expect(error).toHaveBeenCalledWith('Could not read the results per head coach for /wedstrijden/historie: down')
