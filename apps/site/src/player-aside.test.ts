@@ -110,7 +110,7 @@ describe('the side column of a player', () => {
     const aside = playerAsideOf(
       [
         seasonOf('2005/06', { goalsByCompetition: { Eredivisie: 1 }, source: 'wikipedia' }),
-        seasonOf('2004/05', { goalsByCompetition: { Eredivisie: 1 } }),
+        seasonOf('2004/05', { goalsByCompetition: { Eredivisie: 1 }, lineupMatches: [matchOf(1, '2004/05')] }),
         seasonOf('2003/04', { goalsByCompetition: { Eredivisie: 1 }, source: 'some-lineups' }),
         seasonOf('2002/03', { goalsByCompetition: { Eredivisie: 1 }, source: 'none' }),
       ],
@@ -119,6 +119,19 @@ describe('the side column of a player', () => {
     )
 
     expect(aside.competitions?.missing).toBe('2002/03 t/m 2003/04, 2005/06')
+  })
+
+  it('says nothing of missing line-ups when no competition has a match we know', () => {
+    const aside = playerAsideOf(
+      [seasonOf('2005/06', { goalsByCompetition: { Eredivisie: 2 }, source: 'wikipedia' })],
+      nothing,
+      false,
+    )
+
+    expect(aside.competitions).toEqual({
+      rows: [{ competition: 'Eredivisie', count: 2, matches: 0 }],
+      title: 'Doelpunten per competitie',
+    })
   })
 
   it('counts the matches by competition for a goalkeeper, from the line-ups', () => {

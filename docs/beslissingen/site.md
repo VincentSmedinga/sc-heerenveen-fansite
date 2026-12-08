@@ -10959,6 +10959,7 @@
   De wedstrijden komen uit de opstellingen.
   Van een seizoen zonder opstelling van elke wedstrijd tellen alleen de wedstrijden die we kennen, en een regel onder de kaart noemt die seizoenen: "Van 1990/91 t/m 1994/95 hebben we niet alle opstellingen."
   Kennen we in een competitie geen enkele wedstrijd, dan staat er geen regel onder de naam.
+  Kennen we in geen enkele competitie een wedstrijd, dan staat er ook geen regel onder de kaart.
   De kaart Wedstrijden per competitie van een keeper blijft zoals ze was.
 - **Waarom:** de doelpunten blijven het belangrijkste getal van de kaart, en de wedstrijden geven ze een maat.
   "0 wedstrijden" naast een doelpunt zou niet kloppen.

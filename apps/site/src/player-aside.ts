@@ -181,8 +181,11 @@ function competitionsOf(
     return { rows, title: 'Wedstrijden per competitie' }
   }
 
-  // Only a season with a line-up of every match counts all his matches.
-  const missing = seasons.filter((season) => season.source !== 'lineups').map((season) => season.season)
+  // Only a season with a line-up of every match counts all his matches. With no match known in
+  // any row there is no line of matches, so nothing to say about them.
+  const missing = rows.some(({ matches }) => (matches ?? 0) > 0)
+    ? seasons.filter((season) => season.source !== 'lineups').map((season) => season.season)
+    : []
 
   return {
     ...(missing.length === 0 ? {} : { missing: seasonRanges(missing) }),
