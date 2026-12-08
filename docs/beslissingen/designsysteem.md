@@ -6174,6 +6174,8 @@
 - **Alternatieven:** overal koppeltekens in koppen (dan verandert ook een kop met gewone tekst); koppeltekens alleen in woorden van 10 letters of meer (dan staat er een losse letter op een regel); nergens koppeltekens, alleen afbreken (een afgebroken woord zonder teken leest slechter); `overflow-wrap: anywhere` op `body` (dan breken ook woorden in een tabel die nu schuift); de links in de balk inkorten of verbergen op een telefoon (dan valt er iets weg); het tekstveld een vaste kleinere breedte geven (te smal met gewone tekst).
 - **Later:** sinds 6 december 2026 staat de regel voor koppeltekens niet meer bij de koppen maar op `body`, voor alle tekst; zie _Tekst breekt af volgens één basis, met een koppelteken alleen op een telefoon met grote tekst_ (#1960).
   Voor koppen verandert er niets.
+- **Later:** sinds 8 december 2026 doet de balk van de subpagina's (`NavigationBar`, zoals de balk van Beheer) hetzelfde als de balk Op deze pagina (#2016).
+  Daar maakte "Mijn account" met een voornaam erachter de pagina breder dan een telefoon met grote tekst.
 
 ## Drie lichte achtergronden voor de uitkomst van een wedstrijd
 
