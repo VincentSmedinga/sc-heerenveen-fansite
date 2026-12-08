@@ -156,7 +156,7 @@ describe('the page /wedstrijden/historie', () => {
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
     expect(sections.map(([, label]) => label)).toEqual([
-      'De seizoenen op een rij',
+      'De seizoenen, de competities en de zegereeksen',
       'De hoofdtrainers, de mijlpalen en de records',
     ])
     // The chart comes before both columns, in a cell of its own over the width of the page.

@@ -130,7 +130,11 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
             {winStreaks}
           </>
         ),
-        label: 'De seizoenen op een rij',
+        label: columnLabelOf([
+          'de seizoenen',
+          ...(competitionCard === undefined ? [] : ['de competities']),
+          ...(winStreaks === undefined ? [] : ['de zegereeksen']),
+        ]),
       }}
       side={{
         cards: (
@@ -140,11 +144,25 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
             <RecordsLinkCard competition={competition} />
           </>
         ),
-        label: sideLabelOf([coachResults, milestones]),
+        label: columnLabelOf([
+          ...(coachResults === undefined ? [] : ['de hoofdtrainers']),
+          ...(milestones === undefined ? [] : ['de mijlpalen']),
+          'de records',
+        ]),
       }}
       theme="Historie"
     />
   )
+}
+
+/**
+ * The name of a column for a screen reader, from the cards it has: "De seizoenen en de
+ * zegereeksen", "De hoofdtrainers, de mijlpalen en de records".
+ */
+function columnLabelOf(cards: readonly string[]) {
+  const words = listOf(cards)
+
+  return `${words.charAt(0).toUpperCase()}${words.slice(1)}`
 }
 
 /**
@@ -265,18 +283,4 @@ async function readWinStreaks(matches: readonly AllMatch[], competition: Competi
 
     return undefined
   }
-}
-
-/**
- * The name of the second column, from the cards it has besides Records: "De records",
- * "De hoofdtrainers en de records", "De hoofdtrainers, de mijlpalen en de records".
- */
-function sideLabelOf([coachResults, milestones]: readonly unknown[]) {
-  const words = listOf([
-    ...(coachResults === undefined ? [] : ['de hoofdtrainers']),
-    ...(milestones === undefined ? [] : ['de mijlpalen']),
-    'de records',
-  ])
-
-  return `${words.charAt(0).toUpperCase()}${words.slice(1)}`
 }
