@@ -285,7 +285,7 @@ describe('the card "Records" of Historie', () => {
     const markup = await history()
     const card = cardOf(markup, 'records-link-heading')
 
-    expect(sideHeadingsOf(markup)).toEqual(['Per competitie', 'Records'])
+    expect(sideHeadingsOf(markup)).toEqual(['Records'])
     expect(textOf(card)).toBe(`RecordsDe grootste overwinning, de langste reeks, de meeste doelpunten.${name}`)
     expect(hrefsOf(card, name)).toEqual(['/wedstrijden/resultaten/alle#records'])
     expect(card).toContain('<section class="hf-card" aria-labelledby="records-link-heading">')
