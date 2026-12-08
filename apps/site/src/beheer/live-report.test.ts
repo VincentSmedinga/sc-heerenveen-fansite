@@ -122,7 +122,7 @@ describe('addLiveEvent for a goal', () => {
     ])
     expect(await selectReportGoals(database.db)).toHaveLength(4)
     expect(await log()).toMatchObject([
-      { action: 'match.edit', detail: "Doelpunt 23' Speler 9", itemId: matchId, userId },
+      { action: 'match.edit', detail: 'Doelpunt 23’ Speler 9', itemId: matchId, userId },
     ])
     expect(await database.db.select().from(matchReports)).toMatchObject([{ savedBy: userId }])
     expect(await database.db.select().from(matchEdits)).toMatchObject([{ goalsEdited: true }])
@@ -136,7 +136,7 @@ describe('addLiveEvent for a goal', () => {
       { minute: 40, sourceName: 'Sibbing' },
       { minute: 45, penalty: true, sourceName: 'Sibbing', stoppageMinutes: 3 },
     ])
-    expect((await log())[0]?.detail).toBe("Doelpunt 45+3' Sibbing")
+    expect((await log())[0]?.detail).toBe('Doelpunt 45+3’ Sibbing')
   })
 
   it('refuses a goal that can not be stored, with an error at the field, and writes nothing', async () => {
@@ -177,8 +177,8 @@ describe('addLiveEvent for a card and a substitution', () => {
     expect(await database.db.select().from(matchCards)).toMatchObject([{ kind: 'geel', minute: 30, ours: true }])
     expect(await database.db.select().from(matchSubstitutions)).toMatchObject([{ minute: 60, ours: true }])
     expect((await log()).map((line) => line.detail)).toEqual([
-      "Gele kaart 30' Speler 4",
-      "Wissel 60' Speler 9 eruit, Speler 12 erin",
+      'Gele kaart 30’ Speler 4',
+      'Wissel 60’ Speler 9 eruit, Speler 12 erin',
     ])
   })
 
@@ -270,13 +270,13 @@ describe('removeLiveEvent', () => {
     const [added] = await selectReportGoals(database.db).where(eq(matchGoals.minute, 88))
 
     expect(await removeLiveEvent(database.db, userId, matchId, 'doelpunt', added!.id)).toEqual({
-      removed: "Doelpunt 88' Sibbing weggehaald",
+      removed: 'Doelpunt 88’ Sibbing weggehaald',
       status: 'removed',
     })
     expect(await selectReportGoals(database.db)).toHaveLength(3)
     expect((await log()).map((line) => line.detail)).toEqual([
-      "Doelpunt 88' Sibbing",
-      "Doelpunt 88' Sibbing weggehaald",
+      'Doelpunt 88’ Sibbing',
+      'Doelpunt 88’ Sibbing weggehaald',
     ])
 
     expect(await removeLiveEvent(database.db, userId, matchId, 'doelpunt', added!.id)).toEqual({ status: 'gone' })
@@ -366,11 +366,11 @@ describe('the overview', () => {
     expect(view.players.filter((player) => player.starter)).toHaveLength(11)
 
     expect(view.events.map((row) => row.text)).toEqual([
-      "Doelpunt 77' Speler 10",
-      "Wissel 60' Speler 9 eruit, Speler 12 erin",
-      "Doelpunt 40' Sibbing",
-      "Doelpunt 23' Speler 9",
-      "Doelpunt 12' Speler 9",
+      'Doelpunt 77’ Speler 10',
+      'Wissel 60’ Speler 9 eruit, Speler 12 erin',
+      'Doelpunt 40’ Sibbing',
+      'Doelpunt 23’ Speler 9',
+      'Doelpunt 12’ Speler 9',
     ])
     expect(view.score).toEqual({ opponent: 1, ours: 3 })
     expect(view.players.find((player) => player.label === '12 Speler 12')).toMatchObject({
@@ -381,7 +381,7 @@ describe('the overview', () => {
   })
 
   it('writes the minute with added time', () => {
-    expect(describeEvent('doelpunt', { minute: 90, stoppageMinutes: 4 }, 'Van Aken')).toBe("Doelpunt 90+4' Van Aken")
+    expect(describeEvent('doelpunt', { minute: 90, stoppageMinutes: 4 }, 'Van Aken')).toBe('Doelpunt 90+4’ Van Aken')
     expect(describeEvent('doelpunt', { minute: null, stoppageMinutes: null }, 'Van Aken')).toBe('Doelpunt Van Aken')
   })
 })

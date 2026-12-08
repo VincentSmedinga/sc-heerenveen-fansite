@@ -1,12 +1,13 @@
 /*
  * The course of a match: two blocks next to each other, the first and the second half, and a
- * third over the full width for extra time. In a block every event is a line with the minute in
- * a pill, filled for sc Heerenveen and open for the opponent, and beside it the icon and the
- * name. The rows are parted by a thin line (row-lines.css). The blocks sit next to each other
- * when the place they are in is wide enough, and under each other when it is not: the width is
- * that of the place the timeline is in, such as a card, and not of the screen. Nothing here
- * depends on a colour: the pill says whose event it is to the eye, and the hidden text says it
- * in words. The score of a goal has a colour, but the figures say who leads.
+ * third over the full width for extra time. In a block every event is a line with the minute as
+ * a plain number, bold for sc Heerenveen and regular for the opponent, and beside it the icon
+ * and the name. The rows are parted by a thin line (row-lines.css). The blocks sit next to each
+ * other when the place they are in is wide enough, and under each other when it is not: the
+ * width is that of the place the timeline is in, such as a card, and not of the screen. Nothing
+ * here depends on a colour: the weight of the minute says whose event it is to the eye, and the
+ * hidden text says it in words. The score of a goal has a colour, but the figures say who
+ * leads.
  */
 
 @layer hf.components {
@@ -50,8 +51,9 @@
     padding-inline-start: 0;
   }
 
+  /* The minute sits on the baseline of the first line of the event. */
   .hf-match-event {
-    align-items: start;
+    align-items: baseline;
     column-gap: var(--hf-space-s);
     display: flex;
 
@@ -71,37 +73,27 @@
   }
 
   /*
-   * The pill with the minute. The pill of sc Heerenveen is filled with the colour of a button,
-   * and the one of the opponent is open, with a rim of that colour: the fill is the difference
-   * and the rim keeps the edge in both. The text on the fill is the text of a button, and the
-   * text in the open pill is the colour of the text, so each reaches 4.5:1 in light and dark.
-   * The pill keeps its width, so the lines of a block start at the same place.
+   * The minute, a plain number in a column of its own: right-aligned in tabular figures, so the
+   * apostrophes of a block stand under each other. The column has a least width that fits
+   * 120+10’, and grows with a longer minute instead of breaking it. The minute of sc Heerenveen
+   * is bold in the colour of a heading, and the one of the opponent regular in grey: the weight
+   * is the difference, also in forced colours, where the colours are replaced.
    */
   .hf-match-event-minute {
-    border: 2px solid var(--hf-colour-background-button);
-    border-radius: 999px;
+    color: var(--hf-colour-text-secondary);
     flex: none;
     font-size: var(--hf-meta-font-size);
     font-variant-numeric: tabular-nums;
-    font-weight: var(--hf-name-font-weight);
+    font-weight: var(--hf-body-font-weight);
     line-height: 1.35;
-    min-inline-size: 3.5rem;
-    padding-inline: var(--hf-space-s);
-    text-align: center;
+    min-inline-size: 3.25rem;
+    text-align: end;
     white-space: nowrap;
   }
 
   .hf-match-event-minute-ours {
-    background-color: var(--hf-colour-background-button);
-    color: var(--hf-colour-text-on-button);
-  }
-
-  /* In forced colours a background colour is replaced, unless it is a system colour. */
-  @media (forced-colors: active) {
-    .hf-match-event-minute-ours {
-      background-color: Highlight;
-      color: HighlightText;
-    }
+    color: var(--hf-colour-text-heading);
+    font-weight: var(--hf-figure-font-weight);
   }
 
   .hf-match-event-text {

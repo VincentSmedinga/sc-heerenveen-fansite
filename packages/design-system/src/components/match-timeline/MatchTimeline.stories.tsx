@@ -27,7 +27,7 @@ const meta = preview.meta({
       description: {
         component: [
           'Het verloop van een gespeelde wedstrijd in twee helften naast elkaar, en na een verlenging een derde blok eronder.',
-          'Elke gebeurtenis is één regel: de minuut in een pil, gevuld voor sc Heerenveen en open voor de tegenstander, en daarna het pictogram en de naam. De blokken zijn genummerde lijsten met een naam, onder een kop van het niveau dat de pagina kiest.',
+          'Elke gebeurtenis is één regel: de minuut als gewoon getal, vet voor sc Heerenveen en gewoon in grijs voor de tegenstander, en daarna het pictogram en de naam. De blokken zijn genummerde lijsten met een naam, onder een kop van het niveau dat de pagina kiest.',
           'Bij een doelpunt kan de stand erbij staan, tussen het pictogram en de naam: vet, met de thuisclub eerst, en groen als sc Heerenveen voorstaat, grijs bij gelijk en rood bij achterstand. De kleur komt erbij: het getal zegt wie voorstaat, en een schermlezer hoort de stand met de namen van de clubs.',
           'Hij is gebouwd uit `MatchIcon`, `PlayerName` en `Heading`.',
           'Boven elke gebeurtenis staat een dunne lijn, ook boven de eerste van een blok, met de krappe maat van de meeste lijsten.',

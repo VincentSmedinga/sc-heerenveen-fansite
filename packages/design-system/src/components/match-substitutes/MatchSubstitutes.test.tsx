@@ -142,10 +142,10 @@ describe('MatchSubstitutes', () => {
     const detail = container.querySelector('.hf-match-substitutes-detail')
 
     expect(title?.textContent).toContain('Kuipers')
-    expect(title?.textContent).toMatch(/· .*61' · .*84' · .*90\+3'/u)
+    expect(title?.textContent).toMatch(/· .*61’ · .*84’ · .*90\+3’/u)
     expect(title?.querySelectorAll('.hf-match-substitutes-goal svg')).toHaveLength(3)
-    expect(detail?.textContent).toContain("62' voor Lars Dijkstra")
-    expect(detail?.textContent).not.toMatch(/·|61'|84'/u)
+    expect(detail?.textContent).toContain('62’ voor Lars Dijkstra')
+    expect(detail?.textContent).not.toMatch(/·|61’|84’/u)
     expect(detail?.querySelectorAll('svg')).toHaveLength(1)
   })
 

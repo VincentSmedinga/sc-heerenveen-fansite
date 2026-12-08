@@ -564,7 +564,7 @@ for (const [name, javaScriptEnabled] of [
       await goal.getByRole('button', { name: 'Doelpunt opslaan' }).click()
       await expect(page.getByRole('status').filter({ hasText: 'Doelpunt opgeslagen: 88e minuut' })).toBeVisible()
       await expect(page.getByRole('heading', { level: 2, name: 'Stand 1–1' })).toBeVisible()
-      await expect(page.getByText("Doelpunt 88' Verzonnen Aanvaller", { exact: false }).first()).toBeVisible()
+      await expect(page.getByText('Doelpunt 88’ Verzonnen Aanvaller', { exact: false }).first()).toBeVisible()
 
       if (javaScriptEnabled) {
         // The fields are empty again and the next event starts at the first field.
@@ -572,7 +572,7 @@ for (const [name, javaScriptEnabled] of [
       }
 
       // Taking it away asks first, and the stand goes back.
-      const event = page.locator('li').filter({ hasText: "Doelpunt 88' Verzonnen Aanvaller" })
+      const event = page.locator('li').filter({ hasText: 'Doelpunt 88’ Verzonnen Aanvaller' })
 
       await event.locator('summary').click()
       await event.getByRole('button', { name: 'Ja, haal weg' }).click()

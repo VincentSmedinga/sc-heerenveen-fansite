@@ -876,7 +876,7 @@ describe('the scorers', () => {
     const line = container.querySelector('.hf-match-goals')
 
     expect(container.querySelectorAll('.hf-match-goals')).toHaveLength(1)
-    expect(seen(line)).toBe('34’ Trenskow · 45’+1 Vente · 80’ Vennegoor of Hesselink')
+    expect(seen(line)).toBe('34’ Trenskow · 45+1’ Vente · 80’ Vennegoor of Hesselink')
     expect(line?.previousElementSibling?.className).toBe('hf-match-clubs')
     expect(line?.nextElementSibling?.className).toContain('hf-match-where')
   })
