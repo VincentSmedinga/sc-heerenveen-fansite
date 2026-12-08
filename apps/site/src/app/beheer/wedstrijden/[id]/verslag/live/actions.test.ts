@@ -189,7 +189,7 @@ describe('submitRemoveLiveEvent', () => {
     const [goal] = await database.db.select().from(matchGoals)
 
     expect(await submitRemoveLiveEvent(matchId, 'doelpunt', goal!.id)).toEqual({
-      removed: "Doelpunt 23' Speler 9 weggehaald",
+      removed: 'Doelpunt 23’ Speler 9 weggehaald',
     })
     expect(await database.db.select().from(matchGoals)).toEqual([])
     expect(await submitRemoveLiveEvent(matchId, 'doelpunt', goal!.id)).toMatchObject({

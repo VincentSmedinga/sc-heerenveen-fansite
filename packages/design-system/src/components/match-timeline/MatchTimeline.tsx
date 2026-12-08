@@ -250,9 +250,9 @@ function Event({ event }: { event: MatchTimelineEvent }) {
 /**
  * The course of a played match in two halves next to each other, and a third block, Verlenging,
  * under them after extra time. Events without a minute stand in a last block, Minuut onbekend,
- * with a dash in the pill that a screen reader skips, and the team and kind of event only. In a
- * block every event is one line: the minute in a pill, filled
- * for sc Heerenveen and open for the opponent, then the icon and the name of the player. A goal
+ * with a dash for the minute that a screen reader skips, and the team and kind of event only.
+ * In a block every event is one line: the minute as a plain number, written 45+2’, bold for
+ * sc Heerenveen and regular for the opponent, then the icon and the name of the player. A goal
  * from a penalty or an own goal says so after the name, a substitution names the player who
  * comes on, and "voor" and the player who goes off are on a line of their own, like an assist,
  * in small letters. A word beside an icon that says the same is

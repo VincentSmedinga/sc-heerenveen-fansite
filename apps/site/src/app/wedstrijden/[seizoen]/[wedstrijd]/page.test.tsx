@@ -291,8 +291,8 @@ describe('the page of a match', () => {
 
     expect(lists).toEqual(['Opstelling sc Heerenveen, 4-3-3', 'Opstelling Testdorp FC, 4-4-2'])
     expect(plain(html)).toContain('Tjerk Brandsma, rugnummer 1, 90 minuten')
-    expect(plain(html)).toContain("Thijs Idzenga, rugnummer 10, aanvoerder, eruit 60', 60 minuten")
-    expect(plain(html)).toContain("Ruben ten Hove, rugnummer 4, gele kaart 30', 90 minuten")
+    expect(plain(html)).toContain('Thijs Idzenga, rugnummer 10, aanvoerder, eruit 60’, 60 minuten')
+    expect(plain(html)).toContain('Ruben ten Hove, rugnummer 4, gele kaart 30’, 90 minuten')
   })
 
   it('shows the substitutes of each team under the pitch, and no list of the line-ups', async () => {
@@ -422,7 +422,7 @@ describe('the page of a match', () => {
     expect(html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)?.map((heading) => plain(heading))).toContain('Verlenging')
     expect(text).toContain('Na verlenging (na 90 minuten 1–1)')
     expect(text).toContain('0 15 30 45 60 75 90 105 120')
-    expect(text).toContain("Ruben ten Hove, rugnummer 4, gele kaart 30', 120 minuten")
+    expect(text).toContain('Ruben ten Hove, rugnummer 4, gele kaart 30’, 120 minuten')
     expect(html).toContain('hf-match-score-bar-extra-time')
   })
 

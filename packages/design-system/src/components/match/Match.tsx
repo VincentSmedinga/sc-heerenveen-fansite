@@ -311,7 +311,7 @@ const separator = (
  * has it. Its line is the link like any other, and the page says that it is live.
  *
  * The scorers of a played match are one line under the clubs, in the order of
- * the clock with the goals of both clubs: "34’ Trenskow, 45’+1 Vente, 80’ Van Bergen". The
+ * the clock with the goals of both clubs: "34’ Trenskow, 45+1’ Vente, 80’ Van Bergen". The
  * club is not named. The minute is green for a goal of sc Heerenveen and red for one of the
  * opponent, the colours of the result, and bold for sc Heerenveen like its name on the line of
  * the clubs. A screen reader hears each goal in full with its club: "minuut 45 plus 1, Vente,
@@ -548,9 +548,7 @@ function MatchGoalItem({ goal, opponent }: { goal: MatchGoal; opponent: string }
           <span aria-hidden="true">–</span>
         ) : (
           <>
-            <span aria-hidden="true">
-              {goal.minute}’{added === null ? '' : `+${added}`}
-            </span>
+            <span aria-hidden="true">{`${goal.minute}${added === null ? '' : `+${added}`}’`}</span>
             <span className="hf-visually-hidden">
               minuut {goal.minute}
               {added === null ? '' : ` plus ${added}`},{' '}

@@ -91,7 +91,7 @@ describe('describeHeldChange', () => {
     )
 
     expect(differences).toEqual([
-      { label: 'Doelpunten', site: "12' Hakim Ziyech", wikipedia: "12' Hakim Ziyech (strafschop)" },
+      { label: 'Doelpunten', site: '12’ Hakim Ziyech', wikipedia: '12’ Hakim Ziyech (strafschop)' },
     ])
   })
 

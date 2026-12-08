@@ -3033,6 +3033,8 @@
 - **Waarom:** de pil zegt wiens gebeurtenis het is, en de naam van het team staat voor schermlezers in de verborgen tekst.
   Gevuld en open verschillen in vorm, dus kleur is niet het enige teken (WCAG 1.4.1).
 - **Alternatieven:** de naam van het team onder elke regel (zoals in #831), of een clublegenda boven het verloop.
+- **Later:** zie _De minuut in het verloop is een gewoon getal: vet voor sc Heerenveen, grijs voor de tegenstander_ (8 december 2026): de pil is weg, en het gewicht zegt wiens gebeurtenis het is.
+  De verborgen tekst vooraan blijft zoals hij was.
 
 ## Het verloop verdeelt de gebeurtenissen over de helften, en de kop krijgt de doelpuntenmakers per club
 
@@ -4033,6 +4035,8 @@
   Met de thuisclub eerst zegt "2 om 1" zonder namen niet wie er voorstaat, dus de namen horen bij de verborgen tekst.
 - **Alternatieven:** een eigen tokenpaar voor de kaart (twee systemen voor dezelfde betekenis); altijd sc Heerenveen eerst; het woord "voor", "gelijk" of "achter" in de verborgen tekst (langer bij elk doelpunt).
 - **Later:** vervangt de zin "Nothing here depends on a colour" uit de kop van `match-timeline.css` niet, maar nuanceert hem: de minuutpil is nog steeds zonder kleur te lezen, en ook de stand zegt het zonder kleur, met het getal.
+- **Later:** zie _De minuut in het verloop is een gewoon getal: vet voor sc Heerenveen, grijs voor de tegenstander_ (8 december 2026): de minuutpil is weg.
+  De minuut is nu zonder kleur te lezen door het gewicht, en de stand blijft zoals hier.
 
 ## `BarChart.Trend` kan een stuk van de lijn gestippeld en in zand tekenen
 
@@ -4483,6 +4487,8 @@
   - **Waarom:** er was geen regel, en 400, 500 en 700 stonden door elkaar.
     Een waarde moet naast de woorden eromheen te vinden zijn.
   - **Alternatieven:** alles 400, ook de waarden; het gewicht per component laten kiezen.
+  - **Later:** zie _De minuut in het verloop is een gewoon getal: vet voor sc Heerenveen, grijs voor de tegenstander_ (8 december 2026): de minuut in `MatchTimeline` heeft niet meer het naamgewicht.
+    Die van sc Heerenveen is vet (`--hf-figure-font-weight`), die van de tegenstander 400.
 - **De regelhoogte:** een regel die metatekst is in alles behalve zijn naam, neemt de regelhoogte van meta over (zie _De regelhoogte van meta wordt 24/14_).
   Grafieken, het veld, de scorebalk, `MatchHeader`, `MatchSubstitutes`, `MatchTimeline`, `MarkRow`, een bedienelement en een tabelrij houden hun eigen regel, ook als ze de klasse `hf-meta` hebben voor kleur en grootte.
   - **Later:** vult _De regelhoogte van meta wordt 24/14_ aan voor `CareerTimeline` en `KeyFigures`, die de regelhoogte van lopende tekst hadden en nu die van meta hebben.
@@ -6429,6 +6435,35 @@
 - **Waarom:** in het formulier van een verslag maakte de lijst Speler de pagina bij tekst op 200% in 360 pixels 411 pixels breed.
   Een `1fr` telt de kleinste breedte van wat erin staat mee, en een keuzelijst is minstens zo breed als haar langste keuze.
 - **Alternatieven:** een kleinere minimumbreedte op de keuzelijst zelf (dat hielp niet: de rij rekende nog met de lijst); de lijst van Speler korter maken.
+
+## De minuut in het verloop is een gewoon getal: vet voor sc Heerenveen, grijs voor de tegenstander
+
+- **Datum:** 8 december 2026
+- **Besluit:** in `MatchTimeline` staat de minuut als gewoon getal, zonder pil (#2021).
+  Die van sc Heerenveen is vet (`--hf-figure-font-weight`) in de kleur van een kop (`--hf-colour-text-heading`), en die van de tegenstander heeft het gewicht van gewone tekst in grijs (`--hf-colour-text-secondary`).
+  De minuut staat rechts uitgelijnd in een eigen kolom met een kleinste breedte van 3,25 rem, in tabelcijfers en in de maat van metatekst, op de basislijn van de eerste regel van de gebeurtenis.
+  Geen rand, geen vulling en geen regel voor geforceerde kleuren: het verschil in gewicht blijft daar vanzelf.
+  Alleen Verloop krijgt dit uiterlijk.
+- **Waarom:** de pil maakte elke regel druk naast het pictogram en de stand.
+  Het gewicht zegt zonder kleur en zonder rand wiens gebeurtenis het is, zoals in de regel met doelpuntenmakers van `Match`.
+  De kolom past op `120+10’`, langer dan de langste minuut in de gegevens (`120+4’`), en wordt breder bij een langere minuut in plaats van af te breken.
+  De kleur van een kop haalt op de kaart 15,8:1 in licht en 14,5:1 in donker, het grijs 6,4:1 en 10,7:1.
+- **Alternatieven:** de pil houden; een zacht label, een klein lichtblauw vlak met vette tekst voor sc Heerenveen en niets voor de tegenstander; hetzelfde getal voor beide met een smalle balk in de kleur van een knop voor sc Heerenveen; ook de regel met doelpuntenmakers zijn kleuren laten verliezen.
+
+## De site schrijft een minuut overal als 45+2’
+
+- **Datum:** 8 december 2026
+- **Besluit:** de site schrijft een minuut als `45+2’`, met de gekrulde apostrof na de blessuretijd, en zonder blessuretijd als `60’` (#2021).
+  Dat geldt voor Verloop, `MatchHeader`, de regel met doelpuntenmakers van `Match`, de wissels, het veld met zijn verborgen zin, en de gebeurtenissen van het live verslag in Beheer (`describeMinute`).
+  Het geldt ook voor de doelpunten als regel in Beheer (`describeEntryGoals`): bij een wedstrijd met een verslag en bij de wijzigingen die de importer tegenhoudt.
+  De importer vergelijkt die regels met wat hij heeft opgeslagen.
+  Daarom zet migratie `0125_curly_goal_minutes` de opgeslagen regels van doelpunten om, in `match_changes` en `match_edits`, zodat een oude wijziging niet als nieuwe terugkomt.
+  Wat al in het logboek van Beheer staat, verandert niet.
+  De Engelse regel van een hele wedstrijd die de importer opslaat (`describeState`), houdt de rechte apostrof: die is Engels en voor het log van de importer.
+  De bronnen die de importer leest, houden hun eigen schrijfwijze: dat is invoer.
+- **Waarom:** vier schrijfwijzen voor hetzelfde ding zijn onrustig, en `45’+2` leest als twee getallen.
+  `45+2’` is de vorm die Verloop en `MatchHeader` al hadden.
+- **Alternatieven:** elke plek houdt haar eigen schrijfwijze; overal een rechte apostrof.
 
 ## Een wedstrijd zonder opstelling is in `MatchBars` een grijze lijn met een vraagteken
 

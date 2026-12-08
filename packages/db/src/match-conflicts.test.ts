@@ -124,8 +124,8 @@ async function difference() {
     {
       ...base,
       changed: 'doelpunten',
-      newValue: "13' Oyen",
-      oldValue: "12' Oyen",
+      newValue: '13’ Oyen',
+      oldValue: '12’ Oyen',
       part: 'goals',
       proposal: encodePartProposal('goals', {
         goals: [
@@ -281,17 +281,17 @@ describe('the proposal of a part', () => {
 })
 
 describe('the line for the log', () => {
-  const values = { newValue: "10' Jan Janssen", oldValue: 'geen doelpunten', part: 'goals' as const }
+  const values = { newValue: '10’ Jan Janssen', oldValue: 'geen doelpunten', part: 'goals' as const }
 
   it('names the entry and Wikipedia for a difference', () => {
     expect(describeConflict({ ...values, reason: 'wijkt af van de invoer van de redactie' })).toBe(
-      "Doelpunten: onze invoer: geen doelpunten; Wikipedia: 10' Jan Janssen",
+      'Doelpunten: onze invoer: geen doelpunten; Wikipedia: 10’ Jan Janssen',
     )
   })
 
   it('names the database and the files for the kept goals of the old fansite', () => {
     expect(describeConflict({ ...values, reason: oldSiteGoalsReason })).toBe(
-      "Doelpunten van de sc Heerenveen Fansite: in de database: geen doelpunten; in de bestanden: 10' Jan Janssen",
+      'Doelpunten van de sc Heerenveen Fansite: in de database: geen doelpunten; in de bestanden: 10’ Jan Janssen',
     )
   })
 })

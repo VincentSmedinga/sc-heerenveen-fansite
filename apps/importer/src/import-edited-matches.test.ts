@@ -365,7 +365,7 @@ describe('Wikipedia has the same', () => {
     expect(await row(roundOne)).toMatchObject({ goalsAgainst: 0, goalsFor: 2, resultSetAt: first })
     expect(await edits()).toMatchObject([{ goalsEdited: false, resultEdited: true }])
     expect((await log()).map((line) => line.action)).toEqual(['match.differs', 'match.caught-up'])
-    expect((await log())[1]?.detail).toContain("Doelpunten: Wikipedia heeft nu hetzelfde als de invoer: 52' Oyen")
+    expect((await log())[1]?.detail).toContain('Doelpunten: Wikipedia heeft nu hetzelfde als de invoer: 52’ Oyen')
   })
 
   it('treats the kick-off as a part of its own', async () => {
@@ -444,7 +444,7 @@ describe('Wikipedia has something else', () => {
     await importAt(server, later(first, 3))
 
     expect(report.kind === 'imported' ? report.warnings : []).toEqual([
-      expect.stringContaining("in the goals: ours 53' Oyen, Wikipedia 52' Oyen"),
+      expect.stringContaining('in the goals: ours 53’ Oyen, Wikipedia 52’ Oyen'),
     ])
     expect(await goalsOf(roundOne)).toEqual([[53, 'Oyen', true]])
     expect(await log()).toMatchObject([{ action: 'match.differs', detail: expect.stringContaining('Doelpunten:') }])
@@ -778,7 +778,7 @@ describe('a difference becomes a change that waits (issue 577)', () => {
     expect(await row(roundOne)).toMatchObject({ goalsFor: 2 })
     expect(await changes()).toMatchObject([
       { newValue: 'sc Heerenveen 1–0 FC Twente', resolution: 'replaced', status: 'rejected' },
-      { newValue: "52' Oyen", resolution: 'replaced', status: 'rejected' },
+      { newValue: '52’ Oyen', resolution: 'replaced', status: 'rejected' },
       { newValue: 'sc Heerenveen 1–1 FC Twente', status: 'pending' },
       { status: 'pending' },
     ])
@@ -1199,7 +1199,7 @@ describe('a match with a report (issue 1077)', () => {
     await importAt(server, later(first, 3))
 
     expect(report.kind === 'imported' ? report.warnings : []).toEqual([
-      expect.stringContaining("in the goals: ours 53' Oyen, Wikipedia 52' Oyen"),
+      expect.stringContaining('in the goals: ours 53’ Oyen, Wikipedia 52’ Oyen'),
     ])
     expect(await storedGoals(matchId)).toMatchObject([{ ...links, minute: 53 }])
     expect(await changes()).toMatchObject([{ matchId, part: 'goals', status: 'pending', timesSeen: 2 }])

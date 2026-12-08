@@ -135,7 +135,7 @@ describe('the screen "Verslag bijhouden"', () => {
 
     const html = await page(matchId)
 
-    expect(html.indexOf('Doelpunt 40&#x27; Sibbing')).toBeLessThan(html.indexOf('Doelpunt 12&#x27; Speler 9'))
+    expect(html.indexOf('Doelpunt 40’ Sibbing')).toBeLessThan(html.indexOf('Doelpunt 12’ Speler 9'))
     expect(html).toContain('Haal weg: Doelpunt 40')
     expect(html).toContain('Ja, haal weg')
     expect(html).not.toContain('Weet je zeker')
