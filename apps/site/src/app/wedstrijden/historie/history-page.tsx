@@ -44,12 +44,12 @@ export const historyMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(
  * page (see ThemePage) of all seasons, with the switch between the competitions as its one
  * choice and no season picker. The chart of our place, the card Seizoen voor seizoen, is across
  * the page, sliced by the periods of the head coaches (#1825); under it are two columns as wide
- * as each other, with the table De seizoenen on the left and on the right Resultaten per
- * hoofdtrainer with under it Per competitie (#1938), Mijlpalen (#1824), Zegereeksen (#2013) and
- * the card with the link "Records". Everything follows the choice, except our place, which is
- * that in the league of the season, and Mijlpalen, which counts the Eredivisie alone. A value
- * of `?competitie=` that is not known, or given twice, is the page "niet gevonden". Without a
- * played match there is a sentence in place of the figures and the cards.
+ * as each other. On the left are the table De seizoenen and under it Per competitie (#1938)
+ * and Zegereeksen (#2013), and on the right Resultaten per hoofdtrainer, Mijlpalen (#1824) and
+ * the card with the link "Records" (#2016). Everything follows the choice, except our place,
+ * which is that in the league of the season, and Mijlpalen, which counts the Eredivisie alone.
+ * A value of `?competitie=` that is not known, or given twice, is the page "niet gevonden".
+ * Without a played match there is a sentence in place of the figures and the cards.
  */
 export async function HistoryPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { competitie } = await searchParams
