@@ -2,6 +2,8 @@ import { type Competition, competitions, europeanCompetitions } from '@fansite/d
 
 import type { CareerGoal, CareerMatch, PlayerSeason, PlayerSeasonFacts } from './player-seasons'
 
+import { seasonRanges } from './season-ranges'
+
 /** A goal of his, or a goal against us, with the match it was scored in. */
 export type AsideGoal = CareerGoal
 
@@ -14,8 +16,18 @@ export type PlayerAside = {
   against: undefined | { goals: readonly AsideGoal[]; intro: string }
   /** Who gave him the most assists, with at least two. */
   assistGiver: undefined | { assists: number; name: string; slug: null | string }
-  /** The competitions with the goals (or, for a goalkeeper, the matches), the most first. */
-  competitions: undefined | { rows: readonly { competition: Competition; count: number }[]; title: string }
+  /**
+   * The competitions with the goals (or, for a goalkeeper, the matches), the most first. Beside
+   * the goals stand the matches from the line-ups (#2016), and `missing` names the seasons of
+   * which we lack line-ups, as ranges.
+   */
+  competitions:
+    | undefined
+    | {
+        missing?: string
+        rows: readonly { competition: Competition; count: number; matches?: number }[]
+        title: string
+      }
   /** The matches in Europe, from the line-ups, and how many of them in the Champions League. */
   europe: undefined | { championsLeague: number; matches: number; partial: boolean }
   /** The Dutch day of the first goal he scored for us, with the goal. */
@@ -126,13 +138,25 @@ function assistGiverOf(givers: NonNullable<PlayerSeasonFacts['assistGivers']>): 
   return first === undefined || first.assists < minimumRepeats || first.assists === second?.assists ? undefined : first
 }
 
-/** The goals of each competition (matches for a goalkeeper), the most first, none empty. */
-function competitionsOf(seasons: readonly PlayerSeason[], matches: readonly CareerMatch[], goalkeeper: boolean) {
+/**
+ * The goals of each competition (matches for a goalkeeper), the most first, none empty. Beside
+ * the goals stand the matches he played in that competition, from the line-ups we have (#2016).
+ */
+function competitionsOf(
+  seasons: readonly PlayerSeason[],
+  matches: readonly CareerMatch[],
+  goalkeeper: boolean,
+): PlayerAside['competitions'] {
   const counts = new Map<Competition, number>()
+  const played = new Map<Competition, number>()
+
+  for (const { competition } of matches) {
+    played.set(competition, (played.get(competition) ?? 0) + 1)
+  }
 
   if (goalkeeper) {
-    for (const { competition } of matches) {
-      counts.set(competition, (counts.get(competition) ?? 0) + 1)
+    for (const [competition, count] of played) {
+      counts.set(competition, count)
     }
   } else {
     for (const season of seasons) {
@@ -146,13 +170,25 @@ function competitionsOf(seasons: readonly PlayerSeason[], matches: readonly Care
     .flatMap((competition) => {
       const count = counts.get(competition) ?? 0
 
-      return count > 0 ? [{ competition, count }] : []
+      return count > 0 ? [{ competition, count, ...(goalkeeper ? {} : { matches: played.get(competition) ?? 0 }) }] : []
     })
     .sort((first, second) => second.count - first.count)
 
-  return rows.length === 0
-    ? undefined
-    : { rows, title: goalkeeper ? 'Wedstrijden per competitie' : 'Doelpunten per competitie' }
+  if (rows.length === 0) {
+    return undefined
+  }
+  if (goalkeeper) {
+    return { rows, title: 'Wedstrijden per competitie' }
+  }
+
+  // Only a season with a line-up of every match counts all his matches.
+  const missing = seasons.filter((season) => season.source !== 'lineups').map((season) => season.season)
+
+  return {
+    ...(missing.length === 0 ? {} : { missing: seasonRanges(missing) }),
+    rows,
+    title: 'Doelpunten per competitie',
+  }
 }
 
 /** The clubs he scored against at least twice, the most first, at most four. */

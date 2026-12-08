@@ -69,12 +69,56 @@ describe('the side column of a player', () => {
 
     expect(aside.competitions).toEqual({
       rows: [
-        { competition: 'Eredivisie', count: 13 },
-        { competition: 'Europa League', count: 3 },
-        { competition: 'KNVB Beker', count: 1 },
+        { competition: 'Eredivisie', count: 13, matches: 0 },
+        { competition: 'Europa League', count: 3, matches: 0 },
+        { competition: 'KNVB Beker', count: 1, matches: 0 },
       ],
       title: 'Doelpunten per competitie',
     })
+  })
+
+  it('puts the matches of each competition beside the goals, from the line-ups (#2016)', () => {
+    const aside = playerAsideOf(
+      [
+        seasonOf('2004/05', {
+          goalsByCompetition: { Eredivisie: 2, 'KNVB Beker': 1 },
+          lineupMatches: [
+            matchOf(1, '2004/05'),
+            matchOf(2, '2004/05'),
+            matchOf(3, '2004/05', { competition: 'UEFA Cup' }),
+          ],
+        }),
+        seasonOf('2003/04', {
+          goalsByCompetition: { Eredivisie: 1 },
+          lineupMatches: [matchOf(4, '2003/04'), matchOf(5, '2003/04', { competition: 'KNVB Beker' })],
+        }),
+      ],
+      nothing,
+      false,
+    )
+
+    expect(aside.competitions).toEqual({
+      rows: [
+        { competition: 'Eredivisie', count: 3, matches: 3 },
+        { competition: 'KNVB Beker', count: 1, matches: 1 },
+      ],
+      title: 'Doelpunten per competitie',
+    })
+  })
+
+  it('names the seasons without every line-up, as ranges', () => {
+    const aside = playerAsideOf(
+      [
+        seasonOf('2005/06', { goalsByCompetition: { Eredivisie: 1 }, source: 'wikipedia' }),
+        seasonOf('2004/05', { goalsByCompetition: { Eredivisie: 1 } }),
+        seasonOf('2003/04', { goalsByCompetition: { Eredivisie: 1 }, source: 'some-lineups' }),
+        seasonOf('2002/03', { goalsByCompetition: { Eredivisie: 1 }, source: 'none' }),
+      ],
+      nothing,
+      false,
+    )
+
+    expect(aside.competitions?.missing).toBe('2002/03 t/m 2003/04, 2005/06')
   })
 
   it('counts the matches by competition for a goalkeeper, from the line-ups', () => {
