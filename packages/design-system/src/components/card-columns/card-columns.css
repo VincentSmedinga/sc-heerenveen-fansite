@@ -61,8 +61,8 @@
   }
 
   /*
-   * Equal: the cards of a row are as tall as the tallest of them. Where they stand one under the
-   * other, every row has one card, so each keeps its own height.
+   * Equal: the cards of a row are as tall as the tallest of them. Where they stand one under
+   * the other, every row has one card, so each keeps its own height.
    */
   .hf-card-columns-equal > .hf-card-columns-grid {
     align-items: stretch;
