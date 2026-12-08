@@ -128,7 +128,14 @@ describe('the CSS of StreakTable', () => {
     const narrow = css.slice(css.indexOf('@container hf-streak-table (inline-size < 10em)'))
 
     expect(narrow).toMatch(/^@container[^{]*\{\s*\.hf-streak-table-figure \{\s*padding-inline-start: 0;/)
-    expect(narrow).toMatch(/\.hf-streak-table-header,\s*\.hf-streak-table-more > td \{\s*padding-inline-end: 0;/)
+    expect(narrow).toMatch(/\.hf-streak-table-header \{\s*padding-inline-end: 0;/)
+    expect(narrow).toMatch(
+      /\.hf-streak-table-more > td > \.hf-meta \{\s*margin-inline-end: calc\(-1 \* var\(--hf-space-s\)\);/,
+    )
+  })
+
+  it('keeps the room beside the button under the header, for its focus ring', () => {
+    expect(css).not.toMatch(/hf-streak-table-more > td[,\s]*\{[^}]*padding-inline-end: 0/)
   })
 
   it('lets the label wrap under the header when the column is narrow', () => {
