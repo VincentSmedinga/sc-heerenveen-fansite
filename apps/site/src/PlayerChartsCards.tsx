@@ -127,8 +127,8 @@ export function PlayerHowCard({ how, perMatch }: { how: HowHePlayed; perMatch?: 
 /**
  * The card "Wanneer hij scoort": six bars, one per quarter of an hour, and the same numbers as
  * a sentence for a screen reader and for anyone who wants the figure. On a narrow chart only
- * every second quarter has its minutes under it. A sentence says how many
- * goals have no minute, when there are some.
+ * every second or fourth quarter has its minutes under it. A sentence says how many goals have
+ * no minute, when there are some.
  */
 export function PlayerQuartersCard({ quarters: goals }: { quarters: GoalQuarters }) {
   const max = Math.max(1, ...goals.counts)
