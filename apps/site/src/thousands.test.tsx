@@ -164,7 +164,7 @@ describe('the figures of the matches', () => {
     expect(html).toContain('>1.200×<')
     expect(html).toContain('Doelpunten: 1.892 voor, 1.817 tegen.')
     expect(html).toContain('>1.892–1.817<')
-    expect(html).toContain('hf-donut-chart-total">1.200<')
+    expect(html).toMatch(/hf-donut-chart-total" style="[^"]*">1\.200</u)
   })
 
   it('writes the goals under the card with the goals per line', () => {
