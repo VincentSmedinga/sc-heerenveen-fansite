@@ -25,17 +25,20 @@ export const generateMetadata = (): Metadata => {
  * everybody, and it holds nothing personal. A game that is off has no card, and the bar "Op
  * deze pagina" (see `@shortcuts/fans/spelregels`) leaves it out too. With accounts off the page
  * is "niet gevonden", like the rest of Fans.
+ *
+ * The page is one column, a Page.Main without areas, so its cells name no area: the heading
+ * with the intro stands above the cards (issue 1790).
  */
 export default function RulesPage() {
   requireFansPart('accounts', notFound)
 
   return (
     <Page.Main>
-      <Page.Cell area="head">
+      <Page.Cell>
         <Heading level={1}>Spelregels</Heading>
         <Text appearance="intro">De regels van de spellen op Fans, met voorbeelden. Zonder prijzen.</Text>
       </Page.Cell>
-      <Page.Cell area="main">
+      <Page.Cell>
         {isFansPartOn('prognose') ? <PredictionRulesCard /> : null}
         {isFansPartOn('uitblinker') ? <RatingRulesCard /> : null}
         {isFansPartOn('vier') ? <FjouwerRulesCard /> : null}

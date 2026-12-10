@@ -38,6 +38,19 @@ describe('the page with the rules', () => {
     expect(render).toThrow('NEXT_NOT_FOUND')
   })
 
+  it('names no area in a cell that the page does not have, so the heading stands above the cards', () => {
+    stub({ FANS_PROGNOSE: 'on', FANS_UITBLINKER: 'on', FANS_VIER: 'on' })
+    const html = render()
+    // The areas of a Page.Main are rows of names between quotes in its style, escaped in the
+    // markup; a Page.Main without areas has none.
+    const main = /<main[^>]*>/.exec(html)?.[0] ?? ''
+    const pageAreas = new Set([...main.matchAll(/&quot;([^&]*)&quot;/g)].flatMap((row) => (row[1] ?? '').split(' ')))
+    const cellAreas = [...html.matchAll(/grid-area:([^;"]+)/g)].map((match) => (match[1] ?? '').trim())
+
+    expect(cellAreas.filter((area) => !pageAreas.has(area))).toEqual([])
+    expect(html.indexOf('<h1')).toBeLessThan(html.indexOf('<section'))
+  })
+
   it('has one h1, then a card for each game that is on and the card Account, with anchors', () => {
     stub({ FANS_PROGNOSE: 'on', FANS_UITBLINKER: 'on' })
     const html = render()
