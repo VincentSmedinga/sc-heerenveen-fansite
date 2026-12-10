@@ -174,7 +174,7 @@ describe('the cards of the theme pages of a season', () => {
 
   it('has no order or style attribute but the width of a key figure, the length of a bar and the place of a label or a bar of a chart, the height of a chart and the gap between the keys of its legend, so the order on a phone is the order in the source', async () => {
     expect(await render()).not.toMatch(
-      / style="(?!grid-area:[a-z-]+"|--hf-page-areas-narrow:[^"]*"|--hf-key-figure-width:[\d.]+"|--hf-bar-share:[\d.]+""|--hf-donut-scale:[\d.]+"|--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"|--hf-donut-cos:|--hf-data-table-group-row:\d+"|--hf-bar-chart-(?:slots|at|share|across):[\d.]+(?:;--hf-bar-chart-at:[\d.]+)?"|--hf-bar-chart-height:[\d.]+rem;--hf-bar-chart-slots:\d+"|margin-inline-start:1rem")|order:/,
+      / style="(?!grid-area:[a-z-]+"|--hf-page-areas-narrow:[^"]*"|--hf-key-figure-width:[\d.]+"|--hf-bar-share:[\d.]+""|--hf-donut-scale:[\d.]+"|--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"|--hf-donut-cos:|--hf-donut-total-break:[\d.]+;--hf-donut-total-width:[\d.]+"|--hf-data-table-group-row:\d+"|--hf-bar-chart-(?:slots|at|share|across):[\d.]+(?:;--hf-bar-chart-at:[\d.]+)?"|--hf-bar-chart-height:[\d.]+rem;--hf-bar-chart-slots:\d+"|margin-inline-start:1rem")|order:/,
     )
   })
 
@@ -1358,7 +1358,7 @@ describe('the cards of the theme pages of a season', () => {
     it('hides the chart from a screen reader and has a caption and column headers on the table', async () => {
       const html = await card()
 
-      expect(html).toContain('<div aria-hidden="true" class="hf-donut-chart">')
+      expect(html).toMatch(/<div aria-hidden="true" class="hf-donut-chart hf-donut-chart-values-[a-z]+">/)
       expect(html.match(/<caption class="hf-visually-hidden">Uitslagen van /g)).toHaveLength(2)
       expect(html).toContain('<th class="hf-numeric" scope="col"><span class="hf-visually-hidden">Keer</span></th>')
       expect(html).toMatch(

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { axisLabels, axisLabelWidths } from './axis'
+import { axisLabels, axisLabelsFitFrom, axisLabelWidths, barLabelsFitFrom } from './axis'
 
 /** The numbers (counted from 1) a narrow and a wide chart show. */
 const numbersOf = (slots: number) => {
@@ -58,43 +58,92 @@ describe('axisLabelWidths', () => {
   })
 
   it('leaves out every second year, and then every second of those, on narrower charts', () => {
-    // Seven years, five places apart, of 34 places: all seven from 24rem, four from 12rem.
-    expect(axisLabelWidths(years(7, 5), 34)).toEqual([0, 24, 12, 24, 0, 24, 12])
+    // Seven years, five places apart, of 34 places: all seven from 26rem, four from 12rem.
+    expect(axisLabelWidths(years(7, 5), 34)).toEqual([0, 26, 12, 26, 0, 26, 12])
   })
 
   it('shows them all from a wider chart when they are closer together', () => {
-    // Five places of 38: all seven need the widest of the widths.
-    expect(axisLabelWidths(years(7, 5), 38)).toEqual([0, 26, 12, 26, 0, 26, 12])
+    // Five places of 38: all seven from 32rem, and every fourth already from 8rem.
+    expect(axisLabelWidths(years(7, 5), 38)).toEqual([0, 32, 12, 32, 8, 32, 12])
   })
 
   it('has no width for a year that never has room, and always shows the first', () => {
-    const widths = axisLabelWidths(years(11, 5), 60)
+    const widths = axisLabelWidths(years(11, 5), 120)
 
     expect(widths[0]).toBe(0)
     expect(widths.filter((_, index) => index % 2 === 1)).toEqual([null, null, null, null, null])
   })
 
   it('goes by the smallest distance between two numbers, as the seasons of a chart differ', () => {
-    // The second and third year are three places apart, the others far.
-    const labels = [0.5, 20, 23, 38].map((at) => ({ at, text: '2000' }))
+    // The second and third year are one place apart, the others far.
+    const labels = [0.5, 20, 21, 38].map((at) => ({ at, text: '2000' }))
 
-    expect(axisLabelWidths(labels, 40)).toEqual([0, null, 0, null])
+    expect(axisLabelWidths(labels, 40)).toEqual([0, null, 8, null])
   })
 
   it('needs more room for a longer text', () => {
     const labels = [0.5, 5.5].map((at) => ({ at, text: '2000' }))
 
-    expect(axisLabelWidths(labels, 20)).toEqual([0, 12])
+    expect(axisLabelWidths(labels, 20)).toEqual([0, 15])
     expect(
       axisLabelWidths(
         labels.map((label) => ({ ...label, text: '2000/01' })),
         20,
       ),
-    ).toEqual([0, 18])
+    ).toEqual([0, 20])
   })
 
   it('has nothing without numbers, and keeps one number at every width', () => {
     expect(axisLabelWidths([], 10)).toEqual([])
     expect(axisLabelWidths([{ at: 0.5, text: '1990' }], 100)).toEqual([0])
+  })
+
+  it('needs more room when the first and the last number stay inside the plot', () => {
+    const labels = [0.5, 2.5].map((at) => ({ at, text: '2000/01' }))
+
+    expect(axisLabelWidths(labels, 3)).toEqual([0, 8])
+    expect(
+      axisLabelWidths(
+        [
+          { ...labels[0]!, edge: 'first' },
+          { ...labels[1]!, edge: 'last' },
+        ],
+        3,
+      ),
+    ).toEqual([0, 12])
+  })
+
+  it('shows numbers on a wide chart that have no room on a chart of 26rem', () => {
+    expect(axisLabelWidths(years(7, 5), 50)).toEqual([0, 40, 18, 40, 8, 40, 18])
+  })
+})
+
+describe('axisLabelsFitFrom', () => {
+  /** A year every five places, from the middle of the first. */
+  const years = (count: number) =>
+    Array.from({ length: count }, (_, index) => ({ at: index * 5 + 0.5, text: String(1990 + index * 5) }))
+
+  it('gives the narrowest width at which all numbers have room, from the width asked for', () => {
+    expect(axisLabelsFitFrom(years(7), 34)).toBe(26)
+    expect(axisLabelsFitFrom(years(7), 34, 32)).toBe(32)
+  })
+
+  it('has no width when they have no room on the widest chart', () => {
+    expect(axisLabelsFitFrom(years(11), 400)).toBeNull()
+  })
+})
+
+describe('barLabelsFitFrom', () => {
+  it('shows the texts above single bars from the width that has room for the widest', () => {
+    expect(barLabelsFitFrom(['7', '14'], 6, 'single')).toBe(12)
+    expect(barLabelsFitFrom(['100'], 40, 'single')).toBeNull()
+  })
+
+  it('needs room for two texts side by side above a pair', () => {
+    expect(barLabelsFitFrom(['459', '425'], 5, 'pair')).toBe(20)
+  })
+
+  it('never shows a text above a pair that is wider than two bars', () => {
+    expect(barLabelsFitFrom(['12345', '1'], 5, 'pair')).toBeNull()
   })
 })

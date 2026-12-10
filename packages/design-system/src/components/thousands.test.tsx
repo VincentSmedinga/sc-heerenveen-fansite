@@ -38,7 +38,7 @@ describe('a count from 1.000 in a component', () => {
       />,
     )
 
-    expect(html).toContain('hf-donut-chart-total">3.400<')
+    expect(html).toMatch(/hf-donut-chart-total" style="[^"]*">3\.400</u)
     expect(html).toContain('hf-donut-chart-value">1.724<')
   })
 

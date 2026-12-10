@@ -28,9 +28,13 @@ describe('yearLabels', () => {
   })
 
   it('starts with a label under the first year, whatever year it is, and counts from there', () => {
-    expect(yearLabels(8, 1993, 2, 5)).toEqual([{ at: 1, text: '93' }])
+    expect(yearLabels(8, 1993, 2, 5)).toEqual([{ at: 1, optional: true, text: '93' }])
     expect(yearLabels(34, 2010, 2, 4)).toEqual(
-      [2010, 2014, 2018, 2022, 2026].map((year, index) => ({ at: 1 + index * 8, text: String(year).slice(2) })),
+      [2010, 2014, 2018, 2022, 2026].map((year, index) => ({
+        at: 1 + index * 8,
+        optional: true,
+        text: String(year).slice(2),
+      })),
     )
   })
 
@@ -45,8 +49,8 @@ describe('yearLabels', () => {
 
   it('follows the places per year', () => {
     expect(yearLabels(30, 2000, 3, 5)).toEqual([
-      { at: 1.5, text: '00' },
-      { at: 16.5, text: '05' },
+      { at: 1.5, optional: true, text: '00' },
+      { at: 16.5, optional: true, text: '05' },
     ])
   })
 })

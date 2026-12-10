@@ -40,8 +40,9 @@ export type FormTimelineProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'
  * is none, and a smooth line through the average of the points over the last results, at most
  * `window` of them, so every result has a point. The axis follows the time, so it has the same
  * places whatever has been played, and a label sits under the first year and every fifth
- * after. A gap in the results is a gap in the line. Under the chart are the key to the letters
- * and the text about what counts, so the picture is explained in text too. A tooltip follows
+ * after; a narrow chart leaves some of them out, so they don't touch. A gap in the results is
+ * a gap in the line. Under the chart are the key to the letters and the text about what
+ * counts, so the picture is explained in text too. A tooltip follows
  * the pointer along the line and gives the average at that place.
  * The chart itself is hidden from a screen reader, so give the same numbers in a list or a
  * table on the same page.

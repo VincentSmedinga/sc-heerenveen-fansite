@@ -12,7 +12,7 @@ import type { ChartTone } from '../chart/tones'
 import { formatNumber } from '../../number'
 import { monotonePath, type TrendCurve } from '../chart/trend'
 import { classNames } from '../classNames'
-import { axisLabels, axisLabelWidths } from './axis'
+import { axisLabels, axisLabelsFitFrom, axisLabelWidths, barLabelsFitFrom } from './axis'
 import { type BarChartSlice, type BarChartSliceStep, barChartSliceSteps, drawnSlices, isRowOf } from './slices'
 import { TrendPointer } from './TrendPointer'
 
@@ -78,6 +78,8 @@ export type BarChartBar = {
   /**
    * A short text above the bar, such as its number. It is part of the picture, so it is hidden
    * from a screen reader like the chart: give the numbers as text next to the chart as well.
+   * Where the texts of a chart have no room side by side, none of them shows, so that text or
+   * a table is also where a reader with large text finds them.
    */
   label?: string
   /**
@@ -334,6 +336,33 @@ const textOf = (text: BarChartAxisText) =>
     </>
   )
 
+/**
+ * The numbers the chart picks itself, from the first place: the first and every tenth on a
+ * narrow chart, and every fifth as well on a chart with room (see `axisLabels`). Where they
+ * have no room side by side, the chart shows fewer: every second of the first and every tenth,
+ * and so on, and every fifth only from the width at which they all have room.
+ */
+function defaultNumbers(slots: number, from: number, labelOf: (slot: number) => BarChartAxisText) {
+  const all = axisLabels(slots, from).map(({ narrow, slot }) => ({
+    at: slot + 0.5,
+    narrow,
+    start: from > 0 && slot === from,
+    text: labelOf(slot),
+  }))
+  const room = (label: (typeof all)[number]) => ({ at: label.at, start: label.start, text: longTextOf(label.text) })
+  const narrow = all.filter((label) => label.narrow)
+  const narrowWidths = axisLabelWidths(narrow.map(room), slots)
+  const fifthFrom = axisLabelsFitFrom(all.map(room), slots, 24)
+
+  return all.flatMap((label) => {
+    const width = label.narrow ? narrowWidths[narrow.indexOf(label)] : fifthFrom
+
+    return width === null || width === undefined
+      ? []
+      : [{ at: label.at, edge: undefined, start: label.start, text: label.text, width }]
+  })
+}
+
 /** One bar of a place, or nothing for a value of 0 when the chart shows no stub. */
 const drawBar = (bar: BarChartBar, max: number, zero: 'none' | 'stub', className?: string) =>
   (bar.value > 0 || zero === 'stub') && (
@@ -382,7 +411,11 @@ export const BarChart = ({
   // The numbers under the ground: the ones the page picks, or every fifth place by default.
   const optional = axis ? (axis.labels?.filter((label) => label.optional) ?? []) : []
   const optionalWidths = axisLabelWidths(
-    optional.map((label) => ({ at: label.at, text: longTextOf(label.text) })),
+    optional.map((label, index) => ({
+      at: label.at,
+      ...(index === 0 ? { edge: 'first' as const } : index === optional.length - 1 ? { edge: 'last' as const } : {}),
+      text: longTextOf(label.text),
+    })),
     slots,
   )
   const numbers = axis
@@ -401,16 +434,8 @@ export const BarChart = ({
 
         return width === null || width === undefined
           ? []
-          : [{ at: label.at, edge, start: false, text: label.text, wide: false, width }]
-      }) ??
-      axisLabels(slots, from).map(({ narrow, slot }) => ({
-        at: slot + 0.5,
-        edge: undefined,
-        start: from > 0 && slot === from,
-        text: labelOf(slot),
-        wide: !narrow,
-        width: 0,
-      })))
+          : [{ at: label.at, edge, start: false, text: label.text, width }]
+      }) ?? defaultNumbers(slots, from, labelOf))
     : []
   const drawn = drawnSlices(slices, slots)
   // The tooltips of the bars, at the top of each bar that has one.
@@ -421,6 +446,10 @@ export const BarChart = ({
           : { across: acrossOf(index + 0.5, slots), at: percentOf(slot.value, max), label: slot.tooltip },
       )
     : null
+  // The texts above the bars show from the width of the chart at which they have room.
+  const barLabels = bars.flatMap((slot) => (isPair(slot) ? slot : [slot]).flatMap((bar) => bar?.label ?? []))
+  const barLabelsFrom =
+    barLabels.length === 0 ? 0 : barLabelsFitFrom(barLabels, slots, bars.some(isPair) ? 'pair' : 'single')
   const layers = Children.map(children, (child) =>
     isValidElement<BarChartTrendProps>(child) && child.type === Trend ? cloneElement(child, { max }) : child,
   )
@@ -431,8 +460,10 @@ export const BarChart = ({
       aria-hidden="true"
       className={classNames(
         'hf-bar-chart',
-        bars.some((slot) => (isPair(slot) ? slot : [slot]).some((bar) => bar?.label !== undefined)) &&
-          'hf-bar-chart-labelled',
+        barLabels.length > 0 && 'hf-bar-chart-labelled',
+        barLabelsFrom === null
+          ? 'hf-bar-chart-labels-none'
+          : barLabelsFrom > 0 && `hf-bar-chart-labels-from-${barLabelsFrom}`,
         drawn.length > 0 && 'hf-bar-chart-sliced',
         className,
       )}
@@ -550,7 +581,6 @@ export const BarChart = ({
                   className={classNames(
                     'hf-bar-chart-number',
                     number.start && 'hf-bar-chart-number-start',
-                    number.wide && 'hf-bar-chart-number-wide',
                     number.width > 0 && `hf-bar-chart-number-from-${number.width}`,
                     number.edge && `hf-bar-chart-number-${number.edge}`,
                   )}

@@ -3,6 +3,7 @@ import { Children, cloneElement, type ComponentPropsWithoutRef, type CSSProperti
 import type { ChartTone } from '../chart/tones'
 
 import { formatNumber } from '../../number'
+import { textWidth } from '../chart/text-width'
 import { classNames } from '../classNames'
 import {
   bare,
@@ -128,6 +129,51 @@ const tonesOf = (slices: readonly DonutChartSlice[], tone: DonutChartTone | unde
   slices.map((slice) => slice.tone ?? tone ?? 'neutral')
 
 /**
+ * The widths of the ring in rem from which its values show, for the values of each length: a
+ * value may stick out 0.5rem past the drawing, half the gap between two rings, and the one at
+ * the top may come no closer to the title than the gap under it. donut-chart.css has a
+ * container query for each, with the same widths; a ring that is narrower stands without its
+ * values.
+ */
+const valuesFrom = [
+  { from: 6.5, name: 'short' },
+  { from: 9.5, name: 'medium' },
+  { from: 16, name: 'long' },
+] as const
+
+/** The size of the values round the ring in rem: the size of meta text. */
+const valueSize = 0.875
+
+/**
+ * The width of the text in the hole in em, on one line and broken after its dash, such as
+ * `128–` of `128–103`: where the hole is narrow the text breaks there. The widths count the
+ * letter spacing a reader may set; donut-chart.css puts the text under the ring where the
+ * hole is too narrow for it.
+ */
+function totalWidthsOf(text: string) {
+  const parts = text.split(/(?<=[–-])/)
+
+  return {
+    '--hf-donut-total-break': Math.round(Math.max(...parts.map((part) => textWidth(part))) * 1000) / 1000,
+    '--hf-donut-total-width': Math.round(textWidth(text) * 1000) / 1000,
+  } as CSSProperties
+}
+
+/**
+ * The class that says from which width of the ring its values show, from the widest of them.
+ * The drawing has an eighth of its width round the ring for them. They stand there at the
+ * size of the page, so they count without the letter spacing a reader may set: with it they
+ * stick out a little further, still clear of the text round the ring.
+ */
+function valuesClassOf(values: readonly string[]) {
+  const widest = Math.max(0, ...values.map((value) => textWidth(value, 0) * valueSize))
+  const needed = 8 * Math.max(widest - 0.5, 1.05 - 0.25)
+  const step = valuesFrom.find(({ from }) => from >= needed)
+
+  return `hf-donut-chart-values-${step?.name ?? 'none'}`
+}
+
+/**
  * A donut chart: a ring of slices, each as wide as its share of the total, with the total in
  * the hole. Every slice with a value has its value as quiet text beside it, up to 18 slices;
  * the names stand in the table next to the chart. The slices go from the weakest to the full
@@ -158,6 +204,7 @@ export const DonutChart = ({
     drawn.map((slice) => slice.middle),
     labelGap(drawn.length),
   )
+  const centreText = centre ?? formatNumber(total)
 
   return (
     <div
@@ -168,65 +215,79 @@ export const DonutChart = ({
         tone === undefined ? undefined : `hf-donut-chart-${tone}`,
         valued ? undefined : 'hf-donut-chart-bare',
         size === undefined ? undefined : `hf-donut-chart-${size}`,
+        valued ? valuesClassOf(drawn.map((slice) => formatNumber(slice.value))) : undefined,
         className,
       )}
     >
       {title === undefined ? null : <p className="hf-meta hf-donut-chart-title">{title}</p>}
       <div className="hf-donut-chart-plot">
-        <svg
-          className="hf-donut-chart-drawing"
-          focusable="false"
-          viewBox={valued ? `0 0 ${drawing.width} ${drawing.height}` : `${bare.x} ${bare.y} ${bare.size} ${bare.size}`}
-        >
-          {total === 0 && (
-            <path className="hf-donut-chart-track" d={slicePath({ end: 360, start: 0 })} fillRule="evenodd" />
-          )}
-          {drawn.map((slice) => (
-            <path
-              className={classNames(
-                'hf-donut-chart-slice',
-                slices[slice.index]!.tone === undefined ? undefined : `hf-donut-chart-slice-${tones[slice.index]}`,
-              )}
-              d={slicePath(slice)}
-              fillRule="evenodd"
-              key={slice.index}
-              style={strengthStyle(strengths[slice.index]!)}
-            />
-          ))}
+        <div className="hf-donut-chart-ring">
+          <svg
+            className="hf-donut-chart-drawing"
+            focusable="false"
+            viewBox={
+              valued ? `0 0 ${drawing.width} ${drawing.height}` : `${bare.x} ${bare.y} ${bare.size} ${bare.size}`
+            }
+          >
+            {total === 0 && (
+              <path className="hf-donut-chart-track" d={slicePath({ end: 360, start: 0 })} fillRule="evenodd" />
+            )}
+            {drawn.map((slice) => (
+              <path
+                className={classNames(
+                  'hf-donut-chart-slice',
+                  slices[slice.index]!.tone === undefined ? undefined : `hf-donut-chart-slice-${tones[slice.index]}`,
+                )}
+                d={slicePath(slice)}
+                fillRule="evenodd"
+                key={slice.index}
+                style={strengthStyle(strengths[slice.index]!)}
+              />
+            ))}
+            {valued &&
+              drawn.map((slice, position) => {
+                const from = pointAt(slice.middle, ring.outer + 1)
+                const to = pointAt(angles[position]!, ring.outer + labelDistance - 2)
+
+                return (
+                  <line
+                    className="hf-donut-chart-leader"
+                    key={slice.index}
+                    x1={from.x}
+                    x2={to.x}
+                    y1={from.y}
+                    y2={to.y}
+                  />
+                )
+              })}
+          </svg>
           {valued &&
             drawn.map((slice, position) => {
-              const from = pointAt(slice.middle, ring.outer + 1)
-              const to = pointAt(angles[position]!, ring.outer + labelDistance - 2)
+              const angle = angles[position]!
+              const anchor = pointAt(angle, ring.outer + labelDistance)
+              const radians = (angle * Math.PI) / 180
 
               return (
-                <line className="hf-donut-chart-leader" key={slice.index} x1={from.x} x2={to.x} y1={from.y} y2={to.y} />
+                <span
+                  className="hf-donut-chart-label"
+                  key={slice.index}
+                  style={
+                    {
+                      '--hf-donut-cos': Math.round(Math.cos(radians) * 1000) / 1000,
+                      '--hf-donut-sin': Math.round(Math.sin(radians) * 1000) / 1000,
+                      insetBlockStart: `${Math.round((anchor.y / drawing.height) * 10000) / 100}%`,
+                      insetInlineStart: `${Math.round((anchor.x / drawing.width) * 10000) / 100}%`,
+                    } as CSSProperties
+                  }
+                >
+                  <span className="hf-meta hf-donut-chart-value">{formatNumber(slice.value)}</span>
+                </span>
               )
             })}
-        </svg>
-        <span className="hf-donut-chart-total">{centre ?? formatNumber(total)}</span>
-        {valued &&
-          drawn.map((slice, position) => {
-            const angle = angles[position]!
-            const anchor = pointAt(angle, ring.outer + labelDistance)
-            const radians = (angle * Math.PI) / 180
-
-            return (
-              <span
-                className="hf-donut-chart-label"
-                key={slice.index}
-                style={
-                  {
-                    '--hf-donut-cos': Math.round(Math.cos(radians) * 1000) / 1000,
-                    '--hf-donut-sin': Math.round(Math.sin(radians) * 1000) / 1000,
-                    insetBlockStart: `${Math.round((anchor.y / drawing.height) * 10000) / 100}%`,
-                    insetInlineStart: `${Math.round((anchor.x / drawing.width) * 10000) / 100}%`,
-                  } as CSSProperties
-                }
-              >
-                <span className="hf-meta hf-donut-chart-value">{formatNumber(slice.value)}</span>
-              </span>
-            )
-          })}
+        </div>
+        <span className="hf-donut-chart-total" style={totalWidthsOf(centreText)}>
+          {centreText}
+        </span>
       </div>
     </div>
   )

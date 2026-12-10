@@ -30,7 +30,7 @@ describe('FormTimeline', () => {
     expect(container.querySelector('.hf-bar-chart-title')?.textContent).toBe('Seizoen')
   })
 
-  it('labels every fifth year under the middle of its two places, over the turn of the century', () => {
+  it('labels every fifth year under the middle of its two places, and leaves some out on a narrow chart', () => {
     const { container } = render(<FormTimeline {...props} results={places({})} />)
     const numbers = [...container.querySelectorAll<HTMLElement>('.hf-bar-chart-number')]
 
@@ -38,7 +38,8 @@ describe('FormTimeline', () => {
     expect(numbers.map((number) => number.style.getPropertyValue('--hf-bar-chart-across'))).toEqual(
       [1, 11, 21, 31, 41, 51, 61, 71].map((at) => String(Math.round((at / 74) * 10000) / 100)),
     )
-    expect(container.querySelector('.hf-bar-chart-number-wide')).toBeNull()
+    expect(numbers[0]!.className).not.toContain('-from-')
+    expect(numbers.some((number) => number.className.includes('hf-bar-chart-number-from-'))).toBe(true)
   })
 
   it('gives every result a point, from the first, and stops the line at a gap', () => {

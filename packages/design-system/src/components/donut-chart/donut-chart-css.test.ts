@@ -102,6 +102,35 @@ describe('donut-chart.css', () => {
     expect(css).not.toMatch(/@media \((?:min|max)-width/u)
   })
 
+  it('hides the values of a narrow ring and shows them from the width their class names', () => {
+    expect(css).toMatch(
+      /\.hf-donut-chart-values-none \{\s*\.hf-donut-chart-label,\s*\.hf-donut-chart-leader \{\s*display: none/u,
+    )
+
+    for (const [name, width] of [
+      ['short', '6.5'],
+      ['medium', '9.5'],
+      ['long', '16'],
+    ] as const) {
+      expect(css).toMatch(
+        new RegExp(
+          `@container \\(inline-size >= ${width.replace('.', '\\.')}rem\\) \\{\\s*\\.hf-donut-chart-values-${name} \\{[^@]*display: revert`,
+          'u',
+        ),
+      )
+    }
+  })
+
+  it('puts the total in the hole, or under the ring where the hole is too narrow for it', () => {
+    const total = declarationsOf('.hf-donut-chart-total')
+
+    expect(total).toMatch(
+      /--hf-donut-total-over: calc\(\(var\(--hf-donut-total-across\) - var\(--hf-donut-hole\)\) \* 1000\)/u,
+    )
+    expect(total).toMatch(/translate: 0 clamp\(-50%, -50% \+ var\(--hf-donut-total-over\), 0%\)/u)
+    expect(total).not.toMatch(/position: absolute/u)
+  })
+
   it('sizes the texts in rem, so they follow the size of the text of the page and not the size of the drawing', () => {
     expect(declarationsOf('.hf-donut-chart-total')).toMatch(/font-size: var\(--hf-figure-large-font-size\)/u)
     expect(typography).toMatch(/--hf-figure-large-font-size: [\d.]+rem;/u)
