@@ -1,7 +1,7 @@
 /*
  * The donut chart: a ring drawn as SVG that scales with the width of the chart, with the values
  * around it as text that does not scale, so they keep the size of the text on the page. The
- * values are placed in percentages of the drawing, which is why the plot has its aspect ratio.
+ * values are placed in percentages of the drawing, which is why the ring has its aspect ratio.
  */
 
 @layer hf.components {
@@ -79,7 +79,18 @@
     font-weight: var(--hf-name-font-weight);
   }
 
+  /*
+   * The plot is the ring with the total in its hole, or under it where the hole is too narrow
+   * for the total. It is the container of both, so they follow the width of the ring, which in
+   * a scaled group is not the width of the chart.
+   */
   .hf-donut-chart-plot {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hf-donut-chart-ring {
     aspect-ratio: 1;
     position: relative;
   }
@@ -238,17 +249,49 @@
     stroke-width: 1;
   }
 
-  /* The total, in the middle of the hole. */
+  /*
+   * The total, in the middle of the hole, and under the ring where it is wider than the hole,
+   * as with text at 200% on a phone. It stands after the ring, pulled up into the hole by its
+   * margin, and it is at most half as wide as the ring there, as wide as the hole is at most: a
+   * longer text breaks after its dash, such as `128–` and `103`. The component gives its width
+   * in em, on one line and broken, so the width it has in the hole is known here, and
+   * --hf-donut-total-over is above 0 where that is wider than the hole. Each place is a clamp()
+   * between the one in the hole and the one under the ring, so the total takes one of the two.
+   * Under the ring it has the room of the whole ring, and it keeps clear of a value under it.
+   */
   .hf-donut-chart-total {
+    --hf-donut-hole: calc(104 / 240 * 100cqi);
+    --hf-donut-total-line: calc(var(--hf-donut-total-width) * 1em);
+    --hf-donut-total-broken: calc(var(--hf-donut-total-break) * 1em);
+    --hf-donut-total-across: clamp(
+      var(--hf-donut-total-broken),
+      var(--hf-donut-total-broken) + (50cqi - var(--hf-donut-total-line)) * 1000,
+      var(--hf-donut-total-line)
+    );
+    --hf-donut-total-over: calc((var(--hf-donut-total-across) - var(--hf-donut-hole)) * 1000);
+
+    align-self: start;
     color: var(--hf-colour-text-heading);
     font-size: var(--hf-figure-large-font-size);
     font-variant-numeric: tabular-nums;
     font-weight: var(--hf-figure-font-weight);
-    inset-block-start: 50%;
-    inset-inline-start: 50%;
+    inline-size: fit-content;
     line-height: 1;
-    position: absolute;
-    transform: translate(-50%, -50%);
+
+    /* stylelint-disable-next-line declaration-property-value-allowed-list -- it pulls the total up into the hole */
+    margin-block-start: clamp(
+      -50cqi,
+      -50cqi + var(--hf-donut-total-over),
+      var(--hf-space-xs) + var(--hf-donut-value-room, 0px)
+    );
+    margin-inline: auto;
+    max-inline-size: clamp(50%, 50% + var(--hf-donut-total-over), 100%);
+    translate: 0 clamp(-50%, -50% + var(--hf-donut-total-over), 0%);
+  }
+
+  /* The hole of a ring without values is a larger part of the drawing. */
+  .hf-donut-chart-bare .hf-donut-chart-total {
+    --hf-donut-hole: calc(104 / 172 * 100cqi);
   }
 
   .hf-donut-chart-small .hf-donut-chart-total {
@@ -271,6 +314,62 @@
 
   .hf-donut-chart-value {
     font-variant-numeric: tabular-nums;
+  }
+
+  /*
+   * The values show from the width of the ring at which they have room round it, which the
+   * component picks by the widest of them: `valuesFrom` in DonutChart.tsx, with the same
+   * widths. A narrower ring, as on a phone with text at 200%, stands without them; the table
+   * next to it has them all. Under a ring with values the total keeps clear of the value at
+   * the bottom, which may reach below the drawing.
+   */
+  .hf-donut-chart-values-short,
+  .hf-donut-chart-values-medium,
+  .hf-donut-chart-values-long,
+  .hf-donut-chart-values-none {
+    .hf-donut-chart-label,
+    .hf-donut-chart-leader {
+      display: none;
+    }
+  }
+
+  @container (inline-size >= 6.5rem) {
+    .hf-donut-chart-values-short {
+      .hf-donut-chart-total {
+        --hf-donut-value-room: max(0px, var(--hf-meta-line-height) * var(--hf-meta-font-size) - 12.5cqi);
+      }
+
+      .hf-donut-chart-label,
+      .hf-donut-chart-leader {
+        display: revert;
+      }
+    }
+  }
+
+  @container (inline-size >= 9.5rem) {
+    .hf-donut-chart-values-medium {
+      .hf-donut-chart-total {
+        --hf-donut-value-room: max(0px, var(--hf-meta-line-height) * var(--hf-meta-font-size) - 12.5cqi);
+      }
+
+      .hf-donut-chart-label,
+      .hf-donut-chart-leader {
+        display: revert;
+      }
+    }
+  }
+
+  @container (inline-size >= 16rem) {
+    .hf-donut-chart-values-long {
+      .hf-donut-chart-total {
+        --hf-donut-value-room: max(0px, var(--hf-meta-line-height) * var(--hf-meta-font-size) - 12.5cqi);
+      }
+
+      .hf-donut-chart-label,
+      .hf-donut-chart-leader {
+        display: revert;
+      }
+    }
   }
 
   /* In forced colours the fills are replaced, so the outlines do the work. */

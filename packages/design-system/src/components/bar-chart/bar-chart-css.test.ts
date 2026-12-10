@@ -106,7 +106,7 @@ describe('bar-chart.css', () => {
     expect(declarationsOf('.hf-bar-chart-scale')).toMatch(/display: none/u)
     expect(css).not.toMatch(/--hf-bar-chart-height: 6rem|4\.5rem/u)
     expect(css).toMatch(/@container[^{]*\{[\s\S]*\.hf-bar-chart-scale \{[^}]*display: grid/u)
-    expect(css).toMatch(/@container[^{]*\{[\s\S]*\.hf-bar-chart-number-wide \{[^}]*display: block/u)
+    expect(css).toMatch(/@container[^{]*\{[\s\S]*\.hf-bar-chart-number-from-24,[^{]*\{[^}]*display: block/u)
   })
 
   it('makes the column of the numbers at the side as wide as the widest, and at least 1.25rem', () => {

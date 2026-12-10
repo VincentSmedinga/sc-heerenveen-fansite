@@ -5306,6 +5306,8 @@
     De laatste plek krijgt dan geen eigen getal.
 - **Waarom:** een kort stuk onder de schaal kost zo geen eigen hoogte, en er staat geen getal onder.
 - **Alternatieven:** de pagina zelf over de grafiek laten tekenen (dan klopt de schaal niet meer vanzelf); de grafiek zelf laten uitrekenen welke getallen onder de lijn vallen (veel meer regels voor één kaart).
+- **Later:** sinds 10 december 2026 dunt de grafiek ook deze getallen uit waar ze elkaar raken, en staan die om de vijf pas vanaf de breedte waarop ze passen (#1794); zie _Bij weinig ruimte toont een grafiek minder getallen onder de as_.
+  Het eerste getal dat bij zijn streepje begint, blijft gelden.
 
 ## Het designsysteem hangt van geen pakket van de Fansite af
 
@@ -5374,6 +5376,8 @@
   Net onder een stap staan er soms minder jaren dan er zouden passen.
   Met de tekstafstanden van WCAG 1.4.12 blijft op sommige breedtes minder dan 8 pixels tussen twee jaren, zonder dat ze elkaar raken.
 - **Alternatieven:** de pagina minder jaren laten kiezen (dan staan er ook op een brede kaart minder); in de browser meten met JavaScript (de grafiek komt van de server); een precieze breedte per label met een rekentruc in CSS (moeilijk te lezen).
+- **Later:** sinds 10 december 2026 zijn er meer stappen, van 8 tot 48 rem, telt de breedte van een tekst de letterafstand van WCAG 1.4.12 mee en staat er minstens 6 pixels tussen twee getallen (#1794); zie _Bij weinig ruimte toont een grafiek minder getallen onder de as_.
+  Om de twee, vier of acht vanaf het eerste, en de 1,35 em van het eerste en het laatste label blijven gelden.
 
 ## Bij Uitslagen geteld staan alleen zoveel tabellen naast elkaar als op één regel passen
 
@@ -5485,6 +5489,8 @@
   - Naast Doelsaldo heeft de ring met waarden minstens 12rem nodig, en Doelsaldo 5,5rem.
     Past dat niet naast elkaar, zoals op 320 pixels, dan staat Doelsaldo onder de ring.
     Anders lagen 18 waarden over elkaar en brak het doelsaldo over twee regels.
+- **Later:** met tekst op 200 procent of met de letterafstand van WCAG 1.4.12 is het gat soms te klein voor een totaal van vier cijfers; sinds 10 december 2026 staat het dan onder de ring, en op een smalle ring vallen de waarden weg (#1794).
+  Zie _Op een smalle ring vallen de waarden weg, en een te breed totaal staat onder de ring_; de vierkante tekening en de 24 graden blijven gelden.
 
 ## De uitslagen van Op deze dag hebben de kleur van de uitkomst
 
@@ -6486,3 +6492,38 @@
   Een vraagteken in de tekst van de pagina zou zoeken op de pagina in de war brengen.
   Een maat in em zou met de tekst meegroeien, en de test van de dichtheid staat geen maat in pixels in een onderdeel toe; daarom een token in `typography.css`.
 - **Alternatieven:** alleen de grijze lijn, zonder vraagteken (het rustigst, maar je hebt de legenda nodig); de arcering houden, maar 8 pixels hoog (bekend, maar op balkjes van 2 pixels nog steeds een grijze vlek); de arcering over de volle hoogte zoals eerst; de reeksen samenvoegen in `apps/site`; de token alleen een andere beschrijving geven; het vraagteken in em, zodat het met de tekst meegroeit.
+
+## Bij weinig ruimte toont een grafiek minder getallen onder de as
+
+- **Datum:** 30 november 2026
+- **Besluit:** raken getallen onder een as elkaar, dan toont de grafiek er minder (#1794).
+  De getallen worden niet kleiner en niet schuin gezet.
+- **Waarom:** de getallen blijven leesbaar, en de tabel of de tekst bij de grafiek noemt alles.
+- **Alternatieven:** kleinere getallen (slecht leesbaar, en het werkt tegen de grotere tekst in); schuine getallen (lastiger te lezen); de grafiek zijwaarts laten schuiven.
+- **Keuzes bij het bouwen** (10 december 2026):
+  - De server schat de breedte van een tekst uit de tekens, met de breedtes van Atkinson Hyperlegible Next (`chart/text-width.ts`).
+    De schatting telt de letterafstand mee die een lezer met WCAG 1.4.12 kan instellen, 0,12 em per teken, want de server weet niet of iemand dat doet.
+    Tussen twee getallen blijft dan minstens 6 pixels.
+  - Daardoor valt met gewone tekst soms een getal weg dat zonder die letterafstand nog net zou passen.
+    Een voorbeeld is "Wanneer hij scoort" op de pagina van een speler: in een smalle kaart staat er om het andere kwartier een getal.
+  - `BarChart` kent de breedtes 8, 12, 15, 18, 20, 24, 26, 32, 40 en 48 rem, elk met een container query.
+    Rem volgt de tekstgrootte, dus bij tekst op 200 procent telt een grafiek als half zo breed.
+    De stappen boven 26 rem zorgen dat een brede grafiek zijn getallen houdt; daar staan nu soms meer jaren dan eerst.
+  - De getallen die de grafiek zelf kiest, de eerste en elke tiende, dunnen ook uit.
+    Die om de vijf staan er pas vanaf de breedte waarop ze allemaal passen, en niet meer vast vanaf 24 rem.
+  - De getallen boven de staven, zoals bij "Doelpunten in een wedstrijd", vallen allemaal tegelijk weg als ze niet naast elkaar passen.
+    Om de andere zou de lezer doen denken dat een staaf geen waarde heeft; de tabel noemt ze allemaal.
+  - De jaren onder "Resultaten sinds …" op de pagina van een club en de kwartieren onder "Wanneer hij scoort" zijn optioneel geworden.
+
+## Op een smalle ring vallen de waarden weg, en een te breed totaal staat onder de ring
+
+- **Datum:** 10 december 2026
+- **Besluit:** `DonutChart` toont de waarden rond de ring pas vanaf de breedte van de ring waarop ze er passen (#1794).
+  Die breedte hangt af van de langste waarde: 6,5 rem voor korte, 9,5 rem voor drie cijfers en 16 rem voor vier.
+  Is het totaal breder dan het gat, ook na een afbreking na het streepje, dan staat het onder de ring.
+  - Het totaal telt de letterafstand van WCAG 1.4.12 mee, zoals de getallen onder een as.
+    De waarden rond de ring tellen haar niet mee: met die afstand steken ze iets verder uit, maar blijven ze vrij van de tekst rond de ring.
+  - CSS kiest de plek van het totaal met `clamp()` op het verschil tussen de breedte van de tekst en die van het gat, zonder JavaScript.
+- **Waarom:** met tekst op 200 procent op een telefoon staken de waarden buiten het venster en liep het totaal over de ring, zoals "128–103" bij Doelsaldo.
+  De tabel naast de ring noemt alle waarden.
+- **Alternatieven:** de waarden kleiner zetten (tegen de grotere tekst in); de ring groter maken (op een telefoon is er geen ruimte); het totaal kleiner zetten in plaats van eronder.

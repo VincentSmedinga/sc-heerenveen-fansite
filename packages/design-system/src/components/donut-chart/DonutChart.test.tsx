@@ -79,7 +79,9 @@ describe('DonutChart', () => {
   it('takes its colour from the tone', () => {
     const { container } = render(<DonutChart {...props} tone="negative" />)
 
-    expect(container.firstElementChild?.className).toBe('hf-donut-chart hf-donut-chart-negative')
+    expect(container.firstElementChild?.className).toBe(
+      'hf-donut-chart hf-donut-chart-negative hf-donut-chart-values-short',
+    )
   })
 
   it('shows an empty ring with a zero when no slice has a value, and no text next to it', () => {
@@ -164,8 +166,28 @@ describe('DonutChart', () => {
   it('passes other props on and keeps its own classes', () => {
     const { container } = render(<DonutChart {...props} className="extra" id="voor" />)
 
-    expect(container.firstElementChild?.className).toBe('hf-donut-chart hf-donut-chart-positive extra')
+    expect(container.firstElementChild?.className).toBe(
+      'hf-donut-chart hf-donut-chart-positive hf-donut-chart-values-short extra',
+    )
     expect(container.firstElementChild?.id).toBe('voor')
+  })
+
+  it('shows longer values round the ring only from a wider ring, and none round a ring that has no room', () => {
+    const classOf = (values: number[]) =>
+      [...render(<DonutChart {...props} slices={slicesOf(values)} />).container.firstElementChild!.classList].find(
+        (name) => name.startsWith('hf-donut-chart-values-'),
+      )
+
+    expect(classOf([3, 7])).toBe('hf-donut-chart-values-short')
+    expect(classOf([3, 100])).toBe('hf-donut-chart-values-medium')
+    expect(classOf([3, 1000])).toBe('hf-donut-chart-values-long')
+    expect(classOf([3, 10000])).toBe('hf-donut-chart-values-none')
+  })
+
+  it('has no class for the values when the ring has none', () => {
+    const { container } = render(<DonutChart {...props} labels={false} />)
+
+    expect(container.firstElementChild?.className).not.toContain('hf-donut-chart-values-')
   })
 })
 
@@ -377,6 +399,19 @@ describe('DonutChart centre', () => {
 
     expect(container.querySelector('.hf-donut-chart-total')?.textContent).toBe('45–31')
     expect(render(<DonutChart {...props} />).container.querySelector('.hf-donut-chart-total')?.textContent).toBe('27')
+  })
+
+  it('gives the width of the text in the hole, on one line and broken after its dash', () => {
+    const { container } = render(<DonutChart {...props} centre="128–103" labels={false} size="small" />)
+    const total = container.querySelector<HTMLElement>('.hf-donut-chart-total')!
+    const line = Number(total.style.getPropertyValue('--hf-donut-total-width'))
+    const broken = Number(total.style.getPropertyValue('--hf-donut-total-break'))
+
+    // Seven characters on one line, and the widest part "128–" when it breaks, each with room
+    // for the letter spacing a reader may set.
+    expect(line).toBeGreaterThan(4)
+    expect(broken).toBeGreaterThan(2)
+    expect(broken).toBeLessThan(line * 0.6)
   })
 })
 

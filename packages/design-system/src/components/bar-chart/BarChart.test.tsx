@@ -205,14 +205,20 @@ describe('BarChart', () => {
     expect(container.querySelector('.hf-bar-chart-title')?.textContent).toBe('Speelronde')
   })
 
-  it('marks the numbers only a chart with room shows, so a narrow chart has 1, 10, 20 and 30', () => {
+  it('marks the numbers only a chart with room shows: every tenth from 8rem, every fifth from 24rem', () => {
     const { container } = render(<BarChart bars={Array.from({ length: 34 }, () => null)} max={3} />)
+    const numbersFrom = (width: string) =>
+      [...container.querySelectorAll('.hf-bar-chart-number')]
+        .filter((number) =>
+          width === ''
+            ? !number.className.includes('-from-')
+            : number.classList.contains(`hf-bar-chart-number-from-${width}`),
+        )
+        .map((number) => number.textContent)
 
-    expect(
-      [...container.querySelectorAll('.hf-bar-chart-number:not(.hf-bar-chart-number-wide)')].map(
-        (number) => number.textContent,
-      ),
-    ).toEqual(['1', '10', '20', '30'])
+    expect(numbersFrom('')).toEqual(['1', '20'])
+    expect(numbersFrom('8')).toEqual(['10', '30'])
+    expect(numbersFrom('24')).toEqual(['5', '15', '25', '34'])
   })
 
   it('puts a number under the middle of its place', () => {
@@ -248,7 +254,7 @@ describe('BarChart', () => {
 
     expect(numbers.map((number) => number.textContent)).toEqual(['90', '95'])
     expect(numbers.map((number) => number.style.getPropertyValue('--hf-bar-chart-across'))).toEqual(['10', '55'])
-    expect(container.querySelector('.hf-bar-chart-number-wide')).toBeNull()
+    expect(container.querySelector('[class*="hf-bar-chart-number-from-"]')).toBeNull()
     expect(container.querySelector('.hf-bar-chart-title')?.textContent).toBe('Seizoen')
   })
 
@@ -273,11 +279,11 @@ describe('BarChart', () => {
       ),
     ).toEqual([
       ['hf-bar-chart-number-first'],
-      ['hf-bar-chart-number-from-26'],
+      ['hf-bar-chart-number-from-32'],
       ['hf-bar-chart-number-from-12'],
-      ['hf-bar-chart-number-from-26'],
-      [],
-      ['hf-bar-chart-number-from-26'],
+      ['hf-bar-chart-number-from-32'],
+      ['hf-bar-chart-number-from-8'],
+      ['hf-bar-chart-number-from-32'],
       ['hf-bar-chart-number-from-12', 'hf-bar-chart-number-last'],
     ])
   })
@@ -290,8 +296,8 @@ describe('BarChart', () => {
     }))
     const { container } = render(
       <BarChart
-        axis={{ labels: [...years, { at: 58, text: 'Nu' }] }}
-        bars={Array.from({ length: 60 }, () => null)}
+        axis={{ labels: [...years, { at: 118, text: 'Nu' }] }}
+        bars={Array.from({ length: 120 }, () => null)}
         max={3}
       />,
     )
@@ -406,6 +412,39 @@ describe('BarChart with pairs of bars', () => {
       '4',
     ])
     expect(container.firstElementChild?.classList.contains('hf-bar-chart-labelled')).toBe(true)
+  })
+
+  it('shows the texts above the bars from the width of the chart that has room for all of them', () => {
+    const single = render(
+      <BarChart
+        bars={[
+          { label: '7', tone: 'plain', value: 7 },
+          { label: '14', tone: 'plain', value: 14 },
+          null,
+          null,
+          null,
+          null,
+        ]}
+        max={14}
+      />,
+    )
+    const crowded = render(
+      <BarChart
+        bars={Array.from(
+          { length: 5 },
+          () =>
+            [
+              { label: '12345', tone: 'plain', value: 1 },
+              { label: '1', tone: 'negative', value: 1 },
+            ] as const,
+        )}
+        max={1}
+      />,
+    )
+
+    expect(single.container.firstElementChild?.classList.contains('hf-bar-chart-labels-from-12')).toBe(true)
+    // Texts that are wider than the two bars of a pair never have room, so none of them shows.
+    expect(crowded.container.firstElementChild?.classList.contains('hf-bar-chart-labels-none')).toBe(true)
   })
 
   it('makes room above the chart when only the second bar of a pair has a value above it', () => {

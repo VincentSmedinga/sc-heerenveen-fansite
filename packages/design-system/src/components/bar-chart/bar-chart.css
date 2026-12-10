@@ -476,28 +476,67 @@
     inset-inline-start: max(50%, 100% - 1.35em);
   }
 
-  /* The long text of a place shows with the numbers at the side, the short one before it. */
+  /*
+   * The long text of a place shows with the numbers at the side, the short one before it. A
+   * number under the ground shows from the width of the chart that has room for it, and the
+   * texts above the bars do too: `axis.ts` picks the class, with the same widths.
+   */
   .hf-bar-chart-text-long,
-  .hf-bar-chart-number-wide,
+  .hf-bar-chart-number-from-8,
   .hf-bar-chart-number-from-12,
+  .hf-bar-chart-number-from-15,
   .hf-bar-chart-number-from-18,
+  .hf-bar-chart-number-from-20,
   .hf-bar-chart-number-from-24,
-  .hf-bar-chart-number-from-26 {
+  .hf-bar-chart-number-from-26,
+  .hf-bar-chart-number-from-32,
+  .hf-bar-chart-number-from-40,
+  .hf-bar-chart-number-from-48,
+  .hf-bar-chart-labels-none .hf-bar-chart-bar-label,
+  .hf-bar-chart-labels-from-8 .hf-bar-chart-bar-label,
+  .hf-bar-chart-labels-from-12 .hf-bar-chart-bar-label,
+  .hf-bar-chart-labels-from-15 .hf-bar-chart-bar-label,
+  .hf-bar-chart-labels-from-18 .hf-bar-chart-bar-label,
+  .hf-bar-chart-labels-from-20 .hf-bar-chart-bar-label,
+  .hf-bar-chart-labels-from-24 .hf-bar-chart-bar-label,
+  .hf-bar-chart-labels-from-26 .hf-bar-chart-bar-label,
+  .hf-bar-chart-labels-from-32 .hf-bar-chart-bar-label,
+  .hf-bar-chart-labels-from-40 .hf-bar-chart-bar-label,
+  .hf-bar-chart-labels-from-48 .hf-bar-chart-bar-label {
     display: none;
   }
 
-  /*
-   * An optional number under the ground shows from the width of the chart that has room for
-   * it. `axis.ts` picks the class, with the same widths.
-   */
+  @container hf-bar-chart (inline-size >= 8rem) {
+    .hf-bar-chart-number-from-8,
+    .hf-bar-chart-labels-from-8 .hf-bar-chart-bar-label {
+      display: block;
+    }
+  }
+
   @container hf-bar-chart (inline-size >= 12rem) {
-    .hf-bar-chart-number-from-12 {
+    .hf-bar-chart-number-from-12,
+    .hf-bar-chart-labels-from-12 .hf-bar-chart-bar-label {
+      display: block;
+    }
+  }
+
+  @container hf-bar-chart (inline-size >= 15rem) {
+    .hf-bar-chart-number-from-15,
+    .hf-bar-chart-labels-from-15 .hf-bar-chart-bar-label {
       display: block;
     }
   }
 
   @container hf-bar-chart (inline-size >= 18rem) {
-    .hf-bar-chart-number-from-18 {
+    .hf-bar-chart-number-from-18,
+    .hf-bar-chart-labels-from-18 .hf-bar-chart-bar-label {
+      display: block;
+    }
+  }
+
+  @container hf-bar-chart (inline-size >= 20rem) {
+    .hf-bar-chart-number-from-20,
+    .hf-bar-chart-labels-from-20 .hf-bar-chart-bar-label {
       display: block;
     }
   }
@@ -543,10 +582,6 @@
       white-space: nowrap;
     }
 
-    .hf-bar-chart-number-wide {
-      display: block;
-    }
-
     .hf-bar-chart-text-short {
       display: none;
     }
@@ -565,13 +600,15 @@
       font-size: 0.7em;
     }
 
-    .hf-bar-chart-number-from-24 {
+    .hf-bar-chart-number-from-24,
+    .hf-bar-chart-labels-from-24 .hf-bar-chart-bar-label {
       display: block;
     }
   }
 
   @container hf-bar-chart (inline-size >= 26rem) {
-    .hf-bar-chart-number-from-26 {
+    .hf-bar-chart-number-from-26,
+    .hf-bar-chart-labels-from-26 .hf-bar-chart-bar-label {
       display: block;
     }
   }
@@ -604,6 +641,25 @@
 
     .hf-bar-chart-name-end-medium {
       inset-inline: auto 0;
+    }
+
+    .hf-bar-chart-number-from-32,
+    .hf-bar-chart-labels-from-32 .hf-bar-chart-bar-label {
+      display: block;
+    }
+  }
+
+  @container hf-bar-chart (inline-size >= 40rem) {
+    .hf-bar-chart-number-from-40,
+    .hf-bar-chart-labels-from-40 .hf-bar-chart-bar-label {
+      display: block;
+    }
+  }
+
+  @container hf-bar-chart (inline-size >= 48rem) {
+    .hf-bar-chart-number-from-48,
+    .hf-bar-chart-labels-from-48 .hf-bar-chart-bar-label {
+      display: block;
     }
   }
 
