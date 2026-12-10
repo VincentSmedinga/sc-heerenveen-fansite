@@ -78,6 +78,8 @@ export type BarChartBar = {
   /**
    * A short text above the bar, such as its number. It is part of the picture, so it is hidden
    * from a screen reader like the chart: give the numbers as text next to the chart as well.
+   * Where the texts of a chart have no room side by side, none of them shows, so that text or
+   * a table is also where a reader with large text finds them.
    */
   label?: string
   /**
