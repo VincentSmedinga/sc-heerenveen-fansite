@@ -1310,7 +1310,7 @@ await withEmptyDatabase((database) =>
     // matches when it finds some, with where it goes said after it.
     assert.match(
       resultsHtml,
-      /<h2[^>]*id="uitslagen-geteld">.*?Uitslagen getel.*?<\/h2>.*?<div aria-hidden="true" class="hf-donut-chart">.*?<div class="hf-data-table-group hf-data-table-group-fit"[^>]*>.*?<th scope="col"><span aria-hidden="true">Winst \d+×<\/span><span class="hf-visually-hidden">Winst, \d+ keer<\/span><\/th>.*?<th scope="row"><span aria-hidden="true" class="hf-donut-chart-swatch [^"]*" style="--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"><\/span><span class="hf-data-table-marked">(?:<a href="\/wedstrijden\/zoeken\?[^"]*">)?\d+–\d+(?:<span class="hf-visually-hidden">, toon de [^<]*<\/span><\/a>)?<\/span><span class="hf-visually-hidden">, (?:winst|gelijk|verlies)<\/span><\/th>/s,
+      /<h2[^>]*id="uitslagen-geteld">.*?Uitslagen getel.*?<\/h2>.*?<div aria-hidden="true" class="hf-donut-chart hf-donut-chart-values-[a-z]+">.*?<div class="hf-data-table-group hf-data-table-group-fit"[^>]*>.*?<th scope="col"><span aria-hidden="true">Winst \d+×<\/span><span class="hf-visually-hidden">Winst, \d+ keer<\/span><\/th>.*?<th scope="row"><span aria-hidden="true" class="hf-donut-chart-swatch [^"]*" style="--hf-donut-strength:\d+%(?:;--hf-donut-deepen:\d+%)?"><\/span><span class="hf-data-table-marked">(?:<a href="\/wedstrijden\/zoeken\?[^"]*">)?\d+–\d+(?:<span class="hf-visually-hidden">, toon de [^<]*<\/span><\/a>)?<\/span><span class="hf-visually-hidden">, (?:winst|gelijk|verlies)<\/span><\/th>/s,
     )
     // The card Per dag van de week (#1822): a table with a row for each day we played, the day
     // as the header of its row.
