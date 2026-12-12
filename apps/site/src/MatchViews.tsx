@@ -5,7 +5,7 @@ import type {
   PublicStandingsRow,
   PublicWikipediaPage,
 } from '@fansite/db/queries'
-import type { DataTableCell, FormResult, MarkRowMark } from '@fansite/design-system'
+import type { DataTableCell, FormResult, MarkRowMark, TopScorersTableMatch } from '@fansite/design-system'
 
 import {
   averagesOf,
@@ -1578,6 +1578,7 @@ export function TopScorers({
   empty = 'We hebben nog geen doelpuntenmakers van dit seizoen. Kijk straks nog eens.',
   matches,
   scope,
+  scorerMatches,
   season,
   stats,
   topOnly = false,
@@ -1585,6 +1586,11 @@ export function TopScorers({
   competition: CompetitionChoice
   empty?: string
   matches: ScoredMatch[]
+  /**
+   * The matches each scorer scored in, by the id of the scorer (see `scorerMatchesOf`).
+   * A row of a player who has some opens to show them; without this, no row opens.
+   */
+  scorerMatches?: ReadonlyMap<string, TopScorersTableMatch[]> | undefined
   /**
    * The appearances of the players of the season (`player_season_stats`), for the column of the
    * goals per match.
@@ -1619,7 +1625,13 @@ export function TopScorers({
         rows={
           topOnly
             ? scorersByPlace(shown)
-            : shown.map((scorer) => onePlayerPlace(scorer, goalsPerMatch && perMatch(goalsPerMatch.get(scorer.id))))
+            : shown.map((scorer) =>
+                onePlayerPlace(
+                  scorer,
+                  goalsPerMatch && perMatch(goalsPerMatch.get(scorer.id)),
+                  scorerMatches?.get(scorer.id),
+                ),
+              )
         }
         showGoalsPerMatch={goalsPerMatch !== undefined}
       />
@@ -1629,9 +1641,15 @@ export function TopScorers({
 }
 
 /** A row of the table for one player, as on the page Spelers, which has a row per player. */
-const onePlayerPlace = (scorer: TopScorer, goalsPerMatch?: string): ScorerPlace => ({
+const onePlayerPlace = (scorer: TopScorer, goalsPerMatch?: string, matches?: TopScorersTableMatch[]): ScorerPlace => ({
   goals: scorer.goals,
-  players: [goalsPerMatch === undefined ? scorer : { ...scorer, goalsPerMatch }],
+  players: [
+    {
+      ...scorer,
+      ...(goalsPerMatch === undefined ? {} : { goalsPerMatch }),
+      ...(matches === undefined ? {} : { matches }),
+    },
+  ],
   position: scorer.position,
 })
 
@@ -1643,6 +1661,7 @@ const onePlayerPlace = (scorer: TopScorer, goalsPerMatch?: string): ScorerPlace 
 export function TopScorersCard({
   competition,
   matches,
+  scorerMatches,
   season,
   seasonOnImage,
   stats,
@@ -1650,6 +1669,8 @@ export function TopScorersCard({
 }: {
   competition: CompetitionChoice
   matches: PublicMatch[]
+  /** The matches each scorer scored in, for the rows that open (see `TopScorers`). */
+  scorerMatches?: ReadonlyMap<string, TopScorersTableMatch[]> | undefined
   season: string
   seasonOnImage?: string | undefined
   /** The appearances of the season, for the goals per match (see `TopScorers`). */
@@ -1670,6 +1691,7 @@ export function TopScorersCard({
         // Only a season that is over has its name on the image, and it gets no more goals.
         {...(seasonOnImage === undefined ? {} : { empty: `Van ${seasonOnImage} kennen we geen doelpuntenmakers.` })}
         matches={matches}
+        scorerMatches={scorerMatches}
         season={season}
         stats={stats}
       />

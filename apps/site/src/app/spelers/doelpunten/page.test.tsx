@@ -569,6 +569,39 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
     expect(getReportAddresses).toHaveBeenCalledExactlyOnceWith('2026/27')
   })
 
+  it('puts the matches of each scorer under its row, linked when the match has a page', async () => {
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...matchData,
+      matches: withGoals([goal('Speler A', { minute: 12 }), goal('Speler A', { minute: 67 })]),
+    })
+    vi.mocked(getReportSeasons).mockResolvedValue(['2026/27'])
+    vi.mocked(getReportAddresses).mockResolvedValue(
+      new Map([['Eredivisie|Speelronde 7', '/wedstrijden/2026-27/2026-09-20-oud-resultaat']]),
+    )
+
+    const html = await render()
+    const panel = /<tr class="hf-top-scorers-panel"[^>]*>(.*?)<\/td><\/tr>/s.exec(html)?.[1] ?? ''
+
+    expect(panel).toContain('De wedstrijden waarin Speler A scoorde')
+    expect(panel).toContain('href="/wedstrijden/2026-27/2026-09-20-oud-resultaat"')
+    expect(panel).toContain('12′, 67′')
+    // Without a script the panel stays closed and the row has no button.
+    expect(html).toContain('<tr class="hf-top-scorers-panel" hidden')
+    expect(html).not.toContain('aria-controls')
+  })
+
+  it('shows the matches of a scorer as plain text when the season has no pages for them', async () => {
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...matchData,
+      matches: withGoals([goal('Speler A')]),
+    })
+
+    const panel = /<tr class="hf-top-scorers-panel"[^>]*>(.*?)<\/td><\/tr>/s.exec(await render())?.[1] ?? ''
+
+    expect(panel).toContain('De wedstrijden waarin Speler A scoorde')
+    expect(panel).not.toContain('<a ')
+  })
+
   it('does not ask for the pages of the matches when the season has no reports, and logs a failure without breaking the cards', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 

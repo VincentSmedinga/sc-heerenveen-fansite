@@ -15,9 +15,10 @@ import { matchWinnersOf } from '#src/match-winners'
 import { choiceFor, getPersonTraits, homeAwayOf, specialGoalsOf } from '#src/matches'
 import { SourceCredit, TopScorersCard } from '#src/MatchViews'
 import { MatchWinnersCard } from '#src/MatchWinnersCard'
-import { readBirthDates, readReportHrefs } from '#src/player-goal-data'
+import { keyedBySeason, readBirthDates, readSeasonReportHrefs } from '#src/player-goal-data'
 import { basedOnSentence, playerGoalsOf } from '#src/player-goals'
 import { PlayerPenaltiesCard, SeasonHattricksCard } from '#src/PlayerGoalsCards'
+import { scorerMatchesOf } from '#src/scorer-matches'
 import { loadSeasonPage, playerGoalsPath, type SearchParams } from '#src/season-page'
 import { getSeasonPlayerStats } from '#src/season-player-stats'
 import { seasonAddress } from '#src/seasons'
@@ -108,18 +109,19 @@ export async function PlayerGoalsPage({
   const basedOn = basedOnSentence(goals)
   // The cards of a season that is over say which one on their image.
   const imageSeason = season === seasonOf(new Date()) ? undefined : season
-  const [stats, traits, birthDates, allMatches] = await Promise.all([
+  const [stats, traits, birthDates, allMatches, matchHrefs] = await Promise.all([
     loadStats(season),
     loadTraits(),
     readBirthDates(playerGoalsPath),
     readAllTimeMatches(playerGoalsPath),
+    readSeasonReportHrefs(playerGoalsPath, data.season),
   ])
   const { doubles, hattricks } = specialGoalsOf(data.matches, competition)
   // The most goals in a season is the first place of Doelpuntenmakers: not a record here.
   const seasonMatches = data.matches.map((match) => ({ ...match, season: data.season }))
   const records = playerRecordsOf(seasonMatches, competition, birthDates, 'season')
   const winners = matchWinnersOf(seasonMatches, competition)
-  const reportHrefs = await readReportHrefs(playerGoalsPath, records, winners.list)
+  const reportHrefs = keyedBySeason(data.season, matchHrefs)
   const coverage = { known: goals.known, played: goals.played }
 
   return (
@@ -154,6 +156,7 @@ export async function PlayerGoalsPage({
             <TopScorersCard
               competition={competition}
               matches={data.matches}
+              scorerMatches={scorerMatchesOf(data.matches, competition, matchHrefs, new Date())}
               season={data.season}
               seasonOnImage={imageSeason}
               stats={stats}
