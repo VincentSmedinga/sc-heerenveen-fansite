@@ -335,7 +335,11 @@ export type { TimeProps } from './components/time/Time'
 export { Tooltip } from './components/tooltip/Tooltip'
 export type { TooltipProps } from './components/tooltip/Tooltip'
 export { TopScorersTable } from './components/top-scorers-table/TopScorersTable'
-export type { TopScorersTableProps, TopScorersTableRow } from './components/top-scorers-table/TopScorersTable'
+export type {
+  TopScorersTableMatch,
+  TopScorersTableProps,
+  TopScorersTableRow,
+} from './components/top-scorers-table/TopScorersTable'
 export { WikipediaCredit } from './components/wikipedia-credit/WikipediaCredit'
 export type { WikipediaCreditPage, WikipediaCreditProps } from './components/wikipedia-credit/WikipediaCredit'
 export { WinnerList } from './components/winner-list/WinnerList'

@@ -6541,3 +6541,24 @@
 - **Waarom:** de uitgeklapte rij van een speler op de kaart Doelpuntenmakers toont de wedstrijden waarin hij scoorde, en dat is een tabelcel met weinig ruimte.
   Dezelfde korte regel past overal waar de volledige wedstrijd te veel is.
 - **Alternatieven:** een `Match` met een prop `compact` (de hele wedstrijd heeft dan twee heel verschillende vormen); een badge met de uitslag (zwaarder, en de kleur zou dan achter een vlak staan).
+
+## Een rij van `TopScorersTable` opent met een pijl en toont de wedstrijden van de speler
+
+- **Datum:** 12 december 2026
+- **Besluit:** een rij met één speler die `matches` heeft, krijgt een pijl aan het einde.
+  De pijl opent een rij eronder met de wedstrijden waarin de speler scoorde: de dag, de korte wedstrijdregel (`ShortMatch`) en de minuten.
+  - **Een eigen eigenschap van de rij:** de rij is geen `Disclosure` in een cel, want een `<details>` kan geen tabelrij zijn.
+    De pijl is een knop met `aria-expanded` en `aria-controls`, die een verborgen rij onder de rij toont.
+  - **Pijl, geen punthaak:** dezelfde pijl als bij `Disclosure` (`arrow-down`, een halve slag gedraaid als de rij open is).
+    Aan het einde van een rij, zonder koppen die kunnen sorteren, is hij niet te verwarren met een sorteerpijl.
+  - **Zwak:** op een apparaat dat kan zweven staat de pijl op 60 procent, wat nog 3:1 haalt (WCAG 1.4.11).
+    Hij is vol bij de aanwijzer op de rij, bij toetsenbordfocus en als de rij open is.
+    Een apparaat zonder zweven toont hem altijd vol.
+  - **Alleen een rij met één speler:** bij spelers met dezelfde plaats in één rij zou niet duidelijk zijn van wie de wedstrijden zijn.
+    Zo'n rij en een rij zonder wedstrijden hebben een lege cel op die plaats, zodat de kolommen onder elkaar blijven.
+  - **De kolom van de plaats heeft één breedte** (3 rem) in een tabel met zulke rijen, zodat het getinte blok begint waar de naam begint en de dagen onder de namen staan.
+    In een smalle plek (minder dan 26 rem) is er geen ruimte om in te springen en neemt het blok de hele breedte.
+  - **Zonder script geen pijl:** de knop komt pas op de client, de rij van de wedstrijden blijft verborgen en de tabel is gewoon de tabel van voorheen.
+- **Waarom:** wie de doelpuntenmakers bekijkt, wil vaak weten in welke wedstrijden iemand scoorde, zonder naar zijn pagina te gaan.
+  Een uitklapbare rij laat de lijst compact en houdt de wedstrijden op een tik afstand.
+- **Alternatieven:** een `Disclosure` in de naamcel (de pijl zit dan niet aan het einde van de rij en de tabel breekt); altijd een volle pijl (drukker bij twintig rijen); een link naar de pagina van de speler als enige weg (een extra pagina voor iets kleins); alle rijen standaard open (te lang).
