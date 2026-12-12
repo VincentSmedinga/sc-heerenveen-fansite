@@ -798,8 +798,8 @@ export function ReportFields() {
   return (
     <Form
       action={formAction}
-      // Safari offers the names in the contacts of the editor to a field of a name, also with
-      // `off` on the field itself; `off` on the form is the one it follows.
+      // Safari offered the names in the contacts of the editor to a field of a name, also with
+      // `off` on the field itself, so the form says it too.
       autoComplete="off"
       id={formId}
       key={`${state.version}-${restored}`}
