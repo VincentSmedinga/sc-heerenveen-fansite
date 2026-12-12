@@ -25,10 +25,10 @@ export type ShortMatchProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'>
 const outcomeWords: Record<Outcome, string> = { draw: 'gelijkgespeeld', loss: 'verloren', win: 'gewonnen' }
 
 /**
- * A played match of sc Heerenveen 1 in one short line, such as `Excelsior thuis 2–0` or `Ajax
- * uit 4–4`, for a place that has no room for the whole line of a `Match`: a cell of a table, or
- * a line in a list that is about something else. It says the opponent, whether we played at
- * home, and the result. short-match.css gives it its look.
+ * A played match of sc Heerenveen 1 in one short line, such as `Excelsior thuis 2–0` or
+ * `Ajax uit 4–4`, for a place that has no room for the whole line of a `Match`: a cell of a
+ * table, or a line in a list that is about something else. It says the opponent, whether we
+ * played at home, and the result. short-match.css gives it its look.
  *
  * The result is in the order of the clubs, the home club first, as in `Match`: for a match away
  * the goals of the opponent come first. It has the colour of the outcome for sc Heerenveen,

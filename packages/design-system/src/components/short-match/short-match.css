@@ -1,7 +1,7 @@
 /*
- * A short match: the opponent, thuis or uit, and the result, in one line of the size of the text
- * around it. The result is bold and has the colour of the outcome for sc Heerenveen; with a
- * link, the opponent has the colour of a link, as in match.css.
+ * A short match: the opponent, thuis or uit, and the result, in one line of the size of the
+ * text around it. The result is bold and has the colour of the outcome for sc Heerenveen; with
+ * a link, the opponent has the colour of a link, as in match.css.
  */
 
 @layer hf.components {
@@ -13,8 +13,8 @@
   }
 
   /*
-   * The outcome for sc Heerenveen, whichever side it played on. The colour adds to the words that
-   * a screen reader hears; a forced colour replaces it, and the result stays as readable.
+   * The outcome for sc Heerenveen, whichever side it played on. The colour adds to the words
+   * that a screen reader hears; a forced colour replaces it, and the result stays as readable.
    */
   .hf-short-match-win {
     color: var(--hf-colour-outcome-win);
@@ -29,9 +29,10 @@
   }
 
   /*
-   * The whole line is the link to the page of the match. It looks like any other link: underlined,
-   * and thicker under the mouse and with the focus of the keyboard. The colour of the result stays
-   * the one of the outcome in every state, and a visited link has the colour of one that is not.
+   * The whole line is the link to the page of the match. It looks like any other link:
+   * underlined, and thicker under the mouse and with the focus of the keyboard. The colour of
+   * the result stays the one of the outcome in every state, and a visited link has the colour
+   * of one that is not.
    */
   .hf-short-match-link {
     color: var(--hf-colour-text-link);
