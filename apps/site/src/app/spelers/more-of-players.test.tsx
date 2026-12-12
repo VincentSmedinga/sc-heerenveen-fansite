@@ -123,7 +123,7 @@ describe('the facts of the card Meer van agree with the cards on the pages of th
     // Doelpunten: how many players scored, and the first place of Doelpuntenmakers.
     expect(more).toContain('Doelpunten 3 spelers scoorden, Proefman 2 keer.')
     expect(text(goals)).toContain('3 spelers scoorden, in alle competities')
-    expect(cardText(goals, 'doelpuntenmakers')).toContain('plaats Speler doelpunten 1 Proefman 2 ')
+    expect(cardText(goals, 'doelpuntenmakers')).toContain('plaats Speler doelpunten Wedstrijden 1 Proefman 2 ')
     // Speeltijd: the first place of Minuten; the card shows his share of the minutes (#1998).
     expect(more).toContain('Speeltijd De meeste minuten: Luca Oyen, 930.')
     expect(cardText(time, 'minuten')).toContain('plaats Speler deel van de speeltijd 1 Luca Oyen 86,1% ')
@@ -144,7 +144,7 @@ describe('the facts of the card Meer van agree with the cards on the pages of th
 
     expect(more).toContain('Meer van 2025/26')
     expect(more).toContain('Doelpunten 3 spelers scoorden, Proefman 2 keer.')
-    expect(cardText(goals, 'doelpuntenmakers')).toContain('plaats Speler doelpunten 1 Proefman 2 ')
+    expect(cardText(goals, 'doelpuntenmakers')).toContain('plaats Speler doelpunten Wedstrijden 1 Proefman 2 ')
     // One report of 14 says nothing about the season, so Meer van and the short cards have no
     // fact from it. The theme page still has the minutes, with what it misses.
     expect(more).not.toContain('Speeltijd')

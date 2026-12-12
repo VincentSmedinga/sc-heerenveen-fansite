@@ -10979,3 +10979,19 @@
   Dan komen beide cellen op dezelfde plek, en lag de kop achter de eerste kaart.
   De pagina heeft geen zijkolom, dus één kolom is genoeg, net als bij Contact en Privacy.
 - **Alternatieven:** de `Page.Main` de gebieden `head` en `main` geven; dat geeft dezelfde kolom met meer code.
+
+## De kaart Doelpuntenmakers van een seizoen toont de wedstrijden onder de rij van elke speler
+
+- **Datum:** 12 december 2026
+- **Besluit:** op de themapagina Doelpunten van Spelers heeft elke speler op de kaart Doelpuntenmakers een rij die opent (zie `TopScorersTable` in `docs/beslissingen/designsysteem.md`).
+  Eronder staan de gespeelde wedstrijden van het gekozen seizoen en de gekozen competitie waarin de speler scoorde, de nieuwste eerst.
+  - **Gegevens:** `scorerMatchesOf` (`apps/site/src/scorer-matches.ts`) telt dezelfde doelpunten als `topScorersOf`: geen eigen doelpunt en geen doelpunt van de tegenstander.
+    Elke regel heeft de dag, de korte wedstrijdregel en de minuten van de doelpunten van de speler.
+    Een doelpunt zonder minuut geeft "minuut onbekend".
+  - **Link:** een wedstrijd met een eigen pagina is een link, naar dezelfde pagina als bij Records en Matchwinnaars.
+    De adressen komen uit één keer lezen van de pagina's van het seizoen (`readSeasonReportHrefs`), die ook die twee kaarten gebruiken.
+    Zonder pagina is de regel gewone tekst.
+  - **Alleen deze kaart:** de korte top 5 op de pagina van een club, de kaart van alle seizoenen en de andere lijsten krijgen geen opengaande rijen.
+- **Waarom:** wie de lijst bekijkt, wil vaak zien in welke wedstrijden iemand scoorde.
+  De gegevens zijn er al, en de kaart blijft compact omdat de wedstrijden pas opengaan als je erom vraagt.
+- **Alternatieven:** de wedstrijden op de pagina van de speler laten (een klik extra); de rijen ook op de kaart van alle seizoenen openen (honderden wedstrijden per speler, een andere keuze); een eigen lijst met wedstrijden onder de tabel.

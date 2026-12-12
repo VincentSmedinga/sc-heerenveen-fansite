@@ -1,4 +1,4 @@
-import type { FormResult } from '@fansite/design-system'
+import type { FormResult, TopScorersTableMatch } from '@fansite/design-system'
 
 import {
   hasEditedMatches,
@@ -1469,7 +1469,7 @@ export type MultiGoalScorer = NameParts & {
 export type ScorerPlace = {
   goals: number
   /** The players of the place, in the order of the list: the surname, then the given name. */
-  players: [TopScorer & { goalsPerMatch?: string }, ...(TopScorer & { goalsPerMatch?: string })[]]
+  players: [ScorerOfPlace, ...ScorerOfPlace[]]
   position: number
 }
 
@@ -1492,6 +1492,9 @@ export type SpecialGoals = {
   /** The played matches of the choice, counted or not. */
   played: number
 }
+
+/** A player of a place, with the goals per match and the matches scored in, when known. */
+type ScorerOfPlace = TopScorer & { goalsPerMatch?: string; matches?: TopScorersTableMatch[] }
 
 /**
  * What a goal counts for: the person behind it, else the player it is linked to, else the

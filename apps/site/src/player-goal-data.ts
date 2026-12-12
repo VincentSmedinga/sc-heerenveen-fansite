@@ -10,6 +10,20 @@ import { getReportAddresses } from './report-data'
  */
 
 /**
+ * The addresses of one season as the other cards key them: by season, competition and round
+ * (see `matchKey`), from the addresses of `readSeasonReportHrefs`.
+ */
+export function keyedBySeason(season: string, hrefs: ReadonlyMap<string, string>): ReadonlyMap<string, string> {
+  return new Map(
+    [...hrefs].map(([key, href]) => {
+      const [competition = '', round = ''] = key.split('|')
+
+      return [matchKey(season, competition, round), href]
+    }),
+  )
+}
+
+/**
  * The full birth dates of the people, by person, for the youngest and the oldest scorer. When
  * they can't be read nobody has one, so those two records are left out.
  */
@@ -71,4 +85,20 @@ export async function readReportHrefs(
   }
 
   return hrefs
+}
+
+/**
+ * The addresses of the pages of the matches of one season, by competition and round (as
+ * `competition|round`), for the matches under a row of Doelpuntenmakers. Only a season whose
+ * line-ups we have has pages for its matches. A season that can't be read has no links: the
+ * matches are then shown as plain text and the error is logged.
+ */
+export async function readSeasonReportHrefs(path: string, season: string): Promise<ReadonlyMap<string, string>> {
+  try {
+    return (await getReportSeasons()).includes(season) ? await getReportAddresses(season) : new Map()
+  } catch (error) {
+    console.error(`Could not read the match reports of ${season} for ${path}: ${reasonOf(error)}`)
+
+    return new Map()
+  }
 }
