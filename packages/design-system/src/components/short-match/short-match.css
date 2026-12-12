@@ -1,0 +1,50 @@
+/*
+ * A short match: the opponent, thuis or uit, and the result, in one line of the size of the
+ * text around it. The result is bold and has the colour of the outcome for sc Heerenveen; with
+ * a link, the opponent has the colour of a link, as in match.css.
+ */
+
+@layer hf.components {
+  /* The result keeps its digits the same width and is never split, so "2–0" stays whole. */
+  .hf-short-match-result {
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--hf-figure-font-weight);
+    white-space: nowrap;
+  }
+
+  /*
+   * The outcome for sc Heerenveen, whichever side it played on. The colour adds to the words
+   * that a screen reader hears; a forced colour replaces it, and the result stays as readable.
+   */
+  .hf-short-match-win {
+    color: var(--hf-colour-outcome-win);
+  }
+
+  .hf-short-match-loss {
+    color: var(--hf-colour-outcome-loss);
+  }
+
+  .hf-short-match-draw {
+    color: var(--hf-colour-outcome-draw);
+  }
+
+  /*
+   * The whole line is the link to the page of the match. It looks like any other link:
+   * underlined, and thicker under the mouse and with the focus of the keyboard. The colour of
+   * the result stays the one of the outcome in every state, and a visited link has the colour
+   * of one that is not.
+   */
+  .hf-short-match-link {
+    color: var(--hf-colour-text-link);
+    text-decoration-line: underline;
+    text-decoration-skip-ink: auto;
+    text-decoration-thickness: var(--hf-link-underline-thickness);
+    text-underline-offset: var(--hf-link-underline-offset);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--hf-colour-text-link-hover);
+      text-decoration-thickness: var(--hf-link-underline-thickness-hover);
+    }
+  }
+}

@@ -1,0 +1,66 @@
+import type { ComponentPropsWithoutRef } from 'react'
+
+import { classNames } from '../classNames'
+import { type Outcome, outcomeOf } from '../outcome'
+
+export type ShortMatchProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'> & {
+  /** A short match has no children: everything it shows comes from the props below. */
+  children?: never
+  /** The goals of the opponent. */
+  goalsAgainst: number
+  /** The goals of sc Heerenveen. */
+  goalsFor: number
+  /** Whether sc Heerenveen played at home. It says `thuis` or `uit` after the opponent. */
+  home: boolean
+  /**
+   * The address of the page of this match, when it has one. The whole line is then the link.
+   * Leave it out for a match without a page, which is plain text.
+   */
+  href?: string | undefined
+  /** The club sc Heerenveen played, as plain text, such as `Ajax`. */
+  opponent: string
+}
+
+/** What a screen reader hears after the result, since the colour is not heard. */
+const outcomeWords: Record<Outcome, string> = { draw: 'gelijkgespeeld', loss: 'verloren', win: 'gewonnen' }
+
+/**
+ * A played match of sc Heerenveen 1 in one short line, such as `Excelsior thuis 2–0` or
+ * `Ajax uit 4–4`, for a place that has no room for the whole line of a `Match`: a cell of a
+ * table, or a line in a list that is about something else. It says the opponent, whether we
+ * played at home, and the result. short-match.css gives it its look.
+ *
+ * The result is in the order of the clubs, the home club first, as in `Match`: for a match away
+ * the goals of the opponent come first. It has the colour of the outcome for sc Heerenveen,
+ * green for a win, red for a loss and neutral for a draw, and is bold. A screen reader hears
+ * the opponent and `thuis` or `uit`, then the result as "2 tegen 0", and then the outcome in
+ * words, so the colour is never the only sign.
+ *
+ * With `href` the whole line is the link to the page of the match, with the colour of a link on
+ * the opponent and the result in the colour of the outcome, as the link of a `Match`.
+ */
+export const ShortMatch = ({ className, goalsAgainst, goalsFor, home, href, opponent, ...props }: ShortMatchProps) => {
+  const outcome = outcomeOf(goalsFor, goalsAgainst)
+  const [first, second] = home ? [goalsFor, goalsAgainst] : [goalsAgainst, goalsFor]
+  const line = (
+    <>
+      {opponent} {home ? 'thuis' : 'uit'}{' '}
+      <span className={classNames('hf-short-match-result', `hf-short-match-${outcome}`)}>
+        <span aria-hidden="true">{`${first}–${second}`}</span>
+        <span className="hf-visually-hidden">{`, ${first} tegen ${second}, ${outcomeWords[outcome]}`}</span>
+      </span>
+    </>
+  )
+
+  return (
+    <span {...props} className={classNames('hf-short-match', className)}>
+      {href === undefined ? (
+        line
+      ) : (
+        <a className="hf-short-match-link" href={href}>
+          {line}
+        </a>
+      )}
+    </span>
+  )
+}

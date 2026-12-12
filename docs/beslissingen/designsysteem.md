@@ -6527,3 +6527,17 @@
 - **Waarom:** met tekst op 200 procent op een telefoon staken de waarden buiten het venster en liep het totaal over de ring, zoals "128–103" bij Doelsaldo.
   De tabel naast de ring noemt alle waarden.
 - **Alternatieven:** de waarden kleiner zetten (tegen de grotere tekst in); de ring groter maken (op een telefoon is er geen ruimte); het totaal kleiner zetten in plaats van eronder.
+
+## De korte wedstrijdregel is een eigen onderdeel, `ShortMatch`, naast `Match`
+
+- **Datum:** 12 december 2026
+- **Besluit:** `ShortMatch` toont een gespeelde wedstrijd in één regel, zoals "Excelsior thuis 2–0" of "Ajax uit 4–4", voor een plek waar `Match` te groot is, zoals een cel van een tabel.
+  - **Inhoud:** de tegenstander, "thuis" of "uit" en de uitslag.
+    De uitslag staat in de volgorde van de clubs, de thuisclub eerst: bij een uitwedstrijd begint hij met de doelpunten van de tegenstander, zoals bij `Match`.
+  - **Kleur:** de uitslag is vet en heeft de kleur van de uitkomst voor sc Heerenveen (`--hf-colour-outcome-win`, `-loss` en `-draw`, uit `outcomeOf`), zonder badge.
+    Een schermlezer hoort de uitslag als "2 tegen 0" en daarna de uitkomst in woorden: de kleur is nooit het enige teken.
+  - **Link:** met `href` is de hele regel de link, zoals bij `Match`: de tegenstander in de kleur van een link, de uitslag in de kleur van de uitkomst.
+  - **Alleen gespeeld:** geen onderdeel voor een wedstrijd zonder uitslag; die blijft bij `Match`.
+- **Waarom:** de uitgeklapte rij van een speler op de kaart Doelpuntenmakers toont de wedstrijden waarin hij scoorde, en dat is een tabelcel met weinig ruimte.
+  Dezelfde korte regel past overal waar de volledige wedstrijd te veel is.
+- **Alternatieven:** een `Match` met een prop `compact` (de hele wedstrijd heeft dan twee heel verschillende vormen); een badge met de uitslag (zwaarder, en de kleur zou dan achter een vlak staan).
