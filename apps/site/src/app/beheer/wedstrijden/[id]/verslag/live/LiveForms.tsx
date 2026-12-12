@@ -215,7 +215,7 @@ export function LiveEventForm({
         <Text appearance="meta" role="status">
           {cleared || (state.saved ?? '')}
         </Text>
-        <Form action={formAction} key={state.version}>
+        <Form action={formAction} autoComplete="off" key={state.version}>
           <RadioGroup
             error={errors[fieldId(kind, 'kant')]}
             id={fieldId(kind, 'kant')}

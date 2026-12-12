@@ -115,6 +115,7 @@ describe('the names of the opponent in the form of a report (#1542)', () => {
 
     expect(name?.getAttribute('autocorrect')).toBe('off')
     expect(name?.getAttribute('spellcheck')).toBe('false')
+    expect(name?.closest('form')?.getAttribute('autocomplete')).toBe('off')
     expect(number?.hasAttribute('autocorrect')).toBe(false)
     expect(number?.hasAttribute('spellcheck')).toBe(false)
   })

@@ -5127,7 +5127,8 @@
 - **Waarom:** de browser verbetert een achternaam of een zoekterm tot een woord dat er niet staat; bij een artikeltekst helpt verbeteren juist.
 - **Alternatieven:** overal uit; alleen op het zoekveld van de spelers.
 - **Later:** 12 december 2026: de namen in het verslag van een wedstrijd (spelers, bank en doelpuntenmakers in Beheer en bij het live verslag) hebben ook `autoCorrect="off"` en `spellCheck={false}`; de velden voor rugnummers en minuten niet.
-  De lijst met namen van de tegenstander (`datalist`) blijft: dat is geen automatisch aanvullen van de browser, maar een bewuste hulp bij het typen.
+  Ook het formulier zelf heeft `autoComplete="off"`: Safari bood de namen uit de contacten van de redacteur aan, ook met `off` op het veld alleen.
+  De lijst met namen van de tegenstander (`datalist`) blijft: dat is een bewuste hulp bij het typen.
 
 ## De regel onder de naam van een overleden speler toont de jaren, zonder leeftijd
 
