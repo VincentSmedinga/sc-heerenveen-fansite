@@ -6,9 +6,34 @@ import { classNames } from '../classNames'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
 import { JoinedNames } from '../player-name/JoinedNames'
 import { PlayerName } from '../player-name/PlayerName'
+import { ShortMatch } from '../short-match/ShortMatch'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { type TableColumn, tableColumns, tableLegend } from '../table-columns'
 import { TableScroll } from '../table-scroll/TableScroll'
+import { Time } from '../time/Time'
+import { ExpandableScorerRow } from './ExpandableScorerRow'
+
+/** A match the player scored in, as a line under his row when it is opened. */
+export type TopScorersTableMatch = {
+  /** The day in a form a machine reads, such as `2026-10-24`. */
+  date: string
+  /** The day as it is shown, written by the page: `za 24 okt`. */
+  dateText: string
+  /** The goals of the opponent. */
+  goalsAgainst: number
+  /** The goals of sc Heerenveen. */
+  goalsFor: number
+  /** Whether sc Heerenveen played at home. */
+  home: boolean
+  /** The address of the page of the match, when it has one: the line is then a link. */
+  href?: string | undefined
+  /** What tells the match from the others, such as its id: the key of the line. */
+  id: number | string
+  /** The minutes of the goals of this player as text, written by the page: `12', 67'`. */
+  minutes: string
+  /** The club sc Heerenveen played, as plain text. */
+  opponent: string
+}
 
 export type TopScorersTablePlayer = {
   /** The given name of the player, in the normal weight. Leave it out when it is not known. */
@@ -22,6 +47,13 @@ export type TopScorersTablePlayer = {
   href?: string | undefined
   /** What tells the player from the others, such as his id: the first is the key of the row. */
   id: number | string
+  /**
+   * The matches the player scored in, the newest first or as the page wants them. A row with
+   * one player and at least one match gets an arrow at its end that opens them, under the
+   * row. A row that players share has none: whose matches would they be? Without it, or with
+   * an empty list, the row is as it was.
+   */
+  matches?: TopScorersTableMatch[] | undefined
   /** The surname of the player, in the stronger weight (see `PlayerName`). */
   surname: string
   /**
@@ -108,6 +140,55 @@ export type TopScorersTableRow = {
 const goalsPerMatchSentence =
   'Doelpunten per wedstrijd: de doelpunten gedeeld door de wedstrijden die de speler speelde, ook als invaller, volgens de selectie op Wikipedia.'
 
+/** The matches of a row that opens: only a row with one player, who scored in at least one. */
+const matchesOfRow = (row: TopScorersTableRow) =>
+  row.players.length === 1 && row.players[0].matches?.length ? row.players[0].matches : undefined
+
+/**
+ * The matches a player scored in, in the row under his: a small table with the day, the match
+ * as a `ShortMatch` and the minutes of his goals. The day and the minutes stay in one piece, so
+ * only the match wraps.
+ */
+const ScorerMatches = ({ matches, name }: { matches: TopScorersTableMatch[]; name: string }) => (
+  <div className="hf-top-scorers-matches">
+    <table>
+      <caption className="hf-visually-hidden">{`De wedstrijden waarin ${name} scoorde`}</caption>
+      <thead>
+        <tr>
+          <th className="hf-top-scorers-match-day" scope="col">
+            Datum
+          </th>
+          <th className="hf-top-scorers-match-line" scope="col">
+            Wedstrijd
+          </th>
+          <th className="hf-top-scorers-match-minutes" scope="col">
+            Minuten
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {matches.map((match) => (
+          <tr key={match.id}>
+            <td className="hf-top-scorers-match-day">
+              <Time dateTime={match.date}>{match.dateText}</Time>
+            </td>
+            <td className="hf-top-scorers-match-line">
+              <ShortMatch
+                goalsAgainst={match.goalsAgainst}
+                goalsFor={match.goalsFor}
+                home={match.home}
+                href={match.href}
+                opponent={match.opponent}
+              />
+            </td>
+            <td className="hf-top-scorers-match-minutes">{match.minutes}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)
+
 /** The rows with one player each: a shared row is split, and each player keeps the place. */
 const onePlayerPerRow = (rows: TopScorersTableRow[]): TopScorersTableRow[] =>
   rows.flatMap((row) => row.players.map((player) => ({ ...row, players: [player] as [TopScorersTablePlayer] })))
@@ -163,11 +244,19 @@ export const TopScorersTable = ({
         : (sharesOf([scaleTo, ...rows.map((row) => row.goals)])?.slice(1) ?? null)
   const shared = sharedPlaces(rows.map((row) => row.position))
   const figures = secondFigure === undefined ? [figure] : [figure, secondFigure]
+  const matchesOf = rows.map(matchesOfRow)
+  const expandable = matchesOf.some((matches) => matches !== undefined)
+  const columns = 3 + Number(showYears) + Number(secondFigure !== undefined) + Number(showGoalsPerMatch) + 1
 
   return (
     <div
       {...props}
-      className={classNames('hf-top-scorers hf-bar-place', showYears && 'hf-top-scorers-years', className)}
+      className={classNames(
+        'hf-top-scorers hf-bar-place',
+        showYears && 'hf-top-scorers-years',
+        expandable && 'hf-top-scorers-expandable',
+        className,
+      )}
     >
       <TableScroll className="hf-table-block" label={caption}>
         <table className="hf-top-scorers-table hf-bar-table">
@@ -199,35 +288,65 @@ export const TopScorersTable = ({
                   <TableColumnHead icon={tableColumns.goalsPerMatch.icon} name={tableColumns.goalsPerMatch.name} />
                 </th>
               ) : null}
+              {expandable ? (
+                <th className="hf-top-scorers-toggle" scope="col">
+                  <span className="hf-visually-hidden">Wedstrijden</span>
+                </th>
+              ) : null}
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, index) => (
-              <tr key={row.players[0].id}>
-                <PlaceCell position={row.position} shared={shared[index]!} />
-                <th scope="row">
-                  <JoinedNames
-                    names={row.players.map((player) => ({
-                      key: player.id,
-                      name: <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />,
-                    }))}
-                  />
-                  {showYears && row.players[0].years ? (
-                    <>
-                      {' '}
-                      <span className="hf-meta hf-top-scorers-folded-years">{row.players[0].years}</span>
-                    </>
-                  ) : null}
-                </th>
-                {showYears ? <td className="hf-top-scorers-years-column">{row.players[0].years}</td> : null}
-                <td className={classNames('hf-numeric', secondFigure === undefined && 'hf-key')}>
-                  {row.text ?? formatNumber(row.goals)}
-                  {shares !== null ? <Bar share={shares[index]!} /> : null}
-                </td>
-                {secondFigure === undefined ? null : <td className="hf-numeric">{formatNumber(row.second ?? 0)}</td>}
-                {showGoalsPerMatch ? <td className="hf-numeric">{row.players[0].goalsPerMatch}</td> : null}
-              </tr>
-            ))}
+            {rows.map((row, index) => {
+              const cells = (
+                <>
+                  <PlaceCell position={row.position} shared={shared[index]!} />
+                  <th scope="row">
+                    <JoinedNames
+                      names={row.players.map((player) => ({
+                        key: player.id,
+                        name: <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />,
+                      }))}
+                    />
+                    {showYears && row.players[0].years ? (
+                      <>
+                        {' '}
+                        <span className="hf-meta hf-top-scorers-folded-years">{row.players[0].years}</span>
+                      </>
+                    ) : null}
+                  </th>
+                  {showYears ? <td className="hf-top-scorers-years-column">{row.players[0].years}</td> : null}
+                  <td className={classNames('hf-numeric', secondFigure === undefined && 'hf-key')}>
+                    {row.text ?? formatNumber(row.goals)}
+                    {shares !== null ? <Bar share={shares[index]!} /> : null}
+                  </td>
+                  {secondFigure === undefined ? null : <td className="hf-numeric">{formatNumber(row.second ?? 0)}</td>}
+                  {showGoalsPerMatch ? <td className="hf-numeric">{row.players[0].goalsPerMatch}</td> : null}
+                </>
+              )
+              const matches = matchesOf[index]
+
+              if (matches === undefined) {
+                return (
+                  <tr key={row.players[0].id}>
+                    {cells}
+                    {expandable ? <td className="hf-top-scorers-toggle" /> : null}
+                  </tr>
+                )
+              }
+
+              const player = row.players[0]
+              const name = [player.givenName, player.surname].filter(Boolean).join(' ')
+
+              return (
+                <ExpandableScorerRow
+                  cells={cells}
+                  colSpan={columns}
+                  key={player.id}
+                  label={`Wedstrijden van ${name}`}
+                  panel={<ScorerMatches matches={matches} name={name} />}
+                />
+              )
+            })}
           </tbody>
         </table>
       </TableScroll>

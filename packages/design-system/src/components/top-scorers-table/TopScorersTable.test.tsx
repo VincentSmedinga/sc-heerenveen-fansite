@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { tableColumns } from '../table-columns'
@@ -499,5 +500,111 @@ describe('TopScorersTable', () => {
 
     expect(screen.getByRole('link', { name: 'Wouter Proefman' }).getAttribute('href')).toBe('/spelers/wouter-proefman')
     expect(screen.getAllByRole('link')).toHaveLength(1)
+  })
+})
+
+describe('TopScorersTable with matches', () => {
+  const matches = [
+    {
+      date: '2026-10-24',
+      dateText: 'za 24 okt',
+      goalsAgainst: 0,
+      goalsFor: 2,
+      home: true,
+      href: '#wedstrijd-1',
+      id: 1,
+      minutes: "12', 67'",
+      opponent: 'Testclub',
+    },
+    {
+      date: '2026-11-01',
+      dateText: 'zo 1 nov',
+      goalsAgainst: 3,
+      goalsFor: 1,
+      home: false,
+      id: 2,
+      minutes: "90+2'",
+      opponent: 'Voorbeeld United',
+    },
+  ]
+  const withMatches: TopScorersTableRow[] = [
+    { goals: 3, players: [{ givenName: 'Wouter', id: 1, matches, surname: 'Proefman' }], position: 1 },
+    { goals: 1, players: [{ givenName: 'Gerrit', id: 2, surname: 'Nepper' }], position: 2 },
+    {
+      goals: 1,
+      players: [
+        { givenName: 'Rick', id: 3, matches, surname: 'Demo' },
+        { givenName: 'Pieter', id: 4, matches, surname: 'Voorbeeld' },
+      ],
+      position: 2,
+    },
+  ]
+  const toggle = () => screen.getByRole('button', { name: 'Wedstrijden van Wouter Proefman' })
+
+  it('gives only a row with one player and matches an arrow, and every row a cell for it', () => {
+    const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
+
+    expect(screen.getAllByRole('button')).toHaveLength(1)
+    expect(toggle().getAttribute('aria-expanded')).toBe('false')
+    const dataRows = container.querySelectorAll('.hf-top-scorers-table > tbody > tr:not(.hf-top-scorers-panel)')
+
+    expect(dataRows).toHaveLength(3)
+    expect([...dataRows].map((row) => row.children.length)).toEqual([4, 4, 4])
+    expect(container.querySelector('.hf-top-scorers')?.classList.contains('hf-top-scorers-expandable')).toBe(true)
+    expect(container.querySelector('thead .hf-top-scorers-toggle')?.textContent).toBe('Wedstrijden')
+  })
+
+  it('keeps the matches hidden until the arrow is pressed, and hides them again', () => {
+    const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
+    const panel = container.querySelector<HTMLElement>('.hf-top-scorers-panel')
+
+    expect(panel?.hidden).toBe(true)
+    expect(toggle().getAttribute('aria-controls')).toBe(panel?.id)
+
+    fireEvent.click(toggle())
+
+    expect(toggle().getAttribute('aria-expanded')).toBe('true')
+    expect(panel?.hidden).toBe(false)
+
+    fireEvent.click(toggle())
+
+    expect(toggle().getAttribute('aria-expanded')).toBe('false')
+    expect(panel?.hidden).toBe(true)
+  })
+
+  it('shows each match with its day, its short line and its minutes, under a table that names them', () => {
+    const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
+    const table = container.querySelector<HTMLElement>('.hf-top-scorers-panel table')!
+    const lines = [...table.querySelectorAll(':scope > tbody > tr')].map((row) =>
+      [...row.children].map((cell) => cell.textContent?.replaceAll(/\s+/gu, ' ').trim()),
+    )
+
+    expect(table.querySelector('caption')?.textContent).toBe('De wedstrijden waarin Wouter Proefman scoorde')
+    expect(lines[0]?.[0]).toBe('za 24 okt')
+    expect(lines[0]?.[1]).toContain('Testclub thuis 2–0')
+    expect(lines[0]?.[2]).toBe("12', 67'")
+    expect(lines[1]?.[1]).toContain('Voorbeeld United uit 3–1')
+    expect(table.querySelector('time')?.getAttribute('datetime')).toBe('2026-10-24')
+    expect(table.querySelector('a')?.getAttribute('href')).toBe('#wedstrijd-1')
+    expect([...table.querySelectorAll('thead th')].map((cell) => cell.textContent)).toEqual([
+      'Datum',
+      'Wedstrijd',
+      'Minuten',
+    ])
+  })
+
+  it('leaves a table without matches as it was: no arrow column and no row for matches', () => {
+    const { container } = render(<TopScorersTable {...props} />)
+
+    expect(screen.queryAllByRole('button')).toHaveLength(0)
+    expect(container.querySelector('.hf-top-scorers-toggle, .hf-top-scorers-panel')).toBeNull()
+    expect(container.querySelector('.hf-top-scorers')?.classList.contains('hf-top-scorers-expandable')).toBe(false)
+  })
+
+  it('sends no arrow without JavaScript, and keeps the matches hidden', () => {
+    const html = renderToString(<TopScorersTable caption={props.caption} rows={withMatches} />)
+
+    expect(html).not.toContain('<button')
+    expect(html).toMatch(/<tr class="hf-top-scorers-panel" hidden/u)
   })
 })

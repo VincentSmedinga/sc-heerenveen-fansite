@@ -1,4 +1,4 @@
-import { expect } from 'storybook/test'
+import { expect, userEvent } from 'storybook/test'
 
 import preview from '#.storybook/preview'
 
@@ -13,7 +13,10 @@ const meta = preview.meta({
   argTypes: {
     caption: { description: 'De tekst van het bijschrift, dat alleen een schermlezer krijgt.' },
     figure: { description: 'De kolom die de lijst telt, uit `tableColumns`: doelpunten, assists of minuten.' },
-    rows: { description: 'De plaatsen van boven naar beneden, met de doelpunten en een of meer spelers.' },
+    rows: {
+      description:
+        'De plaatsen van boven naar beneden, met de doelpunten en een of meer spelers. Een rij met één speler die `matches` heeft, opent met een pijl aan het einde.',
+    },
     scaleTo: {
       description:
         'De doelpunten die een hele balk vullen. Een tabel met alleen een later deel van de lijst geeft hier de doelpunten van de topscorer van de hele lijst.',
@@ -37,6 +40,7 @@ const meta = preview.meta({
           'De doelpuntenmakers van sc Heerenveen in het seizoen, als echte `table`: iedereen die scoorde, van veel naar weinig doelpunten, met de plaats, de speler en een balk bij de doelpunten.',
           'Spelers met evenveel doelpunten hebben dezelfde plaats; een korte lijst voegt ze samen in één rij, een lange lijst houdt een rij per speler. Met `figure` telt de lijst iets anders, zoals de assists of de minuten.',
           'Met `secondFigure` krijgt de tabel een tweede kolom met cijfers, zoals de gele en de rode kaarten. De plaats volgt dan beide samen, dus er is geen balk en geen vette kolom.',
+          'Een speler die alleen op zijn plaats staat, kan een rij hebben die opent: met `matches` krijgt de rij een pijl aan het einde, en onder de rij staan dan de wedstrijden waarin hij scoorde, als korte regels met een link. Zonder script is er geen pijl en blijft de tabel zoals hij was.',
           'De balk is versiering die een schermlezer overslaat, en op een te smalle plek verdwijnt hij. Zonder doelpunten geeft de pagina geen tabel maar een zin in de kaart.',
           'Hij is gebouwd uit `PlaceCell`, `PlayerName` en `Bar`, met de kolommen uit `tableColumns`, in een `Card` onder een kop van niveau 2.',
         ].join('\n'),
@@ -335,4 +339,65 @@ export const LongNames = meta.story({
     await expect(brokenWords(canvasElement.querySelectorAll('tbody th'))).toEqual([])
   },
   render: render('20rem', longNameRows),
+})
+
+// Made-up matches of the top scorer: each gets a short line with a link.
+const scorerMatches = [
+  {
+    date: '2026-10-24',
+    dateText: 'za 24 okt',
+    goalsAgainst: 0,
+    goalsFor: 2,
+    home: true,
+    id: 1,
+    minutes: "12', 67'",
+    opponent: 'Testclub',
+  },
+  {
+    date: '2026-10-10',
+    dateText: 'za 10 okt',
+    goalsAgainst: 4,
+    goalsFor: 4,
+    home: false,
+    id: 2,
+    minutes: "45'",
+    opponent: 'Voorbeeld Boys',
+  },
+  {
+    date: '2026-09-26',
+    dateText: 'za 26 sep',
+    goalsAgainst: 1,
+    goalsFor: 0,
+    home: false,
+    id: 3,
+    minutes: "90'",
+    opponent: 'Proef United',
+  },
+].map((match) => ({ ...match, href: `#wedstrijd-${match.id}` }))
+
+const matchRows: TopScorersTableRow[] = [
+  {
+    goals: 8,
+    players: [{ givenName: 'Wouter', id: 1, matches: scorerMatches, surname: 'Proefman' }],
+    position: 1,
+  },
+  ...rows.slice(1),
+]
+
+export const WithMatches = meta.story({
+  name: 'Met een rij die opent, met de wedstrijden van de speler',
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole('button', { name: 'Wedstrijden van Wouter Proefman' })
+
+    await expect(button).toHaveAttribute('aria-expanded', 'false')
+    // The other rows have no matches, so they have no arrow.
+    await expect(canvas.getAllByRole('button')).toHaveLength(1)
+
+    await userEvent.click(button)
+
+    await expect(button).toHaveAttribute('aria-expanded', 'true')
+    await expect(canvas.getByRole('table', { name: 'De wedstrijden waarin Wouter Proefman scoorde' })).toBeVisible()
+    await expect(canvas.getByRole('link', { name: /Testclub thuis/u })).toBeVisible()
+  },
+  render: render('32rem', matchRows),
 })
