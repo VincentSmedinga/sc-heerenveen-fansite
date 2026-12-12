@@ -262,7 +262,13 @@ export function LiveEventForm({
                 label="Naam van de speler"
                 required={false}
               >
-                <Input autoComplete="off" defaultValue={values.naam ?? ''} name="naam" />
+                <Input
+                  autoComplete="off"
+                  autoCorrect="off"
+                  defaultValue={values.naam ?? ''}
+                  name="naam"
+                  spellCheck={false}
+                />
               </Field>
               {choose('assist', 'Assist', players, undefined, false)}
               <Field error={errors[fieldId(kind, 'soort')]} id={fieldId(kind, 'soort')} label="Soort doelpunt">

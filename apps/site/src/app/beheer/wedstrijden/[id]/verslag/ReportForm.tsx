@@ -316,6 +316,8 @@ export function ReportFields() {
       <Input
         aria-describedby={opponent && offered ? opponentNamesHintId : undefined}
         autoComplete="off"
+        // A player's name is no word for the browser to correct.
+        {...(narrow ? {} : { autoCorrect: 'off', spellCheck: false })}
         defaultValue={row[field] ?? ''}
         inputMode={narrow ? 'numeric' : undefined}
         list={opponent && offered ? opponentNamesId : undefined}
