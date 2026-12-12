@@ -107,6 +107,19 @@ describe('the names of the opponent in the form of a report (#1542)', () => {
     expect(document.querySelector('input[name="speler-wij-1-rugnummer"]')?.hasAttribute('list')).toBe(false)
   })
 
+  it('keeps the browser from correcting the name of a player, and from touching a shirt number', () => {
+    withNames(undefined)
+
+    const name = document.querySelector('input[name="speler-zij-1-naam"]')
+    const number = document.querySelector('input[name="speler-wij-1-rugnummer"]')
+
+    expect(name?.getAttribute('autocorrect')).toBe('off')
+    expect(name?.getAttribute('spellcheck')).toBe('false')
+    expect(name?.closest('form')?.getAttribute('autocomplete')).toBe('off')
+    expect(number?.hasAttribute('autocorrect')).toBe(false)
+    expect(number?.hasAttribute('spellcheck')).toBe(false)
+  })
+
   it('has a plain field when there are no names', () => {
     withNames(undefined)
 

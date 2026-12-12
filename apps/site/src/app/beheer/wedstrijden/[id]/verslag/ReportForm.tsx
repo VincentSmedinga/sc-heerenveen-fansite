@@ -316,6 +316,8 @@ export function ReportFields() {
       <Input
         aria-describedby={opponent && offered ? opponentNamesHintId : undefined}
         autoComplete="off"
+        // A player's name is no word for the browser to correct.
+        {...(narrow ? {} : { autoCorrect: 'off', spellCheck: false })}
         defaultValue={row[field] ?? ''}
         inputMode={narrow ? 'numeric' : undefined}
         list={opponent && offered ? opponentNamesId : undefined}
@@ -796,6 +798,9 @@ export function ReportFields() {
   return (
     <Form
       action={formAction}
+      // Safari offered the names in the contacts of the editor to a field of a name, also with
+      // `off` on the field itself, so the form says it too.
+      autoComplete="off"
       id={formId}
       key={`${state.version}-${restored}`}
       onBlur={(event) => {

@@ -215,7 +215,7 @@ export function LiveEventForm({
         <Text appearance="meta" role="status">
           {cleared || (state.saved ?? '')}
         </Text>
-        <Form action={formAction} key={state.version}>
+        <Form action={formAction} autoComplete="off" key={state.version}>
           <RadioGroup
             error={errors[fieldId(kind, 'kant')]}
             id={fieldId(kind, 'kant')}
@@ -262,7 +262,13 @@ export function LiveEventForm({
                 label="Naam van de speler"
                 required={false}
               >
-                <Input autoComplete="off" defaultValue={values.naam ?? ''} name="naam" />
+                <Input
+                  autoComplete="off"
+                  autoCorrect="off"
+                  defaultValue={values.naam ?? ''}
+                  name="naam"
+                  spellCheck={false}
+                />
               </Field>
               {choose('assist', 'Assist', players, undefined, false)}
               <Field error={errors[fieldId(kind, 'soort')]} id={fieldId(kind, 'soort')} label="Soort doelpunt">
