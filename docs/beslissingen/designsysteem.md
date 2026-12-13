@@ -4814,6 +4814,7 @@
   Liggend loopt de rij van boven naar beneden, en met meer spreiding valt de naam van de onderste speler buiten het veld.
 - **Alternatieven:** de rij verspringen; elke rij breder maken (bij drie of minder is er al ruimte genoeg).
 - **Later:** zie _Elke rij op het veld is even hoog als eerst, en groeit alleen als een naam meer vraagt_ (30 november 2026): liggend komt de plaats van boven naar beneden nu uit een raster, en daar heeft een rij van vier geen eigen breedte.
+- **Later:** zie _Op een te smal veld breken de rijen in regels van twee_ (13 december 2026): op een te smal veld staan er hoogstens twee spelers naast elkaar, en geldt de 92 procent niet.
 
 ## Een tabel met "Toon meer" heeft op een smal scherm minder ruimte tussen de kolommen
 
