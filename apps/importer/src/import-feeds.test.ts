@@ -1384,6 +1384,31 @@ describe('importing the feeds of ESPN NL, the way the register has it', () => {
     return storedFeed(row?.id ?? 0)
   }
 
+  /** Both feeds of ESPN NL, as the seed registers them, read from `/rss/0` and `/rss/1`. */
+  async function bothEspnFeeds(origin: string) {
+    await seedSources(database.db)
+
+    const rows = await database.db
+      .select({ id: feeds.id, url: feeds.url })
+      .from(feeds)
+      .innerJoin(sources, eq(feeds.sourceId, sources.id))
+      .where(eq(sources.domain, 'www.espn.nl'))
+
+    expect(rows.map((feed) => feed.url)).toEqual([
+      'https://www.espn.nl/espn/rss/soccer/news',
+      'https://www.espn.nl/espn/rss/news',
+    ])
+
+    for (const [index, feed] of rows.entries()) {
+      await database.db
+        .update(feeds)
+        .set({ url: `${origin}/rss/${index}` })
+        .where(eq(feeds.id, feed.id))
+    }
+
+    return rows.map((feed) => feed.id)
+  }
+
   it('reads the feed, gives every item its value and counts them', async () => {
     const server = await serve(sample)
     const feed = await espnFeed(server.origin)
@@ -1456,35 +1481,98 @@ describe('importing the feeds of ESPN NL, the way the register has it', () => {
 
   it('stores an item once when the football feed and the general feed both have it', async () => {
     const server = await serve(sample, { '/rss/0': reply(200, sample, xml), '/rss/1': reply(200, sample, xml) })
-
-    await seedSources(database.db)
-
-    const espnFeeds = await database.db
-      .select({ id: feeds.id, url: feeds.url })
-      .from(feeds)
-      .innerJoin(sources, eq(feeds.sourceId, sources.id))
-      .where(eq(sources.domain, 'www.espn.nl'))
-
-    expect(espnFeeds.map((feed) => feed.url)).toEqual([
-      'https://www.espn.nl/espn/rss/soccer/news',
-      'https://www.espn.nl/espn/rss/news',
-    ])
-
     // Both registered feeds serve the same made-up items.
-    for (const [index, feed] of espnFeeds.entries()) {
-      await database.db
-        .update(feeds)
-        .set({ url: `${server.origin}/rss/${index}` })
-        .where(eq(feeds.id, feed.id))
-    }
+    const [football = 0, general = 0] = await bothEspnFeeds(server.origin)
 
-    const first = await importFeed(database.db, fetcherFor(servers), await storedFeed(espnFeeds[0]?.id ?? 0), espnRun)
-    const second = await importFeed(database.db, fetcherFor(servers), await storedFeed(espnFeeds[1]?.id ?? 0), espnRun)
+    const first = await importFeed(database.db, fetcherFor(servers), await storedFeed(football), espnRun)
+    const second = await importFeed(database.db, fetcherFor(servers), await storedFeed(general), espnRun)
 
     expect(first).toMatchObject({ added: 7 })
     expect(second).toMatchObject({ added: 0 })
     expect(await itemsInDatabase()).toHaveLength(7)
   })
+
+  // ESPN writes Dutch time with the zone EST; on 26 October it is an hour ahead of UTC.
+  const at = (hour: string) => `Mon, 26 Oct 2026 ${hour}:00:00 EST`
+
+  /** Imports the feed, changes what it serves and imports it again. */
+  async function importEspnTwice(before: string, after: string) {
+    let body = before
+    const server = await serve((request, response) => reply(200, body, xml)(request, response))
+    const feed = await espnFeed(server.origin)
+
+    await importFeed(database.db, fetcherFor(servers), feed, espnRun)
+    body = after
+
+    return importFeed(database.db, fetcherFor(servers), await storedFeed(feed.id), espnRun)
+  }
+
+  it('keeps the time of a known item when the feed gives a later one', async () => {
+    const report = await importEspnTwice(
+      feedWith(entry('e1', { pubDate: at('10') })),
+      feedWith(entry('e1', { pubDate: at('12') })),
+    )
+
+    expect(report).toMatchObject({ added: 0, unchanged: 1, updated: 0 })
+    expect((await itemsInDatabase())[0]?.publishedAt).toEqual(new Date('2026-10-26T09:00:00Z'))
+  })
+
+  it('takes the time of a known item when the feed gives an earlier one', async () => {
+    const report = await importEspnTwice(
+      feedWith(entry('e1', { pubDate: at('10') })),
+      feedWith(entry('e1', { pubDate: at('08') })),
+    )
+
+    expect(report).toMatchObject({ added: 0, unchanged: 0, updated: 1 })
+    expect((await itemsInDatabase())[0]?.publishedAt).toEqual(new Date('2026-10-26T07:00:00Z'))
+  })
+
+  it('takes the new headline, link and relevance of a known item, and keeps its time', async () => {
+    const report = await importEspnTwice(
+      feedWith(entry('e1', { pubDate: at('10'), title: 'Het programma van het weekend' })),
+      feedWith(
+        entry('e1', { link: 'https://krant.test/nieuw', pubDate: at('12'), title: 'sc Heerenveen wint van Utrecht' }),
+      ),
+    )
+
+    expect(report).toMatchObject({ added: 0, updated: 1 })
+    expect((await itemsInDatabase())[0]).toMatchObject({
+      publishedAt: new Date('2026-10-26T09:00:00Z'),
+      relevance: 'relevant',
+      title: 'sc Heerenveen wint van Utrecht',
+      url: 'https://krant.test/nieuw',
+    })
+  })
+
+  it.each([
+    ['the football feed', '08', '12'],
+    ['the general feed', '12', '08'],
+  ])(
+    'keeps the earliest time of the two feeds, when %s has it, and counts the next run as unchanged',
+    async (_, football, general) => {
+      const server = await serve(sample, {
+        '/rss/0': reply(200, feedWith(entry('e1', { pubDate: at(football) })), xml),
+        '/rss/1': reply(200, feedWith(entry('e1', { pubDate: at(general) })), xml),
+      })
+      const ids = await bothEspnFeeds(server.origin)
+      const run = async () => {
+        const reports = []
+
+        for (const id of ids) {
+          reports.push(await importFeed(database.db, fetcherFor(servers), await storedFeed(id), espnRun))
+        }
+
+        return reports
+      }
+
+      await run()
+
+      for (const report of await run()) {
+        expect(report).toMatchObject({ added: 0, unchanged: 1, updated: 0 })
+      }
+      expect((await itemsInDatabase()).map((row) => row.publishedAt)).toEqual([new Date('2026-10-26T07:00:00Z')])
+    },
+  )
 
   it('does not read EST as Dutch time for another source', async () => {
     const server = await serve(sample)

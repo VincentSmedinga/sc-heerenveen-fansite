@@ -1661,6 +1661,8 @@
 - **Daarna:** schriftelijk toestemming vragen aan Disney hoort bij #35; de projecteigenaar nam het voorbehoud van Disney aan bij het goedkeuren van het issue.
 - **Later:** zie _ESPN NL leest ook de algemene feed_.
   Het register heeft nu twee feeds voor ESPN NL.
+- **Later:** zie _Van een bekend bericht van ESPN bewaren we de vroegste tijd_ in [`importer.md`](importer.md).
+  De tijd van een bekend bericht gaat niet meer met de feed mee als die later is.
 
 ## We nemen De Gelderlander na het relevantiefilter
 
