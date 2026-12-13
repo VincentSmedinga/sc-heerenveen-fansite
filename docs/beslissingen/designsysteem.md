@@ -6958,7 +6958,7 @@
 - **Besluit:** staat er een `List` met `lines` in een `Disclosure`, dan is de ruimte links en rechts in een venster smaller dan 20em kleiner (#2096).
   De grens is die van een telefoon met grotere tekst; bij gewone tekst verandert er niets.
   De uitklapper zonder rand (`plain`) had die ruimte al niet.
-- **Waarom:** op 320 pixels met tekst op 200 procent was zo'n regel 124 pixels breed, en de datum "28 mrt 2026" met haar punt 177.
+- **Waarom:** op 320 pixels met tekst op 200 procent was zo'n regel 124 pixels breed, en een datum met haar punt tot 177 pixels.
   De datum brak dan middenin.
   Met minder ruimte is de regel 180 pixels.
   Dit geldt ook voor "Tegen ons" op een spelerspagina.
