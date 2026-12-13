@@ -569,11 +569,11 @@
 
 @layer hf.components {
   /*
-   * A ranking that needs all its columns (`stickyColumns`): the place and the row header stay at
-   * the start of the block while the figures scroll sideways. Only where the block has room for
-   * figures beside them: the limit is in em, so it moves with the size of the browser's text, and
-   * with large text on a phone nothing is stuck and the whole table scrolls. It is a query on the
-   * block, so it works without JavaScript.
+   * A ranking that needs all its columns (`stickyColumns`): the place and the row header stay
+   * at the start of the block while the figures scroll sideways. Only where the block has room
+   * for figures beside them: the limit is in em, so it moves with the size of the browser's
+   * text, and with large text on a phone nothing is stuck and the whole table scrolls. It is a
+   * query on the block, so it works without JavaScript.
    */
   @container hf-table (inline-size >= 14em) {
     /*
@@ -591,8 +591,8 @@
     }
 
     /*
-     * The cells that stay are opaque, so no figure shows through them. `:where` keeps the fill of
-     * a highlighted row and of a total above this one.
+     * The cells that stay are opaque, so no figure shows through them. `:where` keeps the fill
+     * of a highlighted row and of a total above this one.
      */
     :where(.hf-data-table-sticky) tr > :first-child,
     :where(.hf-data-table-sticky-place) tr > :nth-child(2) {
@@ -603,9 +603,10 @@
     }
 
     /*
-     * The name stays beside the place, so the column of places has a width that is known without
-     * a script: room for its digits, the space of the cell and the bar of a highlighted row. It
-     * is in em and not ch, because the name is heavier than the place and `ch` would differ.
+     * The name stays beside the place, so the column of places has a width that is known
+     * without a script: room for its digits, the space of the cell and the bar of a highlighted
+     * row. It is in em and not ch, because the name is heavier than the place and `ch` would
+     * differ.
      */
     .hf-data-table-sticky-place {
       --hf-data-table-place: calc(var(--hf-data-table-place-digits) * 0.65em + 2 * var(--hf-space-s) + 0.25rem);
@@ -623,8 +624,9 @@
     }
 
     /*
-     * The columns that stay take at most 65% of the block, so figures are always left to scroll. A
-     * name gets 8em where that fits, so a club is on one line and only a long name wraps.
+     * The columns that stay take at most 65% of the block, so figures are always left to
+     * scroll. A name gets 8em where that fits, so a club is on one line and only a long name
+     * wraps.
      */
     .hf-data-table.hf-data-table-sticky:not(.hf-data-table-sticky-place) :is(thead, tbody) tr > :first-child,
     .hf-data-table.hf-data-table-sticky-place :is(thead, tbody) tr > :nth-child(2) {
@@ -635,9 +637,9 @@
     }
 
     /*
-     * A button or a link in a column that scrolls, such as the header of a column that sorts, can
-     * stand under the columns that stay. The margin makes the browser scroll it clear of them when
-     * it takes the focus (WCAG 2.4.11).
+     * A button or a link in a column that scrolls, such as the header of a column that sorts,
+     * can stand under the columns that stay. The margin makes the browser scroll it clear of
+     * them when it takes the focus (WCAG 2.4.11).
      */
     .hf-data-table-sticky:not(.hf-data-table-sticky-place) tr > :nth-child(n + 2) :is(a, button),
     .hf-data-table-sticky-place tr > :nth-child(n + 3) :is(a, button) {

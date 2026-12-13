@@ -42,8 +42,8 @@
    * The transparent card sets none of them, so what is in it keeps its own colour. The base is
    * a :where() so a surface below wins without a specificity fight.
    *
-   * A surface also gives its background, --hf-card-background, for a part that has to cover what
-   * moves behind it, such as the columns that stay while a table scrolls (data-table.css).
+   * A surface also gives its background, --hf-card-background, for a part that has to cover
+   * what moves behind it, such as the columns that stay while a table scrolls (data-table.css).
    */
   :where(.hf-card:not(.hf-card-transparent)) {
     --hf-card-background: var(--hf-colour-background-surface);
