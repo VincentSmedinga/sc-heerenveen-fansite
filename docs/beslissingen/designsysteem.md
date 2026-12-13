@@ -5863,6 +5863,8 @@
 - **Nadeel:** de pagina moet de rijen per stap uitrekenen en meegeven, drie sets in plaats van één.
   Een naam die in geen enkele stap een rij heeft, staat er niet, en de pagina moet dan de tekst erbij geven.
 - **Buiten dit besluit:** een tooltip met de trainer van een seizoen, en het uitrekenen van de vlakken uit de periodes (#1825).
+- **Later:** sinds 13 december 2026 zijn er zeven breedtestappen in plaats van drie (#2029); zie _De namen van de vlakken in `BarChart` hebben zeven breedtestappen_.
+  De vormen `from`, `to`, `apart`, `places` en de tinten blijven.
 
 ## `ShowAll` kan alleen op een smal blok verbergen, en `PlayerList` kan drie kolommen hebben
 
@@ -6606,3 +6608,18 @@
 - **Waarom:** een strafschop is zo op de hele site te herkennen.
   Met drie kolommen schoof de tabel op een telefoon van 320 pixels zijwaarts zodra een rij openging (279 pixels in een blok van 254).
 - **Alternatieven:** de minuten als tekst met "str." erin (dan hoort een schermlezer "str." en ontbreekt de afkorting); "strafschop" voluit in de kolom; de datumkolom altijd weglaten (op een breder scherm staat hij goed); de tabel in het blok omzetten naar blokken met CSS (dan kan een browser de tabel voor een schermlezer verliezen).
+
+## De namen van de vlakken in `BarChart` hebben zeven breedtestappen
+
+- **Datum:** 13 december 2026
+- **Besluit:** `barChartSliceSteps` heeft zeven stappen, elk genoemd naar de breedte van de grafiek waarop hij begint: `from0`, `from8`, `from12`, `from18`, `from20`, `from32` en `from56` (#2029).
+  - **De breedtes** zijn in rem, dus ze volgen de tekstgrootte: met tekst op 200 procent telt een grafiek als half zo breed.
+    8, 12, 18, 20 en 32 rem zijn breedtes die de grafiek al had voor zijn getallen (#1794).
+  - **Rijen en grootte:** onder 32 rem vijf rijen en namen van 10,5 pixels, vanaf 32 rem namen van 12 pixels, en vanaf 56 rem vier rijen.
+    De naamzone wordt dus niet hoger dan voorheen.
+  - **De klassen** van een naam volgen de stap: `hf-bar-chart-name-off-<stap>` en `-end-<stap>`, en elke stap in de CSS toont weer wat de stap ervoor wegliet.
+  - **`readerLetterSpacing`,** de 0,12 em van WCAG 1.4.12, komt uit het pakket, zodat een pagina de breedte van een naam er ook mee telt.
+- **Waarom:** met alleen een stap onder 32 rem rekende de pagina voor een plot van 254 pixels, terwijl die met tekst op 200 procent maar ongeveer 6 rem breed is.
+  De twee extra breedtes, 18 en 20 rem, houden op gewone telefoons zoveel mogelijk namen.
+- **Alternatieven:** de browser de namen laten meten (flikkert en werkt niet zonder JavaScript); minder stappen (op een telefoon van 360 tot 430 pixels staan er dan minder namen); container queries in em (volgen de tekst van de kaart, niet die van de lezer).
+- **Nadeel:** een pagina geeft zeven sets rijen mee in plaats van drie, en de CSS heeft per stap een eigen blok.

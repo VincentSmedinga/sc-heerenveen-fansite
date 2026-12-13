@@ -517,7 +517,8 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Onder de grafiek staan wat ze toont, waar de cijfers staan, de afgetrokken punten en de seizoenen in de Eerste divisie; onder de tabel de link, wat de cijfers tellen en welke competitiewedstrijden ontbreken.
   De vier kerngetallen (`historyKeyFigures`) zijn het aantal seizoenen met een wedstrijd van de keuze, de wedstrijden, gewonnen–gelijk–verloren en de doelpunten.
   De hoofdtrainers in Seizoen voor seizoen: de periodes uit de tabel met de staf snijden de grafiek in vlakken met de achternamen erin, en onder de grafiek staat het ingeklapte lijstje "De 18 hoofdtrainers met hun periode" (`PlaceBySeasonCard`, `CoachPeriods`).
-  `coachSlicesOf` (`coachSlices.ts`) zet de periodes op de plekken van de grafiek, en `nameRowsOf` (`nameRows.ts`) geeft elke naam een rij voor de drie breedtestappen van `BarChart`, uit de letterbreedtes in `name-widths.json`.
+  `coachSlicesOf` (`coachSlices.ts`) zet de periodes op de plekken van de grafiek, en `nameRowsOf` (`nameRows.ts`) geeft elke naam een rij voor elke breedtestap van `BarChart`, uit de letterbreedtes in `name-widths.json` en met de letterafstand van WCAG 1.4.12.
+  De huidige hoofdtrainer krijgt als eerste een rij.
   Dat bestand maakt `pnpm --filter site measure-name-widths`; draai het opnieuw als het lettertype of zijn versie verandert, en controleer daarna de rijen met `pnpm test`.
   De breedte van de plot per stap staat in `name-plots.ts`, en `e2e/coach-slices.spec.ts` meet ze in de browser.
   Zonder staf, of zonder hoofdtrainer met een periode, is de grafiek alleen de lijn.

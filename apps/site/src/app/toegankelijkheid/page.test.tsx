@@ -81,9 +81,9 @@ describe('the page Toegankelijkheid', () => {
     expect(html).not.toMatch(/<[ou]l/)
   })
 
-  it('says that the pages do not scroll sideways with large text, and what does not work yet', () => {
+  it('says that the pages do not scroll sideways with large text, and names no open problem', () => {
     expect(html).toContain('ook op 320 pixels breed met tekst op 200% of een ruimere tekstafstand.')
-    expect(html).toContain('Wel lopen dan boven de grafiek Seizoen voor seizoen soms namen van trainers door elkaar.')
+    expect(html).not.toContain('Wel lopen')
     expect(plain).not.toMatch(/zijwaarts, net als/)
   })
 
