@@ -69,9 +69,9 @@ describe('the room between the columns of figures', () => {
       // The table of a shoot-out holds names; its columns of figures have the room of one. A
       // table of fields is laid out as a list of fields where it is narrow.
       .filter((rule) => !/^components\/(?:match-penalty-series|input-table)\//u.test(rule))
-      // The cell of a row that opens (the nested `> td` of its panel) holds a block of matches
-      // that has its own space, and is no column of figures.
-      .filter((rule) => !/^components\/top-scorers-table\/.*> td \{/u.test(rule))
+      // The cell of a row that opens holds a block of matches that has its own space, and is no
+      // column of figures.
+      .filter((rule) => !/^components\/top-scorers-table\/.*tr\.hf-top-scorers-panel > td \{/u.test(rule))
 
     expect(tighter).toEqual([])
   })

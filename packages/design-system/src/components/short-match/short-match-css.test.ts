@@ -20,6 +20,10 @@ describe('short-match.css', () => {
     expect(rule('.hf-short-match-draw')).toMatch(/color: var\(--hf-colour-outcome-draw\)/u)
   })
 
+  it('never gives a club name a hyphen (#1960)', () => {
+    expect(rule('.hf-short-match')).toMatch(/hyphens: manual/u)
+  })
+
   it('makes the result bold and keeps it in one piece, so colour is not the only sign', () => {
     expect(rule('.hf-short-match-result')).toMatch(/font-weight: var\(--hf-figure-font-weight\)/u)
     expect(rule('.hf-short-match-result')).toMatch(/white-space: nowrap/u)

@@ -144,7 +144,7 @@ export const MomentWithoutPage = meta.story({
               {
                 competitions: 'Eredivisie 2',
                 href: '#2003-04',
-                moment: { note: '10 april 2004 · hattrick: 25′, 30′ en 32′', title: 'Testclub – Testteam 3–1' },
+                moment: { note: '10 april 2004 · hattrick: 25’, 30’ en 32’', title: 'Testclub – Testteam 3–1' },
                 season: '2003/04',
               },
             ],

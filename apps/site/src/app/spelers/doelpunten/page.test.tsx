@@ -13,7 +13,9 @@ import {
   getPersonTraits,
   getReportSeasons,
 } from '#src/matches'
+import { TopScorers } from '#src/MatchViews'
 import { getReportAddresses } from '#src/report-data'
+import { scorerMatchesOf } from '#src/scorer-matches'
 import { getSeasonPlayerStats } from '#src/season-player-stats'
 import { matchData } from '#src/test-matches'
 import { withoutIcons } from '#src/without-icons'
@@ -572,7 +574,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
   it('puts the matches of each scorer under its row, linked when the match has a page', async () => {
     vi.mocked(getMatchData).mockResolvedValue({
       ...matchData,
-      matches: withGoals([goal('Speler A', { minute: 12 }), goal('Speler A', { minute: 67 })]),
+      matches: withGoals([goal('Speler A', { minute: 12 }), goal('Speler A', { minute: 67, penalty: true })]),
     })
     vi.mocked(getReportSeasons).mockResolvedValue(['2026/27'])
     vi.mocked(getReportAddresses).mockResolvedValue(
@@ -580,14 +582,30 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
     )
 
     const html = await render()
-    const panel = /<tr class="hf-top-scorers-panel"[^>]*>(.*?)<\/td><\/tr>/s.exec(html)?.[1] ?? ''
+    const panel = /<tr class="hf-top-scorers-panel"[^>]*>(.*?)<\/div><\/td><\/tr>/s.exec(html)?.[1] ?? ''
 
     expect(panel).toContain('De wedstrijden waarin Speler A scoorde')
     expect(panel).toContain('href="/wedstrijden/2026-27/2026-09-20-oud-resultaat"')
-    expect(panel).toContain('12′, 67′')
+    expect(panel.replaceAll(/<[^>]+>|<!-- -->/g, '')).toContain('12’, 67’ str., strafschop')
+    expect(panel).toContain('str.: strafschop')
     // Without a script the panel stays closed and the row has no button.
     expect(html).toContain('<tr class="hf-top-scorers-panel" hidden')
     expect(html).not.toContain('aria-controls')
+  })
+
+  it('gives the row of a scorer without matches no arrow and no row under it', () => {
+    const html = renderToStaticMarkup(
+      <TopScorers
+        competition="all"
+        matches={withGoals([goal('Speler A'), goal('Speler B')])}
+        scorerMatches={scorerMatchesOf(withGoals([goal('Speler A')]), 'all', new Map(), now)}
+        season="2026/27"
+      />,
+    )
+
+    expect(html.match(/<tr class="hf-top-scorers-panel"/g)).toHaveLength(1)
+    expect(html).toContain('De wedstrijden waarin Speler A scoorde')
+    expect(html).not.toContain('De wedstrijden waarin Speler B scoorde')
   })
 
   it('shows the matches of a scorer as plain text when the season has no pages for them', async () => {
@@ -596,7 +614,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
       matches: withGoals([goal('Speler A')]),
     })
 
-    const panel = /<tr class="hf-top-scorers-panel"[^>]*>(.*?)<\/td><\/tr>/s.exec(await render())?.[1] ?? ''
+    const panel = /<tr class="hf-top-scorers-panel"[^>]*>(.*?)<\/div><\/td><\/tr>/s.exec(await render())?.[1] ?? ''
 
     expect(panel).toContain('De wedstrijden waarin Speler A scoorde')
     expect(panel).not.toContain('<a ')

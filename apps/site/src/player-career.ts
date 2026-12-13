@@ -114,9 +114,9 @@ export const dayText = (day: string) => dayFormat.format(new Date(`${day}T12:00:
 export const listText = (words: readonly string[]) =>
   words.length < 2 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} en ${words.at(-1)}`
 
-/** The minute of a goal with its added time, such as `25′` or `90+2′`. */
+/** The minute of a goal with its added time, such as `25’` or `90+2’`. */
 export const minuteText = ({ minute, stoppage }: CareerGoal) =>
-  minute === undefined ? undefined : `${minute}${stoppage === undefined ? '' : `+${stoppage}`}′`
+  minute === undefined ? undefined : `${minute}${stoppage === undefined ? '' : `+${stoppage}`}’`
 
 const countWords: Record<number, string> = { 2: 'twee', 4: 'vier', 5: 'vijf', 6: 'zes', 7: 'zeven', 8: 'acht' }
 
@@ -203,7 +203,7 @@ export function matchTitle({ goalsAgainst, goalsFor, home, opponent }: CareerMat
   return `${clubs.join(' – ')}${withScore ? ` ${score}` : ''}`
 }
 
-/** What happened in the match, with the minutes we know: "hattrick: 25′, 30′ en 32′". */
+/** What happened in the match, with the minutes we know: "hattrick: 25’, 30’ en 32’". */
 export function momentText({ goals, kind }: Pick<CareerMomentChoice, 'goals' | 'kind'>) {
   const minutes = listText(goals.flatMap((goal) => minuteText(goal) ?? []))
   const what = {

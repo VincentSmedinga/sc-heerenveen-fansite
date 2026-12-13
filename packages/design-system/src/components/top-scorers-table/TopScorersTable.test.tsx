@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
+import { userEvent } from 'storybook/test'
 import { describe, expect, it } from 'vitest'
 
 import { tableColumns } from '../table-columns'
-import { TopScorersTable, type TopScorersTableRow } from './TopScorersTable'
+import { TopScorersTable, type TopScorersTableMinute, type TopScorersTableRow } from './TopScorersTable'
 
 const rows: TopScorersTableRow[] = [
   { goals: 8, players: [{ givenName: 'Wouter', id: 1, surname: 'Proefman' }], position: 1 },
@@ -513,7 +514,7 @@ describe('TopScorersTable with matches', () => {
       home: true,
       href: '#wedstrijd-1',
       id: 1,
-      minutes: "12', 67'",
+      minutes: [{ text: '12’' }, { penalty: true, text: '67’' }],
       opponent: 'Testclub',
     },
     {
@@ -523,7 +524,7 @@ describe('TopScorersTable with matches', () => {
       goalsFor: 1,
       home: false,
       id: 2,
-      minutes: "90+2'",
+      minutes: [{ text: '90+2’' }],
       opponent: 'Voorbeeld United',
     },
   ]
@@ -582,7 +583,8 @@ describe('TopScorersTable with matches', () => {
     expect(table.querySelector('caption')?.textContent).toBe('De wedstrijden waarin Wouter Proefman scoorde')
     expect(lines[0]?.[0]).toBe('za 24 okt')
     expect(lines[0]?.[1]).toContain('Testclub thuis 2–0')
-    expect(lines[0]?.[2]).toBe("12', 67'")
+    expect(lines[0]?.[2]).toBe('12’, 67’ str., strafschop')
+    expect(lines[1]?.[2]).toBe('90+2’')
     expect(lines[1]?.[1]).toContain('Voorbeeld United uit 3–1')
     expect(table.querySelector('time')?.getAttribute('datetime')).toBe('2026-10-24')
     expect(table.querySelector('a')?.getAttribute('href')).toBe('#wedstrijd-1')
@@ -591,6 +593,104 @@ describe('TopScorersTable with matches', () => {
       'Wedstrijd',
       'Minuten',
     ])
+  })
+
+  const minuteCells = (container: HTMLElement) => [
+    ...container.querySelectorAll<HTMLElement>('td.hf-top-scorers-match-minutes'),
+  ]
+
+  it('writes "str." after a penalty, says "strafschop" to a screen reader and keeps the two on one line', () => {
+    const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
+    const [first] = minuteCells(container)
+    const [plain, penalty] = [...first!.querySelectorAll('.hf-top-scorers-minute')]
+
+    expect(plain?.textContent).toBe('12’')
+    expect(penalty?.querySelector('[aria-hidden="true"] abbr')?.getAttribute('title')).toBe('Strafschop')
+    expect(penalty?.querySelector('[aria-hidden="true"]')?.textContent).toBe(' str.')
+    expect(penalty?.querySelector('.hf-visually-hidden')?.textContent).toBe(', strafschop')
+    expect(penalty?.firstChild?.textContent).toBe('67’')
+  })
+
+  const oneMatch = (minutes: TopScorersTableMinute[]): TopScorersTableRow[] => [
+    {
+      goals: 2,
+      players: [{ givenName: 'Wouter', id: 1, matches: [{ ...matches[0]!, minutes }], surname: 'Proefman' }],
+      position: 1,
+    },
+  ]
+
+  it('says "minuut onbekend" for a goal without a minute, and only holds the last word to "str."', () => {
+    const { container } = render(
+      <TopScorersTable caption={props.caption} rows={oneMatch([{ text: '12’' }, { penalty: true }])} />,
+    )
+    const [cell] = minuteCells(container)
+
+    expect(cell?.textContent).toBe('12’, minuut onbekend str., strafschop')
+    expect(cell?.querySelectorAll('.hf-top-scorers-minute')[1]?.firstChild?.textContent).toBe('onbekend')
+  })
+
+  it('has the legend "str.: strafschop" under the matches of a row with a penalty, and none without', () => {
+    const { container, rerender } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
+
+    expect(container.querySelector('.hf-top-scorers-penalty-legend')?.textContent).toBe('str.: strafschop')
+
+    rerender(<TopScorersTable caption={props.caption} rows={oneMatch([{ text: '12’' }])} />)
+
+    expect(container.querySelector('.hf-top-scorers-penalty-legend')).toBeNull()
+  })
+
+  it.each([
+    ['showYears', { showYears: true }, 5],
+    ['showGoalsPerMatch', { showGoalsPerMatch: true }, 5],
+    ['secondFigure', { secondFigure: tableColumns.red }, 5],
+    ['showYears and showGoalsPerMatch', { showGoalsPerMatch: true, showYears: true }, 6],
+  ])('lets the row of the matches span every column with %s', (_, options, columns) => {
+    const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} {...options} />)
+
+    expect(container.querySelectorAll('.hf-top-scorers-table > thead th')).toHaveLength(columns)
+    expect(container.querySelector('.hf-top-scorers-panel > td')?.getAttribute('colspan')).toBe(String(columns))
+  })
+
+  it.each([['showYears' as const], ['showGoalsPerMatch' as const]])(
+    'gives each player of a shared place an arrow with %s, because each has a row',
+    (option) => {
+      render(<TopScorersTable caption={props.caption} rows={withMatches} {...{ [option]: true }} />)
+
+      expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
+        'Wedstrijden van Wouter Proefman',
+        'Wedstrijden van Rick Demo',
+        'Wedstrijden van Pieter Voorbeeld',
+      ])
+    },
+  )
+
+  it('opens and closes a row with Enter and the space bar, and keeps the focus on the arrow', async () => {
+    const user = userEvent.setup()
+
+    render(<TopScorersTable caption={props.caption} rows={withMatches} />)
+    await user.tab()
+    // The name has no link here, so the arrow is the first stop after the scrolling block.
+    while (document.activeElement !== toggle()) {
+      await user.tab()
+    }
+
+    for (const [key, expanded] of [
+      ['{Enter}', 'true'],
+      ['{Enter}', 'false'],
+      [' ', 'true'],
+      [' ', 'false'],
+    ] as const) {
+      await user.keyboard(key)
+
+      expect(toggle().getAttribute('aria-expanded')).toBe(expanded)
+      expect(document.activeElement).toBe(toggle())
+    }
+  })
+
+  it('names the arrow with aria-label alone, without a title that says it again', () => {
+    render(<TopScorersTable caption={props.caption} rows={withMatches} />)
+
+    expect(toggle().getAttribute('title')).toBeNull()
   })
 
   it('leaves a table without matches as it was: no arrow column and no row for matches', () => {

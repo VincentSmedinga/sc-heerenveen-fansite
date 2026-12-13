@@ -1,15 +1,19 @@
 import type { PublicMatch } from '@fansite/db/queries'
-import type { TopScorersTableMatch } from '@fansite/design-system'
+import type { TopScorersTableMatch, TopScorersTableMinute } from '@fansite/design-system'
 
 import { type CompetitionChoice, countsFor } from './competition'
 import { matchMoment } from './match-format'
-import { keyOf } from './matches'
+import { isPlayedWithScore, keyOf } from './matches'
 
 /*
  * The matches each scorer scored in, for the rows of the card Doelpuntenmakers that open
  * (`TopScorersTable`): per scorer (the id of a row of `topScorersOf`), the played matches with
  * a score in which the player scored for sc Heerenveen, the newest first, with the minutes of
  * the goals.
+ *
+ * Within a season a competition and a round name one match (the unique index
+ * `matches_season_competition_round_unique` of `matches`). The key and the link of a line rest
+ * on that, so the matches given here are those of one season.
  */
 
 /** What the lines need of a match of a season. */
@@ -30,16 +34,16 @@ export type ScorerMatch = Pick<
 
 type ScorerGoalOfMatch = ScorerMatch['goals'][number]
 
-/** The minute of a goal with its added time, such as `25′` or `90+2′`. */
+/** The minute of a goal with its added time, such as `25’` or `90+2’`. */
 const minuteOf = ({ minute, stoppageMinutes }: Pick<ScorerGoalOfMatch, 'minute' | 'stoppageMinutes'>) =>
   minute === null
     ? undefined
-    : `${minute}${stoppageMinutes === null || stoppageMinutes === 0 ? '' : `+${stoppageMinutes}`}′`
+    : `${minute}${stoppageMinutes === null || stoppageMinutes === 0 ? '' : `+${stoppageMinutes}`}’`
 
 /**
  * The matches in which each scorer scored, by the id of the scorer (`keyOf`). An own goal is no
- * goal of the player, and a goal of the opponent is not his (the same goals as `topScorersOf`).
- * A match without a score is left out, and a match that is not played has no goals. The
+ * goal of the player, and a goal of the opponent is not his. A match that is not played or has
+ * no score is left out (`isPlayedWithScore`), so these are the goals `topScorersOf` counts. The
  * address of a match comes from `reportHrefs`, by competition and round, and is left out when
  * the match has no page. `now` decides whether the day shows its year.
  */
@@ -51,28 +55,22 @@ export function scorerMatchesOf(
 ): Map<string, TopScorersTableMatch[]> {
   const perScorer = new Map<string, TopScorersTableMatch[]>()
   const newestFirst = matches
-    .filter((match) => match.status === 'played' && countsFor(match.competition, choice))
+    .filter((match) => countsFor(match.competition, choice))
+    .filter(isPlayedWithScore)
     .toSorted((a, b) => b.matchDate.localeCompare(a.matchDate))
 
   for (const match of newestFirst) {
     const { goalsAgainst, goalsFor } = match
-
-    if (goalsAgainst === null || goalsFor === null) {
-      continue
-    }
-
-    const minutesOf = new Map<string, string[]>()
+    const goalsOf = new Map<string, ScorerGoalOfMatch[]>()
 
     for (const goal of match.goals.filter((candidate) => candidate.ours && !candidate.ownGoal)) {
-      const minute = minuteOf(goal)
-
-      minutesOf.set(keyOf(goal), [...(minutesOf.get(keyOf(goal)) ?? []), ...(minute === undefined ? [] : [minute])])
+      goalsOf.set(keyOf(goal), [...(goalsOf.get(keyOf(goal)) ?? []), goal])
     }
 
-    const { dateTime, time } = matchMoment({ ...match, status: 'played' }, now, { withYear: false })
+    const { dateTime, time } = matchMoment(match, now, { withYear: false })
     const href = reportHrefs.get(`${match.competition}|${match.round}`)
 
-    for (const [id, minutes] of minutesOf) {
+    for (const [id, goals] of goalsOf) {
       perScorer.set(id, [
         ...(perScorer.get(id) ?? []),
         {
@@ -83,7 +81,7 @@ export function scorerMatchesOf(
           home: match.home,
           href,
           id: `${match.competition}|${match.round}`,
-          minutes: minutes.length === 0 ? 'minuut onbekend' : minutes.join(', '),
+          minutes: minutesOf(goals),
           opponent: match.opponent,
         },
       ])
@@ -91,4 +89,27 @@ export function scorerMatchesOf(
   }
 
   return perScorer
+}
+
+/**
+ * What the column Minuten says of the goals of one player in one match. A penalty is always
+ * there, also without a minute. Another goal without a minute is left out, but when no goal of
+ * the player in the match has a minute, "minuut onbekend" stands for those once.
+ */
+function minutesOf(goals: readonly ScorerGoalOfMatch[]): TopScorersTableMinute[] {
+  let unknownSaid = goals.some((goal) => goal.minute !== null)
+
+  return goals.flatMap((goal) => {
+    const text = minuteOf(goal)
+
+    if (goal.penalty || text !== undefined) {
+      return [{ penalty: goal.penalty, text }]
+    }
+    if (unknownSaid) {
+      return []
+    }
+    unknownSaid = true
+
+    return [{ penalty: false, text }]
+  })
 }
