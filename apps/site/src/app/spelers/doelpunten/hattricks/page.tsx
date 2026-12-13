@@ -52,7 +52,7 @@ const loadHattricks = cache(async () => {
 })
 
 /**
- * Hattricks sinds 1990/91, `/spelers/doelpunten/alle/hattricks` (#2059): every hattrick of all
+ * Hattricks sinds 1990/91, `/spelers/doelpunten/hattricks` (#2059): every hattrick of all
  * seasons in one table, the newest first, with the day, the player and the match. It counts
  * what the card Hattricks of all seasons counts, which leads here. A value of `?competitie=`
  * that is not known, or given twice, is the page "niet gevonden". It works without JavaScript,

@@ -182,7 +182,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     const linkText = (html: string) => link(html)?.[2]?.replaceAll(/<[^>]*>/g, '')
     const all = await render()
 
-    expect(link(all)?.[1]).toBe('/spelers/doelpunten/alle/doelpuntenmakers')
+    expect(link(all)?.[1]).toBe('/spelers/doelpunten/doelpuntenmakers')
     expect(linkText(all)).toBe('Alle 14 doelpuntenmakers')
     // The last line of the card, which the image of the card leaves out.
     expect(card(all)).toMatch(
@@ -194,7 +194,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
 
     const league = await render({ competitie: 'eredivisie' })
 
-    expect(link(league)?.[1]).toBe('/spelers/doelpunten/alle/doelpuntenmakers?competitie=eredivisie')
+    expect(link(league)?.[1]).toBe('/spelers/doelpunten/doelpuntenmakers?competitie=eredivisie')
   })
 
   it('ends the card Matchwinnaars with a link to the page of every match winner, and has no block of matches', async () => {
@@ -206,7 +206,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     const link = (html: string) => /<a href="([^"]*matchwinnaars[^"#]*)"[^>]*>(.*?)<\/a>/.exec(card(html))
     const all = await render()
 
-    expect(link(all)?.[1]).toBe('/spelers/doelpunten/alle/matchwinnaars')
+    expect(link(all)?.[1]).toBe('/spelers/doelpunten/matchwinnaars')
     expect(link(all)?.[2]?.replaceAll(/<[^>]*>/g, '')).toMatch(/^Alle \d+ matchwinnaars$/)
     expect(card(all)).toMatch(
       /<div data-hf-card-share-skip="" class="hf-contents"><p><a [^>]*>(?:(?!<\/a>).)*<\/a><\/p><\/div><\/section>/,
@@ -216,7 +216,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
 
     const cup = await render({ competitie: 'beker' })
 
-    expect(link(cup)?.[1]).toBe('/spelers/doelpunten/alle/matchwinnaars?competitie=beker')
+    expect(link(cup)?.[1]).toBe('/spelers/doelpunten/matchwinnaars?competitie=beker')
     expect(link(cup)?.[2]?.replaceAll(/<[^>]*>/g, '')).toBe('De matchwinnaar')
   })
 
@@ -224,7 +224,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     const cup = await render({ competitie: 'beker' })
 
     expect(cardOf(cup, 'doelpuntenmakers')).toContain('1 speler heeft gescoord sinds 1998/99')
-    expect(cup).not.toContain('/alle/doelpuntenmakers')
+    expect(cup).not.toContain('/spelers/doelpunten/doelpuntenmakers')
   })
 
   it('has under Records the most goals in a season and in a match, each with the season, and the fastest goal without the goals that have no minute', async () => {
@@ -273,7 +273,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(card).toContain('Hattricks 1 hattrick')
     expect(card).toContain('Pier Drie')
     expect(card).toContain('De hattrick')
-    expect(html).toContain('href="/spelers/doelpunten/alle/hattricks"')
+    expect(html).toContain('href="/spelers/doelpunten/hattricks"')
     // The matches are on the page of the list, not on the card.
     expect(card).not.toContain('12 september 2003')
     expect(card).not.toContain('FC Proef')
@@ -284,7 +284,7 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
   it('keeps the choice of competition on the link of the card Hattricks', async () => {
     const html = await render({ competitie: 'eredivisie' })
 
-    expect(html).toContain('href="/spelers/doelpunten/alle/hattricks?competitie=eredivisie"')
+    expect(html).toContain('href="/spelers/doelpunten/hattricks?competitie=eredivisie"')
   })
 
   it('has the card Strafschoppen with the sentence of the share and the players with the most penalties above the number of matches it counts', async () => {

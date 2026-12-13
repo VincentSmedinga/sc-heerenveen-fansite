@@ -17,12 +17,12 @@ const linkOf = (html: string) => {
 
 describe('HattricksCard', () => {
   it('names the link after the one hattrick, or after all of them', () => {
-    expect(linkOf(cardOf(1))).toEqual(['/spelers/doelpunten/alle/hattricks', 'De hattrick'])
-    expect(linkOf(cardOf(33))).toEqual(['/spelers/doelpunten/alle/hattricks', 'Alle 33 hattricks'])
+    expect(linkOf(cardOf(1))).toEqual(['/spelers/doelpunten/hattricks', 'De hattrick'])
+    expect(linkOf(cardOf(33))).toEqual(['/spelers/doelpunten/hattricks', 'Alle 33 hattricks'])
   })
 
   it('keeps the chosen competition on the link', () => {
-    expect(linkOf(cardOf(2, 'cup'))[0]).toBe('/spelers/doelpunten/alle/hattricks?competitie=beker')
+    expect(linkOf(cardOf(2, 'cup'))[0]).toBe('/spelers/doelpunten/hattricks?competitie=beker')
   })
 
   it('has no closed block with every hattrick', () => {

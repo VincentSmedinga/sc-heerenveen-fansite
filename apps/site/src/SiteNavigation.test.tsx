@@ -184,6 +184,8 @@ describe('SiteNavigation', () => {
     ['/spelers/doelpunten/2025-26', 'Doelpunten'],
     ['/spelers/doelpunten/alle', 'Doelpunten'],
     ['/spelers/doelpunten/kies', 'Doelpunten'],
+    ['/spelers/doelpunten/hattricks', 'Doelpunten'],
+    ['/spelers/doelpunten/matchwinnaars', 'Doelpunten'],
     ['/spelers/speeltijd', 'Speeltijd'],
     ['/spelers/speeltijd/2025-26', 'Speeltijd'],
     ['/spelers/historie', 'Historie'],
@@ -352,7 +354,7 @@ describe('the addresses of the main menu', () => {
     '/spelers',
     '/spelers/doelpunten',
     '/spelers/doelpunten/alle',
-    '/spelers/doelpunten/alle/doelpuntenmakers',
+    '/spelers/doelpunten/doelpuntenmakers',
     '/spelers/speeltijd',
     '/spelers/historie',
     '/tegenstanders',
@@ -470,19 +472,36 @@ describe('hrefOf', () => {
     expect(hrefOf('/spelers/doelpunten', '/spelers/doelpunten')).toBe('/spelers/doelpunten')
   })
 
-  it('takes "Alle seizoenen" along from every page below a page of all seasons', () => {
-    for (const [path, page] of [
-      ['/spelers/doelpunten/alle/doelpuntenmakers', '/spelers/doelpunten'],
-      ['/wedstrijden/rondom/alle/scheidsrechters', '/wedstrijden/rondom'],
-      ['/wedstrijden/resultaten/alle/een/lijst', '/wedstrijden/resultaten'],
-    ] as const) {
-      expect(hrefOf(page, path), path).toBe(`${page}/alle`)
-      expect(hrefOf('/spelers', path), path).toBe('/spelers')
-      expect(hrefOf('/wedstrijden', path), path).toBe('/wedstrijden')
+  // The list pages over all seasons have no `alle` in their address, so the menu names them.
+  it.each([
+    '/spelers/doelpunten/doelpuntenmakers',
+    '/spelers/doelpunten/hattricks',
+    '/spelers/doelpunten/matchwinnaars',
+    '/wedstrijden/rondom/scheidsrechters',
+  ])('holds "Alle seizoenen" on the list page %s', (path) => {
+    for (const page of [
+      '/wedstrijden/resultaten',
+      '/wedstrijden/doelpunten',
+      '/wedstrijden/rondom',
+      '/spelers/doelpunten',
+    ]) {
+      expect(hrefOf(page, path), page).toBe(`${page}/alle`)
     }
 
-    // An address that only starts like it is not below the page of all seasons.
-    expect(hrefOf('/spelers/doelpunten', '/spelers/doelpunten/alles')).toBe('/spelers/doelpunten')
+    expect(hrefOf('/spelers', path)).toBe('/spelers')
+    expect(hrefOf('/wedstrijden', path)).toBe('/wedstrijden')
+  })
+
+  it('takes "Alle seizoenen" along from no other page below a theme page', () => {
+    // An address that only starts like the page of all seasons, a word that is no list, and an
+    // address below the page of all seasons, where there is no page any more.
+    for (const path of [
+      '/spelers/doelpunten/alles',
+      '/spelers/doelpunten/onzin',
+      '/spelers/doelpunten/alle/een/lijst',
+    ]) {
+      expect(hrefOf('/spelers/doelpunten', path), path).toBe('/spelers/doelpunten')
+    }
   })
 
   it('leaves the other items alone, also on the page of a season', () => {
@@ -554,8 +573,8 @@ describe('currentOf', () => {
     ['/spelers/doelpunten/2025-26', { item: '/spelers', subitem: '/spelers/doelpunten' }],
     ['/spelers/doelpunten/alle', { item: '/spelers', subitem: '/spelers/doelpunten' }],
     ['/spelers/doelpunten/kies', { item: '/spelers', subitem: '/spelers/doelpunten' }],
-    ['/spelers/doelpunten/alle/doelpuntenmakers', { item: '/spelers', subitem: '/spelers/doelpunten' }],
-    ['/wedstrijden/rondom/alle/scheidsrechters', { item: '/wedstrijden', subitem: '/wedstrijden/rondom' }],
+    ['/spelers/doelpunten/doelpuntenmakers', { item: '/spelers', subitem: '/spelers/doelpunten' }],
+    ['/wedstrijden/rondom/scheidsrechters', { item: '/wedstrijden', subitem: '/wedstrijden/rondom' }],
     ['/spelers/speeltijd', { item: '/spelers', subitem: '/spelers/speeltijd' }],
     ['/spelers/speeltijd/2025-26', { item: '/spelers', subitem: '/spelers/speeltijd' }],
     ['/spelers/historie', { item: '/spelers', subitem: '/spelers/historie' }],

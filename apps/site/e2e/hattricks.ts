@@ -6,7 +6,7 @@ import { and, eq, inArray } from 'drizzle-orm'
 import path from 'node:path'
 
 /**
- * Made-up matches with hattricks, for /spelers/doelpunten/alle/hattricks and the card that
+ * Made-up matches with hattricks, for /spelers/doelpunten/hattricks and the card that
  * leads there: two in one match of the league, one of them of four goals, and the only one of
  * the cup. The play-offs have none, so the page has a choice with nothing to show. The seasons
  * are old ones, where no other check looks, and the clubs are clubs that no other check counts.

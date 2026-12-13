@@ -27,7 +27,7 @@ const title = 'Scheidsrechters sinds 1990/91'
 export const generateMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(allRefereesPath, title)
 
 /**
- * Scheidsrechters sinds 1990/91, `/wedstrijden/rondom/alle/scheidsrechters` (#2058): every
+ * Scheidsrechters sinds 1990/91, `/wedstrijden/rondom/scheidsrechters` (#2058): every
  * referee with enough matches in one table, in the order of the card Scheidsrechters of all
  * seasons, which shows the top and leads here. The table also has the years of each referee
  * (#2075), so the page has the wider main column. A value of `?competitie=` that is not known,

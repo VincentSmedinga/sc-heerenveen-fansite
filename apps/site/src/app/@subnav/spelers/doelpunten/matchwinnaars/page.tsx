@@ -7,9 +7,9 @@ import { allSeasonsSlug } from '#src/seasons'
 export const dynamic = 'force-dynamic'
 
 /**
- * The bar of the list of all goal scorers, a page below Doelpunten of all seasons, which stays
- * current and links where it links there.
+ * The bar of the list of all match winners, a list over all seasons under Doelpunten, which
+ * stays current and links where Doelpunten of all seasons links.
  */
-export default function AllScorersSubnav({ searchParams }: { searchParams: Promise<SearchParams> }) {
+export default function AllMatchWinnersSubnav({ searchParams }: { searchParams: Promise<SearchParams> }) {
   return PlayersBar({ current: 'goals', searchParams, seasonSlug: allSeasonsSlug })
 }

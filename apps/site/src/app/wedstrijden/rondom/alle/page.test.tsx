@@ -339,7 +339,7 @@ describe('the page /wedstrijden/rondom/alle', () => {
   })
 
   it('shows the top 5 of the referees, with a link to all of them only when it leaves some out', async () => {
-    const link = 'href="/wedstrijden/rondom/alle/scheidsrechters'
+    const link = 'href="/wedstrijden/rondom/scheidsrechters'
     // Each referee has 5 matches and loses one more than the one before, so the places differ.
     const under = (count: number) =>
       Array.from({ length: count }, (_, place) =>

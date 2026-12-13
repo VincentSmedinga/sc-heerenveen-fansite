@@ -115,7 +115,7 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-describe('the page /spelers/doelpunten/alle/doelpuntenmakers', () => {
+describe('the page /spelers/doelpunten/doelpuntenmakers', () => {
   it('has the heading as its only heading, the line with the number of players, and a link back to the card', async () => {
     const html = await render()
 
@@ -156,13 +156,13 @@ describe('the page /spelers/doelpunten/alle/doelpuntenmakers', () => {
 
   it('has a switch of the competitions with their own address, and marks the choice', async () => {
     const html = await render()
-    const choices = [...html.matchAll(/<a [^>]*href="(\/spelers\/doelpunten\/alle\/doelpuntenmakers[^"]*)"/g)].map(
+    const choices = [...html.matchAll(/<a [^>]*href="(\/spelers\/doelpunten\/doelpuntenmakers[^"]*)"/g)].map(
       ([, href]) => href,
     )
 
     expect(choices).toEqual(
       ['', '?competitie=eredivisie', '?competitie=beker', '?competitie=europa'].map(
-        (query) => `/spelers/doelpunten/alle/doelpuntenmakers${query}`,
+        (query) => `/spelers/doelpunten/doelpuntenmakers${query}`,
       ),
     )
     expect(html.indexOf('<h1')).toBeLessThan(html.indexOf('hf-page-toolbar'))
@@ -225,8 +225,8 @@ describe('the page /spelers/doelpunten/alle/doelpuntenmakers', () => {
     const html = await render()
 
     expect(html).toContain('Er ging iets mis')
-    expect(html).toContain('href="/spelers/doelpunten/alle/doelpuntenmakers"')
-    expect(error).toHaveBeenCalledWith(expect.stringContaining('/spelers/doelpunten/alle/doelpuntenmakers'))
+    expect(html).toContain('href="/spelers/doelpunten/doelpuntenmakers"')
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('/spelers/doelpunten/doelpuntenmakers'))
     expect(await generateMetadata()).toEqual({ robots: { index: false }, title: 'Er ging iets mis' })
   })
 
@@ -234,7 +234,7 @@ describe('the page /spelers/doelpunten/alle/doelpuntenmakers', () => {
     const metadata = await generateMetadata()
 
     expect(metadata.title).toBe('Doelpuntenmakers sinds 1990/91')
-    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/doelpunten/alle/doelpuntenmakers')
+    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/doelpunten/doelpuntenmakers')
     expect(metadata.description).toContain('Bron: Wikipedia')
   })
 })

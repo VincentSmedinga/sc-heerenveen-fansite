@@ -35,7 +35,7 @@ describe('RefereesCard', () => {
     )
 
     expect(html).toMatch(
-      /<a [^>]*href="\/wedstrijden\/rondom\/alle\/scheidsrechters\?competitie=eredivisie"[^>]*>(?:<[^>]*>)*Alle 1\.058 /,
+      /<a [^>]*href="\/wedstrijden\/rondom\/scheidsrechters\?competitie=eredivisie"[^>]*>(?:<[^>]*>)*Alle 1\.058 /,
     )
     // The link is the last thing on the card, after the line about the top.
     expect(html.indexOf('minstens 5 wedstrijden')).toBeLessThan(html.indexOf('Alle 1.058'))
@@ -43,11 +43,11 @@ describe('RefereesCard', () => {
   })
 
   it('has no link when the card shows them all, or on the card of a season', () => {
-    expect(topOf(2)).not.toContain('/wedstrijden/rondom/alle/scheidsrechters')
-    expect(topOf(0, [])).not.toContain('/wedstrijden/rondom/alle/scheidsrechters')
+    expect(topOf(2)).not.toContain('/wedstrijden/rondom/scheidsrechters')
+    expect(topOf(0, [])).not.toContain('/wedstrijden/rondom/scheidsrechters')
     expect(
       renderToStaticMarkup(<RefereesCard known={85} played={85} referees={5} rows={rows} surface="soft" />),
-    ).not.toContain('/wedstrijden/rondom/alle/scheidsrechters')
+    ).not.toContain('/wedstrijden/rondom/scheidsrechters')
   })
 
   it('is nothing without a referee', () => {
