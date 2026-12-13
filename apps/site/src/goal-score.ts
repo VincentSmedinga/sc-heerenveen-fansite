@@ -1,7 +1,7 @@
 /*
  * The score after each goal of a match, for the page of a match and for the matches under a
- * top scorer and a match winner: the order of the goals, when the score is certain, and what
- * it is then. There is one rule for all of them.
+ * top scorer: the order of the goals, when the score is certain, and what it is then. There is
+ * one rule for both. The match winners use the same order and the same certainty.
  */
 
 /** A moment on the clock: a minute with its added time, or no minute at all. */

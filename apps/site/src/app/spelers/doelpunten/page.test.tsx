@@ -182,13 +182,21 @@ describe('the page /spelers/doelpunten', () => {
         .replaceAll(/\s+/g, ' ')
         .trim()
 
-    it('stands between Doelpuntenmakers and Records, as a white card with the players, how many wins it rests on and a closed block with the matches', async () => {
+    it('stands between Doelpuntenmakers and Records, as a white card with the players, how many wins we can’t follow and a closed block with the matches', async () => {
       vi.mocked(getMatchData).mockResolvedValue({
         ...matchData,
-        // 2–0, decided by the first goal; and a win with a goal that has no minute.
+        // 2–1 by the last goal of the match; and a 2–1 with a goal that has no minute.
         matches: [
-          ...withGoals([goal('Speler A', { minute: 20 }), goal('Speler B', { minute: 70 })]),
-          ...withGoals([goal('Speler C', { minute: null })]),
+          ...withGoals([
+            goal('Speler A', { minute: 20 }),
+            goal('Tegen', { minute: 40, ours: false }),
+            goal('Speler B', { minute: 70 }),
+          ]),
+          ...withGoals([
+            goal('Speler C', { minute: null }),
+            goal('Tegen', { minute: 40, ours: false }),
+            goal('Speler D', { minute: 80 }),
+          ]),
         ],
       })
 
@@ -202,21 +210,26 @@ describe('the page /spelers/doelpunten', () => {
       expect(card).toContain('zeges beslist')
       expect(
         [...card.matchAll(/<th scope="row">(.*?)<\/th>/g)].map(([, name]) => name!.replaceAll(/<[^>]*>/g, '')),
-      ).toEqual(['Speler A'])
-      expect(textOf(html)).toContain('Gebaseerd op 1 van 2 zeges.')
+      ).toEqual(['Speler B'])
+      expect(textOf(html)).toContain(
+        'De matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd.',
+      )
+      expect(textOf(html)).toContain(
+        'Van 1 van de 2 zeges met één doelpunt verschil weten we niet of er een matchwinnaar was.',
+      )
       expect(card).toMatch(/<details(?![^>]*\bopen\b)[^>]*><summary>Toon de wedstrijden<\/summary>/)
-      expect(textOf(html)).toContain('20e minuut · Thuis tegen')
+      expect(card).toContain('minuut 70')
     })
 
-    it('says in how many wins an own goal of the opponent decided, and that we know no player for the rest', async () => {
+    it('says in how many wins an own goal of the opponent decided, and that no player of ours was the match winner', async () => {
       vi.mocked(getMatchData).mockResolvedValue({
         ...matchData,
-        matches: withGoals([goal('Hij', { minute: 5, ownGoal: true }), goal('Speler A', { minute: 50 })]),
+        matches: withGoals([goal('Hij', { minute: 5, ownGoal: true })]),
       })
 
       const text = textOf(await render())
 
-      expect(text).toContain('Van dit seizoen kennen we nog geen beslissend doelpunt.')
+      expect(text).toContain('Dit seizoen had nog geen zege een matchwinnaar.')
       expect(text).toContain('Bij 1 zege was een eigen doelpunt van de tegenstander beslissend.')
       expect(text).not.toContain('Toon de wedstrijden')
     })

@@ -10,7 +10,7 @@ import {
   yearsAtClub,
 } from './all-time-players'
 import { type CompetitionChoice, countsFor } from './competition'
-import { byClock, isScoreCertain, scoresAfter } from './goal-score'
+import { byClock, goalsAddUp, isScoreCertain } from './goal-score'
 import { formatShortDay } from './match-format'
 import { keyOf, type ScorerGoal, scorerLine } from './matches'
 
@@ -21,14 +21,14 @@ import { keyOf, type ScorerGoal, scorerLine } from './matches'
  *
  * A win is a played match in which we scored more than the opponent, after ninety minutes or
  * extra time. A match that a shoot-out decided has the same goals on both sides, so it is a
- * draw and not a win. The goal that decided a win is our goal with the number "goals against
- * plus one", when our goals are put in the order of the minute (then the added time, then the
- * order of the report): it is the goal after which we had more goals than the opponent would
- * have at the end. A goal in extra time counts.
+ * draw and not a win. Only a win by exactly one goal can have a match winner: the player who
+ * scored the last goal of the match while the score was level. So our goal has to be the last
+ * of all goals, put in the order of the minute (then the added time, then the order of the
+ * report). A goal in extra time counts.
  *
- * A win counts only when we can follow it: the goals of ours in the report are as many as the
- * score says, and every one of them has a minute. When the goal that decided it was an own goal
- * of the opponent, there is no player of ours: the win counts in the total and with nobody.
+ * Such a win counts only when we can follow it: the goals of both clubs in the report add up to
+ * the result, and in a result other than 1–0 every goal has a minute. When the decisive goal
+ * was an own goal of the opponent, there is no player of ours.
  */
 
 /** One win and the goal that decided it, by a player of ours. */
@@ -44,10 +44,9 @@ export type DecidedWin = {
     round: string
     season: string
   }
-  minute: number
+  /** The minute of the goal, or `null` when we don't know it, which only a 1–0 can be. */
+  minute: null | number
   penalty: boolean
-  /** The score after the goal, the home club first, only when it is certain. */
-  score: undefined | { away: number; home: number }
   scorer: ReturnType<typeof scorerLine>
   stoppage: null | number
 }
@@ -72,15 +71,14 @@ export type WinMatch = Pick<
  * years with the club (`seasonsOfPerson`, as the list of all scorers has them), and under it
  * the wins, the newest first. A win has the day with its year and without the weekday, the
  * competition, the match, with a link when it has a page (`reportHrefs`, by season, competition
- * and round), and the goal that decided it: its minute and, when it is certain, the score after
- * it.
+ * and round), and the goal that decided it: its minute, when we know it.
  */
 export function matchWinnerRowsOf(
   { all, winsOf }: Pick<ReturnType<typeof matchWinnersOf>, 'all' | 'winsOf'>,
   seasonsOfPerson: ReadonlyMap<number, readonly string[]>,
   reportHrefs: ReadonlyMap<string, string>,
 ): TopScorersTableRow[] {
-  const matchOf = ({ match, minute, penalty, score, stoppage }: DecidedWin) => {
+  const matchOf = ({ match, minute, penalty, stoppage }: DecidedWin) => {
     const { competition, date, goalsAgainst, goalsFor, home, opponent, round, season } = match
     const id = matchKey(season, competition, round)
 
@@ -90,9 +88,8 @@ export function matchWinnerRowsOf(
       dateText: formatShortDay(date),
       goals: [
         {
-          minute,
           penalty,
-          ...(score === undefined ? {} : { score }),
+          ...(minute === null ? {} : { minute }),
           ...(stoppage === null ? {} : { stoppageMinutes: stoppage }),
         },
       ],
@@ -124,16 +121,19 @@ export function matchWinnerRowsOf(
 }
 
 /**
- * The wins of the matches that count for the choice, how many of them we can follow, in how
- * many an own goal of the opponent decided, and the places of the players who decided them
- * (equal numbers share a place, then the surname): every place, and the first five with the
- * wins of those players, one line each, by place and the newest first. `winsOf` has the wins
- * of every player, the newest first, by the id of a place.
+ * The wins of the matches that count for the choice (`wins`), how many of them are by one goal
+ * (`close`) and how many of those we can follow (`followed`), in how many of those an own goal
+ * of the opponent decided, and the places of the players who decided a win (equal numbers
+ * share a place, then the surname): every place, and the first five. `winsOf` has the wins of
+ * every player by the id of a place, and `list` those of the players in the first five places,
+ * each the newest first.
  */
 export function matchWinnersOf(matches: readonly WinMatch[], choice: CompetitionChoice) {
   const perPlayer = new Map<string, { goal: ScorerGoal; times: number }>()
-  const decided: (DecidedWin & { key: string })[] = []
+  const decided: DecidedWin[] = []
   let wins = 0
+  let close = 0
+  let followed = 0
   let ownGoals = 0
 
   for (const match of matches) {
@@ -151,9 +151,24 @@ export function matchWinnersOf(matches: readonly WinMatch[], choice: Competition
 
     wins += 1
 
-    const goal = ourGoalsInOrder(match)?.[goalsAgainst]
+    if (goalsFor - goalsAgainst !== 1) {
+      continue
+    }
 
-    if (goal === undefined) {
+    close += 1
+
+    const inOrder = goalsInOrder(match)
+
+    if (inOrder === undefined) {
+      continue
+    }
+
+    followed += 1
+
+    // We won by one goal, so our goal fell at a level score when nobody scored after it.
+    const goal = inOrder.at(-1)!
+
+    if (!goal.ours) {
       continue
     }
     if (goal.ownGoal) {
@@ -164,14 +179,8 @@ export function matchWinnersOf(matches: readonly WinMatch[], choice: Competition
     const key = keyOf(goal)
 
     perPlayer.set(key, { goal, times: (perPlayer.get(key)?.times ?? 0) + 1 })
-    // The score after a goal counts the goals of both clubs, so the opponent needs a minute for
-    // each of theirs too (`isScoreCertain`).
-    const inOrder = match.goals.toSorted(byClock)
-    const score = isScoreCertain(inOrder, match) ? scoresAfter(inOrder, match.home)[inOrder.indexOf(goal)] : undefined
-
     decided.push({
       id: key,
-      key,
       match: {
         competition: match.competition,
         date: match.matchDate,
@@ -182,9 +191,8 @@ export function matchWinnersOf(matches: readonly WinMatch[], choice: Competition
         round: match.round,
         season: match.season,
       },
-      minute: goal.minute ?? 0,
+      minute: goal.minute,
       penalty: goal.penalty,
-      score,
       scorer: scorerLine(goal),
       stoppage: goal.stoppageMinutes,
     })
@@ -192,30 +200,28 @@ export function matchWinnersOf(matches: readonly WinMatch[], choice: Competition
 
   const all = countPlaces(perPlayer, Number.POSITIVE_INFINITY)
   const top = all.filter((place) => place.position <= shortListPlaces)
+  const inTop = new Set(top.map((place) => place.id))
+  const newestFirst = decided.toSorted((a, b) => b.match.date.localeCompare(a.match.date))
   const winsOf = new Map<string, DecidedWin[]>(all.map((place) => [place.id, []]))
 
-  for (const { key, ...win } of decided.toSorted((a, b) => b.match.date.localeCompare(a.match.date))) {
-    winsOf.get(key)?.push(win)
+  for (const win of newestFirst) {
+    winsOf.get(win.id)?.push(win)
   }
 
-  const list = top.flatMap((place) => winsOf.get(place.id) ?? [])
+  const list = newestFirst.filter((win) => inTop.has(win.id))
 
-  return { all, followed: decided.length + ownGoals, list, ownGoals, players: decided.length, top, wins, winsOf }
+  return { all, close, followed, list, ownGoals, top, wins, winsOf }
 }
 
 /**
- * The goals of ours of a match in the order they were scored, or `undefined` when we can't
- * follow them: the report has another number of them than the score, or one has no minute. An
- * own goal of the opponent is a goal of ours (`ours` says who profits).
+ * The goals of both clubs of a win by one goal in the order they were scored, or `undefined`
+ * when we can't follow them: they don't add up to the result, or one has no minute. In a 1–0
+ * there is only one goal, so it needs no minute.
  */
-function ourGoalsInOrder(match: WinMatch): ScorerGoal[] | undefined {
-  const ours = match.goals.filter((goal) => goal.ours)
-
-  if (ours.length !== match.goalsFor || ours.some((goal) => goal.minute === null)) {
-    return undefined
-  }
+function goalsInOrder(match: WinMatch): ScorerGoal[] | undefined {
+  const followable = isScoreCertain(match.goals, match) || (match.goals.length === 1 && goalsAddUp(match.goals, match))
 
   // The sort is stable, so goals at the same minute and added time stay in the order of the
   // report.
-  return ours.toSorted(byClock)
+  return followable ? match.goals.toSorted(byClock) : undefined
 }
