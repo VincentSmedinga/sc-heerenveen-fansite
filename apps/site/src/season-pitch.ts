@@ -246,7 +246,9 @@ function lineOf(
   const count = matches.length
 
   if (count < usable) {
-    return `${about}: de ${matchWords(count)} in ${matches[0]!.formation}, van de ${played} gespeelde.`
+    const which = count === 1 ? matchWords(count) : `de ${matchWords(count)}`
+
+    return `${about}: ${which} in ${matches[0]!.formation}, van de ${played} gespeelde.`
   }
 
   if (count < played) {

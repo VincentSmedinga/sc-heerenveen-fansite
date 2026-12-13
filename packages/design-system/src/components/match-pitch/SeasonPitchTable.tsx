@@ -51,9 +51,9 @@ export const SeasonPitchTable = ({ caption, className, places, ...props }: Seaso
           {place.players.map((player, index) => (
             // Two players of a place can have the same name, so a row is told by its index.
             <tr key={index}>
-              <td>
+              <th scope="row">
                 <PlayerName givenName={player.name.givenName} href={player.name.href} surname={player.name.surname} />
-              </td>
+              </th>
               <td className="hf-numeric">{player.starts}</td>
               <td className="hf-numeric">{player.percentage}%</td>
             </tr>

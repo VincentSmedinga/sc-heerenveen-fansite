@@ -2,7 +2,7 @@ import type { RowDataPacket } from 'mysql2/promise'
 
 import { checkMatchReport } from '@fansite/shared/match-report'
 import { and, eq } from 'drizzle-orm'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { NewMatch, NewMatchAppearance } from './schema.ts'
 import type { TestDatabase } from './test-database.ts'
@@ -591,6 +591,50 @@ describe('the line-ups of a season', () => {
     ])
     expect(names.get(forward)).toMatchObject({ namesakes: [], searchTerm: 'Luca Oyen' })
     expect(names.has(keeper)).toBe(false)
+  })
+
+  it('reads the season with one query, with the names and namesakes of the page of the match', async () => {
+    const matchId = await playedMatch()
+
+    await report(matchId)
+
+    for (const [index, givenName] of ['Wim', 'Bas'].entries()) {
+      const [person] = await database.db
+        .insert(persons)
+        .values({ familyName: 'Jansma', givenName, name: `${givenName} Jansma` })
+        .$returningId()
+      const [row] = await database.db
+        .insert(players)
+        .values({ personId: person!.id, searchTerm: 'Jansma', season, sourceName: `${givenName} Jansma` })
+        .$returningId()
+
+      // An older season of the same person, which the namesake rule counts too.
+      await database.db
+        .insert(players)
+        .values({ personId: person!.id, searchTerm: 'Jansma', season: '2025/26', sourceName: `${givenName} Jansma` })
+      await appearance(matchId, { playerId: row!.id, shirtNumber: index + 1, sourceName: `${givenName} Jansma` })
+    }
+
+    const select = vi.spyOn(database.db, 'select')
+    const { names } = await readSeasonLineUps(database.db, season)
+
+    expect(select).toHaveBeenCalledTimes(1)
+    select.mockRestore()
+
+    const [reported] = await listReportedMatches(database.db, season)
+    const sorted = (found: typeof names) =>
+      [...found].map(([id, name]) => ({
+        ...name,
+        id,
+        namesakes: name.namesakes.map((other) => ({ ...other, seasons: other.seasons.toSorted() })),
+        seasons: name.seasons.toSorted(),
+      }))
+
+    expect(sorted(names)).toEqual(sorted(reported!.names))
+    expect(sorted(names)[0]).toMatchObject({
+      namesakes: [{ givenName: 'Bas', seasons: ['2025/26', season] }],
+      seasons: ['2025/26', season],
+    })
   })
 
   it('does not count a report that is still being written', async () => {

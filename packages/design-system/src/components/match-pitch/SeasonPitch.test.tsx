@@ -128,6 +128,12 @@ describe('SeasonPitch', () => {
     expect(container.querySelector('caption')?.classList.contains('hf-visually-hidden')).toBe(true)
     expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Speler', 'Basis', 'Aandeel'])
     expect(container.querySelector('th[scope="rowgroup"]')?.textContent).toBe('Linksbuiten')
+    // Each figure has the player of its row as its header (WCAG 1.3.1).
+    expect(screen.getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual([
+      'Linksbuiten',
+      'Wim Schets',
+      'Bas Patroon',
+    ])
     expect(screen.getByRole('link', { name: 'Wim Schets' }).getAttribute('href')).toBe('/spelers/wim-schets')
     expect([...container.querySelectorAll('tbody tr')].at(-1)?.textContent).toBe('Bas Patroon422%')
   })

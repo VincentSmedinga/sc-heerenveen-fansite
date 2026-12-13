@@ -174,6 +174,16 @@ describe('seasonPitchFigures', () => {
     expect(figuresOf([...times(5), { competition: 'KNVB Beker' }], 'cup')!.line).toBe('2026/27, Beker: 1 wedstrijd.')
   })
 
+  it('writes a formation with one match without an article', () => {
+    const matches: MadeUp[] = [
+      ...times(5),
+      { competition: 'KNVB Beker', formation: '4-4-2' },
+      { competition: 'KNVB Beker', formation: '4-3-3' },
+    ]
+
+    expect(figuresOf(matches, 'cup')!.line).toBe('2026/27, Beker: 1 wedstrijd in 4-3-3, van de 2 gespeelde.')
+  })
+
   it('tells two players with the same surname apart as the match pitch does', () => {
     const namesake = { familyName: 'Jansma', namesakes: [{ givenName: 'Bas', seasons: ['2026/27'] }] }
     const figures = seasonPitchFigures(

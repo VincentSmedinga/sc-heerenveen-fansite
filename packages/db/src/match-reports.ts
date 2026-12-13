@@ -1,7 +1,8 @@
 import type { MatchReport as ReportForRules, ReportMatch } from '@fansite/shared/match-report'
 
 import { minutesPlayed, playedMatch } from '@fansite/shared/match-report'
-import { and, asc, eq, getTableColumns, inArray, isNull, or } from 'drizzle-orm'
+import { and, asc, eq, getTableColumns, inArray, isNull, ne, or } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/mysql-core'
 
 import type { Database } from './client.ts'
 import type {
@@ -685,20 +686,35 @@ export async function readPlayerReportStats(
 
 /**
  * Every played match of a season with our starters, from the first to the last (by date,
- * kick-off and `id`). The line-ups come with one query for the whole season, and the starters
- * of a match are in the order the form had them, as on the page of the match. Their names are
- * read as that page reads them.
+ * kick-off and `id`), and the starters of a match in the order the form had them, as on the
+ * page of the match. It is one query for the whole season, with the names as that page shows
+ * them: the person of a starter comes with everyone of ours who has the same surname, and a row
+ * for each season they have in `players`.
  */
 export async function readSeasonLineUps(db: ReportDatabase, season: string): Promise<SeasonLineUps> {
+  const relative = alias(persons, 'relative')
+  const relativeRow = alias(players, 'relative_row')
   const rows = await db
     .select({
       appearanceId: matchAppearances.id,
       competition: matches.competition,
+      familyName: persons.familyName,
+      familyNamePrefix: persons.familyNamePrefix,
       formation: matchReports.formationOurs,
+      givenName: persons.givenName,
       id: matches.id,
       name: shownAppearanceName(),
+      personId: players.personId,
       playerId: matchAppearances.playerId,
+      relativeFamilyName: relative.familyName,
+      relativeFamilyNamePrefix: relative.familyNamePrefix,
+      relativeGivenName: relative.givenName,
+      relativeId: relative.id,
+      relativeSeason: relativeRow.season,
       reportStatus: matchReports.status,
+      rowId: players.id,
+      searchTerm: shownSearchTerm(),
+      slug: persons.slug,
       source: matchReports.source,
     })
     .from(matches)
@@ -711,9 +727,17 @@ export async function readSeasonLineUps(db: ReportDatabase, season: string): Pro
         eq(matchAppearances.starter, true),
       ),
     )
+    .leftJoin(players, eq(players.id, matchAppearances.playerId))
+    .leftJoin(persons, eq(persons.id, players.personId))
+    .leftJoin(relative, and(eq(relative.familyName, persons.familyName), ne(persons.familyName, '')))
+    .leftJoin(relativeRow, eq(relativeRow.personId, relative.id))
     .where(and(eq(matches.season, season), eq(matches.status, 'played')))
     .orderBy(asc(matches.matchDate), asc(matches.kickoffAt), asc(matches.id), asc(matchAppearances.id))
   const found = new Map<number, LineUpMatch>()
+  const starters = new Map<number, (typeof rows)[number]>()
+  // The persons with the surnames of the starters, as `readFamilies` gives them.
+  const byPerson = new Map<number, FamilyMember>()
+  const seen = new Set<string>()
 
   for (const row of rows) {
     const match = found.get(row.id) ?? {
@@ -725,20 +749,39 @@ export async function readSeasonLineUps(db: ReportDatabase, season: string): Pro
       source: row.source,
     }
 
-    if (row.appearanceId !== null) {
+    found.set(row.id, match)
+
+    if (row.appearanceId !== null && !starters.has(row.appearanceId)) {
+      starters.set(row.appearanceId, row)
       match.players.push({ id: row.appearanceId, name: row.name, playerId: row.playerId })
     }
 
-    found.set(row.id, match)
+    const key = `${row.relativeId} ${row.relativeSeason}`
+
+    if (row.relativeId !== null && row.relativeSeason !== null && !seen.has(key)) {
+      seen.add(key)
+
+      const member = byPerson.get(row.relativeId) ?? {
+        familyName: row.relativeFamilyName ?? '',
+        familyNamePrefix: row.relativeFamilyNamePrefix,
+        givenName: row.relativeGivenName,
+        seasons: [],
+      }
+
+      member.seasons.push(row.relativeSeason)
+      byPerson.set(row.relativeId, member)
+    }
   }
 
-  const lineUps = [...found.values()]
-  const names = await readReportedPlayerNames(
-    db,
-    lineUps.map((match) => ({ appearances: match.players })),
-  )
+  const names = new Map<number, ReportedPlayerName>()
 
-  return { matches: lineUps, names }
+  for (const [id, row] of starters) {
+    if (row.rowId !== null) {
+      names.set(id, reportedNameOf(row, { byPerson }))
+    }
+  }
+
+  return { matches: [...found.values()], names }
 }
 
 /** The report in the shape the rules of `@fansite/shared/match-report` read. */
@@ -810,10 +853,7 @@ function onTheClock<T extends { id: number; minute: null | number; stoppageMinut
 }
 
 /** The names of our players in the reports, by the id of their row in a report. */
-async function readReportedPlayerNames(
-  db: ReportDatabase,
-  reports: Iterable<{ appearances: readonly { id: number; playerId: null | number }[] }>,
-) {
+async function readReportedPlayerNames(db: ReportDatabase, reports: Iterable<StoredMatchReport>) {
   const ours = [...reports].flatMap((stored) => stored.appearances.filter((player) => player.playerId !== null))
   const names = new Map<number, ReportedPlayerName>()
 
@@ -844,19 +884,34 @@ async function readReportedPlayerNames(
     const row = byPlayer.get(player.playerId!)
 
     if (row !== undefined) {
-      names.set(player.id, {
-        familyName: row.familyName,
-        familyNamePrefix: row.familyNamePrefix,
-        givenName: row.givenName,
-        namesakes: row.personId === null ? [] : namesakesOf(family, row),
-        searchTerm: row.searchTerm,
-        seasons: row.personId === null ? [] : (family.byPerson.get(row.personId)?.seasons ?? []),
-        slug: row.slug,
-      })
+      names.set(player.id, reportedNameOf(row, family))
     }
   }
 
   return names
+}
+
+/** The name of a row in `players` with its person, told apart from the others of `family`. */
+function reportedNameOf(
+  row: {
+    familyName: null | string
+    familyNamePrefix: null | string
+    givenName: null | string
+    personId: null | number
+    searchTerm: null | string
+    slug: null | string
+  },
+  family: { byPerson: Map<number, FamilyMember> },
+): ReportedPlayerName {
+  return {
+    familyName: row.familyName,
+    familyNamePrefix: row.familyNamePrefix,
+    givenName: row.givenName,
+    namesakes: row.personId === null ? [] : namesakesOf(family, row),
+    searchTerm: row.searchTerm,
+    seasons: row.personId === null ? [] : (family.byPerson.get(row.personId)?.seasons ?? []),
+    slug: row.slug,
+  }
 }
 
 const surnameKey = (prefix: null | string, familyName: string) => `${prefix ?? ''} ${familyName}`.trim().toLowerCase()

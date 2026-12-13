@@ -19,7 +19,7 @@ import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 import { lineUpSeasonSlug, seedSeasonLineUps } from '../e2e/season-line-ups.ts'
-import { anchorProblems, matchPageAnchors, publishedAnchors } from '../src/anchors.ts'
+import { anchorProblems, matchPageAnchors, publishedAnchors, seasonPitchAnchors } from '../src/anchors.ts'
 import { iconCache, themeScriptCache } from '../src/cache-headers.ts'
 import { pages, shareImage } from '../src/pages.ts'
 import { releaseNotes } from '../src/release-notes.ts'
@@ -2635,6 +2635,8 @@ await withEmptyDatabase((database) =>
       /Linksbuiten: Wim Vleugel, 5 van 7 wedstrijden, 71%\. Ook Olivier Invaller, 2 van 7, 29%/,
     )
     assert.match(html, /<details [^>]*data-hf-card-share-skip/)
+    // The anchor of the card, with those every season with line-ups has (see src/anchors.ts).
+    assert.deepEqual(anchorProblems(page, html, [...seasonPitchAnchors, ...publishedAnchors['/spelers/speeltijd']]), [])
 
     const cup = textOf(await (await fetch(`${page}?competitie=beker`)).text())
 

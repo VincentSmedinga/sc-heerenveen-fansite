@@ -22,6 +22,14 @@
  */
 export const matchPageAnchors: readonly string[] = ['verloop', 'opstelling']
 
+/**
+ * The anchors of Speeltijd of Spelers for a season with at least five line-ups, besides those
+ * of `/spelers/speeltijd` below: the card "Wie stond waar?" (#2074). The made-up data of the
+ * current season has too few line-ups for it, so the smoke test checks these on a season of its
+ * own.
+ */
+export const seasonPitchAnchors: readonly string[] = ['wie-stond-waar']
+
 /** The anchors per page, as the address of the page without the part after the hash. */
 export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
   '/bronnen': ['nieuws', 'podcasts', 'forum', 'wedstrijden-en-spelers', 'voorstellen', 'uitgever', 'nieuwsbrief-lc'],

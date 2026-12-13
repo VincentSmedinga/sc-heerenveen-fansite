@@ -120,7 +120,7 @@
       border-block-start-color: var(--hf-card-line, var(--hf-colour-border-default));
     }
 
-    tbody tr:first-child th {
+    th[scope='rowgroup'] {
       font-weight: var(--hf-strong-font-weight);
       padding-block-start: var(--hf-space-s);
     }
@@ -129,7 +129,7 @@
      * A name longer than the room breaks. A word is not broken to make room for the figures:
      * with larger text on a phone the table then scrolls in its own block.
      */
-    td:first-child {
+    th[scope='row'] {
       overflow-wrap: break-word;
     }
   }

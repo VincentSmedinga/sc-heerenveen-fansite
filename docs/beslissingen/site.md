@@ -11337,12 +11337,23 @@
   Het archief van de Fansite en het jubileumboek geven de linie van een speler, niet of die links of rechts stond.
 - **Alternatieven:** alle formaties bij elkaar tellen; een veld per formatie; de opstellingen uit het archief laten meetellen met een waarschuwing; alleen de linies tonen.
 
-## De opstellingen van een seizoen komen in één lezing, voor alle competities
+## De opstellingen van een seizoen komen met één vraag aan de database
 
 - **Datum:** 13 december 2026
-- **Besluit:** `readSeasonLineUps` leest alle gespeelde wedstrijden van een seizoen met onze basisspelers in één vraag aan de database.
-  De namen leest hij zoals de pagina van een wedstrijd, met twee vragen voor het hele seizoen.
+- **Besluit:** `readSeasonLineUps` leest met één vraag alle gespeelde wedstrijden van een seizoen, onze basisspelers en hun namen met de naamgenoten.
+  De namen worden opgebouwd met dezelfde functie als op de pagina van een wedstrijd.
   De site bewaart de uitkomst 5 minuten per seizoen en telt per gekozen competitie in het geheugen.
-- **Waarom:** het aantal vragen groeit niet met het aantal wedstrijden, en de schakelaar kost niets extra.
-  Dezelfde namen als op de pagina van een wedstrijd horen dezelfde toevoeging te krijgen, zoals "J.".
-- **Alternatieven:** ook de naamgenoten in die ene vraag, met subqueries (een tweede versie van dezelfde regel); in SQL tellen (de regels voor gelijke aantallen en formaties staan dan niet in tests zonder database); een vraag per competitie.
+- **Waarom:** het issue vraagt één vraag per seizoen, en de schakelaar kost zo niets extra.
+  Naamgenoten krijgen dezelfde toevoeging als op de pagina van een wedstrijd, zoals "J.".
+  De vraag geeft een speler een rij voor elk seizoen van elke naamgenoot, dus een paar duizend rijen per seizoen.
+- **Alternatieven:** de namen met twee extra vragen lezen, zoals de pagina van een wedstrijd (dat was eenvoudiger, maar zijn er drie); in SQL tellen (de regels voor gelijke aantallen en formaties staan dan niet in tests zonder database); een vraag per competitie.
+
+## Op de kaart Wie stond waar? staat onder de kop ook wat ze niet telt
+
+- **Datum:** 13 december 2026
+- **Besluit:** de regel onder de kop noemt de wedstrijden die de kaart telt, ook als dat er minder zijn dan er gespeeld zijn: "17 wedstrijden met een opstelling, van de 18 gespeelde" (#2074).
+  Dit wijkt af van _Inleidingen en toelichtingen_ in de Redactie, dat een beperking in de regel over de gegevens zet.
+- **Waarom:** elk percentage op het veld is een deel van dit aantal.
+  Zonder dat aantal kun je "61%" niet lezen, dus het is meer een uitleg bij de cijfers dan een beperking.
+  De kaart en haar afbeelding hebben geen regel over de gegevens.
+- **Alternatieven:** alleen het aantal onder de kop, en wat niet telt in een regel over de gegevens onderaan de kaart.
