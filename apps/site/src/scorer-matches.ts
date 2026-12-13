@@ -35,7 +35,7 @@ export type ScorerMatch = Pick<
 type ScorerGoalOfMatch = ScorerMatch['goals'][number]
 
 /** The minute of a goal with its added time, such as `25’` or `90+2’`. */
-const minuteOf = ({ minute, stoppageMinutes }: Pick<ScorerGoalOfMatch, 'minute' | 'stoppageMinutes'>) =>
+export const minuteOf = ({ minute, stoppageMinutes }: Pick<ScorerGoalOfMatch, 'minute' | 'stoppageMinutes'>) =>
   minute === null
     ? undefined
     : `${minute}${stoppageMinutes === null || stoppageMinutes === 0 ? '' : `+${stoppageMinutes}`}’`

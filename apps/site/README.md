@@ -834,11 +834,16 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   De wedstrijd is een link als ze een pagina heeft, en vanaf vier doelpunten staat het aantal achter de naam.
   De datum sorteert op de dag, de speler op de achternaam en de wedstrijd op de tegenstander.
   De kaart Hattricks van alle seizoenen linkt er altijd heen.
+- **De lijstpagina met alle matchwinnaars** (`app/spelers/doelpunten/alle/matchwinnaars`, #2060) toont elke speler die een zege besliste in één `TopScorersTable` met `showYears`.
+  Een rij klapt open en toont de zeges, met bij elke zege de datum, de competitie, de wedstrijd en de minuut.
+  `matchWinnerRowsOf` in `src/match-winners.ts` maakt de rijen.
 - **De kaart Matchwinnaars** (`MatchWinnersCard` in `src/MatchWinnersCard.tsx`, anker `#matchwinnaars`) staat wit in de brede kolom, tussen Doelpuntenmakers en Records, bij een seizoen en bij alle seizoenen.
   `matchWinnersOf` in `src/match-winners.ts` telt per speler de zeges die zijn doelpunt besliste: ons doelpunt met het nummer "tegendoelpunten plus één", als je onze doelpunten op minuut zet.
   Een zege telt alleen als de doelpunten van ons in het verslag evenveel zijn als in de uitslag en elk een minuut heeft.
   Was het beslissende doelpunt een eigen doelpunt van de tegenstander, dan telt de zege in het totaal en bij niemand.
-  Onder de lijst staan "Gebaseerd op X van Y zeges." en die zin over het eigen doelpunt, samen in de regel over de gegevens; het gesloten blok "Toon de wedstrijden" heeft de zeges van de spelers in de lijst.
+  Onder de lijst staan "Gebaseerd op X van Y zeges." en die zin over het eigen doelpunt, samen in de regel over de gegevens.
+  Bij een seizoen heeft het gesloten blok "Toon de wedstrijden" de zeges van de spelers in de lijst.
+  De kaart van alle seizoenen heeft dat blok niet, en linkt naar de lijstpagina met alle matchwinnaars als er een speler op staat.
   Een seizoen zonder zege heeft de kaart niet; een seizoen met zeges zonder bekend beslissend doelpunt zegt dat in een zin.
   De kaart volgt de keuze van de competitie, en de beslissing staat in `docs/beslissingen/redactie.md`.
 - **De kaarten Records, Hattricks en Strafschoppen** nemen een lijst wedstrijden, dus een seizoen is dezelfde berekening op minder wedstrijden (`playerRecordsOf`, `hattricksOf` en `penaltiesOf` in `src/all-time-players.ts`).

@@ -2002,11 +2002,12 @@ await withEmptyDatabase((database) =>
     // players with the most penalties under its sentence.
     assert.match(playerGoalsCard(allGoalsHtml, 'records'), /Meeste doelpunten in één seizoen/)
     assert.match(playerGoalsCard(allGoalsHtml, 'records'), /seizoen \d{4}\/\d{2}/)
-    // Matchwinnaars of all seasons says in the data line how many wins it rests on, and every
-    // win of the block names its season.
+    // Matchwinnaars of all seasons says in the data line how many wins it rests on, and has no
+    // block of matches: it ends with a link to the page that has them all (#2060).
     const allWinners = playerGoalsCard(allGoalsHtml, 'matchwinnaars')
     assert.match(allWinners, /Gebaseerd op \d+ van \d+ zeges\./)
-    assert.match(allWinners, /\d+e minuut · .*seizoen \d{4}\/\d{2}/)
+    assert.match(allWinners, /<a href="\/spelers\/doelpunten\/alle\/matchwinnaars">/)
+    assert.doesNotMatch(allWinners, /<details|Toon de wedstrijden/)
     assert.match(playerGoalsCard(allGoalsHtml, 'strafschoppen'), /<table/)
     assert.match(allGoalsHtml, /<th class="hf-top-scorers-years-column" scope="col">Jaren<\/th>/)
     assert.match(
@@ -2051,6 +2052,22 @@ await withEmptyDatabase((database) =>
     assert.match(hattricksHtml, /We kennen geen hattrick in deze wedstrijden\./)
     assert.doesNotMatch(hattricksHtml, /<h2|<table/)
     assert.equal((await fetch(`${origin}/spelers/doelpunten/alle/hattricks?competitie=onzin`)).status, 404)
+    // The list page of every match winner (#2060): below all seasons, with a way back to the
+    // card, the bar of the page of all seasons, and every player with their wins and the
+    // competition of each in the HTML of the server, closed.
+    const matchWinnersPage = await fetch(`${origin}/spelers/doelpunten/alle/matchwinnaars`)
+    const matchWinnersHtml = await matchWinnersPage.text()
+    assert.equal(matchWinnersPage.status, 200)
+    assert.deepEqual(matchWinnersHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
+      '<h1 class="hf-heading-1">Matchwinnaars sinds 1990/91</h1>',
+    ])
+    assert.match(matchWinnersHtml, /href="\/spelers\/doelpunten\/alle#matchwinnaars"/)
+    assert.deepEqual(barOf(matchWinnersHtml), barOf(allGoalsHtml))
+    assert.match(matchWinnersHtml, /<tr class="hf-top-scorers-panel" hidden=""/)
+    assert.match(matchWinnersHtml, /<caption class="hf-visually-hidden">De zeges die [^<]+ besliste<\/caption>/)
+    assert.match(matchWinnersHtml.replaceAll('<!-- -->', ''), /<\/time> · (?:Eredivisie|KNVB Beker)<\/span>/)
+    assert.doesNotMatch(matchWinnersHtml, /<h2/)
+    assert.equal((await fetch(`${origin}/spelers/doelpunten/alle/matchwinnaars?competitie=onzin`)).status, 404)
 
     // The theme page Speeltijd of Spelers (#1888), for a season with line-ups. The made-up
     // season has one match report that is klaar, so the heading is the only h1, the cards of

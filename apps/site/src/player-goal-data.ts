@@ -4,9 +4,10 @@ import { getPersonBirthDates, getReportSeasons } from './matches'
 import { getReportAddresses } from './report-data'
 
 /**
- * What the cards Records and Hattricks of the theme page Doelpunten of Spelers need besides the
- * matches, for a season and for all seasons. Both are extras: when they can't be read, the
- * cards are shown without them and the error is logged.
+ * What the theme page Doelpunten of Spelers, for a season and for all seasons, and the list
+ * pages under it need besides the matches: the birth dates, for the youngest and the oldest
+ * scorer, and the addresses of the pages of matches. Both are extras: when they can't be read,
+ * the page is shown without them and the error is logged.
  */
 
 /**
@@ -38,19 +39,19 @@ export async function readBirthDates(path: string): Promise<ReadonlyMap<number, 
 }
 
 /**
- * The addresses of the pages of the matches in which a record or a hattrick was made, by
- * season, competition and round (see `matchKey`). Only a season whose line-ups we have has
- * pages for its matches, so no other season is asked. A season that can't be read has no
- * links.
+ * The addresses of the pages of the matches in which a record was made, and of the matches in
+ * `listed` (those of the hattricks, or of the wins), by season, competition and round (see
+ * `matchKey`). Only a season whose line-ups we have has pages for its matches, so no other
+ * season is asked. A season that can't be read has no links.
  */
 export async function readReportHrefs(
   path: string,
   records: PlayerRecords,
-  hattricks: readonly { match: Pick<AllTimeMatch, 'season'> }[],
+  listed: readonly { match: Pick<AllTimeMatch, 'season'> }[],
 ): Promise<ReadonlyMap<string, string>> {
   const hrefs = new Map<string, string>()
   const seasons = new Set([
-    ...hattricks.map((hattrick) => hattrick.match.season),
+    ...listed.map(({ match }) => match.season),
     ...Object.values(records).flatMap((record) => record.entries.map((entry) => entry.match?.season ?? '')),
   ])
 

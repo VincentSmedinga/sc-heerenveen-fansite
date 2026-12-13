@@ -11119,6 +11119,7 @@
   - Zonder iets te kiezen heeft de pagina geen lege ruimte voor de keuze.
   - Bij één speler zegt de regel onder de kop "Met de jaren bij de club.", niet "Met hun jaren".
 - **Later:** zie _De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen_ (13 december 2026, #2059): bij Hattricks staat de link er altijd als de kaart er is, ook als de top 5 alle spelers heeft.
+- **Later:** zie _De pagina Matchwinnaars toont elke speler met zijn zeges, en de kaart linkt er altijd heen_ (13 december 2026, #2060): ook bij Matchwinnaars staat de link er altijd als de kaart een speler toont.
 
 ## De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen
 
@@ -11178,3 +11179,22 @@
   - De regel onder de kop noemt de grens van 5 wedstrijden, zoals het issue hem vraagt.
     Dat is een uitzondering op de ene zin zonder beperking onder een kop (_Inleidingen en toelichtingen_ in het hoofdstuk Redactie): zonder de grens lijkt de tabel elke scheidsrechter te tonen.
   - De verzonnen gegevens van de controles geven de oudere wedstrijden tegen Testdorp FC een scheidsrechter, zodat drie scheidsrechters de 5 halen en de pagina een tabel heeft.
+
+## De pagina Matchwinnaars toont elke speler met zijn zeges, en de kaart linkt er altijd heen
+
+- **Datum:** 13 december 2026
+- **Besluit:** `/spelers/doelpunten/alle/matchwinnaars` toont elke speler die een zege besliste, in een `TopScorersTable` met de jaren bij de club (#2060).
+  - Elke rij klapt open en toont de zeges van de speler, de nieuwste bovenaan: de datum met het jaar, de competitie, de wedstrijd en de minuut.
+  - Alle zeges staan in de HTML van de server, ook als niemand een rij opent.
+    Zonder JavaScript zie je alle spelers, en gaan de rijen niet open.
+  - De kaart Matchwinnaars van alle seizoenen houdt de top 5 en de regels eronder.
+    De uitklapper "Toon de wedstrijden" vervalt, en de kaart eindigt altijd met de link naar de pagina als er een speler op staat, ook bij één ("De matchwinnaar").
+  - De kaart van een enkel seizoen verandert niet.
+- **Waarom:** de kaart had alleen de wedstrijden van de top 5, en de hele ranglijst was nergens te zien.
+  De zeges staan alleen nog op de nieuwe pagina, dus de link mag niet ontbreken bij weinig spelers.
+  Aan de datum zie je niet of het een beker- of een Europese wedstrijd was.
+- **Alternatieven:** één lijst van alle beslissende doelpunten zonder ranglijst; de uitklapper houden bij weinig spelers; de wedstrijden pas ophalen als een rij opengaat.
+- **Keuzes bij het bouwen** (13 december 2026):
+  - De regel onder de kop telt de spelers, niet de zeges.
+    Zonder een bekend beslissend doelpunt staat er geen regel, alleen de zin van de kaart.
+  - Het verborgen bijschrift van de tabel noemt de competities en het eerste seizoen.
