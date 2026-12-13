@@ -9,21 +9,22 @@ import path from 'node:path'
  * Made-up goals of made-up players in five older seasons, so the made-up data has a club top
  * scorer in more than five seasons: the card Clubtopscorer per seizoen then links to
  * /spelers/historie/clubtopscorers, which has every one. 1992/93, 1996/97 and 2004/05 use a
- * match of the seed, and 1997/98 and 1998/99 bring a match of their own. None is a match
- * against Testdorp FC: the page of that club counts its scorers, and more of them would turn
- * its card into a top 5. 1998/99 and 2004/05 have two players who share the first place, and
- * 1992/93 has a footnote, because its cup match has no scorers. A match that already has goals
- * (a development database that imported one) keeps them.
+ * match of the seed, and 1995/96 and 1998/99 bring a match of their own, in seasons that
+ * hattricks.ts leaves alone. None is a match against Testdorp FC: the page of that club counts
+ * its scorers, and more of them would turn its card into a top 5. 1998/99 and 2004/05 have two
+ * players who share the first place, and 1992/93 has a footnote, because its cup match has no
+ * scorers. A match that already has goals (a development database that imported one) keeps
+ * them.
  */
 const scorers = [
   { competition: 'Eerste divisie', names: ['Jan Proefman', 'Jan Proefman', 'Piet Oefenstra'], season: '1992/93' },
-  { competition: 'KNVB Beker', names: ['Sjoerd Voorbeeld'], season: '1996/97' },
   {
     competition: 'Eerste divisie',
-    matchDate: '1997-11-15',
+    matchDate: '1995-11-18',
     names: ['Jan Proefman', 'Jan Proefman', 'Piet Oefenstra'],
-    season: '1997/98',
+    season: '1995/96',
   },
+  { competition: 'KNVB Beker', names: ['Sjoerd Voorbeeld'], season: '1996/97' },
   {
     competition: 'Eerste divisie',
     matchDate: '1998-11-14',
