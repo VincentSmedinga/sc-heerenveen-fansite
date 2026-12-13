@@ -6641,7 +6641,8 @@
   Vaste breedtes voor beide kolommen (een tabel die past ziet er dan anders uit dan andere).
   Een lang woord middenin breken, zoals in andere tabellen (een naam leest dan slechter).
   De lijnen bij samengevoegde randen met een schaduw tekenen (weg in geforceerde kleuren).
-- **Later:** de `scroll-margin` werkt alleen als de knop buiten het vlak staat. Zie _Een sorteerknop met focus is met zijn focusrand helemaal te zien_ (13 december 2026, #2051).
+- **Later:** de `scroll-margin` werkt alleen als de knop buiten het vlak staat.
+  Zie _Een sorteerknop met focus is met zijn focusrand helemaal te zien_ (13 december 2026, #2051).
 
 ## De namen van de vlakken in `BarChart` hebben zeven breedtestappen
 
