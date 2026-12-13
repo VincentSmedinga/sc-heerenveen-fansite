@@ -207,8 +207,9 @@ describe('the page /wedstrijden/rondom/alle/scheidsrechters', () => {
 
   it('sorts the years on the last year, then on the first, the longest ago first', async () => {
     vi.mocked(getAllMatches).mockResolvedValue([
-      // Bea Bos stops as late as Cor Dam and starts later, Aad Zwart stops earlier.
-      ...under('Aad Zwart', 5, { matchDate: '1999-09-01', season: '1999/00' }),
+      // Bea Bos stops as late as Cor Dam and starts later. Aad Zwart stops before them, and
+      // starts after Cor Dam, so sorting on the first year would put Cor Dam on top.
+      ...under('Aad Zwart', 5, { matchDate: '2005-09-01', season: '2005/06' }),
       ...under('Bea Bos', 5, { matchDate: '2010-09-01', season: '2010/11' }),
       ...under('Cor Dam', 1, { matchDate: '2003-09-01', season: '2003/04' }),
       ...under('Cor Dam', 4, { matchDate: '2010-10-01', season: '2010/11' }),

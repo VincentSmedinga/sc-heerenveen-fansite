@@ -530,7 +530,7 @@ describe('DataTable with text', () => {
       caption: 'Scheidsrechters',
       columns: ['Scheidsrechter', { date: true, fold: true, name: 'Jaren' }, 'Gespeeld'],
       rows: [
-        { cells: [{ sortValue: '2019–2001', text: '2001–2019' }, 24], header: 'Piet Proefman' },
+        { cells: [{ sortValue: '2019–1992', text: '1992–2019' }, 24], header: 'Piet Proefman' },
         { cells: [{ sortValue: '1998–1994', text: '1994–1998' }, 11], header: 'Kees Kopie' },
         { cells: [{ sortValue: '2019–2012', text: '2012–2019' }, 6], header: 'Joris Voorbeeld' },
       ],
@@ -551,7 +551,7 @@ describe('DataTable with text', () => {
 
       const lines = [...document.querySelectorAll('tbody th .hf-data-table-folded')]
 
-      expect(lines.map((line) => line.textContent)).toEqual(['2001–2019', '1994–1998', '2012–2019'])
+      expect(lines.map((line) => line.textContent)).toEqual(['1992–2019', '1994–1998', '2012–2019'])
       expect(lines[0]?.classList.contains('hf-meta')).toBe(true)
     })
 
@@ -560,7 +560,7 @@ describe('DataTable with text', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Jaren' }))
 
-      // On the last year, and with the same last year on the first.
+      // On the sort values, so on the last year: on the text, Piet Proefman would be first.
       expect(names()).toEqual(['Kees Kopie', 'Piet Proefman', 'Joris Voorbeeld'])
 
       fireEvent.click(screen.getByRole('button', { name: 'Jaren' }))
