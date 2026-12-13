@@ -29,7 +29,6 @@ import {
   type PlayerRecord,
   type PlayerRecords,
   type RecordEntry,
-  scorersMore,
   scorersShown,
   shortListPlaces,
   type SquadSeasons,
@@ -37,10 +36,12 @@ import {
 } from './all-time-players'
 import { type CompetitionChoice, competitionWords } from './competition'
 import { DataLine, missingData } from './DataLine'
+import { ListLink } from './ListPage'
 import { formatTableDay } from './match-format'
 import { scorersCoverage } from './matches'
 import { imageCredit } from './MatchViews'
 import { textSortName } from './player-name'
+import { allScorersPath } from './season-page'
 import { seasonAddress } from './seasons'
 
 // The cards of the page Spelers · Cijfers with the choice "Alle seizoenen" (#1219). They count
@@ -56,12 +57,34 @@ const wordsOf = (competition: CompetitionChoice, matches: readonly AllTimeMatch[
 /** How many players stand in these places: a place can hold more than one. */
 const playersIn = (places: readonly YearsPlace[]) => places.reduce((sum, place) => sum + place.players.length, 0)
 
+/** What a screen reader hears as the name of the table of the scorers of all seasons. */
+export const allScorersCaption = (
+  since: string | undefined,
+  competition: CompetitionChoice,
+  matches: readonly AllTimeMatch[],
+) =>
+  `Doelpuntenmakers van sc Heerenveen sinds ${since ?? ''}, in ${wordsOf(competition, matches)}, met de jaren bij de club`
+
+/** The line under the table of the scorers: for how many matches we don't know them. */
+export function AllScorersDataLine({
+  competition,
+  matches,
+}: {
+  competition: CompetitionChoice
+  matches: readonly AllTimeMatch[]
+}) {
+  const { known, played } = scorersCoverage([...matches], competition)
+
+  return <DataLine missing={[missingData(known, played, 'de doelpuntenmakers')]} />
+}
+
 /**
  * The card Doelpuntenmakers of all seasons, on the theme page Doelpunten of Spelers: the first
  * ten places of the goal scorers of all seasons, as the card of a season counts them, with the
- * years each was with the club. A button under the table shows the places 11 to 25 in that
- * table, and a line says for how many matches we don't know the scorers. The card is white and
- * stands in the main column, and the line above the table names the first season.
+ * years each was with the club, and a line that says for how many matches we don't know the
+ * scorers. When there are more scorers, the card ends with a link to the page that has them
+ * all. The card is white and stands in the main column, and the line above the table names the
+ * first season.
  */
 export function AllTimeScorersCard({
   competition,
@@ -72,10 +95,7 @@ export function AllTimeScorersCard({
   matches: readonly AllTimeMatch[]
   scorers: ReturnType<typeof allTimeScorersOf>
 }) {
-  const { more, since, top, total } = scorers
-  const { known, played } = scorersCoverage([...matches], competition)
-  const caption = (part: string) =>
-    `${part} van sc Heerenveen sinds ${since ?? ''}, in ${wordsOf(competition, matches)}, met de jaren bij de club`
+  const { since, top, total } = scorers
   const cut = playersIn(top) < total
   const sinceText = ` sinds ${since ?? ''}`
 
@@ -86,20 +106,18 @@ export function AllTimeScorersCard({
       </Heading>
       <Text>
         {cut
-          ? `De top ${scorersShown} van ${total} spelers die scoorden${sinceText}`
+          ? `De top ${scorersShown} van ${formatNumber(total)} spelers die scoorden${sinceText}`
           : total === 1
             ? `1 speler heeft gescoord${sinceText}`
-            : `${total} spelers hebben gescoord${sinceText}`}
+            : `${formatNumber(total)} spelers hebben gescoord${sinceText}`}
       </Text>
-      <ShowAll
-        moreLabel={`Toon de top ${scorersMore}`}
-        // A player has a row with the years, so the players of a shared place stay together.
-        shown={playersIn(top)}
-        total={playersIn(top) + playersIn(more)}
-      >
-        <TopScorersTable caption={caption('Doelpuntenmakers')} rows={[...top, ...more]} showYears />
-      </ShowAll>
-      <DataLine missing={[missingData(known, played, 'de doelpuntenmakers')]} />
+      <TopScorersTable caption={allScorersCaption(since, competition, matches)} rows={top} showYears />
+      <AllScorersDataLine competition={competition} matches={matches} />
+      {cut ? (
+        <ListLink competition={competition} path={allScorersPath}>
+          {`Alle ${formatNumber(total)} doelpuntenmakers`}
+        </ListLink>
+      ) : null}
     </Card>
   )
 }

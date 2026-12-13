@@ -352,6 +352,7 @@ describe('the addresses of the main menu', () => {
     '/spelers',
     '/spelers/doelpunten',
     '/spelers/doelpunten/alle',
+    '/spelers/doelpunten/alle/doelpuntenmakers',
     '/spelers/speeltijd',
     '/spelers/historie',
     '/tegenstanders',
@@ -469,6 +470,21 @@ describe('hrefOf', () => {
     expect(hrefOf('/spelers/doelpunten', '/spelers/doelpunten')).toBe('/spelers/doelpunten')
   })
 
+  it('takes "Alle seizoenen" along from every page below a page of all seasons', () => {
+    for (const [path, page] of [
+      ['/spelers/doelpunten/alle/doelpuntenmakers', '/spelers/doelpunten'],
+      ['/wedstrijden/rondom/alle/scheidsrechters', '/wedstrijden/rondom'],
+      ['/wedstrijden/resultaten/alle/een/lijst', '/wedstrijden/resultaten'],
+    ] as const) {
+      expect(hrefOf(page, path), path).toBe(`${page}/alle`)
+      expect(hrefOf('/spelers', path), path).toBe('/spelers')
+      expect(hrefOf('/wedstrijden', path), path).toBe('/wedstrijden')
+    }
+
+    // An address that only starts like it is not below the page of all seasons.
+    expect(hrefOf('/spelers/doelpunten', '/spelers/doelpunten/alles')).toBe('/spelers/doelpunten')
+  })
+
   it('leaves the other items alone, also on the page of a season', () => {
     expect(hrefOf('/nieuws', '/wedstrijden/2023-24')).toBe('/nieuws')
     expect(hrefOf('https://forum.heerenveen.org', '/wedstrijden/2023-24')).toBe('https://forum.heerenveen.org')
@@ -538,6 +554,8 @@ describe('currentOf', () => {
     ['/spelers/doelpunten/2025-26', { item: '/spelers', subitem: '/spelers/doelpunten' }],
     ['/spelers/doelpunten/alle', { item: '/spelers', subitem: '/spelers/doelpunten' }],
     ['/spelers/doelpunten/kies', { item: '/spelers', subitem: '/spelers/doelpunten' }],
+    ['/spelers/doelpunten/alle/doelpuntenmakers', { item: '/spelers', subitem: '/spelers/doelpunten' }],
+    ['/wedstrijden/rondom/alle/scheidsrechters', { item: '/wedstrijden', subitem: '/wedstrijden/rondom' }],
     ['/spelers/speeltijd', { item: '/spelers', subitem: '/spelers/speeltijd' }],
     ['/spelers/speeltijd/2025-26', { item: '/spelers', subitem: '/spelers/speeltijd' }],
     ['/spelers/historie', { item: '/spelers', subitem: '/spelers/historie' }],

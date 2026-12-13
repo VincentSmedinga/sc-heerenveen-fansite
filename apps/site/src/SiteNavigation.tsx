@@ -250,8 +250,16 @@ function withFans(menu: MenuItem[], fans: FansMenu | undefined): MenuItem[] {
  */
 const allSeasonsPages: readonly string[] = [playerGoalsPath, resultsPath, goalsPath, aroundPath]
 
-/** Whether a path is the page with all seasons of a page that has one, as `…/rondom/alle`. */
-const isAllSeasonsPath = (pathname: string) => allSeasonsPages.some((page) => pathname === allSeasonsAddress(page))
+/**
+ * Whether a path is the page with all seasons of a page that has one, as `…/rondom/alle`, or a
+ * page below it, such as the list of all goal scorers.
+ */
+const isAllSeasonsPath = (pathname: string) =>
+  allSeasonsPages.some((page) => {
+    const address = allSeasonsAddress(page)
+
+    return pathname === address || pathname.startsWith(`${address}/`)
+  })
 
 /**
  * The season in the address of a page that has one: `/wedstrijden/2023-24`,
