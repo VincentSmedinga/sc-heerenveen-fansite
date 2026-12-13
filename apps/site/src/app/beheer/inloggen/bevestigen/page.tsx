@@ -4,6 +4,7 @@ import { Button, Form, Heading, Link, Page, Text } from '@fansite/design-system'
 
 import { singleAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
+import { parseReturn, withReturn } from '#src/beheer/login-return'
 import { loginLinkWorks } from '#src/beheer/sessions'
 import { getDatabase } from '#src/database'
 
@@ -20,7 +21,7 @@ export default async function ConfirmPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const { token } = await searchParams
+  const { token, twijfel } = await searchParams
   const works = typeof token === 'string' && (await loginLinkWorks(getDatabase().db, token))
 
   return (
@@ -30,7 +31,7 @@ export default async function ConfirmPage({
           <>
             <Heading level={1}>Inloggen</Heading>
             <Text appearance="intro">Deze link klopt. Kies hieronder Inloggen om binnen te komen.</Text>
-            <Form action={logIn.bind(null, token)}>
+            <Form action={logIn.bind(null, token, parseReturn(twijfel) ?? null)}>
               <Button type="submit">Inloggen</Button>
             </Form>
           </>
@@ -39,7 +40,7 @@ export default async function ConfirmPage({
             <Heading level={1}>Deze link werkt niet</Heading>
             <Text appearance="intro">De link is verlopen of al gebruikt.</Text>
             <Text>
-              <Link href="/beheer/inloggen">Vraag een nieuwe link aan</Link>
+              <Link href={withReturn('/beheer/inloggen', twijfel)}>Vraag een nieuwe link aan</Link>
             </Text>
           </>
         )}

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { adminCookie, madeUpSupporterId } from './admin'
+import { adminCookie, doubtfulMailId, madeUpSupporterId } from './admin'
 import { articleIdOf, testArticles } from './articles'
 import { clubPair } from './club-pair'
 import { earlierSeasonSlug } from './earlier-season'
@@ -64,6 +64,7 @@ const screens = [
   '/beheer/accounts',
   '/beheer/accounts/nieuw',
   '/beheer/mijn-account',
+  '/beheer/berichten/mail/{mail}',
 ]
 
 async function withNumbers(path: string) {
@@ -79,6 +80,7 @@ async function withNumbers(path: string) {
     .replace('{otherPerson}', path.includes('{otherPerson}') ? String((await mergePair()).other) : '')
     .replace('{club}', path.includes('{club}') ? String((await clubPair()).club) : '')
     .replace('{supporter}', path.includes('{supporter}') ? String(await madeUpSupporterId()) : '')
+    .replace('{mail}', path.includes('{mail}') ? String(await doubtfulMailId()) : '')
     .replace('{otherClub}', path.includes('{otherClub}') ? String((await clubPair()).other) : '')
 }
 

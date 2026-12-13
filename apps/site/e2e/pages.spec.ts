@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { adminAccountId, adminCookie, type E2eRole, madeUpSupporterId } from './admin'
+import { adminAccountId, adminCookie, doubtfulMailId, type E2eRole, madeUpSupporterId } from './admin'
 import { articleIdOf, testArticles } from './articles'
 import { checkPage } from './check-page'
 import { clubPair } from './club-pair'
@@ -413,6 +413,11 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { admin: 'editor', path: '/beheer/berichten?pagina=abc', status: 200 },
   { admin: 'editor', path: '/beheer/berichten?fout=reden-anders&keuze=anders', status: 200 },
   { admin: 'editor', path: '/beheer', status: 200 },
+  // The page of a mail about doubtful items (issue 2091); `{mail}` is the made-up one.
+  { admin: 'editor', path: '/beheer/berichten/mail/{mail}', status: 200 },
+  { admin: 'editor', path: '/beheer/berichten/mail/{mail}?fout=weg', status: 200 },
+  { admin: 'editor', path: '/beheer/berichten/mail/999999', status: 404 },
+  { admin: 'author', path: '/beheer/berichten/mail/{mail}', status: 404 },
   // The articles: the list, the form for a new one, the form of a draft and of an article that
   // is published (with its versions), the notice after an action, and the preview of both. A
   // number that is no article gets "niet gevonden", and so does an author for an article that
@@ -696,6 +701,7 @@ async function withNumbers(path: string) {
         .replace('{quiz}', path.includes('{quiz}') ? String(await editorsQuizId()) : '{quiz}')
         .replace('{account}', path.includes('{account}') ? String(await adminAccountId('editor')) : '{account}')
         .replace('{supporter}', path.includes('{supporter}') ? String(await madeUpSupporterId()) : '{supporter}')
+        .replace('{mail}', path.includes('{mail}') ? String(await doubtfulMailId()) : '{mail}')
         .replace('{published}', String(await articleIdOf(testArticles.published.slug)))
         .replace('{match}', path.includes('{match}') ? String(await matchId()) : '{match}')
         .replace('{held}', path.includes('{held}') ? String(await heldMatchId()) : '{held}')

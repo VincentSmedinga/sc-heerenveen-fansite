@@ -248,6 +248,46 @@ export const items = mysqlTable(
 
 export type Item = typeof items.$inferSelect
 
+/**
+ * The mails about doubtful items (issue 2091), one row for each moment of 07:00, 15:00 and
+ * 23:00 that a run of the import handled. The number is what the links in the mail hold. It
+ * keeps no account and no address: every recipient gets the same lines.
+ */
+export const doubtfulMails = mysqlTable('doubtful_mails', {
+  id: int('id', { unsigned: true }).autoincrement().primaryKey(),
+  // The moment in Dutch time, such as `2026-12-13 07:00`. Unique, so a moment has one mail.
+  moment: varchar('moment', { length: 16 }).notNull().unique(),
+  // Set when the moment is done: the mail went out, or there was nothing to mail. A row without
+  // it is tried again by the next run. UTC.
+  doneAt: datetime('done_at'),
+  // Set when the mail went out to at least one account. Only then do its items count as mailed.
+  sentAt: datetime('sent_at'),
+})
+
+export type DoubtfulMail = typeof doubtfulMails.$inferSelect
+
+/**
+ * The items of a mail about doubtful items: every copy of a line. `title` is the headline as it
+ * was mailed, which is what makes copies one line, and what keeps a later copy of the same
+ * headline out of a new mail, also when the source changes the headline of an item.
+ */
+export const doubtfulMailItems = mysqlTable(
+  'doubtful_mail_items',
+  {
+    mailId: int('mail_id', { unsigned: true })
+      .notNull()
+      .references(() => doubtfulMails.id, { onDelete: 'cascade' }),
+    itemId: int('item_id', { unsigned: true })
+      .notNull()
+      .references(() => items.id, { onDelete: 'cascade' }),
+    title: varchar('title', { length: itemLimits.title }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.mailId, table.itemId] }),
+    index('doubtful_mail_items_item_id_idx').on(table.itemId),
+  ],
+)
+
 export type NewItem = typeof items.$inferInsert
 
 /**
@@ -363,7 +403,8 @@ export const firstNameMaxLength = 50
  * deleted, because the log refers to it. `email` is lowercase. `first_name` is shown in the
  * admin only, never on the public site, and is empty for an account of before issue 1156 until
  * the owner fills it in. `conflict_mail` is whether an owner or an editor gets the mail about
- * a difference with Wikipedia; an author never does. Times are UTC.
+ * a difference with Wikipedia, and `doubtful_mail` whether they get the one about doubtful
+ * items; an author gets neither. Times are UTC.
  */
 export const adminUsers = mysqlTable('admin_users', {
   id: int('id', { unsigned: true }).autoincrement().primaryKey(),
@@ -371,6 +412,7 @@ export const adminUsers = mysqlTable('admin_users', {
   role: mysqlEnum('role', adminRoles).notNull(),
   firstName: varchar('first_name', { length: firstNameMaxLength }).notNull().default(''),
   conflictMail: boolean('conflict_mail').notNull().default(true),
+  doubtfulMail: boolean('doubtful_mail').notNull().default(false),
   createdAt: datetime('created_at')
     .notNull()
     .default(sql`(UTC_TIMESTAMP())`),

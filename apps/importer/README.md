@@ -148,6 +148,33 @@ Hij mailt naar `ALERT_MAIL_TO`, via de brievenbus van de site (`sendMail` in `@f
 
 Hoe je het instelt en wat de mails betekenen, staat in `docs/acceptatieomgeving.md`, onder _Een mail als een import blijft falen_.
 
+### De mail over twijfelgevallen
+
+Drie keer per dag mailt de importer de redactie de nieuwe twijfelgevallen (issue 2091, `sendDoubtfulMail` in `packages/db/src/doubtful-mail.ts`).
+De stap draait in elke run, na de feeds en onder dezelfde lock.
+
+- **Wanneer:** om 07.00, 15.00 en 23.00 uur Nederlandse tijd (`mailHours`), ook rond het ingaan van de zomer- en wintertijd.
+  De eerste run na zo'n moment stuurt de mail; een tweede run na hetzelfde moment doet niets.
+  Sloeg cron momenten over, dan komt er één mail.
+- **Wie:** de eigenaar en de redacteuren die de mail op `/beheer/mijn-account` aan zetten en niet uit staan.
+  Ieder krijgt een eigen mail, zonder de adressen van de anderen.
+- **Wat erin staat:** een bericht dat een twijfelgeval is, niet verborgen en niet goedgekeurd, van een bron die aan staat, voor het eerst gezien in de laatste 7 dagen (`windowDays`) en nog in geen verzonden mail.
+  Precies dezelfde kop staat er één keer in, met alle bronnen.
+  Een kop die al gemaild is, komt niet terug, ook niet van een andere bron.
+  Er staan hoogstens 25 regels in (`maxLines`), de oudste eerst; de rest volgt op het volgende moment.
+  Is er niets, dan komt er geen mail.
+- **De tekst** is platte tekst: per regel de kop, de bronnen (met "voor abonnees" waar dat geldt), de link naar de bron en de link naar onze pagina.
+  Het onderwerp begint met de omgeving, zoals `[acceptatie]`, en het adres van onze site komt uit `SITE_ENV`.
+- **Wat bewaard blijft:** in `doubtful_mails` het moment, wanneer de run klaar was en wanneer de mail wegging, en in `doubtful_mail_items` welke berichten erin stonden, met hun kop.
+  Niet wie de mail kreeg.
+- **Als het misgaat:** kreeg niemand de mail, dan telt niets als verzonden en probeert de volgende run het opnieuw, met hetzelfde nummer.
+  Kreeg minstens één ontvanger hem, dan telt hij als verzonden.
+  De mail wordt eerst verstuurd en dan als verzonden bewaard: stopt een run daartussen, dan komt de mail nog een keer.
+  Een fout in de stap is een waarschuwing in het logboek; de import gaat door en de exitcode verandert niet.
+  Het logboek noemt alleen aantallen en foutcodes, zoals `Doubtful mail: warning, 3 lines, 0 sent, 2 failed (EAUTH)`.
+
+De stap gebruikt dezelfde `SMTP_*`, `MAIL_FROM` en `SITE_ENV` als de alerts.
+
 ### Wachten
 
 De kolom `feeds.retry_at` zegt tot wanneer de import een feed overslaat.
