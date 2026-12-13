@@ -6,6 +6,7 @@ import {
   JoinedNames,
   Link,
   PlayerName,
+  sharesOf,
   tableColumns,
   Text,
   TopScorersTable,
@@ -147,7 +148,11 @@ export function ClubTopScorersCard({
         Clubtopscorer per seizoen
       </Heading>
       <Text>
-        {seasons.length === 1 ? 'De clubtopscorer van 1 seizoen' : `De clubtopscorer van ${seasons.length} seizoenen`}
+        {seasons.length > clubTopScorerSeasonsShown
+          ? `De clubtopscorer van de laatste ${clubTopScorerSeasonsShown} seizoenen`
+          : seasons.length === 1
+            ? 'De clubtopscorer van 1 seizoen'
+            : `De clubtopscorer van ${seasons.length} seizoenen`}
       </Text>
       {/* A short series in its own order, the newest first: it sorts on its list page. */}
       <ClubTopScorersTable
@@ -155,6 +160,8 @@ export function ClubTopScorersCard({
         current={current}
         matches={matches}
         path={path}
+        // The scale of the list page, so the bar of a season is as long on both.
+        scaleTo={Math.max(...seasons.map(({ goals }) => goals))}
         seasons={seasons.slice(0, clubTopScorerSeasonsShown)}
         sortable={false}
       />
@@ -176,12 +183,16 @@ export function ClubTopScorersCard({
  * footnote that says so (see `DataTable`). A row with more players sorts on the family name of
  * the first. The card shows its newest seasons and does not sort; the list page has them all
  * and sorts on every column.
+ *
+ * Where the table has room, each number of goals has a bar (`bar: 'wide'` of `DataTable`). The
+ * longest is for `scaleTo` goals, so a part of the seasons has the scale of all of them.
  */
 export function ClubTopScorersTable({
   competition,
   current,
   matches,
   path,
+  scaleTo = 0,
   seasons,
   sortable = true,
 }: {
@@ -191,15 +202,19 @@ export function ClubTopScorersTable({
   matches: readonly AllTimeMatch[]
   /** The theme page that a row links to, with its season. */
   path: string
+  /** The goals of the longest bar, when that is more than the most in `seasons`. */
+  scaleTo?: number
   seasons: readonly ClubTopScorerSeason[]
   sortable?: boolean
 }) {
+  const shares = sharesOf([scaleTo, ...seasons.map(({ goals }) => goals)])?.slice(1)
+
   return (
     <DataTable
       appearance="text"
       caption={`De clubtopscorer per seizoen van sc Heerenveen, in ${wordsOf(competition, matches)}, met zijn doelpunten`}
-      columns={[{ date: true, name: 'Seizoen' }, 'Speler', tableColumns.goals]}
-      rows={seasons.map(({ goals, incomplete, players, season }) => ({
+      columns={[{ date: true, name: 'Seizoen' }, 'Speler', { ...tableColumns.goals, bar: 'wide' }]}
+      rows={seasons.map(({ goals, incomplete, players, season }, index) => ({
         cells: [
           {
             content: (
@@ -212,7 +227,12 @@ export function ClubTopScorersTable({
             ),
             sortValue: players.map((player) => textSortName(player.surname)).join(', '),
           },
-          { content: goals, footnote: incomplete ? unknownScorers : undefined, sortValue: goals },
+          {
+            content: goals,
+            footnote: incomplete ? unknownScorers : undefined,
+            share: shares?.[index],
+            sortValue: goals,
+          },
         ],
         header: season,
         href: seasonAddress(path, season, current),

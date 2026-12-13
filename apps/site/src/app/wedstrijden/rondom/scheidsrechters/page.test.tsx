@@ -227,6 +227,9 @@ describe('the page /wedstrijden/rondom/scheidsrechters', () => {
       'Cor Dam',
       'Bea Bos',
     ])
+    // The column sorts as a date: without that the order is the same, and only a screen reader
+    // hears the difference.
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('van oud naar nieuw')
   })
 
   it('has the wider main column, with the choice of competition under the line and nothing beside them', async () => {

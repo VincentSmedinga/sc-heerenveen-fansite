@@ -3271,6 +3271,8 @@
 - **Alternatieven:** het afbreken per tabel uitzetten met een prop; de rijkop nooit laten afbreken (een lang pad maakt de pagina dan breder dan een telefoon).
 - **Later:** sinds 1 december 2026 breekt een rijkop met een link of een naam alleen tussen woorden (#1850); zie _Een naam in een tabel breekt ook zonder knop alleen bij een spatie of streepje_.
   De zeven tekens blijven.
+- **Later:** zie _Een rustige rijkop houdt geen ruimte voor zeven tekens_ (13 december 2026, #2072).
+  De zeven tekens blijven voor elke andere rijkop.
 
 ## De beschrijvingslijst is een onderdeel dat niet weet waar het staat
 
@@ -6743,6 +6745,7 @@
 - **Datum:** 13 december 2026
 - **Besluit:** in een venster van minstens 52 rem breed en 32 rem hoog is een rondje op `MatchPitch` 3 rem, 48 pixels, rechtop en liggend (#2073).
   Het rugnummer is daar 1 rem.
+  In het beheer is het 0,9375rem, omdat de tekst daar kleiner is.
   Bij een drukke formatie (5 spelers in een rij, of 5 rijen) is het rondje daar 2,5 rem en blijft het nummer zoals het was.
   Met 6 of meer spelers in een rij is het rondje ook daar 2 rem, 32 pixels, rechtop en liggend.
   Een veld van hoogstens 18 rem houdt ook in zo'n venster de maten van een smal scherm.
@@ -6760,6 +6763,39 @@
   Onder 18 rem steken de grotere rondjes uit het veld, en op de pagina van een wedstrijd is het veld in twee kolommen nooit zo smal.
   Nagekeken in Storybook op vensters van 832 en 1280 pixels, met 4-2-3-1, 5-3-2 en 4-1-2-1-2: geen rondje of merk raakt een ander, ook niet met alle merken bij elke speler.
 - **Alternatieven:** 44 pixels; een regel op de breedte van het veld (een container query); bij een drukke formatie 32 pixels houden, of ook 48; 40 pixels ook bij 6 of meer in een rij en de uitzondering noemen.
+
+## Een rustige rijkop houdt geen ruimte voor zeven tekens
+
+- **Datum:** 13 december 2026
+- **Besluit:** in een `DataTable` met tekst houdt een rijkop met `quiet` geen ruimte voor zeven tekens (#2072).
+  De kop van die kolom breekt niet midden in zijn woord.
+  Nu is dat alleen de datum in de tabel met alle hattricks.
+- **Waarom:** die tabel was op een telefoon van 390 pixels 339 pixels breed in een vlak van 324.
+  De datum breekt al vóór het jaar, dus de ruimte van een seizoen zoals `2025/26` was niet nodig.
+  Zo blijven alle kolommen en het sorteren.
+- **Alternatieven:** de wedstrijd onder de datum zetten, dat ook op 320 pixels past maar het sorteren op Wedstrijd daar kost.
+
+## Balken in een tabel met tekst kunnen er alleen op een breed vlak staan
+
+- **Datum:** 13 december 2026
+- **Besluit:** een kolom van een `DataTable` met tekst kan `bar: 'wide'` hebben (#2072).
+  De balken staan er dan alleen waar de tabel minstens 26 rem breed is.
+  Daaronder is de kolom als elke andere: geen balk, en de getallen aan het begin.
+  De tabel meet haar eigen vlak, dus er is geen `BarPlace` om haar heen nodig.
+  Een cel geeft haar aandeel als `share`, en de tabel zet de balk na het sterretje van een voetnoot.
+- **Waarom:** bij de clubtopscorers stonden op 390 pixels met balken 26 van de 37 rijen op meer dan één regel.
+  26 rem is de grens die de topscorerstabel met de kolom Jaren ook heeft.
+  Met het sterretje vóór de balk beginnen alle balken op één lijn.
+  Zonder `BarPlace` blijft de ruimte rond de tabel zoals ze was.
+- **Alternatieven:** ook balken op een telefoon; het sterretje achter de balk, met bij de andere rijen dezelfde ruimte leeg.
+
+## Een lang woord in een kop mag bij tekst op 200% met een streepje breken
+
+- **Datum:** 13 december 2026
+- **Besluit:** bij tekst op 200% mag een lang woord in een kop met een streepje breken, en we passen de koppen daar niet voor aan (#2072).
+- **Waarom:** een woord als "Scheidsrechters" past dan niet op één regel, dus het moet ergens breken.
+  Gemeten in Chromium op macOS.
+- **Alternatieven:** kleinere koppen bij grote tekst.
 
 ## Het veld van een seizoen is een eigen component en ligt nooit
 

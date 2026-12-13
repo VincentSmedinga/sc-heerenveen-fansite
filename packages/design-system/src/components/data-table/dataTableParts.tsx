@@ -12,6 +12,7 @@ import type {
 } from './dataTableTypes'
 
 import { formatNumber } from '../../number'
+import { Bar } from '../bar/Bar'
 import { classNames } from '../classNames'
 import { Link } from '../link/Link'
 import { MatchIcon } from '../match-icon/MatchIcon'
@@ -289,6 +290,9 @@ const footnoteOfText = (cell: unknown, footnotes: readonly string[]) =>
     <FootnoteMark footnote={cell.footnote} footnotes={footnotes} />
   ) : null
 
+/** The bar of a cell of a table with text that gives its `share`. */
+const barOfText = (cell: unknown) => (isValueCell(cell) && cell.share !== undefined ? <Bar share={cell.share} /> : null)
+
 /** What a cell of a table with text shows: its `content` when it has a sort value. */
 const textOfNode = (cell: unknown): ReactNode => {
   if (isValueCell(cell)) {
@@ -298,13 +302,18 @@ const textOfNode = (cell: unknown): ReactNode => {
   return typeof cell === 'number' ? formatNumber(cell) : wholeSeasons(cell as ReactNode)
 }
 
+/** The class of a column with bars: always one of numbers, or only where there is room. */
+const barClass = (column: DataTableTextColumn | undefined) =>
+  column?.bar === 'wide' ? 'hf-data-table-bar-wide' : column?.bar === true && 'hf-numeric'
+
 /** The classes of the header and the cells of a column of a table with text. */
 export const textColumnClass = (column: DataTableTextColumn) =>
   classNames(
     column.fold === true && 'hf-data-table-fold-column',
-    column.bar === true && 'hf-numeric',
+    barClass(column),
     column.mark === true && 'hf-data-table-mark-column',
     column.more === true && 'hf-more-column',
+    column.quiet === true && 'hf-data-table-quiet-head',
   )
 
 /**
@@ -419,7 +428,7 @@ export const TextTableRows = ({
             <td
               className={classNames(
                 columns[index + 1]?.fold === true && 'hf-data-table-fold-column',
-                columns[index + 1]?.bar === true && 'hf-numeric',
+                barClass(columns[index + 1]),
                 columns[index + 1]?.mark === true && 'hf-data-table-mark-column',
                 columns[index + 1]?.more === true && 'hf-more-column',
               )}
@@ -427,6 +436,7 @@ export const TextTableRows = ({
             >
               {textOfNode(cell)}
               {footnoteOfText(cell, footnotes)}
+              {barOfText(cell)}
             </td>
           ))}
         </tr>

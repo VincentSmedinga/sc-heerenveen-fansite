@@ -222,8 +222,10 @@ De balk komt uit `Navigation` van het designsysteem (`subitems`), dus het menu e
 - Een ander pad, zoals `/`, `/bronnen` of een adres dat niet bestaat, heeft geen huidig onderdeel en geen balk.
 
 Op `/wedstrijden/<seizoen>`, op een themapagina van een seizoen (`/wedstrijden/resultaten/<seizoen>`, en zo ook Seizoen, Doelpunten en Rondom), op `/spelers/<seizoen>`, `/spelers/doelpunten/<seizoen>` en `/spelers/speeltijd/<seizoen>` nemen de items Wedstrijden en Spelers het seizoen van de pagina mee (`seasonOfPath` en `hrefOf`), zodat een bezoeker in een afgelopen seizoen daarin blijft.
-"Alle seizoenen" gaat alleen mee naar een pagina die het heeft: Resultaten, Doelpunten, Rondom en Spelers › Doelpunten.
-Dat gebeurt vanaf de pagina van alle seizoenen van een van die vier, en vanaf een lijstpagina over alle seizoenen (zie _Lijstpagina's_).
+De items van het hoofdmenu nemen "Alle seizoenen" niet mee: Wedstrijden en Spelers hebben er geen pagina voor.
+De balk onder het menu houdt het wel aan.
+Op de pagina van alle seizoenen van Resultaten, Doelpunten, Rondom of Spelers › Doelpunten linkt de balk die thema's naar alle seizoenen.
+Op een lijstpagina daaronder doet hij hetzelfde (zie _Lijstpagina's_).
 Een pad zonder seizoen, of met een waarde die geen seizoen is (`seasonFromSlug`), laat de adressen zoals ze zijn.
 
 De oude adressen `/podcasts` en `/zoeken` bestaan niet meer en hebben geen omleiding: er waren nog geen openbare links (zie de beslissing in `docs/beslissingen/site.md`).
@@ -828,8 +830,8 @@ Een lijst over alle seizoenen waarvan een kaart op een themapagina alleen het be
   De afbeelding van de kaart laat hem weg.
 - De balk onder het menu komt van een eigen route in `app/@subnav` en linkt zoals op de themapagina van alle seizoenen.
   Onder een thema met seizoenen is die route ook nodig omdat `[seizoen]` anders het woord neemt.
-- Het adres van zo'n lijst heeft geen `alle`, dus `hrefOf` in `src/SiteNavigation.tsx` kent de lijsten over alle seizoenen bij naam (`allSeasonsLists`) en houdt daar "Alle seizoenen" aan.
-  Een nieuwe lijst over alle seizoenen onder Resultaten, Doelpunten of Rondom komt ook in die rij.
+- Een lijst onder Resultaten, Doelpunten of Rondom die alle seizoenen telt, heeft geen `alle` in haar adres.
+  Haar route in `app/@subnav` geeft de balk daarom zelf `allSeasonsSlug` als seizoen, zodat die "Alle seizoenen" aanhoudt.
 - Een nieuwe lijstpagina staat in `src/pages.ts` en in de lijst van `e2e/pages.spec.ts`.
 
 ### Doelpunten van de spelers
@@ -933,12 +935,15 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Heeft geen enkel seizoen een leeftijd, zoals in de seed, dan heeft de kaart de kop en één zin.
 - **Clubtopscorer per seizoen** telt alle competities en zegt dat in de regel over de gegevens onder de tabel ("In alle wedstrijden"), niet onder de kop.
   De kaart toont de 5 nieuwste seizoenen en sorteert niet.
+  Boven de tabel staat dan "De clubtopscorer van de laatste 5 seizoenen", en bij vijf of minder het aantal seizoenen.
   Zijn er meer, dan eindigt ze met de link "Alle 37 seizoenen" naar `/spelers/historie/clubtopscorers` (`ListLink`).
 - **De lijstpagina met de clubtopscorers** (`app/spelers/historie/clubtopscorers`, #2061) toont elk seizoen in dezelfde tabel (`ClubTopScorersTable`), die op elke kolom sorteert (zie _Lijstpagina's_).
   Ze heeft geen keuze van competitie en leest geen `?competitie=`.
   De balk onder het menu houdt Historie aan.
 - **De tabel van de clubtopscorers:** elke rij linkt met het seizoen naar Doelpunten van dat seizoen (`playerGoalsPath`), zonder keuze van competitie.
   Een schermlezer hoort "Doelpunten van 2024/25" (`linkPrefix` van `DataTable`), en op het scherm staat "2024/25".
+  De doelpunten hebben een balk waar de tabel minstens 26 rem breed is (`bar: 'wide'` van `DataTable`).
+  De langste balk hoort bij het hoogste aantal van alle seizoenen, op de kaart en op de pagina.
 - **De kerngetallen** komen uit `playerHistoryOf` (`src/all-time-players.ts`) en `playerHistoryKeyFigures` (`src/statistics-key-figures.ts`): de spelers met een rij in de selectie van een seizoen (het aantal van het Overzicht), de seizoenen met een selectie, de landen van die spelers (`persons.country`) en het grootste aantal seizoenen dat één speler in een selectie stond.
   Dat laatste telt seizoenen en geen reeks, zoals Meeste seizoenen in de selectie.
   Kennen we van niemand een land, dan blijft het getal van de landen weg.

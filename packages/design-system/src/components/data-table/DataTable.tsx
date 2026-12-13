@@ -64,13 +64,14 @@ export type DataTableProps =
       appearance?: 'numbers'
       /**
        * The column headers, in order. The first column holds the row headers (a day, a path),
-       * and the others hold numbers, aligned to the end. Keep a header short: it only wraps at
-       * a space, so a long word makes the table wider than a phone. A table with many columns,
-       * which does not fit a phone with whole words, gives a column from `tableColumns`: the
-       * header shows its icon, and the page explains it in a legend under the table
-       * (`tableLegend`). A column that is not in `tableColumns` can give an `abbreviation`.
-       * A column given as `{ name, sortable: false }` has no sorting, such as one with only a
-       * link.
+       * and the others hold numbers, aligned to the end. A column with `fold`, such as the
+       * years of a referee, holds text, which starts at the start. Keep a header short: it
+       * only wraps at a space, so a long word makes the table wider than a phone. A table with
+       * many columns, which does not fit a phone with whole words, gives a column from
+       * `tableColumns`: the header shows its icon, and the page explains it in a legend under
+       * the table (`tableLegend`). A column that is not in `tableColumns` can give an
+       * `abbreviation`. A column given as `{ name, sortable: false }` has no sorting, such as
+       * one with only a link.
        */
       columns: readonly (DataTableColumn | string)[]
       /** The rows of the table, from the first down. */

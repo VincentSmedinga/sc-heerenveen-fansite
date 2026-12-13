@@ -41,4 +41,7 @@ export const clubFullNames: readonly ClubFullName[] = [
   // same as for any club.
   { aliases: [], name: 'Lillestrøm SK' },
   { aliases: [], name: 'Næstved IF' },
+  // The old fansite wrote the a with a tilde in place of a macron. A spelling without the mark
+  // is the same to the lookup, so this line only makes the repair give the club its name.
+  { aliases: [], name: 'FK Metalurgs Liepāja' },
 ]

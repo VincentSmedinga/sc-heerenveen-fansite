@@ -28,6 +28,16 @@ describe('data-table.css', () => {
     expect(rule).toMatch(/overflow-wrap: anywhere/u)
   })
 
+  it('keeps room for a season in a row header, but not in a quiet one, whose column header stays whole', () => {
+    expect(ruleOf('.hf-data-table-text tbody th:not(.hf-data-table-quiet) {')).toMatch(/min-inline-size: 7ch/u)
+    expect(css).not.toMatch(/\.hf-data-table-text tbody th \{/u)
+
+    const header = ruleOf('.hf-data-table-text thead th.hf-data-table-quiet-head {')
+
+    expect(header).toMatch(/overflow-wrap: normal/u)
+    expect(header).toMatch(/hyphens: manual/u)
+  })
+
   it.each([
     // A table with the place of a bar: the standings and the lists of players.
     ".hf-bar-table tbody th[scope='row'],",

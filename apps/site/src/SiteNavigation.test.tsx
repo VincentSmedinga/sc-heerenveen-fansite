@@ -442,66 +442,13 @@ describe('hrefOf', () => {
       '/spelers/historie',
       '/spelers/doelpunten',
       '/spelers/speeltijd',
+      '/spelers/doelpunten/alle',
+      '/spelers/doelpunten/hattricks',
     ]) {
       expect(hrefOf('/spelers', path), path).toBe('/spelers')
     }
 
     expect(hrefOf('/wedstrijden', '/spelers/historie')).toBe('/wedstrijden')
-  })
-
-  it('takes "Alle seizoenen" along to the pages that have it and to no page that has no /alle', () => {
-    for (const from of [
-      '/wedstrijden/resultaten',
-      '/wedstrijden/doelpunten',
-      '/wedstrijden/rondom',
-      '/spelers/doelpunten',
-    ]) {
-      const path = `${from}/alle`
-
-      expect(hrefOf('/spelers/doelpunten', path), from).toBe('/spelers/doelpunten/alle')
-      expect(hrefOf('/spelers/speeltijd', path), from).toBe('/spelers/speeltijd')
-      expect(hrefOf('/spelers/historie', path), from).toBe('/spelers/historie')
-      expect(hrefOf('/wedstrijden', path), from).toBe('/wedstrijden')
-      expect(hrefOf('/spelers', path), from).toBe('/spelers')
-      expect(hrefOf('/wedstrijden/resultaten', path), from).toBe('/wedstrijden/resultaten/alle')
-      expect(hrefOf('/wedstrijden/doelpunten', path), from).toBe('/wedstrijden/doelpunten/alle')
-      expect(hrefOf('/wedstrijden/rondom', path), from).toBe('/wedstrijden/rondom/alle')
-      expect(hrefOf('/wedstrijden/seizoen', path), from).toBe('/wedstrijden/seizoen')
-    }
-
-    expect(hrefOf('/spelers/doelpunten', '/spelers/doelpunten')).toBe('/spelers/doelpunten')
-  })
-
-  // The list pages over all seasons have no `alle` in their address, so the menu names them.
-  it.each([
-    '/spelers/doelpunten/doelpuntenmakers',
-    '/spelers/doelpunten/hattricks',
-    '/spelers/doelpunten/matchwinnaars',
-    '/wedstrijden/rondom/scheidsrechters',
-  ])('holds "Alle seizoenen" on the list page %s', (path) => {
-    for (const page of [
-      '/wedstrijden/resultaten',
-      '/wedstrijden/doelpunten',
-      '/wedstrijden/rondom',
-      '/spelers/doelpunten',
-    ]) {
-      expect(hrefOf(page, path), page).toBe(`${page}/alle`)
-    }
-
-    expect(hrefOf('/spelers', path)).toBe('/spelers')
-    expect(hrefOf('/wedstrijden', path)).toBe('/wedstrijden')
-  })
-
-  it('takes "Alle seizoenen" along from no other page below a theme page', () => {
-    // An address that only starts like the page of all seasons, a word that is no list, and an
-    // address below the page of all seasons, where there is no page any more.
-    for (const path of [
-      '/spelers/doelpunten/alles',
-      '/spelers/doelpunten/onzin',
-      '/spelers/doelpunten/alle/een/lijst',
-    ]) {
-      expect(hrefOf('/spelers/doelpunten', path), path).toBe('/spelers/doelpunten')
-    }
   })
 
   it('leaves the other items alone, also on the page of a season', () => {

@@ -200,9 +200,13 @@ export type DataTableTextColumn = {
   abbreviation?: string
   /**
    * Makes the column one of numbers with a `Bar` after each number: the header and the cells
-   * are aligned to the end, so the header stands over the number and the bar together.
+   * are aligned to the end, so the header stands over the number and the bar together. The
+   * bar is in the content of the cell, or comes from its `share`. With `'wide'` the column is
+   * as that only where the table is at least 26rem wide, the room that keeps the names of a
+   * list on one line beside a bar. Under it the bars are gone and the numbers start at the
+   * start, as in any other column.
    */
-  bar?: boolean
+  bar?: 'wide' | boolean
   /** Says that the column sorts on a date, as in a column of a table of numbers. */
   date?: boolean
   /**
@@ -291,5 +295,11 @@ export type DataTableTextValueCell = {
   content: ReactNode
   /** An explanation of this cell, as in a table of numbers (see `DataTableRow.footnote`). */
   footnote?: string | undefined
+  /**
+   * The share of the largest number, from 0 to 100 (see `sharesOf`), for a `Bar` in a column
+   * with `bar`. The bar comes after the content and its asterisk, so the asterisk stays right
+   * behind the number and the bars of a column start in one line.
+   */
+  share?: number | undefined
   sortValue: DataTableSortValue
 }

@@ -248,6 +248,20 @@ describe('Historie of the players, /spelers/historie', () => {
     expect(card).toContain('Pier Twee')
   })
 
+  it('says of how many seasons Clubtopscorer per seizoen shows the top scorer when there are more', async () => {
+    vi.mocked(getAllTimeMatches).mockResolvedValue(
+      ['1998/99', '1999/00', '2000/01', '2001/02', '2002/03', '2003/04'].map((season) =>
+        match(season, [goal(1, 'Een')]),
+      ),
+    )
+
+    const card = cardOf(await render(), 'clubtopscorer-per-seizoen')
+
+    expect(card).toContain('De clubtopscorer van de laatste 5 seizoenen')
+    expect(card).toContain('Alle 6 seizoenen')
+    expect(card).not.toContain('Doelpunten van 1998/99')
+  })
+
   it('links each row of Clubtopscorer per seizoen to Doelpunten of its season, without a choice of competition', async () => {
     const html = await render()
 
