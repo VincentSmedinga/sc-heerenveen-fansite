@@ -5,22 +5,29 @@
  */
 
 /**
- * The steps of the width of the chart. The name zone above the plot has the rows of its step,
- * and the names have the size of their step. The widths are those of the chart itself (a
- * container query in bar-chart.css, with the same widths) and not those of the screen:
+ * The steps of the width of the chart, each named after the width it starts at. The name zone
+ * above the plot has the rows of its step, and the names have the size of their step. The
+ * widths are those of the chart itself (a container query in bar-chart.css, with the same
+ * widths) and not those of the screen. They are in rem, so they follow the text size of the
+ * reader: with text at 200% a chart counts as half as wide.
  *
- * - `narrow`: a chart of less than 32rem, such as a phone. Five rows, names of 10.5px.
- * - `medium`: from 32rem, such as a tablet. Five rows, names of 12px.
- * - `wide`: from 56rem, a card across a desktop. Four rows, names of 12px.
+ * - `from0` to `from20`: a chart of less than 32rem, such as a phone. Five rows, names of
+ *   10.5px. The narrowest is a phone of 320 pixels with text at 200%, about 6rem wide.
+ * - `from32`: from 32rem, such as a tablet. Five rows, names of 12px.
+ * - `from56`: from 56rem, a card across a desktop. Four rows, names of 12px.
  *
  * A name that fits in a row on a chart of the smallest width of its step fits at every width
  * of it, because a name is as wide as it is and the slices only grow, so work out the rows for
  * that width.
  */
 export const barChartSliceSteps = {
-  medium: { fromRem: 32, rows: 5, sizePx: 12 },
-  narrow: { fromRem: 0, rows: 5, sizePx: 10.5 },
-  wide: { fromRem: 56, rows: 4, sizePx: 12 },
+  from0: { fromRem: 0, rows: 5, sizePx: 10.5 },
+  from8: { fromRem: 8, rows: 5, sizePx: 10.5 },
+  from12: { fromRem: 12, rows: 5, sizePx: 10.5 },
+  from18: { fromRem: 18, rows: 5, sizePx: 10.5 },
+  from20: { fromRem: 20, rows: 5, sizePx: 10.5 },
+  from32: { fromRem: 32, rows: 5, sizePx: 12 },
+  from56: { fromRem: 56, rows: 4, sizePx: 12 },
 } as const
 
 /** One stretch of the plot: from where to where, its name, and where the name stands. */

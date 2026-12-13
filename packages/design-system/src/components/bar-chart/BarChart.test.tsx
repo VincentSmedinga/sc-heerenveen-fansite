@@ -2,7 +2,7 @@ import { fireEvent, render } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { BarChart, type BarChartBar } from './BarChart'
-import { type BarChartSlice } from './slices'
+import { type BarChartSlice, type BarChartSliceName } from './slices'
 
 const win: BarChartBar = { tone: 'positive', value: 3 }
 const draw: BarChartBar = { tone: 'neutral', value: 1 }
@@ -830,13 +830,27 @@ describe('BarChart.Trend', () => {
 })
 
 describe('BarChart slices', () => {
-  const none = { medium: null, narrow: null, wide: null }
+  /** Where a name stands on the steps under 32rem, from 32rem and from 56rem. */
+  const on = (
+    phone: BarChartSliceName | null,
+    tablet: BarChartSliceName | null,
+    wide: BarChartSliceName | null,
+  ): BarChartSlice['places'] => ({
+    from0: phone,
+    from8: phone,
+    from12: phone,
+    from18: phone,
+    from20: phone,
+    from32: tablet,
+    from56: wide,
+  })
+  const none = on(null, null, null)
   const sliceBars = Array.from({ length: 40 }, () => null)
 
   const first: BarChartSlice = {
     from: 0,
     name: 'Eerste',
-    places: { medium: { row: 1 }, narrow: { row: 2 }, wide: { row: 0 } },
+    places: on({ row: 2 }, { row: 1 }, { row: 0 }),
     to: 2.25,
   }
 
@@ -954,7 +968,7 @@ describe('BarChart slices', () => {
 
     expect(name?.textContent).toBe('Eerste')
     expect(
-      ['narrow', 'medium', 'wide'].map((step) => name?.style.getPropertyValue(`--hf-bar-chart-row-${step}`)),
+      ['from0', 'from32', 'from56'].map((step) => name?.style.getPropertyValue(`--hf-bar-chart-row-${step}`)),
     ).toEqual(['2', '1', '0'])
     expect(name?.style.getPropertyValue('--hf-bar-chart-from')).toBe('0')
     expect(name?.className).not.toMatch(/apart|off|end/u)
@@ -970,11 +984,11 @@ describe('BarChart slices', () => {
           {
             from: 0,
             name: 'Weg',
-            // The narrow step has five rows, so row 5 is not there, and the wide step has four.
-            places: { medium: null, narrow: { row: 5 }, wide: { row: 4 } },
+            // The narrow steps have five rows, so row 5 is not there, and the widest has four.
+            places: on({ row: 5 }, null, { row: 4 }),
             to: 9,
           },
-          { from: 9, name: 'Smal weg', places: { medium: { row: 1 }, narrow: null, wide: { row: 3 } }, to: 12 },
+          { from: 9, name: 'Smal weg', places: on(null, { row: 1 }, { row: 3 }), to: 12 },
         ]}
       />,
     )
@@ -982,9 +996,9 @@ describe('BarChart slices', () => {
 
     // A name that is left out in every step is not drawn at all.
     expect(names.map((name) => name.textContent)).toEqual(['Smal weg'])
-    expect(names[0]?.className).toContain('hf-bar-chart-name-off-narrow')
-    expect(names[0]?.className).not.toContain('hf-bar-chart-name-off-medium')
-    expect(names[0]?.className).not.toContain('hf-bar-chart-name-off-wide')
+    expect(names[0]?.className).toContain('hf-bar-chart-name-off-from0')
+    expect(names[0]?.className).not.toContain('hf-bar-chart-name-off-from32')
+    expect(names[0]?.className).not.toContain('hf-bar-chart-name-off-from56')
   })
 
   it('lets a name end at the right edge in the steps where the page says so', () => {
@@ -996,7 +1010,7 @@ describe('BarChart slices', () => {
           {
             from: 30,
             name: 'Rand',
-            places: { medium: { end: true, row: 0 }, narrow: { row: 1 }, wide: { row: 0 } },
+            places: on({ row: 1 }, { end: true, row: 0 }, { row: 0 }),
             to: 40,
           },
         ]}
@@ -1004,9 +1018,9 @@ describe('BarChart slices', () => {
     )
     const classes = container.querySelector('.hf-bar-chart-name')?.className ?? ''
 
-    expect(classes).toContain('hf-bar-chart-name-end-medium')
-    expect(classes).not.toContain('hf-bar-chart-name-end-narrow')
-    expect(classes).not.toContain('hf-bar-chart-name-end-wide')
+    expect(classes).toContain('hf-bar-chart-name-end-from32')
+    expect(classes).not.toContain('hf-bar-chart-name-end-from0')
+    expect(classes).not.toContain('hf-bar-chart-name-end-from56')
   })
 
   it('keeps the slices and the names out of the reach of a screen reader and the keyboard', () => {

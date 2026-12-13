@@ -46,6 +46,7 @@ export type {
   CareerSeason,
   CareerTimelineProps,
 } from './components/career-timeline/CareerTimeline'
+export { readerLetterSpacing } from './components/chart/text-width'
 export { chartTones } from './components/chart/tones'
 export type { ChartTone } from './components/chart/tones'
 export { monotonePath, movingAverage, runningAverage } from './components/chart/trend'

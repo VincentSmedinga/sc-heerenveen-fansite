@@ -1,11 +1,14 @@
+import { type BarChartSliceStep, barChartSliceSteps } from '@fansite/design-system'
 import { expect, type Page, test } from '@playwright/test'
 
 import { plotWidths } from '../src/name-plots'
+import { textSpacing } from './check-page'
 
 // The head coaches slice the chart Seizoen voor seizoen, and the rows of their names are worked
 // out on the server for the plot at the smallest width of each step of the chart (see
 // src/name-plots.ts and src/nameRows.ts). That only holds while the layout of the chart gives
-// the plot those widths, and while the names, in the real font, stay clear of each other. The
+// the plot those widths, and while the names, in the real font, stay clear of each other, also
+// with the text size of the browser at 200% and with the text spacing of WCAG 1.4.12. The
 // unit tests can't see either.
 
 const path = '/wedstrijden/historie'
@@ -54,19 +57,52 @@ async function problemsWithNames(page: Page) {
   })
 }
 
+/** The surname of the current head coach, who is first in the list under the chart. */
+const currentCoach = (page: Page) => list(page).first().locator('.hf-player-name-surname')
+
+/** Every name is inside the plot and clear of the others, the current head coach among them. */
+async function expectNames(page: Page) {
+  const { problems, shown } = await problemsWithNames(page)
+  const surname = await currentCoach(page).textContent()
+
+  expect(shown).toBeGreaterThan(0)
+  expect(problems).toEqual([])
+  await expect(page.locator('.hf-bar-chart-name').filter({ hasText: surname! })).toBeVisible()
+}
+
+/**
+ * The browser's own text size, as a visitor sets it, so limits in rem and em move along. The
+ * session stays open, because the size goes back when it closes.
+ */
+async function textSizeOf(page: Page) {
+  const session = await page.context().newCDPSession(page)
+
+  return (pixels: number) =>
+    session.send('Page.setFontSizes', { fontSizes: { fixed: Math.round((pixels * 13) / 16), standard: pixels } })
+}
+
 test('has a plot as wide as the rows of the names were worked out for, at the smallest width of each step', async ({
   page,
 }) => {
   await page.setViewportSize({ height: 800, width: 320 })
   await page.goto(path)
 
-  // A phone of 320 pixels is the narrow step, as the page lays it out.
-  const phone = await page.evaluate(() => document.querySelector('.hf-bar-chart-plot')!.getBoundingClientRect().width)
+  const plotWidth = () =>
+    page.evaluate(() => document.querySelector('.hf-bar-chart-plot')!.getBoundingClientRect().width)
 
-  expect(phone).toBeGreaterThanOrEqual(plotWidths.narrow)
-  expect(phone).toBeLessThanOrEqual(plotWidths.narrow + 1)
-  expect(await plotAt(page, 32)).toBe(plotWidths.medium)
-  expect(await plotAt(page, 56)).toBe(plotWidths.wide)
+  // A phone of 320 pixels with the text size at 200%: the narrowest step, in pixels of 32.
+  const setTextSize = await textSizeOf(page)
+
+  await setTextSize(32)
+  expect(await plotWidth()).toBeGreaterThanOrEqual(plotWidths.from0 * 2)
+  expect(await plotWidth()).toBeLessThanOrEqual(plotWidths.from0 * 2 + 2)
+  await setTextSize(16)
+
+  for (const [step, { fromRem }] of Object.entries(barChartSliceSteps)) {
+    if (fromRem > 0) {
+      expect(await plotAt(page, fromRem), step).toBe(plotWidths[step as BarChartSliceStep])
+    }
+  }
 })
 
 for (const [width, name] of [
@@ -79,10 +115,33 @@ for (const [width, name] of [
     await page.setViewportSize({ height: 800, width })
     await page.goto(path)
 
-    const { problems, shown } = await problemsWithNames(page)
+    await expectNames(page)
+  })
+}
 
-    expect(shown).toBeGreaterThan(0)
-    expect(problems).toEqual([])
+for (const width of [320, 390, 480, 600]) {
+  test(`keeps the names clear of each other with text at 200% in a window of ${width} pixels (1.4.4)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ height: 800, width })
+    await page.goto(path)
+    await (
+      await textSizeOf(page)
+    )(32)
+
+    await expectNames(page)
+  })
+}
+
+for (const width of [320, 360]) {
+  test(`keeps the names clear of each other with the text spacing of 1.4.12 in a window of ${width} pixels`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ height: 800, width })
+    await page.goto(path)
+    await page.addStyleTag({ content: textSpacing })
+
+    await expectNames(page)
   })
 }
 

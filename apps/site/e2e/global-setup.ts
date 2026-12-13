@@ -27,8 +27,8 @@ import { addVisits } from './visits'
 // made-up counters that the page Bezoek shows (see visits.ts), and a made-up league table for
 // /wedstrijden (see standings.ts), and made-up matches for the season before it (see
 // earlier-season.ts), and a made-up squad of that season (see
-// earlier-squad.ts), and our row in the table of the two seasons before that (see
-// final-places.ts), and a made-up table of a season with two points for a win (see
+// earlier-squad.ts), and our row in the table of the two seasons before that and of 1990/91
+// (see final-places.ts), and a made-up table of a season with two points for a win (see
 // all-time.ts), and a change of Wikipedia that is held back on one of them (see
 // held-changes.ts), and three older matches against Testdorp FC (see older-meetings.ts), and
 // a list of stadiums and a list of names of its own for SV Proefdorp (see stadiums.ts and

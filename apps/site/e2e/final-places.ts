@@ -7,17 +7,21 @@ import path from 'node:path'
 
 /**
  * Our row in the league table of two and three years ago, the older one with two points taken
- * off, and the row of Testdorp FC below it, so the card "De plek van <club> en de onze" on the
- * page of that club has three seasons. With the made-up table of this season (see standings.ts)
- * and of the season before it (see earlier-season.ts) the card "Seizoen voor seizoen" of
- * /wedstrijden/historie has four seasons, so the checks of axe and the page look at a real
- * line. A season that already has a table (a development database that imported one) keeps it.
- * The checks put the rows in before the first test and take them out after the last one.
+ * off, and of 1990/91, each with the row of Testdorp FC below it, so the card "De plek van
+ * <club> en de onze" on the page of that club has seasons to show. With the made-up table of
+ * this season (see standings.ts) and of the season before it (see earlier-season.ts) the card
+ * "Seizoen voor seizoen" of /wedstrijden/historie has a real line. The row of 1990/91 makes
+ * the chart begin there, so it has a place for every season since, and every head coach of the
+ * seed has a stretch in it (see coach-slices.spec.ts). A season that already has a table (a
+ * development database that imported one) keeps it. The checks put the rows in before the
+ * first test and take them out after the last one.
  */
 const seasonsAgo = [
   { pointsDeducted: 0, position: 3, theirs: 12, yearsAgo: 2 },
   { pointsDeducted: 2, position: 5, theirs: 9, yearsAgo: 3 },
-] as const
+  // 1990/91, the first season the chart of Historie can have.
+  { pointsDeducted: 0, position: 8, theirs: 14, yearsAgo: Number(seasonOf(new Date()).slice(0, 4)) - 1990 },
+]
 
 const dayOf = (yearsAgo: number) => {
   const now = new Date()
@@ -25,7 +29,7 @@ const dayOf = (yearsAgo: number) => {
   return new Date(Date.UTC(now.getUTCFullYear() - yearsAgo, now.getUTCMonth(), now.getUTCDate()))
 }
 
-/** Puts the two rows in and returns the function that takes them out again. */
+/** Puts the rows in and returns the function that takes them out again. */
 export async function addFinalPlaces() {
   const { close, db } = connectToDatabase()
   const added: string[] = []

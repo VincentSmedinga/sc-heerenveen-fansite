@@ -13,6 +13,15 @@ function declarationsOf(selector: string) {
   return start === -1 ? '' : css.slice(start, css.indexOf('}', start))
 }
 
+/** The container queries that have rules for the names, with their width and their rules. */
+function* namesBlocks() {
+  for (const match of css.matchAll(/@container hf-bar-chart \(inline-size >= ([\d.]+)rem\) \{([\s\S]*?\n {2})\}/gu)) {
+    if (match[2]!.includes('.hf-bar-chart-name')) {
+      yield { body: match[2]!, rem: Number(match[1]) }
+    }
+  }
+}
+
 describe('bar-chart.css', () => {
   it('colours the bars with a part of the colour of their tone, from the tokens and not the scales', () => {
     expect(declarationsOf('.hf-bar-chart-bar')).toMatch(
@@ -267,32 +276,33 @@ describe('bar-chart.css', () => {
   })
 
   it('gives the name zone the rows and the name size of the steps of barChartSliceSteps, at the widths of the steps', () => {
-    const { medium, narrow, wide } = barChartSliceSteps
+    const [first, ...others] = Object.values(barChartSliceSteps)
     // The size is in em of the text of the card, 16px.
     const em = (px: number) => `${Math.round((px / 16) * 10000) / 10000}em`
 
-    // The default is the narrow step.
+    // The default is the narrowest step.
     expect(css).toMatch(
       new RegExp(
-        `\\.hf-bar-chart-frame \\{\\s*--hf-bar-chart-name-pitch: [^;]*;\\s*--hf-bar-chart-name-rows: ${narrow.rows};`,
+        `\\.hf-bar-chart-frame \\{\\s*--hf-bar-chart-name-pitch: [^;]*;\\s*--hf-bar-chart-name-rows: ${first!.rows};`,
         'u',
       ),
     )
-    expect(declarationsOf('.hf-bar-chart-name')).toContain(`font-size: ${em(narrow.sizePx)}`)
-    expect(css).toMatch(
-      new RegExp(
-        `@container hf-bar-chart \\(inline-size >= ${medium.fromRem}rem\\) \\{[^@]*\\.hf-bar-chart-name \\{[^}]*font-size: ${em(medium.sizePx)}`,
-        'u',
-      ),
-    )
-    expect(css).toMatch(
-      new RegExp(
-        `@container hf-bar-chart \\(inline-size >= ${wide.fromRem}rem\\) \\{\\s*\\.hf-bar-chart-frame \\{[^}]*--hf-bar-chart-name-rows: ${wide.rows}`,
-        'u',
-      ),
-    )
-    expect(medium.rows).toBe(narrow.rows)
-    expect(medium.sizePx).toBe(wide.sizePx)
+    expect(declarationsOf('.hf-bar-chart-name')).toContain(`font-size: ${em(first!.sizePx)}`)
+
+    const blocks = [...namesBlocks()]
+    let { rows, sizePx } = first! as { rows: number; sizePx: number }
+
+    expect(blocks.map(({ rem }) => rem)).toEqual(others.map(({ fromRem }) => fromRem))
+
+    for (const [index, step] of others.entries()) {
+      // What the rules for the names at this width set, or else what the width before had.
+      const { body } = blocks[index]!
+      const size = body.match(/font-size: ([\d.]+)em/u)?.[1]
+
+      sizePx = size === undefined ? sizePx : Number(size) * 16
+      rows = Number(body.match(/--hf-bar-chart-name-rows: (\d+)/u)?.[1] ?? rows)
+      expect([step.fromRem, rows, sizePx]).toEqual([step.fromRem, step.rows, step.sizePx])
+    }
   })
 
   it('has room for the name zone above the plot, rows high, with 0.875rem between the last row and the plot', () => {
@@ -305,15 +315,26 @@ describe('bar-chart.css', () => {
   })
 
   it('takes the row of the step, and leaves a name out or ends it at the edge in the step where the page says so', () => {
-    expect(declarationsOf('.hf-bar-chart-name')).toMatch(/--hf-bar-chart-row: var\(--hf-bar-chart-row-narrow\)/u)
-    expect(css).toMatch(/\.hf-bar-chart-name \{\s*--hf-bar-chart-row: var\(--hf-bar-chart-row-medium\)/u)
-    expect(css).toMatch(/\.hf-bar-chart-name \{\s*--hf-bar-chart-row: var\(--hf-bar-chart-row-wide\)/u)
-    expect(declarationsOf('.hf-bar-chart-name-off-narrow')).toMatch(/display: none/u)
-    expect(declarationsOf('.hf-bar-chart-name-end-narrow')).toMatch(/inset-inline: auto 0/u)
-    expect(css).toMatch(/\.hf-bar-chart-name-off-medium \{\s*display: none/u)
-    expect(css).toMatch(/\.hf-bar-chart-name-off-wide \{\s*display: none/u)
-    expect(css).toMatch(/\.hf-bar-chart-name-end-medium \{\s*inset-inline: auto 0/u)
-    expect(css).toMatch(/\.hf-bar-chart-name-end-wide \{\s*inset-inline: auto 0/u)
+    const steps = Object.keys(barChartSliceSteps)
+
+    expect(declarationsOf('.hf-bar-chart-name')).toMatch(/--hf-bar-chart-row: var\(--hf-bar-chart-row-from0\)/u)
+    expect(declarationsOf('.hf-bar-chart-name-off-from0')).toMatch(/display: none/u)
+    expect(declarationsOf('.hf-bar-chart-name-end-from0')).toMatch(/inset-inline: auto 0/u)
+
+    const blocks = [...namesBlocks()]
+
+    expect(blocks.map(({ rem }) => `from${rem}`)).toEqual(steps.slice(1))
+
+    for (const [index, { body }] of blocks.entries()) {
+      const step = steps[index + 1]!
+      const before = steps[index]!
+
+      expect(body).toMatch(new RegExp(`--hf-bar-chart-row: var\\(--hf-bar-chart-row-${step}\\)`, 'u'))
+      // It shows again what the step before left out, and leaves out its own names.
+      expect(body).toMatch(new RegExp(`\\.hf-bar-chart-name-off-${before} \\{\\s*display: block`, 'u'))
+      expect(body).toMatch(new RegExp(`\\.hf-bar-chart-name-off-${step} \\{\\s*display: none`, 'u'))
+      expect(body).toMatch(new RegExp(`\\.hf-bar-chart-name-end-${step} \\{\\s*inset-inline: auto 0`, 'u'))
+    }
   })
 
   it('shows the slices and the names in system colours in forced colours', () => {
