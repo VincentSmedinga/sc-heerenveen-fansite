@@ -1591,7 +1591,24 @@ await withEmptyDatabase((database) =>
     assert.match(historyHtml, /<th scope="row"><a href="\/wedstrijden\/seizoen\/\d{4}-\d{2}">/)
     assert.match(historyHtml, /Een seizoen linkt naar zijn pagina Seizoen\./)
     assert.match(historyHtml, /Onze plek per seizoen in de competitie waarin we speelden\./)
+    assert.match(
+      historyHtml,
+      /De cijfers van alle seizoenen staan in <a href="\/wedstrijden\/historie\/seizoenen">De seizoenen<\/a>\./,
+    )
     assert.equal((await fetch(`${origin}/wedstrijden/historie?competitie=onzin`)).status, 404)
+    // The list page of every season (#2057): below Historie, with a way back to the card, the
+    // bar of Historie and every row in the HTML of the server.
+    const seasonList = await fetch(`${origin}/wedstrijden/historie/seizoenen`)
+    const seasonListHtml = await seasonList.text()
+    assert.equal(seasonList.status, 200)
+    assert.deepEqual(seasonListHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
+      '<h1 class="hf-heading-1">De seizoenen sinds 1990/91</h1>',
+    ])
+    assert.match(seasonListHtml, /href="\/wedstrijden\/historie#de-seizoenen"/)
+    assert.deepEqual(barOf(seasonListHtml), barOf(historyHtml))
+    assert.match(seasonListHtml, /<th scope="row"><a href="\/wedstrijden\/seizoen\/\d{4}-\d{2}">/)
+    assert.doesNotMatch(seasonListHtml, /<h2/)
+    assert.equal((await fetch(`${origin}/wedstrijden/historie/seizoenen?competitie=onzin`)).status, 404)
     // Per competitie has a row for each kind of competition with a match, each a link to the
     // search of matches with that competition chosen. Every European cup has a row of its own
     // (#1354), and there is no row Europa. It follows the switch (#1938).

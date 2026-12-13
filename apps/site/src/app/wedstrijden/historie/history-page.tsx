@@ -16,15 +16,7 @@ import { reasonOf } from '#src/errors'
 import { matchLink } from '#src/match-links'
 import { listOf } from '#src/match-search'
 import { sourceOf } from '#src/match-sources'
-import {
-  type AllMatch,
-  choiceFor,
-  getCoachResultData,
-  getFinalPlaces,
-  getLeagueTotals,
-  homeAwayOf,
-  winStreaksOf,
-} from '#src/matches'
+import { type AllMatch, choiceFor, getCoachResultData, getLeagueTotals, homeAwayOf, winStreaksOf } from '#src/matches'
 import { milestonesOf } from '#src/milestones'
 import { MilestonesCard } from '#src/MilestonesCard'
 import { OpponentsCredit } from '#src/OpponentViews'
@@ -34,7 +26,7 @@ import { PlaceBySeasonCard, SeasonsCard } from '#src/SeasonBySeasonCard'
 import { seasonTalliesOf } from '#src/seasonTally'
 import { ServerError } from '#src/ServerError'
 import { historyKeyFigures } from '#src/statistics-key-figures'
-import { loadAllSeasons, readSearchableMatches, themeAllSeasonsMetadata } from '#src/theme-data'
+import { loadAllSeasons, readFinalPlaces, readSearchableMatches, themeAllSeasonsMetadata } from '#src/theme-data'
 import { RecordsLinkCard } from '#src/ThemeLinks'
 import { ThemeNotice, ThemePage } from '#src/ThemePage'
 import { WinStreaksCard } from '#src/WinStreaksCard'
@@ -84,7 +76,7 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
   const since = seasons.at(-1) ?? '1990/91'
   const perCompetition = competitionTalliesOf(matches, competition)
   const [places, coaches, coachResults, milestones, allTime, winStreaks, searchable] = await Promise.all([
-    readFinalPlaces(),
+    readFinalPlaces(historyPath),
     readCoaches(),
     readCoachResults(competition),
     readMilestones(matches),
@@ -116,7 +108,7 @@ export async function HistoryPage({ searchParams }: { searchParams: Promise<Sear
         since,
         competitions,
       )}
-      full={<PlaceBySeasonCard coaches={coaches} now={new Date()} places={places} />}
+      full={<PlaceBySeasonCard choice={competition} coaches={coaches} now={new Date()} places={places} />}
       main={{
         // Per competitie and Zegereeksen stand under De seizoenen (#2016), so the two columns
         // are about as long as each other.
@@ -232,20 +224,6 @@ async function readCoachResults(competition: CompetitionChoice) {
     console.error(`Could not read the results per head coach for ${historyPath}: ${reasonOf(error)}`)
 
     return undefined
-  }
-}
-
-/**
- * Our place in every season. It is no more than a column and a chart: when it can't be read,
- * the page is shown without the places and the error is logged.
- */
-async function readFinalPlaces() {
-  try {
-    return await getFinalPlaces()
-  } catch (error) {
-    console.error(`Could not read our place in the seasons for ${historyPath}: ${reasonOf(error)}`)
-
-    return []
   }
 }
 

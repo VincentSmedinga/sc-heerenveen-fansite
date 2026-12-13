@@ -128,6 +128,10 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/wedstrijden/historie?competitie=eredivisie', status: 200 },
   { path: '/wedstrijden/historie?competitie=onzin', status: 404 },
   { path: '/wedstrijden/historie/eredivisie', status: 200 },
+  // The list page of every season (#2057), with its choice.
+  { path: '/wedstrijden/historie/seizoenen', status: 200 },
+  { path: '/wedstrijden/historie/seizoenen?competitie=eredivisie', status: 200 },
+  { path: '/wedstrijden/historie/seizoenen?competitie=onzin', status: 404 },
   // The theme pages Beker and Europa (#1938). They have no choice, so they read no
   // `?competitie=`. The page Beker en Europa that they replaced is gone, without a redirect.
   { path: '/wedstrijden/beker', status: 200 },

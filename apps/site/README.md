@@ -515,8 +515,9 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Per competitie (`CompetitionTallyCard`, #1938) heeft een regel voor elke soort competitie van de keuze en elke Europese beker, zonder regel Europa: bij Beker de KNVB Beker en de Johan Cruijff Schaal, bij Europa elke Europese beker.
   Een regel linkt naar Zoeken in wedstrijden, met die competitie gekozen, en de regel onder de tabel zegt wat de kaart telt.
   Alles volgt de schakelaar, behalve onze plek, die van de competitie van het seizoen blijft.
+  De seizoenen toont de vijf nieuwste, en bij meer seizoenen is de link "Alle 37 seizoenen" naar de lijstpagina de laatste regel (zie _Lijstpagina's_).
   Elk seizoen in De seizoenen linkt naar zijn pagina Seizoen.
-  Onder de grafiek staan wat ze toont, waar de cijfers staan, de afgetrokken punten en de seizoenen in de Eerste divisie; onder de tabel de link, wat de cijfers tellen en welke competitiewedstrijden ontbreken.
+  Onder de grafiek staan wat ze toont, waar de cijfers staan, met een link naar de lijstpagina, de afgetrokken punten en de seizoenen in de Eerste divisie; onder de tabel de link, wat de cijfers tellen en welke competitiewedstrijden ontbreken.
   De vier kerngetallen (`historyKeyFigures`) zijn het aantal seizoenen met een wedstrijd van de keuze, de wedstrijden, gewonnen–gelijk–verloren en de doelpunten.
   De hoofdtrainers in Seizoen voor seizoen: de periodes uit de tabel met de staf snijden de grafiek in vlakken met de achternamen erin, en onder de grafiek staat het ingeklapte lijstje "De 18 hoofdtrainers met hun periode" (`PlaceBySeasonCard`, `CoachPeriods`).
   `coachSlicesOf` (`coachSlices.ts`) zet de periodes op de plekken van de grafiek, en `nameRowsOf` (`nameRows.ts`) geeft elke naam een rij voor elke breedtestap van `BarChart`, uit de letterbreedtes in `name-widths.json` en met de letterafstand van WCAG 1.4.12.
@@ -675,17 +676,24 @@ Onder de twee kaarten van Historie staan hun zinnen in één alinea (`src/Season
 
 Onder de grafiek, in deze volgorde:
 
-- wat ze toont en waar de cijfers staan;
+- wat ze toont en waar de cijfers staan: "De cijfers van alle seizoenen staan in De seizoenen.", met "De seizoenen" als link naar de lijstpagina, die de keuze van competitie meeneemt;
 - de afgetrokken punten;
 - de seizoenen in de Eerste divisie, met de zin over de gestippelde lijn.
 
 Zonder stand van welk seizoen ook staat er alleen "De plek kennen we nog niet.".
 
-Onder De seizoenen, in deze volgorde:
+De kaart De seizoenen (`SeasonsCard`) toont de vijf nieuwste seizoenen, met "Toon meer" voor winst, gelijk en verlies, en sorteert niet.
+Onder de tabel staan, in deze volgorde:
 
 - waar een seizoen naartoe linkt;
 - bij elke keuze behalve de competitie "Winst, gelijk, verlies en doelpunten zijn van alle competities." (of van de keuze, met de woorden van `competitionWords`) en, als we van een seizoen de plek kennen, "De plek is die in de competitie.";
-- bij Alles en de competitie, voor elk seizoen dat voorbij is en waarvan de stand meer wedstrijden telt dan wij met een uitslag hebben: "Van 34 van de 38 competitiewedstrijden van 1991/92 kennen we de uitslag niet.".
+- bij Alles en de competitie, voor elk seizoen in de tabel dat voorbij is en waarvan de stand meer wedstrijden telt dan wij met een uitslag hebben: "Van 34 van de 38 competitiewedstrijden van 1991/92 kennen we de uitslag niet.".
+
+De lijstpagina `/wedstrijden/historie/seizoenen` (#2057, `app/wedstrijden/historie/seizoenen`) heeft elk seizoen in één tabel met alle kolommen (`SeasonsList`).
+Elke kolom sorteert, en bij het opzij schuiven blijft de kolom Seizoen staan (`stickyColumns`).
+Seizoen sorteert van oud naar nieuw, de doelpunten op het doelsaldo, en bij Plek komen de plaatsen in de Eerste divisie na alle plaatsen in de Eredivisie.
+Een seizoen zonder cijfer staat bij het sorteren achteraan.
+Onder de tabel staan dezelfde regels als op de kaart, over alle seizoenen.
 
 - **Toeschouwers:** de kaart van Rondom van een seizoen, met een staaf (`BarChart`) per thuiswedstrijd van het gekozen seizoen.
   `attendanceOf` in `src/matches.ts` kiest de plekken: alleen thuiswedstrijden, zonder geannuleerde, met de beker en de play-offs alleen bij Alles.

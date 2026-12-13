@@ -10,6 +10,7 @@ import {
   Disclosure,
   Emphasis,
   Heading,
+  Link,
   PlayerList,
   ShowAll,
   tableColumns,
@@ -17,18 +18,19 @@ import {
   Text,
 } from '@fansite/design-system'
 
-import type { CompetitionChoice } from './competition'
 import type { FinalPlace } from './matches'
 import type { SeasonTally } from './seasonTally'
 
 import { periodLineOf, periodOf } from './coachResults'
 import { coachSlicesOf } from './coachSlices'
-import { competitionWords } from './competition'
+import { type CompetitionChoice, competitionQuery, competitionWords } from './competition'
+import { ListLink } from './ListPage'
 import { seasonBySeasonCard, seasonsCard } from './matchShortcuts'
 import { nameRowsOf } from './nameRows'
 import { splitPersonName } from './player-name'
-import { seasonThemePath } from './season-page'
+import { seasonListPath, seasonThemePath } from './season-page'
 import { seasonAddress } from './seasons'
+import { scoreCell } from './table-values'
 
 /** The Eredivisie has 18 clubs, so the line always spans the whole table: 1 to 18. */
 const clubsInTable = 18
@@ -117,7 +119,7 @@ export function lineOfPositions(positions: readonly (null | number)[]) {
 /** The label of a season on the axis: `10/11` for `2010/11`. */
 const shortSeason = (season: string) => season.slice(2)
 
-/** How many of the latest seasons the table shows before the button. */
+/** How many of the latest seasons the card shows; the list page has them all. */
 const shownSeasons = 5
 
 const figureColumns = [
@@ -127,7 +129,20 @@ const figureColumns = [
   tableColumns.goals,
 ] as const
 const columns = ['Seizoen', 'Plek', ...figureColumns] as const
-const legend = tableLegend([...figureColumns.slice(0, 3), { ...tableColumns.goals, note: 'voor–tegen' }])
+/** The columns of the list page: every one of the card, none behind a button. */
+const listColumns = [
+  // A season sorts from the oldest to the newest, and a screen reader hears it that way.
+  { date: true, name: 'Seizoen' },
+  'Plek',
+  tableColumns.won,
+  tableColumns.drawn,
+  tableColumns.lost,
+  tableColumns.goals,
+] as const
+const goalsLegend = { ...tableColumns.goals, note: 'voor–tegen' }
+const legend = tableLegend([...figureColumns.slice(0, 3), goalsLegend])
+/** The same legend without columns behind a button. */
+const listLegend = tableLegend([tableColumns.won, tableColumns.drawn, tableColumns.lost, goalsLegend])
 
 /**
  * The text of the chart for a screen reader, which hides the chart: the head coaches with their
@@ -213,59 +228,65 @@ function slicesOf(coaches: readonly PublicStaff[], places: readonly FinalPlace[]
 const shownCoaches = 5
 
 /**
- * The table of the seasons, the newest first, with our place in the league we played in, the
- * matches won, drawn and lost, and the goals for and against. The table shows the latest five
- * seasons and a button shows the rest; without JavaScript every season is there. A season is a
- * link to its page Seizoen. The season going on is marked "nu".
+ * A place in the order a sorted table puts them in: the places in the Eredivisie, then those of
+ * another league, however high, so a first place there is not above a place in the Eredivisie.
  */
-function SeasonsTable({
-  choice,
-  competitions,
+const placeSortValue = (position: number, competition: StandingsCompetition) =>
+  competition === 'Eredivisie' ? position : outsideEredivisie + position
+
+/** More than the clubs of any league, so it sorts behind every place in the Eredivisie. */
+const outsideEredivisie = 1000
+
+/** A figure we don't have: a dash, which sorts last, whichever way the column is sorted. */
+const unknown = { sortValue: null, text: '–' }
+
+/**
+ * A row per season, in the order of `seasons`: our place in the league we played in, the
+ * matches won, drawn and lost, and the goals for and against, which sort on the goal
+ * difference. A season is a link to its page Seizoen, the season going on marked "nu".
+ */
+function seasonRows({
   current,
   places,
   seasons,
   tallies,
 }: {
-  choice: CompetitionChoice
-  competitions: readonly string[]
   current: string
   places: readonly FinalPlace[]
   seasons: readonly string[]
   tallies: ReadonlyMap<string, SeasonTally>
 }) {
   const placeOf = new Map(places.map((place) => [place.season, place.row]))
-  const rowOf = (season: string) => {
+
+  return seasons.map((season) => {
     const place = placeOf.get(season)
     const tally = tallies.get(season)
 
     return {
       cells: [
-        place === undefined ? '–' : placeCell(place.position, place.competition),
+        place === undefined
+          ? unknown
+          : place.competition === 'Eredivisie'
+            ? place.position
+            : {
+                footnote: place.competition,
+                sortValue: placeSortValue(place.position, place.competition),
+                text: String(place.position),
+              },
         ...(tally === undefined
-          ? ['–', '–', '–', '–']
-          : [tally.won, tally.drawn, tally.lost, `${tally.goalsFor}–${tally.goalsAgainst}`]),
+          ? [unknown, unknown, unknown, unknown]
+          : [tally.won, tally.drawn, tally.lost, scoreCell(tally.goalsFor, tally.goalsAgainst)]),
       ],
       header: season === current ? `${season} (nu)` : season,
       href: seasonAddress(seasonThemePath, season, current),
       ...(place === undefined ? { note: 'geen stand' } : {}),
     }
-  }
-
-  return (
-    <DataTable.More about={`kolommen van ${seasonsCard.name}`}>
-      <ShowAll moreLabel={`Toon alle ${seasons.length} seizoenen`} shown={shownSeasons} total={seasons.length}>
-        <DataTable
-          caption={`De seizoenen van sc Heerenveen: de plek in de competitie waarin we speelden, de wedstrijden gewonnen, gelijk en verloren en de doelpunten voor en tegen${choice === 'all' ? '' : `, in ${competitionWords(choice, competitions)}`}`}
-          columns={columns}
-          legend={legend}
-          rows={seasons.map(rowOf)}
-          // The seasons stand in their order, the newest first.
-          sortable={false}
-        />
-      </ShowAll>
-    </DataTable.More>
-  )
+  })
 }
+
+/** What a screen reader hears as the name of the table of the seasons. */
+const seasonsCaption = (choice: CompetitionChoice, competitions: readonly string[]) =>
+  `De seizoenen van sc Heerenveen: de plek in de competitie waarin we speelden, de wedstrijden gewonnen, gelijk en verloren en de doelpunten voor en tegen${choice === 'all' ? '' : `, in ${competitionWords(choice, competitions)}`}`
 
 /**
  * For every choice but the league: which competitions the figures count and, when we know a
@@ -306,6 +327,25 @@ function elsewhereSentences(places: readonly FinalPlace[]) {
 const Closing = ({ sentences }: { sentences: readonly string[] }) =>
   sentences.length === 0 ? null : <Text appearance="meta">{sentences.join(' ')}</Text>
 
+/**
+ * What a table of seasons says under it: for every choice but the league what it counts, and,
+ * for the choices all and league, the league results we miss of the seasons it shows.
+ */
+const tableSentences = (
+  choice: CompetitionChoice,
+  competitions: readonly string[],
+  places: readonly FinalPlace[],
+  seasons: readonly string[],
+  leagueTallies: ReadonlyMap<string, SeasonTally>,
+) => [
+  ...countedSentences(
+    choice,
+    competitions,
+    places.filter(({ season }) => seasons.includes(season)),
+  ),
+  ...(choice === 'all' || choice === 'league' ? missingResultsOf(places, seasons, leagueTallies) : []),
+]
+
 type SeasonsProps = {
   choice: CompetitionChoice
   /** The competitions of the matches of every season, which name the league. */
@@ -321,19 +361,24 @@ type SeasonsProps = {
 /**
  * The card "Seizoen voor seizoen" of the theme page Historie: the chart of our place through
  * the years, across the page, with what it shows under it. It is hidden from a screen reader,
- * which has the table of the card "De seizoenen" (see SeasonsCard). The place is that of the
- * league we played in, whatever the choice of competition. The paragraph says that, where the
- * figures are, the points taken off, and the seasons in the Eerste divisie with the dotted
- * line. The periods of the head coaches slice the chart, with their names in it, and under the
- * chart a sentence says what the slices are and a closed fold (`CoachPeriods`) has every period
- * in words. Without a coach with a period the chart is the line alone and there is no fold.
- * Without any table there is no chart, and the card says that we don't know the place yet.
+ * which has the figures of all seasons in the table of the list page De seizoenen (see
+ * SeasonsList): the paragraph links there, so the chart has a full text alternative (1.1.1).
+ * The place is that of the league we played in, whatever the choice of competition; the link
+ * keeps the choice. The paragraph says that, where the figures are, the points taken off, and
+ * the seasons in the Eerste divisie with the dotted line. The periods of the head coaches slice
+ * the chart, with their names in it, and under the chart a sentence says what the slices are
+ * and a closed fold (`CoachPeriods`) has every period in words. Without a coach with a period
+ * the chart is the line alone and there is no fold. Without any table there is no chart, and
+ * the card says that we don't know the place yet.
  */
 export function PlaceBySeasonCard({
+  choice,
   coaches,
   now,
   places,
 }: {
+  /** The choice of competition of the page, which the link to the list page keeps. */
+  choice: CompetitionChoice
   /** The head coaches, in the order they began; none when they could not be read. */
   coaches: readonly PublicStaff[]
   now: Date
@@ -356,55 +401,81 @@ export function PlaceBySeasonCard({
           <CoachPeriods coaches={coaches} />
         </>
       ) : null}
-      <Closing
-        sentences={
-          known
-            ? [
-                'Onze plek per seizoen in de competitie waarin we speelden.',
-                `De cijfers staan in ${seasonsCard.name}.`,
-                ...deductionSentences(places),
-                ...elsewhereSentences(places),
-              ]
-            : ['De plek kennen we nog niet.']
-        }
-      />
+      {known ? (
+        // The text on either side of the link is one string each, so the server writes no
+        // comments between the sentences.
+        <Text appearance="meta">
+          {'Onze plek per seizoen in de competitie waarin we speelden. De cijfers van alle seizoenen staan in '}
+          <Link href={`${seasonListPath}${competitionQuery(choice)}`}>{seasonsCard.name}</Link>
+          {['.', ...deductionSentences(places), ...elsewhereSentences(places)].join(' ')}
+        </Text>
+      ) : (
+        <Text appearance="meta">De plek kennen we nog niet.</Text>
+      )}
     </Card>
   )
 }
 
 /**
- * The card "De seizoenen" of the theme page Historie: the table of every season we have
- * matches of (see SeasonsTable), where each season is a link to its page Seizoen. The figures
- * follow the choice of competition and the place does not. The paragraph at the end says, in
- * this order: where a season links to; for every choice but the league, which competitions the
- * figures count and that the place is that in the league; and, for the choices all and league,
- * the league results we miss of a season that is over. Without a season there is no card.
+ * The card "De seizoenen" of the theme page Historie: the table of the latest five seasons we
+ * have matches of, the newest first, and a link to the list page that has them all. Each season
+ * is a link to its page Seizoen. The figures follow the choice of competition and the place
+ * does not. The paragraph under the table says, in this order: where a season links to; for
+ * every choice but the league, which competitions the figures count and that the place is that
+ * in the league; and, for the choices all and league, the league results we miss of a season
+ * that is over and in the table. Without a season there is no card.
  */
 export function SeasonsCard({ choice, competitions, current, leagueTallies, places, seasons, tallies }: SeasonsProps) {
   if (seasons.length === 0) {
     return null
   }
 
+  const shown = seasons.slice(0, shownSeasons)
+
   return (
     <Card aria-labelledby={seasonsCard.id}>
       <Heading anchor id={seasonsCard.id} level={2}>
         {seasonsCard.name}
       </Heading>
-      <SeasonsTable
-        choice={choice}
-        competitions={competitions}
-        current={current}
-        places={places}
-        seasons={seasons}
-        tallies={tallies}
-      />
+      <DataTable.More about={`kolommen van ${seasonsCard.name}`}>
+        <DataTable
+          caption={seasonsCaption(choice, competitions)}
+          columns={columns}
+          legend={legend}
+          rows={seasonRows({ current, places, seasons: shown, tallies })}
+          // The latest five in their order: sorting them would say which is the best of five.
+          sortable={false}
+        />
+      </DataTable.More>
       <Closing
         sentences={[
           'Een seizoen linkt naar zijn pagina Seizoen.',
-          ...countedSentences(choice, competitions, places),
-          ...(choice === 'all' || choice === 'league' ? missingResultsOf(places, seasons, leagueTallies) : []),
+          ...tableSentences(choice, competitions, places, shown, leagueTallies),
         ]}
       />
+      {seasons.length > shownSeasons ? (
+        <ListLink competition={choice} path={seasonListPath}>{`Alle ${seasons.length} seizoenen`}</ListLink>
+      ) : null}
     </Card>
+  )
+}
+
+/**
+ * The table of the list page De seizoenen (#2057): every season with all its columns, sortable,
+ * the season kept in view while the figures scroll sideways, and what the card says under its
+ * table about every season. Without script it is in the order of `seasons`.
+ */
+export function SeasonsList({ choice, competitions, current, leagueTallies, places, seasons, tallies }: SeasonsProps) {
+  return (
+    <>
+      <DataTable
+        caption={seasonsCaption(choice, competitions)}
+        columns={listColumns}
+        legend={listLegend}
+        rows={seasonRows({ current, places, seasons, tallies })}
+        stickyColumns
+      />
+      <Closing sentences={tableSentences(choice, competitions, places, seasons, leagueTallies)} />
+    </>
   )
 }

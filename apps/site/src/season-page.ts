@@ -45,6 +45,9 @@ export const seasonThemePath = '/wedstrijden/seizoen'
  */
 export const historyPath = '/wedstrijden/historie'
 
+/** The address of the list page of every season, a page below Historie. */
+export const seasonListPath = `${historyPath}/seizoenen`
+
 /**
  * The address of the theme page Beker: every season of the KNVB Beker. It is a page of all
  * seasons too, without a season below it.
