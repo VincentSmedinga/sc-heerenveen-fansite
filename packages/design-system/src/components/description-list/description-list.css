@@ -41,17 +41,25 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* The term on the left and the description on the right of one row. */
+  /*
+   * The term on the left and the description on the right of one row. A description that does
+   * not fit beside its term, such as an address with large text on a phone, goes under it, and
+   * a word longer than the line breaks.
+   */
   .hf-description-list-aligned > div {
     align-items: baseline;
     display: flex;
-    gap: var(--hf-space-m);
+    flex-wrap: wrap;
+    gap: 0 var(--hf-space-m);
     justify-content: space-between;
   }
 
   .hf-description-list-aligned dd {
+    flex: 1 0 auto;
     font-variant-numeric: tabular-nums;
     font-weight: var(--hf-figure-font-weight);
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
     text-align: end;
   }
 
