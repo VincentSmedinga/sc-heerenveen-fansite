@@ -21,8 +21,8 @@
   }
 
   /*
-   * In a player, 100cqi is the width of its column. A disc that is narrower than 48 pixels, such
-   * as with five in a row on a narrow phone or with larger text, keeps the proportions.
+   * In a player, 100cqi is the width of its column. A disc that is narrower than 48 pixels,
+   * such as with five in a row on a narrow phone or with larger text, keeps the proportions.
    */
   .hf-season-pitch .hf-pitch-player-disc {
     --hf-pitch-dot: min(3rem, 100cqi);

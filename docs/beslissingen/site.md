@@ -11308,3 +11308,41 @@
 - **Waarom:** de site staat alleen op acceptatie en de pagina's zijn een dag oud.
   Zo deden we het ook bij hernoemde ankers.
 - **Alternatieven:** vier blijvende doorverwijzingen (308) in `apps/site/next.config.ts`.
+
+## Speeltijd toont per plek in welk deel van de wedstrijden een speler er begon
+
+- **Datum:** 13 december 2026
+- **Besluit:** de kaart "Wie stond waar?" toont per plek in de formatie het percentage van de getelde wedstrijden waarin een speler daar begon (#2074).
+  De eerste naam begon er het vaakst.
+  Een tweede naam komt erbij als die speler er in minstens 1 op de 5 wedstrijden begon.
+  Bij gelijke aantallen gaat de speler voor die er het laatst begon.
+  De kaart staat op Speeltijd boven Alle spelers en volgt de schakelaar met competities.
+  Haar afbeelding toont het veld en de legenda, niet het uitklapblok met de tabel.
+- **Waarom:** wie er begon, weten we zeker.
+  Met de grens van 1 op de 5 komt een speler die op twee plekken speelt twee keer in beeld, en een enkele invalbeurt niet.
+  Op Speeltijd staat al wie hoeveel speelt.
+- **Alternatieven:** het aandeel van de minuten (dan moet je aannemen dat een invaller dezelfde plek overneemt); een tweede naam vanaf 1 op de 4; alleen namen; een merk met het aantal verschillende spelers; een eigen pagina of een kaart onder Wedstrijden.
+
+## Wie stond waar? telt alleen de meest gespeelde formatie, en geen opstellingen zonder links en rechts
+
+- **Datum:** 13 december 2026
+- **Besluit:** een wedstrijd telt als ze gespeeld is, een verslag heeft dat klaar is, een formatie heeft die het veld kan tekenen en 11 spelers van ons in de basis.
+  Opstellingen met de bron `Oude fansite` of het jubileumboek (#1919) tellen niet.
+  Van die wedstrijden tellen alleen die in de meest gespeelde formatie van de gekozen competities.
+  Zijn er van twee formaties evenveel, dan geldt de formatie van de laatste wedstrijd.
+  Een plek is de plek in de volgorde van het verslag, zoals op de pagina van de wedstrijd.
+  Met minder dan 5 getelde wedstrijden in het seizoen is er geen kaart.
+  Met minder dan 5 in de gekozen competitie staat alleen de reden op de kaart.
+- **Waarom:** een plek betekent in elke formatie iets anders.
+  Het archief van de Fansite en het jubileumboek geven de linie van een speler, niet of die links of rechts stond.
+- **Alternatieven:** alle formaties bij elkaar tellen; een veld per formatie; de opstellingen uit het archief laten meetellen met een waarschuwing; alleen de linies tonen.
+
+## De opstellingen van een seizoen komen in één lezing, voor alle competities
+
+- **Datum:** 13 december 2026
+- **Besluit:** `readSeasonLineUps` leest alle gespeelde wedstrijden van een seizoen met onze basisspelers in één vraag aan de database.
+  De namen leest hij zoals de pagina van een wedstrijd, met twee vragen voor het hele seizoen.
+  De site bewaart de uitkomst 5 minuten per seizoen en telt per gekozen competitie in het geheugen.
+- **Waarom:** het aantal vragen groeit niet met het aantal wedstrijden, en de schakelaar kost niets extra.
+  Dezelfde namen als op de pagina van een wedstrijd horen dezelfde toevoeging te krijgen, zoals "J.".
+- **Alternatieven:** ook de naamgenoten in die ene vraag, met subqueries (een tweede versie van dezelfde regel); in SQL tellen (de regels voor gelijke aantallen en formaties staan dan niet in tests zonder database); een vraag per competitie.

@@ -6760,3 +6760,26 @@
   Onder 18 rem steken de grotere rondjes uit het veld, en op de pagina van een wedstrijd is het veld in twee kolommen nooit zo smal.
   Nagekeken in Storybook op vensters van 832 en 1280 pixels, met 4-2-3-1, 5-3-2 en 4-1-2-1-2: geen rondje of merk raakt een ander, ook niet met alle merken bij elke speler.
 - **Alternatieven:** 44 pixels; een regel op de breedte van het veld (een container query); bij een drukke formatie 32 pixels houden, of ook 48; 40 pixels ook bij 6 of meer in een rij en de uitzondering noemen.
+
+## Het veld van een seizoen is een eigen component en ligt nooit
+
+- **Datum:** 13 december 2026
+- **Besluit:** `SeasonPitch` tekent onze helft rechtop, met `PitchLines`, `PlayerDisc` en `pitchLayout` van het wedstrijdveld (#2074).
+  Het heeft een eigen container, dus het gaat niet liggen op een brede kaart.
+  De tabel per plek is `SeasonPitch.Table`.
+  Die schuift in haar eigen blok als ze niet past, en breekt een naam alleen tussen de woorden.
+- **Waarom:** `MatchPitch` gaat over één wedstrijd, met merken, wissels en een tweede ploeg.
+  Op een telefoon met tekst op 200% is de tabel breder dan de kaart, en de pagina mag niet opzij schuiven.
+- **Alternatieven:** een stand van `MatchPitch` (nog een reeks uitzonderingen in een groot component); de tabel als `DataTable` in de site (die kent geen groepen van rijen); de kolommen laten afbreken (de koppen en namen breken dan in losse letters).
+
+## Op het veld van een seizoen is het rondje overal 48 pixels, met een kleiner "%"
+
+- **Datum:** 13 december 2026
+- **Besluit:** een rondje op `SeasonPitch` is 48 pixels, ook op een telefoon.
+  Het getal is 13 pixels en het "%" 0,72 keer zo groot.
+  Alleen in een kolom die smaller is, zoals met grotere letters, worden rondje, ring en getal samen kleiner.
+  Ook het percentage van de tweede naam wordt dan kleiner in plaats van af te breken.
+- **Waarom:** "100%" past niet ruim in 44 of 48 pixels met een "%" op gewone grootte.
+  Met vijf spelers in een rij en tekst op 200% is een kolom smaller dan 48 pixels.
+  De tabel geeft dezelfde cijfers dan op volle grootte.
+- **Alternatieven:** 44 pixels; 48 pixels met een "%" op gewone grootte; 52 pixels.
