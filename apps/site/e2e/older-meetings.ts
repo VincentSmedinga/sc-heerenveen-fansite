@@ -16,13 +16,14 @@ import path from 'node:path'
  * home, so they have none. Each has no stadium, so the card Stadion stays away. The matches at
  * home have a number of visitors, an unknown one and one without an audience, so the chart of
  * the card Toeschouwers tegen Testdorp FC has a bar, an empty place and a stub next to the one
- * of the seed.
+ * of the seed. With their referees and those of the seed, three made-up referees have at least
+ * five matches, so the page /wedstrijden/rondom/alle/scheidsrechters has a table.
  */
 const meetings = [
-  { attendance: 19500, goalsAgainst: 2, goalsFor: 2, home: true, yearsAgo: 2 },
-  { attendance: null, goalsAgainst: 1, goalsFor: 0, home: true, yearsAgo: 3 },
-  { attendance: 0, goalsAgainst: 0, goalsFor: 3, home: true, yearsAgo: 4 },
-  { attendance: null, goalsAgainst: 1, goalsFor: 2, home: false, yearsAgo: 5 },
+  { attendance: 19500, goalsAgainst: 2, goalsFor: 2, home: true, referee: 'Karin Proefstad', yearsAgo: 2 },
+  { attendance: null, goalsAgainst: 1, goalsFor: 0, home: true, referee: 'Pieter Maquette', yearsAgo: 3 },
+  { attendance: 0, goalsAgainst: 0, goalsFor: 3, home: true, referee: 'Karin Proefstad', yearsAgo: 4 },
+  { attendance: null, goalsAgainst: 1, goalsFor: 2, home: false, referee: 'Pieter Maquette', yearsAgo: 5 },
 ] as const
 
 const day = (yearsAgo: number) => {
@@ -49,7 +50,7 @@ export async function addOlderMeetings() {
     )
     const rows = meetings
       .filter(({ yearsAgo }) => !held.has(seasonOf(day(yearsAgo))))
-      .map(({ attendance, goalsAgainst, goalsFor, home, yearsAgo }) => ({
+      .map(({ attendance, goalsAgainst, goalsFor, home, referee, yearsAgo }) => ({
         ...madeUp,
         attendance,
         goalsAgainst,
@@ -57,6 +58,7 @@ export async function addOlderMeetings() {
         home,
         kickoffAt: day(yearsAgo),
         matchDate: day(yearsAgo).toISOString().slice(0, 10),
+        referee,
         season: seasonOf(day(yearsAgo)),
       }))
 

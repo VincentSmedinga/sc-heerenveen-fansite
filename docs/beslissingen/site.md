@@ -6723,6 +6723,8 @@
 - **Waarom:** de bezoeker en de redacteur zoeken een uiterste in lijsten van tientallen rijen, en een ranglijst of een vaste reeks heeft zijn volgorde als antwoord.
 - **Alternatieven:** alleen de lijsten die erom vroegen; elke tabel, ook een ranglijst (de plaats zou dan niet meer kloppen met de volgorde).
 - **Later:** vervangt van _Een tabel sorteert op een kolom met knoppen in de koppen, die er alleen met JavaScript zijn_ (31 oktober 2026) dat alleen de lijst van de tegenstanders sorteert.
+- **Later:** zie _Alle scheidsrechters met minstens 5 wedstrijden staan op een eigen pagina_ (13 december 2026): de top 5 van de scheidsrechters op de kaart van alle seizoenen is een ranglijst en sorteert niet meer.
+  De kaart van een seizoen en de lijstpagina sorteren wel.
 
 ## De kaart Wedstrijden op home toont de wedstrijden zoals de pagina Wedstrijden
 
@@ -11110,3 +11112,20 @@
     De zin "We hebben nog geen doelpuntenmakers." staat er dus alleen als er wedstrijden in de competitie zijn en niemand daarin scoorde.
   - Zonder iets te kiezen heeft de pagina geen lege ruimte voor de keuze.
   - Bij één speler zegt de regel onder de kop "Met de jaren bij de club.", niet "Met hun jaren".
+
+## Alle scheidsrechters met minstens 5 wedstrijden staan op een eigen pagina
+
+- **Datum:** 13 december 2026
+- **Besluit:** `/wedstrijden/rondom/alle/scheidsrechters` toont elke scheidsrechter met minstens 5 wedstrijden, op punten per wedstrijd, als een van de lijstpagina's (zie _Een lijst over alle seizoenen die een kaart afkapt, staat heel op een eigen pagina_).
+  - De pagina houdt de grens van 5 wedstrijden.
+  - De top 5 op de kaart sorteert niet meer, en "Toon meer" voor de kolommen blijft.
+    De kaart van een enkel seizoen verandert niet.
+  - De tabel van de pagina sorteert op elke kolom, een naam op de achternaam, en houdt de namen in beeld als ze opzij schuift.
+- **Waarom:** van de 55 scheidsrechters met minstens 5 wedstrijden waren er 50 nergens te zien (geteld op acceptatie op 13 december 2026).
+  Zonder grens staat na één zege iemand met 3,00 bovenaan.
+  Wie 5 van de 55 op verlies sorteert, krijgt niet de scheidsrechter met de meeste nederlagen.
+- **Alternatieven:** alle scheidsrechters op de pagina (158 op die dag); de top 5 laten sorteren zoals eerst.
+- **Keuzes bij het bouwen** (13 december 2026):
+  - Haalt niemand de 5, dan staat op de pagina alleen de zin van de kaart, zonder de regel over onbekende scheidsrechters.
+    Die zin staat er ook als er nog geen wedstrijden zijn.
+  - De verzonnen gegevens van de controles geven de oudere wedstrijden tegen Testdorp FC een scheidsrechter, zodat drie scheidsrechters de 5 halen en de pagina een tabel heeft.
