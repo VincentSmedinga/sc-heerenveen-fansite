@@ -191,6 +191,24 @@
   }
 
   /*
+   * The row headers of a column with `quiet`: small and in secondary text, not bold, such as
+   * a date in a table that is about who did what on it. The highlight of a row still wins.
+   */
+  .hf-data-table-text .hf-data-table-quiet {
+    color: var(--hf-colour-text-secondary);
+    font-size: var(--hf-meta-font-size);
+    font-weight: var(--hf-body-font-weight);
+  }
+
+  /*
+   * Beside a quiet row header the name of a player in a cell is what the row is about, so it
+   * breaks as in a row header: only between words. A table that does not fit then scrolls.
+   */
+  .hf-data-table-text tr:has(> .hf-data-table-quiet) .hf-player-name {
+    overflow-wrap: break-word;
+  }
+
+  /*
    * The total row: bold on the highlight fill, with a heavier line above it in the colour of
    * the markers, so the sum stands apart from the rows it adds up.
    */

@@ -2038,6 +2038,19 @@ await withEmptyDatabase((database) =>
     assert.ok([...allScorersHtml.matchAll(/<th scope="row">/g)].length > 0)
     assert.doesNotMatch(allScorersHtml, /<h2/)
     assert.equal((await fetch(`${origin}/spelers/doelpunten/alle/doelpuntenmakers?competitie=onzin`)).status, 404)
+    // The list page of every hattrick (#2059). The made-up data has none, so the card is not on
+    // the page of all seasons and the page has its sentence, with the way back and the bar.
+    const hattricksPage = await fetch(`${origin}/spelers/doelpunten/alle/hattricks`)
+    const hattricksHtml = await hattricksPage.text()
+    assert.equal(hattricksPage.status, 200)
+    assert.deepEqual(hattricksHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
+      '<h1 class="hf-heading-1">Hattricks sinds 1990/91</h1>',
+    ])
+    assert.match(hattricksHtml, /href="\/spelers\/doelpunten\/alle#hattricks"/)
+    assert.deepEqual(barOf(hattricksHtml), barOf(allGoalsHtml))
+    assert.match(hattricksHtml, /We kennen geen hattrick in deze wedstrijden\./)
+    assert.doesNotMatch(hattricksHtml, /<h2|<table/)
+    assert.equal((await fetch(`${origin}/spelers/doelpunten/alle/hattricks?competitie=onzin`)).status, 404)
 
     // The theme page Speeltijd of Spelers (#1888), for a season with line-ups. The made-up
     // season has one match report that is klaar, so the heading is the only h1, the cards of

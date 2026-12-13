@@ -10,6 +10,7 @@ import { Card } from '../card/Card'
 import { Heading } from '../heading/Heading'
 import { Link } from '../link/Link'
 import { PlayerName } from '../player-name/PlayerName'
+import { ShortMatch } from '../short-match/ShortMatch'
 import { signedNumber, tableColumns, tableLegend } from '../table-columns'
 import { Text } from '../text/Text'
 import { DataTable, type DataTableProps, type DataTableRow, type DataTableTextRow } from './DataTable'
@@ -1232,6 +1233,58 @@ export const TextTable = meta.story({
         caption="Wedstrijden van Testclub met de uitslag en de status"
         columns={['Wedstrijd', 'Uitslag', 'Status']}
         rows={matches}
+      />
+    </Card>
+  ),
+})
+
+export const TextTableQuietDates = meta.story({
+  name: 'Tabel met tekst en een stille datum',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Met `quiet` staan de rijkoppen van de eerste kolom klein en in de secundaire kleur, voor een datum waar de tabel niet om draait. De naam van een speler ernaast breekt dan alleen tussen woorden. Twee regels met dezelfde dag krijgen elk een eigen `id`.',
+      },
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready
+
+    // The block of the card on a phone of 320 pixels wide.
+    canvasElement.querySelector<HTMLElement>('.hf-card')!.style.inlineSize = '18rem'
+
+    await expect(brokenWords(canvas.getByRole('table').querySelectorAll('.hf-player-name'))).toEqual([])
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
+  },
+  render: () => (
+    <Card aria-labelledby="stille-datum-kop" style={{ maxInlineSize: '40rem' }}>
+      <Heading id="stille-datum-kop" level={2}>
+        Hattricks
+      </Heading>
+      <DataTable
+        appearance="text"
+        caption="Hattricks voor Testclub, de nieuwste eerst"
+        columns={[{ date: true, name: 'Datum', quiet: true }, 'Speler', 'Wedstrijd']}
+        rows={[
+          { day: '2005-04-22', header: '22 apr 2005', opponent: 'Proefstad SV', player: 'Piet Proefman' },
+          { day: '2005-04-22', header: '22 apr 2005', opponent: 'Proefstad SV', player: 'Tom Testdorp' },
+          { day: '2004-10-03', header: '3 okt 2004', opponent: 'FC Voorbeeld', player: 'Vera Voorbeeldbroekstra' },
+        ].map(({ day, header, opponent, player }) => ({
+          cells: [
+            {
+              content: <PlayerName givenName={player.split(' ')[0]} surname={player.split(' ')[1]!} />,
+              sortValue: player,
+            },
+            {
+              content: <ShortMatch goalsAgainst={1} goalsFor={4} home opponent={opponent} />,
+              sortValue: opponent,
+            },
+          ],
+          header,
+          id: `${day}-${player}`,
+          sortHeader: day,
+        }))}
       />
     </Card>
   ),
