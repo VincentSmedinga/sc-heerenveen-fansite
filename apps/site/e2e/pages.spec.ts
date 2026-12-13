@@ -159,6 +159,10 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/spelers/doelpunten/1992-93', status: 200 },
   { path: '/spelers/doelpunten/alle', status: 200 },
   { path: '/spelers/doelpunten/alle?competitie=eredivisie', status: 200 },
+  // The list page of the referees (#2058), a page below all seasons, with its choice.
+  { path: '/wedstrijden/rondom/alle/scheidsrechters', status: 200 },
+  { path: '/wedstrijden/rondom/alle/scheidsrechters?competitie=eredivisie', status: 200 },
+  { path: '/wedstrijden/rondom/alle/scheidsrechters?competitie=onzin', status: 404 },
   // The list page of every goal scorer (#2056), a page below all seasons, with its choice.
   { path: '/spelers/doelpunten/alle/doelpuntenmakers', status: 200 },
   { path: '/spelers/doelpunten/alle/doelpuntenmakers?competitie=eredivisie', status: 200 },

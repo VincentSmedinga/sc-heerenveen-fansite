@@ -83,6 +83,11 @@ export const pages = [
     path: '/wedstrijden/rondom/alle',
   },
   {
+    description:
+      'De scheidsrechters van sc Heerenveen 1 sinds 1990/91, op punten per wedstrijd. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/wedstrijden/rondom/alle/scheidsrechters',
+  },
+  {
     description: 'De selectie van sc Heerenveen 1 dit seizoen, met de spelers per positie en de bron erbij: Wikipedia.',
     path: '/spelers',
   },
