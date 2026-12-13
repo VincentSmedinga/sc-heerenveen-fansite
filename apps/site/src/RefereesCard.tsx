@@ -8,7 +8,7 @@ import { refereesCard } from './matchShortcuts'
 import { textSortName } from './player-name'
 import { type PointsCount, threePoints } from './points'
 import { PointsLine } from './PointsLine'
-import { pointsPerMatchOf, type RefereeRow, topRefereeCount, topRefereeMinimum } from './referees'
+import { type ListedReferee, pointsPerMatchOf, type RefereeRow, topRefereeCount, topRefereeMinimum } from './referees'
 import { allRefereesPath } from './season-page'
 import { figureCell } from './table-values'
 
@@ -23,12 +23,18 @@ const cardFigures = [
   { ...tableColumns.lost, more: true },
   points,
 ] as const
-const listColumns = ['Scheidsrechter', ...listFigures] as const
+/** The years of a referee: a column that goes under the name on a phone (#2075). */
+const yearsColumn = { date: true, fold: true, name: 'Jaren' } as const
+const listColumns = ['Scheidsrechter', yearsColumn, ...listFigures] as const
 const cardColumns = ['Scheidsrechter', ...cardFigures] as const
 
 /** What a screen reader hears as the name of the table of the referees. */
 const caption =
   'Onder welke scheidsrechter sc Heerenveen hoeveel wedstrijden speelde, met de wedstrijden gewonnen, gelijk en verloren, en de punten per wedstrijd'
+
+/** The name of the table of the list page, which has the years too. */
+const listCaption =
+  'Onder welke scheidsrechter sc Heerenveen hoeveel wedstrijden speelde, met de jaren, de wedstrijden gewonnen, gelijk en verloren, en de punten per wedstrijd'
 
 /** The sentence for when no referee of all seasons has enough matches. */
 export const noTopReferee = `Geen scheidsrechter floot minstens ${topRefereeMinimum} van deze wedstrijden.`
@@ -46,6 +52,17 @@ const tableRows = (rows: readonly RefereeRow[], points: PointsCount) =>
     header: row.name,
     sortHeader: textSortName(row.name),
   }))
+
+/**
+ * The rows of the table of the list page: those of the card, with the years before the figures.
+ * The years sort on the last year, and with the same last year on the first.
+ */
+const listRows = (rows: readonly ListedReferee[], points: PointsCount) =>
+  tableRows(rows, points).map((row, index) => {
+    const { years } = rows[index]!
+
+    return { ...row, cells: [{ sortValue: years.split('–').toReversed().join('–'), text: years }, ...row.cells] }
+  })
 
 /**
  * The card "Scheidsrechters" of the theme page Rondom: a table with a row for each referee, the
@@ -120,15 +137,16 @@ export function RefereesCard({
 
 /**
  * The table of the list page of the referees of all seasons (#2058): every column, sortable,
- * with the names in view while the figures scroll sideways.
+ * with the names in view while the figures scroll sideways. It has the years of each referee,
+ * which the card has no room for (#2075).
  */
-export function RefereesListTable({ points, rows }: { points: PointsCount; rows: readonly RefereeRow[] }) {
+export function RefereesListTable({ points, rows }: { points: PointsCount; rows: readonly ListedReferee[] }) {
   return (
     <DataTable
-      caption={caption}
+      caption={listCaption}
       columns={listColumns}
       legend={tableLegend(listFigures)}
-      rows={tableRows(rows, points)}
+      rows={listRows(rows, points)}
       stickyColumns
     />
   )

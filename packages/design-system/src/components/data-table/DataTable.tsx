@@ -12,7 +12,6 @@ import type { DataTableColumn, DataTableRow, DataTableTextColumn, DataTableTextR
 
 import { formatNumber } from '../../number'
 import { classNames } from '../classNames'
-import { moreColumnClass } from '../table-columns'
 import {
   columnOf,
   ColumnText,
@@ -20,6 +19,7 @@ import {
   footnotesOf,
   keyColumnOf,
   needsFoldContainer,
+  numberColumnClass,
   sortableColumnsOf,
   TableContainer,
   TableRows,
@@ -293,11 +293,7 @@ const DataTableWithoutLegend = ({
               </th>
             )}
             {all.map((column, index) => (
-              <th
-                className={index === 0 ? undefined : classNames('hf-numeric', moreColumnClass(column.more))}
-                key={column.name}
-                scope="col"
-              >
+              <th className={numberColumnClass(column, index)} key={column.name} scope="col">
                 {column.hidden === true ? (
                   <span className="hf-visually-hidden">
                     <ColumnText column={column} />

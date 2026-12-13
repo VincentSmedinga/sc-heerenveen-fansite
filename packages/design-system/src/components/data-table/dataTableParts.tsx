@@ -130,6 +130,49 @@ const FootnoteMark = ({ footnote, footnotes }: { footnote: string; footnotes: re
 const marked = (row: DataTableRow, label: ReactNode) =>
   row.marker === undefined ? label : <span className="hf-data-table-marked">{label}</span>
 
+/**
+ * The classes of the header and the cells of a column of a table of numbers: the first holds
+ * the row headers, and the others hold numbers, at the end, or with `fold` text at the start.
+ */
+export const numberColumnClass = (column: DataTableColumn | undefined, index: number) =>
+  index === 0
+    ? undefined
+    : classNames(column?.fold === true ? 'hf-data-table-fold-column' : 'hf-numeric', moreColumnClass(column?.more))
+
+/** What a cell of a table of numbers shows, with what a screen reader hears and its mark. */
+const CellText = ({ cell, footnotes }: { cell: DataTableCell; footnotes: readonly string[] }) => (
+  <>
+    {typeof cell === 'object' && cell.spoken !== undefined ? (
+      <>
+        <span aria-hidden="true">{wholeSeasons(textOf(cell))}</span>
+        <span className="hf-visually-hidden">{cell.spoken}</span>
+      </>
+    ) : (
+      wholeSeasons(textOf(cell))
+    )}
+    {typeof cell === 'object' && cell.footnote !== undefined ? (
+      <FootnoteMark footnote={cell.footnote} footnotes={footnotes} />
+    ) : null}
+  </>
+)
+
+/**
+ * The text of the columns that fold, in one line under the row header, which is only there
+ * where the columns are gone.
+ */
+const Folded = ({ cells }: { cells: readonly ReactNode[] }) =>
+  cells.length === 0 ? null : (
+    <span className="hf-meta hf-data-table-secondary hf-data-table-folded">
+      {cells.map((cell, index) => (
+        // The cells have no names, so the position is the only key.
+        <Fragment key={index}>
+          {index === 0 ? null : ' · '}
+          {cell}
+        </Fragment>
+      ))}
+    </span>
+  )
+
 /** The rows of the table: a row header, a link when the row has an `href`, and its cells. */
 export const TableRows = ({
   columns,
@@ -171,7 +214,13 @@ export const TableRows = ({
             {columns.slice(1).map((column) => (
               // An empty cell of a column behind the button goes with it: one that stays would
               // add the room of a column to the table that the button was meant to narrow.
-              <td className={moreColumnClass(column.more)} key={column.name} />
+              <td
+                className={classNames(
+                  column.fold === true && 'hf-data-table-fold-column',
+                  moreColumnClass(column.more),
+                )}
+                key={column.name}
+              />
             ))}
           </tr>
         ) : (
@@ -209,28 +258,22 @@ export const TableRows = ({
               {row.secondary === undefined ? null : (
                 <span className="hf-meta hf-data-table-secondary">{wholeSeasons(row.secondary)}</span>
               )}
+              <Folded
+                cells={row.cells.flatMap((cell, index) =>
+                  columns[index + 1]?.fold === true ? [<CellText cell={cell} footnotes={footnotes} />] : [],
+                )}
+              />
             </th>
             {row.cells.map((cell, index) => (
               <td
                 className={classNames(
-                  'hf-numeric',
+                  numberColumnClass(columns[index + 1], index + 1),
                   index + 1 === keyColumn && 'hf-key',
-                  moreColumnClass((columns[index + 1] as DataTableColumn | undefined)?.more),
                   typeof cell === 'object' && cell.breaks === true && 'hf-cell-breaks',
                 )}
                 key={columns[index + 1]?.name ?? index}
               >
-                {typeof cell === 'object' && cell.spoken !== undefined ? (
-                  <>
-                    <span aria-hidden="true">{wholeSeasons(textOf(cell))}</span>
-                    <span className="hf-visually-hidden">{cell.spoken}</span>
-                  </>
-                ) : (
-                  wholeSeasons(textOf(cell))
-                )}
-                {typeof cell === 'object' && cell.footnote !== undefined ? (
-                  <FootnoteMark footnote={cell.footnote} footnotes={footnotes} />
-                ) : null}
+                <CellText cell={cell} footnotes={footnotes} />
               </td>
             ))}
           </tr>
@@ -362,18 +405,14 @@ export const TextTableRows = ({
             {row.secondary === undefined ? null : (
               <span className="hf-meta hf-data-table-secondary">{wholeSeasons(row.secondary)}</span>
             )}
-            {folded.length === 0 ? null : (
-              <span className="hf-meta hf-data-table-secondary hf-data-table-folded">
-                {folded.map((cell, index) => (
-                  // The cells have no names, so the position is the only key.
-                  <Fragment key={index}>
-                    {index === 0 ? null : ' · '}
-                    {textOfNode(cell)}
-                    {footnoteOfText(cell, footnotes)}
-                  </Fragment>
-                ))}
-              </span>
-            )}
+            <Folded
+              cells={folded.map((cell) => (
+                <>
+                  {textOfNode(cell)}
+                  {footnoteOfText(cell, footnotes)}
+                </>
+              ))}
+            />
           </th>
           {row.cells.map((cell, index) => (
             // The cells have no names, so the position is the only key; rows do not reorder.

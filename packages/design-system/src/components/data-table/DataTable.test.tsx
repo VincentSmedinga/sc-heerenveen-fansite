@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import { tableColumns } from '../table-columns'
-import { DataTable } from './DataTable'
+import { DataTable, type DataTableProps } from './DataTable'
 
 const props = {
   caption: 'Bezoekers per dag, de laatste twee dagen',
@@ -520,6 +520,65 @@ describe('DataTable with text', () => {
       render(<DataTable {...textProps} />)
 
       expect(screen.getByRole('table').parentElement?.className).not.toBe('hf-data-table-fold')
+      expect(document.querySelector('.hf-data-table-folded')).toBeNull()
+      expect(document.querySelector('.hf-data-table-fold-column')).toBeNull()
+    })
+  })
+
+  describe('with a column of a table of numbers that folds', () => {
+    const props = {
+      caption: 'Scheidsrechters',
+      columns: ['Scheidsrechter', { date: true, fold: true, name: 'Jaren' }, 'Gespeeld'],
+      rows: [
+        { cells: [{ sortValue: '2019–2001', text: '2001–2019' }, 24], header: 'Piet Proefman' },
+        { cells: [{ sortValue: '1998–1994', text: '1994–1998' }, 11], header: 'Kees Kopie' },
+        { cells: [{ sortValue: '2019–2012', text: '2012–2019' }, 6], header: 'Joris Voorbeeld' },
+      ],
+    } satisfies DataTableProps
+    const names = () => [...document.querySelectorAll('tbody th')].map((cell) => cell.firstChild?.textContent)
+
+    it('marks the header and the cells of the column, which hold text and not a number', () => {
+      render(<DataTable {...props} sortable={false} />)
+
+      const classes = (selector: string) => [...document.querySelectorAll(selector)].map((cell) => cell.className)
+
+      expect(classes('thead th')).toEqual(['', 'hf-data-table-fold-column', 'hf-numeric'])
+      expect(classes('tbody tr:first-child td')).toEqual(['hf-data-table-fold-column', 'hf-numeric'])
+    })
+
+    it('repeats the text of the cell under the row header', () => {
+      render(<DataTable {...props} />)
+
+      const lines = [...document.querySelectorAll('tbody th .hf-data-table-folded')]
+
+      expect(lines.map((line) => line.textContent)).toEqual(['2001–2019', '1994–1998', '2012–2019'])
+      expect(lines[0]?.classList.contains('hf-meta')).toBe(true)
+    })
+
+    it('sorts a column with a date on its sort values, the oldest first', () => {
+      render(<DataTable {...props} />)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Jaren' }))
+
+      // On the last year, and with the same last year on the first.
+      expect(names()).toEqual(['Kees Kopie', 'Piet Proefman', 'Joris Voorbeeld'])
+
+      fireEvent.click(screen.getByRole('button', { name: 'Jaren' }))
+
+      expect(names()).toEqual(['Joris Voorbeeld', 'Piet Proefman', 'Kees Kopie'])
+    })
+
+    it('puts the arrow after the header, as a column that starts at the start', () => {
+      render(<DataTable {...props} />)
+
+      fireEvent.click(screen.getByRole('button', { name: 'Jaren' }))
+
+      expect(screen.getByRole('button', { name: 'Jaren' }).lastElementChild?.getAttribute('class')).toContain('hf-icon')
+    })
+
+    it('changes nothing for a table without a column that folds', () => {
+      render(<DataTable caption="Zonder" columns={['Naam', 'Gespeeld']} rows={[{ cells: [1], header: 'Rij' }]} />)
+
       expect(document.querySelector('.hf-data-table-folded')).toBeNull()
       expect(document.querySelector('.hf-data-table-fold-column')).toBeNull()
     })

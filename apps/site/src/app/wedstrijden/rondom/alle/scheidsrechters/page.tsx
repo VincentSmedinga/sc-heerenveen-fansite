@@ -29,8 +29,9 @@ export const generateMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata
 /**
  * Scheidsrechters sinds 1990/91, `/wedstrijden/rondom/alle/scheidsrechters` (#2058): every
  * referee with enough matches in one table, in the order of the card Scheidsrechters of all
- * seasons, which shows the top and leads here. A value of `?competitie=` that is not known, or
- * given twice, is the page "niet gevonden". It works without JavaScript; sorting needs it.
+ * seasons, which shows the top and leads here. The table also has the years of each referee
+ * (#2075), so the page has the wider main column. A value of `?competitie=` that is not known,
+ * or given twice, is the page "niet gevonden". It works without JavaScript; sorting needs it.
  */
 export default async function AllRefereesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { competitie } = await searchParams
@@ -59,6 +60,7 @@ export default async function AllRefereesPage({ searchParams }: { searchParams: 
       line={referees === 0 ? undefined : refereesSentence(referees)}
       matches={matches}
       title={title}
+      wide
     >
       {referees === 0 ? (
         <Text>{noTopReferee}</Text>

@@ -335,6 +335,36 @@
 
 @layer hf.components {
   /*
+   * A column of a table of numbers that folds (`fold`), such as the years of a referee, holds
+   * text: it starts at the start and never wraps, also not after the dash of `2012–2014`. Where
+   * the table has no room it is gone, and its text stands under the row header on a line of its
+   * own. The room is that of the block of the table. The limit is lower than the 44rem of a
+   * table with text, so the column is there in the main column of a page with two columns, also
+   * on the narrowest screen that has them. Under it, a table with five columns of figures and a
+   * column of years would scroll. What is not shown is gone for a screen reader too
+   * (`display: none`), so nothing is read twice.
+   */
+  .hf-data-table:not(.hf-data-table-text) :is(.hf-data-table-fold-column, .hf-data-table-folded) {
+    white-space: nowrap;
+  }
+
+  .hf-data-table:not(.hf-data-table-text) .hf-data-table-folded {
+    display: none;
+  }
+
+  @container hf-table (inline-size < 27.5rem) {
+    .hf-data-table:not(.hf-data-table-text) .hf-data-table-fold-column {
+      display: none;
+    }
+
+    .hf-data-table:not(.hf-data-table-text) .hf-data-table-folded {
+      display: block;
+    }
+  }
+}
+
+@layer hf.components {
+  /*
    * Small tables side by side while each has 5.5rem, by the width of their place and not the
    * screen, and under each other when they have not. The cells keep less space round them, so
    * a row with a swatch, a score and a count is no wider than 5.5rem. The tables have no space
