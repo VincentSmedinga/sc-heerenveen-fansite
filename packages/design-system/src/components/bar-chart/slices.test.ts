@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest'
 
 import { type BarChartSlice, barChartSliceSteps, drawnSlices, isRowOf } from './slices'
 
-const places = { medium: null, narrow: null, wide: null }
+const places = {
+  from0: null,
+  from8: null,
+  from12: null,
+  from18: null,
+  from20: null,
+  from32: null,
+  from56: null,
+}
 const slice = (from: number, to: number, apart?: boolean): BarChartSlice => ({
   ...(apart === undefined ? {} : { apart }),
   from,
@@ -41,15 +49,21 @@ describe('drawnSlices', () => {
 })
 
 describe('isRowOf', () => {
+  it('names each step after the width it starts at', () => {
+    for (const [step, { fromRem }] of Object.entries(barChartSliceSteps)) {
+      expect(step).toBe(`from${fromRem}`)
+    }
+  })
+
   it('accepts the rows a step has room for, counted from 0, and no other', () => {
-    expect(barChartSliceSteps.narrow.rows).toBe(5)
-    expect(barChartSliceSteps.wide.rows).toBe(4)
-    expect(isRowOf('narrow', { row: 4 })).toBe(true)
-    expect(isRowOf('narrow', { row: 5 })).toBe(false)
-    expect(isRowOf('wide', { row: 3 })).toBe(true)
-    expect(isRowOf('wide', { row: 4 })).toBe(false)
-    expect(isRowOf('wide', { row: -1 })).toBe(false)
-    expect(isRowOf('wide', { row: 1.5 })).toBe(false)
-    expect(isRowOf('wide', null)).toBe(false)
+    expect(barChartSliceSteps.from0.rows).toBe(5)
+    expect(barChartSliceSteps.from56.rows).toBe(4)
+    expect(isRowOf('from0', { row: 4 })).toBe(true)
+    expect(isRowOf('from0', { row: 5 })).toBe(false)
+    expect(isRowOf('from56', { row: 3 })).toBe(true)
+    expect(isRowOf('from56', { row: 4 })).toBe(false)
+    expect(isRowOf('from56', { row: -1 })).toBe(false)
+    expect(isRowOf('from56', { row: 1.5 })).toBe(false)
+    expect(isRowOf('from56', null)).toBe(false)
   })
 })

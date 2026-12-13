@@ -401,10 +401,13 @@ describe('the chart of the card Seizoen voor seizoen with the head coaches', () 
   })
 
   it('leaves the names out of the chart that do not fit, on the steps where they do not', () => {
-    // Five names go on a phone, and one (Brugge) on a tablet, as the classes of their step say.
-    expect(html().match(/hf-bar-chart-name-off-narrow/g)).toHaveLength(5)
-    expect(html().match(/hf-bar-chart-name-off-medium/g)).toHaveLength(1)
-    expect(html()).not.toContain('hf-bar-chart-name-off-wide')
+    // Eight names go on a phone of 320 pixels and two on a tablet, as the classes of their step
+    // say. The current head coach, the last, has a name on every step.
+    expect(html().match(/hf-bar-chart-name-off-from12/g)).toHaveLength(8)
+    expect(html().match(/hf-bar-chart-name-off-from32/g)).toHaveLength(2)
+    expect(html()).not.toContain('hf-bar-chart-name-off-from56')
+    expect(html().match(/class="hf-bar-chart-name[^"]*"[^>]*>Veldman</g)).toHaveLength(1)
+    expect(html().match(/class="(hf-bar-chart-name[^"]*)"[^>]*>Veldman</)![0]).not.toMatch(/-off-/)
   })
 
   it('says what the slices are, then has the fold, then the sentences that were there', () => {

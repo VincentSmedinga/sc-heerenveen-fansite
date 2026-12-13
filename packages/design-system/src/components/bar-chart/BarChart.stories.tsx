@@ -14,7 +14,7 @@ import { Heading } from '../heading/Heading'
 import { Strong } from '../strong/Strong'
 import { Text } from '../text/Text'
 import { BarChart, type BarChartBar, type BarChartPair } from './BarChart'
-import { type BarChartSlice, type BarChartSliceName } from './slices'
+import { type BarChartSlice, type BarChartSliceName, type BarChartSliceStep, barChartSliceSteps } from './slices'
 
 const meta = preview.meta({
   argTypes: {
@@ -520,42 +520,54 @@ export const PairsWithZeros = meta.story({
   ),
 })
 
-const at = (row: number, end = false): BarChartSliceName => (end ? { end, row } : { row })
+const end = (row: number): BarChartSliceName => ({ end: true, row })
+
+const sliceSteps = Object.keys(barChartSliceSteps) as BarChartSliceStep[]
 
 /**
  * The 18 head coaches of the card "Seizoen voor seizoen", from 1990/91 on, with their real
  * periods in places (a season is a place: 2.25 is a quarter into 1992/93) and where each name
- * stands on the three steps of the width. The rows are given by hand here; a page works them
+ * stands on each step of the width, from the narrowest on: a row, `end` for a name at the right
+ * edge and `null` for one that is left out. The rows are given by hand here; a page works them
  * out from the width of the text, for the smallest width of each step.
  */
 const coaches: BarChartSlice[] = (
   [
-    ['Korbach', 0, 2.253, false, at(1), at(1), at(0)],
-    ['De Haan', 2.253, 14, false, at(0), at(0), at(0)],
-    ['Verbeek', 14, 18, false, at(0), at(0), at(0)],
-    ['Sollied', 18, 19.169, false, at(3), at(2), at(0)],
-    ['De Jonge', 19.169, 19.592, true, at(4), at(3), at(1)],
-    ['Everse', 19.592, 20, true, null, at(4), at(2)],
-    ['Jans', 20, 21.914, false, at(2), at(1), at(0)],
-    ['Van Basten', 21.914, 24.003, false, at(1), at(0), at(0)],
-    ['Lodeweges', 24.003, 25.306, false, null, at(1), at(1)],
-    ['De Haan', 25.306, 26, true, null, at(4), at(2)],
-    ['Streppel', 26, 27.869, false, at(3), at(2), at(0)],
-    ['Olde Riekerink', 27.869, 28.778, false, null, at(3), at(1)],
-    ['Jansen', 28.778, 31.567, false, at(0), at(0), at(0)],
-    ['Tobiassen', 31.567, 32, true, null, at(4), at(1)],
-    ['Van Wonderen', 32, 34, false, at(2, true), at(1, true), at(0)],
-    ['Van Persie', 34, 34.647, false, null, at(2, true), at(2)],
-    ['Brugge', 34.647, 34.722, true, at(1, true), null, at(3)],
-    ['Veldman', 34.722, 36.45, false, at(4, true), at(0, true), at(1)],
+    ['Korbach', 0, 2.253, false, [1, 0, 0, 0, 0, 0, 0]],
+    ['De Haan', 2.253, 14, false, [2, 1, 1, 1, 1, 1, 1]],
+    ['Verbeek', 14, 18, false, [3, 2, 0, 0, 0, 0, 0]],
+    ['Sollied', 18, 19.169, false, [4, 1, 1, 1, 1, 1, 0]],
+    ['De Jonge', 19.169, 19.592, true, [null, null, null, null, 3, 2, 2]],
+    ['Everse', 19.592, 20, true, [null, null, null, 4, 4, 3, 3]],
+    ['Jans', 20, 21.914, false, [1, 3, 2, 2, 0, 0, 1]],
+    ['Van Basten', 21.914, 24.003, false, [null, end(4), 3, 3, 2, 1, 0]],
+    ['Lodeweges', 24.003, 25.306, false, [null, null, 4, 1, 1, 0, 1]],
+    ['De Haan', 25.306, 26, true, [null, null, null, null, null, null, 2]],
+    ['Streppel', 26, 27.869, false, [null, null, 2, 2, 3, 2, 0]],
+    ['Olde Riekerink', 27.869, 28.778, false, [null, null, null, end(4), end(4), 3, 1]],
+    ['Jansen', 28.778, 31.567, false, [null, null, end(1), null, null, 1, 0]],
+    ['Tobiassen', 31.567, 32, true, [null, null, null, null, end(2), null, 3]],
+    ['Van Wonderen', 32, 34, false, [null, null, null, null, null, end(4), 2]],
+    ['Van Persie', 34, 34.647, false, [null, null, null, null, null, end(2), end(1)]],
+    ['Brugge', 34.647, 34.722, true, [null, null, null, end(3), end(1), end(1), 3]],
+    ['Veldman', 34.722, 36.45, false, [end(0), end(0), end(0), end(0), end(0), end(0), end(0)]],
   ] as const
-).map(([name, from, to, apart, narrow, medium, wide]) => ({
+).map(([name, from, to, apart, rows]) => ({
   apart,
   from,
   name,
-  places: { medium, narrow, wide },
+  places: Object.fromEntries(
+    sliceSteps.map((step, index) => {
+      const row = rows[index] ?? null
+
+      return [step, typeof row === 'number' ? { row } : row]
+    }),
+  ) as BarChartSlice['places'],
   to,
 }))
+
+/** A slice without a name on any step. */
+const unnamed = Object.fromEntries(sliceSteps.map((step) => [step, null])) as BarChartSlice['places']
 
 /** Made-up places for 37 seasons; the second and the third are in the Eerste divisie. */
 const coachSeasons = [
@@ -604,8 +616,13 @@ export const SlicesMedium = meta.story({
 })
 
 export const SlicesPhone = meta.story({
-  name: 'Vlakken met namen op een telefoon van 320 pixels, vijf rijen en zes namen die wegblijven',
+  name: 'Vlakken met namen op een telefoon van 320 pixels, vijf rijen en acht namen die wegblijven',
   render: () => <CoachSlices inline="18rem" />,
+})
+
+export const SlicesNarrow = meta.story({
+  name: 'Vlakken met namen op een heel smalle grafiek, zoals op een telefoon met grote tekst',
+  render: () => <CoachSlices inline="9rem" />,
 })
 
 export const SlicesDark = meta.story({
@@ -620,10 +637,10 @@ export const SlicesWithoutNames = meta.story({
     <CoachSlices
       inline="40rem"
       slices={[
-        { from: 0, name: 'Eerste', places: { medium: null, narrow: null, wide: null }, to: 10.5 },
-        { from: 10.5, name: 'Tweede', places: { medium: null, narrow: null, wide: null }, to: 10.52 },
-        { apart: true, from: 10.52, name: 'Derde', places: { medium: null, narrow: null, wide: null }, to: 20 },
-        { from: 36, name: 'Buiten', places: { medium: null, narrow: null, wide: null }, to: 40 },
+        { from: 0, name: 'Eerste', places: unnamed, to: 10.5 },
+        { from: 10.5, name: 'Tweede', places: unnamed, to: 10.52 },
+        { apart: true, from: 10.52, name: 'Derde', places: unnamed, to: 20 },
+        { from: 36, name: 'Buiten', places: unnamed, to: 40 },
       ]}
     />
   ),
