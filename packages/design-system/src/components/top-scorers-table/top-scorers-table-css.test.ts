@@ -38,7 +38,20 @@ describe('top-scorers-table.css', () => {
     expect(rule(':is(th, td).hf-top-scorers-match-day')).toMatch(/white-space: nowrap/u)
     expect(rule('.hf-top-scorers-minute')).toMatch(/white-space: nowrap/u)
     expect(rule(':is(th, td).hf-top-scorers-match-minutes')).not.toMatch(/nowrap/u)
-    expect(rule('td')).toMatch(/white-space: normal/u)
+    expect(rule(':is(td, tbody th)')).toMatch(/white-space: normal/u)
+  })
+
+  it('lets the row header of a match look and wrap as a cell, also where the block is narrow', () => {
+    const header = rule('tbody th.hf-top-scorers-match-line')
+    const narrow = css.slice(css.indexOf('@container hf-top-scorers-matches (inline-size < 12rem)'))
+
+    // A th is semibold (base/table.css), and the row headers of a bar table break a long word
+    // and are no wider than their place (data-table.css).
+    expect(header).toMatch(/font-weight: inherit/u)
+    expect(header).toMatch(/hyphens: inherit/u)
+    expect(header).toMatch(/max-inline-size: none/u)
+    expect(header).toMatch(/overflow-wrap: inherit/u)
+    expect(narrow).toMatch(/:is\(td, tbody th\.hf-top-scorers-match-line\) \{\s*overflow-wrap: anywhere/u)
   })
 
   it('keeps the block of the matches inside what is seen of the table, and never widens it', () => {

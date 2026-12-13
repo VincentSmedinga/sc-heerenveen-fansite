@@ -384,9 +384,38 @@ const matchRows: TopScorersTableRow[] = [
   ...rows.slice(1),
 ]
 
+// The match is the row header of its line, and looks as the cells beside it: not bold, and
+// wrapping the same way, also with the rules for row headers of the table around it.
+const expectRowHeadersLikeCells = async (canvasElement: HTMLElement) => {
+  const lines = canvasElement.querySelectorAll('.hf-top-scorers-panel:not([hidden]) tbody > tr')
+
+  await expect(lines).toHaveLength(scorerMatches.length)
+
+  for (const line of lines) {
+    const header = getComputedStyle(line.querySelector('th[scope="row"]')!)
+    const cell = getComputedStyle(line.querySelector('td.hf-top-scorers-match-minutes')!)
+
+    for (const property of [
+      'font-weight',
+      'hyphens',
+      'max-inline-size',
+      'overflow-wrap',
+      'padding',
+      'vertical-align',
+      'white-space',
+    ]) {
+      await expect(`${property}: ${header.getPropertyValue(property)}`).toBe(
+        `${property}: ${cell.getPropertyValue(property)}`,
+      )
+    }
+
+    await expect(header.textAlign).toBe('start')
+  }
+}
+
 export const WithMatches = meta.story({
   name: 'Met een rij die opent, met de wedstrijden van de speler',
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     const button = canvas.getByRole('button', { name: 'Wedstrijden van Wouter Proefman' })
 
     await expect(button).toHaveAttribute('aria-expanded', 'false')
@@ -398,6 +427,8 @@ export const WithMatches = meta.story({
     await expect(button).toHaveAttribute('aria-expanded', 'true')
     await expect(canvas.getByRole('table', { name: 'De wedstrijden waarin Wouter Proefman scoorde' })).toBeVisible()
     await expect(canvas.getByRole('link', { name: /Testclub thuis/u })).toBeVisible()
+    await expect(canvas.getByRole('rowheader', { name: /Testclub thuis/u })).toBeVisible()
+    await expectRowHeadersLikeCells(canvasElement)
   },
   render: render('32rem', matchRows),
 })
@@ -480,6 +511,7 @@ export const WithMatchesNarrow = meta.story({
     await expect(canvas.queryByRole('columnheader', { name: 'Datum' })).toBeNull()
     await expect(canvas.getByRole('columnheader', { name: 'Minuten' })).toBeVisible()
     await expect(block.scrollWidth).toBeLessThanOrEqual(block.clientWidth)
+    await expectRowHeadersLikeCells(canvasElement)
   },
   render: render('16rem', matchRows),
 })

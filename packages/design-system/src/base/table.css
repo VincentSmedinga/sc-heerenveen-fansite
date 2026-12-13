@@ -5,9 +5,11 @@
  * all four.
  *
  * Bold means one thing in a table: the key figure. Headers and row headers are semibold and
- * never heavier. At most one column is the key figure, in the heaviest weight: the figure the
- * table is ordered by, or the answer the table gives. The row with the total has the same
- * weight (see record-table.css). A row is never marked by weight, only by colour.
+ * never heavier. One row header is not semibold: the match under a top scorer looks like a
+ * cell (see top-scorers-table.css). At most one column is the key figure, in the heaviest
+ * weight: the figure the table is ordered by, or the answer the table gives. The row with the
+ * total has the same weight (see record-table.css). A row is never marked by weight, only by
+ * colour.
  */
 
 @layer hf.base {
