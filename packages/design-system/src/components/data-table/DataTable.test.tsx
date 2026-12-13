@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { tableColumns } from '../table-columns'
 import { DataTable } from './DataTable'
@@ -390,6 +390,43 @@ describe('DataTable with text', () => {
     expect(document.querySelectorAll('thead th[scope="col"]')).toHaveLength(3)
     expect(document.querySelectorAll('tbody th[scope="row"]')).toHaveLength(2)
     expect(screen.getByRole('table').className).toBe('hf-data-table hf-data-table-text')
+  })
+
+  it('makes the row headers of a quiet column quiet, and no other cell', () => {
+    render(
+      <DataTable
+        appearance="text"
+        caption="Wedstrijden"
+        columns={[{ name: 'Datum', quiet: true }, 'Speler']}
+        rows={[{ cells: ['Proefman'], header: '7 okt 2007' }]}
+      />,
+    )
+
+    expect(screen.getByRole('rowheader').className).toBe('hf-data-table-quiet')
+    expect(screen.getByRole('cell').className).toBe('')
+  })
+
+  it('keeps two rows with the same header apart by their id, also after a sort', () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    render(
+      <DataTable
+        appearance="text"
+        caption="Hattricks"
+        columns={[{ date: true, name: 'Datum' }, 'Speler']}
+        rows={[
+          { cells: ['Proefman'], header: '22 apr 2005', id: 'a', sortHeader: '2005-04-22' },
+          { cells: ['Testdorp'], header: '22 apr 2005', id: 'b', sortHeader: '2005-04-22' },
+          { cells: ['Voorbeeld'], header: '1 mei 2004', id: 'c', sortHeader: '2004-05-01' },
+        ]}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Datum' }))
+
+    expect(screen.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['Voorbeeld', 'Proefman', 'Testdorp'])
+    // React warns when two rows have one key.
+    expect(errors).not.toHaveBeenCalled()
+    errors.mockRestore()
   })
 
   it('starts every column at the start: no cell is aligned to the end', () => {

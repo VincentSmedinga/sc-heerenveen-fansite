@@ -338,6 +338,30 @@ describe('the page /wedstrijden/rondom/alle', () => {
     expect(html).toContain('href="/wedstrijden/rondom/alle?competitie=eredivisie"')
   })
 
+  it('shows the top 5 of the referees, with a link to all of them only when it leaves some out', async () => {
+    const link = 'href="/wedstrijden/rondom/alle/scheidsrechters'
+    // Each referee has 5 matches and loses one more than the one before, so the places differ.
+    const under = (count: number) =>
+      Array.from({ length: count }, (_, place) =>
+        older.map((match, index) => ({
+          ...match,
+          goalsAgainst: index < place ? 9 : 0,
+          referee: `Fluiter ${place + 1}`,
+        })),
+      ).flat()
+
+    vi.mocked(getAllMatches).mockResolvedValue(under(5))
+
+    expect(cardOf(await render(), 'scheidsrechters')).not.toContain(link)
+
+    vi.mocked(getAllMatches).mockResolvedValue(under(7))
+
+    const card = cardOf(await render({ competitie: 'eredivisie' }), 'scheidsrechters')
+
+    expect(card).toContain(`${link}?competitie=eredivisie"`)
+    expect(textOf(card)).toContain('Alle 7 scheidsrechters')
+  })
+
   it('has no second column without a referee', async () => {
     vi.mocked(getAllMatches).mockResolvedValue(matches.map((match) => ({ ...match, referee: null })))
 

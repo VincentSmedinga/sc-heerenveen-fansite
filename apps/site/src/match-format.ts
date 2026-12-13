@@ -134,6 +134,9 @@ export function coachPeriods(coaches: PublicStaff[]): (string | undefined)[] {
   })
 }
 
+/** A calendar day in a short form, such as "7 okt 2007". */
+export const formatShortDay = (day: string) => shortDayFormat.format(noonOf(day))
+
 /**
  * A date of the staff the way its precision allows: "14 mrt 2026" for a day, "mrt 2026" for a
  * month and "2026" for a year. It never writes a day it does not know.

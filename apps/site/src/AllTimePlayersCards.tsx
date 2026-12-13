@@ -2,11 +2,9 @@ import {
   Card,
   DataTable,
   DescriptionList,
-  Disclosure,
   Heading,
   JoinedNames,
   Link,
-  List,
   PlayerName,
   ShowAll,
   tableColumns,
@@ -23,8 +21,6 @@ import {
   clubTopScorerSeasonsShown,
   type CountPlace,
   countRows,
-  type Hattrick,
-  hattrickDay,
   matchKey,
   type PlayerRecord,
   type PlayerRecords,
@@ -41,7 +37,7 @@ import { formatTableDay } from './match-format'
 import { scorersCoverage } from './matches'
 import { imageCredit } from './MatchViews'
 import { textSortName } from './player-name'
-import { allScorersPath } from './season-page'
+import { allHattricksPath, allScorersPath } from './season-page'
 import { seasonAddress } from './seasons'
 
 // The cards of the page Spelers · Cijfers with the choice "Alle seizoenen" (#1219). They count
@@ -194,62 +190,39 @@ export function ClubTopScorersCard({
 }
 
 /**
- * The card Hattricks: the players with the most of them, from the first five places, and a
- * closed block with every hattrick: the player, the match and its day. The match is a link when
- * it has a page (`reportHrefs`, by season, competition and round). The card is soft, in the
- * sidebar.
+ * The card Hattricks: how many there are and the players with the most of them, from the first
+ * five places. It ends with a link to the page that has every hattrick with its match, always,
+ * because the matches are only there. The card is soft, in the sidebar.
  */
 export function HattricksCard({
   competition,
   coverage,
   hattricks,
   matches,
-  reportHrefs,
 }: {
   competition: CompetitionChoice
   /** The played matches of the card, and of them the ones whose goals we know. */
   coverage?: { known: number; played: number }
-  hattricks: { list: Hattrick[]; top: CountPlace[]; total: number }
+  hattricks: { top: CountPlace[]; total: number }
   matches: readonly AllTimeMatch[]
-  reportHrefs: ReadonlyMap<string, string>
 }) {
-  const { list, top, total } = hattricks
+  const { top, total } = hattricks
 
   return (
     <Card aria-labelledby="hattricks" shareable={imageCredit(true, undefined, [...matches])} surface="soft">
       <Heading anchor id="hattricks" level={2}>
         Hattricks
       </Heading>
-      <Text>{total === 1 ? '1 hattrick' : `${total} hattricks`}</Text>
+      <Text>{total === 1 ? '1 hattrick' : `${formatNumber(total)} hattricks`}</Text>
       <TopScorersTable
         caption={`De top ${shortListPlaces} van de spelers met de meeste hattricks voor sc Heerenveen, in ${wordsOf(competition, matches)}`}
         figure={tableColumns.hattricks}
         rows={countRows(top)}
       />
-      <Disclosure summary={total === 1 ? 'De hattrick' : `Alle ${formatNumber(total)} hattricks`}>
-        <List role="list">
-          {list.map((hattrick) => {
-            const { competition: played, date, label, round, season } = hattrick.match
-            const href = reportHrefs.get(matchKey(season, played, round))
-
-            return (
-              <List.Item key={`${hattrick.id}-${date}`}>
-                <PlayerName
-                  givenName={hattrick.scorer.givenName}
-                  href={hattrick.scorer.href}
-                  surname={hattrick.scorer.surname}
-                />
-                {hattrick.goals > 3 && ` (${hattrick.goals} doelpunten)`}
-                <Text appearance="meta">
-                  {`${hattrickDay(date)} · `}
-                  {href === undefined ? label : <Link href={href}>{label}</Link>}
-                </Text>
-              </List.Item>
-            )
-          })}
-        </List>
-      </Disclosure>
       {coverage !== undefined && <DataLine missing={[missingData(coverage.known, coverage.played, 'de doelpunten')]} />}
+      <ListLink competition={competition} path={allHattricksPath}>
+        {total === 1 ? 'De hattrick' : `Alle ${formatNumber(total)} hattricks`}
+      </ListLink>
     </Card>
   )
 }
