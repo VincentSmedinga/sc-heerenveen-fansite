@@ -163,7 +163,10 @@ export async function PlayerHistoryPage() {
       full={<OriginBySeasonCard origin={originBySeasonOf(squadRows, traits, completeness)} />}
       main={{
         cards: first ?? <Text>We hebben nog geen cijfers over de spelers van vroeger. Kijk straks nog eens.</Text>,
-        label: clubTopScorers.length > 0 ? 'De clubtopscorer van elk seizoen' : 'De spelers met de meeste seizoenen',
+        label:
+          clubTopScorers.length > 0
+            ? 'De clubtopscorer van de laatste seizoenen'
+            : 'De spelers met de meeste seizoenen',
       }}
       side={{
         cards: [age, second],

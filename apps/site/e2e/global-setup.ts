@@ -2,6 +2,7 @@ import { addAdmin } from './admin'
 import { addAllTime } from './all-time'
 import { addArticles } from './articles'
 import { addClubNames } from './club-names'
+import { addClubScorers } from './club-scorers'
 import { addDiscussions } from './discussions'
 import { addEarlierSeason } from './earlier-season'
 import { addEarlierSquad } from './earlier-squad'
@@ -32,7 +33,8 @@ import { addVisits } from './visits'
 // (see final-places.ts), and a made-up table of a season with two points for a win (see
 // all-time.ts), and a change of Wikipedia that is held back on one of them (see
 // held-changes.ts), and made-up matches with hattricks (see hattricks.ts), and three older
-// matches against Testdorp FC (see older-meetings.ts), and
+// matches against Testdorp FC (see older-meetings.ts), with made-up scorers in some of the
+// older seasons (see club-scorers.ts), and
 // a list of stadiums and a list of names of its own for SV Proefdorp (see stadiums.ts and
 // club-names.ts), and a made-up report that is still being filled in (see
 // incomplete-report.ts), and a made-up match that is being played, with its report (see
@@ -59,6 +61,7 @@ export default async function globalSetup() {
   const removeHattricks = await addHattricks()
   const removeHeldChange = await addHeldChange()
   const removeOlderMeetings = await addOlderMeetings()
+  const removeClubScorers = await addClubScorers()
   const removeStadiums = await addStadiums()
   const removeClubNames = await addClubNames()
   const removeIncompleteReport = await addIncompleteReport()
@@ -80,6 +83,7 @@ export default async function globalSetup() {
     await removeStandings()
     await removeClubNames()
     await removeStadiums()
+    await removeClubScorers()
     await removeOlderMeetings()
     await removeHeldChange()
     await removeHattricks()
