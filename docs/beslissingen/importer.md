@@ -5319,7 +5319,8 @@
 - **Alternatieven:**
   - Een achternaam pas laten tellen als de speler dit seizoen heeft gespeeld.
     Dat houdt nu dezelfde koppen tegen, maar na één wedstrijd van Timo Schreuder komt het nieuws van NEC weer binnen.
-    Vier spelers op de lijst hadden op 6 december nog niet gespeeld, ook spelers over wie wel nieuws is, en aan het begin van een seizoen staat iedereen op nul.
+    Vier spelers op de lijst hadden op 6 december nog niet gespeeld, ook spelers over wie wel nieuws is.
+    Aan het begin van een seizoen staat iedereen op nul.
     Ook moet de importer dan de database lezen, of iemand houdt het per speler bij.
   - Een kop met één achternaam en een andere profclub `doubtful` laten.
     Dat houdt maar 13 van de 17 koppen tegen, en ook transfernieuws, zoals een andere club die een van onze spelers wil.
