@@ -16,6 +16,7 @@ import {
   otherClubFullNames,
   otherClubGroups,
   otherClubs,
+  sharedSurnames,
 } from './relevance-terms.ts'
 import { clubsNamed, judgeRelevance, normaliseTitle, opponentsAround } from './relevance.ts'
 
@@ -283,6 +284,22 @@ const surnamesAlone: Case[] = [
   ['Nieuwe basis voor Heerenveen', 'relevant'],
 ]
 
+/** A surname that someone else in football has too: a football word is not enough (#2042). */
+const sharedSurnameCases: Case[] = [
+  ['Trainer Schreuder blikt vooruit', 'doubtful'],
+  ['Trener Schreuder sjocht foarút', 'doubtful'],
+  // The same surname twice is still one.
+  ['Schreuder over Schreuder: de trainer en zijn broer', 'doubtful'],
+  // The full name, the club, in Dutch or Frisian, or a second surname still count.
+  ['Keeper Timo Schreuder blikt vooruit', 'relevant'],
+  ['Trainer Schreuder verrast Heerenveen', 'relevant'],
+  ['Schreuder sjocht út nei Hearrenfean', 'relevant'],
+  ['Schreuder of Klaverboer: wie start er vrijdag?', 'relevant'],
+  ['Trainer kiest tussen Schreuder en Klaverboer', 'relevant'],
+  // Another surname with a football word still counts.
+  ['Trainer Veldman blikt vooruit', 'relevant'],
+]
+
 /** Rule 4: nothing to do with the club. */
 const irrelevant: Case[] = [
   ['Leeuwarden krijgt nieuw museum', 'irrelevant'],
@@ -434,6 +451,7 @@ describe('judgeRelevance', () => {
     ['names Heerenveen with football', heerenveenWithFootball],
     ['is doubtful', doubtful],
     ['names surnames from the club', surnamesAlone],
+    ['names a shared surname', sharedSurnameCases],
     ['is irrelevant', irrelevant],
     ['looks at whole words only', wholeWordsOnly],
     ['treats names like words with care', namesLikeWords],
@@ -512,6 +530,14 @@ describe('the opponent of a match', () => {
       // An opponent that the headline doesn't name changes nothing.
       expect(judgeRelevance(title, ['Telstar']), title).toBe(expected)
     }
+  })
+
+  it('makes a shared surname with the opponent relevant in the days around the match', () => {
+    const nec = [match('N.E.C.', '2026-10-24', 'played')]
+
+    expect(judgeRelevance('NEC-trainer Schreuder')).toBe('doubtful')
+    expect(judgeAt('NEC-trainer Schreuder', '2026-10-24T12:00:00Z', nec)).toBe('relevant')
+    expect(judgeAt('NEC-trainer Schreuder', '2026-11-24T12:00:00Z', nec)).toBe('doubtful')
   })
 
   it('does not make a headline about another club relevant', () => {
@@ -998,6 +1024,12 @@ describe('the lists of names and words', () => {
         clubPeople.some((name) => name.endsWith(` ${surname}`)),
         `"${surname}" is the surname of nobody on the list`,
       ).toBe(true)
+    }
+  })
+
+  it('hold every shared surname among the surnames of the club too', () => {
+    for (const surname of sharedSurnames) {
+      expect(clubSurnames, `"${surname}" is not a surname of the club`).toContain(surname)
     }
   })
 
