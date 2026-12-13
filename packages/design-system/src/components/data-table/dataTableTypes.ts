@@ -32,6 +32,15 @@ export type DataTableColumn = {
    */
   date?: boolean
   /**
+   * Lets the column fold where the table is narrow, such as the years of a referee on a phone:
+   * its header and cells are gone then, and the text of its cells stands under the row header,
+   * on one line in the order of the columns, in secondary text. Where the table has room, the
+   * column is a column of text, which starts at the start and never wraps, so keep it short.
+   * A folded column has no header, so the visitor can't sort on it there. It is not for the
+   * first column, which holds the row headers.
+   */
+  fold?: boolean
+  /**
    * Hides the header from the eye and keeps it for a screen reader, for a column whose cells
    * say what it is, such as `3×`. It does not work for a `sortable` column, which needs its
    * button.

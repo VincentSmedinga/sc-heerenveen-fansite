@@ -60,9 +60,22 @@ const text = (html: string) =>
     .trim()
 
 const namesOf = (html: string) =>
-  [...(/<tbody>(.*?)<\/tbody>/s.exec(html)?.[1] ?? '').matchAll(/<th scope="row">(.*?)<\/th>/g)].map(([, cell]) =>
-    text(cell!),
-  )
+  [
+    ...(/<tbody>(.*?)<\/tbody>/s.exec(html)?.[1] ?? '').matchAll(
+      /<th scope="row">(.*?)(?:<span class="hf-meta[^"]*">.*?)?<\/th>/g,
+    ),
+  ].map(([, cell]) => text(cell!))
+
+/** What the row of a referee says about the years: in its column, and under the name. */
+const yearsOf = (html: string, name: string) => {
+  const rows = [...html.matchAll(/<tr><th scope="row">(.*?)<\/th>(.*?)<\/tr>/g)]
+  const [, header, cells] = rows.find(([, cell]) => text(cell!).startsWith(name))!
+
+  return {
+    cell: text(/<td class="hf-data-table-fold-column">(.*?)<\/td>/.exec(cells!)![1]!),
+    folded: text(/<span class="[^"]*hf-data-table-folded">(.*?)<\/span>\s*$/.exec(header!)![1]!),
+  }
+}
 
 const backLinkOf = (html: string) =>
   /<div class="hf-page-back"[^>]*><p><a href="([^"]*)"[^>]*>(.*?)<\/a>/.exec(html)?.slice(1) ?? []
@@ -136,9 +149,9 @@ describe('the page /wedstrijden/rondom/alle/scheidsrechters', () => {
   it('sorts every column in the browser, a name on the surname', async () => {
     const { container } = mount(await Route({ searchParams: Promise.resolve({}) }))
     const buttons = [...container.querySelectorAll<HTMLButtonElement>('thead button')]
-    const shown = () => [...container.querySelectorAll('tbody th')].map((cell) => cell.textContent)
+    const shown = () => [...container.querySelectorAll('tbody th')].map((cell) => cell.firstChild?.textContent)
 
-    expect(buttons).toHaveLength(6)
+    expect(buttons).toHaveLength(7)
 
     fireEvent.click(buttons[0]!)
 
@@ -154,6 +167,79 @@ describe('the page /wedstrijden/rondom/alle/scheidsrechters', () => {
     expect(text(cup)).toContain('De enige scheidsrechter met minstens 5 wedstrijden.')
     expect(backLinkOf(cup)[0]).toBe('/wedstrijden/rondom/alle?competitie=beker#scheidsrechters')
     expect(cup).toContain('href="/wedstrijden/rondom/alle/scheidsrechters?competitie=eredivisie"')
+  })
+
+  it('has the years of each referee between the name and the matches, and under the name too', async () => {
+    const html = await render()
+
+    expect(
+      [...html.matchAll(/<th[^>]*scope="col"[^>]*>(.*?)<\/th>/g)].slice(0, 3).map(([, cell]) => text(cell!)),
+    ).toEqual(['Scheidsrechter', 'Jaren', 'gespeeld'])
+    // One season, 2001/02: from its first year to its last. The line under the name is the one
+    // a phone shows, and the cell the one of a wide screen.
+    expect(yearsOf(html, 'Aad Zwart')).toEqual({ cell: '2001–2002', folded: '2001–2002' })
+  })
+
+  it('counts the years from the first season to the last, over the seasons without a match', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([
+      ...matches,
+      ...under('Aad Zwart', 1, { matchDate: '2018-09-01', season: '2018/19' }),
+      // A match that is not played yet counts for nothing.
+      ...under('Bea Bos', 1, { matchDate: '2030-09-01', season: '2030/31', status: 'scheduled' }),
+    ])
+
+    const html = await render()
+
+    expect(yearsOf(html, 'Aad Zwart').cell).toBe('2001–2019')
+    expect(yearsOf(html, 'Bea Bos').cell).toBe('2001–2002')
+  })
+
+  it('counts the years of the chosen competition', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([
+      ...matches,
+      ...under('Aad Zwart', 1, { matchDate: '2018-09-01', season: '2018/19' }),
+    ])
+
+    // The cup matches of Aad Zwart are all of 2001/02.
+    expect(yearsOf(await render({ competitie: 'beker' }), 'Aad Zwart').cell).toBe('2001–2002')
+    expect(yearsOf(await render({ competitie: 'eredivisie' }), 'Aad Zwart').cell).toBe('2001–2019')
+  })
+
+  it('sorts the years on the last year, then on the first, the longest ago first', async () => {
+    vi.mocked(getAllMatches).mockResolvedValue([
+      // Bea Bos stops as late as Cor Dam and starts later. Aad Zwart stops before them, and
+      // starts after Cor Dam, so sorting on the first year would put Cor Dam on top.
+      ...under('Aad Zwart', 5, { matchDate: '2005-09-01', season: '2005/06' }),
+      ...under('Bea Bos', 5, { matchDate: '2010-09-01', season: '2010/11' }),
+      ...under('Cor Dam', 1, { matchDate: '2003-09-01', season: '2003/04' }),
+      ...under('Cor Dam', 4, { matchDate: '2010-10-01', season: '2010/11' }),
+    ])
+
+    const { container } = mount(await Route({ searchParams: Promise.resolve({}) }))
+    const years = [...container.querySelectorAll<HTMLButtonElement>('thead button')].find(
+      (button) => button.textContent === 'Jaren',
+    )!
+
+    fireEvent.click(years)
+
+    expect([...container.querySelectorAll('tbody th')].map((cell) => cell.firstChild?.textContent)).toEqual([
+      'Aad Zwart',
+      'Cor Dam',
+      'Bea Bos',
+    ])
+  })
+
+  it('has the wider main column, with the choice of competition under the line and nothing beside them', async () => {
+    const html = await render()
+
+    expect(html).toContain('--hf-page-columns:var(--hf-page-columns-narrow-side)')
+    expect(html).toContain(
+      '--hf-page-areas-wide:&quot;back .&quot; &quot;head .&quot; &quot;toolbar .&quot; &quot;list .&quot; &quot;credit .&quot;',
+    )
+    // The order on a phone, which is the order of the source and of the keyboard.
+    expect(html).toContain(
+      '--hf-page-areas-narrow:&quot;back&quot; &quot;head&quot; &quot;toolbar&quot; &quot;list&quot; &quot;credit&quot;',
+    )
   })
 
   it('keeps the link back and the switch and says so when nobody has 5 matches in the competition', async () => {

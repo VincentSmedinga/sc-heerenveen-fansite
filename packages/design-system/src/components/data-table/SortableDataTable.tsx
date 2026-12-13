@@ -6,12 +6,12 @@ import type { DataTableColumn, DataTableRow, DataTableTextColumn, DataTableTextR
 
 import { classNames } from '../classNames'
 import { Icon } from '../icon/Icon'
-import { moreColumnClass } from '../table-columns'
 import {
   ColumnText,
   footnotesOf,
   keyColumnOf,
   needsFoldContainer,
+  numberColumnClass,
   TableContainer,
   TableRows,
   textColumnClass,
@@ -116,17 +116,14 @@ export const SortableDataTable = ({
     ) : (
       <ColumnText column={column as DataTableColumn} named={sortable} />
     )
-    const atEnd = !text && index > 0
+    // A column of figures ends where its figures end; a column that folds holds text.
+    const atEnd = !text && index > 0 && (column as DataTableColumn).fold !== true
 
     return (
       <th
         aria-sort={sortable ? (active ? sorting.direction : 'none') : undefined}
         className={
-          text
-            ? textColumnClass(column as DataTableTextColumn)
-            : index === 0
-              ? undefined
-              : classNames('hf-numeric', moreColumnClass((column as DataTableColumn).more))
+          text ? textColumnClass(column as DataTableTextColumn) : numberColumnClass(column as DataTableColumn, index)
         }
         key={column.name}
         scope="col"

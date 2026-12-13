@@ -1460,6 +1460,67 @@ export const FoldingColumns = meta.story({
   ),
 })
 
+// Made-up referees, with the years of the matches they are counted in.
+const refereeColumns = ['Scheidsrechter', { date: true, fold: true, name: 'Jaren' }, tableColumns.played] as const
+
+const referee = (header: string, first: number, last: number, played: number): DataTableRow => ({
+  cells: [{ sortValue: `${last}–${first}`, text: `${first}–${last}` }, played],
+  header,
+})
+
+const refereeRows = [
+  referee('Piet Proefman', 2001, 2019, 24),
+  referee('Kees Kopie', 1994, 1998, 11),
+  referee('Joris Voorbeeld', 2012, 2013, 6),
+]
+
+const refereeCard = (id: string, heading: string, maxInlineSize: string) => (
+  <Card aria-labelledby={id} style={{ maxInlineSize }}>
+    <Heading id={id} level={2}>
+      {heading}
+    </Heading>
+    <DataTable
+      caption={`${heading}: de jaren en de wedstrijden per scheidsrechter`}
+      columns={refereeColumns}
+      legend={tableLegend([tableColumns.played])}
+      rows={refereeRows}
+    />
+  </Card>
+)
+
+export const FoldingColumnOfNumbers = meta.story({
+  name: 'Cijfers met een kolom die opvouwt',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Een kolom met een korte tekst naast de cijfers, zoals de jaren, kan opvouwen. Waar de tabel te smal is, staat de tekst onder de naam en kun je niet op de kolom sorteren.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const [narrow, wide] = [...canvasElement.querySelectorAll('table')]
+    const folded = (table: Element) => getComputedStyle(table.querySelector('.hf-data-table-folded')!).display
+    const column = (table: Element) =>
+      [...table.querySelectorAll('.hf-data-table-fold-column')].map((cell) => getComputedStyle(cell).display)
+
+    // Narrow: the years stand under the name, and the header and the cells are gone.
+    await expect(folded(narrow!)).toBe('block')
+    await expect(new Set(column(narrow!))).toEqual(new Set(['none']))
+    // Wide: a column, which starts at the start and never wraps.
+    await expect(folded(wide!)).toBe('none')
+    await expect(new Set(column(wide!))).toEqual(new Set(['table-cell']))
+    await expect(getComputedStyle(wide!.querySelector('td')!).textAlign).toBe('start')
+    await expect(getComputedStyle(wide!.querySelector('td')!).whiteSpace).toBe('nowrap')
+  },
+  render: () => (
+    <div className="hf-flow">
+      {refereeCard('jaren-smal', 'In een smalle kaart', '20rem')}
+      {refereeCard('jaren-breed', 'Met ruimte', '40rem')}
+    </div>
+  ),
+})
+
 // Made-up matches with what they still miss, for the columns of short signs.
 const markColumns = [
   'Wedstrijd',
