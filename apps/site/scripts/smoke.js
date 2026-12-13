@@ -1450,9 +1450,9 @@ await withEmptyDatabase((database) =>
     assert.match(allAroundHtml, /<summary>Per seizoen/)
     assert.match(allAroundHtml, /Het meest ooit: /)
     assert.doesNotMatch(allAroundHtml, /id="formaties"/)
-    // The list page of the referees (#2058): below all seasons, with a way back to the card
+    // The list page of the referees (#2058): over all seasons, with a way back to the card
     // and the bar of the page of all seasons.
-    const allRefereesPage = await fetch(`${origin}/wedstrijden/rondom/alle/scheidsrechters`)
+    const allRefereesPage = await fetch(`${origin}/wedstrijden/rondom/scheidsrechters`)
     const allRefereesHtml = await allRefereesPage.text()
     assert.equal(allRefereesPage.status, 200)
     assert.deepEqual(allRefereesHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
@@ -1461,7 +1461,7 @@ await withEmptyDatabase((database) =>
     assert.match(allRefereesHtml, /href="\/wedstrijden\/rondom\/alle#scheidsrechters"/)
     assert.deepEqual(barOf(allRefereesHtml), barOf(allAroundHtml))
     assert.doesNotMatch(allRefereesHtml, /<h2/)
-    assert.equal((await fetch(`${origin}/wedstrijden/rondom/alle/scheidsrechters?competitie=onzin`)).status, 404)
+    assert.equal((await fetch(`${origin}/wedstrijden/rondom/scheidsrechters?competitie=onzin`)).status, 404)
     // The theme page Seizoen (#1816): the season picker as its one choice, without "Alle
     // seizoenen", four key figures of the league and the cards of level 2, the two tables of
     // how the matches go side by side. The made-up results of the current season are of six
@@ -2025,7 +2025,7 @@ await withEmptyDatabase((database) =>
     // block of matches: it ends with a link to the page that has them all (#2060).
     const allWinners = playerGoalsCard(allGoalsHtml, 'matchwinnaars')
     assert.match(allWinners, /Gebaseerd op \d+ van \d+ zeges\./)
-    assert.match(allWinners, /<a href="\/spelers\/doelpunten\/alle\/matchwinnaars">/)
+    assert.match(allWinners, /<a href="\/spelers\/doelpunten\/matchwinnaars">/)
     assert.doesNotMatch(allWinners, /<details|Toon de wedstrijden/)
     assert.match(playerGoalsCard(allGoalsHtml, 'strafschoppen'), /<table/)
     assert.match(allGoalsHtml, /<th class="hf-top-scorers-years-column" scope="col">Jaren<\/th>/)
@@ -2045,9 +2045,9 @@ await withEmptyDatabase((database) =>
       /href="\/spelers\/doelpunten\?competitie=eredivisie">Naar \d{4}\/\d{2}<\/a>/,
     )
     assert.equal((await fetch(`${origin}/spelers/doelpunten/alle?competitie=onzin`)).status, 404)
-    // The list page of every scorer (#2056): below all seasons, with a way back to the card,
+    // The list page of every scorer (#2056): over all seasons, with a way back to the card,
     // the bar of the page of all seasons and every row in the HTML of the server.
-    const allScorersPage = await fetch(`${origin}/spelers/doelpunten/alle/doelpuntenmakers`)
+    const allScorersPage = await fetch(`${origin}/spelers/doelpunten/doelpuntenmakers`)
     const allScorersHtml = await allScorersPage.text()
     assert.equal(allScorersPage.status, 200)
     assert.deepEqual(allScorersHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
@@ -2057,10 +2057,10 @@ await withEmptyDatabase((database) =>
     assert.deepEqual(barOf(allScorersHtml), barOf(allGoalsHtml))
     assert.ok([...allScorersHtml.matchAll(/<th scope="row">/g)].length > 0)
     assert.doesNotMatch(allScorersHtml, /<h2/)
-    assert.equal((await fetch(`${origin}/spelers/doelpunten/alle/doelpuntenmakers?competitie=onzin`)).status, 404)
+    assert.equal((await fetch(`${origin}/spelers/doelpunten/doelpuntenmakers?competitie=onzin`)).status, 404)
     // The list page of every hattrick (#2059). The made-up data has none, so the card is not on
     // the page of all seasons and the page has its sentence, with the way back and the bar.
-    const hattricksPage = await fetch(`${origin}/spelers/doelpunten/alle/hattricks`)
+    const hattricksPage = await fetch(`${origin}/spelers/doelpunten/hattricks`)
     const hattricksHtml = await hattricksPage.text()
     assert.equal(hattricksPage.status, 200)
     assert.deepEqual(hattricksHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
@@ -2070,11 +2070,11 @@ await withEmptyDatabase((database) =>
     assert.deepEqual(barOf(hattricksHtml), barOf(allGoalsHtml))
     assert.match(hattricksHtml, /We kennen geen hattrick in deze wedstrijden\./)
     assert.doesNotMatch(hattricksHtml, /<h2|<table/)
-    assert.equal((await fetch(`${origin}/spelers/doelpunten/alle/hattricks?competitie=onzin`)).status, 404)
-    // The list page of every match winner (#2060): below all seasons, with a way back to the
+    assert.equal((await fetch(`${origin}/spelers/doelpunten/hattricks?competitie=onzin`)).status, 404)
+    // The list page of every match winner (#2060): over all seasons, with a way back to the
     // card, the bar of the page of all seasons, and every player with their wins and the
     // competition of each in the HTML of the server, closed.
-    const matchWinnersPage = await fetch(`${origin}/spelers/doelpunten/alle/matchwinnaars`)
+    const matchWinnersPage = await fetch(`${origin}/spelers/doelpunten/matchwinnaars`)
     const matchWinnersHtml = await matchWinnersPage.text()
     assert.equal(matchWinnersPage.status, 200)
     assert.deepEqual(matchWinnersHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
@@ -2086,7 +2086,16 @@ await withEmptyDatabase((database) =>
     assert.match(matchWinnersHtml, /<caption class="hf-visually-hidden">De zeges die [^<]+ besliste<\/caption>/)
     assert.match(matchWinnersHtml.replaceAll('<!-- -->', ''), /<\/time> · (?:Eredivisie|KNVB Beker)<\/span>/)
     assert.doesNotMatch(matchWinnersHtml, /<h2/)
-    assert.equal((await fetch(`${origin}/spelers/doelpunten/alle/matchwinnaars?competitie=onzin`)).status, 404)
+    assert.equal((await fetch(`${origin}/spelers/doelpunten/matchwinnaars?competitie=onzin`)).status, 404)
+    // The addresses those four lists had before #2076 are gone, without a redirect.
+    for (const path of [
+      '/wedstrijden/rondom/alle/scheidsrechters',
+      '/spelers/doelpunten/alle/doelpuntenmakers',
+      '/spelers/doelpunten/alle/hattricks',
+      '/spelers/doelpunten/alle/matchwinnaars',
+    ]) {
+      assert.equal((await fetch(`${origin}${path}`, { redirect: 'manual' })).status, 404, path)
+    }
 
     // The theme page Speeltijd of Spelers (#1888), for a season with line-ups. The made-up
     // season has one match report that is klaar, so the heading is the only h1, the cards of

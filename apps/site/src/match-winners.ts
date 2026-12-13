@@ -17,7 +17,7 @@ import { minuteOf } from './scorer-matches'
 /**
  * The players who decided the most wins, for the card Matchwinnaars of the theme page
  * Doelpunten of Spelers, for a season and for all seasons, and for the list page of all of them
- * (`/spelers/doelpunten/alle/matchwinnaars`).
+ * (`/spelers/doelpunten/matchwinnaars`).
  *
  * A win is a played match in which we scored more than the opponent, after ninety minutes or
  * extra time. A match that a shoot-out decided has the same goals on both sides, so it is a

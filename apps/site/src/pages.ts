@@ -85,7 +85,7 @@ export const pages = [
   {
     description:
       'De scheidsrechters van sc Heerenveen 1 sinds 1990/91, op punten per wedstrijd. Bron: Wikipedia en het archief van de Fansite.',
-    path: '/wedstrijden/rondom/alle/scheidsrechters',
+    path: '/wedstrijden/rondom/scheidsrechters',
   },
   {
     description: 'De selectie van sc Heerenveen 1 dit seizoen, met de spelers per positie en de bron erbij: Wikipedia.',
@@ -104,17 +104,17 @@ export const pages = [
   {
     description:
       'Iedereen die sinds 1990/91 voor sc Heerenveen 1 scoorde, met de jaren bij de club. Bron: Wikipedia en het archief van de Fansite.',
-    path: '/spelers/doelpunten/alle/doelpuntenmakers',
+    path: '/spelers/doelpunten/doelpuntenmakers',
   },
   {
     description:
       'Elke hattrick voor sc Heerenveen 1 sinds 1990/91, met de dag en de wedstrijd. Bron: Wikipedia en het archief van de Fansite.',
-    path: '/spelers/doelpunten/alle/hattricks',
+    path: '/spelers/doelpunten/hattricks',
   },
   {
     description:
       'Iedereen die sinds 1990/91 een zege van sc Heerenveen 1 besliste, met die wedstrijden. Bron: Wikipedia en het archief van de Fansite.',
-    path: '/spelers/doelpunten/alle/matchwinnaars',
+    path: '/spelers/doelpunten/matchwinnaars',
   },
   {
     description:

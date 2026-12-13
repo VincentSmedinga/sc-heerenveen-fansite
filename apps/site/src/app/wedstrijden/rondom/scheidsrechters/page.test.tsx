@@ -100,7 +100,7 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-describe('the page /wedstrijden/rondom/alle/scheidsrechters', () => {
+describe('the page /wedstrijden/rondom/scheidsrechters', () => {
   it('has the heading as its only heading, the line with the number of referees, and a link back to the card', async () => {
     const html = await render()
 
@@ -166,7 +166,7 @@ describe('the page /wedstrijden/rondom/alle/scheidsrechters', () => {
     expect(namesOf(cup)).toEqual(['Aad Zwart'])
     expect(text(cup)).toContain('De enige scheidsrechter met minstens 5 wedstrijden.')
     expect(backLinkOf(cup)[0]).toBe('/wedstrijden/rondom/alle?competitie=beker#scheidsrechters')
-    expect(cup).toContain('href="/wedstrijden/rondom/alle/scheidsrechters?competitie=eredivisie"')
+    expect(cup).toContain('href="/wedstrijden/rondom/scheidsrechters?competitie=eredivisie"')
   })
 
   it('has the years of each referee between the name and the matches, and under the name too', async () => {
@@ -267,8 +267,8 @@ describe('the page /wedstrijden/rondom/alle/scheidsrechters', () => {
     const html = await render()
 
     expect(html).toContain('Er ging iets mis')
-    expect(html).toContain('href="/wedstrijden/rondom/alle/scheidsrechters"')
-    expect(error).toHaveBeenCalledWith(expect.stringContaining('/wedstrijden/rondom/alle/scheidsrechters'))
+    expect(html).toContain('href="/wedstrijden/rondom/scheidsrechters"')
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('/wedstrijden/rondom/scheidsrechters'))
     expect(await generateMetadata()).toEqual({ robots: { index: false }, title: 'Er ging iets mis' })
   })
 
@@ -276,7 +276,7 @@ describe('the page /wedstrijden/rondom/alle/scheidsrechters', () => {
     const metadata = await generateMetadata()
 
     expect(metadata.title).toBe('Scheidsrechters sinds 1990/91')
-    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/wedstrijden/rondom/alle/scheidsrechters')
+    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/wedstrijden/rondom/scheidsrechters')
     expect(metadata.description).toContain('Bron: Wikipedia')
   })
 })

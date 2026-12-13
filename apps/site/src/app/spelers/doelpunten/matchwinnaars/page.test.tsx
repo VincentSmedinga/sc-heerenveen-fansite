@@ -131,7 +131,7 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-describe('the page /spelers/doelpunten/alle/matchwinnaars', () => {
+describe('the page /spelers/doelpunten/matchwinnaars', () => {
   it('has the heading as its only heading, the line with the number of players, and a link back to the card', async () => {
     const html = await render()
 
@@ -264,8 +264,8 @@ describe('the page /spelers/doelpunten/alle/matchwinnaars', () => {
     const html = await render()
 
     expect(html).toContain('Er ging iets mis')
-    expect(html).toContain('href="/spelers/doelpunten/alle/matchwinnaars"')
-    expect(error).toHaveBeenCalledWith(expect.stringContaining('/spelers/doelpunten/alle/matchwinnaars'))
+    expect(html).toContain('href="/spelers/doelpunten/matchwinnaars"')
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('/spelers/doelpunten/matchwinnaars'))
     expect(await generateMetadata()).toEqual({ robots: { index: false }, title: 'Er ging iets mis' })
   })
 
@@ -273,7 +273,7 @@ describe('the page /spelers/doelpunten/alle/matchwinnaars', () => {
     const metadata = await generateMetadata()
 
     expect(metadata.title).toBe('Matchwinnaars sinds 1990/91')
-    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/doelpunten/alle/matchwinnaars')
+    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/doelpunten/matchwinnaars')
     expect(metadata.description).toContain('Bron: Wikipedia')
     expect(metadata.description!.length).toBeLessThanOrEqual(160)
   })

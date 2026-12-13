@@ -215,7 +215,7 @@ export function currentOf(pathname: string): { item?: string; subitem?: string }
  * is redirected by the page itself to the base address.
  */
 export function hrefOf(href: string, pathname: string): string {
-  if (allSeasonsPages.includes(href) && isAllSeasonsPath(pathname)) {
+  if (allSeasonsPages.includes(href) && countsAllSeasons(pathname)) {
     return allSeasonsAddress(href)
   }
 
@@ -251,15 +251,22 @@ function withFans(menu: MenuItem[], fans: FansMenu | undefined): MenuItem[] {
 const allSeasonsPages: readonly string[] = [playerGoalsPath, resultsPath, goalsPath, aroundPath]
 
 /**
- * Whether a path is the page with all seasons of a page that has one, as `…/rondom/alle`, or a
- * page below it, such as the list of all goal scorers.
+ * The list pages that count all seasons. Their address is the page with one word after it,
+ * without `alle` (see season-page.ts), so each of them is named here.
  */
-const isAllSeasonsPath = (pathname: string) =>
-  allSeasonsPages.some((page) => {
-    const address = allSeasonsAddress(page)
+const allSeasonsLists: readonly string[] = [
+  `${playerGoalsPath}/doelpuntenmakers`,
+  `${playerGoalsPath}/hattricks`,
+  `${playerGoalsPath}/matchwinnaars`,
+  `${aroundPath}/scheidsrechters`,
+]
 
-    return pathname === address || pathname.startsWith(`${address}/`)
-  })
+/**
+ * Whether a path counts all seasons: the page with all seasons of a page that has one, as
+ * `…/rondom/alle`, or a list page over all seasons, such as the one with all goal scorers.
+ */
+const countsAllSeasons = (pathname: string) =>
+  allSeasonsLists.includes(pathname) || allSeasonsPages.some((page) => pathname === allSeasonsAddress(page))
 
 /**
  * The season in the address of a page that has one: `/wedstrijden/2023-24`,

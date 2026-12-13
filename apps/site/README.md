@@ -222,6 +222,7 @@ De balk komt uit `Navigation` van het designsysteem (`subitems`), dus het menu e
 
 Op `/wedstrijden/<seizoen>`, op een themapagina van een seizoen (`/wedstrijden/resultaten/<seizoen>`, en zo ook Seizoen, Doelpunten en Rondom), op `/spelers/<seizoen>`, `/spelers/doelpunten/<seizoen>` en `/spelers/speeltijd/<seizoen>` nemen de items Wedstrijden en Spelers het seizoen van de pagina mee (`seasonOfPath` en `hrefOf`), zodat een bezoeker in een afgelopen seizoen daarin blijft.
 "Alle seizoenen" gaat alleen mee naar een pagina die het heeft: Resultaten, Doelpunten, Rondom en Spelers › Doelpunten.
+Dat gebeurt vanaf de pagina van alle seizoenen van een van die vier, en vanaf een lijstpagina over alle seizoenen (zie _Lijstpagina's_).
 Een pad zonder seizoen, of met een waarde die geen seizoen is (`seasonFromSlug`), laat de adressen zoals ze zijn.
 
 De oude adressen `/podcasts` en `/zoeken` bestaan niet meer en hebben geen omleiding: er waren nog geen openbare links (zie de beslissing in `docs/beslissingen/site.md`).
@@ -672,7 +673,7 @@ Scheidsrechters toont daar de top 5 op punten per wedstrijd van de scheidsrechte
 Haalt niemand de 5, dan staat er een zin in plaats van de tabel; een seizoen toont alle scheidsrechters.
 De top 5 sorteert niet, de tabel van een seizoen wel.
 Toont de kaart niet iedereen, dan eindigt ze met de link "Alle 55 scheidsrechters" (`ListLink`, zie _Lijstpagina's_), met de keuze van competitie.
-De lijstpagina (`app/wedstrijden/rondom/alle/scheidsrechters`, #2058) toont iedereen met minstens 5 wedstrijden (`comparedRefereesOf`) in één tabel met alle kolommen (`RefereesListTable`): elke kolom sorteert, een naam op de achternaam, en de namen blijven staan als de tabel opzij schuift (`stickyColumns`).
+De lijstpagina (`app/wedstrijden/rondom/scheidsrechters`, #2058) toont iedereen met minstens 5 wedstrijden (`comparedRefereesOf`) in één tabel met alle kolommen (`RefereesListTable`): elke kolom sorteert, een naam op de achternaam, en de namen blijven staan als de tabel opzij schuift (`stickyColumns`).
 De nul gehouden heeft bij alle seizoenen geen lijst: één alinea zegt hoe vaak we de nul hielden en hoe vaak het 0–0 werd, met de link naar Zoeken eronder.
 In Resultaten per hoofdtrainer sorteert de kolom Hoofdtrainer op de eerste dag van de periode, de oudste eerst.
 
@@ -816,7 +817,7 @@ Kan de database niet worden gelezen, dan blijven de kaarten weg en houdt de rest
 
 ### Lijstpagina's
 
-Een lijst over alle seizoenen waarvan een kaart op een themapagina alleen het begin toont, staat heel op een eigen pagina onder die themapagina (#2055), met een adres van de themapagina van alle seizoenen en één Nederlands woord, zoals `/spelers/doelpunten/alle/doelpuntenmakers`.
+Een lijst over alle seizoenen waarvan een kaart op een themapagina alleen het begin toont, staat heel op een eigen pagina onder die themapagina (#2055), met een adres van haar thema en één Nederlands woord, zoals `/spelers/doelpunten/doelpuntenmakers`, ook als de lijst alle seizoenen telt (#2076).
 `src/ListPage.tsx` is wat deze pagina's delen:
 
 - **`ListPage`** is de opbouw: een link terug naar de kaart op de themapagina, met het anker van de kaart en de keuze van competitie (`Page.Back`), de kop, één regel kleine tekst, de keuze van competitie (`Page.Toolbar`, alleen als er iets te kiezen is), één kaart zonder kop, en dus zonder anker en zonder afbeelding om te delen, en de bronvermelding.
@@ -825,7 +826,9 @@ Een lijst over alle seizoenen waarvan een kaart op een themapagina alleen het be
 - **`ListLink`** is de laatste regel van de kaart op de themapagina: een `CardLink` naar de lijstpagina, met de keuze van competitie.
   De afbeelding van de kaart laat hem weg.
 - De balk onder het menu komt van een eigen route in `app/@subnav` en linkt zoals op de themapagina van alle seizoenen.
-  `SiteNavigation` houdt "Alle seizoenen" aan op elk adres onder een pagina van alle seizoenen.
+  Onder een thema met seizoenen is die route ook nodig omdat `[seizoen]` anders het woord neemt.
+- Het adres van zo'n lijst heeft geen `alle`, dus `hrefOf` in `src/SiteNavigation.tsx` kent de lijsten over alle seizoenen bij naam (`allSeasonsLists`) en houdt daar "Alle seizoenen" aan.
+  Een nieuwe lijst over alle seizoenen onder Resultaten, Doelpunten of Rondom komt ook in die rij.
 - Een nieuwe lijstpagina staat in `src/pages.ts` en in de lijst van `e2e/pages.spec.ts`.
 
 ### Doelpunten van de spelers
@@ -840,12 +843,12 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
 - **Alle seizoenen** is `AllPlayerGoalsPage` in `app/spelers/doelpunten/all-goals-page.tsx`: de kaart Doelpuntenmakers is hier de lijst van alle seizoenen met de jaren bij de club (`AllTimeScorersCard`, met hetzelfde anker `#doelpuntenmakers`), met Matchwinnaars en Records eronder (Records met het seizoen bij elke regel).
   De smalle kolom heeft Hattricks (`HattricksCard`), Strafschoppen met de top 5, Doelpunten per linie en Doelpunten per land.
   Een kaart zonder doelpunt om te tonen staat er niet.
-- **De lijstpagina met alle doelpuntenmakers** (`app/spelers/doelpunten/alle/doelpuntenmakers`, #2056) toont elke speler met een doelpunt in één `TopScorersTable` met `showYears` (zie _Lijstpagina's_).
-- **De lijstpagina met alle hattricks** (`app/spelers/doelpunten/alle/hattricks`, #2059) toont elke hattrick in een `DataTable` met tekst: de datum, de speler en de wedstrijd als `ShortMatch`, de nieuwste bovenaan.
+- **De lijstpagina met alle doelpuntenmakers** (`app/spelers/doelpunten/doelpuntenmakers`, #2056) toont elke speler met een doelpunt in één `TopScorersTable` met `showYears` (zie _Lijstpagina's_).
+- **De lijstpagina met alle hattricks** (`app/spelers/doelpunten/hattricks`, #2059) toont elke hattrick in een `DataTable` met tekst: de datum, de speler en de wedstrijd als `ShortMatch`, de nieuwste bovenaan.
   De wedstrijd is een link als ze een pagina heeft, en vanaf vier doelpunten staat het aantal achter de naam.
   De datum sorteert op de dag, de speler op de achternaam en de wedstrijd op de tegenstander.
   De kaart Hattricks van alle seizoenen linkt er altijd heen.
-- **De lijstpagina met alle matchwinnaars** (`app/spelers/doelpunten/alle/matchwinnaars`, #2060) toont elke speler die een zege besliste in één `TopScorersTable` met `showYears`.
+- **De lijstpagina met alle matchwinnaars** (`app/spelers/doelpunten/matchwinnaars`, #2060) toont elke speler die een zege besliste in één `TopScorersTable` met `showYears`.
   Een rij klapt open en toont de zeges, met bij elke zege de datum, de competitie, de wedstrijd en de minuut.
   `matchWinnerRowsOf` in `src/match-winners.ts` maakt de rijen.
 - **De kaart Matchwinnaars** (`MatchWinnersCard` in `src/MatchWinnersCard.tsx`, anker `#matchwinnaars`) staat wit in de brede kolom, tussen Doelpuntenmakers en Records, bij een seizoen en bij alle seizoenen.

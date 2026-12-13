@@ -2967,6 +2967,7 @@
   Een vaste tien rijen met afkappen van gelijke plekken (willekeurig).
 - **Later:** dit vult _Doelpuntenmakers staan op één plek: Spelers_ (6 november 2026) aan: Spelers heeft nu de lijst van het seizoen en de top 10 aller tijden.
 - **Later:** zie _Een lijst over alle seizoenen die een kaart afkapt, staat heel op een eigen pagina_ (13 december 2026, #2056): de kaart houdt de top 10, en de hele lijst staat op `/spelers/doelpunten/alle/doelpuntenmakers`, met onder aan de kaart een link erheen.
+- **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): de hele lijst staat op `/spelers/doelpunten/doelpuntenmakers`.
 
 ## Op de homepage staat Wedstrijden boven het forum
 
@@ -5817,6 +5818,7 @@
   De topscorers sinds 1990/91 staan in de kaart Doelpuntenmakers op `/spelers/doelpunten/alle`.
 - **Later:** zie _De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen_ (13 december 2026, #2059): de kaart Hattricks heeft geen `Disclosure` meer.
   Elke hattrick staat op `/spelers/doelpunten/alle/hattricks`, en de kaart linkt daarheen.
+- **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): de pagina staat op `/spelers/doelpunten/hattricks`.
 
 ## Spelers · Cijfers heeft de kaart Invallers die scoorden
 
@@ -11130,6 +11132,8 @@
 - **Later:** zie _De pagina Matchwinnaars toont elke speler met zijn zeges, en de kaart linkt er altijd heen_ (13 december 2026, #2060): ook bij Matchwinnaars staat de link er altijd als de kaart een speler toont.
 - **Later:** zie _De pagina met alle scheidsrechters toont de jaren, in de bredere hoofdkolom_ (13 december 2026, #2075): de kaart van een lijstpagina is niet altijd zo breed als de brede kolom van een themapagina.
   Een pagina met meer kolommen kan de bredere hoofdkolom kiezen.
+- **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): het adres van een lijstpagina is dat van haar thema met één Nederlands woord erachter, zonder "alle".
+  De rest van dit besluit blijft.
 
 ## De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen
 
@@ -11146,6 +11150,7 @@
   - De datum is een rustige rijkop, en twee hattricks op één dag zijn twee regels (zie _Een tabel met tekst kan een rustige rijkop hebben, en twee regels met dezelfde rijkop_ in `designsysteem.md`).
   - De tabel toont geen pijl voordat de lezer sorteert, zoals elke tabel die je kunt sorteren.
   - Het verborgen bijschrift noemt de competities en het eerste seizoen, en niet de volgorde: na sorteren klopt die niet meer.
+- **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): de pagina staat op `/spelers/doelpunten/hattricks`.
 
 ## De kaart Eredivisie sinds 1990/91 op Historie toont drie clubs met ons in het midden
 
@@ -11190,6 +11195,7 @@
   - De regel onder de kop noemt de grens van 5 wedstrijden, zoals het issue hem vraagt.
     Dat is een uitzondering op de ene zin zonder beperking onder een kop (_Inleidingen en toelichtingen_ in het hoofdstuk Redactie): zonder de grens lijkt de tabel elke scheidsrechter te tonen.
   - De verzonnen gegevens van de controles geven de oudere wedstrijden tegen Testdorp FC een scheidsrechter, zodat drie scheidsrechters de 5 halen en de pagina een tabel heeft.
+- **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): de pagina staat op `/wedstrijden/rondom/scheidsrechters`.
 
 ## De lijst met de clubtopscorers heeft geen keuze van competitie
 
@@ -11236,6 +11242,7 @@
     Zonder een bekend beslissend doelpunt staat er onder de kop geen regel.
     De kaart heeft dan haar zin met de regel over de gegevens eronder, zoals op de themapagina.
   - Het verborgen bijschrift van de tabel noemt de competities en het eerste seizoen.
+- **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): de pagina staat op `/spelers/doelpunten/matchwinnaars`.
 
 ## De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet
 
@@ -11276,3 +11283,28 @@
   Onder de naam blijven de cijfers op een telefoon in beeld.
   Onder de regel blijven de vijf keuzes op één rij.
 - **Alternatieven:** de kolom ook op de kaart; het jaar van de eerste en de laatste wedstrijd; op een telefoon een kolom waarop je kunt sorteren; de keuze rechts van de kop, waar ze in de smalle zijkolom onder elkaar komt.
+- **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): de pagina staat op `/wedstrijden/rondom/scheidsrechters`.
+
+## Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt
+
+- **Datum:** 13 december 2026
+- **Besluit:** vier lijstpagina's verliezen "alle" uit hun adres (#2076): `/spelers/doelpunten/doelpuntenmakers`, `/spelers/doelpunten/hattricks`, `/spelers/doelpunten/matchwinnaars` en `/wedstrijden/rondom/scheidsrechters`.
+  Dit vervangt voor deze vier pagina's "de themapagina van alle seizoenen" uit #2055.
+  De themapagina's van alle seizoenen houden `/alle`.
+- **Waarom:** het adres is korter en makkelijker te delen, en alle lijstpagina's volgen dan dezelfde regel.
+  Je ziet aan het adres niet meer dat de lijst alle seizoenen telt.
+  Komt er een lijst van alleen het lopende seizoen, dan heeft die een ander woord nodig.
+  Een lijst van een eerder seizoen past nog wel, zoals `/spelers/doelpunten/2025-26/hattricks`.
+- **Alternatieven:** "alle" houden; alleen de adressen onder Doelpunten korter maken.
+- **Keuzes bij het bouwen** (13 december 2026):
+  - `SiteNavigation` herkent de vier lijsten bij naam (`allSeasonsLists`), naast de themapagina's van alle seizoenen zelf.
+    De oude regel voor elk adres onder `/alle` vervalt, want daar staat geen pagina meer.
+  - Een vaste map naast `[seizoen]` is genoeg, ook in `app/@subnav`.
+
+## De oude adressen van de vier lijstpagina's verwijzen niet door
+
+- **Datum:** 13 december 2026
+- **Besluit:** de adressen met `/alle/` van de vier lijstpagina's geven "niet gevonden" (#2076).
+- **Waarom:** de site staat alleen op acceptatie en de pagina's zijn een dag oud.
+  Zo deden we het ook bij hernoemde ankers.
+- **Alternatieven:** vier blijvende doorverwijzingen (308) in `apps/site/next.config.ts`.

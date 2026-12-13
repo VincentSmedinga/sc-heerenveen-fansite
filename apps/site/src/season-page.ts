@@ -33,7 +33,7 @@ export const goalsPath = '/wedstrijden/doelpunten'
 export const aroundPath = '/wedstrijden/rondom'
 
 /** The address of the list page of the referees of all seasons, under Rondom. */
-export const allRefereesPath = `${aroundPath}/alle/scheidsrechters`
+export const allRefereesPath = `${aroundPath}/scheidsrechters`
 
 /**
  * The base address of the theme page Seizoen, one season from start to end, which is the
@@ -77,13 +77,13 @@ export const playersPath = '/spelers'
 export const playerGoalsPath = `${playersPath}/doelpunten`
 
 /** The address of the list page of every goal scorer of all seasons, under Doelpunten. */
-export const allScorersPath = `${playerGoalsPath}/alle/doelpuntenmakers`
+export const allScorersPath = `${playerGoalsPath}/doelpuntenmakers`
 
 /** The address of the list page of every hattrick of all seasons, under Doelpunten. */
-export const allHattricksPath = `${playerGoalsPath}/alle/hattricks`
+export const allHattricksPath = `${playerGoalsPath}/hattricks`
 
 /** The address of the list page of every match winner of all seasons, under Doelpunten. */
-export const allMatchWinnersPath = `${playerGoalsPath}/alle/matchwinnaars`
+export const allMatchWinnersPath = `${playerGoalsPath}/matchwinnaars`
 
 /**
  * The base address of the theme page Speeltijd of Spelers, which is the address of its current

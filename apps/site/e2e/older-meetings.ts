@@ -17,7 +17,7 @@ import path from 'node:path'
  * home have a number of visitors, an unknown one and one without an audience, so the chart of
  * the card Toeschouwers tegen Testdorp FC has a bar, an empty place and a stub next to the one
  * of the seed. With their referees and those of the seed, three made-up referees have at least
- * five matches, so the page /wedstrijden/rondom/alle/scheidsrechters has a table.
+ * five matches, so the page /wedstrijden/rondom/scheidsrechters has a table.
  */
 const meetings = [
   { attendance: 19500, goalsAgainst: 2, goalsFor: 2, home: true, referee: 'Karin Proefstad', yearsAgo: 2 },

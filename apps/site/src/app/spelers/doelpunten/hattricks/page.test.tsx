@@ -145,7 +145,7 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-describe('the page /spelers/doelpunten/alle/hattricks', () => {
+describe('the page /spelers/doelpunten/hattricks', () => {
   it('has the heading as its only heading, the line with the number, and a link back to the card', async () => {
     const html = await render()
 
@@ -275,8 +275,8 @@ describe('the page /spelers/doelpunten/alle/hattricks', () => {
     const html = await render()
 
     expect(html).toContain('Er ging iets mis')
-    expect(html).toContain('href="/spelers/doelpunten/alle/hattricks"')
-    expect(error).toHaveBeenCalledWith(expect.stringContaining('/spelers/doelpunten/alle/hattricks'))
+    expect(html).toContain('href="/spelers/doelpunten/hattricks"')
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('/spelers/doelpunten/hattricks'))
     expect(await generateMetadata()).toEqual({ robots: { index: false }, title: 'Er ging iets mis' })
   })
 
@@ -284,7 +284,7 @@ describe('the page /spelers/doelpunten/alle/hattricks', () => {
     const metadata = await generateMetadata()
 
     expect(metadata.title).toBe('Hattricks sinds 1990/91')
-    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/doelpunten/alle/hattricks')
+    expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/doelpunten/hattricks')
     expect(metadata.description).toContain('Bron: Wikipedia')
   })
 })

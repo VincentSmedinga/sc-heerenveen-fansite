@@ -99,9 +99,9 @@ describe('MatchWinnersCard', () => {
   it('ends the card of all seasons with the link to every match winner, with the number and the choice', () => {
     const words = (html: string) => html.replaceAll(/<[^>]*>/g, '')
 
-    expect(htmlOf(149)).toContain('<a href="/spelers/doelpunten/alle/matchwinnaars">')
+    expect(htmlOf(149)).toContain('<a href="/spelers/doelpunten/matchwinnaars">')
     expect(words(htmlOf(149))).toContain('Alle 149 matchwinnaars')
-    expect(htmlOf(149, 'cup')).toContain('href="/spelers/doelpunten/alle/matchwinnaars?competitie=beker"')
+    expect(htmlOf(149, 'cup')).toContain('href="/spelers/doelpunten/matchwinnaars?competitie=beker"')
     expect(words(htmlOf(1))).toContain('De matchwinnaar')
     expect(words(htmlOf(1))).not.toContain('Alle 1 ')
   })
