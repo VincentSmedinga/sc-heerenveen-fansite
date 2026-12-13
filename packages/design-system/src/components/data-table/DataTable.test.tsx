@@ -964,3 +964,66 @@ describe('a season in a DataTable', () => {
     expect(whole()).toEqual([])
   })
 })
+
+describe('DataTable with columns that stay', () => {
+  const ranking = {
+    caption: 'De stand, met verzonnen cijfers',
+    columns: ['Club', 'Punten'],
+    rows: [
+      { cells: [12], header: 'Testclub', position: 9 },
+      { cells: [3], header: 'FC Voorbeeld', position: 100 },
+    ],
+    sortable: false,
+  }
+
+  it('marks no table that does not ask for it', () => {
+    const markup = renderToStaticMarkup(<DataTable {...ranking} />)
+
+    expect(markup).not.toContain('hf-data-table-sticky')
+    expect(markup).not.toContain('--hf-data-table-place-digits')
+  })
+
+  it('marks the table, and gives the digits of the last place to the column of places', () => {
+    render(<DataTable {...ranking} stickyColumns />)
+
+    const table = screen.getByRole('table')
+
+    expect(table.classList.contains('hf-data-table-sticky')).toBe(true)
+    expect(table.classList.contains('hf-data-table-sticky-place')).toBe(true)
+    expect(table.style.getPropertyValue('--hf-data-table-place-digits')).toBe('3')
+  })
+
+  it('counts the point between the thousands as a digit of room', () => {
+    render(<DataTable {...ranking} rows={[{ cells: [1], header: 'Testclub', position: 1000 }]} stickyColumns />)
+
+    expect(screen.getByRole('table').style.getPropertyValue('--hf-data-table-place-digits')).toBe('5')
+  })
+
+  it('keeps the names alone in a table without places, also in a table that sorts', () => {
+    render(
+      <DataTable
+        caption="Clubs"
+        columns={['Club', 'Punten']}
+        rows={[
+          { cells: [12], header: 'Testclub' },
+          { cells: [3], header: 'FC Voorbeeld' },
+        ]}
+        stickyColumns
+      />,
+    )
+
+    const table = screen.getByRole('table')
+
+    expect(table.classList.contains('hf-data-table-sticky')).toBe(true)
+    expect(table.classList.contains('hf-data-table-sortable')).toBe(true)
+    expect(table.classList.contains('hf-data-table-sticky-place')).toBe(false)
+  })
+
+  it('reads as the same table to a screen reader', () => {
+    const plain = renderToStaticMarkup(<DataTable {...ranking} />)
+    const sticky = renderToStaticMarkup(<DataTable {...ranking} stickyColumns />)
+    const withoutLook = (markup: string) => markup.replaceAll(/ (?:class|style)="[^"]*"/gu, '')
+
+    expect(withoutLook(sticky)).toBe(withoutLook(plain))
+  })
+})
