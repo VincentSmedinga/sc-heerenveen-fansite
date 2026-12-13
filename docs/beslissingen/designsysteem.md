@@ -2586,6 +2586,8 @@
 - **Later:** vervangt delen van drie besluiten.
   Zie de **Later:**-regels bij _Eén stel regels voor het gewicht van letters, met tokens die een bedoeling uitdrukken_ (28 oktober 2026), _Een spelersnaam is één component, met de voornaam gewoon en de achternaam vet_ (27 oktober 2026) en _De punten staan voor het doelsaldo in de standtabel_ (26 oktober 2026, in `redactie.md`).
 - **Later:** zie _Een achternaam en een getal aan het eind van een rij hebben overal hetzelfde gewicht_: de achternaam is overal het naamgewicht en het getal aan het eind van een rij overal het gewicht van een getal, ook buiten een tabel.
+- **Later:** sinds 13 december 2026 is er één rijkop die niet halfvet is: de wedstrijd in de wedstrijden onder een doelpuntenmaker (#2049); zie _Onder een doelpuntenmaker is de wedstrijd de rijkop, en die ziet eruit als een gewone cel_.
+  Voor de andere koppen en rijkoppen blijft het halfvet.
 
 ## Een rij van de tabel met doelpuntenmakers heeft een of meer spelers
 
