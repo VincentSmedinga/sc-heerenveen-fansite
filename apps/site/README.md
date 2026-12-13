@@ -456,7 +456,7 @@ De zinnen over onze eigen gegevens (`edited`, en `wikidata` voor de pagina Spele
 Onze bronnen heeft er de kaart "Wedstrijden, standen en spelers" voor (anker `wedstrijden-en-spelers`), zonder lijst van artikelen: die staan in de uitklap van elke pagina.
 Een pagina met pagina's van Wikipedia (voor de stand) noemt Wikipedia altijd.
 De lijst van de tegenstanders noemt de bronnen van alle wedstrijden in de database (`getMatchSource`).
-Een gespeelde wedstrijd toont alleen de dag, ook zonder aftrap in de database, dus een wedstrijd uit het archief heeft nooit "tijd nog niet bekend" of een weekend.
+Een gespeelde wedstrijd toont alleen de datum met het jaar, ook zonder aftrap in de database, dus een wedstrijd uit het archief heeft nooit "tijd nog niet bekend" of een weekend.
 Ze werkt zonder JavaScript en met het toetsenbord.
 Ze linkt niet naar de geschiedenis van die pagina's: Wikipedia ziet een link naar het artikel als een goede bronvermelding, en de auteurs staan in de geschiedenis van het artikel.
 Onder de twee blokken op de homepage staat alleen "Bron: Wikipedia".
