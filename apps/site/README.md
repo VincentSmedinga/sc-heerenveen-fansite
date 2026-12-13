@@ -668,7 +668,7 @@ Onder de grafiek staan de drukste wedstrijden (`attendanceRecordsOf`) in één a
 Scheidsrechters toont daar de top 5 op punten per wedstrijd van de scheidsrechters met minstens 5 wedstrijden in de gekozen competitie (`topRefereeMinimum` in `src/referees.ts`).
 Haalt niemand de 5, dan staat er een zin in plaats van de tabel; een seizoen toont alle scheidsrechters.
 De top 5 sorteert niet, de tabel van een seizoen wel.
-Laat de kaart scheidsrechters weg, dan eindigt ze met de link "Alle 55 scheidsrechters" (`ListLink`, zie _Lijstpagina's_), met de keuze van competitie.
+Toont de kaart niet iedereen, dan eindigt ze met de link "Alle 55 scheidsrechters" (`ListLink`, zie _Lijstpagina's_), met de keuze van competitie.
 De lijstpagina (`app/wedstrijden/rondom/alle/scheidsrechters`, #2058) toont iedereen met minstens 5 wedstrijden (`comparedRefereesOf`) in één tabel met alle kolommen (`RefereesListTable`): elke kolom sorteert, een naam op de achternaam, en de namen blijven staan als de tabel opzij schuift (`stickyColumns`).
 De nul gehouden heeft bij alle seizoenen geen lijst: één alinea zegt hoe vaak we de nul hielden en hoe vaak het 0–0 werd, met de link naar Zoeken eronder.
 In Resultaten per hoofdtrainer sorteert de kolom Hoofdtrainer op de eerste dag van de periode, de oudste eerst.
