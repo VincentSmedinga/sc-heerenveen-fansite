@@ -3,7 +3,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { describe, expect, it } from 'vitest'
 
 import { topScorersOf } from './matches'
-import { type ScorerMatch, scorerMatchesOf } from './scorer-matches'
+import { type ScorerMatch, scorerMatchesOf, substituteMatchesOf } from './scorer-matches'
 
 type Goal = PublicMatch['goals'][number]
 
@@ -216,5 +216,79 @@ describe('scorerMatchesOf', () => {
     const result = scorerMatchesOf([match('Speelronde 1', '1995-08-19', [goal('Proefman')])], 'all', noLinks)
 
     expect(result.get('name:Proefman')?.[0]).toMatchObject({ date: '1995-08-19', dateText: '19 aug 1995' })
+  })
+})
+
+describe('substituteMatchesOf', () => {
+  const reported = (round: string, goals: Parameters<typeof substituteMatchesOf>[0][number]['goals']) => ({
+    cameOn: { minute: 70, stoppageMinutes: null },
+    competition: 'Eredivisie' as const,
+    goals,
+    round,
+  })
+  const told = (minute: null | number, options: { ours?: boolean; scored?: boolean } = {}) => ({
+    minute,
+    ours: true,
+    penalty: false,
+    scored: true,
+    stoppageMinutes: null,
+    ...options,
+  })
+  const result = (round: string, matchDate: string, goalsFor: number, goalsAgainst: number) =>
+    match(round, matchDate, [], { goalsAgainst, goalsFor })
+
+  it('lists only the matches of the report, the newest first, with when he came on and the score after his goal', () => {
+    const lines = substituteMatchesOf(
+      [
+        reported('Speelronde 1', [told(12, { ours: false, scored: false }), told(78)]),
+        reported('Speelronde 3', [told(80)]),
+      ],
+      [
+        result('Speelronde 1', '2026-08-01', 1, 1),
+        result('Speelronde 2', '2026-08-08', 4, 0),
+        result('Speelronde 3', '2026-08-15', 1, 0),
+      ],
+      new Map([['Eredivisie|Speelronde 1', '/wedstrijden/een']]),
+    )
+
+    expect(lines.map((line) => line.id)).toEqual(['Eredivisie|Speelronde 3', 'Eredivisie|Speelronde 1'])
+    expect(lines[1]).toEqual({
+      cameOn: { minute: 70 },
+      date: '2026-08-01',
+      dateText: '1 aug 2026',
+      goals: [{ minute: 78, penalty: false, score: { away: 1, home: 1 } }],
+      goalsAgainst: 1,
+      goalsFor: 1,
+      home: true,
+      href: '/wedstrijden/een',
+      id: 'Eredivisie|Speelronde 1',
+      opponent: 'Testclub',
+    })
+  })
+
+  it('leaves the score out when a goal of the match has no minute, and keeps the added time of the substitution', () => {
+    const [line] = substituteMatchesOf(
+      [
+        {
+          ...reported('Speelronde 1', [told(60), told(null, { ours: false, scored: false })]),
+          cameOn: { minute: 45, stoppageMinutes: 2 },
+        },
+      ],
+      [result('Speelronde 1', '2026-08-01', 1, 1)],
+      noLinks,
+    )
+
+    expect(line!.goals).toEqual([{ minute: 60, penalty: false }])
+    expect(line!.cameOn).toEqual({ minute: 45, stoppageMinutes: 2 })
+  })
+
+  it('says nothing about coming on when the report has no substitution', () => {
+    const [line] = substituteMatchesOf(
+      [{ ...reported('Speelronde 1', [told(60)]), cameOn: null }],
+      [result('Speelronde 1', '2026-08-01', 1, 0)],
+      noLinks,
+    )
+
+    expect(line).not.toHaveProperty('cameOn')
   })
 })

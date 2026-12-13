@@ -617,3 +617,72 @@ export const WithCompetitions = meta.story({
     </div>
   ),
 })
+
+// Made-up matches in which a player scored after coming on from the bench.
+const substituteMatches = [
+  {
+    cameOn: { minute: 70 },
+    date: '2026-10-24',
+    dateText: '24 okt 2026',
+    goals: [{ minute: 78, score: { away: 1, home: 2 } }],
+    goalsAgainst: 1,
+    goalsFor: 2,
+    home: true,
+    opponent: 'Testdorp FC',
+  },
+  {
+    cameOn: { minute: 45, stoppageMinutes: 2 },
+    date: '2026-10-04',
+    dateText: '4 okt 2026',
+    goals: [
+      { minute: 60, score: { away: 0, home: 1 } },
+      { minute: 90, penalty: true, score: { away: 0, home: 2 }, stoppageMinutes: 3 },
+    ],
+    goalsAgainst: 2,
+    goalsFor: 0,
+    home: false,
+    opponent: 'FC Voorbeeld',
+  },
+].map((match, index) => ({ ...match, href: `#wedstrijd-${index + 1}`, id: index + 1 }))
+
+/** The list of one substitute, with the name a screen reader gets. */
+const substitute = (givenName: string, surname: string, id: number) => ({
+  givenName,
+  id,
+  matches: substituteMatches,
+  matchesCaption: `De wedstrijden waarin ${givenName} ${surname} als invaller scoorde`,
+  surname,
+})
+
+// Two players share the first place, each on a row of their own, so each row opens.
+const substituteRows: TopScorersTableRow[] = [
+  { goals: 3, players: [substitute('Wouter', 'Proefman', 1)], position: 1 },
+  { goals: 3, players: [substitute('Gerrit', 'Nepper', 2)], position: 1 },
+]
+
+export const WithSubstituteMatches = meta.story({
+  name: 'Smal, met de wedstrijden waarin een invaller scoorde',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Voor wat een speler deed na het invallen zegt een wedstrijd ook wanneer die erin kwam. "erin" blijft bij zijn minuut als de regel afbreekt, en spelers met evenveel doelpunten hebben elk een eigen rij die opent.',
+      },
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Wedstrijden van Wouter Proefman' }))
+
+    const list = canvas.getByRole('list', { name: 'De wedstrijden waarin Wouter Proefman als invaller scoorde' })
+
+    await expect(list).toBeVisible()
+    // A screen reader hears the minute in words, and not the short form that is seen.
+    await expect(list).toHaveTextContent('ingevallen in minuut 70')
+    await expectListInPlace(canvasElement, substituteMatches.length)
+    await expectWholeParts(canvasElement)
+  },
+  // As wide as the card on a phone of 320 pixels.
+  render: render('18rem', substituteRows),
+})

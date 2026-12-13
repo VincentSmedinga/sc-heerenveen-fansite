@@ -19,6 +19,7 @@ const none = {
   starts: 0,
   substitutedOff: 0,
   substituteGoals: 0,
+  substituteMatches: [],
   substitutions: 0,
   wholeMatches: 0,
   yellowCards: 0,

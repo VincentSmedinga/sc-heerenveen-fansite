@@ -5842,6 +5842,7 @@
   Dat weten we alleen uit de opstellingen en wissels.
 - **Alternatieven:** de kaart weglaten als geen invaller scoorde (de kaart zou dan per competitie komen en gaan, terwijl Assists en Minuten blijven staan); een kolom in Alle spelers (die tabel is al breed, en `I` is het aantal keer dat een speler erin kwam).
 - **Later:** sinds 1 december 2026 zegt de kaart van een afgelopen seizoen "In 2007/08 scoorde geen invaller." (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site.md`.
+- **Later:** zie _Op de kaart Invallers die scoorden opent elke speler met de wedstrijden_ (13 december 2026, #2098): elke speler heeft een eigen rij die opent, en de zin boven de tabel telt de doelpunten.
 - **Later:** zie _Spelers · Cijfers heeft de kaarten Negentig minuten, Starters en Finishers_ (2 december 2026): de zijkolom heeft er drie kaarten na deze bij, voor Bijzondere doelpunten.
 - **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): de kaart staat op Speeltijd (`/spelers/speeltijd/<seizoen>`), niet meer op `/spelers/cijfers` (#1885, #1890).
 
@@ -11467,3 +11468,41 @@
 - **Waarom:** met een harde spatie tussen getal en woord brak de browser bij tekst op 150 procent "minuten" midden in het woord.
   De site heeft geen eigen CSS, en haar Content Security Policy staat `style` in de opmaak al toe.
 - **Alternatieven:** een harde spatie tussen getal en woord (breekt midden in een woord); `white-space: nowrap`, zoals onder een doelpuntenmaker (een breed deel steekt dan uit de smalle lijst); een klasse in het designsysteem (een klasse, een verhaal en een test voor één kaart, terwijl het issue daar geen wijziging verwacht).
+
+## Op de kaart Invallers die scoorden opent elke speler met de wedstrijden
+
+- **Datum:** 13 december 2026
+- **Besluit:** onder een speler op de kaart staan de wedstrijden waarin die als invaller scoorde, de nieuwste eerst, in de vorm van de lijst onder een doelpuntenmaker (#2098).
+  De tweede regel zegt ook wanneer de speler erin kwam.
+  Er komt geen nieuwe kaart, en de lijst is er alleen per seizoen.
+- **Waarom:** de kaart telt deze doelpunten al, en zo lezen ze hetzelfde als onder een doelpuntenmaker.
+  De minuut van de wissel laat zien hoe snel een invaller scoorde.
+  Van 2007/08 tot en met 2025/26 hebben we bijna geen opstellingen, dus een lijst over alle seizoenen zou een gat van negentien seizoenen hebben.
+- **Alternatieven:** een nieuwe kaart met alle doelpunten op Spelers › Doelpunten; die kaart naast de bestaande op Speeltijd; alleen de minuut van het doelpunt; ook een kaart en een pagina over alle seizoenen, met een zin over wat ontbreekt.
+
+## Op de kaart Invallers die scoorden heeft elke speler een eigen rij
+
+- **Datum:** 13 december 2026
+- **Besluit:** spelers met evenveel doelpunten houden dezelfde plaats, maar krijgen elk een rij (#2098).
+  De andere kaarten op Speeltijd houden hun gedeelde rijen.
+  De kaart toont nog de eerste vijf plaatsen.
+- **Waarom:** alleen een rij met één speler kan openen.
+- **Alternatieven:** gedeelde rijen houden, dan kun je de meeste spelers met één doelpunt niet openen.
+
+## De zin boven Invallers die scoorden telt de doelpunten
+
+- **Datum:** 13 december 2026
+- **Besluit:** onder de kop staat "Invallers maakten 11 doelpunten.", over alle spelers, ook buiten de vijf plaatsen (#2098).
+  De zinnen zonder doelpunt blijven.
+- **Waarom:** het gaat op deze kaart om de doelpunten die invallers maakten, en de spelers staan al in de tabel.
+- **Alternatieven:** het aantal spelers, zoals eerst.
+
+## De wedstrijden onder een invaller komen uit dezelfde vraag als zijn aantal
+
+- **Datum:** 14 december 2026
+- **Besluit:** `readPlayerReportStats` geeft bij elke speler de wedstrijden van `substituteGoals`, met de minuut van de wissel en alle doelpunten van de wedstrijd (#2098).
+  De pagina haalt de datum, de tegenstander en de uitslag uit de wedstrijden van het seizoen, op competitie en ronde.
+  Er is geen migratie en geen extra vraag aan de database.
+- **Waarom:** zo tellen de doelpunten onder de rijen altijd op tot het getal in de kaart.
+  Een doelpunt hoort in het verslag bij een speler via de opstelling, en de doelpunten van het seizoen kennen die koppeling niet.
+- **Alternatieven:** de doelpunten van het seizoen op `playerId` zoeken (die kan afwijken van de speler in de opstelling, dan klopt het getal niet); een aparte vraag voor deze kaart.

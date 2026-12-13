@@ -1,5 +1,5 @@
 import type { PlayerReportStats } from '@fansite/db/match-reports'
-import type { PlayerFiguresRow, TopScorersTableRow } from '@fansite/design-system'
+import type { PlayerFiguresRow, TopScorersTableMatch, TopScorersTableRow } from '@fansite/design-system'
 
 import { formatNumber } from '@fansite/design-system/number'
 import { capitaliseName } from '@fansite/shared/player-name'
@@ -144,7 +144,9 @@ export function goalkeeperRows(players: readonly PlayerReportStats[]): Goalkeepe
  * to the first five places when `top` is set, and a tie that reaches over the edge keeps all
  * its players, as the goal scorers do. Each place is a row, with every player who shares it.
  * For the cards, players who share a place share a row only when they have as many yellow and
- * as many red cards; another split gets a row of its own on the same place.
+ * as many red cards; another split gets a row of its own on the same place. For the goals of
+ * substitutes every player has a row of their own, also on a shared place, because only a row
+ * with one player opens to the player's matches (#2098).
  */
 export function rankedPlaces(
   players: readonly PlayerReportStats[],
@@ -161,9 +163,10 @@ export function rankedPlaces(
     const position = counted.findIndex((other) => rankedCount(other, figure) === count) + 1
     const player = { id: stats.playerId, ...nameOf(stats), ...hrefOf(stats) }
     const shown = shownOf(stats, figure)
-    const same = rows.find(
-      (row) => row.position === position && row.goals === shown.goals && row.second === shown.second,
-    )
+    const same =
+      figure === 'substituteGoals'
+        ? undefined
+        : rows.find((row) => row.position === position && row.goals === shown.goals && row.second === shown.second)
 
     if (top && position > reportPlaces) {
       continue
@@ -176,6 +179,31 @@ export function rankedPlaces(
   }
 
   return { rows, total: counted.length }
+}
+
+/**
+ * The rows of the card Invallers die scoorden with the matches of each player under them
+ * (#2098), and the name of that list for a screen reader. `matchesOf` gives the matches of a
+ * player by the id of the player.
+ */
+export const withSubstituteMatches = (
+  rows: readonly TopScorersTableRow[],
+  matchesOf: (playerId: number) => TopScorersTableMatch[],
+): TopScorersTableRow[] =>
+  rows.map((row) => ({
+    ...row,
+    players: row.players.map((player) => ({
+      ...player,
+      matches: matchesOf(Number(player.id)),
+      matchesCaption: `De wedstrijden waarin ${[player.givenName, player.surname].filter(Boolean).join(' ')} als invaller scoorde`,
+    })) as TopScorersTableRow['players'],
+  }))
+
+/** The sentence over the card Invallers die scoorden: the goals of all substitutes (#2098). */
+export function substituteGoalsSentence(players: readonly PlayerReportStats[]): string {
+  const goals = players.reduce((total, player) => total + player.substituteGoals, 0)
+
+  return `Invallers maakten ${formatNumber(goals)} ${goals === 1 ? 'doelpunt' : 'doelpunten'}.`
 }
 
 /** Players by name: the family name without its prefix, then the whole name. */

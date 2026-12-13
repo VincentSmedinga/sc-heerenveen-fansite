@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ratingFigures, type RatingFigures } from '#src/fans/season-ratings'
 import { getMatchData, getMatchSeasons, getReportSeasons } from '#src/matches'
+import { getReportAddresses } from '#src/report-data'
 import { getSeasonLineUps } from '#src/season-pitch-data'
 import { getSeasonReportFigures } from '#src/season-report-figures'
 import { matchData } from '#src/test-matches'
@@ -21,6 +22,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchSeasons: vi.fn(),
   getReportSeasons: vi.fn(),
 }))
+vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
 vi.mock('#src/season-pitch-data', () => ({ getSeasonLineUps: vi.fn() }))
 vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn(), seasonHasReports: vi.fn() }))
 vi.mock('#src/fans/season-ratings', async (importOriginal) => ({
@@ -93,6 +95,8 @@ beforeEach(() => {
   vi.mocked(getReportSeasons).mockResolvedValue(['1990/91', '1991/92', '2005/06', '2026/27'])
   vi.mocked(getSeasonReportFigures).mockReset()
   vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
+  vi.mocked(getReportAddresses).mockReset()
+  vi.mocked(getReportAddresses).mockResolvedValue(new Map())
   vi.mocked(getSeasonLineUps).mockReset()
   vi.mocked(getSeasonLineUps).mockResolvedValue({ matches: [], names: new Map() })
   vi.mocked(ratingFigures).mockReset()
@@ -182,6 +186,75 @@ describe('the page /spelers/speeltijd', () => {
     expect(cardsOf(html)).toContain('alle-spelers')
     expect(cardsOf(html)).not.toContain('wie-stond-waar')
     expect(error).toHaveBeenCalledWith(expect.stringContaining('Could not read the line-ups'))
+  })
+
+  describe('the card Invallers die scoorden', () => {
+    const scored = (minute: number) => ({ minute, ours: true, penalty: false, scored: true, stoppageMinutes: null })
+    const inMatch = (round: string, cameOn: number, ...minutes: number[]) => ({
+      cameOn: { minute: cameOn, stoppageMinutes: null },
+      competition: 'Eredivisie' as const,
+      goals: minutes.map(scored),
+      round,
+    })
+    // Bank and Vos each scored twice after coming on: they share the first place.
+    const figures = {
+      ...figuresData,
+      players: figuresData.players.map((player) =>
+        player.name === 'Jan Bank'
+          ? { ...player, substituteMatches: [inMatch('Speelronde 7', 46, 60), inMatch('Speelronde 8', 70, 78)] }
+          : player.name === 'Sander Vos'
+            ? { ...player, substituteGoals: 2, substituteMatches: [inMatch('Speelronde 7', 80, 85, 88)] }
+            : player,
+      ),
+    }
+    const card = (html: string) =>
+      html.slice(html.indexOf('aria-labelledby="invallers-die-scoorden"'), html.indexOf('aria-labelledby="kaarten"'))
+    const panels = (html: string) =>
+      [...card(html).matchAll(/<tr class="hf-top-scorers-panel"[^>]*>(.*?)<\/div><\/td><\/tr>/gs)].map(
+        ([, panel]) => panel!,
+      )
+    const words = (html: string) => html.replaceAll(/<[^>]+>|<!-- -->/g, ' ').replaceAll(/\s+/g, ' ')
+
+    beforeEach(() => {
+      vi.mocked(getSeasonReportFigures).mockResolvedValue(figures)
+      vi.mocked(getReportAddresses).mockResolvedValue(
+        new Map([['Eredivisie|Speelronde 7', '/wedstrijden/2026-27/2026-09-20-oud-resultaat']]),
+      )
+    })
+
+    it('counts the goals of the substitutes under the heading', async () => {
+      expect(cardText(await render(), 'invallers-die-scoorden')).toContain('Invallers maakten 4 doelpunten.')
+    })
+
+    it('gives every player a row of their own on a shared place, without an arrow before JavaScript runs', async () => {
+      const html = card(await render())
+      const rows = [...html.matchAll(/<th scope="row">(.*?)<\/th>/gs)].map(([, name]) => words(name!).trim())
+
+      expect(rows).toEqual(['Jan Bank', 'Sander Vos'])
+      expect(html).toContain('gedeeld 1')
+      expect(html).not.toContain('<button')
+      expect(panels(await render())).toHaveLength(2)
+    })
+
+    it('lists under a player only the matches in which the player scored after coming on, the newest first', async () => {
+      const [bank, vos] = panels(await render())
+
+      expect(bank).toContain('aria-label="De wedstrijden waarin Jan Bank als invaller scoorde"')
+      expect(bank).toContain('role="list"')
+      expect(words(bank!)).toMatch(/Testdorp FC.*Oud Resultaat/u)
+      expect(words(vos!)).not.toContain('Testdorp FC')
+      expect(bank).toContain('href="/wedstrijden/2026-27/2026-09-20-oud-resultaat"')
+    })
+
+    it('says when the player came on, and each goal of the player', async () => {
+      const [, vos] = panels(await render())
+
+      expect(words(vos!)).toContain('20 sep 2026')
+      expect(words(vos!)).toContain('erin 80’')
+      expect(words(vos!)).toContain('ingevallen in minuut 80')
+      expect(words(vos!)).toContain('85’')
+      expect(words(vos!)).toContain('88’')
+    })
   })
 
   it('has Alle spelers and Cijfers van de fans white in the wide column and the lists soft in the side column', async () => {

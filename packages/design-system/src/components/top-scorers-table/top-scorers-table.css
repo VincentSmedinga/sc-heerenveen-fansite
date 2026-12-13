@@ -102,9 +102,9 @@
   }
 
   /*
-   * A part of the second line of a match, with the dot after it: the day, or a goal with its
-   * minute, score and "str.", stays on one line, so the line only breaks between two parts. A
-   * competition that is wider than the line wraps in itself.
+   * A part of the second line of a match, with the dot after it: the day, "erin" with its
+   * minute, or a goal with its minute, score and "str.", stays on one line, so the line only
+   * breaks between two parts. A competition that is wider than the line wraps in itself.
    */
   .hf-top-scorers-part {
     display: inline-block;

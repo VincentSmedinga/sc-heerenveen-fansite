@@ -1,3 +1,4 @@
+import type { SubstituteMatch } from '@fansite/db/match-reports'
 import type { PublicMatch } from '@fansite/db/queries'
 import type { TopScorersTableGoal, TopScorersTableMatch } from '@fansite/design-system'
 
@@ -7,10 +8,11 @@ import { formatShortDay } from './match-format'
 import { isPlayedWithScore, keyOf } from './matches'
 
 /*
- * The matches each scorer scored in, for the rows of the card Doelpuntenmakers that open
- * (`TopScorersTable`): per scorer (the id of a row of `topScorersOf`), the played matches with
- * a score in which the player scored for sc Heerenveen, the newest first, with per goal the
- * minute and, when it is certain, the score after it.
+ * The matches under a row of a list of scorers that opens (`TopScorersTable`): the played
+ * matches with a score in which the player scored for sc Heerenveen, the newest first, with per
+ * goal the minute and, when it is certain, the score after it. The card Doelpuntenmakers has
+ * them per scorer (the id of a row of `topScorersOf`), the card Invallers die scoorden per
+ * substitute, with when the player came on (#2098).
  *
  * Within a season a competition and a round name one match (the unique index
  * `matches_season_competition_round_unique` of `matches`). The key and the link of a line rest
@@ -24,6 +26,9 @@ export type ScorerMatch = Pick<
 >
 
 type ScorerGoalOfMatch = ScorerMatch['goals'][number]
+
+/** What a goal needs for its line: the clock, who gets it and whether it was a penalty. */
+type ToldGoal = Pick<ScorerGoalOfMatch, 'minute' | 'ours' | 'penalty' | 'stoppageMinutes'>
 
 /**
  * The matches in which each scorer scored, by the id of the scorer (`keyOf`). An own goal is no
@@ -78,15 +83,67 @@ export function scorerMatchesOf(
 }
 
 /**
+ * The matches in which a player scored after coming on, the newest first. `substituteMatches`
+ * are those of the report figures of the player (`readPlayerReportStats`), so the goals add up
+ * to the number on the card; `matches` are the matches of the season, which give the day, the
+ * opponent and the score. The score after a goal follows the same rule as under a top scorer.
+ */
+export function substituteMatchesOf(
+  substituteMatches: readonly SubstituteMatch[],
+  matches: readonly ScorerMatch[],
+  reportHrefs: ReadonlyMap<string, string>,
+): TopScorersTableMatch[] {
+  const perKey = new Map(substituteMatches.map((match) => [`${match.competition}|${match.round}`, match]))
+
+  return matches
+    .filter(isPlayedWithScore)
+    .toSorted((a, b) => b.matchDate.localeCompare(a.matchDate))
+    .flatMap((match) => {
+      const key = `${match.competition}|${match.round}`
+      const report = perKey.get(key)
+
+      if (report === undefined) {
+        return []
+      }
+
+      const inOrder = report.goals.toSorted(byClock)
+      const own = inOrder.filter((goal) => goal.scored)
+      const { cameOn } = report
+
+      return [
+        {
+          ...(cameOn === null
+            ? {}
+            : {
+                cameOn: {
+                  minute: cameOn.minute,
+                  ...(cameOn.stoppageMinutes === null ? {} : { stoppageMinutes: cameOn.stoppageMinutes }),
+                },
+              }),
+          date: match.matchDate,
+          dateText: formatShortDay(match.matchDate),
+          goals: toldGoals(match, inOrder, own),
+          goalsAgainst: match.goalsAgainst,
+          goalsFor: match.goalsFor,
+          home: match.home,
+          href: reportHrefs.get(key),
+          id: key,
+          opponent: match.opponent,
+        },
+      ]
+    })
+}
+
+/**
  * The goals of one player in one match, with what we know of each. The score after a goal
  * needs the rule of the page of a match (`isScoreCertain`, over the goals of both clubs). One
  * case is certain without minutes: no goal of the match has one, the opponent scored none and
  * every goal is this player's, so each of them made it one more.
  */
-function toldGoals(
-  match: ScorerMatch,
-  inOrder: readonly ScorerGoalOfMatch[],
-  own: readonly ScorerGoalOfMatch[],
+function toldGoals<Goal extends ToldGoal>(
+  match: Pick<ScorerMatch, 'goalsAgainst' | 'goalsFor' | 'home'>,
+  inOrder: readonly Goal[],
+  own: readonly Goal[],
 ): TopScorersTableGoal[] {
   const onlyOwnWithoutMinutes =
     goalsAddUp(inOrder, match) && inOrder.length === own.length && own.every((goal) => goal.minute === null)

@@ -722,6 +722,7 @@ describe('the numbers of the players from the reports', () => {
     starts: 0,
     substitutedOff: 0,
     substituteGoals: 0,
+    substituteMatches: [],
     substitutions: 0,
     wholeMatches: 0,
     yellowCards: 0,
@@ -941,6 +942,47 @@ describe('the numbers of the players from the reports', () => {
     expect(found.find((row) => row.name === 'Jan Bank')).toMatchObject({ goals: 1, substituteGoals: 1 })
     // Oyen started and scored: that is no substitute goal.
     expect(found.find((row) => row.name === 'Luca Oyen')).toMatchObject({ goals: 2, substituteGoals: 0 })
+  })
+
+  it('gives the matches of the substitute goals, with when he came on and every goal in the order of the clock', async () => {
+    const { bank, first, oyen } = await season3()
+    const [onTheBench] = await database.db
+      .select()
+      .from(matchAppearances)
+      .where(and(eq(matchAppearances.matchId, first), eq(matchAppearances.playerId, bank)))
+
+    // Entered out of order: the clock decides. One goal of his counts, his own goal does not.
+    await database.db.insert(matchGoals).values([
+      { matchId: first, minute: null, ours: false, sourceName: 'Onbekend' },
+      { appearanceId: onTheBench!.id, matchId: first, minute: 90, ours: true, sourceName: 'Bank', stoppageMinutes: 2 },
+      { appearanceId: onTheBench!.id, matchId: first, minute: 75, ours: true, penalty: true, sourceName: 'Bank' },
+      { appearanceId: onTheBench!.id, matchId: first, minute: 80, ours: false, ownGoal: true, sourceName: 'Bank' },
+    ])
+
+    const found = await readPlayerReportStats(database.db, season)
+    const substitute = found.find((row) => row.name === 'Jan Bank')
+    const [match] = substitute!.substituteMatches
+
+    expect(substitute!.substituteGoals).toBe(2)
+    expect(substitute!.substituteMatches).toHaveLength(1)
+    expect(match).toMatchObject({
+      cameOn: { minute: 60, stoppageMinutes: null },
+      competition: 'Eredivisie',
+      round: 'Speelronde 1',
+    })
+    expect(match!.goals.filter((goal) => goal.scored)).toEqual([
+      { minute: 75, ours: true, penalty: true, scored: true, stoppageMinutes: null },
+      { minute: 90, ours: true, penalty: false, scored: true, stoppageMinutes: 2 },
+    ])
+    // With the goals of others and his own goal, which the score counts, and the one without a
+    // minute last.
+    expect(match!.goals.map((goal) => goal.minute)).toEqual([12, 75, 80, 90, null])
+    // A player who started has no substitute match, also when he scored.
+    expect(found.find((row) => row.playerId === oyen)!.substituteMatches).toEqual([])
+    // The competition choice holds for the matches too.
+    expect(
+      (await readPlayerReportStats(database.db, season, 'KNVB Beker')).flatMap((row) => row.substituteMatches),
+    ).toEqual([])
   })
 
   it('counts a competition on its own', async () => {
