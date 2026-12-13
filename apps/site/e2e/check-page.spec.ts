@@ -38,19 +38,54 @@ const mistakes = [
     name: 'a request to another domain that only a narrow screen makes',
     rule: 'no-third-party-requests',
   },
+]
+
+/** The good page with something above the heading, and a style for it. */
+const withBlock = (block: string, style = '') =>
+  good.replace('<title>Test</title>', `<title>Test</title><style>${style}</style>`).replace('<h1>', `${block}<h1>`)
+
+// A block of 192 pixels with text of 16 pixels, and of 384 with text of 32 pixels.
+const wideWithLargeText = withBlock('<div style="width: 12rem">Breed</div>')
+
+// Only the browser setting moves the limit of a media query: at 16 pixels, 15rem is 240 pixels
+// and the window is wider; at 32 pixels it is 480 pixels and the block is made too wide.
+const wideBelowRemLimit = withBlock(
+  '<div class="breed">Breed</div>',
+  '@media (max-width: 15rem) { .breed { width: 400px } }',
+)
+
+// A line of 60 letters of 16 pixels, which fits, and no longer fits with 0.12em between them.
+const wideWithTextSpacing = withBlock(`<div style="font-size: 16px; white-space: nowrap">${'i'.repeat(60)}</div>`)
+
+const sideways = [
   {
-    html: good.replace('<h1>', '<div style="width: 400px">Breed</div><h1>'),
+    html: withBlock('<div style="width: 400px">Breed</div>'),
     name: 'sideways scrolling at 320 px',
-    rule: 'no-horizontal-scroll',
+    rules: ['no-horizontal-scroll', 'no-horizontal-scroll-text-200', 'no-horizontal-scroll-text-spacing'],
+  },
+  {
+    html: wideWithLargeText,
+    name: 'sideways scrolling with text at 200% only',
+    rules: ['no-horizontal-scroll-text-200'],
+  },
+  {
+    html: wideBelowRemLimit,
+    name: 'sideways scrolling below a limit in rem, with text at 200% only',
+    rules: ['no-horizontal-scroll-text-200'],
+  },
+  {
+    html: wideWithTextSpacing,
+    name: 'sideways scrolling with the text spacing of WCAG 1.4.12 only',
+    rules: ['no-horizontal-scroll-text-spacing'],
   },
 ]
 
 /** Opens a page with this HTML on the address of the site, and checks it. */
-async function checkServed(page: Page, html: string) {
+async function checkServed(page: Page, html: string, path = '/zelftest') {
   await page.route('**/zelftest', (route) => route.fulfill({ body: html, contentType: 'text/html' }))
   // Another domain doesn't answer: the browser has still made the request.
   await page.route('https://derde-partij.test/**', (route) => route.abort())
-  await page.goto('/zelftest')
+  await page.goto(path)
 
   return checkPage(page)
 }
@@ -74,3 +109,38 @@ for (const { html, name, rule } of mistakes) {
     expect(await checkServed(page, html)).toEqual([expect.stringMatching(`^${rule} `)])
   })
 }
+
+for (const { html, name, rules } of sideways) {
+  test(`fails on ${name}`, async ({ page }) => {
+    // The line names the page, the setting and the pixels.
+    expect(await checkServed(page, html)).toEqual(
+      rules.map((rule) => expect.stringMatching(`^${rule} \\(/zelftest at 320 px wide.* it is \\d+ px too wide\\)$`)),
+    )
+  })
+}
+
+test('measures where the page ends up, not a transition on the way there', async ({ page }) => {
+  // Wide in the window of the test, and then 10 seconds on the way to narrow.
+  const sliding = withBlock(
+    '<div class="sliding">Breed</div>',
+    '.sliding { transition: width 10s; width: 400px } @media (max-width: 320px) { .sliding { width: 100px } }',
+  )
+
+  expect(await checkServed(page, sliding)).toEqual([])
+})
+
+test('leaves large text and text spacing out for the admin', async ({ page }) => {
+  expect(await checkServed(page, wideWithLargeText, '/beheer/zelftest')).toEqual([])
+})
+
+test('puts the text size and the text spacing back', async ({ page }) => {
+  await checkServed(page, good)
+
+  expect(
+    await page.locator('h1').evaluate((heading) => {
+      const { fontSize, letterSpacing } = getComputedStyle(heading)
+
+      return { fontSize, letterSpacing }
+    }),
+  ).toEqual({ fontSize: '32px', letterSpacing: 'normal' })
+})

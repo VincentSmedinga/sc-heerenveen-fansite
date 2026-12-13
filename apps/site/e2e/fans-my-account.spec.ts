@@ -252,11 +252,11 @@ test('checks the pages of all the data and of closing with axe', async ({ page }
     '/fans/mijn-account/opheffen/zeker',
   ]) {
     await page.goto(path)
-    await checkPage(page)
+    expect(await checkPage(page)).toEqual([])
   }
 
   await page.getByRole('button', { name: 'Ja, hef mijn account op' }).click()
   await expect(page).toHaveURL(/\/fans\/mijn-account\/opgeheven$/)
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
-  await checkPage(page)
+  expect(await checkPage(page)).toEqual([])
 })

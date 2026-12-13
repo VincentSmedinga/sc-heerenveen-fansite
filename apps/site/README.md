@@ -70,6 +70,9 @@ Zet je een van de variabelen zelf in de omgeving, dan wint die.
 axe toetst op WCAG 2.0, 2.1 en 2.2, niveau A en AA, en op de best practices van axe.
 Elke schending laat de controle falen; er staan geen regels uit.
 Per pagina controleert de test ook precies één `h1`, `lang="nl"` op het `html`-element, dat de browser niets van een ander domein laadt, en geen horizontale scrollbalk in een venster van 320 pixels breed.
+Van elke pagina buiten `/beheer` meet hij die scrollbalk nog twee keer: met de tekstgrootte van de browser op 200% (`Page.setFontSizes` over een CDP-sessie) en met de tekstafstand van WCAG 1.4.12.
+Daarna zet hij beide terug.
+Tekst die over elkaar loopt, ziet de controle niet (zie [`docs/toegankelijkheid.md`](../../docs/toegankelijkheid.md)).
 Wat er op een pagina staat, controleren de unit-tests; maten en uitlijning kijk je na in Storybook en in de review (zie _Checklist voor code en beveiliging_ in [`CONTRIBUTING.md`](../../CONTRIBUTING.md)).
 Een nieuwe pagina is één regel in de lijst, met het antwoord dat de pagina moet geven: 200, of 404 voor de pagina 'niet gevonden'.
 Kloppen die niet, dan faalt de test, zodat een tikfout in het adres niet stil de pagina 'niet gevonden' toetst.
