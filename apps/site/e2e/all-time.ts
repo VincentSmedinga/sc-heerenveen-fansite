@@ -39,6 +39,12 @@ const table: [club: string, won: number, drawn: number][] = [
   ['Testclub 11', 4, 8],
 ]
 
+/**
+ * The points of many seasons on top of those of this one, so that the sums have four digits, as
+ * the real ones do: the card on Historie has to fit them on a phone of 320 pixels (#2062).
+ */
+const earlierPoints = 1500
+
 /** A club that had points taken off in that season, for the lines under the legend. */
 const deduction = { club: 'Demo Boys', points: 3 }
 
@@ -56,7 +62,7 @@ const rows = table.map(([club, won, drawn], index) => {
     goalsFor,
     lost,
     played: 34,
-    points: 2 * won + drawn - pointsDeducted,
+    points: earlierPoints + 2 * won + drawn - pointsDeducted,
     pointsDeducted,
     position: index + 1,
     season,
