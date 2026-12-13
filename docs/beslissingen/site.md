@@ -11015,6 +11015,8 @@
 - **Waarom:** wie de lijst bekijkt, wil vaak zien in welke wedstrijden iemand scoorde.
   De gegevens zijn er al, en de kaart blijft compact omdat de wedstrijden pas opengaan als je erom vraagt.
 - **Alternatieven:** de wedstrijden op de pagina van de speler laten (een klik extra); de rijen ook op de kaart van alle seizoenen openen (honderden wedstrijden per speler, een andere keuze); een eigen lijst met wedstrijden onder de tabel.
+- **Later:** zie _De pagina Matchwinnaars toont elke speler met zijn zeges, en de kaart linkt er altijd heen_ (13 december 2026, #2060): ook op de pagina Matchwinnaars gaan de rijen open.
+  De rest van deze beslissing blijft gelden.
 
 ## Een doelpuntenmaker telt alleen doelpunten uit gespeelde wedstrijden met een uitslag
 
