@@ -156,7 +156,7 @@ export async function PlayerGoalsPage({
             <TopScorersCard
               competition={competition}
               matches={data.matches}
-              scorerMatches={scorerMatchesOf(data.matches, competition, matchHrefs, new Date())}
+              scorerMatches={scorerMatchesOf(data.matches, competition, matchHrefs)}
               season={data.season}
               seasonOnImage={imageSeason}
               stats={stats}

@@ -13,6 +13,7 @@ import type {
 import { type MatchReport, minutesPlayed } from '@fansite/shared/match-report'
 import { capitaliseName } from '@fansite/shared/player-name'
 
+import { byClock, goalsAddUp, isScoreCertain, scoresAfter } from './goal-score'
 import { type PersonName, shortOpponentNames } from './player-name'
 
 // What the page of a match shows, worked out from plain data: the data of the report with the
@@ -209,21 +210,6 @@ function withShortOpponentNames(players: readonly MatchPagePlayer[]): ShownPlaye
 }
 
 /** A moment as a number to sort on: 45+2 comes after 45 and before 46. */
-const clock = (moment: { minute: number; stoppageMinutes?: null | number | undefined }) =>
-  moment.minute + (moment.stoppageMinutes ?? 0) / 100
-
-/** The order of the clock. An event without a minute comes last, in the order it was given. */
-const byClock = (
-  a: { minute: null | number; stoppageMinutes?: null | number | undefined },
-  b: { minute: null | number; stoppageMinutes?: null | number | undefined },
-) => {
-  if (a.minute === null || b.minute === null) {
-    return Number(a.minute === null) - Number(b.minute === null)
-  }
-
-  return clock({ ...a, minute: a.minute }) - clock({ ...b, minute: b.minute })
-}
-
 const cardKinds = {
   geel: 'yellow-card',
   'geel-rood': 'yellow-red-card',
@@ -344,28 +330,27 @@ function scorerOf(
 }
 
 /**
- * Gives each goal the score after it (#1412), counting the goals in the order of the clock. The
- * score is written with the home club first, as the header has it. An own goal has the team of
- * the player who made it, so it counts for the other club.
+ * Gives each goal the score after it (#1412), counting the goals in the order of the clock
+ * (`scoresAfter`). An own goal has the team of the player who made it, so it counts for the
+ * other club.
  */
 function withScores(data: MatchPageData, events: MatchTimelineEvent[]): MatchTimelineEvent[] {
-  let ourGoals = 0
-  let theirGoals = 0
+  const scores = scoresAfter(
+    events.flatMap((event) =>
+      event.kind === 'goal' ? [{ ours: event.ownGoal === true ? !event.ours : event.ours }] : [],
+    ),
+    data.home,
+  )
+  let next = 0
 
   return events.map((event) => {
     if (event.kind !== 'goal') {
       return event
     }
 
-    const forUs = event.ownGoal === true ? !event.ours : event.ours
-
-    ourGoals += forUs ? 1 : 0
-    theirGoals += forUs ? 0 : 1
-
     const score: MatchTimelineScore = {
-      away: data.home ? theirGoals : ourGoals,
+      ...scores[next++]!,
       awayName: data.home ? data.opponent : ourClub,
-      home: data.home ? ourGoals : theirGoals,
       homeName: data.home ? ourClub : data.opponent,
       ourSide: data.home ? 'home' : 'away',
     }
@@ -516,22 +501,12 @@ export function buildMatchPage(data: MatchPageData): BuiltMatchPage {
 
   // A report that is complete passed the rules, so its goals make the result: a goal of an
   // opponent without a line-up counts too, by the name of its scorer (#1934).
-  const scoreBarAgrees =
-    scoreBar.length === known.length &&
-    (data.complete ||
-      (scoreBar.filter((goal) => goal.ours).length === data.goalsFor &&
-        scoreBar.filter((goal) => !goal.ours).length === data.goalsAgainst))
+  const scoreBarAgrees = scoreBar.length === known.length && (data.complete || goalsAddUp(scoreBar, data))
 
   return {
-    // The score after a goal needs every goal: each has a minute and a player, and together
-    // they add up to the result. Otherwise it would be wrong for the goals that follow.
-    events: eventsOf(
-      data,
-      byId,
-      scoreBar.length === data.goals.length &&
-        scoreBar.filter((goal) => goal.ours).length === data.goalsFor &&
-        scoreBar.filter((goal) => !goal.ours).length === data.goalsAgainst,
-    ),
+    // The score after a goal needs every goal: each has a player, and the score is certain
+    // (`isScoreCertain`).
+    events: eventsOf(data, byId, known.length === data.goals.length && isScoreCertain(data.goals, data)),
     pitch: {
       opponent: data.opponentComplete
         ? {

@@ -40,8 +40,8 @@ const meta = preview.meta({
           'De doelpuntenmakers van sc Heerenveen in het seizoen, als echte `table`: iedereen die scoorde, van veel naar weinig doelpunten, met de plaats, de speler en een balk bij de doelpunten.',
           'Spelers met evenveel doelpunten hebben dezelfde plaats; een korte lijst voegt ze samen in één rij, een lange lijst houdt een rij per speler. Met `figure` telt de lijst iets anders, zoals de assists of de minuten.',
           'Met `secondFigure` krijgt de tabel een tweede kolom met cijfers, zoals de gele en de rode kaarten. De plaats volgt dan beide samen, dus er is geen balk en geen vette kolom.',
-          'Een speler die alleen op zijn plaats staat, kan een rij hebben die opent: met `matches` krijgt de rij een pijl aan het einde, en onder de rij staan dan de wedstrijden waarin hij scoorde, als korte regels met een link, met de minuten. Een strafschop heeft "str.", met een legenda. Zonder script is er geen pijl en blijft de tabel zoals hij was.',
-          'Gaat een lijst over meer seizoenen, dan zegt de dag niet om welk toernooi het ging. Een wedstrijd kan daarom haar `competition` krijgen: die staat bij de dag, en samen staan ze boven de wedstrijd. Met `matchesCaption` krijgt de tabel onder de rij een eigen naam voor een schermlezer, zoals voor de zeges die een speler besliste.',
+          'Een speler die alleen op zijn plaats staat, kan een rij hebben die opent: met `matches` krijgt de rij een pijl aan het einde. Onder de rij staan dan de wedstrijden waarin hij scoorde, als lijst met lijnen: eerst de korte wedstrijdregel, dan de dag met per doelpunt de minuut en de stand erna. Wat we niet weten, laat de regel weg. Een strafschop heeft "str.", met een legenda. Zonder script is er geen pijl en blijft de tabel zoals hij was.',
+          'Gaat een lijst over meer seizoenen, dan zegt de dag niet om welk toernooi het ging. Een wedstrijd kan daarom haar `competition` krijgen: die staat achter de dag. Met `matchesCaption` krijgt de lijst onder de rij een eigen naam voor een schermlezer, zoals voor de zeges die een speler besliste.',
           'De balk is versiering die een schermlezer overslaat, en op een te smalle plek verdwijnt hij. Zonder doelpunten geeft de pagina geen tabel maar een zin in de kaart.',
           'Hij is gebouwd uit `PlaceCell`, `PlayerName` en `Bar`, met de kolommen uit `tableColumns`, in een `Card` onder een kop van niveau 2.',
         ].join('\n'),
@@ -342,39 +342,62 @@ export const LongNames = meta.story({
   render: render('20rem', longNameRows),
 })
 
-// Made-up matches of the top scorer: each gets a short line with a link.
+// Made-up matches of the top scorer, the newest first, with what each line can hold: a match
+// away, a level score, a score behind, a penalty, added time and extra time, a match without
+// minutes and one we know nothing about.
 const scorerMatches = [
   {
     date: '2026-10-24',
-    dateText: 'za 24 okt',
-    goalsAgainst: 0,
+    dateText: '24 okt',
+    goals: [
+      { minute: 13, score: { away: 0, home: 1 } },
+      { minute: 78, penalty: true, score: { away: 1, home: 2 } },
+    ],
+    goalsAgainst: 1,
     goalsFor: 2,
     home: true,
-    id: 1,
-    minutes: [{ text: '12’' }, { penalty: true, text: '67’' }],
-    opponent: 'Testclub',
+    opponent: 'Testdorp FC',
   },
   {
-    date: '2026-10-10',
-    dateText: 'za 10 okt',
-    goalsAgainst: 4,
-    goalsFor: 4,
+    date: '2026-10-04',
+    dateText: '4 okt',
+    goals: [
+      { minute: 7, penalty: true, score: { away: 1, home: 0 } },
+      { minute: 90, score: { away: 3, home: 3 }, stoppageMinutes: 2 },
+    ],
+    goalsAgainst: 3,
+    goalsFor: 3,
     home: false,
-    id: 2,
-    minutes: [{ text: '45+2’' }],
-    opponent: 'Voorbeeld Boys',
+    opponent: 'FC Voorbeeld',
   },
   {
     date: '2026-09-26',
-    dateText: 'za 26 sep',
-    goalsAgainst: 1,
-    goalsFor: 0,
+    dateText: '26 sep',
+    goals: [{ minute: 105, score: { away: 1, home: 3 } }],
+    goalsAgainst: 3,
+    goalsFor: 2,
     home: false,
-    id: 3,
-    minutes: [{ penalty: true }],
     opponent: 'Proef United',
   },
-].map((match) => ({ ...match, href: `#wedstrijd-${match.id}` }))
+  {
+    date: '2026-09-12',
+    dateText: '12 sep',
+    goals: [{ score: { away: 0, home: 1 } }],
+    goalsAgainst: 0,
+    goalsFor: 1,
+    home: true,
+    opponent: 'Voorbeeld Boys',
+  },
+  {
+    date: '2026-08-29',
+    dateText: '29 aug',
+    goals: [{}, {}],
+    goalsAgainst: 2,
+    goalsFor: 4,
+    home: true,
+    opponent: 'Testclub',
+  },
+].map((match, index) => ({ ...match, href: `#wedstrijd-${index + 1}`, id: index + 1 }))
 
 const matchRows: TopScorersTableRow[] = [
   {
@@ -385,32 +408,31 @@ const matchRows: TopScorersTableRow[] = [
   ...rows.slice(1),
 ]
 
-// The match is the row header of its line, and looks as the cells beside it: not bold, and
-// wrapping the same way, also with the rules for row headers of the table around it.
-const expectRowHeadersLikeCells = async (canvasElement: HTMLElement) => {
-  const lines = canvasElement.querySelectorAll('.hf-top-scorers-panel:not([hidden]) tbody > tr')
+// The open block: its list with lines, with a line above each match, that starts where the name
+// starts, and nothing in it that makes the table or the page scroll sideways.
+const expectListInPlace = async (canvasElement: HTMLElement, matches: number) => {
+  const block = canvasElement.querySelector<HTMLElement>('.hf-table-scroll')!
+  const items = canvasElement.querySelectorAll<HTMLElement>('.hf-top-scorers-panel:not([hidden]) li')
 
-  await expect(lines).toHaveLength(scorerMatches.length)
+  await expect(items).toHaveLength(matches)
 
-  for (const line of lines) {
-    const header = getComputedStyle(line.querySelector('th[scope="row"]')!)
-    const cell = getComputedStyle(line.querySelector('td.hf-top-scorers-match-minutes')!)
+  const name = canvasElement.querySelector('.hf-top-scorers-expandable-row[data-open] > th')!
+  const nameStart = name.getBoundingClientRect().left + parseFloat(getComputedStyle(name).paddingInlineStart)
 
-    for (const property of [
-      'font-weight',
-      'hyphens',
-      'max-inline-size',
-      'overflow-wrap',
-      'padding',
-      'vertical-align',
-      'white-space',
-    ]) {
-      await expect(`${property}: ${header.getPropertyValue(property)}`).toBe(
-        `${property}: ${cell.getPropertyValue(property)}`,
-      )
-    }
+  await expect(Math.abs(items[0]!.firstElementChild!.getBoundingClientRect().left - nameStart)).toBeLessThan(1.5)
+  for (const item of items) {
+    await expect(getComputedStyle(item).borderTopWidth).toBe('1px')
+  }
+  await expect(block.scrollWidth).toBeLessThanOrEqual(block.clientWidth)
+  await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
+}
 
-    await expect(header.textAlign).toBe('start')
+// A part of the second line stands on one line of its own: the line only breaks between parts.
+const expectWholeParts = async (canvasElement: HTMLElement) => {
+  for (const part of canvasElement.querySelectorAll<HTMLElement>(
+    '.hf-top-scorers-panel:not([hidden]) .hf-top-scorers-part',
+  )) {
+    await expect(part.getBoundingClientRect().height).toBeLessThan(2 * parseFloat(getComputedStyle(part).lineHeight))
   }
 }
 
@@ -426,10 +448,10 @@ export const WithMatches = meta.story({
     await userEvent.click(button)
 
     await expect(button).toHaveAttribute('aria-expanded', 'true')
-    await expect(canvas.getByRole('table', { name: 'De wedstrijden waarin Wouter Proefman scoorde' })).toBeVisible()
-    await expect(canvas.getByRole('link', { name: /Testclub thuis/u })).toBeVisible()
-    await expect(canvas.getByRole('rowheader', { name: /Testclub thuis/u })).toBeVisible()
-    await expectRowHeadersLikeCells(canvasElement)
+    await expect(canvas.getByRole('list', { name: 'De wedstrijden waarin Wouter Proefman scoorde' })).toBeVisible()
+    await expect(canvas.getByRole('link', { name: /Testdorp FC thuis/u })).toBeVisible()
+    await expectListInPlace(canvasElement, scorerMatches.length)
+    await expectWholeParts(canvasElement)
   },
   render: render('32rem', matchRows),
 })
@@ -474,7 +496,7 @@ export const WithMatchesAndColumns = meta.story({
 
     await userEvent.click(canvas.getByRole('button', { name: 'Wedstrijden van Wouter Proefman' }))
 
-    await expect(canvas.getByRole('table', { name: 'De wedstrijden waarin Wouter Proefman scoorde' })).toBeVisible()
+    await expect(canvas.getByRole('list', { name: 'De wedstrijden waarin Wouter Proefman scoorde' })).toBeVisible()
     // Every row has its own matches, so the legend is in each panel; only the open one shows.
     await expect(
       canvasElement.querySelector('.hf-top-scorers-panel:not([hidden]) .hf-top-scorers-penalty-legend'),
@@ -493,49 +515,61 @@ export const WithMatchesAndColumns = meta.story({
 })
 
 export const WithMatchesNarrow = meta.story({
-  name: 'Smal, met een geopende rij: de dag boven de wedstrijd',
+  name: 'Smal, met een geopende rij: de tweede regel breekt tussen twee delen',
   parameters: {
     docs: {
       description: {
         story:
-          'Op een smalle plek staat de dag boven de wedstrijd, en bij grote letters staan ook de minuten eronder. Het blok met de wedstrijden maakt de tabel niet breder.',
+          'Ook op een smalle plek begint het blok met de wedstrijden bij de naam, en het maakt de tabel niet breder. De tweede regel breekt alleen tussen twee delen: de dag blijft heel, en een minuut blijft bij haar stand en "str.". Alleen met heel weinig ruimte, zoals bij grote letters, neemt het blok de hele breedte.',
       },
     },
   },
   play: async ({ canvas, canvasElement }) => {
     await document.fonts.ready
 
-    const block = canvasElement.querySelector<HTMLElement>('.hf-table-scroll')!
-
     await userEvent.click(canvas.getByRole('button', { name: 'Wedstrijden van Wouter Proefman' }))
 
-    await expect(canvas.queryByRole('columnheader', { name: 'Datum' })).toBeNull()
-    await expect(canvas.getByRole('columnheader', { name: 'Minuten' })).toBeVisible()
-    await expect(block.scrollWidth).toBeLessThanOrEqual(block.clientWidth)
-    await expectRowHeadersLikeCells(canvasElement)
+    await expectListInPlace(canvasElement, scorerMatches.length)
+    await expectWholeParts(canvasElement)
   },
-  render: render('16rem', matchRows),
+  // As wide as the card on a phone of 320 pixels.
+  render: render('18rem', matchRows),
 })
 
-// Made-up wins that a player decided, over several seasons: each with its year and competition.
+// Made-up wins that a player decided, over several seasons: each with its year and competition,
+// and the goal that decided it.
 const decidedWins = [
-  { competition: 'Eredivisie', date: '2012-04-07', dateText: 'za 7 apr 2012', minutes: [{ text: '88’' }] },
-  { competition: 'KNVB Beker', date: '2009-03-14', dateText: 'za 14 mrt 2009', minutes: [{ text: '90+2’' }] },
+  {
+    competition: 'Eredivisie',
+    date: '2012-04-07',
+    dateText: '7 apr 2012',
+    goals: [{ minute: 88, score: { away: 1, home: 2 } }],
+    goalsAgainst: 1,
+    goalsFor: 2,
+    home: true,
+    opponent: 'Testclub',
+  },
+  {
+    competition: 'KNVB Beker',
+    date: '2009-03-14',
+    dateText: '14 mrt 2009',
+    goals: [{ minute: 90, score: { away: 2, home: 1 }, stoppageMinutes: 2 }],
+    goalsAgainst: 1,
+    goalsFor: 2,
+    home: false,
+    opponent: 'Voorbeeld Boys',
+  },
   {
     competition: 'UEFA Cup',
     date: '2004-09-30',
-    dateText: 'do 30 sep 2004',
-    minutes: [{ penalty: true, text: '57’' }],
+    dateText: '30 sep 2004',
+    goals: [{ minute: 57, penalty: true }],
+    goalsAgainst: 2,
+    goalsFor: 3,
+    home: true,
+    opponent: 'Proef United',
   },
-].map((match, index) => ({
-  ...match,
-  goalsAgainst: 1,
-  goalsFor: 2,
-  home: index !== 1,
-  href: `#wedstrijd-${index + 1}`,
-  id: index + 1,
-  opponent: ['Testclub', 'Voorbeeld Boys', 'Proef United'][index]!,
-}))
+].map((match, index) => ({ ...match, href: `#wedstrijd-${index + 1}`, id: index + 1 }))
 
 const decidedRows: TopScorersTableRow[] = [
   {
@@ -556,33 +590,15 @@ const decidedRows: TopScorersTableRow[] = [
 ]
 
 export const WithCompetitions = meta.story({
-  name: 'Met een geopende rij over meer seizoenen, met de competitie bij de dag',
+  name: 'Met een geopende rij over meer seizoenen, met het jaartal en de competitie',
   play: async ({ canvas, canvasElement }) => {
     await document.fonts.ready
 
     await userEvent.click(canvas.getByRole('button', { name: 'Wedstrijden van Wouter Proefman' }))
 
-    const table = canvas.getByRole('table', { name: 'De zeges die Wouter Proefman besliste' })
-
-    await expect(table).toBeVisible()
-    // The day and the competition are in the row header, above the match, and not in a column.
-    await expect(canvas.queryByRole('columnheader', { name: 'Datum' })).toBeNull()
-    await expect(canvas.getByRole('rowheader', { name: /za 14 mrt 2009 · KNVB Beker.*Voorbeeld Boys/u })).toBeVisible()
-
-    // The column headers are for a screen reader only.
-    await expect(canvas.getByRole('columnheader', { name: 'Minuten' }).getBoundingClientRect().height).toBeLessThan(4)
-
-    // A minute stands beside its match, on the last line of the row header.
-    const row = canvasElement.querySelector('.hf-top-scorers-panel:not([hidden]) tbody > tr')!
-    const bottomOf = (selector: string) => row.querySelector(selector)!.getBoundingClientRect().bottom
-
-    await expect(
-      Math.abs(bottomOf('.hf-short-match') - bottomOf('td.hf-top-scorers-match-minutes .hf-top-scorers-minute')),
-    ).toBeLessThan(4)
-
-    const block = canvasElement.querySelector<HTMLElement>('.hf-table-scroll')!
-
-    await expect(block.scrollWidth).toBeLessThanOrEqual(block.clientWidth)
+    await expect(canvas.getByRole('list', { name: 'De zeges die Wouter Proefman besliste' })).toBeVisible()
+    await expect(canvas.getByRole('link', { name: /Voorbeeld Boys uit/u })).toBeVisible()
+    await expectListInPlace(canvasElement, decidedWins.length)
   },
   render: () => (
     <div style={{ maxInlineSize: '32rem' }}>

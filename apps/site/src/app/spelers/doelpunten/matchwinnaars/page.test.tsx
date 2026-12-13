@@ -99,10 +99,13 @@ const text = (html: string) =>
 /** The names of the players, in the order of their rows. */
 const playersOf = (html: string) => [...html.matchAll(/<th scope="row">(.*?)<\/th>/g)].map(([, name]) => text(name!))
 
-/** The lines under the rows: the day and the competition, the match and the minute. */
+/**
+ * The items of the lists under the rows as the eye reads them: the match, and under it the day,
+ * the competition and the goal that decided it, without what only a screen reader gets.
+ */
 const winsOf = (html: string) =>
-  [...html.matchAll(/<tr><th class="hf-top-scorers-match-line" scope="row">(.*?)<\/th>/g)].map(([, line]) =>
-    text(line!),
+  [...html.matchAll(/<li>(<span class="hf-short-match">.*?)<\/li>/g)].map(([, item]) =>
+    text(item!.replaceAll(/<span class="hf-visually-hidden">[^<]*<\/span>|<!-- -->/g, '')).replaceAll('\u00a0', ' '),
   )
 
 const backLinkOf = (html: string) =>
@@ -153,16 +156,16 @@ describe('the page /spelers/doelpunten/matchwinnaars', () => {
     )
   })
 
-  it('has every win under its player, the newest first, with the day, the competition, the match and the minute', async () => {
+  it('has every win under its player, the newest first, with the match, the day, the competition and the goal', async () => {
     const html = await render()
 
     expect(winsOf(html).slice(0, 3)).toEqual([
-      expect.stringMatching(/^vr 22 apr 2005 · KNVB Beker Testdorp FC uit 0–1 .*90\+2’ str\. , strafschop$/),
-      expect.stringMatching(/^wo 18 sep 2002 · UEFA Cup Proef United thuis 1–0 .*33’$/),
-      expect.stringMatching(/^za 3 okt 1998 · Eredivisie Nepstad SV thuis 1–0 .*20’$/),
+      'Testdorp FC uit 0–1 22 apr 2005 · KNVB Beker · 90+2’ 0–1 str.',
+      'Proef United thuis 1–0 18 sep 2002 · UEFA Cup · 33’ 1–0',
+      'Nepstad SV thuis 1–0 3 okt 1998 · Eredivisie · 20’ 1–0',
     ])
     expect(winsOf(html)).toHaveLength(5)
-    expect(html).toContain('<caption class="hf-visually-hidden">De zeges die Pier Proefman besliste</caption>')
+    expect(html).toContain('aria-label="De zeges die Pier Proefman besliste"')
     expect(html).toContain('str.: strafschop')
     // The server sends every row, closed, and no button.
     expect([...html.matchAll(/<tr class="hf-top-scorers-panel" hidden=""/g)]).toHaveLength(3)

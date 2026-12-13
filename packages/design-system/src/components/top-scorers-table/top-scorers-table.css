@@ -2,9 +2,10 @@
  * The top scorers with a row that opens: an arrow at the end of the row, and under it the
  * matches the player scored in. The arrow is quiet where a pointer can hover (full strength
  * on the row, with the keyboard and while the row is open) and full strength where it can't.
- * The matches stand in a tinted block that starts where the name starts, so the days line up
- * with the names, and it takes the whole width where the place is narrow. The block never
- * widens the table: it takes the room there is and folds its columns to fit it.
+ * The matches stand as a list in a tinted block that starts where the name starts, also on a
+ * phone, and takes the whole width only where there is very little room, as with large text.
+ * The block never widens the table: it takes the room there is, and the lines of the list wrap
+ * to fit it.
  */
 
 @layer hf.components {
@@ -76,109 +77,66 @@
   /*
    * The block is as wide as its cell and no wider than what is seen of the table, and its
    * content doesn't count for the width of the columns. Where the table is wider than its
-   * place, as with large text, the block stays in view while the table scrolls.
+   * place, as with large text, the block stays in view while the table scrolls. The list in it
+   * has the lines of row-lines.css, and stands clear of the edges of the block. The table
+   * around sets no wrapping on its cells; here the text wraps.
    */
   .hf-top-scorers-matches {
     background-color: var(--hf-colour-background-surface-soft);
     border-radius: 0.5rem;
-    container: hf-top-scorers-matches / inline-size;
+    box-sizing: border-box;
+    container-type: inline-size;
     inset-inline-start: 0;
     margin-inline-start: var(--hf-top-scorers-place, 0);
     max-inline-size: calc(100cqi - var(--hf-top-scorers-place, 0rem));
-    position: sticky;
+    overflow-wrap: break-word;
+    padding-block: 0 var(--hf-space-s);
 
-    /* These cells have the space of every table, so the days line up with the names. */
-    table {
-      inline-size: 100%;
-    }
+    /* Less in a very narrow place, as with large text, so the day still fits on one line. */
+    padding-inline: min(var(--hf-space-s), 4cqi);
+    position: sticky;
+    white-space: normal;
   }
 
   /*
-   * The table around sets no wrapping on its cells, and gives every column head the whole
-   * width. Here a match may wrap, and the minutes between two goals; the day stays whole.
-   * The match is a row header, but looks like a cell: it takes back what a th is given, here
-   * and by the row headers of the table around it (data-table.css), so it is not bold and
-   * wraps as a cell does.
+   * A part of the second line of a match, with the dot after it: the day, or a goal with its
+   * minute, score and "str.", stays on one line, so the line only breaks between two parts. A
+   * competition that is wider than the line wraps in itself.
    */
-  .hf-top-scorers-expandable .hf-top-scorers-matches {
-    :is(td, tbody th) {
-      white-space: normal;
-    }
-
-    tbody th.hf-top-scorers-match-line {
-      font-weight: inherit;
-      hyphens: inherit;
-      max-inline-size: none;
-      overflow-wrap: inherit;
-    }
-
-    :is(th, td).hf-top-scorers-match-day {
-      inline-size: 1%;
-      white-space: nowrap;
-    }
-
-    :is(th, td).hf-top-scorers-match-minutes {
-      text-align: end;
-    }
-  }
-
-  /* A minute and its "str." stay on one line: the cell only breaks between two goals. */
-  .hf-top-scorers-minute {
+  .hf-top-scorers-part {
+    display: inline-block;
     white-space: nowrap;
   }
 
-  .hf-top-scorers-penalty-legend {
-    padding-inline: var(--hf-space-s);
-  }
-
-  /* The day and the minutes in the cell of the match, for a block without room for columns. */
-  .hf-top-scorers-folded-day,
-  .hf-top-scorers-folded-minutes {
-    display: none;
-  }
-
-  @container hf-top-scorers-matches (inline-size < 18rem) {
-    .hf-top-scorers-expandable .hf-top-scorers-matches :is(th, td).hf-top-scorers-match-day {
-      display: none;
-    }
-
-    .hf-top-scorers-folded-day {
-      display: block;
-    }
-  }
-
-  @container hf-top-scorers-matches (inline-size < 12rem) {
-    .hf-top-scorers-expandable .hf-top-scorers-matches :is(th, td).hf-top-scorers-match-minutes {
-      display: none;
-    }
-
-    .hf-top-scorers-folded-minutes {
-      display: block;
-    }
-
-    /* A word wider than the block breaks in the middle, as in the table around it. */
-    .hf-top-scorers-expandable .hf-top-scorers-matches :is(td, tbody th.hf-top-scorers-match-line) {
-      overflow-wrap: anywhere;
-    }
+  .hf-top-scorers-competition {
+    white-space: normal;
   }
 
   /*
-   * Matches with their competition are stacked in every width: the day and the competition
-   * stand above the match, the column headers are for a screen reader only and so take no
-   * room, and each minute stands beside its match, not beside the day.
+   * The score after a goal, as in the timeline of a match: bold, in tabular figures, and in
+   * the colour of what it means for sc Heerenveen. The colour adds to the figures and to the
+   * words that a screen reader hears. It is a copy of `.hf-match-event-score` and its
+   * outcomes in match-timeline.css: change them together.
    */
-  .hf-top-scorers-matches-stacked .hf-top-scorers-folded-day {
-    display: block;
+  .hf-top-scorers-score {
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--hf-figure-font-weight);
   }
 
-  .hf-top-scorers-expandable .hf-top-scorers-matches-stacked {
-    thead th {
-      padding-block: 0;
-    }
+  .hf-top-scorers-score-win {
+    color: var(--hf-colour-outcome-win);
+  }
 
-    td.hf-top-scorers-match-minutes {
-      vertical-align: bottom;
-    }
+  .hf-top-scorers-score-draw {
+    color: var(--hf-colour-outcome-draw);
+  }
+
+  .hf-top-scorers-score-loss {
+    color: var(--hf-colour-outcome-loss);
+  }
+
+  .hf-top-scorers-penalty-legend {
+    padding-block-start: var(--hf-space-s);
   }
 
   /* The row of the matches has no line of its own: it belongs to the row above it. */
@@ -192,8 +150,9 @@
   }
 
   /*
-   * A narrow place has no room to indent, nor for the bar next to the arrow: the bar goes, the
-   * place takes the width of its content and the block takes the whole width.
+   * A narrow place has no room for the bar next to the arrow: the bar goes. The column of the
+   * places gets narrower, with room for two digits, so the name keeps its room and the block
+   * still starts where the name starts.
    */
   @container hf-bar-place (inline-size < 26rem) {
     .hf-top-scorers-expandable .hf-bar {
@@ -204,6 +163,16 @@
       padding-inline-end: var(--hf-space-s);
     }
 
+    .hf-top-scorers-expandable > .hf-table-block {
+      --hf-top-scorers-place: 2.25rem;
+    }
+  }
+
+  /*
+   * With very little room, as with large text, there is none to indent: the column of the
+   * places takes the width of its content and the block takes the whole width.
+   */
+  @container hf-bar-place (inline-size < 14rem) {
     .hf-top-scorers-expandable .hf-top-scorers-table > thead > tr > :first-child,
     .hf-top-scorers-expandable .hf-top-scorers-table > tbody > tr:not(.hf-top-scorers-panel) > :first-child {
       inline-size: auto;

@@ -137,6 +137,16 @@ export function coachPeriods(coaches: PublicStaff[]): (string | undefined)[] {
 /** A calendar day in a short form, such as "7 okt 2007". */
 export const formatShortDay = (day: string) => shortDayFormat.format(noonOf(day))
 
+const dayMonthFormat = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'short', timeZone })
+
+/**
+ * The day of a match as the lists of the goals of a player write it, without the weekday: "9
+ * aug" under a season that the page names, and "9 aug 2009" with `withYear`, in a list over
+ * several seasons.
+ */
+export const formatListDay = (day: string, { withYear }: { withYear: boolean }) =>
+  withYear ? formatShortDay(day) : dayMonthFormat.format(noonOf(day))
+
 /**
  * A date of the staff the way its precision allows: "14 mrt 2026" for a day, "mrt 2026" for a
  * month and "2026" for a year. It never writes a day it does not know.

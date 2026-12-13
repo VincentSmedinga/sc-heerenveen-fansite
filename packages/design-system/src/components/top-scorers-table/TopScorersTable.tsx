@@ -1,8 +1,10 @@
-import { type ComponentPropsWithoutRef, Fragment } from 'react'
+import { type ComponentPropsWithoutRef, Fragment, type ReactNode } from 'react'
 
 import { formatNumber } from '../../number'
 import { Bar, sharesOf } from '../bar/Bar'
 import { classNames } from '../classNames'
+import { List } from '../list/List'
+import { type Outcome, outcomeOf } from '../outcome'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
 import { JoinedNames } from '../player-name/JoinedNames'
 import { PlayerName } from '../player-name/PlayerName'
@@ -10,21 +12,41 @@ import { ShortMatch } from '../short-match/ShortMatch'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { type TableColumn, tableColumns, tableLegend } from '../table-columns'
 import { TableScroll } from '../table-scroll/TableScroll'
+import { Text } from '../text/Text'
 import { Time } from '../time/Time'
 import { ExpandableScorerRow } from './ExpandableScorerRow'
 
-/** A match the player scored in, as a line under his row when it is opened. */
+/** A goal of the player in a match, with what we know of it. */
+export type TopScorersTableGoal = {
+  /** The minute on the clock: 45 for "45+2". Left out when we don't know it. */
+  minute?: number | undefined
+  /** Whether it was a penalty: "str." follows the goal, and a legend says what that is. */
+  penalty?: boolean | undefined
+  /**
+   * The goals of the home club and of the other one after this goal. Leave it out when it is
+   * not certain.
+   */
+  score?: undefined | { away: number; home: number }
+  /** The minutes of added time after `minute`: 2 for "45+2". Leave it out in regular time. */
+  stoppageMinutes?: number | undefined
+}
+
+/** A match the player scored in, as an item of the list under his row when it is opened. */
 export type TopScorersTableMatch = {
   /**
    * The competition of the match as it is shown, such as `KNVB Beker`, for a list over several
-   * seasons, where the day alone does not say it. It follows the day, and the two then stand
-   * above the match in every width, without a column of their own.
+   * seasons, where the day alone does not say it. It follows the day.
    */
   competition?: string | undefined
   /** The day in a form a machine reads, such as `2026-10-24`. */
   date: string
-  /** The day as it is shown, written by the page: `za 24 okt`. */
+  /**
+   * The day as it is shown, written by the page: `24 okt`, or `24 okt 2009` in a list over
+   * several seasons.
+   */
   dateText: string
+  /** The goals of this player in the match, in the order they were scored. */
+  goals: TopScorersTableGoal[]
   /** The goals of the opponent. */
   goalsAgainst: number
   /** The goals of sc Heerenveen. */
@@ -35,18 +57,8 @@ export type TopScorersTableMatch = {
   href?: string | undefined
   /** What tells the match from the others, such as its id: the key of the line. */
   id: number | string
-  /** The goals of this player in the match, in order, such as `12’, 67’ str.`. */
-  minutes: TopScorersTableMinute[]
   /** The club sc Heerenveen played, as plain text. */
   opponent: string
-}
-
-/** A goal of the player in a match, as the column Minuten says it. */
-export type TopScorersTableMinute = {
-  /** Whether it was a penalty: "str." follows the minute, and a legend says what that is. */
-  penalty?: boolean | undefined
-  /** The minute as text, written by the page: `12’`. Left out when we don't know it. */
-  text?: string | undefined
 }
 
 export type TopScorersTablePlayer = {
@@ -70,9 +82,8 @@ export type TopScorersTablePlayer = {
    */
   matches?: TopScorersTableMatch[] | undefined
   /**
-   * The text of the caption of the table with the matches, which names it for a screen reader
-   * only, such as `De zeges die Wouter Proefman besliste`. Without it, the caption says in
-   * which matches the player scored.
+   * The name of the list with the matches for a screen reader, such as `De zeges die Wouter
+   * Proefman besliste`. Without it, the name says in which matches the player scored.
    */
   matchesCaption?: string | undefined
   /** The surname of the player, in the stronger weight (see `PlayerName`). */
@@ -165,114 +176,116 @@ const goalsPerMatchSentence =
 const matchesOfRow = (row: TopScorersTableRow) =>
   row.players.length === 1 && row.players[0].matches?.length ? row.players[0].matches : undefined
 
+/** What a screen reader hears about the score after a goal, from sc Heerenveen's side. */
+const leadWords: Record<Outcome, string> = { draw: 'gelijk', loss: 'achter', win: 'voor' }
+
+/** Whether there is anything to say about a goal on its own. */
+const isToldApart = ({ minute, penalty = false, score }: TopScorersTableGoal) =>
+  minute !== undefined || score !== undefined || penalty
+
 /**
- * The minute of a goal, with "str." after it for a penalty. It stays on one line with its
- * "str.", so the cell only breaks between two goals; of "minuut onbekend" only the last word
- * holds on to the "str.".
+ * One goal as the list says it, such as `78’ 2–1 str.`: the minute, the score after it and
+ * "str." for a penalty, each only when known. The score is bold and has the colour of what it
+ * means for sc Heerenveen, so the eye reads the clubs in the order of the result above it. A
+ * screen reader hears it in words instead: "Minuut 78, stand 2 tegen 1, voor".
  */
-const GoalMinute = ({ penalty = false, text = 'minuut onbekend' }: TopScorersTableMinute) => {
-  const lastSpace = text.lastIndexOf(' ')
+const Goal = ({ goal, home }: { goal: TopScorersTableGoal; home: boolean }) => {
+  const { minute, penalty = false, score, stoppageMinutes = 0 } = goal
+  const outcome = score && outcomeOf(home ? score.home : score.away, home ? score.away : score.home)
+  const spoken = [
+    minute === undefined ? undefined : `minuut ${minute}${stoppageMinutes > 0 ? ` plus ${stoppageMinutes}` : ''}`,
+    score && outcome && `stand ${score.home} tegen ${score.away}, ${leadWords[outcome]}`,
+    penalty ? 'strafschop' : undefined,
+  ]
+    .filter((words) => words !== undefined)
+    .join(', ')
 
   return (
     <>
-      {text.slice(0, lastSpace + 1)}
-      <span className="hf-top-scorers-minute">
-        {text.slice(lastSpace + 1)}
+      <span aria-hidden="true">
+        {minute === undefined ? null : `${minute}${stoppageMinutes > 0 ? `+${stoppageMinutes}` : ''}’`}
+        {minute !== undefined && score !== undefined ? ' ' : null}
+        {score === undefined ? null : (
+          <span className={`hf-top-scorers-score hf-top-scorers-score-${outcome}`}>
+            {score.home}–{score.away}
+          </span>
+        )}
         {penalty ? (
           <>
-            <span aria-hidden="true">
-              {' '}
-              <abbr title="Strafschop">str.</abbr>
-            </span>
-            <span className="hf-visually-hidden">, strafschop</span>
+            {minute === undefined && score === undefined ? null : ' '}
+            <abbr title="Strafschop">str.</abbr>
           </>
         ) : null}
       </span>
+      <span className="hf-visually-hidden">{spoken.charAt(0).toUpperCase() + spoken.slice(1)}</span>
     </>
   )
 }
 
-/** The minutes of the goals of a player in one match, such as `12’, 67’ str.`. */
-const GoalMinutes = ({ minutes }: { minutes: TopScorersTableMinute[] }) =>
-  minutes.map((minute, index) => (
-    <Fragment key={index}>
-      {index === 0 ? '' : ', '}
-      <GoalMinute {...minute} />
-    </Fragment>
-  ))
-
 /**
- * The matches a player scored in, in the row under his: a small table with the day, the match
- * as a `ShortMatch` and the minutes of his goals. The match is the row header, so a screen
- * reader says with each minute which match it is about; it looks like a cell. The day stays in
- * one piece, and so does each minute with its "str.". With a penalty among the goals a legend
- * under the table says what "str." is. Where the block is narrow, the day stands above the
- * match, and where it is narrower still the minutes stand under it: each is in the match cell
- * too, and CSS shows one of the two, so a screen reader gets it once.
- *
- * Matches with a competition are stacked in every width: the day and the competition above the
- * match, no column of the day, and column headers that only a screen reader gets.
+ * The second line of a match: the day, the competition if there is one and then the goals of
+ * the player, with a middle dot between them that a screen reader doesn't get. A line only
+ * breaks after a dot: the day stays whole, and so does a goal with its minute, score and
+ * "str.". When nothing is known about any of two or more goals, it says how many there were.
  */
-const ScorerMatches = ({ caption, matches }: { caption: string; matches: TopScorersTableMatch[] }) => {
-  const stacked = matches.some((match) => match.competition !== undefined)
-  const headClass = stacked ? 'hf-visually-hidden' : undefined
+const MatchMeta = ({ match }: { match: TopScorersTableMatch }) => {
+  const { competition, date, dateText, goals, home } = match
+  const toldApart = goals.filter(isToldApart)
+  // Without a minute or a score a penalty says only "str.", so the number of goals comes first.
+  const countOnly = goals.length > 1 && goals.every((goal) => goal.minute === undefined && goal.score === undefined)
+  const parts: { className?: string; content: ReactNode }[] = [
+    { content: <Time dateTime={date}>{dateText}</Time> },
+    ...(competition === undefined ? [] : [{ className: 'hf-top-scorers-competition', content: competition }]),
+    ...(countOnly ? [{ content: `${formatNumber(goals.length)} doelpunten` }] : []),
+    ...toldApart.map((goal) => ({ content: <Goal goal={goal} home={home} /> })),
+  ]
 
   return (
-    <div className={classNames('hf-top-scorers-matches', stacked && 'hf-top-scorers-matches-stacked')}>
-      <table>
-        <caption className="hf-visually-hidden">{caption}</caption>
-        <thead>
-          <tr>
-            {stacked ? null : (
-              <th className="hf-top-scorers-match-day" scope="col">
-                Datum
-              </th>
-            )}
-            <th className="hf-top-scorers-match-line" scope="col">
-              <span className={headClass}>Wedstrijd</span>
-            </th>
-            <th className="hf-top-scorers-match-minutes" scope="col">
-              <span className={headClass}>Minuten</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {matches.map((match) => (
-            <tr key={match.id}>
-              {stacked ? null : (
-                <td className="hf-top-scorers-match-day">
-                  <Time dateTime={match.date}>{match.dateText}</Time>
-                </td>
-              )}
-              <th className="hf-top-scorers-match-line" scope="row">
-                <span className="hf-meta hf-top-scorers-folded-day">
-                  <Time dateTime={match.date}>{match.dateText}</Time>
-                  {match.competition === undefined ? null : ` · ${match.competition}`}
-                </span>{' '}
-                <ShortMatch
-                  goalsAgainst={match.goalsAgainst}
-                  goalsFor={match.goalsFor}
-                  home={match.home}
-                  href={match.href}
-                  opponent={match.opponent}
-                />{' '}
-                <span className="hf-top-scorers-folded-minutes">
-                  <GoalMinutes minutes={match.minutes} />
-                </span>
-              </th>
-              <td className="hf-top-scorers-match-minutes">
-                <GoalMinutes minutes={match.minutes} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {matches.some((match) => match.minutes.some((minute) => minute.penalty)) ? (
-        <p className="hf-meta hf-top-scorers-penalty-legend">str.: strafschop</p>
-      ) : null}
-    </div>
+    <Text appearance="meta">
+      {parts.map(({ className, content }, index) => (
+        <Fragment key={index}>
+          <span className={classNames('hf-top-scorers-part', className)}>
+            {content}
+            {index < parts.length - 1 ? (
+              <>
+                <span aria-hidden="true">{'\u00a0·'}</span>
+                <span className="hf-visually-hidden">,</span>
+              </>
+            ) : null}
+          </span>{' '}
+        </Fragment>
+      ))}
+    </Text>
   )
 }
+
+/**
+ * The matches a player scored in, in the row under his: a list with lines, the newest first or
+ * as the page wants them. Each item has two lines: the match as a `ShortMatch`, and under it
+ * the day and what we know of his goals. With a penalty among the goals a legend under the
+ * list says what "str." is.
+ */
+const ScorerMatches = ({ label, matches }: { label: string; matches: TopScorersTableMatch[] }) => (
+  <div className="hf-top-scorers-matches">
+    <List aria-label={label} lines role="list">
+      {matches.map((match) => (
+        <List.Item key={match.id}>
+          <ShortMatch
+            goalsAgainst={match.goalsAgainst}
+            goalsFor={match.goalsFor}
+            home={match.home}
+            href={match.href}
+            opponent={match.opponent}
+          />
+          <MatchMeta match={match} />
+        </List.Item>
+      ))}
+    </List>
+    {matches.some((match) => match.goals.some((goal) => goal.penalty)) ? (
+      <p className="hf-meta hf-top-scorers-penalty-legend">str.: strafschop</p>
+    ) : null}
+  </div>
+)
 
 /** The rows with one player each: a shared row is split, and each player keeps the place. */
 const onePlayerPerRow = (rows: TopScorersTableRow[]): TopScorersTableRow[] =>
@@ -430,7 +443,7 @@ export const TopScorersTable = ({
                   label={`Wedstrijden van ${name}`}
                   panel={
                     <ScorerMatches
-                      caption={player.matchesCaption ?? `De wedstrijden waarin ${name} scoorde`}
+                      label={player.matchesCaption ?? `De wedstrijden waarin ${name} scoorde`}
                       matches={matches}
                     />
                   }

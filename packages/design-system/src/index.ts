@@ -341,8 +341,8 @@ export { Tooltip } from './components/tooltip/Tooltip'
 export type { TooltipProps } from './components/tooltip/Tooltip'
 export { TopScorersTable } from './components/top-scorers-table/TopScorersTable'
 export type {
+  TopScorersTableGoal,
   TopScorersTableMatch,
-  TopScorersTableMinute,
   TopScorersTableProps,
   TopScorersTableRow,
 } from './components/top-scorers-table/TopScorersTable'
