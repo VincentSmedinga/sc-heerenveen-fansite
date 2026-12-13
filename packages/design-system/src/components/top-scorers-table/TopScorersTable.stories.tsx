@@ -408,8 +408,8 @@ const matchRows: TopScorersTableRow[] = [
   ...rows.slice(1),
 ]
 
-// The open block: its list with lines, with a line above each match, that starts where the name
-// starts, and nothing in it that makes the table or the page scroll sideways.
+// The open block: its list with lines, with a line between the matches, that starts where the
+// name starts, and nothing in it that makes the table or the page scroll sideways.
 const expectListInPlace = async (canvasElement: HTMLElement, matches: number) => {
   const block = canvasElement.querySelector<HTMLElement>('.hf-table-scroll')!
   const items = canvasElement.querySelectorAll<HTMLElement>('.hf-top-scorers-panel:not([hidden]) li')
@@ -420,8 +420,9 @@ const expectListInPlace = async (canvasElement: HTMLElement, matches: number) =>
   const nameStart = name.getBoundingClientRect().left + parseFloat(getComputedStyle(name).paddingInlineStart)
 
   await expect(Math.abs(items[0]!.firstElementChild!.getBoundingClientRect().left - nameStart)).toBeLessThan(1.5)
-  for (const item of items) {
-    await expect(getComputedStyle(item).borderTopWidth).toBe('1px')
+  // The first match has no line: it would run along the top of the tinted block.
+  for (const [index, item] of [...items].entries()) {
+    await expect(getComputedStyle(item).borderTopWidth).toBe(index === 0 ? '0px' : '1px')
   }
   await expect(block.scrollWidth).toBeLessThanOrEqual(block.clientWidth)
   await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)

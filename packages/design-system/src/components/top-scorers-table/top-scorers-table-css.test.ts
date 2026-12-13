@@ -73,4 +73,8 @@ describe('top-scorers-table.css', () => {
     expect(tiny).toMatch(/inline-size: auto/u)
     expect(tiny).toMatch(/\.hf-top-scorers-matches \{\s*margin-inline-start: 0;\s*max-inline-size: 100cqi/u)
   })
+
+  it('gives the lines between the matches the colour of the lines on the tint of the block', () => {
+    expect(rule('.hf-top-scorers-matches')).toMatch(/--hf-card-line: var\(--hf-colour-border-surface-soft\)/u)
+  })
 })
