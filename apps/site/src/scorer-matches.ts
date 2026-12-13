@@ -32,7 +32,7 @@ type ScorerGoalOfMatch = ScorerMatch['goals'][number]
  * address of a match comes from `reportHrefs`, by competition and round, and is left out when
  * the match has no page.
  *
- * The day has no weekday and no year: the lines stand under a season that the page names.
+ * The day has no weekday and always its year, also under a season that the page names.
  */
 export function scorerMatchesOf(
   matches: readonly ScorerMatch[],

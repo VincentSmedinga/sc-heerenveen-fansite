@@ -209,7 +209,6 @@ function withShortOpponentNames(players: readonly MatchPagePlayer[]): ShownPlaye
   return players.map((player) => ({ ...player, ...byId.get(player.id) }))
 }
 
-/** A moment as a number to sort on: 45+2 comes after 45 and before 46. */
 const cardKinds = {
   geel: 'yellow-card',
   'geel-rood': 'yellow-red-card',

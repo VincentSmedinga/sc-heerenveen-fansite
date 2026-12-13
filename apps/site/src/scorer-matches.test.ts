@@ -212,7 +212,7 @@ describe('scorerMatchesOf', () => {
     expect(topScorersOf(matches)).toMatchObject([{ goals: 2, player: 'Proefman' }])
   })
 
-  it('writes the day without the weekday and without the year, also of an old season', () => {
+  it('writes the day without the weekday and with the year, also of an old season', () => {
     const result = scorerMatchesOf([match('Speelronde 1', '1995-08-19', [goal('Proefman')])], 'all', noLinks)
 
     expect(result.get('name:Proefman')?.[0]).toMatchObject({ date: '1995-08-19', dateText: '19 aug 1995' })
