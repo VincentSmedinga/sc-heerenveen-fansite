@@ -1031,6 +1031,10 @@ In de transfers is een rij zonder naam (het sjabloon dat niemand invulde, zoals 
   Een datum zonder jaar daar, een laatste dag voor de eerste of een dag die niet bestaat kent de import niet (zie _Slaagt of mislukt_).
 - De stand heeft alleen gewonnen, gelijk, verloren en de doelpunten; gespeeld en punten rekent de import uit.
   `valid_on` is de dag van de laatste competitiewedstrijd die iemand speelde.
+  Een puntenaftrek staat in `adjust_points_<code>`, als getal onder nul: `-18` is 18 punten aftrek (#2034).
+  `0` en een leeg veld zijn geen aftrek.
+  De punten zijn dan 3 × gewonnen + gelijk − aftrek, en de aftrek komt in `standings.points_deducted`.
+  Een positieve waarde of iets anders dan een geheel getal is een fout met de naam van de club.
 - Van elke club in de competitie bewaart hij de uitslag van de gespeelde competitiewedstrijden in `league_results`, uit dezelfde pagina met het programma (zie _De uitslagen van alle clubs_).
 - Een rij van een eerder seizoen verandert of verdwijnt nooit, en de import leest die seizoenen niet.
   In het lopende seizoen vervangt hij de wedstrijden, de stand en de uitslagen door wat Wikipedia nu heeft.
@@ -1547,7 +1551,7 @@ De controles staan in [`src/check-wikipedia.ts`](src/check-wikipedia.ts):
 
 - sc Heerenveen heeft 34 competitiewedstrijden, in 34 verschillende speelrondes, 17 thuis en 17 uit.
 - De stand heeft 18 clubs.
-- Per club is gespeeld gelijk aan gewonnen + gelijk + verloren, zijn de punten 3 × gewonnen + gelijk en is het doelsaldo gelijk aan voor min tegen.
+- Per club is gespeeld gelijk aan gewonnen + gelijk + verloren, zijn de punten 3 × gewonnen + gelijk − aftrek en is het doelsaldo gelijk aan voor min tegen.
 - Over de hele stand zijn de doelpunten voor gelijk aan de doelpunten tegen, en het aantal gewonnen gelijk aan het aantal verloren.
 - De regel van sc Heerenveen in de stand komt overeen met onze eigen uitslagen: gespeeld, doelpunten en punten.
 
