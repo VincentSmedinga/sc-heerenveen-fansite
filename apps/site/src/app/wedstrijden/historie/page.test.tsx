@@ -409,24 +409,29 @@ describe('the page /wedstrijden/historie', () => {
     {
       clubs: ['sc Heerenveen', 'Testclub Oost', 'Proefstad SV', 'Demo Boys'],
       expected: ['sc Heerenveen, onze club', 'Testclub Oost', 'Proefstad SV'],
+      said: 'drie clubs',
       where: 'first',
     },
     {
       clubs: ['Voorbeeld United', 'Testclub Oost', 'Proefstad SV', 'sc Heerenveen'],
       expected: ['Testclub Oost', 'Proefstad SV', 'sc Heerenveen, onze club'],
+      said: 'drie clubs',
       where: 'last',
     },
     {
       clubs: ['Testclub Oost', 'sc Heerenveen'],
       expected: ['Testclub Oost', 'sc Heerenveen, onze club'],
+      said: 'de clubs',
       where: 'one of two clubs',
     },
-  ])('has the three clubs or fewer of the card when we are $where', async ({ clubs, expected }) => {
+  ])('has the three clubs or fewer of the card when we are $where', async ({ clubs, expected, said }) => {
     vi.mocked(getAllTimeEredivisie).mockResolvedValue({ clubs: allTimeOf(...clubs), pages: [], seasons: ['2025/26'] })
 
     const card = cardOf(await render(), 'all-time-eredivisie-heading')
 
     expect(tableRowsOf(card).map((row) => row[1])).toEqual(expected)
+    // The hidden caption only says "drie" when there are three.
+    expect(card).toContain(`>Eredivisie sinds 1990/91: ${said} rond sc Heerenveen, tot en met 2025/26</caption>`)
   })
 
   it('has no card to the added-up standings without our row', async () => {
