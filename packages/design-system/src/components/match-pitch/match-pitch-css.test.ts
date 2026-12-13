@@ -118,6 +118,41 @@ describe('match-pitch.css', () => {
     ])
   })
 
+  it('breaks the rows into lines of two below 12 rem, or below 15 rem with five in a row', () => {
+    const rules = [
+      ...pitch.matchAll(/@container hf-match-pitch-field not \(min-width: ([\d.]+)rem\) \{\s*([^{]+?) \{/gu),
+    ]
+
+    expect(rules.map(([, width, selector]) => [width, selector?.trim()])).toEqual([
+      ['12', '.hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-five)'],
+      ['15', '.hf-match-pitch > .hf-match-pitch-field.hf-match-pitch-five'],
+    ])
+  })
+
+  it('places each player of a broken row in the columns and line the layout gives, and not by its width', () => {
+    const broken = pitch.match(/@container hf-match-pitch-field not \(min-width: 12rem\) \{[\s\S]*?\n {2}\}/u)?.[0]
+
+    expect(broken).toMatch(/grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);\s*grid-template-rows: none;/u)
+    expect(broken).toMatch(/grid-column: var\(--hf-pitch-narrow-column\);\s*grid-row: var\(--hf-pitch-narrow-row\);/u)
+    // More room after the last line of a row than between two lines of it.
+    expect(broken).toMatch(
+      /padding-block-end: calc\(\s*var\(--hf-space-xs\) \+ 0\.125rem \+ var\(--hf-pitch-narrow-row-end\) \* var\(--hf-space-m\)\s*\)/u,
+    )
+    // Both widths place the players the same way.
+    const bodies = [
+      ...pitch.matchAll(/@container hf-match-pitch-field not \(min-width: \d+rem\) \{[^{]*\{([\s\S]*?)\n {2}\}/gu),
+    ]
+
+    expect(bodies).toHaveLength(2)
+    expect(bodies[1]?.[1]).toBe(bodies[0]?.[1])
+  })
+
+  it('lets the marks stick out less on a pitch that is just wide enough for four in a row', () => {
+    expect(pitch).toMatch(
+      /@container hf-match-pitch-field \(min-width: 12rem\) and \(max-width: 13rem\) \{\s*\.hf-match-pitch > \.hf-match-pitch-field:not\(\.hf-match-pitch-five\) \.hf-pitch-player-disc \{/u,
+    )
+  })
+
   it('has nothing that scrolls sideways or sets a minimum width that makes the names hook into each other', () => {
     expect(pitch).not.toMatch(/min-inline-size|overflow-x|scroll/u)
   })

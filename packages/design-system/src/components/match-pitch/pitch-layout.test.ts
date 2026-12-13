@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  hasFiveInARow,
   isCrowdedFormation,
   isPackedFormation,
   lineUpSize,
@@ -64,6 +65,13 @@ describe('parseFormation', () => {
     expect(isCrowdedFormation([4, 3, 3])).toBe(false)
     expect(isCrowdedFormation([3, 5, 2])).toBe(true)
     expect(isCrowdedFormation([4, 1, 2, 1, 2])).toBe(true)
+  })
+
+  it('says which formations have five or more in a row, not the ones with five rows', () => {
+    expect(hasFiveInARow([3, 5, 2])).toBe(true)
+    expect(hasFiveInARow([6, 3, 1])).toBe(true)
+    expect(hasFiveInARow([4, 4, 2])).toBe(false)
+    expect(hasFiveInARow([4, 1, 2, 1, 2])).toBe(false)
   })
 
   it('says which formations are packed: six or more in a row', () => {
@@ -178,7 +186,69 @@ describe('pitchLayout', () => {
     expect(halfName + discWithMark).toBeLessThanOrEqual(columns)
   })
 
+  /** The players of each line of a pitch that breaks its rows, from the top, left to right. */
+  const linesOf = (formation: string, ours: boolean) => {
+    const spots = spotsOf(formation, ours)
+    const columns = ['1 / span 2', '2 / span 2', '3 / span 2']
+    const last = Math.max(...spots.map((spot) => spot.narrow.row))
+
+    return Array.from({ length: last }, (_, line) =>
+      spots
+        .map((spot, player) => ({ player, spot }))
+        .filter(({ spot }) => spot.narrow.row === line + 1)
+        .toSorted((a, b) => columns.indexOf(a.spot.narrow.column) - columns.indexOf(b.spot.narrow.column))
+        .map(({ player }) => player),
+    )
+  }
+
+  it('breaks each row into lines of two, from left to right and from top to bottom on screen', () => {
+    // The players of a 4-3-3: 0 is the goalkeeper, 1 to 4 defence, 5 to 7 midfield, 8 to 10
+    // attack. Ours attacks up, so our attack is at the top and our first player on the left.
+    expect(linesOf('4-3-3', true)).toEqual([[8, 9], [10], [5, 6], [7], [1, 2], [3, 4], [0]])
+    // Theirs attacks down: its goalkeeper is at the top and its first player on the right.
+    expect(linesOf('4-3-3', false)).toEqual([[0], [4, 3], [2, 1], [7, 6], [5], [10, 9], [8]])
+  })
+
+  it('puts a player alone on a line in the middle, and a pair in the two halves', () => {
+    const columns = spotsOf('4-3-3', true).map((spot) => spot.narrow.column)
+
+    expect(columns[0]).toBe('2 / span 2')
+    expect(columns.slice(1, 5)).toEqual(['1 / span 2', '3 / span 2', '1 / span 2', '3 / span 2'])
+    expect(columns.slice(8)).toEqual(['1 / span 2', '3 / span 2', '2 / span 2'])
+  })
+
+  it('leaves a row of one or two on one line', () => {
+    expect(linesOf('4-4-2', true)[0]).toEqual([9, 10])
+    expect(linesOf('4-4-2', true).at(-1)).toEqual([0])
+  })
+
+  it('keeps more room after the last line of a row, except after the last row of the team', () => {
+    const ends = (formation: string, ours: boolean) =>
+      [
+        ...new Set(
+          spotsOf(formation, ours)
+            .filter((spot) => spot.narrow.rowEnd)
+            .map((spot) => spot.narrow.row),
+        ),
+      ].toSorted((a, b) => a - b)
+
+    // Ours from the top: the attack in lines 1 and 2, the midfield in 3 and 4, the defence in
+    // 5 and 6 and the goalkeeper in 7, which is the last row of the team.
+    expect(ends('4-3-3', true)).toEqual([2, 4, 6])
+    expect(ends('4-3-3', false)).toEqual([1, 3, 5])
+  })
+
   describe.each(formations)('%s', (formation) => {
+    it.each([true, false])('has at most two beside each other where its rows break (%s)', (ours) => {
+      const lines = linesOf(formation, ours)
+
+      expect(lines.flat().toSorted((a, b) => a - b)).toEqual([...Array(lineUpSize).keys()])
+      lines.forEach((line) => {
+        expect(line.length).toBeGreaterThan(0)
+        expect(line.length).toBeLessThanOrEqual(2)
+      })
+    })
+
     it.each([true, false])('lets the names of one row stand next to each other without touching (%s)', (ours) => {
       rowsOf(spotsOf(formation, ours)).forEach((row) => {
         const boxes = row.map((spot) => ({

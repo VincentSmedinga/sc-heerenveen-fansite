@@ -215,6 +215,23 @@ describe('MatchPitch', () => {
     expect(rows.container.querySelector('.hf-match-pitch-crowded')).not.toBeNull()
   })
 
+  it('marks a pitch with five or more in a row, but not one with only five rows', () => {
+    const rows = renderPitch(team('sc Heerenveen', '4-1-2-1-2'), team('Testdorp FC', '4-4-2'))
+    const theirFive = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '5-3-2'))
+
+    expect(rows.container.querySelector('.hf-match-pitch-five')).toBeNull()
+    expect(theirFive.container.querySelector('.hf-match-pitch-five')).not.toBeNull()
+  })
+
+  it('gives each player a line and columns for a pitch too narrow for the formations', () => {
+    const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-2'))
+    const keeper = container.querySelector<HTMLElement>('.hf-match-pitch-team-ours .hf-pitch-player')!
+
+    expect(keeper.style.getPropertyValue('--hf-pitch-narrow-row')).toBe('7')
+    expect(keeper.style.getPropertyValue('--hf-pitch-narrow-column')).toBe('2 / span 2')
+    expect(keeper.style.getPropertyValue('--hf-pitch-narrow-row-end')).toBe('0')
+  })
+
   it('marks a pitch with six or more in a row, of either team, as packed too', () => {
     const five = renderPitch(team('sc Heerenveen', '3-5-2'), team('Testdorp FC', '4-4-2'))
     const six = renderPitch(team('sc Heerenveen', '6-3-1'), team('Testdorp FC', '4-4-2'))

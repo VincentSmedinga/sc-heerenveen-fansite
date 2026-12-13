@@ -270,6 +270,104 @@ export const HeaviestCases = meta.story({
   ),
 })
 
+// Every player with all four marks, and a long made-up name: the most there is to draw.
+const allMarks = (): PitchPlayerData[] =>
+  longPlayers().map((one) => ({
+    ...one,
+    captain: true,
+    card: { kind: 'yellow-card', minute: 27 },
+    goals: [{ minute: 12 }],
+    minutesPlayed: 62,
+    substitutedOffAt: 62,
+  }))
+
+/** A part of the drawing of a player: the disc and a mark are round, the name is a box. */
+type Shape = { box: DOMRect; round: boolean }
+
+const shapesOf = (player: Element): Shape[] =>
+  [...player.querySelectorAll('.hf-pitch-player-disc, .hf-pitch-player-mark, .hf-pitch-player-surname')].map(
+    (part) => ({ box: part.getBoundingClientRect(), round: !part.classList.contains('hf-pitch-player-surname') }),
+  )
+
+/** How many pixels two shapes reach into each other: nothing or less when they are apart. */
+const reach = (a: Shape, b: Shape) => {
+  const middle = ({ box }: Shape) => ({ x: box.left + box.width / 2, y: box.top + box.height / 2 })
+
+  if (a.round && b.round) {
+    return (a.box.width + b.box.width) / 2 - Math.hypot(middle(a).x - middle(b).x, middle(a).y - middle(b).y)
+  }
+
+  if (a.round || b.round) {
+    const [circle, label] = a.round ? [a, b] : [b, a]
+    const { x, y } = middle(circle)
+
+    return (
+      circle.box.width / 2 -
+      Math.hypot(
+        Math.max(label.box.left - x, 0, x - label.box.right),
+        Math.max(label.box.top - y, 0, y - label.box.bottom),
+      )
+    )
+  }
+
+  return Math.min(
+    Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left),
+    Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top),
+  )
+}
+
+/**
+ * Checks that on every pitch in the box no part of a player touches another player, and that
+ * nothing of a player sticks out of the pitch.
+ */
+const expectPlayersApart = async (box: Element) => {
+  const faults: string[] = []
+
+  for (const field of box.querySelectorAll('.hf-match-pitch-field')) {
+    const edge = field.getBoundingClientRect()
+    const players = [...field.querySelectorAll('.hf-pitch-player')].map((player) => ({
+      name: player.querySelector('.hf-visually-hidden')?.textContent?.split(',')[0] ?? '',
+      shapes: shapesOf(player),
+    }))
+
+    players.forEach((player, index) => {
+      if (
+        player.shapes.some(
+          ({ box: shape }) =>
+            shape.left < edge.left - 0.5 ||
+            shape.right > edge.right + 0.5 ||
+            shape.top < edge.top - 0.5 ||
+            shape.bottom > edge.bottom + 0.5,
+        )
+      ) {
+        faults.push(`${player.name} sticks out`)
+      }
+
+      players.slice(index + 1).forEach((other) => {
+        if (player.shapes.some((shape) => other.shapes.some((theirs) => reach(shape, theirs) > 0.5))) {
+          faults.push(`${player.name} touches ${other.name}`)
+        }
+      })
+    })
+  }
+
+  await expect(faults).toEqual([])
+}
+
+/** The number of players beside each other on each line of each team, from the top. */
+const playersPerLine = (box: Element) =>
+  [...box.querySelectorAll('.hf-match-pitch-team')].map((team) => {
+    const lines = new Map<number, number>()
+
+    for (const disc of team.querySelectorAll('.hf-pitch-player-disc')) {
+      const top = Math.round(disc.getBoundingClientRect().top)
+
+      lines.set(top, (lines.get(top) ?? 0) + 1)
+    }
+
+    return [...lines].toSorted(([a], [b]) => a - b).map(([, players]) => players)
+  })
+
 export const HalfPitch = meta.story({
   args: {
     headingLevel: 3,
@@ -300,13 +398,53 @@ export const HalfPitchNarrow = meta.story({
     const name = box.querySelector('.hf-match-pitch-team-club')?.getBoundingClientRect()
     const formation = box.querySelector('.hf-match-pitch-formation')
 
-    await expectInside(box)
+    // The ball of a goal is cut out of wider paths by a clip path, so only the icon itself
+    // counts, not what is in it.
+    await expectInside(box, '.hf-match-icon > *')
     await expect(formation?.getClientRects()).toHaveLength(1)
     await expect(formation?.getBoundingClientRect().top ?? 0).toBeGreaterThanOrEqual(name?.bottom ?? 0)
   },
   render: (args) => (
     <div data-room style={{ inlineSize: largeTextRoom }}>
       <MatchPitch {...args} />
+    </div>
+  ),
+})
+
+export const LargeText = meta.story({
+  args: { headingLevel: 3, opponent: opponent('4-4-2', allMarks()), ours: ours('4-3-3', allMarks()) },
+  name: 'Met grote tekst op een telefoon',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Waar het veld te smal is voor de formaties, zoals met grote tekst op een telefoon, breekt elke rij van drie of meer spelers in regels van twee. Hier met alle merken bij elke speler.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const room = canvasElement.querySelector<HTMLElement>('[data-room]')!
+
+    document.documentElement.style.fontSize = '200%'
+
+    try {
+      await document.fonts.ready
+      await expectPlayersApart(room)
+      // The first pitch, ours and theirs, from the top: no more than two beside each other, and
+      // a player alone on his line.
+      await expect(playersPerLine(room).slice(0, 2)).toEqual([
+        [2, 1, 2, 1, 2, 2, 1],
+        [1, 2, 2, 2, 2, 2],
+      ])
+    } finally {
+      document.documentElement.style.fontSize = ''
+    }
+  },
+  render: (args) => (
+    <div className="hf-flow" data-room style={{ inlineSize: largeTextRoom }}>
+      <MatchPitch {...args} />
+      <MatchPitch {...args} opponent={opponent('3-7', allMarks())} ours={ours('6-3-1', allMarks())} />
+      <MatchPitch {...args} opponent={opponent(null)} ours={ours('4-1-2-1-2', allMarks())} />
     </div>
   ),
 })
