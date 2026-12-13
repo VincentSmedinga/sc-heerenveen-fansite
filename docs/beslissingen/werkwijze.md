@@ -1244,3 +1244,4 @@
     Zonder dat was de knop van een schakelaar nog onderweg naar zijn nieuwe plek, en leken vier pagina's 22 tot 27 pixels te breed.
   - Het beheer herkent de controle aan het pad `/beheer`.
     Alle andere pagina's die `checkPage` ziet, ook in de andere tests van de site, meet ze mee.
+    In 31 aanroepen in de tests van Fans doet de test niets met de uitkomst: daar faalt nog niets.
