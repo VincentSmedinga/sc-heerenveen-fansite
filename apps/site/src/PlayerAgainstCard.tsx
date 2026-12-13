@@ -1,11 +1,11 @@
 import { Card, Disclosure, FigureList, Heading, Link, List, ShortMatch, Text, Time } from '@fansite/design-system'
-import { Fragment } from 'react'
 
 import type { AgainstMatch } from './player-against'
 import type { AsideGoal } from './player-aside'
 import type { CareerMatch } from './player-seasons'
 
 import { formatShortDay } from './match-format'
+import { MetaLine } from './MetaLine'
 import { dayText, matchTitle, minuteText } from './player-career'
 
 /** The id of the heading of the card, which the bar "Op deze pagina" links to. */
@@ -97,14 +97,6 @@ export function PlayerAgainstCard({
 }
 
 /**
- * A part of the second line stays on one line with the dot after it, so the line only breaks
- * between two parts. It wraps in itself only where it is wider than the whole line, as with
- * large text on a narrow phone. A no-break space would not do: with large text the browser
- * hyphenates, and it would split "minuten" at the end of a line.
- */
-const partStyle = { display: 'inline-block' }
-
-/**
  * The second line of a match: the day without a weekday and with its year, the minutes he
  * played and, when he scored, his goals, with a middle dot between them. A screen reader hears
  * the minutes with "gespeeld" and no dots.
@@ -122,25 +114,5 @@ function AgainstMeta({ match: { day, goals, minutes } }: { match: AgainstMatch }
     ...(goals > 0 ? [`${goals} ${goals === 1 ? 'doelpunt' : 'doelpunten'}`] : []),
   ]
 
-  return (
-    <Text appearance="meta">
-      {parts.map((part, index) => (
-        <Fragment key={index}>
-          <Text as="span" style={partStyle}>
-            {part}
-            {index < parts.length - 1 ? (
-              <>
-                <Text aria-hidden="true" as="span">
-                  {'\u00a0·'}
-                </Text>
-                <Text as="span" className="hf-visually-hidden">
-                  ,
-                </Text>
-              </>
-            ) : null}
-          </Text>{' '}
-        </Fragment>
-      ))}
-    </Text>
-  )
+  return <MetaLine parts={parts} />
 }

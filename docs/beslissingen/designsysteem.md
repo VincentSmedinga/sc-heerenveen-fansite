@@ -6886,6 +6886,7 @@
   Elk item begint met de wedstrijd, dus wie met een schermlezer leest, hoort nog steeds bij welke wedstrijd een minuut hoort.
   De kolomkoppen en het lopen door een kolom vervallen.
 - **Alternatieven:** een vierde kolom Stand in de tabel; op de pagina Matchwinnaars de tabel houden, met twee vormen om te onderhouden.
+- **Later:** zie _Een zege onder de kaart Matchwinnaars staat als wedstrijd, met daaronder datum, speler en minuut_ en _Een matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd_ in `redactie.md` (13 december 2026, #2096): op de pagina Matchwinnaars staat geen stand meer achter de minuut, want die is de uitslag.
 
 ## Onder een doelpuntenmaker begint de tweede regel met de datum, zonder dag van de week
 

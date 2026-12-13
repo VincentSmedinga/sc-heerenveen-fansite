@@ -11260,6 +11260,9 @@
     De kaart heeft dan haar zin met de regel over de gegevens eronder, zoals op de themapagina.
   - Het verborgen bijschrift van de tabel noemt de competities en het eerste seizoen.
 - **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): de pagina staat op `/spelers/doelpunten/matchwinnaars`.
+- **Later:** zie _Een matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd_ en de beslissingen erna in `redactie.md` (13 december 2026, #2096).
+  De stand staat niet meer achter de minuut, en onder de kop staat altijd de uitleg van het woord.
+  De uitklapper op de kaart van een seizoen begint elke zege met de wedstrijd.
 
 ## De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet
 
