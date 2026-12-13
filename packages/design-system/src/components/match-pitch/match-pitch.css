@@ -537,21 +537,24 @@
    * A wide screen, where the page has two columns: the discs and the shirt numbers of
    * `MatchPitch` are larger (#2073). The window decides, with the query of page.css: the pitch
    * is often no wider there than on a large phone, so its own width can't tell the two apart.
-   * The selectors name the pitch, so they win over the smaller discs of a crowded or a narrow
-   * field and leave the field of a `PitchSketch` alone. A crowded field has less room for each
-   * player: its disc grows less and its number stays as it was.
+   * A pitch of 18 rem or less keeps its small disc in a wide window too, since larger ones
+   * would stick out of it. The selectors name the pitch, so they win over the smaller disc of
+   * a crowded field and leave the field of a `PitchSketch` alone. A crowded field has less
+   * room for each player: its disc grows less and its number stays as it was.
    */
   @media (width >= 52rem) and (height >= 32rem) {
-    .hf-match-pitch > .hf-match-pitch-field {
-      --hf-pitch-dot: 3rem;
-    }
+    @container hf-match-pitch not (max-width: 18rem) {
+      .hf-match-pitch > .hf-match-pitch-field {
+        --hf-pitch-dot: 3rem;
+      }
 
-    .hf-match-pitch > .hf-match-pitch-crowded {
-      --hf-pitch-dot: 2.5rem;
-    }
+      .hf-match-pitch > .hf-match-pitch-crowded {
+        --hf-pitch-dot: 2.5rem;
+      }
 
-    .hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-crowded) .hf-pitch-player-number {
-      font-size: var(--hf-body-font-size);
+      .hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-crowded) .hf-pitch-player-number {
+        font-size: var(--hf-body-font-size);
+      }
     }
   }
 }

@@ -91,10 +91,12 @@ describe('match-pitch.css', () => {
   })
 
   it('has larger discs and numbers on a wide screen, decided by the window as the columns of a page', () => {
-    const wide = pitch.match(/@media \(width >= 52rem\) and \(height >= 32rem\) \{(?:[^{}]|\{[^{}]*\})*\}/u)?.[0]
+    const wide = pitch.match(/@media \(width >= 52rem\) and \(height >= 32rem\) \{[\s\S]*/u)?.[0]
     const page = read('../page/page.css')
 
     expect(page).toContain('@media (width >= 52rem) and (height >= 32rem)')
+    // A very narrow pitch keeps its small disc, or the players would stick out of it.
+    expect(wide).toMatch(/^[^{]*\{\s*@container hf-match-pitch not \(max-width: 18rem\) \{/u)
     expect(wide).toMatch(/\.hf-match-pitch > \.hf-match-pitch-field \{\s*--hf-pitch-dot: 3rem;/u)
     expect(wide).toMatch(
       /\.hf-match-pitch > \.hf-match-pitch-field:not\(\.hf-match-pitch-crowded\) \.hf-pitch-player-number \{\s*font-size: var\(--hf-body-font-size\);/u,
