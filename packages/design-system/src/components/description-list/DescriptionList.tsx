@@ -17,7 +17,8 @@ export type DescriptionListItemProps = Omit<ComponentPropsWithoutRef<'div'>, 'ch
 export type DescriptionListProps = ComponentPropsWithoutRef<'dl'> & {
   /**
    * With `stacked`: the term on the left and the description on the right of the same row,
-   * for short terms and short values such as a figure.
+   * for short terms and short values such as a figure. A description that does not fit beside
+   * its term goes under it.
    */
   aligned?: boolean
   /**

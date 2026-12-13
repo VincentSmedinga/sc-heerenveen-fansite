@@ -23,6 +23,10 @@ Controleer daarom op de gerenderde pagina, in licht en donker:
   axe toetst op WCAG 2.0, 2.1 en 2.2, niveau A en AA, en op de best practices van axe.
   Elke schending laat de controle falen.
   Per pagina controleert de test ook precies één `h1`, `lang="nl"`, geen verzoek naar een ander domein en geen horizontale scrollbalk in een venster van 320 pixels breed.
+  Van een openbare pagina meet hij die scrollbalk ook met grote tekst: eerst met de tekstgrootte van de browser op 200% (32 pixels), en los daarvan met de tekstafstand van WCAG 1.4.12.
+  De melding noemt de pagina, de instelling en hoeveel pixels ze te breed is.
+  Het beheer meet hij zo niet.
+  Of tekst over elkaar loopt of wegvalt, ziet de controle niet: daar let een mens op.
   De homepage toetst hij met verzonnen koppen en een verzonnen artikel, die de test zelf in de database zet en daarna weghaalt.
   Lokaal draai je dit met `pnpm test:a11y`; wat eerst moet draaien, staat in de [README van de site](../apps/site/README.md).
   CI slaat deze controle over bij een pull request die alleen documentatie, het gereedschap voor agents, de importer of de MCP-server van het designsysteem wijzigt (zie _De controles_ in de [bijdragegids](../CONTRIBUTING.md)).
@@ -163,12 +167,28 @@ Op de donkerblauwe header en wedstrijdband gelden eigen tokens voor de focusrand
 - [ ] Bij 400% zoom, in een venster van 1280 pixels breed, past alles zonder horizontaal te scrollen.
       Alleen een tabel, zoals de stand, mag opzij scrollen (1.4.10).
 - [ ] Er valt geen tekst weg, niets komt over elkaar, en alles blijft bruikbaar (1.4.4).
-- [ ] Zet de tekst op 200% in een venster van 360 pixels breed: er valt niets weg, niets komt over elkaar en niets schuift opzij (1.4.4).
-- [ ] Meer regelafstand, letterafstand en woordafstand breekt niets (1.4.12).
+- [ ] Zet de tekstgrootte van de browser op 200% (32 pixels) in een venster van 320 pixels breed: er valt niets weg, niets komt over elkaar en de pagina schuift niet opzij (1.4.4).
+      Een tabel mag binnen haar eigen vak opzij schuiven.
+- [ ] Hetzelfde geldt op 320 pixels met de tekstafstand van WCAG 1.4.12: regelafstand 1,5, letterafstand 0,12 em, woordafstand 0,16 em en 2 em onder een alinea.
+      De twee instellingen hoeven niet tegelijk.
 
 Zo test je het: zoom in de browser tot 400%, of zet de responsieve weergave in de ontwikkelhulpmiddelen op 320 pixels breed.
-Voor grote tekst open je een verhaal in Storybook los, via "Open canvas in new tab", en zet je de responsieve weergave op 360 pixels breed.
-Typ dan in de console `document.documentElement.style.fontSize = '200%'`.
+Voor grote tekst en tekstafstand open je de pagina, of een verhaal in Storybook los via "Open canvas in new tab", en zet je de responsieve weergave op 320 pixels breed.
+Let vooral op tekst die over elkaar loopt of wegvalt, want dat ziet CI niet.
+
+- **Tekst op 200%:** zet de tekstgrootte in de instellingen van de browser, in Chrome op `chrome://settings/fonts` de lettergrootte op 32.
+  `font-size` op het `html`-element is niet genoeg: dan bewegen grenzen in `rem` en `em` niet mee.
+  Zet de grootte daarna terug, want ze geldt voor elke site.
+- **Tekstafstand:** plak dit in de console.
+  Herlaad de pagina om het weg te halen.
+
+```js
+const spacing = new CSSStyleSheet()
+spacing.replaceSync(
+  '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-block-end: 2em !important; }',
+)
+document.adoptedStyleSheets = [...document.adoptedStyleSheets, spacing]
+```
 
 ### Minder beweging
 

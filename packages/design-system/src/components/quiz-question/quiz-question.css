@@ -7,7 +7,8 @@
  * and the row shows the choice with a thicker border besides its fill, so it shows without
  * colour. After the check the answers are rows too, but not to choose: the right one is bold
  * and green, a wrong choice of the player is red, and each row has its percentage on the right
- * and the words "Jouw keuze" next to the answer, so colour is never the only sign. A question
+ * and the words "Jouw keuze" next to the answer, so colour is never the only sign. Where they
+ * don't fit side by side, the percentage and the words go onto a line of their own. A question
  * with an error has red borders, and the error itself is text under the question.
  */
 
@@ -50,6 +51,9 @@
   .hf-quiz-question-answers {
     display: grid;
     gap: var(--hf-space-xs);
+
+    /* A column that is never wider than the card, so a row can wrap instead. */
+    grid-template-columns: minmax(0, 1fr);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -104,16 +108,20 @@
     border-color: var(--hf-colour-text-accent);
   }
 
+  /* With no room beside the answer, as with large text, the percentage goes under it. */
   .hf-quiz-question-checked {
+    flex-wrap: wrap;
     justify-content: space-between;
   }
 
+  /* With less than 8em for the answer, the percentage moves to the next line. */
   .hf-quiz-question-answer-text {
-    flex: 1;
+    flex: 1 1 8em;
   }
 
   .hf-quiz-question-percentage {
     font-variant-numeric: tabular-nums;
+    margin-inline-start: auto;
     white-space: nowrap;
   }
 
@@ -136,10 +144,11 @@
     color: var(--hf-colour-text-accent);
   }
 
+  /* As one piece onto the next line, and broken only where the line is narrower. */
   .hf-quiz-question-mark {
+    display: inline-block;
     font-size: var(--hf-meta-font-size);
     font-weight: var(--hf-body-font-weight);
     margin-inline-start: var(--hf-space-xs);
-    white-space: nowrap;
   }
 }

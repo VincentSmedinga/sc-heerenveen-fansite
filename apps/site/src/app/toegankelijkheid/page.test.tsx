@@ -81,10 +81,9 @@ describe('the page Toegankelijkheid', () => {
     expect(html).not.toMatch(/<[ou]l/)
   })
 
-  it('names what does not work yet with text at 200%', () => {
-    expect(html).toContain(
-      'Met tekst op 200% of een ruimere tekstafstand lopen boven de grafiek Seizoen voor seizoen soms namen van trainers door elkaar.',
-    )
+  it('says that the pages do not scroll sideways with large text, and what does not work yet', () => {
+    expect(html).toContain('ook op 320 pixels breed met tekst op 200% of een ruimere tekstafstand.')
+    expect(html).toContain('Wel lopen dan boven de grafiek Seizoen voor seizoen soms namen van trainers door elkaar.')
     expect(plain).not.toMatch(/zijwaarts, net als/)
   })
 
@@ -101,7 +100,7 @@ describe('the page Toegankelijkheid', () => {
   })
 
   it('shows the date of the statement in a time element with the full date', () => {
-    expect(html).toContain('<time dateTime="2026-12-10">10 december 2026</time>')
+    expect(html).toContain('<time dateTime="2026-12-13">13 december 2026</time>')
   })
 
   it('writes the club as sc Heerenveen', () => {

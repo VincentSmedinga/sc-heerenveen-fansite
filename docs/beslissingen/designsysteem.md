@@ -3711,6 +3711,7 @@
   Zonder `stacked` doet ze niets.
 - **Waarom:** het ontwerp van de kaart "De selectie in het kort" zet de naam links en de waarde rechts, en de kaart moet dan wel een bestaand onderdeel gebruiken; de gestapelde lijst zet de naam boven de waarde, en een kort getal is zo moeilijk te vergelijken.
 - **Alternatieven:** de gestapelde lijst zoals de kaart Records (de naam boven de waarde: het ontwerp wijkt dan af); een nieuw onderdeel voor zulke regels (dubbel werk naast `DescriptionList`).
+- **Later:** zie _Past een waarde niet naast haar term of antwoord, dan staat ze eronder_ (13 december 2026): naast elkaar blijven ze zolang de waarde op één regel naast de naam past, anders staat ze eronder.
 
 ## Vijf compacte keuzes krijgen kleinere letters en geen opvulling
 
@@ -4873,6 +4874,8 @@
   We kijken dat na in Storybook, met kleine tests van de CSS en zonder nieuw gereedschap.
 - **Waarom:** de checklist vroeg alleen om inzoomen tot 400%, en zo bleef dit onopgemerkt.
 - **Alternatieven:** alleen de drie onderdelen herstellen.
+- **Later:** de lat is nu 320 pixels met de tekstgrootte van de browser, en CI meet of een openbare pagina dan opzij schuift (zie _CI meet of een pagina met grote tekst opzij schuift_ in `werkwijze.md`, 30 november 2026).
+  Op overlap kijkt nog steeds een mens.
 
 ## `PlayerName` zet een korte regel achter de naam met `lineBehind`
 
@@ -6572,6 +6575,20 @@
 - **Waarom:** wie de doelpuntenmakers bekijkt, wil vaak weten in welke wedstrijden iemand scoorde, zonder naar zijn pagina te gaan.
   Een uitklapbare rij laat de lijst compact en houdt de wedstrijden op een tik afstand.
 - **Alternatieven:** een `Disclosure` in de naamcel (de pijl zit dan niet aan het einde van de rij en de tabel breekt); altijd een volle pijl (drukker bij twintig rijen); een link naar de pagina van de speler als enige weg (een extra pagina voor iets kleins); alle rijen standaard open (te lang).
+
+## Past een waarde niet naast haar term of antwoord, dan staat ze eronder
+
+- **Datum:** 13 december 2026
+- **Besluit:** een uitgelijnde `DescriptionList` en de uitslag van `QuizQuestion` houden twee delen naast elkaar tot er geen ruimte is (#1795).
+  - In `DescriptionList` staat de waarde onder de term als ze niet op één regel naast die term past, en een woord dat langer is dan de regel breekt af.
+    Een lange waarde bij gewone tekst gaat daardoor ook onder de term, in plaats van ernaast over meer regels te lopen.
+  - In `QuizQuestion` gaat het percentage onder het antwoord als voor het antwoord minder dan 8 em overblijft.
+    "Jouw keuze" gaat als geheel naar de volgende regel, en breekt alleen af waar de regel smaller is.
+- **Waarom:** met de tekst van de browser op 200 procent was de pagina "Alles wat we van je bewaren" op 320 pixels 200 pixels te breed door een e-mailadres.
+  De uitslag van een Fantest was 23 tot 43 pixels te breed.
+  Dit is de regel van #1791 tot en met #1793: eerst afbreken, dan onder elkaar, en niets verbergen.
+- **Alternatieven:** de waarde naast de term laten en in elk woord afbreken (een adres staat dan met een paar letters per regel).
+  De lijst op een smalle kaart altijd onder elkaar zetten (dan verandert ook de gewone tekst op een telefoon).
 
 ## Onder een doelpuntenmaker staat een strafschop als "str.", en de wedstrijden vouwen mee met de plek
 
