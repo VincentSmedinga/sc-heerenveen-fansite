@@ -11,6 +11,9 @@
  * pitch only grows where a name doesn't fit. When all fit, the pitch is 5 wide by 11 high when
  * upright, and 16 by 9 lying down.
  *
+ * Where the upright pitch is too narrow for the formations, as on a phone with large text,
+ * each row of three or more breaks into lines of two, and the pitch is higher (#2083).
+ *
  * With one team on it the pitch is cut in half, at the same scale as the whole pitch: the half
  * of that team, with the halfway line and half the centre circle on its edge. Upright it is as
  * wide as the whole pitch and half as high; lying down it is as high as the whole pitch and
@@ -234,6 +237,107 @@
       > .hf-match-pitch-team-theirs > .hf-match-pitch-attack {
         /* stylelint-disable-next-line declaration-property-value-allowed-list -- overlaps */
         margin-block-end: calc(var(--hf-pitch-dot) / 2 - var(--hf-pitch-halfway-room));
+      }
+    }
+  }
+
+  /* The short line between two rows of a team, only shown where the rows break (below). */
+  .hf-match-pitch-divider {
+    display: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /*
+   * A pitch too narrow for the formations (#2083). The discs and marks are in rem and grow with
+   * the text, while the pitch gets narrower, so the players of a row would lie over each other.
+   * There every row of three or more breaks into lines of two (see `pitchLayout`), each line in
+   * the middle of one half of the pitch and a player alone in the middle. A row of two stands
+   * in the same two columns. The limits are in rem, so they follow the text size of the
+   * browser: 12 rem where a row has at most four players, 15 rem with five or more. With normal
+   * text the pitch is wider than that in a window of 320 pixels. Rows of the formation stay
+   * apart by more than the lines of one row, and a short line in the colour of the lines of the
+   * pitch stands in that room, also between the goalkeeper and the row in front of him: a
+   * player left over from a row stands alone in the middle too. A lying pitch is never that
+   * narrow.
+   */
+  @container hf-match-pitch-field not (min-width: 12rem) {
+    .hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-five) {
+      > .hf-match-pitch-team {
+        grid-auto-rows: auto;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: none;
+        padding-block: var(--hf-space-m);
+      }
+
+      > .hf-match-pitch-team > .hf-pitch-player {
+        grid-column: var(--hf-pitch-narrow-column);
+        grid-row: var(--hf-pitch-narrow-row);
+        inline-size: 95%;
+        justify-self: center;
+        margin: 0;
+        padding-block-end: calc(var(--hf-space-xs) + 0.125rem + var(--hf-pitch-narrow-row-end) * var(--hf-space-m));
+      }
+
+      > .hf-match-pitch-team > .hf-match-pitch-divider {
+        block-size: calc(var(--hf-space-m) * 0.75);
+        border-block-start: 2px solid currentcolor;
+        box-sizing: border-box;
+        display: block;
+        grid-column: 1 / -1;
+        grid-row: var(--hf-pitch-narrow-row);
+        inline-size: 33.333%;
+        place-self: end center;
+      }
+    }
+  }
+
+  /* The same lines of two, on a wider pitch: five in a row needs more room than four. */
+  @container hf-match-pitch-field not (min-width: 15rem) {
+    .hf-match-pitch > .hf-match-pitch-field.hf-match-pitch-five {
+      > .hf-match-pitch-team {
+        grid-auto-rows: auto;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: none;
+        padding-block: var(--hf-space-m);
+      }
+
+      > .hf-match-pitch-team > .hf-pitch-player {
+        grid-column: var(--hf-pitch-narrow-column);
+        grid-row: var(--hf-pitch-narrow-row);
+        inline-size: 95%;
+        justify-self: center;
+        margin: 0;
+        padding-block-end: calc(var(--hf-space-xs) + 0.125rem + var(--hf-pitch-narrow-row-end) * var(--hf-space-m));
+      }
+
+      > .hf-match-pitch-team > .hf-match-pitch-divider {
+        block-size: calc(var(--hf-space-m) * 0.75);
+        border-block-start: 2px solid currentcolor;
+        box-sizing: border-box;
+        display: block;
+        grid-column: 1 / -1;
+        grid-row: var(--hf-pitch-narrow-row);
+        inline-size: 33.333%;
+        place-self: end center;
+      }
+    }
+  }
+
+  /*
+   * Just wide enough for four in a row, as on a phone of 390 pixels with text at 150%: the
+   * marks stick out a little less there, so those of two neighbours don't touch.
+   */
+  @container hf-match-pitch-field (min-width: 12rem) and (max-width: 13rem) {
+    .hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-five) .hf-pitch-player-disc {
+      > .hf-pitch-player-mark-goal,
+      > .hf-pitch-player-mark-out {
+        inset-inline-end: -0.3rem;
+      }
+
+      > .hf-pitch-player-mark-card,
+      > .hf-pitch-player-mark-captain {
+        inset-inline-start: -0.3rem;
       }
     }
   }
