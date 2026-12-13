@@ -6641,6 +6641,7 @@
   Vaste breedtes voor beide kolommen (een tabel die past ziet er dan anders uit dan andere).
   Een lang woord middenin breken, zoals in andere tabellen (een naam leest dan slechter).
   De lijnen bij samengevoegde randen met een schaduw tekenen (weg in geforceerde kleuren).
+- **Later:** de `scroll-margin` werkt alleen als de knop buiten het vlak staat. Zie _Een sorteerknop met focus is met zijn focusrand helemaal te zien_ (13 december 2026, #2051).
 
 ## De namen van de vlakken in `BarChart` hebben zeven breedtestappen
 
@@ -6656,3 +6657,18 @@
   De twee extra breedtes, 18 en 20 rem, houden op gewone telefoons zoveel mogelijk namen.
 - **Alternatieven:** de browser de namen laten meten (flikkert en werkt niet zonder JavaScript); minder stappen (op een telefoon van 360 tot 430 pixels staan er dan minder namen); container queries in em (volgen de tekst van de kaart, niet die van de lezer).
 - **Nadeel:** een pagina geeft zeven sets rijen mee in plaats van drie, en de CSS heeft per stap een eigen blok.
+
+## Een sorteerknop met focus is met zijn focusrand helemaal te zien
+
+- **Datum:** 13 december 2026
+- **Besluit:** krijgt een knop of link met het toetsenbord de focus, dan staat hij met zijn focusrand helemaal naast de vaste kolommen (#2051).
+  - **`TableScroll` schuift het vlak zelf.**
+    Een browser schuift niet naar een knop die binnen het vlak staat, ook al ligt er een vaste cel overheen.
+    Het vlak meet waar de vaste cellen ophouden en schuift tot de knop er met zijn rand naast staat.
+  - **Alleen bij focus van het toetsenbord** (`:focus-visible`): bij een druk met de muis zou de knop onder de aanwijzer wegschuiven, en dan gaat de klik verloren.
+  - **Alleen in een rij met een vaste cel:** een tabel die past, een tabel zonder `stickyColumns` en de focus in een vaste cel veranderen niets.
+  - **Zonder JavaScript** blijven de vaste kolommen werken, en er zijn dan geen sorteerknoppen.
+    De `scroll-margin` blijft staan voor een link die buiten het vlak staat.
+- **Waarom:** WCAG 2.4.11 vraagt alleen dat de knop niet helemaal verborgen is, maar een half pictogram van 24 pixels herken je niet.
+  Gemeten in Chromium en WebKit op 320 en 390 pixels, met en zonder de tekstafstand van 1.4.12, krijgt zo geen sorteerknop de focus terwijl hij deels verborgen is.
+- **Alternatieven:** alleen het minimum van 2.4.11; `scroll-padding` op het vlak (CSS kent de breedte van de vaste kolommen niet: bij een proef bleef met de tekstafstand van 1.4.12 2 pixels verborgen, en de tabel sprong terug naar het begin als de focus in de vaste kolom kwam).
