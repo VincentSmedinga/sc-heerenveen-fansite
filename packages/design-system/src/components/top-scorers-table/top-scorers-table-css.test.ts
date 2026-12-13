@@ -29,52 +29,52 @@ describe('top-scorers-table.css', () => {
     expect(css.slice(0, css.indexOf('@media (hover: hover)'))).not.toMatch(/opacity/u)
   })
 
-  it('starts the block of the matches where the name starts, and takes the width in a narrow place', () => {
+  it('starts the block of the matches where the name starts', () => {
     expect(rule('.hf-top-scorers-matches')).toMatch(/margin-inline-start: var\(--hf-top-scorers-place, 0\)/u)
-    expect(css).toMatch(/@container hf-bar-place \(inline-size < 26rem\)/u)
   })
 
-  it('keeps the day in one piece, and each minute with its "str.", and lets the rest wrap', () => {
-    expect(rule(':is(th, td).hf-top-scorers-match-day')).toMatch(/white-space: nowrap/u)
-    expect(rule('.hf-top-scorers-minute')).toMatch(/white-space: nowrap/u)
-    expect(rule(':is(th, td).hf-top-scorers-match-minutes')).not.toMatch(/nowrap/u)
-    expect(rule(':is(td, tbody th)')).toMatch(/white-space: normal/u)
+  it('keeps each part of the second line in one piece, and lets the competition and the rest wrap', () => {
+    expect(rule('.hf-top-scorers-part')).toMatch(/white-space: nowrap/u)
+    expect(rule('.hf-top-scorers-competition')).toMatch(/white-space: normal/u)
+    expect(rule('.hf-top-scorers-matches')).toMatch(/white-space: normal/u)
+    expect(rule('.hf-top-scorers-matches')).toMatch(/overflow-wrap: break-word/u)
   })
 
-  it('lets the row header of a match look and wrap as a cell, also where the block is narrow', () => {
-    const header = rule('tbody th.hf-top-scorers-match-line')
-    const narrow = css.slice(css.indexOf('@container hf-top-scorers-matches (inline-size < 12rem)'))
-
-    // A th is semibold (base/table.css), and the row headers of a bar table break a long word
-    // and are no wider than their place (data-table.css).
-    expect(header).toMatch(/font-weight: inherit/u)
-    expect(header).toMatch(/hyphens: inherit/u)
-    expect(header).toMatch(/max-inline-size: none/u)
-    expect(header).toMatch(/overflow-wrap: inherit/u)
-    expect(narrow).toMatch(/:is\(td, tbody th\.hf-top-scorers-match-line\) \{\s*overflow-wrap: anywhere/u)
+  it('colours the score after a goal with the colours of an outcome, bold', () => {
+    expect(rule('.hf-top-scorers-score')).toMatch(/font-weight: var\(--hf-figure-font-weight\)/u)
+    for (const outcome of ['win', 'draw', 'loss']) {
+      expect(rule(`.hf-top-scorers-score-${outcome}`)).toMatch(
+        new RegExp(`color: var\\(--hf-colour-outcome-${outcome}\\)`, 'u'),
+      )
+    }
   })
 
   it('keeps the block of the matches inside what is seen of the table, and never widens it', () => {
-    expect(rule('.hf-top-scorers-matches')).toMatch(/container: hf-top-scorers-matches \/ inline-size/u)
+    expect(rule('.hf-top-scorers-matches')).toMatch(/container-type: inline-size/u)
     expect(rule('.hf-top-scorers-matches')).toMatch(/max-inline-size: calc\(100cqi/u)
+    expect(rule('.hf-top-scorers-matches')).toMatch(/box-sizing: border-box/u)
     expect(rule('.hf-top-scorers-matches')).toMatch(/position: sticky/u)
   })
 
-  it('folds the day, and in a narrower block the minutes, into the cell of the match', () => {
-    const day = css.slice(css.indexOf('@container hf-top-scorers-matches (inline-size < 18rem)'))
-    const minutes = css.slice(css.indexOf('@container hf-top-scorers-matches (inline-size < 12rem)'))
-
-    expect(rule('.hf-top-scorers-folded-day,\n  .hf-top-scorers-folded-minutes')).toMatch(/display: none/u)
-    expect(day).toMatch(/\.hf-top-scorers-match-day \{\s*display: none/u)
-    expect(day).toMatch(/\.hf-top-scorers-folded-day \{\s*display: block/u)
-    expect(minutes).toMatch(/\.hf-top-scorers-match-minutes \{\s*display: none/u)
-    expect(minutes).toMatch(/\.hf-top-scorers-folded-minutes \{\s*display: block/u)
-  })
-
-  it('drops the bar and the fixed place in a narrow place, so the table fits next to the arrow', () => {
-    const narrow = css.slice(css.indexOf('@container hf-bar-place'))
+  it('drops the bar in a narrow place, and keeps the block behind a narrower column of places', () => {
+    const narrow = css.slice(
+      css.indexOf('@container hf-bar-place (inline-size < 26rem)'),
+      css.indexOf('@container hf-bar-place (inline-size < 14rem)'),
+    )
 
     expect(narrow).toMatch(/\.hf-top-scorers-expandable \.hf-bar \{\s*display: none/u)
-    expect(narrow).toMatch(/inline-size: auto/u)
+    expect(narrow).toMatch(/--hf-top-scorers-place: 2\.25rem/u)
+    expect(narrow).not.toMatch(/margin-inline-start/u)
+  })
+
+  it('gives the block the whole width only where there is very little room', () => {
+    const tiny = css.slice(css.indexOf('@container hf-bar-place (inline-size < 14rem)'))
+
+    expect(tiny).toMatch(/inline-size: auto/u)
+    expect(tiny).toMatch(/\.hf-top-scorers-matches \{\s*margin-inline-start: 0;\s*max-inline-size: 100cqi/u)
+  })
+
+  it('gives the lines between the matches the colour of the lines on the tint of the block', () => {
+    expect(rule('.hf-top-scorers-matches')).toMatch(/--hf-card-line: var\(--hf-colour-border-surface-soft\)/u)
   })
 })
