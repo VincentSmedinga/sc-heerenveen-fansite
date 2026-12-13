@@ -97,7 +97,7 @@ describe('match-pitch.css', () => {
     expect(page).toContain('@media (width >= 52rem) and (height >= 32rem)')
     expect(wide).toMatch(/\.hf-match-pitch > \.hf-match-pitch-field \{\s*--hf-pitch-dot: 3rem;/u)
     expect(wide).toMatch(
-      /\.hf-match-pitch > \.hf-match-pitch-field:not\(\.hf-match-pitch-crowded\) \.hf-pitch-player-number \{\s*font-size: 1rem;/u,
+      /\.hf-match-pitch > \.hf-match-pitch-field:not\(\.hf-match-pitch-crowded\) \.hf-pitch-player-number \{\s*font-size: var\(--hf-body-font-size\);/u,
     )
     // After the rule for every field, so it wins: a crowded one has a disc of 40 pixels.
     expect(wide).toMatch(
