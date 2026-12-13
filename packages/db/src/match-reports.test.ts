@@ -21,6 +21,7 @@ import {
   phaseOf,
   readMatchReport,
   readPlayerReportStats,
+  readSeasonLineUps,
   reportForRules,
 } from './match-reports.ts'
 import { listAllMatchGoals, listClubMatches, listSeasonMatches } from './queries.ts'
@@ -534,6 +535,70 @@ describe('the matches of a season with the status of their report', () => {
       [none, null],
     ])
     expect(list[0]).toMatchObject({ competition: 'Eredivisie', opponent: 'Testdorp FC', round: 'Speelronde 1' })
+  })
+})
+
+describe('the line-ups of a season', () => {
+  it('gives every played match of the season with our starters in the order of the report', async () => {
+    const early = await playedMatch()
+    const late = await playedMatch({
+      kickoffAt: new Date('2026-08-15T16:45:00Z'),
+      matchDate: '2026-08-15',
+      round: 'Speelronde 2',
+    })
+    const oyen = await player('Luca Oyen', 9)
+
+    await playedMatch({
+      goalsAgainst: null,
+      goalsFor: null,
+      matchDate: '2026-08-22',
+      round: 'Speelronde 3',
+      status: 'scheduled',
+    })
+    await playedMatch({ round: 'Speelronde 1', season: '2025/26' })
+    await database.db
+      .insert(matchReports)
+      .values({ formationOurs: '4-3-3', matchId: late, opponentComplete: true, source: 'Verslag', status: 'klaar' })
+
+    const keeper = await appearance(late, { shirtNumber: 1, sourceName: 'Kees Keeper' })
+    const forward = await appearance(late, { playerId: oyen, shirtNumber: 9, sourceName: 'Luca Oyen' })
+
+    await appearance(late, { shirtNumber: 12, sourceName: 'Bram Bank', starter: false })
+    await appearance(late, { ours: false, shirtNumber: 9, sourceName: 'Gijs Test' })
+
+    const { matches: found, names } = await readSeasonLineUps(database.db, season)
+
+    expect(found).toEqual([
+      {
+        competition: 'Eredivisie',
+        formation: null,
+        id: early,
+        players: [],
+        reported: false,
+        source: null,
+      },
+      {
+        competition: 'Eredivisie',
+        formation: '4-3-3',
+        id: late,
+        players: [
+          { id: keeper, name: 'Kees Keeper', playerId: null },
+          { id: forward, name: 'Luca Oyen', playerId: oyen },
+        ],
+        reported: true,
+        source: 'Verslag',
+      },
+    ])
+    expect(names.get(forward)).toMatchObject({ namesakes: [], searchTerm: 'Luca Oyen' })
+    expect(names.has(keeper)).toBe(false)
+  })
+
+  it('does not count a report that is still being written', async () => {
+    const matchId = await playedMatch()
+
+    await report(matchId, 'bezig')
+
+    expect((await readSeasonLineUps(database.db, season)).matches).toMatchObject([{ reported: false }])
   })
 })
 

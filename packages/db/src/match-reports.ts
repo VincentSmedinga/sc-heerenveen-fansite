@@ -43,6 +43,30 @@ import { shownAppearanceName, shownGoalName, shownPlayerName, shownSearchTerm } 
 // is the work of the admin, and the rules that say whether a report is right are in
 // `@fansite/shared/match-report`.
 
+/** A played match of a season with our line-up, as `readSeasonLineUps` reads it. */
+export type LineUpMatch = {
+  competition: Competition
+  /** Our formation in its report, such as `4-2-3-1`; null without a report or a formation. */
+  formation: null | string
+  id: number
+  /** Our starters in the order of the report; empty without a report. */
+  players: LineUpPlayer[]
+  /** Whether it has a report that is `klaar`. */
+  reported: boolean
+  /** Where the report comes from (`match_reports.source`), or null. */
+  source: null | string
+}
+
+/** One of our starters in a line-up. */
+export type LineUpPlayer = {
+  /** The id of his row in the report, the key of `SeasonLineUps.names`. */
+  id: number
+  /** The name we show for him (`shownAppearanceName`). */
+  name: string
+  /** His row in `players` of the season, or null when he has none. */
+  playerId: null | number
+}
+
 /**
  * What a player did in the matches with a report that is `klaar`. `matches` is the number of
  * matches he played (in the line-up or from the bench), `starts` the line-ups, `substitutions`
@@ -161,6 +185,12 @@ export type ReportPhase = 'live' | 'upcoming'
 
 /** A match that is still `scheduled` and has no report: the page of its Voorbeschouwing. */
 export type ScheduledMatch = { clubSlug: string; match: Match }
+
+/** The played matches of a season with our line-ups, and the names of the players in them. */
+export type SeasonLineUps = {
+  matches: LineUpMatch[]
+  names: Map<number, ReportedPlayerName>
+}
 
 /** A match of a season with the status of its report: `null` for a match without a report. */
 export type SeasonMatchReport = Pick<
@@ -653,6 +683,64 @@ export async function readPlayerReportStats(
   return [...stats.values()].toSorted((a, b) => a.name.localeCompare(b.name, 'nl'))
 }
 
+/**
+ * Every played match of a season with our starters, from the first to the last (by date,
+ * kick-off and `id`). The line-ups come with one query for the whole season, and the starters
+ * of a match are in the order the form had them, as on the page of the match. Their names are
+ * read as that page reads them.
+ */
+export async function readSeasonLineUps(db: ReportDatabase, season: string): Promise<SeasonLineUps> {
+  const rows = await db
+    .select({
+      appearanceId: matchAppearances.id,
+      competition: matches.competition,
+      formation: matchReports.formationOurs,
+      id: matches.id,
+      name: shownAppearanceName(),
+      playerId: matchAppearances.playerId,
+      reportStatus: matchReports.status,
+      source: matchReports.source,
+    })
+    .from(matches)
+    .leftJoin(matchReports, eq(matchReports.matchId, matches.id))
+    .leftJoin(
+      matchAppearances,
+      and(
+        eq(matchAppearances.matchId, matches.id),
+        eq(matchAppearances.ours, true),
+        eq(matchAppearances.starter, true),
+      ),
+    )
+    .where(and(eq(matches.season, season), eq(matches.status, 'played')))
+    .orderBy(asc(matches.matchDate), asc(matches.kickoffAt), asc(matches.id), asc(matchAppearances.id))
+  const found = new Map<number, LineUpMatch>()
+
+  for (const row of rows) {
+    const match = found.get(row.id) ?? {
+      competition: row.competition,
+      formation: row.formation,
+      id: row.id,
+      players: [],
+      reported: row.reportStatus === 'klaar',
+      source: row.source,
+    }
+
+    if (row.appearanceId !== null) {
+      match.players.push({ id: row.appearanceId, name: row.name, playerId: row.playerId })
+    }
+
+    found.set(row.id, match)
+  }
+
+  const lineUps = [...found.values()]
+  const names = await readReportedPlayerNames(
+    db,
+    lineUps.map((match) => ({ appearances: match.players })),
+  )
+
+  return { matches: lineUps, names }
+}
+
 /** The report in the shape the rules of `@fansite/shared/match-report` read. */
 export function reportForRules(stored: StoredMatchReport): ReportForRules {
   return {
@@ -722,7 +810,10 @@ function onTheClock<T extends { id: number; minute: null | number; stoppageMinut
 }
 
 /** The names of our players in the reports, by the id of their row in a report. */
-async function readReportedPlayerNames(db: ReportDatabase, reports: Iterable<StoredMatchReport>) {
+async function readReportedPlayerNames(
+  db: ReportDatabase,
+  reports: Iterable<{ appearances: readonly { id: number; playerId: null | number }[] }>,
+) {
   const ours = [...reports].flatMap((stored) => stored.appearances.filter((player) => player.playerId !== null))
   const names = new Map<number, ReportedPlayerName>()
 

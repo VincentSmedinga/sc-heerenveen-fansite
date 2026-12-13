@@ -1,0 +1,301 @@
+import type { LineUpMatch, LineUpPlayer, SeasonLineUps } from '@fansite/db/match-reports'
+import type { Competition } from '@fansite/db/schema'
+import type { SeasonPitchPlace, SeasonPitchStarter, SeasonPitchTablePlace } from '@fansite/design-system'
+
+import { oldSiteReportSource } from '@fansite/db/schema'
+import { parseFormation } from '@fansite/design-system'
+
+import { type CompetitionChoice, competitionChoices, countsFor, leagueLabel } from './competition'
+import { pitchNameOf } from './match-page'
+import { leadOfNamesake } from './player-name'
+import { nameOfPlayer } from './report-view'
+
+// What the card "Wie stond waar?" of Spelers › Speeltijd shows (#2074): who began a match at
+// each place of the formation, counted from the line-ups of one season.
+
+/**
+ * The line-ups of the book for the centenary of the club (#1919). Like those of the archive of
+ * the Fansite they give the line of a player, not whether he stood left or right, so they don't
+ * count.
+ */
+export const centenaryBookReportSource = '100 jaar vv & sc Heerenveen (2020)'
+
+/** The sources of which a line-up doesn't say who stood where. */
+const sourcesWithoutPlaces: ReadonlySet<string> = new Set([centenaryBookReportSource, oldSiteReportSource])
+
+/** With fewer counted matches than this there is no pitch. */
+export const fewestMatches = 5
+
+/** A second name shows when he began at least one in this many of the matches. */
+const secondNameShare = 5
+
+/** The players of a line-up. */
+const lineUpSize = 11
+
+export type SeasonPitchFigures = {
+  /** The line under the heading: the season and the matches it counts. */
+  line: string
+  /** Absent when too few matches of the chosen competition count. */
+  pitch?:
+    | undefined
+    | {
+        /** The caption of the table. */
+        caption: string
+        formation: string
+        matches: number
+        places: SeasonPitchPlace[]
+        table: SeasonPitchTablePlace[]
+      }
+}
+
+/** A match whose line-up counts, with the formation as the pitch draws it. */
+type CountedMatch = LineUpMatch & { formation: string }
+
+/** The match with its formation when its line-up counts, and otherwise nothing. */
+function counted(match: LineUpMatch): CountedMatch[] {
+  const rows = parseFormation(match.formation)
+
+  return match.reported &&
+    rows !== null &&
+    match.players.length === lineUpSize &&
+    !(match.source !== null && sourcesWithoutPlaces.has(match.source))
+    ? [{ ...match, formation: rows.join('-') }]
+    : []
+}
+
+/**
+ * The matches in the formation that was used most. With as many of two, that of the latest
+ * match. The matches are in the order they were played.
+ */
+function inMostUsed(matches: readonly CountedMatch[]): CountedMatch[] {
+  const uses = new Map<string, number>()
+
+  for (const match of matches) {
+    uses.set(match.formation, (uses.get(match.formation) ?? 0) + 1)
+  }
+
+  const most = Math.max(0, ...uses.values())
+  const formation = matches.findLast((match) => uses.get(match.formation) === most)?.formation
+
+  return matches.filter((match) => match.formation === formation)
+}
+
+const matchWords = (count: number) => (count === 1 ? '1 wedstrijd' : `${count} wedstrijden`)
+
+/** What a text calls each competition after "in", in the order it names them. */
+const competitionGroups: readonly (readonly [string, readonly Competition[]])[] = [
+  ['de Eredivisie', ['Eredivisie']],
+  ['de Eerste divisie', ['Eerste divisie']],
+  ['de KNVB Beker', ['KNVB Beker']],
+  ['de Johan Cruijff Schaal', ['Johan Cruijff Schaal']],
+  ['de Champions League', ['Champions League']],
+  ['de Europacup II', ['Europacup II']],
+  ['de UEFA Cup', ['UEFA Cup']],
+  ['de Europa League', ['Europa League']],
+  ['de Intertoto Cup', ['Intertoto Cup']],
+  [
+    'de play-offs',
+    [
+      'Play-offs Champions League',
+      'Play-offs Conference League',
+      'Play-offs Europa League',
+      'Play-offs UEFA Cup',
+      'Nacompetitie',
+    ],
+  ],
+]
+
+/** A player who began at a place: how often, and the last time he did. */
+type Starts = { last: { match: number; player: LineUpPlayer }; starts: number }
+
+/**
+ * The names of the places of a formation in the order of its line-up: the goalkeeper, and each
+ * row from the defence to the attack, from left to right.
+ */
+export function placeLabels(formation: string): string[] {
+  if (formation === '4-2-3-1' || formation === '4-3-3') {
+    const defence = ['Linksback', 'Linker centrale verdediger', 'Rechter centrale verdediger', 'Rechtsback']
+
+    return [
+      'Doelman',
+      ...defence,
+      ...(formation === '4-3-3'
+        ? [
+            'Linker middenvelder',
+            'Centrale middenvelder',
+            'Rechter middenvelder',
+            'Linksbuiten',
+            'Spits',
+            'Rechtsbuiten',
+          ]
+        : [
+            'Linker verdedigende middenvelder',
+            'Rechter verdedigende middenvelder',
+            'Linksbuiten',
+            'Aanvallende middenvelder',
+            'Rechtsbuiten',
+            'Spits',
+          ]),
+    ]
+  }
+
+  const rows = parseFormation(formation) ?? []
+  const midfieldLines = rows.length - 2
+  const lineName = (line: number) => {
+    if (line === 0) {
+      return 'Verdediger'
+    }
+
+    if (line === rows.length - 1) {
+      return 'Aanvaller'
+    }
+
+    if (midfieldLines > 1 && line === 1) {
+      return 'Verdedigende middenvelder'
+    }
+
+    return midfieldLines > 1 && line === midfieldLines ? 'Aanvallende middenvelder' : 'Middenvelder'
+  }
+
+  return [
+    'Doelman',
+    ...rows.flatMap((size, line) =>
+      Array.from({ length: size }, (_, at) =>
+        size === 1 ? lineName(line) : `${lineName(line)} ${at + 1} van ${size}`,
+      ),
+    ),
+  ]
+}
+
+/**
+ * What the card shows for a season and a choice of competition, or undefined when the season
+ * has no card: fewer than five matches count over all competitions.
+ */
+export function seasonPitchFigures(
+  { matches, names }: SeasonLineUps,
+  season: string,
+  choice: CompetitionChoice,
+): SeasonPitchFigures | undefined {
+  if (inMostUsed(matches.flatMap(counted)).length < fewestMatches) {
+    return undefined
+  }
+
+  const played = matches.filter((match) => countsFor(match.competition, choice))
+  const usable = played.flatMap(counted)
+  const shown = inMostUsed(usable)
+  const chosen =
+    choice === 'all'
+      ? undefined
+      : choice === 'league'
+        ? leagueLabel(matches.map((match) => match.competition))
+        : competitionChoices.find((option) => option.choice === choice)!.label
+  const line = lineOf(season, chosen, played.length, usable.length, shown)
+
+  if (shown.length < fewestMatches) {
+    return { line }
+  }
+
+  const formation = shown[0]!.formation
+  // One player has one row in `players` of a season; one without a row is told by his name.
+  const keyOf = (player: LineUpPlayer) =>
+    player.playerId === null ? `name ${player.name}` : `player ${player.playerId}`
+  const starter = ({ last, starts }: Starts): SeasonPitchStarter => {
+    const known = names.get(last.player.id)
+    const name = nameOfPlayer(last.player.name, known)
+
+    return {
+      name,
+      ...pitchNameOf({ lead: leadOfNamesake(known), name }),
+      percentage: Math.round((starts / shown.length) * 100),
+      starts,
+    }
+  }
+  const places = placeLabels(formation).map((label, place) => ({
+    label,
+    starters: startersAt(shown, place, keyOf),
+  }))
+
+  return {
+    line,
+    pitch: {
+      caption: `Wie er per plek begon, ${matchWords(shown.length)}`,
+      formation,
+      matches: shown.length,
+      places: places.map(({ label, starters: [first, second] }) => ({
+        first: starter(first!),
+        label,
+        second: second !== undefined && second.starts * secondNameShare >= shown.length ? starter(second) : undefined,
+      })),
+      table: places.map(({ label, starters }) => ({ label, players: starters.map(starter) })),
+    },
+  }
+}
+
+/**
+ * The line under the heading. `played` are all the played matches of the choice, `usable` those
+ * with a line-up that counts, and `matches` those of `usable` in the formation of the pitch.
+ */
+function lineOf(
+  season: string,
+  chosen: string | undefined,
+  played: number,
+  usable: number,
+  matches: readonly CountedMatch[],
+): string {
+  const about = chosen === undefined ? season : `${season}, ${chosen}`
+  const count = matches.length
+
+  if (count < usable) {
+    return `${about}: de ${matchWords(count)} in ${matches[0]!.formation}, van de ${played} gespeelde.`
+  }
+
+  if (count < played) {
+    return `${about}: ${matchWords(count)} met een opstelling, van de ${played} gespeelde.`
+  }
+
+  if (chosen !== undefined) {
+    return `${about}: ${matchWords(count)}.`
+  }
+
+  const split = perCompetition(matches)
+
+  return split.startsWith('in ')
+    ? `${about}: ${matchWords(count)} ${split}.`
+    : `${about}: ${matchWords(count)}, ${split}.`
+}
+
+/** `16 in de Eredivisie en 2 in de KNVB Beker`, or for one competition `in de Eredivisie`. */
+function perCompetition(matches: readonly CountedMatch[]): string {
+  const groups = competitionGroups
+    .map(([name, among]) => ({ count: matches.filter((match) => among.includes(match.competition)).length, name }))
+    .filter(({ count }) => count > 0)
+
+  if (groups.length === 1) {
+    return `in ${groups[0]!.name}`
+  }
+
+  const parts = groups.map(({ count, name }) => `${count} in ${name}`)
+
+  return `${parts.slice(0, -1).join(', ')} en ${parts.at(-1)}`
+}
+
+/**
+ * Who began at this place, the one who did so most often first; with as often, the one who did
+ * so most recently.
+ */
+function startersAt(
+  matches: readonly CountedMatch[],
+  place: number,
+  keyOf: (player: LineUpPlayer) => string,
+): Starts[] {
+  const found = new Map<string, Starts>()
+
+  for (const [match, { players }] of matches.entries()) {
+    const player = players[place]!
+    const key = keyOf(player)
+
+    found.set(key, { last: { match, player }, starts: (found.get(key)?.starts ?? 0) + 1 })
+  }
+
+  return [...found.values()].toSorted((a, b) => b.starts - a.starts || b.last.match - a.last.match)
+}
