@@ -88,7 +88,8 @@ Voor de pagina van een eerder seizoen, `/wedstrijden/<seizoen>`, zet hij verzonn
 Dat seizoen krijgt vijf hele speelronden van alle 18 clubs (`fullRounds`), zodat de kaart Verloop op de ranglijst op de themapagina Seizoen een lijn heeft; het lopende seizoen heeft die kaart niet, want zijn verzonnen uitslagen zijn van zes clubs.
 Heeft de database al echte wedstrijden voor dat seizoen, van een import, dan laat hij die staan.
 Verzonnen wedstrijden van een eerdere run haalt hij na de laatste test wel weg.
-Voor de kaart Seizoen voor seizoen op Historie zet hij onze rij in de stand van twee en drie jaar geleden (`e2e/final-places.ts`), de oudste met twee afgetrokken punten, zodat de kaart een lijn van vier seizoenen heeft, en haalt ze na de laatste test weer weg.
+Voor de kaart Seizoen voor seizoen op Historie zet hij onze rij in de stand van twee en drie jaar geleden en van 1990/91 (`e2e/final-places.ts`), de een van drie jaar geleden met twee afgetrokken punten, en haalt ze na de laatste test weer weg.
+De grafiek begint zo in 1990/91, met een plek voor elk seizoen en een vlak voor elke hoofdtrainer van de seed, zodat `e2e/coach-slices.spec.ts` alle namen meet.
 `pnpm --filter site test-data --remove` haalt dat seizoen weg als al zijn wedstrijden verzonnen zijn, ook als een eerdere run ze erin zette, en laat het staan zodra er een echte wedstrijd van een import in staat.
 `e2e/season-picker.spec.ts` toetst de kiezer met en zonder JavaScript, het toetsenbord en de plek naast of onder de kop bij 320, 390 en 900 pixels.
 Een test die de opmaak meet of naar een kaart scrolt, wacht eerst op `hydrated(page)` uit `e2e/hydrated.ts`: tot React de pagina heeft opgebouwd, toont de kiezer nog zijn label en zijn knop, en is de pagina langer.
