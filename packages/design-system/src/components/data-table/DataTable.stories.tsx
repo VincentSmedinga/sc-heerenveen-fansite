@@ -1475,11 +1475,20 @@ export const TextTableWithBarsWhereThereIsRoom = meta.story({
     }
     await expect(getComputedStyle(narrow!.querySelector('td.hf-data-table-bar-wide')!).textAlign).toBe('start')
 
-    for (const bar of wide!.querySelectorAll('.hf-bar')) {
-      await expect(bar).toBeVisible()
+    // A window as wide as a phone has no room for the wide card, so the card keeps its width
+    // while the test measures it.
+    wide!.style.minInlineSize = wide!.style.maxInlineSize
+
+    try {
+      for (const bar of wide!.querySelectorAll('.hf-bar')) {
+        await expect(bar).toBeVisible()
+      }
+      // Also the bar behind a number with an asterisk starts where the others do.
+      await expect(new Set(barStarts(wide!)).size).toBe(1)
+    } finally {
+      wide!.style.minInlineSize = ''
     }
-    // Also the bar behind a number with an asterisk starts where the others do.
-    await expect(new Set(barStarts(wide!)).size).toBe(1)
+
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
   },
   render: () => (
