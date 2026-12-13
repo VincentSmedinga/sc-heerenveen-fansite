@@ -1,5 +1,7 @@
+// @vitest-environment jsdom
+import { cleanup, render } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
 import { RefereesCard } from './RefereesCard'
 import { legendsOf } from './test-legend'
@@ -9,7 +11,45 @@ const rows = [
   { drawn: 9, lost: 14, name: 'Danny Makkelie', played: 41, won: 18 },
 ]
 
+afterEach(cleanup)
+
+const topOf = (referees: number, cardRows = rows) =>
+  renderToStaticMarkup(<RefereesCard known={85} played={85} referees={referees} rows={cardRows} surface="soft" top />)
+
+/** The headers that sort, which are buttons in the browser. */
+const sortButtons = (top: boolean) =>
+  render(
+    <RefereesCard known={85} played={85} referees={2} rows={rows} surface="soft" top={top} />,
+  ).container.querySelectorAll('thead button').length
+
 describe('RefereesCard', () => {
+  it('sorts for one season, and not as the top of all seasons', () => {
+    expect(sortButtons(false)).toBe(6)
+    cleanup()
+    expect(sortButtons(true)).toBe(0)
+  })
+
+  it('ends the top of all seasons with a link to all referees, with the choice, when it leaves some out', () => {
+    const html = renderToStaticMarkup(
+      <RefereesCard competition="league" known={85} played={85} referees={1058} rows={rows} surface="soft" top />,
+    )
+
+    expect(html).toMatch(
+      /<a [^>]*href="\/wedstrijden\/rondom\/alle\/scheidsrechters\?competitie=eredivisie"[^>]*>(?:<[^>]*>)*Alle 1\.058 /,
+    )
+    // The link is the last thing on the card, after the line about the top.
+    expect(html.indexOf('minstens 5 wedstrijden')).toBeLessThan(html.indexOf('Alle 1.058'))
+    expect(html).toContain('data-hf-card-share-skip')
+  })
+
+  it('has no link when the card shows them all, or on the card of a season', () => {
+    expect(topOf(2)).not.toContain('/wedstrijden/rondom/alle/scheidsrechters')
+    expect(topOf(0, [])).not.toContain('/wedstrijden/rondom/alle/scheidsrechters')
+    expect(
+      renderToStaticMarkup(<RefereesCard known={85} played={85} referees={5} rows={rows} surface="soft" />),
+    ).not.toContain('/wedstrijden/rondom/alle/scheidsrechters')
+  })
+
   it('is nothing without a referee', () => {
     expect(renderToStaticMarkup(<RefereesCard known={0} played={14} referees={0} rows={[]} surface="soft" />)).toBe('')
   })
@@ -47,9 +87,6 @@ describe('RefereesCard', () => {
       renderToStaticMarkup(<RefereesCard known={85} played={85} referees={2} rows={rows} surface="soft" />),
     ).not.toContain('kennen we')
   })
-
-  const topOf = (referees: number, cardRows = rows) =>
-    renderToStaticMarkup(<RefereesCard known={85} played={85} referees={referees} rows={cardRows} surface="soft" top />)
 
   it('says which referees the top of all seasons is of', () => {
     expect(topOf(158)).toContain(

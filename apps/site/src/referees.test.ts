@@ -2,7 +2,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 
 import { describe, expect, it } from 'vitest'
 
-import { refereesOf } from './referees'
+import { comparedRefereesOf, refereesOf } from './referees'
 
 const match = (referee: null | string, goalsFor: number, goalsAgainst: number, extra = {}) =>
   ({
@@ -116,5 +116,34 @@ describe('refereesOf', () => {
 
   it('has no rows when no match has a referee', () => {
     expect(refereesOf([match(null, 1, 0)], 'all')).toMatchObject({ known: 0, played: 1, referees: 0, rows: [] })
+  })
+})
+
+describe('comparedRefereesOf', () => {
+  const inSeason = (season: string, count: number, referee: string) =>
+    times(count, referee).map((item) => ({ ...item, season }))
+
+  it('has every referee with at least 5 matches, and leaves out one with 4', () => {
+    const { known, referees, rows } = comparedRefereesOf(
+      [...inSeason('2001/02', 5, 'A Vijf'), ...inSeason('2001/02', 4, 'B Vier'), ...inSeason('2001/02', 6, 'C Zes')],
+      'all',
+    )
+
+    expect(rows.map(({ name }) => name)).toEqual(['C Zes', 'A Vijf'])
+    expect(referees).toBe(2)
+    expect(known).toBe(15)
+  })
+
+  it('says that a season gave two points only when a referee it compares has a match in it', () => {
+    const points = (matches: ReturnType<typeof inSeason>) => comparedRefereesOf(matches, 'all').points
+
+    expect(points([...inSeason('2001/02', 5, 'A Vijf'), ...inSeason('1994/95', 1, 'B Een')])).toEqual({
+      includesTwoPointSeasons: false,
+      perWin: 3,
+    })
+    expect(points([...inSeason('2001/02', 4, 'A Vijf'), ...inSeason('1994/95', 1, 'A Vijf')])).toEqual({
+      includesTwoPointSeasons: true,
+      perWin: 3,
+    })
   })
 })

@@ -1448,6 +1448,18 @@ await withEmptyDatabase((database) =>
     assert.match(allAroundHtml, /<summary>Per seizoen/)
     assert.match(allAroundHtml, /Het meest ooit: /)
     assert.doesNotMatch(allAroundHtml, /id="formaties"/)
+    // The list page of the referees (#2058): below all seasons, with a way back to the card
+    // and the bar of the page of all seasons.
+    const allRefereesPage = await fetch(`${origin}/wedstrijden/rondom/alle/scheidsrechters`)
+    const allRefereesHtml = await allRefereesPage.text()
+    assert.equal(allRefereesPage.status, 200)
+    assert.deepEqual(allRefereesHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
+      '<h1 class="hf-heading-1">Scheidsrechters sinds 1990/91</h1>',
+    ])
+    assert.match(allRefereesHtml, /href="\/wedstrijden\/rondom\/alle#scheidsrechters"/)
+    assert.deepEqual(barOf(allRefereesHtml), barOf(allAroundHtml))
+    assert.doesNotMatch(allRefereesHtml, /<h2/)
+    assert.equal((await fetch(`${origin}/wedstrijden/rondom/alle/scheidsrechters?competitie=onzin`)).status, 404)
     // The theme page Seizoen (#1816): the season picker as its one choice, without "Alle
     // seizoenen", four key figures of the league and the cards of level 2, the two tables of
     // how the matches go side by side. The made-up results of the current season are of six

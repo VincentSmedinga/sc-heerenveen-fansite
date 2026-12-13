@@ -4,6 +4,7 @@ import type { PointsPerWin } from '@fansite/db/season'
 import { type CompetitionChoice } from './competition'
 import { resultOf } from './match-result'
 import { playedMatchesOf } from './matches'
+import { pointsOverSeasons } from './points'
 
 /** One referee of the card Scheidsrechters: our matches under him and how they ended. */
 export type RefereeRow = { drawn: number; lost: number; name: string; played: number; won: number }
@@ -20,6 +21,23 @@ export const pointsPerMatchOf = ({ drawn, played, won }: RefereeRow, pointsPerWi
 
 /** The last word of a name, by which referees with as many points and matches are ordered. */
 const lastName = (name: string) => name.split(/\s+/u).at(-1) ?? name
+
+/**
+ * Every referee of all seasons with at least `topRefereeMinimum` matches, in the order of the
+ * card, which is what the card of all seasons shows the top of and the list page shows whole
+ * (#2058). `points` is how they are counted: three for a win in every season, and the card and
+ * the page say so when one of their matches gave two, so only the matches of these referees
+ * count for that.
+ */
+export function comparedRefereesOf(matches: readonly (PublicMatch & { season: string })[], choice: CompetitionChoice) {
+  const compared = refereesOf(matches, choice, { top: Number.POSITIVE_INFINITY })
+  const names = new Set(compared.rows.map(({ name }) => name))
+  const points = pointsOverSeasons(
+    playedMatchesOf(matches, choice).filter((match) => names.has(match.referee?.trim() ?? '')),
+  )
+
+  return { ...compared, points }
+}
 
 /**
  * What the card Scheidsrechters counts (#1214): our played matches of one choice of competition
