@@ -249,6 +249,20 @@ const timeRules: Record<string, TimeRule> = {
 }
 
 /**
+ * Sources of which a known item keeps the earliest of the stored time and the time in the feed,
+ * by the domain of the source. ESPN NL gives one time per item, and it moves with every edit,
+ * so an older article would climb in the list of news again (see `docs/bronnen.md`, ESPN NL).
+ * Its two feeds also give different times for one article. Every other source gets the time of
+ * its feed, also a later one, as a live blog that becomes a report needs.
+ */
+const earliestTimeSources = new Set(['www.espn.nl'])
+
+/** Whether a known item of this source keeps its earliest time (`earliestTimeSources`). */
+export function keepsEarliestTimeFor(sourceDomain: string): boolean {
+  return earliestTimeSources.has(sourceDomain)
+}
+
+/**
  * Reads the items of a feed: RSS or Atom, in the encoding the response names. An item without a
  * headline or a usable link, or that doesn't fit its columns, is left out and reported in
  * `skipped`. The rest of the feed goes on.

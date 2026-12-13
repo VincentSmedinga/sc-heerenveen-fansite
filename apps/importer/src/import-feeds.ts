@@ -43,6 +43,7 @@ import { withOpponentPreviousDay } from './league-results.ts'
 import { importOpponentPersons } from './link-opponent-persons.ts'
 import { importPlayerList } from './player-list.ts'
 import {
+  keepsEarliestTimeFor,
   paywallCategoryFor,
   paywallNamespaceFor,
   readFeed,
@@ -259,7 +260,10 @@ export async function importFeed(
   }
 
   const counts = await db.transaction(async (transaction) => {
-    const stored = await storeItems(transaction, feed, read.items, now, seasonMatches, threadRule)
+    const stored = await storeItems(transaction, feed, read.items, now, seasonMatches, {
+      keepsEarliestTime: keepsEarliestTimeFor(domain),
+      threadRule,
+    })
 
     await transaction
       .update(feeds)
@@ -890,9 +894,11 @@ async function storeDiscussions(db: Executor, feed: StoredFeed, found: ForumDisc
  * them. An item is new when the source has no item with its key yet. The key is unique per
  * source, so an item that moves to another feed of the same source is the same item.
  *
- * A known item keeps its time of publication when the feed gives none this time. An item
- * without a valid time gets the time we first saw it. An item that an editor hid is never
- * changed, whatever the source offers, and counts as unchanged.
+ * A known item keeps its time of publication when the feed gives none this time. With
+ * `keepsEarliestTime` (see `keepsEarliestTimeFor`) it also keeps it when the feed gives a later
+ * one, so only an earlier time replaces it; a new headline, link or relevance still comes in.
+ * An item without a valid time gets the time we first saw it. An item that an editor hid is
+ * never changed, whatever the source offers, and counts as unchanged.
  *
  * Every item gets its relevance: `relevant` for a feed without a filter, and for an item that a
  * feed without a filter of the same source offers (it stays with that feed, whichever runs
@@ -912,7 +918,7 @@ async function storeItems(
   found: FeedItem[],
   now: Date,
   seasonMatches: readonly MatchDay[],
-  threadRule: ThreadRule | undefined,
+  { keepsEarliestTime, threadRule }: { keepsEarliestTime: boolean; threadRule: ThreadRule | undefined },
 ) {
   const counts = { added: 0, unchanged: 0, updated: 0 }
   const relevance: RelevanceCounts = { doubtful: 0, irrelevant: 0, relevant: 0 }
@@ -950,7 +956,9 @@ async function storeItems(
 
     const rows = batch.map((item) => {
       const before = known.get(item.key)
-      const publishedAt = item.publishedAt ?? before?.publishedAt ?? now
+      const offered = item.publishedAt ?? before?.publishedAt ?? now
+      const publishedAt =
+        keepsEarliestTime && before !== undefined && before.publishedAt < offered ? before.publishedAt : offered
       // Worked out again for an item without a time in the feed, because a key can need the
       // time we store.
       const threadKey =
