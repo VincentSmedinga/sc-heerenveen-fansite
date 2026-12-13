@@ -379,7 +379,11 @@ Al in het register (#311), met het filter `club`.
   Voor andere feeds leest de importer `EST` nog steeds niet, dus daar geldt het moment waarop we het bericht voor het eerst zagen.
   Een run bewaarde alle 25 berichten, zonder er een over te slaan, en alle 25 tijden waren geldig.
   Er bestaat geen kolom voor de beschrijving, de auteur of het logo, dus de importer bewaart ze niet.
-  Verschuift ESPN de tijd van een bericht, dan verschuift hij op de site mee, zoals bij elke bron.
+  ESPN zet de tijd van een bericht vooruit als het dat aanpast.
+  Daarom bewaart de importer van een bekend bericht de vroegste tijd: de bewaarde of die uit de feed (`earliestTimeSources` in `apps/importer/src/read-feed.ts`, #2081).
+  Een eerdere tijd uit de feed neemt hij over, een latere niet.
+  Zo blijft een aangepast bericht op zijn plek in het nieuws.
+  Kop, link en relevantie volgen de feed wel.
 
 ### De Gelderlander
 

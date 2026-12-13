@@ -436,6 +436,27 @@ describe('the full names of clubs', () => {
       expect(await database.db.select().from(matches).where(eq(matches.clubId, old))).toHaveLength(1)
     })
 
+    it('renames a club that differs from its full name in an accent only (#2072)', async () => {
+      // The list of the old fansite wrote the a with a tilde. The lookup and the collation of
+      // the database take both spellings for the same name, the rename must not.
+      const id = await club('FK Metalurgs Liepãja', 'fk-metalurgs-liepaja', { seasons: ['2001/02'] })
+      const rename = () =>
+        database.db.transaction((transaction) =>
+          repairClubs(transaction, [{ aliases: [], name: 'FK Metalurgs Liepāja' }]),
+        )
+
+      expect(await rename()).toEqual(["club 'FK Metalurgs Liepãja' is now called 'FK Metalurgs Liepāja'"])
+      expect(await database.db.select().from(clubs)).toMatchObject([
+        { id, name: 'FK Metalurgs Liepāja', slug: 'fk-metalurgs-liepaja' },
+      ])
+      expect(await names(id)).toEqual([])
+
+      const after = await state()
+
+      expect(await rename()).toEqual([])
+      expect(await state()).toEqual(after)
+    })
+
     it('keeps the address of a club that another club has, and says so', async () => {
       await club('Lillestrøm SK', 'lillestr-m-sk')
       await club('Andere club', 'lillestrom-sk')
