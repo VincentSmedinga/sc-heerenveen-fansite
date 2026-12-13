@@ -125,9 +125,12 @@
       padding-block-start: var(--hf-space-s);
     }
 
-    /* Larger text on a phone: a long name breaks, and the table never gets wider than its card. */
+    /*
+     * A name longer than the room breaks. A word is not broken to make room for the figures:
+     * with larger text on a phone the table then scrolls in its own block.
+     */
     td:first-child {
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
     }
   }
 }

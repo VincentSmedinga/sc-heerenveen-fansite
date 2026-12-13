@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef } from 'react'
 
 import { classNames } from '../classNames'
 import { PlayerName } from '../player-name/PlayerName'
+import { TableScroll } from '../table-scroll/TableScroll'
 import { type SeasonPitchStarter } from './SeasonPitch'
 
 /** A place with everyone who started there, who did so most often first. */
@@ -21,41 +22,44 @@ export type SeasonPitchTableProps = Omit<ComponentPropsWithoutRef<'table'>, 'chi
 /**
  * The facts of a season pitch as a table: a group of rows for each place, headed by the name of
  * the place, with each player who started there, the number of times and the share. A player
- * with a page is a link. It does not sort, because the rows stand by place. season-pitch.css
- * gives it its look.
+ * with a page is a link. It does not sort, because the rows stand by place. In a block that is
+ * too narrow for it, such as with large text on a phone, the table scrolls on its own.
+ * season-pitch.css gives it its look.
  */
 export const SeasonPitchTable = ({ caption, className, places, ...props }: SeasonPitchTableProps) => (
-  <table {...props} className={classNames('hf-season-pitch-table', className)}>
-    <caption className="hf-visually-hidden">{caption}</caption>
-    <thead>
-      <tr>
-        <th scope="col">Speler</th>
-        <th className="hf-numeric" scope="col">
-          Basis
-        </th>
-        <th className="hf-numeric" scope="col">
-          Aandeel
-        </th>
-      </tr>
-    </thead>
-    {places.map((place) => (
-      <tbody key={place.label}>
+  <TableScroll className="hf-table-block" label={caption}>
+    <table {...props} className={classNames('hf-season-pitch-table', className)}>
+      <caption className="hf-visually-hidden">{caption}</caption>
+      <thead>
         <tr>
-          <th colSpan={3} scope="rowgroup">
-            {place.label}
+          <th scope="col">Speler</th>
+          <th className="hf-numeric" scope="col">
+            Basis
+          </th>
+          <th className="hf-numeric" scope="col">
+            Aandeel
           </th>
         </tr>
-        {place.players.map((player, index) => (
-          // Two players of a place can have the same name, so a row is told by its index.
-          <tr key={index}>
-            <td>
-              <PlayerName givenName={player.name.givenName} href={player.name.href} surname={player.name.surname} />
-            </td>
-            <td className="hf-numeric">{player.starts}</td>
-            <td className="hf-numeric">{player.percentage}%</td>
+      </thead>
+      {places.map((place) => (
+        <tbody key={place.label}>
+          <tr>
+            <th colSpan={3} scope="rowgroup">
+              {place.label}
+            </th>
           </tr>
-        ))}
-      </tbody>
-    ))}
-  </table>
+          {place.players.map((player, index) => (
+            // Two players of a place can have the same name, so a row is told by its index.
+            <tr key={index}>
+              <td>
+                <PlayerName givenName={player.name.givenName} href={player.name.href} surname={player.name.surname} />
+              </td>
+              <td className="hf-numeric">{player.starts}</td>
+              <td className="hf-numeric">{player.percentage}%</td>
+            </tr>
+          ))}
+        </tbody>
+      ))}
+    </table>
+  </TableScroll>
 )

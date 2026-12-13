@@ -16,6 +16,7 @@ import { addIncompleteReport } from './incomplete-report'
 import { addLiveReport } from './live-report'
 import { addOlderMeetings } from './older-meetings'
 import { addPersons } from './persons'
+import { addSeasonLineUps } from './season-line-ups'
 import { addStadiums } from './stadiums'
 import { addStandings } from './standings'
 import { addTestSources } from './test-sources'
@@ -39,7 +40,8 @@ import { addVisits } from './visits'
 // club-names.ts), and a made-up report that is still being filled in (see
 // incomplete-report.ts), and a made-up match that is being played, with its report (see
 // live-report.ts), and made-up persons without a line or a country (see persons.ts), and two
-// made-up quizzes of the Fantest (see fantest.ts).
+// made-up quizzes of the Fantest (see fantest.ts), and a season of made-up line-ups (see
+// season-line-ups.ts).
 // The homepage keeps its headlines and discussions in memory for five minutes, so nothing may
 // ask for the homepage before this has run: the site is started with robots.txt as its address
 // to wait for (see playwright.config.ts). The function it returns is the teardown.
@@ -68,8 +70,10 @@ export default async function globalSetup() {
   const removeLiveReport = await addLiveReport()
   const removePersons = await addPersons()
   const removeFantest = await addFantest()
+  const removeSeasonLineUps = await addSeasonLineUps()
 
   return async () => {
+    await removeSeasonLineUps()
     await removeFantest()
     await removePersons()
     await removeLiveReport()

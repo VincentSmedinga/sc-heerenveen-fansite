@@ -10,7 +10,8 @@
 // the season before this one only while all its matches are made up, and a list of stadiums
 // and a list of names of its own for SV Proefdorp, and made-up persons without a line or a
 // country for the work list of the admin, and made-up scorers in older seasons for
-// /spelers/historie/clubtopscorers. The season before this one also gets a made-up
+// /spelers/historie/clubtopscorers, and a season of made-up line-ups for the card "Wie stond
+// waar?" (/spelers/speeltijd/2009-10). The season before this one also gets a made-up
 // squad, for the card Mutaties on /spelers; `--remove` takes out all
 // players of that season when the made-up players who left are among them. The database holds
 // nothing else of them: it is the one you develop with.
@@ -31,6 +32,7 @@ import { addHeadlines } from '../e2e/headlines.ts'
 import { addHeldChange } from '../e2e/held-changes.ts'
 import { addOlderMeetings } from '../e2e/older-meetings.ts'
 import { addPersons } from '../e2e/persons.ts'
+import { addSeasonLineUps } from '../e2e/season-line-ups.ts'
 import { addStadiums } from '../e2e/stadiums.ts'
 
 const remove = process.argv.includes('--remove')
@@ -53,6 +55,7 @@ for (const add of [
   addStadiums,
   addClubNames,
   addPersons,
+  addSeasonLineUps,
 ]) {
   const removeAgain = await add()
 

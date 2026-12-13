@@ -175,7 +175,7 @@ export async function PlayerPlayingTimePage({
             )}
           </>
         ),
-        label: 'Wie waar stond, alle spelers in de verslagen en de cijfers van de fans',
+        label: `${pitch === undefined ? 'Alle' : 'Wie waar stond, alle'} spelers in de verslagen en de cijfers van de fans`,
       }}
       side={{
         cards: (

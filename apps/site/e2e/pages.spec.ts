@@ -12,6 +12,7 @@ import { liveReportMatchId, liveReportPath } from './live-report'
 import { cupReportMatchId, cupReportPath, matchId, playedMatchId, previewPath, reportPath } from './matches'
 import { mergePair, playerPages } from './persons'
 import { squadPlayerId } from './players'
+import { lineUpSeasonSlug } from './season-line-ups'
 
 // Every page of the site, one line each, and the status code it must answer. A new page is one
 // line here. An address that doesn't exist is the page "niet gevonden"; the status code also
@@ -195,6 +196,10 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/spelers/speeltijd', status: 200 },
   { path: `/spelers/speeltijd/${earlierSeasonSlug()}`, status: 200 },
   { path: '/spelers/speeltijd/1992-93', status: 200 },
+  // The season of the made-up line-ups: the card "Wie stond waar?" (#2074), and for the cup,
+  // with one match, the card without a pitch.
+  { path: `/spelers/speeltijd/${lineUpSeasonSlug}`, status: 200 },
+  { path: `/spelers/speeltijd/${lineUpSeasonSlug}?competitie=beker`, status: 200 },
   { path: '/spelers/speeltijd?competitie=eredivisie', status: 200 },
   { path: `/spelers/speeltijd/kies?seizoen=${earlierSeasonSlug()}&competitie=eredivisie`, status: 200 },
   { path: '/spelers/speeltijd/kies?seizoen=alle', status: 200 },

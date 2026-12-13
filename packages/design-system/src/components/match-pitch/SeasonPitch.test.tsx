@@ -123,6 +123,8 @@ describe('SeasonPitch', () => {
     )
 
     expect(screen.getByRole('table', { name: 'Wie er per plek begon, 18 wedstrijden' })).toBeTruthy()
+    // With large text on a phone the table scrolls on its own, and the page does not.
+    expect(container.querySelector('table')?.parentElement?.classList.contains('hf-table-scroll')).toBe(true)
     expect(container.querySelector('caption')?.classList.contains('hf-visually-hidden')).toBe(true)
     expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Speler', 'Basis', 'Aandeel'])
     expect(container.querySelector('th[scope="rowgroup"]')?.textContent).toBe('Linksbuiten')

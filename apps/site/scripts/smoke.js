@@ -18,6 +18,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 
+import { lineUpSeasonSlug, seedSeasonLineUps } from '../e2e/season-line-ups.ts'
 import { anchorProblems, matchPageAnchors, publishedAnchors } from '../src/anchors.ts'
 import { iconCache, themeScriptCache } from '../src/cache-headers.ts'
 import { pages, shareImage } from '../src/pages.ts'
@@ -2599,6 +2600,45 @@ await withEmptyDatabase((database) =>
     assert.doesNotMatch(missingHtml, /could not be found/)
 
     await checkCounting(database)
+  }),
+)
+
+// The card "Wie stond waar?" of Spelers › Speeltijd (#2074), on a database of its own with a
+// season of made-up line-ups: the pitch above Alle spelers for the season, and for the cup,
+// with one match, only the line and the reason.
+await withEmptyDatabase((database) =>
+  withServer({ database, siteEnv: 'acceptance' }, async (server) => {
+    await waitUntilUp(server)
+
+    const { close, db } = connect(database)
+
+    try {
+      await seedSeasonLineUps(db)
+    } finally {
+      await close()
+    }
+
+    const page = `${origin}/spelers/speeltijd/${lineUpSeasonSlug}`
+    const textOf = (html) =>
+      html
+        .replaceAll(/<!-- -->/g, '')
+        .replaceAll(/<[^>]*>/g, ' ')
+        .replaceAll(/\s+/g, ' ')
+    const response = await fetch(page)
+    const html = await response.text()
+
+    assert.equal(response.status, 200)
+    assert.match(html, /aria-labelledby="wie-stond-waar">.*aria-labelledby="alle-spelers">/s)
+    assert.match(textOf(html), /2009\/10: 7 wedstrijden, 6 in de Eredivisie en 1 in de KNVB Beker\./)
+    assert.match(
+      textOf(html),
+      /Linksbuiten: Wim Vleugel, 5 van 7 wedstrijden, 71%\. Ook Olivier Invaller, 2 van 7, 29%/,
+    )
+    assert.match(html, /<details [^>]*data-hf-card-share-skip/)
+
+    const cup = textOf(await (await fetch(`${page}?competitie=beker`)).text())
+
+    assert.match(cup, /2009\/10, Beker: 1 wedstrijd\. Voor percentages zijn dit er te weinig\./)
   }),
 )
 
