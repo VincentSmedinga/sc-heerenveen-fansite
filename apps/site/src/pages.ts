@@ -103,6 +103,11 @@ export const pages = [
   },
   {
     description:
+      'De clubtopscorer van sc Heerenveen 1 in elk seizoen sinds 1990/91, het nieuwste bovenaan. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/spelers/historie/clubtopscorers',
+  },
+  {
+    description:
       'Alle spelers die ooit in de selectie van sc Heerenveen stonden, op achternaam, met hun linie en jaren. Bron: Wikipedia en sc Heerenveen Fansite.',
     path: '/spelers/overzicht',
   },

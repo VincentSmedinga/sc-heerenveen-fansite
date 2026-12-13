@@ -8,7 +8,6 @@ import {
   Link,
   List,
   PlayerName,
-  ShowAll,
   tableColumns,
   Text,
   TopScorersTable,
@@ -41,7 +40,7 @@ import { formatTableDay } from './match-format'
 import { scorersCoverage } from './matches'
 import { imageCredit } from './MatchViews'
 import { textSortName } from './player-name'
-import { allScorersPath } from './season-page'
+import { allScorersPath, clubTopScorersPath } from './season-page'
 import { seasonAddress } from './seasons'
 
 // The cards of the page Spelers · Cijfers with the choice "Alle seizoenen" (#1219). They count
@@ -126,14 +125,10 @@ export function AllTimeScorersCard({
 const unknownScorers = 'Van een deel van de wedstrijden van dit seizoen kennen we de doelpuntenmakers niet.'
 
 /**
- * The card Clubtopscorer per seizoen: a row for each season, the newest first, with the
- * season (a link to its figures), the player or players who shared the first place and their
- * goals. The last five seasons show and a button shows the rest in the same table, which
- * sorts every season. The goals of a season whose scorers we don't all know have a footnote
- * that says so (see `DataTable`). The card is for the theme page Historie of Spelers, which has
- * no switch, so the card counts every competition and says so in its line of data under the
- * table, and a row links to Doelpunten of its season (`path`, without a choice of competition):
- * the screen shows the season, and a screen reader hears "Doelpunten van 2024/25".
+ * The card Clubtopscorer per seizoen: the club top scorer of the last five seasons, the newest
+ * first (see `ClubTopScorersTable`). When there are more seasons, the card ends with a link to
+ * the page that has them all. The card is for the theme page Historie of Spelers, which has no
+ * switch, so the card counts every competition and says so in its line of data under the table.
  */
 export function ClubTopScorersCard({
   competition,
@@ -158,38 +153,77 @@ export function ClubTopScorersCard({
       <Text>
         {seasons.length === 1 ? 'De clubtopscorer van 1 seizoen' : `De clubtopscorer van ${seasons.length} seizoenen`}
       </Text>
-      <ShowAll
-        moreLabel={`Toon alle ${seasons.length} seizoenen`}
-        shown={clubTopScorerSeasonsShown}
-        total={seasons.length}
-      >
-        <DataTable
-          appearance="text"
-          caption={`De clubtopscorer per seizoen van sc Heerenveen, in ${wordsOf(competition, matches)}, met zijn doelpunten`}
-          columns={[{ date: true, name: 'Seizoen' }, 'Speler', tableColumns.goals]}
-          rows={seasons.map(({ goals, incomplete, players, season }) => ({
-            cells: [
-              {
-                content: (
-                  <JoinedNames
-                    names={players.map((player) => ({
-                      key: player.id,
-                      name: <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />,
-                    }))}
-                  />
-                ),
-                sortValue: players.map((player) => textSortName(player.surname)).join(', '),
-              },
-              { content: goals, footnote: incomplete ? unknownScorers : undefined, sortValue: goals },
-            ],
-            header: season,
-            href: seasonAddress(path, season, current),
-            linkPrefix: 'Doelpunten van',
-          }))}
-        />
-      </ShowAll>
+      {/* A short series in its own order, the newest first: it sorts on its list page. */}
+      <ClubTopScorersTable
+        competition={competition}
+        current={current}
+        matches={matches}
+        path={path}
+        seasons={seasons.slice(0, clubTopScorerSeasonsShown)}
+        sortable={false}
+      />
       <DataLine limits={['in alle wedstrijden']} />
+      {seasons.length > clubTopScorerSeasonsShown ? (
+        <ListLink competition={competition} path={clubTopScorersPath}>
+          {`Alle ${formatNumber(seasons.length)} seizoenen`}
+        </ListLink>
+      ) : null}
     </Card>
+  )
+}
+
+/**
+ * The table of the club top scorers: a row for each of these seasons, with the season (a link
+ * to Doelpunten of that season, without a choice of competition), the player or players who
+ * shared the first place and their goals. The screen shows the season, and a screen reader
+ * hears "Doelpunten van 2024/25". The goals of a season whose scorers we don't all know have a
+ * footnote that says so (see `DataTable`). A row with more players sorts on the family name of
+ * the first. The card shows its newest seasons and does not sort; the list page has them all
+ * and sorts on every column.
+ */
+export function ClubTopScorersTable({
+  competition,
+  current,
+  matches,
+  path,
+  seasons,
+  sortable = true,
+}: {
+  competition: CompetitionChoice
+  /** The current season, whose figures have the address of the page itself. */
+  current: string
+  matches: readonly AllTimeMatch[]
+  /** The theme page that a row links to, with its season. */
+  path: string
+  seasons: readonly ClubTopScorerSeason[]
+  sortable?: boolean
+}) {
+  return (
+    <DataTable
+      appearance="text"
+      caption={`De clubtopscorer per seizoen van sc Heerenveen, in ${wordsOf(competition, matches)}, met zijn doelpunten`}
+      columns={[{ date: true, name: 'Seizoen' }, 'Speler', tableColumns.goals]}
+      rows={seasons.map(({ goals, incomplete, players, season }) => ({
+        cells: [
+          {
+            content: (
+              <JoinedNames
+                names={players.map((player) => ({
+                  key: player.id,
+                  name: <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />,
+                }))}
+              />
+            ),
+            sortValue: players.map((player) => textSortName(player.surname)).join(', '),
+          },
+          { content: goals, footnote: incomplete ? unknownScorers : undefined, sortValue: goals },
+        ],
+        header: season,
+        href: seasonAddress(path, season, current),
+        linkPrefix: 'Doelpunten van',
+      }))}
+      sortable={sortable}
+    />
   )
 }
 

@@ -84,7 +84,7 @@ export function allTimeScorersOf(
   }
 }
 
-/** How many seasons the card Clubtopscorer per seizoen shows before its button. */
+/** How many seasons the card Clubtopscorer per seizoen shows. */
 export const clubTopScorerSeasonsShown = 5
 
 /** The top scorer or scorers of one season, with the goals they share. */
