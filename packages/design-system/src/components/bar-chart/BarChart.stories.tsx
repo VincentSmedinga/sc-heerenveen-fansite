@@ -611,7 +611,7 @@ export const Slices = meta.story({
 })
 
 export const SlicesMedium = meta.story({
-  name: 'Vlakken met namen op een kaart van een tablet, vijf rijen, een naam die wegblijft',
+  name: 'Vlakken met namen op een kaart van een tablet, vijf rijen, twee namen die wegblijven',
   render: () => <CoachSlices inline="40rem" />,
 })
 
