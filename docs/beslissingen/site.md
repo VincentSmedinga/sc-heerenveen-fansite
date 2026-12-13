@@ -11128,4 +11128,6 @@
 - **Keuzes bij het bouwen** (13 december 2026):
   - Haalt niemand de 5, dan staat op de pagina alleen de zin van de kaart, zonder de regel over onbekende scheidsrechters.
     Die zin staat er ook als er nog geen wedstrijden zijn.
+  - De regel onder de kop noemt de grens van 5 wedstrijden, zoals het issue hem vraagt.
+    Dat is een uitzondering op de ene zin zonder beperking onder een kop (_Inleidingen en toelichtingen_ in het hoofdstuk Redactie): zonder de grens lijkt de tabel elke scheidsrechter te tonen.
   - De verzonnen gegevens van de controles geven de oudere wedstrijden tegen Testdorp FC een scheidsrechter, zodat drie scheidsrechters de 5 halen en de pagina een tabel heeft.

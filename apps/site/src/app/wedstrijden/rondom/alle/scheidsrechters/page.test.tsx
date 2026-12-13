@@ -119,6 +119,20 @@ describe('the page /wedstrijden/rondom/alle/scheidsrechters', () => {
     expect(text(html)).toMatch(/Van 1 van de \d+ wedstrijden kennen we de scheidsrechter niet\./)
   })
 
+  it('says under the table how the points count only when a season gave two for a win', async () => {
+    expect(text(await render())).not.toContain('Punten:')
+
+    vi.mocked(getAllMatches).mockResolvedValue([
+      ...matches,
+      ...under('Aad Zwart', 1, { matchDate: '1994-09-01', season: '1994/95' }),
+    ])
+
+    const html = await render()
+
+    expect(text(html)).toContain('Punten: 3 voor winst en 1 voor gelijk, ook tot en met 1994/95.')
+    expect(html.indexOf('Punten:')).toBeGreaterThan(html.indexOf('</table>'))
+  })
+
   it('sorts every column in the browser, a name on the surname', async () => {
     const { container } = mount(await Route({ searchParams: Promise.resolve({}) }))
     const buttons = [...container.querySelectorAll<HTMLButtonElement>('thead button')]
