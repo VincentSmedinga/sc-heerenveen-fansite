@@ -243,14 +243,25 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(html.indexOf('id="doelpunten-per-linie"')).toBeGreaterThan(html.indexOf('style="grid-area:side"'))
   })
 
-  it('has the card Hattricks of all seasons with the number, the players with the most and every hattrick', async () => {
-    const card = cardOf(await render(), 'hattricks')
+  it('has the card Hattricks of all seasons with the number, the players with the most and a link to every hattrick', async () => {
+    const html = await render()
+    const card = cardOf(html, 'hattricks')
 
     expect(card).toContain('Hattricks 1 hattrick')
+    expect(card).toContain('Pier Drie')
     expect(card).toContain('De hattrick')
-    expect(card).toContain('Pier Drie 12 september 2003 · sc Heerenveen 4–0 FC Proef')
+    expect(html).toContain('href="/spelers/doelpunten/alle/hattricks"')
+    // The matches are on the page of the list, not on the card.
+    expect(card).not.toContain('12 september 2003')
+    expect(card).not.toContain('FC Proef')
     // Dubbelslagen are for a season only.
     expect(card).not.toContain('Dubbelslagen')
+  })
+
+  it('keeps the choice of competition on the link of the card Hattricks', async () => {
+    const html = await render({ competitie: 'eredivisie' })
+
+    expect(html).toContain('href="/spelers/doelpunten/alle/hattricks?competitie=eredivisie"')
   })
 
   it('has the card Strafschoppen with the sentence of the share and the players with the most penalties above the number of matches it counts', async () => {

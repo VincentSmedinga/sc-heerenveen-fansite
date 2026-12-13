@@ -121,7 +121,7 @@ export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promi
   const hattricks = hattricksOf(matches, competition)
   const penalties = penaltiesOf(matches, competition)
   const winners = matchWinnersOf(matches, competition)
-  const reportHrefs = await readReportHrefs(allPlayerGoalsPath, records, [...hattricks.list, ...winners.list])
+  const reportHrefs = await readReportHrefs(allPlayerGoalsPath, records, winners.list)
   const coverage = { known: goals.known, played: goals.played }
   const goalsPerLine = goalsByLineOf(matches, competition, traits)
   const goalsPerCountry = goalsByCountryOf(matches, competition, traits)
@@ -133,7 +133,6 @@ export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promi
         hattricks={hattricks}
         key="hattricks"
         matches={matches}
-        reportHrefs={reportHrefs}
       />
     ),
     goals.goals > 0 && (

@@ -153,8 +153,10 @@ describe('hattricksOf', () => {
       ['Vier', 4, '2011-09-12'],
       ['Drie', 3, '2010-09-12'],
     ])
-    expect(list[0]?.match.label).toBe('HZVV 0–4 sc Heerenveen')
-    expect(list[1]?.match.label).toBe('sc Heerenveen 5–0 FC Proef')
+    expect(list.map(({ match }) => [match.opponent, match.home, match.goalsFor, match.goalsAgainst])).toEqual([
+      ['HZVV', false, 4, 0],
+      ['FC Proef', true, 5, 0],
+    ])
   })
 
   it('does not count an own goal of ours, or three goals of the opponent', () => {

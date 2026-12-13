@@ -98,6 +98,11 @@ export const pages = [
   },
   {
     description:
+      'Elke hattrick voor sc Heerenveen 1 sinds 1990/91, met de dag en de wedstrijd. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/spelers/doelpunten/alle/hattricks',
+  },
+  {
+    description:
       'De clubtopscorer van elk seizoen sinds 1990/91 en de spelers met de meeste seizoenen in de selectie. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/historie',
   },

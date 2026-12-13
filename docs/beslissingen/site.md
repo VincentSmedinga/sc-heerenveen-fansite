@@ -5815,6 +5815,8 @@
   Op `/spelers/cijfers/alle` blijven de kaarten tot #1890 zoals ze waren.
 - **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): `/spelers/cijfers/alle` bestaat niet meer (#1885, #1890).
   De topscorers sinds 1990/91 staan in de kaart Doelpuntenmakers op `/spelers/doelpunten/alle`.
+- **Later:** zie _De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen_ (13 december 2026, #2059): de kaart Hattricks heeft geen `Disclosure` meer.
+  Elke hattrick staat op `/spelers/doelpunten/alle/hattricks`, en de kaart linkt daarheen.
 
 ## Spelers · Cijfers heeft de kaart Invallers die scoorden
 
@@ -9830,6 +9832,8 @@
   De kaarten nemen een lijst wedstrijden, dus een seizoen is dezelfde berekening op minder wedstrijden.
   Zo heeft elke kaart van Doelpunten beide bereiken, en past de pagina bij haar seizoenskiezer met "Alle seizoenen".
 - **Alternatieven:** de kaart Bijzondere doelpunten houden bij een seizoen en de drie kaarten alleen bij alle seizoenen; Records ook bij een seizoen met de meeste doelpunten in een seizoen (de eerste rij van Doelpuntenmakers zegt het al).
+- **Later:** zie _De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen_ (13 december 2026, #2059): bij alle seizoenen toont de kaart Hattricks niet meer elke hattrick.
+  Ze houdt het aantal en de spelers met de meeste, en linkt naar de pagina met alle hattricks.
 
 ## Speeltijd toont de cijfers van een seizoen vanaf één verslag
 
@@ -11110,3 +11114,20 @@
     De zin "We hebben nog geen doelpuntenmakers." staat er dus alleen als er wedstrijden in de competitie zijn en niemand daarin scoorde.
   - Zonder iets te kiezen heeft de pagina geen lege ruimte voor de keuze.
   - Bij één speler zegt de regel onder de kop "Met de jaren bij de club.", niet "Met hun jaren".
+- **Later:** zie _De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen_ (13 december 2026, #2059): bij Hattricks staat de link er altijd als de kaart er is, ook als de top 5 alle spelers heeft.
+
+## De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen
+
+- **Datum:** 13 december 2026
+- **Besluit:** `/spelers/doelpunten/alle/hattricks` toont elke hattrick sinds 1990/91, de nieuwste bovenaan, in een tabel met Datum, Speler en Wedstrijd (#2059).
+  - De kaart Hattricks van alle seizoenen houdt het aantal en de top 5.
+    De uitklapper met alle hattricks vervalt.
+  - De kaart eindigt altijd met de link naar de pagina, ook bij één hattrick ("De hattrick").
+  - De pagina heeft geen ranglijst van spelers: die staat op de kaart.
+- **Waarom:** de ranglijst staat al op de kaart, en de wedstrijden kon je nergens goed lezen.
+  De wedstrijden staan alleen nog op de nieuwe pagina, dus de link mag niet ontbreken bij weinig hattricks.
+- **Alternatieven:** een ranglijst van alle spelers met rijen die openklappen; de uitklapper houden bij weinig hattricks.
+- **Keuzes bij het bouwen** (13 december 2026):
+  - De datum is een rustige rijkop, en twee hattricks op één dag zijn twee regels (zie _Een tabel met tekst kan een rustige rijkop hebben, en twee regels met dezelfde rijkop_ in `designsysteem.md`).
+  - De tabel toont geen pijl voordat de lezer sorteert, zoals elke tabel die je kunt sorteren.
+  - Het verborgen bijschrift noemt de competities en het eerste seizoen, en niet de volgorde: na sorteren klopt die niet meer.
