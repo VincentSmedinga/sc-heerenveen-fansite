@@ -1,10 +1,17 @@
 /*
  * A short match: the opponent, thuis or uit, and the result, in one line of the size of the
  * text around it. The result is bold and has the colour of the outcome for sc Heerenveen; with
- * a link, the opponent has the colour of a link, as in match.css.
+ * a link, the opponent has the colour of a link. The rules of the outcome and of the link are a
+ * copy of `.hf-match-win`, `-loss`, `-draw` and `.hf-match-link` in match.css: change them
+ * together.
  */
 
 @layer hf.components {
+  /* A club name never gets a hyphen (#1960). */
+  .hf-short-match {
+    hyphens: manual;
+  }
+
   /* The result keeps its digits the same width and is never split, so "2–0" stays whole. */
   .hf-short-match-result {
     font-variant-numeric: tabular-nums;

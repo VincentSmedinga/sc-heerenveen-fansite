@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from 'react'
+import { type ComponentPropsWithoutRef, Fragment } from 'react'
 
 import { formatNumber } from '../../number'
 import { Bar, sharesOf } from '../bar/Bar'
@@ -29,10 +29,18 @@ export type TopScorersTableMatch = {
   href?: string | undefined
   /** What tells the match from the others, such as its id: the key of the line. */
   id: number | string
-  /** The minutes of the goals of this player as text, written by the page: `12', 67'`. */
-  minutes: string
+  /** The goals of this player in the match, in order, such as `12’, 67’ str.`. */
+  minutes: TopScorersTableMinute[]
   /** The club sc Heerenveen played, as plain text. */
   opponent: string
+}
+
+/** A goal of the player in a match, as the column Minuten says it. */
+export type TopScorersTableMinute = {
+  /** Whether it was a penalty: "str." follows the minute, and a legend says what that is. */
+  penalty?: boolean | undefined
+  /** The minute as text, written by the page: `12’`. Left out when we don't know it. */
+  text?: string | undefined
 }
 
 export type TopScorersTablePlayer = {
@@ -50,8 +58,9 @@ export type TopScorersTablePlayer = {
   /**
    * The matches the player scored in, the newest first or as the page wants them. A row with
    * one player and at least one match gets an arrow at its end that opens them, under the
-   * row. A row that players share has none: whose matches would they be? Without it, or with
-   * an empty list, the row is as it was.
+   * row. A row that players share has none: whose matches would they be? With `showYears` or
+   * `showGoalsPerMatch` no row is shared, so then each player of a shared place gets one.
+   * Without it, or with an empty list, the row is as it was.
    */
   matches?: TopScorersTableMatch[] | undefined
   /** The surname of the player, in the stronger weight (see `PlayerName`). */
@@ -145,9 +154,48 @@ const matchesOfRow = (row: TopScorersTableRow) =>
   row.players.length === 1 && row.players[0].matches?.length ? row.players[0].matches : undefined
 
 /**
+ * The minute of a goal, with "str." after it for a penalty. It stays on one line with its
+ * "str.", so the cell only breaks between two goals; of "minuut onbekend" only the last word
+ * holds on to the "str.".
+ */
+const GoalMinute = ({ penalty = false, text = 'minuut onbekend' }: TopScorersTableMinute) => {
+  const lastSpace = text.lastIndexOf(' ')
+
+  return (
+    <>
+      {text.slice(0, lastSpace + 1)}
+      <span className="hf-top-scorers-minute">
+        {text.slice(lastSpace + 1)}
+        {penalty ? (
+          <>
+            <span aria-hidden="true">
+              {' '}
+              <abbr title="Strafschop">str.</abbr>
+            </span>
+            <span className="hf-visually-hidden">, strafschop</span>
+          </>
+        ) : null}
+      </span>
+    </>
+  )
+}
+
+/** The minutes of the goals of a player in one match, such as `12’, 67’ str.`. */
+const GoalMinutes = ({ minutes }: { minutes: TopScorersTableMinute[] }) =>
+  minutes.map((minute, index) => (
+    <Fragment key={index}>
+      {index === 0 ? '' : ', '}
+      <GoalMinute {...minute} />
+    </Fragment>
+  ))
+
+/**
  * The matches a player scored in, in the row under his: a small table with the day, the match
- * as a `ShortMatch` and the minutes of his goals. The day and the minutes stay in one piece, so
- * only the match wraps.
+ * as a `ShortMatch` and the minutes of his goals. The day stays in one piece, and so does each
+ * minute with its "str.". With a penalty among the goals a legend under the table says what
+ * "str." is. Where the block is narrow, the day stands above the match, and where it is
+ * narrower still the minutes stand under it: each is in the match cell too, and CSS shows one
+ * of the two, so a screen reader gets it once.
  */
 const ScorerMatches = ({ matches, name }: { matches: TopScorersTableMatch[]; name: string }) => (
   <div className="hf-top-scorers-matches">
@@ -173,19 +221,30 @@ const ScorerMatches = ({ matches, name }: { matches: TopScorersTableMatch[]; nam
               <Time dateTime={match.date}>{match.dateText}</Time>
             </td>
             <td className="hf-top-scorers-match-line">
+              <span className="hf-meta hf-top-scorers-folded-day">
+                <Time dateTime={match.date}>{match.dateText}</Time>
+              </span>{' '}
               <ShortMatch
                 goalsAgainst={match.goalsAgainst}
                 goalsFor={match.goalsFor}
                 home={match.home}
                 href={match.href}
                 opponent={match.opponent}
-              />
+              />{' '}
+              <span className="hf-top-scorers-folded-minutes">
+                <GoalMinutes minutes={match.minutes} />
+              </span>
             </td>
-            <td className="hf-top-scorers-match-minutes">{match.minutes}</td>
+            <td className="hf-top-scorers-match-minutes">
+              <GoalMinutes minutes={match.minutes} />
+            </td>
           </tr>
         ))}
       </tbody>
     </table>
+    {matches.some((match) => match.minutes.some((minute) => minute.penalty)) ? (
+      <p className="hf-meta hf-top-scorers-penalty-legend">str.: strafschop</p>
+    ) : null}
   </div>
 )
 

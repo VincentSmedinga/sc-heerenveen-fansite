@@ -19,7 +19,7 @@ describe('FigureList', () => {
   it('puts a note above the name', () => {
     const { container } = render(
       <FigureList>
-        <FigureList.Item figure="5′" note="8 mei 1997">
+        <FigureList.Item figure="5’" note="8 mei 1997">
           Roda JC – sc Heerenveen
         </FigureList.Item>
       </FigureList>,

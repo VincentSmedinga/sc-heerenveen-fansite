@@ -46,7 +46,7 @@ export const WithNote = meta.story({
     <Card surface="soft">
       <Heading level={2}>Tegen ons</Heading>
       <FigureList>
-        <FigureList.Item figure="5′" note="8 mei 1997">
+        <FigureList.Item figure="5’" note="8 mei 1997">
           <Link href="#">Roda JC – sc Heerenveen 4–2</Link>
         </FigureList.Item>
       </FigureList>

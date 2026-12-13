@@ -4756,6 +4756,7 @@
     Zonder pagina is het moment gewone tekst met de wedstrijd en de uitslag.
     `CareerMoment.href` is daarom optioneel.
   - **De regel** noemt de minuten die we hebben ("hattrick: 25′, 30′ en 32′"); een minuut die we niet weten valt weg.
+    **Later:** sinds 13 december 2026 staat de minuut als `25’` (#2035); zie _De site schrijft een minuut overal als 45+2’_ in `designsysteem.md`.
   - **De gegevens** komen uit `loadPlayerSeasons`: `PlayerSeason` heeft er `goalMoments` en `lineupMatches` bij, uit dezelfde leesronde.
     `apps/site/src/player-career.ts` kiest de momenten en maakt de periodes.
   - **De zin "Bij sc Heerenveen in …"** uit #1079 is weg: de loopbaan zegt hetzelfde.
@@ -5128,6 +5129,7 @@
 - **Alternatieven:** overal uit; alleen op het zoekveld van de spelers.
 - **Later:** 12 december 2026: de namen in het verslag van een wedstrijd (spelers, bank en doelpuntenmakers in Beheer en bij het live verslag) hebben ook `autoCorrect="off"` en `spellCheck={false}`; de velden voor rugnummers en minuten niet.
   Ook het formulier zelf heeft `autoComplete="off"`: Safari bood de namen uit de contacten van de redacteur aan, ook met `off` op het veld alleen.
+  Dat `off` op het formulier is een omweg die niemand in Safari heeft nagekeken (aangevuld 13 december 2026, #2035).
   De lijst met namen van de tegenstander (`datalist`) blijft: dat is een bewuste hulp bij het typen.
 
 ## De regel onder de naam van een overleden speler toont de jaren, zonder leeftijd
@@ -6109,6 +6111,8 @@
 - **Later:** zie _`Match` is voor een volledige lijst, `ShortMatch` voor een selectie_ (4 november 2026).
 - **Later:** zie _De lijnen tussen rijen staan in één CSS-bestand_ in `designsysteem.md` (25 november 2026): de lijnen staan nu in `row-lines.css`, en de regels voor een naam boven een wedstrijd zijn weg.
 - **Later:** zie _De nul gehouden toont bij een seizoen twee lijsten, Thuis en Uit_ (7 december 2026, #2002): De nul gehouden toont geen `Match` meer, maar een korte regel met de tegenstander en de uitslag.
+- **Later:** sinds 12 december 2026 is er weer een onderdeel `ShortMatch`, maar een ander: zonder datum, alleen voor gespeelde wedstrijden en voor een tabelcel.
+  Zie _De korte wedstrijdregel is een eigen onderdeel, `ShortMatch`, naast `Match`_ in `designsysteem.md`.
 
 ## Stadion en scheidsrechter staan alleen op de lijsten met detail
 
@@ -10988,6 +10992,7 @@
   - **Gegevens:** `scorerMatchesOf` (`apps/site/src/scorer-matches.ts`) telt dezelfde doelpunten als `topScorersOf`: geen eigen doelpunt en geen doelpunt van de tegenstander.
     Elke regel heeft de dag, de korte wedstrijdregel en de minuten van de doelpunten van de speler.
     Een doelpunt zonder minuut geeft "minuut onbekend".
+    **Later:** zie _Een doelpuntenmaker telt alleen doelpunten uit gespeelde wedstrijden met een uitslag_ (13 december 2026): een strafschop krijgt "str.", en "minuut onbekend" staat er alleen als geen doelpunt een minuut heeft of bij een strafschop zonder minuut.
   - **Link:** een wedstrijd met een eigen pagina is een link, naar dezelfde pagina als bij Records en Matchwinnaars.
     De adressen komen uit één keer lezen van de pagina's van het seizoen (`readSeasonReportHrefs`), die ook die twee kaarten gebruiken.
     Zonder pagina is de regel gewone tekst.
@@ -10995,3 +11000,25 @@
 - **Waarom:** wie de lijst bekijkt, wil vaak zien in welke wedstrijden iemand scoorde.
   De gegevens zijn er al, en de kaart blijft compact omdat de wedstrijden pas opengaan als je erom vraagt.
 - **Alternatieven:** de wedstrijden op de pagina van de speler laten (een klik extra); de rijen ook op de kaart van alle seizoenen openen (honderden wedstrijden per speler, een andere keuze); een eigen lijst met wedstrijden onder de tabel.
+
+## Een doelpuntenmaker telt alleen doelpunten uit gespeelde wedstrijden met een uitslag
+
+- **Datum:** 13 december 2026
+- **Besluit:** `topScorersOf` en `scorerMatchesOf` gebruiken dezelfde voorwaarde, `isPlayedWithScore`: gespeeld en met een uitslag (#2035).
+  Dat geldt overal waar `topScorersOf` de lijst maakt, ook op home, op de pagina van een club en bij alle seizoenen.
+  Een doelpunt in een wedstrijd die nu bezig is, telt dus pas na de uitslag.
+  - **Onder de rij:** een strafschop krijgt "str." met een legenda (zie _Onder een doelpuntenmaker staat een strafschop als "str.", en de wedstrijden vouwen mee met de plek_ in `designsysteem.md`).
+    Een strafschop zonder minuut staat er als "minuut onbekend str.".
+    Een ander doelpunt zonder minuut staat er alleen als geen doelpunt van die wedstrijd een minuut heeft, en dan één keer.
+- **Waarom:** een wedstrijd zonder uitslag kan niet als korte regel onder de rij staan, en het getal en de regels moeten gelijk zijn.
+- **Alternatieven:** een regel zonder uitslag tonen.
+
+## De wedstrijden onder de doelpuntenmakers gaan twee keer naar de browser, en dat aanvaarden we
+
+- **Datum:** 13 december 2026
+- **Besluit:** de wedstrijden van elke rij staan in de HTML en in de gegevens voor React (RSC), ook als niemand de rij opent (#2035).
+  Voor 2008/09, het seizoen met de meeste doelpunten (91), zijn dat 21 rijen en 79 regels.
+  De pagina is dan 308 kB in plaats van ongeveer 168 kB, en ingepakt 23 kB in plaats van 17 kB.
+  Gemeten op de gebouwde site met de wedstrijden van dat seizoen uit de kopie van acceptatie.
+- **Waarom:** de rijen openen meteen, zonder nieuw verzoek, en 5 kB ingepakt is weinig.
+- **Alternatieven:** de wedstrijden pas laden als iemand een rij opent; dat vraagt een eigen adres en een wachtstand, voor een klein verschil.

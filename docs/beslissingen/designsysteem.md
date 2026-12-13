@@ -6470,6 +6470,7 @@
 - **Waarom:** vier schrijfwijzen voor hetzelfde ding zijn onrustig, en `45’+2` leest als twee getallen.
   `45+2’` is de vorm die Verloop en `MatchHeader` al hadden.
 - **Alternatieven:** elke plek houdt haar eigen schrijfwijze; overal een rechte apostrof.
+- **Later:** 13 december 2026 (#2035): dit geldt ook voor de wedstrijden onder een doelpuntenmaker en voor de momenten op de pagina van een speler, die nog `′` gebruikten.
 
 ## Een wedstrijd zonder opstelling is in `MatchBars` een grijze lijn met een vraagteken
 
@@ -6538,6 +6539,10 @@
     Een schermlezer hoort de uitslag als "2 tegen 0" en daarna de uitkomst in woorden: de kleur is nooit het enige teken.
   - **Link:** met `href` is de hele regel de link, zoals bij `Match`: de tegenstander in de kleur van een link, de uitslag in de kleur van de uitkomst.
   - **Alleen gespeeld:** geen onderdeel voor een wedstrijd zonder uitslag; die blijft bij `Match`.
+  - **Niet de `ShortMatch` van toen** (aangevuld 13 december 2026, #2035): op 14 november 2026 verviel een onderdeel met dezelfde naam (zie _Overal een `Match`, en `ShortMatch` vervalt_ in `site.md`).
+    Dit onderdeel heeft geen datum, kent alleen gespeelde wedstrijden en is bedoeld voor een tabelcel.
+    Voor een lijst met wedstrijden blijft `Match` de keuze.
+  - **Geen koppelteken:** een clubnaam krijgt `hyphens: manual` (#1960).
 - **Waarom:** de uitgeklapte rij van een speler op de kaart Doelpuntenmakers toont de wedstrijden waarin hij scoorde, en dat is een tabelcel met weinig ruimte.
   Dezelfde korte regel past overal waar de volledige wedstrijd te veel is.
 - **Alternatieven:** een `Match` met een prop `compact` (de hele wedstrijd heeft dan twee heel verschillende vormen); een badge met de uitslag (zwaarder, en de kleur zou dan achter een vlak staan).
@@ -6552,13 +6557,35 @@
   - **Pijl, geen punthaak:** dezelfde pijl als bij `Disclosure` (`arrow-down`, een halve slag gedraaid als de rij open is).
     Aan het einde van een rij, zonder koppen die kunnen sorteren, is hij niet te verwarren met een sorteerpijl.
   - **Zwak:** op een apparaat dat kan zweven staat de pijl op 60 procent, wat nog 3:1 haalt (WCAG 1.4.11).
+    Gemeten in Chromium op 13 december 2026 (#2035): 3,34:1 in licht en 3,74:1 in donker.
     Hij is vol bij de aanwijzer op de rij, bij toetsenbordfocus en als de rij open is.
     Een apparaat zonder zweven toont hem altijd vol.
   - **Alleen een rij met één speler:** bij spelers met dezelfde plaats in één rij zou niet duidelijk zijn van wie de wedstrijden zijn.
     Zo'n rij en een rij zonder wedstrijden hebben een lege cel op die plaats, zodat de kolommen onder elkaar blijven.
+    Met `showYears` of `showGoalsPerMatch` heeft elke speler een eigen rij, dus dan krijgt ook een speler die een plaats deelt een pijl (aangevuld 13 december 2026, #2035).
+  - **Naam van de pijl:** alleen een `aria-label`, geen `title` met dezelfde tekst (#2035).
   - **De kolom van de plaats heeft één breedte** (3 rem) in een tabel met zulke rijen, zodat het getinte blok begint waar de naam begint en de dagen onder de namen staan.
     In een smalle plek (minder dan 26 rem) is er geen ruimte om in te springen en neemt het blok de hele breedte.
   - **Zonder script geen pijl:** de knop komt pas op de client, de rij van de wedstrijden blijft verborgen en de tabel is gewoon de tabel van voorheen.
+    `ShowAll` toont zonder script wel alles, maar hier zou de tabel met alle wedstrijden van alle spelers erg lang worden.
+    De pagina van de speler heeft de wedstrijden ook (aangevuld 13 december 2026, #2035).
 - **Waarom:** wie de doelpuntenmakers bekijkt, wil vaak weten in welke wedstrijden iemand scoorde, zonder naar zijn pagina te gaan.
   Een uitklapbare rij laat de lijst compact en houdt de wedstrijden op een tik afstand.
 - **Alternatieven:** een `Disclosure` in de naamcel (de pijl zit dan niet aan het einde van de rij en de tabel breekt); altijd een volle pijl (drukker bij twintig rijen); een link naar de pagina van de speler als enige weg (een extra pagina voor iets kleins); alle rijen standaard open (te lang).
+
+## Onder een doelpuntenmaker staat een strafschop als "str.", en de wedstrijden vouwen mee met de plek
+
+- **Datum:** 13 december 2026
+- **Besluit:** de wedstrijden onder een rij van `TopScorersTable` krijgen de doelpunten als lijst (`minutes`: per doelpunt de minuut als tekst en of het een strafschop was), niet als één tekst (#2035).
+  - **Strafschop:** na de minuut staat "str.", als `abbr` voor "Strafschop", zoals in `Match`.
+    Een schermlezer hoort ", strafschop".
+    Is de minuut onbekend, dan staat er "minuut onbekend str.".
+  - **Legenda:** staat er in een geopende rij een strafschop, dan staat onder die wedstrijden "str.: strafschop".
+  - **Eén regel:** een minuut en haar "str." staan op dezelfde regel, en de cel breekt alleen af tussen twee doelpunten.
+    Van "minuut onbekend" houdt alleen het laatste woord vast aan "str.".
+  - **Plek:** het blok met de wedstrijden maakt de tabel niet breder (`container` op het blok, hoogstens zo breed als wat je van de tabel ziet, en `position: sticky`).
+    Onder 18 rem staat de dag boven de wedstrijd, en onder 12 rem staan ook de minuten eronder.
+    Een schermlezer hoort dag en minuten één keer: de kolom of de regel in de cel van de wedstrijd is verborgen.
+- **Waarom:** een strafschop is zo op de hele site te herkennen.
+  Met drie kolommen schoof de tabel op een telefoon van 320 pixels zijwaarts zodra een rij openging (279 pixels in een blok van 254).
+- **Alternatieven:** de minuten als tekst met "str." erin (dan hoort een schermlezer "str." en ontbreekt de afkorting); "strafschop" voluit in de kolom; de datumkolom altijd weglaten (op een breder scherm staat hij goed); de tabel in het blok omzetten naar blokken met CSS (dan kan een browser de tabel voor een schermlezer verliezen).

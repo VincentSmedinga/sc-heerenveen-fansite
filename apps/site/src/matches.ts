@@ -59,7 +59,9 @@ const matchCountsFor = (match: Pick<ScoredMatch, 'competition'>, choice: Competi
   countsFor(match.competition, choice)
 
 /** Whether a match was played and has a score, so one a card can count. */
-const isPlayedWithScore = (match: Omit<ScoredMatch, 'goals'>) =>
+export const isPlayedWithScore = <M extends Omit<ScoredMatch, 'goals'>>(
+  match: M,
+): match is M & { goalsAgainst: number; goalsFor: number; status: 'played' } =>
   match.status === 'played' && match.goalsFor !== null && match.goalsAgainst !== null
 
 /**
@@ -1362,7 +1364,8 @@ export function standingsLag(matches: PublicMatch[], now: Date) {
 
 /**
  * The goals of sc Heerenveen per player in the matches of a season (the Eredivisie and the cup,
- * or the Eredivisie alone for the choice `league`), for everybody who scored,
+ * or the Eredivisie alone for the choice `league`), for everybody who scored in a match that
+ * was played and has a score (`isPlayedWithScore`, as `scorerMatchesOf` does),
  * from the most goals down and from A to Z on the surname when level. Level players share a
  * place (1, 2, 2, 4). A penalty counts. An own goal does not: with `ours` it is the goal of an
  * opponent who scored for us by mistake, and without `ours` it is a player of ours who scored
@@ -1381,7 +1384,7 @@ export function standingsLag(matches: PublicMatch[], now: Date) {
 export function topScorersOf(matches: ScoredMatch[], choice: CompetitionChoice = 'all'): TopScorer[] {
   const scorers = new Map<string, { row: Omit<TopScorer, 'position'>; sort: string }>()
   const goals = matches
-    .filter((match) => matchCountsFor(match, choice))
+    .filter((match) => matchCountsFor(match, choice) && isPlayedWithScore(match))
     .flatMap((match) => match.goals)
     .filter((goal) => goal.ours && !goal.ownGoal)
 

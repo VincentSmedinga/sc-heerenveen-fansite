@@ -181,3 +181,17 @@ describe('the lists of a substitution', () => {
     )
   })
 })
+
+describe('the name of a scorer on the quick screen', () => {
+  it('is a field the browser does not complete, correct or check (#2030)', () => {
+    render(<LiveEventForm action={action} kind="doelpunt" opponent="N.E.C." players={players} title="Doelpunt" />)
+
+    const field = screen.getByLabelText('Naam van de speler')
+
+    expect(field.getAttribute('autocorrect')).toBe('off')
+    expect(field.getAttribute('spellcheck')).toBe('false')
+    expect(field.getAttribute('autocomplete')).toBe('off')
+    // Safari offered the names of the contacts also with "off" on the field alone.
+    expect(field.closest('form')?.getAttribute('autocomplete')).toBe('off')
+  })
+})

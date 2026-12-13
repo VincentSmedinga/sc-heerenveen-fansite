@@ -120,6 +120,48 @@ describe('the names of the opponent in the form of a report (#1542)', () => {
     expect(number?.hasAttribute('spellcheck')).toBe(false)
   })
 
+  it('keeps the browser from correcting our names and "Andere naam" of a goal, and not a minute', () => {
+    const own: ReportValues = {
+      ...values,
+      wij: {
+        ...values.wij,
+        doelpunt: [emptyRow('doelpunt')],
+        speler: [{ ...emptyRow('speler'), keuze: 'andere', naam: 'Iemand Anders' }],
+      },
+    }
+
+    render(
+      <ReportFormProvider
+        action={() => Promise.resolve({ ...initial, values: own })}
+        choices={{
+          home: true,
+          matchHref: '/beheer/wedstrijden/7',
+          opponent: 'Testclub',
+          series: null,
+          showDelay: 'binnen vijf minuten',
+          squad,
+        }}
+        initial={{ ...initial, values: own }}
+        title="Dit is nog niet af"
+      >
+        <ReportFields />
+      </ReportFormProvider>,
+    )
+
+    for (const name of ['speler-wij-1-naam', 'doelpunt-wij-1-naam']) {
+      const field = document.querySelector(`input[name="${name}"]`)
+
+      expect(field?.getAttribute('autocorrect')).toBe('off')
+      expect(field?.getAttribute('spellcheck')).toBe('false')
+    }
+
+    const minute = document.querySelector('input[name="doelpunt-wij-1-minuut"]')
+
+    expect(minute).not.toBeNull()
+    expect(minute?.hasAttribute('autocorrect')).toBe(false)
+    expect(minute?.hasAttribute('spellcheck')).toBe(false)
+  })
+
   it('has a plain field when there are no names', () => {
     withNames(undefined)
 
