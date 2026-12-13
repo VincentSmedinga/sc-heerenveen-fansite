@@ -112,6 +112,9 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
     return null
   }
 
+  // The lines of a too narrow pitch under which a row of the formation ends and another begins.
+  const rowEnds = new Set(layout.spots.filter((spot) => spot.narrow.rowEnd).map((spot) => spot.narrow.row))
+
   return (
     <ol
       aria-label={`Opstelling ${team.name}, ${placed.formation}`}
@@ -151,6 +154,15 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
           />
         )
       })}
+      {/* Drawing only, and shown only where the rows break (match-pitch.css). */}
+      {[...rowEnds].map((line) => (
+        <li
+          aria-hidden="true"
+          className="hf-match-pitch-divider"
+          key={`divider-${line}`}
+          style={{ '--hf-pitch-narrow-row': line } as CSSProperties}
+        />
+      ))}
     </ol>
   )
 }
@@ -170,8 +182,9 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
  * or five rows only the discs are, and with six or more in a row neither is.
  *
  * Where the upright pitch is too narrow for the formations, as with large text on a phone,
- * each row of three or more breaks into lines of two, so no player covers another; the lists
- * a screen reader hears stay in the order of the line-up.
+ * each row of three or more breaks into lines of two, so no player covers another, and a short
+ * line across the middle stands between two rows of a team. A screen reader doesn't hear that
+ * line: the lists stay in the order of the line-up.
  *
  * The pitch is as big as the number of teams on it. With two teams it is the whole pitch. With
  * one it is the half of that team, at the same scale, so the players are as big and as far

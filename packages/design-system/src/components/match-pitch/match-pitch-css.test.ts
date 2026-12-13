@@ -147,6 +147,18 @@ describe('match-pitch.css', () => {
     expect(bodies[1]?.[1]).toBe(bodies[0]?.[1])
   })
 
+  it('shows a short line between two rows only where the rows break', () => {
+    const rules = [...pitch.matchAll(/\.hf-match-pitch-divider \{[^}]*\}/gu)].map(([rule]) => rule)
+
+    // Off by itself, and on in the rules for the two widths of a narrow pitch.
+    expect(rules).toHaveLength(3)
+    expect(rules[0]).toMatch(/display: none;/u)
+    expect(rules[1]).toMatch(/border-block-start: 2px solid currentcolor;/u)
+    expect(rules[1]).toMatch(/display: block;/u)
+    expect(rules[1]).toMatch(/grid-row: var\(--hf-pitch-narrow-row\);/u)
+    expect(rules[1]).toMatch(/inline-size: 33\.333%;\s*place-self: end center;/u)
+  })
+
   it('lets the marks stick out less on a pitch that is just wide enough for four in a row', () => {
     expect(pitch).toMatch(
       /@container hf-match-pitch-field \(min-width: 12rem\) and \(max-width: 13rem\) \{\s*\.hf-match-pitch > \.hf-match-pitch-field:not\(\.hf-match-pitch-five\) \.hf-pitch-player-disc \{/u,

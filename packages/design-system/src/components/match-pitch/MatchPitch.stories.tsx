@@ -316,9 +316,16 @@ const reach = (a: Shape, b: Shape) => {
   )
 }
 
+/** The lines that show between two rows: of a separator only its top border is drawn. */
+const dividersIn = (part: Element) =>
+  [...part.querySelectorAll('.hf-match-pitch-divider')]
+    .map((divider) => divider.getBoundingClientRect())
+    .filter(({ width }) => width > 0)
+    .map((box) => new DOMRect(box.x, box.y, box.width, 2))
+
 /**
- * Checks that on every pitch in the box no part of a player touches another player, and that
- * nothing of a player sticks out of the pitch.
+ * Checks that on every pitch in the box no part of a player touches another player or a
+ * separator, and that nothing of a player sticks out of the pitch.
  */
 const expectPlayersApart = async (box: Element) => {
   const faults: string[] = []
@@ -330,7 +337,13 @@ const expectPlayersApart = async (box: Element) => {
       shapes: shapesOf(player),
     }))
 
+    const dividers = dividersIn(field).map((box) => ({ box, round: false }))
+
     players.forEach((player, index) => {
+      if (player.shapes.some((shape) => dividers.some((divider) => reach(shape, divider) > 0.5))) {
+        faults.push(`${player.name} touches a separator`)
+      }
+
       if (
         player.shapes.some(
           ({ box: shape }) =>
@@ -366,6 +379,18 @@ const playersPerLine = (box: Element) =>
     }
 
     return [...lines].toSorted(([a], [b]) => a - b).map(([, players]) => players)
+  })
+
+/** For each team, the number of its lines above each separator, from the top. */
+const linesAboveDividers = (box: Element) =>
+  [...box.querySelectorAll('.hf-match-pitch-team')].map((team) => {
+    const tops = new Set(
+      [...team.querySelectorAll('.hf-pitch-player-disc')].map((disc) => Math.round(disc.getBoundingClientRect().top)),
+    )
+
+    return dividersIn(team)
+      .map(({ y }) => [...tops].filter((top) => top < y).length)
+      .toSorted((a, b) => a - b)
   })
 
 export const HalfPitch = meta.story({
@@ -418,7 +443,7 @@ export const LargeText = meta.story({
     docs: {
       description: {
         story:
-          'Waar het veld te smal is voor de formaties, zoals met grote tekst op een telefoon, breekt elke rij van drie of meer spelers in regels van twee. Hier met alle merken bij elke speler.',
+          'Waar het veld te smal is voor de formaties, zoals met grote tekst op een telefoon, breekt elke rij van drie of meer spelers in regels van twee, met een korte streep tussen twee rijen. Hier met alle merken bij elke speler.',
       },
     },
   },
@@ -436,8 +461,24 @@ export const LargeText = meta.story({
         [2, 1, 2, 1, 2, 2, 1],
         [1, 2, 2, 2, 2, 2],
       ])
+      // A separator between two rows, and none between the two lines of one row.
+      await expect(linesAboveDividers(room).slice(0, 2)).toEqual([
+        [2, 4, 6],
+        [1, 3, 5],
+      ])
     } finally {
       document.documentElement.style.fontSize = ''
+    }
+
+    // On a pitch that is wide enough the rows stay whole, without separators.
+    const narrow = room.style.inlineSize
+
+    room.style.inlineSize = '24rem'
+
+    try {
+      await expect(dividersIn(room)).toEqual([])
+    } finally {
+      room.style.inlineSize = narrow
     }
   },
   render: (args) => (
