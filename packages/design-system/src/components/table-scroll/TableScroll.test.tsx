@@ -66,13 +66,13 @@ describe('TableScroll', () => {
   describe('with a cell that stays', () => {
     // The names stay from 0 to 100, the block ends at 300, and the button, 24 wide with a ring
     // of 5 pixels, starts at `left`.
-    const focusHeader = ({ keyboard, left }: { keyboard: boolean; left: number }) => {
+    const focusHeader = ({ keyboard, left, stays = true }: { keyboard: boolean; left: number; stays?: boolean }) => {
       render(
         <TableScroll className="hf-table-container" label="De clubs">
           <table>
             <thead>
               <tr>
-                <th style={{ position: 'sticky' }}>
+                <th style={stays ? { position: 'sticky' } : undefined}>
                   <button type="button">Club</button>
                 </th>
                 <th>
@@ -113,6 +113,10 @@ describe('TableScroll', () => {
 
     it('leaves the table for a press of the mouse, so the click is not lost', () => {
       expect(focusHeader({ keyboard: false, left: 80 }).scroller.scrollLeft).toBe(200)
+    })
+
+    it('leaves a table without a cell that stays, also for a button past the end of the block', () => {
+      expect(focusHeader({ keyboard: true, left: 290, stays: false }).scroller.scrollLeft).toBe(200)
     })
 
     it('leaves the table for a button in the cell that stays', () => {
