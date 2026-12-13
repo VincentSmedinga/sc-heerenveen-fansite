@@ -1,7 +1,7 @@
 /*
  * The links to the match before and the match after: under each other in a narrow place and
- * side by side in a wide one, the first at the left and the second at the right. The result
- * has the colour of the outcome from the classes of match.css (.hf-match-win and the others).
+ * side by side in a wide one, the first at the left and the second at the right. The result of
+ * a match is a `ShortMatch`, which has its own look (short-match.css).
  */
 
 @layer hf.components {
@@ -37,12 +37,5 @@
       grid-column: 2;
       text-align: end;
     }
-  }
-
-  /* The result keeps its digits the same width and stays in one piece, as in Match. */
-  .hf-match-neighbours-score {
-    font-variant-numeric: tabular-nums;
-    font-weight: var(--hf-figure-font-weight);
-    white-space: nowrap;
   }
 }

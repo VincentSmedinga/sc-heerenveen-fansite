@@ -3,11 +3,8 @@ import type { ComponentPropsWithoutRef } from 'react'
 import { Card } from '../card/Card'
 import { classNames } from '../classNames'
 import { Link } from '../link/Link'
-import { type Outcome, outcomeOf } from '../outcome'
+import { ShortMatch } from '../short-match/ShortMatch'
 import { Time } from '../time/Time'
-
-/** The words a screen reader hears behind a result, as in the head of a match. */
-const outcomeWords: Record<Outcome, string> = { draw: 'Gelijkspel', loss: 'Verloren', win: 'Gewonnen' }
 
 /** The match before or after the one of the page. */
 export type MatchNeighbour = MatchNeighbourState & {
@@ -63,34 +60,29 @@ export type MatchNeighbourState =
 
 /**
  * The line of a match in the card: the club, "thuis" or "uit", and the result in the colour of
- * its outcome, or the day or a word without a colour. A result is followed by the outcome in
- * words that only a screen reader hears.
+ * its outcome (a `ShortMatch`), or the day or a word without a colour. The link around it, if
+ * the match has a page, is the one of the side.
  */
 function Line({ match }: { match: MatchNeighbour }) {
-  const where = match.home ? 'thuis' : 'uit'
-
   if (match.state !== undefined) {
     return (
       <>
-        {`${match.club} ${where} `}
+        {`${match.club} ${match.home ? 'thuis' : 'uit'} `}
         {match.stateDateTime === undefined ? match.state : <Time dateTime={match.stateDateTime}>{match.state}</Time>}
       </>
     )
   }
 
-  const shootOut = match.penaltiesFor !== undefined && match.penaltiesAgainst !== undefined
-  const outcome = shootOut
-    ? outcomeOf(match.penaltiesFor ?? 0, match.penaltiesAgainst ?? 0)
-    : outcomeOf(match.goalsFor, match.goalsAgainst)
-
   return (
-    <>
-      {`${match.club} ${where} `}
-      <span className={classNames('hf-match-neighbours-score', `hf-match-${outcome}`)}>
-        {match.goalsFor}–{match.goalsAgainst}
-        <span className="hf-visually-hidden"> {outcomeWords[outcome]}</span>
-      </span>
-    </>
+    <ShortMatch
+      goalsAgainst={match.goalsAgainst}
+      goalsFor={match.goalsFor}
+      home={match.home}
+      opponent={match.club}
+      {...(match.penaltiesFor === undefined || match.penaltiesAgainst === undefined
+        ? {}
+        : { penaltiesAgainst: match.penaltiesAgainst, penaltiesFor: match.penaltiesFor })}
+    />
   )
 }
 
@@ -128,12 +120,12 @@ function Side({ match, side }: { match: MatchNeighbour | undefined; side: 'next'
  * The links to the match before and the match after the one of the page, at the bottom of its
  * main column, in a transparent Card: "Testdorp FC thuis 2–1" with the arrow in front and
  * "Voorbeeld United uit 1–1" with the arrow behind. A screen reader hears "Vorige wedstrijd: "
- * or "Volgende wedstrijd: " before the club. A match with a result shows it from our side in
- * the colour of the outcome (the words "Gewonnen", "Gelijkspel" or "Verloren" follow it for a
- * screen reader); a match that is not played shows its day, "Live", "Uitgesteld" or
- * "Geannuleerd". A match without a page is plain text. From 30 rem of room the two stand next
- * to each other, the previous at the left and the next at the right, and below it they stand
- * under each other.
+ * or "Volgende wedstrijd: " before the club. A match with a result is a `ShortMatch`: the
+ * result has the home club first and the colour of the outcome for sc Heerenveen, and the
+ * outcome in words follows it for a screen reader; a match that is not played shows its day,
+ * "Live", "Uitgesteld" or "Geannuleerd". A match without a page is plain text. From 30 rem of
+ * room the two stand next to each other, the previous at the left and the next at the right,
+ * and below it they stand under each other.
  */
 export const MatchNeighbours = ({
   className,

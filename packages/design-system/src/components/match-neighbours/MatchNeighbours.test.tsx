@@ -15,22 +15,26 @@ describe('MatchNeighbours', () => {
 
     expect(links).toHaveLength(2)
     expect(links[0]?.getAttribute('href')).toBe('/a')
-    expect(links[0]?.textContent).toBe('Vorige wedstrijd: Testdorp FC thuis 2–1 Gewonnen')
+    expect(links[0]?.textContent).toBe('Vorige wedstrijd: Testdorp FC thuis 2–1, 2 tegen 1, gewonnen')
     expect(links[0]?.textContent).not.toContain('(')
     expect(links[0]?.querySelector('.hf-visually-hidden')?.textContent).toBe('Vorige wedstrijd: ')
     expect(links[0]?.firstElementChild?.className).toBe('hf-icon-head')
     expect(links[1]?.getAttribute('href')).toBe('/b')
-    expect(links[1]?.textContent).toBe('Volgende wedstrijd: Voorbeeld United uit 1–1 Gelijkspel')
+    expect(links[1]?.textContent).toBe('Volgende wedstrijd: Voorbeeld United uit 1–1, 1 tegen 1, gelijkgespeeld')
     expect(links[1]?.lastElementChild?.className).toBe('hf-icon-tail')
   })
 
-  it('colours the result by the outcome for sc Heerenveen and hides the words from the eye', () => {
+  it('colours the result by the outcome for sc Heerenveen, with the home club first, and hides the words from the eye', () => {
     const { container } = render(
       <MatchNeighbours previous={{ club: 'Testdorp FC', goalsAgainst: 3, goalsFor: 0, home: false, href: '/a' }} />,
     )
 
-    expect(container.querySelector('.hf-match-neighbours-score.hf-match-loss')?.textContent).toBe('0–3 Verloren')
-    expect(container.querySelectorAll('.hf-visually-hidden')[1]?.textContent).toBe(' Verloren')
+    // We lost 0–3 away: the home club, Testdorp FC, comes first.
+    expect(container.querySelector('.hf-short-match-result.hf-short-match-loss')?.textContent).toBe(
+      '3–0, 3 tegen 0, verloren',
+    )
+    expect(container.querySelector('.hf-short-match-result [aria-hidden="true"]')?.textContent).toBe('3–0')
+    expect(container.querySelectorAll('.hf-visually-hidden')[1]?.textContent).toBe(', 3 tegen 0, verloren')
   })
 
   it('follows the shoot-out when there was one', () => {
@@ -48,7 +52,10 @@ describe('MatchNeighbours', () => {
       />,
     )
 
-    expect(container.querySelector('.hf-match-loss')).not.toBeNull()
+    expect(container.querySelector('.hf-short-match-loss')).not.toBeNull()
+    expect(container.querySelectorAll('.hf-visually-hidden')[1]?.textContent).toBe(
+      ', 1 tegen 1, na strafschoppen 4 tegen 5, verloren',
+    )
   })
 
   it('shows the day, a word or nothing coloured for a match without a result', () => {
@@ -63,7 +70,7 @@ describe('MatchNeighbours', () => {
     expect(container.textContent).toBe(
       'Vorige wedstrijd: Testdorp FC thuis UitgesteldVolgende wedstrijd: Voorbeeld United uit zo 1 nov',
     )
-    expect(container.querySelector('.hf-match-neighbours-score')).toBeNull()
+    expect(container.querySelector('.hf-short-match')).toBeNull()
   })
 
   it('shows a match without a page as text with the same build, and leaves a missing side out', () => {
@@ -74,7 +81,7 @@ describe('MatchNeighbours', () => {
     expect(container.querySelector('a')).toBeNull()
     expect(container.querySelectorAll('li')).toHaveLength(1)
     expect(container.querySelector('li')?.getAttribute('data-side')).toBe('next')
-    expect(container.textContent).toBe('Volgende wedstrijd: Testdorp FC thuis 0–0 Gelijkspel')
+    expect(container.textContent).toBe('Volgende wedstrijd: Testdorp FC thuis 0–0, 0 tegen 0, gelijkgespeeld')
   })
 
   it('is a transparent card with a named navigation', () => {
