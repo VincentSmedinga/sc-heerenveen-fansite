@@ -193,6 +193,8 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // competition, so a `?competitie=` that is not known is not "niet gevonden" either.
   { path: '/spelers/historie', status: 200 },
   { path: '/spelers/historie?competitie=onzin', status: 200 },
+  // The list page of the club top scorers (#2061), below Historie and without a choice.
+  { path: '/spelers/historie/clubtopscorers', status: 200 },
   // The overview of all players, by name and by country (#1138).
   { path: '/spelers/overzicht', status: 200 },
   { path: '/spelers/overzicht/land', status: 200 },

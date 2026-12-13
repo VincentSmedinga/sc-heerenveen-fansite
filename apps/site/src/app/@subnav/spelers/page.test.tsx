@@ -7,6 +7,7 @@ import SeasonPlayerGoalsSubnav from './doelpunten/[seizoen]/page'
 import AllScorersSubnav from './doelpunten/alle/doelpuntenmakers/page'
 import AllPlayerGoalsSubnav from './doelpunten/alle/page'
 import PlayerGoalsSubnav from './doelpunten/page'
+import ClubTopScorersSubnav from './historie/clubtopscorers/page'
 import PlayersHistorySubnav from './historie/page'
 import PlayersByCountrySubnav from './overzicht/land/page'
 import PlayersOverviewSubnav from './overzicht/page'
@@ -49,6 +50,7 @@ const themePages: [string, string, (query: Query) => Promise<React.ReactNode> | 
   ['Speeltijd', 'of the current season', (query) => PlayingTimeSubnav(search(query))],
   ['Speeltijd', 'of another season', (query) => SeasonPlayingTimeSubnav(search(query))],
   ['Historie', 'of all seasons', () => PlayersHistorySubnav()],
+  ['Historie', 'of the list of club top scorers', () => ClubTopScorersSubnav()],
   ['Overzicht', 'by name', () => PlayersOverviewSubnav()],
   ['Overzicht', 'by country', () => PlayersByCountrySubnav()],
   ['Zoeken', 'of the players', () => PlayerSearchSubnav()],

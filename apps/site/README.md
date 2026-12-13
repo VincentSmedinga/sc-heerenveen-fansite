@@ -91,6 +91,7 @@ Verzonnen wedstrijden van een eerdere run haalt hij na de laatste test wel weg.
 Voor de kaart Seizoen voor seizoen op Historie zet hij onze rij in de stand van twee en drie jaar geleden en van 1990/91 (`e2e/final-places.ts`), de een van drie jaar geleden met twee afgetrokken punten, en haalt ze na de laatste test weer weg.
 De grafiek begint zo in 1990/91, met een plek voor elk seizoen en een vlak voor elke hoofdtrainer van de seed, zodat `e2e/coach-slices.spec.ts` alle namen meet.
 Voor `/wedstrijden/historie/eredivisie` zet hij ook een eindstand van 1994/95 met 2 punten per zege (`e2e/all-time.ts`), met alle 18 clubs, aftrek en een club met een lange naam.
+Voor `/spelers/historie/clubtopscorers` zet hij verzonnen doelpuntenmakers in oudere seizoenen (`e2e/club-scorers.ts`), zodat de kaart meer dan 5 seizoenen heeft en naar de pagina linkt.
 `pnpm --filter site test-data --remove` haalt dat seizoen weg als al zijn wedstrijden verzonnen zijn, ook als een eerdere run ze erin zette, en laat het staan zodra er een echte wedstrijd van een import in staat.
 `e2e/season-picker.spec.ts` toetst de kiezer met en zonder JavaScript, het toetsenbord en de plek naast of onder de kop bij 320, 390 en 900 pixels.
 Een test die de opmaak meet of naar een kaart scrolt, wacht eerst op `hydrated(page)` uit `e2e/hydrated.ts`: tot React de pagina heeft opgebouwd, toont de kiezer nog zijn label en zijn knop, en is de pagina langer.
@@ -811,6 +812,7 @@ Een lijst over alle seizoenen waarvan een kaart op een themapagina alleen het be
 
 - **`ListPage`** is de opbouw: een link terug naar de kaart op de themapagina, met het anker van de kaart en de keuze van competitie (`Page.Back`), de kop, één regel kleine tekst, de keuze van competitie (`Page.Toolbar`, alleen als er iets te kiezen is), één kaart zonder kop, en dus zonder anker en zonder afbeelding om te delen, en de bronvermelding.
   Op een breed scherm staat de keuze naast de kop en is de kaart zo breed als de brede kolom van een themapagina.
+  Een lijst zonder keuze van competitie, zoals die met de clubtopscorers, geeft geen `competition` en geen `matches`.
 - **`ListLink`** is de laatste regel van de kaart op de themapagina: een `CardLink` naar de lijstpagina, met de keuze van competitie.
   De afbeelding van de kaart laat hem weg.
 - De balk onder het menu komt van een eigen route in `app/@subnav` en linkt zoals op de themapagina van alle seizoenen.
@@ -906,7 +908,12 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Een seizoen met minder dan drie bekende geboortedata (`fewestBirthDates`) heeft geen punt, en in de tabel een streepje.
   Heeft geen enkel seizoen een leeftijd, zoals in de seed, dan heeft de kaart de kop en één zin.
 - **Clubtopscorer per seizoen** telt alle competities en zegt dat in de regel over de gegevens onder de tabel ("In alle wedstrijden"), niet onder de kop.
-  Elke rij linkt met het seizoen naar Doelpunten van dat seizoen (`playerGoalsPath`), zonder keuze van competitie.
+  De kaart toont de 5 nieuwste seizoenen en sorteert niet.
+  Zijn er meer, dan eindigt ze met de link "Alle 37 seizoenen" naar `/spelers/historie/clubtopscorers` (`ListLink`).
+- **De lijstpagina met de clubtopscorers** (`app/spelers/historie/clubtopscorers`, #2061) toont elk seizoen in dezelfde tabel (`ClubTopScorersTable`), die op elke kolom sorteert (zie _Lijstpagina's_).
+  Ze heeft geen keuze van competitie en leest geen `?competitie=`.
+  De balk onder het menu houdt Historie aan.
+- **De tabel van de clubtopscorers:** elke rij linkt met het seizoen naar Doelpunten van dat seizoen (`playerGoalsPath`), zonder keuze van competitie.
   Een schermlezer hoort "Doelpunten van 2024/25" (`linkPrefix` van `DataTable`), en op het scherm staat "2024/25".
 - **De kerngetallen** komen uit `playerHistoryOf` (`src/all-time-players.ts`) en `playerHistoryKeyFigures` (`src/statistics-key-figures.ts`): de spelers met een rij in de selectie van een seizoen (het aantal van het Overzicht), de seizoenen met een selectie, de landen van die spelers (`persons.country`) en het grootste aantal seizoenen dat één speler in een selectie stond.
   Dat laatste telt seizoenen en geen reeks, zoals Meeste seizoenen in de selectie.
