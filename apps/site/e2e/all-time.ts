@@ -9,9 +9,10 @@ import path from 'node:path'
  * /wedstrijden/historie/eredivisie and its card on /wedstrijden/historie. With the other
  * made-up tables (see earlier-season.ts and final-places.ts) the page adds up more than one
  * season: one with a points deduction and one with two points for a win, and every club of the
- * made-up Eredivisie, one of them with a long name. A database that already has a table for
- * that season (a development database that imported one) keeps it. The checks put the rows in
- * before the first test and take them out after the last one.
+ * made-up Eredivisie, one of them with a long name. Testdorp FC finishes above us here, so that
+ * the sum has us between two clubs for the three of the card on Historie (#2062). A database
+ * that already has a table for that season (a development database that imported one) keeps it.
+ * The checks put the rows in before the first test and take them out after the last one.
  */
 const season = '1994/95'
 const page = `Eredivisie ${season} (mannenvoetbal)`
@@ -21,10 +22,10 @@ const table: [club: string, won: number, drawn: number][] = [
   ['Voorbeeld United', 24, 6],
   ['Proefstad SV', 22, 7],
   ['Nepstad Rangers', 20, 8],
+  ['Testdorp FC', 19, 9],
   ['VV Oefenveen-Proefpolder', 19, 7],
   ['Demo Boys', 18, 8],
   ['sc Heerenveen', 16, 9],
-  ['Testdorp FC', 15, 8],
   ['Testclub 1', 14, 9],
   ['Testclub 2', 13, 9],
   ['Testclub 3', 12, 10],

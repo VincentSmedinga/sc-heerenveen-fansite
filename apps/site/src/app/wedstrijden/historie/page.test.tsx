@@ -88,21 +88,25 @@ const leagueTotals = {
   ],
 }
 
-// Three clubs added up, with us in the second place.
-const allTimeClubs = (['Testclub Oost', 'sc Heerenveen', 'Proefstad SV'] as const).map((club, index): AllTimeClub => ({
-  club,
-  drawn: 0,
-  goalsAgainst: 0,
-  goalsFor: 0,
-  lost: 0,
-  ours: club === 'sc Heerenveen',
-  place: index + 1,
-  played: 34,
-  points: 1700 - index * 88,
-  pointsDeducted: 0,
-  seasons: 1,
-  won: 0,
-}))
+/** Clubs added up, in the order of the ranking, each with 88 points less than the one above. */
+const allTimeOf = (...clubs: string[]) =>
+  clubs.map((club, index): AllTimeClub => ({
+    club,
+    drawn: 0,
+    goalsAgainst: 0,
+    goalsFor: 0,
+    lost: 0,
+    ours: club === 'sc Heerenveen',
+    place: index + 1,
+    played: 34,
+    points: 1700 - index * 88,
+    pointsDeducted: 0,
+    seasons: 20 - index,
+    won: 0,
+  }))
+
+// Five clubs added up, with us in the third place.
+const allTimeClubs = allTimeOf('Voorbeeld United', 'Testclub Oost', 'sc Heerenveen', 'Proefstad SV', 'Demo Boys')
 
 const render = async (searchParams: Record<string, string | string[]> = {}) =>
   withoutIcons(renderToStaticMarkup(await HistoryRoute({ searchParams: Promise.resolve(searchParams) })))
@@ -113,6 +117,12 @@ const headingsOf = (html: string) =>
 const keyFiguresOf = (html: string) =>
   [...(html.match(/<ul aria-label="Kerngetallen".*?<\/ul>/s)?.[0] ?? '').matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(
     ([, item]) => item?.replaceAll(/<[^>]*>/g, ''),
+  )
+
+/** The rows of the table of a card: the place, the club, its words and the figures. */
+const tableRowsOf = (card: string) =>
+  [...(card.match(/<tbody>.*?<\/tbody>/s)?.[0] ?? '').matchAll(/<tr[^>]*>(.*?)<\/tr>/gs)].map(([, row]) =>
+    [...(row ?? '').matchAll(/<t([hd])[^>]*>(.*?)<\/t\1>/gs)].map(([, , cell]) => cell?.replaceAll(/<[^>]*>/g, '')),
   )
 
 const cardOf = (html: string, id: string) => {
@@ -358,18 +368,75 @@ describe('the page /wedstrijden/historie', () => {
     )
   })
 
-  it('has the card to the added-up standings after Mijlpalen and before Records, with our place', async () => {
+  it('has the card of the added-up standings after Mijlpalen and before Records', async () => {
     const html = await render()
     const card = cardOf(html, 'all-time-eredivisie-heading')
 
     expect(html.indexOf('id="mijlpalen"')).toBeLessThan(html.indexOf('id="all-time-eredivisie-heading"'))
     expect(html.indexOf('id="all-time-eredivisie-heading"')).toBeLessThan(html.indexOf('id="records-link-heading"'))
     expect(card).toContain('>Eredivisie sinds 1990/91</h2>')
-    expect(card).toContain('Van de 3 clubs staan we 2e, met 1.612 punten.')
-    expect(card).toContain('href="/wedstrijden/historie/eredivisie"')
-    expect(card).toContain('Naar de ranglijst')
+    expect(card).toContain('>Onze eindstanden opgeteld, tot en met 2025/26.</p>')
+    expect(card).not.toContain('staan we')
+    expect(card).toMatch(/<a [^>]*href="\/wedstrijden\/historie\/eredivisie"[^>]*>Naar de ranglijst/)
     // A white card, as the column it stands in, without an image to share.
+    expect(html).toMatch(
+      /<section aria-labelledby="all-time-eredivisie-heading" class="hf-card">|<section class="hf-card" aria-labelledby="all-time-eredivisie-heading">/,
+    )
     expect(html).not.toContain('delen/all-time-eredivisie')
+  })
+
+  it('has three clubs in that card with us in the middle, at their places in the whole ranking', async () => {
+    const card = cardOf(await render(), 'all-time-eredivisie-heading')
+
+    expect(card).toContain('>Eredivisie sinds 1990/91: drie clubs rond sc Heerenveen, tot en met 2025/26</caption>')
+    expect(
+      [...card.matchAll(/<th[^>]*scope="col"[^>]*>(.*?)<\/th>/g)].map(([, th]) => th?.replaceAll(/<[^>]*>/g, '')),
+    ).toEqual(['#plaats', 'Club', 'seizoenen', 'punten'])
+    expect(tableRowsOf(card)).toEqual([
+      ['2', 'Testclub Oost', '19', '1.612'],
+      ['3', 'sc Heerenveen, onze club', '18', '1.524'],
+      ['4', 'Proefstad SV', '17', '1.436'],
+    ])
+    // Our row is marked by more than colour, and the names are no links.
+    expect(card).toMatch(/<tr class="hf-data-table-highlight"><td[^>]*>3<\/td><th scope="row">sc Heerenveen/)
+    expect(card).not.toMatch(/<th scope="row"><a/)
+    // The points are the key figure, and the legend under the table names both pictograms.
+    expect(card).toMatch(/<td class="[^"]*hf-key[^"]*">1\.524<\/td>/)
+    expect(card).toMatch(/class="hf-table-legend".*seizoenen.*punten.*Naar de ranglijst/s)
+  })
+
+  it.each([
+    {
+      clubs: ['sc Heerenveen', 'Testclub Oost', 'Proefstad SV', 'Demo Boys'],
+      expected: ['sc Heerenveen, onze club', 'Testclub Oost', 'Proefstad SV'],
+      where: 'first',
+    },
+    {
+      clubs: ['Voorbeeld United', 'Testclub Oost', 'Proefstad SV', 'sc Heerenveen'],
+      expected: ['Testclub Oost', 'Proefstad SV', 'sc Heerenveen, onze club'],
+      where: 'last',
+    },
+    {
+      clubs: ['Testclub Oost', 'sc Heerenveen'],
+      expected: ['Testclub Oost', 'sc Heerenveen, onze club'],
+      where: 'one of two clubs',
+    },
+  ])('has the three clubs or fewer of the card when we are $where', async ({ clubs, expected }) => {
+    vi.mocked(getAllTimeEredivisie).mockResolvedValue({ clubs: allTimeOf(...clubs), pages: [], seasons: ['2025/26'] })
+
+    const card = cardOf(await render(), 'all-time-eredivisie-heading')
+
+    expect(tableRowsOf(card).map((row) => row[1])).toEqual(expected)
+  })
+
+  it('has no card to the added-up standings without our row', async () => {
+    vi.mocked(getAllTimeEredivisie).mockResolvedValue({
+      clubs: allTimeOf('Testclub Oost', 'Proefstad SV'),
+      pages: [],
+      seasons: ['2025/26'],
+    })
+
+    expect(await render()).not.toContain('all-time-eredivisie-heading')
   })
 
   it('has the same card for every choice of competition, as Mijlpalen', async () => {

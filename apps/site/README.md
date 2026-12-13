@@ -595,11 +595,12 @@ De themapagina's wijzen naar elkaar (`src/ThemeLinks.tsx`, #1818).
   Een club staat er onder haar naam van nu, ook als een stand een oudere naam gebruikt.
   De site bewaart de optelsom een uur (`getAllTimeEredivisie`).
   Zonder eindstanden staat er "We hebben nog geen eindstanden." en heeft Historie de kaart niet.
+  De kaart op Historie (`AllTimeEredivisieCard`, #2062) toont drie clubs uit de optelsom met ons in het midden (`standingsAround`), met seizoenen en punten en de link "Naar de ranglijst".
+  Ze is bij elke keuze van competitie dezelfde en heeft geen anker en geen afbeelding om te delen.
   Boven de kop staat een link terug naar Historie (`Page.Back`).
 - **De kaarten met een link** staan onderaan de zijkolom, met een kop van niveau 2, zonder anker en zonder afbeelding om te delen:
   - "Tegen wie?" op Resultaten gaat naar Tegenstanders, met de keuze;
   - "Wie scoorden?" op Doelpunten gaat naar de cijfers van de spelers van hetzelfde seizoen of van alle seizoenen, met de keuze;
-  - "Eredivisie sinds 1990/91" op Historie gaat naar `/wedstrijden/historie/eredivisie`, met bij elke keuze dezelfde cijfers;
   - "Records" op Historie gaat naar `/wedstrijden/resultaten/alle#records`, met de keuze;
   - "Meer van 2025/26" op Seizoen heeft per thema een link en een feit van dat seizoen, over alle wedstrijden (`seasonFactsOf`).
     Resultaten noemt thuis en uit en de grootste zege, Doelpunten voor, tegen en de nul, en Rondom het gemiddelde thuis.
