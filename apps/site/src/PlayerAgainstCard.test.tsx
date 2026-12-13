@@ -64,7 +64,7 @@ const render = ({
 
 /** The words of each second line of a match, without the tags, and with plain spaces. */
 const linesOf = (html: string, without: RegExp) =>
-  [...html.matchAll(/<p class="hf-meta">(<span[^>]*><time.*?)<\/p>/g)]
+  [...html.matchAll(/<p class="hf-meta">((?:<span[^>]*>)+<time.*?)<\/p>/g)]
     .map(([, line = '']) =>
       line
         .replace(without, '')
@@ -126,8 +126,10 @@ describe('the card Tegen ons', () => {
     expect(heard(html)).toContain('5 mrt 2003, 23 minuten gespeeld, 2 doelpunten')
     expect(heard(html)).not.toContain('·')
     expect(html).toContain('<time dateTime="2003-03-05">')
-    // Each part is a block of its own in the line, so the line only breaks between two parts.
-    expect(html.match(/<span style="display:inline-block">/g)).toHaveLength(3)
+    // Each part is a box of its own in the line, so the line only breaks between two parts.
+    expect(
+      html.match(/<span style="align-items:last baseline;display:inline-flex;max-inline-size:100%">/g),
+    ).toHaveLength(3)
   })
 
   it('names no goals without one, and says one minute and one goal in the singular', () => {

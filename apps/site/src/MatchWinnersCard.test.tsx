@@ -226,6 +226,15 @@ describe('MatchWinnersCard', () => {
       expect(html).toContain('<time dateTime="2025-11-08">8 nov 2025</time>')
     })
 
+    it('keeps each part and its dot together, also a linked name', () => {
+      const html = listOf([later])
+      const part = '<span style="align-items:last baseline;display:inline-flex;max-inline-size:100%">'
+
+      // The day, the player and the goal: a box each, with its content and mostly a dot.
+      expect(html.split(part)).toHaveLength(4)
+      expect(html).toContain('</a></span></span><span aria-hidden="true">')
+    })
+
     it('has no score after the minute and no competition', () => {
       const [item] = seen(listOf([win]))
 
