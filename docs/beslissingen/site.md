@@ -2204,6 +2204,7 @@
   De volgorde in de broncode is de volgorde op het scherm en voor een schermlezer.
 - **Alternatieven:** overal dezelfde volgorde (de competitie staat dan tientallen keren onder een kop die haar al noemt, zoals bij #658 is besloten).
 - **Later:** zie _Een wedstrijd heeft twee metaregels met een vaste rol en een vaste volgorde_ in `designsysteem.md` (14 november 2026): `competition` kiest geen vorm meer, de dag en de ronde staan altijd boven de clubs, en het stadion staat onder de clubs.
+- **Later:** een uitslag toont sinds 13 december 2026 de dag zonder weekdag en altijd met het jaartal (zie _Een gespeelde wedstrijd heeft altijd haar jaartal_ in `redactie.md`).
 
 ## De site toont de play-offs voor de Europa League zoals die voor de Conference League
 
@@ -2289,6 +2290,7 @@
   Een grens aan de lengte of "Laad meer" is een eigen issue als dat nodig blijkt.
 - **Later:** zie _Overal een `Match`, en `ShortMatch` vervalt_ (14 november 2026): de selectie gebruikt sindsdien ook `Match`, en `ShortMatch` bestaat niet meer.
 - **Later:** zie _De wedstrijden van een club staan bladerend, tien per pagina_ (6 november 2026): de lijst is nog steeds volledig, maar verdeeld over pagina's, en de pagina heeft een balk "Op deze pagina:".
+- **Later:** sinds 13 december 2026 heeft elke gespeelde wedstrijd haar jaartal, op welke pagina ook, en is `withYear` weg (zie _Een gespeelde wedstrijd heeft altijd haar jaartal_ in `redactie.md`).
 
 ## De kaart "Hoe vaak welke uitslag" toont de aantallen in de tabelkoppen, de competities in een tabel en de doelpunten in een diagram
 
@@ -3732,6 +3734,7 @@
   Zo heeft de site met de verzonnen gegevens een afgelopen bekerseizoen, en Beker de kaart Hoe ver we kwamen.
 - **Later:** sinds 4 december 2026 zet de seed er een vijfde wedstrijd bij: een achtste finale van de KNVB Beker in 1992/93, verloren na verlenging tegen SV Archiefdorp, zonder tijd (#1944).
   Zo heeft de kaart Uitgeschakeld door met de verzonnen gegevens een rij, en Per seizoen een "n.v.".
+- **Later:** de dag van een gespeelde wedstrijd is sinds 13 december 2026 zonder weekdag, zoals "21 nov 1992" (zie _Een gespeelde wedstrijd toont de dag van de week alleen in de kop van haar eigen pagina_ in `redactie.md`).
 
 ## Een afgeleide formatie wordt als zodanig getoond
 
@@ -6144,6 +6147,7 @@
   Het jaar volgt de bestaande regels van `matchMoment`.
 - **Waarom:** de woorden zijn die van de bron en van de rest van de site, en de regel past op 390 pixel en breder bij een gewone wedstrijd op één regel (zie de metingen in _Een wedstrijd heeft twee metaregels met een vaste rol en een vaste volgorde_ in `designsysteem.md`); op 320 pixel breekt hij vaak af, tussen twee onderdelen.
 - **Alternatieven:** korte namen als bij de competitieschakelaar (Eredivisie, Beker, Europa) en "ronde 9" voor "Speelronde 9".
+- **Later:** een gespeelde wedstrijd heeft sinds 13 december 2026 altijd haar jaartal (zie _Een gespeelde wedstrijd heeft altijd haar jaartal_ in `redactie.md`).
 
 ## De kaart "De selectie in het kort" toont de leeftijd van nu, alleen in het lopende seizoen
 

@@ -128,6 +128,24 @@ describe('a row of the list', () => {
     expect(row.points).toBeUndefined()
   })
 
+  it.each([
+    { state: 'played', time: '21 nov 2026' },
+    { state: 'result_unknown', time: '21 nov 2026' },
+    { state: 'live', time: 'za 21 nov' },
+    { state: 'upcoming', time: 'za 21 nov' },
+  ] as const)('writes the day of a match that is $state as "$time", without the time', ({ state, time }) => {
+    const none = state === 'played' ? {} : { goalsAgainst: null, goalsFor: null }
+
+    expect(listItemOf(item({ ...none, state }), now).match).toMatchObject({ dateTime: '2026-11-21', time })
+  })
+
+  it('keeps the weekday of a match still to come and adds its year when it is not this year', () => {
+    const next = { kickoffAt: new Date('2027-01-16T19:45:00Z'), matchDate: '2027-01-16' }
+    const row = listItemOf(item({ ...next, goalsAgainst: null, goalsFor: null, state: 'upcoming' }), now)
+
+    expect(row.match).toMatchObject({ time: 'za 16 jan 2027' })
+  })
+
   it('says what the fan predicted', () => {
     expect(guessText(item())).toBe('Jij: 1–1 bij rust, 3–1 eind')
   })

@@ -82,10 +82,12 @@ export function rowMatchOf(match: Omit<ScoredMatch, 'state'>, state: PredictionS
     return { ...base, status: state }
   }
   if (state === 'result_unknown') {
-    return { ...base, ...matchMoment({ ...match, status: 'played' }, now), status: state }
+    return { ...base, ...matchMoment({ ...match, status: state }, now), status: state }
   }
 
-  const moment = matchMoment({ ...match, status: 'played' }, now)
+  const moment = matchMoment({ ...match, status: state === 'played' ? 'played' : 'scheduled' }, now, {
+    withoutTime: true,
+  })
 
   return state === 'played' && goalsFor !== null && goalsAgainst !== null
     ? {

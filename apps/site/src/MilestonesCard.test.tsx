@@ -83,13 +83,10 @@ describe('the card Mijlpalen', () => {
   })
 
   it('says the opponent, the score with our goals first, and the day with its year under it', () => {
-    expect(rowsOf(card())[0]).toEqual([
-      '1.000e wedstrijd',
-      'Testdorp FC 3–1, 1.000e Eredivisie-wedstrijdza 12 feb 2022',
-    ])
+    expect(rowsOf(card())[0]).toEqual(['1.000e wedstrijd', 'Testdorp FC 3–1, 1.000e Eredivisie-wedstrijd12 feb 2022'])
     expect(rowsOf(card())[1]?.[1]).toMatch(/^Voorbeeld United 3–1/)
     expect(card()).toContain(
-      '<span class="hf-meta hf-data-table-secondary"><time dateTime="2022-02-12">za 12 feb 2022</time></span>',
+      '<span class="hf-meta hf-data-table-secondary"><time dateTime="2022-02-12">12 feb 2022</time></span>',
     )
   })
 

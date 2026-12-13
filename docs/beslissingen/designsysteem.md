@@ -3711,6 +3711,8 @@
 - **Later:** zie _De volgorde van de regels van een wedstrijd hangt af van de competitie_ in `site.md` (3 november 2026): `competition` kiest de volgorde niet meer, de ronde staat altijd na de dag, en het stadion staat onder de clubs.
 - **Later:** zie _Onder een naam begint een wedstrijd met de clubs_ (30 november 2026): met `detailsBelow` staat de regel van boven de clubs eronder.
   De volgorde binnen elke regel blijft gelden.
+- **Later:** de dag van een gespeelde wedstrijd heeft geen weekdag meer en altijd het jaartal, zoals "24 okt 2015 · Eredivisie · Speelronde 9" (13 december 2026).
+  Zie _Een gespeelde wedstrijd toont de dag van de week alleen in de kop van haar eigen pagina_ en _Een gespeelde wedstrijd heeft altijd haar jaartal_ in `redactie.md`.
 
 ## Een beschrijvingslijst kan de naam links en de waarde rechts zetten
 

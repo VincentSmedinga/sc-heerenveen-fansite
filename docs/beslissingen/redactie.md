@@ -2213,6 +2213,8 @@
 - **Alternatieven:** de datum en de tijd houden (de tijd is na een week ruis).
   Alleen de datum (zegt minder over wanneer het was).
   Een relatieve tijd als "3 weken geleden" (klopt niet meer in een pagina uit het geheugen en een schermlezer leest hem minder gemakkelijk).
+- **Later:** een gespeelde wedstrijd staat sinds 13 december 2026 zonder dag van de week en altijd met haar jaartal (zie _Een gespeelde wedstrijd toont de dag van de week alleen in de kop van haar eigen pagina_ en _Een gespeelde wedstrijd heeft altijd haar jaartal_).
+  Wat nog komt, houdt zijn notatie.
 
 ## Een inleiding of toelichting bestaat alleen als ze iets toevoegt, en ze staat op een vaste plek
 
@@ -3598,3 +3600,41 @@
   Alleen de rij van Jans aanpassen (dan staat Van Basten met een begin in juni nog in 2011/12).
   Het begin van Van Basten op de dag 1 juli 2012 zetten (Wikipedia geeft geen dag, en we raden niet).
 - **Let op:** er is geen import nodig, want er ligt geen wedstrijd tussen 6 mei en 2 augustus 2012, en tussen 12 mei en 10 augustus 2018.
+
+## Een gespeelde wedstrijd toont de dag van de week alleen in de kop van haar eigen pagina
+
+- **Datum:** 13 december 2026
+- **Besluit:** een gespeelde wedstrijd staat zonder dag van de week, ook in de lijsten en op de kaarten (#2088).
+  Alleen de kop van haar eigen pagina noemt die wel: "za 24 okt 2015", ook bij een wedstrijd waarvan we de uitslag niet kennen.
+  Een wedstrijd die nog komt of bezig is, houdt de weekdag.
+  Dat geldt ook waar alleen de dag staat, zonder tijd: de volgende wedstrijd op de pagina van een wedstrijd en de lijsten met voorspellingen.
+- **Waarom:** in een lijst zegt de datum of een wedstrijd vroeg of laat in het seizoen viel en hoeveel tijd ertussen zat.
+  De dag van de week voegt daar weinig aan toe.
+  De kop gaat over één wedstrijd en heeft de ruimte.
+- **Alternatieven:** de dag ook uit de kop halen; de dag overal houden.
+
+## Een gespeelde wedstrijd heeft altijd haar jaartal
+
+- **Datum:** 13 december 2026
+- **Besluit:** een gespeelde wedstrijd staat altijd met haar jaartal, op welke pagina ze ook staat en welke dag het vandaag is: "12 dec 2026" (#2088).
+  Een wedstrijd die nog komt, krijgt alleen een jaartal als het niet dit jaar is, zoals voorheen.
+- **Waarom:** je ziet niet altijd dat er een seizoen is gekozen, en "24 jun" op de pagina van een oud seizoen leest vreemd.
+  Het jaartal hing af van de dag waarop je keek: op de pagina van 2025/26 had december het wel en januari niet, tot 1 januari.
+  Zonder dag van de week kost het jaartal twee tekens meer dan voorheen.
+- **Alternatieven:** geen jaartal onder een genoemd seizoen (eerst gekozen, dezelfde dag ingetrokken); het jaartal alleen bij oude seizoenen.
+
+## Nieuws, artikelen, afleveringen en discussies houden hun weekdag
+
+- **Datum:** 13 december 2026
+- **Besluit:** de regels voor de datum van een gespeelde wedstrijd gelden niet voor nieuws, artikelen, afleveringen en discussies (#2088).
+  Die houden hun vorm, zie _Een publicatiedatum van meer dan een week oud is de korte dag en de datum, zonder tijd_.
+- **Waarom:** zo'n lijst gaat over de afgelopen dagen en weken, niet over een seizoen.
+  De dag van de week staat er sinds 29 oktober 2026 bewust.
+- **Alternatieven:** de weekdag weglaten bij berichten van meer dan een week oud.
+
+## Zinnen en periodes houden de volle datum
+
+- **Datum:** 13 december 2026
+- **Besluit:** een datum in een zin of in een periode, zoals "tot 14 mrt 2026" bij een hoofdtrainer, verandert niet (#2088).
+- **Waarom:** je leest ze los van een lijst, en een periode kan in een ander seizoen beginnen.
+- **Alternatieven:** ook daar het jaartal weglaten.
