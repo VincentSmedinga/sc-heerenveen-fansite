@@ -410,6 +410,20 @@ describe('the page /wedstrijden/historie', () => {
     expect(card).toMatch(/class="hf-table-legend".*seizoenen.*punten.*Naar de ranglijst/s)
   })
 
+  it('lets a club name in that card break after a hyphen', async () => {
+    vi.mocked(getAllTimeEredivisie).mockResolvedValue({
+      clubs: allTimeOf('Oefenveen-Proefpolder', 'sc Heerenveen', 'Demo Boys'),
+      pages: [],
+      seasons: ['2025/26'],
+    })
+
+    const card = cardOf(await render(), 'all-time-eredivisie-heading')
+
+    // Two parts that stay whole, with nothing between them: the line can break there.
+    const whole = (word: string) => `<span class="hf-data-table-whole">${word}</span>`
+    expect(card).toContain(`<th scope="row">${whole('Oefenveen-')}${whole('Proefpolder')}</th>`)
+  })
+
   it.each([
     {
       clubs: ['sc Heerenveen', 'Testclub Oost', 'Proefstad SV', 'Demo Boys'],
