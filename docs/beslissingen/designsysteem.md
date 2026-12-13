@@ -6619,7 +6619,13 @@
     Het werkt zonder JavaScript.
   - **De namen krijgen hoogstens 65 procent van het vlak**, met plaats erbij, zodat er altijd cijfers te zien zijn.
     Waar het past, is de kolom van de namen 8 em, zodat "sc Heerenveen" op één regel staat en alleen een lange naam afbreekt.
-    Een woord dat langer is dan die ruimte, breekt middenin, zoals in andere tabellen.
+  - **Een woord van een naam breekt nooit middenin**, ook niet waar niets vaststaat.
+    Is het langste woord breder dan die 65 procent, dan wordt de kolom zo breed als dat woord.
+    Daarom heeft de kolom geen grootste breedte: een woord dat niet mag breken, zou over de cijfers heen steken.
+    Pas bij een woord dat bijna zo breed is als het vlak, zijn de cijfers niet meer te zien; de namen van clubs zijn veel korter.
+  - **Alleen waar er iets te schuiven is:** een tabel die past, ziet eruit als elke andere.
+    De regels hangen aan de `tabindex` die het vlak alleen dan heeft, en zonder JavaScript altijd.
+  - **De vaste cellen blijven onder de balken van de pagina:** het vlak houdt hun `z-index` voor zich (`isolation: isolate`).
   - **De kolom van de plaats heeft een breedte die zonder script bekend is:** `DataTable` geeft het aantal cijfers van de laatste plaats mee.
     Daaraan weet de naam hoe ver van de linkerkant hij moet staan.
   - **De lijnen tussen de rijen zijn dan randen van de cellen** (`border-collapse: separate`).
@@ -6631,4 +6637,5 @@
 - **Alternatieven:** de hele tabel laten schuiven, zoals andere brede tabellen; kolommen achter "Toon meer".
   De ruimte meten met JavaScript (werkt niet zonder script) of kijken naar de breedte van het venster (een tabel in een smalle kolom telt dan niet).
   Vaste breedtes voor beide kolommen (een tabel die past ziet er dan anders uit dan andere).
+  Een lang woord middenin breken, zoals in andere tabellen (een naam leest dan slechter).
   De lijnen bij samengevoegde randen met een schaduw tekenen (weg in geforceerde kleuren).

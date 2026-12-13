@@ -26,7 +26,8 @@
    * A name breaks only at a space or at a hyphen: the column is at least as wide as its longest
    * word, and a table that does not fit scrolls in its own block (see below). A word that is
    * wider than that block still breaks: the cell is at most as wide as the block, less the
-   * space beside its text, so such a word does not make the page scroll sideways. A name is a
+   * space beside its text, so such a word does not make the page scroll sideways. Only in a
+   * table with `stickyColumns` is such a word kept whole (see the last block). A name is a
    * row header with a link or with the name of a player or a country, every row header of a
    * table with the place of a bar (bar.css), such as the standings and the figures of the
    * players, the first column of a table whose headers are the key of a chart (a column with a
@@ -573,15 +574,26 @@
    * at the start of the block while the figures scroll sideways. Only where the block has room
    * for figures beside them: the limit is in em, so it moves with the size of the browser's
    * text, and with large text on a phone nothing is stuck and the whole table scrolls. It is a
-   * query on the block, so it works without JavaScript.
+   * query on the block, so it works without JavaScript. Nothing changes either in a table that
+   * fits: `[tabindex]` is on the block only while there is something to scroll, and always
+   * without JavaScript (TableScroll).
    */
 
   /*
-   * A table with that choice scrolls anyway, so where nothing stays a word of a name is not
-   * broken to fit the block: with large text the whole table scrolls a little further instead.
+   * A table with that choice scrolls anyway, so a word of a name is never broken, stuck or
+   * not: the column is as wide as its longest word. The column has no largest width, because a
+   * word that may not break would stick out of a capped cell, over the figures.
    */
-  .hf-data-table.hf-data-table-sticky tbody th {
+  .hf-data-table-sticky :is(tbody th, thead th:first-child) {
     max-inline-size: none;
+  }
+
+  /*
+   * The cells that stay have a `z-index`. The block keeps it to itself, so they scroll under
+   * what sticks to the top of the page, such as the bar "Op deze pagina".
+   */
+  .hf-table-scroll:has(> .hf-data-table-sticky) {
+    isolation: isolate;
   }
 
   @container hf-table (inline-size >= 14em) {
@@ -590,7 +602,7 @@
      * sticky cell moves, as in Safari, and an opaque cell would hide it. Here the lines between
      * the rows are the borders of the cells instead.
      */
-    .hf-data-table-sticky {
+    :where(.hf-table-scroll[tabindex]) > .hf-data-table-sticky {
       border-collapse: separate;
       border-spacing: 0;
 
@@ -603,8 +615,8 @@
      * The cells that stay are opaque, so no figure shows through them. `:where` keeps the fill
      * of a highlighted row and of a total above this one.
      */
-    :where(.hf-data-table-sticky) tr > :first-child,
-    :where(.hf-data-table-sticky-place) tr > :nth-child(2) {
+    :where(.hf-table-scroll[tabindex] > .hf-data-table-sticky) tr > :first-child,
+    :where(.hf-table-scroll[tabindex] > .hf-data-table-sticky-place) tr > :nth-child(2) {
       background-color: var(--hf-card-background, var(--hf-colour-background-page));
       inset-inline-start: 0;
       position: sticky;
@@ -617,7 +629,7 @@
      * row. It is in em and not ch, because the name is heavier than the place and `ch` would
      * differ.
      */
-    .hf-data-table-sticky-place {
+    :where(.hf-table-scroll[tabindex]) > .hf-data-table-sticky-place {
       --hf-data-table-place: calc(var(--hf-data-table-place-digits) * 0.65em + 2 * var(--hf-space-s) + 0.25rem);
 
       tr > :first-child {
@@ -635,14 +647,16 @@
     /*
      * The columns that stay take at most 65% of the block, so figures are always left to
      * scroll. A name gets 8em where that fits, so a club is on one line and only a long name
-     * wraps.
+     * wraps. A table that scrolls gives each column the least it needs, so the name column is
+     * no wider than that, unless a word of a name is longer.
      */
-    .hf-data-table.hf-data-table-sticky:not(.hf-data-table-sticky-place) :is(thead, tbody) tr > :first-child,
-    .hf-data-table.hf-data-table-sticky-place :is(thead, tbody) tr > :nth-child(2) {
-      --hf-data-table-name: calc(65cqi - var(--hf-data-table-place, 0px) - 2 * var(--hf-space-s));
-
-      max-inline-size: var(--hf-data-table-name);
-      min-inline-size: min(8em, var(--hf-data-table-name));
+    :where(.hf-table-scroll[tabindex])
+      > .hf-data-table-sticky:not(.hf-data-table-sticky-place)
+      :is(thead, tbody)
+      tr
+      > :first-child,
+    :where(.hf-table-scroll[tabindex]) > .hf-data-table-sticky-place :is(thead, tbody) tr > :nth-child(2) {
+      min-inline-size: min(8em, calc(65cqi - var(--hf-data-table-place, 0px) - 2 * var(--hf-space-s)));
     }
 
     /*
@@ -650,8 +664,12 @@
      * can stand under the columns that stay. The margin makes the browser scroll it clear of
      * them when it takes the focus (WCAG 2.4.11).
      */
-    .hf-data-table-sticky:not(.hf-data-table-sticky-place) tr > :nth-child(n + 2) :is(a, button),
-    .hf-data-table-sticky-place tr > :nth-child(n + 3) :is(a, button) {
+    :where(.hf-table-scroll[tabindex])
+      > .hf-data-table-sticky:not(.hf-data-table-sticky-place)
+      tr
+      > :nth-child(n + 2)
+      :is(a, button),
+    :where(.hf-table-scroll[tabindex]) > .hf-data-table-sticky-place tr > :nth-child(n + 3) :is(a, button) {
       scroll-margin-inline-start: 65cqi;
     }
   }

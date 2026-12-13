@@ -82,7 +82,7 @@ const meta = preview.meta({
           'Een tabel met getallen, als echte `table`: een lijst van dingen met elk een paar getallen. De eerste kolom heeft de rijkoppen, zoals een dag of een club, en de andere kolommen hebben getallen die recht onder elkaar staan.',
           'Het bijschrift (`caption`) zegt wat erin staat, maar alleen een schermlezer krijgt het: zet dus een kop boven de tabel, bijvoorbeeld in een kaart.',
           'Tussen twee cijferkolommen staat overal evenveel ruimte. Past een tabel niet, dan verbergt hij een kolom achter "Toon meer" (`DataTable.More`) en wordt hij niet krapper. Past de volle tabel dan nog niet, bijvoorbeeld na die knop, zonder JavaScript of met grote tekst, dan schuift hij opzij in zijn eigen vlak, ook met het toetsenbord. De pagina schuift niet. Staan alle kolommen er, dan breekt een naam in de eerste kolom alleen tussen woorden of bij een streepje, tenzij een woord breder is dan het vlak.',
-          'Heeft een ranglijst al haar kolommen nodig, zoals een stand over veel seizoenen, kies dan `stickyColumns`: `#` en de namen blijven links staan en alleen de cijfers schuiven. Een cijfer zegt niets als je niet meer ziet over wie het gaat. Blijft er naast de namen te weinig ruimte over voor de cijfers, zoals met grote tekst op een telefoon, dan staat er niets vast en schuift de hele tabel.',
+          'Heeft een ranglijst al haar kolommen nodig, zoals een stand over veel seizoenen, kies dan `stickyColumns`: `#` en de namen blijven links staan en alleen de cijfers schuiven. Een cijfer zegt niets als je niet meer ziet over wie het gaat. Blijft er naast de namen te weinig ruimte over voor de cijfers, zoals met grote tekst op een telefoon, dan staat er niets vast en schuift de hele tabel. In zo’n tabel breekt een woord nooit middenin: de kolom is zo breed als het langste woord.',
           'Een seizoen, zoals 2025/26, breekt nergens af: de tabel houdt het zelf heel in een tekst van een rijkop of cel.',
           'Past een tabel met veel kolommen niet met hele woorden, geef een kolom dan uit `tableColumns`: de kop toont het pictogram, een schermlezer hoort het hele woord, en de pagina zet een legenda onder de tabel (`tableLegend`) met het pictogram en het woord. Een kolom die niet in `tableColumns` staat, kan een `abbreviation` hebben.',
           'Hoort een kolom bij de staafjes van een grafiek ernaast, geef haar kop dan een `marker`: het vierkantje van `BarChart.Swatch` dat voor de woorden staat, zoals in de legenda. Het is een versiering, dus de kop blijft de woorden zeggen.',
@@ -1585,6 +1585,7 @@ const scrolledBlock = async (frame: HTMLElement, width: number) => {
 
   block.scrollLeft = 0
   await waitFor(() => expect(block.scrollWidth).toBeGreaterThan(block.clientWidth))
+  await waitFor(() => expect(block).toHaveAttribute('tabindex'))
 
   return block
 }
@@ -1598,7 +1599,7 @@ const expectWithinFrame = async (block: HTMLElement, frame: HTMLElement) => {
  * The place and the name of a row stay at the start of the block while the figures scroll, with
  * nothing of the figures showing through them.
  */
-const expectNamesToStay = async (block: HTMLElement, row: HTMLElement) => {
+const expectNamesToStay = async (block: HTMLElement, row: HTMLElement, share = 0.66) => {
   const name = nameIn(row)
   const place = row.firstElementChild as HTMLElement
   const figure = row.lastElementChild as HTMLElement
@@ -1613,7 +1614,7 @@ const expectNamesToStay = async (block: HTMLElement, row: HTMLElement) => {
   await expect(name.getBoundingClientRect().left).toBeLessThanOrEqual(place.getBoundingClientRect().right)
   await expect(name.getBoundingClientRect().left - start).toBeLessThan(place.getBoundingClientRect().width + 1)
   // Room is left for the figures.
-  await expect(name.getBoundingClientRect().right - start).toBeLessThanOrEqual(block.clientWidth * 0.66)
+  await expect(name.getBoundingClientRect().right - start).toBeLessThanOrEqual(block.clientWidth * share)
 
   for (const cell of [place, name]) {
     const box = cell.getBoundingClientRect()
@@ -1674,6 +1675,41 @@ export const StickyColumns = meta.story({
       await expectNoScrollUpOrDown(block)
     }
 
+    // The cells that stay go under a bar of the page with the same `z-index`, such as the bar
+    // "Op deze pagina".
+    const bar = document.createElement('div')
+    Object.assign(bar.style, { inset: '0', position: 'fixed', zIndex: '1' })
+    document.body.prepend(bar)
+
+    try {
+      await expect(getComputedStyle(nameIn(ours)).position).toBe('sticky')
+      nameIn(ours).scrollIntoView({ block: 'center' })
+      const box = nameIn(ours).getBoundingClientRect()
+      await expect(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)).toBe(bar)
+    } finally {
+      bar.remove()
+    }
+
+    // A word that is longer than the room beside the place stays whole, within its own cell.
+    const long = nameIn(rows[5]!)
+    const short = long.textContent
+    long.textContent = 'Oefenvoorbeeldingen'
+    await expect(brokenWords([long])).toEqual([])
+    await expect(long.scrollWidth).toBeLessThanOrEqual(long.clientWidth)
+    long.textContent = short
+
+    // A table that fits looks like any other: nothing stays and no width is set.
+    frame.style.maxInlineSize = 'none'
+    frame.style.inlineSize = '1000px'
+    const wide = table.closest<HTMLElement>('.hf-table-scroll')!
+
+    await waitFor(() => expect(wide).not.toHaveAttribute('tabindex'))
+    await expect(getComputedStyle(nameIn(ours)).position).not.toBe('sticky')
+    await expect(getComputedStyle(table).borderCollapse).toBe('collapse')
+    await expect(getComputedStyle(ours.firstElementChild!).minInlineSize).not.toContain('calc')
+    await expect(getComputedStyle(ours.firstElementChild!).boxSizing).not.toBe('border-box')
+    frame.style.inlineSize = ''
+
     // With the text of the browser at 200%, too little room is left: nothing stays. The margins
     // of the page double too, so the card on a phone of 320 pixels is then 256 pixels wide.
     document.documentElement.style.fontSize = '200%'
@@ -1701,8 +1737,10 @@ export const StickyColumns = meta.story({
 
     try {
       const block = await scrolledBlock(frame, 288)
-      await expectNamesToStay(block, ours)
+      // The longest word is now wider than 65% of the block, and its column holds it whole.
+      await expectNamesToStay(block, ours, 0.75)
       await expectWithinFrame(block, frame)
+      await expect(brokenWords(within(table).getAllByRole('rowheader'))).toEqual([])
     } finally {
       sheet.remove()
       frame.style.maxInlineSize = '22.4rem'
