@@ -96,10 +96,20 @@
   /*
    * The table around sets no wrapping on its cells, and gives every column head the whole
    * width. Here a match may wrap, and the minutes between two goals; the day stays whole.
+   * The match is a row header, but looks like a cell: it takes back what a th is given, here
+   * and by the row headers of the table around it (data-table.css), so it is not bold and
+   * wraps as a cell does.
    */
   .hf-top-scorers-expandable .hf-top-scorers-matches {
-    td {
+    :is(td, tbody th) {
       white-space: normal;
+    }
+
+    tbody th.hf-top-scorers-match-line {
+      font-weight: inherit;
+      hyphens: inherit;
+      max-inline-size: none;
+      overflow-wrap: inherit;
     }
 
     :is(th, td).hf-top-scorers-match-day {
@@ -147,7 +157,7 @@
     }
 
     /* A word wider than the block breaks in the middle, as in the table around it. */
-    .hf-top-scorers-expandable .hf-top-scorers-matches td {
+    .hf-top-scorers-expandable .hf-top-scorers-matches :is(td, tbody th.hf-top-scorers-match-line) {
       overflow-wrap: anywhere;
     }
   }

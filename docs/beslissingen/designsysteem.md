@@ -2586,6 +2586,8 @@
 - **Later:** vervangt delen van drie besluiten.
   Zie de **Later:**-regels bij _Eén stel regels voor het gewicht van letters, met tokens die een bedoeling uitdrukken_ (28 oktober 2026), _Een spelersnaam is één component, met de voornaam gewoon en de achternaam vet_ (27 oktober 2026) en _De punten staan voor het doelsaldo in de standtabel_ (26 oktober 2026, in `redactie.md`).
 - **Later:** zie _Een achternaam en een getal aan het eind van een rij hebben overal hetzelfde gewicht_: de achternaam is overal het naamgewicht en het getal aan het eind van een rij overal het gewicht van een getal, ook buiten een tabel.
+- **Later:** sinds 13 december 2026 is er één rijkop die niet halfvet is: de wedstrijd in de wedstrijden onder een doelpuntenmaker (#2049); zie _Onder een doelpuntenmaker is de wedstrijd de rijkop, en die ziet eruit als een gewone cel_.
+  Voor de andere koppen en rijkoppen blijft het halfvet.
 
 ## Een rij van de tabel met doelpuntenmakers heeft een of meer spelers
 
@@ -6658,6 +6660,18 @@
   De twee extra breedtes, 18 en 20 rem, houden op gewone telefoons zoveel mogelijk namen.
 - **Alternatieven:** de browser de namen laten meten (flikkert en werkt niet zonder JavaScript); minder stappen (op een telefoon van 360 tot 430 pixels staan er dan minder namen); container queries in em (volgen de tekst van de kaart, niet die van de lezer).
 - **Nadeel:** een pagina geeft zeven sets rijen mee in plaats van drie, en de CSS heeft per stap een eigen blok.
+
+## Onder een doelpuntenmaker is de wedstrijd de rijkop, en die ziet eruit als een gewone cel
+
+- **Datum:** 13 december 2026
+- **Besluit:** in de wedstrijden onder een rij van `TopScorersTable` is de cel met de wedstrijd de rijkop (`th scope="row"`) (#2049).
+  De datum en de minuten blijven `td`, en de kolommen en hun volgorde blijven zoals ze zijn.
+  - **Geen verschil voor wie kijkt:** de rijkop is niet halfvet, lijnt uit en breekt af als de cellen ernaast.
+    `top-scorers-table.css` neemt terug wat een `th` krijgt, en wat `data-table.css` aan de rijkoppen van een tabel met balk geeft.
+- **Waarom:** wie met een schermlezer door de kolom Minuten gaat, hoort zo bij welke wedstrijd een minuut hoort.
+  De wedstrijd zegt waar een regel over gaat, en die cel is op elke breedte te zien.
+  De kleine tabel hoort rustig te blijven onder de namen.
+- **Alternatieven:** de datum als rijkop, maar die kolom verdwijnt in een smal blok; een halfvette rijkop, zoals andere rijkoppen.
 
 ## Een sorteerknop met focus is met zijn focusrand helemaal te zien
 

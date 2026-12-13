@@ -191,11 +191,12 @@ const GoalMinutes = ({ minutes }: { minutes: TopScorersTableMinute[] }) =>
 
 /**
  * The matches a player scored in, in the row under his: a small table with the day, the match
- * as a `ShortMatch` and the minutes of his goals. The day stays in one piece, and so does each
- * minute with its "str.". With a penalty among the goals a legend under the table says what
- * "str." is. Where the block is narrow, the day stands above the match, and where it is
- * narrower still the minutes stand under it: each is in the match cell too, and CSS shows one
- * of the two, so a screen reader gets it once.
+ * as a `ShortMatch` and the minutes of his goals. The match is the row header, so a screen
+ * reader says with each minute which match it is about; it looks like a cell. The day stays in
+ * one piece, and so does each minute with its "str.". With a penalty among the goals a legend
+ * under the table says what "str." is. Where the block is narrow, the day stands above the
+ * match, and where it is narrower still the minutes stand under it: each is in the match cell
+ * too, and CSS shows one of the two, so a screen reader gets it once.
  */
 const ScorerMatches = ({ matches, name }: { matches: TopScorersTableMatch[]; name: string }) => (
   <div className="hf-top-scorers-matches">
@@ -220,7 +221,7 @@ const ScorerMatches = ({ matches, name }: { matches: TopScorersTableMatch[]; nam
             <td className="hf-top-scorers-match-day">
               <Time dateTime={match.date}>{match.dateText}</Time>
             </td>
-            <td className="hf-top-scorers-match-line">
+            <th className="hf-top-scorers-match-line" scope="row">
               <span className="hf-meta hf-top-scorers-folded-day">
                 <Time dateTime={match.date}>{match.dateText}</Time>
               </span>{' '}
@@ -234,7 +235,7 @@ const ScorerMatches = ({ matches, name }: { matches: TopScorersTableMatch[]; nam
               <span className="hf-top-scorers-folded-minutes">
                 <GoalMinutes minutes={match.minutes} />
               </span>
-            </td>
+            </th>
             <td className="hf-top-scorers-match-minutes">
               <GoalMinutes minutes={match.minutes} />
             </td>
