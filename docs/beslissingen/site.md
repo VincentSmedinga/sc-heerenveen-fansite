@@ -11024,6 +11024,8 @@
 - **Alternatieven:** de wedstrijden op de pagina van de speler laten (een klik extra); de rijen ook op de kaart van alle seizoenen openen (honderden wedstrijden per speler, een andere keuze); een eigen lijst met wedstrijden onder de tabel.
 - **Later:** zie _De pagina Matchwinnaars toont elke speler met zijn zeges, en de kaart linkt er altijd heen_ (13 december 2026, #2060): ook op de pagina Matchwinnaars gaan de rijen open.
   De rest van deze beslissing blijft gelden.
+- **Later:** zie _De wedstrijden onder een doelpuntenmaker zijn een lijst met lijnen, geen tabel_ in `designsysteem.md` (13 december 2026, #2087): elke wedstrijd is een item met de korte wedstrijdregel en daaronder de datum en per doelpunt de minuut en de stand.
+  "minuut onbekend" staat er niet meer.
 
 ## Een doelpuntenmaker telt alleen doelpunten uit gespeelde wedstrijden met een uitslag
 
@@ -11036,6 +11038,8 @@
     Een ander doelpunt zonder minuut staat er alleen als geen doelpunt van die wedstrijd een minuut heeft, en dan één keer.
 - **Waarom:** een wedstrijd zonder uitslag kan niet als korte regel onder de rij staan, en het getal en de regels moeten gelijk zijn.
 - **Alternatieven:** een regel zonder uitslag tonen.
+- **Later:** zie _Een onbekende minuut laten we onder een doelpuntenmaker weg_ en _"str." staat onder een doelpuntenmaker achter de stand_ in `designsysteem.md` (13 december 2026, #2087): "minuut onbekend" staat er niet meer.
+  De voorwaarde voor welke wedstrijden meetellen blijft gelden.
 
 ## De wedstrijden onder de doelpuntenmakers gaan twee keer naar de browser, en dat aanvaarden we
 
@@ -11230,6 +11234,7 @@
 - **Datum:** 13 december 2026
 - **Besluit:** `/spelers/doelpunten/alle/matchwinnaars` toont elke speler die een zege besliste, in een `TopScorersTable` met de jaren bij de club (#2060).
   - Elke rij klapt open en toont de zeges van de speler, de nieuwste bovenaan: de datum met het jaar, de competitie, de wedstrijd en de minuut.
+    **Later:** zie _De wedstrijden onder een doelpuntenmaker zijn een lijst met lijnen, geen tabel_ in `designsysteem.md` (13 december 2026, #2087): eerst de wedstrijd, dan de datum zonder dag van de week, de competitie, de minuut en de stand.
   - Alle zeges staan in de HTML van de server, ook als niemand een rij opent.
     Zonder JavaScript zie je alle spelers, en gaan de rijen niet open.
   - De kaart Matchwinnaars van alle seizoenen houdt de top 5 en de regels eronder.

@@ -10,9 +10,9 @@ import {
   yearsAtClub,
 } from './all-time-players'
 import { type CompetitionChoice, countsFor } from './competition'
-import { matchMoment } from './match-format'
+import { byClock, isScoreCertain, scoresAfter } from './goal-score'
+import { formatShortDay } from './match-format'
 import { keyOf, type ScorerGoal, scorerLine } from './matches'
-import { minuteOf } from './scorer-matches'
 
 /**
  * The players who decided the most wins, for the card Matchwinnaars of the theme page
@@ -46,6 +46,8 @@ export type DecidedWin = {
   }
   minute: number
   penalty: boolean
+  /** The score after the goal, the home club first, only when it is certain. */
+  score: undefined | { away: number; home: number }
   scorer: ReturnType<typeof scorerLine>
   stoppage: null | number
 }
@@ -68,33 +70,37 @@ export type WinMatch = Pick<
 /**
  * The rows of the table of the list page: every player who decided a win, a row each with the
  * years with the club (`seasonsOfPerson`, as the list of all scorers has them), and under it
- * the wins, the newest first. A win has the day with its year, the competition, the match,
- * with a link when it has a page (`reportHrefs`, by season, competition and round), and the
- * minute of the goal that decided it.
+ * the wins, the newest first. A win has the day with its year and without the weekday, the
+ * competition, the match, with a link when it has a page (`reportHrefs`, by season, competition
+ * and round), and the goal that decided it: its minute and, when it is certain, the score after
+ * it.
  */
 export function matchWinnerRowsOf(
   { all, winsOf }: Pick<ReturnType<typeof matchWinnersOf>, 'all' | 'winsOf'>,
   seasonsOfPerson: ReadonlyMap<number, readonly string[]>,
   reportHrefs: ReadonlyMap<string, string>,
 ): TopScorersTableRow[] {
-  const now = new Date()
-  const matchOf = ({ match, minute, penalty, stoppage }: DecidedWin) => {
+  const matchOf = ({ match, minute, penalty, score, stoppage }: DecidedWin) => {
     const { competition, date, goalsAgainst, goalsFor, home, opponent, round, season } = match
     const id = matchKey(season, competition, round)
-    const { time } = matchMoment({ dateText: null, kickoffAt: null, matchDate: date, status: 'played' }, now, {
-      withYear: true,
-    })
 
     return {
       competition,
       date,
-      dateText: time,
+      dateText: formatShortDay(date),
+      goals: [
+        {
+          minute,
+          penalty,
+          ...(score === undefined ? {} : { score }),
+          ...(stoppage === null ? {} : { stoppageMinutes: stoppage }),
+        },
+      ],
       goalsAgainst,
       goalsFor,
       home,
       href: reportHrefs.get(id),
       id,
-      minutes: [{ penalty, text: minuteOf({ minute, stoppageMinutes: stoppage }) }],
       opponent,
     }
   }
@@ -158,6 +164,11 @@ export function matchWinnersOf(matches: readonly WinMatch[], choice: Competition
     const key = keyOf(goal)
 
     perPlayer.set(key, { goal, times: (perPlayer.get(key)?.times ?? 0) + 1 })
+    // The score after a goal counts the goals of both clubs, so the opponent needs a minute for
+    // each of theirs too (`isScoreCertain`).
+    const inOrder = match.goals.toSorted(byClock)
+    const score = isScoreCertain(inOrder, match) ? scoresAfter(inOrder, match.home)[inOrder.indexOf(goal)] : undefined
+
     decided.push({
       id: key,
       key,
@@ -173,6 +184,7 @@ export function matchWinnersOf(matches: readonly WinMatch[], choice: Competition
       },
       minute: goal.minute ?? 0,
       penalty: goal.penalty,
+      score,
       scorer: scorerLine(goal),
       stoppage: goal.stoppageMinutes,
     })
@@ -205,7 +217,5 @@ function ourGoalsInOrder(match: WinMatch): ScorerGoal[] | undefined {
 
   // The sort is stable, so goals at the same minute and added time stay in the order of the
   // report.
-  return ours.toSorted(
-    (a, b) => (a.minute ?? 0) - (b.minute ?? 0) || (a.stoppageMinutes ?? 0) - (b.stoppageMinutes ?? 0),
-  )
+  return ours.toSorted(byClock)
 }

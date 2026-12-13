@@ -23,7 +23,7 @@ const goal = (player: string, minute: null | number, options: Partial<Goal> = {}
   ...options,
 })
 
-const theirs = (minute: number): Goal => goal('Tegen', minute, { ours: false, personId: null })
+const theirs = (minute: null | number): Goal => goal('Tegen', minute, { ours: false, personId: null })
 
 /** A played match with these goals and the score they add up to, unless the options differ. */
 const played = (goals: Goal[], options: Partial<AllTimeMatch> = {}): AllTimeMatch => ({
@@ -209,21 +209,32 @@ describe('matchWinnerRowsOf', () => {
       expect.objectContaining({
         competition: 'Eredivisie',
         date: '2012-04-07',
-        dateText: 'za 7 apr 2012',
+        dateText: '7 apr 2012',
+        goals: [{ minute: 88, penalty: false, score: { away: 0, home: 1 } }],
         href: '/wedstrijden/2011-12/proef',
-        minutes: [{ penalty: false, text: '88’' }],
       }),
       // The penalty that decided the cup match, and a match without a page of its own.
       expect.objectContaining({
         competition: 'KNVB Beker',
-        dateText: 'za 14 mrt 2009',
+        dateText: '14 mrt 2009',
+        // Away: the home club, the opponent, comes first in the score.
+        goals: [{ minute: 90, penalty: true, score: { away: 2, home: 1 }, stoppageMinutes: 2 }],
         goalsAgainst: 1,
         goalsFor: 2,
         home: false,
         href: undefined,
-        minutes: [{ penalty: true, text: '90+2’' }],
       }),
     ])
+  })
+
+  it.each([
+    ['a goal of the opponent has no minute', [goal('Dader', 20), goal('Na', 80), theirs(null)], {}],
+    ['the goals of the opponent do not add up', [goal('Dader', 20), goal('Na', 80)], { goalsAgainst: 1 }],
+  ])('gives the deciding goal no score when %s', (_, goals, options) => {
+    // With a goal against, our second goal decides; without one, our first.
+    const [row] = rowsOf([played(goals, options)])
+
+    expect(row!.players[0].matches?.[0]?.goals).toEqual([{ minute: expect.any(Number), penalty: false }])
   })
 
   it('keeps players who share a place in one row, which the table then splits', () => {
