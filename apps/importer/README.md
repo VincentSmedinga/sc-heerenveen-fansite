@@ -2710,7 +2710,8 @@ Voor elke club in `clubs.json` zoekt de stap de club in de database, in deze vol
 
 Een naam van de oude fansite die afwijkt, gaat in `club_names`, tenzij een andere club hem al heeft.
 Een club zonder pagina krijgt de pagina van Wikipedia zodra de import van Wikipedia een wedstrijd met die club leest; hij maakt geen tweede club.
-Een club die samenging of verhuisde (zoals `Dordrecht '90` en `SVV`) blijft een eigen club.
+Een club die samenging of verhuisde (zoals `SVV`) blijft een eigen club.
+`Dordrecht '90` niet: dat is FC Dordrecht onder een oudere naam, en de lijst van volledige namen voegt de twee samen (#2044).
 Eén uitzondering staat in `oldSiteClubMerges` in [`src/old-site-clubs.ts`](src/old-site-clubs.ts) (#1637): `VVV` van de oude fansite is `VVV-Venlo`.
 Staan ze er allebei, en heeft `VVV` geen Wikipedia-pagina, dan voegt de stap ze samen op de manier van de redactie in het beheer (`mergeChosenClubs` in `@fansite/db/club-merge`): wedstrijden, namen, de lijst met namen, thuisstadions, de stand, de uitslagen en de koppen gaan naar `VVV-Venlo`, de naam `VVV` blijft een andere naam en de lege club gaat weg.
 De samenvoeging staat in het logboek van het beheer als een handeling van de import, en een tweede run vindt niets meer.

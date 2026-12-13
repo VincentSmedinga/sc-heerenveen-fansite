@@ -34,6 +34,11 @@ export const pages = [
   },
   {
     description:
+      'De eindstanden van alle Eredivisieseizoenen van sc Heerenveen sinds 1990/91 opgeteld, met een rij per club. Bron: Wikipedia.',
+    path: '/wedstrijden/historie/eredivisie',
+  },
+  {
+    description:
       'Hoe ver sc Heerenveen 1 sinds 1990/91 kwam in de KNVB Beker, seizoen voor seizoen. Bron: Wikipedia en het archief van de Fansite.',
     path: '/wedstrijden/beker',
   },

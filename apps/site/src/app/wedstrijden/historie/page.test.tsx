@@ -3,8 +3,10 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type { AllTimeClub } from '#src/alltime-eredivisie'
 import type { AllMatch, FinalPlace } from '#src/matches'
 
+import { getAllTimeEredivisie } from '#src/alltime-eredivisie-data'
 import { getSearchWorld } from '#src/match-search-data'
 import {
   getAllMatches,
@@ -32,6 +34,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getLeagueTotals: vi.fn(),
   getMatchSeasons: vi.fn(),
 }))
+vi.mock('#src/alltime-eredivisie-data', () => ({ getAllTimeEredivisie: vi.fn() }))
 vi.mock('#src/match-search-data', () => ({ getSearchWorld: vi.fn() }))
 vi.mock('#src/opponents', () => ({ getSourcePages: vi.fn() }))
 vi.mock('#src/report-data', () => ({ getMatchPages: vi.fn() }))
@@ -85,6 +88,22 @@ const leagueTotals = {
   ],
 }
 
+// Three clubs added up, with us in the second place.
+const allTimeClubs = (['Testclub Oost', 'sc Heerenveen', 'Proefstad SV'] as const).map((club, index): AllTimeClub => ({
+  club,
+  drawn: 0,
+  goalsAgainst: 0,
+  goalsFor: 0,
+  lost: 0,
+  ours: club === 'sc Heerenveen',
+  place: index + 1,
+  played: 34,
+  points: 1700 - index * 88,
+  pointsDeducted: 0,
+  seasons: 1,
+  won: 0,
+}))
+
 const render = async (searchParams: Record<string, string | string[]> = {}) =>
   withoutIcons(renderToStaticMarkup(await HistoryRoute({ searchParams: Promise.resolve(searchParams) })))
 
@@ -114,6 +133,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date('2026-10-23T13:40:00Z'))
   vi.stubEnv('SITE_ENV', 'production')
   vi.mocked(getAllMatches).mockResolvedValue(matches)
+  vi.mocked(getAllTimeEredivisie).mockResolvedValue({ clubs: allTimeClubs, pages: [], seasons: ['2025/26'] })
   vi.mocked(getCoachResultData).mockResolvedValue(coachResultData)
   vi.mocked(getEditedMatches).mockResolvedValue(false)
   vi.mocked(getFinalPlaces).mockResolvedValue(places)
@@ -144,6 +164,7 @@ describe('the page /wedstrijden/historie', () => {
       '2 zegereeksen',
       '2 resultaten-per-hoofdtrainer',
       '2 mijlpalen',
+      '2 all-time-eredivisie-heading',
       '2 records-link-heading',
     ])
     expect(html).toContain('<h1 class="hf-heading-1">Historie</h1>')
@@ -157,7 +178,7 @@ describe('the page /wedstrijden/historie', () => {
 
     expect(sections.map(([, label]) => label)).toEqual([
       'De seizoenen, de competities en de zegereeksen',
-      'De hoofdtrainers, de mijlpalen en de records',
+      'De hoofdtrainers, de mijlpalen, de Eredivisie sinds 1990/91 en de records',
     ])
     // The chart comes before both columns, in a cell of its own over the width of the page.
     expect(html.indexOf('id="seizoen-voor-seizoen"')).toBeLessThan(sections[0]!.index)
@@ -337,6 +358,51 @@ describe('the page /wedstrijden/historie', () => {
     )
   })
 
+  it('has the card to the added-up standings after Mijlpalen and before Records, with our place', async () => {
+    const html = await render()
+    const card = cardOf(html, 'all-time-eredivisie-heading')
+
+    expect(html.indexOf('id="mijlpalen"')).toBeLessThan(html.indexOf('id="all-time-eredivisie-heading"'))
+    expect(html.indexOf('id="all-time-eredivisie-heading"')).toBeLessThan(html.indexOf('id="records-link-heading"'))
+    expect(card).toContain('>Eredivisie sinds 1990/91</h2>')
+    expect(card).toContain('Van de 3 clubs staan we 2e, met 1.612 punten.')
+    expect(card).toContain('href="/wedstrijden/historie/eredivisie"')
+    expect(card).toContain('Naar de ranglijst')
+    // A white card, as the column it stands in, without an image to share.
+    expect(html).not.toContain('delen/all-time-eredivisie')
+  })
+
+  it('has the same card for every choice of competition, as Mijlpalen', async () => {
+    const all = cardOf(await render(), 'all-time-eredivisie-heading')
+
+    for (const competitie of ['eredivisie', 'play-offs', 'beker', 'europa']) {
+      expect(cardOf(await render({ competitie }), 'all-time-eredivisie-heading'), competitie).toBe(all)
+    }
+  })
+
+  it('has no card to the added-up standings without final standings', async () => {
+    vi.mocked(getAllTimeEredivisie).mockResolvedValue({ clubs: [], pages: [], seasons: [] })
+
+    const html = await render()
+
+    expect(html).not.toContain('all-time-eredivisie-heading')
+    expect(html).toContain('aria-label="De hoofdtrainers, de mijlpalen en de records"')
+  })
+
+  it('shows the page without that card when the standings can not be read, and logs why', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getAllTimeEredivisie).mockRejectedValue(new Error('down'))
+
+    const html = await render()
+
+    expect(html).not.toContain('all-time-eredivisie-heading')
+    expect(html).toContain('id="records-link-heading"')
+    expect(error).toHaveBeenCalledWith(
+      'Could not read the final standings for the card to /wedstrijden/historie/eredivisie: down',
+    )
+  })
+
   it('asks for the pages of the matches of the rows only', async () => {
     await render()
 
@@ -355,7 +421,7 @@ describe('the page /wedstrijden/historie', () => {
     const html = await render()
 
     expect(html).not.toContain('mijlpalen')
-    expect(html).toContain('aria-label="De hoofdtrainers en de records"')
+    expect(html).toContain('aria-label="De hoofdtrainers, de Eredivisie sinds 1990/91 en de records"')
   })
 
   it('shows the page without the card Mijlpalen when the standings can not be read', async () => {
@@ -391,7 +457,7 @@ describe('the page /wedstrijden/historie', () => {
     const cup = await render({ competitie: 'beker' })
 
     expect(cup).not.toContain('zegereeksen')
-    expect(cup).toContain('aria-label="De hoofdtrainers, de mijlpalen en de records"')
+    expect(cup).toContain('aria-label="De hoofdtrainers, de mijlpalen, de Eredivisie sinds 1990/91 en de records"')
   })
 
   it('asks for the pages of the matches of the series only', async () => {
@@ -447,7 +513,7 @@ describe('the page /wedstrijden/historie', () => {
     expect(html).not.toContain('resultaten-per-hoofdtrainer')
     expect(html).not.toContain('De hoofdtrainers')
     // The second column then has the cards Mijlpalen and Records.
-    expect(html).toContain('aria-label="De mijlpalen en de records"')
+    expect(html).toContain('aria-label="De mijlpalen, de Eredivisie sinds 1990/91 en de records"')
     expect(html).toContain('id="records-link-heading"')
     expect(html).toContain('id="de-seizoenen"')
     expect(error).toHaveBeenCalledWith('Could not read the results per head coach for /wedstrijden/historie: down')

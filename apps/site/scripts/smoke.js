@@ -1529,9 +1529,20 @@ await withEmptyDatabase((database) =>
         '2 per-competitie',
         '2 zegereeksen',
         '2 resultaten-per-hoofdtrainer',
+        '2 all-time-eredivisie-heading',
         '2 records-link-heading',
       ],
     )
+    // The card to the finished seasons added up (#2044): the two seasons before the last one,
+    // in which Testdorp FC got two points more than we did.
+    assert.deepEqual(wayOf(historyHtml, 'all-time-eredivisie-heading'), [
+      '/wedstrijden/historie/eredivisie',
+      'Eredivisie sinds 1990/91Van de 2 clubs staan we 2e, met 118 punten.Naar de ranglijst',
+    ])
+    const allTimeHtml = await (await fetch(`${origin}/wedstrijden/historie/eredivisie`)).text()
+    assert.match(allTimeHtml, /<h1 class="hf-heading-1">Eredivisie sinds 1990\/91<\/h1>/)
+    assert.ok(barOf(allTimeHtml).includes('Historie /wedstrijden/historie (current)'))
+    assert.match(allTimeHtml, />sc Heerenveen: 2 punten aftrek\.<\/span><\/li>/)
     assert.deepEqual(wayOf(historyHtml, 'records-link-heading'), [
       '/wedstrijden/resultaten/alle#records',
       'RecordsDe grootste overwinning, de langste reeks, de meeste doelpunten.Naar de records van alle seizoenen',

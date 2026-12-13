@@ -1851,6 +1851,50 @@ describe('the clubs of the opponents', () => {
     })
   })
 
+  it("makes Dordrecht '90 and FC Dordrecht one club, FC Dordrecht, with the four matches (#2044)", async () => {
+    const meeting = (opponent: string, season: string, round: number, matchDate: string) => ({
+      competition: 'Eredivisie' as const,
+      home: true,
+      kickoffAt: new Date(`${matchDate}T18:45:00Z`),
+      matchDate,
+      opponent,
+      round: `Speelronde ${round}`,
+      season,
+      status: 'scheduled' as const,
+    })
+
+    // Only FC Dordrecht has an article: the club of the old fansite has none. SVV, which
+    // Dordrecht'90 merged with in 1991, stays a club of its own.
+    await database.db
+      .insert(clubs)
+      .values([{ name: 'FC Dordrecht', slug: 'fc-dordrecht', wikipediaPage: 'FC Dordrecht' }])
+    await database.db
+      .insert(matches)
+      .values(
+        await withClubs(database.db, [
+          meeting("Dordrecht '90", '1994/95', 1, '1994-11-12'),
+          meeting("Dordrecht '90", '1994/95', 2, '1995-04-15'),
+          meeting('FC Dordrecht', '2014/15', 1, '2014-08-09'),
+          meeting('FC Dordrecht', '2014/15', 2, '2015-01-30'),
+          meeting('SVV', '1990/91', 1, '1990-09-01'),
+        ]),
+      )
+
+    await repairKnownClubs(database.db, fetcherFor([]), null)
+
+    const rows = await database.db
+      .select({ club: clubs.name, slug: clubs.slug })
+      .from(matches)
+      .innerJoin(clubs, eq(matches.clubId, clubs.id))
+
+    expect(rows.filter((row) => row.club === 'FC Dordrecht')).toHaveLength(4)
+    expect((await database.db.select().from(clubs)).map((club) => club.name).toSorted()).toEqual([
+      'FC Dordrecht',
+      'SVV',
+    ])
+    expect(await database.db.select({ name: clubNames.name }).from(clubNames)).toEqual([{ name: "Dordrecht '90" }])
+  })
+
   it('writes nothing about a club in the log when the read fails, and makes no club', async () => {
     const { server } = await serve({ programme: 'Een kale pagina' })
 

@@ -2700,6 +2700,8 @@
   De lijst van volledige namen gebruiken voor alle schrijfwijzen (die lijst werkt op de naam, en geldt ook voor de import van Wikipedia).
 - **Later:** zie _De schrijfwijzen van de oude eindstanden staan in de lijst van de importer_ (6 december 2026): "een club in de lijst van volledige namen staat er niet in" geldt nu voor de naam van de oude site.
   SC Cambuur staat in beide lijsten, want de lijst van volledige namen kent `Cambuur Lwd.` niet; `nac` verdween uit `oldSiteClubNames`.
+- **Later:** zie _Dordrecht '90 en FC Dordrecht zijn één club_ (13 december 2026): `Dordrecht '90` is geen club van zichzelf meer.
+  Voor `SVV` blijft dit gelden.
 
 ## De stap `matches` leidt ronde, verlenging, strafschoppen en aftrap af uit het bestand
 
@@ -5326,3 +5328,15 @@
     Dat houdt maar 13 van de 17 koppen tegen, en ook transfernieuws, zoals een andere club die een van onze spelers wil.
   - `schreuder` van de lijst met achternamen halen.
     Dan telt de naam ook niet meer met alleen "Heerenveen", of als tweede achternaam.
+
+## Dordrecht '90 en FC Dordrecht zijn één club
+
+- **Datum:** 13 december 2026
+- **Besluit:** `Dordrecht '90` en FC Dordrecht zijn overal één club, onder de naam FC Dordrecht (#2044).
+  De lijst van volledige namen (`club-names.ts`) kent `Dordrecht '90` als andere naam, zodat de volgende run van de importer de twee clubs samenvoegt.
+  SVV blijft een club van zichzelf.
+- **Waarom:** het is één club die een andere naam kreeg.
+  Tegenstanders en de opgetelde eindstanden zeggen zo hetzelfde.
+- **Gevolg:** het adres `/tegenstanders/dordrecht-90` verdwijnt, zonder doorverwijzing.
+  Op de pagina van FC Dordrecht staan de vier wedstrijden samen.
+- **Alternatieven:** alleen in de opgetelde stand bij elkaar tellen; de redacteur de clubs laten samenvoegen.

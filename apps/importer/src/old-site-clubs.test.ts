@@ -94,16 +94,16 @@ describe('the step clubs', () => {
   })
 
   it('makes a club that is new, with an address from its name and no article', async () => {
-    const report = await run([old('fcbasel', 'FC Basel'), old('dordrecht90', "Dordrecht '90")])
+    const report = await run([old('fcbasel', 'FC Basel'), old('dinamominsk', 'Dinamo-93 Minsk')])
 
     expect(report).toMatchObject({ changed: 0, created: 2, skipped: 0, unchanged: 0 })
     expect(report.lines).toEqual([
       "new club 'FC Basel' for old fansite club 'FC Basel' (fcbasel)",
-      "new club 'Dordrecht '90' for old fansite club 'Dordrecht '90' (dordrecht90)",
+      "new club 'Dinamo-93 Minsk' for old fansite club 'Dinamo-93 Minsk' (dinamominsk)",
     ])
     expect(await rows()).toMatchObject([
       { name: 'FC Basel', slug: 'fc-basel', wikipediaPage: null },
-      { name: "Dordrecht '90", slug: 'dordrecht-90', wikipediaPage: null },
+      { name: 'Dinamo-93 Minsk', slug: 'dinamo-93-minsk', wikipediaPage: null },
     ])
   })
 

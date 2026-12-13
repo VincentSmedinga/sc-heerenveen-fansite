@@ -40,6 +40,13 @@ describe('the list of full names of clubs', () => {
     expect(rows).toEqual([expect.objectContaining({ aliases: expect.arrayContaining([spelling]), name })])
   })
 
+  it("knows Dordrecht '90 as an older name of FC Dordrecht, and not SVV (#2044)", () => {
+    const dordrecht = clubFullNames.filter(({ name }) => name === 'FC Dordrecht')
+
+    expect(dordrecht).toEqual([{ aliases: ["Dordrecht '90"], name: 'FC Dordrecht' }])
+    expect(clubFullNames.flatMap(({ aliases, name }) => [name, ...aliases])).not.toContain('SVV')
+  })
+
   it('gives the two clubs that lost a letter the address of their name', () => {
     expect(clubSlug('Lillestrøm SK')).toBe('lillestrom-sk')
     expect(clubSlug('Næstved IF')).toBe('naestved-if')

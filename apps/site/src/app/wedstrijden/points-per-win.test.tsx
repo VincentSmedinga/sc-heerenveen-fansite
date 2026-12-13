@@ -47,6 +47,9 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getPlacePerRound: vi.fn(),
   getSeasonFormations: vi.fn(),
 }))
+vi.mock('#src/alltime-eredivisie-data', () => ({
+  getAllTimeEredivisie: vi.fn().mockResolvedValue({ clubs: [], pages: [], seasons: [] }),
+}))
 vi.mock('#src/match-search-data', () => ({ getSearchWorld: vi.fn() }))
 vi.mock('#src/opponents', async (importOriginal) => ({
   ...(await importOriginal<object>()),
