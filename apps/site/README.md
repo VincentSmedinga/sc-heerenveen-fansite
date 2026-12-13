@@ -926,12 +926,15 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Heeft geen enkel seizoen een leeftijd, zoals in de seed, dan heeft de kaart de kop en één zin.
 - **Clubtopscorer per seizoen** telt alle competities en zegt dat in de regel over de gegevens onder de tabel ("In alle wedstrijden"), niet onder de kop.
   De kaart toont de 5 nieuwste seizoenen en sorteert niet.
+  Boven de tabel staat dan "De clubtopscorer van de laatste 5 seizoenen", en bij vijf of minder het aantal seizoenen.
   Zijn er meer, dan eindigt ze met de link "Alle 37 seizoenen" naar `/spelers/historie/clubtopscorers` (`ListLink`).
 - **De lijstpagina met de clubtopscorers** (`app/spelers/historie/clubtopscorers`, #2061) toont elk seizoen in dezelfde tabel (`ClubTopScorersTable`), die op elke kolom sorteert (zie _Lijstpagina's_).
   Ze heeft geen keuze van competitie en leest geen `?competitie=`.
   De balk onder het menu houdt Historie aan.
 - **De tabel van de clubtopscorers:** elke rij linkt met het seizoen naar Doelpunten van dat seizoen (`playerGoalsPath`), zonder keuze van competitie.
   Een schermlezer hoort "Doelpunten van 2024/25" (`linkPrefix` van `DataTable`), en op het scherm staat "2024/25".
+  De doelpunten hebben een balk waar de tabel minstens 26 rem breed is (`bar: 'wide'` van `DataTable`).
+  De langste balk hoort bij het hoogste aantal van alle seizoenen, op de kaart en op de pagina.
 - **De kerngetallen** komen uit `playerHistoryOf` (`src/all-time-players.ts`) en `playerHistoryKeyFigures` (`src/statistics-key-figures.ts`): de spelers met een rij in de selectie van een seizoen (het aantal van het Overzicht), de seizoenen met een selectie, de landen van die spelers (`persons.country`) en het grootste aantal seizoenen dat één speler in een selectie stond.
   Dat laatste telt seizoenen en geen reeks, zoals Meeste seizoenen in de selectie.
   Kennen we van niemand een land, dan blijft het getal van de landen weg.

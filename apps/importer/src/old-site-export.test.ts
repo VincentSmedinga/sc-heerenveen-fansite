@@ -160,6 +160,21 @@ describe('buildOldSiteExport', () => {
     ])
   })
 
+  it('writes the name of a club that the old database spells wrong as it should be', () => {
+    const files = buildOldSiteExport({
+      ...rows,
+      clubs: [...rows.clubs, { code: 'fkmetalurgsliepaja', land: 'LV', naam: 'FK Metalurgs Liepãja' }],
+      matches: [...rows.matches, match('fkmetalurgsliepaja.thuis', '0102', '2001-07-19 20:00:00', 4)],
+      results: [...rows.results, result('fkmetalurgsliepaja.thuis', '0102', 2, 0)],
+    }).files
+
+    expect(JSON.parse(files.get('clubs.json') ?? '').clubs).toContainEqual({
+      code: 'fkmetalurgsliepaja',
+      country: 'LV',
+      name: 'FK Metalurgs Liepāja',
+    })
+  })
+
   it('gives the same bytes in a second run', () => {
     expect([...buildOldSiteExport(rows).files]).toEqual([...built.files])
   })

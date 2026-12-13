@@ -1255,6 +1255,11 @@ export const TextTableQuietDates = meta.story({
     canvasElement.querySelector<HTMLElement>('.hf-card')!.style.inlineSize = '18rem'
 
     await expect(brokenWords(canvas.getByRole('table').querySelectorAll('.hf-player-name'))).toEqual([])
+    // The quiet date keeps no room of its own, and its header stays whole.
+    await expect(getComputedStyle(canvas.getByRole('rowheader', { name: '3 okt 2004' })).minInlineSize).not.toMatch(
+      /ch$/u,
+    )
+    await expect(brokenWords(canvasElement.querySelectorAll('.hf-data-table-quiet-head'))).toEqual([])
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
   },
   render: () => (
@@ -1416,6 +1421,76 @@ export const TextTableWithBars = meta.story({
         />
       </BarPlace>
     </Card>
+  ),
+})
+
+const seasonGoals: [season: string, player: string, goals: number, share: number][] = [
+  ['2004/05', 'Proefman', 19, 54.29],
+  ['2003/04', 'Testdorp', 35, 100],
+  ['2002/03', 'Voorbeeld', 9, 25.71],
+]
+
+const seasonTable = (
+  <DataTable
+    appearance="text"
+    caption="De clubtopscorer per seizoen van Testclub, met zijn doelpunten"
+    columns={[{ date: true, name: 'Seizoen' }, 'Speler', { ...tableColumns.goals, bar: 'wide' }]}
+    rows={seasonGoals.map(([season, player, goals, share], index) => ({
+      cells: [
+        player,
+        {
+          content: goals,
+          footnote: index === 0 ? 'Van een deel van de wedstrijden kennen we de doelpuntenmakers niet.' : undefined,
+          share,
+          sortValue: goals,
+        },
+      ],
+      header: season,
+    }))}
+  />
+)
+
+/** Where each bar of the table starts, in whole pixels. */
+const barStarts = (card: HTMLElement) =>
+  [...card.querySelectorAll('.hf-bar')].map((bar) => Math.round(bar.getBoundingClientRect().left))
+
+export const TextTableWithBarsWhereThereIsRoom = meta.story({
+  name: 'Tabel met tekst en balken waar er plaats is',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Met `bar: 'wide'` staan de balken er alleen waar de tabel breed genoeg is om de namen naast een balk op één regel te houden. Op een telefoon is de kolom als elke andere: geen balk, en de getallen aan het begin. Geef de cel haar aandeel als `share`: dan komt de balk na het sterretje van een voetnoot, en beginnen alle balken op één lijn. Hier staan een telefoon en een breed vlak onder elkaar.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+
+    const [narrow, wide] = [...canvasElement.querySelectorAll<HTMLElement>('.hf-card')]
+
+    // On the block of a phone there are no bars, and the numbers start at the start.
+    for (const bar of narrow!.querySelectorAll('.hf-bar')) {
+      await expect(bar).not.toBeVisible()
+    }
+    await expect(getComputedStyle(narrow!.querySelector('td.hf-data-table-bar-wide')!).textAlign).toBe('start')
+
+    for (const bar of wide!.querySelectorAll('.hf-bar')) {
+      await expect(bar).toBeVisible()
+    }
+    // Also the bar behind a number with an asterisk starts where the others do.
+    await expect(new Set(barStarts(wide!)).size).toBe(1)
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
+  },
+  render: () => (
+    <>
+      <Card aria-label="Op een telefoon" style={{ maxInlineSize: '20rem' }}>
+        {seasonTable}
+      </Card>
+      <Card aria-label="Op een breed vlak" style={{ maxInlineSize: '36rem' }}>
+        {seasonTable}
+      </Card>
+    </>
   ),
 })
 

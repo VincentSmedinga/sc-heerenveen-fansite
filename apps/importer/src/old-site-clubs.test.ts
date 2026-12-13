@@ -324,6 +324,22 @@ describe('the step clubs', () => {
   })
 })
 
+describe('the club of 2001/02 that the old fansite wrote with the wrong letter', () => {
+  it('gets the right name at the start of a run, and keeps its address', async () => {
+    await database.db.insert(clubs).values({ name: 'FK Metalurgs Liepãja', slug: 'fk-metalurgs-liepaja' })
+
+    await repairKnownClubs(database.db, fetcherFor([]), null)
+
+    expect(await database.db.select().from(clubs)).toMatchObject([
+      { name: 'FK Metalurgs Liepāja', slug: 'fk-metalurgs-liepaja' },
+    ])
+    // The club that the files of the old fansite name is that one, and no new club.
+    await run([old('fkmetalurgsliepaja', 'FK Metalurgs Liepāja')])
+
+    expect(await rows()).toHaveLength(1)
+  })
+})
+
 describe('the import of Wikipedia next to the clubs of the old fansite', () => {
   it('works with a club that has no article, and makes no second club of it', async () => {
     await run([old('fcbasel', 'FC Basel'), old('cambuurleeuwarden', 'Cambuur Lwd.')])
