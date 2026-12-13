@@ -42,6 +42,8 @@ export type AccountRow = {
   /** Whether an owner or an editor gets the mail about a difference with Wikipedia. */
   conflictMail: boolean
   disabled: boolean
+  /** Whether an owner or an editor gets the mail about new doubtful items (issue 2091). */
+  doubtfulMail: boolean
   email: string
   firstName: string
   id: number
@@ -250,6 +252,7 @@ export async function findAccount(db: Pick<Database, 'select'>, id: number): Pro
     : {
         conflictMail: row.conflictMail,
         disabled: row.disabledAt !== null,
+        doubtfulMail: row.doubtfulMail,
         email: row.email,
         firstName: row.firstName,
         id,
@@ -265,6 +268,7 @@ export async function listAccounts(db: Pick<Database, 'select'>): Promise<Accoun
     .map((row) => ({
       conflictMail: row.conflictMail,
       disabled: row.disabledAt !== null,
+      doubtfulMail: row.doubtfulMail,
       email: row.email,
       firstName: row.firstName,
       id: row.id,
@@ -284,25 +288,36 @@ export function readAccountValues(formData: FormData): AccountValues {
   return { adres: text('adres'), rol: text('rol'), status: text('status'), voornaam: text('voornaam') }
 }
 
+/** The mails an owner or an editor can turn on and off, with the words the audit log has. */
+const mailChoices = {
+  conflictMail: 'mail over afwijkingen van Wikipedia',
+  doubtfulMail: 'mail over twijfelgevallen',
+} as const
+
+/** The column of the choice for a mail. */
+export type MailChoice = keyof typeof mailChoices
+
 /**
- * Turns the mail about a difference with Wikipedia on or off for one's own account, and writes
- * `account.edit`. An author never gets the mail, so his choice is not kept. Returns whether
- * something changed.
+ * Turns a mail on or off for one's own account, and writes `account.edit`. An author never gets
+ * these mails, so their choice is not kept. Returns whether something changed.
  */
-export async function setConflictMail(db: Database, userId: number, on: boolean, now = new Date()) {
+export async function setMailChoice(db: Database, userId: number, choice: MailChoice, on: boolean, now = new Date()) {
   return db.transaction(async (transaction) => {
     const [row] = await transaction.select().from(adminUsers).where(eq(adminUsers.id, userId)).for('update')
 
-    if (row === undefined || row.role === 'author' || row.conflictMail === on) {
+    if (row === undefined || row.role === 'author' || row[choice] === on) {
       return false
     }
 
-    await transaction.update(adminUsers).set({ conflictMail: on }).where(eq(adminUsers.id, userId))
+    await transaction
+      .update(adminUsers)
+      .set({ [choice]: on })
+      .where(eq(adminUsers.id, userId))
     await recordAction(
       transaction,
       {
         action: 'account.edit',
-        detail: `mail over afwijkingen van Wikipedia ${on ? 'aan' : 'uit'}`,
+        detail: `${mailChoices[choice]} ${on ? 'aan' : 'uit'}`,
         itemId: userId,
         userId,
       },

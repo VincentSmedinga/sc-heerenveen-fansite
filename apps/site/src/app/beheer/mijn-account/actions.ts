@@ -3,26 +3,35 @@
 import { editorRoles } from '@fansite/db/schema'
 import { redirect } from 'next/navigation'
 
-import { setConflictMail } from '#src/beheer/account-management'
+import { type MailChoice, setMailChoice } from '#src/beheer/account-management'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 
 import { myAccountPath } from './paths'
 
+/** The fields of the form and the choice each one is about. */
+const fields = [
+  ['mail', 'conflictMail'],
+  ['twijfelmail', 'doubtfulMail'],
+] as const satisfies readonly (readonly [string, MailChoice])[]
+
 /**
- * Turns the mail about a difference with Wikipedia on or off for the account that is logged in
- * (issue 1156). Only an owner or an editor gets that mail, so an author is refused. A value
- * that is neither `aan` nor `uit` changes nothing.
+ * Turns the mails about a difference with Wikipedia (issue 1156) and about doubtful items
+ * (issue 2091) on or off for the account that is logged in. Only an owner or an editor gets
+ * those mails, so an author is refused. A value that is neither `aan` nor `uit` changes
+ * nothing.
  */
-export async function submitConflictMail(formData: FormData) {
+export async function submitMailChoices(formData: FormData) {
   const { userId } = await requireRole(...editorRoles)
-  const choice = formData.get('mail')
+  let changed = false
 
-  if (choice !== 'aan' && choice !== 'uit') {
-    redirect(`${myAccountPath}?gedaan=ongewijzigd`)
+  for (const [field, choice] of fields) {
+    const value = formData.get(field)
+
+    if (value === 'aan' || value === 'uit') {
+      changed = (await setMailChoice(getDatabase().db, userId, choice, value === 'aan')) || changed
+    }
   }
-
-  const changed = await setConflictMail(getDatabase().db, userId, choice === 'aan')
 
   redirect(`${myAccountPath}?gedaan=${changed ? 'opgeslagen' : 'ongewijzigd'}`)
 }

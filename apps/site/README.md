@@ -1431,6 +1431,7 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   Een volgend scherm voegt een regel toe door een item aan `todo` in `src/app/beheer/page.tsx` toe te voegen.
   Op een telefoon staat de kaart boven de tegels, want de gebieden van de pagina zetten de sectie op een smal scherm vóór de tegels.
 - `/beheer/berichten` is alleen voor de eigenaar en de redacteuren: de 50 nieuwste berichten van alle bronnen die op de site staan of die er niet op staan, met bron, kop als link, tijd en wie een bericht verborg (zie _Berichten verbergen_).
+- `/beheer/berichten/mail/<nummer>` is alleen voor de eigenaar en de redacteuren: de regels van één mail over twijfelgevallen (zie _De pagina van een mail over twijfelgevallen_).
 - `/beheer/artikelen` is voor elke rol: de artikelen van de redactie schrijven, bekijken, publiceren en intrekken (zie _Artikelen schrijven_).
   Een auteur ziet alleen de artikelen die hij maakte (`created_by`), en publiceert en trekt alleen die in (#1159); de serveracties weigeren een artikel van een ander.
 - `/beheer/fantest` is voor elke rol, en alleen als de Fantest aan staat: de maandelijkse quiz van de redactie (zie _De Fantest van de redactie_).
@@ -1445,7 +1446,7 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
 - `/beheer/clubs/kwaliteit` is alleen voor de eigenaar en de redacteuren: de clubs zonder land, met een keuze per club (zie _De kwaliteit van de gegevens_).
 - `/beheer/bezoek` is alleen voor de eigenaar en de redacteuren: de cijfers over het bezoek van de laatste dagen (zie _Het bezoek bekijken_).
 - `/beheer/accounts` is alleen voor de eigenaar: de accounts met voornaam, adres, rol en aan of uit (zie _De accounts beheren_).
-- `/beheer/mijn-account` is voor elke rol: de eigen voornaam, het adres en de rol, en voor de eigenaar en een redacteur de keuze voor de mail over afwijkingen van Wikipedia.
+- `/beheer/mijn-account` is voor elke rol: de eigen voornaam, het adres en de rol, en voor de eigenaar en een redacteur de keuzes voor de mail over afwijkingen van Wikipedia en de mail over twijfelgevallen.
 - Het beheer is compact: kleinere letters en kortere afstanden dan de publieke pagina's.
   Elke pagina onder `/beheer` zet de klasse `compact` uit `src/beheer/density.ts` op zijn `Page.Main`, en `src/beheer/density.test.ts` zoekt de pagina's zelf op en faalt voor een pagina die haar vergeet (zie _Dichtheid_ in Storybook).
 - De proxy (`src/proxy.ts`) geeft elk antwoord onder `/beheer` de headers `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store` en `Referrer-Policy: same-origin`, op elke omgeving.
@@ -1912,6 +1913,24 @@ De klikken op berichten (#292) staan er nog niet op: die komen als dat issue kla
 
 `e2e/visits.ts` zet verzonnen tellers voor twaalf dagen in de database van de controle en haalt ze er na afloop weer uit, zodat `pnpm test:a11y` de pagina toetst met cijfers erin.
 
+### De pagina van een mail over twijfelgevallen
+
+`/beheer/berichten/mail/<nummer>` (`src/app/beheer/berichten/mail`) toont de regels van één mail die de importer stuurde (#2091, zie _De mail over twijfelgevallen_ in de [README van de importer](../importer/README.md)).
+Hij is voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden".
+
+- Per regel staan er de kop als link naar de bron, de bronnen, de tijd en de stand: open, op de site of niet geplaatst, met wie dat deed en wanneer.
+  De link naar één regel heeft een anker, `#regel-<nummer van het bericht>`.
+- Een link openen verandert niets.
+  Elke knop is een formulier met een serveractie, dus de pagina werkt zonder JavaScript.
+- "Op de site zetten" doet wat die knop in Berichten doet.
+  "Niet plaatsen" verbergt het bericht met de vaste reden "Niet over de club".
+  "Alles op de site zetten" en "Alles niet plaatsen" doen alleen de open regels van deze mail, en de melding zegt hoeveel er zijn overgeslagen.
+  "Herstellen" draait een goedkeuring of "Niet plaatsen" terug.
+- De acties veranderen alleen berichten die volgens `doubtful_mail_items` in de mail stonden, wat het formulier ook meestuurt (`src/beheer/doubtful-mail.ts`).
+  Twee beslissingen over dezelfde mail gaan na elkaar.
+- Wie niet ingelogd is, gaat naar `/beheer/inloggen?twijfel=<nummer>` en komt na het inloggen met de link of de code op de pagina van die mail.
+  Alleen een heel getal gaat mee (`src/beheer/login-return.ts`), en de server maakt er het adres van.
+
 ### De beheertests in de browser
 
 De inloglink is een mail, en een browsertest heeft geen mailbox.
@@ -1921,6 +1940,7 @@ De opzet weigert elke database die niet op deze computer staat (`127.0.0.1`, `::
 De site zelf kent geen route, omgevingsvariabele of token om zo in te loggen, en `e2e/` zit niet in de build.
 `relevance.spec.ts` zet een verzonnen twijfelgeval op de site en haalt het weer terug.
 `admin.spec.ts` verbergt en toont een verzonnen bericht van de uitgezette testbron, met en zonder JavaScript, en toetst de staten met axe.
+Het beslist ook zonder JavaScript en met het toetsenbord op de pagina van een verzonnen mail over twijfelgevallen.
 `writing.spec.ts` schrijft met de editor, bekijkt, publiceert, wijzigt en trekt een verzonnen artikel in, en leest het gepubliceerde artikel ook zonder JavaScript.
 Omdat het een artikel publiceert dat de kaart op de homepage kan worden, draait het als eigen project (`chromium-writing`) nadat alle andere controles klaar zijn.
 

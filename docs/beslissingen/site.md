@@ -4244,6 +4244,7 @@
   De moderator hoeft geen gelijk te halen op het filter.
 - **Alternatieven:** `relevance` zelf overschrijven (gaat tegen de import in, die het bij elke run opnieuw bepaalt); een reden verplichten zoals bij verbergen; de goedkeuring laten vervallen als het filter van mening verandert (een keuze van een mens verdwijnt dan ongemerkt).
 - **Gevolg:** het beheer heeft geen scherm voor het logboek, dus de twee acties staan alleen in `audit_log`.
+- **Later:** dezelfde knop staat ook op de pagina van een mail over twijfelgevallen; zie _Op de pagina van een mail beslis je, de link geeft geen recht_.
 
 ## Het zicht op de kwaliteit komt eerst in het beheer
 
@@ -4933,6 +4934,7 @@
   De kolom bewaart al tekst, dus er is geen migratie en geen tweede soort reden om te tonen.
   Een drukke periode maakte berichten onbereikbaar met alleen de nieuwste 50.
 - **Alternatieven:** een sleutel voor de reden in een aparte kolom (een migratie en twee soorten redenen); het veld "Toelichting" altijd zichtbaar (werkt zonder JavaScript, maar de pagina blijft rommelig); de grens van 50 verhogen (blijft een grens, en een lange lijst is traag).
+- **Later:** "Niet plaatsen" op de pagina van een mail bewaart de vaste reden "Niet over de club", die niet in de lijst staat; zie _Niet plaatsen is verbergen_.
 
 ## Een rugnummer hoort bij een speler in een seizoen, niet bij de persoon
 
@@ -5309,6 +5311,7 @@
 - **Waarom:** het is de eigen inbox van iemand, en een auteur beslist niet over wedstrijden.
   Een voornaam leest prettiger dan een adres, en op de openbare site heeft hij niets te zoeken.
 - **Alternatieven:** de eigenaar zet het voor iedereen; geen keuze; een eigen pagina voor het logboek.
+- **Later:** de pagina heeft nu ook de keuze voor de mail over twijfelgevallen; zie _De mail over twijfelgevallen staat standaard uit_.
 
 ## Rollen, accounts en Mijn account in één pull request
 
@@ -11376,3 +11379,53 @@
   Zonder dat aantal kun je "61%" niet lezen, dus het is meer een uitleg bij de cijfers dan een beperking.
   De kaart en haar afbeelding hebben geen regel over de gegevens.
 - **Alternatieven:** alleen het aantal onder de kop, en wat niet telt in een regel over de gegevens onderaan de kaart.
+
+## Op de pagina van een mail beslis je, de link geeft geen recht
+
+- **Datum:** 13 december 2026
+- **Besluit:** de links in de mail over twijfelgevallen openen `/beheer/berichten/mail/<nummer>` in het beheer (#2091).
+  In de link staan alleen het nummer van de mail en eventueel de regel, geen token.
+  - De pagina en elke actie vragen de rol eigenaar of redacteur, met `requireRole`.
+  - Een link openen verandert niets, ook niet voor wie ingelogd is.
+    Elke wijziging is een formulier met een server action.
+  - Een actie verandert alleen berichten die volgens de database in die mail stonden, wat het formulier ook meestuurt.
+  - Een beslissing geldt voor alle kopieën van een kop in die mail.
+    Beslissingen over dezelfde mail gaan na elkaar, met de berichten vergrendeld.
+  - "Alles" doet alleen de open regels van die mail, en de melding zegt hoeveel er zijn overgeslagen.
+  - "Herstellen" draait een goedkeuring of "Niet plaatsen" terug.
+    Een bericht dat om een andere reden is verborgen, toon je weer bij Berichten.
+  - Wie eerst moet inloggen, komt op de pagina van de mail, niet altijd bij de regel: alleen het nummer van de mail gaat mee.
+- **Waarom:** een mail wordt doorgestuurd en door scanners geopend.
+  Een link mag daarom niets kunnen, en beslissen vraagt een account.
+  De pagina staat bij Berichten, waar dezelfde knoppen al zijn.
+- **Alternatieven:** een ondertekende link die zonder inloggen beslist (wie de mail heeft, kan dan publiceren); een filter in de lijst van Berichten in plaats van een eigen pagina (de lijst verandert dan van betekenis per mail).
+
+## Niet plaatsen is verbergen
+
+- **Datum:** 13 december 2026
+- **Besluit:** "Niet plaatsen" op de pagina van een mail verbergt het bericht, met de vaste reden "Niet over de club".
+  Er is geen nieuwe kolom, en "Toon weer" bij Berichten draait het terug.
+- **Waarom:** een verborgen bericht komt niet op de site, ook niet als het filter later anders oordeelt.
+  Dat is wat de redacteur bedoelt, en het logboek bewaart wie het deed.
+- **Alternatieven:** een eigen merkteken "gezien"; niets bewaren (het bericht komt dan op de site als het filter van mening verandert).
+
+## De terugkeer na het inloggen is een nummer, geen adres
+
+- **Datum:** 13 december 2026
+- **Besluit:** wie zonder sessie een pagina van een mail opent, gaat naar `/beheer/inloggen?twijfel=<nummer>`.
+  De link en de code leiden na het inloggen naar de pagina van die mail.
+  Door het inloggen gaat alleen dat nummer mee, en de server maakt er zelf het adres van.
+  Iets anders dan een heel getal leidt naar `/beheer`.
+  De inlogpagina antwoordt voor elk adres hetzelfde, met of zonder nummer.
+- **Waarom:** een adres om naar terug te gaan is een bekende manier om iemand naar een andere site te sturen.
+  Met een nummer kan dat niet.
+- **Alternatieven:** een adres om naar terug te gaan dat we controleren (elke fout in die controle is een lek); na het inloggen altijd naar `/beheer` (de redacteur moet dan de link opnieuw openen).
+
+## De mail over twijfelgevallen staat standaard uit
+
+- **Datum:** 13 december 2026
+- **Besluit:** een eigenaar of redacteur zet de mail over twijfelgevallen aan op `/beheer/mijn-account`, in de kolom `doubtful_mail`.
+  Hij staat standaard uit, een auteur ziet de keuze niet, en opslaan schrijft `account.edit`.
+  De twee keuzes voor de mail staan in één formulier met één knop Opslaan.
+- **Waarom:** drie mails per dag krijgt niemand graag zonder er zelf om te vragen.
+- **Alternatieven:** alleen de eigenaar krijgt de mail; standaard aan.

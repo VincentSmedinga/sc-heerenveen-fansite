@@ -350,6 +350,26 @@ De mail bevat geen wachtwoorden en geen gegevens van personen.
 Een webadres in de foutmelding verliest zijn wachtwoord, zijn query en lange sleutels, en een e-mailadres wordt `[e-mailadres]`.
 Zoek je meer, kijk dan met SSH naar het overzicht van de gezondheid (zie _Controleren_) en in het logboek van de import.
 
+### De mail over twijfelgevallen
+
+De importer mailt de redactie de nieuwe twijfelgevallen om 07.00, 15.00 en 23.00 uur Nederlandse tijd (issue 2091).
+Hoe de stap werkt, staat in de [README van de importer](../apps/importer/README.md), onder _De mail over twijfelgevallen_.
+Er is geen nieuwe omgevingsvariabele: de stap gebruikt `SITE_ENV` en de vijf variabelen van de mail uit `~/fansite-acceptatie.env`, zoals in de stappen hierboven.
+
+Zo zet je de mail aan:
+
+1. Log in op het beheer en ga naar `/beheer/mijn-account`.
+2. Zet "Mail over twijfelgevallen" op Aan en kies Opslaan.
+   Alleen de eigenaar en een redacteur hebben die keuze, en ze staat standaard uit.
+3. Wacht op het volgende moment.
+   Is er niets nieuws, dan komt er geen mail.
+
+In `~/fansite-import.log` staat na een mail een regel zoals `Doubtful mail: 3 lines, 2 sent, 0 failed`.
+Ging er iets mis, dan staat er `Doubtful mail: warning, ...` met een foutcode, en probeert de volgende run het opnieuw.
+De regel noemt alleen aantallen en codes, nooit een adres, een naam of een kop.
+
+Een mail die aankomt, controleer je zo: open de link naar alle regels, log in en kijk of je op de pagina van die mail uitkomt.
+
 ## Eenmalig instellen
 
 De eigenaar doet dit zelf, in DirectAdmin en in GitHub.
@@ -546,13 +566,16 @@ Zo kan niemand nagaan wie een account heeft.
 - De eigenaar mag alles in het beheer, een redacteur alles behalve de accounts, en een auteur alleen zijn eigen artikelen, de Fantest en zijn eigen account.
   `/beheer/fantest` is voor elke rol, als de Fantest aan staat: daar schrijft de redactie de quiz van een maand (zie _De Fantest van de redactie_ in de [README van de site](../apps/site/README.md)).
   `/beheer/accounts` is voor de eigenaar: daar voegt hij redacteuren en auteurs toe en wijzigt hij ze.
-  `/beheer/mijn-account` is voor iedereen: de eigen gegevens, en voor de eigenaar en een redacteur de keuze voor de mail over afwijkingen van Wikipedia.
+  `/beheer/mijn-account` is voor iedereen: de eigen gegevens, en voor de eigenaar en een redacteur de keuzes voor de mail over afwijkingen van Wikipedia en de mail over twijfelgevallen.
   `/beheer/artikelen` is voor elke rol: daar schrijft, bekijkt, publiceert en trekt een redacteur een artikel van de redactie in (zie [`artikelen.md`](artikelen.md)); een auteur schrijft, publiceert en trekt er alleen zijn eigen artikelen in.
   `/beheer/bezoek` is voor een redacteur: de bezoekers en paginaweergaven van de laatste dagen en de meest bekeken pagina's (zie _Bezoekers tellen_ hieronder).
   `/beheer/berichten` is voor een redacteur, die er een bericht verbergt, met een reden, en het weer toont, en een twijfelgeval of een bericht dat het filter weghoudt op de site zet.
   Een verborgen bericht staat binnen vijf minuten niet meer op de homepage, op `/nieuws` en op `/nieuws/podcasts`, en de import zet het niet terug.
   Een schakelaar kiest tussen de berichten die op de site staan en die er niet op staan.
   De tweede groep toont ook de berichten die het relevantiefilter een twijfelgeval vond of niet over de club; die staan niet op de site (zie _Het relevantiefilter_ in de [README van de importer](../apps/importer/README.md)).
+  `/beheer/berichten/mail/<nummer>` is de pagina van een mail over twijfelgevallen, voor de eigenaar en een redacteur.
+  Een link openen verandert niets: een bericht op de site zetten of niet plaatsen doe je met een knop op die pagina.
+  "Niet plaatsen" verbergt het bericht met de reden "Niet over de club"; "Herstellen" draait dat terug.
   Elke actie komt in het logboek, de tabel `audit_log`.
   Er is nog geen scherm om het logboek te lezen; lees het in phpMyAdmin:
 

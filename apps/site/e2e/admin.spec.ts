@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 
-import { adminCookie, adminItems } from './admin'
+import { adminCookie, adminItems, doubtfulMailId } from './admin'
 import { checkPage } from './check-page'
 
 // Hides and shows a made-up item in the admin, as the editor of the global setup, once with
@@ -103,6 +103,44 @@ for (const [name, javaScriptEnabled, title] of [
     })
   })
 }
+
+// The page of a mail about doubtful items (issue 2091), without JavaScript and with the
+// keyboard: every button is a form that posts.
+test.describe('the page of a mail about doubtful items without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('decides a line and all open lines with the keyboard, and takes it back', async ({ page }) => {
+    const { mailFirst, mailSecond } = adminItems
+    const press = (name: string) => page.getByRole('button', { exact: true, name }).press('Enter')
+    const notice = (name: string) => page.getByRole('heading', { exact: true, level: 2, name })
+
+    await page.goto(`/beheer/berichten/mail/${await doubtfulMailId()}`)
+
+    await press(`Op de site zetten: ${mailFirst}`)
+    await expect(notice('Op de site gezet')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Alles op de site zetten (1 regel)' })).toBeVisible()
+
+    await press(`Herstellen: ${mailFirst}`)
+    await expect(notice('Teruggedraaid')).toBeVisible()
+
+    await press('Alles niet plaatsen (2 regels)')
+    await expect(page.getByText('2 regels niet geplaatst, 0 overgeslagen.')).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Alles / })).toHaveCount(0)
+
+    await press(`Herstellen: ${mailFirst}`)
+    await press(`Herstellen: ${mailSecond}`)
+    await expect(page.getByRole('button', { name: 'Alles niet plaatsen (2 regels)' })).toBeVisible()
+  })
+})
+
+test('leads from a link in the mail to the login page with its number', async ({ context, page }) => {
+  await context.clearCookies()
+  const mail = await doubtfulMailId()
+
+  await page.goto(`/beheer/berichten/mail/${mail}`)
+
+  await expect(page).toHaveURL(new RegExp(`/beheer/inloggen\\?twijfel=${mail}$`))
+})
 
 test('sends a visitor without a session to the login page', async ({ context, page }) => {
   await context.clearCookies()

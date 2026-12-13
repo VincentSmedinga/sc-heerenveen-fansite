@@ -10,7 +10,7 @@ import { createAccount } from '#src/beheer/accounts'
 import { requireRole, sessionCookieName } from '#src/beheer/require-role'
 import { findSession, hashOf, startSession } from '#src/beheer/sessions'
 
-import { submitConflictMail } from '../mijn-account/actions'
+import { submitMailChoices } from '../mijn-account/actions'
 import { submitAccount, submitNewAccount } from './actions'
 
 const { jar } = vi.hoisted(() => ({ jar: new Map<string, string>() }))
@@ -270,8 +270,31 @@ describe('submitAccount', () => {
   })
 })
 
-describe('submitConflictMail', () => {
-  const choose = (mail: string) => resultOf(() => submitConflictMail(fields({ mail })))
+describe('submitMailChoices', () => {
+  const choose = (mail: string) => resultOf(() => submitMailChoices(fields({ mail })))
+  const chooseDoubtful = (twijfelmail: string) => resultOf(() => submitMailChoices(fields({ twijfelmail })))
+
+  it('turns the mail about doubtful items on and off, off at first, and writes account.edit', async () => {
+    await logInAs('editor')
+
+    expect((await account(ids.editor))?.doubtfulMail).toBe(false)
+    expect(await chooseDoubtful('aan')).toEqual({ redirect: '/beheer/mijn-account?gedaan=opgeslagen' })
+    expect(await account(ids.editor)).toMatchObject({ conflictMail: true, doubtfulMail: true })
+    expect(await chooseDoubtful('aan')).toEqual({ redirect: '/beheer/mijn-account?gedaan=ongewijzigd' })
+    expect(await chooseDoubtful('uit')).toEqual({ redirect: '/beheer/mijn-account?gedaan=opgeslagen' })
+    expect((await account(ids.editor))?.doubtfulMail).toBe(false)
+    expect((await log()).map((row) => [row.action, row.detail, row.itemId])).toEqual([
+      ['account.edit', 'mail over twijfelgevallen aan', ids.editor],
+      ['account.edit', 'mail over twijfelgevallen uit', ids.editor],
+    ])
+  })
+
+  it('refuses an author who turns the mail about doubtful items on', async () => {
+    await logInAs('author')
+
+    await expect(chooseDoubtful('aan')).rejects.toThrow('not found')
+    expect((await account(ids.author))?.doubtfulMail).toBe(false)
+  })
 
   it('turns the mail off and on again for the account that is logged in, and writes account.edit', async () => {
     await logInAs('editor')
