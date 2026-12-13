@@ -1674,11 +1674,12 @@ export const StickyColumns = meta.story({
       await expectNoScrollUpOrDown(block)
     }
 
-    // With the text of the browser at 200%, too little room is left: nothing stays.
+    // With the text of the browser at 200%, too little room is left: nothing stays. The margins
+    // of the page double too, so the card on a phone of 320 pixels is then 256 pixels wide.
     document.documentElement.style.fontSize = '200%'
 
     try {
-      const block = await scrolledBlock(frame, 288)
+      const block = await scrolledBlock(frame, 256)
 
       await waitFor(() => expect(getComputedStyle(nameIn(ours)).position).not.toBe('sticky'))
       await expect(getComputedStyle(ours.firstElementChild!).position).not.toBe('sticky')
@@ -1687,6 +1688,8 @@ export const StickyColumns = meta.story({
       block.scrollLeft = 100
       await expect(nameIn(ours).getBoundingClientRect().left).toBeLessThan(before)
       await expectWithinFrame(block, frame)
+      // A word such as Heerenveen stays whole: the table scrolls further instead.
+      await expect(brokenWords(within(table).getAllByRole('rowheader'))).toEqual([])
     } finally {
       document.documentElement.style.fontSize = ''
     }

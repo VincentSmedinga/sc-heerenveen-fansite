@@ -575,6 +575,15 @@
    * text, and with large text on a phone nothing is stuck and the whole table scrolls. It is a
    * query on the block, so it works without JavaScript.
    */
+
+  /*
+   * A table with that choice scrolls anyway, so where nothing stays a word of a name is not
+   * broken to fit the block: with large text the whole table scrolls a little further instead.
+   */
+  .hf-data-table.hf-data-table-sticky tbody th {
+    max-inline-size: none;
+  }
+
   @container hf-table (inline-size >= 14em) {
     /*
      * A collapsed border belongs to the table and not to its cell, so it stays behind when a
