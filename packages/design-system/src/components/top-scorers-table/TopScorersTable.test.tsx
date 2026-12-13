@@ -595,6 +595,19 @@ describe('TopScorersTable with matches', () => {
     ])
   })
 
+  it('names each match with a row header, and leaves the day and the minutes plain cells', () => {
+    const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
+    const lines = [...container.querySelectorAll('.hf-top-scorers-panel table > tbody > tr')]
+
+    expect(lines.map((line) => [...line.children].map((cell) => cell.tagName))).toEqual([
+      ['TD', 'TH', 'TD'],
+      ['TD', 'TH', 'TD'],
+    ])
+    expect(lines.map((line) => line.querySelector('th')?.getAttribute('scope'))).toEqual(['row', 'row'])
+    expect(lines[0]?.querySelector('th')?.textContent).toContain('Testclub thuis 2–0')
+    expect(lines[1]?.querySelector('th')?.textContent).toContain('Voorbeeld United uit 3–1')
+  })
+
   const minuteCells = (container: HTMLElement) => [
     ...container.querySelectorAll<HTMLElement>('td.hf-top-scorers-match-minutes'),
   ]
