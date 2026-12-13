@@ -11,7 +11,7 @@ import {
 } from './all-time-players'
 import { type CompetitionChoice, countsFor } from './competition'
 import { byClock, isScoreCertain, scoresAfter } from './goal-score'
-import { formatListDay } from './match-format'
+import { formatShortDay } from './match-format'
 import { keyOf, type ScorerGoal, scorerLine } from './matches'
 
 /**
@@ -87,7 +87,7 @@ export function matchWinnerRowsOf(
     return {
       competition,
       date,
-      dateText: formatListDay(date, { withYear: true }),
+      dateText: formatShortDay(date),
       goals: [
         {
           minute,

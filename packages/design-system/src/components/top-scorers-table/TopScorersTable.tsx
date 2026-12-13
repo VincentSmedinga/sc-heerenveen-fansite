@@ -40,10 +40,7 @@ export type TopScorersTableMatch = {
   competition?: string | undefined
   /** The day in a form a machine reads, such as `2026-10-24`. */
   date: string
-  /**
-   * The day as it is shown, written by the page: `24 okt`, or `24 okt 2009` in a list over
-   * several seasons.
-   */
+  /** The day as it is shown, written by the page, such as `24 okt 2009`. */
   dateText: string
   /** The goals of this player in the match, in the order they were scored. */
   goals: TopScorersTableGoal[]

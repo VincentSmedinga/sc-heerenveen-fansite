@@ -53,7 +53,7 @@ describe('scorerMatchesOf', () => {
     expect(result.get('name:Proefman')).toEqual([
       {
         date: '2026-08-08',
-        dateText: '8 aug',
+        dateText: '8 aug 2026',
         // Away, so our goals are those of the second club.
         goals: [{ minute: 90, penalty: false, score: { away: 2, home: 0 }, stoppageMinutes: 3 }],
         goalsAgainst: 0,
@@ -65,7 +65,7 @@ describe('scorerMatchesOf', () => {
       },
       {
         date: '2026-08-01',
-        dateText: '1 aug',
+        dateText: '1 aug 2026',
         goals: [
           { minute: 12, penalty: false, score: { away: 0, home: 1 } },
           { minute: 67, penalty: false, score: { away: 0, home: 2 } },
@@ -215,6 +215,6 @@ describe('scorerMatchesOf', () => {
   it('writes the day without the weekday and without the year, also of an old season', () => {
     const result = scorerMatchesOf([match('Speelronde 1', '1995-08-19', [goal('Proefman')])], 'all', noLinks)
 
-    expect(result.get('name:Proefman')?.[0]).toMatchObject({ date: '1995-08-19', dateText: '19 aug' })
+    expect(result.get('name:Proefman')?.[0]).toMatchObject({ date: '1995-08-19', dateText: '19 aug 1995' })
   })
 })

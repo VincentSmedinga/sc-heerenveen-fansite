@@ -3,7 +3,7 @@ import type { TopScorersTableGoal, TopScorersTableMatch } from '@fansite/design-
 
 import { type CompetitionChoice, countsFor } from './competition'
 import { byClock, goalsAddUp, isScoreCertain, scoresAfter } from './goal-score'
-import { formatListDay } from './match-format'
+import { formatShortDay } from './match-format'
 import { isPlayedWithScore, keyOf } from './matches'
 
 /*
@@ -61,7 +61,7 @@ export function scorerMatchesOf(
         ...(perScorer.get(id) ?? []),
         {
           date: match.matchDate,
-          dateText: formatListDay(match.matchDate, { withYear: false }),
+          dateText: formatShortDay(match.matchDate),
           goals: toldGoals(match, inOrder, goals),
           goalsAgainst,
           goalsFor,

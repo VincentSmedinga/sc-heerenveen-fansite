@@ -348,7 +348,7 @@ export const LongNames = meta.story({
 const scorerMatches = [
   {
     date: '2026-10-24',
-    dateText: '24 okt',
+    dateText: '24 okt 2026',
     goals: [
       { minute: 13, score: { away: 0, home: 1 } },
       { minute: 78, penalty: true, score: { away: 1, home: 2 } },
@@ -360,7 +360,7 @@ const scorerMatches = [
   },
   {
     date: '2026-10-04',
-    dateText: '4 okt',
+    dateText: '4 okt 2026',
     goals: [
       { minute: 7, penalty: true, score: { away: 1, home: 0 } },
       { minute: 90, score: { away: 3, home: 3 }, stoppageMinutes: 2 },
@@ -372,7 +372,7 @@ const scorerMatches = [
   },
   {
     date: '2026-09-26',
-    dateText: '26 sep',
+    dateText: '26 sep 2026',
     goals: [{ minute: 105, score: { away: 1, home: 3 } }],
     goalsAgainst: 3,
     goalsFor: 2,
@@ -381,7 +381,7 @@ const scorerMatches = [
   },
   {
     date: '2026-09-12',
-    dateText: '12 sep',
+    dateText: '12 sep 2026',
     goals: [{ score: { away: 0, home: 1 } }],
     goalsAgainst: 0,
     goalsFor: 1,
@@ -390,7 +390,7 @@ const scorerMatches = [
   },
   {
     date: '2026-08-29',
-    dateText: '29 aug',
+    dateText: '29 aug 2026',
     goals: [{}, {}],
     goalsAgainst: 2,
     goalsFor: 4,

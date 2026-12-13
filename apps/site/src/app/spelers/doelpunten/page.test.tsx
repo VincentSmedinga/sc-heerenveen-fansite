@@ -589,7 +589,7 @@ describe('the cards Records, Hattricks and Strafschoppen of a season', () => {
     const words = panel.replaceAll(/<[^>]+>|<!-- -->/g, '')
 
     // What is seen and what is heard stand next to each other in the HTML.
-    expect(words).toContain('20 sep\u00a0·, 12’ 1–0Minuut 12, stand 1 tegen 0, voor')
+    expect(words).toContain('20 sep 2026\u00a0·, 12’ 1–0Minuut 12, stand 1 tegen 0, voor')
     expect(words).toContain('67’ 2–0 str.Minuut 67, stand 2 tegen 0, voor, strafschop')
     expect(panel).toContain('str.: strafschop')
     // Without a script the panel stays closed and the row has no button.
