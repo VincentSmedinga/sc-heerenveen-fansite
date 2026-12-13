@@ -11470,3 +11470,15 @@
 - **Waarom:** met een harde spatie tussen getal en woord brak de browser bij tekst op 150 procent "minuten" midden in het woord.
   De site heeft geen eigen CSS, en haar Content Security Policy staat `style` in de opmaak al toe.
 - **Alternatieven:** een harde spatie tussen getal en woord (breekt midden in een woord); `white-space: nowrap`, zoals onder een doelpuntenmaker (een breed deel steekt dan uit de smalle lijst); een klasse in het designsysteem (een klasse, een verhaal en een test voor één kaart, terwijl het issue daar geen wijziging verwacht).
+- **Later:** zie _Een deel van de tweede regel is een rij van zijn inhoud en de punt, voor beide lijsten_ (14 december 2026, #2096): `inline-flex` in plaats van `inline-block`.
+  En zie _Een lijst met lijnen in een uitklapper heeft op een smalle telefoon met grote tekst minder ruimte aan de zijkanten_ in `designsysteem.md`: de datum blijft daar nu heel.
+
+## Een deel van de tweede regel is een rij van zijn inhoud en de punt, voor beide lijsten
+
+- **Datum:** 14 december 2026
+- **Besluit:** de tweede regel van een wedstrijd staat in één component van de site, `MetaLine`, voor "Tegen ons" en voor "Toon de wedstrijden" bij Matchwinnaars (#2096).
+  Elk deel is een `Text` met `display: inline-flex` in zijn `style`: de inhoud en daarachter de punt.
+- **Waarom:** een naam met een link is een eigen blok, en de browser mag daarachter altijd afbreken.
+  Met `inline-block` stond de punt na een lange naam alleen op een regel.
+  Een rij van twee houdt de punt naast de laatste regel van de naam.
+- **Alternatieven:** `white-space: nowrap` om het deel (een naam zo breed als de regel steekt dan uit); de link van `PlayerName` anders maken in het designsysteem (dat raakt elke naam met een link); de regel twee keer schrijven.

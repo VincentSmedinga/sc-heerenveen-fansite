@@ -6951,3 +6951,15 @@
 - **Waarom:** de grijze lijn van de witte kaart paste niet bij de blauwe tint, en de bovenste liep langs de rand van het blok.
   Het blok laat al zien waar de lijst begint.
 - **Alternatieven:** een lijn boven elke rij, zoals elke andere lijst; de lijnkleur van de kaart houden.
+
+## Een lijst met lijnen in een uitklapper heeft op een smalle telefoon met grote tekst minder ruimte aan de zijkanten
+
+- **Datum:** 14 december 2026
+- **Besluit:** staat er een `List` met `lines` in een `Disclosure`, dan is de ruimte links en rechts in een venster smaller dan 20em kleiner (#2096).
+  De grens is die van een telefoon met grotere tekst; bij gewone tekst verandert er niets.
+  De uitklapper zonder rand (`plain`) had die ruimte al niet.
+- **Waarom:** op 320 pixels met tekst op 200 procent was zo'n regel 124 pixels breed, en de datum "28 mrt 2026" met haar punt 177.
+  De datum brak dan middenin.
+  Met minder ruimte is de regel 180 pixels.
+  Dit geldt ook voor "Tegen ons" op een spelerspagina.
+- **Alternatieven:** de datum laten breken; de rand van de uitklapper weghalen (dan ziet hij er ook bij gewone tekst anders uit); minder ruimte in elke uitklapper; minder ruimte in de kaart.
