@@ -1,0 +1,38 @@
+import { Card, Disclosure, Heading, SeasonPitch, Text } from '@fansite/design-system'
+
+import { ourClub } from './match-page'
+import { fewestMatches, type SeasonPitchFigures } from './season-pitch'
+
+/**
+ * The card "Wie stond waar?" of Spelers › Speeltijd (#2074): our half of the pitch with who
+ * began most matches at each place, and behind a fold everyone who did. With too few matches of
+ * the chosen competition it has only the line about the matches and a sentence that says why.
+ * Its image has the pitch and its legend, not the fold.
+ */
+export function SeasonPitchCard({
+  line,
+  pitch,
+  seasonOnImage,
+}: SeasonPitchFigures & {
+  /** The season on the image, for a season that is over. */
+  seasonOnImage?: string | undefined
+}) {
+  return (
+    <Card aria-labelledby="wie-stond-waar" shareable={pitch === undefined ? undefined : { season: seasonOnImage }}>
+      <Heading anchor id="wie-stond-waar" level={2}>
+        Wie stond waar?
+      </Heading>
+      <Text appearance="meta">{line}</Text>
+      {pitch === undefined ? (
+        <Text>Voor percentages zijn dit er te weinig. Vanaf {fewestMatches} wedstrijden zie je wie waar stond.</Text>
+      ) : (
+        <>
+          <SeasonPitch formation={pitch.formation} matches={pitch.matches} places={pitch.places} teamName={ourClub} />
+          <Disclosure data-hf-card-share-skip summary="Alle spelers per plek">
+            <SeasonPitch.Table caption={pitch.caption} places={pitch.table} />
+          </Disclosure>
+        </>
+      )}
+    </Card>
+  )
+}

@@ -184,7 +184,7 @@ type ShownPlayer = MatchPagePlayer & { shortName?: string | undefined }
  * What the pitch needs to show a player without a given name: the lead of a namesake, and
  * without one the surname with a capital, when that differs from the surname of his name.
  */
-function pitchNameOf({ lead, name, shortName }: ShownPlayer) {
+export function pitchNameOf({ lead, name, shortName }: Pick<ShownPlayer, 'lead' | 'name' | 'shortName'>) {
   if (lead !== undefined && lead !== '') {
     return { lead, ...(shortName === undefined ? {} : { shortName }) }
   }

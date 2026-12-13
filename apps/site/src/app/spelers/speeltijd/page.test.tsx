@@ -5,9 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ratingFigures, type RatingFigures } from '#src/fans/season-ratings'
 import { getMatchData, getMatchSeasons, getReportSeasons } from '#src/matches'
+import { getSeasonLineUps } from '#src/season-pitch-data'
 import { getSeasonReportFigures } from '#src/season-report-figures'
 import { matchData } from '#src/test-matches'
 import { figuresData, noReports } from '#src/test-report-figures'
+import { lineUps } from '#src/test-season-line-ups'
 import { withoutIcons } from '#src/without-icons'
 
 import CurrentPlayerPlayingTimePage, { generateMetadata } from './page'
@@ -19,6 +21,7 @@ vi.mock('#src/matches', async (importOriginal) => ({
   getMatchSeasons: vi.fn(),
   getReportSeasons: vi.fn(),
 }))
+vi.mock('#src/season-pitch-data', () => ({ getSeasonLineUps: vi.fn() }))
 vi.mock('#src/season-report-figures', () => ({ getSeasonReportFigures: vi.fn(), seasonHasReports: vi.fn() }))
 vi.mock('#src/fans/season-ratings', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -90,6 +93,8 @@ beforeEach(() => {
   vi.mocked(getReportSeasons).mockResolvedValue(['1990/91', '1991/92', '2005/06', '2026/27'])
   vi.mocked(getSeasonReportFigures).mockReset()
   vi.mocked(getSeasonReportFigures).mockResolvedValue(figuresData)
+  vi.mocked(getSeasonLineUps).mockReset()
+  vi.mocked(getSeasonLineUps).mockResolvedValue({ matches: [], names: new Map() })
   vi.mocked(ratingFigures).mockReset()
   vi.mocked(ratingFigures).mockResolvedValue(ratings)
 })
@@ -124,6 +129,59 @@ describe('the page /spelers/speeltijd', () => {
     ])
     expect(html).not.toContain('Op deze pagina')
     expect(html).not.toContain('hf-page-shortcuts-link')
+  })
+
+  it('has Wie stond waar? above Alle spelers, with the pitch, the legend and the table behind a fold', async () => {
+    vi.mocked(getSeasonLineUps).mockResolvedValue(lineUps(6))
+
+    const html = await render()
+    const card = cardText(html, 'wie-stond-waar')
+
+    expect(cardsOf(html).slice(0, 2)).toEqual(['wie-stond-waar', 'alle-spelers'])
+    expect(getSeasonLineUps).toHaveBeenCalledWith('2026/27')
+    expect(card).toContain('2026/27: 6 wedstrijden in de Eredivisie.')
+    expect(card).toContain('Linksbuiten: Voor Speler8, 4 van 6 wedstrijden, 67%. Ook Voor Speler12, 2 van 6, 33%')
+    expect(card).toContain('Alle spelers per plek')
+    // The image of the card has the pitch and the legend, not the fold.
+    expect(html).toMatch(/<details[^>]*data-hf-card-share-skip/)
+    expect(html).toContain('Wie er per plek begon, 6 wedstrijden')
+  })
+
+  it('has only the line and the reason on the card for a choice with fewer than five line-ups', async () => {
+    const all = lineUps(6)
+    const cup = lineUps(2, 'KNVB Beker').matches.map((match) => ({ ...match, id: match.id + 100 }))
+
+    vi.mocked(getSeasonLineUps).mockResolvedValue({ ...all, matches: [...all.matches, ...cup] })
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...matchData,
+      matches: [...matchData.matches, { ...matchData.matches[0]!, competition: 'KNVB Beker', round: 'Eerste ronde' }],
+      season: '2026/27',
+    })
+
+    const card = cardText(await render({ competitie: 'beker' }), 'wie-stond-waar')
+
+    expect(card).toContain(
+      '2026/27, Beker: 2 wedstrijden. Voor percentages zijn dit er te weinig. Vanaf 5 wedstrijden zie je wie waar stond.',
+    )
+    expect(card).not.toContain('Opstelling sc Heerenveen')
+  })
+
+  it('has no card Wie stond waar? for a season with fewer than five line-ups', async () => {
+    vi.mocked(getSeasonLineUps).mockResolvedValue(lineUps(4))
+
+    expect(cardsOf(await render())).not.toContain('wie-stond-waar')
+  })
+
+  it('leaves the card Wie stond waar? out, and keeps the page, when the line-ups could not be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    vi.mocked(getSeasonLineUps).mockRejectedValue(new Error('down'))
+
+    const html = await render()
+
+    expect(cardsOf(html)).toContain('alle-spelers')
+    expect(cardsOf(html)).not.toContain('wie-stond-waar')
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('Could not read the line-ups'))
   })
 
   it('has Alle spelers and Cijfers van de fans white in the wide column and the lists soft in the side column', async () => {

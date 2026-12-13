@@ -1,7 +1,8 @@
 import type { MatchReport as ReportForRules, ReportMatch } from '@fansite/shared/match-report'
 
 import { minutesPlayed, playedMatch } from '@fansite/shared/match-report'
-import { and, asc, eq, getTableColumns, inArray, isNull, or } from 'drizzle-orm'
+import { and, asc, eq, getTableColumns, inArray, isNull, ne, or } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/mysql-core'
 
 import type { Database } from './client.ts'
 import type {
@@ -42,6 +43,30 @@ import { shownAppearanceName, shownGoalName, shownPlayerName, shownSearchTerm } 
 // What the pages read of the match reports (see `match_reports` in schema.ts). Writing a report
 // is the work of the admin, and the rules that say whether a report is right are in
 // `@fansite/shared/match-report`.
+
+/** A played match of a season with our line-up, as `readSeasonLineUps` reads it. */
+export type LineUpMatch = {
+  competition: Competition
+  /** Our formation in its report, such as `4-2-3-1`; null without a report or a formation. */
+  formation: null | string
+  id: number
+  /** Our starters in the order of the report; empty without a report. */
+  players: LineUpPlayer[]
+  /** Whether it has a report that is `klaar`. */
+  reported: boolean
+  /** Where the report comes from (`match_reports.source`), or null. */
+  source: null | string
+}
+
+/** One of our starters in a line-up. */
+export type LineUpPlayer = {
+  /** The id of his row in the report, the key of `SeasonLineUps.names`. */
+  id: number
+  /** The name we show for him (`shownAppearanceName`). */
+  name: string
+  /** His row in `players` of the season, or null when he has none. */
+  playerId: null | number
+}
 
 /**
  * What a player did in the matches with a report that is `klaar`. `matches` is the number of
@@ -161,6 +186,12 @@ export type ReportPhase = 'live' | 'upcoming'
 
 /** A match that is still `scheduled` and has no report: the page of its Voorbeschouwing. */
 export type ScheduledMatch = { clubSlug: string; match: Match }
+
+/** The played matches of a season with our line-ups, and the names of the players in them. */
+export type SeasonLineUps = {
+  matches: LineUpMatch[]
+  names: Map<number, ReportedPlayerName>
+}
 
 /** A match of a season with the status of its report: `null` for a match without a report. */
 export type SeasonMatchReport = Pick<
@@ -653,6 +684,106 @@ export async function readPlayerReportStats(
   return [...stats.values()].toSorted((a, b) => a.name.localeCompare(b.name, 'nl'))
 }
 
+/**
+ * Every played match of a season with our starters, from the first to the last (by date,
+ * kick-off and `id`), and the starters of a match in the order the form had them, as on the
+ * page of the match. It is one query for the whole season, with the names as that page shows
+ * them: the person of a starter comes with everyone of ours who has the same surname, and a row
+ * for each season they have in `players`.
+ */
+export async function readSeasonLineUps(db: ReportDatabase, season: string): Promise<SeasonLineUps> {
+  const relative = alias(persons, 'relative')
+  const relativeRow = alias(players, 'relative_row')
+  const rows = await db
+    .select({
+      appearanceId: matchAppearances.id,
+      competition: matches.competition,
+      familyName: persons.familyName,
+      familyNamePrefix: persons.familyNamePrefix,
+      formation: matchReports.formationOurs,
+      givenName: persons.givenName,
+      id: matches.id,
+      name: shownAppearanceName(),
+      personId: players.personId,
+      playerId: matchAppearances.playerId,
+      relativeFamilyName: relative.familyName,
+      relativeFamilyNamePrefix: relative.familyNamePrefix,
+      relativeGivenName: relative.givenName,
+      relativeId: relative.id,
+      relativeSeason: relativeRow.season,
+      reportStatus: matchReports.status,
+      rowId: players.id,
+      searchTerm: shownSearchTerm(),
+      slug: persons.slug,
+      source: matchReports.source,
+    })
+    .from(matches)
+    .leftJoin(matchReports, eq(matchReports.matchId, matches.id))
+    .leftJoin(
+      matchAppearances,
+      and(
+        eq(matchAppearances.matchId, matches.id),
+        eq(matchAppearances.ours, true),
+        eq(matchAppearances.starter, true),
+      ),
+    )
+    .leftJoin(players, eq(players.id, matchAppearances.playerId))
+    .leftJoin(persons, eq(persons.id, players.personId))
+    .leftJoin(relative, and(eq(relative.familyName, persons.familyName), ne(persons.familyName, '')))
+    .leftJoin(relativeRow, eq(relativeRow.personId, relative.id))
+    .where(and(eq(matches.season, season), eq(matches.status, 'played')))
+    .orderBy(asc(matches.matchDate), asc(matches.kickoffAt), asc(matches.id), asc(matchAppearances.id))
+  const found = new Map<number, LineUpMatch>()
+  const starters = new Map<number, (typeof rows)[number]>()
+  // The persons with the surnames of the starters, as `readFamilies` gives them.
+  const byPerson = new Map<number, FamilyMember>()
+  const seen = new Set<string>()
+
+  for (const row of rows) {
+    const match = found.get(row.id) ?? {
+      competition: row.competition,
+      formation: row.formation,
+      id: row.id,
+      players: [],
+      reported: row.reportStatus === 'klaar',
+      source: row.source,
+    }
+
+    found.set(row.id, match)
+
+    if (row.appearanceId !== null && !starters.has(row.appearanceId)) {
+      starters.set(row.appearanceId, row)
+      match.players.push({ id: row.appearanceId, name: row.name, playerId: row.playerId })
+    }
+
+    const key = `${row.relativeId} ${row.relativeSeason}`
+
+    if (row.relativeId !== null && row.relativeSeason !== null && !seen.has(key)) {
+      seen.add(key)
+
+      const member = byPerson.get(row.relativeId) ?? {
+        familyName: row.relativeFamilyName ?? '',
+        familyNamePrefix: row.relativeFamilyNamePrefix,
+        givenName: row.relativeGivenName,
+        seasons: [],
+      }
+
+      member.seasons.push(row.relativeSeason)
+      byPerson.set(row.relativeId, member)
+    }
+  }
+
+  const names = new Map<number, ReportedPlayerName>()
+
+  for (const [id, row] of starters) {
+    if (row.rowId !== null) {
+      names.set(id, reportedNameOf(row, { byPerson }))
+    }
+  }
+
+  return { matches: [...found.values()], names }
+}
+
 /** The report in the shape the rules of `@fansite/shared/match-report` read. */
 export function reportForRules(stored: StoredMatchReport): ReportForRules {
   return {
@@ -753,19 +884,34 @@ async function readReportedPlayerNames(db: ReportDatabase, reports: Iterable<Sto
     const row = byPlayer.get(player.playerId!)
 
     if (row !== undefined) {
-      names.set(player.id, {
-        familyName: row.familyName,
-        familyNamePrefix: row.familyNamePrefix,
-        givenName: row.givenName,
-        namesakes: row.personId === null ? [] : namesakesOf(family, row),
-        searchTerm: row.searchTerm,
-        seasons: row.personId === null ? [] : (family.byPerson.get(row.personId)?.seasons ?? []),
-        slug: row.slug,
-      })
+      names.set(player.id, reportedNameOf(row, family))
     }
   }
 
   return names
+}
+
+/** The name of a row in `players` with its person, told apart from the others of `family`. */
+function reportedNameOf(
+  row: {
+    familyName: null | string
+    familyNamePrefix: null | string
+    givenName: null | string
+    personId: null | number
+    searchTerm: null | string
+    slug: null | string
+  },
+  family: { byPerson: Map<number, FamilyMember> },
+): ReportedPlayerName {
+  return {
+    familyName: row.familyName,
+    familyNamePrefix: row.familyNamePrefix,
+    givenName: row.givenName,
+    namesakes: row.personId === null ? [] : namesakesOf(family, row),
+    searchTerm: row.searchTerm,
+    seasons: row.personId === null ? [] : (family.byPerson.get(row.personId)?.seasons ?? []),
+    slug: row.slug,
+  }
 }
 
 const surnameKey = (prefix: null | string, familyName: string) => `${prefix ?? ''} ${familyName}`.trim().toLowerCase()

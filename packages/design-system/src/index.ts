@@ -173,6 +173,7 @@ export type {
 export { matchPenaltyResults } from './components/match-penalty-series/penalty-series'
 export { MatchPitch } from './components/match-pitch/MatchPitch'
 export type { MatchPitchProps, MatchPitchTeam } from './components/match-pitch/MatchPitch'
+export { parseFormation } from './components/match-pitch/pitch-layout'
 export { PitchPlayer } from './components/match-pitch/PitchPlayer'
 export type {
   PitchPlayerCard,
@@ -182,6 +183,9 @@ export type {
 } from './components/match-pitch/PitchPlayer'
 export { PitchSketch } from './components/match-pitch/PitchSketch'
 export type { PitchSketchLine, PitchSketchPlayer, PitchSketchProps } from './components/match-pitch/PitchSketch'
+export { SeasonPitch } from './components/match-pitch/SeasonPitch'
+export type { SeasonPitchPlace, SeasonPitchProps, SeasonPitchStarter } from './components/match-pitch/SeasonPitch'
+export type { SeasonPitchTablePlace, SeasonPitchTableProps } from './components/match-pitch/SeasonPitchTable'
 export { MatchScoreBar } from './components/match-score-bar/MatchScoreBar'
 export type { MatchScoreBarGoal, MatchScoreBarProps } from './components/match-score-bar/MatchScoreBar'
 export { MatchSubstitutes, substituteSentence } from './components/match-substitutes/MatchSubstitutes'

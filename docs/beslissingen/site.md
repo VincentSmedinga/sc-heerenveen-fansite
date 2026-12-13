@@ -11322,3 +11322,52 @@
   De balken staan er alleen waar de namen op één regel blijven, zie _Balken in een tabel met tekst kunnen er alleen op een breed vlak staan_ in `designsysteem.md`.
 - **Waarom:** zo is de balk van een seizoen op beide even lang, zoals `scaleTo` dat doet voor een deel van een lijst.
 - **Alternatieven:** elke tabel haar eigen hoogste aantal.
+
+## Speeltijd toont per plek in welk deel van de wedstrijden een speler er begon
+
+- **Datum:** 13 december 2026
+- **Besluit:** de kaart "Wie stond waar?" toont per plek in de formatie het percentage van de getelde wedstrijden waarin een speler daar begon (#2074).
+  De eerste naam begon er het vaakst.
+  Een tweede naam komt erbij als die speler er in minstens 1 op de 5 wedstrijden begon.
+  Bij gelijke aantallen gaat de speler voor die er het laatst begon.
+  De kaart staat op Speeltijd boven Alle spelers en volgt de schakelaar met competities.
+  Haar afbeelding toont het veld en de legenda, niet het uitklapblok met de tabel.
+- **Waarom:** wie er begon, weten we zeker.
+  Met de grens van 1 op de 5 komt een speler die op twee plekken speelt twee keer in beeld, en een enkele invalbeurt niet.
+  Op Speeltijd staat al wie hoeveel speelt.
+- **Alternatieven:** het aandeel van de minuten (dan moet je aannemen dat een invaller dezelfde plek overneemt); een tweede naam vanaf 1 op de 4; alleen namen; een merk met het aantal verschillende spelers; een eigen pagina of een kaart onder Wedstrijden.
+
+## Wie stond waar? telt alleen de meest gespeelde formatie, en geen opstellingen zonder links en rechts
+
+- **Datum:** 13 december 2026
+- **Besluit:** een wedstrijd telt als ze gespeeld is, een verslag heeft dat klaar is, een formatie heeft die het veld kan tekenen en 11 spelers van ons in de basis.
+  Opstellingen met de bron `Oude fansite` of het jubileumboek (#1919) tellen niet.
+  Van die wedstrijden tellen alleen die in de meest gespeelde formatie van de gekozen competities.
+  Zijn er van twee formaties evenveel, dan geldt de formatie van de laatste wedstrijd.
+  Een plek is de plek in de volgorde van het verslag, zoals op de pagina van de wedstrijd.
+  Met minder dan 5 getelde wedstrijden in het seizoen is er geen kaart.
+  Met minder dan 5 in de gekozen competitie staat alleen de reden op de kaart.
+- **Waarom:** een plek betekent in elke formatie iets anders.
+  Het archief van de Fansite en het jubileumboek geven de linie van een speler, niet of die links of rechts stond.
+- **Alternatieven:** alle formaties bij elkaar tellen; een veld per formatie; de opstellingen uit het archief laten meetellen met een waarschuwing; alleen de linies tonen.
+
+## De opstellingen van een seizoen komen met één vraag aan de database
+
+- **Datum:** 13 december 2026
+- **Besluit:** `readSeasonLineUps` leest met één vraag alle gespeelde wedstrijden van een seizoen, onze basisspelers en hun namen met de naamgenoten.
+  De namen worden opgebouwd met dezelfde functie als op de pagina van een wedstrijd.
+  De site bewaart de uitkomst 5 minuten per seizoen en telt per gekozen competitie in het geheugen.
+- **Waarom:** het issue vraagt één vraag per seizoen, en de schakelaar kost zo niets extra.
+  Naamgenoten krijgen dezelfde toevoeging als op de pagina van een wedstrijd, zoals "J.".
+  De vraag geeft een speler een rij voor elk seizoen van elke naamgenoot, dus een paar duizend rijen per seizoen.
+- **Alternatieven:** de namen met twee extra vragen lezen, zoals de pagina van een wedstrijd (dat was eenvoudiger, maar zijn er drie); in SQL tellen (de regels voor gelijke aantallen en formaties staan dan niet in tests zonder database); een vraag per competitie.
+
+## Op de kaart Wie stond waar? staat onder de kop ook wat ze niet telt
+
+- **Datum:** 13 december 2026
+- **Besluit:** de regel onder de kop noemt de wedstrijden die de kaart telt, ook als dat er minder zijn dan er gespeeld zijn: "17 wedstrijden met een opstelling, van de 18 gespeelde" (#2074).
+  Dit wijkt af van _Inleidingen en toelichtingen_ in de Redactie, dat een beperking in de regel over de gegevens zet.
+- **Waarom:** elk percentage op het veld is een deel van dit aantal.
+  Zonder dat aantal kun je "61%" niet lezen, dus het is meer een uitleg bij de cijfers dan een beperking.
+  De kaart en haar afbeelding hebben geen regel over de gegevens.
+- **Alternatieven:** alleen het aantal onder de kop, en wat niet telt in een regel over de gegevens onderaan de kaart.

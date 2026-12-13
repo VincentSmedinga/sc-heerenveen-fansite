@@ -1,0 +1,166 @@
+import { render, screen, within } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+import { contrast, role } from '../../tokens/colourRoles'
+import { SeasonPitch, type SeasonPitchPlace } from './SeasonPitch'
+
+const places: SeasonPitchPlace[] = Array.from({ length: 11 }, (_, index) => ({
+  first: { name: { givenName: 'Voor', surname: `Speler${index + 1}` }, percentage: 100, starts: 18 },
+  label: `Plek ${index + 1}`,
+}))
+
+places[7] = {
+  first: { name: { givenName: 'Wim', surname: 'Schets' }, percentage: 61, starts: 11 },
+  label: 'Linksbuiten',
+  second: { lead: 'B.', name: { givenName: 'Bas', surname: 'Patroon' }, percentage: 22, starts: 4 },
+}
+
+const renderPitch = (formation = '4-2-3-1') =>
+  render(<SeasonPitch formation={formation} matches={18} places={places} teamName="sc Heerenveen" />)
+
+const items = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>('ol > li')]
+
+describe('SeasonPitch', () => {
+  it('is a list named after the team and the formation, with one sentence for each place', () => {
+    const { container } = renderPitch()
+
+    expect(screen.getByRole('list', { name: 'Opstelling sc Heerenveen, 4-2-3-1' })).toBeTruthy()
+    expect(items(container)).toHaveLength(11)
+    expect(items(container)[0]?.querySelector('.hf-visually-hidden')?.textContent).toBe(
+      'Plek 1: Voor Speler1, 18 van 18 wedstrijden, 100%',
+    )
+    expect(items(container)[7]?.querySelector('.hf-visually-hidden')?.textContent).toBe(
+      'Linksbuiten: Wim Schets, 11 van 18 wedstrijden, 61%. Ook Bas Patroon, 4 van 18, 22%',
+    )
+  })
+
+  it('hides the drawing from a screen reader and draws the share in the disc and the ring', () => {
+    const { container } = renderPitch()
+    const spot = items(container)[7]!
+    const drawing = spot.querySelector('.hf-pitch-player-drawing')!
+
+    expect(drawing.getAttribute('aria-hidden')).toBe('true')
+    expect(drawing.querySelector('.hf-pitch-player-number')?.textContent).toBe('61%')
+    expect(
+      drawing.querySelector<HTMLElement>('.hf-pitch-player-ring')?.style.getPropertyValue('--hf-ring-length'),
+    ).toBe('220deg')
+    expect(drawing.querySelector('.hf-pitch-player-mark')).toBeNull()
+  })
+
+  it('puts the surname under the disc and the second name with its share under that', () => {
+    const { container } = renderPitch()
+    const names = [...items(container)[7]!.querySelectorAll('.hf-pitch-player-surname')]
+
+    expect(names.map((name) => name.textContent)).toEqual(['Schets', 'B. Patroon 22%'])
+    expect(items(container)[0]?.querySelectorAll('.hf-pitch-player-surname')).toHaveLength(1)
+  })
+
+  it('shows our name with the formation, and explains the figures in two lines', () => {
+    const { container } = renderPitch()
+    const legend = screen.getByRole('list', { name: 'Uitleg van de cijfers' })
+
+    expect(container.querySelector('.hf-match-pitch-team-name')?.textContent).toBe('sc Heerenveen4-2-3-1')
+    expect(
+      within(legend)
+        .getAllByRole('listitem')
+        .map((item) => item.lastElementChild?.textContent),
+    ).toEqual([
+      'De eerste naam begon in zoveel van de wedstrijden op die plek.',
+      'Een tweede naam begon er in minstens 1 op de 5.',
+    ])
+  })
+
+  it('stands upright on our half, with no grid of its own for a pitch that lies down', () => {
+    const { container } = renderPitch()
+    const field = container.querySelector<HTMLElement>('.hf-match-pitch-field')!
+    const keeper = items(container)[0]!
+
+    expect(field.classList.contains('hf-match-pitch-field-ours')).toBe(true)
+    expect(container.querySelector('.hf-match-pitch')).toBeNull()
+    // The goalkeeper is in the last row of the grid: at the bottom.
+    expect(keeper.style.getPropertyValue('--hf-pitch-portrait-row')).toBe('6')
+  })
+
+  it.each([
+    ['4-2-3-1', '21.9cqw'],
+    ['3-5-2', '16.7cqw'],
+  ])('keeps a disc within the narrowest column of %s', (formation, column) => {
+    const { container } = renderPitch(formation)
+
+    expect(
+      container
+        .querySelector<HTMLElement>('.hf-season-pitch-field')
+        ?.style.getPropertyValue('--hf-season-pitch-column'),
+    ).toBe(column)
+  })
+
+  it('draws nothing for a formation that can’t be drawn', () => {
+    const { container } = renderPitch('4-4')
+
+    expect(container.childElementCount).toBe(0)
+  })
+
+  it('has the facts in a table with a hidden caption and a group of rows for each place', () => {
+    const { container } = render(
+      <SeasonPitch.Table
+        caption="Wie er per plek begon, 18 wedstrijden"
+        places={[
+          {
+            label: 'Linksbuiten',
+            players: [
+              {
+                name: { givenName: 'Wim', href: '/spelers/wim-schets', surname: 'Schets' },
+                percentage: 61,
+                starts: 11,
+              },
+              { name: { givenName: 'Bas', surname: 'Patroon' }, percentage: 22, starts: 4 },
+            ],
+          },
+        ]}
+      />,
+    )
+
+    expect(screen.getByRole('table', { name: 'Wie er per plek begon, 18 wedstrijden' })).toBeTruthy()
+    // With large text on a phone the table scrolls on its own, and the page does not.
+    expect(container.querySelector('table')?.parentElement?.classList.contains('hf-table-scroll')).toBe(true)
+    expect(container.querySelector('caption')?.classList.contains('hf-visually-hidden')).toBe(true)
+    expect(screen.getAllByRole('columnheader').map((cell) => cell.textContent)).toEqual(['Speler', 'Basis', 'Aandeel'])
+    expect(container.querySelector('th[scope="rowgroup"]')?.textContent).toBe('Linksbuiten')
+    // Each figure has the player of its row as its header (WCAG 1.3.1).
+    expect(screen.getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual([
+      'Linksbuiten',
+      'Wim Schets',
+      'Bas Patroon',
+    ])
+    expect(screen.getByRole('link', { name: 'Wim Schets' }).getAttribute('href')).toBe('/spelers/wim-schets')
+    expect([...container.querySelectorAll('tbody tr')].at(-1)?.textContent).toBe('Bas Patroon422%')
+  })
+})
+
+describe('season-pitch.css', () => {
+  const css = readFileSync(join(import.meta.dirname, 'season-pitch.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
+
+  it('keeps the disc 48 pixels and no wider than its column, with a figure that fits it', () => {
+    expect(css).toContain('--hf-pitch-dot: min(3rem, 100cqi);')
+    expect(css).toContain('--hf-pitch-dot: min(3rem, var(--hf-season-pitch-column));')
+    expect(css).toContain('min(var(--hf-season-pitch-figure-font-size), 27cqi)')
+  })
+
+  it('writes the second name in the secondary colour and never lies down', () => {
+    expect(css).toMatch(/\.hf-season-pitch-second \{[^}]*color: var\(--hf-colour-text-secondary\);/u)
+    expect(css).not.toContain('hf-match-pitch (')
+    // A name in the table breaks only between words, whatever PlayerName does elsewhere.
+    expect(css).toMatch(/\.hf-player-name \{\s*overflow-wrap: break-word;\s*\}/u)
+    expect(css).not.toContain('min-width')
+  })
+
+  // The label of a name is 82% of the grass over the grass or its stripe, so it lies between
+  // the two, and the stripe is between blue-50 and blue-100 in light.
+  it.each(['light', 'dark'] as const)('has a second name that reaches 4.5:1 on the grass in %s', (theme) => {
+    for (const ground of ['background-pitch', 'background-surface-strong', 'background-surface']) {
+      expect(contrast(role('text-secondary')[theme], role(ground)[theme]), ground).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+})

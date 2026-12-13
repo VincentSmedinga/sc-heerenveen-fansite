@@ -139,6 +139,7 @@ Kies een andere map met `--out <map>`.
 
 De homepage (met de kaart van het artikel), `/redactie/e2e-artikel`, `/nieuws`, `/nieuws/podcasts` en de pagina van een eerder seizoen, `/wedstrijden/<seizoen>`, hebben de verzonnen gegevens van de toegankelijkheidscontrole nodig (zie _Toegankelijkheid controleren_), en `pnpm test:a11y` haalt ze er na afloop weer uit.
 De kaart "Mutaties" op `/spelers` heeft de verzonnen selectie van het seizoen ervoor nodig (`e2e/earlier-squad.ts`).
+De kaart "Wie stond waar?" op `/spelers/speeltijd/2009-10` heeft de verzonnen opstellingen van dat seizoen nodig (`e2e/season-line-ups.ts`).
 De werklijst `/beheer/spelers/kwaliteit/personen/snel` heeft de verzonnen personen zonder linie of land nodig (`e2e/persons.ts`).
 `pnpm --filter site test-data` zet ze in de database van je `.env`, en `pnpm --filter site test-data --remove` haalt ze er weer uit.
 Gebruik daarvoor de database waarmee je ontwikkelt, niet die van de controle of van de hosting.
@@ -879,11 +880,17 @@ Er is geen `/spelers/speeltijd/alle`: dat adres is "niet gevonden", en de kiezer
 De link staat in de balk van Spelers (zie _De balk van Spelers_).
 
 - **De pagina van een seizoen** is `PlayerPlayingTimePage` in `app/spelers/speeltijd/playing-time-page.tsx`.
-  De brede kolom heeft Alle spelers (`AllPlayersCard`) en Cijfers van de fans (`SeasonRankingCard`), de smalle kolom Minuten, Assists, Invallers die scoorden, Kaarten, Doelmannen (`GoalkeepersCard`), Negentig minuten, Starters en Finishers (`RankingCard`).
+  De brede kolom heeft Wie stond waar? (`SeasonPitchCard`), Alle spelers (`AllPlayersCard`) en Cijfers van de fans (`SeasonRankingCard`), de smalle kolom Minuten, Assists, Invallers die scoorden, Kaarten, Doelmannen (`GoalkeepersCard`), Negentig minuten, Starters en Finishers (`RankingCard`).
   De kaarten hebben de ankers die ze op de pagina Cijfers hadden, en tellen de verslagen van de gekozen competitie (`getSeasonReportFigures`).
   Kaarten (`#kaarten`, #1893) staat op het totaal van geel en rood, met een geel-rode kaart als een van elk, en heeft de kolommen Geel en Rood (`secondFigure` van `TopScorersTable`).
   Doelmannen (`#doelmannen`, #1894) heeft een rij voor elke speler met de linie `doelman` die in een verslag stond, ook op de bank, met zijn wedstrijden, minuten en keren de nul gehouden (`cleanSheets` van `readPlayerReportStats`).
   De nul telt alleen als hij in de basis stond, niet werd gewisseld of weggestuurd en we niets tegenkregen, ook niet in de verlenging.
+- **Wie stond waar?** (`#wie-stond-waar`, #2074) toont op onze helft van het veld wie er per plek het vaakst begon, met `SeasonPitch` uit het designsysteem, en in een uitklapblok iedereen die er begon.
+  `getSeasonLineUps` (`src/season-pitch-data.ts`) leest de opstellingen van het seizoen met `readSeasonLineUps` en bewaart ze vijf minuten, en `seasonPitchFigures` (`src/season-pitch.ts`) telt ze.
+  Een opstelling telt met een verslag dat `klaar` is, een formatie die het veld kan tekenen en 11 spelers van ons, niet uit het archief van de Fansite of het jubileumboek, en alleen in de meest gespeelde formatie.
+  Met minder dan 5 zulke wedstrijden in het seizoen is er geen kaart, en met minder dan 5 in de gekozen competitie alleen de reden.
+  De afbeelding van de kaart heeft het veld en de legenda, niet het uitklapblok.
+  Kunnen de opstellingen niet gelezen worden, dan staat de pagina er zonder de kaart en zegt het log waarom.
 - **Cijfers van de fans** telt alle wedstrijden, ook bij een gekozen competitie, en zegt dat in de regel over de gegevens onderaan de kaart, niet onder de kop.
   De kaart staat er bij een seizoen met cijfers en bij het lopende seizoen, dat zegt dat er nog geen zijn.
   Een ander seizoen laat haar weg, en dat doet de kaart ook zolang de Uitblinker uit staat.

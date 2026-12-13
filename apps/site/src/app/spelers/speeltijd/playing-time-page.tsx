@@ -14,7 +14,10 @@ import { choiceFor, getReportSeasons, homeAwayOf } from '#src/matches'
 import { SourceCredit } from '#src/MatchViews'
 import { AllPlayersCard, GoalkeepersCard, RankingCard } from '#src/ReportFiguresCards'
 import { loadSeasonPage, playerGoalsPath, playerPlayingTimePath, type SearchParams } from '#src/season-page'
+import { seasonPitchFigures } from '#src/season-pitch'
+import { getSeasonLineUps } from '#src/season-pitch-data'
 import { getSeasonReportFigures } from '#src/season-report-figures'
+import { SeasonPitchCard } from '#src/SeasonPitchCard'
 import { seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { playerPlayingTimeKeyFigures } from '#src/statistics-key-figures'
@@ -42,8 +45,9 @@ export const playerPlayingTimeMetadata = (season: string): Promise<Metadata> =>
  * have. The choices are the season, without "Alle seizoenen" because only some seasons have
  * line-ups, and the competition. The key figures count the players of the reports, the goals
  * with an assist, the cards and how many played matches have a report; the line under them says
- * which seasons have line-ups. The wide column has Alle spelers and, for a season with ratings
- * and for the running one, Cijfers van de fans, which count all matches and say so. The side
+ * which seasons have line-ups. The wide column has Wie stond waar?
+ * for a season with at least five line-ups, Alle spelers and, for a season with ratings and for
+ * the running one, Cijfers van de fans, which count all matches and say so. The side
  * column has Minuten, Assists, Invallers die scoorden, Kaarten, Doelmannen, Negentig minuten,
  * Starters and Finishers. A season that has some reports shows what they count, and every card
  * says of how many matches it misses the report. A season without a report has a sentence and
@@ -130,6 +134,7 @@ export async function PlayerPlayingTimePage({
   // The cards of a season that is over say which one on their image.
   const imageSeason = season === seasonOf(new Date()) ? undefined : season
   const ratings = await loadRatings(season)
+  const pitch = await loadPitch(season, competition)
   const ranking = (figure: Parameters<typeof RankingCard>[0]['figure']) => (
     <RankingCard
       competition={competition}
@@ -156,6 +161,7 @@ export async function PlayerPlayingTimePage({
       main={{
         cards: (
           <>
+            {pitch === undefined ? null : <SeasonPitchCard {...pitch} seasonOnImage={imageSeason} />}
             <AllPlayersCard
               competition={competition}
               competitions={competitions}
@@ -169,7 +175,7 @@ export async function PlayerPlayingTimePage({
             )}
           </>
         ),
-        label: 'Alle spelers in de verslagen en de cijfers van de fans',
+        label: `${pitch === undefined ? 'Alle' : 'Wie waar stond, alle'} spelers in de verslagen en de cijfers van de fans`,
       }}
       side={{
         cards: (
@@ -207,6 +213,21 @@ async function loadFigures(season: string, competition: Parameters<typeof getSea
     return await getSeasonReportFigures(season, competition)
   } catch (error) {
     console.error(`Could not read the match reports for ${playerPlayingTimePath}: ${reasonOf(error)}`)
+
+    return undefined
+  }
+}
+
+/**
+ * What the card "Wie stond waar?" shows, or undefined when the season has too few line-ups for
+ * a card or they could not be read (the error is logged). The card is an extra: the page is as
+ * it was without it.
+ */
+async function loadPitch(season: string, competition: Parameters<typeof seasonPitchFigures>[2]) {
+  try {
+    return seasonPitchFigures(await getSeasonLineUps(season), season, competition)
+  } catch (error) {
+    console.error(`Could not read the line-ups for ${playerPlayingTimePath}: ${reasonOf(error)}`)
 
     return undefined
   }
