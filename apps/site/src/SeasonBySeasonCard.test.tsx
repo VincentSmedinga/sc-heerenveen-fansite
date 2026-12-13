@@ -155,7 +155,7 @@ const links = 'Een seizoen linkt naar zijn pagina Seizoen.'
 const counted = 'Winst, gelijk, verlies en doelpunten zijn van alle competities. De plek is die in de competitie.'
 /** What the chart says first under it. */
 const shown =
-  'Onze plek per seizoen in de competitie waarin we speelden. De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">De seizoenen</a>.'
+  'Onze plek per seizoen in de competitie waarin we speelden. De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">De seizoenen<span class="hf-visually-hidden"> sinds 1990/91</span></a>.'
 
 describe('the cards of Historie with a season in the Eerste divisie', () => {
   const mixed: FinalPlace[] = [

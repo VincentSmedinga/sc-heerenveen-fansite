@@ -245,7 +245,7 @@ describe('the page /wedstrijden/historie', () => {
     expect(chart).toContain('hf-bar-chart')
     expect(chart).not.toContain('<table')
     expect(chart).toContain(
-      '<p class="hf-meta">Onze plek per seizoen in de competitie waarin we speelden. De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">De seizoenen</a>. In 1991/92 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>',
+      '<p class="hf-meta">Onze plek per seizoen in de competitie waarin we speelden. De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">De seizoenen<span class="hf-visually-hidden"> sinds 1990/91</span></a>. In 1991/92 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>',
     )
   })
 

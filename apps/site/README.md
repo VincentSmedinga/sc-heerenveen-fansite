@@ -680,7 +680,8 @@ Onder de twee kaarten van Historie staan hun zinnen in één alinea (`src/Season
 
 Onder de grafiek, in deze volgorde:
 
-- wat ze toont en waar de cijfers staan: "De cijfers van alle seizoenen staan in De seizoenen.", met "De seizoenen" als link naar de lijstpagina, die de keuze van competitie meeneemt;
+- wat ze toont en waar de cijfers staan: "De cijfers van alle seizoenen staan in De seizoenen.", met "De seizoenen" als link naar de lijstpagina, die de keuze van competitie meeneemt.
+  Een schermlezer hoort als naam van de link "De seizoenen sinds 1990/91", zodat hij anders heet dan de kop van de kaart De seizoenen;
 - de afgetrokken punten;
 - de seizoenen in de Eerste divisie, met de zin over de gestippelde lijn.
 

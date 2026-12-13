@@ -1605,7 +1605,7 @@ await withEmptyDatabase((database) =>
     assert.match(historyHtml, /Onze plek per seizoen in de competitie waarin we speelden\./)
     assert.match(
       historyHtml,
-      /De cijfers van alle seizoenen staan in <a href="\/wedstrijden\/historie\/seizoenen">De seizoenen<\/a>\./,
+      /De cijfers van alle seizoenen staan in <a href="\/wedstrijden\/historie\/seizoenen">De seizoenen<span class="hf-visually-hidden"> sinds 1990\/91<\/span><\/a>\./,
     )
     assert.equal((await fetch(`${origin}/wedstrijden/historie?competitie=onzin`)).status, 404)
     // The list page of every season (#2057): below Historie, with a way back to the card, the

@@ -406,7 +406,13 @@ export function PlaceBySeasonCard({
         // comments between the sentences.
         <Text appearance="meta">
           {'Onze plek per seizoen in de competitie waarin we speelden. De cijfers van alle seizoenen staan in '}
-          <Link href={`${seasonListPath}${competitionQuery(choice)}`}>{seasonsCard.name}</Link>
+          {/* Hidden words tell this link apart from the heading of the card De seizoenen. */}
+          <Link href={`${seasonListPath}${competitionQuery(choice)}`}>
+            {seasonsCard.name}
+            <Text as="span" className="hf-visually-hidden">
+              {' sinds 1990/91'}
+            </Text>
+          </Link>
           {['.', ...deductionSentences(places), ...elsewhereSentences(places)].join(' ')}
         </Text>
       ) : (
