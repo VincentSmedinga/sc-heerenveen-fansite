@@ -580,9 +580,10 @@ export function readPlayoffs(text: string): ReadProgramme {
 }
 
 /**
- * Reads the table: the order of the clubs and, for each, the wins, draws, losses and goals. The
- * page gives no matches played and no points; both follow from the rest. The older seasons have
- * no Sports table template but a table of their own under a heading (see `readTableStandings`).
+ * Reads the table: the order of the clubs and, for each, the wins, draws, losses, goals and a
+ * deduction of points (`adjust_points_<code>`). The page gives no matches played and no points;
+ * both follow from the rest. The older seasons have no Sports table template but a table of
+ * their own under a heading (see `readTableStandings`).
  */
 export function readStandings(text: string): ReadStandings {
   const [table] = findTemplates(clean(text), /\{\{\s*#invoke:\s*Sports table\s*\|/giu)
@@ -621,7 +622,18 @@ export function readStandings(text: string): ReadStandings {
       return { kind: 'error', message: `the league table has no usable name_${code}` }
     }
 
+    // The template writes a deduction as a number below zero (`-18`). `0` or nothing is none.
+    const adjustment = (table.params.get(`adjust_points_${code}`) ?? '').replaceAll('−', '-')
+
+    if (adjustment !== '' && !/^(?:0|-\d{1,3})$/u.test(adjustment)) {
+      return {
+        kind: 'error',
+        message: `${club} has no deduction of whole points in adjust_points_${code} (${adjustment.slice(0, 10)})`,
+      }
+    }
+
     const { drawn = 0, goalsAgainst = 0, goalsFor = 0, lost = 0, won = 0 } = found
+    const pointsDeducted = Math.abs(Number(adjustment))
 
     rows.push({
       club,
@@ -631,8 +643,8 @@ export function readStandings(text: string): ReadStandings {
       goalsFor,
       lost,
       played: won + drawn + lost,
-      points: 3 * won + drawn,
-      pointsDeducted: 0,
+      points: 3 * won + drawn - pointsDeducted,
+      pointsDeducted,
       position: index + 1,
       won,
     })

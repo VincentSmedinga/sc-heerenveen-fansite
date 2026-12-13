@@ -1488,6 +1488,39 @@ describe('the league table', () => {
     }
   })
 
+  /** The table with this written for the points of sc Heerenveen. */
+  const adjusted = (value: string) => standingsPage.replace('|win_HEE=4 ', `|adjust_points_HEE=${value}\n|win_HEE=4 `)
+
+  it.each([
+    ['-6', 6],
+    ['−6', 6],
+    ['0', 0],
+    ['', 0],
+  ])('takes a deduction written as "%s" off the points', (value, pointsDeducted) => {
+    const read = readStandings(adjusted(value))
+
+    if (read.kind !== 'read') {
+      throw new Error(read.message)
+    }
+
+    expect(read.rows.find((row) => row.club === 'sc Heerenveen')).toMatchObject({
+      points: 15 - pointsDeducted,
+      pointsDeducted,
+    })
+    // Only the club that the deduction names loses points.
+    expect(read.rows.filter((row) => row.pointsDeducted !== 0)).toHaveLength(pointsDeducted === 0 ? 0 : 1)
+  })
+
+  it.each(['3', '+3', '-1,5', '-1.5', 'drie', '-6 punten'])(
+    'gives an error that names the club when the points are adjusted by "%s"',
+    (value) => {
+      expect(readStandings(adjusted(value))).toEqual({
+        kind: 'error',
+        message: `sc Heerenveen has no deduction of whole points in adjust_points_HEE (${value.slice(0, 10)})`,
+      })
+    },
+  )
+
   it.each([
     ['the template is gone', standingsPage.replace('Sports table', 'Stand')],
     ['the order is gone', standingsPage.replace(/\|team_order=.*/u, '')],
