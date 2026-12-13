@@ -121,7 +121,7 @@ export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promi
   const hattricks = hattricksOf(matches, competition)
   const penalties = penaltiesOf(matches, competition)
   const winners = matchWinnersOf(matches, competition)
-  const reportHrefs = await readReportHrefs(allPlayerGoalsPath, records, winners.list)
+  const reportHrefs = await readReportHrefs(allPlayerGoalsPath, records, [])
   const coverage = { known: goals.known, played: goals.played }
   const goalsPerLine = goalsByLineOf(matches, competition, traits)
   const goalsPerCountry = goalsByCountryOf(matches, competition, traits)
@@ -183,11 +183,11 @@ export async function AllPlayerGoalsPage({ searchParams }: { searchParams: Promi
               <Text>We hebben nog geen doelpuntenmakers. Kijk straks nog eens.</Text>
             )}
             <MatchWinnersCard
+              allSeasons
               competition={competition}
               matches={matches}
               reportHrefs={reportHrefs}
               winners={winners}
-              withSeason
             />
             {Object.keys(records).length > 0 && (
               <PlayerRecordsCard

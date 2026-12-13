@@ -6673,6 +6673,7 @@
   De wedstrijd zegt waar een regel over gaat, en die cel is op elke breedte te zien.
   De kleine tabel hoort rustig te blijven onder de namen.
 - **Alternatieven:** de datum als rijkop, maar die kolom verdwijnt in een smal blok; een halfvette rijkop, zoals andere rijkoppen.
+- **Later:** zie _De wedstrijden onder een rij kunnen de competitie noemen, en het bijschrift is te kiezen_ (13 december 2026, #2060): met een competitie heeft de tabel onder een rij geen kolom Datum, en zijn de kolomkoppen niet te zien.
 
 ## Een sorteerknop met focus is met zijn focusrand helemaal te zien
 
@@ -6706,3 +6707,18 @@
   Die twee regels hebben dezelfde datum.
   Op een telefoon van 320 pixels breed brak een lange naam midden in een woord.
 - **Alternatieven:** namen in elke cel van elke tabel met tekst zo laten breken, maar dat verandert tabellen waar niemand om vroeg; de halfvette rijkop van andere tabellen; de speler als rijkop, maar de datum staat in de eerste kolom; de naam van de speler achter de datum zetten, dan staat hij er twee keer; een eigen tabel in de site.
+
+## De wedstrijden onder een rij kunnen de competitie noemen, en het bijschrift is te kiezen
+
+- **Datum:** 13 december 2026
+- **Besluit:** `TopScorersTable` krijgt twee opties voor de wedstrijden onder een rij (#2060).
+  Zonder de twee verandert er niets.
+  - `competition` op een wedstrijd: de competitie staat achter de datum.
+    Heeft een speler zo'n wedstrijd, dan staan datum en competitie op elke breedte boven de wedstrijd.
+    De kolom Datum valt dan weg, en de kolomkoppen zijn alleen voor schermlezers.
+  - `matchesCaption` op een speler: het verborgen bijschrift van de wedstrijden onder die rij.
+    Zonder staat er "De wedstrijden waarin <naam> scoorde".
+- **Waarom:** in een lijst over alle seizoenen zegt de datum niet in welke competitie de wedstrijd was.
+  Een kolom ernaast past niet op een telefoon, en boven de wedstrijd past de competitie altijd.
+  "Waarin hij scoorde" klopt niet bij de zeges die iemand besliste.
+- **Alternatieven:** een kolom Competitie; de competitie achter de wedstrijd; een eigen component voor de matchwinnaars.

@@ -79,6 +79,9 @@ export const allScorersPath = `${playerGoalsPath}/alle/doelpuntenmakers`
 /** The address of the list page of every hattrick of all seasons, under Doelpunten. */
 export const allHattricksPath = `${playerGoalsPath}/alle/hattricks`
 
+/** The address of the list page of every match winner of all seasons, under Doelpunten. */
+export const allMatchWinnersPath = `${playerGoalsPath}/alle/matchwinnaars`
+
 /**
  * The base address of the theme page Speeltijd of Spelers, which is the address of its current
  * season. Another season has an address below it. It has no page for all seasons, because only

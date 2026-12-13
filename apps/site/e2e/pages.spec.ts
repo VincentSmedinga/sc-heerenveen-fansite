@@ -168,6 +168,10 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/spelers/doelpunten/alle/hattricks', status: 200 },
   { path: '/spelers/doelpunten/alle/hattricks?competitie=play-offs', status: 200 },
   { path: '/spelers/doelpunten/alle/hattricks?competitie=onzin', status: 404 },
+  // The list page of every match winner (#2060).
+  { path: '/spelers/doelpunten/alle/matchwinnaars', status: 200 },
+  { path: '/spelers/doelpunten/alle/matchwinnaars?competitie=eredivisie', status: 200 },
+  { path: '/spelers/doelpunten/alle/matchwinnaars?competitie=onzin', status: 404 },
   { path: '/spelers/doelpunten?competitie=eredivisie', status: 200 },
   { path: `/spelers/doelpunten/kies?seizoen=${earlierSeasonSlug()}&competitie=eredivisie`, status: 200 },
   { path: '/spelers/doelpunten/kies?seizoen=alle', status: 200 },

@@ -197,6 +197,29 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(link(league)?.[1]).toBe('/spelers/doelpunten/alle/doelpuntenmakers?competitie=eredivisie')
   })
 
+  it('ends the card Matchwinnaars with a link to the page of every match winner, and has no block of matches', async () => {
+    const card = (html: string) => {
+      const start = html.indexOf('aria-labelledby="matchwinnaars"')
+
+      return html.slice(start, html.indexOf('aria-labelledby="records"'))
+    }
+    const link = (html: string) => /<a href="([^"]*matchwinnaars[^"#]*)"[^>]*>(.*?)<\/a>/.exec(card(html))
+    const all = await render()
+
+    expect(link(all)?.[1]).toBe('/spelers/doelpunten/alle/matchwinnaars')
+    expect(link(all)?.[2]?.replaceAll(/<[^>]*>/g, '')).toMatch(/^Alle \d+ matchwinnaars$/)
+    expect(card(all)).toMatch(
+      /<div data-hf-card-share-skip="" class="hf-contents"><p><a [^>]*>(?:(?!<\/a>).)*<\/a><\/p><\/div><\/section>/,
+    )
+    expect(card(all)).not.toContain('<details')
+    expect(card(all)).not.toContain('Toon de wedstrijden')
+
+    const cup = await render({ competitie: 'beker' })
+
+    expect(link(cup)?.[1]).toBe('/spelers/doelpunten/alle/matchwinnaars?competitie=beker')
+    expect(link(cup)?.[2]?.replaceAll(/<[^>]*>/g, '')).toBe('De matchwinnaar')
+  })
+
   it('has no link under Doelpuntenmakers when the card shows every scorer', async () => {
     const cup = await render({ competitie: 'beker' })
 

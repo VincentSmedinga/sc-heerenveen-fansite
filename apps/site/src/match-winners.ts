@@ -1,10 +1,23 @@
-import { type AllTimeMatch, countPlaces, shortListPlaces } from './all-time-players'
+import type { TopScorersTableRow } from '@fansite/design-system'
+
+import {
+  type AllTimeMatch,
+  countPlaces,
+  countRows,
+  matchKey,
+  personOfKey,
+  shortListPlaces,
+  yearsAtClub,
+} from './all-time-players'
 import { type CompetitionChoice, countsFor } from './competition'
+import { matchMoment } from './match-format'
 import { keyOf, type ScorerGoal, scorerLine } from './matches'
+import { minuteOf } from './scorer-matches'
 
 /**
  * The players who decided the most wins, for the card Matchwinnaars of the theme page
- * Doelpunten of Spelers, for a season and for all seasons.
+ * Doelpunten of Spelers, for a season and for all seasons, and for the list page of all of them
+ * (`/spelers/doelpunten/alle/matchwinnaars`).
  *
  * A win is a played match in which we scored more than the opponent, after ninety minutes or
  * extra time. A match that a shoot-out decided has the same goals on both sides, so it is a
@@ -24,12 +37,15 @@ export type DecidedWin = {
   match: {
     competition: string
     date: string
+    goalsAgainst: number
+    goalsFor: number
     home: boolean
     opponent: string
     round: string
     season: string
   }
   minute: number
+  penalty: boolean
   scorer: ReturnType<typeof scorerLine>
   stoppage: null | number
 }
@@ -50,10 +66,63 @@ export type WinMatch = Pick<
 >
 
 /**
+ * The rows of the table of the list page: every player who decided a win, a row each with the
+ * years with the club (`seasonsOfPerson`, as the list of all scorers has them), and under it
+ * the wins, the newest first. A win has the day with its year, the competition, the match,
+ * with a link when it has a page (`reportHrefs`, by season, competition and round), and the
+ * minute of the goal that decided it.
+ */
+export function matchWinnerRowsOf(
+  { all, winsOf }: Pick<ReturnType<typeof matchWinnersOf>, 'all' | 'winsOf'>,
+  seasonsOfPerson: ReadonlyMap<number, readonly string[]>,
+  reportHrefs: ReadonlyMap<string, string>,
+): TopScorersTableRow[] {
+  const now = new Date()
+  const matchOf = ({ match, minute, penalty, stoppage }: DecidedWin) => {
+    const { competition, date, goalsAgainst, goalsFor, home, opponent, round, season } = match
+    const id = matchKey(season, competition, round)
+    const { time } = matchMoment({ dateText: null, kickoffAt: null, matchDate: date, status: 'played' }, now, {
+      withYear: true,
+    })
+
+    return {
+      competition,
+      date,
+      dateText: time,
+      goalsAgainst,
+      goalsFor,
+      home,
+      href: reportHrefs.get(id),
+      id,
+      minutes: [{ penalty, text: minuteOf({ minute, stoppageMinutes: stoppage }) }],
+      opponent,
+    }
+  }
+
+  const playerOf = (player: ReturnType<typeof countRows>[number]['players'][number]) => {
+    const person = personOfKey(player.id)
+
+    return {
+      ...player,
+      matches: (winsOf.get(player.id) ?? []).map(matchOf),
+      matchesCaption: `De zeges die ${player.player} besliste`,
+      years: yearsAtClub(person === undefined ? undefined : seasonsOfPerson.get(person)),
+    }
+  }
+
+  return countRows(all).map(({ goals, players: [first, ...others], position }) => ({
+    goals,
+    players: [playerOf(first), ...others.map(playerOf)],
+    position,
+  }))
+}
+
+/**
  * The wins of the matches that count for the choice, how many of them we can follow, in how
- * many an own goal of the opponent decided, the first five places of the players who decided
- * the most (equal numbers share a place, then the surname), and the wins of those players, one
- * line each: by place, the newest first.
+ * many an own goal of the opponent decided, and the places of the players who decided them
+ * (equal numbers share a place, then the surname): every place, and the first five with the
+ * wins of those players, one line each, by place and the newest first. `winsOf` has the wins
+ * of every player, the newest first, by the id of a place.
  */
 export function matchWinnersOf(matches: readonly WinMatch[], choice: CompetitionChoice) {
   const perPlayer = new Map<string, { goal: ScorerGoal; times: number }>()
@@ -95,29 +164,31 @@ export function matchWinnersOf(matches: readonly WinMatch[], choice: Competition
       match: {
         competition: match.competition,
         date: match.matchDate,
+        goalsAgainst,
+        goalsFor,
         home: match.home,
         opponent: match.opponent,
         round: match.round,
         season: match.season,
       },
       minute: goal.minute ?? 0,
+      penalty: goal.penalty,
       scorer: scorerLine(goal),
       stoppage: goal.stoppageMinutes,
     })
   }
 
-  const top = countPlaces(perPlayer, shortListPlaces)
-  const placeOf = (key: string) => top.findIndex((place) => place.id === key)
-  const list = decided
-    .filter(({ key }) => placeOf(key) !== -1)
-    .toSorted((a, b) => placeOf(a.key) - placeOf(b.key) || b.match.date.localeCompare(a.match.date))
-    .map(({ key, ...win }) => {
-      void key
+  const all = countPlaces(perPlayer, Number.POSITIVE_INFINITY)
+  const top = all.filter((place) => place.position <= shortListPlaces)
+  const winsOf = new Map<string, DecidedWin[]>(all.map((place) => [place.id, []]))
 
-      return win
-    })
+  for (const { key, ...win } of decided.toSorted((a, b) => b.match.date.localeCompare(a.match.date))) {
+    winsOf.get(key)?.push(win)
+  }
 
-  return { followed: decided.length + ownGoals, list, ownGoals, players: decided.length, top, wins }
+  const list = top.flatMap((place) => winsOf.get(place.id) ?? [])
+
+  return { all, followed: decided.length + ownGoals, list, ownGoals, players: decided.length, top, wins, winsOf }
 }
 
 /**

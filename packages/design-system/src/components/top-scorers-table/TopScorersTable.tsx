@@ -15,6 +15,12 @@ import { ExpandableScorerRow } from './ExpandableScorerRow'
 
 /** A match the player scored in, as a line under his row when it is opened. */
 export type TopScorersTableMatch = {
+  /**
+   * The competition of the match as it is shown, such as `KNVB Beker`, for a list over several
+   * seasons, where the day alone does not say it. It follows the day, and the two then stand
+   * above the match in every width, without a column of their own.
+   */
+  competition?: string | undefined
   /** The day in a form a machine reads, such as `2026-10-24`. */
   date: string
   /** The day as it is shown, written by the page: `za 24 okt`. */
@@ -63,6 +69,12 @@ export type TopScorersTablePlayer = {
    * Without it, or with an empty list, the row is as it was.
    */
   matches?: TopScorersTableMatch[] | undefined
+  /**
+   * The text of the caption of the table with the matches, which names it for a screen reader
+   * only, such as `De zeges die Wouter Proefman besliste`. Without it, the caption says in
+   * which matches the player scored.
+   */
+  matchesCaption?: string | undefined
   /** The surname of the player, in the stronger weight (see `PlayerName`). */
   surname: string
   /**
@@ -197,57 +209,70 @@ const GoalMinutes = ({ minutes }: { minutes: TopScorersTableMinute[] }) =>
  * under the table says what "str." is. Where the block is narrow, the day stands above the
  * match, and where it is narrower still the minutes stand under it: each is in the match cell
  * too, and CSS shows one of the two, so a screen reader gets it once.
+ *
+ * Matches with a competition are stacked in every width: the day and the competition above the
+ * match, no column of the day, and column headers that only a screen reader gets.
  */
-const ScorerMatches = ({ matches, name }: { matches: TopScorersTableMatch[]; name: string }) => (
-  <div className="hf-top-scorers-matches">
-    <table>
-      <caption className="hf-visually-hidden">{`De wedstrijden waarin ${name} scoorde`}</caption>
-      <thead>
-        <tr>
-          <th className="hf-top-scorers-match-day" scope="col">
-            Datum
-          </th>
-          <th className="hf-top-scorers-match-line" scope="col">
-            Wedstrijd
-          </th>
-          <th className="hf-top-scorers-match-minutes" scope="col">
-            Minuten
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {matches.map((match) => (
-          <tr key={match.id}>
-            <td className="hf-top-scorers-match-day">
-              <Time dateTime={match.date}>{match.dateText}</Time>
-            </td>
-            <th className="hf-top-scorers-match-line" scope="row">
-              <span className="hf-meta hf-top-scorers-folded-day">
-                <Time dateTime={match.date}>{match.dateText}</Time>
-              </span>{' '}
-              <ShortMatch
-                goalsAgainst={match.goalsAgainst}
-                goalsFor={match.goalsFor}
-                home={match.home}
-                href={match.href}
-                opponent={match.opponent}
-              />{' '}
-              <span className="hf-top-scorers-folded-minutes">
-                <GoalMinutes minutes={match.minutes} />
-              </span>
+const ScorerMatches = ({ caption, matches }: { caption: string; matches: TopScorersTableMatch[] }) => {
+  const stacked = matches.some((match) => match.competition !== undefined)
+  const headClass = stacked ? 'hf-visually-hidden' : undefined
+
+  return (
+    <div className={classNames('hf-top-scorers-matches', stacked && 'hf-top-scorers-matches-stacked')}>
+      <table>
+        <caption className="hf-visually-hidden">{caption}</caption>
+        <thead>
+          <tr>
+            {stacked ? null : (
+              <th className="hf-top-scorers-match-day" scope="col">
+                Datum
+              </th>
+            )}
+            <th className="hf-top-scorers-match-line" scope="col">
+              <span className={headClass}>Wedstrijd</span>
             </th>
-            <td className="hf-top-scorers-match-minutes">
-              <GoalMinutes minutes={match.minutes} />
-            </td>
+            <th className="hf-top-scorers-match-minutes" scope="col">
+              <span className={headClass}>Minuten</span>
+            </th>
           </tr>
-        ))}
-      </tbody>
-    </table>
-    {matches.some((match) => match.minutes.some((minute) => minute.penalty)) ? (
-      <p className="hf-meta hf-top-scorers-penalty-legend">str.: strafschop</p>
-    ) : null}
-  </div>
-)
+        </thead>
+        <tbody>
+          {matches.map((match) => (
+            <tr key={match.id}>
+              {stacked ? null : (
+                <td className="hf-top-scorers-match-day">
+                  <Time dateTime={match.date}>{match.dateText}</Time>
+                </td>
+              )}
+              <th className="hf-top-scorers-match-line" scope="row">
+                <span className="hf-meta hf-top-scorers-folded-day">
+                  <Time dateTime={match.date}>{match.dateText}</Time>
+                  {match.competition === undefined ? null : ` · ${match.competition}`}
+                </span>{' '}
+                <ShortMatch
+                  goalsAgainst={match.goalsAgainst}
+                  goalsFor={match.goalsFor}
+                  home={match.home}
+                  href={match.href}
+                  opponent={match.opponent}
+                />{' '}
+                <span className="hf-top-scorers-folded-minutes">
+                  <GoalMinutes minutes={match.minutes} />
+                </span>
+              </th>
+              <td className="hf-top-scorers-match-minutes">
+                <GoalMinutes minutes={match.minutes} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {matches.some((match) => match.minutes.some((minute) => minute.penalty)) ? (
+        <p className="hf-meta hf-top-scorers-penalty-legend">str.: strafschop</p>
+      ) : null}
+    </div>
+  )
+}
 
 /** The rows with one player each: a shared row is split, and each player keeps the place. */
 const onePlayerPerRow = (rows: TopScorersTableRow[]): TopScorersTableRow[] =>
@@ -403,7 +428,12 @@ export const TopScorersTable = ({
                   colSpan={columns}
                   key={player.id}
                   label={`Wedstrijden van ${name}`}
-                  panel={<ScorerMatches matches={matches} name={name} />}
+                  panel={
+                    <ScorerMatches
+                      caption={player.matchesCaption ?? `De wedstrijden waarin ${name} scoorde`}
+                      matches={matches}
+                    />
+                  }
                 />
               )
             })}
