@@ -2013,6 +2013,19 @@ await withEmptyDatabase((database) =>
       /href="\/spelers\/doelpunten\?competitie=eredivisie">Naar \d{4}\/\d{2}<\/a>/,
     )
     assert.equal((await fetch(`${origin}/spelers/doelpunten/alle?competitie=onzin`)).status, 404)
+    // The list page of every scorer (#2056): below all seasons, with a way back to the card,
+    // the bar of the page of all seasons and every row in the HTML of the server.
+    const allScorersPage = await fetch(`${origin}/spelers/doelpunten/alle/doelpuntenmakers`)
+    const allScorersHtml = await allScorersPage.text()
+    assert.equal(allScorersPage.status, 200)
+    assert.deepEqual(allScorersHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
+      '<h1 class="hf-heading-1">Doelpuntenmakers sinds 1990/91</h1>',
+    ])
+    assert.match(allScorersHtml, /href="\/spelers\/doelpunten\/alle#doelpuntenmakers"/)
+    assert.deepEqual(barOf(allScorersHtml), barOf(allGoalsHtml))
+    assert.ok([...allScorersHtml.matchAll(/<th scope="row">/g)].length > 0)
+    assert.doesNotMatch(allScorersHtml, /<h2/)
+    assert.equal((await fetch(`${origin}/spelers/doelpunten/alle/doelpuntenmakers?competitie=onzin`)).status, 404)
 
     // The theme page Speeltijd of Spelers (#1888), for a season with line-ups. The made-up
     // season has one match report that is klaar, so the heading is the only h1, the cards of

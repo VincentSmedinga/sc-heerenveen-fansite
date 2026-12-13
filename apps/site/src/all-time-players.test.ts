@@ -87,26 +87,26 @@ describe('allTimeScorersOf', () => {
     ])
   })
 
-  it('splits the list at place ten: places 11 to 25 are for the button, and nobody is in both', () => {
+  it('has every place in the whole list, and the first ten of them for the card', () => {
     const goals = Array.from({ length: 30 }, (_, index) =>
       Array.from({ length: 31 - index }, () => goal(`Speler ${String(index).padStart(2, '0')}`)),
     ).flat()
-    const { more, top, total } = allTimeScorersOf([inSeason('2010/11', goals)], 'all', noSeasons)
+    const { all, top, total } = allTimeScorersOf([inSeason('2010/11', goals)], 'all', noSeasons)
 
     expect(total).toBe(30)
     expect(top.map((place) => place.position)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
-    expect(more.map((place) => place.position)[0]).toBe(11)
-    expect(more.at(-1)?.position).toBe(25)
+    expect(all.map((place) => place.position)).toEqual(Array.from({ length: 30 }, (_, index) => index + 1))
+    expect(all.slice(0, 10)).toEqual(top)
   })
 
   it('gives players who share a place one place, and the place of the tenth belongs to all who share it', () => {
     const counts = [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 3, 1]
     const goals = counts.flatMap((count, index) => Array.from({ length: count }, () => goal(`Speler ${index + 10}`)))
-    const { more, top } = allTimeScorersOf([inSeason('2010/11', goals)], 'all', noSeasons)
+    const { all, top } = allTimeScorersOf([inSeason('2010/11', goals)], 'all', noSeasons)
 
     expect(top.at(-1)?.players).toHaveLength(2)
     expect(top.at(-1)).toMatchObject({ goals: 3, position: 10 })
-    expect(more).toEqual([expect.objectContaining({ goals: 1, position: 12 })])
+    expect(all.slice(top.length)).toEqual([expect.objectContaining({ goals: 1, position: 12 })])
   })
 
   it('says from which season it counts: the first season with a match, whatever the order', () => {

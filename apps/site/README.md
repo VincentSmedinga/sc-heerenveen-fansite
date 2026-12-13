@@ -782,7 +782,8 @@ De pagina deelt alles rond het seizoen met Wedstrijden: de kiezer, de adressen `
 De themapagina's van Wedstrijden gebruiken dezelfde hulp voor hun eigen `/alle`.
 De keuze van competitie werkt ook hier, via `?competitie=`.
 De wedstrijden van alle seizoenen komen uit `getAllTimeMatches` (één query: `listAllMatchGoals` in `@fansite/db/queries`, een uur bewaard); de tellingen staan in `src/all-time-players.ts` en de kaarten in `src/AllTimePlayersCards.tsx`.
-De kaart Doelpuntenmakers van alle seizoenen (anker `#doelpuntenmakers`): de eerste tien plaatsen als `TopScorersTable` met de kolom Jaren (`showYears`), en in een `ShowAll`: de knop "Toon de top 25" zet de plaatsen 11 tot en met 25 in dezelfde tabel, met balken op de schaal van de eerste plaats.
+De kaart Doelpuntenmakers van alle seizoenen (anker `#doelpuntenmakers`): de eerste tien plaatsen als `TopScorersTable` met de kolom Jaren (`showYears`).
+Zijn er meer doelpuntenmakers, dan eindigt de kaart met de link "Alle 241 doelpuntenmakers" naar de lijstpagina met iedereen (`ListLink`, zie _Lijstpagina's_), met de keuze van competitie.
 Op een smalle kaart, zoals op een telefoon, vervalt de kolom Jaren en staan de jaren onder de naam.
 De jaren bij de club komen uit de seizoenen in de selectie (`getPersonSeasons`, `listPersonSeasons`): `2012/13` en `2013/14` zijn `2012–2014`.
 Onder de kaart staat van hoeveel gespeelde wedstrijden we de doelpuntenmakers niet kennen.
@@ -800,6 +801,19 @@ Slaat de redactie een verslag als `klaar` op, dan bewaart `saveReport` elke spel
 De redactie beslist erover op `/beheer/spelers/kwaliteit/spelerscijfers/<seizoen>` (zie _De kwaliteit van de gegevens_).
 Kan de database niet worden gelezen, dan blijven de kaarten weg en houdt de rest van de pagina zijn inhoud.
 
+### Lijstpagina's
+
+Een lijst over alle seizoenen waarvan een kaart op een themapagina alleen het begin toont, staat heel op een eigen pagina onder die themapagina (#2055), met een adres van de themapagina van alle seizoenen en één Nederlands woord, zoals `/spelers/doelpunten/alle/doelpuntenmakers`.
+`src/ListPage.tsx` is wat deze pagina's delen:
+
+- **`ListPage`** is de opbouw: een link terug naar de kaart op de themapagina, met het anker van de kaart en de keuze van competitie (`Page.Back`), de kop, één regel kleine tekst, de keuze van competitie (`Page.Toolbar`, alleen als er iets te kiezen is), één kaart zonder kop, en dus zonder anker en zonder afbeelding om te delen, en de bronvermelding.
+  Op een breed scherm staat de keuze naast de kop en is de kaart zo breed als de brede kolom van een themapagina.
+- **`ListLink`** is de laatste regel van de kaart op de themapagina: een `CardLink` naar de lijstpagina, met de keuze van competitie.
+  De afbeelding van de kaart laat hem weg.
+- De balk onder het menu komt van een eigen route in `app/@subnav` en linkt zoals op de themapagina van alle seizoenen.
+  `SiteNavigation` houdt "Alle seizoenen" aan op elk adres onder een pagina van alle seizoenen.
+- Een nieuwe lijstpagina staat in `src/pages.ts` en in de lijst van `e2e/pages.spec.ts`.
+
 ### Doelpunten van de spelers
 
 `/spelers/doelpunten` is de eerste van de drie themapagina's van Spelers die de pagina Cijfers van Spelers hebben vervangen (#1885, #1886, #1890): Doelpunten, Speeltijd en Historie.
@@ -812,6 +826,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
 - **Alle seizoenen** is `AllPlayerGoalsPage` in `app/spelers/doelpunten/all-goals-page.tsx`: de kaart Doelpuntenmakers is hier de lijst van alle seizoenen met de jaren bij de club (`AllTimeScorersCard`, met hetzelfde anker `#doelpuntenmakers`), met Matchwinnaars en Records eronder (Records met het seizoen bij elke regel).
   De smalle kolom heeft Hattricks (`HattricksCard`), Strafschoppen met de top 5, Doelpunten per linie en Doelpunten per land.
   Een kaart zonder doelpunt om te tonen staat er niet.
+- **De lijstpagina met alle doelpuntenmakers** (`app/spelers/doelpunten/alle/doelpuntenmakers`, #2056) toont elke speler met een doelpunt in één `TopScorersTable` met `showYears` (zie _Lijstpagina's_).
 - **De kaart Matchwinnaars** (`MatchWinnersCard` in `src/MatchWinnersCard.tsx`, anker `#matchwinnaars`) staat wit in de brede kolom, tussen Doelpuntenmakers en Records, bij een seizoen en bij alle seizoenen.
   `matchWinnersOf` in `src/match-winners.ts` telt per speler de zeges die zijn doelpunt besliste: ons doelpunt met het nummer "tegendoelpunten plus één", als je onze doelpunten op minuut zet.
   Een zege telt alleen als de doelpunten van ons in het verslag evenveel zijn als in de uitslag en elk een minuut heeft.
