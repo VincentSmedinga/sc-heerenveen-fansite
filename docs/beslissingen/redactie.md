@@ -3527,6 +3527,8 @@
 - **Alternatieven:** het laatste doelpunt van de zege; het doelpunt dat de voorsprong voor het laatst nam; het eerste doelpunt van de zege.
 - **Later:** zie _De pagina Matchwinnaars toont elke speler met zijn zeges, en de kaart linkt er altijd heen_ in `site.md` (13 december 2026, #2060): de kaart van alle seizoenen heeft geen blok "Toon de wedstrijden" meer.
   De zeges van alle spelers staan op een eigen pagina.
+- **Later:** zie _Een matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd_ (13 december 2026, #2096): het doelpunt "tegendoelpunten plus één", de zin "Gebaseerd op …" en de speler voorop in het blok vervallen.
+  Wat een zege is, de verlenging, het eigen doelpunt en de rangschikking blijven gelden.
 
 ## Een buitenlandse speler is een speler met een ander land dan Nederland
 
@@ -3638,3 +3640,47 @@
 - **Besluit:** een datum in een zin of in een periode, zoals "tot 14 mrt 2026" bij een hoofdtrainer, verandert niet (#2088).
 - **Waarom:** je leest ze los van een lijst, en een periode kan in een ander seizoen beginnen.
 - **Alternatieven:** ook daar het jaartal weglaten.
+
+## Een matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd
+
+- **Datum:** 13 december 2026
+- **Besluit:** een matchwinnaar is er alleen als we met precies één doelpunt verschil winnen en ons laatste doelpunt bij een gelijke stand viel (#2096).
+  Daarna scoort niemand meer.
+  - **Volgen:** we kunnen zo'n zege volgen als de doelpunten van beide clubs in het verslag samen de uitslag zijn.
+    Bij een andere uitslag dan 1–0 heeft ook elk doelpunt een minuut nodig.
+  - **Volgorde:** op minuut, dan op blessuretijd, dan die van het verslag.
+- **Waarom:** alleen dat doelpunt wint de wedstrijd.
+  Bij een ruime zege doet geen enkel doelpunt dat.
+  In de kopie van acceptatie van 13 december 2026 hadden met de oude regel 516 van de 598 zeges een matchwinnaar, met deze 177.
+- **Alternatieven:** ons doelpunt "tegendoelpunten plus één" bij elke uitslag; ons laatste doelpunt van een zege met één doelpunt verschil, ook als de tegenstander daarna scoorde (219 zeges in plaats van 177).
+
+## De regel over de gegevens bij Matchwinnaars telt de zeges met één doelpunt verschil die we niet kunnen volgen
+
+- **Datum:** 13 december 2026
+- **Besluit:** onder de tabel staat "Van 29 van de 253 zeges met één doelpunt verschil weten we niet of er een matchwinnaar was." (#2096).
+  De zin telt binnen de gekozen competitie en staat er alleen als we zo'n zege niet kunnen volgen.
+- **Waarom:** alleen die zeges kunnen een matchwinnaar hebben die we missen.
+- **Alternatieven:** "Gebaseerd op X van Y zeges met één doelpunt verschil."; geen zin.
+
+## De kaart en de lijstpagina Matchwinnaars leggen het woord in één zin uit
+
+- **Datum:** 13 december 2026
+- **Besluit:** onder de kop staat "De matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd." (#2096).
+- **Waarom:** de regel is smaller dan het woord doet verwachten.
+- **Alternatieven:** geen uitleg.
+- **Keuze bij het bouwen** (14 december 2026): de lijstpagina houdt de zin ook als er geen matchwinnaar is, en zegt dan niets over het aantal spelers.
+
+## Een zege onder de kaart Matchwinnaars staat als wedstrijd, met daaronder datum, speler en minuut
+
+- **Datum:** 13 december 2026
+- **Besluit:** in "Toon de wedstrijden" is elke zege een `ShortMatch`, met daaronder de datum, de speler en de minuut (#2096).
+  Er staat geen stand en geen competitie bij.
+- **Waarom:** het is dezelfde vorm als onder een doelpuntenmaker, en de stand zou de uitslag herhalen.
+- **Alternatieven:** de speler voorop; met de stand erbij.
+
+## De zeges onder de kaart Matchwinnaars staan op datum, de nieuwste eerst
+
+- **Datum:** 13 december 2026
+- **Besluit:** de zeges staan op datum, de nieuwste eerst, over alle spelers heen (#2096).
+- **Waarom:** zo staan onze andere lijsten, en de tabel erboven groepeert al per speler.
+- **Alternatieven:** per speler.

@@ -5842,9 +5842,9 @@
   Dat weten we alleen uit de opstellingen en wissels.
 - **Alternatieven:** de kaart weglaten als geen invaller scoorde (de kaart zou dan per competitie komen en gaan, terwijl Assists en Minuten blijven staan); een kolom in Alle spelers (die tabel is al breed, en `I` is het aantal keer dat een speler erin kwam).
 - **Later:** sinds 1 december 2026 zegt de kaart van een afgelopen seizoen "In 2007/08 scoorde geen invaller." (#1835); zie _Elke tekst van een afgelopen seizoen noemt dat seizoen_ in `site.md`.
-- **Later:** zie _Op de kaart Invallers die scoorden opent elke speler met de wedstrijden_ (13 december 2026, #2098): elke speler heeft een eigen rij die opent, en de zin boven de tabel telt de doelpunten.
 - **Later:** zie _Spelers · Cijfers heeft de kaarten Negentig minuten, Starters en Finishers_ (2 december 2026): de zijkolom heeft er drie kaarten na deze bij, voor Bijzondere doelpunten.
 - **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): de kaart staat op Speeltijd (`/spelers/speeltijd/<seizoen>`), niet meer op `/spelers/cijfers` (#1885, #1890).
+- **Later:** zie _Op de kaart Invallers die scoorden opent elke speler met de wedstrijden_ (13 december 2026, #2098): elke speler heeft een eigen rij die opent, en de zin boven de tabel telt de doelpunten.
 
 ## Wedstrijden · Cijfers telt ook alle seizoenen, op `/wedstrijden/cijfers/alle`
 
@@ -11261,6 +11261,9 @@
     De kaart heeft dan haar zin met de regel over de gegevens eronder, zoals op de themapagina.
   - Het verborgen bijschrift van de tabel noemt de competities en het eerste seizoen.
 - **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): de pagina staat op `/spelers/doelpunten/matchwinnaars`.
+- **Later:** zie _Een matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd_ en de beslissingen erna in `redactie.md` (13 december 2026, #2096).
+  De stand staat niet meer achter de minuut, en onder de kop staat altijd de uitleg van het woord.
+  De uitklapper op de kaart van een seizoen begint elke zege met de wedstrijd.
 
 ## De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet
 
@@ -11468,6 +11471,18 @@
 - **Waarom:** met een harde spatie tussen getal en woord brak de browser bij tekst op 150 procent "minuten" midden in het woord.
   De site heeft geen eigen CSS, en haar Content Security Policy staat `style` in de opmaak al toe.
 - **Alternatieven:** een harde spatie tussen getal en woord (breekt midden in een woord); `white-space: nowrap`, zoals onder een doelpuntenmaker (een breed deel steekt dan uit de smalle lijst); een klasse in het designsysteem (een klasse, een verhaal en een test voor één kaart, terwijl het issue daar geen wijziging verwacht).
+- **Later:** zie _Een deel van de tweede regel is een rij van zijn inhoud en de punt, voor beide lijsten_ (14 december 2026, #2096): `inline-flex` in plaats van `inline-block`.
+  En zie _Een lijst met lijnen in een uitklapper heeft op een smalle telefoon met grote tekst minder ruimte aan de zijkanten_ in `designsysteem.md`: de datum blijft daar nu heel.
+
+## Een deel van de tweede regel is een rij van zijn inhoud en de punt, voor beide lijsten
+
+- **Datum:** 14 december 2026
+- **Besluit:** de tweede regel van een wedstrijd staat in één component van de site, `MetaLine`, voor "Tegen ons" en voor "Toon de wedstrijden" bij Matchwinnaars (#2096).
+  Elk deel is een `Text` met `display: inline-flex` in zijn `style`: de inhoud en daarachter de punt.
+- **Waarom:** een naam met een link is een eigen blok, en de browser mag daarachter altijd afbreken.
+  Met `inline-block` stond de punt na een lange naam alleen op een regel.
+  Een rij van twee houdt de punt naast de laatste regel van de naam.
+- **Alternatieven:** `white-space: nowrap` om het deel (een naam zo breed als de regel steekt dan uit); de link van `PlayerName` anders maken in het designsysteem (dat raakt elke naam met een link); de regel twee keer schrijven.
 
 ## Op de kaart Invallers die scoorden opent elke speler met de wedstrijden
 

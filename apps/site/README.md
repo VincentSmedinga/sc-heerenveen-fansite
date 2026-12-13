@@ -853,18 +853,27 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   De wedstrijd is een link als ze een pagina heeft, en vanaf vier doelpunten staat het aantal achter de naam.
   De datum sorteert op de dag, de speler op de achternaam en de wedstrijd op de tegenstander.
   De kaart Hattricks van alle seizoenen linkt er altijd heen.
-- **De lijstpagina met alle matchwinnaars** (`app/spelers/doelpunten/matchwinnaars`, #2060) toont elke speler die een zege besliste in één `TopScorersTable` met `showYears`.
-  Een rij klapt open en toont de zeges, met bij elke zege de datum, de competitie, de wedstrijd en de minuut.
+- **De lijstpagina met alle matchwinnaars** (`app/spelers/doelpunten/matchwinnaars`, #2060) toont elke matchwinnaar in één `TopScorersTable` met `showYears`.
+  Onder de kop staan de uitleg van het woord en het aantal spelers.
+  Een rij klapt open en toont de zeges, met bij elke zege de wedstrijd, de datum, de competitie en de minuut.
+  Er staat geen stand achter de minuut, want die is de uitslag.
   `matchWinnerRowsOf` in `src/match-winners.ts` maakt de rijen.
 - **De kaart Matchwinnaars** (`MatchWinnersCard` in `src/MatchWinnersCard.tsx`, anker `#matchwinnaars`) staat wit in de brede kolom, tussen Doelpuntenmakers en Records, bij een seizoen en bij alle seizoenen.
-  `matchWinnersOf` in `src/match-winners.ts` telt per speler de zeges die zijn doelpunt besliste: ons doelpunt met het nummer "tegendoelpunten plus één", als je onze doelpunten op minuut zet.
-  Een zege telt alleen als de doelpunten van ons in het verslag evenveel zijn als in de uitslag en elk een minuut heeft.
-  Was het beslissende doelpunt een eigen doelpunt van de tegenstander, dan telt de zege in het totaal en bij niemand.
-  Onder de lijst staan "Gebaseerd op X van Y zeges." en die zin over het eigen doelpunt, samen in de regel over de gegevens.
-  Bij een seizoen heeft het gesloten blok "Toon de wedstrijden" de zeges van de spelers in de lijst.
-  De kaart van alle seizoenen heeft dat blok niet, en linkt naar de lijstpagina met alle matchwinnaars als er een speler op staat.
-  Een seizoen zonder zege heeft de kaart niet; een seizoen met zeges zonder bekend beslissend doelpunt zegt dat in een zin.
-  De kaart volgt de keuze van de competitie, en de beslissing staat in `docs/beslissingen/redactie.md`.
+  Onder de kop staat de uitleg: "De matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd." (`matchWinnerExplanation`).
+  `matchWinnersOf` in `src/match-winners.ts` telt per speler de zeges waarin hij matchwinnaar was (#2096).
+  Dat kan alleen bij een zege met precies één doelpunt verschil waarin het laatste doelpunt van de wedstrijd van ons is.
+  De doelpunten van beide clubs staan daarvoor op minuut, dan op blessuretijd en dan in de volgorde van het verslag.
+  We volgen zo'n zege als de doelpunten in het verslag samen de uitslag zijn, en bij een andere uitslag dan 1–0 elk doelpunt een minuut heeft.
+  Was het beslissende doelpunt een eigen doelpunt van de tegenstander, dan is er geen matchwinnaar van ons.
+  De regel over de gegevens zegt van hoeveel zeges met één doelpunt verschil we niet weten of er een matchwinnaar was, en in hoeveel zeges een eigen doelpunt beslissend was.
+  Bij een seizoen heeft het gesloten blok "Toon de wedstrijden" de zeges van de spelers in de tabel, de nieuwste eerst, als `List` met `lines`.
+  Elke zege is een `ShortMatch`, met daaronder de datum, de speler en de minuut (`MetaLine`, ook bij "Tegen ons").
+  Kennen we de minuut niet, dan staan er de datum en de speler; een strafschop houdt "str.", met "str.: strafschop" onder de lijst.
+  De kaart van alle seizoenen heeft dat blok niet, en linkt naar de lijstpagina als er een speler op staat.
+  Een seizoen zonder zege heeft de kaart niet.
+  Heeft een seizoen of keuze wel zeges maar geen matchwinnaar, dan zegt een zin dat (`noMatchWinnerSentence`).
+  Volgen we elke zege met één doelpunt verschil, dan had geen zege een matchwinnaar; anders kennen we er geen.
+  De kaart volgt de keuze van de competitie, en de beslissingen staan in `docs/beslissingen/redactie.md`.
 - **De kaarten Records, Hattricks en Strafschoppen** nemen een lijst wedstrijden, dus een seizoen is dezelfde berekening op minder wedstrijden (`playerRecordsOf`, `hattricksOf` en `penaltiesOf` in `src/all-time-players.ts`).
   De geboortedatums en de adressen van de pagina's van de wedstrijden komen uit `src/player-goal-data.ts`.
   Kan de pagina ze niet lezen, dan toont ze de kaarten zonder, en logt ze de fout.

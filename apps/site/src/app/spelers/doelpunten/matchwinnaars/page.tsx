@@ -18,7 +18,12 @@ import {
   getMatchSource,
   getPersonSeasons,
 } from '#src/matches'
-import { decidedColumn, matchWinnersSentences } from '#src/MatchWinnersCard'
+import {
+  decidedColumn,
+  matchWinnerExplanation,
+  matchWinnersSentences,
+  noMatchWinnerSentence,
+} from '#src/MatchWinnersCard'
 import { pageMetadata } from '#src/metadata'
 import { getSourcePages } from '#src/opponents'
 import { OpponentsCredit } from '#src/OpponentViews'
@@ -107,18 +112,17 @@ export default async function AllMatchWinnersPage({ searchParams }: { searchPara
     matches.map((match) => match.competition),
   )
   const since = matches.map((match) => match.season).sort()[0] ?? ''
-  const line = `Wie het doelpunt maakte dat een zege besliste. ${
-    total === 1 ? '1 speler deed dat.' : `${formatNumber(total)} spelers deden dat.`
-  }`
+  const players = total === 1 ? '1 speler deed dat.' : `${formatNumber(total)} spelers deden dat.`
+  const line = total === 0 ? matchWinnerExplanation : `${matchWinnerExplanation} ${players}`
 
   return (
     <ListPage
       {...layout}
       credit={<OpponentsCredit edited={edited} pages={pages} seasons={seasons} source={source} />}
-      line={total === 0 ? undefined : line}
+      line={line}
     >
       {total === 0 ? (
-        <Text>Van geen enkele zege kennen we het beslissende doelpunt.</Text>
+        <Text>{noMatchWinnerSentence(winners, { allSeasons: true })}</Text>
       ) : (
         <TopScorersTable
           caption={`De spelers die zeges van sc Heerenveen beslisten sinds ${since}, in ${words}, met de jaren bij de club`}
