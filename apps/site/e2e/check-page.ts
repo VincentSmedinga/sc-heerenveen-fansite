@@ -7,11 +7,19 @@ import { expect } from '@playwright/test'
 // tag for the level A criteria of 2.2. No rule is switched off: a violation fails the check.
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
 
+// The text spacing of WCAG 1.4.12, which a reader can set and the page must take.
+const textSpacing = `
+  * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+  p { margin-block-end: 2em !important; }
+`
+
 /**
  * Checks the page that is open with axe, and for what axe doesn't see or sees only half:
  * exactly one h1, lang="nl" on the html element, nothing loaded from another domain (principle
- * 3 of the Redactie), and no sideways scrolling in a window of 320 pixels wide. Returns one
- * line per problem, with the rule and the element, or an empty list. It resizes the window.
+ * 3 of the Redactie), and no sideways scrolling in a window of 320 pixels wide. A public page
+ * is also measured for that with large text and with wider text spacing; the admin is not.
+ * Returns one line per problem, with the rule and the element, or an empty list. It resizes the
+ * window.
  */
 export async function checkPage(page: Page) {
   const problems: string[] = []
@@ -62,16 +70,21 @@ export async function checkPage(page: Page) {
   page.on('requestfailed', closed)
 
   await page.setViewportSize({ height: 800, width: 320 })
-  // Two frames, so the page has reacted to the new size before anything is measured or waited
-  // for.
-  const tooWide = await page.evaluate(async () => {
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  const { origin, pathname, search } = new URL(page.url())
+  const scrollsSideways = (rule: string, setting: string, tooWide: number) => {
+    if (tooWide > 0) {
+      problems.push(
+        `${rule} (${pathname}${search} at 320 px wide${setting} scrolls sideways, it is ${tooWide} px too wide)`,
+      )
+    }
+  }
 
-    return document.documentElement.scrollWidth - document.documentElement.clientWidth
-  })
+  scrollsSideways('no-horizontal-scroll', '', await tooWideBy(page))
 
-  if (tooWide > 0) {
-    problems.push(`no-horizontal-scroll (at 320 px wide the page scrolls sideways, it is ${tooWide} px too wide)`)
+  if (!/^\/beheer(\/|$)/.test(pathname)) {
+    const { size, spacing } = await tooWideWithLargeText(page)
+    scrollsSideways('no-horizontal-scroll-text-200', ' with browser text at 200%', size)
+    scrollsSideways('no-horizontal-scroll-text-spacing', ' with the text spacing of WCAG 1.4.12', spacing)
   }
 
   // Everything the page has loaded, as the browser lists it, also what failed. It is read last,
@@ -82,7 +95,6 @@ export async function checkPage(page: Page) {
   page.off('requestfinished', closed)
   page.off('requestfailed', closed)
   const loaded = await page.evaluate(() => performance.getEntriesByType('resource').map((entry) => entry.name))
-  const { origin } = new URL(page.url())
   const foreign = new Set(loaded.map((url) => new URL(url).origin).filter((other) => other !== origin))
 
   for (const other of foreign) {
@@ -90,4 +102,49 @@ export async function checkPage(page: Page) {
   }
 
   return problems
+}
+
+/** How many pixels the page is wider than the window, once it has reacted to what changed. */
+function tooWideBy(page: Page) {
+  // Two frames, so the page has reacted before anything is measured or waited for.
+  return page.evaluate(async () => {
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+
+    // Then where the page ends up: an element that is still sliding to its new place, such as
+    // the thumb of a segmented control, can stick out of the window for a moment.
+    for (const animation of document.getAnimations()) {
+      if (animation instanceof CSSTransition) {
+        animation.finish()
+      }
+    }
+
+    return document.documentElement.scrollWidth - document.documentElement.clientWidth
+  })
+}
+
+/**
+ * Measures the sideways scrolling with the browser's text size at 200% (32 pixels), and then
+ * with the text spacing of WCAG 1.4.12, and puts both back. The two are not set together (see
+ * docs/beslissingen/werkwijze.md). The size is set in the browser, as a visitor does, so
+ * limits in rem and em move along; font-size on the html element would not move them.
+ */
+async function tooWideWithLargeText(page: Page) {
+  const session = await page.context().newCDPSession(page)
+  await session.send('Page.setFontSizes', { fontSizes: { fixed: 26, standard: 32 } })
+  const size = await tooWideBy(page)
+  await session.send('Page.setFontSizes', { fontSizes: { fixed: 13, standard: 16 } })
+  await session.detach()
+
+  // An adopted style sheet, which needs no element in the page.
+  await page.evaluate((css) => {
+    const sheet = new CSSStyleSheet()
+    sheet.replaceSync(css)
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
+  }, textSpacing)
+  const spacing = await tooWideBy(page)
+  await page.evaluate(() => {
+    document.adoptedStyleSheets = document.adoptedStyleSheets.slice(0, -1)
+  })
+
+  return { size, spacing }
 }
