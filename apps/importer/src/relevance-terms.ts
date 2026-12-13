@@ -23,6 +23,9 @@
  *   makes it `doubtful`, so the damage of a common surname is small. Left out are surnames
  *   that are an ordinary word (Proper, Machine, Schaken, De Haan, Zaal, Bakker, Brugge).
  *   Those only count as a full name.
+ * - A surname that someone else known in football has too is also on `sharedSurnames`: a word
+ *   from football is not enough for it. Add one when a headline shows such a person with that
+ *   name.
  * - Players and staff who left in 2026 are on the list too: news about them is nice to read.
  *   Older former players are not; add one when a headline shows that we miss him.
  * - The Frisian football words are in a list of their own, `frisianFootballWords`, after the
@@ -129,7 +132,8 @@ export const clubPeople = [
 /**
  * The surnames of the people above, the ones that are not ordinary words. A surname alone only
  * makes a headline `doubtful`. It is `relevant` together with "Heerenveen", together with a
- * word from football, or together with another surname from this list.
+ * word from football (not for a surname on `sharedSurnames`), or together with another surname
+ * from this list.
  */
 export const clubSurnames = [
   // Goalkeepers
@@ -175,6 +179,15 @@ export const clubSurnames = [
   'brouwers',
   'hopland',
 ] as const
+
+/**
+ * The surnames of `clubSurnames` that someone else known in football has too, such as a coach
+ * of another club. A headline with one of them and only a word from football is about that
+ * other person more often than about us, so it stays `doubtful`. With "Heerenveen", with a
+ * second surname or with the full name the headline is `relevant`, as for any surname. Add a
+ * surname when a headline shows a known other person in football with that name.
+ */
+export const sharedSurnames = ['schreuder'] as const
 
 /**
  * The other professional clubs of the Eredivisie and the Eerste Divisie in the season 2026/27,

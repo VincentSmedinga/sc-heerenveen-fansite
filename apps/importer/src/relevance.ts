@@ -14,6 +14,7 @@ import {
   otherClubFullNames,
   otherClubGroups,
   otherClubs,
+  sharedSurnames,
 } from './relevance-terms.ts'
 
 /**
@@ -57,9 +58,11 @@ export function clubsNamed(title: string): string[] {
  *   "Hearrenfean" together with a word from football (Dutch or Frisian), the surname of someone
  *   from the club or another professional club; or it names two different surnames of people
  *   from the club, or one such surname with a word from football, with or without the club
- *   (the same surname twice is one);
+ *   (the same surname twice is one). The exception is a surname that someone else known in
+ *   football has too (`sharedSurnames`): without the club, a word from football is not enough
+ *   for it;
  * - `doubtful`: it names only "Heerenveen" or "Hearrenfean", the town and the municipality, or
- *   only the surname of someone from the club;
+ *   only the surname of someone from the club, also a shared one next to a word from football;
  * - `irrelevant`: neither.
  *
  * A headline that would be `doubtful` or `irrelevant` is `relevant` when it names the opponent
@@ -91,9 +94,12 @@ export function judgeRelevance(title: string, opponents: readonly string[] = [])
   )
   const footballWord = clubPhrases.footballWords.some((phrase) => containsPhrase(words, phrase))
 
+  // With a word from football, one surname is enough, unless someone else is known by it too.
+  const ownSurname = [...surnames].some((surname) => !(sharedSurnames as readonly string[]).includes(surname))
+
   if (
     surnames.size >= 2 ||
-    (surnames.size === 1 && footballWord) ||
+    (ownSurname && footballWord) ||
     (named &&
       (surnames.size > 0 || footballWord || clubPhrases.otherClubs.some((phrase) => containsPhrase(words, phrase))))
   ) {
