@@ -2968,6 +2968,7 @@
 - **Later:** zie _Het veld toont altijd de hele naam en wordt op een smal scherm hoger_ en _Elke rij op het veld is even hoog als eerst, en groeit alleen als een naam meer vraagt_ (30 november 2026): het veld verbergt en kapt geen namen meer, en de zin die naar de lijst verwijst is weg.
   Het veld heeft geen vaste verhouding meer: 5 bij 11, 16 bij 9 en 3 bij 2 zijn de maten als alle namen passen.
   Rechtop en liggend, de grens van 40 rem en "eruit 62'" onder de naam blijven.
+- **Later:** sinds 13 december 2026 zijn de rondjes op een breed scherm groter, ook op een veld smaller dan 18 rem (#2073); zie _Op een breed scherm zijn de rondjes op het veld van een wedstrijd 48 pixels_.
 
 ## Het veld heeft twee eigen kleurtokens voor de grasmat
 
@@ -6722,3 +6723,18 @@
   Een kolom ernaast past niet op een telefoon, en boven de wedstrijd past de competitie altijd.
   "Waarin hij scoorde" klopt niet bij de zeges die iemand besliste.
 - **Alternatieven:** een kolom Competitie; de competitie achter de wedstrijd; een eigen component voor de matchwinnaars.
+
+## Op een breed scherm zijn de rondjes op het veld van een wedstrijd 48 pixels
+
+- **Datum:** 13 december 2026
+- **Besluit:** in een venster van minstens 52 rem breed en 32 rem hoog is een rondje op `MatchPitch` 3 rem, 48 pixels, rechtop en liggend (#2073).
+  Het rugnummer is daar 1 rem.
+  Bij een drukke formatie (5 spelers in een rij, of 5 rijen) is het rondje daar 2,5 rem en blijft het nummer zoals het was.
+  De grens is die van het venster waarin de pagina twee kolommen heeft, niet de breedte van het veld.
+  Namen, merken, de ring, de wissels, `PitchSketch` en een losse `PitchPlayer` veranderen niet.
+- **Waarom:** zo heeft het nummer ruimte, en op een breed scherm is die er.
+  Op een bureaublad is het veld vaak niet breder dan op een grote telefoon.
+  Aan het veld zie je dus niet welk van de twee het is.
+  Bij 5 spelers in een rij is er op het smalste veld met twee kolommen weinig ruimte per speler, en daar past 48 pixels met merken niet.
+  Nagekeken in Storybook op vensters van 832 en 1280 pixels, met 4-2-3-1, 5-3-2 en 4-1-2-1-2: geen rondje of merk raakt een ander, ook niet met alle merken bij elke speler.
+- **Alternatieven:** 44 pixels; een regel op de breedte van het veld (een container query); bij een drukke formatie 32 pixels houden, of ook 48.

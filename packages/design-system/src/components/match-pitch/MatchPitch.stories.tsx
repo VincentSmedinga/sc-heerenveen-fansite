@@ -107,8 +107,8 @@ const opponent = (formation: null | string, players = theirPlayers(), colour?: s
   players,
 })
 
-// The pitch lies down from 40 rem and stands upright below it: the stories hold it at the
-// width of a phone, unless they are about the pitch that lies down.
+// The pitch lies down from 40 rem and stands upright below it: the stories hold it narrow, as
+// on a phone or in a column of a wide page, unless they are about the pitch that lies down.
 const phone = (Story: () => React.JSX.Element) => (
   <div style={{ inlineSize: '24rem', maxInlineSize: '100%' }}>
     <Story />

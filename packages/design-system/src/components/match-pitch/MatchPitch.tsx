@@ -155,7 +155,8 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
  * under it the explanation of the marks.
  *
  * Every player on the pitch has the name under the disc, whole, at every width. A long name
- * runs over more lines, and the pitch is then higher where it needs to be.
+ * runs over more lines, and the pitch is then higher where it needs to be. On a wide screen,
+ * where a page has two columns, the discs and the shirt numbers are larger.
  *
  * The pitch is as big as the number of teams on it. With two teams it is the whole pitch. With
  * one it is the half of that team, at the same scale, so the players are as big and as far
