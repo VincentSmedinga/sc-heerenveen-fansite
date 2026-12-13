@@ -97,14 +97,20 @@ export function PlayerAgainstCard({
 }
 
 /**
+ * A part of the second line stays on one line with the dot after it, so the line only breaks
+ * between two parts. It wraps in itself only where it is wider than the whole line, as with
+ * large text on a narrow phone. A no-break space would not do: with large text the browser
+ * hyphenates, and it would split "minuten" at the end of a line.
+ */
+const partStyle = { display: 'inline-block' }
+
+/**
  * The second line of a match: the day without a weekday and with its year, the minutes he
  * played and, when he scored, his goals, with a middle dot between them. A screen reader hears
- * the minutes with "gespeeld" and no dots. A figure and its word are held together with a
- * no-break space, so the line only breaks between two parts. The day starts the line, so it
- * only breaks where it is wider than the line, as with large text on a narrow phone.
+ * the minutes with "gespeeld" and no dots.
  */
 function AgainstMeta({ match: { day, goals, minutes } }: { match: AgainstMatch }) {
-  const played = `${minutes}\u00a0${minutes === 1 ? 'minuut' : 'minuten'}`
+  const played = `${minutes} ${minutes === 1 ? 'minuut' : 'minuten'}`
   const parts = [
     <Time dateTime={day}>{formatShortDay(day)}</Time>,
     <>
@@ -113,24 +119,26 @@ function AgainstMeta({ match: { day, goals, minutes } }: { match: AgainstMatch }
       </Text>
       <Text as="span" className="hf-visually-hidden">{`${played} gespeeld`}</Text>
     </>,
-    ...(goals > 0 ? [`${goals}\u00a0${goals === 1 ? 'doelpunt' : 'doelpunten'}`] : []),
+    ...(goals > 0 ? [`${goals} ${goals === 1 ? 'doelpunt' : 'doelpunten'}`] : []),
   ]
 
   return (
     <Text appearance="meta">
       {parts.map((part, index) => (
         <Fragment key={index}>
-          {part}
-          {index < parts.length - 1 ? (
-            <>
-              <Text aria-hidden="true" as="span">
-                {'\u00a0·'}
-              </Text>
-              <Text as="span" className="hf-visually-hidden">
-                ,
-              </Text>{' '}
-            </>
-          ) : null}
+          <Text as="span" style={partStyle}>
+            {part}
+            {index < parts.length - 1 ? (
+              <>
+                <Text aria-hidden="true" as="span">
+                  {'\u00a0·'}
+                </Text>
+                <Text as="span" className="hf-visually-hidden">
+                  ,
+                </Text>
+              </>
+            ) : null}
+          </Text>{' '}
         </Fragment>
       ))}
     </Text>
