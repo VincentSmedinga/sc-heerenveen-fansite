@@ -151,6 +151,8 @@ describe('season-pitch.css', () => {
   it('writes the second name in the secondary colour and never lies down', () => {
     expect(css).toMatch(/\.hf-season-pitch-second \{[^}]*color: var\(--hf-colour-text-secondary\);/u)
     expect(css).not.toContain('hf-match-pitch (')
+    // A name in the table breaks only between words, whatever PlayerName does elsewhere.
+    expect(css).toMatch(/\.hf-player-name \{\s*overflow-wrap: break-word;\s*\}/u)
     expect(css).not.toContain('min-width')
   })
 

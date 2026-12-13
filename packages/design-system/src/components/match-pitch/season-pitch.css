@@ -126,10 +126,10 @@
     }
 
     /*
-     * A name longer than the room breaks. A word is not broken to make room for the figures:
-     * with larger text on a phone the table then scrolls in its own block.
+     * A name in this table breaks only between words. A table that does not fit then scrolls
+     * in its own block.
      */
-    th[scope='row'] {
+    .hf-player-name {
       overflow-wrap: break-word;
     }
   }
