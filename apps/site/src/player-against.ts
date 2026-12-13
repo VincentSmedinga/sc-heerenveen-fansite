@@ -5,7 +5,6 @@ import { and, eq } from 'drizzle-orm'
 import { cache } from 'react'
 
 import { getDatabase } from './database'
-import { dayText } from './player-career'
 
 // What a player did in the matches against us (issue 1545), for the card "Tegen ons" on his
 // page. It comes from our own reports: the rows of the opponent that have his person (#1544).
@@ -30,31 +29,17 @@ export type AgainstMatch = {
   season: string
 }
 
-/** The match from our side, with the day: `sc Heerenveen – Ajax, 3 november 2007`. */
-export const againstLabel = (match: Pick<AgainstMatch, 'club' | 'day' | 'home'>) =>
-  `${match.home ? `sc Heerenveen – ${match.club}` : `${match.club} – sc Heerenveen`}, ${dayText(match.day)}`
-
 /**
- * Orders the matches for the table of the card: grouped by the club he played for, the club
- * with the most matches first (a tie goes to the club with the newest match, then to its name),
- * and the newest match first within a club. Without matches the result is `undefined`, so
- * there is no card.
+ * Orders the matches for the list of the card: the newest first, over all the clubs he played
+ * for, a match of the same day by its id. Without matches the result is `undefined`, so there
+ * is no card.
  */
-export function againstByClub(found: readonly AgainstMatch[]): AgainstMatch[] | undefined {
+export function againstNewestFirst(found: readonly AgainstMatch[]): AgainstMatch[] | undefined {
   if (found.length === 0) {
     return undefined
   }
 
-  const newestFirst = (a: AgainstMatch, b: AgainstMatch) => b.day.localeCompare(a.day) || b.id - a.id
-  const clubs = new Map<string, AgainstMatch[]>()
-
-  for (const match of found.toSorted(newestFirst)) {
-    clubs.set(match.club, [...(clubs.get(match.club) ?? []), match])
-  }
-
-  return [...clubs.values()]
-    .toSorted((a, b) => b.length - a.length || newestFirst(a[0] as AgainstMatch, b[0] as AgainstMatch) || 0)
-    .flat()
+  return found.toSorted((a, b) => b.day.localeCompare(a.day) || b.id - a.id)
 }
 
 /**

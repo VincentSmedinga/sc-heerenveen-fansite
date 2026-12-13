@@ -8216,6 +8216,9 @@
   Een loopbaan is een nieuwe import en een toets van de regels van Wikimedia, en een eigen issue als de projecteigenaar hem wil.
 - **Alternatieven:** de volledige loopbaan uit Wikidata (een nieuwe import, en niet alleen wedstrijden tegen ons); beide in één issue (te groot voor één pull request).
 - **Later:** de projecteigenaar liet op 23 november 2026 de drie groepen vallen en voegde de kaart samen met die uit de zijkolom, achter een uitklapper en in één tabel per club; er is ook geen verhaal in Storybook, want de kaart staat in `apps/site`.
+- **Later:** zie _De wedstrijden tegen ons op de spelerspagina zijn een lijst met lijnen, de nieuwste eerst_ (13 december 2026, #2095).
+  De tabel en de groepen per club zijn vervangen.
+  De rest van deze beslissing blijft gelden.
 - **Let op:** de kaart is er pas bij spelers van wie de opstelling van de tegenstander in een verslag staat.
   Hij groeit met de verslagen, en met de koppeling van #1544.
 
@@ -11433,3 +11436,34 @@
   De twee keuzes voor de mail staan in één formulier met één knop Opslaan.
 - **Waarom:** drie mails per dag krijgt niemand graag zonder er zelf om te vragen.
 - **Alternatieven:** alleen de eigenaar krijgt de mail; standaard aan.
+
+## De wedstrijden tegen ons op de spelerspagina zijn een lijst met lijnen, de nieuwste eerst
+
+- **Datum:** 13 december 2026
+- **Besluit:** achter "Per wedstrijd" op de kaart "Tegen ons" staat een lijst met lijnen (`List` met `lines`), geen tabel (#2095).
+  - De nieuwste wedstrijd staat bovenaan, ook als de speler voor meer clubs tegen ons speelde.
+  - De eerste regel is de `ShortMatch` met de club waarvoor de speler toen speelde.
+    "thuis", "uit" en de kleur van de uitslag zijn vanuit sc Heerenveen.
+  - De tweede regel heeft de datum zonder dag van de week en met het jaartal, de speelminuten in woorden en de doelpunten.
+    De doelpunten staan er alleen als de speler scoorde.
+  - De laatste wedstrijden met een cijfer van de fans houden hun tabel.
+- **Waarom:** een rij is één wedstrijd met een paar losse gegevens, en niemand vergelijkt hier kolommen.
+  De tabel noemde de club en thuis of uit twee keer.
+  Andere lijsten met wedstrijden staan ook van nieuw naar oud, en de club staat bij elke wedstrijd.
+  "thuis", "uit" en de kleur lezen zo als in elke korte wedstrijdregel, en de kaart heet Tegen ons.
+  Zo valt een doelpunt op, en het totaal staat al boven de lijst.
+  "23’" is op deze kaart en onder een doelpuntenmaker de minuut van een doelpunt, dus de speelminuten staan in woorden.
+  De tabel met cijfers van de fans heeft ongeveer vijf rijen die op 320 pixels passen, en cijfers vergelijk je onder elkaar.
+- **Nadeel:** wedstrijden voor dezelfde club staan niet altijd meer bij elkaar.
+- **Alternatieven:** de tabel houden; de groepen per club houden; altijd het aantal doelpunten, ook 0; de competitie erbij; "23’" voor de speelminuten; "thuis", "uit" en de kleur vanuit de club van de speler, met een eigen vorm van de regel; ook bij de cijfers van de fans deze lijst.
+
+## De tweede regel van een wedstrijd tegen ons breekt tussen twee delen, met een inline-blok in de kaart
+
+- **Datum:** 13 december 2026
+- **Besluit:** elk deel van de tweede regel, met de punt erachter, is een `Text` met `display: inline-block` in zijn `style` (#2095).
+  De regel breekt zo alleen tussen twee delen.
+  Een deel breekt alleen zelf af als het breder is dan de hele regel.
+  Dat gebeurt alleen met de tekst op 200 procent in een venster smaller dan 375 pixels, en dan schuift niets zijwaarts.
+- **Waarom:** met een harde spatie tussen getal en woord brak de browser bij tekst op 150 procent "minuten" midden in het woord.
+  De site heeft geen eigen CSS, en haar Content Security Policy staat `style` in de opmaak al toe.
+- **Alternatieven:** een harde spatie tussen getal en woord (breekt midden in een woord); `white-space: nowrap`, zoals onder een doelpuntenmaker (een breed deel steekt dan uit de smalle lijst); een klasse in het designsysteem (een klasse, een verhaal en een test voor één kaart, terwijl het issue daar geen wijziging verwacht).

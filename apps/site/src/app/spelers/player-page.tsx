@@ -23,7 +23,7 @@ import { reasonOf } from '#src/errors'
 import { formatReadAt, wikipediaUrl } from '#src/match-format'
 import { seasonPageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
-import { againstByClub, type AgainstMatch, loadAgainstMatches } from '#src/player-against'
+import { type AgainstMatch, againstNewestFirst, loadAgainstMatches } from '#src/player-against'
 import { type PlayerAside, playerAsideOf } from '#src/player-aside'
 import { type CareerMomentChoice, careerMoments } from '#src/player-career'
 import { goalQuartersOf, howHePlayedOf, howPerMatchOf, playerRecordOf, seasonBarsOf } from '#src/player-charts'
@@ -415,12 +415,12 @@ function PlayerFacts({ page }: { page: PlayerPage }) {
 }
 
 /**
- * The matches he played against us (#1545), per club, or undefined when there are none or they
- * could not be read (the error is logged, and the card goes on without them).
+ * The matches he played against us (#1545), the newest first, or undefined when there are none
+ * or they could not be read (the error is logged, and the card goes on without them).
  */
 async function readAgainst(page: PlayerPage): Promise<AgainstMatch[] | undefined> {
   try {
-    return againstByClub(await loadAgainstMatches(page.personId))
+    return againstNewestFirst(await loadAgainstMatches(page.personId))
   } catch (error) {
     console.error(
       `Could not read the matches against us of a player for ${playerAddress(page.slug)}: ${reasonOf(error)}`,
