@@ -113,6 +113,11 @@ export const pages = [
   },
   {
     description:
+      'Iedereen die sinds 1990/91 een zege van sc Heerenveen 1 besliste, met die wedstrijden. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/spelers/doelpunten/alle/matchwinnaars',
+  },
+  {
+    description:
       'De clubtopscorer van de laatste seizoenen en de spelers met de meeste seizoenen in de selectie sinds 1990/91. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/historie',
   },

@@ -52,7 +52,8 @@ export function yearsAtClub(seasons: readonly string[] | undefined): string {
 }
 
 /** The person a key of `keyOf` stands for, or undefined for a goal without a person. */
-const personOfKey = (key: string) => (key.startsWith('person:') ? Number(key.slice('person:'.length)) : undefined)
+export const personOfKey = (key: string) =>
+  key.startsWith('person:') ? Number(key.slice('person:'.length)) : undefined
 
 /**
  * The scorers of all time: every place, the first ten of them for the card, how many people

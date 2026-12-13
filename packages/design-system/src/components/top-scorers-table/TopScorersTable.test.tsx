@@ -714,6 +714,59 @@ describe('TopScorersTable with matches', () => {
     expect(container.querySelector('.hf-top-scorers')?.classList.contains('hf-top-scorers-expandable')).toBe(false)
   })
 
+  describe('with the competition and a caption of their own', () => {
+    const competitionRows: TopScorersTableRow[] = [
+      {
+        goals: 2,
+        players: [
+          {
+            givenName: 'Wouter',
+            id: 1,
+            matches: matches.map((match, index) => ({
+              ...match,
+              competition: index === 0 ? 'KNVB Beker' : 'UEFA Cup',
+            })),
+            matchesCaption: 'De zeges die Wouter Proefman besliste',
+            surname: 'Proefman',
+          },
+        ],
+        position: 1,
+      },
+    ]
+
+    it('says the competition with the day, above the match, in place of a column of the day', () => {
+      const { container } = render(<TopScorersTable caption={props.caption} rows={competitionRows} />)
+      const table = container.querySelector<HTMLElement>('.hf-top-scorers-panel table')!
+
+      expect([...table.querySelectorAll('thead th')].map((cell) => cell.textContent)).toEqual(['Wedstrijd', 'Minuten'])
+      // The column headers are not shown: a screen reader still gets them.
+      expect(table.querySelectorAll('thead th > .hf-visually-hidden')).toHaveLength(2)
+      expect(
+        [...table.querySelectorAll('tbody th[scope="row"] > .hf-top-scorers-folded-day')].map((day) => day.textContent),
+      ).toEqual(['za 24 okt · KNVB Beker', 'zo 1 nov · UEFA Cup'])
+      expect(table.querySelectorAll('tbody > tr > *')).toHaveLength(4)
+      expect(container.querySelector('.hf-top-scorers-matches-stacked')).not.toBeNull()
+    })
+
+    it('names the table under the row with the caption it is given', () => {
+      const { container } = render(<TopScorersTable caption={props.caption} rows={competitionRows} />)
+
+      expect(container.querySelector('.hf-top-scorers-panel caption')?.textContent).toBe(
+        'De zeges die Wouter Proefman besliste',
+      )
+      expect(toggle().getAttribute('aria-label')).toBe('Wedstrijden van Wouter Proefman')
+    })
+
+    it('is as it was without them: a column of the day, shown headers and no separator', () => {
+      const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
+      const table = container.querySelector<HTMLElement>('.hf-top-scorers-panel table')!
+
+      expect(table.querySelector('thead .hf-visually-hidden')).toBeNull()
+      expect(table.textContent).not.toContain('·')
+      expect(container.querySelector('.hf-top-scorers-matches-stacked')).toBeNull()
+    })
+  })
+
   it('sends no arrow without JavaScript, and keeps the matches hidden', () => {
     const html = renderToString(<TopScorersTable caption={props.caption} rows={withMatches} />)
 

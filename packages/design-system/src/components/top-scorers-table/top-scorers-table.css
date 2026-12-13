@@ -162,6 +162,25 @@
     }
   }
 
+  /*
+   * Matches with their competition are stacked in every width: the day and the competition
+   * stand above the match, the column headers are for a screen reader only and so take no
+   * room, and each minute stands beside its match, not beside the day.
+   */
+  .hf-top-scorers-matches-stacked .hf-top-scorers-folded-day {
+    display: block;
+  }
+
+  .hf-top-scorers-expandable .hf-top-scorers-matches-stacked {
+    thead th {
+      padding-block: 0;
+    }
+
+    td.hf-top-scorers-match-minutes {
+      vertical-align: bottom;
+    }
+  }
+
   /* The row of the matches has no line of its own: it belongs to the row above it. */
   .hf-top-scorers-table > tbody > tr.hf-top-scorers-panel {
     border-block-start-width: 0;

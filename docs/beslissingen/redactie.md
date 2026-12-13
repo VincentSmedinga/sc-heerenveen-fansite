@@ -3521,6 +3521,8 @@
 - **Waarom:** na dit doelpunt had de tegenstander met zijn eindstand niet meer kunnen winnen of gelijkmaken.
   Het laatste doelpunt van een ruime zege beslist niets, en het eerste doelpunt van een zege met 3–1 ook niet.
 - **Alternatieven:** het laatste doelpunt van de zege; het doelpunt dat de voorsprong voor het laatst nam; het eerste doelpunt van de zege.
+- **Later:** zie _De pagina Matchwinnaars toont elke speler met zijn zeges, en de kaart linkt er altijd heen_ in `site.md` (13 december 2026, #2060): de kaart van alle seizoenen heeft geen blok "Toon de wedstrijden" meer.
+  De zeges van alle spelers staan op een eigen pagina.
 
 ## Een buitenlandse speler is een speler met een ander land dan Nederland
 

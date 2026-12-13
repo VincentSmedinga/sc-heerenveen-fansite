@@ -11018,6 +11018,8 @@
 - **Waarom:** wie de lijst bekijkt, wil vaak zien in welke wedstrijden iemand scoorde.
   De gegevens zijn er al, en de kaart blijft compact omdat de wedstrijden pas opengaan als je erom vraagt.
 - **Alternatieven:** de wedstrijden op de pagina van de speler laten (een klik extra); de rijen ook op de kaart van alle seizoenen openen (honderden wedstrijden per speler, een andere keuze); een eigen lijst met wedstrijden onder de tabel.
+- **Later:** zie _De pagina Matchwinnaars toont elke speler met zijn zeges, en de kaart linkt er altijd heen_ (13 december 2026, #2060): ook op de pagina Matchwinnaars gaan de rijen open.
+  De rest van deze beslissing blijft gelden.
 
 ## Een doelpuntenmaker telt alleen doelpunten uit gespeelde wedstrijden met een uitslag
 
@@ -11125,6 +11127,7 @@
   - Zonder iets te kiezen heeft de pagina geen lege ruimte voor de keuze.
   - Bij één speler zegt de regel onder de kop "Met de jaren bij de club.", niet "Met hun jaren".
 - **Later:** zie _De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen_ (13 december 2026, #2059): bij Hattricks staat de link er altijd als de kaart er is, ook als de top 5 alle spelers heeft.
+- **Later:** zie _De pagina Matchwinnaars toont elke speler met zijn zeges, en de kaart linkt er altijd heen_ (13 december 2026, #2060): ook bij Matchwinnaars staat de link er altijd als de kaart een speler toont.
 
 ## De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen
 
@@ -11211,6 +11214,26 @@
   Zonder vaste kolommen is de tabel 252 pixels breed in Chromium en 254 in WebKit.
   Met tekst op 200% of de tekstafstand van 1.4.12 schuift de tabel in zijn eigen vlak, en plek en club schuiven dan mee.
 - **Alternatieven:** het designsysteem aanpassen (buiten het issue); eigen CSS in de site (die heeft de site niet); alleen `stickyColumns` weghalen (dan brak "Heerenveen" middenin, ook met gewone tekst); de naam als `PlayerName` tonen (met tekst op 200% brak "Heerenveen" middenin); een kolom weglaten of afkorten (het issue vraagt er vier).
+
+## De pagina Matchwinnaars toont elke speler met zijn zeges, en de kaart linkt er altijd heen
+
+- **Datum:** 13 december 2026
+- **Besluit:** `/spelers/doelpunten/alle/matchwinnaars` toont elke speler die een zege besliste, in een `TopScorersTable` met de jaren bij de club (#2060).
+  - Elke rij klapt open en toont de zeges van de speler, de nieuwste bovenaan: de datum met het jaar, de competitie, de wedstrijd en de minuut.
+  - Alle zeges staan in de HTML van de server, ook als niemand een rij opent.
+    Zonder JavaScript zie je alle spelers, en gaan de rijen niet open.
+  - De kaart Matchwinnaars van alle seizoenen houdt de top 5 en de regels eronder.
+    De uitklapper "Toon de wedstrijden" vervalt, en de kaart eindigt altijd met de link naar de pagina als er een speler op staat, ook bij één ("De matchwinnaar").
+  - De kaart van een enkel seizoen verandert niet.
+- **Waarom:** de kaart had alleen de wedstrijden van de top 5, en de hele ranglijst was nergens te zien.
+  De zeges staan alleen nog op de nieuwe pagina, dus de link mag niet ontbreken bij weinig spelers.
+  Aan de datum zie je niet of het een beker- of een Europese wedstrijd was.
+- **Alternatieven:** één lijst van alle beslissende doelpunten zonder ranglijst; de uitklapper houden bij weinig spelers; de wedstrijden pas ophalen als een rij opengaat.
+- **Keuzes bij het bouwen** (13 december 2026):
+  - De regel onder de kop telt de spelers, niet de zeges.
+    Zonder een bekend beslissend doelpunt staat er onder de kop geen regel.
+    De kaart heeft dan haar zin met de regel over de gegevens eronder, zoals op de themapagina.
+  - Het verborgen bijschrift van de tabel noemt de competities en het eerste seizoen.
 
 ## De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet
 

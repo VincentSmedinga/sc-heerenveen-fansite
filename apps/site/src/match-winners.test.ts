@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { AllTimeMatch } from './all-time-players'
 
-import { matchWinnersOf } from './match-winners'
+import { matchWinnerRowsOf, matchWinnersOf } from './match-winners'
 
 type Goal = AllTimeMatch['goals'][number]
 
@@ -153,5 +153,84 @@ describe('matchWinnersOf', () => {
     // Aa has two; the other five share the second place, so none is cut.
     expect(result.top.map((place) => place.position)).toEqual([1, 2, 2, 2, 2, 2])
     expect(result.list).toHaveLength(7)
+  })
+
+  it('gives every place, past the fifth too, with each player’s wins, newest first', () => {
+    const names = ['Aa', 'Bb', 'Cc', 'Dd', 'Ee', 'Ff', 'Gg']
+    const matches = names.flatMap((name, index) =>
+      Array.from({ length: names.length - index }, (_, win) =>
+        played([goal(name, 30)], { matchDate: `20${10 + win}-01-0${index + 1}` }),
+      ),
+    )
+    const result = matchWinnersOf(matches, 'all')
+
+    expect(result.all.map((place) => [place.scorer.surname, place.position, place.times])).toEqual(
+      names.map((name, index) => [name, index + 1, names.length - index]),
+    )
+    expect(result.top).toHaveLength(5)
+    expect(result.list).toHaveLength(7 + 6 + 5 + 4 + 3)
+    expect(result.winsOf.get(result.all.at(-1)!.id)?.map((win) => win.match.date)).toEqual(['2010-01-07'])
+    expect(result.winsOf.get(result.all[5]!.id)?.map((win) => win.match.date)).toEqual(['2011-01-06', '2010-01-06'])
+  })
+})
+
+describe('matchWinnerRowsOf', () => {
+  const rowsOf = (matches: AllTimeMatch[], seasons = new Map<number, string[]>()) =>
+    matchWinnerRowsOf(
+      matchWinnersOf(matches, 'all'),
+      seasons,
+      new Map([['2011/12|Eredivisie|Speelronde 30', '/wedstrijden/2011-12/proef']]),
+    )
+
+  it('has a row for every player, with the years, the caption and the wins with their competition', () => {
+    const winner = goal('Dader', 88)
+    const rows = rowsOf(
+      [
+        played([winner], { matchDate: '2012-04-07', round: 'Speelronde 30', season: '2011/12' }),
+        played([theirs(10), goal('Dader', 20), goal('Dader', 90, { penalty: true, stoppageMinutes: 2 })], {
+          competition: 'KNVB Beker',
+          home: false,
+          matchDate: '2009-03-14',
+          round: 'Kwartfinale',
+          season: '2008/09',
+        }),
+      ],
+      new Map([[winner.personId!, ['2008/09', '2011/12']]]),
+    )
+
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ goals: 2, position: 1 })
+    expect(rows[0]!.players[0]).toMatchObject({
+      matchesCaption: 'De zeges die Pier Dader besliste',
+      surname: 'Dader',
+      years: '2008–2012',
+    })
+    expect(rows[0]!.players[0].matches).toEqual([
+      expect.objectContaining({
+        competition: 'Eredivisie',
+        date: '2012-04-07',
+        dateText: 'za 7 apr 2012',
+        href: '/wedstrijden/2011-12/proef',
+        minutes: [{ penalty: false, text: '88’' }],
+      }),
+      // The penalty that decided the cup match, and a match without a page of its own.
+      expect.objectContaining({
+        competition: 'KNVB Beker',
+        dateText: 'za 14 mrt 2009',
+        goalsAgainst: 1,
+        goalsFor: 2,
+        home: false,
+        href: undefined,
+        minutes: [{ penalty: true, text: '90+2’' }],
+      }),
+    ])
+  })
+
+  it('keeps players who share a place in one row, which the table then splits', () => {
+    const rows = rowsOf([played([goal('Bakker', 1)]), played([goal('Zwart', 1)])])
+
+    expect(rows.map((row) => [row.position, row.players.map((player) => player.surname)])).toEqual([
+      [1, ['Bakker', 'Zwart']],
+    ])
   })
 })

@@ -41,6 +41,7 @@ const meta = preview.meta({
           'Spelers met evenveel doelpunten hebben dezelfde plaats; een korte lijst voegt ze samen in één rij, een lange lijst houdt een rij per speler. Met `figure` telt de lijst iets anders, zoals de assists of de minuten.',
           'Met `secondFigure` krijgt de tabel een tweede kolom met cijfers, zoals de gele en de rode kaarten. De plaats volgt dan beide samen, dus er is geen balk en geen vette kolom.',
           'Een speler die alleen op zijn plaats staat, kan een rij hebben die opent: met `matches` krijgt de rij een pijl aan het einde, en onder de rij staan dan de wedstrijden waarin hij scoorde, als korte regels met een link, met de minuten. Een strafschop heeft "str.", met een legenda. Zonder script is er geen pijl en blijft de tabel zoals hij was.',
+          'Gaat een lijst over meer seizoenen, dan zegt de dag niet om welk toernooi het ging. Een wedstrijd kan daarom haar `competition` krijgen: die staat bij de dag, en samen staan ze boven de wedstrijd. Met `matchesCaption` krijgt de tabel onder de rij een eigen naam voor een schermlezer, zoals voor de zeges die een speler besliste.',
           'De balk is versiering die een schermlezer overslaat, en op een te smalle plek verdwijnt hij. Zonder doelpunten geeft de pagina geen tabel maar een zin in de kaart.',
           'Hij is gebouwd uit `PlaceCell`, `PlayerName` en `Bar`, met de kolommen uit `tableColumns`, in een `Card` onder een kop van niveau 2.',
         ].join('\n'),
@@ -514,4 +515,88 @@ export const WithMatchesNarrow = meta.story({
     await expectRowHeadersLikeCells(canvasElement)
   },
   render: render('16rem', matchRows),
+})
+
+// Made-up wins that a player decided, over several seasons: each with its year and competition.
+const decidedWins = [
+  { competition: 'Eredivisie', date: '2012-04-07', dateText: 'za 7 apr 2012', minutes: [{ text: '88’' }] },
+  { competition: 'KNVB Beker', date: '2009-03-14', dateText: 'za 14 mrt 2009', minutes: [{ text: '90+2’' }] },
+  {
+    competition: 'UEFA Cup',
+    date: '2004-09-30',
+    dateText: 'do 30 sep 2004',
+    minutes: [{ penalty: true, text: '57’' }],
+  },
+].map((match, index) => ({
+  ...match,
+  goalsAgainst: 1,
+  goalsFor: 2,
+  home: index !== 1,
+  href: `#wedstrijd-${index + 1}`,
+  id: index + 1,
+  opponent: ['Testclub', 'Voorbeeld Boys', 'Proef United'][index]!,
+}))
+
+const decidedRows: TopScorersTableRow[] = [
+  {
+    goals: 3,
+    players: [
+      {
+        givenName: 'Wouter',
+        id: 1,
+        matches: decidedWins,
+        matchesCaption: 'De zeges die Wouter Proefman besliste',
+        surname: 'Proefman',
+        years: '2004–2012',
+      },
+    ],
+    position: 1,
+  },
+  { goals: 1, players: [{ givenName: 'Gerrit', id: 2, surname: 'Nepper', years: '2002–2003' }], position: 2 },
+]
+
+export const WithCompetitions = meta.story({
+  name: 'Met een geopende rij over meer seizoenen, met de competitie bij de dag',
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Wedstrijden van Wouter Proefman' }))
+
+    const table = canvas.getByRole('table', { name: 'De zeges die Wouter Proefman besliste' })
+
+    await expect(table).toBeVisible()
+    // The day and the competition are in the row header, above the match, and not in a column.
+    await expect(canvas.queryByRole('columnheader', { name: 'Datum' })).toBeNull()
+    await expect(canvas.getByRole('rowheader', { name: /za 14 mrt 2009 · KNVB Beker.*Voorbeeld Boys/u })).toBeVisible()
+
+    // The column headers are for a screen reader only.
+    await expect(canvas.getByRole('columnheader', { name: 'Minuten' }).getBoundingClientRect().height).toBeLessThan(4)
+
+    // A minute stands beside its match, on the last line of the row header.
+    const row = canvasElement.querySelector('.hf-top-scorers-panel:not([hidden]) tbody > tr')!
+    const bottomOf = (selector: string) => row.querySelector(selector)!.getBoundingClientRect().bottom
+
+    await expect(
+      Math.abs(bottomOf('.hf-short-match') - bottomOf('td.hf-top-scorers-match-minutes .hf-top-scorers-minute')),
+    ).toBeLessThan(4)
+
+    const block = canvasElement.querySelector<HTMLElement>('.hf-table-scroll')!
+
+    await expect(block.scrollWidth).toBeLessThanOrEqual(block.clientWidth)
+  },
+  render: () => (
+    <div style={{ maxInlineSize: '32rem' }}>
+      <Card aria-labelledby="matchwinnaars-kop">
+        <Heading id="matchwinnaars-kop" level={2}>
+          Matchwinnaars
+        </Heading>
+        <TopScorersTable
+          caption="De spelers die de meeste zeges van sc Heerenveen beslisten"
+          figure={{ icon: 'goal', name: 'zeges beslist' }}
+          rows={decidedRows}
+          showYears
+        />
+      </Card>
+    </div>
+  ),
 })
