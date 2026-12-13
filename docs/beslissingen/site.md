@@ -11061,6 +11061,8 @@
   - Bij gelijke punten gaat het doelsaldo voor en dan de doelpunten voor.
     Clubs die op alle drie gelijk zijn, delen een plek en staan op alfabet.
   - De tekst boven de tabel zegt dat 2019/20 stopte in maart 2020.
+    Die tekst heeft drie zinnen, ook over wat er anders telt.
+    Dat is een uitzondering op de ene zin zonder beperking onder een kop (_Inleidingen en toelichtingen_ in het hoofdstuk Redactie): zonder die zinnen klopt de optelsom niet voor wie haar natelt.
   - De pagina heeft geen keuze van seizoen of competitie en geen kerncijfers, en de kaart met de tabel heeft geen kop, anker of afbeelding om te delen.
   - Boven de kop staat een link terug, "← Historie", zoals op de pagina van een speler.
     Hij gaat naar het begin van `/wedstrijden/historie`, zonder de keuze van competitie.

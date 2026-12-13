@@ -510,8 +510,8 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   De vier kerngetallen (`seasonKeyFigures`) zijn van de competitie: onze plek, de wedstrijden, gewonnen–gelijk–verloren en de punten.
   Ze komen uit onze rij van de stand, die ook de wedstrijden telt waarvan we de uitslag niet kennen en de punten geeft zoals ze waren: 2 voor winst tot 1995, na aftrek.
   Zonder rij met een gespeelde wedstrijd tellen ze de uitslagen, met de punten voor winst van dat seizoen en zonder plek.
-- **Historie** (`app/wedstrijden/historie`): de kaart Seizoen voor seizoen met de grafiek van onze plek over de hele breedte (`PlaceBySeasonCard`), en daaronder twee even brede kolommen met links De seizoenen (`SeasonsCard`) en rechts Resultaten per hoofdtrainer, Per competitie, Mijlpalen, de kaart "Eredivisie sinds 1990/91" en de kaart "Records".
-  Zonder cijfers van een hoofdtrainer begint die kolom met Per competitie.
+- **Historie** (`app/wedstrijden/historie`): de kaart Seizoen voor seizoen met de grafiek van onze plek over de hele breedte (`PlaceBySeasonCard`), en daaronder twee even brede kolommen met links De seizoenen (`SeasonsCard`), Per competitie en Zegereeksen en rechts Resultaten per hoofdtrainer, Mijlpalen, de kaart "Eredivisie sinds 1990/91" en de kaart "Records".
+  Zonder cijfers van een hoofdtrainer begint de rechterkolom met Mijlpalen.
   Per competitie (`CompetitionTallyCard`, #1938) heeft een regel voor elke soort competitie van de keuze en elke Europese beker, zonder regel Europa: bij Beker de KNVB Beker en de Johan Cruijff Schaal, bij Europa elke Europese beker.
   Een regel linkt naar Zoeken in wedstrijden, met die competitie gekozen, en de regel onder de tabel zegt wat de kaart telt.
   Alles volgt de schakelaar, behalve onze plek, die van de competitie van het seizoen blijft.
