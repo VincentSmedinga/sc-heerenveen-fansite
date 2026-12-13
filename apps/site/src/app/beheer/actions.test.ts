@@ -100,21 +100,24 @@ async function redirectOf(action: (formData: FormData) => Promise<void>, fields:
   return undefined
 }
 
+/** The form of the login page when no page asked for the login. */
+const requestLink = (formData: FormData) => requestLoginLink(null, formData)
+
 /** The token of the link in the one mail that was sent. */
 const linkToken = () => new URL(sent[0]?.url ?? '').searchParams.get('token') ?? ''
 
 describe('requestLoginLink', () => {
   it('leads every address with a good form to the same page, with an account or without', async () => {
-    const known = await redirectOf(requestLoginLink, { email: 'jelle@example.org' })
-    const unknown = await redirectOf(requestLoginLink, { email: 'niemand@example.org' })
+    const known = await redirectOf(requestLink, { email: 'jelle@example.org' })
+    const unknown = await redirectOf(requestLink, { email: 'niemand@example.org' })
 
     expect(known).toMatch(/^\/beheer\/inloggen\/verstuurd\?ref=[\w-]{43}$/)
     expect(unknown).toMatch(/^\/beheer\/inloggen\/verstuurd\?ref=[\w-]{43}$/)
   })
 
   it('mails the link after the answer, to an address with an account only, with the address of the environment', async () => {
-    await redirectOf(requestLoginLink, { email: 'niemand@example.org' })
-    await redirectOf(requestLoginLink, { email: 'jelle@example.org' })
+    await redirectOf(requestLink, { email: 'niemand@example.org' })
+    await redirectOf(requestLink, { email: 'jelle@example.org' })
 
     expect(sent).toEqual([])
 
@@ -128,29 +131,29 @@ describe('requestLoginLink', () => {
   })
 
   it('leads back to the form with a message for something that is no address, or no field at all', async () => {
-    expect(await redirectOf(requestLoginLink, { email: 'geen adres' })).toBe('/beheer/inloggen?fout=ongeldig')
-    expect(await redirectOf(requestLoginLink, {})).toBe('/beheer/inloggen?fout=ongeldig')
+    expect(await redirectOf(requestLink, { email: 'geen adres' })).toBe('/beheer/inloggen?fout=ongeldig')
+    expect(await redirectOf(requestLink, {})).toBe('/beheer/inloggen?fout=ongeldig')
   })
 
   it('leads back to the form with a message when the rate limit is reached, also for an address without an account', async () => {
     for (const address of ['jelle@example.org', 'niemand@example.org']) {
       for (let attempt = 0; attempt < 5; attempt++) {
-        expect(await redirectOf(requestLoginLink, { email: address })).toMatch(/^\/beheer\/inloggen\/verstuurd\?ref=/)
+        expect(await redirectOf(requestLink, { email: address })).toMatch(/^\/beheer\/inloggen\/verstuurd\?ref=/)
       }
 
-      expect(await redirectOf(requestLoginLink, { email: address })).toBe('/beheer/inloggen?fout=te-veel')
+      expect(await redirectOf(requestLink, { email: address })).toBe('/beheer/inloggen?fout=te-veel')
     }
   })
 
   it('puts no address in the address of the page it leads to', async () => {
-    expect(await redirectOf(requestLoginLink, { email: 'jelle@example.org' })).not.toContain('jelle')
-    expect(await redirectOf(requestLoginLink, { email: 'geen adres' })).not.toContain('adres')
+    expect(await redirectOf(requestLink, { email: 'jelle@example.org' })).not.toContain('jelle')
+    expect(await redirectOf(requestLink, { email: 'geen adres' })).not.toContain('adres')
   })
 })
 
 describe('logIn', () => {
   async function mailedToken() {
-    await redirectOf(requestLoginLink, { email: 'jelle@example.org' })
+    await redirectOf(requestLink, { email: 'jelle@example.org' })
     await deferred[0]?.()
 
     return linkToken()
@@ -159,7 +162,7 @@ describe('logIn', () => {
   it('starts a session with the link, puts only its token in the cookie, and leads to the admin', async () => {
     const token = await mailedToken()
 
-    expect(await redirectOf(() => logIn(token), {})).toBe('/beheer')
+    expect(await redirectOf(() => logIn(token, null), {})).toBe('/beheer')
     expect(set).toHaveBeenCalledExactlyOnceWith(
       sessionCookieName,
       expect.stringMatching(/^[\w-]{43}$/),
@@ -177,19 +180,19 @@ describe('logIn', () => {
   it('works once: the same link a second time leads back to the form', async () => {
     const token = await mailedToken()
 
-    expect(await redirectOf(() => logIn(token), {})).toBe('/beheer')
+    expect(await redirectOf(() => logIn(token, null), {})).toBe('/beheer')
 
     jar.clear()
     set.mockClear()
 
-    expect(await redirectOf(() => logIn(token), {})).toBe('/beheer/inloggen?fout=link')
+    expect(await redirectOf(() => logIn(token, null), {})).toBe('/beheer/inloggen?fout=link')
     expect(set).not.toHaveBeenCalled()
     expect(await database.db.select().from(adminSessions)).toHaveLength(1)
   })
 
   it('does not log in with a token that was never made or no token', async () => {
-    expect(await redirectOf(() => logIn('x'.repeat(43)), {})).toBe('/beheer/inloggen?fout=link')
-    expect(await redirectOf(() => logIn(''), {})).toBe('/beheer/inloggen?fout=link')
+    expect(await redirectOf(() => logIn('x'.repeat(43), null), {})).toBe('/beheer/inloggen?fout=link')
+    expect(await redirectOf(() => logIn('', null), {})).toBe('/beheer/inloggen?fout=link')
     expect(jar.size).toBe(0)
     expect(await database.db.select().from(adminLoginLinks)).toEqual([])
   })
@@ -198,7 +201,7 @@ describe('logIn', () => {
 describe('logInWithCode', () => {
   /** Asks for a link and returns the reference of the page "verstuurd" and the mailed code. */
   async function mailed() {
-    const url = (await redirectOf(requestLoginLink, { email: 'jelle@example.org' })) ?? ''
+    const url = (await redirectOf(requestLink, { email: 'jelle@example.org' })) ?? ''
 
     await deferred[0]?.()
 
@@ -208,7 +211,7 @@ describe('logInWithCode', () => {
   it('starts a session with the code, puts only its token in the cookie with the options of the cookie, and leads to the admin', async () => {
     const { code, ref } = await mailed()
 
-    expect(await redirectOf((formData) => logInWithCode(ref, formData), { code })).toBe('/beheer')
+    expect(await redirectOf((formData) => logInWithCode(ref, null, formData), { code })).toBe('/beheer')
     expect(set).toHaveBeenCalledExactlyOnceWith(
       sessionCookieName,
       expect.stringMatching(/^[\w-]{43}$/),
@@ -229,34 +232,98 @@ describe('logInWithCode', () => {
 
   it('leads back to the page with one message for a wrong code, and sets no cookie', async () => {
     const { ref } = await mailed()
-    const back = await redirectOf((formData) => logInWithCode(ref, formData), { code: '000000' })
+    const back = await redirectOf((formData) => logInWithCode(ref, null, formData), { code: '000000' })
 
     expect(back).toBe(`/beheer/inloggen/verstuurd?fout=code&ref=${ref}`)
     expect(set).not.toHaveBeenCalled()
-    expect(await redirectOf((formData) => logInWithCode(ref, formData), {})).toBe(back)
+    expect(await redirectOf((formData) => logInWithCode(ref, null, formData), {})).toBe(back)
   })
 
   it('works once: the same code a second time leads back', async () => {
     const { code, ref } = await mailed()
 
-    expect(await redirectOf((formData) => logInWithCode(ref, formData), { code })).toBe('/beheer')
-    expect(await redirectOf((formData) => logInWithCode(ref, formData), { code })).toContain('fout=code')
+    expect(await redirectOf((formData) => logInWithCode(ref, null, formData), { code })).toBe('/beheer')
+    expect(await redirectOf((formData) => logInWithCode(ref, null, formData), { code })).toContain('fout=code')
   })
 
   it('does not log in for the reference of an address without an account', async () => {
-    const url = (await redirectOf(requestLoginLink, { email: 'niemand@example.org' })) ?? ''
+    const url = (await redirectOf(requestLink, { email: 'niemand@example.org' })) ?? ''
     const ref = new URL(url, 'https://x.test').searchParams.get('ref') ?? ''
 
-    expect(await redirectOf((formData) => logInWithCode(ref, formData), { code: '123456' })).toContain('fout=code')
+    expect(await redirectOf((formData) => logInWithCode(ref, null, formData), { code: '123456' })).toContain(
+      'fout=code',
+    )
     expect(set).not.toHaveBeenCalled()
+  })
+})
+
+// The links in the mail about doubtful items pass the number of that mail through the login.
+describe('the way back to a mail after logging in', () => {
+  async function askedFrom(returnTo: unknown) {
+    const url =
+      (await redirectOf((formData) => requestLoginLink(returnTo, formData), { email: 'jelle@example.org' })) ?? ''
+
+    await deferred[0]?.()
+
+    return { code: sent[0]?.code ?? '', link: new URL(sent[0]?.url ?? ''), page: new URL(url, 'https://x.test') }
+  }
+
+  it('puts the number on the page that follows and in the mailed link, and nothing else', async () => {
+    const { link, page } = await askedFrom(12)
+
+    expect(page.searchParams.get('twijfel')).toBe('12')
+    expect(link.pathname).toBe('/beheer/inloggen/bevestigen')
+    expect([...link.searchParams.keys()].toSorted()).toEqual(['token', 'twijfel'])
+    expect(link.searchParams.get('twijfel')).toBe('12')
+  })
+
+  it('leads to the page of that mail with the link and with the code', async () => {
+    const { code, page } = await askedFrom(12)
+    const ref = page.searchParams.get('ref') ?? ''
+
+    expect(await redirectOf((formData) => logInWithCode(ref, '12', formData), { code })).toBe(
+      '/beheer/berichten/mail/12',
+    )
+
+    deferred.length = 0
+    sent.length = 0
+    jar.clear()
+    await askedFrom(12)
+
+    expect(await redirectOf(() => logIn(linkToken(), '12'), {})).toBe('/beheer/berichten/mail/12')
+  })
+
+  it.each([
+    'https://elders.test/',
+    '//elders.test',
+    '/beheer/accounts',
+    '12/../../accounts',
+    '12?x=1',
+    '0',
+    '-1',
+    '1.5',
+    '1e3',
+  ])('takes %s for no number and leads to the admin', async (returnTo) => {
+    const { link, page } = await askedFrom(returnTo)
+
+    expect(page.searchParams.has('twijfel')).toBe(false)
+    expect(link.searchParams.has('twijfel')).toBe(false)
+    expect(await redirectOf(() => logIn(linkToken(), returnTo), {})).toBe('/beheer')
+  })
+
+  it('keeps the number on the way back to a form after a mistake', async () => {
+    expect(await redirectOf((formData) => requestLoginLink(12, formData), { email: 'geen adres' })).toBe(
+      '/beheer/inloggen?fout=ongeldig&twijfel=12',
+    )
+    expect(await redirectOf(() => logIn('', '12'), {})).toBe('/beheer/inloggen?fout=link&twijfel=12')
   })
 })
 
 describe('logOut', () => {
   it('deletes the session on the server and clears the cookie, so the old token is worth nothing', async () => {
-    await redirectOf(requestLoginLink, { email: 'jelle@example.org' })
+    await redirectOf(requestLink, { email: 'jelle@example.org' })
     await deferred[0]?.()
-    await redirectOf(() => logIn(linkToken()), {})
+    await redirectOf(() => logIn(linkToken(), null), {})
 
     const token = jar.get(sessionCookieName) ?? ''
 

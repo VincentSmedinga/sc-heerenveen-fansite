@@ -322,6 +322,7 @@ async function checkAdmin() {
   for (const path of [
     '/beheer/berichten',
     '/beheer/berichten?toon=niet-op-de-site&redactie=1&q=kop',
+    '/beheer/berichten/mail/1',
     '/beheer/artikelen',
     '/beheer/artikelen/nieuw',
     '/beheer/artikelen/1',

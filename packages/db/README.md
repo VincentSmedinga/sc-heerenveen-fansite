@@ -262,6 +262,23 @@ Geen enkele code wijzigt of verwijdert een rij, en `audit-log.test.ts` toetst da
 Een account dat in het logboek staat, kan niet uit `admin_users` verdwijnen (een foreign key): `admin:revoke` zet het uit.
 Er is nog geen scherm om het logboek te lezen; zie `docs/acceptatieomgeving.md` voor de vraag die het toont.
 
+## De tabellen van de mail over twijfelgevallen
+
+De importer bewaart in deze twee tabellen welke mail wanneer wegging (#2091, `src/doubtful-mail.ts`).
+Ze bewaren niet wie de mail kreeg.
+
+| Kolom                         | Wat erin staat                                                                     |
+| ----------------------------- | ---------------------------------------------------------------------------------- |
+| `doubtful_mails.id`           | Het nummer van de mail, dat in de links staat                                      |
+| `doubtful_mails.moment`       | Het moment in Nederlandse tijd, zoals `2026-12-13 07:00`; uniek                    |
+| `doubtful_mails.done_at`      | Wanneer het moment klaar was: gemaild, of niets te mailen (UTC)                    |
+| `doubtful_mails.sent_at`      | Wanneer de mail bij minstens één account wegging (UTC); leeg als dat niet gebeurde |
+| `doubtful_mail_items.mail_id` | De mail                                                                            |
+| `doubtful_mail_items.item_id` | Het bericht (`items`); verdwijnt het bericht, dan verdwijnt de rij                 |
+| `doubtful_mail_items.title`   | De kop zoals hij gemaild is; daarmee is een kop één regel en komt hij niet opnieuw |
+
+De keuze om de mail te krijgen staat in `admin_users.doubtful_mail`, en staat standaard uit.
+
 ## De tabel `match_edits`
 
 Wat de redactie van een wedstrijd invulde of verbeterde (zie [`docs/wedstrijden-invullen.md`](../../docs/wedstrijden-invullen.md)).

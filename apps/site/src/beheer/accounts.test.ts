@@ -62,13 +62,14 @@ describe('isAdminRole', () => {
 })
 
 describe('createAccount', () => {
-  it('makes an account with the role and the first name, with the mail on', async () => {
+  it('makes an account with the role and the first name, with the mail about Wikipedia on and about doubtful items off', async () => {
     expect(await createAccount(database.db, 'jelle@example.org', 'author', 'Jelle', start)).toBe('created')
     expect(await database.db.select().from(adminUsers)).toEqual([
       {
         conflictMail: true,
         createdAt: start,
         disabledAt: null,
+        doubtfulMail: false,
         email: 'jelle@example.org',
         firstName: 'Jelle',
         id: expect.any(Number),

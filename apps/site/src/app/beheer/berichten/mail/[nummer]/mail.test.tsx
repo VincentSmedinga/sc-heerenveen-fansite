@@ -1,0 +1,473 @@
+import type { AdminRole } from '@fansite/db/schema'
+import type { TestDatabase } from '@fansite/db/test-database'
+
+import { adminUsers, auditLog, doubtfulMailItems, doubtfulMails, items } from '@fansite/db/schema'
+import { createTestDatabase } from '@fansite/db/test-database'
+import { asc, eq } from 'drizzle-orm'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { createAccount } from '#src/beheer/accounts'
+import { hideItem } from '#src/beheer/items'
+import { sessionCookieName } from '#src/beheer/require-role'
+import { startSession } from '#src/beheer/sessions'
+import { addItem, addSource } from '#src/beheer/test-items'
+import { supporterKind } from '#src/fans/supporter-login'
+
+import {
+  submitDoubtfulApprove,
+  submitDoubtfulApproveAll,
+  submitDoubtfulReject,
+  submitDoubtfulRejectAll,
+  submitDoubtfulUndo,
+} from './actions'
+import DoubtfulMailPage, { metadata } from './page'
+
+const { jar } = vi.hoisted(() => ({ jar: new Map<string, string>() }))
+
+class Redirect extends Error {
+  readonly url: string
+
+  constructor(url: string) {
+    super(`redirect to ${url}`)
+    this.url = url
+  }
+}
+
+vi.mock('next/headers', () => ({
+  cookies: () =>
+    Promise.resolve({ get: (name: string) => (jar.has(name) ? { name, value: jar.get(name) } : undefined) }),
+}))
+vi.mock('next/navigation', () => ({
+  notFound: () => {
+    throw new Error('not found')
+  },
+  redirect: (url: string) => {
+    throw new Redirect(url)
+  },
+  useRouter: () => ({ push: () => undefined }),
+}))
+vi.mock('#src/database', () => ({ getDatabase: () => database }))
+
+let database: TestDatabase
+let ids: Awaited<ReturnType<typeof addSource>>
+let otherSource: Awaited<ReturnType<typeof addSource>>
+
+beforeAll(async () => {
+  database = await createTestDatabase()
+})
+
+afterAll(async () => {
+  await database?.drop()
+})
+
+beforeEach(async () => {
+  jar.clear()
+  await database.pool.query('DELETE FROM audit_log')
+  await database.pool.query('DELETE FROM doubtful_mails')
+  await database.pool.query('DELETE FROM sources')
+  await database.db.delete(adminUsers)
+  ids = await addSource(database)
+  otherSource = await addSource(database, 'omroep.test')
+})
+
+async function logInAs(role: AdminRole) {
+  await createAccount(database.db, `${role}@example.org`, role, '')
+
+  const [account] = await database.db
+    .select()
+    .from(adminUsers)
+    .where(eq(adminUsers.email, `${role}@example.org`))
+
+  jar.set(sessionCookieName, await startSession(database.db, account!.id))
+
+  return account!.id
+}
+
+/** A doubtful item. */
+const doubtful = (key: string, overrides: Partial<typeof items.$inferInsert> = {}, source = ids) =>
+  addItem(database, source, key, { relevance: 'doubtful', ...overrides })
+
+/** A mail with these items, as the importer stores it. Returns its number. */
+async function addMail(moment: string, ...itemIds: number[]) {
+  const [mail] = await database.db
+    .insert(doubtfulMails)
+    .values({ doneAt: new Date(), moment, sentAt: new Date() })
+    .$returningId()
+  const mailId = mail?.id ?? 0
+
+  for (const itemId of itemIds) {
+    const [item] = await database.db.select({ title: items.title }).from(items).where(eq(items.id, itemId))
+
+    await database.db.insert(doubtfulMailItems).values({ itemId, mailId, title: item?.title ?? '' })
+  }
+
+  return mailId
+}
+
+const itemsNow = () =>
+  database.db
+    .select({
+      approved: items.approvedAt,
+      hidden: items.hiddenAt,
+      id: items.id,
+      reason: items.hiddenReason,
+    })
+    .from(items)
+    .orderBy(asc(items.id))
+
+/** Which items are approved and which hidden. */
+const decided = async () =>
+  (await itemsNow()).map((item) => (item.hidden ? 'hidden' : item.approved ? 'approved' : 'open'))
+
+const logged = async () => (await database.db.select().from(auditLog)).map((entry) => entry.action)
+
+/** Where an action or page redirected to. */
+async function redirectOf(call: () => Promise<unknown>) {
+  try {
+    await call()
+  } catch (error) {
+    if (error instanceof Redirect) {
+      return error.url
+    }
+
+    throw error
+  }
+
+  return undefined
+}
+
+const page = async (mail: number | string, searchParams: Record<string, string> = {}) =>
+  DoubtfulMailPage({
+    params: Promise.resolve({ nummer: String(mail) }),
+    searchParams: Promise.resolve(searchParams),
+  })
+
+/** The markup of the page, without the comments React puts between pieces of text. */
+const render = async (mail: number, searchParams: Record<string, string> = {}) =>
+  renderToStaticMarkup(await page(mail, searchParams)).replaceAll('<!-- -->', '')
+
+/** The accessible names of the buttons: the aria-label, else the text. */
+const buttonNames = (html: string) =>
+  [...html.matchAll(/<button([^>]*)>(.*?)<\/button>/g)].map(
+    ([, attributes, content]) => /aria-label="([^"]*)"/.exec(attributes ?? '')?.[1] ?? content,
+  )
+
+/** Every action of the page, called with the numbers a form would send. */
+const actions = (mail: number, line: number) => [
+  () => submitDoubtfulApprove(mail, line),
+  () => submitDoubtfulReject(mail, line),
+  () => submitDoubtfulApproveAll(mail),
+  () => submitDoubtfulRejectAll(mail),
+  () => submitDoubtfulUndo(mail, line),
+]
+
+/** A mail with an open line, an approved one and one that is not placed. */
+async function threeLines() {
+  const open = await doubtful('open')
+  const approved = await doubtful('geplaatst', { approvedAt: new Date() })
+  const hidden = await doubtful('verborgen', { hiddenAt: new Date(), hiddenReason: 'Niet over de club' })
+
+  return { approved, hidden, mail: await addMail('2026-12-13 07:00', open, approved, hidden), open }
+}
+
+describe('who may open the page and use it', () => {
+  it('sends somebody without a session to the login with the number of the mail', async () => {
+    const { mail, open } = await threeLines()
+    const login = `/beheer/inloggen?twijfel=${mail}`
+    const before = await itemsNow()
+
+    expect(await redirectOf(() => page(mail))).toBe(login)
+
+    for (const action of actions(mail, open)) {
+      expect(await redirectOf(action)).toBe(login)
+    }
+
+    expect(await itemsNow()).toEqual(before)
+    expect(await logged()).toEqual([])
+  })
+
+  it('does not count the session of a supporter', async () => {
+    const { mail, open } = await threeLines()
+
+    jar.set(supporterKind.cookie.name, 'x'.repeat(43))
+
+    expect(await redirectOf(() => submitDoubtfulApprove(mail, open))).toBe(`/beheer/inloggen?twijfel=${mail}`)
+  })
+
+  it('leads something that is no number to the login without a number', async () => {
+    expect(await redirectOf(() => page('12x'))).toBe('/beheer/inloggen')
+  })
+
+  it('does not exist for an author, and an author changes nothing', async () => {
+    const { mail, open } = await threeLines()
+    const before = await itemsNow()
+
+    await logInAs('author')
+
+    await expect(page(mail)).rejects.toThrow('not found')
+
+    for (const action of actions(mail, open)) {
+      await expect(action()).rejects.toThrow('not found')
+    }
+
+    expect(await itemsNow()).toEqual(before)
+    expect(await logged()).toEqual([])
+  })
+
+  it.each(['owner', 'editor'] as const)('is there for the %s', async (role) => {
+    const { mail } = await threeLines()
+
+    await logInAs(role)
+
+    expect(await render(mail)).toContain('Twijfelgevallen')
+    expect(metadata.robots).toEqual({ follow: false, index: false })
+  })
+
+  it('is not there for a number without a mail', async () => {
+    await logInAs('editor')
+
+    await expect(page(999_999)).rejects.toThrow('not found')
+  })
+
+  it('changes nothing when it is opened, whatever the address says', async () => {
+    const { mail, open } = await threeLines()
+    const before = await itemsNow()
+
+    await logInAs('editor')
+    await render(mail)
+    await render(mail, { gedaan: 'geplaatst', regel: String(open) })
+    await render(mail, { aantal: '3', gedaan: 'alles-geplaatst', over: '0' })
+
+    expect(await itemsNow()).toEqual(before)
+    expect(await logged()).toEqual([])
+  })
+})
+
+describe('the lines', () => {
+  it('show the headline as a link, the source and where each line stands', async () => {
+    const { mail, open } = await threeLines()
+
+    await logInAs('editor')
+
+    const html = await render(mail)
+
+    expect(html).toContain('href="https://krant.test/open"')
+    expect(html).toContain('krant.test')
+    expect(html).toContain(`id="regel-${open}"`)
+    expect(html).toContain('op de site')
+    expect(html).toContain('niet geplaatst')
+    expect(html).toContain('De mail van zondag 13 december, 07.00 uur.')
+  })
+
+  it('name the item in every button, and give each state its own buttons', async () => {
+    const { mail } = await threeLines()
+
+    await logInAs('editor')
+
+    expect(buttonNames(await render(mail))).toEqual([
+      'Alles op de site zetten (1 regel)',
+      'Alles niet plaatsen (1 regel)',
+      'Op de site zetten: Kop open',
+      'Niet plaatsen: Kop open',
+      'Herstellen: Kop geplaatst',
+      'Herstellen: Kop verborgen',
+    ])
+  })
+
+  it('show the same headline of two sources as one line', async () => {
+    const first = await doubtful('een', { title: 'Zelfde kop' })
+    const second = await doubtful('twee', { title: 'Zelfde kop' }, otherSource)
+    const mail = await addMail('2026-12-13 07:00', first, second)
+
+    await logInAs('editor')
+
+    const html = await render(mail)
+
+    expect(html).toContain('krant.test, omroep.test')
+    expect(buttonNames(html)).toContain('Alles op de site zetten (1 regel)')
+  })
+
+  it('show an item that the filter now finds relevant as on the site, without a button', async () => {
+    const item = await addItem(database, ids, 'relevant', { relevance: 'relevant' })
+    const mail = await addMail('2026-12-13 07:00', item)
+
+    await logInAs('editor')
+
+    const html = await render(mail)
+
+    expect(html).toContain('het filter vindt dit bericht relevant')
+    expect(buttonNames(html)).toEqual([])
+  })
+
+  it('send a line that is hidden for another reason to Berichten', async () => {
+    const item = await doubtful('anders')
+    const mail = await addMail('2026-12-13 07:00', item)
+    const userId = await logInAs('editor')
+
+    await hideItem(database.db, userId, item, 'Dubbel', new Date())
+
+    const html = await render(mail)
+
+    expect(html).toContain('Reden: Dubbel. Herstellen doe je bij Berichten.')
+    expect(buttonNames(html)).toEqual([])
+  })
+
+  it('leave out an item that is gone', async () => {
+    const gone = await doubtful('weg')
+    const mail = await addMail('2026-12-13 07:00', gone)
+
+    await database.db.delete(items).where(eq(items.id, gone))
+    await logInAs('editor')
+
+    expect(await render(mail)).toContain('De berichten van deze mail bestaan niet meer.')
+  })
+})
+
+describe('a decision', () => {
+  it('"Op de site zetten" approves the item, as in Berichten', async () => {
+    const item = await doubtful('een')
+    const mail = await addMail('2026-12-13 07:00', item)
+    const userId = await logInAs('editor')
+
+    expect(await redirectOf(() => submitDoubtfulApprove(mail, item))).toBe(
+      `/beheer/berichten/mail/${mail}?gedaan=geplaatst&regel=${item}`,
+    )
+
+    const [row] = await database.db.select().from(items).where(eq(items.id, item))
+
+    expect(row?.approvedBy).toBe(userId)
+    expect(row?.approvedAt).toBeInstanceOf(Date)
+    expect(await logged()).toEqual(['item.approve'])
+    expect(await render(mail, { gedaan: 'geplaatst', regel: String(item) })).toContain(
+      'Kop een. Staat binnen vijf minuten op de site.',
+    )
+  })
+
+  it('"Niet plaatsen" hides every copy of the line with the fixed reason', async () => {
+    const first = await doubtful('een', { title: 'Zelfde kop' })
+    const second = await doubtful('twee', { title: 'Zelfde kop' }, otherSource)
+    const mail = await addMail('2026-12-13 07:00', first, second)
+    const userId = await logInAs('editor')
+
+    expect(await redirectOf(() => submitDoubtfulReject(mail, first))).toBe(
+      `/beheer/berichten/mail/${mail}?gedaan=niet-geplaatst&regel=${first}`,
+    )
+
+    const rows = await database.db.select().from(items)
+
+    expect(rows.map((row) => [row.hiddenReason, row.hiddenBy])).toEqual([
+      ['Niet over de club', userId],
+      ['Niet over de club', userId],
+    ])
+    expect(await logged()).toEqual(['item.hide', 'item.hide'])
+  })
+
+  it('is left as it is when somebody decided the line already', async () => {
+    const { approved, mail } = await threeLines()
+    const before = await itemsNow()
+
+    await logInAs('editor')
+
+    expect(await redirectOf(() => submitDoubtfulReject(mail, approved))).toBe(
+      `/beheer/berichten/mail/${mail}?gedaan=al-besloten&regel=${approved}`,
+    )
+    expect(await itemsNow()).toEqual(before)
+    expect(await render(mail, { gedaan: 'al-besloten', regel: String(approved) })).toContain(
+      'Over dit bericht was al besloten.',
+    )
+  })
+
+  it('changes nothing for an item that was not in the mail, whatever the form sends', async () => {
+    const { mail } = await threeLines()
+    const outside = await doubtful('buiten')
+    const before = await itemsNow()
+
+    await logInAs('editor')
+
+    for (const action of [
+      () => submitDoubtfulApprove(mail, outside),
+      () => submitDoubtfulReject(mail, outside),
+      () => submitDoubtfulUndo(mail, outside),
+    ]) {
+      expect(await redirectOf(action)).toBe(`/beheer/berichten/mail/${mail}?fout=weg`)
+    }
+
+    expect(await itemsNow()).toEqual(before)
+    expect(await render(mail, { fout: 'weg' })).toContain('Dit bericht staat niet in deze mail')
+  })
+
+  it.each([
+    ['submitDoubtfulApproveAll', submitDoubtfulApproveAll, 'approved', 'alles-geplaatst', 'op de site gezet'],
+    ['submitDoubtfulRejectAll', submitDoubtfulRejectAll, 'hidden', 'alles-niet-geplaatst', 'niet geplaatst'],
+  ] as const)('%s decides the open lines of this mail and no other item', async (_, action, state, gedaan, words) => {
+    const { mail } = await threeLines()
+
+    await addMail('2026-12-13 15:00', await doubtful('andere-mail'))
+    await doubtful('geen-mail')
+    await logInAs('editor')
+
+    expect(await redirectOf(() => action(mail))).toBe(`/beheer/berichten/mail/${mail}?aantal=1&gedaan=${gedaan}&over=2`)
+    // The open line of this mail, the two decided ones as they were, and the others.
+    expect(await decided()).toEqual([state, 'approved', 'hidden', 'open', 'open'])
+    expect(await render(mail, { aantal: '1', gedaan, over: '2' })).toContain(
+      `1 regel ${words}, 2 overgeslagen. Daarover was al besloten.`,
+    )
+  })
+
+  it('shows no notice of an action that did not happen', async () => {
+    const { mail, open } = await threeLines()
+
+    await logInAs('editor')
+
+    for (const address of [
+      { gedaan: 'geplaatst', regel: String(open) },
+      { gedaan: 'niet-geplaatst', regel: String(open) },
+      { gedaan: 'al-besloten', regel: String(open) },
+      { aantal: '3', gedaan: 'alles-geplaatst', over: '0' },
+      { aantal: '7', gedaan: 'alles-niet-geplaatst', over: '2' },
+    ]) {
+      expect(await render(mail, address), JSON.stringify(address)).not.toContain('gedaan-kop')
+    }
+  })
+})
+
+describe('"Herstellen"', () => {
+  it('takes an approval back', async () => {
+    const item = await doubtful('een')
+    const mail = await addMail('2026-12-13 07:00', item)
+
+    await logInAs('editor')
+    await redirectOf(() => submitDoubtfulApprove(mail, item))
+
+    expect(await redirectOf(() => submitDoubtfulUndo(mail, item))).toBe(
+      `/beheer/berichten/mail/${mail}?gedaan=teruggedraaid&regel=${item}`,
+    )
+    expect(await decided()).toEqual(['open'])
+    expect(await logged()).toEqual(['item.approve', 'item.unapprove'])
+    expect(await render(mail, { gedaan: 'teruggedraaid', regel: String(item) })).toContain('Teruggedraaid')
+  })
+
+  it('takes "Niet plaatsen" back', async () => {
+    const item = await doubtful('een')
+    const mail = await addMail('2026-12-13 07:00', item)
+
+    await logInAs('editor')
+    await redirectOf(() => submitDoubtfulReject(mail, item))
+    await redirectOf(() => submitDoubtfulUndo(mail, item))
+
+    expect(await decided()).toEqual(['open'])
+    expect(await logged()).toEqual(['item.hide', 'item.show'])
+  })
+
+  it('leaves a line that is hidden for another reason', async () => {
+    const item = await doubtful('een')
+    const mail = await addMail('2026-12-13 07:00', item)
+    const userId = await logInAs('editor')
+
+    await hideItem(database.db, userId, item, 'Dubbel', new Date())
+    await redirectOf(() => submitDoubtfulUndo(mail, item))
+
+    expect(await decided()).toEqual(['hidden'])
+  })
+})

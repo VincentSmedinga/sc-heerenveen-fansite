@@ -6,6 +6,12 @@ import type { AnyMySqlColumn } from 'drizzle-orm/mysql-core'
 import { recordRun } from '@fansite/db/alerts'
 import { type CleanUpOptions, cleanUpSupporters, describeCleanUp } from '@fansite/db/clean-up-supporters'
 import { connect } from '@fansite/db/client'
+import {
+  describeDoubtfulMail,
+  type DoubtfulMailOptions,
+  problemCode,
+  sendDoubtfulMail,
+} from '@fansite/db/doubtful-mail'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { mailConflicts } from '@fansite/db/match-conflict-mail'
 import { updatePlayerAddresses } from '@fansite/db/person-slugs'
@@ -114,6 +120,8 @@ export type ImportOptions = {
   alerts?: Pick<AlertOptions, 'env' | 'send'>
   /** Gives the time. A test gives its own, to run the import at a moment it chooses. */
   clock?: () => Date
+  /** The environment and mailer of the mail about doubtful items (#2091). A test gives both. */
+  doubtfulMail?: DoubtfulMailOptions
   /**
    * The address of the English Wikipedia, for the Europa League matches of 2012/13 (only a
    * read of a season that is over asks it). A test gives its own web server.
@@ -359,6 +367,7 @@ export async function runImport(
   {
     alerts = {},
     clock = () => new Date(),
+    doubtfulMail = {},
     englishOrigin,
     makeFetcher = (robots) => createFetcher({ robots }),
     personDataPause,
@@ -423,6 +432,14 @@ export async function runImport(
           : importWikipedia(db, fetcher, clock, { english: englishOrigin, nl: origin }, { ...alerts, clock, write }),
       ])
 
+      // After the feeds, so what they brought is in it: the mail about doubtful items at 07:00,
+      // 15:00 and 23:00 (#2091). A failure is a warning, not a failed import, and its line has
+      // counts and an error code only: a message of the database quotes headlines.
+      const mailLines = await sendDoubtfulMail(db, clock(), doubtfulMail).then(
+        describeDoubtfulMail,
+        (error: unknown) => [`Doubtful mail: warning, not sent (${problemCode(error)})`],
+      )
+
       // After the matches, so the clubs of this season are known, and before the persons are
       // read from Wikidata: the squads of the clubs we meet (#1541). A failure is a warning.
       const clubSquadLines =
@@ -480,6 +497,7 @@ export async function runImport(
 
       return {
         clubLines: [...supporterLines, ...reminderLines, ...ratingLines, ...clubLines],
+        mailLines,
         personLines: [
           ...clubSquadLines,
           ...personLines,
@@ -500,7 +518,7 @@ export async function runImport(
       return 0
     }
 
-    const { clubLines, personLines, reports, wikipedia } = run.result
+    const { clubLines, mailLines, personLines, reports, wikipedia } = run.result
 
     for (const line of clubLines) {
       write(line)
@@ -517,7 +535,7 @@ export async function runImport(
     for (const line of wikipedia.status === 'fulfilled' ? wikipedia.value : []) {
       write(line)
     }
-    for (const line of personLines) {
+    for (const line of [...mailLines, ...personLines]) {
       write(line)
     }
     if (reports.status === 'rejected') {

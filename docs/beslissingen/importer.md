@@ -5365,3 +5365,45 @@
   - Een latere tijd alleen overnemen bij een nieuwe kop: ook een kleine verbetering van een kop verschuift het bericht dan weer.
     We bewaren geen oude koppen, dus we weten niet hoe vaak dat gebeurt.
   - Een veld voor de publicatie voor laten gaan: de feeds van ESPN hebben dat niet.
+
+## De mail met twijfelgevallen gaat drie keer per dag, na de feeds
+
+- **Datum:** 13 december 2026
+- **Besluit:** de eerste run na 07.00, 15.00 en 23.00 uur Nederlandse tijd mailt de nieuwe twijfelgevallen (#2091).
+  De stap draait na de feeds, in dezelfde run en onder dezelfde lock.
+  Elk moment staat als Nederlandse datum en tijd in `doubtful_mails`, dus een tweede run stuurt niets.
+  Sloeg cron momenten over, dan komt er één mail.
+  Is er niets nieuws of wil niemand de mail, dan is het moment toch klaar.
+- **Waarom:** drie vaste momenten zijn voorspelbaar, en na de feeds zit het nieuwste erbij.
+  We rekenen met de Nederlandse klok en niet met een verschil met UTC, dus zomer- en wintertijd kloppen vanzelf.
+- **Alternatieven:** een mail bij elk twijfelgeval (te veel); een eigen cronjob (nog een bestand en een schema om in te stellen).
+
+## Elk bericht staat één keer in de mail
+
+- **Datum:** 13 december 2026
+- **Besluit:** een bericht staat in de mail als het een twijfelgeval is, niet verborgen en niet goedgekeurd, van een bron die aan staat, en nog niet gemaild.
+  Precies dezelfde kop is één regel, met alle bronnen, en een latere kopie komt niet opnieuw.
+  De link naar de bron gaat naar de eerste kopie die niet achter een betaalmuur zit.
+- **Waarom:** de lijst in het beheer toont alles wat open staat.
+  De mail zegt alleen wat er nieuw is.
+- **Alternatieven:** een bericht herhalen tot iemand beslist; dezelfde kop per bron apart.
+
+## De eerste mail gaat 7 dagen terug
+
+- **Datum:** 13 december 2026
+- **Besluit:** een bericht komt in de mail als de importer het in de laatste 7 dagen voor het eerst zag, ook later.
+  Een mail heeft hoogstens 25 regels, de oudste eerst; de rest volgt op het volgende moment.
+- **Waarom:** de eerste mail na het aanzetten blijft leesbaar, en oud nieuws is geen nieuws.
+- **Alternatieven:** alleen wat na het aanzetten binnenkomt; alle oude twijfelgevallen in porties.
+
+## Liever een keer dubbel dan kwijt
+
+- **Datum:** 13 december 2026
+- **Besluit:** de importer verstuurt eerst en bewaart daarna dat de mail weg is.
+  De berichten van de mail staan al in de database, zodat de link van het begin af werkt.
+  Kreeg minstens één ontvanger de mail, dan telt hij als verzonden.
+  Kreeg niemand hem, dan probeert de volgende run het opnieuw, met hetzelfde nummer.
+  Een fout in de stap is een waarschuwing: de import gaat door en de exitcode verandert niet.
+- **Waarom:** stopt een run tussen versturen en bewaren, dan komt de mail nog een keer.
+  Dat is minder erg dan een twijfelgeval dat niemand ziet.
+- **Alternatieven:** eerst bewaren, dan versturen; per ontvanger bijhouden wat hij kreeg (meer persoonsgegevens en meer code).
