@@ -96,6 +96,9 @@ export const playerPlayingTimePath = `${playersPath}/speeltijd`
  */
 export const playerHistoryPath = `${playersPath}/historie`
 
+/** The page with the club top scorer of every season, below the theme page Historie (#2061). */
+export const clubTopScorersPath = `${playerHistoryPath}/clubtopscorers`
+
 /** The address of the overview of all players, by name. The page by country is below it. */
 export const playersOverviewPath = `${playersPath}/overzicht`
 

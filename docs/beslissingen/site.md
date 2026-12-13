@@ -5884,6 +5884,7 @@
 - **Later:** sinds 30 november 2026 zijn het sterretje en de regel eronder een voetnoot van `DataTable`, en hoort een schermlezer de uitleg achter het aantal (#1800).
 - **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): de kaart staat op Historie (`/spelers/historie`), niet meer op `/spelers/cijfers/alle` (#1885, #1890).
   Een rij linkt naar Doelpunten van dat seizoen.
+- **Later:** zie _De lijst met de clubtopscorers heeft geen keuze van competitie_ (13 december 2026, #2061): de kaart toont de 5 nieuwste seizoenen zonder knop en zonder sorteren, en alle seizoenen staan op een eigen pagina.
 
 ## Wedstrijden · Cijfers heeft de kaart Formaties, alleen bij een seizoen met opstellingen
 
@@ -8742,6 +8743,8 @@
 - **Alternatieven:** de twee delen houden.
 - **Later:** zie _Een lijst over alle seizoenen die een kaart afkapt, staat heel op een eigen pagina_ (13 december 2026, #2056): de kaart met de doelpuntenmakers van alle seizoenen heeft geen knop "Toon de top 25" meer, en linkt naar de pagina met de hele lijst.
   De andere kaarten houden hun knop tot hun lijst een eigen pagina krijgt.
+- **Later:** zie _Een lijst over alle seizoenen die een kaart afkapt, staat heel op een eigen pagina_ (13 december 2026, #2061): de kaart "Clubtopscorer per seizoen" heeft geen knop "Toon alle <n> seizoenen" meer en sorteert niet meer.
+  Ze toont de 5 nieuwste seizoenen en linkt naar `/spelers/historie/clubtopscorers`, waar de tabel op elke kolom sorteert.
 
 ## De kaart Cijfers van de fans volgt het seizoen van de pagina
 
@@ -11179,6 +11182,19 @@
   - De regel onder de kop noemt de grens van 5 wedstrijden, zoals het issue hem vraagt.
     Dat is een uitzondering op de ene zin zonder beperking onder een kop (_Inleidingen en toelichtingen_ in het hoofdstuk Redactie): zonder de grens lijkt de tabel elke scheidsrechter te tonen.
   - De verzonnen gegevens van de controles geven de oudere wedstrijden tegen Testdorp FC een scheidsrechter, zodat drie scheidsrechters de 5 halen en de pagina een tabel heeft.
+
+## De lijst met de clubtopscorers heeft geen keuze van competitie
+
+- **Datum:** 13 december 2026
+- **Besluit:** de pagina `/spelers/historie/clubtopscorers` (#2061) telt alle competities en heeft geen keuze, en leest dus geen `?competitie=`.
+  - De link terug en de link op de kaart nemen niets mee.
+  - `ListPage` krijgt daarom een lijst zonder `competition` en zonder `matches`: dan is er geen schakelaar.
+  - De kaart en de pagina delen de tabel (`ClubTopScorersTable`); alleen de pagina sorteert.
+  - Een regel met meer spelers sorteert op de achternaam van de eerste speler.
+  - De namen in een gedeelde regel staan zoals in de kaart, met een komma ertussen.
+- **Waarom:** de kaart staat op Historie van de spelers, dat ook geen keuze heeft, en de pagina telt wat de kaart telt.
+  Eén tabel voor de kaart en de pagina houdt de twee gelijk.
+- **Alternatieven:** de keuze van competitie ook op deze pagina; een eigen opbouw naast `ListPage`; "en" tussen twee namen, alleen op deze pagina.
 
 ## De pagina Matchwinnaars toont elke speler met zijn zeges, en de kaart linkt er altijd heen
 

@@ -2217,7 +2217,7 @@ await withEmptyDatabase((database) =>
     )
     assert.match(
       playerHistoryHtml,
-      /style="grid-area:main" aria-label="De clubtopscorer van elk seizoen"><section class="hf-card hf-card-shareable" aria-labelledby="clubtopscorer-per-seizoen">/,
+      /style="grid-area:main" aria-label="De clubtopscorer van de laatste seizoenen"><section class="hf-card hf-card-shareable" aria-labelledby="clubtopscorer-per-seizoen">/,
     )
     // Leeftijd van de selectie has a chart when three players of a squad have a full birth date
     // (#1861). The seed has none, or too few, so there the card says it in one sentence and
@@ -2242,6 +2242,21 @@ await withEmptyDatabase((database) =>
     // The page does not read the choice of competition, so a value that is not known is no
     // reason for "niet gevonden".
     assert.equal((await fetch(`${origin}/spelers/historie?competitie=onzin`)).status, 200)
+
+    // The list page of the club top scorers (#2061): below Historie, with a way back to the
+    // card, the bar of Historie, every row in the HTML of the server and no choice.
+    const clubTopScorersPage = await fetch(`${origin}/spelers/historie/clubtopscorers`)
+    const clubTopScorersHtml = await clubTopScorersPage.text()
+    assert.equal(clubTopScorersPage.status, 200)
+    assert.deepEqual(clubTopScorersHtml.match(/<h1[^>]*>.*?<\/h1>/g), [
+      '<h1 class="hf-heading-1">Clubtopscorers sinds 1990/91</h1>',
+    ])
+    assert.match(clubTopScorersHtml, /href="\/spelers\/historie#clubtopscorer-per-seizoen"/)
+    assert.deepEqual(barOf(clubTopScorersHtml), barOf(playerHistoryHtml))
+    assert.ok([...clubTopScorersHtml.matchAll(/<th scope="row">/g)].length > 0)
+    assert.doesNotMatch(clubTopScorersHtml, /<h2|competitie=/)
+    assert.match(clubTopScorersHtml, closedWikipediaCredit)
+    assert.equal((await fetch(`${origin}/spelers/historie/clubtopscorers?competitie=onzin`)).status, 200)
 
     // The old addresses under Statistieken are gone, with no redirect (the site is not public).
     for (const old of ['/statistieken/spelers', '/statistieken/spelers/2025-26', '/statistieken/spelers/kies']) {

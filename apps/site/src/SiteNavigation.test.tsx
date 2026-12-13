@@ -559,6 +559,7 @@ describe('currentOf', () => {
     ['/spelers/speeltijd', { item: '/spelers', subitem: '/spelers/speeltijd' }],
     ['/spelers/speeltijd/2025-26', { item: '/spelers', subitem: '/spelers/speeltijd' }],
     ['/spelers/historie', { item: '/spelers', subitem: '/spelers/historie' }],
+    ['/spelers/historie/clubtopscorers', { item: '/spelers', subitem: '/spelers/historie' }],
     ['/spelers/overzicht/land', { item: '/spelers', subitem: '/spelers/overzicht' }],
     ['/spelers/zoeken', { item: '/spelers', subitem: '/spelers/zoeken' }],
     ['/wedstrijden/resultaten/spelers', { item: '/wedstrijden', subitem: '/wedstrijden/resultaten' }],

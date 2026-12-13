@@ -41,16 +41,17 @@ export function ListLink({
  * the credit. The source order is the order on a phone, in one column, and the order of the
  * keyboard. On a wide screen the choice stands beside the heading, and the card is as wide as
  * the main column of a theme page (see `ThemePage`). Without anything to choose there is no
- * switch.
+ * switch. A list that has no choice of competition, such as the one of the club top scorers,
+ * gives no `competition` and no `matches`: it counts every competition.
  */
 export function ListPage({
   address,
   back,
   children,
-  competition,
+  competition = 'all',
   credit,
   line,
-  matches,
+  matches = [],
   title,
 }: {
   /** The address of the page, without a choice. */
@@ -59,13 +60,14 @@ export function ListPage({
   back: { anchor: string; label: string; path: string }
   /** What the card holds: the whole list, or a sentence when there is nothing to show. */
   children: ReactNode
-  competition: CompetitionChoice
+  /** The choice of the visitor, on a list that has one. */
+  competition?: CompetitionChoice
   /** The credit of the sources. */
   credit?: ReactNode
   /** One line of small text under the heading. A page with nothing to count has none. */
   line?: string | undefined
   /** The matches of all seasons, which say what there is to choose. */
-  matches: readonly Omit<ScoredMatch, 'goals'>[]
+  matches?: readonly Omit<ScoredMatch, 'goals'>[]
   /** The heading of the page, its only heading. */
   title: string
 }) {
