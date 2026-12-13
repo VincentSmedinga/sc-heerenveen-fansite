@@ -1255,6 +1255,11 @@ export const TextTableQuietDates = meta.story({
     canvasElement.querySelector<HTMLElement>('.hf-card')!.style.inlineSize = '18rem'
 
     await expect(brokenWords(canvas.getByRole('table').querySelectorAll('.hf-player-name'))).toEqual([])
+    // The quiet date keeps no room of its own, and its header stays whole.
+    await expect(getComputedStyle(canvas.getByRole('rowheader', { name: '3 okt 2004' })).minInlineSize).not.toMatch(
+      /ch$/u,
+    )
+    await expect(brokenWords(canvasElement.querySelectorAll('.hf-data-table-quiet-head'))).toEqual([])
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
   },
   render: () => (
@@ -1419,6 +1424,85 @@ export const TextTableWithBars = meta.story({
   ),
 })
 
+const seasonGoals: [season: string, player: string, goals: number, share: number][] = [
+  ['2004/05', 'Proefman', 19, 54.29],
+  ['2003/04', 'Testdorp', 35, 100],
+  ['2002/03', 'Voorbeeld', 9, 25.71],
+]
+
+const seasonTable = (
+  <DataTable
+    appearance="text"
+    caption="De clubtopscorer per seizoen van Testclub, met zijn doelpunten"
+    columns={[{ date: true, name: 'Seizoen' }, 'Speler', { ...tableColumns.goals, bar: 'wide' }]}
+    rows={seasonGoals.map(([season, player, goals, share], index) => ({
+      cells: [
+        player,
+        {
+          content: goals,
+          footnote: index === 0 ? 'Van een deel van de wedstrijden kennen we de doelpuntenmakers niet.' : undefined,
+          share,
+          sortValue: goals,
+        },
+      ],
+      header: season,
+    }))}
+  />
+)
+
+/** Where each bar of the table starts, in whole pixels. */
+const barStarts = (card: HTMLElement) =>
+  [...card.querySelectorAll('.hf-bar')].map((bar) => Math.round(bar.getBoundingClientRect().left))
+
+export const TextTableWithBarsWhereThereIsRoom = meta.story({
+  name: 'Tabel met tekst en balken waar er plaats is',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Met `bar: 'wide'` staan de balken er alleen waar de tabel breed genoeg is om de namen naast een balk op één regel te houden. Op een telefoon is de kolom als elke andere: geen balk, en de getallen aan het begin. Geef de cel haar aandeel als `share`: dan komt de balk na het sterretje van een voetnoot, en beginnen alle balken op één lijn. Hier staan een telefoon en een breed vlak onder elkaar.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready
+
+    const [narrow, wide] = [...canvasElement.querySelectorAll<HTMLElement>('.hf-card')]
+
+    // On the block of a phone there are no bars, and the numbers start at the start.
+    for (const bar of narrow!.querySelectorAll('.hf-bar')) {
+      await expect(bar).not.toBeVisible()
+    }
+    await expect(getComputedStyle(narrow!.querySelector('td.hf-data-table-bar-wide')!).textAlign).toBe('start')
+
+    // A window as wide as a phone has no room for the wide card, so the card keeps its width
+    // while the test measures it.
+    wide!.style.minInlineSize = wide!.style.maxInlineSize
+
+    try {
+      for (const bar of wide!.querySelectorAll('.hf-bar')) {
+        await expect(bar).toBeVisible()
+      }
+      // Also the bar behind a number with an asterisk starts where the others do.
+      await expect(new Set(barStarts(wide!)).size).toBe(1)
+    } finally {
+      wide!.style.minInlineSize = ''
+    }
+
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
+  },
+  render: () => (
+    <>
+      <Card aria-label="Op een telefoon" style={{ maxInlineSize: '20rem' }}>
+        {seasonTable}
+      </Card>
+      <Card aria-label="Op een breed vlak" style={{ maxInlineSize: '36rem' }}>
+        {seasonTable}
+      </Card>
+    </>
+  ),
+})
+
 const foldMatches: DataTableTextRow[] = [
   {
     cells: ['1 november 2026 om 14:30', 'Eredivisie, Speelronde 11', '2 - 1', 'Gespeeld'],
@@ -1507,11 +1591,19 @@ export const FoldingColumnOfNumbers = meta.story({
     // Narrow: the years stand under the name, and the header and the cells are gone.
     await expect(folded(narrow!)).toBe('block')
     await expect(new Set(column(narrow!))).toEqual(new Set(['none']))
-    // Wide: a column, which starts at the start and never wraps.
-    await expect(folded(wide!)).toBe('none')
-    await expect(new Set(column(wide!))).toEqual(new Set(['table-cell']))
-    await expect(getComputedStyle(wide!.querySelector('td')!).textAlign).toBe('start')
-    await expect(getComputedStyle(wide!.querySelector('td')!).whiteSpace).toBe('nowrap')
+    // Wide: a column, which starts at the start and never wraps. A window as wide as a phone
+    // has no room for the wide card, so the card keeps its width while the test measures it.
+    const card = wide!.closest<HTMLElement>('.hf-card')!
+    card.style.minInlineSize = card.style.maxInlineSize
+
+    try {
+      await expect(folded(wide!)).toBe('none')
+      await expect(new Set(column(wide!))).toEqual(new Set(['table-cell']))
+      await expect(getComputedStyle(wide!.querySelector('td')!).textAlign).toBe('start')
+      await expect(getComputedStyle(wide!.querySelector('td')!).whiteSpace).toBe('nowrap')
+    } finally {
+      card.style.minInlineSize = ''
+    }
   },
   render: () => (
     <div className="hf-flow">

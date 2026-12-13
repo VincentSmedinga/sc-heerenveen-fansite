@@ -47,6 +47,7 @@ describe('ClubTopScorersCard', () => {
   it('shows the five newest seasons, does not sort, and links to the list page with all of them', () => {
     render(<ClubTopScorersCard {...props} seasons={seasons} />)
 
+    expect(screen.getByText('De clubtopscorer van de laatste 5 seizoenen')).toBeTruthy()
     expect(rows()).toEqual(['2004/05', '2003/04', '2002/03', '2001/02', '2000/01'])
     expect(document.querySelector('[aria-sort]')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Seizoen' })).toBeNull()
@@ -59,8 +60,40 @@ describe('ClubTopScorersCard', () => {
   it('has no link to the list page when it shows every season', () => {
     render(<ClubTopScorersCard {...props} seasons={seasons.slice(0, 5)} />)
 
+    expect(screen.getByText('De clubtopscorer van 5 seizoenen')).toBeTruthy()
     expect(rows()).toHaveLength(5)
     expect(screen.queryByRole('link', { name: /^Alle/ })).toBeNull()
+  })
+
+  it('has the singular for one season', () => {
+    render(<ClubTopScorersCard {...props} seasons={seasons.slice(0, 1)} />)
+
+    expect(screen.getByText('De clubtopscorer van 1 seizoen')).toBeTruthy()
+  })
+
+  it('has for each season the bar of the list page, on the scale of all seasons', () => {
+    // The most goals, 9, are of a season the card shows; 40 in a season it does not show.
+    const longest = [...seasons, season('1997/98', 40, 'Iets')]
+
+    const shares = () =>
+      Object.fromEntries(
+        screen.getAllByRole('rowheader').map((header) => {
+          const bar = header.parentElement!.querySelector<HTMLElement>('.hf-bar')!
+
+          return [within(header).getByRole('link').textContent, bar.style.getPropertyValue('--hf-bar-share')]
+        }),
+      )
+
+    render(<ClubTopScorersCard {...props} seasons={longest} />)
+    const onCard = shares()
+
+    cleanup()
+    render(<ClubTopScorersTable {...props} seasons={longest} />)
+    const onPage = shares()
+
+    expect(onCard['Doelpunten van 2003/04']).toBe('22.5')
+    expect(onPage).toMatchObject(onCard)
+    expect(onPage['Doelpunten van 1997/98']).toBe('100')
   })
 })
 
@@ -76,5 +109,7 @@ describe('ClubTopScorersTable', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'doelpunten' }))
     expect(rows().slice(0, 3)).toEqual(['2003/04', '1998/99', '2002/03'])
+    // The bar stays with its number: 9 goals is the longest one.
+    expect(document.querySelector<HTMLElement>('tbody .hf-bar')!.style.getPropertyValue('--hf-bar-share')).toBe('100')
   })
 })

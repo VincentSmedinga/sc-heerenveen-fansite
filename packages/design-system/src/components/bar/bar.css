@@ -15,10 +15,13 @@
    * (utilities/flow.css), so the large space is under the legend, and between the table and
    * the legend is the medium space, the gap of the place.
    */
-  .hf-bar-place {
+  .hf-bar-place,
+  .hf-data-table-bar-wide {
     --hf-bar-gap: var(--hf-space-m);
     --hf-bar-size: 3.5rem;
+  }
 
+  .hf-bar-place {
     container-name: hf-bar-place hf-table;
     container-type: inline-size;
     display: grid;
@@ -100,6 +103,37 @@
 
     .hf-bar-table th.hf-bar-head {
       padding-inline-end: var(--hf-space-s);
+    }
+  }
+
+  /*
+   * A column of a table with text whose bars are only there where the table has room
+   * (`bar: 'wide'` on a column of DataTable), such as the goals of the top scorer of each
+   * season. It needs no BarPlace: it asks the block of the table for its width. Under 26rem,
+   * the limit of the top scorers with the column Jaren (see below), the names would not stay
+   * on one line beside a bar, so the column is as any other: no bar, and the numbers at the
+   * start. From that width it is a column of numbers, as `.hf-numeric` in base/table.css, so
+   * the bars start in one line.
+   */
+  .hf-data-table .hf-data-table-bar-wide .hf-bar {
+    display: none;
+  }
+
+  @container hf-table (inline-size >= 26rem) {
+    .hf-data-table :is(th, td).hf-data-table-bar-wide {
+      box-sizing: content-box;
+      inline-size: 1%;
+      min-inline-size: 2ch;
+      text-align: end;
+      white-space: nowrap;
+    }
+
+    .hf-data-table .hf-data-table-bar-wide .hf-bar {
+      display: inline-block;
+    }
+
+    .hf-data-table .hf-data-table-bar-wide .hf-data-table-sort {
+      justify-content: flex-end;
     }
   }
 

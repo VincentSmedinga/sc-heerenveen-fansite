@@ -184,10 +184,20 @@
   /*
    * A row header breaks anywhere (see above), so next to columns full of text the table would
    * squeeze a short one, such as a season, until it breaks in two. It keeps room for seven
-   * characters, which is `2025/26`.
+   * characters, which is `2025/26`. A quiet row header, such as a date, is not what the table
+   * is about and breaks at its spaces, so it keeps no such room, and the table fits a phone.
    */
-  .hf-data-table-text tbody th {
+  .hf-data-table-text tbody th:not(.hf-data-table-quiet) {
     min-inline-size: 7ch;
+  }
+
+  /*
+   * Without that room the header of a quiet column would break in the middle of its word, such
+   * as `Da-tum`, so it stays whole and the column is at least as wide.
+   */
+  .hf-data-table-text thead th.hf-data-table-quiet-head {
+    hyphens: manual;
+    overflow-wrap: normal;
   }
 
   /*

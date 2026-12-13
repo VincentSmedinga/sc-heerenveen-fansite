@@ -425,7 +425,7 @@ De import maakte deze clubs, zonder Wikipedia-pagina; de import van Wikipedia ge
 - FC Koper (fckoper)
 - FC Nantes Atlantique (fcnantes)
 - FC National Bucuresti (fcnationalbucuresti)
-- FK Metalurgs Liepãja (fkmetalurgsliepaja)
+- FK Metalurgs Liepāja (fkmetalurgsliepaja)
 - GVVV (gvvv)
 - Haarlem (haarlem)
 - Hammarby IF (hammarbyif)

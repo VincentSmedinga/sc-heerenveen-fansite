@@ -383,6 +383,33 @@ describe('DataTable with text', () => {
     expect(screen.getByRole('columnheader', { name: 'Club' }).className).toBe('')
   })
 
+  it('puts the asterisk of a footnote before the bar of the share of a cell', () => {
+    render(
+      <DataTable
+        appearance="text"
+        caption="Topscorers"
+        columns={['Seizoen', { bar: 'wide', name: 'Goals' }]}
+        rows={[
+          { cells: [{ content: 19, footnote: 'Niet alles bekend.', share: 54.29, sortValue: 19 }], header: '2004/05' },
+        ]}
+      />,
+    )
+
+    const cell = screen.getByRole('cell')
+    const [number, sign, spoken, bar] = [...cell.childNodes] as [Text, HTMLElement, HTMLElement, HTMLElement]
+
+    expect(cell.childNodes).toHaveLength(4)
+    expect(number.textContent).toBe('19')
+    expect(sign.textContent).toBe('*')
+    expect(spoken.textContent).toBe(', Niet alles bekend.')
+    expect(bar.className).toContain('hf-bar')
+    expect(bar.getAttribute('aria-hidden')).toBe('true')
+    expect(bar.style.getPropertyValue('--hf-bar-share')).toBe('54.29')
+    // Only where there is room is it a column of numbers, so it has no `hf-numeric`.
+    expect(cell.className).toBe('hf-data-table-bar-wide')
+    expect(screen.getByRole('columnheader', { name: 'Goals' }).className).toBe('hf-data-table-bar-wide')
+  })
+
   it('is a table with the same caption, headers with scope and row headers as the one with numbers', () => {
     render(<DataTable {...textProps} />)
 
@@ -404,6 +431,7 @@ describe('DataTable with text', () => {
 
     expect(screen.getByRole('rowheader').className).toBe('hf-data-table-quiet')
     expect(screen.getByRole('cell').className).toBe('')
+    expect(screen.getByRole('columnheader', { name: 'Datum' }).className).toBe('hf-data-table-quiet-head')
   })
 
   it('keeps two rows with the same header apart by their id, also after a sort', () => {

@@ -123,6 +123,12 @@ export type ResultRow = {
 export const firstDay = '1990-07-01'
 export const lastDay = '2007-04-29'
 
+/** The names of clubs that the old database spells wrong, by the code of the club. */
+const clubNameCorrections: ReadonlyMap<string, string> = new Map([['fkmetalurgsliepaja', 'FK Metalurgs Liepāja']])
+
+/** The name of a club of the old database, as it should be written. */
+const clubNameOf = (club: ClubRow) => clubNameCorrections.get(club.code) ?? club.naam.trim()
+
 /** The competition code of the friendlies, which go to a Markdown file and not to the data. */
 export const friendlyCompetition = 9
 
@@ -341,7 +347,7 @@ export function buildOldSiteExport(rows: OldSiteRows): OldSiteExport {
   const clubs: OldSiteClub[] = [...new Set(matches.map((match) => opponentCode(match.code)))].sort().flatMap((code) => {
     const club = clubsByCode.get(code)
 
-    return club ? [{ code, country: club.land.trim(), name: club.naam.trim() }] : []
+    return club ? [{ code, country: club.land.trim(), name: clubNameOf(club) }] : []
   })
   const playersByCode = new Map(rows.players.map((player) => [player.code, player]))
   const used = new Set<string>()
@@ -455,7 +461,7 @@ export function buildOldSiteExport(rows: OldSiteRows): OldSiteExport {
  * of sc Heerenveen. Players of the opponent (amateur clubs) are not in it.
  */
 export function writeFriendlies(rows: OldSiteRows): string {
-  const clubs = new Map(rows.clubs.map((club) => [club.code, club.naam.trim()]))
+  const clubs = new Map(rows.clubs.map((club) => [club.code, clubNameOf(club)]))
   const players = new Map(rows.players.map((player) => [player.code, playerName(player)]))
   const results = new Map(rows.results.map((row) => [keyOf(row.wsd_code, row.wsd_seizoen), row]))
   const events = groupBy(rows.events, (row) => keyOf(row.wsd_code, row.wsd_seizoen))
