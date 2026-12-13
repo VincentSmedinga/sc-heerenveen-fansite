@@ -89,7 +89,9 @@ const seasonsAgo = (years) => seasonOf(dayYearsAgo(years))
  * the table of the two seasons before it, the older one with two points taken off, and the row
  * of Testdorp FC in them, for its card "De plek van <club> en de onze", and a club far below
  * us, so that we are in the middle of the three of the card "Eredivisie sinds 1990/91" on
- * Historie. These seasons have a table and no matches, so their rows are not links.
+ * Historie. These seasons have a table and no matches, so their rows are not links. Each row
+ * has 800 points more than its matches give, so that the sums of the card have four digits and
+ * a thousands point, as the real ones do (#2062).
  */
 async function addEarlierStandings(database) {
   const { close, pool } = connect(database)
@@ -103,14 +105,14 @@ async function addEarlierStandings(database) {
 
       await pool.query(
         "INSERT INTO standings (season, position, club, played, won, drawn, lost, goals_for, goals_against, goal_difference, points, points_deducted, valid_on) VALUES (?, ?, 'sc Heerenveen', 34, 18, 6, 10, 60, 40, 20, ?, ?, ?)",
-        [seasonOf(day), position, 60 - pointsDeducted, pointsDeducted, day.toISOString().slice(0, 10)],
+        [seasonOf(day), position, 860 - pointsDeducted, pointsDeducted, day.toISOString().slice(0, 10)],
       )
       await pool.query(
-        "INSERT INTO standings (season, position, club, played, won, drawn, lost, goals_for, goals_against, goal_difference, points, points_deducted, valid_on) VALUES (?, ?, 'Testdorp FC', 34, 18, 6, 10, 60, 40, 20, 60, 0, ?)",
+        "INSERT INTO standings (season, position, club, played, won, drawn, lost, goals_for, goals_against, goal_difference, points, points_deducted, valid_on) VALUES (?, ?, 'Testdorp FC', 34, 18, 6, 10, 60, 40, 20, 860, 0, ?)",
         [seasonOf(day), theirs, day.toISOString().slice(0, 10)],
       )
       await pool.query(
-        "INSERT INTO standings (season, position, club, played, won, drawn, lost, goals_for, goals_against, goal_difference, points, points_deducted, valid_on) VALUES (?, 15, 'Oefenveld AFC', 34, 8, 6, 20, 30, 70, -40, 30, 0, ?)",
+        "INSERT INTO standings (season, position, club, played, won, drawn, lost, goals_for, goals_against, goal_difference, points, points_deducted, valid_on) VALUES (?, 15, 'Oefenveld AFC', 34, 8, 6, 20, 30, 70, -40, 830, 0, ?)",
         [seasonOf(day), day.toISOString().slice(0, 10)],
       )
     }
@@ -1548,9 +1550,9 @@ await withEmptyDatabase((database) =>
         ([, place, club, figures]) => [place, club.replaceAll(/<[^>]*>/g, ''), ...figures.match(/(?<=>)[\d.]+(?=<)/g)],
       ),
       [
-        ['1', 'Testdorp FC', '2', '120'],
-        ['2', 'sc Heerenveen, onze club', '2', '118'],
-        ['3', 'Oefenveld AFC', '2', '60'],
+        ['1', 'Testdorp FC', '2', '1.720'],
+        ['2', 'sc Heerenveen, onze club', '2', '1.718'],
+        ['3', 'Oefenveld AFC', '2', '1.660'],
       ],
     )
     const [allTimeLink, allTimeText] = wayOf(historyHtml, 'all-time-eredivisie-heading')
