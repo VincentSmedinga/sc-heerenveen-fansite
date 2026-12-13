@@ -2158,7 +2158,7 @@ await withEmptyDatabase((database) =>
     )
     assert.match(
       playerHistoryHtml,
-      /style="grid-area:main" aria-label="De clubtopscorer van elk seizoen"><section class="hf-card hf-card-shareable" aria-labelledby="clubtopscorer-per-seizoen">/,
+      /style="grid-area:main" aria-label="De clubtopscorer van de laatste seizoenen"><section class="hf-card hf-card-shareable" aria-labelledby="clubtopscorer-per-seizoen">/,
     )
     // Leeftijd van de selectie has a chart when three players of a squad have a full birth date
     // (#1861). The seed has none, or too few, so there the card says it in one sentence and

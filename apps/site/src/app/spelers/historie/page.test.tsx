@@ -224,7 +224,7 @@ describe('Historie of the players, /spelers/historie', () => {
       'leeftijd-van-de-selectie',
       'meeste-seizoenen-in-de-selectie',
     ])
-    expect(html).toContain('aria-label="De clubtopscorer van elk seizoen"')
+    expect(html).toContain('aria-label="De clubtopscorer van de laatste seizoenen"')
     expect(html).toContain('aria-label="De leeftijd van de selectie en de spelers met de meeste seizoenen"')
     expect(html.indexOf('id="clubtopscorer-per-seizoen"')).toBeLessThan(html.indexOf('style="grid-area:side"'))
     expect(html.indexOf('id="leeftijd-van-de-selectie"')).toBeGreaterThan(html.indexOf('style="grid-area:side"'))
