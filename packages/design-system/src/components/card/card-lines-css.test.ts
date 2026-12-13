@@ -47,6 +47,17 @@ describe('the lines of a card in card.css', () => {
     }
   })
 
+  it('gives the background of each surface to a part that has to cover what is behind it', () => {
+    for (const { background, name, selector } of surfaces) {
+      expect(rule(selector), name).toContain(`--hf-card-background: var(--hf-colour-${background});`)
+    }
+
+    expect(rule(String.raw`\.hf-card-transparent`)).not.toContain('--hf-card-background')
+    expect(read('components/data-table/data-table.css')).toContain(
+      'background-color: var(--hf-card-background, var(--hf-colour-background-page));',
+    )
+  })
+
   it('does not set them on the transparent surface, so what is in it keeps its own colour', () => {
     expect(rule(String.raw`\.hf-card-transparent`)).not.toMatch(/--hf-card-line/)
     // And the base rule leaves it out.

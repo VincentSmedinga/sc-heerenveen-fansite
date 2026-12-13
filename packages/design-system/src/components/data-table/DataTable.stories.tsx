@@ -82,6 +82,7 @@ const meta = preview.meta({
           'Een tabel met getallen, als echte `table`: een lijst van dingen met elk een paar getallen. De eerste kolom heeft de rijkoppen, zoals een dag of een club, en de andere kolommen hebben getallen die recht onder elkaar staan.',
           'Het bijschrift (`caption`) zegt wat erin staat, maar alleen een schermlezer krijgt het: zet dus een kop boven de tabel, bijvoorbeeld in een kaart.',
           'Tussen twee cijferkolommen staat overal evenveel ruimte. Past een tabel niet, dan verbergt hij een kolom achter "Toon meer" (`DataTable.More`) en wordt hij niet krapper. Past de volle tabel dan nog niet, bijvoorbeeld na die knop, zonder JavaScript of met grote tekst, dan schuift hij opzij in zijn eigen vlak, ook met het toetsenbord. De pagina schuift niet. Staan alle kolommen er, dan breekt een naam in de eerste kolom alleen tussen woorden of bij een streepje, tenzij een woord breder is dan het vlak.',
+          'Heeft een ranglijst al haar kolommen nodig, zoals een stand over veel seizoenen, kies dan `stickyColumns`: `#` en de namen blijven links staan en alleen de cijfers schuiven. Een cijfer zegt niets als je niet meer ziet over wie het gaat. Blijft er naast de namen te weinig ruimte over voor de cijfers, zoals met grote tekst op een telefoon, dan staat er niets vast en schuift de hele tabel.',
           'Een seizoen, zoals 2025/26, breekt nergens af: de tabel houdt het zelf heel in een tekst van een rijkop of cel.',
           'Past een tabel met veel kolommen niet met hele woorden, geef een kolom dan uit `tableColumns`: de kop toont het pictogram, een schermlezer hoort het hele woord, en de pagina zet een legenda onder de tabel (`tableLegend`) met het pictogram en het woord. Een kolom die niet in `tableColumns` staat, kan een `abbreviation` hebben.',
           'Hoort een kolom bij de staafjes van een grafiek ernaast, geef haar kop dan een `marker`: het vierkantje van `BarChart.Swatch` dat voor de woorden staat, zoals in de legenda. Het is een versiering, dus de kop blijft de woorden zeggen.',
@@ -1524,4 +1525,243 @@ export const ScorersWithoutSquad = meta.story({
     },
   },
   render: renderScorers(false),
+})
+
+// A ranking with every column, so it is too wide for a phone. The figures are made up.
+const rankingColumns = [
+  { ...tableColumns.points, key: true },
+  tableColumns.seasons,
+  tableColumns.played,
+  tableColumns.won,
+  tableColumns.drawn,
+  tableColumns.lost,
+  { ...tableColumns.goals, note: 'voor–tegen' },
+  tableColumns.goalDifference,
+]
+
+const ranked = (
+  position: number,
+  header: string,
+  [seasons, won, drawn, lost, goalsFor, goalsAgainst]: [number, number, number, number, number, number],
+): DataTableRow => ({
+  cells: [
+    won * 3 + drawn,
+    seasons,
+    won + drawn + lost,
+    won,
+    drawn,
+    lost,
+    `${formatNumber(goalsFor)}–${formatNumber(goalsAgainst)}`,
+    signedNumber(goalsFor - goalsAgainst),
+  ],
+  header,
+  position,
+})
+
+// Names with short words, long words and a hyphen, all plain text.
+const ranking: DataTableRow[] = [
+  ranked(1, 'Testclub', [34, 752, 214, 182, 2665, 1085]),
+  ranked(2, 'FC Voorbeeld', [34, 668, 262, 218, 2318, 1204]),
+  ranked(3, 'Proefstad SV', [31, 494, 268, 284, 1790, 1281]),
+  { ...ranked(4, 'sc Heerenveen', [34, 447, 291, 410, 1842, 1771]), highlight: true, note: 'onze club' },
+  ranked(5, 'Sint-Voorbeeld', [29, 379, 214, 385, 1493, 1502]),
+  ranked(6, 'Nepclub ’s-Testdorp', [26, 312, 215, 357, 1243, 1361]),
+  ranked(7, 'Oefendorp Rotterdam', [18, 188, 130, 294, 742, 1067]),
+  ranked(8, 'Zonderland', [2, 13, 16, 39, 64, 138]),
+  ranked(9, 'Ajax Test', [2, 13, 16, 39, 64, 138]),
+  ranked(10, 'Fictief United', [1, 9, 10, 15, 46, 57]),
+]
+
+const textSpacing = `
+  * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+`
+
+const nameIn = (row: HTMLElement) => within(row).getByRole('rowheader')
+
+/** The table of a frame of this width, once its block has something to scroll. */
+const scrolledBlock = async (frame: HTMLElement, width: number) => {
+  frame.style.maxInlineSize = `${width}px`
+  const block = within(frame).getByRole('table').closest<HTMLElement>('.hf-table-scroll')!
+
+  block.scrollLeft = 0
+  await waitFor(() => expect(block.scrollWidth).toBeGreaterThan(block.clientWidth))
+
+  return block
+}
+
+/** The block of the table stays inside its frame, so it never makes the page wider. */
+const expectWithinFrame = async (block: HTMLElement, frame: HTMLElement) => {
+  await expect(block.getBoundingClientRect().right).toBeLessThanOrEqual(frame.getBoundingClientRect().right)
+}
+
+/**
+ * The place and the name of a row stay at the start of the block while the figures scroll, with
+ * nothing of the figures showing through them.
+ */
+const expectNamesToStay = async (block: HTMLElement, row: HTMLElement) => {
+  const name = nameIn(row)
+  const place = row.firstElementChild as HTMLElement
+  const figure = row.lastElementChild as HTMLElement
+  const before = figure.getBoundingClientRect().left
+
+  block.scrollLeft = block.scrollWidth
+  await expect(figure.getBoundingClientRect().left).toBeLessThan(before)
+
+  const start = block.getBoundingClientRect().left
+  await expect(Math.abs(place.getBoundingClientRect().left - start)).toBeLessThan(1)
+  // The name stands against the place, with no room for a figure between them.
+  await expect(name.getBoundingClientRect().left).toBeLessThanOrEqual(place.getBoundingClientRect().right)
+  await expect(name.getBoundingClientRect().left - start).toBeLessThan(place.getBoundingClientRect().width + 1)
+  // Room is left for the figures.
+  await expect(name.getBoundingClientRect().right - start).toBeLessThanOrEqual(block.clientWidth * 0.66)
+
+  for (const cell of [place, name]) {
+    const box = cell.getBoundingClientRect()
+    await expect(cell.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))).toBe(
+      true,
+    )
+    await expect(getComputedStyle(cell).backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+  }
+
+  block.scrollLeft = 0
+}
+
+export const StickyColumns = meta.story({
+  name: 'Ranglijst met vaste plaats en naam',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Een ranglijst die al haar kolommen nodig heeft, op de breedte van een telefoon. Schuif de tabel opzij: `#` en de clubs blijven staan. De cijfers zijn verzonnen.',
+      },
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready
+
+    const frame = canvasElement.querySelector<HTMLElement>('[data-frame]')!
+    const table = canvas.getByRole('table')
+    const rows = within(table).getAllByRole('row').slice(1)
+    const [head] = within(table).getAllByRole('row')
+    const ours = canvas.getByRole('row', { name: /onze club/ })
+
+    // The blocks of the card on a phone of 320 and of 390 pixels wide.
+    for (const width of [288, 358]) {
+      const block = await scrolledBlock(frame, width)
+
+      for (const row of [rows[0]!, rows[5]!, ours]) {
+        await expectNamesToStay(block, row)
+      }
+
+      // The headers of these columns stay over them, and the rows keep their lines.
+      block.scrollLeft = block.scrollWidth
+      await expect(
+        Math.abs(head!.firstElementChild!.getBoundingClientRect().left - block.getBoundingClientRect().left),
+      ).toBeLessThan(1)
+
+      for (const cell of [rows[0]!.children[0]!, rows[0]!.children[1]!]) {
+        await expect(getComputedStyle(cell).borderBlockStartWidth).toBe('1px')
+      }
+
+      // A name breaks only at a space or a hyphen.
+      await expect(brokenWords(within(table).getAllByRole('rowheader'))).toEqual([])
+      // A club of two short words is on one line where there is room for it.
+      if (width === 358) {
+        await expect(linesOfWords(nameIn(ours)).every(({ lines }) => lines === 1)).toBe(true)
+        await expect(nameIn(ours).getClientRects()[0]!.height).toBe(nameIn(rows[0]!).getClientRects()[0]!.height)
+      }
+
+      await expectNoScrollUpOrDown(block)
+    }
+
+    // With the text of the browser at 200%, too little room is left: nothing stays.
+    document.documentElement.style.fontSize = '200%'
+
+    try {
+      const block = await scrolledBlock(frame, 288)
+
+      await waitFor(() => expect(getComputedStyle(nameIn(ours)).position).not.toBe('sticky'))
+      await expect(getComputedStyle(ours.firstElementChild!).position).not.toBe('sticky')
+
+      const before = nameIn(ours).getBoundingClientRect().left
+      block.scrollLeft = 100
+      await expect(nameIn(ours).getBoundingClientRect().left).toBeLessThan(before)
+      await expectWithinFrame(block, frame)
+    } finally {
+      document.documentElement.style.fontSize = ''
+    }
+
+    // With the text spacing of WCAG 1.4.12 the name still stays, and the block its width.
+    const sheet = document.createElement('style')
+    sheet.textContent = textSpacing
+    document.head.append(sheet)
+
+    try {
+      const block = await scrolledBlock(frame, 288)
+      await expectNamesToStay(block, ours)
+      await expectWithinFrame(block, frame)
+    } finally {
+      sheet.remove()
+      frame.style.maxInlineSize = '22.4rem'
+    }
+  },
+  render: () => (
+    <div data-frame="" style={{ maxInlineSize: '22.4rem' }}>
+      <Card aria-labelledby="ranglijst-kop">
+        <Heading id="ranglijst-kop" level={2}>
+          Alle clubs
+        </Heading>
+        <DataTable
+          caption="De eindstanden van alle seizoenen opgeteld, met verzonnen cijfers"
+          columns={['Club', ...rankingColumns]}
+          legend={tableLegend(rankingColumns)}
+          rows={ranking}
+          sortable={false}
+          stickyColumns
+        />
+      </Card>
+    </div>
+  ),
+})
+
+export const StickyColumnsSortable = meta.story({
+  name: 'Vaste namen in een tabel die sorteert',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Zonder plaatsen blijft alleen de naam staan. Een kop die sorteert en de focus krijgt, schuift onder de namen vandaan.',
+      },
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready
+
+    const frame = canvasElement.querySelector<HTMLElement>('[data-frame]')!
+    const block = await scrolledBlock(frame, 358)
+    const names = within(canvas.getByRole('table')).getByRole('columnheader', { name: 'Club' })
+    const first = canvas.getByRole('button', { name: 'punten' })
+
+    block.scrollLeft = block.scrollWidth
+    await expect(first.getBoundingClientRect().left).toBeLessThan(names.getBoundingClientRect().right)
+
+    first.focus()
+    await expect(first.getBoundingClientRect().left).toBeGreaterThanOrEqual(names.getBoundingClientRect().right)
+  },
+  render: () => (
+    <div data-frame="" style={{ maxInlineSize: '22.4rem' }}>
+      <Card aria-labelledby="sorteren-kop">
+        <Heading id="sorteren-kop" level={2}>
+          Alle clubs
+        </Heading>
+        <DataTable
+          caption="Alle clubs, met verzonnen cijfers"
+          columns={['Club', ...rankingColumns]}
+          legend={tableLegend(rankingColumns)}
+          rows={ranking.map(({ cells, header }) => ({ cells, header }))}
+          stickyColumns
+        />
+      </Card>
+    </div>
+  ),
 })
