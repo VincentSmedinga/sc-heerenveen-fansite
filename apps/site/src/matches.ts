@@ -1339,13 +1339,13 @@ export function scorersCoverage(
 }
 
 /**
- * Three clubs of the table for the card on the homepage: sc Heerenveen in the middle, with the
- * club above it and the club below it, so the real positions show. At the top or the bottom of
- * the table sc Heerenveen can't be in the middle, so the three are the first or the last three
- * instead. Without sc Heerenveen in the table, or with a table of fewer than three, it is the
- * first three.
+ * Three clubs of a table for the card Stand of the homepage and the card of the added-up
+ * standings on Historie: sc Heerenveen in the middle, with the club above it and the club below
+ * it, so the real positions show. At the top or the bottom of the table sc Heerenveen can't be
+ * in the middle, so the three are the first or the last three instead. Without sc Heerenveen in
+ * the table it is the first three, and a table of fewer than three clubs is all of it.
  */
-export function standingsAround(rows: PublicStandingsRow[]): PublicStandingsRow[] {
+export function standingsAround<Row extends { club: string }>(rows: readonly Row[]): Row[] {
   const index = rows.findIndex((row) => row.club === ourClub)
   const start = index === -1 ? 0 : Math.min(Math.max(index - 1, 0), Math.max(rows.length - 3, 0))
 

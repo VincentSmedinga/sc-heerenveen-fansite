@@ -87,8 +87,9 @@ const seasonsAgo = (years) => seasonOf(dayYearsAgo(years))
 /**
  * Gives the card "Seizoen voor seizoen" three seasons: the one of the seed and our row in
  * the table of the two seasons before it, the older one with two points taken off, and the row
- * of Testdorp FC in them, for its card "De plek van <club> en de onze". These seasons have a
- * table and no matches, so their rows are not links.
+ * of Testdorp FC in them, for its card "De plek van <club> en de onze", and a club far below
+ * us, so that we are in the middle of the three of the card "Eredivisie sinds 1990/91" on
+ * Historie. These seasons have a table and no matches, so their rows are not links.
  */
 async function addEarlierStandings(database) {
   const { close, pool } = connect(database)
@@ -107,6 +108,10 @@ async function addEarlierStandings(database) {
       await pool.query(
         "INSERT INTO standings (season, position, club, played, won, drawn, lost, goals_for, goals_against, goal_difference, points, points_deducted, valid_on) VALUES (?, ?, 'Testdorp FC', 34, 18, 6, 10, 60, 40, 20, 60, 0, ?)",
         [seasonOf(day), theirs, day.toISOString().slice(0, 10)],
+      )
+      await pool.query(
+        "INSERT INTO standings (season, position, club, played, won, drawn, lost, goals_for, goals_against, goal_difference, points, points_deducted, valid_on) VALUES (?, 15, 'Oefenveld AFC', 34, 8, 6, 20, 30, 70, -40, 30, 0, ?)",
+        [seasonOf(day), day.toISOString().slice(0, 10)],
       )
     }
   } finally {
@@ -1533,12 +1538,24 @@ await withEmptyDatabase((database) =>
         '2 records-link-heading',
       ],
     )
-    // The card to the finished seasons added up (#2044): the two seasons before the last one,
-    // in which Testdorp FC got two points more than we did.
-    assert.deepEqual(wayOf(historyHtml, 'all-time-eredivisie-heading'), [
-      '/wedstrijden/historie/eredivisie',
-      'Eredivisie sinds 1990/91Van de 2 clubs staan we 2e, met 118 punten.Naar de ranglijst',
-    ])
+    // The card of the finished seasons added up (#2062): the two seasons before the last one,
+    // in which Testdorp FC got two points more than we did and Oefenveld AFC far fewer.
+    const allTimeCard = linkCardOf(historyHtml, 'all-time-eredivisie-heading')
+    assert.match(allTimeCard, new RegExp(`>Onze eindstanden opgeteld, tot en met ${seasonsAgo(2)}\\.</p>`))
+    assert.match(allTimeCard, /tot en met \d{4}\/\d{2}<\/caption>/)
+    assert.deepEqual(
+      [...allTimeCard.matchAll(/<tr[^>]*><td[^>]*>(\d+)<\/td><th scope="row">(.*?)<\/th>(.*?)<\/tr>/g)].map(
+        ([, place, club, figures]) => [place, club.replaceAll(/<[^>]*>/g, ''), ...figures.match(/(?<=>)[\d.]+(?=<)/g)],
+      ),
+      [
+        ['1', 'Testdorp FC', '2', '120'],
+        ['2', 'sc Heerenveen, onze club', '2', '118'],
+        ['3', 'Oefenveld AFC', '2', '60'],
+      ],
+    )
+    const [allTimeLink, allTimeText] = wayOf(historyHtml, 'all-time-eredivisie-heading')
+    assert.equal(allTimeLink, '/wedstrijden/historie/eredivisie')
+    assert.match(allTimeText, /Naar de ranglijst$/)
     const allTimeHtml = await (await fetch(`${origin}/wedstrijden/historie/eredivisie`)).text()
     assert.match(allTimeHtml, /<h1 class="hf-heading-1">Eredivisie sinds 1990\/91<\/h1>/)
     assert.ok(barOf(allTimeHtml).includes('Historie /wedstrijden/historie (current)'))
