@@ -120,16 +120,14 @@ export default async function AllMatchWinnersPage({ searchParams }: { searchPara
       {total === 0 ? (
         <Text>Van geen enkele zege kennen we het beslissende doelpunt.</Text>
       ) : (
-        <>
-          <TopScorersTable
-            caption={`De spelers die zeges van sc Heerenveen beslisten sinds ${since}, in ${words}, met de jaren bij de club`}
-            figure={decidedColumn}
-            rows={matchWinnerRowsOf(winners, personSeasons, reportHrefs)}
-            showYears
-          />
-          <DataLine missing={matchWinnersSentences(winners)} />
-        </>
+        <TopScorersTable
+          caption={`De spelers die zeges van sc Heerenveen beslisten sinds ${since}, in ${words}, met de jaren bij de club`}
+          figure={decidedColumn}
+          rows={matchWinnerRowsOf(winners, personSeasons, reportHrefs)}
+          showYears
+        />
       )}
+      <DataLine missing={matchWinnersSentences(winners)} />
     </ListPage>
   )
 }

@@ -222,6 +222,19 @@ describe('the page /spelers/doelpunten/alle/matchwinnaars', () => {
     expect(backLinkOf(html)[0]).toBe('/spelers/doelpunten/alle?competitie=beker#matchwinnaars')
   })
 
+  it('still says that an own goal of the opponent decided, when no player of ours decided a win', async () => {
+    vi.mocked(getAllTimeMatches).mockResolvedValue([
+      ...matches.filter((item) => item.competition !== 'KNVB Beker'),
+      match('2006-01-07', [goal('Eigen', 8, { ownGoal: true })], { competition: 'KNVB Beker' }),
+    ])
+
+    const html = await render({ competitie: 'beker' })
+
+    expect(text(html)).toContain('Van geen enkele zege kennen we het beslissende doelpunt.')
+    expect(text(html)).toContain('Bij 1 zege was een eigen doelpunt van de tegenstander beslissend.')
+    expect(html).not.toContain('<table')
+  })
+
   it('says that we have no results without a played match, and has no switch', async () => {
     vi.mocked(getAllTimeMatches).mockResolvedValue([])
 

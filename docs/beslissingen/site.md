@@ -11212,5 +11212,6 @@
 - **Alternatieven:** één lijst van alle beslissende doelpunten zonder ranglijst; de uitklapper houden bij weinig spelers; de wedstrijden pas ophalen als een rij opengaat.
 - **Keuzes bij het bouwen** (13 december 2026):
   - De regel onder de kop telt de spelers, niet de zeges.
-    Zonder een bekend beslissend doelpunt staat er geen regel, alleen de zin van de kaart.
+    Zonder een bekend beslissend doelpunt staat er onder de kop geen regel.
+    De kaart heeft dan haar zin met de regel over de gegevens eronder, zoals op de themapagina.
   - Het verborgen bijschrift van de tabel noemt de competities en het eerste seizoen.
