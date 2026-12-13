@@ -32,6 +32,9 @@ export const goalsPath = '/wedstrijden/doelpunten'
 /** The same for the theme page Rondom: the crowds, the referees and the formations. */
 export const aroundPath = '/wedstrijden/rondom'
 
+/** The address of the list page of the referees of all seasons, under Rondom. */
+export const allRefereesPath = `${aroundPath}/alle/scheidsrechters`
+
 /**
  * The base address of the theme page Seizoen, one season from start to end, which is the
  * address of its current season. Another season has an address below it. It counts no "all
