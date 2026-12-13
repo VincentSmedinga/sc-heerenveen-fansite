@@ -396,6 +396,7 @@ describe('more places that write a count', () => {
       <ReportShortCard
         figure="minutes"
         figures={{
+          goalsFor: 0,
           known: 34,
           maxMinutes: 3060,
           played: 34,

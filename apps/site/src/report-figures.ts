@@ -49,6 +49,11 @@ export type GoalkeeperRow = {
 
 /** The figures of the players of a season and a competition choice, and what they rest on. */
 export type ReportFigures = {
+  /**
+   * The goals of sc Heerenveen in the `known` matches, own goals of the opponent included: what
+   * the card Invallers die scoorden sets the goals of the substitutes against.
+   */
+  goalsFor: number
   /** The played matches of the choice that have a report that is `klaar`. */
   known: number
   /**
@@ -199,11 +204,17 @@ export const withSubstituteMatches = (
     })) as TopScorersTableRow['players'],
   }))
 
-/** The sentence over the card Invallers die scoorden: the goals of all substitutes (#2098). */
-export function substituteGoalsSentence(players: readonly PlayerReportStats[]): string {
+/**
+ * The sentence over the card Invallers die scoorden (#2098): the goals of all substitutes out
+ * of the goals we scored in the matches the card rests on. With one goal in all, "1 van de 1"
+ * would be no Dutch, so it says that it was the only one.
+ */
+export function substituteGoalsSentence({ goalsFor, players }: Pick<ReportFigures, 'goalsFor' | 'players'>): string {
   const goals = players.reduce((total, player) => total + player.substituteGoals, 0)
 
-  return `Invallers maakten ${formatNumber(goals)} ${goals === 1 ? 'doelpunt' : 'doelpunten'}.`
+  return goalsFor === 1
+    ? 'Invallers maakten het enige doelpunt.'
+    : `Invallers maakten ${formatNumber(goals)} van de ${formatNumber(goalsFor)} doelpunten.`
 }
 
 /** Players by name: the family name without its prefix, then the whole name. */

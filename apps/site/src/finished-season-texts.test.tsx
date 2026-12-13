@@ -220,7 +220,7 @@ describe('the card Doelpunten per linie', () => {
 })
 
 describe('the cards with the figures of the reports in a season that is over', () => {
-  const empty: ReportFigures = { known: 0, maxMinutes: 0, played: 12, players: [], seasonHasReports: true }
+  const empty: ReportFigures = { goalsFor: 0, known: 0, maxMinutes: 0, played: 12, players: [], seasonHasReports: true }
   const props = { competition: 'league', competitions: ['Eredivisie'], figures: empty, season: over } as const
 
   it.each([

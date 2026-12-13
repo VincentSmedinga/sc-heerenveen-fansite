@@ -11504,13 +11504,17 @@
 - **Waarom:** alleen een rij met één speler kan openen.
 - **Alternatieven:** gedeelde rijen houden, dan kun je de meeste spelers met één doelpunt niet openen.
 
-## De zin boven Invallers die scoorden telt de doelpunten
+## De zin boven Invallers die scoorden zet de doelpunten van invallers tegenover al onze doelpunten
 
-- **Datum:** 13 december 2026
-- **Besluit:** onder de kop staat "Invallers maakten 11 doelpunten.", over alle spelers, ook buiten de vijf plaatsen (#2098).
-  De zinnen zonder doelpunt blijven.
-- **Waarom:** het gaat op deze kaart om de doelpunten die invallers maakten, en de spelers staan al in de tabel.
-- **Alternatieven:** het aantal spelers, zoals eerst.
+- **Datum:** 14 december 2026
+- **Besluit:** onder de kop staat "Invallers maakten 11 van de 45 doelpunten." (#2098).
+  Het eerste getal telt de doelpunten van alle invallers, ook buiten de vijf plaatsen.
+  Het tweede telt de doelpunten van sc Heerenveen in de wedstrijden met een verslag dat `klaar` is, in de gekozen competitie, met de eigen doelpunten van de tegenstander erbij.
+  Was er maar één doelpunt en maakte een invaller dat, dan staat er "Invallers maakten het enige doelpunt.".
+  De zinnen zonder doelpunt van een invaller blijven.
+- **Waarom:** zo zie je welk deel van de doelpunten van de bank kwam.
+  Beide getallen gaan over dezelfde wedstrijden als de kaart.
+- **Alternatieven:** alleen de doelpunten van invallers, "Invallers maakten 11 doelpunten." (eerst gekozen, op 13 december 2026); het aantal spelers, zoals daarvoor; alle doelpunten van het seizoen, ook uit wedstrijden zonder verslag (dan vergelijk je twee verschillende reeksen wedstrijden).
 
 ## De wedstrijden onder een invaller komen uit dezelfde vraag als zijn aantal
 

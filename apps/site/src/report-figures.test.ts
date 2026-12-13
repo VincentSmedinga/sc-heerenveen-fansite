@@ -54,11 +54,14 @@ describe('rankedPlaces', () => {
     expect(row!.players[0].matches).toEqual([expect.objectContaining({ id: 3 })])
   })
 
-  it('counts the goals of all substitutes in the sentence over the card, also with one goal', () => {
+  it('says in the sentence over the card how many of our goals the substitutes scored', () => {
     const scorer = (id: number, substituteGoals: number) => reportPlayer(id, `Speler ${id}`, { substituteGoals })
+    const sentence = (goalsFor: number, ...goals: number[]) =>
+      substituteGoalsSentence({ goalsFor, players: goals.map((count, index) => scorer(index, count)) })
 
-    expect(substituteGoalsSentence([scorer(1, 1)])).toBe('Invallers maakten 1 doelpunt.')
-    expect(substituteGoalsSentence([scorer(1, 3), scorer(2, 0), scorer(3, 8)])).toBe('Invallers maakten 11 doelpunten.')
+    expect(sentence(45, 3, 0, 8)).toBe('Invallers maakten 11 van de 45 doelpunten.')
+    expect(sentence(45, 1)).toBe('Invallers maakten 1 van de 45 doelpunten.')
+    expect(sentence(1, 1)).toBe('Invallers maakten het enige doelpunt.')
   })
 
   it('ranks the whole matches, the times a player went off and the times he came on, each from the most down', () => {

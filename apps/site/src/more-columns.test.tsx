@@ -203,6 +203,7 @@ describe('the columns of the other tables that hide some (#1782)', () => {
         competition="all"
         competitions={['Eredivisie']}
         figures={{
+          goalsFor: 0,
           known: 1,
           maxMinutes: 90,
           played: 1,

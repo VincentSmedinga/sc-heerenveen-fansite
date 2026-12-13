@@ -223,7 +223,7 @@ describe('the page /spelers/speeltijd', () => {
     })
 
     it('counts the goals of the substitutes under the heading', async () => {
-      expect(cardText(await render(), 'invallers-die-scoorden')).toContain('Invallers maakten 4 doelpunten.')
+      expect(cardText(await render(), 'invallers-die-scoorden')).toContain('Invallers maakten 4 van de 21 doelpunten.')
     })
 
     it('gives every player a row of their own on a shared place, without an arrow before JavaScript runs', async () => {

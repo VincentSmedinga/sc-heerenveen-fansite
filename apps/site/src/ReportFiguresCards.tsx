@@ -143,8 +143,8 @@ const rankings = {
     emptyOver: (season: string) => `In ${season} scoorde geen invaller.`,
     heading: 'Invallers die scoorden',
     // The goals and not the players, over all of them, also those outside the top five.
-    line: (_total: number, figures: ReportFigures) => substituteGoalsSentence(figures.players),
-    topLine: (_total: number, figures: ReportFigures) => substituteGoalsSentence(figures.players),
+    line: (_total: number, figures: ReportFigures) => substituteGoalsSentence(figures),
+    topLine: (_total: number, figures: ReportFigures) => substituteGoalsSentence(figures),
     unknown: 'de invallers',
   },
   wholeMatches: {

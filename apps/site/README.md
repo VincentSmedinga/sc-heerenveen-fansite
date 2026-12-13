@@ -811,7 +811,7 @@ Een kaart zonder inhoud in de gekozen competitie ontbreekt.
 De kaarten Alle spelers, Assists, Minuten, Invallers die scoorden, Kaarten, Doelmannen, Negentig minuten, Starters en Finishers staan hier niet: we hebben de opstellingen van alle seizoenen niet.
 De kaarten Alle spelers, Assists, Minuten, Invallers die scoorden, Kaarten, Doelmannen, Negentig minuten, Starters en Finishers (`AllPlayersCard`, `RankingCard` en `GoalkeepersCard` in `src/ReportFiguresCards.tsx`, #832, #1224, #1881, #1893 en #1894) staan op Speeltijd, alleen bij een seizoen met minstens één verslag dat `klaar` is (zie hieronder).
 Op Invallers die scoorden heeft elke speler een eigen rij, ook op een gedeelde plaats, die opent met de wedstrijden waarin de speler als invaller scoorde (`substituteMatches` van `readPlayerReportStats` en `substituteMatchesOf` in `src/scorer-matches.ts`, #2098).
-De zin boven die tabel telt de doelpunten van alle invallers.
+De zin boven die tabel zet de doelpunten van de invallers tegenover al onze doelpunten uit dezelfde verslagen.
 Negentig minuten telt de wedstrijden waarin een speler in de basis stond, niet werd gewisseld en geen rode of geel-rode kaart kreeg (`wholeMatches` van `readPlayerReportStats`); Starters en Finishers tellen de kolommen gewisseld en ingevallen van Alle spelers.
 De tabel Alle spelers heeft de kolommen minuten, basis, gewisseld, ingevallen, doelpunten, assists, geel en rood, in die volgorde.
 Ze lezen alleen de verslagen (`getSeasonReportFigures` in `src/season-report-figures.ts`, vijf minuten bewaard per seizoen en keuze, met `readPlayerReportStats` van `@fansite/db/match-reports`), volgen de schakelaar, en zeggen onder de kaart van hoeveel gespeelde wedstrijden ze geen verslag hebben, met "Bron: eigen administratie".
