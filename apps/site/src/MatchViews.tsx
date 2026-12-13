@@ -1721,8 +1721,8 @@ export type MatchLineMatch = Omit<PublicMatch, 'attendance' | 'referee'>
 /**
  * A match as the design system shows it (`Match`), with the time in Dutch time. This is the one
  * line for a list of matches: Programma, Uitslagen and the matches against a club all use it,
- * so a match looks the same wherever it stands. A list that runs over seasons asks for
- * `withYear`, which gives the day of a played match its year (see `matchMoment`).
+ * so a match looks the same wherever it stands. A played match has its day and year, without
+ * the weekday (see `matchMoment`).
  */
 export function MatchLine({
   attendance,
@@ -1735,7 +1735,6 @@ export function MatchLine({
   reportHref,
   withCompetition = true,
   withStadium = false,
-  withYear = false,
 }: {
   /** The number of spectators, for the line under the clubs; only a played match shows it. */
   attendance?: null | number | undefined
@@ -1760,7 +1759,6 @@ export function MatchLine({
   withCompetition?: boolean
   /** Whether the line under the clubs names the stadium, when it is known. */
   withStadium?: boolean
-  withYear?: boolean
 }) {
   const common = {
     competition: withCompetition ? match.competition : undefined,
@@ -1780,7 +1778,7 @@ export function MatchLine({
     return (
       <Match
         {...common}
-        {...matchMoment(match, now, { withYear })}
+        {...matchMoment(match, now)}
         {...(reportHref === undefined ? {} : { reportHref })}
         status="result_unknown"
       />
@@ -1790,7 +1788,7 @@ export function MatchLine({
     const result = {
       ...common,
       attendance,
-      ...matchMoment(match, now, { withYear }),
+      ...matchMoment(match, now),
       extraTime: match.extraTime,
       goals: match.goals,
       goalsAgainst: match.goalsAgainst,

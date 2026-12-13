@@ -119,7 +119,7 @@ function MatchLine({ href, match, now }: { href: string | undefined; match: AllM
       ) : null}
     </>
   )
-  const { dateTime, time } = matchMoment(match, now, { withYear: true })
+  const { dateTime, time } = matchMoment(match, now)
 
   return (
     <>

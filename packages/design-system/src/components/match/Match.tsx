@@ -233,9 +233,9 @@ type MatchWithTimeProps = MatchBaseProps & {
    */
   dateTime: string
   /**
-   * The time as a visitor reads it, in Dutch time: `zo 1 nov 14:30` for a kick-off, `zo 25 okt`
-   * for a day, or `weekend 12–14 februari` while the time is not known yet. The component
-   * writes it as given and knows no time zone.
+   * The time as a visitor reads it, in Dutch time: `zo 1 nov 14:30` for a kick-off still to
+   * come, `25 okt 2026` for a match that was played, or `weekend 12–14 februari` while the time
+   * is not known yet. The component writes it as given and knows no time zone.
    */
   time: string
 }
@@ -270,7 +270,7 @@ const separator = (
  *
  * A match has at most two small lines of its own, each with a fixed order. A match with a
  * result, a live one too, has above the clubs the competition, the round and the day
- * ("Eredivisie · Speelronde 9 · za 24 okt 2015"), and under the clubs and the scorers the
+ * ("Eredivisie · Speelronde 9 · 24 okt 2015"), and under the clubs and the scorers the
  * stadium, the spectators and the referee ("Abe Lenstra Stadion · 26.100 toeschouwers · Danny
  * Makkelie"), each only when known, for lists that want that detail; without them there is no
  * such line. A match without a result puts the day (or the

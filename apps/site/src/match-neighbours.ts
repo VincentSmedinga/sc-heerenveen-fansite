@@ -48,7 +48,7 @@ export async function getMatchNeighbours(id: number, now: Date) {
  * The properties of one side of the card. A match with a result has its stand from our side
  * (and the shoot-out when there was one). Any other match has no stand and no colour: "Live"
  * while it is being played, "Uitgesteld", "Geannuleerd", "Uitslag onbekend", and otherwise its
- * day in the short form of the lists, without the time.
+ * day in the short form of the lists, without the time (see `matchMoment`).
  */
 export function neighbourOf(match: MatchInSequence, href: string | undefined, now: Date): MatchNeighbour {
   const base = { club: match.opponent, home: match.home, ...(href === undefined ? {} : { href }) }
@@ -80,7 +80,7 @@ export function neighbourOf(match: MatchInSequence, href: string | undefined, no
     return { ...base, state: 'Live' }
   }
 
-  const day = matchMoment({ ...match, status: 'played' }, now)
+  const day = matchMoment(match, now, { withoutTime: true })
 
   return { ...base, state: day.time, stateDateTime: day.dateTime }
 }

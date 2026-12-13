@@ -441,7 +441,7 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
 
 Een wedstrijd is een `Match` uit het designsysteem, de stand een `StandingsTable`.
 De aftrap staat in Nederlandse tijd (`src/match-format.ts`), zoals "zo 1 nov 14:30", met het jaar als dat niet dit jaar is.
-Is de aftrap nog niet bekend, dan staat er het weekend, zoals "weekend 12–14 februari", uit `date_text`; een uitslag heeft alleen de dag.
+Is de aftrap nog niet bekend, dan staat er het weekend, zoals "weekend 12–14 februari", uit `date_text`; een uitslag heeft alleen de datum met het jaar, zoals "18 okt 2026", zonder weekdag.
 Onderaan de zijbalk staat de bronvermelding (`WikipediaCredit`) in een doorzichtige kaart (`Card` met `surface="transparent"`), zodat de tekst op één lijn staat met de tekst in de kaarten erboven.
 Ze staat dicht, op elke pagina en voor elk aantal pagina's: een `details` met een `summary` die "Bron: Wikipedia" zegt, zonder link.
 De link naar de pagina van een stand heet "Eerste divisie 1992/93" als de titel van de pagina met "Eerste divisie" begint, en anders "Eredivisie 2026/27" (`creditName` in `src/match-format.ts`).
@@ -456,7 +456,7 @@ De zinnen over onze eigen gegevens (`edited`, en `wikidata` voor de pagina Spele
 Onze bronnen heeft er de kaart "Wedstrijden, standen en spelers" voor (anker `wedstrijden-en-spelers`), zonder lijst van artikelen: die staan in de uitklap van elke pagina.
 Een pagina met pagina's van Wikipedia (voor de stand) noemt Wikipedia altijd.
 De lijst van de tegenstanders noemt de bronnen van alle wedstrijden in de database (`getMatchSource`).
-Een gespeelde wedstrijd toont alleen de dag, ook zonder aftrap in de database, dus een wedstrijd uit het archief heeft nooit "tijd nog niet bekend" of een weekend.
+Een gespeelde wedstrijd toont alleen de datum met het jaar, ook zonder aftrap in de database, dus een wedstrijd uit het archief heeft nooit "tijd nog niet bekend" of een weekend.
 Ze werkt zonder JavaScript en met het toetsenbord.
 Ze linkt niet naar de geschiedenis van die pagina's: Wikipedia ziet een link naar het artikel als een goede bronvermelding, en de auteurs staan in de geschiedenis van het artikel.
 Onder de twee blokken op de homepage staat alleen "Bron: Wikipedia".
@@ -1004,7 +1004,7 @@ Heeft een naam een toelichting, dan staat onder de regel het uitklapblok "Over d
 De wedstrijden van de lijsten tonen de naam die in het seizoen van de wedstrijd gold; de database bepaalt die (zie _De namen van een club_ in de README van `@fansite/db`).
 De pagina heeft twee kolommen.
 De hoofdkolom heeft de keuze voor de competitie en de kaart Wedstrijden op het witte vlak: elke wedstrijd tegen de club, de nieuwste eerst, als `Match` (`MatchLine` in `src/MatchViews.tsx`, dezelfde code als Uitslagen).
-Een gespeelde wedstrijd toont wat hij bij Uitslagen toont: de doelpuntenmakers waar we ze kennen, verlenging en strafschoppen, met de competitie en de ronde in de regel en de dag met het jaar (`withYear` van `matchMoment` in `src/match-format.ts`), zodat een wedstrijd uit een eerder seizoen te herkennen is.
+Een gespeelde wedstrijd toont wat hij bij Uitslagen toont: de doelpuntenmakers waar we ze kennen, verlenging en strafschoppen, met de competitie en de ronde in de regel en de datum met het jaar (`matchMoment` in `src/match-format.ts`), zodat een wedstrijd uit een eerder seizoen te herkennen is.
 Een regel met het seizoen boven de wedstrijd is er niet meer.
 De regel noemt de club zoals Wikipedia hem in die wedstrijd schreef, en onder de lijst staat de legenda van de afkortingen die erin voorkomen (`MatchLegend`).
 De scorers komen uit dezelfde bron als bij Uitslagen: `listClubMatches` leest ze met dezelfde hulpfunctie als `listSeasonMatches`.

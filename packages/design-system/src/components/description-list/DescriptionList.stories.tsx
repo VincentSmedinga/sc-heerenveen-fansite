@@ -120,7 +120,7 @@ export const WithMatches = meta.story({
           opponent="Voorbeeld United"
           round="Speelronde 2"
           status="played"
-          time="zo 25 okt"
+          time="25 okt 2026"
         />
       </DescriptionList.Item>
       <DescriptionList.Item term="Vroegste doelpunt">
@@ -134,7 +134,7 @@ export const WithMatches = meta.story({
           opponent="Testclub"
           round="Speelronde 3"
           status="played"
-          time="zo 1 nov"
+          time="1 nov 2026"
         />
       </DescriptionList.Item>
       <DescriptionList.Item term="Langste reeks zonder nederlaag">

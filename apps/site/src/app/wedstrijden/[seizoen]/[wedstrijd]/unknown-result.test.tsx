@@ -75,7 +75,7 @@ describe('the page of a match without a result (#1622)', () => {
     expect(text).toContain('Uitslag onbekend')
     expect(text).toContain('sc Heerenveen')
     expect(text).toContain('Testdorp FC')
-    expect(text).toContain('8 maart 1992')
+    expect(text).toContain('Datum zo 8 mrt 1992')
     expect(text).toContain('Speelronde 27')
     expect(text).not.toMatch(/\d–\d|Eindstand|Ruststand|Opstelling/u)
   })
