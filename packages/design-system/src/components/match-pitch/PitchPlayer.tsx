@@ -89,8 +89,23 @@ const cardIcons: Record<PitchPlayerCard['kind'], MatchIconName> = {
   'yellow-red-card': 'yellowRedCard',
 }
 
-const fullName = (name: MatchPlayerName) =>
+/** The whole name of a player, as a sentence for a screen reader says it. */
+export const pitchFullName = (name: MatchPlayerName) =>
   [name.givenName, name.surname].filter((part) => part !== undefined && part !== '').join(' ')
+
+/**
+ * What stands under a disc: the `shortName` or the surname, with the lead of a namesake before
+ * it, and the given name for a player without either.
+ */
+export const pitchShownName = (name: MatchPlayerName, lead: string | undefined, shortName: string | undefined) => {
+  const surname = shortName ?? (name.surname === '' ? undefined : name.surname)
+
+  return surname === undefined
+    ? (name.givenName ?? '')
+    : lead === undefined || lead === ''
+      ? surname
+      : `${lead} ${surname}`
+}
 
 /**
  * The sentence a screen reader hears for a player, such as "Bram Visser, rugnummer 1,
@@ -99,7 +114,7 @@ const fullName = (name: MatchPlayerName) =>
  * no word about the number.
  */
 export function pitchPlayerSentence(player: PitchPlayerData): string {
-  const parts = [fullName(player.name)]
+  const parts = [pitchFullName(player.name)]
 
   if (player.shirtNumber !== null) {
     parts.push(`rugnummer ${player.shirtNumber}`)
@@ -181,9 +196,7 @@ export const PitchPlayer = ({
     substitutedOffAt,
   }
   const arc = pitchRingArc(player, extraTime)
-  const surname = shortName ?? (name.surname === '' ? undefined : name.surname)
-  const shownName =
-    surname === undefined ? (name.givenName ?? '') : lead === undefined || lead === '' ? surname : `${lead} ${surname}`
+  const shownName = pitchShownName(name, lead, shortName)
 
   return (
     <li

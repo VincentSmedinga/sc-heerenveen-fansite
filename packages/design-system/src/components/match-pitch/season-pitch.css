@@ -1,0 +1,133 @@
+/*
+ * The pitch with who stood where in a season (SeasonPitch). It draws our half of the match
+ * pitch with the classes of match-pitch.css and pitch-player.css, always upright: it has a
+ * container of its own, so it never lies down as the match pitch does on a wide card. Here the
+ * discs are as large as on a wide match pitch on every screen, and smaller only where the
+ * columns are too narrow for them, with the figure, the ring and the gap to scale. Under the
+ * second name stands its own share. The table of the places has its look here too.
+ */
+
+@layer hf.components {
+  .hf-season-pitch {
+    container: hf-season-pitch / inline-size;
+    display: grid;
+    gap: var(--hf-space-s);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The room of the first and last row follows the disc: the column of the narrowest row. */
+  .hf-season-pitch .hf-season-pitch-field {
+    --hf-pitch-dot: min(3rem, var(--hf-season-pitch-column));
+  }
+
+  /*
+   * In a player, 100cqi is the width of its column. A disc that is narrower than 48 pixels, such
+   * as with five in a row on a narrow phone or with larger text, keeps the proportions.
+   */
+  .hf-season-pitch .hf-pitch-player-disc {
+    --hf-pitch-dot: min(3rem, 100cqi);
+    --hf-pitch-ring: min(0.1875rem, 6.25cqi);
+    --hf-pitch-gap: min(0.125rem, 4.1667cqi);
+  }
+
+  /* "100%" fits in the disc: the number is smaller than the shirt number, the sign more so. */
+  .hf-season-pitch .hf-pitch-player-number {
+    --hf-season-pitch-disc-font-size: min(var(--hf-season-pitch-figure-font-size), 27cqi);
+
+    font-size: var(--hf-season-pitch-disc-font-size);
+    letter-spacing: -0.01em;
+  }
+
+  .hf-season-pitch-percent {
+    font-size: 0.72em;
+    padding-inline-start: 1px;
+  }
+
+  .hf-season-pitch .hf-pitch-player-name {
+    gap: 1px;
+  }
+
+  .hf-season-pitch .hf-season-pitch-second {
+    color: var(--hf-colour-text-secondary);
+    font-weight: var(--hf-body-font-weight);
+    letter-spacing: -0.01em;
+    padding-inline: 0;
+  }
+
+  /* The share never breaks: in a very narrow column it gets smaller instead. */
+  .hf-season-pitch .hf-season-pitch-share {
+    --hf-season-pitch-second-font-size: min(var(--hf-season-pitch-share-font-size), 40cqi);
+
+    font-size: var(--hf-season-pitch-second-font-size);
+    white-space: nowrap;
+  }
+
+  .hf-season-pitch-legend {
+    color: var(--hf-colour-text-secondary);
+    display: grid;
+    font-size: var(--hf-meta-font-size);
+    gap: var(--hf-space-xs);
+    line-height: var(--hf-meta-line-height);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    > li {
+      align-items: center;
+      display: flex;
+      gap: var(--hf-space-s);
+
+      /* Anywhere: the words beside the key must get narrower than their longest word. */
+      overflow-wrap: anywhere;
+    }
+  }
+
+  /* The key of each line in a column of its own, as wide as the disc with its ring. */
+  .hf-season-pitch-key {
+    display: flex;
+    flex: none;
+    inline-size: 1.75rem;
+    justify-content: center;
+
+    > .hf-match-pitch-legend-disc {
+      margin: 0;
+    }
+  }
+
+  /*
+   * A table in the size of meta text, with a line above each place and none between its
+   * players. The names wrap, and the figures keep their own width.
+   */
+  .hf-season-pitch-table {
+    font-size: var(--hf-meta-font-size);
+    line-height: var(--hf-meta-line-height);
+
+    /* Less room above and below than in a table of figures; the room at the sides stays. */
+    :is(th, td) {
+      padding-block: var(--hf-space-xs);
+    }
+
+    thead th {
+      font-weight: var(--hf-body-font-weight);
+    }
+
+    tbody tr {
+      border-block-start: 0;
+    }
+
+    tbody tr:first-child {
+      border-block-start: 1px solid;
+      border-block-start-color: var(--hf-card-line, var(--hf-colour-border-default));
+    }
+
+    tbody tr:first-child th {
+      font-weight: var(--hf-strong-font-weight);
+      padding-block-start: var(--hf-space-s);
+    }
+
+    /* Larger text on a phone: a long name breaks, and the table never gets wider than its card. */
+    td:first-child {
+      overflow-wrap: anywhere;
+    }
+  }
+}

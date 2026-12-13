@@ -121,6 +121,15 @@
     --hf-figure-font-size: 1.125rem;
 
     /*
+     * The share of the matches in the disc of a season pitch: a step smaller than a shirt number,
+     * so "100%" fits. The pitch makes it smaller with its disc where a column is narrow.
+     */
+    --hf-season-pitch-figure-font-size: 0.8125rem;
+    --hf-season-pitch-disc-font-size: var(--hf-season-pitch-figure-font-size);
+    --hf-season-pitch-share-font-size: 1em;
+    --hf-season-pitch-second-font-size: var(--hf-season-pitch-share-font-size);
+
+    /*
      * A large figure: on a question card, the total in the hole of a donut or of a shoot-out,
      * the points and the large prediction, the fields of a score and the digits of a code
      */

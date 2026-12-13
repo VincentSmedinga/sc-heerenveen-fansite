@@ -13,6 +13,8 @@ export type PlayerDiscProps = {
    * with it, and the number is black or white. Anything else leaves the disc open.
    */
   colour?: string | undefined
+  /** What stands in the disc instead of the shirt number, such as a share of the matches. */
+  figure?: ReactNode
   /** Whether he plays for sc Heerenveen: the disc is filled in our blue for them. */
   ours: boolean
   /** His shirt number, or empty for a player without one: the disc then has no figure. */
@@ -27,7 +29,7 @@ export type PlayerDiscProps = {
  * drawing only, and the component that uses it hides it from a screen reader.
  * pitch-player.css gives it its look.
  */
-export const PlayerDisc = ({ arc, children, colour, ours, shirtNumber }: PlayerDiscProps) => {
+export const PlayerDisc = ({ arc, children, colour, figure, ours, shirtNumber }: PlayerDiscProps) => {
   const club = ours ? undefined : checkedClubColour(colour)
 
   return (
@@ -47,7 +49,7 @@ export const PlayerDisc = ({ arc, children, colour, ours, shirtNumber }: PlayerD
         className="hf-pitch-player-ring"
         style={{ '--hf-ring-length': `${arc.length}deg`, '--hf-ring-start': `${arc.start}deg` } as CSSProperties}
       />
-      <span className="hf-pitch-player-number">{shirtNumber}</span>
+      <span className="hf-pitch-player-number">{figure ?? shirtNumber}</span>
       {children}
     </span>
   )
