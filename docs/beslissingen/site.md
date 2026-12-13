@@ -2966,6 +2966,7 @@
 - **Alternatieven:** de hele lijst (#727, groter).
   Een vaste tien rijen met afkappen van gelijke plekken (willekeurig).
 - **Later:** dit vult _Doelpuntenmakers staan op één plek: Spelers_ (6 november 2026) aan: Spelers heeft nu de lijst van het seizoen en de top 10 aller tijden.
+- **Later:** zie _Een lijst over alle seizoenen die een kaart afkapt, staat heel op een eigen pagina_ (13 december 2026, #2056): de kaart houdt de top 10, en de hele lijst staat op `/spelers/doelpunten/alle/doelpuntenmakers`, met onder aan de kaart een link erheen.
 
 ## Op de homepage staat Wedstrijden boven het forum
 
@@ -8735,6 +8736,8 @@
   Uitklappers die iets anders verbergen dan de rest van dezelfde lijst blijven een `Disclosure`.
 - **Waarom:** het is één lijst, met één bijschrift, doorlopende plaatsen en sorteren over alle regels.
 - **Alternatieven:** de twee delen houden.
+- **Later:** zie _Een lijst over alle seizoenen die een kaart afkapt, staat heel op een eigen pagina_ (13 december 2026, #2056): de kaart met de doelpuntenmakers van alle seizoenen heeft geen knop "Toon de top 25" meer, en linkt naar de pagina met de hele lijst.
+  De andere kaarten houden hun knop tot hun lijst een eigen pagina krijgt.
 
 ## De kaart Cijfers van de fans volgt het seizoen van de pagina
 
@@ -9220,6 +9223,8 @@
 - **Waarom:** de lijsten blijven lang, telefoons blijven smal en tekst kan groter.
 - **Alternatieven:** alles tonen op de ruimere pagina's.
 - **Later:** zie _De nul gehouden toont bij een seizoen twee lijsten, Thuis en Uit_ (7 december 2026, #2002): De nul gehouden heeft geen "Laad 5 meer" meer, en toont alle wedstrijden van een seizoen.
+- **Later:** zie _Een lijst over alle seizoenen die een kaart afkapt, staat heel op een eigen pagina_ (13 december 2026, #2056): een afgekapte lijst over alle seizoenen krijgt wel een eigen pagina met de hele lijst.
+  De knoppen voor verborgen kolommen en de lijsten van een enkel seizoen blijven zoals ze zijn.
 
 ## Het meest op Rondom is de drukste thuiswedstrijd
 
@@ -11079,3 +11084,29 @@
   - De rechterkolom van Historie noemt de kaart ook voor een schermlezer: "de Eredivisie sinds 1990/91".
   - `Dordrecht '90` telt de optelsom meteen bij FC Dordrecht, ook voordat de import de twee clubs heeft samengevoegd (zie _Dordrecht '90 en FC Dordrecht zijn één club_ in `importer.md`).
   - De verzonnen gegevens van de controles krijgen een eindstand van 1994/95, met 2 punten per zege, aftrek en een club met een lange naam.
+
+## Een lijst over alle seizoenen die een kaart afkapt, staat heel op een eigen pagina
+
+- **Datum:** 13 december 2026
+- **Besluit:** zes lijsten over alle seizoenen die een kaart op een themapagina afkapt, krijgen elk een eigen pagina met de hele lijst (#2055), te beginnen met de doelpuntenmakers (#2056).
+  - Alleen een afgekapte lijst over alle seizoenen krijgt zo'n pagina.
+  - De kaart houdt haar kop, anker, afbeelding om te delen en korte top, en krijgt onder aan een link naar de hele lijst, met het aantal erin.
+    Die link staat er alleen als de kaart niet alles toont.
+  - Het adres is dat van de themapagina van alle seizoenen met één Nederlands woord erachter, zoals `/spelers/doelpunten/alle/doelpuntenmakers`.
+  - Boven de kop staat een link terug naar de kaart van die lijst, met de keuze van competitie.
+  - De pagina heeft de keuze van competitie, en geen keuze van seizoen en geen kerncijfers.
+  - De hele lijst staat in één tabel, in één kaart zonder kop, die zo breed is als de brede kolom van een themapagina.
+  - Gelijke aantallen krijgen elk een eigen regel, en de plaats staat er één keer.
+  - De eerste pagina bouwt ook wat de zes delen (`src/ListPage.tsx`).
+- **Waarom:** de themapagina blijft kort en de hele lijst heeft een eigen adres.
+  Een lijst van 241 doelpuntenmakers was verder dan de 25 nergens te zien.
+  Een pagina is op een telefoon niet breder dan een kaart, dus voor verborgen kolommen lost ze niets op.
+  Een tabel met weinig kolommen wordt over de hele breedte moeilijk te volgen, en in één tabel is de lijst te doorzoeken met één kop.
+  `ShowAll` wees een link af die dezelfde pagina opnieuw laadt, en dit is een andere pagina met een eigen kop.
+- **Alternatieven:** een pagina voor elke kaart die iets verbergt, ook per seizoen; alles in de kaart tonen; een aparte kaart met alleen een link, zoals bij de Eredivisie; een eigen onderdeel in het menu; alleen de balk onder het menu als weg terug; de pagina over de hele breedte; een tabel tot ongeveer plaats 60 met daaronder alleen namen per aantal; de namen van een gedeelde plaats samen in één regel; de knop houden en hem alle doelpuntenmakers laten tonen; eerst een issue met alleen het sjabloon.
+- **Keuzes bij het bouwen** (13 december 2026):
+  - De link onder aan de kaart staat niet in de afbeelding om te delen, zoals de knop die hij vervangt.
+  - Een competitie zonder één wedstrijd telt alle wedstrijden, zoals op de themapagina.
+    De zin "We hebben nog geen doelpuntenmakers." staat er dus alleen als er wedstrijden in de competitie zijn en niemand daarin scoorde.
+  - Zonder iets te kiezen heeft de pagina geen lege ruimte voor de keuze.
+  - Bij één speler zegt de regel onder de kop "Met de jaren bij de club.", niet "Met hun jaren".

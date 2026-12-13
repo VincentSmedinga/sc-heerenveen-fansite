@@ -1,0 +1,102 @@
+import type { ReactNode } from 'react'
+
+import { Card, CardLink, Contents, Heading, Link, Page, Text } from '@fansite/design-system'
+
+import { type CompetitionChoice, competitionQuery } from './competition'
+import { CompetitionSwitch } from './CompetitionSwitch'
+import { competitionOptionsOf, type ScoredMatch } from './matches'
+
+/**
+ * The list pages: a list over all seasons that a card of a theme page only shows the top of,
+ * whole, on a page of its own (#2055). This file is what they share: the layout (`ListPage`)
+ * and the link from the card to the page (`ListLink`).
+ */
+
+/**
+ * The last line of a card: the link to the list page that has the whole list. It keeps the
+ * choice of competition, and it is left out of the image of the card, like the other ways to
+ * see more.
+ */
+export function ListLink({
+  children,
+  competition,
+  path,
+}: {
+  /** What the link says, such as `Alle 241 doelpuntenmakers`. */
+  children: string
+  competition: CompetitionChoice
+  /** The address of the list page, without a choice. */
+  path: string
+}) {
+  return (
+    <Contents data-hf-card-share-skip="">
+      <CardLink href={`${path}${competitionQuery(competition)}`}>{children}</CardLink>
+    </Contents>
+  )
+}
+
+/**
+ * The layout of a list page: a link back to the card of the list on its theme page, the
+ * heading with one line under it, the choice of competition, one card without a heading and
+ * the credit. The source order is the order on a phone, in one column, and the order of the
+ * keyboard. On a wide screen the choice stands beside the heading, and the card is as wide as
+ * the main column of a theme page (see `ThemePage`). Without anything to choose there is no
+ * switch.
+ */
+export function ListPage({
+  address,
+  back,
+  children,
+  competition,
+  credit,
+  line,
+  matches,
+  title,
+}: {
+  /** The address of the page, without a choice. */
+  address: string
+  /** The theme page to go back to, and the card on it that leads here. */
+  back: { anchor: string; label: string; path: string }
+  /** What the card holds: the whole list, or a sentence when there is nothing to show. */
+  children: ReactNode
+  competition: CompetitionChoice
+  /** The credit of the sources. */
+  credit?: ReactNode
+  /** One line of small text under the heading. A page with nothing to count has none. */
+  line?: string | undefined
+  /** The matches of all seasons, which say what there is to choose. */
+  matches: readonly Omit<ScoredMatch, 'goals'>[]
+  /** The heading of the page, its only heading. */
+  title: string
+}) {
+  const choose = competitionOptionsOf(matches).length > 0
+  const areas = {
+    narrow: ['back', 'head', ...(choose ? ['toolbar'] : []), 'list', 'credit'],
+    wide: ['back back', choose ? 'head toolbar' : 'head .', 'list .', 'credit credit'],
+  }
+
+  return (
+    <Page.Main areas={areas}>
+      <Page.Back>
+        <Text>
+          <Link href={`${back.path}${competitionQuery(competition)}#${back.anchor}`} icon="arrow-left">
+            {back.label}
+          </Link>
+        </Text>
+      </Page.Back>
+      <Page.Cell area="head">
+        <Heading level={1}>{title}</Heading>
+        {line === undefined ? null : <Text appearance="meta">{line}</Text>}
+      </Page.Cell>
+      {choose ? (
+        <Page.Toolbar>
+          <CompetitionSwitch address={address} competition={competition} matches={matches} />
+        </Page.Toolbar>
+      ) : null}
+      <Page.Cell area="list">
+        <Card as="div">{children}</Card>
+      </Page.Cell>
+      <Page.Cell area="credit">{credit}</Page.Cell>
+    </Page.Main>
+  )
+}

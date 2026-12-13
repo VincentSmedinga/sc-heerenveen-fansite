@@ -27,9 +27,8 @@ import { type NameParts, personNameParts, personSortName } from './player-name'
 /** A match of any season with its goals, as `getAllTimeMatches` gives it. */
 export type AllTimeMatch = Awaited<ReturnType<typeof listAllMatchGoals>>[number]
 
-/** How many places the card Topscorers shows, and how many after its button. */
+/** How many places the card Doelpuntenmakers shows. The page of the whole list has them all. */
 export const scorersShown = 10
-export const scorersMore = 25
 
 /** How many places the short lists of the hattricks and the penalties have. */
 export const shortListPlaces = 5
@@ -56,10 +55,10 @@ export function yearsAtClub(seasons: readonly string[] | undefined): string {
 const personOfKey = (key: string) => (key.startsWith('person:') ? Number(key.slice('person:'.length)) : undefined)
 
 /**
- * The scorers of all time: the first ten places, the places 11 to 25 for the button, how many
- * people scored, and the first season, from which the list counts. The count is the one of the
- * card of a season, so a person who scored in two seasons is one row. A player who shares the
- * last place of a part is in that part, so a place never splits over the two.
+ * The scorers of all time: every place, the first ten of them for the card, how many people
+ * scored, and the first season, from which the list counts. The count is the one of the card of
+ * a season, so a person who scored in two seasons is one row. A player who shares the tenth
+ * place is in the first ten, so a place never splits.
  */
 export function allTimeScorersOf(
   matches: readonly AllTimeMatch[],
@@ -78,7 +77,7 @@ export function allTimeScorersOf(
     }))
 
   return {
-    more: withYears(scorers.filter((scorer) => scorer.position > scorersShown && scorer.position <= scorersMore)),
+    all: withYears(scorers),
     since: matches.map((match) => match.season).sort()[0],
     top: withYears(scorers.filter((scorer) => scorer.position <= scorersShown)),
     total: scorers.length,

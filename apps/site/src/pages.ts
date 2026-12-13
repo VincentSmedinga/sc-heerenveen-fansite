@@ -93,6 +93,11 @@ export const pages = [
   },
   {
     description:
+      'Iedereen die sinds 1990/91 voor sc Heerenveen 1 scoorde, met de jaren bij de club. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/spelers/doelpunten/alle/doelpuntenmakers',
+  },
+  {
+    description:
       'De clubtopscorer van elk seizoen sinds 1990/91 en de spelers met de meeste seizoenen in de selectie. Bron: Wikipedia en het archief van de Fansite.',
     path: '/spelers/historie',
   },

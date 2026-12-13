@@ -168,9 +168,40 @@ describe('the page with all seasons, /spelers/doelpunten/alle', () => {
     expect(html).not.toContain('hf-heading-alias')
     expect(html).toContain('<th class="hf-top-scorers-years-column" scope="col">Jaren</th>')
     expect(html).toContain('De top 10 van 14 spelers die scoorden sinds 1998/99')
-    expect(html).toContain('Toon de top 25')
     expect(html).not.toContain('doelpunten-per-linie')
     expect(html).not.toContain('Op deze pagina')
+  })
+
+  it('ends the card Doelpuntenmakers with a link to the page of all scorers, with their number and the choice', async () => {
+    const card = (html: string) => {
+      const start = html.indexOf('aria-labelledby="doelpuntenmakers"')
+
+      return html.slice(start, html.indexOf('aria-labelledby="matchwinnaars"'))
+    }
+    const link = (html: string) => /<a href="([^"]*)"[^>]*>(Alle .*?)<\/a>/.exec(card(html))
+    const linkText = (html: string) => link(html)?.[2]?.replaceAll(/<[^>]*>/g, '')
+    const all = await render()
+
+    expect(link(all)?.[1]).toBe('/spelers/doelpunten/alle/doelpuntenmakers')
+    expect(linkText(all)).toBe('Alle 14 doelpuntenmakers')
+    // The last line of the card, which the image of the card leaves out.
+    expect(card(all)).toMatch(
+      /<div data-hf-card-share-skip="" class="hf-contents"><p><a [^>]*>(?:(?!<\/a>).)*<\/a><\/p><\/div><\/section>/,
+    )
+    // The card shows the first ten places, the tenth shared by two, and not the 14 players.
+    expect(card(all)).not.toContain('Toon')
+    expect(card(all).match(/<tr>/g)).toHaveLength(1 + 11)
+
+    const league = await render({ competitie: 'eredivisie' })
+
+    expect(link(league)?.[1]).toBe('/spelers/doelpunten/alle/doelpuntenmakers?competitie=eredivisie')
+  })
+
+  it('has no link under Doelpuntenmakers when the card shows every scorer', async () => {
+    const cup = await render({ competitie: 'beker' })
+
+    expect(cardOf(cup, 'doelpuntenmakers')).toContain('1 speler heeft gescoord sinds 1998/99')
+    expect(cup).not.toContain('/alle/doelpuntenmakers')
   })
 
   it('has under Records the most goals in a season and in a match, each with the season, and the fastest goal without the goals that have no minute', async () => {
