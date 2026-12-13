@@ -58,6 +58,13 @@ const facts: MatchHeaderProps['facts'] = [
   { label: 'Scheidsrechter', value: 'Pieter Maquette' },
 ]
 
+// A match that isn't over yet has its kick-off instead of the day of a match that was played.
+const factsWithKickoff: MatchHeaderProps['facts'] = facts.map((fact) =>
+  fact.label === 'Datum'
+    ? { label: 'Datum', value: <Time dateTime="2026-11-14T17:45:00Z">za 14 nov 18:45</Time> }
+    : fact,
+)
+
 export const Default = meta.story({
   args: {
     facts,
@@ -195,7 +202,7 @@ export const ScorerWithoutMinute = meta.story({
 
 export const Live = meta.story({
   args: {
-    facts,
+    facts: factsWithKickoff,
     goalsAgainst: 0,
     goalsFor: 1,
     home: true,
@@ -208,7 +215,7 @@ export const Live = meta.story({
 
 export const NotStarted = meta.story({
   args: {
-    facts,
+    facts: factsWithKickoff,
     goalsAgainst: 0,
     goalsFor: 0,
     home: true,
@@ -220,7 +227,7 @@ export const NotStarted = meta.story({
 
 export const Preview = meta.story({
   args: {
-    facts,
+    facts: factsWithKickoff,
     goalsAgainst: 0,
     goalsFor: 0,
     home: false,
