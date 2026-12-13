@@ -5,6 +5,7 @@ import { seasonOf } from '@fansite/db/season'
 import { Card, Link, type MatchHeaderFact, MatchNeighbours, Page, Text, Time } from '@fansite/design-system'
 import { cache } from 'react'
 
+import { matchMoment } from '#src/match-format'
 import { getMatchNeighbours } from '#src/match-neighbours'
 import { PreviewHeader } from '#src/MatchPreviewViews'
 import { seasonPageMetadata } from '#src/metadata'
@@ -102,12 +103,11 @@ export async function UnknownResultPage({ season: seizoen, slug }: { season: str
 
 /** The facts under the clubs: the competition, the round and the day. */
 function factsOf(match: ScheduledMatch['match']): MatchHeaderFact[] {
+  const day = matchMoment(match, new Date(), { inHeader: true })
+
   return [
     { label: 'Competitie', value: match.competition },
     { label: 'Ronde', value: match.round },
-    {
-      label: 'Datum',
-      value: <Time dateTime={match.matchDate}>{longDay.format(new Date(`${match.matchDate}T12:00:00Z`))}</Time>,
-    },
+    { label: 'Datum', value: <Time dateTime={day.dateTime}>{day.time}</Time> },
   ]
 }

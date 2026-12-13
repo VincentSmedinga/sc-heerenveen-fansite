@@ -908,11 +908,11 @@ describe('the matches and the table in the sidebar of the homepage', () => {
     expect(html).not.toContain('Speelronde 9')
     // The played match has the competition, the round and the day in its first line.
     expect(html).toMatch(
-      /hf-match-when"><span class="hf-match-part">KNVB Beker<\/span> <span aria-hidden="true">·<\/span> <span class="hf-match-part">Tweede ronde<\/span> <span aria-hidden="true">·<\/span> <span class="hf-match-part"><time[^>]*>di 20 okt<\/time>/,
+      /hf-match-when"><span class="hf-match-part">KNVB Beker<\/span> <span aria-hidden="true">·<\/span> <span class="hf-match-part">Tweede ronde<\/span> <span aria-hidden="true">·<\/span> <span class="hf-match-part"><time[^>]*>20 okt 2026<\/time>/,
     )
     expect(html).not.toMatch(/<span>(?:Thuis|Uit)<\/span>/)
     expect(html).not.toContain('Uitgesteld')
-    expect(html).toContain('di 20 okt')
+    expect(html).toContain('20 okt 2026')
     expect(html).toContain('wo 28 okt 19:45')
   })
 

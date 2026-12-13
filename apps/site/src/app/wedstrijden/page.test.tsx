@@ -339,7 +339,7 @@ describe('the page /wedstrijden', () => {
     expect(results.match(/class="hf-match"/g)).toHaveLength(3)
     expect(results.indexOf('Speelronde 9')).toBeLessThan(results.indexOf('Speelronde 8'))
     expect(results.indexOf('Speelronde 8')).toBeLessThan(results.indexOf('Speelronde 7'))
-    expect(results).toContain('zo 11 okt')
+    expect(results).toContain('>11 okt 2026</time>')
     expect(results).toContain('2–0')
   })
 
@@ -362,7 +362,7 @@ describe('the page /wedstrijden', () => {
     const results = section(await render(), 'uitslagen')
 
     expect(results).toContain(
-      '<p class="hf-meta hf-match-when"><span class="hf-match-part">Speelronde 9</span> <span aria-hidden="true">·</span> <span class="hf-match-part"><time dateTime="2026-10-11">zo 11 okt</time></span></p>',
+      '<p class="hf-meta hf-match-when"><span class="hf-match-part">Speelronde 9</span> <span aria-hidden="true">·</span> <span class="hf-match-part"><time dateTime="2026-10-11">11 okt 2026</time></span></p>',
     )
     expect(results).not.toContain('Voorbeeldpark')
     expect(results).not.toMatch(/Thuis|Uit</)

@@ -81,9 +81,7 @@ export function matchWinnerRowsOf(
   const matchOf = ({ match, minute, penalty, stoppage }: DecidedWin) => {
     const { competition, date, goalsAgainst, goalsFor, home, opponent, round, season } = match
     const id = matchKey(season, competition, round)
-    const { time } = matchMoment({ dateText: null, kickoffAt: null, matchDate: date, status: 'played' }, now, {
-      withYear: true,
-    })
+    const { time } = matchMoment({ dateText: null, kickoffAt: null, matchDate: date, status: 'played' }, now)
 
     return {
       competition,

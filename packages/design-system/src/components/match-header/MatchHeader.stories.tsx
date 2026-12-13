@@ -52,7 +52,7 @@ const meta = preview.meta({
 const facts: MatchHeaderProps['facts'] = [
   { label: 'Competitie', value: 'Eredivisie' },
   { label: 'Ronde', value: 'Speelronde 12' },
-  { label: 'Datum', value: <Time dateTime="2026-11-14T17:45:00Z">14 nov 2026 18:45</Time> },
+  { label: 'Datum', value: <Time dateTime="2026-11-14">za 14 nov 2026</Time> },
   { label: 'Stadion', value: 'Stadion Proeflaan' },
   { label: 'Toeschouwers', value: '21.022' },
   { label: 'Scheidsrechter', value: 'Pieter Maquette' },

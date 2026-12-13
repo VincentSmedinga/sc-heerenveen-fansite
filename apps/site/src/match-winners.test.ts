@@ -209,14 +209,14 @@ describe('matchWinnerRowsOf', () => {
       expect.objectContaining({
         competition: 'Eredivisie',
         date: '2012-04-07',
-        dateText: 'za 7 apr 2012',
+        dateText: '7 apr 2012',
         href: '/wedstrijden/2011-12/proef',
         minutes: [{ penalty: false, text: '88’' }],
       }),
       // The penalty that decided the cup match, and a match without a page of its own.
       expect.objectContaining({
         competition: 'KNVB Beker',
-        dateText: 'za 14 mrt 2009',
+        dateText: '14 mrt 2009',
         goalsAgainst: 1,
         goalsFor: 2,
         home: false,

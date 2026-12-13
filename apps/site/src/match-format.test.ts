@@ -51,33 +51,66 @@ describe('matchMoment', () => {
     })
   })
 
-  it('writes only the day of a match that is played, in the middle of the Dutch day', () => {
+  const played = (matchDate: string) => ({ dateText: null, kickoffAt: null, matchDate, status: 'played' }) as const
+
+  it('writes the day and the year of a match that is played, without the weekday or the time', () => {
     expect(
       matchMoment(
         { dateText: null, kickoffAt: new Date('2026-10-18T16:45:00Z'), matchDate: '2026-10-18', status: 'played' },
         now,
       ),
-    ).toEqual({ dateTime: '2026-10-18', time: 'zo 18 okt' })
+    ).toEqual({ dateTime: '2026-10-18', time: '18 okt 2026' })
   })
 
-  it('keeps the same notation for a match played more than a week ago and for one still to come', () => {
-    // The change of #428 is for publication dates; a match keeps its weekday, date and time.
-    expect(
-      matchMoment(
-        { dateText: null, kickoffAt: new Date('2026-10-04T12:15:00Z'), matchDate: '2026-10-04', status: 'played' },
-        now,
-      ),
-    ).toEqual({ dateTime: '2026-10-04', time: 'zo 4 okt' })
+  it('writes the year of a played match of this year and of another year, whatever day it is', () => {
+    expect(matchMoment(played('2026-10-04'), now).time).toBe('4 okt 2026')
+    expect(matchMoment(played('2015-10-24'), now).time).toBe('24 okt 2015')
+    expect(matchMoment(played('2027-01-10'), now).time).toBe('10 jan 2027')
+    expect(matchMoment(played('2026-10-04'), new Date('2030-03-01T10:00:00Z')).time).toBe('4 okt 2026')
+  })
+
+  it('writes a match without a known result as a played one', () => {
+    expect(matchMoment({ ...played('1992-03-08'), status: 'result_unknown' }, now)).toEqual({
+      dateTime: '1992-03-08',
+      time: '8 mrt 1992',
+    })
+  })
+
+  it('keeps the weekday of a match that is still to come', () => {
     expect(matchMoment({ ...scheduled, kickoffAt: new Date('2026-11-08T15:45:00Z') }, now)).toEqual({
       dateTime: '2026-11-08T15:45:00.000Z',
       time: 'zo 8 nov 16:45',
     })
   })
 
-  it('writes the day of a played match from the day, also when the kick-off is empty', () => {
-    expect(matchMoment({ dateText: null, kickoffAt: null, matchDate: '2027-01-10', status: 'played' }, now).time).toBe(
-      'zo 10 jan 2027',
+  it('writes the weekday and the year of a played match in the head of its page', () => {
+    expect(matchMoment(played('2026-10-18'), now, { inHeader: true })).toEqual({
+      dateTime: '2026-10-18',
+      time: 'zo 18 okt 2026',
+    })
+    expect(matchMoment(played('2015-10-24'), now, { inHeader: true }).time).toBe('za 24 okt 2015')
+    expect(matchMoment({ ...played('1992-03-08'), status: 'result_unknown' }, now, { inHeader: true }).time).toBe(
+      'zo 8 mrt 1992',
     )
+  })
+
+  it('keeps the kick-off in the head of a match that is still to come', () => {
+    expect(
+      matchMoment({ ...scheduled, kickoffAt: new Date('2026-11-01T13:30:00Z') }, now, { inHeader: true }).time,
+    ).toBe('zo 1 nov 14:30')
+  })
+
+  it('writes the weekday and the day alone for a match still to come, on the day it starts', () => {
+    expect(
+      matchMoment({ ...scheduled, kickoffAt: new Date('2026-11-01T13:30:00Z') }, now, { withoutTime: true }),
+    ).toEqual({ dateTime: '2026-11-01', time: 'zo 1 nov' })
+    expect(matchMoment({ ...scheduled, matchDate: '2027-01-16' }, now, { withoutTime: true }).time).toBe(
+      'za 16 jan 2027',
+    )
+  })
+
+  it('gives a played match its date also where the day alone is asked for', () => {
+    expect(matchMoment(played('2026-10-04'), now, { withoutTime: true }).time).toBe('4 okt 2026')
   })
 })
 

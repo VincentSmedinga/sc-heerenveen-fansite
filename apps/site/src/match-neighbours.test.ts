@@ -98,6 +98,18 @@ describe('neighbourOf', () => {
     })
   })
 
+  it('keeps the weekday of a match still to come, with its year when it is not this year', () => {
+    const upcoming = match({
+      goalsAgainst: null,
+      goalsFor: null,
+      kickoffAt: new Date('2027-01-16T13:30:00Z'),
+      matchDate: '2027-01-16',
+      status: 'scheduled',
+    })
+
+    expect(neighbourOf(upcoming, undefined, now)).toMatchObject({ state: 'za 16 jan 2027' })
+  })
+
   it('gives "Live" for a match that has begun and has no result', () => {
     const live = match({
       goalsAgainst: null,

@@ -157,9 +157,9 @@ describe('the page /spelers/doelpunten/matchwinnaars', () => {
     const html = await render()
 
     expect(winsOf(html).slice(0, 3)).toEqual([
-      expect.stringMatching(/^vr 22 apr 2005 · KNVB Beker Testdorp FC uit 0–1 .*90\+2’ str\. , strafschop$/),
-      expect.stringMatching(/^wo 18 sep 2002 · UEFA Cup Proef United thuis 1–0 .*33’$/),
-      expect.stringMatching(/^za 3 okt 1998 · Eredivisie Nepstad SV thuis 1–0 .*20’$/),
+      expect.stringMatching(/^22 apr 2005 · KNVB Beker Testdorp FC uit 0–1 .*90\+2’ str\. , strafschop$/),
+      expect.stringMatching(/^18 sep 2002 · UEFA Cup Proef United thuis 1–0 .*33’$/),
+      expect.stringMatching(/^3 okt 1998 · Eredivisie Nepstad SV thuis 1–0 .*20’$/),
     ])
     expect(winsOf(html)).toHaveLength(5)
     expect(html).toContain('<caption class="hf-visually-hidden">De zeges die Pier Proefman besliste</caption>')

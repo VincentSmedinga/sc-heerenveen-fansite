@@ -45,7 +45,8 @@ export const minuteOf = ({ minute, stoppageMinutes }: Pick<ScorerGoalOfMatch, 'm
  * goal of the player, and a goal of the opponent is not his. A match that is not played or has
  * no score is left out (`isPlayedWithScore`), so these are the goals `topScorersOf` counts. The
  * address of a match comes from `reportHrefs`, by competition and round, and is left out when
- * the match has no page. `now` decides whether the day shows its year.
+ * the match has no page. The day is written as that of any played match, with its year and
+ * without the weekday (`matchMoment`).
  */
 export function scorerMatchesOf(
   matches: readonly ScorerMatch[],
@@ -67,7 +68,7 @@ export function scorerMatchesOf(
       goalsOf.set(keyOf(goal), [...(goalsOf.get(keyOf(goal)) ?? []), goal])
     }
 
-    const { dateTime, time } = matchMoment(match, now, { withYear: false })
+    const { dateTime, time } = matchMoment(match, now)
     const href = reportHrefs.get(`${match.competition}|${match.round}`)
 
     for (const [id, goals] of goalsOf) {

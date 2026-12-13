@@ -56,7 +56,7 @@ describe('scorerMatchesOf', () => {
     expect(result.get('name:Proefman')).toEqual([
       {
         date: '2026-08-08',
-        dateText: 'za 8 aug',
+        dateText: '8 aug 2026',
         goalsAgainst: 0,
         goalsFor: 2,
         home: false,
@@ -67,7 +67,7 @@ describe('scorerMatchesOf', () => {
       },
       {
         date: '2026-08-01',
-        dateText: 'za 1 aug',
+        dateText: '1 aug 2026',
         goalsAgainst: 0,
         goalsFor: 2,
         home: true,
@@ -176,9 +176,9 @@ describe('scorerMatchesOf', () => {
     expect(topScorersOf(matches)).toMatchObject([{ goals: 2, player: 'Proefman' }])
   })
 
-  it('shows the year of a day that is not in the current year', () => {
+  it('shows the day of a played match with its year, also in another year than now', () => {
     const result = scorerMatchesOf([match('Speelronde 1', '2025-08-02', [goal('Proefman')])], 'all', noLinks, now)
 
-    expect(result.get('name:Proefman')?.[0]?.dateText).toBe('za 2 aug 2025')
+    expect(result.get('name:Proefman')?.[0]?.dateText).toBe('2 aug 2025')
   })
 })
