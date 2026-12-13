@@ -595,6 +595,7 @@ De themapagina's wijzen naar elkaar (`src/ThemeLinks.tsx`, #1818).
   Een club staat er onder haar naam van nu, ook als een stand een oudere naam gebruikt.
   De site bewaart de optelsom een uur (`getAllTimeEredivisie`).
   Zonder eindstanden staat er "We hebben nog geen eindstanden." en heeft Historie de kaart niet.
+  Boven de kop staat een link terug naar Historie (`Page.Back`).
 - **De kaarten met een link** staan onderaan de zijkolom, met een kop van niveau 2, zonder anker en zonder afbeelding om te delen:
   - "Tegen wie?" op Resultaten gaat naar Tegenstanders, met de keuze;
   - "Wie scoorden?" op Doelpunten gaat naar de cijfers van de spelers van hetzelfde seizoen of van alle seizoenen, met de keuze;

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { Heading, Page, Text } from '@fansite/design-system'
+import { Heading, Link, Page, Text } from '@fansite/design-system'
 import { cache } from 'react'
 
 import { allTimeHeading, allTimePath } from '#src/alltime-eredivisie'
@@ -10,6 +10,7 @@ import { reasonOf } from '#src/errors'
 import { pageMetadata } from '#src/metadata'
 import { OpponentsCredit } from '#src/OpponentViews'
 import { pageAreas } from '#src/page-areas'
+import { historyPath } from '#src/season-page'
 import { ServerError } from '#src/ServerError'
 import { errorMetadata } from '#src/theme-data'
 import { ThemeNotice } from '#src/ThemePage'
@@ -36,7 +37,8 @@ const loadTable = cache(async () => {
 /**
  * Eredivisie sinds 1990/91, `/wedstrijden/historie/eredivisie` (#2044): the final standings of
  * our Eredivisie seasons added up, one row per club, with no choice of season or competition.
- * It works without JavaScript.
+ * A link above the heading goes back to Historie, whose card leads here. It works without
+ * JavaScript.
  */
 export default async function AllTimeEredivisiePage() {
   const table = await loadTable()
@@ -49,7 +51,14 @@ export default async function AllTimeEredivisiePage() {
   const last = seasons.at(-1)
 
   return (
-    <Page.Main areas={pageAreas({ main: ['table', 'credit'] })}>
+    <Page.Main areas={pageAreas({ back: true, main: ['table', 'credit'] })}>
+      <Page.Back>
+        <Text>
+          <Link href={historyPath} icon="arrow-left">
+            Historie
+          </Link>
+        </Text>
+      </Page.Back>
       <Page.Cell area="head">
         <Heading level={1}>{allTimeHeading}</Heading>
         {last === undefined ? null : (

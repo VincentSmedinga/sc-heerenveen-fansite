@@ -11062,6 +11062,10 @@
     Clubs die op alle drie gelijk zijn, delen een plek en staan op alfabet.
   - De tekst boven de tabel zegt dat 2019/20 stopte in maart 2020.
   - De pagina heeft geen keuze van seizoen of competitie en geen kerncijfers, en de kaart met de tabel heeft geen kop, anker of afbeelding om te delen.
+  - Boven de kop staat een link terug, "← Historie", zoals op de pagina van een speler.
+    Hij gaat naar het begin van `/wedstrijden/historie`, zonder de keuze van competitie.
+    Eerst zou de pagina geen link terug krijgen.
+    Ze heeft hem toch, net als de pagina's die nog komen voor de lange lijsten.
 - **Waarom:** 33 clubs en tien kolommen passen beter op een eigen pagina.
   De tabel is zo de optelsom van de eindstanden per seizoen die de site al toont.
   Een half seizoen zou de stand elke week veranderen.

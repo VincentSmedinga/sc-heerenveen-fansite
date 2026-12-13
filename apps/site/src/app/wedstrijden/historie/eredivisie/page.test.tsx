@@ -79,6 +79,21 @@ describe('the page /wedstrijden/historie/eredivisie', () => {
     expect(html).not.toMatch(/<select|hf-key-figure/)
   })
 
+  it('has a link back to the top of Historie above the heading, also without standings', async () => {
+    const linkBack = async () => {
+      const html = await render()
+      const [, address, words] = /<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>.*<h1/s.exec(html) ?? []
+
+      return [address, text(words ?? '').trim()]
+    }
+
+    expect(await linkBack()).toEqual(['/wedstrijden/historie', 'Historie'])
+
+    vi.mocked(getAllTimeEredivisie).mockResolvedValue({ clubs: [], pages: [], seasons: [] })
+
+    expect(await linkBack()).toEqual(['/wedstrijden/historie', 'Historie'])
+  })
+
   it('has one table with every club, the columns in their order and the places of the ranking', async () => {
     const html = await render()
     const table = html.match(/<table.*?<\/table>/s)![0]
