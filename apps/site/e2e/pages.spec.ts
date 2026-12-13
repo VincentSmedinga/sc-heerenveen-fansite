@@ -163,6 +163,11 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/spelers/doelpunten/alle/doelpuntenmakers', status: 200 },
   { path: '/spelers/doelpunten/alle/doelpuntenmakers?competitie=eredivisie', status: 200 },
   { path: '/spelers/doelpunten/alle/doelpuntenmakers?competitie=onzin', status: 404 },
+  // The list page of every hattrick (#2059), with a choice that has none: the made-up hattricks
+  // (e2e/hattricks.ts) are of the league and the cup.
+  { path: '/spelers/doelpunten/alle/hattricks', status: 200 },
+  { path: '/spelers/doelpunten/alle/hattricks?competitie=play-offs', status: 200 },
+  { path: '/spelers/doelpunten/alle/hattricks?competitie=onzin', status: 404 },
   { path: '/spelers/doelpunten?competitie=eredivisie', status: 200 },
   { path: `/spelers/doelpunten/kies?seizoen=${earlierSeasonSlug()}&competitie=eredivisie`, status: 200 },
   { path: '/spelers/doelpunten/kies?seizoen=alle', status: 200 },

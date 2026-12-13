@@ -1,8 +1,9 @@
 // Puts the made-up headlines, discussions, episodes and articles of the accessibility checks
 // (e2e/*.ts) in the database of the .env in the root, so a build on your own computer shows a
 // full homepage, /nieuws, /nieuws/podcasts, the matches of the season before this one and our
-// place in the two seasons before that and in 1990/91 (the card Seizoen voor seizoen) and a
-// table of 1994/95 (/wedstrijden/historie/eredivisie) for `pnpm screenshots`. Run it after
+// place in the two seasons before that and in 1990/91 (the card Seizoen voor seizoen), a
+// table of 1994/95 (/wedstrijden/historie/eredivisie) and a few hattricks of the nineties
+// (/spelers/doelpunten/alle/hattricks) for `pnpm screenshots`. Run it after
 // `pnpm db:migrate` and `pnpm db:seed`, and before you start the site: the homepage keeps its
 // headlines for five minutes. `--remove` takes them out again,
 // the season before this one only while all its matches are made up, and a list of stadiums
@@ -24,6 +25,7 @@ import { addEarlierSeason } from '../e2e/earlier-season.ts'
 import { addEarlierSquad } from '../e2e/earlier-squad.ts'
 import { addEpisodes } from '../e2e/episodes.ts'
 import { addFinalPlaces } from '../e2e/final-places.ts'
+import { addHattricks } from '../e2e/hattricks.ts'
 import { addHeadlines } from '../e2e/headlines.ts'
 import { addHeldChange } from '../e2e/held-changes.ts'
 import { addOlderMeetings } from '../e2e/older-meetings.ts'
@@ -43,6 +45,7 @@ for (const add of [
   addEarlierSquad,
   addFinalPlaces,
   addAllTime,
+  addHattricks,
   addHeldChange,
   addOlderMeetings,
   addClubScorers,
