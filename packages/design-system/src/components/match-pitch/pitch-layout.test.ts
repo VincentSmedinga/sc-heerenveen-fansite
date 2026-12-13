@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { isCrowdedFormation, lineUpSize, parseFormation, pitchLayout, type PitchSpot } from './pitch-layout'
+import {
+  isCrowdedFormation,
+  isPackedFormation,
+  lineUpSize,
+  parseFormation,
+  pitchLayout,
+  type PitchSpot,
+} from './pitch-layout'
 
 // The formations the form offers, some with more rows, and the fullest rows of the old reports.
 const formations = [
@@ -57,6 +64,13 @@ describe('parseFormation', () => {
     expect(isCrowdedFormation([4, 3, 3])).toBe(false)
     expect(isCrowdedFormation([3, 5, 2])).toBe(true)
     expect(isCrowdedFormation([4, 1, 2, 1, 2])).toBe(true)
+  })
+
+  it('says which formations are packed: six or more in a row', () => {
+    expect(isPackedFormation([3, 5, 2])).toBe(false)
+    expect(isPackedFormation([4, 1, 2, 1, 2])).toBe(false)
+    expect(isPackedFormation([6, 3, 1])).toBe(true)
+    expect(isPackedFormation([2, 7, 1])).toBe(true)
   })
 })
 

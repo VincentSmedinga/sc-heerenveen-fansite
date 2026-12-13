@@ -190,6 +190,16 @@ export const FiveInARow = meta.story({
   name: 'Vijf spelers in een rij',
 })
 
+export const SixInARow = meta.story({
+  args: {
+    headingLevel: 3,
+    opponent: opponent('4-4-2'),
+    ours: ours('6-3-1'),
+  },
+  decorators: [phone],
+  name: 'Zes spelers in een rij',
+})
+
 export const FiveRows = meta.story({
   args: {
     headingLevel: 3,

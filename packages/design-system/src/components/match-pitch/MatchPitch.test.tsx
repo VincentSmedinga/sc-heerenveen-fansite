@@ -215,6 +215,16 @@ describe('MatchPitch', () => {
     expect(rows.container.querySelector('.hf-match-pitch-crowded')).not.toBeNull()
   })
 
+  it('marks a pitch with six or more in a row, of either team, as packed too', () => {
+    const five = renderPitch(team('sc Heerenveen', '3-5-2'), team('Testdorp FC', '4-4-2'))
+    const six = renderPitch(team('sc Heerenveen', '6-3-1'), team('Testdorp FC', '4-4-2'))
+    const theirSeven = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '2-7-1'))
+
+    expect(five.container.querySelector('.hf-match-pitch-packed')).toBeNull()
+    expect(six.container.querySelector('.hf-match-pitch-crowded.hf-match-pitch-packed')).not.toBeNull()
+    expect(theirSeven.container.querySelector('.hf-match-pitch-crowded.hf-match-pitch-packed')).not.toBeNull()
+  })
+
   it('gives the grid of each team its tracks and each player a place in it', () => {
     const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-2'))
     const [own, other] = [...container.querySelectorAll<HTMLElement>('.hf-match-pitch-team')]

@@ -105,8 +105,17 @@ describe('match-pitch.css', () => {
     expect(wide).toMatch(
       /\.hf-match-pitch-field \{[^}]*\}\s*\.hf-match-pitch > \.hf-match-pitch-crowded \{\s*--hf-pitch-dot: 2\.5rem;/u,
     )
+    // Six or more in a row is crowded too, so this comes later and wins: 32 pixels.
+    expect(wide).toMatch(
+      /\.hf-match-pitch-crowded \{[^}]*\}\s*\.hf-match-pitch > \.hf-match-pitch-packed \{\s*--hf-pitch-dot: 2rem;/u,
+    )
     // Nothing else changes there: the names, the marks and the ring are as on a phone.
-    expect(wide?.match(/[\w-]+(?=: [^;{}]+;)/gu)).toEqual(['--hf-pitch-dot', '--hf-pitch-dot', 'font-size'])
+    expect(wide?.match(/[\w-]+(?=: [^;{}]+;)/gu)).toEqual([
+      '--hf-pitch-dot',
+      '--hf-pitch-dot',
+      '--hf-pitch-dot',
+      'font-size',
+    ])
   })
 
   it('has nothing that scrolls sideways or sets a minimum width that makes the names hook into each other', () => {
@@ -130,8 +139,8 @@ describe('pitch-player.css', () => {
     expect(player).not.toMatch(/--hf-pitch-dot:/u)
     expect(player).toMatch(/block-size: var\(--hf-pitch-dot, 2\.25rem\)/u)
     expect(player).toMatch(/inline-size: var\(--hf-pitch-dot, 2\.25rem\)/u)
-    // The pitch sets it: upright, crowded, very narrow, lying down and twice on a wide screen.
-    expect(pitch.match(/--hf-pitch-dot: [\d.]+rem/gu)).toHaveLength(6)
+    // The pitch sets it: upright, crowded, very narrow, lying down and thrice on a wide screen.
+    expect(pitch.match(/--hf-pitch-dot: [\d.]+rem/gu)).toHaveLength(7)
   })
 
   it('never cuts off a long name: no clamp, no ellipsis, no hidden overflow', () => {

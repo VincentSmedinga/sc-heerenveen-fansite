@@ -6,7 +6,13 @@ import { MatchIcon } from '../match-icon/MatchIcon'
 import { PlayerName } from '../player-name/PlayerName'
 import { Tag } from '../tag/Tag'
 import { checkedClubColour } from './club-colour'
-import { isCrowdedFormation, parseFormation, pitchLayout, type PitchTeamLayout } from './pitch-layout'
+import {
+  isCrowdedFormation,
+  isPackedFormation,
+  parseFormation,
+  pitchLayout,
+  type PitchTeamLayout,
+} from './pitch-layout'
 import { PitchLines } from './PitchLines'
 import { PitchPlayer, type PitchPlayerData } from './PitchPlayer'
 
@@ -156,7 +162,8 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
  *
  * Every player on the pitch has the name under the disc, whole, at every width. A long name
  * runs over more lines, and the pitch is then higher where it needs to be. On a wide screen,
- * where a page has two columns, the discs and the shirt numbers are larger.
+ * where a page has two columns, the discs and the shirt numbers are larger. With five in a row
+ * or five rows only the discs are, and with six or more in a row neither is.
  *
  * The pitch is as big as the number of teams on it. With two teams it is the whole pitch. With
  * one it is the half of that team, at the same scale, so the players are as big and as far
@@ -194,6 +201,7 @@ export const MatchPitch = ({
   const half = drawn.length === 1
   const withoutPitch = teams.filter(({ placed }) => placed.layout === null).map(({ placed }) => placed)
   const crowded = drawn.some(({ placed }) => isCrowdedFormation(parseFormation(placed.formation) ?? []))
+  const packed = drawn.some(({ placed }) => isPackedFormation(parseFormation(placed.formation) ?? []))
 
   return (
     <div {...props} className={classNames('hf-match-pitch', className)}>
@@ -228,6 +236,7 @@ export const MatchPitch = ({
               half && 'hf-match-pitch-field-half',
               half && (drawn[0]?.ours === true ? 'hf-match-pitch-field-ours' : 'hf-match-pitch-field-theirs'),
               crowded && 'hf-match-pitch-crowded',
+              packed && 'hf-match-pitch-packed',
             )}
           >
             <PitchLines ends={['first', 'second']} />
