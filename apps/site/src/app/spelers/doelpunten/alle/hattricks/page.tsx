@@ -139,15 +139,9 @@ function rowOf({ goals, id, match, scorer, sortName }: Hattrick, reportHrefs: Re
     cells: [
       {
         content: (
-          <>
-            <PlayerName givenName={scorer.givenName} href={scorer.href} surname={scorer.surname} />
-            {goals > 3 && (
-              <>
-                {' '}
-                <Text appearance="meta" as="span">{`(${goals} doelpunten)`}</Text>
-              </>
-            )}
-          </>
+          <PlayerName givenName={scorer.givenName} href={scorer.href} lineBehind surname={scorer.surname}>
+            {goals > 3 ? `(${goals} doelpunten)` : undefined}
+          </PlayerName>
         ),
         sortValue: `${sortName}, ${scorer.givenName ?? ''}`,
       },
