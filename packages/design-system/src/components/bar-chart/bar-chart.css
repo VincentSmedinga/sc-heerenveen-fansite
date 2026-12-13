@@ -143,7 +143,7 @@
       0 -1.5px var(--hf-bar-chart-edge-colour), 0 1.5px var(--hf-bar-chart-edge-colour),
       -1px -1px var(--hf-bar-chart-edge-colour), 1px -1px var(--hf-bar-chart-edge-colour),
       -1px 1px var(--hf-bar-chart-edge-colour), 1px 1px var(--hf-bar-chart-edge-colour);
-    --hf-bar-chart-row: var(--hf-bar-chart-row-narrow);
+    --hf-bar-chart-row: var(--hf-bar-chart-row-from0);
 
     color: var(--hf-colour-text-heading);
     font-size: 0.6563em;
@@ -160,11 +160,11 @@
     font-style: italic;
   }
 
-  .hf-bar-chart-name-off-narrow {
+  .hf-bar-chart-name-off-from0 {
     display: none;
   }
 
-  .hf-bar-chart-name-end-narrow {
+  .hf-bar-chart-name-end-from0 {
     inset-inline: auto 0;
   }
 
@@ -614,32 +614,113 @@
   }
 
   /*
-   * The steps of the width for the names of the slices, the same as `barChartSliceSteps`: from
-   * 32rem a name is 12px, and from 56rem the zone has four rows instead of five. A name takes
-   * the row, the place and the edge of its step, and a name that is left out in a step is not
-   * there.
+   * The steps of the width for the names of the slices, the same as `barChartSliceSteps`: the
+   * narrow steps each have their own rows, so the names also have room with large text, where a
+   * chart counts as narrow. From 32rem a name is 12px, and from 56rem the zone has four rows
+   * instead of five. A name takes the row, the place and the edge of its step, and a name that
+   * is left out in a step is not there. Each step undoes what the step before it left out.
    */
+  @container hf-bar-chart (inline-size >= 8rem) {
+    .hf-bar-chart-name {
+      --hf-bar-chart-row: var(--hf-bar-chart-row-from8);
+
+      inset-inline: calc(var(--hf-bar-chart-from) * 1% + 3px) auto;
+    }
+
+    .hf-bar-chart-name-off-from0 {
+      display: block;
+    }
+
+    .hf-bar-chart-name-off-from8 {
+      display: none;
+    }
+
+    .hf-bar-chart-name-end-from8 {
+      inset-inline: auto 0;
+    }
+  }
+
+  @container hf-bar-chart (inline-size >= 12rem) {
+    .hf-bar-chart-name {
+      --hf-bar-chart-row: var(--hf-bar-chart-row-from12);
+
+      inset-inline: calc(var(--hf-bar-chart-from) * 1% + 3px) auto;
+    }
+
+    .hf-bar-chart-name-off-from8 {
+      display: block;
+    }
+
+    .hf-bar-chart-name-off-from12 {
+      display: none;
+    }
+
+    .hf-bar-chart-name-end-from12 {
+      inset-inline: auto 0;
+    }
+  }
+
+  @container hf-bar-chart (inline-size >= 18rem) {
+    .hf-bar-chart-name {
+      --hf-bar-chart-row: var(--hf-bar-chart-row-from18);
+
+      inset-inline: calc(var(--hf-bar-chart-from) * 1% + 3px) auto;
+    }
+
+    .hf-bar-chart-name-off-from12 {
+      display: block;
+    }
+
+    .hf-bar-chart-name-off-from18 {
+      display: none;
+    }
+
+    .hf-bar-chart-name-end-from18 {
+      inset-inline: auto 0;
+    }
+  }
+
+  @container hf-bar-chart (inline-size >= 20rem) {
+    .hf-bar-chart-name {
+      --hf-bar-chart-row: var(--hf-bar-chart-row-from20);
+
+      inset-inline: calc(var(--hf-bar-chart-from) * 1% + 3px) auto;
+    }
+
+    .hf-bar-chart-name-off-from18 {
+      display: block;
+    }
+
+    .hf-bar-chart-name-off-from20 {
+      display: none;
+    }
+
+    .hf-bar-chart-name-end-from20 {
+      inset-inline: auto 0;
+    }
+  }
+
   @container hf-bar-chart (inline-size >= 32rem) {
     .hf-bar-chart-frame {
       --hf-bar-chart-name-pitch: 1rem;
     }
 
     .hf-bar-chart-name {
-      --hf-bar-chart-row: var(--hf-bar-chart-row-medium);
+      --hf-bar-chart-row: var(--hf-bar-chart-row-from32);
 
       font-size: 0.75em;
       inset-inline: calc(var(--hf-bar-chart-from) * 1% + 3px) auto;
     }
 
-    .hf-bar-chart-name-off-narrow {
+    .hf-bar-chart-name-off-from20 {
       display: block;
     }
 
-    .hf-bar-chart-name-off-medium {
+    .hf-bar-chart-name-off-from32 {
       display: none;
     }
 
-    .hf-bar-chart-name-end-medium {
+    .hf-bar-chart-name-end-from32 {
       inset-inline: auto 0;
     }
 
@@ -669,20 +750,20 @@
     }
 
     .hf-bar-chart-name {
-      --hf-bar-chart-row: var(--hf-bar-chart-row-wide);
+      --hf-bar-chart-row: var(--hf-bar-chart-row-from56);
 
       inset-inline: calc(var(--hf-bar-chart-from) * 1% + 3px) auto;
     }
 
-    .hf-bar-chart-name-off-medium {
+    .hf-bar-chart-name-off-from32 {
       display: block;
     }
 
-    .hf-bar-chart-name-off-wide {
+    .hf-bar-chart-name-off-from56 {
       display: none;
     }
 
-    .hf-bar-chart-name-end-wide {
+    .hf-bar-chart-name-end-from56 {
       inset-inline: auto 0;
     }
   }

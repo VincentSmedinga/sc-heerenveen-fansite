@@ -198,7 +198,7 @@ function PlaceChart({
 }
 
 /**
- * The head coaches as the slices of the chart, each with the row of its name on the three steps
+ * The head coaches as the slices of the chart, each with the row of its name on each step
  * of the width of the chart. Without a coach there are none, and the chart is a plain line.
  */
 function slicesOf(coaches: readonly PublicStaff[], places: readonly FinalPlace[], now: Date) {
