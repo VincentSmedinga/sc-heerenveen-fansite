@@ -1,6 +1,7 @@
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
+import { expectInside, largeTextRoom } from '../../docs/large-text'
 import { ShortMatch } from './ShortMatch'
 
 const meta = preview.meta({
@@ -41,3 +42,24 @@ export const Loss = meta.story({
 })
 
 export const PlainText = meta.story({ args: { href: undefined }, name: 'Zonder link' })
+
+export const Narrow = meta.story({
+  args: { goalsAgainst: 3, goalsFor: 1, home: false, opponent: 'Sportvereniging Voorbeeldingahuizen' },
+  name: 'Op een smalle plek',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Zoals bij grote letters op een telefoon: de regel breekt af tussen de woorden, en een clubnaam die niet past breekt af zonder koppelteken. De uitslag blijft heel.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expectInside(canvasElement.querySelector('[data-room]') ?? canvasElement)
+  },
+  render: (args) => (
+    <div data-room style={{ inlineSize: largeTextRoom }}>
+      <ShortMatch {...args} />
+    </div>
+  ),
+})

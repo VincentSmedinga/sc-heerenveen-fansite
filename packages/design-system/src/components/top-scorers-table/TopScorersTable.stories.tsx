@@ -40,7 +40,7 @@ const meta = preview.meta({
           'De doelpuntenmakers van sc Heerenveen in het seizoen, als echte `table`: iedereen die scoorde, van veel naar weinig doelpunten, met de plaats, de speler en een balk bij de doelpunten.',
           'Spelers met evenveel doelpunten hebben dezelfde plaats; een korte lijst voegt ze samen in één rij, een lange lijst houdt een rij per speler. Met `figure` telt de lijst iets anders, zoals de assists of de minuten.',
           'Met `secondFigure` krijgt de tabel een tweede kolom met cijfers, zoals de gele en de rode kaarten. De plaats volgt dan beide samen, dus er is geen balk en geen vette kolom.',
-          'Een speler die alleen op zijn plaats staat, kan een rij hebben die opent: met `matches` krijgt de rij een pijl aan het einde, en onder de rij staan dan de wedstrijden waarin hij scoorde, als korte regels met een link. Zonder script is er geen pijl en blijft de tabel zoals hij was.',
+          'Een speler die alleen op zijn plaats staat, kan een rij hebben die opent: met `matches` krijgt de rij een pijl aan het einde, en onder de rij staan dan de wedstrijden waarin hij scoorde, als korte regels met een link, met de minuten. Een strafschop heeft "str.", met een legenda. Zonder script is er geen pijl en blijft de tabel zoals hij was.',
           'De balk is versiering die een schermlezer overslaat, en op een te smalle plek verdwijnt hij. Zonder doelpunten geeft de pagina geen tabel maar een zin in de kaart.',
           'Hij is gebouwd uit `PlaceCell`, `PlayerName` en `Bar`, met de kolommen uit `tableColumns`, in een `Card` onder een kop van niveau 2.',
         ].join('\n'),
@@ -350,7 +350,7 @@ const scorerMatches = [
     goalsFor: 2,
     home: true,
     id: 1,
-    minutes: "12', 67'",
+    minutes: [{ text: '12’' }, { penalty: true, text: '67’' }],
     opponent: 'Testclub',
   },
   {
@@ -360,7 +360,7 @@ const scorerMatches = [
     goalsFor: 4,
     home: false,
     id: 2,
-    minutes: "45'",
+    minutes: [{ text: '45+2’' }],
     opponent: 'Voorbeeld Boys',
   },
   {
@@ -370,7 +370,7 @@ const scorerMatches = [
     goalsFor: 0,
     home: false,
     id: 3,
-    minutes: "90'",
+    minutes: [{ penalty: true }],
     opponent: 'Proef United',
   },
 ].map((match) => ({ ...match, href: `#wedstrijd-${match.id}` }))
@@ -400,4 +400,86 @@ export const WithMatches = meta.story({
     await expect(canvas.getByRole('link', { name: /Testclub thuis/u })).toBeVisible()
   },
   render: render('32rem', matchRows),
+})
+
+// Two players share a place: with a column of its own each of them has a row, and an arrow.
+const matchColumnRows: TopScorersTableRow[] = [
+  {
+    goals: 8,
+    players: [
+      {
+        givenName: 'Wouter',
+        goalsPerMatch: '0,50',
+        id: 1,
+        matches: scorerMatches,
+        surname: 'Proefman',
+        years: '2024–nu',
+      },
+    ],
+    position: 1,
+  },
+  {
+    goals: 4,
+    players: [
+      {
+        givenName: 'Gerrit',
+        goalsPerMatch: '0,25',
+        id: 2,
+        matches: scorerMatches,
+        surname: 'Nepper',
+        years: '2012–2014',
+      },
+      { givenName: 'Rick', goalsPerMatch: '0,20', id: 3, matches: scorerMatches, surname: 'Demo', years: '2025–nu' },
+    ],
+    position: 2,
+  },
+]
+
+export const WithMatchesAndColumns = meta.story({
+  name: 'Met een geopende rij, de kolom Jaren en de doelpunten per wedstrijd',
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getAllByRole('button')).toHaveLength(3)
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Wedstrijden van Wouter Proefman' }))
+
+    await expect(canvas.getByRole('table', { name: 'De wedstrijden waarin Wouter Proefman scoorde' })).toBeVisible()
+    // Every row has its own matches, so the legend is in each panel; only the open one shows.
+    await expect(
+      canvasElement.querySelector('.hf-top-scorers-panel:not([hidden]) .hf-top-scorers-penalty-legend'),
+    ).toBeVisible()
+  },
+  render: () => (
+    <div style={{ maxInlineSize: '32rem' }}>
+      <Card aria-labelledby="doelpuntenmakers-kop">
+        <Heading id="doelpuntenmakers-kop" level={2}>
+          Topscorers
+        </Heading>
+        <TopScorersTable caption={caption} rows={matchColumnRows} showGoalsPerMatch showYears />
+      </Card>
+    </div>
+  ),
+})
+
+export const WithMatchesNarrow = meta.story({
+  name: 'Smal, met een geopende rij: de dag boven de wedstrijd',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Op een smalle plek staat de dag boven de wedstrijd, en bij grote letters staan ook de minuten eronder. Het blok met de wedstrijden maakt de tabel niet breder.',
+      },
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready
+
+    const block = canvasElement.querySelector<HTMLElement>('.hf-table-scroll')!
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Wedstrijden van Wouter Proefman' }))
+
+    await expect(canvas.queryByRole('columnheader', { name: 'Datum' })).toBeNull()
+    await expect(canvas.getByRole('columnheader', { name: 'Minuten' })).toBeVisible()
+    await expect(block.scrollWidth).toBeLessThanOrEqual(block.clientWidth)
+  },
+  render: render('16rem', matchRows),
 })

@@ -54,7 +54,6 @@ export const ExpandableScorerRow = ({
               onClick={() => {
                 setOpen(!open)
               }}
-              title={label}
               type="button"
             >
               <Icon name="arrow-down" />

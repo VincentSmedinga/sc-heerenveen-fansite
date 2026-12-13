@@ -397,7 +397,7 @@ describe('the page of a player', () => {
     expect(html).toContain('Van alle 3 seizoenen hebben we de opstellingen.')
     expect(html).toContain('2004/05 tot en met 2006/07: niet in de selectie')
     expect(html).toContain('<a href="/wedstrijden/2003-04/2004-04-10-testclub">sc Heerenveen – Testclub</a>')
-    expect(html).toContain('10 april 2004 · hattrick: 25′, 30′ en 32′')
+    expect(html).toContain('10 april 2004 · hattrick: 25’, 30’ en 32’')
     expect(html).not.toContain('Bij sc Heerenveen van')
   })
 

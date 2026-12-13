@@ -143,10 +143,10 @@ describe('what a moment says', () => {
   const goal = (minute?: number, stoppage?: number) => ({ match: matchIn('2003/04', '08-10'), minute, stoppage })
 
   it('has the minutes we know and drops the ones we do not', () => {
-    expect(momentText({ goals: [goal(25), goal(30), goal(32)], kind: 'hattrick' })).toBe('hattrick: 25′, 30′ en 32′')
-    expect(momentText({ goals: [goal(25), goal(), goal(32)], kind: 'hattrick' })).toBe('hattrick: 25′ en 32′')
+    expect(momentText({ goals: [goal(25), goal(30), goal(32)], kind: 'hattrick' })).toBe('hattrick: 25’, 30’ en 32’')
+    expect(momentText({ goals: [goal(25), goal(), goal(32)], kind: 'hattrick' })).toBe('hattrick: 25’ en 32’')
     expect(momentText({ goals: [goal(), goal()], kind: 'double' })).toBe('twee doelpunten')
-    expect(momentText({ goals: [goal(90, 2)], kind: 'last-goal' })).toBe('laatste doelpunt: 90+2′')
+    expect(momentText({ goals: [goal(90, 2)], kind: 'last-goal' })).toBe('laatste doelpunt: 90+2’')
     expect(momentText({ goals: [], kind: 'first-match' })).toBe('eerste wedstrijd')
   })
 })

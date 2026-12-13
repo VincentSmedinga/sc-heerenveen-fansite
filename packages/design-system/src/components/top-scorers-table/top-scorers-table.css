@@ -3,12 +3,15 @@
  * matches the player scored in. The arrow is quiet where a pointer can hover (full strength
  * on the row, with the keyboard and while the row is open) and full strength where it can't.
  * The matches stand in a tinted block that starts where the name starts, so the days line up
- * with the names, and it takes the whole width where the place is narrow.
+ * with the names, and it takes the whole width where the place is narrow. The block never
+ * widens the table: it takes the room there is and folds its columns to fit it.
  */
 
 @layer hf.components {
   .hf-top-scorers-expandable {
-    /* The column of the places has one width, so the block of the matches can start behind it. */
+    /*
+     * The column of the places has one width, so the block of the matches can start behind it.
+     */
     --hf-top-scorers-place: 3rem;
   }
 
@@ -70,28 +73,36 @@
     }
   }
 
+  /*
+   * The block is as wide as its cell and no wider than what is seen of the table, and its
+   * content doesn't count for the width of the columns. Where the table is wider than its
+   * place, as with large text, the block stays in view while the table scrolls.
+   */
   .hf-top-scorers-matches {
     background-color: var(--hf-colour-background-surface-soft);
     border-radius: 0.5rem;
+    container: hf-top-scorers-matches / inline-size;
+    inset-inline-start: 0;
     margin-inline-start: var(--hf-top-scorers-place, 0);
+    max-inline-size: calc(100cqi - var(--hf-top-scorers-place, 0rem));
+    position: sticky;
 
-    /* The cells of this table have the space of every table, so the days line up with the names. */
+    /* These cells have the space of every table, so the days line up with the names. */
     table {
       inline-size: 100%;
     }
   }
 
   /*
-   * The table around sets no wrapping on its cells, and gives every column head the whole width.
-   * Here a match may wrap, the day and the minutes not, and the match takes what they leave.
+   * The table around sets no wrapping on its cells, and gives every column head the whole
+   * width. Here a match may wrap, and the minutes between two goals; the day stays whole.
    */
   .hf-top-scorers-expandable .hf-top-scorers-matches {
     td {
       white-space: normal;
     }
 
-    :is(th, td).hf-top-scorers-match-day,
-    :is(th, td).hf-top-scorers-match-minutes {
+    :is(th, td).hf-top-scorers-match-day {
       inline-size: 1%;
       white-space: nowrap;
     }
@@ -99,20 +110,56 @@
     :is(th, td).hf-top-scorers-match-minutes {
       text-align: end;
     }
+  }
 
-    :is(th, td).hf-top-scorers-match-line {
-      inline-size: 100%;
+  /* A minute and its "str." stay on one line: the cell only breaks between two goals. */
+  .hf-top-scorers-minute {
+    white-space: nowrap;
+  }
+
+  .hf-top-scorers-penalty-legend {
+    padding-inline: var(--hf-space-s);
+  }
+
+  /* The day and the minutes in the cell of the match, for a block without room for columns. */
+  .hf-top-scorers-folded-day,
+  .hf-top-scorers-folded-minutes {
+    display: none;
+  }
+
+  @container hf-top-scorers-matches (inline-size < 18rem) {
+    .hf-top-scorers-expandable .hf-top-scorers-matches :is(th, td).hf-top-scorers-match-day {
+      display: none;
+    }
+
+    .hf-top-scorers-folded-day {
+      display: block;
+    }
+  }
+
+  @container hf-top-scorers-matches (inline-size < 12rem) {
+    .hf-top-scorers-expandable .hf-top-scorers-matches :is(th, td).hf-top-scorers-match-minutes {
+      display: none;
+    }
+
+    .hf-top-scorers-folded-minutes {
+      display: block;
+    }
+
+    /* A word wider than the block breaks in the middle, as in the table around it. */
+    .hf-top-scorers-expandable .hf-top-scorers-matches td {
+      overflow-wrap: anywhere;
     }
   }
 
   /* The row of the matches has no line of its own: it belongs to the row above it. */
   .hf-top-scorers-table > tbody > tr.hf-top-scorers-panel {
     border-block-start-width: 0;
+  }
 
-    > td {
-      padding-block: 0 var(--hf-space-s);
-      padding-inline: 0;
-    }
+  .hf-top-scorers-table > tbody > tr.hf-top-scorers-panel > td {
+    padding-block: 0 var(--hf-space-s);
+    padding-inline: 0;
   }
 
   /*
@@ -136,6 +183,7 @@
 
     .hf-top-scorers-matches {
       margin-inline-start: 0;
+      max-inline-size: 100cqi;
     }
   }
 }

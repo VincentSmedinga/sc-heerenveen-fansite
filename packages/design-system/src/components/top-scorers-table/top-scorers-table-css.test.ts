@@ -34,12 +34,28 @@ describe('top-scorers-table.css', () => {
     expect(css).toMatch(/@container hf-bar-place \(inline-size < 26rem\)/u)
   })
 
-  it('keeps the day and the minutes in one piece, and lets the match wrap', () => {
-    expect(rule(':is(th, td).hf-top-scorers-match-day,\n    :is(th, td).hf-top-scorers-match-minutes')).toMatch(
-      /white-space: nowrap/u,
-    )
+  it('keeps the day in one piece, and each minute with its "str.", and lets the rest wrap', () => {
+    expect(rule(':is(th, td).hf-top-scorers-match-day')).toMatch(/white-space: nowrap/u)
+    expect(rule('.hf-top-scorers-minute')).toMatch(/white-space: nowrap/u)
+    expect(rule(':is(th, td).hf-top-scorers-match-minutes')).not.toMatch(/nowrap/u)
     expect(rule('td')).toMatch(/white-space: normal/u)
-    expect(rule(':is(th, td).hf-top-scorers-match-line')).toMatch(/inline-size: 100%/u)
+  })
+
+  it('keeps the block of the matches inside what is seen of the table, and never widens it', () => {
+    expect(rule('.hf-top-scorers-matches')).toMatch(/container: hf-top-scorers-matches \/ inline-size/u)
+    expect(rule('.hf-top-scorers-matches')).toMatch(/max-inline-size: calc\(100cqi/u)
+    expect(rule('.hf-top-scorers-matches')).toMatch(/position: sticky/u)
+  })
+
+  it('folds the day, and in a narrower block the minutes, into the cell of the match', () => {
+    const day = css.slice(css.indexOf('@container hf-top-scorers-matches (inline-size < 18rem)'))
+    const minutes = css.slice(css.indexOf('@container hf-top-scorers-matches (inline-size < 12rem)'))
+
+    expect(rule('.hf-top-scorers-folded-day,\n  .hf-top-scorers-folded-minutes')).toMatch(/display: none/u)
+    expect(day).toMatch(/\.hf-top-scorers-match-day \{\s*display: none/u)
+    expect(day).toMatch(/\.hf-top-scorers-folded-day \{\s*display: block/u)
+    expect(minutes).toMatch(/\.hf-top-scorers-match-minutes \{\s*display: none/u)
+    expect(minutes).toMatch(/\.hf-top-scorers-folded-minutes \{\s*display: block/u)
   })
 
   it('drops the bar and the fixed place in a narrow place, so the table fits next to the arrow', () => {
