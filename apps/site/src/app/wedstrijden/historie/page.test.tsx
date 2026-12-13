@@ -245,7 +245,7 @@ describe('the page /wedstrijden/historie', () => {
     expect(chart).toContain('hf-bar-chart')
     expect(chart).not.toContain('<table')
     expect(chart).toContain(
-      '<p class="hf-meta">Onze plek per seizoen in de competitie waarin we speelden. De cijfers staan in De seizoenen. In 1991/92 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>',
+      '<p class="hf-meta">Onze plek per seizoen in de competitie waarin we speelden. De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">De seizoenen<span class="hf-visually-hidden"> sinds 1990/91</span></a>. In 1991/92 speelden we in de Eerste divisie. In de grafiek zakt de lijn dan gestippeld onder de as.</p>',
     )
   })
 
@@ -330,7 +330,13 @@ describe('the page /wedstrijden/historie', () => {
     expect(cardOf(html, 'de-seizoenen')).toContain(
       'Winst, gelijk, verlies en doelpunten zijn van de KNVB Beker en de Johan Cruijff Schaal.',
     )
-    expect(cardOf(html, 'seizoen-voor-seizoen')).toBe(cardOf(all, 'seizoen-voor-seizoen'))
+    // Only the link to the list of seasons keeps the choice.
+    expect(cardOf(html, 'seizoen-voor-seizoen')).toBe(
+      cardOf(all, 'seizoen-voor-seizoen').replace(
+        'href="/wedstrijden/historie/seizoenen"',
+        'href="/wedstrijden/historie/seizoenen?competitie=beker"',
+      ),
+    )
     expect(html).toContain('href="/wedstrijden/historie?competitie=eredivisie"')
   })
 

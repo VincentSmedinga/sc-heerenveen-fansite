@@ -71,7 +71,9 @@ const renderCards = (props: Partial<Props> = {}, coaches: PublicStaff[] = []) =>
   }
 
   return {
-    chart: withoutIcons(renderToStaticMarkup(<PlaceBySeasonCard coaches={coaches} now={now} places={all.places} />)),
+    chart: withoutIcons(
+      renderToStaticMarkup(<PlaceBySeasonCard choice={all.choice} coaches={coaches} now={now} places={all.places} />),
+    ),
     table: withoutIcons(renderToStaticMarkup(<SeasonsCard {...all} />)),
   }
 }
@@ -152,7 +154,8 @@ describe('lineOf', () => {
 const links = 'Een seizoen linkt naar zijn pagina Seizoen.'
 const counted = 'Winst, gelijk, verlies en doelpunten zijn van alle competities. De plek is die in de competitie.'
 /** What the chart says first under it. */
-const shown = 'Onze plek per seizoen in de competitie waarin we speelden. De cijfers staan in De seizoenen.'
+const shown =
+  'Onze plek per seizoen in de competitie waarin we speelden. De cijfers van alle seizoenen staan in <a href="/wedstrijden/historie/seizoenen">De seizoenen<span class="hf-visually-hidden"> sinds 1990/91</span></a>.'
 
 describe('the cards of Historie with a season in the Eerste divisie', () => {
   const mixed: FinalPlace[] = [
@@ -233,24 +236,33 @@ describe('the cards Seizoen voor seizoen and De seizoenen', () => {
       '2024/25',
       '2023/24',
       '2022/23',
-      '2021/22',
-      '2009/10',
     ])
   })
 
-  it('has every season in one table, with a button that says how many there are', () => {
+  it('shows the latest five seasons and ends with a link to the list of all of them', () => {
     const html = table()
 
     expect(html.match(/<table/g)).toHaveLength(1)
-    expect(html).toMatch(/2021\/22[\s\S]*2009\/10/)
-    expect(html).toContain('nth-child(n + 6)')
-    expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*>Toon alle 7 seizoenen<\/button>/)
-    expect(html).not.toContain('<details')
-    expect(html).not.toContain('<script')
+    expect(html.match(/<th scope="row">/g)).toHaveLength(5)
+    expect(html).not.toContain('2021/22')
+    expect(html).not.toContain('Toon alle')
+    expect(html).toContain('<a href="/wedstrijden/historie/seizoenen">Alle 7 seizoenen</a>')
+    // The last line of the card, left out of its image.
+    expect(html).toMatch(
+      /<\/p><div data-hf-card-share-skip="" class="hf-contents"><p><a [^>]*>[^<]*<\/a><\/p><\/div><\/section>$/,
+    )
   })
 
-  it('has no button when the table shows every season', () => {
-    expect(table({ seasons: seasons.slice(0, 5) })).not.toContain('<button')
+  it('keeps the choice of competition in the link to the list, under the table and under the chart', () => {
+    const cards = renderCards({ choice: 'cup' })
+
+    expect(cards.table).toContain('href="/wedstrijden/historie/seizoenen?competitie=beker"')
+    expect(cards.chart).toContain('href="/wedstrijden/historie/seizoenen?competitie=beker"')
+  })
+
+  it('has no link to the list when the table shows every season', () => {
+    expect(table({ seasons: seasons.slice(0, 5) })).not.toContain('/wedstrijden/historie/seizoenen')
+    expect(table({ seasons: seasons.slice(0, 6) })).toContain('Alle 6 seizoenen')
   })
 
   it('counts won, drawn and lost and the goals for and against, with short headers and a legend', () => {
@@ -272,14 +284,14 @@ describe('the cards Seizoen voor seizoen and De seizoenen', () => {
     const html = table()
 
     expect(html).toContain('2024/25</span></a><span class="hf-visually-hidden">, geen stand')
-    expect(html).toContain('2009/10</span></a><span class="hf-visually-hidden">, geen stand')
+    expect(html).toContain('2022/23</span></a><span class="hf-visually-hidden">, geen stand')
     expect(html).not.toContain('2025/26</span></a><span class="hf-visually-hidden">, geen stand')
   })
 
   it('says with all competitions what the figures count and that the place is that in the league', () => {
     const cards = renderCards()
 
-    expect(cards.table).toContain(`<p class="hf-meta">${links} ${counted}</p></section>`)
+    expect(cards.table).toContain(`<p class="hf-meta">${links} ${counted}</p>`)
     expect(cards.chart).toContain(`<p class="hf-meta">${shown} 2025/26: 2 punten afgetrokken.</p></section>`)
   })
 
@@ -296,7 +308,7 @@ describe('the cards Seizoen voor seizoen and De seizoenen', () => {
   it('says nothing about the figures with the league, which counts what the place counts', () => {
     const html = table({ choice: 'league' })
 
-    expect(html).toContain(`<p class="hf-meta">${links}</p></section>`)
+    expect(html).toContain(`<p class="hf-meta">${links}</p>`)
     expect(html).not.toContain('doelpunten zijn van')
     expect(html).not.toContain('De plek is die in de competitie')
   })
@@ -329,7 +341,7 @@ describe('the cards Seizoen voor seizoen and De seizoenen', () => {
     const html = table()
 
     expect(html).toContain('href="/wedstrijden/seizoen/2025-26"')
-    expect(html).toContain('href="/wedstrijden/seizoen/2009-10"')
+    expect(html).toContain('href="/wedstrijden/seizoen/2022-23"')
     expect(html).toContain('href="/wedstrijden/seizoen"')
   })
 
@@ -380,6 +392,13 @@ describe('the card De seizoenen with league results we miss', () => {
     expect(table({ leagueTallies: new Map(), seasons: ['2026/27', '2025/26'] })).not.toContain(
       'competitiewedstrijden van 2023/24',
     )
+  })
+
+  it('says nothing of a season that only the list page shows', () => {
+    // 2023/24 has a table and no result, but stands sixth here.
+    const sixth = ['2026/27', '2025/26', '2024/25', '2022/23', '2021/22', '2023/24']
+
+    expect(table({ leagueTallies: new Map(), seasons: sixth })).not.toContain('competitiewedstrijden van 2023/24')
   })
 })
 

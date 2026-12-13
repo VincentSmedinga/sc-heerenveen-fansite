@@ -8745,6 +8745,7 @@
   De andere kaarten houden hun knop tot hun lijst een eigen pagina krijgt.
 - **Later:** zie _Een lijst over alle seizoenen die een kaart afkapt, staat heel op een eigen pagina_ (13 december 2026, #2061): de kaart "Clubtopscorer per seizoen" heeft geen knop "Toon alle <n> seizoenen" meer en sorteert niet meer.
   Ze toont de 5 nieuwste seizoenen en linkt naar `/spelers/historie/clubtopscorers`, waar de tabel op elke kolom sorteert.
+- **Later:** zie _De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet_ (13 december 2026, #2057): de kaart De seizoenen heeft geen knop "Toon alle <n> seizoenen" meer, en linkt naar de pagina met alle seizoenen.
 
 ## De kaart Cijfers van de fans volgt het seizoen van de pagina
 
@@ -9128,6 +9129,7 @@
 - **Waarom:** bij 1991/92 staat de derde plek naast 4 van de 38 wedstrijden, en niets zegt dat de rest ontbreekt.
   De telling uit de stand houdt zichzelf bij.
 - **Alternatieven:** een streepje in plaats van onvolledige cijfers; wachten tot de wedstrijden er zijn (#1406).
+- **Later:** zie _De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet_ (13 december 2026, #2057): de kaart De seizoenen noemt alleen de seizoenen die ze toont, en de pagina met alle seizoenen noemt ze allemaal.
 
 ## De nacompetitie telt bij de Play-offs
 
@@ -9213,6 +9215,7 @@
   - **Zonder anker:** de kop heeft een `id` om de kaart te noemen, maar geen anker en geen plek in `anchors.ts`.
 - **Later:** zie _Beker en Europa zijn twee themapagina's onder Wedstrijden_ (4 december 2026, #1938): de pagina Beker en Europa is nu de twee pagina's Beker en Europa, en de balk heeft zeven themapagina's.
   De keuzes bij het bouwen van #1817 gelden nu voor die twee pagina's, behalve dat Per competitie op Historie staat.
+- **Later:** zie _De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet_ (13 december 2026, #2057): onder de grafiek van Historie linkt "De seizoenen" nu naar de pagina met alle seizoenen, en de zin zegt dat de cijfers van alle seizoenen daar staan.
 
 ## De themapagina's heten Seizoen, Resultaten, Doelpunten, Rondom, Historie en Beker en Europa
 
@@ -11231,3 +11234,24 @@
     Zonder een bekend beslissend doelpunt staat er onder de kop geen regel.
     De kaart heeft dan haar zin met de regel over de gegevens eronder, zoals op de themapagina.
   - Het verborgen bijschrift van de tabel noemt de competities en het eerste seizoen.
+
+## De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet
+
+- **Datum:** 13 december 2026
+- **Besluit:** `/wedstrijden/historie/seizoenen` heeft alle seizoenen met alle kolommen, en elke kolom sorteert (#2057).
+  De kaart De seizoenen op Historie toont de 5 nieuwste, sorteert niet, en linkt onder aan naar die pagina.
+  Bij het sorteren op Plek komt een plaats in de Eerste divisie na alle plaatsen in de Eredivisie, en een seizoen zonder stand achteraan.
+  In de kaart Seizoen voor seizoen is "De seizoenen" een link naar de pagina.
+- **Waarom:** op alle seizoenen zoek je een uiterste, en vijf seizoenen sorteren zou misleiden.
+  Een eerste plaats in de Eerste divisie is geen eerste plaats van Nederland.
+  De grafiek is voor een schermlezer verborgen, dus de zin eronder moet naar alle cijfers leiden (1.1.1).
+- **Alternatieven:** ook op de pagina alleen de volgorde van de jaren; op het getal van de plek alleen sorteren.
+- **Keuzes bij het bouwen** (13 december 2026):
+  - De eerste klik op Plek zet het hoogste getal bovenaan, zoals bij elke kolom met getallen: eerst de Eerste divisie, dan de Eredivisie van 18 naar 1.
+    De tweede klik geeft de ranglijst: de Eredivisie van 1 naar 18, dan de Eerste divisie.
+    Zo klopt wat een schermlezer hoort ("van laag naar hoog") met wat er staat.
+  - Seizoen sorteert als een datum, van oud naar nieuw.
+  - De doelpunten sorteren op het doelsaldo (`scoreCell`).
+  - Onder de kaart staan alleen regels over de seizoenen die ze toont.
+  - De plek van een seizoen lezen de kaart en de pagina met dezelfde functie (`readFinalPlaces`).
+    Lukt dat niet, dan staan beide er zonder plek.

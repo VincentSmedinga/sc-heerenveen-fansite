@@ -39,6 +39,11 @@ export const pages = [
   },
   {
     description:
+      'Elk seizoen van sc Heerenveen 1 sinds 1990/91: de plek, winst, gelijk, verlies en doelpunten. Bron: Wikipedia en het archief van de Fansite.',
+    path: '/wedstrijden/historie/seizoenen',
+  },
+  {
+    description:
       'Hoe ver sc Heerenveen 1 sinds 1990/91 kwam in de KNVB Beker, seizoen voor seizoen. Bron: Wikipedia en het archief van de Fansite.',
     path: '/wedstrijden/beker',
   },

@@ -9,7 +9,7 @@ import { reviewBranch } from './env'
 import { reasonOf } from './errors'
 import { getSearchWorld } from './match-search-data'
 import { seasonSourceOf, sourceName } from './match-sources'
-import { getAllMatches, getAllTimeMatches, getEditedMatches, getMatchSeasons } from './matches'
+import { getAllMatches, getAllTimeMatches, getEditedMatches, getFinalPlaces, getMatchSeasons } from './matches'
 import { pageMetadata, seasonPageMetadata } from './metadata'
 import { getSourcePages } from './opponents'
 import { loadSeasonPage } from './season-page'
@@ -71,6 +71,21 @@ export async function readAllTimeMatches(path: string) {
     return await getAllTimeMatches()
   } catch (error) {
     console.error(`Could not read the goals of all seasons for ${path}: ${reasonOf(error)}`)
+
+    return []
+  }
+}
+
+/**
+ * Our place in every season, for the card De seizoenen, its list page and the chart of Seizoen
+ * voor seizoen. It is no more than a column and a chart: when it can't be read, the page is
+ * shown without the places and the error is logged.
+ */
+export async function readFinalPlaces(path: string) {
+  try {
+    return await getFinalPlaces()
+  } catch (error) {
+    console.error(`Could not read our place in the seasons for ${path}: ${reasonOf(error)}`)
 
     return []
   }
