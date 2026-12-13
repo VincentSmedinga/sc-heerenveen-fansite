@@ -10,6 +10,7 @@ import {
 
 import type { DataTableColumn, DataTableRow, DataTableTextColumn, DataTableTextRow } from './dataTableTypes'
 
+import { formatNumber } from '../../number'
 import { classNames } from '../classNames'
 import { moreColumnClass } from '../table-columns'
 import {
@@ -55,6 +56,8 @@ export type DataTableProps =
       columns: readonly (DataTableTextColumn | string)[]
       /** The rows of the table, from the first down. */
       rows: readonly DataTableTextRow[]
+      /** Only a table of numbers has columns that stay. */
+      stickyColumns?: never
     })
   | (DataTableBaseProps & {
       /** `numbers` is the table of numbers, which is the default. */
@@ -72,6 +75,14 @@ export type DataTableProps =
       columns: readonly (DataTableColumn | string)[]
       /** The rows of the table, from the first down. */
       rows: readonly DataTableRow[]
+      /**
+       * Keeps the columns before the figures in view while the figures scroll sideways: the `#`
+       * of the places, if the table has them, and the row header. For a ranking that needs all
+       * its columns, where a figure means nothing without its name. Where too little room is
+       * left for figures beside them, such as with large text on a phone, nothing stays and the
+       * whole table scrolls.
+       */
+      stickyColumns?: boolean
     })
 
 /** What a table of numbers and a table with text have in common. */
@@ -129,7 +140,8 @@ type DataTableBaseProps = Omit<ComponentPropsWithoutRef<'table'>, 'children'> & 
  *
  * A table that is wider than its room scrolls sideways in its own block (`TableScroll`), which
  * takes the focus only while there is something to scroll. Where a table does not fit, it hides
- * columns behind `DataTable.More` first and never gets tighter.
+ * columns behind `DataTable.More` first and never gets tighter. A ranking that needs all its
+ * columns keeps its places and names in view while the figures scroll (`stickyColumns`).
  */
 export const DataTable = ({ legend, ...props }: DataTableProps) => {
   const legendId = useId()
@@ -162,6 +174,8 @@ const DataTableWithoutLegend = ({
   rows,
   scrolls = true,
   sortable = true,
+  stickyColumns = false,
+  style,
   ...props
 }: DataTableProps & { scrolls?: boolean }) => {
   const label = scrolls ? caption : undefined
@@ -197,12 +211,13 @@ const DataTableWithoutLegend = ({
           label={label}
           rows={textRows}
           sortableColumns={sortableColumns}
+          style={style}
         />
       )
     }
 
     const table = (
-      <table {...props} className={classNames('hf-data-table', 'hf-data-table-text', className)}>
+      <table {...props} className={classNames('hf-data-table', 'hf-data-table-text', className)} style={style}>
         <caption className="hf-visually-hidden">{caption}</caption>
         <thead>
           <tr>
@@ -234,6 +249,18 @@ const DataTableWithoutLegend = ({
   const sortableColumns = sortable ? sortableColumnsOf(all, numberRows) : []
   // The headers key a chart: the table keeps them whole and scrolls where it must.
   const keyed = all.some((column) => column.marker !== undefined)
+  const places = numberRows.flatMap((row) => (row.position === undefined ? [] : [row.position]))
+  const tableClassName = classNames(
+    keyed && 'hf-data-table-keyed',
+    stickyColumns && 'hf-data-table-sticky',
+    stickyColumns && places.length > 0 && 'hf-data-table-sticky-place',
+    className,
+  )
+  // The stylesheet can't count the digits of the last place, and the name stands beside it.
+  const tableStyle =
+    stickyColumns && places.length > 0
+      ? ({ '--hf-data-table-place-digits': formatNumber(Math.max(...places)).length, ...style } as CSSProperties)
+      : style
 
   if (sortableColumns.includes(true)) {
     return (
@@ -241,22 +268,23 @@ const DataTableWithoutLegend = ({
         {...props}
         appearance="numbers"
         caption={caption}
-        className={classNames(keyed && 'hf-data-table-keyed', className)}
+        className={tableClassName}
         columns={all}
         label={label}
         rows={numberRows}
         sortableColumns={sortableColumns}
+        style={tableStyle}
       />
     )
   }
 
   return (
     <TableContainer label={label}>
-      <table {...props} className={classNames('hf-data-table', keyed && 'hf-data-table-keyed', className)}>
+      <table {...props} className={classNames('hf-data-table', tableClassName)} style={tableStyle}>
         <caption className="hf-visually-hidden">{caption}</caption>
         <thead>
           <tr>
-            {numberRows.some((row) => row.position !== undefined) && (
+            {places.length > 0 && (
               <th className="hf-numeric" scope="col">
                 <abbr title="Plaats">
                   <span aria-hidden="true">#</span>

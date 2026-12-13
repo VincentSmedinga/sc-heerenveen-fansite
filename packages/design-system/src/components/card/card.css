@@ -41,8 +41,12 @@
    *   arrows.
    * The transparent card sets none of them, so what is in it keeps its own colour. The base is
    * a :where() so a surface below wins without a specificity fight.
+   *
+   * A surface also gives its background, --hf-card-background, for a part that has to cover
+   * what moves behind it, such as the columns that stay while a table scrolls (data-table.css).
    */
   :where(.hf-card:not(.hf-card-transparent)) {
+    --hf-card-background: var(--hf-colour-background-surface);
     --hf-card-line: var(--hf-colour-border-surface);
     --hf-card-line-strong: var(--hf-colour-line-darker-surface);
     --hf-card-line-graphic: var(--hf-colour-line-graphic-surface);
@@ -75,6 +79,7 @@
     background-color: var(--hf-colour-background-surface-strong);
     border-color: var(--hf-colour-border-surface-strong);
 
+    --hf-card-background: var(--hf-colour-background-surface-strong);
     --hf-card-line: var(--hf-colour-border-surface-strong);
     --hf-card-line-strong: var(--hf-colour-line-darker-surface-strong);
     --hf-card-line-graphic: var(--hf-colour-line-graphic-surface-strong);
@@ -84,6 +89,7 @@
     background-color: var(--hf-colour-background-surface-soft);
     border-color: var(--hf-colour-border-surface-soft);
 
+    --hf-card-background: var(--hf-colour-background-surface-soft);
     --hf-card-line: var(--hf-colour-border-surface-soft);
     --hf-card-line-strong: var(--hf-colour-line-darker-surface-soft);
     --hf-card-line-graphic: var(--hf-colour-line-graphic-surface-soft);
@@ -94,6 +100,7 @@
     background-color: var(--hf-colour-background-surface-warm);
     border-color: var(--hf-colour-border-surface-warm);
 
+    --hf-card-background: var(--hf-colour-background-surface-warm);
     --hf-card-line: var(--hf-colour-border-surface-warm);
     --hf-card-line-strong: var(--hf-colour-line-darker-surface-warm);
     --hf-card-line-graphic: var(--hf-colour-line-graphic-surface-warm);

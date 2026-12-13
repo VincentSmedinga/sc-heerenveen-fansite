@@ -5451,6 +5451,7 @@
 - **Later:** sinds 1 december 2026 schuift het vlak om een tabel alleen opzij, nooit omhoog of omlaag (#1843); zie _Het vlak om een tabel schuift alleen opzij_.
 - **Later:** sinds 1 december 2026 kan een kolom pas achter "Toon meer" gaan waar het blok nog smaller is dan 25rem (#1851); zie _Een kolom kan pas op een smaller blok achter "Toon meer" gaan_.
 - **Later:** sinds 5 december 2026 staat ook de tabel van `MatchPenaltySeries` in `TableScroll` (#1792); zie _Met grote tekst past de pagina van een wedstrijd op een telefoon_.
+- **Later:** sinds 13 december 2026 kan een ranglijst die al haar kolommen nodig heeft, plaats en naam in beeld houden terwijl de cijfers schuiven (#2043); zie _Een ranglijst kan plaats en naam vastzetten terwijl de cijfers schuiven_.
 
 ## Twee kaarten staan pas naast elkaar als elk zo breed is als op een telefoon
 
@@ -6606,3 +6607,35 @@
 - **Waarom:** een strafschop is zo op de hele site te herkennen.
   Met drie kolommen schoof de tabel op een telefoon van 320 pixels zijwaarts zodra een rij openging (279 pixels in een blok van 254).
 - **Alternatieven:** de minuten als tekst met "str." erin (dan hoort een schermlezer "str." en ontbreekt de afkorting); "strafschop" voluit in de kolom; de datumkolom altijd weglaten (op een breder scherm staat hij goed); de tabel in het blok omzetten naar blokken met CSS (dan kan een browser de tabel voor een schermlezer verliezen).
+
+## Een ranglijst kan plaats en naam vastzetten terwijl de cijfers schuiven
+
+- **Datum:** 13 december 2026
+- **Besluit:** een ranglijst die al haar kolommen nodig heeft, kan met `stickyColumns` van `DataTable` `#` en de rijkop vastzetten en de cijfers laten schuiven (#2043).
+  De tabel kiest dat zelf, en zonder die keuze verandert er niets.
+  - **Alleen waar ruimte is:** een containervraag op het vlak om de tabel zet pas iets vast als het vlak minstens 14 em breed is.
+    Een maat in em groeit mee met de tekst van de browser.
+    Op een telefoon van 320 pixels staat er dus wel iets vast, en met de tekst op 200 procent niet.
+    Het werkt zonder JavaScript.
+  - **De namen krijgen hoogstens 65 procent van het vlak**, met plaats erbij, zodat er altijd cijfers te zien zijn.
+    Waar het past, is de kolom van de namen 8 em, zodat "sc Heerenveen" op één regel staat en alleen een lange naam afbreekt.
+  - **Een woord van een naam breekt nooit middenin**, ook niet waar niets vaststaat.
+    Is het langste woord breder dan die 65 procent, dan wordt de kolom zo breed als dat woord.
+    Daarom heeft de kolom geen grootste breedte: een woord dat niet mag breken, zou over de cijfers heen steken.
+    Pas bij een woord dat bijna zo breed is als het vlak, zijn de cijfers niet meer te zien; de namen van clubs zijn veel korter.
+  - **Alleen waar er iets te schuiven is:** een tabel die past, ziet eruit als elke andere.
+    De regels hangen aan de `tabindex` die het vlak alleen dan heeft, en zonder JavaScript altijd.
+  - **De vaste cellen blijven onder de balken van de pagina:** het vlak houdt hun `z-index` voor zich (`isolation: isolate`).
+  - **De kolom van de plaats heeft een breedte die zonder script bekend is:** `DataTable` geeft het aantal cijfers van de laatste plaats mee.
+    Daaraan weet de naam hoe ver van de linkerkant hij moet staan.
+  - **De lijnen tussen de rijen zijn dan randen van de cellen** (`border-collapse: separate`).
+    Met samengevoegde randen blijft de lijn achter als een vaste cel schuift, onder andere in Safari.
+  - **Een kaart geeft haar achtergrond mee** (`--hf-card-background`), zodat de vaste cellen dicht zijn op elk vlak van de kaart.
+  - **Een link of knop onder de vaste kolommen** heeft een `scroll-margin`, zodat de browser hem tevoorschijn schuift als hij de focus krijgt (2.4.11).
+- **Waarom:** in een ranglijst vergelijk je cijfers, en zonder naam weet je niet van welke club ze zijn.
+  Met grote tekst op een telefoon zou een vaste naam bijna het hele vlak innemen.
+- **Alternatieven:** de hele tabel laten schuiven, zoals andere brede tabellen; kolommen achter "Toon meer".
+  De ruimte meten met JavaScript (werkt niet zonder script) of kijken naar de breedte van het venster (een tabel in een smalle kolom telt dan niet).
+  Vaste breedtes voor beide kolommen (een tabel die past ziet er dan anders uit dan andere).
+  Een lang woord middenin breken, zoals in andere tabellen (een naam leest dan slechter).
+  De lijnen bij samengevoegde randen met een schaduw tekenen (weg in geforceerde kleuren).
