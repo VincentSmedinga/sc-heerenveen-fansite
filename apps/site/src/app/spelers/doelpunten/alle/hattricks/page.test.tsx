@@ -170,7 +170,7 @@ describe('the page /spelers/doelpunten/alle/hattricks', () => {
   it('says the number of goals behind a name from four goals on, and not for three', async () => {
     const table = tableOf(await render())
 
-    expect(table).toContain('<span class="hf-meta hf-data-table-whole">(4 doelpunten)</span>')
+    expect(table).toContain('<span class="hf-meta">(4 doelpunten)</span>')
     expect(table).not.toContain('(3 doelpunten)')
   })
 

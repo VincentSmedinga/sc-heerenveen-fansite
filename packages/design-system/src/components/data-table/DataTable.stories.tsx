@@ -1244,9 +1244,18 @@ export const TextTableQuietDates = meta.story({
     docs: {
       description: {
         story:
-          'Met `quiet` staan de rijkoppen van de eerste kolom klein en in de secundaire kleur, voor een datum waar de tabel niet om draait. Twee regels met dezelfde dag krijgen elk een eigen `id`.',
+          'Met `quiet` staan de rijkoppen van de eerste kolom klein en in de secundaire kleur, voor een datum waar de tabel niet om draait. De naam van een speler ernaast breekt dan alleen tussen woorden. Twee regels met dezelfde dag krijgen elk een eigen `id`.',
       },
     },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready
+
+    // The block of the card on a phone of 320 pixels wide.
+    canvasElement.querySelector<HTMLElement>('.hf-card')!.style.inlineSize = '18rem'
+
+    await expect(brokenWords(canvas.getByRole('table').querySelectorAll('.hf-player-name'))).toEqual([])
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
   },
   render: () => (
     <Card aria-labelledby="stille-datum-kop" style={{ maxInlineSize: '40rem' }}>
@@ -1260,10 +1269,13 @@ export const TextTableQuietDates = meta.story({
         rows={[
           { day: '2005-04-22', header: '22 apr 2005', opponent: 'Proefstad SV', player: 'Piet Proefman' },
           { day: '2005-04-22', header: '22 apr 2005', opponent: 'Proefstad SV', player: 'Tom Testdorp' },
-          { day: '2004-10-03', header: '3 okt 2004', opponent: 'FC Voorbeeld', player: 'Vera Voorbeeld' },
+          { day: '2004-10-03', header: '3 okt 2004', opponent: 'FC Voorbeeld', player: 'Vera Voorbeeldbroekstra' },
         ].map(({ day, header, opponent, player }) => ({
           cells: [
-            { content: player, sortValue: player },
+            {
+              content: <PlayerName givenName={player.split(' ')[0]} surname={player.split(' ')[1]!} />,
+              sortValue: player,
+            },
             {
               content: <ShortMatch goalsAgainst={1} goalsFor={4} home opponent={opponent} />,
               sortValue: opponent,

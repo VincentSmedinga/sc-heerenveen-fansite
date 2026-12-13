@@ -20,8 +20,8 @@ const madeUp = [
     goalsAgainst: 1,
     goalsFor: 8,
     home: true,
-    kickoffAt: new Date('1996-09-14T17:30:00Z'),
-    matchDate: '1996-09-14',
+    kickoffAt: new Date('1997-09-13T17:30:00Z'),
+    matchDate: '1997-09-13',
     opponent: 'Testclub 1',
     round: 'Speelronde 5',
     scorers: [
@@ -29,7 +29,7 @@ const madeUp = [
       ['Tom Testman', 3],
       ['Nico Nepman', 1],
     ],
-    season: '1996/97',
+    season: '1997/98',
   },
   {
     competition: 'KNVB Beker',

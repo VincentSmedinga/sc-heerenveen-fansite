@@ -144,7 +144,7 @@ function rowOf({ goals, id, match, scorer, sortName }: Hattrick, reportHrefs: Re
             {goals > 3 && (
               <>
                 {' '}
-                <Text appearance="meta" as="span" className="hf-data-table-whole">{`(${goals} doelpunten)`}</Text>
+                <Text appearance="meta" as="span">{`(${goals} doelpunten)`}</Text>
               </>
             )}
           </>

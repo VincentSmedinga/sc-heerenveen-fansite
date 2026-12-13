@@ -201,6 +201,14 @@
   }
 
   /*
+   * Beside a quiet row header the name of a player in a cell is what the row is about, so it
+   * breaks as in a row header: only between words. A table that does not fit then scrolls.
+   */
+  .hf-data-table-text tr:has(> .hf-data-table-quiet) .hf-player-name {
+    overflow-wrap: break-word;
+  }
+
+  /*
    * The total row: bold on the highlight fill, with a heavier line above it in the colour of
    * the markers, so the sum stands apart from the rows it adds up.
    */
