@@ -14,7 +14,7 @@ import {
   topScorersOf,
 } from './matches'
 import { playerHref } from './player-address'
-import { dayText, listText } from './player-career'
+import { listText } from './player-career'
 import { type NameParts, personNameParts, personSortName } from './player-name'
 
 /**
@@ -84,7 +84,7 @@ export function allTimeScorersOf(
   }
 }
 
-/** How many seasons the card Clubtopscorer per seizoen shows before its button. */
+/** How many seasons the card Clubtopscorer per seizoen shows. */
 export const clubTopScorerSeasonsShown = 5
 
 /** The top scorer or scorers of one season, with the goals they share. */
@@ -153,13 +153,16 @@ export type Hattrick = {
   match: {
     competition: string
     date: string
+    goalsAgainst: number
+    goalsFor: number
     home: boolean
-    label: string
     opponent: string
     round: string
     season: string
   }
   scorer: ReturnType<typeof scorerLine>
+  /** What a list is put in order by for the scorer (see `scorerSortName`). */
+  sortName: string
 }
 
 /** The first `places` places of a count per player, with all who share the last of them. */
@@ -188,6 +191,27 @@ const matchLabel = ({ goalsAgainst, goalsFor, home, opponent }: AllTimeMatch) =>
   home
     ? `sc Heerenveen ${goalsFor}–${goalsAgainst} ${opponent}`
     : `${opponent} ${goalsAgainst}–${goalsFor} sc Heerenveen`
+
+/** The places of a short list as rows of `TopScorersTable`; equal counts share a row. */
+export function countRows(places: readonly CountPlace[]) {
+  const rows: {
+    goals: number
+    players: [CountPlace['scorer'] & { id: string }, ...(CountPlace['scorer'] & { id: string })[]]
+    position: number
+  }[] = []
+
+  for (const { id, position, scorer, times } of places) {
+    const last = rows.at(-1)
+
+    if (last?.position === position) {
+      last.players.push({ ...scorer, id })
+    } else {
+      rows.push({ goals: times, players: [{ ...scorer, id }], position })
+    }
+  }
+
+  return rows
+}
 
 /**
  * The hattricks of all time: three goals or more by one player in one match (an own goal is
@@ -218,13 +242,16 @@ export function hattricksOf(matches: readonly AllTimeMatch[], choice: Competitio
         match: {
           competition: match.competition,
           date: match.matchDate,
+          // A match with a goal of ours has its result.
+          goalsAgainst: match.goalsAgainst ?? 0,
+          goalsFor: match.goalsFor ?? 0,
           home: match.home,
-          label: matchLabel(match),
           opponent: match.opponent,
           round: match.round,
           season: match.season,
         },
         scorer: scorerLine(goal),
+        sortName: scorerSortName(goal),
       })
       perPlayer.set(id, { goal, times: (perPlayer.get(id)?.times ?? 0) + 1 })
     }
@@ -235,6 +262,20 @@ export function hattricksOf(matches: readonly AllTimeMatch[], choice: Competitio
     top: countPlaces(perPlayer, shortListPlaces),
     total: all.length,
   }
+}
+
+/**
+ * The line of the theme page Speeltijd under its key figures: the seasons whose line-ups we
+ * have, from the data, and that some of them cover part of the matches only.
+ */
+export function lineupLine(seasons: readonly string[], current: string): string {
+  const words = lineupStretches(seasons, current)
+
+  if (words.length === 0) {
+    return 'Opstellingen kennen we nog van geen enkel seizoen.'
+  }
+
+  return `Opstellingen kennen we ${listText(words)}. Van sommige seizoenen kennen we maar een deel van de wedstrijden.`
 }
 
 /**
@@ -256,44 +297,6 @@ export function penaltiesOf(matches: readonly AllTimeMatch[], choice: Competitio
   }
 
   return { top: countPlaces(perPlayer, shortListPlaces), total }
-}
-
-/** The day of a hattrick as words, such as `12 september 1998`. */
-export const hattrickDay = dayText
-
-/** The places of a short list as rows of `TopScorersTable`; equal counts share a row. */
-export function countRows(places: readonly CountPlace[]) {
-  const rows: {
-    goals: number
-    players: [CountPlace['scorer'] & { id: string }, ...(CountPlace['scorer'] & { id: string })[]]
-    position: number
-  }[] = []
-
-  for (const { id, position, scorer, times } of places) {
-    const last = rows.at(-1)
-
-    if (last?.position === position) {
-      last.players.push({ ...scorer, id })
-    } else {
-      rows.push({ goals: times, players: [{ ...scorer, id }], position })
-    }
-  }
-
-  return rows
-}
-
-/**
- * The line of the theme page Speeltijd under its key figures: the seasons whose line-ups we
- * have, from the data, and that some of them cover part of the matches only.
- */
-export function lineupLine(seasons: readonly string[], current: string): string {
-  const words = lineupStretches(seasons, current)
-
-  if (words.length === 0) {
-    return 'Opstellingen kennen we nog van geen enkel seizoen.'
-  }
-
-  return `Opstellingen kennen we ${listText(words)}. Van sommige seizoenen kennen we maar een deel van de wedstrijden.`
 }
 
 /**

@@ -79,6 +79,9 @@ export const playerGoalsPath = `${playersPath}/doelpunten`
 /** The address of the list page of every goal scorer of all seasons, under Doelpunten. */
 export const allScorersPath = `${playerGoalsPath}/alle/doelpuntenmakers`
 
+/** The address of the list page of every hattrick of all seasons, under Doelpunten. */
+export const allHattricksPath = `${playerGoalsPath}/alle/hattricks`
+
 /**
  * The base address of the theme page Speeltijd of Spelers, which is the address of its current
  * season. Another season has an address below it. It has no page for all seasons, because only
@@ -92,6 +95,9 @@ export const playerPlayingTimePath = `${playersPath}/speeltijd`
  * below `/spelers`.
  */
 export const playerHistoryPath = `${playersPath}/historie`
+
+/** The page with the club top scorer of every season, below the theme page Historie (#2061). */
+export const clubTopScorersPath = `${playerHistoryPath}/clubtopscorers`
 
 /** The address of the overview of all players, by name. The page by country is below it. */
 export const playersOverviewPath = `${playersPath}/overzicht`

@@ -349,8 +349,8 @@ export const TextTableRows = ({
       }
 
       return (
-        <tr key={row.header}>
-          <th scope="row">
+        <tr key={row.id ?? row.header}>
+          <th className={columns[0]?.quiet === true ? 'hf-data-table-quiet' : undefined} scope="row">
             {row.href === undefined ? (
               wholeSeasons(row.header)
             ) : (

@@ -5815,6 +5815,8 @@
   Op `/spelers/cijfers/alle` blijven de kaarten tot #1890 zoals ze waren.
 - **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): `/spelers/cijfers/alle` bestaat niet meer (#1885, #1890).
   De topscorers sinds 1990/91 staan in de kaart Doelpuntenmakers op `/spelers/doelpunten/alle`.
+- **Later:** zie _De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen_ (13 december 2026, #2059): de kaart Hattricks heeft geen `Disclosure` meer.
+  Elke hattrick staat op `/spelers/doelpunten/alle/hattricks`, en de kaart linkt daarheen.
 
 ## Spelers · Cijfers heeft de kaart Invallers die scoorden
 
@@ -5882,6 +5884,7 @@
 - **Later:** sinds 30 november 2026 zijn het sterretje en de regel eronder een voetnoot van `DataTable`, en hoort een schermlezer de uitleg achter het aantal (#1800).
 - **Later:** zie _Alles onder `/spelers/cijfers` vervalt, zonder omleiding_ (2 december 2026): de kaart staat op Historie (`/spelers/historie`), niet meer op `/spelers/cijfers/alle` (#1885, #1890).
   Een rij linkt naar Doelpunten van dat seizoen.
+- **Later:** zie _De lijst met de clubtopscorers heeft geen keuze van competitie_ (13 december 2026, #2061): de kaart toont de 5 nieuwste seizoenen zonder knop en zonder sorteren, en alle seizoenen staan op een eigen pagina.
 
 ## Wedstrijden · Cijfers heeft de kaart Formaties, alleen bij een seizoen met opstellingen
 
@@ -8740,6 +8743,8 @@
 - **Alternatieven:** de twee delen houden.
 - **Later:** zie _Een lijst over alle seizoenen die een kaart afkapt, staat heel op een eigen pagina_ (13 december 2026, #2056): de kaart met de doelpuntenmakers van alle seizoenen heeft geen knop "Toon de top 25" meer, en linkt naar de pagina met de hele lijst.
   De andere kaarten houden hun knop tot hun lijst een eigen pagina krijgt.
+- **Later:** zie _Een lijst over alle seizoenen die een kaart afkapt, staat heel op een eigen pagina_ (13 december 2026, #2061): de kaart "Clubtopscorer per seizoen" heeft geen knop "Toon alle <n> seizoenen" meer en sorteert niet meer.
+  Ze toont de 5 nieuwste seizoenen en linkt naar `/spelers/historie/clubtopscorers`, waar de tabel op elke kolom sorteert.
 - **Later:** zie _De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet_ (13 december 2026, #2057): de kaart De seizoenen heeft geen knop "Toon alle <n> seizoenen" meer, en linkt naar de pagina met alle seizoenen.
 
 ## De kaart Cijfers van de fans volgt het seizoen van de pagina
@@ -9835,6 +9840,8 @@
   De kaarten nemen een lijst wedstrijden, dus een seizoen is dezelfde berekening op minder wedstrijden.
   Zo heeft elke kaart van Doelpunten beide bereiken, en past de pagina bij haar seizoenskiezer met "Alle seizoenen".
 - **Alternatieven:** de kaart Bijzondere doelpunten houden bij een seizoen en de drie kaarten alleen bij alle seizoenen; Records ook bij een seizoen met de meeste doelpunten in een seizoen (de eerste rij van Doelpuntenmakers zegt het al).
+- **Later:** zie _De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen_ (13 december 2026, #2059): bij alle seizoenen toont de kaart Hattricks niet meer elke hattrick.
+  Ze houdt het aantal en de spelers met de meeste, en linkt naar de pagina met alle hattricks.
 
 ## Speeltijd toont de cijfers van een seizoen vanaf één verslag
 
@@ -11117,6 +11124,23 @@
     De zin "We hebben nog geen doelpuntenmakers." staat er dus alleen als er wedstrijden in de competitie zijn en niemand daarin scoorde.
   - Zonder iets te kiezen heeft de pagina geen lege ruimte voor de keuze.
   - Bij één speler zegt de regel onder de kop "Met de jaren bij de club.", niet "Met hun jaren".
+- **Later:** zie _De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen_ (13 december 2026, #2059): bij Hattricks staat de link er altijd als de kaart er is, ook als de top 5 alle spelers heeft.
+
+## De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen
+
+- **Datum:** 13 december 2026
+- **Besluit:** `/spelers/doelpunten/alle/hattricks` toont elke hattrick sinds 1990/91, de nieuwste bovenaan, in een tabel met Datum, Speler en Wedstrijd (#2059).
+  - De kaart Hattricks van alle seizoenen houdt het aantal en de top 5.
+    De uitklapper met alle hattricks vervalt.
+  - De kaart eindigt altijd met de link naar de pagina, ook bij één hattrick ("De hattrick").
+  - De pagina heeft geen ranglijst van spelers: die staat op de kaart.
+- **Waarom:** de ranglijst staat al op de kaart, en de wedstrijden kon je nergens goed lezen.
+  De wedstrijden staan alleen nog op de nieuwe pagina, dus de link mag niet ontbreken bij weinig hattricks.
+- **Alternatieven:** een ranglijst van alle spelers met rijen die openklappen; de uitklapper houden bij weinig hattricks.
+- **Keuzes bij het bouwen** (13 december 2026):
+  - De datum is een rustige rijkop, en twee hattricks op één dag zijn twee regels (zie _Een tabel met tekst kan een rustige rijkop hebben, en twee regels met dezelfde rijkop_ in `designsysteem.md`).
+  - De tabel toont geen pijl voordat de lezer sorteert, zoals elke tabel die je kunt sorteren.
+  - Het verborgen bijschrift noemt de competities en het eerste seizoen, en niet de volgorde: na sorteren klopt die niet meer.
 
 ## De kaart Eredivisie sinds 1990/91 op Historie toont drie clubs met ons in het midden
 
@@ -11160,6 +11184,19 @@
   - De regel onder de kop noemt de grens van 5 wedstrijden, zoals het issue hem vraagt.
     Dat is een uitzondering op de ene zin zonder beperking onder een kop (_Inleidingen en toelichtingen_ in het hoofdstuk Redactie): zonder de grens lijkt de tabel elke scheidsrechter te tonen.
   - De verzonnen gegevens van de controles geven de oudere wedstrijden tegen Testdorp FC een scheidsrechter, zodat drie scheidsrechters de 5 halen en de pagina een tabel heeft.
+
+## De lijst met de clubtopscorers heeft geen keuze van competitie
+
+- **Datum:** 13 december 2026
+- **Besluit:** de pagina `/spelers/historie/clubtopscorers` (#2061) telt alle competities en heeft geen keuze, en leest dus geen `?competitie=`.
+  - De link terug en de link op de kaart nemen niets mee.
+  - `ListPage` krijgt daarom een lijst zonder `competition` en zonder `matches`: dan is er geen schakelaar.
+  - De kaart en de pagina delen de tabel (`ClubTopScorersTable`); alleen de pagina sorteert.
+  - Een regel met meer spelers sorteert op de achternaam van de eerste speler.
+  - De namen in een gedeelde regel staan zoals in de kaart, met een komma ertussen.
+- **Waarom:** de kaart staat op Historie van de spelers, dat ook geen keuze heeft, en de pagina telt wat de kaart telt.
+  Eén tabel voor de kaart en de pagina houdt de twee gelijk.
+- **Alternatieven:** de keuze van competitie ook op deze pagina; een eigen opbouw naast `ListPage`; "en" tussen twee namen, alleen op deze pagina.
 
 ## De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet
 

@@ -91,6 +91,7 @@ Verzonnen wedstrijden van een eerdere run haalt hij na de laatste test wel weg.
 Voor de kaart Seizoen voor seizoen op Historie zet hij onze rij in de stand van twee en drie jaar geleden en van 1990/91 (`e2e/final-places.ts`), de een van drie jaar geleden met twee afgetrokken punten, en haalt ze na de laatste test weer weg.
 De grafiek begint zo in 1990/91, met een plek voor elk seizoen en een vlak voor elke hoofdtrainer van de seed, zodat `e2e/coach-slices.spec.ts` alle namen meet.
 Voor `/wedstrijden/historie/eredivisie` zet hij ook een eindstand van 1994/95 met 2 punten per zege (`e2e/all-time.ts`), met alle 18 clubs, aftrek en een club met een lange naam.
+Voor `/spelers/historie/clubtopscorers` zet hij verzonnen doelpuntenmakers in oudere seizoenen (`e2e/club-scorers.ts`), zodat de kaart meer dan 5 seizoenen heeft en naar de pagina linkt.
 `pnpm --filter site test-data --remove` haalt dat seizoen weg als al zijn wedstrijden verzonnen zijn, ook als een eerdere run ze erin zette, en laat het staan zodra er een echte wedstrijd van een import in staat.
 `e2e/season-picker.spec.ts` toetst de kiezer met en zonder JavaScript, het toetsenbord en de plek naast of onder de kop bij 320, 390 en 900 pixels.
 Een test die de opmaak meet of naar een kaart scrolt, wacht eerst op `hydrated(page)` uit `e2e/hydrated.ts`: tot React de pagina heeft opgebouwd, toont de kiezer nog zijn label en zijn knop, en is de pagina langer.
@@ -800,7 +801,7 @@ De jaren bij de club komen uit de seizoenen in de selectie (`getPersonSeasons`, 
 Onder de kaart staat van hoeveel gespeelde wedstrijden we de doelpuntenmakers niet kennen.
 De kaart Records (`#records`, `PlayerRecordsCard`, met `playerRecordsOf` in `src/all-time-players.ts`): de meeste doelpunten in één seizoen (de eerste plaats van Clubtopscorer per seizoen) en in één wedstrijd, de jongste en de oudste doelpuntenmaker (de leeftijd in jaren en dagen op de dag van de wedstrijd, uit `getPersonBirthDates`; een speler zonder volledige geboortedatum telt niet mee, en de datum zelf staat nooit op de pagina) en het snelste doelpunt (alleen met een minuut van 1 tot en met 90).
 Delen spelers een record, dan staan ze allemaal op de regel, en de wedstrijd is een link als ze een pagina heeft.
-De kaarten Hattricks (`#hattricks`: de eerste vijf plaatsen, met alle hattricks in een `Disclosure`, de wedstrijd als link als ze een pagina heeft), Strafschoppen benut (`#strafschoppen`: de eerste vijf plaatsen en het totaal) en Meeste seizoenen in de selectie (`#meeste-seizoenen-in-de-selectie`, `SquadSeasonsCard`: de eerste vijf plaatsen met de jaren bij de club en het aantal seizoenen, uit `getPersonSeasons` en `getSquadPeople`; ze volgt de keuze van competitie niet), dan de kaarten Doelpunten per linie (`#doelpunten-per-linie`) en Doelpunten per land (`#doelpunten-per-land`, de vijf landen met de meeste doelpunten; `GoalGroupsCards`, geteld door `goalsByLineOf` en `goalsByCountryOf` met `getPersonTraits`; ze volgen de keuze van competitie en laten een doelpunt zonder persoon, linie of land buiten de staven, met een zin die zegt van hoeveel doelpunten we de linie of het land niet kennen), en de bronvermelding.
+De kaarten Hattricks (`#hattricks`: het aantal en de eerste vijf plaatsen, met onder aan de link naar de lijstpagina met alle hattricks), Strafschoppen benut (`#strafschoppen`: de eerste vijf plaatsen en het totaal) en Meeste seizoenen in de selectie (`#meeste-seizoenen-in-de-selectie`, `SquadSeasonsCard`: de eerste vijf plaatsen met de jaren bij de club en het aantal seizoenen, uit `getPersonSeasons` en `getSquadPeople`; ze volgt de keuze van competitie niet), dan de kaarten Doelpunten per linie (`#doelpunten-per-linie`) en Doelpunten per land (`#doelpunten-per-land`, de vijf landen met de meeste doelpunten; `GoalGroupsCards`, geteld door `goalsByLineOf` en `goalsByCountryOf` met `getPersonTraits`; ze volgen de keuze van competitie en laten een doelpunt zonder persoon, linie of land buiten de staven, met een zin die zegt van hoeveel doelpunten we de linie of het land niet kennen), en de bronvermelding.
 Een kaart zonder inhoud in de gekozen competitie ontbreekt.
 De kaarten Alle spelers, Assists, Minuten, Invallers die scoorden, Kaarten, Doelmannen, Negentig minuten, Starters en Finishers staan hier niet: we hebben de opstellingen van alle seizoenen niet.
 De kaarten Alle spelers, Assists, Minuten, Invallers die scoorden, Kaarten, Doelmannen, Negentig minuten, Starters en Finishers (`AllPlayersCard`, `RankingCard` en `GoalkeepersCard` in `src/ReportFiguresCards.tsx`, #832, #1224, #1881, #1893 en #1894) staan op Speeltijd, alleen bij een seizoen met minstens één verslag dat `klaar` is (zie hieronder).
@@ -819,6 +820,7 @@ Een lijst over alle seizoenen waarvan een kaart op een themapagina alleen het be
 
 - **`ListPage`** is de opbouw: een link terug naar de kaart op de themapagina, met het anker van de kaart en de keuze van competitie (`Page.Back`), de kop, één regel kleine tekst, de keuze van competitie (`Page.Toolbar`, alleen als er iets te kiezen is), één kaart zonder kop, en dus zonder anker en zonder afbeelding om te delen, en de bronvermelding.
   Op een breed scherm staat de keuze naast de kop en is de kaart zo breed als de brede kolom van een themapagina.
+  Een lijst zonder keuze van competitie, zoals die met de clubtopscorers, geeft geen `competition` en geen `matches`.
 - **`ListLink`** is de laatste regel van de kaart op de themapagina: een `CardLink` naar de lijstpagina, met de keuze van competitie.
   De afbeelding van de kaart laat hem weg.
 - De balk onder het menu komt van een eigen route in `app/@subnav` en linkt zoals op de themapagina van alle seizoenen.
@@ -838,6 +840,10 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   De smalle kolom heeft Hattricks (`HattricksCard`), Strafschoppen met de top 5, Doelpunten per linie en Doelpunten per land.
   Een kaart zonder doelpunt om te tonen staat er niet.
 - **De lijstpagina met alle doelpuntenmakers** (`app/spelers/doelpunten/alle/doelpuntenmakers`, #2056) toont elke speler met een doelpunt in één `TopScorersTable` met `showYears` (zie _Lijstpagina's_).
+- **De lijstpagina met alle hattricks** (`app/spelers/doelpunten/alle/hattricks`, #2059) toont elke hattrick in een `DataTable` met tekst: de datum, de speler en de wedstrijd als `ShortMatch`, de nieuwste bovenaan.
+  De wedstrijd is een link als ze een pagina heeft, en vanaf vier doelpunten staat het aantal achter de naam.
+  De datum sorteert op de dag, de speler op de achternaam en de wedstrijd op de tegenstander.
+  De kaart Hattricks van alle seizoenen linkt er altijd heen.
 - **De kaart Matchwinnaars** (`MatchWinnersCard` in `src/MatchWinnersCard.tsx`, anker `#matchwinnaars`) staat wit in de brede kolom, tussen Doelpuntenmakers en Records, bij een seizoen en bij alle seizoenen.
   `matchWinnersOf` in `src/match-winners.ts` telt per speler de zeges die zijn doelpunt besliste: ons doelpunt met het nummer "tegendoelpunten plus één", als je onze doelpunten op minuut zet.
   Een zege telt alleen als de doelpunten van ons in het verslag evenveel zijn als in de uitslag en elk een minuut heeft.
@@ -910,7 +916,12 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Een seizoen met minder dan drie bekende geboortedata (`fewestBirthDates`) heeft geen punt, en in de tabel een streepje.
   Heeft geen enkel seizoen een leeftijd, zoals in de seed, dan heeft de kaart de kop en één zin.
 - **Clubtopscorer per seizoen** telt alle competities en zegt dat in de regel over de gegevens onder de tabel ("In alle wedstrijden"), niet onder de kop.
-  Elke rij linkt met het seizoen naar Doelpunten van dat seizoen (`playerGoalsPath`), zonder keuze van competitie.
+  De kaart toont de 5 nieuwste seizoenen en sorteert niet.
+  Zijn er meer, dan eindigt ze met de link "Alle 37 seizoenen" naar `/spelers/historie/clubtopscorers` (`ListLink`).
+- **De lijstpagina met de clubtopscorers** (`app/spelers/historie/clubtopscorers`, #2061) toont elk seizoen in dezelfde tabel (`ClubTopScorersTable`), die op elke kolom sorteert (zie _Lijstpagina's_).
+  Ze heeft geen keuze van competitie en leest geen `?competitie=`.
+  De balk onder het menu houdt Historie aan.
+- **De tabel van de clubtopscorers:** elke rij linkt met het seizoen naar Doelpunten van dat seizoen (`playerGoalsPath`), zonder keuze van competitie.
   Een schermlezer hoort "Doelpunten van 2024/25" (`linkPrefix` van `DataTable`), en op het scherm staat "2024/25".
 - **De kerngetallen** komen uit `playerHistoryOf` (`src/all-time-players.ts`) en `playerHistoryKeyFigures` (`src/statistics-key-figures.ts`): de spelers met een rij in de selectie van een seizoen (het aantal van het Overzicht), de seizoenen met een selectie, de landen van die spelers (`persons.country`) en het grootste aantal seizoenen dat één speler in een selectie stond.
   Dat laatste telt seizoenen en geen reeks, zoals Meeste seizoenen in de selectie.

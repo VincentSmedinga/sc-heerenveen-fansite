@@ -2,13 +2,10 @@ import {
   Card,
   DataTable,
   DescriptionList,
-  Disclosure,
   Heading,
   JoinedNames,
   Link,
-  List,
   PlayerName,
-  ShowAll,
   tableColumns,
   Text,
   TopScorersTable,
@@ -23,8 +20,6 @@ import {
   clubTopScorerSeasonsShown,
   type CountPlace,
   countRows,
-  type Hattrick,
-  hattrickDay,
   matchKey,
   type PlayerRecord,
   type PlayerRecords,
@@ -41,7 +36,7 @@ import { formatTableDay } from './match-format'
 import { scorersCoverage } from './matches'
 import { imageCredit } from './MatchViews'
 import { textSortName } from './player-name'
-import { allScorersPath } from './season-page'
+import { allHattricksPath, allScorersPath, clubTopScorersPath } from './season-page'
 import { seasonAddress } from './seasons'
 
 // The cards of the page Spelers · Cijfers with the choice "Alle seizoenen" (#1219). They count
@@ -126,14 +121,10 @@ export function AllTimeScorersCard({
 const unknownScorers = 'Van een deel van de wedstrijden van dit seizoen kennen we de doelpuntenmakers niet.'
 
 /**
- * The card Clubtopscorer per seizoen: a row for each season, the newest first, with the
- * season (a link to its figures), the player or players who shared the first place and their
- * goals. The last five seasons show and a button shows the rest in the same table, which
- * sorts every season. The goals of a season whose scorers we don't all know have a footnote
- * that says so (see `DataTable`). The card is for the theme page Historie of Spelers, which has
- * no switch, so the card counts every competition and says so in its line of data under the
- * table, and a row links to Doelpunten of its season (`path`, without a choice of competition):
- * the screen shows the season, and a screen reader hears "Doelpunten van 2024/25".
+ * The card Clubtopscorer per seizoen: the club top scorer of the last five seasons, the newest
+ * first (see `ClubTopScorersTable`). When there are more seasons, the card ends with a link to
+ * the page that has them all. The card is for the theme page Historie of Spelers, which has no
+ * switch, so the card counts every competition and says so in its line of data under the table.
  */
 export function ClubTopScorersCard({
   competition,
@@ -158,98 +149,114 @@ export function ClubTopScorersCard({
       <Text>
         {seasons.length === 1 ? 'De clubtopscorer van 1 seizoen' : `De clubtopscorer van ${seasons.length} seizoenen`}
       </Text>
-      <ShowAll
-        moreLabel={`Toon alle ${seasons.length} seizoenen`}
-        shown={clubTopScorerSeasonsShown}
-        total={seasons.length}
-      >
-        <DataTable
-          appearance="text"
-          caption={`De clubtopscorer per seizoen van sc Heerenveen, in ${wordsOf(competition, matches)}, met zijn doelpunten`}
-          columns={[{ date: true, name: 'Seizoen' }, 'Speler', tableColumns.goals]}
-          rows={seasons.map(({ goals, incomplete, players, season }) => ({
-            cells: [
-              {
-                content: (
-                  <JoinedNames
-                    names={players.map((player) => ({
-                      key: player.id,
-                      name: <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />,
-                    }))}
-                  />
-                ),
-                sortValue: players.map((player) => textSortName(player.surname)).join(', '),
-              },
-              { content: goals, footnote: incomplete ? unknownScorers : undefined, sortValue: goals },
-            ],
-            header: season,
-            href: seasonAddress(path, season, current),
-            linkPrefix: 'Doelpunten van',
-          }))}
-        />
-      </ShowAll>
+      {/* A short series in its own order, the newest first: it sorts on its list page. */}
+      <ClubTopScorersTable
+        competition={competition}
+        current={current}
+        matches={matches}
+        path={path}
+        seasons={seasons.slice(0, clubTopScorerSeasonsShown)}
+        sortable={false}
+      />
       <DataLine limits={['in alle wedstrijden']} />
+      {seasons.length > clubTopScorerSeasonsShown ? (
+        <ListLink competition={competition} path={clubTopScorersPath}>
+          {`Alle ${formatNumber(seasons.length)} seizoenen`}
+        </ListLink>
+      ) : null}
     </Card>
   )
 }
 
 /**
- * The card Hattricks: the players with the most of them, from the first five places, and a
- * closed block with every hattrick: the player, the match and its day. The match is a link when
- * it has a page (`reportHrefs`, by season, competition and round). The card is soft, in the
- * sidebar.
+ * The table of the club top scorers: a row for each of these seasons, with the season (a link
+ * to Doelpunten of that season, without a choice of competition), the player or players who
+ * shared the first place and their goals. The screen shows the season, and a screen reader
+ * hears "Doelpunten van 2024/25". The goals of a season whose scorers we don't all know have a
+ * footnote that says so (see `DataTable`). A row with more players sorts on the family name of
+ * the first. The card shows its newest seasons and does not sort; the list page has them all
+ * and sorts on every column.
+ */
+export function ClubTopScorersTable({
+  competition,
+  current,
+  matches,
+  path,
+  seasons,
+  sortable = true,
+}: {
+  competition: CompetitionChoice
+  /** The current season, whose figures have the address of the page itself. */
+  current: string
+  matches: readonly AllTimeMatch[]
+  /** The theme page that a row links to, with its season. */
+  path: string
+  seasons: readonly ClubTopScorerSeason[]
+  sortable?: boolean
+}) {
+  return (
+    <DataTable
+      appearance="text"
+      caption={`De clubtopscorer per seizoen van sc Heerenveen, in ${wordsOf(competition, matches)}, met zijn doelpunten`}
+      columns={[{ date: true, name: 'Seizoen' }, 'Speler', tableColumns.goals]}
+      rows={seasons.map(({ goals, incomplete, players, season }) => ({
+        cells: [
+          {
+            content: (
+              <JoinedNames
+                names={players.map((player) => ({
+                  key: player.id,
+                  name: <PlayerName givenName={player.givenName} href={player.href} surname={player.surname} />,
+                }))}
+              />
+            ),
+            sortValue: players.map((player) => textSortName(player.surname)).join(', '),
+          },
+          { content: goals, footnote: incomplete ? unknownScorers : undefined, sortValue: goals },
+        ],
+        header: season,
+        href: seasonAddress(path, season, current),
+        linkPrefix: 'Doelpunten van',
+      }))}
+      sortable={sortable}
+    />
+  )
+}
+
+/**
+ * The card Hattricks: how many there are and the players with the most of them, from the first
+ * five places. It ends with a link to the page that has every hattrick with its match, always,
+ * because the matches are only there. The card is soft, in the sidebar.
  */
 export function HattricksCard({
   competition,
   coverage,
   hattricks,
   matches,
-  reportHrefs,
 }: {
   competition: CompetitionChoice
   /** The played matches of the card, and of them the ones whose goals we know. */
   coverage?: { known: number; played: number }
-  hattricks: { list: Hattrick[]; top: CountPlace[]; total: number }
+  hattricks: { top: CountPlace[]; total: number }
   matches: readonly AllTimeMatch[]
-  reportHrefs: ReadonlyMap<string, string>
 }) {
-  const { list, top, total } = hattricks
+  const { top, total } = hattricks
 
   return (
     <Card aria-labelledby="hattricks" shareable={imageCredit(true, undefined, [...matches])} surface="soft">
       <Heading anchor id="hattricks" level={2}>
         Hattricks
       </Heading>
-      <Text>{total === 1 ? '1 hattrick' : `${total} hattricks`}</Text>
+      <Text>{total === 1 ? '1 hattrick' : `${formatNumber(total)} hattricks`}</Text>
       <TopScorersTable
         caption={`De top ${shortListPlaces} van de spelers met de meeste hattricks voor sc Heerenveen, in ${wordsOf(competition, matches)}`}
         figure={tableColumns.hattricks}
         rows={countRows(top)}
       />
-      <Disclosure summary={total === 1 ? 'De hattrick' : `Alle ${formatNumber(total)} hattricks`}>
-        <List role="list">
-          {list.map((hattrick) => {
-            const { competition: played, date, label, round, season } = hattrick.match
-            const href = reportHrefs.get(matchKey(season, played, round))
-
-            return (
-              <List.Item key={`${hattrick.id}-${date}`}>
-                <PlayerName
-                  givenName={hattrick.scorer.givenName}
-                  href={hattrick.scorer.href}
-                  surname={hattrick.scorer.surname}
-                />
-                {hattrick.goals > 3 && ` (${hattrick.goals} doelpunten)`}
-                <Text appearance="meta">
-                  {`${hattrickDay(date)} · `}
-                  {href === undefined ? label : <Link href={href}>{label}</Link>}
-                </Text>
-              </List.Item>
-            )
-          })}
-        </List>
-      </Disclosure>
       {coverage !== undefined && <DataLine missing={[missingData(coverage.known, coverage.played, 'de doelpunten')]} />}
+      <ListLink competition={competition} path={allHattricksPath}>
+        {total === 1 ? 'De hattrick' : `Alle ${formatNumber(total)} hattricks`}
+      </ListLink>
     </Card>
   )
 }
