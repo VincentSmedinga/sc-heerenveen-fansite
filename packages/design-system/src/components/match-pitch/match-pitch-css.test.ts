@@ -90,6 +90,34 @@ describe('match-pitch.css', () => {
     )
   })
 
+  it('has larger discs and numbers on a wide screen, decided by the window as the columns of a page', () => {
+    const wide = pitch.match(/@media \(width >= 52rem\) and \(height >= 32rem\) \{[\s\S]*/u)?.[0]
+    const page = read('../page/page.css')
+
+    expect(page).toContain('@media (width >= 52rem) and (height >= 32rem)')
+    // A very narrow pitch keeps its small disc, or the players would stick out of it.
+    expect(wide).toMatch(/^[^{]*\{\s*@container hf-match-pitch not \(max-width: 18rem\) \{/u)
+    expect(wide).toMatch(/\.hf-match-pitch > \.hf-match-pitch-field \{\s*--hf-pitch-dot: 3rem;/u)
+    expect(wide).toMatch(
+      /\.hf-match-pitch > \.hf-match-pitch-field:not\(\.hf-match-pitch-crowded\) \.hf-pitch-player-number \{\s*font-size: var\(--hf-body-font-size\);/u,
+    )
+    // After the rule for every field, so it wins: a crowded one has a disc of 40 pixels.
+    expect(wide).toMatch(
+      /\.hf-match-pitch-field \{[^}]*\}\s*\.hf-match-pitch > \.hf-match-pitch-crowded \{\s*--hf-pitch-dot: 2\.5rem;/u,
+    )
+    // Six or more in a row is crowded too, so this comes later and wins: 32 pixels.
+    expect(wide).toMatch(
+      /\.hf-match-pitch-crowded \{[^}]*\}\s*\.hf-match-pitch > \.hf-match-pitch-packed \{\s*--hf-pitch-dot: 2rem;/u,
+    )
+    // Nothing else changes there: the names, the marks and the ring are as on a phone.
+    expect(wide?.match(/[\w-]+(?=: [^;{}]+;)/gu)).toEqual([
+      '--hf-pitch-dot',
+      '--hf-pitch-dot',
+      '--hf-pitch-dot',
+      'font-size',
+    ])
+  })
+
   it('has nothing that scrolls sideways or sets a minimum width that makes the names hook into each other', () => {
     expect(pitch).not.toMatch(/min-inline-size|overflow-x|scroll/u)
   })
@@ -111,8 +139,8 @@ describe('pitch-player.css', () => {
     expect(player).not.toMatch(/--hf-pitch-dot:/u)
     expect(player).toMatch(/block-size: var\(--hf-pitch-dot, 2\.25rem\)/u)
     expect(player).toMatch(/inline-size: var\(--hf-pitch-dot, 2\.25rem\)/u)
-    // The pitch sets it: upright, crowded, very narrow and lying down.
-    expect(pitch.match(/--hf-pitch-dot: [\d.]+rem/gu)).toHaveLength(4)
+    // The pitch sets it: upright, crowded, very narrow, lying down and thrice on a wide screen.
+    expect(pitch.match(/--hf-pitch-dot: [\d.]+rem/gu)).toHaveLength(7)
   })
 
   it('never cuts off a long name: no clamp, no ellipsis, no hidden overflow', () => {

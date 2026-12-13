@@ -147,6 +147,12 @@ const lyingTracks = (rows: readonly number[], tracks: number) => {
 export const isCrowdedFormation = (rows: readonly number[]) => rows.length >= maxRows || Math.max(...rows) >= 5
 
 /**
+ * Whether a formation has six or more players in a row: a crowded one with so little room
+ * beside a player that the discs stay small on a wide screen too.
+ */
+export const isPackedFormation = (rows: readonly number[]) => Math.max(...rows) >= 6
+
+/**
  * The layout of a team on the pitch: the tracks of its two grids and the spot of each player,
  * in the order of the line-up (the goalkeeper, then the rows of the formation). `null` when
  * the formation can't be drawn or the team has not eleven players in the line-up; the pitch
