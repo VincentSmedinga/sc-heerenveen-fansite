@@ -91,8 +91,11 @@ export async function readSearchableMatches(path: string) {
   }
 }
 
-// A page that failed answers 200, so noindex keeps search engines from keeping it.
-const errorMetadata = (): Metadata => ({
+/**
+ * The title of a page that shows the error page. A page that failed answers 200, so noindex
+ * keeps search engines from keeping it.
+ */
+export const errorMetadata = (): Metadata => ({
   robots: { index: false },
   title: withBranch(serverErrorTitle, reviewBranch()),
 })

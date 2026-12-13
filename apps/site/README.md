@@ -90,6 +90,7 @@ Heeft de database al echte wedstrijden voor dat seizoen, van een import, dan laa
 Verzonnen wedstrijden van een eerdere run haalt hij na de laatste test wel weg.
 Voor de kaart Seizoen voor seizoen op Historie zet hij onze rij in de stand van twee en drie jaar geleden en van 1990/91 (`e2e/final-places.ts`), de een van drie jaar geleden met twee afgetrokken punten, en haalt ze na de laatste test weer weg.
 De grafiek begint zo in 1990/91, met een plek voor elk seizoen en een vlak voor elke hoofdtrainer van de seed, zodat `e2e/coach-slices.spec.ts` alle namen meet.
+Voor `/wedstrijden/historie/eredivisie` zet hij ook een eindstand van 1994/95 met 2 punten per zege (`e2e/all-time.ts`), met alle 18 clubs, aftrek en een club met een lange naam.
 `pnpm --filter site test-data --remove` haalt dat seizoen weg als al zijn wedstrijden verzonnen zijn, ook als een eerdere run ze erin zette, en laat het staan zodra er een echte wedstrijd van een import in staat.
 `e2e/season-picker.spec.ts` toetst de kiezer met en zonder JavaScript, het toetsenbord en de plek naast of onder de kop bij 320, 390 en 900 pixels.
 Een test die de opmaak meet of naar een kaart scrolt, wacht eerst op `hydrated(page)` uit `e2e/hydrated.ts`: tot React de pagina heeft opgebouwd, toont de kiezer nog zijn label en zijn knop, en is de pagina langer.
@@ -509,8 +510,8 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   De vier kerngetallen (`seasonKeyFigures`) zijn van de competitie: onze plek, de wedstrijden, gewonnen–gelijk–verloren en de punten.
   Ze komen uit onze rij van de stand, die ook de wedstrijden telt waarvan we de uitslag niet kennen en de punten geeft zoals ze waren: 2 voor winst tot 1995, na aftrek.
   Zonder rij met een gespeelde wedstrijd tellen ze de uitslagen, met de punten voor winst van dat seizoen en zonder plek.
-- **Historie** (`app/wedstrijden/historie`): de kaart Seizoen voor seizoen met de grafiek van onze plek over de hele breedte (`PlaceBySeasonCard`), en daaronder twee even brede kolommen met links De seizoenen (`SeasonsCard`) en rechts Resultaten per hoofdtrainer, Per competitie, Mijlpalen en de kaart "Records".
-  Zonder cijfers van een hoofdtrainer begint die kolom met Per competitie.
+- **Historie** (`app/wedstrijden/historie`): de kaart Seizoen voor seizoen met de grafiek van onze plek over de hele breedte (`PlaceBySeasonCard`), en daaronder twee even brede kolommen met links De seizoenen (`SeasonsCard`), Per competitie en Zegereeksen en rechts Resultaten per hoofdtrainer, Mijlpalen, de kaart "Eredivisie sinds 1990/91" en de kaart "Records".
+  Zonder cijfers van een hoofdtrainer begint de rechterkolom met Mijlpalen.
   Per competitie (`CompetitionTallyCard`, #1938) heeft een regel voor elke soort competitie van de keuze en elke Europese beker, zonder regel Europa: bij Beker de KNVB Beker en de Johan Cruijff Schaal, bij Europa elke Europese beker.
   Een regel linkt naar Zoeken in wedstrijden, met die competitie gekozen, en de regel onder de tabel zegt wat de kaart telt.
   Alles volgt de schakelaar, behalve onze plek, die van de competitie van het seizoen blijft.
@@ -589,9 +590,16 @@ De themapagina's wijzen naar elkaar (`src/ThemeLinks.tsx`, #1818).
   De getallen zijn die van de pagina van alle seizoenen, bij de keuze die de pagina telt, en "Toon alle seizoenen" gaat daarheen met die keuze.
   Het eerste seizoen is het eerste waarvan we wedstrijden hebben.
   De regel ontbreekt bij alle seizoenen, op een pagina met een zin in plaats van de kaarten, als er niets te tellen is en als de wedstrijden niet te lezen zijn (`readAllMatches`).
+- **Eredivisie sinds 1990/91** (`app/wedstrijden/historie/eredivisie`, #2044): de eindstanden van de Eredivisieseizoenen vóór het lopende opgeteld, met een rij per club (`allTimeTableOf` in `src/alltime-eredivisie.ts`, `AllTimeEredivisieTable`).
+  De punten zijn die van de eindstand, met de regel van toen en na aftrek, en de Eerste divisie telt niet.
+  Een club staat er onder haar naam van nu, ook als een stand een oudere naam gebruikt.
+  De site bewaart de optelsom een uur (`getAllTimeEredivisie`).
+  Zonder eindstanden staat er "We hebben nog geen eindstanden." en heeft Historie de kaart niet.
+  Boven de kop staat een link terug naar Historie (`Page.Back`).
 - **De kaarten met een link** staan onderaan de zijkolom, met een kop van niveau 2, zonder anker en zonder afbeelding om te delen:
   - "Tegen wie?" op Resultaten gaat naar Tegenstanders, met de keuze;
   - "Wie scoorden?" op Doelpunten gaat naar de cijfers van de spelers van hetzelfde seizoen of van alle seizoenen, met de keuze;
+  - "Eredivisie sinds 1990/91" op Historie gaat naar `/wedstrijden/historie/eredivisie`, met bij elke keuze dezelfde cijfers;
   - "Records" op Historie gaat naar `/wedstrijden/resultaten/alle#records`, met de keuze;
   - "Meer van 2025/26" op Seizoen heeft per thema een link en een feit van dat seizoen, over alle wedstrijden (`seasonFactsOf`).
     Resultaten noemt thuis en uit en de grootste zege, Doelpunten voor, tegen en de nul, en Rondom het gemiddelde thuis.

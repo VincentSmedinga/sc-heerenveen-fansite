@@ -637,6 +637,24 @@ export function listClubRecords(
 }
 
 /**
+ * Every spelling a club is written under (its name, and the other names of `club_names`) with
+ * the name of that club, so a page can tell that two rows of a table are one club.
+ */
+export async function listClubSpellings(db: Database) {
+  const [own, others] = await Promise.all([
+    db.select({ club: clubs.name, spelling: clubs.name }).from(clubs).orderBy(asc(clubs.id)),
+    db
+      .select({ club: clubs.name, spelling: clubNames.name })
+      .from(clubNames)
+      .innerJoin(clubs, eq(clubNames.clubId, clubs.id))
+      .orderBy(asc(clubNames.clubId), asc(clubNames.name)),
+  ])
+
+  // The name of a club comes first, so it wins over another club that has it as a spelling.
+  return [...own, ...others]
+}
+
+/**
  * The row of one club in the league table of every season, the oldest season first: the
  * place, the league the table is of, the matches the table counts, the matches won, the goals
  * scored, the points (after a deduction), the goal difference and the points lost to a
@@ -1322,6 +1340,31 @@ export async function listSquadPersonIds(db: Database, season: string) {
  */
 export async function listStaffInSeason(db: Database, role: StaffRole, season: string) {
   return (await staffOfRole(db, role)).filter((member) => servedInSeason(member, season))
+}
+
+/**
+ * The figures of every row of the league tables of every season, for a table that adds seasons
+ * up: the season, the league, the club as the table writes it, the matches, the goals, the
+ * points (after a deduction) and the points lost to a deduction. The oldest season first and
+ * within a season from the top. The caller says which leagues and seasons count.
+ */
+export function listStandingsFigures(db: Database) {
+  return db
+    .select({
+      club: standings.club,
+      competition: standings.competition,
+      drawn: standings.drawn,
+      goalsAgainst: standings.goalsAgainst,
+      goalsFor: standings.goalsFor,
+      lost: standings.lost,
+      played: standings.played,
+      points: standings.points,
+      pointsDeducted: standings.pointsDeducted,
+      season: standings.season,
+      won: standings.won,
+    })
+    .from(standings)
+    .orderBy(asc(standings.season), asc(standings.position))
 }
 
 /**

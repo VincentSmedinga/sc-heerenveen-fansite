@@ -4,6 +4,7 @@ import { seasonOf } from '@fansite/db/season'
 import { Card, CardLink, DescriptionList, Heading, Link, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
+import { allTimeHeading, allTimePath } from './alltime-eredivisie'
 import { type CompetitionChoice, competitionQuery } from './competition'
 import {
   attendanceOf,
@@ -88,6 +89,25 @@ export function latestSeasonLine({
 
 /** The themes of "Meer van …" without a page of a season. */
 const allSeasonsOnly: readonly string[] = [cupPath, europePath]
+
+/**
+ * The card "Eredivisie sinds 1990/91" of Historie (#2044): our place when the final standings
+ * of our Eredivisie seasons are added up, and the way to the page with the whole ranking. It
+ * counts the Eredivisie alone, whatever competition the page has, as the card Mijlpalen does.
+ */
+export function AllTimeEredivisieLinkCard({ clubs, place, points }: { clubs: number; place: number; points: number }) {
+  return (
+    <LinkCard
+      heading={allTimeHeading}
+      href={allTimePath}
+      id="all-time-eredivisie-heading"
+      link="Naar de ranglijst"
+      surface="default"
+    >
+      {`Van de ${formatNumber(clubs)} clubs staan we ${place}e, met ${formatNumber(points)} punten.`}
+    </LinkCard>
+  )
+}
 
 /**
  * The card "Meer van 2025/26" of Seizoen: for each theme with data of the season, a link to

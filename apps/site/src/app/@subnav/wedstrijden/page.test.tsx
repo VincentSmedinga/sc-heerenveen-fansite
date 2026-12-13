@@ -13,6 +13,7 @@ import SeasonGoalsSubnav from './doelpunten/[seizoen]/page'
 import AllGoalsSubnav from './doelpunten/alle/page'
 import GoalsSubnav from './doelpunten/page'
 import EuropeSubnav from './europa/page'
+import AllTimeSubnav from './historie/eredivisie/page'
 import HistorySubnav from './historie/page'
 import MatchesSubnav from './page'
 import SeasonResultsSubnav from './resultaten/[seizoen]/page'
@@ -169,6 +170,13 @@ describe('the slot @subnav, for the bar of Wedstrijden in the main menu', () => 
       '/wedstrijden/zoeken',
     ])
     expect(current(html)).toBeUndefined()
+  })
+
+  it('marks Historie on the page of all Eredivisie seasons added up (#2044)', async () => {
+    const html = await draw(AllTimeSubnav())
+
+    expect(current(html)).toBe('Historie')
+    expect(linkTo(html, 'Historie')).toBe('/wedstrijden/historie')
   })
 
   it('does not repeat a choice that the page does not know', async () => {

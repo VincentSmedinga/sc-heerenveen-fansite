@@ -32,6 +32,9 @@ export const clubFullNames: readonly ClubFullName[] = [
   { aliases: ['TOP'], name: 'TOP Oss' },
   { aliases: ['BVV Den Bosch'], name: 'FC Den Bosch' },
   { aliases: ['FC Haarlem'], name: 'Haarlem' },
+  // The club was called Dordrecht '90 in 1994/95; the old fansite made it a club of its own.
+  // The site adds up the standings with the same pair before the run merges them (#2044).
+  { aliases: ["Dordrecht '90"], name: 'FC Dordrecht' },
   // Clubs without other spellings, listed so the run gives them the address of their name:
   // their slug was made when `clubSlug` lost the ø and the æ (#1121), and a club keeps its slug
   // otherwise. Only the repair at the start of a run reads these two lines; the lookup is the

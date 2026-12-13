@@ -1,4 +1,5 @@
 import { addAdmin } from './admin'
+import { addAllTime } from './all-time'
 import { addArticles } from './articles'
 import { addClubNames } from './club-names'
 import { addDiscussions } from './discussions'
@@ -27,7 +28,8 @@ import { addVisits } from './visits'
 // /wedstrijden (see standings.ts), and made-up matches for the season before it (see
 // earlier-season.ts), and a made-up squad of that season (see
 // earlier-squad.ts), and our row in the table of the two seasons before that and of 1990/91
-// (see final-places.ts), and a change of Wikipedia that is held back on one of them (see
+// (see final-places.ts), and a made-up table of a season with two points for a win (see
+// all-time.ts), and a change of Wikipedia that is held back on one of them (see
 // held-changes.ts), and three older matches against Testdorp FC (see older-meetings.ts), and
 // a list of stadiums and a list of names of its own for SV Proefdorp (see stadiums.ts and
 // club-names.ts), and a made-up report that is still being filled in (see
@@ -51,6 +53,7 @@ export default async function globalSetup() {
   const removeEarlierSeason = await addEarlierSeason()
   const removeEarlierSquad = await addEarlierSquad()
   const removeFinalPlaces = await addFinalPlaces()
+  const removeAllTime = await addAllTime()
   const removeHeldChange = await addHeldChange()
   const removeOlderMeetings = await addOlderMeetings()
   const removeStadiums = await addStadiums()
@@ -76,6 +79,7 @@ export default async function globalSetup() {
     await removeStadiums()
     await removeOlderMeetings()
     await removeHeldChange()
+    await removeAllTime()
     await removeEarlierSquad()
     await removeFinalPlaces()
     await removeEarlierSeason()

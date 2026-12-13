@@ -14,6 +14,7 @@ import {
   listAllWikipediaPages,
   listArchivePage,
   listArchiveSources,
+  listClubSpellings,
   listClubStandings,
   listEnabledSources,
   listLeagueResults,
@@ -32,12 +33,14 @@ import {
   listSeasonMatches,
   listSeasonStandings,
   listSquadPeople,
+  listStandingsFigures,
   listStandingsPlaces,
   listStandingsSeasons,
   listWikipediaPages,
   searchPublic,
 } from './queries.ts'
 import {
+  clubNames,
   clubs,
   discussions,
   everyStory,
@@ -2638,6 +2641,47 @@ describe('the matches and the table of a season', () => {
       await database.db.insert(standings).values(season('2023-10-25T12:00:00Z', 0))
 
       expect(await listStandingsSeasons(database.db)).toEqual(['2023/24', '2026/27'])
+    })
+  })
+
+  describe('listStandingsFigures and listClubSpellings', () => {
+    it('gives the figures of every row of every season, the oldest first and from the top', async () => {
+      const [first, ...others] = madeUpTable(now)
+
+      await database.db.insert(standings).values([{ ...first!, pointsDeducted: 3 }, ...others])
+      await database.db.insert(standings).values(madeUpTable(new Date('2024-10-25T12:00:00Z')))
+
+      const rows = await listStandingsFigures(database.db)
+
+      expect(rows).toHaveLength(12)
+      expect(rows.map((row) => row.season)).toEqual([
+        ...Array<string>(6).fill('2024/25'),
+        ...Array<string>(6).fill('2026/27'),
+      ])
+      expect(rows[6]).toEqual({
+        club: first!.club,
+        competition: 'Eredivisie',
+        drawn: first!.drawn,
+        goalsAgainst: first!.goalsAgainst,
+        goalsFor: first!.goalsFor,
+        lost: first!.lost,
+        played: first!.played,
+        points: first!.points,
+        pointsDeducted: 3,
+        season: '2026/27',
+        won: first!.won,
+      })
+    })
+
+    it('gives every spelling of a club with its name of the list, the name itself included', async () => {
+      await database.pool.query('DELETE FROM clubs')
+      const [inserted] = await database.db.insert(clubs).values({ name: 'FC Verzonnen', slug: 'fc-verzonnen' })
+      await database.db.insert(clubNames).values({ clubId: inserted.insertId, name: 'Verzonnen Boys' })
+
+      expect(await listClubSpellings(database.db)).toEqual([
+        { club: 'FC Verzonnen', spelling: 'FC Verzonnen' },
+        { club: 'FC Verzonnen', spelling: 'Verzonnen Boys' },
+      ])
     })
   })
 
