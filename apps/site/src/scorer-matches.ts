@@ -1,15 +1,16 @@
 import type { PublicMatch } from '@fansite/db/queries'
-import type { TopScorersTableMatch, TopScorersTableMinute } from '@fansite/design-system'
+import type { TopScorersTableGoal, TopScorersTableMatch } from '@fansite/design-system'
 
 import { type CompetitionChoice, countsFor } from './competition'
-import { matchMoment } from './match-format'
+import { byClock, goalsAddUp, isScoreCertain, scoresAfter } from './goal-score'
+import { formatShortDay } from './match-format'
 import { isPlayedWithScore, keyOf } from './matches'
 
 /*
  * The matches each scorer scored in, for the rows of the card Doelpuntenmakers that open
  * (`TopScorersTable`): per scorer (the id of a row of `topScorersOf`), the played matches with
- * a score in which the player scored for sc Heerenveen, the newest first, with the minutes of
- * the goals.
+ * a score in which the player scored for sc Heerenveen, the newest first, with per goal the
+ * minute and, when it is certain, the score after it.
  *
  * Within a season a competition and a round name one match (the unique index
  * `matches_season_competition_round_unique` of `matches`). The key and the link of a line rest
@@ -19,40 +20,24 @@ import { isPlayedWithScore, keyOf } from './matches'
 /** What the lines need of a match of a season. */
 export type ScorerMatch = Pick<
   PublicMatch,
-  | 'competition'
-  | 'dateText'
-  | 'goals'
-  | 'goalsAgainst'
-  | 'goalsFor'
-  | 'home'
-  | 'kickoffAt'
-  | 'matchDate'
-  | 'opponent'
-  | 'round'
-  | 'status'
+  'competition' | 'goals' | 'goalsAgainst' | 'goalsFor' | 'home' | 'matchDate' | 'opponent' | 'round' | 'status'
 >
 
 type ScorerGoalOfMatch = ScorerMatch['goals'][number]
-
-/** The minute of a goal with its added time, such as `25’` or `90+2’`. */
-export const minuteOf = ({ minute, stoppageMinutes }: Pick<ScorerGoalOfMatch, 'minute' | 'stoppageMinutes'>) =>
-  minute === null
-    ? undefined
-    : `${minute}${stoppageMinutes === null || stoppageMinutes === 0 ? '' : `+${stoppageMinutes}`}’`
 
 /**
  * The matches in which each scorer scored, by the id of the scorer (`keyOf`). An own goal is no
  * goal of the player, and a goal of the opponent is not his. A match that is not played or has
  * no score is left out (`isPlayedWithScore`), so these are the goals `topScorersOf` counts. The
  * address of a match comes from `reportHrefs`, by competition and round, and is left out when
- * the match has no page. The day is written as that of any played match, with its year and
- * without the weekday (`matchMoment`).
+ * the match has no page.
+ *
+ * The day has no weekday and always its year, also under a season that the page names.
  */
 export function scorerMatchesOf(
   matches: readonly ScorerMatch[],
   choice: CompetitionChoice,
   reportHrefs: ReadonlyMap<string, string>,
-  now: Date,
 ): Map<string, TopScorersTableMatch[]> {
   const perScorer = new Map<string, TopScorersTableMatch[]>()
   const newestFirst = matches
@@ -62,27 +47,27 @@ export function scorerMatchesOf(
 
   for (const match of newestFirst) {
     const { goalsAgainst, goalsFor } = match
+    const inOrder = match.goals.toSorted(byClock)
     const goalsOf = new Map<string, ScorerGoalOfMatch[]>()
 
-    for (const goal of match.goals.filter((candidate) => candidate.ours && !candidate.ownGoal)) {
+    for (const goal of inOrder.filter((candidate) => candidate.ours && !candidate.ownGoal)) {
       goalsOf.set(keyOf(goal), [...(goalsOf.get(keyOf(goal)) ?? []), goal])
     }
 
-    const { dateTime, time } = matchMoment(match, now)
     const href = reportHrefs.get(`${match.competition}|${match.round}`)
 
     for (const [id, goals] of goalsOf) {
       perScorer.set(id, [
         ...(perScorer.get(id) ?? []),
         {
-          date: dateTime,
-          dateText: time,
+          date: match.matchDate,
+          dateText: formatShortDay(match.matchDate),
+          goals: toldGoals(match, inOrder, goals),
           goalsAgainst,
           goalsFor,
           home: match.home,
           href,
           id: `${match.competition}|${match.round}`,
-          minutes: minutesOf(goals),
           opponent: match.opponent,
         },
       ])
@@ -93,24 +78,35 @@ export function scorerMatchesOf(
 }
 
 /**
- * What the column Minuten says of the goals of one player in one match. A penalty is always
- * there, also without a minute. Another goal without a minute is left out, but when no goal of
- * the player in the match has a minute, "minuut onbekend" stands for those once.
+ * The goals of one player in one match, with what we know of each. The score after a goal
+ * needs the rule of the page of a match (`isScoreCertain`, over the goals of both clubs). One
+ * case is certain without minutes: no goal of the match has one, the opponent scored none and
+ * every goal is this player's, so each of them made it one more.
  */
-function minutesOf(goals: readonly ScorerGoalOfMatch[]): TopScorersTableMinute[] {
-  let unknownSaid = goals.some((goal) => goal.minute !== null)
+function toldGoals(
+  match: ScorerMatch,
+  inOrder: readonly ScorerGoalOfMatch[],
+  own: readonly ScorerGoalOfMatch[],
+): TopScorersTableGoal[] {
+  const onlyOwnWithoutMinutes =
+    goalsAddUp(inOrder, match) && inOrder.length === own.length && own.every((goal) => goal.minute === null)
+  const scores = onlyOwnWithoutMinutes || isScoreCertain(inOrder, match) ? scoresAfter(inOrder, match.home) : undefined
 
-  return goals.flatMap((goal) => {
-    const text = minuteOf(goal)
-
-    if (goal.penalty || text !== undefined) {
-      return [{ penalty: goal.penalty, text }]
-    }
-    if (unknownSaid) {
+  return inOrder.flatMap((goal, index) => {
+    if (!own.includes(goal)) {
       return []
     }
-    unknownSaid = true
 
-    return [{ penalty: false, text }]
+    const { minute, penalty, stoppageMinutes } = goal
+    const score = scores?.[index]
+
+    return [
+      {
+        ...(minute === null ? {} : { minute }),
+        ...(stoppageMinutes === null ? {} : { stoppageMinutes }),
+        penalty,
+        ...(score === undefined ? {} : { score }),
+      },
+    ]
   })
 }

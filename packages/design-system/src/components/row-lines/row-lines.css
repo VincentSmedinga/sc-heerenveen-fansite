@@ -3,7 +3,8 @@
  * for both: the components keep the look of what is in a row. Every row has a line above it,
  * also the first, so a list shows where it starts, and the last row has no space under it,
  * because the card around the list pads there. The line takes the colour of the lines of a
- * card, and outside a card the default border colour.
+ * card, and outside a card the default border colour. The one first row without a line is in
+ * the tinted block under a top scorer: the block shows where that list starts.
  *
  * There are two sizes. Matches, news items and discussions are roomy: the medium step. All
  * other rows are dense: the small step. A new list with lines adds its row to one of them
@@ -47,6 +48,10 @@
   .hf-match-pitch-roster-list > li,
   .hf-list-lines > li {
     border-block-start: 1px solid var(--hf-card-line, var(--hf-colour-border-default));
+  }
+
+  .hf-top-scorers-matches li:first-child {
+    border-block-start-width: 0;
   }
 
   li:last-child > :is(.hf-match, .hf-news-item, .hf-discussion-item, .hf-short-line),

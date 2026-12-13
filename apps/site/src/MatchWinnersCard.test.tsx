@@ -84,6 +84,7 @@ describe('MatchWinnersCard', () => {
     },
     minute: 12,
     penalty: false,
+    score: { away: 0, home: 1 },
     scorer,
     stoppage: null,
   }

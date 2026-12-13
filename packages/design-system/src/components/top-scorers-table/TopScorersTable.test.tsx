@@ -4,7 +4,7 @@ import { userEvent } from 'storybook/test'
 import { describe, expect, it } from 'vitest'
 
 import { tableColumns } from '../table-columns'
-import { TopScorersTable, type TopScorersTableMinute, type TopScorersTableRow } from './TopScorersTable'
+import { TopScorersTable, type TopScorersTableGoal, type TopScorersTableRow } from './TopScorersTable'
 
 const rows: TopScorersTableRow[] = [
   { goals: 8, players: [{ givenName: 'Wouter', id: 1, surname: 'Proefman' }], position: 1 },
@@ -508,23 +508,27 @@ describe('TopScorersTable with matches', () => {
   const matches = [
     {
       date: '2026-10-24',
-      dateText: 'za 24 okt',
+      dateText: '24 okt',
+      goals: [
+        { minute: 12, score: { away: 0, home: 1 } },
+        { minute: 67, penalty: true, score: { away: 0, home: 2 } },
+      ],
       goalsAgainst: 0,
       goalsFor: 2,
       home: true,
       href: '#wedstrijd-1',
       id: 1,
-      minutes: [{ text: '12’' }, { penalty: true, text: '67’' }],
       opponent: 'Testclub',
     },
     {
       date: '2026-11-01',
-      dateText: 'zo 1 nov',
+      dateText: '1 nov',
+      // Away: the home club first, so we trail after this goal.
+      goals: [{ minute: 90, score: { away: 1, home: 3 }, stoppageMinutes: 2 }],
       goalsAgainst: 3,
       goalsFor: 1,
       home: false,
       id: 2,
-      minutes: [{ text: '90+2’' }],
       opponent: 'Voorbeeld United',
     },
   ]
@@ -573,73 +577,152 @@ describe('TopScorersTable with matches', () => {
     expect(panel?.hidden).toBe(true)
   })
 
-  it('shows each match with its day, its short line and its minutes, under a table that names them', () => {
-    const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
-    const table = container.querySelector<HTMLElement>('.hf-top-scorers-panel table')!
-    const lines = [...table.querySelectorAll(':scope > tbody > tr')].map((row) =>
-      [...row.children].map((cell) => cell.textContent?.replaceAll(/\s+/gu, ' ').trim()),
-    )
-
-    expect(table.querySelector('caption')?.textContent).toBe('De wedstrijden waarin Wouter Proefman scoorde')
-    expect(lines[0]?.[0]).toBe('za 24 okt')
-    expect(lines[0]?.[1]).toContain('Testclub thuis 2–0')
-    expect(lines[0]?.[2]).toBe('12’, 67’ str., strafschop')
-    expect(lines[1]?.[2]).toBe('90+2’')
-    expect(lines[1]?.[1]).toContain('Voorbeeld United uit 3–1')
-    expect(table.querySelector('time')?.getAttribute('datetime')).toBe('2026-10-24')
-    expect(table.querySelector('a')?.getAttribute('href')).toBe('#wedstrijd-1')
-    expect([...table.querySelectorAll('thead th')].map((cell) => cell.textContent)).toEqual([
-      'Datum',
-      'Wedstrijd',
-      'Minuten',
-    ])
-  })
-
-  it('names each match with a row header, and leaves the day and the minutes plain cells', () => {
-    const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
-    const lines = [...container.querySelectorAll('.hf-top-scorers-panel table > tbody > tr')]
-
-    expect(lines.map((line) => [...line.children].map((cell) => cell.tagName))).toEqual([
-      ['TD', 'TH', 'TD'],
-      ['TD', 'TH', 'TD'],
-    ])
-    expect(lines.map((line) => line.querySelector('th')?.getAttribute('scope'))).toEqual(['row', 'row'])
-    expect(lines[0]?.querySelector('th')?.textContent).toContain('Testclub thuis 2–0')
-    expect(lines[1]?.querySelector('th')?.textContent).toContain('Voorbeeld United uit 3–1')
-  })
-
-  const minuteCells = (container: HTMLElement) => [
-    ...container.querySelectorAll<HTMLElement>('td.hf-top-scorers-match-minutes'),
+  const items = (container: HTMLElement) => [
+    ...container.querySelectorAll<HTMLElement>('.hf-top-scorers-panel:not(:empty) li'),
   ]
 
-  it('writes "str." after a penalty, says "strafschop" to a screen reader and keeps the two on one line', () => {
-    const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
-    const [first] = minuteCells(container)
-    const [plain, penalty] = [...first!.querySelectorAll('.hf-top-scorers-minute')]
+  /** What the eye reads of an element, without what only a screen reader gets. */
+  const seen = (element: Element) => {
+    const copy = element.cloneNode(true) as Element
 
-    expect(plain?.textContent).toBe('12’')
-    expect(penalty?.querySelector('[aria-hidden="true"] abbr')?.getAttribute('title')).toBe('Strafschop')
-    expect(penalty?.querySelector('[aria-hidden="true"]')?.textContent).toBe(' str.')
-    expect(penalty?.querySelector('.hf-visually-hidden')?.textContent).toBe(', strafschop')
-    expect(penalty?.firstChild?.textContent).toBe('67’')
+    copy.querySelectorAll('.hf-visually-hidden').forEach((hidden) => hidden.remove())
+
+    return copy.textContent?.replaceAll(/\s+/gu, ' ').trim()
+  }
+
+  /** What a screen reader hears of an element: without what is hidden from it. */
+  const heard = (element: Element) => {
+    const copy = element.cloneNode(true) as Element
+
+    copy.querySelectorAll('[aria-hidden="true"]').forEach((hidden) => hidden.remove())
+
+    return copy.textContent?.replaceAll(/\s+/gu, ' ').trim()
+  }
+
+  it('lists the matches with lines, with a name for a screen reader, in the order given', () => {
+    const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
+    const list = container.querySelector<HTMLElement>('.hf-top-scorers-panel ul')!
+
+    expect(list.getAttribute('aria-label')).toBe('De wedstrijden waarin Wouter Proefman scoorde')
+    expect(list.getAttribute('role')).toBe('list')
+    expect(list.classList.contains('hf-list-lines')).toBe(true)
+    expect(container.querySelector('.hf-top-scorers-panel table')).toBeNull()
+    expect(items(container)).toHaveLength(2)
   })
 
-  const oneMatch = (minutes: TopScorersTableMinute[]): TopScorersTableRow[] => [
+  it('gives each match two lines: the short match with its link, then the day and the goals', () => {
+    const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
+    const [first, second] = items(container)
+
+    expect([...first!.children].map((child) => child.tagName)).toEqual(['SPAN', 'P'])
+    expect(seen(first!.children[0]!)).toBe('Testclub thuis 2–0')
+    expect(first!.querySelector('a')?.getAttribute('href')).toBe('#wedstrijd-1')
+    expect(second!.querySelector('a')).toBeNull()
+    expect(first!.children[1]!.classList.contains('hf-meta')).toBe(true)
+    expect(seen(first!.children[1]!)).toBe('24 okt · 12’ 1–0 · 67’ 2–0 str.')
+    expect(seen(second!.children[1]!)).toBe('1 nov · 90+2’ 3–1')
+    expect(first!.querySelector('time')?.getAttribute('datetime')).toBe('2026-10-24')
+  })
+
+  it('says per goal the minute, the score and what it means, and no middle dots', () => {
+    const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
+    const [first, second] = items(container)
+
+    expect(heard(first!.children[1]!)).toBe(
+      '24 okt, Minuut 12, stand 1 tegen 0, voor, Minuut 67, stand 2 tegen 0, voor, strafschop',
+    )
+    expect(heard(second!.children[1]!)).toBe('1 nov, Minuut 90 plus 2, stand 3 tegen 1, achter')
+  })
+
+  it('keeps each part of the second line, with the dot after it, in one piece', () => {
+    const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
+    const parts = [...items(container)[0]!.querySelectorAll('.hf-top-scorers-part')]
+
+    expect(parts.map((part) => seen(part))).toEqual(['24 okt ·', '12’ 1–0 ·', '67’ 2–0 str.'])
+  })
+
+  const oneMatch = (goals: TopScorersTableGoal[], home = true): TopScorersTableRow[] => [
     {
       goals: 2,
-      players: [{ givenName: 'Wouter', id: 1, matches: [{ ...matches[0]!, minutes }], surname: 'Proefman' }],
+      players: [{ givenName: 'Wouter', id: 1, matches: [{ ...matches[0]!, goals, home }], surname: 'Proefman' }],
       position: 1,
     },
   ]
+  const metaOf = (goals: TopScorersTableGoal[], home = true) => {
+    const { container } = render(<TopScorersTable caption={props.caption} rows={oneMatch(goals, home)} />)
 
-  it('says "minuut onbekend" for a goal without a minute, and only holds the last word to "str."', () => {
-    const { container } = render(
-      <TopScorersTable caption={props.caption} rows={oneMatch([{ text: '12’' }, { penalty: true }])} />,
-    )
-    const [cell] = minuteCells(container)
+    return { container, line: items(container)[0]!.children[1]! }
+  }
 
-    expect(cell?.textContent).toBe('12’, minuut onbekend str., strafschop')
-    expect(cell?.querySelectorAll('.hf-top-scorers-minute')[1]?.firstChild?.textContent).toBe('onbekend')
+  it.each([
+    ['we lead at home', true, { away: 0, home: 1 }, 'win', 'voor'],
+    ['we trail at home', true, { away: 1, home: 0 }, 'loss', 'achter'],
+    ['we lead away', false, { away: 2, home: 1 }, 'win', 'voor'],
+    ['we trail away', false, { away: 1, home: 2 }, 'loss', 'achter'],
+    ['it is level', false, { away: 2, home: 2 }, 'draw', 'gelijk'],
+  ] as const)('colours the score after a goal and says it in words when %s', (_, home, score, tone, words) => {
+    const { line } = metaOf([{ minute: 5, score }], home)
+    const element = line.querySelector('.hf-top-scorers-score')!
+
+    // The home club first, whichever side we are on.
+    expect(element.textContent).toBe(`${score.home}–${score.away}`)
+    expect(element.classList.contains(`hf-top-scorers-score-${tone}`)).toBe(true)
+    expect(heard(line)).toContain(`stand ${score.home} tegen ${score.away}, ${words}`)
+  })
+
+  it('shows the score alone for a goal without a minute, and never "minuut onbekend"', () => {
+    const { container, line } = metaOf([{ score: { away: 0, home: 1 } }])
+
+    expect(seen(line)).toBe('24 okt · 1–0')
+    expect(heard(line)).toBe('24 okt, Stand 1 tegen 0, voor')
+    expect(container.textContent).not.toContain('onbekend')
+  })
+
+  it('shows the minute alone for a goal without a certain score', () => {
+    const { line } = metaOf([{ minute: 30 }])
+
+    expect(seen(line)).toBe('24 okt · 30’')
+    expect(heard(line)).toBe('24 okt, Minuut 30')
+    expect(line.querySelector('.hf-top-scorers-score')).toBeNull()
+  })
+
+  it('shows only the day for a single goal we know nothing of', () => {
+    const { line } = metaOf([{}])
+
+    expect(seen(line)).toBe('24 okt')
+  })
+
+  it('says how many goals there were when we know nothing of two or more', () => {
+    const { container, line } = metaOf([{}, {}])
+
+    expect(seen(line)).toBe('24 okt · 2 doelpunten')
+    expect(container.textContent).not.toContain('onbekend')
+  })
+
+  it('leaves a goal we know nothing of out beside one with a minute', () => {
+    const { line } = metaOf([{ minute: 12 }, {}])
+
+    expect(seen(line)).toBe('24 okt · 12’')
+  })
+
+  it.each([
+    ['behind the score', { minute: 67, penalty: true, score: { away: 0, home: 1 } }, '67’ 1–0 str.'],
+    ['behind the minute without a score', { minute: 67, penalty: true }, '67’ str.'],
+    ['behind the score without a minute', { penalty: true, score: { away: 0, home: 1 } }, '1–0 str.'],
+    ['alone without both', { penalty: true }, 'str.'],
+  ])('writes "str." of a penalty %s', (_, goal, text) => {
+    const { line } = metaOf([goal])
+
+    expect(seen(line)).toBe(`24 okt · ${text}`)
+    expect(heard(line)?.toLowerCase()).toContain('strafschop')
+    expect(line.querySelector('abbr')?.getAttribute('title')).toBe('Strafschop')
+  })
+
+  it('keeps the number of goals before "str." when nothing else is known', () => {
+    const { line } = metaOf([{}, { penalty: true }])
+
+    expect(seen(line)).toBe('24 okt · 2 doelpunten · str.')
+    expect(heard(line)).toBe('24 okt, 2 doelpunten, Strafschop')
   })
 
   it('has the legend "str.: strafschop" under the matches of a row with a penalty, and none without', () => {
@@ -647,7 +730,7 @@ describe('TopScorersTable with matches', () => {
 
     expect(container.querySelector('.hf-top-scorers-penalty-legend')?.textContent).toBe('str.: strafschop')
 
-    rerender(<TopScorersTable caption={props.caption} rows={oneMatch([{ text: '12’' }])} />)
+    rerender(<TopScorersTable caption={props.caption} rows={oneMatch([{ minute: 12 }])} />)
 
     expect(container.querySelector('.hf-top-scorers-penalty-legend')).toBeNull()
   })
@@ -734,36 +817,22 @@ describe('TopScorersTable with matches', () => {
       },
     ]
 
-    it('says the competition with the day, above the match, in place of a column of the day', () => {
+    it('says the competition after the day, before the goals', () => {
       const { container } = render(<TopScorersTable caption={props.caption} rows={competitionRows} />)
-      const table = container.querySelector<HTMLElement>('.hf-top-scorers-panel table')!
 
-      expect([...table.querySelectorAll('thead th')].map((cell) => cell.textContent)).toEqual(['Wedstrijd', 'Minuten'])
-      // The column headers are not shown: a screen reader still gets them.
-      expect(table.querySelectorAll('thead th > .hf-visually-hidden')).toHaveLength(2)
-      expect(
-        [...table.querySelectorAll('tbody th[scope="row"] > .hf-top-scorers-folded-day')].map((day) => day.textContent),
-      ).toEqual(['za 24 okt · KNVB Beker', 'zo 1 nov · UEFA Cup'])
-      expect(table.querySelectorAll('tbody > tr > *')).toHaveLength(4)
-      expect(container.querySelector('.hf-top-scorers-matches-stacked')).not.toBeNull()
+      expect(items(container).map((item) => seen(item.children[1]!))).toEqual([
+        '24 okt · KNVB Beker · 12’ 1–0 · 67’ 2–0 str.',
+        '1 nov · UEFA Cup · 90+2’ 3–1',
+      ])
     })
 
-    it('names the table under the row with the caption it is given', () => {
+    it('names the list under the row with the name it is given', () => {
       const { container } = render(<TopScorersTable caption={props.caption} rows={competitionRows} />)
 
-      expect(container.querySelector('.hf-top-scorers-panel caption')?.textContent).toBe(
+      expect(container.querySelector('.hf-top-scorers-panel ul')?.getAttribute('aria-label')).toBe(
         'De zeges die Wouter Proefman besliste',
       )
       expect(toggle().getAttribute('aria-label')).toBe('Wedstrijden van Wouter Proefman')
-    })
-
-    it('is as it was without them: a column of the day, shown headers and no separator', () => {
-      const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
-      const table = container.querySelector<HTMLElement>('.hf-top-scorers-panel table')!
-
-      expect(table.querySelector('thead .hf-visually-hidden')).toBeNull()
-      expect(table.textContent).not.toContain('·')
-      expect(container.querySelector('.hf-top-scorers-matches-stacked')).toBeNull()
     })
   })
 

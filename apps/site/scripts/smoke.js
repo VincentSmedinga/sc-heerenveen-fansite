@@ -2084,8 +2084,11 @@ await withEmptyDatabase((database) =>
     assert.match(matchWinnersHtml, /href="\/spelers\/doelpunten\/alle#matchwinnaars"/)
     assert.deepEqual(barOf(matchWinnersHtml), barOf(allGoalsHtml))
     assert.match(matchWinnersHtml, /<tr class="hf-top-scorers-panel" hidden=""/)
-    assert.match(matchWinnersHtml, /<caption class="hf-visually-hidden">De zeges die [^<]+ besliste<\/caption>/)
-    assert.match(matchWinnersHtml.replaceAll('<!-- -->', ''), /<\/time> · (?:Eredivisie|KNVB Beker)<\/span>/)
+    assert.match(matchWinnersHtml, /<ul[^>]* aria-label="De zeges die [^"]+ besliste"/)
+    assert.match(
+      matchWinnersHtml,
+      /<span class="hf-top-scorers-part hf-top-scorers-competition">(?:Eredivisie|KNVB Beker)/,
+    )
     assert.doesNotMatch(matchWinnersHtml, /<h2/)
     assert.equal((await fetch(`${origin}/spelers/doelpunten/matchwinnaars?competitie=onzin`)).status, 404)
     // The addresses those four lists had before #2076 are gone, without a redirect.
