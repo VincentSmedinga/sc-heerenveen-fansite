@@ -8,6 +8,22 @@ import { standingsAround } from './matches'
 const figureColumns = [tableColumns.seasons, { ...tableColumns.points, key: true }] as const
 
 /**
+ * The name of a club with each word whole, so it breaks only at a space or after a hyphen, also
+ * with large text. The table has no `stickyColumns`, which would do the same: the least width
+ * they give a name makes this table scroll on a phone of 320 pixels, where it fits without.
+ */
+const wholeWords = (name: string) =>
+  name.split(/( |(?<=-))/).map((part, index) =>
+    part === ' ' || part === '' ? (
+      part
+    ) : (
+      <Text as="span" className="hf-data-table-whole" key={index}>
+        {part}
+      </Text>
+    ),
+  )
+
+/**
  * The card "Eredivisie sinds 1990/91" of Historie (#2062): three clubs of the added-up
  * standings, with sc Heerenveen in the middle if possible (`standingsAround`, as in the card
  * Stand), their places in the whole ranking, and the way to the page with every club. `last` is
@@ -30,15 +46,13 @@ export function AllTimeEredivisieCard({ clubs, last }: { clubs: readonly AllTime
         legend={tableLegend(figureColumns)}
         rows={rows.map((club) => ({
           cells: [club.seasons, club.points],
+          display: wholeWords(club.club),
           header: club.club,
           position: club.place,
           ...(club.ours ? { highlight: true, note: 'onze club' } : {}),
         }))}
         // The ranking is in its order for a reason.
         sortable={false}
-        // A ranking, so the club names break only between words or at a hyphen, and the place
-        // and the club stay in view where large text leaves too little room.
-        stickyColumns
       />
       <CardLink href={allTimePath}>Naar de ranglijst</CardLink>
     </Card>

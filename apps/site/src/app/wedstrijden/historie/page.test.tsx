@@ -404,11 +404,30 @@ describe('the page /wedstrijden/historie', () => {
       ['4', 'Proefstad SV', '17', '1.436'],
     ])
     // Our row is marked by more than colour, and the names are no links.
-    expect(card).toMatch(/<tr class="hf-data-table-highlight"><td[^>]*>3<\/td><th scope="row">sc Heerenveen/)
-    expect(card).not.toMatch(/<th scope="row"><a/)
+    expect(card).toMatch(/<tr class="hf-data-table-highlight"><td[^>]*>3<\/td><th scope="row">/)
+    expect(card).not.toMatch(/<th scope="row">(?:(?!<\/th>).)*<a[ >]/)
+    // No columns that stay: with them the table scrolls on a phone of 320 pixels (#2062). Each
+    // word of a club name is whole, so it breaks only at a space or after a hyphen.
+    expect(card).not.toContain('hf-data-table-sticky')
+    const whole = (word: string) => `<span class="hf-data-table-whole">${word}</span>`
+    expect(card).toContain(`<th scope="row">${whole('sc')} ${whole('Heerenveen')}<span`)
     // The points are the key figure, and the legend under the table names both pictograms.
     expect(card).toMatch(/<td class="[^"]*hf-key[^"]*">1\.524<\/td>/)
     expect(card).toMatch(/class="hf-table-legend".*seizoenen.*punten.*Naar de ranglijst/s)
+  })
+
+  it('lets a club name in that card break after a hyphen', async () => {
+    vi.mocked(getAllTimeEredivisie).mockResolvedValue({
+      clubs: allTimeOf('Oefenveen-Proefpolder', 'sc Heerenveen', 'Demo Boys'),
+      pages: [],
+      seasons: ['2025/26'],
+    })
+
+    const card = cardOf(await render(), 'all-time-eredivisie-heading')
+
+    // Two parts that stay whole, with nothing between them: the line can break there.
+    const whole = (word: string) => `<span class="hf-data-table-whole">${word}</span>`
+    expect(card).toContain(`<th scope="row">${whole('Oefenveen-')}${whole('Proefpolder')}</th>`)
   })
 
   it.each([
