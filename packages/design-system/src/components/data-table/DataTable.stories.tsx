@@ -1582,11 +1582,19 @@ export const FoldingColumnOfNumbers = meta.story({
     // Narrow: the years stand under the name, and the header and the cells are gone.
     await expect(folded(narrow!)).toBe('block')
     await expect(new Set(column(narrow!))).toEqual(new Set(['none']))
-    // Wide: a column, which starts at the start and never wraps.
-    await expect(folded(wide!)).toBe('none')
-    await expect(new Set(column(wide!))).toEqual(new Set(['table-cell']))
-    await expect(getComputedStyle(wide!.querySelector('td')!).textAlign).toBe('start')
-    await expect(getComputedStyle(wide!.querySelector('td')!).whiteSpace).toBe('nowrap')
+    // Wide: a column, which starts at the start and never wraps. A window as wide as a phone
+    // has no room for the wide card, so the card keeps its width while the test measures it.
+    const card = wide!.closest<HTMLElement>('.hf-card')!
+    card.style.minInlineSize = card.style.maxInlineSize
+
+    try {
+      await expect(folded(wide!)).toBe('none')
+      await expect(new Set(column(wide!))).toEqual(new Set(['table-cell']))
+      await expect(getComputedStyle(wide!.querySelector('td')!).textAlign).toBe('start')
+      await expect(getComputedStyle(wide!.querySelector('td')!).whiteSpace).toBe('nowrap')
+    } finally {
+      card.style.minInlineSize = ''
+    }
   },
   render: () => (
     <div className="hf-flow">

@@ -5867,6 +5867,8 @@
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): het adres bestaat niet meer.
   Resultaten, Doelpunten en Rondom hebben een eigen `/alle`, en Historie en Beker en Europa tellen altijd alle seizoenen.
 - **Later:** zie _Toeschouwers toont bij alle seizoenen het gemiddelde per seizoen_ (#1820): Toeschouwers heeft bij alle seizoenen weer een grafiek, nu een punt per seizoen.
+- **Later:** #2072 (13 december 2026) haalt `allSeasonsPages` uit `SiteNavigation`.
+  In het hoofdmenu staat geen themapagina, dus alleen de balk onder het menu neemt "Alle seizoenen" mee.
 
 ## Spelers · Cijfers van alle seizoenen heeft de kaart Clubtopscorer per seizoen
 
@@ -11300,6 +11302,9 @@
   - `SiteNavigation` herkent de vier lijsten bij naam (`allSeasonsLists`), naast de themapagina's van alle seizoenen zelf.
     De oude regel voor elk adres onder `/alle` vervalt, want daar staat geen pagina meer.
   - Een vaste map naast `[seizoen]` is genoeg, ook in `app/@subnav`.
+- **Later:** #2072 (13 december 2026) haalt `allSeasonsLists` uit `SiteNavigation`, met `allSeasonsPages`: de regel veranderde geen enkele link, want in het hoofdmenu staat geen themapagina.
+  De balk onder het menu houdt "Alle seizoenen" zelf aan, via de routes in `app/@subnav`.
+  De adressen blijven zoals hierboven.
 
 ## De oude adressen van de vier lijstpagina's verwijzen niet door
 

@@ -6,6 +6,8 @@ import SeasonPlayersSubnav from './[seizoen]/page'
 import SeasonPlayerGoalsSubnav from './doelpunten/[seizoen]/page'
 import AllPlayerGoalsSubnav from './doelpunten/alle/page'
 import AllScorersSubnav from './doelpunten/doelpuntenmakers/page'
+import AllHattricksSubnav from './doelpunten/hattricks/page'
+import AllMatchWinnersSubnav from './doelpunten/matchwinnaars/page'
 import PlayerGoalsSubnav from './doelpunten/page'
 import ClubTopScorersSubnav from './historie/clubtopscorers/page'
 import PlayersHistorySubnav from './historie/page'
@@ -57,14 +59,22 @@ const themePages: [string, string, (query: Query) => Promise<React.ReactNode> | 
 ]
 
 describe('the slot @subnav, for the bar of Spelers in the main menu', () => {
-  it.each([{}, { competitie: 'beker' }, { competitie: 'onzin' }])(
-    'has on the list of all scorers the links of the page of all seasons, with %o',
-    async (query) => {
-      expect(links(await draw(AllScorersSubnav(search(query))))).toEqual(
-        links(await draw(AllPlayerGoalsSubnav(search(query)))),
-      )
-    },
-  )
+  describe.each([
+    ['all scorers', AllScorersSubnav],
+    ['all hattricks', AllHattricksSubnav],
+    ['all match winners', AllMatchWinnersSubnav],
+  ])('on the list of %s', (_, ListSubnav) => {
+    it.each([{}, { competitie: 'beker' }, { competitie: 'onzin' }])(
+      'has the links of the page of all seasons, with %o',
+      async (query) => {
+        const html = await draw(ListSubnav(search(query)))
+        const choice = query.competitie === 'beker' ? '?competitie=beker' : ''
+
+        expect(linkTo(html, 'Doelpunten')).toBe(`/spelers/doelpunten/alle${choice}`)
+        expect(links(html)).toEqual(links(await draw(AllPlayerGoalsSubnav(search(query)))))
+      },
+    )
+  })
 
   // What the bar keeps on the way from one page to the next, one row for each row of the table
   // in the issue.

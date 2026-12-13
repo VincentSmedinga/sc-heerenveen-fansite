@@ -10,7 +10,7 @@ import type { FansMenu } from './fans'
 
 import { readAdminMarker, subscribeToAdminMarker } from './admin-marker'
 import { fansGames, fansPath, isAccountPath } from './fans-paths'
-import { allSeasonsAddress, seasonFromSlug, seasonSlug } from './seasons'
+import { seasonFromSlug, seasonSlug } from './seasons'
 
 // The sub-pages of Nieuws, in the bar under the menu: the podcasts, the editors and the
 // search. Nieuws itself is the news overview, so there is no separate archive.
@@ -215,58 +215,10 @@ export function currentOf(pathname: string): { item?: string; subitem?: string }
  * is redirected by the page itself to the base address.
  */
 export function hrefOf(href: string, pathname: string): string {
-  if (allSeasonsPages.includes(href) && countsAllSeasons(pathname)) {
-    return allSeasonsAddress(href)
-  }
-
   const season = seasonPages.includes(href) ? seasonOfPath(pathname) : undefined
 
   return season === undefined ? href : `${href}/${seasonSlug(season)}`
 }
-
-/**
- * The menu with Fans between Spelers and Forum, when accounts are on (`fans` is then given, see
- * layout.tsx). The bar of sub-pages has the games that are on, and none when no game is.
- */
-function withFans(menu: MenuItem[], fans: FansMenu | undefined): MenuItem[] {
-  if (fans === undefined) {
-    return menu
-  }
-
-  const fansItem: MenuItem = {
-    href: fansPath,
-    label: 'Fans',
-    ...(fans.subitems.length > 0 && { subitems: fans.subitems }),
-  }
-  const players = menu.findIndex((item) => item.href === playersPath)
-
-  return [...menu.slice(0, players + 1), fansItem, ...menu.slice(players + 1)]
-}
-
-/**
- * The pages that have an address for all seasons, `<page>/alle` (see `allSeasonsAddress`).
- * "Alle seizoenen" goes along to these and to no other page: a page without one has the current
- * season, which is its own address.
- */
-const allSeasonsPages: readonly string[] = [playerGoalsPath, resultsPath, goalsPath, aroundPath]
-
-/**
- * The list pages that count all seasons. Their address is the page with one word after it,
- * without `alle` (see season-page.ts), so each of them is named here.
- */
-const allSeasonsLists: readonly string[] = [
-  `${playerGoalsPath}/doelpuntenmakers`,
-  `${playerGoalsPath}/hattricks`,
-  `${playerGoalsPath}/matchwinnaars`,
-  `${aroundPath}/scheidsrechters`,
-]
-
-/**
- * Whether a path counts all seasons: the page with all seasons of a page that has one, as
- * `…/rondom/alle`, or a list page over all seasons, such as the one with all goal scorers.
- */
-const countsAllSeasons = (pathname: string) =>
-  allSeasonsLists.includes(pathname) || allSeasonsPages.some((page) => pathname === allSeasonsAddress(page))
 
 /**
  * The season in the address of a page that has one: `/wedstrijden/2023-24`,
@@ -329,4 +281,23 @@ export function SiteNavigation({ fans, subnav }: { fans?: FansMenu | undefined; 
       label="Hoofdmenu"
     />
   )
+}
+
+/**
+ * The menu with Fans between Spelers and Forum, when accounts are on (`fans` is then given, see
+ * layout.tsx). The bar of sub-pages has the games that are on, and none when no game is.
+ */
+function withFans(menu: MenuItem[], fans: FansMenu | undefined): MenuItem[] {
+  if (fans === undefined) {
+    return menu
+  }
+
+  const fansItem: MenuItem = {
+    href: fansPath,
+    label: 'Fans',
+    ...(fans.subitems.length > 0 && { subitems: fans.subitems }),
+  }
+  const players = menu.findIndex((item) => item.href === playersPath)
+
+  return [...menu.slice(0, players + 1), fansItem, ...menu.slice(players + 1)]
 }

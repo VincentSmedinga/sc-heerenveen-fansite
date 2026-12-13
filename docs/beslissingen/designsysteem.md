@@ -6745,6 +6745,7 @@
 - **Datum:** 13 december 2026
 - **Besluit:** in een venster van minstens 52 rem breed en 32 rem hoog is een rondje op `MatchPitch` 3 rem, 48 pixels, rechtop en liggend (#2073).
   Het rugnummer is daar 1 rem.
+  In het beheer is het 0,9375rem, omdat de tekst daar kleiner is.
   Bij een drukke formatie (5 spelers in een rij, of 5 rijen) is het rondje daar 2,5 rem en blijft het nummer zoals het was.
   Met 6 of meer spelers in een rij is het rondje ook daar 2 rem, 32 pixels, rechtop en liggend.
   Een veld van hoogstens 18 rem houdt ook in zo'n venster de maten van een smal scherm.

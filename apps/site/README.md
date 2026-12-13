@@ -221,8 +221,10 @@ De balk komt uit `Navigation` van het designsysteem (`subitems`), dus het menu e
 - Een ander pad, zoals `/`, `/bronnen` of een adres dat niet bestaat, heeft geen huidig onderdeel en geen balk.
 
 Op `/wedstrijden/<seizoen>`, op een themapagina van een seizoen (`/wedstrijden/resultaten/<seizoen>`, en zo ook Seizoen, Doelpunten en Rondom), op `/spelers/<seizoen>`, `/spelers/doelpunten/<seizoen>` en `/spelers/speeltijd/<seizoen>` nemen de items Wedstrijden en Spelers het seizoen van de pagina mee (`seasonOfPath` en `hrefOf`), zodat een bezoeker in een afgelopen seizoen daarin blijft.
-"Alle seizoenen" gaat alleen mee naar een pagina die het heeft: Resultaten, Doelpunten, Rondom en Spelers › Doelpunten.
-Dat gebeurt vanaf de pagina van alle seizoenen van een van die vier, en vanaf een lijstpagina over alle seizoenen (zie _Lijstpagina's_).
+De items van het hoofdmenu nemen "Alle seizoenen" niet mee: Wedstrijden en Spelers hebben er geen pagina voor.
+De balk onder het menu houdt het wel aan.
+Op de pagina van alle seizoenen van Resultaten, Doelpunten, Rondom of Spelers › Doelpunten linkt de balk die thema's naar alle seizoenen.
+Op een lijstpagina daaronder doet hij hetzelfde (zie _Lijstpagina's_).
 Een pad zonder seizoen, of met een waarde die geen seizoen is (`seasonFromSlug`), laat de adressen zoals ze zijn.
 
 De oude adressen `/podcasts` en `/zoeken` bestaan niet meer en hebben geen omleiding: er waren nog geen openbare links (zie de beslissing in `docs/beslissingen/site.md`).
@@ -827,8 +829,8 @@ Een lijst over alle seizoenen waarvan een kaart op een themapagina alleen het be
   De afbeelding van de kaart laat hem weg.
 - De balk onder het menu komt van een eigen route in `app/@subnav` en linkt zoals op de themapagina van alle seizoenen.
   Onder een thema met seizoenen is die route ook nodig omdat `[seizoen]` anders het woord neemt.
-- Het adres van zo'n lijst heeft geen `alle`, dus `hrefOf` in `src/SiteNavigation.tsx` kent de lijsten over alle seizoenen bij naam (`allSeasonsLists`) en houdt daar "Alle seizoenen" aan.
-  Een nieuwe lijst over alle seizoenen onder Resultaten, Doelpunten of Rondom komt ook in die rij.
+- Een lijst onder Resultaten, Doelpunten of Rondom die alle seizoenen telt, heeft geen `alle` in haar adres.
+  Haar route in `app/@subnav` geeft de balk daarom zelf `allSeasonsSlug` als seizoen, zodat die "Alle seizoenen" aanhoudt.
 - Een nieuwe lijstpagina staat in `src/pages.ts` en in de lijst van `e2e/pages.spec.ts`.
 
 ### Doelpunten van de spelers
