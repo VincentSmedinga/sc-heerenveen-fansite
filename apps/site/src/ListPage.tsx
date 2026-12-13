@@ -40,9 +40,11 @@ export function ListLink({
  * heading with one line under it, the choice of competition, one card without a heading and
  * the credit. The source order is the order on a phone, in one column, and the order of the
  * keyboard. On a wide screen the choice stands beside the heading, and the card is as wide as
- * the main column of a theme page (see `ThemePage`). Without anything to choose there is no
- * switch. A list that has no choice of competition, such as the one of the club top scorers,
- * gives no `competition` and no `matches`: it counts every competition.
+ * the main column of a theme page (see `ThemePage`). With `wide`, for a table with more
+ * columns, the card is in the wider main column (`narrow-side` of `Page.Main`), and the choice
+ * stands under the line in that column, with nothing beside them. Without anything to choose
+ * there is no switch. A list that has no choice of competition, such as the one of the club top
+ * scorers, gives no `competition` and no `matches`: it counts every competition.
  */
 export function ListPage({
   address,
@@ -53,6 +55,7 @@ export function ListPage({
   line,
   matches = [],
   title,
+  wide = false,
 }: {
   /** The address of the page, without a choice. */
   address: string
@@ -70,15 +73,20 @@ export function ListPage({
   matches?: readonly Omit<ScoredMatch, 'goals'>[]
   /** The heading of the page, its only heading. */
   title: string
+  /** The wider main column, for a list whose table has more columns. */
+  wide?: boolean
 }) {
   const choose = competitionOptionsOf(matches).length > 0
+  const toolbar = choose ? ['toolbar'] : []
   const areas = {
-    narrow: ['back', 'head', ...(choose ? ['toolbar'] : []), 'list', 'credit'],
-    wide: ['back back', choose ? 'head toolbar' : 'head .', 'list .', 'credit credit'],
+    narrow: ['back', 'head', ...toolbar, 'list', 'credit'],
+    wide: wide
+      ? ['back .', 'head .', ...toolbar.map((area) => `${area} .`), 'list .', 'credit .']
+      : ['back back', choose ? 'head toolbar' : 'head .', 'list .', 'credit credit'],
   }
 
   return (
-    <Page.Main areas={areas}>
+    <Page.Main areas={areas} columns={wide ? 'narrow-side' : 'side'}>
       <Page.Back>
         <Text>
           <Link href={`${back.path}${competitionQuery(competition)}#${back.anchor}`} icon="arrow-left">

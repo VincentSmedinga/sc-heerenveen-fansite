@@ -11128,6 +11128,8 @@
   - Bij één speler zegt de regel onder de kop "Met de jaren bij de club.", niet "Met hun jaren".
 - **Later:** zie _De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen_ (13 december 2026, #2059): bij Hattricks staat de link er altijd als de kaart er is, ook als de top 5 alle spelers heeft.
 - **Later:** zie _De pagina Matchwinnaars toont elke speler met zijn zeges, en de kaart linkt er altijd heen_ (13 december 2026, #2060): ook bij Matchwinnaars staat de link er altijd als de kaart een speler toont.
+- **Later:** zie _De pagina met alle scheidsrechters toont de jaren, in de bredere hoofdkolom_ (13 december 2026, #2075): de kaart van een lijstpagina is niet altijd zo breed als de brede kolom van een themapagina.
+  Een pagina met meer kolommen kan de bredere hoofdkolom kiezen.
 
 ## De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen
 
@@ -11255,3 +11257,22 @@
   - Onder de kaart staan alleen regels over de seizoenen die ze toont.
   - De plek van een seizoen lezen de kaart en de pagina met dezelfde functie (`readFinalPlaces`).
     Lukt dat niet, dan staan beide er zonder plek.
+
+## De pagina met alle scheidsrechters toont de jaren, in de bredere hoofdkolom
+
+- **Datum:** 13 december 2026
+- **Besluit:** de tabel op `/wedstrijden/rondom/alle/scheidsrechters` heeft een kolom Jaren tussen Scheidsrechter en gespeeld (#2075).
+  - **Alleen de pagina** krijgt de kolom, de kaart Scheidsrechters niet.
+  - **De jaren tellen per seizoen**, niet op de datum van de wedstrijd.
+    Ze lopen van het beginjaar van het eerste seizoen tot het eindjaar van het laatste, met een wedstrijd van de gekozen competitie (`yearsAtClub`).
+  - **De kolom sorteert als een datumkolom:** op het laatste jaar en dan op het eerste.
+  - **Op een telefoon staan de jaren onder de naam** (zie _Een kolom van een tabel met cijfers kan onder de naam komen te staan_ in `designsysteem.md`).
+  - **De pagina staat in de bredere hoofdkolom** (`narrow-side`), met de keuze van competitie onder de regel onder de kop en niets ernaast.
+    `ListPage` krijgt dat als keuze (`wide`), standaard uit, dus de andere lijstpagina's blijven zoals ze zijn.
+  - **Er komt geen regel bij** over onbekende scheidsrechters: de regel onder de tabel dekt ook de jaren.
+- **Waarom:** zonder jaren zie je niet uit welke tijd een scheidsrechter is.
+  De kaart heeft weinig ruimte.
+  Per seizoen leest de kolom hetzelfde als bij Meeste seizoenen in de selectie.
+  Onder de naam blijven de cijfers op een telefoon in beeld.
+  Onder de regel blijven de vijf keuzes op één rij.
+- **Alternatieven:** de kolom ook op de kaart; het jaar van de eerste en de laatste wedstrijd; op een telefoon een kolom waarop je kunt sorteren; de keuze rechts van de kop, waar ze in de smalle zijkolom onder elkaar komt.

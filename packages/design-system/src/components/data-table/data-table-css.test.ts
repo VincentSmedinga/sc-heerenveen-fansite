@@ -263,4 +263,17 @@ describe('data-table.css', () => {
   it('has a sign whose text reaches 4.5:1 on its fill in a browser without light-dark()', () => {
     expect(contrast(fallback('text-missing'), fallback('background-missing'))).toBeGreaterThanOrEqual(4.5)
   })
+
+  it('folds a column of a table of numbers under the row header in a narrow block, at a lower width than text', () => {
+    const start = css.indexOf('@container hf-table (inline-size < 27.5rem)')
+    const narrow = css.slice(start, css.indexOf('@layer', start))
+
+    expect(start).not.toBe(-1)
+    expect(narrow).toMatch(/:not\(\.hf-data-table-text\) \.hf-data-table-fold-column \{\s*display: none;/u)
+    expect(narrow).toMatch(/:not\(\.hf-data-table-text\) \.hf-data-table-folded \{\s*display: block;/u)
+    // Where there is room the line is gone, so nothing is read twice.
+    expect(ruleOf('.hf-data-table:not(.hf-data-table-text) .hf-data-table-folded {')).toMatch(/display: none;/u)
+    // A range of years never breaks after its dash.
+    expect(ruleOf('.hf-data-table:not(.hf-data-table-text) :is(')).toMatch(/white-space: nowrap;/u)
+  })
 })

@@ -1,10 +1,14 @@
 import type { PublicMatch } from '@fansite/db/queries'
 import type { PointsPerWin } from '@fansite/db/season'
 
+import { yearsAtClub } from './all-time-players'
 import { type CompetitionChoice } from './competition'
 import { resultOf } from './match-result'
 import { playedMatchesOf } from './matches'
 import { pointsOverSeasons } from './points'
+
+/** A referee of the list page: with the years of our matches under them, as `2001–2019`. */
+export type ListedReferee = RefereeRow & { years: string }
 
 /** One referee of the card Scheidsrechters: our matches under him and how they ended. */
 export type RefereeRow = { drawn: number; lost: number; name: string; played: number; won: number }
@@ -27,16 +31,26 @@ const lastName = (name: string) => name.split(/\s+/u).at(-1) ?? name
  * card, which is what the card of all seasons shows the top of and the list page shows whole
  * (#2058). `points` is how they are counted: three for a win in every season, and the card and
  * the page say so when one of their matches gave two, so only the matches of these referees
- * count for that.
+ * count for that. `years` of a referee run from the first year of the first season in which
+ * they had one of the played matches of the choice to the last year of the last one, as
+ * `yearsAtClub` counts them (#2075).
  */
 export function comparedRefereesOf(matches: readonly (PublicMatch & { season: string })[], choice: CompetitionChoice) {
   const compared = refereesOf(matches, choice, { top: Number.POSITIVE_INFINITY })
-  const names = new Set(compared.rows.map(({ name }) => name))
-  const points = pointsOverSeasons(
-    playedMatchesOf(matches, choice).filter((match) => names.has(match.referee?.trim() ?? '')),
-  )
+  const seasonsOfName = new Map(compared.rows.map(({ name }) => [name, [] as string[]]))
+  const counted = playedMatchesOf(matches, choice).filter((match) => {
+    const seasons = seasonsOfName.get(match.referee?.trim() ?? '')
 
-  return { ...compared, points }
+    seasons?.push(match.season)
+
+    return seasons !== undefined
+  })
+  const rows: ListedReferee[] = compared.rows.map((row) => ({
+    ...row,
+    years: yearsAtClub(seasonsOfName.get(row.name)),
+  }))
+
+  return { ...compared, points: pointsOverSeasons(counted), rows }
 }
 
 /**
