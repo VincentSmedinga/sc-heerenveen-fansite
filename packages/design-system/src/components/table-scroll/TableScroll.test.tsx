@@ -63,6 +63,71 @@ describe('TableScroll', () => {
     expect(container.querySelector('.hf-table-scroll > table')).not.toBeNull()
   })
 
+  describe('with a cell that stays', () => {
+    // The names stay from 0 to 100, the block ends at 300, and the button, 24 wide with a ring
+    // of 5 pixels, starts at `left`.
+    const focusHeader = ({ keyboard, left, stays = true }: { keyboard: boolean; left: number; stays?: boolean }) => {
+      render(
+        <TableScroll className="hf-table-container" label="De clubs">
+          <table>
+            <thead>
+              <tr>
+                <th style={stays ? { position: 'sticky' } : undefined}>
+                  <button type="button">Club</button>
+                </th>
+                <th>
+                  <button style={{ outlineOffset: '2px', outlineStyle: 'solid', outlineWidth: '3px' }} type="button">
+                    punten
+                  </button>
+                </th>
+              </tr>
+            </thead>
+          </table>
+        </TableScroll>,
+      )
+
+      const scroller = screen.getByRole('group', { name: 'De clubs' })
+      const [club, points] = screen.getAllByRole('button') as [HTMLButtonElement, HTMLButtonElement]
+      const box = (start: number, end: number) => () => ({ left: start, right: end }) as DOMRect
+
+      scroller.getBoundingClientRect = box(0, 300)
+      club.closest('th')!.getBoundingClientRect = box(0, 100)
+      points.getBoundingClientRect = box(left, left + 24)
+      vi.spyOn(points, 'matches').mockReturnValue(keyboard)
+      scroller.scrollLeft = 200
+      act(() => points.focus())
+
+      return { club, scroller }
+    }
+
+    it.each([
+      // Under the names: back until the start of the button is at their edge.
+      { left: 80, scrollLeft: 175 },
+      // Past the end of the block: on until the end of the button is in it.
+      { left: 290, scrollLeft: 219 },
+      // Beside the names and inside the block: nothing moves.
+      { left: 150, scrollLeft: 200 },
+    ])('scrolls a button at $left clear of it when the keyboard focuses it', ({ left, scrollLeft }) => {
+      expect(focusHeader({ keyboard: true, left }).scroller.scrollLeft).toBe(scrollLeft)
+    })
+
+    it('leaves the table for a press of the mouse, so the click is not lost', () => {
+      expect(focusHeader({ keyboard: false, left: 80 }).scroller.scrollLeft).toBe(200)
+    })
+
+    it('leaves a table without a cell that stays, also for a button past the end of the block', () => {
+      expect(focusHeader({ keyboard: true, left: 290, stays: false }).scroller.scrollLeft).toBe(200)
+    })
+
+    it('leaves the table for a button in the cell that stays', () => {
+      const { club, scroller } = focusHeader({ keyboard: true, left: 150 })
+
+      vi.spyOn(club, 'matches').mockReturnValue(true)
+      act(() => club.focus())
+      expect(scroller.scrollLeft).toBe(200)
+    })
+  })
+
   it('is the block of every table of its own, and not of the tables of a group', () => {
     const table = (
       <DataTable caption="Winst" columns={['Winst', 'Keer']} rows={[{ cells: [1], header: '1–0' }]} sortable={false} />

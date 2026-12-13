@@ -1765,6 +1765,55 @@ export const StickyColumns = meta.story({
   ),
 })
 
+/** A header with the focus of the keyboard stands with its whole ring beside the names. */
+const expectBesideNames = async (button: HTMLElement, names: HTMLElement, block: HTMLElement) => {
+  await expect(button).toHaveFocus()
+  const { outlineOffset, outlineWidth } = getComputedStyle(button)
+  const ring = Number.parseFloat(outlineOffset) + Number.parseFloat(outlineWidth)
+  const box = button.getBoundingClientRect()
+
+  await expect(ring).toBeGreaterThan(0)
+  await expect(box.left - ring).toBeGreaterThanOrEqual(names.getBoundingClientRect().right - 0.5)
+  await expect(box.right + ring).toBeLessThanOrEqual(block.getBoundingClientRect().right + 0.5)
+}
+
+/**
+ * Tab and Shift+Tab to each header while the block is scrolled so that the header is inside it,
+ * half under the names. A browser does not scroll to such a header by itself. Then from the
+ * start and from the end of the table.
+ */
+const expectFocusBesideNames = async (block: HTMLElement, names: HTMLElement, buttons: HTMLElement[]) => {
+  let covered = 0
+
+  for (const [index, button] of buttons.entries()) {
+    for (const back of [false, true]) {
+      const from = buttons[index + (back ? 1 : -1)]
+
+      // The first button is the one of the names themselves.
+      if (index === 0 || from === undefined) {
+        continue
+      }
+
+      for (const position of ['under the names', 'start', 'end']) {
+        from.focus()
+        block.scrollLeft = position === 'end' ? block.scrollWidth : 0
+
+        if (position === 'under the names') {
+          const box = button.getBoundingClientRect()
+          block.scrollLeft = box.left + box.width / 2 - names.getBoundingClientRect().right
+          covered += button.getBoundingClientRect().left < names.getBoundingClientRect().right ? 1 : 0
+        }
+
+        await userEvent.tab({ shift: back })
+        await expectBesideNames(button, names, block)
+      }
+    }
+  }
+
+  // The check means little when the headers could not be put under the names.
+  await expect(covered).toBeGreaterThanOrEqual(buttons.length)
+}
+
 export const StickyColumnsSortable = meta.story({
   name: 'Vaste namen in een tabel die sorteert',
   parameters: {
@@ -1779,15 +1828,67 @@ export const StickyColumnsSortable = meta.story({
     await document.fonts.ready
 
     const frame = canvasElement.querySelector<HTMLElement>('[data-frame]')!
+    const table = canvas.getByRole('table')
+    const names = within(table).getByRole('columnheader', { name: 'Club' })
+    const buttons = within(within(table).getAllByRole('row')[0]!).getAllByRole('button')
+    const sheet = document.createElement('style')
+    sheet.textContent = textSpacing
+
+    try {
+      // The blocks of the card on a phone of 320 and of 390 pixels wide, without and with the
+      // text spacing of WCAG 1.4.12.
+      for (const spaced of [false, true]) {
+        if (spaced) {
+          document.head.append(sheet)
+        }
+
+        for (const width of [288, 358]) {
+          const block = await scrolledBlock(frame, width)
+
+          await expectFocusBesideNames(block, names, buttons)
+        }
+      }
+    } finally {
+      sheet.remove()
+    }
+
+    // The focus on the header of the names, or on a link in a name, leaves the table in place.
     const block = await scrolledBlock(frame, 358)
-    const names = within(canvas.getByRole('table')).getByRole('columnheader', { name: 'Club' })
-    const first = canvas.getByRole('button', { name: 'punten' })
+    const link = document.createElement('a')
+    link.href = '#testclub'
+    link.textContent = 'Testclub'
+    within(table).getAllByRole('rowheader')[0]!.append(link)
 
-    block.scrollLeft = block.scrollWidth
-    await expect(first.getBoundingClientRect().left).toBeLessThan(names.getBoundingClientRect().right)
+    try {
+      for (const element of [buttons[0]!, link]) {
+        block.scrollLeft = 150
+        element.focus()
+        await expect(element).toHaveFocus()
+        await expect(block.scrollLeft).toBe(150)
+      }
+    } finally {
+      link.remove()
+    }
 
-    first.focus()
-    await expect(first.getBoundingClientRect().left).toBeGreaterThanOrEqual(names.getBoundingClientRect().right)
+    // With the text of the browser at 200% nothing stays, and the focused header is in view.
+    document.documentElement.style.fontSize = '200%'
+
+    try {
+      const large = await scrolledBlock(frame, 256)
+      await waitFor(() => expect(getComputedStyle(names).position).not.toBe('sticky'))
+      buttons[0]!.focus()
+
+      for (const button of buttons.slice(1)) {
+        await userEvent.tab()
+        await expect(button).toHaveFocus()
+        const box = button.getBoundingClientRect()
+        await expect(box.right).toBeGreaterThan(large.getBoundingClientRect().left)
+        await expect(box.left).toBeLessThan(large.getBoundingClientRect().right)
+      }
+    } finally {
+      document.documentElement.style.fontSize = ''
+      frame.style.maxInlineSize = '22.4rem'
+    }
   },
   render: () => (
     <div data-frame="" style={{ maxInlineSize: '22.4rem' }}>

@@ -661,8 +661,10 @@
 
     /*
      * A button or a link in a column that scrolls, such as the header of a column that sorts,
-     * can stand under the columns that stay. The margin makes the browser scroll it clear of
-     * them when it takes the focus (WCAG 2.4.11).
+     * can stand under the columns that stay (WCAG 2.4.11). A browser scrolls to it only when
+     * it is outside the block, and the margin then puts it beside those columns, also without
+     * JavaScript. Inside the block but under them, the browser leaves it there, so
+     * `TableScroll` scrolls the block when the keyboard focuses it.
      */
     :where(.hf-table-scroll[tabindex])
       > .hf-data-table-sticky:not(.hf-data-table-sticky-place)
