@@ -126,8 +126,7 @@ describe('the card Tegen ons', () => {
     expect(heard(html)).toContain('5 mrt 2003, 23 minuten gespeeld, 2 doelpunten')
     expect(heard(html)).not.toContain('·')
     expect(html).toContain('<time dateTime="2003-03-05">')
-    // A part stays on one line: its words are held together with a no-break space.
-    expect(html).toContain('5\u00a0mrt\u00a02003')
+    // A figure and its word stay on one line: a no-break space holds them together.
     expect(html).toContain('23\u00a0minuten')
     expect(html).toContain('2\u00a0doelpunten')
   })

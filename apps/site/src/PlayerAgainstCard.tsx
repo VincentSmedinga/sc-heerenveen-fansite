@@ -99,13 +99,14 @@ export function PlayerAgainstCard({
 /**
  * The second line of a match: the day without a weekday and with its year, the minutes he
  * played and, when he scored, his goals, with a middle dot between them. A screen reader hears
- * the minutes with "gespeeld" and no dots. The words of a part are held together with a
- * no-break space, so the line only breaks between two parts.
+ * the minutes with "gespeeld" and no dots. A figure and its word are held together with a
+ * no-break space, so the line only breaks between two parts. The day starts the line, so it
+ * only breaks where it is wider than the line, as with large text on a narrow phone.
  */
 function AgainstMeta({ match: { day, goals, minutes } }: { match: AgainstMatch }) {
   const played = `${minutes}\u00a0${minutes === 1 ? 'minuut' : 'minuten'}`
   const parts = [
-    <Time dateTime={day}>{formatShortDay(day).replaceAll(' ', '\u00a0')}</Time>,
+    <Time dateTime={day}>{formatShortDay(day)}</Time>,
     <>
       <Text aria-hidden="true" as="span">
         {played}
