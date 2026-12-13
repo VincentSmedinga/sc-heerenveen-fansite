@@ -191,6 +191,16 @@
   }
 
   /*
+   * The row headers of a column with `quiet`: small and in secondary text, not bold, such as
+   * a date in a table that is about who did what on it. The highlight of a row still wins.
+   */
+  .hf-data-table-text .hf-data-table-quiet {
+    color: var(--hf-colour-text-secondary);
+    font-size: var(--hf-meta-font-size);
+    font-weight: var(--hf-body-font-weight);
+  }
+
+  /*
    * The total row: bold on the highlight fill, with a heavier line above it in the colour of
    * the markers, so the sum stands apart from the rows it adds up.
    */

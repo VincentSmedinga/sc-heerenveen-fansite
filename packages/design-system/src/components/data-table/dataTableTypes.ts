@@ -223,6 +223,12 @@ export type DataTableTextColumn = {
   /** The header of the column, as plain text. It must be unique. */
   name: string
   /**
+   * Only for the first column: its row headers stand quiet, small, not bold and in secondary
+   * text, such as the day of a match in a table that is about who did what in it. They are
+   * still the row headers.
+   */
+  quiet?: boolean
+  /**
    * Whether the visitor can sort the table on this column, which is the default. Give `false`,
    * with the reason in a comment, for a column that has no order, such as one with only a link.
    * A column of which a cell is more than text or a number, with no `sortValue`, does not sort.
@@ -247,10 +253,18 @@ export type DataTableTextRow = {
    * sortable (`sortable={false}`, or it throws), and `cells` stay empty.
    */
   gap?: boolean
-  /** What the row is about, as plain text. It is the row header, so it must be unique. */
+  /**
+   * What the row is about, as plain text. It is the row header, so it must be unique, unless
+   * the rows that share it have an `id`.
+   */
   header: string
   /** Makes the row header a link, as in a row with numbers. The link repeats the header. */
   href?: string
+  /**
+   * What tells this row from another with the same `header`, such as two hattricks on one day.
+   * It is not shown; without it the header does this.
+   */
+  id?: string
   /**
    * Hidden text before the header in the link, for a screen reader, when the header alone
    * doesn't say where the link goes: "Doelpunten van" makes "Doelpunten van 2024/25", and the
