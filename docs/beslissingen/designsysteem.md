@@ -4655,6 +4655,7 @@
 - **Waarom:** de componenten deden het verschillend.
   Een lijn boven elke rij is één regel zonder uitzonderingen en laat zien waar de lijst begint.
 - **Alternatieven:** nooit een lijn boven de eerste rij; alleen een lijn als de lijst op andere inhoud volgt.
+- **Later:** zie _De lijnen onder een doelpuntenmaker volgen het getinte blok, zonder lijn boven de eerste wedstrijd_ (13 december 2026, #2087): in het getinte blok onder een doelpuntenmaker heeft de eerste rij geen lijn.
 
 ## De lijsten met lijnen hebben twee maten
 
