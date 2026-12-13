@@ -1859,6 +1859,7 @@
 - **Later:** zie _Tegenstanders heeft een zijkolom met de kaart Gemiddeld resultaat, en "Alle tegenstanders" is wit_ (4 november 2026) in `site.md`: op de pagina Tegenstanders is de lijst met alle tegenstanders de hoofdinhoud en dus wit (regel 1); de top 10 in de zijkolom is zacht (regel 4).
 - **Later:** zie _De homepage kiest zijn kaartvlakken op soort inhoud, en dit geldt alleen voor de homepage_ (9 november 2026) in `site.md`: op de homepage zijn `ArticleCard` warm en Wedstrijden en Stand zacht, en de blokken zijn niet meer allemaal wit; `ArticleCard` is niet meer zacht.
 - **Later:** een kaart van een spel (`game`) volgt deze regels niet meer: ze is altijd wit of doorzichtig (zie _Een kaart van een spel is wit, met het watermerk en de kop in de kleur van het spel_, 25 november 2026, #1648).
+- **Later:** zie _De kaart Eredivisie sinds 1990/91 op Historie toont drie clubs met ons in het midden_ (13 december 2026, #2062) in `site.md`: de ranglijst in die kaart blijft wit, zoals de kaarten om haar heen (niet zacht, regel 4).
 
 ## De knop om een kaart als afbeelding op te slaan toont een camera, en is in rust rustiger
 

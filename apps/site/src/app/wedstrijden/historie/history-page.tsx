@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 
 import { allTimePath } from '#src/alltime-eredivisie'
 import { getAllTimeEredivisie } from '#src/alltime-eredivisie-data'
+import { AllTimeEredivisieCard } from '#src/AllTimeEredivisieCard'
 import { coachResultsOf, firstSeasonOf } from '#src/coachResults'
 import { CoachResultsCard } from '#src/CoachResultsCard'
 import { type CompetitionChoice, parseCompetition } from '#src/competition'
@@ -34,7 +35,7 @@ import { seasonTalliesOf } from '#src/seasonTally'
 import { ServerError } from '#src/ServerError'
 import { historyKeyFigures } from '#src/statistics-key-figures'
 import { loadAllSeasons, readSearchableMatches, themeAllSeasonsMetadata } from '#src/theme-data'
-import { AllTimeEredivisieLinkCard, RecordsLinkCard } from '#src/ThemeLinks'
+import { RecordsLinkCard } from '#src/ThemeLinks'
 import { ThemeNotice, ThemePage } from '#src/ThemePage'
 import { WinStreaksCard } from '#src/WinStreaksCard'
 
@@ -48,9 +49,9 @@ export const historyMetadata = (): Promise<Metadata> => themeAllSeasonsMetadata(
  * the page, sliced by the periods of the head coaches (#1825); under it are two columns as wide
  * as each other. On the left are the table De seizoenen and under it Per competitie (#1938)
  * and Zegereeksen (#2013), and on the right Resultaten per hoofdtrainer, Mijlpalen (#1824), the
- * card with the link "Eredivisie sinds 1990/91" (#2044) and the card with the link "Records"
- * (#2016). Everything follows the choice, except our place, which is that in the league of the
- * season, and Mijlpalen and the card of the Eredivisie, which count the Eredivisie alone.
+ * card "Eredivisie sinds 1990/91" (#2044, #2062) and the card with the link "Records" (#2016).
+ * Everything follows the choice, except our place, which is that in the league of the season,
+ * and Mijlpalen and the card of the Eredivisie, which count the Eredivisie alone.
  * A value of `?competitie=` that is not known, or given twice, is the page "niet gevonden".
  * Without a played match there is a sentence in place of the figures and the cards.
  */
@@ -172,18 +173,17 @@ function columnLabelOf(cards: readonly string[]) {
 }
 
 /**
- * The card with the link to the page "Eredivisie sinds 1990/91", or undefined without our row
- * in the added-up standings, or when those could not be read (the error is logged): the rest of
- * the page doesn't need it. It doesn't follow the choice of the page: only the Eredivisie
- * counts.
+ * The card "Eredivisie sinds 1990/91", or undefined without our row in the added-up standings,
+ * or when those could not be read (the error is logged): the rest of the page doesn't need it.
+ * It doesn't follow the choice of the page: only the Eredivisie counts.
  */
 async function readAllTimeCard() {
   try {
-    const { clubs } = await getAllTimeEredivisie()
-    const ours = clubs.find((club) => club.ours)
+    const { clubs, seasons } = await getAllTimeEredivisie()
+    const last = seasons.at(-1)
 
-    return ours === undefined ? undefined : (
-      <AllTimeEredivisieLinkCard clubs={clubs.length} place={ours.place} points={ours.points} />
+    return last === undefined || !clubs.some((club) => club.ours) ? undefined : (
+      <AllTimeEredivisieCard clubs={clubs} last={last} />
     )
   } catch (error) {
     console.error(`Could not read the final standings for the card to ${allTimePath}: ${reasonOf(error)}`)
