@@ -2,17 +2,15 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import type { AgainstMatch } from './player-against'
-import type { AsideGoal } from './player-aside'
-import type { CareerMatch } from './player-seasons'
 
-import { againstNote, againstSummary, PlayerAgainstCard } from './PlayerAgainstCard'
+import { againstNote, againstScorerNote, againstSentence, PlayerAgainstCard } from './PlayerAgainstCard'
 import { withoutIcons } from './without-icons'
 
 const match = (id: number, extra: Partial<AgainstMatch> = {}): AgainstMatch => ({
   club: 'Ajax',
   competition: 'Eredivisie',
   day: '2007-11-03',
-  goals: 1,
+  goals: [],
   goalsAgainst: 1,
   goalsFor: 3,
   home: true,
@@ -23,82 +21,77 @@ const match = (id: number, extra: Partial<AgainstMatch> = {}): AgainstMatch => (
   ...extra,
 })
 
-const careerMatch: CareerMatch = {
-  clubSlug: 'roda-test',
-  competition: 'Eredivisie',
-  goalsAgainst: 3,
-  goalsFor: 1,
-  home: true,
-  id: 9,
-  matchDate: '1997-05-08',
-  opponent: 'Roda Test',
-  round: '9',
-  season: '1996/97',
-}
-const goals = {
-  goals: [{ match: careerMatch, minute: 5, stoppage: undefined } satisfies AsideGoal],
-  intro: 'Voor hij hier kwam, scoorde hij één keer tegen sc Heerenveen.',
-}
+const goal = { minute: 5, penalty: false, score: { away: 0, home: 1 } }
 
 const render = ({
-  goalHref = () => undefined,
   href = () => undefined,
-  ...props
+  matches,
+  seasons = ['2007/08'],
 }: {
-  goalHref?: (match: CareerMatch) => string | undefined
-  goals?: typeof goals
   href?: (match: AgainstMatch) => string | undefined
-  matches?: AgainstMatch[]
+  matches: AgainstMatch[]
+  seasons?: string[]
 }) =>
   withoutIcons(
-    renderToStaticMarkup(
-      <PlayerAgainstCard
-        goalHref={goalHref}
-        goals={props.goals}
-        matches={props.matches}
-        matchHref={href}
-        name="Test Speler"
-      />,
-    ),
+    renderToStaticMarkup(<PlayerAgainstCard matches={matches} matchHref={href} name="Test Speler" seasons={seasons} />),
   )
 
 /** The words of each second line of a match, without the tags, and with plain spaces. */
 const linesOf = (html: string, without: RegExp) =>
-  [...html.matchAll(/<p class="hf-meta">((?:<span[^>]*>)+<time.*?)<\/p>/g)]
-    .map(([, line = '']) =>
-      line
-        .replace(without, '')
-        .replace(/<[^>]*>/g, '')
-        .replaceAll('\u00a0', ' '),
-    )
-    .join(' | ')
+  [...html.matchAll(/<p class="hf-meta">((?:<span[^>]*>)+<time.*?)<\/p>/g)].map(([, line = '']) =>
+    line
+      .replace(without, '')
+      .replace(/<[^>]*>/g, '')
+      .replaceAll(' ', ' ')
+      .trim(),
+  )
 /** What is on the screen, and what a screen reader hears. */
 const seen = (html: string) => linesOf(html, /<span class="hf-visually-hidden">.*?<\/span>/g)
 const heard = (html: string) => linesOf(html, /<span aria-hidden="true">.*?<\/span>/g)
 
-describe('againstSummary', () => {
-  it('counts the matches and the goals, with the singular for one', () => {
-    expect(againstSummary([match(1), match(2, { goals: 0 }), match(3, { goals: 0 })])).toBe('3 wedstrijden, 1 doelpunt')
-    expect(againstSummary([match(1, { goals: 0 })])).toBe('1 wedstrijd, 0 doelpunten')
+describe('againstSentence', () => {
+  const scored = [match(1, { goals: [goal, goal], season: '1996/97' }), match(2, { season: '1997/98' })]
+
+  it('says how often he scored before he came, after he left, or only "tegen ons"', () => {
+    expect(againstSentence(scored, ['2001/02', '1999/00'])).toBe('Voor hij hier kwam, scoorde hij twee keer tegen ons.')
+    expect(againstSentence(scored, ['1994/95'])).toBe('Nadat hij hier wegging, scoorde hij twee keer tegen ons.')
+    expect(againstSentence(scored, ['1996/97'])).toBe('Hij scoorde twee keer tegen ons.')
+    expect(againstSentence(scored, ['1994/95', '2001/02'])).toBe('Hij scoorde twee keer tegen ons.')
+    expect(againstSentence(scored, [])).toBe('Hij scoorde twee keer tegen ons.')
+  })
+
+  it('looks only at the seasons of the matches he scored in', () => {
+    const later = [match(1, { goals: [goal], season: '1996/97' }), match(2, { season: '2005/06' })]
+
+    expect(againstSentence(later, ['2000/01'])).toBe('Voor hij hier kwam, scoorde hij één keer tegen ons.')
+  })
+
+  it('counts every goal of the list, in words up to ten and in figures above', () => {
+    const many = (count: number) => [match(1, { goals: Array.from({ length: count }, () => goal) })]
+
+    expect(againstSentence(many(10), ['2007/08'])).toBe('Hij scoorde tien keer tegen ons.')
+    expect(againstSentence(many(11), ['2007/08'])).toBe('Hij scoorde 11 keer tegen ons.')
+  })
+
+  it('says how many matches he played when he did not score', () => {
+    expect(againstSentence([match(1), match(2)], ['2000/01'])).toBe('Hij speelde 2 wedstrijden tegen ons.')
+    expect(againstSentence([match(1)], ['2000/01'])).toBe('Hij speelde 1 wedstrijd tegen ons.')
   })
 })
 
 describe('the card Tegen ons', () => {
-  it('is one card with one heading, the goals on top, the figures, and one list behind a Disclosure', () => {
-    const html = render({ goals, matches: [match(1), match(2, { goals: 0 })] })
+  it('is one card with one heading, one sentence and one open list with lines', () => {
+    const html = render({ matches: [match(1, { goals: [goal] }), match(2)] })
 
     expect(html.match(/<h2/g)).toHaveLength(1)
     expect(html).toMatch(/<h2[^>]*>Tegen ons<\/h2>/)
     expect(html).not.toContain('<h3')
-    expect(html).toContain('Voor hij hier kwam, scoorde hij één keer tegen sc Heerenveen.')
-    expect(html).toContain('sc Heerenveen – Roda Test 1–3')
-    expect(html).toContain('Hij speelde 2 wedstrijden, 1 doelpunt tegen ons.')
-    expect(html.match(/<details/g)).toHaveLength(1)
+    expect(html).toContain('Hij scoorde één keer tegen ons.')
+    expect(html).not.toContain('Hij speelde')
+    expect(html).not.toContain('<details')
     expect(html).not.toContain('<table')
+    expect(html).not.toContain('<dl')
     expect(html.match(/<ul[^>]*class="hf-list-lines"/g)).toHaveLength(1)
-    expect(html.indexOf('hf-list-lines')).toBeGreaterThan(html.indexOf('<details'))
-    expect(html.indexOf('Roda Test')).toBeLessThan(html.indexOf('<details'))
-    expect(html).toContain(againstNote)
   })
 
   it('is a list with a name for a screen reader, in the order it gets, with a link to each match that has a page', () => {
@@ -119,34 +112,108 @@ describe('the card Tegen ons', () => {
     expect(html).toContain('0 tegen 2, gewonnen')
   })
 
-  it('says the day with its year, the minutes and the goals in a second line, with dots between them', () => {
-    const html = render({ matches: [match(1, { day: '2003-03-05', goals: 2, minutes: 23 })] })
+  it('says the day with its year, the minutes and per goal the minute and the score, with dots between them', () => {
+    const goals = [goal, { minute: 59, penalty: false, score: { away: 1, home: 2 } }]
+    const html = render({ matches: [match(1, { day: '2003-03-05', goals, home: false })] })
 
-    expect(seen(html)).toContain('5 mrt 2003 · 23 minuten · 2 doelpunten')
-    expect(heard(html)).toContain('5 mrt 2003, 23 minuten gespeeld, 2 doelpunten')
-    expect(heard(html)).not.toContain('·')
+    // Away, so the home club is the one he played for, and it comes first.
+    expect(seen(html)).toEqual(['5 mrt 2003 · 90 minuten · 5’ 1–0 · 59’ 2–1'])
+    expect(heard(html)).toEqual([
+      '5 mrt 2003, 90 minuten gespeeld, Minuut 5, stand 1 tegen 0, achter, Minuut 59, stand 2 tegen 1, achter',
+    ])
     expect(html).toContain('<time dateTime="2003-03-05">')
+    // With a minute or a score for every goal, the line has no number of goals.
+    expect(seen(html)[0]).not.toContain('doelpunt')
     // Each part is a box of its own in the line, so the line only breaks between two parts.
     expect(
       html.match(/<span style="align-items:last baseline;display:inline-flex;max-inline-size:100%">/g),
-    ).toHaveLength(3)
+    ).toHaveLength(4)
   })
 
-  it('names no goals without one, and says one minute and one goal in the singular', () => {
-    const without = render({ matches: [match(1, { goals: 0 })] })
-    const one = render({ matches: [match(1, { goals: 1, minutes: 1 })] })
+  it('has added time, "str." for a penalty, and the word for it under the list only then', () => {
+    const html = render({
+      matches: [match(1, { goals: [{ minute: 45, penalty: true, score: { away: 0, home: 1 }, stoppageMinutes: 2 }] })],
+    })
+    const without = render({ matches: [match(1, { goals: [goal] })] })
 
-    expect(seen(without)).toContain('3 nov 2007 · 90 minuten')
-    expect(seen(without)).not.toContain('doelpunt')
-    expect(heard(one)).toContain('3 nov 2007, 1 minuut gespeeld, 1 doelpunt')
-    expect(seen(one)).toContain('1 minuut · 1 doelpunt')
+    expect(seen(html)).toEqual(['3 nov 2007 · 90 minuten · 45+2’ 1–0 str.'])
+    expect(heard(html)[0]).toContain('Minuut 45 plus 2, stand 1 tegen 0, voor, strafschop')
+    expect(html).toContain('str.: strafschop')
+    expect(without).not.toContain('str.: strafschop')
   })
 
-  it('has only the goals, without a Disclosure, for a player without a match from the reports', () => {
-    const html = render({ goalHref: () => '/wedstrijden/9', goals })
+  it('has the minute or the score alone when it knows only that', () => {
+    const lines = seen(
+      render({
+        matches: [
+          match(1, { goals: [{ minute: 30, penalty: false }] }),
+          match(2, { goals: [{ penalty: false, score: { away: 0, home: 1 } }] }),
+        ],
+      }),
+    )
 
-    expect(html).toContain('<a href="/wedstrijden/9">sc Heerenveen – Roda Test 1–3</a>')
-    expect(html).not.toContain('<details')
-    expect(html).not.toContain('hf-list-lines')
+    // The goal stands there, so there is no number of goals.
+    expect(lines).toEqual(['3 nov 2007 · 90 minuten · 30’', '3 nov 2007 · 90 minuten · 1–0'])
+  })
+
+  it('says how many goals there were when it has nothing about them, before the ones it can tell', () => {
+    const nothing = { penalty: false }
+
+    expect(seen(render({ matches: [match(1, { goals: [nothing] })] }))).toEqual([
+      '3 nov 2007 · 90 minuten · 1 doelpunt',
+    ])
+    expect(seen(render({ matches: [match(1, { goals: [nothing, nothing] })] }))).toEqual([
+      '3 nov 2007 · 90 minuten · 2 doelpunten',
+    ])
+    expect(seen(render({ matches: [match(1, { goals: [{ minute: 30, penalty: false }, nothing] })] }))).toEqual([
+      '3 nov 2007 · 90 minuten · 2 doelpunten · 30’',
+    ])
+    expect(seen(render({ matches: [match(1, { goals: [{ penalty: true }] })] }))).toEqual([
+      '3 nov 2007 · 90 minuten · 1 doelpunt · str.',
+    ])
+  })
+
+  it('leaves the minutes out without them, and says one minute in the singular', () => {
+    const unknown = match(1, { goals: [goal] })
+
+    delete unknown.minutes
+
+    const without = render({ matches: [unknown] })
+    const one = render({ matches: [match(1, { minutes: 1 })] })
+
+    expect(seen(without)).toEqual(['3 nov 2007 · 5’ 1–0'])
+    expect(heard(without)[0]).not.toContain('gespeeld')
+    expect(seen(one)).toEqual(['3 nov 2007 · 1 minuut'])
+    expect(heard(one)).toEqual(['3 nov 2007, 1 minuut gespeeld'])
+    expect(heard(one)[0]).not.toContain('·')
+  })
+
+  it('says under the list which matches it has, for a player who scored and for one who did not', () => {
+    const scorer = render({ matches: [match(1, { goals: [goal] })] })
+    const other = render({ matches: [match(1)] })
+
+    expect(scorer).toContain(againstScorerNote)
+    expect(scorer).not.toContain(againstNote)
+    expect(other).toContain(againstNote)
+    expect(other).not.toContain(againstScorerNote)
+    expect(againstScorerNote).toBe(
+      'Wedstrijden zonder doelpunt staan er alleen als we de opstelling van de tegenstander kennen.',
+    )
+  })
+
+  it('shows five matches and a button for the rest, with every match in the page', () => {
+    const matches = (count: number) => Array.from({ length: count }, (_, index) => match(index + 1))
+    const long = render({ matches: matches(6) })
+    const short = render({ matches: matches(5) })
+
+    expect(long.match(/<li/g)).toHaveLength(6)
+    expect(long).toContain('aria-expanded="false"')
+    expect(long).toContain('Toon alle 6 wedstrijden')
+    expect(long).toContain('.hf-list-lines > li:nth-child(n + 6)')
+    expect(long).toContain('@media (scripting: enabled)')
+    // The list is a child of the block, which is what makes ShowAll hide its items.
+    expect(long).toMatch(/<\/style><ul class="hf-list-lines"/)
+    expect(short).not.toContain('<button')
+    expect(short).not.toContain('<style')
   })
 })

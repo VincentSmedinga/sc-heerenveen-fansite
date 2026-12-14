@@ -8,8 +8,9 @@ import { classNames } from '../classNames'
 
 export type ShowAllProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /**
-   * One table (`DataTable` or `TopScorersTable`), one `PredictionList` or one `PlayerList` with
-   * every row of the list, and the legend that goes with it.
+   * One table (`DataTable` or `TopScorersTable`), one `PredictionList`, one `PlayerList` or one
+   * `List` with `lines` with every row of the list, and the legend that goes with it. A `List`
+   * must be a direct child.
    */
   children: ReactNode
   /** The text of the button while the list is open. */
@@ -56,8 +57,12 @@ export const ShowAll = ({
   const [open, setOpen] = useState(false)
   const id = useId()
   const more = total > shown
-  // The rows of a table, a PredictionList or a PlayerList in this block, and of no other.
-  const rows = `[data-show-all="${id}"] :is(tbody > tr, .hf-prediction-list > li, .hf-player-list > li):nth-child(n + ${shown + 1})`
+  // The rows of a table, a PredictionList or a PlayerList in this block, and of no other. A
+  // `List` with lines counts only as a child of the block: a table holds such lists in its own
+  // rows (`TopScorersTable`), and those stay whole.
+  const later = `:nth-child(n + ${shown + 1})`
+  const block = `[data-show-all="${id}"]`
+  const rows = `${block} :is(tbody > tr, .hf-prediction-list > li, .hf-player-list > li)${later}, ${block} > .hf-list-lines > li${later}`
   const hide = `${rows} { display: none; }`
 
   const toggle = ({ currentTarget }: MouseEvent<HTMLButtonElement>) => {

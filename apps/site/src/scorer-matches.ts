@@ -25,6 +25,9 @@ export type ScorerMatch = Pick<
 
 type ScorerGoalOfMatch = ScorerMatch['goals'][number]
 
+/** What a goal needs for its line: the clock, who gets it and whether it was a penalty. */
+type ToldGoal = Pick<ScorerGoalOfMatch, 'minute' | 'ours' | 'penalty' | 'stoppageMinutes'>
+
 /**
  * The matches in which each scorer scored, by the id of the scorer (`keyOf`). An own goal is no
  * goal of the player, and a goal of the opponent is not his. A match that is not played or has
@@ -83,10 +86,10 @@ export function scorerMatchesOf(
  * case is certain without minutes: no goal of the match has one, the opponent scored none and
  * every goal is this player's, so each of them made it one more.
  */
-function toldGoals(
-  match: ScorerMatch,
-  inOrder: readonly ScorerGoalOfMatch[],
-  own: readonly ScorerGoalOfMatch[],
+export function toldGoals<Goal extends ToldGoal>(
+  match: Pick<ScorerMatch, 'goalsAgainst' | 'goalsFor' | 'home'>,
+  inOrder: readonly Goal[],
+  own: readonly Goal[],
 ): TopScorersTableGoal[] {
   const onlyOwnWithoutMinutes =
     goalsAddUp(inOrder, match) && inOrder.length === own.length && own.every((goal) => goal.minute === null)

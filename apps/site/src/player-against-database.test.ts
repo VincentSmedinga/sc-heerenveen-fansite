@@ -30,14 +30,18 @@ beforeEach(async () => {
   personId = person?.id ?? 0
 })
 
-async function match(day: number, status: 'bezig' | 'klaar' = 'klaar') {
+async function match(
+  day: number,
+  status: 'bezig' | 'geen' | 'klaar' = 'klaar',
+  { goalsAgainst = 1, goalsFor = 2, home = true } = {},
+) {
   const [{ insertId }] = await database.db.insert(matches).values(
     await withClubs(database.db, [
       {
         competition: 'Eredivisie' as const,
-        goalsAgainst: 1,
-        goalsFor: 2,
-        home: true,
+        goalsAgainst,
+        goalsFor,
+        home,
         kickoffAt: new Date(`2026-09-${String(day).padStart(2, '0')}T12:30:00Z`),
         matchDate: `2026-09-${String(day).padStart(2, '0')}`,
         opponent: 'Oefenstad AZ',
@@ -48,7 +52,9 @@ async function match(day: number, status: 'bezig' | 'klaar' = 'klaar') {
     ]),
   )
 
-  await database.db.insert(matchReports).values({ matchId: insertId, status })
+  if (status !== 'geen') {
+    await database.db.insert(matchReports).values({ matchId: insertId, status })
+  }
 
   return insertId
 }
@@ -62,25 +68,121 @@ const appearance = async (matchId: number, values: Partial<typeof matchAppearanc
   return added?.id ?? 0
 }
 
+const goal = (matchId: number, values: Partial<typeof matchGoals.$inferInsert> = {}) => ({
+  matchId,
+  ours: false,
+  sourceName: 'De Vries',
+  ...values,
+})
+
 describe('readAgainstMatches (#1545)', () => {
   it('has the minutes and the goals of the match, without own goals', async () => {
-    const id = await match(1)
+    const id = await match(1, 'klaar', { goalsAgainst: 2, goalsFor: 1 })
     const row = await appearance(id)
 
-    await database.db.insert(matchGoals).values([
-      { appearanceId: row, matchId: id, minute: 10, ours: false, sourceName: 'De Vries' },
-      { appearanceId: row, matchId: id, minute: 20, ours: false, sourceName: 'De Vries' },
-      { appearanceId: row, matchId: id, minute: 30, ours: true, ownGoal: true, sourceName: 'De Vries' },
-    ])
+    await database.db
+      .insert(matchGoals)
+      .values([
+        goal(id, { appearanceId: row, minute: 20 }),
+        goal(id, { appearanceId: row, minute: 10, penalty: true }),
+        goal(id, { appearanceId: row, minute: 30, ours: true, ownGoal: true }),
+      ])
 
-    expect(await readAgainstMatches(personId)).toMatchObject([
-      { club: 'Oefenstad AZ', day: '2026-09-01', goals: 2, goalsAgainst: 1, goalsFor: 2, home: true, minutes: 90 },
+    expect(await readAgainstMatches(personId)).toEqual([
+      {
+        club: 'Oefenstad AZ',
+        competition: 'Eredivisie',
+        day: '2026-09-01',
+        goals: [
+          { minute: 10, penalty: true, score: { away: 1, home: 0 } },
+          { minute: 20, penalty: false, score: { away: 2, home: 0 } },
+        ],
+        goalsAgainst: 2,
+        goalsFor: 1,
+        home: true,
+        id,
+        minutes: 90,
+        round: 'Speelronde 1',
+        season: '2026/27',
+      },
     ])
   })
 
-  it('leaves out a report that is not finished, and a row of ours', async () => {
+  it('has a match with a goal of his without a line-up, or with a report that is not finished, once and without minutes', async () => {
+    const without = await match(1, 'geen', { goalsAgainst: 2, goalsFor: 0, home: false })
+    const busy = await match(2, 'bezig')
+    const row = await appearance(busy)
+
+    await database.db.insert(matchGoals).values([
+      goal(without, { minute: 5, personId }),
+      goal(without, { minute: 59, personId }),
+      // Linked both ways: one goal.
+      goal(busy, { appearanceId: row, minute: 30, personId }),
+    ])
+
+    const found = (await readAgainstMatches(personId)).toSorted((a, b) => a.id - b.id)
+
+    expect(found.map(({ id, minutes }) => ({ id, minutes }))).toEqual([
+      { id: without, minutes: undefined },
+      { id: busy, minutes: undefined },
+    ])
+    // Away, so the home club is the opponent, and its goals come first.
+    expect(found[0]?.goals).toEqual([
+      { minute: 5, penalty: false, score: { away: 0, home: 1 } },
+      { minute: 59, penalty: false, score: { away: 0, home: 2 } },
+    ])
+    expect(found[1]?.goals).toHaveLength(1)
+  })
+
+  it('counts a goal that is his by the row of the line-up only, or by the person only, in one match', async () => {
+    const id = await match(1, 'klaar', { goalsAgainst: 2 })
+    const row = await appearance(id)
+
+    await database.db
+      .insert(matchGoals)
+      .values([goal(id, { appearanceId: row, minute: 10 }), goal(id, { minute: 20, personId })])
+
+    const found = await readAgainstMatches(personId)
+
+    expect(found).toHaveLength(1)
+    expect(found[0]).toMatchObject({ minutes: 90 })
+    expect(found[0]?.goals.map(({ minute }) => minute)).toEqual([10, 20])
+  })
+
+  it('has no score when the goals of both clubs do not add up to the result, or one has no minute', async () => {
+    const short = await match(1, 'geen', { goalsAgainst: 1, goalsFor: 2 })
+    const loose = await match(2, 'geen', { goalsAgainst: 2, goalsFor: 0 })
+
+    await database.db
+      .insert(matchGoals)
+      .values([goal(short, { minute: 10, personId }), goal(loose, { minute: 20, personId }), goal(loose, {})])
+
+    const found = (await readAgainstMatches(personId)).toSorted((a, b) => a.id - b.id)
+
+    expect(found.map(({ goals }) => goals)).toEqual([
+      [{ minute: 10, penalty: false }],
+      [{ minute: 20, penalty: false }],
+    ])
+  })
+
+  it('leaves out a match without a goal of his when its report is not finished, and a row of ours', async () => {
     await appearance(await match(1, 'bezig'))
     await appearance(await match(3), { ours: true })
+
+    expect(await readAgainstMatches(personId)).toEqual([])
+  })
+
+  it('leaves out an own goal, a goal for us and the goal of another in a match without a line-up of his', async () => {
+    const id = await match(1, 'geen')
+    const [other] = await database.db.insert(persons).values({ name: 'Piet Ander' }).$returningId()
+
+    await database.db
+      .insert(matchGoals)
+      .values([
+        goal(id, { minute: 1, ownGoal: true, personId }),
+        goal(id, { minute: 2, ours: true, personId }),
+        goal(id, { minute: 3, personId: other?.id }),
+      ])
 
     expect(await readAgainstMatches(personId)).toEqual([])
   })

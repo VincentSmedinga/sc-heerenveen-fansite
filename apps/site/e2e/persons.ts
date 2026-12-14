@@ -226,9 +226,9 @@ const forwardOpponentName = 'Verzonnen Aanvaller (tegenstander)'
 
 /**
  * A row of the opponent with the person of the forward in up to six matches of this season that
- * have a finished report, so his page has the card Tegen ons (#1545) to check, with a list of
- * matches behind its Disclosure. Nothing is added when no such match exists, as in a
- * development database without made-up reports.
+ * have a finished report, so his page has the card Tegen ons (#1545) to check, with its list of
+ * matches and, with more than five of them, its button. Nothing is added when no such match
+ * exists, as in a development database without made-up reports.
  */
 async function addAgainst(db: ReturnType<typeof connect>['db']) {
   const reports = await db
