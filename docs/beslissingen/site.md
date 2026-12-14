@@ -4843,6 +4843,7 @@
 - **Alternatieven:** de bron in de hoofdkolom laten (het ontwerp zet hem onderaan de zijkolom); bij gelijke assists de eerste noemen (onjuist); een tweede leesronde voor de zijkolom (dubbel werk).
 - **Later:** sinds 30 november 2026 zegt die zin "tegen ons" (#1766); zie _Op een kaart heet onze club "we"_ in `redactie.md`.
 - **Later:** de kaart Tegen ons toont sinds 14 december 2026 geen aparte lijst met doelpunten meer (#2099); de zin staat boven de lijst met wedstrijden.
+  `againstUs` is uit `readPlayerSeasonFacts`: de kaart leest haar doelpunten in `player-against.ts`.
 
 ## De regel onder de naam is plaats, jaar en leeftijd, en de kerngetallen beginnen met seizoenen en wedstrijden
 
