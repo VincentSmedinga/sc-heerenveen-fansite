@@ -5,6 +5,8 @@ import {
   adminSessions,
   adminUsers,
   clubs,
+  doubtfulMailItems,
+  doubtfulMails,
   feeds,
   items,
   matchAppearances,
@@ -60,9 +62,18 @@ export const adminItems = {
   // The importer judged this one `doubtful`: `relevance.spec.ts` puts it on the site and takes
   // it back.
   approving: 'Bedacht twijfelgeval om op de site te zetten',
+  // The two lines of the made-up mail about doubtful items (issue 2091).
+  mailFirst: 'Bedachte kop uit de mail om te plaatsen',
+  mailSecond: 'Bedachte kop uit de mail om te weigeren',
   withoutScript: 'Verzonnen bericht om te verbergen zonder JavaScript',
   withScript: 'Verzonnen bericht om te verbergen met JavaScript',
 } as const
+
+/** The items that the importer judged `doubtful`. */
+const doubtfulTitles: readonly string[] = [adminItems.approving, adminItems.mailFirst, adminItems.mailSecond]
+
+/** The moment of the made-up mail: long ago, so it is never the moment of a run. */
+const mailMoment = '2000-01-01 07:00'
 
 const sourceDomain = 'uitgezet.test'
 
@@ -124,12 +135,25 @@ export async function addAdmin() {
         key: `e2e-admin-${index}`,
         // The newest items of all, so the list shows them first.
         publishedAt: new Date(now.getTime() - index * 60 * 1000),
-        relevance: title === adminItems.approving ? ('doubtful' as const) : ('relevant' as const),
+        relevance: doubtfulTitles.includes(title) ? ('doubtful' as const) : ('relevant' as const),
         sourceId: source.id,
         title,
         url: `https://${sourceDomain}/e2e-admin-${index}`,
       })),
     )
+
+    const [mail] = await db
+      .insert(doubtfulMails)
+      .values({ doneAt: now, moment: mailMoment, sentAt: now })
+      .$returningId()
+    const mailed = await db
+      .select({ id: items.id, title: items.title })
+      .from(items)
+      .where(inArray(items.title, [adminItems.mailFirst, adminItems.mailSecond]))
+
+    await db
+      .insert(doubtfulMailItems)
+      .values(mailed.map(({ id, title }) => ({ itemId: id, mailId: mail?.id ?? 0, title })))
   } finally {
     await close()
   }
@@ -381,6 +405,26 @@ export async function correctPlayedResult(matchId: number, goalsFor: number, goa
   }
 }
 
+/** The number of the made-up mail about doubtful items. */
+export async function doubtfulMailId() {
+  const { close, db } = connect(localDatabaseUrl())
+
+  try {
+    const [mail] = await db
+      .select({ id: doubtfulMails.id })
+      .from(doubtfulMails)
+      .where(eq(doubtfulMails.moment, mailMoment))
+
+    if (mail === undefined) {
+      throw new Error('The made-up mail is not there: the global setup of the checks makes it.')
+    }
+
+    return mail.id
+  } finally {
+    await close()
+  }
+}
+
 /**
  * Forgets how many sign-ups this hour had, which counts for the whole site. A check that makes
  * an account calls it first, so it doesn't use up what the other checks need.
@@ -490,6 +534,8 @@ async function remove(pool: ReturnType<typeof connect>['pool']) {
   const emails = Object.values(accounts).map(({ email }) => email)
   const users = 'SELECT id FROM admin_users WHERE email IN (?)'
 
+  // Its lines go with it.
+  await pool.query('DELETE FROM doubtful_mails WHERE moment = ?', [mailMoment])
   await pool.query('DELETE FROM feeds WHERE url LIKE ?', [`https://%${feedPath}`])
   await pool.query(
     `DELETE FROM article_versions WHERE article_id IN (SELECT id FROM articles WHERE created_by IN (${users})) OR saved_by IN (${users})`,

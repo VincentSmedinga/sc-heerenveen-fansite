@@ -226,7 +226,7 @@ const forwardOpponentName = 'Verzonnen Aanvaller (tegenstander)'
 
 /**
  * A row of the opponent with the person of the forward in up to six matches of this season that
- * have a finished report, so his page has the card Tegen ons (#1545) to check, with a table of
+ * have a finished report, so his page has the card Tegen ons (#1545) to check, with a list of
  * matches behind its Disclosure. Nothing is added when no such match exists, as in a
  * development database without made-up reports.
  */

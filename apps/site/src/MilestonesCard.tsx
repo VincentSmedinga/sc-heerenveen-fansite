@@ -109,7 +109,7 @@ function cellOf(
 
   const href = matchPages.get(matchPageKey(match))?.href
   const result = <Result {...match} />
-  const { dateTime, time } = matchMoment(match, now, { withYear: true })
+  const { dateTime, time } = matchMoment(match, now)
 
   return (
     <>

@@ -23,7 +23,7 @@ const goal = (player: string, minute: null | number, options: Partial<Goal> = {}
   ...options,
 })
 
-const theirs = (minute: number): Goal => goal('Tegen', minute, { ours: false, personId: null })
+const theirs = (minute: null | number): Goal => goal('Tegen', minute, { ours: false, personId: null })
 
 /** A played match with these goals and the score they add up to, unless the options differ. */
 const played = (goals: Goal[], options: Partial<AllTimeMatch> = {}): AllTimeMatch => ({
@@ -44,25 +44,50 @@ const played = (goals: Goal[], options: Partial<AllTimeMatch> = {}): AllTimeMatc
 const deciders = (matches: AllTimeMatch[]) => matchWinnersOf(matches, 'all').list.map((win) => win.scorer.surname)
 
 describe('matchWinnersOf', () => {
+  /** The goals in the order of the report, one minute apart: true is ours, false theirs. */
+  const inTurn = (...ours: boolean[]) =>
+    ours.map((mine, index) => (mine ? goal(`Onze${index + 1}`, (index + 1) * 10) : theirs((index + 1) * 10)))
+
+  // The rows of the table of the rule (issue 2096).
   it('gives a win of 1–0 to the one who scored', () => {
-    expect(deciders([played([goal('Eerste', 50)])])).toEqual(['Eerste'])
+    expect(deciders([played(inTurn(true))])).toEqual(['Onze1'])
   })
 
-  it('gives a win of 3–1 to the second goal of ours, in the order of the minutes', () => {
-    // Our goals are listed out of order on purpose: the minute decides, not the report.
-    const goals = [goal('Derde', 80), goal('Eerste', 10), theirs(30), goal('Tweede', 55)]
-
-    expect(deciders([played(goals)])).toEqual(['Tweede'])
+  it('gives a 2–1 after 0–1 and 1–1 to the maker of the 2–1', () => {
+    expect(deciders([played(inTurn(false, true, true))])).toEqual(['Onze3'])
   })
 
-  it('gives a win of 4–0 to the first goal, and not to the last', () => {
-    expect(deciders([played([goal('Eerste', 5), goal('Tweede', 40), goal('Derde', 60), goal('Vierde', 88)])])).toEqual([
-      'Eerste',
-    ])
+  it('gives a 2–1 after 1–0 and 2–0 to nobody: the 2–0 fell when we led', () => {
+    const result = matchWinnersOf([played(inTurn(true, true, false))], 'all')
+
+    expect(result).toMatchObject({ close: 1, followed: 1, list: [], ownGoals: 0, wins: 1 })
   })
 
+  it('gives a 3–2 to nobody when the opponent scored after our last goal', () => {
+    const result = matchWinnersOf([played(inTurn(true, true, false, true, false))], 'all')
+
+    expect(result).toMatchObject({ close: 1, followed: 1, list: [], wins: 1 })
+  })
+
+  it('gives a win by two goals or more to nobody, and leaves it out of the wins by one goal', () => {
+    const three = played(inTurn(true, true, true))
+    const two = played(inTurn(false, true, true, true))
+
+    expect(matchWinnersOf([three, two], 'all')).toMatchObject({ close: 0, followed: 0, list: [], wins: 2 })
+  })
+
+  it('gives our last goal of a 3–2 that fell at a level score to its maker', () => {
+    expect(deciders([played(inTurn(false, false, true, true, true))])).toEqual(['Onze5'])
+  })
+
+  it('puts the goals in the order of the minute, not of the report', () => {
+    const goals = [goal('Winnend', 80), goal('Gelijk', 55), theirs(30)]
+
+    expect(deciders([played(goals)])).toEqual(['Winnend'])
+  })
+
+  // The edges.
   it('counts a goal in extra time, and puts added time after the minute it is added to', () => {
-    // 1–1 after ninety minutes, 2–1 in extra time: our second goal decides.
     const extraTime = played([goal('Eerder', 20), theirs(60), goal('Later', 105)])
     const added = played([goal('Na', 90, { stoppageMinutes: 3 }), goal('Voor', 90, { stoppageMinutes: 1 }), theirs(20)])
 
@@ -70,32 +95,12 @@ describe('matchWinnersOf', () => {
     expect(deciders([added])).toEqual(['Na'])
   })
 
-  it('leaves out a win in which a goal of ours has no minute, and says so in the count', () => {
-    const result = matchWinnersOf([played([goal('Zonder', null), goal('Met', 20)]), played([goal('Dader', 33)])], 'all')
+  it('keeps the order of the report for goals in the same minute', () => {
+    const ours = [goal('Eerder', 20), theirs(70), goal('Winnend', 70)]
+    const opponent = [goal('Eerder', 20), goal('Later', 70), theirs(70)]
 
-    expect(result.wins).toBe(2)
-    expect(result.followed).toBe(1)
-    expect(result.players).toBe(1)
-    expect(result.list.map((win) => win.scorer.surname)).toEqual(['Dader'])
-  })
-
-  it('leaves out a win whose goals are not as many as the score says', () => {
-    const missing = played([goal('Een', 20)], { goalsFor: 2 })
-    const without = played([], { goalsAgainst: 0, goalsFor: 1 })
-    const result = matchWinnersOf([missing, without], 'all')
-
-    expect(result).toMatchObject({ followed: 0, players: 0, wins: 2 })
-    expect(result.top).toEqual([])
-  })
-
-  it('counts a win that an own goal of the opponent decided in the total, with nobody', () => {
-    const own = played([goal('Hij', 12, { ours: true, ownGoal: true, personId: null }), goal('Later', 70)])
-    const result = matchWinnersOf([own], 'all')
-
-    // 2–0: the first goal of ours decides, and it is an own goal of the opponent.
-    expect(result).toMatchObject({ followed: 1, ownGoals: 1, players: 0, wins: 1 })
-    expect(result.top).toEqual([])
-    expect(result.list).toEqual([])
+    expect(deciders([played(ours)])).toEqual(['Winnend'])
+    expect(matchWinnersOf([played(opponent)], 'all')).toMatchObject({ followed: 1, list: [] })
   })
 
   it('does not count a draw that a shoot-out decided, nor a draw or a loss', () => {
@@ -103,23 +108,64 @@ describe('matchWinnersOf', () => {
     const loss = played([theirs(10)])
     const goalless = played([], { goalsAgainst: 0, goalsFor: 0 })
 
-    expect(matchWinnersOf([shootOut, loss, goalless], 'all')).toMatchObject({ followed: 0, wins: 0 })
+    expect(matchWinnersOf([shootOut, loss, goalless], 'all')).toMatchObject({ close: 0, followed: 0, wins: 0 })
+  })
+
+  it('counts a win that an own goal of the opponent decided with nobody', () => {
+    const own = played([theirs(10), goal('Eerste', 20), goal('Hij', 80, { ownGoal: true, personId: null })])
+    const result = matchWinnersOf([own], 'all')
+
+    expect(result).toMatchObject({ close: 1, followed: 1, list: [], ownGoals: 1, top: [], wins: 1 })
+  })
+
+  it('does not count an own goal of the opponent that did not decide', () => {
+    const own = played([goal('Hij', 10, { ownGoal: true, personId: null }), theirs(20), goal('Winnend', 30)])
+    const result = matchWinnersOf([own], 'all')
+
+    expect(result.ownGoals).toBe(0)
+    expect(result.list.map((win) => win.scorer.surname)).toEqual(['Winnend'])
+  })
+
+  it('follows a 1–0 without a minute', () => {
+    const result = matchWinnersOf([played([goal('Zonder', null)])], 'all')
+
+    expect(result).toMatchObject({ close: 1, followed: 1 })
+    expect(result.list).toMatchObject([{ minute: null, scorer: { surname: 'Zonder' } }])
+  })
+
+  it.each([
+    ['a goal of ours', [goal('Een', null), theirs(30), goal('Twee', 60)]],
+    ['a goal of the opponent', [goal('Een', 10), theirs(null), goal('Twee', 60)]],
+  ])('cannot follow a 2–1 in which %s has no minute', (_, goals) => {
+    expect(matchWinnersOf([played(goals)], 'all')).toMatchObject({ close: 1, followed: 0, list: [], wins: 1 })
+  })
+
+  it.each([
+    ['has a goal of ours too few', [theirs(10), goal('Een', 20)], { goalsFor: 2 }],
+    ['has a goal of the opponent too few', [goal('Een', 20), goal('Twee', 30)], { goalsAgainst: 1 }],
+    ['has no goals', [], { goalsFor: 1 }],
+    ['has a goal of the opponent in a 1–0', [goal('Een', 20), theirs(30)], { goalsAgainst: 0 }],
+  ])('cannot follow a win whose report %s', (_, goals, options) => {
+    expect(matchWinnersOf([played(goals, options)], 'all')).toMatchObject({ close: 1, followed: 0, list: [] })
   })
 
   it('leaves out a match that is not played yet', () => {
     expect(matchWinnersOf([played([goal('Eerste', 20)], { status: 'scheduled' })], 'all').wins).toBe(0)
   })
 
-  it('counts the matches of the choice only', () => {
+  it('counts the matches of the choice only, the wins by one goal too', () => {
     const cup = played([goal('Beker', 20)], { competition: 'KNVB Beker' })
     const league = played([goal('Competitie', 20)])
+    const unknown = played([], { competition: 'KNVB Beker', goalsFor: 1 })
 
+    expect(matchWinnersOf([cup, league, unknown], 'league')).toMatchObject({ close: 1, followed: 1, wins: 1 })
+    expect(matchWinnersOf([cup, league, unknown], 'cup')).toMatchObject({ close: 2, followed: 1, wins: 2 })
+    expect(matchWinnersOf([cup, league, unknown], 'all')).toMatchObject({ close: 3, followed: 2, wins: 3 })
     expect(matchWinnersOf([cup, league], 'league').list.map((win) => win.scorer.surname)).toEqual(['Competitie'])
     expect(matchWinnersOf([cup, league], 'cup').list.map((win) => win.scorer.surname)).toEqual(['Beker'])
-    expect(matchWinnersOf([cup, league], 'all').wins).toBe(2)
   })
 
-  it('ranks the players, shares a place for equal numbers on the surname, and lists their wins newest first', () => {
+  it('ranks the players, shares a place on the surname, and lists the wins newest first over all players', () => {
     const win = (player: string, matchDate: string) => played([goal(player, 30)], { matchDate })
     const result = matchWinnersOf(
       [
@@ -139,10 +185,10 @@ describe('matchWinnersOf', () => {
     ])
     expect(result.list.map((item) => [item.scorer.surname, item.match.date])).toEqual([
       ['Meest', '2025-04-01'],
-      ['Meest', '2024-03-01'],
-      ['Meest', '2023-05-01'],
       ['Bakker', '2025-02-01'],
       ['Zwart', '2025-01-01'],
+      ['Meest', '2024-03-01'],
+      ['Meest', '2023-05-01'],
     ])
   })
 
@@ -187,7 +233,7 @@ describe('matchWinnerRowsOf', () => {
     const rows = rowsOf(
       [
         played([winner], { matchDate: '2012-04-07', round: 'Speelronde 30', season: '2011/12' }),
-        played([theirs(10), goal('Dader', 20), goal('Dader', 90, { penalty: true, stoppageMinutes: 2 })], {
+        played([theirs(10), goal('Dader', 90, { penalty: true, stoppageMinutes: 2 }), goal('Na', 20)], {
           competition: 'KNVB Beker',
           home: false,
           matchDate: '2009-03-14',
@@ -209,21 +255,28 @@ describe('matchWinnerRowsOf', () => {
       expect.objectContaining({
         competition: 'Eredivisie',
         date: '2012-04-07',
-        dateText: 'za 7 apr 2012',
+        dateText: '7 apr 2012',
+        goals: [{ minute: 88, penalty: false }],
         href: '/wedstrijden/2011-12/proef',
-        minutes: [{ penalty: false, text: '88’' }],
       }),
       // The penalty that decided the cup match, and a match without a page of its own.
       expect.objectContaining({
         competition: 'KNVB Beker',
-        dateText: 'za 14 mrt 2009',
+        dateText: '14 mrt 2009',
+        // No score after the minute: it would only repeat the result.
+        goals: [{ minute: 90, penalty: true, stoppageMinutes: 2 }],
         goalsAgainst: 1,
         goalsFor: 2,
         home: false,
         href: undefined,
-        minutes: [{ penalty: true, text: '90+2’' }],
       }),
     ])
+  })
+
+  it('leaves the minute out of a 1–0 that we have none of, and keeps "str." of a penalty', () => {
+    const [row] = rowsOf([played([goal('Dader', null, { penalty: true })])])
+
+    expect(row!.players[0].matches?.[0]?.goals).toEqual([{ penalty: true }])
   })
 
   it('keeps players who share a place in one row, which the table then splits', () => {

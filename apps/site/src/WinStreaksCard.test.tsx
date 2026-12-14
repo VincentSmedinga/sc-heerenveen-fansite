@@ -107,9 +107,9 @@ describe('the card Zegereeksen', () => {
   it('lists the wins the oldest first, with the score, the day, the competition with the round, and home or away', () => {
     const text = textOf(card())
 
-    expect(text).toContain('Testdorp FC 2–0 za 19 sep 2026 · Eredivisie, speelronde 6 · thuis')
+    expect(text).toContain('Testdorp FC 2–0 19 sep 2026 · Eredivisie, speelronde 6 · thuis')
     // The asterisk of Wikipedia is gone, and the cup tie is away.
-    expect(text).toContain('Voorbeeld United 4–1 wo 30 sep 2026 · KNVB Beker, eerste ronde · uit')
+    expect(text).toContain('Voorbeeld United 4–1 30 sep 2026 · KNVB Beker, eerste ronde · uit')
     expect(text.indexOf('Testdorp FC')).toBeLessThan(text.indexOf('Demo Boys'))
   })
 
@@ -142,7 +142,7 @@ describe('the card Zegereeksen', () => {
     })
     const html = card({ streaks: [{ matches: [first, shootOut], running: false }] })
 
-    expect(textOf(html)).toContain('Oefenstad FC 1–1 (4–3 n.s.) , na strafschoppen 4 tegen 3 wo 28 okt 2026')
+    expect(textOf(html)).toContain('Oefenstad FC 1–1 (4–3 n.s.) , na strafschoppen 4 tegen 3 28 okt 2026')
     expect(html).toContain('<span aria-hidden="true"> (4–3\u00a0n.s.)</span>')
     expect(html).toContain('<p class="hf-meta">n.s. na strafschoppen</p></section>')
     // Without a shoot-out in the card there is no legend.

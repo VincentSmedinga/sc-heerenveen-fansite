@@ -65,8 +65,8 @@ export const supporterTables = [
  * for a column that refers to `supporters` and is copied as it is.
  *
  * `admin_users`: the address and the first name are what in the database says who an account
- * is. The first name becomes "Account" and the number. The number, the role, the choice for the
- * mail and the times stay, so "who did what" can still be followed as a number.
+ * is. The first name becomes "Account" and the number. The number, the role, the choices for
+ * the mails and the times stay, so "who did what" can still be followed as a number.
  * The real address is never read: the query asks for the made-up one.
  *
  * Everything else is copied. It is what the site shows, what the importer read from public
@@ -77,7 +77,7 @@ export const exportPlan: Readonly<Record<string, ExportRule>> = {
   admin_login_links: 'structure',
   admin_sessions: 'structure',
   admin_users: {
-    keep: ['id', 'role', 'conflict_mail', 'created_at', 'disabled_at'],
+    keep: ['id', 'role', 'conflict_mail', 'doubtful_mail', 'created_at', 'disabled_at'],
     replace: { email: "CONCAT('beheerder-', `id`, '@example.invalid')", first_name: "CONCAT('Account ', `id`)" },
   },
   article_versions: 'copy',
@@ -102,6 +102,9 @@ export const exportPlan: Readonly<Record<string, ExportRule>> = {
   },
   daily_visitors: 'copy',
   discussions: 'structure',
+  // Which items were in which mail about doubtful items (issue 2091): no account or address.
+  doubtful_mail_items: 'copy',
+  doubtful_mails: 'copy',
   fantasy_picks: {
     keep: ['id', 'match_id', 'player_1_id', 'player_2_id', 'player_3_id', 'player_4_id', 'created_at', 'updated_at'],
     replace: { supporter_id: 'NULL' },
@@ -210,6 +213,7 @@ export const copiedTablesOutsideSchema = ['__drizzle_migrations'] as const
  * go along. The test asks for a line here for every such column, so someone looks at a new one.
  */
 export const reviewedColumns: Readonly<Record<string, string>> = {
+  'doubtful_mail_items.mail_id': 'the number of a mail about doubtful items, which holds no account or address',
   'import_alerts.mailed_at': 'the time of a mail to the owner, not an address',
   'match_changes.mailed_at': 'the time of a mail to the owner, not an address',
   'match_changes.taken_over_mailed_at': 'the time of a mail to the owner, not an address',

@@ -322,6 +322,7 @@ async function checkAdmin() {
   for (const path of [
     '/beheer/berichten',
     '/beheer/berichten?toon=niet-op-de-site&redactie=1&q=kop',
+    '/beheer/berichten/mail/1',
     '/beheer/artikelen',
     '/beheer/artikelen/nieuw',
     '/beheer/artikelen/1',
@@ -1177,14 +1178,14 @@ await withEmptyDatabase((database) =>
     const oldSeasonHtml = await (await fetch(`${origin}/wedstrijden/1992-93`)).text()
     assert.match(oldSeasonHtml, /<h2[^>]*id="uitslagen-eerste-divisie">/)
     assert.match(oldSeasonHtml, /content="[^"]*met de bron erbij: de sc Heerenveen Fansite\./)
-    assert.match(oldSeasonHtml, /<time dateTime="1992-11-21">za 21 nov 1992<\/time>/)
+    assert.match(oldSeasonHtml, /<time dateTime="1992-11-21">21 nov 1992<\/time>/)
     assert.doesNotMatch(oldSeasonHtml, /1992-11-21T|tijd nog niet|weekend/i)
     assert.doesNotMatch(oldSeasonHtml, /Bron: |hf-wikipedia-credit|hf-archive-credit/)
 
     // A match of the old fansite with a kick-off is a played match: it shows the day too.
     const uefaSeasonHtml = await (await fetch(`${origin}/wedstrijden/2004-05`)).text()
     assert.match(uefaSeasonHtml, /<h2[^>]*id="uitslagen-uefa-cup">/)
-    assert.match(uefaSeasonHtml, /<time dateTime="2004-09-16">do 16 sep 2004<\/time>/)
+    assert.match(uefaSeasonHtml, /<time dateTime="2004-09-16">16 sep 2004<\/time>/)
     assert.doesNotMatch(uefaSeasonHtml, /Bron: sc Heerenveen Fansite/)
     assert.match(html, /id="matches-heading">Wedstrijden<\/h2>/)
     assert.match(html, /<a href="\/wedstrijden#stand">De volledige /)
@@ -1957,12 +1958,20 @@ await withEmptyDatabase((database) =>
     assert.match(winnersCard, /^<section class="hf-card hf-card-shareable"/)
     assert.ok(playerGoalsHtml.indexOf('id="doelpuntenmakers"') < playerGoalsHtml.indexOf('id="matchwinnaars"'))
     assert.ok(playerGoalsHtml.indexOf('id="matchwinnaars"') < playerGoalsHtml.indexOf('id="records"'))
-    // The three wins of the made-up season that we can follow are decided by three players, who
-    // stand on one shared place with a block of the matches that is closed.
+    // Of the three wins of the made-up season, one is by one goal: the maker of the 2–1 in
+    // extra time is its match winner. A block that is closed has the match, the day, the player
+    // and the minute, and the card says what a match winner is (#2096).
+    assert.match(
+      winnersCard,
+      /<p>De matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd\.<\/p>/,
+    )
     assert.match(winnersCard, /<th class="hf-numeric hf-bar-head" scope="col">.*zeges beslist/s)
     assert.match(winnersCard, /<details class="hf-disclosure">\s*<summary>.*?Toon de wedstrijden/s)
-    assert.match(winnersCard, /\d+e minuut · .*Thuis tegen/)
-    assert.doesNotMatch(winnersCard, /Gebaseerd op/)
+    assert.match(
+      winnersCard,
+      /<ul[^>]* aria-label="De zeges die de spelers in de tabel beslisten, de nieuwste eerst"[^>]*>.*?<span class="hf-short-match">.*?<time [^>]*>.*?Proefman.*?minuut 105<\/span>/s,
+    )
+    assert.doesNotMatch(winnersCard, /weten we niet/)
     const hattricksCard = playerGoalsCard(playerGoalsHtml, 'hattricks')
     assert.match(hattricksCard, /<dt[^>]*>Hattricks<\/dt><dd[^>]*>.*?Nog geen/s)
     assert.match(hattricksCard, /<dt[^>]*>Dubbelslagen<\/dt><dd[^>]*>.*?Demo.*?Proefman/s)
@@ -2022,10 +2031,10 @@ await withEmptyDatabase((database) =>
     // players with the most penalties under its sentence.
     assert.match(playerGoalsCard(allGoalsHtml, 'records'), /Meeste doelpunten in één seizoen/)
     assert.match(playerGoalsCard(allGoalsHtml, 'records'), /seizoen \d{4}\/\d{2}/)
-    // Matchwinnaars of all seasons says in the data line how many wins it rests on, and has no
-    // block of matches: it ends with a link to the page that has them all (#2060).
+    // Matchwinnaars of all seasons says what a match winner is, and has no block of matches: it
+    // ends with a link to the page that has them all (#2060).
     const allWinners = playerGoalsCard(allGoalsHtml, 'matchwinnaars')
-    assert.match(allWinners, /Gebaseerd op \d+ van \d+ zeges\./)
+    assert.match(allWinners, /De matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd\./)
     assert.match(allWinners, /<a href="\/spelers\/doelpunten\/matchwinnaars">/)
     assert.doesNotMatch(allWinners, /<details|Toon de wedstrijden/)
     assert.match(playerGoalsCard(allGoalsHtml, 'strafschoppen'), /<table/)
@@ -2083,9 +2092,18 @@ await withEmptyDatabase((database) =>
     ])
     assert.match(matchWinnersHtml, /href="\/spelers\/doelpunten\/alle#matchwinnaars"/)
     assert.deepEqual(barOf(matchWinnersHtml), barOf(allGoalsHtml))
+    assert.match(
+      matchWinnersHtml,
+      /De matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd\. (?:<!-- -->)?\d+ spelers? (?:deed|deden) dat\./,
+    )
     assert.match(matchWinnersHtml, /<tr class="hf-top-scorers-panel" hidden=""/)
-    assert.match(matchWinnersHtml, /<caption class="hf-visually-hidden">De zeges die [^<]+ besliste<\/caption>/)
-    assert.match(matchWinnersHtml.replaceAll('<!-- -->', ''), /<\/time> · (?:Eredivisie|KNVB Beker)<\/span>/)
+    // The goal that decided a win has its minute and no score after it.
+    assert.doesNotMatch(matchWinnersHtml, /class="hf-top-scorers-score/)
+    assert.match(matchWinnersHtml, /<ul[^>]* aria-label="De zeges die [^"]+ besliste"/)
+    assert.match(
+      matchWinnersHtml,
+      /<span class="hf-top-scorers-part hf-top-scorers-competition">(?:Eredivisie|KNVB Beker)/,
+    )
     assert.doesNotMatch(matchWinnersHtml, /<h2/)
     assert.equal((await fetch(`${origin}/spelers/doelpunten/matchwinnaars?competitie=onzin`)).status, 404)
     // The addresses those four lists had before #2076 are gone, without a redirect.

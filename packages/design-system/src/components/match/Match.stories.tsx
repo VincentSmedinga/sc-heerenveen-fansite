@@ -56,7 +56,7 @@ const renderSidebar = () => (
             round="Speelronde 2"
             stadium="Voorbeeldpark"
             status="played"
-            time="zo 25 okt"
+            time="25 okt 2026"
           />
         </List.Item>
         <List.Item>
@@ -153,7 +153,7 @@ const renderStates = () => (
             round="Speelronde 1"
             stadium="Stadion Proeflaan"
             status="played"
-            time="zo 18 okt"
+            time="18 okt 2026"
           />
         </List.Item>
         <List.Item>
@@ -166,7 +166,7 @@ const renderStates = () => (
             opponent="Voorbeeld United"
             round="Speelronde 2"
             status="played"
-            time="zo 25 okt"
+            time="25 okt 2026"
           />
         </List.Item>
       </List>
@@ -202,7 +202,7 @@ const renderResults = () => (
               round={round}
               stadium="Stadion Proeflaan"
               status="played"
-              time="zo 18 okt"
+              time="18 okt 2026"
             />
           </List.Item>,
           <List.Item key={`${round}-uit`}>
@@ -216,7 +216,7 @@ const renderResults = () => (
               round={round}
               stadium="Voorbeeldpark"
               status="played"
-              time="zo 25 okt"
+              time="25 okt 2026"
             />
           </List.Item>,
         ])}
@@ -250,7 +250,7 @@ const renderCup = () => (
             round="Eerste ronde"
             stadium="Sportpark Proefdorp"
             status="played"
-            time="wo 25 nov"
+            time="25 nov 2026"
           />
         </List.Item>
         <List.Item>
@@ -267,7 +267,7 @@ const renderCup = () => (
             round="Tweede ronde"
             stadium="Stadion Proeflaan"
             status="played"
-            time="wo 2 dec"
+            time="2 dec 2026"
           />
         </List.Item>
         <List.Item>
@@ -286,7 +286,7 @@ const renderCup = () => (
             round="Achtste finale"
             stadium="Stadion Proeflaan"
             status="played"
-            time="wo 20 jan"
+            time="20 jan 2027"
           />
         </List.Item>
         <List.Item>
@@ -301,7 +301,7 @@ const renderCup = () => (
             round="Kwartfinale"
             stadium="Abe Lenstra Stadion"
             status="played"
-            time="wo 3 feb"
+            time="3 feb 2027"
           />
         </List.Item>
       </List>
@@ -338,7 +338,7 @@ const renderScorers = () => (
             round="Speelronde 1"
             stadium="Stadion Proeflaan"
             status="played"
-            time="zo 18 okt"
+            time="18 okt 2026"
           />
         </List.Item>
         <List.Item>
@@ -356,7 +356,7 @@ const renderScorers = () => (
             round="Speelronde 2"
             stadium="Voorbeeldpark"
             status="played"
-            time="zo 25 okt"
+            time="25 okt 2026"
           />
         </List.Item>
         <List.Item>
@@ -375,7 +375,7 @@ const renderScorers = () => (
             round="Speelronde 3"
             stadium="Stadion Proeflaan"
             status="played"
-            time="zo 1 nov"
+            time="1 nov 2026"
           />
         </List.Item>
         <List.Item>
@@ -395,7 +395,7 @@ const renderScorers = () => (
             round="Eerste ronde"
             stadium="Sportpark Maquette"
             status="played"
-            time="wo 25 nov"
+            time="25 nov 2026"
           />
         </List.Item>
         <List.Item>
@@ -409,7 +409,7 @@ const renderScorers = () => (
             round="Speelronde 4"
             stadium="Stadion Proeflaan"
             status="played"
-            time="zo 8 nov"
+            time="8 nov 2026"
           />
         </List.Item>
       </List>
@@ -491,7 +491,7 @@ const renderNote = () => (
             round="Speelronde 33"
             stadium="Stadion Proeflaan"
             status="played"
-            time="zo 10 mei"
+            time="10 mei 2026"
           />
         </List.Item>
         <List.Item>
@@ -505,7 +505,7 @@ const renderNote = () => (
             round="Speelronde 32"
             stadium="Voorbeeldpark"
             status="played"
-            time="zo 3 mei"
+            time="3 mei 2026"
           />
         </List.Item>
         <List.Item>
@@ -587,7 +587,7 @@ export const CupNarrow: ReturnType<typeof meta.story> = meta.story({
         penaltiesFor={4}
         round="Achtste finale"
         status="played"
-        time="wo 20 jan"
+        time="20 jan 2027"
       />
     </div>
   ),
@@ -627,7 +627,7 @@ const renderWithoutCompetition = () => (
             round="Tweede ronde"
             stadium="Stadion Proeflaan"
             status="played"
-            time="wo 28 okt"
+            time="28 okt 2026"
           />
         </List.Item>
         <List.Item>
@@ -640,7 +640,7 @@ const renderWithoutCompetition = () => (
             round="Achtste finale"
             stadium="Voorbeeldpark"
             status="played"
-            time="wo 2 dec"
+            time="2 dec 2026"
           />
         </List.Item>
       </List>
@@ -693,7 +693,7 @@ const renderCancelled = () => (
             round="Speelronde 26"
             stadium="Stadion Proeflaan"
             status="played"
-            time="zo 8 mrt"
+            time="8 mrt 2026"
           />
         </List.Item>
       </List>
@@ -718,7 +718,7 @@ const renderResultUnknown = () => (
             opponent="Voorbeeld United"
             round="Speelronde 27"
             status="result_unknown"
-            time="zo 8 mrt 1992"
+            time="8 mrt 1992"
           />
         </List.Item>
         <List.Item>
@@ -731,7 +731,7 @@ const renderResultUnknown = () => (
             opponent="Proefstad SV"
             round="Speelronde 26"
             status="played"
-            time="zo 1 mrt 1992"
+            time="1 mrt 1992"
           />
         </List.Item>
       </List>
@@ -769,7 +769,7 @@ const renderWithReport = () => (
             round="Speelronde 1"
             stadium="Stadion Proeflaan"
             status="played"
-            time="za 24 okt"
+            time="24 okt 2026"
           />
         </List.Item>
         <List.Item>
@@ -782,7 +782,7 @@ const renderWithReport = () => (
             round="Speelronde 2"
             stadium="Voorbeeldpark"
             status="played"
-            time="za 17 okt"
+            time="17 okt 2026"
           />
         </List.Item>
       </List>
@@ -880,7 +880,7 @@ const renderGoalWithoutMinute = () => (
             round="Speelronde 34"
             stadium="Stadion Proeflaan"
             status="played"
-            time="za 2 mei"
+            time="2 mei 1998"
           />
         </List.Item>
       </List>
@@ -914,7 +914,7 @@ const renderRefereeAndExtra = () => (
             round="Speelronde 2"
             stadium="Stadion Proeflaan"
             status="played"
-            time="zo 25 okt"
+            time="25 okt 2026"
           />
         </List.Item>
         <List.Item>
@@ -978,7 +978,7 @@ const renderMetaLines = () => (
             round="Speelronde 9"
             stadium="Stadion Proeflaan"
             status="played"
-            time="za 24 okt 2015"
+            time="24 okt 2015"
           />
         </List.Item>
         <List.Item>
@@ -1027,7 +1027,7 @@ const renderMetaLines = () => (
             round="Speelronde 10"
             stadium="Stadion Proeflaan"
             status="played"
-            time="za 31 okt 2015"
+            time="31 okt 2015"
           />
         </List.Item>
         <List.Item>
@@ -1066,7 +1066,7 @@ export const DetailsBelow = meta.story({
             opponent="Voorbeeld United"
             round="Speelronde 2"
             status="played"
-            time="zo 25 okt"
+            time="25 okt 2026"
           />
         </DescriptionList.Item>
         <DescriptionList.Item term="Vroegste doelpunt">
@@ -1081,7 +1081,7 @@ export const DetailsBelow = meta.story({
             opponent="Testclub"
             round="Eerste ronde"
             status="played"
-            time="zo 1 nov"
+            time="1 nov 2026"
           />
         </DescriptionList.Item>
       </DescriptionList>

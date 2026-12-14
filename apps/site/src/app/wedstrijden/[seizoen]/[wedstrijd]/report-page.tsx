@@ -335,8 +335,9 @@ const liveDuration = 4 * 60 * 60 * 1000
  */
 function factsOf(reported: ReportedMatch, now: Date, phase: ReturnType<typeof phaseOf>): MatchHeaderFact[] {
   const { match } = reported
-  // A match that is being played shows its kick-off; one that was played, its day alone.
-  const day = matchMoment(phase === undefined ? { ...match, status: 'played' } : match, now, { withYear: true })
+  // A match that is being played shows its kick-off; one that was played, its day alone, with
+  // the weekday: only the head of its own page has that.
+  const day = matchMoment(phase === undefined ? { ...match, status: 'played' } : match, now, { inHeader: true })
   const facts: MatchHeaderFact[] = [
     { label: 'Competitie', value: match.competition },
     { label: 'Ronde', value: match.round },

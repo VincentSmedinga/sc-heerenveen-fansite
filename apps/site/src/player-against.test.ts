@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { againstByClub, againstLabel, type AgainstMatch } from './player-against'
+import { type AgainstMatch, againstNewestFirst } from './player-against'
 
 const match = (id: number, club: string, day: string): AgainstMatch => ({
   club,
@@ -16,9 +16,9 @@ const match = (id: number, club: string, day: string): AgainstMatch => ({
   season: '2001/02',
 })
 
-describe('againstByClub', () => {
-  it('puts the club with the most matches first, and the newest match first within a club', () => {
-    const result = againstByClub([
+describe('againstNewestFirst', () => {
+  it('puts the newest match first, also when he played for more clubs', () => {
+    const result = againstNewestFirst([
       match(1, 'Ajax', '2001-10-13'),
       match(2, 'Vitesse', '2003-03-02'),
       match(3, 'Ajax', '2005-04-09'),
@@ -26,28 +26,16 @@ describe('againstByClub', () => {
       match(5, 'Vitesse', '2004-05-06'),
     ])
 
-    expect(result?.map(({ id }) => id)).toEqual([3, 4, 1, 5, 2])
+    expect(result?.map(({ id }) => id)).toEqual([3, 5, 2, 4, 1])
   })
 
-  it('gives a tie to the club with the newest match, a match of the same day by its id', () => {
-    const result = againstByClub([
-      match(1, 'Ajax', '2001-10-13'),
-      match(2, 'Vitesse', '2002-03-02'),
-      match(3, 'Vitesse', '2002-03-02'),
-      match(4, 'Ajax', '2002-03-02'),
-    ])
+  it('orders two matches of the same day by their id', () => {
+    const result = againstNewestFirst([match(2, 'Vitesse', '2002-03-02'), match(3, 'Ajax', '2002-03-02')])
 
-    expect(result?.map(({ id }) => id)).toEqual([4, 1, 3, 2])
+    expect(result?.map(({ id }) => id)).toEqual([3, 2])
   })
 
   it('has no card without matches', () => {
-    expect(againstByClub([])).toBeUndefined()
-  })
-})
-
-describe('againstLabel', () => {
-  it('names the match from our side, with the day', () => {
-    expect(againstLabel({ club: 'Ajax', day: '2007-11-03', home: true })).toBe('sc Heerenveen – Ajax, 3 november 2007')
-    expect(againstLabel({ club: 'Ajax', day: '2007-11-03', home: false })).toBe('Ajax – sc Heerenveen, 3 november 2007')
+    expect(againstNewestFirst([])).toBeUndefined()
   })
 })

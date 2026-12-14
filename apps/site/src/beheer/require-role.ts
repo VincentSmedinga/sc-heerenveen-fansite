@@ -6,6 +6,7 @@ import { notFound, redirect } from 'next/navigation'
 import { getDatabase } from '../database'
 import { cookieOptionsOf } from '../login/account-kind'
 import { adminKind } from './admin-login'
+import { withReturn } from './login-return'
 import { findSession } from './sessions'
 
 /** The name of the cookie of the admin. The only other cookie is that of supporters (/fans). */
@@ -55,6 +56,23 @@ export async function requireRole(...allowed: readonly AdminRole[]): Promise<Adm
   }
 
   return session
+}
+
+/**
+ * Sends somebody without a session to the login page with the number of a mail about doubtful
+ * items, so the login ends on the page of that mail (issue 2091). It is no check: the page and
+ * each action call `requireRole` after it. Without a number it does nothing.
+ */
+export async function sendToLoginForMail(mail: number | undefined) {
+  if (mail === undefined) {
+    return
+  }
+
+  const token = await sessionToken()
+
+  if (token === undefined || (await findSession(getDatabase().db, token)) === undefined) {
+    redirect(withReturn(loginPath, mail))
+  }
 }
 
 /**

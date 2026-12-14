@@ -26,12 +26,12 @@ const played = (
 
 const items: PredictionListItem[] = [
   {
-    match: played('FC Twente', true, 2, 1, 'za 21 nov', '2026-11-21'),
+    match: played('FC Twente', true, 2, 1, '21 nov 2026', '2026-11-21'),
     points: 17,
     prediction: { fullTime: { right: true, score: '3–1' }, halfTime: { right: false, score: '1–0' } },
   },
   {
-    match: played('Testclub', false, 0, 1, 'za 14 nov', '2026-11-14'),
+    match: played('Testclub', false, 0, 1, '14 nov 2026', '2026-11-14'),
     points: 0,
     prediction: { fullTime: { right: false, score: '1–2' }, halfTime: { right: false, score: '0–0' } },
   },
@@ -81,7 +81,7 @@ export const OnePoint = meta.story({
   args: {
     items: [
       {
-        match: played('FC Twente', true, 1, 1, 'za 21 nov', '2026-11-21'),
+        match: played('FC Twente', true, 1, 1, '21 nov 2026', '2026-11-21'),
         points: 1,
         prediction: { fullTime: { right: false, score: '0–2' }, halfTime: { right: true, score: '0–0' } },
       },
@@ -125,7 +125,7 @@ export const Draw = meta.story({
   args: {
     items: [
       {
-        match: played('Testclub', true, 2, 2, 'za 21 nov', '2026-11-21'),
+        match: played('Testclub', true, 2, 2, '21 nov 2026', '2026-11-21'),
         points: 15,
         prediction: { fullTime: { right: true, score: '2–2' }, halfTime: { right: false, score: '0–1' } },
       },
@@ -143,7 +143,7 @@ export const LongNames = meta.story({
           true,
           2,
           1,
-          'za 21 nov',
+          '21 nov 2026',
           '2026-11-21',
         ),
         points: 30,

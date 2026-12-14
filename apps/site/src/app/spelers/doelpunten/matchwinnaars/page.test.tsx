@@ -99,10 +99,16 @@ const text = (html: string) =>
 /** The names of the players, in the order of their rows. */
 const playersOf = (html: string) => [...html.matchAll(/<th scope="row">(.*?)<\/th>/g)].map(([, name]) => text(name!))
 
-/** The lines under the rows: the day and the competition, the match and the minute. */
+const explanation = 'De matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd.'
+
+/**
+ * The items of the lists under the rows as the eye reads them: the match, and under it the day,
+ * the competition and the minute of the goal that decided it, without what only a screen reader
+ * gets.
+ */
 const winsOf = (html: string) =>
-  [...html.matchAll(/<tr><th class="hf-top-scorers-match-line" scope="row">(.*?)<\/th>/g)].map(([, line]) =>
-    text(line!),
+  [...html.matchAll(/<li>(<span class="hf-short-match">.*?)<\/li>/g)].map(([, item]) =>
+    text(item!.replaceAll(/<span class="hf-visually-hidden">[^<]*<\/span>|<!-- -->/g, '')).replaceAll('\u00a0', ' '),
   )
 
 const backLinkOf = (html: string) =>
@@ -132,12 +138,12 @@ afterEach(() => {
 })
 
 describe('the page /spelers/doelpunten/matchwinnaars', () => {
-  it('has the heading as its only heading, the line with the number of players, and a link back to the card', async () => {
+  it('has the heading as its only heading, the line with the explanation and the number of players, and a link back to the card', async () => {
     const html = await render()
 
     expect(html.match(/<h[1-6]/g)).toEqual(['<h1'])
     expect(html).toContain('<h1 class="hf-heading-1">Matchwinnaars sinds 1990/91</h1>')
-    expect(text(html)).toContain('Wie het doelpunt maakte dat een zege besliste. 3 spelers deden dat.')
+    expect(text(html)).toContain(`${explanation} 3 spelers deden dat.`)
     expect(backLinkOf(html).map(text)).toEqual(['/spelers/doelpunten/alle#matchwinnaars', 'Doelpunten'])
   })
 
@@ -153,16 +159,16 @@ describe('the page /spelers/doelpunten/matchwinnaars', () => {
     )
   })
 
-  it('has every win under its player, the newest first, with the day, the competition, the match and the minute', async () => {
+  it('has every win under its player, the newest first, with the match, the day, the competition and the goal', async () => {
     const html = await render()
 
     expect(winsOf(html).slice(0, 3)).toEqual([
-      expect.stringMatching(/^vr 22 apr 2005 · KNVB Beker Testdorp FC uit 0–1 .*90\+2’ str\. , strafschop$/),
-      expect.stringMatching(/^wo 18 sep 2002 · UEFA Cup Proef United thuis 1–0 .*33’$/),
-      expect.stringMatching(/^za 3 okt 1998 · Eredivisie Nepstad SV thuis 1–0 .*20’$/),
+      'Testdorp FC uit 0–1 22 apr 2005 · KNVB Beker · 90+2’ str.',
+      'Proef United thuis 1–0 18 sep 2002 · UEFA Cup · 33’',
+      'Nepstad SV thuis 1–0 3 okt 1998 · Eredivisie · 20’',
     ])
     expect(winsOf(html)).toHaveLength(5)
-    expect(html).toContain('<caption class="hf-visually-hidden">De zeges die Pier Proefman besliste</caption>')
+    expect(html).toContain('aria-label="De zeges die Pier Proefman besliste"')
     expect(html).toContain('str.: strafschop')
     // The server sends every row, closed, and no button.
     expect([...html.matchAll(/<tr class="hf-top-scorers-panel" hidden=""/g)]).toHaveLength(3)
@@ -185,7 +191,7 @@ describe('the page /spelers/doelpunten/matchwinnaars', () => {
     expect(text(html)).toContain('1 speler deed dat.')
   })
 
-  it('says under the table how many wins it rests on, and how many an own goal of the opponent decided', async () => {
+  it('says under the table how many wins we can’t follow, and how many an own goal of the opponent decided', async () => {
     vi.mocked(getAllTimeMatches).mockResolvedValue([
       ...matches,
       match('2004-11-07', [goal('Eigen', 8, { ownGoal: true })], { season: '2004/05' }),
@@ -193,7 +199,9 @@ describe('the page /spelers/doelpunten/matchwinnaars', () => {
 
     const html = await render()
 
-    expect(text(html)).toContain('Gebaseerd op 5 van 7 zeges.')
+    expect(text(html)).toContain(
+      'Van 1 van de 7 zeges met één doelpunt verschil weten we niet of er een matchwinnaar was.',
+    )
     expect(text(html)).toContain('Bij 1 zege was een eigen doelpunt van de tegenstander beslissend.')
   })
 
@@ -207,18 +215,27 @@ describe('the page /spelers/doelpunten/matchwinnaars', () => {
     expect(cup).toContain('hf-page-toolbar')
   })
 
-  it('keeps the link back and the switch and says so when we know no goal that decided a win', async () => {
+  it.each([
     // A cup match that was drawn: the choice is there, a win in it is not.
+    ['no win was by one goal', { goalsAgainst: 1 }, 'Geen zege had een matchwinnaar.'],
+    [
+      'we cannot follow a win by one goal',
+      { goalsAgainst: 1, goalsFor: 2 },
+      'Van geen enkele zege kennen we de matchwinnaar.',
+    ],
+  ])('keeps the link back, the switch and the explanation and says so when %s', async (_, options, sentence) => {
     vi.mocked(getAllTimeMatches).mockResolvedValue([
       ...matches.filter((item) => item.competition !== 'KNVB Beker'),
-      match('2006-01-07', [goal('Proefman', 1)], { competition: 'KNVB Beker', goalsAgainst: 1 }),
+      match('2006-01-07', [goal('Proefman', 1)], { competition: 'KNVB Beker', ...options }),
     ])
 
     const html = await render({ competitie: 'beker' })
 
-    expect(html).toContain('<div class="hf-card"><p>Van geen enkele zege kennen we het beslissende doelpunt.</p></div>')
+    // Only a win we cannot follow gets a line under the sentence.
+    expect(html).toContain(`<div class="hf-card"><p>${sentence}</p>`)
     expect(html).not.toContain('<table')
     expect(html).not.toContain('deden dat')
+    expect(text(html)).toContain(explanation)
     expect(backLinkOf(html)[0]).toBe('/spelers/doelpunten/alle?competitie=beker#matchwinnaars')
   })
 
@@ -230,7 +247,7 @@ describe('the page /spelers/doelpunten/matchwinnaars', () => {
 
     const html = await render({ competitie: 'beker' })
 
-    expect(text(html)).toContain('Van geen enkele zege kennen we het beslissende doelpunt.')
+    expect(text(html)).toContain('Geen zege had een matchwinnaar.')
     expect(text(html)).toContain('Bij 1 zege was een eigen doelpunt van de tegenstander beslissend.')
     expect(html).not.toContain('<table')
   })

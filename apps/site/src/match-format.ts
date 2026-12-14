@@ -180,35 +180,43 @@ export function lastDayOf(dateText: null | string, matchDate: string) {
 /**
  * The moment of a match as a visitor reads it, with the value for the `time` element:
  *
- * - a match with a kick-off: the weekday, the date and the time in Dutch time, "zo 1 nov
- *   14:30", and the moment itself;
+ * - a match that is played, also one without a known result: the day and the year, "18 okt
+ *   2026", without the weekday, because the hour and the day of the week no longer matter in a
+ *   list. The year is always there, whatever day `now` is;
+ * - a match with a kick-off that is still to come: the weekday, the date and the time in Dutch
+ *   time, "zo 1 nov 14:30", and the moment itself;
  * - a match without one: the weekend or the day as Wikipedia has it, "weekend 12–14 februari",
- *   and the first day;
- * - a match that is played: the day alone, "zo 18 okt", because the hour no longer matters.
+ *   and the first day.
  *
- * The year follows only when it is not the year of `now`: a season runs over two years. A list
- * that runs over seasons asks for `withYear`, and the day of a match that is played then has
- * its year always, so a match of the season before can't be taken for one of this season.
+ * A match still to come has its year only when it is not the year of `now`: a season runs over
+ * two years. The head of the page of a match asks for `inHeader`: a played match has its
+ * weekday there, "za 24 okt 2015". A list that shows the day alone, also before the kick-off,
+ * asks for `withoutTime`: the weekday and the date, "zo 1 nov".
  */
 export function matchMoment(
   match: Pick<PublicMatch, 'dateText' | 'kickoffAt' | 'matchDate' | 'status'>,
   now: Date,
-  { withYear = false }: { withYear?: boolean } = {},
+  { inHeader = false, withoutTime = false }: { inHeader?: boolean; withoutTime?: boolean } = {},
 ) {
   // A match without a result has been played too: its day is all that is known (#1622).
-  const dayOnly = match.status === 'played' || match.status === 'result_unknown'
+  if (match.status === 'played' || match.status === 'result_unknown') {
+    const time = inHeader ? dayWithYearFormat.format(noonOf(match.matchDate)) : formatShortDay(match.matchDate)
 
-  if (!dayOnly && match.kickoffAt === null) {
+    return { dateTime: match.matchDate, time }
+  }
+
+  if (withoutTime) {
+    return { dateTime: match.matchDate, time: upcomingDay(noonOf(match.matchDate), now) }
+  }
+
+  if (match.kickoffAt === null) {
     return { dateTime: match.matchDate, time: weekendText(match.dateText ?? match.matchDate) }
   }
 
-  const moment = dayOnly || match.kickoffAt === null ? noonOf(match.matchDate) : match.kickoffAt
-  const sameYear = yearOf(moment) === yearOf(now) && !(withYear && dayOnly)
-  const day = (sameYear ? dayFormat : dayWithYearFormat).format(moment)
-
-  return dayOnly
-    ? { dateTime: match.matchDate, time: day }
-    : { dateTime: moment.toISOString(), time: `${day} ${timeFormat.format(moment)}` }
+  return {
+    dateTime: match.kickoffAt.toISOString(),
+    time: `${upcomingDay(match.kickoffAt, now)} ${timeFormat.format(match.kickoffAt)}`,
+  }
 }
 
 /**
@@ -326,6 +334,11 @@ function seasonBefore(season: string) {
   const year = Number(season.slice(0, 4)) - 1
 
   return `${year}/${String((year + 1) % 100).padStart(2, '0')}`
+}
+
+/** The weekday and the date of a match still to come, with the year when it is not this one. */
+function upcomingDay(moment: Date, now: Date) {
+  return (yearOf(moment) === yearOf(now) ? dayFormat : dayWithYearFormat).format(moment)
 }
 
 function yearOf(moment: Date) {

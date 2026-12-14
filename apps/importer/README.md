@@ -148,6 +148,33 @@ Hij mailt naar `ALERT_MAIL_TO`, via de brievenbus van de site (`sendMail` in `@f
 
 Hoe je het instelt en wat de mails betekenen, staat in `docs/acceptatieomgeving.md`, onder _Een mail als een import blijft falen_.
 
+### De mail over twijfelgevallen
+
+Drie keer per dag mailt de importer de redactie de nieuwe twijfelgevallen (issue 2091, `sendDoubtfulMail` in `packages/db/src/doubtful-mail.ts`).
+De stap draait in elke run, na de feeds en onder dezelfde lock.
+
+- **Wanneer:** om 07.00, 15.00 en 23.00 uur Nederlandse tijd (`mailHours`), ook rond het ingaan van de zomer- en wintertijd.
+  De eerste run na zo'n moment stuurt de mail; een tweede run na hetzelfde moment doet niets.
+  Sloeg cron momenten over, dan komt er één mail.
+- **Wie:** de eigenaar en de redacteuren die de mail op `/beheer/mijn-account` aan zetten en niet uit staan.
+  Ieder krijgt een eigen mail, zonder de adressen van de anderen.
+- **Wat erin staat:** een bericht dat een twijfelgeval is, niet verborgen en niet goedgekeurd, van een bron die aan staat, voor het eerst gezien in de laatste 7 dagen (`windowDays`) en nog in geen verzonden mail.
+  Precies dezelfde kop staat er één keer in, met alle bronnen.
+  Een kop die al gemaild is, komt niet terug, ook niet van een andere bron.
+  Er staan hoogstens 25 regels in (`maxLines`), de oudste eerst; de rest volgt op het volgende moment.
+  Is er niets, dan komt er geen mail.
+- **De tekst** is platte tekst: per regel de kop, de bronnen (met "voor abonnees" waar dat geldt), de link naar de bron en de link naar onze pagina.
+  Het onderwerp begint met de omgeving, zoals `[acceptatie]`, en het adres van onze site komt uit `SITE_ENV`.
+- **Wat bewaard blijft:** in `doubtful_mails` het moment, wanneer de run klaar was en wanneer de mail wegging, en in `doubtful_mail_items` welke berichten erin stonden, met hun kop.
+  Niet wie de mail kreeg.
+- **Als het misgaat:** kreeg niemand de mail, dan telt niets als verzonden en probeert de volgende run het opnieuw, met hetzelfde nummer.
+  Kreeg minstens één ontvanger hem, dan telt hij als verzonden.
+  De mail wordt eerst verstuurd en dan als verzonden bewaard: stopt een run daartussen, dan komt de mail nog een keer.
+  Een fout in de stap is een waarschuwing in het logboek; de import gaat door en de exitcode verandert niet.
+  Het logboek noemt alleen aantallen en foutcodes, zoals `Doubtful mail: warning, 3 lines, 0 sent, 2 failed (EAUTH)`.
+
+De stap gebruikt dezelfde `SMTP_*`, `MAIL_FROM` en `SITE_ENV` als de alerts.
+
 ### Wachten
 
 De kolom `feeds.retry_at` zegt tot wanneer de import een feed overslaat.
@@ -278,6 +305,7 @@ Zo komt een bericht in de database ([`src/read-feed.ts`](src/read-feed.ts)):
 - **Te lang:** een kop van meer dan 500 tekens, een link van meer dan 2048 of een sleutel van meer dan 700 slaat de adapter over, in plaats van hem af te kappen.
 - **Bijwerken:** een nieuw bericht komt erbij.
   Een bekend bericht krijgt de nieuwe kop, link, tijd en betaalmuur als de bron die veranderde, en de relevantie die het filter nu vindt (zie _Het relevantiefilter_).
+  Bij ESPN NL neemt hij alleen een eerdere tijd over (zie _De feeds van ESPN NL_).
   We bewaren geen eerdere koppen.
   Een bericht dat een redacteur in het beheer verborg (`items.hidden_at`), blijft zoals het is: de kop, de link, de tijd, de betaalmuur en `last_seen_at` veranderen niet, ook niet als de bron het bericht opnieuw aanbiedt of verandert, en het telt als ongewijzigd.
   De voorwaarde staat in de query zelf (`unlessHidden` in [`src/import-feeds.ts`](src/import-feeds.ts)), dus ook een bericht dat tijdens een run wordt verborgen, blijft ongemoeid.
@@ -546,6 +574,13 @@ De regel geldt voor deze bron alleen.
 In elke andere feed is `EST` geen zone die we lezen, dus daar geldt het moment waarop we het bericht voor het eerst zagen.
 In de nacht van het einde van de zomertijd staat 02:00 tot 03:00 twee keer op de klok; de adapter neemt de eerste.
 In de nacht van het begin ervan bestaat 02:00 tot 03:00 niet; de adapter leest die tijd als de tijd na de sprong.
+
+De tijd in de feed is geen moment van publicatie: ESPN zet hem vooruit als het een bericht aanpast.
+Daarom bewaart de importer van een bekend bericht van `www.espn.nl` de vroegste van twee tijden: de bewaarde en die uit de feed (`earliestTimeSources` in [`src/read-feed.ts`](src/read-feed.ts)).
+Ook de twee feeds geven voor hetzelfde artikel vaak een andere tijd, en de volgorde waarin ze aan de beurt komen maakt niet uit.
+Kop, link en relevantie volgen de feed, en een nieuw bericht krijgt de tijd uit de feed.
+Elke andere bron krijgt nog steeds de tijd uit haar feed, ook een latere, zoals een liveblog dat een verslag wordt.
+De migratie `0126_keep_espn_first_seen_time` zette berichten die al verschoven waren terug op het moment waarop de importer ze voor het eerst zag.
 Een run van 26 oktober 2026 bewaarde alle 25 berichten, en het filter vond er 1 `relevant`, 0 `doubtful` en 24 `irrelevant`.
 Elk bericht in de feed heeft een beschrijving en een auteur, en de feed heeft een logo.
 De adapter leest ze niet en de database heeft er geen kolom voor, dus ze worden niet bewaard of getoond.

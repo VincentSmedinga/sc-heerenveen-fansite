@@ -1760,3 +1760,13 @@
   Eén vulling uit gecontroleerde bronnen scheelt de redactie werk per club, en de pull request laat elke naam zien.
   Een stap die opnieuw kan draaien, werkt ook op productie, waar de clubs pas na de migraties komen.
 - **Alternatieven:** een migratie met de namen (die draait op productie voordat er clubs zijn); de redactie typt de namen zelf in het beheer (niet nagekeken, en op productie nog een keer); de namen in de lijst van de importer, `clubFullNames` (dan mengt het vinden van een club met wat de site toont, en elke run van de import overschrijft wat de redactie veranderde).
+
+## De tabellen van de mail over twijfelgevallen bewaren niet wie hem kreeg
+
+- **Datum:** 13 december 2026
+- **Besluit:** `doubtful_mails` en `doubtful_mail_items` bewaren het moment, de tijden en de berichten met hun kop, maar geen adres en geen account (#2091).
+  De dumps en de kopie van acceptatie nemen ze daarom met alle rijen mee.
+  De keuze `admin_users.doubtful_mail` komt mee in de kopie, net als de keuze voor de mail over Wikipedia.
+- **Waarom:** wie welke mail kreeg, is een persoonsgegeven dat de site niet nodig heeft.
+  Zonder dat gegeven kan de kopie de pagina van een mail gewoon tonen.
+- **Alternatieven:** een rij per ontvanger, en die tabel leeg in de dumps en de kopie; de tabellen van de mail niet in de kopie.

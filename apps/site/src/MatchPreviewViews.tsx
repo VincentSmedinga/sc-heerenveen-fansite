@@ -204,7 +204,7 @@ export function PreviewHeadToHeadCard({
       >
         {last.map((meeting) => (
           <List.Item key={meeting.id}>
-            <MatchLine {...pageProps(pages?.get(matchPageKey(meeting)))} match={meeting} now={now} withYear />
+            <MatchLine {...pageProps(pages?.get(matchPageKey(meeting)))} match={meeting} now={now} />
           </List.Item>
         ))}
       </List>
