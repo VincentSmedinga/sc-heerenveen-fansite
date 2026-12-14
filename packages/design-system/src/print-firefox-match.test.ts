@@ -34,7 +34,6 @@ const written = (rules: Rule[]) =>
 describe('the wide forms of a match on paper in Firefox', () => {
   it.each([
     ['match-header/match-header.css', '@container hf-match-header (inline-size >= 40rem)'],
-    ['match-timeline/match-timeline.css', '@container hf-match-timeline (inline-size >= 40rem)'],
     ['match-neighbours/match-neighbours.css', '@container hf-match-neighbours (min-width: 30rem)'],
   ])('are the rules of the query in %s', (file, query) => {
     const queried = written(queriedIn(file, query))

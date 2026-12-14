@@ -7396,6 +7396,9 @@
   Playwright drukt niet af in Firefox, dus alleen een controle met de hand ziet of het blijft werken.
   Op smaller papier, zoals A5, verandert er niets.
 - **Alternatieven:** een onzichtbaar vakje op elke pagina (herstelt alleen de eerste twee afdrukken van een sessie); `container-type: normal` (dan komt de indeling van een telefoon op papier); de gewone regels en de containerquery omdraaien (dat verbouwt ook het scherm, en dan gaat A5 mis).
+- **Later:** het verloop staat niet meer in deze kopie (14 december 2026, #2113).
+  Firefox maakt er op papier geen container van, ook niet op smaller papier zoals A5, en zet de helften vanaf 40 rem met floats naast elkaar.
+  Zie _In Firefox staan de helften van het verloop op papier met floats naast elkaar_.
 
 ## In Firefox is de hoogte van het liggende veld op papier een maat in rem
 
@@ -7438,7 +7441,9 @@
 
 - **Datum:** 14 december 2026
 - **Besluit:** op papier zijn een lijst met regels die heel moeten blijven, en de plek van een tabel met balken, gewone blokken (#2113).
+  De kop van een wedstrijd is dat ook, zodat de feiten eronder heel blijven.
   De ruimte die `gap` gaf, komt daar van een marge.
+  Een korte lijst met feiten naast elkaar blijft een grid en blijft in zijn geheel heel.
 - **Waarom:** Safari houdt een kind van een grid of flex niet heel: het snijdt een regel van het verloop of een veld door.
   Chrome en Firefox schoven een tabel met balken in zijn geheel naar het volgende vel, omdat haar plek een grid en een container is.
 - **Nadeel:** een nieuwe lijst of een nieuw blok moet dit ook doen, en geen test ziet of het ontbreekt.

@@ -145,8 +145,8 @@
 }
 
 /*
- * Firefox does not lay paper out again after a container query: it gets the two columns from
- * the start on paper of 40 rem or more (see match-header.css).
+ * Firefox does not lay paper out again after a container query (see match-header.css), so what
+ * it gets for paper here does not depend on one.
  */
 @layer hf.print {
   @media print {
@@ -159,8 +159,7 @@
      * Firefox keeps a size container and a grid with two columns whole on paper: a course
      * higher than the room that is left moved to the next sheet, and one higher than a sheet
      * was drawn over its own lines. So for Firefox the timeline is no container there, and the
-     * halves float next to each other, which breaks between two lines. This is not the guard of
-     * the copies below, which are the same as the query.
+     * halves float next to each other, which breaks between two lines.
      */
     @supports (-moz-appearance: none) {
       .hf-match-timeline {
@@ -205,18 +204,6 @@
           inline-size: auto;
           padding-inline-end: 0;
         }
-      }
-    }
-  }
-
-  @media print and (width >= 40rem) {
-    @supports (-moz-appearance: none) {
-      .hf-match-timeline-blocks {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .hf-match-timeline-extra-time {
-        grid-column: 1 / -1;
       }
     }
   }

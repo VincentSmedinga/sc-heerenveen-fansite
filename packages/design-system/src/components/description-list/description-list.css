@@ -83,12 +83,17 @@
 }
 
 /*
- * On paper a pair stays whole. A stacked list is a block there, since Safari only keeps a pair
- * whole outside a grid.
+ * On paper a pair stays whole. Safari only keeps a pair whole outside a grid, so a stacked list
+ * is a block there. A list with pairs next to each other stays a grid and stays whole as one:
+ * such a list is short.
  */
 @layer hf.print {
   @media print {
     .hf-description-list > div {
+      break-inside: avoid;
+    }
+
+    .hf-description-list:not(.hf-description-list-stacked) {
       break-inside: avoid;
     }
 

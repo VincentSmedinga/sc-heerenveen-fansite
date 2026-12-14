@@ -56,11 +56,13 @@ describe('where a sheet breaks', () => {
   it.each([
     ['components/bar-chart/bar-chart.css', '.hf-bar-chart'],
     ['components/description-list/description-list.css', '.hf-description-list > div'],
+    ['components/description-list/description-list.css', '.hf-description-list:not(.hf-description-list-stacked)'],
     ['components/donut-chart/donut-chart.css', '.hf-donut-chart'],
     ['components/form-chart/form-chart.css', '.hf-form-chart'],
     ['components/form-chart/form-chart.css', '.hf-form-timeline'],
     ['components/key-figures/key-figures.css', '.hf-key-figures'],
     ['components/match/match.css', '.hf-match'],
+    ['components/match-bars/match-bars.css', '.hf-match-bars'],
     ['components/match-pitch/match-pitch.css', '.hf-match-pitch-field'],
     ['components/match-pitch/pitch-sketch.css', '.hf-pitch-sketch'],
     ['components/match-pitch/season-pitch.css', '.hf-season-pitch'],
@@ -69,6 +71,10 @@ describe('where a sheet breaks', () => {
     ['components/split-bar/split-bar.css', '.hf-split-bar'],
   ])('keeps a chart, a field or a small block whole: %s, %s', (file, selector) => {
     expect(onPaper(file, selector)).toContain('break-inside: avoid')
+  })
+
+  it('keeps the legend of the bars per match with the bars', () => {
+    expect(onPaper('components/match-bars/match-bars.css', '.hf-match-bars-legend')).toContain('break-before: avoid')
   })
 
   it('does not keep a whole card together', () => {
@@ -85,6 +91,7 @@ describe('where a sheet breaks', () => {
     ['components/bar/bar.css', '.hf-bar-place'],
     ['components/bar-list/bar-list.css', '.hf-bar-list'],
     ['components/description-list/description-list.css', '.hf-description-list-stacked'],
+    ['components/match-header/match-header.css', '.hf-match-header'],
     ['components/match-pitch/match-pitch.css', '.hf-match-pitch'],
     ['components/match-substitutes/match-substitutes.css', '.hf-match-substitutes-list'],
     ['components/match-timeline/match-timeline.css', '.hf-match-timeline-list'],
@@ -95,6 +102,12 @@ describe('where a sheet breaks', () => {
   it('keeps the space between the parts of a table with bars, which a block has no gap for', () => {
     expect(onPaper('components/bar/bar.css', '.hf-bar-place > :not(:last-child)')).toContain(
       'margin-block-end: var(--hf-space-m)',
+    )
+  })
+
+  it('keeps the space between the board and the facts of a match, which a block has no gap for', () => {
+    expect(onPaper('components/match-header/match-header.css', '.hf-match-header > * + *')).toContain(
+      'margin-block-start: var(--hf-space-m)',
     )
   })
 
