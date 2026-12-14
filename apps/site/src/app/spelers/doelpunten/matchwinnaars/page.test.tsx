@@ -62,6 +62,8 @@ const match = (date: string, goals: Goal[], options: Partial<AllTimeMatch> = {})
   home: true,
   matchDate: date,
   opponent: 'FC Proef',
+  penaltiesAgainst: null,
+  penaltiesFor: null,
   round: 'Speelronde 1',
   season: '1998/99',
   status: 'played',

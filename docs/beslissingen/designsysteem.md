@@ -6856,6 +6856,7 @@
     De regel toont de stand na de verlenging; een schermlezer hoort ook de strafschoppen ("na strafschoppen 5 tegen 4").
   - **Zonder uitslag:** een wedstrijd zonder uitslag blijft zoals hij was: de datum of een woord, zonder kleur.
   - De klasse `hf-match-neighbours-score` bestaat niet meer.
+- **Later:** 14 december 2026: na strafschoppen toont de regel ook de stand daarvan (zie _`ShortMatch` toont na strafschoppen ook de stand van de serie_).
 - **Waarom:** de uitslag in een korte regel was een tweede uitvoering van wat `ShortMatch` doet, met een andere volgorde en andere verborgen woorden.
   Eén onderdeel houdt de volgorde en de woorden overal gelijk.
 - **Alternatieven:** de uitslag vanuit ons gezien houden (twee volgordes op één site); `MatchNeighbours` bij een shoot-out zijn eigen regel laten (dan blijft de dubbele code).
@@ -7047,3 +7048,14 @@
   - **Verbreden** gebeurt in de kopie van de kaart buiten beeld (`openTables.ts`), in stappen.
     Een bredere kaart kan twee tabellen naast elkaar zetten, en dan is er opnieuw ruimte nodig.
     Het podium eindigt nu een schermbreedte vóór het begin van de pagina, zodat het ook breed nooit in beeld komt.
+
+## `ShortMatch` toont na strafschoppen ook de stand van de serie
+
+- **Datum:** 14 december 2026
+- **Besluit:** na strafschoppen staat achter de uitslag van `ShortMatch` de stand van de serie, zoals "(4–5 n.s.)", in de volgorde van de clubs (#2072).
+  Zo doet `Match` het ook.
+  De stand heeft de kleur van de uitkomst, is niet vet en mag naar de volgende regel.
+  Hij is alleen voor de ogen: een schermlezer hoort al "na strafschoppen 4 tegen 5" en de uitkomst.
+  Dit geldt overal waar een `ShortMatch` staat, dus ook in `MatchNeighbours`.
+- **Waarom:** anders zie je alleen een gelijke stand in groen of rood, en is de kleur het enige teken van wie won (WCAG 1.4.1).
+- **Alternatieven:** alleen de kleur, zoals sinds 13 december 2026 (dat faalt WCAG 1.4.1); een woord als "gewonnen" in beeld (dat heeft geen andere uitslag); de stand alleen in de lijsten onder een speler (dan verschilt `MatchNeighbours`).

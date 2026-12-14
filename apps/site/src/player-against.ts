@@ -7,6 +7,7 @@ import { and, asc, eq, inArray, or, sql } from 'drizzle-orm'
 import { cache } from 'react'
 
 import { getDatabase } from './database'
+import { shootOutOf } from './match-result'
 import { toldGoals } from './scorer-matches'
 
 // What a player did in the matches against us (issue 1545), for the card "Tegen ons" on his
@@ -15,7 +16,7 @@ import { toldGoals } from './scorer-matches'
 // (#2099).
 
 /** One match of the card: what he did for the other club against us. */
-export type AgainstMatch = {
+export type AgainstMatch = ReturnType<typeof shootOutOf> & {
   /** The club he played for: the opponent of the match. */
   club: string
   competition: string
@@ -57,6 +58,8 @@ const matchColumns = {
   goalsFor: matches.goalsFor,
   home: matches.home,
   id: matches.id,
+  penaltiesAgainst: matches.penaltiesAgainst,
+  penaltiesFor: matches.penaltiesFor,
   round: matches.round,
   season: matches.season,
 }
@@ -172,6 +175,7 @@ export async function readAgainstMatches(personId: number): Promise<AgainstMatch
       ...(minutes === undefined ? {} : { minutes }),
       round: match.round,
       season: match.season,
+      ...shootOutOf(match),
     }
   })
 }

@@ -112,6 +112,21 @@ describe('the card Tegen ons', () => {
     expect(html).toContain('0 tegen 2, gewonnen')
   })
 
+  it('follows the shoot-out in the result and the colour, won away or lost at home', () => {
+    const level = { goalsAgainst: 2, goalsFor: 2 }
+    const html = render({
+      matches: [
+        match(1, { ...level, club: 'Vitesse', home: false, penaltiesAgainst: 4, penaltiesFor: 5 }),
+        match(2, { ...level, penaltiesAgainst: 3, penaltiesFor: 2 }),
+      ],
+    })
+
+    // The score after extra time is on the screen; only a screen reader gets the penalties.
+    expect(html.match(/<span aria-hidden="true">2–2<\/span>/g)).toHaveLength(2)
+    expect(html).toMatch(/hf-short-match-win.*, 2 tegen 2, na strafschoppen 4 tegen 5, gewonnen/)
+    expect(html).toMatch(/hf-short-match-loss.*, 2 tegen 2, na strafschoppen 2 tegen 3, verloren/)
+  })
+
   it('says the day with its year, the minutes and per goal the minute and the score, with dots between them', () => {
     const goals = [goal, { minute: 59, penalty: false, score: { away: 1, home: 2 } }]
     const html = render({ matches: [match(1, { day: '2003-03-05', goals, home: false })] })

@@ -11,6 +11,7 @@ import { DataLine, missingData } from '#src/DataLine'
 import { reasonOf } from '#src/errors'
 import { ListPage } from '#src/ListPage'
 import { formatShortDay } from '#src/match-format'
+import { shootOutOf } from '#src/match-result'
 import { choiceFor, getAllTimeMatches, getEditedMatches, getMatchSeasons, getMatchSource } from '#src/matches'
 import { pageMetadata } from '#src/metadata'
 import { getSourcePages } from '#src/opponents'
@@ -153,6 +154,7 @@ function rowOf({ goals, id, match, scorer, sortName }: Hattrick, reportHrefs: Re
             home={home}
             href={reportHrefs.get(matchKey(season, competition, round))}
             opponent={opponent}
+            {...shootOutOf(match)}
           />
         ),
         sortValue: opponent,

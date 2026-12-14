@@ -118,6 +118,8 @@ const allTimeMatch = (season: string, scorers: string[], options: Partial<AllTim
   home: true,
   matchDate: `${season.slice(0, 4)}-09-12`,
   opponent: 'FC Proef',
+  penaltiesAgainst: null,
+  penaltiesFor: null,
   round: 'Speelronde 1',
   season,
   status: 'played',

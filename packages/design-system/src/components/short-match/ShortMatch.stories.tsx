@@ -43,7 +43,7 @@ export const Loss = meta.story({
 
 export const ShootOut = meta.story({
   args: { goalsAgainst: 1, goalsFor: 1, home: false, opponent: 'Testclub', penaltiesAgainst: 5, penaltiesFor: 4 },
-  name: 'Na strafschoppen: de kleur volgt de strafschoppen',
+  name: 'Na strafschoppen: de stand daarvan staat erachter, en de kleur volgt die',
 })
 
 export const PlainText = meta.story({ args: { href: undefined }, name: 'Zonder link' })

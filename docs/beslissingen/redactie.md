@@ -2535,6 +2535,7 @@
   - **Een bekerwedstrijd na strafschoppen** staat in `ShortMatch` als gelijkspel, omdat het onderdeel de strafschoppen niet kent.
     Dat is een bekende beperking, geen onderdeel van dit besluit.
     **Later:** zie _Een wedstrijd die we op strafschoppen winnen, telt overal als winst_ (7 november 2026) in `site.md`: `ShortMatch` krijgt de strafschoppen als eigenschappen, kleurt de uitslag naar de serie en laat een schermlezer "na strafschoppen 4 tegen 3" horen; de regel zelf toont alleen de stand na de verlenging.
+    **Later:** 14 december 2026: de regel toont ook de stand van de serie (zie _`ShortMatch` toont na strafschoppen ook de stand van de serie_ in `designsysteem.md`).
   - **`ShortStaff`** leent de opmaak maar heeft geen uitslag, dus hij blijft zoals hij was; een test laat dat zien.
 - **Waarom:** in een lijst als de wedstrijden tegen één club, Uitersten of De nul gehouden ziet een supporter zo in één oogopslag wat we wonnen en verloren.
   De eerdere reden om het weg te laten (alle regels van De nul gehouden hebben dezelfde soort uitslag) gold niet voor de andere lijsten, en een regel die zo hoort te werken als `Match` hoort ook dezelfde kleur te hebben.
