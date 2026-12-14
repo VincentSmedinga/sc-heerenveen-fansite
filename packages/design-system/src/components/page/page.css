@@ -576,5 +576,20 @@
       margin-block-end: var(--hf-space-m);
     }
     /* stylelint-enable declaration-property-value-allowed-list */
+
+    /*
+     * The footer stays on one sheet, so its last line is not alone on the next one. A line of
+     * the footer that is only on paper, such as where the page comes from, is as wide as the
+     * footer and may wrap: an address has no spaces.
+     */
+    .hf-page-footer {
+      break-inside: avoid;
+    }
+
+    .hf-page-footer > .hf-print-only {
+      grid-column: 1 / -1;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
   }
 }
