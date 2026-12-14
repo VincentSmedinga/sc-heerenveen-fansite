@@ -390,8 +390,8 @@ export async function getPlacePerRound(season: string) {
  * round and of the rounds before it: a match that is not played yet does not hold the line up,
  * and counts in its own round once it has a result, so the places of earlier rounds can change.
  * The last place counts every result there is, also of a later round that was played early, so
- * it is the place we have now. A round in which a match has no result has `missing`. A round
- * before our first result is `null`.
+ * it is the place we have now. A round in which a match has no result has `missing`. Before
+ * our first result we have no points, and still a place.
  *
  * `undefined` means the season has no such line: it has no results, no table, a club lost
  * points (the results do not show it), or not one round has the results of all 18 clubs, as in
@@ -409,7 +409,10 @@ export function placePerRoundOf(
     return undefined
   }
 
-  const tallies = new Map<string, RoundTally>()
+  // We are in the table from the first round on, also while our first match is still to come.
+  const tallies = new Map<string, RoundTally>([
+    [ourClub, { club: ourClub, goalsAgainst: 0, goalsFor: 0, name: ourClub, points: 0 }],
+  ])
   const places: (null | PlaceInRound)[] = []
   const isOurs = (result: PublicLeagueResult) =>
     identityOf(result.homeClub) === ourClub || identityOf(result.awayClub) === ourClub
@@ -454,14 +457,10 @@ export function placePerRoundOf(
     )
     const index = table.findIndex((tally) => tally.club === ourClub)
 
-    places.push(
-      index === -1
-        ? null
-        : { points: table[index]!.points, position: index + 1, round, ...(complete ? {} : { missing: true }) },
-    )
+    places.push({ points: table[index]!.points, position: index + 1, round, ...(complete ? {} : { missing: true }) })
   }
 
-  return oneComplete && places.some((place) => place !== null) ? places : undefined
+  return oneComplete && lastRound > 0 ? places : undefined
 }
 
 async function loadFinalPlaces(): Promise<FinalPlace[]> {

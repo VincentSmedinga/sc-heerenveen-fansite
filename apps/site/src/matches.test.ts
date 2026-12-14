@@ -2429,11 +2429,21 @@ describe('placePerRoundOf', () => {
     expect(places?.[1]).toBeNull()
   })
 
-  it('has no place for a round before our first result', () => {
-    const places = placePerRoundOf([...round(1).slice(1), ...round(2)], table)
+  it('gives a place without points for a round before our first result', () => {
+    // Our match of round 1 is postponed, and Club 02 loses its match by 0-3.
+    const places = placePerRoundOf([...round(1, { 1: [0, 3] }).slice(1), ...round(2)], table)
 
-    expect(places?.[0]).toBeNull()
-    expect(places?.[1]).toEqual({ points: 1, position: 18, round: 2 })
+    // Behind the other 14 clubs with a point and the winner, and above the loser.
+    expect(places?.[0]).toEqual({ missing: true, points: 0, position: 16, round: 1 })
+    expect(places?.[1]).toMatchObject({ points: 1, round: 2 })
+  })
+
+  it('has no line for a season without a result of ours', () => {
+    const others = round(1).map((result) =>
+      result.homeClub === 'sc Heerenveen' ? { ...result, homeClub: 'Club 18' } : result,
+    )
+
+    expect(placePerRoundOf(others, table)).toBeUndefined()
   })
 
   it('counts a match of a later round that was played early in the last place only', () => {

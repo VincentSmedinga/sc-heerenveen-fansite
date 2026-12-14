@@ -11599,6 +11599,7 @@
     De volgorde blijft punten, doelsaldo, doelpunten en dan de naam.
   - **Ingehaald:** een uitgestelde wedstrijd telt mee bij zijn eigen ronde zodra hij gespeeld is.
     De plekken van eerdere rondes kunnen dan veranderen.
+  - **Voor onze eerste uitslag:** staat onze wedstrijd van ronde 1 nog open, dan hebben we 0 punten en toch een plek.
   - **Het laatste punt:** telt alle bekende uitslagen, ook die van een latere ronde die al gespeeld is.
     Zo geeft het dezelfde plek als de kaart Stand.
   - **De tabel:** een ronde waarin een uitslag ontbreekt, heeft de plek, de punten en de notitie "nog niet alle wedstrijden gespeeld" voor een schermlezer (bij een afgelopen seizoen zonder "nog").
