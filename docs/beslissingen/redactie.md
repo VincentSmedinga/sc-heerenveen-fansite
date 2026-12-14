@@ -2008,6 +2008,8 @@
   Alle kaarten van `/wedstrijden`.
 - **Later:** de datum in de strook staat met de afgekorte maand en het jaar met vier cijfers, zoals "28 okt 2026", en niet meer als dd-mm-jj (29 oktober 2026).
   Zie _Een publicatiedatum van meer dan een week oud is de korte dag en de datum, zonder tijd_.
+- **Later:** sinds 14 december 2026 is de afbeelding breder dan 32 rem als een uitgeklapte tabel dat nodig heeft (#1852).
+  Zie _De afbeelding van een kaart met een uitgeklapte tabel wordt zo breed als de tabel nodig heeft_ in `designsysteem.md`.
 
 ## Delen waar het kan, anders downloaden
 
