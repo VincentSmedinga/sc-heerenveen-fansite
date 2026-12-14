@@ -525,11 +525,11 @@
     }
 
     /*
-     * Columns that go behind the button only where the block is narrower still (`more: 'narrow'`
-     * and `more: 'narrowest'`): a table that is too wide for a phone then loses a column at a
-     * time and no more than it must, as the card Per seizoen of a player needs. The button is
-     * there from the width above, so a column that goes here always has it. Each step takes the
-     * full stop of the legend to the last item that is left (`tableLegend`).
+     * Columns that go behind the button only where the block is narrower still (`more:
+     * 'narrow'` and `more: 'narrowest'`): a table that is too wide for a phone then loses a
+     * column at a time and no more than it must, as the card Per seizoen of a player needs. The
+     * button is there from the width above, so a column that goes here always has it. Each step
+     * takes the full stop of the legend to the last item that is left (`tableLegend`).
      */
     @container hf-data-table-more (inline-size < 21rem) {
       .hf-data-table-more[data-ready]:not([data-open]) .hf-more-narrow {
@@ -677,8 +677,8 @@
     @container hf-table (inline-size >= 14em) {
       /*
        * A collapsed border belongs to the table and not to its cell, so it stays behind when a
-       * sticky cell moves, as in Safari, and an opaque cell would hide it. Here the lines between
-       * the rows are the borders of the cells instead.
+       * sticky cell moves, as in Safari, and an opaque cell would hide it. Here the lines
+       * between the rows are the borders of the cells instead.
        */
       :where(.hf-table-scroll[tabindex]:not([data-measuring])) > .hf-data-table-sticky {
         border-collapse: separate;
@@ -690,8 +690,8 @@
       }
 
       /*
-       * The cells that stay are opaque, so no figure shows through them. `:where` keeps the fill
-       * of a highlighted row and of a total above this one.
+       * The cells that stay are opaque, so no figure shows through them. `:where` keeps the
+       * fill of a highlighted row and of a total above this one.
        */
       :where(.hf-table-scroll[tabindex]:not([data-measuring]) > .hf-data-table-sticky) tr > :first-child,
       :where(.hf-table-scroll[tabindex]:not([data-measuring]) > .hf-data-table-sticky-place) tr > :nth-child(2) {
@@ -703,9 +703,9 @@
 
       /*
        * The name stays beside the place, so the column of places has a width that is known
-       * without a script: room for its digits, the space of the cell and the bar of a highlighted
-       * row. It is in em and not ch, because the name is heavier than the place and `ch` would
-       * differ.
+       * without a script: room for its digits, the space of the cell and the bar of a
+       * highlighted row. It is in em and not ch, because the name is heavier than the place and
+       * `ch` would differ.
        */
       :where(.hf-table-scroll[tabindex]:not([data-measuring])) > .hf-data-table-sticky-place {
         --hf-data-table-place: calc(var(--hf-data-table-place-digits) * 0.65em + 2 * var(--hf-space-s) + 0.25rem);
@@ -716,7 +716,9 @@
           min-inline-size: var(--hf-data-table-place);
         }
 
-        /* A pixel over the place, so no figure shows between the two when widths are rounded. */
+        /*
+         * A pixel over the place, so no figure shows between the two when widths are rounded.
+         */
         tr > :nth-child(2) {
           inset-inline-start: calc(var(--hf-data-table-place) - 1px);
         }
