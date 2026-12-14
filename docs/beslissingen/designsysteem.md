@@ -7180,6 +7180,7 @@
 - **Nadeel:** Firefox past op papier geen containerquery toe.
   Een component toont daar zijn smalste vorm, en een staafdiagram mist zijn getallen en namen.
 - **Alternatieven:** alleen de kleuren regelen (in Firefox begint de inhoud dan niet op het eerste vel); `overflow: visible` op alles (Firefox verkleint dan de hele pagina).
+- **Later:** sinds 14 december 2026 heeft de spelerslijst op papier geen kolommen meer, maar drie spelers naast elkaar (#2128); zie _Op papier staan spelers met drie naast elkaar_.
 
 ## Op papier staan uitklappers en ingekorte lijsten open
 
@@ -7218,6 +7219,8 @@
 - **Nadeel:** het verkleinen werkt niet zonder JavaScript.
   De ruimte is die van A4 staand: met ander papier of andere marges kan een brede tabel net niet passen.
 - **Alternatieven:** liggend afdrukken (de lezer moet het zelf kiezen); kolommen weglaten; een vaste `zoom` voor tabellen met veel kolommen (verkleint ook een tabel die past); zonder de 8 em op 88 procent (dan breken veel namen, ook "sc Heerenveen").
+- **Later:** sinds 14 december 2026 is de tekst op papier kleiner (#2128). `TableScroll` meet op 644 pixels van het scherm, voor 564 op papier, en een tabel met vaste kolommen altijd met de ruimte voor de namen. De eeuwige stand komt op 95 procent.
+  Zie _Op papier is de tekst 87,5 procent van de maat op het scherm_.
 
 ## Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst
 
@@ -7258,3 +7261,33 @@
 - **Waarom:** de naam staat al in het HTML, dus er hoeft geen tekst bij.
   Een dubbele punt zou twee keer achter elkaar staan bij "Laatste overwinning: waar we wonnen".
 - **Alternatieven:** alleen de keuze tonen (dan is "Alles" niet te begrijpen); een extra element in de groep (dan meet de schakelaar zijn opties verkeerd).
+
+## Op papier is de tekst 87,5 procent van de maat op het scherm
+
+- **Datum:** 14 december 2026
+- **Besluit:** op papier is de tekst 87,5 procent van de maat op het scherm, zodat de gewone tekst in Chrome 10,5 punt is (#2128).
+  - **De maat:** `print.css` zet `font-size: 87.5%` op `:root`.
+    Het is een deel van de eigen maat van de lezer, en ruimte in `rem` krimpt mee.
+  - **De kolom:** de kolom van de pagina houdt haar breedte.
+    Daarvoor is `--hf-content-max-width` op papier 38 rem gedeeld door 0,875.
+  - **Tabellen:** `TableScroll` meet op het scherm, met de grote tekst.
+    Een kaart heeft op papier 564 pixels, en dat telt op het scherm als 644.
+    Een tabel wordt alleen kleiner als ze dan nog te breed is, tot niet minder dan 80 procent van haar maat op papier.
+  - **Namen:** een tabel met vaste kolommen wordt altijd gemeten met 8 em voor de namen, en houdt die op papier.
+    De eeuwige Eredivisiestand komt daarmee op 95 procent.
+    In Chrome en Firefox staat dan één club op twee regels.
+- **Waarom:** 10,5 punt leest goed op papier en scheelt vellen.
+  In een smallere kolom zou een brede tabel bovenop de kleinere tekst nog evenveel krimpen als eerst.
+- **Nadeel:** een kop die met de breedte meegroeit, is op papier ongeveer 89 procent.
+- **Alternatieven:** de maat van nu (12 punt); 75 procent (9 punt, de kleine tekst komt dan onder 8 punt); alles verkleinen met `zoom`, ook beelden en lijnen; de kolom mee laten krimpen (een wedstrijd kost dan een vel meer); de namen op volle grootte laten afbreken (13 van de 33 clubs op twee regels, ook "sc Heerenveen").
+
+## Op papier staan spelers met drie naast elkaar
+
+- **Datum:** 14 december 2026
+- **Besluit:** op papier staan de spelers van `PlayerList` met drie naast elkaar, van links naar rechts en dan op de volgende rij (#2128).
+  Elke speler is een inline blok van een derde breed, zonder CSS-kolommen.
+  Op het scherm verandert niets.
+- **Waarom:** het scheelt vellen en werkt in Chrome, Firefox en Safari.
+  Safari drukt geen CSS-kolommen af.
+  Een inline blok breekt niet, dus de naam en de regel eronder blijven bij elkaar.
+- **Alternatieven:** twee kolommen houden; drie kolommen onder elkaar zoals op het scherm (in Safari blijft het dan één kolom, 37 vellen voor het overzicht per land); een grid op de lijst (Firefox verplaatst een grid dat niet past in zijn geheel).

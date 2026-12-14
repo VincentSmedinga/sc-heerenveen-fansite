@@ -88,6 +88,7 @@ De componenten gebruiken de functie zelf voor de getallen die ze tonen.
   Voor een blok dat bij geen component hoort en niet op papier mag, is er `hf-screen-only`, alleen op het scherm (`src/utilities/screen-only.css`).
   De stroom, de verticale ruimte tussen de kinderen van een kaart of een cel, zit in `hf.flow`: ze wint van een component en verliest van een hulpklasse.
   Nieuwe regels voor papier zitten in `hf.print`, met `@media print` eromheen: algemene regels in `print.css`, die van een component in het CSS-bestand van dat component.
+  Op papier is de tekst 87,5 procent van de maat op het scherm (`print.css`), en de kolom van de pagina houdt haar breedte.
   Uitzonderingen zijn `hf-screen-only` hierboven en de plaats van de teams in `match-pitch.css`.
   Die laatste staat in `hf.components`, omdat een containerquery ervan moet kunnen winnen.
   Enkele oudere regels voor papier staan nog in de laag van hun component.
