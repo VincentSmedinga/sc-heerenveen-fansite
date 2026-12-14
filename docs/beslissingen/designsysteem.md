@@ -7272,10 +7272,13 @@
     Een containerquery verbergt daarna met `visibility` wat niet past, op de echte breedte.
   - Wat de indeling verandert, volgt niet de echte breedte maar een kaart van 32rem of breder, zoals een kaart op A4 staand.
     Dat zijn de kolom met getallen aan de zijkant, de lange tekst onder de as en de rijen met namen boven de grafiek.
+  - In een grafiek smaller dan 32rem staan de namen boven de grafiek er niet, want ze zouden over elkaar staan.
+    De ruimte om een staaf blijft daar smal, zodat de staven hun breedte houden.
 - **Waarom:** zonder getallen zegt een grafiek niet wat hij telt, en niet elke grafiek heeft er een tabel bij.
   Firefox 162 past een containerquery op papier wel toe, op de echte breedte, maar deelt de pagina daarna niet opnieuw in.
   Een andere kleur of verbergen met `visibility` is te zien, maar wat een query laat verschijnen, ontbreekt.
 - **Nadeel:** dit hangt aan hoe Firefox nu afdrukt.
   Playwright drukt niet af in Firefox, dus alleen een controle met de hand ziet of het blijft werken.
-  Een staafgrafiek die smaller is dan 32rem krijgt in Firefox toch de indeling van een brede.
+  Een staafgrafiek die smaller is dan 32rem krijgt in Firefox toch de kolom aan de zijkant en de lange tekst van een brede.
+  Op de pagina's die we bekeken, is op A4 staand elke staafgrafiek breder.
 - **Alternatieven:** een terugval die van elke containerquery verliest, met `:where()` zoals bij het veld (wat standaard verborgen is, moet dan ook in Chrome en Safari zichtbaar worden); herkennen of queries werken met een query die altijd waar is (Firefox past die ook toe); de breedte van A4 aannemen voor alle getallen (dan staan op een smalle ring waarden die Chrome weglaat); alleen de tabellen (niet elke grafiek heeft er een).

@@ -407,12 +407,21 @@ describe('bar-chart.css on paper in Firefox', () => {
     }
   })
 
+  it('does not paint the names of the slices on a chart too narrow for their rows', () => {
+    const names = queries(paper).filter((query) =>
+      rules(query.body).some((rule) => rule.selector === '.hf-bar-chart-name'),
+    )
+
+    expect(names.map(({ rem, sign }) => `${sign} ${rem}rem`)).toEqual(['< 32rem'])
+  })
+
   it('takes the rest of the layout from a chart of 32rem, which a card on A4 upright is', () => {
     const wide = queries(screen)
       .filter(({ rem, sign }) => sign === '>=' && rem >= 24 && rem <= 32)
       .flatMap(({ body }) => rules(body))
       // The names of the slices have a test of their own, as each step undoes the one before.
-      .filter((rule) => !/(?:number|labels)-from-\d|bar-chart-name-/u.test(rule.selector))
+      // The room round a bar and the text above a pair stay narrow, so bars keep their width.
+      .filter((rule) => !/(?:number|labels)-from-\d|bar-chart-(?:name-|slot)/u.test(rule.selector))
 
     expect(wide.length).toBeGreaterThan(0)
 

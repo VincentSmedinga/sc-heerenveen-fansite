@@ -833,10 +833,13 @@
  * out again after them: only what a query paints differently shows. What a query adds, moves
  * or takes out of the layout stays as it was before, so the numbers of a chart are not there.
  * These rules are for Firefox alone and win over the queries. So every number is in the layout
- * from the start, and a query only hides what does not fit, with `visibility`. The rest of the
- * chart, such as the numbers at the side and the names of the slices, takes what a chart of
- * 32rem or wider has: a card on A4 upright is that wide. Other browsers never read this, so
- * their paper stays as their queries make it.
+ * from the start, and a query only hides what does not fit, with `visibility`.
+ *
+ * What only moves something cannot follow the width: the column of the numbers at the side, the
+ * long text of a place and the rows of the names are those of a chart of 32rem or wider, as a
+ * card on A4 upright is. The room round a bar stays narrow, so bars in a narrow chart keep
+ * their width, and the names are not painted there, as they would lie over each other. Other
+ * browsers never read this, so their paper stays as their queries make it.
  */
 @layer hf.print {
   @media print {
@@ -915,7 +918,8 @@
 
       @container hf-bar-chart (inline-size < 32rem) {
         .hf-bar-chart-number-from-32,
-        .hf-bar-chart-labels-from-32 .hf-bar-chart-bar-label {
+        .hf-bar-chart-labels-from-32 .hf-bar-chart-bar-label,
+        .hf-bar-chart-name {
           visibility: hidden;
         }
       }
@@ -944,15 +948,6 @@
       /* A chart with slices keeps the room of their names above the plot. */
       .hf-bar-chart-sliced .hf-bar-chart-frame {
         padding-block-start: var(--hf-bar-chart-zone);
-      }
-
-      .hf-bar-chart-slot,
-      .hf-bar-chart-slot-pair {
-        padding-inline: 2px;
-      }
-
-      .hf-bar-chart-slot-pair .hf-bar-chart-bar-label {
-        font-size: 0.7em;
       }
 
       .hf-bar-chart-scale {
