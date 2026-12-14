@@ -1010,5 +1010,10 @@
         inset-inline: auto 0;
       }
     }
+
+    /* A chart that fits on a sheet stays whole. */
+    .hf-bar-chart {
+      break-inside: avoid;
+    }
   }
 }

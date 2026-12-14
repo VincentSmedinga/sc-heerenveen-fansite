@@ -7193,6 +7193,8 @@
 - **Later:** op papier van 40 rem of breder ligt in Firefox het veld van een wedstrijd, met de teams naast elkaar, net als in Chrome (14 december 2026, #2138).
   De tegenstander boven en sc Heerenveen onder geldt daar nog op smaller papier.
   Zie _Op papier krijgt Firefox de brede vorm van een wedstrijd vanaf het begin_.
+- **Later:** op papier is ook de plek van een tabel met balken een blok, met een marge (14 december 2026, #2113).
+  Zie _Op papier zijn lijsten en tabellen met balken geen grid_.
 
 ## Op papier staan uitklappers en ingekorte lijsten open
 
@@ -7394,6 +7396,9 @@
   Playwright drukt niet af in Firefox, dus alleen een controle met de hand ziet of het blijft werken.
   Op smaller papier, zoals A5, verandert er niets.
 - **Alternatieven:** een onzichtbaar vakje op elke pagina (herstelt alleen de eerste twee afdrukken van een sessie); `container-type: normal` (dan komt de indeling van een telefoon op papier); de gewone regels en de containerquery omdraaien (dat verbouwt ook het scherm, en dan gaat A5 mis).
+- **Later:** het verloop staat niet meer in deze kopie (14 december 2026, #2113).
+  Firefox maakt er op papier geen container van, ook niet op smaller papier zoals A5, en zet de helften vanaf 40 rem met floats naast elkaar.
+  Zie _In Firefox staan de helften van het verloop op papier met floats naast elkaar_.
 
 ## In Firefox is de hoogte van het liggende veld op papier een maat in rem
 
@@ -7412,3 +7417,59 @@
 - **Waarom:** een pagina van een wedstrijd heeft de regel niet meer nodig.
   Andere pagina's met zo'n kaart hebben we niet zonder haar geprobeerd.
 - **Alternatieven:** terug naar `display: none` (dan moeten we elke pagina met zo'n kaart opnieuw in Firefox nakijken).
+
+## Een vel breekt niet door een rij, grafiek of veld
+
+- **Datum:** 14 december 2026
+- **Besluit:** op papier blijven een rij van een tabel, een punt van een lijst, een grafiek, een veld en een klein blok heel (#2113).
+  Een kop, de regel eronder en de koprij van een tabel blijven bij wat volgt.
+  Dat geldt ook voor de rij tussen een kop en zijn grafiek of veld: een label, de vorm en de namen van de teams.
+  Een kaart mag over twee vellen lopen.
+  De algemene regels staan in `print.css`, die van een grafiek, een veld of een blok in het CSS-bestand van dat component.
+- **Waarom:** in een proef kostte het 27 procent meer vellen om hele kaarten bij elkaar te houden, met halflege vellen.
+  Sommige kaarten zijn hoger dan een vel.
+- **Alternatieven:** hele kaarten bij elkaar houden.
+
+## In Firefox en Safari mag een kop soms alleen onderaan staan
+
+- **Datum:** 14 december 2026
+- **Besluit:** we accepteren dat in Firefox en Safari een kop soms als laatste op een vel staat (#2113).
+- **Waarom:** die browsers kennen `break-after` niet, en kunnen een kop niet met CSS bij het volgende blok houden.
+- **Alternatieven:** elke kop met zijn eerste blok in een extra element zetten (een wijziging in de opbouw van veel componenten).
+
+## Op papier zijn lijsten en tabellen met balken geen grid
+
+- **Datum:** 14 december 2026
+- **Besluit:** op papier zijn een lijst met regels die heel moeten blijven, en de plek van een tabel met balken, gewone blokken (#2113).
+  De kop van een wedstrijd is dat ook, zodat de feiten eronder heel blijven.
+  Een losse lijst, zoals op Onze bronnen, is het ook.
+  De ruimte die `gap` gaf, komt daar van een marge.
+  Een korte lijst met feiten naast elkaar blijft een grid en blijft in zijn geheel heel.
+- **Waarom:** Safari houdt een kind van een grid of flex niet heel: het snijdt een regel van het verloop of een veld door.
+  Chrome en Firefox schoven een tabel met balken in zijn geheel naar het volgende vel, omdat haar plek een grid en een container is.
+- **Nadeel:** een nieuwe lijst of een nieuw blok moet dit ook doen, en geen test ziet of het ontbreekt.
+  Een rij van een tabel met twee regels tekst snijdt Safari nog steeds door.
+  Zeggen de cellen ook dat ze heel blijven, dan staan de cijfers niet meer op één lijn.
+- **Alternatieven:** de lijsten ook op het scherm als blok (verandert het scherm); in Safari niets doen.
+
+## Op papier is een rechtop veld met twee teams smaller
+
+- **Datum:** 14 december 2026
+- **Besluit:** ligt het veld van een wedstrijd op papier rechtop, met twee teams, dan is het hoogstens 20 rem breed (#2113).
+  Op gewoon A4 ligt het veld, en verandert er niets.
+- **Waarom:** het rechtop veld is meer dan twee keer zo hoog als breed.
+  Over de volle breedte past het niet op een vel, en dan brak het midden in een helft.
+  Op 20 rem is het ongeveer 17 cm hoog, en dat past ook op A5.
+- **Nadeel:** Firefox rekent op smal papier, zoals A5, de rijen van het veld nog met de breedte van het scherm.
+  Daar blijft het veld hoger dan een vel en breekt het in een helft, zoals voor #2113.
+- **Alternatieven:** het veld alleen op de middenlijn laten breken (elke helft moet dan een eigen blok zijn, in een andere volgorde dan in de code; dat lukte niet in Safari en Chrome zonder de opbouw te veranderen); de rijen in Firefox op papier een vaste maat in rem geven.
+
+## In Firefox staan de helften van het verloop op papier met floats naast elkaar
+
+- **Datum:** 14 december 2026
+- **Besluit:** in Firefox is het verloop van een wedstrijd op papier geen container, en staan de helften met floats naast elkaar (#2113).
+  De regels staan achter `@supports (-moz-appearance: none)`, los van de kopie van de containerquery.
+- **Waarom:** Firefox houdt op papier een container en een grid met twee kolommen heel.
+  Was het verloop hoger dan de rest van het vel, dan schoof het door en bleef een half lege kaart achter.
+  Op een liggend vel was het hoger dan een vel: toen stonden de regels over elkaar, met een pictogram over de minuut.
+- **Alternatieven:** één kolom op papier (meer vellen); de regels voor alle browsers (Chrome deelt een grid wel).

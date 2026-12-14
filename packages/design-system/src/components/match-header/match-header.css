@@ -147,6 +147,18 @@
  * narrower paper, such as A5, nothing changes. Other browsers never read this.
  */
 @layer hf.print {
+  @media print {
+    /* Safari only keeps the facts whole outside a grid. */
+    .hf-match-header {
+      display: block;
+    }
+
+    .hf-match-header > * + * {
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
+      margin-block-start: var(--hf-space-m);
+    }
+  }
+
   @media print and (width >= 40rem) {
     @supports (-moz-appearance: none) {
       .hf-match-header-board {

@@ -183,3 +183,16 @@
     }
   }
 }
+
+/*
+ * On paper the share button is gone, but it still stands between the heading of a card and its
+ * line of introduction: that line stays with what follows too (see print.css).
+ */
+@layer hf.print {
+  @media print {
+    .hf-card-share + p:not(:last-child) {
+      /* stylelint-disable-next-line plugin/use-baseline -- else it breaks as before */
+      break-after: avoid;
+    }
+  }
+}

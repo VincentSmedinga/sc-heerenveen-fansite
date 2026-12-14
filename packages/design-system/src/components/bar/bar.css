@@ -182,3 +182,21 @@
     }
   }
 }
+
+/*
+ * A table with bars is a grid on screen. On paper a browser moves a grid that is also a size
+ * container to the next sheet whole, so it is a block there and breaks between two rows. A
+ * block has no gap, so a margin makes the space.
+ */
+@layer hf.print {
+  @media print {
+    .hf-bar-place {
+      display: block;
+
+      > :not(:last-child) {
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- see above */
+        margin-block-end: var(--hf-space-m);
+      }
+    }
+  }
+}

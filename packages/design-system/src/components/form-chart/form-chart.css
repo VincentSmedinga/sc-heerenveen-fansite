@@ -12,3 +12,13 @@
     font-weight: var(--hf-strong-font-weight);
   }
 }
+
+/* On paper a chart that fits on a sheet stays whole. */
+@layer hf.print {
+  @media print {
+    .hf-form-chart,
+    .hf-form-timeline {
+      break-inside: avoid;
+    }
+  }
+}

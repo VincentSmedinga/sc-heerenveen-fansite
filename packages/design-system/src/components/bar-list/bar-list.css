@@ -121,3 +121,12 @@
     }
   }
 }
+
+/* On paper the list is a block: Safari only keeps a row whole outside a grid. */
+@layer hf.print {
+  @media print {
+    .hf-bar-list {
+      display: block;
+    }
+  }
+}

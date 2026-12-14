@@ -112,6 +112,18 @@
  * the start on paper of 40 rem or more (see match-header.css).
  */
 @layer hf.print {
+  /* Safari only keeps a line whole outside a grid. */
+  @media print {
+    .hf-match-substitutes-list {
+      display: block;
+
+      > * + * {
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
+        margin-block-start: var(--hf-space-s);
+      }
+    }
+  }
+
   @media print and (width >= 40rem) {
     @supports (-moz-appearance: none) {
       .hf-match-substitutes-columns:not(:has(> :only-child)) {

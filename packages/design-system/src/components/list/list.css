@@ -90,3 +90,17 @@
     padding-inline-start: 0;
   }
 }
+
+/* Safari only keeps a point of a loose list whole outside a grid. */
+@layer hf.print {
+  @media print {
+    .hf-list-loose {
+      display: block;
+    }
+
+    .hf-list-loose > :not(:last-child) {
+      /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
+      margin-block-end: var(--hf-space-m);
+    }
+  }
+}

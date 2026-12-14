@@ -23,3 +23,12 @@
     padding-block: 0;
   }
 }
+
+/* On paper a notice stays whole. */
+@layer hf.print {
+  @media print {
+    .hf-notice {
+      break-inside: avoid;
+    }
+  }
+}

@@ -64,3 +64,13 @@
     }
   }
 }
+
+/* On paper a tag under a heading stays with what it is about (see print.css). */
+@layer hf.print {
+  @media print {
+    .hf-tag:not(:last-child) {
+      /* stylelint-disable-next-line plugin/use-baseline -- else it breaks as before */
+      break-after: avoid;
+    }
+  }
+}

@@ -2,61 +2,14 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { type Rule, rulesOf } from './css-rules'
+
 // Firefox applies a container query on paper but does not lay the page out again, so a match
 // page came out without its names, score and pitch (issue 2138). It gets the wide forms
 // from the start instead: a copy of the rules of the queries. A test cannot print in
 // Firefox, so it holds that each copy is there and stays the same as the query.
 
-const read = (file: string) =>
-  readFileSync(join(import.meta.dirname, 'components', file), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
-
-type Rule = { conditions: string[]; declaration: string; selector: string }
-
-const squash = (text: string) => text.replaceAll(/\s+/gu, ' ').trim()
-
-/** The selectors of a list, split at the commas that are not between brackets. */
-const selectorsOf = (list: string) => list.split(/,(?![^(]*\))/u).map(squash)
-
-/** A nested selector written out: `&` stands for the parent; without it the child follows. */
-const nested = (parents: string[], child: string) =>
-  parents.flatMap((parent) =>
-    selectorsOf(child).map((selector) =>
-      selector.includes('&') ? selector.replaceAll('&', parent) : squash(`${parent} ${selector}`),
-    ),
-  )
-
-/** Every declaration of a stylesheet, with its selector and the at-rules around it. */
-function rulesOf(css: string): Rule[] {
-  const rules: Rule[] = []
-  const open: { conditions: string[]; selectors: string[] }[] = [{ conditions: [], selectors: [''] }]
-  let text = ''
-
-  for (const character of css) {
-    const { conditions, selectors } = open.at(-1) ?? { conditions: [], selectors: [''] }
-
-    if (character === '{') {
-      const prelude = squash(text)
-
-      open.push(
-        prelude.startsWith('@')
-          ? { conditions: [...conditions, prelude], selectors }
-          : { conditions, selectors: nested(selectors, prelude) },
-      )
-      text = ''
-    } else if (character === ';' || character === '}') {
-      if (squash(text).includes(':')) {
-        rules.push(...selectors.map((selector) => ({ conditions, declaration: squash(text), selector })))
-      }
-
-      if (character === '}') open.pop()
-      text = ''
-    } else {
-      text += character
-    }
-  }
-
-  return rules
-}
+const read = (file: string) => readFileSync(join(import.meta.dirname, 'components', file), 'utf8')
 
 const firefoxOnPaper = ['@layer hf.print', '@media print and (width >= 40rem)', '@supports (-moz-appearance: none)']
 
@@ -81,7 +34,6 @@ const written = (rules: Rule[]) =>
 describe('the wide forms of a match on paper in Firefox', () => {
   it.each([
     ['match-header/match-header.css', '@container hf-match-header (inline-size >= 40rem)'],
-    ['match-timeline/match-timeline.css', '@container hf-match-timeline (inline-size >= 40rem)'],
     ['match-neighbours/match-neighbours.css', '@container hf-match-neighbours (min-width: 30rem)'],
   ])('are the rules of the query in %s', (file, query) => {
     const queried = written(queriedIn(file, query))

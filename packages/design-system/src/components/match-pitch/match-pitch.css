@@ -934,3 +934,41 @@
     }
   }
 }
+
+/*
+ * On paper a field that fits on a sheet stays whole. Safari only keeps it so outside a grid, so
+ * the pitch of a match is a block there. Upright with two teams the field is more than twice as
+ * high as wide: it is narrower on paper, so that it fits on one sheet, also of A5.
+ */
+@layer hf.print {
+  @media print {
+    .hf-match-pitch-field {
+      break-inside: avoid;
+    }
+
+    /* The names of the teams go with the pitch, so that no heading is left behind with them. */
+    .hf-match-pitch-teams {
+      /* stylelint-disable-next-line plugin/use-baseline -- else it breaks as before */
+      break-after: avoid;
+    }
+
+    .hf-match-pitch {
+      display: block;
+
+      > * + * {
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
+        margin-block-start: var(--hf-space-s);
+      }
+
+      > .hf-match-pitch-field {
+        margin-inline: auto;
+      }
+    }
+
+    @container hf-match-pitch not (min-width: 40rem) {
+      .hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-field-half) {
+        max-inline-size: 20rem;
+      }
+    }
+  }
+}
