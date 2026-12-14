@@ -7,6 +7,8 @@
  * other text keeps its own colour.
  * It is tilted a little and sized as a share of the width of the card, so it never makes the card wider; the card clips
  * what sticks out. In forced colours it is gone: a mask would be painted in the text colour there.
+ * It is not on paper either, in any browser: Safari prints a mask as a solid fill, so the
+ * drawing would be a dark block behind the text.
  */
 
 @layer hf.components {
@@ -83,5 +85,13 @@
     --hf-card-watermark-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cg fill=%22none%22 stroke=%22%23000%22 stroke-width=%225%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%2210%22 y=%228%22 width=%2216%22 height=%2216%22 rx=%223%22/%3E%3Cpath d=%22M38 16h52%22/%3E%3Crect x=%2210%22 y=%2231%22 width=%2216%22 height=%2216%22 rx=%223%22/%3E%3Cpath d=%22M38 39h40%22/%3E%3Crect x=%2210%22 y=%2254%22 width=%2216%22 height=%2216%22 rx=%223%22/%3E%3Cpath d=%22M38 62h48%22/%3E%3Crect x=%2210%22 y=%2277%22 width=%2216%22 height=%2216%22 rx=%223%22/%3E%3Cpath d=%22M38 85h34%22/%3E%3Cpath d=%22M13 61l6 7 13-17%22 stroke-width=%226%22/%3E%3C/g%3E%3C/svg%3E');
     --hf-card-watermark-x: 14%;
     --hf-card-watermark-y: 8%;
+  }
+}
+
+@layer hf.print {
+  @media print {
+    .hf-card-game::before {
+      display: none;
+    }
   }
 }

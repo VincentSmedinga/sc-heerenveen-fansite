@@ -229,6 +229,23 @@ describe('PitchPlayer', () => {
     expect(arcOf(sentOff.container)).toEqual({ length: '180deg', start: '0deg' })
   })
 
+  it('draws the same arc in SVG, for paper', () => {
+    const { container } = render(
+      <ol>
+        <PitchPlayer minutesFrom={62} minutesPlayed={28} name={{ surname: 'Nepper' }} ours shirtNumber={14} />
+      </ol>,
+    )
+    const circles = container.querySelectorAll('.hf-pitch-player-ring > .hf-pitch-player-ring-print circle')
+
+    expect(circles).toHaveLength(2)
+    // The arc is as long as the one on the screen, in degrees of a circle that counts 360, and
+    // starts at the same minute: a circle starts at three o'clock, a quarter past the top.
+    expect(arcOf(container)).toEqual({ length: '112deg', start: '248deg' })
+    expect(circles[1]?.getAttribute('pathLength')).toBe('360')
+    expect(circles[1]?.getAttribute('stroke-dasharray')).toBe('112 248')
+    expect(circles[1]?.getAttribute('stroke-dashoffset')).toBe('-158')
+  })
+
   it('fills the disc for sc Heerenveen and leaves it open for the opponent', () => {
     const { container } = render(
       <ol>
