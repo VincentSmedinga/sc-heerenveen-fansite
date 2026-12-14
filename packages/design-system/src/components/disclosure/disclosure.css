@@ -94,3 +94,24 @@
     }
   }
 }
+
+/*
+ * On paper nothing can be opened, so every disclosure is printed open, with its summary as the
+ * line above what was behind it and without the arrow. This is CSS only: on the screen it is as
+ * closed as it was. A browser without `::details-content` prints it closed, with its arrow.
+ */
+@layer hf.print {
+  @media print {
+    @supports (content-visibility: visible) and selector(::details-content) {
+      .hf-disclosure {
+        &::details-content {
+          content-visibility: visible;
+        }
+
+        > summary .hf-icon {
+          display: none;
+        }
+      }
+    }
+  }
+}

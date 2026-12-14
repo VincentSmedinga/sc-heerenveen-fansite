@@ -35,8 +35,9 @@ export type DisclosureProps = Omit<ComponentPropsWithoutRef<'details'>, 'childre
  * the browser makes it reachable with the keyboard (Enter and Space) and announces whether it
  * is open. disclosure.css gives it its look: the summary is a target of at least 44 pixels
  * high, with the arrow of the other folds that points down while it is closed and up when it
- * is open. The plain look keeps that target and the arrow, without the border. Put a heading in
- * the block only when the block holds a section of its own.
+ * is open. The plain look keeps that target and the arrow, without the border. On paper it is
+ * printed open, without the arrow. Put a heading in the block only when the block holds a
+ * section of its own.
  */
 export const Disclosure = ({
   appearance = 'default',

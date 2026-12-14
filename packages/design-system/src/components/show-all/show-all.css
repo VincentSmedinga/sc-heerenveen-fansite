@@ -32,3 +32,12 @@
     }
   }
 }
+
+/* Paper has every row (ShowAll hides them for the screen only), so it has no button. */
+@layer hf.print {
+  @media print {
+    .hf-show-all .hf-show-all-button {
+      display: none;
+    }
+  }
+}

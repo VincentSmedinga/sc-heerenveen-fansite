@@ -39,14 +39,14 @@ describe('ShowAll', () => {
     delete (Element.prototype as Partial<Element>).scrollIntoView
   })
 
-  it('sends every row from the server, and hides the later ones only where script is on', () => {
+  it('sends every row from the server, and hides the later ones only on a screen with script', () => {
     const html = renderToStaticMarkup(list(2))
 
     for (const { header } of rows) {
       expect(html).toContain(header)
     }
 
-    expect(html).toMatch(/<style>@media \(scripting: enabled\) \{ \[data-show-all="[^"&]+"\]/u)
+    expect(html).toMatch(/<style>@media screen and \(scripting: enabled\) \{ \[data-show-all="[^"&]+"\]/u)
     expect(html).toContain('tbody > tr')
     expect(html).toContain('aria-expanded="false"')
   })
@@ -197,6 +197,29 @@ describe('ShowAll', () => {
 
     expect(container.querySelector('style')?.textContent).not.toContain('@container')
     expect(container.querySelector('.hf-show-all-narrow')).toBeNull()
+  })
+
+  it('hides no row on paper, also in a narrow block', () => {
+    for (const narrow of [false, true]) {
+      const { container, unmount } = render(
+        <ShowAll moreLabel="Toon alle 4 clubs" narrow={narrow} shown={2} total={4}>
+          <DataTable caption="De clubs" columns={['Club', 'Gespeeld']} rows={rows} />
+        </ShowAll>,
+      )
+      const rule = container.querySelector('style')?.textContent ?? ''
+
+      // One media query around everything, so no rule of the block reaches paper.
+      expect(rule.startsWith('@media screen and (scripting: enabled) {')).toBe(true)
+      expect(rule.match(/@media/gu)).toHaveLength(1)
+      unmount()
+    }
+  })
+
+  it('has no button on paper', () => {
+    const css = readFileSync(join(import.meta.dirname, 'show-all.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
+    const print = css.slice(css.indexOf('@layer hf.print'))
+
+    expect(print).toMatch(/@media print \{\s*\.hf-show-all \.hf-show-all-button \{\s*display: none;/u)
   })
 
   it('leaves the button out of the image of a card', () => {

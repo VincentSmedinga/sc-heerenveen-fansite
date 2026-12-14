@@ -121,7 +121,8 @@ function bySeason(pages: readonly WikipediaCreditPage[]) {
  * page the data comes from, the time of the last reading when it is known, and a sentence that
  * our own data from them are CC BY-SA 4.0 too: the match data, or what `data` names. It is
  * closed for one page as well as for fifty, so there is one form to learn and a long list,
- * such as that of the opponents, does not make the credit longer than the page. The short form
+ * such as that of the opponents, does not make the credit longer than the page. On paper the
+ * full form is printed open. The short form
  * (`compact`) says only "Bron: Wikipedia", for a small card on a page that has the full form
  * elsewhere.
  * It is principle 4 of the Redactie ("Altijd de bron vermelden"), and it is a component so

@@ -38,8 +38,9 @@ export type ShowAllProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
  * row and shows the first of that order while it is closed.
  *
  * The server sends every row. A `style` element in the block hides the rows after the first
- * `shown`, only where script is on (`@media (scripting: enabled)`), so the page never shows
- * them first. Without JavaScript every row is there and the button is not shown. A hidden row
+ * `shown`, only on a screen where script is on (`@media screen and (scripting: enabled)`), so
+ * the page never shows them first. Paper has every row and no button. Without JavaScript every
+ * row is there and the button is not shown. A hidden row
  * is gone for a screen reader and the keyboard as well (`display: none`). The button says
  * whether the list is open with `aria-expanded`, keeps the focus, and stays in view when the
  * list closes. show-all.css gives it its look.
@@ -81,7 +82,7 @@ export const ShowAll = ({
       data-show-all={id}
     >
       {more && !open && (
-        <style>{`@media (scripting: enabled) { ${narrow ? `@container hf-show-all (inline-size < 32rem) { ${hide} }` : hide} }`}</style>
+        <style>{`@media screen and (scripting: enabled) { ${narrow ? `@container hf-show-all (inline-size < 32rem) { ${hide} }` : hide} }`}</style>
       )}
       {children}
       {more && (
