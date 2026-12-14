@@ -9,8 +9,8 @@ const figureColumns = [tableColumns.seasons, { ...tableColumns.points, key: true
 
 /**
  * The name of a club with each word whole, so it breaks only at a space or after a hyphen, also
- * with large text. The table has no `stickyColumns`, which would do the same: the least width
- * they give a name makes this table scroll on a phone of 320 pixels, where it fits without.
+ * with large text. `stickyColumns` would keep the words whole too. The table does without it:
+ * its three clubs would gain next to nothing from columns that stay.
  */
 const wholeWords = (name: string) =>
   name.split(/( |(?<=-))/).map((part, index) =>

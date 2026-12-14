@@ -63,6 +63,52 @@ describe('TableScroll', () => {
     expect(container.querySelector('.hf-table-scroll > table')).not.toBeNull()
   })
 
+  // A block round a table of this class that does not fit, and what each of its measures saw.
+  const measure = (table: string) => {
+    stubLayout(400, 300)
+    const { container } = render(
+      <TableScroll className="hf-table-container" label="De clubs">
+        <table className={table} />
+      </TableScroll>,
+    )
+    const scroller = container.querySelector<HTMLElement>('.hf-table-scroll')!
+    const measured: { anchor: string; measuring: boolean }[] = []
+
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
+      const measuring = this.hasAttribute('data-measuring')
+      measured.push({ anchor: document.documentElement.style.overflowAnchor, measuring })
+
+      // A browser moves a block back when what it holds gets narrower.
+      if (measuring) {
+        this.scrollLeft = 0
+      }
+
+      return 400
+    })
+    scroller.scrollLeft = 80
+    const before = scroller.outerHTML
+
+    act(() => observers.forEach((notify) => notify()))
+
+    return { before, measured, scroller }
+  }
+
+  it('measures a table with columns that stay without them too, and leaves all as it was', () => {
+    const { before, measured, scroller } = measure('hf-data-table-sticky')
+
+    expect(measured).toEqual([
+      { anchor: '', measuring: false },
+      { anchor: 'none', measuring: true },
+    ])
+    expect(document.documentElement.style.overflowAnchor).toBe('')
+    expect(scroller.scrollLeft).toBe(80)
+    expect(scroller.outerHTML).toBe(before)
+  })
+
+  it('measures a table without such columns as it is', () => {
+    expect(measure('hf-data-table').measured).toEqual([{ anchor: '', measuring: false }])
+  })
+
   describe('with a cell that stays', () => {
     // The names stay from 0 to 100, the block ends at 300, and the button, 24 wide with a ring
     // of 5 pixels, starts at `left`.

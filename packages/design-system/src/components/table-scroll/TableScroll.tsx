@@ -45,6 +45,39 @@ const showBesideStickyCells = (block: HTMLElement, element: HTMLElement) => {
 }
 
 /**
+ * Whether the table fits in the block. The rules for columns that stay (data-table.css) hold
+ * only while the block can take the focus, and they make a name column wider than it needs. So
+ * a table with those columns that does not fit is measured again without the rules, which
+ * `data-measuring` switches off: a table that fits then does not scroll. Nothing is painted in
+ * between, and the `tabindex` stays, so the block keeps the focus. It also gets back the place
+ * it was scrolled to.
+ */
+const tableFits = (block: HTMLElement) => {
+  const fits = block.scrollWidth <= block.clientWidth
+
+  if (fits || block.querySelector(':scope > .hf-data-table-sticky') === null) {
+    return fits
+  }
+
+  const root = block.ownerDocument.documentElement
+  const { overflowAnchor } = root.style
+  const { scrollLeft } = block
+
+  // Without the rules more names wrap, so the table is taller for a moment. WebKit would follow
+  // a row that moves down and leave the page there, so the page keeps no anchor meanwhile.
+  root.style.overflowAnchor = 'none'
+  block.setAttribute('data-measuring', '')
+  const fitsWithout = block.scrollWidth <= block.clientWidth
+  block.removeAttribute('data-measuring')
+  block.scrollLeft = scrollLeft
+  // Lays the page out as it was, before it may keep an anchor again.
+  block.getBoundingClientRect()
+  root.style.overflowAnchor = overflowAnchor
+
+  return fitsWithout
+}
+
+/**
  * The block round a table that scrolls sideways when the table is wider than its room, so the
  * table never makes the page scroll. A keyboard reaches the block, which has the name of the
  * table, and scrolls it with the arrow keys. It takes the focus only while there is something
@@ -66,7 +99,7 @@ export const TableScroll = ({ children, className, label }: TableScrollProps) =>
     }
 
     // The sizes change with the window, with the columns that show and with the size of text.
-    const observer = new ResizeObserver(() => setFits(block.scrollWidth <= block.clientWidth))
+    const observer = new ResizeObserver(() => setFits(tableFits(block)))
 
     observer.observe(block)
 
