@@ -217,8 +217,9 @@ export function AllPlayersCard({
  * many players it is, the table with equal places shared, and under it what the figures rest
  * on. The cards have two columns, the yellow and the red, and a sentence under the table that
  * says how a yellow-red card counts. The card is soft and in the sidebar, and has the button
- * for an image. On the card Invallers die scoorden each player has a row that opens to the
- * matches in which the player scored after coming on (#2098).
+ * for an image. The card Invallers die scoorden differs (#2098): its line counts goals, and
+ * each player has a row of their own, that opens to the matches in which the player scored
+ * after coming on.
  */
 export function RankingCard({
   competition,
