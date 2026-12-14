@@ -11625,6 +11625,7 @@
   - **Het adres:** zoals het in de adresbalk staat, met het gekozen seizoen en de gekozen competitie.
     De browser leest het op het moment van afdrukken (`beforeprint`), dus het klopt ook na een klik binnen de site.
   - **Codes uit een mail:** `token`, `code` en `ref` gaan niet mee.
+    Ook niet als ze in een terugadres zitten, zoals in `?terug=` bij het inloggen.
     Een nieuwe parameter met zo'n code komt in de lijst in `apps/site/src/PrintSource.tsx`.
   - **Zonder JavaScript:** alleen de naam van de site.
   - **Bij elkaar:** de footer breekt niet over twee vellen, zodat het adres niet alleen op een vel staat.

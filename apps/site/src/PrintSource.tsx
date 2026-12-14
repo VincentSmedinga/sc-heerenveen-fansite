@@ -17,13 +17,7 @@ const secretParameters = ['token', 'code', 'ref']
 /** The address as the address bar has it, without the parameters that hold a code. */
 export function paperAddress(href: string) {
   const address = new URL(href)
-
-  // Only when it is there: a delete writes the whole query again, also when nothing goes.
-  for (const name of secretParameters) {
-    if (address.searchParams.has(name)) {
-      address.searchParams.delete(name)
-    }
-  }
+  removeCodes(address)
 
   return address.href
 }
@@ -53,4 +47,30 @@ export function PrintSource() {
       {address === undefined ? siteName : `${siteName} – ${address}`}
     </Text>
   )
+}
+
+/**
+ * Takes the codes out of the address, also out of a return address in a parameter, such as the
+ * `?terug=` of logging in. It says whether it took one out. It only writes the query again when
+ * it did, so an address without a code stays as the address bar has it.
+ */
+function removeCodes(address: URL) {
+  let removed = false
+
+  for (const [name, value] of [...address.searchParams]) {
+    if (secretParameters.includes(name)) {
+      address.searchParams.delete(name)
+      removed = true
+    } else if (value.startsWith('/')) {
+      // Behind the origin, so a value such as `//[` is a path and not a host that fails.
+      const back = new URL(`${address.origin}${value}`)
+
+      if (removeCodes(back)) {
+        address.searchParams.set(name, `${back.pathname}${back.search}${back.hash}`)
+        removed = true
+      }
+    }
+  }
+
+  return removed
 }

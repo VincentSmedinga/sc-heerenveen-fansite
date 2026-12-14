@@ -68,6 +68,31 @@ describe('the address for paper', () => {
     )
   })
 
+  it('drops a code from a return address in a parameter, such as the one of logging in', () => {
+    const back = '/fans/mijn-account/e-mailadres/bevestigen?token=geheim'
+    const login = `/fans/inloggen?${new URLSearchParams({ terug: back }).toString()}`
+
+    expect(paperAddress(`https://example.test${login}`)).toBe(
+      'https://example.test/fans/inloggen?terug=%2Ffans%2Fmijn-account%2Fe-mailadres%2Fbevestigen',
+    )
+    // And one step deeper.
+    expect(paperAddress(`https://example.test/a?${new URLSearchParams({ terug: login }).toString()}`)).not.toContain(
+      'geheim',
+    )
+  })
+
+  it('leaves a return address without a code as it is', () => {
+    const address = 'https://example.test/fans/inloggen?terug=%2Ffans%2Fprognose%3Falle%3D1'
+
+    expect(paperAddress(address)).toBe(address)
+  })
+
+  it('takes a value that starts with two slashes as text, not as a host', () => {
+    const address = 'https://example.test/nieuws/zoeken?q=%2F%2F%5B'
+
+    expect(paperAddress(address)).toBe(address)
+  })
+
   it('leaves an address without a code as it is', () => {
     const address = 'https://example.test/nieuws/zoeken?q=de%20jong&aantal=40'
 
