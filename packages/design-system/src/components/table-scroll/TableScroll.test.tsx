@@ -174,6 +174,143 @@ describe('TableScroll', () => {
     })
   })
 
+  describe('before the page is printed', () => {
+    // A table that is `width` wide while its block has the room of the paper, and `named` wide
+    // once its names have their least width.
+    const print = (width: number, { className = 'hf-data-table', named = width } = {}) => {
+      const seen: { measuring: null | string; room: string }[] = []
+      const sizes = { named, width }
+
+      vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+        const scroller = this.parentElement!
+        const measuring = scroller.getAttribute('data-measuring')
+
+        seen.push({ measuring, room: scroller.style.inlineSize })
+
+        return measuring === 'paper' ? sizes.named : sizes.width
+      })
+
+      const { container, unmount } = render(
+        <TableScroll className="hf-table-container" label="De clubs">
+          <table className={className} />
+        </TableScroll>,
+      )
+      const scroller = container.querySelector<HTMLElement>('.hf-table-scroll')!
+      const again = () => {
+        act(() => {
+          window.dispatchEvent(new Event('beforeprint'))
+        })
+      }
+      const zoom = () => scroller.style.getPropertyValue('--hf-table-paper-zoom')
+
+      again()
+
+      return { again, scroller, seen, sizes, unmount, zoom }
+    }
+
+    it('measures the table in the room of the paper, without the rules for columns that stay', () => {
+      const { seen } = print(500, { className: 'hf-data-table-sticky' })
+
+      expect(seen).toEqual([{ measuring: '', room: '558px' }])
+    })
+
+    it('leaves a table that fits at its size, also one that is wider with room for its names', () => {
+      const { scroller, zoom } = print(558, { named: 600 })
+
+      expect(zoom()).toBe('')
+      expect(scroller.hasAttribute('data-paper')).toBe(false)
+      expect(scroller.hasAttribute('data-measuring')).toBe(false)
+      expect(scroller.style.inlineSize).toBe('')
+    })
+
+    it('measures a table that is too wide again, with room for its names', () => {
+      const { scroller, seen, zoom } = print(631, { named: 663 })
+
+      expect(seen).toEqual([
+        { measuring: '', room: '558px' },
+        { measuring: 'paper', room: '558px' },
+      ])
+      expect(zoom()).toBe('0.84')
+      // The rules for paper give the names that room too.
+      expect(scroller.hasAttribute('data-paper')).toBe(true)
+      expect(scroller.hasAttribute('data-measuring')).toBe(false)
+      expect(scroller.style.inlineSize).toBe('')
+    })
+
+    it.each([
+      { name: 'closed', open: undefined },
+      { name: 'open', open: '' },
+    ])('counts the columns behind a button, and leaves it $name', ({ open }) => {
+      const shown: boolean[] = []
+
+      vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+        shown.push(this.closest('.hf-data-table-more')!.hasAttribute('data-open'))
+
+        return 600
+      })
+
+      const { container } = render(
+        <div className="hf-data-table-more" data-open={open}>
+          <TableScroll className="hf-table-container" label="De clubs">
+            <table className="hf-data-table" />
+          </TableScroll>
+        </div>,
+      )
+
+      act(() => {
+        window.dispatchEvent(new Event('beforeprint'))
+      })
+
+      expect(shown).toEqual([true, true])
+      expect(container.querySelector('.hf-data-table-more')!.getAttribute('data-open')).toBe(open ?? null)
+    })
+
+    it.each([
+      { expected: '0.99', width: 559 },
+      { expected: '0.88', width: 631 },
+      { expected: '0.84', width: 663 },
+      { expected: '0.8', width: 900 },
+    ])('makes a table of $width pixels $expected of its size', ({ expected, width }) => {
+      expect(print(width).zoom()).toBe(expected)
+    })
+
+    it('does not give the names that room when it checks on screen, after a print, whether the table fits', () => {
+      stubLayout(300, 300)
+      const { scroller } = print(631, { className: 'hf-data-table-sticky' })
+      const measured: (null | string)[] = []
+
+      vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
+        measured.push(this.getAttribute('data-measuring'))
+
+        return 400
+      })
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300)
+      act(() => observers.forEach((notify) => notify()))
+
+      expect(scroller.hasAttribute('data-paper')).toBe(true)
+      expect(measured).toEqual([null, ''])
+    })
+
+    it('forgets the size of an earlier print once the table fits', () => {
+      const { again, scroller, sizes, zoom } = print(631)
+
+      sizes.width = 558
+      again()
+
+      expect(zoom()).toBe('')
+      expect(scroller.hasAttribute('data-paper')).toBe(false)
+    })
+
+    it('stops listening once the table is gone', () => {
+      const { again, seen, unmount } = print(500)
+
+      unmount()
+      again()
+
+      expect(seen).toHaveLength(1)
+    })
+  })
+
   it('is the block of every table of its own, and not of the tables of a group', () => {
     const table = (
       <DataTable caption="Winst" columns={['Winst', 'Keer']} rows={[{ cells: [1], header: '1–0' }]} sortable={false} />

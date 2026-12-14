@@ -1763,6 +1763,7 @@
 - **Later:** zie _Elke tabel van `DataTable` die een lijst is, sorteert standaard_ (17 november 2026): een tabel sorteert niet meer op aanvraag maar standaard, ook een tabel met tekst, een derde klik zet de tabel terug in de volgorde van de pagina, en gelijke waarden staan op de gegeven volgorde, behalve in een tabel met getallen, waar de eerste kolom nog beslist.
 - **Later:** zie _Een kolom die op datum sorteert zegt "van oud naar nieuw"_ (30 november 2026): een kolom met `date` heeft eigen woorden voor de richting.
 - **Later:** sinds 30 november 2026 hebben de cijferkolommen op elke breedte dezelfde ruimte (#1782); zie _Tussen twee cijferkolommen staat op elke breedte 16 pixels_.
+- **Later:** op papier zijn de sorteerknoppen niet onderstreept (#2112); zie _Op papier schuift een tabel niet, en een te brede tabel wordt kleiner_.
 
 ## De schakelaar is een baan met een schuivende knop
 
@@ -3944,6 +3945,7 @@
   De paginering blijft onderstreept, de sorteerknoppen houden hun lijn en krijgen onder de muis de lijn van 1,5 pixel.
 - **Waarom:** het zijn bediening, geen inhoud, en de huidige pagina is er al zichtbaar gemarkeerd met een lijn of gewicht.
 - **Alternatieven:** ook deze links gelijk trekken met de regel voor inhoud; de paginering zonder lijn in rust.
+- **Later:** op papier hebben de sorteerknoppen geen lijn (#2112); zie _Op papier schuift een tabel niet, en een te brede tabel wordt kleiner_.
 
 ## In een kaart of rij die een link is, is alleen de tekst die het doel noemt onderstreept
 
@@ -5472,6 +5474,7 @@
 - **Later:** sinds 1 december 2026 kan een kolom pas achter "Toon meer" gaan waar het blok nog smaller is dan 25rem (#1851); zie _Een kolom kan pas op een smaller blok achter "Toon meer" gaan_.
 - **Later:** sinds 5 december 2026 staat ook de tabel van `MatchPenaltySeries` in `TableScroll` (#1792); zie _Met grote tekst past de pagina van een wedstrijd op een telefoon_.
 - **Later:** sinds 13 december 2026 kan een ranglijst die al haar kolommen nodig heeft, plaats en naam in beeld houden terwijl de cijfers schuiven (#2043); zie _Een ranglijst kan plaats en naam vastzetten terwijl de cijfers schuiven_.
+- **Later:** op papier verbergt `DataTable.More` geen kolommen (#2112); zie _Op papier schuift een tabel niet, en een te brede tabel wordt kleiner_.
 
 ## Twee kaarten staan pas naast elkaar als elk zo breed is als op een telefoon
 
@@ -5816,6 +5819,7 @@
   De grenzen liggen een stap boven die breedtes, zodat een ander lettertype of een iets langer getal de tabel niet weer laat schuiven.
 - **Alternatieven:** kolommen met een eigen breedte (`more: '21rem'`): een container query kan geen waarde van een eigenschap lezen, dus elke breedte vraagt een regel in de CSS; één grens voor alle kolommen (op een telefoon van 360 pixels verliest een veldspeler dan de minuten terwijl ze passen); de tabel op een telefoon laten schuiven (cijfers vallen dan buiten beeld).
 - **Nadeel:** een kolom met een stap heeft de knop alleen als de tabel ook een kolom met `more: true` heeft; zonder zo'n kolom is er geen `DataTable.More`, en zou de knop er al staan waar nog niets verborgen is.
+- **Later:** kolommen gaan alleen op het scherm achter de knop (#2112); zie _Op papier schuift een tabel niet, en een te brede tabel wordt kleiner_.
 
 ## `BarChart` kan twee staven naast elkaar op een plek zetten, op één schaal
 
@@ -6680,6 +6684,7 @@
   Zie _Een sorteerknop met focus is met zijn focusrand helemaal te zien_ (13 december 2026, #2051).
 - **Later:** een tabel die zonder de kleinste breedte van de naam past, schuift sinds 14 december 2026 niet meer.
   Zie _Een tabel met vaste kolommen schuift niet als ze in haar vlak past_ (#2079).
+- **Later:** op papier staat niets vast (#2112); zie _Op papier schuift een tabel niet, en een te brede tabel wordt kleiner_.
 
 ## De namen van de vlakken in `BarChart` hebben zeven breedtestappen
 
@@ -7089,6 +7094,7 @@
   Daardoor bleef een tabel schuiven die zonder die breedte paste.
   Op de breedtes waar ze nu past, staan er wel meer namen op twee regels.
 - **Alternatieven:** de kleinste breedte weghalen (bij de Eredivisie op een telefoon staan dan 18 van de 33 clubs op twee regels, tegen nu 4); de kleinste breedte verlagen (de fout verschuift naar andere vensters); de `tabindex` even weghalen (de focus gaat verloren).
+- **Later:** bij het afdrukken meet `TableScroll` elke tabel nog een keer, op de ruimte van het vel (#2112); zie _Op papier schuift een tabel niet, en een te brede tabel wordt kleiner_.
 
 ## De regels voor grafieken staan in een hoofdstuk van de checklist, en een test meet de tonen
 
@@ -7154,6 +7160,7 @@
   Een hulpklasse zoals `hf-visually-hidden` blijft het sterkst.
   De oudere regels voor papier in `heading.css`, `top-link.css`, `card-share.css` en `page.css` staan nog in hun eigen laag.
 - **Alternatieven:** één groot printbestand (loopt achter op de componenten); de regels in de laag van het component (dan moet elke regel voor papier zwaarder zijn dan de regel voor het scherm).
+- **Later:** `TableScroll` meet een tabel voor papier terwijl de pagina nog op het scherm is, en de regel die daarbij hoort, staat daarom in `hf.components` (#2112); zie _Op papier schuift een tabel niet, en een te brede tabel wordt kleiner_.
 - **Later:** een blok dat bij geen component hoort en niet op papier mag, krijgt de klasse `hf-screen-only` (14 december 2026, #2111).
   Die regel voor papier staat in `hf.utilities`, in `src/utilities/screen-only.css`; zie _Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst_.
 
@@ -7188,6 +7195,29 @@
 - **Nadeel:** sommige pagina’s worden een of twee vellen langer.
   Een browser zonder `::details-content` drukt de uitklappers dicht af, met hun pijl.
 - **Alternatieven:** afdrukken wat de lezer open had staan; de uitklappers vlak voor het afdrukken met een script openen (meer code, en daarna weer dichtdoen).
+
+## Op papier schuift een tabel niet, en een te brede tabel wordt kleiner
+
+- **Datum:** 14 december 2026
+- **Besluit:** op papier wordt niets zijwaarts afgesneden, en een te brede tabel wordt kleiner (#2112).
+  - **Niet schuiven:** het vlak om een tabel schuift op papier niet.
+    Een tabel die de lezer opzij had geschoven, begint bij de eerste kolom.
+  - **Niets vast en niets verborgen:** de regels die kolommen vastzetten of achter "Toon meer" verbergen, staan in `@media screen`.
+    Op papier zijn alle kolommen er, zonder de knop.
+  - **Kleiner:** `TableScroll` meet bij `beforeprint` elke tabel in een eigen schuifvlak op 558 pixels, de ruimte in een kaart op A4 staand met marges van 1,27 cm.
+    De kolommen achter "Toon meer" (`DataTable.More`) tellen daarbij mee.
+    Is de tabel dan breder, dan krijgt ze `zoom`, tot niet minder dan 80 procent.
+    Een tabel die past, houdt haar maat.
+  - **Namen op één regel:** een te brede tabel met vaste kolommen houdt voor de namen 8 em vrij, zoals op een telefoon.
+    De eeuwige Eredivisiestand komt daarmee op 83 procent, met de meeste clubs op één regel.
+    Tijdens het meten geldt dit door `data-measuring="paper"`, een regel in `hf.components`, want de pagina is dan nog op het scherm.
+  - **Sorteren:** de kop van een kolom die sorteert, heeft op papier geen onderstreping.
+    Het pijltje van de gesorteerde kolom blijft.
+- **Waarom:** op papier kun je niet schuiven en niet op een knop drukken.
+  CSS kan niet zien of een tabel te breed is, en Firefox past op papier geen containerquery toe.
+- **Nadeel:** het verkleinen werkt niet zonder JavaScript.
+  De ruimte is die van A4 staand: met ander papier of andere marges kan een brede tabel net niet passen.
+- **Alternatieven:** liggend afdrukken (de lezer moet het zelf kiezen); kolommen weglaten; een vaste `zoom` voor tabellen met veel kolommen (verkleint ook een tabel die past); zonder de 8 em op 88 procent (dan breken veel namen, ook "sc Heerenveen").
 
 ## Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst
 

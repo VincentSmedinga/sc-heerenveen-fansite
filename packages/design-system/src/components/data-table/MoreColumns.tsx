@@ -12,6 +12,7 @@ import { classNames } from '../classNames'
  * goes with it). A table of numbers and a table with text both take it. It is written as
  * `DataTable.More`.
  *
+ * On paper every column is there too, and so is no button.
  * Where the room is, the columns are always there and the button is hidden. The room is that of
  * the block itself, not of the screen, as with the columns that fold (see data-table.css), so
  * it is right in a narrow column on a wide screen too. Without JavaScript every column is there
