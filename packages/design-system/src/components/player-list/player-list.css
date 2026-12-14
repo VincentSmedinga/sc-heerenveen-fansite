@@ -51,8 +51,8 @@
    *
    * Three rows stand side by side as inline blocks, not in CSS columns: WebKit, so Safari,
    * prints no columns at all. The order is then left to right and on to the next line, not down
-   * a column. An inline block does not break, so a name and the line under it stay on one sheet.
-   * A third is written as 33.33%: a hair less, so three always fit on a line.
+   * a column. An inline block does not break, so a name and the line under it stay on one
+   * sheet. A third is written as 33.33%: a hair less, so three always fit on a line.
    */
   @media print {
     .hf-player-list-container {

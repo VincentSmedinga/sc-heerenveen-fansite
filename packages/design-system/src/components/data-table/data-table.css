@@ -776,7 +776,7 @@
       overflow: visible;
     }
 
-    /* The names of a table with columns that stay (`data-paper`) keep their room, as measured. */
+    /* The names of a table with columns that stay (`data-paper`) keep their measured room. */
     .hf-table-scroll[data-paper] > .hf-data-table-sticky tbody th {
       min-inline-size: 8em;
     }

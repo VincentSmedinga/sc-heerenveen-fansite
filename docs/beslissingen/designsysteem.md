@@ -7219,7 +7219,9 @@
 - **Nadeel:** het verkleinen werkt niet zonder JavaScript.
   De ruimte is die van A4 staand: met ander papier of andere marges kan een brede tabel net niet passen.
 - **Alternatieven:** liggend afdrukken (de lezer moet het zelf kiezen); kolommen weglaten; een vaste `zoom` voor tabellen met veel kolommen (verkleint ook een tabel die past); zonder de 8 em op 88 procent (dan breken veel namen, ook "sc Heerenveen").
-- **Later:** sinds 14 december 2026 is de tekst op papier kleiner (#2128). `TableScroll` meet op 644 pixels van het scherm, voor 564 op papier, en een tabel met vaste kolommen altijd met de ruimte voor de namen. De eeuwige stand komt op 95 procent.
+- **Later:** sinds 14 december 2026 is de tekst op papier kleiner (#2128).
+  `TableScroll` meet op 644 pixels van het scherm, voor 564 op papier, en een tabel met vaste kolommen altijd met de ruimte voor de namen.
+  De eeuwige stand komt op 95 procent.
   Zie _Op papier is de tekst 87,5 procent van de maat op het scherm_.
 
 ## Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst
