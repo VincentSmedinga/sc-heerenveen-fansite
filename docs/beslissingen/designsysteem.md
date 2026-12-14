@@ -6606,6 +6606,8 @@
 - **Later:** zie _De wedstrijden onder een doelpuntenmaker zijn een lijst met lijnen, geen tabel_ (13 december 2026, #2087): onder de pijl staat een lijst met per wedstrijd de datum en de doelpunten op een tweede regel, en de datum staat niet meer onder de namen.
   De pijl, de rij en het getinte blok blijven zoals hier.
 - **Later:** zie _Het blok onder een doelpuntenmaker begint ook op een telefoon bij de naam_ (13 december 2026, #2087): het blok neemt niet meer onder 26 rem de hele breedte, maar pas onder 14 rem.
+- **Later:** op papier staan de pijl en haar kolom er niet (14 december 2026, #2111).
+  Een geopende rij staat er wel; zie _Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst_.
 
 ## Past een waarde niet naast haar term of antwoord, dan staat ze eronder
 
@@ -7150,6 +7152,8 @@
   Een hulpklasse zoals `hf-visually-hidden` blijft het sterkst.
   De oudere regels voor papier in `heading.css`, `top-link.css`, `card-share.css` en `page.css` staan nog in hun eigen laag.
 - **Alternatieven:** één groot printbestand (loopt achter op de componenten); de regels in de laag van het component (dan moet elke regel voor papier zwaarder zijn dan de regel voor het scherm).
+- **Later:** een blok dat bij geen component hoort en niet op papier mag, krijgt de klasse `hf-screen-only` (14 december 2026, #2111).
+  Die regel voor papier staat in `hf.utilities`, in `src/utilities/screen-only.css`; zie _Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst_.
 
 ## Op papier zijn de pagina, de kaarten en de spelerslijst gewone blokken
 
@@ -7174,7 +7178,8 @@
 - **Besluit:** een afdruk heeft geen menu's en knoppen, en toont de keuze die je maakte als tekst (#2111).
   - Weg zijn het hoofdmenu en de submenu's, het menu in de footer, "Op deze pagina" en de ronde knoppen in de kop en onderaan.
     Ook weg zijn de links "Vorige" en "Volgende", het formulier op de zoekpagina van de wedstrijden en de pijltjes bij de doelpuntenmakers.
-  - Elke knop (`button`) is weg, behalve een knop in de kop van een kolom: die bevat de naam van de kolom.
+  - Elke knop (`button`) is weg.
+    Twee houden hun tekst: een knop in de kop van een kolom bevat de naam van de kolom, en de gekozen optie van een schakelaar zegt wat je koos.
   - De seizoenkiezer is een regel tekst, zoals "Seizoen 2004/05".
   - Van een schakelaar staat alleen de keuze er, achter de naam van de groep: "Welke wedstrijden · Eredivisie".
   - "Pagina 2 van 5" blijft, de gekozen filters van de zoekpagina ook, zonder kruisje.
@@ -7186,7 +7191,7 @@
 ## De seizoenkiezer zet voor papier een tweede regel tekst neer
 
 - **Datum:** 14 december 2026
-- **Besluit:** `SeasonPicker` zet naast het formulier een regel met het gekozen seizoen, die alleen op papier te zien is.
+- **Besluit:** `SeasonPicker` zet na het formulier een regel met het gekozen seizoen, die alleen op papier te zien is.
   Op papier is het formulier weg.
   Een keuze waarin het woord van de lijst al staat, zoals "Alle seizoenen", staat er alleen.
 - **Waarom:** het label is verborgen met een hulpklasse, en die kan een regel voor papier niet ongedaan maken.

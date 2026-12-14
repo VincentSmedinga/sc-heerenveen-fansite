@@ -12,7 +12,7 @@ describe('hf-screen-only', () => {
     )
   })
 
-  it('is in the strongest layer, so no component can show it on paper', () => {
+  it('is in the strongest layer, above the rules of the components', () => {
     expect(read('../index.css')).toContain("@import url('./utilities/screen-only.css');")
   })
 })
