@@ -112,6 +112,7 @@ const discussions: PublicDiscussion[] = [
 
 /** A season without matches, a table or a page that was read: the importer has not run yet. */
 const noMatchData: MatchData = {
+  announcements: [],
   coaches: [],
   edited: false,
   groupStandings: [],
@@ -180,6 +181,31 @@ afterEach(() => {
 })
 
 describe('the homepage', () => {
+  it('does not show a match that is drawn and has two possible opponents, also as the first to come', async () => {
+    vi.mocked(getHeadlines).mockResolvedValue(headlines)
+    vi.mocked(getMatchData).mockResolvedValue({
+      ...matchData,
+      announcements: [
+        {
+          competition: 'KNVB Beker',
+          dateText: '24 oktober 2026',
+          home: true,
+          kickoffAt: null,
+          matchDate: '2026-10-24',
+          opponent: "Excelsior '31 of N.E.C.",
+          round: 'Achtste finale',
+          stadium: null,
+        },
+      ],
+    })
+
+    const html = await render()
+
+    expect(html).toContain('id="matches-heading"')
+    expect(html).not.toContain('Excelsior')
+    expect(html).not.toContain('Achtste finale')
+  })
+
   it('has one h1, for screen readers only, and an h2 for the news, the discussions, the matches, the table and the podcasts, and no heading for a day', async () => {
     vi.mocked(getHeadlines).mockResolvedValue(headlines)
 

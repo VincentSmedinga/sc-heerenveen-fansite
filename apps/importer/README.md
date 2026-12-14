@@ -1633,16 +1633,28 @@ Alleen een gespeelde wedstrijd houdt het seizoen tegen: een wedstrijd met een sc
 
 Een wedstrijd van sc Heerenveen zonder score die we niet kunnen lezen, laat de import weg (#1979).
 Dat kan een datum, een tijd, een tegenstander of een ronde zijn, op elke pagina die de import leest.
-Een tegenstander als `[[Excelsior '31]] of [[N.E.C.]]`, voordat de vorige ronde is gespeeld, is zo'n wedstrijd.
 De rest van het seizoen wordt bewaard en de lezing telt als geslaagd: `failures_in_a_row` gaat naar 0.
 De waarschuwing staat in de uitvoer van de run en in `match_imports.last_warning`:
 
 ```text
-Matches 2026/27: warning, left out, no score yet: Achtste finale (KNVB Beker) has two possible opponents: 'Excelsior '31 of N.E.C.'
+Matches 2026/27: warning, left out, no score yet: Achtste finale (KNVB Beker) has a date we do not know: 'half januari'
 ```
 
 Staat de wedstrijd al in de database, dan blijft hij zoals hij is, en ziet de import hem niet als verwijderd.
 De controles draaien zoals altijd: mist een controle een weggelaten wedstrijd, dan faalt hij.
+
+Na een loting is de tegenstander soms nog een van twee clubs, zoals `[[Excelsior '31]] of [[N.E.C.]]`.
+Op de pagina's van de competitie, de beker en de play-offs komt zo'n wedstrijd zonder score als aankondiging in de tabel `match_announcements` (#1980).
+Dat geeft geen waarschuwing, en de kaart Programma op de site toont de aankondiging.
+
+- De tegenstander is de tekst van Wikipedia zonder de links, zoals "Excelsior '31 of N.E.C.".
+- Bij een uitwedstrijd blijft het stadion leeg, want dat hangt af van wie de vorige ronde wint.
+- Elke geslaagde lezing vervangt de aankondigingen van het seizoen, in dezelfde transactie als de wedstrijden.
+- Heeft `matches` al een wedstrijd van die competitie en ronde, dan komt er geen aankondiging, en blijft die wedstrijd zoals hij is.
+- Noemt Wikipedia daarna één club, dan staat de wedstrijd na die lezing in `matches` en is de aankondiging weg.
+- Is er nog iets anders dat we niet kunnen lezen, of is de wedstrijd uitgesteld, dan laat de import hem weg met een waarschuwing.
+- Staat sc Heerenveen zelf met `of` naast een andere club, dan is het nog niet onze wedstrijd.
+  De import bewaart dan niets, en de rest van het seizoen komt wel binnen.
 
 Een pagina van de beker die er wel is maar nog geen wedstrijdsjabloon heeft, zoals vroeg in een seizoen, telt als nog geen bekerwedstrijd.
 Heeft de import eerder bekerwedstrijden van die pagina gelezen, dan is zo'n pagina veranderd en houdt ze de import tegen.

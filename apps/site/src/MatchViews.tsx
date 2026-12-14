@@ -1,5 +1,6 @@
 import type {
   PublicMatch,
+  PublicMatchAnnouncement,
   PublicPlayerStats,
   PublicStaff,
   PublicStandingsRow,
@@ -855,6 +856,7 @@ export function MatchLegend({ matches }: { matches: readonly MatchLineMatch[] })
  * abbreviations of these matches.
  */
 export function MatchLines({
+  announcements = [],
   gameLinks,
   liveReports,
   matches,
@@ -863,6 +865,11 @@ export function MatchLines({
   reportAddresses,
   withCompetition = true,
 }: {
+  /**
+   * The matches that are drawn and have no opponent yet (#1980, see `announcementsAhead`).
+   * Each is a line between the matches, by its date, with no link.
+   */
+  announcements?: readonly PublicMatchAnnouncement[]
   /**
    * The links to the games of Fans that are open, by `<competition>|<round>` (see
    * `openGameLinks`): they stand under the line of their match.
@@ -889,33 +896,58 @@ export function MatchLines({
   reportAddresses?: ReadonlyMap<string, string> | undefined
   withCompetition?: boolean
 }) {
+  const lines = matches.map((match) => {
+    const key = `${match.competition}|${match.round}`
+    const reportHref = reportAddresses?.get(key)
+    const previewHref = reportHref === undefined ? previewAddresses?.get(key) : undefined
+    const withDetails = !hasBegun(match, now)
+
+    return {
+      matchDate: match.matchDate,
+      node: (
+        <List.Item key={`${match.competition}-${match.round}`}>
+          <MatchLine
+            attendance={withDetails ? match.attendance : undefined}
+            live={liveReports?.has(key) === true}
+            match={match}
+            now={now}
+            preview={previewHref !== undefined}
+            referee={withDetails ? match.referee : undefined}
+            reportHref={reportHref ?? previewHref}
+            withCompetition={withCompetition}
+            withStadium={withDetails}
+          />
+          <GameLinks items={gameLinks?.get(key) ?? []} />
+        </List.Item>
+      ),
+    }
+  })
+  // Each announcement goes before the first match of a later day. The matches keep the order
+  // they came in, and the announcements are only for Programma, which runs from early to late.
+  for (const announced of announcements) {
+    const later = lines.findIndex((line) => line.matchDate > announced.matchDate)
+
+    lines.splice(later === -1 ? lines.length : later, 0, {
+      matchDate: announced.matchDate,
+      node: (
+        <List.Item key={`aankondiging-${announced.competition}-${announced.round}`}>
+          <Match
+            {...matchMoment({ ...announced, status: 'scheduled' }, now)}
+            competition={withCompetition ? announced.competition : undefined}
+            home={announced.home}
+            opponent={announced.opponent}
+            round={announced.round}
+            stadium={announced.stadium}
+            status="scheduled"
+          />
+        </List.Item>
+      ),
+    })
+  }
+
   return (
     <>
-      <List role="list">
-        {matches.map((match) => {
-          const key = `${match.competition}|${match.round}`
-          const reportHref = reportAddresses?.get(key)
-          const previewHref = reportHref === undefined ? previewAddresses?.get(key) : undefined
-          const withDetails = !hasBegun(match, now)
-
-          return (
-            <List.Item key={`${match.competition}-${match.round}`}>
-              <MatchLine
-                attendance={withDetails ? match.attendance : undefined}
-                live={liveReports?.has(key) === true}
-                match={match}
-                now={now}
-                preview={previewHref !== undefined}
-                referee={withDetails ? match.referee : undefined}
-                reportHref={reportHref ?? previewHref}
-                withCompetition={withCompetition}
-                withStadium={withDetails}
-              />
-              <GameLinks items={gameLinks?.get(key) ?? []} />
-            </List.Item>
-          )
-        })}
-      </List>
+      <List role="list">{lines.map((line) => line.node)}</List>
       <MatchLegend matches={matches} />
     </>
   )
