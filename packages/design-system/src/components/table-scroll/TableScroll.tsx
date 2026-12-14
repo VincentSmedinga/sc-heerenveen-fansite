@@ -95,8 +95,9 @@ const leastPaperZoom = 0.8
  * only the rules for paper use (data-table.css). The block gets the room of the paper for a
  * moment, so the table folds and wraps as it does there. A table that then fits keeps its
  * size. One that is still wider than that room shrinks to it, but not below `leastPaperZoom`.
- * It gets `data-paper`, which gives its names the least width they have on a phone, so it is
- * measured once more. CSS can't tell the two apart.
+ * On paper its names keep the least width they have on a phone, so it is measured once more
+ * with that width, and it gets `data-paper`, which gives the names that width there. CSS can't
+ * tell a table that fits from one that is too wide.
  */
 const fitToPaper = (block: HTMLElement) => {
   const table = block.querySelector<HTMLElement>(':scope > table')
@@ -105,9 +106,15 @@ const fitToPaper = (block: HTMLElement) => {
     return
   }
 
-  const widthOnPaper = () =>
+  // With `names`, the names have their least width on paper (data-table.css). The value of
+  // `data-measuring` says so only while this measures, never while `tableFits` does.
+  const widthOnPaper = ({ names = false } = {}) =>
     measure(block, () => {
       const { inlineSize } = block.style
+
+      if (names) {
+        block.setAttribute('data-measuring', 'paper')
+      }
 
       block.style.inlineSize = `${paperRoom}px`
       const { offsetWidth } = table
@@ -123,10 +130,10 @@ const fitToPaper = (block: HTMLElement) => {
     return
   }
 
-  block.setAttribute('data-paper', '')
   // Rounded down, so the table is never a fraction of a pixel too wide.
-  const zoom = Math.max(leastPaperZoom, Math.floor((paperRoom / widthOnPaper()) * 100) / 100)
+  const zoom = Math.max(leastPaperZoom, Math.floor((paperRoom / widthOnPaper({ names: true })) * 100) / 100)
 
+  block.setAttribute('data-paper', '')
   block.style.setProperty('--hf-table-paper-zoom', String(zoom))
 }
 

@@ -664,11 +664,11 @@
   }
 
   /*
-   * A table with columns that stay that is too wide for paper (`data-paper`) keeps the room
-   * that its names have on a phone, so a club is on one line. This is for `TableScroll` while
-   * it measures such a table; the rule for paper itself is at the end of this file.
+   * A table with columns that stay that is too wide for paper keeps the room that its names
+   * have on a phone, so a club is on one line. This rule is for `TableScroll` while it
+   * measures such a table for paper; the rule for paper itself is at the end of this file.
    */
-  .hf-table-scroll[data-measuring][data-paper] > .hf-data-table-sticky tbody th {
+  .hf-table-scroll[data-measuring='paper'] > .hf-data-table-sticky tbody th {
     min-inline-size: 8em;
   }
 
@@ -776,7 +776,7 @@
       overflow: visible;
     }
 
-    /* The names of a table that is too wide keep their room (see `data-paper` above). */
+    /* The names of a table that is too wide (`data-paper`) keep their room, as measured. */
     .hf-table-scroll[data-paper] > .hf-data-table-sticky tbody th {
       min-inline-size: 8em;
     }

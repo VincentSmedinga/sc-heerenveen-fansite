@@ -7184,7 +7184,7 @@
     Een tabel die past, houdt haar maat.
   - **Namen op één regel:** een te brede tabel met vaste kolommen houdt voor de namen 8 em vrij, zoals op een telefoon.
     De eeuwige Eredivisiestand komt daarmee op 83 procent, met de meeste clubs op één regel.
-    De regel die dit tijdens het meten doet, staat in `hf.components`, want ze geldt dan nog voor het scherm.
+    Tijdens het meten geldt dit door `data-measuring="paper"`, een regel in `hf.components`, want de pagina is dan nog op het scherm.
   - **Sorteren:** de kop van een kolom die sorteert, heeft op papier geen onderstreping.
     Het pijltje van de gesorteerde kolom blijft.
 - **Waarom:** op papier kun je niet schuiven en niet op een knop drukken.

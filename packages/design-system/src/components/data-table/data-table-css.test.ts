@@ -321,9 +321,7 @@ describe('data-table.css', () => {
       const before = css.slice(0, css.indexOf('@layer hf.print'))
 
       expect(print()).toMatch(new RegExp(`\\.hf-table-scroll\\[data-paper\\] > ${names.source}`, 'u'))
-      expect(before).toMatch(
-        new RegExp(`\\.hf-table-scroll\\[data-measuring\\]\\[data-paper\\] > ${names.source}`, 'u'),
-      )
+      expect(before).toMatch(new RegExp(`\\.hf-table-scroll\\[data-measuring='paper'\\] > ${names.source}`, 'u'))
     })
 
     it('has every column behind "Toon meer", and no button', () => {

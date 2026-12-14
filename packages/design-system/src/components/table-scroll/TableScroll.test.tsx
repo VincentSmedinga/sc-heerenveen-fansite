@@ -178,16 +178,16 @@ describe('TableScroll', () => {
     // A table that is `width` wide while its block has the room of the paper, and `named` wide
     // once its names have their least width.
     const print = (width: number, { className = 'hf-data-table', named = width } = {}) => {
-      const seen: { measuring: boolean; paper: boolean; room: string }[] = []
+      const seen: { measuring: null | string; room: string }[] = []
       const sizes = { named, width }
 
       vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
         const scroller = this.parentElement!
-        const paper = scroller.hasAttribute('data-paper')
+        const measuring = scroller.getAttribute('data-measuring')
 
-        seen.push({ measuring: scroller.hasAttribute('data-measuring'), paper, room: scroller.style.inlineSize })
+        seen.push({ measuring, room: scroller.style.inlineSize })
 
-        return paper ? sizes.named : sizes.width
+        return measuring === 'paper' ? sizes.named : sizes.width
       })
 
       const { container, unmount } = render(
@@ -211,7 +211,7 @@ describe('TableScroll', () => {
     it('measures the table in the room of the paper, without the rules for columns that stay', () => {
       const { seen } = print(500, { className: 'hf-data-table-sticky' })
 
-      expect(seen).toEqual([{ measuring: true, paper: false, room: '558px' }])
+      expect(seen).toEqual([{ measuring: '', room: '558px' }])
     })
 
     it('leaves a table that fits at its size, also one that is wider with room for its names', () => {
@@ -227,8 +227,8 @@ describe('TableScroll', () => {
       const { scroller, seen, zoom } = print(631, { named: 663 })
 
       expect(seen).toEqual([
-        { measuring: true, paper: false, room: '558px' },
-        { measuring: true, paper: true, room: '558px' },
+        { measuring: '', room: '558px' },
+        { measuring: 'paper', room: '558px' },
       ])
       expect(zoom()).toBe('0.84')
       // The rules for paper give the names that room too.
@@ -244,6 +244,23 @@ describe('TableScroll', () => {
       { expected: '0.8', width: 900 },
     ])('makes a table of $width pixels $expected of its size', ({ expected, width }) => {
       expect(print(width).zoom()).toBe(expected)
+    })
+
+    it('does not give the names that room when it checks on screen, after a print, whether the table fits', () => {
+      stubLayout(300, 300)
+      const { scroller } = print(631, { className: 'hf-data-table-sticky' })
+      const measured: (null | string)[] = []
+
+      vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
+        measured.push(this.getAttribute('data-measuring'))
+
+        return 400
+      })
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(300)
+      act(() => observers.forEach((notify) => notify()))
+
+      expect(scroller.hasAttribute('data-paper')).toBe(true)
+      expect(measured).toEqual([null, ''])
     })
 
     it('forgets the size of an earlier print once the table fits', () => {
