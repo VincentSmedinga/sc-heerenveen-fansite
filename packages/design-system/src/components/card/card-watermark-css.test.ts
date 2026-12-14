@@ -85,10 +85,14 @@ describe('the watermark of a game card in card-watermark.css', () => {
     expect(css).toMatch(/forced-colors: active\) \{\s*display: none;/)
   })
 
-  it('is gone on paper, where Safari would print the mask as a dark block', () => {
+  // Hidden and not removed: with `display: none` on paper, Firefox prints a match page without
+  // its team names, score and pitch (issue 2135). A test cannot see that, so it holds the rule.
+  it('is hidden on paper, where Safari would print the mask as a dark block, and keeps its box', () => {
     const paper = css.slice(css.indexOf('@layer hf.print'))
 
-    expect(paper).toMatch(/@media print \{\s*\.hf-card-game::before \{\s*display: none;\s*\}/)
+    expect(paper).toMatch(
+      /^@layer hf\.print \{\s*@media print \{\s*\.hf-card-game::before \{\s*visibility: hidden;\s*\}\s*\}\s*\}\s*$/u,
+    )
   })
 
   it('takes no clicks, sits under the content and is clipped by the card', () => {
