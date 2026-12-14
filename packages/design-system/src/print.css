@@ -1,9 +1,11 @@
 /*
- * The general rules for paper. A print rule of the design system is in the layer hf.print,
- * which is stronger than the layers of the components and the flow, so it wins over the rules
- * for the screen without a more specific selector. Only the utilities for one element are
- * stronger. What counts for the whole sheet stands here. A component keeps its own rules for
- * paper in its own file, in `@layer hf.print { @media print { … } }`.
+ * The general rules for paper. A new print rule of the design system goes in the layer
+ * hf.print, which is stronger than the layers of the components and the flow, so it wins over
+ * the rules for the screen without a more specific selector. Only the utilities for one element
+ * are stronger. What counts for the whole sheet stands here. A component keeps its own rules
+ * for paper in its own file, in `@layer hf.print { @media print { … } }`. The exception is the
+ * place of the teams in match-pitch.css, which has to lose against a container query. Some
+ * older print rules still stand in the layer of their component.
  *
  * Paper is light, also for a visitor who chose dark with the button. The choice stays, so the
  * screen keeps it. The sheet is white, not the colour of the page.
