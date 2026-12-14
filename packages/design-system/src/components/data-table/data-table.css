@@ -485,72 +485,78 @@
     font-size: var(--hf-body-font-size);
   }
 
-  @container hf-data-table-more (inline-size < 25rem) {
-    .hf-data-table-more[data-ready] .hf-data-table-more-button {
-      display: inline-block;
-    }
+  /*
+   * Columns only wait behind the button on a screen. Paper has every column and no button: a
+   * reader can't press it there.
+   */
+  @media screen {
+    @container hf-data-table-more (inline-size < 25rem) {
+      .hf-data-table-more[data-ready] .hf-data-table-more-button {
+        display: inline-block;
+      }
 
-    .hf-data-table-more[data-ready]:not([data-open]) .hf-more-column {
-      display: none;
+      .hf-data-table-more[data-ready]:not([data-open]) .hf-more-column {
+        display: none;
+      }
+
+      /*
+       * With columns behind the button the table fits its block, so it never scrolls: a name
+       * breaks anywhere when it has to, as in the image of a card (see the top of this file).
+       */
+      .hf-data-table-more[data-ready]:not([data-open]) .hf-data-table :is(tbody th, thead th:first-child) {
+        hyphens: auto;
+        max-inline-size: none;
+        overflow-wrap: anywhere;
+      }
+
+      .hf-data-table-more[data-ready]:not([data-open]) .hf-bar-table :is(tbody th, thead th:first-child) {
+        max-inline-size: none;
+        overflow-wrap: anywhere;
+      }
+
+      /* The full stop after the legend moves to the last item that is still there. */
+      .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-closed {
+        display: inline;
+      }
+
+      .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-1 {
+        display: inline;
+      }
     }
 
     /*
-     * With columns behind the button the table fits its block, so it never scrolls: a name
-     * breaks anywhere when it has to, as in the image of a card (see the top of this file).
+     * Columns that go behind the button only where the block is narrower still (`more: 'narrow'`
+     * and `more: 'narrowest'`): a table that is too wide for a phone then loses a column at a
+     * time and no more than it must, as the card Per seizoen of a player needs. The button is
+     * there from the width above, so a column that goes here always has it. Each step takes the
+     * full stop of the legend to the last item that is left (`tableLegend`).
      */
-    .hf-data-table-more[data-ready]:not([data-open]) .hf-data-table :is(tbody th, thead th:first-child) {
-      hyphens: auto;
-      max-inline-size: none;
-      overflow-wrap: anywhere;
+    @container hf-data-table-more (inline-size < 21rem) {
+      .hf-data-table-more[data-ready]:not([data-open]) .hf-more-narrow {
+        display: none;
+      }
+
+      .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-1 {
+        display: none;
+      }
+
+      .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-2 {
+        display: inline;
+      }
     }
 
-    .hf-data-table-more[data-ready]:not([data-open]) .hf-bar-table :is(tbody th, thead th:first-child) {
-      max-inline-size: none;
-      overflow-wrap: anywhere;
-    }
+    @container hf-data-table-more (inline-size < 18rem) {
+      .hf-data-table-more[data-ready]:not([data-open]) .hf-more-narrowest {
+        display: none;
+      }
 
-    /* The full stop after the legend moves to the last item that is still there. */
-    .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-closed {
-      display: inline;
-    }
+      .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-2 {
+        display: none;
+      }
 
-    .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-1 {
-      display: inline;
-    }
-  }
-
-  /*
-   * Columns that go behind the button only where the block is narrower still (`more: 'narrow'`
-   * and `more: 'narrowest'`): a table that is too wide for a phone then loses a column at a
-   * time and no more than it must, as the card Per seizoen of a player needs. The button is
-   * there from the width above, so a column that goes here always has it. Each step takes the
-   * full stop of the legend to the last item that is left (`tableLegend`).
-   */
-  @container hf-data-table-more (inline-size < 21rem) {
-    .hf-data-table-more[data-ready]:not([data-open]) .hf-more-narrow {
-      display: none;
-    }
-
-    .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-1 {
-      display: none;
-    }
-
-    .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-2 {
-      display: inline;
-    }
-  }
-
-  @container hf-data-table-more (inline-size < 18rem) {
-    .hf-data-table-more[data-ready]:not([data-open]) .hf-more-narrowest {
-      display: none;
-    }
-
-    .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-2 {
-      display: none;
-    }
-
-    .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-3 {
-      display: inline;
+      .hf-data-table-more[data-ready]:not([data-open]) .hf-table-legend-stop-3 {
+        display: inline;
+      }
     }
   }
 }
@@ -657,91 +663,130 @@
     isolation: isolate;
   }
 
-  @container hf-table (inline-size >= 14em) {
-    /*
-     * A collapsed border belongs to the table and not to its cell, so it stays behind when a
-     * sticky cell moves, as in Safari, and an opaque cell would hide it. Here the lines between
-     * the rows are the borders of the cells instead.
-     */
-    :where(.hf-table-scroll[tabindex]:not([data-measuring])) > .hf-data-table-sticky {
-      border-collapse: separate;
-      border-spacing: 0;
+  /*
+   * A table with columns that stay that is too wide for paper (`data-paper`) keeps the room
+   * that its names have on a phone, so a club is on one line. This is for `TableScroll` while
+   * it measures such a table; the rule for paper itself is at the end of this file.
+   */
+  .hf-table-scroll[data-measuring][data-paper] > .hf-data-table-sticky tbody th {
+    min-inline-size: 8em;
+  }
 
-      tbody tr > * {
-        border-block-start: 1px solid var(--hf-card-line, var(--hf-colour-border-default));
-      }
-    }
+  /* Only on a screen: paper does not scroll, so no column has to stay. */
+  @media screen {
+    @container hf-table (inline-size >= 14em) {
+      /*
+       * A collapsed border belongs to the table and not to its cell, so it stays behind when a
+       * sticky cell moves, as in Safari, and an opaque cell would hide it. Here the lines between
+       * the rows are the borders of the cells instead.
+       */
+      :where(.hf-table-scroll[tabindex]:not([data-measuring])) > .hf-data-table-sticky {
+        border-collapse: separate;
+        border-spacing: 0;
 
-    /*
-     * The cells that stay are opaque, so no figure shows through them. `:where` keeps the fill
-     * of a highlighted row and of a total above this one.
-     */
-    :where(.hf-table-scroll[tabindex]:not([data-measuring]) > .hf-data-table-sticky) tr > :first-child,
-    :where(.hf-table-scroll[tabindex]:not([data-measuring]) > .hf-data-table-sticky-place) tr > :nth-child(2) {
-      background-color: var(--hf-card-background, var(--hf-colour-background-page));
-      inset-inline-start: 0;
-      position: sticky;
-      z-index: 1;
-    }
-
-    /*
-     * The name stays beside the place, so the column of places has a width that is known
-     * without a script: room for its digits, the space of the cell and the bar of a highlighted
-     * row. It is in em and not ch, because the name is heavier than the place and `ch` would
-     * differ.
-     */
-    :where(.hf-table-scroll[tabindex]:not([data-measuring])) > .hf-data-table-sticky-place {
-      --hf-data-table-place: calc(var(--hf-data-table-place-digits) * 0.65em + 2 * var(--hf-space-s) + 0.25rem);
-
-      tr > :first-child {
-        box-sizing: border-box;
-        inline-size: var(--hf-data-table-place);
-        min-inline-size: var(--hf-data-table-place);
+        tbody tr > * {
+          border-block-start: 1px solid var(--hf-card-line, var(--hf-colour-border-default));
+        }
       }
 
-      /* A pixel over the place, so no figure shows between the two when widths are rounded. */
-      tr > :nth-child(2) {
-        inset-inline-start: calc(var(--hf-data-table-place) - 1px);
+      /*
+       * The cells that stay are opaque, so no figure shows through them. `:where` keeps the fill
+       * of a highlighted row and of a total above this one.
+       */
+      :where(.hf-table-scroll[tabindex]:not([data-measuring]) > .hf-data-table-sticky) tr > :first-child,
+      :where(.hf-table-scroll[tabindex]:not([data-measuring]) > .hf-data-table-sticky-place) tr > :nth-child(2) {
+        background-color: var(--hf-card-background, var(--hf-colour-background-page));
+        inset-inline-start: 0;
+        position: sticky;
+        z-index: 1;
+      }
+
+      /*
+       * The name stays beside the place, so the column of places has a width that is known
+       * without a script: room for its digits, the space of the cell and the bar of a highlighted
+       * row. It is in em and not ch, because the name is heavier than the place and `ch` would
+       * differ.
+       */
+      :where(.hf-table-scroll[tabindex]:not([data-measuring])) > .hf-data-table-sticky-place {
+        --hf-data-table-place: calc(var(--hf-data-table-place-digits) * 0.65em + 2 * var(--hf-space-s) + 0.25rem);
+
+        tr > :first-child {
+          box-sizing: border-box;
+          inline-size: var(--hf-data-table-place);
+          min-inline-size: var(--hf-data-table-place);
+        }
+
+        /* A pixel over the place, so no figure shows between the two when widths are rounded. */
+        tr > :nth-child(2) {
+          inset-inline-start: calc(var(--hf-data-table-place) - 1px);
+        }
+      }
+
+      /*
+       * The columns that stay take at most 65% of the block, so figures are always left to
+       * scroll. A name gets 8em where that fits, so a club is on one line and only a long name
+       * wraps. A table that scrolls gives each column the least it needs, so the name column is
+       * no wider than that, unless a word of a name is longer.
+       */
+      :where(.hf-table-scroll[tabindex]:not([data-measuring]))
+        > .hf-data-table-sticky:not(.hf-data-table-sticky-place)
+        :is(thead, tbody)
+        tr
+        > :first-child,
+      :where(.hf-table-scroll[tabindex]:not([data-measuring]))
+        > .hf-data-table-sticky-place
+        :is(thead, tbody)
+        tr
+        > :nth-child(2) {
+        min-inline-size: min(8em, calc(65cqi - var(--hf-data-table-place, 0px) - 2 * var(--hf-space-s)));
+      }
+
+      /*
+       * A button or a link in a column that scrolls, such as the header of a column that sorts,
+       * can stand under the columns that stay (WCAG 2.4.11). A browser scrolls to it only when
+       * it is outside the block, and the margin then puts it beside those columns, also without
+       * JavaScript. Inside the block but under them, the browser leaves it there, so
+       * `TableScroll` scrolls the block when the keyboard focuses it.
+       */
+      :where(.hf-table-scroll[tabindex]:not([data-measuring]))
+        > .hf-data-table-sticky:not(.hf-data-table-sticky-place)
+        tr
+        > :nth-child(n + 2)
+        :is(a, button),
+      :where(.hf-table-scroll[tabindex]:not([data-measuring]))
+        > .hf-data-table-sticky-place
+        tr
+        > :nth-child(n + 3)
+        :is(a, button) {
+        scroll-margin-inline-start: 65cqi;
       }
     }
+  }
+}
 
+@layer hf.print {
+  @media print {
     /*
-     * The columns that stay take at most 65% of the block, so figures are always left to
-     * scroll. A name gets 8em where that fits, so a club is on one line and only a long name
-     * wraps. A table that scrolls gives each column the least it needs, so the name column is
-     * no wider than that, unless a word of a name is longer.
+     * Paper does not scroll, so no table is cut off at the edge of its block, and one that the
+     * reader scrolled sideways starts at its first column.
      */
-    :where(.hf-table-scroll[tabindex]:not([data-measuring]))
-      > .hf-data-table-sticky:not(.hf-data-table-sticky-place)
-      :is(thead, tbody)
-      tr
-      > :first-child,
-    :where(.hf-table-scroll[tabindex]:not([data-measuring]))
-      > .hf-data-table-sticky-place
-      :is(thead, tbody)
-      tr
-      > :nth-child(2) {
-      min-inline-size: min(8em, calc(65cqi - var(--hf-data-table-place, 0px) - 2 * var(--hf-space-s)));
+    .hf-table-scroll {
+      overflow: visible;
     }
 
-    /*
-     * A button or a link in a column that scrolls, such as the header of a column that sorts,
-     * can stand under the columns that stay (WCAG 2.4.11). A browser scrolls to it only when
-     * it is outside the block, and the margin then puts it beside those columns, also without
-     * JavaScript. Inside the block but under them, the browser leaves it there, so
-     * `TableScroll` scrolls the block when the keyboard focuses it.
-     */
-    :where(.hf-table-scroll[tabindex]:not([data-measuring]))
-      > .hf-data-table-sticky:not(.hf-data-table-sticky-place)
-      tr
-      > :nth-child(n + 2)
-      :is(a, button),
-    :where(.hf-table-scroll[tabindex]:not([data-measuring]))
-      > .hf-data-table-sticky-place
-      tr
-      > :nth-child(n + 3)
-      :is(a, button) {
-      scroll-margin-inline-start: 65cqi;
+    /* The names of a table that is too wide keep their room (see `data-paper` above). */
+    .hf-table-scroll[data-paper] > .hf-data-table-sticky tbody th {
+      min-inline-size: 8em;
+    }
+
+    /* A table that is too wide for the sheet is smaller. TableScroll says how much. */
+    .hf-table-scroll > table {
+      zoom: var(--hf-table-paper-zoom, 1);
+    }
+
+    /* The header of a column that sorts looks like any header: there is nothing to press. */
+    .hf-data-table .hf-data-table-sort {
+      text-decoration: none;
     }
   }
 }
