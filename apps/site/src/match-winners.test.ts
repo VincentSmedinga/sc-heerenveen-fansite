@@ -35,6 +35,8 @@ const played = (goals: Goal[], options: Partial<AllTimeMatch> = {}): AllTimeMatc
   home: true,
   matchDate: '2025-09-12',
   opponent: 'FC Proef',
+  penaltiesAgainst: null,
+  penaltiesFor: null,
   round: 'Speelronde 1',
   season: '2025/26',
   status: 'played',

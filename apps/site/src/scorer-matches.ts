@@ -5,6 +5,7 @@ import type { TopScorersTableGoal, TopScorersTableMatch } from '@fansite/design-
 import { type CompetitionChoice, countsFor } from './competition'
 import { byClock, goalsAddUp, isScoreCertain, scoresAfter } from './goal-score'
 import { formatShortDay } from './match-format'
+import { shootOutOf } from './match-result'
 import { isPlayedWithScore, keyOf } from './matches'
 
 /*
@@ -22,7 +23,17 @@ import { isPlayedWithScore, keyOf } from './matches'
 /** What the lines need of a match of a season. */
 export type ScorerMatch = Pick<
   PublicMatch,
-  'competition' | 'goals' | 'goalsAgainst' | 'goalsFor' | 'home' | 'matchDate' | 'opponent' | 'round' | 'status'
+  | 'competition'
+  | 'goals'
+  | 'goalsAgainst'
+  | 'goalsFor'
+  | 'home'
+  | 'matchDate'
+  | 'opponent'
+  | 'penaltiesAgainst'
+  | 'penaltiesFor'
+  | 'round'
+  | 'status'
 >
 
 type ScorerGoalOfMatch = ScorerMatch['goals'][number]
@@ -74,6 +85,7 @@ export function scorerMatchesOf(
           href,
           id: `${match.competition}|${match.round}`,
           opponent: match.opponent,
+          ...shootOutOf(match),
         },
       ])
     }
@@ -129,6 +141,7 @@ export function substituteMatchesOf(
           href: reportHrefs.get(key),
           id: key,
           opponent: match.opponent,
+          ...shootOutOf(match),
         },
       ]
     })

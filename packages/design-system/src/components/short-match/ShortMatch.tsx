@@ -23,7 +23,7 @@ export type ShortMatchProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'>
   }
 
 /** The shoot-out of a cup match that was level after extra time: both scores, or none. */
-type ShortMatchShootOut =
+export type ShortMatchShootOut =
   | {
       /** The penalties scored by the opponent. */
       penaltiesAgainst: number

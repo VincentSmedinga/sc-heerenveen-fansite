@@ -624,6 +624,29 @@ describe('TopScorersTable with matches', () => {
     expect(first!.querySelector('time')?.getAttribute('datetime')).toBe('2026-10-24')
   })
 
+  it('follows the shoot-out in the result and the colour of a match that had one, won or lost', () => {
+    const [home, away] = matches
+    // A level score, decided on penalties: won away, then lost at home.
+    const shootOuts = [
+      { ...away!, goalsAgainst: 2, goalsFor: 2, id: 3, penaltiesAgainst: 4, penaltiesFor: 5 },
+      { ...home!, goalsAgainst: 1, goalsFor: 1, id: 4, penaltiesAgainst: 3, penaltiesFor: 2 },
+    ]
+    const { container } = render(
+      <TopScorersTable
+        caption={props.caption}
+        rows={[{ goals: 2, players: [{ id: 1, matches: shootOuts, surname: 'Proefman' }], position: 1 }]}
+      />,
+    )
+    const [won, lost] = items(container).map((item) => item.firstElementChild!)
+
+    expect(seen(won!)).toBe('Voorbeeld United uit 2–2')
+    expect(heard(won!)).toContain(', 2 tegen 2, na strafschoppen 4 tegen 5, gewonnen')
+    expect(won!.querySelector('.hf-short-match-win')).not.toBeNull()
+    expect(seen(lost!)).toBe('Testclub thuis 1–1')
+    expect(heard(lost!)).toContain(', 1 tegen 1, na strafschoppen 2 tegen 3, verloren')
+    expect(lost!.querySelector('.hf-short-match-loss')).not.toBeNull()
+  })
+
   it('says per goal the minute, the score and what it means, and no middle dots', () => {
     const { container } = render(<TopScorersTable caption={props.caption} rows={withMatches} />)
     const [first, second] = items(container)

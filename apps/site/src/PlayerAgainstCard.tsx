@@ -3,6 +3,7 @@ import { Card, hasShortGoal, Heading, List, ShortGoal, ShortMatch, ShowAll, Text
 import type { AgainstMatch } from './player-against'
 
 import { formatShortDay } from './match-format'
+import { shootOutOf } from './match-result'
 import { MetaLine } from './MetaLine'
 
 /** The id of the heading of the card, which the bar "Op deze pagina" links to. */
@@ -97,6 +98,7 @@ export function PlayerAgainstCard({
                 home={match.home}
                 href={matchHref(match)}
                 opponent={match.club}
+                {...shootOutOf(match)}
               />
               <AgainstMeta match={match} />
             </List.Item>

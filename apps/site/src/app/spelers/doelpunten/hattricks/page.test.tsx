@@ -59,6 +59,8 @@ const match = (date: string, goals: Goal[], options: Partial<AllTimeMatch> = {})
   home: true,
   matchDate: date,
   opponent: 'FC Proef',
+  penaltiesAgainst: null,
+  penaltiesFor: null,
   round: 'Speelronde 1',
   season: '1998/99',
   status: 'played',
@@ -165,6 +167,33 @@ describe('the page /spelers/doelpunten/hattricks', () => {
       '22 apr 2005 Pier Proefman (4 doelpunten) Testdorp FC thuis 7–0 , 7 tegen 0, gewonnen',
       '3 okt 1998 Pier Zandstra Nepstad SV uit 4–3 , 4 tegen 3, verloren',
     ])
+  })
+
+  it('follows the shoot-out in the result of a match that had one, won away or lost at home', async () => {
+    const cup = { competition: 'KNVB Beker' as const, goalsAgainst: 3 }
+    vi.mocked(getAllTimeMatches).mockResolvedValue([
+      match('2009-05-17', goalsOf('Proefman', 3), {
+        ...cup,
+        home: false,
+        opponent: 'Nepstad SV',
+        penaltiesAgainst: 4,
+        penaltiesFor: 5,
+      }),
+      match('2008-03-01', goalsOf('Acker', 3), {
+        ...cup,
+        opponent: 'Testdorp FC',
+        penaltiesAgainst: 3,
+        penaltiesFor: 1,
+      }),
+    ])
+    const html = await render()
+
+    expect(rowsOf(html)).toEqual([
+      '17 mei 2009 Pier Proefman Nepstad SV uit 3–3 , 3 tegen 3, na strafschoppen 4 tegen 5, gewonnen',
+      '1 mrt 2008 Pier Acker Testdorp FC thuis 3–3 , 3 tegen 3, na strafschoppen 1 tegen 3, verloren',
+    ])
+    expect(tableOf(html)).toContain('hf-short-match-win')
+    expect(tableOf(html)).toContain('hf-short-match-loss')
   })
 
   it('says the number of goals behind a name from four goals on, and not for three', async () => {
