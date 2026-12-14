@@ -7281,6 +7281,8 @@
 - **Waarom:** 10,5 punt leest goed op papier en scheelt vellen.
   In een smallere kolom zou een brede tabel bovenop de kleinere tekst nog evenveel krimpen als eerst.
 - **Nadeel:** een kop die met de breedte meegroeit, is op papier ongeveer 89 procent.
+  In `rem` is de kolom op papier breder dan op het scherm.
+  Chrome en Safari zetten daardoor de vier kerncijfers van de historie naast elkaar.
 - **Alternatieven:** de maat van nu (12 punt); 75 procent (9 punt, de kleine tekst komt dan onder 8 punt); alles verkleinen met `zoom`, ook beelden en lijnen; de kolom mee laten krimpen (een wedstrijd kost dan een vel meer); de namen op volle grootte laten afbreken (13 van de 33 clubs op twee regels, ook "sc Heerenveen").
 
 ## Op papier staan spelers met drie naast elkaar
