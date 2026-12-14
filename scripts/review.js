@@ -56,6 +56,10 @@ export const servers = [
 
 const [siteServer, storybookServer] = servers
 
+// An empty WORKTREE_NAME keeps the review folder, which is a worktree, on the ports and the
+// database of a normal checkout (see scripts/worktree-env.js): it is for the owner.
+const reviewFolderEnv = { WORKTREE_NAME: '' }
+
 const branchPattern = /^\w[\w./-]*$/
 
 const isBranchName = (name) => branchPattern.test(name) && !name.includes('..') && !/[./]$/.test(name)
@@ -304,9 +308,7 @@ export function buildServerCommand(server, { branch, reviewFolder }, env) {
     args: server.args,
     command: 'pnpm',
     cwd: reviewFolder,
-    // An empty WORKTREE_NAME keeps the review folder, which is a worktree, on the ports and the
-    // database of a normal checkout (see scripts/worktree-env.js): it is for the owner.
-    env: { ...cleanEnv(env), NO_COLOR: '1', REVIEW_BRANCH: branch, WORKTREE_NAME: '' },
+    env: { ...cleanEnv(env), ...reviewFolderEnv, NO_COLOR: '1', REVIEW_BRANCH: branch },
   }
 }
 
@@ -314,12 +316,11 @@ export function buildServerCommand(server, { branch, reviewFolder }, env) {
  * The steps that make the review folder ready, in order. Each is a command; none runs the
  * import, because the headlines come from the last `pnpm run import`. The first step puts the
  * folder on the commit: a new worktree without a branch, or the existing one moved to the
- * commit.
+ * commit. `env` is what a step gets on top of the environment (see stepEnv).
  */
 export function buildSteps({ commit, hasEnv, mainFolder, reviewFolder, worktreeExists }) {
   const short = commit.slice(0, 7)
-
-  return [
+  const steps = [
     ...(worktreeExists
       ? [
           {
@@ -360,6 +361,9 @@ export function buildSteps({ commit, hasEnv, mainFolder, reviewFolder, worktreeE
     { args: ['db:migrate'], command: 'pnpm', cwd: reviewFolder, label: 'Run the migrations' },
     { args: ['db:seed'], command: 'pnpm', cwd: reviewFolder, label: 'Run the seed' },
   ]
+
+  // Without it, the guard of the shared database refuses the migrations and the seed.
+  return steps.map((step) => (step.cwd === reviewFolder ? { ...step, env: reviewFolderEnv } : step))
 }
 
 /**
@@ -394,6 +398,11 @@ export function foreignMessage(foreign) {
     ),
     'Stop that yourself and run this again. Nothing was changed.',
   ].join('\n')
+}
+
+/** The environment a step of buildSteps runs with. */
+export function stepEnv(step, env) {
+  return { ...cleanEnv(env), ...step.env }
 }
 
 /** The address of a server, on this computer, with the path of a page on it. */
@@ -511,7 +520,7 @@ function run(step) {
   console.log(`\n→ ${step.label}`)
   const { error, status } = spawnSync(step.command, step.args, {
     cwd: step.cwd,
-    env: cleanEnv(process.env),
+    env: stepEnv(step, process.env),
     stdio: 'inherit',
   })
 

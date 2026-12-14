@@ -25,10 +25,12 @@ import {
   reviewFolderOf,
   servers,
   sitePathFor,
+  stepEnv,
   storybookEntryFor,
   storybookPathFor,
   summarise,
 } from './review.js'
+import { guardMessage } from './worktree-env.js'
 
 const [site, storybook] = servers
 const mainFolder = '/Users/me/code/sc-heerenveen-fansite'
@@ -237,6 +239,29 @@ test('moves an existing review folder to the commit, and keeps the .env it has',
       ['pnpm', 'db:seed', reviewFolder],
     ],
   )
+})
+
+test('runs the steps in the review folder as a normal checkout, so the guard lets them write to fansite', () => {
+  const env = { HOME: '/Users/me', npm_lifecycle_event: 'review' }
+  const steps = buildSteps({ commit, hasEnv: true, mainFolder, reviewFolder, worktreeExists: true })
+  const inReviewFolder = steps.filter(({ cwd }) => cwd === reviewFolder)
+
+  assert.deepEqual(
+    inReviewFolder.map(({ label }) => label),
+    ['Check out 0123456', 'Install the dependencies', 'Run the migrations', 'Run the seed'],
+  )
+
+  for (const step of inReviewFolder) {
+    const message = guardMessage({
+      command: `${step.command} ${step.args.join(' ')}`,
+      databaseUrl: 'mysql://fansite:fansite@127.0.0.1:3306/fansite',
+      env: stepEnv(step, env),
+      folder: reviewFolder,
+      linked: true,
+    })
+
+    assert.equal(message, undefined, step.label)
+  }
 })
 
 test('never runs the import', () => {
