@@ -1261,7 +1261,8 @@
 - **Waarom:** we telden de 64 laatste pull requests met een verslag (#1970 tot en met #2115).
   79 van de 145 bevindingen vroegen geen wijziging in de code.
   Van de 38 eerste verslagen met "niet klaar" hadden er 14 alleen zulke blokkerende bevindingen.
-  Vier van de vijf soorten die terugkomen staan al in _The final check_.
+  Die bevindingen gaan het vaakst over een verschil met het issue, tekst die niet klopt of een ontbrekende beslissing.
+  _The final check_ noemt die soorten al.
   Wat daar een opdracht kreeg, zoals te brede commentaarregels, komt niet meer terug.
 - **Nadeel:** bij een verschil wacht de Builder op de projecteigenaar.
   CI loopt intussen door, dus het wachten kost geen machinetijd.
