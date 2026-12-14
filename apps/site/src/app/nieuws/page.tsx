@@ -111,8 +111,9 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
         {hasFilter && (
           // The form is a GET to this page, so it works without JavaScript and a choice is an
           // address that can be shared. The button stays with JavaScript too: a page that
-          // reloads at each tick takes the focus with it.
-          <Page.Section area="filter" aria-label="Filter">
+          // reloads at each tick takes the focus with it. On paper a filter does nothing, and
+          // the heading names the chosen sources, so the card is on the screen only.
+          <Page.Section area="filter" aria-label="Filter" className="hf-screen-only">
             <Card as="div" surface="soft">
               <Form action="/nieuws" autoComplete="off" method="get">
                 <CheckboxGroup

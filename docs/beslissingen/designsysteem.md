@@ -7183,6 +7183,10 @@
   - De seizoenkiezer is een regel tekst, zoals "Seizoen 2004/05".
   - Van een schakelaar staat alleen de keuze er, achter de naam van de groep: "Welke wedstrijden · Eredivisie".
   - "Pagina 2 van 5" blijft, de gekozen filters van de zoekpagina ook, zonder kruisje.
+  - De kaart met het filter op `/nieuws` en `/nieuws/podcasts` is er niet, want de kop noemt de keuze.
+    De zoekvelden van het nieuws en de spelers blijven.
+  - Bij een live wedstrijd zijn "Ververs nu" en "Ververs automatisch" er niet.
+  - De kop krijgt wat ruimte onder het logo, omdat het menu daar weg is.
   - Voor een blok dat bij geen component hoort, is er de klasse `hf-screen-only`.
 - **Waarom:** knoppen en menu's doen op papier niets.
   Zonder de keuze weet je niet wat je leest.

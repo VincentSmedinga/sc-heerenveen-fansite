@@ -1556,8 +1556,8 @@
 - **Alternatieven:** de bron laten staan bij elke kop met een schermlezer (de naam is dan vaker te horen dan nodig) of hem helemaal weglaten (de bron staat dan alleen in de kop).
   Het formulier met JavaScript laten verzenden bij elk vinkje, zoals de seizoenskiezer (de pagina laadt dan opnieuw tijdens het kiezen).
   Een doorverwijzing naar `/nieuws` bij alle vinkjes (een extra stap, en de vakjes staan dan niet aangevinkt zoals de bezoeker koos).
-- **Later:** op papier staat de knop "Toon" niet, net als de andere knoppen (14 december 2026, #2111).
-  Zie _Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst_ in `designsysteem.md`.
+- **Later:** op papier is de kaart met het filter er niet (14 december 2026, #2111).
+  De kop van de pagina noemt de gekozen bronnen; zie _Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst_ in `designsysteem.md`.
 
 ## De site heeft vier onderdelen: Nieuws, Wedstrijden, Statistieken en Forum
 

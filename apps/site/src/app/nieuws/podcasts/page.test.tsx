@@ -133,10 +133,10 @@ describe('the page Podcasts', () => {
     const html = await render()
 
     expect(html).not.toContain('<aside')
-    expect(html.match(/<section class="hf-page-section"/g)).toHaveLength(1)
+    expect(html.match(/<section class="hf-page-section hf-screen-only"/g)).toHaveLength(1)
     expect(html.indexOf('grid-area:filter"')).toBeLessThan(html.indexOf('grid-area:main"'))
-    expect(html.slice(html.indexOf('<section class="hf-page-section"'))).toMatch(
-      /^<section class="hf-page-section" style="grid-area:filter" aria-label="Podcasts"><div class="hf-card hf-card-soft"><form class="hf-form" noValidate="" autoComplete="off" action="\/nieuws\/podcasts" method="get"><fieldset class="hf-checkbox-group hf-space-end-s"><legend class="hf-heading-2">Podcasts<\/legend>/,
+    expect(html.slice(html.indexOf('<section class="hf-page-section hf-screen-only"'))).toMatch(
+      /^<section class="hf-page-section hf-screen-only" style="grid-area:filter" aria-label="Podcasts"><div class="hf-card hf-card-soft hf-screen-only"><form class="hf-form" noValidate="" autoComplete="off" action="\/nieuws\/podcasts" method="get"><fieldset class="hf-checkbox-group hf-space-end-s"><legend class="hf-heading-2">Podcasts<\/legend>/,
     )
   })
 
@@ -319,6 +319,23 @@ describe('the card about the podcast in the section with the filter', () => {
       '<h1 class="hf-heading-1">Podcasts van Omroep Abe</h1>',
       '<h2 class="hf-heading-2" id="about-heading">Over Omroep Abe</h2>',
     ])
+  })
+
+  it('stays on paper, unlike the card with the filter', async () => {
+    vi.mocked(getPodcastPage).mockResolvedValue({ ...everything, about: bothAddresses, selected: [abe] })
+
+    const html = await render({ podcast: 'omroep-abe' })
+
+    expect(html).toMatch(/<section class="hf-page-section" [^>]*aria-label="Podcasts"/)
+    expect(html).toContain('<div class="hf-card hf-card-soft hf-screen-only">')
+    expect(html.match(/hf-screen-only/g)).toHaveLength(1)
+  })
+
+  it('is not there without one chosen podcast, and then the whole section is off paper', async () => {
+    const html = await render()
+
+    expect(html).toMatch(/<section class="hf-page-section hf-screen-only"[^>]*aria-label="Podcasts"/)
+    expect(html).toContain('<div class="hf-card hf-card-soft hf-screen-only">')
   })
 
   it('has the description of the podcast from the register, as text, before the links', async () => {
