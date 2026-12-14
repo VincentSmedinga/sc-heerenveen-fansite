@@ -214,7 +214,7 @@ export function ClubMeetingsCard({
         {shown.map((match) => (
           // A competition and a round come back every season, so the match itself is the key.
           <List.Item key={match.id}>
-            <MatchLine {...pageProps(pages?.get(matchPageKey(match)))} match={match} now={now} withYear />
+            <MatchLine {...pageProps(pages?.get(matchPageKey(match)))} match={match} now={now} />
           </List.Item>
         ))}
       </List>

@@ -191,8 +191,16 @@ describe('the new account', () => {
   })
 })
 
+/** The value of the radio button of that name that is checked. */
+const checkedValue = (html: string, name: string) =>
+  [...html.matchAll(/<input[^>]*>/gu)]
+    .map(([input]) => input)
+    .filter((input) => input.includes(`name="${name}"`) && input.includes('checked=""'))
+    .map((input) => /value="([^"]*)"/u.exec(input)?.[1])
+    .join()
+
 describe('my account', () => {
-  it('shows an editor his first name, address and role, and the choice for the mail, on by default', async () => {
+  it('shows an editor his first name, address and role, and the choices for the mails, Wikipedia on and doubtful items off by default', async () => {
     as('editor')
 
     const html = await mine()
@@ -201,7 +209,9 @@ describe('my account', () => {
     expect(html).toContain('<dd>redacteur@example.test</dd>')
     expect(html).toContain('<dd>redacteur</dd>')
     expect(html).toMatch(/<legend>Mail over afwijkingen van Wikipedia/u)
-    expect(html).toMatch(/<input[^>]*value="aan"[^>]*checked=""|<input[^>]*checked=""[^>]*value="aan"/u)
+    expect(html).toMatch(/<legend>Mail over twijfelgevallen/u)
+    expect(checkedValue(html, 'mail')).toBe('aan')
+    expect(checkedValue(html, 'twijfelmail')).toBe('uit')
   })
 
   it('shows an author his account without the choice for the mail', async () => {
@@ -212,5 +222,6 @@ describe('my account', () => {
     expect(html).toContain('<dd>zonder voornaam</dd>')
     expect(html).toContain('<dd>auteur</dd>')
     expect(html).not.toContain('Mail over afwijkingen van Wikipedia')
+    expect(html).not.toContain('Mail over twijfelgevallen')
   })
 })

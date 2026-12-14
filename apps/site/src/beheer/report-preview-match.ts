@@ -15,7 +15,7 @@ import type { ReportPreviewMatch } from './report-preview'
 export function previewMatchOf(match: Match, now: Date, opponentColour: null | string): ReportPreviewMatch {
   const phase = phaseOf(match, now)
   // A match that is being played shows its kick-off, as the page of the match does.
-  const day = matchMoment(phase === undefined ? { ...match, status: 'played' } : match, now, { withYear: true })
+  const day = matchMoment(phase === undefined ? { ...match, status: 'played' } : match, now, { inHeader: true })
   const facts = [
     { label: 'Competitie', value: match.competition },
     { label: 'Ronde', value: match.round },

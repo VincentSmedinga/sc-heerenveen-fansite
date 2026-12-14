@@ -41,9 +41,9 @@ const meta = preview.meta({
 
 // Made-up matches of a series of three wins, the oldest first.
 const matches = [
-  ['Testclub', '3–0', 'za 19 sep 2026 · Eredivisie, speelronde 6 · thuis'],
-  ['Demo Boys', '2–1', 'zo 27 sep 2026 · Eredivisie, speelronde 7 · uit'],
-  ['FC Voorbeeld', '4–1', 'wo 30 sep 2026 · KNVB Beker, eerste ronde · uit'],
+  ['Testclub', '3–0', '19 sep 2026 · Eredivisie, speelronde 6 · thuis'],
+  ['Demo Boys', '2–1', '27 sep 2026 · Eredivisie, speelronde 7 · uit'],
+  ['FC Voorbeeld', '4–1', '30 sep 2026 · KNVB Beker, eerste ronde · uit'],
 ] as const
 
 const button = (count: number, header: string, open = false) => (

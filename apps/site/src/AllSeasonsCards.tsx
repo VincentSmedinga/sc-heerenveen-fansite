@@ -80,7 +80,7 @@ export function RecordsCard({
                 <Match
                   // Only played matches with both scores count, so these are numbers.
                   competition={competition === 'all' ? match.competition : undefined}
-                  {...matchMoment(match, now, { withYear: true })}
+                  {...matchMoment(match, now)}
                   goalsAgainst={match.goalsAgainst ?? 0}
                   goalsFor={match.goalsFor ?? 0}
                   {...shootOutOf(match)}

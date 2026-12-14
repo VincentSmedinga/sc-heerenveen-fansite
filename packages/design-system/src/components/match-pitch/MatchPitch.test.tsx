@@ -49,7 +49,7 @@ describe('MatchPitch', () => {
       'Opstelling Testdorp FC, 4-4-2',
     ])
     lists.forEach((list) => {
-      expect(list.querySelectorAll(':scope > li')).toHaveLength(11)
+      expect(within(list as HTMLElement).getAllByRole('listitem')).toHaveLength(11)
     })
   })
 
@@ -140,7 +140,7 @@ describe('MatchPitch', () => {
     const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-2'))
 
     expect(container.querySelector('.hf-match-pitch-rosters, details')).toBeNull()
-    expect(container.querySelectorAll('li').length).toBe(
+    expect(container.querySelectorAll('li:not([aria-hidden="true"])').length).toBe(
       22 + container.querySelectorAll('.hf-match-pitch-legend > li').length,
     )
   })
@@ -213,6 +213,41 @@ describe('MatchPitch', () => {
     expect(calm.container.querySelector('.hf-match-pitch-crowded')).toBeNull()
     expect(row.container.querySelector('.hf-match-pitch-crowded')).not.toBeNull()
     expect(rows.container.querySelector('.hf-match-pitch-crowded')).not.toBeNull()
+  })
+
+  it('marks a pitch with five or more in a row, but not one with only five rows', () => {
+    const rows = renderPitch(team('sc Heerenveen', '4-1-2-1-2'), team('Testdorp FC', '4-4-2'))
+    const theirFive = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '5-3-2'))
+
+    expect(rows.container.querySelector('.hf-match-pitch-five')).toBeNull()
+    expect(theirFive.container.querySelector('.hf-match-pitch-five')).not.toBeNull()
+  })
+
+  it('gives each player a line and columns for a pitch too narrow for the formations', () => {
+    const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-2'))
+    const keeper = container.querySelector<HTMLElement>('.hf-match-pitch-team-ours .hf-pitch-player')!
+
+    expect(keeper.style.getPropertyValue('--hf-pitch-narrow-row')).toBe('7')
+    expect(keeper.style.getPropertyValue('--hf-pitch-narrow-column')).toBe('2 / span 2')
+    expect(keeper.style.getPropertyValue('--hf-pitch-narrow-row-end')).toBe('0')
+  })
+
+  it('has a separator under each row but the last, hidden from a screen reader', () => {
+    const { container } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', '4-4-2'))
+    const lines = [...container.querySelectorAll('.hf-match-pitch-team')].map((list) =>
+      [...list.querySelectorAll<HTMLElement>('.hf-match-pitch-divider')]
+        .map((divider) => Number(divider.style.getPropertyValue('--hf-pitch-narrow-row')))
+        .toSorted((a, b) => a - b),
+    )
+
+    expect(lines).toEqual([
+      [2, 4, 6],
+      [1, 3, 5],
+    ])
+    expect(container.querySelectorAll('.hf-match-pitch-divider:not([aria-hidden="true"])')).toHaveLength(0)
+    const ours = within(container).getByRole('list', { name: 'Opstelling sc Heerenveen, 4-3-3' })
+
+    expect(within(ours).getAllByRole('listitem')).toHaveLength(11)
   })
 
   it('marks a pitch with six or more in a row, of either team, as packed too', () => {
@@ -300,7 +335,7 @@ describe('MatchPitch', () => {
     const rosters = without.container.querySelectorAll('.hf-match-pitch-roster')
 
     expect(sentences[0]?.textContent).toBe('s Speler1, aanvoerder, 90 minuten')
-    expect(container.querySelectorAll('.hf-match-pitch-team')[0]?.querySelectorAll('li')).toHaveLength(11)
+    expect(container.querySelectorAll('.hf-match-pitch-team')[0]?.querySelectorAll('.hf-pitch-player')).toHaveLength(11)
     expect(rosters[0]?.querySelector('.hf-player-name-number')).toBeNull()
     expect(rosters[1]?.querySelector('.hf-player-name-number')).not.toBeNull()
     expect(container.textContent).not.toContain('null')

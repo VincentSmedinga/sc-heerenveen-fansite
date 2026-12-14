@@ -6,6 +6,7 @@ import type { FeedItem } from './read-feed.ts'
 
 import {
   cleanHeadline,
+  keepsEarliestTimeFor,
   paywallCategoryFor,
   paywallNamespaceFor,
   readFeed,
@@ -455,6 +456,12 @@ describe('the time of a source whose zone label is wrong', () => {
     expect(espn).toEqual({ label: 'EST', timeZone: 'Europe/Amsterdam' })
     expect(timeRuleFor('www.lc.nl')).toBeUndefined()
     expect(timeRuleFor('nos.nl')).toBeUndefined()
+  })
+
+  it('keeps the earliest time of a known item for ESPN NL only', () => {
+    expect(keepsEarliestTimeFor('www.espn.nl')).toBe(true)
+    expect(keepsEarliestTimeFor('www.lc.nl')).toBe(false)
+    expect(keepsEarliestTimeFor('nos.nl')).toBe(false)
   })
 
   it('is Dutch summer time two hours ahead of UTC before the switch', () => {

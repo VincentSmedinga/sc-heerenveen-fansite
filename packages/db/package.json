@@ -17,6 +17,7 @@
     "./club-name-periods": "./src/club-name-periods.ts",
     "./british-places": "./src/british-places.ts",
     "./clubs": "./src/clubs.ts",
+    "./doubtful-mail": "./src/doubtful-mail.ts",
     "./env": "./src/env.ts",
     "./lock": "./src/lock.ts",
     "./match-changes": "./src/match-changes.ts",

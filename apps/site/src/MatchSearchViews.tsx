@@ -294,7 +294,6 @@ export function MatchSearchResults({
                       match={matchOf(match)}
                       now={now}
                       reportHref={reportAddresses.get(matchKey(match.season, match.competition, match.round))}
-                      withYear
                     />
                   </List.Item>
                 ))}

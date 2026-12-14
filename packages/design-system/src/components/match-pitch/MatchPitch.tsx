@@ -7,6 +7,7 @@ import { PlayerName } from '../player-name/PlayerName'
 import { Tag } from '../tag/Tag'
 import { checkedClubColour } from './club-colour'
 import {
+  hasFiveInARow,
   isCrowdedFormation,
   isPackedFormation,
   parseFormation,
@@ -111,6 +112,9 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
     return null
   }
 
+  // The lines of a too narrow pitch under which a row of the formation ends and another begins.
+  const rowEnds = new Set(layout.spots.filter((spot) => spot.narrow.rowEnd).map((spot) => spot.narrow.row))
+
   return (
     <ol
       aria-label={`Opstelling ${team.name}, ${placed.formation}`}
@@ -139,6 +143,9 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
                 '--hf-pitch-landscape-row': spot?.landscape.row,
                 '--hf-pitch-landscape-share': `${spot?.landscapeShare}%`,
                 '--hf-pitch-landscape-x': `${spot?.landscape.x}%`,
+                '--hf-pitch-narrow-column': spot?.narrow.column,
+                '--hf-pitch-narrow-row': spot?.narrow.row,
+                '--hf-pitch-narrow-row-end': spot?.narrow.rowEnd === true ? 1 : 0,
                 '--hf-pitch-portrait-row': spot?.portrait.row,
                 '--hf-pitch-portrait-x': `${spot?.portrait.x}%`,
                 '--hf-pitch-share': `${spot?.share}%`,
@@ -147,6 +154,15 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
           />
         )
       })}
+      {/* Drawing only, and shown only where the rows break (match-pitch.css). */}
+      {[...rowEnds].map((line) => (
+        <li
+          aria-hidden="true"
+          className="hf-match-pitch-divider"
+          key={`divider-${line}`}
+          style={{ '--hf-pitch-narrow-row': line } as CSSProperties}
+        />
+      ))}
     </ol>
   )
 }
@@ -164,6 +180,11 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
  * runs over more lines, and the pitch is then higher where it needs to be. On a wide screen,
  * where a page has two columns, the discs and the shirt numbers are larger. With five in a row
  * or five rows only the discs are, and with six or more in a row neither is.
+ *
+ * Where the upright pitch is too narrow for the formations, as with large text on a phone,
+ * each row of three or more breaks into lines of two, so no player covers another, and a short
+ * line across the middle stands between two rows of a team. A screen reader doesn't hear that
+ * line: the lists stay in the order of the line-up.
  *
  * The pitch is as big as the number of teams on it. With two teams it is the whole pitch. With
  * one it is the half of that team, at the same scale, so the players are as big and as far
@@ -202,6 +223,8 @@ export const MatchPitch = ({
   const withoutPitch = teams.filter(({ placed }) => placed.layout === null).map(({ placed }) => placed)
   const crowded = drawn.some(({ placed }) => isCrowdedFormation(parseFormation(placed.formation) ?? []))
   const packed = drawn.some(({ placed }) => isPackedFormation(parseFormation(placed.formation) ?? []))
+  // Five in a row needs a wider pitch than four before the rows break into lines of two.
+  const five = drawn.some(({ placed }) => hasFiveInARow(parseFormation(placed.formation) ?? []))
 
   return (
     <div {...props} className={classNames('hf-match-pitch', className)}>
@@ -237,6 +260,7 @@ export const MatchPitch = ({
               half && (drawn[0]?.ours === true ? 'hf-match-pitch-field-ours' : 'hf-match-pitch-field-theirs'),
               crowded && 'hf-match-pitch-crowded',
               packed && 'hf-match-pitch-packed',
+              five && 'hf-match-pitch-five',
             )}
           >
             <PitchLines ends={['first', 'second']} />

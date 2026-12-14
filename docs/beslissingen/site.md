@@ -2204,6 +2204,7 @@
   De volgorde in de broncode is de volgorde op het scherm en voor een schermlezer.
 - **Alternatieven:** overal dezelfde volgorde (de competitie staat dan tientallen keren onder een kop die haar al noemt, zoals bij #658 is besloten).
 - **Later:** zie _Een wedstrijd heeft twee metaregels met een vaste rol en een vaste volgorde_ in `designsysteem.md` (14 november 2026): `competition` kiest geen vorm meer, de dag en de ronde staan altijd boven de clubs, en het stadion staat onder de clubs.
+- **Later:** een uitslag toont sinds 13 december 2026 de dag zonder weekdag en altijd met het jaartal (zie _Een gespeelde wedstrijd heeft altijd haar jaartal_ in `redactie.md`).
 
 ## De site toont de play-offs voor de Europa League zoals die voor de Conference League
 
@@ -2289,6 +2290,7 @@
   Een grens aan de lengte of "Laad meer" is een eigen issue als dat nodig blijkt.
 - **Later:** zie _Overal een `Match`, en `ShortMatch` vervalt_ (14 november 2026): de selectie gebruikt sindsdien ook `Match`, en `ShortMatch` bestaat niet meer.
 - **Later:** zie _De wedstrijden van een club staan bladerend, tien per pagina_ (6 november 2026): de lijst is nog steeds volledig, maar verdeeld over pagina's, en de pagina heeft een balk "Op deze pagina:".
+- **Later:** sinds 13 december 2026 heeft elke gespeelde wedstrijd haar jaartal, op welke pagina ook, en is `withYear` weg (zie _Een gespeelde wedstrijd heeft altijd haar jaartal_ in `redactie.md`).
 
 ## De kaart "Hoe vaak welke uitslag" toont de aantallen in de tabelkoppen, de competities in een tabel en de doelpunten in een diagram
 
@@ -3734,6 +3736,7 @@
   Zo heeft de site met de verzonnen gegevens een afgelopen bekerseizoen, en Beker de kaart Hoe ver we kwamen.
 - **Later:** sinds 4 december 2026 zet de seed er een vijfde wedstrijd bij: een achtste finale van de KNVB Beker in 1992/93, verloren na verlenging tegen SV Archiefdorp, zonder tijd (#1944).
   Zo heeft de kaart Uitgeschakeld door met de verzonnen gegevens een rij, en Per seizoen een "n.v.".
+- **Later:** de dag van een gespeelde wedstrijd is sinds 13 december 2026 zonder weekdag, zoals "21 nov 1992" (zie _Een gespeelde wedstrijd toont de dag van de week alleen in de kop van haar eigen pagina_ in `redactie.md`).
 
 ## Een afgeleide formatie wordt als zodanig getoond
 
@@ -4246,6 +4249,7 @@
   De moderator hoeft geen gelijk te halen op het filter.
 - **Alternatieven:** `relevance` zelf overschrijven (gaat tegen de import in, die het bij elke run opnieuw bepaalt); een reden verplichten zoals bij verbergen; de goedkeuring laten vervallen als het filter van mening verandert (een keuze van een mens verdwijnt dan ongemerkt).
 - **Gevolg:** het beheer heeft geen scherm voor het logboek, dus de twee acties staan alleen in `audit_log`.
+- **Later:** dezelfde knop staat ook op de pagina van een mail over twijfelgevallen; zie _Op de pagina van een mail beslis je, de link geeft geen recht_.
 
 ## Het zicht op de kwaliteit komt eerst in het beheer
 
@@ -4935,6 +4939,7 @@
   De kolom bewaart al tekst, dus er is geen migratie en geen tweede soort reden om te tonen.
   Een drukke periode maakte berichten onbereikbaar met alleen de nieuwste 50.
 - **Alternatieven:** een sleutel voor de reden in een aparte kolom (een migratie en twee soorten redenen); het veld "Toelichting" altijd zichtbaar (werkt zonder JavaScript, maar de pagina blijft rommelig); de grens van 50 verhogen (blijft een grens, en een lange lijst is traag).
+- **Later:** "Niet plaatsen" op de pagina van een mail bewaart de vaste reden "Niet over de club", die niet in de lijst staat; zie _Niet plaatsen is verbergen_.
 
 ## Een rugnummer hoort bij een speler in een seizoen, niet bij de persoon
 
@@ -5311,6 +5316,7 @@
 - **Waarom:** het is de eigen inbox van iemand, en een auteur beslist niet over wedstrijden.
   Een voornaam leest prettiger dan een adres, en op de openbare site heeft hij niets te zoeken.
 - **Alternatieven:** de eigenaar zet het voor iedereen; geen keuze; een eigen pagina voor het logboek.
+- **Later:** de pagina heeft nu ook de keuze voor de mail over twijfelgevallen; zie _De mail over twijfelgevallen staat standaard uit_.
 
 ## Rollen, accounts en Mijn account in één pull request
 
@@ -6143,6 +6149,7 @@
   Het jaar volgt de bestaande regels van `matchMoment`.
 - **Waarom:** de woorden zijn die van de bron en van de rest van de site, en de regel past op 390 pixel en breder bij een gewone wedstrijd op één regel (zie de metingen in _Een wedstrijd heeft twee metaregels met een vaste rol en een vaste volgorde_ in `designsysteem.md`); op 320 pixel breekt hij vaak af, tussen twee onderdelen.
 - **Alternatieven:** korte namen als bij de competitieschakelaar (Eredivisie, Beker, Europa) en "ronde 9" voor "Speelronde 9".
+- **Later:** een gespeelde wedstrijd heeft sinds 13 december 2026 altijd haar jaartal (zie _Een gespeelde wedstrijd heeft altijd haar jaartal_ in `redactie.md`).
 
 ## De kaart "De selectie in het kort" toont de leeftijd van nu, alleen in het lopende seizoen
 
@@ -8211,6 +8218,9 @@
   Een loopbaan is een nieuwe import en een toets van de regels van Wikimedia, en een eigen issue als de projecteigenaar hem wil.
 - **Alternatieven:** de volledige loopbaan uit Wikidata (een nieuwe import, en niet alleen wedstrijden tegen ons); beide in één issue (te groot voor één pull request).
 - **Later:** de projecteigenaar liet op 23 november 2026 de drie groepen vallen en voegde de kaart samen met die uit de zijkolom, achter een uitklapper en in één tabel per club; er is ook geen verhaal in Storybook, want de kaart staat in `apps/site`.
+- **Later:** zie _De wedstrijden tegen ons op de spelerspagina zijn een lijst met lijnen, de nieuwste eerst_ (13 december 2026, #2095).
+  De tabel en de groepen per club zijn vervangen.
+  De rest van deze beslissing blijft gelden.
 - **Let op:** de kaart is er pas bij spelers van wie de opstelling van de tegenstander in een verslag staat.
   Hij groeit met de verslagen, en met de koppeling van #1544.
 
@@ -11026,6 +11036,8 @@
 - **Alternatieven:** de wedstrijden op de pagina van de speler laten (een klik extra); de rijen ook op de kaart van alle seizoenen openen (honderden wedstrijden per speler, een andere keuze); een eigen lijst met wedstrijden onder de tabel.
 - **Later:** zie _De pagina Matchwinnaars toont elke speler met zijn zeges, en de kaart linkt er altijd heen_ (13 december 2026, #2060): ook op de pagina Matchwinnaars gaan de rijen open.
   De rest van deze beslissing blijft gelden.
+- **Later:** zie _De wedstrijden onder een doelpuntenmaker zijn een lijst met lijnen, geen tabel_ in `designsysteem.md` (13 december 2026, #2087): elke wedstrijd is een item met de korte wedstrijdregel en daaronder de datum en per doelpunt de minuut en de stand.
+  "minuut onbekend" staat er niet meer.
 
 ## Een doelpuntenmaker telt alleen doelpunten uit gespeelde wedstrijden met een uitslag
 
@@ -11038,6 +11050,8 @@
     Een ander doelpunt zonder minuut staat er alleen als geen doelpunt van die wedstrijd een minuut heeft, en dan één keer.
 - **Waarom:** een wedstrijd zonder uitslag kan niet als korte regel onder de rij staan, en het getal en de regels moeten gelijk zijn.
 - **Alternatieven:** een regel zonder uitslag tonen.
+- **Later:** zie _Een onbekende minuut laten we onder een doelpuntenmaker weg_ en _"str." staat onder een doelpuntenmaker achter de stand_ in `designsysteem.md` (13 december 2026, #2087): "minuut onbekend" staat er niet meer.
+  De voorwaarde voor welke wedstrijden meetellen blijft gelden.
 
 ## De wedstrijden onder de doelpuntenmakers gaan twee keer naar de browser, en dat aanvaarden we
 
@@ -11232,6 +11246,7 @@
 - **Datum:** 13 december 2026
 - **Besluit:** `/spelers/doelpunten/alle/matchwinnaars` toont elke speler die een zege besliste, in een `TopScorersTable` met de jaren bij de club (#2060).
   - Elke rij klapt open en toont de zeges van de speler, de nieuwste bovenaan: de datum met het jaar, de competitie, de wedstrijd en de minuut.
+    **Later:** zie _De wedstrijden onder een doelpuntenmaker zijn een lijst met lijnen, geen tabel_ in `designsysteem.md` (13 december 2026, #2087): eerst de wedstrijd, dan de datum zonder dag van de week, de competitie, de minuut en de stand.
   - Alle zeges staan in de HTML van de server, ook als niemand een rij opent.
     Zonder JavaScript zie je alle spelers, en gaan de rijen niet open.
   - De kaart Matchwinnaars van alle seizoenen houdt de top 5 en de regels eronder.
@@ -11247,6 +11262,9 @@
     De kaart heeft dan haar zin met de regel over de gegevens eronder, zoals op de themapagina.
   - Het verborgen bijschrift van de tabel noemt de competities en het eerste seizoen.
 - **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): de pagina staat op `/spelers/doelpunten/matchwinnaars`.
+- **Later:** zie _Een matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd_ en de beslissingen erna in `redactie.md` (13 december 2026, #2096).
+  De stand staat niet meer achter de minuut, en onder de kop staat altijd de uitleg van het woord.
+  De uitklapper op de kaart van een seizoen begint elke zege met de wedstrijd.
 
 ## De tabel met alle seizoenen sorteert op haar eigen pagina, de kaart niet
 
@@ -11373,3 +11391,96 @@
   Zonder dat aantal kun je "61%" niet lezen, dus het is meer een uitleg bij de cijfers dan een beperking.
   De kaart en haar afbeelding hebben geen regel over de gegevens.
 - **Alternatieven:** alleen het aantal onder de kop, en wat niet telt in een regel over de gegevens onderaan de kaart.
+
+## Op de pagina van een mail beslis je, de link geeft geen recht
+
+- **Datum:** 13 december 2026
+- **Besluit:** de links in de mail over twijfelgevallen openen `/beheer/berichten/mail/<nummer>` in het beheer (#2091).
+  In de link staan alleen het nummer van de mail en eventueel de regel, geen token.
+  - De pagina en elke actie vragen de rol eigenaar of redacteur, met `requireRole`.
+  - Een link openen verandert niets, ook niet voor wie ingelogd is.
+    Elke wijziging is een formulier met een server action.
+  - Een actie verandert alleen berichten die volgens de database in die mail stonden, wat het formulier ook meestuurt.
+  - Een beslissing geldt voor alle kopieën van een kop in die mail.
+    Beslissingen over dezelfde mail gaan na elkaar, met de berichten vergrendeld.
+  - "Alles" doet alleen de open regels van die mail, en de melding zegt hoeveel er zijn overgeslagen.
+  - "Herstellen" draait een goedkeuring of "Niet plaatsen" terug.
+    Een bericht dat om een andere reden is verborgen, toon je weer bij Berichten.
+  - Wie eerst moet inloggen, komt op de pagina van de mail, niet altijd bij de regel: alleen het nummer van de mail gaat mee.
+- **Waarom:** een mail wordt doorgestuurd en door scanners geopend.
+  Een link mag daarom niets kunnen, en beslissen vraagt een account.
+  De pagina staat bij Berichten, waar dezelfde knoppen al zijn.
+- **Alternatieven:** een ondertekende link die zonder inloggen beslist (wie de mail heeft, kan dan publiceren); een filter in de lijst van Berichten in plaats van een eigen pagina (de lijst verandert dan van betekenis per mail).
+
+## Niet plaatsen is verbergen
+
+- **Datum:** 13 december 2026
+- **Besluit:** "Niet plaatsen" op de pagina van een mail verbergt het bericht, met de vaste reden "Niet over de club".
+  Er is geen nieuwe kolom, en "Toon weer" bij Berichten draait het terug.
+- **Waarom:** een verborgen bericht komt niet op de site, ook niet als het filter later anders oordeelt.
+  Dat is wat de redacteur bedoelt, en het logboek bewaart wie het deed.
+- **Alternatieven:** een eigen merkteken "gezien"; niets bewaren (het bericht komt dan op de site als het filter van mening verandert).
+
+## De terugkeer na het inloggen is een nummer, geen adres
+
+- **Datum:** 13 december 2026
+- **Besluit:** wie zonder sessie een pagina van een mail opent, gaat naar `/beheer/inloggen?twijfel=<nummer>`.
+  De link en de code leiden na het inloggen naar de pagina van die mail.
+  Door het inloggen gaat alleen dat nummer mee, en de server maakt er zelf het adres van.
+  Iets anders dan een heel getal leidt naar `/beheer`.
+  De inlogpagina antwoordt voor elk adres hetzelfde, met of zonder nummer.
+- **Waarom:** een adres om naar terug te gaan is een bekende manier om iemand naar een andere site te sturen.
+  Met een nummer kan dat niet.
+- **Alternatieven:** een adres om naar terug te gaan dat we controleren (elke fout in die controle is een lek); na het inloggen altijd naar `/beheer` (de redacteur moet dan de link opnieuw openen).
+
+## De mail over twijfelgevallen staat standaard uit
+
+- **Datum:** 13 december 2026
+- **Besluit:** een eigenaar of redacteur zet de mail over twijfelgevallen aan op `/beheer/mijn-account`, in de kolom `doubtful_mail`.
+  Hij staat standaard uit, een auteur ziet de keuze niet, en opslaan schrijft `account.edit`.
+  De twee keuzes voor de mail staan in één formulier met één knop Opslaan.
+- **Waarom:** drie mails per dag krijgt niemand graag zonder er zelf om te vragen.
+- **Alternatieven:** alleen de eigenaar krijgt de mail; standaard aan.
+
+## De wedstrijden tegen ons op de spelerspagina zijn een lijst met lijnen, de nieuwste eerst
+
+- **Datum:** 13 december 2026
+- **Besluit:** achter "Per wedstrijd" op de kaart "Tegen ons" staat een lijst met lijnen (`List` met `lines`), geen tabel (#2095).
+  - De nieuwste wedstrijd staat bovenaan, ook als de speler voor meer clubs tegen ons speelde.
+  - De eerste regel is de `ShortMatch` met de club waarvoor de speler toen speelde.
+    "thuis", "uit" en de kleur van de uitslag zijn vanuit sc Heerenveen.
+  - De tweede regel heeft de datum zonder dag van de week en met het jaartal, de speelminuten in woorden en de doelpunten.
+    De doelpunten staan er alleen als de speler scoorde.
+  - De laatste wedstrijden met een cijfer van de fans houden hun tabel.
+- **Waarom:** een rij is één wedstrijd met een paar losse gegevens, en niemand vergelijkt hier kolommen.
+  De tabel noemde de club en thuis of uit twee keer.
+  Andere lijsten met wedstrijden staan ook van nieuw naar oud, en de club staat bij elke wedstrijd.
+  "thuis", "uit" en de kleur lezen zo als in elke korte wedstrijdregel, en de kaart heet Tegen ons.
+  Zo valt een doelpunt op, en het totaal staat al boven de lijst.
+  "23’" is op deze kaart en onder een doelpuntenmaker de minuut van een doelpunt, dus de speelminuten staan in woorden.
+  De tabel met cijfers van de fans heeft ongeveer vijf rijen die op 320 pixels passen, en cijfers vergelijk je onder elkaar.
+- **Nadeel:** wedstrijden voor dezelfde club staan niet altijd meer bij elkaar.
+- **Alternatieven:** de tabel houden; de groepen per club houden; altijd het aantal doelpunten, ook 0; de competitie erbij; "23’" voor de speelminuten; "thuis", "uit" en de kleur vanuit de club van de speler, met een eigen vorm van de regel; ook bij de cijfers van de fans deze lijst.
+
+## De tweede regel van een wedstrijd tegen ons breekt tussen twee delen, met een inline-blok in de kaart
+
+- **Datum:** 13 december 2026
+- **Besluit:** elk deel van de tweede regel, met de punt erachter, is een `Text` met `display: inline-block` in zijn `style` (#2095).
+  De regel breekt zo alleen tussen twee delen.
+  Een deel breekt alleen zelf af als het breder is dan de hele regel.
+  Dat gebeurt alleen met de tekst op 200 procent in een venster smaller dan 375 pixels, en dan schuift niets zijwaarts.
+- **Waarom:** met een harde spatie tussen getal en woord brak de browser bij tekst op 150 procent "minuten" midden in het woord.
+  De site heeft geen eigen CSS, en haar Content Security Policy staat `style` in de opmaak al toe.
+- **Alternatieven:** een harde spatie tussen getal en woord (breekt midden in een woord); `white-space: nowrap`, zoals onder een doelpuntenmaker (een breed deel steekt dan uit de smalle lijst); een klasse in het designsysteem (een klasse, een verhaal en een test voor één kaart, terwijl het issue daar geen wijziging verwacht).
+- **Later:** zie _Een deel van de tweede regel is een rij van zijn inhoud en de punt, voor beide lijsten_ (14 december 2026, #2096): `inline-flex` in plaats van `inline-block`.
+  En zie _Een lijst met lijnen in een uitklapper heeft op een smalle telefoon met grote tekst minder ruimte aan de zijkanten_ in `designsysteem.md`: de datum blijft daar nu heel.
+
+## Een deel van de tweede regel is een rij van zijn inhoud en de punt, voor beide lijsten
+
+- **Datum:** 14 december 2026
+- **Besluit:** de tweede regel van een wedstrijd staat in één component van de site, `MetaLine`, voor "Tegen ons" en voor "Toon de wedstrijden" bij Matchwinnaars (#2096).
+  Elk deel is een `Text` met `display: inline-flex` in zijn `style`: de inhoud en daarachter de punt.
+- **Waarom:** een naam met een link is een eigen blok, en de browser mag daarachter altijd afbreken.
+  Met `inline-block` stond de punt na een lange naam alleen op een regel.
+  Een rij van twee houdt de punt naast de laatste regel van de naam.
+- **Alternatieven:** `white-space: nowrap` om het deel (een naam zo breed als de regel steekt dan uit); de link van `PlayerName` anders maken in het designsysteem (dat raakt elke naam met een link); de regel twee keer schrijven.

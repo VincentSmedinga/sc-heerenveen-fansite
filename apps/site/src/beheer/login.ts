@@ -5,6 +5,7 @@ import type { LoginMail, LoginRequestDeps, LoginRequestResult } from '../login/r
 import * as shared from '../login/request'
 import { normaliseEmail } from './accounts'
 import { adminKind } from './admin-login'
+import { withReturn } from './login-return'
 
 export type { LoginMail, LoginRequestDeps, LoginRequestResult }
 
@@ -20,12 +21,18 @@ export const minimumAnswerMilliseconds = adminKind.minimumAnswerMilliseconds
 
 /**
  * Handles a request for a login link of the admin (see `handleLoginRequest` in `src/login`).
- * The link opens the page that confirms it.
+ * The link opens the page that confirms it, and keeps the number of a mail about doubtful items
+ * to go back to (`returnTo`).
  */
-export function handleLoginRequest(db: Database, value: string, deps: LoginRequestDeps): Promise<LoginRequestResult> {
+export function handleLoginRequest(
+  db: Database,
+  value: string,
+  deps: LoginRequestDeps,
+  returnTo?: unknown,
+): Promise<LoginRequestResult> {
   return shared.handleLoginRequest(db, adminKind, value, deps, {
     normalise: normaliseEmail,
-    path: '/beheer/inloggen/bevestigen',
+    path: withReturn('/beheer/inloggen/bevestigen', returnTo),
   })
 }
 

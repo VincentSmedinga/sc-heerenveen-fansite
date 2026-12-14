@@ -122,7 +122,7 @@ describe('the lines between the rows of a list', () => {
     )
   })
 
-  it('draw a line above every row, also the first, in the colour of the lines of a card', () => {
+  it('draw a line above every row, also the first but on a tinted block, in the colour of the lines of a card', () => {
     const lines = of('border-block-start')
 
     expect(new Set(lines.map(({ value }) => value))).toEqual(
@@ -132,7 +132,10 @@ describe('the lines between the rows of a list', () => {
       'li > :is(.hf-match, .hf-news-item, .hf-discussion-item, .hf-short-line)',
       ...dense.slice(1),
     ])
-    expect(rules.filter(({ selector }) => selector.includes('first-child'))).toEqual([])
+    // One first row has no line: under a top scorer the tinted block marks the start.
+    expect(rules.filter(({ selector }) => selector.includes('first-child'))).toEqual([
+      { property: 'border-block-start-width', selector: '.hf-top-scorers-matches li:first-child', value: '0' },
+    ])
   })
 
   it('leave no space under the last row', () => {

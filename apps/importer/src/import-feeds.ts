@@ -6,6 +6,12 @@ import type { AnyMySqlColumn } from 'drizzle-orm/mysql-core'
 import { recordRun } from '@fansite/db/alerts'
 import { type CleanUpOptions, cleanUpSupporters, describeCleanUp } from '@fansite/db/clean-up-supporters'
 import { connect } from '@fansite/db/client'
+import {
+  describeDoubtfulMail,
+  type DoubtfulMailOptions,
+  problemCode,
+  sendDoubtfulMail,
+} from '@fansite/db/doubtful-mail'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { mailConflicts } from '@fansite/db/match-conflict-mail'
 import { updatePlayerAddresses } from '@fansite/db/person-slugs'
@@ -43,6 +49,7 @@ import { withOpponentPreviousDay } from './league-results.ts'
 import { importOpponentPersons } from './link-opponent-persons.ts'
 import { importPlayerList } from './player-list.ts'
 import {
+  keepsEarliestTimeFor,
   paywallCategoryFor,
   paywallNamespaceFor,
   readFeed,
@@ -113,6 +120,8 @@ export type ImportOptions = {
   alerts?: Pick<AlertOptions, 'env' | 'send'>
   /** Gives the time. A test gives its own, to run the import at a moment it chooses. */
   clock?: () => Date
+  /** The environment and mailer of the mail about doubtful items (#2091). A test gives both. */
+  doubtfulMail?: DoubtfulMailOptions
   /**
    * The address of the English Wikipedia, for the Europa League matches of 2012/13 (only a
    * read of a season that is over asks it). A test gives its own web server.
@@ -259,7 +268,10 @@ export async function importFeed(
   }
 
   const counts = await db.transaction(async (transaction) => {
-    const stored = await storeItems(transaction, feed, read.items, now, seasonMatches, threadRule)
+    const stored = await storeItems(transaction, feed, read.items, now, seasonMatches, {
+      keepsEarliestTime: keepsEarliestTimeFor(domain),
+      threadRule,
+    })
 
     await transaction
       .update(feeds)
@@ -355,6 +367,7 @@ export async function runImport(
   {
     alerts = {},
     clock = () => new Date(),
+    doubtfulMail = {},
     englishOrigin,
     makeFetcher = (robots) => createFetcher({ robots }),
     personDataPause,
@@ -419,6 +432,14 @@ export async function runImport(
           : importWikipedia(db, fetcher, clock, { english: englishOrigin, nl: origin }, { ...alerts, clock, write }),
       ])
 
+      // After the feeds, so what they brought is in it: the mail about doubtful items at 07:00,
+      // 15:00 and 23:00 (#2091). A failure is a warning, not a failed import, and its line has
+      // counts and an error code only: a message of the database quotes headlines.
+      const mailLines = await sendDoubtfulMail(db, clock(), doubtfulMail).then(
+        describeDoubtfulMail,
+        (error: unknown) => [`Doubtful mail: warning, not sent (${problemCode(error)})`],
+      )
+
       // After the matches, so the clubs of this season are known, and before the persons are
       // read from Wikidata: the squads of the clubs we meet (#1541). A failure is a warning.
       const clubSquadLines =
@@ -476,6 +497,7 @@ export async function runImport(
 
       return {
         clubLines: [...supporterLines, ...reminderLines, ...ratingLines, ...clubLines],
+        mailLines,
         personLines: [
           ...clubSquadLines,
           ...personLines,
@@ -496,7 +518,7 @@ export async function runImport(
       return 0
     }
 
-    const { clubLines, personLines, reports, wikipedia } = run.result
+    const { clubLines, mailLines, personLines, reports, wikipedia } = run.result
 
     for (const line of clubLines) {
       write(line)
@@ -513,7 +535,7 @@ export async function runImport(
     for (const line of wikipedia.status === 'fulfilled' ? wikipedia.value : []) {
       write(line)
     }
-    for (const line of personLines) {
+    for (const line of [...mailLines, ...personLines]) {
       write(line)
     }
     if (reports.status === 'rejected') {
@@ -890,9 +912,11 @@ async function storeDiscussions(db: Executor, feed: StoredFeed, found: ForumDisc
  * them. An item is new when the source has no item with its key yet. The key is unique per
  * source, so an item that moves to another feed of the same source is the same item.
  *
- * A known item keeps its time of publication when the feed gives none this time. An item
- * without a valid time gets the time we first saw it. An item that an editor hid is never
- * changed, whatever the source offers, and counts as unchanged.
+ * A known item keeps its time of publication when the feed gives none this time. With
+ * `keepsEarliestTime` (see `keepsEarliestTimeFor`) it also keeps it when the feed gives a later
+ * one, so only an earlier time replaces it; a new headline, link or relevance still comes in.
+ * An item without a valid time gets the time we first saw it. An item that an editor hid is
+ * never changed, whatever the source offers, and counts as unchanged.
  *
  * Every item gets its relevance: `relevant` for a feed without a filter, and for an item that a
  * feed without a filter of the same source offers (it stays with that feed, whichever runs
@@ -912,7 +936,7 @@ async function storeItems(
   found: FeedItem[],
   now: Date,
   seasonMatches: readonly MatchDay[],
-  threadRule: ThreadRule | undefined,
+  { keepsEarliestTime, threadRule }: { keepsEarliestTime: boolean; threadRule: ThreadRule | undefined },
 ) {
   const counts = { added: 0, unchanged: 0, updated: 0 }
   const relevance: RelevanceCounts = { doubtful: 0, irrelevant: 0, relevant: 0 }
@@ -950,7 +974,9 @@ async function storeItems(
 
     const rows = batch.map((item) => {
       const before = known.get(item.key)
-      const publishedAt = item.publishedAt ?? before?.publishedAt ?? now
+      const offered = item.publishedAt ?? before?.publishedAt ?? now
+      const publishedAt =
+        keepsEarliestTime && before !== undefined && before.publishedAt < offered ? before.publishedAt : offered
       // Worked out again for an item without a time in the feed, because a key can need the
       // time we store.
       const threadKey =

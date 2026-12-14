@@ -13,7 +13,7 @@ import { requireRole } from '#src/beheer/require-role'
 import { SaveButtons } from '#src/beheer/SaveButtons'
 import { getDatabase } from '#src/database'
 
-import { submitConflictMail } from './actions'
+import { submitMailChoices } from './actions'
 
 // Render on each request: who is logged in is not known when the site is built.
 export const dynamic = 'force-dynamic'
@@ -23,13 +23,14 @@ export const metadata: Metadata = { robots: { follow: false, index: false }, tit
 type SearchParams = Record<string, string | string[] | undefined>
 
 const notices: Readonly<Record<string, { text: string; title: string }>> = {
-  ongewijzigd: { text: 'Je keuze was al zo, dus er is niets veranderd.', title: 'Niets veranderd' },
-  opgeslagen: { text: 'Je keuze voor de mail is opgeslagen.', title: 'Opgeslagen' },
+  ongewijzigd: { text: 'Je keuzes waren al zo, dus er is niets veranderd.', title: 'Niets veranderd' },
+  opgeslagen: { text: 'Je keuzes voor de mail zijn opgeslagen.', title: 'Opgeslagen' },
 }
 
 // The account that is logged in (issue 1156): its first name, address and role, and for an
-// owner or an editor the choice to get the mail about a difference with Wikipedia. Every role
-// has this page. The choice is a form with a server action, so it works without JavaScript.
+// owner or an editor the choices to get the mail about a difference with Wikipedia and the one
+// about doubtful items. Every role has this page. The choices are one form with a server
+// action, so it works without JavaScript.
 export default async function MyAccountPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { userId } = await requireRole(...adminRoles)
   const account = await findAccount(getDatabase().db, userId)
@@ -79,9 +80,9 @@ export default async function MyAccountPage({ searchParams }: { searchParams: Pr
         {getsMail ? (
           <Card aria-labelledby="mail-kop">
             <Heading id="mail-kop" level={2}>
-              Mail over Wikipedia
+              Mails
             </Heading>
-            <Form action={submitConflictMail} id={myAccountFormId}>
+            <Form action={submitMailChoices} id={myAccountFormId}>
               <RadioGroup
                 hint="Wijkt Wikipedia af van wat de redactie invulde, dan krijg je een mail. Die mail krijgen de eigenaar en de redacteuren."
                 id="mail"
@@ -92,6 +93,17 @@ export default async function MyAccountPage({ searchParams }: { searchParams: Pr
                   { label: 'Uit', value: 'uit' },
                 ]}
                 value={account.conflictMail ? 'aan' : 'uit'}
+              />
+              <RadioGroup
+                hint="Zijn er nieuwe berichten waar het filter aan twijfelt, dan krijg je een mail met links om te beslissen. Die gaat om 07.00, 15.00 en 23.00 uur."
+                id="twijfelmail"
+                legend="Mail over twijfelgevallen"
+                name="twijfelmail"
+                options={[
+                  { label: 'Aan', value: 'aan' },
+                  { label: 'Uit', value: 'uit' },
+                ]}
+                value={account.doubtfulMail ? 'aan' : 'uit'}
               />
               <Button type="submit">Opslaan</Button>
             </Form>

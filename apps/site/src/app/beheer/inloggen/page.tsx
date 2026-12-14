@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { AdminMarker } from '#src/AdminMarker'
 import { singleAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
+import { parseReturn, returnPathOf } from '#src/beheer/login-return'
 import { sessionToken } from '#src/beheer/require-role'
 import { findSession } from '#src/beheer/sessions'
 import { getDatabase } from '#src/database'
@@ -33,13 +34,13 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
+  const { fout, twijfel, uitgelogd } = await searchParams
   const token = await sessionToken()
 
   if (token !== undefined && (await findSession(getDatabase().db, token)) !== undefined) {
-    redirect('/beheer')
+    redirect(returnPathOf(twijfel))
   }
 
-  const { fout, uitgelogd } = await searchParams
   const message = isMessage(fout) ? messages[fout] : undefined
   // Only a wrong address is an error of the field. A link that no longer works, or the rate
   // limit, is not about what is typed.
@@ -59,7 +60,7 @@ export default async function LoginPage({
           </Text>
           {notice === undefined ? null : <Text>{notice}</Text>}
           <ErrorSummary errors={error === undefined ? [] : [{ id: 'e-mail', message: error }]} level={2} />
-          <Form action={requestLoginLink}>
+          <Form action={requestLoginLink.bind(null, parseReturn(twijfel) ?? null)}>
             <Field error={error} hint="De link werkt 15 minuten en één keer." id="e-mail" label="E-mailadres">
               <Input
                 autoCapitalize="off"

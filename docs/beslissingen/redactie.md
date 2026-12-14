@@ -1661,6 +1661,8 @@
 - **Daarna:** schriftelijk toestemming vragen aan Disney hoort bij #35; de projecteigenaar nam het voorbehoud van Disney aan bij het goedkeuren van het issue.
 - **Later:** zie _ESPN NL leest ook de algemene feed_.
   Het register heeft nu twee feeds voor ESPN NL.
+- **Later:** zie _Van een bekend bericht van ESPN bewaren we de vroegste tijd_ in [`importer.md`](importer.md).
+  De tijd van een bekend bericht gaat niet meer met de feed mee als die later is.
 
 ## We nemen De Gelderlander na het relevantiefilter
 
@@ -2211,6 +2213,8 @@
 - **Alternatieven:** de datum en de tijd houden (de tijd is na een week ruis).
   Alleen de datum (zegt minder over wanneer het was).
   Een relatieve tijd als "3 weken geleden" (klopt niet meer in een pagina uit het geheugen en een schermlezer leest hem minder gemakkelijk).
+- **Later:** een gespeelde wedstrijd staat sinds 13 december 2026 zonder dag van de week en altijd met haar jaartal (zie _Een gespeelde wedstrijd toont de dag van de week alleen in de kop van haar eigen pagina_ en _Een gespeelde wedstrijd heeft altijd haar jaartal_).
+  Wat nog komt, houdt zijn notatie.
 
 ## Een inleiding of toelichting bestaat alleen als ze iets toevoegt, en ze staat op een vaste plek
 
@@ -3523,6 +3527,8 @@
 - **Alternatieven:** het laatste doelpunt van de zege; het doelpunt dat de voorsprong voor het laatst nam; het eerste doelpunt van de zege.
 - **Later:** zie _De pagina Matchwinnaars toont elke speler met zijn zeges, en de kaart linkt er altijd heen_ in `site.md` (13 december 2026, #2060): de kaart van alle seizoenen heeft geen blok "Toon de wedstrijden" meer.
   De zeges van alle spelers staan op een eigen pagina.
+- **Later:** zie _Een matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd_ (13 december 2026, #2096): het doelpunt "tegendoelpunten plus één", de zin "Gebaseerd op …" en de speler voorop in het blok vervallen.
+  Wat een zege is, de verlenging, het eigen doelpunt en de rangschikking blijven gelden.
 
 ## Een buitenlandse speler is een speler met een ander land dan Nederland
 
@@ -3596,3 +3602,85 @@
   Alleen de rij van Jans aanpassen (dan staat Van Basten met een begin in juni nog in 2011/12).
   Het begin van Van Basten op de dag 1 juli 2012 zetten (Wikipedia geeft geen dag, en we raden niet).
 - **Let op:** er is geen import nodig, want er ligt geen wedstrijd tussen 6 mei en 2 augustus 2012, en tussen 12 mei en 10 augustus 2018.
+
+## Een gespeelde wedstrijd toont de dag van de week alleen in de kop van haar eigen pagina
+
+- **Datum:** 13 december 2026
+- **Besluit:** een gespeelde wedstrijd staat zonder dag van de week, ook in de lijsten en op de kaarten (#2088).
+  Alleen de kop van haar eigen pagina noemt die wel: "za 24 okt 2015", ook bij een wedstrijd waarvan we de uitslag niet kennen.
+  Een wedstrijd die nog komt of bezig is, houdt de weekdag.
+  Dat geldt ook waar alleen de dag staat, zonder tijd: de volgende wedstrijd op de pagina van een wedstrijd en de lijsten met voorspellingen.
+- **Waarom:** in een lijst zegt de datum of een wedstrijd vroeg of laat in het seizoen viel en hoeveel tijd ertussen zat.
+  De dag van de week voegt daar weinig aan toe.
+  De kop gaat over één wedstrijd en heeft de ruimte.
+- **Alternatieven:** de dag ook uit de kop halen; de dag overal houden.
+
+## Een gespeelde wedstrijd heeft altijd haar jaartal
+
+- **Datum:** 13 december 2026
+- **Besluit:** een gespeelde wedstrijd staat altijd met haar jaartal, op welke pagina ze ook staat en welke dag het vandaag is: "12 dec 2026" (#2088).
+  Een wedstrijd die nog komt, krijgt alleen een jaartal als het niet dit jaar is, zoals voorheen.
+- **Waarom:** je ziet niet altijd dat er een seizoen is gekozen, en "24 jun" op de pagina van een oud seizoen leest vreemd.
+  Het jaartal hing af van de dag waarop je keek: op de pagina van 2025/26 had december het wel en januari niet, tot 1 januari.
+  Zonder dag van de week kost het jaartal twee tekens meer dan voorheen.
+- **Alternatieven:** geen jaartal onder een genoemd seizoen (eerst gekozen, dezelfde dag ingetrokken); het jaartal alleen bij oude seizoenen.
+
+## Nieuws, artikelen, afleveringen en discussies houden hun weekdag
+
+- **Datum:** 13 december 2026
+- **Besluit:** de regels voor de datum van een gespeelde wedstrijd gelden niet voor nieuws, artikelen, afleveringen en discussies (#2088).
+  Die houden hun vorm, zie _Een publicatiedatum van meer dan een week oud is de korte dag en de datum, zonder tijd_.
+- **Waarom:** zo'n lijst gaat over de afgelopen dagen en weken, niet over een seizoen.
+  De dag van de week staat er sinds 29 oktober 2026 bewust.
+- **Alternatieven:** de weekdag weglaten bij berichten van meer dan een week oud.
+
+## Zinnen en periodes houden de volle datum
+
+- **Datum:** 13 december 2026
+- **Besluit:** een datum in een zin of in een periode, zoals "tot 14 mrt 2026" bij een hoofdtrainer, verandert niet (#2088).
+- **Waarom:** je leest ze los van een lijst, en een periode kan in een ander seizoen beginnen.
+- **Alternatieven:** ook daar het jaartal weglaten.
+
+## Een matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd
+
+- **Datum:** 13 december 2026
+- **Besluit:** een matchwinnaar is er alleen als we met precies één doelpunt verschil winnen en ons laatste doelpunt bij een gelijke stand viel (#2096).
+  Daarna scoort niemand meer.
+  - **Volgen:** we kunnen zo'n zege volgen als de doelpunten van beide clubs in het verslag samen de uitslag zijn.
+    Bij een andere uitslag dan 1–0 heeft ook elk doelpunt een minuut nodig.
+  - **Volgorde:** op minuut, dan op blessuretijd, dan die van het verslag.
+- **Waarom:** alleen dat doelpunt wint de wedstrijd.
+  Bij een ruime zege doet geen enkel doelpunt dat.
+  In de kopie van acceptatie van 13 december 2026 hadden met de oude regel 516 van de 598 zeges een matchwinnaar, met deze 177.
+- **Alternatieven:** ons doelpunt "tegendoelpunten plus één" bij elke uitslag; ons laatste doelpunt van een zege met één doelpunt verschil, ook als de tegenstander daarna scoorde (219 zeges in plaats van 177).
+
+## De regel over de gegevens bij Matchwinnaars telt de zeges met één doelpunt verschil die we niet kunnen volgen
+
+- **Datum:** 13 december 2026
+- **Besluit:** onder de tabel staat "Van 29 van de 253 zeges met één doelpunt verschil weten we niet of er een matchwinnaar was." (#2096).
+  De zin telt binnen de gekozen competitie en staat er alleen als we zo'n zege niet kunnen volgen.
+- **Waarom:** alleen die zeges kunnen een matchwinnaar hebben die we missen.
+- **Alternatieven:** "Gebaseerd op X van Y zeges met één doelpunt verschil."; geen zin.
+
+## De kaart en de lijstpagina Matchwinnaars leggen het woord in één zin uit
+
+- **Datum:** 13 december 2026
+- **Besluit:** onder de kop staat "De matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd." (#2096).
+- **Waarom:** de regel is smaller dan het woord doet verwachten.
+- **Alternatieven:** geen uitleg.
+- **Keuze bij het bouwen** (14 december 2026): de lijstpagina houdt de zin ook als er geen matchwinnaar is, en zegt dan niets over het aantal spelers.
+
+## Een zege onder de kaart Matchwinnaars staat als wedstrijd, met daaronder datum, speler en minuut
+
+- **Datum:** 13 december 2026
+- **Besluit:** in "Toon de wedstrijden" is elke zege een `ShortMatch`, met daaronder de datum, de speler en de minuut (#2096).
+  Er staat geen stand en geen competitie bij.
+- **Waarom:** het is dezelfde vorm als onder een doelpuntenmaker, en de stand zou de uitslag herhalen.
+- **Alternatieven:** de speler voorop; met de stand erbij.
+
+## De zeges onder de kaart Matchwinnaars staan op datum, de nieuwste eerst
+
+- **Datum:** 13 december 2026
+- **Besluit:** de zeges staan op datum, de nieuwste eerst, over alle spelers heen (#2096).
+- **Waarom:** zo staan onze andere lijsten, en de tabel erboven groepeert al per speler.
+- **Alternatieven:** per speler.

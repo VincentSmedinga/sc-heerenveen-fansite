@@ -10,6 +10,12 @@ import { recordAction } from './audit-log'
 // Hiding, showing and approving items in the admin: the list an editor searches, and the
 // changes. A change and its row in the log of the admin are one transaction.
 
+/**
+ * What a change of an item needs: a transaction of its own, which inside another transaction is
+ * a savepoint (the decisions from the mail about doubtful items make several in one).
+ */
+type Transactions = Pick<Database, 'transaction'>
+
 /** How many items a page of the list shows. */
 export const listLength = 50
 
@@ -47,7 +53,7 @@ export async function findItem(db: Pick<Database, 'select'>, id: number) {
  * the same item don't make two rows.
  */
 export async function hideItem(
-  db: Database,
+  db: Transactions,
   userId: number,
   id: number,
   reason: string,
@@ -88,7 +94,7 @@ export type ItemFilter = {
  * `item.approve` in the log. An item that is approved already, or that the importer found
  * `relevant`, is left as it is and writes nothing. The importer never changes the approval.
  */
-export async function approveItem(db: Database, userId: number, id: number, now = new Date()): Promise<Outcome> {
+export async function approveItem(db: Transactions, userId: number, id: number, now = new Date()): Promise<Outcome> {
   return db.transaction(async (transaction) => {
     const [result] = await transaction
       .update(items)
@@ -241,7 +247,7 @@ export function parseSearch(value: string | string[] | undefined) {
  * Shows a hidden item again, and writes `item.show` in the log. The reason it was hidden stays
  * in the log.
  */
-export async function showItem(db: Database, userId: number, id: number, now = new Date()): Promise<Outcome> {
+export async function showItem(db: Transactions, userId: number, id: number, now = new Date()): Promise<Outcome> {
   return db.transaction(async (transaction) => {
     const [result] = await transaction
       .update(items)
@@ -262,7 +268,7 @@ export async function showItem(db: Database, userId: number, id: number, now = n
  * Takes an approval back, and writes `item.unapprove` in the log: the item is what the filter
  * said again.
  */
-export async function unapproveItem(db: Database, userId: number, id: number, now = new Date()): Promise<Outcome> {
+export async function unapproveItem(db: Transactions, userId: number, id: number, now = new Date()): Promise<Outcome> {
   return db.transaction(async (transaction) => {
     const [result] = await transaction
       .update(items)

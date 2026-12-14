@@ -11,6 +11,10 @@
  * (3 by 2 with a crowded formation). Heights are in `cqw`, hundredths of the width of the
  * pitch. No position of a player is stored: the formation and the order of the players are all
  * there is.
+ *
+ * On a pitch too narrow for the formations, as on a phone with large text, the upright grid
+ * breaks each row into lines of two. Every spot has its place in those lines too; the CSS of
+ * the pitch decides by the width which of the two places it uses (#2083).
  */
 
 /** The most numbers a formation has, such as `4-1-2-1-2`, and the players it needs. */
@@ -43,6 +47,14 @@ export type PitchSpot = {
    * down: the room between two rows, because the rows stand side by side there.
    */
   landscapeShare: number
+  /**
+   * The place on an upright pitch too narrow for the formations, where each row of the
+   * formation breaks into lines of two, seen on the screen from left to right and from top to
+   * bottom: the row of the grid of the team (a line) and the columns it takes of the four
+   * (`grid-column`), the middle two for a player alone on his line. `rowEnd` says whether his
+   * line is the last of his row and another row of his team stands under it.
+   */
+  narrow: { column: string; row: number; rowEnd: boolean }
   /**
    * The place on the upright pitch, with sc Heerenveen at the bottom: the row of the grid of
    * the team, and the middle of the player in percent of the width of the pitch.
@@ -143,6 +155,12 @@ const lyingTracks = (rows: readonly number[], tracks: number) => {
   return `${room} repeat(${tracks}, minmax(${height(spread / tracks)}, auto)) ${room}`
 }
 
+/**
+ * Whether a formation has five or more players in a row: it breaks into lines of two on a
+ * wider pitch than a formation with four.
+ */
+export const hasFiveInARow = (rows: readonly number[]) => Math.max(...rows) >= 5
+
 /** Whether a formation is crowded: five players in a row, or five rows. */
 export const isCrowdedFormation = (rows: readonly number[]) => rows.length >= maxRows || Math.max(...rows) >= 5
 
@@ -181,6 +199,16 @@ export function pitchLayout(
   // the discs of the next column.
   const lyingShare = rows.length >= maxRows ? 0.85 : 0.95
   const spots: PitchSpot[] = []
+  // The rows from the top of the screen: ours attacks up, so its goalkeeper is at the bottom.
+  const fromTopOfScreen = ours ? [...lines.keys()].reverse() : [...lines.keys()]
+  // The first line of each row where the rows break into lines of two.
+  const firstLine: number[] = []
+  let line = 1
+
+  for (const index of fromTopOfScreen) {
+    firstLine[index] = line
+    line += Math.ceil(lines[index]! / 2)
+  }
 
   lines.forEach((size, index) => {
     // The distance from the own goal line, as a share of the half of the team.
@@ -189,14 +217,22 @@ export function pitchLayout(
 
     for (let position = 0; position < size; position++) {
       const across = rowOffset(position, size)
-      // Lying down, our left hand is at the top and theirs at the bottom.
+      // Lying down, our left hand is at the top and theirs at the bottom. Upright, it is on the
+      // left of the screen for us and on the right for them: the same number counts from there.
       const fromTop = ours ? position : size - 1 - position
+      const alone = fromTop === size - 1 && size % 2 === 1
+      const pair = Math.floor(fromTop / 2)
 
       spots.push({
         attack: index === rows.length,
         // The first track is the room above the players, so the players start at line 2.
         landscape: { row: `${2 + fromTop * span} / span ${span}`, x: percent(ours ? depth : 1 - depth) },
         landscapeShare: percent(Math.min(rowGap, widest) * lyingShare * 2),
+        narrow: {
+          column: alone ? '2 / span 2' : fromTop % 2 === 0 ? '1 / span 2' : '3 / span 2',
+          row: firstLine[index]! + pair,
+          rowEnd: pair === Math.ceil(size / 2) - 1 && index !== fromTopOfScreen.at(-1),
+        },
         portrait: {
           row: ours ? rows.length + 2 - index : index + 2,
           x: percent(ours ? across : 1 - across),

@@ -2589,6 +2589,7 @@
 - **Later:** zie _Een achternaam en een getal aan het eind van een rij hebben overal hetzelfde gewicht_: de achternaam is overal het naamgewicht en het getal aan het eind van een rij overal het gewicht van een getal, ook buiten een tabel.
 - **Later:** sinds 13 december 2026 is er één rijkop die niet halfvet is: de wedstrijd in de wedstrijden onder een doelpuntenmaker (#2049); zie _Onder een doelpuntenmaker is de wedstrijd de rijkop, en die ziet eruit als een gewone cel_.
   Voor de andere koppen en rijkoppen blijft het halfvet.
+- **Later:** zie _De wedstrijden onder een doelpuntenmaker zijn een lijst met lijnen, geen tabel_ (13 december 2026, #2087): die uitzondering vervalt, want onder een doelpuntenmaker staat geen tabel meer.
 
 ## Een rij van de tabel met doelpuntenmakers heeft een of meer spelers
 
@@ -2941,6 +2942,7 @@
 - **Later:** zie _Een rij van vier staat breder op het veld_ (25 november 2026): ook een rij van vier krijgt meer ruimte.
 - **Later:** zie _Het rondje van de tegenstander is gevuld met de clubkleur_ (26 november 2026): een tegenstander met een kleur heeft geen open rondje meer.
 - **Later:** zie _De opstelling als lijst staat er alleen voor een team dat niet op het veld staat_ (30 november 2026): de lijst onder het veld noemt alleen nog de spelers van een team dat niet op het veld staat.
+- **Later:** sinds 13 december 2026 staat een rij niet meer overal op één lijn: zie _Op een te smal veld breken de rijen in regels van twee_.
 
 ## Het veld staat rechtop op een telefoon en ligt vanaf een breedte van 40 rem
 
@@ -3709,6 +3711,8 @@
 - **Later:** zie _De volgorde van de regels van een wedstrijd hangt af van de competitie_ in `site.md` (3 november 2026): `competition` kiest de volgorde niet meer, de ronde staat altijd na de dag, en het stadion staat onder de clubs.
 - **Later:** zie _Onder een naam begint een wedstrijd met de clubs_ (30 november 2026): met `detailsBelow` staat de regel van boven de clubs eronder.
   De volgorde binnen elke regel blijft gelden.
+- **Later:** de dag van een gespeelde wedstrijd heeft geen weekdag meer en altijd het jaartal, zoals "24 okt 2015 · Eredivisie · Speelronde 9" (13 december 2026).
+  Zie _Een gespeelde wedstrijd toont de dag van de week alleen in de kop van haar eigen pagina_ en _Een gespeelde wedstrijd heeft altijd haar jaartal_ in `redactie.md`.
 
 ## Een beschrijvingslijst kan de naam links en de waarde rechts zetten
 
@@ -4653,6 +4657,7 @@
 - **Waarom:** de componenten deden het verschillend.
   Een lijn boven elke rij is één regel zonder uitzonderingen en laat zien waar de lijst begint.
 - **Alternatieven:** nooit een lijn boven de eerste rij; alleen een lijn als de lijst op andere inhoud volgt.
+- **Later:** zie _De lijnen onder een doelpuntenmaker volgen het getinte blok, zonder lijn boven de eerste wedstrijd_ (13 december 2026, #2087): in het getinte blok onder een doelpuntenmaker heeft de eerste rij geen lijn.
 
 ## De lijsten met lijnen hebben twee maten
 
@@ -4813,6 +4818,7 @@
   Liggend loopt de rij van boven naar beneden, en met meer spreiding valt de naam van de onderste speler buiten het veld.
 - **Alternatieven:** de rij verspringen; elke rij breder maken (bij drie of minder is er al ruimte genoeg).
 - **Later:** zie _Elke rij op het veld is even hoog als eerst, en groeit alleen als een naam meer vraagt_ (30 november 2026): liggend komt de plaats van boven naar beneden nu uit een raster, en daar heeft een rij van vier geen eigen breedte.
+- **Later:** zie _Op een te smal veld breken de rijen in regels van twee_ (13 december 2026): op een te smal veld staan er hoogstens twee spelers naast elkaar, en geldt de 92 procent niet.
 
 ## Een tabel met "Toon meer" heeft op een smal scherm minder ruimte tussen de kolommen
 
@@ -5127,6 +5133,8 @@
   Op 320, 360 en 390 pixels is geen naam afgekapt en valt geen naam over een andere naam, een rondje of een merk, ook niet met verzonnen lange namen, zes en zeven in een rij en vijf rijen.
 - **Nadeel:** twee wedstrijden hebben niet meer precies even hoge velden.
 - **Alternatieven:** het veld onder 24 rem altijd 5 bij 14 maken (op 320 pixels ongeveer 150 pixels hoger bij elke opstelling, met namen over de rondjes bij de tekstafstand van WCAG 1.4.12, en vijf rijen passen niet); een vaste verhouding per formatie (houdt geen rekening met de namen en de tekstafstand); met een script meten.
+- **Later:** zie _Op een te smal veld breken de rijen in regels van twee_ (13 december 2026): waar het veld te smal is voor de formaties, is een spoor geen rij van de formatie maar een regel van hoogstens twee spelers.
+  Daar hebben de rijen geen vaste hoogte, en de namen van de aanval van de tegenstander lopen er niet over de middenlijn.
 
 ## Op een heel smalle plek breekt een naam zonder koppelteken
 
@@ -6558,6 +6566,7 @@
 - **Waarom:** de uitgeklapte rij van een speler op de kaart Doelpuntenmakers toont de wedstrijden waarin hij scoorde, en dat is een tabelcel met weinig ruimte.
   Dezelfde korte regel past overal waar de volledige wedstrijd te veel is.
 - **Alternatieven:** een `Match` met een prop `compact` (de hele wedstrijd heeft dan twee heel verschillende vormen); een badge met de uitslag (zwaarder, en de kleur zou dan achter een vlak staan).
+- **Later:** zie _De wedstrijden onder een doelpuntenmaker zijn een lijst met lijnen, geen tabel_ (13 december 2026, #2087): onder een doelpuntenmaker staat de `ShortMatch` niet meer in een tabelcel maar in een item van een lijst.
 
 ## Een rij van `TopScorersTable` opent met een pijl en toont de wedstrijden van de speler
 
@@ -6584,6 +6593,9 @@
 - **Waarom:** wie de doelpuntenmakers bekijkt, wil vaak weten in welke wedstrijden iemand scoorde, zonder naar zijn pagina te gaan.
   Een uitklapbare rij laat de lijst compact en houdt de wedstrijden op een tik afstand.
 - **Alternatieven:** een `Disclosure` in de naamcel (de pijl zit dan niet aan het einde van de rij en de tabel breekt); altijd een volle pijl (drukker bij twintig rijen); een link naar de pagina van de speler als enige weg (een extra pagina voor iets kleins); alle rijen standaard open (te lang).
+- **Later:** zie _De wedstrijden onder een doelpuntenmaker zijn een lijst met lijnen, geen tabel_ (13 december 2026, #2087): onder de pijl staat een lijst met per wedstrijd de datum en de doelpunten op een tweede regel, en de datum staat niet meer onder de namen.
+  De pijl, de rij en het getinte blok blijven zoals hier.
+- **Later:** zie _Het blok onder een doelpuntenmaker begint ook op een telefoon bij de naam_ (13 december 2026, #2087): het blok neemt niet meer onder 26 rem de hele breedte, maar pas onder 14 rem.
 
 ## Past een waarde niet naast haar term of antwoord, dan staat ze eronder
 
@@ -6615,6 +6627,9 @@
 - **Waarom:** een strafschop is zo op de hele site te herkennen.
   Met drie kolommen schoof de tabel op een telefoon van 320 pixels zijwaarts zodra een rij openging (279 pixels in een blok van 254).
 - **Alternatieven:** de minuten als tekst met "str." erin (dan hoort een schermlezer "str." en ontbreekt de afkorting); "strafschop" voluit in de kolom; de datumkolom altijd weglaten (op een breder scherm staat hij goed); de tabel in het blok omzetten naar blokken met CSS (dan kan een browser de tabel voor een schermlezer verliezen).
+- **Later:** zie _De wedstrijden onder een doelpuntenmaker zijn een lijst met lijnen, geen tabel_ (13 december 2026, #2087): er zijn geen kolommen meer die meevouwen, en `minutes` heet nu `goals`.
+  "minuut onbekend" vervalt, en "str." staat achter de stand (zie _"str." staat onder een doelpuntenmaker achter de stand_).
+  De legenda en het blok dat de tabel niet breder maakt, blijven.
 
 ## Een ranglijst kan plaats en naam vastzetten terwijl de cijfers schuiven
 
@@ -6677,6 +6692,8 @@
   De kleine tabel hoort rustig te blijven onder de namen.
 - **Alternatieven:** de datum als rijkop, maar die kolom verdwijnt in een smal blok; een halfvette rijkop, zoals andere rijkoppen.
 - **Later:** zie _De wedstrijden onder een rij kunnen de competitie noemen, en het bijschrift is te kiezen_ (13 december 2026, #2060): met een competitie heeft de tabel onder een rij geen kolom Datum, en zijn de kolomkoppen niet te zien.
+- **Later:** zie _De wedstrijden onder een doelpuntenmaker zijn een lijst met lijnen, geen tabel_ (13 december 2026, #2087): deze beslissing vervalt, want er is geen kleine tabel en geen rijkop meer.
+  Elk item begint met de wedstrijd, dus een schermlezer hoort nog steeds bij welke wedstrijd een minuut hoort.
 
 ## Een sorteerknop met focus is met zijn focusrand helemaal te zien
 
@@ -6725,6 +6742,8 @@
   Een kolom ernaast past niet op een telefoon, en boven de wedstrijd past de competitie altijd.
   "Waarin hij scoorde" klopt niet bij de zeges die iemand besliste.
 - **Alternatieven:** een kolom Competitie; de competitie achter de wedstrijd; een eigen component voor de matchwinnaars.
+- **Later:** zie _De wedstrijden onder een doelpuntenmaker zijn een lijst met lijnen, geen tabel_ (13 december 2026, #2087): de competitie staat achter de datum op de tweede regel, onder de wedstrijd, en `matchesCaption` is de naam van de lijst.
+  Zonder `matchesCaption` blijft die naam "De wedstrijden waarin <naam> scoorde".
 
 ## Een kolom van een tabel met cijfers kan onder de naam komen te staan
 
@@ -6835,3 +6854,128 @@
 - **Waarom:** de uitslag in een korte regel was een tweede uitvoering van wat `ShortMatch` doet, met een andere volgorde en andere verborgen woorden.
   Eén onderdeel houdt de volgorde en de woorden overal gelijk.
 - **Alternatieven:** de uitslag vanuit ons gezien houden (twee volgordes op één site); `MatchNeighbours` bij een shoot-out zijn eigen regel laten (dan blijft de dubbele code).
+
+## Op een te smal veld breken de rijen in regels van twee
+
+- **Datum:** 13 december 2026
+- **Besluit:** is het rechtopstaande veld van `MatchPitch` te smal voor de formaties, dan breekt elke rij van drie of meer spelers in regels van hoogstens twee (#2083).
+  - Dat geldt voor beide ploegen en voor het halve veld.
+    De regels lopen op het scherm van links naar rechts en van boven naar beneden, en een speler die alleen overblijft, staat in het midden.
+  - Tussen twee rijen van de formatie is meer ruimte dan tussen twee regels van één rij.
+  - In die ruimte staat een korte liggende streep in het midden, een derde van het veld breed, in de kleur van de lijnen van het veld.
+    Tussen de twee regels van één rij staat hij niet, en op een veld dat niet breekt ook niet.
+    Hij staat ook tussen de doelman en de rij voor hem, en op het halve veld net zo.
+    Het is een `li` met `aria-hidden`, dus een schermlezer hoort hem niet.
+  - Een rij van twee breekt niet, maar staat in dezelfde twee kolommen als de andere regels.
+    Op haar gewone plek raken de merken van de twee spelers elkaar bij tekst op 200%.
+  - De grens staat in rem, dus ze volgt de tekstgrootte van de browser: een veld onder 12 rem, of onder 15 rem met vijf of meer spelers in een rij.
+    Bij gewone tekst is het veld op 320 pixels 15,75 rem, dus daar verandert niets.
+  - Tussen 12 en 13 rem, zoals op 390 pixels met tekst op 150%, steken de merken 0,3 in plaats van 0,4 rem uit, zodat die van twee buren elkaar niet raken.
+  - `pitchLayout` geeft elke speler een plek in de regels, en CSS kiest met een container query op de breedte van het veld.
+    Er is geen script dat meet, en wat een schermlezer hoort, blijft per ploeg één lijst in de volgorde van de opstelling.
+- **Waarom:** de rondjes en merken groeien mee met de tekst, maar het veld wordt juist smaller.
+  Met regels van twee groeit alles mee, ligt niets over elkaar en krijgen de namen meer ruimte.
+  Met die regels onder elkaar zie je alleen aan de ruimte niet goed waar een rij ophoudt, en daar helpt de streep bij.
+  Ook de doelman krijgt er een, want een speler die overblijft, staat net als hij alleen in het midden.
+  De streep haalt op het veld minstens 3,6:1 in licht en 6,7:1 in donker.
+  Gemeten in Chromium en WebKit op 320, 375 en 390 pixels, met tekst op 150 en 200%.
+  De formaties waren 4-3-3, 4-4-2, 4-2-3-1, 3-5-2, 5-3-2, 4-6, 6-3-1, 3-7, 2-7-1 en 4-1-2-1-2.
+  Elke speler had alle merken, met korte en met verzonnen lange namen.
+  Daar raakt niets elkaar en steekt niets uit het veld.
+  Op 390 pixels met tekst op 150% staan 4-3-3 en 4-4-2 in hele rijen.
+- **Nadeel:** waar de rijen breken, is het veld ongeveer de helft tot twee derde hoger, en de formatie is minder snel te zien.
+  Een formatie met hoogstens drie spelers in een rij breekt bij dezelfde grens als een met vier.
+  Een veld van 15 rem of meer breekt niet, ook niet met zes of zeven in een rij, omdat het veld bij gewone tekst niet mag veranderen.
+- **Alternatieven:** de rondjes niet laten meegroeien (dan groeit het rugnummer niet, en bij 5 of meer in een rij blijft er overlap); het veld opzij laten schuiven (op een telefoon zie je dan ongeveer de helft, of minder); bij grote tekst een lijst in plaats van het veld (die lijst heeft dan ook alle merken nodig); met een script meten; alleen meer ruimte tussen de rijen, zonder streep; geen streep onder de doelman.
+
+## De wedstrijden onder een doelpuntenmaker zijn een lijst met lijnen, geen tabel
+
+- **Datum:** 13 december 2026
+- **Besluit:** onder een rij van `TopScorersTable` staan de wedstrijden als `List` met `lines` (#2087).
+  Elk item heeft twee regels: de `ShortMatch`, en daaronder in kleine rustige tekst de datum, de competitie als die er is en per doelpunt wat we weten.
+  - **Ook op de pagina Matchwinnaars,** want het is hetzelfde onderdeel.
+    Een zege toont daar alleen het doelpunt dat haar besliste, zoals voorheen.
+  - **Delen:** een middelpunt, dat een schermlezer niet hoort, scheidt de delen van de tweede regel.
+    De regel breekt alleen af na een middelpunt; alleen een competitie die breder is dan de regel breekt ook in zichzelf.
+  - **Smal:** de ruimte links en rechts in het blok wordt kleiner in een heel smal blok, zodat de datum met tekst op 200 procent heel blijft.
+- **Waarom:** met per doelpunt een minuut en een stand passen drie kolommen niet meer op een telefoon, en twee regels per wedstrijd lezen rustiger.
+  Elk item begint met de wedstrijd, dus wie met een schermlezer leest, hoort nog steeds bij welke wedstrijd een minuut hoort.
+  De kolomkoppen en het lopen door een kolom vervallen.
+- **Alternatieven:** een vierde kolom Stand in de tabel; op de pagina Matchwinnaars de tabel houden, met twee vormen om te onderhouden.
+- **Later:** zie _Een zege onder de kaart Matchwinnaars staat als wedstrijd, met daaronder datum, speler en minuut_ en _Een matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd_ in `redactie.md` (13 december 2026, #2096): op de pagina Matchwinnaars staat geen stand meer achter de minuut, want die is de uitslag.
+
+## Onder een doelpuntenmaker begint de tweede regel met de datum, zonder dag van de week
+
+- **Datum:** 13 december 2026
+- **Besluit:** de datum is het eerste deel van de tweede regel, zonder dag van de week en altijd met het jaartal ("9 aug 2009") (#2087).
+  Dat geldt op de kaart van een seizoen en op de pagina Matchwinnaars, ook voor een wedstrijd van dit jaar.
+  Andere plekken op de site veranderen niet.
+- **Waarom:** aan de datum zie je of een wedstrijd aan het begin of het eind van het seizoen viel en hoeveel tijd ertussen zat.
+  De dag van de week voegt daar weinig aan toe.
+  Het jaartal blijft ook onder een seizoen: je ziet niet altijd welk seizoen is gekozen, en "24 jun" leest vreemd bij een wedstrijd uit juni 1995.
+  Sinds 1990/91 telden we 1.867 keer een speler die in een wedstrijd scoorde: 87% is één doelpunt, 11% twee, en 33 keer drie of meer.
+  Met jaartal past de regel op 320 pixels in 98% van de gevallen; anders breekt hij tussen twee delen.
+- **Alternatieven:** geen jaartal onder een seizoen (eerst gekozen en dezelfde dag ingetrokken; de regel paste dan op 8 keer na altijd); met dag van de week en jaartal, zoals eerst (past op 320 pixels in 97% van de gevallen); geen datum (dan zie je niet wanneer de wedstrijd was, en niet elke wedstrijd heeft een pagina); de datum op een eigen regel (elk item wordt hoger).
+
+## De stand na een doelpunt staat onder een doelpuntenmaker zoals in het verloop van een wedstrijd
+
+- **Datum:** 13 december 2026
+- **Besluit:** na de minuut staat de stand na het doelpunt: de thuisclub eerst, vet, in de kleuren van een uitkomst voor sc Heerenveen, en alleen als hij zeker is (#2087).
+  Een schermlezer hoort "Minuut 78, stand 2 tegen 1, voor", "gelijk" of "achter".
+  - **Zeker:** elk doelpunt van de wedstrijd heeft een minuut en de doelpunten van beide clubs samen zijn de uitslag.
+    Het is de regel van de pagina van een wedstrijd, ook voor de volgorde in dezelfde minuut; beide staan in `apps/site/src/goal-score.ts`.
+  - **Zeker zonder minuten:** geen doelpunt van de wedstrijd heeft een minuut, de tegenstander scoorde niet en elk doelpunt is van deze speler.
+- **Waarom:** de stand zegt wat een doelpunt opleverde, en met een onzekere volgorde zou hij fout zijn.
+- **Alternatieven:** altijd sc Heerenveen eerst (botst met de uitslag erboven); een gewone, niet vette stand (dan valt een gelijke stand weg in de rustige tekst).
+
+## Een onbekende minuut laten we onder een doelpuntenmaker weg
+
+- **Datum:** 13 december 2026
+- **Besluit:** zonder minuut staat er alleen de stand (#2087).
+  Weten we die ook niet, dan staat het doelpunt er niet apart.
+  Is van geen enkel doelpunt een minuut of een stand bekend en scoorde de speler vaker dan één keer, dan staat er "2 doelpunten".
+- **Waarom:** de stand die het doelpunt opleverde zegt genoeg.
+  Weten we die ook niet, dan zegt het item al dat de speler in deze wedstrijd scoorde.
+  Op 13 december 2026 hadden 59 van de 1.867 regels geen minuut, waarvan 58 in 2008/09.
+- **Alternatieven:** "minuut onbekend", zoals eerst.
+
+## "str." staat onder een doelpuntenmaker achter de stand
+
+- **Datum:** 13 december 2026
+- **Besluit:** bij een strafschop staat "str." achter de stand, of achter de minuut als er geen stand is (#2087).
+  Zonder beide staat er alleen "str.".
+- **Waarom:** op de rest van de site staat "str." achteraan bij een doelpunt, na de naam.
+  Hier sluit de stand het doelpunt af.
+- **Alternatieven:** meteen na de minuut, zoals eerst in de tabel.
+
+## Het blok onder een doelpuntenmaker begint ook op een telefoon bij de naam
+
+- **Datum:** 13 december 2026
+- **Besluit:** het getinte blok met de wedstrijden begint bij de naam van de speler, ook op een telefoon (#2087).
+  - Onder 26 rem is de kolom van de plaats 2,25 rem in plaats van 3 rem, met ruimte voor twee cijfers.
+  - Onder 14 rem, zoals met tekst op 200 procent, neemt het blok de hele breedte.
+- **Waarom:** met een lijst in plaats van drie kolommen is er ook op een telefoon ruimte om in te springen, en zo horen de wedstrijden zichtbaar bij de speler.
+  Op 320 pixels is de tabel 254 pixels breed, en het blok dan 218 pixels.
+- **Alternatieven:** de hele breedte onder 26 rem, zoals eerst; de kolom ook op een telefoon 3 rem (neemt 12 pixels van de naam en van het blok af); inspringen tot 12 rem (bij 206 pixels werd de tabel dan 2 pixels te breed).
+
+## De lijnen onder een doelpuntenmaker volgen het getinte blok, zonder lijn boven de eerste wedstrijd
+
+- **Datum:** 13 december 2026
+- **Besluit:** de lijst onder een doelpuntenmaker heeft alleen lijnen tussen de wedstrijden, niet boven de eerste (#2087).
+  De uitzondering staat in `row-lines.css`.
+  De lijnen hebben de lijnkleur van het zachte vlak: het blok zet `--hf-card-line` op `--hf-colour-border-surface-soft`, zoals een zachte kaart.
+- **Waarom:** de grijze lijn van de witte kaart paste niet bij de blauwe tint, en de bovenste liep langs de rand van het blok.
+  Het blok laat al zien waar de lijst begint.
+- **Alternatieven:** een lijn boven elke rij, zoals elke andere lijst; de lijnkleur van de kaart houden.
+
+## Een lijst met lijnen in een uitklapper heeft op een smalle telefoon met grote tekst minder ruimte aan de zijkanten
+
+- **Datum:** 14 december 2026
+- **Besluit:** staat er een `List` met `lines` in een `Disclosure`, dan is de ruimte links en rechts in een venster smaller dan 20em kleiner (#2096).
+  De grens is die van een telefoon met grotere tekst; bij gewone tekst verandert er niets.
+  De uitklapper zonder rand (`plain`) had die ruimte al niet.
+- **Waarom:** op 320 pixels met tekst op 200 procent was zo'n regel 124 pixels breed, en een datum met haar punt tot 177 pixels.
+  De datum brak dan middenin.
+  Met minder ruimte is de regel 180 pixels.
+  Dit geldt ook voor "Tegen ons" op een spelerspagina.
+- **Alternatieven:** de datum laten breken; de rand van de uitklapper weghalen (dan ziet hij er ook bij gewone tekst anders uit); minder ruimte in elke uitklapper; minder ruimte in de kaart.
