@@ -255,3 +255,15 @@ describe('pitch-player.css on paper', () => {
     )
   })
 })
+
+describe('match-pitch.css on paper', () => {
+  it('puts theirs above ours without a container query, which Firefox does not apply on paper', () => {
+    expect(pitch).toMatch(
+      /@media print \{\s*:where\(\.hf-match-pitch > \.hf-match-pitch-field:not\(\.hf-match-pitch-field-half\)\) \{\s*> \.hf-match-pitch-team-theirs \{\s*grid-row: 1;\s*\}\s*> \.hf-match-pitch-team-ours,\s*> \.hf-match-pitch-line-half,\s*> \.hf-match-pitch-line-circle \{\s*grid-row: 2;/u,
+    )
+  })
+
+  it('takes those places back on a wide pitch, where the teams stand side by side', () => {
+    expect(pitch).toMatch(/\.hf-match-pitch-line-half,\s*\.hf-match-pitch-line-circle \{\s*grid-row: auto;\s*\}/u)
+  })
+})

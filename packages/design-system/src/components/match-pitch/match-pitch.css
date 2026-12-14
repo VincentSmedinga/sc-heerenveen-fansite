@@ -212,6 +212,39 @@
   }
 
   /*
+   * Firefox applies no container query on paper, so the two teams would get no place from the
+   * rules below and ours would stand on top, upside down to theirs. These are the same places,
+   * for paper without a query. They stand here and not in hf.print, and weigh no more than one
+   * class, so a browser that does apply the queries, also the one for a wide pitch, wins.
+   */
+  @media print {
+    :where(.hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-field-half)) {
+      > .hf-match-pitch-team-theirs {
+        grid-row: 1;
+      }
+
+      > .hf-match-pitch-team-ours,
+      > .hf-match-pitch-line-half,
+      > .hf-match-pitch-line-circle {
+        grid-row: 2;
+      }
+
+      > .hf-match-pitch-line-half {
+        inset-block-start: 0;
+      }
+
+      > .hf-match-pitch-line-circle {
+        inset-block-start: -15cqw;
+      }
+
+      > .hf-match-pitch-team-theirs > .hf-match-pitch-attack {
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- overlaps */
+        margin-block-end: calc(var(--hf-pitch-dot) / 2 - var(--hf-pitch-halfway-room));
+      }
+    }
+  }
+
+  /*
    * Upright, with both teams: theirs above ours. The halfway line and the centre circle lie on
    * the edge between the two grids, wherever that is when one grid is higher than the other.
    */
@@ -461,6 +494,12 @@
       }
     }
 
+    /* The places for paper without a query (above) do not count on a wide pitch. */
+    .hf-match-pitch-line-half,
+    .hf-match-pitch-line-circle {
+      grid-row: auto;
+    }
+
     .hf-match-pitch-line-half {
       block-size: 100%;
       border-width: 0 0 0 2px;
@@ -523,6 +562,7 @@
       align-self: center;
       grid-row: var(--hf-pitch-landscape-row);
       inline-size: var(--hf-pitch-landscape-share);
+      margin-block-end: 0;
       margin-inline-start: calc(var(--hf-pitch-landscape-x) - var(--hf-pitch-landscape-share) / 2);
     }
   }

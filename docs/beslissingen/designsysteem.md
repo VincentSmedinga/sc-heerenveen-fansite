@@ -7143,6 +7143,7 @@
 - **Besluit:** alle nieuwe regels voor papier zitten in de laag `hf.print`, met `@media print` eromheen (#2109).
   De algemene regels staan in `src/print.css`, de regels van een component in het CSS-bestand van dat component.
   De laag staat na `hf.flow` en voor `hf.utilities`.
+  Eén uitzondering: de plaats van de teams op het veld staat in `hf.components`, omdat een containerquery ervan moet kunnen winnen.
 - **Waarom:** zo regelt het designsysteem het afdrukken en heeft een pagina geen eigen regels nodig.
   Door de laag wint een regel voor papier van de regels voor het scherm, zonder zwaardere selector.
   Een hulpklasse zoals `hf-visually-hidden` blijft het sterkst.
@@ -7156,6 +7157,8 @@
   - De spelerslijst is op papier geen container en heeft twee kolommen.
   - Onder de pagina staat op papier de ruimte van één cel, niet van twee.
   - De ring met de minuten op het veld heeft op papier geen masker: een schijf in de kleur van het vel dekt het midden af.
+  - Op een veld met twee teams staat op papier de tegenstander boven en sc Heerenveen onder, ook zonder containerquery.
+    Zonder die regel stonden in Firefox de teams omgekeerd, met beide keepers bij de middenlijn.
 - **Waarom:** dit volgt uit proeven met Firefox.
   Een grid of flexvak dat niet op de rest van een vel past, schuift in zijn geheel door of loopt over de volgende kaart.
   Een container breekt niet over twee vellen: de spelersoverzichten hadden daardoor tientallen lege vellen.
