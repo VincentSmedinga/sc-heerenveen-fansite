@@ -1,7 +1,8 @@
 /*
  * A list of players: the name, and under it a quiet line with the years. A row never breaks
  * across the two columns of a wide column. The block around the list is the container, as a
- * list can't ask for the width it lays out its own columns in.
+ * list can't ask for the width it lays out its own columns in. On paper the rows stand three
+ * across, read from left to right.
  */
 
 @layer hf.components {
@@ -46,8 +47,12 @@
   /*
    * On paper the block around the list is no container: Firefox does not break a container over
    * two sheets, which left names out and dozens of sheets empty on the player overviews.
-   * Without it the queries above do not count, so the columns are set here: two, which is what
-   * a list has on a sheet of A4.
+   * Without it the queries above do not count.
+   *
+   * Three rows stand side by side as inline blocks, not in CSS columns: WebKit, so Safari,
+   * prints no columns at all. The order is then left to right and on to the next line, not down
+   * a column. An inline block does not break, so a name and the line under it stay on one sheet.
+   * A third is written as 33.33%: a hair less, so three always fit on a line.
    */
   @media print {
     .hf-player-list-container {
@@ -55,8 +60,15 @@
     }
 
     .hf-player-list {
-      column-gap: var(--hf-space-xl);
-      columns: 2;
+      columns: auto;
+    }
+
+    .hf-player-list-row {
+      box-sizing: border-box;
+      display: inline-grid;
+      inline-size: 33.33%;
+      padding-inline-end: var(--hf-space-m);
+      vertical-align: top;
     }
   }
 }

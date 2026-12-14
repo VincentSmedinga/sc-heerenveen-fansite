@@ -10,6 +10,12 @@
  * Paper is light, also for a visitor who chose dark with the button. The choice stays, so the
  * screen keeps it. The sheet is white, not the colour of the page.
  *
+ * Text is smaller on paper: 87.5% of the size on screen, so the body text is 10.5 point. The
+ * share is of the reader's own size, so a reader with larger text gets larger paper too.
+ * Spacing in rem shrinks with it. The column of the page does not: it keeps the width it has on
+ * screen, so the smaller text has more room on a line. `TableScroll` measures a wide table with
+ * the same share (`paperTextShare`).
+ *
  * A browser leaves backgrounds off paper unless the reader ticks them, so charts, the pitch,
  * marked rows and the header would be empty, or white text on white. print-color-adjust keeps
  * them. It is inherited, so the root is enough.
@@ -21,6 +27,12 @@
     [data-theme] {
       background-color: var(--hf-colour-background-surface);
       color-scheme: light;
+    }
+
+    :root {
+      --hf-content-max-width: calc(38rem / 0.875);
+
+      font-size: 87.5%;
     }
 
     @supports (print-color-adjust: exact) {

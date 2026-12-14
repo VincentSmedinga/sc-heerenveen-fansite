@@ -1,9 +1,11 @@
 import { act, render, screen } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { DataTable } from '../data-table/DataTable'
-import { TableScroll } from './TableScroll'
+import { paperTextShare, TableScroll } from './TableScroll'
 
 // jsdom has no layout and no ResizeObserver, so the test gives the widths and calls the
 // observer itself.
@@ -175,19 +177,17 @@ describe('TableScroll', () => {
   })
 
   describe('before the page is printed', () => {
-    // A table that is `width` wide while its block has the room of the paper, and `named` wide
-    // once its names have their least width.
-    const print = (width: number, { className = 'hf-data-table', named = width } = {}) => {
+    // A table that is `width` wide while its block has the room of the paper.
+    const print = (width: number, { className = 'hf-data-table' } = {}) => {
       const seen: { measuring: null | string; room: string }[] = []
-      const sizes = { named, width }
+      const sizes = { width }
 
       vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
         const scroller = this.parentElement!
-        const measuring = scroller.getAttribute('data-measuring')
 
-        seen.push({ measuring, room: scroller.style.inlineSize })
+        seen.push({ measuring: scroller.getAttribute('data-measuring'), room: scroller.style.inlineSize })
 
-        return measuring === 'paper' ? sizes.named : sizes.width
+        return sizes.width
       })
 
       const { container, unmount } = render(
@@ -208,34 +208,35 @@ describe('TableScroll', () => {
       return { again, scroller, seen, sizes, unmount, zoom }
     }
 
-    it('measures the table in the room of the paper, without the rules for columns that stay', () => {
-      const { seen } = print(500, { className: 'hf-data-table-sticky' })
+    it('measures the table once, in the room of the paper and with room for its names', () => {
+      const { scroller, seen } = print(500)
 
-      expect(seen).toEqual([{ measuring: '', room: '558px' }])
+      // The room of paper is 564 pixels, and the screen has its text 8 to 7 as large.
+      expect(seen).toEqual([{ measuring: 'paper', room: '644px' }])
+      expect(scroller.hasAttribute('data-measuring')).toBe(false)
+      expect(scroller.style.inlineSize).toBe('')
     })
 
-    it('leaves a table that fits at its size, also one that is wider with room for its names', () => {
-      const { scroller, zoom } = print(558, { named: 600 })
+    it('leaves a table that fits at its size', () => {
+      const { scroller, zoom } = print(644)
 
       expect(zoom()).toBe('')
       expect(scroller.hasAttribute('data-paper')).toBe(false)
-      expect(scroller.hasAttribute('data-measuring')).toBe(false)
-      expect(scroller.style.inlineSize).toBe('')
     })
 
-    it('measures a table that is too wide again, with room for its names', () => {
-      const { scroller, seen, zoom } = print(631, { named: 663 })
+    it.each([
+      { expected: '', width: 644 },
+      { expected: '0.95', width: 672 },
+    ])(
+      'gives the names of a table with columns that stay their room on paper, at $width pixels',
+      ({ expected, width }) => {
+        const { scroller, zoom } = print(width, { className: 'hf-data-table-sticky' })
 
-      expect(seen).toEqual([
-        { measuring: '', room: '558px' },
-        { measuring: 'paper', room: '558px' },
-      ])
-      expect(zoom()).toBe('0.84')
-      // The rules for paper give the names that room too.
-      expect(scroller.hasAttribute('data-paper')).toBe(true)
-      expect(scroller.hasAttribute('data-measuring')).toBe(false)
-      expect(scroller.style.inlineSize).toBe('')
-    })
+        expect(zoom()).toBe(expected)
+        // The rules for paper give the names that room.
+        expect(scroller.hasAttribute('data-paper')).toBe(true)
+      },
+    )
 
     it.each([
       { name: 'closed', open: undefined },
@@ -246,7 +247,7 @@ describe('TableScroll', () => {
       vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
         shown.push(this.closest('.hf-data-table-more')!.hasAttribute('data-open'))
 
-        return 600
+        return 700
       })
 
       const { container } = render(
@@ -261,14 +262,14 @@ describe('TableScroll', () => {
         window.dispatchEvent(new Event('beforeprint'))
       })
 
-      expect(shown).toEqual([true, true])
+      expect(shown).toEqual([true])
       expect(container.querySelector('.hf-data-table-more')!.getAttribute('data-open')).toBe(open ?? null)
     })
 
     it.each([
-      { expected: '0.99', width: 559 },
-      { expected: '0.88', width: 631 },
-      { expected: '0.84', width: 663 },
+      { expected: '0.99', width: 645 },
+      { expected: '0.87', width: 732 },
+      { expected: '0.84', width: 765 },
       { expected: '0.8', width: 900 },
     ])('makes a table of $width pixels $expected of its size', ({ expected, width }) => {
       expect(print(width).zoom()).toBe(expected)
@@ -276,7 +277,7 @@ describe('TableScroll', () => {
 
     it('does not give the names that room when it checks on screen, after a print, whether the table fits', () => {
       stubLayout(300, 300)
-      const { scroller } = print(631, { className: 'hf-data-table-sticky' })
+      const { scroller } = print(727, { className: 'hf-data-table-sticky' })
       const measured: (null | string)[] = []
 
       vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
@@ -292,13 +293,20 @@ describe('TableScroll', () => {
     })
 
     it('forgets the size of an earlier print once the table fits', () => {
-      const { again, scroller, sizes, zoom } = print(631)
+      const { again, scroller, sizes, zoom } = print(727)
 
-      sizes.width = 558
+      sizes.width = 644
       again()
 
       expect(zoom()).toBe('')
       expect(scroller.hasAttribute('data-paper')).toBe(false)
+    })
+
+    it('counts with the size of text that print.css sets for paper', () => {
+      const css = readFileSync(join(import.meta.dirname, '../../print.css'), 'utf8')
+
+      expect(css).toContain(`font-size: ${paperTextShare * 100}%;`)
+      expect(css).toContain(`--hf-content-max-width: calc(38rem / ${paperTextShare});`)
     })
 
     it('stops listening once the table is gone', () => {
