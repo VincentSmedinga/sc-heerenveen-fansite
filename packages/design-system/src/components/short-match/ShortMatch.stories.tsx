@@ -41,6 +41,11 @@ export const Loss = meta.story({
   name: 'Uit verloren: de uitslag begint met de tegenstander',
 })
 
+export const ShootOut = meta.story({
+  args: { goalsAgainst: 1, goalsFor: 1, home: false, opponent: 'Testclub', penaltiesAgainst: 5, penaltiesFor: 4 },
+  name: 'Na strafschoppen: de kleur volgt de strafschoppen',
+})
+
 export const PlainText = meta.story({ args: { href: undefined }, name: 'Zonder link' })
 
 export const Narrow = meta.story({

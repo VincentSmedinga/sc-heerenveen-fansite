@@ -35,6 +35,25 @@ describe('ShortMatch', () => {
     )
   })
 
+  it('follows the shoot-out for the outcome and says the penalties to a screen reader, home club first', () => {
+    const { container } = render(
+      <ShortMatch
+        goalsAgainst={1}
+        goalsFor={1}
+        home={false}
+        opponent="Testclub"
+        penaltiesAgainst={5}
+        penaltiesFor={4}
+      />,
+    )
+
+    expect(container.querySelector('.hf-short-match-result.hf-short-match-loss')).not.toBeNull()
+    expect(container.querySelector('[aria-hidden="true"]')?.textContent).toBe('1–1')
+    expect(container.querySelector('.hf-visually-hidden')?.textContent).toBe(
+      ', 1 tegen 1, na strafschoppen 5 tegen 4, verloren',
+    )
+  })
+
   it('is plain text without href, and one link around the whole line with it', () => {
     const plain = render(<ShortMatch goalsAgainst={0} goalsFor={1} home opponent="Testclub" />)
 

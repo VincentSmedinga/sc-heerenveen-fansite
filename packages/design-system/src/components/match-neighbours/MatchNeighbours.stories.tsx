@@ -14,8 +14,8 @@ const meta = preview.meta({
       description: {
         component: [
           'De links naar de vorige en de volgende wedstrijd onderaan de pagina van een wedstrijd, zodat een fan het seizoen kan doorlezen.',
-          'Een wedstrijd met een uitslag toont de stand vanuit onze kant in de kleur van de uitslag; een wedstrijd zonder uitslag toont de datum of een woord, en een wedstrijd zonder pagina is gewone tekst.',
-          'Hij is gebouwd uit `Card`, `Link` en `Time`.',
+          'Een wedstrijd met een uitslag is een `ShortMatch`: de thuisclub staat eerst, in de kleur van de uitkomst voor sc Heerenveen. Een wedstrijd zonder uitslag toont de datum of een woord, en een wedstrijd zonder pagina is gewone tekst.',
+          'Hij is gebouwd uit `Card`, `Link`, `ShortMatch` en `Time`.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -31,6 +31,29 @@ export const Default = meta.story({
     previous: { club: 'Testdorp FC', goalsAgainst: 0, goalsFor: 3, home: true, href: '/vorige' },
   },
   name: 'Vorige en volgende wedstrijd',
+})
+
+export const Away = meta.story({
+  args: {
+    next: { club: 'Voorbeeld United', goalsAgainst: 2, goalsFor: 0, home: false, href: '/volgende' },
+    previous: { club: 'Testdorp FC', goalsAgainst: 1, goalsFor: 4, home: false, href: '/vorige' },
+  },
+  name: 'Twee uitwedstrijden: de uitslag begint met de tegenstander',
+})
+
+export const ShootOut = meta.story({
+  args: {
+    previous: {
+      club: 'Testdorp FC',
+      goalsAgainst: 1,
+      goalsFor: 1,
+      home: true,
+      href: '/vorige',
+      penaltiesAgainst: 5,
+      penaltiesFor: 4,
+    },
+  },
+  name: 'Na strafschoppen: de kleur volgt de strafschoppen',
 })
 
 export const WithoutResult = meta.story({

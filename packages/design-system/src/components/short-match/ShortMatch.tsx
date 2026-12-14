@@ -3,23 +3,34 @@ import type { ComponentPropsWithoutRef } from 'react'
 import { classNames } from '../classNames'
 import { type Outcome, outcomeOf } from '../outcome'
 
-export type ShortMatchProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'> & {
-  /** A short match has no children: everything it shows comes from the props below. */
-  children?: never
-  /** The goals of the opponent. */
-  goalsAgainst: number
-  /** The goals of sc Heerenveen. */
-  goalsFor: number
-  /** Whether sc Heerenveen played at home. It says `thuis` or `uit` after the opponent. */
-  home: boolean
-  /**
-   * The address of the page of this match, when it has one. The whole line is then the link.
-   * Leave it out for a match without a page, which is plain text.
-   */
-  href?: string | undefined
-  /** The club sc Heerenveen played, as plain text, such as `Ajax`. */
-  opponent: string
-}
+export type ShortMatchProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'> &
+  ShortMatchShootOut & {
+    /** A short match has no children: everything it shows comes from the props below. */
+    children?: never
+    /** The goals of the opponent. */
+    goalsAgainst: number
+    /** The goals of sc Heerenveen. */
+    goalsFor: number
+    /** Whether sc Heerenveen played at home. It says `thuis` or `uit` after the opponent. */
+    home: boolean
+    /**
+     * The address of the page of this match, when it has one. The whole line is then the link.
+     * Leave it out for a match without a page, which is plain text.
+     */
+    href?: string | undefined
+    /** The club sc Heerenveen played, as plain text, such as `Ajax`. */
+    opponent: string
+  }
+
+/** The shoot-out of a cup match that was level after extra time: both scores, or none. */
+type ShortMatchShootOut =
+  | {
+      /** The penalties scored by the opponent. */
+      penaltiesAgainst: number
+      /** The penalties scored by sc Heerenveen. */
+      penaltiesFor: number
+    }
+  | { penaltiesAgainst?: never; penaltiesFor?: never }
 
 /** What a screen reader hears after the result, since the colour is not heard. */
 const outcomeWords: Record<Outcome, string> = { draw: 'gelijkgespeeld', loss: 'verloren', win: 'gewonnen' }
@@ -36,18 +47,38 @@ const outcomeWords: Record<Outcome, string> = { draw: 'gelijkgespeeld', loss: 'v
  * the opponent and `thuis` or `uit`, then the result as "2 tegen 0", and then the outcome in
  * words, so the colour is never the only sign.
  *
+ * After a shoot-out (`penaltiesFor` and `penaltiesAgainst`) the outcome and the colour follow
+ * the penalties, as in `Match`: the line shows the score after extra time and a screen reader
+ * also hears the penalties. Without a shoot-out they follow the goals.
+ *
  * With `href` the whole line is the link to the page of the match, with the colour of a link on
  * the opponent and the result in the colour of the outcome, as the link of a `Match`.
  */
-export const ShortMatch = ({ className, goalsAgainst, goalsFor, home, href, opponent, ...props }: ShortMatchProps) => {
-  const outcome = outcomeOf(goalsFor, goalsAgainst)
+export const ShortMatch = ({
+  className,
+  goalsAgainst,
+  goalsFor,
+  home,
+  href,
+  opponent,
+  penaltiesAgainst,
+  penaltiesFor,
+  ...props
+}: ShortMatchProps) => {
+  const shootOut = penaltiesFor !== undefined && penaltiesAgainst !== undefined
+  const outcome = shootOut ? outcomeOf(penaltiesFor, penaltiesAgainst) : outcomeOf(goalsFor, goalsAgainst)
   const [first, second] = home ? [goalsFor, goalsAgainst] : [goalsAgainst, goalsFor]
+  const [firstPenalties, secondPenalties] = home ? [penaltiesFor, penaltiesAgainst] : [penaltiesAgainst, penaltiesFor]
   const line = (
     <>
       {opponent} {home ? 'thuis' : 'uit'}{' '}
       <span className={classNames('hf-short-match-result', `hf-short-match-${outcome}`)}>
         <span aria-hidden="true">{`${first}–${second}`}</span>
-        <span className="hf-visually-hidden">{`, ${first} tegen ${second}, ${outcomeWords[outcome]}`}</span>
+        <span className="hf-visually-hidden">
+          {`, ${first} tegen ${second}`}
+          {shootOut ? `, na strafschoppen ${firstPenalties} tegen ${secondPenalties}` : ''}
+          {`, ${outcomeWords[outcome]}`}
+        </span>
       </span>
     </>
   )
