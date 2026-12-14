@@ -48,7 +48,22 @@ export const PlayerDisc = ({ arc, children, colour, figure, ours, shirtNumber }:
       <span
         className="hf-pitch-player-ring"
         style={{ '--hf-ring-length': `${arc.length}deg`, '--hf-ring-start': `${arc.start}deg` } as CSSProperties}
-      />
+      >
+        {/* The same ring in SVG, for paper only: Safari prints no conic-gradient. */}
+        <svg className="hf-pitch-player-ring-print" focusable="false">
+          <circle className="hf-pitch-player-ring-print-track" cx="50%" cy="50%" r="50%" />
+          <circle
+            className="hf-pitch-player-ring-print-arc"
+            cx="50%"
+            cy="50%"
+            pathLength={360}
+            r="50%"
+            strokeDasharray={`${arc.length} ${360 - arc.length}`}
+            // A circle starts at three o'clock, a quarter past where the ring does.
+            strokeDashoffset={90 - arc.start}
+          />
+        </svg>
+      </span>
       <span className="hf-pitch-player-number">{figure ?? shirtNumber}</span>
       {children}
     </span>

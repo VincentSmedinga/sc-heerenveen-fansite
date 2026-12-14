@@ -667,6 +667,8 @@
   De ruimten van 2 rem en 4 rem zijn nu `--hf-space-xl` en tweemaal die stap: de "eerste aanzet voor de tokens voor ruimte" is de reeks geworden.
 - **Later:** zie _Een pagina is een raster met benoemde gebieden, met een werkbalk onder de kop_ en _De oude opbouw van een pagina is weg_ (#1182): `Page.Sidebar`, het raster met kolommen in `Page.Body` en de eigenschappen `intro`, `wide`, `narrow`, `split`, `start` en `sticky` bestaan niet meer.
   De kolommen zijn de verdelingen uit `layout.css`, en 52 rem blijft de grens.
+- **Later:** op papier hangt het schild niet in de marge (14 december 2026, #2127).
+  Safari kiest daar de regels voor een breedte naar het venster, en dan viel het schild van het vel.
 
 ## De hoofdkolom is 38 rem, met 2 rem ruimte naast de zijbalk
 
@@ -4812,6 +4814,7 @@
 - **Waarom:** de gekleurde vlakken maakten de site te kinderlijk, en zo herken je een spel toch aan de kleur.
   De naam, de tekening en de linktekst zeggen ook zonder kleur welk spel het is.
 - **Alternatieven:** gekleurde vlakken; witte kaarten met een watermerk in de stap 100 (meer kleur in het watermerk); alleen de eerste kop kleuren (een kaart met tussenkoppen heeft dan twee kleuren koppen); `Card` bij `game` elk ander vlak laten negeren (dan kan geen kaart van een spel opvallen); ook de kaart van het beste seizoen wit (dan markeert alleen het label haar).
+- **Later:** zie _Op papier staat geen tekening op de achtergrond van een kaart van een spel_ (14 december 2026, #2127).
 
 ## Een rij van vier staat breder op het veld
 
@@ -7183,6 +7186,8 @@
   Een component toont daar zijn smalste vorm, en een staafdiagram mist zijn getallen en namen.
 - **Alternatieven:** alleen de kleuren regelen (in Firefox begint de inhoud dan niet op het eerste vel); `overflow: visible` op alles (Firefox verkleint dan de hele pagina).
 - **Later:** sinds 14 december 2026 heeft de spelerslijst op papier geen kolommen meer, maar drie spelers naast elkaar (#2128); zie _Op papier staan spelers met drie naast elkaar_.
+- **Later:** zie _Op papier is de ring met de minuten een tekening in SVG_ (14 december 2026, #2127).
+  De schijf die het midden afdekt, blijft.
 - **Later:** Firefox past een containerquery op papier wel toe, maar deelt de pagina daarna niet opnieuw in (14 december 2026, #2121).
   De grafieken hebben er nu hun getallen en namen; zie _In Firefox hebben grafieken op papier dezelfde getallen en namen als in Chrome_.
 
@@ -7270,6 +7275,10 @@
 - **Waarom:** de naam staat al in het HTML, dus er hoeft geen tekst bij.
   Een dubbele punt zou twee keer achter elkaar staan bij "Laatste overwinning: waar we wonnen".
 - **Alternatieven:** alleen de keuze tonen (dan is "Alles" niet te begrijpen); een extra element in de groep (dan meet de schakelaar zijn opties verkeerd).
+- **Later:** de gekozen optie heeft op papier geen overgang (14 december 2026, #2127).
+  Uit Safari was ze bijna wit, de tekstkleur van het donkere scherm, terwijl de naam ervoor wel donker was.
+  Alleen zij had een overgang van kleur, en we nemen aan dat Safari het begin daarvan afdrukt.
+  De regel staat bij de schakelaar en niet voor alle elementen: op de pagina's die we nakeken houdt verder niets op papier een overgang van kleur.
 
 ## Op papier is de tekst 87,5 procent van de maat op het scherm
 
@@ -7305,6 +7314,27 @@
   Safari drukt geen CSS-kolommen af.
   Een inline blok breekt niet, dus de naam en de regel eronder blijven bij elkaar.
 - **Alternatieven:** twee kolommen houden; drie kolommen onder elkaar zoals op het scherm (in Safari blijft het dan één kolom, 37 vellen voor het overzicht per land); een grid op de lijst (Firefox verplaatst een grid dat niet past in zijn geheel).
+
+## Op papier staat geen tekening op de achtergrond van een kaart van een spel
+
+- **Datum:** 14 december 2026
+- **Besluit:** op papier heeft een kaart van een spel geen watermerk, in elke browser (#2127).
+- **Waarom:** Safari drukt een masker (`mask-image`) effen af.
+  De tekening werd zo een donker vlak, en de tekst erop was slecht te lezen.
+  Ze is versiering en kost inkt.
+- **Alternatieven:** alleen in Safari weglaten (dan verschillen de browsers); de tekening op een andere manier maken, zodat ze overal blijft staan (meer werk voor versiering).
+
+## Op papier is de ring met de minuten een tekening in SVG
+
+- **Datum:** 14 december 2026
+- **Besluit:** `PlayerDisc` tekent de ring met de minuten ook als twee cirkels in SVG: de baan en de boog (#2127).
+  Die tekening is alleen op papier te zien, en daar in elke browser.
+  Op het scherm, en op papier met geforceerde kleuren, blijft de ring van CSS.
+  De boog begint op zijn plek door de streepjes van de lijn, niet door de tekening te draaien.
+- **Waarom:** Safari drukt geen `conic-gradient` af, en daar is de ring op het scherm van gemaakt.
+  Een gedraaide tekening zette Firefox na een nieuw vel naast de schijf.
+- **Nadeel:** de ring staat twee keer in het HTML.
+- **Alternatieven:** de SVG ook op het scherm (dan verandert het scherm, ook met geforceerde kleuren); de SVG alleen in Safari (CSS kent daar geen nette voorwaarde voor).
 
 ## In Firefox hebben grafieken op papier dezelfde getallen en namen als in Chrome
 

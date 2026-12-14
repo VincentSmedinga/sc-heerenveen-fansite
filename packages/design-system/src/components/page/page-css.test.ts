@@ -158,6 +158,15 @@ describe('the row of the header in page.css', () => {
     expect(header).toContain('flex-wrap: wrap;')
     expect(header).toContain('justify-content: flex-end;')
   })
+
+  it('hangs the shield in the margin on a screen only: Safari would hang it off the sheet of paper', () => {
+    const hang = /margin-inline-start: calc\(-1 \* var\(--hf-logo-hang\)\);/g
+
+    expect(css.match(hang)).toHaveLength(1)
+    expect(header).toMatch(
+      /@media screen and \(width >= 74rem\) \{\s*margin-inline-start: calc\(-1 \* var\(--hf-logo-hang\)\);/,
+    )
+  })
 })
 
 describe('the text in the footer in page.css', () => {

@@ -85,6 +85,12 @@ describe('the watermark of a game card in card-watermark.css', () => {
     expect(css).toMatch(/forced-colors: active\) \{\s*display: none;/)
   })
 
+  it('is gone on paper, where Safari would print the mask as a dark block', () => {
+    const paper = css.slice(css.indexOf('@layer hf.print'))
+
+    expect(paper).toMatch(/@media print \{\s*\.hf-card-game::before \{\s*display: none;\s*\}/)
+  })
+
   it('takes no clicks, sits under the content and is clipped by the card', () => {
     expect(css).toContain('pointer-events: none;')
     expect(css).toContain('z-index: -1;')

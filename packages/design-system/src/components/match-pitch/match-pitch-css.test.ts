@@ -246,13 +246,27 @@ describe('pitch-player.css', () => {
 })
 
 describe('pitch-player.css on paper', () => {
+  const screen = player.slice(0, player.indexOf('@layer hf.print'))
   const paper = player.slice(player.indexOf('@layer hf.print'))
 
-  it('draws the ring with the minutes without a mask, which leaves it out in Firefox', () => {
-    expect(paper).toMatch(/@media print and \(forced-colors: none\) \{\s*\.hf-pitch-player-ring \{\s*mask: none;/u)
+  it('draws the ring in SVG, since Safari prints no conic-gradient and Firefox none with a mask', () => {
+    expect(paper).toMatch(
+      /@media print and \(forced-colors: none\) \{\s*\.hf-pitch-player-ring \{\s*background: none;\s*mask: none;\s*\}\s*\.hf-pitch-player-ring-print \{\s*display: block;/u,
+    )
     expect(paper).toMatch(
       /\.hf-pitch-player-ring::after \{\s*background-color: var\(--hf-colour-background-surface\);[^}]*inset: var\(--hf-pitch-ring\);[^}]*position: absolute;/u,
     )
+  })
+
+  it('hides the SVG on the screen, and gives it the colours and the width of the ring', () => {
+    expect(screen).toMatch(/\.hf-pitch-player-ring-print \{[^{}]*display: none;/u)
+    expect(screen).toMatch(/circle \{\s*fill: none;\s*stroke-width: var\(--hf-pitch-ring\);/u)
+    expect(screen).toMatch(
+      /\.hf-pitch-player-ring-print-track \{\s*stroke: var\(--hf-pitch-ring-track, color-mix\(in srgb, var\(--hf-colour-line-graphic-surface\) 35%, transparent\)\);/u,
+    )
+    expect(screen).toMatch(/\.hf-pitch-player-ring-print-arc \{\s*stroke: var\(--hf-colour-outcome-win\);/u)
+    // Firefox draws a transformed SVG in the wrong place after a sheet break.
+    expect(screen.match(/\.hf-pitch-player-ring-print \{[^{}]*\{[^{}]*\}[^{}]*\}/u)?.[0]).not.toContain('transform')
   })
 })
 

@@ -235,6 +235,10 @@ describe('segmented-control.css on paper', () => {
     expect(paper).toMatch(/> :is\(\[aria-pressed='true'\], \[aria-current\]\) \{[^}]*display: inline;/u)
   })
 
+  it('fades nothing into the choice, so the colour of a dark screen never reaches paper', () => {
+    expect(paper).toMatch(/> :is\(\[aria-pressed='true'\], \[aria-current\]\) \{[^}]*transition: none;/u)
+  })
+
   it('says nothing when there is no choice, and leaves the icons out', () => {
     expect(paper).toMatch(/&:not\(:has\(> :is\(\[aria-pressed='true'\], \[aria-current\]\)\)\) \{\s*display: none;/u)
     expect(paper).toMatch(/\.hf-icon \{\s*display: none;/u)
