@@ -5,6 +5,9 @@ import { describe, expect, it } from 'vitest'
 const read = (file: string) => readFileSync(join(import.meta.dirname, file), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
 const pitch = read('match-pitch.css')
 const player = read('pitch-player.css')
+// The rules of the screen. The copies for Firefox on paper stand after them, in hf.print, and
+// print-firefox-match.test.ts holds those.
+const screen = pitch.slice(0, pitch.indexOf('@layer hf.print'))
 
 describe('match-pitch.css', () => {
   it('has a grass mat with ten stripes, upright and lying down', () => {
@@ -91,7 +94,7 @@ describe('match-pitch.css', () => {
   })
 
   it('has larger discs and numbers on a wide screen, decided by the window as the columns of a page', () => {
-    const wide = pitch.match(/@media \(width >= 52rem\) and \(height >= 32rem\) \{[\s\S]*/u)?.[0]
+    const wide = screen.match(/@media \(width >= 52rem\) and \(height >= 32rem\) \{[\s\S]*/u)?.[0]
     const page = read('../page/page.css')
 
     expect(page).toContain('@media (width >= 52rem) and (height >= 32rem)')
@@ -187,7 +190,7 @@ describe('pitch-player.css', () => {
     expect(player).toMatch(/block-size: var\(--hf-pitch-dot, 2\.25rem\)/u)
     expect(player).toMatch(/inline-size: var\(--hf-pitch-dot, 2\.25rem\)/u)
     // The pitch sets it: upright, crowded, very narrow, lying down and thrice on a wide screen.
-    expect(pitch.match(/--hf-pitch-dot: [\d.]+rem/gu)).toHaveLength(7)
+    expect(screen.match(/--hf-pitch-dot: [\d.]+rem/gu)).toHaveLength(7)
   })
 
   it('never cuts off a long name: no clamp, no ellipsis, no hidden overflow', () => {
