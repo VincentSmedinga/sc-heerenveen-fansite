@@ -64,7 +64,8 @@
    * Where a table has to fit, a name breaks anywhere when it has to: in the image of a card
    * (the copy of CardShare), because an image can't scroll, and in the small tables of a
    * DataTable.Group, which have no block that scrolls. Columns that wait behind the button
-   * "Toon meer" do the same (see below).
+   * "Toon meer" do the same (see below). The image of a card with a table that the visitor
+   * opened gets wider instead, and keeps its names whole (card-share.css).
    */
   :is(.hf-card-share-copy, .hf-data-table-group) .hf-data-table :is(tbody th, thead th:first-child) {
     hyphens: auto;

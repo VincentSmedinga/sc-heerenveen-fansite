@@ -140,7 +140,7 @@ export function substituteMatchesOf(
  * case is certain without minutes: no goal of the match has one, the opponent scored none and
  * every goal is this player's, so each of them made it one more.
  */
-function toldGoals<Goal extends ToldGoal>(
+export function toldGoals<Goal extends ToldGoal>(
   match: Pick<ScorerMatch, 'goalsAgainst' | 'goalsFor' | 'home'>,
   inOrder: readonly Goal[],
   own: readonly Goal[],

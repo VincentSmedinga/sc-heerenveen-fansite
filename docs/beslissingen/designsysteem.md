@@ -5592,6 +5592,8 @@
     `data-open` uit de kopie halen was het alternatief; in een smal vlak, zoals Toeschouwers tegen een club, verdwijnen dan kolommen uit het plaatje.
 - **Later:** sinds 1 december 2026 geldt dit voor een naam ook zonder knop, en ook buiten "Toon meer" (#1850); zie _Een naam in een tabel breekt ook zonder knop alleen bij een spatie of streepje_.
   Met kolommen achter de knop en op de afbeelding van een kaart breken de namen af zoals eerst.
+- **Later:** sinds 14 december 2026 geldt "op de afbeelding van een kaart breken de namen af zoals eerst" alleen voor een kaart zonder uitgeklapte tabel (#1852).
+  Zie _De afbeelding van een kaart met een uitgeklapte tabel wordt zo breed als de tabel nodig heeft_.
 
 ## `DonutChart.WithTables` zet de ring naast de tabellen waar daar plaats voor is
 
@@ -5723,6 +5725,8 @@
 - **Alternatieven:** elke rijkop heel houden (zie _Waarom_); zachte koppeltekens in lange onderdelen in de site (elke nieuwe lange kop vraagt er dan een); alleen de tabellen met "Toon meer" en de spelerstabellen aanpassen (namen in andere tabellen, zoals bij de cijfers van de fans, breken dan nog).
 - **Later:** sinds 6 december 2026 breekt een naam ook daar, waar hij zoals eerst afbreekt, zonder koppelteken; zie _Tekst breekt af volgens één basis, met een koppelteken alleen op een telefoon met grote tekst_ (#1960).
   Andere rijkoppen houden hun koppeltekens.
+- **Later:** sinds 14 december 2026 breekt een naam op de afbeelding van een kaart met een uitgeklapte tabel niet meer middenin (#1852).
+  Zie _De afbeelding van een kaart met een uitgeklapte tabel wordt zo breed als de tabel nodig heeft_.
 
 ## `FormChart` krijgt de punten voor winst als eigenschap
 
@@ -5897,6 +5901,7 @@
   Drie kolommen zijn 18 regels in zes rijen, waar twee kolommen er negen hebben.
 - **Alternatieven:** twee lijsten, een voor een telefoon en een voor een brede kaart (de tekst staat dan twee keer in de pagina, en een schermlezer hoort hem twee keer); een `DataTable` met een rij per hoofdtrainer (het lijstje is geen tabel, en er is geen kolom om op te sorteren); altijd alle 18 regels tonen (op een telefoon is dat een lange lijst onder een grafiek).
 - **Later:** zie _`ShowAll` toont de eerste regels van een tabel of lijst, met een knop voor de rest_ (26 november 2026): wat daar staat, blijft gelden zonder `narrow`.
+- **Later:** zie _`ShowAll` kent ook een `List` met lijnen, alleen als direct kind_ (14 december 2026, #2099).
 
 ## De kop van een kolom van DataTable kan een marker hebben, en zo'n tabel houdt zijn kopjes heel
 
@@ -6929,6 +6934,8 @@
   - **Zeker zonder minuten:** geen doelpunt van de wedstrijd heeft een minuut, de tegenstander scoorde niet en elk doelpunt is van deze speler.
 - **Waarom:** de stand zegt wat een doelpunt opleverde, en met een onzekere volgorde zou hij fout zijn.
 - **Alternatieven:** altijd sc Heerenveen eerst (botst met de uitslag erboven); een gewone, niet vette stand (dan valt een gelijke stand weg in de rustige tekst).
+- **Later:** zie _De stand na een doelpunt is in een lijst met wedstrijden gewone tekst_ (14 december 2026, #2099).
+  De stand is niet meer vet en niet gekleurd; wat hier staat over de zekerheid en de schermlezer blijft gelden.
 
 ## Een onbekende minuut laten we onder een doelpuntenmaker weg
 
@@ -6981,6 +6988,7 @@
   Met minder ruimte is de regel 180 pixels.
   Dit geldt ook voor "Tegen ons" op een spelerspagina.
 - **Alternatieven:** de datum laten breken; de rand van de uitklapper weghalen (dan ziet hij er ook bij gewone tekst anders uit); minder ruimte in elke uitklapper; minder ruimte in de kaart.
+- **Later:** de kaart Tegen ons heeft sinds 14 december 2026 geen uitklapper meer (#2099); de regel geldt voor de andere uitklappers met zo'n lijst.
 
 ## Onder een speler zegt "erin" wanneer die inviel
 
@@ -6992,6 +7000,55 @@
 - **Waarom:** de regel staat in een smalle zijkolom, en "erin" is kort en zegt wat er gebeurde.
   Met een veld schrijft de tabel de minuut op dezelfde manier als die van een doelpunt, ook voor een schermlezer.
 - **Alternatieven:** de pagina geeft zelf een tekst mee (dan staat de schrijfwijze van een minuut op twee plekken); "ingevallen 70’" (langer dan de zijkolom aankan naast de datum).
+
+## De stand na een doelpunt is in een lijst met wedstrijden gewone tekst
+
+- **Datum:** 14 december 2026
+- **Besluit:** in elke lijst met deze vorm is de stand na een doelpunt gewone tekst van de tweede regel: niet vet en niet in de kleur van winst, gelijk of verlies (#2099).
+  De uitslag op de eerste regel houdt zijn kleur, en het verloop op de pagina van een wedstrijd blijft zoals het is.
+- **Waarom:** de uitslag erboven is al vet en gekleurd, en op de tweede regel trekt dat te veel aandacht.
+- **Alternatieven:** alleen op de kaart Tegen ons (dan ziet dezelfde regel er op twee plekken anders uit).
+
+## Een doelpunt in een lijst met wedstrijden is een `ShortGoal`
+
+- **Datum:** 14 december 2026
+- **Besluit:** het designsysteem heeft `ShortGoal`: de minuut met blessuretijd, de stand erna en "str.", met de woorden voor een schermlezer (#2099).
+  De tabel met doelpuntenmakers, "Tegen ons" en de wedstrijden onder Matchwinnaars gebruiken hem.
+  `hasShortGoal` zegt of er iets over een doelpunt te zeggen is.
+  Wanneer een stand zeker is, rekent de site uit (`toldGoals` in `apps/site/src/scorer-matches.ts`).
+  De tweede regel zelf blijft van wie hem tekent: de tabel in het designsysteem, de site met `MetaLine`.
+- **Waarom:** de regels voor een doelpunt stonden op twee plekken en zouden op een derde komen.
+  De tabel is deel van het designsysteem en kan niets uit de site gebruiken, dus het gedeelde deel staat in het designsysteem.
+- **Alternatieven:** `TopScorersTable` ook de lijst op de spelerspagina laten tekenen (dan hoort bij een doelpunt een hele tabel); de regels twee keer schrijven; ook de tweede regel in het designsysteem zetten (een groter onderdeel dan dit issue vraagt).
+
+## `ShowAll` kent ook een `List` met lijnen, alleen als direct kind
+
+- **Datum:** 14 december 2026
+- **Besluit:** `ShowAll` verbergt ook de regels van een `List` met `lines` na de eerste, als die lijst direct in het blok staat (#2099).
+- **Waarom:** de kaart Tegen ons toont vijf wedstrijden en een knop.
+  Een `TopScorersTable` heeft zelf zulke lijsten in zijn rijen, en die moeten heel blijven.
+- **Alternatieven:** elke lijst met lijnen in het blok (verbergt dan ook wedstrijden in een geopende rij van een tabel); een eigen knop in de kaart (`ShowAll` doet dit al).
+
+## De afbeelding van een kaart met een uitgeklapte tabel wordt zo breed als de tabel nodig heeft
+
+- **Datum:** 1 december 2026
+- **Besluit:** heeft de bezoeker op een kaart een tabel uitgeklapt, dan wordt de afbeelding zo breed als die tabel nodig heeft (#1852).
+  Woorden, datums en getallen blijven heel: een regel breekt alleen bij een spatie of een streepje.
+  Een kaart zonder uitgeklapte tabel geeft dezelfde afbeelding als eerst.
+- **Waarom:** wie de tabel uitklapt, wil die kolommen op de afbeelding, en een afbeelding moet zonder de pagina te lezen zijn.
+  Een plaatje kan niet schuiven, dus de eerste kolom werd op een telefoon zo smal dat een datum in stukjes brak.
+- **Alternatieven:** de extra kolommen niet in de afbeelding zetten (ze toont dan minder dan het scherm); de afbeelding laten zoals ze is tot #723.
+- **Keuzes bij het bouwen (14 december 2026):**
+  - **Uitgeklapt** is een tabel in een open `Disclosure`, of een tabel waarvoor "Toon meer" aanstaat.
+    Een andere tabel telt niet, ook niet als een breed scherm al haar kolommen toont.
+  - **De kolommen van het scherm:** in een open uitklapper staan op de afbeelding de kolommen die het scherm toont.
+    Op 1280 pixels viel bij Toeschouwers de kolom Competitie weg: het scherm toont haar daar zonder knop, maar de kaart op de afbeelding is smaller.
+  - **Ruimte voor de rijkop:** een tabel die breder is dan de kaart, houdt 10em voor de rijkop, zodat een datum als "26 september 2026" op één regel blijft.
+    Anders kreeg een datum een woord per regel, omdat zo'n tabel elke kolom zo smal mogelijk maakt.
+    Elke rij op één regel was het alternatief: de afbeelding is dan breder, en de letters zijn op een telefoon kleiner.
+  - **Verbreden** gebeurt in de kopie van de kaart buiten beeld (`openTables.ts`), in stappen.
+    Een bredere kaart kan twee tabellen naast elkaar zetten, en dan is er opnieuw ruimte nodig.
+    Het podium eindigt nu een schermbreedte vóór het begin van de pagina, zodat het ook breed nooit in beeld komt.
 
 ## Een tabel met vaste kolommen schuift niet als ze in haar vlak past
 

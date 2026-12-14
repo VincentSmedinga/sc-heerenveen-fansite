@@ -655,18 +655,20 @@ describe('TopScorersTable with matches', () => {
   }
 
   it.each([
-    ['we lead at home', true, { away: 0, home: 1 }, 'win', 'voor'],
-    ['we trail at home', true, { away: 1, home: 0 }, 'loss', 'achter'],
-    ['we lead away', false, { away: 2, home: 1 }, 'win', 'voor'],
-    ['we trail away', false, { away: 1, home: 2 }, 'loss', 'achter'],
-    ['it is level', false, { away: 2, home: 2 }, 'draw', 'gelijk'],
-  ] as const)('colours the score after a goal and says it in words when %s', (_, home, score, tone, words) => {
+    ['we lead at home', true, { away: 0, home: 1 }, 'voor'],
+    ['we trail at home', true, { away: 1, home: 0 }, 'achter'],
+    ['we lead away', false, { away: 2, home: 1 }, 'voor'],
+    ['we trail away', false, { away: 1, home: 2 }, 'achter'],
+    ['it is level', false, { away: 2, home: 2 }, 'gelijk'],
+  ] as const)('shows the score after a goal as plain text and says it in words when %s', (_, home, score, words) => {
     const { line } = metaOf([{ minute: 5, score }], home)
-    const element = line.querySelector('.hf-top-scorers-score')!
 
     // The home club first, whichever side we are on.
-    expect(element.textContent).toBe(`${score.home}–${score.away}`)
-    expect(element.classList.contains(`hf-top-scorers-score-${tone}`)).toBe(true)
+    expect(seen(line)).toBe(`24 okt · 5’ ${score.home}–${score.away}`)
+    // No element of its own around the score, so it has no colour and no weight of its own.
+    expect([...line.querySelectorAll('.hf-short-goal *')].map((element) => element.textContent)).not.toContain(
+      `${score.home}–${score.away}`,
+    )
     expect(heard(line)).toContain(`stand ${score.home} tegen ${score.away}, ${words}`)
   })
 
@@ -683,7 +685,6 @@ describe('TopScorersTable with matches', () => {
 
     expect(seen(line)).toBe('24 okt · 30’')
     expect(heard(line)).toBe('24 okt, Minuut 30')
-    expect(line.querySelector('.hf-top-scorers-score')).toBeNull()
   })
 
   it('shows only the day for a single goal we know nothing of', () => {

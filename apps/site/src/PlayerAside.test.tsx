@@ -22,7 +22,6 @@ const match = (id: number, extra: Partial<CareerMatch> = {}): CareerMatch => ({
 })
 
 const empty: PlayerAsideData = {
-  against: undefined,
   assistGiver: undefined,
   competitions: undefined,
   europe: undefined,
@@ -31,7 +30,6 @@ const empty: PlayerAsideData = {
 }
 
 const full: PlayerAsideData = {
-  against: undefined,
   assistGiver: { assists: 3, name: 'Ad Maat', slug: 'ad-maat' },
   competitions: {
     rows: [

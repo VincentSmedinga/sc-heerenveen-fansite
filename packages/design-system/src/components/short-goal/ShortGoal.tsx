@@ -1,0 +1,88 @@
+import type { ComponentPropsWithoutRef } from 'react'
+
+import { classNames } from '../classNames'
+import { type Outcome, outcomeOf } from '../outcome'
+import { shownMinute, spokenMinute } from './minute'
+
+/** What we know of a goal: each part only when we know it. */
+export type ShortGoalFacts = {
+  /** The minute on the clock: 45 for "45+2". Left out when we don't know it. */
+  minute?: number | undefined
+  /** Whether it was a penalty: "str." follows the goal. Say under the list what that is. */
+  penalty?: boolean | undefined
+  /**
+   * The goals of the home club and of the other one after this goal. Leave it out when it is
+   * not certain.
+   */
+  score?: undefined | { away: number; home: number }
+  /** The minutes of added time after `minute`: 2 for "45+2". Leave it out in regular time. */
+  stoppageMinutes?: number | undefined
+}
+
+export type ShortGoalProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'> &
+  ShortGoalFacts & {
+    /** A short goal has no children: everything it shows comes from the props below. */
+    children?: never
+    /** Whether sc Heerenveen played at home: it says which side of the score is theirs. */
+    home: boolean
+  }
+
+/** What a screen reader hears about the score after a goal, from sc Heerenveen's side. */
+const leadWords: Record<Outcome, string> = { draw: 'gelijk', loss: 'achter', win: 'voor' }
+
+/**
+ * Whether there is anything to say about a goal on its own. A list leaves a goal without
+ * anything out of its line, and says how many goals there were when it has to.
+ */
+export const hasShortGoal = ({ minute, penalty = false, score }: ShortGoalFacts) =>
+  minute !== undefined || score !== undefined || penalty
+
+/**
+ * One goal in one short part of a line, such as `78’ 2–1 str.`: the minute with its added time,
+ * the score after the goal and "str." for a penalty, each only when known. It is the form of a
+ * goal for every list of matches with goals. The score is in the order of the clubs, the home
+ * club first, as the result above it is, also for a goal of the opponent. It is plain text: not
+ * bold and without a colour, which the result of the match has. A screen reader hears the goal
+ * in words instead: "Minuut 78, stand 2 tegen 1, voor", with "gelijk" or "achter" for how sc
+ * Heerenveen stands. It never breaks over two lines. Without anything to say it shows nothing.
+ * short-goal.css gives it its look.
+ */
+export const ShortGoal = ({
+  className,
+  home,
+  minute,
+  penalty = false,
+  score,
+  stoppageMinutes = 0,
+  ...props
+}: ShortGoalProps) => {
+  if (!hasShortGoal({ minute, penalty, score })) {
+    return null
+  }
+
+  const outcome = score && outcomeOf(home ? score.home : score.away, home ? score.away : score.home)
+  const spoken = [
+    minute === undefined ? undefined : spokenMinute(minute, stoppageMinutes),
+    score && outcome && `stand ${score.home} tegen ${score.away}, ${leadWords[outcome]}`,
+    penalty ? 'strafschop' : undefined,
+  ]
+    .filter((words) => words !== undefined)
+    .join(', ')
+
+  return (
+    <span {...props} className={classNames('hf-short-goal', className)}>
+      <span aria-hidden="true">
+        {minute === undefined ? null : shownMinute(minute, stoppageMinutes)}
+        {minute !== undefined && score !== undefined ? ' ' : null}
+        {score === undefined ? null : `${score.home}–${score.away}`}
+        {penalty ? (
+          <>
+            {minute === undefined && score === undefined ? null : ' '}
+            <abbr title="Strafschop">str.</abbr>
+          </>
+        ) : null}
+      </span>
+      <span className="hf-visually-hidden">{spoken.charAt(0).toUpperCase() + spoken.slice(1)}</span>
+    </span>
+  )
+}

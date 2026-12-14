@@ -2,10 +2,11 @@ import { expect, type Page, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 
 import { hexOf, readPng } from '../src/read-png'
+import { hydrated } from './hydrated'
 
 // The card is drawn 29 rem wide, with the padding it has in the sidebar of a wide screen, in a
 // frame of one and a half rem. So the image is 32 rem wide, at twice the size 32 x 16 x 2
-// pixels, whatever the window.
+// pixels, whatever the window, unless the visitor opened a table that needs more.
 const imageWidth = 32 * 16 * 2
 
 const button = (page: Page) => page.getByRole('button', { name: 'Maak een afbeelding van Stand' })
@@ -26,6 +27,71 @@ function watchForeignRequests(page: Page) {
 
   return foreign
 }
+
+const clubButton = (page: Page) =>
+  page.getByRole('button', { name: 'Maak een afbeelding van Toeschouwers tegen Testdorp FC' })
+
+/** The card with that button, whose table of every home match sits in an uitklapper. */
+const clubCard = (page: Page) => page.locator('.hf-card').filter({ has: clubButton(page) })
+
+/**
+ * The longest name of a competition that the data holds, in every row of the card. The made-up
+ * matches are all in the Eredivisie, which is too short to make a table wider than its card.
+ */
+const giveLongCompetitions = (page: Page) =>
+  clubCard(page).evaluate((card) => {
+    for (const row of card.querySelectorAll('tbody tr')) {
+      row.querySelector('td')!.textContent = 'Play-offs voor de UEFA Conference League'
+    }
+  })
+
+/** Opens the uitklapper, and "Toon meer" where the screen has that button. */
+const openTheTable = async (page: Page) => {
+  await clubCard(page).locator('summary').click()
+
+  const more = clubCard(page).getByRole('button', { name: /^Toon meer/ })
+
+  if (await more.isVisible()) {
+    await more.click()
+  }
+}
+
+/** What the browser can tell of the stage while the image is shared. */
+const measureStage = (page: Page) =>
+  page.locator('.hf-card-share-stage').evaluate((stage) => {
+    const broken: string[] = []
+    const walker = document.createTreeWalker(stage.querySelector('.hf-card')!, NodeFilter.SHOW_TEXT)
+
+    // A word ends at a space or after a hyphen, so a word on two lines is broken in the middle.
+    while (walker.nextNode()) {
+      const node = walker.currentNode as Text
+
+      if (!node.parentElement!.closest('th, td') || node.parentElement!.closest('.hf-visually-hidden')) {
+        continue
+      }
+
+      for (const word of node.data.matchAll(/[^\s-]+-?/g)) {
+        const range = document.createRange()
+        range.setStart(node, word.index)
+        range.setEnd(node, word.index + word[0].length)
+
+        if (new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size > 1) {
+          broken.push(word[0])
+        }
+      }
+    }
+
+    return {
+      broken,
+      cut: [...stage.querySelectorAll('.hf-table-scroll')].filter((block) => block.scrollWidth > block.clientWidth)
+        .length,
+      headers: [...stage.querySelectorAll('thead th')]
+        .filter((header) => getComputedStyle(header).display !== 'none')
+        .map((header) => header.textContent),
+      // Where the stage ends: at 0 or before it, nobody sees it.
+      right: stage.getBoundingClientRect().right,
+    }
+  })
 
 // The unit tests can't see this: it needs a browser that draws the card, with the fonts and the
 // styles of the real page, under the content security policy of the site.
@@ -112,6 +178,88 @@ test.describe('the image of a card on /wedstrijden', () => {
 
     await page.goto('/')
     await expect(page.getByRole('button', { name: /^Maak een afbeelding van / })).toHaveCount(0)
+  })
+})
+
+test.describe('the image of a card with a table in an uitklapper', () => {
+  for (const width of [390, 1280]) {
+    test(`is as wide as the opened table needs, with whole words and every column, at ${width} pixels`, async ({
+      page,
+    }) => {
+      // A share sheet that stays open, so the stage stays in the page to be measured.
+      await page.addInitScript(() => {
+        navigator.canShare = () => true
+        navigator.share = async (data) => {
+          const bytes = new Uint8Array(await data!.files![0]!.arrayBuffer())
+
+          Object.assign(window, { shared: Array.from(bytes) })
+          await new Promise(() => {})
+        }
+      })
+      await page.setViewportSize({ height: 800, width })
+      await page.goto('/tegenstanders/testdorp-fc')
+      await hydrated(page)
+      await openTheTable(page)
+      await giveLongCompetitions(page)
+
+      const pageSize = () =>
+        clubCard(page).evaluate((card) => [
+          document.documentElement.scrollWidth,
+          document.documentElement.scrollHeight,
+          card.getBoundingClientRect().width,
+          card.getBoundingClientRect().height,
+        ])
+      const before = await pageSize()
+
+      await clubButton(page).click()
+      await page.waitForFunction(() => 'shared' in window)
+
+      expect(await pageSize()).toEqual(before)
+
+      const stage = await measureStage(page)
+
+      expect(stage.broken).toEqual([])
+      expect(stage.cut).toBe(0)
+      expect(stage.headers).toEqual(['Wedstrijd', 'Competitie', 'Aantal'])
+      expect(stage.right).toBeLessThanOrEqual(0)
+
+      const bytes = await page.evaluate(() => (window as unknown as { shared: number[] }).shared)
+
+      expect(readPng(Buffer.from(bytes)).width).toBeGreaterThan(imageWidth)
+    })
+  }
+
+  test('is the same image as before once the table is closed again', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'canShare', { value: undefined })
+    })
+    // The arrow of the uitklapper turns, and an image taken halfway would differ.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ height: 800, width: 390 })
+    await page.goto('/tegenstanders/testdorp-fc')
+    await hydrated(page)
+    await giveLongCompetitions(page)
+
+    const image = async () => {
+      const download = page.waitForEvent('download')
+
+      await clubButton(page).click()
+
+      return readFile(await (await download).path())
+    }
+    const untouched = await image()
+
+    expect(readPng(untouched).width).toBe(imageWidth)
+
+    await openTheTable(page)
+    expect(readPng(await image()).width).toBeGreaterThan(imageWidth)
+
+    await clubCard(page)
+      .getByRole('button', { name: /^Toon minder/ })
+      .click()
+    await clubCard(page).locator('summary').click()
+
+    expect((await image()).equals(untouched)).toBe(true)
   })
 })
 

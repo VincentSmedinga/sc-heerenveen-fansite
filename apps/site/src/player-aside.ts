@@ -4,7 +4,7 @@ import type { CareerGoal, CareerMatch, PlayerSeason, PlayerSeasonFacts } from '.
 
 import { seasonRanges } from './season-ranges'
 
-/** A goal of his, or a goal against us, with the match it was scored in. */
+/** A goal of his, with the match it was scored in. */
 export type AsideGoal = CareerGoal
 
 /** The club scored against most: the name as the newest match writes it, and its page. */
@@ -12,8 +12,6 @@ export type AsideOpponent = { goals: number; name: string; slug: string }
 
 /** What the side column of the page of a player (#1086) shows, each part when we know it. */
 export type PlayerAside = {
-  /** The goals he scored against us, newest first, with the sentence that says when. */
-  against: undefined | { goals: readonly AsideGoal[]; intro: string }
   /** Who gave him the most assists, with at least two. */
   assistGiver: undefined | { assists: number; name: string; slug: null | string }
   /**
@@ -42,19 +40,6 @@ const championsLeague: readonly Competition[] = ['Champions League']
 const opponentLimit = 4
 const minimumRepeats = 2
 
-const numberWords: Record<number, string> = {
-  1: 'één',
-  2: 'twee',
-  3: 'drie',
-  4: 'vier',
-  5: 'vijf',
-  6: 'zes',
-  7: 'zeven',
-  8: 'acht',
-  9: 'negen',
-  10: 'tien',
-}
-
 const byDay = (first: AsideGoal, second: AsideGoal) =>
   first.match.matchDate.localeCompare(second.match.matchDate) ||
   first.match.id - second.match.id ||
@@ -66,7 +51,7 @@ const byDay = (first: AsideGoal, second: AsideGoal) =>
  */
 export function playerAsideOf(
   seasons: readonly PlayerSeason[],
-  facts: Pick<PlayerSeasonFacts, 'againstUs' | 'assistGivers'>,
+  facts: Pick<PlayerSeasonFacts, 'assistGivers'>,
   goalkeeper: boolean,
 ): PlayerAside {
   const goals = seasons.flatMap((season) => season.goalMoments).sort(byDay)
@@ -74,7 +59,6 @@ export function playerAsideOf(
   const european = matches.filter((match) => europeanCompetitions.includes(match.competition))
 
   return {
-    against: againstOf(seasons, facts.againstUs ?? []),
     assistGiver: assistGiverOf(facts.assistGivers ?? []),
     competitions: competitionsOf(seasons, matches, goalkeeper),
     europe:
@@ -88,39 +72,6 @@ export function playerAsideOf(
     firstGoal: goals[0],
     opponents: opponentsOf(goals),
   }
-}
-
-/**
- * The goals he scored against us, newest first, with the sentence above them: "voor hij hier
- * kwam", "nadat hij hier wegging" or, when it fits neither (or both), only "tegen ons".
- */
-function againstOf(
-  seasons: readonly PlayerSeason[],
-  against: NonNullable<PlayerSeasonFacts['againstUs']>,
-): PlayerAside['against'] {
-  const goals = against
-    .map(({ match, minute, stoppage }) => ({ match, minute: minute ?? undefined, stoppage: stoppage ?? undefined }))
-    .sort((first, second) => byDay(second, first))
-  const first = seasons.map((season) => season.season).sort()[0]
-  const last = seasons
-    .map((season) => season.season)
-    .sort()
-    .at(-1)
-
-  if (goals.length === 0 || first === undefined || last === undefined) {
-    return undefined
-  }
-
-  const times = `${numberWords[goals.length] ?? goals.length} keer`
-  const before = goals.every(({ match }) => match.season < first)
-  const after = goals.every(({ match }) => match.season > last)
-  const intro = before
-    ? `Voor hij hier kwam, scoorde hij ${times} tegen ons.`
-    : after
-      ? `Nadat hij hier wegging, scoorde hij ${times} tegen ons.`
-      : `Hij scoorde ${times} tegen ons.`
-
-  return { goals, intro }
 }
 
 /** Who gave him the most assists. With two on top of the list, none: we cannot say who. */

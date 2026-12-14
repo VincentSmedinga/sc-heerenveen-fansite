@@ -16,6 +16,7 @@ import {
   listPersonSeasons,
   listPersonTraits,
   listReportSeasons,
+  listSeasonAnnouncements,
   listSeasonFormations,
   listSeasonMatches,
   listSeasonStandings,
@@ -27,6 +28,7 @@ import {
   type PublicGroupStandingsRow,
   type PublicLeagueResult,
   type PublicMatch,
+  type PublicMatchAnnouncement,
   type PublicStaff,
   type PublicStandingsRow,
   type PublicWikipediaPage,
@@ -146,6 +148,11 @@ export const choiceFor = (
 ): CompetitionChoice => (matches.some((match) => countsFor(match.competition, choice)) ? choice : 'all')
 
 export type MatchData = {
+  /**
+   * The matches that are drawn and have no opponent yet (#1980). They are not in `matches`,
+   * and only the card Programma shows them (see `announcementsAhead`).
+   */
+  announcements: PublicMatchAnnouncement[]
   /** The head coaches of the season, in the order their periods began. */
   coaches: PublicStaff[]
   /** Whether the editors entered data that Wikipedia has not taken over yet. */
@@ -165,7 +172,9 @@ export type MatchData = {
  * they are played, and a match that is called off with no new date stays in it until the
  * importer finds one. `previous` is the first of the results and `next` the first match in the
  * programme that has a date, so not one that is called off. The homepage and the matches page
- * both take them from here, so they never disagree on what the next match is.
+ * both take them from here, so they never disagree on what the next match is. The card
+ * Programma also shows the announced matches (`announcementsAhead`), which the homepage and
+ * `next` never do.
  */
 export type MatchOverview = {
   next: PublicMatch | undefined
@@ -205,8 +214,9 @@ export function describeShowDelay(season: string, now = new Date()): string {
 
 async function loadSeason(season: string): Promise<MatchData> {
   const { db } = getDatabase()
-  const [matches, standings, groupStandings, pages, coaches, edited, book] = await Promise.all([
+  const [matches, announcements, standings, groupStandings, pages, coaches, edited, book] = await Promise.all([
     listSeasonMatches(db, season),
+    listSeasonAnnouncements(db, season),
     listSeasonStandings(db, season),
     listGroupStandings(db, season),
     listWikipediaPages(db, season),
@@ -216,6 +226,7 @@ async function loadSeason(season: string): Promise<MatchData> {
   ])
 
   return {
+    announcements,
     coaches,
     edited,
     groupStandings,
@@ -1078,6 +1089,25 @@ function hasKnownMinutes(match: PublicMatch): match is MatchWithGoals {
 }
 
 const emptyRow = (): FlowRow => ({ drawn: 0, lost: 0, matches: 0, points: 0, won: 0 })
+
+/**
+ * The announcements for Programma: those that have not begun at `now`, by the same rule as a
+ * match that is scheduled (see `hasBegun`). One whose competition and round a match has is left
+ * out: the editors can add that match before the import drops the announcement.
+ */
+export function announcementsAhead(
+  announcements: readonly PublicMatchAnnouncement[],
+  matches: readonly Pick<PublicMatch, 'competition' | 'round'>[],
+  now: Date,
+): PublicMatchAnnouncement[] {
+  const taken = new Set(matches.map((match) => `${match.competition}|${match.round}`))
+
+  return announcements.filter(
+    (announced) =>
+      !taken.has(`${announced.competition}|${announced.round}`) &&
+      !hasBegun({ ...announced, status: 'scheduled' }, now),
+  )
+}
 
 /**
  * The played matches with a score, counted for home, away and both: those of the Eredivisie
