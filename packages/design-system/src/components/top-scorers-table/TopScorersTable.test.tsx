@@ -639,10 +639,10 @@ describe('TopScorersTable with matches', () => {
     )
     const [won, lost] = items(container).map((item) => item.firstElementChild!)
 
-    expect(seen(won!)).toBe('Voorbeeld United uit 2–2')
+    expect(seen(won!)).toBe('Voorbeeld United uit 2–2 (4–5 n.s.)')
     expect(heard(won!)).toContain(', 2 tegen 2, na strafschoppen 4 tegen 5, gewonnen')
     expect(won!.querySelector('.hf-short-match-win')).not.toBeNull()
-    expect(seen(lost!)).toBe('Testclub thuis 1–1')
+    expect(seen(lost!)).toBe('Testclub thuis 1–1 (2–3 n.s.)')
     expect(heard(lost!)).toContain(', 1 tegen 1, na strafschoppen 2 tegen 3, verloren')
     expect(lost!.querySelector('.hf-short-match-loss')).not.toBeNull()
   })

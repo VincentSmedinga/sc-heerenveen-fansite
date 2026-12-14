@@ -48,8 +48,9 @@ const outcomeWords: Record<Outcome, string> = { draw: 'gelijkgespeeld', loss: 'v
  * words, so the colour is never the only sign.
  *
  * After a shoot-out (`penaltiesFor` and `penaltiesAgainst`) the outcome and the colour follow
- * the penalties, as in `Match`: the line shows the score after extra time and a screen reader
- * also hears the penalties. Without a shoot-out they follow the goals.
+ * the penalties, as in `Match`: the line shows the score after extra time and then the
+ * penalties, such as "(4–5 n.s.)", so the colour is not the only sign of who won. A screen
+ * reader hears the penalties in words. Without a shoot-out they follow the goals.
  *
  * With `href` the whole line is the link to the page of the match, with the colour of a link on
  * the opponent and the result in the colour of the outcome, as the link of a `Match`.
@@ -80,6 +81,16 @@ export const ShortMatch = ({
           {`, ${outcomeWords[outcome]}`}
         </span>
       </span>
+      {shootOut ? (
+        <>
+          {' '}
+          <span aria-hidden="true" className={classNames('hf-short-match-shoot-out', `hf-short-match-${outcome}`)}>
+            ({`${firstPenalties}–${secondPenalties}`}
+            {'\u00a0'}
+            <abbr title="Na strafschoppen">n.s.</abbr>)
+          </span>
+        </>
+      ) : null}
     </>
   )
 

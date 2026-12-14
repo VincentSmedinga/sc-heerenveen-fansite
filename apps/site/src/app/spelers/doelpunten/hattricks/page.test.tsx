@@ -189,8 +189,8 @@ describe('the page /spelers/doelpunten/hattricks', () => {
     const html = await render()
 
     expect(rowsOf(html)).toEqual([
-      '17 mei 2009 Pier Proefman Nepstad SV uit 3–3 , 3 tegen 3, na strafschoppen 4 tegen 5, gewonnen',
-      '1 mrt 2008 Pier Acker Testdorp FC thuis 3–3 , 3 tegen 3, na strafschoppen 1 tegen 3, verloren',
+      '17 mei 2009 Pier Proefman Nepstad SV uit 3–3 , 3 tegen 3, na strafschoppen 4 tegen 5, gewonnen (4–5 n.s. )',
+      '1 mrt 2008 Pier Acker Testdorp FC thuis 3–3 , 3 tegen 3, na strafschoppen 1 tegen 3, verloren (1–3 n.s. )',
     ])
     expect(tableOf(html)).toContain('hf-short-match-win')
     expect(tableOf(html)).toContain('hf-short-match-loss')
