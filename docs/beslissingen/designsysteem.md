@@ -7176,7 +7176,8 @@
 - **Besluit:** op papier staan uitklappers en ingekorte lijsten open, behalve de wedstrijden per speler onder de tabellen met doelpuntenmakers (#2110).
   Heeft de lezer zo’n rij zelf geopend, dan staat die er wel.
   - `Disclosure` en de volledige `WikipediaCredit` staan open, zonder pijl.
-    Dat doet CSS met `::details-content`, achter `@supports`, dus op het scherm blijft de uitklapper dicht.
+    Dat doet CSS alleen voor papier, met `::details-content` achter `@supports`.
+    Op het scherm blijft de uitklapper dicht.
   - `ShowAll` verbergt de latere regels alleen voor het scherm, en heeft op papier geen knop.
 - **Waarom:** zonder dit ontbreken de licentie en de namen van de artikelen op de meeste afdrukken.
   De wedstrijden per speler blijven dicht, omdat er op één pagina 97 van kunnen staan.
