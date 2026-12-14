@@ -1969,7 +1969,7 @@ await withEmptyDatabase((database) =>
     assert.match(winnersCard, /<details class="hf-disclosure">\s*<summary>.*?Toon de wedstrijden/s)
     assert.match(
       winnersCard,
-      /<ul[^>]* aria-label="De zeges die de spelers in de tabel beslisten, de nieuwste eerst"[^>]*>.*?<span class="hf-short-match">.*?<time [^>]*>.*?Proefman.*?minuut 105<\/span>/s,
+      /<ul[^>]* aria-label="De zeges die de spelers in de tabel beslisten, de nieuwste eerst"[^>]*>.*?<span class="hf-short-match">.*?<time [^>]*>.*?Proefman.*?Minuut 105<\/span>/s,
     )
     assert.doesNotMatch(winnersCard, /weten we niet/)
     const hattricksCard = playerGoalsCard(playerGoalsHtml, 'hattricks')
