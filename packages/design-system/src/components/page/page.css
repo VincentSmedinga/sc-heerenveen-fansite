@@ -549,6 +549,14 @@
       display: none;
     }
 
+    /*
+     * The header has the logo alone, without the menu under it, so it takes the space under the
+     * logo that the menu gives on the screen.
+     */
+    .hf-page-header {
+      padding-block-end: var(--hf-space-m);
+    }
+
     .hf-page-body {
       margin-inline: max(var(--hf-page-inset), (100% - var(--hf-content-max-width)) / 2);
       padding-block-end: var(--hf-page-body-cell-gap);

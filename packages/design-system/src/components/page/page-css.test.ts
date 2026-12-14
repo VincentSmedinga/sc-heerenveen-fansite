@@ -396,3 +396,9 @@ describe('page.css on paper', () => {
     expect(paper).toContain('padding-block-end: var(--hf-page-body-cell-gap);')
   })
 })
+
+describe('the header of page.css on paper', () => {
+  it('has space under the logo, which stands there without the menu', () => {
+    expect(css.slice(paperStart)).toMatch(/\.hf-page-header \{\s*padding-block-end: var\(--hf-space-m\);\s*\}/u)
+  })
+})

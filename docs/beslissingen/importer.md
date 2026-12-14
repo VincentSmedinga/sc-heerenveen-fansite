@@ -507,6 +507,8 @@
   De maten van `/nieuws` ook hier gebruiken (dat vraagt de projecteigenaar apart).
   Alle vakjes aangevinkt als een eigen adres laten bestaan (twee adressen voor dezelfde pagina).
 - **Later:** zie _De vier vlakken van een kaart hebben een betekenis, en elke kaart volgt de eerste regel die past_ (1 november 2026): de kaart "Over A" blijft warm, maar niet meer om de twee kaarten uit elkaar te houden: een beschrijving van de maker met links om te luisteren is een uitnodiging.
+- **Later:** op papier is de kaart met de vakjes er niet, en de kaart "Over" wel (14 december 2026, #2111).
+  De kop van de pagina noemt de gekozen podcasts; zie _Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst_ in `designsysteem.md`.
 
 ## De duur, het seizoen en het nummer van een aflevering tonen we wel
 

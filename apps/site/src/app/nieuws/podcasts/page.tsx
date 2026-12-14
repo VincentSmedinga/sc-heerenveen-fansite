@@ -106,9 +106,15 @@ export default async function PodcastsPage({ searchParams }: { searchParams: Pro
           // narrow screen they sit above it, and on a wide screen in the second column. The
           // form is a GET to this page, so it works without JavaScript and a choice is an
           // address that can be shared. The button stays with JavaScript too: a page that
-          // reloads at each tick takes the focus with it.
-          <Page.Section area="filter" aria-label="Podcasts">
-            <Card as="div" surface="soft">
+          // reloads at each tick takes the focus with it. On paper a filter does nothing, and
+          // the heading names the chosen podcasts, so that card is on the screen only. The card
+          // about a podcast stays, and without it the section has nothing for paper.
+          <Page.Section
+            area="filter"
+            aria-label="Podcasts"
+            className={about === undefined ? 'hf-screen-only' : undefined}
+          >
+            <Card as="div" className="hf-screen-only" surface="soft">
               <Form action="/nieuws/podcasts" autoComplete="off" method="get">
                 <CheckboxGroup
                   className="hf-space-end-s"

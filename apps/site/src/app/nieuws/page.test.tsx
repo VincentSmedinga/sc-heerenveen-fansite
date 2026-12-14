@@ -178,11 +178,23 @@ describe('the page Nieuws', () => {
     const html = await render()
 
     expect(html).not.toContain('<aside')
-    expect(html.match(/<section class="hf-page-section" style="grid-area:filter"/g)).toHaveLength(1)
+    expect(html.match(/<section class="hf-page-section hf-screen-only" style="grid-area:filter"/g)).toHaveLength(1)
     expect(html.indexOf('grid-area:filter"')).toBeLessThan(html.indexOf('grid-area:main"'))
-    expect(html.slice(html.indexOf('<section class="hf-page-section" style="grid-area:filter"'))).toMatch(
-      /^<section class="hf-page-section" style="grid-area:filter" aria-label="Filter"><div class="hf-card hf-card-soft"><form class="hf-form" noValidate="" autoComplete="off" action="\/nieuws" method="get"><fieldset class="hf-checkbox-group hf-space-end-s"><legend class="hf-heading-2">Bronnen<\/legend>/,
+    expect(
+      html.slice(html.indexOf('<section class="hf-page-section hf-screen-only" style="grid-area:filter"')),
+    ).toMatch(
+      /^<section class="hf-page-section hf-screen-only" style="grid-area:filter" aria-label="Filter"><div class="hf-card hf-card-soft"><form class="hf-form" noValidate="" autoComplete="off" action="\/nieuws" method="get"><fieldset class="hf-checkbox-group hf-space-end-s"><legend class="hf-heading-2">Bronnen<\/legend>/,
     )
+  })
+
+  it('keeps the card with the filter off paper, and the heading that names the choice on it', async () => {
+    vi.mocked(getArchivePage).mockResolvedValue({ ...everything, selected: [everything.sources[0]!] })
+
+    const html = await render({ bron: everything.sources[0]!.slug })
+
+    expect(html).toMatch(/<section class="hf-page-section hf-screen-only"[^>]*aria-label="Filter"/)
+    expect(html.match(/hf-screen-only/g)).toHaveLength(1)
+    expect(html).toContain(`Nieuws van ${everything.sources[0]!.name}</h1>`)
   })
 
   it('has no filter, but the other cards, when there are no sources', async () => {

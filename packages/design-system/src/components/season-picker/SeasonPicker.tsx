@@ -68,10 +68,11 @@ export const choosesByKey = ({
   !altKey && !ctrlKey && !metaKey && (choosingKeys.has(key) || (key.length === 1 && key !== ' '))
 
 /**
- * A form that chooses the season a page shows: a list with the seasons and a button "Toon". It
- * is nothing when there is one season or none, because there is nothing to choose. It
- * is a form with `method="get"`, so it works without JavaScript: the button sends the choice to
- * `action`, which sends the visitor on to the address of that season.
+ * A form that chooses the season a page shows: a list with the seasons and a button "Toon". On
+ * paper the list and the button are gone and a line says which season it is, such as "Seizoen
+ * 2004/05". It is nothing when there is one season or none, because there is nothing to
+ * choose. It is a form with `method="get"`, so it works without JavaScript: the button sends
+ * the choice to `action`, which sends the visitor on to the address of that season.
  *
  * With JavaScript the button is gone and a choice sends the form at once. That reloads the
  * page, which is a change of context (WCAG 3.2.2), so the visitor is told before they
@@ -131,6 +132,10 @@ export const SeasonPicker = ({
     return null
   }
 
+  // What the line for paper says. A choice that has the word of the list in it, such as
+  // "Alle seizoenen", says it alone.
+  const chosen = options.find((option) => option.value === value)?.label
+
   return (
     <>
       <form
@@ -181,6 +186,12 @@ export const SeasonPicker = ({
             Toon
           </Button>
         </div>
+        {/* In the form: nothing comes beside it, so the space around it stays as it is. */}
+        {chosen !== undefined && (
+          <p className="hf-season-picker-chosen">
+            {chosen.toLowerCase().includes(label.toLowerCase()) ? chosen : `${label} ${chosen}`}
+          </p>
+        )}
       </form>
       {scripted && (
         <Text appearance="meta" className="hf-visually-hidden" id={hintId}>

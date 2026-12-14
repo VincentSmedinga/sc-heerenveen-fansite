@@ -96,6 +96,12 @@ afterEach(() => {
 })
 
 describe('the page Zoeken in wedstrijden', () => {
+  it('leaves the filters off paper, where the chosen ones stand above the results', async () => {
+    const html = await render()
+
+    expect(html).toMatch(/<section class="hf-page-section hf-screen-only"[^>]*aria-label="Filters"/u)
+  })
+
   it('has the heading, a GET form to its own address with a label for every filter, and no results without a choice', async () => {
     const html = await render()
 

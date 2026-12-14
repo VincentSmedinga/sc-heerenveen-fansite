@@ -6612,6 +6612,8 @@
 - **Later:** zie _De wedstrijden onder een doelpuntenmaker zijn een lijst met lijnen, geen tabel_ (13 december 2026, #2087): onder de pijl staat een lijst met per wedstrijd de datum en de doelpunten op een tweede regel, en de datum staat niet meer onder de namen.
   De pijl, de rij en het getinte blok blijven zoals hier.
 - **Later:** zie _Het blok onder een doelpuntenmaker begint ook op een telefoon bij de naam_ (13 december 2026, #2087): het blok neemt niet meer onder 26 rem de hele breedte, maar pas onder 14 rem.
+- **Later:** op papier staan de pijl en haar kolom er niet (14 december 2026, #2111).
+  Een geopende rij staat er wel; zie _Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst_.
 
 ## Past een waarde niet naast haar term of antwoord, dan staat ze eronder
 
@@ -7159,6 +7161,8 @@
   De oudere regels voor papier in `heading.css`, `top-link.css`, `card-share.css` en `page.css` staan nog in hun eigen laag.
 - **Alternatieven:** één groot printbestand (loopt achter op de componenten); de regels in de laag van het component (dan moet elke regel voor papier zwaarder zijn dan de regel voor het scherm).
 - **Later:** `TableScroll` meet een tabel voor papier terwijl de pagina nog op het scherm is, en de regel die daarbij hoort, staat daarom in `hf.components` (#2112); zie _Op papier schuift een tabel niet, en een te brede tabel wordt kleiner_.
+- **Later:** een blok dat bij geen component hoort en niet op papier mag, krijgt de klasse `hf-screen-only` (14 december 2026, #2111).
+  Die regel voor papier staat in `hf.utilities`, in `src/utilities/screen-only.css`; zie _Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst_.
 
 ## Op papier zijn de pagina, de kaarten en de spelerslijst gewone blokken
 
@@ -7214,3 +7218,43 @@
 - **Nadeel:** het verkleinen werkt niet zonder JavaScript.
   De ruimte is die van A4 staand: met ander papier of andere marges kan een brede tabel net niet passen.
 - **Alternatieven:** liggend afdrukken (de lezer moet het zelf kiezen); kolommen weglaten; een vaste `zoom` voor tabellen met veel kolommen (verkleint ook een tabel die past); zonder de 8 em op 88 procent (dan breken veel namen, ook "sc Heerenveen").
+
+## Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst
+
+- **Datum:** 14 december 2026
+- **Besluit:** een afdruk heeft geen menu's en knoppen, en toont de keuze die je maakte als tekst (#2111).
+  - Weg zijn het hoofdmenu en de submenu's, het menu in de footer, "Op deze pagina" en de ronde knoppen in de kop en onderaan.
+    Ook weg zijn de links "Vorige" en "Volgende", het formulier op de zoekpagina van de wedstrijden en de pijltjes bij de doelpuntenmakers.
+  - Elke knop (`button`) is weg.
+    Twee houden hun tekst: een knop in de kop van een kolom bevat de naam van de kolom, en de gekozen optie van een schakelaar zegt wat je koos.
+  - De seizoenkiezer is een regel tekst, zoals "Seizoen 2004/05".
+  - Van een schakelaar staat alleen de keuze er, achter de naam van de groep: "Welke wedstrijden · Eredivisie".
+  - "Pagina 2 van 5" blijft, de gekozen filters van de zoekpagina ook, zonder kruisje.
+  - De kaart met het filter op `/nieuws` en `/nieuws/podcasts` is er niet, want de kop noemt de keuze.
+    De zoekvelden van het nieuws en de spelers blijven.
+  - Bij een live wedstrijd zijn "Ververs nu" en "Ververs automatisch" er niet.
+  - De kop krijgt wat ruimte onder het logo, omdat het menu daar weg is.
+  - Voor een blok dat bij geen component hoort, is er de klasse `hf-screen-only`.
+- **Waarom:** knoppen en menu's doen op papier niets.
+  Zonder de keuze weet je niet wat je leest.
+- **Alternatieven:** alles afdrukken zoals het op het scherm staat.
+
+## De seizoenkiezer zet voor papier een tweede regel tekst neer
+
+- **Datum:** 14 december 2026
+- **Besluit:** `SeasonPicker` zet in het formulier een regel met het gekozen seizoen, die alleen op papier te zien is.
+  Op papier zijn de lijst en de knop weg.
+  De regel staat in het formulier, zodat er op het scherm geen element naast het formulier bijkomt en de ruimte eromheen gelijk blijft.
+  Een keuze waarin het woord van de lijst al staat, zoals "Alle seizoenen", staat er alleen.
+- **Waarom:** het label is verborgen met een hulpklasse, en die kan een regel voor papier niet ongedaan maken.
+  De lijst zelf tekent elke browser anders, met een eigen kader en pijl.
+- **Alternatieven:** de lijst met CSS kaal maken (kan het label niet terughalen en verschilt per browser).
+
+## Een schakelaar schrijft op papier zijn naam en keuze met CSS
+
+- **Datum:** 14 december 2026
+- **Besluit:** `SegmentedControl` en `SegmentedLinks` tonen op papier de naam uit `aria-label`, een middenpunt en de gekozen optie.
+  Een groep zonder keuze is er niet.
+- **Waarom:** de naam staat al in het HTML, dus er hoeft geen tekst bij.
+  Een dubbele punt zou twee keer achter elkaar staan bij "Laatste overwinning: waar we wonnen".
+- **Alternatieven:** alleen de keuze tonen (dan is "Alles" niet te begrijpen); een extra element in de groep (dan meet de schakelaar zijn opties verkeerd).

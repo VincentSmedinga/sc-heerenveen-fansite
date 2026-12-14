@@ -70,3 +70,12 @@
     }
   }
 }
+
+@layer hf.print {
+  /* On paper "Pagina 2 van 9" stays, and the links to the other pages go. */
+  @media print {
+    .hf-pagination-link {
+      display: none;
+    }
+  }
+}

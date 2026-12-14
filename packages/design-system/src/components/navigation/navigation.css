@@ -458,3 +458,16 @@
     }
   }
 }
+
+@layer hf.print {
+  /*
+   * A menu goes nowhere on paper: the main menu with its sub-pages, the menu in the footer and
+   * a bar of sub-pages on its own.
+   */
+  @media print {
+    .hf-navigation,
+    .hf-navigation-bar {
+      display: none;
+    }
+  }
+}

@@ -314,3 +314,12 @@
     }
   }
 }
+
+@layer hf.print {
+  /* The links to the cards of a page can't be followed on paper. */
+  @media print {
+    .hf-page-shortcuts {
+      display: none;
+    }
+  }
+}

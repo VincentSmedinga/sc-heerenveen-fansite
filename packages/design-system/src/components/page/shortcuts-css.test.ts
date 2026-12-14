@@ -202,3 +202,11 @@ describe('the wrapped bar in shortcuts.css', () => {
     expect(link).toContain('min-block-size: 2.25rem;')
   })
 })
+
+describe('shortcuts.css on paper', () => {
+  const paper = css.slice(css.indexOf('@layer hf.print'))
+
+  it('has no bar with links to the cards', () => {
+    expect(paper).toMatch(/\.hf-page-shortcuts \{\s*display: none;\s*\}/u)
+  })
+})

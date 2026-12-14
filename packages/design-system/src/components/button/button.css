@@ -106,3 +106,17 @@
     transform: rotate(90deg);
   }
 }
+
+@layer hf.print {
+  /*
+   * A button does nothing on paper, so no button is on it: no Button, no IconButton and no
+   * other one. Two keep their text. A button in the head of a column holds the name of the
+   * column (see DataTable), and the chosen option of a segmented control says what you chose
+   * (see segmented-control.css).
+   */
+  @media print {
+    button:not(th *) {
+      display: none;
+    }
+  }
+}
