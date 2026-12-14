@@ -9,7 +9,7 @@
  * of the line that says that the page changes at once: both are visually hidden and stay for a
  * screen reader.
  *
- * On paper the form is gone and a line of text says which season the page shows.
+ * On paper the list and the button are gone, and a line of text says which season it is.
  */
 
 @layer hf.components {
@@ -54,17 +54,23 @@
 
 @layer hf.print {
   /*
-   * On paper the season is a line of text, such as "Seizoen 2004/05", in place of the form
+   * On paper the season is a line of text, such as "Seizoen 2004/05", in place of the row
    * with its list and button. A second element, not the list made plain: the label is hidden
    * by a utility that no rule can undo, and browsers draw their own frame and arrow.
    */
   @media print {
+    /* A block, or the grid of the screen puts the line at its end. */
     .hf-season-picker {
+      display: block;
+    }
+
+    .hf-season-picker-row {
       display: none;
     }
 
     .hf-season-picker-chosen {
       display: block;
+      margin: 0;
     }
   }
 }
