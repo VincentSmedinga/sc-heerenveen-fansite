@@ -402,6 +402,11 @@
    * no gap, so a margin makes the space.
    */
   @media print {
+    /* A donut that fits on a sheet stays whole, with its legend. */
+    .hf-donut-chart {
+      break-inside: avoid;
+    }
+
     .hf-donut-chart-plot > * {
       grid-area: 1 / 1;
     }

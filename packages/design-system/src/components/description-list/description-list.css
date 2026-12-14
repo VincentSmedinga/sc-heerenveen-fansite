@@ -81,3 +81,19 @@
     padding-block: var(--hf-space-xs) 0;
   }
 }
+
+/*
+ * On paper a pair stays whole. A stacked list is a block there, since Safari only keeps a pair
+ * whole outside a grid.
+ */
+@layer hf.print {
+  @media print {
+    .hf-description-list > div {
+      break-inside: avoid;
+    }
+
+    .hf-description-list-stacked {
+      display: block;
+    }
+  }
+}

@@ -117,3 +117,12 @@
     }
   }
 }
+
+/* On paper a bar stays whole, with its numbers. */
+@layer hf.print {
+  @media print {
+    .hf-split-bar {
+      break-inside: avoid;
+    }
+  }
+}

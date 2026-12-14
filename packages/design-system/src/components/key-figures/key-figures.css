@@ -121,3 +121,15 @@
     position: absolute;
   }
 }
+
+/*
+ * On paper the figures stay together: Safari slices a figure in a row that wraps, and they are
+ * a small block.
+ */
+@layer hf.print {
+  @media print {
+    .hf-key-figures {
+      break-inside: avoid;
+    }
+  }
+}

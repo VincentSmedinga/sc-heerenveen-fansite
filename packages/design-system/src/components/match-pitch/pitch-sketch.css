@@ -172,3 +172,12 @@
     }
   }
 }
+
+/* On paper a sketch that fits on a sheet stays whole, with its names. */
+@layer hf.print {
+  @media print {
+    .hf-pitch-sketch {
+      break-inside: avoid;
+    }
+  }
+}

@@ -149,6 +149,66 @@
  * the start on paper of 40 rem or more (see match-header.css).
  */
 @layer hf.print {
+  @media print {
+    /* Safari only keeps a line whole outside a grid. */
+    .hf-match-timeline-list {
+      display: block;
+    }
+
+    /*
+     * Firefox keeps a size container and a grid with two columns whole on paper: a course
+     * higher than the room that is left moved to the next sheet, and one higher than a sheet
+     * was drawn over its own lines. So for Firefox the timeline is no container there, and the
+     * halves float next to each other, which breaks between two lines. This is not the guard of
+     * the copies below, which are the same as the query.
+     */
+    @supports (-moz-appearance: none) {
+      .hf-match-timeline {
+        container-type: normal;
+      }
+
+      .hf-match-timeline-blocks {
+        display: flow-root;
+      }
+
+      .hf-match-timeline-block {
+        display: block;
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- a float has no gap */
+        margin-block-end: var(--hf-space-l);
+
+        > * + * {
+          /* stylelint-disable-next-line declaration-property-value-allowed-list -- a block has no gap */
+          margin-block-start: var(--hf-space-s);
+        }
+
+        &:last-child {
+          margin-block-end: 0;
+        }
+      }
+
+      @media (width >= 40rem) {
+        .hf-match-timeline-block {
+          box-sizing: border-box;
+          float: inline-start;
+          inline-size: 50%;
+          padding-inline-end: calc(var(--hf-space-xl) / 2);
+        }
+
+        .hf-match-timeline-block:nth-child(2) {
+          float: inline-end;
+          padding-inline: calc(var(--hf-space-xl) / 2) 0;
+        }
+
+        .hf-match-timeline-extra-time {
+          clear: both;
+          float: none;
+          inline-size: auto;
+          padding-inline-end: 0;
+        }
+      }
+    }
+  }
+
   @media print and (width >= 40rem) {
     @supports (-moz-appearance: none) {
       .hf-match-timeline-blocks {

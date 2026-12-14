@@ -129,6 +129,8 @@ Een nieuw component moet ook op papier werken.
 Verberg niets achter een klik: wat op het scherm dicht is, staat op papier open.
 Druk geen bediening af, zoals knoppen en menu's.
 Zet de regels voor papier in het CSS-bestand van het component, in `hf.print` met `@media print` eromheen.
+Houd een grafiek, een veld en een klein blok heel met `break-inside: avoid`.
+Safari doet dat niet bij een kind van een grid of flex: maak de lijst op papier `display: block`.
 Kijk de afdruk in Firefox en Safari met de hand na: die doen op papier dingen anders dan Chrome, en de tests zien dat niet.
 
 ## De grafieken

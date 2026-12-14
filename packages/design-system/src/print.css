@@ -19,6 +19,15 @@
  * A browser leaves backgrounds off paper unless the reader ticks them, so charts, the pitch,
  * marked rows and the header would be empty, or white text on white. print-color-adjust keeps
  * them. It is inherited, so the root is enough.
+ *
+ * Sheets break where nothing is cut through. A row of a table and a point of a list stay whole;
+ * a point with a list of its own is no small thing and may break between those points. Safari
+ * still cuts a row of two lines in two, and naming its cells puts them out of line. A heading
+ * stays with what follows it, as do its line of introduction and the head row of a table.
+ * Chrome and Edge keep to that; Firefox and Safari don't know it. A line that ends its card is
+ * left free: it would tie the card to what follows, and then the browser cuts something else,
+ * such as the footer. A whole card may break, since keeping cards together leaves many sheets
+ * half empty. A chart, a field and a small block say in their own file that they stay whole.
  */
 
 @layer hf.print {
@@ -39,6 +48,16 @@
       :root {
         print-color-adjust: exact;
       }
+    }
+
+    :is(tr, li:not(:has(li))) {
+      break-inside: avoid;
+    }
+
+    :is(h1, h2, h3, h4, h5, h6, summary, thead),
+    :is(h1, h2, h3, h4, h5, h6) + p:not(:last-child) {
+      /* stylelint-disable-next-line plugin/use-baseline -- a browser without it breaks as before */
+      break-after: avoid;
     }
   }
 }

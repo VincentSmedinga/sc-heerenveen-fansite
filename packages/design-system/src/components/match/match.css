@@ -200,3 +200,12 @@
     padding-inline-start: 0;
   }
 }
+
+/* On paper a match stays whole. */
+@layer hf.print {
+  @media print {
+    .hf-match {
+      break-inside: avoid;
+    }
+  }
+}

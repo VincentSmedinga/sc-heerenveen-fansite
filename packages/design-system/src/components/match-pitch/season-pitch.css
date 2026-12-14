@@ -134,3 +134,12 @@
     }
   }
 }
+
+/* On paper a pitch that fits on a sheet stays whole, with its legend. */
+@layer hf.print {
+  @media print {
+    .hf-season-pitch {
+      break-inside: avoid;
+    }
+  }
+}

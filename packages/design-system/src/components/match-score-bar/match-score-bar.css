@@ -267,5 +267,9 @@
         }
       }
     }
+
+    .hf-match-score-bar {
+      break-inside: avoid;
+    }
   }
 }
