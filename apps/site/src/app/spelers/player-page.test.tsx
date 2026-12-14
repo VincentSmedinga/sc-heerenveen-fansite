@@ -715,7 +715,7 @@ describe('the card Tegen ons (#1545)', () => {
     club: 'Oefenstad',
     competition: 'Eredivisie',
     day,
-    goals: 1,
+    goals: [{ minute: 5, penalty: false }],
     goalsAgainst: 1,
     goalsFor: 3,
     home: true,
@@ -740,7 +740,9 @@ describe('the card Tegen ons (#1545)', () => {
     expect(html).toMatch(/<h2[^>]*>Tegen ons<\/h2>/)
     expect(html.indexOf('>Loopbaan bij sc Heerenveen<')).toBeLessThan(html.indexOf('>Tegen ons<'))
     expect(html).toContain('href="/wedstrijden/2000-01/2000-10-13-oefenstad"')
-    expect(html).toContain('<summary>Per wedstrijd')
+    expect(html).toContain('Voor hij hier kwam, scoorde hij één keer tegen ons.')
+    expect(html).toContain('De wedstrijden van Jan de Vries tegen sc Heerenveen, de nieuwste eerst')
+    expect(html).not.toContain('Per wedstrijd')
     expect(html.match(/<h2[^>]*>Tegen ons<\/h2>/g)).toHaveLength(1)
     expect(bar).toContain('href="#tegen-ons"')
   })

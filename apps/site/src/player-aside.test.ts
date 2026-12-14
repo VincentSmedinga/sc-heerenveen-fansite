@@ -42,12 +42,11 @@ const seasonOf = (season: string, extra: Partial<PlayerSeason> = {}): PlayerSeas
 
 const goalIn = (match: CareerMatch, minute = 10) => ({ match, minute, stoppage: undefined })
 
-const nothing = { againstUs: [], assistGivers: [] }
+const nothing = { assistGivers: [] }
 
 describe('the side column of a player', () => {
   it('has nothing at all for a player we know nothing of', () => {
     expect(playerAsideOf([], nothing, false)).toEqual({
-      against: undefined,
       assistGiver: undefined,
       competitions: undefined,
       europe: undefined,
@@ -245,38 +244,5 @@ describe('the side column of a player', () => {
     ]
 
     expect(playerAsideOf([seasonOf('2007/08', { lineupMatches })], nothing, false).europe).toBeUndefined()
-  })
-
-  describe('the goals against us', () => {
-    const against = (id: number, season: string) => ({ match: matchOf(id, season), minute: 5, stoppage: null })
-    const seasons = [seasonOf('2003/04'), seasonOf('2002/03')]
-
-    it('says "voor hij hier kwam" when all were before his first season, newest first', () => {
-      const aside = playerAsideOf(seasons, { againstUs: [against(1, '1996/97'), against(2, '1997/98')] }, false)
-
-      expect(aside.against?.intro).toBe('Voor hij hier kwam, scoorde hij twee keer tegen ons.')
-      expect(aside.against?.goals.map((goal) => goal.match.season)).toEqual(['1997/98', '1996/97'])
-    })
-
-    it('says "nadat hij hier wegging" when all were after his last season', () => {
-      expect(playerAsideOf(seasons, { againstUs: [against(1, '2008/09')] }, false).against?.intro).toBe(
-        'Nadat hij hier wegging, scoorde hij één keer tegen ons.',
-      )
-    })
-
-    it('says only "tegen ons" for a player who scored both before and after his time here', () => {
-      const aside = playerAsideOf(
-        seasons,
-        { againstUs: [against(1, '1996/97'), against(2, '2008/09'), against(3, '2009/10')] },
-        false,
-      )
-
-      expect(aside.against?.intro).toBe('Hij scoorde drie keer tegen ons.')
-      expect(aside.against?.goals).toHaveLength(3)
-    })
-
-    it('is left out without a goal against us', () => {
-      expect(playerAsideOf(seasons, nothing, false).against).toBeUndefined()
-    })
   })
 })

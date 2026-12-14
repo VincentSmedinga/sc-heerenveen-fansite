@@ -3,9 +3,11 @@ import type { PublicMatch } from '@fansite/db/queries'
 import {
   Card,
   Disclosure,
+  hasShortGoal,
   Heading,
   List,
   PlayerName,
+  ShortGoal,
   ShortMatch,
   type TableColumn,
   Text,
@@ -162,34 +164,18 @@ export function noMatchWinnerSentence(
 
 /**
  * The second line of a win: the day without a weekday and with its year, the player and the
- * goal, such as "82’ str.". A goal without a minute has no minute, and "str." when it was a
- * penalty. A screen reader hears the goal in words: "minuut 82, strafschop".
+ * goal (`ShortGoal`), such as "82’ str.", without a score. A goal without a minute has no
+ * minute, and "str." when it was a penalty.
  */
 function WinMeta({ win: { match, minute, penalty, scorer, stoppage } }: { win: DecidedWin }) {
-  const added = stoppage === null || stoppage === 0 ? undefined : stoppage
-  const spoken = [
-    minute === null ? undefined : `minuut ${minute}${added === undefined ? '' : ` plus ${added}`}`,
-    penalty ? 'strafschop' : undefined,
-  ].filter((words) => words !== undefined)
-  const goal = (
-    <>
-      <Text aria-hidden="true" as="span">
-        {minute === null ? null : `${minute}${added === undefined ? '' : `+${added}`}’`}
-        {minute !== null && penalty ? ' ' : null}
-        {penalty ? 'str.' : null}
-      </Text>
-      <Text as="span" className="hf-visually-hidden">
-        {spoken.join(', ')}
-      </Text>
-    </>
-  )
+  const goal = { minute: minute ?? undefined, penalty, stoppageMinutes: stoppage ?? undefined }
 
   return (
     <MetaLine
       parts={[
         <Time dateTime={match.date}>{formatShortDay(match.date)}</Time>,
         <PlayerName givenName={scorer.givenName} href={scorer.href} surname={scorer.surname} />,
-        ...(spoken.length === 0 ? [] : [goal]),
+        ...(hasShortGoal(goal) ? [<ShortGoal {...goal} home={match.home} />] : []),
       ]}
     />
   )
