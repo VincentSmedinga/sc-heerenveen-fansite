@@ -10,6 +10,10 @@ Closes #
 
 <!-- GitHub sluit het issue bij het samenvoegen. Dat werkt alleen met een Engels woord, zoals Closes. Blijft het issue daarna open, omdat er nog iets moet gebeuren, schrijf dan "Hoort bij #". -->
 
+## Verschil met het issue
+
+<!-- Wijkt de pull request af van het issue: een maat, een naam, iets extra, of een criterium of controle die niet is gehaald? Zet per verschil de regel "Aangevuld" uit het issue neer. Staat die regel er nog niet, schrijf dan het verschil op en start de reviewer nog niet (zie AGENTS.md, onder The final check). Noem hier ook elk vakje van het issue dat open blijft, met de reden. Is er niets van dit alles, schrijf dan: "Geen." -->
+
 ## Zo controleer je het
 
 <!-- Wat heb je gedraaid of bekeken, en hoe doet een ander dat na? Bijvoorbeeld een verhaal in Storybook of een pagina in een lokale build. -->
