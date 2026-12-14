@@ -53,7 +53,7 @@ export const ShootOut = meta.story({
       penaltiesFor: 4,
     },
   },
-  name: 'Na strafschoppen: de kleur volgt de strafschoppen',
+  name: 'Na strafschoppen: de stand daarvan staat erachter, en de kleur volgt die',
 })
 
 export const WithoutResult = meta.story({

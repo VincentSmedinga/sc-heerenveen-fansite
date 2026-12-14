@@ -3,6 +3,7 @@ import type { listAllMatchGoals } from '@fansite/db/queries'
 import type { PersonTraits } from './goal-groups'
 
 import { type CompetitionChoice, countsFor } from './competition'
+import { shootOutOf } from './match-result'
 import {
   keyOf,
   type ScorerGoal,
@@ -151,7 +152,7 @@ export type CountPlace = {
 export type Hattrick = {
   goals: number
   id: string
-  match: {
+  match: ReturnType<typeof shootOutOf> & {
     competition: string
     date: string
     goalsAgainst: number
@@ -250,6 +251,7 @@ export function hattricksOf(matches: readonly AllTimeMatch[], choice: Competitio
           opponent: match.opponent,
           round: match.round,
           season: match.season,
+          ...shootOutOf(match),
         },
         scorer: scorerLine(goal),
         sortName: scorerSortName(goal),

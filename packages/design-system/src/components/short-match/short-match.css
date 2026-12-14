@@ -20,6 +20,20 @@
   }
 
   /*
+   * "(5–4 n.s.)" after the result of a match decided on penalties, lighter than the goals, as
+   * in `Match`. It stays whole, and a narrow line breaks before it.
+   */
+  .hf-short-match-shoot-out {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* The dotted line under "n.s." has the colour of the result. */
+  .hf-short-match-shoot-out abbr {
+    text-decoration-color: currentcolor;
+  }
+
+  /*
    * The outcome for sc Heerenveen, whichever side it played on. The colour adds to the words
    * that a screen reader hears; a forced colour replaces it, and the result stays as readable.
    */

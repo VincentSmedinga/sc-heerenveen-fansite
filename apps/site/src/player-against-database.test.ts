@@ -3,6 +3,7 @@ import type { TestDatabase } from '@fansite/db/test-database'
 import { withClubs } from '@fansite/db/clubs'
 import { matchAppearances, matches, matchGoals, matchReports, persons } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
+import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { readAgainstMatches } from './player-against'
@@ -132,6 +133,31 @@ describe('readAgainstMatches (#1545)', () => {
       { minute: 59, penalty: false, score: { away: 0, home: 2 } },
     ])
     expect(found[1]?.goals).toHaveLength(1)
+  })
+
+  it('has the shoot-out of a match that had one, won or lost', async () => {
+    const won = await match(1, 'geen', { goalsAgainst: 2, goalsFor: 2, home: false })
+    const lost = await match(2, 'geen', { goalsAgainst: 1, goalsFor: 1 })
+
+    // A shoot-out needs a cup tie after extra time.
+    const shootOut = (id: number, penaltiesFor: number, penaltiesAgainst: number) =>
+      database.db
+        .update(matches)
+        .set({ competition: 'KNVB Beker', extraTime: true, penaltiesAgainst, penaltiesFor })
+        .where(eq(matches.id, id))
+
+    await shootOut(won, 5, 4)
+    await shootOut(lost, 2, 3)
+    await database.db
+      .insert(matchGoals)
+      .values([goal(won, { minute: 5, personId }), goal(lost, { minute: 5, personId })])
+
+    const found = (await readAgainstMatches(personId)).toSorted((a, b) => a.id - b.id)
+
+    expect(found.map(({ penaltiesAgainst, penaltiesFor }) => [penaltiesFor, penaltiesAgainst])).toEqual([
+      [5, 4],
+      [2, 3],
+    ])
   })
 
   it('counts a goal that is his by the row of the line-up only, or by the person only, in one match', async () => {

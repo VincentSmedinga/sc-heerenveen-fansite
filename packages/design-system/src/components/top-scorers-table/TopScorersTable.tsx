@@ -9,7 +9,7 @@ import { JoinedNames } from '../player-name/JoinedNames'
 import { PlayerName } from '../player-name/PlayerName'
 import { shownMinute, spokenMinute } from '../short-goal/minute'
 import { hasShortGoal, ShortGoal, type ShortGoalFacts } from '../short-goal/ShortGoal'
-import { ShortMatch } from '../short-match/ShortMatch'
+import { ShortMatch, type ShortMatchShootOut } from '../short-match/ShortMatch'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { type TableColumn, tableColumns, tableLegend } from '../table-columns'
 import { TableScroll } from '../table-scroll/TableScroll'
@@ -20,8 +20,12 @@ import { ExpandableScorerRow } from './ExpandableScorerRow'
 /** A goal of the player in a match, with what we know of it, as `ShortGoal` writes it. */
 export type TopScorersTableGoal = ShortGoalFacts
 
-/** A match the player scored in, as an item of the list under his row when it is opened. */
-export type TopScorersTableMatch = {
+/**
+ * A match the player scored in, as an item of the list under his row when it is opened. After a
+ * shoot-out it also has `penaltiesFor` and `penaltiesAgainst` (both or neither), and the result
+ * then has the outcome and the colour of the penalties, as in `ShortMatch`.
+ */
+export type TopScorersTableMatch = ShortMatchShootOut & {
   /**
    * When the player came on as a substitute, as minute on the clock and minutes of added time.
    * It reads "erin 70’" after the day and the competition, and a screen reader hears
@@ -232,6 +236,9 @@ const ScorerMatches = ({ label, matches }: { label: string; matches: TopScorersT
             home={match.home}
             href={match.href}
             opponent={match.opponent}
+            {...(match.penaltiesFor === undefined || match.penaltiesAgainst === undefined
+              ? {}
+              : { penaltiesAgainst: match.penaltiesAgainst, penaltiesFor: match.penaltiesFor })}
           />
           <MatchMeta match={match} />
         </List.Item>

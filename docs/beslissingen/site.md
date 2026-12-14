@@ -2789,6 +2789,7 @@
 - **Later:** de zijkolom van een club heeft ook de kaart "Nieuws over <club>" (#777, zie _De pagina van een club toont de nieuwste vijf koppen die de club noemen_ in `redactie.md`): een lijst met links van anderen, op het zachte vlak, naast de cijfers.
 - **Later:** 13 december 2026: de uitslag is een `ShortMatch` en staat in de volgorde van de clubs, de thuisclub eerst, niet meer vanuit ons gezien (zie _`MatchNeighbours` toont de uitslag als `ShortMatch`_ in `designsysteem.md`).
   De verborgen woorden zijn "2 tegen 0, gewonnen" in plaats van "Gewonnen".
+- **Later:** 14 december 2026: na strafschoppen staat de stand daarvan zichtbaar achter de uitslag, zoals "(4–5 n.s.)" (zie _`ShortMatch` toont na strafschoppen ook de stand van de serie_ in `designsysteem.md`).
 - **Later:** zie _Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom_ (30 november 2026): de pagina van een gespeelde of lopende wedstrijd heeft geen zijkolom meer.
   Voor de andere pagina’s blijven de rollen gelden.
 
@@ -3649,6 +3650,7 @@
   - **`ShortMatch`** krijgt `penaltiesFor` en `penaltiesAgainst`, voor de kleur van de uitslag; de regel toont geen serie.
     Een schermlezer hoort er "na strafschoppen 4 tegen 3" bij, omdat de kleur anders het enige teken van de winst is bij een stand van 1–1.
     De lijsten die wedstrijden kiezen (De nul gehouden, Doelpuntenmakers, de laatste vijf van de reeksen) geven de serie door; de grootste winst en het grootste verlies hebben nooit een serie.
+    **Later:** 14 december 2026: de regel toont de serie wel, zoals "(4–5 n.s.)", want ook wie de kleur niet ziet, moet zien wie won (zie _`ShortMatch` toont na strafschoppen ook de stand van de serie_ in `designsysteem.md`).
   - **Punten:** op de kaarten die 3 punten per winst rekenen over de beker, zoals Thuis en uit bij "Alle wedstrijden" en de kolom Punten van Tegenstanders, is een winst na strafschoppen 3 punten.
 
 ## De strafschoppenserie staat in het formulier van het verslag, en alleen bij een wedstrijd met een uitslag van de serie
