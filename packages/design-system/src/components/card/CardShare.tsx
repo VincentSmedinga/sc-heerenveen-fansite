@@ -8,6 +8,7 @@ import { Icon } from '../icon/Icon'
 import { Logo } from '../logo/Logo'
 import { Text } from '../text/Text'
 import { makeCardImage } from './makeCardImage'
+import { keepOpenTables } from './openTables'
 import { deliverImage, imageButtonName, imageDay, imageFileName } from './shareImage'
 
 type Phase = 'busy' | 'done' | 'error' | 'idle'
@@ -82,6 +83,7 @@ export const CardShare = ({ season, since, source }: CardShareProps) => {
     let current = true
     const copy = card.cloneNode(true) as HTMLElement
 
+    keepOpenTables(card, copy)
     copy.querySelectorAll(`[${marker}], [${skip}]`).forEach((part) => part.remove())
     copy.classList.remove('hf-card-shareable')
     copy.classList.add('hf-card-share-copy')
