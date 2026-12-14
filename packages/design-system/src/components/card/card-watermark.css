@@ -7,8 +7,8 @@
  * other text keeps its own colour.
  * It is tilted a little and sized as a share of the width of the card, so it never makes the card wider; the card clips
  * what sticks out. In forced colours it is gone: a mask would be painted in the text colour there.
- * It is not on paper either, in any browser: Safari prints a mask as a solid fill, so the drawing
- * would be a dark block behind the text.
+ * It is not on paper either, in any browser: Safari prints a mask as a solid fill, so the
+ * drawing would be a dark block behind the text.
  */
 
 @layer hf.components {

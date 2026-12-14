@@ -78,9 +78,9 @@
    * of the window: 64rem for the column, twice (3.9875rem + 1rem) for the margins, which makes
    * 73.975rem, rounded up to 74rem. A media query can't use a custom property, so the number is
    * written out here. The focus ring of the link around the logo then sits in the margin as
-   * well, inside the window. The logo is the first thing in the header. It is for the screen only:
-   * Safari chooses the rules for a width on paper by the window, not by the sheet, and the
-   * shield would hang off the sheet.
+   * well, inside the window. The logo is the first thing in the header. The hang is for the
+   * screen only: Safari chooses the rules for a width on paper by the window, not by the sheet,
+   * and the shield would hang off the sheet.
    */
   .hf-page-header {
     --hf-colour-focus: var(--hf-colour-focus-on-header);
