@@ -32,7 +32,7 @@
     :root {
       --hf-content-max-width: calc(38rem / 0.875);
 
-      font-size: 87.5%;
+      font-size: var(--hf-paper-font-size);
     }
 
     @supports (print-color-adjust: exact) {

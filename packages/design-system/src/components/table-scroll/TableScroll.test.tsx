@@ -228,9 +228,9 @@ describe('TableScroll', () => {
       { expected: '', width: 644 },
       { expected: '0.95', width: 672 },
     ])(
-      'gives the names of a table with columns that stay their room on paper, at $width pixels',
+      'gives the names of a ranking with columns that stay their room on paper, at $width pixels',
       ({ expected, width }) => {
-        const { scroller, zoom } = print(width, { className: 'hf-data-table-sticky' })
+        const { scroller, zoom } = print(width, { className: 'hf-data-table-sticky hf-data-table-sticky-place' })
 
         expect(zoom()).toBe(expected)
         // The rules for paper give the names that room.
@@ -277,7 +277,7 @@ describe('TableScroll', () => {
 
     it('does not give the names that room when it checks on screen, after a print, whether the table fits', () => {
       stubLayout(300, 300)
-      const { scroller } = print(727, { className: 'hf-data-table-sticky' })
+      const { scroller } = print(727, { className: 'hf-data-table-sticky hf-data-table-sticky-place' })
       const measured: (null | string)[] = []
 
       vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (this: HTMLElement) {
@@ -302,10 +302,18 @@ describe('TableScroll', () => {
       expect(scroller.hasAttribute('data-paper')).toBe(false)
     })
 
-    it('counts with the size of text that print.css sets for paper', () => {
-      const css = readFileSync(join(import.meta.dirname, '../../print.css'), 'utf8')
+    it('leaves the first column of a table without places as narrow as its words', () => {
+      const { scroller } = print(500, { className: 'hf-data-table-sticky' })
 
-      expect(css).toContain(`font-size: ${paperTextShare * 100}%;`)
+      expect(scroller.hasAttribute('data-paper')).toBe(false)
+    })
+
+    it('counts with the size of text that print.css sets for paper', () => {
+      const read = (file: string) => readFileSync(join(import.meta.dirname, '../..', file), 'utf8')
+      const css = read('print.css')
+
+      expect(read('tokens/typography.css')).toContain(`--hf-paper-font-size: ${paperTextShare * 100}%;`)
+      expect(css).toContain('font-size: var(--hf-paper-font-size);')
       expect(css).toContain(`--hf-content-max-width: calc(38rem / ${paperTextShare});`)
     })
 

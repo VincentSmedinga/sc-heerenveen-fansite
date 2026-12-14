@@ -73,7 +73,10 @@ describe('print.css', () => {
   })
 
   it('makes text 87.5% of its size on screen, as a share, so a reader with larger text keeps it larger', () => {
-    expect(css).toMatch(/:root \{\s*--hf-content-max-width: calc\(38rem \/ 0\.875\);\s*font-size: 87\.5%;\s*\}/u)
+    expect(css).toMatch(
+      /:root \{\s*--hf-content-max-width: calc\(38rem \/ 0\.875\);\s*font-size: var\(--hf-paper-font-size\);\s*\}/u,
+    )
+    expect(read('tokens/typography.css')).toContain('--hf-paper-font-size: 87.5%;')
   })
 
   it('keeps the column of the page as wide as on screen: the 38rem of the layout, with the text undone', () => {

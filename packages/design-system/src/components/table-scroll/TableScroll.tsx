@@ -102,10 +102,10 @@ const leastPaperZoom = 0.8
  * gets the room of the paper, counted in the text of the screen, for a moment, so the table
  * folds and wraps as it does there, and the columns behind a button (`DataTable.More`) show,
  * because paper has them all. A table that then fits keeps its size. One that is still wider
- * than that room shrinks to it, but not below `leastPaperZoom`. The names of a table with
- * columns that stay keep the least width they have on a phone: it is measured with that width,
- * and `data-paper` gives the names that width on paper. CSS can't tell a table that fits from
- * one that is too wide.
+ * than that room shrinks to it, but not below `leastPaperZoom`. The names of a ranking with
+ * columns that stay, a table with places, keep the least width they have on a phone: it is
+ * measured with that width, and `data-paper` gives the names that width on paper. CSS can't
+ * tell a table that fits from one that is too wide.
  */
 const fitToPaper = (block: HTMLElement) => {
   const table = block.querySelector<HTMLElement>(':scope > table')
@@ -139,7 +139,7 @@ const fitToPaper = (block: HTMLElement) => {
     return offsetWidth
   })
 
-  block.toggleAttribute('data-paper', table.classList.contains('hf-data-table-sticky'))
+  block.toggleAttribute('data-paper', table.classList.contains('hf-data-table-sticky-place'))
 
   if (width <= measuringRoom) {
     block.style.removeProperty('--hf-table-paper-zoom')

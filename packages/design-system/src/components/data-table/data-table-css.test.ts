@@ -316,8 +316,8 @@ describe('data-table.css', () => {
       expect(forPaper()).not.toMatch(/position: sticky/u)
     })
 
-    it('gives the names of a table that is too wide the same room as while it is measured', () => {
-      const names = /\.hf-data-table-sticky tbody th \{\s*min-inline-size: 8em;\s*\}/u
+    it('gives the names of a ranking the same room as while it is measured', () => {
+      const names = /\.hf-data-table-sticky-place tbody th \{\s*min-inline-size: 8em;\s*\}/u
       const before = css.slice(0, css.indexOf('@layer hf.print'))
 
       expect(print()).toMatch(new RegExp(`\\.hf-table-scroll\\[data-paper\\] > ${names.source}`, 'u'))

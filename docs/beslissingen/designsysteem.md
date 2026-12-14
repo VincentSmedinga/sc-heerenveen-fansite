@@ -7220,7 +7220,7 @@
   De ruimte is die van A4 staand: met ander papier of andere marges kan een brede tabel net niet passen.
 - **Alternatieven:** liggend afdrukken (de lezer moet het zelf kiezen); kolommen weglaten; een vaste `zoom` voor tabellen met veel kolommen (verkleint ook een tabel die past); zonder de 8 em op 88 procent (dan breken veel namen, ook "sc Heerenveen").
 - **Later:** sinds 14 december 2026 is de tekst op papier kleiner (#2128).
-  `TableScroll` meet op 644 pixels van het scherm, voor 564 op papier, en een tabel met vaste kolommen altijd met de ruimte voor de namen.
+  `TableScroll` meet op 644 pixels van het scherm, voor 564 op papier, en een ranglijst met vaste kolommen altijd met de ruimte voor de namen.
   De eeuwige stand komt op 95 procent.
   Zie _Op papier is de tekst 87,5 procent van de maat op het scherm_.
 
@@ -7270,12 +7270,14 @@
 - **Besluit:** op papier is de tekst 87,5 procent van de maat op het scherm, zodat de gewone tekst in Chrome 10,5 punt is (#2128).
   - **De maat:** `print.css` zet `font-size: 87.5%` op `:root`.
     Het is een deel van de eigen maat van de lezer, en ruimte in `rem` krimpt mee.
+    Het getal staat in het token `--hf-paper-font-size`.
   - **De kolom:** de kolom van de pagina houdt haar breedte.
     Daarvoor is `--hf-content-max-width` op papier 38 rem gedeeld door 0,875.
   - **Tabellen:** `TableScroll` meet op het scherm, met de grote tekst.
     Een kaart heeft op papier 564 pixels, en dat telt op het scherm als 644.
     Een tabel wordt alleen kleiner als ze dan nog te breed is, tot niet minder dan 80 procent van haar maat op papier.
-  - **Namen:** een tabel met vaste kolommen wordt altijd gemeten met 8 em voor de namen, en houdt die op papier.
+  - **Namen:** een ranglijst met vaste kolommen, dus een tabel met plaatsen, wordt altijd gemeten met 8 em voor de namen, en houdt die op papier.
+    Nu is dat alleen de eeuwige Eredivisiestand.
     De eeuwige Eredivisiestand komt daarmee op 95 procent.
     In Chrome en Firefox staat dan één club op twee regels.
 - **Waarom:** 10,5 punt leest goed op papier en scheelt vellen.
