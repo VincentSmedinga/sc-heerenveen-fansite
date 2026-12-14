@@ -7323,6 +7323,7 @@
   De tekening werd zo een donker vlak, en de tekst erop was slecht te lezen.
   Ze is versiering en kost inkt.
 - **Alternatieven:** alleen in Safari weglaten (dan verschillen de browsers); de tekening op een andere manier maken, zodat ze overal blijft staan (meer werk voor versiering).
+- **Later:** zie _Op papier is de tekening van een kaart van een spel onzichtbaar, niet weg_ (14 december 2026, #2135).
 
 ## Op papier is de ring met de minuten een tekening in SVG
 
@@ -7360,3 +7361,15 @@
   Op de pagina's die we bekeken, is op A4 staand elke staafgrafiek breder.
   Op Letter of liggend kan Firefox het anders tonen dan Chrome, en daarvoor beloven we niets.
 - **Alternatieven:** een terugval die van elke containerquery verliest, met `:where()` zoals bij het veld (wat standaard verborgen is, moet dan ook in Chrome en Safari zichtbaar worden); herkennen of queries werken met een query die altijd waar is (Firefox past die ook toe); de breedte van A4 aannemen voor alle getallen (dan staan op een smalle ring waarden die Chrome weglaat); alleen de tabellen (niet elke grafiek heeft er een); alleen de waarden tonen en de getallen langs de assen weglaten.
+
+## Op papier is de tekening van een kaart van een spel onzichtbaar, niet weg
+
+- **Datum:** 14 december 2026
+- **Besluit:** op papier krijgt het watermerk van een kaart van een spel `visibility: hidden` en niet `display: none` (#2135).
+  Er staat nog steeds geen tekening op papier, in geen enkele browser.
+- **Waarom:** met `display: none` drukt Firefox een wedstrijd verkeerd af: de kop is leeg en het veld staat rechtop.
+  Waarom Firefox zo op die regel reageert, weten we niet precies.
+  Wat misgaat, hangt van containerqueries af, en die past Firefox op papier wel toe, maar zonder de pagina opnieuw in te delen.
+  De tekening neemt geen ruimte in, dus op papier ziet de kaart er hetzelfde uit.
+- **Nadeel:** Playwright drukt niet af in Firefox, dus een test houdt alleen de regel vast en ziet de afdruk niet.
+- **Alternatieven:** de tekening in Firefox laten staan (dan verschillen de browsers weer); het vak houden zonder masker en achtergrond (dat hielp niet).
