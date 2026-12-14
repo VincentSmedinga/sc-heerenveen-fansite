@@ -218,7 +218,7 @@ describe('the page /spelers/doelpunten', () => {
         'Van 1 van de 2 zeges met één doelpunt verschil weten we niet of er een matchwinnaar was.',
       )
       expect(card).toMatch(/<details(?![^>]*\bopen\b)[^>]*><summary>Toon de wedstrijden<\/summary>/)
-      expect(card).toContain('minuut 70')
+      expect(card).toContain('Minuut 70')
     })
 
     it('says in how many wins an own goal of the opponent decided, and that no player of ours was the match winner', async () => {

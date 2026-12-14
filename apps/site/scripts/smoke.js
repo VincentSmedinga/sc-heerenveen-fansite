@@ -1969,7 +1969,7 @@ await withEmptyDatabase((database) =>
     assert.match(winnersCard, /<details class="hf-disclosure">\s*<summary>.*?Toon de wedstrijden/s)
     assert.match(
       winnersCard,
-      /<ul[^>]* aria-label="De zeges die de spelers in de tabel beslisten, de nieuwste eerst"[^>]*>.*?<span class="hf-short-match">.*?<time [^>]*>.*?Proefman.*?minuut 105<\/span>/s,
+      /<ul[^>]* aria-label="De zeges die de spelers in de tabel beslisten, de nieuwste eerst"[^>]*>.*?<span class="hf-short-match">.*?<time [^>]*>.*?Proefman.*?Minuut 105<\/span>/s,
     )
     assert.doesNotMatch(winnersCard, /weten we niet/)
     const hattricksCard = playerGoalsCard(playerGoalsHtml, 'hattricks')
@@ -2097,8 +2097,9 @@ await withEmptyDatabase((database) =>
       /De matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd\. (?:<!-- -->)?\d+ spelers? (?:deed|deden) dat\./,
     )
     assert.match(matchWinnersHtml, /<tr class="hf-top-scorers-panel" hidden=""/)
-    // The goal that decided a win has its minute and no score after it.
-    assert.doesNotMatch(matchWinnersHtml, /class="hf-top-scorers-score/)
+    // The goal that decided a win has its minute and no score after it: no screen reader words
+    // of a score.
+    assert.doesNotMatch(matchWinnersHtml, /stand \d+ tegen \d+/i)
     assert.match(matchWinnersHtml, /<ul[^>]* aria-label="De zeges die [^"]+ besliste"/)
     assert.match(
       matchWinnersHtml,

@@ -1,13 +1,18 @@
+import type { ShortGoalFacts } from '@fansite/design-system'
+
 import { readMatchReport, reportForRules } from '@fansite/db/match-reports'
-import { matchAppearances, matches } from '@fansite/db/schema'
+import { matchAppearances, matches, matchGoals } from '@fansite/db/schema'
 import { playedMatch, playerMinutes, reportFinished } from '@fansite/shared/match-report'
-import { and, eq } from 'drizzle-orm'
+import { and, asc, eq, inArray, or, sql } from 'drizzle-orm'
 import { cache } from 'react'
 
 import { getDatabase } from './database'
+import { toldGoals } from './scorer-matches'
 
 // What a player did in the matches against us (issue 1545), for the card "Tegen ons" on his
-// page. It comes from our own reports: the rows of the opponent that have his person (#1544).
+// page. It comes from our own matches: the rows of the opponent that have his person in a
+// finished report (#1544), and the goals he scored against us, with or without such a row
+// (#2099).
 
 /** One match of the card: what he did for the other club against us. */
 export type AgainstMatch = {
@@ -16,15 +21,15 @@ export type AgainstMatch = {
   competition: string
   /** The day of the match, such as `2007-11-03`. */
   day: string
-  /** His goals in the match, without own goals. */
-  goals: number
+  /** His goals in the match, without own goals, in the order they were scored. */
+  goals: readonly ShortGoalFacts[]
   goalsAgainst: number
   goalsFor: number
   /** Whether we played at home. */
   home: boolean
   id: number
-  /** The minutes he played. */
-  minutes: number
+  /** The minutes he played, when a finished report of the match says so. */
+  minutes?: number
   round: string
   season: string
 }
@@ -42,34 +47,56 @@ export function againstNewestFirst(found: readonly AgainstMatch[]): AgainstMatch
   return found.toSorted((a, b) => b.day.localeCompare(a.day) || b.id - a.id)
 }
 
+/** What a match of the card takes from the match itself. */
+const matchColumns = {
+  club: matches.opponent,
+  competition: matches.competition,
+  day: matches.matchDate,
+  extraTime: matches.extraTime,
+  goalsAgainst: matches.goalsAgainst,
+  goalsFor: matches.goalsFor,
+  home: matches.home,
+  id: matches.id,
+  round: matches.round,
+  season: matches.season,
+}
+
 /**
- * The matches of a person against us: those in which a row of the opponent has his person, the
- * report is finished (`reportFinished`) and he played (`playedMatch`: a substitute who stayed
- * on the bench does not count). It throws when the database fails, and the block that asks
- * logs it and leaves the card out.
+ * The matches of a person against us, each once: the played matches in which a row of the
+ * opponent has his person, the report is finished (`reportFinished`) and he played
+ * (`playedMatch`: a substitute who stayed on the bench does not count), and the played matches
+ * in which he scored against us, whether or not we know the line-up or the report is finished.
+ * A goal is his by its `person_id` or by the row of the opponent that has his person; an own
+ * goal is not. The score after a goal follows the rule under a top scorer (`toldGoals`). It
+ * throws when the database fails, and the block that asks logs it and leaves the card out.
  */
 export async function readAgainstMatches(personId: number): Promise<AgainstMatch[]> {
   const { db } = getDatabase()
-  const rows = await db
-    .select({
-      appearanceId: matchAppearances.id,
-      club: matches.opponent,
-      competition: matches.competition,
-      day: matches.matchDate,
-      extraTime: matches.extraTime,
-      goalsAgainst: matches.goalsAgainst,
-      goalsFor: matches.goalsFor,
-      home: matches.home,
-      id: matches.id,
-      round: matches.round,
-      season: matches.season,
-    })
+  const lineups = await db
+    .select({ appearanceId: matchAppearances.id, ...matchColumns })
     .from(matchAppearances)
     .innerJoin(matches, eq(matches.id, matchAppearances.matchId))
     .where(and(eq(matchAppearances.personId, personId), eq(matchAppearances.ours, false), eq(matches.status, 'played')))
-  const found: AgainstMatch[] = []
+  const appearanceIds = lineups.map((row) => row.appearanceId)
+  const scoredIn = await db
+    .selectDistinct(matchColumns)
+    .from(matchGoals)
+    .innerJoin(matches, eq(matches.id, matchGoals.matchId))
+    .where(
+      and(
+        eq(matches.status, 'played'),
+        eq(matchGoals.ours, false),
+        eq(matchGoals.ownGoal, false),
+        or(
+          eq(matchGoals.personId, personId),
+          appearanceIds.length === 0 ? undefined : inArray(matchGoals.appearanceId, appearanceIds),
+        ),
+      ),
+    )
+  const minutesPerMatch = new Map<number, number>()
+  const found = new Map<number, (typeof scoredIn)[number]>()
 
-  for (const row of rows) {
+  for (const row of lineups) {
     const stored = await readMatchReport(db, row.id)
 
     if (stored === undefined) {
@@ -88,23 +115,65 @@ export async function readAgainstMatches(personId: number): Promise<AgainstMatch
       continue
     }
 
-    found.push({
-      club: row.club,
-      competition: row.competition,
-      day: row.day,
-      goals: stored.goals.filter((goal) => goal.appearanceId === row.appearanceId && !goal.ownGoal && !goal.ours)
-        .length,
-      goalsAgainst: row.goalsAgainst ?? 0,
-      goalsFor: row.goalsFor ?? 0,
-      home: row.home,
-      id: row.id,
-      minutes,
-      round: row.round,
-      season: row.season,
-    })
+    minutesPerMatch.set(row.id, minutes)
+    found.set(row.id, row)
   }
 
-  return found
+  for (const row of scoredIn) {
+    found.set(row.id, row)
+  }
+
+  if (found.size === 0) {
+    return []
+  }
+
+  // The goals of both clubs, which the score after a goal needs, in the order of the page of a
+  // match (`findReportedMatch`, `selectPublicMatches`).
+  const goals = await db
+    .select({
+      appearanceId: matchGoals.appearanceId,
+      matchId: matchGoals.matchId,
+      minute: matchGoals.minute,
+      ours: matchGoals.ours,
+      ownGoal: matchGoals.ownGoal,
+      penalty: matchGoals.penalty,
+      personId: matchGoals.personId,
+      stoppageMinutes: matchGoals.stoppageMinutes,
+    })
+    .from(matchGoals)
+    .where(inArray(matchGoals.matchId, [...found.keys()]))
+    .orderBy(
+      asc(sql`${matchGoals.minute} is null`),
+      asc(matchGoals.minute),
+      asc(sql`coalesce(${matchGoals.stoppageMinutes}, 0)`),
+      asc(matchGoals.id),
+    )
+  const his = new Set(appearanceIds)
+
+  return [...found.values()].map((match) => {
+    const inOrder = goals.filter((goal) => goal.matchId === match.id)
+    const own = inOrder.filter(
+      (goal) =>
+        !goal.ours &&
+        !goal.ownGoal &&
+        (goal.personId === personId || (goal.appearanceId !== null && his.has(goal.appearanceId))),
+    )
+    const minutes = minutesPerMatch.get(match.id)
+
+    return {
+      club: match.club,
+      competition: match.competition,
+      day: match.day,
+      goals: toldGoals(match, inOrder, own),
+      goalsAgainst: match.goalsAgainst ?? 0,
+      goalsFor: match.goalsFor ?? 0,
+      home: match.home,
+      id: match.id,
+      ...(minutes === undefined ? {} : { minutes }),
+      round: match.round,
+      season: match.season,
+    }
+  })
 }
 
 /** The matches of a person against us, once per request. */

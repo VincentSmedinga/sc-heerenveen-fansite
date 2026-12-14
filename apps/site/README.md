@@ -868,7 +868,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Was het beslissende doelpunt een eigen doelpunt van de tegenstander, dan is er geen matchwinnaar van ons.
   De regel over de gegevens zegt van hoeveel zeges met één doelpunt verschil we niet weten of er een matchwinnaar was, en in hoeveel zeges een eigen doelpunt beslissend was.
   Bij een seizoen heeft het gesloten blok "Toon de wedstrijden" de zeges van de spelers in de tabel, de nieuwste eerst, als `List` met `lines`.
-  Elke zege is een `ShortMatch`, met daaronder de datum, de speler en de minuut (`MetaLine`, ook bij "Tegen ons").
+  Elke zege is een `ShortMatch`, met daaronder de datum, de speler en de minuut (`MetaLine` en `ShortGoal`, ook bij "Tegen ons").
   Kennen we de minuut niet, dan staan er de datum en de speler; een strafschop houdt "str.", met "str.: strafschop" onder de lijst.
   De kaart van alle seizoenen heeft dat blok niet, en linkt naar de lijstpagina als er een speler op staat.
   Een seizoen zonder zege heeft de kaart niet.

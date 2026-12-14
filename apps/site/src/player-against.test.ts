@@ -6,7 +6,7 @@ const match = (id: number, club: string, day: string): AgainstMatch => ({
   club,
   competition: 'Eredivisie',
   day,
-  goals: 0,
+  goals: [],
   goalsAgainst: 1,
   goalsFor: 2,
   home: true,

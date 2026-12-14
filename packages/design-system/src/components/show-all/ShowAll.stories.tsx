@@ -4,8 +4,10 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { DataTable } from '../data-table/DataTable'
+import { List } from '../list/List'
 import { PlayerList } from '../player-list/PlayerList'
 import { PredictionList } from '../prediction-list/PredictionList'
+import { ShortMatch } from '../short-match/ShortMatch'
 import { ShowAll } from './ShowAll'
 
 // Made-up players and clubs.
@@ -65,11 +67,22 @@ const matches = (
   />
 )
 
+const playedMatches = (
+  <List aria-label="Gespeelde wedstrijden" lines role="list">
+    {['Alkmaar', 'Breda', 'Coevorden', 'Delft'].map((opponent, index) => (
+      <List.Item key={opponent}>
+        <ShortMatch goalsAgainst={1} goalsFor={index} home={index % 2 === 0} opponent={opponent} />
+      </List.Item>
+    ))}
+  </List>
+)
+
 const meta = preview.meta({
   argTypes: {
     children: {
       control: false,
-      description: 'Een tabel, een `PredictionList` of een `PlayerList` met alle regels, met de legenda.',
+      description:
+        'Een tabel, een `PredictionList`, een `PlayerList` of een `List` met lijnen met alle regels, met de legenda.',
     },
     lessLabel: { control: 'text', description: 'De tekst van de knop als de lijst open is.' },
     moreLabel: { control: 'text', description: 'De tekst van de knop als de lijst dicht is. Hij zegt wat erbij komt.' },
@@ -131,6 +144,18 @@ export const Sortable = meta.story({
 export const WithList = meta.story({
   args: { children: matches, moreLabel: 'Toon alle 4 wedstrijden', shown: 2, total: 4 },
   name: 'Met een lijst',
+})
+
+export const WithLinedList = meta.story({
+  args: { children: playedMatches, moreLabel: 'Toon alle 4 wedstrijden', shown: 2, total: 4 },
+  name: 'Met een lijst met lijnen',
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+
+    await expect(canvas.getByText('Coevorden', { exact: false })).not.toBeVisible()
+    await userEvent.click(canvas.getByRole('button', { name: 'Toon alle 4 wedstrijden' }))
+    await expect(canvas.getByText('Coevorden', { exact: false })).toBeVisible()
+  },
 })
 
 export const OnlyNarrow = meta.story({

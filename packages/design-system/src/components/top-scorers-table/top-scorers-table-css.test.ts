@@ -40,13 +40,9 @@ describe('top-scorers-table.css', () => {
     expect(rule('.hf-top-scorers-matches')).toMatch(/overflow-wrap: break-word/u)
   })
 
-  it('colours the score after a goal with the colours of an outcome, bold', () => {
-    expect(rule('.hf-top-scorers-score')).toMatch(/font-weight: var\(--hf-figure-font-weight\)/u)
-    for (const outcome of ['win', 'draw', 'loss']) {
-      expect(rule(`.hf-top-scorers-score-${outcome}`)).toMatch(
-        new RegExp(`color: var\\(--hf-colour-outcome-${outcome}\\)`, 'u'),
-      )
-    }
+  it('gives the score after a goal no colour of an outcome and no weight of its own (#2099)', () => {
+    expect(css).not.toContain('--hf-colour-outcome')
+    expect(css).not.toContain('--hf-figure-font-weight')
   })
 
   it('keeps the block of the matches inside what is seen of the table, and never widens it', () => {
