@@ -664,11 +664,11 @@
   }
 
   /*
-   * A table with columns that stay that is too wide for paper keeps the room that its names
-   * have on a phone, so a club is on one line. This rule is for `TableScroll` while it
-   * measures such a table for paper; the rule for paper itself is at the end of this file.
+   * A ranking with columns that stay keeps on paper the room that its names have on a phone,
+   * so a club is on one line. This rule is for `TableScroll` while it measures such a table
+   * for paper; the rule for paper itself is at the end of this file.
    */
-  .hf-table-scroll[data-measuring='paper'] > .hf-data-table-sticky tbody th {
+  .hf-table-scroll[data-measuring='paper'] > .hf-data-table-sticky-place tbody th {
     min-inline-size: 8em;
   }
 
@@ -776,8 +776,8 @@
       overflow: visible;
     }
 
-    /* The names of a table that is too wide (`data-paper`) keep their room, as measured. */
-    .hf-table-scroll[data-paper] > .hf-data-table-sticky tbody th {
+    /* The names of a ranking with columns that stay (`data-paper`) keep their measured room. */
+    .hf-table-scroll[data-paper] > .hf-data-table-sticky-place tbody th {
       min-inline-size: 8em;
     }
 

@@ -86,18 +86,25 @@ const tableFits = (block: HTMLElement) => {
 }
 
 // The room of a table in a card on an A4 sheet, portrait, with margins of 1,27 cm, in pixels.
-const paperRoom = 558
-// A table on paper is never smaller than this share of its size.
+const paperRoom = 564
+// The size of text on paper as a share of the size on screen, as print.css sets it.
+export const paperTextShare = 0.875
+// This measures on the screen, where text is larger than on paper. So the room a table gets
+// here is larger by as much: a table that fits in it fits on the sheet.
+const measuringRoom = Math.floor(paperRoom / paperTextShare)
+// A table on paper is never smaller than this share of its size there.
 const leastPaperZoom = 0.8
 
 /**
  * How much smaller the table has to be on paper, in `--hf-table-paper-zoom` on the block, which
- * only the rules for paper use (data-table.css). The block gets the room of the paper for a
- * moment, so the table folds and wraps as it does there, and the columns behind a button
- * (`DataTable.More`) show, because paper has them all. A table that then fits keeps its
- * size. One that is still wider than that room shrinks to it, but not below `leastPaperZoom`.
- * On paper its names keep the least width they have on a phone, so it is measured once more
- * with that width, and it gets `data-paper`, which gives the names that width there. CSS can't
+ * only the rules for paper use (data-table.css). Text on paper is already smaller than on
+ * screen (`paperTextShare`), and only what is then still too wide shrinks further. The block
+ * gets the room of the paper, counted in the text of the screen, for a moment, so the table
+ * folds and wraps as it does there, and the columns behind a button (`DataTable.More`) show,
+ * because paper has them all. A table that then fits keeps its size. One that is still wider
+ * than that room shrinks to it, but not below `leastPaperZoom`. The names of a ranking with
+ * columns that stay, a table with places, keep the least width they have on a phone: it is
+ * measured with that width, and `data-paper` gives the names that width on paper. CSS can't
  * tell a table that fits from one that is too wide.
  */
 const fitToPaper = (block: HTMLElement) => {
@@ -111,43 +118,37 @@ const fitToPaper = (block: HTMLElement) => {
   // which stays as it is on screen. So it opens for the moment of measuring.
   const more = block.closest('.hf-data-table-more')
 
-  // With `names`, the names have their least width on paper (data-table.css). The value of
-  // `data-measuring` says so only while this measures, never while `tableFits` does.
-  const widthOnPaper = ({ names = false } = {}) =>
-    measure(block, () => {
-      const { inlineSize } = block.style
-      const closed = more?.hasAttribute('data-open') === false
+  const width = measure(block, () => {
+    const { inlineSize } = block.style
+    const closed = more?.hasAttribute('data-open') === false
 
-      if (closed) {
-        more.setAttribute('data-open', '')
-      }
+    if (closed) {
+      more.setAttribute('data-open', '')
+    }
 
-      if (names) {
-        block.setAttribute('data-measuring', 'paper')
-      }
+    // Gives the names their least width of paper, while `tableFits` never does.
+    block.setAttribute('data-measuring', 'paper')
+    block.style.inlineSize = `${measuringRoom}px`
+    const { offsetWidth } = table
+    block.style.inlineSize = inlineSize
 
-      block.style.inlineSize = `${paperRoom}px`
-      const { offsetWidth } = table
-      block.style.inlineSize = inlineSize
+    if (closed) {
+      more.removeAttribute('data-open')
+    }
 
-      if (closed) {
-        more.removeAttribute('data-open')
-      }
+    return offsetWidth
+  })
 
-      return offsetWidth
-    })
+  block.toggleAttribute('data-paper', table.classList.contains('hf-data-table-sticky-place'))
 
-  block.removeAttribute('data-paper')
-
-  if (widthOnPaper() <= paperRoom) {
+  if (width <= measuringRoom) {
     block.style.removeProperty('--hf-table-paper-zoom')
     return
   }
 
   // Rounded down, so the table is never a fraction of a pixel too wide.
-  const zoom = Math.max(leastPaperZoom, Math.floor((paperRoom / widthOnPaper({ names: true })) * 100) / 100)
+  const zoom = Math.max(leastPaperZoom, Math.floor((measuringRoom / width) * 100) / 100)
 
-  block.setAttribute('data-paper', '')
   block.style.setProperty('--hf-table-paper-zoom', String(zoom))
 }
 

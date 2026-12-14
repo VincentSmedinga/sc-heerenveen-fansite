@@ -70,6 +70,9 @@
     --hf-body-font-weight: 400;
     --hf-body-line-height: 1.5;
 
+    /* Op papier: the size of the text as a share of the reader's own, for print.css. */
+    --hf-paper-font-size: 87.5%;
+
     /* Inleiding: the first paragraph under the h1. Larger than Tekst, smaller than Kop 2 (20.5px at least). */
     --hf-intro-font-size: 1.25rem;
     --hf-intro-font-weight: 400;
