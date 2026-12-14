@@ -8,6 +8,7 @@ import {
   feeds,
   items,
   leagueResults,
+  matchAnnouncements,
   matchChanges,
   matches,
   matchGoals,
@@ -84,6 +85,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   for (const table of [
+    'match_announcements',
     'match_changes',
     'matches',
     'persons',
@@ -986,25 +988,30 @@ describe('a cup round with days instead of a day', () => {
   })
 })
 
+/** The cup page with the round of 16 as Wikipedia has it after the draw of 4 December. */
+const roundOf16 = `${original.cup}\n${fixture('wikipedia-cup-round-of-16.wiki')}`
+const twoClubs = "[[Excelsior '31]] of [[N.E.C.]]"
+const oneOpponent = roundOf16.replace(twoClubs, '[[N.E.C.]]')
+const roundOf16Row = async () =>
+  (await database.db.select().from(matches).where(eq(matches.round, 'Achtste finale')))[0]
+
 describe('a match without a score that the reader cannot read (#1979)', () => {
-  /** The cup page with the round of 16 as Wikipedia has it after the draw of 4 December. */
-  const roundOf16 = `${original.cup}\n${fixture('wikipedia-cup-round-of-16.wiki')}`
-  const oneOpponent = roundOf16.replace("[[Excelsior '31]] of [[N.E.C.]]", '[[N.E.C.]]')
-  const roundOf16Row = async () =>
-    (await database.db.select().from(matches).where(eq(matches.round, 'Achtste finale')))[0]
-  const warning =
-    "left out, no score yet: Achtste finale (KNVB Beker) has two possible opponents: 'Excelsior '31 of N.E.C.'"
+  const warning = "left out, no score yet: Achtste finale (KNVB Beker) has a date we do not know: 'ergens in januari'"
 
   it('is left out with a warning, and the rest of the season is stored and counts as a success', async () => {
+    const unreadable = roundOf16.replace(
+      `|date = 12, 13 of 14 januari 2027\n|time = \n|team1 = [[sc Heerenveen]]`,
+      '|date = ergens in januari\n|time = \n|team1 = [[sc Heerenveen]]',
+    )
     const { pages, server } = await serve({
-      cup: roundOf16.replace('|date = 2 december 2026', '|date = begin december'),
+      cup: unreadable.replace('|date = 2 december 2026', '|date = begin december'),
     })
 
     // A played match the reader cannot read still stops the season.
     expect(await importAt(server, first)).toMatchObject({ kind: 'error' })
     expect(await health()).toMatchObject({ failuresInARow: 1, lastOutcome: 'error' })
 
-    pages.cup = roundOf16
+    pages.cup = unreadable
 
     const report = await importAt(server, new Date(first.getTime() + hours(1)))
 
@@ -1016,6 +1023,8 @@ describe('a match without a score that the reader cannot read (#1979)', () => {
       lastWarning: expect.stringContaining(warning),
     })
     expect(await roundOf16Row()).toBeUndefined()
+    // Two possible opponents and a date we do not know is no announcement either (#1980).
+    expect(await database.db.select().from(matchAnnouncements)).toEqual([])
     expect(
       await database.db
         .select({ goalsFor: matches.goalsFor, opponent: matches.opponent, status: matches.status })
@@ -1024,8 +1033,49 @@ describe('a match without a score that the reader cannot read (#1979)', () => {
     ).toEqual([{ goalsFor: 3, opponent: 'De Treffers', status: 'played' }])
     expect(await database.db.select().from(standings)).not.toEqual([])
   })
+})
 
-  it('leaves a stored copy of the match as it is, and does not take it for a match the page removed', async () => {
+describe('a match with two possible opponents (#1980)', () => {
+  const announced = {
+    competition: 'KNVB Beker',
+    dateText: '12, 13 of 14 januari 2027',
+    home: true,
+    kickoffAt: null,
+    matchDate: '2027-01-12',
+    opponent: "Excelsior '31 of N.E.C.",
+    round: 'Achtste finale',
+    season: '2026/27',
+    stadium: 'Abe Lenstra Stadion',
+  }
+  const announcements = () => database.db.select().from(matchAnnouncements)
+
+  it('is kept as an announcement without a warning, not as a match', async () => {
+    const { server } = await serve({ cup: roundOf16 })
+    const report = await importAt(server, first)
+
+    expect(report).toMatchObject({ kind: 'imported', warnings: [] })
+    expect(await announcements()).toMatchObject([announced])
+    expect(await roundOf16Row()).toBeUndefined()
+    expect(await database.db.select().from(matches).where(eq(matches.round, 'Tweede ronde'))).toHaveLength(1)
+
+    // Every read replaces the announcements of the season, so there stays one.
+    expect(await importAt(server, new Date(first.getTime() + hours(1)))).toMatchObject({ kind: 'imported' })
+    expect(await announcements()).toMatchObject([announced])
+  })
+
+  it('has no stadium for an away match', async () => {
+    const away = roundOf16.replace(
+      `|team1 = [[sc Heerenveen]]\n|score = \n|half time score = \n|aet = \n|team2 = ${twoClubs}`,
+      `|team1 = ${twoClubs}\n|score = \n|half time score = \n|aet = \n|team2 = [[sc Heerenveen]]`,
+    )
+    const { server } = await serve({ cup: away })
+
+    expect(away).not.toBe(roundOf16)
+    expect(await importAt(server, first)).toMatchObject({ kind: 'imported', warnings: [] })
+    expect(await announcements()).toMatchObject([{ ...announced, home: false, stadium: null }])
+  })
+
+  it('leaves a stored copy of the match as it is, without an announcement', async () => {
     const { pages, server } = await serve({ cup: oneOpponent })
 
     expect(await importAt(server, first)).toMatchObject({ kind: 'imported' })
@@ -1045,11 +1095,69 @@ describe('a match without a score that the reader cannot read (#1979)', () => {
       expect(await importAt(server, new Date(first.getTime() + hours(at)))).toMatchObject({
         kind: 'imported',
         matches: { held: 0, removed: 0, updated: 0 },
-        warnings: expect.arrayContaining([warning]),
+        warnings: [],
       })
     }
     expect(await roundOf16Row()).toEqual(stored)
+    expect(await announcements()).toEqual([])
     expect(await database.db.select().from(matchChanges)).toEqual([])
+  })
+
+  it('becomes a match as soon as Wikipedia names one club, and the announcement goes', async () => {
+    const { pages, server } = await serve({ cup: roundOf16 })
+
+    await importAt(server, first)
+    expect(await announcements()).toHaveLength(1)
+
+    pages.cup = oneOpponent
+
+    expect(await importAt(server, new Date(first.getTime() + hours(1)))).toMatchObject({
+      kind: 'imported',
+      matches: { added: 1 },
+    })
+    expect(await roundOf16Row()).toMatchObject({ opponent: 'N.E.C.', status: 'scheduled' })
+    expect(await announcements()).toEqual([])
+  })
+
+  it('goes when the page no longer has the block', async () => {
+    const { pages, server } = await serve({ cup: roundOf16 })
+
+    await importAt(server, first)
+    pages.cup = original.cup
+
+    expect(await importAt(server, new Date(first.getTime() + hours(1)))).toMatchObject({ kind: 'imported' })
+    expect(await announcements()).toEqual([])
+  })
+
+  it('stays as it was when a read fails', async () => {
+    const { pages, server } = await serve({ cup: roundOf16 })
+
+    await importAt(server, first)
+
+    const before = await announcements()
+
+    // A read that would have replaced the announcement by a match, and then fails.
+    pages.cup = oneOpponent
+    pages.standings = 'geen stand'
+
+    expect(await importAt(server, new Date(first.getTime() + hours(1)))).toMatchObject({ kind: 'error' })
+    expect(await announcements()).toEqual(before)
+    expect(before).toHaveLength(1)
+    expect(await roundOf16Row()).toBeUndefined()
+  })
+
+  it.each([
+    ['first', '[[sc Heerenveen]] of [[FC Volendam]]'],
+    ['last', '[[FC Volendam]] of [[sc Heerenveen]]'],
+  ])('is not ours yet with sc Heerenveen %s of two clubs: nothing is kept of it', async (_order, team) => {
+    const { server } = await serve({
+      cup: roundOf16.replace('|team1 = [[sc Heerenveen]]\n|score = \n', `|team1 = ${team}\n|score = \n`),
+    })
+
+    expect(await importAt(server, first)).toMatchObject({ kind: 'imported', warnings: [] })
+    expect(await roundOf16Row()).toBeUndefined()
+    expect(await announcements()).toEqual([])
+    expect(await database.db.select().from(matches).where(eq(matches.round, 'Tweede ronde'))).toHaveLength(1)
   })
 })
 

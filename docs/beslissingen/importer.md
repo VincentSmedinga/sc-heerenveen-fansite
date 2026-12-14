@@ -5281,6 +5281,7 @@
   Anders koppelt de import de wedstrijd aan de eerste club van de twee.
   Tot Wikipedia één club noemt, laat de import de wedstrijd weg.
 - **Alternatieven:** "X of Y" als tekst tonen, met een wedstrijd zonder club (dat raakt 28 bestanden en komt in #1980).
+- **Later:** zie _Een wedstrijd met twee mogelijke tegenstanders bewaren we in een eigen tabel, niet in `matches`_ (14 december 2026): zo'n wedstrijd zonder score is sindsdien een aankondiging, zonder waarschuwing.
 
 ## De lezer van `Sports table` leest een puntenaftrek uit `adjust_points_<code>`
 
@@ -5407,3 +5408,32 @@
 - **Waarom:** stopt een run tussen versturen en bewaren, dan komt de mail nog een keer.
   Dat is minder erg dan een twijfelgeval dat niemand ziet.
 - **Alternatieven:** eerst bewaren, dan versturen; per ontvanger bijhouden wat hij kreeg (meer persoonsgegevens en meer code).
+
+## Een wedstrijd met twee mogelijke tegenstanders bewaren we in een eigen tabel, niet in `matches`
+
+- **Datum:** 14 december 2026
+- **Besluit:** een wedstrijd van sc Heerenveen zonder score met twee mogelijke tegenstanders komt als aankondiging in `match_announcements` (#1980).
+  Dat geldt op de pagina's van de competitie, de beker en de play-offs.
+  De oude seizoenen uit andere bronnen zijn gespeeld en doen niet mee.
+  Elke geslaagde lezing vervangt de aankondigingen van het seizoen.
+  Een competitie en ronde die `matches` al heeft, krijgen er geen.
+- **Waarom:** het komt zelden voor, en `matches.club_id` is in 27 bestanden buiten de tests nodig.
+  Zonder club slaan ruim twintig koppelingen de wedstrijd stil over, en de stadions lezen "geen club" als ons eigen veld.
+- **Alternatieven:** `club_id` leeg laten (alle 27 bestanden nalopen); een nepclub "X of Y" (die krijgt een eigen pagina en staat in de lijsten); twee kolommen voor de twee clubs (nog meer werk); niet tonen.
+
+## Staat sc Heerenveen zelf in "X of Y", dan is het nog niet onze wedstrijd
+
+- **Datum:** 14 december 2026
+- **Besluit:** een blok met sc Heerenveen naast een andere club, met `of` ertussen en in welke volgorde ook, is niet van ons (#1980).
+  De import bewaart dan geen wedstrijd en geen aankondiging.
+- **Waarom:** we hebben de ronde dan nog niet gehaald.
+  De reader keek alleen aan de kant van de tegenstander, en las "sc Heerenveen of X" als onze wedstrijd.
+- **Alternatieven:** ook dit als aankondiging tonen ("sc Heerenveen of X – Y"), wat meer werk is voor een geval dat we niet kennen.
+
+## Een uitgestelde wedstrijd met twee mogelijke tegenstanders laten we weg
+
+- **Datum:** 14 december 2026
+- **Besluit:** alleen een geplande wedstrijd wordt een aankondiging.
+  Staat er bij zo'n wedstrijd dat hij is uitgesteld, dan laat de import hem weg met een waarschuwing, zoals een wedstrijd die we niet kunnen lezen (#1980).
+- **Waarom:** een aankondiging heeft geen plek om "uitgesteld" te zeggen, en zou de oude datum tonen.
+- **Alternatieven:** een kolom voor de status (voor een geval dat we niet kennen).

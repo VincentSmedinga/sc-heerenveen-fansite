@@ -1745,6 +1745,33 @@ export const matches = mysqlTable(
   ],
 )
 
+/**
+ * A match of ours that is drawn but has no opponent yet: Wikipedia names two clubs, as in
+ * `Excelsior '31 of N.E.C.` (#1980). It is not a row of `matches`, which needs a club: only the
+ * card Programma shows it. The import replaces the rows of a season on every read that
+ * succeeds, and there is none for a competition and round that `matches` has.
+ */
+export const matchAnnouncements = mysqlTable(
+  'match_announcements',
+  {
+    id: int('id', { unsigned: true }).autoincrement().primaryKey(),
+    season: varchar('season', { length: matchLimits.season }).notNull(),
+    competition: mysqlEnum('competition', competitions).notNull(),
+    round: varchar('round', { length: matchLimits.round }).notNull(),
+    // The text of Wikipedia for the two clubs, never a club of `clubs`.
+    opponent: varchar('opponent', { length: matchLimits.opponent }).notNull(),
+    home: boolean('home').notNull(),
+    matchDate: date('match_date', { mode: 'string' }).notNull(),
+    dateText: varchar('date_text', { length: matchLimits.dateText }).notNull(),
+    kickoffAt: datetime('kickoff_at'),
+    // Empty for an away match: the ground depends on who wins the round before.
+    stadium: varchar('stadium', { length: matchLimits.stadium }),
+  },
+  (table) => [
+    unique('match_announcements_season_competition_round_unique').on(table.season, table.competition, table.round),
+  ],
+)
+
 export type Match = typeof matches.$inferSelect
 
 export type NewMatch = typeof matches.$inferInsert

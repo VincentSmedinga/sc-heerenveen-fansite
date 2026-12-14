@@ -23,7 +23,14 @@ import { loadOpenGames } from '#src/fans/open-games'
 import { GroupStageTable } from '#src/GroupStageTable'
 import { lastFiveOf } from '#src/last-five'
 import { seasonSourceOf, sourceName, sourceOf } from '#src/match-sources'
-import { getLeagueResults, type MatchData, overviewOf, resultsOfSeason, resultsPerCompetition } from '#src/matches'
+import {
+  announcementsAhead,
+  getLeagueResults,
+  type MatchData,
+  overviewOf,
+  resultsOfSeason,
+  resultsPerCompetition,
+} from '#src/matches'
 import { getEditorSources } from '#src/matches'
 import { coachesCardOf, resultsCardOf, standingsCardOf, standoutResultsCard } from '#src/matchShortcuts'
 import {
@@ -119,6 +126,8 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
   // one the image has always been of.
   const imageSeason = current ? undefined : season
   const { programme, results: newestFirst } = overviewOf(data.matches, now)
+  // The matches that are drawn and have no opponent yet, which only Programma shows.
+  const announcements = current ? announcementsAhead(data.announcements, data.matches, now) : []
   const results = resultsOfSeason(newestFirst, season, now)
   // A card for each competition with a result, the newest first in the current season. A season
   // without a result has the one card Uitslagen.
@@ -203,7 +212,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
         </Card>
       )}
       <CoachesCard coaches={data.coaches} />
-      {(data.matches.length > 0 || data.standings.length > 0) && (
+      {(data.matches.length > 0 || data.standings.length > 0 || announcements.length > 0) && (
         <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf(data.matches)} />
       )}
       <EditorSources sources={editorSources} />
@@ -232,7 +241,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
               <Heading anchor id="programma" level={2}>
                 Programma
               </Heading>
-              {programme.length === 0 ? (
+              {programme.length === 0 && announcements.length === 0 ? (
                 <Text>
                   {data.matches.length === 0
                     ? 'We hebben het programma nog niet gevonden. Kijk straks nog eens.'
@@ -240,6 +249,7 @@ export async function MatchesPage({ searchParams, season }: { searchParams: Prom
                 </Text>
               ) : (
                 <MatchLines
+                  announcements={announcements}
                   gameLinks={gameLinks}
                   matches={programme}
                   now={now}

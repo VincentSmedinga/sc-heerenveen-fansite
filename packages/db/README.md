@@ -727,6 +727,22 @@ Een database met echte wedstrijden raakt de seed niet aan.
 De verzonnen doelpunten verwijzen naar verzonnen spelers (`madeUpGoals` en `madeUpSquad`), met een speler die de selectie verliet en twee spelers met dezelfde achternaam (Testvoort), zodat de pagina's en de controles de gevallen van de koppeling hebben.
 Elke verzonnen speler heeft ook een persoon met de naam in delen (`personsForMadeUpPlayers` in `seed.ts`), en zijn doelpunten verwijzen ernaar, zoals de import het doet.
 
+### De tabel `match_announcements`
+
+Een wedstrijd die al geloot is, maar nog twee mogelijke tegenstanders heeft (#1980).
+Hij staat niet in `matches`, want een wedstrijd daar heeft een club (`club_id`).
+Alleen de kaart Programma toont hem.
+De importer vervangt de rijen van een seizoen bij elke geslaagde lezing (zie de [README van de importer](../../apps/importer/README.md), _Slaagt of mislukt_).
+
+| Kolom                            | Betekenis                                                     |
+| -------------------------------- | ------------------------------------------------------------- |
+| `season`, `competition`, `round` | Zoals in `matches`; samen uniek                               |
+| `opponent`                       | De tekst van Wikipedia, zoals "Excelsior '31 of N.E.C."       |
+| `home`                           | Thuis of uit                                                  |
+| `match_date`, `date_text`        | De eerste dag, en de datum zoals Wikipedia hem schrijft       |
+| `kickoff_at`                     | De aftrap in UTC; leeg zonder tijd of bij meer dan één dag    |
+| `stadium`                        | Het stadion van een thuiswedstrijd; leeg bij een uitwedstrijd |
+
 ### Welke naam we tonen
 
 Een naam hoort bij de persoon (#1697).
