@@ -5,7 +5,7 @@ import { roundNumberOf } from './last-five'
 /** One head coach with the rounds they led and our place then; `undefined` where not known. */
 export type CoachLine = {
   coach: CoachOfLine
-  /** The place after the first and after the last complete round of the coach. */
+  /** The place after the first and after the last round of the coach that has one. */
   places: undefined | { first: number; last: number }
   /** The first and the last round, `undefined` for a coach without a match in the season. */
   rounds: undefined | { first: number; last: number }
@@ -17,7 +17,7 @@ export type CoachOfLine = { interim: boolean; name: string; startDate: string }
 /** What they need of a match: the competition, the round as the matches have it and the day. */
 export type MatchOfCoach = { competition: string; matchDate: string; round: string }
 
-/** A place in the table after a round, `null` for a round that is still open. */
+/** A place in the table after a round, `null` for a round without one. */
 type Places = readonly (null | PlaceInRound)[]
 
 /**
@@ -46,7 +46,8 @@ export function axisTicks(clubs: number, rounds: number) {
  * until the day the next coach began. The last round is the one before the first round of the
  * next coach who has a match, or the last round of the season (`places.length`). A coach
  * without a match has no rounds and no places. The places are the ones after the first and
- * after the last complete round (not `null`) of the coach; without one they are `undefined`.
+ * after the last round of the coach with a place (not `null`); without one they are
+ * `undefined`.
  */
 export function coachLines(
   coaches: readonly CoachOfLine[],
@@ -77,9 +78,9 @@ export function coachLines(
 
     const following = firstRounds.slice(index + 1).find((round) => round !== undefined)
     const last = following === undefined ? places.length : Math.max(first, following - 1)
-    const complete = places.slice(first - 1, last).filter((place): place is PlaceInRound => place !== null)
-    const start = complete[0]
-    const end = complete.at(-1)
+    const placed = places.slice(first - 1, last).filter((place): place is PlaceInRound => place !== null)
+    const start = placed[0]
+    const end = placed.at(-1)
 
     return {
       coach,
@@ -92,7 +93,7 @@ export function coachLines(
 /**
  * The line under the name of a coach: `Ronde 1–12 · plek 5 → 9`. A coach who begins in the
  * middle and stays to the end has `Vanaf ronde 13`, one round is `Ronde 5`, the same place at
- * both ends is `plek 5`, and a coach without a complete round has no place. The card gives the
+ * both ends is `plek 5`, and a coach without a round with a place has none. The card gives the
  * dash the word "t/m" and the arrow the word "naar" for a screen reader. Undefined for a coach
  * without a match.
  */
@@ -119,8 +120,8 @@ export function coachText({ places, rounds }: Pick<CoachLine, 'places' | 'rounds
 }
 
 /**
- * The highest and the lowest place of the season, each with all the rounds we were there. An
- * open round is never in it, so it breaks a stretch. Undefined without a round.
+ * The highest and the lowest place of the season, each with all the rounds we were there. A
+ * round without a place is never in it, so it breaks a stretch. Undefined without a round.
  */
 export function extremesOfPlaces(places: Places) {
   const known = places.filter((place): place is PlaceInRound => place !== null)

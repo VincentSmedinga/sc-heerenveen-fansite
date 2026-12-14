@@ -540,9 +540,13 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   Een schermlezer hoort "t/m" bij het streepje en "naar" bij de pijl.
   De uitklapper heeft twee tabellen naast elkaar met Ronde, # en P, ronde 1 bovenaan: de eerste helft van de rondes van het seizoen en de rest.
   `placePerRoundOf` in `src/matches.ts` rekent de stand na elke ronde uit `league_results` (punten, doelsaldo, doelpunten voor, dan de naam).
-  Een ronde is een punt als alle wedstrijden van die ronde en van de rondes ervoor gespeeld zijn; anders is het een open plek.
-  Het lopende seizoen toont de lijn tot de laatste complete ronde.
-  Een seizoen zonder uitslagen van alle clubs, of met afgetrokken punten, heeft de kaart niet.
+  De lijn loopt tot de laatste ronde waarin we een uitslag hebben, ook als er daarvoor een wedstrijd ontbreekt (#2119).
+  De plek na een ronde telt de uitslagen van die ronde en van de rondes ervoor.
+  Een uitgestelde wedstrijd telt mee bij zijn eigen ronde zodra hij gespeeld is.
+  Het laatste punt telt alle bekende uitslagen, ook die van een latere ronde.
+  Mist een ronde een uitslag, dan heeft haar rij in de tabel een sterretje, met één regel uitleg onder de tabellen.
+  Dat is geen `footnote` van `DataTable`: die zet een regel onder elke tabel, en in een `DataTable.Group` schuift de tweede tabel dan weg.
+  Een seizoen zonder stand, met afgetrokken punten of zonder één ronde met de uitslagen van alle clubs heeft de kaart niet.
 - **Beker** (`app/wedstrijden/beker`) en **Europa** (`app/wedstrijden/europa`): alle seizoenen, zonder keuze, en de pagina's lezen `?competitie=` niet (#1938).
   Beker heeft Per seizoen in de brede kolom, en Hoe ver we kwamen (`CupRoundsCard`, #1939), Uitgeschakeld door (`CupEliminatedByCard`, #1944) en Verlenging en strafschoppen (`CupEndingsCard`, #2020) in de smalle kolom Meer over de beker.
   Hoe ver we kwamen telt per ronde vanaf de achtste finale hoeveel seizoenen daar eindigden, en `src/cup-rounds.ts` rekent dat uit met de seizoenen van Per seizoen.

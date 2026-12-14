@@ -10,8 +10,8 @@ import { withoutIcons } from './without-icons'
 
 const at = (round: number, position: number, points = round * 2): PlaceInRound => ({ points, position, round })
 
-// A whole season, then one that is going on (three rounds), one with an open round and one
-// that is 20 rounds far.
+// A whole season, then one that is going on (three rounds), one with a round without a place
+// and one that is 20 rounds far.
 const full = Array.from({ length: 34 }, (_, index) => at(index + 1, 1 + (index % 6)))
 const going = [at(1, 3), at(2, 1), at(3, 2), ...Array.from({ length: 31 }, () => null)]
 const gap = [at(1, 4), null, at(3, 7), ...Array.from({ length: 31 }, () => null)]
@@ -27,7 +27,7 @@ const render = (places: readonly (null | PlaceInRound)[]) =>
   withoutIcons(renderToStaticMarkup(<PlacePerRoundCard places={places} />))
 
 describe('labelsOf', () => {
-  it('says the round and the place, with only the place heavy, and nothing for an open round', () => {
+  it('says the round and the place, with only the place heavy, and nothing for a round without a place', () => {
     const [label, open] = labelsOf([at(12, 4, 20), null])
 
     expect(open).toBeNull()
@@ -175,7 +175,7 @@ describe('PlacePerRoundCard', () => {
     expect(tables[1]).toContain('na ronde 18 tot en met 20</caption>')
   })
 
-  it('has one table, up to the last complete round, in a season that is not halfway', () => {
+  it('has one table, up to the last round with a place, in a season that is not halfway', () => {
     const html = render(going)
 
     expect(tablesOf(html)).toHaveLength(1)
@@ -183,18 +183,61 @@ describe('PlacePerRoundCard', () => {
     expect(html).toContain('--hf-bar-chart-slots:34')
   })
 
-  it('shows an open round as a row that says so, not as a guess', () => {
+  it('shows a round without a place as a row that says so, not as a guess', () => {
     const html = render(gap)
 
     expect(html).toContain('nog niet alle wedstrijden gespeeld')
     expect(html.slice(html.indexOf('>2<'), html.indexOf('>3<', html.indexOf('>2<')))).toContain('–')
   })
 
-  it('says "niet alle wedstrijden gespeeld", without "nog", for a season that is over', () => {
+  it('says "Niet alle wedstrijden gespeeld", without "nog", for a season that is over', () => {
     const html = withoutIcons(renderToStaticMarkup(<PlacePerRoundCard over places={gap} />))
 
-    expect(html).toContain('niet alle wedstrijden gespeeld')
-    expect(html).not.toContain('nog')
+    expect(html).toContain('Niet alle wedstrijden gespeeld')
+    expect(html).not.toMatch(/nog/i)
+  })
+
+  it('marks a round that misses a match with an asterisk, and says why under the table', () => {
+    const places = [at(1, 4), { ...at(2, 5), missing: true as const }, at(3, 7)]
+    const rowsOf = (html: string) => [...html.matchAll(/<tr[^>]*><th scope="row">.*?<\/tr>/g)].map(([row]) => row)
+    const html = render(places)
+    const rows = rowsOf(html)
+    const under = text(html.slice(html.lastIndexOf('</table>'), html.indexOf('</details>')))
+
+    expect(rows[1]).toContain('<span aria-hidden="true">*</span>')
+    expect(rows[1]).toContain('<span class="hf-visually-hidden">, nog niet alle wedstrijden gespeeld</span>')
+    expect(rows[1]).toMatch(/<td[^>]*>5<\/td><td[^>]*>4<\/td>/)
+    expect(rows[0]).not.toContain('*')
+    expect(rows[2]).not.toContain('*')
+    expect(under).toBe('* Nog niet alle wedstrijden gespeeld')
+  })
+
+  it('ties the line to each table with a round that misses a match, and to no other', () => {
+    const places = [at(1, 4), { ...at(2, 5), missing: true as const }, at(3, 7)]
+    const [first, second] = tablesOf(render(places))
+    const id = /<p class="hf-meta" id="([^"]+)">/.exec(render(places))?.[1]
+
+    expect(id).toBeDefined()
+    expect(first).toContain(`aria-describedby="${id}"`)
+    expect(second).not.toContain('aria-describedby')
+  })
+
+  it('has one line under both tables, so they stay side by side', () => {
+    const places = Array.from({ length: 20 }, (_, index) => ({ ...at(index + 1, 3), missing: true as const }))
+    const html = render(places)
+    const disclosure = html.slice(html.indexOf('<details'), html.indexOf('</details>'))
+
+    expect(tablesOf(disclosure)).toHaveLength(2)
+    // Nothing stands between the two tables of the group.
+    expect(disclosure).toMatch(/<\/table><\/div><div class="hf-table-container"/)
+    expect(disclosure.match(/Nog niet alle wedstrijden gespeeld/g)).toHaveLength(1)
+  })
+
+  it('has no asterisk and no line under the table when no round misses a match', () => {
+    const html = render(going)
+
+    expect(html).not.toContain('*')
+    expect(html).not.toContain('wedstrijden gespeeld')
   })
 
   it('says one place in one pair when it never changed', () => {

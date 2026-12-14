@@ -13,7 +13,7 @@ import {
   tableColumns,
   Text,
 } from '@fansite/design-system'
-import { Fragment } from 'react'
+import { Fragment, useId } from 'react'
 
 import type { PlaceInRound } from './matches'
 
@@ -23,7 +23,7 @@ import { axisTicks, coachLines, coachText, placeLines } from './placeHistory'
 import { splitPersonName } from './player-name'
 import { lineOfPositions } from './SeasonBySeasonCard'
 
-/** The tooltip at each round: "Ronde 12: plek 4", the place heavy; `null` for an open round. */
+/** The tooltip at each round: "Ronde 12: plek 4", the place heavy; `null` without a place. */
 export const labelsOf = (places: readonly (null | PlaceInRound)[]) =>
   places.map((place) =>
     place === null ? null : (
@@ -68,15 +68,17 @@ const CoachName = ({ coach }: { coach: Pick<PublicStaff, 'interim' | 'name'> }) 
  * The card "Verloop op de ranglijst": our place in the Eredivisie after each round of the
  * season, as a line with place 1 at the top and the rounds along the bottom, with a stroke and
  * a number at the ticks of `axisTicks`; a dashed line marks where a new head coach begins.
- * `places` has one entry for each of the 34 rounds, `null` where a round is open (see
- * `placePerRoundOf`): the line has a gap there and stops after the last complete round. The
- * line is hidden from a screen reader. Above a closed Disclosure is a description list with the
- * highest and the lowest place (see `placeLines`). A season with one head coach has a paragraph
- * with the name; with more it has a list, each coach with the rounds and the places on a second
- * line (see `coachLines`). The Disclosure holds the same numbers in two tables side by side,
- * round 1 at the top: the first half of the rounds of the season and the rest, up to the last
- * complete round. A season without a line has no card, so the page does not render this one (it
- * is the caller's rule, see `getPlacePerRound`).
+ * `places` has one entry for each of the 34 rounds, `null` where we have no place (see
+ * `placePerRoundOf`): the line has a gap there and stops after the last round with a place.
+ * The line is hidden from a screen reader. Above a closed Disclosure is a description list
+ * with the highest and the lowest place (see `placeLines`). A season with one head coach has a
+ * paragraph with the name; with more it has a list, each coach with the rounds and the places
+ * on a second line (see `coachLines`). The Disclosure holds the same numbers in two tables
+ * side by side, round 1 at the top: the first half of the rounds of the season and the rest,
+ * up to the last round with a place. A row whose round misses a result has an asterisk, with
+ * one line under the tables that says not every match is played; a screen reader hears that
+ * with the row too. A season without a line has no card, so the page does not render this one
+ * (it is the caller's rule, see `getPlacePerRound`).
  */
 export function PlacePerRoundCard({
   coaches = [],
@@ -86,10 +88,11 @@ export function PlacePerRoundCard({
 }: {
   coaches?: readonly PublicStaff[]
   matches?: readonly Pick<PublicMatch, 'competition' | 'matchDate' | 'round'>[]
-  /** Whether the season is over, so a round that is not complete never will be. */
+  /** Whether the season is over, so a match that has no result never will have one. */
   over?: boolean
   places: readonly (null | PlaceInRound)[]
 }) {
+  const missingId = useId()
   const lines = placeLines(places)
 
   if (lines.length === 0) {
@@ -108,13 +111,17 @@ export function PlacePerRoundCard({
     .flatMap(({ rounds }) => (rounds === undefined ? [] : [rounds.first - 1]))
     .filter((divider) => divider > 0)
   const onlyCoach = coachRows.length === 1 ? coachRows[0] : undefined
-  // The rounds up to the last complete one, in two tables: the first half of the rounds of the
-  // season, rounded up, and the rest. A season that is not that far yet has one table.
+  // The rounds up to the last one with a place, in two tables: the first half of the rounds of
+  // the season, rounded up, and the rest. A season that is not that far yet has one table.
   const shown = places
     .slice(0, places.findLastIndex((place) => place !== null) + 1)
     .map((place, index) => ({ place, round: index + 1 }))
   const half = Math.ceil(places.length / 2)
   const tables = [shown.slice(0, half), shown.slice(half)].filter((rows) => rows.length > 0)
+  // Not a `footnote` of the table: that puts a line under each table, which in a group takes
+  // the place of the table next to it. So the card has one line under both.
+  const isMissing = (place: null | PlaceInRound) => place === null || place.missing === true
+  const missingText = `${over ? 'Niet' : 'Nog niet'} alle wedstrijden gespeeld`
 
   return (
     <Card aria-labelledby={card.id}>
@@ -175,6 +182,7 @@ export function PlacePerRoundCard({
 
             return (
               <DataTable
+                aria-describedby={rows.some(({ place }) => isMissing(place)) ? missingId : undefined}
                 caption={`Plek en punten van sc Heerenveen in de Eredivisie na ronde ${
                   from === to ? from : `${from} tot en met ${to}`
                 }`}
@@ -183,12 +191,19 @@ export function PlacePerRoundCard({
                 rows={rows.map(({ place, round }) => ({
                   cells: place === null ? ['–', '–'] : [String(place.position), String(place.points)],
                   display: (
-                    <Text appearance="meta" as="span">
-                      {round}
-                    </Text>
+                    <>
+                      <Text appearance="meta" as="span">
+                        {round}
+                      </Text>
+                      {isMissing(place) ? (
+                        <Text aria-hidden="true" as="span">
+                          *
+                        </Text>
+                      ) : null}
+                    </>
                   ),
                   header: `Ronde ${round}`,
-                  ...(place === null ? { note: `${over ? '' : 'nog '}niet alle wedstrijden gespeeld` } : {}),
+                  ...(isMissing(place) ? { note: missingText.toLowerCase() } : {}),
                 }))}
                 // The rounds are one list in a few tables, so sorting one half would be wrong.
                 sortable={false}
@@ -196,6 +211,14 @@ export function PlacePerRoundCard({
             )
           })}
         </DataTable.Group>
+        {shown.some(({ place }) => isMissing(place)) ? (
+          <Text appearance="meta" id={missingId}>
+            <Text aria-hidden="true" as="span">
+              *
+            </Text>{' '}
+            {missingText}
+          </Text>
+        ) : null}
       </Disclosure>
       <EredivisieOnly />
     </Card>
