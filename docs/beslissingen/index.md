@@ -53,6 +53,8 @@ Lees eerst de beslissingen eromheen, en elke oudere beslissing die ze raakt.
 
 - Zet bij de **oude** beslissing een regel: `- **Later:** zie _<titel van de nieuwe beslissing>_.`
   Zeg in dezelfde regel wat blijft gelden, als er iets blijft.
+- Zet die regel onderaan de oude beslissing: na _Alternatieven_ en na eerdere regels **Later**.
+  Zet hem nooit midden in een lijst.
 - Laat de oude tekst staan: dat is de geschiedenis.
   Een naam die veranderde, blijft in de oudere beslissingen en in `CHANGELOG.md`.
 - Zoek daarna met `git grep` naar de oude woorden in `docs/`, de READMEs, MDX en stories, en werk bij wat het oude nog zegt.

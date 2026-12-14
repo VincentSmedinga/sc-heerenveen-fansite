@@ -184,6 +184,8 @@
   Hij leest CI één keer na het verslag van de reviewer en herstelt wat rood is, met dezelfde vrijheid om te pushen zonder nieuw akkoord (zie _Auto-fix: de Builder leest CI één keer_).
 - **Later:** sinds 25 november 2026 draait de Builder niet meer alle controles voor het pushen en de reviewer ze niet meer zelf (zie _Een Builder test lokaal alleen het eigen werk_ en _De Reviewer neemt de controles uit CI over_).
 - **Later:** zie _Agents openen pull requests vanaf het account van de projecteigenaar_ (29 november 2026): de Builder zet Auto-fix weer aan, want de pull requests komen nu van het account van de projecteigenaar.
+- **Later:** zie _De reviewer wacht tot elk verschil met het issue in het issue staat_ (14 december 2026): met een verschil zonder regel "Aangevuld" start de Builder de reviewer nog niet.
+  Op CI wacht hij nog steeds niet.
 
 ## Een agent start Storybook zelf, en werkt ook zonder
 
@@ -366,6 +368,7 @@
   Niets doen en de reviewer deze dingen laten melden; dat kost een reviewronde per pull request, en de limiet is twee.
 - **Later:** sinds 24 november 2026 loopt de Builder de laatste controle door vlak voordat hij zelf pusht, niet voordat hij om de go-ahead vraagt (zie _Een Builder pusht en opent de pull request zonder akkoord_).
 - **Later:** sinds 25 november 2026 is de rooktest geen punt van de laatste controle meer; de Builder draait hem alleen na een wijziging in `smoke.js` (zie _Een Builder test lokaal alleen het eigen werk_).
+- **Later:** zie _De reviewer wacht tot elk verschil met het issue in het issue staat_ (14 december 2026): de sectie heeft opdrachten voor open vakjes, oudere beslissingen en woorden als "every", en de reviewer wacht op de regel "Aangevuld".
 
 ## Skills voor de stappen van de rollen, regels blijven in AGENTS.md
 
@@ -1245,3 +1248,22 @@
   - Het beheer herkent de controle aan het pad `/beheer`.
     Alle andere pagina's die `checkPage` ziet, ook in de andere tests van de site, meet ze mee.
     In 31 aanroepen in de tests van Fans doet de test niets met de uitkomst: daar faalt nog niets.
+
+## De reviewer wacht tot elk verschil met het issue in het issue staat
+
+- **Datum:** 14 december 2026
+- **Besluit:** we scherpen _The final check_ in `AGENTS.md` aan (#2116) en maken geen tweede lijst.
+  - De Builder legt het hele issue naast de diff, ook de tekst boven de criteria.
+  - Elk verschil staat in de beschrijving van de pull request, onder _Verschil met het issue_.
+  - De Builder pusht en opent de pull request, maar start de reviewer pas als het issue voor elk verschil een regel "Aangevuld" heeft.
+  - De sectie krijgt opdrachten die de open vakjes, de oudere beslissingen en woorden als "every" en "alleen" vinden.
+  - Een regel **Later:** staat onderaan de oude beslissing, nooit midden in een lijst.
+- **Waarom:** we telden de 64 laatste pull requests met een verslag (#1970 tot en met #2115).
+  79 van de 145 bevindingen vroegen geen wijziging in de code.
+  Van de 38 eerste verslagen met "niet klaar" hadden er 14 alleen zulke blokkerende bevindingen.
+  Vier van de vijf soorten die terugkomen staan al in _The final check_.
+  Wat daar een opdracht kreeg, zoals te brede commentaarregels, komt niet meer terug.
+- **Nadeel:** bij een verschil wacht de Builder op de projecteigenaar.
+  CI loopt intussen door, dus het wachten kost geen machinetijd.
+- **Alternatieven:** een korte eigen stap vlak voor het openen van de pull request; een tweede lijst zegt hetzelfde en wordt ook overgeslagen.
+  Alleen een kopje in het sjabloon, zonder te wachten; dan zegt het verslag nog steeds "niet klaar".
