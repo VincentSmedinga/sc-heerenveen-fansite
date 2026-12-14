@@ -69,15 +69,16 @@ const CoachName = ({ coach }: { coach: Pick<PublicStaff, 'interim' | 'name'> }) 
  * season, as a line with place 1 at the top and the rounds along the bottom, with a stroke and
  * a number at the ticks of `axisTicks`; a dashed line marks where a new head coach begins.
  * `places` has one entry for each of the 34 rounds, `null` where we have no place (see
- * `placePerRoundOf`): the line has a gap there and stops after the last round with a place. The
- * line is hidden from a screen reader. Above a closed Disclosure is a description list with the
- * highest and the lowest place (see `placeLines`). A season with one head coach has a paragraph
- * with the name; with more it has a list, each coach with the rounds and the places on a second
- * line (see `coachLines`). The Disclosure holds the same numbers in two tables side by side,
- * round 1 at the top: the first half of the rounds of the season and the rest, up to the last
- * round with a place. At a row whose round misses a result, a screen reader hears that not
- * every match is played. A season without a line has no card, so the page does not render this
- * one (it is the caller's rule, see `getPlacePerRound`).
+ * `placePerRoundOf`): the line has a gap there and stops after the last round with a place.
+ * The line is hidden from a screen reader. Above a closed Disclosure is a description list
+ * with the highest and the lowest place (see `placeLines`). A season with one head coach has a
+ * paragraph with the name; with more it has a list, each coach with the rounds and the places
+ * on a second line (see `coachLines`). The Disclosure holds the same numbers in two tables
+ * side by side, round 1 at the top: the first half of the rounds of the season and the rest,
+ * up to the last round with a place. A row whose round misses a result has an asterisk, with
+ * under its table that not every match is played; a screen reader hears that with the row. A
+ * season without a line has no card, so the page does not render this one (it is the caller's
+ * rule, see `getPlacePerRound`).
  */
 export function PlacePerRoundCard({
   coaches = [],
@@ -190,7 +191,7 @@ export function PlacePerRoundCard({
                   ),
                   header: `Ronde ${round}`,
                   ...(place === null || place.missing
-                    ? { note: `${over ? '' : 'nog '}niet alle wedstrijden gespeeld` }
+                    ? { footnote: `${over ? 'Niet' : 'Nog niet'} alle wedstrijden gespeeld` }
                     : {}),
                 }))}
                 // The rounds are one list in a few tables, so sorting one half would be wrong.

@@ -544,7 +544,7 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   De plek na een ronde telt de uitslagen van die ronde en van de rondes ervoor.
   Een uitgestelde wedstrijd telt mee bij zijn eigen ronde zodra hij gespeeld is.
   Het laatste punt telt alle bekende uitslagen, ook die van een latere ronde.
-  Mist een ronde een uitslag, dan hoort een schermlezer dat bij de rij in de tabel.
+  Mist een ronde een uitslag, dan heeft haar rij in de tabel een sterretje, met de uitleg onder de tabel (`footnote` van `DataTable`).
   Een seizoen zonder stand, met afgetrokken punten of zonder één ronde met de uitslagen van alle clubs heeft de kaart niet.
 - **Beker** (`app/wedstrijden/beker`) en **Europa** (`app/wedstrijden/europa`): alle seizoenen, zonder keuze, en de pagina's lezen `?competitie=` niet (#1938).
   Beker heeft Per seizoen in de brede kolom, en Hoe ver we kwamen (`CupRoundsCard`, #1939), Uitgeschakeld door (`CupEliminatedByCard`, #1944) en Verlenging en strafschoppen (`CupEndingsCard`, #2020) in de smalle kolom Meer over de beker.

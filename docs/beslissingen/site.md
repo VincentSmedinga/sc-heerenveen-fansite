@@ -4063,7 +4063,7 @@
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (1 december 2026, #1816): de kaart staat niet meer op Wedstrijden maar op de themapagina Seizoen, in de brede kolom, wit en zonder link in een balk "Op deze pagina:".
   Wat de kaart toont en wanneer ze ontbreekt, blijft zo.
 - **Later:** zie _Verloop op de ranglijst wacht niet op een uitgestelde wedstrijd_ (14 december 2026, #2119): een wedstrijd die nog niet is gespeeld, houdt de lijn niet meer tegen.
-  De lijn loopt tot onze laatste ronde met een uitslag, en een ronde waarin een uitslag ontbreekt heeft een plek en de notitie.
+  De lijn loopt tot onze laatste ronde met een uitslag, en een ronde waarin een uitslag ontbreekt heeft een plek en een sterretje.
 
 ## Een seizoen zonder gegevens heeft geen kaart Onze plek per speelronde
 
@@ -11604,7 +11604,10 @@
     Ook wij hebben dan al een plek.
   - **Het laatste punt:** telt alle bekende uitslagen, ook die van een latere ronde die al gespeeld is.
     Zo geeft het dezelfde plek als de kaart Stand.
-  - **De tabel:** een ronde waarin een uitslag ontbreekt, heeft de plek, de punten en de notitie "nog niet alle wedstrijden gespeeld" voor een schermlezer (bij een afgelopen seizoen zonder "nog").
+  - **De tabel:** een ronde waarin een uitslag ontbreekt, heeft de plek, de punten en een sterretje.
+    Onder de tabel staat "Nog niet alle wedstrijden gespeeld" (bij een afgelopen seizoen "Niet alle wedstrijden gespeeld").
+    Een schermlezer hoort die uitleg bij de rij.
+    Zonder zichtbaar teken zou alleen een schermlezer weten dat die plek nog kan veranderen.
   - **Geen kaart:** dat blijft zoals het was, dus ook als geen enkele ronde de uitslagen van alle 18 clubs heeft.
 - **Waarom:** een uitgestelde wedstrijd zette de lijn stil, terwijl de kaart Stand onze plek wel toonde.
   In 2026/27 stond de lijn na 16 wedstrijden bij ronde 14, en een wedstrijd uit ronde 16 is verzet naar februari 2027.
