@@ -1833,6 +1833,66 @@ const expectNamesToStay = async (block: HTMLElement, row: HTMLElement, share = 0
   block.scrollLeft = 0
 }
 
+/** Two frames on, so a ResizeObserver has seen the new sizes and React has followed. */
+const afterResize = () =>
+  new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve))))
+
+/**
+ * A table with `stickyColumns` that fits its block only without the least width of a name does
+ * not scroll. The block first scrolls, as the server sends it, and then gets just the room the
+ * table needs without that width. Narrower it scrolls again, and a resize leaves the focus and
+ * the place it was scrolled to.
+ */
+const expectNoScrollWhenItFits = async (frame: HTMLElement, row: HTMLElement) => {
+  const table = row.closest('table')!
+  const block = table.closest<HTMLElement>('.hf-table-scroll')!
+  const minimumWidth = () => {
+    table.style.inlineSize = 'min-content'
+    const { width } = table.getBoundingClientRect()
+    table.style.inlineSize = ''
+
+    return Math.ceil(width)
+  }
+  // The frame is wider than its block by the padding of the card.
+  const giveRoom = (width: number) => {
+    frame.style.inlineSize = `${width}px`
+    frame.style.inlineSize = `${2 * width - block.clientWidth}px`
+  }
+
+  frame.style.maxInlineSize = 'none'
+  frame.style.inlineSize = '1000px'
+  await waitFor(() => expect(block).not.toHaveAttribute('tabindex'))
+  const needed = minimumWidth()
+
+  // Narrower than the table, and wide enough for the whole 8 em of a name.
+  frame.style.inlineSize = '500px'
+  await waitFor(() => expect(block).toHaveAttribute('tabindex'))
+  // The check means nothing when the least width of a name adds nothing to the table.
+  await expect(minimumWidth()).toBeGreaterThan(needed + 4)
+
+  giveRoom(needed + 2)
+  await waitFor(() => expect(block).not.toHaveAttribute('tabindex'))
+  await expect(block).not.toHaveAttribute('role')
+  await expect(block).not.toHaveAttribute('aria-label')
+  await expect(block.scrollWidth).toBeLessThanOrEqual(block.clientWidth)
+  await expect(getComputedStyle(nameIn(row)).position).not.toBe('sticky')
+
+  giveRoom(needed - 8)
+  await waitFor(() => expect(block).toHaveAttribute('tabindex'))
+  await expect(getComputedStyle(nameIn(row)).position).toBe('sticky')
+
+  block.focus()
+  block.scrollLeft = 5
+  giveRoom(needed - 9)
+  await afterResize()
+  await expect(block).toHaveFocus()
+  await expect(block.scrollLeft).toBe(5)
+
+  block.blur()
+  block.scrollLeft = 0
+  frame.style.inlineSize = ''
+}
+
 export const StickyColumns = meta.story({
   name: 'Ranglijst met vaste plaats en naam',
   parameters: {
@@ -1915,6 +1975,8 @@ export const StickyColumns = meta.story({
     await expect(getComputedStyle(ours.firstElementChild!).minInlineSize).not.toContain('calc')
     await expect(getComputedStyle(ours.firstElementChild!).boxSizing).not.toBe('border-box')
     frame.style.inlineSize = ''
+
+    await expectNoScrollWhenItFits(frame, ours)
 
     // With the text of the browser at 200%, too little room is left: nothing stays. The margins
     // of the page double too, so the card on a phone of 320 pixels is then 256 pixels wide.

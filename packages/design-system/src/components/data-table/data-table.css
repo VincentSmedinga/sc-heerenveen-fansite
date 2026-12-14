@@ -634,7 +634,9 @@
    * text, and with large text on a phone nothing is stuck and the whole table scrolls. It is a
    * query on the block, so it works without JavaScript. Nothing changes either in a table that
    * fits: `[tabindex]` is on the block only while there is something to scroll, and always
-   * without JavaScript (TableScroll).
+   * without JavaScript (TableScroll). `TableScroll` measures the table with `data-measuring` on
+   * the block, so every rule that hangs on `[tabindex]` skips that block: with the least width
+   * of a name, a table that fits without it would keep scrolling.
    */
 
   /*
@@ -660,7 +662,7 @@
      * sticky cell moves, as in Safari, and an opaque cell would hide it. Here the lines between
      * the rows are the borders of the cells instead.
      */
-    :where(.hf-table-scroll[tabindex]) > .hf-data-table-sticky {
+    :where(.hf-table-scroll[tabindex]:not([data-measuring])) > .hf-data-table-sticky {
       border-collapse: separate;
       border-spacing: 0;
 
@@ -673,8 +675,8 @@
      * The cells that stay are opaque, so no figure shows through them. `:where` keeps the fill
      * of a highlighted row and of a total above this one.
      */
-    :where(.hf-table-scroll[tabindex] > .hf-data-table-sticky) tr > :first-child,
-    :where(.hf-table-scroll[tabindex] > .hf-data-table-sticky-place) tr > :nth-child(2) {
+    :where(.hf-table-scroll[tabindex]:not([data-measuring]) > .hf-data-table-sticky) tr > :first-child,
+    :where(.hf-table-scroll[tabindex]:not([data-measuring]) > .hf-data-table-sticky-place) tr > :nth-child(2) {
       background-color: var(--hf-card-background, var(--hf-colour-background-page));
       inset-inline-start: 0;
       position: sticky;
@@ -687,7 +689,7 @@
      * row. It is in em and not ch, because the name is heavier than the place and `ch` would
      * differ.
      */
-    :where(.hf-table-scroll[tabindex]) > .hf-data-table-sticky-place {
+    :where(.hf-table-scroll[tabindex]:not([data-measuring])) > .hf-data-table-sticky-place {
       --hf-data-table-place: calc(var(--hf-data-table-place-digits) * 0.65em + 2 * var(--hf-space-s) + 0.25rem);
 
       tr > :first-child {
@@ -708,12 +710,16 @@
      * wraps. A table that scrolls gives each column the least it needs, so the name column is
      * no wider than that, unless a word of a name is longer.
      */
-    :where(.hf-table-scroll[tabindex])
+    :where(.hf-table-scroll[tabindex]:not([data-measuring]))
       > .hf-data-table-sticky:not(.hf-data-table-sticky-place)
       :is(thead, tbody)
       tr
       > :first-child,
-    :where(.hf-table-scroll[tabindex]) > .hf-data-table-sticky-place :is(thead, tbody) tr > :nth-child(2) {
+    :where(.hf-table-scroll[tabindex]:not([data-measuring]))
+      > .hf-data-table-sticky-place
+      :is(thead, tbody)
+      tr
+      > :nth-child(2) {
       min-inline-size: min(8em, calc(65cqi - var(--hf-data-table-place, 0px) - 2 * var(--hf-space-s)));
     }
 
@@ -724,12 +730,16 @@
      * JavaScript. Inside the block but under them, the browser leaves it there, so
      * `TableScroll` scrolls the block when the keyboard focuses it.
      */
-    :where(.hf-table-scroll[tabindex])
+    :where(.hf-table-scroll[tabindex]:not([data-measuring]))
       > .hf-data-table-sticky:not(.hf-data-table-sticky-place)
       tr
       > :nth-child(n + 2)
       :is(a, button),
-    :where(.hf-table-scroll[tabindex]) > .hf-data-table-sticky-place tr > :nth-child(n + 3) :is(a, button) {
+    :where(.hf-table-scroll[tabindex]:not([data-measuring]))
+      > .hf-data-table-sticky-place
+      tr
+      > :nth-child(n + 3)
+      :is(a, button) {
       scroll-margin-inline-start: 65cqi;
     }
   }
