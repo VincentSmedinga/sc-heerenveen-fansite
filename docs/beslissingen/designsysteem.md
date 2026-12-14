@@ -7180,6 +7180,8 @@
 - **Nadeel:** Firefox past op papier geen containerquery toe.
   Een component toont daar zijn smalste vorm, en een staafdiagram mist zijn getallen en namen.
 - **Alternatieven:** alleen de kleuren regelen (in Firefox begint de inhoud dan niet op het eerste vel); `overflow: visible` op alles (Firefox verkleint dan de hele pagina).
+- **Later:** Firefox past een containerquery op papier wel toe, maar deelt de pagina daarna niet opnieuw in (14 december 2026, #2121).
+  De grafieken hebben er nu hun getallen en namen; zie _In Firefox hebben grafieken op papier dezelfde getallen en namen als in Chrome_.
 
 ## Op papier staan uitklappers en ingekorte lijsten open
 
@@ -7258,3 +7260,20 @@
 - **Waarom:** de naam staat al in het HTML, dus er hoeft geen tekst bij.
   Een dubbele punt zou twee keer achter elkaar staan bij "Laatste overwinning: waar we wonnen".
 - **Alternatieven:** alleen de keuze tonen (dan is "Alles" niet te begrijpen); een extra element in de groep (dan meet de schakelaar zijn opties verkeerd).
+
+## In Firefox hebben grafieken op papier dezelfde getallen en namen als in Chrome
+
+- **Datum:** 14 december 2026
+- **Besluit:** `BarChart` (en dus `FormChart`), `DonutChart` en `MatchScoreBar` hebben in Firefox op papier dezelfde getallen en namen als in Chrome op A4 staand (#2121).
+  De regels staan in `hf.print`, achter `@supports (-moz-appearance: none)`, dus alleen Firefox leest ze.
+  - Alle getallen, waarden en minuten staan vanaf het begin in de indeling.
+    Een containerquery verbergt daarna met `visibility` wat niet past, op de echte breedte.
+  - Wat de indeling verandert, volgt niet de echte breedte maar een kaart van 32rem of breder, zoals een kaart op A4 staand.
+    Dat zijn de kolom met getallen aan de zijkant, de lange tekst onder de as en de rijen met namen boven de grafiek.
+- **Waarom:** zonder getallen zegt een grafiek niet wat hij telt, en niet elke grafiek heeft er een tabel bij.
+  Firefox 162 past een containerquery op papier wel toe, op de echte breedte, maar deelt de pagina daarna niet opnieuw in.
+  Een andere kleur of verbergen met `visibility` is te zien, maar wat een query laat verschijnen, ontbreekt.
+- **Nadeel:** dit hangt aan hoe Firefox nu afdrukt.
+  Playwright drukt niet af in Firefox, dus alleen een controle met de hand ziet of het blijft werken.
+  Een staafgrafiek die smaller is dan 32rem krijgt in Firefox toch de indeling van een brede.
+- **Alternatieven:** een terugval die van elke containerquery verliest, met `:where()` zoals bij het veld (wat standaard verborgen is, moet dan ook in Chrome en Safari zichtbaar worden); herkennen of queries werken met een query die altijd waar is (Firefox past die ook toe); de breedte van A4 aannemen voor alle getallen (dan staan op een smalle ring waarden die Chrome weglaat); alleen de tabellen (niet elke grafiek heeft er een).

@@ -395,11 +395,11 @@
 
 @layer hf.print {
   /*
-   * On paper Firefox knows no size containers: cqi is then a part of the sheet, so the total is
-   * drawn far above its ring, over what stands there. It shares the cell of the ring instead,
-   * in the middle of it. A donut with its tables is a block, as Firefox draws the next card
-   * over a flex box that goes over the end of a sheet. A block has no gap, so a margin makes
-   * the space.
+   * On paper Firefox lays the page out before it knows the size containers: cqi is then a part
+   * of the sheet, so the total is drawn far above its ring, over what stands there. It shares
+   * the cell of the ring instead, in the middle of it. A donut with its tables is a block, as
+   * Firefox draws the next card over a flex box that goes over the end of a sheet. A block has
+   * no gap, so a margin makes the space.
    */
   @media print {
     .hf-donut-chart-plot > * {
