@@ -27,3 +27,33 @@ describe('match-score-bar.css', () => {
     expect(css).not.toMatch(/overflow-x|scroll|min-inline-size|min-width/u)
   })
 })
+
+describe('match-score-bar.css on paper in Firefox', () => {
+  const start = css.indexOf('@layer hf.print')
+  const screen = css.slice(0, start)
+  const paper = css.slice(start)
+
+  /** The queries on the row of the marks that change a minute: sign, width and selector. */
+  const queries = (part: string) =>
+    [
+      ...part.matchAll(
+        /@container hf-match-score-bar-ticks \(inline-size (>=|<) ([\d.]+)rem\) \{\s*([^{}]+?) \{\s*([^{}]+?);\s*\}/gu,
+      ),
+    ].map(([, sign, rem, selector, declaration]) => ({ declaration, rem, selector, sign }))
+
+  it('is for Firefox alone, with every minute in the layout from the start', () => {
+    expect(paper).toMatch(
+      /^@layer hf\.print \{\s*@media print \{\s*@supports \(-moz-appearance: none\) \{\s*\.hf-match-score-bar-tick \.hf-match-score-bar-minute \{\s*display: inline;/u,
+    )
+  })
+
+  it('hides a minute on the same widths as the screen, by not painting it', () => {
+    const onScreen = queries(screen)
+
+    expect(onScreen).toHaveLength(5)
+    // The screen shows from a width, or leaves out below one: on paper both hide below it.
+    expect(queries(paper)).toEqual(
+      onScreen.map(({ rem, selector }) => ({ declaration: 'visibility: hidden', rem, selector, sign: '<' })),
+    )
+  })
+})

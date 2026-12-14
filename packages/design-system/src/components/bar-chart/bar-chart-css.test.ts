@@ -347,3 +347,97 @@ describe('bar-chart.css', () => {
     expect(css).not.toMatch(/animation|transition|@keyframes|:hover|:focus/u)
   })
 })
+
+/** A query on the width of the chart, with its sign, its width and its rules. */
+const widthQuery = /\n( *)@container hf-bar-chart \(inline-size (>=|<) ([\d.]+)rem\) \{([\s\S]*?)\n\1\}/gu
+
+describe('bar-chart.css on paper in Firefox', () => {
+  const start = css.indexOf('@layer hf.print')
+  const screen = css.slice(0, start)
+  const paper = css.slice(start)
+
+  /** The bodies of the queries on the width of the chart, with their sign and width. */
+  const queries = (part: string) =>
+    [...part.matchAll(widthQuery)].map(([, , sign, rem, body]) => ({ body: body!, rem: Number(rem), sign: sign! }))
+
+  /** The selectors and declarations of the rules in a part that hold no other rule. */
+  const rules = (part: string) =>
+    [...part.matchAll(/([^{};]+)\{([^{}]*)\}/gu)].flatMap((match) =>
+      match[1]!.split(',').map((selector) => ({
+        declarations: match[2]!.split(';').flatMap((declaration) => declaration.trim() || []),
+        selector: selector.trim().replaceAll(/\s+/gu, ' '),
+      })),
+    )
+
+  const paperRules = rules(paper.replaceAll(/@container[^{]+\{[\s\S]*?\n {6}\}/gu, ''))
+  const onPaper = (selector: string) => paperRules.filter((rule) => rule.selector === selector)
+
+  /** A number or a text above a bar that a query of the screen shows from a width. */
+  const shownFrom = queries(screen).flatMap(({ body, rem }) =>
+    rules(body)
+      .filter((rule) => /(?:number|labels)-from-\d/u.test(rule.selector))
+      .map((rule) => ({ rem, selector: rule.selector })),
+  )
+
+  it('is for Firefox alone, so the paper of the other browsers stays as their queries make it', () => {
+    expect(paper).toMatch(/^@layer hf\.print \{\s*@media print \{\s*@supports \(-moz-appearance: none\) \{/u)
+    expect(paper.match(/@supports/gu)).toHaveLength(1)
+  })
+
+  it('has every number and text above a bar in the layout from the start', () => {
+    expect(shownFrom.length).toBeGreaterThan(0)
+
+    for (const { selector } of shownFrom) {
+      expect(onPaper(selector).flatMap((rule) => rule.declarations)).toContain('display: block')
+    }
+  })
+
+  it('hides each of them below the width from which the screen shows it, and only by not painting it', () => {
+    const hidden = queries(paper)
+
+    expect(hidden.map(({ sign }) => sign)).not.toContain('>=')
+
+    for (const { rem, selector } of shownFrom) {
+      const inQuery = hidden
+        .filter((query) => query.rem === rem)
+        .flatMap((query) => rules(query.body))
+        .filter((rule) => rule.selector === selector)
+
+      expect(inQuery.flatMap((rule) => rule.declarations)).toEqual(['visibility: hidden'])
+    }
+  })
+
+  it('takes the rest of the layout from a chart of 32rem, which a card on A4 upright is', () => {
+    const wide = queries(screen)
+      .filter(({ rem, sign }) => sign === '>=' && rem >= 24 && rem <= 32)
+      .flatMap(({ body }) => rules(body))
+      // The names of the slices have a test of their own, as each step undoes the one before.
+      .filter((rule) => !/(?:number|labels)-from-\d|bar-chart-name-/u.test(rule.selector))
+
+    expect(wide.length).toBeGreaterThan(0)
+
+    for (const { declarations, selector } of wide) {
+      expect(onPaper(selector).flatMap((rule) => rule.declarations)).toEqual(expect.arrayContaining(declarations))
+    }
+
+    // Else the rule for the frame takes the room of the names away from a chart with slices.
+    expect(onPaper('.hf-bar-chart-sliced .hf-bar-chart-frame').flatMap((rule) => rule.declarations)).toEqual([
+      'padding-block-start: var(--hf-bar-chart-zone)',
+    ])
+  })
+
+  it('gives the names of the slices the rows of the step of 32rem', () => {
+    const declarationsOnPaper = (selector: string) => onPaper(selector).flatMap((rule) => rule.declarations)
+
+    expect(declarationsOnPaper('.hf-bar-chart-name')).toContain('--hf-bar-chart-row: var(--hf-bar-chart-row-from32)')
+
+    const narrower = Object.values(barChartSliceSteps).filter(({ fromRem }) => fromRem < 32)
+
+    for (const { fromRem } of narrower) {
+      expect(declarationsOnPaper(`.hf-bar-chart-name-off-from${fromRem}`)).toEqual(['display: block'])
+    }
+
+    expect(declarationsOnPaper('.hf-bar-chart-name-off-from32')).toEqual(['display: none'])
+    expect(declarationsOnPaper('.hf-bar-chart-name-end-from32')).toEqual(['inset-inline: auto 0'])
+  })
+})

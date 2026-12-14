@@ -223,3 +223,49 @@
     position: absolute;
   }
 }
+
+/*
+ * Firefox on paper does not lay the page out again after a container query, so a minute that a
+ * query adds is not there. For Firefox alone every minute is in the layout from the start, and
+ * a query only hides what does not fit, with `visibility`, which it does apply, at the real
+ * width. The widths are those of the screen, above.
+ */
+@layer hf.print {
+  @media print {
+    @supports (-moz-appearance: none) {
+      .hf-match-score-bar-tick .hf-match-score-bar-minute {
+        display: inline;
+      }
+
+      @container hf-match-score-bar-ticks (inline-size < 4.5rem) {
+        .hf-match-score-bar-tick-level-1 .hf-match-score-bar-minute {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-match-score-bar-ticks (inline-size < 14.5rem) {
+        .hf-match-score-bar-tick-level-3 .hf-match-score-bar-minute {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-match-score-bar-ticks (inline-size < 5.5rem) {
+        .hf-match-score-bar-ticks-extra-time .hf-match-score-bar-tick-level-1 .hf-match-score-bar-minute {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-match-score-bar-ticks (inline-size < 10.5rem) {
+        .hf-match-score-bar-tick-level-2 .hf-match-score-bar-minute {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-match-score-bar-ticks (inline-size < 26.5rem) {
+        .hf-match-score-bar-ticks-extra-time .hf-match-score-bar-tick-level-3 .hf-match-score-bar-minute {
+          visibility: hidden;
+        }
+      }
+    }
+  }
+}

@@ -421,5 +421,49 @@
         margin-block-end: var(--hf-space-m);
       }
     }
+
+    /*
+     * Firefox on paper does not lay the page out again after a container query, so a value that
+     * a query adds is not there. For Firefox alone the values are in the layout from the start,
+     * and a query only hides them on a ring that is too narrow, with `visibility`, which it
+     * does apply, at the real width. The widths are those of the screen, above.
+     */
+    @supports (-moz-appearance: none) {
+      .hf-donut-chart-values-short,
+      .hf-donut-chart-values-medium,
+      .hf-donut-chart-values-long {
+        .hf-donut-chart-label,
+        .hf-donut-chart-leader {
+          display: revert;
+        }
+      }
+
+      @container (inline-size < 6.5rem) {
+        .hf-donut-chart-values-short {
+          .hf-donut-chart-label,
+          .hf-donut-chart-leader {
+            visibility: hidden;
+          }
+        }
+      }
+
+      @container (inline-size < 9.5rem) {
+        .hf-donut-chart-values-medium {
+          .hf-donut-chart-label,
+          .hf-donut-chart-leader {
+            visibility: hidden;
+          }
+        }
+      }
+
+      @container (inline-size < 16rem) {
+        .hf-donut-chart-values-long {
+          .hf-donut-chart-label,
+          .hf-donut-chart-leader {
+            visibility: hidden;
+          }
+        }
+      }
+    }
   }
 }
