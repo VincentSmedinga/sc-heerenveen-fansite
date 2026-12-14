@@ -85,7 +85,12 @@
     border-color: var(--hf-club-colour);
   }
 
+  /* In forced colours ours stays filled and theirs open, also for a club with a colour. */
   @media (forced-colors: active) {
+    .hf-match-pitch-swatch-ours {
+      background-color: CanvasText;
+    }
+
     .hf-match-pitch-swatch-club {
       background-color: transparent;
       border-color: CanvasText;
@@ -388,6 +393,17 @@
 
     /* The ring is 4px outside the disc; the margin makes room, more before the word. */
     margin-inline: 4px calc(4px + var(--hf-space-xs));
+  }
+
+  /* The shadows that draw the ring are dropped in forced colours: an outline is its stand-in. */
+  @media (forced-colors: active) {
+    .hf-match-pitch-legend-disc {
+      background-color: Canvas;
+      border: 3px solid CanvasText;
+      color: CanvasText;
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
   }
 
   /* The teams that are not on the pitch, side by side where there is room. */

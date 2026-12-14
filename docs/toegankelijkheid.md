@@ -162,6 +162,33 @@ Zo test je het: Tokens/Kleur in Storybook toont het contrast van elk paar in bei
 Gebruik de semantische tokens; een paar dat daar niet staat, meet je na met de contrastmeter in de ontwikkelhulpmiddelen van je browser.
 Op de donkerblauwe header en wedstrijdband gelden eigen tokens voor de focusrand, die daar ook 3:1 halen.
 
+### Grafieken
+
+Een grafiek is een onderdeel dat getallen of een verloop tekent, zoals staven, een taartdiagram, een lijn van uitslagen of een veld met spelers.
+Waarom deze regels er zijn, staat in [de beslissingen over het designsysteem](beslissingen/designsysteem.md): _De tooltip is voor de aanwijzer en aanraking, de grafiek blijft verborgen voor een schermlezer_, _Grafiekassen volgen een eigen waarde van 3:1_ en _Een gebeurtenis in een wedstrijd heeft een vorm én een woord, nooit alleen een kleur_.
+
+- [ ] Kleur is nooit het enige verschil (1.4.1).
+      Twee delen die alleen in kleur verschillen, hebben een tweede teken, zoals een vorm, een patroon, een letter of een tekst bij het deel.
+      Een legenda van alleen gekleurde vakjes is niet genoeg.
+- [ ] Elk gevuld deel haalt 3:1 tegen het vlak waarop het ligt, in licht en donker en op elke soort kaart (1.4.11).
+      Voor de tonen `positive`, `neutral`, `negative` en `plain` meet `components/chart/chart-css.test.ts` dat.
+      Een deel met een andere kleur krijgt een meting in de test van zijn onderdeel.
+- [ ] Een deel dat tegen een ander deel aan ligt, is daarvan gescheiden door een rand in de kleur van het vlak, of haalt 3:1 tegen zijn buur (1.4.11).
+- [ ] De cijfers staan als zichtbare tekst bij de grafiek, in een tabel, een lijst of een zin (1.1.1).
+      Alleen verborgen tekst is niet genoeg: ook wie kijkt, heeft de cijfers nodig.
+- [ ] De tekening zelf is verborgen voor een schermlezer, en wat ze zegt, staat in tekst die hij wel leest (1.1.1).
+      Niets staat alleen in een tooltip of verschijnt alleen bij hover (1.4.13).
+- [ ] Met geforceerde kleuren houdt elk deel zijn betekenis (1.4.1).
+      De browser vervangt daar achtergrondkleuren, laat schaduwen en verlopen weg en tekent een vlak achter tekst.
+      Gebruik systeemkleuren zoals `CanvasText`, en houd een deel met tekst erin open, met een rand.
+      Kan een verschil daar niet, dan staat de reden in de CSS.
+- [ ] Elke grafiek heeft een verhaal in Storybook, dat je met de themaknop in licht en in donker bekijkt.
+
+Zo test je het: open het verhaal in licht en in donker.
+Zet in de ontwikkelhulpmiddelen van Chrome, onder Rendering, eerst `forced-colors: active` aan en daarna bij _Emulate vision deficiencies_ de keuze Achromatopsia.
+Kijk of je elk deel nog uit elkaar houdt, en of de cijfers leesbaar zijn.
+`pnpm test:stories` meet het contrast van de tekening niet.
+
 ### Inzoomen tot 400%
 
 - [ ] Bij 400% zoom, in een venster van 1280 pixels breed, past alles zonder horizontaal te scrollen.

@@ -82,6 +82,17 @@
     color: var(--hf-colour-text-secondary);
   }
 
+  /*
+   * In forced colours the quiet colour is the colour of the text. An empty score stays a dash,
+   * so it never reads as a figure.
+   */
+  @media (forced-colors: active) {
+    .hf-score-grid-dash,
+    .hf-score-grid-value[data-empty] {
+      color: CanvasText;
+    }
+  }
+
   @container hf-score-grid (inline-size < 13rem) {
     .hf-score-grid-grid {
       grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);

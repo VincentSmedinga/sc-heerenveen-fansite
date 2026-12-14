@@ -14,7 +14,7 @@ export const generateMetadata = (): Metadata => pageMetadata('/toegankelijkheid'
 
 // The day the statement was drawn up or last updated, as YYYY-MM-DD. Change it here whenever
 // the text changes.
-const statementDate = '2026-12-13'
+const statementDate = '2026-12-14'
 
 // A short statement that promises only what has been checked. When what we check or find
 // changes, this text changes with it, in the same pull request.
@@ -38,6 +38,7 @@ export default function AccessibilityPage() {
           programma controleert elke pagina, in licht en donker. We lopen een checklist langs. Lopende tekst haalt een
           contrast van 7:1, je ziet altijd waar de focus staat en knoppen zijn minstens 44 pixels hoog. De pagina's
           lopen door zonder zijwaarts scrollen, ook op 320 pixels breed met tekst op 200% of een ruimere tekstafstand.
+          In sommige grafieken verschillen de delen nog alleen in kleur. De cijfers staan er als tekst bij.
         </Text>
         <Heading anchor id="contact" level={2}>
           Hoe je ons bereikt

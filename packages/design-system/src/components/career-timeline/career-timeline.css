@@ -99,4 +99,13 @@
     padding-block: var(--hf-space-s);
     padding-inline-start: var(--hf-space-l);
   }
+
+  /* In forced colours the line and the rings take the colour of the text; the gap stays dashed. */
+  @media (forced-colors: active) {
+    .hf-career-season,
+    .hf-career-season::before,
+    .hf-career-gap {
+      border-color: CanvasText;
+    }
+  }
 }

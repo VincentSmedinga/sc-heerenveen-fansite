@@ -181,16 +181,38 @@
     }
   }
 
+  /*
+   * In forced colours a browser drops gradients and shadows. The ring is then the track in grey
+   * with the arc over it, cut out by a mask, which stays. A disc gets a border: filled for
+   * sc Heerenveen and open for an opponent, also one with a club colour.
+   */
   @media (forced-colors: active) {
     .hf-pitch-player-ring {
-      background: conic-gradient(from var(--hf-ring-start, 0deg), Highlight var(--hf-ring-length, 360deg), GrayText 0);
+      background: GrayText;
     }
 
-    .hf-pitch-player-number,
+    .hf-pitch-player-ring::after {
+      background-color: Highlight;
+      content: '';
+      inset: 0;
+      mask: conic-gradient(from var(--hf-ring-start, 0deg), #000 var(--hf-ring-length, 360deg), transparent 0);
+      position: absolute;
+    }
+
+    .hf-pitch-player-number {
+      background-color: Canvas;
+      border: 1px solid CanvasText;
+      color: CanvasText;
+      white-space: nowrap;
+    }
+
+    /* Ours has a heavier rim: the browser draws a box behind text, so a filled disc hides it. */
+    .hf-pitch-player-disc-ours .hf-pitch-player-number {
+      border-width: 3px;
+    }
+
     .hf-pitch-player-disc-theirs.hf-pitch-player-disc-club .hf-pitch-player-number {
       background-color: Canvas;
-      box-shadow: inset 0 0 0 2px CanvasText;
-      color: CanvasText;
     }
   }
 }

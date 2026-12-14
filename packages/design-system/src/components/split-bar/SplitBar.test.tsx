@@ -85,6 +85,21 @@ describe('split-bar.css', () => {
   })
 })
 
+describe('split-bar.css in forced colours', () => {
+  const forced = css.slice(css.indexOf('@media (forced-colors: active)'))
+
+  it('fills a part without a number with the colour of the text', () => {
+    expect(forced).toMatch(/\.hf-split-bar-part \{\s*background-color: CanvasText;/u)
+  })
+
+  it('gives a part with a number a rim, so the bar does not vanish and the number stays readable', () => {
+    // A fill would be hidden by the box the browser draws behind the number.
+    expect(forced).toMatch(
+      /\.hf-split-bar-numbers \.hf-split-bar-part \{\s*background-color: Canvas;\s*border: 2px solid CanvasText;\s*color: CanvasText;/u,
+    )
+  })
+})
+
 describe('the colours of the parts', () => {
   const surfaces = ['surface', 'surface-soft', 'surface-warm'] as const
   // Weggestuurd is the red of a red card.

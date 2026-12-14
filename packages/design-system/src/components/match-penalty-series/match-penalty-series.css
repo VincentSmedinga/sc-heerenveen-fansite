@@ -126,4 +126,14 @@
   .hf-match-penalty-unknown {
     color: var(--hf-colour-text-secondary);
   }
+
+  /*
+   * In forced colours the box of a kick takes the colour of the text. The icon in it has its
+   * own rules (match-icon.css), and its shape says whether the kick scored.
+   */
+  @media (forced-colors: active) {
+    .hf-match-penalty-kick {
+      border-color: CanvasText;
+    }
+  }
 }

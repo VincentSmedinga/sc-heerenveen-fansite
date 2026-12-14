@@ -2700,6 +2700,8 @@
   Op een telefoon is er geen hover, en een tooltip die bij het loslaten weggaat, is verdwenen op het moment dat je de vinger wegneemt om te lezen.
 - **Alternatieven:** een grafiek met bediening met het toetsenbord (veel meer werk, meer kans op fouten); alleen de tooltip zonder tekst (de waarde per speelronde is dan nergens als tekst te lezen); de tooltip alleen tonen zolang de vinger op het scherm ligt; geen ondersteuning voor aanraking (dan krijgt een telefoon alleen de tabel).
 - **Nog niet:** een tooltip bij een knop of pictogram die op hover en focus verschijnt, en een tooltip bij de staafjes; daar komt een eigen issue voor als het nodig is.
+- **Later:** zie _De regels voor grafieken staan in een hoofdstuk van de checklist, en een test meet de tonen_ (2 december 2026): wat hier over de grafiek en de tekst staat, is nu een regel van de checklist.
+  De cijfers staan als zichtbare tekst.
 
 ## Een spelersnaam mag afbreken op een spatie, ook in een tabel
 
@@ -2765,6 +2767,7 @@
 - **Besluit:** assen, de grond en pijlen volgen `--hf-card-line-graphic`; de gegevens van de grafiek blijven vast.
 - **Waarom:** een as betekent iets en moet 3:1 halen (1.4.11), en de grafieken van het seizoen staan op warme kaarten.
 - **Alternatief:** de assen blauw laten (blauw in zand, wat de projecteigenaar niet mooi vindt).
+- **Later:** zie _De regels voor grafieken staan in een hoofdstuk van de checklist, en een test meet de tonen_ (2 december 2026): ook elk gevuld deel haalt 3:1, en een test meet de tonen.
 
 ## Het rugnummer en een regel achter de naam zijn opties van PlayerName, en ShortPlayer vervalt
 
@@ -2880,6 +2883,7 @@
 - **Later:** zie _De kolommen van de tabellen hebben een pictogram in plaats van een letter_ (17 november 2026): alle pictogrammen staan 8 graden gedraaid, niet 12.
 - **Later:** zie _De bal van de kolomkoppen is de enige voetbal op de site_ (29 november 2026): het doelpunt is de bal van de kolomkoppen, en bij een eigen doelpunt zijn alleen de rand, vijfhoeken en naden in de kleur van een verlies.
 - **Later:** zie _Eén onderdeel `MatchIcon` tekent de pictogrammen van wedstrijden en tabellen_ (29 november 2026): `MatchEventIcon` is nu `MatchIcon`, met namen in camelCase, en een eigen doelpunt heeft naast de rode kleur een pijl die terugdraait.
+- **Later:** zie _De regels voor grafieken staan in een hoofdstuk van de checklist, en een test meet de tonen_ (2 december 2026): hetzelfde geldt voor elk deel van een grafiek.
 
 ## De kaarten bij een wedstrijd hebben twee kleurtokens, elk met een paar voor licht en donker
 
@@ -6990,3 +6994,19 @@
 - **Waarom:** de regel staat in een smalle zijkolom, en "erin" is kort en zegt wat er gebeurde.
   Met een veld schrijft de tabel de minuut op dezelfde manier als die van een doelpunt, ook voor een schermlezer.
 - **Alternatieven:** de pagina geeft zelf een tekst mee (dan staat de schrijfwijze van een minuut op twee plekken); "ingevallen 70’" (langer dan de zijkolom aankan naast de datum).
+
+## De regels voor grafieken staan in een hoofdstuk van de checklist, en een test meet de tonen
+
+- **Datum:** 2 december 2026
+- **Besluit:** `docs/toegankelijkheid.md` heeft een hoofdstuk Grafieken (#1874).
+  Een test in `chart-css.test.ts` meet de tonen `positive`, `neutral`, `negative` en `plain` op elk vlak van een kaart, in licht en donker, en faalt onder 3:1.
+  - **Laagste waarden:** 3,03:1 in licht (`positive` en `plain` op de sterke kaart) en 3,68:1 in donker (`negative` op de sterke en de warme kaart).
+  - **Groen tegen rood:** `positive` en `negative` verschillen onderling ongeveer 1,2:1 in licht en 1,1:1 in donker.
+    Dat blijft onder 3:1 tot #1875 er een tweede teken bij zet.
+    De test legt dat vast en faalt er niet op.
+  - **Geforceerde kleuren:** een deel zonder tekst krijgt een systeemkleur als vulling.
+    Een deel met een getal blijft open, met een rand: de browser tekent daar een vlak achter tekst.
+    Op het veld heeft de schijf van sc Heerenveen een dikkere rand dan die van de tegenstander, en de boog van de minuten is een masker.
+- **Waarom:** de regels stonden verspreid in drie beslissingen, en niemand toetste ze.
+  Met `forced-color-adjust` zou een gevulde schijf met een getal kunnen blijven, maar die eigenschap is geen Baseline.
+- **Alternatieven:** de regels in de beslissingen laten staan (een review vindt ze daar niet); een test per grafiek (dan meet je dezelfde tonen vele malen).
