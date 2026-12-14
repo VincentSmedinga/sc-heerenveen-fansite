@@ -86,16 +86,17 @@ De componenten gebruiken de functie zelf voor de getallen die ze tonen.
 - **Lagen:** `hf.tokens`, `hf.base`, `hf.typography`, `hf.components`, `hf.flow`, `hf.print`, `hf.utilities`.
   Een hulpklasse zit in `hf.utilities`, de sterkste laag, zodat een component of typestijl haar niet ongedaan maakt.
   Voor een blok dat bij geen component hoort en niet op papier mag, is er `hf-screen-only`, alleen op het scherm (`src/utilities/screen-only.css`).
+  Voor een regel die alleen op papier mag, zoals het adres van de pagina, is er `hf-print-only` (`src/utilities/print-only.css`).
   De stroom, de verticale ruimte tussen de kinderen van een kaart of een cel, zit in `hf.flow`: ze wint van een component en verliest van een hulpklasse.
   Nieuwe regels voor papier zitten in `hf.print`, met `@media print` eromheen: algemene regels in `print.css`, die van een component in het CSS-bestand van dat component.
-  Op papier is de tekst 87,5 procent van de maat op het scherm (`print.css`), en de kolom van de pagina houdt haar breedte.
-  Uitzonderingen zijn `hf-screen-only` hierboven en de plaats van de teams in `match-pitch.css`.
+  Uitzonderingen zijn de twee hulpklassen hierboven en de plaats van de teams in `match-pitch.css`.
   Die laatste staat in `hf.components`, omdat een containerquery ervan moet kunnen winnen.
   Enkele oudere regels voor papier staan nog in de laag van hun component.
   CSS buiten een laag wint altijd.
   Het CSS-bestand van een component mag regels in meer dan één laag hebben: `heading/heading.css` heeft een basislaag en een typografielaag.
   De volgorde van de lagen staat in `src/layers.css`, dat `src/index.css` als eerste importeert.
   De volgorde van de overige imports in `src/index.css` is de volgorde van de regels binnen een laag.
+  Op papier is de tekst 87,5 procent van de maat op het scherm (`print.css`), en de kolom van de pagina houdt haar breedte.
 - **Box-model:** een regel die padding of een rand zet op een element met een maat, zet ook `box-sizing: border-box`.
   Er is geen globale regel op `*`.
 - **Verticale ruimte:** een onderdeel zet geen marge en geen `padding-block` naar buiten.
@@ -121,6 +122,14 @@ De componenten gebruiken de functie zelf voor de getallen die ze tonen.
 - **Taal:** code en commentaar in Brits Engels (`colour`, `initialise`); alles wat bezoekers en lezers van Storybook zien in het Nederlands.
 
 De keuzes en hun redenen staan in [`docs/beslissingen/designsysteem.md`](../../docs/beslissingen/designsysteem.md).
+
+## Papier
+
+Een nieuw component moet ook op papier werken.
+Verberg niets achter een klik: wat op het scherm dicht is, staat op papier open.
+Druk geen bediening af, zoals knoppen en menu's.
+Zet de regels voor papier in het CSS-bestand van het component, in `hf.print` met `@media print` eromheen.
+Kijk de afdruk in Firefox en Safari met de hand na: die doen op papier dingen anders dan Chrome, en de tests zien dat niet.
 
 ## De grafieken
 
