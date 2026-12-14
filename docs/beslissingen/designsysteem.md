@@ -7265,6 +7265,10 @@
 - **Waarom:** de naam staat al in het HTML, dus er hoeft geen tekst bij.
   Een dubbele punt zou twee keer achter elkaar staan bij "Laatste overwinning: waar we wonnen".
 - **Alternatieven:** alleen de keuze tonen (dan is "Alles" niet te begrijpen); een extra element in de groep (dan meet de schakelaar zijn opties verkeerd).
+- **Later:** de gekozen optie heeft op papier geen overgang (14 december 2026, #2127).
+  Uit Safari was ze bijna wit, de tekstkleur van het donkere scherm, terwijl de naam ervoor wel donker was.
+  Alleen zij had een overgang van kleur, en we nemen aan dat Safari het begin daarvan afdrukt.
+  De regel staat bij de schakelaar en niet voor alle elementen: op de pagina's die we nakeken houdt verder niets op papier een overgang van kleur.
 
 ## Op papier staat geen tekening op de achtergrond van een kaart van een spel
 
