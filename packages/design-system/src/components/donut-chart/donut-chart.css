@@ -392,3 +392,34 @@
     }
   }
 }
+
+@layer hf.print {
+  /*
+   * On paper Firefox knows no size containers: cqi is then a part of the sheet, so the total is
+   * drawn far above its ring, over what stands there. It shares the cell of the ring instead,
+   * in the middle of it. A donut with its tables is a block, as Firefox draws the next card
+   * over a flex box that goes over the end of a sheet. A block has no gap, so a margin makes
+   * the space.
+   */
+  @media print {
+    .hf-donut-chart-plot > * {
+      grid-area: 1 / 1;
+    }
+
+    .hf-donut-chart .hf-donut-chart-total {
+      align-self: center;
+      margin-block-start: 0;
+      max-inline-size: 100%;
+      translate: none;
+    }
+
+    .hf-donut-chart-with-tables {
+      display: block;
+
+      > :not(:last-child) {
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- see above */
+        margin-block-end: var(--hf-space-m);
+      }
+    }
+  }
+}

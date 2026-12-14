@@ -111,3 +111,15 @@ describe('card-columns.css', () => {
     expect(css).toMatch(/@supports \(display: grid-lanes\) \{\s*\.hf-card-columns-grid \{\s*display: grid-lanes;/)
   })
 })
+
+describe('card-columns.css on paper', () => {
+  const css = readFileSync(join(import.meta.dirname, 'card-columns.css'), 'utf8').replace(/\/\*.*?\*\//gs, '')
+  const paper = css.slice(css.indexOf('@layer hf.print'))
+
+  it('puts the cards under each other as blocks, and leaves the parts of a compact card side by side', () => {
+    expect(paper).toMatch(
+      /\.hf-card-columns-split,\s*\.hf-card-columns-split > \.hf-card-columns-grid,\s*\.hf-card-columns:not\(\.hf-card-columns-compact\) > \.hf-card-columns-grid \{\s*display: block;/u,
+    )
+    expect(paper).toMatch(/> :not\(:last-child\) \{\s*margin-block: 0 var\(--hf-space-xl\);/u)
+  })
+})

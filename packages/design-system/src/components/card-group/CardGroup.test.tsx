@@ -59,3 +59,13 @@ describe('the room of the cards in a group', () => {
     )
   })
 })
+
+describe('card-group.css on paper', () => {
+  const css = readFileSync(join(import.meta.dirname, 'card-group.css'), 'utf8').replace(/\/\*.*?\*\//gs, '')
+  const paper = css.slice(css.indexOf('@layer hf.print'))
+
+  it('is a block with space between the cards', () => {
+    expect(paper).toMatch(/\.hf-card-group \{\s*display: block;/u)
+    expect(paper).toMatch(/> :not\(:last-child\) \{\s*margin-block-end: var\(--hf-space-m\);/u)
+  })
+})

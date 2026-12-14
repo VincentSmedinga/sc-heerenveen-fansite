@@ -71,7 +71,7 @@ const last = containerRules.find((rule) => rule.selectors.includes('> :last-chil
 describe('the flow', () => {
   it('is in the layer hf.flow, between the components and the utilities', () => {
     expect(flow).toContain('@layer hf.flow {')
-    expect(read('layers.css')).toContain('hf.components, hf.flow, hf.utilities;')
+    expect(read('layers.css')).toContain('hf.components, hf.flow, hf.print, hf.utilities;')
   })
 
   it('holds the containers: a card, a cell, an introduction, an article, the content of a disclosure, a form of fields and hf-flow', () => {

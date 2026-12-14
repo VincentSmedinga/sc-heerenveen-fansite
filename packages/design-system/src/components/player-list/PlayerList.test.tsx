@@ -64,3 +64,16 @@ describe('PlayerList', () => {
     )
   })
 })
+
+describe('player-list.css on paper', () => {
+  const css = readFileSync(join(import.meta.dirname, 'player-list.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
+  const paper = css.slice(css.indexOf('@layer hf.print'))
+
+  it('is no size container, so Firefox breaks the list over the sheets instead of leaving names out', () => {
+    expect(paper).toMatch(/\.hf-player-list-container \{\s*container-type: normal;\s*\}/u)
+  })
+
+  it('has two columns, as the queries of the container do not count without it', () => {
+    expect(paper).toMatch(/\.hf-player-list \{\s*column-gap: var\(--hf-space-xl\);\s*columns: 2;\s*\}/u)
+  })
+})

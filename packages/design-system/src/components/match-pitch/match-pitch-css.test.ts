@@ -244,3 +244,14 @@ describe('pitch-player.css', () => {
     )
   })
 })
+
+describe('pitch-player.css on paper', () => {
+  const paper = player.slice(player.indexOf('@layer hf.print'))
+
+  it('draws the ring with the minutes without a mask, which leaves it out in Firefox', () => {
+    expect(paper).toMatch(/@media print and \(forced-colors: none\) \{\s*\.hf-pitch-player-ring \{\s*mask: none;/u)
+    expect(paper).toMatch(
+      /\.hf-pitch-player-ring::after \{\s*background-color: var\(--hf-colour-background-surface\);[^}]*inset: var\(--hf-pitch-ring\);[^}]*position: absolute;/u,
+    )
+  })
+})

@@ -41,3 +41,22 @@
     }
   }
 }
+
+@layer hf.print {
+  /*
+   * On paper the block around the list is no container: Firefox does not break a container over
+   * two sheets, which left names out and dozens of sheets empty on the player overviews.
+   * Without it the queries above do not count, so the columns are set here: two, which is what
+   * a list has on a sheet of A4.
+   */
+  @media print {
+    .hf-player-list-container {
+      container-type: normal;
+    }
+
+    .hf-player-list {
+      column-gap: var(--hf-space-xl);
+      columns: 2;
+    }
+  }
+}

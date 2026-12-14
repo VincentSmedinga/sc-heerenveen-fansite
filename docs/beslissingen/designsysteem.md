@@ -72,6 +72,7 @@
 - **Later:** er is een vijfde laag, `hf.utilities`, na `hf.components`; zie _Hulpklassen zitten in de sterkste laag_.
 - **Later:** de volgorde van de lagen staat in een eigen bestand; zie _De volgorde van de lagen staat in een eigen bestand_.
 - **Later:** er is een zesde laag, `hf.flow`, tussen `hf.components` en `hf.utilities`; zie _De kaart of de cel bepaalt de verticale witruimte tussen wat erin staat_.
+- **Later:** er is een zevende laag, `hf.print`, tussen `hf.flow` en `hf.utilities`; zie _De afdrukregels zitten in een eigen laag, bij het component waar ze horen_.
 
 ## Typestijl los van het HTML-niveau
 
@@ -7100,3 +7101,65 @@
 - **Waarom:** de regels stonden verspreid in drie beslissingen, en niemand toetste ze.
   Met `forced-color-adjust` zou een gevulde schijf met een getal kunnen blijven, maar die eigenschap is geen Baseline.
 - **Alternatieven:** de regels in de beslissingen laten staan (een review vindt ze daar niet); een test per grafiek (dan meet je dezelfde tonen vele malen).
+
+## Grafieken en kleuren staan op papier zonder dat de lezer iets aanvinkt
+
+- **Datum:** 14 december 2026
+- **Besluit:** een afdruk houdt de kleuren van grafieken, balken, het veld, rugnummers, labels, gemarkeerde rijen en de kop van de site (#2109).
+  `print.css` zet daarvoor `print-color-adjust: exact` op het wortelelement, binnen `@supports`.
+- **Waarom:** met lege grafieken is de afdruk niet wat er op het scherm staat.
+- **Nadeel:** dit gaat voor de standaardinstelling van de browser en kost meer inkt.
+  Een browser die de eigenschap niet kent, laat de achtergronden nog steeds weg.
+- **Alternatieven:** een inktzuinige vormgeving met randen en patronen (raakt elke grafiek, kost veel meer werk en lijkt minder op het scherm).
+
+## Papier is altijd licht
+
+- **Datum:** 14 december 2026
+- **Besluit:** een afdruk is licht, ook als de bezoeker met de knop donker koos, en het vel zelf is wit (#2109).
+  De keuze blijft bewaard, dus het scherm verandert niet.
+- **Waarom:** een donkere afdruk is slecht leesbaar en kost veel inkt.
+- **Alternatieven:** de keuze van de knop volgen.
+
+## Papier krijgt de indeling die bij de breedte past, op A4 staand één kolom
+
+- **Datum:** 14 december 2026
+- **Besluit:** op A4 staand staan de blokken in één kolom onder elkaar, in de volgorde van een smal scherm (#2109).
+  De regels voor papier zetten de pagina op elke breedte onder elkaar, dus ook liggend.
+- **Waarom:** twee kolommen kan alleen door de pagina te verkleinen, en dan wordt de letter klein.
+- **Alternatieven:** de indeling van een breed scherm op 65 tot 75 procent (minder vellen).
+
+## We beloven een goede afdruk op A4 staand, en maken zelf geen pdf's
+
+- **Datum:** 14 december 2026
+- **Besluit:** we beloven een goede afdruk op A4 staand in de huidige Chrome, Edge, Firefox en Safari (#2109).
+  We maken zelf geen pdf's.
+- **Waarom:** de browser maakt de pdf uit onze HTML, en die is zo toegankelijk als de browser hem maakt.
+- **Nadeel:** een oudere browser kan minder tonen.
+- **Alternatieven:** zelf pdf's maken (een dependency en veel werk); ook Letter en liggend beloven.
+
+## De afdrukregels zitten in een eigen laag, bij het component waar ze horen
+
+- **Datum:** 14 december 2026
+- **Besluit:** alle nieuwe regels voor papier zitten in de laag `hf.print`, met `@media print` eromheen (#2109).
+  De algemene regels staan in `src/print.css`, de regels van een component in het CSS-bestand van dat component.
+  De laag staat na `hf.flow` en voor `hf.utilities`.
+- **Waarom:** zo regelt het designsysteem het afdrukken en heeft een pagina geen eigen regels nodig.
+  Door de laag wint een regel voor papier van de regels voor het scherm, zonder zwaardere selector.
+  Een hulpklasse zoals `hf-visually-hidden` blijft het sterkst.
+  De oudere regels voor papier in `heading.css`, `top-link.css`, `card-share.css` en `page.css` staan nog in hun eigen laag.
+- **Alternatieven:** één groot printbestand (loopt achter op de componenten); de regels in de laag van het component (dan moet elke regel voor papier zwaarder zijn dan de regel voor het scherm).
+
+## Op papier zijn de pagina, de kaarten en de spelerslijst gewone blokken
+
+- **Datum:** 14 december 2026
+- **Besluit:** op papier staan de pagina, de kolommen met kaarten, de groep kaarten en de donut met zijn tabellen als blokken onder elkaar, met een marge in plaats van een `gap` (#2109).
+  - De spelerslijst is op papier geen container en heeft twee kolommen.
+  - Onder de pagina staat op papier de ruimte van één cel, niet van twee.
+  - De ring met de minuten op het veld heeft op papier geen masker: een schijf in de kleur van het vel dekt het midden af.
+- **Waarom:** dit volgt uit proeven met Firefox.
+  Een grid of flexvak dat niet op de rest van een vel past, schuift in zijn geheel door of loopt over de volgende kaart.
+  Een container breekt niet over twee vellen: de spelersoverzichten hadden daardoor tientallen lege vellen.
+  Een verloop met een masker tekent Firefox niet.
+- **Nadeel:** Firefox past op papier geen containerquery toe.
+  Een component toont daar zijn smalste vorm, en een staafdiagram mist zijn getallen en namen.
+- **Alternatieven:** alleen de kleuren regelen (in Firefox begint de inhoud dan niet op het eerste vel); `overflow: visible` op alles (Firefox verkleint dan de hele pagina).
