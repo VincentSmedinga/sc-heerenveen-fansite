@@ -190,3 +190,29 @@ describe('donut-chart.css on paper', () => {
     expect(paper).toMatch(/\.hf-donut-chart-with-tables \{\s*display: block;/u)
   })
 })
+
+describe('donut-chart.css on paper in Firefox', () => {
+  const start = css.indexOf('@layer hf.print')
+  const screen = css.slice(0, start)
+  const paper = css.slice(css.indexOf('@supports (-moz-appearance: none)'))
+  const widths = [...screen.matchAll(/@container \(inline-size >= ([\d.]+)rem\) \{\s*\.hf-donut-chart-values-(\w+)/gu)]
+
+  it('has the values of a ring in the layout from the start', () => {
+    expect(paper).toMatch(
+      /^@supports \(-moz-appearance: none\) \{\s*\.hf-donut-chart-values-short,\s*\.hf-donut-chart-values-medium,\s*\.hf-donut-chart-values-long \{\s*\.hf-donut-chart-label,\s*\.hf-donut-chart-leader \{\s*display: revert;/u,
+    )
+  })
+
+  it('hides them on a ring below the width from which the screen shows them, by not painting them', () => {
+    expect(widths.map((match) => match[2])).toEqual(['short', 'medium', 'long'])
+
+    for (const [, width, name] of widths) {
+      expect(paper).toMatch(
+        new RegExp(
+          `@container \\(inline-size < ${width!.replace('.', '\\.')}rem\\) \\{\\s*\\.hf-donut-chart-values-${name} \\{\\s*\\.hf-donut-chart-label,\\s*\\.hf-donut-chart-leader \\{\\s*visibility: hidden;`,
+          'u',
+        ),
+      )
+    }
+  })
+})

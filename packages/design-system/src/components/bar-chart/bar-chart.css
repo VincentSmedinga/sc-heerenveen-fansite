@@ -827,3 +827,188 @@
     }
   }
 }
+
+/*
+ * Firefox on paper matches container queries, at the real widths, but does not lay the page
+ * out again after them: only what a query paints differently shows. What a query adds, moves
+ * or takes out of the layout stays as it was before, so the numbers of a chart are not there.
+ * These rules are for Firefox alone and win over the queries. So every number is in the layout
+ * from the start, and a query only hides what does not fit, with `visibility`.
+ *
+ * What only moves something cannot follow the width: the column of the numbers at the side, the
+ * long text of a place and the rows of the names are those of a chart of 32rem or wider, as a
+ * card on A4 upright is. The room round a bar stays narrow, so bars in a narrow chart keep
+ * their width, and the names are not painted there, as they would lie over each other. Other
+ * browsers never read this, so their paper stays as their queries make it.
+ */
+@layer hf.print {
+  @media print {
+    @supports (-moz-appearance: none) {
+      .hf-bar-chart-number-from-8,
+      .hf-bar-chart-number-from-12,
+      .hf-bar-chart-number-from-15,
+      .hf-bar-chart-number-from-18,
+      .hf-bar-chart-number-from-20,
+      .hf-bar-chart-number-from-24,
+      .hf-bar-chart-number-from-26,
+      .hf-bar-chart-number-from-32,
+      .hf-bar-chart-number-from-40,
+      .hf-bar-chart-number-from-48,
+      .hf-bar-chart-labels-from-8 .hf-bar-chart-bar-label,
+      .hf-bar-chart-labels-from-12 .hf-bar-chart-bar-label,
+      .hf-bar-chart-labels-from-15 .hf-bar-chart-bar-label,
+      .hf-bar-chart-labels-from-18 .hf-bar-chart-bar-label,
+      .hf-bar-chart-labels-from-20 .hf-bar-chart-bar-label,
+      .hf-bar-chart-labels-from-24 .hf-bar-chart-bar-label,
+      .hf-bar-chart-labels-from-26 .hf-bar-chart-bar-label,
+      .hf-bar-chart-labels-from-32 .hf-bar-chart-bar-label,
+      .hf-bar-chart-labels-from-40 .hf-bar-chart-bar-label,
+      .hf-bar-chart-labels-from-48 .hf-bar-chart-bar-label {
+        display: block;
+      }
+
+      @container hf-bar-chart (inline-size < 8rem) {
+        .hf-bar-chart-number-from-8,
+        .hf-bar-chart-labels-from-8 .hf-bar-chart-bar-label {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-bar-chart (inline-size < 12rem) {
+        .hf-bar-chart-number-from-12,
+        .hf-bar-chart-labels-from-12 .hf-bar-chart-bar-label {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-bar-chart (inline-size < 15rem) {
+        .hf-bar-chart-number-from-15,
+        .hf-bar-chart-labels-from-15 .hf-bar-chart-bar-label {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-bar-chart (inline-size < 18rem) {
+        .hf-bar-chart-number-from-18,
+        .hf-bar-chart-labels-from-18 .hf-bar-chart-bar-label {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-bar-chart (inline-size < 20rem) {
+        .hf-bar-chart-number-from-20,
+        .hf-bar-chart-labels-from-20 .hf-bar-chart-bar-label {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-bar-chart (inline-size < 24rem) {
+        .hf-bar-chart-number-from-24,
+        .hf-bar-chart-labels-from-24 .hf-bar-chart-bar-label {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-bar-chart (inline-size < 26rem) {
+        .hf-bar-chart-number-from-26,
+        .hf-bar-chart-labels-from-26 .hf-bar-chart-bar-label {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-bar-chart (inline-size < 32rem) {
+        .hf-bar-chart-number-from-32,
+        .hf-bar-chart-labels-from-32 .hf-bar-chart-bar-label,
+        .hf-bar-chart-name {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-bar-chart (inline-size < 40rem) {
+        .hf-bar-chart-number-from-40,
+        .hf-bar-chart-labels-from-40 .hf-bar-chart-bar-label {
+          visibility: hidden;
+        }
+      }
+
+      @container hf-bar-chart (inline-size < 48rem) {
+        .hf-bar-chart-number-from-48,
+        .hf-bar-chart-labels-from-48 .hf-bar-chart-bar-label {
+          visibility: hidden;
+        }
+      }
+
+      .hf-bar-chart-frame {
+        --hf-bar-chart-name-pitch: 1rem;
+
+        grid-template-columns: minmax(1.25rem, max-content) minmax(0, 1fr);
+        padding-block-start: var(--hf-space-s);
+      }
+
+      /*
+       * Two bars of one place get the room of a wide chart. It is less than a narrow chart
+       * takes, so no bar gets thinner by it, on a chart of any width.
+       */
+      .hf-bar-chart-slot-pair {
+        padding-inline: 2px;
+      }
+
+      /* A chart with slices keeps the room of their names above the plot. */
+      .hf-bar-chart-sliced .hf-bar-chart-frame {
+        padding-block-start: var(--hf-bar-chart-zone);
+      }
+
+      .hf-bar-chart-scale {
+        align-self: start;
+        block-size: calc(100% - 0.125rem);
+        display: grid;
+        font-variant-numeric: tabular-nums;
+        grid-column: 1;
+        grid-row: 1;
+        grid-template-rows: minmax(0, 1fr);
+      }
+
+      .hf-bar-chart-scale-number {
+        place-self: end end;
+        grid-area: 1 / 1;
+        inset-block-end: calc(var(--hf-bar-chart-at) * 1%);
+        line-height: 1;
+        position: relative;
+        transform: translateY(50%);
+        white-space: nowrap;
+      }
+
+      .hf-bar-chart-text-short {
+        display: none;
+      }
+
+      .hf-bar-chart-text-long {
+        display: inline;
+        white-space: nowrap;
+      }
+
+      .hf-bar-chart-name {
+        --hf-bar-chart-row: var(--hf-bar-chart-row-from32);
+
+        font-size: 0.75em;
+        inset-inline: calc(var(--hf-bar-chart-from) * 1% + 3px) auto;
+      }
+
+      .hf-bar-chart-name-off-from0,
+      .hf-bar-chart-name-off-from8,
+      .hf-bar-chart-name-off-from12,
+      .hf-bar-chart-name-off-from18,
+      .hf-bar-chart-name-off-from20 {
+        display: block;
+      }
+
+      .hf-bar-chart-name-off-from32 {
+        display: none;
+      }
+
+      .hf-bar-chart-name-end-from32 {
+        inset-inline: auto 0;
+      }
+    }
+  }
+}

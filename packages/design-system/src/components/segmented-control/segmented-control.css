@@ -259,10 +259,10 @@
   /*
    * A switch can't be pressed on paper, so only the choice stays, as plain text behind the
    * name of the group: "Welke wedstrijden · Eredivisie". The track, the thumb, the icons and
-   * the other options go, and a group without a choice says nothing. Firefox applies no
-   * container query on paper, so nothing here depends on one. The choice has no transition
-   * here: from a dark screen its text turns dark on paper, and a browser that prints the
-   * start of that fade prints it almost white.
+   * the other options go, and a group without a choice says nothing. Firefox does not
+   * lay paper out again after a container query, so nothing here depends on one. The choice
+   * has no transition here: from a dark screen its text turns dark on paper, and a browser
+   * that prints the start of that fade prints it almost white.
    */
   @media print {
     .hf-segmented-control {
