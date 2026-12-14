@@ -186,7 +186,7 @@ describe('PlacePerRoundCard', () => {
   it('shows a round without a place as a row that says so, not as a guess', () => {
     const html = render(gap)
 
-    expect(html).toContain('Nog niet alle wedstrijden gespeeld')
+    expect(html).toContain('nog niet alle wedstrijden gespeeld')
     expect(html.slice(html.indexOf('>2<'), html.indexOf('>3<', html.indexOf('>2<')))).toContain('–')
   })
 
@@ -202,15 +202,25 @@ describe('PlacePerRoundCard', () => {
     const rowsOf = (html: string) => [...html.matchAll(/<tr[^>]*><th scope="row">.*?<\/tr>/g)].map(([row]) => row)
     const html = render(places)
     const rows = rowsOf(html)
-    const under = text(html.slice(html.indexOf('</table>'), html.indexOf('</details>')))
+    const under = text(html.slice(html.lastIndexOf('</table>'), html.indexOf('</details>')))
 
-    expect(rows[1]).toContain(
-      '<span aria-hidden="true">*</span><span class="hf-visually-hidden">, Nog niet alle wedstrijden gespeeld</span>',
-    )
+    expect(rows[1]).toContain('<span aria-hidden="true">*</span>')
+    expect(rows[1]).toContain('<span class="hf-visually-hidden">, nog niet alle wedstrijden gespeeld</span>')
     expect(rows[1]).toMatch(/<td[^>]*>5<\/td><td[^>]*>4<\/td>/)
     expect(rows[0]).not.toContain('*')
     expect(rows[2]).not.toContain('*')
-    expect(under).toContain('* Nog niet alle wedstrijden gespeeld')
+    expect(under).toBe('* Nog niet alle wedstrijden gespeeld')
+  })
+
+  it('has one line under both tables, so they stay side by side', () => {
+    const places = Array.from({ length: 20 }, (_, index) => ({ ...at(index + 1, 3), missing: true as const }))
+    const html = render(places)
+    const disclosure = html.slice(html.indexOf('<details'), html.indexOf('</details>'))
+
+    expect(tablesOf(disclosure)).toHaveLength(2)
+    // Nothing stands between the two tables of the group.
+    expect(disclosure).toMatch(/<\/table><\/div><div class="hf-table-container"/)
+    expect(disclosure.match(/Nog niet alle wedstrijden gespeeld/g)).toHaveLength(1)
   })
 
   it('has no asterisk and no line under the table when no round misses a match', () => {

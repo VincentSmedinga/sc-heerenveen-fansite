@@ -11605,7 +11605,8 @@
   - **Het laatste punt:** telt alle bekende uitslagen, ook die van een latere ronde die al gespeeld is.
     Zo geeft het dezelfde plek als de kaart Stand.
   - **De tabel:** een ronde waarin een uitslag ontbreekt, heeft de plek, de punten en een sterretje.
-    Onder de tabel staat "Nog niet alle wedstrijden gespeeld" (bij een afgelopen seizoen "Niet alle wedstrijden gespeeld").
+    Onder de tabellen staat één regel: "Nog niet alle wedstrijden gespeeld" (bij een afgelopen seizoen "Niet alle wedstrijden gespeeld").
+    Dat is geen `footnote` van `DataTable`: die zet een regel onder elke tabel, en in een groep schuift de tweede tabel dan weg.
     Een schermlezer hoort die uitleg bij de rij.
     Zonder zichtbaar teken zou alleen een schermlezer weten dat die plek nog kan veranderen.
   - **Geen kaart:** dat blijft zoals het was, dus ook als geen enkele ronde de uitslagen van alle 18 clubs heeft.
