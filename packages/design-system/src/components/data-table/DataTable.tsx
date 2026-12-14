@@ -143,6 +143,8 @@ type DataTableBaseProps = Omit<ComponentPropsWithoutRef<'table'>, 'children'> & 
  * takes the focus only while there is something to scroll. Where a table does not fit, it hides
  * columns behind `DataTable.More` first and never gets tighter. A ranking that needs all its
  * columns keeps its places and names in view while the figures scroll (`stickyColumns`).
+ * That is the screen: on paper nothing scrolls or stays, and a table that is too wide for the
+ * sheet is smaller (see `TableScroll`).
  */
 export const DataTable = ({ legend, ...props }: DataTableProps) => {
   const legendId = useId()

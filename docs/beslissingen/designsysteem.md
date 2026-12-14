@@ -1763,6 +1763,7 @@
 - **Later:** zie _Elke tabel van `DataTable` die een lijst is, sorteert standaard_ (17 november 2026): een tabel sorteert niet meer op aanvraag maar standaard, ook een tabel met tekst, een derde klik zet de tabel terug in de volgorde van de pagina, en gelijke waarden staan op de gegeven volgorde, behalve in een tabel met getallen, waar de eerste kolom nog beslist.
 - **Later:** zie _Een kolom die op datum sorteert zegt "van oud naar nieuw"_ (30 november 2026): een kolom met `date` heeft eigen woorden voor de richting.
 - **Later:** sinds 30 november 2026 hebben de cijferkolommen op elke breedte dezelfde ruimte (#1782); zie _Tussen twee cijferkolommen staat op elke breedte 16 pixels_.
+- **Later:** op papier zijn de sorteerknoppen niet onderstreept (#2112); zie _Op papier schuift een tabel niet, en een te brede tabel wordt kleiner_.
 
 ## De schakelaar is een baan met een schuivende knop
 
@@ -3944,6 +3945,7 @@
   De paginering blijft onderstreept, de sorteerknoppen houden hun lijn en krijgen onder de muis de lijn van 1,5 pixel.
 - **Waarom:** het zijn bediening, geen inhoud, en de huidige pagina is er al zichtbaar gemarkeerd met een lijn of gewicht.
 - **Alternatieven:** ook deze links gelijk trekken met de regel voor inhoud; de paginering zonder lijn in rust.
+- **Later:** op papier hebben de sorteerknoppen geen lijn (#2112); zie _Op papier schuift een tabel niet, en een te brede tabel wordt kleiner_.
 
 ## In een kaart of rij die een link is, is alleen de tekst die het doel noemt onderstreept
 
@@ -5471,6 +5473,7 @@
 - **Later:** sinds 1 december 2026 kan een kolom pas achter "Toon meer" gaan waar het blok nog smaller is dan 25rem (#1851); zie _Een kolom kan pas op een smaller blok achter "Toon meer" gaan_.
 - **Later:** sinds 5 december 2026 staat ook de tabel van `MatchPenaltySeries` in `TableScroll` (#1792); zie _Met grote tekst past de pagina van een wedstrijd op een telefoon_.
 - **Later:** sinds 13 december 2026 kan een ranglijst die al haar kolommen nodig heeft, plaats en naam in beeld houden terwijl de cijfers schuiven (#2043); zie _Een ranglijst kan plaats en naam vastzetten terwijl de cijfers schuiven_.
+- **Later:** op papier verbergt `DataTable.More` geen kolommen (#2112); zie _Op papier schuift een tabel niet, en een te brede tabel wordt kleiner_.
 
 ## Twee kaarten staan pas naast elkaar als elk zo breed is als op een telefoon
 
@@ -7153,6 +7156,7 @@
   Een hulpklasse zoals `hf-visually-hidden` blijft het sterkst.
   De oudere regels voor papier in `heading.css`, `top-link.css`, `card-share.css` en `page.css` staan nog in hun eigen laag.
 - **Alternatieven:** één groot printbestand (loopt achter op de componenten); de regels in de laag van het component (dan moet elke regel voor papier zwaarder zijn dan de regel voor het scherm).
+- **Later:** `TableScroll` meet een tabel voor papier terwijl de pagina nog op het scherm is, en de regel die daarbij hoort, staat daarom in `hf.components` (#2112); zie _Op papier schuift een tabel niet, en een te brede tabel wordt kleiner_.
 
 ## Op papier zijn de pagina, de kaarten en de spelerslijst gewone blokken
 
