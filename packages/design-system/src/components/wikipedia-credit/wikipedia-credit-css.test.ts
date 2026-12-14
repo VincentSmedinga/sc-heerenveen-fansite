@@ -58,3 +58,25 @@ describe('the fold of the Wikipedia credit in wikipedia-credit.css', () => {
     expect(css).not.toMatch(/delay/)
   })
 })
+
+describe('the Wikipedia credit on paper', () => {
+  const print = css.slice(css.indexOf('@layer hf.print'))
+  const fold = print.match(/&::details-content \{([^{}]*)\}/)?.[1] ?? ''
+
+  it('is for the full credit, in a browser that knows ::details-content', () => {
+    expect(print).toMatch(
+      /@media print \{\s*@supports \(content-visibility: visible\) and selector\(::details-content\) \{\s*details\.hf-wikipedia-credit \{/,
+    )
+  })
+
+  it('is open at full height and full opacity, without a transition', () => {
+    expect(fold).toContain('block-size: auto;')
+    expect(fold).toContain('content-visibility: visible;')
+    expect(fold).toContain('opacity: 1;')
+    expect(fold).toContain('transition: none;')
+  })
+
+  it('has no arrow', () => {
+    expect(print).toMatch(/> summary \.hf-icon \{\s*display: none;/)
+  })
+})

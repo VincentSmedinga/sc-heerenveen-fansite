@@ -11,3 +11,13 @@ describe('disclosure.css', () => {
     )
   })
 })
+
+describe('disclosure.css on paper', () => {
+  const print = css.slice(css.indexOf('@layer hf.print'))
+
+  it('opens every disclosure and takes its arrow away, only where the content can be opened', () => {
+    expect(print).toMatch(
+      /@media print \{\s*@supports \(content-visibility: visible\) and selector\(::details-content\) \{\s*\.hf-disclosure \{\s*&::details-content \{\s*content-visibility: visible;\s*\}\s*> summary \.hf-icon \{\s*display: none;/u,
+    )
+  })
+})

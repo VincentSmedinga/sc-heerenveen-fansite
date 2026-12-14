@@ -225,7 +225,7 @@ describe('the card Tegen ons', () => {
     expect(long).toContain('aria-expanded="false"')
     expect(long).toContain('Toon alle 6 wedstrijden')
     expect(long).toContain('.hf-list-lines > li:nth-child(n + 6)')
-    expect(long).toContain('@media (scripting: enabled)')
+    expect(long).toContain('@media screen and (scripting: enabled)')
     // The list is a child of the block, which is what makes ShowAll hide its items.
     expect(long).toMatch(/<\/style><ul class="hf-list-lines"/)
     expect(short).not.toContain('<button')
