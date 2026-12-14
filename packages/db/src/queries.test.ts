@@ -2058,6 +2058,8 @@ describe('the matches and the table of a season', () => {
           'home',
           'matchDate',
           'opponent',
+          'penaltiesAgainst',
+          'penaltiesFor',
           'round',
           'season',
           'status',

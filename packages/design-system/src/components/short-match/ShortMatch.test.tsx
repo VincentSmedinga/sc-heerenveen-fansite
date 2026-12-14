@@ -52,6 +52,11 @@ describe('ShortMatch', () => {
     expect(container.querySelector('.hf-visually-hidden')?.textContent).toBe(
       ', 1 tegen 1, na strafschoppen 5 tegen 4, verloren',
     )
+    // For the eye too, so the colour is not the only sign; hidden from a screen reader.
+    const shootOut = container.querySelector('.hf-short-match-shoot-out')
+
+    expect(shootOut?.textContent).toBe('(5–4\u00a0n.s.)')
+    expect(shootOut?.getAttribute('aria-hidden')).toBe('true')
   })
 
   it('is plain text without href, and one link around the whole line with it', () => {

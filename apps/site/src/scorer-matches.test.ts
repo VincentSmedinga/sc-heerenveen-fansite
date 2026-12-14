@@ -32,6 +32,8 @@ const match = (round: string, matchDate: string, goals: Goal[], options: Partial
   home: true,
   matchDate,
   opponent: 'Testclub',
+  penaltiesAgainst: null,
+  penaltiesFor: null,
   round,
   status: 'played',
   ...options,
@@ -219,6 +221,29 @@ describe('scorerMatchesOf', () => {
   })
 })
 
+describe('the shoot-out under a top scorer', () => {
+  it('goes with a match that had one, won or lost, and not with the others', () => {
+    const scored = (round: string, matchDate: string, options: Partial<ScorerMatch> = {}) =>
+      match(round, matchDate, [goal('Proefman', { minute: 12 })], options)
+    const [lines] = scorerMatchesOf(
+      [
+        scored('Halve finale', '2027-04-01', { penaltiesAgainst: 4, penaltiesFor: 2 }),
+        scored('Finale', '2027-05-01', { penaltiesAgainst: 4, penaltiesFor: 5 }),
+        scored('Speelronde 1', '2026-08-01'),
+      ],
+      'all',
+      noLinks,
+    ).values()
+
+    expect(lines!.map(({ penaltiesAgainst, penaltiesFor }) => [penaltiesFor, penaltiesAgainst])).toEqual([
+      [5, 4],
+      [2, 4],
+      [undefined, undefined],
+    ])
+    expect(lines![2]).not.toHaveProperty('penaltiesFor')
+  })
+})
+
 describe('substituteMatchesOf', () => {
   const reported = (round: string, goals: Parameters<typeof substituteMatchesOf>[0][number]['goals']) => ({
     cameOn: { minute: 70, stoppageMinutes: null },
@@ -280,6 +305,22 @@ describe('substituteMatchesOf', () => {
 
     expect(line!.goals).toEqual([{ minute: 60, penalty: false }])
     expect(line!.cameOn).toEqual({ minute: 45, stoppageMinutes: 2 })
+  })
+
+  it('gives the shoot-out of a match that had one, won or lost', () => {
+    const lines = substituteMatchesOf(
+      [reported('Finale', [told(60)]), reported('Halve finale', [told(60)])],
+      [
+        { ...result('Halve finale', '2027-04-01', 1, 1), penaltiesAgainst: 4, penaltiesFor: 2 },
+        { ...result('Finale', '2027-05-01', 2, 2), penaltiesAgainst: 4, penaltiesFor: 5 },
+      ],
+      noLinks,
+    )
+
+    expect(lines.map(({ penaltiesAgainst, penaltiesFor }) => [penaltiesFor, penaltiesAgainst])).toEqual([
+      [5, 4],
+      [2, 4],
+    ])
   })
 
   it('says nothing about coming on when the report has no substitution', () => {

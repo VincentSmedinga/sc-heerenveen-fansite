@@ -369,6 +369,9 @@ const scorerMatches = [
     goalsFor: 3,
     home: false,
     opponent: 'FC Voorbeeld',
+    // A cup match decided on penalties, won away: green, with the score after extra time.
+    penaltiesAgainst: 4,
+    penaltiesFor: 5,
   },
   {
     date: '2026-09-26',
@@ -466,6 +469,9 @@ export const WithMatches = meta.story({
     await expect(button).toHaveAttribute('aria-expanded', 'true')
     await expect(canvas.getByRole('list', { name: 'De wedstrijden waarin Wouter Proefman scoorde' })).toBeVisible()
     await expect(canvas.getByRole('link', { name: /Testdorp FC thuis/u })).toBeVisible()
+    await expect(
+      canvas.getByRole('link', { name: /FC Voorbeeld uit.*na strafschoppen 4 tegen 5, gewonnen/u }),
+    ).toBeVisible()
     await expectListInPlace(canvasElement, scorerMatches.length)
     await expectWholeParts(canvasElement)
     await expectPlainScores(canvasElement)
