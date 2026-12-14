@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 
+import { hydrated } from './hydrated'
 import { reportPath } from './matches'
 
 // The rules for paper only work in a browser that applies them: jsdom has no print medium and
@@ -53,6 +54,24 @@ test.describe('a printed page', () => {
 
     await expect(html).toHaveAttribute('data-theme', 'dark')
     await expect(html).toHaveCSS('color-scheme', 'dark')
+  })
+
+  test('says where it comes from, also after a visit inside the site, and the screen does not', async ({ page }) => {
+    const line = page.locator('.hf-page-footer > .hf-print-only')
+    await page.goto('/wedstrijden')
+    // Before React is there the click would load a whole page, and nothing would fill the line.
+    await hydrated(page)
+    await expect(line).toBeHidden()
+
+    await page.getByRole('navigation', { name: 'Hoofdmenu' }).getByRole('link', { name: 'Spelers' }).first().click()
+    await expect(page).toHaveURL(/\/spelers$/)
+
+    await page.emulateMedia({ media: 'print' })
+    await expect(line).toBeVisible()
+    // Emulating paper does not start to print, so the event is sent by hand.
+    await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
+
+    await expect(line).toHaveText(`sc Heerenveen Fansite – ${page.url()}`)
   })
 
   test('has its blocks under each other, not in a grid or a flex box', async ({ page }) => {

@@ -12,6 +12,7 @@ import { preload } from 'react-dom'
 import { headerColour } from '../colours'
 import { reviewBranch } from '../env'
 import { fansMenu } from '../fans'
+import { PrintSource } from '../PrintSource'
 import { ServiceWorker } from '../ServiceWorker'
 import { SiteNavigation } from '../SiteNavigation'
 import { SupporterButton } from '../SupporterButton'
@@ -134,6 +135,7 @@ export default async function RootLayout({
           <Page.Footer>
             <Text appearance="meta">Alles over onze club op één plek.</Text>
             <Text appearance="meta">Voor fans door fans, sinds 1997.</Text>
+            <PrintSource />
             <Navigation items={footerItems} label="Over de site" />
             <Page.TopLink label="Naar boven" />
           </Page.Footer>
