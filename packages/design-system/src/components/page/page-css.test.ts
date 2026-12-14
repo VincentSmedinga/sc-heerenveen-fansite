@@ -402,3 +402,19 @@ describe('the header of page.css on paper', () => {
     expect(css.slice(paperStart)).toMatch(/\.hf-page-header \{\s*padding-block-end: var\(--hf-space-m\);\s*\}/u)
   })
 })
+
+describe('the footer of page.css on paper', () => {
+  const paper = css.slice(paperStart)
+
+  it('stays on one sheet', () => {
+    expect(paper).toMatch(/\.hf-page-footer \{\s*break-inside: avoid;\s*\}/u)
+  })
+
+  it('gives a line that is only on paper the width of the footer, and lets it wrap', () => {
+    const line = paper.match(/\.hf-page-footer > \.hf-print-only \{([^{}]*)\}/u)?.[1]
+
+    expect(line).toContain('grid-column: 1 / -1;')
+    expect(line).toContain('overflow-wrap: anywhere;')
+    expect(line).toContain('white-space: normal;')
+  })
+})

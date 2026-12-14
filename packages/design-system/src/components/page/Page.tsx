@@ -253,7 +253,8 @@ const Title = ({ className, wrapped = 'end', ...props }: PageTitleProps) => (
  * The bottom of the page, on a band of its own that only its colour sets apart from the body: a
  * `footer` element, which is the page's contentinfo landmark. It holds two lines of text, a
  * Text each, and the links: beside the text on a wide screen, under it on a narrow one. If the
- * page has a Page.TopLink, it comes last. Links in it are the blue of links elsewhere.
+ * page has a Page.TopLink, it comes last. Links in it are the blue of links elsewhere. A line
+ * with `hf-print-only` is only on paper, as wide as the footer.
  */
 const Footer = ({ className, ...props }: PageFooterProps) => (
   <footer className={classNames('hf-page-footer', className)} {...props} />

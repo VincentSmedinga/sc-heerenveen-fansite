@@ -1,0 +1,13 @@
+/* A utility class: it does one thing, on any element, whatever its component or type style. */
+
+@layer hf.utilities {
+  /*
+   * On paper only: the element is not on the screen, and a screen reader does not read it. For
+   * a line that says something about the printed page, such as where it comes from.
+   */
+  @media not print {
+    .hf-print-only {
+      display: none;
+    }
+  }
+}

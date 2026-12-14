@@ -167,7 +167,7 @@ describe('RootLayout', () => {
     expect(await html()).toBe(await html())
   })
 
-  it('puts the two sentences of the footer in a paragraph each, before the links', async () => {
+  it('puts the two sentences of the footer in a paragraph each, and the line for paper, before the links', async () => {
     const html = await render(
       <RootLayout shortcuts={null} subnav={null}>
         Inhoud
@@ -175,7 +175,7 @@ describe('RootLayout', () => {
     )
 
     expect(html).toContain(
-      '<footer class="hf-page-footer"><p class="hf-meta">Alles over onze club op één plek.</p><p class="hf-meta">Voor fans door fans, sinds 1997.</p><nav',
+      '<footer class="hf-page-footer"><p class="hf-meta">Alles over onze club op één plek.</p><p class="hf-meta">Voor fans door fans, sinds 1997.</p><p class="hf-meta hf-print-only">sc Heerenveen Fansite</p><nav',
     )
   })
 
