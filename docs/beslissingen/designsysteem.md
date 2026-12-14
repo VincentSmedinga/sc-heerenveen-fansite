@@ -7224,6 +7224,7 @@
 - **Later:** sinds 14 december 2026 is de tekst op papier kleiner (#2128).
   `TableScroll` meet op 644 pixels van het scherm, voor 564 op papier, en een ranglijst met vaste kolommen altijd met de ruimte voor de namen.
   De eeuwige stand komt op 95 procent.
+  De 8 em voor de namen geldt nu alleen voor een ranglijst met plaatsen, niet voor een andere tabel met vaste kolommen.
   Zie _Op papier is de tekst 87,5 procent van de maat op het scherm_.
 
 ## Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst
@@ -7294,6 +7295,7 @@
 - **Datum:** 14 december 2026
 - **Besluit:** op papier staan de spelers van `PlayerList` met drie naast elkaar, van links naar rechts en dan op de volgende rij (#2128).
   Elke speler is een inline blok van een derde breed, zonder CSS-kolommen.
+  Past een naam er niet in, met grote tekst in de browser, dan breekt ze af (`overflow-wrap: anywhere`).
   Op het scherm verandert niets.
 - **Waarom:** het scheelt vellen en werkt in Chrome, Firefox en Safari.
   Safari drukt geen CSS-kolommen af.
