@@ -2,8 +2,9 @@
  * Entry point of the design system's CSS.
  *
  * Cascade layers, from weak to strong: tokens, base (HTML elements), typography (type styles),
- * components, flow (the vertical space between the children of a card or a cell), utilities
- * (classes that do one thing, such as hf-visually-hidden).
+ * components, flow (the vertical space between the children of a card or a cell), print (the
+ * rules for paper, see print.css), utilities (classes that do one thing, such as
+ * hf-visually-hidden).
  * Styles outside a layer, such as an app's own, always win over these.
  * Class prefix: hf- (Heerenveen Fansite).
  *
@@ -20,6 +21,7 @@
 @import url('./tokens/space.css');
 @import url('./tokens/size.css');
 @import url('./tokens/density.css');
+@import url('./print.css');
 
 /*
  * Every component has its own file, base/ holds the elements without a component, and utilities/ the utility classes.

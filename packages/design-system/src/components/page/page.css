@@ -518,3 +518,53 @@
     }
   }
 }
+
+@layer hf.print {
+  /*
+   * On paper the page is a plain stack of blocks, at every width of the sheet: Firefox moves a
+   * grid or flex box that does not fit on the rest of a sheet to the next sheet as a whole, and
+   * then the first sheet has the header and the menu alone. The blocks stand in the order of
+   * the code, which is the order on a phone, and a margin under a block takes the place of the
+   * gap. The body keeps the width of the content, in the middle. A page is not made as tall as
+   * the window, which on paper is a sheet, and the strip over the top edge is fixed, so it
+   * would be on every sheet.
+   *
+   * The space at the end of the body is the space between cells, not twice that: where the
+   * larger one does not fit on a sheet, Firefox moves the last card to the next sheet, with the
+   * heading of the page.
+   */
+  @media print {
+    .hf-page,
+    .hf-page-body,
+    .hf-page-main,
+    .hf-page-section {
+      display: block;
+    }
+
+    .hf-page {
+      min-block-size: 0;
+    }
+
+    .hf-page-top-edge {
+      display: none;
+    }
+
+    .hf-page-body {
+      margin-inline: max(var(--hf-page-inset), (100% - var(--hf-content-max-width)) / 2);
+      padding-block-end: var(--hf-page-body-cell-gap);
+    }
+
+    /* stylelint-disable declaration-property-value-allowed-list -- see above */
+    .hf-page-body > :not(:last-child),
+    .hf-page-main > :not(:last-child),
+    .hf-page-section > :not(:last-child) {
+      margin-block: 0 var(--hf-page-body-cell-gap);
+    }
+
+    /* The link back keeps the space under it that it has on the screen. */
+    .hf-page-main > .hf-page-back {
+      margin-block-end: var(--hf-space-m);
+    }
+    /* stylelint-enable declaration-property-value-allowed-list */
+  }
+}

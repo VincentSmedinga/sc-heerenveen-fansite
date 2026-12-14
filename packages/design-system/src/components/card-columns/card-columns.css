@@ -97,3 +97,24 @@
     }
   }
 }
+
+@layer hf.print {
+  /*
+   * On paper the cards stand one under the other, as blocks: where a grid goes over the end of
+   * a sheet, Firefox draws its cards over each other and leaves empty sheets. The two short
+   * parts of a compact card stay side by side. A block has no gap, so a margin makes the space.
+   */
+  @media print {
+    .hf-card-columns-split,
+    .hf-card-columns-split > .hf-card-columns-grid,
+    .hf-card-columns:not(.hf-card-columns-compact) > .hf-card-columns-grid {
+      display: block;
+
+      /* stylelint-disable declaration-property-value-allowed-list -- see above */
+      > :not(:last-child) {
+        margin-block: 0 var(--hf-space-xl);
+      }
+      /* stylelint-enable declaration-property-value-allowed-list */
+    }
+  }
+}

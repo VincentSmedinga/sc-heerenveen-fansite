@@ -216,3 +216,24 @@
     }
   }
 }
+
+@layer hf.print {
+  /*
+   * Firefox draws nothing of a gradient with a mask on paper, so the ring with the minutes
+   * would be gone. There is no mask here: the arc is a full disc, with a disc in the colour of
+   * the sheet over its middle. In forced colours the ring is drawn as on the screen.
+   */
+  @media print and (forced-colors: none) {
+    .hf-pitch-player-ring {
+      mask: none;
+    }
+
+    .hf-pitch-player-ring::after {
+      background-color: var(--hf-colour-background-surface);
+      border-radius: 50%;
+      content: '';
+      inset: var(--hf-pitch-ring);
+      position: absolute;
+    }
+  }
+}

@@ -5,6 +5,9 @@ import { describe, expect, it } from 'vitest'
 // Without the comments, which mention env() in words.
 const css = readFileSync(join(import.meta.dirname, 'page.css'), 'utf8').replace(/\/\*.*?\*\//gs, '')
 
+// Where the rules for paper start, at the end of the file. They are for the whole page.
+const paperStart = css.indexOf('@layer hf.print')
+
 // The room for the tracks at 52rem, where the columns start side by side: less 2rem between the
 // columns and the margin on both sides, which is as wide as the inset of the device. A phone on
 // its side has up to 62px (3.875rem) on each side, and a media query can't read that.
@@ -60,14 +63,14 @@ describe('the strip over the top edge in page.css', () => {
     expect(strip).not.toContain('opacity')
   })
 
-  it('is always there: no rule takes it off the page', () => {
+  it('is always there on the screen: only paper takes it off the page', () => {
     expect(strip).not.toMatch(/display|visibility/)
     expect(css).not.toMatch(/hf-page-top-edge[^{]*\[hidden\]|hf-page-top-edge[^{]*:not\(/)
   })
 })
 
 describe('the stripes of the Frisian flag in page.css', () => {
-  const footer = css.slice(css.indexOf('.hf-page-footer {'))
+  const footer = css.slice(css.indexOf('.hf-page-footer {'), paperStart)
   // The rule of a pseudo-element of the footer, without its nested media query.
   const rule = (selector: string) => footer.match(new RegExp(String.raw`\}\s*${selector} \{([^{}]*)\}`))?.[1] ?? ''
 
@@ -158,7 +161,7 @@ describe('the row of the header in page.css', () => {
 })
 
 describe('the text in the footer in page.css', () => {
-  const footer = css.slice(css.indexOf('.hf-page-footer {'))
+  const footer = css.slice(css.indexOf('.hf-page-footer {'), paperStart)
   // A nested media query of the footer, up to the closing brace at the depth of the query.
   const media = (query: string) =>
     footer.match(new RegExp(String.raw`@media \(${query}\) \{(.*?\n    \})\n`, 's'))?.[1] ?? ''
@@ -204,7 +207,7 @@ describe('the text in the footer in page.css', () => {
 })
 
 describe('the footer with a link to the top in page.css', () => {
-  const footer = css.slice(css.indexOf('.hf-page-footer {'))
+  const footer = css.slice(css.indexOf('.hf-page-footer {'), paperStart)
   const withLink = footer.slice(footer.indexOf('&:has(> .hf-page-top-link) {'))
   // The part of the rule before its first nested rule.
   const own = withLink.match(/^[^{]*\{([^{}]*)/)?.[1] ?? ''
@@ -368,5 +371,28 @@ describe('the grid of a page with areas in page.css', () => {
     it('lets the tracks shrink only to a width that fits in 52rem, where the columns start side by side', () => {
       expect(rem(tracks[0] ?? '', 0) + rem(tracks[1] ?? '', 0)).toBeLessThanOrEqual(roomAtTheBoundary)
     })
+  })
+})
+
+describe('page.css on paper', () => {
+  const paper = css.slice(paperStart)
+
+  it('stacks the page as blocks, so Firefox starts the content on the first sheet', () => {
+    expect(paper).toMatch(
+      /\.hf-page,\s*\.hf-page-body,\s*\.hf-page-main,\s*\.hf-page-section \{\s*display: block;\s*\}/u,
+    )
+    expect(paper).toMatch(/\.hf-page \{\s*min-block-size: 0;\s*\}/u)
+  })
+
+  it('takes the strip over the top edge off every sheet', () => {
+    expect(paper).toMatch(/\.hf-page-top-edge \{\s*display: none;\s*\}/u)
+  })
+
+  it('puts space between the blocks, and keeps the link back above the title', () => {
+    expect(paper).toMatch(
+      /\.hf-page-section > :not\(:last-child\) \{\s*margin-block: 0 var\(--hf-page-body-cell-gap\);/u,
+    )
+    expect(paper).toMatch(/\.hf-page-main > \.hf-page-back \{\s*margin-block-end: var\(--hf-space-m\);/u)
+    expect(paper).toContain('padding-block-end: var(--hf-page-body-cell-gap);')
   })
 })

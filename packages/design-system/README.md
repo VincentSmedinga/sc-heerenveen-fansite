@@ -83,9 +83,12 @@ De componenten gebruiken de functie zelf voor de getallen die ze tonen.
   De twee kolommen van de pagina beginnen bij een breedte van minstens 52 rem én een hoogte van minstens 32 rem.
   De afspraak staat in _Een regel over de ruimte van het component is een container query_ in `docs/beslissingen/designsysteem.md`.
 - **Voorvoegsel `hf-`** (Heerenveen Fansite) voor klassen en custom properties: `.hf-heading-3`, `--hf-colour-text-default`.
-- **Lagen:** `hf.tokens`, `hf.base`, `hf.typography`, `hf.components`, `hf.flow`, `hf.utilities`.
+- **Lagen:** `hf.tokens`, `hf.base`, `hf.typography`, `hf.components`, `hf.flow`, `hf.print`, `hf.utilities`.
   Een hulpklasse zit in `hf.utilities`, de sterkste laag, zodat een component of typestijl haar niet ongedaan maakt.
   De stroom, de verticale ruimte tussen de kinderen van een kaart of een cel, zit in `hf.flow`: ze wint van een component en verliest van een hulpklasse.
+  Nieuwe regels voor papier zitten in `hf.print`, met `@media print` eromheen: algemene regels in `print.css`, die van een component in het CSS-bestand van dat component.
+  De uitzondering is de plaats van de teams in `match-pitch.css`: die staat in `hf.components`, omdat een containerquery ervan moet kunnen winnen.
+  Enkele oudere regels voor papier staan nog in de laag van hun component.
   CSS buiten een laag wint altijd.
   Het CSS-bestand van een component mag regels in meer dan één laag hebben: `heading/heading.css` heeft een basislaag en een typografielaag.
   De volgorde van de lagen staat in `src/layers.css`, dat `src/index.css` als eerste importeert.

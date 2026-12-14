@@ -244,3 +244,26 @@ describe('pitch-player.css', () => {
     )
   })
 })
+
+describe('pitch-player.css on paper', () => {
+  const paper = player.slice(player.indexOf('@layer hf.print'))
+
+  it('draws the ring with the minutes without a mask, which leaves it out in Firefox', () => {
+    expect(paper).toMatch(/@media print and \(forced-colors: none\) \{\s*\.hf-pitch-player-ring \{\s*mask: none;/u)
+    expect(paper).toMatch(
+      /\.hf-pitch-player-ring::after \{\s*background-color: var\(--hf-colour-background-surface\);[^}]*inset: var\(--hf-pitch-ring\);[^}]*position: absolute;/u,
+    )
+  })
+})
+
+describe('match-pitch.css on paper', () => {
+  it('puts theirs above ours without a container query, which Firefox does not apply on paper', () => {
+    expect(pitch).toMatch(
+      /@media print \{\s*:where\(\.hf-match-pitch > \.hf-match-pitch-field:not\(\.hf-match-pitch-field-half\)\) \{\s*> \.hf-match-pitch-team-theirs \{\s*grid-row: 1;\s*\}\s*> \.hf-match-pitch-team-ours,\s*> \.hf-match-pitch-line-half,\s*> \.hf-match-pitch-line-circle \{\s*grid-row: 2;/u,
+    )
+  })
+
+  it('takes those places back on a wide pitch, where the teams stand side by side', () => {
+    expect(pitch).toMatch(/\.hf-match-pitch-line-half,\s*\.hf-match-pitch-line-circle \{\s*grid-row: auto;\s*\}/u)
+  })
+})

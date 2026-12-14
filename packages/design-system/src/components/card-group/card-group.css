@@ -27,3 +27,20 @@
     }
   }
 }
+
+@layer hf.print {
+  /*
+   * A block on paper, for the same reason as the cards in it (see card-columns.css).
+   * A block has no gap, so a margin makes the space.
+   */
+  @media print {
+    .hf-card-group {
+      display: block;
+
+      > :not(:last-child) {
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- see above */
+        margin-block-end: var(--hf-space-m);
+      }
+    }
+  }
+}

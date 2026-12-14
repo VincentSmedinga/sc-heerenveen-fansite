@@ -174,3 +174,19 @@ describe('donut-chart.css', () => {
     expect(css).toMatch(/> \.hf-donut-chart-table \{\s*flex: 1 1 10rem;\s*min-inline-size: 0;/u)
   })
 })
+
+describe('donut-chart.css on paper', () => {
+  const paper = css.slice(css.indexOf('@layer hf.print'))
+
+  it('puts the total in the cell of its ring, without container units', () => {
+    expect(paper).toMatch(/\.hf-donut-chart-plot > \* \{\s*grid-area: 1 \/ 1;\s*\}/u)
+    expect(paper).toMatch(
+      /\.hf-donut-chart \.hf-donut-chart-total \{\s*align-self: center;\s*margin-block-start: 0;\s*max-inline-size: 100%;\s*translate: none;\s*\}/u,
+    )
+    expect(paper).not.toContain('cqi')
+  })
+
+  it('makes a donut with tables a block, so the next card stays under it', () => {
+    expect(paper).toMatch(/\.hf-donut-chart-with-tables \{\s*display: block;/u)
+  })
+})
