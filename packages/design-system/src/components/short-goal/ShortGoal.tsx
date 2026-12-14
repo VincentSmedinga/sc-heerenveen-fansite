@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef } from 'react'
 
 import { classNames } from '../classNames'
 import { type Outcome, outcomeOf } from '../outcome'
+import { shownMinute, spokenMinute } from './minute'
 
 /** What we know of a goal: each part only when we know it. */
 export type ShortGoalFacts = {
@@ -61,7 +62,7 @@ export const ShortGoal = ({
 
   const outcome = score && outcomeOf(home ? score.home : score.away, home ? score.away : score.home)
   const spoken = [
-    minute === undefined ? undefined : `minuut ${minute}${stoppageMinutes > 0 ? ` plus ${stoppageMinutes}` : ''}`,
+    minute === undefined ? undefined : spokenMinute(minute, stoppageMinutes),
     score && outcome && `stand ${score.home} tegen ${score.away}, ${leadWords[outcome]}`,
     penalty ? 'strafschop' : undefined,
   ]
@@ -71,7 +72,7 @@ export const ShortGoal = ({
   return (
     <span {...props} className={classNames('hf-short-goal', className)}>
       <span aria-hidden="true">
-        {minute === undefined ? null : `${minute}${stoppageMinutes > 0 ? `+${stoppageMinutes}` : ''}’`}
+        {minute === undefined ? null : shownMinute(minute, stoppageMinutes)}
         {minute !== undefined && score !== undefined ? ' ' : null}
         {score === undefined ? null : `${score.home}–${score.away}`}
         {penalty ? (
