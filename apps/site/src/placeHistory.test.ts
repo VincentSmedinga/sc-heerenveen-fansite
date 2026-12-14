@@ -41,7 +41,7 @@ describe('extremesOfPlaces', () => {
     })
   })
 
-  it('lets an open round break a stretch', () => {
+  it('lets a round without a place break a stretch', () => {
     expect(extremesOfPlaces(season([2, null, 2, 4]))?.highest.rounds).toEqual([1, 3])
     expect(roundRanges(extremesOfPlaces(season([2, null, 2, 4]))?.highest.rounds ?? [])).toBe('ronde 1 en 3')
   })
@@ -141,7 +141,7 @@ describe('coachLines', () => {
     expect(line?.rounds?.first).toBe(1)
   })
 
-  it('takes the places of the complete rounds only, so an open round at the start or end is skipped', () => {
+  it('takes the rounds with a place only, so a round without one at the start or end is skipped', () => {
     const open = season([null, 4, 6, null, 3, null])
     const matches = [1, 2, 3, 4, 5, 6].map((round) => game(round, `2026-08-0${round}`))
     const lines = coachLines([coach('A', '2026-07-01'), coach('B', '2026-08-04')], matches, open)
@@ -153,7 +153,7 @@ describe('coachLines', () => {
     expect(coachText(lines[1]!, 6)).toBe('Vanaf ronde 4 · plek 3')
   })
 
-  it('has no place for a coach without a complete round', () => {
+  it('has no place for a coach without a round with a place', () => {
     const open = season([4, null, null])
     const matches = [1, 2, 3].map((round) => game(round, `2026-08-0${round}`))
     const lines = coachLines([coach('A', '2026-07-01'), coach('B', '2026-08-02')], matches, open)

@@ -27,7 +27,7 @@ const render = (places: readonly (null | PlaceInRound)[]) =>
   withoutIcons(renderToStaticMarkup(<PlacePerRoundCard places={places} />))
 
 describe('labelsOf', () => {
-  it('says the round and the place, with only the place heavy, and nothing for an open round', () => {
+  it('says the round and the place, with only the place heavy, and nothing for a round without a place', () => {
     const [label, open] = labelsOf([at(12, 4, 20), null])
 
     expect(open).toBeNull()
@@ -183,7 +183,7 @@ describe('PlacePerRoundCard', () => {
     expect(html).toContain('--hf-bar-chart-slots:34')
   })
 
-  it('shows an open round as a row that says so, not as a guess', () => {
+  it('shows a round without a place as a row that says so, not as a guess', () => {
     const html = render(gap)
 
     expect(html).toContain('nog niet alle wedstrijden gespeeld')
