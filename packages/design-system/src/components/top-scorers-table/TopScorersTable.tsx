@@ -4,10 +4,11 @@ import { formatNumber } from '../../number'
 import { Bar, sharesOf } from '../bar/Bar'
 import { classNames } from '../classNames'
 import { List } from '../list/List'
-import { type Outcome, outcomeOf } from '../outcome'
 import { PlaceCell, sharedPlaces } from '../place-cell/PlaceCell'
 import { JoinedNames } from '../player-name/JoinedNames'
 import { PlayerName } from '../player-name/PlayerName'
+import { shownMinute, spokenMinute } from '../short-goal/minute'
+import { hasShortGoal, ShortGoal, type ShortGoalFacts } from '../short-goal/ShortGoal'
 import { ShortMatch } from '../short-match/ShortMatch'
 import { TableColumnHead } from '../table-column-head/TableColumnHead'
 import { type TableColumn, tableColumns, tableLegend } from '../table-columns'
@@ -16,20 +17,8 @@ import { Text } from '../text/Text'
 import { Time } from '../time/Time'
 import { ExpandableScorerRow } from './ExpandableScorerRow'
 
-/** A goal of the player in a match, with what we know of it. */
-export type TopScorersTableGoal = {
-  /** The minute on the clock: 45 for "45+2". Left out when we don't know it. */
-  minute?: number | undefined
-  /** Whether it was a penalty: "str." follows the goal, and a legend says what that is. */
-  penalty?: boolean | undefined
-  /**
-   * The goals of the home club and of the other one after this goal. Leave it out when it is
-   * not certain.
-   */
-  score?: undefined | { away: number; home: number }
-  /** The minutes of added time after `minute`: 2 for "45+2". Leave it out in regular time. */
-  stoppageMinutes?: number | undefined
-}
+/** A goal of the player in a match, with what we know of it, as `ShortGoal` writes it. */
+export type TopScorersTableGoal = ShortGoalFacts
 
 /** A match the player scored in, as an item of the list under his row when it is opened. */
 export type TopScorersTableMatch = {
@@ -179,17 +168,6 @@ const goalsPerMatchSentence =
 const matchesOfRow = (row: TopScorersTableRow) =>
   row.players.length === 1 && row.players[0].matches?.length ? row.players[0].matches : undefined
 
-/** What a screen reader hears about the score after a goal, from sc Heerenveen's side. */
-const leadWords: Record<Outcome, string> = { draw: 'gelijk', loss: 'achter', win: 'voor' }
-
-/** A minute on the clock as a screen reader hears it: `minuut 45 plus 2`. */
-const spokenMinute = (minute: number, stoppageMinutes: number) =>
-  `minuut ${minute}${stoppageMinutes > 0 ? ` plus ${stoppageMinutes}` : ''}`
-
-/** A minute on the clock as it is shown: `45+2’`. */
-const shownMinute = (minute: number, stoppageMinutes: number) =>
-  `${minute}${stoppageMinutes > 0 ? `+${stoppageMinutes}` : ''}’`
-
 /** When the player came on, such as `erin 70’`; a screen reader hears it in words. */
 const CameOn = ({ minute, stoppageMinutes = 0 }: NonNullable<TopScorersTableMatch['cameOn']>) => (
   <>
@@ -197,49 +175,6 @@ const CameOn = ({ minute, stoppageMinutes = 0 }: NonNullable<TopScorersTableMatc
     <span className="hf-visually-hidden">ingevallen in {spokenMinute(minute, stoppageMinutes)}</span>
   </>
 )
-
-/** Whether there is anything to say about a goal on its own. */
-const isToldApart = ({ minute, penalty = false, score }: TopScorersTableGoal) =>
-  minute !== undefined || score !== undefined || penalty
-
-/**
- * One goal as the list says it, such as `78’ 2–1 str.`: the minute, the score after it and
- * "str." for a penalty, each only when known. The score is bold and has the colour of what it
- * means for sc Heerenveen, so the eye reads the clubs in the order of the result above it. A
- * screen reader hears it in words instead: "Minuut 78, stand 2 tegen 1, voor".
- */
-const Goal = ({ goal, home }: { goal: TopScorersTableGoal; home: boolean }) => {
-  const { minute, penalty = false, score, stoppageMinutes = 0 } = goal
-  const outcome = score && outcomeOf(home ? score.home : score.away, home ? score.away : score.home)
-  const spoken = [
-    minute === undefined ? undefined : spokenMinute(minute, stoppageMinutes),
-    score && outcome && `stand ${score.home} tegen ${score.away}, ${leadWords[outcome]}`,
-    penalty ? 'strafschop' : undefined,
-  ]
-    .filter((words) => words !== undefined)
-    .join(', ')
-
-  return (
-    <>
-      <span aria-hidden="true">
-        {minute === undefined ? null : shownMinute(minute, stoppageMinutes)}
-        {minute !== undefined && score !== undefined ? ' ' : null}
-        {score === undefined ? null : (
-          <span className={`hf-top-scorers-score hf-top-scorers-score-${outcome}`}>
-            {score.home}–{score.away}
-          </span>
-        )}
-        {penalty ? (
-          <>
-            {minute === undefined && score === undefined ? null : ' '}
-            <abbr title="Strafschop">str.</abbr>
-          </>
-        ) : null}
-      </span>
-      <span className="hf-visually-hidden">{spoken.charAt(0).toUpperCase() + spoken.slice(1)}</span>
-    </>
-  )
-}
 
 /**
  * The second line of a match: the day, the competition and when the player came on if there
@@ -250,7 +185,7 @@ const Goal = ({ goal, home }: { goal: TopScorersTableGoal; home: boolean }) => {
  */
 const MatchMeta = ({ match }: { match: TopScorersTableMatch }) => {
   const { cameOn, competition, date, dateText, goals, home } = match
-  const toldApart = goals.filter(isToldApart)
+  const toldApart = goals.filter(hasShortGoal)
   // Without a minute or a score a penalty says only "str.", so the number of goals comes first.
   const countOnly = goals.length > 1 && goals.every((goal) => goal.minute === undefined && goal.score === undefined)
   const parts: { className?: string; content: ReactNode }[] = [
@@ -258,7 +193,7 @@ const MatchMeta = ({ match }: { match: TopScorersTableMatch }) => {
     ...(competition === undefined ? [] : [{ className: 'hf-top-scorers-competition', content: competition }]),
     ...(cameOn === undefined ? [] : [{ content: <CameOn {...cameOn} /> }]),
     ...(countOnly ? [{ content: `${formatNumber(goals.length)} doelpunten` }] : []),
-    ...toldApart.map((goal) => ({ content: <Goal goal={goal} home={home} /> })),
+    ...toldApart.map((goal) => ({ content: <ShortGoal {...goal} home={home} /> })),
   ]
 
   return (

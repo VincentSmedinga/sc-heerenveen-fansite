@@ -129,12 +129,6 @@ export type PlayerSeason = {
 
 /** What is read from the database for one person (see `readPlayerSeasonFacts`). */
 export type PlayerSeasonFacts = {
-  /** Goals he scored against us, for a club of his own or after leaving: the match is ours. */
-  againstUs?: readonly {
-    match: CareerMatch
-    minute: null | number
-    stoppage: null | number
-  }[]
   appearances: readonly SeasonAppearance[]
   /**
    * Who gave him an assist: one row for each goal of his with a known assist, with the name in
@@ -384,7 +378,6 @@ export async function readPlayerSeasonFacts(personId: number): Promise<PlayerSea
     fullLineups,
     tables,
     assistGivers,
-    againstUs,
     clubMatches,
   ] = await Promise.all([
     // Every report, finished or not: the minutes count both, the other figures only `klaar`.
@@ -485,20 +478,6 @@ export async function readPlayerSeasonFacts(personId: number): Promise<PlayerSea
       .leftJoin(players, eq(players.id, matchAppearances.playerId))
       .leftJoin(persons, eq(persons.id, players.personId))
       .where(and(eq(matchGoals.ours, true), eq(matchGoals.ownGoal, false), hisGoal)),
-    // A goal against us is a goal of his that is not ours; the match is ours, so its score is.
-    db
-      .select({ ...matchColumns, minute: matchGoals.minute, stoppage: matchGoals.stoppageMinutes })
-      .from(matchGoals)
-      .innerJoin(matches, eq(matches.id, matchGoals.matchId))
-      .innerJoin(clubs, eq(clubs.id, matches.clubId))
-      .where(
-        and(
-          eq(matches.status, 'played'),
-          eq(matchGoals.ours, false),
-          eq(matchGoals.ownGoal, false),
-          eq(matchGoals.personId, personId),
-        ),
-      ),
     // The played matches of his seasons, with the status of the report, for Hoe hij speelde.
     db
       .select({
@@ -560,11 +539,6 @@ export async function readPlayerSeasonFacts(personId: number): Promise<PlayerSea
   })
 
   return {
-    againstUs: againstUs.map((goal) => ({
-      match: matchOf(goal),
-      minute: goal.minute,
-      stoppage: goal.stoppage,
-    })),
     appearances: finished.map((appearance) => {
       const kinds = cardsOf(appearance.id)
 

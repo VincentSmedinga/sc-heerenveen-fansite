@@ -115,29 +115,6 @@
     white-space: normal;
   }
 
-  /*
-   * The score after a goal, as in the timeline of a match: bold, in tabular figures, and in
-   * the colour of what it means for sc Heerenveen. The colour adds to the figures and to the
-   * words that a screen reader hears. It is a copy of `.hf-match-event-score` and its
-   * outcomes in match-timeline.css: change them together.
-   */
-  .hf-top-scorers-score {
-    font-variant-numeric: tabular-nums;
-    font-weight: var(--hf-figure-font-weight);
-  }
-
-  .hf-top-scorers-score-win {
-    color: var(--hf-colour-outcome-win);
-  }
-
-  .hf-top-scorers-score-draw {
-    color: var(--hf-colour-outcome-draw);
-  }
-
-  .hf-top-scorers-score-loss {
-    color: var(--hf-colour-outcome-loss);
-  }
-
   .hf-top-scorers-penalty-legend {
     padding-block-start: var(--hf-space-s);
   }

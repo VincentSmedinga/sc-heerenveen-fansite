@@ -220,8 +220,8 @@ describe('MatchWinnersCard', () => {
         expect.stringMatching(/^FC Proef uit 1–2 8 nov 2025 · Wouter Proefman · 90\+2’ str\.$/),
         expect.stringMatching(/^FC Proef thuis 1–0 12 sep 2025 · Pier Dader · 12’$/),
       ])
-      expect(heard(html)[0]).toContain('8 nov 2025, Wouter Proefman, minuut 90 plus 2, strafschop')
-      expect(heard(html)[1]).toContain('12 sep 2025, Pier Dader, minuut 12')
+      expect(heard(html)[0]).toContain('8 nov 2025, Wouter Proefman, Minuut 90 plus 2, strafschop')
+      expect(heard(html)[1]).toContain('12 sep 2025, Pier Dader, Minuut 12')
       expect(heard(html)[1]).not.toContain('strafschop')
       expect(html).toContain('<time dateTime="2025-11-08">8 nov 2025</time>')
     })
@@ -254,7 +254,7 @@ describe('MatchWinnersCard', () => {
 
       expect(seen(html)).toEqual(['FC Proef thuis 1–0 12 sep 2025 · Pier Dader'])
       expect(html).not.toContain('0e minuut')
-      expect(html).not.toContain('minuut')
+      expect(html).not.toMatch(/minuut/i)
       expect(html).not.toContain('str.')
     })
 
@@ -262,8 +262,8 @@ describe('MatchWinnersCard', () => {
       const html = listOf([{ ...win, minute: null, penalty: true }])
 
       expect(seen(html)).toEqual(['FC Proef thuis 1–0 12 sep 2025 · Pier Dader · str.'])
-      expect(heard(html)[0]).toContain('Pier Dader, strafschop')
-      expect(html).not.toContain('minuut')
+      expect(heard(html)[0]).toContain('Pier Dader, Strafschop')
+      expect(html).not.toMatch(/minuut/i)
     })
 
     it('says what "str." is under the list when a penalty is in it, and only then', () => {

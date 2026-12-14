@@ -155,7 +155,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
             ...(seasons === undefined ? [] : ['seasons']),
             ...(ratings === undefined ? [] : ['ratings']),
             ...(seasons === undefined || career === undefined ? [] : ['career']),
-            ...(against === undefined && aside.against === undefined ? [] : ['against']),
+            ...(against === undefined ? [] : ['against']),
           ],
           toolbar: switchAddress !== undefined,
         })}
@@ -217,16 +217,15 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
             <PlayerCareerCard options={career} seasons={seasons} />
           </Page.Cell>
         )}
-        {against === undefined && aside.against === undefined ? null : (
+        {against === undefined ? null : (
           <Page.Cell area="against">
             <PlayerAgainstCard
-              goalHref={({ competition, round, season }) => asideAddresses.get(season)?.get(`${competition}|${round}`)}
-              goals={aside.against}
               matches={against}
               matchHref={({ competition, round, season }) =>
                 againstAddresses.get(season)?.get(`${competition}|${round}`)
               }
               name={page.name}
+              seasons={(seasons ?? []).map(({ season }) => season)}
             />
           </Page.Cell>
         )}
@@ -275,10 +274,7 @@ export async function playerShortcuts({ searchParams, slug }: { searchParams: Pr
   const seasons = await readSeasons(loaded.page)
   const ratings = seasons === undefined ? undefined : await readRatings(loaded.page)
   const facts = seasons === undefined ? undefined : await readFacts(loaded.page)
-  // The card Tegen ons has the goals against us, the matches from the reports, or both.
-  const against =
-    (await readAgainst(loaded.page)) !== undefined ||
-    (seasons !== undefined && playerAsideOf(seasons, facts ?? {}, loaded.page.line === 'doelman').against !== undefined)
+  const against = (await readAgainst(loaded.page)) !== undefined
   // The card Hoe hij speelde follows the choice, as on the page.
   const options = facts === undefined ? [] : playerCompetitionOptions(facts)
   const only = competitionMembers(options.includes(competition) ? competition : 'all')
@@ -292,11 +288,8 @@ export async function playerShortcuts({ searchParams, slug }: { searchParams: Pr
 }
 
 /** The seasons of the matches the side column shows. */
-function asideSeasons({ against, firstGoal }: PlayerAside) {
-  return [
-    ...(firstGoal === undefined ? [] : [firstGoal.match.season]),
-    ...(against?.goals.map((goal) => goal.match.season) ?? []),
-  ]
+function asideSeasons({ firstGoal }: PlayerAside) {
+  return firstGoal === undefined ? [] : [firstGoal.match.season]
 }
 
 /** The line of a player as a word with a capital, such as `Aanvaller`. */
