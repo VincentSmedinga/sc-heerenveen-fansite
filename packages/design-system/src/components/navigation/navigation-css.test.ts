@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest'
 
 // Without the comments, which mention the rules in words.
 const strip = (text: string) => text.replace(/\/\*.*?\*\//gs, '')
-const css = strip(readFileSync(join(import.meta.dirname, 'navigation.css'), 'utf8'))
+const file = strip(readFileSync(join(import.meta.dirname, 'navigation.css'), 'utf8'))
+// The rules for the screen: the ones for paper come last, and are tested at the end.
+const css = file.slice(0, file.indexOf('@layer hf.print'))
 // The part of the file about the bar of sub-pages, which comes last.
 const sub = css.slice(css.indexOf('  .hf-navigation-bar {'))
 const shortcuts = strip(readFileSync(join(import.meta.dirname, '../page/shortcuts.css'), 'utf8'))
@@ -426,5 +428,13 @@ describe('the button Meer in navigation.css', () => {
     expect(list).not.toMatch(/border|outline|box-shadow/)
     expect(list).toMatch(/\.hf-navigation-link \{\s*display: flex;/)
     expect(rule('.hf-navigation-link')).toContain('min-block-size: 2.75rem;')
+  })
+})
+
+describe('navigation.css on paper', () => {
+  const paper = file.slice(css.length)
+
+  it('has no menu: not the main menu, the footer menu or a bar of sub-pages', () => {
+    expect(paper).toMatch(/\.hf-navigation,\s*\.hf-navigation-bar \{\s*display: none;\s*\}/u)
   })
 })

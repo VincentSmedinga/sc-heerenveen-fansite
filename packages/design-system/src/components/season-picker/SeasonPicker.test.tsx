@@ -117,6 +117,36 @@ describe('SeasonPicker', () => {
     expect(container.innerHTML).toBe('')
   })
 
+  describe('the line for paper', () => {
+    const line = () => document.querySelector('.hf-season-picker-chosen')
+
+    it('says which season the page shows, outside the form, which paper leaves out', () => {
+      render(<SeasonPicker action="/wedstrijden/kies" options={options} value="2025-26" />)
+
+      expect(line()?.textContent).toBe('Seizoen 2025/26')
+      expect(line()?.closest('form')).toBeNull()
+    })
+
+    it('uses the label of a second picker, and a choice that has the word in it alone', () => {
+      render(
+        <SeasonPicker
+          action="/spelers/doelpunten"
+          label="Seizoen"
+          options={[{ label: 'Alle seizoenen', value: 'alle' }, ...options]}
+          value="alle"
+        />,
+      )
+
+      expect(line()?.textContent).toBe('Alle seizoenen')
+    })
+
+    it('is not there when there is no picker', () => {
+      render(<SeasonPicker action="/wedstrijden/kies" options={options.slice(0, 1)} value="2026-27" />)
+
+      expect(line()).toBeNull()
+    })
+  })
+
   describe('with script', () => {
     it('hides the button Toon, which stays in the page for a visitor without script', () => {
       setup()

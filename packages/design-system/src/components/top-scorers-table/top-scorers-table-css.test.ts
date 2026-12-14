@@ -74,3 +74,11 @@ describe('top-scorers-table.css', () => {
     expect(rule('.hf-top-scorers-matches')).toMatch(/--hf-card-line: var\(--hf-colour-border-surface-soft\)/u)
   })
 })
+
+describe('top-scorers-table.css on paper', () => {
+  const paper = css.slice(css.indexOf('@layer hf.print'))
+
+  it('has no column of arrows, neither its head nor its cells', () => {
+    expect(paper).toMatch(/\n {4}\.hf-top-scorers-toggle \{\s*display: none;\s*\}/u)
+  })
+})

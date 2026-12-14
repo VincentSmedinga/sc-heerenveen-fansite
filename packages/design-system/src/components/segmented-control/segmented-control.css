@@ -254,3 +254,68 @@
     }
   }
 }
+
+@layer hf.print {
+  /*
+   * A switch can't be pressed on paper, so only the choice stays, as plain text behind the
+   * name of the group: "Welke wedstrijden · Eredivisie". The track, the thumb, the icons and
+   * the other options go, and a group without a choice says nothing. Firefox applies no
+   * container query on paper, so nothing here depends on one.
+   */
+  @media print {
+    .hf-segmented-control {
+      background: none;
+      display: block;
+      min-block-size: 0;
+      padding-inline: 0;
+
+      &:not(:has(> :is([aria-pressed='true'], [aria-current]))) {
+        display: none;
+      }
+
+      /* The pseudo-element of the thumb on the screen holds the name of the group on paper. */
+      &::before {
+        background: none;
+        block-size: auto;
+        border: 0;
+        box-shadow: none;
+        content: attr(aria-label) ' · ';
+        display: inline;
+        inline-size: auto;
+        position: static;
+        translate: none;
+      }
+
+      > :is(button, a) {
+        display: none;
+
+        &::before {
+          display: none;
+        }
+      }
+
+      > :is([aria-pressed='true'], [aria-current]) {
+        color: var(--hf-colour-text-default);
+        display: inline;
+        font-size: inherit;
+        font-weight: var(--hf-body-font-weight);
+        line-height: inherit;
+        min-block-size: 0;
+        padding-inline: 0;
+        text-decoration: none;
+      }
+
+      .hf-segmented-label {
+        display: inline;
+
+        &::after {
+          display: none;
+        }
+      }
+
+      .hf-icon {
+        display: none;
+      }
+    }
+  }
+}

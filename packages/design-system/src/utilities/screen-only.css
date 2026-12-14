@@ -1,0 +1,14 @@
+/* A utility class: it does one thing, on any element, whatever its component or type style. */
+
+@layer hf.utilities {
+  /*
+   * On the screen only: the element is left off paper. For a block that belongs to no
+   * component, such as a form of filters on a page. A component keeps its own rules for paper
+   * in its own file.
+   */
+  @media print {
+    .hf-screen-only {
+      display: none;
+    }
+  }
+}

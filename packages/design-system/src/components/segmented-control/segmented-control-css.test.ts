@@ -221,3 +221,26 @@ describe('the space below a switch in a card', () => {
     expect(css).not.toMatch(/margin-block/u)
   })
 })
+
+describe('segmented-control.css on paper', () => {
+  const paper = css.slice(css.indexOf('@layer hf.print'))
+
+  it('writes the name of the group in front of the choice, without the thumb', () => {
+    expect(paper).toMatch(/&::before \{[^}]*content: attr\(aria-label\) ' · ';/u)
+    expect(paper).toMatch(/&::before \{[^}]*position: static;/u)
+  })
+
+  it('shows only the choice, also where it is a Button, which is not on paper itself', () => {
+    expect(paper).toMatch(/> :is\(button, a\) \{\s*display: none;/u)
+    expect(paper).toMatch(/> :is\(\[aria-pressed='true'\], \[aria-current\]\) \{[^}]*display: inline;/u)
+  })
+
+  it('says nothing when there is no choice, and leaves the icons out', () => {
+    expect(paper).toMatch(/&:not\(:has\(> :is\(\[aria-pressed='true'\], \[aria-current\]\)\)\) \{\s*display: none;/u)
+    expect(paper).toMatch(/\.hf-icon \{\s*display: none;/u)
+  })
+
+  it('asks no container query, which Firefox does not apply on paper', () => {
+    expect(paper).not.toContain('@container')
+  })
+})

@@ -119,7 +119,8 @@ export default async function MatchSearchPage({ searchParams }: { searchParams: 
             Zoek in de wedstrijden van sc Heerenveen, van de Eredivisie tot de Intertoto Cup.
           </Text>
         </Page.Cell>
-        <Page.Section area="filter" aria-label="Filters">
+        {/* The form is for the screen: on paper the chosen filters stand above the results. */}
+        <Page.Section area="filter" aria-label="Filters" className="hf-screen-only">
           <MatchSearchFilters allClubs={allClubs} filters={filters} seasons={seasons} view={view} />
         </Page.Section>
         <Page.Section area="main" aria-label={start === undefined ? 'Resultaten' : 'Vragen en deze dag'}>

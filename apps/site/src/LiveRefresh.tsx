@@ -257,9 +257,10 @@ export function LiveRefresh({ href, renderedAt, stopAt }: Props) {
       {live &&
         (hydrated ? (
           // Each in a paragraph of its own: they are inline, and the flow of the card spaces
-          // blocks. The switch so stays as wide as its label, which is its click target.
+          // blocks. The switch so stays as wide as its label, which is its click target. On
+          // paper there is nothing to refresh, so only the time of the last update stays.
           <>
-            <Text>
+            <Text className="hf-screen-only">
               <Button
                 appearance="soft"
                 onClick={() => void refresh()}
@@ -270,7 +271,7 @@ export function LiveRefresh({ href, renderedAt, stopAt }: Props) {
                 Ververs nu
               </Button>
             </Text>
-            <Text>
+            <Text className="hf-screen-only">
               <Switch
                 {...{ [controlAttribute]: true }}
                 checked={automatic}
@@ -282,7 +283,7 @@ export function LiveRefresh({ href, renderedAt, stopAt }: Props) {
             </Text>
           </>
         ) : (
-          <Text>
+          <Text className="hf-screen-only">
             <Link href={href}>Ververs nu</Link>
           </Text>
         ))}

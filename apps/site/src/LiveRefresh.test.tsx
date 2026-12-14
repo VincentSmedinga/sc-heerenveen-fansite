@@ -97,6 +97,16 @@ describe('the control of a live match', () => {
     expect(control.children).toHaveLength(1)
   })
 
+  it('leaves the button and the switch off paper, and keeps the time of the last update', () => {
+    render(<Page state={goal} />)
+
+    for (const name of ['button', 'switch'] as const) {
+      expect(screen.getByRole(name).closest('p')?.className).toContain('hf-screen-only')
+    }
+
+    expect(screen.getByText(/Bijgewerkt om/u).className).not.toContain('hf-screen-only')
+  })
+
   it('has the status line right under the time when the match has ended', async () => {
     fetchMock.mockImplementation(() => Promise.resolve(new Response(pageOf({ ...goal, live: false }, 'kaart'))))
     render(<Page state={goal} />)

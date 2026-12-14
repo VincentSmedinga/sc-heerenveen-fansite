@@ -14,3 +14,18 @@ describe('chip.css', () => {
     expect(css).toMatch(/\.hf-chip-cross \{[^}]*flex: none;/)
   })
 })
+
+describe('chip.css on paper', () => {
+  const paper = css.slice(css.indexOf('@layer hf.print'))
+
+  it('shows a chosen filter as plain text, without the cross and the pill', () => {
+    expect(paper).toMatch(/\.hf-chip-cross \{\s*display: none;\s*\}/u)
+    expect(paper).toMatch(
+      /\.hf-chip \{\s*background: none;\s*border: 0;\s*color: var\(--hf-colour-text-default\);\s*display: inline;\s*min-block-size: 0;\s*padding-inline: 0;\s*\}/u,
+    )
+  })
+
+  it("puts the filters one to a line, so two names can't run together", () => {
+    expect(paper).toMatch(/\.hf-chip-list \{\s*display: block;\s*\}/u)
+  })
+})

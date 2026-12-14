@@ -117,3 +117,15 @@
     --hf-round-button-rim: var(--hf-colour-border-on-header-strong);
   }
 }
+
+@layer hf.print {
+  /*
+   * A round button or link shows an icon and does something: the account button, the theme
+   * button and the link to the top. None of them is on paper.
+   */
+  @media print {
+    .hf-round-button {
+      display: none;
+    }
+  }
+}

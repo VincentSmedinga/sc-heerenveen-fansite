@@ -47,3 +47,28 @@
     padding-inline-start: 0;
   }
 }
+
+@layer hf.print {
+  /*
+   * On paper a chosen filter can't be taken away: it is plain text, one to a line, without the
+   * cross, the pill or the colour of a control.
+   */
+  @media print {
+    .hf-chip-list {
+      display: block;
+    }
+
+    .hf-chip {
+      background: none;
+      border: 0;
+      color: var(--hf-colour-text-default);
+      display: inline;
+      min-block-size: 0;
+      padding-inline: 0;
+    }
+
+    .hf-chip-cross {
+      display: none;
+    }
+  }
+}
