@@ -1,4 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { type CareerPeriod, CareerTimeline } from './CareerTimeline'
@@ -86,5 +88,15 @@ describe('CareerTimeline', () => {
     const { container } = render(<CareerTimeline level={2} periods={periods} />)
 
     expect(container.querySelectorAll('svg, img, [role="presentation"]')).toHaveLength(0)
+  })
+})
+
+describe('career-timeline.css', () => {
+  const css = readFileSync(join(import.meta.dirname, 'career-timeline.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
+
+  it('draws the line, the rings and the gap in the colour of the text in forced colours', () => {
+    expect(css).toMatch(
+      /forced-colors: active[\s\S]*\.hf-career-season,\s*\.hf-career-season::before,\s*\.hf-career-gap \{\s*border-color: CanvasText;/u,
+    )
   })
 })

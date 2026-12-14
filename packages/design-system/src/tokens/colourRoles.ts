@@ -8,6 +8,9 @@ import { join } from 'node:path'
 
 const colour = readFileSync(join(import.meta.dirname, 'colour.css'), 'utf8').replace(/\/\*.*?\*\//gs, '')
 
+/** Red, green and blue, from 0 to 255. */
+export type Channels = readonly number[]
+
 /** A scale colour, such as `red-700`, as `#rrggbb`. */
 export const scale = (name: string) => {
   const hex = colour.match(new RegExp(`--hf-colour-${name}: #([0-9a-f]{3,6});`))?.[1] ?? ''
@@ -33,14 +36,31 @@ export const fallback = (name: string) =>
 
 const channel = (value: number) =>
   value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4
-const luminance = (hex: string) => {
+const channelsOf = (hex: string): Channels => {
   const n = Number.parseInt(hex.slice(1), 16)
 
-  return 0.2126 * channel(n >> 16) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255)
+  return [n >> 16, (n >> 8) & 255, n & 255]
 }
 
-/** The WCAG 2.2 contrast ratio between two `#rrggbb` colours. */
-export const contrast = (a: string, b: string) => {
+const luminance = (colour: Channels | string) => {
+  const [red = 0, green = 0, blue = 0] = typeof colour === 'string' ? channelsOf(colour) : colour
+
+  return 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue)
+}
+
+/**
+ * A `#rrggbb` colour at a strength (0 to 1) on a background, as `color-mix(in srgb, …,
+ * transparent)` makes it there. The channels aren't rounded to whole numbers, which would move
+ * the second decimal of a ratio.
+ */
+export const mixOn = (colour: string, background: string, strength: number): Channels => {
+  const under = channelsOf(background)
+
+  return channelsOf(colour).map((value, at) => value * strength + (under[at] ?? 0) * (1 - strength))
+}
+
+/** The WCAG 2.2 contrast ratio between two colours: `#rrggbb`, or the channels of `mixOn`. */
+export const contrast = (a: Channels | string, b: Channels | string) => {
   const [high = 0, low = 0] = [luminance(a), luminance(b)].sort((x, y) => y - x)
 
   return (high + 0.05) / (low + 0.05)

@@ -2,6 +2,8 @@
  * The chart of a season: the form, the bars and two lines of text. The look of the parts is
  * in their own files. The space between the parts is the flow of the chart (hf-flow, see
  * utilities/flow.css), with a utility class where a part keeps closer to the one before it.
+ * It has no colour of its own, so no rule for forced colours: the parts have theirs
+ * (mark-row.css and bar-chart.css).
  */
 
 @layer hf.components {

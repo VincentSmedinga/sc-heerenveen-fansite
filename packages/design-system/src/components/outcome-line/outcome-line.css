@@ -1,7 +1,9 @@
 /*
  * The line of the results: a thin bar next to the text: the whole width in a narrow column,
  * with the text under it, and a fixed width in a wide one. The line is the container; the bar
- * asks it. The bar is the `SplitBar` with the thin height. Its rules name the line too, so they
+ * asks it. The bar is the `SplitBar` with the thin height, and split-bar.css has its colours,
+ * also in forced colours: there the three parts can't differ in colour, and the text says the
+ * numbers. Its rules name the line too, so they
  * beat the thick height of `.hf-split-bar`, which is in the same layer and comes later in
  * index.css.
  */

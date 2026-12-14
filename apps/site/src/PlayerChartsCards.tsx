@@ -125,10 +125,11 @@ export function PlayerHowCard({ how, perMatch }: { how: HowHePlayed; perMatch?: 
 }
 
 /**
- * The card "Wanneer hij scoort": six bars, one per quarter of an hour, and the same numbers as
- * a sentence for a screen reader and for anyone who wants the figure. On a narrow chart only
- * every second or fourth quarter has its minutes under it. A sentence says how many goals have
- * no minute, when there are some.
+ * The card "Wanneer hij scoort": six bars, one per quarter of an hour, and the same numbers in
+ * a table under them, for everyone who wants the figures and for a screen reader, which doesn't
+ * get the bars. On a narrow chart only every second or fourth quarter has its minutes under it,
+ * and the table has them all. A sentence says how many goals have no minute, when there are
+ * some.
  */
 export function PlayerQuartersCard({ quarters: goals }: { quarters: GoalQuarters }) {
   const max = Math.max(1, ...goals.counts)
@@ -144,9 +145,14 @@ export function PlayerQuartersCard({ quarters: goals }: { quarters: GoalQuarters
         bars={goals.counts.map((value) => ({ label: String(value), tone: 'plain', value }))}
         max={max}
       />
-      <Text className="hf-visually-hidden">
-        {quarters.map((quarter, index) => `${joined(quarter)}:\u00A0${goals.counts[index]}`).join(' · ')}
-      </Text>
+      <DataTable
+        caption="Zijn doelpunten per kwartier van de wedstrijd"
+        columns={['Kwartier', tableColumns.goals]}
+        legend={tableLegend([tableColumns.goals])}
+        rows={quarters.map((quarter, index) => ({ cells: [goals.counts[index] ?? 0], header: quarter }))}
+        // A fixed series in its own order, from the first quarter to the last: no sorting.
+        sortable={false}
+      />
       <DataLine missing={[missingData(goals.total - goals.unknown, goals.total, 'de minuut', counted.goals)]} />
     </Card>
   )

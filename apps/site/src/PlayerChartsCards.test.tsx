@@ -34,14 +34,22 @@ describe('PlayerChartsCards', () => {
     expect(html).toContain('<span class="hf-bar-list-value">19</span>')
   })
 
-  it('gives the goals per quarter as text and says how many have no minute', () => {
+  it('gives the goals per quarter in a table to see and says how many have no minute', () => {
     const html = withoutIcons(
       renderToStaticMarkup(<PlayerQuartersCard quarters={{ counts: [12, 10, 10, 6, 5, 7], total: 52, unknown: 2 }} />),
     )
+    const rows = [...html.matchAll(/<tr[^>]*><th scope="row"[^>]*>([^<]+)<\/th><td[^>]*>([^<]+)<\/td><\/tr>/g)]
 
-    expect(html.replaceAll(/\u2060/gu, '').replaceAll('\u00A0', ' ')).toContain(
-      '1–15: 12 · 16–30: 10 · 31–45: 10 · 46–60: 6 · 61–75: 5 · 76–90: 7',
-    )
+    expect(rows.map(([, quarter, count]) => `${quarter}: ${count}`)).toEqual([
+      '1–15: 12',
+      '16–30: 10',
+      '31–45: 10',
+      '46–60: 6',
+      '61–75: 5',
+      '76–90: 7',
+    ])
+    // The figures are text to see: the line that only a screen reader got is gone.
+    expect(html).not.toMatch(/<p class="[^"]*hf-visually-hidden/u)
     expect(html).toContain('Van 2 van de 52 doelpunten kennen we de minuut niet.')
   })
 

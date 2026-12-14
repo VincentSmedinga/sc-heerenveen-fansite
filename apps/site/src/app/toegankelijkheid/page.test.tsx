@@ -81,10 +81,15 @@ describe('the page Toegankelijkheid', () => {
     expect(html).not.toMatch(/<[ou]l/)
   })
 
-  it('says that the pages do not scroll sideways with large text, and names no open problem', () => {
+  it('says that the pages do not scroll sideways with large text, and names no problem with that', () => {
     expect(html).toContain('ook op 320 pixels breed met tekst op 200% of een ruimere tekstafstand.')
     expect(html).not.toContain('Wel lopen')
     expect(plain).not.toMatch(/zijwaarts, net als/)
+  })
+
+  it('says where colour is still the only difference, and that the figures of a chart are text too', () => {
+    expect(html).toContain('In sommige grafieken en bij gele en rode kaarten is kleur nog het enige verschil.')
+    expect(html).toContain('De cijfers van grafieken staan ook als tekst.')
   })
 
   it('links only to the editors by email', () => {
@@ -100,7 +105,7 @@ describe('the page Toegankelijkheid', () => {
   })
 
   it('shows the date of the statement in a time element with the full date', () => {
-    expect(html).toContain('<time dateTime="2026-12-13">13 december 2026</time>')
+    expect(html).toContain('<time dateTime="2026-12-14">14 december 2026</time>')
   })
 
   it('writes the club as sc Heerenveen', () => {

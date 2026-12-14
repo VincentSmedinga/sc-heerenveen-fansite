@@ -22,6 +22,10 @@ describe('match-penalty-series.css', () => {
     )
   })
 
+  it('keeps the box of a kick in forced colours', () => {
+    expect(css).toMatch(/forced-colors: active[\s\S]*\.hf-match-penalty-kick \{\s*border-color: CanvasText;/u)
+  })
+
   it('leaves an open space before the deciding rounds', () => {
     expect(css).toMatch(/\.hf-match-penalty-deciding \{\s*margin-inline-start: var\(--hf-space-s\)/u)
   })

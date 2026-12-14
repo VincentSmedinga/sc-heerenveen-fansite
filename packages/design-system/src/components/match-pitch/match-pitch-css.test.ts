@@ -218,12 +218,29 @@ describe('pitch-player.css', () => {
       /forced-colors: active[\s\S]*\.hf-pitch-player-disc-theirs\.hf-pitch-player-disc-club \.hf-pitch-player-number \{\s*background-color: Canvas;/u,
     )
     expect(pitch).toMatch(
-      /forced-colors: active[\s\S]*\.hf-match-pitch-swatch-club \{\s*background-color: transparent;\s*border-color: CanvasText;/u,
+      /forced-colors: active[\s\S]*\.hf-match-pitch-swatch \{\s*background-color: Canvas;\s*border: 1px solid CanvasText;/u,
     )
   })
 
   it('keeps the ring and the disc visible in forced colours', () => {
-    expect(player).toMatch(/@media \(forced-colors: active\)/u)
-    expect(player).toMatch(/Highlight/u)
+    const forced = player.slice(player.indexOf('@media (forced-colors: active)'))
+
+    // A gradient and a shadow are dropped there: a mask cuts the arc, and the rim is a border.
+    expect(forced).toMatch(/\.hf-pitch-player-ring \{\s*background: GrayText;/u)
+    expect(forced).toMatch(
+      /\.hf-pitch-player-ring::after \{\s*background-color: Highlight;[^}]*mask: conic-gradient\([^;]*--hf-ring-length/u,
+    )
+    expect(forced).toMatch(/\.hf-pitch-player-number \{[^}]*border: 1px solid CanvasText;/u)
+  })
+
+  it('keeps ours and theirs apart in forced colours, on the pitch and in the legend', () => {
+    // Not filled: the browser draws a box behind the number, so a heavier rim marks ours.
+    expect(player).toMatch(
+      /forced-colors: active[\s\S]*\.hf-pitch-player-disc-ours \.hf-pitch-player-number \{\s*border-width: 3px;/u,
+    )
+    expect(pitch).toMatch(/forced-colors: active[\s\S]*\.hf-match-pitch-swatch-ours \{\s*border-width: 3px;/u)
+    expect(pitch).toMatch(
+      /forced-colors: active[\s\S]*\.hf-match-pitch-legend-disc \{\s*background-color: Canvas;\s*border: 3px solid CanvasText;\s*color: CanvasText;\s*outline: 2px solid Highlight;/u,
+    )
   })
 })

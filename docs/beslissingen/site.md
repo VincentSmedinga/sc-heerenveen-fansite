@@ -4797,6 +4797,7 @@
 - **Later:** zie _De grafieken van een speler staan in de zijkolom, in zachte kaarten_ (11 november 2026): de kaarten staan niet meer onder de loopbaan, en het spoor van een balk heeft op een zacht vlak de tint van het spoor van de schakelaar.
 - **Later:** zie _Een balk die een aantal toont is groen_ in `designsysteem.md` (24 november 2026): de balken zijn niet meer blauw maar groen, en het token `--hf-colour-chart-bar` bestaat niet meer.
 - **Later:** zie _`OutcomeBar` wordt `SplitBar`, een balk in delen die zijn getallen kan tonen_ in `designsysteem.md` (4 december 2026): de balk van de uitslagen is een `SplitBar` met de aantallen erin.
+- **Later:** zie _De regels voor grafieken staan in een hoofdstuk van de checklist, en een test meet de tonen_ in `designsysteem.md` (2 december 2026): de getallen per kwartier staan in een zichtbare tabel onder de grafiek, en de verborgen tekst is weg.
 - **Alternatieven:** altijd alle drie de kaarten tonen; de kwartieren als tabel; de getallen als zichtbare regel onder de grafiek; het groen van een winst voor de balken (het ontwerp heeft blauw, en groen betekent winst).
 
 ## Een wedstrijd telt voor een speler alleen als hij op het veld stond

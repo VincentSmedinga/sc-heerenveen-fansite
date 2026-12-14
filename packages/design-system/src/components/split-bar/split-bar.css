@@ -94,13 +94,22 @@
   }
 
   /*
-   * In forced colours a background colour is replaced, unless it is a system colour. The number
-   * takes the colour of the canvas, so it stays readable on the part.
+   * In forced colours a background colour is replaced, unless it is a system colour. A part
+   * without a number is filled with the colour of the text. The browser draws a box behind
+   * text, so a part with a number is open with a rim, or the box would hide the number. Every
+   * part looks the same: the system has no colours that are sure to differ from each other, so
+   * the parts keep their order and the gap between them, and the numbers or the sentence beside
+   * the bar say which is which. A second sign would tell them apart (issues 1875 and 1876).
    */
   @media (forced-colors: active) {
     .hf-split-bar-part {
       background-color: CanvasText;
-      color: Canvas;
+    }
+
+    .hf-split-bar-numbers .hf-split-bar-part {
+      background-color: Canvas;
+      border: 2px solid CanvasText;
+      color: CanvasText;
     }
 
     .hf-split-bar-swatch {

@@ -132,6 +132,12 @@ describe('ScoreGrid', () => {
 describe('the look of the grid', () => {
   const css = readFileSync(join(import.meta.dirname, 'score-grid.css'), 'utf8').replace(/\/\*.*?\*\//gs, '')
 
+  it('writes the dash and an empty score in the colour of the text in forced colours', () => {
+    expect(css).toMatch(
+      /forced-colors: active[\s\S]*\.hf-score-grid-dash,\s*\.hf-score-grid-value\[data-empty\] \{\s*color: CanvasText;/,
+    )
+  })
+
   it('keeps four columns that can shrink, so a long club name breaks instead of pushing the fields out', () => {
     expect(css).toContain('grid-template-columns: max-content minmax(0, 1fr) 1rem minmax(0, 1fr);')
     // The name breaks as body.css says, and never with a hyphen.
