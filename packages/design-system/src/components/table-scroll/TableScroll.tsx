@@ -93,7 +93,8 @@ const leastPaperZoom = 0.8
 /**
  * How much smaller the table has to be on paper, in `--hf-table-paper-zoom` on the block, which
  * only the rules for paper use (data-table.css). The block gets the room of the paper for a
- * moment, so the table folds and wraps as it does there. A table that then fits keeps its
+ * moment, so the table folds and wraps as it does there, and the columns behind a button
+ * (`DataTable.More`) show, because paper has them all. A table that then fits keeps its
  * size. One that is still wider than that room shrinks to it, but not below `leastPaperZoom`.
  * On paper its names keep the least width they have on a phone, so it is measured once more
  * with that width, and it gets `data-paper`, which gives the names that width there. CSS can't
@@ -106,11 +107,20 @@ const fitToPaper = (block: HTMLElement) => {
     return
   }
 
+  // The rules that hide columns behind a button go by the width of the block of that button,
+  // which stays as it is on screen. So it opens for the moment of measuring.
+  const more = block.closest('.hf-data-table-more')
+
   // With `names`, the names have their least width on paper (data-table.css). The value of
   // `data-measuring` says so only while this measures, never while `tableFits` does.
   const widthOnPaper = ({ names = false } = {}) =>
     measure(block, () => {
       const { inlineSize } = block.style
+      const closed = more?.hasAttribute('data-open') === false
+
+      if (closed) {
+        more.setAttribute('data-open', '')
+      }
 
       if (names) {
         block.setAttribute('data-measuring', 'paper')
@@ -119,6 +129,10 @@ const fitToPaper = (block: HTMLElement) => {
       block.style.inlineSize = `${paperRoom}px`
       const { offsetWidth } = table
       block.style.inlineSize = inlineSize
+
+      if (closed) {
+        more.removeAttribute('data-open')
+      }
 
       return offsetWidth
     })

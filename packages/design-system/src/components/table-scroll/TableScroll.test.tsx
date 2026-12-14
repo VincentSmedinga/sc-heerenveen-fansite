@@ -238,6 +238,34 @@ describe('TableScroll', () => {
     })
 
     it.each([
+      { name: 'closed', open: undefined },
+      { name: 'open', open: '' },
+    ])('counts the columns behind a button, and leaves it $name', ({ open }) => {
+      const shown: boolean[] = []
+
+      vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) {
+        shown.push(this.closest('.hf-data-table-more')!.hasAttribute('data-open'))
+
+        return 600
+      })
+
+      const { container } = render(
+        <div className="hf-data-table-more" data-open={open}>
+          <TableScroll className="hf-table-container" label="De clubs">
+            <table className="hf-data-table" />
+          </TableScroll>
+        </div>,
+      )
+
+      act(() => {
+        window.dispatchEvent(new Event('beforeprint'))
+      })
+
+      expect(shown).toEqual([true, true])
+      expect(container.querySelector('.hf-data-table-more')!.getAttribute('data-open')).toBe(open ?? null)
+    })
+
+    it.each([
       { expected: '0.99', width: 559 },
       { expected: '0.88', width: 631 },
       { expected: '0.84', width: 663 },

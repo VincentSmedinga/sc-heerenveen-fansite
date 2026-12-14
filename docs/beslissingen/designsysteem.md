@@ -7184,6 +7184,7 @@
   - **Niets vast en niets verborgen:** de regels die kolommen vastzetten of achter "Toon meer" verbergen, staan in `@media screen`.
     Op papier zijn alle kolommen er, zonder de knop.
   - **Kleiner:** `TableScroll` meet bij `beforeprint` elke tabel in een eigen schuifvlak op 558 pixels, de ruimte in een kaart op A4 staand met marges van 1,27 cm.
+    De kolommen achter "Toon meer" (`DataTable.More`) tellen daarbij mee.
     Is de tabel dan breder, dan krijgt ze `zoom`, tot niet minder dan 80 procent.
     Een tabel die past, houdt haar maat.
   - **Namen op één regel:** een te brede tabel met vaste kolommen houdt voor de namen 8 em vrij, zoals op een telefoon.
