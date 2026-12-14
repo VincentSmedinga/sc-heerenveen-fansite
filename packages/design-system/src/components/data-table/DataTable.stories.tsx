@@ -7,6 +7,7 @@ import { formatNumber } from '../../number'
 import { BarChart } from '../bar-chart/BarChart'
 import { Bar, BarPlace } from '../bar/Bar'
 import { Card } from '../card/Card'
+import { keepOpenTables, widenStage } from '../card/openTables'
 import { Heading } from '../heading/Heading'
 import { Link } from '../link/Link'
 import { PlayerName } from '../player-name/PlayerName'
@@ -890,17 +891,25 @@ export const MoreColumnsLongNames = meta.story({
     // The page does not scroll sideways.
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
 
-    // The image of a card is a copy of it (CardShare), which keeps `data-open`. There a name
-    // wraps as in a closed table, because an image can't scroll to the last column.
+    // The image of a card is a copy of it (CardShare) on a stage. An image can't scroll, so
+    // with a table that was opened, as here, the names stay whole and the image gets wider.
     const card = names.closest('.hf-card')!
     const copy = card.cloneNode(true) as HTMLElement
+    const stage = document.createElement('div')
+    keepOpenTables(card, copy)
     copy.classList.add('hf-card-share-copy')
-    card.after(copy)
+    stage.className = 'hf-card-share-stage'
+    stage.append(copy)
+    card.after(stage)
 
     try {
-      await expect(copy.querySelector('tbody th')).toHaveStyle({ overflowWrap: 'anywhere' })
+      widenStage(stage)
+      const [block] = copy.querySelectorAll<HTMLElement>('.hf-table-scroll')
+
+      await expect(brokenWords(block!.querySelectorAll('th, td'))).toEqual([])
+      await expect(block!.scrollWidth).toBeLessThanOrEqual(block!.clientWidth)
     } finally {
-      copy.remove()
+      stage.remove()
     }
 
     // With normal letters the flag stays beside the name.

@@ -19,8 +19,8 @@ import { classNames } from '../classNames'
  * a table that scrolls sideways, and the CSS only hides columns once the script has run.
  * With all columns, opened, without JavaScript or where the room is, a name in the first column
  * breaks only between words or at a hyphen, unless a word is wider than the block of the table.
- * A table that does not fit then scrolls in that block. Not in the image of a card, which can't
- * scroll, and not with columns behind the button.
+ * A table that does not fit then scrolls in that block. The image of a card can't scroll, so
+ * with an opened table it gets wider (see openTables.ts). Not with columns behind the button.
  * A column with `more: 'narrow'` or `more: 'narrowest'` goes behind the button only where the
  * block is narrower still (see data-table.css), so a table that is too wide for a phone loses
  * one column at a time and no more than it must; the legend and its full stop follow.
