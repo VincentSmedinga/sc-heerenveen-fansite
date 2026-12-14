@@ -1,0 +1,56 @@
+'use client'
+
+import { Text } from '@fansite/design-system'
+import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
+
+const siteName = 'sc Heerenveen Fansite'
+
+/**
+ * The parameters that hold a code for logging in or for a link in a mail, so they never go on
+ * paper: the token of the links to log in, sign up and change an address, the code of the link
+ * that turns a reminder off, and the reference of a login that waits for its code. A new
+ * parameter of that kind goes here too.
+ */
+const secretParameters = ['token', 'code', 'ref']
+
+/** The address as the address bar has it, without the parameters that hold a code. */
+export function paperAddress(href: string) {
+  const address = new URL(href)
+
+  // Only when it is there: a delete writes the whole query again, also when nothing goes.
+  for (const name of secretParameters) {
+    if (address.searchParams.has(name)) {
+      address.searchParams.delete(name)
+    }
+  }
+
+  return address.href
+}
+
+/**
+ * The line at the foot of a printed page that says where it comes from: the name of the site
+ * and the address of the page. It is only on paper (`hf-print-only`). The address is read when
+ * the browser starts to print, so it is the one of that moment, also after a visit to another
+ * page or another choice inside the site. Without JavaScript the line has the name alone. The
+ * date and the page numbers are for the browser.
+ */
+export function PrintSource() {
+  const [address, setAddress] = useState<string>()
+
+  useEffect(() => {
+    // The browser takes its picture of the page when the listener is done, so the line is
+    // rendered at once (`flushSync`).
+    const write = () => flushSync(() => setAddress(paperAddress(window.location.href)))
+
+    window.addEventListener('beforeprint', write)
+
+    return () => window.removeEventListener('beforeprint', write)
+  }, [])
+
+  return (
+    <Text appearance="meta" className="hf-print-only">
+      {address === undefined ? siteName : `${siteName} – ${address}`}
+    </Text>
+  )
+}

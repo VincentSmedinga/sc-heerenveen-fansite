@@ -7163,6 +7163,8 @@
 - **Later:** `TableScroll` meet een tabel voor papier terwijl de pagina nog op het scherm is, en de regel die daarbij hoort, staat daarom in `hf.components` (#2112); zie _Op papier schuift een tabel niet, en een te brede tabel wordt kleiner_.
 - **Later:** een blok dat bij geen component hoort en niet op papier mag, krijgt de klasse `hf-screen-only` (14 december 2026, #2111).
   Die regel voor papier staat in `hf.utilities`, in `src/utilities/screen-only.css`; zie _Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst_.
+- **Later:** een regel die alleen op papier mag, krijgt de klasse `hf-print-only` (14 december 2026, #2114).
+  Die staat in `hf.utilities`, in `src/utilities/print-only.css`; zie _Elke afdruk eindigt met de naam van de site en het adres van de pagina_ in `site.md`.
 
 ## Op papier zijn de pagina, de kaarten en de spelerslijst gewone blokken
 
