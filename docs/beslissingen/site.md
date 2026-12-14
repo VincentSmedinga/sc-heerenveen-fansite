@@ -891,6 +891,7 @@
 - **Alternatieven:** alleen inklappen bij veel pagina's (twee vormen om te leren, en de grens is willekeurig); "Bron: Wikipedia (CC BY-SA 4.0)" met een link in de `summary` (een klik doet twee dingen); de pagina's weglaten (de licentie vraagt een aanduiding van de auteurs, en die staat in de link naar het artikel).
 - **Later:** zie _De uitklap van de bronvermelding van Wikipedia gaat zacht open en dicht_.
   De uitklap springt niet meer, maar gaat over met zijn hoogte en zijn doorzichtigheid.
+- **Later:** zie _Op papier staan uitklappers en ingekorte lijsten open_ in `designsysteem.md` (14 december 2026, #2110): dicht geldt voor het scherm, op papier staat de uitklap open.
 
 ## De uitklap van de bronvermelding van Wikipedia gaat zacht open en dicht
 

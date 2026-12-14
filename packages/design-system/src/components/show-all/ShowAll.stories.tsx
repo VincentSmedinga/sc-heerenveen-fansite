@@ -101,7 +101,7 @@ const meta = preview.meta({
         component: [
           'Toont de eerste regels van een tabel of lijst, met een knop voor de rest. Met `narrow` doet hij dat alleen op een smal blok, en heeft een breed blok alle regels. Het blijft één lijst: één bijschrift, één legenda, en sorteren gaat over alle regels.',
           'Kies dit als de rest van dezelfde lijst komt. Kies een `Disclosure` als er iets anders achter zit, zoals uitleg, een tabel bij een grafiek of een actie.',
-          'Zonder JavaScript staan alle regels er en is er geen knop.',
+          'Zonder JavaScript en op papier staan alle regels er en is er geen knop.',
         ].join('\n'),
       },
       page: ControlsDocsPage,

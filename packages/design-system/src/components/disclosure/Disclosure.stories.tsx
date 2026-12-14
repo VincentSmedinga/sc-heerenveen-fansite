@@ -28,6 +28,7 @@ const meta = preview.meta({
           'Een blok dat open- en dichtklapt, voor wat de meeste bezoekers niet nodig hebben, zoals een actie die je niet snel doet.',
           'Het is een `details` met een samenvatting, dus het werkt zonder JavaScript en met het toetsenbord.',
           'De samenvatting zegt wat erachter zit.',
+          'Op papier staat het blok open, met de samenvatting erboven.',
           'Zonder rand past het als knop in een cel van een tabel of onder een regel tekst.',
         ].join('\n'),
       },
