@@ -7190,6 +7190,9 @@
   De schijf die het midden afdekt, blijft.
 - **Later:** Firefox past een containerquery op papier wel toe, maar deelt de pagina daarna niet opnieuw in (14 december 2026, #2121).
   De grafieken hebben er nu hun getallen en namen; zie _In Firefox hebben grafieken op papier dezelfde getallen en namen als in Chrome_.
+- **Later:** op papier van 40 rem of breder ligt in Firefox het veld van een wedstrijd, met de teams naast elkaar, net als in Chrome (14 december 2026, #2138).
+  De tegenstander boven en sc Heerenveen onder geldt daar nog op smaller papier.
+  Zie _Op papier krijgt Firefox de brede vorm van een wedstrijd vanaf het begin_.
 
 ## Op papier staan uitklappers en ingekorte lijsten open
 
@@ -7373,3 +7376,39 @@
   De tekening neemt geen ruimte in, dus op papier ziet de kaart er hetzelfde uit.
 - **Nadeel:** Playwright drukt niet af in Firefox, dus een test houdt alleen de regel vast en ziet de afdruk niet.
 - **Alternatieven:** de tekening in Firefox laten staan (dan verschillen de browsers weer); het vak houden zonder masker en achtergrond (dat hielp niet).
+- **Later:** een pagina van een wedstrijd hangt op papier van 40 rem of breder niet meer van deze regel af (14 december 2026, #2138).
+  De regel blijft; zie _De regel voor de tekening op een kaart van een spel blijft staan_.
+
+## Op papier krijgt Firefox de brede vorm van een wedstrijd vanaf het begin
+
+- **Datum:** 14 december 2026
+- **Besluit:** op papier van 40 rem of breder krijgt Firefox de brede vorm van een wedstrijd vanaf het begin (#2138).
+  Het gaat om de kop, het veld, het verloop, de wissels en de vorige en volgende wedstrijd.
+  De regels staan in `hf.print`, achter `@supports (-moz-appearance: none)`, dus alleen Firefox leest ze.
+- **Waarom:** Firefox past een containerquery op papier wel toe, maar deelt de pagina daarna niet opnieuw in.
+  Zonder kaart van een spel drukte Firefox 162 een wedstrijd af zonder namen en uitslag, met een rechtop veld.
+  Met de brede vorm vanaf het begin hoeft Firefox niets opnieuw in te delen.
+  Een mediaquery telt 40 rem in de tekstgrootte van de lezer, en op papier is de tekst 87,5 procent daarvan.
+  Vanaf die grens is de plek voor de wedstrijd ten minste 40 rem breed.
+- **Nadeel:** deze regels staan twee keer in de CSS, en een test houdt ze gelijk.
+  Playwright drukt niet af in Firefox, dus alleen een controle met de hand ziet of het blijft werken.
+  Op smaller papier, zoals A5, verandert er niets.
+- **Alternatieven:** een onzichtbaar vakje op elke pagina (herstelt alleen de eerste twee afdrukken van een sessie); `container-type: normal` (dan komt de indeling van een telefoon op papier); de gewone regels en de containerquery omdraaien (dat verbouwt ook het scherm, en dan gaat A5 mis).
+
+## In Firefox is de hoogte van het liggende veld op papier een maat in rem
+
+- **Datum:** 14 december 2026
+- **Besluit:** in de regels voor Firefox is de hoogte van het liggende veld een deel van 40 rem, of van 20 rem met één team (#2138).
+  Op het scherm en in andere browsers blijft het een deel van de breedte van het veld, in `cqw`.
+- **Waarom:** zonder containerquery kent Firefox de breedte van het veld niet, en dan werd het veld ongeveer twee keer te hoog.
+  Op dit papier is het veld steeds ongeveer 40 rem breed.
+- **Nadeel:** verandert de breedte van de kaart op papier, dan moet deze maat mee.
+- **Alternatieven:** een vaste verhouding met `aspect-ratio` (de rijen van het veld rekenen met de hoogte).
+
+## De regel voor de tekening op een kaart van een spel blijft staan
+
+- **Datum:** 14 december 2026
+- **Besluit:** de tekening op een kaart van een spel blijft op papier `visibility: hidden` (#2138).
+- **Waarom:** een pagina van een wedstrijd heeft de regel niet meer nodig.
+  Andere pagina's met zo'n kaart hebben we niet zonder haar geprobeerd.
+- **Alternatieven:** terug naar `display: none` (dan moeten we elke pagina met zo'n kaart opnieuw in Firefox nakijken).

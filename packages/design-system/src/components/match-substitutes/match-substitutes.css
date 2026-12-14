@@ -106,3 +106,17 @@
     }
   }
 }
+
+/*
+ * Firefox does not lay paper out again after a container query: it gets the two columns from
+ * the start on paper of 40 rem or more (see match-header.css).
+ */
+@layer hf.print {
+  @media print and (width >= 40rem) {
+    @supports (-moz-appearance: none) {
+      .hf-match-substitutes-columns:not(:has(> :only-child)) {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  }
+}

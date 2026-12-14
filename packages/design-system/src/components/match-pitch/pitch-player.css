@@ -271,3 +271,17 @@
     }
   }
 }
+
+/*
+ * Firefox does not lay paper out again after a container query: on paper of 40 rem or more the
+ * lying pitch of a match is wide enough for "eruit 62'" (see match-header.css).
+ */
+@layer hf.print {
+  @media print and (width >= 40rem) {
+    @supports (-moz-appearance: none) {
+      .hf-match-pitch .hf-pitch-player-off {
+        display: block;
+      }
+    }
+  }
+}
