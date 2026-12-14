@@ -26,7 +26,7 @@
     "typecheck": "tsc -b"
   },
   "devDependencies": {
-    "@types/node": "24.19.4",
+    "@types/node": "24.19.5",
     "esbuild": "0.28.2",
     "prettier": "3.10.2",
     "vitest": "5.1.2"
