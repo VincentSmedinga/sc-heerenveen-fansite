@@ -28,6 +28,7 @@ const base = {
 } as const
 
 export const matchData: MatchData = {
+  announcements: [],
   coaches: [],
   edited: false,
   groupStandings: [],

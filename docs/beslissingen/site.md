@@ -1810,6 +1810,7 @@
   De kaart Wedstrijden heeft sindsdien één soort regel, `Match`, voor de komende en de gespeelde wedstrijden; een komende wedstrijd valt nog altijd op omdat hij geen uitslag heeft.
 - **Later:** de volgorde van de wedstrijden die nog komen is op de kaart Wedstrijden van een club omgekeerd (zie _De kaart Wedstrijden van een club heeft een keuze Alle, Thuis en Uit en toont de wedstrijden die nog komen van ver naar dichtbij_, 19 november 2026): de verst weg eerst, de eerstvolgende laatst.
   Programma houdt de eerstvolgende bovenaan, en `upcomingOf` geeft hem nog zo; de kaart draait hem om.
+- **Later:** zie _Alleen de kaart Programma toont de aankondiging_ (14 december 2026): Programma heeft ook wedstrijden met twee mogelijke tegenstanders, die niet op de pagina van een club staan.
 
 ## De balk van Statistieken komt uit een slot van de layout en houdt het seizoen en de keuze vast
 
@@ -11563,3 +11564,21 @@
 - **Waarom:** de twee zinnen van eerder telden verschillende dingen.
   De doelpunten tellen ook wedstrijden mee waarvan we de opstelling niet kennen.
 - **Alternatieven:** ook het aantal wedstrijden noemen.
+
+## Alleen de kaart Programma toont de aankondiging
+
+- **Datum:** 14 december 2026
+- **Besluit:** een wedstrijd met twee mogelijke tegenstanders staat als gewone regel in de kaart Programma, op volgorde van datum (#1980).
+  De homepage, de wedstrijdpagina's, de pagina's van de clubs, Fans, het zoeken, de cijfers, Historie en het beheer tonen hem niet.
+  De regel verdwijnt op hetzelfde moment als een gewone wedstrijd, en komt niet bij de uitslagen.
+- **Waarom:** in beide gevallen die we kennen kwam er eerst een competitiewedstrijd, dus de volgende wedstrijd op de homepage verandert niet.
+  Zonder rij in `matches` is er ook geen pagina en geen prognose.
+  Er kan dus niets breken als Wikipedia de club noemt.
+- **Alternatieven:** ook op de homepage; een eigen pagina voor de wedstrijd.
+
+## De clubs in een aankondiging krijgen geen link
+
+- **Datum:** 14 december 2026
+- **Besluit:** de regel van een aankondiging in Programma heeft geen link, niet naar een wedstrijdpagina, een club of een spel van Fans (#1980).
+- **Waarom:** een regel in het programma linkt alleen naar de pagina van de wedstrijd, en die is er niet.
+- **Alternatieven:** elke club apart linken (dat vraagt twee extra kolommen en een andere regel).

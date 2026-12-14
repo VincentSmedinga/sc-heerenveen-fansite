@@ -30,8 +30,21 @@ export { findTemplates, linkTarget, months, readMatch, withoutRefn }
  */
 export type LeftOut = { competition: Competition; message: string; round: null | string }
 
+/**
+ * A match of ours without a score whose opponent is still one of two clubs (#1980), as in
+ * `[[Excelsior '31]] of [[N.E.C.]]`. It is not a match yet: the import keeps it apart, in
+ * `match_announcements`, until Wikipedia names one club. `opponent` is the text of the page
+ * without its links, and an away match has no stadium.
+ */
+export type ReadAnnouncement = Pick<
+  ReadMatch,
+  'competition' | 'home' | 'kickoffAt' | 'matchDate' | 'opponent' | 'round' | 'stadium'
+> & { dateText: string }
+
 export type ReadProgramme =
   | {
+      /** The matches of ours without a score whose opponent is still one of two clubs. */
+      announcements?: ReadAnnouncement[]
       /** Whether the page has any Footballbox2 template at all. */
       hasTemplates: boolean
       kind: 'read'
@@ -291,7 +304,7 @@ export function readCup(text: string): ReadProgramme {
   }
 
   const matches: ReadMatch[] = []
-  const leftOut: LeftOut[] = []
+  const aside: SetAside = { announcements: [], leftOut: [] }
   const problems: string[] = []
 
   for (const box of boxes.filter((found) => isOurs(found) && !isRestOfStopped(found, boxes))) {
@@ -302,7 +315,7 @@ export function readCup(text: string): ReadProgramme {
     if (typeof match !== 'string') {
       matches.push(match)
     } else if (isUnplayed(box, rest)) {
-      leftOut.push({ competition: 'KNVB Beker', message: match, round })
+      setAside(aside, box, { competition: 'KNVB Beker', message: match, round })
     } else {
       problems.push(match)
     }
@@ -310,7 +323,7 @@ export function readCup(text: string): ReadProgramme {
 
   return problems.length > 0
     ? { kind: 'error', message: problems.join('; ') }
-    : { hasTemplates: true, kind: 'read', lastPlayedOn: null, leftOut, matches }
+    : { ...aside, hasTemplates: true, kind: 'read', lastPlayedOn: null, matches }
 }
 
 /**
@@ -420,7 +433,7 @@ export function readLeague(text: string, season?: string): ReadProgramme {
   }
 
   const matches: ReadMatch[] = []
-  const leftOut: LeftOut[] = []
+  const aside: SetAside = { announcements: [], leftOut: [] }
   const problems: string[] = []
   let lastPlayedOn: null | string = null
 
@@ -445,7 +458,7 @@ export function readLeague(text: string, season?: string): ReadProgramme {
       if (typeof match !== 'string') {
         matches.push(match)
       } else if (isUnplayed(box, rest)) {
-        leftOut.push({ competition: 'Eredivisie', message: match, round: round.name })
+        setAside(aside, box, { competition: 'Eredivisie', message: match, round: round.name }, season)
       } else {
         problems.push(match)
       }
@@ -454,7 +467,7 @@ export function readLeague(text: string, season?: string): ReadProgramme {
 
   return problems.length > 0
     ? { kind: 'error', message: problems.join('; ') }
-    : { hasTemplates: true, kind: 'read', lastPlayedOn, leftOut, matches }
+    : { ...aside, hasTemplates: true, kind: 'read', lastPlayedOn, matches }
 }
 
 /**
@@ -556,7 +569,7 @@ export function readPlayoffs(text: string): ReadProgramme {
     .map(({ index, title }) => ({ index, title: plain(title) }))
   const boxes = findTemplates(section.text, /\{\{\s*Footballbox2\s*(?=\||\n)/giu)
   const matches: ReadMatch[] = []
-  const leftOut: LeftOut[] = []
+  const aside: SetAside = { announcements: [], leftOut: [] }
   const problems: string[] = []
 
   for (const box of boxes.filter((found) => isOurs(found) && !isRestOfStopped(found, boxes))) {
@@ -568,7 +581,7 @@ export function readPlayoffs(text: string): ReadProgramme {
     if (typeof match !== 'string') {
       matches.push(match)
     } else if (isUnplayed(box, rest)) {
-      leftOut.push({ competition, message: match, round })
+      setAside(aside, box, { competition, message: match, round })
     } else {
       problems.push(match)
     }
@@ -576,7 +589,7 @@ export function readPlayoffs(text: string): ReadProgramme {
 
   return problems.length > 0
     ? { kind: 'error', message: problems.join('; ') }
-    : { hasTemplates: boxes.length > 0, kind: 'read', lastPlayedOn: null, leftOut, matches }
+    : { ...aside, hasTemplates: boxes.length > 0, kind: 'read', lastPlayedOn: null, matches }
 }
 
 /**
@@ -880,6 +893,14 @@ function hasResult(box: Template): boolean {
   return !['none', 'postponed'].includes(parseScore(box.params.get('score') ?? '').kind)
 }
 
+/**
+ * Whether a value names two linked clubs with `of` between them: the winner of a match still to
+ * be played (#1979). Bold, italics and a footnote mark between the two don't hide it.
+ */
+function hasTwoClubs(value: string): boolean {
+  return /\]\]\s*of\s*\[\[/u.test(value.replace(/<sup\b[^>]*>[\s\S]*?<\/sup>|'{2,}/giu, ''))
+}
+
 /** What a header cell stands for: the abbreviation of `{{afkorting|gs|...}}`, or its text. */
 function headerKey(cell: string): string {
   const abbreviation = /^\{\{\s*afkorting\s*\|([^|}]*)/iu.exec(cell)?.[1]
@@ -887,9 +908,13 @@ function headerKey(cell: string): string {
   return (abbreviation ?? plain(cell)).trim().toLowerCase()
 }
 
+/**
+ * Whether a block is a match of ours: one side is sc Heerenveen and nothing else.
+ * `sc Heerenveen of X`, in either order, is not ours yet: we have not got that far (#1980).
+ */
 function isOurs(box: Template): boolean {
   return [box.params.get('team1'), box.params.get('team2')].some(
-    (team) => team !== undefined && linkTarget(team).toLowerCase() === ourClub.toLowerCase(),
+    (team) => team !== undefined && !hasTwoClubs(team) && linkTarget(team).toLowerCase() === ourClub.toLowerCase(),
   )
 }
 
@@ -1527,6 +1552,9 @@ const scorePart = new RegExp(
   'uy',
 )
 
+/** What the readers keep of the matches of ours without a score that they do not read. */
+type SetAside = { announcements: ReadAnnouncement[]; leftOut: LeftOut[] }
+
 /**
  * The time of a box in hours and minutes, null when it is empty, undefined when it is not
  * a time.
@@ -1644,8 +1672,7 @@ function readMatch(
   if (opponent === '' || opponent.length > matchLimits.opponent) {
     return `${name} has no usable opponent`
   }
-  // Two linked clubs with `of` between them: the winner of a match still to be played (#1979).
-  if (/\]\]\s*of\s*\[\[/u.test(home ? team2 : team1)) {
+  if (hasTwoClubs(home ? team2 : team1)) {
     return `${name} has two possible opponents: '${opponent.slice(0, 60)}'`
   }
   if (stadium !== null && stadium.length > matchLimits.stadium) {
@@ -1872,6 +1899,52 @@ function scoreAfterNinety(score: Extract<ParsedScore, { kind: 'score' }>, field:
   const halfTime = { away: Number(pairs[4]), home: Number(pairs[3]) }
 
   return within(halfTime, afterNinety) && within(afterNinety, score) ? afterNinety : null
+}
+
+/**
+ * Sets a block of ours without a score that `readMatch` refused aside: as an announcement when
+ * the one thing wrong with it is that its opponent is still one of two clubs (#1980), and else
+ * as left out, with what is wrong. A match that is called off is left out too: an announcement
+ * has no way to say so.
+ */
+function setAside(aside: SetAside, box: Template, refused: LeftOut, season?: string): void {
+  const { competition, round } = refused
+  const home = linkTarget(box.params.get('team1') ?? '').toLowerCase() === ourClub.toLowerCase()
+  const side = home ? 'team2' : 'team1'
+  const opponent = box.params.get(side) ?? ''
+
+  if (!hasTwoClubs(opponent)) {
+    aside.leftOut.push(refused)
+    return
+  }
+
+  // Read the block again with the two clubs as plain text, so every other check runs too.
+  const params = new Map(box.params).set(side, clubName(opponent))
+  const read = readMatch({ ...box, params }, competition, round, undefined, season)
+  const day = parseDate(box.params.get('date') ?? '', season)
+
+  if (typeof read === 'string') {
+    aside.leftOut.push({ ...refused, message: read })
+    return
+  }
+  if (read.status !== 'scheduled' || day === undefined) {
+    aside.leftOut.push(refused)
+    return
+  }
+
+  const { home: atHome, kickoffAt, matchDate, stadium } = read
+
+  aside.announcements.push({
+    competition,
+    dateText: day.text.slice(0, matchLimits.dateText),
+    home: atHome,
+    kickoffAt,
+    matchDate,
+    opponent: read.opponent,
+    round: read.round,
+    // The ground of an away match depends on who wins the round before.
+    stadium: atHome ? stadium : null,
+  })
 }
 
 /** Cuts the inside of a template at the `|` that belong to it, not to a link or a template. */
