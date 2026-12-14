@@ -3074,6 +3074,7 @@
   Wedstrijden heeft de kaart Hoofdtrainer en haar link in de balk "Op deze pagina:" weer bij elk seizoen met een hoofdtrainer, zie `site.md`.
 - **Later:** op 9 november 2026 (#1015) staat één hoofdtrainer als alinea zonder rondes of plek, en staan meer hoofdtrainers in een lijst met opsommingstekens, met de rondes en de plek op een tweede regel: "Ronde 1–12 · plek 5 → 9".
   Zie _De tekst onder de grafiek van Verloop op de ranglijst heeft vaste vormen_ hieronder.
+- **Later:** zie _Verloop op de ranglijst wacht niet op een uitgestelde wedstrijd_ in `site.md` (14 december 2026, #2119): de plek van een trainer komt van zijn eerste en laatste ronde met een plek, ook als in die ronde een wedstrijd ontbreekt.
 
 ## Feiten uit krantenarchieven mogen, tekst niet
 
@@ -3114,6 +3115,7 @@
   Twee tabellen naast elkaar blijven op een telefoon leesbaar, drie worden te smal.
   "Totaal verschoven" voegde weinig toe aan de twee plekken erboven.
 - **Alternatieven:** drie tabellen (te krap in sommige omgevingen); de oude regels houden met een andere opmaak; een beschrijvingslijst alleen voor deze kaart (een tweede onderdeel dat lijkt op het eerste).
+- **Later:** zie _Verloop op de ranglijst wacht niet op een uitgestelde wedstrijd_ in `site.md` (14 december 2026, #2119): de tabellen tonen de rondes tot de laatste ronde met een plek, niet meer tot de laatste complete ronde.
 
 ## Een reeks rondes heeft een gedachtestreepje, en een schermlezer hoort "t/m"
 

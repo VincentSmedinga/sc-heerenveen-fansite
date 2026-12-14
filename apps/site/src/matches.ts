@@ -294,8 +294,11 @@ export type FinalPlace = {
   season: string
 }
 
-/** Our place after one round, with the points we had then. */
-export type PlaceInRound = { points: number; position: number; round: number }
+/**
+ * Our place after one round, with the points we had then. `missing` says that not every match
+ * of this round has a result.
+ */
+export type PlaceInRound = { missing?: true; points: number; position: number; round: number }
 
 /**
  * Our place in the table of every season from the first season that has a table up to the
@@ -382,11 +385,13 @@ export async function getPlacePerRound(season: string) {
 /**
  * Our place in the Eredivisie after each of the 34 rounds, worked out from the results of every
  * club (`league_results`) with points, goal difference and goals for as the order, then the
- * name from A to Z for clubs that are still level. A round is a point when every match of that
- * round and of the rounds before it is played: a round with fewer than nine results (a match
- * that is postponed keeps its round and has no result yet) is an open place, `null`, and so is
- * every round after it, because the table is not known without it. The season that is going on
- * gives points up to its last complete round and `null` after it.
+ * name from A to Z for clubs that are still level. The line runs to the last round in which we
+ * have a result, and is `null` after it. The place after a round counts the results of that
+ * round and of the rounds before it: a match that is not played yet does not hold the line up,
+ * and counts in its own round once it has a result, so the places of earlier rounds can change.
+ * The last place counts every result there is, also of a later round that was played early, so
+ * it is the place we have now. A round in which a match has no result has `missing`. A round
+ * before our first result is `null`.
  *
  * `undefined` means the season has no such line: it has no results, no table, a club lost
  * points (the results do not show it), or not one round has the results of all 18 clubs, as in
@@ -406,7 +411,10 @@ export function placePerRoundOf(
 
   const tallies = new Map<string, RoundTally>()
   const places: (null | PlaceInRound)[] = []
-  let complete = true
+  const isOurs = (result: PublicLeagueResult) =>
+    identityOf(result.homeClub) === ourClub || identityOf(result.awayClub) === ourClub
+  const lastRound = Math.max(0, ...results.filter(isOurs).map((result) => result.round))
+  let oneComplete = false
 
   const add = (name: string, goalsFor: number, goalsAgainst: number) => {
     const club = identityOf(name)
@@ -422,14 +430,17 @@ export function placePerRoundOf(
     const ofRound = results.filter((result) => result.round === round)
     const clubs = new Set(ofRound.flatMap((result) => [result.homeClub, result.awayClub].map(identityOf)))
 
-    complete = complete && ofRound.length === matchesPerRound && clubs.size === eredivisieClubs
+    const complete = ofRound.length === matchesPerRound && clubs.size === eredivisieClubs
 
-    if (!complete) {
+    oneComplete ||= complete
+
+    if (round > lastRound) {
       places.push(null)
       continue
     }
 
-    for (const result of ofRound) {
+    // The last point of the line also counts what was played early of the rounds after it.
+    for (const result of round === lastRound ? results.filter((result) => result.round >= round) : ofRound) {
       add(result.homeClub, result.homeGoals, result.awayGoals)
       add(result.awayClub, result.awayGoals, result.homeGoals)
     }
@@ -443,10 +454,14 @@ export function placePerRoundOf(
     )
     const index = table.findIndex((tally) => tally.club === ourClub)
 
-    places.push(index === -1 ? null : { points: table[index]!.points, position: index + 1, round })
+    places.push(
+      index === -1
+        ? null
+        : { points: table[index]!.points, position: index + 1, round, ...(complete ? {} : { missing: true }) },
+    )
   }
 
-  return places.some((place) => place !== null) ? places : undefined
+  return oneComplete && places.some((place) => place !== null) ? places : undefined
 }
 
 async function loadFinalPlaces(): Promise<FinalPlace[]> {

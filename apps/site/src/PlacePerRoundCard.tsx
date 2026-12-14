@@ -68,15 +68,16 @@ const CoachName = ({ coach }: { coach: Pick<PublicStaff, 'interim' | 'name'> }) 
  * The card "Verloop op de ranglijst": our place in the Eredivisie after each round of the
  * season, as a line with place 1 at the top and the rounds along the bottom, with a stroke and
  * a number at the ticks of `axisTicks`; a dashed line marks where a new head coach begins.
- * `places` has one entry for each of the 34 rounds, `null` where a round is open (see
- * `placePerRoundOf`): the line has a gap there and stops after the last complete round. The
+ * `places` has one entry for each of the 34 rounds, `null` where we have no place (see
+ * `placePerRoundOf`): the line has a gap there and stops after the last round with a place. The
  * line is hidden from a screen reader. Above a closed Disclosure is a description list with the
  * highest and the lowest place (see `placeLines`). A season with one head coach has a paragraph
  * with the name; with more it has a list, each coach with the rounds and the places on a second
  * line (see `coachLines`). The Disclosure holds the same numbers in two tables side by side,
  * round 1 at the top: the first half of the rounds of the season and the rest, up to the last
- * complete round. A season without a line has no card, so the page does not render this one (it
- * is the caller's rule, see `getPlacePerRound`).
+ * round with a place. At a row whose round misses a result, a screen reader hears that not
+ * every match is played. A season without a line has no card, so the page does not render this
+ * one (it is the caller's rule, see `getPlacePerRound`).
  */
 export function PlacePerRoundCard({
   coaches = [],
@@ -86,7 +87,7 @@ export function PlacePerRoundCard({
 }: {
   coaches?: readonly PublicStaff[]
   matches?: readonly Pick<PublicMatch, 'competition' | 'matchDate' | 'round'>[]
-  /** Whether the season is over, so a round that is not complete never will be. */
+  /** Whether the season is over, so a match that has no result never will have one. */
   over?: boolean
   places: readonly (null | PlaceInRound)[]
 }) {
@@ -108,8 +109,8 @@ export function PlacePerRoundCard({
     .flatMap(({ rounds }) => (rounds === undefined ? [] : [rounds.first - 1]))
     .filter((divider) => divider > 0)
   const onlyCoach = coachRows.length === 1 ? coachRows[0] : undefined
-  // The rounds up to the last complete one, in two tables: the first half of the rounds of the
-  // season, rounded up, and the rest. A season that is not that far yet has one table.
+  // The rounds up to the last one with a place, in two tables: the first half of the rounds of
+  // the season, rounded up, and the rest. A season that is not that far yet has one table.
   const shown = places
     .slice(0, places.findLastIndex((place) => place !== null) + 1)
     .map((place, index) => ({ place, round: index + 1 }))
@@ -188,7 +189,9 @@ export function PlacePerRoundCard({
                     </Text>
                   ),
                   header: `Ronde ${round}`,
-                  ...(place === null ? { note: `${over ? '' : 'nog '}niet alle wedstrijden gespeeld` } : {}),
+                  ...(place === null || place.missing
+                    ? { note: `${over ? '' : 'nog '}niet alle wedstrijden gespeeld` }
+                    : {}),
                 }))}
                 // The rounds are one list in a few tables, so sorting one half would be wrong.
                 sortable={false}

@@ -10,8 +10,8 @@ import { withoutIcons } from './without-icons'
 
 const at = (round: number, position: number, points = round * 2): PlaceInRound => ({ points, position, round })
 
-// A whole season, then one that is going on (three rounds), one with an open round and one
-// that is 20 rounds far.
+// A whole season, then one that is going on (three rounds), one with a round without a place
+// and one that is 20 rounds far.
 const full = Array.from({ length: 34 }, (_, index) => at(index + 1, 1 + (index % 6)))
 const going = [at(1, 3), at(2, 1), at(3, 2), ...Array.from({ length: 31 }, () => null)]
 const gap = [at(1, 4), null, at(3, 7), ...Array.from({ length: 31 }, () => null)]
@@ -175,7 +175,7 @@ describe('PlacePerRoundCard', () => {
     expect(tables[1]).toContain('na ronde 18 tot en met 20</caption>')
   })
 
-  it('has one table, up to the last complete round, in a season that is not halfway', () => {
+  it('has one table, up to the last round with a place, in a season that is not halfway', () => {
     const html = render(going)
 
     expect(tablesOf(html)).toHaveLength(1)
@@ -195,6 +195,19 @@ describe('PlacePerRoundCard', () => {
 
     expect(html).toContain('niet alle wedstrijden gespeeld')
     expect(html).not.toContain('nog')
+  })
+
+  it('shows the place and the points of a round that misses a match, and says so to a screen reader', () => {
+    const places = [at(1, 4), { ...at(2, 5), missing: true as const }, at(3, 7)]
+    const rowsOf = (html: string) => [...html.matchAll(/<tr[^>]*><th scope="row">.*?<\/tr>/g)].map(([row]) => row)
+    const going = rowsOf(render(places))
+    const over = rowsOf(withoutIcons(renderToStaticMarkup(<PlacePerRoundCard over places={places} />)))
+
+    expect(going[1]).toContain('<span class="hf-visually-hidden">, nog niet alle wedstrijden gespeeld</span>')
+    expect(going[1]).toMatch(/<td[^>]*>5<\/td><td[^>]*>4<\/td>/)
+    expect(going[0]).not.toContain('wedstrijden gespeeld')
+    expect(going[2]).not.toContain('wedstrijden gespeeld')
+    expect(over[1]).toContain('<span class="hf-visually-hidden">, niet alle wedstrijden gespeeld</span>')
   })
 
   it('says one place in one pair when it never changed', () => {

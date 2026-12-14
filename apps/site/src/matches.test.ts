@@ -2404,12 +2404,46 @@ describe('placePerRoundOf', () => {
     expect(placePerRoundOf(round(1), table)?.[0]).toEqual({ points: 1, position: 18, round: 1 })
   })
 
-  it('leaves an open place for a round with a postponed match, and for every round after it', () => {
+  it('goes on after a postponed match of other clubs, and marks only the round that misses it', () => {
+    // Club 02 wins 3-0 in round 1, and the match of Club 02 in round 2 is postponed.
+    const results = [...round(1, { 1: [3, 0] }), ...round(2).filter((_, pair) => pair !== 1), ...round(3)]
+    const places = placePerRoundOf(results, table)
+
+    expect(places?.[1]).toEqual({ missing: true, points: 2, position: 17, round: 2 })
+    expect(places?.[2]).toEqual({ points: 3, position: 17, round: 3 })
+    expect(places?.[0]).not.toHaveProperty('missing')
+    expect(places?.[3]).toBeNull()
+  })
+
+  it('goes on after a postponed match of ours', () => {
     const places = placePerRoundOf([...round(1), ...round(2).slice(1), ...round(3)], table)
+
+    expect(places?.[1]).toEqual({ missing: true, points: 1, position: 18, round: 2 })
+    expect(places?.[2]).toEqual({ points: 2, position: 18, round: 3 })
+  })
+
+  it('stops at the last round in which we have a result', () => {
+    const places = placePerRoundOf([...round(1), ...round(2).slice(1)], table)
 
     expect(places?.[0]).not.toBeNull()
     expect(places?.[1]).toBeNull()
-    expect(places?.[2]).toBeNull()
+  })
+
+  it('has no place for a round before our first result', () => {
+    const places = placePerRoundOf([...round(1).slice(1), ...round(2)], table)
+
+    expect(places?.[0]).toBeNull()
+    expect(places?.[1]).toEqual({ points: 1, position: 18, round: 2 })
+  })
+
+  it('counts a match of a later round that was played early in the last place only', () => {
+    // Club 02 has already played its match of round 5, and won it.
+    const early = round(5, { 1: [3, 0] })[1]!
+    const places = placePerRoundOf([...round(1), ...round(2), early], table)
+
+    expect(places?.[0]).toEqual({ points: 1, position: 18, round: 1 })
+    expect(places?.[1]).toEqual({ points: 2, position: 17, round: 2 })
+    expect(places?.[4]).toBeNull()
   })
 
   it('counts a postponed match in its own round once it has been played', () => {
@@ -2434,7 +2468,7 @@ describe('placePerRoundOf', () => {
     expect(placePerRoundOf(results, table, identityOf)?.[1]).toEqual({ points: 2, position: 17, round: 2 })
   })
 
-  it('stops at the last complete round in a season that is going on', () => {
+  it('has no place after the last round of a season that is going on', () => {
     const places = placePerRoundOf([...round(1), ...round(2)], table)
 
     expect(places?.filter((place) => place !== null)).toHaveLength(2)
