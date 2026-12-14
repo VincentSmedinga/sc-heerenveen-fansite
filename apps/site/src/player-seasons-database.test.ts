@@ -126,12 +126,8 @@ describe('reading the seasons of a person', () => {
     expect(facts.appearances[0]?.match).toMatchObject({ opponent: expect.any(String), season: '2003/04' })
     expect(facts.goals).toHaveLength(4)
     expect(facts.assists).toHaveLength(1)
-    // The assists of his goals, with the page of the player who gave it; and the goal he scored
-    // against us, which belongs to the match as ours.
+    // The assists of his goals, with the page of the player who gave it.
     expect(facts.assistGivers).toEqual([{ name: 'Verzonnen Maat', slug: 'verzonnen-maat' }])
-    expect(facts.againstUs).toEqual([
-      expect.objectContaining({ match: expect.objectContaining({ clubSlug: expect.any(String), id: second }) }),
-    ])
     expect(facts.tables).toEqual([{ appearances: 30, assists: 4, season: '2003/04' }])
     expect(playerSeasonsOf(facts)[0]).toMatchObject({ goals: 4, source: 'wikipedia' })
     // The played matches of the club in his season, with or without a report that is klaar.

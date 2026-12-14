@@ -1,0 +1,10 @@
+/*
+ * A short goal: the minute, the score after it and "str.", in the size and colour of the text
+ * around it. It is one thing to read, so it never breaks over two lines.
+ */
+
+@layer hf.components {
+  .hf-short-goal {
+    white-space: nowrap;
+  }
+}

@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { DataTable } from '../data-table/DataTable'
+import { List } from '../list/List'
 import { PlayerList } from '../player-list/PlayerList'
 import { PredictionList } from '../prediction-list/PredictionList'
 import { ShowAll } from './ShowAll'
@@ -151,6 +152,35 @@ describe('ShowAll', () => {
     expect(rule).toContain('@container hf-show-all (inline-size < 32rem)')
     expect([...container.querySelectorAll(selector)]).toEqual([...container.querySelectorAll('li')].slice(1))
     expect(container.querySelector('.hf-show-all')?.classList.contains('hf-show-all-narrow')).toBe(true)
+  })
+
+  it('hides the later items of a List with lines, and none of such a list in a row of a table', () => {
+    const items = ['Aken', 'Breda', 'Delft']
+    const { container } = render(
+      <ShowAll moreLabel="Toon alle 3 wedstrijden" shown={1} total={3}>
+        <List aria-label="Wedstrijden" lines role="list">
+          {items.map((item) => (
+            <List.Item key={item}>{item}</List.Item>
+          ))}
+        </List>
+        <table>
+          <tbody>
+            <tr>
+              <td>
+                <List lines role="list">
+                  <List.Item>Eerste</List.Item>
+                  <List.Item>Tweede</List.Item>
+                </List>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </ShowAll>,
+    )
+    const rule = container.querySelector('style')?.textContent ?? ''
+    const selector = /\{ (\[data-show-all.+?) \{ display: none;/u.exec(rule)?.[1] ?? ''
+
+    expect([...container.querySelectorAll(selector)].map((item) => item.textContent)).toEqual(['Breda', 'Delft'])
   })
 
   it('makes a `narrow` list a container and takes its button away from 32rem', () => {

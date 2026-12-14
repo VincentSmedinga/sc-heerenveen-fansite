@@ -437,6 +437,21 @@ const expectWholeParts = async (canvasElement: HTMLElement) => {
   }
 }
 
+// The score after a goal is text of the second line: the colour and the weight of the line,
+// not those of the result above it.
+const expectPlainScores = async (canvasElement: HTMLElement) => {
+  const goals = [...canvasElement.querySelectorAll<HTMLElement>('.hf-top-scorers-panel:not([hidden]) .hf-short-goal')]
+
+  await expect(goals.length).toBeGreaterThan(0)
+
+  for (const goal of goals) {
+    const line = getComputedStyle(goal.closest('p')!)
+
+    await expect(getComputedStyle(goal).color).toBe(line.color)
+    await expect(getComputedStyle(goal).fontWeight).toBe(line.fontWeight)
+  }
+}
+
 export const WithMatches = meta.story({
   name: 'Met een rij die opent, met de wedstrijden van de speler',
   play: async ({ canvas, canvasElement }) => {
@@ -453,6 +468,7 @@ export const WithMatches = meta.story({
     await expect(canvas.getByRole('link', { name: /Testdorp FC thuis/u })).toBeVisible()
     await expectListInPlace(canvasElement, scorerMatches.length)
     await expectWholeParts(canvasElement)
+    await expectPlainScores(canvasElement)
   },
   render: render('32rem', matchRows),
 })

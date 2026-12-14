@@ -4843,6 +4843,8 @@
 - **Waarom:** een supporter ziet zo in een oogopslag waar en tegen wie een speler scoorde, zonder dat de tabel en de loopbaan iets herhalen.
 - **Alternatieven:** de bron in de hoofdkolom laten (het ontwerp zet hem onderaan de zijkolom); bij gelijke assists de eerste noemen (onjuist); een tweede leesronde voor de zijkolom (dubbel werk).
 - **Later:** sinds 30 november 2026 zegt die zin "tegen ons" (#1766); zie _Op een kaart heet onze club "we"_ in `redactie.md`.
+- **Later:** de kaart Tegen ons toont sinds 14 december 2026 geen aparte lijst met doelpunten meer (#2099); de zin staat boven de lijst met wedstrijden.
+  `againstUs` is uit `readPlayerSeasonFacts`: de kaart leest haar doelpunten in `player-against.ts`.
 
 ## De regel onder de naam is plaats, jaar en leeftijd, en de kerngetallen beginnen met seizoenen en wedstrijden
 
@@ -8225,6 +8227,9 @@
   De rest van deze beslissing blijft gelden.
 - **Let op:** de kaart is er pas bij spelers van wie de opstelling van de tegenstander in een verslag staat.
   Hij groeit met de verslagen, en met de koppeling van #1544.
+- **Later:** zie _De kaart Tegen ons heeft één lijst met wedstrijden, met de doelpunten erin_ (14 december 2026, #2099).
+  Er is geen lijst met doelpunten bovenaan en geen uitklapper meer.
+  Ook een wedstrijd waarin de speler scoorde zonder opstelling of klaar verslag staat erin.
 
 ## De naamvelden van de tegenstander bieden de namen van de club aan
 
@@ -11463,6 +11468,8 @@
   De tabel met cijfers van de fans heeft ongeveer vijf rijen die op 320 pixels passen, en cijfers vergelijk je onder elkaar.
 - **Nadeel:** wedstrijden voor dezelfde club staan niet altijd meer bij elkaar.
 - **Alternatieven:** de tabel houden; de groepen per club houden; altijd het aantal doelpunten, ook 0; de competitie erbij; "23’" voor de speelminuten; "thuis", "uit" en de kleur vanuit de club van de speler, met een eigen vorm van de regel; ook bij de cijfers van de fans deze lijst.
+- **Later:** zie _De kaart Tegen ons heeft één lijst met wedstrijden, met de doelpunten erin_ (14 december 2026, #2099).
+  De lijst staat open op de kaart, niet meer achter "Per wedstrijd", en de tweede regel heeft per doelpunt de minuut en de stand.
 
 ## De tweede regel van een wedstrijd tegen ons breekt tussen twee delen, met een inline-blok in de kaart
 
@@ -11529,3 +11536,31 @@
 - **Waarom:** zo tellen de doelpunten onder de rijen altijd op tot het getal in de kaart.
   Een doelpunt hoort in het verslag bij een speler via de opstelling, en de doelpunten van het seizoen kennen die koppeling niet.
 - **Alternatieven:** de doelpunten van het seizoen op `playerId` zoeken (die kan afwijken van de speler in de opstelling, dan klopt het getal niet); een aparte vraag voor deze kaart.
+
+## De kaart Tegen ons heeft één lijst met wedstrijden, met de doelpunten erin
+
+- **Datum:** 14 december 2026
+- **Besluit:** de kaart toont één lijst met lijnen, open op de kaart, met onder elke wedstrijd de datum, de speelminuten en per doelpunt de minuut en de stand (#2099).
+  - Een wedstrijd staat erin als de speler meespeelde volgens een klaar verslag met de opstelling van de tegenstander, of als de speler tegen ons scoorde.
+  - Een doelpunt hoort bij de speler via de persoon of via de regel in de opstelling, en telt één keer.
+  - Heeft een doelpunt geen minuut en geen stand, dan staat het aantal doelpunten voor de andere, zoals "2 doelpunten · 30’".
+    Een strafschop zonder minuut en stand heeft dat aantal en "str.".
+- **Waarom:** de lijst met doelpunten en de lijst met wedstrijden zeggen bijna hetzelfde.
+- **Alternatieven:** de lijst bovenaan houden voor de doelpunten zonder opstelling (twee lijsten op één kaart); alleen wedstrijden met een opstelling (100 van de 163 doelpunten verdwijnen).
+
+## De kaart Tegen ons toont de eerste vijf wedstrijden, de rest achter een knop
+
+- **Datum:** 14 december 2026
+- **Besluit:** vijf wedstrijden staan open, en de knop "Toon alle … wedstrijden" toont de rest (#2099).
+  Zonder JavaScript staan ze er allemaal.
+- **Waarom:** op een telefoon wordt de kaart anders tot ongeveer drie schermen lang.
+- **Nadeel:** een ouder doelpunt kan achter de knop staan.
+- **Alternatieven:** de eerste tien; alles tonen.
+
+## Boven de lijst op Tegen ons staat één zin
+
+- **Datum:** 14 december 2026
+- **Besluit:** scoorde de speler, dan zegt de zin hoe vaak; anders zegt hij hoeveel wedstrijden de speler speelde (#2099).
+- **Waarom:** de twee zinnen van eerder telden verschillende dingen.
+  De doelpunten tellen ook wedstrijden mee waarvan we de opstelling niet kennen.
+- **Alternatieven:** ook het aantal wedstrijden noemen.
