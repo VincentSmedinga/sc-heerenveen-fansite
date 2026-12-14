@@ -212,10 +212,10 @@
   }
 
   /*
-   * Firefox applies no container query on paper, so the two teams would get no place from the
-   * rules below and ours would stand on top, upside down to theirs. These are the same places,
-   * for paper without a query. They stand here and not in hf.print, and weigh no more than one
-   * class, so a browser that does apply the queries, also the one for a wide pitch, wins.
+   * Firefox does not lay paper out again after a container query, so the two teams would get
+   * no place from the rules below and ours would stand on top, upside down to theirs. These are
+   * the same places, for paper without a query. They stand here and not in hf.print, and weigh
+   * no more than one class, so the queries, also the one for a wide pitch, win where they can.
    */
   @media print {
     :where(.hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-field-half)) {

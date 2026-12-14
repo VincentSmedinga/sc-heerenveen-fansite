@@ -259,8 +259,8 @@
   /*
    * A switch can't be pressed on paper, so only the choice stays, as plain text behind the
    * name of the group: "Welke wedstrijden · Eredivisie". The track, the thumb, the icons and
-   * the other options go, and a group without a choice says nothing. Firefox applies no
-   * container query on paper, so nothing here depends on one.
+   * the other options go, and a group without a choice says nothing. Firefox does not
+   * lay paper out again after a container query, so nothing here depends on one.
    */
   @media print {
     .hf-segmented-control {

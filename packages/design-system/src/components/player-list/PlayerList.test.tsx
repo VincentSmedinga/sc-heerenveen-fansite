@@ -73,7 +73,10 @@ describe('player-list.css on paper', () => {
     expect(paper).toMatch(/\.hf-player-list-container \{\s*container-type: normal;\s*\}/u)
   })
 
-  it('has two columns, as the queries of the container do not count without it', () => {
-    expect(paper).toMatch(/\.hf-player-list \{\s*column-gap: var\(--hf-space-xl\);\s*columns: 2;\s*\}/u)
+  it('stands its rows three across as inline blocks, as WebKit prints no columns', () => {
+    expect(paper).toMatch(/\.hf-player-list \{\s*columns: auto;\s*\}/u)
+    expect(paper).toMatch(
+      /\.hf-player-list-row \{\s*box-sizing: border-box;\s*display: inline-grid;\s*inline-size: 33\.33%;\s*overflow-wrap: anywhere;\s*padding-inline-end: var\(--hf-space-m\);\s*vertical-align: top;\s*\}/u,
+    )
   })
 })

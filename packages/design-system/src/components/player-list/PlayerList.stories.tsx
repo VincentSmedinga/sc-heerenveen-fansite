@@ -16,6 +16,7 @@ const meta = preview.meta({
         component: [
           'Een lijst met spelers voor een lange pagina: de achternaam op het gewicht van een naam, dan de voornaam (of met `order` de voornaam eerst, voor zoekresultaten), en eronder wat we van zijn tijd bij ons weten.',
           'Een speler zonder pagina is gewone tekst. Zet de lijst onder een kop van niveau 2 die zegt wat de lijst groepeert.',
+          'Op papier staan de spelers met drie naast elkaar, van links naar rechts.',
           'Hij is gebouwd uit `PlayerName` en `Link`.',
         ].join('\n'),
       },

@@ -240,7 +240,7 @@ describe('segmented-control.css on paper', () => {
     expect(paper).toMatch(/\.hf-icon \{\s*display: none;/u)
   })
 
-  it('asks no container query, which Firefox does not apply on paper', () => {
+  it('asks no container query, after which Firefox lays no paper out', () => {
     expect(paper).not.toContain('@container')
   })
 })

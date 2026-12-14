@@ -96,6 +96,7 @@ De componenten gebruiken de functie zelf voor de getallen die ze tonen.
   Het CSS-bestand van een component mag regels in meer dan één laag hebben: `heading/heading.css` heeft een basislaag en een typografielaag.
   De volgorde van de lagen staat in `src/layers.css`, dat `src/index.css` als eerste importeert.
   De volgorde van de overige imports in `src/index.css` is de volgorde van de regels binnen een laag.
+  Op papier is de tekst 87,5 procent van de maat op het scherm (`print.css`), en de kolom van de pagina houdt haar breedte.
 - **Box-model:** een regel die padding of een rand zet op een element met een maat, zet ook `box-sizing: border-box`.
   Er is geen globale regel op `*`.
 - **Verticale ruimte:** een onderdeel zet geen marge en geen `padding-block` naar buiten.

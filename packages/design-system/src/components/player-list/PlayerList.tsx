@@ -42,8 +42,8 @@ export type PlayerListProps = Omit<ComponentPropsWithoutRef<'ul'>, 'children'> &
  * A list of players for a long page: one row for each, with the family name in the stronger
  * weight, a comma and the rest of the name (`Aken, Joost van`), and under it in small, quiet
  * letters what we know of his time with us. The name links to his page when he has one. On a
- * narrow column the rows stand in one column; in a wide one in two, read from top to bottom.
- * player-list.css gives the look.
+ * narrow column the rows stand in one column; in a wide one in two, read from top to bottom. On
+ * paper they stand three across, read from left to right. player-list.css gives the look.
  */
 export const PlayerList = ({ className, columns = 2, order = 'surname-first', players, ...props }: PlayerListProps) => (
   <div className="hf-player-list-container">
