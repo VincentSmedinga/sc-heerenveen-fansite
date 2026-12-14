@@ -58,6 +58,35 @@
   }
 
   /*
+   * The same ring for paper, as two circles in SVG: the track, and the arc over it. The lines
+   * run through the middle of the rim, so the box is half a ring width inside the disc. The
+   * arc is turned by its dashes (PlayerDisc), not by a transform: Firefox draws a transformed
+   * SVG in the wrong place after a sheet break.
+   */
+  .hf-pitch-player-ring-print {
+    block-size: calc(100% - var(--hf-pitch-ring));
+    display: none;
+    inline-size: calc(100% - var(--hf-pitch-ring));
+    inset-block-start: calc(var(--hf-pitch-ring) / 2);
+    inset-inline-start: calc(var(--hf-pitch-ring) / 2);
+    overflow: visible;
+    position: absolute;
+
+    circle {
+      fill: none;
+      stroke-width: var(--hf-pitch-ring);
+    }
+  }
+
+  .hf-pitch-player-ring-print-track {
+    stroke: var(--hf-pitch-ring-track, color-mix(in srgb, var(--hf-colour-line-graphic-surface) 35%, transparent));
+  }
+
+  .hf-pitch-player-ring-print-arc {
+    stroke: var(--hf-colour-outcome-win);
+  }
+
+  /*
    * The disc is filled for sc Heerenveen and open, with a rim, for an opponent without a
    * colour.
    */
@@ -219,13 +248,18 @@
 
 @layer hf.print {
   /*
-   * Firefox draws nothing of a gradient with a mask on paper, so the ring with the minutes
-   * would be gone. There is no mask here: the arc is a full disc, with a disc in the colour of
-   * the sheet over its middle. In forced colours the ring is drawn as on the screen.
+   * Safari prints no conic-gradient and Firefox draws nothing of a gradient with a mask, so the
+   * ring with the minutes would be gone. On paper it is the ring in SVG, with a disc in the
+   * colour of the sheet over the middle. In forced colours the ring is drawn as on the screen.
    */
   @media print and (forced-colors: none) {
     .hf-pitch-player-ring {
+      background: none;
       mask: none;
+    }
+
+    .hf-pitch-player-ring-print {
+      display: block;
     }
 
     .hf-pitch-player-ring::after {
