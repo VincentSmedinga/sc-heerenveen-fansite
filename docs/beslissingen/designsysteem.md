@@ -5897,6 +5897,7 @@
   Drie kolommen zijn 18 regels in zes rijen, waar twee kolommen er negen hebben.
 - **Alternatieven:** twee lijsten, een voor een telefoon en een voor een brede kaart (de tekst staat dan twee keer in de pagina, en een schermlezer hoort hem twee keer); een `DataTable` met een rij per hoofdtrainer (het lijstje is geen tabel, en er is geen kolom om op te sorteren); altijd alle 18 regels tonen (op een telefoon is dat een lange lijst onder een grafiek).
 - **Later:** zie _`ShowAll` toont de eerste regels van een tabel of lijst, met een knop voor de rest_ (26 november 2026): wat daar staat, blijft gelden zonder `narrow`.
+- **Later:** zie _`ShowAll` kent ook een `List` met lijnen, alleen als direct kind_ (14 december 2026, #2099).
 
 ## De kop van een kolom van DataTable kan een marker hebben, en zo'n tabel houdt zijn kopjes heel
 
@@ -6911,6 +6912,8 @@
   - **Zeker zonder minuten:** geen doelpunt van de wedstrijd heeft een minuut, de tegenstander scoorde niet en elk doelpunt is van deze speler.
 - **Waarom:** de stand zegt wat een doelpunt opleverde, en met een onzekere volgorde zou hij fout zijn.
 - **Alternatieven:** altijd sc Heerenveen eerst (botst met de uitslag erboven); een gewone, niet vette stand (dan valt een gelijke stand weg in de rustige tekst).
+- **Later:** zie _De stand na een doelpunt is in een lijst met wedstrijden gewone tekst_ (14 december 2026, #2099).
+  De stand is niet meer vet en niet gekleurd; wat hier staat over de zekerheid en de schermlezer blijft gelden.
 
 ## Een onbekende minuut laten we onder een doelpuntenmaker weg
 
@@ -6963,6 +6966,7 @@
   Met minder ruimte is de regel 180 pixels.
   Dit geldt ook voor "Tegen ons" op een spelerspagina.
 - **Alternatieven:** de datum laten breken; de rand van de uitklapper weghalen (dan ziet hij er ook bij gewone tekst anders uit); minder ruimte in elke uitklapper; minder ruimte in de kaart.
+- **Later:** de kaart Tegen ons heeft sinds 14 december 2026 geen uitklapper meer (#2099); de regel geldt voor de andere uitklappers met zo'n lijst.
 
 ## Onder een speler zegt "erin" wanneer die inviel
 
@@ -6974,3 +6978,31 @@
 - **Waarom:** de regel staat in een smalle zijkolom, en "erin" is kort en zegt wat er gebeurde.
   Met een veld schrijft de tabel de minuut op dezelfde manier als die van een doelpunt, ook voor een schermlezer.
 - **Alternatieven:** de pagina geeft zelf een tekst mee (dan staat de schrijfwijze van een minuut op twee plekken); "ingevallen 70’" (langer dan de zijkolom aankan naast de datum).
+
+## De stand na een doelpunt is in een lijst met wedstrijden gewone tekst
+
+- **Datum:** 14 december 2026
+- **Besluit:** in elke lijst met deze vorm is de stand na een doelpunt gewone tekst van de tweede regel: niet vet en niet in de kleur van winst, gelijk of verlies (#2099).
+  De uitslag op de eerste regel houdt zijn kleur, en het verloop op de pagina van een wedstrijd blijft zoals het is.
+- **Waarom:** de uitslag erboven is al vet en gekleurd, en op de tweede regel trekt dat te veel aandacht.
+- **Alternatieven:** alleen op de kaart Tegen ons (dan ziet dezelfde regel er op twee plekken anders uit).
+
+## Een doelpunt in een lijst met wedstrijden is een `ShortGoal`
+
+- **Datum:** 14 december 2026
+- **Besluit:** het designsysteem heeft `ShortGoal`: de minuut met blessuretijd, de stand erna en "str.", met de woorden voor een schermlezer (#2099).
+  De tabel met doelpuntenmakers, "Tegen ons" en de wedstrijden onder Matchwinnaars gebruiken hem.
+  `hasShortGoal` zegt of er iets over een doelpunt te zeggen is.
+  Wanneer een stand zeker is, rekent de site uit (`toldGoals` in `apps/site/src/scorer-matches.ts`).
+  De tweede regel zelf blijft van wie hem tekent: de tabel in het designsysteem, de site met `MetaLine`.
+- **Waarom:** de regels voor een doelpunt stonden op twee plekken en zouden op een derde komen.
+  De tabel is deel van het designsysteem en kan niets uit de site gebruiken, dus het gedeelde deel staat in het designsysteem.
+- **Alternatieven:** `TopScorersTable` ook de lijst op de spelerspagina laten tekenen (dan hoort bij een doelpunt een hele tabel); de regels twee keer schrijven; ook de tweede regel in het designsysteem zetten (een groter onderdeel dan dit issue vraagt).
+
+## `ShowAll` kent ook een `List` met lijnen, alleen als direct kind
+
+- **Datum:** 14 december 2026
+- **Besluit:** `ShowAll` verbergt ook de regels van een `List` met `lines` na de eerste, als die lijst direct in het blok staat (#2099).
+- **Waarom:** de kaart Tegen ons toont vijf wedstrijden en een knop.
+  Een `TopScorersTable` heeft zelf zulke lijsten in zijn rijen, en die moeten heel blijven.
+- **Alternatieven:** elke lijst met lijnen in het blok (verbergt dan ook wedstrijden in een geopende rij van een tabel); een eigen knop in de kaart (`ShowAll` doet dit al).

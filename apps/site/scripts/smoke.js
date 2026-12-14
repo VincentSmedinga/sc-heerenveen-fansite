@@ -2097,8 +2097,9 @@ await withEmptyDatabase((database) =>
       /De matchwinnaar maakt bij een gelijke stand het laatste doelpunt van de wedstrijd\. (?:<!-- -->)?\d+ spelers? (?:deed|deden) dat\./,
     )
     assert.match(matchWinnersHtml, /<tr class="hf-top-scorers-panel" hidden=""/)
-    // The goal that decided a win has its minute and no score after it.
-    assert.doesNotMatch(matchWinnersHtml, /class="hf-top-scorers-score/)
+    // The goal that decided a win has its minute and no score after it: no screen reader words
+    // of a score.
+    assert.doesNotMatch(matchWinnersHtml, /stand \d+ tegen \d+/i)
     assert.match(matchWinnersHtml, /<ul[^>]* aria-label="De zeges die [^"]+ besliste"/)
     assert.match(
       matchWinnersHtml,
