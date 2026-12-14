@@ -7,10 +7,10 @@ import { flushSync } from 'react-dom'
 const siteName = 'sc Heerenveen Fansite'
 
 /**
- * The parameters that hold a code for logging in or for a link in a mail, so they never go on
- * paper: the token of the links to log in, sign up and change an address, the code of the link
- * that turns a reminder off, and the reference of a login that waits for its code. A new
- * parameter of that kind goes here too.
+ * The parameters that hold a code for logging in or for a link in a mail, so the line on paper
+ * leaves them out: the token of the links to log in, sign up and change an address, the code of
+ * the link that turns a reminder off, and the reference of a login that waits for its code. A
+ * new parameter of that kind goes here too.
  */
 const secretParameters = ['token', 'code', 'ref']
 
