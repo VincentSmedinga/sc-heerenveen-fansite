@@ -35,6 +35,10 @@ describe('where a sheet breaks', () => {
     expect(onPaper('print.css', ':is(h1, h2, h3, h4, h5, h6) + p:not(:last-child)')).toContain('break-after: avoid')
   })
 
+  it('keeps the head row of a table with its first row', () => {
+    expect(onPaper('print.css', 'thead + tbody > tr:first-child')).toContain('break-before: avoid')
+  })
+
   it('keeps the line under a heading of a card with a share button with what follows', () => {
     expect(onPaper('components/card/card-share.css', '.hf-card-share + p:not(:last-child)')).toContain(
       'break-after: avoid',

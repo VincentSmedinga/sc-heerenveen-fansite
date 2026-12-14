@@ -59,5 +59,11 @@
       /* stylelint-disable-next-line plugin/use-baseline -- else it breaks as before */
       break-after: avoid;
     }
+
+    /* Chrome lets a sheet end under the head row of a table, so the first row asks too. */
+    thead + tbody > tr:first-child {
+      /* stylelint-disable-next-line plugin/use-baseline -- else it breaks as before */
+      break-before: avoid;
+    }
   }
 }
