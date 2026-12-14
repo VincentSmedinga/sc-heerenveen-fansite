@@ -5596,6 +5596,8 @@
     `data-open` uit de kopie halen was het alternatief; in een smal vlak, zoals Toeschouwers tegen een club, verdwijnen dan kolommen uit het plaatje.
 - **Later:** sinds 1 december 2026 geldt dit voor een naam ook zonder knop, en ook buiten "Toon meer" (#1850); zie _Een naam in een tabel breekt ook zonder knop alleen bij een spatie of streepje_.
   Met kolommen achter de knop en op de afbeelding van een kaart breken de namen af zoals eerst.
+- **Later:** sinds 14 december 2026 geldt "op de afbeelding van een kaart breken de namen af zoals eerst" alleen voor een kaart zonder uitgeklapte tabel (#1852).
+  Zie _De afbeelding van een kaart met een uitgeklapte tabel wordt zo breed als de tabel nodig heeft_.
 
 ## `DonutChart.WithTables` zet de ring naast de tabellen waar daar plaats voor is
 
@@ -5727,6 +5729,8 @@
 - **Alternatieven:** elke rijkop heel houden (zie _Waarom_); zachte koppeltekens in lange onderdelen in de site (elke nieuwe lange kop vraagt er dan een); alleen de tabellen met "Toon meer" en de spelerstabellen aanpassen (namen in andere tabellen, zoals bij de cijfers van de fans, breken dan nog).
 - **Later:** sinds 6 december 2026 breekt een naam ook daar, waar hij zoals eerst afbreekt, zonder koppelteken; zie _Tekst breekt af volgens één basis, met een koppelteken alleen op een telefoon met grote tekst_ (#1960).
   Andere rijkoppen houden hun koppeltekens.
+- **Later:** sinds 14 december 2026 breekt een naam op de afbeelding van een kaart met een uitgeklapte tabel niet meer middenin (#1852).
+  Zie _De afbeelding van een kaart met een uitgeklapte tabel wordt zo breed als de tabel nodig heeft_.
 
 ## `FormChart` krijgt de punten voor winst als eigenschap
 
@@ -7026,6 +7030,27 @@
 - **Waarom:** de kaart Tegen ons toont vijf wedstrijden en een knop.
   Een `TopScorersTable` heeft zelf zulke lijsten in zijn rijen, en die moeten heel blijven.
 - **Alternatieven:** elke lijst met lijnen in het blok (verbergt dan ook wedstrijden in een geopende rij van een tabel); een eigen knop in de kaart (`ShowAll` doet dit al).
+
+## De afbeelding van een kaart met een uitgeklapte tabel wordt zo breed als de tabel nodig heeft
+
+- **Datum:** 1 december 2026
+- **Besluit:** heeft de bezoeker op een kaart een tabel uitgeklapt, dan wordt de afbeelding zo breed als die tabel nodig heeft (#1852).
+  Woorden, datums en getallen blijven heel: een regel breekt alleen bij een spatie of een streepje.
+  Een kaart zonder uitgeklapte tabel geeft dezelfde afbeelding als eerst.
+- **Waarom:** wie de tabel uitklapt, wil die kolommen op de afbeelding, en een afbeelding moet zonder de pagina te lezen zijn.
+  Een plaatje kan niet schuiven, dus de eerste kolom werd op een telefoon zo smal dat een datum in stukjes brak.
+- **Alternatieven:** de extra kolommen niet in de afbeelding zetten (ze toont dan minder dan het scherm); de afbeelding laten zoals ze is tot #723.
+- **Keuzes bij het bouwen (14 december 2026):**
+  - **Uitgeklapt** is een tabel in een open `Disclosure`, of een tabel waarvoor "Toon meer" aanstaat.
+    Een andere tabel telt niet, ook niet als een breed scherm al haar kolommen toont.
+  - **De kolommen van het scherm:** in een open uitklapper staan op de afbeelding de kolommen die het scherm toont.
+    Op 1280 pixels viel bij Toeschouwers de kolom Competitie weg: het scherm toont haar daar zonder knop, maar de kaart op de afbeelding is smaller.
+  - **Ruimte voor de rijkop:** een tabel die breder is dan de kaart, houdt 10em voor de rijkop, zodat een datum als "26 september 2026" op één regel blijft.
+    Anders kreeg een datum een woord per regel, omdat zo'n tabel elke kolom zo smal mogelijk maakt.
+    Elke rij op één regel was het alternatief: de afbeelding is dan breder, en de letters zijn op een telefoon kleiner.
+  - **Verbreden** gebeurt in de kopie van de kaart buiten beeld (`openTables.ts`), in stappen.
+    Een bredere kaart kan twee tabellen naast elkaar zetten, en dan is er opnieuw ruimte nodig.
+    Het podium eindigt nu een schermbreedte vóór het begin van de pagina, zodat het ook breed nooit in beeld komt.
 
 ## De regels voor grafieken staan in een hoofdstuk van de checklist, en een test meet de tonen
 

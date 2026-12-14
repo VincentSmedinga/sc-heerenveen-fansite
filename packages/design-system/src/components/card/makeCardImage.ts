@@ -1,3 +1,5 @@
+import { widenStage } from './openTables'
+
 /**
  * Draws the stage (the card and the strip under it) as a PNG at twice the size, in the browser.
  * The library loads here, at the first click, so no page carries it until a visitor asks for an
@@ -10,6 +12,9 @@ export async function makeCardImage(stage: HTMLElement) {
 
   // The letters are drawn with the fonts of the site, so wait until the browser has them.
   await document.fonts.ready
+
+  // The width of a table depends on the letters, so this comes after them.
+  widenStage(stage)
 
   // No web worker: it would start from a `blob:` address, which the policy does not allow.
   const blob = await domToBlob(stage, { scale: 2, workerNumber: 0 })

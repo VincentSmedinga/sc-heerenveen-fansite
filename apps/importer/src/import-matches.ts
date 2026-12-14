@@ -6,6 +6,7 @@ import { goalFieldsOf, lockedFields, type MatchPart } from '@fansite/db/match-ed
 import { compareClaim, findMatchByDate } from '@fansite/db/match-lookup'
 import { createPersonBook, storePersonNames } from '@fansite/db/persons'
 import {
+  matchAnnouncements,
   matches,
   matchGoals,
   matchImports,
@@ -25,7 +26,14 @@ import type { Judgement } from './classify-change.ts'
 import type { Fetcher } from './fetcher.ts'
 import type { ResultCounts } from './league-results.ts'
 import type { LinkedGoal, Proposal } from './match-changes.ts'
-import type { ReadGoal, ReadMatch, ReadProgramme, ReadResult, ReadStandingsRow } from './read-wikipedia.ts'
+import type {
+  ReadAnnouncement,
+  ReadGoal,
+  ReadMatch,
+  ReadProgramme,
+  ReadResult,
+  ReadStandingsRow,
+} from './read-wikipedia.ts'
 
 import { checkGoals, checkMatches, checkResults, checkStandings } from './check-wikipedia.ts'
 import {
@@ -906,6 +914,8 @@ async function readAndStore(
   const pastSeason = isPastSeason(season, now)
   // The matches without a score that could not be read: left out, with a warning (#1979).
   const leftOut = [league, cup, playoffs, europaLeague].flatMap((read) => read?.leftOut ?? [])
+  // Without a score and with two possible opponents: kept apart until one is left (#1980).
+  const announcements = [league, cup, playoffs, europaLeague].flatMap((read) => read?.announcements ?? [])
   const found = cancelledOf(
     [...league.matches, ...cup.matches, ...(playoffs?.matches ?? []), ...(europaLeague?.matches ?? [])],
     pastSeason,
@@ -951,8 +961,12 @@ async function readAndStore(
       { europaLeague: europaLeague !== undefined, playoffs: playoffs !== undefined },
       {
         firstRead: read === undefined,
+        // Neither kind has a match to read, so a stored match of its round is not taken for
+        // one the page removed.
         leftOut: new Set(
-          leftOut.flatMap(({ competition, round }) => (round === null ? [] : [key({ competition, round })])),
+          [...leftOut, ...announcements].flatMap(({ competition, round }) =>
+            round === null ? [] : [key({ competition, round })],
+          ),
         ),
         pastSeason,
         personRedirects: personLookup.redirects,
@@ -966,6 +980,7 @@ async function readAndStore(
       return { ...result, results: { added: 0, removed: 0, unchanged: 0, updated: 0 } }
     }
 
+    await storeAnnouncements(transaction, season, announcements)
     await transaction.delete(standings).where(eq(standings.season, season))
     await transaction.insert(standings).values(table.rows.map((row) => standingsRow(season, row, validOn)))
 
@@ -1255,6 +1270,31 @@ function resultWarnings(unread: string[], played: string | undefined): string[] 
 /** One row of the table, with the season and the day it holds for. */
 function standingsRow(season: string, row: ReadStandingsRow, validOn: string) {
   return { ...row, season, validOn }
+}
+
+/**
+ * Replaces the announcements of a season with those of this read (#1980). A competition and
+ * round that `matches` has, from any source, gets none: the match says who the opponent is.
+ * A round has at most one.
+ */
+async function storeAnnouncements(
+  db: Pick<Database, 'delete' | 'insert' | 'select'>,
+  season: string,
+  announcements: ReadAnnouncement[],
+): Promise<void> {
+  const stored = await db
+    .select({ competition: matches.competition, round: matches.round })
+    .from(matches)
+    .where(eq(matches.season, season))
+  const taken = new Set(stored.map(key))
+  const rows = new Map(
+    announcements.filter((read) => !taken.has(key(read))).map((read) => [key(read), { ...read, season }]),
+  )
+
+  await db.delete(matchAnnouncements).where(eq(matchAnnouncements.season, season))
+  if (rows.size > 0) {
+    await db.insert(matchAnnouncements).values([...rows.values()])
+  }
 }
 
 /**

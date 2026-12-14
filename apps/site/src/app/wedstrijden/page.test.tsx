@@ -402,6 +402,105 @@ describe('the page /wedstrijden', () => {
     expect(html).toContain('aria-label="De stand"')
   })
 
+  describe('a match that is drawn and has two possible opponents', () => {
+    const announced = {
+      competition: 'KNVB Beker',
+      dateText: '12, 13 of 14 januari 2027',
+      home: true,
+      kickoffAt: null,
+      matchDate: '2027-01-12',
+      opponent: "Excelsior '31 of N.E.C.",
+      round: 'Achtste finale',
+      stadium: 'Stadion Aankondiging',
+    } as const
+    const withAnnouncement = { ...matchData, announcements: [announced] }
+
+    it('is a line of the programme with its competition, round, days and stadium, between the matches by its date', async () => {
+      vi.mocked(getMatchData).mockResolvedValue(withAnnouncement)
+
+      const programme = section(await render(), 'programma')
+
+      expect(programme.match(/class="hf-match"/gu)).toHaveLength(4)
+      expect(programme).toContain('sc Heerenveen</span>')
+      expect(programme).toContain('Excelsior &#x27;31 of N.E.C.')
+      // A screen reader reads "sc Heerenveen tegen Excelsior '31 of N.E.C.".
+      expect(programme.match(/<span class="hf-visually-hidden">tegen<\/span>/gu)).toHaveLength(4)
+      expect(programme).toContain(
+        'KNVB Beker</span> <span aria-hidden="true">·</span> <span class="hf-match-part">Achtste finale</span>',
+      )
+      expect(programme).toContain('<time dateTime="2027-01-12">12, 13 of 14 januari</time>')
+      expect(programme).toContain('Stadion Aankondiging')
+      expect(programme.indexOf('Speelronde 10')).toBeLessThan(programme.indexOf('Achtste finale'))
+      expect(programme.indexOf('Achtste finale')).toBeLessThan(programme.indexOf('Speelronde 22'))
+      expect(resultCards(await render())).not.toContain('Excelsior')
+    })
+
+    it('has no link, also when a page or a game has its competition and round', async () => {
+      const key = 'KNVB Beker|Achtste finale'
+
+      vi.mocked(getMatchData).mockResolvedValue({ ...withAnnouncement, matches: [] })
+      vi.mocked(getReportAddresses).mockResolvedValue(new Map([[key, '/wedstrijden/2026-27/aankondiging']]))
+      vi.mocked(getPreviewAddresses).mockResolvedValue(new Map([[key, '/wedstrijden/2026-27/aankondiging']]))
+      vi.mocked(loadOpenGames).mockResolvedValue([
+        {
+          closesAt: new Date('2027-01-12T19:00:00Z'),
+          game: 'prognose',
+          match: {
+            competition: 'KNVB Beker',
+            home: true,
+            opponent: announced.opponent,
+            round: announced.round,
+            season: '2026/27',
+          } as OpenMatch,
+        },
+      ])
+
+      const programme = section(await render(), 'programma')
+
+      // It is the only line of the card, and the one link in it is that of the heading.
+      expect(programme.match(/class="hf-match"/gu)).toHaveLength(1)
+      expect(programme.match(/<a /gu)).toHaveLength(1)
+      expect(programme).not.toContain('geen wedstrijden meer')
+    })
+
+    it('credits Wikipedia when it is all the season has', async () => {
+      vi.mocked(getMatchData).mockResolvedValue({ ...withAnnouncement, matches: [], standings: [] })
+
+      expect(await render()).toContain('Bron: ')
+    })
+
+    it.each([
+      ['on the last of its days', '2027-01-14T20:00:00Z', true],
+      ['the day after its days', '2027-01-15T12:00:00Z', false],
+    ])('is in the programme %s: %s', async (_name, at, shown) => {
+      vi.setSystemTime(new Date(at))
+      vi.mocked(getMatchData).mockResolvedValue({ ...withAnnouncement, matches: [] })
+
+      const html = await render()
+
+      expect(section(html, 'programma').includes('Excelsior')).toBe(shown)
+      expect(resultCards(html)).not.toContain('Excelsior')
+    })
+
+    it('is gone at its kick-off when it has one', async () => {
+      vi.mocked(getMatchData).mockResolvedValue({
+        ...matchData,
+        announcements: [{ ...announced, kickoffAt: new Date('2026-10-23T13:00:00Z'), matchDate: '2026-10-23' }],
+      })
+
+      expect(section(await render(), 'programma')).not.toContain('Excelsior')
+    })
+
+    it('makes way for a match of its competition and round', async () => {
+      vi.mocked(getMatchData).mockResolvedValue({
+        ...matchData,
+        announcements: [{ ...announced, competition: 'Eredivisie', round: 'Speelronde 10' }],
+      })
+
+      expect(section(await render(), 'programma')).not.toContain('Excelsior')
+    })
+  })
+
   describe('a match that has begun and has no result', () => {
     const cup = (kickoff: string, round: string, extra: Partial<PublicMatch> = {}): PublicMatch => ({
       ...matchData.matches[3]!,
@@ -958,6 +1057,7 @@ describe('the page /wedstrijden', () => {
 
   it('says in a sentence for visitors that there is nothing yet when the importer has not run', async () => {
     vi.mocked(getMatchData).mockResolvedValue({
+      announcements: [],
       coaches: [],
       edited: false,
       groupStandings: [],

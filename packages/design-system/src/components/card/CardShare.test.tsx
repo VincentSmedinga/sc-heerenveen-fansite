@@ -248,6 +248,32 @@ describe('a click on the button', () => {
     expect(document.querySelector('.hf-card-share-stage')).toBeNull()
   })
 
+  it('marks the copy on the stage when the card has a table that the visitor opened', async () => {
+    let marked: boolean | undefined
+
+    vi.mocked(makeCardImage).mockImplementation((element) => {
+      marked = element.querySelector('.hf-card-share-copy')?.classList.contains('hf-card-share-copy-open')
+
+      return Promise.resolve(png)
+    })
+    render(
+      <Card aria-labelledby="stand" shareable={{ source }}>
+        <Heading id="stand" level={2}>
+          Stand
+        </Heading>
+        <details open>
+          <summary>Per club</summary>
+          <table />
+        </details>
+      </Card>,
+    )
+
+    fireEvent.click(button())
+    await waitFor(() => expect(deliverImage).toHaveBeenCalledOnce())
+
+    expect(marked).toBe(true)
+  })
+
   it('gives the image to the share sheet or the download under the name of the card and the day', async () => {
     renderCard()
 

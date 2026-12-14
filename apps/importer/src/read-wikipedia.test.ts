@@ -895,6 +895,7 @@ describe('a match that was stopped', () => {
 describe('the cup', () => {
   it('reads our tie, with the round from the heading, in the layout of the cup page', () => {
     expect(readCup(cupPage)).toEqual({
+      announcements: [],
       hasTemplates: true,
       kind: 'read',
       lastPlayedOn: null,
@@ -1999,6 +2000,7 @@ describe('the play-offs for the Conference League', () => {
 
   it('reads no match, and no fault, for a year in which sc Heerenveen did not play', () => {
     expect(readPlayoffs(playoffPages[2024] ?? '')).toEqual({
+      announcements: [],
       hasTemplates: true,
       kind: 'read',
       lastPlayedOn: null,
@@ -2135,6 +2137,7 @@ describe('the play-offs for the Europa League', () => {
 
   it('reads a year without a match of sc Heerenveen as a page without a fault', () => {
     expect(readPlayoffs(europaPlayoffPages[2016] ?? '')).toEqual({
+      announcements: [],
       hasTemplates: true,
       kind: 'read',
       lastPlayedOn: null,
@@ -3124,7 +3127,6 @@ describe('a date as a list of possible days, and a match that is not played yet 
   it.each([
     ['a date', { date: 'ergens in januari' }, 'has a date we do not know'],
     ['a time', { time: 'in de avond' }, 'has a time we do not know'],
-    ['an opponent', { team2: "[[Excelsior '31]] of [[N.E.C.]]" }, 'has two possible opponents'],
   ])('leaves out a league match without a score with %s it cannot read', (_name, fields, reason) => {
     const read = readLeague(leagueWith(box(fields), box({ score: '2 – 0', team2: '[[PSV (voetbalclub)|PSV]]' })))
 
@@ -3133,6 +3135,61 @@ describe('a date as a list of possible days, and a match that is not played yet 
       leftOut: [{ competition: 'Eredivisie', message: expect.stringContaining(reason), round: 'Speelronde 12' }],
       matches: [{ opponent: 'PSV', status: 'played' }],
     })
+  })
+
+  const twoClubs = "[[Excelsior '31]] of [[N.E.C.]]"
+  const announced = {
+    competition: 'Eredivisie',
+    dateText: '14 november 2026',
+    home: true,
+    kickoffAt: new Date('2026-11-14T17:45:00Z'),
+    matchDate: '2026-11-14',
+    opponent: "Excelsior '31 of N.E.C.",
+    round: 'Speelronde 12',
+    stadium: 'Abe Lenstra Stadion',
+  }
+
+  it('announces a match with two possible opponents, with its stadium at home only', () => {
+    expect(readLeague(leagueWith(box({ team2: twoClubs })))).toMatchObject({
+      announcements: [announced],
+      leftOut: [],
+      matches: [],
+    })
+    expect(readLeague(leagueWith(box({ team1: twoClubs, team2: '[[sc Heerenveen]]' })))).toMatchObject({
+      announcements: [{ ...announced, home: false, stadium: null }],
+      leftOut: [],
+      matches: [],
+    })
+  })
+
+  it('announces two clubs with a footnote mark between them', () => {
+    const marked = "[[Excelsior '31]]<sup>1</sup> of [[N.E.C.]]"
+
+    expect(readLeague(leagueWith(box({ team2: marked })))).toMatchObject({
+      announcements: [{ opponent: "Excelsior '31 of N.E.C." }],
+    })
+  })
+
+  it.each([
+    ['a date it cannot read', { date: 'ergens in januari' }, 'has a date we do not know'],
+    ['a time it cannot read', { time: 'in de avond' }, 'has a time we do not know'],
+    ['a postponement', { score: 'Uitgesteld' }, 'has two possible opponents'],
+    ['a text that is too long', { team2: `[[${'a'.repeat(60)}]] of [[${'b'.repeat(60)}]]` }, 'no usable opponent'],
+  ])('leaves a match with two possible opponents and %s out, not announced', (_name, fields, reason) => {
+    expect(readLeague(leagueWith(box({ team2: twoClubs, ...fields })))).toMatchObject({
+      announcements: [],
+      leftOut: [{ message: expect.stringContaining(reason), round: 'Speelronde 12' }],
+      matches: [],
+    })
+  })
+
+  it.each([
+    ['as the first of two', { team1: '[[sc Heerenveen]] of [[FC Volendam]]' }],
+    ['as the last of two', { team1: '[[FC Volendam]] of [[sc Heerenveen]]' }],
+    ['in bold', { team1: "'''[[sc Heerenveen]]''' of [[FC Volendam]]" }],
+    ['on the other side', { team1: '[[FC Twente]]', team2: '[[sc Heerenveen]] of [[FC Volendam]]' }],
+  ])('does not take sc Heerenveen %s clubs for our match', (_name, fields) => {
+    expect(readLeague(leagueWith(box(fields)))).toMatchObject({ announcements: [], leftOut: [], matches: [] })
   })
 
   it('leaves out a match without a round heading, and keeps the round null', () => {
@@ -3158,18 +3215,24 @@ describe('a date as a list of possible days, and a match that is not played yet 
     })
   })
 
-  it('reads the round of 16 of 2026/27 as the page has it: the played match stays, the next one is left out', () => {
+  it('reads the round of 16 of 2026/27 as the page has it: the played match stays, the next one is announced', () => {
     const read = readCup(roundOf16)
 
     expect(read).toMatchObject({
-      kind: 'read',
-      leftOut: [
+      announcements: [
         {
           competition: 'KNVB Beker',
-          message: "Achtste finale (KNVB Beker) has two possible opponents: 'Excelsior '31 of N.E.C.'",
+          dateText: '12, 13 of 14 januari 2027',
+          home: true,
+          kickoffAt: null,
+          matchDate: '2027-01-12',
+          opponent: "Excelsior '31 of N.E.C.",
           round: 'Achtste finale',
+          stadium: 'Abe Lenstra Stadion',
         },
       ],
+      kind: 'read',
+      leftOut: [],
       matches: [{ goalsAgainst: 0, goalsFor: 3, opponent: 'De Treffers', round: 'Tweede ronde', status: 'played' }],
     })
   })

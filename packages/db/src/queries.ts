@@ -18,6 +18,7 @@ import {
   itemClubs,
   items,
   leagueResults,
+  matchAnnouncements,
   matchEdits,
   matches,
   matchGoals,
@@ -72,6 +73,8 @@ export type PublicItem = Awaited<ReturnType<typeof listRecentItems>>[number]
 export type PublicLeagueResult = Awaited<ReturnType<typeof listLeagueResults>>[number]
 
 export type PublicMatch = Awaited<ReturnType<typeof listSeasonMatches>>[number]
+
+export type PublicMatchAnnouncement = Awaited<ReturnType<typeof listSeasonAnnouncements>>[number]
 
 export type PublicPlayer = Awaited<ReturnType<typeof listSquad>>[number]
 
@@ -1007,6 +1010,27 @@ export async function listReportSeasons(db: Database) {
     .orderBy(asc(matches.season))
 
   return rows.map((row) => row.season)
+}
+
+/**
+ * The matches of one season that are drawn and have no opponent yet (#1980), the earliest
+ * first. They are not matches of `listSeasonMatches`: only the card Programma shows them.
+ */
+export async function listSeasonAnnouncements(db: Database, season: string) {
+  return db
+    .select({
+      competition: matchAnnouncements.competition,
+      dateText: matchAnnouncements.dateText,
+      home: matchAnnouncements.home,
+      kickoffAt: matchAnnouncements.kickoffAt,
+      matchDate: matchAnnouncements.matchDate,
+      opponent: matchAnnouncements.opponent,
+      round: matchAnnouncements.round,
+      stadium: matchAnnouncements.stadium,
+    })
+    .from(matchAnnouncements)
+    .where(eq(matchAnnouncements.season, season))
+    .orderBy(asc(matchAnnouncements.matchDate), asc(matchAnnouncements.kickoffAt), asc(matchAnnouncements.id))
 }
 
 /**
