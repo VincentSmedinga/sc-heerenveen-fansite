@@ -13,7 +13,7 @@ import {
   tableColumns,
   Text,
 } from '@fansite/design-system'
-import { Fragment } from 'react'
+import { Fragment, useId } from 'react'
 
 import type { PlaceInRound } from './matches'
 
@@ -92,6 +92,7 @@ export function PlacePerRoundCard({
   over?: boolean
   places: readonly (null | PlaceInRound)[]
 }) {
+  const missingId = useId()
   const lines = placeLines(places)
 
   if (lines.length === 0) {
@@ -181,6 +182,7 @@ export function PlacePerRoundCard({
 
             return (
               <DataTable
+                aria-describedby={rows.some(({ place }) => isMissing(place)) ? missingId : undefined}
                 caption={`Plek en punten van sc Heerenveen in de Eredivisie na ronde ${
                   from === to ? from : `${from} tot en met ${to}`
                 }`}
@@ -210,7 +212,7 @@ export function PlacePerRoundCard({
           })}
         </DataTable.Group>
         {shown.some(({ place }) => isMissing(place)) ? (
-          <Text appearance="meta">
+          <Text appearance="meta" id={missingId}>
             <Text aria-hidden="true" as="span">
               *
             </Text>{' '}

@@ -212,6 +212,16 @@ describe('PlacePerRoundCard', () => {
     expect(under).toBe('* Nog niet alle wedstrijden gespeeld')
   })
 
+  it('ties the line to each table with a round that misses a match, and to no other', () => {
+    const places = [at(1, 4), { ...at(2, 5), missing: true as const }, at(3, 7)]
+    const [first, second] = tablesOf(render(places))
+    const id = /<p class="hf-meta" id="([^"]+)">/.exec(render(places))?.[1]
+
+    expect(id).toBeDefined()
+    expect(first).toContain(`aria-describedby="${id}"`)
+    expect(second).not.toContain('aria-describedby')
+  })
+
   it('has one line under both tables, so they stay side by side', () => {
     const places = Array.from({ length: 20 }, (_, index) => ({ ...at(index + 1, 3), missing: true as const }))
     const html = render(places)
