@@ -836,7 +836,7 @@
         margin-inline-start: calc(var(--hf-pitch-landscape-x) - var(--hf-pitch-landscape-share) / 2);
       }
 
-      /* The half lies down as high as the whole pitch and half as wide, in the card's middle. */
+      /* The half lies down as high as the whole pitch and half as wide, in the middle. */
       .hf-match-pitch .hf-match-pitch-field-half {
         --hf-pitch-landscape-height: calc(20rem * 1.125);
 
