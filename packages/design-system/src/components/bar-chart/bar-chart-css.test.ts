@@ -420,7 +420,7 @@ describe('bar-chart.css on paper in Firefox', () => {
       .filter(({ rem, sign }) => sign === '>=' && rem >= 24 && rem <= 32)
       .flatMap(({ body }) => rules(body))
       // The names of the slices have a test of their own, as each step undoes the one before.
-      // The room round a bar and the text above a pair stay narrow, so bars keep their width.
+      // The room round a bar has a test of its own, and the text above a pair stays narrow.
       .filter((rule) => !/(?:number|labels)-from-\d|bar-chart-(?:name-|slot)/u.test(rule.selector))
 
     expect(wide.length).toBeGreaterThan(0)
@@ -433,6 +433,19 @@ describe('bar-chart.css on paper in Firefox', () => {
     expect(onPaper('.hf-bar-chart-sliced .hf-bar-chart-frame').flatMap((rule) => rule.declarations)).toEqual([
       'padding-block-start: var(--hf-bar-chart-zone)',
     ])
+  })
+
+  it('gives two bars of one place the room of a wide chart, and one bar that of a narrow one', () => {
+    const wide = queries(screen)
+      .filter(({ rem, sign }) => sign === '>=' && rem === 24)
+      .flatMap(({ body }) => rules(body))
+      .filter((rule) => rule.selector === '.hf-bar-chart-slot-pair')
+      .flatMap((rule) => rule.declarations)
+
+    expect(wide).toEqual(['padding-inline: 2px'])
+    expect(onPaper('.hf-bar-chart-slot-pair').flatMap((rule) => rule.declarations)).toEqual(wide)
+    // More room would make slivers of the bars of a narrow chart with many places.
+    expect(onPaper('.hf-bar-chart-slot')).toEqual([])
   })
 
   it('gives the names of the slices the rows of the step of 32rem', () => {

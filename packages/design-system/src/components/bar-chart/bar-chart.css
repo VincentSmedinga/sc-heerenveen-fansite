@@ -945,6 +945,14 @@
         padding-block-start: var(--hf-space-s);
       }
 
+      /*
+       * Two bars of one place get the room of a wide chart. It is less than a narrow chart
+       * takes, so no bar gets thinner by it, on a chart of any width.
+       */
+      .hf-bar-chart-slot-pair {
+        padding-inline: 2px;
+      }
+
       /* A chart with slices keeps the room of their names above the plot. */
       .hf-bar-chart-sliced .hf-bar-chart-frame {
         padding-block-start: var(--hf-bar-chart-zone);
