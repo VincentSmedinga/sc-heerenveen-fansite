@@ -15,6 +15,23 @@ const ruleOf = (selector: string) => {
   return css.slice(start, css.indexOf('}', start))
 }
 
+/** The CSS without what stands in the `@media screen` blocks, so without what paper skips. */
+const forPaper = () => {
+  let rest = css
+
+  for (let start = rest.indexOf('@media screen {'); start !== -1; start = rest.indexOf('@media screen {')) {
+    let end = start + '@media screen {'.length
+
+    for (let depth = 1; depth > 0 && end < rest.length; end += 1) {
+      depth += rest[end] === '{' ? 1 : rest[end] === '}' ? -1 : 0
+    }
+
+    rest = rest.slice(0, start) + rest.slice(end)
+  }
+
+  return rest
+}
+
 describe('data-table.css', () => {
   it('keeps the column of the row headers from shrinking to one letter in a narrow table', () => {
     const start = css.indexOf('.hf-data-table tbody th,')
@@ -285,5 +302,42 @@ describe('data-table.css', () => {
     expect(ruleOf('.hf-data-table:not(.hf-data-table-text) .hf-data-table-folded {')).toMatch(/display: none;/u)
     // A range of years never breaks after its dash.
     expect(ruleOf('.hf-data-table:not(.hf-data-table-text) :is(')).toMatch(/white-space: nowrap;/u)
+  })
+
+  describe('on paper', () => {
+    const print = () => css.slice(css.indexOf('@layer hf.print'))
+
+    it('does not scroll the block of a table, so a table starts at its first column', () => {
+      expect(print()).toMatch(/@media print \{\s*\.hf-table-scroll \{\s*overflow: visible;\s*\}/u)
+    })
+
+    it('has no column that stays', () => {
+      expect(css).toMatch(/position: sticky;/u)
+      expect(forPaper()).not.toMatch(/position: sticky/u)
+    })
+
+    it('gives the names of a table that is too wide the same room as while it is measured', () => {
+      const names = /\.hf-data-table-sticky tbody th \{\s*min-inline-size: 8em;\s*\}/u
+      const before = css.slice(0, css.indexOf('@layer hf.print'))
+
+      expect(print()).toMatch(new RegExp(`\\.hf-table-scroll\\[data-paper\\] > ${names.source}`, 'u'))
+      expect(before).toMatch(new RegExp(`\\.hf-table-scroll\\[data-measuring='paper'\\] > ${names.source}`, 'u'))
+    })
+
+    it('has every column behind "Toon meer", and no button', () => {
+      expect(forPaper()).not.toMatch(/\.hf-more-(column|narrow|narrowest) \{/u)
+      // What is left of the button is the rule that hides it.
+      expect(forPaper().match(/\.hf-data-table-more-button \{[^}]*\}/gu)).toEqual([
+        expect.stringMatching(/display: none;/u),
+      ])
+    })
+
+    it('makes a table as small as TableScroll says, and no other table', () => {
+      expect(print()).toMatch(/\.hf-table-scroll > table \{\s*zoom: var\(--hf-table-paper-zoom, 1\);\s*\}/u)
+    })
+
+    it('shows the header of a column that sorts without its underline', () => {
+      expect(print()).toMatch(/\.hf-data-table \.hf-data-table-sort \{\s*text-decoration: none;\s*\}/u)
+    })
   })
 })
