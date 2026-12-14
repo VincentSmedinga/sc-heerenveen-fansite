@@ -90,3 +90,27 @@
     }
   }
 }
+
+/*
+ * On paper the full credit is open, without the arrow, so the licence, the pages and the time
+ * of reading are on the sheet. This also takes back the height, the opacity and the transition
+ * of the closed fold.
+ */
+@layer hf.print {
+  @media print {
+    @supports (content-visibility: visible) and selector(::details-content) {
+      details.hf-wikipedia-credit {
+        &::details-content {
+          block-size: auto;
+          content-visibility: visible;
+          opacity: 1;
+          transition: none;
+        }
+
+        > summary .hf-icon {
+          display: none;
+        }
+      }
+    }
+  }
+}

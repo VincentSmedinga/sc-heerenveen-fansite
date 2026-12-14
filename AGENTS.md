@@ -362,21 +362,49 @@ After the merge, `pnpm clean-up` removes your worktree, branch and database once
 
 Do this after the last commit and before you push.
 It takes a few minutes.
-The Reviewer's reports on pull requests #103 to #241 kept finding these things, and most are cheaper to find yourself.
+The Reviewer's reports on pull requests #103 to #241 kept finding these things, and those on #1970 to #2115 still did.
+Most are cheaper to find yourself, and a fix that changes no code still costs a run of CI and often a second round.
 Each point is an action, not a reminder.
 
 - **Committed:** `git status` shows nothing.
   The Reviewer and CI read the head of the branch, so a fix that stays in your working copy is checked by nobody.
-- **Criteria:** for each acceptance criterion of the issue, find the line of the diff that meets it.
-  If the pull request differs from the issue (a size, a name, an extra change nobody asked for), or if you can't tick a box, say so in the description of the pull request and tell the Coordinator, so it can add an "Aangevuld" line to the issue before the review.
+- **Criteria:** read the whole issue next to the diff, not only its criteria: also the text above them, such as "Hoe het eruitziet" and what to check by hand.
+  For each criterion, find the line of the diff that meets it.
   Tick only the boxes that are true.
+  Name every box that stays open in the description of the pull request, with the reason; this command lists them:
+
+  ```sh
+  gh issue view <number> --json body --jq .body | grep -F -- '- [ ]'
+  ```
+
+- **Differences from the issue:** a difference is anything that goes another way than the issue says, such as a size, a name, an extra change nobody asked for, or a criterion or check you didn't meet.
+  Write each one in the description of the pull request, under _Verschil met het issue_.
+  Send the Coordinator one message with all of them, each with your advice; without a Coordinator, ask the owner.
+  Push and open the pull request, so CI runs, but start the Reviewer only when the issue has an "Aangevuld" line for each difference (_Ready and done_ under _Roles_).
+  Without that line the report says "niet klaar".
+  When the owner wants it as the issue says, change the code first.
 - **What you replaced:** search the whole repository for the text, name, number or log line that your change removed or renamed (`git grep`).
   Look in `docs/`, the READMEs, MDX files and stories, comments, tests, `.env.example` and the page texts in `apps/site/scripts/smoke.js`.
   Update every hit, or know why it stays.
+  `git grep` doesn't find a sentence that describes the old behaviour in other words.
+  So also read the README, the MDX page, the stories and the comments of each component or page you changed; `git diff --name-only origin/main...HEAD` lists your files.
 - **Decisions:** the decisions from the issue and your own are in the file of their section in `docs/beslissingen/`, in the fixed format, with the date of the decision.
-  Read each older decision that your change touches.
-  Where it says something the code no longer does, add a **Later:** line.
+  Search for the older decisions on what you changed, with the old names, the component or the page:
+
+  ```sh
+  git grep -n -i -E '<old name>|<component>|<page>' -- docs/beslissingen
+  ```
+
+  Read each one.
+  Where it says something the code no longer does, add a **Later:** line at the end of that decision: after _Alternatieven_ and after earlier **Later:** lines, never inside a list.
+
 - **Claims:** check the file names, test names, numbers and words like "every" or "always" in the documentation, comments, stories and release notes you wrote against the code.
+  This command prints the added lines with such a word; check each sentence, and skip code such as `.every(`:
+
+  ```sh
+  git diff -U0 origin/main...HEAD -- . ':!pnpm-lock.yaml' | grep -E '^\+[^+]' | grep -iwE 'only|every|all|never|always|none|alleen|elke|elk|alle|nooit|altijd|geen'
+  ```
+
 - **Tests:** each new behaviour has a test that fails when the behaviour breaks.
   A test you started with is still there.
 - **Accessibility:** open `docs/toegankelijkheid.md` and go through the topics that your change touches.

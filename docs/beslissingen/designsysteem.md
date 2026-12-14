@@ -4924,6 +4924,7 @@
   Zoeken in de pagina vindt verborgen regels niet.
 - **Alternatieven:** een link met `?alle=1` (herlaadt de pagina); een selectievakje met `:has()` (een schermlezer hoort geen knop); verbergen pas als het script draait, zoals `DataTable.More` (de lange lijst klapt na het laden dicht); een optie op elke tabel en lijst (drie keer gebouwd); een knop die na de klik verdwijnt en de focus verplaatst (meer code en niet te sluiten); vaste CSS-regels per aantal.
 - **Later:** zie _`ShowAll` kan alleen op een smal blok verbergen, en `PlayerList` kan drie kolommen hebben_ (2 december 2026, #1825): `narrow` verbergt de regels alleen in een blok van minder dan 32rem, en het blok kent ook een `PlayerList`.
+- **Later:** zie _Op papier staan uitklappers en ingekorte lijsten open_ (14 december 2026, #2110): de `style` geldt alleen voor het scherm (`@media screen and (scripting: enabled)`).
 
 ## De gespeelde score valt op met de markeringsband
 
@@ -5907,6 +5908,7 @@
 - **Alternatieven:** twee lijsten, een voor een telefoon en een voor een brede kaart (de tekst staat dan twee keer in de pagina, en een schermlezer hoort hem twee keer); een `DataTable` met een rij per hoofdtrainer (het lijstje is geen tabel, en er is geen kolom om op te sorteren); altijd alle 18 regels tonen (op een telefoon is dat een lange lijst onder een grafiek).
 - **Later:** zie _`ShowAll` toont de eerste regels van een tabel of lijst, met een knop voor de rest_ (26 november 2026): wat daar staat, blijft gelden zonder `narrow`.
 - **Later:** zie _`ShowAll` kent ook een `List` met lijnen, alleen als direct kind_ (14 december 2026, #2099).
+- **Later:** zie _Op papier staan uitklappers en ingekorte lijsten open_ (14 december 2026, #2110): de `style` geldt alleen voor het scherm (`@media screen and (scripting: enabled)`).
 
 ## De kop van een kolom van DataTable kan een marker hebben, en zo'n tabel houdt zijn kopjes heel
 
@@ -7171,6 +7173,21 @@
 - **Nadeel:** Firefox past op papier geen containerquery toe.
   Een component toont daar zijn smalste vorm, en een staafdiagram mist zijn getallen en namen.
 - **Alternatieven:** alleen de kleuren regelen (in Firefox begint de inhoud dan niet op het eerste vel); `overflow: visible` op alles (Firefox verkleint dan de hele pagina).
+
+## Op papier staan uitklappers en ingekorte lijsten open
+
+- **Datum:** 14 december 2026
+- **Besluit:** op papier staan uitklappers en ingekorte lijsten open, behalve de wedstrijden per speler onder de tabellen met doelpuntenmakers (#2110).
+  Heeft de lezer zo’n rij zelf geopend, dan staat die er wel.
+  - `Disclosure` en de volledige `WikipediaCredit` staan open, zonder pijl.
+    Dat doet CSS alleen voor papier, met `::details-content` achter `@supports`.
+    Op het scherm blijft de uitklapper dicht.
+  - `ShowAll` verbergt de latere regels alleen voor het scherm, en heeft op papier geen knop.
+- **Waarom:** zonder dit ontbreken de licentie en de namen van de artikelen op de meeste afdrukken.
+  De wedstrijden per speler blijven dicht, omdat er op één pagina 97 van kunnen staan.
+- **Nadeel:** sommige pagina’s worden een of twee vellen langer.
+  Een browser zonder `::details-content` drukt de uitklappers dicht af, met hun pijl.
+- **Alternatieven:** afdrukken wat de lezer open had staan; de uitklappers vlak voor het afdrukken met een script openen (meer code, en daarna weer dichtdoen).
 
 ## Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst
 
