@@ -183,8 +183,8 @@
 
   /*
    * In forced colours a browser drops gradients and shadows. The ring is then the track in grey
-   * with the arc over it, cut out by a mask, which stays. A disc gets a border: filled for
-   * sc Heerenveen and open for an opponent, also one with a club colour.
+   * with the arc over it, cut out by a mask, which stays. Every disc is open, with a border:
+   * a heavier one for sc Heerenveen than for an opponent, also one with a club colour.
    */
   @media (forced-colors: active) {
     .hf-pitch-player-ring {

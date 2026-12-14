@@ -218,7 +218,7 @@ describe('pitch-player.css', () => {
       /forced-colors: active[\s\S]*\.hf-pitch-player-disc-theirs\.hf-pitch-player-disc-club \.hf-pitch-player-number \{\s*background-color: Canvas;/u,
     )
     expect(pitch).toMatch(
-      /forced-colors: active[\s\S]*\.hf-match-pitch-swatch-club \{\s*background-color: transparent;\s*border-color: CanvasText;/u,
+      /forced-colors: active[\s\S]*\.hf-match-pitch-swatch \{\s*background-color: Canvas;\s*border: 1px solid CanvasText;/u,
     )
   })
 
@@ -238,9 +238,7 @@ describe('pitch-player.css', () => {
     expect(player).toMatch(
       /forced-colors: active[\s\S]*\.hf-pitch-player-disc-ours \.hf-pitch-player-number \{\s*border-width: 3px;/u,
     )
-    expect(pitch).toMatch(
-      /forced-colors: active[\s\S]*\.hf-match-pitch-swatch-ours \{\s*background-color: CanvasText;/u,
-    )
+    expect(pitch).toMatch(/forced-colors: active[\s\S]*\.hf-match-pitch-swatch-ours \{\s*border-width: 3px;/u)
     expect(pitch).toMatch(
       /forced-colors: active[\s\S]*\.hf-match-pitch-legend-disc \{\s*background-color: Canvas;\s*border: 3px solid CanvasText;\s*color: CanvasText;\s*outline: 2px solid Highlight;/u,
     )

@@ -85,15 +85,15 @@
     border-color: var(--hf-club-colour);
   }
 
-  /* In forced colours ours stays filled and theirs open, also for a club with a colour. */
+  /* In forced colours a swatch is open, as a disc on the field is: ours has the heavier rim. */
   @media (forced-colors: active) {
-    .hf-match-pitch-swatch-ours {
-      background-color: CanvasText;
+    .hf-match-pitch-swatch {
+      background-color: Canvas;
+      border: 1px solid CanvasText;
     }
 
-    .hf-match-pitch-swatch-club {
-      background-color: transparent;
-      border-color: CanvasText;
+    .hf-match-pitch-swatch-ours {
+      border-width: 3px;
     }
   }
 
