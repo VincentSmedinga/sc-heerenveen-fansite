@@ -2433,9 +2433,18 @@ describe('placePerRoundOf', () => {
     // Our match of round 1 is postponed, and Club 02 loses its match by 0-3.
     const places = placePerRoundOf([...round(1, { 1: [0, 3] }).slice(1), ...round(2)], table)
 
-    // Behind the other 14 clubs with a point and the winner, and above the loser.
-    expect(places?.[0]).toEqual({ missing: true, points: 0, position: 16, round: 1 })
+    // Behind the winner, the 14 clubs with a point and, by name, Club 01 that did not play
+    // either; above the loser.
+    expect(places?.[0]).toEqual({ missing: true, points: 0, position: 17, round: 1 })
     expect(places?.[1]).toMatchObject({ points: 1, round: 2 })
+  })
+
+  it('keeps the clubs that have not played yet in the table', () => {
+    // We lose, and the match of Club 02 and Club 03 in round 1 is postponed.
+    const results = [...round(1, { 0: [0, 1] }).filter((_, pair) => pair !== 1), ...round(2)]
+
+    // Club 01, the 14 clubs with a point, and Club 02 and Club 03 on goal difference.
+    expect(placePerRoundOf(results, table)?.[0]).toEqual({ missing: true, points: 0, position: 18, round: 1 })
   })
 
   it('has no line for a season without a result of ours', () => {

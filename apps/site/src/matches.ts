@@ -390,8 +390,8 @@ export async function getPlacePerRound(season: string) {
  * round and of the rounds before it: a match that is not played yet does not hold the line up,
  * and counts in its own round once it has a result, so the places of earlier rounds can change.
  * The last place counts every result there is, also of a later round that was played early, so
- * it is the place we have now. A round in which a match has no result has `missing`. Before
- * our first result we have no points, and still a place.
+ * it is the place we have now. A round in which a match has no result has `missing`. Every
+ * club is in the table from the first round on, with no points before its first result.
  *
  * `undefined` means the season has no such line: it has no results, no table, a club lost
  * points (the results do not show it), or not one round has the results of all 18 clubs, as in
@@ -409,24 +409,31 @@ export function placePerRoundOf(
     return undefined
   }
 
-  // We are in the table from the first round on, also while our first match is still to come.
-  const tallies = new Map<string, RoundTally>([
-    [ourClub, { club: ourClub, goalsAgainst: 0, goalsFor: 0, name: ourClub, points: 0 }],
-  ])
+  const tallies = new Map<string, RoundTally>()
   const places: (null | PlaceInRound)[] = []
   const isOurs = (result: PublicLeagueResult) =>
     identityOf(result.homeClub) === ourClub || identityOf(result.awayClub) === ourClub
   const lastRound = Math.max(0, ...results.filter(isOurs).map((result) => result.round))
   let oneComplete = false
 
+  // All clubs start in the table, also one whose first match is still to come. A round with
+  // every result has all of them, so the results of the season name them all.
+  for (const result of results.toSorted((a, b) => a.round - b.round)) {
+    for (const name of [result.homeClub, result.awayClub]) {
+      const club = identityOf(name)
+
+      if (!tallies.has(club)) {
+        tallies.set(club, { club, goalsAgainst: 0, goalsFor: 0, name, points: 0 })
+      }
+    }
+  }
+
   const add = (name: string, goalsFor: number, goalsAgainst: number) => {
-    const club = identityOf(name)
-    const tally = tallies.get(club) ?? { club, goalsAgainst: 0, goalsFor: 0, name, points: 0 }
+    const tally = tallies.get(identityOf(name))!
 
     tally.goalsAgainst += goalsAgainst
     tally.goalsFor += goalsFor
     tally.points += goalsFor > goalsAgainst ? 3 : goalsFor === goalsAgainst ? 1 : 0
-    tallies.set(club, tally)
   }
 
   for (let round = 1; round <= roundsPerSeason; round++) {
