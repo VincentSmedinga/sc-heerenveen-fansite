@@ -45,20 +45,12 @@ const showBesideStickyCells = (block: HTMLElement, element: HTMLElement) => {
 }
 
 /**
- * Whether the table fits in the block. The rules for columns that stay (data-table.css) hold
- * only while the block can take the focus, and they make a name column wider than it needs. So
- * a table with those columns that does not fit is measured again without the rules, which
- * `data-measuring` switches off: a table that fits then does not scroll. Nothing is painted in
- * between, and the `tabindex` stays, so the block keeps the focus. It also gets back the place
- * it was scrolled to.
+ * Reads a size of the block without the rules for columns that stay (data-table.css), which
+ * `data-measuring` switches off. `read` may change the layout for a moment, as long as it puts
+ * it back. Nothing is painted in between, and the `tabindex` stays, so the block keeps the
+ * focus. It also gets back the place it was scrolled to.
  */
-const tableFits = (block: HTMLElement) => {
-  const fits = block.scrollWidth <= block.clientWidth
-
-  if (fits || block.querySelector(':scope > .hf-data-table-sticky') === null) {
-    return fits
-  }
-
+const measure = <Value,>(block: HTMLElement, read: () => Value) => {
   const root = block.ownerDocument.documentElement
   const { overflowAnchor } = root.style
   const { scrollLeft } = block
@@ -67,14 +59,96 @@ const tableFits = (block: HTMLElement) => {
   // a row that moves down and leave the page there, so the page keeps no anchor meanwhile.
   root.style.overflowAnchor = 'none'
   block.setAttribute('data-measuring', '')
-  const fitsWithout = block.scrollWidth <= block.clientWidth
+  const value = read()
   block.removeAttribute('data-measuring')
   block.scrollLeft = scrollLeft
   // Lays the page out as it was, before it may keep an anchor again.
   block.getBoundingClientRect()
   root.style.overflowAnchor = overflowAnchor
 
-  return fitsWithout
+  return value
+}
+
+/**
+ * Whether the table fits in the block. The rules for columns that stay hold only while the
+ * block can take the focus, and they make a name column wider than it needs. So a table with
+ * those columns that does not fit is measured again without the rules: a table that fits then
+ * does not scroll.
+ */
+const tableFits = (block: HTMLElement) => {
+  const fits = block.scrollWidth <= block.clientWidth
+
+  if (fits || block.querySelector(':scope > .hf-data-table-sticky') === null) {
+    return fits
+  }
+
+  return measure(block, () => block.scrollWidth <= block.clientWidth)
+}
+
+// The room of a table in a card on an A4 sheet, portrait, with margins of 1,27 cm, in pixels.
+const paperRoom = 558
+// A table on paper is never smaller than this share of its size.
+const leastPaperZoom = 0.8
+
+/**
+ * How much smaller the table has to be on paper, in `--hf-table-paper-zoom` on the block, which
+ * only the rules for paper use (data-table.css). The block gets the room of the paper for a
+ * moment, so the table folds and wraps as it does there, and the columns behind a button
+ * (`DataTable.More`) show, because paper has them all. A table that then fits keeps its
+ * size. One that is still wider than that room shrinks to it, but not below `leastPaperZoom`.
+ * On paper its names keep the least width they have on a phone, so it is measured once more
+ * with that width, and it gets `data-paper`, which gives the names that width there. CSS can't
+ * tell a table that fits from one that is too wide.
+ */
+const fitToPaper = (block: HTMLElement) => {
+  const table = block.querySelector<HTMLElement>(':scope > table')
+
+  if (table === null) {
+    return
+  }
+
+  // The rules that hide columns behind a button go by the width of the block of that button,
+  // which stays as it is on screen. So it opens for the moment of measuring.
+  const more = block.closest('.hf-data-table-more')
+
+  // With `names`, the names have their least width on paper (data-table.css). The value of
+  // `data-measuring` says so only while this measures, never while `tableFits` does.
+  const widthOnPaper = ({ names = false } = {}) =>
+    measure(block, () => {
+      const { inlineSize } = block.style
+      const closed = more?.hasAttribute('data-open') === false
+
+      if (closed) {
+        more.setAttribute('data-open', '')
+      }
+
+      if (names) {
+        block.setAttribute('data-measuring', 'paper')
+      }
+
+      block.style.inlineSize = `${paperRoom}px`
+      const { offsetWidth } = table
+      block.style.inlineSize = inlineSize
+
+      if (closed) {
+        more.removeAttribute('data-open')
+      }
+
+      return offsetWidth
+    })
+
+  block.removeAttribute('data-paper')
+
+  if (widthOnPaper() <= paperRoom) {
+    block.style.removeProperty('--hf-table-paper-zoom')
+    return
+  }
+
+  // Rounded down, so the table is never a fraction of a pixel too wide.
+  const zoom = Math.max(leastPaperZoom, Math.floor((paperRoom / widthOnPaper({ names: true })) * 100) / 100)
+
+  block.setAttribute('data-paper', '')
+  block.style.setProperty('--hf-table-paper-zoom', String(zoom))
 }
 
 /**
@@ -83,7 +157,8 @@ const tableFits = (block: HTMLElement) => {
  * table, and scrolls it with the arrow keys. It takes the focus only while there is something
  * to scroll. Without JavaScript the browser can't tell, so the block can always take it. A
  * link or button that takes the focus of the keyboard never stays under the cells that don't
- * scroll (see `showBesideStickyCells`).
+ * scroll (see `showBesideStickyCells`). On paper the block does not scroll, and a table that
+ * is too wide for the sheet is smaller (see `fitToPaper`). That takes JavaScript.
  */
 export const TableScroll = ({ children, className, label }: TableScrollProps) => {
   const ref = useRef<HTMLDivElement>(null)
@@ -108,6 +183,21 @@ export const TableScroll = ({ children, className, label }: TableScrollProps) =>
     }
 
     return () => observer.disconnect()
+  }, [])
+
+  // Only the browser knows that the reader prints, and the width of the table.
+  useEffect(() => {
+    const block = ref.current
+
+    if (block === null) {
+      return undefined
+    }
+
+    const beforePrint = () => fitToPaper(block)
+
+    window.addEventListener('beforeprint', beforePrint)
+
+    return () => window.removeEventListener('beforeprint', beforePrint)
   }, [])
 
   return (
