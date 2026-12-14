@@ -177,6 +177,15 @@ describe('getSeasonReportFigures', () => {
     expect(await getSeasonReportFigures(season, 'all')).toMatchObject({ known: 2, played: 5, seasonHasReports: true })
   })
 
+  it('adds up the goals of the matches it rests on, for the card of the substitutes', async () => {
+    await aSeason()
+    await database.pool.query("UPDATE matches SET goals_for = 3 WHERE competition = 'KNVB Beker'")
+
+    // The third match is bezig and the last two have no report: their goals don't count.
+    expect(await getSeasonReportFigures(season, 'all')).toMatchObject({ goalsFor: 1 + 3, known: 2 })
+    expect(await getSeasonReportFigures(season, 'league')).toMatchObject({ goalsFor: 1, known: 1 })
+  })
+
   it('has the most minutes a player can have: 90 for each match with a report, 120 after extra time', async () => {
     await aSeason()
     await database.pool.query("UPDATE matches SET extra_time = 1 WHERE competition = 'KNVB Beker'")

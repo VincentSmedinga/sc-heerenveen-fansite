@@ -80,7 +80,9 @@ export type LineUpPlayer = {
  * a penalty shoot-out not (#1894): it is for the goalkeepers, so the pages read it only for a
  * player whose `personLine` is `doelman`. A match that is `bezig` counts for nobody. A player
  * of ours who was on the bench and did not come on has an entry with zeros, so he does not
- * disappear from a list of all the players of the reports.
+ * disappear from a list of all the players of the reports. `substituteMatches` are the matches
+ * of the `substituteGoals` (#2098), in no particular order: their goals by the player add up
+ * to that number.
  */
 export type PlayerReportStats = {
   assists: number
@@ -103,6 +105,7 @@ export type PlayerReportStats = {
   substitutedOff: number
   /** The goals he scored without own goals after coming on from the bench. */
   substituteGoals: number
+  substituteMatches: SubstituteMatch[]
   substitutions: number
   wholeMatches: number
   yellowCards: number
@@ -225,6 +228,26 @@ export type StoredMatchReport = {
   report: MatchReport
   shootout: MatchShootoutKick[]
   substitutions: MatchSubstitution[]
+}
+
+/** A match in which a player of ours scored after coming on from the bench. */
+export type SubstituteMatch = {
+  /** When he came on, or null when the report has no substitution for him. */
+  cameOn: null | { minute: number; stoppageMinutes: null | number }
+  competition: Competition
+  /**
+   * Every goal of the match, of both clubs, in the order of the clock, with the goals without
+   * a minute last: the score after a goal needs them all. `scored` marks those of the player,
+   * without own goals.
+   */
+  goals: {
+    minute: null | number
+    ours: boolean
+    penalty: boolean
+    scored: boolean
+    stoppageMinutes: null | number
+  }[]
+  round: string
 }
 
 type FamilyMember = { familyName: string; familyNamePrefix: null | string; givenName: null | string; seasons: string[] }
@@ -490,7 +513,13 @@ export async function readPlayerReportStats(
   competition?: Competition | readonly Competition[],
 ): Promise<PlayerReportStats[]> {
   const finished = await db
-    .select({ extraTime: matches.extraTime, goalsAgainst: matches.goalsAgainst, id: matches.id })
+    .select({
+      competition: matches.competition,
+      extraTime: matches.extraTime,
+      goalsAgainst: matches.goalsAgainst,
+      id: matches.id,
+      round: matches.round,
+    })
     .from(matches)
     .innerJoin(matchReports, eq(matchReports.matchId, matches.id))
     .where(
@@ -576,6 +605,7 @@ export async function readPlayerReportStats(
           starts: 0,
           substitutedOff: 0,
           substituteGoals: 0,
+          substituteMatches: [],
           substitutions: 0,
           wholeMatches: 0,
           yellowCards: 0,
@@ -632,6 +662,9 @@ export async function readPlayerReportStats(
       }
     }
 
+    // The goals of the players who scored after coming on, by player.
+    const fromBench = new Map<PlayerReportStats, { appearanceId: number; goalIds: Set<number> }>()
+
     for (const goal of ofMatch(goals)) {
       const scorer = goal.appearanceId === null ? undefined : byAppearance.get(goal.appearanceId)
       const assist = goal.assistAppearanceId === null ? undefined : byAppearance.get(goal.assistAppearanceId)
@@ -642,13 +675,37 @@ export async function readPlayerReportStats(
         scoring.goals++
 
         if (scorer?.starter === false) {
+          const own = fromBench.get(scoring) ?? { appearanceId: scorer.id, goalIds: new Set<number>() }
+
           scoring.substituteGoals++
+          own.goalIds.add(goal.id)
+          fromBench.set(scoring, own)
         }
       }
 
       if (assisting !== undefined) {
         assisting.assists++
       }
+    }
+
+    for (const [scorer, { appearanceId, goalIds }] of fromBench) {
+      const cameOn = report.substitutions.find((substitution) => substitution.inId === appearanceId)
+
+      scorer.substituteMatches.push({
+        cameOn:
+          cameOn === undefined ? null : { minute: cameOn.minute, stoppageMinutes: cameOn.stoppageMinutes ?? null },
+        competition: match.competition,
+        goals: ofMatch(goals)
+          .toSorted(onTheClock)
+          .map((goal) => ({
+            minute: goal.minute,
+            ours: goal.ours,
+            penalty: goal.penalty,
+            scored: goalIds.has(goal.id),
+            stoppageMinutes: goal.stoppageMinutes,
+          })),
+        round: match.round,
+      })
     }
   }
 

@@ -34,6 +34,12 @@ export type TopScorersTableGoal = {
 /** A match the player scored in, as an item of the list under his row when it is opened. */
 export type TopScorersTableMatch = {
   /**
+   * When the player came on as a substitute, as minute on the clock and minutes of added time.
+   * It reads "erin 70’" after the day and the competition, and a screen reader hears
+   * "ingevallen in minuut 70". Only for a list of what a player did after coming on.
+   */
+  cameOn?: undefined | { minute: number; stoppageMinutes?: number | undefined }
+  /**
    * The competition of the match as it is shown, such as `KNVB Beker`, for a list over several
    * seasons, where the day alone does not say it. It follows the day.
    */
@@ -176,6 +182,22 @@ const matchesOfRow = (row: TopScorersTableRow) =>
 /** What a screen reader hears about the score after a goal, from sc Heerenveen's side. */
 const leadWords: Record<Outcome, string> = { draw: 'gelijk', loss: 'achter', win: 'voor' }
 
+/** A minute on the clock as a screen reader hears it: `minuut 45 plus 2`. */
+const spokenMinute = (minute: number, stoppageMinutes: number) =>
+  `minuut ${minute}${stoppageMinutes > 0 ? ` plus ${stoppageMinutes}` : ''}`
+
+/** A minute on the clock as it is shown: `45+2’`. */
+const shownMinute = (minute: number, stoppageMinutes: number) =>
+  `${minute}${stoppageMinutes > 0 ? `+${stoppageMinutes}` : ''}’`
+
+/** When the player came on, such as `erin 70’`; a screen reader hears it in words. */
+const CameOn = ({ minute, stoppageMinutes = 0 }: NonNullable<TopScorersTableMatch['cameOn']>) => (
+  <>
+    <span aria-hidden="true">erin {shownMinute(minute, stoppageMinutes)}</span>
+    <span className="hf-visually-hidden">ingevallen in {spokenMinute(minute, stoppageMinutes)}</span>
+  </>
+)
+
 /** Whether there is anything to say about a goal on its own. */
 const isToldApart = ({ minute, penalty = false, score }: TopScorersTableGoal) =>
   minute !== undefined || score !== undefined || penalty
@@ -190,7 +212,7 @@ const Goal = ({ goal, home }: { goal: TopScorersTableGoal; home: boolean }) => {
   const { minute, penalty = false, score, stoppageMinutes = 0 } = goal
   const outcome = score && outcomeOf(home ? score.home : score.away, home ? score.away : score.home)
   const spoken = [
-    minute === undefined ? undefined : `minuut ${minute}${stoppageMinutes > 0 ? ` plus ${stoppageMinutes}` : ''}`,
+    minute === undefined ? undefined : spokenMinute(minute, stoppageMinutes),
     score && outcome && `stand ${score.home} tegen ${score.away}, ${leadWords[outcome]}`,
     penalty ? 'strafschop' : undefined,
   ]
@@ -200,7 +222,7 @@ const Goal = ({ goal, home }: { goal: TopScorersTableGoal; home: boolean }) => {
   return (
     <>
       <span aria-hidden="true">
-        {minute === undefined ? null : `${minute}${stoppageMinutes > 0 ? `+${stoppageMinutes}` : ''}’`}
+        {minute === undefined ? null : shownMinute(minute, stoppageMinutes)}
         {minute !== undefined && score !== undefined ? ' ' : null}
         {score === undefined ? null : (
           <span className={`hf-top-scorers-score hf-top-scorers-score-${outcome}`}>
@@ -220,19 +242,21 @@ const Goal = ({ goal, home }: { goal: TopScorersTableGoal; home: boolean }) => {
 }
 
 /**
- * The second line of a match: the day, the competition if there is one and then the goals of
- * the player, with a middle dot between them that a screen reader doesn't get. A line only
- * breaks after a dot: the day stays whole, and so does a goal with its minute, score and
- * "str.". When nothing is known about any of two or more goals, it says how many there were.
+ * The second line of a match: the day, the competition and when the player came on if there
+ * are any, and then the goals of the player, with a middle dot between them that a screen
+ * reader doesn't get. A line only breaks after a dot: the day stays whole, so does "erin" with
+ * its minute, and so does a goal with its minute, score and "str.". When nothing is known
+ * about any of two or more goals, it says how many there were.
  */
 const MatchMeta = ({ match }: { match: TopScorersTableMatch }) => {
-  const { competition, date, dateText, goals, home } = match
+  const { cameOn, competition, date, dateText, goals, home } = match
   const toldApart = goals.filter(isToldApart)
   // Without a minute or a score a penalty says only "str.", so the number of goals comes first.
   const countOnly = goals.length > 1 && goals.every((goal) => goal.minute === undefined && goal.score === undefined)
   const parts: { className?: string; content: ReactNode }[] = [
     { content: <Time dateTime={date}>{dateText}</Time> },
     ...(competition === undefined ? [] : [{ className: 'hf-top-scorers-competition', content: competition }]),
+    ...(cameOn === undefined ? [] : [{ content: <CameOn {...cameOn} /> }]),
     ...(countOnly ? [{ content: `${formatNumber(goals.length)} doelpunten` }] : []),
     ...toldApart.map((goal) => ({ content: <Goal goal={goal} home={home} /> })),
   ]
@@ -259,8 +283,8 @@ const MatchMeta = ({ match }: { match: TopScorersTableMatch }) => {
 /**
  * The matches a player scored in, in the row under his: a list with lines, the newest first or
  * as the page wants them. Each item has two lines: the match as a `ShortMatch`, and under it
- * the day and what we know of his goals. With a penalty among the goals a legend under the
- * list says what "str." is.
+ * the day, when the player came on if the page gives that, and what we know of his goals. With
+ * a penalty among the goals a legend under the list says what "str." is.
  */
 const ScorerMatches = ({ label, matches }: { label: string; matches: TopScorersTableMatch[] }) => (
   <div className="hf-top-scorers-matches">

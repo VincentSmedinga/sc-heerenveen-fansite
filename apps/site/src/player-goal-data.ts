@@ -90,9 +90,9 @@ export async function readReportHrefs(
 
 /**
  * The addresses of the pages of the matches of one season, by competition and round (as
- * `competition|round`), for the matches under a row of Doelpuntenmakers. Only a season whose
- * line-ups we have has pages for its matches. A season that can't be read has no links: the
- * matches are then shown as plain text and the error is logged.
+ * `competition|round`), for the matches under a row of Doelpuntenmakers or of Invallers die
+ * scoorden. Only a season whose line-ups we have has pages for its matches. A season that can't
+ * be read has no links: the matches are then shown as plain text and the error is logged.
  */
 export async function readSeasonReportHrefs(path: string, season: string): Promise<ReadonlyMap<string, string>> {
   try {

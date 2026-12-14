@@ -19,6 +19,7 @@ const none = {
   starts: 0,
   substitutedOff: 0,
   substituteGoals: 0,
+  substituteMatches: [],
   substitutions: 0,
   wholeMatches: 0,
   yellowCards: 0,
@@ -90,6 +91,7 @@ export const reportPlayers: PlayerReportStats[] = [
 
 /** Twelve of the fourteen played matches have a report that is klaar. */
 export const figuresData: ReportFigures = {
+  goalsFor: 21,
   known: 12,
   maxMinutes: 1080,
   played: 14,
@@ -98,4 +100,11 @@ export const figuresData: ReportFigures = {
 }
 
 /** A season without a report that is klaar. */
-export const noReports: ReportFigures = { known: 0, maxMinutes: 0, played: 14, players: [], seasonHasReports: false }
+export const noReports: ReportFigures = {
+  goalsFor: 0,
+  known: 0,
+  maxMinutes: 0,
+  played: 14,
+  players: [],
+  seasonHasReports: false,
+}
