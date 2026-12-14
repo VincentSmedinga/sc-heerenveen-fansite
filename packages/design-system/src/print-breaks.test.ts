@@ -69,12 +69,16 @@ describe('where a sheet breaks', () => {
     ['components/match-score-bar/match-score-bar.css', '.hf-match-score-bar'],
     ['components/notice/notice.css', '.hf-notice'],
     ['components/split-bar/split-bar.css', '.hf-split-bar'],
+    ['components/winner/winner.css', '.hf-winner'],
   ])('keeps a chart, a field or a small block whole: %s, %s', (file, selector) => {
     expect(onPaper(file, selector)).toContain('break-inside: avoid')
   })
 
-  it('keeps the legend of the bars per match with the bars', () => {
-    expect(onPaper('components/match-bars/match-bars.css', '.hf-match-bars-legend')).toContain('break-before: avoid')
+  it('keeps the label and the legend of the bars per match with the bars', () => {
+    const file = 'components/match-bars/match-bars.css'
+
+    expect(onPaper(file, 'p:has(+ .hf-match-bars)')).toContain('break-after: avoid')
+    expect(onPaper(file, '.hf-match-bars-legend')).toContain('break-before: avoid')
   })
 
   it('does not keep a whole card together', () => {
@@ -91,6 +95,7 @@ describe('where a sheet breaks', () => {
     ['components/bar/bar.css', '.hf-bar-place'],
     ['components/bar-list/bar-list.css', '.hf-bar-list'],
     ['components/description-list/description-list.css', '.hf-description-list-stacked'],
+    ['components/list/list.css', '.hf-list-loose'],
     ['components/match-header/match-header.css', '.hf-match-header'],
     ['components/match-pitch/match-pitch.css', '.hf-match-pitch'],
     ['components/match-substitutes/match-substitutes.css', '.hf-match-substitutes-list'],
@@ -108,6 +113,12 @@ describe('where a sheet breaks', () => {
   it('keeps the space between the board and the facts of a match, which a block has no gap for', () => {
     expect(onPaper('components/match-header/match-header.css', '.hf-match-header > * + *')).toContain(
       'margin-block-start: var(--hf-space-m)',
+    )
+  })
+
+  it('keeps the space between the points of a loose list, which a block has no gap for', () => {
+    expect(onPaper('components/list/list.css', '.hf-list-loose > :not(:last-child)')).toContain(
+      'margin-block-end: var(--hf-space-m)',
     )
   })
 

@@ -143,3 +143,12 @@
     }
   }
 }
+
+/* On paper the star block stays whole. */
+@layer hf.print {
+  @media print {
+    .hf-winner {
+      break-inside: avoid;
+    }
+  }
+}

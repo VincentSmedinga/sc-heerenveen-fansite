@@ -7442,6 +7442,7 @@
 - **Datum:** 14 december 2026
 - **Besluit:** op papier zijn een lijst met regels die heel moeten blijven, en de plek van een tabel met balken, gewone blokken (#2113).
   De kop van een wedstrijd is dat ook, zodat de feiten eronder heel blijven.
+  Een losse lijst, zoals op Onze bronnen, is het ook.
   De ruimte die `gap` gaf, komt daar van een marge.
   Een korte lijst met feiten naast elkaar blijft een grid en blijft in zijn geheel heel.
 - **Waarom:** Safari houdt een kind van een grid of flex niet heel: het snijdt een regel van het verloop of een veld door.

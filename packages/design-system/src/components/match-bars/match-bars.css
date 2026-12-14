@@ -228,9 +228,14 @@
   }
 }
 
-/* On paper the bars stay whole, with their legend under them. */
+/* On paper the bars stay whole, with their label above and their legend under them. */
 @layer hf.print {
   @media print {
+    p:has(+ .hf-match-bars) {
+      /* stylelint-disable-next-line plugin/use-baseline -- else it breaks as before */
+      break-after: avoid;
+    }
+
     .hf-match-bars {
       break-inside: avoid;
     }
