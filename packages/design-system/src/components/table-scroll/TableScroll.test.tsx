@@ -63,7 +63,7 @@ describe('TableScroll', () => {
     expect(container.querySelector('.hf-table-scroll > table')).not.toBeNull()
   })
 
-  // The widths while the attribute that switches the columns off is on the block, or not.
+  // A block round a table of this class that does not fit, and what each of its measures saw.
   const measure = (table: string) => {
     stubLayout(400, 300)
     const { container } = render(
