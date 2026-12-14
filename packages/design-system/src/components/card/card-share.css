@@ -96,8 +96,8 @@
    * The stage is a frame of one and a half rem round a copy of the card, with the strip under it. It sits out of sight, in the page
    * itself, so the browser works out the same styles for it as for the card, and is taken away when the image is done.
    * The copy has a width that fits the sidebar of a wide screen and the padding the card has there, whatever the screen is, and not
-   * the button, which is left out of the copy. A card with a table that the visitor opened may be
-   * wider (see openTables.ts), so the stage ends a screen width before the start of the page,
+   * the button, which is left out of the copy. A card with a table that the visitor opened may
+   * be wider (see openTables.ts), so the stage ends a screen width before the start of the page,
    * however wide it gets.
    */
   .hf-card-share-offscreen {
@@ -128,8 +128,8 @@
   /*
    * With a table that the visitor opened, words, dates and numbers stay whole: a line breaks at
    * a space or a hyphen only, and the stage is as wide as the table then needs (see
-   * openTables.ts). This is stronger than the rules for the image in data-table.css, which let a
-   * name break anywhere.
+   * openTables.ts). This is stronger than the rules for the image in data-table.css, which let
+   * a name break anywhere.
    */
   .hf-card-share-stage .hf-card-share-copy.hf-card-share-copy-open :is(.hf-data-table, .hf-bar-table) :is(th, td) {
     hyphens: manual;
