@@ -7167,3 +7167,37 @@
 - **Nadeel:** Firefox past op papier geen containerquery toe.
   Een component toont daar zijn smalste vorm, en een staafdiagram mist zijn getallen en namen.
 - **Alternatieven:** alleen de kleuren regelen (in Firefox begint de inhoud dan niet op het eerste vel); `overflow: visible` op alles (Firefox verkleint dan de hele pagina).
+
+## Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst
+
+- **Datum:** 14 december 2026
+- **Besluit:** een afdruk heeft geen menu's en knoppen, en toont de keuze die je maakte als tekst (#2111).
+  - Weg zijn het hoofdmenu en de submenu's, het menu in de footer, "Op deze pagina" en de ronde knoppen in de kop en onderaan.
+    Ook weg zijn de links "Vorige" en "Volgende", het formulier op de zoekpagina van de wedstrijden en de pijltjes bij de doelpuntenmakers.
+  - Elke knop (`button`) is weg, behalve een knop in de kop van een kolom: die bevat de naam van de kolom.
+  - De seizoenkiezer is een regel tekst, zoals "Seizoen 2004/05".
+  - Van een schakelaar staat alleen de keuze er, achter de naam van de groep: "Welke wedstrijden · Eredivisie".
+  - "Pagina 2 van 5" blijft, de gekozen filters van de zoekpagina ook, zonder kruisje.
+  - Voor een blok dat bij geen component hoort, is er de klasse `hf-screen-only`.
+- **Waarom:** knoppen en menu's doen op papier niets.
+  Zonder de keuze weet je niet wat je leest.
+- **Alternatieven:** alles afdrukken zoals het op het scherm staat.
+
+## De seizoenkiezer zet voor papier een tweede regel tekst neer
+
+- **Datum:** 14 december 2026
+- **Besluit:** `SeasonPicker` zet naast het formulier een regel met het gekozen seizoen, die alleen op papier te zien is.
+  Op papier is het formulier weg.
+  Een keuze waarin het woord van de lijst al staat, zoals "Alle seizoenen", staat er alleen.
+- **Waarom:** het label is verborgen met een hulpklasse, en die kan een regel voor papier niet ongedaan maken.
+  De lijst zelf tekent elke browser anders, met een eigen kader en pijl.
+- **Alternatieven:** de lijst met CSS kaal maken (kan het label niet terughalen en verschilt per browser).
+
+## Een schakelaar schrijft op papier zijn naam en keuze met CSS
+
+- **Datum:** 14 december 2026
+- **Besluit:** `SegmentedControl` en `SegmentedLinks` tonen op papier de naam uit `aria-label`, een middenpunt en de gekozen optie.
+  Een groep zonder keuze is er niet.
+- **Waarom:** de naam staat al in het HTML, dus er hoeft geen tekst bij.
+  Een dubbele punt zou twee keer achter elkaar staan bij "Laatste overwinning: waar we wonnen".
+- **Alternatieven:** alleen de keuze tonen (dan is "Alles" niet te begrijpen); een extra element in de groep (dan meet de schakelaar zijn opties verkeerd).
