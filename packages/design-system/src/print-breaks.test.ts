@@ -42,6 +42,14 @@ describe('where a sheet breaks', () => {
   })
 
   it.each([
+    ['components/match-pitch/match-pitch.css', '.hf-match-pitch-teams'],
+    ['components/tag/tag.css', '.hf-tag:not(:last-child)'],
+    ['components/mark-row/mark-row.css', '.hf-mark-row:not(:last-child)'],
+  ])('keeps a row between a heading and its block with what follows: %s, %s', (file, selector) => {
+    expect(onPaper(file, selector)).toContain('break-after: avoid')
+  })
+
+  it.each([
     ['components/bar-chart/bar-chart.css', '.hf-bar-chart'],
     ['components/description-list/description-list.css', '.hf-description-list > div'],
     ['components/donut-chart/donut-chart.css', '.hf-donut-chart'],

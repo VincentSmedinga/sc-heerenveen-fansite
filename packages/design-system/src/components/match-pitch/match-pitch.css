@@ -946,11 +946,17 @@
       break-inside: avoid;
     }
 
+    /* The names of the teams go with the pitch, so that no heading is left behind with them. */
+    .hf-match-pitch-teams {
+      /* stylelint-disable-next-line plugin/use-baseline -- else it breaks as before */
+      break-after: avoid;
+    }
+
     .hf-match-pitch {
       display: block;
 
       > * + * {
-        /* stylelint-disable-next-line declaration-property-value-allowed-list -- a block has no gap */
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
         margin-block-start: var(--hf-space-s);
       }
 

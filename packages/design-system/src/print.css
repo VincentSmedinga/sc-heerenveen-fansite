@@ -56,7 +56,7 @@
 
     :is(h1, h2, h3, h4, h5, h6, summary, thead),
     :is(h1, h2, h3, h4, h5, h6) + p:not(:last-child) {
-      /* stylelint-disable-next-line plugin/use-baseline -- a browser without it breaks as before */
+      /* stylelint-disable-next-line plugin/use-baseline -- else it breaks as before */
       break-after: avoid;
     }
   }

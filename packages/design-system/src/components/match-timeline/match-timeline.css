@@ -173,11 +173,11 @@
 
       .hf-match-timeline-block {
         display: block;
-        /* stylelint-disable-next-line declaration-property-value-allowed-list -- a float has no gap */
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
         margin-block-end: var(--hf-space-l);
 
         > * + * {
-          /* stylelint-disable-next-line declaration-property-value-allowed-list -- a block has no gap */
+          /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
           margin-block-start: var(--hf-space-s);
         }
 

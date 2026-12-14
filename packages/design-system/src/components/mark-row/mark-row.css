@@ -36,3 +36,13 @@
     }
   }
 }
+
+/* On paper a row of signs stays with what follows it in its card (see print.css). */
+@layer hf.print {
+  @media print {
+    .hf-mark-row:not(:last-child) {
+      /* stylelint-disable-next-line plugin/use-baseline -- else it breaks as before */
+      break-after: avoid;
+    }
+  }
+}

@@ -191,7 +191,7 @@
 @layer hf.print {
   @media print {
     .hf-card-share + p:not(:last-child) {
-      /* stylelint-disable-next-line plugin/use-baseline -- a browser without it breaks as before */
+      /* stylelint-disable-next-line plugin/use-baseline -- else it breaks as before */
       break-after: avoid;
     }
   }
