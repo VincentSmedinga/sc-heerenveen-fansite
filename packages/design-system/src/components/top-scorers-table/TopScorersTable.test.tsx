@@ -836,6 +836,36 @@ describe('TopScorersTable with matches', () => {
     })
   })
 
+  describe('with the minute the player came on', () => {
+    const cameOnRows = (cameOn: { minute: number; stoppageMinutes?: number }): TopScorersTableRow[] => [
+      {
+        goals: 2,
+        players: [{ givenName: 'Wouter', id: 1, matches: [{ ...matches[0]!, cameOn }], surname: 'Proefman' }],
+        position: 1,
+      },
+    ]
+
+    it.each([
+      [{ minute: 70 }, 'erin 70’', 'ingevallen in minuut 70'],
+      [{ minute: 45, stoppageMinutes: 2 }, 'erin 45+2’', 'ingevallen in minuut 45 plus 2'],
+    ])('says it after the day, before the goals', (cameOn, shown, spoken) => {
+      const { container } = render(<TopScorersTable caption={props.caption} rows={cameOnRows(cameOn)} />)
+      const line = items(container)[0]!.children[1]!
+
+      expect(seen(line)).toBe(`24 okt · ${shown} · 12’ 1–0 · 67’ 2–0 str.`)
+      expect(heard(line)).toBe(
+        `24 okt, ${spoken}, Minuut 12, stand 1 tegen 0, voor, Minuut 67, stand 2 tegen 0, voor, strafschop`,
+      )
+    })
+
+    it('keeps "erin" in one piece with its minute', () => {
+      const { container } = render(<TopScorersTable caption={props.caption} rows={cameOnRows({ minute: 70 })} />)
+      const parts = [...items(container)[0]!.querySelectorAll('.hf-top-scorers-part')]
+
+      expect(seen(parts[1]!)).toBe('erin 70’ ·')
+    })
+  })
+
   it('sends no arrow without JavaScript, and keeps the matches hidden', () => {
     const html = renderToString(<TopScorersTable caption={props.caption} rows={withMatches} />)
 

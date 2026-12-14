@@ -12,6 +12,7 @@ import { isOldSeason, rankSeason, ratingFigures } from '#src/fans/season-ratings
 import { sourceOf } from '#src/match-sources'
 import { choiceFor, getReportSeasons, homeAwayOf } from '#src/matches'
 import { SourceCredit } from '#src/MatchViews'
+import { readSeasonReportHrefs } from '#src/player-goal-data'
 import { AllPlayersCard, GoalkeepersCard, RankingCard } from '#src/ReportFiguresCards'
 import { loadSeasonPage, playerGoalsPath, playerPlayingTimePath, type SearchParams } from '#src/season-page'
 import { seasonPitchFigures } from '#src/season-pitch'
@@ -135,6 +136,7 @@ export async function PlayerPlayingTimePage({
   const imageSeason = season === seasonOf(new Date()) ? undefined : season
   const ratings = await loadRatings(season)
   const pitch = await loadPitch(season, competition)
+  const reportHrefs = await readSeasonReportHrefs(playerPlayingTimePath, data.season)
   const ranking = (figure: Parameters<typeof RankingCard>[0]['figure']) => (
     <RankingCard
       competition={competition}
@@ -143,6 +145,7 @@ export async function PlayerPlayingTimePage({
       figures={figures}
       season={season}
       seasonOnImage={imageSeason}
+      substituteMatches={{ matches: data.matches, reportHrefs }}
     />
   )
 

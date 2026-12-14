@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { figureRows, goalkeeperRows, playingTimeShare, rankedPlaces } from './report-figures'
+import {
+  figureRows,
+  goalkeeperRows,
+  playingTimeShare,
+  rankedPlaces,
+  substituteGoalsSentence,
+  withSubstituteMatches,
+} from './report-figures'
 import { reportPlayer, reportPlayers } from './test-report-figures'
 
 describe('rankedPlaces', () => {
@@ -10,6 +17,51 @@ describe('rankedPlaces', () => {
     expect(total).toBe(1)
     expect(rows).toEqual([expect.objectContaining({ goals: 2, position: 1 })])
     expect(rows[0]?.players.map((player) => player.surname)).toEqual(['Bank'])
+  })
+
+  it('gives each substitute who scored a row of their own, also on a shared place, so that each row opens', () => {
+    const player = (id: number, given: string, family: string, substituteGoals: number) =>
+      reportPlayer(id, `${given} ${family}`, { personFamilyName: family, personGivenName: given, substituteGoals })
+    const { rows } = rankedPlaces(
+      [player(1, 'Tom', 'Aal', 1), player(2, 'Bas', 'Bok', 1), player(3, 'Jan', 'Cel', 2)],
+      'substituteGoals',
+      true,
+    )
+
+    expect(rows.map((row) => [row.position, row.goals, row.players.map(({ surname }) => surname)])).toEqual([
+      [1, 2, ['Cel']],
+      [2, 1, ['Aal']],
+      [2, 1, ['Bok']],
+    ])
+  })
+
+  it('puts the matches under each substitute, with the name of the list for a screen reader', () => {
+    const { rows } = rankedPlaces(reportPlayers, 'substituteGoals', true)
+    const [row] = withSubstituteMatches(rows, (playerId) => [
+      {
+        date: '2026-08-01',
+        dateText: '1 aug 2026',
+        goals: [],
+        goalsAgainst: 0,
+        goalsFor: 2,
+        home: true,
+        id: playerId,
+        opponent: 'Testclub',
+      },
+    ])
+
+    expect(row!.players[0].matchesCaption).toBe('De wedstrijden waarin Jan Bank als invaller scoorde')
+    expect(row!.players[0].matches).toEqual([expect.objectContaining({ id: 3 })])
+  })
+
+  it('says in the sentence over the card how many of our goals the substitutes scored', () => {
+    const scorer = (id: number, substituteGoals: number) => reportPlayer(id, `Speler ${id}`, { substituteGoals })
+    const sentence = (goalsFor: number, ...goals: number[]) =>
+      substituteGoalsSentence({ goalsFor, players: goals.map((count, index) => scorer(index, count)) })
+
+    expect(sentence(45, 3, 0, 8)).toBe('Invallers maakten 11 van de 45 doelpunten.')
+    expect(sentence(45, 1)).toBe('Invallers maakten 1 van de 45 doelpunten.')
+    expect(sentence(1, 1)).toBe('Invallers maakten het enige doelpunt.')
   })
 
   it('ranks the whole matches, the times a player went off and the times he came on, each from the most down', () => {

@@ -23,7 +23,7 @@ const players = [
   reportPlayer(7, 'Vier Vier', { assists: 2, minutes: 45 }),
   reportPlayer(8, 'Laatste Plaats', { assists: 1, minutes: 10 }),
 ]
-const figures: ReportFigures = { known: 3, maxMinutes: 300, played: 3, players, seasonHasReports: true }
+const figures: ReportFigures = { goalsFor: 4, known: 3, maxMinutes: 300, played: 3, players, seasonHasReports: true }
 
 const cardOf = (figure: 'assists' | 'minutes') =>
   withoutIcons(renderToStaticMarkup(<ReportShortCard figure={figure} figures={figures} href={`/x#${figure}`} />))

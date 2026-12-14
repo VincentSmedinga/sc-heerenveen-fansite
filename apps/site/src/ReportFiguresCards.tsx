@@ -22,8 +22,11 @@ import {
   type RankedFigure,
   rankedPlaces,
   reportPlaces,
+  substituteGoalsSentence,
   withPlayingTimeShares,
+  withSubstituteMatches,
 } from './report-figures'
+import { type ScorerMatch, substituteMatchesOf } from './scorer-matches'
 
 // The cards of the page Spelers with the figures of the match reports (#832): the lists of the
 // assists, the minutes, the substitutes who scored, the whole matches, the times a player went
@@ -59,14 +62,14 @@ type Ranking = {
   empty: string
   emptyOver: (season: string) => string
   heading: string
-  line: (total: number) => string
+  line: (total: number, figures: ReportFigures) => string
   /** A sentence under the table that says how the list counts, when it needs one. */
   note?: (figures: ReportFigures) => string
   /** The second column of figures, beside `column`. */
   second?: TableColumn
   /** The places show their minutes as a share of the most a player could have played. */
   shares?: true
-  topLine: (total: number) => string
+  topLine: (total: number, figures: ReportFigures) => string
   unknown: string
 }
 
@@ -139,8 +142,9 @@ const rankings = {
     empty: 'Nog geen invaller scoorde.',
     emptyOver: (season: string) => `In ${season} scoorde geen invaller.`,
     heading: 'Invallers die scoorden',
-    line: (total: number) => (total === 1 ? '1 invaller scoorde' : `${total} invallers scoorden`),
-    topLine: (total: number) => `De top ${reportPlaces} van ${total} invallers die scoorden`,
+    // The goals and not the players, over all of them, also those outside the top five.
+    line: (_total: number, figures: ReportFigures) => substituteGoalsSentence(figures),
+    topLine: (_total: number, figures: ReportFigures) => substituteGoalsSentence(figures),
     unknown: 'de invallers',
   },
   wholeMatches: {
@@ -213,7 +217,9 @@ export function AllPlayersCard({
  * many players it is, the table with equal places shared, and under it what the figures rest
  * on. The cards have two columns, the yellow and the red, and a sentence under the table that
  * says how a yellow-red card counts. The card is soft and in the sidebar, and has the button
- * for an image.
+ * for an image. The card Invallers die scoorden differs (#2098): its line counts goals, and
+ * each player has a row of their own, that opens to the matches in which the player scored
+ * after coming on.
  */
 export function RankingCard({
   competition,
@@ -222,6 +228,7 @@ export function RankingCard({
   figures,
   season,
   seasonOnImage,
+  substituteMatches,
 }: {
   competition: CompetitionChoice
   /** The competitions of the matches of the season, which name the league. */
@@ -230,11 +237,23 @@ export function RankingCard({
   figures: ReportFigures
   season: string
   seasonOnImage?: string | undefined
+  /** What the rows of Invallers die scoorden open to; the other cards have no use for it. */
+  substituteMatches?: undefined | { matches: readonly ScorerMatch[]; reportHrefs: ReadonlyMap<string, string> }
 }) {
   const words: Ranking = rankings[figure]
   const ranked = rankedPlaces(figures.players, figure, true)
   const { total } = ranked
-  const rows = words.shares ? withPlayingTimeShares(ranked.rows, figures.maxMinutes) : ranked.rows
+  const shown = words.shares ? withPlayingTimeShares(ranked.rows, figures.maxMinutes) : ranked.rows
+  const rows =
+    figure === 'substituteGoals' && substituteMatches !== undefined
+      ? withSubstituteMatches(shown, (playerId) =>
+          substituteMatchesOf(
+            figures.players.find((player) => player.playerId === playerId)?.substituteMatches ?? [],
+            substituteMatches.matches,
+            substituteMatches.reportHrefs,
+          ),
+        )
+      : shown
   const everybody = rankedPlaces(figures.players, figure, false).rows.length
 
   return (
@@ -246,7 +265,7 @@ export function RankingCard({
         <Text>{seasonOnImage === undefined ? words.empty : words.emptyOver(seasonOnImage)}</Text>
       ) : (
         <>
-          <Text>{rows.length < everybody ? words.topLine(total) : words.line(total)}</Text>
+          <Text>{rows.length < everybody ? words.topLine(total, figures) : words.line(total, figures)}</Text>
           <TopScorersTable
             caption={`De top ${reportPlaces} van de ${words.caption} in het seizoen ${season}, in ${competitionWords(competition, competitions)}`}
             figure={words.column}

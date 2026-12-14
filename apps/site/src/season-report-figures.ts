@@ -22,6 +22,7 @@ async function loadFigures(key: string): Promise<ReportFigures> {
   const known = counted.filter((report) => report.reportStatus === 'klaar')
 
   return {
+    goalsFor: known.reduce((total, report) => total + (report.goalsFor ?? 0), 0),
     known: known.length,
     maxMinutes: known.reduce((total, report) => total + (report.extraTime ? 120 : 90), 0),
     played: counted.length,
