@@ -566,6 +566,7 @@
   Zie ook _De namen van de profclubs geven context: "Heerenveen" naast een club is een wedstrijd_: de naam van een andere profclub naast "Heerenveen" maakt een kop ook `relevant`.
   Zie ook _Het relevantiefilter kent de Friese schrijfwijze van de club en Friese voetbalwoorden_: "Hearrenfean" telt als "Heerenveen".
 - **Later:** zie _Twee achternamen, of een achternaam met een voetbalwoord, maken een kop `relevant`_ (9 november 2026): een achternaam met een voetbalwoord, of met een tweede achternaam, is nu `relevant`, ook zonder "Heerenveen"; een achternaam alleen blijft `doubtful`.
+- **Later:** zie _In een kop over darts tellen de achternamen van de club niet_ (16 december 2026): in een kop over darts of met de naam van een naamgenoot telt een achternaam van de club niet.
 
 ## De lijst met namen en voetbalwoorden: selectie, staf en wie in 2026 vertrok
 
@@ -659,6 +660,7 @@
 - **Alternatieven:** een lijst met andere clubs, zodat "ADO Den Haag" in een kop de wedstrijd verraadt (nog een lijst om bij te houden); een regel voor een uitslag als "3-2" in de kop (nieuwe code, en alleen voor koppen met een uitslag).
 - **Later:** zie _De regels van het filter: hele woorden, zonder hoofdletters en accenten_ en _De lijst met namen en voetbalwoorden: selectie, staf en wie in 2026 vertrok_ voor de regels die hier veranderden.
 - **Later:** zie _Twee achternamen, of een achternaam met een voetbalwoord, maken een kop `relevant`_ (9 november 2026): een achternaam met een voetbalwoord, of met een tweede achternaam, is nu `relevant`, ook zonder "Heerenveen"; een achternaam alleen blijft `doubtful`.
+- **Later:** zie _In een kop over darts tellen de achternamen van de club niet_ (16 december 2026): in een kop over darts of met de naam van een naamgenoot telt een achternaam van de club niet.
 
 ## De namen van de profclubs geven context: "Heerenveen" naast een club is een wedstrijd
 
