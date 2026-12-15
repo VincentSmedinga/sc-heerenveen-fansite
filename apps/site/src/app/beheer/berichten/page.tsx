@@ -457,7 +457,6 @@ function Versions({ now, story }: { now: Date; story: Story }) {
         {formatNumber(story.count)} berichten van {formatNumber(sources)} {sources === 1 ? 'bron' : 'bronnen'}
       </Text>
       <Disclosure
-        appearance="plain"
         summary={
           <>
             Alle versies{' '}
