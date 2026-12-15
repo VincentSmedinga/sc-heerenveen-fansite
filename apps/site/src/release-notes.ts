@@ -95,4 +95,14 @@ export const releaseNotes: ReleaseNotes = {
     'Op Historie van Spelers: waar onze spelers vandaan kwamen door de jaren, en hoe oud de selectie was.',
     'Tot 1995 kreeg je 2 punten voor een zege. Zo tellen de kaarten van die seizoenen nu ook. De bekerrondes van 1990/91 tot 2006/07 hebben nu een naam.',
   ],
+  '0.10.0': [
+    "Pagina afdrukken? Dat kan nu netjes: zonder menu's en knoppen, met alles uitgeklapt.",
+    'Op Doelpunten: open een doelpuntenmaker en zie zijn wedstrijden, met de stand na elk doelpunt.',
+    'Lange lijsten: doelpuntenmakers, matchwinnaars, hattricks, scheidsrechters, clubtopscorers en seizoenen staan elk op een eigen pagina.',
+    'Op Speeltijd: wie er dit seizoen op welke plek begon.',
+    'Op de pagina van een speler: hoe vaak hij de hele wedstrijd speelde, inviel of gewisseld werd.',
+    'Op Historie: onze Eredivisie-seizoenen bij elkaar opgeteld en onze langste zegereeksen.',
+    "Beker en Europa zijn nu twee pagina's. Op Beker: hoe ver we elk seizoen kwamen en wie ons uitschakelde.",
+    'Op Wedstrijden: onze uitslagen tegen elke club. Bij een competitiewedstrijd ook de rest van de speelronde.',
+  ],
 }
