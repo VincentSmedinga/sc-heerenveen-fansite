@@ -60,9 +60,9 @@ export function clubsNamed(title: string): string[] {
  *   "Hearrenfean" together with a word from football (Dutch or Frisian), the surname of someone
  *   from the club or another professional club; or it names two different surnames of people
  *   from the club, or one such surname with a word from football, with or without the club
- *   (the same surname twice is one). The exception is a surname that someone else known in
- *   football has too (`sharedSurnames`): without the club, a word from football is not enough
- *   for it;
+ *   (the same surname twice is one). The exception is a surname that someone else known in the
+ *   news has too, in football or another sport (`sharedSurnames`): without the club, a word
+ *   from football is not enough for it;
  * - `doubtful`: it names only "Heerenveen" or "Hearrenfean", the town and the municipality, or
  *   only the surname of someone from the club, also a shared one next to a word from football;
  * - `irrelevant`: neither.
