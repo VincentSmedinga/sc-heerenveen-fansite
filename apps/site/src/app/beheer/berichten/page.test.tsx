@@ -1,12 +1,13 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { adminUsers, items } from '@fansite/db/schema'
+import { adminUsers, items, sources } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createAccount } from '#src/beheer/accounts'
-import { approveItem, hideItem, listLength } from '#src/beheer/items'
+import { approveItem, hideItem } from '#src/beheer/items'
+import { hideStory, listLength } from '#src/beheer/stories'
 import { addItem, addSource } from '#src/beheer/test-items'
 
 import ItemsPage, { metadata } from './page'
@@ -72,7 +73,7 @@ describe('a number of items from 1.000 (#1760)', () => {
       })),
     )
 
-    expect(text(await render())).toContain('1.001 berichten')
+    expect(text(await render())).toContain('1.001 verhalen')
   })
 })
 
@@ -95,8 +96,9 @@ describe('the page', () => {
 
     expect(headings(html)).toEqual(['h1 Berichten'])
     expect(html).toContain('Kies bij het verbergen de reden uit de lijst.')
-    expect(html).toContain('binnen vijf minuten niet meer op de site')
-    expect(html).toContain('Er zijn geen berichten op de site.')
+    expect(html).toContain('binnen vijf minuten niet meer op de')
+    expect(text(html)).toMatch(/Elke regel is een verhaal[\s\S]*gelden voor alle versies van het verhaal\./)
+    expect(html).toContain('Er zijn geen verhalen op de site.')
   })
 
   it('has a search that is a form with method get, so it works without JavaScript', async () => {
@@ -127,7 +129,7 @@ describe('the list', () => {
     expect(html).toContain('krant.test')
     expect(html).toContain('<time')
     expect(html).toContain('dateTime="2025-02-03T08:00:00.000Z"')
-    expect(html).toContain('2 berichten op de site.')
+    expect(html).toContain('2 verhalen op de site.')
   })
 
   it('gives each item that is shown a list of reasons, a text field for Anders and a button Verberg', async () => {
@@ -237,7 +239,7 @@ describe('the list', () => {
     expect(hasButton(html, 'Toon weer: Kop een', 'Toon weer')).toBe(true)
     expect(buttons(html)).toHaveLength(1)
     expect(html).not.toContain('for="reden-')
-    expect(html).toContain('1 bericht dat niet op de site staat.')
+    expect(html).toContain('1 verhaal dat niet op de site staat.')
     expect(await render()).not.toContain('Kop een')
   })
 
@@ -262,7 +264,7 @@ describe('the list', () => {
     expect(html).not.toContain('<script')
     expect(html).not.toContain('<img')
     expect(html).not.toContain('onerror=alert')
-    expect(html).toContain('Geen berichten gevonden met')
+    expect(html).toContain('Geen verhalen gevonden met')
   })
 
   it('shows the headline and the reason escaped when they are found', async () => {
@@ -286,7 +288,7 @@ describe('the list', () => {
     const html = await render()
 
     expect(html.match(/<li>/g)).toHaveLength(50)
-    expect(html).toContain('55 berichten op de site. Je ziet pagina 1 van 2.')
+    expect(html).toContain('55 verhalen op de site. Je ziet pagina 1 van 2.')
   })
 })
 
@@ -340,13 +342,13 @@ describe('the switch', () => {
   })
 
   it('says which group the list is of, and says in words when a group is empty', async () => {
-    expect(await render()).toContain('Er zijn geen berichten op de site.')
-    expect(await render({ toon: 'niet-op-de-site' })).toContain('Er zijn geen berichten die niet op de site staan.')
+    expect(await render()).toContain('Er zijn geen verhalen op de site.')
+    expect(await render({ toon: 'niet-op-de-site' })).toContain('Er zijn geen verhalen die niet op de site staan.')
     expect(await render({ redactie: '1', toon: 'niet-op-de-site' })).toContain(
-      'Er zijn geen berichten die door de redactie zijn verborgen.',
+      'Er zijn geen verhalen die door de redactie zijn verborgen.',
     )
     expect(await render({ q: 'wint', toon: 'niet-op-de-site' })).toContain(
-      'Geen berichten gevonden met “wint” die niet op de site staan.',
+      'Geen verhalen gevonden met “wint” die niet op de site staan.',
     )
   })
 
@@ -361,7 +363,7 @@ describe('the switch', () => {
     const html = await render({ toon: 'niet-op-de-site' })
 
     expect(html.match(/<li>/g)).toHaveLength(50)
-    expect(html).toContain('55 berichten die niet op de site staan. Je ziet pagina 1 van 2.')
+    expect(html).toContain('55 verhalen die niet op de site staan. Je ziet pagina 1 van 2.')
   })
 })
 
@@ -413,17 +415,17 @@ describe('the box for what editors hid', () => {
     expect(checked).toContain('Kop verborgen')
     expect(checked).not.toContain('Kop twijfel')
     expect(checked).toMatch(/<input[^>]*name="redactie"[^>]*checked/)
-    expect(checked).toContain('1 bericht dat door de redactie is verborgen.')
+    expect(checked).toContain('1 verhaal dat door de redactie is verborgen.')
   })
 
   it('keeps the group, and the box when it was checked, in the link that clears the search', async () => {
     expect(await render({ q: 'verborgen', redactie: '1', toon: 'niet-op-de-site' })).toContain(
-      '<a href="/beheer/berichten?toon=niet-op-de-site&amp;redactie=1">Toon alle berichten</a>',
+      '<a href="/beheer/berichten?toon=niet-op-de-site&amp;redactie=1">Toon alle verhalen</a>',
     )
     expect(await render({ q: 'verborgen', toon: 'niet-op-de-site' })).toContain(
-      '<a href="/beheer/berichten?toon=niet-op-de-site">Toon alle berichten</a>',
+      '<a href="/beheer/berichten?toon=niet-op-de-site">Toon alle verhalen</a>',
     )
-    expect(await render({ q: 'kop' })).toContain('<a href="/beheer/berichten">Toon alle berichten</a>')
+    expect(await render({ q: 'kop' })).toContain('<a href="/beheer/berichten">Toon alle verhalen</a>')
   })
 })
 
@@ -439,16 +441,16 @@ describe('the search', () => {
     expect(html).toContain('Heerenveen wint van Ajax')
     expect(html).not.toContain('Bestuur kiest')
     expect(html).toMatch(/<input[^>]*value="wint"/)
-    expect(html).toContain('1 bericht op de site met “wint”.')
-    expect(html).toContain('<a href="/beheer/berichten">Toon alle berichten</a>')
+    expect(html).toContain('1 verhaal op de site met “wint”.')
+    expect(html).toContain('<a href="/beheer/berichten">Toon alle verhalen</a>')
   })
 
   it('says when nothing matches', async () => {
-    expect(await render({ q: 'bestaat niet' })).toContain('Geen berichten gevonden met “bestaat niet” op de site.')
+    expect(await render({ q: 'bestaat niet' })).toContain('Geen verhalen gevonden met “bestaat niet” op de site.')
   })
 
   it('ignores a search that is given twice', async () => {
-    expect(await render({ q: ['wint', 'voorzitter'] })).toContain('2 berichten op de site.')
+    expect(await render({ q: ['wint', 'voorzitter'] })).toContain('2 verhalen op de site.')
   })
 })
 
@@ -465,7 +467,7 @@ describe('the pages of the list', () => {
     const html = await render()
 
     expect(html).not.toContain('Pagina ')
-    expect(html).toContain('3 berichten op de site.')
+    expect(html).toContain('3 verhalen op de site.')
   })
 
   it('shows the first page of fifty with the count, the page and a link to the next', async () => {
@@ -473,7 +475,7 @@ describe('the pages of the list', () => {
 
     const html = await render()
 
-    expect(html).toContain(`${listLength + 5} berichten op de site. Je ziet pagina 1 van 2.`)
+    expect(html).toContain(`${listLength + 5} verhalen op de site. Je ziet pagina 1 van 2.`)
     expect(html).toContain('Kop p54')
     expect(html).not.toContain('Kop p4<')
     expect(html).toMatch(/<nav[^>]*aria-label="Pagina’s van de lijst"/)
@@ -579,7 +581,7 @@ describe('what the last action left', () => {
   })
 
   it('says that the item does not exist any more', async () => {
-    expect(await render({ fout: 'weg' })).toContain('Dit bericht bestaat niet meer')
+    expect(await render({ fout: 'weg' })).toContain('Dit verhaal bestaat niet meer')
   })
 
   it('says that the item is hidden, and when it is gone from the site, when it is', async () => {
@@ -615,5 +617,159 @@ describe('what the last action left', () => {
     await database.db.update(items).set({ hiddenAt: new Date() })
 
     expect(await render({ getoond: String(id) })).not.toContain('Weer getoond')
+  })
+})
+
+describe('a story of more than one item', () => {
+  /** One story at two papers of one publisher, with two headlines: three items. */
+  async function addLiveBlog() {
+    const other = await addSource(database, 'andere.test')
+
+    await database.db.update(sources).set({ publisher: 'uitgever' })
+
+    return {
+      first: await addItem(database, ids, 'een', {
+        publishedAt: new Date('2026-10-20T09:00:00Z'),
+        threadKey: 'blog',
+        title: 'Live: aftrap',
+      }),
+      second: await addItem(database, ids, 'twee', {
+        publishedAt: new Date('2026-10-20T11:00:00Z'),
+        threadKey: 'blog',
+        title: 'Live: eindstand',
+      }),
+      third: await addItem(database, other, 'drie', {
+        publishedAt: new Date('2026-10-20T10:00:00Z'),
+        threadKey: 'blog',
+        title: 'Live: aftrap',
+      }),
+    }
+  }
+
+  /** The buttons of the lines, without those of the search. */
+  const names = (html: string) => [...html.matchAll(/<button[^>]*aria-label="([^"]*)"/g)].map(([, name]) => name)
+
+  it('is one line with its sources, its count and every headline once behind Alle versies', async () => {
+    await addLiveBlog()
+
+    const html = text(await render())
+
+    expect(html).toContain('1 verhaal op de site.')
+    expect(html).toContain('andere.test, krant.test')
+    expect(html).toContain('3 berichten van 2 bronnen')
+    expect(html).toMatch(
+      /<summary[^>]*>.*Alle versies <span class="[^"]*hf-visually-hidden"[^>]*>van “Live: aftrap”<\/span>/,
+    )
+    // Behind the fold each headline once, the newest first, each a link and with what it is.
+    const versions = html.slice(html.indexOf('<details'), html.indexOf('</details>'))
+
+    expect([...versions.matchAll(/<a [^>]*href="([^"]*)"[^>]*>(Live: [a-z]*)<\/a>/g)].map((match) => match[2])).toEqual(
+      ['Live: eindstand', 'Live: aftrap'],
+    )
+    expect(versions.match(/relevant/g)).toHaveLength(2)
+    expect(versions).not.toContain('<button')
+    expect(versions).not.toContain('<form')
+    expect(names(html)).toEqual(['Verberg: Live: aftrap'])
+  })
+
+  it('looks as one item does when it has one item', async () => {
+    await addItem(database, ids, 'een')
+
+    const html = await render()
+
+    expect(html).not.toContain('Alle versies')
+    expect(html).not.toContain('berichten van')
+  })
+
+  it('says 1 bron for one paper', async () => {
+    await addItem(database, ids, 'een', { threadKey: 'k' })
+    await addItem(database, ids, 'twee', { threadKey: 'k' })
+
+    expect(text(await render())).toContain('2 berichten van 1 bron<')
+  })
+
+  it('is hidden with one reason, has Toon weer and says who hid it', async () => {
+    const { first } = await addLiveBlog()
+
+    await hideStory(database.db, userId, first, 'Dubbel bericht')
+
+    expect(await render()).toContain('Er zijn geen verhalen op de site.')
+
+    const html = text(await render({ toon: 'niet-op-de-site' }))
+
+    expect(html).toContain('1 verhaal dat niet op de site staat.')
+    expect(html).toMatch(/Verborgen op [^<]* door jelle@example\.org\. Reden: Dubbel bericht/)
+    // The newest item, since no item is on the site.
+    expect(html).toMatch(/>verborgen</)
+    expect(names(html)).toEqual(['Toon weer: Live: eindstand'])
+  })
+
+  it('stays on the site, without Toon weer, while one item of it is', async () => {
+    const { second } = await addLiveBlog()
+
+    await hideItem(database.db, userId, second, 'Fout in het bericht')
+
+    const html = text(await render())
+
+    expect(html).toContain('1 verhaal op de site.')
+    expect(html).not.toContain('Reden: Fout in het bericht')
+    expect(names(html)).toEqual(['Verberg: Live: aftrap'])
+    expect(await render({ toon: 'niet-op-de-site' })).toContain('Er zijn geen verhalen die niet op de site staan.')
+  })
+
+  it('has Op de site zetten off the site, and Herstellen once it is on it', async () => {
+    const { first, second } = await addLiveBlog()
+
+    await database.db.update(items).set({ relevance: 'doubtful' })
+
+    expect(names(await render({ toon: 'niet-op-de-site' }))).toEqual(['Op de site zetten: Live: eindstand'])
+
+    await approveItem(database.db, userId, first)
+    await approveItem(database.db, userId, second)
+
+    const html = text(await render())
+
+    expect(html).toContain('door de redactie op de site gezet')
+    expect(names(html)).toEqual([
+      'Verberg: Live: aftrap',
+      'Herstellen, terug naar het oordeel van het filter: Live: aftrap',
+    ])
+  })
+
+  it('counts the story once in the search, and finds it by any headline', async () => {
+    await addLiveBlog()
+
+    expect(text(await render({ q: 'eindstand' }))).toContain('1 verhaal op de site met “eindstand”.')
+  })
+
+  it('shows the error at the story when the form sent the number of an older item', async () => {
+    const { second } = await addLiveBlog()
+
+    const html = await render({ bericht: String(second), fout: 'reden-kies' })
+
+    expect(headings(html)).toEqual(['h1 Berichten', 'h2 Er is iets mis'])
+    expect(html).not.toContain('Het verbergen is niet gelukt')
+    expect(html).toMatch(/<a href="#reden-\d+">Kies een reden\.<\/a>/)
+  })
+
+  it('tells that the story is hidden only when every item of it is', async () => {
+    const { first, second } = await addLiveBlog()
+
+    await hideItem(database.db, userId, first, 'Fout in het bericht')
+
+    expect(await render({ verborgen: String(first) })).not.toContain('Staat binnen vijf minuten')
+
+    await hideStory(database.db, userId, second, 'Fout in het bericht')
+
+    expect(await render({ verborgen: String(first) })).toContain('Staat binnen vijf minuten niet meer op de site.')
+  })
+
+  it('tells that a shown story is off the site when the filter keeps it off', async () => {
+    const id = await addItem(database, ids, 'twijfel', { relevance: 'doubtful' })
+    const html = text(await render({ getoond: String(id) }))
+
+    expect(html).toContain('Weer getoond')
+    expect(html).toContain('Kop twijfel. Is niet meer verborgen, maar staat niet op de site.')
+    expect(html).not.toContain('weer op de site')
   })
 })

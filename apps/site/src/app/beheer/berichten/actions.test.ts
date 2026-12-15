@@ -1,6 +1,6 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { adminUsers, auditLog, items } from '@fansite/db/schema'
+import { adminUsers, auditLog, items, sources, supporters } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -9,6 +9,9 @@ import { createAccount, revokeAccount } from '#src/beheer/accounts'
 import { sessionCookieName } from '#src/beheer/require-role'
 import { startSession } from '#src/beheer/sessions'
 import { addItem, addSource } from '#src/beheer/test-items'
+import { supporterCookieName } from '#src/fans/require-supporter'
+import { supporterKind } from '#src/fans/supporter-login'
+import { startSession as startSupporterSession } from '#src/login/sessions'
 
 import type { ListView } from './paths'
 
@@ -333,5 +336,93 @@ describe('submitApprove and submitUnapprove', () => {
 
     expect(await approve(itemId, '')).toBe('/beheer/inloggen')
     expect((await stored())?.approvedAt).toBeNull()
+  })
+})
+
+describe('the actions on a story of more than one item', () => {
+  let second: number
+  let third: number
+
+  /** The item of `itemId` gets a key, and its story two more items, one at a second paper. */
+  beforeEach(async () => {
+    const other = await addSource(database, 'andere.test')
+    const [first] = await database.db.select().from(items).where(eq(items.id, itemId))
+
+    await database.db.update(sources).set({ publisher: 'uitgever' })
+    await database.db.update(items).set({ threadKey: 'blog' })
+    second = await addItem(database, { feedId: first!.feedId, sourceId: first!.sourceId }, 'twee', {
+      threadKey: 'blog',
+    })
+    third = await addItem(database, other, 'drie', { threadKey: 'blog' })
+  })
+
+  const all = () => database.db.select().from(items).orderBy(items.id)
+
+  it('hides, shows, approves and takes back every item, from the number of any of them', async () => {
+    expect(await hide(second, '')).toBe(`/beheer/berichten?verborgen=${second}`)
+    expect((await all()).map((item) => item.hiddenBy)).toEqual([userId, userId, userId])
+
+    await show(third, '')
+    expect((await all()).map((item) => item.hiddenAt)).toEqual([null, null, null])
+
+    await database.db.update(items).set({ relevance: 'doubtful' })
+    await approve(itemId, '')
+    expect((await all()).map((item) => item.approvedBy)).toEqual([userId, userId, userId])
+
+    await unapprove(second, '')
+    expect((await all()).map((item) => item.approvedAt)).toEqual([null, null, null])
+    expect(await database.db.select().from(auditLog)).toHaveLength(12)
+  })
+
+  it('takes the items from the database and never from the form', async () => {
+    const alone = await addItem(database, await addSource(database, 'derde.test'), 'alleen')
+
+    await hide(itemId, '', { itemIds: String(alone), reden: 'fout' })
+
+    expect((await all()).find((item) => item.id === alone)?.hiddenAt).toBeNull()
+    expect((await all()).filter((item) => item.hiddenAt !== null)).toHaveLength(3)
+  })
+
+  /** The actions change nothing, and each ends as `refused` says. */
+  async function changesNothing(refused: (action: Promise<string>) => Promise<void>) {
+    // Hidden, approved and doubtful, so each action would have something to change.
+    await database.db.update(items).set({ approvedAt: new Date('2026-10-21T08:00:00Z'), relevance: 'doubtful' })
+    await database.db
+      .update(items)
+      .set({ hiddenAt: new Date('2026-10-21T08:00:00Z'), hiddenReason: 'Fout' })
+      .where(eq(items.id, second))
+    const before = await all()
+
+    for (const action of [hide, show, approve, unapprove]) {
+      await refused(action(third, ''))
+    }
+
+    expect(await all()).toEqual(before)
+    expect(await database.db.select().from(auditLog)).toEqual([])
+  }
+
+  it('changes nothing without a session', async () => {
+    jar.clear()
+
+    await changesNothing(async (action) => expect(await action).toBe('/beheer/inloggen'))
+  })
+
+  it('changes nothing with the session of a supporter', async () => {
+    const [supporter] = await database.db
+      .insert(supporters)
+      .values({ email: 'fan@example.org', screenName: 'Testfan', screenNameKey: 'testfan' })
+
+    jar.clear()
+    jar.set(supporterCookieName, await startSupporterSession(database.db, supporterKind, supporter.insertId))
+
+    await changesNothing(async (action) => expect(await action).toBe('/beheer/inloggen'))
+  })
+
+  it('changes nothing as an author', async () => {
+    const [author] = await database.db.select().from(adminUsers).where(eq(adminUsers.email, 'auteur@example.org'))
+
+    jar.set(sessionCookieName, await startSession(database.db, author?.id ?? 0))
+
+    await changesNothing(async (action) => expect(action).rejects.toThrow('not found'))
   })
 })

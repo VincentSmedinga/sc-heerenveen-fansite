@@ -69,6 +69,15 @@ export const adminItems = {
   withScript: 'Verzonnen bericht om te verbergen met JavaScript',
 } as const
 
+/**
+ * One made-up story of two versions (issue 2145), so the checks of the list see a line with its
+ * count and its fold "Alle versies". No test hides it or reads it by name.
+ */
+const adminVersions = [
+  'Verzonnen liveblog van een oefenduel, de tweede helft',
+  'Verzonnen liveblog van een oefenduel, de aftrap',
+] as const
+
 /** The items that the importer judged `doubtful`. */
 const doubtfulTitles: readonly string[] = [adminItems.approving, adminItems.mailFirst, adminItems.mailSecond]
 
@@ -139,6 +148,20 @@ export async function addAdmin() {
         sourceId: source.id,
         title,
         url: `https://${sourceDomain}/e2e-admin-${index}`,
+      })),
+    )
+
+    await db.insert(items).values(
+      adminVersions.map((title, index) => ({
+        feedId: feed?.id ?? 0,
+        key: `e2e-admin-versie-${index}`,
+        // Older than the items above, so those keep their place at the top.
+        publishedAt: new Date(now.getTime() - (10 + index) * 60 * 1000),
+        relevance: 'relevant' as const,
+        sourceId: source.id,
+        threadKey: 'e2e-admin-liveblog',
+        title,
+        url: `https://${sourceDomain}/e2e-admin-versie-${index}`,
       })),
     )
 

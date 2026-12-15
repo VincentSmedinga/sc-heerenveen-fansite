@@ -7,6 +7,7 @@ import {
   Button,
   Card,
   CheckboxGroup,
+  Disclosure,
   ErrorSummary,
   Field,
   Form,
@@ -25,11 +26,7 @@ import { toolbarAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { type HideReasonError, hideReasonErrors, otherReasonKey } from '#src/beheer/hide-reasons'
 import {
-  countItems,
-  findItem,
   type ItemGroup,
-  listItems,
-  listLength,
   notOnSiteValue,
   parseEditorsOnly,
   parseGroup,
@@ -39,6 +36,15 @@ import {
   searchMaxLength,
 } from '#src/beheer/items'
 import { requireRole } from '#src/beheer/require-role'
+import {
+  countStories,
+  findStoryItems,
+  isItemOnSite,
+  listLength,
+  listStories,
+  type Story,
+  type Version,
+} from '#src/beheer/stories'
 import { getDatabase } from '#src/database'
 import { dateTimeOf, formatNewsTime } from '#src/news'
 import { SwitchLinks } from '#src/SwitchLinks'
@@ -71,8 +77,8 @@ const isFieldError = (value: string | string[] | undefined): value is keyof type
 const summaryId = 'fouten'
 
 /**
- * The words that say which group the list shows, after "berichten" (or "bericht" for one):
- * "op de site", or the items that are not, of which the box keeps the ones editors hid.
+ * The words that say which group the list shows, after "verhalen" (or "verhaal" for one):
+ * "op de site", or the stories that are not, of which the box keeps the ones editors hid.
  */
 function groupWords({ editorsOnly, group }: Pick<ListView, 'editorsOnly' | 'group'>, plural: boolean) {
   if (group === 'on-site') {
@@ -87,7 +93,7 @@ function groupWords({ editorsOnly, group }: Pick<ListView, 'editorsOnly' | 'grou
 }
 
 /**
- * The line above the list: how many items it holds in all, which group and search it is of,
+ * The line above the list: how many stories it holds in all, which group and search it is of,
  * and, when there is more than a page, the page.
  */
 function listSummary(view: ListView, total: number, pages: number) {
@@ -96,34 +102,40 @@ function listSummary(view: ListView, total: number, pages: number) {
 
   if (total === 0) {
     return search === ''
-      ? `Er zijn geen berichten ${groupWords(view, true)}.`
-      : `Geen berichten gevonden${quoted} ${groupWords(view, true)}.`
+      ? `Er zijn geen verhalen ${groupWords(view, true)}.`
+      : `Geen verhalen gevonden${quoted} ${groupWords(view, true)}.`
   }
 
   const which = pages > 1 ? ` Je ziet pagina ${formatNumber(page)} van ${formatNumber(pages)}.` : ''
 
-  return `${formatNumber(total)} ${total === 1 ? 'bericht' : 'berichten'} ${groupWords(view, total !== 1)}${quoted}.${which}`
+  return `${formatNumber(total)} ${total === 1 ? 'verhaal' : 'verhalen'} ${groupWords(view, total !== 1)}${quoted}.${which}`
 }
 
-/** The notice after an action: its heading and what happens to the item on the site. */
+/** The notice after an action: its heading and what happens to the story on the site. */
 const noticeTexts = {
   approved: {
     heading: 'Op de site gezet',
-    text: 'Staat binnen vijf minuten op de site, tenzij het bericht verborgen is.',
+    text: 'Staat binnen vijf minuten op de site, tenzij het verhaal verborgen is.',
   },
   hidden: { heading: 'Verborgen', text: 'Staat binnen vijf minuten niet meer op de site.' },
   shown: { heading: 'Weer getoond', text: 'Staat binnen vijf minuten weer op de site.' },
+  // Shown again, and still not on the site: the filter keeps it off, or its time is to come.
+  shownOffSite: { heading: 'Weer getoond', text: 'Is niet meer verborgen, maar staat niet op de site.' },
   unapproved: {
     heading: 'Terug naar het oordeel van het filter',
-    text: 'Staat binnen vijf minuten niet meer op de site, tenzij het filter het bericht goed vindt.',
+    text: 'Staat binnen vijf minuten niet meer op de site, tenzij het filter het verhaal goed vindt.',
   },
 } as const
+
+/** What an action did, as the address says it. */
+type ActionKind = Exclude<NoticeKind, 'shownOffSite'>
 
 type NoticeKind = keyof typeof noticeTexts
 
 /**
- * What the list says of an item the importer did not find about the club. A `relevant` item
- * has nothing to say. These are not on the site, whatever the editor does.
+ * What the list says of a story the importer did not find about the club. A story with a
+ * `relevant` item has nothing to say. These are not on the site until an editor puts them
+ * there.
  */
 const relevanceDetails = {
   doubtful: ['twijfelgeval, niet op de site'],
@@ -131,10 +143,20 @@ const relevanceDetails = {
   relevant: [],
 } as const satisfies Record<ItemRelevance, readonly string[]>
 
-// The list of the items that an editor hides and shows. The search is a form with method GET,
-// and each action a form that posts, so the page works without JavaScript. An action ends on
-// this page again: an error is in the address, and the notice that it worked is written from
-// what the database says now, so a made-up address can't claim an action that never happened.
+/** What a version of a story is, in the words of the fold "Alle versies". */
+const versionStates = {
+  doubtful: 'twijfelgeval',
+  hidden: 'verborgen',
+  irrelevant: 'niet over de club',
+  relevant: 'relevant',
+} as const satisfies Record<Version['state'], string>
+
+// The list of the stories that an editor hides and shows, one line for each, with every
+// action for all versions of the story (see `stories.ts`). The search is a form with method
+// GET, and each action a form that posts, so the page works without JavaScript. An action
+// ends on this page again: an error is in the address, and the notice that it worked is
+// written from what the database says now, so a made-up address can't claim an action that
+// never happened.
 export default async function ItemsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireRole(...editorRoles)
 
@@ -157,33 +179,39 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
   const { db } = getDatabase()
   const now = new Date()
   // A page beyond the last shows the last one.
-  const total = await countItems(db, search, { editorsOnly, group, now })
+  const total = await countStories(db, search, { editorsOnly, group, now })
   const pages = Math.max(1, Math.ceil(total / listLength))
   const page = Math.min(parsePage(pagina), pages)
   const view: ListView = { editorsOnly, group, page, search }
-  const found = await listItems(db, search, { editorsOnly, group, now, offset: (page - 1) * listLength })
+  const found = await listStories(db, search, { editorsOnly, group, now, offset: (page - 1) * listLength })
 
   const failedId = parseItemId(bericht)
   const fieldError = isFieldError(fout) ? fieldErrors[fout] : undefined
-  const failedItem = found.find((item) => item.id === failedId && item.hiddenAt === null)
+  // The number of the address can be of any item of the story: a newer one can have taken its
+  // place in the line since the form was sent.
+  const failed = found.find((story) => failedId !== undefined && story.itemIds.includes(failedId) && canHide(story))
   // An error about a field that the list doesn't show, such as one the new items pushed out, is
   // still told, without a link.
-  const loneError = fieldError !== undefined && failedItem === undefined ? fieldError : undefined
+  const loneError = fieldError !== undefined && failed === undefined ? fieldError : undefined
   const gone = fout === 'weg'
 
   const done =
-    (await noticeFor(db, verborgen, 'hidden')) ??
-    (await noticeFor(db, getoond, 'shown')) ??
-    (await noticeFor(db, opgenomen, 'approved')) ??
-    (await noticeFor(db, teruggezet, 'unapproved'))
+    (await noticeFor(db, verborgen, 'hidden', now)) ??
+    (await noticeFor(db, getoond, 'shown', now)) ??
+    (await noticeFor(db, opgenomen, 'approved', now)) ??
+    (await noticeFor(db, teruggezet, 'unapproved', now))
 
   return (
     <Page.Main areas={toolbarAreas} className={compact}>
       <Page.Cell area="head">
         <Heading level={1}>Berichten</Heading>
         <Text appearance="intro">
-          Verberg een bericht dat niet op de site hoort, met een reden. Een verborgen bericht staat binnen vijf minuten
-          niet meer op de site, en de import zet het niet terug.
+          Elke regel is een verhaal: alles wat de site één keer toont. Verberg, Toon weer, Op de site zetten en
+          Herstellen gelden voor alle versies van het verhaal.
+        </Text>
+        <Text>
+          Verberg een verhaal dat niet op de site hoort, met een reden. Het staat binnen vijf minuten niet meer op de
+          site, en de import zet de verborgen versies niet terug.
         </Text>
         <Text>
           Kies bij het verbergen de reden uit de lijst. Past geen enkele reden, kies dan Anders en schrijf kort wat er
@@ -233,8 +261,8 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
       <Page.Cell area="main">
         <ErrorSummary
           errors={
-            fieldError !== undefined && failedItem !== undefined
-              ? [{ id: failedFieldId(failedItem.id, fout), message: fieldError }]
+            fieldError !== undefined && failed !== undefined
+              ? [{ id: failedFieldId(failed.id, fout), message: fieldError }]
               : []
           }
           id={summaryId}
@@ -243,10 +271,10 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
         {done === undefined ? null : (
           <Card aria-labelledby="gedaan-kop" surface="soft">
             <Heading id="gedaan-kop" level={2}>
-              {noticeTexts[done.kind].heading}
+              {noticeTexts[done.notice].heading}
             </Heading>
             <Text>
-              {done.title}. {noticeTexts[done.kind].text}
+              {done.title}. {noticeTexts[done.notice].text}
             </Text>
           </Card>
         )}
@@ -261,9 +289,9 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
         {gone ? (
           <Card aria-labelledby="weg-kop" surface="soft">
             <Heading id="weg-kop" level={2}>
-              Dit bericht bestaat niet meer
+              Dit verhaal bestaat niet meer
             </Heading>
-            <Text>Er is niets veranderd. Zoek het bericht hieronder opnieuw.</Text>
+            <Text>Er is niets veranderd. Zoek het verhaal hieronder opnieuw.</Text>
           </Card>
         ) : null}
         <Card as="div">
@@ -272,67 +300,62 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
             {search === '' ? null : (
               <>
                 {' '}
-                <Link href={itemsPath({ ...view, search: '' })}>Toon alle berichten</Link>
+                <Link href={itemsPath({ ...view, search: '' })}>Toon alle verhalen</Link>
               </>
             )}
           </Text>
           {found.length === 0 ? null : (
             <List role="list">
-              {found.map((item) => {
-                const hidden = item.hiddenAt !== null
-                // An item the import leaves off the site is not on it, so hiding it does
-                // nothing.
-                const approved = item.approvedAt !== null
-                const canHide = !hidden && (item.relevance === 'relevant' || approved)
-                const canApprove = !hidden && !approved && item.relevance !== 'relevant'
-                const error = item.id === failedItem?.id ? fieldError : undefined
+              {found.map((story) => {
+                const hidden = !story.onSite && story.hiddenAt !== null
+                const approved = story.approvedAt !== null
+                const error = story.id === failed?.id ? fieldError : undefined
 
                 return (
-                  <List.Item key={item.id}>
+                  <List.Item key={story.id}>
                     <NewsItem
-                      dateTime={dateTimeOf(item.publishedAt)}
+                      dateTime={dateTimeOf(story.publishedAt)}
                       details={[
                         ...(hidden ? ['verborgen'] : []),
-                        ...(approved ? ['door de redactie op de site gezet'] : relevanceDetails[item.relevance]),
-                        ...(!hidden && (item.relevance === 'relevant' || approved) && item.publishedAt > now
-                          ? ['nog niet gepubliceerd, niet op de site']
-                          : []),
+                        ...(approved ? ['door de redactie op de site gezet'] : relevanceDetails[story.relevance]),
+                        ...(story.waiting ? ['nog niet gepubliceerd, niet op de site'] : []),
                       ]}
-                      headline={item.title}
-                      href={item.url}
-                      paywalled={item.paywalled}
-                      source={item.sourceName}
-                      time={formatNewsTime(item.publishedAt, now)}
+                      headline={story.title}
+                      href={story.url}
+                      paywalled={story.paywalled}
+                      source={story.sources.join(', ')}
+                      time={formatNewsTime(story.publishedAt, now)}
                     />
-                    {canHide ? (
+                    {story.count > 1 ? <Versions now={now} story={story} /> : null}
+                    {canHide(story) ? (
                       <HideForm
-                        action={submitHide.bind(null, item.id, view)}
+                        action={submitHide.bind(null, story.id, view)}
                         chosen={error === undefined || keuze !== otherReasonKey ? undefined : otherReasonKey}
                         errors={{
                           choice: fout === 'reden-kies' ? error : undefined,
                           note: fout === 'reden-kies' ? undefined : error,
                         }}
-                        itemId={item.id}
-                        title={item.title}
+                        itemId={story.id}
+                        title={story.title}
                       />
                     ) : null}
-                    {canApprove ? (
-                      <Form action={submitApprove.bind(null, item.id, view)}>
-                        <Button aria-label={`Op de site zetten: ${item.title}`} type="submit">
+                    {story.canApprove ? (
+                      <Form action={submitApprove.bind(null, story.id, view)}>
+                        <Button aria-label={`Op de site zetten: ${story.title}`} type="submit">
                           Op de site zetten
                         </Button>
                       </Form>
                     ) : null}
-                    {item.approvedAt === null ? null : (
+                    {story.approvedAt === null ? null : (
                       <>
                         <Text>
-                          Door de redactie op de site gezet op {formatNewsTime(item.approvedAt, now)} door{' '}
-                          {item.approvedByName ?? 'een verwijderd account'}.
+                          Door de redactie op de site gezet op {formatNewsTime(story.approvedAt, now)} door{' '}
+                          {story.approvedByName ?? 'een verwijderd account'}.
                         </Text>
-                        <Form action={submitUnapprove.bind(null, item.id, view)}>
+                        <Form action={submitUnapprove.bind(null, story.id, view)}>
                           <Button
                             appearance="soft"
-                            aria-label={`Herstellen, terug naar het oordeel van het filter: ${item.title}`}
+                            aria-label={`Herstellen, terug naar het oordeel van het filter: ${story.title}`}
                             type="submit"
                           >
                             Herstellen
@@ -340,14 +363,14 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
                         </Form>
                       </>
                     )}
-                    {item.hiddenAt === null ? null : (
+                    {story.onSite || story.hiddenAt === null ? null : (
                       <>
                         <Text>
-                          Verborgen op {formatNewsTime(item.hiddenAt, now)} door{' '}
-                          {item.hiddenByName ?? 'een verwijderd account'}. Reden: {item.hiddenReason}
+                          Verborgen op {formatNewsTime(story.hiddenAt, now)} door{' '}
+                          {story.hiddenByName ?? 'een verwijderd account'}. Reden: {story.hiddenReason}
                         </Text>
-                        <Form action={submitShow.bind(null, item.id, view)}>
-                          <Button appearance="soft" aria-label={`Toon weer: ${item.title}`} type="submit">
+                        <Form action={submitShow.bind(null, story.id, view)}>
+                          <Button appearance="soft" aria-label={`Toon weer: ${story.title}`} type="submit">
                             Toon weer
                           </Button>
                         </Form>
@@ -377,6 +400,14 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
 }
 
 /**
+ * Whether "Verberg" does something for a story: it is on the site, or an item of it will be
+ * once its time has come. Hiding what the filter keeps off the site does nothing.
+ */
+function canHide({ onSite, waiting }: Story) {
+  return onSite || waiting
+}
+
+/**
  * The id of the field that has the error, which the summary links to: the list of reasons for
  * no choice, and the text field for "Anders" without a text or with one that is too long.
  */
@@ -385,26 +416,73 @@ function failedFieldId(itemId: number, error: string | string[] | undefined) {
 }
 
 /**
- * The notice for an item, when the item is in the state the notice says: hidden, shown,
- * approved or taken back to the filter's judgement. Undefined for no number, for a number that
- * is no item, and for an item that is not in that state, so the page tells only what is true.
- * An item that is shown again or no longer approved can be hidden or approved by something
- * else, so those two only check the part they change.
+ * The notice for the story of an item, when the story is in the state the notice says: every
+ * item hidden, none hidden any more, one approved, or none approved. Undefined for no number,
+ * for a number that is no item, and for a story that is not in that state, so the page tells
+ * only what is true. A story that is shown again can still be off the site, and the notice then
+ * says so.
  */
-async function noticeFor(db: Database, value: string | string[] | undefined, kind: NoticeKind) {
+async function noticeFor(db: Database, value: string | string[] | undefined, kind: ActionKind, now: Date) {
   const id = parseItemId(value)
-  const item = id === undefined ? undefined : await findItem(db, id)
+  const found = id === undefined ? [] : await findStoryItems(db, id)
+  const item = found.find((member) => member.id === id)
 
   if (item === undefined) {
     return undefined
   }
 
   const inState = {
-    approved: item.approvedAt !== null,
-    hidden: item.hiddenAt !== null,
-    shown: item.hiddenAt === null,
-    unapproved: item.approvedAt === null,
+    approved: found.some((member) => member.approvedAt !== null),
+    hidden: found.every((member) => member.hiddenAt !== null),
+    shown: found.every((member) => member.hiddenAt === null),
+    unapproved: found.every((member) => member.approvedAt === null),
   }[kind]
+  const offSite = kind === 'shown' && !found.some((member) => isItemOnSite(member, now))
+  const notice: NoticeKind = offSite ? 'shownOffSite' : kind
 
-  return inState ? { kind, title: item.title } : undefined
+  return inState ? { notice, title: item.title } : undefined
+}
+
+/**
+ * How many items and sources a story has, with its headlines behind "Alle versies": each once,
+ * the newest first, with its sources, its time and what it is. There are no buttons: an action
+ * is for the whole story.
+ */
+function Versions({ now, story }: { now: Date; story: Story }) {
+  const sources = story.sources.length
+
+  return (
+    <>
+      <Text>
+        {formatNumber(story.count)} berichten van {formatNumber(sources)} {sources === 1 ? 'bron' : 'bronnen'}
+      </Text>
+      <Disclosure
+        appearance="plain"
+        summary={
+          <>
+            Alle versies{' '}
+            <Text as="span" className="hf-visually-hidden">
+              van “{story.title}”
+            </Text>
+          </>
+        }
+      >
+        <List role="list">
+          {story.versions.map((version) => (
+            <List.Item key={version.title}>
+              <NewsItem
+                dateTime={dateTimeOf(version.publishedAt)}
+                details={[versionStates[version.state]]}
+                headline={version.title}
+                href={version.url}
+                paywalled={version.paywalled}
+                source={version.sources.join(', ')}
+                time={formatNewsTime(version.publishedAt, now)}
+              />
+            </List.Item>
+          ))}
+        </List>
+      </Disclosure>
+    </>
+  )
 }

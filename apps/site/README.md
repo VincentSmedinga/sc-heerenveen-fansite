@@ -1446,7 +1446,7 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
   Heeft de kaart Aan de beurt van de lijst een stap, dan is die stap de eerste regel, vet en met de wedstrijd erbij ("Verslag maken: sc Heerenveen - SC Cambuur"), en heet de regel over de wedstrijden "n andere wedstrijden waar nog iets ontbreekt": hij telt de wedstrijd van de stap niet mee.
   Een volgend scherm voegt een regel toe door een item aan `todo` in `src/app/beheer/page.tsx` toe te voegen.
   Op een telefoon staat de kaart boven de tegels, want de gebieden van de pagina zetten de sectie op een smal scherm vóór de tegels.
-- `/beheer/berichten` is alleen voor de eigenaar en de redacteuren: de 50 nieuwste berichten van alle bronnen die op de site staan of die er niet op staan, met bron, kop als link, tijd en wie een bericht verborg (zie _Berichten verbergen_).
+- `/beheer/berichten` is alleen voor de eigenaar en de redacteuren: de 50 nieuwste verhalen van alle bronnen die op de site staan of die er niet op staan, met bronnen, kop als link, tijd en wie een verhaal verborg (zie _Berichten verbergen_).
 - `/beheer/berichten/mail/<nummer>` is alleen voor de eigenaar en de redacteuren: de regels van één mail over twijfelgevallen (zie _De pagina van een mail over twijfelgevallen_).
 - `/beheer/artikelen` is voor elke rol: de artikelen van de redactie schrijven, bekijken, publiceren en intrekken (zie _Artikelen schrijven_).
   Een auteur ziet alleen de artikelen die hij maakte (`created_by`), en publiceert en trekt alleen die in (#1159); de serveracties weigeren een artikel van een ander.
@@ -1504,26 +1504,34 @@ Boven de lijst staat een schakelaar met twee keuzes: "Op de site" en "Niet op de
 Het zijn gewone links, dus hij werkt zonder JavaScript, en de huidige keuze heeft `aria-current="page"`.
 Met JavaScript wisselt een gewone klik de pagina zonder haar opnieuw te laden (zie _Schakelaars die in de pagina wisselen_).
 "Op de site" is de standaard en heeft niets in het adres, "Niet op de site" is `?toon=niet-op-de-site`, en een andere waarde valt terug op de standaard.
-Wat "op de site" is, zegt `isOnSite` in `src/beheer/items.ts`: niet verborgen, door de import `relevant` gevonden of door de redactie op de site gezet (zie _Een bericht op de site zetten_), en al gepubliceerd.
-`isShown` in `@fansite/db/queries` is strenger voor de bezoeker (een bron die uitstaat, en een verhaal dat de site samenvouwt), dus een bericht dat hier "op de site" staat, kan voor een bezoeker ontbreken.
-De lijst toont per groep de berichten van de nieuwste eerst, 50 op een pagina, met `Pagination` en `?pagina=<nummer>` in het adres (`listItems` en `countItems`).
-Groep, zoekopdracht en het vakje blijven bij het bladeren staan, een pagina ver voorbij de laatste toont de laatste, en de tekst erboven zegt hoeveel berichten het er zijn en welke pagina je ziet.
-Onder de schakelaar staat een zoekveld: een formulier met `method="get"` dat `?q=` vult en op een deel van de kop of van de link zoekt, zonder letters- of hoofdlettergevoeligheid en zonder dat `%` of `_` een patroon zijn (`listItems`).
-Onder "Niet op de site" staat daarin ook het vakje "Alleen door de redactie verborgen" (`?redactie=1`), dat alleen de berichten toont die een redacteur verborg; zonder het vakje staan er ook de twijfelgevallen en de berichten die niet over de club gaan.
+De lijst toont een regel per verhaal (`src/beheer/stories.ts`, #2145).
+Een verhaal is wat de site één keer toont: de berichten van de kranten van één uitgever met dezelfde `thread_key` (zie _De versies van een verhaal_ in de [README van het databasepakket](../../packages/db/README.md)).
+Een verhaal staat op de site als een van zijn berichten dat doet: niet verborgen, door de import `relevant` gevonden of door de redactie op de site gezet (zie _Een bericht op de site zetten_), en al gepubliceerd.
+De regel toont dan de kop, de link en de tijd van het bericht dat de site toont (`isShownHeadline` in `@fansite/db/queries`), en anders die van het nieuwste bericht op de site.
+Zo staat een verhaal van een bron die uitstaat hier "op de site", terwijl de bezoeker het niet ziet.
+Staat het verhaal niet op de site, dan toont de regel het nieuwste bericht.
+Telt een verhaal meer dan één bericht, dan staat er hoeveel berichten van hoeveel bronnen het zijn, met elke kop één keer achter "Alle versies" (`Disclosure`), zonder knoppen.
+De lijst toont per groep de verhalen van de nieuwste eerst, 50 op een pagina, met `Pagination` en `?pagina=<nummer>` in het adres (`listStories` en `countStories`).
+Groep, zoekopdracht en het vakje blijven bij het bladeren staan, een pagina ver voorbij de laatste toont de laatste, en de tekst erboven zegt hoeveel verhalen het er zijn en welke pagina je ziet.
+Onder de schakelaar staat een zoekveld: een formulier met `method="get"` dat `?q=` vult en op een deel van de kop of van de link van elk bericht van een verhaal zoekt, zonder letters- of hoofdlettergevoeligheid en zonder dat `%` of `_` een patroon zijn.
+Onder "Niet op de site" staat daarin ook het vakje "Alleen door de redactie verborgen" (`?redactie=1`), dat alleen de verhalen toont met een bericht dat een redacteur verborg; zonder het vakje staan er ook de twijfelgevallen en de verhalen die niet over de club gaan.
 De knop "Zoeken" past de zoekopdracht en het vakje samen toe, en de knop stuurt de groep mee (`name="toon"` op de knop, want het designsysteem heeft geen verborgen veld).
-Bij elk bericht dat op de site kan staan staat een regel met de lijst "Reden", het veld "Toelichting" en de knop "Verberg" (`HideForm`; de regel breekt pas waar geen ruimte is); een bericht dat de import niet op de site zet, heeft geen formulier, want verbergen doet daar niets.
-Bij een verborgen bericht staat wie het verborg ("Verborgen op … door …"), de reden en de knop "Toon weer".
+Bij elk verhaal dat op de site staat of er op zijn tijd komt, staat een regel met de lijst "Reden", het veld "Toelichting" en de knop "Verberg" (`HideForm`; de regel breekt pas waar geen ruimte is); een verhaal dat de import niet op de site zet, heeft geen formulier, want verbergen doet daar niets.
+Bij een verhaal dat niet op de site staat en een verborgen bericht heeft, staat wie het verborg ("Verborgen op … door …"), de reden en de knop "Toon weer".
 Alle formulieren zijn gewone posts van een serveractie (`actions.ts`), dus ze werken zonder JavaScript.
+Elke actie geldt voor alle berichten van het verhaal, en welke dat zijn leest de server uit de database (`findStoryItems`).
+Een bericht dat al verborgen was, houdt zijn eigen reden.
 
 - De reden is een keuze uit de lijst van `hideReasons` in `src/beheer/hide-reasons.ts`, of "Anders" met een tekst van hoogstens 300 tekens.
   Het veld "Toelichting" staat verborgen tot "Anders" gekozen is, en dat vraagt JavaScript; de vaste redenen werken er ook zonder.
   Een vaste reden bewaart haar tekst in `hidden_reason`.
-  Geen keuze, "Anders" zonder tekst of een tekst die te lang is laat het bericht staan en brengt je terug op de lijst, met de fout in een `ErrorSummary` bovenaan en bij het veld (`?fout=reden-kies`, `reden-anders` of `reden-lang`, met `&bericht=<nummer>`, en `&keuze=anders` om "Anders" gekozen te laten).
-- Verbergen en tonen eindigen op dezelfde groep, hetzelfde vakje en dezelfde zoekopdracht als waar je vandaan kwam (`itemsPath` in `paths.ts`), dus het bericht staat daarna in de andere groep.
+  Geen keuze, "Anders" zonder tekst of een tekst die te lang is laat het verhaal staan en brengt je terug op de lijst, met de fout in een `ErrorSummary` bovenaan en bij het veld (`?fout=reden-kies`, `reden-anders` of `reden-lang`, met `&bericht=<nummer>`, en `&keuze=anders` om "Anders" gekozen te laten).
+- Verbergen en tonen eindigen op dezelfde groep, hetzelfde vakje en dezelfde zoekopdracht als waar je vandaan kwam (`itemsPath` in `paths.ts`), dus het verhaal staat daarna in de andere groep.
 - Na het verbergen of tonen staat bovenaan wat er gebeurde: "Staat binnen vijf minuten niet meer op de site" of "weer op de site".
   Dat is waar, want de homepage, `/nieuws` en `/nieuws/podcasts` bewaren hun lijsten vijf minuten in het geheugen van de server; `src/headlines-hidden.test.ts` bewijst het tegen een echte database.
-  De melding komt uit de database van dat moment, niet uit het adres: `?verborgen=<nummer>` zegt alleen iets over een bericht dat echt verborgen is.
-- Verbergen en tonen schrijven allebei één regel in het logboek `audit_log`, in dezelfde transactie, via `recordAction` (`packages/db/src/audit-log.ts`, die `src/beheer/audit-log.ts` doorgeeft).
+  De melding komt uit de database van dat moment, niet uit het adres: `?verborgen=<nummer>` zegt alleen iets over een verhaal waarvan elk bericht verborgen is.
+  Blijft een verhaal na "Toon weer" van de site, dan zegt de melding dat.
+- Verbergen en tonen schrijven voor elk bericht dat verandert één regel in het logboek `audit_log`, in dezelfde transactie, via `recordAction` (`packages/db/src/audit-log.ts`, die `src/beheer/audit-log.ts` doorgeeft).
   Daar staat het nummer van het account, de tijd, de actie, het nummer van het bericht en de reden: geen e-mailadres en niets anders van het verzoek.
 - De pagina gebruikt `NewsItem`, `Form`, `Field` en de andere componenten van het designsysteem, en heeft geen eigen component.
 
@@ -1534,11 +1542,13 @@ Dat staat in de kolommen `approved_at` en `approved_by` van `items`, niet in `re
 De import raakt die twee kolommen nooit aan, en een test in `apps/importer/src/import-feeds.test.ts` houdt dat vast.
 Een bericht staat op de site als het niet verborgen is en `relevant` of goedgekeurd: verbergen wint van goedkeuren (`isShown` en `isOnSite`).
 
-- Een bericht met `doubtful` of `irrelevant` en zonder goedkeuring heeft de knop "Op de site zetten" ("Op de site zetten: <kop>" voor een schermlezer), zonder reden.
-- Een goedgekeurd bericht staat in de groep "Op de site", zegt "door de redactie op de site gezet" met de voornaam van wie (of het adres zolang die er niet is) en wanneer, en heeft de knop "Terug naar het oordeel van het filter".
-  Die maakt `approved_at` en `approved_by` leeg, en het bericht is weer wat het filter zei.
-- De acties zijn `approveItem` en `unapproveItem` in `src/beheer/items.ts`, met dezelfde uitkomsten als verbergen: `done`, `unchanged` (al zo, of door de import `relevant` gevonden) en `missing`.
-  Elke actie schrijft in één transactie met de wijziging een regel in het logboek: `item.approve` of `item.unapprove`.
+- Een verhaal dat niet op de site staat, geen verborgen bericht heeft en een bericht met `doubtful` of `irrelevant` zonder goedkeuring heeft, heeft de knop "Op de site zetten" ("Op de site zetten: <kop>" voor een schermlezer), zonder reden.
+  De knop keurt elk zulk bericht van het verhaal goed.
+- Een verhaal met een goedgekeurd bericht zegt "door de redactie op de site gezet" met de voornaam van wie (of het adres zolang die er niet is) en wanneer, en heeft de knop "Terug naar het oordeel van het filter".
+  Die maakt `approved_at` en `approved_by` van elk bericht van het verhaal leeg, en het verhaal is weer wat het filter zei.
+- De acties zijn `approveStory` en `unapproveStory` in `src/beheer/stories.ts`, die per bericht `approveItem` en `unapproveItem` in `src/beheer/items.ts` aanroepen.
+  De uitkomsten zijn dezelfde als bij verbergen: `done`, `unchanged` (al zo, of door de import `relevant` gevonden) en `missing`.
+  Elk bericht dat verandert, krijgt in dezelfde transactie een regel in het logboek: `item.approve` of `item.unapprove`.
 - Na de actie staat bovenaan "Op de site gezet" of "Terug naar het oordeel van het filter", uit de database van dat moment (`?opgenomen=<nummer>` en `?teruggezet=<nummer>`).
 - `e2e/relevance.spec.ts` zet een verzonnen twijfelgeval op de site en haalt het terug.
 

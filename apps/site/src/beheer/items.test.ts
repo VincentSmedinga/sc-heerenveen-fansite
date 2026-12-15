@@ -8,12 +8,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createAccount } from './accounts'
 import {
   approveItem,
-  countItems,
-  findItem,
   hideItem,
-  type ItemFilter,
-  listItems,
-  listLength,
   parseEditorsOnly,
   parseGroup,
   parseItemId,
@@ -22,6 +17,7 @@ import {
   showItem,
   unapproveItem,
 } from './items'
+import { listStories, type StoryFilter } from './stories'
 import { addItem, addSource } from './test-items'
 
 let database: TestDatabase
@@ -45,208 +41,10 @@ beforeEach(async () => {
   ids = await addSource(database)
 })
 
-const now = new Date('2026-11-02T12:00:00Z')
+const titles = async (filter: StoryFilter = {}) =>
+  (await listStories(database.db, '', filter)).map((story) => story.title)
 
-const titles = async (search = '', filter: ItemFilter = {}) =>
-  (await listItems(database.db, search, { now, ...filter })).map((item) => item.title)
-
-const offSite = (editorsOnly = false): ItemFilter => ({ editorsOnly, group: 'not-on-site' })
-
-describe('listItems', () => {
-  it('gives the items on the site newest first, and by default', async () => {
-    await addItem(database, ids, 'oud', { publishedAt: new Date('2026-10-18T08:00:00Z') })
-    await addItem(database, ids, 'nieuw', { publishedAt: new Date('2026-10-21T08:00:00Z') })
-    await addItem(database, ids, 'midden', { publishedAt: new Date('2026-10-20T08:00:00Z') })
-
-    expect(await titles()).toEqual(['Kop nieuw', 'Kop midden', 'Kop oud'])
-    expect(await titles('', { group: 'on-site' })).toEqual(['Kop nieuw', 'Kop midden', 'Kop oud'])
-  })
-
-  describe('which group an item is in', () => {
-    beforeEach(async () => {
-      await addItem(database, ids, 'gewoon', { publishedAt: new Date('2026-10-21T08:00:00Z') })
-      await addItem(database, ids, 'verborgen', {
-        hiddenAt: new Date('2026-10-22T08:00:00Z'),
-        hiddenBy: userId,
-        hiddenReason: 'Fout in het bericht',
-        publishedAt: new Date('2026-10-20T08:00:00Z'),
-      })
-      await addItem(database, ids, 'twijfel', { publishedAt: new Date('2026-10-19T08:00:00Z'), relevance: 'doubtful' })
-      await addItem(database, ids, 'elders', { publishedAt: new Date('2026-10-18T08:00:00Z'), relevance: 'irrelevant' })
-      await addItem(database, ids, 'straks', { publishedAt: new Date('2026-11-02T12:00:01Z') })
-      await addItem(database, ids, 'nu', { publishedAt: now })
-    })
-
-    it('puts only an item that is shown, relevant and published on the site', async () => {
-      expect(await titles()).toEqual(['Kop nu', 'Kop gewoon'])
-    })
-
-    it('puts all the others off the site: hidden, doubtful, not about the club and still to come', async () => {
-      expect(await titles('', offSite())).toEqual(['Kop straks', 'Kop verborgen', 'Kop twijfel', 'Kop elders'])
-    })
-
-    it('keeps to what editors hid when asked, and asks nothing of the group on the site', async () => {
-      expect(await titles('', offSite(true))).toEqual(['Kop verborgen'])
-      expect(await titles('', { editorsOnly: true, group: 'on-site' })).toEqual(['Kop nu', 'Kop gewoon'])
-    })
-
-    it('puts every item in one group and never in both', async () => {
-      const on = await titles()
-      const off = await titles('', offSite())
-
-      expect([...on, ...off].toSorted()).toEqual(
-        ['Kop elders', 'Kop gewoon', 'Kop nu', 'Kop straks', 'Kop twijfel', 'Kop verborgen'].toSorted(),
-      )
-    })
-
-    it('moves an item whose time has come to the group on the site', async () => {
-      const later = new Date('2026-11-02T12:00:01Z')
-
-      expect(await titles('', { now: later })).toEqual(['Kop straks', 'Kop nu', 'Kop gewoon'])
-      expect(await titles('', { ...offSite(), now: later })).toEqual(['Kop verborgen', 'Kop twijfel', 'Kop elders'])
-    })
-
-    it('gives the importer’s leftovers their relevance and the hidden one its time', async () => {
-      const found = await listItems(database.db, '', { ...offSite(), now })
-
-      expect(found.map((item) => item.relevance)).toEqual(['relevant', 'relevant', 'doubtful', 'irrelevant'])
-      expect(found[1]?.hiddenAt).toEqual(new Date('2026-10-22T08:00:00Z'))
-    })
-  })
-
-  it('gives the email address of the account that hid an item, and nothing for an item that is not hidden', async () => {
-    await addItem(database, ids, 'verborgen', {
-      hiddenAt: new Date('2026-10-22T08:00:00Z'),
-      hiddenBy: userId,
-      hiddenReason: 'Fout in het bericht',
-    })
-    await addItem(database, ids, 'gewoon', { publishedAt: new Date('2026-10-21T08:00:00Z') })
-
-    expect((await listItems(database.db, '', { ...offSite(), now })).map((item) => item.hiddenByName)).toEqual([
-      'jelle@example.org',
-    ])
-    expect((await listItems(database.db, '', { now })).map((item) => item.hiddenByName)).toEqual([null])
-  })
-
-  it('still gives a hidden item whose account has no row, without an address', async () => {
-    await addItem(database, ids, 'verborgen', { hiddenAt: new Date('2026-10-22T08:00:00Z'), hiddenReason: 'Fout' })
-
-    expect((await listItems(database.db, '', { ...offSite(), now })).map((item) => item.hiddenByName)).toEqual([null])
-  })
-
-  it('gives the newest 50 of each group and no more', async () => {
-    for (let number = 0; number < listLength + 5; number++) {
-      await addItem(database, ids, `k${number}`, { publishedAt: new Date(Date.UTC(2026, 9, 1, 0, number)) })
-      await addItem(database, ids, `x${number}`, {
-        publishedAt: new Date(Date.UTC(2026, 9, 1, 0, number)),
-        relevance: 'irrelevant',
-      })
-    }
-
-    const found = await titles()
-    const others = await titles('', offSite())
-
-    expect(listLength).toBe(50)
-    expect(found).toHaveLength(50)
-    expect(found[0]).toBe('Kop k54')
-    expect(found.at(-1)).toBe('Kop k5')
-    expect(others).toHaveLength(50)
-    expect(others[0]).toBe('Kop x54')
-    expect(others.at(-1)).toBe('Kop x5')
-  })
-
-  it('gives the next page from an offset, and counts every item of a group for the pages', async () => {
-    for (let number = 0; number < listLength + 5; number++) {
-      await addItem(database, ids, `k${number}`, { publishedAt: new Date(Date.UTC(2026, 9, 1, 0, number)) })
-    }
-
-    const second = (await listItems(database.db, '', { now, offset: listLength })).map((item) => item.title)
-
-    expect(second).toEqual(['Kop k4', 'Kop k3', 'Kop k2', 'Kop k1', 'Kop k0'])
-    expect(await countItems(database.db, '', { now })).toBe(listLength + 5)
-    expect(await countItems(database.db, 'k1', { now })).toBe((await listItems(database.db, 'k1', { now })).length)
-    expect(await countItems(database.db, '', { ...offSite(), now })).toBe(0)
-  })
-
-  it('gives the source, the headline, the link, the time, the paywall and who hid it, and no key', async () => {
-    await addItem(database, ids, 'een', { paywalled: true })
-
-    const [item] = await listItems(database.db, '')
-
-    expect(Object.keys(item ?? {}).toSorted()).toEqual([
-      'approvedAt',
-      'approvedByName',
-      'hiddenAt',
-      'hiddenByName',
-      'hiddenReason',
-      'id',
-      'paywalled',
-      'publishedAt',
-      'relevance',
-      'sourceName',
-      'title',
-      'url',
-    ])
-    expect(item).toMatchObject({ hiddenAt: null, paywalled: true, sourceName: 'krant.test', title: 'Kop een' })
-  })
-
-  describe('with a search', () => {
-    beforeEach(async () => {
-      await addItem(database, ids, 'a', { title: 'Heerenveen wint van Ajax', url: 'https://krant.test/sport/1' })
-      await addItem(database, ids, 'b', { title: 'Bestuur kiest nieuwe voorzitter', url: 'https://krant.test/club/2' })
-      await addItem(database, ids, 'c', { title: '100% zeker: uitslag', url: 'https://krant.test/sport/3_x' })
-    })
-
-    it('finds a part of the headline, in any case', async () => {
-      expect(await titles('wint van')).toEqual(['Heerenveen wint van Ajax'])
-      expect(await titles('VOORZITTER')).toEqual(['Bestuur kiest nieuwe voorzitter'])
-    })
-
-    it('finds a part of the link', async () => {
-      expect(await titles('/club/')).toEqual(['Bestuur kiest nieuwe voorzitter'])
-      expect((await titles('krant.test/sport')).toSorted()).toEqual(['100% zeker: uitslag', 'Heerenveen wint van Ajax'])
-    })
-
-    it('finds a hidden item in the group off the site, so a request to remove it can be answered', async () => {
-      await database.db.update(items).set({ hiddenAt: new Date() }).where(eq(items.key, 'b'))
-
-      expect(await titles('voorzitter')).toEqual([])
-      expect(await titles('voorzitter', offSite())).toEqual(['Bestuur kiest nieuwe voorzitter'])
-      expect(await titles('voorzitter', offSite(true))).toEqual(['Bestuur kiest nieuwe voorzitter'])
-    })
-
-    it('searches each group on its own', async () => {
-      await database.db.update(items).set({ relevance: 'irrelevant' }).where(eq(items.key, 'a'))
-
-      expect(await titles('wint van')).toEqual([])
-      expect(await titles('wint van', offSite())).toEqual(['Heerenveen wint van Ajax'])
-      expect(await titles('wint van', offSite(true))).toEqual([])
-      expect(await titles('voorzitter', offSite())).toEqual([])
-    })
-
-    it('takes % and _ as themselves and no pattern', async () => {
-      expect(await titles('100%')).toEqual(['100% zeker: uitslag'])
-      expect(await titles('%')).toEqual(['100% zeker: uitslag'])
-      expect(await titles('_')).toEqual(['100% zeker: uitslag'])
-      expect(await titles('a_x')).toEqual([])
-      expect(await titles('|')).toEqual([])
-    })
-
-    it('takes a quote or a backslash as text, and does not break the query', async () => {
-      expect(await titles("' OR '1'='1")).toEqual([])
-      expect(await titles('\\')).toEqual([])
-    })
-
-    it('gives nothing for a text that is nowhere', async () => {
-      expect(await titles('bestaat niet')).toEqual([])
-    })
-
-    it('gives all items of the group for no text', async () => {
-      expect(await titles('')).toHaveLength(3)
-      expect(await titles('', offSite())).toEqual([])
-    })
-  })
-})
+const offSite: StoryFilter = { group: 'not-on-site' }
 
 describe('hideItem', () => {
   it('hides the item with the time, the account and the reason, and writes one row in the log', async () => {
@@ -354,15 +152,6 @@ describe('showItem', () => {
     expect(await showItem(database.db, userId, id)).toBe('unchanged')
     expect(await showItem(database.db, userId, 99_999)).toBe('missing')
     expect(await database.db.select().from(auditLog)).toEqual([])
-  })
-})
-
-describe('findItem', () => {
-  it('gives the headline and whether the item is hidden, or nothing for no item', async () => {
-    const id = await addItem(database, ids, 'een')
-
-    expect(await findItem(database.db, id)).toEqual({ approvedAt: null, hiddenAt: null, title: 'Kop een' })
-    expect(await findItem(database.db, 99_999)).toBeUndefined()
   })
 })
 
@@ -535,7 +324,7 @@ describe('approveItem', () => {
     await hideItem(database.db, userId, id, 'Fout in het bericht')
 
     expect(await titles()).toEqual([])
-    expect(await titles('', offSite())).toEqual(['Kop twijfel'])
+    expect(await titles(offSite)).toEqual(['Kop twijfel'])
   })
 })
 

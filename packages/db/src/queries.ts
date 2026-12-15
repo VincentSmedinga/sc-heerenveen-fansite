@@ -1679,6 +1679,16 @@ export async function hasEditedMatches(db: Database): Promise<boolean> {
 }
 
 /**
+ * Whether an item is the headline that the pages of visitors show at `until` when no source is
+ * chosen: the list of Berichten in the admin takes the headline, the link and the time of a
+ * story from it. The query must join `sources`, and must not give `items` or `sources` another
+ * name.
+ */
+export function isShownHeadline(until: Date) {
+  return newsFilter(until)
+}
+
+/**
  * The matches of a season that the editors added themselves (`data_source` is `redactie`), with
  * the source they took each from, in the order of the season. The pages say so next to the
  * credit of the matches, because a match without a source to read is credited on its own.

@@ -622,6 +622,7 @@
   Een bericht zonder sleutel gaat door dezelfde voorwaarde als hier.
 - **Later:** zie _Een redacteur kan een twijfelgeval of een bericht dat het filter weghoudt op de site zetten_ (9 november 2026): de voorwaarde is nu `hidden_at IS NULL` en (`relevance = 'relevant'` of `approved_at IS NOT NULL`).
   De importer raakt `approved_at` en `approved_by` nooit aan.
+- **Later:** zie _Berichten toont een verhaal op één regel, en een verhaal is wat de site één keer toont_ in `site.md` (16 december 2026): het beheer toont nog steeds alles, maar een verhaal op één regel.
 
 ## Omrop Fryslân is de eerste regionale bron, met het filter `club` vanaf de seed
 
@@ -1629,6 +1630,7 @@
 - **Later:** zie _De artikelcode van DPG Media heeft acht of negen letters en cijfers_ (2 november 2026).
   De code is nu van acht of negen letters en cijfers, niet alleen acht; de rest van de regel blijft.
 - **Later:** zie _Mediahuis krijgt één uitgever, met een sleutel uit de kop en de dag_ (27 november 2026): bij de kranten van Mediahuis komt de sleutel niet uit de link, maar uit de kop en de dag.
+- **Later:** zie _Berichten toont een verhaal op één regel, en een verhaal is wat de site één keer toont_ in `site.md` (16 december 2026): het beheer toont de versies niet meer los, maar op één regel, met elke kop achter "Alle versies".
 
 ## Een artikel van twee kranten van één uitgever staat één keer in de lijst, bij de lokale krant
 

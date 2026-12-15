@@ -569,10 +569,10 @@ Zo kan niemand nagaan wie een account heeft.
   `/beheer/mijn-account` is voor iedereen: de eigen gegevens, en voor de eigenaar en een redacteur de keuzes voor de mail over afwijkingen van Wikipedia en de mail over twijfelgevallen.
   `/beheer/artikelen` is voor elke rol: daar schrijft, bekijkt, publiceert en trekt een redacteur een artikel van de redactie in (zie [`artikelen.md`](artikelen.md)); een auteur schrijft, publiceert en trekt er alleen zijn eigen artikelen in.
   `/beheer/bezoek` is voor een redacteur: de bezoekers en paginaweergaven van de laatste dagen en de meest bekeken pagina's (zie _Bezoekers tellen_ hieronder).
-  `/beheer/berichten` is voor een redacteur, die er een bericht verbergt, met een reden, en het weer toont, en een twijfelgeval of een bericht dat het filter weghoudt op de site zet.
+  `/beheer/berichten` is voor een redacteur, die er een verhaal verbergt, met een reden, en het weer toont, en een twijfelgeval of een verhaal dat het filter weghoudt op de site zet.
   Een verborgen bericht staat binnen vijf minuten niet meer op de homepage, op `/nieuws` en op `/nieuws/podcasts`, en de import zet het niet terug.
-  Een schakelaar kiest tussen de berichten die op de site staan en die er niet op staan.
-  De tweede groep toont ook de berichten die het relevantiefilter een twijfelgeval vond of niet over de club; die staan niet op de site (zie _Het relevantiefilter_ in de [README van de importer](../apps/importer/README.md)).
+  Een regel is een verhaal, met alle versies, en een schakelaar kiest tussen de verhalen die op de site staan en die er niet op staan.
+  De tweede groep toont ook de verhalen die het relevantiefilter een twijfelgeval vond of niet over de club; die staan niet op de site (zie _Het relevantiefilter_ in de [README van de importer](../apps/importer/README.md)).
   `/beheer/berichten/mail/<nummer>` is de pagina van een mail over twijfelgevallen, voor de eigenaar en een redacteur.
   Een link openen verandert niets: een bericht op de site zetten of niet plaatsen doe je met een knop op die pagina.
   "Niet plaatsen" verbergt het bericht met de reden "Niet over de club"; "Herstellen" draait dat terug.
@@ -708,20 +708,20 @@ Kijk daarom na zo'n wijziging of de drie regels er nog staan, en zet ze terug al
   Het cookie `beheer-sessie` zie je in de ontwikkelaarstools van je browser, onder Application → Cookies; het is `HttpOnly` en `Secure`.
   Het inloggen met de code controleer je op een iPhone, in de app op het beginscherm: de code uit de mail staat als suggestie boven het toetsenbord, en na Inloggen met code zie je het beheer, en het menu toont Beheer.
   De pagina met de knop Inloggen zegt eerst "Deze link klopt." en wat je nu doet.
-- Een bericht verbergen werkt als je ingelogd bent en naar <https://acc.sc.heerenveen.org/beheer/berichten> gaat.
-  Zoek een bericht op een deel van de kop of de link (`?q=`), vul bij "Reden" bijvoorbeeld "Fout in het bericht" in en kies Verberg.
-  Zonder reden blijft het bericht staan en zegt de pagina wat er mis is.
-  De pagina zegt "Staat binnen vijf minuten niet meer op de site"; na hoogstens vijf minuten staat het bericht niet meer op de homepage.
+- Een verhaal verbergen werkt als je ingelogd bent en naar <https://acc.sc.heerenveen.org/beheer/berichten> gaat.
+  Zoek een verhaal op een deel van de kop of de link (`?q=`), kies bij "Reden" bijvoorbeeld "Fout in het bericht" en kies Verberg.
+  Zonder reden blijft het verhaal staan en zegt de pagina wat er mis is.
+  De pagina zegt "Staat binnen vijf minuten niet meer op de site"; na hoogstens vijf minuten staat geen versie van het verhaal meer op de homepage.
   Na de volgende import (hoogstens een kwartier later) is het nog steeds weg, ook als de bron het bericht opnieuw aanbiedt.
   "Toon weer" zet het terug, binnen vijf minuten.
-- Een bericht op de site zetten werkt op dezelfde pagina onder "Niet op de site".
-  Een bericht met "twijfelgeval, niet op de site" of "niet over de club, niet op de site" heeft de knop "Op de site zetten", zonder reden.
-  De pagina zegt "Op de site gezet", en na hoogstens vijf minuten staat het bericht op de homepage en op `/nieuws`, ook na de volgende import.
+- Een verhaal op de site zetten werkt op dezelfde pagina onder "Niet op de site".
+  Een verhaal met "twijfelgeval, niet op de site" of "niet over de club, niet op de site" heeft de knop "Op de site zetten", zonder reden.
+  De pagina zegt "Op de site gezet", en na hoogstens vijf minuten staat het verhaal op de homepage en op `/nieuws`, ook na de volgende import.
   Het staat dan onder "Op de site", met "door de redactie op de site gezet" en jouw voornaam, of je adres zolang je geen voornaam hebt.
-  "Terug naar het oordeel van het filter" haalt het weer van de site, tenzij het filter het bericht goed vindt.
-  Een bericht dat je ook verbergt, staat nergens.
+  "Terug naar het oordeel van het filter" haalt het weer van de site, tenzij het filter het verhaal goed vindt.
+  Een verhaal dat je ook verbergt, staat nergens.
   Het logboek toont `item.approve` en `item.unapprove`, met het nummer van het bericht en zonder reden.
-  De vraag onder _Het beheer_ toont voor elke actie een regel in het logboek, met jouw adres, de tijd, `item.hide`, `item.show`, `item.approve` of `item.unapprove`, het nummer van het bericht en de reden.
+  De vraag onder _Het beheer_ toont voor elke actie een regel in het logboek, met jouw adres, de tijd, `item.hide`, `item.show`, `item.approve` of `item.unapprove`, het nummer van het bericht en de reden, ook voor elk bericht van een verhaal.
   Een actie bij een artikel (`article.create`, `article.update`, `article.publish` of `article.unpublish`) heeft het nummer van het artikel en geen reden.
 - De proefmail laat zien dat de site kan mailen.
   Het bestand `apps/site/send-test-mail.mjs` staat sinds de deploy op de host, naast de importer.
