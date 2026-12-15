@@ -124,6 +124,50 @@
     }
   }
 
+  /*
+   * Safari does not keep a line whole in a grid, and not in two grid columns either. So the
+   * groups and the lists are blocks, and where the group is wide, the lists of two teams are the
+   * cells of a table, which keeps a line whole. Firefox has its own form below.
+   */
+  @media print {
+    @supports not (-moz-appearance: none) {
+      .hf-match-substitutes-columns {
+        display: block;
+
+        > * + * {
+          /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
+          margin-block-start: var(--hf-space-m);
+        }
+      }
+
+      .hf-match-substitutes {
+        display: block;
+
+        > * + * {
+          /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
+          margin-block-start: var(--hf-space-s);
+        }
+      }
+
+      @container hf-match-substitutes (min-width: 22rem) {
+        .hf-match-substitutes-columns:not(:has(> :only-child)) {
+          display: table;
+          inline-size: 100%;
+          table-layout: fixed;
+
+          > * {
+            display: table-cell;
+            vertical-align: top;
+          }
+
+          > :first-child {
+            padding-inline-end: var(--hf-space-xl);
+          }
+        }
+      }
+    }
+  }
+
   @media print and (width >= 40rem) {
     @supports (-moz-appearance: none) {
       .hf-match-substitutes-columns:not(:has(> :only-child)) {

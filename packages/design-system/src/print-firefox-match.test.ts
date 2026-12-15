@@ -22,7 +22,7 @@ const copiesOf = (file: string) =>
 /** The rules of the screen under a container query, without the query and the layer. */
 const queriedIn = (file: string, query: string) =>
   rulesOf(read(file))
-    .filter(({ conditions }) => conditions.includes(query))
+    .filter(({ conditions }) => conditions.includes(query) && !conditions.includes('@layer hf.print'))
     .map((rule) => ({
       ...rule,
       conditions: rule.conditions.filter((condition) => condition !== query && condition !== '@layer hf.components'),
