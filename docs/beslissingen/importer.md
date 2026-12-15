@@ -566,6 +566,7 @@
   Zie ook _De namen van de profclubs geven context: "Heerenveen" naast een club is een wedstrijd_: de naam van een andere profclub naast "Heerenveen" maakt een kop ook `relevant`.
   Zie ook _Het relevantiefilter kent de Friese schrijfwijze van de club en Friese voetbalwoorden_: "Hearrenfean" telt als "Heerenveen".
 - **Later:** zie _Twee achternamen, of een achternaam met een voetbalwoord, maken een kop `relevant`_ (9 november 2026): een achternaam met een voetbalwoord, of met een tweede achternaam, is nu `relevant`, ook zonder "Heerenveen"; een achternaam alleen blijft `doubtful`.
+- **Later:** zie _In een kop over darts tellen de achternamen van de club niet_ (16 december 2026): in een kop over darts of met de naam van een naamgenoot telt een achternaam van de club niet.
 
 ## De lijst met namen en voetbalwoorden: selectie, staf en wie in 2026 vertrok
 
@@ -584,6 +585,7 @@
 - **Alternatieven:** alleen volledige namen (een kop als "Vente is los bij Heerenveen" valt dan weg, dat zagen we in de opname van Voetbal International); alle oud-spelers van de club (de lijst groeit nooit uit); de selectie elke dag ophalen bij een bron (een extra verzoek aan een derde en een extra stuk code voor een lijst die elke maand een regel wijzigt).
 - **Later:** zie _Een volledige naam is genoeg, en "wint" en "verliest" zijn voetbalwoorden_; een volledige naam maakt een kop nu `relevant`, en een achternaam alleen blijft `doubtful`.
 - **Later:** zie _Twee achternamen, of een achternaam met een voetbalwoord, maken een kop `relevant`_ (9 november 2026): een achternaam met een voetbalwoord, of met een tweede achternaam, is nu `relevant`, ook zonder "Heerenveen"; een achternaam alleen blijft `doubtful`.
+- **Later:** zie _In een kop over darts tellen de achternamen van de club niet_ (16 december 2026): `relevance-terms.ts` heeft ook woorden uit darts en volledige namen van naamgenoten.
 
 ## Een feed heeft een filter, `none` of `club`, en de importer beoordeelt elk bericht opnieuw
 
@@ -658,6 +660,7 @@
 - **Alternatieven:** een lijst met andere clubs, zodat "ADO Den Haag" in een kop de wedstrijd verraadt (nog een lijst om bij te houden); een regel voor een uitslag als "3-2" in de kop (nieuwe code, en alleen voor koppen met een uitslag).
 - **Later:** zie _De regels van het filter: hele woorden, zonder hoofdletters en accenten_ en _De lijst met namen en voetbalwoorden: selectie, staf en wie in 2026 vertrok_ voor de regels die hier veranderden.
 - **Later:** zie _Twee achternamen, of een achternaam met een voetbalwoord, maken een kop `relevant`_ (9 november 2026): een achternaam met een voetbalwoord, of met een tweede achternaam, is nu `relevant`, ook zonder "Heerenveen"; een achternaam alleen blijft `doubtful`.
+- **Later:** zie _In een kop over darts tellen de achternamen van de club niet_ (16 december 2026): in een kop over darts of met de naam van een naamgenoot telt een achternaam van de club niet.
 
 ## De namen van de profclubs geven context: "Heerenveen" naast een club is een wedstrijd
 
@@ -3336,6 +3339,7 @@
 - **Later:** dit vult _De regels van het filter: hele woorden, zonder hoofdletters en accenten_ en _Een volledige naam is genoeg, en "wint" en "verliest" zijn voetbalwoorden_ aan: een achternaam alleen is nog `doubtful`, maar twee achternamen, of een achternaam met een voetbalwoord, zijn `relevant`.
 - **Later:** zie _Een gedeelde achternaam met alleen een voetbalwoord maakt een kop niet `relevant`_ (13 december 2026): een achternaam uit `sharedSurnames` met een voetbalwoord is `doubtful`.
   De rest van dit besluit geldt nog.
+- **Later:** zie _In een kop over darts tellen de achternamen van de club niet_ (16 december 2026): in zo'n kop tellen de achternamen van de club niet.
 
 ## Elke taal van Wikipedia mag, onder een geschikte CC-licentie
 
@@ -5331,6 +5335,7 @@
     Dat houdt maar 13 van de 17 koppen tegen, en ook transfernieuws, zoals een andere club die een van onze spelers wil.
   - `schreuder` van de lijst met achternamen halen.
     Dan telt de naam ook niet meer met alleen "Heerenveen", of als tweede achternaam.
+- **Later:** zie _In een kop over darts tellen de achternamen van de club niet_ (16 december 2026): `sharedSurnames` heeft ook `noppert`, de achternaam van een bekende in een andere sport.
 
 ## Dordrecht '90 en FC Dordrecht zijn één club
 
@@ -5439,3 +5444,21 @@
   Staat er bij zo'n wedstrijd dat hij is uitgesteld, dan laat de import hem weg met een waarschuwing, zoals een wedstrijd die we niet kunnen lezen (#1980).
 - **Waarom:** een aankondiging heeft geen plek om "uitgesteld" te zeggen, en zou de oude datum tonen.
 - **Alternatieven:** een kolom voor de status (voor een geval dat we niet kennen).
+
+## In een kop over darts tellen de achternamen van de club niet
+
+- **Datum:** 16 december 2026
+- **Besluit:** in een kop met een woord uit darts, of met de volledige naam "Danny Noppert", tellen de achternamen uit `clubSurnames` niet mee (#2143).
+  De woorden staan in `dartsWords` en de naam staat in `namesakePeople`, beide in `apps/importer/src/relevance-terms.ts`.
+  De andere regels blijven: "sc Heerenveen", een clublegende, een volledige naam van iemand van de club, "Heerenveen" en de tegenstander.
+  `noppert` staat daarnaast in `sharedSurnames`, dus met alleen een voetbalwoord is een kop `doubtful`.
+- **Waarom:** darter Danny Noppert heeft de achternaam van keeper Andries Noppert, en een kop over darts heeft ook woorden als "wint" en "verliest".
+  Op 15 december 2026 stond zo een liveblog over het WK darts op de site, van zeven kranten van DPG Media.
+  Het dartswoord houdt de meeste koppen over darts weg, ook uit de mail over twijfelgevallen.
+  Niet elke kop over de darter heeft zo'n woord, zoals "Noppert wint eerste partij op het WK".
+  Daarom is een voetbalwoord alleen niet meer genoeg.
+  Op de kopie van acceptatie van 15 december 2026 hing geen kop over de keeper daarvan af.
+- **Nadeel:** een kop over de keeper met alleen de achternaam en een voetbalwoord is nu `doubtful`, en een redacteur beslist.
+  Een kop over darts die ook "Heerenveen" of de tegenstander van een wedstrijd noemt, kan nog `relevant` zijn.
+- **Alternatieven:** alleen de woorden uit darts, waarmee een kop zonder zo'n woord nog op de site komt.
+  Alleen `noppert` in `sharedSurnames`, waarmee elke kop over darts bij de twijfelgevallen en in de mail komt.

@@ -330,9 +330,12 @@ De functie is `judgeRelevance` in [`src/relevance.ts`](src/relevance.ts); ze is 
 | `doubtful`   | De kop noemt alleen "Heerenveen" of "Hearrenfean" (de gemeente en de plaats schrijven ook veel nieuws), of alleen een achternaam van de club, of een gedeelde achternaam met alleen een voetbalwoord                                                                                                                                                                                      | Toont het bericht nergens |
 | `irrelevant` | Verder                                                                                                                                                                                                                                                                                                                                                                                    | Toont het bericht nergens |
 
-Een gedeelde achternaam is een achternaam van de club die ook een bekende ander in het voetbal draagt, zoals Schreuder.
+Een gedeelde achternaam is een achternaam van de club die ook een bekende ander draagt.
+Dat kan iemand in het voetbal zijn, zoals bij Schreuder, of in een andere sport, zoals bij darter Noppert.
 Die namen staan in `sharedSurnames`.
-Met "Heerenveen", met een tweede achternaam van de club of met de volledige naam telt zo'n naam zoals elke andere.
+Met "Heerenveen", met een tweede achternaam van de club of met de volledige naam van iemand van de club telt zo'n naam zoals elke andere.
+In een kop over darts tellen de achternamen van de club niet mee, ook niet met een voetbalwoord.
+Dat is een kop met een woord uit `dartsWords`, of met de volledige naam van een naamgenoot uit `namesakePeople`, zoals "Danny Noppert".
 Een kop over de tegenstander van een wedstrijd rond de publicatie is ook `relevant` (zie _Koppen over de tegenstander_).
 Hoofdletters en accenten tellen niet, en alleen hele woorden: "Heerenveenseweg" is niet "Heerenveen" en "wandelwedstrijd" is geen "wedstrijd".
 Het filter kent ook de Friese schrijfwijze (zie _Friese woorden_).
@@ -467,8 +470,11 @@ Zo voeg je er een toe:
 2. Zet van een persoon de volledige naam in `clubPeople`, en de achternaam erbij in `clubSurnames`.
    Een volledige naam maakt een kop `relevant`; een achternaam alleen maakt hem `doubtful`, en `relevant` met "Heerenveen", met een voetbalwoord of met een tweede achternaam van de club.
    Is de achternaam ook een gewoon woord, zoals Proper of Zaal, zet dan alleen de volledige naam op de lijst.
-   Laat een kop zien dat ook een bekende ander in het voetbal die achternaam draagt, zet hem dan ook in `sharedSurnames`.
+   Laat een kop zien dat ook een bekende ander die achternaam draagt, in het voetbal of in een andere sport, zet hem dan ook in `sharedSurnames`.
    Een voetbalwoord is dan niet meer genoeg om de kop `relevant` te maken.
+   Is die ander vaak in het nieuws, zet de volledige naam dan ook in `namesakePeople`.
+   In een kop met die naam telt geen achternaam van de club.
+   Een nieuw woord uit darts komt in `dartsWords`.
    Ook een speler die vertrok mag erop; berichten over hem lezen we graag.
    Iemand die zo bij de club hoort dat elke kop over hem erop thuishoort, zoals Abe Lenstra, Foppe de Haan en Riemer van der Velde, staat in `clubLegends`: alleen de volledige naam, zonder achternaam.
 3. Pas bovenaan de datum van de laatste controle aan.
