@@ -53,8 +53,6 @@ const send = (entries: Record<string, string> = complete) => submitQuizAction(em
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date('2026-11-25T12:00:00Z') })
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_FANTEST', 'on')
   requireSupporter.mockResolvedValue({ supporterId: 7 })
   loadMonthQuiz.mockResolvedValue(quiz)
   findEntry.mockResolvedValue(undefined)
@@ -115,13 +113,8 @@ describe('submitQuizAction', () => {
     await expect(send()).rejects.toThrow(expected)
   })
 
-  it('is "not found" without a quiz this month, and with the Fantest off before it asks anything', async () => {
+  it('is "not found" without a quiz this month', async () => {
     loadMonthQuiz.mockResolvedValue(undefined)
     await expect(send()).rejects.toThrow('NEXT_NOT_FOUND')
-
-    requireSupporter.mockClear()
-    vi.stubEnv('FANS_FANTEST', 'off')
-    await expect(send()).rejects.toThrow('NEXT_NOT_FOUND')
-    expect(requireSupporter).not.toHaveBeenCalled()
   })
 })

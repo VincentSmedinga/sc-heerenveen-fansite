@@ -1,5 +1,4 @@
 import { quizQuestions, quizzes } from '@fansite/db/schema'
-import { runFansJob } from '@fansite/shared/fans-env'
 import { and, eq } from 'drizzle-orm'
 
 import type { OldSiteFantestMonth } from './old-site-file.ts'
@@ -7,8 +6,6 @@ import type { OldSiteDatabase, OldSiteStepReport } from './old-site-step.ts'
 
 /** The source of the quizzes this file writes, as `quizSources` has it. */
 export const oldSiteQuizSource = 'oude-fansite'
-
-type Settings = Record<string, string | undefined>
 
 const monthKey = (year: number, month: number) => `${year}-${String(month).padStart(2, '0')}`
 
@@ -18,71 +15,59 @@ const sameList = (a: null | readonly unknown[], b: null | readonly unknown[]) =>
 /**
  * The step `fantest` (#1480): the quizzes of the Fantest of the old fansite, in `quizzes` with
  * the source `oude-fansite` and their questions in `quiz_questions`. It writes only what
- * differs, so a second run changes nothing, and it removes what the files no longer have. When
- * the Fantest is switched off (`FANS_FANTEST`, or accounts off) it does nothing and says so.
+ * differs, so a second run changes nothing, and it removes what the files no longer have.
  * The tables hold the questions and the sums of the visitors of then, and nothing of a person.
  */
 export async function importOldSiteFantest(
   db: OldSiteDatabase,
   months: readonly OldSiteFantestMonth[],
-  settings: Settings = process.env,
 ): Promise<OldSiteStepReport> {
   const report: OldSiteStepReport = { changed: 0, created: 0, lines: [], skipped: 0, unchanged: 0 }
-  const ran = await runFansJob(
-    'fantest',
-    async () => {
-      const stored = new Map(
-        (await db.select().from(quizzes).where(eq(quizzes.source, oldSiteQuizSource))).map((quiz) => [
-          monthKey(quiz.year, quiz.month),
-          quiz,
-        ]),
-      )
-
-      for (const month of months) {
-        const key = monthKey(month.year, month.month)
-        const wanted = {
-          averageScoreTenths: month.average === null ? null : Math.round(month.average * 10),
-          participants: month.participants,
-          status: 'published' as const,
-        }
-        const quiz = stored.get(key)
-        let quizId: number
-
-        stored.delete(key)
-        if (quiz === undefined) {
-          const [{ insertId }] = await db
-            .insert(quizzes)
-            .values({ ...wanted, month: month.month, source: oldSiteQuizSource, year: month.year })
-          quizId = insertId
-          report.created += 1
-        } else {
-          quizId = quiz.id
-          if (
-            quiz.averageScoreTenths !== wanted.averageScoreTenths ||
-            quiz.participants !== wanted.participants ||
-            quiz.status !== wanted.status
-          ) {
-            await db.update(quizzes).set(wanted).where(eq(quizzes.id, quiz.id))
-            report.changed += 1
-          } else {
-            report.unchanged += 1
-          }
-        }
-
-        await importQuestions(db, quizId, month, report)
-      }
-
-      for (const [key, quiz] of stored) {
-        await db.delete(quizzes).where(and(eq(quizzes.id, quiz.id), eq(quizzes.source, oldSiteQuizSource)))
-        report.changed += 1
-        report.lines.push(`removed the quiz of ${key}, which the files no longer have`)
-      }
-    },
-    settings,
+  const stored = new Map(
+    (await db.select().from(quizzes).where(eq(quizzes.source, oldSiteQuizSource))).map((quiz) => [
+      monthKey(quiz.year, quiz.month),
+      quiz,
+    ]),
   )
 
-  if (!ran) {
-    report.lines.push('the Fantest is switched off, so nothing was done')
+  for (const month of months) {
+    const key = monthKey(month.year, month.month)
+    const wanted = {
+      averageScoreTenths: month.average === null ? null : Math.round(month.average * 10),
+      participants: month.participants,
+      status: 'published' as const,
+    }
+    const quiz = stored.get(key)
+    let quizId: number
+
+    stored.delete(key)
+    if (quiz === undefined) {
+      const [{ insertId }] = await db
+        .insert(quizzes)
+        .values({ ...wanted, month: month.month, source: oldSiteQuizSource, year: month.year })
+      quizId = insertId
+      report.created += 1
+    } else {
+      quizId = quiz.id
+      if (
+        quiz.averageScoreTenths !== wanted.averageScoreTenths ||
+        quiz.participants !== wanted.participants ||
+        quiz.status !== wanted.status
+      ) {
+        await db.update(quizzes).set(wanted).where(eq(quizzes.id, quiz.id))
+        report.changed += 1
+      } else {
+        report.unchanged += 1
+      }
+    }
+
+    await importQuestions(db, quizId, month, report)
+  }
+
+  for (const [key, quiz] of stored) {
+    await db.delete(quizzes).where(and(eq(quizzes.id, quiz.id), eq(quizzes.source, oldSiteQuizSource)))
+    report.changed += 1
+    report.lines.push(`removed the quiz of ${key}, which the files no longer have`)
   }
 
   return report

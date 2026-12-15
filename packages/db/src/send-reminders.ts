@@ -2,7 +2,7 @@ import type { Mail } from '@fansite/shared/mail'
 
 import { contactEmail } from '@fansite/shared/contact-email'
 import { parseEnv } from '@fansite/shared/env'
-import { isFansPartOn, readReminderSecret, readReminderSettings } from '@fansite/shared/fans-env'
+import { readReminderSecret, readReminderSettings } from '@fansite/shared/fans-env'
 import { sendMail } from '@fansite/shared/mail'
 import { makeReminderCode } from '@fansite/shared/reminder-code'
 import { siteEnvSchema, siteOrigins } from '@fansite/shared/site-env'
@@ -29,7 +29,7 @@ export const failuresInARow = 3
 export const keepRecordDays = 30
 
 export type RemindersOptions = {
-  /** The environment variables: the FANS_ settings, SITE_ENV and the mailbox settings. */
+  /** The environment variables: the reminder settings, SITE_ENV and the mailbox settings. */
   env?: Record<string, string | undefined>
   /** Sends a mail. A test gives a fake one, so nothing real is sent. */
   send?: (mail: Mail) => Promise<void>
@@ -108,10 +108,9 @@ export function reminderMail(match: PredictionMatch, to: string, origin: string,
 }
 
 /**
- * Sends the reminders that are due, and removes the records of old matches. It sends nothing
- * while the game is off, and for a match only when it is one of the open matches (`upcoming`),
- * its form is open, its kick-off is tomorrow in Dutch time and the Dutch hour is the reminder
- * hour or later.
+ * Sends the reminders that are due, and removes the records of old matches. It sends for a
+ * match only when it is one of the open matches (`upcoming`), its form is open, its kick-off
+ * is tomorrow in Dutch time and the Dutch hour is the reminder hour or later.
  * A supporter gets one mail per match, only with the reminder on, not blocked and without a
  * prediction for that match. The limit counts the mails of all matches together, in the order
  * of kick-off. The record of a mail is made just before it goes out and removed when it fails,
@@ -125,8 +124,8 @@ export async function sendReminders(
 ): Promise<RemindersReport> {
   const report: RemindersReport = { failed: 0, limited: false, sent: 0 }
 
-  // Also while the game is off: the privacy statement promises that a record goes a month after
-  // the match. A match without a known kick-off counts by its date.
+  // The privacy statement promises that a record goes a month after the match. A match without
+  // a known kick-off counts by its date.
   await db.delete(supporterReminders).where(
     inArray(
       supporterReminders.matchId,
@@ -136,10 +135,6 @@ export async function sendReminders(
         .where(lt(matches.matchDate, new Date(now.getTime() - keepRecordDays * day).toISOString().slice(0, 10))),
     ),
   )
-
-  if (!isFansPartOn('prognose', env)) {
-    return report
-  }
 
   const { hour, limit } = readReminderSettings(env)
 

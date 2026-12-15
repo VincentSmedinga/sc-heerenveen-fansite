@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import RankingPage, { generateMetadata } from './page'
+import RankingPage from './page'
 
 const { currentSupporter, monthScores } = vi.hoisted(() => ({ currentSupporter: vi.fn(), monthScores: vi.fn() }))
 
@@ -35,8 +35,6 @@ beforeEach(() => {
   vi.useFakeTimers({ now: new Date('2027-03-15T12:00:00Z') })
   currentSupporter.mockResolvedValue(undefined)
   monthScores.mockResolvedValue([score(1, 1, 7), score(2, 1, 9), score(1, 2, 8), score(3, 5, 4, 2026)])
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_FANTEST', 'on')
   vi.stubEnv('SITE_ENV', 'local')
 })
 
@@ -120,12 +118,5 @@ describe('the ranking of the Fantest', () => {
     currentSupporter.mockResolvedValue({ disabledAt: new Date(), id: 2 })
 
     await expect(render()).rejects.toThrow('NEXT_REDIRECT /fans/geblokkeerd')
-  })
-
-  it('is "not found" with the Fantest off', async () => {
-    vi.stubEnv('FANS_FANTEST', 'off')
-
-    await expect(render()).rejects.toThrow('NEXT_NOT_FOUND')
-    expect(() => generateMetadata()).toThrow('NEXT_NOT_FOUND')
   })
 })

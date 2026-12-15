@@ -1,7 +1,6 @@
 'use client'
 
 import type { AdminRole } from '@fansite/db/schema'
-import type { FansPart } from '@fansite/shared/fans-env'
 
 import { NavigationBar } from '@fansite/design-system'
 import { usePathname } from 'next/navigation'
@@ -19,16 +18,7 @@ import { currentScreen, isLoginPage, myAccountHref, screensFor } from './screens
  * the bar says who is logged in and the link still says where it goes; an account without a
  * first name has "Mijn account" alone.
  */
-export function AdminScreens({
-  firstName,
-  off,
-  role,
-}: {
-  firstName: string
-  /** The parts of Fans that are off: their screens are not in the bar. */
-  off: readonly FansPart[]
-  role: AdminRole
-}) {
+export function AdminScreens({ firstName, role }: { firstName: string; role: AdminRole }) {
   const pathname = usePathname()
 
   if (isLoginPage(pathname)) {
@@ -41,7 +31,7 @@ export function AdminScreens({
     <NavigationBar
       end={{ action: logOut, label: 'Uitloggen' }}
       label="Beheer"
-      subitems={screensFor(role, off).map(({ href, label }) => ({
+      subitems={screensFor(role).map(({ href, label }) => ({
         current: href === current,
         href,
         label: href === myAccountHref && firstName !== '' ? `${label} (${firstName})` : label,

@@ -44,8 +44,6 @@ const figures: RatingFigures = {
 }
 
 beforeEach(() => {
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_UITBLINKER', 'on')
   findRatingWindow.mockResolvedValue(closed)
   latestResult.mockResolvedValue(latest)
   ratingFigures.mockResolvedValue(figures)
@@ -140,13 +138,6 @@ describe('the Uitblinker of a season that is over', () => {
 })
 
 describe('the card Uitblinker', () => {
-  it.each(['FANS_UITBLINKER', 'FANS_ACCOUNTS'])('is not there, and reads nothing, while %s is off', async (name) => {
-    vi.stubEnv(name, 'off')
-
-    expect(await readSeasonUitblinker('2025/26', now)).toBeUndefined()
-    expect(ratingFigures).not.toHaveBeenCalled()
-  })
-
   it('is left out and logged when the reading fails', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 

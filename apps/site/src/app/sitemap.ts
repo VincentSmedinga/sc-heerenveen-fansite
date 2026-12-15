@@ -1,12 +1,9 @@
 import type { MetadataRoute } from 'next'
 
-import { readFans } from '@fansite/shared/fans-env'
-
 import { getPublishedArticles } from '../articles'
 import { getDatabase } from '../database'
 import { reasonOf } from '../errors'
-import { fansPath } from '../fans-paths'
-import { fantestPath, monthPath } from '../fans/fantest'
+import { monthPath } from '../fans/fantest'
 import { loadArchive } from '../fans/fantest-months'
 import { urlOf } from '../metadata'
 import { getClubRecords, opponentsPath } from '../opponents'
@@ -26,11 +23,7 @@ export const dynamic = 'force-dynamic'
  * doesn't drop them, but a sitemap that fails could be read as a site that is gone.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // The page Fans is there only when accounts are on.
-  const fans = readFans()
-  const entries: MetadataRoute.Sitemap = pages
-    .filter(({ path }) => !path.startsWith(fansPath) || (path === fantestPath ? fans.fantest : fans.accounts))
-    .map(({ path }) => ({ url: urlOf(path) }))
+  const entries: MetadataRoute.Sitemap = pages.map(({ path }) => ({ url: urlOf(path) }))
 
   try {
     for (const { slug } of await getPublishedArticles()) {
@@ -65,14 +58,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   // The months of the Fantest that are over are public: for a visitor the same for everyone.
-  if (fans.fantest) {
-    try {
-      for (const { month, year } of await loadArchive(getDatabase().db)) {
-        entries.push({ url: urlOf(monthPath(year, month)) })
-      }
-    } catch (error) {
-      console.error(`Could not read the Fantest for the sitemap: ${reasonOf(error)}`)
+  try {
+    for (const { month, year } of await loadArchive(getDatabase().db)) {
+      entries.push({ url: urlOf(monthPath(year, month)) })
     }
+  } catch (error) {
+    console.error(`Could not read the Fantest for the sitemap: ${reasonOf(error)}`)
   }
 
   return entries

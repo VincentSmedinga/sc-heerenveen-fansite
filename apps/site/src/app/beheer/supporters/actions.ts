@@ -1,7 +1,6 @@
 'use server'
 
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 
 import { parseItemId } from '#src/beheer/items'
 import { requireRole } from '#src/beheer/require-role'
@@ -96,8 +95,6 @@ export async function unblockAccount(accountId: number): Promise<void> {
 
 async function allowed(accountId: number) {
   const { userId } = await requireRole('owner', 'editor')
-
-  requireFansPart('accounts', notFound)
 
   const id = parseItemId(accountId)
 

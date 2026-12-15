@@ -4,8 +4,6 @@ import { usePathname } from 'next/navigation'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { FansMenu } from './fans'
-
 import { currentOf, hrefOf, seasonOfPath, SiteNavigation } from './SiteNavigation'
 
 vi.mock('next/navigation', () => ({ usePathname: vi.fn() }))
@@ -51,10 +49,10 @@ const matchesBarLinks = [
   ['/wedstrijden/zoeken', 'Zoeken'],
 ]
 
-function render(pathname: string, subnav?: ReactNode, fans?: FansMenu) {
+function render(pathname: string, subnav?: ReactNode) {
   vi.mocked(usePathname).mockReturnValue(pathname)
 
-  return renderToStaticMarkup(<SiteNavigation fans={fans} subnav={subnav} />)
+  return renderToStaticMarkup(<SiteNavigation subnav={subnav} />)
 }
 
 describe('SiteNavigation', () => {
@@ -71,6 +69,7 @@ describe('SiteNavigation', () => {
       ['/nieuws', 'Nieuws'],
       ['/wedstrijden', 'Wedstrijden'],
       ['/spelers', 'Spelers'],
+      ['/fans', 'Fans'],
       ['https://forum.heerenveen.org', 'Forum'],
     ])
   })
@@ -79,8 +78,8 @@ describe('SiteNavigation', () => {
     const html = render('/')
     const links = [...html.matchAll(/<a [^>]*>(.*?)<\/a>/g)].map(([, content]) => content ?? '')
 
-    expect(links.map((content) => content.includes('<svg'))).toEqual([false, false, false, true])
-    expect(links[3]).toMatch(/^Forum<svg aria-hidden="true" class="hf-icon"/)
+    expect(links.map((content) => content.includes('<svg'))).toEqual([false, false, false, false, true])
+    expect(links[4]).toMatch(/^Forum<svg aria-hidden="true" class="hf-icon"/)
     expect(html.match(/<svg/g)).toHaveLength(1)
   })
 
@@ -95,8 +94,8 @@ describe('SiteNavigation', () => {
     }
   })
 
-  it('has four items in the menu: Nieuws, Wedstrijden, Spelers and Forum', () => {
-    expect(menuAddresses('/')).toEqual(['/nieuws', '/wedstrijden', '/spelers', 'https://forum.heerenveen.org'])
+  it('has five items in the menu: Nieuws, Wedstrijden, Spelers, Fans and Forum', () => {
+    expect(menuAddresses('/')).toEqual(['/nieuws', '/wedstrijden', '/spelers', '/fans', 'https://forum.heerenveen.org'])
   })
 
   it('marks Nieuws as the current page on /nieuws, with the bar of the podcasts and the search and no sub-page current', () => {
@@ -291,6 +290,7 @@ describe('SiteNavigation', () => {
         '/nieuws',
         '/wedstrijden/2025-26',
         '/spelers/2025-26',
+        '/fans',
         'https://forum.heerenveen.org',
       ])
     })
@@ -327,8 +327,8 @@ function menuAddresses(pathname: string) {
 }
 
 describe('the addresses of the main menu', () => {
-  const fixed = ['/nieuws', '/wedstrijden', '/spelers', 'https://forum.heerenveen.org']
-  const inSeason = ['/nieuws', '/wedstrijden/2023-24', '/spelers/2023-24', 'https://forum.heerenveen.org']
+  const fixed = ['/nieuws', '/wedstrijden', '/spelers', '/fans', 'https://forum.heerenveen.org']
+  const inSeason = ['/nieuws', '/wedstrijden/2023-24', '/spelers/2023-24', '/fans', 'https://forum.heerenveen.org']
 
   it.each([
     '/wedstrijden/2023-24',
@@ -458,19 +458,18 @@ describe('hrefOf', () => {
 })
 
 describe('Fans in the menu', () => {
-  const games = { subitems: [{ href: '/fans/prognose', label: 'Prognose' }] }
+  const games = [
+    ['/fans/prognose', 'Prognose'],
+    ['/fans/uitblinker', 'Uitblinker'],
+    ['/fans/fjouwer', 'Fjouwer'],
+    ['/fans/fantest', 'Fantest'],
+  ]
 
-  it('has no item without accounts', () => {
-    expect(render('/')).not.toContain('Fans')
-  })
-
-  it('puts Fans between Spelers and Forum, and marks it on /fans without a bar when no game is on', () => {
-    const html = render('/fans', undefined, { subitems: [] })
+  it('puts Fans between Spelers and Forum', () => {
+    const html = render('/')
 
     expect(html.indexOf('>Spelers<')).toBeLessThan(html.indexOf('>Fans<'))
     expect(html.indexOf('>Fans<')).toBeLessThan(html.indexOf('>Forum<'))
-    expect(currentLinks(html)).toEqual(['Fans'])
-    expect(html).not.toContain('hf-navigation-bar')
   })
 
   it('has no bar on the pages of signing up, logging in, the account and the link of a reminder', () => {
@@ -482,16 +481,17 @@ describe('Fans in the menu', () => {
       '/fans/mijn-account',
       '/fans/mijn-account/schermnaam',
     ]) {
-      expect(barLinks(render(path, undefined, games))).toEqual([])
-      expect(currentLinks(render(path, undefined, games))).toEqual(['Fans'])
+      expect(barLinks(render(path))).toEqual([])
+      expect(currentLinks(render(path))).toEqual(['Fans'])
     }
 
-    expect(barLinks(render('/fans/aanmelden-nu', undefined, games))).toEqual([['/fans/prognose', 'Prognose']])
+    expect(barLinks(render('/fans/aanmelden-nu'))).toEqual(games)
   })
 
-  it('has a bar with the games that are on, without the page Fans itself, and marks the game', () => {
-    expect(barLinks(render('/fans', undefined, games))).toEqual([['/fans/prognose', 'Prognose']])
-    expect(currentLinks(render('/fans/prognose', undefined, games))).toEqual(['Prognose'])
+  it('has a bar with the games, without the page Fans itself, and marks the game', () => {
+    expect(barLinks(render('/fans'))).toEqual(games)
+    expect(currentLinks(render('/fans'))).toEqual(['Fans'])
+    expect(currentLinks(render('/fans/prognose'))).toEqual(['Prognose'])
     expect(currentOf('/fans/aanmelden')).toEqual({ item: '/fans' })
   })
 })

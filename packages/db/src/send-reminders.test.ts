@@ -19,8 +19,6 @@ const hour = 60 * 60 * 1000
 const day = 24 * hour
 const secret = 'een-geheim-van-minstens-tweeendertig-tekens'
 const env = {
-  FANS_ACCOUNTS: 'on',
-  FANS_PROGNOSE: 'on',
   FANS_REMINDER_SECRET: secret,
   SITE_ENV: 'acceptance',
 }
@@ -465,16 +463,7 @@ describe('the limit of a run', () => {
   })
 })
 
-describe('when the game is off', () => {
-  it('sends nothing with Prognose off, or with accounts off', async () => {
-    await addMatch(kickoff)
-    await addSupporter('Aan')
-
-    expect((await run(now, { ...env, FANS_PROGNOSE: 'off' })).sent).toBe(0)
-    expect((await run(now, { ...env, FANS_ACCOUNTS: 'off' })).sent).toBe(0)
-    expect(mails).toEqual([])
-  })
-
+describe('without a secret', () => {
   it('throws without a secret, so nothing goes out and the run says so', async () => {
     await addMatch(kickoff)
     await addSupporter('Aan')
@@ -496,12 +485,12 @@ describe('the record of the sent reminders', () => {
     expect(await database.db.select().from(supporterReminders)).toEqual([])
   })
 
-  it('is removed also while the game is off, and for a match without a known kick-off', async () => {
+  it('is removed for a match without a known kick-off too', async () => {
     const old = await addMatch(null, { matchDate: '2026-10-01' })
     const id = await addSupporter('Aan')
 
     await database.db.insert(supporterReminders).values({ matchId: old, supporterId: id })
-    await run(now, { ...env, FANS_PROGNOSE: 'off' })
+    await run()
 
     expect(await database.db.select().from(supporterReminders)).toEqual([])
   })

@@ -1,7 +1,5 @@
 import type { MetadataRoute } from 'next'
 
-import { readFans } from '@fansite/shared/fans-env'
-
 import { isIndexable, originOf } from '../env'
 
 // Reads SITE_ENV on every request. Without this, Next.js builds robots.txt once, with the
@@ -18,7 +16,7 @@ export default function robots(): MetadataRoute.Robots {
   return isIndexable()
     ? {
         rules: {
-          allow: readFans().fantest ? ['/', '/fans/fantest'] : '/',
+          allow: ['/', '/fans/fantest'],
           disallow: ['/beheer', '/fans/'],
           userAgent: '*',
         },

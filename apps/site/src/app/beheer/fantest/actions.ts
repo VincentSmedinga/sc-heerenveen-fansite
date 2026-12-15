@@ -7,7 +7,6 @@ import { parseItemId } from '#src/beheer/items'
 import { type NewQuizState, type QuizFormState } from '#src/beheer/quiz-fields'
 import { readIntent, readQuizValues } from '#src/beheer/quiz-form'
 import { createQuiz, saveQuiz } from '#src/beheer/quizzes'
-import { requireFantest } from '#src/beheer/require-fantest'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 
@@ -20,8 +19,6 @@ import { quizPath, quizzesPath } from './paths'
 /** Makes the draft for a month. */
 export async function submitNewQuiz(_previous: NewQuizState, formData: FormData): Promise<NewQuizState> {
   const { userId } = await requireRole(...adminRoles)
-
-  requireFantest()
 
   const text = (name: string) => {
     const value = formData.get(name)
@@ -58,8 +55,6 @@ export async function submitNewQuiz(_previous: NewQuizState, formData: FormData)
  */
 export async function submitQuiz(quizId: number, _previous: QuizFormState, formData: FormData): Promise<QuizFormState> {
   const { userId } = await requireRole(...adminRoles)
-
-  requireFantest()
 
   const id = parseItemId(quizId)
 

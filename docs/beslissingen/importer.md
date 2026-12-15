@@ -4582,6 +4582,8 @@
   Een run die crasht voordat hij bij de accounts kwam, laat ze ook tot de volgende dag.
   Een adres dat de mailserver blijft weigeren, blijft elke dag tussen de eerste 20 staan; met 20 zulke accounts krijgt de rest geen mail.
   Dat vraagt een tweede poging met een teller, en past niet bij zo weinig accounts.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de stap vraagt niet meer of accounts aan staan.
+  Hij mailt en sluit op elke omgeving, en maakt de kolom van een verstuurde mail niet meer om een instelling leeg.
 
 ## De import stuurt de herinnering voor de Prognose in elke run
 
@@ -4632,6 +4634,7 @@
 - **Alternatieven:** de cijfers voor de trainers weglaten; ze in `match_player_ratings` zetten met een nepspeler (breekt de koppeling met `players`); ze zonder koppeling bewaren.
 - **Let op:** de melding voor een trainer zonder koppeling staat in het logboek van de import en niet in een lijst in `docs/`, want het exportscript kent de staf niet: die staat alleen in de database.
   Na de merge draait de eigenaar op acceptatie `import.mjs --old-site`; de stap `trainercijfers` doet de rest.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de Uitblinker kan niet meer uit staan; de tabel vult zich zoals hier.
 
 ## Van de oude voorspellingen komen alleen aantallen per stand over
 
@@ -4687,6 +4690,7 @@
 - **Let op:** het bestand heeft 42 maanden met 418 vragen, van december 2001 tot oktober 2005 zonder juli en augustus 2003.
   Twee vragen ontbreken, allebei in mei 2002.
   Na de merge draait de eigenaar op acceptatie `import.mjs --old-site`; de stap `fantest` doet de rest.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de stap leest de Fantest altijd.
 
 ## De selectie van de clubs die we treffen komt van Wikipedia, met een persoon per speler
 

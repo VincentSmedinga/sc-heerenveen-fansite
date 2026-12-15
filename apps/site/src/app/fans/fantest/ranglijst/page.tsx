@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 
 import { Button, Card, Field, Form, Heading, Input, Link, Page, Select, Text } from '@fansite/design-system'
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 
 import { capital, fantestPath, fantestRankingPath, monthSlug, monthTitle } from '#src/fans/fantest'
 import { currentMonth } from '#src/fans/fantest-entry'
@@ -18,11 +17,10 @@ const areas = pageAreas({ back: true, main: ['year', 'month'] })
 // Render on each request: the session is not known at build time, and the page is not indexed.
 export const dynamic = 'force-dynamic'
 
-export const generateMetadata = (): Metadata => {
-  requireFansPart('fantest', notFound)
-
-  return { robots: { follow: false, index: false }, title: 'Ranglijst Fantest' }
-}
+export const generateMetadata = (): Metadata => ({
+  robots: { follow: false, index: false },
+  title: 'Ranglijst Fantest',
+})
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)
 
@@ -39,8 +37,6 @@ export default async function RankingPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  requireFansPart('fantest', notFound)
-
   const supporter = await currentSupporter()
 
   if (supporter !== undefined && supporter.disabledAt !== null) {

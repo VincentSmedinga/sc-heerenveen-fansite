@@ -128,6 +128,7 @@ describe('the admin', () => {
     expect(html).not.toContain('Uitloggen')
     expect(links(tileList(html))).toEqual([
       '<a class="hf-tile-link" href="/beheer/artikelen">Artikelen</a>',
+      '<a class="hf-tile-link" href="/beheer/fantest">Fantest</a>',
       '<a class="hf-tile-link" href="/beheer/mijn-account">Mijn account</a>',
     ])
     expect(html).toContain('Schrijf je eigen artikelen en publiceer ze.')
@@ -143,6 +144,7 @@ describe('the admin', () => {
     expect(links(tileList(html))).toEqual([
       '<a class="hf-tile-link" href="/beheer/berichten">Berichten</a>',
       '<a class="hf-tile-link" href="/beheer/artikelen">Artikelen</a>',
+      '<a class="hf-tile-link" href="/beheer/fantest">Fantest</a>',
       '<a class="hf-tile-link" href="/beheer/wedstrijden">Wedstrijden</a>',
       '<a class="hf-tile-link" href="/beheer/stadions">Stadions</a>',
       '<a class="hf-tile-link" href="/beheer/clubs">Clubs</a>',
@@ -154,9 +156,7 @@ describe('the admin', () => {
     expect(html).toContain('Houd bij welke namen een club droeg, sinds wanneer, en in welk land hij speelt.')
   })
 
-  it.each(['author', 'editor', 'owner'])('shows the role %s a tile Fantest while the Fantest is on', async (role) => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-    vi.stubEnv('FANS_FANTEST', 'on')
+  it.each(['author', 'editor', 'owner'])('shows the role %s a tile Fantest', async (role) => {
     requireRole.mockResolvedValue({ email: 'jelle@example.org', firstName: '', role, userId: 1 })
 
     const html = renderToStaticMarkup(await AdminPage())

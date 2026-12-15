@@ -1,8 +1,6 @@
 import type { Database } from '@fansite/db/client'
-import type { FansPart } from '@fansite/shared/fans-env'
 
 import { supporterReminders, supporters } from '@fansite/db/schema'
-import { isFansPartOn } from '@fansite/shared/fans-env'
 import { count, eq } from 'drizzle-orm'
 
 import { fansGames } from '../fans-paths'
@@ -51,7 +49,7 @@ export type GamePlace = {
   label: string
   /** Gives what the supporter filled in, or `undefined` for nothing. */
   load: (db: Database, supporterId: number) => Promise<GameData | undefined>
-  part: Exclude<FansPart, 'accounts'>
+  part: (typeof fansGames)[number]['part']
   tables: readonly string[]
 }
 
@@ -91,7 +89,7 @@ export type AccountData = {
   screenNameChangedAt: Date | null
 }
 
-/** A game that is on, with what the supporter filled in there, or `undefined` for nothing. */
+/** A game, with what the supporter filled in there, or `undefined` for nothing. */
 export type PlayedGame = { data: GameData | undefined; href: string; label: string }
 
 /** The row of the account, or `undefined` when it is gone. */
@@ -123,16 +121,10 @@ export async function accountData(db: Database, supporterId: number): Promise<Ac
   return { ...account, remindersSent: sent?.count ?? 0 }
 }
 
-/** The games that are on, each with what the supporter filled in. */
-export async function playedGames(
-  db: Database,
-  supporterId: number,
-  source?: Record<string, string | undefined>,
-): Promise<PlayedGame[]> {
-  const on = gamePlaces.filter(({ part }) => isFansPartOn(part, source))
-
+/** The games, each with what the supporter filled in. */
+export async function playedGames(db: Database, supporterId: number): Promise<PlayedGame[]> {
   return Promise.all(
-    on.map(async (place) => ({
+    gamePlaces.map(async (place) => ({
       data: await place.load(db, supporterId),
       href: fansGames.find(({ part }) => part === place.part)?.href ?? '/fans',
       label: place.label,

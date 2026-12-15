@@ -40,8 +40,6 @@ const form = (entries: Record<string, string>) => {
 }
 
 beforeEach(() => {
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_FANTEST', 'on')
   loadQuiz.mockResolvedValue(quiz)
 })
 
@@ -69,14 +67,11 @@ describe('checkQuizAction', () => {
     expect(state.answers).toEqual({ 1: 1, 3: 3 })
   })
 
-  it('is "not found" without a month, for a month that is no month, for a month without a quiz and with the part off', async () => {
+  it('is "not found" without a month, for a month that is no month and for a month without a quiz', async () => {
     await expect(checkQuizAction(empty, form({}))).rejects.toThrow('NEXT_NOT_FOUND')
     await expect(checkQuizAction(empty, form({ maand: 'later' }))).rejects.toThrow('NEXT_NOT_FOUND')
     loadQuiz.mockResolvedValue(undefined)
     await expect(checkQuizAction(empty, form({ maand: '2003-07' }))).rejects.toThrow('NEXT_NOT_FOUND')
-    loadQuiz.mockResolvedValue(quiz)
-    vi.stubEnv('FANS_FANTEST', 'off')
-    await expect(checkQuizAction(empty, form({ maand: '2003-05' }))).rejects.toThrow('NEXT_NOT_FOUND')
   })
 
   it('does not read a session, so it needs no account', async () => {

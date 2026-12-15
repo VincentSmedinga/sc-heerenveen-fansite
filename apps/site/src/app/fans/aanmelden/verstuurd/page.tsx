@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 
 import { Page, Strong } from '@fansite/design-system'
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
 import { CheckMail, newCodeMessageOf, wrongCodeMessage } from '#src/fans/CheckMail'
@@ -25,8 +24,6 @@ export default async function SentPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  requireFansPart('accounts', notFound)
-
   const { fout, melding, ref } = await searchParams
   const reference = typeof ref === 'string' ? ref : undefined
   const triesLeft = fout === 'code' && reference !== undefined ? await codeTriesLeft(getDatabase().db, reference) : 0

@@ -22,22 +22,12 @@ const render = async () => renderToStaticMarkup(await FansLayout({ children: <ma
 
 describe('the layout of /fans', () => {
   it('hands the screen name of the session to the mark, and adds no element around the page', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
     currentSupporter.mockResolvedValue({ screenName: 'Tjalle99' })
 
     expect(await render()).toBe('<i data-name="Tjalle99"></i><main>Inhoud</main>')
   })
 
   it('hands it nothing without a session, so the mark goes', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-
     expect(await render()).toBe('<i data-name="none"></i><main>Inhoud</main>')
-  })
-
-  it('does not read the session with accounts off', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-
-    expect(await render()).toContain('Inhoud')
-    expect(currentSupporter).not.toHaveBeenCalled()
   })
 })

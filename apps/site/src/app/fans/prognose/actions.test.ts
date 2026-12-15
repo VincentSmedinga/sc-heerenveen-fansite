@@ -58,8 +58,6 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_PROGNOSE', 'on')
   await database.db.delete(predictions)
   await database.db.delete(matches)
   await database.db.delete(supporters)
@@ -99,20 +97,6 @@ afterEach(() => {
 })
 
 describe('the action of the prediction', () => {
-  it('answers "not found" while the game is off, before it asks for a session or reads anything', async () => {
-    vi.stubEnv('FANS_PROGNOSE', 'off')
-    requireSupporter.mockClear()
-
-    await expect(savePredictionAction(empty, form(filled, matchId))).rejects.toThrow('NEXT_NOT_FOUND')
-    expect(requireSupporter).not.toHaveBeenCalled()
-  })
-
-  it('answers "not found" while accounts are off', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-
-    await expect(savePredictionAction(empty, form(filled, matchId))).rejects.toThrow('NEXT_NOT_FOUND')
-  })
-
   it('asks for the session of a supporter, with this page to come back to', async () => {
     await savePredictionAction(empty, form(filled, matchId))
 

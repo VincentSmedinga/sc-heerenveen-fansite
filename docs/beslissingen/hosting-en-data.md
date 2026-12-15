@@ -1248,6 +1248,7 @@
   Een wedstrijd die nog niet is gespeeld, een wedstrijd die nog wordt gespeeld en de voorbeschouwing tonen hem niet.
 - **Waarom:** het is geen spelgegeven maar een feit uit het verslag, en de bezoeker heeft er ook zonder spel iets aan.
 - **Alternatieven:** de ruststand pas tonen als de Prognose aan staat.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): het onderdeel Prognose kan niet meer uit staan; de ruststand blijft een gewoon wedstrijdfeit.
 
 ## De ruststand heeft drie bronnen in vaste volgorde
 

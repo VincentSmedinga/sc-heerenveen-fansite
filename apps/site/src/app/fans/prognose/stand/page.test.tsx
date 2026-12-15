@@ -28,8 +28,6 @@ const render = async (query: Record<string, string> = {}) =>
   renderToStaticMarkup(await StandPage({ searchParams: Promise.resolve(query) }))
 
 beforeEach(() => {
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_PROGNOSE', 'on')
   rankedMatches.mockResolvedValue([match])
   matchRanking.mockResolvedValue({ counted: 0, matchCount: 1, rows: [] })
 })

@@ -1,7 +1,6 @@
 'use server'
 
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
 import {
@@ -21,9 +20,9 @@ import { requireSupporter } from '#src/fans/require-supporter'
 
 /**
  * Stores the grades of the supporter who is logged in for the players of the last match, whose
- * number is the value of the button that sent the form (`ratingMatchField`). It answers "not
- * found" while the game is off, sends a visitor without a session to log in and a blocked
- * account to its page (`requireSupporter`), and writes only while the window is open, for an
+ * number is the value of the button that sent the form (`ratingMatchField`). It sends a
+ * visitor without a session to log in and a blocked account to its page
+ * (`requireSupporter`), and writes only while the window is open, for an
  * account that is older than the match, and only when every player of the list has a grade
  * (`saveRatings` checks the window and the account again in the write). The head coach of the
  * match, when it has one, needs a grade too (issue 1478). A grade is a whole grade with "+½"
@@ -32,8 +31,6 @@ import { requireSupporter } from '#src/fans/require-supporter'
  * page, which shows what was stored.
  */
 export async function saveRatingsAction(_previous: RatingState, formData: FormData): Promise<RatingState> {
-  requireFansPart('uitblinker', notFound)
-
   const { supporterId } = await requireSupporter({ from: ratingPath })
   const { db } = getDatabase()
   const matchId = Number(formData.get(ratingMatchField))

@@ -1,5 +1,3 @@
-import { sendFansMail } from '@fansite/shared/fans-env'
-
 import type { ChangeEmailMail } from './change-email'
 import type { LogInMail } from './log-in'
 import type { SignUpMail } from './sign-up'
@@ -42,76 +40,68 @@ export function logInMailText({ code, url }: Pick<LogInMail, 'code' | 'url'>) {
 
 /** The one mail an hour to the editors when the ceiling of sign-ups is reached. */
 export async function sendCeilingMail() {
-  await sendFansMail('accounts', () =>
-    sendMail({
-      subject: 'Veel aanmeldingen bij Fans',
-      text: [
-        `Er kwamen dit uur meer dan ${signUpsPerHour} aanmeldingen voor een account bij Fans.`,
-        'De site neemt tot het eind van het uur geen nieuwe aanmeldingen aan.',
-        'Kijk in het beheer of de nieuwe accounts kloppen.',
-        '',
-      ].join('\n'),
-      to: editorsEmail,
-    }),
-  )
+  await sendMail({
+    subject: 'Veel aanmeldingen bij Fans',
+    text: [
+      `Er kwamen dit uur meer dan ${signUpsPerHour} aanmeldingen voor een account bij Fans.`,
+      'De site neemt tot het eind van het uur geen nieuwe aanmeldingen aan.',
+      'Kijk in het beheer of de nieuwe accounts kloppen.',
+      '',
+    ].join('\n'),
+    to: editorsEmail,
+  })
 }
 
-/** Mails the link and the code to the new address, only while accounts are on. */
+/** Mails the link and the code to the new address. */
 export async function sendChangeEmailMail(mail: ChangeEmailMail) {
-  await sendFansMail('accounts', () =>
-    sendMail({
-      subject: 'Bevestig je nieuwe e-mailadres bij de sc Heerenveen Fansite',
-      text: changeEmailMailText(mail),
-      to: mail.to,
-    }),
-  )
+  await sendMail({
+    subject: 'Bevestig je nieuwe e-mailadres bij de sc Heerenveen Fansite',
+    text: changeEmailMailText(mail),
+    to: mail.to,
+  })
 }
 
-/** Tells the old address that the address of the account changed, while accounts are on. */
+/** Tells the old address that the address of the account changed. */
 export async function sendEmailChangedMail(to: string) {
-  await sendFansMail('accounts', () =>
-    sendMail({ subject: 'Je e-mailadres bij de sc Heerenveen Fansite is gewijzigd', text: emailChangedMailText(), to }),
-  )
+  await sendMail({
+    subject: 'Je e-mailadres bij de sc Heerenveen Fansite is gewijzigd',
+    text: emailChangedMailText(),
+    to,
+  })
 }
 
-/** Mails the link and the code to log in, only while accounts are on (see `sendSignUpMail`). */
+/** Mails the link and the code to log in (see `sendSignUpMail`). */
 export async function sendLogInMail(mail: LogInMail) {
-  await sendFansMail('accounts', () =>
-    sendMail({ subject: 'Inloggen bij de sc Heerenveen Fansite', text: logInMailText(mail), to: mail.to }),
-  )
+  await sendMail({ subject: 'Inloggen bij de sc Heerenveen Fansite', text: logInMailText(mail), to: mail.to })
 }
 
 /** The one mail a quarter of an hour to the editors when the ceiling of mails is reached. */
 export async function sendMailCeilingMail() {
-  await sendFansMail('accounts', () =>
-    sendMail({
-      subject: 'Veel inlogmails bij Fans',
-      text: [
-        `Supporters vroegen dit kwartier meer dan ${mailsPerQuarter} mails om in te loggen of een account te maken.`,
-        'De site stuurt tot het eind van het kwartier geen nieuwe.',
-        'Kijk in het logboek of er iets mis is.',
-        '',
-      ].join('\n'),
-      to: editorsEmail,
-    }),
-  )
+  await sendMail({
+    subject: 'Veel inlogmails bij Fans',
+    text: [
+      `Supporters vroegen dit kwartier meer dan ${mailsPerQuarter} mails om in te loggen of een account te maken.`,
+      'De site stuurt tot het eind van het kwartier geen nieuwe.',
+      'Kijk in het logboek of er iets mis is.',
+      '',
+    ].join('\n'),
+    to: editorsEmail,
+  })
 }
 
 /**
- * Mails the link and the code, only while accounts are on. Locally, without the settings of a
- * mail server, sendMail writes the mail in the log of `pnpm dev` and sends nothing.
+ * Mails the link and the code. Locally, without the settings of a mail server, sendMail writes
+ * the mail in the log of `pnpm dev` and sends nothing.
  */
 export async function sendSignUpMail(mail: SignUpMail) {
-  await sendFansMail('accounts', () =>
-    sendMail({
-      subject:
-        mail.kind === 'sign-up'
-          ? 'Bevestig je account bij de sc Heerenveen Fansite'
-          : 'Inloggen bij de sc Heerenveen Fansite',
-      text: signUpMailText(mail),
-      to: mail.to,
-    }),
-  )
+  await sendMail({
+    subject:
+      mail.kind === 'sign-up'
+        ? 'Bevestig je account bij de sc Heerenveen Fansite'
+        : 'Inloggen bij de sc Heerenveen Fansite',
+    text: signUpMailText(mail),
+    to: mail.to,
+  })
 }
 
 /** The text of the mail with the link and the code, for a sign-up or to log in. */

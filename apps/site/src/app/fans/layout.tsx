@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react'
 
-import { isFansPartOn } from '@fansite/shared/fans-env'
-
 import { currentSupporter } from '#src/fans/require-supporter'
 import { SupporterMarker } from '#src/SupporterMarker'
 
@@ -13,9 +11,9 @@ export const dynamic = 'force-dynamic'
 // the account button without the server ever knowing who looks at them (see
 // src/supporter-marker.ts). It adds no element around the pages: Page.Main must stay a direct
 // child of Page.Body. The pages still guard themselves with requireSupporter(); this only keeps
-// the mark. With accounts off the pages answer "not found" and there is no mark to keep.
+// the mark.
 export default async function FansLayout({ children }: { children: ReactNode }) {
-  const supporter = isFansPartOn('accounts') ? await currentSupporter() : undefined
+  const supporter = await currentSupporter()
 
   return (
     <>

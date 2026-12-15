@@ -58,8 +58,6 @@ const params = (maand: string, query: Record<string, string> = {}) => ({
 })
 
 beforeEach(() => {
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_FANTEST', 'on')
   loadQuiz.mockResolvedValue(quiz())
   useActionState.mockReturnValue([empty, vi.fn()])
 })
@@ -216,14 +214,10 @@ describe('the page of a month of the Fantest', () => {
     expect(html).not.toMatch(/localStorage|sessionStorage|document\.cookie|set-cookie/i)
   })
 
-  it('is "not found" for a month that is no month, a month without a quiz and with the Fantest off', async () => {
+  it('is "not found" for a month that is no month and a month without a quiz', async () => {
     await expect(render('2003-13')).rejects.toThrow('NEXT_NOT_FOUND')
     loadQuiz.mockResolvedValue(undefined)
     await expect(render('2003-07')).rejects.toThrow('NEXT_NOT_FOUND')
-    loadQuiz.mockResolvedValue(quiz())
-    vi.stubEnv('FANS_FANTEST', 'off')
-    await expect(render()).rejects.toThrow('NEXT_NOT_FOUND')
-    await expect(generateMetadata(params('2003-05'))).rejects.toThrow('NEXT_NOT_FOUND')
   })
 
   it('says in the description how many questions there are', async () => {

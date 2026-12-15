@@ -293,7 +293,7 @@ Een kaart heeft de naam van het spel en een link die zegt wat je kunt doen: "Voo
 Tot wanneer een spel open is, staat niet op de kaart.
 De pagina van de Prognose, de Uitblinker en Fjouwer noemt dat moment; de Fantest loopt tot het eind van de maand, en zijn pagina noemt alleen de maand.
 `loadOpenGames` in `src/fans/open-games.ts` is de ene plek die zegt welk spel open is, en `src/fans/open-game-views.ts` schrijft de woorden.
-Een spel is open als accounts en het spel aan staan en:
+Een spel is open als:
 
 - de Prognose: de aftrap van de eerstvolgende wedstrijd is bekend en nog niet geweest (op `/fans/prognose` staan de eerste drie);
 - de Uitblinker: het venster voor cijfers is open;
@@ -751,7 +751,7 @@ Missen we van een speler de leeftijd of het land, dan zegt een zin onder de rege
 Daaronder staat de kaart "Uitblinker", wit met het watermerk en de kop in de kleur van het spel (`SeasonUitblinkerCard`, wat erop staat leest `readSeasonUitblinker` in `src/fans/season-uitblinker.ts`, #1647).
 Een voorbij seizoen toont de Uitblinker van het jaar, met de bronregel als het cijfer van de Fansite komt, en de link "Uitblinker van het jaar".
 Het lopende seizoen toont de Uitblinker van de laatste wedstrijd met een uitslag, met het aantal fans, en zolang het venster open is de link "Geef cijfers".
-Zonder uitblinker en zonder open venster, met de Uitblinker uit of bij een fout is er geen kaart.
+Zonder uitblinker en zonder open venster, of bij een fout, is er geen kaart.
 Daarna staan vier kleine zachte kaarten (`src/PlayersTopCards.tsx`, #1286): Topscorers, Assists, Minuten en De nul gehouden, met de bronvermelding erna.
 De drie kaarten met een ranglijst tonen de eerste drie plaatsen als een regel per plaats (`BarList`): de naam of namen, het getal en een balk.
 Delen drie of meer spelers een plaats, dan staat er "4 spelers" zonder namen (`src/players-top.ts`).
@@ -909,7 +909,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   Kunnen de opstellingen niet gelezen worden, dan staat de pagina er zonder de kaart en zegt het log waarom.
 - **Cijfers van de fans** telt alle wedstrijden, ook bij een gekozen competitie, en zegt dat in de regel over de gegevens onderaan de kaart, niet onder de kop.
   De kaart staat er bij een seizoen met cijfers en bij het lopende seizoen, dat zegt dat er nog geen zijn.
-  Een ander seizoen laat haar weg, en dat doet de kaart ook zolang de Uitblinker uit staat.
+  Een ander seizoen laat haar weg.
 - **De kerngetallen** komen uit `playerPlayingTimeKeyFigures` (`src/statistics-key-figures.ts`): de spelers in de verslagen (ook wie op de bank bleef), de doelpunten met een assist, de kaarten met de verdeling in de naam, en hoeveel van de gespeelde wedstrijden een verslag hebben dat klaar is.
   Heeft geen enkele gespeelde wedstrijd van de gekozen competitie zo'n verslag, dan blijft alleen dat laatste kerngetal over, bijvoorbeeld "0 van 5 wedstrijden met een verslag".
   Een geel-rode kaart telt in beide mee, zoals de kolommen Geel en Rood van Alle spelers.
@@ -1420,7 +1420,7 @@ Daarom bewaart de browser van wie het beheer opent een teken in `localStorage`, 
   Wie het zelf maakt, ziet een koppeling naar `/beheer` en komt bij de inlogpagina uit.
 - De rooktest controleert dat het HTML van geen enkele publieke pagina naar het beheer verwijst.
 
-De kop toont de knop voor je account op dezelfde manier, voor fans met een account (alleen als accounts aan staan).
+De kop toont de knop voor je account op dezelfde manier, voor fans met een account.
 De server stuurt op elke pagina de link Inloggen, voor iedereen gelijk.
 `src/app/fans/layout.tsx` geeft de sessie onder `/fans` aan `SupporterMarker`, dat de schermnaam bewaart in `localStorage` onder de sleutel `fansite-fans` of de sleutel weghaalt (`src/supporter-marker.ts`).
 `SupporterButton` leest het teken met `useSyncExternalStore` en toont de initialen en de link naar Mijn account.
@@ -1450,7 +1450,7 @@ Een sessie die verloopt haalt hem niet weg: daar is hij voor.
 - `/beheer/berichten/mail/<nummer>` is alleen voor de eigenaar en de redacteuren: de regels van één mail over twijfelgevallen (zie _De pagina van een mail over twijfelgevallen_).
 - `/beheer/artikelen` is voor elke rol: de artikelen van de redactie schrijven, bekijken, publiceren en intrekken (zie _Artikelen schrijven_).
   Een auteur ziet alleen de artikelen die hij maakte (`created_by`), en publiceert en trekt alleen die in (#1159); de serveracties weigeren een artikel van een ander.
-- `/beheer/fantest` is voor elke rol, en alleen als de Fantest aan staat: de maandelijkse quiz van de redactie (zie _De Fantest van de redactie_).
+- `/beheer/fantest` is voor elke rol: de maandelijkse quiz van de redactie (zie _De Fantest van de redactie_).
 - `/beheer/wedstrijden` is alleen voor de eigenaar en de redacteuren: een wedstrijd van het lopende seizoen invullen of verbeteren (zie _Wedstrijden invullen_).
 - `/beheer/spelers` is alleen voor de eigenaar en de redacteuren: een speler toevoegen aan de selectie van een seizoen, of er een aanpassen (zie _De spelers van een seizoen_).
 - `/beheer/personen/<nummer>` is alleen voor de eigenaar en de redacteuren: wat voor een persoon in elk seizoen geldt, zoals de naam en de geboortedatum (zie _De spelers van een seizoen_).
@@ -1547,7 +1547,6 @@ Lokaal zie je de pagina na `pnpm run import` (of met `pnpm --filter site test-da
 ### De Fantest van de redactie
 
 `/beheer/fantest` (`src/app/beheer/fantest`) is voor elke rol: de redactie schrijft er de quiz van een maand (#1481).
-Met de Fantest uit (`FANS_FANTEST` of `FANS_ACCOUNTS`) staat het scherm niet in de balk en antwoorden de pagina's en de acties "niet gevonden" (`requireFantest`).
 
 - De quizzen staan in `quizzes` en `quiz_questions` met de bron `redactie`; `src/beheer/quizzes.ts` leest en schrijft alleen die bron.
 - Een nieuwe quiz is een concept met tien lege vragen, voor een maand die niet voorbij is en nog geen quiz heeft.
@@ -1999,18 +1998,12 @@ De afbeelding bij het delen van links is `public/share-image.png`, het schild va
 
 Hoe de acceptatieomgeving op de hosting staat, staat in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md).
 
-## Onderdelen van Fans aan of uit
+## Het hoofdstuk Fans
 
-Elk onderdeel van het hoofdstuk Fans heeft een eigen instelling: `FANS_ACCOUNTS`, `FANS_PROGNOSE`, `FANS_UITBLINKER`, `FANS_VIER` en `FANS_FANTEST`, met `on` of `off`.
-Een ontbrekende regel betekent uit.
-`readFans()` en de hulpfuncties in `packages/shared/src/fans-env.ts` zijn de enige plek die dat zegt; pagina's, menu's, kaarten, acties en mail lezen de omgeving niet zelf.
-Gebruik `requireFansPart(part, notFound)` bovenaan een pagina of actie, `fansMenuItems()` voor het menu, `fansCard()` voor een kaart en `sendFansMail()` voor een mail.
-De importer en de opdrachten van cron gebruiken `runFansJob()`.
-
-De spellen staan uit zolang accounts uit staan.
-Zoals `SITE_ENV` leest de site ze als de server draait, dus de pagina's die ze gebruiken rekenen per verzoek (`dynamic = 'force-dynamic'`) en niet tijdens de build.
-De rooktest en de e2e-tests starten de site met alles aan; de rooktest start hem ook met alles uit en verwacht dan "niet gevonden" op `/fans`, en een 200 als de onderdelen aan staan.
-Het hoofdmenu en de balk met de spellen komen uit `fansMenu()` in `src/fans.ts`, dat de lay-out bij elk verzoek aanroept.
+Het hoofdstuk Fans staat op elke omgeving aan: er is geen instelling per onderdeel.
+De lay-out rekent per verzoek (`connection()`), dus geen pagina wordt tijdens de build gemaakt.
+Het hoofdmenu (`src/SiteNavigation.tsx`) zet Fans tussen Spelers en Forum, met de spellen uit `src/fans-paths.ts` in de balk eronder.
+De pagina's van het account hebben die balk niet.
 
 ### De herinnering voor de Prognose
 
@@ -2027,12 +2020,12 @@ De stap maakt de rij vlak voor het bericht uitgaat en haalt hem weg als het vers
 ### De pagina Fans
 
 `/fans` (`app/fans/page.tsx`) is de start van het hoofdstuk (#1646).
-Zolang een spel aan staat, krijgt een bezoeker bovenaan de kaart om in te loggen, en toont de pagina per spel dat aan staat een kaart (`GameStatusCard` uit het designsysteem), in de volgorde Prognose, Uitblinker, Fjouwer, Fantest.
+Een bezoeker krijgt bovenaan de kaart om in te loggen, en de pagina toont per spel een kaart (`GameStatusCard` uit het designsysteem), in de volgorde Prognose, Uitblinker, Fjouwer, Fantest.
 Vanaf 52 rem staat de pagina in twee gelijke kolommen, zoals Wedstrijden (#1948).
 De kop, de intro, de meldingen en de regel met je schermnaam staan over de hele breedte, en de links naar de spelregels en de privacy onder de kolommen.
 Elke kaart staat in een eigen cel van het raster, en de kaarten staan in rijen van twee, in hun volgorde.
 Bij een oneven aantal staat de laatste kaart links en blijft de rechterhelft van die rij leeg.
-Zolang een spel aan staat, staat de kaart om in te loggen in een eigen rij, links.
+De kaart om in te loggen staat in een eigen rij, links.
 Zo staan de spellen voor en na het inloggen op dezelfde plek.
 Op een telefoon staat alles in één kolom, in dezelfde volgorde, met overal dezelfde ruimte tussen de kaarten.
 Elk spel heeft een lezer die zegt wat er op zijn kaart staat: `read-game-cards.ts` en `uitblinker-card.ts`.
@@ -2042,7 +2035,6 @@ Iedereen ziet de wedstrijd, het aantal fans (`src/fans/game-counts.ts`) en de bo
 Een fan die is ingelogd en mee mag doen, ziet ook wat van die fan is, en een knop zolang er iets te doen is.
 Een geblokkeerd account ziet wat een bezoeker ziet.
 Kan een spel niet gelezen worden, dan ontbreekt alleen die kaart, en het logboek zegt waarom.
-Staat geen enkel spel aan, dan zegt de pagina wat er komt.
 De pagina komt nooit in een cache.
 
 ### Inloggen op een pagina van een spel
@@ -2125,8 +2117,8 @@ Daarboven staat de uitslag van de laatste gesloten maand van de redactie, en `/f
 ## De spelregels
 
 `/fans/spelregels` heeft de regels van alle spellen op één pagina, een kaart per spel en een kaart Account (`app/fans/spelregels`).
-De kaart van een spel staat er alleen als het onderdeel aan staat, en de balk "Op deze pagina" (`app/@shortcuts/fans/spelregels`, de links in `src/fans/rules-shortcuts.ts`) volgt dat.
-De pagina is er zodra accounts aan staan, openbaar, indexeerbaar en in de sitemap, en staat niet in de balk met de spellen.
+De balk "Op deze pagina" (`app/@shortcuts/fans/spelregels`, de links in `src/fans/rules-shortcuts.ts`) heeft een link per kaart.
+De pagina is openbaar, indexeerbaar en staat in de sitemap, maar niet in de balk met de spellen.
 De telling en het voorbeeld van de Prognose komen uit `pointsPerPart` en `predictionPoints`, via `src/fans/prediction-rules.ts`, zodat de pagina niet anders kan zeggen dan het spel.
 De link "Spelregels" naar `#prognose` staat onder het formulier, op de kaarten met de punten en de voorspellingen, onder de stand en op `/fans` als "Spelregels van alle spellen" (`RulesLink`).
 Een nieuw spel voegt zijn eigen kaart toe in `RulesCards.tsx`, een regel in `rulesShortcuts` en zijn anker in `src/anchors.ts`.
@@ -2141,7 +2133,7 @@ Op `/fans/mijn-account/gegevens` ziet hij alles wat de site van hem bewaart, en 
 Lokaal, zonder mailserver, staat de mail met de link en de code in het logboek van `pnpm dev`.
 De code staat in `src/fans`: de regels van de schermnaam in `screen-name.ts`, het aanmelden in `sign-up.ts`, het inloggen, het plafond van de mails en het adres om naar terug te gaan in `log-in.ts`, het wijzigen in `change-name.ts` en `change-email.ts`, de gegevens per spel in `my-data.ts`, het opheffen in `close-account.ts`, de keuze voor de standen in `rankings.ts`, de instelling voor de gedeelde code van het inloggen in `supporter-login.ts`, en `requireSupporter()` in `require-supporter.ts`.
 Elke persoonlijke pagina en actie onder `/fans` begint met `requireSupporter()`; `src/fans/routes.test.ts` faalt voor een die dat niet doet.
-De redactie beheert de accounts op `/beheer/supporters` (alleen eigenaar en redacteur, en alleen als accounts aan staan): zoeken op schermnaam, een naam aanpassen, een account blokkeren of de blokkade opheffen.
+De redactie beheert de accounts op `/beheer/supporters` (alleen eigenaar en redacteur): zoeken op schermnaam, een naam aanpassen, een account blokkeren of de blokkade opheffen.
 De code staat in `src/beheer/supporter-management.ts`; het adres van een fan ziet alleen de eigenaar, op de pagina van één account.
 Van een geblokkeerd account dat verdwijnt, bewaart `supporter_blocked_addresses` 12 maanden de hash van het adres, en `src/fans/take-part.ts` zegt of een account mag meedoen.
 De tabellen zijn `supporters`, `supporter_login_links`, `supporter_email_changes`, `supporter_sessions`, `supporter_login_attempts`, `supporter_blocked_addresses` en `supporter_reminders`, los van die van het beheer.

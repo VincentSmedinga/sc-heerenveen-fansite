@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import { gradeText, loadPlayerRatings, playerRatingsOf, type RatingRow } from './player-ratings'
+import { gradeText, playerRatingsOf, type RatingRow } from './player-ratings'
 
 let nextMatch = 1
 
@@ -117,11 +117,5 @@ describe('the ratings of a player', () => {
     expect(ratings?.last.map(({ winner }) => winner)).toEqual([false, false, false, true, false])
     expect(ratings?.last[3]?.label).toBe('Ajax – sc Heerenveen 2–2')
     expect(ratings?.last[0]?.label).toBe('sc Heerenveen – Oefenstad 3–1')
-  })
-
-  it('leaves the card out while the Uitblinker is off, without reading anything', async () => {
-    vi.stubEnv('FANS_UITBLINKER', undefined)
-
-    await expect(loadPlayerRatings(7)).resolves.toBeUndefined()
   })
 })

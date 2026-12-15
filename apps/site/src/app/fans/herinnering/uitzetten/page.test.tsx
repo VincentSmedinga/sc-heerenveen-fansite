@@ -18,8 +18,6 @@ const render = async (params: Record<string, string> = {}) =>
   renderToStaticMarkup(await TurnOffReminderPage({ searchParams: Promise.resolve(params) }))
 
 beforeEach(() => {
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_PROGNOSE', 'on')
   vi.stubEnv('FANS_REMINDER_SECRET', secret)
 })
 
@@ -75,14 +73,5 @@ describe('the page of the link in a reminder', () => {
     expect(await generateMetadata({ searchParams: Promise.resolve({ klaar: '1' }) })).toMatchObject({
       title: 'Herinnering uitgezet',
     })
-  })
-
-  it('is "not found" while Prognose is off, or accounts are off', async () => {
-    vi.stubEnv('FANS_PROGNOSE', 'off')
-    await expect(render({ code: makeReminderCode(7, secret) })).rejects.toThrow('NEXT_NOT_FOUND')
-
-    vi.stubEnv('FANS_PROGNOSE', 'on')
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-    await expect(render({ code: makeReminderCode(7, secret) })).rejects.toThrow('NEXT_NOT_FOUND')
   })
 })

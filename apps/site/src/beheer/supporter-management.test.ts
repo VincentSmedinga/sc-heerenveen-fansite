@@ -275,8 +275,6 @@ describe('the grades of a blocked account (issue 1476)', () => {
     const averages = async () =>
       (await database.db.select().from(matchPlayerRatings)).map((rating) => [rating.average, rating.ratingCount])
 
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-    vi.stubEnv('FANS_UITBLINKER', 'on')
     await blockSupporter(database.db, editor, rotzak, 'misbruik van een spel', start)
     expect(await averages()).toEqual([['8.00', 1]])
     await unblockSupporter(database.db, editor, rotzak, start)

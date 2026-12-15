@@ -7,7 +7,6 @@ import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import { plural } from '#src/beheer/plural'
 import { listQuizzes } from '#src/beheer/quizzes'
-import { requireFantest } from '#src/beheer/require-fantest'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 import { capital, monthTitle } from '#src/fans/fantest'
@@ -26,7 +25,6 @@ type SearchParams = Record<string, string | string[] | undefined>
 // are not among them. "Nieuwe quiz" is a form with method GET, so it works without JavaScript.
 export default async function QuizzesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   await requireRole(...adminRoles)
-  requireFantest()
 
   const { fout } = await searchParams
   const found = await listQuizzes(getDatabase().db)

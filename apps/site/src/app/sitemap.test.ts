@@ -149,9 +149,7 @@ function pagePaths() {
 }
 
 beforeEach(() => {
-  // The tests below count the page Fans, which is listed when accounts are on.
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_FANTEST', 'on')
+  // The tests below count every page of the list, the page Fans too.
   loadArchive.mockReset()
   loadArchive.mockResolvedValue([])
   getPublishedArticles.mockReset()
@@ -180,25 +178,13 @@ describe('sitemap', () => {
     expect(await sitemap()).toEqual(pages.map(({ path }) => ({ url: `${origin}${path}` })))
   })
 
-  it('has the page with the rules of the games while accounts are on', async () => {
+  it('has the page with the rules of the games', async () => {
     vi.stubEnv('SITE_ENV', 'production')
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
 
     expect(await sitemap()).toContainEqual({ url: 'https://sc.heerenveen.org/fans/spelregels' })
   })
 
-  it('leaves the page Fans and its rules out while accounts are off', async () => {
-    vi.stubEnv('SITE_ENV', 'production')
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-
-    expect(await sitemap()).toEqual(
-      pages
-        .filter(({ path }) => !path.startsWith('/fans'))
-        .map(({ path }) => ({ url: `https://sc.heerenveen.org${path}` })),
-    )
-  })
-
-  it('lists the archive of the Fantest and each of its months, and leaves them out while it is off', async () => {
+  it('lists the archive of the Fantest and each of its months', async () => {
     vi.stubEnv('SITE_ENV', 'production')
     loadArchive.mockResolvedValue([
       { month: 5, year: 2003 },
@@ -212,13 +198,6 @@ describe('sitemap', () => {
       'https://sc.heerenveen.org/fans/fantest/2003-05',
       'https://sc.heerenveen.org/fans/fantest/2001-12',
     ])
-
-    vi.stubEnv('FANS_FANTEST', 'off')
-
-    const off = (await sitemap()).map(({ url }) => url)
-
-    expect(off.filter((url) => url.includes('/fans/fantest'))).toEqual([])
-    expect(off).toContain('https://sc.heerenveen.org/fans/spelregels')
   })
 
   it('still lists the pages, and says why in the log, when the database cannot give the Fantest', async () => {

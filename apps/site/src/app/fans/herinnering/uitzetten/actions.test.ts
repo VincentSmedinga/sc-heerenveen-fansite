@@ -32,8 +32,6 @@ const form = (code: string) => {
 }
 
 beforeEach(() => {
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_PROGNOSE', 'on')
   vi.stubEnv('FANS_REMINDER_SECRET', secret)
 })
 
@@ -53,12 +51,5 @@ describe('the button Herinnering uitzetten', () => {
   it('changes nothing for a wrong code and goes back to the page', async () => {
     await expect(turnOffReminder(form('rommel'))).rejects.toThrow('redirect /fans/herinnering/uitzetten?code=rommel')
     expect(turnOffWithCode).toHaveReturnedWith(expect.any(Promise))
-  })
-
-  it('is "not found" while Prognose is off', async () => {
-    vi.stubEnv('FANS_PROGNOSE', 'off')
-
-    await expect(turnOffReminder(form(makeReminderCode(7, secret)))).rejects.toThrow('NEXT_NOT_FOUND')
-    expect(turnOffWithCode).not.toHaveBeenCalled()
   })
 })

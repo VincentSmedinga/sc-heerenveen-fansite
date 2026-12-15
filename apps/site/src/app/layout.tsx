@@ -5,13 +5,11 @@ import type { ReactNode } from 'react'
 
 import { Body, Head, Link, Logo, Navigation, Page, PullToRefresh, Root, Text } from '@fansite/design-system'
 import { preloadedFonts } from '@fansite/design-system/fonts'
-import { isFansPartOn } from '@fansite/shared/fans-env'
 import { connection } from 'next/server'
 import { preload } from 'react-dom'
 
 import { headerColour } from '../colours'
 import { reviewBranch } from '../env'
-import { fansMenu } from '../fans'
 import { PrintSource } from '../PrintSource'
 import { ServiceWorker } from '../ServiceWorker'
 import { SiteNavigation } from '../SiteNavigation'
@@ -103,9 +101,9 @@ export default async function RootLayout({
   shortcuts: ReactNode
   subnav: ReactNode
 }) {
-  // The menu has Fans only when accounts are on, a setting the server reads when it runs (see
-  // fans-env). Without this the pages that are built in advance, such as the page "niet
-  // gevonden", would keep the setting of the build.
+  // Every page is made on request, also one that Next.js would build in advance, such as the
+  // page "niet gevonden": the same build runs on acceptance and on production, and the settings
+  // of each are read when the server runs.
   await connection()
 
   // The two fonts above the fold are asked for in the head, before the stylesheet has told the
@@ -126,10 +124,10 @@ export default async function RootLayout({
             <Link href="/">
               <Logo />
             </Link>
-            {isFansPartOn('accounts') ? <SupporterButton /> : null}
+            <SupporterButton />
             <ThemeToggle />
           </Page.Header>
-          <SiteNavigation fans={fansMenu()} subnav={subnav} />
+          <SiteNavigation subnav={subnav} />
           {shortcuts}
           <Page.Body>{children}</Page.Body>
           <Page.Footer>

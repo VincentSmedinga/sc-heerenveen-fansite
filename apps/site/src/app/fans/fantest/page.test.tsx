@@ -52,8 +52,6 @@ beforeEach(() => {
   currentSupporter.mockResolvedValue(undefined)
   loadMonthQuiz.mockResolvedValue(quiz)
   findEntry.mockResolvedValue(undefined)
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_FANTEST', 'on')
   vi.stubEnv('SITE_ENV', 'local')
   closedFigures.mockResolvedValue(new Map())
   loadArchive.mockResolvedValue(
@@ -205,19 +203,6 @@ describe('the archive of the Fantest', () => {
 
     expect(html).not.toContain('<form')
     expect(html).not.toContain('<input')
-  })
-
-  it('is "not found" with the Fantest off', async () => {
-    vi.stubEnv('FANS_FANTEST', 'off')
-
-    await expect(render()).rejects.toThrow('NEXT_NOT_FOUND')
-    await expect(generateMetadata()).rejects.toThrow('NEXT_NOT_FOUND')
-  })
-
-  it('is "not found" with accounts off, as the rest of Fans is', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-
-    await expect(render()).rejects.toThrow('NEXT_NOT_FOUND')
   })
 })
 

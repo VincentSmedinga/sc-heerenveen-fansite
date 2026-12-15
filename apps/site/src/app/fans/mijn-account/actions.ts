@@ -1,8 +1,7 @@
 'use server'
 
-import { isFansPartOn } from '@fansite/shared/fans-env'
 import { cookies } from 'next/headers'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 import { after } from 'next/server'
 
 import { getDatabase } from '#src/database'
@@ -175,16 +174,11 @@ export async function saveRankings(_previous: RankingsState, formData: FormData)
 }
 
 /**
- * Saves the switch "Herinnering per e-mail" and goes back to Mijn account with a notice. It
- * exists only while the Prognose is on. A form without JavaScript sends the box only when it is
- * on, so a missing box is off.
+ * Saves the switch "Herinnering per e-mail" and goes back to Mijn account with a notice. A
+ * form without JavaScript sends the box only when it is on, so a missing box is off.
  */
 export async function saveReminder(formData: FormData) {
   const { supporterId } = await requireSupporter({ from: signUpPaths.account })
-
-  if (!isFansPartOn('prognose')) {
-    notFound()
-  }
 
   const on = formData.get(accountFields.remindByEmail) === 'aan'
 

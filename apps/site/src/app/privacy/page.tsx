@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 
 import { Heading, Link, Page, Text } from '@fansite/design-system'
-import { isFansPartOn } from '@fansite/shared/fans-env'
 
 import { email } from '#src/contact'
 import { pageMetadata } from '#src/metadata'
@@ -19,7 +18,7 @@ const EmailLink = () => (
 )
 
 /** The part about accounts of supporters (#1456). */
-const AccountSection = ({ fantest, reminder }: { fantest: boolean; reminder: boolean }) => (
+const AccountSection = () => (
   <>
     <Heading anchor id="account" level={2}>
       Als je een account maakt
@@ -32,12 +31,10 @@ const AccountSection = ({ fantest, reminder }: { fantest: boolean; reminder: boo
       we gebruiken het nergens anders voor dan voor de berichten hieronder. De dag van je laatste bezoek gebruiken we om
       accounts te vinden die niemand meer gebruikt.
     </Text>
-    {fantest ? (
-      <Text>
-        Doe je mee aan de Fantest, dan bewaren we je antwoorden, je score en het moment waarop je ze verstuurde. Speel
-        je een maand na die voorbij is, dan bewaren we niets.
-      </Text>
-    ) : null}
+    <Text>
+      Doe je mee aan de Fantest, dan bewaren we je antwoorden, je score en het moment waarop je ze verstuurde. Speel je
+      een maand na die voorbij is, dan bewaren we niets.
+    </Text>
     <Text>
       We bewaren geen IP-adres, geen gegevens over je browser, geen echte naam, geboortedatum of woonplaats, en geen
       wachtwoord. Je logt in met een link of een code die we mailen. Om te voorkomen dat iemand een mailbox volstuurt,
@@ -69,29 +66,24 @@ const AccountSection = ({ fantest, reminder }: { fantest: boolean; reminder: boo
       We mailen je alleen om in te loggen, bij een wijziging van je account, één keer als je account twee jaar niet is
       gebruikt, en voor wat je zelf aanzet.
     </Text>
-    {reminder ? (
-      <Text>
-        Dat laatste is de herinnering voor de Prognose. Zet je die aan op Mijn account, dan mailen we je de dag voor een
-        wedstrijd, als je nog niet hebt voorspeld. In elk bericht staat een link om de herinnering zonder inloggen uit
-        te zetten. Om te zorgen dat er niets dubbel gaat, bewaren we per wedstrijd dat we je het bericht stuurden. Daar
-        staat geen adres bij. Het verdwijnt met je account, en een maand na de wedstrijd.
-      </Text>
-    ) : null}
+    <Text>
+      Dat laatste is de herinnering voor de Prognose. Zet je die aan op Mijn account, dan mailen we je de dag voor een
+      wedstrijd, als je nog niet hebt voorspeld. In elk bericht staat een link om de herinnering zonder inloggen uit te
+      zetten. Om te zorgen dat er niets dubbel gaat, bewaren we per wedstrijd dat we je het bericht stuurden. Daar staat
+      geen adres bij. Het verdwijnt met je account, en een maand na de wedstrijd.
+    </Text>
   </>
 )
 
 // What we do with data, in a few sentences. The footer and Over ons link here.
 export default function PrivacyPage() {
-  // The text about accounts is there only while accounts are on (issue 1456).
-  const accounts = isFansPartOn('accounts')
-
   return (
     <Page.Main>
       <Page.Cell>
         <Heading level={1}>Privacy</Heading>
         <Text appearance="intro">
-          Je bent welkom en we willen zo weinig mogelijk van je weten. De site zet geen cookies
-          {accounts ? ', tenzij je inlogt' : ''}, volgt niemand en laadt niets van een ander domein.
+          Je bent welkom en we willen zo weinig mogelijk van je weten. De site zet geen cookies, tenzij je inlogt, volgt
+          niemand en laadt niets van een ander domein.
         </Text>
         <Heading anchor id="tellen" level={2}>
           Wat we tellen
@@ -138,23 +130,21 @@ export default function PrivacyPage() {
           je geen verbinding hebt. Wis de gegevens van de site in je browser om ze weg te halen.
         </Text>
         <Text>
-          {accounts ? 'Een' : 'Alleen een'} redacteur die inlogt in het beheer krijgt een cookie. Het bevat een nummer
-          voor die sessie, niets over jou, en het werkt hooguit 14 dagen, en 9 dagen zonder gebruik. Daarnaast bewaart
-          de browser van die redacteur een teken dat zegt: hier is iemand ingelogd. Het hoofdmenu toont dan een
-          koppeling naar het beheer. Het teken bevat geen gegevens, gaat nergens heen en verandert alleen dat menu, net
-          als de themakeuze. Wie een verslag invult, bewaart ook de invoer van dat formulier op dit apparaat, tot het
-          verslag is opgeslagen, hij uitlogt of er dertig dagen voorbij zijn. Die invoer gaat nergens heen.
+          Een redacteur die inlogt in het beheer krijgt een cookie. Het bevat een nummer voor die sessie, niets over
+          jou, en het werkt hooguit 14 dagen, en 9 dagen zonder gebruik. Daarnaast bewaart de browser van die redacteur
+          een teken dat zegt: hier is iemand ingelogd. Het hoofdmenu toont dan een koppeling naar het beheer. Het teken
+          bevat geen gegevens, gaat nergens heen en verandert alleen dat menu, net als de themakeuze. Wie een verslag
+          invult, bewaart ook de invoer van dat formulier op dit apparaat, tot het verslag is opgeslagen, hij uitlogt of
+          er dertig dagen voorbij zijn. Die invoer gaat nergens heen.
         </Text>
-        {accounts ? (
-          <Text>
-            Een fan die inlogt, krijgt ook een cookie. Het bevat een nummer voor die sessie, niets over jou. Je browser
-            stuurt het alleen naar pagina&apos;s onder /fans. Het werkt tot 90 dagen na je laatste bezoek, en hoogstens
-            een jaar na het inloggen. Daarnaast bewaart je browser een teken met je schermnaam, zodat de kop op elke
-            pagina je initialen toont. Dat teken gaat nergens heen. Een cookiemelding vragen we niet: dit cookie is
-            nodig voor iets waar je zelf om vraagt, en het volgt niemand.
-          </Text>
-        ) : null}
-        {accounts ? <AccountSection fantest={isFansPartOn('fantest')} reminder={isFansPartOn('prognose')} /> : null}
+        <Text>
+          Een fan die inlogt, krijgt ook een cookie. Het bevat een nummer voor die sessie, niets over jou. Je browser
+          stuurt het alleen naar pagina&apos;s onder /fans. Het werkt tot 90 dagen na je laatste bezoek, en hoogstens
+          een jaar na het inloggen. Daarnaast bewaart je browser een teken met je schermnaam, zodat de kop op elke
+          pagina je initialen toont. Dat teken gaat nergens heen. Een cookiemelding vragen we niet: dit cookie is nodig
+          voor iets waar je zelf om vraagt, en het volgt niemand.
+        </Text>
+        <AccountSection />
         <Heading anchor id="berichten" level={2}>
           Als je ons een bericht stuurt
         </Heading>

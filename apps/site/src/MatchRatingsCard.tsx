@@ -11,7 +11,6 @@ import {
   Winner,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
-import { isFansPartOn } from '@fansite/shared/fans-env'
 
 import { cacheFor, cacheForKey } from '#src/cache'
 import { getDatabase } from '#src/database'
@@ -40,9 +39,9 @@ export const gradeText = (value: number) => value.toFixed(1).replace('.', ',')
 export type NewMatchRatings =
   { closesAt: Date; state: 'open'; supporters: number } | { ratings: MatchRatings; state: 'closed' }
 
-/** The ratings of an old match, or nothing while the game is off. */
+/** The ratings of an old match. */
 export async function loadOldMatchRatings(match: { id: number }): Promise<MatchRatings | undefined> {
-  return isFansPartOn('uitblinker') ? oldMatchRatings(match.id) : undefined
+  return oldMatchRatings(match.id)
 }
 
 /**
@@ -163,15 +162,10 @@ const getRunningSupporters = cacheForKey(60 * 1000, async (key) =>
 )
 
 /**
- * The ratings of a new match for its card, or nothing: while the game is off, when the window
- * has not closed and is not open for this match, when the report has none, or when nobody
- * rated yet.
+ * The ratings of a new match for its card, or nothing: when the window has not closed and is
+ * not open for this match, when the report has none, or when nobody rated yet.
  */
 export async function loadNewMatchRatings(match: { id: number }): Promise<NewMatchRatings | undefined> {
-  if (!isFansPartOn('uitblinker')) {
-    return undefined
-  }
-
   const ratings = await fansMatchRatings(match.id)
 
   if (ratings !== undefined) {

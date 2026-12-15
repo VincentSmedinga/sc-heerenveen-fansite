@@ -10,7 +10,6 @@ import { compact } from '#src/beheer/density'
 import { parseItemId } from '#src/beheer/items'
 import { questionField, type QuestionValues } from '#src/beheer/quiz-fields'
 import { findQuiz } from '#src/beheer/quizzes'
-import { requireFantest } from '#src/beheer/require-fantest'
 import { requireRole } from '#src/beheer/require-role'
 import { getDatabase } from '#src/database'
 import { monthTitle } from '#src/fans/fantest'
@@ -26,7 +25,6 @@ export const metadata: Metadata = { robots: { follow: false, index: false }, tit
 // so a choice here is stored nowhere. The right answers are not in the page.
 export default async function QuizPreviewPage({ params }: { params: Promise<{ id: string }> }) {
   await requireRole(...adminRoles)
-  requireFantest()
 
   const id = parseItemId((await params).id)
   const quiz = id === undefined ? undefined : await findQuiz(getDatabase().db, id)

@@ -1,7 +1,6 @@
 import type { Competition, RatingSource } from '@fansite/db/schema'
 
 import { clubs, matchAppearances, matches, matchPlayerRatings, oldSeasonRatings, players } from '@fansite/db/schema'
-import { isFansPartOn } from '@fansite/shared/fans-env'
 import { and, asc, eq, gte, inArray } from 'drizzle-orm'
 import { cache } from 'react'
 
@@ -282,10 +281,7 @@ async function uitblinkerMatches(
   return found
 }
 
-/**
- * The ratings of a person, once per request, or nothing while the Uitblinker is switched off:
- * the card, the bar and the page then are as they were without it.
- */
+/** The ratings of a person, once per request. */
 export const loadPlayerRatings = cache(async (personId: number): Promise<PlayerRatings | undefined> => {
-  return isFansPartOn('uitblinker') ? readPlayerRatings(personId) : undefined
+  return readPlayerRatings(personId)
 })

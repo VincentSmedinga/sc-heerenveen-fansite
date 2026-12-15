@@ -48,16 +48,8 @@ Dan krijgt elk antwoord de header `X-Robots-Tag: noindex, nofollow`, en weigert 
 `DATABASE_URL` wijst naar de database van acceptatie (stap 3 hieronder), en de mailvariabelen naar de brievenbus van de redactie (stap 11).
 Zonder een van deze start de site niet.
 
-Een tweede groep variabelen zet de onderdelen van het hoofdstuk Fans aan of uit: `FANS_ACCOUNTS`, `FANS_PROGNOSE`, `FANS_UITBLINKER`, `FANS_VIER` en `FANS_FANTEST`, elk met de waarde `on` of `off`.
-Een ontbrekende regel betekent uit, en een andere waarde stopt de site bij het opstarten.
-De site leest ze als de server draait, dus een andere waarde en een herstart van de app zijn genoeg, zonder nieuwe build.
-De vier spellen staan uit zolang `FANS_ACCOUNTS` uit staat, wat hun eigen regel ook zegt.
-Op acceptatie staan alle vijf aan: zet de vijf regels in `~/fansite-acceptatie.env` en bij de omgevingsvariabelen van de app.
-Voor de herinnering van de Prognose komt daar `FANS_REMINDER_SECRET` bij, minstens 32 willekeurige tekens, ook in het bestand van de cronrun: zonder die variabele stuurt de import geen herinnering.
+Voor de herinnering van de Prognose zet je `FANS_REMINDER_SECRET`, minstens 32 willekeurige tekens, bij de omgevingsvariabelen van de app en in het bestand van de cronrun (`~/fansite-acceptatie.env`): zonder die variabele stuurt de import geen herinnering.
 `FANS_REMINDER_HOUR` (standaard 9) en `FANS_REMINDER_LIMIT` (standaard 100 per run) zijn optioneel; kijk eerst naar de zendlimiet per uur van de hosting voordat je de limiet verhoogt.
-Op productie zet je niets tot de projecteigenaar een onderdeel live wil hebben; dan komt alleen de regel van dat onderdeel erbij, met `on`, en de regel van `FANS_ACCOUNTS` voor de spellen.
-Uit betekent: geen menu-item, geen kaart, `/fans` en alles eronder antwoorden "niet gevonden", en er gaat geen mail uit.
-De tabellen bestaan altijd, want de migraties draaien ook als een onderdeel uit staat.
 
 ## Het schema en de bronnen
 
@@ -310,11 +302,6 @@ Zo zet je het aan:
    ```sh
    ALERT_MAIL_TO=eigenaar@voorbeeld.nl
    SITE_ENV=acceptance
-   FANS_ACCOUNTS=on
-   FANS_PROGNOSE=on
-   FANS_UITBLINKER=on
-   FANS_VIER=on
-   FANS_FANTEST=on
    FANS_REMINDER_SECRET=...
    SMTP_HOST=...
    SMTP_PORT=...
@@ -324,7 +311,7 @@ Zo zet je het aan:
    ```
 
    `ALERT_MAIL_TO` is het adres waar de mail heen gaat: één adres, of een naam gevolgd door een adres in `< >`.
-   De andere zes zijn dezelfde als bij de Node.js-app (stap 2 en 11).
+   De andere regels zijn dezelfde als bij de Node.js-app (stap 2 en 11).
    `SITE_ENV` staat erbij, zodat de mail zegt of het acceptatie of productie is.
    De proefmail onder _Controleren_ gebruikt dezelfde regels, dus als die aankomt, kan de importer ook mailen.
 
@@ -931,6 +918,5 @@ De eerste deploy, op 21 oktober 2026, en de eerste run van de importer, op 23 ok
 
 Productie komt met #33, met een eigen omgeving in GitHub en een eigen app op de hosting.
 Die app krijgt `SITE_ENV=production`; zonder die waarde blijft de site uit de zoekmachines.
-De regels van `FANS_` laat hij weg, zodat het hoofdstuk Fans uit staat tot de projecteigenaar een regel zet.
 De back-ups van productie gaan zoals in [`back-ups.md`](back-ups.md), met een eigen bestand met instellingen en een eigen map.
 De storingspagina krijgt op productie dezelfde stap in de workflow, met een eigen geheim `DOCUMENT_ROOT`, en dezelfde regels in de eigen `.htaccess` (zie _De storingspagina_).

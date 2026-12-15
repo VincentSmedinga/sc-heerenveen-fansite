@@ -49,6 +49,12 @@ const query = {
 }
 
 vi.mock('#src/fans/require-supporter', () => ({ requireSupporter, supporterToken: () => Promise.resolve('sessie') }))
+// What the games keep is tested with their readers; here nothing was played.
+vi.mock('#src/fans/rating-data', () => ({ ratingData: () => Promise.resolve(undefined) }))
+vi.mock('#src/fans/fjouwer', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  fjouwerData: () => Promise.resolve(undefined),
+}))
 vi.mock('#src/app/fans/mijn-account/actions', () => ({ closeMyAccount: vi.fn() }))
 vi.mock('#src/database', () => ({
   getDatabase: () => ({
@@ -176,7 +182,6 @@ describe('Mijn account, with the cards of #1454', () => {
     const html = await render()
 
     expect(html).toMatch(/<h2[^>]*>Wat je speelde<\/h2>/)
-    expect(html).toContain('Er is nog geen spel.')
     expect(html).toMatch(
       /href="\/fans\/mijn-account\/gegevens">Alles wat we van je <span class="hf-icon-word">beware<span class="hf-icon-tail">n</,
     )
@@ -187,11 +192,7 @@ describe('Mijn account, with the cards of #1454', () => {
     )
   })
 
-  it('has a row for each game that is on, which says when nothing was played', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-    vi.stubEnv('FANS_PROGNOSE', 'on')
-    vi.stubEnv('FANS_FANTEST', 'on')
-
+  it('has a row for each game, which says when nothing was played', async () => {
     const html = await render()
 
     expect(html).toMatch(/<dt class="hf-meta">Prognose<\/dt><dd><p>Nog niets\.<\/p><\/dd>/)
@@ -247,9 +248,6 @@ describe('Mijn account, with the cards of #1454', () => {
 
 describe('the reminder by e-mail on Mijn account', () => {
   it('is a switch with its explanation, off, and the notice at the top says what was saved', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-    vi.stubEnv('FANS_PROGNOSE', 'on')
-
     const html = await render('herinnering-aan')
 
     expect(html).toMatch(/<input[^>]*id="herinnering"[^>]*role="switch"/)
@@ -261,22 +259,10 @@ describe('the reminder by e-mail on Mijn account', () => {
     expect(html).toContain('De herinnering staat aan.')
     expect(await render('herinnering-uit')).toContain('De herinnering staat uit.')
   })
-
-  it('is not there while the Prognose is off', async () => {
-    vi.stubEnv('FANS_PROGNOSE', 'off')
-
-    const html = await render()
-
-    expect(html).not.toContain('Herinnering per e-mail')
-    expect(html).toMatch(/<input[^>]*role="switch"/)
-  })
 })
 
 describe('the page of all the data', () => {
   it('shows everything the account holds, what others see, and nothing played yet', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-    vi.stubEnv('FANS_PROGNOSE', 'on')
-
     const html = renderToStaticMarkup(await MyDataPage())
 
     expect(html).toMatch(/<h1[^>]*>Alles wat we van je bewaren<\/h1>/)
@@ -359,8 +345,6 @@ describe('closing the account', () => {
   })
 
   it('ends on a page with the focus on its heading, a way home and a way to start again', () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-
     const html = renderToStaticMarkup(ClosedPage())
 
     expect(html).toMatch(
@@ -368,11 +352,5 @@ describe('closing the account', () => {
     )
     expect(html).toContain('href="/">Naar de voorpagina')
     expect(html).toContain('href="/fans/aanmelden">Opnieuw een account maken')
-  })
-
-  it('answers not found after closing while accounts are off', () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-
-    expect(() => ClosedPage()).toThrow()
   })
 })

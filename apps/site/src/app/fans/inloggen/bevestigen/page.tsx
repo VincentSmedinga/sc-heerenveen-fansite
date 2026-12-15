@@ -1,8 +1,6 @@
 import type { Metadata } from 'next'
 
 import { Button, Form, Heading, Page, Strong, Text } from '@fansite/design-system'
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
 import { LinkGone } from '#src/fans/CheckMail'
@@ -19,8 +17,6 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 // The title follows the heading of the page, so a tab and a screen reader name what it says.
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  requireFansPart('accounts', notFound)
-
   const { link } = await stateOf(searchParams)
 
   return { robots: { follow: false, index: false }, title: titles[link.state] }
@@ -29,8 +25,6 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 // The page the link in the mail opens. Like the link of signing up it logs nobody in by itself:
 // a mail scanner or a preview opens the link before the person does. The button does.
 export default async function LogInConfirmPage({ searchParams }: Props) {
-  requireFansPart('accounts', notFound)
-
   const { link, returnTo, token } = await stateOf(searchParams)
 
   return (

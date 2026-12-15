@@ -2,8 +2,6 @@ import type { Metadata } from 'next'
 
 import { Card, CardLink, Heading, KeyFigures, Link, List, Page, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound } from 'next/navigation'
 import { Fragment } from 'react'
 
 import { getDatabase } from '#src/database'
@@ -43,8 +41,6 @@ const messageId = 'fantest-melding'
 export const dynamic = 'force-dynamic'
 
 export const generateMetadata = async (): Promise<Metadata> => {
-  requireFansPart('fantest', notFound)
-
   const metadata = pageMetadata(fantestPath, 'Fantest')
 
   // A visitor, such as a search engine, gets the page that is the same for everyone. What a
@@ -67,8 +63,6 @@ export default async function FantestPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  requireFansPart('fantest', notFound)
-
   const now = new Date()
   const { db } = getDatabase()
   const [quiz, supporter, parameters, archive, figures] = await Promise.all([

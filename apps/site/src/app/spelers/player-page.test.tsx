@@ -683,7 +683,7 @@ describe('the card Cijfers van de fans on the page of a player', () => {
     expect(bar.indexOf('Cijfers van de fans')).toBeLessThan(bar.indexOf('Loopbaan'))
   })
 
-  it('is not on the page, and not in the bar, for a player without ratings or while the Uitblinker is off', async () => {
+  it('is not on the page, and not in the bar, for a player without ratings', async () => {
     vi.mocked(loadPlayerPage).mockResolvedValue({ kind: 'found', page: player })
 
     const html = await render()

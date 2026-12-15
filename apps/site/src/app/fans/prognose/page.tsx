@@ -2,8 +2,7 @@ import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
 import { Heading, Page, Text } from '@fansite/design-system'
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
 import { logInPaths } from '#src/fans/log-in'
@@ -26,11 +25,7 @@ const areas = pageAreas({ after: ['side'], main: ['next', 'mine', 'points'] })
 // time, and the page must never be cached or indexed.
 export const dynamic = 'force-dynamic'
 
-export const generateMetadata = (): Metadata => {
-  requireFansPart('prognose', notFound)
-
-  return { robots: { follow: false, index: false }, title: 'Prognose' }
-}
+export const generateMetadata = (): Metadata => ({ robots: { follow: false, index: false }, title: 'Prognose' })
 
 /**
  * The page of the game Prognose: the matches to come that can be predicted now, each with its
@@ -45,8 +40,6 @@ export default async function PredictionPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  requireFansPart('prognose', notFound)
-
   const supporter = await currentSupporter()
 
   if (supporter?.disabledAt !== null && supporter !== undefined) {

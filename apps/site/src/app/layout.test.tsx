@@ -107,28 +107,17 @@ describe('RootLayout', () => {
     expect(html).toMatch(/<header class="hf-page-header"><a href="\/">/)
   })
 
-  it('has the item Fans between Spelers and Forum when accounts are on, and not when they are off', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-    const on = await render(
+  it('has the item Fans between Spelers and Forum', async () => {
+    const html = await render(
       <RootLayout shortcuts={null} subnav={null}>
         Inhoud
       </RootLayout>,
     )
 
-    expect(on).toMatch(/Spelers<\/a>.*<a [^>]*href="\/fans"[^>]*>Fans<\/a>.*Forum/)
-
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-    const off = await render(
-      <RootLayout shortcuts={null} subnav={null}>
-        Inhoud
-      </RootLayout>,
-    )
-
-    expect(off).not.toContain('href="/fans"')
+    expect(html).toMatch(/Spelers<\/a>.*<a [^>]*href="\/fans"[^>]*>Fans<\/a>.*Forum/)
   })
 
-  it('has the account button, the link Inloggen, in the header when accounts are on', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
+  it('has the account button, the link Inloggen, in the header', async () => {
     const html = await render(
       <RootLayout shortcuts={null} subnav={null}>
         Inhoud
@@ -141,22 +130,7 @@ describe('RootLayout', () => {
     expect(header).not.toContain('Mijn account')
   })
 
-  it('has no account button when accounts are off', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-    const html = await render(
-      <RootLayout shortcuts={null} subnav={null}>
-        Inhoud
-      </RootLayout>,
-    )
-
-    expect(html).not.toContain('Inloggen')
-    expect(html).not.toContain('/fans/inloggen')
-    expect(html).not.toContain('hf-account-button')
-  })
-
   it('draws the same header for everybody: nothing in the layout depends on who is logged in', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-
     const html = async () =>
       render(
         <RootLayout shortcuts={null} subnav={null}>

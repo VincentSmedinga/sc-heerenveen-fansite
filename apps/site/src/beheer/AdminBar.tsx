@@ -1,5 +1,3 @@
-import { fansParts, readFans } from '@fansite/shared/fans-env'
-
 import { sessionToken } from '#src/beheer/require-role'
 import { findSession } from '#src/beheer/sessions'
 import { getDatabase } from '#src/database'
@@ -20,8 +18,5 @@ export async function AdminBar() {
     return null
   }
 
-  const on = readFans()
-  const off = fansParts.filter((part) => !on[part])
-
-  return <AdminScreens firstName={session.firstName} off={off} role={session.role} />
+  return <AdminScreens firstName={session.firstName} role={session.role} />
 }

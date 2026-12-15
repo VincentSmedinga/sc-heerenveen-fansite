@@ -49,10 +49,6 @@ const openWindow: RatingWindow = {
 const names = async () => (await loadOpenGames(now)).map(({ game }) => game)
 
 beforeEach(() => {
-  for (const name of ['FANS_ACCOUNTS', 'FANS_PROGNOSE', 'FANS_UITBLINKER', 'FANS_VIER', 'FANS_FANTEST']) {
-    vi.stubEnv(name, 'on')
-  }
-
   vi.mocked(predictionMatches).mockReset()
   vi.mocked(predictionMatches).mockResolvedValue({ next: match, upcoming: [match] })
   vi.mocked(findRatingWindow).mockReset()
@@ -71,7 +67,6 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  vi.unstubAllEnvs()
   vi.restoreAllMocks()
 })
 
@@ -95,30 +90,6 @@ describe('the games that are open', () => {
   it('asks only for the games it is asked for', async () => {
     expect((await loadOpenGames(now, ['fjouwer', 'prognose'])).map(({ game }) => game)).toEqual(['prognose', 'fjouwer'])
     expect(findRatingWindow).not.toHaveBeenCalled()
-    expect(loadMonthQuiz).not.toHaveBeenCalled()
-  })
-
-  it.each([
-    ['FANS_PROGNOSE', 'prognose'],
-    ['FANS_UITBLINKER', 'uitblinker'],
-    ['FANS_VIER', 'fjouwer'],
-    ['FANS_FANTEST', 'fantest'],
-  ])('leaves out the game of %s while it is off', async (setting, game) => {
-    vi.stubEnv(setting, 'off')
-
-    const open = await names()
-
-    expect(open).toHaveLength(3)
-    expect(open).not.toContain(game)
-  })
-
-  it('lists nothing, and reads nothing, while accounts are off', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-
-    expect(await names()).toEqual([])
-    expect(predictionMatches).not.toHaveBeenCalled()
-    expect(findRatingWindow).not.toHaveBeenCalled()
-    expect(fjouwerMatch).not.toHaveBeenCalled()
     expect(loadMonthQuiz).not.toHaveBeenCalled()
   })
 

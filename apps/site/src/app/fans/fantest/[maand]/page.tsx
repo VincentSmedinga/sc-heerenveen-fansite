@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 
 import { CardLink, Heading, Link, Page, Text } from '@fansite/design-system'
-import { requireFansPart } from '@fansite/shared/fans-env'
 import { notFound } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
@@ -113,8 +112,6 @@ async function answersOf(
 }
 
 async function quizOf(slug: string) {
-  requireFansPart('fantest', notFound)
-
   const month = parseMonthSlug(slug)
   const quiz = month === undefined ? undefined : await loadQuiz(getDatabase().db, month.year, month.month)
 

@@ -7035,6 +7035,8 @@
 - **Alternatieven:** een lange branch `fans` met een branch per onderdeel.
   Die viel af: de migraties staan genummerd in één lijst en zouden botsen met elke migratie op `main`, acceptatie toont alleen `main`, en de controles, de releases en het opruimen gaan allemaal uit van `main`.
   \
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): deze beslissing vervalt.
+  Fans staat op elke omgeving aan, zonder instelling per onderdeel.
 
 ## Supporters krijgen een eigen account op de site, los van het forum
 
@@ -7111,6 +7113,9 @@
 - **Later:** zie _De links in het hoofdmenu staan op een telefoon dichter bij elkaar_ in `designsysteem.md` (21 november 2026): daar staat hoe breed het menu op een telefoon is.
 - **Later:** op 25 november 2026 toont `/fans` zodra een spel aan staat een kaart per spel, en heet de kaart voor een bezoeker "Doe mee" (zie _`/fans` toont per spel dat aan staat een kaart, met wat er speelt en wat van jou is_, #1646).
 - **Later:** zie _Een fan vraagt de inloglink op de pagina van het spel zelf_ (25 november 2026, #1660): zodra een spel aan staat, vervangt de witte kaart "Inloggen" de kaart "Doe mee".
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): Fans staat altijd in het hoofdmenu, en de balk heeft altijd de vier spellen.
+  De kaart "Wat komt er" en de kaart om alvast een account te maken zijn weg.
+  De lay-out roept `connection()` nog aan, zodat geen pagina tijdens de build wordt gemaakt.
 
 ## Een supporter maakt een account met een schermnaam en een e-mailadres
 
@@ -7379,6 +7384,7 @@
   Staan accounts uit, dan staat de knop er niet, ook niet als het teken in de browser staat.
 - **Waarom:** de kop is op een telefoon al vol; een naam van 20 tekens past er niet, en een ronde knop past bij de twee andere.
 - **Alternatieven:** de schermnaam als tekst in het menu (breekt op een telefoon); Inloggen als eigen item in het hoofdmenu of bij Fans.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): accounts kunnen niet meer uit staan, dus de knop staat op elke pagina.
 
 - **Datum:** 21 november 2026
 - **Besluit:** een test bewaakt dat geen bestand buiten `app/fans`, `fans`, `login` en het beheer de sessie van een supporter of het cookie noemt (`apps/site/src/public-pages.test.ts`).
@@ -7401,11 +7407,14 @@
 - **Waarom:** de herinnering hoort bij een spel, dus zonder Prognose heeft de keuze geen zin.
   De pagina laadt na het opslaan opnieuw, en een Notice bovenaan werkt hetzelfde met en zonder JavaScript.
 - **Alternatieven:** de bevestiging in het formulier, zoals bij "Naam in de standen" (de bevestiging staat dan ver van de kop van de pagina).
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de Prognose kan niet meer uit staan.
+  De Switch staat altijd in de kaart "Jouw gegevens", en `saveReminder` weigert niet meer om een instelling.
 
 - **Datum:** 21 november 2026
 - **Besluit:** de keuze staat als rij "Herinnering per e-mail" op de pagina "Alles wat we van je bewaren", ook als de Prognose uit staat; dan staat er "Nee".
 - **Waarom:** de pagina toont alles wat de site van het account bewaart, en de kolom bestaat altijd.
 - **Alternatieven:** de rij weglaten zolang de Prognose uit staat (de pagina toont dan minder dan er bewaard is).
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de Prognose kan niet meer uit staan, en de rij staat er zoals hier.
 
 ## De redactie beheert de accounts van supporters
 
@@ -7417,6 +7426,7 @@
 - **Waarom:** de redactie moet een naam die kwetst of misleidt kunnen weghalen, en een account dat misbruik maakt kunnen blokkeren.
   Dezelfde normalisatie als bij het aanmelden vindt ook de naam waarmee iemand iemand anders nadoet.
 - **Alternatieven:** zoeken op het begin van de naam (mist "xX_Tjalle_Xx"); een eigen vorm van zoeken (twee regels voor wat dezelfde naam is).
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): het item staat altijd in het menu van het beheer, en geen pagina of actie antwoordt nog "niet gevonden" om een instelling.
 
 - **Datum:** 21 november 2026
 - **Besluit:** het e-mailadres staat nergens in de lijst, en op de pagina van één account alleen voor de eigenaar.
@@ -7548,6 +7558,8 @@
 - **Alternatieven:** een cookiemelding met toestemming (niet nodig voor een noodzakelijk cookie, en ze hindert iedereen); een aparte pagina voor accounts (twee plekken die uit elkaar lopen).
 - **Let op:** de hash van het adres van een geblokkeerd account telt na 12 maanden niet meer, maar de rij verdwijnt pas bij de volgende aanmelding of controle van de redactie (`removeOldBlocks`).
   De tekst zegt dat zo.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): `/privacy` heeft altijd de tekst over het account, het cookie, de herinnering en de Fantest.
+  De pagina zonder accounts bestaat niet meer.
 
 ## De herinnering voor de Prognose gaat de dag voor de aftrap uit, met een afmeldlink zonder inloggen
 
@@ -7582,6 +7594,7 @@
   Een run die crasht tussen de rij en het bericht, stuurt niets: liever een bericht te weinig dan een dubbel bericht.
   Na drie mislukte berichten achter elkaar stopt de run met versturen, zodat een mailserver die niet antwoordt de import niet ophoudt; de volgende run probeert het opnieuw.
 - **Alternatieven:** de rij pas na het versturen maken (een crash daartussen stuurt het bericht dubbel); alleen een tijdvenster zonder bewaren (een herstart stuurt dan dubbel).
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de Prognose kan niet meer uit staan; de stap haalt de oude rijen weg zoals hier.
 
 ## De punten van de Prognose zijn die van de oude Fansite en worden bij het lezen berekend
 
@@ -7646,6 +7659,8 @@
 - **Later:** zie _De kaarten van de fans staan op elk scherm direct onder de uitslag_ (30 november 2026): op de pagina van een wedstrijd met verslag staat de kaart Prognose in de rij onder de uitslag, in de sectie "Van de fans".
 - **Later:** zie _De kaart Prognose staat op de pagina van een komende wedstrijd zolang het formulier openstaat, ook zonder voorspellingen_ (2 december 2026): de kaart Prognose heeft dan niet altijd iets te tonen.
   Een spel zonder iets te tonen heeft nog steeds geen kaart na de aftrap, en bij een komende wedstrijd waarvoor het formulier niet openstaat.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): er is geen spel meer dat uit kan staan.
+  Een kaart zonder iets te tonen blijft weg.
 
 - **Datum:** 21 november 2026
 - **Besluit:** de cijfers van de kaart Prognose komen uit één lezing per wedstrijd (`matchCrowd`), een minuut gecachet voor elk van de twee standen: voor de aftrap en vanaf de aftrap.
@@ -7737,6 +7752,7 @@
 - **Alternatieven:** een kaart per spel op de voorpagina; een persoonlijke kaart voor wie is ingelogd.
 - **Later:** op 25 november 2026 is de kaart Fans vervangen door een kleine kaart per open spel, en is `OpenGameList` weg (zie _Elk open spel heeft een kleine kaart op de voorpagina, onder het forum_, #1645).
   De kaarten blijven openbaar, voor iedereen gelijk en zonder cookie.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): er is geen instelling meer voor accounts of voor een spel.
 
 ## De regels van alle spellen staan op één pagina
 
@@ -7747,6 +7763,7 @@
   Ze staat niet in de balk met spellen van Fans, maar is te bereiken met "Spelregels van alle spellen" op `/fans`, met "Spelregels" onder het formulier van de Prognose, op de kaarten met de punten en de voorspellingen, en onder de stand.
 - **Waarom:** een supporter zoekt de regels op één plek, en een onderdeel dat uit staat, hoort er niet te staan.
 - **Alternatieven:** een regelpagina per spel.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): elke kaart staat er altijd, met zijn link in de balk "Op deze pagina".
 
 - **Datum:** 22 november 2026
 - **Besluit:** de telling en het voorbeeld op de pagina komen uit dezelfde getallen als de punten zelf: de tabel uit `pointsPerPart` en de vijf voorbeeldvoorspellingen uit `predictionPoints` (`apps/site/src/fans/prediction-rules.ts`).
@@ -7771,6 +7788,8 @@
 - **Alternatieven:** het gemiddelde van de wedstrijdgemiddelden (een wedstrijd met weinig cijfers weegt dan even zwaar); geen drempel; de kaart tonen met een lijst wedstrijden maar zonder seizoen.
 - **Let op:** het getal komt uit `match_player_ratings` en `old_season_ratings` (#1465) en wordt in `apps/site/src/player-ratings.ts` berekend, op één plek, zodat de ranglijst (#1474) en de wedstrijdpagina (#1467) hetzelfde kunnen gebruiken.
   De pagina leest de cijfers van een speler via al zijn rijen in `players`, zodat een speler met meer dan één seizoen één lijst krijgt.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de kaart hangt niet meer aan een instelling.
+  Een speler zonder seizoen om te tonen heeft nog steeds geen kaart.
 
 ## De kaart "Wat supporters toen voorspelden" staat bij de oude wedstrijden, achter de schakelaar van de Prognose
 
@@ -7787,6 +7806,8 @@
 - **Later:** zie _De kaarten van de fans staan op elk scherm direct onder de uitslag_ (30 november 2026): de kaart staat in de rij onder de uitslag, voor de opstelling.
 - **Later:** zie _De gespeelde eindstand staat altijd als gemarkeerde rij in de lijst van de Prognose_ (4 december 2026): de kaart markeert nu de gespeelde eindstand, met de winst, het gelijkspel of het verlies in de regel erboven.
   Een gespeelde eindstand met minder dan drie voorspellingen staat niet meer onder "anders", maar in een eigen rij.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de schakelaar is weg.
+  Een wedstrijd zonder oude voorspellingen heeft nog steeds geen kaart.
 
 ## De kaart Uitblinker staat bij de oude wedstrijden, achter de schakelaar van de Uitblinker
 
@@ -7804,6 +7825,7 @@
   Een spel dat uit staat of niets te tonen heeft, laat dan geen lege kaart achter.
 - **Alternatieven:** één kaart Fans met drie delen.
 - **Later:** zie _De kaarten van de fans staan op elk scherm direct onder de uitslag_ (30 november 2026): de kaarten staan in de rij onder de uitslag, voor de opstelling, in dezelfde volgorde.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): een spel kan niet meer uit staan; een kaart zonder iets te tonen blijft weg.
 
 - **Datum:** 22 november 2026
 - **Besluit:** de pagina van een wedstrijd van de oude Fansite (`dataSource` is `oude-fansite`) toont de kaart Uitblinker met de cijfers van toen, vóór de kaart Prognose.
@@ -7823,6 +7845,8 @@
 - **Alternatieven:** alleen de uitblinker tonen, zonder tabel; de cijfers op de kaart van de Prognose zetten.
 - **Later:** sinds _De wedstrijdpagina toont de nieuwe cijfers pas als het venster sluit_ (22 november 2026) heeft ook een nieuwe wedstrijd deze kaart, zonder bronregel, en lezen beide dezelfde tabel en dezelfde tabelweergave.
 - **Later:** zie _De trainer staat als laatste regel in de tabel met gemiddelden_ (22 november 2026): de trainer staat nu als laatste regel in de tabel van de kaart, met de cijfers van toen en dezelfde bronregel.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de schakelaar is weg.
+  Een wedstrijd zonder cijfers heeft nog steeds geen kaart.
 
 ## Een supporter geeft elke speler van de laatste wedstrijd die 30 minuten of langer speelde een cijfer
 
@@ -7876,6 +7900,7 @@
 - **Waarom:** de pagina's lezen zo één kleine tabel, voor oude en nieuwe cijfers samen, zoals #1465 het bedoelde.
   De run draait elk kwartier, en het venster sluit op een aanvang.
 - **Alternatieven:** een eigen cron-taak naast de import (nog een proces om te bewaken); de gemiddelden elke keer uit `player_ratings` uitrekenen.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de stap vraagt niet meer of een onderdeel aan staat.
 
 ## De pagina van de Uitblinker bewaart niets halverwege en laat na het opslaan alleen de eigen cijfers zien
 
@@ -7914,6 +7939,7 @@
   De trainer staat er niet in; die komt met #1479.
 - **Later:** zie _De trainer staat als laatste regel in de tabel met gemiddelden_ (22 november 2026): de trainer staat nu als laatste regel in de tabel met gemiddelden, op de wedstrijdpagina en op `/fans/uitblinker`.
 - **Later:** zie _Op de pagina Uitblinker staat altijd de kaart Eerdere winnaars_ (25 november 2026): de sterke kaart "Eerdere winnaars" vervangt de zachte kaart en staat er altijd, ook zonder uitblinker.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de schakelaar is weg: de kaart staat bij nieuwe en bij oude wedstrijden.
 
 ## Spelers › Cijfers rangschikt de seizoencijfers, en de Uitblinker van het jaar heeft een eigen pagina
 
@@ -7944,6 +7970,7 @@
 - **Later:** sinds 25 november 2026 toont de tabel eerst vijf spelers, met de rest achter een uitklapper (zie _De ranglijst van de fans op Spelers › Cijfers toont de top 5_, #1647).
 - **Later:** zie _Op de pagina Uitblinker staat altijd de kaart Eerdere winnaars_ (25 november 2026): de sterke kaart "Eerdere winnaars" vervangt de zachte kaart en staat er altijd, ook zonder uitblinker.
 - **Later:** zie _De kaart Cijfers van de fans volgt het seizoen van de pagina_ (26 november 2026): de eigen seizoenkeuze en `?seizoen=` zijn weg.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de kaart en de pagina hangen niet meer aan een instelling.
 
 ## De hoofdtrainer krijgt in de Uitblinker een cijfer, als laatste groep van het formulier
 
@@ -7985,6 +8012,7 @@
 - **Let op:** de cijfers van de trainer (#1478) hebben dezelfde regel nodig; die komt bij dat issue of bij #1479.
   Mislukt de herberekening na het blokkeren of vrijgeven, dan klopt het gemiddelde tot de volgende import niet, want de herberekening staat na de transactie van de redactie en `closeRatingWindows` schrijft een gesloten venster niet opnieuw.
 - **Later:** zie _De trainer staat als laatste regel in de tabel met gemiddelden_ (22 november 2026): de cijfers van de trainer volgen dezelfde regel.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de herberekening hangt niet meer aan een instelling.
 
 ## De Uitblinker van het jaar is de speler met het hoogste seizoencijfer, ook voor de oude seizoenen
 
@@ -8021,6 +8049,7 @@
 - **Waarom:** zo krijgt de trainer dezelfde behandeling als de spelers, zonder dat de prijs voor de uitblinker bij hem terechtkomt, en de blokkade houdt het gemiddelde schoon voor wie ook de trainer een cijfer gaf.
 - **Alternatieven:** een eigen kaart voor de trainer; de trainer bij de spelers in de tabel zetten.
 - **Let op:** het seizoencijfer van de trainer en een ranglijst van trainers zijn er niet; daar is geen ontwerp voor.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): het cijfer voor de trainer hangt niet meer aan een instelling.
 
 ## De tabel van de Uitblinker staat op gemiddelde, de beste bovenaan
 
@@ -8066,6 +8095,8 @@
 - **Later:** zie _De redactie schrijft de Fantest in het beheer, en een ingevulde quiz is vergrendeld_ (25 november 2026): #1481 is gebouwd, en het archief toont alleen de quizzen van de oude Fansite.
   Zie ook _Een supporter doet de Fantest van de maand één keer_ (25 november 2026): `/fans/fantest` heet nu "Fantest", met de quiz van de maand boven het archief, en is voor een ingelogde supporter noindex en persoonlijk.
 - **Later:** sinds 25 november 2026 staan ook de gesloten maanden van de redactie in de lijst en onder hetzelfde adres, met de uitslag eerst (zie _Een gesloten maand van de Fantest opent met de uitslag_).
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): het archief staat altijd open: de lijst, elke maandpagina en de actie.
+  Het menu-item staat er altijd, en de pagina's staan in de sitemap.
 
 ## De tabel van de telling heeft de uitkomsten als rijen
 
@@ -8143,6 +8174,8 @@
   Pas vanaf de aftrap tonen houdt de eigen keuze een eigen keuze.
 - **Alternatieven:** de aantallen ook vóór de aftrap tonen (iedereen kiest dan hetzelfde als de massa); de geërfde vier niet meetellen (dan telt een fan die niet opnieuw koos niet mee, terwijl zijn vier bij de aftrap stond).
 - **Later:** zie _De volledige naam, behalve op het veld en de vakjes van Fjouwer_ (28 november 2026): de kaart toont van elke speler de volledige naam.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): een spel kan niet meer uit staan.
+  Een wedstrijd zonder vier heeft nog steeds geen kaart.
 
 ## De kop van de kaart Jouw voorspellingen is het totaal
 
@@ -8211,6 +8244,7 @@
   Een voorbeeld dat in een test staat en niet op de pagina, of andersom, loopt vroeg of laat uiteen.
 - **Alternatieven:** de voorbeelden in de testbestanden laten en de pagina met de hand overtypen (loopt uiteen); een eigen pagina per spel (meer plekken om bij te houden).
 - **Let op:** de kaart linkt naar de stand (#1473), en de pagina van de stand linkt terug met "Spelregels".
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de kaart en zijn link staan er altijd.
 
 ## De spelerspagina toont wat een speler deed tegen ons, uit onze eigen verslagen
 
@@ -8285,6 +8319,8 @@
 - **Later:** _Fans staat in het hoofdmenu zodra accounts aan staan_ hierboven zegt dat `/fans` een kaart heeft om alvast een account te maken; die kaart is er alleen nog voor een bezoeker zonder sessie.
 - **Later:** zolang een spel aan staat, heet die kaart sinds 25 november 2026 "Doe mee" (zie _`/fans` toont per spel dat aan staat een kaart, met wat er speelt en wat van jou is_, #1646).
 - **Later:** zie _Een fan vraagt de inloglink op de pagina van het spel zelf_ (25 november 2026, #1660): zodra een spel aan staat, krijgt een bezoeker de witte kaart "Inloggen" in plaats van de kaart met twee knoppen.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de kaart om een account te maken is ook voor een bezoeker weg, want er zijn altijd spellen.
+  Een bezoeker zonder sessie krijgt de witte kaart "Inloggen".
 
 ## Op het veld van een wedstrijd staat een speler met zijn beginletter als een naamgenoot in dezelfde jaren speelde
 
@@ -8520,6 +8556,7 @@
 - **Alternatieven:** een lichtere pagina met alleen de staat, één zin en een link per spel.
 - **Later:** zie _Een fan vraagt de inloglink op de pagina van het spel zelf_ (25 november 2026, #1660): de kaart "Doe mee" is de witte kaart "Inloggen".
 - **Later:** zie _`/fans` staat in twee gelijke kolommen, met de kaarten in rijen van twee_ (5 december 2026): de kaarten staan niet meer in een of twee kolommen van `CardColumns`, maar in rijen van twee in het raster van de pagina.
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de vier spellen staan er op elke omgeving, en "Wat komt er" bestaat niet meer.
 
 ## `/fans` blijft vindbaar voor zoekmachines, ook met de korte standen
 
@@ -10484,6 +10521,8 @@
   Stond de kaart om in te loggen naast Prognose, dan schoven alle spellen na het inloggen een plek op.
   De subpagina's hebben een formulier of een lange lijst, en die hebben de brede kolom nodig.
 - **Alternatieven:** vaste kolommen, met Prognose en Uitblinker links en Fjouwer en Fantest rechts (dan kan een kolom leeg blijven als spellen uit staan); de kaarten om en om links en rechts over de hele breedte met `CardColumns` (dan laat een korte kaart een gat onder zich); ook de subpagina's in twee gelijke kolommen (dat verandert het goedgekeurde ontwerp van vijf pagina's); de eerste helft links en de rest rechts, in een cel per kolom (dan staan de kaarten in een kolom 1 rem uit elkaar, en 2 rem tussen de helften); een oneven laatste kaart over de hele breedte (dan is een enkele kaart zo breed als de pagina); de kaart om in te loggen in de rij met de spellen (dan wisselen de spellen na het inloggen van kolom); de kaart om in te loggen over de hele breedte (dan is het formulier zo breed als de pagina).
+- **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de spellen kunnen niet meer uit staan.
+  De kaart om in te loggen staat altijd in een eigen rij.
 
 ## Herkomst door de jaren en Leeftijd van de selectie tellen de selectie zoals Spelers die toont
 
@@ -11635,3 +11674,18 @@
 - **Waarom:** een los vel of een doorgestuurde pdf moet te herleiden zijn.
 - **Nadeel:** een nieuwe parameter met een geheime code staat op papier tot hij in de lijst komt.
 - **Alternatieven:** vertrouwen op de voettekst van de browser (die staat niet altijd aan); ook de datum afdrukken; alleen bekende parameters meenemen (dan verdwijnt een nieuwe keuze ongemerkt van papier).
+
+## Fans staat op elke omgeving aan, zonder instelling per onderdeel
+
+- **Datum:** 16 december 2026
+- **Besluit:** de vijf schakelaars van Fans verdwijnen, ook `FANS_ACCOUNTS` (#2149).
+  Fans staat op elke omgeving aan en gaat met de rest van de site live.
+  Een onderdeel uitzetten kan daarna alleen met een wijziging en een release.
+  - **De code:** pagina's, acties, menu's, kaarten, de import en de mail vragen niet meer of een onderdeel aan staat.
+    Een oude regel in de omgeving leest niemand meer, met welke waarde ook.
+  - **Alleen voor de stand zonder spellen:** de kaarten "Wat komt er" en "Maak alvast een account" op `/fans` en de zin op Mijn account dat er nog geen spel is, zijn weg.
+  - **De herinnering:** `FANS_REMINDER_SECRET`, `FANS_REMINDER_HOUR` en `FANS_REMINDER_LIMIT` blijven.
+  - **Per verzoek:** de lay-out roept `connection()` nog aan, zodat geen pagina tijdens de build wordt gemaakt.
+- **Waarom:** de spellen werken niet zonder accounts, en het hele hoofdstuk gaat met de site live.
+  Zo is er één stand om te testen, en heeft productie geen regel nodig die iemand kan vergeten.
+- **Alternatieven:** alleen de vier schakelaars van de spellen weghalen en `FANS_ACCOUNTS` houden als noodrem; de schakelaars houden en ze op productie aanzetten.

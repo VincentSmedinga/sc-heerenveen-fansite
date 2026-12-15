@@ -2,8 +2,7 @@ import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
 import { Button, Card, Field, Form, Heading, Page, SeasonPicker, Select, Text } from '@fansite/design-system'
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 
 import { logInPaths } from '#src/fans/log-in'
 import {
@@ -25,11 +24,7 @@ const areas = pageAreas({ main: ['stand'] })
 // Render on each request: the session is not known at build time, and the page is not indexed.
 export const dynamic = 'force-dynamic'
 
-export const generateMetadata = (): Metadata => {
-  requireFansPart('prognose', notFound)
-
-  return { robots: { follow: false, index: false }, title: 'Stand Prognose' }
-}
+export const generateMetadata = (): Metadata => ({ robots: { follow: false, index: false }, title: 'Stand Prognose' })
 
 /** A match as the list says it: the clubs with the result. */
 const matchText = (match: RankedMatch) => `${match.home} – ${match.away} ${match.homeGoals}–${match.awayGoals}`
@@ -47,8 +42,6 @@ export default async function StandPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  requireFansPart('prognose', notFound)
-
   const supporter = await currentSupporter()
 
   if (supporter !== undefined && supporter.disabledAt !== null) {

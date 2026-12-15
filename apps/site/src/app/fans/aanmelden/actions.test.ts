@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { confirm, confirmCode, newCode, signUp } from './actions'
+import { newCode } from './actions'
 
 const { getDatabase, handleNewCode, sendSignUpMail } = vi.hoisted(() => ({
   getDatabase: vi.fn(() => {
@@ -30,28 +30,12 @@ vi.mock('next/server', () => ({ after: vi.fn() }))
 
 afterEach(() => vi.unstubAllEnvs())
 
-describe('the actions of signing up, with accounts off', () => {
-  it.each([
-    ['confirm', () => confirm('token')],
-    ['confirmCode', () => confirmCode('ref', new FormData())],
-    ['newCode', () => newCode('ref')],
-    ['signUp', () => signUp({ errors: {}, values: { email: '', screenName: '' } }, new FormData())],
-  ])('answer "not found" from %s, read nothing and mail nothing', async (_name, action) => {
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-
-    await expect(action()).rejects.toThrow('NEXT_NOT_FOUND')
-    expect(getDatabase).not.toHaveBeenCalled()
-    expect(sendSignUpMail).not.toHaveBeenCalled()
-  })
-})
-
 describe('newCode', () => {
   it.each([
     ['sent', 'nieuw'],
     ['wait', 'wacht'],
     ['limited', 'limiet'],
   ])('leads to the page with the words for %s', async (answer, melding) => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
     getDatabase.mockReturnValueOnce({ db: {} } as never)
     handleNewCode.mockResolvedValueOnce({ answer })
     await newCode('ref')
@@ -60,7 +44,6 @@ describe('newCode', () => {
   })
 
   it('leads to the page of a link that does not work for a request that is gone', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
     getDatabase.mockReturnValueOnce({ db: {} } as never)
     handleNewCode.mockResolvedValueOnce({ answer: 'gone' })
     vi.mocked(redirect).mockClear()

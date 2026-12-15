@@ -9,7 +9,6 @@ import { compact } from '#src/beheer/density'
 import { quizFormId } from '#src/beheer/form-ids'
 import { parseItemId } from '#src/beheer/items'
 import { type AdminQuiz, findQuiz, monthPassed } from '#src/beheer/quizzes'
-import { requireFantest } from '#src/beheer/require-fantest'
 import { requireRole } from '#src/beheer/require-role'
 import { SaveButtons } from '#src/beheer/SaveButtons'
 import { getDatabase } from '#src/database'
@@ -34,7 +33,6 @@ type Props = {
 // preview. The notices about publishing and the lock show only when the quiz is in that state.
 export default async function QuizPage({ params, searchParams }: Props) {
   await requireRole(...adminRoles)
-  requireFantest()
 
   const id = parseItemId((await params).id)
   const quiz = id === undefined ? undefined : await findQuiz(getDatabase().db, id)

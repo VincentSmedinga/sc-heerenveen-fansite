@@ -1,8 +1,5 @@
 'use server'
 
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound } from 'next/navigation'
-
 import { getDatabase } from '#src/database'
 import {
   clubsOf,
@@ -25,8 +22,6 @@ import { requireSupporter } from '#src/fans/require-supporter'
  * errors per field, the values that were typed, and whether it stored them.
  */
 export async function savePredictionAction(_previous: PredictionState, formData: FormData): Promise<PredictionState> {
-  requireFansPart('prognose', notFound)
-
   const { supporterId } = await requireSupporter({ from: predictionPath })
   const { db } = getDatabase()
   const matchId = Number(formData.get(matchField))

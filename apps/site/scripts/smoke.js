@@ -41,8 +41,6 @@ if (databaseUrl === undefined) {
 
 const port = process.env['SMOKE_PORT'] ?? '3123'
 const origin = `http://127.0.0.1:${port}`
-// The settings of the parts of the chapter Fans, which withServer() sets or leaves out.
-const fansSettings = ['FANS_ACCOUNTS', 'FANS_PROGNOSE', 'FANS_UITBLINKER', 'FANS_VIER', 'FANS_FANTEST']
 
 // Made-up settings of the mail server, for the servers that need them to start. Nothing here
 // sends mail.
@@ -844,18 +842,14 @@ async function withEmptyDatabase(checks) {
  * made-up mail settings, runs the checks and always stops the server again. The checks get the
  * server and a function that returns what the server has written to its log so far.
  */
-async function withServer({ database, fans = 'on', siteEnv, smtp = true }, checks) {
+async function withServer({ database, siteEnv, smtp = true }, checks) {
   const env = { ...process.env, DATABASE_URL: database, HOSTNAME: '127.0.0.1', PORT: port }
   delete env['SITE_ENV']
 
-  // The checks run with every part of Fans on, like CI and .env.example.
-  // `fans: 'off'` leaves the settings out, which is how the host starts production
-  // (see docs/acceptatieomgeving.md).
-  for (const name of fansSettings) {
-    delete env[name]
-
-    if (fans === 'on') {
-      env[name] = 'on'
+  // Fans needs no setting, so the checks run without any FANS_ line, whatever this shell has.
+  for (const name of Object.keys(env)) {
+    if (name.startsWith('FANS_')) {
+      delete env[name]
     }
   }
 
@@ -2759,78 +2753,15 @@ await withServer({ database: unreachable.href, siteEnv: 'acceptance' }, async (s
   assert.equal(server.exitCode, null, 'the server must keep running')
 })
 
-// With every part of Fans off, which is production until the owner changes a line, the chapter
-// isn't there: /fans answers "not found" and the rest of the site works. The other side is
-// checked too, so that it can't pass just because nothing is built: the same page must be there
-// when accounts are on, and the menu then has Fans.
+// The chapter Fans is there without a single FANS_ line in the environment (see withServer):
+// the page answers 200, the menu has Fans and the pages of the games are built.
 await withEmptyDatabase((database) =>
-  withServer({ database, fans: 'off', siteEnv: 'acceptance' }, async (server) => {
-    await waitUntilUp(server)
-    assert.equal((await fetch(`${origin}/fans`)).status, 404, '/fans must be "not found" with every part off')
-    const home = await fetch(origin)
-
-    assert.equal(home.status, 200)
-    assert.doesNotMatch(await home.text(), /href="\/fans"/, 'the main menu must not have Fans with every part off')
-    assert.equal(
-      (await fetch(`${origin}/fans/prognose`)).status,
-      404,
-      '/fans/prognose must be "not found" with Prognose off',
-    )
-    assert.equal(
-      (await fetch(`${origin}/fans/prognose/stand`)).status,
-      404,
-      '/fans/prognose/stand must be "not found" with Prognose off',
-    )
-    assert.equal(
-      (await fetch(`${origin}/fans/uitblinker`)).status,
-      404,
-      '/fans/uitblinker must be "not found" with Uitblinker off',
-    )
-    assert.equal(
-      (await fetch(`${origin}/fans/uitblinker/van-het-jaar`)).status,
-      404,
-      '/fans/uitblinker/van-het-jaar must be "not found" with Uitblinker off',
-    )
-    assert.equal(
-      (await fetch(`${origin}/fans/fantest`)).status,
-      404,
-      '/fans/fantest must be "not found" with Fantest off',
-    )
-    assert.equal(
-      (await fetch(`${origin}/fans/fantest/2003-05`)).status,
-      404,
-      'a month of the Fantest must be "not found" with Fantest off',
-    )
-    assert.equal(
-      (await fetch(`${origin}/fans/fantest/ranglijst`)).status,
-      404,
-      '/fans/fantest/ranglijst must be "not found" with Fantest off',
-    )
-    assert.equal(
-      (await fetch(`${origin}/fans/fjouwer`)).status,
-      404,
-      '/fans/fjouwer must be "not found" with Fjouwer off',
-    )
-    assert.equal(
-      (await fetch(`${origin}/fans/fjouwer/stand`)).status,
-      404,
-      '/fans/fjouwer/stand must be "not found" with Fjouwer off',
-    )
-    assert.equal(
-      (await fetch(`${origin}/fans/spelregels`)).status,
-      404,
-      '/fans/spelregels must be "not found" with every part off',
-    )
-  }),
-)
-
-await withEmptyDatabase((database) =>
-  withServer({ database, fans: 'on', siteEnv: 'acceptance' }, async (server) => {
+  withServer({ database, siteEnv: 'acceptance' }, async (server) => {
     await waitUntilUp(server)
     const response = await fetch(`${origin}/fans`)
     const html = await response.text()
 
-    assert.equal(response.status, 200, '/fans must be there with the parts on')
+    assert.equal(response.status, 200, '/fans must answer 200 without a FANS_ line')
     assert.match(html, /<h1[^>]*>Fans<\/h1>/)
     assert.match(html, /<a [^>]*href="\/fans"[^>]*>Fans<\/a>/, 'the main menu must have Fans')
     assert.equal(response.headers.get('cache-control'), 'no-store')
@@ -2839,7 +2770,7 @@ await withEmptyDatabase((database) =>
     const prediction = await fetch(`${origin}/fans/prognose`)
     const predictionHtml = await prediction.text()
 
-    assert.equal(prediction.status, 200, '/fans/prognose must be there with Prognose on')
+    assert.equal(prediction.status, 200, '/fans/prognose must be there')
     assert.match(predictionHtml, /<h1[^>]*>Prognose<\/h1>/)
     assert.match(predictionHtml, /Voorspel de rust- en eindstand van de komende wedstrijden van sc Heerenveen\./)
     // A card for each of the three matches to come, with an anchor of its own (#1907): the
@@ -2885,7 +2816,7 @@ await withEmptyDatabase((database) =>
 
     const ranking = await fetch(`${origin}/fans/prognose/stand`)
 
-    assert.equal(ranking.status, 200, '/fans/prognose/stand must be there with Prognose on')
+    assert.equal(ranking.status, 200, '/fans/prognose/stand must be there')
     assert.match(await ranking.text(), /<h1[^>]*>Stand Prognose<\/h1>/)
     assert.equal(prediction.headers.get('cache-control'), 'no-store')
     assert.equal(prediction.headers.get('x-robots-tag'), 'noindex, nofollow')
@@ -2895,7 +2826,7 @@ await withEmptyDatabase((database) =>
     const rating = await fetch(`${origin}/fans/uitblinker`)
     const ratingHtml = await rating.text()
 
-    assert.equal(rating.status, 200, '/fans/uitblinker must be there with Uitblinker on')
+    assert.equal(rating.status, 200, '/fans/uitblinker must be there')
     assert.match(ratingHtml, /<h1[^>]*>Uitblinker<\/h1>/)
     assert.match(ratingHtml, /<h2[^>]*>Zo werkt het<\/h2>/)
     // The earlier winners are there without a match too, with the link to the year.
@@ -2909,7 +2840,7 @@ await withEmptyDatabase((database) =>
     const yearWinners = await fetch(`${origin}/fans/uitblinker/van-het-jaar`)
     const yearWinnersHtml = await yearWinners.text()
 
-    assert.equal(yearWinners.status, 200, '/fans/uitblinker/van-het-jaar must be there with Uitblinker on')
+    assert.equal(yearWinners.status, 200, '/fans/uitblinker/van-het-jaar must be there')
     assert.match(yearWinnersHtml, /<h1[^>]*>Uitblinker van het jaar<\/h1>/)
     assert.match(yearWinnersHtml, /<h2[^>]*>Uitblinker \d{4}\/\d{2}<\/h2>/)
     assert.match(yearWinnersHtml, /Deze spelers kregen van jullie de hoogste gemiddelde cijfers:/)
@@ -2919,7 +2850,7 @@ await withEmptyDatabase((database) =>
     // The page of the Fantest: the empty database has no quiz of this month and no archive.
     const fantest = await fetch(`${origin}/fans/fantest`)
 
-    assert.equal(fantest.status, 200, '/fans/fantest must be there with Fantest on')
+    assert.equal(fantest.status, 200, '/fans/fantest must be there')
     const fantestHtml = await fantest.text()
 
     assert.match(fantestHtml, /<h1[^>]*>Fantest<\/h1>/)
@@ -2936,7 +2867,7 @@ await withEmptyDatabase((database) =>
 
     const fantestRanking = await fetch(`${origin}/fans/fantest/ranglijst`)
 
-    assert.equal(fantestRanking.status, 200, '/fans/fantest/ranglijst must be there with Fantest on')
+    assert.equal(fantestRanking.status, 200, '/fans/fantest/ranglijst must be there')
     assert.match(await fantestRanking.text(), /<h1[^>]*>Ranglijst Fantest<\/h1>/)
     assert.equal(fantestRanking.headers.get('x-robots-tag'), 'noindex, nofollow')
     // The card of the game on Fans, with its way to the page.
@@ -2951,7 +2882,7 @@ await withEmptyDatabase((database) =>
     const four = await fetch(`${origin}/fans/fjouwer`)
     const fourHtml = await four.text()
 
-    assert.equal(four.status, 200, '/fans/fjouwer must be there with Fjouwer on')
+    assert.equal(four.status, 200, '/fans/fjouwer must be there')
     assert.match(fourHtml, /<h1[^>]*>Fjouwer<\/h1>/)
     assert.match(fourHtml, /<h2[^>]*>Jouw vier<\/h2>/)
     assert.match(fourHtml, /Log in om je vier te kiezen/)
@@ -2960,7 +2891,7 @@ await withEmptyDatabase((database) =>
 
     const fourRanking = await fetch(`${origin}/fans/fjouwer/stand`)
 
-    assert.equal(fourRanking.status, 200, '/fans/fjouwer/stand must be there with Fjouwer on')
+    assert.equal(fourRanking.status, 200, '/fans/fjouwer/stand must be there')
     assert.match(await fourRanking.text(), /<h1[^>]*>Stand Fjouwer<\/h1>/)
     // The scoring is public and the same for everybody; the points of a four are not there.
     assert.match(fourHtml, /<h2[^>]*>Punten<\/h2>/)

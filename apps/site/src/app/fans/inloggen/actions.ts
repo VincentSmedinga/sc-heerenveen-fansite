@@ -1,7 +1,6 @@
 'use server'
 
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 import { after } from 'next/server'
 
 import type { LogInState } from '#src/fans/log-in-form'
@@ -15,16 +14,13 @@ import { type ConfirmResult, confirmWithCode, confirmWithLink } from '#src/fans/
 import { sendLogInMail, sendMailCeilingMail } from '#src/fans/sign-up-mail'
 
 // The actions of logging in, which a visitor without a session may call. routes.test.ts names
-// this file as open. Each one does nothing while accounts are off: it answers "not found"
-// before it reads anything. The page to go back to comes from the form, so each action checks
-// it again with returnPathOf before it follows it.
+// this file as open. The page to go back to comes
+// from the form, so each action checks it again with returnPathOf before it follows it.
 
 const goneLink = `${logInPaths.confirm}?fout=link`
 
 /** Logs in with the link: the page of the link binds its token and the page to go back to. */
 export async function confirm(token: string, returnTo: string | undefined) {
-  requireFansPart('accounts', notFound)
-
   await land(
     typeof token === 'string' ? await confirmWithLink(getDatabase().db, token) : { answer: 'gone' },
     returnPathOf(returnTo),
@@ -34,8 +30,6 @@ export async function confirm(token: string, returnTo: string | undefined) {
 
 /** Logs in with the code from the mail, on the page "Kijk in je mail", which binds `ref`. */
 export async function confirmCode(ref: string, returnTo: string | undefined, formData: FormData) {
-  requireFansPart('accounts', notFound)
-
   const code = formData.get('code')
   const back = returnPathOf(returnTo)
   const result: ConfirmResult =
@@ -56,8 +50,6 @@ export async function confirmCode(ref: string, returnTo: string | undefined, for
  * address.
  */
 export async function requestLogIn(_previous: LogInState, formData: FormData): Promise<LogInState> {
-  requireFansPart('accounts', notFound)
-
   const email = formData.get('e-mail')
   const value = typeof email === 'string' ? email : ''
   const back = returnPathOf(formData.get(returnParameter))

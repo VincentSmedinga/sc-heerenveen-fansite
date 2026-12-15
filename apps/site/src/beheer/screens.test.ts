@@ -20,19 +20,6 @@ describe('the screens of the admin', () => {
     expect(screensFor('editor').map(({ label }) => label)).toEqual([...withSupporters, 'Mijn account'])
   })
 
-  it('hides the supporters while the accounts are off', () => {
-    const off = ['accounts', 'fantest'] as const
-    const rest = work.filter((label) => label !== 'Fantest')
-
-    expect(screensFor('editor', off).map(({ label }) => label)).toEqual([...rest, 'Mijn account'])
-    expect(screensFor('owner', off).map(({ label }) => label)).toEqual([...rest, 'Accounts', 'Mijn account'])
-  })
-
-  it('hides the Fantest while it is off, for every role', () => {
-    expect(screensFor('author', ['fantest']).map(({ label }) => label)).toEqual(['Beheer', 'Artikelen', 'Mijn account'])
-    expect(screensFor('editor', ['fantest']).map(({ label }) => label)).not.toContain('Fantest')
-  })
-
   it('shows the owner every screen, the accounts too', () => {
     expect(screensFor('owner').map(({ label }) => label)).toEqual([...withSupporters, 'Accounts', 'Mijn account'])
   })

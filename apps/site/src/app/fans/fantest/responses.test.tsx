@@ -85,8 +85,6 @@ afterAll(async () => {
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date('2026-11-25T12:00:00Z'), toFake: ['Date'] })
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_FANTEST', 'on')
   vi.stubEnv('SITE_ENV', 'local')
   currentSupporter.mockResolvedValue({ disabledAt: null, id: supporterId })
 })

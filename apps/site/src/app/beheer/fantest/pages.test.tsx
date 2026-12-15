@@ -12,7 +12,6 @@ import { loadArchive, loadQuiz } from '#src/fans/fantest-months'
 
 import QuizPage from './[id]/page'
 import PreviewPage from './[id]/voorbeeld/page'
-import NewQuizPage from './nieuw/page'
 import QuizzesPage from './page'
 
 const { requireRole } = vi.hoisted(() => ({ requireRole: vi.fn() }))
@@ -40,8 +39,6 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_FANTEST', 'on')
   await database.pool.query('DELETE FROM audit_log')
   await database.pool.query('DELETE FROM quizzes')
   await database.db.delete(adminUsers)
@@ -147,14 +144,5 @@ describe('the pages of the Fantest in the admin', () => {
   it('say "niet gevonden" for a number that is no quiz of the editors', async () => {
     await expect(QuizPage({ params: params('999999'), searchParams: none })).rejects.toThrow('not found')
     await expect(PreviewPage({ params: params('abc') })).rejects.toThrow('not found')
-  })
-
-  it('say "niet gevonden" while the Fantest is off', async () => {
-    vi.stubEnv('FANS_FANTEST', 'off')
-
-    await expect(QuizzesPage({ searchParams: none })).rejects.toThrow('not found')
-    await expect(NewQuizPage()).rejects.toThrow('not found')
-    await expect(QuizPage({ params: params(), searchParams: none })).rejects.toThrow('not found')
-    await expect(PreviewPage({ params: params() })).rejects.toThrow('not found')
   })
 })

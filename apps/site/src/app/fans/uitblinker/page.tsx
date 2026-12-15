@@ -3,8 +3,7 @@ import type { ReactNode } from 'react'
 
 import { seasonOf } from '@fansite/db/season'
 import { Heading, Page, Text } from '@fansite/design-system'
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
 import { logInPaths } from '#src/fans/log-in'
@@ -34,11 +33,7 @@ const areas = pageAreas({ after: ['side'], main: ['rate'] })
 // the page must never be cached or indexed.
 export const dynamic = 'force-dynamic'
 
-export const generateMetadata = (): Metadata => {
-  requireFansPart('uitblinker', notFound)
-
-  return { robots: { follow: false, index: false }, title: 'Uitblinker' }
-}
+export const generateMetadata = (): Metadata => ({ robots: { follow: false, index: false }, title: 'Uitblinker' })
 
 /**
  * The page of the game Uitblinker: the last match, with the form for a supporter who is logged
@@ -54,8 +49,6 @@ export default async function RatingPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  requireFansPart('uitblinker', notFound)
-
   const supporter = await currentSupporter()
 
   if (supporter !== undefined && supporter.disabledAt !== null) {

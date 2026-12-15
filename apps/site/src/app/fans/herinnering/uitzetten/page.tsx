@@ -1,8 +1,6 @@
 import type { Metadata } from 'next'
 
 import { Button, Form, Heading, Input, Link, Notice, Page, Text } from '@fansite/design-system'
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound } from 'next/navigation'
 
 import { supporterOfReminderCode } from '#src/fans/reminder'
 import { signUpPaths } from '#src/fans/sign-up'
@@ -40,8 +38,6 @@ export default async function TurnOffReminderPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  requireFansPart('prognose', notFound)
-
   const { code, klaar } = await searchParams
   const valid = supporterOfReminderCode(code) !== undefined
 
