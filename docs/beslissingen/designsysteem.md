@@ -7451,6 +7451,8 @@
   Een rij van een tabel met twee regels tekst snijdt Safari nog steeds door.
   Zeggen de cellen ook dat ze heel blijven, dan staan de cijfers niet meer op één lijn.
 - **Alternatieven:** de lijsten ook op het scherm als blok (verandert het scherm); in Safari niets doen.
+- **Later:** ook de helften van het verloop en de wissels van twee teams zijn op papier geen grid meer (15 december 2026, #2141).
+  Zie _Op papier staan de helften van het verloop en de wissels niet in een grid_.
 
 ## Op papier is een rechtop veld met twee teams smaller
 
@@ -7473,3 +7475,33 @@
   Was het verloop hoger dan de rest van het vel, dan schoof het door en bleef een half lege kaart achter.
   Op een liggend vel was het hoger dan een vel: toen stonden de regels over elkaar, met een pictogram over de minuut.
 - **Alternatieven:** één kolom op papier (meer vellen); de regels voor alle browsers (Chrome deelt een grid wel).
+- **Later:** Chrome en Safari krijgen het verloop op papier nu ook zonder grid, maar met een float en een blok ernaast (15 december 2026, #2141).
+  Firefox houdt de eigen vorm met twee floats.
+
+## Op papier staan de helften van het verloop en de wissels niet in een grid
+
+- **Datum:** 14 december 2026
+- **Besluit:** op papier zijn de blokken van het verloop van een wedstrijd gewone blokken, en de wissels van een team ook (#2141).
+  Is het verloop 40 rem breed of breder, dan zweeft de eerste helft en staat de tweede ernaast in de gewone stroom.
+  Verlenging begint daaronder, onder beide helften.
+  De wissels van twee teams staan vanaf 22 rem naast elkaar als de cellen van een tabel.
+  Een kop en een lijst met een regel per speler staan daarin onder elkaar, met een marge in plaats van `gap`.
+  De regels staan in `hf.print` en een `@supports`-regel zorgt dat Firefox ze niet leest: die houdt zijn eigen vorm.
+  Onder de legenda van het veld krijgt elke regel 4 pixels ruimte boven en onder, voor de ring om de voorbeeldschijf.
+- **Waarom:** Safari houdt een regel niet heel in vakken naast elkaar die kolommen van een grid zijn, ook niet in twee floats.
+  Op 8 van de 19 wedstrijdpagina's op acceptatie sneed het vel een regel van het verloop door, op 6 een wissel of een kop en op 2 de ring van de schijf.
+  Chrome schoof het grid met twee kolommen in zijn geheel naar het volgende vel en liet de kop Verloop alleen achter, op 2 van de 19.
+  Een float met een blok ernaast, en een tabel, houden de regel in Safari wel heel; in 48 afdrukken die een stuk omhoog of omlaag stonden, sneed er geen één door.
+- **Nadeel:** op een wedstrijd kost dit soms een vel meer.
+  Op acceptatie ging dat om 1 van de 19 pagina's, in Safari, en minder in Chrome.
+  Een nieuw blok met regels dat naast een ander staat, moet dit ook doen, en geen test ziet of het ontbreekt.
+- **Alternatieven:** alles onder elkaar (kostte in de proef 2 van 6 pagina's een vel meer); alleen de kop Verloop bij het grid houden (Safari sneed dan nog steeds); Firefox dezelfde regels geven (de tabel van de wissels sneed daar nog een keer, terwijl Firefox nu schoon afdrukt).
+
+## In Firefox mag de koprij van een tabel alleen onderaan staan
+
+- **Datum:** 14 december 2026
+- **Besluit:** we accepteren dat in Firefox de koprij van een tabel soms als laatste op een vel staat, zonder haar eerste rij (#2141).
+- **Waarom:** Firefox kent geen `break-after: avoid` en geen `break-before: avoid` voor een koprij en kan haar met CSS niet bij de eerste rij houden.
+  Op Speeltijd van de spelers stond de koprij van Alle spelers in 12 van 12 afdrukken onderaan het derde vel, sinds het veld erboven heel blijft.
+  Alleen `break-inside: avoid` op de hele tabel hielp, en dan staat de kop van de kaart alleen onderaan en blijft een vel deels leeg.
+- **Alternatieven:** de hele tabel bij elkaar houden; elke kop met zijn eerste rij in een extra element zetten (een wijziging in de opbouw van veel componenten).

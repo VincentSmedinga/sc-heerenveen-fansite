@@ -965,6 +965,11 @@
       }
     }
 
+    /* Safari cuts the ring round the sample disc at the foot of a sheet: the line gets room for it. */
+    .hf-match-pitch-legend > li {
+      padding-block: 4px;
+    }
+
     @container hf-match-pitch not (min-width: 40rem) {
       .hf-match-pitch > .hf-match-pitch-field:not(.hf-match-pitch-field-half) {
         max-inline-size: 20rem;

@@ -156,6 +156,60 @@
     }
 
     /*
+     * Safari does not keep a line whole in a grid, and Chrome moves a grid with two columns
+     * whole to the next sheet and leaves the heading of the card behind. So the blocks are no
+     * grid items: under each other they are blocks, and where the course is wide the first half
+     * floats and the second stands beside it in the normal flow. Both break between two lines.
+     * Firefox has its own form below.
+     */
+    @supports not (-moz-appearance: none) {
+      .hf-match-timeline-blocks {
+        display: flow-root;
+      }
+
+      .hf-match-timeline-block {
+        box-sizing: border-box;
+        display: block;
+
+        > * + * {
+          /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
+          margin-block-start: var(--hf-space-s);
+        }
+      }
+
+      .hf-match-timeline-block + .hf-match-timeline-block {
+        /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
+        margin-block-start: var(--hf-space-l);
+      }
+
+      @container hf-match-timeline (inline-size >= 40rem) {
+        .hf-match-timeline-block:first-child {
+          float: inline-start;
+          inline-size: 50%;
+          padding-inline-end: calc(var(--hf-space-xl) / 2);
+        }
+
+        .hf-match-timeline-block:nth-child(2) {
+          margin-block-start: 0;
+          margin-inline-start: 50%;
+          padding-inline-start: calc(var(--hf-space-xl) / 2);
+        }
+
+        .hf-match-timeline-extra-time {
+          clear: both;
+          margin-inline-start: 0;
+          padding-inline: 0;
+        }
+
+        /* Padding: a margin above a block that clears the floats is swallowed by the clearance. */
+        .hf-match-timeline-block + .hf-match-timeline-extra-time {
+          margin-block-start: 0;
+          padding-block-start: var(--hf-space-l);
+        }
+      }
+    }
+
+    /*
      * Firefox keeps a size container and a grid with two columns whole on paper: a course
      * higher than the room that is left moved to the next sheet, and one higher than a sheet
      * was drawn over its own lines. So for Firefox the timeline is no container there, and the

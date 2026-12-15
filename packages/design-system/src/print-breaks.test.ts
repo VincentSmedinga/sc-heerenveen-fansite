@@ -129,6 +129,38 @@ describe('where a sheet breaks', () => {
     expect(onPaper('components/match-pitch/match-pitch.css', field, upright)).toEqual(['max-inline-size: 20rem'])
   })
 
+  it('keeps a line of the course of a match whole in Safari, with the halves beside each other where it is wide', () => {
+    const file = 'components/match-timeline/match-timeline.css'
+    const notFirefox = ['@supports not (-moz-appearance: none)']
+    const wide = [...notFirefox, '@container hf-match-timeline (inline-size >= 40rem)']
+
+    expect(onPaper(file, '.hf-match-timeline-blocks', notFirefox)).toContain('display: flow-root')
+    expect(onPaper(file, '.hf-match-timeline-block', notFirefox)).toContain('display: block')
+    expect(onPaper(file, '.hf-match-timeline-block:first-child', wide)).toContain('float: inline-start')
+    expect(onPaper(file, '.hf-match-timeline-block:nth-child(2)', wide)).toContain('margin-inline-start: 50%')
+    expect(onPaper(file, '.hf-match-timeline-extra-time', wide)).toContain('clear: both')
+    // Only the first half floats, the second stands beside it: two floats cut a line in Safari.
+    expect(onPaper(file, '.hf-match-timeline-block:nth-child(2)', wide)).not.toContain('float: inline-end')
+  })
+
+  it('keeps a line of the substitutes whole in Safari, with two teams side by side as a table', () => {
+    const file = 'components/match-substitutes/match-substitutes.css'
+    const notFirefox = ['@supports not (-moz-appearance: none)']
+    const wide = [...notFirefox, '@container hf-match-substitutes (min-width: 22rem)']
+    const two = '.hf-match-substitutes-columns:not(:has(> :only-child))'
+
+    expect(onPaper(file, '.hf-match-substitutes-columns', notFirefox)).toContain('display: block')
+    expect(onPaper(file, '.hf-match-substitutes', notFirefox)).toContain('display: block')
+    expect(onPaper(file, two, wide)).toEqual(expect.arrayContaining(['display: table', 'table-layout: fixed']))
+    expect(onPaper(file, `${two} > *`, wide)).toContain('display: table-cell')
+  })
+
+  it('gives the legend of the pitch room for the ring of its sample disc, which Safari cuts at the foot of a sheet', () => {
+    expect(onPaper('components/match-pitch/match-pitch.css', '.hf-match-pitch-legend > li')).toContain(
+      'padding-block: 4px',
+    )
+  })
+
   it('lets the course of a match break between two lines in Firefox', () => {
     const file = 'components/match-timeline/match-timeline.css'
     const firefox = ['@supports (-moz-appearance: none)']
