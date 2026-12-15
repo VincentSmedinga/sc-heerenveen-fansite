@@ -6,10 +6,12 @@ import {
   clubPeople,
   clubPrefixes,
   clubSurnames,
+  dartsWords,
   footballWords,
   frisianFootballWords,
   lookalikeClubs,
   namesakeClubs,
+  namesakePeople,
   ordinaryClubWords,
   otherClubFullNames,
   otherClubGroups,
@@ -65,6 +67,10 @@ export function clubsNamed(title: string): string[] {
  *   only the surname of someone from the club, also a shared one next to a word from football;
  * - `irrelevant`: neither.
  *
+ * In a headline with a word from darts (`dartsWords`) or the full name of a namesake
+ * (`namesakePeople`, such as the darts player Danny Noppert) no surname of the club counts,
+ * whatever the rules above say about surnames.
+ *
  * A headline that would be `doubtful` or `irrelevant` is `relevant` when it names the opponent
  * of a match and no other professional club: `opponents` has the names, as `matches.opponent`
  * has them, of the matches of the season around the day the item was published (see
@@ -89,8 +95,12 @@ export function judgeRelevance(title: string, opponents: readonly string[] = [])
   }
 
   const named = clubNames.some((name) => words.includes(name))
+  // In a headline about darts or a namesake, a surname says nothing about the club.
+  const aboutSomeoneElse = clubPhrases.dartsAndNamesakes.some((phrase) => containsPhrase(words, phrase))
   const surnames = new Set(
-    clubPhrases.surnames.filter((phrase) => containsPhrase(words, phrase)).map((phrase) => phrase.join(' ')),
+    aboutSomeoneElse
+      ? []
+      : clubPhrases.surnames.filter((phrase) => containsPhrase(words, phrase)).map((phrase) => phrase.join(' ')),
   )
   const footballWord = clubPhrases.footballWords.some((phrase) => containsPhrase(words, phrase))
 
@@ -216,6 +226,7 @@ function dayNumber(day: string): number {
 
 /** The terms of `relevance-terms.ts` as lists of words, made once. */
 const clubPhrases = {
+  dartsAndNamesakes: [...dartsWords, ...namesakePeople].map(normaliseTitle),
   footballWords: [...footballWords, ...frisianFootballWords].map(normaliseTitle),
   legends: clubLegends.map(normaliseTitle),
   lookalikes: lookalikeClubs.map(normaliseTitle),

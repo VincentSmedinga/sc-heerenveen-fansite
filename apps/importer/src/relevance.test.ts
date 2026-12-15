@@ -9,9 +9,11 @@ import {
   clubPeople,
   clubPrefixes,
   clubSurnames,
+  dartsWords,
   footballWords,
   frisianFootballWords,
   lookalikeClubs,
+  namesakePeople,
   ordinaryClubWords,
   otherClubFullNames,
   otherClubGroups,
@@ -300,6 +302,31 @@ const sharedSurnameCases: Case[] = [
   ['Trainer Veldman blikt vooruit', 'relevant'],
 ]
 
+/**
+ * The darts player Danny Noppert has the surname of the keeper (#2143). In a headline with a
+ * word from darts, or with his full name, no surname of the club counts. Made-up headlines.
+ */
+const dartsCases: Case[] = [
+  ['WK darts | Danny Noppert verliest eerste set', 'irrelevant'],
+  ['Danny Noppert wint eerste partij', 'irrelevant'],
+  ['Noppert onderuit op Players Championship Finals', 'irrelevant'],
+  ['Noppert uitgeschakeld op WK darten', 'irrelevant'],
+  // Also two surnames of the club do not count.
+  ['Noppert en Veldman gooien darts', 'irrelevant'],
+  // Without a word from darts an editor decides: the surname is a shared one.
+  ['Noppert wint eerste partij op het WK', 'doubtful'],
+  ['Noppert houdt de nul bij ruime zege', 'doubtful'],
+  // The full name of someone from the club and the club itself still count.
+  ['Andries Noppert gooit darts met supporters', 'relevant'],
+  ['Noppert blijft bij Heerenveen', 'relevant'],
+  ['Dartstoernooi voor supporters van sc Heerenveen', 'relevant'],
+  // "Heerenveen" alone stays the town, and with a word from football the club.
+  ['Darters strijden in Heerenveen om de titel', 'doubtful'],
+  ['Danny Noppert wint dartstoernooi in Heerenveen', 'relevant'],
+  // A word that only starts like a word from darts is not one.
+  ['Veldman scoort na dartele aanval', 'relevant'],
+]
+
 /** Rule 4: nothing to do with the club. */
 const irrelevant: Case[] = [
   ['Leeuwarden krijgt nieuw museum', 'irrelevant'],
@@ -452,6 +479,7 @@ describe('judgeRelevance', () => {
     ['is doubtful', doubtful],
     ['names surnames from the club', surnamesAlone],
     ['names a shared surname', sharedSurnameCases],
+    ['is about darts or a namesake', dartsCases],
     ['is irrelevant', irrelevant],
     ['looks at whole words only', wholeWordsOnly],
     ['treats names like words with care', namesLikeWords],
@@ -479,6 +507,26 @@ describe('judgeRelevance', () => {
     for (const [title, expected] of knownFalsePositives) {
       expect(judgeRelevance(title), title).toBe(expected)
     }
+  })
+
+  it.each([
+    'ally pally',
+    'dart',
+    'dartbord',
+    'dartfinale',
+    'darts',
+    'dartsfinale',
+    'dartster',
+    'dartsters',
+    'dartstoernooi',
+    'darten',
+    'darter',
+    'darters',
+    'PDC',
+    'Players Championship',
+  ])('counts no surname in a headline with "%s"', (word) => {
+    expect(judgeRelevance('Veldman wint weer')).toBe('relevant')
+    expect(judgeRelevance(`Veldman wint weer: ${word}`)).toBe('irrelevant')
   })
 
   it('does not depend on the case or on accents', () => {
@@ -1001,8 +1049,10 @@ describe('the lists of names and words', () => {
       ...clubNames,
       ...clubPeople,
       ...clubSurnames,
+      ...dartsWords,
       ...footballWords,
       ...frisianFootballWords,
+      ...namesakePeople,
       ...otherClubs,
     ]) {
       expect(term, `"${term}" is not normalised`).toBe(normalised(term))
@@ -1010,7 +1060,16 @@ describe('the lists of names and words', () => {
   })
 
   it('hold no term twice', () => {
-    const all = [...clubNames, ...clubPeople, ...clubSurnames, ...footballWords, ...frisianFootballWords, ...otherClubs]
+    const all = [
+      ...clubNames,
+      ...clubPeople,
+      ...clubSurnames,
+      ...dartsWords,
+      ...footballWords,
+      ...frisianFootballWords,
+      ...namesakePeople,
+      ...otherClubs,
+    ]
 
     expect(new Set(all).size).toBe(all.length)
   })

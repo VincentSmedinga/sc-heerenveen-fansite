@@ -25,7 +25,10 @@
  *   Those only count as a full name.
  * - A surname that someone else known in football has too is also on `sharedSurnames`: a word
  *   from football is not enough for it. Add one when a headline shows such a person with that
- *   name.
+ *   name. The same goes for someone from another sport who is often in the news, such as the
+ *   darts player Danny Noppert.
+ * - A headline about darts is not about the club because of a surname: with a word from
+ *   `dartsWords`, or the full name of someone on `namesakePeople`, no surname counts.
  * - Players and staff who left in 2026 are on the list too: news about them is nice to read.
  *   Older former players are not; add one when a headline shows that we miss him.
  * - The Frisian football words are in a list of their own, `frisianFootballWords`, after the
@@ -133,7 +136,8 @@ export const clubPeople = [
  * The surnames of the people above, the ones that are not ordinary words. A surname alone only
  * makes a headline `doubtful`. It is `relevant` together with "Heerenveen", together with a
  * word from football (not for a surname on `sharedSurnames`), or together with another surname
- * from this list.
+ * from this list. In a headline about darts or about a namesake (`dartsWords`,
+ * `namesakePeople`) none of them counts.
  */
 export const clubSurnames = [
   // Goalkeepers
@@ -181,13 +185,44 @@ export const clubSurnames = [
 ] as const
 
 /**
- * The surnames of `clubSurnames` that someone else known in football has too, such as a coach
- * of another club. A headline with one of them and only a word from football is about that
- * other person more often than about us, so it stays `doubtful`. With "Heerenveen", with a
- * second surname or with the full name the headline is `relevant`, as for any surname. Add a
- * surname when a headline shows a known other person in football with that name.
+ * The surnames of `clubSurnames` that someone else known in the news has too: in football, such
+ * as a coach of another club, or in another sport, such as the darts player Noppert. A
+ * headline with one of them and only a word from football can well be about that other person,
+ * so it stays `doubtful`. With "Heerenveen", with a second surname or with the full name of
+ * someone from the club the headline is `relevant`, as for any surname. Add a surname when a
+ * headline shows such a person with that name.
  */
-export const sharedSurnames = ['schreuder'] as const
+export const sharedSurnames = ['noppert', 'schreuder'] as const
+
+/**
+ * Words from darts. Darts headlines have words such as "wint" and "verliest" too, and a darts
+ * player can share a surname with someone from the club. In a headline with one of these words
+ * no surname of the club counts. The other rules stay, so the full name of someone from the
+ * club still makes it `relevant`.
+ */
+export const dartsWords = [
+  'ally pally',
+  'dart',
+  'dartbord',
+  'darten',
+  'darter',
+  'darters',
+  'dartfinale',
+  'darts',
+  'dartsfinale',
+  'dartster',
+  'dartsters',
+  'dartstoernooi',
+  'pdc',
+  'players championship',
+] as const
+
+/**
+ * The full names of people outside the club who share a surname with someone from the club,
+ * and who are in the news often. A headline with one of these names is about them, so no
+ * surname of the club counts in it, also without a word from darts.
+ */
+export const namesakePeople = ['danny noppert'] as const
 
 /**
  * The other professional clubs of the Eredivisie and the Eerste Divisie in the season 2026/27,
