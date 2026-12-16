@@ -288,6 +288,19 @@ describe('what a line says', () => {
     expect((await stories(offSite()))[0]).toMatchObject({ canApprove: false, onSite: false, waiting: true })
   })
 
+  it('offers no approval while a story waits for its time, unless a doubtful item of it is published', async () => {
+    const later = new Date('2026-11-03T08:00:00Z')
+
+    await addItem(database, ids, 'straks', { publishedAt: later, threadKey: 'blog' })
+    await addItem(database, ids, 'straks-twijfel', { publishedAt: later, relevance: 'doubtful', threadKey: 'blog' })
+
+    expect((await stories(offSite()))[0]).toMatchObject({ canApprove: false, waiting: true })
+
+    await addItem(database, ids, 'al-twijfel', { publishedAt: at('10:00'), relevance: 'doubtful', threadKey: 'blog' })
+
+    expect((await stories(offSite()))[0]).toMatchObject({ canApprove: true, waiting: true })
+  })
+
   it('lists each headline once, the newest first, with its sources and what it is', async () => {
     const { early, first } = await addLiveBlog()
 

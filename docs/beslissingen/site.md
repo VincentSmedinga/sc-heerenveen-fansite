@@ -11658,6 +11658,8 @@
     Een kop is pas "verborgen" als elke kopie ervan dat is.
   - **Een verhaal dat op zijn tijd wacht:** het heeft "Verberg" en geen "Op de site zetten", zoals een los bericht met een tijd die nog komt.
     Goedkeuren verandert daar niets aan.
+    Staat er al een gepubliceerd twijfelgeval in het verhaal, dan is de knop er wel: goedkeuren zet het verhaal dan meteen op de site.
+    Na een goedkeuring van een bericht dat nog op zijn tijd wacht, belooft de melding geen vijf minuten.
 - **Waarom:** de lijst volgt dan de site, en elke actie werkt vanzelf op alle kopieën.
 - **Nadeel:** de lijst vraagt eerst alle koppen van de site op en groepeert daarna alle berichten.
   Op de kopie van acceptatie van 15 december 2026 (34.629 nieuwsberichten) duurt de groep "Op de site" daardoor ongeveer een halve seconde, en dat groeit mee.

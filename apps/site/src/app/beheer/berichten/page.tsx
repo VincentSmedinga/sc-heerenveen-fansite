@@ -117,6 +117,11 @@ const noticeTexts = {
     heading: 'Op de site gezet',
     text: 'Staat binnen vijf minuten op de site, tenzij het verhaal verborgen is.',
   },
+  // Approved, and not on the site yet because its time is to come.
+  approvedLater: {
+    heading: 'Op de site gezet',
+    text: 'Staat nog niet op de site: dat gebeurt pas op de tijd van het bericht.',
+  },
   hidden: { heading: 'Verborgen', text: 'Staat binnen vijf minuten niet meer op de site.' },
   shown: { heading: 'Weer getoond', text: 'Staat binnen vijf minuten weer op de site.' },
   // Shown again, and still not on the site: the filter keeps it off, or its time is to come.
@@ -128,7 +133,7 @@ const noticeTexts = {
 } as const
 
 /** What an action did, as the address says it. */
-type ActionKind = Exclude<NoticeKind, 'shownOffSite'>
+type ActionKind = Exclude<NoticeKind, 'approvedLater' | 'shownOffSite'>
 
 type NoticeKind = keyof typeof noticeTexts
 
@@ -419,8 +424,8 @@ function failedFieldId(itemId: number, error: string | string[] | undefined) {
  * The notice for the story of an item, when the story is in the state the notice says: every
  * item hidden, none hidden any more, one approved, or none approved. Undefined for no number,
  * for a number that is no item, and for a story that is not in that state, so the page tells
- * only what is true. A story that is shown again can still be off the site, and the notice then
- * says so.
+ * only what is true. A story that is approved or shown again can still be off the site, and the
+ * notice then says so (see `noticeOf`).
  */
 async function noticeFor(db: Database, value: string | string[] | undefined, kind: ActionKind, now: Date) {
   const id = parseItemId(value)
@@ -437,10 +442,29 @@ async function noticeFor(db: Database, value: string | string[] | undefined, kin
     shown: found.every((member) => member.hiddenAt === null),
     unapproved: found.every((member) => member.approvedAt === null),
   }[kind]
-  const offSite = kind === 'shown' && !found.some((member) => isItemOnSite(member, now))
-  const notice: NoticeKind = offSite ? 'shownOffSite' : kind
 
-  return inState ? { notice, title: item.title } : undefined
+  return inState ? { notice: noticeOf(kind, found, now), title: item.title } : undefined
+}
+
+/**
+ * The words for an action that the database confirms. A story that was approved or shown again
+ * can still be off the site, and the notice then says so.
+ */
+function noticeOf(kind: ActionKind, found: Awaited<ReturnType<typeof findStoryItems>>, now: Date): NoticeKind {
+  if (found.some((member) => isItemOnSite(member, now))) {
+    return kind
+  }
+
+  if (kind === 'shown') {
+    return 'shownOffSite'
+  }
+
+  // With every visible item of it hidden, the text of `approved` names that exception itself.
+  const waits = found.some(
+    (member) => member.hiddenAt === null && (member.approvedAt !== null || member.relevance === 'relevant'),
+  )
+
+  return kind === 'approved' && waits ? 'approvedLater' : kind
 }
 
 /**

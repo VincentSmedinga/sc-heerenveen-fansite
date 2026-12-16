@@ -211,6 +211,20 @@ describe('the list', () => {
     expect(text(await render({ teruggezet: String(id) }))).not.toMatch(/<h2[^>]*>Terug naar het oordeel/)
   })
 
+  it('promises no five minutes for an approved item whose time is still to come', async () => {
+    const id = await addItem(database, ids, 'straks-twijfel', {
+      publishedAt: new Date(Date.now() + 3_600_000),
+      relevance: 'doubtful',
+    })
+
+    await approveItem(database.db, userId, id)
+
+    const html = text(await render({ opgenomen: String(id) }))
+
+    expect(html).toContain('Kop straks-twijfel. Staat nog niet op de site: dat gebeurt pas op de tijd van het bericht.')
+    expect(html).not.toContain('Staat binnen vijf minuten op de site')
+  })
+
   it('says of an item that is published later that it is not on the site yet, and lets it be hidden', async () => {
     await addItem(database, ids, 'straks', { publishedAt: new Date(Date.now() + 3_600_000) })
 

@@ -406,6 +406,10 @@ function toStory(found: StoryItem[], shownId: number | undefined, now: Date): St
   const line = shown ?? (onSite ? found.find((item) => isItemOnSite(item, now)) : undefined) ?? found[0]!
   const approved = latest(found, (item) => item.approvedAt)
   const hidden = latest(found, (item) => item.hiddenAt)
+  const unwanted = found.filter((item) => !isWanted(item))
+  // Approving changes nothing for a story that only waits for its time. It does when an item
+  // that the filter keeps off is published already.
+  const onlyWaits = found.some(isWanted) && !unwanted.some((item) => item.publishedAt <= now)
 
   return {
     approvedAt: approved?.approvedAt ?? null,
@@ -413,7 +417,7 @@ function toStory(found: StoryItem[], shownId: number | undefined, now: Date): St
     // An approval does nothing for an item the filter found `relevant`, and hiding wins over
     // it, so the button is there for a story that no editor hid and that an approval can
     // change.
-    canApprove: !onSite && hidden === undefined && found.some((item) => !isWanted(item)),
+    canApprove: !onSite && hidden === undefined && unwanted.length > 0 && !onlyWaits,
     count: found.length,
     hiddenAt: hidden?.hiddenAt ?? null,
     hiddenByName: hidden?.hiddenByName ?? null,
