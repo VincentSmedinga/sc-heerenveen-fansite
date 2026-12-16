@@ -89,7 +89,7 @@ describe('the card Jouw vier', () => {
   it('asks a visitor to log in inside the card, under a rule, and shows no list', () => {
     const html = render({ choice: undefined })
 
-    expect(html).toContain('<hr/>')
+    expect(html).toContain('<hr class="hf-screen-only"/>')
     expect(html).not.toContain('>Inloggen<')
     expect(html).toContain('Log in om je vier te kiezen.')
     expect(html).toMatch(/name="terug"[^>]*value="\/fans\/fjouwer"/)

@@ -31,6 +31,11 @@ describe('the page Contact', () => {
     expect(html).toMatch(/<\/h1><p class="hf-intro">.*?<\/p><p>.*?<\/p><form/)
   })
 
+  it('leaves the form off paper, and keeps the text above it', () => {
+    expect(html).toContain('<form class="hf-form hf-screen-only"')
+    expect(html.match(/hf-screen-only/g)).toHaveLength(1)
+  })
+
   it('is a form that does not leave the validation to the browser', () => {
     expect(html).toMatch(/<form [^>]*novalidate/i)
   })
