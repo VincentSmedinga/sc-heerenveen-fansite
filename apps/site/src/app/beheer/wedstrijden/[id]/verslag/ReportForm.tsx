@@ -20,6 +20,7 @@ import {
   Text,
 } from '@fansite/design-system'
 import { formationChoices } from '@fansite/shared/match-report'
+import { formatTime } from '@fansite/shared/time'
 import {
   createContext,
   type ReactNode,
@@ -85,6 +86,11 @@ import { errorOrder } from '#src/beheer/report-form'
 import { type ChangedRow, changedRowOf, type ReportPreviewMatch } from '#src/beheer/report-preview'
 
 const summaryId = 'fouten'
+
+const savedDayFormat = new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long', timeZone: 'Europe/Amsterdam' })
+
+/** When the browser kept the input, in Dutch time: "25 oktober 2026 om 14:05". */
+const savedMoment = (savedAt: number) => `${savedDayFormat.format(savedAt)} om ${formatTime(savedAt)}`
 
 /** The `id` of the hint under the list Rol, and under the list Eruit, of a team. */
 const roleHintId = (side: Side) => `rol-hint-${side}`
@@ -237,7 +243,7 @@ export function ReportDraftNotice({ savedAt }: { savedAt?: number | undefined })
       : handled === 'discarded'
         ? 'De bewaarde invoer is weggegooid.'
         : differs
-          ? `Dit apparaat bewaarde invoer van ${new Date(draft.savedAt).toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' })} die niet is opgeslagen.`
+          ? `Dit apparaat bewaarde invoer van ${savedMoment(draft.savedAt)} die niet is opgeslagen.`
           : ''
 
   return (

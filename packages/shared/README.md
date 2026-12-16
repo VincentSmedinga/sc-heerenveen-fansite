@@ -24,6 +24,12 @@ export const env = parseEnv(
 
 Elke variabele staat ook in [`.env.example`](../../.env.example), met een regel uitleg.
 
+## De tijd van de dag
+
+`formatTime` (`@fansite/shared/time`) schrijft een moment als de tijd van de dag in Nederlandse tijd: "20:00", van een klok van 24 uur en zonder "uur".
+Een pagina of een mail die een moment als tijd laat zien, gebruikt deze functie (#2169).
+Een vaste tijd in een zin, zoals "om 00:00", staat als tekst in de code.
+
 ## Mail versturen
 
 `sendMail` (`@fansite/shared/mail`) verstuurt een mail in platte tekst via de mailserver van de hosting, met TLS.

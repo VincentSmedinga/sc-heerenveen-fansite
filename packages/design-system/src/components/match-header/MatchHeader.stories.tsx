@@ -243,7 +243,7 @@ export const PreviewWithReferee = meta.story({
     facts: [
       { label: 'Competitie', value: 'Eredivisie' },
       { label: 'Ronde', value: 'Speelronde 13' },
-      { label: 'Datum', value: <Time dateTime="2026-11-21T19:00:00Z">Zaterdag 21 november, 20.00 uur</Time> },
+      { label: 'Datum', value: <Time dateTime="2026-11-21T19:00:00Z">za 21 nov 20:00</Time> },
       { label: 'Stadion', value: 'Stadion Proeflaan' },
       { label: 'Scheidsrechter', value: 'Pieter Maquette' },
     ],

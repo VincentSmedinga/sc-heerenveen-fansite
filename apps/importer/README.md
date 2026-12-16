@@ -153,7 +153,7 @@ Hoe je het instelt en wat de mails betekenen, staat in `docs/acceptatieomgeving.
 Drie keer per dag mailt de importer de redactie de nieuwe twijfelgevallen (issue 2091, `sendDoubtfulMail` in `packages/db/src/doubtful-mail.ts`).
 De stap draait in elke run, na de feeds en onder dezelfde lock.
 
-- **Wanneer:** om 07.00, 15.00 en 23.00 uur Nederlandse tijd (`mailHours`), ook rond het ingaan van de zomer- en wintertijd.
+- **Wanneer:** om 07:00, 15:00 en 23:00 Nederlandse tijd (`mailHours`), ook rond het ingaan van de zomer- en wintertijd.
   De eerste run na zo'n moment stuurt de mail; een tweede run na hetzelfde moment doet niets.
   Sloeg cron momenten over, dan komt er één mail.
 - **Wie:** de eigenaar en de redacteuren die de mail op `/beheer/mijn-account` aan zetten en niet uit staan.

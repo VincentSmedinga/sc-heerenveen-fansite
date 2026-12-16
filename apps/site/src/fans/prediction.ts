@@ -3,6 +3,7 @@ import type { ScoreField } from '@fansite/design-system'
 
 import { isOpen, type PredictionMatch, predictionMatches } from '@fansite/db/prediction-matches'
 import { predictionMaxGoals, predictions } from '@fansite/db/schema'
+import { formatTime } from '@fansite/shared/time'
 import { and, eq, sql } from 'drizzle-orm'
 
 // The game Prognose (issues 1447 and 1907): which matches a supporter can predict, the checks
@@ -188,22 +189,20 @@ export async function savePrediction(
 const timeZone = 'Europe/Amsterdam'
 const weekdayFormat = new Intl.DateTimeFormat('nl-NL', { timeZone, weekday: 'short' })
 const dayFormat = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'short', timeZone, weekday: 'short' })
-const timeFormat = new Intl.DateTimeFormat('nl-NL', { hour: '2-digit', hourCycle: 'h23', minute: '2-digit', timeZone })
 const hour = 60 * 60 * 1000
 const days = 24 * hour
 
 /**
- * The moment of the kick-off in the words of the page, in Dutch time: "za 16.45" within the
- * coming week, and "za 5 dec 16.45" further away, where the weekday alone would be unclear.
- * The time has a dot, as "16.45".
+ * The moment of the kick-off in the words of the page, in Dutch time: "za 16:45" within the
+ * coming week, and "za 5 dec 16:45" further away, where the weekday alone would be unclear.
  */
 export function kickoffText(kickoffAt: Date, now = new Date()) {
   const day = (kickoffAt.getTime() - now.getTime() < 6 * days ? weekdayFormat : dayFormat).format(kickoffAt)
 
-  return `${day} ${timeFormat.format(kickoffAt).replace(':', '.')}`
+  return `${day} ${formatTime(kickoffAt)}`
 }
 
-/** The words of the Tag of an open form: "Open tot za 16.45". */
+/** The words of the Tag of an open form: "Open tot za 16:45". */
 export const deadlineText = (kickoffAt: Date, now = new Date()) => `Open tot ${kickoffText(kickoffAt, now)}`
 
 /** The two scores of the notice, in the order of the clubs on the line: "Rust 1–0, eind 2–1" */

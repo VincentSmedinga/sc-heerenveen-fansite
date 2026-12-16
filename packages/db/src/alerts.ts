@@ -3,6 +3,7 @@ import type { Mail } from '@fansite/shared/mail'
 import { sendMail } from '@fansite/shared/mail'
 import { readAlertEnv, readMailEnv } from '@fansite/shared/mail-env'
 import { siteOrigins } from '@fansite/shared/site-env'
+import { formatTime } from '@fansite/shared/time'
 import { eq } from 'drizzle-orm'
 
 import type { Database } from './client.ts'
@@ -70,7 +71,7 @@ export function describeProblem(error: unknown): string {
 
 /** The date and the time, in Dutch time: "1 november 2026 om 10:00". */
 export function formatDateTime(time: Date): string {
-  return new Intl.DateTimeFormat('nl-NL', { dateStyle: 'long', timeStyle: 'short', timeZone }).format(time)
+  return `${formatDate(time)} om ${formatTime(time)}`
 }
 
 /**

@@ -119,7 +119,7 @@ describe('saveFjouwerAction', () => {
   it('stores the four and says until when they can change', async () => {
     const state = await saveFjouwerAction(start, form(fourIds()))
 
-    expect(state.saved?.until).toMatch(/\d\d\.\d\d$/)
+    expect(state.saved?.until).toMatch(/\d\d:\d\d$/)
     expect(state.errors).toEqual({ general: [], lines: {} })
     expect(state.values).toEqual(fourIds().map(String))
     expect(await rows()).toHaveLength(1)

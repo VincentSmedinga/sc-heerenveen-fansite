@@ -82,7 +82,7 @@ describe('the card Jouw vier', () => {
 
     expect(html).toMatch(/<h2[^>]*>Jouw vier<\/h2>/)
     expect(html).toContain('hf-card-game-fjouwer')
-    expect(html).toMatch(/hf-tag-open[^>]*>Open tot za 16\.45</)
+    expect(html).toMatch(/hf-tag-open[^>]*>Open tot za 16:45</)
     expect(html).toContain('FC Twente')
   })
 
@@ -177,12 +177,12 @@ describe('the card Jouw vier', () => {
     }
   })
 
-  it('closes at 00.00 on the day of a match without an hour, and says why', () => {
+  it('closes at 00:00 on the day of a match without an hour, and says why', () => {
     const html = render({ choice: choice(), match: { ...match, dateText: 'zaterdag 21 november', kickoffAt: null } })
 
-    expect(html).toMatch(/hf-tag-open[^>]*>Open tot za 00\.00</)
+    expect(html).toMatch(/hf-tag-open[^>]*>Open tot za 00:00</)
     expect(html).toContain(
-      'Het uur van de aftrap is nog niet bekend. Tot dat bekend is, sluit je keuze om 00.00 uur op de dag van de wedstrijd.',
+      'Het uur van de aftrap is nog niet bekend. Tot dat bekend is, sluit je keuze om 00:00 op de dag van de wedstrijd.',
     )
   })
 

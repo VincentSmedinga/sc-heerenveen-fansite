@@ -95,7 +95,7 @@ export default async function MyAccountPage({ searchParams }: { searchParams: Pr
                 value={account.conflictMail ? 'aan' : 'uit'}
               />
               <RadioGroup
-                hint="Zijn er nieuwe berichten waar het filter aan twijfelt, dan krijg je een mail met links om te beslissen. Die gaat om 07.00, 15.00 en 23.00 uur."
+                hint="Zijn er nieuwe berichten waar het filter aan twijfelt, dan krijg je een mail met links om te beslissen. Die gaat om 07:00, 15:00 en 23:00."
                 id="twijfelmail"
                 legend="Mail over twijfelgevallen"
                 name="twijfelmail"

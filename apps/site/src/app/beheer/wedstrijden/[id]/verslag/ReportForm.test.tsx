@@ -1163,6 +1163,8 @@ describe('the input that the browser keeps for the form of a report', () => {
 
     expect(notice().getAttribute('role')).toBe('status')
     expect(notice().textContent).toContain('bewaarde invoer')
+    // The moment it was kept, as the site writes a time: "… om 14:05".
+    expect(notice().textContent).toMatch(/invoer van \d{1,2} \p{L}+ \d{4} om \d{2}:\d{2} die/u)
     expect(button('Herstel')).toBeDefined()
     expect(button('Weggooien')).toBeDefined()
     expect(document.activeElement).toBe(document.body)

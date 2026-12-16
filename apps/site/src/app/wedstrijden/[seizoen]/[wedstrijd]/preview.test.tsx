@@ -53,7 +53,7 @@ const plain = (html: string) =>
     .replaceAll(/\s+/g, ' ')
     .trim()
 
-/** An away match of the next day at 20.00 Dutch time, without a report. */
+/** An away match of the next day at 20:00 Dutch time, without a report. */
 const scheduled = (values: Partial<ReturnType<typeof reportedMatch>['match']> = {}) => ({
   clubSlug: 'testdorp-fc',
   match: {
@@ -167,7 +167,7 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(text).toContain('Voorbeschouwing')
     expect(text).toContain('Nog niet gespeeld: Testdorp FC tegen sc Heerenveen')
     expect(text).toContain('Competitie Eredivisie Ronde Speelronde 13')
-    expect(text).toContain('Datum Zaterdag 21 november, 20.00 uur')
+    expect(text).toContain('Datum za 21 nov 20:00')
     expect(text).toContain('Stadion Stadion Proeflaan')
     expect(text).not.toMatch(/Eindstand|Tussenstand/u)
   })
@@ -182,13 +182,25 @@ describe('the Voorbeschouwing of a match that has not begun', () => {
     expect(plain(await render())).not.toContain('Scheidsrechter')
   })
 
-  it('says "aftrap volgt" for a match without a kick-off, and leaves out an unknown stadium', async () => {
-    vi.mocked(getPreviewMatch).mockResolvedValue(scheduled({ kickoffAt: null, stadium: null }))
+  it('says the weekend, as the lists do, for a match without a kick-off, and leaves out an unknown stadium', async () => {
+    vi.mocked(getPreviewMatch).mockResolvedValue(
+      scheduled({ dateText: '21-22 november 2026', kickoffAt: null, stadium: null }),
+    )
 
     const text = plain(await render())
 
-    expect(text).toContain('Datum Zaterdag 21 november, aftrap volgt')
+    expect(text).toContain('Datum weekend 21–22 november')
     expect(text).not.toContain('Stadion')
+  })
+
+  it('writes the weekday and the day when only the day of the match is known', async () => {
+    vi.mocked(getPreviewMatch).mockResolvedValue(scheduled({ dateText: null, kickoffAt: null }))
+
+    const html = await render()
+
+    expect(plain(html)).toContain('Datum za 21 nov')
+    expect(html).toContain('<time dateTime="2026-11-21">za 21 nov</time>')
+    expect(plain(html)).not.toContain('Datum 2026-11-21')
   })
 
   it('shows at most three headlines with the source and a link to more news about the club', async () => {

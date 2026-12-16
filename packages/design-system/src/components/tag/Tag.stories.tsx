@@ -59,7 +59,7 @@ export const Tones = meta.story({
             <Tag tone="attention">Uitslag ontbreekt</Tag>
             <Tag tone="highlight">Aangepast</Tag>
             <Tag>Gepland</Tag>
-            <Tag tone="open">Open tot za 16.45</Tag>
+            <Tag tone="open">Open tot za 16:45</Tag>
             <Tag tone="todo">Nog te doen</Tag>
             <Tag tone="closed">Gesloten</Tag>
           </div>

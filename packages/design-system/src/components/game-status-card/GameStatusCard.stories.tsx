@@ -47,7 +47,7 @@ const meta = preview.meta({
     ),
     game: 'prognose' as const,
     heading: 'Prognose',
-    tag: { text: 'Open tot za 16.45', tone: 'open' as const },
+    tag: { text: 'Open tot za 16:45', tone: 'open' as const },
   },
   argTypes: {
     action: { description: 'De knop voor wat nog te doen is, of de link naar de pagina van het spel.' },

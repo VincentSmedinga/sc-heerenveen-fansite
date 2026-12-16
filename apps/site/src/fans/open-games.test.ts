@@ -76,7 +76,7 @@ describe('the games that are open', () => {
       { closesAt: kickoff, game: 'prognose', match },
       { closesAt: openWindow.closesAt, game: 'uitblinker', match: ratingMatch },
       { closesAt: kickoff, game: 'fjouwer', match },
-      // The end of November, 00.00 on 1 December in the Netherlands.
+      // The end of November, 00:00 on 1 December in the Netherlands.
       { closesAt: new Date('2026-11-30T23:00:00Z'), game: 'fantest', month: 11 },
     ])
   })
@@ -104,7 +104,7 @@ describe('the games that are open', () => {
     }
   })
 
-  it('has the Fjouwer of a match without a time, which closes at 00.00 on its day', async () => {
+  it('has the Fjouwer of a match without a time, which closes at 00:00 on its day', async () => {
     vi.mocked(fjouwerMatch).mockResolvedValue({ ...match, kickoffAt: null })
 
     const [fjouwer] = await loadOpenGames(now, ['fjouwer'])

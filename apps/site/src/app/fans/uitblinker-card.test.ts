@@ -55,7 +55,7 @@ describe('the state of the card of the Uitblinker on Fans', () => {
     expect(uitblinkerCardState(open, undefined, now)).toEqual({
       action: { href: '/fans/uitblinker', label: 'Naar de Uitblinker', type: 'link' },
       lines: ['Geef de spelers van de laatste wedstrijd een cijfer.'],
-      tag: { text: 'Open tot do 20.00', tone: 'open' },
+      tag: { text: 'Open tot do 20:00', tone: 'open' },
     })
   })
 
@@ -63,7 +63,7 @@ describe('the state of the card of the Uitblinker on Fans', () => {
     const state = uitblinkerCardState(open, { createdAt: before, grades: 0 })
 
     expect(state.tag).toEqual({ text: 'Nog te doen', tone: 'todo' })
-    expect(state.lines).toEqual(['Geef 14 spelers een cijfer. Kan tot donderdag 26 november, 20.00 uur.'])
+    expect(state.lines).toEqual(['Geef 14 spelers een cijfer. Kan tot donderdag 26 november om 20:00.'])
     expect(state.action).toEqual({ href: '/fans/uitblinker', label: 'Cijfers geven', type: 'button' })
   })
 
@@ -71,7 +71,7 @@ describe('the state of the card of the Uitblinker on Fans', () => {
     const withCoach = { ...open, coach: { name: 'Robin Veldman', staffId: 1 } }
 
     expect(uitblinkerCardState(withCoach, { createdAt: before, grades: 0 }).lines[0]).toBe(
-      'Geef 14 spelers en de trainer een cijfer. Kan tot donderdag 26 november, 20.00 uur.',
+      'Geef 14 spelers en de trainer een cijfer. Kan tot donderdag 26 november om 20:00.',
     )
     expect(uitblinkerCardState(withCoach, { createdAt: before, grades: 14 }).tag.tone).toBe('todo')
     expect(uitblinkerCardState(withCoach, { createdAt: before, grades: 15 }).tag.tone).toBe('open')

@@ -21,7 +21,8 @@
     "./player-name": "./src/player-name.ts",
     "./prediction-points": "./src/prediction-points.ts",
     "./quiz-score": "./src/quiz-score.ts",
-    "./site-env": "./src/site-env.ts"
+    "./site-env": "./src/site-env.ts",
+    "./time": "./src/time.ts"
   },
   "scripts": {
     "test": "vitest run",

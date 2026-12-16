@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { type LackFacts, lacksOf } from './match-lacks'
 import { upNextOf, type UpNextRow } from './up-next'
 
-// Sunday 6 December 2026, 16.00 in Dutch time: the match against SC Cambuur kicked off at 14.30
-// and is being played until 16.30. Every test gives its own clock, so none waits for one.
+// Sunday 6 December 2026, 16:00 in Dutch time: the match against SC Cambuur kicked off at 14:30
+// and is being played until 16:30. Every test gives its own clock, so none waits for one.
 const sunday = new Date('2026-12-06T15:00:00Z')
 
 let nextId = 1
@@ -92,7 +92,7 @@ describe('upNextOf', () => {
       heading: 'Aan de beurt',
       match: { id: today.id },
       next: undefined,
-      state: 'Aftrap vandaag om 18.45',
+      state: 'Aftrap vandaag om 18:45',
       todo: [],
     })
   })

@@ -2,6 +2,7 @@ import type { Database } from '@fansite/db/client'
 
 import { matchGoals } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
+import { formatTime } from '@fansite/shared/time'
 import { eq } from 'drizzle-orm'
 
 import { livePath, matchPartPath, reportPath } from '#src/app/beheer/wedstrijden/paths'
@@ -11,7 +12,7 @@ import type { MatchLack } from './match-lacks'
 import { hasBegun } from '../matches'
 import { type AdminMatchRow, listAdminMatches } from './match-entries'
 import { workLacks } from './match-lacks'
-import { clubsOf, timeOf } from './match-line'
+import { clubsOf } from './match-line'
 
 // The card Aan de beurt above the list of the matches, and the first line of Te doen on the
 // start page of the admin (issue 1992): the one match that is up now, and the one step for it.
@@ -163,7 +164,7 @@ export function upNextOf<Row extends UpNextRow>(
   const matchDay = coming.find((row) => row.matchDate === today)
 
   if (matchDay !== undefined) {
-    const state = matchDay.kickoffAt === null ? 'Aftrap vandaag' : `Aftrap vandaag om ${timeOf(matchDay.kickoffAt)}`
+    const state = matchDay.kickoffAt === null ? 'Aftrap vandaag' : `Aftrap vandaag om ${formatTime(matchDay.kickoffAt)}`
 
     return at(matchDay, { href: reportPath(matchDay.id), label: 'Opstelling klaarzetten' }, state)
   }

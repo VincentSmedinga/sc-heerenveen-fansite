@@ -342,7 +342,7 @@ Zoek je meer, kijk dan met SSH naar het overzicht van de gezondheid (zie _Contro
 
 ### De mail over twijfelgevallen
 
-De importer mailt de redactie de nieuwe twijfelgevallen om 07.00, 15.00 en 23.00 uur Nederlandse tijd (issue 2091).
+De importer mailt de redactie de nieuwe twijfelgevallen om 07:00, 15:00 en 23:00 Nederlandse tijd (issue 2091).
 Hoe de stap werkt, staat in de [README van de importer](../apps/importer/README.md), onder _De mail over twijfelgevallen_.
 Er is geen nieuwe omgevingsvariabele: de stap gebruikt `SITE_ENV` en de vijf variabelen van de mail uit `~/fansite-acceptatie.env`, zoals in de stappen hierboven.
 

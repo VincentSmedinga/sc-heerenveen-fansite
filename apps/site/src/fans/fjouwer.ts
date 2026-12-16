@@ -59,7 +59,7 @@ export type SquadPlayer = SquadMember & { shirtNumber: null | number; shortName:
  * not closed. All competitions count. A match that is cancelled, or postponed without a new
  * date, is not `scheduled` and so is skipped; one that is postponed to a new date is the same
  * match, so what was chosen stays and the deadline moves with it. A match closes at the
- * kick-off, and at 00.00 Dutch time on its day while the hour is not known. From the kick-off
+ * kick-off, and at 00:00 Dutch time on its day while the hour is not known. From the kick-off
  * of a match the next one is the one of the card.
  */
 export async function fjouwerMatch(db: Database, now = new Date()): Promise<FjouwerMatch | undefined> {

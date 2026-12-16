@@ -9,6 +9,7 @@ import { cache } from 'react'
 import { reviewBranch } from '#src/env'
 import { reasonOf } from '#src/errors'
 import { leagueResultsOfAllClubs } from '#src/last-five'
+import { matchMoment } from '#src/match-format'
 import { getLeagueResults, getMatchData } from '#src/matches'
 import {
   PreviewFormCard,
@@ -179,7 +180,7 @@ export async function PreviewPage({ season: seizoen, slug }: { season: string; s
           </Link>
         </Text>
         <PreviewHeader
-          facts={factsOf(match)}
+          facts={factsOf(match, now)}
           home={match.home}
           opponent={match.opponent}
           title={`${first} – ${second}`}
@@ -220,43 +221,28 @@ export async function PreviewPage({ season: seizoen, slug }: { season: string; s
   )
 }
 
-const dayFormat = new Intl.DateTimeFormat('nl-NL', {
-  day: 'numeric',
-  month: 'long',
-  timeZone: 'Europe/Amsterdam',
-  weekday: 'long',
-})
-const timeFormat = new Intl.DateTimeFormat('nl-NL', {
-  hour: '2-digit',
-  minute: '2-digit',
-  timeZone: 'Europe/Amsterdam',
-})
-
-const capitalised = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`
-
 /**
- * The day and the kick-off: "Zaterdag 21 november, 20.00 uur", and for a match without a
- * kick-off the day and "aftrap volgt".
+ * The day and the kick-off, written as the head of the report of the same match writes them:
+ * "za 21 nov 20:00". Without a kick-off it is the date text of the source, as the lists of
+ * matches write it ("weekend 12–14 februari", "13 februari"), and without that text the weekday
+ * and the day, "zo 1 nov".
  */
-export function dayOf({ kickoffAt, matchDate }: Pick<ScheduledMatch['match'], 'kickoffAt' | 'matchDate'>) {
-  const day = capitalised(dayFormat.format(kickoffAt ?? new Date(`${matchDate}T12:00:00Z`)))
+function dayOf(match: ScheduledMatch['match'], now: Date) {
+  const withoutTime = match.kickoffAt === null && match.dateText === null
 
-  return {
-    dateTime: kickoffAt === null ? matchDate : kickoffAt.toISOString(),
-    text: kickoffAt === null ? `${day}, aftrap volgt` : `${day}, ${timeFormat.format(kickoffAt).replace(':', '.')} uur`,
-  }
+  return matchMoment(match, now, { inHeader: true, withoutTime })
 }
 
 /**
  * The facts under the clubs: the competition, the round, the day with the kick-off, the
  * stadium and the referee, the last two when we have them.
  */
-function factsOf(match: ScheduledMatch['match']): MatchHeaderFact[] {
-  const day = dayOf(match)
+function factsOf(match: ScheduledMatch['match'], now: Date): MatchHeaderFact[] {
+  const day = dayOf(match, now)
   const facts: MatchHeaderFact[] = [
     { label: 'Competitie', value: match.competition },
     { label: 'Ronde', value: match.round },
-    { label: 'Datum', value: <Time dateTime={day.dateTime}>{day.text}</Time> },
+    { label: 'Datum', value: <Time dateTime={day.dateTime}>{day.time}</Time> },
   ]
 
   if (match.stadium !== null) {

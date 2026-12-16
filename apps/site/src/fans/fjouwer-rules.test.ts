@@ -39,10 +39,10 @@ describe('closesAt and isChoiceOpen', () => {
     expect(isChoiceOpen({ kickoffAt, matchDate: '2026-11-28' }, kickoffAt)).toBe(false)
   })
 
-  it('closes at 00.00 Dutch time on the day of a match without a known hour', () => {
-    // Winter time: 00.00 on 28 November is 23.00 UTC on the 27th.
+  it('closes at 00:00 Dutch time on the day of a match without a known hour', () => {
+    // Winter time: 00:00 on 28 November is 23:00 UTC on the 27th.
     expect(closesAt({ kickoffAt: null, matchDate: '2026-11-28' })).toEqual(new Date('2026-11-27T23:00:00Z'))
-    // Summer time: 00.00 on 1 August is 22.00 UTC on 31 July.
+    // Summer time: 00:00 on 1 August is 22:00 UTC on 31 July.
     expect(closesAt({ kickoffAt: null, matchDate: '2026-08-01' })).toEqual(new Date('2026-07-31T22:00:00Z'))
   })
 })

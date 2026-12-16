@@ -34,7 +34,7 @@ export type FjouwerChoice = {
 /**
  * The card of the match to choose for: the heading with the Tag and the deadline, the match,
  * and then the form for a supporter who is logged in, or the way in for a visitor. While the
- * hour of the kick-off is not known, a line says why the choice closes at 00.00.
+ * hour of the kick-off is not known, a line says why the choice closes at 00:00.
  */
 export function JouwVierCard({
   choice,

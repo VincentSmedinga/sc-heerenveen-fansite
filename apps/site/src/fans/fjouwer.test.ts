@@ -110,7 +110,7 @@ describe('the match of the card', () => {
     expect(await fjouwerMatch(database.db, now)).toBeUndefined()
   })
 
-  it('closes a match without an hour at 00.00 on its day', async () => {
+  it('closes a match without an hour at 00:00 on its day', async () => {
     const day = at(40).toISOString().slice(0, 10)
     const match = await addMatch(null, { matchDate: day })
 
@@ -119,7 +119,7 @@ describe('the match of the card', () => {
     before.setUTCDate(before.getUTCDate() - 1)
 
     expect((await fjouwerMatch(database.db, before))?.id).toBe(match)
-    // 00.00 Dutch time is 22.00 or 23.00 UTC the evening before, so 00.00 UTC is past it.
+    // 00:00 Dutch time is 22:00 or 23:00 UTC the evening before, so 00:00 UTC is past it.
     expect(await fjouwerMatch(database.db, new Date(`${day}T00:00:00Z`))).toBeUndefined()
   })
 })

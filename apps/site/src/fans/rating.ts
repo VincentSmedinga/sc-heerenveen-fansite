@@ -1,6 +1,7 @@
 import type { PlayerPosition } from '@fansite/db/schema'
 
 import { gradeLimits } from '@fansite/db/schema'
+import { formatTime } from '@fansite/shared/time'
 
 import type { PredictionMatch } from '#src/fans/prediction'
 
@@ -116,7 +117,7 @@ export const keptText = 'Je andere cijfers staan nog ingevuld.'
 /** The counter next to the button: "Nog 9 van 15 te gaan". */
 export const counterText = (left: number, total: number) => `Nog ${left} van ${total} te gaan`
 
-/** The text of the Tag of an open form: "Open tot do 20.00". */
+/** The text of the Tag of an open form: "Open tot do 20:00". */
 export const deadlineTag = (closesAt: Date, now = new Date()) => `Open tot ${kickoffText(closesAt, now)}`
 
 const positionWords: Record<PlayerPosition, string> = {
@@ -143,11 +144,9 @@ export function playerLine(player: {
 
 const timeZone = 'Europe/Amsterdam'
 const closingDay = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', timeZone, weekday: 'long' })
-const closingTime = new Intl.DateTimeFormat('nl-NL', { hour: '2-digit', hourCycle: 'h23', minute: '2-digit', timeZone })
 
-/** The moment the window closes, in a sentence: "donderdag 26 november, 20.00 uur". */
-export const closingText = (closesAt: Date) =>
-  `${closingDay.format(closesAt)}, ${closingTime.format(closesAt).replace(':', '.')} uur`
+/** The moment the window closes, in a sentence: "donderdag 26 november om 20:00". */
+export const closingText = (closesAt: Date) => `${closingDay.format(closesAt)} om ${formatTime(closesAt)}`
 
 /** The day of the next match in a sentence: "zaterdag 28 november". */
 export const nextDayText = (match: Pick<PredictionMatch, 'kickoffAt' | 'matchDate'>) =>

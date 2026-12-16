@@ -267,7 +267,7 @@ describe('the lines', () => {
     expect(html).toContain(`id="regel-${open}"`)
     expect(html).toContain('op de site')
     expect(html).toContain('niet geplaatst')
-    expect(html).toContain('De mail van zondag 13 december, 07.00 uur.')
+    expect(html).toContain('De mail van zondag 13 december om 07:00.')
   })
 
   it('name the item in every button, and give each state its own buttons', async () => {

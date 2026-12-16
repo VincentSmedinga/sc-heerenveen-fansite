@@ -164,15 +164,15 @@ describe('the words of the page', () => {
     expect(playerLine({ assist: false, goal: false, minutes: 35, position: null })).toBe('35 min')
   })
 
-  it('writes the moment the window closes in Dutch time, with a dot in the time', () => {
-    expect(closingText(new Date('2026-11-26T19:00:00Z'))).toBe('donderdag 26 november, 20.00 uur')
-    expect(closingText(new Date('2026-07-02T18:00:00Z'))).toBe('donderdag 2 juli, 20.00 uur')
+  it('writes the moment the window closes in Dutch time, with "om" before the time', () => {
+    expect(closingText(new Date('2026-11-26T19:00:00Z'))).toBe('donderdag 26 november om 20:00')
+    expect(closingText(new Date('2026-07-02T18:00:00Z'))).toBe('donderdag 2 juli om 20:00')
   })
 
   it('writes the tag of an open window as the Prognose does', () => {
     const now = new Date('2026-11-22T12:00:00Z')
 
-    expect(deadlineTag(new Date('2026-11-26T19:00:00Z'), now)).toBe('Open tot do 20.00')
+    expect(deadlineTag(new Date('2026-11-26T19:00:00Z'), now)).toBe('Open tot do 20:00')
   })
 
   it('names the day of the next match', () => {

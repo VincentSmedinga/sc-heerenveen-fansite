@@ -5397,6 +5397,8 @@
 - **Waarom:** drie vaste momenten zijn voorspelbaar, en na de feeds zit het nieuwste erbij.
   We rekenen met de Nederlandse klok en niet met een verschil met UTC, dus zomer- en wintertijd kloppen vanzelf.
 - **Alternatieven:** een mail bij elk twijfelgeval (te veel); een eigen cronjob (nog een bestand en een schema om in te stellen).
+- **Later:** zie _Een tijd is overal "20:00", zonder "uur", uit één functie_ in `redactie.md` (16 december 2026, #2169): Beheer en de documentatie schrijven deze tijden als "07:00", "15:00" en "23:00".
+  De momenten blijven.
 
 ## Elk bericht staat één keer in de mail
 
