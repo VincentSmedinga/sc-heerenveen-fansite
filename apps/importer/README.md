@@ -1524,7 +1524,9 @@ Een sjabloon bij de naam, zoals een vlag of het teken van de aanvoerder, hoort n
 Een gewone cel over de hele breedte met de naam van een linie telt als kopje.
 Heeft de tabel kolomkoppen, dan vindt het de kolommen Nr., Naam en Positie daaraan, en een tweede kopregel zonder kolom voor de naam verandert die niet.
 Heeft ze die niet, dan heeft ze de vorm van onze tabel: rugnummer, vlag, naam, en de positie uit het kopje van de groep.
-Verhuurde spelers en de staf komen niet in de selectie: een eigen kopje ervoor slaat het over, en een regel in een tabel die dat zegt, sluit de rest van die tabel.
+Verhuurde spelers en de staf komen niet in de selectie.
+Staan ze onder een eigen kopje, dan slaat de lezer dat stuk over.
+Kondigt een regel in een tabel ze aan, dan leest hij de rest van die tabel niet.
 
 Wat het leest, moet door de controle van onze eigen selectie komen (`checkSquad`): 18 tot 45 spelers, minstens 2 doelmannen, elke linie bezet en geen speler dubbel.
 Een naam zonder letters keurt de hele selectie ook af, want dan zijn de kolommen verschoven.

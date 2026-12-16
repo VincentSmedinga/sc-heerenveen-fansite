@@ -5550,8 +5550,8 @@
   - **Naam:** een sjabloon in de cel van de naam, zoals een vlag of het teken van de aanvoerder, hoort niet bij de naam.
   - **Linie:** een gewone cel over de hele breedte met de naam van een linie telt als een kopcel.
   - **Kopregels:** een tweede kopregel zonder kolom voor de naam laat de kolommen van de eerste staan.
-  - **Verhuurd en staf:** een eigen kopje met die spelers slaan we over.
-    Een regel in een tabel die zegt dat ze verhuurd of staf zijn, sluit de rest van die tabel.
+  - **Verhuurd en staf:** staan ze onder een eigen kopje, dan slaan we dat stuk over.
+    Kondigt een regel in een tabel ze aan, dan lezen we de rest van die tabel niet.
 - **Waarom:** de selectie dient om de spelers te herkennen die we kunnen treffen.
   Een verhuurde speler of een trainer staat niet tegenover ons op het veld.
   Op de artikelen van 16 december 2026 leest de lezer zo 17 van de 19 clubs, tegen 8 daarvoor.
@@ -5575,6 +5575,6 @@
 - **Besluit:** vindt de lezer de selectie onder Eerste elftal en noemt de tekst daar "Selectie" met een ander seizoen dan het huidige, dan keurt hij haar af (#2165).
   Heeft het artikel een kopje als "Selectie 2025/26", dan valt de lezer niet terug op Eerste elftal.
 - **Waarom:** Ajax schrijft het seizoen niet in het kopje maar in een vette regel eronder.
-  Een selectie van een eerder seizoen was tot nu geweigerd, en dat blijft zo.
+  Tot nu weigerden we een selectie van een eerder seizoen, en dat blijft zo.
 - **Nadeel:** staat die regel er niet, dan kan de lezer het seizoen niet zien.
 - **Alternatieven:** de regel met het seizoen eisen, waarna een artikel zonder die regel niet te lezen is; het seizoen niet bekijken, waarna Ajax na de zomer de oude selectie houdt en die als nieuw leest.
