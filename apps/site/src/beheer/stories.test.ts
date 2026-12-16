@@ -4,7 +4,7 @@ import { countArchiveItems, listRecentItems } from '@fansite/db/queries'
 import { adminUsers, auditLog, items, sources } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { asc, eq } from 'drizzle-orm'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { createAccount } from './accounts'
 import { approveItem, hideItem } from './items'
@@ -550,5 +550,63 @@ describe('the actions on a story', () => {
 
     await expect(hideStory(database.db, 99_999, early, 'Fout')).rejects.toBeDefined()
     expect((await stored()).map((item) => item.hiddenAt)).toEqual([null, null, null])
+  })
+})
+
+/** Waits until a transaction on this database waits for a lock that another one holds. */
+async function untilOneWaits() {
+  const check = async () => {
+    const [rows] = await database.pool.query(
+      `SELECT COUNT(*) AS waiting FROM information_schema.INNODB_TRX t
+       JOIN information_schema.PROCESSLIST p ON p.ID = t.trx_mysql_thread_id
+       WHERE p.DB = DATABASE() AND t.trx_state = 'LOCK WAIT'`,
+    )
+
+    expect((rows as { waiting: number }[])[0]?.waiting).toBeGreaterThan(0)
+  }
+
+  // The database renews what it shows of its transactions at most ten times a second, and only
+  // when nobody read it just before.
+  await vi.waitFor(check, { interval: 200, timeout: 5000 })
+}
+
+describe('a deadlock', () => {
+  it('runs the whole story again, so every item is hidden', async () => {
+    const { early, late, other } = await addLiveBlog()
+    const [low, , high] = [early, late, other].toSorted((one, two) => one - two) as [number, number, number]
+    const ballast: number[] = []
+
+    for (let number = 0; number < 20; number += 1) {
+      ballast.push(await addItem(database, ids, `ballast-${number}`))
+    }
+
+    let locked: () => void
+    const isLocked = new Promise<void>((resolve) => {
+      locked = resolve
+    })
+    const lock = (transaction: Pick<typeof database.db, 'select'>, id: number) =>
+      transaction.select({ id: items.id }).from(items).where(eq(items.id, id)).for('update')
+
+    // Another change holds the last item of the story, then asks for the first. It has changed
+    // more rows, so the database ends the change of the story and not this one.
+    const meanwhile = database.db.transaction(async (transaction) => {
+      // One by one: a single query over them all may lock the whole table.
+      for (const id of ballast) {
+        await transaction.update(items).set({ paywalled: true }).where(eq(items.id, id))
+      }
+
+      await lock(transaction, high)
+      locked()
+      await untilOneWaits()
+      await lock(transaction, low)
+    })
+
+    await isLocked
+
+    await expect(hideStory(database.db, userId, low, 'Fout', now)).resolves.toBe('done')
+    await meanwhile
+    expect(await titles('', offSite(true))).toHaveLength(1)
+    expect((await findStoryItems(database.db, low)).every((item) => item.hiddenAt !== null)).toBe(true)
+    expect(await database.db.select().from(auditLog)).toHaveLength(3)
   })
 })

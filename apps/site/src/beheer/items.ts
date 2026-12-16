@@ -9,9 +9,14 @@ import { recordAction } from './audit-log'
 // its row in the log of the admin are one transaction. The list itself, one line for each story
 // with changes that cover every item of it, is in `stories.ts`.
 
+/** A transaction that is open: what the changes of an item below write in. */
+export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0]
+
 /**
- * What a change of an item needs: a transaction of its own, which inside another transaction is
- * a savepoint (the decisions from the mail about doubtful items make several in one).
+ * What a change of one item needs: a transaction of its own, which inside another transaction
+ * is a savepoint (the decisions from the mail about doubtful items make several in one). A
+ * change of many items calls the functions that end in `InTransaction` instead: after a
+ * deadlock the savepoint is gone, and the error of that would hide the deadlock from the retry.
  */
 type Transactions = Pick<Database, 'transaction'>
 
@@ -30,6 +35,28 @@ export type ItemGroup = 'not-on-site' | 'on-site'
  */
 export type Outcome = 'done' | 'missing' | 'unchanged'
 
+/** The same as `hideItem`, in a transaction that is open. */
+export async function hideInTransaction(
+  transaction: Transaction,
+  userId: number,
+  id: number,
+  reason: string,
+  now = new Date(),
+): Promise<Outcome> {
+  const [result] = await transaction
+    .update(items)
+    .set({ hiddenAt: now, hiddenBy: userId, hiddenReason: reason })
+    .where(and(eq(items.id, id), isNull(items.hiddenAt)))
+
+  if (result.affectedRows === 1) {
+    await recordAction(transaction, { action: 'item.hide', itemId: id, reason, userId }, now)
+
+    return 'done'
+  }
+
+  return (await itemExists(transaction, id)) ? 'unchanged' : 'missing'
+}
+
 /**
  * Hides an item, and writes `item.hide` with the reason in the log. An item that is hidden
  * already is left as it is, with its first reason, and writes nothing: two editors who hide
@@ -42,24 +69,32 @@ export async function hideItem(
   reason: string,
   now = new Date(),
 ): Promise<Outcome> {
-  return db.transaction(async (transaction) => {
-    const [result] = await transaction
-      .update(items)
-      .set({ hiddenAt: now, hiddenBy: userId, hiddenReason: reason })
-      .where(and(eq(items.id, id), isNull(items.hiddenAt)))
-
-    if (result.affectedRows === 1) {
-      await recordAction(transaction, { action: 'item.hide', itemId: id, reason, userId }, now)
-
-      return 'done'
-    }
-
-    return (await itemExists(transaction, id)) ? 'unchanged' : 'missing'
-  })
+  return db.transaction((transaction) => hideInTransaction(transaction, userId, id, reason, now))
 }
 
 /** The value of `toon` in the address for the group of items that are not on the site. */
 export const notOnSiteValue = 'niet-op-de-site'
+
+/** The same as `approveItem`, in a transaction that is open. */
+export async function approveInTransaction(
+  transaction: Transaction,
+  userId: number,
+  id: number,
+  now = new Date(),
+): Promise<Outcome> {
+  const [result] = await transaction
+    .update(items)
+    .set({ approvedAt: now, approvedBy: userId })
+    .where(and(eq(items.id, id), isNull(items.approvedAt), ne(items.relevance, 'relevant')))
+
+  if (result.affectedRows === 1) {
+    await recordAction(transaction, { action: 'item.approve', itemId: id, userId }, now)
+
+    return 'done'
+  }
+
+  return (await itemExists(transaction, id)) ? 'unchanged' : 'missing'
+}
 
 /**
  * Puts an item on the site that the importer judged `doubtful` or `irrelevant`, and writes
@@ -67,20 +102,7 @@ export const notOnSiteValue = 'niet-op-de-site'
  * `relevant`, is left as it is and writes nothing. The importer never changes the approval.
  */
 export async function approveItem(db: Transactions, userId: number, id: number, now = new Date()): Promise<Outcome> {
-  return db.transaction(async (transaction) => {
-    const [result] = await transaction
-      .update(items)
-      .set({ approvedAt: now, approvedBy: userId })
-      .where(and(eq(items.id, id), isNull(items.approvedAt), ne(items.relevance, 'relevant')))
-
-    if (result.affectedRows === 1) {
-      await recordAction(transaction, { action: 'item.approve', itemId: id, userId }, now)
-
-      return 'done'
-    }
-
-    return (await itemExists(transaction, id)) ? 'unchanged' : 'missing'
-  })
+  return db.transaction((transaction) => approveInTransaction(transaction, userId, id, now))
 }
 
 /**
@@ -147,25 +169,54 @@ export function parseSearch(value: string | string[] | undefined) {
   return [...value.replaceAll(/[\p{Cc}\s]+/gu, ' ').trim()].slice(0, searchMaxLength).join('').trim()
 }
 
+/** The same as `showItem`, in a transaction that is open. */
+export async function showInTransaction(
+  transaction: Transaction,
+  userId: number,
+  id: number,
+  now = new Date(),
+): Promise<Outcome> {
+  const [result] = await transaction
+    .update(items)
+    .set({ hiddenAt: null, hiddenBy: null, hiddenReason: null })
+    .where(and(eq(items.id, id), isNotNull(items.hiddenAt)))
+
+  if (result.affectedRows === 1) {
+    await recordAction(transaction, { action: 'item.show', itemId: id, userId }, now)
+
+    return 'done'
+  }
+
+  return (await itemExists(transaction, id)) ? 'unchanged' : 'missing'
+}
+
 /**
  * Shows a hidden item again, and writes `item.show` in the log. The reason it was hidden stays
  * in the log.
  */
 export async function showItem(db: Transactions, userId: number, id: number, now = new Date()): Promise<Outcome> {
-  return db.transaction(async (transaction) => {
-    const [result] = await transaction
-      .update(items)
-      .set({ hiddenAt: null, hiddenBy: null, hiddenReason: null })
-      .where(and(eq(items.id, id), isNotNull(items.hiddenAt)))
+  return db.transaction((transaction) => showInTransaction(transaction, userId, id, now))
+}
 
-    if (result.affectedRows === 1) {
-      await recordAction(transaction, { action: 'item.show', itemId: id, userId }, now)
+/** The same as `unapproveItem`, in a transaction that is open. */
+export async function unapproveInTransaction(
+  transaction: Transaction,
+  userId: number,
+  id: number,
+  now = new Date(),
+): Promise<Outcome> {
+  const [result] = await transaction
+    .update(items)
+    .set({ approvedAt: null, approvedBy: null })
+    .where(and(eq(items.id, id), isNotNull(items.approvedAt)))
 
-      return 'done'
-    }
+  if (result.affectedRows === 1) {
+    await recordAction(transaction, { action: 'item.unapprove', itemId: id, userId }, now)
 
-    return (await itemExists(transaction, id)) ? 'unchanged' : 'missing'
-  })
+    return 'done'
+  }
+
+  return (await itemExists(transaction, id)) ? 'unchanged' : 'missing'
 }
 
 /**
@@ -173,20 +224,7 @@ export async function showItem(db: Transactions, userId: number, id: number, now
  * said again.
  */
 export async function unapproveItem(db: Transactions, userId: number, id: number, now = new Date()): Promise<Outcome> {
-  return db.transaction(async (transaction) => {
-    const [result] = await transaction
-      .update(items)
-      .set({ approvedAt: null, approvedBy: null })
-      .where(and(eq(items.id, id), isNotNull(items.approvedAt)))
-
-    if (result.affectedRows === 1) {
-      await recordAction(transaction, { action: 'item.unapprove', itemId: id, userId }, now)
-
-      return 'done'
-    }
-
-    return (await itemExists(transaction, id)) ? 'unchanged' : 'missing'
-  })
+  return db.transaction((transaction) => unapproveInTransaction(transaction, userId, id, now))
 }
 
 /** Whether there is an item with this number. */

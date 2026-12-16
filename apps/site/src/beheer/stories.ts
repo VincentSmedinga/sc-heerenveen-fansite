@@ -6,7 +6,15 @@ import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lte, or, type SQ
 import { alias } from 'drizzle-orm/mysql-core'
 
 import { accountName } from './account-name'
-import { approveItem, hideItem, type ItemGroup, type Outcome, showItem, unapproveItem } from './items'
+import {
+  approveInTransaction,
+  hideInTransaction,
+  type ItemGroup,
+  type Outcome,
+  showInTransaction,
+  type Transaction,
+  unapproveInTransaction,
+} from './items'
 import { retryOnDeadlock } from './retry-deadlock'
 
 // The list of Berichten in the admin (#2145): one line for each story, and the changes, which
@@ -104,7 +112,7 @@ const storyColumns = [
 
 /** Approves every item of a story that the importer did not find `relevant`. */
 export function approveStory(db: Database, userId: number, id: number, now = new Date()) {
-  return changeStory(db, id, (transaction, itemId) => approveItem(transaction, userId, itemId, now))
+  return changeStory(db, id, (transaction, itemId) => approveInTransaction(transaction, userId, itemId, now))
 }
 
 /** How many stories the list holds in all, for the pages: the same filter as `listStories`. */
@@ -170,7 +178,7 @@ export async function findStoryItems(db: Pick<Database, 'select'>, id: number) {
 
 /** Hides every item of a story that is not hidden yet, with one reason, account and time. */
 export function hideStory(db: Database, userId: number, id: number, reason: string, now = new Date()) {
-  return changeStory(db, id, (transaction, itemId) => hideItem(transaction, userId, itemId, reason, now))
+  return changeStory(db, id, (transaction, itemId) => hideInTransaction(transaction, userId, itemId, reason, now))
 }
 
 /**
@@ -250,12 +258,12 @@ export async function listStories(
 
 /** Shows every hidden item of a story again. */
 export function showStory(db: Database, userId: number, id: number, now = new Date()) {
-  return changeStory(db, id, (transaction, itemId) => showItem(transaction, userId, itemId, now))
+  return changeStory(db, id, (transaction, itemId) => showInTransaction(transaction, userId, itemId, now))
 }
 
 /** Takes back every approval of the items of a story. */
 export function unapproveStory(db: Database, userId: number, id: number, now = new Date()) {
-  return changeStory(db, id, (transaction, itemId) => unapproveItem(transaction, userId, itemId, now))
+  return changeStory(db, id, (transaction, itemId) => unapproveInTransaction(transaction, userId, itemId, now))
 }
 
 /**
@@ -276,7 +284,7 @@ function bestRelevance(found: StoryItem[]): ItemRelevance {
 function changeStory(
   db: Database,
   id: number,
-  change: (transaction: Pick<Database, 'transaction'>, itemId: number) => Promise<Outcome>,
+  change: (transaction: Transaction, itemId: number) => Promise<Outcome>,
 ): Promise<Outcome> {
   return retryOnDeadlock(() =>
     db.transaction(async (transaction) => {

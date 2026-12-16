@@ -1546,7 +1546,7 @@ Een bericht staat op de site als het niet verborgen is en `relevant` of goedgeke
   De knop keurt elk zulk bericht van het verhaal goed.
 - Een verhaal met een goedgekeurd bericht zegt "door de redactie op de site gezet" met de voornaam van wie (of het adres zolang die er niet is) en wanneer, en heeft de knop "Terug naar het oordeel van het filter".
   Die maakt `approved_at` en `approved_by` van elk bericht van het verhaal leeg, en het verhaal is weer wat het filter zei.
-- De acties zijn `approveStory` en `unapproveStory` in `src/beheer/stories.ts`, die per bericht `approveItem` en `unapproveItem` in `src/beheer/items.ts` aanroepen.
+- De acties zijn `approveStory` en `unapproveStory` in `src/beheer/stories.ts`, die per bericht `approveInTransaction` en `unapproveInTransaction` in `src/beheer/items.ts` aanroepen, in één transactie voor het hele verhaal.
   De uitkomsten zijn dezelfde als bij verbergen: `done`, `unchanged` (al zo, of door de import `relevant` gevonden) en `missing`.
   Elk bericht dat verandert, krijgt in dezelfde transactie een regel in het logboek: `item.approve` of `item.unapprove`.
 - Na de actie staat bovenaan "Op de site gezet" of "Terug naar het oordeel van het filter", uit de database van dat moment (`?opgenomen=<nummer>` en `?teruggezet=<nummer>`).

@@ -11652,7 +11652,7 @@
   Bij een bron zonder uitgever zijn het de berichten van die bron onder één sleutel, en een bericht zonder sleutel is zijn eigen verhaal.
   - **De database verandert niet:** de lijst groepeert in de query, in `apps/site/src/beheer/stories.ts`.
   - **De regel:** staat het verhaal op de site, dan zijn kop, link en tijd die van het bericht dat de site toont (`isShownHeadline` in `@fansite/db/queries`).
-    Toont de site er geen, zoals bij een podcast of een bron die uitstaat, dan die van het nieuwste bericht op de site.
+    Staat er onder de koppen van het nieuws geen, zoals bij een podcast (die staat op `/nieuws/podcasts`) of een bron die uitstaat, dan die van het nieuwste bericht op de site.
     Staat het niet op de site, dan die van het nieuwste bericht.
   - **Alle versies:** een uitklapblok (`Disclosure`) toont elke kop één keer, met wat het filter van de zichtbare kopieën vond.
     Een kop is pas "verborgen" als elke kopie ervan dat is.
