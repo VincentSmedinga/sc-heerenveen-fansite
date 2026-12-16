@@ -315,7 +315,7 @@ export function isSameName(one: string, other: string): boolean {
 
         at -= 1
         // An initial passes over the other given names of the longer name.
-        while (word.initial && at > 0 && !same(long[at]!) && !long[at]!.prefix) {
+        while (fromEnd > 0 && word.initial && at > 0 && !same(long[at]!) && !long[at]!.prefix) {
           at -= 1
         }
 
