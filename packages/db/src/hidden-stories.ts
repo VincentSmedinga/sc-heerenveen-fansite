@@ -17,16 +17,18 @@ export type StoryHide = { hiddenAt: Date; hiddenBy: number; hiddenReason: string
 /** What says which story an item is of, for an item with a key. */
 export type StoryKey = { publisher: null | string; sourceId: number; threadKey: string }
 
-/** Forgets that a story is hidden, whichever of its sources the row is of. */
-export async function forgetHiddenStory(db: Pick<Database, 'delete' | 'select'>, story: StoryKey) {
+/**
+ * Forgets that a story is hidden, whichever of its sources the row is of. Takes those sources
+ * from `sourcesOfStory`, called before the transaction: a plain read inside it would fix what
+ * the transaction sees, and it would miss what an import that it waits for stores.
+ */
+export async function forgetHiddenStory(
+  db: Pick<Database, 'delete'>,
+  { sourceIds, threadKey }: { sourceIds: number[]; threadKey: string },
+) {
   await db
     .delete(hiddenStories)
-    .where(
-      and(
-        inArray(hiddenStories.sourceId, await sourcesOfStory(db, story)),
-        eq(hiddenStories.threadKey, story.threadKey),
-      ),
-    )
+    .where(and(inArray(hiddenStories.sourceId, sourceIds), eq(hiddenStories.threadKey, threadKey)))
 }
 
 /**

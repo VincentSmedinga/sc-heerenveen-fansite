@@ -2597,11 +2597,7 @@ describe('the versions of a story', () => {
       const [first] = await itemsInDatabase()
 
       await database.db.update(items).set({ hiddenAt: null, hiddenBy: null, hiddenReason: null })
-      await forgetHiddenStory(database.db, {
-        publisher: 'dpg-media',
-        sourceId: first?.sourceId ?? 0,
-        threadKey: '~aaaa1111',
-      })
+      await forgetHiddenStory(database.db, { sourceIds: [first?.sourceId ?? 0], threadKey: '~aaaa1111' })
       await importBody(feed, feedWith(version('aaaa1111', 'eindstand', noon)), secondRun)
 
       expect(await storedByTitle('eindstand')).toMatchObject({ hiddenAt: null })

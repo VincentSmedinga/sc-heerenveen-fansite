@@ -631,34 +631,64 @@ describe('a hidden story (#2147)', () => {
 
   it('waits for an import that is busy with the story, and then hides its new item too', async () => {
     const id = await addItem(database, ids, 'een', { threadKey: 'een' })
-    let locked: () => void
-    const isLocked = new Promise<void>((resolve) => {
-      locked = resolve
-    })
-
-    const meanwhile = database.db.transaction(async (transaction) => {
-      await lockHiddenStories(transaction, ids.sourceId, ['een'])
-      await transaction.insert(items).values({
-        ...ids,
-        key: 'twee',
-        publishedAt: at('11:00'),
-        threadKey: 'een',
-        title: 'Kop twee',
-        url: 'https://krant.test/twee',
-      })
-      locked()
-      await untilOneWaits()
-    })
-
-    await isLocked
+    const { done } = await startImport(ids)
 
     await expect(hideStory(database.db, userId, id, 'Fout', now)).resolves.toBe('done')
-    await meanwhile
+    await done
 
     expect(await onPages()).toBe(0)
     expect((await database.db.select().from(items)).map((item) => item.hiddenReason)).toEqual(['Fout', 'Fout'])
   })
+
+  // With a publisher, whose sources must be looked up before the transaction of "Toon weer".
+  it('waits for that import on Toon weer too, and then shows its new item', async () => {
+    const paper = await addPaper('eerste.test')
+    const id = await addItem(database, paper, 'een', { threadKey: 'een' })
+
+    await hideStory(database.db, userId, id, 'Fout', now)
+
+    const { done } = await startImport(paper, { hiddenAt: now, hiddenBy: userId, hiddenReason: 'Fout' })
+
+    await expect(showStory(database.db, userId, id, now)).resolves.toBe('done')
+    await done
+
+    expect((await database.db.select().from(items)).map((item) => item.hiddenAt)).toEqual([null, null])
+  })
 })
+
+/**
+ * An import that is busy with the story `een` of a paper: it locks the story, stores a second
+ * item, with the hide it takes over, and holds on until another transaction waits for it.
+ * Resolves once the item is stored, and `done` once the import is over.
+ */
+async function startImport(
+  paper: Awaited<ReturnType<typeof addSource>>,
+  hide: Partial<typeof items.$inferInsert> = {},
+) {
+  let stored: () => void
+  const isStored = new Promise<void>((resolve) => {
+    stored = resolve
+  })
+
+  const done = database.db.transaction(async (transaction) => {
+    await lockHiddenStories(transaction, paper.sourceId, ['een'])
+    await transaction.insert(items).values({
+      ...paper,
+      ...hide,
+      key: 'twee',
+      publishedAt: at('11:00'),
+      threadKey: 'een',
+      title: 'Kop twee',
+      url: 'https://krant.test/twee',
+    })
+    stored()
+    await untilOneWaits()
+  })
+
+  await isStored
+
+  return { done }
+}
 
 /** Waits until a transaction on this database waits for a lock that another one holds. */
 async function untilOneWaits() {
@@ -673,7 +703,9 @@ async function untilOneWaits() {
   }
 
   // The database renews what it shows of its transactions at most ten times a second, and only
-  // when nobody read it just before.
+  // when nobody read it just before. So this waits before the first look too, which could
+  // otherwise show the wait of an earlier test.
+  await new Promise((resolve) => setTimeout(resolve, 200))
   await vi.waitFor(check, { interval: 200, timeout: 5000 })
 }
 

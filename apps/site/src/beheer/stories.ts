@@ -296,16 +296,17 @@ function changeStory(
   db: Database,
   id: number,
   change: (transaction: Transaction, itemId: number) => Promise<Outcome>,
-  ofStory?: (transaction: Transaction, story: StoryKey) => Promise<unknown>,
+  ofStory?: (transaction: Transaction, story: StoryKey & { sourceIds: number[] }) => Promise<unknown>,
 ): Promise<Outcome> {
   return retryOnDeadlock(async () => {
-    // Read before the transaction: a plain read inside it would fix what it sees, and an item
-    // that the importer stores while it waits for the story would be missed.
+    // Both read before the transaction: a plain read inside it would fix what it sees, and an
+    // item that the importer stores while it waits for the story would be missed.
     const story = ofStory === undefined ? undefined : await findStory(db, id)
+    const sourceIds = story === undefined ? [] : await sourcesOfStory(db, story)
 
     return db.transaction(async (transaction) => {
       if (story !== undefined && story.threadKey !== null) {
-        await ofStory!(transaction, { ...story, threadKey: story.threadKey })
+        await ofStory!(transaction, { ...story, sourceIds, threadKey: story.threadKey })
       }
 
       const found = await findStoryItems(transaction, id)
