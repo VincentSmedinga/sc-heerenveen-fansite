@@ -298,8 +298,8 @@ export async function importEditedMatch(
 /**
  * Whether two names are the same (issue 2158), without capitals and accents: they are equal, or
  * the shorter one is the end of the longer one in whole words, such as "Berg" for "Kees van der
- * Berg". Before the family name, an initial with a period fits a given name that begins with
- * its letter, never a word such as "van".
+ * Berg". An initial with a period fits the given name in its place when that begins with its
+ * letter, never a word such as "van" or the last word of a name.
  */
 export function isSameName(one: string, other: string): boolean {
   const [short, long] = [wordsOf(one), wordsOf(other)].toSorted((a, b) => a.length - b.length) as [Word[], Word[]]

@@ -47,6 +47,7 @@ describe('isSameName', () => {
     ['erg', full],
     ['K. Vries', 'Kees de Vries'],
     ['D. Jong', 'Piet de Jong'],
+    ['K. de Vries', 'Kees Jan de Vries'],
     ['K.', full],
     ['', full],
   ])('keeps %s and %s apart, either way round', (one, other) => {

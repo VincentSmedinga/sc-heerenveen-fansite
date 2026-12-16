@@ -5514,6 +5514,7 @@
     Twee namen zijn hetzelfde als ze gelijk zijn, of als de kortste in hele woorden het einde is van de langste.
     Voor de achternaam past een voorletter met een punt bij een voornaam die met die letter begint.
     Een tussenvoegsel als "de" of "van" is geen voornaam.
+    De voorletter staat op de plek van die voornaam: "K. de Vries" is niet "Kees Jan de Vries".
   - **Doelpunten:** kant, minuut, blessuretijd en soort moeten gelijk zijn, en elk doelpunt hoort bij precies één doelpunt van de andere lijst.
     Hebben beide een speler van sc Heerenveen, dan telt alleen de speler.
   - **Niet overnemen:** past een naam alleen volgens deze regels, dan is dat voor de import "Wikipedia heeft nog niets" en niet "hetzelfde".
