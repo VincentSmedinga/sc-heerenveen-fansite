@@ -25,8 +25,8 @@ const filterLabels: Record<DayTimeTable, string> = { day: 'Aftrap', time: 'Dag' 
  * browser, without a page load, and are not kept or put in the address. The server and a page
  * without JavaScript show the days with everything and no controls, since those would do
  * nothing. A line for a screen reader, which is in the page before the first choice, says what
- * was chosen (4.1.3). The list is not for paper or for the image of the card: the line under
- * the table says what was chosen there.
+ * was chosen (4.1.3). The list is not for paper or for the image of the card: a line under
+ * the table says there which hour or day was chosen.
  */
 export function DayTimeSwitch({ choices }: { choices: Record<DayTimeTable, DayTimeChoice[]> }) {
   const [table, setTable] = useState<DayTimeTable>('day')
