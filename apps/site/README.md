@@ -496,8 +496,10 @@ Dat adres is nu "niet gevonden", zonder omleiding (#1938).
   `NoMatchesYet` is die zin voor een seizoen zonder gespeelde wedstrijd, met de weg naar het vorige seizoen en, behalve op Seizoen (`allSeasons={false}`), naar alle seizoenen, en `ThemeNotice` voor een eigen zin.
 - **De gegevens:** `loadSeasonPage` voor een seizoen, en `loadAllSeasons`, `readSearchableMatches` en de titel en beschrijving uit `src/theme-data.ts`.
   Het lopende seizoen is nooit "niet gevonden".
-- **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld, met de ring naast de tabellen waar de kaart breed genoeg is (`DonutChart.WithTables`), en Per dag van de week (`WeekdaysCard`, met de telling `weekdaysOf`), en in de zijkolom Thuis en uit, Records en de kaart "Tegen wie?".
+- **Resultaten** (`app/wedstrijden/resultaten`): vier kerngetallen (`resultsKeyFigures`), in de brede kolom Uitslagen geteld, met de ring naast de tabellen waar de kaart breed genoeg is (`DonutChart.WithTables`), en Per dag en tijd (`WeekdaysCard`, met de tellingen `weekdaysOf` en `kickoffHoursOf`), en in de zijkolom Thuis en uit, Records en de kaart "Tegen wie?".
   De punten per wedstrijd tellen elke wedstrijd van de keuze, met de punten voor winst van de pagina (zie _De punten voor winst_).
+  Per dag en tijd heeft een schakelaar tussen de dagen van de week en de uren van de aftrap, en een keuzelijst die de ene tabel op het andere filtert (`DayTimeSwitch`).
+  De keuzes wisselen in de browser en staan niet in het adres; zonder JavaScript zie je de dagen met alle tijden.
   Records van een seizoen (`ExtremesCard`) toont de grootste overwinning en nederlaag, de wedstrijd met de meeste doelpunten en ons vroegste en laatste doelpunt; bij alle seizoenen is het `RecordsCard`.
 - **Doelpunten** (`app/wedstrijden/doelpunten`): drie kerngetallen (`goalsKeyFigures`), in de brede kolom Doelpunten per kwartier, met de twee ringen naast de tabel waar de kaart breed genoeg is (`DonutChart.WithTables` met `DonutChart.Table`), en Doelpunten in een wedstrijd (`GoalsInAMatchCard`, met de telling `goalsInAMatchOf` en de schaal `goalsScaleOf`: twee staven per aantal doelpunten, met `BarChart.WithTable`: de tabel staat naast de grafiek vanaf 40rem, en de brede kolom is smaller, dus hier staat ze eronder), en in de zijkolom De nul gehouden, Strafschoppen en de kaart "Wie scoorden?".
   De nul gehouden toont bij een seizoen alle wedstrijden waarin we de nul hielden, in de lijsten Thuis en Uit (`CleanSheetLists`, zie _De spelers_).
@@ -1140,7 +1142,7 @@ De bijschriften van de kaarten noemen wat meetelt: "de Eredivisie en de play-off
 Een eerder seizoen werkt hetzelfde; is zijn beker niet geïmporteerd, dan telt Alles alleen de wedstrijden die er zijn.
 De cijfers van Wikipedia per speler (`player_season_stats`) kennen alleen de Eredivisie en de KNVB Beker: bij Europa hebben de kaarten die daarop rusten, zoals de kolom W bij de doelpuntenmakers, die kolom niet (`goalsPerMatchOf`).
 
-De kaarten die de keuze volgen, zijn Reeksen, Thuis en uit, Per dag van de week, Toeschouwers, Uitslagen geteld, Doelpuntenmakers, Hattricks, Doelpunten per linie, Doelpunten per land (op `/spelers/doelpunten/alle`), Matchwinnaars, De nul gehouden, Doelpunten per kwartier, Doelpunten in een wedstrijd en Records.
+De kaarten die de keuze volgen, zijn Reeksen, Thuis en uit, Per dag en tijd, Toeschouwers, Uitslagen geteld, Doelpuntenmakers, Hattricks, Doelpunten per linie, Doelpunten per land (op `/spelers/doelpunten/alle`), Matchwinnaars, De nul gehouden, Doelpunten per kwartier, Doelpunten in een wedstrijd en Records.
 De kaarten Verloop van het seizoen en Hoe de wedstrijden verlopen tellen alleen de competitie van het seizoen, omdat ze op de speelrondes en de stand na 90 minuten rusten.
 Dat is de Eredivisie, of de Eerste divisie in een seizoen met wedstrijden daarvan (`leagueOf` in `src/matches.ts`).
 Ze staan op Seizoen, dat geen schakelaar heeft, en elk noemt de competitie in zijn label en in zijn laatste regel, zoals "Alleen de Eerste divisie".

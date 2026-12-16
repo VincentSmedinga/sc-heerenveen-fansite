@@ -23,7 +23,7 @@ const played = (matchDate: string, values: Partial<PublicMatch> = {}) =>
 const html = (element: Parameters<typeof renderToStaticMarkup>[0]) => withoutIcons(renderToStaticMarkup(element))
 const plain = (markup: string) => markup.replaceAll(/<[^>]*>/g, ' ').replaceAll(/\s+/g, ' ')
 
-describe('the card Per dag van de week', () => {
+describe('the card Per dag en tijd', () => {
   const matches = [played('2026-10-24'), played('2026-10-25')]
 
   it('has a caption, the day as the header of its row and a legend with the short columns', () => {
@@ -35,7 +35,8 @@ describe('the card Per dag van de week', () => {
     expect(card).toContain('<th scope="row">Zaterdag</th>')
     expect(card).toContain('<th scope="row">Zondag</th>')
     expect(plain(card)).toContain('gespeeld winst gelijk verlies punten per wedstrijd')
-    expect(card).toContain('id="per-dag-van-de-week"')
+    expect(card).toContain('id="per-dag-en-tijd"')
+    expect(plain(card)).toContain('Per dag en tijd')
   })
 
   it('has no points per match for a cup match, and a column for them without', () => {
@@ -49,6 +50,30 @@ describe('the card Per dag van de week', () => {
     expect(plain(html(<WeekdaysCard competition="league" matches={matches} />))).toContain(
       'Telt de gespeelde wedstrijden met een uitslag in de Eredivisie.',
     )
+  })
+
+  it('has no switch and no list without a single known kick-off, and shows the days', () => {
+    const card = html(
+      <WeekdaysCard
+        competition="all"
+        matches={[played('2026-10-24', { kickoffAt: null }), played('2026-10-25', { kickoffAt: null })]}
+      />,
+    )
+
+    expect(card).not.toContain('<select')
+    expect(card).not.toContain('Welke tabel')
+    expect(card).not.toContain('role="status"')
+    expect(card).toContain('<th scope="row">Zaterdag</th>')
+    expect(card).not.toContain('aftraptijd')
+  })
+
+  it('shows the days with all times and no controls before the page is live', () => {
+    const card = html(<WeekdaysCard competition="all" matches={matches} />)
+
+    expect(card).not.toContain('<select')
+    expect(card).not.toContain('Welke tabel')
+    expect(card).toContain('role="status"')
+    expect(card).toContain('<th scope="row">Zaterdag</th>')
   })
 
   it('says of how many matches it does not know the day', () => {

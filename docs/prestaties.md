@@ -198,11 +198,52 @@ Op productie telt de SEO-score wel mee.
 De workflow [`lighthouse.yml`](../.github/workflows/lighthouse.yml) herhaalt deze meting elke dag en op verzoek, met de pagina's, het adres en de budgetten uit [`.github/lighthouse.json`](../.github/lighthouse.json).
 De samenvatting van elke run staat bij de run in GitHub, met de laatste zeven runs ernaast.
 De JSON-rapporten blijven 30 dagen als artifact, behalve na de wachtpagina van de host (zie hieronder).
-Vaste controles laten de run falen, en GitHub mailt de eigenaar: geen verzoek naar derden, toegankelijkheid en best practices 100, en gewicht, JavaScript en lettertypes niet meer dan de basiswaarden in het bestand plus 5% (de nulmeting hierboven, tot #1579 ze ververste).
+Vaste controles laten de run falen, en GitHub mailt de eigenaar: geen verzoek naar derden, toegankelijkheid en best practices 100, en gewicht, JavaScript en lettertypes niet meer dan de basiswaarden in het bestand plus 5% (zie _De basiswaarden_ hieronder).
 De tijdcontroles melden alleen, tot de eigenaar de budgetten vaststelt (`decideOn` in het bestand).
 De beslissing en de redenen staan in `docs/beslissingen/werkwijze.md`, onder _We meten zelf, elke dag, met een vast budget voor wat kan en een melding voor tijd_.
 Een runner van GitHub meet niet vanuit Nederland en niet op dezelfde machine, dus de tijden wijken af van de nulmeting.
 Vergelijk de tijden van de runs met elkaar, en de nulmeting met de runs alleen voor gewicht en aantallen.
+
+### Hoe we de grenzen bijhouden
+
+Is de controle rood om een grootte, dan lossen we dat binnen een week op.
+We maken de pagina kleiner, of we verhogen de basiswaarde in `.github/lighthouse.json`.
+In de pull request die verhoogt, staat wat groter werd.
+Zet daarbij ook de nieuwe waarden en de datum van de run onder _De basiswaarden_.
+
+### De basiswaarden
+
+De waarden in `fixed.baselineKiB` komen uit de dagelijkse run van 16 december 2026 (start 05:22 UTC, commit `743d0105`).
+Van mobiel en bureaublad telt per pagina de hoogste waarde.
+In de tabel staat alles in KiB.
+
+| Pagina                                 | Gewicht | JavaScript | Lettertypes |
+| -------------------------------------- | ------- | ---------- | ----------- |
+| Homepage (`/`)                         | 348,7   | 159,3      | 118,7       |
+| Archief, pagina 1 (`/nieuws`)          | 345,7   | 152,1      | 118,7       |
+| Artikel (`/redactie/we-zijn-terug`)    | 330,4   | 149,2      | 118,7       |
+| Spelers (`/spelers`)                   | 352,2   | 160,6      | 118,7       |
+| Archief, pagina 2 (`/nieuws?pagina=2`) | 345,9   | 152,1      | 118,7       |
+| Bronnen (`/bronnen`)                   | 335,9   | 152,0      | 118,7       |
+
+De grens is elke waarde plus 5%.
+De lettertypes blijven op 118,7 KiB: alle pagina's rekenen met het lettertype `latin-ext` erbij (zie _De basiswaarden zijn ververst_).
+Alleen Spelers haalde het in deze run; bij de andere vijf pagina's is er 18,7 KiB bij het gewicht opgeteld.
+
+Na de run zijn er nog vier pull requests samengevoegd.
+Op 16 december stuurde acceptatie (commit `dad04e5c`) per pagina dezelfde JavaScript en CSS als in de run, op minder dan 0,2 KiB na.
+Dat is met `curl` nagekeken, omdat twee runs met de hand de wachtpagina van de host kregen.
+
+De oude waarden kwamen uit de runs van 15 tot en met 22 november 2026.
+Sinds 6 december was de controle rood.
+Uit de bestanden `lighthouse-metrics` komen twee sprongen.
+We hebben niet per bestand gemeten waar ze vandaan komen.
+
+- **Tussen 6 en 7 december:** ongeveer 2 KiB JavaScript erbij op elke pagina.
+  Toen ging onder meer Next.js naar 16.5.0.
+- **Tussen 12 en 15 december:** ongeveer 1,6 KiB JavaScript en 7 KiB gewicht erbij op de homepage en Spelers.
+  Op de andere pagina's was het minder: onder 1 KiB JavaScript en ongeveer 5 tot 7 KiB gewicht.
+  Toen kwamen de stijlen voor afdrukken, nieuwe grafieken en updates van pakketten.
 
 ### Als de host zijn wachtpagina stuurt
 
@@ -307,7 +348,10 @@ De budgetten gaan niet omhoog en `enforce` blijft uit, tot de beslissing van 7 d
 
 ### De basiswaarden zijn ververst
 
-De gewichten in `fixed.baselineKiB` komen uit de mediaan van de laatste zeven geldige dagelijkse runs van de workflow Lighthouse, uit de bestanden `lighthouse-metrics`: 15, 16, 17, 18, 20, 21 en 22 november 2026.
+Deze waarden golden tot 16 december 2026.
+De waarden van nu staan onder _De basiswaarden_ in _De dagelijkse controle_.
+
+De gewichten in `fixed.baselineKiB` kwamen uit de mediaan van de laatste zeven geldige dagelijkse runs van de workflow Lighthouse, uit de bestanden `lighthouse-metrics`: 15, 16, 17, 18, 20, 21 en 22 november 2026.
 De run van 19 november is overgeslagen: hij faalde en mat foutpagina's van 12,8 KiB.
 Per pagina is het de mediaan van 14 waarden: zeven runs, mobiel en bureaublad.
 De vorige waarden waren de nulmeting van 6 november, voordat #800 de lettertypes van 218 naar 100 KiB bracht.
@@ -327,7 +371,7 @@ Bij Spelers hoefde dat niet, want de mediaan had het al.
 | Archief, pagina 2 (`/nieuws?pagina=2`) | 323,3   | 145,9      | 118,7       |
 | Bronnen (`/bronnen`)                   | 315,1   | 145,9      | 118,7       |
 
-De grens is elke waarde plus 5%.
+De grens was elke waarde plus 5%.
 
 ### Wat de LCP is
 
@@ -531,5 +575,5 @@ De plek van de runner is dus voor één van de drie runs bekend en niet te kieze
 - Waarom één verzoek soms 300 tot 600 ms duurt: drie runs met elk 10 metingen per pad zijn te weinig om uitschieters te verklaren.
 - Wat een bezoeker in Nederland ziet: daarvoor is de thuisverbinding, en een verwachting op grond van de afstand, het beste wat we hebben.
 
-Het budget en de beslissing van 7 december 2026 blijven zoals ze zijn: `lcpMs` is 1100, `enforce` is `false` en `fixed.baselineKiB` is niet veranderd.
+Deze metingen veranderden niets aan het budget en de beslissing van 7 december 2026: `lcpMs` bleef 1100, `enforce` bleef `false` en `fixed.baselineKiB` bleef gelijk.
 Deze cijfers horen bij die beslissing.

@@ -3,7 +3,7 @@ import type { PublicMatch } from '@fansite/db/queries'
 import { describe, expect, it } from 'vitest'
 
 import { matchData } from './test-matches'
-import { weekdaysOf } from './weekdays'
+import { kickoffHourOf, kickoffHoursOf, weekdayOf, weekdaysOf } from './weekdays'
 
 const [first] = matchData.matches
 const played = (matchDate: string, goalsFor: number, goalsAgainst: number, values: Partial<PublicMatch> = {}) =>
@@ -116,5 +116,90 @@ describe('weekdaysOf', () => {
     expect(
       weekdaysOf([...matches, played('2026-10-28', 1, 0, { competition: 'KNVB Beker' })], 'league').leagueOnly,
     ).toBe(true)
+  })
+})
+
+describe('weekdayOf', () => {
+  it('gives the name of the day of a date, and nothing for a date that is no day', () => {
+    expect(weekdayOf('2026-10-24')).toBe('Zaterdag')
+    expect(weekdayOf('2026-02-31')).toBeUndefined()
+    expect(weekdayOf('')).toBeUndefined()
+  })
+})
+
+describe('kickoffHourOf', () => {
+  const hour = (kickoffAt: string) => kickoffHourOf({ kickoffAt: new Date(kickoffAt) })
+
+  it('gives the hour in Dutch time, in summer and in winter', () => {
+    // Summer time is two hours ahead of UTC, winter time one hour.
+    expect(hour('2026-08-15T12:00:00Z')).toBe(14)
+    expect(hour('2026-12-12T13:00:00Z')).toBe(14)
+  })
+
+  it('counts 14.00, 14.30 and 14.59 in the hour 14', () => {
+    for (const minutes of ['00', '30', '59']) {
+      expect(hour(`2026-08-15T12:${minutes}:00Z`)).toBe(14)
+      expect(hour(`2026-12-12T13:${minutes}:00Z`)).toBe(14)
+    }
+
+    expect(hour('2026-12-12T14:00:00Z')).toBe(15)
+  })
+
+  it('gives the same hour in every time zone of the server, and nothing without a kick-off', () => {
+    const before = process.env['TZ']
+
+    try {
+      for (const zone of ['Pacific/Kiritimati', 'Pacific/Pago_Pago', 'UTC']) {
+        process.env['TZ'] = zone
+
+        expect(hour('2026-08-15T12:00:00Z')).toBe(14)
+      }
+    } finally {
+      if (before === undefined) {
+        delete process.env['TZ']
+      } else {
+        process.env['TZ'] = before
+      }
+    }
+
+    expect(kickoffHourOf({ kickoffAt: null })).toBeUndefined()
+  })
+})
+
+describe('kickoffHoursOf', () => {
+  // In winter time: 20.00, 12.15, 14.30, 14.00 and one match without a kick-off.
+  const matches = [
+    played('2026-12-05', 1, 1, { kickoffAt: new Date('2026-12-05T19:00:00Z') }),
+    played('2026-12-06', 2, 0, { kickoffAt: new Date('2026-12-06T11:15:00Z') }),
+    played('2026-12-12', 0, 1, { kickoffAt: new Date('2026-12-12T13:30:00Z') }),
+    played('2026-12-13', 3, 1, { kickoffAt: new Date('2026-12-13T13:00:00Z') }),
+    played('2026-12-19', 3, 0),
+  ]
+
+  it('has a row for each hour with a match, from early to late, and none without a kick-off', () => {
+    expect(kickoffHoursOf(matches)).toEqual([
+      { drawn: 0, hour: 12, lost: 0, played: 1, points: 3, pointsPerMatch: 3, won: 1 },
+      { drawn: 0, hour: 14, lost: 1, played: 2, points: 3, pointsPerMatch: 1.5, won: 1 },
+      { drawn: 1, hour: 20, lost: 0, played: 1, points: 1, pointsPerMatch: 1, won: 0 },
+    ])
+  })
+
+  it('counts only played matches with a score, of the competition that is chosen', () => {
+    const cup = played('2026-12-16', 1, 0, {
+      competition: 'KNVB Beker',
+      kickoffAt: new Date('2026-12-16T17:45:00Z'),
+    })
+    const postponed = played('2026-12-16', 1, 0, {
+      kickoffAt: new Date('2026-12-16T17:45:00Z'),
+      status: 'postponed',
+    })
+
+    expect(kickoffHoursOf([cup, postponed], 'all').map((row) => row.played)).toEqual([1])
+    expect(kickoffHoursOf([cup, postponed], 'league')).toEqual([])
+    expect(kickoffHoursOf([cup], 'cup').map((row) => row.hour)).toEqual([18])
+  })
+
+  it('counts a win as the season did, two points until 1994/95', () => {
+    expect(kickoffHoursOf(matches, 'all', 2).map((row) => row.points)).toEqual([2, 2, 1])
   })
 })

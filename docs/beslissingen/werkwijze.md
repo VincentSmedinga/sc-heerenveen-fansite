@@ -707,6 +707,8 @@
   De gewichten in `fixed.baselineKiB` zijn dezelfde dag ververst met de mediaan van die runs, plus 18,7 KiB lettertypes op elke pagina, omdat een teken uit het latin-ext-bereik dat lettertype op elke pagina kan laden en de controle anders op zo'n dag faalt (zie _Waar de LCP op mobiel vandaan komt_ in `docs/prestaties.md`).
 - **Later:** zie _Een run met de wachtpagina is rood en bewaart niets_ (29 november 2026): zo'n run toetst geen budgetten en bewaart geen rapporten en geen `lighthouse-metrics`.
   Voor elke andere run blijft deze beslissing gelden.
+- **Later:** zie _De grenzen op grootte gaan naar de maten van nu, met dezelfde marge van 5%_ en _Een run die rood is om een grootte, lossen we binnen een week op_ (16 december 2026): de basiswaarden komen niet meer uit de nulmeting, en een rode run om een grootte heeft een termijn.
+  De controles zelf en de marge van 5% blijven gelden.
 
 ## De Coördinator coördineert alleen en zet werk strikt door naar een eigen sessie
 
@@ -983,6 +985,8 @@
   Drie runs zijn genoeg om de afstand te laten zien, en te weinig om uitschieters van 300 tot 600 ms te verklaren.
 - **Alternatieven:** meer handmatige runs doen om de uitschieters te verklaren (verworpen: de beveiliging van de host blokkeerde op 23 november een adres na te snelle metingen, en de uitschieters zijn geen reden om het budget te veranderen); een voorstel voor het budget doen (verworpen: dat hoort bij de beslissing van 7 december, met deze cijfers erbij).
 - **Let op:** de plek van de runner staat alleen in het logboek van de geplande run (`us-east-1`, AWS); bij de handmatige runs is hij leeg, en een gratis runner laat die plek niet kiezen.
+- **Later:** zie _De grenzen op grootte gaan naar de maten van nu, met dezelfde marge van 5%_ (16 december 2026): `fixed.baselineKiB` is daar wel veranderd.
+  Wat deze beslissing over de tijden en de antwoordtijd zegt, blijft gelden.
 
 ## Een Builder pusht en opent de pull request zonder akkoord
 
@@ -1268,3 +1272,21 @@
   CI loopt intussen door, dus het wachten kost geen machinetijd.
 - **Alternatieven:** een korte eigen stap vlak voor het openen van de pull request; een tweede lijst zegt hetzelfde en wordt ook overgeslagen.
   Alleen een kopje in het sjabloon, zonder te wachten; dan zegt het verslag nog steeds "niet klaar".
+
+## De grenzen op grootte gaan naar de maten van nu, met dezelfde marge van 5%
+
+- **Datum:** 16 december 2026
+- **Besluit:** `fixed.baselineKiB` in `.github/lighthouse.json` krijgt de maten van de site van nu, en `sizeMarginPercent` blijft 5 (#2156).
+  Vóór de lancering maken we niets kleiner.
+- **Waarom:** een controle die elke dag rood is, laat een nieuwe sprong niet zien.
+  De oude grenzen kwamen uit de runs van 15 tot en met 22 november 2026, en de pagina's zijn er sinds 6 december overheen gegroeid.
+- **Alternatieven:** een ruimere marge van 10%; een sprong valt dan later op.
+  Eerst de pagina's kleiner maken; de controle blijft tot dan rood.
+
+## Een run die rood is om een grootte, lossen we binnen een week op
+
+- **Datum:** 16 december 2026
+- **Besluit:** faalt de dagelijkse controle op een grootte, dan maken we binnen een week de pagina kleiner of verhogen we de basiswaarde (#2156).
+  In de pull request die verhoogt, staat wat groter werd.
+- **Waarom:** zo blijft de controle niet weer weken rood.
+- **Alternatieven:** alleen nieuwe getallen, zonder regel.
