@@ -241,8 +241,8 @@ We hebben niet per bestand gemeten waar ze vandaan komen.
 
 - **Tussen 6 en 7 december:** ongeveer 2 KiB JavaScript erbij op elke pagina.
   Toen ging onder meer Next.js naar 16.5.0.
-- **Tussen 12 en 15 december:** ongeveer 5 tot 7 KiB gewicht erbij op elke pagina.
-  De JavaScript groeide met ongeveer 1,6 KiB op de homepage en Spelers, en met minder dan 1 KiB op de andere pagina's.
+- **Tussen 12 en 15 december:** ongeveer 1,6 KiB JavaScript en 7 KiB gewicht erbij op de homepage en Spelers.
+  Op de andere pagina's was het minder: onder 1 KiB JavaScript en ongeveer 5 tot 7 KiB gewicht.
   Toen kwamen de stijlen voor afdrukken, nieuwe grafieken en updates van pakketten.
 
 ### Als de host zijn wachtpagina stuurt
