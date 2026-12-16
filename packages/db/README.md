@@ -171,6 +171,7 @@ Een lengte die niet past, geeft een fout in plaats van dat de database de tekst 
 `itemLimits` in `@fansite/db/schema` heeft de lengtes, voor schema en importer samen.
 De importer verwijdert geen berichten.
 Een bericht met `hidden_at` laat hij ongemoeid, ook als de bron het opnieuw aanbiedt of verandert (zie _Een bericht verbergen_).
+Een bericht dat bij een verborgen verhaal komt, verbergt hij meteen.
 
 ### Het relevantiefilter
 
@@ -236,6 +237,23 @@ Een nieuwe query op `items` voor een pagina doet dat ook, en een test per query 
 Het bericht blijft in de tabel, zodat de importer het niet opnieuw als nieuw ziet.
 De importer overschrijft het niet: de voorwaarde staat in het `INSERT … ON DUPLICATE KEY UPDATE` zelf, dus een bericht dat een redacteur verbergt terwijl een run bezig is, blijft ook ongemoeid.
 "Toon weer" maakt de drie kolommen leeg.
+
+"Verberg" onthoudt ook het verhaal, in `hidden_stories`, zodat wat later binnenkomt verborgen is (#2147).
+"Toon weer" haalt de rij weg, en "Niet plaatsen" op de pagina van de mail over twijfelgevallen schrijft er geen.
+
+| Kolom           | Betekenis                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------ |
+| `source_id`     | Een bron van het verhaal; de rij telt voor elke bron van dezelfde uitgever als die               |
+| `thread_key`    | De sleutel van het verhaal, hoofdlettergevoelig, zoals `items.thread_key`                        |
+| `hidden_at`     | Wanneer de redacteur het verhaal verborg, in UTC; een nieuw bericht krijgt deze tijd             |
+| `hidden_by`     | Het account dat het verborg (`admin_users`); een account met zo'n rij kan niet worden verwijderd |
+| `hidden_reason` | Waarom, hoogstens 300 tekens; een nieuw bericht krijgt deze reden                                |
+
+De sleutel is `source_id` en `thread_key` samen, en een rij gaat weg met haar bron.
+De importer (`hidden-stories.ts` en `storeItems`) verbergt een bericht dat nieuw is of een andere sleutel krijgt en zo bij het verhaal komt, met een `item.hide` zonder account in `audit_log`.
+Een bericht dat de sleutel al had en te zien is, laat hij zo.
+Een bericht zonder sleutel is zijn eigen verhaal en krijgt geen rij.
+Een verhaal dat al verborgen was voor deze tabel er was, heeft ook geen rij.
 
 ### Een bericht op de site zetten
 

@@ -309,6 +309,9 @@ Zo komt een bericht in de database ([`src/read-feed.ts`](src/read-feed.ts)):
   We bewaren geen eerdere koppen.
   Een bericht dat een redacteur in het beheer verborg (`items.hidden_at`), blijft zoals het is: de kop, de link, de tijd, de betaalmuur en `last_seen_at` veranderen niet, ook niet als de bron het bericht opnieuw aanbiedt of verandert, en het telt als ongewijzigd.
   De voorwaarde staat in de query zelf (`unlessHidden` in [`src/import-feeds.ts`](src/import-feeds.ts)), dus ook een bericht dat tijdens een run wordt verborgen, blijft ongemoeid.
+- **Een verborgen verhaal:** een bericht dat nieuw is, of een andere sleutel krijgt, en zo bij een verhaal komt dat een redacteur verborg (`hidden_stories`), is meteen verborgen.
+  Dat geldt voor elke krant van de uitgever, met de reden, de redacteur en de tijd van de redacteur, en een regel in het logboek van het beheer zonder account.
+  Zo komt het niet op de site en niet in de mail over twijfelgevallen (zie de [README van de database](../../packages/db/README.md), _Een bericht verbergen_).
 - **ETag en Last-Modified:** de adapter bewaart ze in dezelfde transactie als de berichten.
   Lukt het bewaren of lezen niet, dan blijven de oude waarden staan en vraagt de volgende run de hele feed opnieuw.
   Is de feed niet gewijzigd, dan doet de adapter verder niets.
