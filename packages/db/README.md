@@ -178,7 +178,7 @@ Een bericht met `hidden_at` laat hij ongemoeid, ook als de bron het opnieuw aanb
 Bij een feed met `none` is elk bericht `relevant`.
 De importer bewaart elk bericht, ook `doubtful` en `irrelevant`; de regels en de lijst met namen staan in de [README van de importer](../../apps/importer/README.md).
 De site toont alleen `relevant`: elke query in `queries.ts` die berichten toont, gaat door `isShown`, samen met `hidden_at IS NULL`.
-Een nieuwe query op `items` voor een pagina gebruikt `isShown` ook; het beheer zelf (`listItems`) is de enige die elke waarde toont.
+Een nieuwe query op `items` voor een pagina gebruikt `isShown` ook; de lijst van Berichten in het beheer (`listStories` in de site) is de enige die elke waarde toont.
 Een migratie zet elk bericht dat er al was op `relevant` en elke feed op `none`.
 
 `item_clubs` heeft per kop de profclubs die hij noemt, één rij per kop en club (#794).
@@ -204,7 +204,8 @@ De site toont per bron en sleutel het nieuwste bericht (de nieuwste `published_a
 - twee bronnen met dezelfde sleutel zijn twee verhalen, behalve als ze dezelfde `publisher` hebben (zie _Eén artikel van twee kranten_);
 - een bericht zonder sleutel is zijn eigen verhaal en gaat door de gewone voorwaarde.
 
-De oudere versies blijven in de tabel, en het beheer toont ze allemaal.
+De oudere versies blijven in de tabel.
+Het beheer toont een verhaal op één regel, met elke kop achter "Alle versies" (zie _Berichten verbergen_ in de [README van de site](../../apps/site/README.md)).
 
 ### Eén artikel van twee kranten
 
@@ -229,7 +230,7 @@ De filterlijst van bronnen (`listArchiveSources`) kijkt naar de berichten van de
 
 ### Een bericht verbergen
 
-Een redacteur verbergt een bericht in het beheer (`/beheer/berichten`); dat zet `hidden_at`, `hidden_by` en `hidden_reason`.
+Een redacteur verbergt een verhaal in het beheer (`/beheer/berichten`); dat zet `hidden_at`, `hidden_by` en `hidden_reason` op elk bericht ervan.
 Een bericht dat verborgen is, staat op geen enkele pagina van de site: elke query in `queries.ts` die berichten toont, sluit het uit met `hidden_at IS NULL`.
 Een nieuwe query op `items` voor een pagina doet dat ook, en een test per query houdt het vast.
 Het bericht blijft in de tabel, zodat de importer het niet opnieuw als nieuw ziet.

@@ -1,33 +1,31 @@
 import type { Database } from '@fansite/db/client'
 
-import { adminUsers, hiddenReasonMaxLength, items, sources } from '@fansite/db/schema'
-import { and, count, desc, eq, isNotNull, isNull, lte, ne, not, or, sql } from 'drizzle-orm'
-import { alias } from 'drizzle-orm/mysql-core'
+import { hiddenReasonMaxLength, items } from '@fansite/db/schema'
+import { and, eq, isNotNull, isNull, ne } from 'drizzle-orm'
 
-import { accountName } from './account-name'
 import { recordAction } from './audit-log'
 
-// Hiding, showing and approving items in the admin: the list an editor searches, and the
-// changes. A change and its row in the log of the admin are one transaction.
+// Hiding, showing and approving one item, and what the address of the list says. A change and
+// its row in the log of the admin are one transaction. The list itself, one line for each story
+// with changes that cover every item of it, is in `stories.ts`.
+
+/** A transaction that is open: what the changes of an item below write in. */
+export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0]
 
 /**
- * What a change of an item needs: a transaction of its own, which inside another transaction is
- * a savepoint (the decisions from the mail about doubtful items make several in one).
+ * What a change of one item needs: a transaction of its own, which inside another transaction
+ * is a savepoint (the decisions from the mail about doubtful items make several in one). A
+ * change of many items calls the functions that end in `InTransaction` instead: after a
+ * deadlock the savepoint is gone, and the error of that would hide the deadlock from the retry.
  */
 type Transactions = Pick<Database, 'transaction'>
-
-/** How many items a page of the list shows. */
-export const listLength = 50
 
 /** The most characters of a search. A longer one is cut off. */
 export const searchMaxLength = 100
 
-/** What the list shows of an item. */
-export type AdminItem = Awaited<ReturnType<typeof listItems>>[number]
-
 /**
- * The two groups of the list: the items that are on the site and the items that are not. The
- * address says `?toon=niet-op-de-site` for the second.
+ * The two groups of the list: the stories that are on the site and the stories that are not.
+ * The address says `?toon=niet-op-de-site` for the second.
  */
 export type ItemGroup = 'not-on-site' | 'on-site'
 
@@ -37,14 +35,26 @@ export type ItemGroup = 'not-on-site' | 'on-site'
  */
 export type Outcome = 'done' | 'missing' | 'unchanged'
 
-/** One item as the list shows it, or `undefined` when there is none. */
-export async function findItem(db: Pick<Database, 'select'>, id: number) {
-  const [row] = await db
-    .select({ approvedAt: items.approvedAt, hiddenAt: items.hiddenAt, title: items.title })
-    .from(items)
-    .where(eq(items.id, id))
+/** The same as `hideItem`, in a transaction that is open. */
+export async function hideInTransaction(
+  transaction: Transaction,
+  userId: number,
+  id: number,
+  reason: string,
+  now = new Date(),
+): Promise<Outcome> {
+  const [result] = await transaction
+    .update(items)
+    .set({ hiddenAt: now, hiddenBy: userId, hiddenReason: reason })
+    .where(and(eq(items.id, id), isNull(items.hiddenAt)))
 
-  return row
+  if (result.affectedRows === 1) {
+    await recordAction(transaction, { action: 'item.hide', itemId: id, reason, userId }, now)
+
+    return 'done'
+  }
+
+  return (await itemExists(transaction, id)) ? 'unchanged' : 'missing'
 }
 
 /**
@@ -59,34 +69,31 @@ export async function hideItem(
   reason: string,
   now = new Date(),
 ): Promise<Outcome> {
-  return db.transaction(async (transaction) => {
-    const [result] = await transaction
-      .update(items)
-      .set({ hiddenAt: now, hiddenBy: userId, hiddenReason: reason })
-      .where(and(eq(items.id, id), isNull(items.hiddenAt)))
-
-    if (result.affectedRows === 1) {
-      await recordAction(transaction, { action: 'item.hide', itemId: id, reason, userId }, now)
-
-      return 'done'
-    }
-
-    return (await findItem(transaction, id)) === undefined ? 'missing' : 'unchanged'
-  })
+  return db.transaction((transaction) => hideInTransaction(transaction, userId, id, reason, now))
 }
 
 /** The value of `toon` in the address for the group of items that are not on the site. */
 export const notOnSiteValue = 'niet-op-de-site'
 
-/** Which items the list shows: the group, and under `not-on-site` only what editors hid. */
-export type ItemFilter = {
-  /** Only the items an editor hid. It has an effect under `not-on-site` only. */
-  editorsOnly?: boolean
-  group?: ItemGroup
-  /** When it is: an item is not on the site before its publication time. */
-  now?: Date
-  /** How many items come before the page: `(page - 1) * listLength`. */
-  offset?: number
+/** The same as `approveItem`, in a transaction that is open. */
+export async function approveInTransaction(
+  transaction: Transaction,
+  userId: number,
+  id: number,
+  now = new Date(),
+): Promise<Outcome> {
+  const [result] = await transaction
+    .update(items)
+    .set({ approvedAt: now, approvedBy: userId })
+    .where(and(eq(items.id, id), isNull(items.approvedAt), ne(items.relevance, 'relevant')))
+
+  if (result.affectedRows === 1) {
+    await recordAction(transaction, { action: 'item.approve', itemId: id, userId }, now)
+
+    return 'done'
+  }
+
+  return (await itemExists(transaction, id)) ? 'unchanged' : 'missing'
 }
 
 /**
@@ -95,88 +102,7 @@ export type ItemFilter = {
  * `relevant`, is left as it is and writes nothing. The importer never changes the approval.
  */
 export async function approveItem(db: Transactions, userId: number, id: number, now = new Date()): Promise<Outcome> {
-  return db.transaction(async (transaction) => {
-    const [result] = await transaction
-      .update(items)
-      .set({ approvedAt: now, approvedBy: userId })
-      .where(and(eq(items.id, id), isNull(items.approvedAt), ne(items.relevance, 'relevant')))
-
-    if (result.affectedRows === 1) {
-      await recordAction(transaction, { action: 'item.approve', itemId: id, userId }, now)
-
-      return 'done'
-    }
-
-    return (await findItem(transaction, id)) === undefined ? 'missing' : 'unchanged'
-  })
-}
-
-/** How many items the list holds in all, for the pages: the same filter as `listItems`. */
-export async function countItems(
-  db: Pick<Database, 'select'>,
-  search: string,
-  { editorsOnly = false, group = 'on-site', now = new Date() }: ItemFilter = {},
-) {
-  const [row] = await db.select({ total: count() }).from(items).where(listFilter(search, { editorsOnly, group, now }))
-
-  return row?.total ?? 0
-}
-
-/**
- * The condition that makes an item "on the site" for the list: no editor hid it, the
- * importer found it `relevant` or an editor approved it, and it is published already. Every
- * other item is not on the site: the hidden ones (hiding wins over approving), the `doubtful`
- * and `irrelevant` ones nobody approved, and the ones with a time to come. The pages of
- * visitors add more (see `isShown` in `@fansite/db/queries`): a source that is switched off, a
- * story that a live blog puts in the feed again and a story that two sources of one publisher
- * both have are shown once. The list doesn't follow that, so such an item can be here on the
- * site while the pages of visitors show a newer one of its story instead.
- */
-export function isOnSite(now: Date) {
-  return sql`(${isNull(items.hiddenAt)} and (${eq(items.relevance, 'relevant')} or ${isNotNull(items.approvedAt)}) and ${lte(items.publishedAt, now)})`
-}
-
-/**
- * The items of a page of a group, `listLength` of them from `offset`, from every source, newest
- * first. Under `on-site`
- * (the default) these are the items of `isOnSite`. Under `not-on-site` they are all the others,
- * of which `editorsOnly` keeps the ones an editor hid (the importer keeps `doubtful` and
- * `irrelevant` items too, and an item can have a time to come). Each has the name of the
- * account that hid it (`accountName`: its first name, or its address while it has none), if it
- * is hidden and the account still exists. With a search,
- * only the items whose headline or link contains the text, in any case. The text is a plain
- * text and no pattern: `%` and `_` stand for themselves.
- */
-export function listItems(
-  db: Pick<Database, 'select'>,
-  search: string,
-  { editorsOnly = false, group = 'on-site', now = new Date(), offset = 0 }: ItemFilter = {},
-) {
-  const approver = alias(adminUsers, 'approver')
-
-  return db
-    .select({
-      approvedAt: items.approvedAt,
-      approvedByName: accountName(approver),
-      hiddenAt: items.hiddenAt,
-      hiddenByName: accountName(adminUsers),
-      hiddenReason: items.hiddenReason,
-      id: items.id,
-      paywalled: items.paywalled,
-      publishedAt: items.publishedAt,
-      relevance: items.relevance,
-      sourceName: sources.name,
-      title: items.title,
-      url: items.url,
-    })
-    .from(items)
-    .innerJoin(sources, eq(items.sourceId, sources.id))
-    .leftJoin(adminUsers, eq(items.hiddenBy, adminUsers.id))
-    .leftJoin(approver, eq(items.approvedBy, approver.id))
-    .where(listFilter(search, { editorsOnly, group, now }))
-    .orderBy(desc(items.publishedAt), desc(items.id))
-    .limit(listLength)
-    .offset(offset)
+  return db.transaction((transaction) => approveInTransaction(transaction, userId, id, now))
 }
 
 /**
@@ -243,25 +169,54 @@ export function parseSearch(value: string | string[] | undefined) {
   return [...value.replaceAll(/[\p{Cc}\s]+/gu, ' ').trim()].slice(0, searchMaxLength).join('').trim()
 }
 
+/** The same as `showItem`, in a transaction that is open. */
+export async function showInTransaction(
+  transaction: Transaction,
+  userId: number,
+  id: number,
+  now = new Date(),
+): Promise<Outcome> {
+  const [result] = await transaction
+    .update(items)
+    .set({ hiddenAt: null, hiddenBy: null, hiddenReason: null })
+    .where(and(eq(items.id, id), isNotNull(items.hiddenAt)))
+
+  if (result.affectedRows === 1) {
+    await recordAction(transaction, { action: 'item.show', itemId: id, userId }, now)
+
+    return 'done'
+  }
+
+  return (await itemExists(transaction, id)) ? 'unchanged' : 'missing'
+}
+
 /**
  * Shows a hidden item again, and writes `item.show` in the log. The reason it was hidden stays
  * in the log.
  */
 export async function showItem(db: Transactions, userId: number, id: number, now = new Date()): Promise<Outcome> {
-  return db.transaction(async (transaction) => {
-    const [result] = await transaction
-      .update(items)
-      .set({ hiddenAt: null, hiddenBy: null, hiddenReason: null })
-      .where(and(eq(items.id, id), isNotNull(items.hiddenAt)))
+  return db.transaction((transaction) => showInTransaction(transaction, userId, id, now))
+}
 
-    if (result.affectedRows === 1) {
-      await recordAction(transaction, { action: 'item.show', itemId: id, userId }, now)
+/** The same as `unapproveItem`, in a transaction that is open. */
+export async function unapproveInTransaction(
+  transaction: Transaction,
+  userId: number,
+  id: number,
+  now = new Date(),
+): Promise<Outcome> {
+  const [result] = await transaction
+    .update(items)
+    .set({ approvedAt: null, approvedBy: null })
+    .where(and(eq(items.id, id), isNotNull(items.approvedAt)))
 
-      return 'done'
-    }
+  if (result.affectedRows === 1) {
+    await recordAction(transaction, { action: 'item.unapprove', itemId: id, userId }, now)
 
-    return (await findItem(transaction, id)) === undefined ? 'missing' : 'unchanged'
-  })
+    return 'done'
+  }
+
+  return (await itemExists(transaction, id)) ? 'unchanged' : 'missing'
 }
 
 /**
@@ -269,31 +224,12 @@ export async function showItem(db: Transactions, userId: number, id: number, now
  * said again.
  */
 export async function unapproveItem(db: Transactions, userId: number, id: number, now = new Date()): Promise<Outcome> {
-  return db.transaction(async (transaction) => {
-    const [result] = await transaction
-      .update(items)
-      .set({ approvedAt: null, approvedBy: null })
-      .where(and(eq(items.id, id), isNotNull(items.approvedAt)))
-
-    if (result.affectedRows === 1) {
-      await recordAction(transaction, { action: 'item.unapprove', itemId: id, userId }, now)
-
-      return 'done'
-    }
-
-    return (await findItem(transaction, id)) === undefined ? 'missing' : 'unchanged'
-  })
+  return db.transaction((transaction) => unapproveInTransaction(transaction, userId, id, now))
 }
 
-/** The items of a group that have the search in their headline or link, in any case. */
-function listFilter(search: string, { editorsOnly, group, now }: Required<Omit<ItemFilter, 'offset'>>) {
-  const pattern = `%${search.replaceAll(/[%_|]/gu, '|$&')}%`
+/** Whether there is an item with this number. */
+async function itemExists(db: Pick<Database, 'select'>, id: number) {
+  const found = await db.select({ id: items.id }).from(items).where(eq(items.id, id))
 
-  return and(
-    group === 'on-site' ? isOnSite(now) : not(isOnSite(now)),
-    group === 'not-on-site' && editorsOnly ? isNotNull(items.hiddenAt) : undefined,
-    search === ''
-      ? undefined
-      : or(sql`${items.title} like ${pattern} escape '|'`, sql`${items.url} like ${pattern} escape '|'`),
-  )
+  return found.length > 0
 }
