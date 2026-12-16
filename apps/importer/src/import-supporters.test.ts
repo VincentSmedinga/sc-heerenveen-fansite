@@ -19,7 +19,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { runImport } from './import-feeds.ts'
 
 const now = new Date('2026-11-21T10:00:00Z')
-const env = { FANS_ACCOUNTS: 'on', SITE_ENV: 'acceptance' }
+const env = { SITE_ENV: 'acceptance' }
 
 let database: TestDatabase
 let lines: string[]
@@ -121,16 +121,6 @@ describe('the clean-up of supporter accounts in the import', () => {
 
     expect(sent).toEqual(['oud@example.org'])
   })
-
-  it('mails nobody while accounts are off', async () => {
-    await database.db
-      .insert(supporters)
-      .values({ email: 'oud@example.org', lastVisitOn: '2024-01-01', screenName: 'Oud', screenNameKey: 'oud' })
-
-    await run({ ...env, FANS_ACCOUNTS: 'off' })
-
-    expect(sent).toEqual([])
-  })
 })
 
 describe('the reminders for the Prognose in the import', () => {
@@ -167,7 +157,7 @@ describe('the reminders for the Prognose in the import', () => {
   it('mails a supporter with the reminder on, once, and logs counts only', async () => {
     await setUp()
 
-    const settings = { ...env, FANS_PROGNOSE: 'on', FANS_REMINDER_SECRET: secret }
+    const settings = { ...env, FANS_REMINDER_SECRET: secret }
 
     await run(settings, friday)
     await run(settings, new Date(friday.getTime() + 15 * 60 * 1000))
@@ -180,20 +170,13 @@ describe('the reminders for the Prognose in the import', () => {
   it('says in the log, as a warning, that nothing was sent without the secret, and the import goes on', async () => {
     await setUp()
 
-    const code = await run({ ...env, FANS_PROGNOSE: 'on' }, friday)
+    const code = await run(env, friday)
 
     expect(sent).toEqual([])
     expect(
       lines.some((line) => line.startsWith('Reminders: warning, not sent:') && line.includes('FANS_REMINDER_SECRET')),
     ).toBe(true)
     expect(code).toBe(0)
-  })
-
-  it('sends nothing while Prognose is off', async () => {
-    await setUp()
-    await run({ ...env, FANS_PROGNOSE: 'off', FANS_REMINDER_SECRET: secret }, friday)
-
-    expect(sent).toEqual([])
   })
 })
 
@@ -253,7 +236,7 @@ describe('the closing of the window of the Uitblinker in the import', () => {
 
   it('stores the averages once the window is over, and logs a count only', async () => {
     await setUp()
-    await run({ ...env, FANS_UITBLINKER: 'on' }, new Date('2026-11-29T10:00:00Z'))
+    await run(env, new Date('2026-11-29T10:00:00Z'))
 
     const stored = await database.db.select().from(matchPlayerRatings)
 
@@ -262,10 +245,9 @@ describe('the closing of the window of the Uitblinker in the import', () => {
     expect(lines.join('\n')).not.toMatch(/example\.org|Aan/u)
   })
 
-  it('keeps the window open before that, and stores nothing while the game is off', async () => {
+  it('keeps the window open before that', async () => {
     await setUp()
-    await run({ ...env, FANS_UITBLINKER: 'on' }, new Date('2026-11-25T10:00:00Z'))
-    await run({ ...env, FANS_UITBLINKER: 'off' }, new Date('2026-11-29T10:00:00Z'))
+    await run(env, new Date('2026-11-25T10:00:00Z'))
 
     expect(await database.db.select().from(matchPlayerRatings)).toEqual([])
   })

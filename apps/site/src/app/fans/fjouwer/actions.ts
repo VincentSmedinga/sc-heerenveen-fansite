@@ -1,8 +1,6 @@
 'use server'
 
-import { requireFansPart } from '@fansite/shared/fans-env'
 import { refresh } from 'next/cache'
-import { notFound } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
 import { saveFjouwer } from '#src/fans/fjouwer'
@@ -19,8 +17,6 @@ import { requireSupporter } from '#src/fans/require-supporter'
  * whether it stored them.
  */
 export async function saveFjouwerAction(_previous: FjouwerFormState, formData: FormData): Promise<FjouwerFormState> {
-  requireFansPart('vier', notFound)
-
   const { supporterId } = await requireSupporter({ from: fjouwerPath })
   const { db } = getDatabase()
   const matchId = Number(formData.get(matchField))

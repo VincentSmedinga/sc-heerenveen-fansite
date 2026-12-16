@@ -111,8 +111,6 @@ afterEach(() => {
 
 describe('the page /spelers/speeltijd', () => {
   it('has the heading as the only h1, then a card of level 2 for each part in the order of the design, and no bar of links', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-    vi.stubEnv('FANS_UITBLINKER', 'on')
     const html = await render()
 
     expect(html.match(/<h1[^>]*>.*?<\/h1>/g)).toEqual(['<h1 class="hf-heading-1">Speeltijd</h1>'])
@@ -258,8 +256,6 @@ describe('the page /spelers/speeltijd', () => {
   })
 
   it('has Alle spelers and Cijfers van de fans white in the wide column and the lists soft in the side column', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-    vi.stubEnv('FANS_UITBLINKER', 'on')
     const html = await render()
     const main = html.slice(html.indexOf('style="grid-area:main"'), html.indexOf('style="grid-area:side"'))
     const side = html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))
@@ -414,9 +410,6 @@ describe('the page /spelers/speeltijd', () => {
   })
 
   it('has the card Cijfers van de fans with the sentence that it counts all matches, under the table', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-    vi.stubEnv('FANS_UITBLINKER', 'on')
-
     for (const query of [{}, { competitie: 'eredivisie' }]) {
       const card = cardText(await render(query), 'cijfers-van-supporters')
 
@@ -428,24 +421,12 @@ describe('the page /spelers/speeltijd', () => {
   })
 
   it('says there are no ratings yet in the running season', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-    vi.stubEnv('FANS_UITBLINKER', 'on')
     vi.mocked(ratingFigures).mockResolvedValue({ ...ratings, figures: [] })
 
     expect(cardText(await render(), 'cijfers-van-supporters')).toContain('Dit seizoen zijn er nog geen cijfers.')
   })
 
-  it('has no card Cijfers van de fans while the Uitblinker is switched off, and does not read the ratings', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-    vi.stubEnv('FANS_UITBLINKER', 'off')
-
-    expect(cardsOf(await render())).not.toContain('cijfers-van-supporters')
-    expect(ratingFigures).not.toHaveBeenCalled()
-  })
-
   it('leaves the card Cijfers van de fans out, and keeps the page, when the ratings could not be read', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-    vi.stubEnv('FANS_UITBLINKER', 'on')
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     vi.mocked(ratingFigures).mockRejectedValue(new Error('down'))

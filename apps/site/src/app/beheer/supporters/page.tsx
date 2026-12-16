@@ -14,8 +14,6 @@ import {
   Tag,
   Text,
 } from '@fansite/design-system'
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound } from 'next/navigation'
 
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
@@ -49,8 +47,6 @@ const first = (value: string | string[] | undefined) => (typeof value === 'strin
 // never HTML.
 export default async function SupportersPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { role } = await requireRole('owner', 'editor')
-
-  requireFansPart('accounts', notFound)
 
   const { fout, pagina, zoek } = await searchParams
   const query = first(zoek).slice(0, 100)

@@ -1,6 +1,6 @@
 /*
  * The addresses of the chapter Fans. This module imports nothing, so the main menu (a client
- * component) can use it without the settings of the parts (see fans.ts).
+ * component) can use it.
  */
 
 export const fansPath = '/fans'
@@ -13,7 +13,7 @@ export const fjouwerRulesAddress = `${rulesPath}#fjouwer`
 /** The page with the Uitblinker of each season (issue 1474). */
 export const yearWinnersPath = `${fansPath}/uitblinker/van-het-jaar`
 
-/** The games, in the order of the bar under the menu. */
+/** The games, in the order of the bar under the menu. `part` is the key of a game. */
 export const fansGames = [
   { href: `${fansPath}/prognose`, label: 'Prognose', part: 'prognose' },
   { href: `${fansPath}/uitblinker`, label: 'Uitblinker', part: 'uitblinker' },

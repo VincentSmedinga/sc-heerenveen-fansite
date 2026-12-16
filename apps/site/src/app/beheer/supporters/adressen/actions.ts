@@ -1,8 +1,5 @@
 'use server'
 
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound } from 'next/navigation'
-
 import { requireRole } from '#src/beheer/require-role'
 import { type ForgetFormState } from '#src/beheer/supporter-fields'
 import { forgetBlockedAddress } from '#src/beheer/supporter-management'
@@ -14,8 +11,6 @@ import { getDatabase } from '#src/database'
 /** Removes the hash of the address in the form, and says whether there was one. */
 export async function forgetAddress(_previous: ForgetFormState, formData: FormData): Promise<ForgetFormState> {
   const { userId } = await requireRole('owner')
-
-  requireFansPart('accounts', notFound)
 
   const typed = formData.get('adres')
   const value = typeof typed === 'string' ? typed : ''

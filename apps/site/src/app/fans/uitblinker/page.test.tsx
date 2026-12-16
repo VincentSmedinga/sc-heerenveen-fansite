@@ -100,8 +100,6 @@ async function render(search: Record<string, string> = {}) {
 }
 
 beforeEach(() => {
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_UITBLINKER', 'on')
   currentSupporter.mockResolvedValue(undefined)
   fansMatchRatings.mockResolvedValue(undefined)
   findOwnRatings.mockResolvedValue(new Map())
@@ -119,15 +117,6 @@ afterEach(() => {
 })
 
 describe('the page of the Uitblinker', () => {
-  it('answers "not found" while the game is off, and while accounts are off', async () => {
-    vi.stubEnv('FANS_UITBLINKER', 'off')
-    await expect(render()).rejects.toThrow('NEXT_NOT_FOUND')
-
-    vi.stubEnv('FANS_UITBLINKER', 'on')
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-    await expect(render()).rejects.toThrow('NEXT_NOT_FOUND')
-  })
-
   it('sends a blocked account to the page that says so', async () => {
     currentSupporter.mockResolvedValue({ ...supporter, disabledAt: new Date() })
 

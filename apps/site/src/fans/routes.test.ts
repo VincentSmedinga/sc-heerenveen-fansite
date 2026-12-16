@@ -1,11 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 // Goes through every page, route and server action under /fans, like routes.test.ts of the
 // admin does for /beheer. The files are found by looking in the folder, so a new personal page
-// or action that does not start with requireSupporter fails here, and so does one that still
-// answers while accounts are off.
+// or action that does not start with requireSupporter fails here.
 
 class Redirect extends Error {
   readonly url: string
@@ -16,8 +15,8 @@ class Redirect extends Error {
   }
 }
 
-// Nobody has a cookie, and the database must stay untouched: a call without a session, or with
-// accounts off, is refused before it asks anything.
+// Nobody has a cookie, and the database must stay untouched: a call without a session is
+// refused before it asks anything.
 vi.mock('next/headers', () => ({
   cookies: () => Promise.resolve({ get: () => undefined, set: () => undefined }),
   headers: () => Promise.resolve(new Headers()),
@@ -137,14 +136,6 @@ async function exportedFunctions(file: string) {
   )
 }
 
-beforeEach(() => {
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_PROGNOSE', 'on')
-  vi.stubEnv('FANS_VIER', 'on')
-  vi.stubEnv('FANS_UITBLINKER', 'on')
-  vi.stubEnv('FANS_FANTEST', 'on')
-})
-
 afterEach(() => {
   vi.unstubAllEnvs()
 })
@@ -188,34 +179,4 @@ describe('the pages of Fans', () => {
       }
     },
   )
-
-  it.each([...routes, ...actionFiles])('answer not found in %s while accounts are off', async (file) => {
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-
-    for (const { error, name } of await callAll(file)) {
-      expect(error, `${file} ${name}`).toEqual(new Error('not found'))
-    }
-  })
-
-  it.each(
-    routes
-      .concat(actionFiles)
-      .flatMap((file) =>
-        file.startsWith('app/fans/fantest/')
-          ? [[file, 'FANS_FANTEST']]
-          : file.startsWith('app/fans/fjouwer/')
-            ? [[file, 'FANS_VIER']]
-            : file.startsWith('app/fans/prognose/')
-              ? [[file, 'FANS_PROGNOSE']]
-              : file.startsWith('app/fans/uitblinker/')
-                ? [[file, 'FANS_UITBLINKER']]
-                : [],
-      ),
-  )('answer not found in %s while its game is off (%s) and accounts are on', async (file, setting) => {
-    vi.stubEnv(setting ?? '', 'off')
-
-    for (const { error, name } of await callAll(file ?? '')) {
-      expect(error, `${file} ${name}`).toEqual(new Error('not found'))
-    }
-  })
 })

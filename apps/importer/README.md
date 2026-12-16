@@ -2720,7 +2720,7 @@ Het script telt ze per wedstrijd, per voorspelde eindstand en per voorspelde rus
   Een voorspelling voor een wedstrijd die niet in de bestanden staat (een oefenwedstrijd), valt ook weg, met een telling.
 
 De stap `voorspellingen` van de import zet de aantallen in `match_prediction_counts`, met de bron `oude-fansite`.
-De pagina van een wedstrijd van 2001 tot 2007 toont ze op de kaart Prognose, achter de schakelaar van de Prognose.
+De pagina van een wedstrijd van 2001 tot 2007 toont ze op de kaart Prognose.
 
 ### De bestanden lezen
 
@@ -2962,7 +2962,7 @@ Op acceptatie start je de opdracht in GitHub met de workflow _Import old site_, 
 
 De import ruimt ook de accounts van fans op (`cleanUpSupporters`, onder dezelfde lock), één keer per dag: de eerste run van de dag doet de accounts, en een mail die mislukt, wordt de volgende dag opnieuw geprobeerd.
 Een account dat 24 maanden niet is bezocht, krijgt één mail en wordt 30 dagen later gesloten met `closeAccount`, tenzij de fan inlogt.
-De stap mailt hoogstens 20 accounts per dag, en doet niets met accounts zolang `FANS_ACCOUNTS` uit staat.
+De stap mailt hoogstens 20 accounts per dag.
 Elke run haalt ook de verlopen onbevestigde aanmeldingen weg.
 Het logboek noemt alleen aantallen: `Supporter accounts: 1 mailed about being unused, 0 closed, 0 mails failed; 1 unconfirmed sign-ups removed`.
 De mail gebruikt dezelfde `SMTP_*` en `MAIL_FROM` als de alerts; `SITE_ENV` bepaalt het adres in de mail.

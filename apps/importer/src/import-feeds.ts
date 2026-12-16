@@ -412,10 +412,9 @@ export async function runImport(
       // The window of the game Uitblinker (#1470): when it is over, the averages of the ratings
       // go to the table the pages read. Every run, since the window closes at a kick-off. A
       // failure is a warning, not a failed import.
-      const ratingLines = await closeRatingWindows(db, clock(), supporterOptions.env).then(
-        describeClosedWindows,
-        (error: unknown) => [`Uitblinker: warning, windows not closed: ${describeError(error)}`],
-      )
+      const ratingLines = await closeRatingWindows(db, clock()).then(describeClosedWindows, (error: unknown) => [
+        `Uitblinker: warning, windows not closed: ${describeError(error)}`,
+      ])
 
       // Before any season is read: the clubs are right whether or not a season can be read. A
       // failure is a warning and no reason to stop.

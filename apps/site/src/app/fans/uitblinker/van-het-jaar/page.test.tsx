@@ -29,17 +29,7 @@ afterEach(() => {
 })
 
 describe('the page Uitblinker van het jaar', () => {
-  it('answers "not found" while the Uitblinker is switched off, and does not read the database', async () => {
-    vi.stubEnv('FANS_UITBLINKER', 'off')
-
-    await expect(YearWinnersPage()).rejects.toThrow('NEXT_NOT_FOUND')
-    expect(() => generateMetadata()).toThrow('NEXT_NOT_FOUND')
-    expect(ratingFigures).not.toHaveBeenCalled()
-  })
-
   it('has one h1, a card for the running season and for the winner that the season rating gives, with the best one in a soft card', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-    vi.stubEnv('FANS_UITBLINKER', 'on')
     const html = renderToStaticMarkup(await YearWinnersPage())
 
     expect(html.match(/<h1/g)).toHaveLength(1)
@@ -56,8 +46,6 @@ describe('the page Uitblinker van het jaar', () => {
   })
 
   it('shows nothing but the running season while no season has ratings', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-    vi.stubEnv('FANS_UITBLINKER', 'on')
     ratingFigures.mockResolvedValue({ figures: [], oldRatings: [], overSeasons: new Set() })
     const html = renderToStaticMarkup(await YearWinnersPage())
 
@@ -68,9 +56,6 @@ describe('the page Uitblinker van het jaar', () => {
   })
 
   it('is not indexed', () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-    vi.stubEnv('FANS_UITBLINKER', 'on')
-
     expect(generateMetadata()).toMatchObject({ robots: { index: false } })
   })
 })

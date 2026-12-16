@@ -8,7 +8,6 @@ import {
   Text,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
-import { isFansPartOn } from '@fansite/shared/fans-env'
 
 import { getDatabase } from '#src/database'
 import { reasonOf } from '#src/errors'
@@ -78,15 +77,15 @@ export function crowdProps({ crowd, reveal }: Pick<PredictionCrowdData, 'crowd' 
  * The card for an old match (issue 1457): what visitors of the old fansite predicted, from the
  * counts of the import. It is the card of `PredictionCrowdCard` after the match, without the
  * figures about points and the average, and with the source under it. It has no card without
- * counts, and none while the game is off.
+ * counts.
  */
 export async function loadOldPredictionCrowd(match: { id: number }): Promise<MatchCrowd | undefined> {
-  return isFansPartOn('prognose') ? oldMatchCrowd(match.id) : undefined
+  return oldMatchCrowd(match.id)
 }
 
 /**
- * What the card shows for a match: nothing when the game is off, or when nobody predicted and
- * the form of the match is not open. Before the kick-off it is the count, which is 0 when the
+ * What the card shows for a match: nothing when nobody predicted and the form of the match is
+ * not open. Before the kick-off it is the count, which is 0 when the
  * form is open and nobody predicted; from the kick-off the figures too. The match is the one of
  * the page, so the cache gets keys of matches that exist.
  */
@@ -94,10 +93,6 @@ export async function loadPredictionCrowd(
   match: { id: number; kickoffAt: Date | null },
   now = new Date(),
 ): Promise<PredictionCrowdData | undefined> {
-  if (!isFansPartOn('prognose')) {
-    return undefined
-  }
-
   const reveal = match.kickoffAt !== null && match.kickoffAt.getTime() <= now.getTime()
   // The form is open for the first matches to come only (`isFormOpen`). `isOpen` first, so a
   // match that has begun or has no known kick-off asks the database nothing more.

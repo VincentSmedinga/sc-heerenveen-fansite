@@ -1,5 +1,4 @@
 import { seasonOf } from '@fansite/db/season'
-import { isFansPartOn } from '@fansite/shared/fans-env'
 
 import { getDatabase } from '#src/database'
 import { reasonOf } from '#src/errors'
@@ -29,15 +28,11 @@ export type SeasonUitblinker =
 export type UitblinkerStar = { average: string; label: string; line: string; name: string }
 
 /**
- * The card of the season at `now`, or nothing: while the game is off, for a season without a
- * Uitblinker or an open window, and when the reading fails, which is logged.
+ * The card of the season at `now`, or nothing: for a season without a Uitblinker or an open
+ * window, and when the reading fails, which is logged.
  */
 export async function readSeasonUitblinker(season: string, now = new Date()): Promise<SeasonUitblinker | undefined> {
   try {
-    if (!isFansPartOn('uitblinker')) {
-      return undefined
-    }
-
     return season === seasonOf(now) ? await lastMatchOf(season, now) : await yearOf(season, now)
   } catch (error) {
     console.error(`Could not read the Uitblinker of ${season} for the page Spelers: ${reasonOf(error)}`)

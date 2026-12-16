@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 
 import { Heading, Link, Page, Text } from '@fansite/design-system'
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 
 import { logInPaths } from '#src/fans/log-in'
 import { currentSupporter } from '#src/fans/require-supporter'
@@ -23,8 +22,6 @@ export default async function SignUpPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  requireFansPart('accounts', notFound)
-
   if ((await currentSupporter()) !== undefined) {
     redirect(signUpPaths.account)
   }

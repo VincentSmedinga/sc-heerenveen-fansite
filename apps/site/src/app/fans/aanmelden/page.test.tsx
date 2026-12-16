@@ -14,8 +14,6 @@ afterEach(() => vi.unstubAllEnvs())
 
 describe('the page Account maken', () => {
   it('links "Wat we bewaren" to the part about accounts on the page Privacy', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-
     const html = renderToStaticMarkup(await SignUpPage({ searchParams: Promise.resolve({}) }))
 
     expect(html).toContain('<a href="/privacy#account">Wat we bewaren</a>')

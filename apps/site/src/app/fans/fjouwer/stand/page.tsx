@@ -2,8 +2,7 @@ import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
 import { Card, Heading, Page, SeasonPicker, Text } from '@fansite/design-system'
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 
 import { rankedSeasons, seasonRanking, shownRows } from '#src/fans/fjouwer-ranking'
 import { logInPaths } from '#src/fans/log-in'
@@ -18,11 +17,7 @@ const areas = pageAreas({ main: ['stand'] })
 // Render on each request: the session is not known at build time, and the page is not indexed.
 export const dynamic = 'force-dynamic'
 
-export const generateMetadata = (): Metadata => {
-  requireFansPart('vier', notFound)
-
-  return { robots: { follow: false, index: false }, title: 'Stand Fjouwer' }
-}
+export const generateMetadata = (): Metadata => ({ robots: { follow: false, index: false }, title: 'Stand Fjouwer' })
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)
 
@@ -37,8 +32,6 @@ export default async function StandPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  requireFansPart('vier', notFound)
-
   const supporter = await currentSupporter()
 
   if (supporter !== undefined && supporter.disabledAt !== null) {

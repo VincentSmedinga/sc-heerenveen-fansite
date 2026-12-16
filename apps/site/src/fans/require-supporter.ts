@@ -1,7 +1,6 @@
-import { requireFansPart } from '@fansite/shared/fans-env'
 import { eq } from 'drizzle-orm'
 import { cookies } from 'next/headers'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 
 import { getDatabase } from '../database'
 import { cookieOptionsOf } from '../login/account-kind'
@@ -56,14 +55,12 @@ export async function currentSupporter(now = new Date()) {
 /**
  * The one check of what a supporter who is logged in may do. Every personal page and action
  * under /fans calls it first; `routes.test.ts` goes through them and fails for one that
- * doesn't. With accounts off it answers "not found". Without a session it sends the visitor to
- * log in, with `from` as the page to come back to. A blocked account goes to the page that says
- * so, unless the page allows it (`blocked: 'allow'`), as Mijn account does. It reads only the
- * tables of supporters, so a session of the admin is never a supporter.
+ * doesn't. Without a session it sends the visitor to log in, with `from` as the page to come
+ * back to. A blocked account goes to the page that says so, unless the page allows it
+ * (`blocked: 'allow'`), as Mijn account does. It reads only the tables of supporters, so a
+ * session of the admin is never a supporter.
  */
 export async function requireSupporter(options: { blocked?: 'allow'; from?: string } = {}): Promise<SupporterContext> {
-  requireFansPart('accounts', notFound)
-
   const supporter = await currentSupporter()
 
   if (supporter === undefined) {

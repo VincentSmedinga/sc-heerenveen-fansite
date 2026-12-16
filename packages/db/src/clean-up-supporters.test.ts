@@ -10,7 +10,7 @@ import { createTestDatabase } from './test-database.ts'
 
 const now = new Date('2026-11-21T10:00:00Z')
 const day = 24 * 60 * 60 * 1000
-const env = { FANS_ACCOUNTS: 'on', SITE_ENV: 'acceptance' }
+const env = { SITE_ENV: 'acceptance' }
 
 let database: TestDatabase
 let mails: Mail[]
@@ -190,35 +190,6 @@ describe('the clean-up of unused accounts', () => {
     expect(await database.db.select().from(supporterBlockedAddresses)).toHaveLength(1)
   })
 
-  it('does nothing while accounts are off, and the 30 days start at a mail once they are on', async () => {
-    await add('Oud', { lastVisitOn: '2024-01-01' })
-
-    const off = { ...env, FANS_ACCOUNTS: 'off' }
-
-    expect(await run(now, off)).toEqual({ closed: 0, failed: 0, mailed: 0, signUpsRemoved: 0 })
-    expect(await run(new Date(now.getTime() + 90 * day), off)).toMatchObject({ closed: 0, mailed: 0 })
-    expect(mails).toEqual([])
-
-    const back = new Date(now.getTime() + 91 * day)
-
-    expect(await run(back)).toMatchObject({ closed: 0, mailed: 1 })
-    expect(await remaining()).toEqual(['Oud'])
-  })
-
-  it('forgets a mail that went out before accounts were switched off, so a new mail starts the term', async () => {
-    await add('Oud', { lastVisitOn: '2024-01-01' })
-    await run()
-
-    const off = { ...env, FANS_ACCOUNTS: 'off' }
-    const back = new Date(now.getTime() + 60 * day)
-
-    await run(new Date(now.getTime() + 20 * day), off)
-
-    expect(await run(back)).toMatchObject({ closed: 0, mailed: 1 })
-    expect(await remaining()).toEqual(['Oud'])
-    expect(mails).toHaveLength(2)
-  })
-
   it('removes a sign-up nobody confirmed once it has expired, and keeps one that is still open', async () => {
     const base = { screenName: 'Nieuw', screenNameKey: 'nieuw' }
 
@@ -227,7 +198,7 @@ describe('the clean-up of unused accounts', () => {
       { ...base, email: 'lopend@example.org', expiresAt: new Date(now.getTime() + 60_000), tokenHash: 'b'.repeat(64) },
     ])
 
-    const report = await run(now, { ...env, FANS_ACCOUNTS: 'off' })
+    const report = await run(now)
     const rows = await database.db.select({ email: supporterLoginLinks.email }).from(supporterLoginLinks)
 
     expect(report.signUpsRemoved).toBe(1)

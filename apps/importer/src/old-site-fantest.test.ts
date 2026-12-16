@@ -18,8 +18,6 @@ afterEach(async () => {
   await database?.drop()
 })
 
-const on = { FANS_ACCOUNTS: 'on', FANS_FANTEST: 'on' }
-
 const month = (extra: Partial<OldSiteFantestMonth> = {}): OldSiteFantestMonth => ({
   average: 4.1,
   month: 5,
@@ -38,7 +36,7 @@ const month = (extra: Partial<OldSiteFantestMonth> = {}): OldSiteFantestMonth =>
 
 describe('importOldSiteFantest', () => {
   it('makes the quiz with its questions, in tenths, with the places of the old quiz and the right answer from 1', async () => {
-    const report = await importOldSiteFantest(database.db, [month()], on)
+    const report = await importOldSiteFantest(database.db, [month()])
 
     expect(report).toMatchObject({ changed: 0, created: 3, skipped: 0 })
 
@@ -63,9 +61,9 @@ describe('importOldSiteFantest', () => {
   })
 
   it('changes nothing the second time', async () => {
-    await importOldSiteFantest(database.db, [month()], on)
+    await importOldSiteFantest(database.db, [month()])
 
-    expect(await importOldSiteFantest(database.db, [month()], on)).toMatchObject({
+    expect(await importOldSiteFantest(database.db, [month()])).toMatchObject({
       changed: 0,
       created: 0,
       unchanged: 3,
@@ -73,13 +71,13 @@ describe('importOldSiteFantest', () => {
   })
 
   it('writes only what differs, and removes a question and a month the files no longer have', async () => {
-    await importOldSiteFantest(database.db, [month(), month({ month: 6 })], on)
+    await importOldSiteFantest(database.db, [month(), month({ month: 6 })])
 
     const changed = month({ average: 4.4 })
 
     changed.questions = [{ ...changed.questions[0]!, text: 'Anders?' }]
 
-    const report = await importOldSiteFantest(database.db, [changed], on)
+    const report = await importOldSiteFantest(database.db, [changed])
 
     // The quiz of May changed, one question changed, one went; the quiz of June went.
     expect(report.changed).toBe(4)
@@ -92,7 +90,7 @@ describe('importOldSiteFantest', () => {
     const empty = month({ average: null, participants: 0 })
 
     empty.questions = empty.questions.map((question) => ({ ...question, percentages: null }))
-    await importOldSiteFantest(database.db, [empty], on)
+    await importOldSiteFantest(database.db, [empty])
 
     expect((await database.db.select().from(quizzes))[0]).toMatchObject({
       averageScoreTenths: null,
@@ -103,18 +101,8 @@ describe('importOldSiteFantest', () => {
 
   it('leaves the quizzes of the editors alone', async () => {
     await database.db.insert(quizzes).values({ month: 1, source: 'redactie', status: 'draft', year: 2027 })
-    await importOldSiteFantest(database.db, [month()], on)
+    await importOldSiteFantest(database.db, [month()])
 
     expect(await database.db.select().from(quizzes).where(eq(quizzes.source, 'redactie'))).toHaveLength(1)
-  })
-
-  it('does nothing and says so with the Fantest off, and with accounts off', async () => {
-    for (const settings of [{ ...on, FANS_FANTEST: 'off' }, { ...on, FANS_ACCOUNTS: 'off' }, {}]) {
-      const report = await importOldSiteFantest(database.db, [month()], settings)
-
-      expect(report).toMatchObject({ changed: 0, created: 0, unchanged: 0 })
-      expect(report.lines).toEqual(['the Fantest is switched off, so nothing was done'])
-    }
-    expect(await database.db.select().from(quizzes)).toHaveLength(0)
   })
 })

@@ -95,9 +95,6 @@ beforeEach(() => {
   // minute of its own.
   vi.useFakeTimers({ now: Date.now() + (clock += 120_000), toFake: ['Date'] })
   vi.stubEnv('SITE_ENV', 'production')
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_UITBLINKER', 'on')
-  vi.stubEnv('FANS_PROGNOSE', 'on')
   vi.mocked(getMatchNeighbours).mockResolvedValue({ next: undefined, previous: undefined })
   vi.mocked(getMatchData).mockResolvedValue(matchData)
   vi.mocked(getLeagueResults).mockResolvedValue([])
@@ -168,14 +165,11 @@ describe('the head coach in the card Uitblinker (issue 1479)', () => {
     expect(plain(await render())).not.toContain('(trainer)')
   })
 
-  it('is in the table of a new match whose window closed, and is nowhere when the game is off', async () => {
+  it('is in the table of a new match whose window closed', async () => {
     vi.mocked(getPublicReport).mockResolvedValue(reportedMatch())
     vi.mocked(fansMatchRatings).mockResolvedValue(withCoach(31))
 
     expect(plain(coachTable(await render()))).toContain('Robin Veldman (trainer) 6,4 31')
-
-    vi.stubEnv('FANS_UITBLINKER', 'off')
-    expect(plain(await render())).not.toContain('Robin Veldman')
   })
 
   it('stays out of the table of a new match with fewer than five supporters, which has only the number', async () => {
@@ -245,13 +239,6 @@ describe('the card Uitblinker on the page of an old match', () => {
     vi.mocked(oldMatchRatings).mockResolvedValue(undefined)
 
     expect(headings(await render())).not.toContain('Uitblinker')
-  })
-
-  it('has no card, and asks for no ratings, when the game is off', async () => {
-    vi.stubEnv('FANS_UITBLINKER', 'off')
-
-    expect(headings(await render())).not.toContain('Uitblinker')
-    expect(oldMatchRatings).not.toHaveBeenCalled()
   })
 
   it('leaves the card out and keeps the page when the reading fails', async () => {
@@ -378,15 +365,6 @@ describe('the card Uitblinker on the page of a new match', () => {
 
   it('has no card for a match without ratings', async () => {
     expect(headings(await render())).not.toContain('Uitblinker')
-  })
-
-  it('has no card, and reads nothing, when the game is off', async () => {
-    vi.stubEnv('FANS_UITBLINKER', 'off')
-    vi.mocked(fansMatchRatings).mockResolvedValue(ratings())
-
-    expect(headings(await render())).not.toContain('Uitblinker')
-    expect(fansMatchRatings).not.toHaveBeenCalled()
-    expect(findRatingWindow).not.toHaveBeenCalled()
   })
 
   it('leaves the card out and keeps the page when the reading fails', async () => {

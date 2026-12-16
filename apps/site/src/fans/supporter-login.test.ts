@@ -61,7 +61,6 @@ afterAll(async () => {
 
 beforeEach(async () => {
   jar.clear()
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
   await database.db.delete(supporters)
   await database.db.delete(adminUsers)
 
@@ -136,13 +135,6 @@ describe('a session of a supporter', () => {
 
     jar.set(supporterCookieName, await startSession(database.db, adminKind, adminId))
     await expect(requireSupporter()).rejects.toMatchObject({ url: supporterLoginPath })
-  })
-
-  it('answers not found while accounts are off, before it looks at the cookie', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-    jar.set(supporterCookieName, await startSession(database.db, supporterKind, supporterId))
-
-    await expect(requireSupporter()).rejects.toThrow('not found')
   })
 })
 

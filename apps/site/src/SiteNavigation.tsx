@@ -6,8 +6,6 @@ import { Navigation } from '@fansite/design-system'
 import { usePathname } from 'next/navigation'
 import { useSyncExternalStore } from 'react'
 
-import type { FansMenu } from './fans'
-
 import { readAdminMarker, subscribeToAdminMarker } from './admin-marker'
 import { fansGames, fansPath, isAccountPath } from './fans-paths'
 import { seasonFromSlug, seasonSlug } from './seasons'
@@ -255,7 +253,7 @@ export function seasonOfPath(pathname: string): string | undefined {
  * design system gives it `aria-current="true"` then); only on /nieuws and on an article of the
  * editors, on /wedstrijden and /spelers, and on the page of a season below them, is it.
  */
-export function SiteNavigation({ fans, subnav }: { fans?: FansMenu | undefined; subnav?: ReactNode }) {
+export function SiteNavigation({ subnav }: { subnav?: ReactNode }) {
   const pathname = usePathname()
   const here = currentOf(pathname)
   // The server and the first render in the browser have no item: the HTML is the same for
@@ -265,37 +263,31 @@ export function SiteNavigation({ fans, subnav }: { fans?: FansMenu | undefined; 
   return (
     <Navigation
       appearance="header"
-      items={withFans(loggedIn ? itemsWithAdmin : items, fans && isAccountPath(pathname) ? { subitems: [] } : fans).map(
-        (item) => ({
-          ...item,
-          href: hrefOf(item.href, pathname),
-          ...((item.href === matchesPath || item.href === playersPath) && subnav !== undefined && { bar: subnav }),
-          current: item.href === here.item && here.subitem === undefined,
-          ...(item.subitems && {
-            // The bars of Wedstrijden and Spelers come from the slot, so these links are the
-            // fixed ones, for a page without a slot.
-            subitems: item.subitems.map((subitem) => ({ ...subitem, current: subitem.href === here.subitem })),
-          }),
+      items={withFans(loggedIn ? itemsWithAdmin : items, !isAccountPath(pathname)).map((item) => ({
+        ...item,
+        href: hrefOf(item.href, pathname),
+        ...((item.href === matchesPath || item.href === playersPath) && subnav !== undefined && { bar: subnav }),
+        current: item.href === here.item && here.subitem === undefined,
+        ...(item.subitems && {
+          // The bars of Wedstrijden and Spelers come from the slot, so these links are the
+          // fixed ones, for a page without a slot.
+          subitems: item.subitems.map((subitem) => ({ ...subitem, current: subitem.href === here.subitem })),
         }),
-      )}
+      }))}
       label="Hoofdmenu"
     />
   )
 }
 
 /**
- * The menu with Fans between Spelers and Forum, when accounts are on (`fans` is then given, see
- * layout.tsx). The bar of sub-pages has the games that are on, and none when no game is.
+ * The menu with Fans between Spelers and Forum. The bar of sub-pages has the games, but none on
+ * the pages of the account (`withGames` is false there).
  */
-function withFans(menu: MenuItem[], fans: FansMenu | undefined): MenuItem[] {
-  if (fans === undefined) {
-    return menu
-  }
-
+function withFans(menu: MenuItem[], withGames: boolean): MenuItem[] {
   const fansItem: MenuItem = {
     href: fansPath,
     label: 'Fans',
-    ...(fans.subitems.length > 0 && { subitems: fans.subitems }),
+    ...(withGames && { subitems: fansGames.map(({ href, label }) => ({ href, label })) }),
   }
   const players = menu.findIndex((item) => item.href === playersPath)
 

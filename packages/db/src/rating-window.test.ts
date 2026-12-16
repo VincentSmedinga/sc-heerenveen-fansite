@@ -55,8 +55,6 @@ beforeEach(async () => {
 
 const hour = 60 * 60 * 1000
 const day = 24 * hour
-const on = { FANS_ACCOUNTS: 'on', FANS_UITBLINKER: 'on' }
-
 async function match(values: Partial<NewMatch>) {
   const [row] = await withClubs(database.db, [
     {
@@ -468,7 +466,7 @@ describe('closing the window', () => {
     // A grade without a link, from a closed account, counts.
     await rate(mid, null, 9)
 
-    expect(await closeRatingWindows(database.db, now, on)).toEqual({ closed: 1 })
+    expect(await closeRatingWindows(database.db, now)).toEqual({ closed: 1 })
 
     const stored = await database.db.select().from(matchPlayerRatings)
 
@@ -486,7 +484,7 @@ describe('closing the window', () => {
     await rate(keeper, await supporter(), 7.5)
     await rate(keeper, await supporter(), 8)
 
-    expect(await closeRatingWindows(database.db, now, on)).toEqual({ closed: 1 })
+    expect(await closeRatingWindows(database.db, now)).toEqual({ closed: 1 })
     expect(
       (await database.db.select().from(matchPlayerRatings)).map((row) => [row.matchId, row.average, row.spread]),
     ).toEqual([[matchId, '7.75', '0.25']])
@@ -499,25 +497,23 @@ describe('closing the window', () => {
 
     await rate(keeper, fine, 6)
     await rate(keeper, blocked, 3)
-    await closeRatingWindows(database.db, now, on)
+    await closeRatingWindows(database.db, now)
 
     const [row] = await database.db.select().from(matchPlayerRatings)
 
     expect([row?.average, row?.ratingCount]).toEqual(['6.00', 1])
   })
 
-  it('does nothing while the window is open, runs again without a change, and does nothing while the game is off', async () => {
+  it('does nothing while the window is open, and runs again without a change', async () => {
     const { keeper, now } = await closedMatch()
     const fan = await supporter()
 
     await rate(keeper, fan, 6)
 
-    expect(await closeRatingWindows(database.db, new Date(now.getTime() - 5 * day), on)).toEqual({ closed: 0 })
-    expect(await closeRatingWindows(database.db, now, { ...on, FANS_UITBLINKER: 'off' })).toEqual({ closed: 0 })
-    expect(await closeRatingWindows(database.db, now, { FANS_UITBLINKER: 'on' })).toEqual({ closed: 0 })
+    expect(await closeRatingWindows(database.db, new Date(now.getTime() - 5 * day))).toEqual({ closed: 0 })
     expect(await database.db.select().from(matchPlayerRatings)).toHaveLength(0)
-    expect(await closeRatingWindows(database.db, now, on)).toEqual({ closed: 1 })
-    expect(await closeRatingWindows(database.db, now, on)).toEqual({ closed: 0 })
+    expect(await closeRatingWindows(database.db, now)).toEqual({ closed: 1 })
+    expect(await closeRatingWindows(database.db, now)).toEqual({ closed: 0 })
     expect(await database.db.select().from(matchPlayerRatings)).toHaveLength(1)
   })
 })
@@ -546,15 +542,15 @@ describe('recounting when an account is blocked or released (issue 1476)', () =>
 
     await rate(keeper, fine, 6)
     await rate(keeper, other, 4)
-    await closeRatingWindows(database.db, now, on)
+    await closeRatingWindows(database.db, now)
     expect(await averages()).toEqual([['5.00', 2]])
 
     await block(other)
-    expect(await recountRatingsOf(database.db, other, now, on)).toBe(1)
+    expect(await recountRatingsOf(database.db, other, now)).toBe(1)
     expect(await averages()).toEqual([['6.00', 1]])
 
     await release(other)
-    await recountRatingsOf(database.db, other, now, on)
+    await recountRatingsOf(database.db, other, now)
     expect(await averages()).toEqual([['5.00', 2]])
   })
 
@@ -563,13 +559,13 @@ describe('recounting when an account is blocked or released (issue 1476)', () =>
     const only = await supporter()
 
     await rate(keeper, only, 7)
-    await closeRatingWindows(database.db, now, on)
+    await closeRatingWindows(database.db, now)
     await block(only)
-    await recountRatingsOf(database.db, only, now, on)
+    await recountRatingsOf(database.db, only, now)
     expect(await averages()).toEqual([])
 
     await release(only)
-    await recountRatingsOf(database.db, only, now, on)
+    await recountRatingsOf(database.db, only, now)
     expect(await averages()).toEqual([['7.00', 1]])
   })
 
@@ -581,14 +577,14 @@ describe('recounting when an account is blocked or released (issue 1476)', () =>
       await rate(keeper, id, 5 + (index % 2))
     }
 
-    await closeRatingWindows(database.db, now, on)
+    await closeRatingWindows(database.db, now)
     expect((await averages())[0]?.[1]).toBe(5)
     await block(accounts[0] as number)
-    await recountRatingsOf(database.db, accounts[0] as number, now, on)
+    await recountRatingsOf(database.db, accounts[0] as number, now)
     expect((await averages())[0]?.[1]).toBe(4)
   })
 
-  it('leaves a window that is still open to the closing step, and does nothing while the game is off', async () => {
+  it('leaves a window that is still open to the closing step', async () => {
     const { keeper, now } = await closedWithAverages()
     const fine = await supporter()
     const other = await supporter()
@@ -597,13 +593,15 @@ describe('recounting when an account is blocked or released (issue 1476)', () =>
     await rate(keeper, other, 4)
 
     await block(other)
-    expect(await recountRatingsOf(database.db, other, new Date(now.getTime() - 5 * day), on)).toBe(0)
+    expect(await recountRatingsOf(database.db, other, new Date(now.getTime() - 5 * day))).toBe(0)
     expect(await averages()).toEqual([])
 
-    await closeRatingWindows(database.db, now, on)
-    await release(other)
-    expect(await recountRatingsOf(database.db, other, now, { ...on, FANS_UITBLINKER: 'off' })).toBe(0)
+    await closeRatingWindows(database.db, now)
     expect(await averages()).toEqual([['6.00', 1]])
+
+    await release(other)
+    expect(await recountRatingsOf(database.db, other, now)).toBe(1)
+    expect(await averages()).toEqual([['5.00', 2]])
   })
 
   it('keeps the mark of a blocked account that was closed, and not of one that was released first', async () => {
@@ -625,7 +623,7 @@ describe('recounting when an account is blocked or released (issue 1476)', () =>
       [null, false, 8],
       [null, true, 3],
     ])
-    await closeRatingWindows(database.db, now, on)
+    await closeRatingWindows(database.db, now)
     expect((await averages()).toSorted()).toEqual([
       ['7.00', 1],
       ['8.00', 1],
@@ -748,12 +746,12 @@ describe('the head coach in the Uitblinker', () => {
       { grade: 3, matchId, staffId, supporterId: blocked },
     ])
 
-    expect(await closeRatingWindows(database.db, now, on)).toEqual({ closed: 1 })
+    expect(await closeRatingWindows(database.db, now)).toEqual({ closed: 1 })
     expect(await database.db.select().from(matchCoachRatings)).toMatchObject([
       { average: '7.00', matchId, ratingCount: 2, source: 'fans', spread: '1.00', staffId },
     ])
     expect(await database.db.select().from(matchPlayerRatings)).toHaveLength(0)
-    expect(await closeRatingWindows(database.db, now, on)).toEqual({ closed: 0 })
+    expect(await closeRatingWindows(database.db, now)).toEqual({ closed: 0 })
   })
 
   describe('when an account is blocked or released (issue 1479)', () => {
@@ -781,15 +779,15 @@ describe('the head coach in the Uitblinker', () => {
         { grade: 6, matchId, staffId, supporterId: fine },
         { grade: 4, matchId, staffId, supporterId: other },
       ])
-      await closeRatingWindows(database.db, now, on)
+      await closeRatingWindows(database.db, now)
       expect(await averages()).toEqual([['5.00', 2]])
 
       await block(other)
-      expect(await recountRatingsOf(database.db, other, now, on)).toBe(1)
+      expect(await recountRatingsOf(database.db, other, now)).toBe(1)
       expect(await averages()).toEqual([['6.00', 1]])
 
       await release(other)
-      await recountRatingsOf(database.db, other, now, on)
+      await recountRatingsOf(database.db, other, now)
       expect(await averages()).toEqual([['5.00', 2]])
     })
 
@@ -799,15 +797,14 @@ describe('the head coach in the Uitblinker', () => {
 
       await database.db.insert(coachRatings).values({ grade: 7, matchId, staffId, supporterId: only })
       await block(only)
-      expect(await recountRatingsOf(database.db, only, new Date(now.getTime() - 5 * day), on)).toBe(0)
+      expect(await recountRatingsOf(database.db, only, new Date(now.getTime() - 5 * day))).toBe(0)
       expect(await averages()).toEqual([])
 
       await release(only)
-      await closeRatingWindows(database.db, now, on)
+      await closeRatingWindows(database.db, now)
       await block(only)
-      await recountRatingsOf(database.db, only, now, on)
+      await recountRatingsOf(database.db, only, now)
       expect(await averages()).toEqual([])
-      expect(await recountRatingsOf(database.db, only, now, { ...on, FANS_UITBLINKER: 'off' })).toBe(0)
     })
 
     it('keeps the mark of a blocked account that was closed, and not of one that was released first', async () => {
@@ -837,7 +834,7 @@ describe('the head coach in the Uitblinker', () => {
         [null, false, 9],
         [null, true, 3],
       ])
-      await closeRatingWindows(database.db, now, on)
+      await closeRatingWindows(database.db, now)
       expect(await averages()).toEqual([['8.00', 2]])
     })
   })

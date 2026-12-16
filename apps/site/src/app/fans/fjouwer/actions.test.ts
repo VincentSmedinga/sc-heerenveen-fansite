@@ -68,8 +68,6 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_VIER', 'on')
   await database.db.delete(fantasyPicks)
   await database.db.delete(players)
   await database.db.delete(matches)
@@ -118,16 +116,6 @@ const fourIds = () => ['Noppert', 'Hilgers', 'Proper', 'Vente'].map((name) => id
 const rows = async () => database.db.select().from(fantasyPicks)
 
 describe('saveFjouwerAction', () => {
-  it('answers "not found" and writes nothing while Fjouwer is off, or accounts are', async () => {
-    vi.stubEnv('FANS_VIER', 'off')
-    await expect(saveFjouwerAction(start, form(fourIds()))).rejects.toThrow('NEXT_NOT_FOUND')
-
-    vi.stubEnv('FANS_VIER', 'on')
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-    await expect(saveFjouwerAction(start, form(fourIds()))).rejects.toThrow('NEXT_NOT_FOUND')
-    expect(await rows()).toHaveLength(0)
-  })
-
   it('stores the four and says until when they can change', async () => {
     const state = await saveFjouwerAction(start, form(fourIds()))
 

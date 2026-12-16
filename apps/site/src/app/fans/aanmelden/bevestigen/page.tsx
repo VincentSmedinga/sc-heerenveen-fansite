@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 
 import { Button, Form, Heading, Page, Strong, Text } from '@fansite/design-system'
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
 import { LinkGone } from '#src/fans/CheckMail'
@@ -22,8 +21,6 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 // link to log in from before #1448, for an address that had an account already, goes on to the
 // page of logging in.
 export default async function ConfirmPage({ searchParams }: Props) {
-  requireFansPart('accounts', notFound)
-
   const { link, token } = await stateOf(searchParams)
 
   if (typeof token === 'string' && link.state === 'log-in') {
@@ -54,8 +51,6 @@ export default async function ConfirmPage({ searchParams }: Props) {
 
 // The title follows the heading of the page, so a tab and a screen reader name what it says.
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  requireFansPart('accounts', notFound)
-
   const { link } = await stateOf(searchParams)
 
   return { robots: { follow: false, index: false }, title: titles[link.state] }

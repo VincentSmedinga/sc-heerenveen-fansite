@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 
 import { Button, Card, DescriptionList, Form, Heading, Link, Notice, Page, Tag, Text } from '@fansite/design-system'
-import { requireFansPart } from '@fansite/shared/fans-env'
 import { notFound } from 'next/navigation'
 
 import { adminAreas } from '#src/beheer/areas'
@@ -46,8 +45,6 @@ const notices: Readonly<Record<string, { text: string; title: string }>> = {
 // the HTML.
 export default async function SupporterPage({ params, searchParams }: Props) {
   const { role } = await requireRole('owner', 'editor')
-
-  requireFansPart('accounts', notFound)
 
   const id = parseItemId((await params).id)
   const supporter = id === undefined ? undefined : await findSupporter(getDatabase().db, id, role === 'owner')

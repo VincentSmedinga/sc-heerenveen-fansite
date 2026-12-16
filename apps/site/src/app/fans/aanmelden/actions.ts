@@ -1,7 +1,6 @@
 'use server'
 
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 import { after } from 'next/server'
 
 import type { SignUpState } from '#src/fans/sign-up-form'
@@ -22,8 +21,7 @@ import { errorMessages } from '#src/fans/sign-up-form'
 import { sendCeilingMail, sendMailCeilingMail, sendSignUpMail } from '#src/fans/sign-up-mail'
 
 // The actions of signing up, which a visitor without a session may call. routes.test.ts names
-// this file as open. Each one does nothing while accounts are off: it answers "not found"
-// before it reads anything.
+// this file as open.
 
 const goneLink = `${signUpPaths.confirm}?fout=link`
 
@@ -38,8 +36,6 @@ const mailDeps = (): SignUpDeps => ({
 
 /** Confirms with the link: the page of the link binds its token to the action. */
 export async function confirm(token: string) {
-  requireFansPart('accounts', notFound)
-
   await land(
     typeof token === 'string' ? await confirmWithLink(getDatabase().db, token) : { answer: 'gone' },
     undefined,
@@ -49,8 +45,6 @@ export async function confirm(token: string) {
 
 /** Confirms with the code from the mail, on the page "Kijk in je mail", which binds `ref`. */
 export async function confirmCode(ref: string, formData: FormData) {
-  requireFansPart('accounts', notFound)
-
   const code = formData.get('code')
   const result: ConfirmResult =
     typeof ref === 'string' && typeof code === 'string'
@@ -70,8 +64,6 @@ export async function confirmCode(ref: string, formData: FormData) {
  * to the page of a link that doesn't work.
  */
 export async function newCode(ref: string) {
-  requireFansPart('accounts', notFound)
-
   const result: NewCodeResult =
     typeof ref === 'string' ? await handleNewCode(getDatabase().db, ref, mailDeps()) : { answer: 'gone' }
 
@@ -90,8 +82,6 @@ export async function newCode(ref: string) {
  * a limit is reached, and sends the visitor to "Kijk in je mail" otherwise, for every address.
  */
 export async function signUp(_previous: SignUpState, formData: FormData): Promise<SignUpState> {
-  requireFansPart('accounts', notFound)
-
   const text = (name: string) => {
     const value = formData.get(name)
 

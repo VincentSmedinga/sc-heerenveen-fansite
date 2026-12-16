@@ -85,8 +85,6 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_UITBLINKER', 'on')
   vi.mocked(getMatchData).mockReset()
   vi.mocked(getMatchData).mockImplementation(async (season = '') => earlier(season))
   vi.mocked(getMatchSeasons).mockReset()

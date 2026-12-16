@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
 import { Text } from '@fansite/design-system'
-import { isFansPartOn } from '@fansite/shared/fans-env'
 import { notFound } from 'next/navigation'
 
 import { lineupLine } from '#src/all-time-players'
@@ -238,14 +237,10 @@ async function loadPitch(season: string, competition: Parameters<typeof seasonPi
 
 /**
  * The card "Cijfers van de fans" with the ratings of the season of the page, or undefined when
- * the Uitblinker is switched off or the ratings could not be read (the error is logged). The
- * card is an extra: the page is as it was without it.
+ * the ratings could not be read (the error is logged). The card is an extra: the page is as it
+ * was without it.
  */
 async function loadRatings(season: string) {
-  if (!isFansPartOn('uitblinker')) {
-    return undefined
-  }
-
   try {
     const data = await ratingFigures()
     const rows = rankSeason(data, season)

@@ -69,13 +69,15 @@ describe('the places of the games', () => {
     expect(gamePlaces.map(({ part }) => part)).toEqual(fansGames.map(({ part }) => part))
   })
 
-  it('list only the games that are on, with nothing for a supporter who played nothing', async () => {
+  it('list every game, with nothing for a supporter who played nothing', async () => {
     const database = await createTestDatabase()
 
     try {
-      expect(await playedGames(database.db, 1, {})).toEqual([])
-      expect(await playedGames(database.db, 1, { FANS_ACCOUNTS: 'on', FANS_PROGNOSE: 'on' })).toEqual([
+      expect(await playedGames(database.db, 1)).toEqual([
         { data: undefined, href: '/fans/prognose', label: 'Prognose' },
+        { data: undefined, href: '/fans/uitblinker', label: 'Uitblinker' },
+        { data: undefined, href: '/fans/fjouwer', label: 'Fjouwer' },
+        { data: undefined, href: '/fans/fantest', label: 'Fantest' },
       ])
     } finally {
       await database.drop()

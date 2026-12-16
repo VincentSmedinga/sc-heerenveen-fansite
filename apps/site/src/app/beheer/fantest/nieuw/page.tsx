@@ -5,7 +5,6 @@ import { Heading, Link, Page, Text } from '@fansite/design-system'
 
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
-import { requireFantest } from '#src/beheer/require-fantest'
 import { requireRole } from '#src/beheer/require-role'
 import { monthName } from '#src/fans/fantest'
 import { dayOf } from '#src/news'
@@ -22,7 +21,6 @@ export const metadata: Metadata = { robots: { follow: false, index: false }, tit
 // The form for a new quiz: a month and a year. It starts at the next month.
 export default async function NewQuizPage() {
   await requireRole(...adminRoles)
-  requireFantest()
 
   const today = dayOf(new Date())
   const year = Number(today.slice(0, 4))

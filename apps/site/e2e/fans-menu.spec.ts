@@ -1,6 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
 
-// The e2e server starts with accounts on (see playwright.config.ts), so the menu has Fans.
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Hoofdmenu' })
 
 test.describe('the item Fans in the main menu', () => {

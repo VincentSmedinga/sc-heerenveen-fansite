@@ -108,8 +108,6 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_UITBLINKER', 'on')
   await database.db.delete(playerRatings)
   await database.db.delete(coachRatings)
   await database.db.delete(staff)
@@ -199,27 +197,6 @@ afterEach(() => {
 })
 
 describe('the action of the grades', () => {
-  it('answers "not found" while the game is off, before it asks for a session', async () => {
-    vi.stubEnv('FANS_UITBLINKER', 'off')
-    requireSupporter.mockClear()
-
-    await expect(saveRatingsAction(empty, form(all('7')))).rejects.toThrow('NEXT_NOT_FOUND')
-    expect(requireSupporter).not.toHaveBeenCalled()
-  })
-
-  it('answers "not found" while accounts are off', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-
-    await expect(saveRatingsAction(empty, form(all('7')))).rejects.toThrow('NEXT_NOT_FOUND')
-  })
-
-  it('does nothing while the game is off, also when the form is sent', async () => {
-    vi.stubEnv('FANS_UITBLINKER', 'off')
-    await expect(saveRatingsAction(empty, form(all('7')))).rejects.toThrow('NEXT_NOT_FOUND')
-
-    expect(await database.db.select().from(playerRatings)).toEqual([])
-  })
-
   it('asks for the session of a supporter, with this page to come back to', async () => {
     await saveRatingsAction(empty, form({})).catch(() => undefined)
 

@@ -1,6 +1,5 @@
 import { BarList, Card, GameHeading, Heading, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
-import { isFansPartOn } from '@fansite/shared/fans-env'
 
 import { reasonOf } from '#src/errors'
 import { type FjouwerCrowd, fjouwerCrowd } from '#src/fans/fjouwer-crowd'
@@ -45,16 +44,15 @@ export function FjouwerCrowdCard({ crowd }: { crowd: FjouwerCrowd }) {
 }
 
 /**
- * What the card shows for a match: nothing while the game is off, before the kick-off (not even
- * a count, so nobody sees what the others choose while they can still change it) and for a
- * match without a four. The match is the one of the page, so the cache gets keys of matches
- * that exist.
+ * What the card shows for a match: nothing before the kick-off (not even a count, so nobody
+ * sees what the others choose while they can still change it) and for a match without a four.
+ * The match is the one of the page, so the cache gets keys of matches that exist.
  */
 export async function loadFjouwerCard(
   match: { id: number; kickoffAt: Date | null },
   now = new Date(),
 ): Promise<FjouwerCrowd | undefined> {
-  if (!isFansPartOn('vier') || match.kickoffAt === null || match.kickoffAt.getTime() > now.getTime()) {
+  if (match.kickoffAt === null || match.kickoffAt.getTime() > now.getTime()) {
     return undefined
   }
 

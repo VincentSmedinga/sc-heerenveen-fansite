@@ -1,4 +1,3 @@
-import { isFansPartOn } from '@fansite/shared/fans-env'
 import { minutesPlayed, reportFinished } from '@fansite/shared/match-report'
 import { capitaliseName } from '@fansite/shared/player-name'
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
@@ -122,17 +121,9 @@ export type SaveRatingsResult = { answer: 'closed' } | { answer: 'late' } | { an
  * averages with the source `fans` yet, it writes the averages to `match_player_ratings`, and
  * those of the head coach to `match_coach_ratings`, with the number of grades and the spread.
  * Grades of a blocked account do not count; grades of a closed account (without a link) do.
- * It does nothing while the game, or accounts, are off. Running it again changes nothing.
+ * Running it again changes nothing.
  */
-export async function closeRatingWindows(
-  db: Database,
-  now = new Date(),
-  env: Record<string, string | undefined> = process.env,
-): Promise<CloseWindowsReport> {
-  if (!isFansPartOn('uitblinker', env)) {
-    return { closed: 0 }
-  }
-
+export async function closeRatingWindows(db: Database, now = new Date()): Promise<CloseWindowsReport> {
   const candidates = await db
     .selectDistinct(columns)
     .from(playerRatings)
@@ -342,19 +333,9 @@ export async function ratingWindowOf(db: Database, match: RatingMatch, now = new
  * for each match in any season where that account gave a grade and the window is over. A
  * window that is still open has no averages yet, so it is left to the closing step. The
  * Uitblinker and the threshold of five grades follow from the new averages, because the pages
- * work them out from the rows. It does nothing while the game, or accounts, are off. It gives
- * the number of matches it counted again.
+ * work them out from the rows. It gives the number of matches it counted again.
  */
-export async function recountRatingsOf(
-  db: Database,
-  supporterId: number,
-  now = new Date(),
-  env: Record<string, string | undefined> = process.env,
-): Promise<number> {
-  if (!isFansPartOn('uitblinker', env)) {
-    return 0
-  }
-
+export async function recountRatingsOf(db: Database, supporterId: number, now = new Date()): Promise<number> {
   const rated = await db
     .selectDistinct({ matchId: matchAppearances.matchId })
     .from(playerRatings)

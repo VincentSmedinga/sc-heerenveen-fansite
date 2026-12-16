@@ -1,7 +1,6 @@
 import type { Mail } from '@fansite/shared/mail'
 
 import { parseEnv } from '@fansite/shared/env'
-import { isFansPartOn } from '@fansite/shared/fans-env'
 import { sendMail } from '@fansite/shared/mail'
 import { siteEnvSchema, siteOrigins } from '@fansite/shared/site-env'
 import { and, asc, gte, isNotNull, isNull, lt, or, sql } from 'drizzle-orm'
@@ -31,7 +30,7 @@ export type CleanUpOptions = {
    * The sign-ups nobody confirmed go with every run. Default: yes.
    */
   accounts?: boolean
-  /** The environment variables: the FANS_ settings, SITE_ENV and the mailbox settings. */
+  /** The environment variables: SITE_ENV and the mailbox settings. */
   env?: Record<string, string | undefined>
   /** Sends a mail. A test gives a fake one, so nothing real is sent. */
   send?: (mail: Mail) => Promise<void>
@@ -49,12 +48,10 @@ export type CleanUpReport = {
 }
 
 /**
- * Mails the accounts that are unused and closes the ones whose mail is 30 days old. It does
- * nothing while accounts are off: no mail and no closing, and the 30 days of an account start
- * at its mail, which only goes out while accounts are on. It never closes an account without a
- * mail that was sent 30 days before, and it counts a mail as sent only after the mail server
- * took it, so a failed mail is tried again by the first run of the next day. It gives only
- * counts.
+ * Mails the accounts that are unused and closes the ones whose mail is 30 days old. The 30
+ * days of an account start at its mail. It never closes an account without a mail that was
+ * sent 30 days before, and it counts a mail as sent only after the mail server took it, so a
+ * failed mail is tried again by the first run of the next day. It gives only counts.
  */
 export async function cleanUpSupporters(
   db: Database,
@@ -64,14 +61,6 @@ export async function cleanUpSupporters(
   const report: CleanUpReport = { closed: 0, failed: 0, mailed: 0, signUpsRemoved: await removeExpiredSignUps(db, now) }
 
   if (!accounts) {
-    return report
-  }
-
-  if (!isFansPartOn('accounts', env)) {
-    // A mail that went out before accounts were switched off no longer counts: nobody could
-    // log in to keep the account meanwhile, so the 30 days start again with a new mail.
-    await db.update(supporters).set({ unusedMailSentAt: null }).where(isNotNull(supporters.unusedMailSentAt))
-
     return report
   }
 
@@ -154,8 +143,7 @@ export function describeCleanUp({ closed, failed, mailed, signUpsRemoved }: Clea
 /**
  * Removes the sign-ups nobody confirmed and that have expired: the rows with an address and a
  * screen name and no account in the table of links. It runs with every run, so such an address
- * is there a day at most, whether or not accounts are on (see the privacy page). It gives how
- * many it removed.
+ * is there a day at most (see the privacy page). It gives how many it removed.
  */
 export async function removeExpiredSignUps(db: Database, now: Date) {
   const [result] = await db

@@ -12,7 +12,6 @@ import {
   Page,
   Text,
 } from '@fansite/design-system'
-import { isFansPartOn } from '@fansite/shared/fans-env'
 import { eq } from 'drizzle-orm'
 
 import { getDatabase } from '#src/database'
@@ -119,9 +118,7 @@ export default async function MyAccountPage({
             </DescriptionList.Item>
           </DescriptionList>
           {supporter.blocked ? null : <RankingsSwitch on={account?.inRankings ?? true} />}
-          {supporter.blocked || !isFansPartOn('prognose') ? null : (
-            <ReminderSwitch on={account?.remindByEmail ?? false} />
-          )}
+          {supporter.blocked ? null : <ReminderSwitch on={account?.remindByEmail ?? false} />}
         </Card>
       </Page.Cell>
       <Page.Cell area="played">
@@ -129,24 +126,20 @@ export default async function MyAccountPage({
           <Heading id="gespeeld-kop" level={2}>
             Wat je speelde
           </Heading>
-          {games.length === 0 ? (
-            <Text>Er is nog geen spel. Zodra er een is, zie je hier wat je speelde.</Text>
-          ) : (
-            <DescriptionList stacked>
-              {games.map((game) => (
-                <DescriptionList.Item key={game.label} term={game.label}>
-                  <Text>{game.data?.summary ?? 'Nog niets.'}</Text>
-                  {game.data === undefined ? null : (
-                    <Text>
-                      <Link href={`${myDataPath}#${slugOf(game.label)}`}>
-                        Bekijken<Text as="span" className="hf-visually-hidden">{` ${game.label}`}</Text>
-                      </Link>
-                    </Text>
-                  )}
-                </DescriptionList.Item>
-              ))}
-            </DescriptionList>
-          )}
+          <DescriptionList stacked>
+            {games.map((game) => (
+              <DescriptionList.Item key={game.label} term={game.label}>
+                <Text>{game.data?.summary ?? 'Nog niets.'}</Text>
+                {game.data === undefined ? null : (
+                  <Text>
+                    <Link href={`${myDataPath}#${slugOf(game.label)}`}>
+                      Bekijken<Text as="span" className="hf-visually-hidden">{` ${game.label}`}</Text>
+                    </Link>
+                  </Text>
+                )}
+              </DescriptionList.Item>
+            ))}
+          </DescriptionList>
           <CardLink href={myDataPath}>Alles wat we van je bewaren</CardLink>
         </Card>
       </Page.Cell>

@@ -98,8 +98,6 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_PROGNOSE', 'on')
   vi.mocked(getMatchNeighbours).mockResolvedValue({ next: undefined, previous: undefined })
   vi.mocked(getMatchData).mockResolvedValue(matchData)
   vi.mocked(getLeagueResults).mockResolvedValue([])
@@ -169,16 +167,6 @@ describe('the card Prognose on the Voorbeschouwing', () => {
 
     expect(text).toContain('1 fan voorspelde deze wedstrijd.')
     expect(text).not.toContain('Voorspel ook')
-  })
-
-  it('has no card and asks nothing when the game is off', async () => {
-    vi.stubEnv('FANS_PROGNOSE', 'off')
-
-    const html = await render()
-
-    expect(headings(html)).not.toContain('Prognose')
-    expect(matchCrowd).not.toHaveBeenCalled()
-    expect(predictionMatches).not.toHaveBeenCalled()
   })
 
   it('invites the visitor to be the first while the form of this match is open and nobody predicted', async () => {
@@ -314,13 +302,6 @@ describe('the card Prognose on the page of a match with a report', () => {
     expect(plain(html)).toContain('Nog niemand voorspelde deze wedstrijd.')
     expect(html).toMatch(/<a[^>]*href="\/fans\/prognose#wedstrijd-1"[^>]*>Voorspel als eerste<\/a>/)
   })
-
-  it('has no card when the game is off', async () => {
-    vi.stubEnv('FANS_PROGNOSE', 'off')
-
-    expect(headings(await render('2026-27', '2026-10-24-testdorp-fc'))).not.toContain('Prognose')
-    expect(matchCrowd).not.toHaveBeenCalled()
-  })
 })
 
 describe('the card Prognose on the page of an old match (issue 1457)', () => {
@@ -390,13 +371,6 @@ describe('the card Prognose on the page of an old match (issue 1457)', () => {
 
     expect(headings(await render('2026-27', '2026-10-24-testdorp-fc'))).not.toContain('Prognose')
   })
-
-  it('has no card, and asks for no counts, when the game is off', async () => {
-    vi.stubEnv('FANS_PROGNOSE', 'off')
-
-    expect(headings(await render('2026-27', '2026-10-24-testdorp-fc'))).not.toContain('Prognose')
-    expect(oldMatchCrowd).not.toHaveBeenCalled()
-  })
 })
 
 describe('loadPredictionCrowd', () => {
@@ -435,14 +409,6 @@ describe('loadPredictionCrowd', () => {
       formOpen: false,
       reveal: false,
     })
-  })
-
-  it('gives nothing and asks nothing when the game is off', async () => {
-    vi.stubEnv('FANS_PROGNOSE', 'off')
-
-    expect(await loadPredictionCrowd(open, now)).toBeUndefined()
-    expect(matchCrowd).not.toHaveBeenCalled()
-    expect(predictionMatches).not.toHaveBeenCalled()
   })
 })
 

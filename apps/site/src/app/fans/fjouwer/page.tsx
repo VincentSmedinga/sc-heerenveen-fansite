@@ -2,8 +2,7 @@ import type { Metadata } from 'next'
 
 import { seasonOf } from '@fansite/db/season'
 import { Heading, Page, Text } from '@fansite/design-system'
-import { requireFansPart } from '@fansite/shared/fans-env'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
 import { fjouwerMatch, fjouwerSquad, fjouwerState } from '#src/fans/fjouwer'
@@ -26,11 +25,7 @@ const areas = pageAreas({ after: ['side'], main: ['four', 'last', 'earlier'] })
 // time, and the page must never be cached or indexed.
 export const dynamic = 'force-dynamic'
 
-export const generateMetadata = (): Metadata => {
-  requireFansPart('vier', notFound)
-
-  return { robots: { follow: false, index: false }, title: 'Fjouwer' }
-}
+export const generateMetadata = (): Metadata => ({ robots: { follow: false, index: false }, title: 'Fjouwer' })
 
 /**
  * The page of the game Fjouwer: the match that can be chosen for now, with the form for a
@@ -40,8 +35,6 @@ export const generateMetadata = (): Metadata => {
  * page that says so.
  */
 export default async function FjouwerPage() {
-  requireFansPart('vier', notFound)
-
   const supporter = await currentSupporter()
 
   if (supporter !== undefined && supporter.disabledAt !== null) {

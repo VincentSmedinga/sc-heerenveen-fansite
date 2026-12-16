@@ -1,6 +1,5 @@
 'use server'
 
-import { requireFansPart } from '@fansite/shared/fans-env'
 import { notFound, redirect } from 'next/navigation'
 
 import { getDatabase } from '#src/database'
@@ -28,16 +27,14 @@ const pageAfter: Record<Exclude<SubmitResult, 'missing'>, string> = {
 /**
  * Stores the answers of the supporter who is logged in to the quiz of the running month (issue
  * 1482), whose address is the value of the button that sent the form (`maand`). It answers
- * "not found" while the Fantest is off or the month has no quiz, sends a visitor without a
- * session to log in and a blocked account to its page (`requireSupporter`). With a question
+ * "not found" when the month has no quiz, sends a visitor without a session to log in and a
+ * blocked account to its page (`requireSupporter`). With a question
  * without an answer it returns the errors and the chosen answers, and stores nothing. In every
  * other case it goes to the page, which says what happened: the answers were stored, the
  * supporter had taken part before, the month was over or the questions had changed. What it
  * returns never holds a right answer.
  */
 export async function submitQuizAction(_previous: QuizState, formData: FormData): Promise<QuizState> {
-  requireFansPart('fantest', notFound)
-
   const { supporterId } = await requireSupporter({ from: fantestPath })
   const { db } = getDatabase()
   const now = new Date()

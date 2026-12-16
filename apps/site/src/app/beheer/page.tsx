@@ -5,7 +5,6 @@ import { countWaitingStatDifferences } from '@fansite/db/player-stat-differences
 import { adminRoles } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { Card, Heading, Link, List, Page, Strong, Text, Tile } from '@fansite/design-system'
-import { isFansPartOn } from '@fansite/shared/fans-env'
 
 import { roleLabels } from '#src/beheer/account-fields'
 import { adminAreas, todoAreas } from '#src/beheer/areas'
@@ -194,11 +193,9 @@ export default async function AdminPage() {
           <Tile href="/beheer/artikelen" icon="document" level={2} title="Artikelen">
             {editor ? 'Schrijf artikelen en publiceer ze.' : 'Schrijf je eigen artikelen en publiceer ze.'}
           </Tile>
-          {isFansPartOn('fantest') ? (
-            <Tile href={quizzesPath} icon="document" level={2} title="Fantest">
-              Schrijf de quiz van een maand, bekijk hem en publiceer hem.
-            </Tile>
-          ) : null}
+          <Tile href={quizzesPath} icon="document" level={2} title="Fantest">
+            Schrijf de quiz van een maand, bekijk hem en publiceer hem.
+          </Tile>
           {editor ? (
             <>
               <Tile href={matchesPath} icon="ball" level={2} title="Wedstrijden">
@@ -212,6 +209,9 @@ export default async function AdminPage() {
               </Tile>
               <Tile href="/beheer/bezoek" icon="chart" level={2} title="Bezoek">
                 Bekijk hoeveel mensen de site bezoeken.
+              </Tile>
+              <Tile href="/beheer/supporters" icon="star" level={2} title="Fans">
+                Zoek een fan, pas een schermnaam aan of blokkeer een account.
               </Tile>
             </>
           ) : null}

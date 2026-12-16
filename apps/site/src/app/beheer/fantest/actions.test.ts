@@ -48,8 +48,6 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_FANTEST', 'on')
   jar.clear()
   await database.pool.query('DELETE FROM audit_log')
   await database.pool.query('DELETE FROM quizzes')
@@ -180,17 +178,5 @@ describe('the actions of the Fantest', () => {
     await logInAs('editor')
 
     expect(await save(999_999, {})).toEqual({ redirect: '/beheer/fantest?fout=weg' })
-  })
-
-  it.each([
-    ['the Fantest', 'FANS_FANTEST'],
-    ['the accounts', 'FANS_ACCOUNTS'],
-  ])('say "niet gevonden" and change nothing with %s off', async (_what, variable) => {
-    await logInAs('owner')
-    vi.stubEnv(variable, 'off')
-
-    await expect(create()).rejects.toThrow('not found')
-    await expect(save(1, {})).rejects.toThrow('not found')
-    expect(await database.db.select().from(quizzes)).toHaveLength(0)
   })
 })

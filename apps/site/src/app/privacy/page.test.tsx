@@ -47,6 +47,7 @@ describe('the page Privacy', () => {
       '<h2 class="hf-heading-2 hf-heading-anchored" id="tellen">Wat we tellen</h2>',
       '<h2 class="hf-heading-2 hf-heading-anchored" id="hosting">Wat de hosting bewaart</h2>',
       '<h2 class="hf-heading-2 hf-heading-anchored" id="cookies">Wat je browser bewaart</h2>',
+      '<h2 class="hf-heading-2 hf-heading-anchored" id="account">Als je een account maakt</h2>',
       '<h2 class="hf-heading-2 hf-heading-anchored" id="berichten">Als je ons een bericht stuurt</h2>',
       '<h2 class="hf-heading-2 hf-heading-anchored" id="andere-sites">Andere sites</h2>',
       '<h2 class="hf-heading-2 hf-heading-anchored" id="vragen">Vragen en klachten</h2>',
@@ -58,6 +59,7 @@ describe('the page Privacy', () => {
       ['tellen', 'Wat we tellen'],
       ['hosting', 'Wat de hosting bewaart'],
       ['cookies', 'Wat je browser bewaart'],
+      ['account', 'Als je een account maakt'],
       ['berichten', 'Als je ons een bericht stuurt'],
       ['andere-sites', 'Andere sites'],
       ['vragen', 'Vragen en klachten'],
@@ -72,7 +74,9 @@ describe('the page Privacy', () => {
 
   it('welcomes the visitor and says that the site sets no cookies, follows nobody and loads nothing from another domain', () => {
     expect(html).toContain('<b>Je bent welkom en we willen zo weinig mogelijk van je weten.')
-    expect(html).toContain('De site zet geen cookies, volgt niemand en laadt niets van een ander domein.</b></p><h2')
+    expect(html).toContain(
+      'De site zet geen cookies, tenzij je inlogt, volgt niemand en laadt niets van een ander domein.</b></p><h2',
+    )
     expect(html).not.toContain('Toch moeten we')
     expect(html).not.toContain('niks van je te weten')
   })
@@ -156,23 +160,23 @@ describe('the page Privacy', () => {
     expect(html).toContain('Het tellen zet niets op je apparaat.')
   })
 
-  it('says that only an editor who logs in to the admin gets a cookie, with a number and nothing about the visitor', () => {
-    const paragraph = html.match(/<p[^>]*>(Alleen een redacteur.*?)<\/p>/)?.[1] ?? ''
+  it('says that an editor who logs in to the admin gets a cookie, with a number and nothing about the visitor', () => {
+    const paragraph = html.match(/<p[^>]*>(Een redacteur die inlogt.*?)<\/p>/)?.[1] ?? ''
 
-    expect(paragraph).toContain('Alleen een redacteur die inlogt in het beheer krijgt een cookie.')
+    expect(paragraph).toContain('Een redacteur die inlogt in het beheer krijgt een cookie.')
     expect(paragraph).toContain('een nummer voor die sessie, niets over jou')
     expect(paragraph).toContain('hooguit 14 dagen, en 9 dagen zonder gebruik')
   })
 
   it('says that the browser of that editor also keeps a sign for the menu, which holds nothing and goes nowhere', () => {
-    const paragraph = html.match(/<p[^>]*>(Alleen een redacteur.*?)<\/p>/)?.[1] ?? ''
+    const paragraph = html.match(/<p[^>]*>(Een redacteur die inlogt.*?)<\/p>/)?.[1] ?? ''
 
     expect(paragraph).toContain('bewaart de browser van die redacteur een teken dat zegt: hier is iemand ingelogd')
     expect(paragraph).toContain('Het teken bevat geen gegevens, gaat nergens heen en verandert alleen dat menu')
   })
 
   it('says that the browser of that editor keeps the input of a match report on the device, until it is saved', () => {
-    const paragraph = html.match(/<p[^>]*>(Alleen een redacteur.*?)<\/p>/)?.[1] ?? ''
+    const paragraph = html.match(/<p[^>]*>(Een redacteur die inlogt.*?)<\/p>/)?.[1] ?? ''
 
     expect(paragraph).toContain('bewaart ook de invoer van dat formulier op dit apparaat')
     expect(paragraph).toContain('tot het verslag is opgeslagen, hij uitlogt of er dertig dagen voorbij zijn')
@@ -183,20 +187,23 @@ describe('the page Privacy', () => {
     const paragraphs = [...withoutIcons(plain).matchAll(/<p[^>]*>(.*?)<\/p>/g)].map(([, paragraph]) => paragraph)
 
     expect(html).not.toMatch(/<(ul|ol|li)[ >]/)
-    expect(paragraphs).toHaveLength(11)
+    expect(paragraphs).toHaveLength(21)
     expect(paragraphs[1]).toContain('We tellen per dag')
     expect(paragraphs[2]).toContain('Van je IP-adres')
     expect(paragraphs[3]).toContain('Tot het einde van de dag')
     expect(paragraphs[4]).toContain('Bots, de controles')
     expect(paragraphs[5]).toContain('logbestanden bij, met onder meer je IP-adres')
     expect(paragraphs[6]).toContain('Kies je met de knop bovenaan een licht of donker thema')
-    expect(paragraphs[7]).toContain('Alleen een redacteur')
-    expect(paragraphs[8]).toContain('dan komt het in de mailbox van de redactie')
-    expect(paragraphs[8]).toContain('bewaren het tot de zaak is afgehandeld, hoogstens een jaar')
-    expect(paragraphs[8]).toContain('Het formulier slaat niets op de site zelf op.')
-    expect(paragraphs[9]).toContain('Klik je door naar een medium of naar ons forum, dan verlaat je deze site.')
-    expect(paragraphs[10]).toContain('Vragen over je gegevens stel je aan de redactie')
-    expect(paragraphs[10]).toContain('Autoriteit Persoonsgegevens')
+    expect(paragraphs[7]).toContain('Een redacteur die inlogt')
+    expect(paragraphs[8]).toContain('Een fan die inlogt')
+    expect(paragraphs[9]).toContain('Met een account bewaren we')
+    expect(paragraphs[17]).toContain('herinnering voor de Prognose')
+    expect(paragraphs[18]).toContain('dan komt het in de mailbox van de redactie')
+    expect(paragraphs[18]).toContain('bewaren het tot de zaak is afgehandeld, hoogstens een jaar')
+    expect(paragraphs[18]).toContain('Het formulier slaat niets op de site zelf op.')
+    expect(paragraphs[19]).toContain('Klik je door naar een medium of naar ons forum, dan verlaat je deze site.')
+    expect(paragraphs[20]).toContain('Vragen over je gegevens stel je aan de redactie')
+    expect(paragraphs[20]).toContain('Autoriteit Persoonsgegevens')
   })
 
   it('no longer says that we have no data of the visitor', () => {
@@ -223,6 +230,7 @@ describe('the page Privacy', () => {
 
   it('links to the contact form, the editors by email and the Autoriteit Persoonsgegevens, and to nothing else', () => {
     expect(links).toEqual([
+      ['/fans/mijn-account', 'Mijn account'],
       ['/contact', 'Contact'],
       ['mailto:fansite@heerenveen.org', 'fansite@heerenveen.org'],
       ['https://www.autoriteitpersoonsgegevens.nl', 'Autoriteit Persoonsgegevens'],
@@ -230,35 +238,16 @@ describe('the page Privacy', () => {
   })
 })
 
-describe('the page Privacy with accounts on', () => {
+describe('the part of the page Privacy about accounts', () => {
   const day = 24 * 60 * 60 * 1000
-
-  function withAccounts() {
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
-
-    const on = renderToStaticMarkup(<PrivacyPage />)
-
-    return { on, plain: withoutHeadingLinks(on), text: withoutIcons(withoutHeadingLinks(on)) }
-  }
-
-  afterEach(() => {
-    vi.unstubAllEnvs()
-  })
-
-  it('reads as before with accounts off: no part about accounts and no cookie of supporters', () => {
-    expect(html).not.toContain('Als je een account maakt')
-    expect(html).not.toContain('Een fan die inlogt')
-    expect(html).not.toContain('tenzij je inlogt')
-  })
+  const text = withoutIcons(plain)
 
   it('says in the first sentence that the site sets no cookies unless you log in', () => {
-    expect(withAccounts().on).toContain('De site zet geen cookies, tenzij je inlogt, volgt niemand en laadt niets')
+    expect(html).toContain('De site zet geen cookies, tenzij je inlogt, volgt niemand en laadt niets')
   })
 
   it('has the part about accounts after the cookies and before the messages, with the anchor account', () => {
-    const { plain: page } = withAccounts()
-
-    expect(page.match(/<h2[^>]*id="([^"]*)"/g)?.map((tag) => tag.match(/id="([^"]*)"/)?.[1])).toEqual([
+    expect(plain.match(/<h2[^>]*id="([^"]*)"/g)?.map((tag) => tag.match(/id="([^"]*)"/)?.[1])).toEqual([
       'tellen',
       'hosting',
       'cookies',
@@ -267,12 +256,10 @@ describe('the page Privacy with accounts on', () => {
       'andere-sites',
       'vragen',
     ])
-    expect(headingAnchors(withAccounts().on)).toContainEqual(['account', 'Als je een account maakt'])
+    expect(headingAnchors(html)).toContainEqual(['account', 'Als je een account maakt'])
   })
 
   it('describes the cookie of supporters, its path, the sign in the browser and why there is no cookie notice', () => {
-    const { text } = withAccounts()
-
     expect(supporterKind.cookie).toMatchObject({ name: 'fans-sessie', path: '/fans' })
     expect(text).toContain(
       'Een fan die inlogt, krijgt ook een cookie. Het bevat een nummer voor die sessie, niets over jou.',
@@ -283,8 +270,6 @@ describe('the page Privacy with accounts on', () => {
   })
 
   it('gives the numbers of the code: 90 days idle, a year at most, 15 minutes, 24 months, 30 days, 12 months', () => {
-    const { text } = withAccounts()
-
     expect(supporterKind.idleLifetime / day).toBe(90)
     expect(text).toContain('tot 90 dagen na je laatste bezoek, en hoogstens een jaar na het inloggen')
     expect(supporterKind.absoluteLifetime / day).toBe(365)
@@ -299,8 +284,6 @@ describe('the page Privacy with accounts on', () => {
   })
 
   it('says what we keep, what we do not keep, what others see and what closing does', () => {
-    const { text } = withAccounts()
-
     expect(text).toContain('Met een account bewaren we je schermnaam, je e-mailadres')
     expect(text).toContain('We bewaren geen IP-adres, geen gegevens over je browser, geen echte naam')
     expect(text).toContain('Andere fans zien je schermnaam en je punten in de standen, tenzij je dat uitzet.')
@@ -311,42 +294,21 @@ describe('the page Privacy with accounts on', () => {
     expect(text).toContain('één keer als je account twee jaar niet is gebruikt')
   })
 
-  it('no longer says that only an editor gets a cookie', () => {
-    const { text } = withAccounts()
-
-    expect(text).toContain('Een redacteur die inlogt in het beheer krijgt een cookie.')
-    expect(text).not.toContain('Alleen een redacteur')
-  })
-
-  it('says what the reminder is, how it is turned off and what we keep for it, only while Prognose is on', () => {
-    vi.stubEnv('FANS_PROGNOSE', 'on')
-
-    const { text } = withAccounts()
-
+  it('says what the reminder is, how it is turned off and what we keep for it', () => {
     expect(text).toContain('Dat laatste is de herinnering voor de Prognose.')
     expect(text).toContain('de dag voor een wedstrijd, als je nog niet hebt voorspeld')
     expect(text).toContain('een link om de herinnering zonder inloggen uit te zetten')
     expect(text).toContain('Daar staat geen adres bij. Het verdwijnt met je account, en een maand na de wedstrijd.')
     expect(keepRecordDays).toBe(30)
-
-    vi.stubEnv('FANS_PROGNOSE', 'off')
-
-    expect(withAccounts().text).not.toContain('herinnering voor de Prognose')
   })
 
-  it('names the answers to the Fantest among what an account keeps, only while the Fantest is on', () => {
-    vi.stubEnv('FANS_FANTEST', 'on')
-
-    expect(withAccounts().text).toContain(
+  it('names the answers to the Fantest among what an account keeps', () => {
+    expect(text).toContain(
       'Doe je mee aan de Fantest, dan bewaren we je antwoorden, je score en het moment waarop je ze verstuurde.',
     )
-
-    vi.stubEnv('FANS_FANTEST', 'off')
-
-    expect(withAccounts().text).not.toContain('Doe je mee aan de Fantest')
   })
 
   it('links to Mijn account', () => {
-    expect(withAccounts().plain).toContain('<a href="/fans/mijn-account">Mijn account</a>')
+    expect(plain).toContain('<a href="/fans/mijn-account">Mijn account</a>')
   })
 })

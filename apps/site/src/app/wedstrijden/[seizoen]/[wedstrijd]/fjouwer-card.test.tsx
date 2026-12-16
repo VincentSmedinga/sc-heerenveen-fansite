@@ -98,10 +98,6 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
   vi.stubEnv('SITE_ENV', 'production')
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
-  vi.stubEnv('FANS_PROGNOSE', 'on')
-  vi.stubEnv('FANS_UITBLINKER', 'on')
-  vi.stubEnv('FANS_VIER', 'on')
   vi.mocked(getMatchNeighbours).mockResolvedValue({ next: undefined, previous: undefined })
   vi.mocked(getMatchData).mockResolvedValue(matchData)
   vi.mocked(getLeagueResults).mockResolvedValue([])
@@ -161,23 +157,6 @@ describe('the card Fjouwer on the page of a match', () => {
     vi.mocked(fjouwerCrowd).mockResolvedValue(undefined)
 
     expect(headings(await report())).not.toContain('Fjouwer')
-  })
-
-  it('has no card, and reads nothing, when the game is off', async () => {
-    vi.stubEnv('FANS_VIER', 'off')
-
-    expect(headings(await report())).not.toContain('Fjouwer')
-    expect(fjouwerCrowd).not.toHaveBeenCalled()
-  })
-
-  it('has no card of a game when every part of Fans is off', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-
-    const found = headings(await report()) ?? []
-
-    expect(found).not.toContain('Fjouwer')
-    expect(found).not.toContain('Prognose')
-    expect(fjouwerCrowd).not.toHaveBeenCalled()
   })
 
   it('stands after Prognose and before the credit, and keeps the page when the figures cannot be read', async () => {

@@ -172,6 +172,13 @@ beforeEach(() => {
   vi.mocked(getReportAddresses).mockResolvedValue(new Map())
   vi.mocked(getLiveReports).mockReset()
   vi.mocked(getLiveReports).mockResolvedValue(new Set())
+  // No game of Fans is open, unless a test says so (see the cards of the open games).
+  vi.mocked(predictionMatches).mockReset()
+  vi.mocked(predictionMatches).mockResolvedValue({ upcoming: [] })
+  vi.mocked(findRatingWindow).mockReset()
+  vi.mocked(findRatingWindow).mockResolvedValue({ state: 'none' })
+  vi.mocked(fjouwerMatch).mockReset()
+  vi.mocked(loadMonthQuiz).mockReset()
 })
 
 afterEach(() => {
@@ -1424,10 +1431,6 @@ describe('the cards of the open games on the homepage', () => {
       version: 'a',
       year: 2026,
     })
-
-    for (const name of ['FANS_ACCOUNTS', 'FANS_PROGNOSE', 'FANS_UITBLINKER', 'FANS_VIER', 'FANS_FANTEST']) {
-      vi.stubEnv(name, 'on')
-    }
   })
 
   it('shows a card for each game under the forum, in order, without reading the visitor', async () => {
@@ -1454,16 +1457,6 @@ describe('the cards of the open games on the homepage', () => {
       .concat(html.indexOf('hf-open-game-cards'))
 
     expect(places).toEqual([...places].sort((a, b) => a - b))
-  })
-
-  it('has no card, no empty place and no word of the games in the label while accounts are off', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-
-    const html = await renderSidebar()
-
-    expect(html).not.toContain('hf-open-game')
-    expect(html).toContain('aria-label="De wedstrijden, de stand en het forum"')
-    expect(predictionMatches).not.toHaveBeenCalled()
   })
 
   it('leaves out a game that can not be read and keeps the others', async () => {

@@ -41,7 +41,6 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  vi.stubEnv('FANS_ACCOUNTS', 'on')
   requireRole.mockReset()
   await database.pool.query('DELETE FROM audit_log')
   await database.db.delete(supporterBlockedAddresses)
@@ -98,13 +97,6 @@ describe('the screen of the supporters', () => {
     await expect(one()).rejects.toThrow('not found')
     expect(requireRole).toHaveBeenCalledWith('owner', 'editor')
     expect(metadata.robots).toEqual({ follow: false, index: false })
-  })
-
-  it('answers not found while the accounts are off', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-
-    await expect(list()).rejects.toThrow()
-    await expect(one()).rejects.toThrow()
   })
 
   it('lists the accounts as text, without an address, for the owner too', async () => {
@@ -210,15 +202,7 @@ describe('the actions', () => {
     expect((await database.db.select().from(supporters).where(eq(supporters.id, rotzak)))[0]?.disabledAt).toBeNull()
   })
 
-  it('refuse every action while the accounts are off, and for a role that may not', async () => {
-    vi.stubEnv('FANS_ACCOUNTS', 'off')
-
-    await expect(unblockAccount(rotzak)).rejects.toThrow('not found')
-    await expect(renameAccount(rotzak, { value: '' }, formWith({ schermnaam: 'Vriendelijk' }))).rejects.toThrow(
-      'not found',
-    )
-
-    vi.stubEnv('FANS_ACCOUNTS', 'on')
+  it('refuse every action for a role that may not', async () => {
     requireRole.mockRejectedValue(new Error('not found'))
 
     await expect(unblockAccount(rotzak)).rejects.toThrow('not found')
