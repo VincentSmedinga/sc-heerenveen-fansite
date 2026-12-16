@@ -200,7 +200,9 @@ export function measureWithRetries(attempt, retries = maxRetries, isFinal = () =
   return { retried, status }
 }
 
-/** The limit of a size: the baseline of the measurement of #798 plus the margin, rounded up. */
+/**
+ * The limit of a size: the baseline in `.github/lighthouse.json` plus the margin, rounded up.
+ */
 export function sizeLimit(baseline, marginPercent) {
   return Math.ceil(baseline * (1 + marginPercent / 100) * 10) / 10
 }

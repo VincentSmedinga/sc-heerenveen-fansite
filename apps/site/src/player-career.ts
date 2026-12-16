@@ -132,26 +132,33 @@ export type CareerOptions = {
 }
 
 /**
- * The sentence above the career: for how many of his seasons we have the line-ups. A season has
- * them when every match of that season has a report.
+ * The sentence above the career: for how many of his seasons we have the line-ups, all of them
+ * or a part. A season has all of them when every match of that season has a report, and a part
+ * when some have one. It says nothing about goals or other figures: the card Per seizoen does.
  */
 export function careerCoverage(seasons: readonly PlayerSeason[]) {
   const total = seasons.length
-  const lineups = seasons.filter((season) => season.source === 'lineups').length
+  const all = seasons.filter((season) => season.source === 'lineups').length
+  const some = seasons.filter((season) => season.source !== 'lineups' && season.reportedMatches > 0).length
 
   if (total === 1) {
-    return lineups === 1
-      ? 'Van zijn enige seizoen hebben we de opstellingen.'
-      : 'Van zijn enige seizoen hebben we alleen de doelpunten.'
+    const what = all === 1 ? 'de' : some === 1 ? 'een deel van de' : 'geen'
+
+    return `Van zijn enige seizoen hebben we ${what} opstellingen.`
   }
-  if (lineups === total) {
+  if (all === total) {
     return `Van alle ${total} seizoenen hebben we de opstellingen.`
   }
-  if (lineups === 0) {
-    return `Van zijn ${total} seizoenen hebben we alleen de doelpunten.`
+  if (some === total) {
+    return `Van alle ${total} seizoenen hebben we een deel van de opstellingen.`
+  }
+  if (all === 0) {
+    return some === 0
+      ? `Van zijn ${total} seizoenen hebben we geen opstellingen.`
+      : `Van ${some} van zijn ${total} seizoenen hebben we een deel van de opstellingen.`
   }
 
-  return `Van ${lineups} van zijn ${total} seizoenen hebben we de opstellingen. Van de andere alleen de doelpunten.`
+  return `Van ${all} van zijn ${total} seizoenen hebben we de opstellingen${some === 0 ? '' : `, en van ${some} een deel ervan`}.`
 }
 
 /**
