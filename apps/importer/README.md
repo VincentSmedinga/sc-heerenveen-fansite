@@ -1517,12 +1517,15 @@ Een club zonder artikel wordt niet gelezen, en een club die we dit seizoen niet 
 De stap staat in `src/import-club-squads.ts`, na de stap voor de wedstrijden en vóór de gegevens uit Wikidata, en vóór de koppeling van de spelers van de tegenstander (zie hierboven), zodat die regels in dezelfde run hun persoon krijgen.
 
 `src/read-club-squad.ts` leest de tabellen onder het kopje Selectie, Huidige selectie, Spelerskern of Eerste selectie, tot het volgende kopje van hetzelfde niveau.
+Zo'n kopje mag het seizoen van nu noemen, zoals "Selectie 2026/27".
 Heeft het artikel geen van die kopjes, dan leest het de tabellen onder Eerste elftal.
 Dat doet het niet bij een artikel met een kopje als "Selectie 2025/26", want dat is de selectie van een ander seizoen.
+Werkt de schrijver zo'n kopje bij naar het seizoen van nu, dan leest het die selectie.
 Noemt de tekst daar "Selectie" met een ander seizoen dan het huidige, dan weigert het die.
 Het gebruikt de cellen, de namen en de kopjes van de lezer van onze eigen selectie.
 Een sjabloon bij de naam, zoals een vlag of het teken van de aanvoerder, hoort niet bij de naam.
 Een gewone cel over de hele breedte met de naam van een linie telt als kopje.
+Een andere cel over de hele breedte is een noot, zoals "Statistieken bijgewerkt tot …", en geeft geen waarschuwing.
 Heeft de tabel kolomkoppen, dan vindt het de kolommen Nr., Naam en Positie daaraan, en een tweede kopregel zonder kolom voor de naam verandert die niet.
 Heeft ze die niet, dan heeft ze de vorm van onze tabel: rugnummer, vlag, naam, en de positie uit het kopje van de groep.
 Verhuurde spelers en de staf komen niet in de selectie.

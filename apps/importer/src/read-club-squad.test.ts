@@ -116,6 +116,16 @@ describe('the shapes of the tables in the articles of 16 December 2026', () => {
     ])
   })
 
+  it('takes a cell across the table that is no heading for a note, without a warning', () => {
+    const read = readClubSquadRows(fixture('wikipedia-club-squad-note.wiki'), season)
+
+    expect(read).toMatchObject({ kind: 'read', warnings: [] })
+    expect(read.kind === 'read' && read.players.map((player) => player.name)).toEqual([
+      'Dylan Mbayo',
+      'Odysseus Velanas',
+    ])
+  })
+
   it('finds the squad under Eerste selectie', () => {
     expect(rowsOf(fixture('wikipedia-club-squad-first-selection.wiki'))).toEqual([
       [1, 'Lars Unnerstall', 'doelman'],
@@ -152,6 +162,24 @@ describe('the shapes of the tables in the articles of 16 December 2026', () => {
     expect(readClubSquad(text, season)).toEqual(refused)
     expect(readClubSquad(`== Eerste elftal ==\n{|\n|}\n${text}`, season)).toEqual(refused)
   })
+
+  it.each(['Selectie 2026/27', 'Huidige selectie 2026/27', 'Spelerskern 2026–27', 'Eerste selectie 2026-2027'])(
+    'reads the squad under "%s", which names this season',
+    (title) => {
+      expect(rowsOf(`== ${title} ==\n{|\n! Nr.\n! Naam\n|-\n| 9 || Piet Anders\n|}`)).toEqual([
+        [9, 'Piet Anders', null],
+      ])
+    },
+  )
+
+  it.each(['Selectie 2025/26', 'Spelerskern 2027/28', 'Selectie 2026'])(
+    'does not take "%s" for the squad of this season',
+    (title) => {
+      expect(rowsOf(`== ${title} ==\n{|\n! Nr.\n! Naam\n|-\n| 9 || Piet Anders\n|}`)).toBe(
+        'the article has no section Selectie',
+      )
+    },
+  )
 
   it('keeps the columns of the first row of headings, and leaves the loaned players in a second table out', () => {
     expect(rowsOf(fixture('wikipedia-club-squad-second-header.wiki'))).toEqual([

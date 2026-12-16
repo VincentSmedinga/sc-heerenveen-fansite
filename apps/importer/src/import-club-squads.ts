@@ -2,7 +2,8 @@
 // the Dutch Wikipedia (#1541), and keeps it in `club_squad_players`, so the name of a player of
 // the opponent can be completed and recognised later. One request for the article of each club,
 // at most once in seven days; the players with an article get a person, as the players of our
-// own squad do. Nothing shows the rows yet, and only the importer asks Wikipedia.
+// own squad do. Beheer uses the rows to complete the names of opponents and to tie a line of a
+// match report to the right person. Only the importer asks Wikipedia.
 import type { Database } from '@fansite/db/client'
 import type { ClubSquadImport } from '@fansite/db/schema'
 

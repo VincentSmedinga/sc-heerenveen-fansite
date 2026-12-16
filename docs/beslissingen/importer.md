@@ -5582,3 +5582,26 @@
   Tot nu weigerden we een selectie van een eerder seizoen, en dat blijft zo.
 - **Nadeel:** staat die regel er niet, dan kan de lezer het seizoen niet zien.
 - **Alternatieven:** de regel met het seizoen eisen, waarna een artikel zonder die regel niet te lezen is; het seizoen niet bekijken, waarna Ajax na de zomer de oude selectie houdt en die als nieuw leest.
+- **Later:** zie _Een kopje met het seizoen van nu telt als de selectie_ (#2167).
+  Een kopje als "Selectie 2026/27" is in het seizoen 2026/27 de selectie zelf.
+  De uitzondering hierboven geldt alleen nog voor een kopje met een ander seizoen.
+
+## Een kopje met het seizoen van nu telt als de selectie
+
+- **Datum:** 16 december 2026
+- **Besluit:** een kopje met het seizoen dat de lezer leest, zoals "Selectie 2026/27", telt als de selectie (#2167).
+  Dat geldt voor Selectie, Huidige selectie, Spelerskern en Eerste selectie.
+  Een kopje met een ander seizoen blijft geweigerd.
+- **Waarom:** het is de selectie die we zoeken.
+- **Alternatieven:** elk kopje met een seizoen weigeren, waarna een club geweigerd blijft als de schrijver zijn kopje bijwerkt.
+
+## Een cel over de hele breedte die geen bekend kopje is, is een noot
+
+- **Datum:** 16 december 2026
+- **Besluit:** een rij van één cel over de hele breedte (`colspan`) die geen kopje is dat we kennen, is een noot (#2167).
+  De lezer slaat haar over zonder waarschuwing.
+  De waarschuwing blijft voor een rij van een speler die hij niet kan lezen.
+- **Waarom:** een speler staat nooit in één cel.
+  De noot onder een selectie gaf bij elke lezing een waarschuwing, terwijl de club gezond was.
+- **Nadeel:** een kopje van een linie dat we niet kennen, valt ook zonder waarschuwing weg.
+- **Alternatieven:** alleen een cel die met een sterretje begint.

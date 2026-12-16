@@ -79,8 +79,9 @@ export function readClubSquad(text: string, season: string): ReadClubSquad {
 
 /**
  * Reads the rows of the tables under the heading "Selectie" (also "Huidige selectie",
- * "Spelerskern" and "Eerste selectie", or "Eerste elftal" when the article has none of those),
- * up to the next heading of the same level or higher. A heading of a lower level inside it,
+ * "Spelerskern" and "Eerste selectie", each with or without the season it is read for, or
+ * "Eerste elftal" when the article has none of those), up to the next heading of the same level
+ * or higher. A heading of a lower level inside it,
  * such as one per position, is a group heading of the tables under it. It does not check that
  * the rows make a squad: `readClubSquad` does.
  */
@@ -128,7 +129,8 @@ export function readClubSquadRows(text: string, season: string): ReadClubSquad {
       } else if (header.length > 1) {
         // A second row of headings, such as matches and goals, has no column for the name.
         columns = columnsOf(header.map((cell) => plain(cell).toLowerCase())) ?? columns
-      } else if (cells.length > 0) {
+      } else if (cells.length > 0 && !isAcross(row, header, cells)) {
+        // A cell across the table that is no heading is a note: a player never stands in one.
         const player = readRow(cells, columns ?? ownShape, group)
 
         if (player === undefined) {
@@ -180,9 +182,7 @@ function findSection(
   season: string,
 ): { kind: 'error'; message: string } | { kind: 'found'; text: string } {
   const headings = findHeadings(text)
-  const squad = headings.find(({ title }) =>
-    /^(?:Huidige selectie|Selectie|Spelerskern|Eerste selectie)$/iu.test(title),
-  )
+  const squad = headings.find(({ title }) => isSquadHeading(title, season))
   // A heading such as "Selectie 2025/26" is the squad of the article, but of another season.
   const otherSeason = headings.some(({ title }) => /^Selectie \d{4}/iu.test(title))
   const heading = squad ?? (otherSeason ? undefined : headings.find(({ title }) => /^Eerste elftal$/iu.test(title)))
@@ -211,7 +211,7 @@ function findSection(
 /** The text of a row that is one heading across the table, in lower case, else undefined. */
 function headingOf(row: string, header: string[], cells: string[]): string | undefined {
   const [only] = header.length === 1 && cells.length === 0 ? header : []
-  const [spanning] = header.length === 0 && cells.length === 1 && spanningCell.test(row) ? cells : []
+  const [spanning] = isAcross(row, header, cells) ? cells : []
   const heading = plain(withoutTemplates(only ?? spanning ?? '')).toLowerCase()
 
   if (only !== undefined) {
@@ -220,6 +220,23 @@ function headingOf(row: string, header: string[], cells: string[]): string | und
 
   // A cell across the table is also a note, so only a heading we know counts.
   return Object.hasOwn(squadGroups, heading) || notTheSquad.test(heading) ? heading : undefined
+}
+
+/** Whether a row is one cell across the table, which holds a heading or a note. */
+function isAcross(row: string, header: string[], cells: string[]): boolean {
+  return header.length === 0 && cells.length === 1 && spanningCell.test(row)
+}
+
+/**
+ * Whether a heading is one of the squad: "Selectie" and its other names, alone or with this
+ * season, such as "Selectie 2026/27". With another season it is not.
+ */
+function isSquadHeading(title: string, season: string): boolean {
+  const named = /^(?:Huidige selectie|Selectie|Spelerskern|Eerste selectie)(?: (\d{4})[/–-](?:\d{2})?(\d{2}))?$/iu.exec(
+    title,
+  )
+
+  return named !== null && (named[1] === undefined || `${named[1]}/${named[2]}` === season)
 }
 
 /** The position a cell names: a word of `squadGroups` or one letter, else null. */

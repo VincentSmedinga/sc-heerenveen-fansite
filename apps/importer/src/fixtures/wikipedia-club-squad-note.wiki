@@ -1,0 +1,54 @@
+<!--
+  A trimmed piece of https://nl.wikipedia.org/wiki/PEC_Zwolle?action=raw, read on 16 December 2026.
+  Text of the Dutch Wikipedia, licence CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.nl).
+  Left out: most of the players, the table of the staff and the rest of the article.
+-->
+== Selectie en technische staf ==
+=== Selectie ===
+{{Zie hoofdartikel|PEC Zwolle in het seizoen 2026/27 (mannen)}}
+{{Sticky header}}
+{| class="wikitable sticky-header" style="font-size:85%; text-align: center;"
+|-
+! rowspan="2" style="vertical-align:bottom" | Nr.
+! rowspan="2" style="vertical-align:bottom" | Nat.
+! rowspan="2" style="vertical-align:bottom" | Naam
+! colspan="2"| <small>Competitie</small>
+! colspan="2"| <small>Play-offs</small>
+! colspan="2"| <small>Beker</small>
+! colspan="2"| <small>Europa</small>
+! colspan="2"| <small>Supercup</small>
+! colspan="2"| <small>Totaal</small>
+! rowspan="2" style="vertical-align:bottom" | Contract
+! rowspan="2" style="vertical-align:bottom" | Seizoen bij<br />PEC Zwolle
+! rowspan="2" style="vertical-align:bottom" | Vorige club
+! rowspan="2" style="vertical-align:bottom" | Datum debuut
+! rowspan="2" style="vertical-align:bottom" | Wedstrijddebuut 
+|-
+! W || {{goal}} || W || {{goal}} || W || {{goal}} || W || {{goal}} || W || {{goal}} || W || {{goal}}
+|-
+! colspan="20" align="left" style="padding-top:15px;" |Doelmannen
+|-
+|'''11'''||{{BE-VLAG}}|| style="text-align:left" |[[Dylan Mbayo]]||48||4||0||0||3||0||0||0||0||0||'''51'''||'''4'''||2027||3e|| style="text-align:left" |{{BE-VLAG|15}} [[KV Kortrijk]]||11 augustus 2024||[[FC Utrecht]] – PEC Zwolle 1–0
+|-
+|'''18'''||{{NL-VLAG}}|| style="text-align:left" |[[Odysseus Velanas]]||73||8||0||0||2||0||0||0||0||0||'''75'''||'''8'''||2027||4e|| style="text-align:left" |{{NL-VLAG|15}} [[NAC Breda]]||27 augustus 2023||PEC Zwolle – [[FC Utrecht]] 1–0
+|-
+|-
+! rowspan="2" style="vertical-align:top" | Nr.
+! rowspan="2" style="vertical-align:top" | Nat.
+! rowspan="2" style="vertical-align:top" | Naam
+! W || {{goal}} || W || {{goal}} || W || {{goal}} || W || {{goal}} || W || {{goal}} || W || {{goal}}
+! rowspan="2" style="vertical-align:top" | Contract
+! rowspan="2" style="vertical-align:top" | Seizoen bij<br />PEC Zwolle
+! rowspan="2" style="vertical-align:top" | Vorige club
+! rowspan="2" style="vertical-align:top" | Datum debuut
+! rowspan="2" style="vertical-align:top" | Wedstrijddebuut 
+|-
+! colspan="2"| <small>Competitie</small>
+! colspan="2"| <small>Play-offs</small>
+! colspan="2"| <small>Beker</small>
+! colspan="2"| <small>Europa</small>
+! colspan="2"| <small>Supercup</small>
+! colspan="2"| <small>Totaal</small>
+|-
+| colspan="20" |''* Statistieken voor het laatst bijgewerkt tot 23 juli 2026''
+|}

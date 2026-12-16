@@ -3141,7 +3141,8 @@ export type SquadImport = typeof squadImports.$inferSelect
  * Wikipedia lists it: one row per player. `person_id` is empty for a player without an
  * article. `shirt_number` and `position` are empty when the table has none. `read_at` is the
  * last time the article was read and the row was in it. A player who is no longer in the table
- * is removed, so the rows are the squad as it stands. Nothing shows the rows yet.
+ * is removed, so the rows are the squad as it stands. Beheer uses them to complete the names of
+ * opponents and to tie a line of a match report to the right person.
  */
 export const clubSquadPlayers = mysqlTable(
   'club_squad_players',
