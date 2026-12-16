@@ -320,7 +320,7 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/contact', status: 200 },
   { path: '/contact/verstuurd', status: 200 },
   { path: '/privacy', status: 200 },
-  // The chapter Fans, which the e2e server starts with accounts on.
+  // The chapter Fans.
   { path: '/fans', status: 200 },
   // The rules of all games, public and the same for everybody.
   { path: '/fans/spelregels', status: 200 },

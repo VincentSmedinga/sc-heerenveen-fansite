@@ -208,7 +208,7 @@ git diff --name-only -- src e2e | xargs pnpm exec eslint --fix
 
 ## Het hoofdmenu en de balk van Nieuws
 
-Het hoofdmenu (`src/SiteNavigation.tsx`) heeft vier onderdelen: Nieuws (`/nieuws`), Wedstrijden, Spelers (`/spelers`) en Forum (extern).
+Het hoofdmenu (`src/SiteNavigation.tsx`) heeft vijf onderdelen: Nieuws (`/nieuws`), Wedstrijden, Spelers (`/spelers`), Fans (`/fans`) en Forum (extern).
 De homepage (`/`) staat niet in het menu: het logo wijst ernaartoe.
 Nieuws heeft een balk met subpagina's onder het menu: Podcasts (`/nieuws/podcasts`), Redactie (`/redactie`) en Zoeken (`/nieuws/zoeken`), in die volgorde en altijd alle drie.
 Nieuws is zelf het overzicht van alle koppen, dus er is geen apart item Archief.

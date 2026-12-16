@@ -54,7 +54,6 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  // The step fantest runs only with the Fantest on, whatever the .env of the computer says.
   await database.pool.query('DELETE FROM matches')
   await database.pool.query('DELETE FROM players')
   await database.pool.query('DELETE FROM clubs')

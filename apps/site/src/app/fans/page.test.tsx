@@ -197,8 +197,8 @@ describe('FansPage, the cards of the games', () => {
     expect(html).toContain('<strong>Log in om mee te doen.</strong> We mailen je een link en een code.')
     expect(html).toMatch(/name="terug"[^>]*value="\/fans"/)
     expect(html).not.toContain('action="/fans/inloggen"')
-    expect(html).toContain('Spelregels van alle spellen')
-    expect(html).toContain('Wat we bewaren als je een account hebt')
+    expect(html).toContain('<a href="/fans/spelregels">Spelregels van alle spellen</a>')
+    expect(html).toContain('<a href="/privacy#account">Wat we bewaren als je een account hebt</a>')
   })
 
   it('leaves out only the card of a game that could not be read', async () => {
