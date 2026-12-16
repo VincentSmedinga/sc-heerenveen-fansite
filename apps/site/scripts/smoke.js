@@ -2904,11 +2904,11 @@ await withEmptyDatabase((database) =>
       /<a [^>]*href="\/fans\/fjouwer"[^>]*>Naar <span class="hf-icon-word">Fjouwe<span class="hf-icon-tail">r</,
     )
 
-    // The rules of all games: a card for each game that is on, for everybody.
+    // The rules of all games: a card for each game, for everybody.
     const rules = await fetch(`${origin}/fans/spelregels`)
     const rulesHtml = await rules.text()
 
-    assert.equal(rules.status, 200, '/fans/spelregels must be there with the parts on')
+    assert.equal(rules.status, 200, '/fans/spelregels must be there')
     assert.match(rulesHtml, /<h1[^>]*>Spelregels<\/h1>/)
     assert.match(rulesHtml, /<h2[^>]*id="prognose"/)
     assert.match(rulesHtml, /<h2[^>]*id="account"/)

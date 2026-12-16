@@ -10,7 +10,7 @@ import { emptySignUpState, takenMeanwhileMessage } from '#src/fans/sign-up-form'
 
 import { SignUpForm } from './SignUpForm'
 
-// Render on each request: it depends on the setting of accounts and on the session.
+// Render on each request: it depends on the session.
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = { robots: { follow: false, index: false }, title: 'Account maken' }
