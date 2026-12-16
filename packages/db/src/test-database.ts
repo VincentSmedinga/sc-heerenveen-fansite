@@ -1,5 +1,6 @@
 import { createConnection } from 'mysql2/promise'
 import { randomBytes } from 'node:crypto'
+import { setTimeout } from 'node:timers/promises'
 
 import { connect } from './client.ts'
 import { readDatabaseEnv } from './env.ts'
@@ -89,4 +90,31 @@ export function scratchDatabaseName(kind: 'smoke' | 'test', databaseUrl: string)
   const middle = worktree === undefined ? '' : `${worktree.slice(0, 32)}_`
 
   return `fansite_${kind}_${middle}${randomBytes(6).toString('hex')}`
+}
+
+/**
+ * Waits until a transaction on the database of this pool waits for a lock that another one
+ * holds, for a test of two things that happen at the same moment.
+ */
+export async function untilOneWaits(pool: TestDatabase['pool']) {
+  const deadline = Date.now() + 5000
+
+  // The database renews what it shows of its transactions at most ten times a second, and only
+  // when nobody read it just before. So this waits before the first look too, which could
+  // otherwise show the wait of an earlier test.
+  do {
+    await setTimeout(200)
+
+    const [rows] = await pool.query(
+      `SELECT COUNT(*) AS waiting FROM information_schema.INNODB_TRX t
+       JOIN information_schema.PROCESSLIST p ON p.ID = t.trx_mysql_thread_id
+       WHERE p.DB = DATABASE() AND t.trx_state = 'LOCK WAIT'`,
+    )
+
+    if ((rows as { waiting: number }[])[0]!.waiting > 0) {
+      return
+    }
+  } while (Date.now() < deadline)
+
+  throw new Error('No transaction on this database waited for a lock')
 }

@@ -3,9 +3,9 @@ import type { TestDatabase } from '@fansite/db/test-database'
 import { lockHiddenStories } from '@fansite/db/hidden-stories'
 import { countArchiveItems, listRecentItems } from '@fansite/db/queries'
 import { adminUsers, auditLog, hiddenStories, items, sources } from '@fansite/db/schema'
-import { createTestDatabase } from '@fansite/db/test-database'
+import { createTestDatabase, untilOneWaits } from '@fansite/db/test-database'
 import { asc, eq } from 'drizzle-orm'
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { createAccount } from './accounts'
 import { approveItem, hideItem } from './items'
@@ -624,6 +624,39 @@ describe('a hidden story (#2147)', () => {
     expect((await remembered()).map(([, threadKey]) => threadKey)).toEqual(['ander'])
   })
 
+  it('keeps one row per story, with the latest hide, whichever paper it was hidden from', async () => {
+    const { late, other } = await addLiveBlog()
+
+    await hideStory(database.db, userId, late, 'Fout', now)
+    await hideStory(database.db, userId, other, 'Toch dubbel', now)
+
+    expect((await remembered()).map(([, threadKey, reason]) => [threadKey, reason])).toEqual([['blog', 'Toch dubbel']])
+  })
+
+  it('remembers the story of now when the import moves the item while Verberg waits', async () => {
+    const id = await addItem(database, ids, 'een', { threadKey: 'een' })
+    let locked: () => void
+    const isLocked = new Promise<void>((resolve) => {
+      locked = resolve
+    })
+
+    // An import that holds the story and then gives the item the key of another one.
+    const meanwhile = database.db.transaction(async (transaction) => {
+      await lockHiddenStories(transaction, ids.sourceId, ['een'])
+      locked()
+      await untilOneWaits(database.pool)
+      await transaction.update(items).set({ threadKey: 'anders' }).where(eq(items.id, id))
+    })
+
+    await isLocked
+
+    await expect(hideStory(database.db, userId, id, 'Fout', now)).resolves.toBe('done')
+    await meanwhile
+
+    expect((await remembered()).map(([, threadKey]) => threadKey)).toEqual(['anders'])
+    expect(await onPages()).toBe(0)
+  })
+
   it('writes nothing for a number that is no item', async () => {
     expect(await hideStory(database.db, userId, 99_999, 'Fout')).toBe('missing')
     expect(await remembered()).toEqual([])
@@ -682,31 +715,12 @@ async function startImport(
       url: 'https://krant.test/twee',
     })
     stored()
-    await untilOneWaits()
+    await untilOneWaits(database.pool)
   })
 
   await isStored
 
   return { done }
-}
-
-/** Waits until a transaction on this database waits for a lock that another one holds. */
-async function untilOneWaits() {
-  const check = async () => {
-    const [rows] = await database.pool.query(
-      `SELECT COUNT(*) AS waiting FROM information_schema.INNODB_TRX t
-       JOIN information_schema.PROCESSLIST p ON p.ID = t.trx_mysql_thread_id
-       WHERE p.DB = DATABASE() AND t.trx_state = 'LOCK WAIT'`,
-    )
-
-    expect((rows as { waiting: number }[])[0]?.waiting).toBeGreaterThan(0)
-  }
-
-  // The database renews what it shows of its transactions at most ten times a second, and only
-  // when nobody read it just before. So this waits before the first look too, which could
-  // otherwise show the wait of an earlier test.
-  await new Promise((resolve) => setTimeout(resolve, 200))
-  await vi.waitFor(check, { interval: 200, timeout: 5000 })
 }
 
 describe('a deadlock', () => {
@@ -736,7 +750,7 @@ describe('a deadlock', () => {
 
       await lock(transaction, high)
       locked()
-      await untilOneWaits()
+      await untilOneWaits(database.pool)
       await lock(transaction, low)
     })
 

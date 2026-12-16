@@ -3,7 +3,7 @@ import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
 import { newLines } from '@fansite/db/doubtful-mail'
-import { forgetHiddenStory, rememberHiddenStory } from '@fansite/db/hidden-stories'
+import { forgetHiddenStory, lockHiddenStories, rememberHiddenStory } from '@fansite/db/hidden-stories'
 import { countArchiveItems, listArchivePage, listRecentItems } from '@fansite/db/queries'
 import {
   adminUsers,
@@ -18,7 +18,7 @@ import {
   sources,
 } from '@fansite/db/schema'
 import { seedSources } from '@fansite/db/seed'
-import { createTestDatabase } from '@fansite/db/test-database'
+import { createTestDatabase, untilOneWaits } from '@fansite/db/test-database'
 import { eq, inArray } from 'drizzle-orm'
 import { readFileSync } from 'node:fs'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -2586,6 +2586,59 @@ describe('the versions of a story', () => {
 
       expect(await shownTitles()).toEqual(['eindstand'])
       expect(await logged()).toEqual([])
+    })
+
+    it('is hidden when the editor shows it while the import moves it to another hidden story', async () => {
+      const feed = await addPaper('www.ad.nl')
+
+      await importBody(
+        feed,
+        feedWith(version('aaaa1111', 'bal-rolt', morning), version('bbbb2222', 'andere-wedstrijd', morning)),
+      )
+      await hide('~aaaa1111')
+
+      const moving = await storedByTitle('andere-wedstrijd')
+      // The same item, so the same key, with the link of the other story.
+      const linked = entry('andere-wedstrijd~bbbb2222', {
+        link: 'https://krant.test/regio/andere-wedstrijd~aaaa1111/',
+        pubDate: morning,
+        title: 'andere-wedstrijd',
+      })
+
+      await database.db.update(items).set({ hiddenAt, hiddenReason: 'Dubbel bericht' }).where(eq(items.id, moving!.id))
+
+      let locked: () => void
+      const isLocked = new Promise<void>((resolve) => {
+        locked = resolve
+      })
+      // Holds the story, so the import waits after it has read the item as hidden.
+      const meanwhile = database.db.transaction(async (transaction) => {
+        await lockHiddenStories(transaction, feed.sourceId, ['~aaaa1111'])
+        locked()
+        await untilOneWaits(database.pool)
+        await transaction.update(items).set({ hiddenAt: null, hiddenReason: null }).where(eq(items.id, moving!.id))
+      })
+
+      await isLocked
+      await importBody(feed, feedWith(linked), secondRun)
+      await meanwhile
+
+      expect(await storedByTitle('andere-wedstrijd')).toMatchObject({ hiddenReason: reason, threadKey: '~aaaa1111' })
+    })
+
+    it('is hidden when an item from before the rule gets its key', async () => {
+      const feed = await addPaper('www.ad.nl')
+
+      await importBody(feed, feedWith(version('aaaa1111', 'bal-rolt', morning), version('aaaa1111', 'eindstand', noon)))
+
+      const early = await storedByTitle('eindstand')
+
+      await database.db.update(items).set({ threadKey: null }).where(eq(items.id, early!.id))
+      await hide('~aaaa1111')
+      await importBody(feed, feedWith(), secondRun)
+
+      expect(await storedByTitle('eindstand')).toMatchObject({ hiddenReason: reason, threadKey: '~aaaa1111' })
+      expect(await logged()).toMatchObject([{ action: 'item.hide', itemId: early?.id, userId: null }])
     })
 
     it('hides no new version once the story is shown again', async () => {

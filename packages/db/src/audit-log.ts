@@ -45,9 +45,10 @@ export async function hasLoggedAction(
  * The one function that writes to the log of the admin, and the only code that touches the
  * table `audit_log`: every action of the admin calls it, in the same transaction as the change
  * itself, so there is no change without a row and no row without a change. The importer calls
- * it too, for what it does to a match an editor filled in. It only adds. Nothing in the site or
- * the importer changes or removes a row, and a test of the site keeps it that way. The one
- * thing that reads the log is `hasLoggedAction` below.
+ * it too, for what it does to a match an editor filled in, and when it hides a new version of
+ * a story that an editor hid. It only adds. Nothing in the site or the importer changes or
+ * removes a row, and a test of the site keeps it that way. The one thing that reads the log is
+ * `hasLoggedAction` below.
  *
  * It copies the five fields it knows and nothing else, so a request body or a token can't end
  * up in the log by accident. A `detail` that is too long is cut off with an ellipsis.

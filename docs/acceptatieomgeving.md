@@ -572,7 +572,7 @@ Zo kan niemand nagaan wie een account heeft.
 
   ```sql
   SELECT l.created_at, u.email, l.action, l.item_id, l.reason
-  FROM audit_log l JOIN admin_users u ON u.id = l.user_id
+  FROM audit_log l LEFT JOIN admin_users u ON u.id = l.user_id
   ORDER BY l.id DESC LIMIT 20
   ```
 

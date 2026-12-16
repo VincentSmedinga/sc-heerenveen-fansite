@@ -3,7 +3,20 @@ import type { Database } from '@fansite/db/client'
 import { forgetHiddenStory, rememberHiddenStory, sourcesOfStory, type StoryKey } from '@fansite/db/hidden-stories'
 import { isShownHeadline } from '@fansite/db/queries'
 import { adminUsers, hiddenStories, type ItemRelevance, items, sources } from '@fansite/db/schema'
-import { and, count, desc, eq, inArray, isNotNull, isNull, lte, or, type SQL, sql } from 'drizzle-orm'
+import {
+  and,
+  count,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  or,
+  type SQL,
+  sql,
+  TransactionRollbackError,
+} from 'drizzle-orm'
 import { alias } from 'drizzle-orm/mysql-core'
 
 import { accountName } from './account-name'
@@ -175,8 +188,11 @@ export function hideStory(db: Database, userId: number, id: number, reason: stri
     db,
     id,
     (transaction, itemId) => hideInTransaction(transaction, userId, itemId, reason, now),
-    (transaction, story) =>
-      rememberHiddenStory(transaction, story, { hiddenAt: now, hiddenBy: userId, hiddenReason: reason }),
+    async (transaction, story) => {
+      // One row per story: a row of an earlier hide can be of another paper of the publisher.
+      await forgetHiddenStory(transaction, story)
+      await rememberHiddenStory(transaction, story, { hiddenAt: now, hiddenBy: userId, hiddenReason: reason })
+    },
   )
 }
 
@@ -301,26 +317,43 @@ function changeStory(
   return retryOnDeadlock(async () => {
     // Both read before the transaction: a plain read inside it would fix what it sees, and an
     // item that the importer stores while it waits for the story would be missed.
-    const story = ofStory === undefined ? undefined : await findStory(db, id)
-    const sourceIds = story === undefined ? [] : await sourcesOfStory(db, story)
+    for (;;) {
+      const story = ofStory === undefined ? undefined : await findStory(db, id)
+      const sourceIds = story === undefined ? [] : await sourcesOfStory(db, story)
 
-    return db.transaction(async (transaction) => {
-      if (story !== undefined && story.threadKey !== null) {
-        await ofStory!(transaction, { ...story, sourceIds, threadKey: story.threadKey })
-      }
+      try {
+        return await db.transaction(async (transaction) => {
+          if (story !== undefined) {
+            if (story.threadKey !== null) {
+              await ofStory!(transaction, { ...story, sourceIds, threadKey: story.threadKey })
+            }
 
-      const found = await findStoryItems(transaction, id)
-      let outcome: Outcome = found.length === 0 ? 'missing' : 'unchanged'
+            // The importer can have given the item another key since it was read above. What is
+            // kept of the story is then of the wrong one, so undo it and start again. A locking
+            // read, which sees what is stored now.
+            if ((await lockThreadKey(transaction, id)) !== story.threadKey) {
+              transaction.rollback()
+            }
+          }
 
-      // In the order of the numbers, so two editors lock the items in the same order.
-      for (const itemId of found.map((item) => item.id).toSorted((one, other) => one - other)) {
-        if ((await change(transaction, itemId)) === 'done') {
-          outcome = 'done'
+          const found = await findStoryItems(transaction, id)
+          let outcome: Outcome = found.length === 0 ? 'missing' : 'unchanged'
+
+          // In the order of the numbers, so two editors lock the items in the same order.
+          for (const itemId of found.map((item) => item.id).toSorted((one, other) => one - other)) {
+            if ((await change(transaction, itemId)) === 'done') {
+              outcome = 'done'
+            }
+          }
+
+          return outcome
+        })
+      } catch (error) {
+        if (!(error instanceof TransactionRollbackError)) {
+          throw error
         }
       }
-
-      return outcome
-    })
+    }
   })
 }
 
@@ -357,6 +390,13 @@ function latest(found: StoryItem[], time: (item: StoryItem) => Date | null) {
   return found
     .filter((item) => time(item) !== null)
     .toSorted((one, other) => time(other)!.getTime() - time(one)!.getTime())[0]
+}
+
+/** The key of the story of an item as it is stored now, with a lock on the item. */
+async function lockThreadKey(db: Pick<Database, 'select'>, id: number) {
+  const [item] = await db.select({ threadKey: items.threadKey }).from(items).where(eq(items.id, id)).for('update')
+
+  return item?.threadKey
 }
 
 /** Of the stories with these keys, the ones an editor hid, each as `storyKey` writes it. */

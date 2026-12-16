@@ -5490,11 +5490,14 @@
   - **Welk verhaal:** de rij telt voor elke bron van dezelfde uitgever als de bron in de rij, en zonder uitgever alleen voor die bron.
   - **Wie schrijft:** "Verberg" in Berichten zet de rij, "Toon weer" haalt haar weg.
     Een bericht zonder sleutel is zijn eigen verhaal, waar niets bij komt, dus dat krijgt geen rij.
+    Een verhaal heeft één rij: nog een keer "Verberg" vervangt haar.
   - **Wat de importer verbergt:** een bericht dat nieuw is, of een andere sleutel krijgt, en zo bij een verborgen verhaal komt.
+    Dat geldt ook voor een bericht van voor de regel dat zijn sleutel pas nu krijgt.
     Een bericht dat de sleutel al had en te zien is, laat hij zo.
   - **Tijd:** `hidden_at` van zo'n bericht is de tijd van de redacteur, zodat Berichten zegt wanneer die het verhaal verborg.
     De regel in het logboek heeft de tijd van de import, zonder account.
   - **Tegelijk:** de importer leest de rijen met een slot voordat hij de berichten schrijft, en "Verberg" schrijft de rij voordat het de berichten leest.
     Zo wacht de een op de ander en blijft geen nieuw bericht zichtbaar.
+    Heeft de importer het aangeklikte bericht intussen een andere sleutel gegeven, dan begint "Verberg" of "Toon weer" opnieuw.
 - **Waarom:** een rij per verhaal is ook er als het verhaal één bericht telt, en "Toon weer" haalt haar in één keer weg.
 - **Alternatieven:** een vlag op elk bericht, en de importer zoekt een verborgen bericht met dezelfde sleutel (dan telt ook een bericht van "Niet plaatsen", en een bericht dat per stuk verborgen is, zou latere versies verbergen); alleen bij een nieuw bericht kijken (een link die van code verandert, zet het verhaal dan terug op de site).

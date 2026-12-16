@@ -231,7 +231,7 @@ export async function importFeed(
   // Before the feed is asked for, so also a source that answers `not modified` gives the items
   // it already has a key.
   if (threadRule !== undefined) {
-    await backfillThreadKeys(db, feed.sourceId, threadRule)
+    await backfillThreadKeys(db, feed.sourceId, threadRule, now)
   }
 
   const outcome = await fetcher.fetch(feed.url, isForum ? {} : { etag: feed.etag, lastModified: feed.lastModified })
@@ -553,9 +553,10 @@ export async function runImport(
  * the key of their story, from what is stored: the link, or the headline and the time. An item
  * that the rule gives no key stays as it is, and so does a hidden item, which the importer
  * leaves alone. Items the feed no longer lists are covered too. It does nothing once every item
- * that can have a key has one.
+ * that can have a key has one. An item that gets the key of a story that an editor hid is
+ * hidden in the same transaction.
  */
-async function backfillThreadKeys(db: Executor, sourceId: number, rule: ThreadRule) {
+async function backfillThreadKeys(db: Database, sourceId: number, rule: ThreadRule, now: Date) {
   const keyless = await db
     .select({ id: items.id, publishedAt: items.publishedAt, title: items.title, url: items.url })
     .from(items)
@@ -569,16 +570,37 @@ async function backfillThreadKeys(db: Executor, sourceId: number, rule: ThreadRu
       ),
     )
 
-  for (const { id, ...item } of keyless) {
+  const found = keyless.flatMap(({ id, ...item }) => {
     const threadKey = threadKeyOf(item, rule)
 
-    if (threadKey !== null) {
-      await db
+    return threadKey === null ? [] : [{ id, threadKey }]
+  })
+
+  if (found.length === 0) {
+    return
+  }
+
+  await db.transaction(async (transaction) => {
+    // The stories first, then the items, as everywhere.
+    const hides = await lockHiddenStories(
+      transaction,
+      sourceId,
+      found.map((item) => item.threadKey),
+    )
+
+    for (const { id, threadKey } of found) {
+      await transaction
         .update(items)
         .set({ threadKey })
         .where(and(eq(items.id, id), isNull(items.hiddenAt)))
+
+      const hide = hides.get(threadKey)
+
+      if (hide !== undefined) {
+        await hideNewVersion(transaction, id, hide, now)
+      }
     }
-  }
+  })
 }
 
 /** Cuts an array into pieces of at most `size`. */
@@ -1001,10 +1023,9 @@ async function storeItems(
 
       relevance[itemRelevance]++
 
-      if (
-        threadKey !== null &&
-        (before === undefined || (before.hiddenAt === null && before.threadKey !== threadKey))
-      ) {
+      // Also an item that was hidden when we read it: an editor can show it before the write
+      // below. One that is still hidden then stays as it is.
+      if (threadKey !== null && before?.threadKey !== threadKey) {
         joining.set(item.key, threadKey)
       }
 

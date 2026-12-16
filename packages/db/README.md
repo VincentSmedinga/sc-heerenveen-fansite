@@ -250,10 +250,11 @@ De importer overschrijft het niet: de voorwaarde staat in het `INSERT … ON DUP
 | `hidden_reason` | Waarom, hoogstens 300 tekens; een nieuw bericht krijgt deze reden                                |
 
 De sleutel is `source_id` en `thread_key` samen, en een rij gaat weg met haar bron.
+Een verhaal heeft één rij: nog een keer "Verberg" vervangt haar, en de reden daarvan geldt voor latere versies.
 De importer (`hidden-stories.ts` en `storeItems`) verbergt een bericht dat nieuw is of een andere sleutel krijgt en zo bij het verhaal komt, met een `item.hide` zonder account in `audit_log`.
 Een bericht dat de sleutel al had en te zien is, laat hij zo.
 Een bericht zonder sleutel is zijn eigen verhaal en krijgt geen rij.
-Een verhaal dat al verborgen was voor deze tabel er was, heeft ook geen rij.
+Een verhaal dat al verborgen was voordat deze tabel bestond, heeft ook geen rij.
 
 ### Een bericht op de site zetten
 

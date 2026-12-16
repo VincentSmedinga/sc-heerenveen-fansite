@@ -301,6 +301,7 @@ Zo komt een bericht in de database ([`src/read-feed.ts`](src/read-feed.ts)):
   Een bron krijgt pas een `publisher` als de feeds van die bronnen bewezen dezelfde artikelen delen, met een sleutel die ze herkent.
   De importer bewaart elke versie en verwijdert er geen; de site toont de laatste (zie de [README van de database](../../packages/db/README.md), _De versies van een verhaal_).
   Bij elke import van een bron met een regel krijgt een bericht dat de sleutel nog mist hem uit wat we van het bericht bewaren, ook als de feed niet gewijzigd is (`backfillThreadKeys` in [`src/import-feeds.ts`](src/import-feeds.ts)); een verborgen bericht blijft zoals het is.
+  Komt een bericht zo bij een verborgen verhaal, dan verbergt de import het (zie _Een verborgen verhaal_).
   Een bekend bericht dat de sleutel krijgt of verliest, telt als gewijzigd.
 - **Te lang:** een kop van meer dan 500 tekens, een link van meer dan 2048 of een sleutel van meer dan 700 slaat de adapter over, in plaats van hem af te kappen.
 - **Bijwerken:** een nieuw bericht komt erbij.

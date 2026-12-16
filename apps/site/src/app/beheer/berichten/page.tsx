@@ -216,7 +216,7 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
         </Text>
         <Text>
           Verberg een verhaal dat niet op de site hoort, met een reden. Het staat binnen vijf minuten niet meer op de
-          site. Komt er later een nieuwe versie van binnen, dan verbergt de import die ook.
+          site. Komt er later een nieuwe versie van het verhaal binnen, dan verbergt de import die ook.
         </Text>
         <Text>
           Kies bij het verbergen de reden uit de lijst. Past geen enkele reden, kies dan Anders en schrijf kort wat er
