@@ -7074,6 +7074,7 @@
   - **Verbreden** gebeurt in de kopie van de kaart buiten beeld (`openTables.ts`), in stappen.
     Een bredere kaart kan twee tabellen naast elkaar zetten, en dan is er opnieuw ruimte nodig.
     Het podium eindigt nu een schermbreedte vóór het begin van de pagina, zodat het ook breed nooit in beeld komt.
+- **Later:** ook een kaart zonder uitgeklapte tabel kan nu een bredere afbeelding geven: zie _Op de afbeelding van een kaart breekt geen naam middenin_ (16 december 2026).
 
 ## `ShortMatch` toont na strafschoppen ook de stand van de serie
 
@@ -7555,3 +7556,14 @@
 - **Waarom:** op de nagekeken pagina's is elke staafgrafiek op A4 staand breed genoeg (pull request #2132).
   Van de melding verwachten we niet dat een bezoeker iets merkt; dat is niet uitgezocht.
 - **Alternatieven:** in een volgend issue uitzoeken.
+
+## Op de afbeelding van een kaart breekt geen naam middenin
+
+- **Datum:** 16 december 2026
+- **Besluit:** op de afbeelding van een kaart met een tabel blijft elke naam heel, ook als niemand de tabel uitklapte (#2167).
+  Past de tabel dan niet, dan wordt de afbeelding breder.
+  Welke kolommen erop staan, verandert niet.
+  Dit vervangt voor namen dat een kaart zonder uitgeklapte tabel dezelfde afbeelding geeft als eerst (1 december 2026).
+- **Waarom:** een gebroken naam leest slecht, en een afbeelding kan niet schuiven.
+- **Alternatieven:** een naam laten breken zodat de afbeelding even breed blijft.
+- **Nadeel:** op een telefoon zijn de letters van een bredere afbeelding kleiner.

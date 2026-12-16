@@ -7,13 +7,19 @@ import { contrast, fallback, role } from '../../tokens/colourRoles'
 const css = readFileSync(join(import.meta.dirname, 'data-table.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
 
 /** The rule that starts with this selector, up to its first closing brace. */
-const ruleOf = (selector: string) => {
-  const start = css.indexOf(selector)
+const ruleOf = (selector: string, source = css) => {
+  const start = source.indexOf(selector)
 
   expect(start, selector).not.toBe(-1)
 
-  return css.slice(start, css.indexOf('}', start))
+  return source.slice(start, source.indexOf('}', start))
 }
+
+/** The CSS on one line, for a selector that Prettier breaks over more. */
+const flat = css.replaceAll(/\s+/gu, ' ')
+
+/** The block of columns behind the button while it is closed, outside the image of a card. */
+const closedMore = '.hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *)'
 
 /** The CSS without what stands in the `@media screen` blocks, so without what paper skips. */
 const forPaper = () => {
@@ -80,14 +86,13 @@ describe('data-table.css', () => {
   })
 
   it.each([
-    [':is(.hf-card-share-copy, .hf-data-table-group) .hf-data-table :is(tbody th, thead th:first-child) {', true],
-    ['.hf-card-share-copy .hf-bar-table :is(tbody th, thead th:first-child) {', false],
-    ['.hf-data-table-more[data-ready]:not([data-open]) .hf-data-table :is(tbody th, thead th:first-child) {', true],
-    ['.hf-data-table-more[data-ready]:not([data-open]) .hf-bar-table :is(tbody th, thead th:first-child) {', false],
+    ['.hf-data-table-group .hf-data-table :is(tbody th, thead th:first-child) {', true],
+    [`${closedMore} .hf-data-table :is(tbody th, thead th:first-child) {`, true],
+    [`${closedMore} .hf-bar-table :is(tbody th, thead th:first-child) {`, false],
   ])('lets a name break anywhere where a table has to fit: %s', (selector, hyphenates) => {
-    // The image of a card can't scroll to the last column, the small tables of a group have no
-    // block that scrolls, and a table with columns behind the button fits its block.
-    const rule = ruleOf(selector)
+    // The small tables of a group have no block that scrolls, and a table with columns behind
+    // the button fits its block.
+    const rule = ruleOf(selector, flat)
 
     expect(rule).toMatch(/max-inline-size: none;/u)
     expect(rule).toMatch(/overflow-wrap: anywhere;/u)
@@ -95,11 +100,18 @@ describe('data-table.css', () => {
   })
 
   it('lets the names of a table with columns behind a button break anywhere only while the button shows', () => {
-    const closed = css.indexOf('@container hf-data-table-more (inline-size < 25rem)')
-
     // From 25rem every column shows without a button, and a name stays whole there.
-    expect(css.indexOf('.hf-data-table-more[data-ready]:not([data-open]) .hf-data-table :is(')).toBeGreaterThan(closed)
-    expect(css.indexOf('.hf-data-table-more[data-ready]:not([data-open]) .hf-bar-table :is(')).toBeGreaterThan(closed)
+    const open = flat.indexOf('@container hf-data-table-more (inline-size < 25rem)')
+
+    expect(flat.indexOf(`${closedMore} .hf-data-table :is(`)).toBeGreaterThan(open)
+    expect(flat.indexOf(`${closedMore} .hf-bar-table :is(`)).toBeGreaterThan(open)
+  })
+
+  it('keeps a name in the image of a card whole, however wide it is', () => {
+    const rule = ruleOf('.hf-card-share-copy :is(.hf-data-table, .hf-bar-table) :is(tbody th, thead th:first-child) {')
+
+    expect(rule).toMatch(/max-inline-size: none;/u)
+    expect(rule).not.toMatch(/overflow-wrap|hyphens/u)
   })
 
   it('puts two tables under each other, and side by side from 34.25rem of the block, with the legend under both', () => {

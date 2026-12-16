@@ -11894,3 +11894,11 @@
   De zin noemt geen doelpunten of andere cijfers.
 - **Waarom:** "alleen de doelpunten" sprak de kaart Per seizoen tegen, die van zo'n seizoen ook opstellingen en minuten noemt.
 - **Alternatieven:** ook de cijfers van Wikipedia in de zin noemen.
+
+## De formulieren om in te loggen en contact te zoeken staan niet op papier
+
+- **Datum:** 16 december 2026
+- **Besluit:** het formulier om in te loggen en het contactformulier staan niet op papier (#2167).
+  Bij het inloggen vallen ook de tekst en de lijn erboven en de kaart over een nieuw account weg.
+- **Waarom:** op papier kun je ze niet versturen.
+- **Alternatieven:** de lege velden laten staan.
