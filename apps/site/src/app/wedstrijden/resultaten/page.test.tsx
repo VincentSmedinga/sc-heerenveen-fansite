@@ -55,7 +55,7 @@ describe('the page /wedstrijden/resultaten', () => {
     expect(getMatchData).toHaveBeenCalledExactlyOnceWith('2026/27')
     expect([...html.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
       'uitslagen-geteld',
-      'per-dag-van-de-week',
+      'per-dag-en-tijd',
       'thuis-en-uit',
       'records',
       'opponents-link-heading',

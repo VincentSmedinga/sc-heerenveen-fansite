@@ -197,7 +197,7 @@ describe('the cards of the theme pages of a season', () => {
       'hoe-de-wedstrijden-verlopen',
       'reeksen',
       'uitslagen-geteld',
-      'per-dag-van-de-week',
+      'per-dag-en-tijd',
       'thuis-en-uit',
       'records',
       'doelpunten-per-kwartier',

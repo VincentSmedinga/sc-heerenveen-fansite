@@ -139,9 +139,9 @@ export const publishedAnchors: Readonly<Record<string, readonly string[]>> = {
     'zegereeksen',
   ],
   // The theme page Resultaten (#1814), of a season and of all seasons: the same four cards
-  // with an anchor; Per dag van de week came with #1822.
-  '/wedstrijden/resultaten': ['uitslagen-geteld', 'per-dag-van-de-week', 'thuis-en-uit', 'records'],
-  '/wedstrijden/resultaten/alle': ['uitslagen-geteld', 'per-dag-van-de-week', 'thuis-en-uit', 'records'],
+  // with an anchor; Per dag en tijd came with #1822, as Per dag van de week, until #2155.
+  '/wedstrijden/resultaten': ['uitslagen-geteld', 'per-dag-en-tijd', 'thuis-en-uit', 'records'],
+  '/wedstrijden/resultaten/alle': ['uitslagen-geteld', 'per-dag-en-tijd', 'thuis-en-uit', 'records'],
   // The theme page Rondom (#1815). Of all seasons it has no Formaties.
   '/wedstrijden/rondom': ['toeschouwers', 'scheidsrechters', 'formaties'],
   '/wedstrijden/rondom/alle': ['toeschouwers', 'scheidsrechters'],
