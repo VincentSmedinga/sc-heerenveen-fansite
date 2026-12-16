@@ -174,7 +174,7 @@ export function lastDayOf(dateText: null | string, matchDate: string) {
  * - a match with a kick-off that is still to come: the weekday, the date and the time in Dutch
  *   time, "zo 1 nov 14:30", and the moment itself;
  * - a match without one: the weekend or the day as Wikipedia has it, "weekend 12–14 februari",
- *   and the first day.
+ *   and the first day. Without such a text it is the weekday and the date, "zo 1 nov".
  *
  * A match still to come has its year only when it is not the year of `now`: a season runs over
  * two years. The head of the page of a match asks for `inHeader`: a played match has its
@@ -198,7 +198,9 @@ export function matchMoment(
   }
 
   if (match.kickoffAt === null) {
-    return { dateTime: match.matchDate, time: weekendText(match.dateText ?? match.matchDate) }
+    const time = match.dateText === null ? upcomingDay(noonOf(match.matchDate), now) : weekendText(match.dateText)
+
+    return { dateTime: match.matchDate, time }
   }
 
   return {

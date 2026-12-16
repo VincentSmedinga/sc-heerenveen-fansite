@@ -51,6 +51,11 @@ describe('matchMoment', () => {
     })
   })
 
+  it('writes the day of a match to come without a time and without a text as of another one', () => {
+    expect(matchMoment(scheduled, now)).toEqual({ dateTime: '2026-11-01', time: 'zo 1 nov' })
+    expect(matchMoment({ ...scheduled, matchDate: '2027-01-16' }, now).time).toBe('za 16 jan 2027')
+  })
+
   const played = (matchDate: string) => ({ dateText: null, kickoffAt: null, matchDate, status: 'played' }) as const
 
   it('writes the day and the year of a match that is played, without the weekday or the time', () => {

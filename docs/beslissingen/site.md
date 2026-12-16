@@ -11855,6 +11855,7 @@
 - **Waarom:** de kop wisselt bij de aftrap niet van vorm.
 - **Alternatieven:** de lange datum houden, als "Zaterdag 21 november om 20:00".
 - **Nadeel:** de dag en de maand staan in de kop afgekort.
+- **Later:** de lijsten met wedstrijden zeggen voor een wedstrijd met een dag maar zonder tijd en datumtekst nu ook "zo 1 nov" (16 december 2026, #2167).
 
 ## De spellen van Fans schrijven de hele weekdag bij de deadline
 
