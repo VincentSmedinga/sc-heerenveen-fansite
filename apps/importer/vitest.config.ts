@@ -14,6 +14,10 @@ if (existsSync(envFile)) {
 // database package): the tests that are about alerts give their own settings and a fake mailer.
 process.env['ALERT_MAIL_TO'] = ''
 
+// Every run of the import cleans up the accounts of supporters, which needs the environment of
+// the site for the links in its mail. CI has no .env that names it.
+process.env['SITE_ENV'] ??= 'local'
+
 export default defineConfig({
   test: {
     // The tests that make a database and run the migrations take several seconds on a busy

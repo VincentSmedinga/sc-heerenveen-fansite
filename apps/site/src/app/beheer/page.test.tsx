@@ -149,6 +149,7 @@ describe('the admin', () => {
       '<a class="hf-tile-link" href="/beheer/stadions">Stadions</a>',
       '<a class="hf-tile-link" href="/beheer/clubs">Clubs</a>',
       '<a class="hf-tile-link" href="/beheer/bezoek">Bezoek</a>',
+      '<a class="hf-tile-link" href="/beheer/supporters">Fans</a>',
       '<a class="hf-tile-link" href="/beheer/mijn-account">Mijn account</a>',
     ])
     expect(html).toContain('Vul wedstrijden in of verbeter ze.')

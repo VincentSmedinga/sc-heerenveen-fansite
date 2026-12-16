@@ -210,6 +210,9 @@ export default async function AdminPage() {
               <Tile href="/beheer/bezoek" icon="chart" level={2} title="Bezoek">
                 Bekijk hoeveel mensen de site bezoeken.
               </Tile>
+              <Tile href="/beheer/supporters" icon="star" level={2} title="Fans">
+                Zoek een fan, pas een schermnaam aan of blokkeer een account.
+              </Tile>
             </>
           ) : null}
           {role === 'owner' ? (

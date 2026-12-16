@@ -48,7 +48,10 @@ Dan krijgt elk antwoord de header `X-Robots-Tag: noindex, nofollow`, en weigert 
 `DATABASE_URL` wijst naar de database van acceptatie (stap 3 hieronder), en de mailvariabelen naar de brievenbus van de redactie (stap 11).
 Zonder een van deze start de site niet.
 
-Voor de herinnering van de Prognose zet je `FANS_REMINDER_SECRET`, minstens 32 willekeurige tekens, bij de omgevingsvariabelen van de app en in het bestand van de cronrun (`~/fansite-acceptatie.env`): zonder die variabele stuurt de import geen herinnering.
+Voor de herinnering van de Prognose zet je `FANS_REMINDER_SECRET`.
+Kies minstens 32 willekeurige tekens.
+Zet de variabele bij de omgevingsvariabelen van de app en in het bestand van de cronrun (`~/fansite-acceptatie.env`).
+Zonder die variabele stuurt de import geen herinnering.
 `FANS_REMINDER_HOUR` (standaard 9) en `FANS_REMINDER_LIMIT` (standaard 100 per run) zijn optioneel; kijk eerst naar de zendlimiet per uur van de hosting voordat je de limiet verhoogt.
 
 ## Het schema en de bronnen
