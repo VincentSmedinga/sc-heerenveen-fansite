@@ -5611,6 +5611,8 @@
   Met kolommen achter de knop en op de afbeelding van een kaart breken de namen af zoals eerst.
 - **Later:** sinds 14 december 2026 geldt "op de afbeelding van een kaart breken de namen af zoals eerst" alleen voor een kaart zonder uitgeklapte tabel (#1852).
   Zie _De afbeelding van een kaart met een uitgeklapte tabel wordt zo breed als de tabel nodig heeft_.
+- **Later:** sinds 16 december 2026 blijven de namen op de afbeelding van elke kaart met een tabel heel (#2167).
+  Zie _Op de afbeelding van een kaart breekt geen naam middenin_.
 
 ## `DonutChart.WithTables` zet de ring naast de tabellen waar daar plaats voor is
 
@@ -7200,6 +7202,9 @@
   Zie _Op papier krijgt Firefox de brede vorm van een wedstrijd vanaf het begin_.
 - **Later:** op papier is ook de plek van een tabel met balken een blok, met een marge (14 december 2026, #2113).
   Zie _Op papier zijn lijsten en tabellen met balken geen grid_.
+- **Later:** een lange lijst in een container brak in Firefox 162 wel tussen twee rijen (16 december 2026, #2167).
+  Dat is gemeten bij #2113, op een proefpagina met 120 rijen (pull request #2140).
+  "Een container breekt niet over twee vellen" hierboven geldt dus niet voor elke container.
 
 ## Op papier staan uitklappers en ingekorte lijsten open
 
@@ -7245,6 +7250,9 @@
   Zie _Op papier is de tekst 87,5 procent van de maat op het scherm_.
 - **Later:** Firefox past een containerquery op papier wel toe, maar deelt de pagina daarna niet opnieuw in (14 december 2026, #2121).
   Aan dit besluit verandert niets: CSS kan niet zien of een tabel te breed is.
+- **Later:** `TableScroll` meet een tabel terwijl de pagina nog op het scherm is (16 december 2026, #2167).
+  Rijen die daar achter de knop van `ShowAll` ("Toon alle") verborgen zijn, tellen daarom niet mee.
+  Op papier staan ze er wel, dus een brede naam in zo'n rij kan de tabel te breed maken.
 
 ## Op papier staan geen knoppen of menu's, en wat je koos, staat er als tekst
 
@@ -7289,6 +7297,10 @@
   Uit Safari was ze bijna wit, de tekstkleur van het donkere scherm, terwijl de naam ervoor wel donker was.
   Alleen zij had een overgang van kleur, en we nemen aan dat Safari het begin daarvan afdrukt.
   De regel staat bij de schakelaar en niet voor alle elementen: op de pagina's die we nakeken houdt verder niets op papier een overgang van kleur.
+- **Later:** de reden voor het weghalen van de overgang is niet bewezen (16 december 2026, #2167).
+  Het bijna wit bleek te komen van het hulpmiddel dat het thema pas na het laden koos.
+  Koos het dat vóór het laden, dan drukte de motor van Safari de optie donker af.
+  De regel `transition: none` blijft, want ze kan geen kwaad.
 
 ## Op papier is de tekst 87,5 procent van de maat op het scherm
 
@@ -7528,3 +7540,18 @@
   Oudere versies, iOS en Android zijn niet getest.
 - **Alternatieven:** de hele dag met `content` in CSS (WCAG noemt tekst met betekenis in `content` een fout, F87); JavaScript dat bij het kopiëren de tekst aanpast (een Client Component voor elke tijd); verborgen tekst bij elke korte dag en maand (raakt veel meer onderdelen); een lange vorm als aparte prop van `NewsItem` en `DiscussionItem` (elke pagina moet die dan zelf meegeven); de site laat de HTML maken (dan staat de oplossing op elke plek opnieuw).
 - **Nadeel:** een andere schermlezer kan een afkorting bij een datum wel letterlijk lezen.
+
+## In Firefox en Safari mag ook het label "Per wedstrijd" los van zijn balken staan
+
+- **Datum:** 16 december 2026
+- **Besluit:** we accepteren dat op papier in Firefox en Safari het label "Per wedstrijd" los van zijn balken kan komen (#2167).
+- **Waarom:** voor een koprij van een tabel accepteren we dat al.
+- **Alternatieven:** een element om het label en de balken.
+
+## We zoeken niet verder naar de getallen onder een smalle staafgrafiek en de melding "ResizeObserver loop"
+
+- **Datum:** 16 december 2026
+- **Besluit:** we zoeken niet verder naar de getallen onder een smalle staafgrafiek op papier in Firefox, en niet naar de melding "ResizeObserver loop" in Safari (#2167).
+- **Waarom:** op de nagekeken pagina's is elke staafgrafiek op A4 staand breed genoeg (pull request #2132).
+  Van de melding verwachten we niet dat een bezoeker iets merkt; dat is niet uitgezocht.
+- **Alternatieven:** in een volgend issue uitzoeken.

@@ -11810,6 +11810,8 @@
   Een oude mail mag dat niet half terugdraaien.
 - **Nadeel:** wie één versie van een verborgen verhaal wil tonen, moet met "Toon weer" het hele verhaal tonen.
 - **Alternatieven:** regels per verhaal, zoals in Berichten (veel meer werk, en "Niet plaatsen" bij één kop van een liveblog verbergt dan ook het latere verslag); Berichten "Toon weer" laten tonen bij elk onthouden verhaal (de versie komt dan toch op de site).
+- **Later:** zie _De pagina van een mail geeft voor elk verborgen verhaal een zin_ (#2167).
+  De ene zin hierboven is er dan een per verhaal.
 
 ## Een beslissing over een mail vergrendelt eerst alle verborgen verhalen
 
@@ -11862,3 +11864,21 @@
   Een Tag en een melding zijn korte teksten met ruimte voor een heel woord, en dat helpt ook wie meekijkt.
   In een lijst staan de dagen onder elkaar, waar de korte vorm rustiger is.
 - **Alternatieven:** de hele dag ook in de lijsten op het scherm; de hele dag overal alleen voor een schermlezer.
+
+## De pagina van een mail geeft voor elk verborgen verhaal een zin
+
+- **Datum:** 16 december 2026
+- **Besluit:** heeft een regel alleen berichten van verborgen verhalen, dan zegt de pagina van een mail voor elk verhaal wanneer, door wie en waarom het is verborgen (#2167).
+  Het verhaal van de kop erboven komt eerst.
+  Dit vervangt de ene zin van #2157.
+- **Waarom:** twee verschillende verhalen met dezelfde kop staan op één regel, en anders zie je de tweede verberging niet.
+- **Alternatieven:** alleen de laatste verberging noemen.
+
+## Een moment zonder mail geeft "niet gevonden"
+
+- **Datum:** 16 december 2026
+- **Besluit:** het adres van een moment waarop er niets te mailen was, geeft "niet gevonden" (#2167).
+  Dat is een rij zonder verzendtijd en zonder berichten.
+  Een verstuurde mail waarvan de berichten weg zijn, houdt de zin daarover.
+- **Waarom:** er was nooit een mail.
+- **Alternatieven:** een pagina die zegt dat er niets te mailen was.

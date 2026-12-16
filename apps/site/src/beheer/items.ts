@@ -14,9 +14,9 @@ export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0]
 
 /**
  * What a change of one item needs: a transaction of its own, which inside another transaction
- * is a savepoint (the decisions from the mail about doubtful items make several in one). A
- * change of many items calls the functions that end in `InTransaction` instead: after a
- * deadlock the savepoint is gone, and the error of that would hide the deadlock from the retry.
+ * would be a savepoint. A change of many items in one transaction calls the functions that end
+ * in `InTransaction` instead: after a deadlock the savepoint is gone, and the error of that
+ * would hide the deadlock from the retry.
  */
 type Transactions = Pick<Database, 'transaction'>
 

@@ -200,17 +200,16 @@ function count(value: string | string[] | undefined) {
 
 /** Who decided a line and when, or why it is where it is. Nothing to say of an open line. */
 function DecidedText({ line, now }: { line: MailLine; now: Date }) {
-  if (line.storyHide !== null) {
-    const { hiddenAt, hiddenByName, hiddenReason } = line.storyHide
+  if (line.storyHides.length > 0) {
     const notOnSite = itemsPath({ editorsOnly: false, group: 'not-on-site', page: 1, search: '' })
 
-    return (
-      <Text>
+    return line.storyHides.map(({ hiddenAt, hiddenByName, hiddenReason, story }) => (
+      <Text key={story}>
         Het verhaal is verborgen op <Time dateTime={dateTimeOf(hiddenAt)}>{formatNewsTime(hiddenAt, now)}</Time> door{' '}
         {hiddenByName ?? 'een verwijderd account'}. Reden: {hiddenReason}. Terugzetten doe je bij{' '}
         <Link href={notOnSite}>Berichten</Link> met “Toon weer”.
       </Text>
-    )
+    ))
   }
 
   if (line.state === 'open') {

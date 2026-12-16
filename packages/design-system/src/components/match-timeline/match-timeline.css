@@ -201,7 +201,10 @@
           padding-inline: 0;
         }
 
-        /* Padding: a margin above a block that clears the floats is swallowed by the clearance. */
+        /*
+         * Padding: a margin above a block that clears the floats is swallowed by the
+         * clearance.
+         */
         .hf-match-timeline-block + .hf-match-timeline-extra-time {
           margin-block-start: 0;
           padding-block-start: var(--hf-space-l);

@@ -282,5 +282,7 @@ describe('match-pitch.css on paper', () => {
 
   it('takes those places back on a wide pitch, where the teams stand side by side', () => {
     expect(pitch).toMatch(/\.hf-match-pitch-line-half,\s*\.hf-match-pitch-line-circle \{\s*grid-row: auto;\s*\}/u)
+    // Their attack is players too, so this also takes back its margin of paper.
+    expect(screen).toMatch(/\.hf-match-pitch-team > \.hf-pitch-player \{[^{}]*margin-block-end: 0;/u)
   })
 })
