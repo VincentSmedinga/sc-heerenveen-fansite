@@ -12,7 +12,7 @@ import {
   problemCode,
   sendDoubtfulMail,
 } from '@fansite/db/doubtful-mail'
-import { hideNewVersion, lockHiddenStories, type StoryHide } from '@fansite/db/hidden-stories'
+import { hideNewVersion, lockHiddenStories } from '@fansite/db/hidden-stories'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { mailConflicts } from '@fansite/db/match-conflict-mail'
 import { updatePlayerAddresses } from '@fansite/db/person-slugs'
@@ -1083,15 +1083,9 @@ async function storeItems(
 
   // All stories of the feed, before the first item is written, so this run and an editor who
   // hides or shows one at this moment lock in the same order: the stories, then the items. Also
-  // a story that gets nothing new: its items can be in two batches. A story without a row does
-  // not make "Toon weer" wait, because two locks on a missing row don't conflict.
-  const hides = new Map<string, StoryHide>()
-
-  for (const keys of chunks([...stories], batchSize)) {
-    for (const [threadKey, hide] of await lockHiddenStories(db, feed.sourceId, keys)) {
-      hides.set(threadKey, hide)
-    }
-  }
+  // a story that gets nothing new: its items can be in two batches. In one statement, not in
+  // batches, so the rows are locked in the order of the index, as by the page of a mail.
+  const hides = await lockHiddenStories(db, feed.sourceId, [...stories])
 
   for (const rows of batches) {
     // The key is unique, so an item that another run added in the meantime is updated instead

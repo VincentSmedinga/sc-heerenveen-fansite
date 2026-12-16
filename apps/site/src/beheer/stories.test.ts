@@ -687,6 +687,43 @@ describe('a hidden story (#2147)', () => {
 
     expect((await database.db.select().from(items)).map((item) => item.hiddenAt)).toEqual([null, null])
   })
+
+  // Hidden before the database remembered stories, or with "Niet plaatsen": there is no row.
+  it('waits for an import on Toon weer of a story without a row, before it locks an item', async () => {
+    const paper = await addPaper('eerste.test')
+    const version = (key: string) => addItem(database, paper, key, { threadKey: 'een' })
+    const oldest = await version('een')
+
+    // More than the import writes, so a deadlock would stop the import and not the editor,
+    // whose action is tried again.
+    for (let number = 0; number < 5; number += 1) {
+      await version(`tussen-${number}`)
+    }
+
+    const newest = await version('twee')
+
+    await database.db.update(items).set({ hiddenAt: now, hiddenBy: userId, hiddenReason: 'Fout' })
+
+    let started: () => void
+    const isStarted = new Promise<void>((resolve) => {
+      started = resolve
+    })
+    // An import of a feed with the oldest and the newest version: the newest first.
+    const seen = (transaction: Pick<TestDatabase['db'], 'update'>, id: number) =>
+      transaction.update(items).set({ lastSeenAt: now }).where(eq(items.id, id))
+    const done = database.db.transaction(async (transaction) => {
+      await lockHiddenStories(transaction, paper.sourceId, ['een'])
+      await seen(transaction, newest)
+      started()
+      await untilOneWaits(database.pool)
+      await seen(transaction, oldest)
+    })
+
+    await isStarted
+
+    await expect(Promise.all([showStory(database.db, userId, oldest, now), done])).resolves.toEqual(['done', undefined])
+    expect((await stored()).map((item) => item.hiddenAt)).toEqual(Array.from({ length: 7 }, () => null))
+  })
 })
 
 /**
