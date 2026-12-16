@@ -11480,6 +11480,7 @@
   Een link mag daarom niets kunnen, en beslissen vraagt een account.
   De pagina staat bij Berichten, waar dezelfde knoppen al zijn.
 - **Alternatieven:** een ondertekende link die zonder inloggen beslist (wie de mail heeft, kan dan publiceren); een filter in de lijst van Berichten in plaats van een eigen pagina (de lijst verandert dan van betekenis per mail).
+- **Later:** "Herstellen" brengt een verhaal dat in Berichten is verborgen niet terug, ook niet na "Niet plaatsen"; zie _Een verborgen verhaal komt niet terug via de pagina van een mail_ (16 december 2026).
 
 ## Niet plaatsen is verbergen
 
@@ -11489,6 +11490,8 @@
 - **Waarom:** een verborgen bericht komt niet op de site, ook niet als het filter later anders oordeelt.
   Dat is wat de redacteur bedoelt, en het logboek bewaart wie het deed.
 - **Alternatieven:** een eigen merkteken "gezien"; niets bewaren (het bericht komt dan op de site als het filter van mening verandert).
+- **Later:** "Niet plaatsen" onthoudt geen verhaal.
+  Verbergt een redacteur daarna het verhaal in Berichten, dan brengt alleen "Toon weer" het bericht terug; zie _Een verborgen verhaal komt niet terug via de pagina van een mail_ (16 december 2026).
 
 ## De terugkeer na het inloggen is een nummer, geen adres
 
@@ -11779,3 +11782,27 @@
   Het anker `per-dag-van-de-week` vervalt zonder alias.
 - **Waarom:** "Per dag van de week" klopt niet boven een tabel met uren, en een anker hoort bij zijn kop.
 - **Alternatieven:** de oude kop houden; een kop die met de schakelaar wisselt.
+
+## Een verborgen verhaal komt niet terug via de pagina van een mail
+
+- **Datum:** 16 december 2026
+- **Besluit:** de pagina van een mail over twijfelgevallen ziet een onthouden verhaal (`hidden_stories`) als verborgen (#2157).
+  Alleen "Toon weer" in Berichten brengt het terug.
+  - Een regel waarvan elk bericht bij een verborgen verhaal hoort, heeft geen knoppen.
+    Hij zegt wanneer, door wie en waarom het verhaal is verborgen.
+  - Heeft een regel ook berichten van een ander verhaal, dan gaan de kop, de link, de stand en de knoppen alleen over die.
+- **Waarom:** een redacteur die een verhaal verbergt, neemt een besluit over het hele verhaal.
+  Een oude mail mag dat niet half terugdraaien.
+- **Nadeel:** wie één versie van een verborgen verhaal wil tonen, moet met "Toon weer" het hele verhaal tonen.
+- **Alternatieven:** regels per verhaal, zoals in Berichten (veel meer werk, en "Niet plaatsen" bij één kop van een liveblog verbergt dan ook het latere verslag); Berichten "Toon weer" laten tonen bij elk onthouden verhaal (de versie komt dan toch op de site).
+
+## Een beslissing over een mail vergrendelt eerst alle verborgen verhalen
+
+- **Datum:** 16 december 2026
+- **Besluit:** een actie op de pagina van een mail vergrendelt alle rijen van `hidden_stories`, en de plek voor een nieuwe, voordat hij de berichten vergrendelt (#2157).
+- **Waarom:** dat is de volgorde van "Verberg", dus de twee wachten op elkaar in plaats van allebei vast te lopen.
+  De actie hoeft vooraf niet te weten bij welk verhaal een bericht hoort, ook niet als de import dat intussen verandert.
+- **Nadeel:** zolang de actie duurt, wachten "Verberg" en "Toon weer" op elk verhaal, ook op een verhaal dat niet in de mail staat.
+  De actie wacht ook op een import die een verborgen verhaal vasthoudt.
+  De tabel is klein en een actie is kort.
+- **Alternatieven:** alleen de verhalen van de mail vergrendelen (dan moeten hun sleutels vóór de transactie gelezen worden, en begint de actie opnieuw als de import er een verandert); niets vergrendelen ("Verberg" en "Herstellen" op hetzelfde moment laten dan een bericht zichtbaar).
