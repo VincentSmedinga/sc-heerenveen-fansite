@@ -5746,6 +5746,7 @@
   Andere rijkoppen houden hun koppeltekens.
 - **Later:** sinds 14 december 2026 breekt een naam op de afbeelding van een kaart met een uitgeklapte tabel niet meer middenin (#1852).
   Zie _De afbeelding van een kaart met een uitgeklapte tabel wordt zo breed als de tabel nodig heeft_.
+- **Later:** sinds 16 december 2026 geldt dat voor de afbeelding van elke kaart met een tabel (#2167); zie _Op de afbeelding van een kaart breekt geen naam middenin_.
 
 ## `FormChart` krijgt de punten voor winst als eigenschap
 
