@@ -17,8 +17,8 @@ import { QuizForm } from './QuizForm'
 
 const areas = pageAreas({ back: true, main: ['quiz'] })
 
-// Render on each request: the setting of the Fantest is read when a request comes in, the
-// questions come from the database, and who is logged in decides what the page shows.
+// Render on each request: the questions come from the database, and who is logged in decides
+// what the page shows.
 export const dynamic = 'force-dynamic'
 
 type Props = {
@@ -37,8 +37,8 @@ type Props = {
  * their own answers and score, counted with the key as it is now. Anybody else can play it
  * (`?spelen=1`) with the same form as the old months, outside the ranking.
  *
- * Playing sets no cookie and stores no answer. With the Fantest off, for a month without a quiz
- * and for the running month it is "niet gevonden".
+ * Playing sets no cookie and stores no answer. For a month without a quiz and for the running
+ * month it is "niet gevonden".
  */
 export default async function FantestMonthPage({ params, searchParams }: Props) {
   const { quiz: found, supporter } = await quizOf((await params).maand)

@@ -15,11 +15,11 @@ import { requireSupporter } from '#src/fans/require-supporter'
 
 /**
  * Stores the prediction of the supporter who is logged in for a match, whose number is the
- * value of the button that sent the form (`matchField`). It answers "not found" while the
- * game is off, sends a visitor without a session to log in and a blocked account to its page
- * (`requireSupporter`), and writes only for a match whose form is open now, one of the matches
- * to come (`openFormMatch`), and only before its kick-off. It returns what the form shows: the
- * errors per field, the values that were typed, and whether it stored them.
+ * value of the button that sent the form (`matchField`). It sends a visitor without a session
+ * to log in and a blocked account to its page (`requireSupporter`), and writes only for a match
+ * whose form is open now, one of the matches to come (`openFormMatch`), and only before its
+ * kick-off. It returns what the form shows: the errors per field, the values that were typed,
+ * and whether it stored them.
  */
 export async function savePredictionAction(_previous: PredictionState, formData: FormData): Promise<PredictionState> {
   const { supporterId } = await requireSupporter({ from: predictionPath })

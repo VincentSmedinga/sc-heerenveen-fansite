@@ -14,7 +14,7 @@ import { supporterPath, supportersPath } from './paths'
 // The actions of the editors on the accounts of supporters (issue 1458). The owner and the
 // editors may do them; an author gets "niet gevonden". The number of the account is bound to
 // the action, which Next.js keeps encrypted in the form; it is input from outside all the same,
-// so the action checks it again. With accounts off, every action answers "niet gevonden".
+// so the action checks it again.
 
 /** Blocks account `accountId` with the reason of the form. */
 export async function blockAccount(

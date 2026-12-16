@@ -473,9 +473,8 @@ async function readMatchAddresses(seasons: Iterable<string>) {
 }
 
 /**
- * The ratings of supporters of the page (#1466), or undefined when there are none to show, the
- * Uitblinker is off or they could not be read (the error is logged, and the page goes on
- * without the card).
+ * The ratings of supporters of the page (#1466), or undefined when there are none to show or
+ * they could not be read (the error is logged, and the page goes on without the card).
  */
 async function readRatings(page: PlayerPage): Promise<PlayerRatings | undefined> {
   try {

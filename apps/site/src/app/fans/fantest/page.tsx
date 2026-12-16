@@ -36,8 +36,8 @@ const areasWithoutLatest = pageAreas({ main: ['month', 'archive'] })
 
 const messageId = 'fantest-melding'
 
-// Render on each request: the setting of the Fantest is read when a request comes in, the quiz
-// and the months come from the database, and who is logged in decides what the page shows.
+// Render on each request: the quiz and the months come from the database, and who is logged in
+// decides what the page shows.
 export const dynamic = 'force-dynamic'
 
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -55,8 +55,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
  * answer is read for this page. Then the figures of the last quiz of the editors that is over
  * (issue 1484), with a link to its right answers. Under that the months that are over: one card
  * for each year, the newest first, with a link for each month that has a quiz of the old
- * fansite (issue 1480) or of the editors and, under it, the average. With the Fantest off the
- * page is "niet gevonden".
+ * fansite (issue 1480) or of the editors and, under it, the average.
  */
 export default async function FantestPage({
   searchParams,
