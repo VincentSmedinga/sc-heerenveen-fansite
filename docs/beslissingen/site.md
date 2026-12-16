@@ -11790,7 +11790,7 @@
   Alleen "Toon weer" in Berichten brengt het terug.
   - Een regel waarvan elk bericht bij een verborgen verhaal hoort, heeft geen knoppen.
     Hij zegt wanneer, door wie en waarom het verhaal is verborgen.
-  - Heeft een regel ook berichten van een ander verhaal, dan gaan de stand en de knoppen alleen over die.
+  - Heeft een regel ook berichten van een ander verhaal, dan gaan de kop, de link, de stand en de knoppen alleen over die.
 - **Waarom:** een redacteur die een verhaal verbergt, neemt een besluit over het hele verhaal.
   Een oude mail mag dat niet half terugdraaien.
 - **Nadeel:** wie één versie van een verborgen verhaal wil tonen, moet met "Toon weer" het hele verhaal tonen.
