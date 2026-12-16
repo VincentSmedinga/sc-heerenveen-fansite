@@ -72,6 +72,9 @@ const partNames: Record<MatchPart, { dutch: string; english: string }> = {
   result: { dutch: 'uitslag', english: 'result' },
 }
 
+/** Words of a family name that no initial fits, besides `familyNamePrefixes`. */
+const otherPrefixes = new Set(["'s", "'t", 'aan', 'bij', 'het', 'in', 'op', 'uit'])
+
 /** A word of a name, as `isSameName` compares it. */
 type Word = { initial: boolean; key: string; prefix: boolean }
 
@@ -310,8 +313,10 @@ export function isSameName(one: string, other: string): boolean {
   return short.length === 0
     ? long.length === 0
     : short.toReversed().every((word, fromEnd) => {
-        const same = (against: Word) =>
-          word.key === against.key || (fromEnd > 0 && (fits(word, against) || fits(against, word)))
+        // "T." and "'t" have the same letter, but are not the same word.
+        const equal = (against: Word) =>
+          word.key === against.key && !(word.initial && against.prefix) && !(against.initial && word.prefix)
+        const same = (against: Word) => equal(against) || (fromEnd > 0 && (fits(word, against) || fits(against, word)))
 
         at -= 1
         // An initial passes over the other given names of the longer name.
@@ -475,6 +480,11 @@ async function hasDecided(db: Pick<Database, 'select'>, matchId: number, part: M
   return found.length > 0
 }
 
+/** Whether a word, in lower case, is a word before a family name, such as "van" or "'t". */
+function isPrefix(word: string): boolean {
+  return familyNamePrefixes.has(word) || otherPrefixes.has(word)
+}
+
 /** Keeps a difference as a change that waits, for the editors to decide. */
 async function keepDifference(
   db: Pick<Database, 'insert'>,
@@ -539,7 +549,7 @@ function wordsOf(name: string): Word[] {
     .map((word) => ({
       initial: word.endsWith('.') && fold(word).length === 1,
       key: fold(word),
-      prefix: familyNamePrefixes.has(word.toLowerCase()),
+      prefix: isPrefix(word.toLowerCase().replaceAll('’', "'")),
     }))
     .filter((word) => word.key !== '')
 }
