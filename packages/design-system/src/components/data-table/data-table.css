@@ -73,10 +73,16 @@
 
   /*
    * In the image of a card (the copy of CardShare) a name stays whole, also a word that is
-   * wider than the card: the cell has no largest width, and the image gets wider (openTables.ts).
+   * wider than the card: the cell has no largest width, and the image gets wider
+   * (openTables.ts).
    */
   .hf-card-share-copy :is(.hf-data-table, .hf-bar-table) :is(tbody th, thead th:first-child) {
     max-inline-size: none;
+  }
+
+  /* The name of a player in another cell sets `anywhere` itself (player-name.css). */
+  .hf-card-share-copy :is(.hf-data-table, .hf-bar-table) td .hf-player-name {
+    overflow-wrap: break-word;
   }
 
   /*

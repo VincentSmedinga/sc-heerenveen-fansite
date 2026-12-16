@@ -112,6 +112,10 @@ describe('data-table.css', () => {
 
     expect(rule).toMatch(/max-inline-size: none;/u)
     expect(rule).not.toMatch(/overflow-wrap|hyphens/u)
+    // The name of a player outside a row header sets `anywhere` itself.
+    expect(ruleOf('.hf-card-share-copy :is(.hf-data-table, .hf-bar-table) td .hf-player-name {')).toMatch(
+      /overflow-wrap: break-word;/u,
+    )
   })
 
   it('puts two tables under each other, and side by side from 34.25rem of the block, with the legend under both', () => {
