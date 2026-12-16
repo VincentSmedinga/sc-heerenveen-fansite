@@ -136,7 +136,7 @@ describe('kickoffHourOf', () => {
     expect(hour('2026-12-12T13:00:00Z')).toBe(14)
   })
 
-  it('counts 14.00, 14.30 and 14.59 in the hour 14', () => {
+  it('counts 14:00, 14:30 and 14:59 in the hour 14', () => {
     for (const minutes of ['00', '30', '59']) {
       expect(hour(`2026-08-15T12:${minutes}:00Z`)).toBe(14)
       expect(hour(`2026-12-12T13:${minutes}:00Z`)).toBe(14)
@@ -167,7 +167,7 @@ describe('kickoffHourOf', () => {
 })
 
 describe('kickoffHoursOf', () => {
-  // In winter time: 20.00, 12.15, 14.30, 14.00 and one match without a kick-off.
+  // In winter time: 20:00, 12:15, 14:30, 14:00 and one match without a kick-off.
   const matches = [
     played('2026-12-05', 1, 1, { kickoffAt: new Date('2026-12-05T19:00:00Z') }),
     played('2026-12-06', 2, 0, { kickoffAt: new Date('2026-12-06T11:15:00Z') }),

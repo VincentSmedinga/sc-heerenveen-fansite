@@ -230,7 +230,7 @@ describe('when the reminder goes out', () => {
 })
 
 describe('each open match', () => {
-  // Tuesday 24 November 2026, 20.00 Dutch time: the second open match, three days later.
+  // Tuesday 24 November 2026, 20:00 Dutch time: the second open match, three days later.
   const later = new Date('2026-11-24T19:00:00Z')
   const subjects = () => mails.map((mail) => mail.subject)
 
@@ -273,7 +273,7 @@ describe('each open match', () => {
   })
 
   it('skips a match outside the three, and sends once it is one of them again', async () => {
-    // Three matches this Friday, at 14.00, 17.00 and 20.00 Dutch time, before the one of
+    // Three matches this Friday, at 14:00, 17:00 and 20:00 Dutch time, before the one of
     // tomorrow.
     for (const at of ['2026-11-20T13:00:00Z', '2026-11-20T16:00:00Z', '2026-11-20T19:00:00Z']) {
       await addMatch(new Date(at), { opponent: 'Proefstad SV' })
@@ -283,7 +283,7 @@ describe('each open match', () => {
     await addSupporter('Aan')
 
     expect((await run()).sent).toBe(0)
-    // After the kick-off at 14.00 the match of tomorrow is the third, and its form is open.
+    // After the kick-off at 14:00 the match of tomorrow is the third, and its form is open.
     expect((await run(new Date('2026-11-20T13:15:00Z'))).sent).toBe(1)
     expect(subjects()).toEqual(['Voorspel sc Heerenveen – FC Twente'])
   })

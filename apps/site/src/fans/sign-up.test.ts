@@ -347,7 +347,7 @@ describe('the limits', () => {
     expect(again.result).toEqual({ answer: 'ceiling' })
     expect(again.ceilingMails).toBe(0)
 
-    // The next hour of the clock starts at 11.00.
+    // The next hour of the clock starts at 11:00.
     expect((await signUp('Supporter97', 's97@example.org', later(56))).result.answer).toBe('sent')
   })
 

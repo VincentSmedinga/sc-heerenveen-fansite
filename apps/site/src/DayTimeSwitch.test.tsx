@@ -22,7 +22,7 @@ const played = (matchDate: string, kickoffAt: null | string, values: Partial<Pub
     ...values,
   }) as PublicMatch
 
-// In winter time: two Saturdays at 20.00 and one Sunday at 14.30. A Saturday, a Sunday and a
+// In winter time: two Saturdays at 20:00 and one Sunday at 14:30. A Saturday, a Sunday and a
 // Friday each have a match without a kick-off.
 const matches = [
   played('2026-12-05', '2026-12-05T19:00:00Z'),
@@ -137,7 +137,7 @@ describe('the switch of the card Per dag en tijd', () => {
   })
 
   it('falls back to everything when another competition lacks the chosen hour or day', () => {
-    // A Wednesday evening in the cup, at 18.45.
+    // A Wednesday evening in the cup, at 18:45.
     const cup = played('2026-12-16', '2026-12-16T17:45:00Z', { competition: 'KNVB Beker' })
     const card = (competition: 'all' | 'league') => (
       <WeekdaysCard competition={competition} matches={[...matches, cup]} />

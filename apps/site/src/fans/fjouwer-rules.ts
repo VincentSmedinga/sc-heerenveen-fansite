@@ -27,7 +27,7 @@ export const lineWords: Record<FjouwerLine, { legend: string; plural: string; si
   verdediger: { legend: 'Verdedigers', plural: 'verdedigers', singular: 'verdediger' },
 }
 
-/** The moment a choice closes: the kick-off, or 00.00 on the day of a match without a time. */
+/** The moment a choice closes: the kick-off, or 00:00 on the day of a match without a time. */
 export function closesAt(match: { kickoffAt: Date | null; matchDate: string }): Date {
   return match.kickoffAt ?? amsterdamToUtc(match.matchDate, '00:00')
 }

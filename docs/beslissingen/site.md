@@ -11842,8 +11842,8 @@
 
 - **Datum:** 16 december 2026
 - **Besluit:** de kop zegt "za 21 nov 20:00", de vorm van de schrijfwijzer voor een wedstrijd die nog komt (#2169).
-  Is de aftraptijd niet bekend, dan staat er wat de lijsten met wedstrijden zeggen, zoals "weekend 12–14 februari".
-  Is alleen de dag bekend, dan staat er de weekdag en de dag, zoals "zo 1 nov".
+  Is de aftraptijd niet bekend, dan staat er wat de lijsten met wedstrijden zeggen: de datumtekst van de bron, zoals "weekend 12–14 februari" of "13 februari".
+  Heeft de wedstrijd geen datumtekst, dan staat er de weekdag en de dag, zoals "zo 1 nov".
 - **Waarom:** de kop wisselt bij de aftrap niet van vorm.
 - **Alternatieven:** de lange datum houden, als "Zaterdag 21 november om 20:00".
 - **Nadeel:** de dag en de maand staan in de kop afgekort.

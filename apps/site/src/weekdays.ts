@@ -10,7 +10,7 @@ export const weekdayNames = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vri
 
 /** What sc Heerenveen did in the matches that started in one hour of the day. */
 export type KickoffHourRow = Tally & {
-  /** The hour of the kick-off in Dutch time, from 0 to 23: 14 holds 14.00 to 14.59. */
+  /** The hour of the kick-off in Dutch time, from 0 to 23: 14 holds 14:00 to 14:59. */
   hour: number
 }
 
@@ -91,7 +91,7 @@ const knownHours = new WeakMap<Date, number>()
 
 /**
  * The hour of the kick-off of a match in Dutch time, in summer and in winter, or undefined when
- * we don't know the kick-off. A kick-off at 14.00, 14.30 or 14.59 is in hour 14.
+ * we don't know the kick-off. A kick-off at 14:00, 14:30 or 14:59 is in hour 14.
  */
 export const kickoffHourOf = ({ kickoffAt }: Pick<PublicMatch, 'kickoffAt'>) => {
   if (kickoffAt === null) {

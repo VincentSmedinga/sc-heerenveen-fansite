@@ -28,7 +28,7 @@ export type OpenMatch = PredictionMatch
 
 type Database = ReturnType<typeof getDatabase>['db']
 
-/** The moment the quiz of a month closes: 00.00 Dutch time as the next month begins. */
+/** The moment the quiz of a month closes: 00:00 Dutch time as the next month begins. */
 export function quizClosesAt(year: number, month: number) {
   const next = month === 12 ? `${year + 1}-01-01` : `${year}-${String(month + 1).padStart(2, '0')}-01`
 

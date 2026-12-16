@@ -53,7 +53,7 @@ const plain = (html: string) =>
     .replaceAll(/\s+/g, ' ')
     .trim()
 
-/** An away match of the next day at 20.00 Dutch time, without a report. */
+/** An away match of the next day at 20:00 Dutch time, without a report. */
 const scheduled = (values: Partial<ReturnType<typeof reportedMatch>['match']> = {}) => ({
   clubSlug: 'testdorp-fc',
   match: {

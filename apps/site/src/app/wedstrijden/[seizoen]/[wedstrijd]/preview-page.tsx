@@ -223,8 +223,9 @@ export async function PreviewPage({ season: seizoen, slug }: { season: string; s
 
 /**
  * The day and the kick-off, written as the head of the report of the same match writes them:
- * "za 21 nov 20:00". Without a kick-off it is what the lists of matches say, "weekend 12–14
- * februari", and when only the day is known "zo 1 nov".
+ * "za 21 nov 20:00". Without a kick-off it is the date text of the source, as the lists of
+ * matches write it ("weekend 12–14 februari", "13 februari"), and without that text the weekday
+ * and the day, "zo 1 nov".
  */
 function dayOf(match: ScheduledMatch['match'], now: Date) {
   const withoutTime = match.kickoffAt === null && match.dateText === null

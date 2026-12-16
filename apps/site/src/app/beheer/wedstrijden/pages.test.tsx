@@ -491,7 +491,7 @@ describe('the list', () => {
 })
 
 describe('the card Aan de beurt', () => {
-  // The clock stands still on Sunday 6 December of the season, 16.00 in Dutch time.
+  // The clock stands still on Sunday 6 December of the season, 16:00 in Dutch time.
   const year = season.slice(0, 4)
   const at = (time: string) => new Date(`${year}-${time}Z`)
 
