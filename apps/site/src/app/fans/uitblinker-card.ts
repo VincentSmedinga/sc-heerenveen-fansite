@@ -67,7 +67,7 @@ export async function readUitblinkerCard(
         ? {}
         : {
             winner: {
-              count: `${supportersText(latest.ratings.supporters)}.`,
+              count: `${supportersText(latest.ratings.supporters)} over de vorige wedstrijd.`,
               ...(latest.ratings.winner === undefined
                 ? {}
                 : {
