@@ -10,11 +10,10 @@ import { requireSupporter } from '#src/fans/require-supporter'
 
 /**
  * Stores the four players of the supporter who is logged in for a match, whose number is the
- * value of the button that sent the form (`matchField`). It answers "not found" while the game
- * is off, sends a visitor without a session to log in and a blocked account to its page
- * (`requireSupporter`), and writes only for the match of the card, and only before it closes.
- * It returns what the form shows: the errors per line, the players that were ticked, and
- * whether it stored them.
+ * value of the button that sent the form (`matchField`). It sends a visitor without a session
+ * to log in and a blocked account to its page (`requireSupporter`), and writes only for the
+ * match of the card, and only before it closes. It returns what the form shows: the errors per
+ * line, the players that were ticked, and whether it stored them.
  */
 export async function saveFjouwerAction(_previous: FjouwerFormState, formData: FormData): Promise<FjouwerFormState> {
   const { supporterId } = await requireSupporter({ from: fjouwerPath })

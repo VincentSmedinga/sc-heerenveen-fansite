@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test'
 
-// The e2e server starts with the game on (see playwright.config.ts).
 for (const path of ['/fans/prognose', '/fans/spelregels']) {
   for (const width of [320, 1280]) {
     test(`shows the table of the scoring inside its card, without sideways scrolling, on ${path} at ${width} pixels`, async ({

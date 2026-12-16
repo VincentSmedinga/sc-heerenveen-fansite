@@ -12,9 +12,9 @@ import { getDatabase } from '#src/database'
 
 import { quizPath, quizzesPath } from './paths'
 
-// The actions of the Fantest in the admin, for every role. Each checks the role and the setting
-// of the Fantest before it reads anything. They work without JavaScript: a form that is right
-// ends on a page with a notice, and one with an error returns with the values kept.
+// The actions of the Fantest in the admin, for every role. Each checks the role before it reads
+// anything. They work without JavaScript: a form that is right ends on a page with a notice,
+// and one with an error returns with the values kept.
 
 /** Makes the draft for a month. */
 export async function submitNewQuiz(_previous: NewQuizState, formData: FormData): Promise<NewQuizState> {

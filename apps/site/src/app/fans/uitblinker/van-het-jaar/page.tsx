@@ -8,9 +8,8 @@ import { YearWinnerCards, yearWinnersSource } from '#src/SupporterRatingsCards'
 
 const areas = pageAreas({ main: ['winners'] })
 
-// The settings of the parts are read when a request comes in, and the list is read from the
-// database, so the build never does. The data is kept for a minute (`ratingFigures`), and the
-// page is the same for every visitor.
+// The list is read from the database when a request comes in, so the build never does. The data
+// is kept for a minute (`ratingFigures`), and the page is the same for every visitor.
 export const dynamic = 'force-dynamic'
 
 export const generateMetadata = (): Metadata => ({
