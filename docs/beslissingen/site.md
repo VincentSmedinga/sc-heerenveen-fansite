@@ -9693,6 +9693,8 @@
   Het zijn hoogstens zeven korte rijen, en woensdag (competitie en beker) en donderdag (Europa) verschillen te veel voor één rij.
   De datum is bij elke wedstrijd bekend, het aanvangsuur bij 1.335 van de 1.382 gespeelde wedstrijden.
 - **Alternatieven:** maandag tot en met donderdag als één rij (vier rijen); de dag uit het aanvangsuur halen waar het er is (het mist bij een deel, en een tijdzone kan de dag verschuiven); een zin die de beste of de slechtste dag noemt (kan later).
+- **Later:** de kaart heet sinds 16 december 2026 "Per dag en tijd" en telt ook per uur van de aftrap (#2155), zie _Resultaten telt de uitslagen ook per uur van de aftrap_ en de drie beslissingen daarna.
+  De dag komt nog steeds uit de datum, en de tabel met de dagen houdt haar rijen en kolommen.
 
 ## Mijlpalen telt alleen de Eredivisie, uit de standen
 
@@ -11733,3 +11735,48 @@
 - **Waarom:** de spellen werken niet zonder accounts, en het hele hoofdstuk gaat met de site live.
   Zo is er één stand om te testen, en heeft productie geen regel nodig die iemand kan vergeten.
 - **Alternatieven:** alleen de vier schakelaars van de spellen weghalen en `FANS_ACCOUNTS` houden als noodrem; de schakelaars houden en ze op productie aanzetten.
+  \n
+
+## Resultaten telt de uitslagen ook per uur van de aftrap
+
+- **Datum:** 16 december 2026
+- **Besluit:** de kaart heeft naast de tabel per weekdag een tabel met een rij per uur van de aftrap in Nederlandse tijd, niet per dagdeel (#2155).
+  Een aftrap om 14.00, 14.30 of 14.59 uur telt bij "14 uur".
+  Een uur zonder wedstrijd heeft geen rij.
+  - **Zonder aftraptijd:** zo'n wedstrijd telt in de tabel met de dagen bij "Alle tijden", en niet bij een gekozen uur of in de tabel met de uren.
+    Een regel onder de tabel zegt dan van hoeveel wedstrijden we de aftraptijd niet kennen.
+    Kennen we van geen enkele wedstrijd de aftraptijd, dan heeft de kaart alleen de dagen.
+  - **De code:** de tellingen staan in `weekdays.ts` (`weekdaysOf` en `kickoffHoursOf`) en de kaart in `WeekdaysCard.tsx`.
+- **Waarom:** een uur is precies en vraagt geen uitleg over waar een dagdeel begint.
+  Een paar rijen met weinig wedstrijden zijn dat waard.
+- **Alternatieven:** vier dagdelen (tot 14, 14 tot 18, 18 tot 20 en vanaf 20 uur); drie dagdelen (middag, vooravond en avond).
+
+## Per dag en tijd filtert met een keuzelijst, op één dag of één uur
+
+- **Datum:** 16 december 2026
+- **Besluit:** onder de schakelaar staat een keuzelijst met één dag of één uur tegelijk (#2155).
+  Ze filtert de ene tabel op het andere: de dagen op het uur van de aftrap, en de uren op de dag van de week.
+  Ze biedt alleen wat in de getoonde tabel een wedstrijd heeft, en elke tabel houdt haar eigen keuze.
+  De keuzelijst staat niet op papier en niet in de afbeelding van de kaart.
+  Daar zegt de regel onder de tabel wat er gekozen is.
+- **Waarom:** de acht keuzes voor de dag en de twaalf voor het uur passen op een telefoon niet als knoppen naast elkaar.
+  De afbeelding is een kopie van de kaart, en die kopie neemt niet over wat er in een keuzelijst is gekozen.
+- **Alternatieven:** een `SegmentedControl` met samengevoegde dagen, waarin je woensdag niet apart kunt kiezen; de keuzelijst in de afbeelding laten staan (dan zegt ze "Alle tijden" boven een gefilterde tabel).
+
+## De keuzes van Per dag en tijd staan niet in het adres
+
+- **Datum:** 16 december 2026
+- **Besluit:** de schakelaar en de keuzelijst wisselen in de browser, zonder de pagina te laden (#2155).
+  Ze staan niet in het adres en niet in een cookie of opslag.
+  Zonder JavaScript zie je de dagen met alle tijden, zonder schakelaar en keuzelijst.
+- **Waarom:** het is een kleine keuze binnen één kaart, zoals Alle, Thuis en Uit bij Laatste overwinning, en wisselen gaat meteen.
+  Zonder JavaScript blijft de tabel van de dagen staan.
+- **Alternatieven:** links met een parameter, die je kunt delen maar die bij elke keuze de pagina laden.
+
+## De kaart heet Per dag en tijd en het oude anker vervalt
+
+- **Datum:** 16 december 2026
+- **Besluit:** de kaart "Per dag van de week" heet "Per dag en tijd", met het anker `per-dag-en-tijd` (#2155).
+  Het anker `per-dag-van-de-week` vervalt zonder alias.
+- **Waarom:** "Per dag van de week" klopt niet boven een tabel met uren, en een anker hoort bij zijn kop.
+- **Alternatieven:** de oude kop houden; een kop die met de schakelaar wisselt.

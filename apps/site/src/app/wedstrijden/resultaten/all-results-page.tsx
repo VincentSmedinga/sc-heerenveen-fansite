@@ -89,7 +89,7 @@ export async function AllResultsPage({ searchParams }: { searchParams: Promise<S
             <WeekdaysCard competition={competition} matches={matches} points={points} since={since} surface="default" />
           </>
         ),
-        label: 'De uitslagen en de dagen van de week',
+        label: 'De uitslagen en de dagen en tijden',
       }}
       side={{
         cards: (

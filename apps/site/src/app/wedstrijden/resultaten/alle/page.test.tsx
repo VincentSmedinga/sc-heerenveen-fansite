@@ -76,7 +76,7 @@ describe('the page /wedstrijden/resultaten/alle', () => {
     expect(headings).toEqual([
       '1 ',
       '2 uitslagen-geteld',
-      '2 per-dag-van-de-week',
+      '2 per-dag-en-tijd',
       '2 thuis-en-uit',
       '2 records',
       '2 opponents-link-heading',
@@ -112,8 +112,8 @@ describe('the page /wedstrijden/resultaten/alle', () => {
     expect(records).toContain('<dt class="hf-meta">Grootste overwinning</dt><dd><div class="hf-match"')
   })
 
-  it('has the card Per dag van de week, over all seasons, with the button for an image', async () => {
-    const card = cardOf(await render(), 'per-dag-van-de-week')
+  it('has the card Per dag en tijd, over all seasons, with the button for an image', async () => {
+    const card = cardOf(await render(), 'per-dag-en-tijd')
     const rows = [...card.matchAll(/<tr><th scope="row">([^<]*)<\/th>(.*?)<\/tr>/g)].map(([, day, cells]) => [
       day,
       ...[...(cells ?? '').matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(([, cell]) => cell),
@@ -129,7 +129,7 @@ describe('the page /wedstrijden/resultaten/alle', () => {
   })
 
   it('gives the points per match of the Eredivisie on that card, three for a win in every season', async () => {
-    const card = cardOf(await render({ competitie: 'eredivisie' }), 'per-dag-van-de-week')
+    const card = cardOf(await render({ competitie: 'eredivisie' }), 'per-dag-en-tijd')
 
     expect(card).toContain('<th scope="row">Zaterdag</th>')
     expect(card).toContain('2,33')
