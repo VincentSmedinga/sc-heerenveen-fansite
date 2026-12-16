@@ -168,6 +168,65 @@ describe('the shapes of the tables in the articles of 16 December 2026', () => {
     ])
   })
 
+  const loanedOrStaff = [
+    'Staf',
+    'Staf 2025/26',
+    'Technische en medische staf',
+    'Trainersstaf',
+    'Verhuurd',
+    'Verhuurd aan andere clubs',
+    'Verhuurde spelers 2026/27',
+    'Uitgeleende spelers',
+  ]
+  const theSquad = ['Selectie en staf', 'Spelers en staf', 'Aanvallers']
+
+  /** A squad with a goalkeeper, then this heading with one player under it, then a striker. */
+  const withSection = (title: string) =>
+    [
+      squadText([['Keepers', 1]]),
+      `=== ${title} ===`,
+      '{|\n! Nr.\n! Naam\n|-\n| 30 || Onder Het Kopje\n|}',
+      '=== Aanvallers ===\n{|\n! Nr.\n! Naam\n|-\n| 9 || Na Het Kopje\n|}',
+    ].join('\n')
+
+  const namesOf = (text: string) => {
+    const read = readClubSquadRows(text, season)
+
+    return read.kind === 'read' ? read.players.map((player) => player.name) : read.message
+  }
+
+  it.each(loanedOrStaff)('leaves the section "%s" out and reads on after it', (title) => {
+    expect(namesOf(withSection(title))).toEqual(['Speler Keepers 1', 'Na Het Kopje'])
+  })
+
+  it.each(theSquad)('keeps the section "%s"', (title) => {
+    expect(namesOf(withSection(title))).toEqual(['Speler Keepers 1', 'Onder Het Kopje', 'Na Het Kopje'])
+  })
+
+  it.each(loanedOrStaff)('leaves the rest of a table out after a row "%s"', (title) => {
+    const text = squadText([['Keepers', 1]], [`! colspan=3 | ${title}`, '| 30 || {{NL-VLAG}} || Onder Het Kopje'])
+
+    expect(namesOf(text)).toEqual(['Speler Keepers 1'])
+  })
+
+  it('leaves a table out whose caption says it holds loaned players', () => {
+    const text = [
+      squadText([['Keepers', 1]]),
+      "{|\n|+ style=\"text-align:left\" | '''Verhuurde spelers'''\n! Nr.\n! Naam\n|-\n| 30 || Verhuurde Speler\n|}",
+    ].join('\n')
+
+    expect(namesOf(text)).toEqual(['Speler Keepers 1'])
+  })
+
+  it('does not take the caption of the squad for a row', () => {
+    const read = readClubSquadRows(
+      '== Selectie ==\n{|\n|+ Eerste elftal\n|-\n! Nr.\n! Land\n! Naam\n|-\n| 1 || x || Piet Anders\n|}',
+      season,
+    )
+
+    expect(read).toMatchObject({ kind: 'read', warnings: [] })
+  })
+
   it('leaves the players under a row in the table that says they are loaned or staff out', () => {
     const text = squadText(
       [['Keepers', 1]],

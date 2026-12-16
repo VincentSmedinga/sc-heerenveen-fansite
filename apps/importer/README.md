@@ -1518,6 +1518,7 @@ De stap staat in `src/import-club-squads.ts`, na de stap voor de wedstrijden en 
 
 `src/read-club-squad.ts` leest de tabellen onder het kopje Selectie, Huidige selectie, Spelerskern of Eerste selectie, tot het volgende kopje van hetzelfde niveau.
 Heeft het artikel geen van die kopjes, dan leest het de tabellen onder Eerste elftal.
+Dat doet het niet bij een artikel met een kopje als "Selectie 2025/26", want dat is de selectie van een ander seizoen.
 Noemt de tekst daar "Selectie" met een ander seizoen dan het huidige, dan weigert het die.
 Het gebruikt de cellen, de namen en de kopjes van de lezer van onze eigen selectie.
 Een sjabloon bij de naam, zoals een vlag of het teken van de aanvoerder, hoort niet bij de naam.
@@ -1527,6 +1528,8 @@ Heeft ze die niet, dan heeft ze de vorm van onze tabel: rugnummer, vlag, naam, e
 Verhuurde spelers en de staf komen niet in de selectie.
 Staan ze onder een eigen kopje, dan slaat de lezer dat stuk over.
 Kondigt een regel in een tabel ze aan, dan leest hij de rest van die tabel niet.
+Een tabel met zo'n bijschrift slaat hij helemaal over.
+Zo'n kopje begint met "verhuurd" of "uitgeleend", of eindigt op "staf", zonder "spelers" of "selectie" erin.
 
 Wat het leest, moet door de controle van onze eigen selectie komen (`checkSquad`): 18 tot 45 spelers, minstens 2 doelmannen, elke linie bezet en geen speler dubbel.
 Een naam zonder letters keurt de hele selectie ook af, want dan zijn de kolommen verschoven.

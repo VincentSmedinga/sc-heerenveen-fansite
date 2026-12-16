@@ -35,11 +35,13 @@ const positionLetters: Record<string, PlayerPosition> = {
   v: 'verdediger',
 }
 
-/** The words of a heading inside a table above loaned players or staff, not the squad. */
-const notTheSquad = /^(?:(?:verhuurde|uitgeleende) spelers|verhuurd|uitgeleend|(?:\p{L}+ )?staf)$/iu
-
-/** The title of a section inside the squad that holds loaned players or staff. */
-const notTheSquadSection = /^(?!.*(?:selectie|spelers$)).*staf\b|^(?:verhuurd|uitgeleend)/iu
+/**
+ * A heading of loaned players or staff: of a section inside the squad, of a part of a table or
+ * of a whole table. It starts with "verhuurd" or "uitgeleend", or it ends with "staf", with or
+ * without a season. A heading that names the squad or the players too, such as "Spelers en
+ * staf", is not one.
+ */
+const notTheSquad = /^(?:verhuurde?|uitgeleende?)(?!\p{L})|^(?!.*(?:selectie|spelers)).*staf(?: \d{4}[/–-]\d{2,4})?$/iu
 
 /** A cell that spans columns, which in a row of one cell is a heading across the table. */
 const spanningCell = /^\|[^|\n[]*\bcolspan\s*=/imu
@@ -102,7 +104,13 @@ export function readClubSquadRows(text: string, season: string): ReadClubSquad {
   for (const table of tables) {
     const end = table.indexOf('\n|}')
     const body = end < 0 ? table : table.slice(0, end)
-    const rows = body.split(/^\|-.*$/gmu)
+
+    if (notTheSquad.test(captionOf(body))) {
+      continue
+    }
+
+    // The caption is not a row of the table.
+    const rows = body.replace(/^\|\+.*$/gmu, '').split(/^\|-.*$/gmu)
     let columns: Columns | undefined
     let group: null | PlayerPosition = null
 
@@ -140,6 +148,13 @@ export function readClubSquadRows(text: string, season: string): ReadClubSquad {
   }
 
   return { kind: 'read', players, warnings }
+}
+
+/** The text of the caption of a table (`|+`), without its attributes, or empty. */
+function captionOf(table: string): string {
+  const line = /^\|\+(.*)$/mu.exec(table)?.[1] ?? ''
+
+  return plain(withoutTemplates(line)).split('|').at(-1)?.trim() ?? ''
 }
 
 /** The columns by their headings, or undefined when no heading says a name. */
@@ -254,7 +269,7 @@ function withoutOtherSections(section: string): string {
     if (level === undefined) {
       kept.push(section.slice(from, heading.index))
     }
-    level = notTheSquadSection.test(heading.title) ? heading.level : undefined
+    level = notTheSquad.test(plain(heading.title)) ? heading.level : undefined
     from = heading.index
   }
   if (level === undefined) {

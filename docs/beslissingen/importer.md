@@ -5552,6 +5552,8 @@
   - **Kopregels:** een tweede kopregel zonder kolom voor de naam laat de kolommen van de eerste staan.
   - **Verhuurd en staf:** staan ze onder een eigen kopje, dan slaan we dat stuk over.
     Kondigt een regel in een tabel ze aan, dan lezen we de rest van die tabel niet.
+    Een tabel met zo'n bijschrift slaan we helemaal over.
+    Zo'n kopje begint met "verhuurd" of "uitgeleend", of eindigt op "staf", zonder "spelers" of "selectie" erin.
 - **Waarom:** de selectie dient om de spelers te herkennen die we kunnen treffen.
   Een verhuurde speler of een trainer staat niet tegenover ons op het veld.
   Op de artikelen van 16 december 2026 leest de lezer zo 17 van de 19 clubs, tegen 8 daarvoor.
