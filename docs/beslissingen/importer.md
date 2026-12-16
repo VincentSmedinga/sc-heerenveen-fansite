@@ -1451,6 +1451,7 @@
   Wat blijft: de invoer blijft staan, het verschil staat één keer in het logboek en in de waarschuwing, en `match_edits.reported_*` houdt dat bij.
 - **Later:** zie _De doelpunten van een wedstrijd met een verslag zijn van het verslag_ (11 november 2026): punt 2 geldt niet voor de doelpunten van een wedstrijd met een verslag.
   Heeft Wikipedia daar hetzelfde, dan blijft de markering staan en schrijft de import geen `match.caught-up`.
+- **Later:** zie _Een naam die Wikipedia alleen korter of voller schrijft, is geen afwijking_: bij doelpuntenmakers en de scheidsrechter is een naam die alleen korter of voller is geen "iets anders".
 
 ## Het logboek van het beheer heeft ook regels van de import, zonder account
 
@@ -3254,6 +3255,7 @@
 - **Waarom:** het past in wat er is: de wachtende wijziging, het terugzetten en de logregel werken voor elk deel op dezelfde manier.
   Een verbeterde scheidsrechter of een toeschouwersaantal verdween bij de volgende import.
 - **Alternatieven:** een algemene tabel met entiteit, veld en waarde (meer werk nu, en de import moet anders lezen; die komt pas als ook selecties of personen dat nodig hebben, zie #977).
+- **Later:** zie _Een naam die Wikipedia alleen korter of voller schrijft, is geen afwijking_: een scheidsrechter wiens naam alleen korter of voller is, wordt geen wachtende wijziging.
 
 ## De redactie mag wedstrijden toevoegen die geen bron heeft
 
@@ -5501,3 +5503,26 @@
     Heeft de importer het aangeklikte bericht intussen een andere sleutel gegeven, dan begint "Verberg" of "Toon weer" opnieuw.
 - **Waarom:** een rij per verhaal is ook er als het verhaal één bericht telt, en "Toon weer" haalt haar in één keer weg.
 - **Alternatieven:** een vlag op elk bericht, en de importer zoekt een verborgen bericht met dezelfde sleutel (dan telt ook een bericht van "Niet plaatsen", en een bericht dat per stuk verborgen is, zou latere versies verbergen); alleen bij een nieuw bericht kijken (een link die van code verandert, zet het verhaal dan terug op de site).
+
+## Een naam die Wikipedia alleen korter of voller schrijft, is geen afwijking
+
+- **Datum:** 16 december 2026
+- **Besluit:** een naam die alleen korter of voller is, met of zonder voorletter, is geen afwijking van de invoer van de redactie (#2158).
+  Dat geldt voor doelpuntenmakers en de scheidsrechter: er is geen mail, geen wachtende wijziging, geen regel in het logboek en geen waarschuwing.
+  De invoer en de markering blijven staan.
+  - **Hetzelfde:** hoofdletters en accenten tellen niet.
+    Twee namen zijn hetzelfde als ze gelijk zijn, of als de kortste in hele woorden het einde is van de langste.
+    Voor de achternaam past een voorletter met een punt bij een voornaam die met die letter begint.
+    Een tussenvoegsel als "de" of "van" is geen voornaam.
+  - **Doelpunten:** kant, minuut, blessuretijd en soort moeten gelijk zijn, en elk doelpunt hoort bij precies één doelpunt van de andere lijst.
+    Hebben beide een speler van sc Heerenveen, dan telt alleen de speler.
+  - **Niet overnemen:** past een naam alleen volgens deze regels, dan is dat voor de import "Wikipedia heeft nog niets" en niet "hetzelfde".
+    Bij "hetzelfde" zou de markering verdwijnen en de naam van Wikipedia de volle naam van de redactie vervangen.
+    Een wijziging die alleen op deze manier om namen ging, vervalt daarmee ook (`reverted`).
+  - **Waar:** `isSameName` in `apps/importer/src/edited-matches.ts`.
+- **Waarom:** er valt niets te beslissen.
+  In de kopie van acceptatie van 15 december 2026 hadden 981 van de 1.162 doelpunten van tegenstanders van Wikipedia een naam van één woord.
+  Twee spelers met dezelfde achternaam vragen geen extra regel: een achternaam zegt niet wie van de twee Wikipedia bedoelt, en de import vergelijkt alleen bij dezelfde kant, minuut en soort.
+- **Nadeel:** schrijft Wikipedia een vollere naam dan de redactie, dan hoor je dat ook niet.
+  Twee broers met dezelfde voorletter zijn bij "K." niet te onderscheiden.
+- **Alternatieven:** alleen de mail stoppen (dan staat er een afwijking in het beheer waar niets te kiezen valt); alleen hele achternamen, zonder voorletters (dan blijft een deel van de mails komen); de namen opzoeken in de opstelling van de tegenstander of koppelen aan een persoon (werkt alleen met een verslag of een gevonden persoon, en voegt bij dezelfde minuut en kant niets toe); openstaande afwijkingen laten staan tot een redacteur beslist (extra code voor iets zonder keuze).
