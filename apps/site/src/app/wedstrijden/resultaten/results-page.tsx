@@ -32,7 +32,7 @@ export const resultsMetadata = (season: string): Promise<Metadata> =>
  * Resultaten of a season: `/wedstrijden/resultaten` for the current season and
  * `/wedstrijden/resultaten/2025-26` for another, which is what the two routes render. It is a
  * theme page (see ThemePage): the choices are the season and the competition, the key figures
- * count the results, the wide column has Uitslagen geteld and Per dag van de week and the side
+ * count the results, the wide column has Uitslagen geteld and Per dag en tijd and the side
  * column Thuis en uit, Records and the card with the link "Tegen wie?". The line under the key
  * figures counts all seasons and links to them (see `sinceLine`). The figures and the cards
  * count all the matches, or those of one choice of competition; a choice without a match in
@@ -133,7 +133,7 @@ export async function ResultsPage({ searchParams, season }: { searchParams: Prom
             />
           </>
         ),
-        label: 'De uitslagen en de dagen van de week',
+        label: 'De uitslagen en de dagen en tijden',
       }}
       side={{
         cards: (
