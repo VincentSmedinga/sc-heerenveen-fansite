@@ -561,6 +561,7 @@ Zo kan niemand nagaan wie een account heeft.
   `/beheer/bezoek` is voor een redacteur: de bezoekers en paginaweergaven van de laatste dagen en de meest bekeken pagina's (zie _Bezoekers tellen_ hieronder).
   `/beheer/berichten` is voor een redacteur, die er een verhaal verbergt, met een reden, en het weer toont, en een twijfelgeval of een verhaal dat het filter weghoudt op de site zet.
   Een verborgen bericht staat binnen vijf minuten niet meer op de homepage, op `/nieuws` en op `/nieuws/podcasts`, en de import zet het niet terug.
+  Komt er later een nieuwe versie van een verborgen verhaal binnen, dan verbergt de import die ook, tot iemand het verhaal weer toont.
   Een regel is een verhaal, met alle versies, en een schakelaar kiest tussen de verhalen die op de site staan en die er niet op staan.
   De tweede groep toont ook de verhalen die het relevantiefilter een twijfelgeval vond of niet over de club; die staan niet op de site (zie _Het relevantiefilter_ in de [README van de importer](../apps/importer/README.md)).
   `/beheer/berichten/mail/<nummer>` is de pagina van een mail over twijfelgevallen, voor de eigenaar en een redacteur.
@@ -571,7 +572,7 @@ Zo kan niemand nagaan wie een account heeft.
 
   ```sql
   SELECT l.created_at, u.email, l.action, l.item_id, l.reason
-  FROM audit_log l JOIN admin_users u ON u.id = l.user_id
+  FROM audit_log l LEFT JOIN admin_users u ON u.id = l.user_id
   ORDER BY l.id DESC LIMIT 20
   ```
 
@@ -703,6 +704,7 @@ Kijk daarom na zo'n wijziging of de drie regels er nog staan, en zet ze terug al
   Zonder reden blijft het verhaal staan en zegt de pagina wat er mis is.
   De pagina zegt "Staat binnen vijf minuten niet meer op de site"; na hoogstens vijf minuten staat geen versie van het verhaal meer op de homepage.
   Na de volgende import (hoogstens een kwartier later) is het nog steeds weg, ook als de bron het bericht opnieuw aanbiedt.
+  Ook een nieuwe versie die daarna binnenkomt, staat er niet; het logboek toont dan `item.hide` zonder adres.
   "Toon weer" zet het terug, binnen vijf minuten.
 - Een verhaal op de site zetten werkt op dezelfde pagina onder "Niet op de site".
   Een verhaal met "twijfelgeval, niet op de site" of "niet over de club, niet op de site" heeft de knop "Op de site zetten", zonder reden.

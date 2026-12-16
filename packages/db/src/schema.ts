@@ -229,7 +229,8 @@ export const items = mysqlTable(
       .default(sql`(UTC_TIMESTAMP())`),
     // Set when an editor hides the item: when, by whom and why. All three are empty for an
     // item that is shown. A hidden item is on no page of the site, and the importer leaves it
-    // as it is (see `audit_log` for the history).
+    // as it is (see `audit_log` for the history). The importer also sets them, on a new item
+    // of a story that is in `hidden_stories`.
     hiddenAt: datetime('hidden_at'),
     hiddenBy: int('hidden_by', { unsigned: true }).references(() => adminUsers.id),
     hiddenReason: varchar('hidden_reason', { length: hiddenReasonMaxLength }),
@@ -286,6 +287,30 @@ export const doubtfulMailItems = mysqlTable(
     primaryKey({ columns: [table.mailId, table.itemId] }),
     index('doubtful_mail_items_item_id_idx').on(table.itemId),
   ],
+)
+
+/**
+ * The stories that an editor hid in Berichten (issue 2147), so the importer hides what comes
+ * for them later too, until "Toon weer" removes the row. A story is what the site shows once
+ * (see `items.thread_key`): the row has the key and one source of the story, and counts for
+ * every source of the publisher of that source. An item without a key is a story of its own, to
+ * which nothing is added later, so it has no row. The reason, the account and the time are
+ * those of the editor; a new item gets them.
+ */
+export const hiddenStories = mysqlTable(
+  'hidden_stories',
+  {
+    sourceId: int('source_id', { unsigned: true })
+      .notNull()
+      .references(() => sources.id, { onDelete: 'cascade' }),
+    threadKey: threadKey('thread_key').notNull(),
+    hiddenAt: datetime('hidden_at').notNull(),
+    hiddenBy: int('hidden_by', { unsigned: true })
+      .notNull()
+      .references(() => adminUsers.id),
+    hiddenReason: varchar('hidden_reason', { length: hiddenReasonMaxLength }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.sourceId, table.threadKey] })],
 )
 
 export type NewItem = typeof items.$inferInsert
@@ -703,9 +728,11 @@ export const auditDetailMaxLength = 1000
  * values: the part of a match and the values before and after, or for a `stadium.` or
  * `club-name.` action the numbers of lines. It holds nothing else of the request.
  *
- * `user_id` is empty for a line the importer writes: it has no account. The `match.caught-up`
- * and `match.differs` actions are only ever written by the importer, and have no account, which
- * the log shows as "de import". `match.take-over` and `match.keep` are the decision about a
+ * `user_id` is empty for a line the importer writes: it has no account, which the log shows as
+ * "de import". The importer writes `item.hide` for a new item of a story that an editor hid
+ * (issue 2147), with the reason of the editor. The `match.caught-up` and `match.differs`
+ * actions are only ever written by the importer. `match.take-over` and `match.keep` are the
+ * decision about a
  * difference between Wikipedia and an entry: an editor decides in the admin, the command
  * `import:changes` decides without an account, and the importer takes Wikipedia over after
  * seven days with `match.take-over`, also without one. `player.stats-differ` is a player

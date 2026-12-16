@@ -1,7 +1,7 @@
 import type { AdminRole } from '@fansite/db/schema'
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { adminUsers, auditLog, doubtfulMailItems, doubtfulMails, items } from '@fansite/db/schema'
+import { adminUsers, auditLog, doubtfulMailItems, doubtfulMails, hiddenStories, items } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { asc, eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -344,8 +344,8 @@ describe('a decision', () => {
     )
   })
 
-  it('"Niet plaatsen" hides every copy of the line with the fixed reason', async () => {
-    const first = await doubtful('een', { title: 'Zelfde kop' })
+  it('"Niet plaatsen" hides every copy of the line with the fixed reason, and no later versions', async () => {
+    const first = await doubtful('een', { threadKey: 'verhaal', title: 'Zelfde kop' })
     const second = await doubtful('twee', { title: 'Zelfde kop' }, otherSource)
     const mail = await addMail('2026-12-13 07:00', first, second)
     const userId = await logInAs('editor')
@@ -361,6 +361,8 @@ describe('a decision', () => {
       ['Niet over de club', userId],
     ])
     expect(await logged()).toEqual(['item.hide', 'item.hide'])
+    // Only "Verberg" of Berichten remembers a story (#2147).
+    expect(await database.db.select().from(hiddenStories)).toEqual([])
   })
 
   it('is left as it is when somebody decided the line already', async () => {

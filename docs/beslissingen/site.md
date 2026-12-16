@@ -671,6 +671,8 @@
 - **Waarom:** de moderator verborg het om een reden, bijvoorbeeld een fout in de kop of een verzoek van de bron, en de bron biedt het bericht bij elke run opnieuw aan.
   Een controle op de rij die de importer eerst las, mist een bericht dat een moderator tijdens de run verbergt; de voorwaarde in de query zelf mist dat niet.
 - **Alternatieven:** een bericht met `hidden_at` vooraf uit de lijst halen (snel, maar met die kleine kans op een bericht dat net verborgen is); een tabel met verborgen sleutels (een tweede plek om bij te houden).
+- **Later:** een verborgen bericht blijft zoals het is.
+  De importer verbergt nu ook wat later bij een verborgen verhaal komt, met een tabel van verborgen verhalen; zie _Een verborgen verhaal blijft verborgen, ook voor versies die later komen_ in `importer.md` (16 december 2026).
 
 ## Het logboek van het beheer krijgt één schrijffunctie, en alleen toevoegen
 
@@ -11715,6 +11717,7 @@
 - **Nadeel:** een redacteur kan niet alleen een kop met een fout weghalen.
   Een versie die na het verbergen binnenkomt, kan het verhaal weer op de site zetten; dat lost #2147 op.
 - **Alternatieven:** knoppen per versie in "Alle versies".
+- **Later:** een versie die na het verbergen binnenkomt, is nu meteen verborgen; zie _Een verborgen verhaal blijft verborgen, ook voor versies die later komen_ in `importer.md` (16 december 2026).
 
 ## Fans staat op elke omgeving aan, zonder instelling per onderdeel
 

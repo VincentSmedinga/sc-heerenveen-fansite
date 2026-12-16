@@ -5468,3 +5468,36 @@
   Een kop over darts die ook "Heerenveen" of de tegenstander van een wedstrijd noemt, kan nog `relevant` zijn.
 - **Alternatieven:** alleen de woorden uit darts, waarmee een kop zonder zo'n woord nog op de site komt.
   Alleen `noppert` in `sharedSurnames`, waarmee elke kop over darts bij de twijfelgevallen en in de mail komt.
+
+## Een verborgen verhaal blijft verborgen, ook voor versies die later komen
+
+- **Datum:** 16 december 2026
+- **Besluit:** verbergt een redacteur een verhaal in Berichten, dan blijft het verborgen, ook voor versies die later komen (#2147).
+  Een nieuw bericht van zo'n verhaal, bij welke krant van de uitgever ook, is meteen verborgen, met de reden en de redacteur van toen.
+  "Toon weer" heft dat op.
+  "Niet plaatsen" op de pagina van de mail over twijfelgevallen verbergt alleen de berichten die er zijn.
+  Verhalen die al verborgen waren voor deze wijziging, veranderen niet.
+- **Waarom:** anders komt het verhaal terug en moet een redacteur het opnieuw verbergen.
+- **Nadeel:** een liveblog wordt vaak het verslag onder dezelfde code.
+  Van de 14 grootste verhalen in de kopie van acceptatie van 15 december 2026 begonnen er 9 als liveblog.
+  Verbergt een redacteur zo'n verhaal, dan blijft ook het verslag weg, tot iemand het weer toont.
+- **Alternatieven:** alleen verbergen wat er al is (geen migratie, maar het verhaal kan terugkomen).
+
+## De database onthoudt een verborgen verhaal in een eigen tabel, en de importer verbergt wat erbij komt
+
+- **Datum:** 16 december 2026
+- **Besluit:** `hidden_stories` heeft een rij per verborgen verhaal: een bron van het verhaal, de sleutel (`thread_key`), en de tijd, de redacteur en de reden (#2147).
+  - **Welk verhaal:** de rij telt voor elke bron van dezelfde uitgever als de bron in de rij, en zonder uitgever alleen voor die bron.
+  - **Wie schrijft:** "Verberg" in Berichten zet de rij, "Toon weer" haalt haar weg.
+    Een bericht zonder sleutel is zijn eigen verhaal, waar niets bij komt, dus dat krijgt geen rij.
+    Een verhaal heeft één rij: nog een keer "Verberg" vervangt haar.
+  - **Wat de importer verbergt:** een bericht dat nieuw is, of een andere sleutel krijgt, en zo bij een verborgen verhaal komt.
+    Dat geldt ook voor een bericht van voor de regel dat zijn sleutel pas nu krijgt.
+    Een bericht dat de sleutel al had en te zien is, laat hij zo.
+  - **Tijd:** `hidden_at` van zo'n bericht is de tijd van de redacteur, zodat Berichten zegt wanneer die het verhaal verborg.
+    De regel in het logboek heeft de tijd van de import, zonder account.
+  - **Tegelijk:** de importer leest de rijen met een slot voordat hij de berichten schrijft, en "Verberg" schrijft de rij voordat het de berichten leest.
+    Zo wacht de een op de ander en blijft geen nieuw bericht zichtbaar.
+    Heeft de importer het aangeklikte bericht intussen een andere sleutel gegeven, dan begint "Verberg" of "Toon weer" opnieuw.
+- **Waarom:** een rij per verhaal is ook er als het verhaal één bericht telt, en "Toon weer" haalt haar in één keer weg.
+- **Alternatieven:** een vlag op elk bericht, en de importer zoekt een verborgen bericht met dezelfde sleutel (dan telt ook een bericht van "Niet plaatsen", en een bericht dat per stuk verborgen is, zou latere versies verbergen); alleen bij een nieuw bericht kijken (een link die van code verandert, zet het verhaal dan terug op de site).

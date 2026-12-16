@@ -1,10 +1,11 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
+import { lockHiddenStories } from '@fansite/db/hidden-stories'
 import { countArchiveItems, listRecentItems } from '@fansite/db/queries'
-import { adminUsers, auditLog, items, sources } from '@fansite/db/schema'
-import { createTestDatabase } from '@fansite/db/test-database'
+import { adminUsers, auditLog, hiddenStories, items, sources } from '@fansite/db/schema'
+import { createTestDatabase, untilOneWaits } from '@fansite/db/test-database'
 import { asc, eq } from 'drizzle-orm'
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { createAccount } from './accounts'
 import { approveItem, hideItem } from './items'
@@ -566,21 +567,160 @@ describe('the actions on a story', () => {
   })
 })
 
-/** Waits until a transaction on this database waits for a lock that another one holds. */
-async function untilOneWaits() {
-  const check = async () => {
-    const [rows] = await database.pool.query(
-      `SELECT COUNT(*) AS waiting FROM information_schema.INNODB_TRX t
-       JOIN information_schema.PROCESSLIST p ON p.ID = t.trx_mysql_thread_id
-       WHERE p.DB = DATABASE() AND t.trx_state = 'LOCK WAIT'`,
-    )
+describe('a hidden story (#2147)', () => {
+  const remembered = async () =>
+    (await database.db.select().from(hiddenStories).orderBy(asc(hiddenStories.threadKey))).map((row) => [
+      row.sourceId,
+      row.threadKey,
+      row.hiddenReason,
+      row.hiddenBy,
+      row.hiddenAt,
+    ])
 
-    expect((rows as { waiting: number }[])[0]?.waiting).toBeGreaterThan(0)
-  }
+  const staysHidden = async () => (await stories(offSite())).map((story) => [story.title, story.staysHidden])
 
-  // The database renews what it shows of its transactions at most ten times a second, and only
-  // when nobody read it just before.
-  await vi.waitFor(check, { interval: 200, timeout: 5000 })
+  it('is remembered, also with one item, and the list says so', async () => {
+    const id = await addItem(database, ids, 'een', { publishedAt: at('10:00'), threadKey: 'een' })
+    await addItem(database, ids, 'twee', { publishedAt: at('09:00'), threadKey: 'twee' })
+
+    await hideStory(database.db, userId, id, 'Dubbel bericht', now)
+
+    expect(await remembered()).toEqual([[ids.sourceId, 'een', 'Dubbel bericht', userId, now]])
+    expect(await staysHidden()).toEqual([['Kop een', true]])
+    expect((await stories()).map((story) => story.staysHidden)).toEqual([false])
+  })
+
+  it('remembers nothing for an item without a key, to which no item is added', async () => {
+    const id = await addItem(database, ids, 'alleen')
+
+    await hideStory(database.db, userId, id, 'Fout', now)
+
+    expect(await remembered()).toEqual([])
+    expect(await staysHidden()).toEqual([['Kop alleen', false]])
+  })
+
+  it('says nothing of the sort for a story that was hidden without being remembered', async () => {
+    const id = await addItem(database, ids, 'een', { threadKey: 'een' })
+
+    await hideItem(database.db, userId, id, 'Fout', now)
+
+    expect(await staysHidden()).toEqual([['Kop een', false]])
+  })
+
+  it('is forgotten on Toon weer, whichever paper of the publisher it was remembered for', async () => {
+    const { late, other, second } = await addLiveBlog()
+    const alone = await addItem(database, second, 'ander', { threadKey: 'ander' })
+
+    await hideStory(database.db, userId, other, 'Fout', now)
+    await hideStory(database.db, userId, alone, 'Ook fout', now)
+
+    // Remembered for the other paper of the story than the number that asks to show it.
+    await database.db
+      .update(hiddenStories)
+      .set({ sourceId: second.sourceId })
+      .where(eq(hiddenStories.threadKey, 'blog'))
+
+    expect(await showStory(database.db, userId, late, now)).toBe('done')
+    expect((await remembered()).map(([, threadKey]) => threadKey)).toEqual(['ander'])
+  })
+
+  it('keeps one row per story, with the latest hide, whichever paper it was hidden from', async () => {
+    const { late, other } = await addLiveBlog()
+
+    await hideStory(database.db, userId, late, 'Fout', now)
+    await hideStory(database.db, userId, other, 'Toch dubbel', now)
+
+    expect((await remembered()).map(([, threadKey, reason]) => [threadKey, reason])).toEqual([['blog', 'Toch dubbel']])
+  })
+
+  it('remembers the story of now when the import moves the item while Verberg waits', async () => {
+    const id = await addItem(database, ids, 'een', { threadKey: 'een' })
+    let locked: () => void
+    const isLocked = new Promise<void>((resolve) => {
+      locked = resolve
+    })
+
+    // An import that holds the story and then gives the item the key of another one.
+    const meanwhile = database.db.transaction(async (transaction) => {
+      await lockHiddenStories(transaction, ids.sourceId, ['een'])
+      locked()
+      await untilOneWaits(database.pool)
+      await transaction.update(items).set({ threadKey: 'anders' }).where(eq(items.id, id))
+    })
+
+    await isLocked
+
+    await expect(hideStory(database.db, userId, id, 'Fout', now)).resolves.toBe('done')
+    await meanwhile
+
+    expect((await remembered()).map(([, threadKey]) => threadKey)).toEqual(['anders'])
+    expect(await onPages()).toBe(0)
+  })
+
+  it('writes nothing for a number that is no item', async () => {
+    expect(await hideStory(database.db, userId, 99_999, 'Fout')).toBe('missing')
+    expect(await remembered()).toEqual([])
+  })
+
+  it('waits for an import that is busy with the story, and then hides its new item too', async () => {
+    const id = await addItem(database, ids, 'een', { threadKey: 'een' })
+    const { done } = await startImport(ids)
+
+    await expect(hideStory(database.db, userId, id, 'Fout', now)).resolves.toBe('done')
+    await done
+
+    expect(await onPages()).toBe(0)
+    expect((await database.db.select().from(items)).map((item) => item.hiddenReason)).toEqual(['Fout', 'Fout'])
+  })
+
+  // With a publisher, whose sources must be looked up before the transaction of "Toon weer".
+  it('waits for that import on Toon weer too, and then shows its new item', async () => {
+    const paper = await addPaper('eerste.test')
+    const id = await addItem(database, paper, 'een', { threadKey: 'een' })
+
+    await hideStory(database.db, userId, id, 'Fout', now)
+
+    const { done } = await startImport(paper, { hiddenAt: now, hiddenBy: userId, hiddenReason: 'Fout' })
+
+    await expect(showStory(database.db, userId, id, now)).resolves.toBe('done')
+    await done
+
+    expect((await database.db.select().from(items)).map((item) => item.hiddenAt)).toEqual([null, null])
+  })
+})
+
+/**
+ * An import that is busy with the story `een` of a paper: it locks the story, stores a second
+ * item, with the hide it takes over, and holds on until another transaction waits for it.
+ * Resolves once the item is stored, and `done` once the import is over.
+ */
+async function startImport(
+  paper: Awaited<ReturnType<typeof addSource>>,
+  hide: Partial<typeof items.$inferInsert> = {},
+) {
+  let stored: () => void
+  const isStored = new Promise<void>((resolve) => {
+    stored = resolve
+  })
+
+  const done = database.db.transaction(async (transaction) => {
+    await lockHiddenStories(transaction, paper.sourceId, ['een'])
+    await transaction.insert(items).values({
+      ...paper,
+      ...hide,
+      key: 'twee',
+      publishedAt: at('11:00'),
+      threadKey: 'een',
+      title: 'Kop twee',
+      url: 'https://krant.test/twee',
+    })
+    stored()
+    await untilOneWaits(database.pool)
+  })
+
+  await isStored
+
+  return { done }
 }
 
 describe('a deadlock', () => {
@@ -610,7 +750,7 @@ describe('a deadlock', () => {
 
       await lock(transaction, high)
       locked()
-      await untilOneWaits()
+      await untilOneWaits(database.pool)
       await lock(transaction, low)
     })
 

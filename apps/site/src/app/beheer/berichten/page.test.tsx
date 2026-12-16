@@ -718,6 +718,27 @@ describe('a story of more than one item', () => {
     expect(names(html)).toEqual(['Toon weer: Live: eindstand'])
   })
 
+  it('says that the import hides new versions too', async () => {
+    const { first } = await addLiveBlog()
+
+    await hideStory(database.db, userId, first, 'Dubbel bericht')
+
+    expect(text(await render({ toon: 'niet-op-de-site' }))).toContain(
+      'Nieuwe versies van dit verhaal verbergt de import ook.',
+    )
+  })
+
+  it('does not say so of a story that was hidden without being remembered', async () => {
+    const id = await addItem(database, ids, 'een', { threadKey: 'een' })
+
+    await hideItem(database.db, userId, id, 'Fout in het bericht')
+
+    const html = text(await render({ toon: 'niet-op-de-site' }))
+
+    expect(html).toContain('Reden: Fout in het bericht')
+    expect(html).not.toContain('Nieuwe versies van dit verhaal')
+  })
+
   it('stays on the site, without Toon weer, while one item of it is', async () => {
     const { second } = await addLiveBlog()
 

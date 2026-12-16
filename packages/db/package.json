@@ -19,6 +19,7 @@
     "./clubs": "./src/clubs.ts",
     "./doubtful-mail": "./src/doubtful-mail.ts",
     "./env": "./src/env.ts",
+    "./hidden-stories": "./src/hidden-stories.ts",
     "./lock": "./src/lock.ts",
     "./match-changes": "./src/match-changes.ts",
     "./match-conflict-mail": "./src/match-conflict-mail.ts",

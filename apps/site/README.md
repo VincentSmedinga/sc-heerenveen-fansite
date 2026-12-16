@@ -1521,6 +1521,10 @@ Bij een verhaal dat niet op de site staat en een verborgen bericht heeft, staat 
 Alle formulieren zijn gewone posts van een serveractie (`actions.ts`), dus ze werken zonder JavaScript.
 Elke actie geldt voor alle berichten van het verhaal, en welke dat zijn leest de server uit de database (`findStoryItems`).
 Een bericht dat al verborgen was, houdt zijn eigen reden.
+"Verberg" onthoudt het verhaal ook in `hidden_stories`, zodat de import nieuwe versies verbergt, en "Toon weer" vergeet het (#2147).
+Geeft de import het bericht een andere sleutel terwijl een van de twee wacht, dan begint die opnieuw (`changeStory`).
+Bij zo'n verhaal staat er "Nieuwe versies van dit verhaal verbergt de import ook.".
+Een verhaal dat eerder verborgen was, en een bericht zonder sleutel, hebben die regel niet.
 
 - De reden is een keuze uit de lijst van `hideReasons` in `src/beheer/hide-reasons.ts`, of "Anders" met een tekst van hoogstens 300 tekens.
   Het veld "Toelichting" staat verborgen tot "Anders" gekozen is, en dat vraagt JavaScript; de vaste redenen werken er ook zonder.

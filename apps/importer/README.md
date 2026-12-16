@@ -301,6 +301,7 @@ Zo komt een bericht in de database ([`src/read-feed.ts`](src/read-feed.ts)):
   Een bron krijgt pas een `publisher` als de feeds van die bronnen bewezen dezelfde artikelen delen, met een sleutel die ze herkent.
   De importer bewaart elke versie en verwijdert er geen; de site toont de laatste (zie de [README van de database](../../packages/db/README.md), _De versies van een verhaal_).
   Bij elke import van een bron met een regel krijgt een bericht dat de sleutel nog mist hem uit wat we van het bericht bewaren, ook als de feed niet gewijzigd is (`backfillThreadKeys` in [`src/import-feeds.ts`](src/import-feeds.ts)); een verborgen bericht blijft zoals het is.
+  Komt een bericht zo bij een verborgen verhaal, dan verbergt de import het (zie _Een verborgen verhaal_).
   Een bekend bericht dat de sleutel krijgt of verliest, telt als gewijzigd.
 - **Te lang:** een kop van meer dan 500 tekens, een link van meer dan 2048 of een sleutel van meer dan 700 slaat de adapter over, in plaats van hem af te kappen.
 - **Bijwerken:** een nieuw bericht komt erbij.
@@ -309,6 +310,9 @@ Zo komt een bericht in de database ([`src/read-feed.ts`](src/read-feed.ts)):
   We bewaren geen eerdere koppen.
   Een bericht dat een redacteur in het beheer verborg (`items.hidden_at`), blijft zoals het is: de kop, de link, de tijd, de betaalmuur en `last_seen_at` veranderen niet, ook niet als de bron het bericht opnieuw aanbiedt of verandert, en het telt als ongewijzigd.
   De voorwaarde staat in de query zelf (`unlessHidden` in [`src/import-feeds.ts`](src/import-feeds.ts)), dus ook een bericht dat tijdens een run wordt verborgen, blijft ongemoeid.
+- **Een verborgen verhaal:** een bericht dat nieuw is, of een andere sleutel krijgt, en zo bij een verhaal komt dat een redacteur verborg (`hidden_stories`), is meteen verborgen.
+  Dat geldt voor elke krant van de uitgever, met de reden, de redacteur en de tijd van de redacteur, en een regel in het logboek van het beheer zonder account.
+  Zo komt het niet op de site en niet in de mail over twijfelgevallen (zie de [README van de database](../../packages/db/README.md), _Een bericht verbergen_).
 - **ETag en Last-Modified:** de adapter bewaart ze in dezelfde transactie als de berichten.
   Lukt het bewaren of lezen niet, dan blijven de oude waarden staan en vraagt de volgende run de hele feed opnieuw.
   Is de feed niet gewijzigd, dan doet de adapter verder niets.
