@@ -55,7 +55,7 @@ describe('the state of the card of the Uitblinker on Fans', () => {
     expect(uitblinkerCardState(open, undefined, now)).toEqual({
       action: { href: '/fans/uitblinker', label: 'Naar de Uitblinker', type: 'link' },
       lines: ['Geef de spelers van de laatste wedstrijd een cijfer.'],
-      tag: { text: 'Open tot do 20:00', tone: 'open' },
+      tag: { text: 'Open tot donderdag 20:00', tone: 'open' },
     })
   })
 

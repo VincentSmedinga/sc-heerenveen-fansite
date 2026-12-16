@@ -23,6 +23,7 @@ import { hideStory, showStory } from '#src/beheer/stories'
 import { addItem, addSource } from '#src/beheer/test-items'
 import { supporterKind } from '#src/fans/supporter-login'
 import { formatNewsTime } from '#src/news'
+import { seen } from '#src/test-spoken'
 
 import {
   submitDoubtfulApprove,
@@ -494,9 +495,9 @@ describe('a hidden story', () => {
     return { item, mail: await addMail('2026-12-13 07:00', item), userId: await logInAs('editor') }
   }
 
-  /** What the page says of a line of a hidden story, without the tags of the link. */
+  /** What the page says of a line of a hidden story, as it is on screen. */
   const sentences = (html: string) =>
-    [...html.replaceAll(/<\/?a[^>]*>/g, '').matchAll(/Het verhaal is verborgen op [^<]*/g)].map(([found]) => found)
+    [...seen(html).matchAll(/Het verhaal is verborgen op .*?“Toon weer”\./g)].map(([found]) => found)
 
   /** The names of the buttons of the lines. */
   const lineButtons = async (mail: number) => buttonNames(await render(mail))

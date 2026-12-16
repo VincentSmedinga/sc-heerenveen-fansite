@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Squad } from '#src/search'
 
 import { getSquad, searchSite } from '#src/search'
+import { heard, seen } from '#src/test-spoken'
 import { withoutIcons } from '#src/without-icons'
 
 import SearchPage, { generateMetadata } from './page'
@@ -184,7 +185,8 @@ describe('the page Zoeken with a search', () => {
     expect(html).toContain('<span>Testpodcast</span>')
     expect(html).toContain('<span>aflevering 120</span>')
     expect(html).toContain('<span>49 min</span>')
-    expect(html).toContain('za 12:00')
+    expect(seen(html)).toContain('za 12:00')
+    expect(heard(html)).toContain('zaterdag 12:00')
   })
 
   it('shows an article as a line with its title, "Van de redactie" and the date, linking to its own page', async () => {

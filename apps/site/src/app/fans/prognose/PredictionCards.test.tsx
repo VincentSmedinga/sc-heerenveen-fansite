@@ -34,7 +34,7 @@ describe('the card of the match to predict', () => {
     const html = open()
 
     expect(html).toMatch(/<h2[^>]*>Volgende wedstrijd<span class="hf-visually-hidden">: FC Twente<\/span><\/h2>/)
-    expect(html).toMatch(/hf-tag-open[^>]*>Open tot za 16:45</)
+    expect(html).toMatch(/hf-tag-open[^>]*>Open tot zaterdag 16:45</)
     expect(html).toContain('sc Heerenveen')
     expect(html).toContain('FC Twente')
     expect(html).toContain('hf-card-game-prognose')

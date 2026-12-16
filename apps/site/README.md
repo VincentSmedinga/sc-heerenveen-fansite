@@ -256,6 +256,7 @@ Bovenaan de hoofdkolom staat de kaart "Van de redactie": het nieuwste artikel va
 Daaronder staat het blok "Laatste nieuws": de berichten van de laatste 3 dagen (de 72 uur tot nu) van de bronnen die aanstaan, het nieuwste eerst, in één lijst zonder kop per dag: minstens 5 (de 5 nieuwste, hoe oud ook) en hoogstens 20.
 Direct onder de kop staat een regel in de stijl `meta`, zoals "15 artikelen over de laatste 3 dagen": het aantal koppen in de lijst en de ouderdom van de oudste in hele dagen, naar boven afgerond (minstens 1), met "1 artikel" en "de laatste dag" in het enkelvoud.
 Een bericht is een `NewsItem` uit het designsysteem: links de korte dag en de tijd, zoals "wo 14:05" (op een smalle regel boven de kop), dan de kop als link naar de bron, en daaronder de bronnaam en, achter een betaalmuur, "voor abonnees".
+Een schermlezer hoort daar de hele dag, "woensdag 14:05": `Time` uit het designsysteem doet dat, bij elk bericht, elke discussie en elke aflevering.
 Zijn er geen berichten, dan staat er een tekst voor bezoekers, zonder die regel.
 Onder de lijst staat de link "Al het nieuws" naar `/nieuws` (zie _De nieuwspagina_): ouder nieuws is daarvoor.
 De aantallen staan op één plek in `src/items-per-card.ts`: `fewestHeadlines` (5) en `mostHeadlines` (20), uit `listSizes`, en `headlineWindowDays` (3).
@@ -2051,7 +2052,7 @@ Zo staan de spellen voor en na het inloggen op dezelfde plek.
 Op een telefoon staat alles in één kolom, in dezelfde volgorde, met overal dezelfde ruimte tussen de kaarten.
 Elk spel heeft een lezer die zegt wat er op zijn kaart staat: `read-game-cards.ts` en `uitblinker-card.ts`.
 Of de Prognose en Fjouwer open zijn, zegt `readOpenGame` (`src/fans/open-games.ts`), dezelfde regel als op de homepage en Wedstrijden.
-De Tag zegt "Open tot za 16:45" (met het moment waarop het spel sluit), "Nog te doen", "Gesloten" of "Nog niet open".
+De Tag zegt "Open tot zaterdag 16:45" (met het moment waarop het spel sluit), "Nog te doen", "Gesloten" of "Nog niet open".
 Iedereen ziet de wedstrijd, het aantal fans (`src/fans/game-counts.ts`) en de bovenste drie van de stand van dit seizoen of jaar.
 Een fan die is ingelogd en mee mag doen, ziet ook wat van die fan is, en een knop zolang er iets te doen is.
 Een geblokkeerd account ziet wat een bezoeker ziet.

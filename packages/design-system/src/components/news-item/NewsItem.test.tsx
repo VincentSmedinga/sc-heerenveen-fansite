@@ -57,11 +57,19 @@ describe('NewsItem', () => {
 
   it('shows the short day and the time as they are given, with the full time in a time element', () => {
     render(<NewsItem {...props} />)
-    const time = screen.getByText('wo 14:05')
+    const time = document.querySelector('time')!
 
-    expect(time.tagName).toBe('TIME')
     expect(time.getAttribute('datetime')).toBe('2026-10-21T12:05:00Z')
     expect(time.className).toBe('hf-meta hf-news-item-time')
+  })
+
+  it('shows the short day and gives a screen reader the full one, once', () => {
+    render(<NewsItem {...props} />)
+    const time = document.querySelector('time')!
+
+    expect(time.querySelector('[aria-hidden="true"]')?.textContent).toBe('wo')
+    expect(time.querySelector('.hf-visually-hidden')?.textContent).toBe('woensdag')
+    expect(time.textContent).toBe('wowoensdag 14:05')
   })
 
   it('puts the time before the headline, as it is on the screen', () => {
@@ -160,8 +168,9 @@ describe('NewsItem', () => {
     const { container } = render(<NewsItem {...props} paywalled />)
     const hidden = container.querySelectorAll('[aria-hidden="true"]')
 
-    expect([...hidden].map((element) => element.tagName)).toEqual(['svg', 'SPAN'])
-    expect(hidden[1]?.textContent).toBe('·')
+    // The short day, which a screen reader gets in full, the icon and the dot.
+    expect([...hidden].map((element) => element.tagName)).toEqual(['SPAN', 'svg', 'SPAN'])
+    expect(hidden[2]?.textContent).toBe('·')
   })
 
   it('draws an icon for a link to another site next to the source, in the colour of the text', () => {
@@ -202,6 +211,9 @@ describe('NewsItem', () => {
       'DIV',
       'DIV',
       'TIME',
+      // The short day and, for a screen reader, the full one.
+      'SPAN',
+      'SPAN',
       'DIV',
       'A',
       'P',

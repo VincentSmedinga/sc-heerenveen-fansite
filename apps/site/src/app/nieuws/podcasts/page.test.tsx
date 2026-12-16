@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PodcastPage as Content } from '#src/podcasts'
 
 import { getPodcastPage } from '#src/podcasts'
+import { heard, seen } from '#src/test-spoken'
 import { withoutIcons } from '#src/without-icons'
 
 import PodcastsPage, { generateMetadata } from './page'
@@ -108,7 +109,8 @@ describe('the page Podcasts', () => {
     expect(html).toContain('href="https://omny.test/shows/abe/12"')
     expect(html).toContain('href="https://camataru.test/e/1/"')
     expect(html).toContain('Radio Camataru')
-    expect(html).toContain('do 12:00')
+    expect(seen(listOf(html))).toContain('do 12:00')
+    expect(heard(listOf(html))).toContain('donderdag 12:00')
     expect(html).toContain('6 okt 2021')
     expect(html).not.toContain('target=')
   })
@@ -243,7 +245,8 @@ describe('the podcasts that are chosen', () => {
     const html = await render()
 
     expect(listOf(html).match(/<span>Omroep Abe<\/span>/g)).toHaveLength(1)
-    expect(html).not.toContain('hf-visually-hidden')
+    // The only hidden words are the full days before the times.
+    expect(html).not.toContain('class="hf-visually-hidden">Omroep Abe')
   })
 
   it('names two podcasts in the heading with "en", and shows the name on each line, as more than one podcast is in the list', async () => {

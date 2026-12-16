@@ -15,8 +15,8 @@ export type TagProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'> & {
   /**
    * `attention` is red, for what is missing or has to be done. `highlight` is blue with a pale
    * fill, for what has changed or deserves a look. `neutral` is quiet, for a fact. `open` is
-   * green, for what is open ("Open tot za 16:45"), `todo` is amber, for what the reader still
-   * has to do ("Nog te doen"), and `closed` is grey, for what is over ("Gesloten").
+   * green, for what is open ("Open tot zaterdag 16:45"), `todo` is amber, for what the reader
+   * still has to do ("Nog te doen"), and `closed` is grey, for what is over ("Gesloten").
    */
   tone?: (typeof tagTones)[number]
 }

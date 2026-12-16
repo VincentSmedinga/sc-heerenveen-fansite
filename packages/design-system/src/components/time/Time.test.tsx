@@ -29,6 +29,53 @@ describe('Time', () => {
     expect(container.firstElementChild?.className).toBe('extra')
   })
 
+  // What a screen reader gets: the text without what is hidden from it.
+  const spoken = (element: Element) => {
+    const copy = element.cloneNode(true) as Element
+    copy.querySelectorAll('[aria-hidden="true"]').forEach((hidden) => hidden.remove())
+
+    return copy.textContent
+  }
+
+  // What is on screen: the text without what is hidden from the eye.
+  const seen = (element: Element) => {
+    const copy = element.cloneNode(true) as Element
+    copy.querySelectorAll('.hf-visually-hidden').forEach((hidden) => hidden.remove())
+
+    return copy.textContent
+  }
+
+  it.each([
+    ['ma', 'maandag'],
+    ['di', 'dinsdag'],
+    ['wo', 'woensdag'],
+    ['do', 'donderdag'],
+    ['vr', 'vrijdag'],
+    ['za', 'zaterdag'],
+    ['zo', 'zondag'],
+  ])('gives a screen reader the full day for "%s" before a time, once, and shows the short one', (short, full) => {
+    const { container } = render(<Time dateTime="2026-12-16T13:05:00Z">{`${short} 14:05`}</Time>)
+    const time = container.firstElementChild!
+
+    expect(spoken(time)).toBe(`${full} 14:05`)
+    expect(seen(time)).toBe(`${short} 14:05`)
+  })
+
+  it('finds the day before a time after other words too', () => {
+    const { container } = render(<Time dateTime="2026-12-16T13:05:00Z">{'op wo\u00a014:05'}</Time>)
+
+    expect(spoken(container.firstElementChild!)).toBe('op woensdag\u00a014:05')
+  })
+
+  it.each(['za 21 nov 20:00', 'wo 21 okt', '12 dec 2026', '13:28', 'Enzo 14:05', 'vanavond om 20:00'])(
+    'leaves "%s" as it is',
+    (text) => {
+      const { container } = render(<Time dateTime="2026-12-16">{text}</Time>)
+
+      expect(container.firstElementChild?.innerHTML).toBe(text)
+    },
+  )
+
   it('needs a dateTime', () => {
     // @ts-expect-error A time without a date or a time for machines is plain text.
     const element = <Time>24 oktober 2026</Time>

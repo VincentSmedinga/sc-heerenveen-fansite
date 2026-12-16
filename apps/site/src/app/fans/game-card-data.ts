@@ -29,7 +29,7 @@ export type GameCardData = {
   winner?: { count: string; star?: { average: string; line: string; name: string } }
 }
 
-/** The tag of a game that is open, with the moment it closes: "Open tot za 16:45". */
+/** The tag of a game that is open, with the moment it closes: "Open tot zaterdag 16:45". */
 export const openTag = (closesAt: Date, now: Date) => ({ text: deadlineText(closesAt, now), tone: 'open' }) as const
 
 export const todoTag = { text: 'Nog te doen', tone: 'todo' } as const

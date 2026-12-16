@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import { GameStatusCard } from './GameStatusCard'
 
-const tag = { text: 'Open tot za 16:45', tone: 'open' } as const
+const tag = { text: 'Open tot zaterdag 16:45', tone: 'open' } as const
 
 describe('GameStatusCard', () => {
   it('is named by an h2, carries the watermark of its game and says how it stands', () => {
@@ -22,7 +22,7 @@ describe('GameStatusCard', () => {
 
     expect(card.className).toContain('hf-card-game-prognose')
     expect(screen.getByRole('heading', { level: 2, name: 'Prognose' })).toBeDefined()
-    expect(screen.getByText('Open tot za 16:45').className).toContain('hf-tag-open')
+    expect(screen.getByText('Open tot zaterdag 16:45').className).toContain('hf-tag-open')
     expect(screen.getByText('48 fans voorspelden al.')).toBeDefined()
     expect(screen.getByRole('link', { name: 'Naar de Prognose' }).getAttribute('href')).toBe('/fans/prognose')
   })

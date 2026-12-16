@@ -21,7 +21,7 @@ export const groupId = (line: FjouwerLine) => `fjouwer-${lineWords[line].plural}
 export type FjouwerFormState = {
   errors: PickErrors
   failure?: 'closed'
-  /** Set when the four was stored, with the moment it closes in words ("za 16:45"). */
+  /** Set when the four was stored, with the moment it closes in words ("zaterdag 16:45"). */
   saved?: { until: string }
   /** The ids of the players that were ticked, as the form sent them. */
   values: string[]
@@ -35,7 +35,7 @@ export const emptyFjouwerState = (values: string[]): FjouwerFormState => ({
 /** The words of a form that was submitted after the match closed. */
 export const closedMessage = 'Deze wedstrijd is al begonnen of het formulier is dicht. Je vier is niet opgeslagen.'
 
-/** The notice above a stored form: "Je vier staan. Je kunt ze wijzigen tot za 16:45." */
+/** The notice above a stored form: "Je vier staan. Je kunt ze wijzigen tot zaterdag 16:45." */
 export const savedMessage = (until: string) => `Je vier staan. Je kunt ze wijzigen tot ${until}.`
 
 /** The line under the match while the hour of the kick-off is not known. */

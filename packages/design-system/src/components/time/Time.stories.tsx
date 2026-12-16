@@ -12,6 +12,7 @@ const meta = preview.meta({
         component: [
           'Een datum of een tijd, zodat een browser of zoekmachine hem ook als datum leest.',
           'Je zet in `dateTime` de waarde voor machines, zoals `2026-10-24`, en als tekst de datum of tijd zoals een lezer hem wil zien.',
+          'Staat een korte weekdag direct voor een tijd, zoals "wo 14:05", dan hoort een schermlezer de hele dag.',
         ].join('\n'),
       },
       page: ControlsDocsPage,

@@ -15,6 +15,7 @@ import { MatchLines } from '../MatchViews'
 import { getLatestEpisodes } from '../podcasts'
 import { getLiveReports, getPreviewAddresses, getReportAddresses } from '../report-data'
 import { matchData } from '../test-matches'
+import { heard, seen, timesOf } from '../test-spoken'
 import { withoutIcons } from '../without-icons'
 import HomePage, { generateMetadata } from './page'
 
@@ -261,7 +262,7 @@ describe('the homepage', () => {
 
     expect(html).toMatch(
       new RegExp(
-        '<li><div class="hf-news-item"><div class="hf-news-item-layout"><time class="hf-meta hf-news-item-time" dateTime="2026-10-22T08:15:00.000Z">do 10:15</time>' +
+        '<li><div class="hf-news-item"><div class="hf-news-item-layout"><time class="hf-meta hf-news-item-time" dateTime="2026-10-22T08:15:00.000Z"><span aria-hidden="true">do</span><span class="hf-visually-hidden">donderdag</span> 10:15</time>' +
           '<div class="hf-news-item-body"><a class="hf-headline hf-news-item-headline" href="https://testkrant.test/heerenveen-testclub">Heerenveen houdt Testclub op afstand</a>' +
           '<p class="hf-meta hf-news-item-meta"><span>Testkrant</span><svg [^>]*aria-hidden="true"[^>]*>.*?</svg></p></div></div></div></li>',
       ),
@@ -273,12 +274,16 @@ describe('the homepage', () => {
 
     const html = await render()
 
-    expect(html).toContain(
-      '<time class="hf-meta hf-news-item-time" dateTime="2026-10-21T12:05:00.000Z">wo 14:05</time>',
-    )
-    expect(html).toContain(
-      '<time class="hf-meta hf-news-item-time" dateTime="2026-10-21T09:00:00.000Z">wo 11:00</time>',
-    )
+    expect(timesOf(html)).toContainEqual({
+      dateTime: '2026-10-21T12:05:00.000Z',
+      heard: 'woensdag 14:05',
+      seen: 'wo 14:05',
+    })
+    expect(timesOf(html)).toContainEqual({
+      dateTime: '2026-10-21T09:00:00.000Z',
+      heard: 'woensdag 11:00',
+      seen: 'wo 11:00',
+    })
   })
 
   it('shows the weekday and the date, with no time, for an item from before the last seven days, and the weekday and the time for the six days before today', async () => {
@@ -290,7 +295,11 @@ describe('the homepage', () => {
 
     const html = await render()
 
-    expect(html).toContain('dateTime="2026-10-17T07:30:00.000Z">za 09:30</time>')
+    expect(timesOf(html)).toContainEqual({
+      dateTime: '2026-10-17T07:30:00.000Z',
+      heard: 'zaterdag 09:30',
+      seen: 'za 09:30',
+    })
     expect(html).toContain('dateTime="2026-10-16T12:05:00.000Z">vr 16 okt</time>')
     expect(html).toContain('dateTime="2026-10-10T21:59:00.000Z">za 10 okt</time>')
   })
@@ -557,7 +566,8 @@ describe('the podcast episodes on the homepage', () => {
 
     const html = await renderEpisodes()
 
-    expect(html).toContain('do 12:00')
+    expect(seen(html)).toContain('do 12:00')
+    expect(heard(html)).toContain('donderdag 12:00')
     expect(html).toContain('vr 16 okt')
     expect(html).toContain('do 15 okt')
   })
@@ -683,7 +693,11 @@ describe('the discussions in the sidebar of the homepage', () => {
     const html = await renderDiscussions()
 
     expect(html).toContain('<time dateTime="2026-10-23T11:28:21.000Z">13:28</time>')
-    expect(html).toContain('<time dateTime="2026-10-21T19:45:00.000Z">wo 21:45</time>')
+    expect(timesOf(html)).toContainEqual({
+      dateTime: '2026-10-21T19:45:00.000Z',
+      heard: 'woensdag 21:45',
+      seen: 'wo 21:45',
+    })
     expect(html).toContain('<time dateTime="2026-10-10T08:10:00.000Z">za 10 okt</time>')
   })
 
