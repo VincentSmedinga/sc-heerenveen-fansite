@@ -5501,3 +5501,11 @@
     Heeft de importer het aangeklikte bericht intussen een andere sleutel gegeven, dan begint "Verberg" of "Toon weer" opnieuw.
 - **Waarom:** een rij per verhaal is ook er als het verhaal één bericht telt, en "Toon weer" haalt haar in één keer weg.
 - **Alternatieven:** een vlag op elk bericht, en de importer zoekt een verborgen bericht met dezelfde sleutel (dan telt ook een bericht van "Niet plaatsen", en een bericht dat per stuk verborgen is, zou latere versies verbergen); alleen bij een nieuw bericht kijken (een link die van code verandert, zet het verhaal dan terug op de site).
+- **Later:** de import zet eerst de sloten op alle verhalen van een feed, en schrijft daarna de berichten (16 december 2026, #2160).
+  Dat geldt ook voor een verhaal waar niets bij komt, en voor het verhaal dat een bericht verlaat.
+  Daarvóór ging het per portie van 500 berichten.
+  Vanaf de tweede portie vroeg de import dan een slot op een verhaal terwijl hij al sloten op berichten had.
+  Zo kon een grotere feed met "Verberg" of "Toon weer" in een deadlock komen.
+  De andere keuzes waren: opnieuw proberen na een deadlock (die blijft dan ontstaan), een transactie per portie (bij een fout is een feed half bewaard) en niets doen.
+  Eén geval blijft over: "Toon weer" van een verhaal zonder rij wacht niet op de import en kan met hem in een deadlock komen.
+  Breekt MariaDB dan de actie van de redacteur af, dan probeert de site die opnieuw.

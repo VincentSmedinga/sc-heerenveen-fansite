@@ -313,6 +313,8 @@ Zo komt een bericht in de database ([`src/read-feed.ts`](src/read-feed.ts)):
 - **Een verborgen verhaal:** een bericht dat nieuw is, of een andere sleutel krijgt, en zo bij een verhaal komt dat een redacteur verborg (`hidden_stories`), is meteen verborgen.
   Dat geldt voor elke krant van de uitgever, met de reden, de redacteur en de tijd van de redacteur, en een regel in het logboek van het beheer zonder account.
   Zo komt het niet op de site en niet in de mail over twijfelgevallen (zie de [README van de database](../../packages/db/README.md), _Een bericht verbergen_).
+  De importer zet eerst een slot op alle verhalen van een feed, en schrijft daarna de berichten.
+  "Verberg" vraagt zijn sloten in dezelfde volgorde, dus de een wacht op de ander.
 - **ETag en Last-Modified:** de adapter bewaart ze in dezelfde transactie als de berichten.
   Lukt het bewaren of lezen niet, dan blijven de oude waarden staan en vraagt de volgende run de hele feed opnieuw.
   Is de feed niet gewijzigd, dan doet de adapter verder niets.
