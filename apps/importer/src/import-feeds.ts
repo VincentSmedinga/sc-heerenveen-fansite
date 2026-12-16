@@ -942,7 +942,8 @@ async function storeDiscussions(db: Executor, feed: StoredFeed, found: ForumDisc
  *
  * An item that is new, or that gets another key of a story, and whose story an editor hid
  * (`hidden_stories`) is hidden before the transaction ends, with the editor's reason, account
- * and time, and a line in the log of the admin.
+ * and time, and a line in the log of the admin. Every story of the feed is locked before the
+ * first item is written.
  *
  * Every item gets its relevance: `relevant` for a feed without a filter, and for an item that a
  * feed without a filter of the same source offers (it stays with that feed, whichever runs
@@ -980,6 +981,14 @@ async function storeItems(
         )
       : new Set<number>()
 
+  // The items that join a story: new ones, and ones whose key changed. By their own key, with
+  // the key of the story they join.
+  const joining = new Map<string, string>()
+  // Every story of the feed: the one each item is of now, and the one it was of.
+  const stories = new Set<string>()
+  const batches = []
+
+  // The whole feed is worked out before any of it is written: its stories are locked first.
   for (const batch of chunks(found, batchSize)) {
     const known = new Map(
       (
@@ -998,9 +1007,6 @@ async function storeItems(
       ).map((row) => [row.key, row]),
     )
 
-    // The items that join a story in this batch: new ones, and ones whose key changed. By
-    // their own key, with the key of the story they join.
-    const joining = new Map<string, string>()
     const rows = batch.map((item) => {
       const before = known.get(item.key)
       const offered = item.publishedAt ?? before?.publishedAt ?? now
@@ -1022,6 +1028,12 @@ async function storeItems(
           : 'relevant'
 
       relevance[itemRelevance]++
+
+      for (const story of [threadKey, before?.threadKey]) {
+        if (typeof story === 'string') {
+          stories.add(story)
+        }
+      }
 
       // Also an item that was hidden when we read it: an editor can show it before the write
       // below. One that is still hidden then stays as it is.
@@ -1066,10 +1078,16 @@ async function storeItems(
       }
     })
 
-    // Read before the items are written, so this run and an editor who hides at this moment
-    // lock in the same order: the stories first, then the items.
-    const hides = await lockHiddenStories(db, feed.sourceId, [...new Set(joining.values())])
+    batches.push(rows)
+  }
 
+  // All stories of the feed, before the first item is written, so this run and an editor who
+  // hides or shows one at this moment lock in the same order: the stories, then the items. Also
+  // a story that gets nothing new: its items can be in two batches. In one statement, not in
+  // batches, so the rows are locked in the order of the index, as by the page of a mail.
+  const hides = await lockHiddenStories(db, feed.sourceId, [...stories])
+
+  for (const rows of batches) {
     // The key is unique, so an item that another run added in the meantime is updated instead
     // of added twice. A hidden item keeps every column: the condition is in the statement, so
     // an item that an editor hides while this run is busy is left alone too, which a check on
@@ -1101,7 +1119,7 @@ async function storeItems(
           eq(items.sourceId, feed.sourceId),
           inArray(
             items.key,
-            batch.map((item) => item.key),
+            rows.map((row) => row.key),
           ),
         ),
       )

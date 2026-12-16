@@ -66,9 +66,10 @@ export async function lockEveryHiddenStory(db: Pick<Database, 'select'>) {
 
 /**
  * The hidden stories among these keys of a source, by key. It locks what it reads, also where
- * there is no row: an editor who hides such a story waits until the transaction is over, and
- * then sees its new items. It is also not held to what the transaction has seen so far, so a
- * hide of a moment ago is found.
+ * there is no row: an editor who writes a row for such a story waits until the transaction is
+ * over, and then sees its new items. "Verberg" and "Toon weer" both write one, because removing
+ * a row that isn't there waits for nobody. It is also not held to what the transaction has seen
+ * so far, so a hide of a moment ago is found.
  */
 export async function lockHiddenStories(
   db: Pick<Database, 'select'>,

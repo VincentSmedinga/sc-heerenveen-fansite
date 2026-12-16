@@ -3,7 +3,12 @@ import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
 import { newLines } from '@fansite/db/doubtful-mail'
-import { forgetHiddenStory, lockHiddenStories, rememberHiddenStory } from '@fansite/db/hidden-stories'
+import {
+  forgetHiddenStory,
+  lockEveryHiddenStory,
+  lockHiddenStories,
+  rememberHiddenStory,
+} from '@fansite/db/hidden-stories'
 import { countArchiveItems, listArchivePage, listRecentItems } from '@fansite/db/queries'
 import {
   adminUsers,
@@ -2698,6 +2703,151 @@ describe('the versions of a story', () => {
       expect((await newLines(database.db, later)).map((line) => line.title)).toEqual([
         'Ongeluk op de A7 bij Heerenveen',
       ])
+    })
+
+    describe('during an import of the feed', () => {
+      // With one item before them these fill the first batch of 500, so what comes after them
+      // is in the second.
+      const fillers = Array.from({ length: 499 }, (_, index) => entry(`ander-${index}`))
+      const first = version('aaaa1111', 'bal-rolt', morning)
+      const next = version('aaaa1111', 'eindstand', noon)
+
+      type Transaction = Parameters<Parameters<typeof database.db.transaction>[0]>[0]
+
+      /**
+       * Imports the feed during an action of an editor, which locks as "Verberg" and "Toon
+       * weer" do: the story first, and the items only once the import waits.
+       */
+      async function importDuring(
+        feed: Awaited<ReturnType<typeof addFeed>>,
+        body: string,
+        story: (transaction: Transaction) => Promise<unknown>,
+        item: (transaction: Transaction) => Promise<unknown>,
+      ) {
+        let locked: () => void
+        const isLocked = new Promise<void>((resolve) => {
+          locked = resolve
+        })
+        const action = database.db.transaction(async (transaction) => {
+          await story(transaction)
+          locked()
+          await untilOneWaits(database.pool)
+          await item(transaction)
+        })
+
+        await isLocked
+
+        const [report] = await Promise.all([importBody(feed, body, secondRun), action])
+
+        return report
+      }
+
+      /** The two steps of "Verberg" on the story of the feed, for `importDuring`. */
+      const verbergOf = async (feed: Awaited<ReturnType<typeof addFeed>>) => {
+        const hide = { hiddenAt, hiddenBy: await addEditor(), hiddenReason: reason }
+
+        return {
+          item: (id: number) => (transaction: Transaction) =>
+            transaction.update(items).set(hide).where(eq(items.id, id)),
+          story: (transaction: Transaction) =>
+            rememberHiddenStory(transaction, { sourceId: feed.sourceId, threadKey: '~aaaa1111' }, hide),
+        }
+      }
+
+      it('lets "Verberg" finish in a feed of 501 items, and hides the new version in the second batch', async () => {
+        const feed = await addPaper('www.ad.nl')
+
+        await importBody(feed, feedWith(first, ...fillers))
+
+        const stored = await storedByTitle('bal-rolt')
+        const verberg = await verbergOf(feed)
+
+        const report = await importDuring(
+          feed,
+          feedWith(first, ...fillers, next),
+          verberg.story,
+          verberg.item(stored!.id),
+        )
+
+        expect(report).toMatchObject({ added: 1, kind: 'imported', unchanged: 500, updated: 0 })
+        expect(await storedByTitle('bal-rolt')).toMatchObject({ hiddenReason: reason })
+        expect(await storedByTitle('eindstand')).toMatchObject({ hiddenReason: reason })
+        expect(await logged()).toMatchObject([{ action: 'item.hide', userId: null }])
+      })
+
+      it('lets "Toon weer" finish in a feed of 501 items, and shows the new version in the second batch', async () => {
+        const feed = await addPaper('www.ad.nl')
+
+        await importBody(feed, feedWith(first, ...fillers))
+        await hide('~aaaa1111')
+
+        const stored = await storedByTitle('bal-rolt')
+
+        const report = await importDuring(
+          feed,
+          feedWith(first, ...fillers, next),
+          (transaction) => forgetHiddenStory(transaction, { sourceIds: [feed.sourceId], threadKey: '~aaaa1111' }),
+          (transaction) =>
+            transaction
+              .update(items)
+              .set({ hiddenAt: null, hiddenBy: null, hiddenReason: null })
+              .where(eq(items.id, stored!.id)),
+        )
+
+        expect(report).toMatchObject({ added: 1, kind: 'imported', unchanged: 500, updated: 0 })
+        expect(await storedByTitle('bal-rolt')).toMatchObject({ hiddenAt: null })
+        expect(await storedByTitle('eindstand')).toMatchObject({ hiddenAt: null })
+        expect(await logged()).toEqual([])
+      })
+
+      it('waits for "Verberg" of a story with old items in both batches before it writes one', async () => {
+        const feed = await addPaper('www.ad.nl')
+        const body = feedWith(first, ...fillers, next)
+
+        await importBody(feed, body)
+
+        const stored = await storedByTitle('bal-rolt')
+        const verberg = await verbergOf(feed)
+
+        const report = await importDuring(feed, body, verberg.story, verberg.item(stored!.id))
+
+        expect(report).toMatchObject({ added: 0, kind: 'imported', unchanged: 501 })
+        expect(await storedByTitle('bal-rolt')).toMatchObject({ hiddenReason: reason })
+        expect(await logged()).toEqual([])
+      })
+
+      // The mail locks every remembered story first, also one whose items it doesn't decide on.
+      it('lets a decision on the page of a mail finish in a feed of 501 items', async () => {
+        const feed = await addPaper('www.ad.nl')
+
+        await importBody(feed, feedWith(first, ...fillers))
+        await hide('~aaaa1111')
+
+        const mailed = await storedByTitle('Kop ander-0')
+
+        await importDuring(feed, feedWith(first, ...fillers, next), lockEveryHiddenStory, (transaction) =>
+          transaction.update(items).set({ hiddenAt }).where(eq(items.id, mailed!.id)),
+        )
+
+        expect(await storedByTitle('Kop ander-0')).toMatchObject({ hiddenAt })
+        expect(await storedByTitle('eindstand')).toMatchObject({ hiddenReason: reason })
+      })
+
+      it('waits for "Verberg" of a story that an item leaves before it writes that item', async () => {
+        const feed = await addPaper('www.ad.nl')
+        const linked = (code: string) =>
+          entry('verhuist', { link: `https://krant.test/regio/kop~${code}/`, pubDate: morning, title: 'verhuist' })
+
+        await importBody(feed, feedWith(linked('aaaa1111')))
+
+        const stored = await storedByTitle('verhuist')
+        const verberg = await verbergOf(feed)
+
+        await importDuring(feed, feedWith(linked('bbbb2222')), verberg.story, verberg.item(stored!.id))
+
+        // Hidden before the import wrote it, so it keeps every column, its story too.
+        expect(await storedByTitle('verhuist')).toMatchObject({ hiddenReason: reason, threadKey: '~aaaa1111' })
+      })
     })
   })
 })

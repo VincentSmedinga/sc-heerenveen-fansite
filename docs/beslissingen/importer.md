@@ -5504,6 +5504,14 @@
     Heeft de importer het aangeklikte bericht intussen een andere sleutel gegeven, dan begint "Verberg" of "Toon weer" opnieuw.
 - **Waarom:** een rij per verhaal is ook er als het verhaal één bericht telt, en "Toon weer" haalt haar in één keer weg.
 - **Alternatieven:** een vlag op elk bericht, en de importer zoekt een verborgen bericht met dezelfde sleutel (dan telt ook een bericht van "Niet plaatsen", en een bericht dat per stuk verborgen is, zou latere versies verbergen); alleen bij een nieuw bericht kijken (een link die van code verandert, zet het verhaal dan terug op de site).
+- **Later:** de import zet eerst de sloten op alle verhalen van een feed, en schrijft daarna de berichten (16 december 2026, #2160).
+  Hij doet dat in één opdracht, zodat hij de rijen in de volgorde van de tabel vergrendelt.
+  Dat geldt ook voor een verhaal waar niets bij komt, en voor het verhaal dat een bericht verlaat.
+  Daarvóór ging het per portie van 500 berichten.
+  Vanaf de tweede portie vroeg de import dan een slot op een verhaal terwijl hij al sloten op berichten had.
+  Zo kon een grotere feed met "Verberg" of "Toon weer" in een deadlock komen.
+  De andere keuzes waren: opnieuw proberen na een deadlock (die blijft dan ontstaan), een transactie per portie (bij een fout is een feed half bewaard) en niets doen.
+  Ook "Toon weer" van een verhaal zonder rij wacht nu op de import: zie _"Toon weer" zet de rij van het verhaal voordat het haar weghaalt_ in `site.md` (16 december 2026).
 
 ## Een naam die Wikipedia alleen korter of voller schrijft, is geen afwijking
 

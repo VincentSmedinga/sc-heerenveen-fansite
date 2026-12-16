@@ -283,7 +283,14 @@ export function showStory(db: Database, userId: number, id: number, now = new Da
     db,
     id,
     (transaction, itemId) => showInTransaction(transaction, userId, itemId, now),
-    forgetHiddenStory,
+    async (transaction, story) => {
+      // Written before it is removed. A story can be hidden without a row, and removing a row
+      // that isn't there waits for nobody: the importer and this action would then lock the
+      // items at the same time, in another order. Writing waits for an importer that holds the
+      // story. No other transaction ever sees the row.
+      await rememberHiddenStory(transaction, story, { hiddenAt: now, hiddenBy: userId, hiddenReason: '' })
+      await forgetHiddenStory(transaction, story)
+    },
   )
 }
 
