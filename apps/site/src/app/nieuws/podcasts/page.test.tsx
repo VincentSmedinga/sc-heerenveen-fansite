@@ -246,7 +246,9 @@ describe('the podcasts that are chosen', () => {
 
     expect(listOf(html).match(/<span>Omroep Abe<\/span>/g)).toHaveLength(1)
     // The only hidden words are the full days before the times.
-    expect(html).not.toContain('class="hf-visually-hidden">Omroep Abe')
+    const hidden = [...html.matchAll(/class="hf-visually-hidden">([^<]*)</g)].map(([, words]) => words ?? '')
+
+    expect(hidden.filter((words) => !/^(?:maan|dins|woens|donder|vrij|zater|zon)dag$/u.test(words))).toEqual([])
   })
 
   it('names two podcasts in the heading with "en", and shows the name on each line, as more than one podcast is in the list', async () => {

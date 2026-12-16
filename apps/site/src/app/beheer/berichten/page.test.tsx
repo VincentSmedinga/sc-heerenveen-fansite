@@ -197,6 +197,21 @@ describe('the list', () => {
     expect(text(await render({ toon: 'niet-op-de-site' }))).not.toContain('Kop twijfel')
   })
 
+  it('gives a screen reader the full day of an approval of this week, and once (#2170)', async () => {
+    const id = await addItem(database, ids, 'twijfel', { relevance: 'doubtful' })
+
+    await approveItem(database.db, userId, id, new Date(Date.now() - 2 * 24 * 60 * 60 * 1000))
+
+    const html = await render()
+
+    expect(seen(html)).toMatch(
+      /Door de redactie op de site gezet op (?:ma|di|wo|do|vr|za|zo) \d\d:\d\d door jelle@example\.org\./,
+    )
+    expect(heard(html)).toMatch(
+      /op de site gezet op (?:maan|dins|woens|donder|vrij|zater|zon)dag \d\d:\d\d door jelle@example\.org\./,
+    )
+  })
+
   it('tells that an item was put on the site or taken back only when it is true', async () => {
     const id = await addItem(database, ids, 'twijfel', { relevance: 'doubtful' })
 

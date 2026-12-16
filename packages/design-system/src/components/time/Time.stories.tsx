@@ -1,3 +1,5 @@
+import { expect } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
@@ -30,4 +32,27 @@ export const Default = meta.story({
       We stelden deze verklaring op <Time {...args}>24 oktober 2026</Time>.
     </Text>
   ),
+})
+
+export const ShortDay = meta.story({
+  args: { dateTime: '2026-10-21T14:05' },
+  name: 'Weekdag voor een tijd',
+  // A copy of the line gets the day once, as on screen. A screen reader still gets it in full.
+  play: async ({ canvasElement }) => {
+    const line = canvasElement.querySelector('p')!
+    const selection = window.getSelection()!
+
+    selection.selectAllChildren(line)
+
+    await expect(selection.toString()).toBe('Geplaatst wo 14:05.')
+    await expect(line.textContent).toBe('Geplaatst wowoensdag 14:05.')
+
+    selection.removeAllRanges()
+  },
+  render: (args) => (
+    <Text>
+      Geplaatst <Time {...args}>wo 14:05</Time>.
+    </Text>
+  ),
+  tags: ['!autodocs'],
 })

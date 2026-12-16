@@ -1,4 +1,6 @@
 import { render } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { Time } from './Time'
@@ -75,6 +77,19 @@ describe('Time', () => {
       expect(container.firstElementChild?.innerHTML).toBe(text)
     },
   )
+
+  // The story "Weekdag voor een tijd" copies the line, but only in Chromium. Safari needs the
+  // prefix, so a test reads the CSS for both.
+  it('keeps the full day out of a copy, also in Safari', () => {
+    const css = readFileSync(join(import.meta.dirname, 'time.css'), 'utf8')
+
+    expect(css).toContain('time > .hf-visually-hidden {')
+    expect(css).toContain('-webkit-user-select: none;')
+    expect(css).toMatch(/^\s+user-select: none;$/m)
+    expect(readFileSync(join(import.meta.dirname, '../../index.css'), 'utf8')).toContain(
+      "@import url('./components/time/time.css');",
+    )
+  })
 
   it('needs a dateTime', () => {
     // @ts-expect-error A time without a date or a time for machines is plain text.

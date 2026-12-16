@@ -27,8 +27,9 @@ const shortDayBeforeTime = new RegExp(`\\b(${Object.keys(fullDays).join('|')})(?
 /**
  * The text as it is on screen, but with the full day for a screen reader where a short weekday
  * stands right before a time: a Dutch voice does not read "wo" there as a day. The short form
- * is hidden from the screen reader, so it hears the day once. An `aria-label` would not do:
- * screen readers do not reliably read one on a `time` element.
+ * is hidden from the screen reader, so it hears the day once. A copy of the text leaves the
+ * full day out (time.css). An `aria-label` would not do: screen readers do not reliably read
+ * one on a `time` element.
  */
 function withSpokenDay(text: string): ReactNode {
   // The captured days are the parts at the odd places.
@@ -51,7 +52,7 @@ function withSpokenDay(text: string): ReactNode {
 }
 
 /**
- * A date or a time. It has no style of its own: it takes the style of the text around it. A
+ * A date or a time. It has no look of its own: it takes the style of the text around it. A
  * short weekday right before a time, as in "wo 14:05", is read in full by a screen reader, when
  * the text is given as one string.
  */
