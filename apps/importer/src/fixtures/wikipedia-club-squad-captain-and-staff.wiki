@@ -1,0 +1,36 @@
+<!--
+  A trimmed piece of https://nl.wikipedia.org/wiki/Telstar_(voetbalclub)?action=raw, read on 16 December 2026.
+  Text of the Dutch Wikipedia, licence CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.nl).
+  Left out: most of the players and staff, the groups of midfielders and forwards, and the rest of the article.
+-->
+== Selectie ==
+{| class="wikitable" style="margin-right: 0; font-size:90%;"
+! align="center" width="15" | Nr.
+! align="center" width="195" | Naam
+! align="center" | Nationaliteit
+! align="center" | Sinds
+! align="center" | Contract
+! align="center" | Vorige club
+|-
+| colspan="6" style="background:#BDBDBD;" | '''Doelmannen'''
+|-
+| align="center" | '''1''' || [[Ronald Koeman jr.]] || {{NL}} ||2021|| align="center" | 2028 || {{NL-VLAG}} [[TOP Oss]]
+|-
+| colspan="6" style="background:#BDBDBD;" | '''Verdedigers'''
+|-
+| align="center" | '''2''' || [[Jeff Hardeveld]] {{aanvoerder}} || {{NL}} ||2024|| align="center" | 2027 || {{NL-VLAG}} [[FC Emmen]]
+|}
+
+=== Staf ===
+{| class="wikitable" style="margin-right: 0; font-size:90%;"
+! align="center" width="140" | Naam
+! align="center" width="100" | Nationaliteit
+! align="center" width="140" | Functie
+! align="center" width="60" | Sinds
+! align="center" width="60" | Contract
+! align="center" width="140" | Vorige club
+|-
+| style="background:#BDBDBD;" colspan="6" | '''Technische Staf'''
+|-
+| [[Henk Brugge]]|| {{NL}} || Hoofdtrainer || align="center" | 2026 || align="center" | 2028 || {{NL-VLAG}} [[sc Heerenveen]]
+|}

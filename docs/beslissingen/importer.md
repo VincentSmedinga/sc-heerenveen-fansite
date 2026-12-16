@@ -4714,6 +4714,9 @@
   Een tabel in een andere vorm, zoals een sjabloon, is een artikel dat we niet lezen.
   Een club waarvan een speler met een artikel nog geen persoon kreeg, omdat Wikipedia zijn titel niet beantwoordde, wacht één dag in plaats van zeven.
   De gegevens uit Wikidata van de nieuwe personen leest de bestaande stap in de volgende runs, hoogstens 200 personen per run.
+- **Later:** zie _De selectie van een club komt alleen met haar eigen spelers, en alleen als het een selectie is_ en de twee beslissingen daarna (16 december 2026, #2165).
+  Een tabel die te lezen is, is niet meer genoeg: de rijen moeten door de controle van onze eigen selectie komen.
+  Wat hier staat over het verzoek, het wachten en het logboek geldt nog.
 
 ## Een ruststand die de oude Fansite niet kende, blijft leeg
 
@@ -5536,3 +5539,44 @@
 - **Nadeel:** schrijft Wikipedia een vollere naam dan de redactie, dan hoor je dat ook niet.
   Twee broers met dezelfde voorletter zijn bij "K." niet te onderscheiden.
 - **Alternatieven:** alleen de mail stoppen (dan staat er een afwijking in het beheer waar niets te kiezen valt); alleen hele achternamen, zonder voorletters (dan blijft een deel van de mails komen); de namen opzoeken in de opstelling van de tegenstander of koppelen aan een persoon (werkt alleen met een verslag of een gevonden persoon, en voegt bij dezelfde minuut en kant niets toe); openstaande afwijkingen laten staan tot een redacteur beslist (extra code voor iets zonder keuze).
+
+## De selectie van een club komt alleen met haar eigen spelers, en alleen als het een selectie is
+
+- **Datum:** 16 december 2026
+- **Besluit:** de lezer van de selectie van een club neemt de tabelvormen die de artikelen gebruiken, en telt alleen de spelers van de eerste selectie van nu (#2165).
+  Verhuurde spelers en staf tellen niet mee.
+  - **Kopje:** Selectie, Huidige selectie, Spelerskern of Eerste selectie.
+    Eerste elftal telt alleen als het artikel geen van die kopjes heeft.
+  - **Naam:** een sjabloon in de cel van de naam, zoals een vlag of het teken van de aanvoerder, hoort niet bij de naam.
+  - **Linie:** een gewone cel over de hele breedte met de naam van een linie telt als een kopcel.
+  - **Kopregels:** een tweede kopregel zonder kolom voor de naam laat de kolommen van de eerste staan.
+  - **Verhuurd en staf:** staan ze onder een eigen kopje, dan slaan we dat stuk over.
+    Kondigt een regel in een tabel ze aan, dan lezen we de rest van die tabel niet.
+    Een tabel met zo'n bijschrift slaan we helemaal over.
+    Zo'n kopje begint met "verhuurd" of "uitgeleend", of eindigt op "staf", zonder "spelers" of "selectie" erin.
+- **Waarom:** de selectie dient om de spelers te herkennen die we kunnen treffen.
+  Een verhuurde speler of een trainer staat niet tegenover ons op het veld.
+  Op de artikelen van 16 december 2026 leest de lezer zo 17 van de 19 clubs, tegen 8 daarvoor.
+  De Treffers heeft geen selectie en Excelsior Maassluis alleen die van 2025/26.
+- **Alternatieven:** alleen de kopnaam uitbreiden, wat 2 van de 11 clubs helpt; een andere bron dan Wikipedia, die we niet mogen of willen gebruiken.
+
+## Een gelezen selectie van een club komt door de controle van onze eigen selectie
+
+- **Datum:** 16 december 2026
+- **Besluit:** een gelezen selectie van een club komt door dezelfde controle als onze eigen selectie (`checkSquad`), en een naam zonder letters keurt de hele tabel af (#2165).
+  Dat betekent 18 tot 45 spelers, minstens 2 doelmannen, elke linie bezet en geen naam of artikel twee keer.
+  Tot nu viel de tweede van twee gelijke namen stil weg.
+  Een afgekeurde selectie werkt als een artikel dat we niet lezen: één regel in het logboek zegt waarom, de rijen van de club blijven en de gezondheid toont het.
+- **Waarom:** bij Feyenoord stonden er 28 verkeerde regels terwijl de import gezond meldde.
+  Een oude, goede selectie is beter dan een nieuwe, verkeerde.
+- **Alternatieven:** elke tabel met minstens één speler aannemen, zoals eerst; alleen de verkeerde regels overslaan, waarbij een halve selectie overblijft.
+
+## Onder "Eerste elftal" telt het seizoen dat erbij staat
+
+- **Datum:** 16 december 2026
+- **Besluit:** vindt de lezer de selectie onder Eerste elftal en noemt de tekst daar "Selectie" met een ander seizoen dan het huidige, dan keurt hij haar af (#2165).
+  Heeft het artikel een kopje als "Selectie 2025/26", dan valt de lezer niet terug op Eerste elftal.
+- **Waarom:** Ajax schrijft het seizoen niet in het kopje maar in een vette regel eronder.
+  Tot nu weigerden we een selectie van een eerder seizoen, en dat blijft zo.
+- **Nadeel:** staat die regel er niet, dan kan de lezer het seizoen niet zien.
+- **Alternatieven:** de regel met het seizoen eisen, waarna een artikel zonder die regel niet te lezen is; het seizoen niet bekijken, waarna Ajax na de zomer de oude selectie houdt en die als nieuw leest.

@@ -115,8 +115,8 @@ describe('the squad of a club we meet', () => {
 
     const report = await importAt(server, first)
 
-    expect(report).toEqual({ clubs: 1, players: { added: 4, removed: 0, updated: 0 }, warnings: [] })
-    expect(describeClubSquads(report)).toEqual(['Club squads: 1 club read, 4 players new, 0 updated, 0 removed'])
+    expect(report).toEqual({ clubs: 1, players: { added: 19, removed: 0, updated: 0 }, warnings: [] })
+    expect(describeClubSquads(report)).toEqual(['Club squads: 1 club read, 19 players new, 0 updated, 0 removed'])
 
     const rows = await database.db
       .select({
@@ -130,7 +130,8 @@ describe('the squad of a club we meet', () => {
       .where(eq(clubSquadPlayers.clubId, clubId))
       .orderBy(asc(clubSquadPlayers.id))
 
-    expect(rows.map((row) => [row.name, row.position, row.shirtNumber, row.person !== null])).toEqual([
+    expect(rows).toHaveLength(19)
+    expect(rows.slice(0, 4).map((row) => [row.name, row.position, row.shirtNumber, row.person !== null])).toEqual([
       ['Karel Doelman', 'doelman', 1, true],
       ['Jonas Stopper', 'verdediger', 4, true],
       ['Max Zonderartikel', 'middenvelder', 8, false],
@@ -196,7 +197,8 @@ describe('the squad of a club we meet', () => {
       .where(eq(clubSquadPlayers.clubId, clubId))
       .orderBy(asc(clubSquadPlayers.id))
 
-    expect(rows.map((row) => [row.sourceName, row.shirtNumber])).toEqual([
+    expect(rows).toHaveLength(18)
+    expect(rows.slice(0, 3).map((row) => [row.sourceName, row.shirtNumber])).toEqual([
       ['Karel Doelman', 1],
       ['Jonas Stopper', 5],
       ['Max Zonderartikel', 8],
@@ -245,11 +247,37 @@ describe('the squad of a club we meet', () => {
     expect(describeClubSquads(report)).toEqual([
       'Club squads: warning, FC Voorbeeld: the article has no section Selectie, the rows stay',
     ])
-    expect(await database.db.select().from(clubSquadPlayers).where(eq(clubSquadPlayers.clubId, clubId))).toHaveLength(4)
+    expect(await database.db.select().from(clubSquadPlayers).where(eq(clubSquadPlayers.clubId, clubId))).toHaveLength(
+      19,
+    )
 
     const [health] = await database.db.select().from(clubSquadImports).where(eq(clubSquadImports.clubId, clubId))
 
     expect(health).toMatchObject({ failuresInARow: 1, lastOutcome: 'error' })
+  })
+
+  it('keeps the rows of a club whose table is no longer a squad, and says why', async () => {
+    const clubId = await meet('FC Voorbeeld', 'FC Voorbeeld')
+    const pages = { 'FC Voorbeeld': fixture('wikipedia-club-squad.wiki') as null | string }
+    const server = await serve(pages)
+
+    await importAt(server, first)
+
+    pages['FC Voorbeeld'] = '== Selectie ==\n{|\n! Nr.\n! Naam\n|-\n| 1 || [[Karel Doelman]]\n|}'
+
+    const report = await importAt(server, new Date(first.getTime() + days(7)))
+    const reason =
+      'the table under Selectie is not a squad: the squad has 1 players, not 18 to 45; the squad has no doelman; ' +
+      'the squad has no verdediger; the squad has no middenvelder; the squad has no aanvaller'
+
+    expect(describeClubSquads(report)).toEqual([`Club squads: warning, FC Voorbeeld: ${reason}, the rows stay`])
+    expect(await database.db.select().from(clubSquadPlayers).where(eq(clubSquadPlayers.clubId, clubId))).toHaveLength(
+      19,
+    )
+
+    const [health] = await database.db.select().from(clubSquadImports).where(eq(clubSquadImports.clubId, clubId))
+
+    expect(health).toMatchObject({ failuresInARow: 1, lastError: reason, lastOutcome: 'error' })
   })
 
   it('gives a line for a club whose article is not there', async () => {

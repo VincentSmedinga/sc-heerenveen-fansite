@@ -1,0 +1,46 @@
+<!--
+  A trimmed piece of https://nl.wikipedia.org/wiki/PSV_(voetbalclub)?action=raw, read on 16 December 2026.
+  Text of the Dutch Wikipedia, licence CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.nl).
+  Left out: most of the players, the groups of defenders, midfielders and forwards, the table of the staff and the rest of the article.
+-->
+== Eerste elftal ==
+{{Zie ook|Zie voor meer informatie en wijzigingen ook: [[PSV in het seizoen 2026/27 (mannen)]]}}
+
+=== Selectie ===
+{| class="wikitable" width=100% style="white-space:nowrap"
+! width=2% |Nr.
+! width=2% |Nat.
+! width=16%|Naam
+! width=6%|Geb. datum
+! width=5% |Bij PSV
+! width=5% |Contract
+! width=14%|Vorige club
+! width=6% |Bedrag
+! width=18%|Notitie
+|-
+! colspan="9" style="background:red" |<span style="color:white">Keepers</span>
+|-
+| '''1''' || {{NL-VLAG}} || [[Nick Olij]] || 01-08-1995 || align="center"|2025 || align="center"|2029 || {{NL-VLAG}} [[Sparta Rotterdam]] || € 3.000.000 ||
+|-
+| '''32''' || {{CZ-VLAG}} || [[Matěj Kovář]] || 17-05-2000 || align="center"|2025 || align="center"|2030 || {{DE-VLAG}} [[Bayer 04 Leverkusen|Bayer Leverkusen]] ||  || [[Tsjechisch voetbalelftal (mannen)|Tsjechisch]] international
+|}
+
+==== Verhuurde spelers ====
+{| class="wikitable" width=100% style="white-space:nowrap"
+! width=2% |Nat.
+! width=15%|Naam
+! width=6%|Geb. datum
+! width=7% |Bij PSV
+! width=8% |Contract
+! width=15%|Huidige club
+! width=10%|Tot
+! width=9% |Positie
+! width=10%|Notitie
+|-
+| {{NL-VLAG}} || [[Tygo Land]] || align="center"| 11-01-2006 || align="center"| 2024 || align="center"| 2029 || {{NL-VLAG}} [[FC Groningen]] || align="center"| 30-06-2027 || Middenvelder ||
+|-
+| {{NL-VLAG}} || [[Isaac Babadi]] || align="center"| 06-04-2005 || align="center"| 2023 || align="center"| 2028 || {{NL-VLAG}} [[Sparta Rotterdam]] || align="center"| 30-06-2027 || Middenvelder || Eigen jeugd
+|}
+
+=== Staf ===
+Verzonnen tekst.

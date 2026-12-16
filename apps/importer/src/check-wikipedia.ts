@@ -4,6 +4,8 @@
 //
 // Each check holds at any moment, also in the middle of a round: the clubs have then played a
 // different number of matches, so the number of matches played is never compared between clubs.
+import type { PlayerPosition } from '@fansite/db/schema'
+
 import { playerPositions } from '@fansite/db/schema'
 
 import type { ReadPlayer } from './read-squad.ts'
@@ -105,9 +107,12 @@ export function checkResults(results: ReadResult[]): string[] {
 /**
  * Checks the squad: 18 to 45 players, at least two goalkeepers, a player in every position and
  * no name or page twice (the database keeps names apart as `nameKey` does). Returns what is
- * wrong, or nothing.
+ * wrong, or nothing. The squad of another club has this check too (`read-club-squad.ts`),
+ * where a player can be without a position.
  */
-export function checkSquad(players: ReadPlayer[]): string[] {
+export function checkSquad(
+  players: (Pick<ReadPlayer, 'name' | 'wikipediaPage'> & { position: null | PlayerPosition })[],
+): string[] {
   const problems: string[] = []
 
   if (players.length < squadSize.min || players.length > squadSize.max) {

@@ -123,7 +123,7 @@ const footballBoxPage = footballBoxPages('2008/09').find((page) => page.leagueTa
 
 /** Every reader of headings, with the heading that makes it read on, where it needs one. */
 const readers: [name: string, heading: string, read: (text: string) => unknown][] = [
-  ['readClubSquad', '== Selectie ==', readClubSquad],
+  ['readClubSquad', '== Selectie ==', (text) => readClubSquad(text, '2026/27')],
   ['readCrossTable', '== Uitslagen ==', readCrossTable],
   ['readCup', '', readCup],
   ['readCupTables', '', (text) => readCupTables(text, { matches: 1, title: 'x' })],

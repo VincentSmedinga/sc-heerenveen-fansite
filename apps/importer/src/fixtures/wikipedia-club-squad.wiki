@@ -17,6 +17,36 @@ Verzonnen tekst.
 | 8 || {{Vlag|Duitsland}} || Max Zonderartikel || Middenvelder
 |-
 | - || {{Vlag|Nederland}} || [[Aron Aanvaller]] || Aanvaller
+|-
+| - || {{Vlag|Nederland}} || Daan Tweede || Doelman
+|-
+| - || {{Vlag|Nederland}} || Bas Een || Verdediger
+|-
+| - || {{Vlag|Nederland}} || Bas Twee || Verdediger
+|-
+| - || {{Vlag|Nederland}} || Bas Drie || Verdediger
+|-
+| - || {{Vlag|Nederland}} || Bas Vier || Verdediger
+|-
+| - || {{Vlag|Nederland}} || Cas Een || Middenvelder
+|-
+| - || {{Vlag|Nederland}} || Cas Twee || Middenvelder
+|-
+| - || {{Vlag|Nederland}} || Cas Drie || Middenvelder
+|-
+| - || {{Vlag|Nederland}} || Cas Vier || Middenvelder
+|-
+| - || {{Vlag|Nederland}} || Cas Vijf || Middenvelder
+|-
+| - || {{Vlag|Nederland}} || Dex Een || Aanvaller
+|-
+| - || {{Vlag|Nederland}} || Dex Twee || Aanvaller
+|-
+| - || {{Vlag|Nederland}} || Dex Drie || Aanvaller
+|-
+| - || {{Vlag|Nederland}} || Dex Vier || Aanvaller
+|-
+| - || {{Vlag|Nederland}} || Dex Vijf || Aanvaller
 |}
 
 === Technische staf ===

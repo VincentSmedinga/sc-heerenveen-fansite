@@ -1,0 +1,24 @@
+<!--
+  A trimmed piece of https://nl.wikipedia.org/wiki/AZ_(voetbalclub)?action=raw, read on 16 December 2026.
+  Text of the Dutch Wikipedia, licence CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.nl).
+  Left out: most of the players, the groups of midfielders and forwards, and the rest of the article.
+-->
+== Eerste elftal ==
+=== Selectie ===
+{| class="wikitable" style="text-align: center; margin-right: 0; font-size:90%;"
+! Nr.
+! style="text-align: left;" | Naam
+! Sinds
+! Contract
+! style="text-align: left;" | Vorige club
+|-
+! colspan="5" | Doelmannen
+|-
+| 1 || style="text-align: left;" | {{NL-VLAG}} [[Rome-Jayden Owusu-Oduro]] || 2023 || 2030 || style="text-align: left;" | Eigen jeugd
+|-
+! colspan="5" | Verdedigers
+|-
+| 2 || style="text-align: left;" | {{JP-VLAG}} [[Seiya Maikuma]] || 2024 || 2028 || style="text-align: left;" | {{JP-VLAG}} [[Cerezo Osaka]]
+|-
+| 3 || style="text-align: left;" | {{NL-VLAG}} [[Wouter Goes]] || 2023 || 2030 || style="text-align: left;" | Eigen jeugd
+|}

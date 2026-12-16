@@ -1,0 +1,36 @@
+<!--
+  A trimmed piece of https://nl.wikipedia.org/wiki/FC_Twente?action=raw, read on 16 December 2026.
+  Text of the Dutch Wikipedia, licence CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.nl).
+  Left out: most of the players, the groups of midfielders and forwards, and the rest of the article.
+-->
+== Selectie en staf ==
+{{Zie hoofdartikel|FC Twente in het seizoen 2026/27 (mannen)}}
+
+=== Eerste selectie ===
+{{Sticky header}}
+{| class="wikitable sticky-header" style="text-align:center;"
+|-
+! Nr.
+! Nat.
+! Naam
+! Contract
+! Seizoen
+! Vorige club
+! Debuut
+|-
+! colspan="7" |Keepers
+|-
+| '''1''' ||{{DE-VLAG}}|| style="text-align:left" |[[Lars Unnerstall]]||2027||5e|| style="text-align:left" |{{NL-VLAG}} [[PSV (voetbalclub)|PSV]]|| 14 augustus 2021
+|-
+|'''16'''
+|{{NL-VLAG}}
+| style="text-align: left;" |[[Joël Drommel]]
+|2030
+|1e
+|{{NL-VLAG}} [[PSV (voetbalclub)|PSV]]
+|30 augustus 2026
+|-
+! colspan="7" |Verdedigers
+|-
+| '''3''' ||{{NL-VLAG}}|| style="text-align:left" |[[Robin Pröpper]]||2029||4e|| style="text-align:left" |{{XS-VLAG}} [[Rangers FC]]||14 augustus 2021
+|}
