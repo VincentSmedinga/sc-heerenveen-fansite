@@ -77,7 +77,7 @@ describe('the card with the form', () => {
     expect(html).toContain('hf-card-game-uitblinker')
     expect(html).toMatch(/<h2[^>]*>Geef je cijfers<\/h2>/)
     expect(html).toContain('hf-tag-open')
-    expect(html).toContain('Open tot do 20.00')
+    expect(html).toContain('Open tot do 20:00')
     expect(html).toContain('Sparta Rotterdam')
     expect(html).toContain('href="/wedstrijden/2026-27/2026-11-21-sparta-rotterdam"')
   })
@@ -86,7 +86,7 @@ describe('the card with the form', () => {
     expect(html).toContain('30 minuten of langer')
     expect(html).toContain('een cijfer van 3 tot 9.')
     expect(html).toContain('Met +½ komt er een half punt bij.')
-    expect(html).toContain('Je kunt ze wijzigen tot donderdag 26 november, 20.00 uur.')
+    expect(html).toContain('Je kunt ze wijzigen tot donderdag 26 november om 20:00.')
     expect(html.indexOf('Je kunt ze wijzigen')).toBeLessThan(html.indexOf('FORM'))
   })
 
@@ -165,7 +165,7 @@ describe('what is shown after saving', () => {
       .trim()
 
   it('has the notice with the moment, and the button Wijzigen that goes to the form', () => {
-    expect(html).toMatch(/<p[^>]*role="status"[^>]*>Je kunt ze wijzigen tot donderdag 26 november, 20.00 uur.<\/p>/)
+    expect(html).toMatch(/<p[^>]*role="status"[^>]*>Je kunt ze wijzigen tot donderdag 26 november om 20:00.<\/p>/)
     expect(html).toMatch(/<form[^>]*action="\/fans\/uitblinker"[^>]*method="get"/)
     expect(html).toMatch(/<button[^>]*value="1" name="wijzigen">Wijzigen<\/button>/)
   })

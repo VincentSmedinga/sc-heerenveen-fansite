@@ -56,7 +56,7 @@ test.describe('without JavaScript', () => {
 
     await page.getByRole('button', { name: 'Opslaan' }).click()
 
-    await expect(page.getByText(/^Je vier staan\. Je kunt ze wijzigen tot .+ uur\.$/)).toBeVisible()
+    await expect(page.getByText(/^Je vier staan\. Je kunt ze wijzigen tot .+ \d\d:\d\d\.$/)).toBeVisible()
     await expect(page.getByRole('button', { name: 'Wijziging opslaan' })).toBeVisible()
     await expect(player(page, 'Tjerk Brandsma')).toBeChecked()
     await expect(four(page)).toContainText(places(goodFour))

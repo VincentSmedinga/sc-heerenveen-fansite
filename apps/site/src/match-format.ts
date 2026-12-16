@@ -7,6 +7,8 @@
 import type { PublicMatch, PublicStaff, PublicStandingsRow, PublicWikipediaPage } from '@fansite/db/queries'
 import type { DatePrecision } from '@fansite/db/schema'
 
+import { formatTime } from '@fansite/shared/time'
+
 const timeZone = 'Europe/Amsterdam'
 
 const yearFormat = new Intl.DateTimeFormat('nl-NL', { timeZone, year: 'numeric' })
@@ -21,19 +23,7 @@ const dayWithYearFormat = new Intl.DateTimeFormat('nl-NL', {
   year: 'numeric',
 })
 
-const timeFormat = new Intl.DateTimeFormat('nl-NL', { hour: '2-digit', hourCycle: 'h23', minute: '2-digit', timeZone })
-
 const longDayFormat = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', timeZone, year: 'numeric' })
-
-const longTimeFormat = new Intl.DateTimeFormat('nl-NL', {
-  day: 'numeric',
-  hour: '2-digit',
-  hourCycle: 'h23',
-  minute: '2-digit',
-  month: 'long',
-  timeZone,
-  year: 'numeric',
-})
 
 /** Two days, "12-14 februari 2027" or "30 januari-1 februari 2027". The year is optional. */
 const range = /^(\d{1,2})(?: (\p{L}+))?\s*[-–]\s*(\d{1,2}) (\p{L}+)(?: \d{4})?$/u
@@ -79,9 +69,7 @@ export function creditName(
  * 2026 om 14:05".
  */
 export function formatReadAt(moment: Date) {
-  const parts = Object.fromEntries(longTimeFormat.formatToParts(moment).map(({ type, value }) => [type, value]))
-
-  return `${parts['day']} ${parts['month']} ${parts['year']} om ${parts['hour']}:${parts['minute']}`
+  return `${longDayFormat.format(moment)} om ${formatTime(moment)}`
 }
 
 /**
@@ -215,7 +203,7 @@ export function matchMoment(
 
   return {
     dateTime: match.kickoffAt.toISOString(),
-    time: `${upcomingDay(match.kickoffAt, now)} ${timeFormat.format(match.kickoffAt)}`,
+    time: `${upcomingDay(match.kickoffAt, now)} ${formatTime(match.kickoffAt)}`,
   }
 }
 

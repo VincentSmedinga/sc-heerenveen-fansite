@@ -147,7 +147,7 @@ describe('the mail', () => {
     const [mail] = mails
 
     expect(mail?.subject).toBe('Voorspel sc Heerenveen – FC Twente')
-    expect(mail?.text.startsWith('Zaterdag 16.45 uur is de aftrap van sc Heerenveen – FC Twente.')).toBe(true)
+    expect(mail?.text.startsWith('Zaterdag om 16:45 is de aftrap van sc Heerenveen – FC Twente.')).toBe(true)
     expect(mail?.text).toContain('https://acc.sc.heerenveen.org/fans/prognose')
 
     const code = mail?.text.match(/uitzetten\?code=(\S+)/)?.[1] ?? ''
@@ -167,8 +167,8 @@ describe('the mail', () => {
   })
 
   it('names the kick-off in Dutch time', () => {
-    expect(kickoffWords(new Date('2026-11-21T15:45:00Z'))).toBe('Zaterdag 16.45 uur')
-    expect(kickoffWords(new Date('2026-07-05T17:00:00Z'))).toBe('Zondag 19.00 uur')
+    expect(kickoffWords(new Date('2026-11-21T15:45:00Z'))).toBe('Zaterdag om 16:45')
+    expect(kickoffWords(new Date('2026-07-05T17:00:00Z'))).toBe('Zondag om 19:00')
   })
 })
 

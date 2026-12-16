@@ -6,6 +6,7 @@ import { readReminderSecret, readReminderSettings } from '@fansite/shared/fans-e
 import { sendMail } from '@fansite/shared/mail'
 import { makeReminderCode } from '@fansite/shared/reminder-code'
 import { siteEnvSchema, siteOrigins } from '@fansite/shared/site-env'
+import { formatTime } from '@fansite/shared/time'
 import { and, count, eq, inArray, isNull, lt } from 'drizzle-orm'
 
 import type { Database } from './client.ts'
@@ -70,7 +71,6 @@ export function dayAfter(moment: Date) {
 }
 
 const weekday = new Intl.DateTimeFormat('nl-NL', { timeZone, weekday: 'long' })
-const clock = new Intl.DateTimeFormat('nl-NL', { hour: 'numeric', hourCycle: 'h23', minute: '2-digit', timeZone })
 
 /** The line for the log of the run: counts, no names, addresses or numbers. */
 export function describeReminders({ failed, limited, sent }: RemindersReport) {
@@ -79,11 +79,11 @@ export function describeReminders({ failed, limited, sent }: RemindersReport) {
     : [`Reminders: ${sent} sent, ${failed} failed${limited ? ', limit of this run reached' : ''}`]
 }
 
-/** "Zaterdag 16.45 uur": the kick-off in plain words, in Dutch time. */
+/** "Zaterdag om 16:45": the kick-off in plain words, in Dutch time. */
 export function kickoffWords(kickoffAt: Date) {
   const name = weekday.format(kickoffAt)
 
-  return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${clock.format(kickoffAt).replace(':', '.')} uur`
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)} om ${formatTime(kickoffAt)}`
 }
 
 /** The clubs of the match in the order of the line: "sc Heerenveen – FC Twente". */

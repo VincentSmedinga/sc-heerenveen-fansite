@@ -151,7 +151,7 @@ describe('the card of the Prognose', () => {
       lines: ['48 fans voorspelden al.'],
       match: { opponent: 'FC Twente' },
       ranking: { caption: 'Stand 2026/27' },
-      tag: { text: 'Open tot za 16.45', tone: 'open' },
+      tag: { text: 'Open tot za 16:45', tone: 'open' },
     })
     expect(headers(card)).toEqual(['Tjalle99', 'Pompebled', 'Blauwwit'])
     expect(marked(card)).toEqual([])
@@ -231,7 +231,7 @@ describe('the card of Fjouwer', () => {
       action: { label: 'Naar Fjouwer', type: 'link' },
       lines: ['87 fans kozen hun vier.'],
       ranking: { caption: 'Stand 2026/27' },
-      tag: { text: 'Open tot za 16.45' },
+      tag: { text: 'Open tot za 16:45' },
     })
     expect(headers(card)).toHaveLength(3)
     expect(mocks.supporterFours).not.toHaveBeenCalled()
@@ -331,7 +331,7 @@ describe('the card of the Fantest', () => {
       action: { href: '/fans/fantest', label: 'Naar de Fantest', type: 'link' },
       lines: ['De Fantest van november.', '12 fans deden mee.'],
       ranking: { caption: 'Stand 2026' },
-      tag: { text: 'Open tot ma 30 nov 23.59' },
+      tag: { text: 'Open tot ma 30 nov 23:59' },
     })
     expect(headers(card)).toEqual(['Tjalle99', 'Pompebled', 'Blauwwit'])
     expect(mocks.findEntry).not.toHaveBeenCalled()

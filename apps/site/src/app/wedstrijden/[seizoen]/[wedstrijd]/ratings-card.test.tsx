@@ -342,7 +342,7 @@ describe('the card Uitblinker on the page of a new match', () => {
     const html = await render()
 
     expect(plain(html)).toContain(
-      '31 fans gaven al cijfers. De uitslag staat hier vanaf donderdag 26 november, 20.00 uur.',
+      '31 fans gaven al cijfers. De uitslag staat hier vanaf donderdag 26 november om 20:00.',
     )
     expect(html).toMatch(/<a[^>]*href="\/fans\/uitblinker"[^>]*>Geef je cijfers<\/a>/)
     expect(html).not.toContain('hf-winner')

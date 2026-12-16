@@ -4137,6 +4137,7 @@
 - **Waarom:** de kolommen herhaalden zich in elke regel en namen op een telefoon de meeste ruimte.
 - **Alternatieven:** groeperen per maand (veel tabellen voor een schermlezer); kortere tekst in aparte kolommen; de competitie alleen noemen als het niet de Eredivisie is.
 - **Later:** deze beslissing vervangt de kolommen Datum en Competitie die onder de naam inklapten (zie de beslissing over de lijst in het beheer van eerder).
+- **Later:** zie _Een tijd is overal "20:00", zonder "uur", uit één functie_ in `redactie.md` (16 december 2026, #2169): de regel zegt "za 1 nov, 20:00".
 
 ## De kaart Het moeilijkst is een eigen kaart onder Gemiddeld resultaat, berekend met `hardestOf`
 
@@ -6455,6 +6456,8 @@
 - **Later:** zie _De regel met de clubs is de link naar de pagina van de wedstrijd_ (16 november 2026): de link is de regel met de twee clubs en de uitslag, niet meer een aparte regel met "Het verslag", "Voorbeschouwing" of "Live".
 - **Later:** zie _De kaarten in de smalle kolom van een wedstrijdpagina staan in één sectie_ (26 november 2026): de bronvermelding staat vanaf 52 rem in de brede kolom, onder Nieuws.
   De kaarten van de smalle kolom krijgen niet elk een eigen cel, maar staan samen in één `Page.Section`.
+- **Later:** zie _De kop van de Voorbeschouwing schrijft de datum en de tijd als de kop van het verslag_ (16 december 2026, #2169): de kop zegt "za 21 nov 20:00", en zonder aftraptijd niet meer "aftrap volgt".
+  De andere feiten blijven.
 
 ## De Voorbeschouwing is gebouwd met onderdelen van het designsysteem en heeft geen invulveld voor de redactie
 
@@ -7551,6 +7554,8 @@
   De Tag is daar een bewuste uitzondering op, die de schrijfwijzer niet noemt.
   Het verschil staat op één kaart, dus een volgend issue kan het gelijktrekken met één wijziging in `kickoffText`.
 - **Alternatieven:** de dubbele punt in de Tag (wijkt af van het ontwerp); de punt in Match (raakt elke pagina met een wedstrijd).
+- **Later:** zie _De Tags van de spellen van Fans schrijven de tijd met een dubbele punt_ (16 december 2026, #2169): de punt vervalt, de Tag zegt "Open tot za 16:45".
+  De aftrap erboven blijft zoals hij was.
 
 ## De privacyverklaring zegt wat een account bewaart en welk cookie je krijgt
 
@@ -7950,6 +7955,7 @@
 - **Later:** zie _De trainer staat als laatste regel in de tabel met gemiddelden_ (22 november 2026): de trainer staat nu als laatste regel in de tabel met gemiddelden, op de wedstrijdpagina en op `/fans/uitblinker`.
 - **Later:** zie _Op de pagina Uitblinker staat altijd de kaart Eerdere winnaars_ (25 november 2026): de sterke kaart "Eerdere winnaars" vervangt de zachte kaart en staat er altijd, ook zonder uitblinker.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de schakelaar is weg: de kaart staat bij nieuwe en bij oude wedstrijden.
+- **Later:** zie _Een tijd is overal "20:00", zonder "uur", uit één functie_ in `redactie.md` (16 december 2026, #2169): de kaart zegt "De uitslag staat hier vanaf donderdag 26 november om 20:00".
 
 ## Spelers › Cijfers rangschikt de seizoencijfers, en de Uitblinker van het jaar heeft een eigen pagina
 
@@ -8149,6 +8155,8 @@
 - **Alternatieven:** sluiten aan het eind van de dag van de wedstrijd, zoals de Prognose doet (te laat als de opstelling bekend is); een vaste tijd als 12.00 uur.
 - **Let op:** de Prognose houdt een wedstrijd zonder uur open tot de dag voorbij is.
   Dat blijft zo; de twee spelen hebben elk hun eigen regel.
+- **Later:** zie _Een tijd is overal "20:00", zonder "uur", uit één functie_ in `redactie.md` (16 december 2026, #2169): de pagina schrijft "om 00:00", zonder "uur".
+  Het moment waarop het spel sluit, blijft.
 
 ## De vier van een fan staan in `fantasy_picks`, en de erfenis wordt in de query uitgerekend
 
@@ -8520,6 +8528,7 @@
 - **Alternatieven:** één kaart Fans met rijen; een kaart per spel over de volle breedte van de zijkolom; op de plek van de Tag een regel met de wedstrijd of het aantal deelnemers; de links als vraag.
 - **Later:** zie _De kaarten van de open spellen staan onder elkaar_ in `designsysteem.md`: geen raster van twee bij twee en geen kleinere naam meer, maar één kaart per rij over de breedte van de zijkolom.
 - **Later:** zie _Een kaart van een spel is wit, met het watermerk en de kop in de kleur van het spel_ in `designsysteem.md` (25 november 2026, #1648): de kaarten zijn wit, niet zacht.
+- **Later:** zie _De Tags van de spellen van Fans schrijven de tijd met een dubbele punt_ (16 december 2026, #2169): de Tag die hier genoemd staat, zegt "Open tot za 16:45".
 
 ## Wedstrijden linkt onder de wedstrijd naar het open spel
 
@@ -8567,6 +8576,7 @@
 - **Later:** zie _Een fan vraagt de inloglink op de pagina van het spel zelf_ (25 november 2026, #1660): de kaart "Doe mee" is de witte kaart "Inloggen".
 - **Later:** zie _`/fans` staat in twee gelijke kolommen, met de kaarten in rijen van twee_ (5 december 2026): de kaarten staan niet meer in een of twee kolommen van `CardColumns`, maar in rijen van twee in het raster van de pagina.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de vier spellen staan er op elke omgeving, en "Wat komt er" bestaat niet meer.
+- **Later:** zie _De Tags van de spellen van Fans schrijven de tijd met een dubbele punt_ (16 december 2026, #2169): de Tag zegt "Open tot za 16:45", en die van de Fantest "Open tot ma 30 nov 23:59".
 
 ## `/fans` blijft vindbaar voor zoekmachines, ook met de korte standen
 
@@ -11752,6 +11762,8 @@
 - **Waarom:** een uur is precies en vraagt geen uitleg over waar een dagdeel begint.
   Een paar rijen met weinig wedstrijden zijn dat waard.
 - **Alternatieven:** vier dagdelen (tot 14, 14 tot 18, 18 tot 20 en vanaf 20 uur); drie dagdelen (middag, vooravond en avond).
+- **Later:** zie _Een tijd is overal "20:00", zonder "uur", uit één functie_ in `redactie.md` (16 december 2026, #2169): de regel onder de tabel zegt "14:30 telt bij 14 uur", en bij een gekozen uur "tussen 14:00 en 15:00".
+  "14 uur" blijft de naam van een uur.
 
 ## Per dag en tijd filtert met een keuzelijst, op één dag of één uur
 
@@ -11817,3 +11829,21 @@
   Een rij zetten wacht wel op een import die het verhaal vasthoudt.
   Geen andere transactie ziet de rij.
 - **Alternatieven:** een slot op de bron (dan wachten alle acties op een bericht van die bron op de import, en de import op hen); niets doen en de site de actie laten herhalen (de deadlock blijft ontstaan, en breekt MariaDB de import af, dan faalt die feed één keer).
+
+## De Tags van de spellen van Fans schrijven de tijd met een dubbele punt
+
+- **Datum:** 16 december 2026
+- **Besluit:** de Tags zeggen "Open tot za 16:45" (#2169).
+  Dit vervangt de uitzondering met een punt van 21 november 2026.
+- **Waarom:** die uitzondering gold voor één kaart, en de Tag staat nu op meer kaarten, met de aftrap met een dubbele punt eronder.
+- **Alternatieven:** de punt houden en de uitzondering in de schrijfwijzer zetten.
+
+## De kop van de Voorbeschouwing schrijft de datum en de tijd als de kop van het verslag
+
+- **Datum:** 16 december 2026
+- **Besluit:** de kop zegt "za 21 nov 20:00", de vorm van de schrijfwijzer voor een wedstrijd die nog komt (#2169).
+  Is de aftraptijd niet bekend, dan staat er wat de lijsten met wedstrijden zeggen, zoals "weekend 12–14 februari".
+  Is alleen de dag bekend, dan staat er de weekdag en de dag, zoals "zo 1 nov".
+- **Waarom:** de kop wisselt bij de aftrap niet van vorm.
+- **Alternatieven:** de lange datum houden, als "Zaterdag 21 november om 20:00".
+- **Nadeel:** de dag en de maand staan in de kop afgekort.

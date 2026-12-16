@@ -84,7 +84,7 @@ describe('the switch of the card Per dag en tijd', () => {
 
     expect(table().rows).toEqual(['Zondag'])
     expect(words()).toContain(
-      'Alleen de wedstrijden met een aftrap tussen 14.00 en 15.00 uur. Van 3 van de 6 wedstrijden kennen we de aftraptijd niet.',
+      'Alleen de wedstrijden met een aftrap tussen 14:00 en 15:00. Van 3 van de 6 wedstrijden kennen we de aftraptijd niet.',
     )
     expect(announced()).toBe('14 uur gekozen')
   })
@@ -100,7 +100,7 @@ describe('the switch of the card Per dag en tijd', () => {
     })
     // Friday has no match with a known kick-off, so it is not offered.
     expect(offered('Dag')).toEqual(['Alle dagen', 'Zaterdag', 'Zondag'])
-    expect(words()).toContain('De aftrap is in Nederlandse tijd: 14.30 uur telt bij 14 uur.')
+    expect(words()).toContain('De aftrap is in Nederlandse tijd: 14:30 telt bij 14 uur.')
     expect(words()).toContain('Van 3 van de 6 wedstrijden kennen we de aftraptijd niet.')
     expect(announced()).toBe('Tijd van de dag gekozen')
   })

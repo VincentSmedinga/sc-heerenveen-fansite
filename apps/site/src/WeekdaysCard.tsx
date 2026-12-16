@@ -1,6 +1,7 @@
 import type { PublicMatch } from '@fansite/db/queries'
 
 import { Card, DataTable, Heading, tableColumns, tableLegend, Text } from '@fansite/design-system'
+import { formatTime } from '@fansite/shared/time'
 
 import { type CompetitionChoice, competitionWords } from './competition'
 import { DataLine, missingData } from './DataLine'
@@ -17,8 +18,11 @@ const columnsWithPoints = [...columns, tableColumns.pointsPerMatch] as const
 /** An hour as its row and its choice write it: "14 uur". */
 const hourName = (hour: number) => `${hour} uur`
 
-/** The hour as a time of day, as the line under a table writes it: "14.00". */
-const clock = (hour: number) => `${String(hour).padStart(2, '0')}.00`
+/**
+ * The hour as a time of day, as the line under a table writes it: "14:00". The first of January
+ * is in winter time, an hour ahead of UTC.
+ */
+const clock = (hour: number) => formatTime(new Date(Date.UTC(2000, 0, 1, hour - 1)))
 
 /**
  * The card of the theme page Resultaten with how sc Heerenveen did on each day of the week and
@@ -91,7 +95,7 @@ export function WeekdaysCard({
       {leagueOnly && <PointsLine points={points} />}
       <Text appearance="meta">
         {`Telt de gespeelde wedstrijden met een uitslag in ${counts}.`}
-        {by === 'uur van de aftrap' && ' De aftrap is in Nederlandse tijd: 14.30 uur telt bij 14 uur.'}
+        {by === 'uur van de aftrap' && ' De aftrap is in Nederlandse tijd: 14:30 telt bij 14 uur.'}
       </Text>
       <DataLine missing={sentences} />
     </>
@@ -115,7 +119,7 @@ export function WeekdaysCard({
       sentences: [
         hour === undefined
           ? undefined
-          : `Alleen de wedstrijden met een aftrap tussen ${clock(hour)} en ${clock(hour + 1)} uur.`,
+          : `Alleen de wedstrijden met een aftrap tussen ${clock(hour)} en ${clock(hour + 1)}.`,
         missingData(counted.played - counted.undated, counted.played, 'de dag'),
         hour === undefined ? undefined : untimed(played),
       ],

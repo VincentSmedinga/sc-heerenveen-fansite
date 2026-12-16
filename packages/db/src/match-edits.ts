@@ -1,4 +1,5 @@
 import { formatNumber } from '@fansite/design-system/number'
+import { formatTime } from '@fansite/shared/time'
 import { eq, inArray } from 'drizzle-orm'
 
 // What the editors filled in of a match (`match_edits`): the four parts of a match they can
@@ -164,14 +165,8 @@ export function describeEntryKickoff(match: KickoffFields): string {
     timeZone: 'Europe/Amsterdam',
     year: 'numeric',
   }).format(match.kickoffAt)
-  const time = new Intl.DateTimeFormat('nl-NL', {
-    hour: '2-digit',
-    hourCycle: 'h23',
-    minute: '2-digit',
-    timeZone: 'Europe/Amsterdam',
-  }).format(match.kickoffAt)
 
-  return `${day} om ${time}`
+  return `${day} om ${formatTime(match.kickoffAt)}`
 }
 
 /** The result as a line, from the side of the home club: `sc Heerenveen 2-1 N.E.C.`. */

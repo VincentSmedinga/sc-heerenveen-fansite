@@ -63,8 +63,8 @@ export function FjouwerRulesCard() {
           {`Je kiest ${picksPerMatch} spelers uit de selectie, hoogstens ${maxPerLine} per linie: doelman, verdediger, middenvelder en aanvaller.`}
         </List.Item>
         <List.Item>
-          Je kunt je keuze wijzigen tot de aftrap. Is de aanvangstijd nog niet bekend, dan sluit het kiezen om 00.00 uur
-          op de dag van de wedstrijd.
+          Je kunt je keuze wijzigen tot de aftrap. Is de aanvangstijd nog niet bekend, dan sluit het kiezen om 00:00 op
+          de dag van de wedstrijd.
         </List.Item>
         <List.Item>Kies je niets, dan houd je de vier van de vorige wedstrijd.</List.Item>
         <List.Item>

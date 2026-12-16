@@ -28,7 +28,7 @@ export const Default = meta.story({
       <Heading id="kop" level={2}>
         Volgende wedstrijd
       </Heading>
-      <Text>sc Heerenveen – Excelsior, zaterdag 28 november, 19.45 uur.</Text>
+      <Text>sc Heerenveen – Excelsior, zaterdag 28 november om 19:45.</Text>
       <Rule {...args} />
       <Text>Log in om te voorspellen.</Text>
     </Card>

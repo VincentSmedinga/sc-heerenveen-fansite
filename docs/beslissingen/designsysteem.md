@@ -4346,6 +4346,8 @@
   Een spel heeft een toestand die een bezoeker in één oogopslag wil zien, en kleur alleen is niet genoeg.
 - **Alternatieven:** twee keer twee keuzelijsten van 0 tot 9, zoals op de oude Fansite; een eigen onderdeel voor de toestand van een spel; alleen tekst zonder tint.
 - **Later:** (26 november 2026, #1686) met weinig ruimte, zoals bij tekst op 200% op een telefoon, zijn het geen vier kolommen meer (zie _ScoreGrid zet bij weinig ruimte het label boven de velden_).
+- **Later:** zie _De Tags van de spellen van Fans schrijven de tijd met een dubbele punt_ in `site.md` (16 december 2026, #2169): de Tag zegt "Open tot za 16:45".
+  De drie tonen blijven.
 
 - **Datum:** 21 november 2026
 - **Besluit:** de `ScoreGrid` krijgt een prop `ids`, de `id` van elk veld (#1447).

@@ -2,8 +2,10 @@ import type { Metadata } from 'next'
 
 import { lineAnchor } from '@fansite/db/doubtful-mail'
 import { editorRoles } from '@fansite/db/schema'
+import { amsterdamToUtc } from '@fansite/db/season'
 import { Button, Card, Form, Heading, Link, List, NewsItem, Page, Text } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
+import { formatTime } from '@fansite/shared/time'
 import { notFound } from 'next/navigation'
 
 import { itemsPath } from '#src/app/beheer/berichten/paths'
@@ -53,11 +55,11 @@ const dayFormat = new Intl.DateTimeFormat('nl-NL', {
   weekday: 'long',
 })
 
-/** "zondag 13 december, 07.00 uur" from the moment of a mail, which is in Dutch time. */
+/** "zondag 13 december om 07:00" from the moment of a mail, which is in Dutch time. */
 function mailMoment(moment: string) {
   const [date = '', time = ''] = moment.split(' ')
 
-  return `${dayFormat.format(new Date(`${date}T12:00:00Z`))}, ${time.replace(':', '.')} uur`
+  return `${dayFormat.format(new Date(`${date}T12:00:00Z`))} om ${formatTime(amsterdamToUtc(date, time))}`
 }
 
 const linesWord = (count: number) => (count === 1 ? 'regel' : 'regels')

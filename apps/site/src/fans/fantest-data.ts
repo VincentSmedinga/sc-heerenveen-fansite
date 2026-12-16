@@ -1,16 +1,15 @@
 import type { Database } from '@fansite/db/client'
 
 import { quizEntries, quizQuestions, quizzes } from '@fansite/db/schema'
+import { formatTime } from '@fansite/shared/time'
 import { asc, desc, eq } from 'drizzle-orm'
 
 import type { GameData } from './my-data'
 
 import { capital, monthTitle } from './fantest'
 
-const momentFormat = new Intl.DateTimeFormat('nl-NL', {
+const dayFormat = new Intl.DateTimeFormat('nl-NL', {
   day: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
   month: 'long',
   timeZone: 'Europe/Amsterdam',
   year: 'numeric',
@@ -51,7 +50,10 @@ export async function fantestData(db: Database, supporterId: number): Promise<Ga
       .orderBy(asc(quizQuestions.position))
     const when = capital(monthTitle(entry.year, entry.month))
 
-    rows.push({ cells: [momentFormat.format(entry.submittedAt)], header: `${when}: verstuurd` })
+    rows.push({
+      cells: [`${dayFormat.format(entry.submittedAt)} om ${formatTime(entry.submittedAt)}`],
+      header: `${when}: verstuurd`,
+    })
     rows.push({ cells: [`${entry.score} van ${entry.answers.length}`], header: `${when}: score` })
     rows.push(
       ...questions.map(({ answers, text }, index) => ({

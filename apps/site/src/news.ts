@@ -3,6 +3,8 @@
  * The database holds UTC.
  */
 
+import { formatTime } from '@fansite/shared/time'
+
 const timeZone = 'Europe/Amsterdam'
 
 /**
@@ -12,20 +14,7 @@ const timeZone = 'Europe/Amsterdam'
  */
 const daysWithTime = 7
 
-const dayAndTimeFormat = new Intl.DateTimeFormat('nl-NL', {
-  hour: '2-digit',
-  hourCycle: 'h23',
-  minute: '2-digit',
-  timeZone,
-  weekday: 'short',
-})
-
-const timeFormat = new Intl.DateTimeFormat('nl-NL', {
-  hour: '2-digit',
-  hourCycle: 'h23',
-  minute: '2-digit',
-  timeZone,
-})
+const weekdayFormat = new Intl.DateTimeFormat('nl-NL', { timeZone, weekday: 'short' })
 
 const dayAndDateFormat = new Intl.DateTimeFormat('nl-NL', {
   day: 'numeric',
@@ -43,16 +32,6 @@ const dayAndDateWithYearFormat = new Intl.DateTimeFormat('nl-NL', {
 })
 
 const articleDateFormat = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', timeZone, year: 'numeric' })
-
-const versionTimeFormat = new Intl.DateTimeFormat('nl-NL', {
-  day: 'numeric',
-  hour: '2-digit',
-  hourCycle: 'h23',
-  minute: '2-digit',
-  month: 'long',
-  timeZone,
-  year: 'numeric',
-})
 
 const clockFormat = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
@@ -132,9 +111,7 @@ export function formatDayAndDate(moment: Date, now: Date) {
  * days a weekday never appears twice, and the time stays right in a page from the cache.
  */
 export function formatDayAndTime(moment: Date) {
-  const parts = Object.fromEntries(dayAndTimeFormat.formatToParts(moment).map(({ type, value }) => [type, value]))
-
-  return `${parts['weekday']} ${parts['hour']}:${parts['minute']}`
+  return `${weekdayFormat.format(moment)} ${formatTime(moment)}`
 }
 
 /**
@@ -146,7 +123,7 @@ export function formatDayAndTime(moment: Date) {
  */
 export function formatDiscussionTime(moment: Date, now: Date) {
   if (moment >= startOfDay(now, 0)) {
-    return timeFormat.format(moment)
+    return formatTime(moment)
   }
   if (moment >= weekdayStart(now)) {
     return formatDayAndTime(moment)
@@ -206,7 +183,7 @@ export function formatNewsTime(moment: Date, now: Date) {
  * 14:05". An editor wants the minute: two versions are often saved on one day.
  */
 export function formatVersionTime(moment: Date) {
-  return versionTimeFormat.format(moment)
+  return `${articleDateFormat.format(moment)} om ${formatTime(moment)}`
 }
 
 /**

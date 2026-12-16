@@ -331,8 +331,8 @@ describe('the list', () => {
     expect(html).not.toContain('>Datum</th>')
     expect(html).not.toContain('>Competitie</th>')
     expect(html).toContain('>Uitgesteld<')
-    expect(html).toContain('zo 9 aug, 16.45 · Eredivisie, Speelronde 1')
-    expect(html).toContain('zo 1 nov, 20.00 · Eredivisie, Speelronde 11')
+    expect(html).toContain('zo 9 aug, 16:45 · Eredivisie, Speelronde 1')
+    expect(html).toContain('zo 1 nov, 20:00 · Eredivisie, Speelronde 11')
     // An old match has no time.
     expect(html).toContain('za 5 dec · Eredivisie, Speelronde 20')
     // A postponed match is still to be played.

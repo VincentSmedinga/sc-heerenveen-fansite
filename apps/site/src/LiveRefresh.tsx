@@ -1,6 +1,7 @@
 'use client'
 
 import { Button, Card, Link, Switch, Text, Time } from '@fansite/design-system'
+import { formatTime } from '@fansite/shared/time'
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 
 /** How often the page asks for itself again: one request per visitor per minute. */
@@ -14,12 +15,6 @@ const controlAttribute = 'data-live-control'
 
 /** The hidden line with the state of the match: see `LiveState`. */
 const stateSelector = '[data-live-state]'
-
-const timeFormat = new Intl.DateTimeFormat('nl-NL', {
-  hour: '2-digit',
-  minute: '2-digit',
-  timeZone: 'Europe/Amsterdam',
-})
 
 /** What the page says about the match, for the part that nobody sees: see `LiveState`. */
 export type LiveStateData = { final: string; goals: number; last: string; live: boolean }
@@ -252,7 +247,7 @@ export function LiveRefresh({ href, renderedAt, stopAt }: Props) {
     <Card as="div">
       <Text appearance="meta" id={timeLineId} {...(live ? {} : { tabIndex: -1 })}>
         {live ? 'Bijgewerkt om ' : 'Laatst bijgewerkt om '}
-        <Time dateTime={new Date(updatedAt).toISOString()}>{timeFormat.format(updatedAt)}</Time>
+        <Time dateTime={new Date(updatedAt).toISOString()}>{formatTime(updatedAt)}</Time>
       </Text>
       {live &&
         (hydrated ? (

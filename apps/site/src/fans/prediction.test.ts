@@ -509,13 +509,13 @@ describe('what is kept for the supporter', () => {
 })
 
 describe('the words', () => {
-  it('writes the deadline in Dutch time with a dot, with the weekday inside the week', () => {
-    expect(kickoffText(new Date('2026-11-21T15:45:00Z'), now)).toBe('za 16.45')
-    expect(deadlineText(new Date('2026-11-21T15:45:00Z'), now)).toBe('Open tot za 16.45')
+  it('writes the deadline in Dutch time, with the weekday inside the week', () => {
+    expect(kickoffText(new Date('2026-11-21T15:45:00Z'), now)).toBe('za 16:45')
+    expect(deadlineText(new Date('2026-11-21T15:45:00Z'), now)).toBe('Open tot za 16:45')
   })
 
   it('adds the day for a match further away than a week', () => {
-    expect(kickoffText(new Date('2026-12-05T15:45:00Z'), now)).toBe('za 5 dec 16.45')
+    expect(kickoffText(new Date('2026-12-05T15:45:00Z'), now)).toBe('za 5 dec 16:45')
   })
 
   it('says what was stored, in the order of the clubs on the line', () => {

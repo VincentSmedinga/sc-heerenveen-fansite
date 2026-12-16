@@ -92,7 +92,7 @@ describe('upNextOf', () => {
       heading: 'Aan de beurt',
       match: { id: today.id },
       next: undefined,
-      state: 'Aftrap vandaag om 18.45',
+      state: 'Aftrap vandaag om 18:45',
       todo: [],
     })
   })
