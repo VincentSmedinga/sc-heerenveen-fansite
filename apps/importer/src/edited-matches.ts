@@ -298,20 +298,28 @@ export async function importEditedMatch(
 /**
  * Whether two names are the same (issue 2158), without capitals and accents: they are equal, or
  * the shorter one is the end of the longer one in whole words, such as "Berg" for "Kees van der
- * Berg". An initial with a period fits the given name in its place when that begins with its
- * letter, never a word such as "van" or the last word of a name.
+ * Berg". An initial with a period fits a given name that begins with its letter, also the first
+ * of two, never a word such as "van" or the last word of a name.
  */
 export function isSameName(one: string, other: string): boolean {
   const [short, long] = [wordsOf(one), wordsOf(other)].toSorted((a, b) => a.length - b.length) as [Word[], Word[]]
-  const offset = long.length - short.length
   const fits = (initial: Word, word: Word) => initial.initial && !word.prefix && word.key.startsWith(initial.key)
+  let at = long.length
 
+  // From the last word to the first, so the family names are compared first.
   return short.length === 0
     ? long.length === 0
-    : short.every((word, index) => {
-        const against = long[offset + index]!
+    : short.toReversed().every((word, fromEnd) => {
+        const same = (against: Word) =>
+          word.key === against.key || (fromEnd > 0 && (fits(word, against) || fits(against, word)))
 
-        return word.key === against.key || (index < short.length - 1 && (fits(word, against) || fits(against, word)))
+        at -= 1
+        // An initial passes over the other given names of the longer name.
+        while (word.initial && at > 0 && !same(long[at]!) && !long[at]!.prefix) {
+          at -= 1
+        }
+
+        return at >= 0 && same(long[at]!)
       })
 }
 

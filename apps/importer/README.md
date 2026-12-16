@@ -1866,7 +1866,7 @@ Voor de import is zo'n wedstrijd eigen invoer, ook voor `pnpm run import:season`
   Hoofdletters en accenten tellen niet.
   Twee namen zijn hetzelfde als ze gelijk zijn, of als de kortste in hele woorden het einde is van de langste: "Berg" is "Kees van der Berg".
   Voor de achternaam past een voorletter met een punt bij een voornaam die met die letter begint, nooit bij een tussenvoegsel.
-  De voorletter staat op de plek van die voornaam: "K. de Vries" is niet "Kees Jan de Vries".
+  Heeft iemand twee voornamen, dan past de voorletter bij elk van beide: "K. de Vries" en "J. de Vries" zijn "Kees Jan de Vries".
   Heeft maar één van de twee doelpunten een speler van ons, dan tellen de namen ook.
   Het is niet "hetzelfde": de markering blijft, dus de import vervangt de naam van de redactie niet.
   Een wijziging die alleen om zulke namen wachtte, vervalt bij de volgende import van het seizoen.
