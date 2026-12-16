@@ -117,5 +117,5 @@ export async function untilOneWaits(pool: TestDatabase['pool'], count = 1) {
     }
   } while (Date.now() < deadline)
 
-  throw new Error('No transaction on this database waited for a lock')
+  throw new Error(`Fewer than ${count} transactions on this database waited for a lock`)
 }

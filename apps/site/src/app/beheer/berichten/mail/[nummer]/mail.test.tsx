@@ -628,6 +628,32 @@ describe('a hidden story', () => {
     expect(await decided()).toEqual(['hidden', 'open'])
   })
 
+  it('names the headline of the other story in a line with a new headline there', async () => {
+    const { first, mail, userId } = await twoStories()
+
+    await database.db.update(items).set({ title: 'Nieuwe kop' }).where(eq(items.sourceId, otherSource.sourceId))
+    await hideStory(database.db, userId, first, 'Dubbel', new Date())
+
+    const html = await render(mail)
+
+    expect(html).toContain('href="https://krant.test/twee"')
+    expect(buttonNames(html).slice(2)).toEqual(['Op de site zetten: Nieuwe kop', 'Niet plaatsen: Nieuwe kop'])
+  })
+
+  it('says that nothing changed after "Herstellen" of an old page, on a line that is open now', async () => {
+    const { first, mail, userId } = await twoStories()
+
+    await database.db.update(items).set({ approvedAt: new Date() }).where(eq(items.id, first))
+    await hideStory(database.db, userId, first, 'Dubbel', new Date())
+
+    const address = await redirectOf(() => submitDoubtfulUndo(mail, first))
+    const html = await render(mail, Object.fromEntries(new URLSearchParams(address!.split('?')[1])))
+
+    expect(address).toContain('gedaan=al-besloten')
+    expect(html).toContain('Niets veranderd')
+    expect(buttonNames(html)).toContain('Niet plaatsen: Zelfde kop')
+  })
+
   it('is what it was before after "Toon weer"', async () => {
     const { item, mail, userId } = await mailedStory()
 

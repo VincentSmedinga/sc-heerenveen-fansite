@@ -276,7 +276,9 @@ function noticeFor(lines: readonly MailLine[], { aantal, gedaan, over, regel }: 
 
   switch (gedaan) {
     case 'al-besloten':
-      return line.state === 'open'
+      // An open line has nothing to say, unless it has a copy of a hidden story. An old page's
+      // "Herstellen" leaves that copy, and the line can be open then.
+      return line.state === 'open' && line.copies.every((copy) => copy.storyHide === null)
         ? undefined
         : { heading: 'Niets veranderd', text: `${title}. Over dit bericht was al besloten.` }
     case 'geplaatst':

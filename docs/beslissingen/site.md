@@ -11480,7 +11480,7 @@
   Een link mag daarom niets kunnen, en beslissen vraagt een account.
   De pagina staat bij Berichten, waar dezelfde knoppen al zijn.
 - **Alternatieven:** een ondertekende link die zonder inloggen beslist (wie de mail heeft, kan dan publiceren); een filter in de lijst van Berichten in plaats van een eigen pagina (de lijst verandert dan van betekenis per mail).
-- **Later:** een verhaal dat in Berichten is verborgen, draait "Herstellen" niet terug, ook niet na "Niet plaatsen"; zie _Een verborgen verhaal komt niet terug via de pagina van een mail_ (16 december 2026).
+- **Later:** "Herstellen" brengt een verhaal dat in Berichten is verborgen niet terug, ook niet na "Niet plaatsen"; zie _Een verborgen verhaal komt niet terug via de pagina van een mail_ (16 december 2026).
 
 ## Niet plaatsen is verbergen
 

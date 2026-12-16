@@ -44,7 +44,10 @@ export type MailLine = {
   copies: MailCopy[]
   /** The number of the first copy, which the anchor and the forms use. */
   id: number
-  /** The copy the headline and the link are of. */
+  /**
+   * The copy the headline and the link are of: one that the page decides on, when the line has
+   * one, so the buttons name what they change.
+   */
   linked: MailCopy
   sources: string[]
   state: LineState
@@ -187,8 +190,8 @@ export async function listMailLines(db: Pick<Database, 'select'>, mailId: number
   // Grouped on the headline as it was mailed; what the line shows is the headline of now.
   return groupCopies(rows).map(({ copies }) => {
     const found: MailCopy[] = copies.map(({ copy }) => ({ ...copy, storyHide: hides.get(copy.id) ?? null }))
-    const linked = linkedCopy(found)
     const decidable = decidableCopies(found)
+    const linked = linkedCopy(decidable.length > 0 ? decidable : found)
 
     return {
       copies: found,
