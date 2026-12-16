@@ -240,6 +240,7 @@ De importer overschrijft het niet: de voorwaarde staat in het `INSERT … ON DUP
 
 "Verberg" onthoudt ook het verhaal, in `hidden_stories`, zodat wat later binnenkomt verborgen is (#2147).
 "Toon weer" haalt de rij weg, en "Niet plaatsen" op de pagina van de mail over twijfelgevallen schrijft er geen.
+Die pagina leest de rijen wel, en laat een onthouden verhaal verborgen (#2157).
 
 | Kolom           | Betekenis                                                                                        |
 | --------------- | ------------------------------------------------------------------------------------------------ |

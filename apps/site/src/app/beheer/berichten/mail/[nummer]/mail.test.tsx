@@ -1,8 +1,16 @@
 import type { AdminRole } from '@fansite/db/schema'
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { adminUsers, auditLog, doubtfulMailItems, doubtfulMails, hiddenStories, items } from '@fansite/db/schema'
-import { createTestDatabase } from '@fansite/db/test-database'
+import {
+  adminUsers,
+  auditLog,
+  doubtfulMailItems,
+  doubtfulMails,
+  hiddenStories,
+  items,
+  sources,
+} from '@fansite/db/schema'
+import { createTestDatabase, untilOneWaits } from '@fansite/db/test-database'
 import { asc, eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -11,8 +19,10 @@ import { createAccount } from '#src/beheer/accounts'
 import { hideItem } from '#src/beheer/items'
 import { sessionCookieName } from '#src/beheer/require-role'
 import { startSession } from '#src/beheer/sessions'
+import { hideStory, showStory } from '#src/beheer/stories'
 import { addItem, addSource } from '#src/beheer/test-items'
 import { supporterKind } from '#src/fans/supporter-login'
+import { formatNewsTime } from '#src/news'
 
 import {
   submitDoubtfulApprove,
@@ -471,5 +481,229 @@ describe('"Herstellen"', () => {
     await redirectOf(() => submitDoubtfulUndo(mail, item))
 
     expect(await decided()).toEqual(['hidden'])
+  })
+})
+
+// A story that "Verberg" of Berichten hid (issue 2157): the database remembers it, and only
+// "Toon weer" there brings it back.
+describe('a hidden story', () => {
+  /** An item with a key, so "Verberg" remembers its story, in a mail of its own. */
+  async function mailedStory(overrides: Partial<typeof items.$inferInsert> = {}) {
+    const item = await doubtful('een', { threadKey: 'verhaal', ...overrides })
+
+    return { item, mail: await addMail('2026-12-13 07:00', item), userId: await logInAs('editor') }
+  }
+
+  /** What the page says of a line of a hidden story, without the tags of the link. */
+  const sentences = (html: string) =>
+    [...html.replaceAll(/<\/?a[^>]*>/g, '').matchAll(/Het verhaal is verborgen op [^<]*/g)].map(([found]) => found)
+
+  /** The names of the buttons of the lines. */
+  const lineButtons = async (mail: number) => buttonNames(await render(mail))
+
+  const hidden = async () => (await itemsNow()).map((item) => item.hidden !== null)
+
+  it.each([['Dubbel'], ['Niet over de club']])(
+    'has no button after "Niet plaatsen" and then "Verberg" with the reason %s',
+    async (reason) => {
+      const { item, mail, userId } = await mailedStory()
+
+      const at = new Date('2026-12-13T10:05:00Z')
+
+      await redirectOf(() => submitDoubtfulReject(mail, item))
+      await hideStory(database.db, userId, item, reason, at)
+
+      const html = await render(mail)
+
+      expect(buttonNames(html)).toEqual([])
+      expect(html).toContain('niet geplaatst')
+      expect(html).not.toContain('Niet geplaatst op')
+      expect(sentences(html)).toEqual([
+        `Het verhaal is verborgen op ${formatNewsTime(at, new Date())} door editor@example.org. Reden: ${reason}. Terugzetten doe je bij Berichten met “Toon weer”.`,
+      ])
+      expect(html).toContain('<a href="/beheer/berichten?toon=niet-op-de-site">Berichten</a>')
+    },
+  )
+
+  it.each(actions(0, 0).map((_, index) => [index]))(
+    'stays hidden after action %i of a page that was open already',
+    async (index) => {
+      const { item, mail, userId } = await mailedStory()
+
+      await redirectOf(() => submitDoubtfulReject(mail, item))
+      await hideStory(database.db, userId, item, 'Dubbel', new Date())
+
+      const before = await itemsNow()
+      const log = await logged()
+      const address = await redirectOf(actions(mail, item)[index]!)
+
+      expect(await itemsNow()).toEqual(before)
+      expect(await logged()).toEqual(log)
+      expect(address).toMatch(/gedaan=al-besloten|aantal=0/)
+      expect(await render(mail, Object.fromEntries(new URLSearchParams(address!.split('?')[1])))).toContain(
+        'Niets veranderd',
+      )
+    },
+  )
+
+  // The bug before issue 2157 could leave an item of a remembered story visible.
+  it.each(actions(0, 0).map((_, index) => [index]))(
+    'is left as it is by action %i, also for an item that is visible',
+    async (index) => {
+      const { item, mail, userId } = await mailedStory()
+
+      await database.db.insert(hiddenStories).values({
+        hiddenAt: new Date(),
+        hiddenBy: userId,
+        hiddenReason: 'Dubbel',
+        sourceId: ids.sourceId,
+        threadKey: 'verhaal',
+      })
+      await redirectOf(actions(mail, item)[index]!)
+
+      expect(await decided()).toEqual(['open'])
+      expect(await logged()).toEqual([])
+      expect(await lineButtons(mail)).toEqual([])
+    },
+  )
+
+  it('is hidden at every source of the publisher, and at no source of another one', async () => {
+    const second = await addSource(database, 'tweede.test')
+
+    await database.db.update(sources).set({ publisher: 'Uitgever' }).where(eq(sources.id, ids.sourceId))
+    await database.db.update(sources).set({ publisher: 'Uitgever' }).where(eq(sources.id, second.sourceId))
+    await database.db.update(sources).set({ publisher: 'Ander' }).where(eq(sources.id, otherSource.sourceId))
+
+    const first = await doubtful('een', { threadKey: 'verhaal' })
+    const paper = await doubtful('twee', { threadKey: 'verhaal' }, second)
+    const other = await doubtful('drie', { threadKey: 'verhaal' }, otherSource)
+    const mail = await addMail('2026-12-13 07:00', paper, other)
+    const userId = await logInAs('editor')
+
+    await hideStory(database.db, userId, first, 'Dubbel', new Date())
+    // Only the row of the first paper says that the story is hidden.
+    await database.db.update(items).set({ hiddenAt: null, hiddenBy: null, hiddenReason: null })
+
+    expect((await lineButtons(mail)).slice(2)).toEqual(['Op de site zetten: Kop drie', 'Niet plaatsen: Kop drie'])
+  })
+
+  /** A line with a copy of a story that gets hidden and one of another story. */
+  async function twoStories() {
+    const first = await doubtful('een', { threadKey: 'verhaal', title: 'Zelfde kop' })
+    const second = await doubtful('twee', { threadKey: 'ander', title: 'Zelfde kop' }, otherSource)
+
+    return { first, mail: await addMail('2026-12-13 07:00', first, second), userId: await logInAs('editor') }
+  }
+
+  it.each([
+    ['submitDoubtfulApprove', 'approved', (mail: number, line: number) => submitDoubtfulApprove(mail, line)],
+    ['submitDoubtfulApproveAll', 'approved', (mail: number) => submitDoubtfulApproveAll(mail)],
+    ['submitDoubtfulReject', 'hidden', (mail: number, line: number) => submitDoubtfulReject(mail, line)],
+    ['submitDoubtfulRejectAll', 'hidden', (mail: number) => submitDoubtfulRejectAll(mail)],
+  ] as const)('%s changes only the copy of the other story of a line', async (_, state, action) => {
+    const { first, mail, userId } = await twoStories()
+
+    await hideStory(database.db, userId, first, 'Dubbel', new Date())
+    // Visible, so only the story says that the page leaves it.
+    await database.db.update(items).set({ hiddenAt: null, hiddenBy: null, hiddenReason: null })
+
+    expect((await lineButtons(mail)).slice(2)).toEqual(['Op de site zetten: Zelfde kop', 'Niet plaatsen: Zelfde kop'])
+
+    await redirectOf(() => action(mail, first))
+
+    expect(await decided()).toEqual(['open', state])
+    expect(sentences(await render(mail))).toEqual([])
+  })
+
+  it('"Herstellen" shows only the copy of the other story of a line', async () => {
+    const { first, mail, userId } = await twoStories()
+
+    await redirectOf(() => submitDoubtfulReject(mail, first))
+    await hideStory(database.db, userId, first, 'Dubbel', new Date())
+
+    expect(await lineButtons(mail)).toEqual(['Herstellen: Zelfde kop'])
+
+    await redirectOf(() => submitDoubtfulUndo(mail, first))
+
+    expect(await decided()).toEqual(['hidden', 'open'])
+  })
+
+  it('is what it was before after "Toon weer"', async () => {
+    const { item, mail, userId } = await mailedStory()
+
+    await hideStory(database.db, userId, item, 'Dubbel', new Date())
+    await showStory(database.db, userId, item, new Date())
+
+    expect((await lineButtons(mail)).slice(2)).toEqual(['Op de site zetten: Kop een', 'Niet plaatsen: Kop een'])
+
+    await redirectOf(() => submitDoubtfulReject(mail, item))
+    expect(await lineButtons(mail)).toEqual(['Herstellen: Kop een'])
+
+    await redirectOf(() => submitDoubtfulUndo(mail, item))
+    expect(await decided()).toEqual(['open'])
+  })
+
+  // Whichever of the two gets to the database first, the story ends up hidden.
+  it.each(['Verberg', 'Herstellen'])('stays hidden when %s comes first of two at once', async (firstPressed) => {
+    const { item, mail, userId } = await mailedStory()
+
+    await redirectOf(() => submitDoubtfulReject(mail, item))
+
+    let locked: () => void
+    let release: () => void
+    const isLocked = new Promise<void>((resolve) => {
+      locked = resolve
+    })
+    const released = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    // Holds the item, so both editors are at work at the same moment.
+    const meanwhile = database.db.transaction(async (transaction) => {
+      await transaction.select({ id: items.id }).from(items).where(eq(items.id, item)).for('update')
+      locked()
+      await released
+    })
+
+    await isLocked
+
+    const verberg = () => hideStory(database.db, userId, item, 'Dubbel', new Date())
+    const herstellen = () => redirectOf(() => submitDoubtfulUndo(mail, item))
+    const [one, two] = firstPressed === 'Verberg' ? [verberg, herstellen] : [herstellen, verberg]
+    const first = one()
+
+    await untilOneWaits(database.pool)
+
+    const second = two()
+
+    await untilOneWaits(database.pool, 2)
+    release!()
+    await Promise.all([first, second, meanwhile])
+
+    expect(await hidden()).toEqual([true])
+    expect(await database.db.select().from(hiddenStories)).toHaveLength(1)
+  })
+
+  it('stays hidden when the import moves an item into it while "Herstellen" waits', async () => {
+    const { item, mail, userId } = await mailedStory()
+    const other = await doubtful('twee', { threadKey: 'verborgen' })
+
+    await redirectOf(() => submitDoubtfulReject(mail, item))
+    await hideStory(database.db, userId, other, 'Dubbel', new Date())
+
+    let locked: () => void
+    const isLocked = new Promise<void>((resolve) => {
+      locked = resolve
+    })
+    const meanwhile = database.db.transaction(async (transaction) => {
+      await transaction.update(items).set({ threadKey: 'verborgen' }).where(eq(items.id, item))
+      locked()
+      await untilOneWaits(database.pool)
+    })
+
+    await isLocked
+    await redirectOf(() => submitDoubtfulUndo(mail, item))
+    await meanwhile
+
+    expect(await hidden()).toEqual([true, true])
   })
 })

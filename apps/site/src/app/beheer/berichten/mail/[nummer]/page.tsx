@@ -6,6 +6,7 @@ import { Button, Card, Form, Heading, Link, List, NewsItem, Page, Text } from '@
 import { formatNumber } from '@fansite/design-system/number'
 import { notFound } from 'next/navigation'
 
+import { itemsPath } from '#src/app/beheer/berichten/paths'
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
 import {
@@ -197,6 +198,18 @@ function count(value: string | string[] | undefined) {
 
 /** Who decided a line and when, or why it is where it is. Nothing to say of an open line. */
 function DecidedText({ line, now }: { line: MailLine; now: Date }) {
+  if (line.storyHide !== null) {
+    const { hiddenAt, hiddenByName, hiddenReason } = line.storyHide
+    const notOnSite = itemsPath({ editorsOnly: false, group: 'not-on-site', page: 1, search: '' })
+
+    return (
+      <Text>
+        Het verhaal is verborgen op {formatNewsTime(hiddenAt, now)} door {hiddenByName ?? 'een verwijderd account'}.
+        Reden: {hiddenReason}. Terugzetten doe je bij <Link href={notOnSite}>Berichten</Link> met “Toon weer”.
+      </Text>
+    )
+  }
+
   if (line.state === 'open') {
     return null
   }

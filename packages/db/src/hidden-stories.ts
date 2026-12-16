@@ -7,7 +7,8 @@ import { hiddenStories, items, sources } from './schema.ts'
 
 // The stories that an editor hid in Berichten (issue 2147). The site writes the row on
 // "Verberg" and removes it on "Toon weer"; the importer reads it and hides what is new for such
-// a story. A story is what the site shows once: the items of one key at the sources of one
+// a story, and the page of a mail about doubtful items leaves such a story hidden (issue 2157).
+// A story is what the site shows once: the items of one key at the sources of one
 // publisher, or at one source without a publisher. Each call gets a transaction that is open,
 // so a change and its rows go together.
 
@@ -50,6 +51,17 @@ export async function hideNewVersion(
   if (result.affectedRows === 1) {
     await recordAction(db, { action: 'item.hide', itemId, reason: hiddenReason, userId: null }, now)
   }
+}
+
+/**
+ * Locks every hidden story, and the room for a new one, until the transaction is over, so
+ * "Verberg" and "Toon weer" wait. It is for a change of items whose stories aren't known yet.
+ * Call it before the first item is locked, which is the order of "Verberg", and before the
+ * first plain read, so that read has the hide it waited for.
+ */
+export async function lockEveryHiddenStory(db: Pick<Database, 'select'>) {
+  // Every column, so it goes through the primary key, where a new row asks for its place.
+  await db.select().from(hiddenStories).for('update')
 }
 
 /**

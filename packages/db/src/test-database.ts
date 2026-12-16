@@ -94,9 +94,10 @@ export function scratchDatabaseName(kind: 'smoke' | 'test', databaseUrl: string)
 
 /**
  * Waits until a transaction on the database of this pool waits for a lock that another one
- * holds, for a test of two things that happen at the same moment.
+ * holds, for a test of two things that happen at the same moment. With `count`, until that
+ * many wait.
  */
-export async function untilOneWaits(pool: TestDatabase['pool']) {
+export async function untilOneWaits(pool: TestDatabase['pool'], count = 1) {
   const deadline = Date.now() + 5000
 
   // The database renews what it shows of its transactions at most ten times a second, and only
@@ -111,7 +112,7 @@ export async function untilOneWaits(pool: TestDatabase['pool']) {
        WHERE p.DB = DATABASE() AND t.trx_state = 'LOCK WAIT'`,
     )
 
-    if ((rows as { waiting: number }[])[0]!.waiting > 0) {
+    if ((rows as { waiting: number }[])[0]!.waiting >= count) {
       return
     }
   } while (Date.now() < deadline)
