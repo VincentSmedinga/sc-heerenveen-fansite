@@ -1,0 +1,19 @@
+<!--
+  A trimmed piece of https://nl.wikipedia.org/wiki/Excelsior_Maassluis?action=raw, read on 16 December 2026.
+  Text of the Dutch Wikipedia, licence CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.nl).
+  Left out: most of the players and the rest of the article.
+-->
+==Selectie 2025/26==
+Laatste aanpassing op 20-08-2025
+===Spelers===
+{| class="wikitable sortable"
+! Rugn.
+! Naam
+! Nationaliteit
+! Positie
+|-
+| 3
+| Kevin Ringeling
+| {{NL}}
+| Verdediger
+|}

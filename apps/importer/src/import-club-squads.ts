@@ -142,7 +142,7 @@ export async function importClubSquads(
     // the rows stay and the club is asked again in a week.
     const read =
       outcome.kind === 'fetched'
-        ? readClubSquad(new TextDecoder('utf-8').decode(outcome.body))
+        ? readClubSquad(new TextDecoder('utf-8').decode(outcome.body), seasonOf(now))
         : { kind: 'error' as const, message: 'the article does not exist' }
 
     if (read.kind === 'error') {
