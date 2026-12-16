@@ -317,8 +317,9 @@ export function isSameName(one: string, other: string): boolean {
 
 /**
  * Whether the facts of the entry are what Wikipedia says. Wikipedia says nothing about a fact
- * it lacks, so only a fact it has can differ from the entry. A referee whose name is only
- * shorter or fuller (`isSameName`) is no difference, but not the same either: the entry stays.
+ * it lacks, so only a fact it has can differ from the entry. A referee whose name is written
+ * another way, such as shorter (`isSameName`), is no difference, but not the same either: the
+ * entry stays.
  */
 export function judgeFacts(entry: FactsFields, wikipedia: FactsFields): Verdict {
   const keys = ['attendance', 'note', 'referee', 'stadium'] as const
@@ -340,8 +341,8 @@ export function judgeFacts(entry: FactsFields, wikipedia: FactsFields): Verdict 
  * Whether the goals of the entry are the goals Wikipedia names, or Wikipedia names none yet.
  * The order of two goals in the same minute does not matter. A goal of one of our players is
  * the same when it has the same player, every other goal when it has the same name in any case.
- * Goals that only differ because one name is shorter (`isSameName`) are no news: 'nothing', so
- * the entry stays.
+ * Goals that differ only in how a name is written, such as shorter (`isSameName`), are no news:
+ * 'nothing', so the entry stays.
  */
 export function judgeGoals(entry: GoalFields[], wikipedia: GoalFields[]): Verdict {
   const momentOf = (goal: GoalFields) =>

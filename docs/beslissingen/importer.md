@@ -1426,6 +1426,7 @@
 - **Alternatieven:** een aparte tabel met aanpassingen die elke query eroverheen legt (veel plekken en een groot risico op vergeten); de gelezen waarde overschrijven zonder markering (de volgende import maakt de verbetering ongedaan, en niemand ziet wat van de redactie is).
 - **Later:** zie _De doelpunten van een wedstrijd met een verslag bewerk je alleen in het verslag_ in `site.md` (7 november 2026): een verslag van #829 zet ook `goals_edited`, en de import houdt dan de doelpunten met hun spelers (`appearance_id`) vast.
 - **Later:** zie _Een vierde deel in `match_edits` voor de gegevens van een wedstrijd_ (9 november 2026): de tabel markeert sinds #969 ook de toeschouwers, de scheidsrechter, het stadion en de opmerking.
+- **Later:** zie _Een naam die Wikipedia alleen korter of voller schrijft, is geen afwijking_: een doelpunt met zo'n naam is geen ander doelpunt, en ook niet "hetzelfde".
 
 ## Bij een verschil blijft de invoer staan en schrijft de import het op
 
