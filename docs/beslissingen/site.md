@@ -7556,6 +7556,7 @@
 - **Alternatieven:** de dubbele punt in de Tag (wijkt af van het ontwerp); de punt in Match (raakt elke pagina met een wedstrijd).
 - **Later:** zie _De Tags van de spellen van Fans schrijven de tijd met een dubbele punt_ (16 december 2026, #2169): de punt vervalt, de Tag zegt "Open tot za 16:45".
   De aftrap erboven blijft zoals hij was.
+- **Later:** zie _De spellen van Fans schrijven de hele weekdag bij de deadline_ (16 december 2026, #2170): binnen zes dagen zegt de Tag "Open tot zaterdag 16:45".
 
 ## De privacyverklaring zegt wat een account bewaart en welk cookie je krijgt
 
@@ -8529,6 +8530,7 @@
 - **Later:** zie _De kaarten van de open spellen staan onder elkaar_ in `designsysteem.md`: geen raster van twee bij twee en geen kleinere naam meer, maar één kaart per rij over de breedte van de zijkolom.
 - **Later:** zie _Een kaart van een spel is wit, met het watermerk en de kop in de kleur van het spel_ in `designsysteem.md` (25 november 2026, #1648): de kaarten zijn wit, niet zacht.
 - **Later:** zie _De Tags van de spellen van Fans schrijven de tijd met een dubbele punt_ (16 december 2026, #2169): de Tag die hier genoemd staat, zegt "Open tot za 16:45".
+- **Later:** zie _De spellen van Fans schrijven de hele weekdag bij de deadline_ (16 december 2026, #2170): binnen zes dagen zegt de Tag "Open tot zaterdag 16:45".
 
 ## Wedstrijden linkt onder de wedstrijd naar het open spel
 
@@ -8577,6 +8579,7 @@
 - **Later:** zie _`/fans` staat in twee gelijke kolommen, met de kaarten in rijen van twee_ (5 december 2026): de kaarten staan niet meer in een of twee kolommen van `CardColumns`, maar in rijen van twee in het raster van de pagina.
 - **Later:** zie _Fans staat op elke omgeving aan, zonder instelling per onderdeel_ (16 december 2026, #2149): de vier spellen staan er op elke omgeving, en "Wat komt er" bestaat niet meer.
 - **Later:** zie _De Tags van de spellen van Fans schrijven de tijd met een dubbele punt_ (16 december 2026, #2169): de Tag zegt "Open tot za 16:45", en die van de Fantest "Open tot ma 30 nov 23:59".
+- **Later:** zie _De spellen van Fans schrijven de hele weekdag bij de deadline_ (16 december 2026, #2170): binnen zes dagen zegt de Tag "Open tot zaterdag 16:45".
 
 ## `/fans` blijft vindbaar voor zoekmachines, ook met de korte standen
 
@@ -11837,6 +11840,7 @@
   Dit vervangt de uitzondering met een punt van 21 november 2026.
 - **Waarom:** die uitzondering gold voor één kaart, en de Tag staat nu op meer kaarten, met de aftrap met een dubbele punt eronder.
 - **Alternatieven:** de punt houden en de uitzondering in de schrijfwijzer zetten.
+- **Later:** zie _De spellen van Fans schrijven de hele weekdag bij de deadline_ (16 december 2026, #2170): binnen zes dagen zegt de Tag "Open tot zaterdag 16:45".
 
 ## De kop van de Voorbeschouwing schrijft de datum en de tijd als de kop van het verslag
 
@@ -11847,3 +11851,14 @@
 - **Waarom:** de kop wisselt bij de aftrap niet van vorm.
 - **Alternatieven:** de lange datum houden, als "Zaterdag 21 november om 20:00".
 - **Nadeel:** de dag en de maand staan in de kop afgekort.
+
+## De spellen van Fans schrijven de hele weekdag bij de deadline
+
+- **Datum:** 16 december 2026
+- **Besluit:** staat de weekdag direct voor de tijd, dan schrijven de Tags van de spellen van Fans en de melding van Fjouwer haar voluit op het scherm: "Open tot zaterdag 16:45" (#2170).
+  Met een datum erbij blijft de dag kort: "Open tot za 5 dec 16:45".
+  Het nieuws, de discussies, de podcasts en Beheer houden "wo 14:05" op het scherm.
+- **Waarom:** de twee Nederlandse stemmen van macOS spreken een korte weekdag direct voor een tijd niet voluit uit.
+  Een Tag en een melding zijn korte teksten met ruimte voor een heel woord, en dat helpt ook wie meekijkt.
+  In een lijst staan de dagen onder elkaar, waar de korte vorm rustiger is.
+- **Alternatieven:** de hele dag ook in de lijsten op het scherm; de hele dag overal alleen voor een schermlezer.

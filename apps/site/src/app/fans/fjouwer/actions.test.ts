@@ -4,7 +4,7 @@ import { clubs, fantasyPicks, matches, players, supporters } from '@fansite/db/s
 import { createTestDatabase } from '@fansite/db/test-database'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { emptyFjouwerState } from '#src/fans/fjouwer-form'
+import { emptyFjouwerState, savedMessage } from '#src/fans/fjouwer-form'
 
 import { saveFjouwerAction } from './actions'
 
@@ -119,7 +119,10 @@ describe('saveFjouwerAction', () => {
   it('stores the four and says until when they can change', async () => {
     const state = await saveFjouwerAction(start, form(fourIds()))
 
-    expect(state.saved?.until).toMatch(/\d\d:\d\d$/)
+    // The kick-off is within the week, so the message has the day in full (#2170).
+    expect(savedMessage(state.saved?.until ?? '')).toMatch(
+      /^Je vier staan\. Je kunt ze wijzigen tot (?:maan|dins|woens|donder|vrij|zater|zon)dag \d\d:\d\d\.$/,
+    )
     expect(state.errors).toEqual({ general: [], lines: {} })
     expect(state.values).toEqual(fourIds().map(String))
     expect(await rows()).toHaveLength(1)

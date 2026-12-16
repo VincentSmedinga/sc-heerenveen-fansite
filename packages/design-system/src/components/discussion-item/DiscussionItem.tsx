@@ -4,6 +4,7 @@ import { formatNumber } from '../../number'
 import { classNames } from '../classNames'
 import { Link } from '../link/Link'
 import { Text } from '../text/Text'
+import { Time } from '../time/Time'
 
 export type DiscussionItemProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /** A discussion line has no children: everything it shows comes from the props below. */
@@ -25,7 +26,10 @@ export type DiscussionItemProps = Omit<ComponentPropsWithoutRef<'div'>, 'childre
    * reacties".
    */
   replies: number
-  /** The time as a visitor reads it, such as `13:28` or `wo 14:05`. */
+  /**
+   * The time as a visitor reads it, such as `13:28` or `wo 14:05`. Before a time a screen
+   * reader is given the full day.
+   */
   time: string
   /** The title of the discussion, as the forum has it. */
   title: string
@@ -67,7 +71,7 @@ export const DiscussionItem = ({
       {separator}
       <span>laatst{lastPostedBy ? ` ${lastPostedBy}` : ''}</span>
       {lastPostedBy ? separator : ' '}
-      <time dateTime={dateTime}>{time}</time>
+      <Time dateTime={dateTime}>{time}</Time>
     </Text>
   </div>
 )

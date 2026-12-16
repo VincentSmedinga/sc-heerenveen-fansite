@@ -8,6 +8,7 @@ import type { ArchivePage as Content } from '#src/archive'
 import { getArchivePage } from '#src/archive'
 import { getNewestArticle } from '#src/articles'
 import { getLatestEpisodes } from '#src/podcasts'
+import { timesOf } from '#src/test-spoken'
 import { withoutIcons } from '#src/without-icons'
 
 import NewsPage, { generateMetadata } from './page'
@@ -136,7 +137,11 @@ describe('the page Nieuws', () => {
     expect(html).toContain('href="https://lc.test/heerenveen-testclub"')
     expect(html).toContain('href="https://voorbeeldkrant.test/jonge-garde"')
     expect(html).toContain('<span>Voorbeeldkrant, met dank aan de redactie</span>')
-    expect(html).toContain('dateTime="2026-10-30T08:15:00.000Z">vr 09:15</time>')
+    expect(timesOf(html)).toContainEqual({
+      dateTime: '2026-10-30T08:15:00.000Z',
+      heard: 'vrijdag 09:15',
+      seen: 'vr 09:15',
+    })
     expect(html).toContain('dateTime="2026-10-12T12:05:00.000Z">ma 12 okt</time>')
     expect(html).toContain('dateTime="2025-05-04T09:00:00.000Z">zo 4 mei 2025</time>')
     expect(html).not.toContain('target=')
@@ -310,7 +315,10 @@ describe('the sources that are chosen', () => {
     const html = await render()
 
     expect(listOf(html).match(/<span>Leeuwarder Courant<\/span>/g)).toHaveLength(2)
-    expect(html).not.toContain('hf-visually-hidden')
+    // The only hidden words are the full days before the times.
+    const hidden = [...html.matchAll(/class="hf-visually-hidden">([^<]*)</g)].map(([, words]) => words ?? '')
+
+    expect(hidden.filter((words) => !/^(?:maan|dins|woens|donder|vrij|zater|zon)dag$/u.test(words))).toEqual([])
   })
 
   it('names two sources in the heading with "en", and shows the name on each line, as more than one source is in the list', async () => {

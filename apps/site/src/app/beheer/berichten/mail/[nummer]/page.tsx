@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { lineAnchor } from '@fansite/db/doubtful-mail'
 import { editorRoles } from '@fansite/db/schema'
 import { amsterdamToUtc } from '@fansite/db/season'
-import { Button, Card, Form, Heading, Link, List, NewsItem, Page, Text } from '@fansite/design-system'
+import { Button, Card, Form, Heading, Link, List, NewsItem, Page, Text, Time } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 import { formatTime } from '@fansite/shared/time'
 import { notFound } from 'next/navigation'
@@ -206,8 +206,9 @@ function DecidedText({ line, now }: { line: MailLine; now: Date }) {
 
     return (
       <Text>
-        Het verhaal is verborgen op {formatNewsTime(hiddenAt, now)} door {hiddenByName ?? 'een verwijderd account'}.
-        Reden: {hiddenReason}. Terugzetten doe je bij <Link href={notOnSite}>Berichten</Link> met “Toon weer”.
+        Het verhaal is verborgen op <Time dateTime={dateTimeOf(hiddenAt)}>{formatNewsTime(hiddenAt, now)}</Time> door{' '}
+        {hiddenByName ?? 'een verwijderd account'}. Reden: {hiddenReason}. Terugzetten doe je bij{' '}
+        <Link href={notOnSite}>Berichten</Link> met “Toon weer”.
       </Text>
     )
   }
@@ -221,21 +222,37 @@ function DecidedText({ line, now }: { line: MailLine; now: Date }) {
 
     return (
       <Text>
-        {approval === undefined
-          ? 'Op de site: het filter vindt dit bericht relevant.'
-          : `Op de site gezet op ${formatNewsTime(approval.approvedAt!, now)} door ${approval.approvedByName ?? 'een verwijderd account'}.`}
+        {approval === undefined ? (
+          'Op de site: het filter vindt dit bericht relevant.'
+        ) : (
+          <>
+            Op de site gezet op{' '}
+            <Time dateTime={dateTimeOf(approval.approvedAt!)}>{formatNewsTime(approval.approvedAt!, now)}</Time> door{' '}
+            {approval.approvedByName ?? 'een verwijderd account'}.
+          </>
+        )}
       </Text>
     )
   }
 
   const hide = hideOf(line)
-  const who = `op ${formatNewsTime(hide.hiddenAt!, now)} door ${hide.hiddenByName ?? 'een verwijderd account'}`
+  const who = (
+    <>
+      op <Time dateTime={dateTimeOf(hide.hiddenAt!)}>{formatNewsTime(hide.hiddenAt!, now)}</Time> door{' '}
+      {hide.hiddenByName ?? 'een verwijderd account'}
+    </>
+  )
 
   return (
     <Text>
-      {hide.hiddenReason === notPlacedReason
-        ? `Niet geplaatst ${who}.`
-        : `Verborgen ${who}.${hide.hiddenReason === null ? '' : ` Reden: ${hide.hiddenReason}.`} Herstellen doe je bij Berichten.`}
+      {hide.hiddenReason === notPlacedReason ? (
+        <>Niet geplaatst {who}.</>
+      ) : (
+        <>
+          Verborgen {who}.{hide.hiddenReason === null ? '' : ` Reden: ${hide.hiddenReason}.`} Herstellen doe je bij
+          Berichten.
+        </>
+      )}
     </Text>
   )
 }

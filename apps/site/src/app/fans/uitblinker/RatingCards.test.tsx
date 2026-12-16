@@ -77,7 +77,7 @@ describe('the card with the form', () => {
     expect(html).toContain('hf-card-game-uitblinker')
     expect(html).toMatch(/<h2[^>]*>Geef je cijfers<\/h2>/)
     expect(html).toContain('hf-tag-open')
-    expect(html).toContain('Open tot do 20:00')
+    expect(html).toContain('Open tot donderdag 20:00')
     expect(html).toContain('Sparta Rotterdam')
     expect(html).toContain('href="/wedstrijden/2026-27/2026-11-21-sparta-rotterdam"')
   })

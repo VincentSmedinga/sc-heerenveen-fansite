@@ -9,6 +9,7 @@ import { createAccount } from '#src/beheer/accounts'
 import { approveItem, hideItem } from '#src/beheer/items'
 import { hideStory, listLength } from '#src/beheer/stories'
 import { addItem, addSource } from '#src/beheer/test-items'
+import { heard, seen } from '#src/test-spoken'
 
 import ItemsPage, { metadata } from './page'
 
@@ -196,6 +197,21 @@ describe('the list', () => {
     expect(text(await render({ toon: 'niet-op-de-site' }))).not.toContain('Kop twijfel')
   })
 
+  it('gives a screen reader the full day of an approval of this week, and once (#2170)', async () => {
+    const id = await addItem(database, ids, 'twijfel', { relevance: 'doubtful' })
+
+    await approveItem(database.db, userId, id, new Date(Date.now() - 2 * 24 * 60 * 60 * 1000))
+
+    const html = await render()
+
+    expect(seen(html)).toMatch(
+      /Door de redactie op de site gezet op (?:ma|di|wo|do|vr|za|zo) \d\d:\d\d door jelle@example\.org\./,
+    )
+    expect(heard(html)).toMatch(
+      /op de site gezet op (?:maan|dins|woens|donder|vrij|zater|zon)dag \d\d:\d\d door jelle@example\.org\./,
+    )
+  })
+
   it('tells that an item was put on the site or taken back only when it is true', async () => {
     const id = await addItem(database, ids, 'twijfel', { relevance: 'doubtful' })
 
@@ -249,7 +265,11 @@ describe('the list', () => {
     const html = await render({ toon: 'niet-op-de-site' })
 
     expect(html).toContain('verborgen')
-    expect(text(html)).toMatch(/Verborgen op [^<]* door jelle@example\.org\. Reden: Op verzoek van de bron/)
+    expect(seen(html)).toMatch(
+      /Verborgen op (?:ma|di|wo|do|vr|za|zo) \d\d:\d\d door jelle@example\.org\. Reden: Op verzoek van de bron/,
+    )
+    // A screen reader gets the day in full, and once.
+    expect(heard(html)).toMatch(/Verborgen op (?:maan|dins|woens|donder|vrij|zater|zon)dag \d\d:\d\d door jelle/)
     expect(hasButton(html, 'Toon weer: Kop een', 'Toon weer')).toBe(true)
     expect(buttons(html)).toHaveLength(1)
     expect(html).not.toContain('for="reden-')
@@ -263,7 +283,7 @@ describe('the list', () => {
       hiddenReason: 'Fout in het bericht',
     })
 
-    expect(text(await render({ toon: 'niet-op-de-site' }))).toMatch(
+    expect(seen(await render({ toon: 'niet-op-de-site' }))).toMatch(
       /Verborgen op [^<]* door een verwijderd account\. Reden:/,
     )
   })
@@ -712,7 +732,7 @@ describe('a story of more than one item', () => {
     const html = text(await render({ toon: 'niet-op-de-site' }))
 
     expect(html).toContain('1 verhaal dat niet op de site staat.')
-    expect(html).toMatch(/Verborgen op [^<]* door jelle@example\.org\. Reden: Dubbel bericht/)
+    expect(seen(html)).toMatch(/Verborgen op [^<]* door jelle@example\.org\. Reden: Dubbel bericht/)
     // The newest item, since no item is on the site.
     expect(html).toMatch(/>verborgen</)
     expect(names(html)).toEqual(['Toon weer: Live: eindstand'])

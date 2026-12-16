@@ -4,6 +4,7 @@ import { classNames } from '../classNames'
 import { Icon } from '../icon/Icon'
 import { Link } from '../link/Link'
 import { Text } from '../text/Text'
+import { Time } from '../time/Time'
 
 export type NewsItemProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
   /** A news line has no children: everything it shows comes from the props below. */
@@ -44,7 +45,7 @@ export type NewsItemProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & 
   source: string
   /**
    * The short day and the time, or the short day and the date, as a visitor reads them:
-   * `wo 14:05` or `wo 14 okt`.
+   * `wo 14:05` or `wo 14 okt`. Before a time a screen reader is given the full day.
    */
   time: string
 }
@@ -102,9 +103,9 @@ export const NewsItem = ({
   return (
     <div {...props} className={classNames('hf-news-item', className)}>
       <div className="hf-news-item-layout">
-        <time className="hf-meta hf-news-item-time" dateTime={dateTime}>
+        <Time className="hf-meta hf-news-item-time" dateTime={dateTime}>
           {time}
-        </time>
+        </Time>
         <div className="hf-news-item-body">
           <Link className="hf-headline hf-news-item-headline" href={href}>
             {headline}

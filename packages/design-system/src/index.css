@@ -143,6 +143,7 @@
 @import url('./components/card-group/card-group.css');
 @import url('./components/rich-text-editor/rich-text-editor.css');
 @import url('./components/button/button.css');
+@import url('./components/time/time.css');
 @import url('./components/icon-button/icon-button.css');
 @import url('./components/error-summary/error-summary.css');
 @import url('./utilities/flow.css');

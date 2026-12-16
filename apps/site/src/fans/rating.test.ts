@@ -172,7 +172,7 @@ describe('the words of the page', () => {
   it('writes the tag of an open window as the Prognose does', () => {
     const now = new Date('2026-11-22T12:00:00Z')
 
-    expect(deadlineTag(new Date('2026-11-26T19:00:00Z'), now)).toBe('Open tot do 20:00')
+    expect(deadlineTag(new Date('2026-11-26T19:00:00Z'), now)).toBe('Open tot donderdag 20:00')
   })
 
   it('names the day of the next match', () => {

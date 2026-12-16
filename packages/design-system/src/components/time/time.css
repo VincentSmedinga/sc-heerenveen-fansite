@@ -1,0 +1,17 @@
+@layer hf.components {
+  /*
+   * The full day of a short weekday, which Time writes for a screen reader only (#2170). A copy
+   * of the line leaves it out, so who copies it gets the day once, as on screen: "wo 14:05". A
+   * browser copies no text that cannot be selected, and a screen reader still reads it.
+   */
+  time > .hf-visually-hidden {
+    @supports (-webkit-user-select: none) {
+      /* stylelint-disable-next-line property-no-vendor-prefix -- Safari needs it */
+      -webkit-user-select: none;
+    }
+
+    @supports (user-select: none) {
+      user-select: none;
+    }
+  }
+}

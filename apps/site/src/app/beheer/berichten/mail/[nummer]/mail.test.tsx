@@ -23,6 +23,7 @@ import { hideStory, showStory } from '#src/beheer/stories'
 import { addItem, addSource } from '#src/beheer/test-items'
 import { supporterKind } from '#src/fans/supporter-login'
 import { formatNewsTime } from '#src/news'
+import { heard, seen } from '#src/test-spoken'
 
 import {
   submitDoubtfulApprove,
@@ -323,6 +324,26 @@ describe('the lines', () => {
     expect(buttonNames(html)).toEqual([])
   })
 
+  it('give a screen reader the full day of a decision of this week, and once (#2170)', async () => {
+    const at = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000)
+    const approved = await doubtful('geplaatst', { approvedAt: at })
+    const rejected = await doubtful('afgewezen', { hiddenAt: at, hiddenReason: 'Niet over de club' })
+    const other = await doubtful('dubbel', { threadKey: 'verhaal' })
+    const mail = await addMail('2026-12-13 07:00', approved, rejected, other)
+    const userId = await logInAs('editor')
+
+    await hideStory(database.db, userId, other, 'Dubbel', at)
+
+    const html = await render(mail)
+
+    for (const words of ['Op de site gezet op', 'Niet geplaatst op', 'Het verhaal is verborgen op']) {
+      expect(seen(html)).toMatch(new RegExp(`${words} (?:ma|di|wo|do|vr|za|zo) \\d\\d:\\d\\d door`))
+      expect(heard(html)).toMatch(
+        new RegExp(`${words} (?:maan|dins|woens|donder|vrij|zater|zon)dag \\d\\d:\\d\\d door`),
+      )
+    }
+  })
+
   it('leave out an item that is gone', async () => {
     const gone = await doubtful('weg')
     const mail = await addMail('2026-12-13 07:00', gone)
@@ -494,9 +515,9 @@ describe('a hidden story', () => {
     return { item, mail: await addMail('2026-12-13 07:00', item), userId: await logInAs('editor') }
   }
 
-  /** What the page says of a line of a hidden story, without the tags of the link. */
+  /** What the page says of a line of a hidden story, as it is on screen. */
   const sentences = (html: string) =>
-    [...html.replaceAll(/<\/?a[^>]*>/g, '').matchAll(/Het verhaal is verborgen op [^<]*/g)].map(([found]) => found)
+    [...seen(html).matchAll(/Het verhaal is verborgen op .*?“Toon weer”\./g)].map(([found]) => found)
 
   /** The names of the buttons of the lines. */
   const lineButtons = async (mail: number) => buttonNames(await render(mail))

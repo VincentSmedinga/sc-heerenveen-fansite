@@ -84,6 +84,15 @@ describe('DiscussionItem', () => {
     expect(time.getAttribute('datetime')).toBe('2026-10-23T11:28:21Z')
   })
 
+  it('shows the short day of the last post and gives a screen reader the full one, once', () => {
+    const { container } = render(<DiscussionItem {...props} time="do 21:45" />)
+    const time = container.querySelector('time')!
+
+    expect(time.querySelector('[aria-hidden="true"]')?.textContent).toBe('do')
+    expect(time.querySelector('.hf-visually-hidden')?.textContent).toBe('donderdag')
+    expect(time.textContent).toBe('dodonderdag 21:45')
+  })
+
   it('hides the dot between the replies and the last post from a screen reader, and keeps the spaces around it', () => {
     const { container } = render(<DiscussionItem {...props} />)
     const dot = container.querySelector('[aria-hidden="true"]')

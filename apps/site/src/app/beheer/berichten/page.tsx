@@ -19,6 +19,7 @@ import {
   Page,
   Pagination,
   Text,
+  Time,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
@@ -354,8 +355,9 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
                     {story.approvedAt === null ? null : (
                       <>
                         <Text>
-                          Door de redactie op de site gezet op {formatNewsTime(story.approvedAt, now)} door{' '}
-                          {story.approvedByName ?? 'een verwijderd account'}.
+                          Door de redactie op de site gezet op{' '}
+                          <Time dateTime={dateTimeOf(story.approvedAt)}>{formatNewsTime(story.approvedAt, now)}</Time>{' '}
+                          door {story.approvedByName ?? 'een verwijderd account'}.
                         </Text>
                         <Form action={submitUnapprove.bind(null, story.id, view)}>
                           <Button
@@ -371,7 +373,8 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
                     {story.onSite || story.hiddenAt === null ? null : (
                       <>
                         <Text>
-                          Verborgen op {formatNewsTime(story.hiddenAt, now)} door{' '}
+                          Verborgen op{' '}
+                          <Time dateTime={dateTimeOf(story.hiddenAt)}>{formatNewsTime(story.hiddenAt, now)}</Time> door{' '}
                           {story.hiddenByName ?? 'een verwijderd account'}. Reden: {story.hiddenReason}
                         </Text>
                         {story.staysHidden ? <Text>Nieuwe versies van dit verhaal verbergt de import ook.</Text> : null}

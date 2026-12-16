@@ -117,7 +117,7 @@ export const keptText = 'Je andere cijfers staan nog ingevuld.'
 /** The counter next to the button: "Nog 9 van 15 te gaan". */
 export const counterText = (left: number, total: number) => `Nog ${left} van ${total} te gaan`
 
-/** The text of the Tag of an open form: "Open tot do 20:00". */
+/** The text of the Tag of an open form: "Open tot donderdag 20:00". */
 export const deadlineTag = (closesAt: Date, now = new Date()) => `Open tot ${kickoffText(closesAt, now)}`
 
 const positionWords: Record<PlayerPosition, string> = {

@@ -238,6 +238,11 @@ Zo test je het: zet minder beweging aan in je besturingssysteem, of boots het na
 - [ ] Het `html`-element heeft `lang="nl"` (3.1.1).
 - [ ] Een zin of passage in een andere taal krijgt een eigen `lang`, zoals `fy` voor een Friese zin of `en` voor een Engelse kop.
       Namen en losse woorden niet (3.1.2).
+- [ ] Staat een korte weekdag direct voor een tijd, zoals "wo 14:05", dan krijgt een schermlezer de hele dag, "woensdag 14:05", en de dag maar één keer.
+      Een Nederlandse stem leest de afkorting daar niet als een dag.
+      Schrijf zo'n tijd met `Time` uit het designsysteem, als één tekst: die verbergt de korte vorm voor de schermlezer en zet er de hele dag bij met `hf-visually-hidden`.
+      Een `aria-label` op een `time`-element of op gewone tekst werkt niet betrouwbaar.
+      Met een datum erbij, zoals "za 21 nov 20:00", is dat niet nodig.
 
 Zo test je het: zoek in de HTML naar `lang`, en luister of je schermlezer van uitspraak wisselt.
 

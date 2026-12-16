@@ -187,14 +187,16 @@ export async function savePrediction(
 }
 
 const timeZone = 'Europe/Amsterdam'
-const weekdayFormat = new Intl.DateTimeFormat('nl-NL', { timeZone, weekday: 'short' })
+const weekdayFormat = new Intl.DateTimeFormat('nl-NL', { timeZone, weekday: 'long' })
 const dayFormat = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'short', timeZone, weekday: 'short' })
 const hour = 60 * 60 * 1000
 const days = 24 * hour
 
 /**
- * The moment of the kick-off in the words of the page, in Dutch time: "za 16:45" within the
- * coming week, and "za 5 dec 16:45" further away, where the weekday alone would be unclear.
+ * The moment of the kick-off in the words of the page, in Dutch time: "zaterdag 16:45" within
+ * the coming week, and "za 5 dec 16:45" further away, where the weekday alone would be unclear.
+ * A weekday right before a time is written in full, because a Dutch voice does not read "za"
+ * there as a day (#2170).
  */
 export function kickoffText(kickoffAt: Date, now = new Date()) {
   const day = (kickoffAt.getTime() - now.getTime() < 6 * days ? weekdayFormat : dayFormat).format(kickoffAt)
@@ -202,7 +204,7 @@ export function kickoffText(kickoffAt: Date, now = new Date()) {
   return `${day} ${formatTime(kickoffAt)}`
 }
 
-/** The words of the Tag of an open form: "Open tot za 16:45". */
+/** The words of the Tag of an open form: "Open tot zaterdag 16:45". */
 export const deadlineText = (kickoffAt: Date, now = new Date()) => `Open tot ${kickoffText(kickoffAt, now)}`
 
 /** The two scores of the notice, in the order of the clubs on the line: "Rust 1–0, eind 2–1" */
