@@ -1055,7 +1055,7 @@ describe('a name that is only shorter (issue 2158)', () => {
     await importAt(server, first)
     await enterFullNames()
 
-    const match = await row(roundOne)
+    const match = (await row(roundOne))!
 
     // What the import kept of these names before it compared them this way.
     await database.db
@@ -1065,17 +1065,17 @@ describe('a name that is only shorter (issue 2158)', () => {
       (['goals', 'facts'] as const).map((part) => ({
         changed: part === 'goals' ? 'doelpunten' : 'gegevens',
         class: 'suspicious' as const,
-        competition: match?.competition ?? '',
+        competition: match.competition,
         firstSeenAt: first,
         lastSeenAt: first,
-        matchId: match?.id,
+        matchId: match.id,
         newValue: 'Van der Berg',
         oldValue: full,
         part,
         proposal: '{}',
         reason: conflictReason,
-        round: match?.round ?? '',
-        season: match?.season ?? '',
+        round: match.round,
+        season: match.season,
         status: 'pending' as const,
       })),
     )
