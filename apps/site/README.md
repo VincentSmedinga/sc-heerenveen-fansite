@@ -1524,6 +1524,7 @@ Alle formulieren zijn gewone posts van een serveractie (`actions.ts`), dus ze we
 Elke actie geldt voor alle berichten van het verhaal, en welke dat zijn leest de server uit de database (`findStoryItems`).
 Een bericht dat al verborgen was, houdt zijn eigen reden.
 "Verberg" onthoudt het verhaal ook in `hidden_stories`, zodat de import nieuwe versies verbergt, en "Toon weer" vergeet het (#2147).
+"Toon weer" schrijft die rij eerst en haalt haar dan weg, ook als er geen was: zo wacht het op een import die met het verhaal bezig is (#2160).
 Geeft de import het bericht een andere sleutel terwijl een van de twee wacht, dan begint die opnieuw (`changeStory`).
 Bij zo'n verhaal staat er "Nieuwe versies van dit verhaal verbergt de import ook.".
 Een verhaal dat eerder verborgen was, en een bericht zonder sleutel, hebben die regel niet.
