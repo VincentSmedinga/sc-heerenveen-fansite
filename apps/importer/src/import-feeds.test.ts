@@ -2,9 +2,12 @@ import type { FeedFilter, SourceKind } from '@fansite/db/schema'
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
+import { newLines } from '@fansite/db/doubtful-mail'
+import { forgetHiddenStory, rememberHiddenStory } from '@fansite/db/hidden-stories'
 import { countArchiveItems, listArchivePage, listRecentItems } from '@fansite/db/queries'
 import {
   adminUsers,
+  auditLog,
   feeds,
   importResults,
   itemClubs,
@@ -2498,6 +2501,155 @@ describe('the versions of a story', () => {
 
     expect((await itemsInDatabase()).map((row) => row.threadKey)).toEqual([null, null])
     expect(await shownTitles()).toEqual(['tweede', 'eerste'])
+  })
+
+  describe('of a story that an editor hid', () => {
+    const hiddenAt = new Date('2026-10-22T09:30:00Z')
+    const reason = 'Fout in het bericht'
+    const morning = 'Thu, 22 Oct 2026 08:00:00 GMT'
+    const noon = 'Thu, 22 Oct 2026 11:00:00 GMT'
+
+    const addPaper = (domain: string, publisher = 'dpg-media', filter: FeedFilter = 'none') =>
+      addFeed(`http://unused.test/${domain}/rss/`, { domain, filter, publisher })
+
+    async function addEditor() {
+      const [user] = await database.db
+        .insert(adminUsers)
+        .values({ email: 'jelle@example.org', role: 'editor' })
+        .$returningId()
+
+      return user?.id ?? 0
+    }
+
+    /** Hides the stored items of a story and remembers it, the way "Verberg" does. */
+    async function hide(threadKey: string) {
+      const hiddenBy = await addEditor()
+      const hidden = { hiddenAt, hiddenBy, hiddenReason: reason }
+      const [first] = await database.db.select().from(items).where(eq(items.threadKey, threadKey)).orderBy(items.id)
+
+      await database.db.update(items).set(hidden).where(eq(items.threadKey, threadKey))
+      await rememberHiddenStory(database.db, { sourceId: first?.sourceId ?? 0, threadKey }, hidden)
+
+      return hiddenBy
+    }
+
+    const storedByTitle = async (title: string) => (await itemsInDatabase()).find((row) => row.title === title)
+
+    const logged = () => database.db.select().from(auditLog).orderBy(auditLog.id)
+
+    beforeEach(async () => {
+      await database.pool.query('DELETE FROM audit_log')
+    })
+
+    it('is hidden at once for a later version of the same paper, with the reason and account of the editor', async () => {
+      const feed = await addPaper('www.ad.nl')
+
+      await importBody(feed, feedWith(version('aaaa1111', 'bal-rolt', morning)))
+
+      const hiddenBy = await hide('~aaaa1111')
+
+      await importBody(
+        feed,
+        feedWith(version('aaaa1111', 'eindstand', noon), version('bbbb2222', 'andere-wedstrijd', noon)),
+        secondRun,
+      )
+
+      const added = await storedByTitle('eindstand')
+
+      expect(added).toMatchObject({ hiddenAt, hiddenBy, hiddenReason: reason })
+      expect(await storedByTitle('andere-wedstrijd')).toMatchObject({ hiddenAt: null, hiddenReason: null })
+      expect(await shownTitles()).toEqual(['andere-wedstrijd'])
+      expect(await logged()).toMatchObject([
+        { action: 'item.hide', createdAt: secondRun, itemId: added?.id, reason, userId: null },
+      ])
+    })
+
+    it('is hidden at once for a version of another paper of the publisher', async () => {
+      const dagblad = await addPaper('www.ad.nl')
+      const regio = await addPaper('www.gelderlander.nl')
+
+      await importBody(dagblad, feedWith(version('aaaa1111', 'bal-rolt', morning)))
+      await hide('~aaaa1111')
+      await importBody(regio, feedWith(version('aaaa1111', 'eindstand', noon)), secondRun)
+
+      expect(await storedByTitle('eindstand')).toMatchObject({ hiddenReason: reason })
+      expect(await shownTitles()).toEqual([])
+    })
+
+    it('leaves a paper of another publisher with the same code alone', async () => {
+      const dagblad = await addPaper('www.ad.nl')
+      const other = await addPaper('www.gelderlander.nl', 'andere-uitgever')
+
+      await importBody(dagblad, feedWith(version('aaaa1111', 'bal-rolt', morning)))
+      await hide('~aaaa1111')
+      await importBody(other, feedWith(version('aaaa1111', 'eindstand', noon)), secondRun)
+
+      expect(await shownTitles()).toEqual(['eindstand'])
+      expect(await logged()).toEqual([])
+    })
+
+    it('hides no new version once the story is shown again', async () => {
+      const feed = await addPaper('www.ad.nl')
+
+      await importBody(feed, feedWith(version('aaaa1111', 'bal-rolt', morning)))
+      await hide('~aaaa1111')
+
+      const [first] = await itemsInDatabase()
+
+      await database.db.update(items).set({ hiddenAt: null, hiddenBy: null, hiddenReason: null })
+      await forgetHiddenStory(database.db, {
+        publisher: 'dpg-media',
+        sourceId: first?.sourceId ?? 0,
+        threadKey: '~aaaa1111',
+      })
+      await importBody(feed, feedWith(version('aaaa1111', 'eindstand', noon)), secondRun)
+
+      expect(await storedByTitle('eindstand')).toMatchObject({ hiddenAt: null })
+      expect(await logged()).toEqual([])
+    })
+
+    it('hides an item that joins the story with a new link, and leaves one that had its key alone', async () => {
+      const feed = await addPaper('www.ad.nl')
+      const linked = (key: string, code: string) =>
+        entry(key, { link: `https://krant.test/regio/kop~${code}/`, pubDate: morning, title: key })
+
+      await importBody(feed, feedWith(linked('had-de-code', 'aaaa1111'), linked('krijgt-de-code', 'bbbb2222')))
+      await rememberHiddenStory(
+        database.db,
+        { sourceId: feed.sourceId, threadKey: '~aaaa1111' },
+        { hiddenAt, hiddenBy: await addEditor(), hiddenReason: reason },
+      )
+      // Both are visible, as after a decision on the page of the mail. Only the second moves.
+      await importBody(
+        feed,
+        feedWith(linked('had-de-code', 'aaaa1111'), linked('krijgt-de-code', 'aaaa1111')),
+        secondRun,
+      )
+
+      expect(await storedByTitle('had-de-code')).toMatchObject({ hiddenAt: null })
+      expect(await storedByTitle('krijgt-de-code')).toMatchObject({ hiddenReason: reason, threadKey: '~aaaa1111' })
+    })
+
+    it('keeps a new doubtful version out of the mail about doubtful items', async () => {
+      const feed = await addPaper('www.ad.nl', 'dpg-media', 'club')
+
+      // Made-up headlines about the town, which the filter finds `doubtful`.
+      await importBody(feed, feedWith(version('aaaa1111', 'Brand in Heerenveen', morning)))
+      await hide('~aaaa1111')
+      await importBody(
+        feed,
+        feedWith(
+          version('aaaa1111', 'Brand in Heerenveen is onder controle', noon),
+          version('bbbb2222', 'Ongeluk op de A7 bij Heerenveen', noon),
+        ),
+        secondRun,
+      )
+
+      expect((await itemsInDatabase()).map((row) => row.relevance)).toEqual(['doubtful', 'doubtful', 'doubtful'])
+      expect((await newLines(database.db, later)).map((line) => line.title)).toEqual([
+        'Ongeluk op de A7 bij Heerenveen',
+      ])
+    })
   })
 })
 

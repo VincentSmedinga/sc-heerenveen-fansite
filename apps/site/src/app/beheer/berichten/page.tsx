@@ -216,7 +216,7 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
         </Text>
         <Text>
           Verberg een verhaal dat niet op de site hoort, met een reden. Het staat binnen vijf minuten niet meer op de
-          site, en de import zet de verborgen versies niet terug.
+          site, ook niet als er later een nieuwe versie van binnenkomt.
         </Text>
         <Text>
           Kies bij het verbergen de reden uit de lijst. Past geen enkele reden, kies dan Anders en schrijf kort wat er
@@ -374,6 +374,7 @@ export default async function ItemsPage({ searchParams }: { searchParams: Promis
                           Verborgen op {formatNewsTime(story.hiddenAt, now)} door{' '}
                           {story.hiddenByName ?? 'een verwijderd account'}. Reden: {story.hiddenReason}
                         </Text>
+                        {story.staysHidden ? <Text>Nieuwe versies van dit verhaal verbergt de import ook.</Text> : null}
                         <Form action={submitShow.bind(null, story.id, view)}>
                           <Button appearance="soft" aria-label={`Toon weer: ${story.title}`} type="submit">
                             Toon weer

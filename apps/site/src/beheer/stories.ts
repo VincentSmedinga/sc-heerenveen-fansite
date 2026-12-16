@@ -1,8 +1,9 @@
 import type { Database } from '@fansite/db/client'
 
+import { forgetHiddenStory, rememberHiddenStory, sourcesOfStory, type StoryKey } from '@fansite/db/hidden-stories'
 import { isShownHeadline } from '@fansite/db/queries'
-import { adminUsers, type ItemRelevance, items, sources } from '@fansite/db/schema'
-import { and, asc, count, desc, eq, inArray, isNotNull, isNull, lte, or, type SQL, sql } from 'drizzle-orm'
+import { adminUsers, hiddenStories, type ItemRelevance, items, sources } from '@fansite/db/schema'
+import { and, count, desc, eq, inArray, isNotNull, isNull, lte, or, type SQL, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/mysql-core'
 
 import { accountName } from './account-name'
@@ -21,7 +22,9 @@ import { retryOnDeadlock } from './retry-deadlock'
 // each cover every item of a story. A story is what the pages of visitors show once: the items
 // that the sources of one publisher have under one key (`publisher` and `thread_key`), and for
 // a source without a publisher the items of that source under one key. An item without a key is
-// a story of its own. The database keeps every item: only the list puts them together.
+// a story of its own. The database keeps every item: only the list puts them together. What it
+// does keep of a story is that an editor hid it (`hidden_stories`), so the importer hides what
+// comes for it later (issue 2147).
 
 /** How many stories a page of the list shows. */
 export const listLength = 50
@@ -50,6 +53,8 @@ export type Story = {
   relevance: ItemRelevance
   /** The names of the sources, the one of the line first and the others from A to Z. */
   sources: string[]
+  /** Whether the importer hides what comes for this story later: see `hidden_stories`. */
+  staysHidden: boolean
   title: string
   url: string
   /** The headlines, the newest first. */
@@ -139,11 +144,7 @@ export async function countStories(
  * item. Which items these are comes from the database alone.
  */
 export async function findStoryItems(db: Pick<Database, 'select'>, id: number) {
-  const [item] = await db
-    .select({ publisher: sources.publisher, sourceId: items.sourceId, threadKey: items.threadKey })
-    .from(items)
-    .innerJoin(sources, eq(items.sourceId, sources.id))
-    .where(eq(items.id, id))
+  const item = await findStory(db, id)
 
   if (item === undefined) {
     return []
@@ -154,31 +155,29 @@ export async function findStoryItems(db: Pick<Database, 'select'>, id: number) {
   }
 
   // By the numbers of the sources, so the index on the source and the key is used.
-  const ofPublisher =
-    item.publisher === null
-      ? [{ id: item.sourceId }]
-      : await db
-          .select({ id: sources.id })
-          .from(sources)
-          .where(eq(sources.publisher, item.publisher))
-          .orderBy(asc(sources.id))
-
   return selectItems(
     db,
     and(
-      inArray(
-        items.sourceId,
-        ofPublisher.map((source) => source.id),
-      ),
+      inArray(items.sourceId, await sourcesOfStory(db, item)),
       isNotNull(items.threadKey),
       eq(items.threadKey, item.threadKey),
     )!,
   )
 }
 
-/** Hides every item of a story that is not hidden yet, with one reason, account and time. */
+/**
+ * Hides every item of a story that is not hidden yet, with one reason, account and time, and
+ * remembers that the story is hidden, so the importer hides what comes for it later. A story of
+ * one item without a key gets nothing to remember: no item joins it.
+ */
 export function hideStory(db: Database, userId: number, id: number, reason: string, now = new Date()) {
-  return changeStory(db, id, (transaction, itemId) => hideInTransaction(transaction, userId, itemId, reason, now))
+  return changeStory(
+    db,
+    id,
+    (transaction, itemId) => hideInTransaction(transaction, userId, itemId, reason, now),
+    (transaction, story) =>
+      rememberHiddenStory(transaction, story, { hiddenAt: now, hiddenBy: userId, hiddenReason: reason }),
+  )
 }
 
 /**
@@ -246,19 +245,30 @@ export async function listStories(
     )!,
   )
   const byStory = groupBy(found, storyKey)
+  const remembered = await rememberedStories(db, keys)
 
   return page.flatMap((story) => {
     const members = byStory.get(storyKey(story))
 
     return members === undefined
       ? []
-      : [toStory(members, story.shownId === null ? undefined : Number(story.shownId), now)]
+      : [
+          {
+            ...toStory(members, story.shownId === null ? undefined : Number(story.shownId), now),
+            staysHidden: remembered.has(storyKey(story)),
+          },
+        ]
   })
 }
 
-/** Shows every hidden item of a story again. */
+/** Shows every hidden item of a story again, and the importer hides no new ones any more. */
 export function showStory(db: Database, userId: number, id: number, now = new Date()) {
-  return changeStory(db, id, (transaction, itemId) => showInTransaction(transaction, userId, itemId, now))
+  return changeStory(
+    db,
+    id,
+    (transaction, itemId) => showInTransaction(transaction, userId, itemId, now),
+    forgetHiddenStory,
+  )
 }
 
 /** Takes back every approval of the items of a story. */
@@ -279,15 +289,25 @@ function bestRelevance(found: StoryItem[]): ItemRelevance {
 /**
  * Changes every item of the story of an item, in one transaction. Each item that changes writes
  * its own row in the log, as for one item, and an item that is as asked already is left as it
- * is: a hidden one keeps its first reason.
+ * is: a hidden one keeps its first reason. `ofStory` writes what is kept of the story itself,
+ * for a story with a key.
  */
 function changeStory(
   db: Database,
   id: number,
   change: (transaction: Transaction, itemId: number) => Promise<Outcome>,
+  ofStory?: (transaction: Transaction, story: StoryKey) => Promise<unknown>,
 ): Promise<Outcome> {
-  return retryOnDeadlock(() =>
-    db.transaction(async (transaction) => {
+  return retryOnDeadlock(async () => {
+    // Read before the transaction: a plain read inside it would fix what it sees, and an item
+    // that the importer stores while it waits for the story would be missed.
+    const story = ofStory === undefined ? undefined : await findStory(db, id)
+
+    return db.transaction(async (transaction) => {
+      if (story !== undefined && story.threadKey !== null) {
+        await ofStory!(transaction, { ...story, threadKey: story.threadKey })
+      }
+
       const found = await findStoryItems(transaction, id)
       let outcome: Outcome = found.length === 0 ? 'missing' : 'unchanged'
 
@@ -299,8 +319,19 @@ function changeStory(
       }
 
       return outcome
-    }),
-  )
+    })
+  })
+}
+
+/** What says which story the item of a number is of, or `undefined` for a number of no item. */
+async function findStory(db: Pick<Database, 'select'>, id: number) {
+  const [story] = await db
+    .select({ publisher: sources.publisher, sourceId: items.sourceId, threadKey: items.threadKey })
+    .from(items)
+    .innerJoin(sources, eq(items.sourceId, sources.id))
+    .where(eq(items.id, id))
+
+  return story
 }
 
 /** The items by key, in the order in which each key comes first. */
@@ -325,6 +356,21 @@ function latest(found: StoryItem[], time: (item: StoryItem) => Date | null) {
   return found
     .filter((item) => time(item) !== null)
     .toSorted((one, other) => time(other)!.getTime() - time(one)!.getTime())[0]
+}
+
+/** Of the stories with these keys, the ones an editor hid, each as `storyKey` writes it. */
+async function rememberedStories(db: Pick<Database, 'select'>, threadKeys: string[]) {
+  if (threadKeys.length === 0) {
+    return new Set<string>()
+  }
+
+  const found = await db
+    .select({ publisher: sources.publisher, sourceId: hiddenStories.sourceId, threadKey: hiddenStories.threadKey })
+    .from(hiddenStories)
+    .innerJoin(sources, eq(hiddenStories.sourceId, sources.id))
+    .where(inArray(hiddenStories.threadKey, threadKeys))
+
+  return new Set(found.map((story) => storyKey({ ...story, id: 0 })))
 }
 
 /** The items that match, with what the list shows of them. */
@@ -400,7 +446,7 @@ function storyKey({
  * What the list shows of the items of one story, the newest first. `shownId` is the item that
  * the pages of visitors show, when they show one.
  */
-function toStory(found: StoryItem[], shownId: number | undefined, now: Date): Story {
+function toStory(found: StoryItem[], shownId: number | undefined, now: Date): Omit<Story, 'staysHidden'> {
   const onSite = found.some((item) => isItemOnSite(item, now))
   const shown = found.find((item) => item.id === shownId)
   const line = shown ?? (onSite ? found.find((item) => isItemOnSite(item, now)) : undefined) ?? found[0]!

@@ -12,6 +12,7 @@ import {
   problemCode,
   sendDoubtfulMail,
 } from '@fansite/db/doubtful-mail'
+import { hideNewVersion, lockHiddenStories } from '@fansite/db/hidden-stories'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { mailConflicts } from '@fansite/db/match-conflict-mail'
 import { updatePlayerAddresses } from '@fansite/db/person-slugs'
@@ -917,6 +918,10 @@ async function storeDiscussions(db: Executor, feed: StoredFeed, found: ForumDisc
  * An item without a valid time gets the time we first saw it. An item that an editor hid is
  * never changed, whatever the source offers, and counts as unchanged.
  *
+ * An item that is new, or that gets another key of a story, and whose story an editor hid
+ * (`hidden_stories`) is hidden before the transaction ends, with the editor's reason, account
+ * and time, and a line in the log of the admin.
+ *
  * Every item gets its relevance: `relevant` for a feed without a filter, and for an item that a
  * feed without a filter of the same source offers (it stays with that feed, whichever runs
  * last), and for a feed with the filter `club` what `judgeRelevance` says about the headline
@@ -971,6 +976,9 @@ async function storeItems(
       ).map((row) => [row.key, row]),
     )
 
+    // The items that join a story in this batch: new ones, and ones whose key changed. By
+    // their own key, with the key of the story they join.
+    const joining = new Map<string, string>()
     const rows = batch.map((item) => {
       const before = known.get(item.key)
       const offered = item.publishedAt ?? before?.publishedAt ?? now
@@ -992,6 +1000,13 @@ async function storeItems(
           : 'relevant'
 
       relevance[itemRelevance]++
+
+      if (
+        threadKey !== null &&
+        (before === undefined || (before.hiddenAt === null && before.threadKey !== threadKey))
+      ) {
+        joining.set(item.key, threadKey)
+      }
 
       if (before === undefined) {
         counts.added++
@@ -1030,6 +1045,10 @@ async function storeItems(
       }
     })
 
+    // Read before the items are written, so this run and an editor who hides at this moment
+    // lock in the same order: the stories first, then the items.
+    const hides = await lockHiddenStories(db, feed.sourceId, [...new Set(joining.values())])
+
     // The key is unique, so an item that another run added in the meantime is updated instead
     // of added twice. A hidden item keeps every column: the condition is in the statement, so
     // an item that an editor hides while this run is busy is left alone too, which a check on
@@ -1053,22 +1072,29 @@ async function storeItems(
         },
       })
 
-    // The clubs follow the title as stored now, also for a hidden item, whose title stays.
-    await syncItemClubs(
-      db,
-      await db
-        .select({ id: items.id, title: items.title })
-        .from(items)
-        .where(
-          and(
-            eq(items.sourceId, feed.sourceId),
-            inArray(
-              items.key,
-              batch.map((item) => item.key),
-            ),
+    const stored = await db
+      .select({ id: items.id, key: items.key, title: items.title })
+      .from(items)
+      .where(
+        and(
+          eq(items.sourceId, feed.sourceId),
+          inArray(
+            items.key,
+            batch.map((item) => item.key),
           ),
         ),
-    )
+      )
+
+    for (const { id, key } of stored) {
+      const hide = hides.get(joining.get(key) ?? '')
+
+      if (hide !== undefined) {
+        await hideNewVersion(db, id, hide, now)
+      }
+    }
+
+    // The clubs follow the title as stored now, also for a hidden item, whose title stays.
+    await syncItemClubs(db, stored)
   }
 
   return { ...counts, relevance }

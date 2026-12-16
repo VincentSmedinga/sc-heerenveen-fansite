@@ -112,6 +112,8 @@ export const exportPlan: Readonly<Record<string, ExportRule>> = {
   fantasy_player_lines: 'copy',
   feeds: 'copy',
   group_standings: 'copy',
+  // The stories that editors hid (issue 2147): the number of an account, no address.
+  hidden_stories: 'copy',
   import_alerts: 'copy',
   import_results: 'copy',
   import_runs: 'copy',

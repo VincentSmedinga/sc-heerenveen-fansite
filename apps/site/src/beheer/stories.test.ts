@@ -1,7 +1,8 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
+import { lockHiddenStories } from '@fansite/db/hidden-stories'
 import { countArchiveItems, listRecentItems } from '@fansite/db/queries'
-import { adminUsers, auditLog, items, sources } from '@fansite/db/schema'
+import { adminUsers, auditLog, hiddenStories, items, sources } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { asc, eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -563,6 +564,99 @@ describe('the actions on a story', () => {
 
     await expect(hideStory(database.db, 99_999, early, 'Fout')).rejects.toBeDefined()
     expect((await stored()).map((item) => item.hiddenAt)).toEqual([null, null, null])
+  })
+})
+
+describe('a hidden story (#2147)', () => {
+  const remembered = async () =>
+    (await database.db.select().from(hiddenStories).orderBy(asc(hiddenStories.threadKey))).map((row) => [
+      row.sourceId,
+      row.threadKey,
+      row.hiddenReason,
+      row.hiddenBy,
+      row.hiddenAt,
+    ])
+
+  const staysHidden = async () => (await stories(offSite())).map((story) => [story.title, story.staysHidden])
+
+  it('is remembered, also with one item, and the list says so', async () => {
+    const id = await addItem(database, ids, 'een', { publishedAt: at('10:00'), threadKey: 'een' })
+    await addItem(database, ids, 'twee', { publishedAt: at('09:00'), threadKey: 'twee' })
+
+    await hideStory(database.db, userId, id, 'Dubbel bericht', now)
+
+    expect(await remembered()).toEqual([[ids.sourceId, 'een', 'Dubbel bericht', userId, now]])
+    expect(await staysHidden()).toEqual([['Kop een', true]])
+    expect((await stories()).map((story) => story.staysHidden)).toEqual([false])
+  })
+
+  it('remembers nothing for an item without a key, to which no item is added', async () => {
+    const id = await addItem(database, ids, 'alleen')
+
+    await hideStory(database.db, userId, id, 'Fout', now)
+
+    expect(await remembered()).toEqual([])
+    expect(await staysHidden()).toEqual([['Kop alleen', false]])
+  })
+
+  it('says nothing of the sort for a story that was hidden without being remembered', async () => {
+    const id = await addItem(database, ids, 'een', { threadKey: 'een' })
+
+    await hideItem(database.db, userId, id, 'Fout', now)
+
+    expect(await staysHidden()).toEqual([['Kop een', false]])
+  })
+
+  it('is forgotten on Toon weer, whichever paper of the publisher it was remembered for', async () => {
+    const { late, other, second } = await addLiveBlog()
+    const alone = await addItem(database, second, 'ander', { threadKey: 'ander' })
+
+    await hideStory(database.db, userId, other, 'Fout', now)
+    await hideStory(database.db, userId, alone, 'Ook fout', now)
+
+    // Remembered for the other paper of the story than the number that asks to show it.
+    await database.db
+      .update(hiddenStories)
+      .set({ sourceId: second.sourceId })
+      .where(eq(hiddenStories.threadKey, 'blog'))
+
+    expect(await showStory(database.db, userId, late, now)).toBe('done')
+    expect((await remembered()).map(([, threadKey]) => threadKey)).toEqual(['ander'])
+  })
+
+  it('writes nothing for a number that is no item', async () => {
+    expect(await hideStory(database.db, userId, 99_999, 'Fout')).toBe('missing')
+    expect(await remembered()).toEqual([])
+  })
+
+  it('waits for an import that is busy with the story, and then hides its new item too', async () => {
+    const id = await addItem(database, ids, 'een', { threadKey: 'een' })
+    let locked: () => void
+    const isLocked = new Promise<void>((resolve) => {
+      locked = resolve
+    })
+
+    const meanwhile = database.db.transaction(async (transaction) => {
+      await lockHiddenStories(transaction, ids.sourceId, ['een'])
+      await transaction.insert(items).values({
+        ...ids,
+        key: 'twee',
+        publishedAt: at('11:00'),
+        threadKey: 'een',
+        title: 'Kop twee',
+        url: 'https://krant.test/twee',
+      })
+      locked()
+      await untilOneWaits()
+    })
+
+    await isLocked
+
+    await expect(hideStory(database.db, userId, id, 'Fout', now)).resolves.toBe('done')
+    await meanwhile
+
+    expect(await onPages()).toBe(0)
+    expect((await database.db.select().from(items)).map((item) => item.hiddenReason)).toEqual(['Fout', 'Fout'])
   })
 })
 
