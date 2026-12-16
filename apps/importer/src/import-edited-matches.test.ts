@@ -22,6 +22,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 
 import type { Handler, TestServer } from './test-server.ts'
 
+import { conflictReason } from './edited-matches.ts'
 import { runChangesCommand } from './import-changes.ts'
 import { runImport } from './import-feeds.ts'
 import { importMatches, importPastSeason } from './import-matches.ts'
@@ -202,12 +203,12 @@ const elevenGoals = [
 ]
 
 /** Round 1 ends 1-1 on Wikipedia instead of 1-0, with the table and the scorers to agree. */
-function drawn(pages: Pages) {
+function drawn(pages: Pages, scorer = 'Speler') {
   return {
     ...pages,
     programme: pages.programme
       .replace('|score = 1 – 0', '|score = 1 – 1')
-      .replace('{{goal|52}}\n|goals2 =', '{{goal|52}}\n|goals2 = {{goal|88}} [[Test Speler|Speler]]'),
+      .replace('{{goal|52}}\n|goals2 =', `{{goal|52}}\n|goals2 = {{goal|88}} [[Test Speler|${scorer}]]`),
     standings: pages.standings
       .replace(
         '|win_HEE=4 |draw_HEE=3 |loss_HEE=3 |gf_HEE=18 |ga_HEE=13',
@@ -965,6 +966,151 @@ describe('a difference becomes a change that waits (issue 577)', () => {
         '[acceptatie] De import nam Wikipedia over',
       ])
     })
+  })
+})
+
+// The names are made up.
+describe('a name that is only shorter (issue 2158)', () => {
+  const full = 'Kees van der Berg'
+  const changes = () => database.db.select().from(matchChanges).orderBy(asc(matchChanges.id))
+
+  /** Round 1 on Wikipedia: 1-1, with only the family name of the scorer and the referee. */
+  function shortNames(pages: Pages) {
+    const page = drawn(pages, 'Van der Berg')
+
+    return {
+      ...page,
+      programme: page.programme.replace('|attendance = 21.022\n|referee =', '$& Van der Berg'),
+    }
+  }
+
+  /** The editors wrote the full names of the scorer and the referee of round 1. */
+  const enterFullNames = ({ minute = 88, referee = full } = {}) =>
+    enter(
+      roundOne,
+      { referee },
+      ['facts', 'goals'],
+      [
+        { minute: 52, ours: true, player: 'Oyen' },
+        { minute, ours: false, player: full },
+      ],
+    )
+
+  it.each([false, true])('keeps the entry and tells and mails nobody (report: %s)', async (report) => {
+    const { pages, server } = await serve()
+    const mails: AlertMail[] = []
+    const lines: string[] = []
+    const run = (at: Date) =>
+      runImport(database.url, {
+        alerts: {
+          env: {
+            MAIL_FROM: 'fansite@example.org',
+            SITE_ENV: 'acceptance',
+            SMTP_HOST: 'mail.example.org',
+            SMTP_PASSWORD: 'geheim',
+            SMTP_PORT: '465',
+            SMTP_USER: 'fansite@example.org',
+          },
+          send: (mail) => Promise.resolve(void mails.push(mail)),
+        },
+        clock: () => at,
+        makeFetcher: (robots) => fetcherFor([server], { robots }),
+        wikipediaOrigin: server.origin,
+        write: (line) => lines.push(line),
+      })
+
+    Object.assign(pages, shortNames(pages))
+    await run(first)
+
+    if (report) {
+      await database.db
+        .insert(matchReports)
+        .values({ matchId: (await row(roundOne))?.id ?? 0, savedBy: adminId, status: 'klaar' })
+    }
+
+    await enterFullNames()
+
+    // Also after the seven days that a difference waits before the import takes it over.
+    for (const count of [2, 3, 2 + 7 * 24, 30 * 24]) {
+      await run(later(first, count))
+    }
+
+    expect(await goalsOf(roundOne)).toEqual([
+      [52, 'Oyen', true],
+      [88, full, false],
+    ])
+    expect(await row(roundOne)).toMatchObject({ referee: full })
+    expect(await edits()).toMatchObject([{ factsEdited: true, goalsEdited: true }])
+    expect(await changes()).toEqual([])
+    expect(await log()).toEqual([])
+    expect(await warningOf()).toBeNull()
+    expect(lines.filter((line) => line.includes('differs'))).toEqual([])
+    expect(mails).toEqual([])
+  })
+
+  it('lets a difference about names only lapse that waited already', async () => {
+    const { pages, server } = await serve()
+
+    Object.assign(pages, shortNames(pages))
+    await importAt(server, first)
+    await enterFullNames()
+
+    const match = (await row(roundOne))!
+
+    // What the import kept of these names before it compared them this way.
+    await database.db
+      .update(matchEdits)
+      .set({ reportedFacts: 'scheidsrechter Van der Berg', reportedGoals: '88’ Van der Berg' })
+    await database.db.insert(matchChanges).values(
+      (['goals', 'facts'] as const).map((part) => ({
+        changed: part === 'goals' ? 'doelpunten' : 'gegevens',
+        class: 'suspicious' as const,
+        competition: match.competition,
+        firstSeenAt: first,
+        lastSeenAt: first,
+        matchId: match.id,
+        newValue: 'Van der Berg',
+        oldValue: full,
+        part,
+        proposal: '{}',
+        reason: conflictReason,
+        round: match.round,
+        season: match.season,
+        status: 'pending' as const,
+      })),
+    )
+
+    const report = await importAt(server, later(first, 2))
+
+    expect(report.kind === 'imported' ? report.warnings : []).toEqual([])
+    expect(await changes()).toMatchObject([
+      { part: 'goals', resolution: 'reverted', status: 'rejected' },
+      { part: 'facts', resolution: 'reverted', status: 'rejected' },
+    ])
+    expect(await edits()).toMatchObject([
+      { factsEdited: true, goalsEdited: true, reportedFacts: null, reportedGoals: null },
+    ])
+    expect(await log()).toEqual([])
+  })
+
+  it('still reports a real difference next to the shorter names', async () => {
+    const { pages, server } = await serve()
+
+    Object.assign(pages, shortNames(pages))
+    await importAt(server, first)
+    await enterFullNames({ minute: 89, referee: 'Piet de Vries' })
+
+    const report = await importAt(server, later(first, 2))
+
+    expect(report.kind === 'imported' ? report.warnings : []).toEqual([
+      expect.stringContaining('in the goals:'),
+      expect.stringContaining('in the facts:'),
+    ])
+    expect(await changes()).toMatchObject([
+      { part: 'goals', status: 'pending' },
+      { part: 'facts', status: 'pending' },
+    ])
+    expect((await log()).map((line) => line.action)).toEqual(['match.differs', 'match.differs'])
   })
 })
 

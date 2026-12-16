@@ -49,6 +49,22 @@ export function fitsColumns(name: PersonName): boolean {
   )
 }
 
+/** The letters of a text as a computer compares them: no accents, capitals or punctuation. */
+export function fold(text: string): string {
+  return text
+    .normalize('NFKD')
+    .replaceAll(/\p{M}/gu, '')
+    .toLowerCase()
+    .replaceAll('ı', 'i')
+    .replaceAll('ø', 'o')
+    .replaceAll('đ', 'd')
+    .replaceAll('ł', 'l')
+    .replaceAll('ß', 'ss')
+    .replaceAll('æ', 'ae')
+    .replaceAll('œ', 'oe')
+    .replaceAll(/[^\p{L}\p{N}]/gu, '')
+}
+
 /** The map for `personNameOf`: a title to the name the list gives it. */
 export function manualNames(list: readonly PersonNameEntry[]): Map<string, PersonName> {
   return new Map(
@@ -125,22 +141,6 @@ function familyWordsOf(words: readonly string[], key: string): null | number {
   }
 
   return null
-}
-
-/** The letters of a text as a computer compares them: no accents, capitals or punctuation. */
-function fold(text: string): string {
-  return text
-    .normalize('NFKD')
-    .replaceAll(/\p{M}/gu, '')
-    .toLowerCase()
-    .replaceAll('ı', 'i')
-    .replaceAll('ø', 'o')
-    .replaceAll('đ', 'd')
-    .replaceAll('ł', 'l')
-    .replaceAll('ß', 'ss')
-    .replaceAll('æ', 'ae')
-    .replaceAll('œ', 'oe')
-    .replaceAll(/[^\p{L}\p{N}]/gu, '')
 }
 
 function partsToName(

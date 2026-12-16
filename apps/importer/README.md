@@ -1854,13 +1854,22 @@ Voor de import is zo'n wedstrijd eigen invoer, ook voor `pnpm run import:season`
 | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Nog niets voor het onderdeel: geen tijd, de status gepland, geen doelpunten | Niets: de invoer blijft staan en er wordt niets gemeld.                                                           |
 | Hetzelfde                                                                   | Wist de markering, haalt de rij uit `match_edits` als er geen markering meer is, en schrijft `match.caught-up`.   |
+| Alleen een kortere of vollere naam                                          | Niets: de invoer en de markering blijven staan en er wordt niets gemeld.                                          |
 | Iets anders                                                                 | Laat de invoer staan, schrijft `match.differs` en een waarschuwing in `match_imports`, en legt de afwijking vast. |
 
 - Hetzelfde is bij de uitslag: de status, de score, de verlenging, de stand na 90 minuten en de strafschoppen zijn gelijk.
   Bij de doelpunten zijn de kant, de minuut, de blessuretijd, de soort en de speler gelijk, in elke volgorde.
-  Een speler van ons is dezelfde als hij hetzelfde `player_id` heeft, een andere speler als de naam overeenkomt.
+  Een speler van ons is dezelfde als hij hetzelfde `player_id` heeft, een andere speler als de naam overeenkomt, hoofdletters niet meegeteld.
   Bij de gegevens zijn de toeschouwers, de scheidsrechter, het stadion en de opmerking gelijk.
   Wikipedia zegt niets over een gegeven dat het mist: alleen een gegeven dat Wikipedia wel heeft, kan van de invoer verschillen.
+- Een naam van een doelpuntenmaker of de scheidsrechter die alleen korter of voller is, is geen verschil (`isSameName`, #2158).
+  Hoofdletters en accenten tellen niet.
+  Twee namen zijn hetzelfde als ze gelijk zijn, of als de kortste in hele woorden het einde is van de langste: "Berg" is "Kees van der Berg".
+  Voor de achternaam past een voorletter met een punt bij een voornaam die met die letter begint, nooit bij een tussenvoegsel.
+  Heeft iemand twee voornamen, dan past de voorletter bij elk van beide: "K. de Vries" en "J. de Vries" zijn "Kees Jan de Vries".
+  Heeft maar één van de twee doelpunten een speler van ons, dan tellen de namen ook.
+  Het is niet "hetzelfde": de markering blijft, dus de import vervangt de naam van de redactie niet.
+  Een wijziging die alleen om zulke namen wachtte, vervalt bij de volgende import van het seizoen.
 - Een verschil staat één keer in het logboek (`audit_log`, zonder account, dus "de import") en één keer in de waarschuwing van het seizoen, met beide waarden: "held, Speelronde 1 (Eredivisie): Wikipedia differs from the entry of the editors in the result: ours sc Heerenveen 2–0 FC Twente, Wikipedia sc Heerenveen 1–0 FC Twente".
   `match_edits.reported_*` bewaart wat Wikipedia zei, zodat de volgende run zwijgt zolang Wikipedia hetzelfde zegt.
   Zegt Wikipedia iets anders dan de vorige keer, dan is het weer nieuws.
