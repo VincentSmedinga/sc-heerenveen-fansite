@@ -3,7 +3,12 @@ import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
 import { newLines } from '@fansite/db/doubtful-mail'
-import { forgetHiddenStory, lockHiddenStories, rememberHiddenStory } from '@fansite/db/hidden-stories'
+import {
+  forgetHiddenStory,
+  lockEveryHiddenStory,
+  lockHiddenStories,
+  rememberHiddenStory,
+} from '@fansite/db/hidden-stories'
 import { countArchiveItems, listArchivePage, listRecentItems } from '@fansite/db/queries'
 import {
   adminUsers,
@@ -2809,6 +2814,23 @@ describe('the versions of a story', () => {
         expect(report).toMatchObject({ added: 0, kind: 'imported', unchanged: 501 })
         expect(await storedByTitle('bal-rolt')).toMatchObject({ hiddenReason: reason })
         expect(await logged()).toEqual([])
+      })
+
+      // The mail locks every remembered story first, also one whose items it doesn't decide on.
+      it('lets a decision on the page of a mail finish in a feed of 501 items', async () => {
+        const feed = await addPaper('www.ad.nl')
+
+        await importBody(feed, feedWith(first, ...fillers))
+        await hide('~aaaa1111')
+
+        const mailed = await storedByTitle('Kop ander-0')
+
+        await importDuring(feed, feedWith(first, ...fillers, next), lockEveryHiddenStory, (transaction) =>
+          transaction.update(items).set({ hiddenAt }).where(eq(items.id, mailed!.id)),
+        )
+
+        expect(await storedByTitle('Kop ander-0')).toMatchObject({ hiddenAt })
+        expect(await storedByTitle('eindstand')).toMatchObject({ hiddenReason: reason })
       })
 
       it('waits for "Verberg" of a story that an item leaves before it writes that item', async () => {

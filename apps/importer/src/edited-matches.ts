@@ -7,6 +7,9 @@
 // - Wikipedia has nothing for the part yet: the entry stays, and nothing is said.
 // - Wikipedia has the same: the marker of the part is cleared and the log says that Wikipedia
 //   caught up. The part follows Wikipedia from then on.
+// - Wikipedia only writes a name of a scorer or the referee shorter or fuller (`isSameName`):
+//   there is nothing to decide. The entry and its marker stay, nothing is said, and a change
+//   that waited lapses.
 // - Wikipedia has something else: the entry stays, and the difference goes in the log and in
 //   the warning of the import, once, with both values. The difference is also kept as a change
 //   that waits in `match_changes` (once, per part), and the editors are mailed about it
@@ -54,6 +57,7 @@ import type { LinkedGoal } from './match-changes.ts'
 import type { ReadMatch } from './read-wikipedia.ts'
 
 import { decide, hasStood, noteSeen } from './match-changes.ts'
+import { familyNamePrefixes, fold } from './person-name.ts'
 
 /** What Wikipedia says about a part, compared with the entry of the editors. */
 export type Verdict = 'different' | 'nothing' | 'same'
@@ -67,6 +71,12 @@ const partNames: Record<MatchPart, { dutch: string; english: string }> = {
   kickoff: { dutch: 'aftrap', english: 'kick-off' },
   result: { dutch: 'uitslag', english: 'result' },
 }
+
+/** Words of a family name that no initial fits, besides `familyNamePrefixes`. */
+const otherPrefixes = new Set(["'s", "'t", 'aan', 'bij', 'het', 'in', 'op', 'uit'])
+
+/** A word of a name, as `isSameName` compares it. */
+type Word = { initial: boolean; key: string; prefix: boolean }
 
 /**
  * Handles one match with an entry or a report: judges its four parts, writes what the log and
@@ -289,8 +299,40 @@ export async function importEditedMatch(
 }
 
 /**
+ * Whether two names are the same (issue 2158), without capitals and accents: they are equal, or
+ * the shorter one is the end of the longer one in whole words, such as "Berg" for "Kees van der
+ * Berg". An initial with a period fits a given name that begins with its letter, also the first
+ * of two, never a word such as "van" or the last word of a name.
+ */
+export function isSameName(one: string, other: string): boolean {
+  const [short, long] = [wordsOf(one), wordsOf(other)].toSorted((a, b) => a.length - b.length) as [Word[], Word[]]
+  const fits = (initial: Word, word: Word) => initial.initial && !word.prefix && word.key.startsWith(initial.key)
+  let at = long.length
+
+  // From the last word to the first, so the family names are compared first.
+  return short.length === 0
+    ? long.length === 0
+    : short.toReversed().every((word, fromEnd) => {
+        // "T." and "'t" have the same letter, but are not the same word.
+        const equal = (against: Word) =>
+          word.key === against.key && !(word.initial && against.prefix) && !(against.initial && word.prefix)
+        const same = (against: Word) => equal(against) || (fromEnd > 0 && (fits(word, against) || fits(against, word)))
+
+        at -= 1
+        // An initial passes over the other given names of the longer name.
+        while (fromEnd > 0 && word.initial && at > 0 && !same(long[at]!) && !long[at]!.prefix) {
+          at -= 1
+        }
+
+        return at >= 0 && same(long[at]!)
+      })
+}
+
+/**
  * Whether the facts of the entry are what Wikipedia says. Wikipedia says nothing about a fact
- * it lacks, so only a fact it has can differ from the entry.
+ * it lacks, so only a fact it has can differ from the entry. A referee whose name is written
+ * another way, such as shorter (`isSameName`), is no difference, but not the same either: the
+ * entry stays.
  */
 export function judgeFacts(entry: FactsFields, wikipedia: FactsFields): Verdict {
   const keys = ['attendance', 'note', 'referee', 'stadium'] as const
@@ -299,31 +341,40 @@ export function judgeFacts(entry: FactsFields, wikipedia: FactsFields): Verdict 
     return 'same'
   }
 
-  return keys.some((key) => wikipedia[key] !== null && wikipedia[key] !== entry[key]) ? 'different' : 'nothing'
+  const sameReferee =
+    entry.referee !== null && wikipedia.referee !== null && isSameName(entry.referee, wikipedia.referee)
+  const differs = keys.some(
+    (key) => wikipedia[key] !== null && wikipedia[key] !== entry[key] && !(key === 'referee' && sameReferee),
+  )
+
+  return differs ? 'different' : 'nothing'
 }
 
 /**
  * Whether the goals of the entry are the goals Wikipedia names, or Wikipedia names none yet.
  * The order of two goals in the same minute does not matter. A goal of one of our players is
  * the same when it has the same player, every other goal when it has the same name in any case.
+ * Goals that differ only in how a name is written, such as shorter (`isSameName`), are no news:
+ * 'nothing', so the entry stays.
  */
 export function judgeGoals(entry: GoalFields[], wikipedia: GoalFields[]): Verdict {
+  const momentOf = (goal: GoalFields) =>
+    [goal.ours ? 1 : 0, goal.minute, goal.stoppageMinutes ?? '', goal.ownGoal ? 1 : 0, goal.penalty ? 1 : 0].join('|')
   const keyOf = (goal: GoalFields) =>
-    [
-      goal.ours ? 1 : 0,
-      goal.minute,
-      goal.stoppageMinutes ?? '',
-      goal.ownGoal ? 1 : 0,
-      goal.penalty ? 1 : 0,
-      goal.playerId === null ? `n:${goal.player.toLocaleLowerCase('nl')}` : `p:${goal.playerId}`,
-    ].join('|')
+    `${momentOf(goal)}|${goal.playerId === null ? `n:${goal.player.toLocaleLowerCase('nl')}` : `p:${goal.playerId}`}`
   const sorted = (goals: GoalFields[]) => goals.map(keyOf).toSorted()
 
   if (JSON.stringify(sorted(entry)) === JSON.stringify(sorted(wikipedia))) {
     return 'same'
   }
 
-  return wikipedia.length === 0 ? 'nothing' : 'different'
+  const fits = (one: GoalFields, other: GoalFields) =>
+    momentOf(one) === momentOf(other) &&
+    (one.playerId !== null && other.playerId !== null
+      ? one.playerId === other.playerId
+      : isSameName(one.player, other.player))
+
+  return wikipedia.length === 0 || pairsOff(entry, wikipedia, fits) ? 'nothing' : 'different'
 }
 
 /** Whether the kick-off of the entry is what Wikipedia says, or Wikipedia has no time yet. */
@@ -429,6 +480,11 @@ async function hasDecided(db: Pick<Database, 'select'>, matchId: number, part: M
   return found.length > 0
 }
 
+/** Whether a word, in lower case, is a word before a family name, such as "van" or "'t". */
+function isPrefix(word: string): boolean {
+  return familyNamePrefixes.has(word) || otherPrefixes.has(word)
+}
+
 /** Keeps a difference as a change that waits, for the editors to decide. */
 async function keepDifference(
   db: Pick<Database, 'insert'>,
@@ -456,7 +512,44 @@ async function keepDifference(
   })
 }
 
+/**
+ * Whether each item of one list fits exactly one item of the other, and none is left over. A
+ * short name can fit two goals, so an earlier pair moves to another item when that helps.
+ */
+function pairsOff<Item>(one: Item[], other: Item[], fits: (a: Item, b: Item) => boolean): boolean {
+  const takenBy = new Map<number, number>()
+  const place = (index: number, tried: Set<number>): boolean =>
+    other.some((item, at) => {
+      if (tried.has(at) || !fits(one[index]!, item)) {
+        return false
+      }
+      tried.add(at)
+
+      const holder = takenBy.get(at)
+
+      if (holder !== undefined && !place(holder, tried)) {
+        return false
+      }
+      takenBy.set(at, index)
+
+      return true
+    })
+
+  return one.length === other.length && one.every((_, index) => place(index, new Set()))
+}
+
 /** The goals of Wikipedia as `match_goals` keeps them. */
 function snapshotsOf(goals: LinkedGoal[]): GoalSnapshot[] {
   return goals.map(({ playerPage, ...goal }) => ({ ...goal, wikipediaPage: playerPage }))
+}
+
+/** The words of a name. A period ends a word, so "K.J." is two initials. */
+function wordsOf(name: string): Word[] {
+  return (name.match(/[^\s.]+\.?/gu) ?? [])
+    .map((word) => ({
+      initial: word.endsWith('.') && fold(word).length === 1,
+      key: fold(word),
+      prefix: isPrefix(word.toLowerCase().replaceAll('’', "'")),
+    }))
+    .filter((word) => word.key !== '')
 }

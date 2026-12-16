@@ -1,8 +1,17 @@
 import type { Database } from '@fansite/db/client'
 
 import { groupCopies, linkedCopy, sourcesOfCopies } from '@fansite/db/doubtful-mail'
-import { adminUsers, doubtfulMailItems, doubtfulMails, type ItemRelevance, items, sources } from '@fansite/db/schema'
-import { asc, eq, inArray } from 'drizzle-orm'
+import { lockEveryHiddenStory } from '@fansite/db/hidden-stories'
+import {
+  adminUsers,
+  doubtfulMailItems,
+  doubtfulMails,
+  hiddenStories,
+  type ItemRelevance,
+  items,
+  sources,
+} from '@fansite/db/schema'
+import { and, asc, eq, inArray, or } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/mysql-core'
 
 import { accountName } from './account-name'
@@ -11,7 +20,9 @@ import { retryOnDeadlock } from './retry-deadlock'
 
 // The page of a mail about doubtful items (issue 2091): the lines of the mail and the decisions
 // on them. Every change is found through the lines the database has for the mail, never through
-// what a form sends, and goes through the same functions as the buttons of Berichten.
+// what a form sends, and goes through the same functions as the buttons of Berichten. The page
+// leaves a copy of a story that an editor hid in Berichten as it is (issue 2157): only "Toon
+// weer" there brings it back.
 
 /** The reason of "Niet plaatsen", and what tells the page that it may take a hide back. */
 export const notPlacedReason = 'Niet over de club'
@@ -33,10 +44,18 @@ export type MailLine = {
   copies: MailCopy[]
   /** The number of the first copy, which the anchor and the forms use. */
   id: number
-  /** The copy the headline and the link are of. */
+  /**
+   * The copy the headline and the link are of: one that the page decides on, when the line has
+   * one, so the buttons name what they change.
+   */
   linked: MailCopy
   sources: string[]
   state: LineState
+  /**
+   * The hide of the story, when every copy is of a story that an editor hid. The line then has
+   * no decision to make or to take back.
+   */
+  storyHide: null | StoryHideShown
 }
 
 type MailCopy = {
@@ -50,25 +69,31 @@ type MailCopy = {
   publishedAt: Date
   relevance: ItemRelevance
   source: string
+  /** The hide of the story of the copy, when an editor hid that story. */
+  storyHide: null | StoryHideShown
   title: string
   url: string
 }
 
+/** When, by whom and why an editor hid a story, as the page says it. */
+type StoryHideShown = { hiddenAt: Date; hiddenByName: null | string; hiddenReason: string }
+
 /** The copy that says who approved a line that is on the site, when an editor did. */
 export function approvalOf(line: MailLine) {
-  return line.copies.find((copy) => copy.hiddenAt === null && copy.approvedAt !== null)
+  return decidableCopies(line.copies).find((copy) => copy.hiddenAt === null && copy.approvedAt !== null)
 }
 
 /**
  * Whether the page can take the decision on a line back: an approval, or a hide of "Niet
- * plaatsen". A line that is hidden for another reason is shown again under Berichten.
+ * plaatsen". A line that is hidden for another reason is shown again under Berichten, and so is
+ * a hidden story.
  */
 export function canUndo(line: MailLine) {
   if (line.state === 'on-site') {
     return approvalOf(line) !== undefined
   }
 
-  return line.state === 'hidden' && line.copies.some((copy) => copy.hiddenReason === notPlacedReason)
+  return line.state === 'hidden' && decidableCopies(line.copies).some((copy) => copy.hiddenReason === notPlacedReason)
 }
 
 /** Decides one line of a mail. A line that somebody decided already is left as it is. */
@@ -122,7 +147,9 @@ export async function findMail(db: Pick<Database, 'select'>, id: number) {
 
 /** The copy that says who hid a hidden line: preferably the hide of this page. */
 export function hideOf(line: MailLine) {
-  return line.copies.find((copy) => copy.hiddenReason === notPlacedReason) ?? line.copies[0]!
+  const copies = decidableCopies(line.copies)
+
+  return copies.find((copy) => copy.hiddenReason === notPlacedReason) ?? copies[0]!
 }
 
 /**
@@ -158,16 +185,21 @@ export async function listMailLines(db: Pick<Database, 'select'>, mailId: number
     .where(eq(doubtfulMailItems.mailId, mailId))
     .orderBy(asc(items.firstSeenAt), asc(items.id))
 
+  const hides = await storyHides(db, mailId)
+
   // Grouped on the headline as it was mailed; what the line shows is the headline of now.
   return groupCopies(rows).map(({ copies }) => {
-    const found: MailCopy[] = copies.map(({ copy }) => copy)
+    const found: MailCopy[] = copies.map(({ copy }) => ({ ...copy, storyHide: hides.get(copy.id) ?? null }))
+    const decidable = decidableCopies(found)
+    const linked = linkedCopy(decidable.length > 0 ? decidable : found)
 
     return {
       copies: found,
       id: found[0]!.id,
-      linked: linkedCopy(found),
+      linked,
       sources: sourcesOfCopies(found).map((source) => source.name),
-      state: stateOf(found),
+      state: stateOf(decidable),
+      storyHide: decidable.length === 0 ? linked.storyHide : null,
     }
   })
 }
@@ -194,7 +226,7 @@ export function undoLine(
       return 'skipped'
     }
 
-    for (const copy of line.copies) {
+    for (const copy of decidableCopies(line.copies)) {
       if (line.state === 'hidden' && copy.hiddenReason === notPlacedReason) {
         await showItem(transaction, userId, copy.id, now)
 
@@ -211,7 +243,7 @@ export function undoLine(
   })
 }
 
-/** Approves or hides every visible copy of an open line. */
+/** Approves or hides every visible copy of an open line that isn't of a hidden story. */
 async function apply(
   transaction: Pick<Database, 'transaction'>,
   userId: number,
@@ -219,16 +251,22 @@ async function apply(
   decision: Decision,
   now: Date,
 ) {
-  for (const copy of line.copies.filter((found) => found.hiddenAt === null)) {
+  for (const copy of decidableCopies(line.copies).filter((found) => found.hiddenAt === null)) {
     await (decision === 'approve'
       ? approveItem(transaction, userId, copy.id, now)
       : hideItem(transaction, userId, copy.id, notPlacedReason, now))
   }
 }
 
+/** The copies that the page decides on: those that aren't of a story that an editor hid. */
+function decidableCopies(copies: readonly MailCopy[]) {
+  return copies.filter((copy) => copy.storyHide === null)
+}
+
 /**
- * Where a line stands: on the site as soon as one copy is (approved, or `relevant` since), else
- * open while a copy is visible, else hidden. Hiding wins over approving, as on the site.
+ * Where a line stands, by the copies that the page decides on: on the site as soon as one is
+ * (approved, or `relevant` since), else open while one is visible, else hidden, which is also
+ * what a line without such a copy is. Hiding wins over approving, as on the site.
  */
 function stateOf(copies: readonly MailCopy[]): LineState {
   const visible = copies.filter((copy) => copy.hiddenAt === null)
@@ -241,8 +279,44 @@ function stateOf(copies: readonly MailCopy[]): LineState {
 }
 
 /**
+ * The hide of the story of each item of a mail that is of a story an editor hid, by the number
+ * of the item. A story is the items of one key at the sources of one publisher, or at one
+ * source without a publisher.
+ */
+async function storyHides(db: Pick<Database, 'select'>, mailId: number) {
+  const hiddenAtSource = alias(sources, 'hidden_at_source')
+  const found = await db
+    .select({
+      hide: {
+        hiddenAt: hiddenStories.hiddenAt,
+        hiddenByName: accountName(adminUsers),
+        hiddenReason: hiddenStories.hiddenReason,
+      },
+      id: items.id,
+    })
+    .from(doubtfulMailItems)
+    .innerJoin(items, eq(doubtfulMailItems.itemId, items.id))
+    .innerJoin(sources, eq(items.sourceId, sources.id))
+    .innerJoin(hiddenStories, eq(hiddenStories.threadKey, items.threadKey))
+    .innerJoin(
+      hiddenAtSource,
+      and(
+        eq(hiddenAtSource.id, hiddenStories.sourceId),
+        or(eq(hiddenAtSource.id, sources.id), eq(hiddenAtSource.publisher, sources.publisher)),
+      ),
+    )
+    .leftJoin(adminUsers, eq(hiddenStories.hiddenBy, adminUsers.id))
+    .where(eq(doubtfulMailItems.mailId, mailId))
+    // The latest comes last, so it is the one that stays in the map.
+    .orderBy(asc(hiddenStories.hiddenAt))
+
+  return new Map(found.map(({ hide, id }) => [id, hide]))
+}
+
+/**
  * Runs `run` with the lines of a mail in one transaction, one decision at a time per mail, with
- * the items locked, so the state a decision looks at is the state it changes.
+ * the hidden stories and the items locked, so the state a decision looks at is the state it
+ * changes. "Verberg" and "Toon weer" wait for it, or it waits for them.
  */
 function withLockedLines<Result>(
   db: Database,
@@ -264,6 +338,9 @@ function withLockedLines<Result>(
         .from(doubtfulMailItems)
         .where(eq(doubtfulMailItems.mailId, mailId))
         .for('update')
+
+      // Before the items, in the order of "Verberg", so the two don't wait for each other.
+      await lockEveryHiddenStory(transaction)
 
       if (mailed.length > 0) {
         await transaction

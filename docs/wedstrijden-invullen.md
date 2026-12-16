@@ -103,6 +103,9 @@ De import leest Wikipedia elk uur, en kijkt voor elk onderdeel dat jij invulde (
 - **Wikipedia heeft hetzelfde:** de wedstrijd is niet meer van de redactie, en het onderdeel volgt Wikipedia.
   Het label "Aangepast" op de pagina van de wedstrijd verdwijnt als alle onderdelen zo zijn overgenomen.
   Het logboek zegt dat Wikipedia is bijgekomen.
+- **Wikipedia schrijft alleen een naam korter of voller:** jouw invoer blijft staan en je hoort er niets over.
+  Dit geldt voor doelpuntenmakers en de scheidsrechter: "Berg" of "K. van der Berg" is "Kees van der Berg".
+  Hoofdletters en accenten tellen daarbij niet.
 - **Wikipedia zegt iets anders:** jouw invoer blijft staan.
   De import schrijft het verschil één keer op, met beide waarden, in het logboek en in de waarschuwing van de import (`pnpm run import:status`).
   De eigenaar en de redacteuren krijgen een mail, en op `/beheer/wedstrijden` staat bij de wedstrijd het label "Wikipedia wijkt af".

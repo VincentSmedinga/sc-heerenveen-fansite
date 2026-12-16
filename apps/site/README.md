@@ -1958,8 +1958,12 @@ Hij is voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden".
   "Niet plaatsen" verbergt het bericht met de vaste reden "Niet over de club".
   "Alles op de site zetten" en "Alles niet plaatsen" doen alleen de open regels van deze mail, en de melding zegt hoeveel er zijn overgeslagen.
   "Herstellen" draait een goedkeuring of "Niet plaatsen" terug.
+- Een verhaal dat een redacteur in Berichten verborg (`hidden_stories`), komt alleen terug met "Toon weer" daar (#2157).
+  Een regel met alleen berichten van zulke verhalen heeft geen knoppen, staat op "niet geplaatst" en zegt wanneer, door wie en waarom het verhaal is verborgen.
+  Heeft een regel ook berichten van een ander verhaal, dan gaan de kop, de link, de stand en de knoppen alleen over die.
 - De acties veranderen alleen berichten die volgens `doubtful_mail_items` in de mail stonden, wat het formulier ook meestuurt (`src/beheer/doubtful-mail.ts`).
   Twee beslissingen over dezelfde mail gaan na elkaar.
+  Een beslissing vergrendelt eerst alle verborgen verhalen en dan pas de berichten, zoals "Verberg", dus ook die twee gaan na elkaar.
 - Wie niet ingelogd is, gaat naar `/beheer/inloggen?twijfel=<nummer>` en komt na het inloggen met de link of de code op de pagina van die mail.
   Alleen een heel getal gaat mee (`src/beheer/login-return.ts`), en de server maakt er het adres van.
 

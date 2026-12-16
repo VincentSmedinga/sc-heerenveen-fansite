@@ -7,7 +7,8 @@ import { hiddenStories, items, sources } from './schema.ts'
 
 // The stories that an editor hid in Berichten (issue 2147). The site writes the row on
 // "Verberg" and removes it on "Toon weer"; the importer reads it and hides what is new for such
-// a story. A story is what the site shows once: the items of one key at the sources of one
+// a story, and the page of a mail about doubtful items leaves such a story hidden (issue 2157).
+// A story is what the site shows once: the items of one key at the sources of one
 // publisher, or at one source without a publisher. Each call gets a transaction that is open,
 // so a change and its rows go together.
 
@@ -53,10 +54,22 @@ export async function hideNewVersion(
 }
 
 /**
+ * Locks every hidden story, and the room for a new one, until the transaction is over, so
+ * "Verberg" and "Toon weer" wait. It is for a change of items whose stories aren't known yet.
+ * Call it before the first item is locked, which is the order of "Verberg", and before the
+ * first plain read, so that read has the hide it waited for.
+ */
+export async function lockEveryHiddenStory(db: Pick<Database, 'select'>) {
+  // Every column, so it goes through the primary key, where a new row asks for its place.
+  await db.select().from(hiddenStories).for('update')
+}
+
+/**
  * The hidden stories among these keys of a source, by key. It locks what it reads, also where
- * there is no row: an editor who hides such a story waits until the transaction is over, and
- * then sees its new items. It is also not held to what the transaction has seen so far, so a
- * hide of a moment ago is found.
+ * there is no row: an editor who writes a row for such a story waits until the transaction is
+ * over, and then sees its new items. "Verberg" and "Toon weer" both write one, because removing
+ * a row that isn't there waits for nobody. It is also not held to what the transaction has seen
+ * so far, so a hide of a moment ago is found.
  */
 export async function lockHiddenStories(
   db: Pick<Database, 'select'>,
