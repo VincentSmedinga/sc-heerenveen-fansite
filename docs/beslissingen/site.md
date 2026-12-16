@@ -660,6 +660,7 @@
   De opmerking bij `listRecentItems` zegt het, en het beheer zelf (`listItems`) is de enige die verborgen berichten toont.
 - **Alternatieven:** een aparte tabel `hidden_items` (een join in elke query, en het bericht en zijn verbergen kunnen uit elkaar lopen); het bericht verwijderen (de importer zet het bij de volgende run terug).
 - **Later:** de voorwaarde staat nu in `isShown`, samen met `relevance = 'relevant'`; zie _De site toont alleen `relevant`, en het beheer toont alles met een woord erbij_.
+- **Later:** zie _Berichten toont een verhaal op één regel, en een verhaal is wat de site één keer toont_ (16 december 2026): `listItems` is vervangen door `listStories` in `apps/site/src/beheer/stories.ts`.
 
 ## De importer laat een verborgen bericht met rust, in de query zelf
 
@@ -708,6 +709,7 @@
   De zinnen "Staat binnen vijf minuten niet meer op de site" en "weer op de site" kloppen: de homepage en `/podcasts` bewaren hun lijsten vijf minuten (`src/headlines.ts`, `src/podcasts.ts`), en `src/headlines-hidden.test.ts` bewijst met een echte database en de klok van de cache dat een bericht na 4 minuten en 59 seconden nog staat en na 5 minuten weg is.
 - **Alternatieven:** de cache leeghalen bij het verbergen (alleen in het proces dat de actie draait, en op de host kunnen er meer zijn); een vertraging in de zin (we zouden iets beloven wat we niet kennen); een client-component met `useActionState` zoals het contactformulier (de fout blijft dan alleen bij het veld, en 50 formulieren met JavaScript erbij zijn zwaarder); de reden in een tekstvak (een reden is één regel).
 - **Later:** zie _De lijst in het beheer heeft een schakelaar voor wel en niet op de site_ (2 november 2026): de lijst is nu twee groepen van elk de nieuwste 50, het zoekveld en de acties houden de groep vast, en bij een verborgen bericht staat ook wie het verborg.
+- **Later:** zie _Berichten toont een verhaal op één regel, en een verhaal is wat de site één keer toont_ (16 december 2026): de lijst toont verhalen in plaats van losse berichten, en elke actie geldt voor alle berichten van een verhaal.
 
 ## Het beheer stuurt een referrer naar de eigen site, zodat formulieren zonder JavaScript werken
 
@@ -1976,6 +1978,10 @@
 - **Nadeel:** de groep "Op de site" kan een bericht tonen dat de bezoeker door de samenvouwregel of een bron die uitstaat niet ziet.
 - **Alternatieven:** `isShown` hergebruiken (hij is geen losse voorwaarde: hij hoort bij de query van de homepage en heeft de bron en de andere versies van het verhaal nodig); een derde keuze "Alles" (de projecteigenaar koos twee groepen); een apart vakje voor de twijfelgevallen (een eigen issue als het nodig blijkt).
 - **Later:** zie _Een redacteur kan een twijfelgeval of een bericht dat het filter weghoudt op de site zetten_ (9 november 2026): een bericht staat ook op de site als een moderator het goedkeurde (`approved_at`), en een goedgekeurd bericht zegt "door een moderator op de site gezet".
+- **Later:** zie _Berichten toont een verhaal op één regel, en een verhaal is wat de site één keer toont_ (16 december 2026): een regel is een verhaal, dat op de site staat als een van zijn berichten dat doet.
+  `isOnSite` staat nu in `apps/site/src/beheer/stories.ts`, en `listStories` neemt de plaats van `listItems` in.
+  Het verschil met de site is kleiner: de regel van een verhaal op de site toont het bericht dat de site toont.
+  Alleen een verhaal van een bron die uitstaat, staat er nog wel op de site terwijl de bezoeker het niet ziet.
 
 ## Het hoofdmenu toont Beheer voor wie ingelogd is, met een teken in `localStorage`
 
@@ -4258,6 +4264,7 @@
 - **Alternatieven:** `relevance` zelf overschrijven (gaat tegen de import in, die het bij elke run opnieuw bepaalt); een reden verplichten zoals bij verbergen; de goedkeuring laten vervallen als het filter van mening verandert (een keuze van een mens verdwijnt dan ongemerkt).
 - **Gevolg:** het beheer heeft geen scherm voor het logboek, dus de twee acties staan alleen in `audit_log`.
 - **Later:** dezelfde knop staat ook op de pagina van een mail over twijfelgevallen; zie _Op de pagina van een mail beslis je, de link geeft geen recht_.
+- **Later:** zie _Berichten toont een verhaal op één regel, en een verhaal is wat de site één keer toont_ (16 december 2026): de knoppen gelden nu voor alle berichten van een verhaal, en `isOnSite` staat in `apps/site/src/beheer/stories.ts`.
 
 ## Het zicht op de kwaliteit komt eerst in het beheer
 
@@ -4951,6 +4958,7 @@
   Een drukke periode maakte berichten onbereikbaar met alleen de nieuwste 50.
 - **Alternatieven:** een sleutel voor de reden in een aparte kolom (een migratie en twee soorten redenen); het veld "Toelichting" altijd zichtbaar (werkt zonder JavaScript, maar de pagina blijft rommelig); de grens van 50 verhogen (blijft een grens, en een lange lijst is traag).
 - **Later:** "Niet plaatsen" op de pagina van een mail bewaart de vaste reden "Niet over de club", die niet in de lijst staat; zie _Niet plaatsen is verbergen_.
+- **Later:** zie _Berichten toont een verhaal op één regel, en een verhaal is wat de site één keer toont_ (16 december 2026): een pagina heeft nu 50 verhalen, en de tekst boven de lijst telt verhalen.
 
 ## Een rugnummer hoort bij een speler in een seizoen, niet bij de persoon
 
@@ -11674,6 +11682,39 @@
 - **Waarom:** een los vel of een doorgestuurde pdf moet te herleiden zijn.
 - **Nadeel:** een nieuwe parameter met een geheime code staat op papier tot hij in de lijst komt.
 - **Alternatieven:** vertrouwen op de voettekst van de browser (die staat niet altijd aan); ook de datum afdrukken; alleen bekende parameters meenemen (dan verdwijnt een nieuwe keuze ongemerkt van papier).
+
+## Berichten toont een verhaal op één regel, en een verhaal is wat de site één keer toont
+
+- **Datum:** 16 december 2026
+- **Besluit:** `/beheer/berichten` toont een regel per verhaal (#2145).
+  Een verhaal is wat de site één keer toont: de berichten van de kranten van één uitgever met dezelfde sleutel (`publisher` en `thread_key`).
+  Bij een bron zonder uitgever zijn het de berichten van die bron onder één sleutel, en een bericht zonder sleutel is zijn eigen verhaal.
+  - **De database verandert niet:** de lijst groepeert in de query, in `apps/site/src/beheer/stories.ts`.
+  - **De regel:** staat het verhaal op de site, dan zijn kop, link en tijd die van het bericht dat de site toont (`isShownHeadline` in `@fansite/db/queries`).
+    Staat er onder de koppen van het nieuws geen, zoals bij een podcast (die staat op `/nieuws/podcasts`) of een bron die uitstaat, dan die van het nieuwste bericht op de site.
+    Staat het niet op de site, dan die van het nieuwste bericht.
+  - **Alle versies:** een uitklapblok (`Disclosure`) toont elke kop één keer, met wat het filter van de zichtbare kopieën vond.
+    Een kop is pas "verborgen" als elke kopie ervan dat is.
+  - **Een verhaal dat op zijn tijd wacht:** het heeft "Verberg" en geen "Op de site zetten", zoals een los bericht met een tijd die nog komt.
+    Goedkeuren verandert daar niets aan.
+    Staat er al een gepubliceerd twijfelgeval in het verhaal, dan is de knop er wel: goedkeuren zet het verhaal dan meteen op de site.
+    Na een goedkeuring van een bericht dat nog op zijn tijd wacht, belooft de melding geen vijf minuten.
+- **Waarom:** de lijst volgt dan de site, en elke actie werkt vanzelf op alle kopieën.
+- **Nadeel:** de lijst vraagt eerst alle koppen van de site op en groepeert daarna alle berichten.
+  Op de kopie van acceptatie van 15 december 2026 (34.629 nieuwsberichten) duurt de groep "Op de site" daardoor ongeveer een halve seconde, en dat groeit mee.
+- **Alternatieven:** een tweede knop "Verberg het hele verhaal" naast "Verberg" (lost de klikken op, maar de lijst houdt veertien regels); ook berichten met dezelfde kop bij andere uitgevers samennemen (sinds 27 november kwam dat bij één kop voor); in JavaScript groeperen (elke weergave leest dan alle berichten in); het verhaal in de database bewaren (een migratie, en de importer moet het bijhouden).
+
+## Verbergen, tonen en op de site zetten gelden voor het hele verhaal
+
+- **Datum:** 16 december 2026
+- **Besluit:** "Verberg", "Toon weer", "Op de site zetten" en "Herstellen" in `/beheer/berichten` gelden voor elk bericht van het verhaal (#2145).
+  Een losse versie is alleen te lezen.
+  Welke berichten dat zijn, bepaalt de server uit de database.
+  Elk bericht dat verandert, krijgt een regel in het logboek, en een bericht dat al verborgen was, houdt zijn eigen reden.
+- **Waarom:** na het verbergen van één kopie komt meestal een andere ervoor in de plaats, dus zo'n knop doet weinig.
+- **Nadeel:** een redacteur kan niet alleen een kop met een fout weghalen.
+  Een versie die na het verbergen binnenkomt, kan het verhaal weer op de site zetten; dat lost #2147 op.
+- **Alternatieven:** knoppen per versie in "Alle versies".
 
 ## Fans staat op elke omgeving aan, zonder instelling per onderdeel
 
