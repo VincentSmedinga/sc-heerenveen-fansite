@@ -136,6 +136,28 @@ describe('the switch of the card Per dag en tijd', () => {
     expect(table().rows).toEqual(['14 uur'])
   })
 
+  it('falls back to everything when another competition lacks the chosen hour or day', () => {
+    // A Wednesday evening in the cup, at 18.45.
+    const cup = played('2026-12-16', '2026-12-16T17:45:00Z', { competition: 'KNVB Beker' })
+    const card = (competition: 'all' | 'league') => (
+      <WeekdaysCard competition={competition} matches={[...matches, cup]} />
+    )
+    const { rerender } = render(card('all'))
+
+    choose('Aftrap', '18')
+    press('Tijd van de dag')
+    choose('Dag', 'Woensdag')
+
+    rerender(card('league'))
+    expect(list('Dag').value).toBe('all')
+    expect(table().rows).toEqual(['14 uur', '20 uur'])
+    expect(announced()).toBe('Alle dagen gekozen')
+
+    press('Dag van de week')
+    expect(list('Aftrap').value).toBe('all')
+    expect(table().rows).toEqual(['Vrijdag', 'Zaterdag', 'Zondag'])
+  })
+
   it('has the points per match in both tables or in neither, whatever the list has chosen', () => {
     const cup = played('2026-12-16', '2026-12-16T17:45:00Z', { competition: 'KNVB Beker' })
 

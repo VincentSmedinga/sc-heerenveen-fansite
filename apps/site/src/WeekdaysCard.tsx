@@ -89,10 +89,10 @@ export function WeekdaysCard({
         sortable={false}
       />
       {leagueOnly && <PointsLine points={points} />}
-      <Text appearance="meta">{`Telt de gespeelde wedstrijden met een uitslag in ${counts}.`}</Text>
-      {by === 'uur van de aftrap' && (
-        <Text appearance="meta">De aftrap is in Nederlandse tijd: 14.30 uur telt bij 14 uur.</Text>
-      )}
+      <Text appearance="meta">
+        {`Telt de gespeelde wedstrijden met een uitslag in ${counts}.`}
+        {by === 'uur van de aftrap' && ' De aftrap is in Nederlandse tijd: 14.30 uur telt bij 14 uur.'}
+      </Text>
       <DataLine missing={sentences} />
     </>
   )

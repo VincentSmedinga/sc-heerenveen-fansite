@@ -84,11 +84,26 @@ export function weekdayOf(matchDate: string): undefined | WeekdayName {
 const hourFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Amsterdam' })
 
 /**
+ * The hours that are worked out: the card asks for the hour of a match once for each table it
+ * builds, and over all seasons that is many times for the same kick-off.
+ */
+const knownHours = new WeakMap<Date, number>()
+
+/**
  * The hour of the kick-off of a match in Dutch time, in summer and in winter, or undefined when
  * we don't know the kick-off. A kick-off at 14.00, 14.30 or 14.59 is in hour 14.
  */
-export const kickoffHourOf = ({ kickoffAt }: Pick<PublicMatch, 'kickoffAt'>) =>
-  kickoffAt === null ? undefined : Number(hourFormat.format(kickoffAt))
+export const kickoffHourOf = ({ kickoffAt }: Pick<PublicMatch, 'kickoffAt'>) => {
+  if (kickoffAt === null) {
+    return undefined
+  }
+
+  const hour = knownHours.get(kickoffAt) ?? Number(hourFormat.format(kickoffAt))
+
+  knownHours.set(kickoffAt, hour)
+
+  return hour
+}
 
 /**
  * The played matches with a score that the choice counts (see `playedMatchesOf`), counted per

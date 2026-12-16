@@ -11735,7 +11735,6 @@
 - **Waarom:** de spellen werken niet zonder accounts, en het hele hoofdstuk gaat met de site live.
   Zo is er één stand om te testen, en heeft productie geen regel nodig die iemand kan vergeten.
 - **Alternatieven:** alleen de vier schakelaars van de spellen weghalen en `FANS_ACCOUNTS` houden als noodrem; de schakelaars houden en ze op productie aanzetten.
-  \n
 
 ## Resultaten telt de uitslagen ook per uur van de aftrap
 
