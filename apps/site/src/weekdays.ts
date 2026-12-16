@@ -3,24 +3,34 @@ import type { PointsPerWin } from '@fansite/db/season'
 
 import { type CompetitionChoice, countsFor } from './competition'
 import { resultOf } from './match-result'
-import { playedMatchesOf } from './matches'
+import { type LeagueMatch, playedMatchesOf } from './matches'
 
 /** The days of the week in the order of the table, from Monday to Sunday. */
 export const weekdayNames = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'] as const
 
-/** What sc Heerenveen did on one day of the week: the played matches that are counted. */
-export type WeekdayRow = {
-  /** The name of the day, one of `weekdayNames`. */
-  day: (typeof weekdayNames)[number]
+/** What sc Heerenveen did in the matches that started in one hour of the day. */
+export type KickoffHourRow = Tally & {
+  /** The hour of the kick-off in Dutch time, from 0 to 23: 14 holds 14.00 to 14.59. */
+  hour: number
+}
+
+/** What sc Heerenveen did in a group of played matches. */
+export type Tally = {
   drawn: number
   lost: number
   played: number
   /** The points: a win as the card counts it (see `weekdaysOf`) and 1 for a draw. */
   points: number
-  /** The points per match; there is at least one match on a day with a row. */
+  /** The points per match; there is at least one match in a row. */
   pointsPerMatch: number
   won: number
 }
+
+/** The name of a day of the week, one of `weekdayNames`. */
+export type WeekdayName = (typeof weekdayNames)[number]
+
+/** What sc Heerenveen did on one day of the week. */
+export type WeekdayRow = Tally & { day: WeekdayName }
 
 /** The played matches counted per day of the week. */
 export type Weekdays = {
@@ -64,6 +74,58 @@ const dayIndexOf = (matchDate: string) => {
   return (date.getUTCDay() + 6) % 7
 }
 
+/** The name of the day of a match, from its date (see `dayIndexOf`). */
+export function weekdayOf(matchDate: string): undefined | WeekdayName {
+  const index = dayIndexOf(matchDate)
+
+  return index === undefined ? undefined : weekdayNames[index]
+}
+
+const hourFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Amsterdam' })
+
+/**
+ * The hours that are worked out: the card asks for the hour of a match once for each table it
+ * builds, and over all seasons that is many times for the same kick-off.
+ */
+const knownHours = new WeakMap<Date, number>()
+
+/**
+ * The hour of the kick-off of a match in Dutch time, in summer and in winter, or undefined when
+ * we don't know the kick-off. A kick-off at 14.00, 14.30 or 14.59 is in hour 14.
+ */
+export const kickoffHourOf = ({ kickoffAt }: Pick<PublicMatch, 'kickoffAt'>) => {
+  if (kickoffAt === null) {
+    return undefined
+  }
+
+  const hour = knownHours.get(kickoffAt) ?? Number(hourFormat.format(kickoffAt))
+
+  knownHours.set(kickoffAt, hour)
+
+  return hour
+}
+
+/**
+ * The played matches with a score that the choice counts (see `playedMatchesOf`), counted per
+ * hour of the kick-off in Dutch time (`kickoffHourOf`): a row for each hour in which a match
+ * started, from the earliest to the latest. A match without a known kick-off is in no row. The
+ * points are counted as `weekdaysOf` counts them.
+ */
+export function kickoffHoursOf(
+  matches: PublicMatch[],
+  choice: CompetitionChoice = 'all',
+  pointsPerWin: PointsPerWin = 3,
+): KickoffHourRow[] {
+  const played = playedMatchesOf(matches, choice)
+  const hours = [...new Set(played.flatMap((match) => kickoffHourOf(match) ?? []))].toSorted((a, b) => a - b)
+
+  return hours.map((hour) => {
+    const inHour = played.filter((match) => kickoffHourOf(match) === hour)
+
+    return { hour, ...tallyOf(inHour, pointsPerWin) }
+  })
+}
+
 /**
  * The played matches with a score that the choice counts (see `playedMatchesOf`), counted per
  * day of the week: a row for each day with a match, in the fixed order from Monday to Sunday,
@@ -77,28 +139,10 @@ export function weekdaysOf(
   pointsPerWin: PointsPerWin = 3,
 ): Weekdays {
   const played = playedMatchesOf(matches, choice)
-  const rows = weekdayNames.flatMap((day, index): WeekdayRow[] => {
-    const results = played.filter((match) => dayIndexOf(match.matchDate) === index).map(resultOf)
+  const rows = weekdayNames.flatMap((day): WeekdayRow[] => {
+    const onDay = played.filter((match) => weekdayOf(match.matchDate) === day)
 
-    if (results.length === 0) {
-      return []
-    }
-
-    const won = results.filter((result) => result === 'win').length
-    const drawn = results.filter((result) => result === 'draw').length
-    const points = won * pointsPerWin + drawn
-
-    return [
-      {
-        day,
-        drawn,
-        lost: results.length - won - drawn,
-        played: results.length,
-        points,
-        pointsPerMatch: points / results.length,
-        won,
-      },
-    ]
+    return onDay.length === 0 ? [] : [{ day, ...tallyOf(onDay, pointsPerWin) }]
   })
 
   return {
@@ -106,5 +150,22 @@ export function weekdaysOf(
     played: played.length,
     rows,
     undated: played.length - rows.reduce((sum, row) => sum + row.played, 0),
+  }
+}
+
+/** The count of these matches, which are all played and have a score, and are one or more. */
+function tallyOf(matches: LeagueMatch[], pointsPerWin: PointsPerWin): Tally {
+  const results = matches.map(resultOf)
+  const won = results.filter((result) => result === 'win').length
+  const drawn = results.filter((result) => result === 'draw').length
+  const points = won * pointsPerWin + drawn
+
+  return {
+    drawn,
+    lost: results.length - won - drawn,
+    played: results.length,
+    points,
+    pointsPerMatch: points / results.length,
+    won,
   }
 }

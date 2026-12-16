@@ -79,7 +79,7 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
     expect(headingsOf(html)).toEqual([
       '1 ',
       '2 uitslagen-geteld',
-      '2 per-dag-van-de-week',
+      '2 per-dag-en-tijd',
       '2 thuis-en-uit',
       '2 records',
       '2 opponents-link-heading',
@@ -94,7 +94,7 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
     const sections = [...html.matchAll(/<section class="hf-page-section" style="[^"]+" aria-label="([^"]+)">/g)]
 
     expect(sections.map(([, label]) => label)).toEqual([
-      'De uitslagen en de dagen van de week',
+      'De uitslagen en de dagen en tijden',
       'Thuis en uit, de records en de tegenstanders',
     ])
     expect(html.indexOf('id="uitslagen-geteld"')).toBeLessThan(sections[1]!.index)
@@ -131,29 +131,27 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
     expect(cardOf(html, 'records')).not.toContain('Vorig Seizoen FC')
   })
 
-  describe('the card Per dag van de week', () => {
+  describe('the card Per dag en tijd', () => {
     // The matches are on Saturday 20 September (a win), Saturday 4 October (a draw) and
     // Tuesday 28 October (a defeat in the cup).
     const rowsOf = (html: string) =>
-      [...cardOf(html, 'per-dag-van-de-week').matchAll(/<tr><th scope="row">([^<]*)<\/th>(.*?)<\/tr>/g)].map(
+      [...cardOf(html, 'per-dag-en-tijd').matchAll(/<tr><th scope="row">([^<]*)<\/th>(.*?)<\/tr>/g)].map(
         ([, day, cells]) => [day, ...[...(cells ?? '').matchAll(/<td[^>]*>([^<]*)<\/td>/g)].map(([, cell]) => cell)],
       )
 
     it('comes after Uitslagen geteld, with the day as the header of its row and the days in a fixed order', async () => {
       const html = await render()
 
-      expect(html.indexOf('id="uitslagen-geteld"')).toBeLessThan(html.indexOf('id="per-dag-van-de-week"'))
-      expect(html.indexOf('id="per-dag-van-de-week"')).toBeLessThan(html.indexOf('id="thuis-en-uit"'))
-      expect(cardOf(html, 'per-dag-van-de-week')).toContain(
-        'De uitslagen van sc Heerenveen per dag van de week in 2025/26',
-      )
+      expect(html.indexOf('id="uitslagen-geteld"')).toBeLessThan(html.indexOf('id="per-dag-en-tijd"'))
+      expect(html.indexOf('id="per-dag-en-tijd"')).toBeLessThan(html.indexOf('id="thuis-en-uit"'))
+      expect(cardOf(html, 'per-dag-en-tijd')).toContain('De uitslagen van sc Heerenveen per dag van de week in 2025/26')
       // The matches are in another order than the week, and the days stand in the order of it.
       expect(rowsOf(html).map(([day]) => day)).toEqual(['Dinsdag', 'Zaterdag'])
     })
 
     it('counts the days of all the matches, without points where the cup is among them', async () => {
       const html = await render()
-      const card = cardOf(html, 'per-dag-van-de-week')
+      const card = cardOf(html, 'per-dag-en-tijd')
 
       expect(rowsOf(html)).toEqual([
         ['Dinsdag', '1', '0', '0', '1'],
@@ -169,13 +167,13 @@ describe('the page /wedstrijden/resultaten/2025-26', () => {
       const cup = await render({ competitie: 'beker' })
 
       expect(rowsOf(league)).toEqual([['Zaterdag', '2', '1', '1', '0', '2,00']])
-      expect(cardOf(league, 'per-dag-van-de-week')).toContain('in de Eredivisie.')
+      expect(cardOf(league, 'per-dag-en-tijd')).toContain('in de Eredivisie.')
       expect(rowsOf(cup)).toEqual([['Dinsdag', '1', '0', '0', '1']])
-      expect(cardOf(cup, 'per-dag-van-de-week')).toContain('in de KNVB Beker en de Johan Cruijff Schaal.')
+      expect(cardOf(cup, 'per-dag-en-tijd')).toContain('in de KNVB Beker en de Johan Cruijff Schaal.')
     })
 
     it('has the button for an image, as the cards beside it do', async () => {
-      expect(cardOf(await render(), 'per-dag-van-de-week')).toContain('data-hf-card-share')
+      expect(cardOf(await render(), 'per-dag-en-tijd')).toContain('data-hf-card-share')
     })
   })
 
