@@ -133,6 +133,14 @@ describe('the players in the preview', () => {
   })
 })
 
+describe('the bench in the preview', () => {
+  it('has the players on the bench who did not come on, as the page has them', () => {
+    const { bench } = buildMatchPage(dataOf(values()))
+
+    expect(bench.ours.map((one) => one.shirtNumber)).toEqual([13])
+  })
+})
+
 describe('the events in the preview', () => {
   const finished = values({
     doelpunt: [event('doelpunt', { minuut: '12', soort: 'gewoon', speler: 'wij-9' })],
