@@ -15,6 +15,7 @@
     "import:fill-stadiums": "node ../../scripts/worktree-env.js guard -- node --env-file-if-exists=../../.env src/import.ts --fill-stadiums",
     "import:item-clubs": "node ../../scripts/worktree-env.js guard -- node --env-file-if-exists=../../.env src/import.ts --item-clubs",
     "import:changes": "node ../../scripts/worktree-env.js guard -- node --env-file-if-exists=../../.env src/import.ts --changes",
+    "import:match-reports": "node ../../scripts/worktree-env.js guard -- node --env-file-if-exists=../../.env src/import.ts --match-reports",
     "import:old-site": "node ../../scripts/worktree-env.js guard -- node --env-file-if-exists=../../.env src/import.ts --old-site",
     "import:season": "node ../../scripts/worktree-env.js guard -- node --env-file-if-exists=../../.env src/import.ts --season",
     "import:seasons": "node ../../scripts/worktree-env.js guard -- node --env-file-if-exists=../../.env src/import.ts --from-season",

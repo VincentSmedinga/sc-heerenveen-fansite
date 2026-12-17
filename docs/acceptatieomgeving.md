@@ -534,6 +534,37 @@ Log daarvoor in met SSH: `ssh -p 26 <gebruiker>@<host>`.
     Op je eigen computer, met pnpm, doe je hetzelfde met `pnpm admin:create <e-mailadres> <rol> [voornaam]` en `pnpm admin:revoke <e-mailadres>`.
     Dat leest `DATABASE_URL` uit de `.env` in de root.
 
+## De wedstrijdverslagen van TheStatsAPI
+
+De wedstrijden van 2025/26 krijgen één keer een verslag uit de bestanden van TheStatsAPI (zie _De wedstrijdverslagen van TheStatsAPI_ in de [README van de importer](../apps/importer/README.md)).
+De bestanden staan niet in de repository, dus er is geen workflow: je zet ze met SSH op de host en draait de opdracht daar.
+Voeg eerst in het beheer de spelers toe die nog niet in de selectie van 2025/26 staan.
+
+1. Kopieer de map met de bestanden van je computer naar je thuismap op de host, buiten `public_html` (poort 26, zoals bij de deploy):
+
+   ```sh
+   scp -P 26 -r <map op je computer> <gebruiker>@<server>:thestatsapi-2025-26
+   ```
+
+2. Zet de map in `~/fansite-acceptatie.env`, met een volledig pad:
+
+   ```sh
+   THESTATSAPI_FOLDER=/home/<gebruiker>/thestatsapi-2025-26
+   ```
+
+3. Kijk eerst wat de opdracht zou doen, op één regel:
+
+   ```sh
+   /opt/alt/alt-nodejs24/root/usr/bin/node --env-file=$HOME/fansite-acceptatie.env $HOME/domains/acc.sc.heerenveen.org/app/apps/importer/import.mjs --match-reports --dry-run
+   ```
+
+   Lees de regels met `skipped` en `bezig`.
+   De laatste regel telt de gekoppelde, geschreven, overgeslagen, `klaar` en `bezig` wedstrijden.
+
+4. Klopt het, draai dan dezelfde opdracht zonder `--dry-run`.
+   Een tweede keer draaien verandert niets.
+5. De bestanden mogen daarna van de host af, en de regel uit `~/fansite-acceptatie.env` ook.
+
 ## Het beheer
 
 De pagina's onder `/beheer` zijn voor de redactie.

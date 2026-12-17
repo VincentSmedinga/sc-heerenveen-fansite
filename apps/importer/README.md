@@ -893,7 +893,7 @@ De fetcher hoefde niet te veranderen: hij leest elk soort antwoord als bytes, en
 
 De import leest het programma, de uitslagen en de stand van sc Heerenveen 1 (mannen) bij de Nederlandse Wikipedia, en bewaart ze in `matches`, `standings`, `league_results`, `wikipedia_pages` en `match_imports` (zie de [README van `@fansite/db`](../../packages/db/README.md)).
 Waarom Wikipedia en niet de club of een betaalde dienst, staat in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md).
-De gegevens vallen onder CC BY-SA 4.0.
+De gegevens vallen onder CC BY-SA 4.0, behalve de wedstrijdverslagen met de bron TheStatsAPI (zie _De wedstrijdverslagen van TheStatsAPI_).
 Het gaat om de Eredivisie, de KNVB Beker en de play-offs voor de Conference League van het lopende seizoen, om de play-offs voor de Europa League van 2010/11 tot en met 2019/20 (zie _De play-offs_), om de Europa League van 2012/13 (zie _De Europa League van 2012/13_), om 133 wedstrijden van 2007/08 tot en met 2009/10 (zie _De wedstrijden van 2007/08 tot en met 2009/10_) en om de vier wedstrijden van de nacompetitie van 1993 (zie _De nacompetitie van 1992/93_).
 Een seizoen begint op 1 juli en heet `2026/27`.
 Een afgelopen seizoen leest een aparte opdracht, eenmalig (zie _Een afgelopen seizoen_).
@@ -2990,6 +2990,50 @@ Voor de kruistabellen vraagt het de Nederlandse Wikipedia om één pagina per se
 De bestanden zitten niet in `import.mjs`: `pnpm --filter site assemble` zet ze in `apps/importer/data/oude-fansite/` naast het bestand, en de deploy kopieert ze mee.
 Op acceptatie start je de opdracht in GitHub met de workflow _Import old site_, zonder SSH, met de keuze `import`, `report` of `status` (zie _De wedstrijden van de oude fansite importeren_ in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md)).
 
+## De wedstrijdverslagen van TheStatsAPI
+
+`pnpm --filter @fansite/importer import:match-reports` (op de host `import.mjs --match-reports`) geeft de wedstrijden van 2025/26 zonder verslag een verslag met opstelling, wissels, kaarten en gemiste strafschoppen.
+Wikipedia heeft die gegevens niet, en TheStatsAPI is hiervoor eenmalig de bron.
+De beslissingen staan in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md).
+
+**De licentie:** verslagen met de bron TheStatsAPI vallen niet onder CC BY-SA 4.0.
+We tonen ze onder de voorwaarden van TheStatsAPI, en wie ze wil overnemen, heeft daar zelf een licentie van TheStatsAPI voor nodig.
+Die voorwaarden verbieden publicatie in bulk, dus de gegevens komen niet in de repository, ook niet als voorbeeld in een test.
+De importer vraagt de API nooit iets.
+
+### De map en de bestanden
+
+De variabele `THESTATSAPI_FOLDER` noemt de map met de bestanden: een absoluut pad, buiten de repository en buiten `public_html`.
+Zonder de variabele doet de opdracht niets en zegt ze dat in één regel.
+In de map staan:
+
+- `matches-2025-26.json` (Eredivisie en play-offs) en `cup-matches-2025-26.json` (KNVB Beker): de wedstrijden met hun id's;
+- per wedstrijd `<id>-timeline.json`, `<id>-player-stats.json` en `<id>-lineups.json`.
+
+De opdracht leest alleen de velden die ze gebruikt ([`src/thestatsapi-files.ts`](src/thestatsapi-files.ts)).
+Past een bestand niet bij het schema, of mist een van de twee lijsten, dan noemt de fout het bestand en schrijft de opdracht niets.
+
+### Wat de opdracht doet
+
+- Ze koppelt een wedstrijd uit de lijsten aan een rij in `matches` op datum, tegenstander en thuis of uit, met dezelfde uitslag.
+  Van een gestaakte wedstrijd kent `matches` de dag waarop ze begon; die staat in `statsApiStoppedMatches`.
+  Een wedstrijd zonder rij, met een andere uitslag of zonder alle drie de bestanden slaat ze over.
+- Een verslag van iemand anders laat ze staan.
+  Haar eigen verslag (bron `TheStatsAPI`, niet opgeslagen door een redacteur) vervangt ze als de bestanden iets anders geven.
+- Een speler van ons zoekt ze op naam in de selectie van 2025/26.
+  Andere schrijfwijzen staan in `statsApiPlayerAliases`.
+  Past een naam niet, dan stopt ze zonder iets te schrijven en noemt ze de naam en de wedstrijd.
+- Het rugnummer komt uit onze selectie; de tegenstander heeft er geen, en niemand is aanvoerder.
+- Een wissel heeft de speler erin uit de tijdlijn en de speler eruit uit de cijfers per speler.
+  Een gemiste of gestopte strafschop komt in `match_incidents`.
+- Een doelpunt van de wedstrijd koppelt ze op team, minuut en maker.
+  Een assist koppelt ze alleen als het team één doelpunt maakte en precies één speler van dat team één assist heeft.
+- Het verslag is `klaar` als de regels van een verslag geen fout vinden, de opdracht niets wegliet en elk doelpunt een speler heeft, anders `bezig`, met de reden in de uitvoer.
+
+De opdracht neemt de lock van de import en draait in één transactie.
+Met `--dry-run` draait ze die transactie terug.
+De laatste regel telt: `Match reports: 3 linked, 2 written, 0 unchanged, 1 skipped, 2 klaar, 0 bezig.`
+
 ## Ongebruikte accounts van fans
 
 De import ruimt ook de accounts van fans op (`cleanUpSupporters`, onder dezelfde lock), één keer per dag: de eerste run van de dag doet de accounts, en een mail die mislukt, wordt de volgende dag opnieuw geprobeerd.
@@ -3011,6 +3055,7 @@ De mail gebruikt dezelfde `SMTP_*` en `MAIL_FROM` als de alerts; `SITE_ENV` bepa
   De workflow _Import old site_ met de keuze `status` draait het op de host en zet de uitvoer in de samenvatting van de run.
 - Met `--season <seizoen>` leest hetzelfde bestand een afgelopen seizoen, eenmalig, en met `--from-season <seizoen>` alle afgelopen seizoenen vanaf dat seizoen (zie _Een afgelopen seizoen_).
 - Met `--old-site` leest het de wedstrijdgegevens van de oude fansite uit de bestanden naast `import.mjs` (zie _De opdracht die de bestanden importeert_), en met `--old-site --dry-run` laat het zien wat het zou doen, en met `--old-site --report` schrijft het het controleverslag.
+- Met `--match-reports` schrijft het de wedstrijdverslagen uit de bestanden van TheStatsAPI (zie _De wedstrijdverslagen van TheStatsAPI_).
 - Met `--squad <seizoen>` leest het de selectie van een afgelopen seizoen, en met `--from-squad <seizoen>` die van alle afgelopen seizoenen vanaf dat seizoen (zie _De selectie van afgelopen seizoenen_).
 
 Wat de eigenaar daarvoor eenmalig instelt, hoe je controleert dat de import werkt en wat je doet als hij niet werkt, staat in [`docs/acceptatieomgeving.md`](../../docs/acceptatieomgeving.md).

@@ -2812,6 +2812,12 @@ export const matchReportLimits = { formation: 20, lastMinute: 120, source: 100, 
 export const oldSiteReportSource = 'Oude fansite'
 
 /**
+ * The `source` of a report that the import of the files of TheStatsAPI makes (#2174). The page
+ * of a match names it under the report. These reports are not under CC BY-SA 4.0.
+ */
+export const statsApiReportSource = 'TheStatsAPI'
+
+/**
  * The report of a played match: who played, who came on, the cards, the assists and the missed
  * penalties, which the Dutch Wikipedia does not give. We keep it ourselves, by typing over what
  * we can check. One row for each match, and it goes with the match. The rest of the report is
