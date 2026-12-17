@@ -685,7 +685,9 @@ Haalt niemand de 5, dan staat er een zin in plaats van de tabel; een seizoen too
 De top 5 sorteert niet, de tabel van een seizoen wel.
 Toont de kaart niet iedereen, dan eindigt ze met de link "Alle 55 scheidsrechters" (`ListLink`, zie _Lijstpagina's_), met de keuze van competitie.
 De lijstpagina (`app/wedstrijden/rondom/scheidsrechters`, #2058) toont iedereen met minstens 5 wedstrijden (`comparedRefereesOf`) in één tabel met alle kolommen (`RefereesListTable`): elke kolom sorteert, een naam op de achternaam, en de namen blijven staan als de tabel opzij schuift (`stickyColumns`).
-Op beide is de naam in elke rij de link naar Zoeken in wedstrijden met die scheidsrechter gekozen (`refereeLink`, uit `matchLinksOf`, #1227), met het seizoen en de keuze van competitie van de pagina; een schermlezer hoort er "toon de 31 wedstrijden onder …" achter.
+Op beide is de naam in elke rij een link naar Zoeken in wedstrijden, met die scheidsrechter gekozen (`refereeLink`, uit `matchLinksOf`, #1227).
+De link houdt het seizoen en de keuze van competitie van de pagina vast.
+Een schermlezer hoort er "toon de 31 wedstrijden onder …" achter.
 Het aantal in de link is dat van Zoeken, en een scheidsrechter zonder wedstrijd in de keuze heeft geen link.
 De nul gehouden heeft bij alle seizoenen geen lijst: één alinea zegt hoe vaak we de nul hielden en hoe vaak het 0–0 werd, met de link naar Zoeken eronder.
 In Resultaten per hoofdtrainer sorteert de kolom Hoofdtrainer op de eerste dag van de periode, de oudste eerst.
