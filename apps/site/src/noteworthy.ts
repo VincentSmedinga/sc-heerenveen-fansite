@@ -1,5 +1,7 @@
 import type { PublicMatch, PublicStaff } from '@fansite/db/queries'
 
+import { isAtHome, isAway } from '@fansite/db/venue'
+
 import { type CompetitionChoice } from './competition'
 import { formatTableDay } from './match-format'
 import { resultOf } from './match-result'
@@ -75,8 +77,9 @@ const numberWord = (count: number) => numberWords[count] ?? String(count)
 
 const capital = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`
 
-/** "thuis tegen FC Twente" or "uit bij FC Twente". */
-const venue = (match: PublicMatch) => `${match.home ? 'thuis tegen' : 'uit bij'} ${match.opponent}`
+/** "thuis tegen FC Twente", "uit bij FC Twente" or "op neutraal terrein tegen FC Twente". */
+const venue = (match: PublicMatch) =>
+  `${match.neutral ? 'op neutraal terrein tegen' : match.home ? 'thuis tegen' : 'uit bij'} ${match.opponent}`
 
 /** The score as the home club comes first, with the en dash the site writes: "3–2". */
 const score = (match: LeagueMatch) =>
@@ -247,7 +250,8 @@ function stoppageTime({ played }: FactInput): NoteworthyFact[] {
 
 /**
  * Five wins or more in a row at home, or in a row away: only the matches at that place count,
- * so the other place in between does not break the run. A draw or a loss does. One fact for
+ * so the other place in between (a match on neutral ground too) does not break the run. A
+ * draw or a loss does. One fact for
  * each run, with its length, from the last win of it.
  */
 function wins({ played }: FactInput): NoteworthyFact[] {
@@ -270,7 +274,8 @@ function wins({ played }: FactInput): NoteworthyFact[] {
       run = []
     }
 
-    for (const match of played.filter((item) => item.home === home)) {
+    // A match on neutral ground is neither at home nor away, so it is no part of either run.
+    for (const match of played.filter(home ? isAtHome : isAway)) {
       if (resultOf(match) === 'win') {
         run.push(match)
       } else {

@@ -16,6 +16,7 @@ const match = (fields: Partial<MatchInSequence>): MatchInSequence => ({
   id: 1,
   kickoffAt: null,
   matchDate: '2026-08-08',
+  neutral: false,
   opponent: 'Testdorp FC',
   penaltiesAgainst: null,
   penaltiesFor: null,
@@ -68,7 +69,15 @@ describe('neighbourOf', () => {
       goalsFor: 0,
       home: false,
       href: '/wedstrijden/2026-27/x',
+      neutral: false,
     })
+  })
+
+  it('passes on a match on neutral ground, played or still to come (#1855)', () => {
+    expect(neighbourOf(match({ neutral: true }), undefined, now)).toMatchObject({ home: true, neutral: true })
+    expect(
+      neighbourOf(match({ matchDate: '2026-11-01', neutral: true, status: 'scheduled' }), undefined, now),
+    ).toMatchObject({ neutral: true, state: 'zo 1 nov' })
   })
 
   it('gives the shoot-out of a match that had one', () => {
@@ -93,6 +102,7 @@ describe('neighbourOf', () => {
     expect(neighbourOf(upcoming, undefined, now)).toEqual({
       club: 'Testdorp FC',
       home: true,
+      neutral: false,
       state: 'zo 1 nov',
       stateDateTime: '2026-11-01',
     })
@@ -128,6 +138,7 @@ describe('neighbourOf', () => {
     expect(neighbourOf(match({ ...none, status: 'result_unknown' }), undefined, now)).toEqual({
       club: expect.any(String),
       home: expect.any(Boolean),
+      neutral: expect.any(Boolean),
       state: 'Uitslag onbekend',
     })
   })

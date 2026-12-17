@@ -62,7 +62,7 @@ import { report as baseReport, card, goal, squadOf, substitution } from './repor
 import { checkReportForm, type ReportPlan } from './report-form'
 import { readPastedReport } from './report-paste'
 
-const noFacts = { attendance: null, note: null, referee: null, stadium: null }
+const noFacts = { attendance: null, neutral: false, note: null, referee: null, stadium: null }
 
 let database: TestDatabase
 let userId: number

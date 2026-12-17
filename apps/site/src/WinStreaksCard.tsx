@@ -126,7 +126,7 @@ function MatchLine({ href, match, now }: { href: string | undefined; match: AllM
       {href === undefined ? <Text as="span">{result}</Text> : <Link href={href}>{result}</Link>}
       <Text appearance="meta">
         <Time dateTime={dateTime}>{time}</Time>
-        {` · ${match.competition}, ${lowerFirst(match.round)} · ${match.home ? 'thuis' : 'uit'}`}
+        {` · ${match.competition}, ${lowerFirst(match.round)} · ${match.neutral ? 'neutraal terrein' : match.home ? 'thuis' : 'uit'}`}
       </Text>
     </>
   )

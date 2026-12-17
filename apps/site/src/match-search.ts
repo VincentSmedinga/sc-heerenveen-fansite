@@ -374,7 +374,8 @@ function passes(match: SearchableMatch, filters: Filters, scorer: ScorerMatches)
     (!filters.penalties || match.penaltiesFor !== null) &&
     (filters.from === undefined || match.season >= filters.from) &&
     (filters.to === undefined || match.season <= filters.to) &&
-    (filters.venues.length === 0 || filters.venues.includes(match.home ? 'thuis' : 'uit')) &&
+    // A match on neutral ground is neither at home nor away (#1855): no venue finds it.
+    (filters.venues.length === 0 || (!match.neutral && filters.venues.includes(match.home ? 'thuis' : 'uit'))) &&
     (filters.competitions.length === 0 || filters.competitions.includes(competitionOf(match))) &&
     (filters.outcomes.length === 0 || filters.outcomes.includes(outcomeOf(match))) &&
     (filters.days.length === 0 || filters.days.includes(dayOf(match))) &&

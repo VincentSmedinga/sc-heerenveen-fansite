@@ -37,11 +37,13 @@ export type CareerMatch = {
   competition: Competition
   goalsAgainst: number
   goalsFor: number
-  /** Whether we played at home. */
+  /** Whether we played at home: the order of the clubs. */
   home: boolean
   id: number
   /** The day of the match, such as `2004-04-10`. */
   matchDate: string
+  /** Whether the match was played on neutral ground (#1855). */
+  neutral: boolean
   opponent: string
   /** The penalty series, when the match had one: it decides the result (see `resultOf`). */
   penaltiesAgainst?: number
@@ -351,6 +353,7 @@ export async function readPlayerSeasonFacts(personId: number): Promise<PlayerSea
     home: matches.home,
     matchDate: matches.matchDate,
     matchId: matches.id,
+    neutral: matches.neutral,
     opponent: matches.opponent,
     penaltiesAgainst: matches.penaltiesAgainst,
     penaltiesFor: matches.penaltiesFor,
@@ -521,6 +524,7 @@ export async function readPlayerSeasonFacts(personId: number): Promise<PlayerSea
     home: boolean
     matchDate: string
     matchId: number
+    neutral: boolean
     opponent: string
     penaltiesAgainst: null | number
     penaltiesFor: null | number
@@ -534,6 +538,7 @@ export async function readPlayerSeasonFacts(personId: number): Promise<PlayerSea
     home: row.home,
     id: row.matchId,
     matchDate: row.matchDate,
+    neutral: row.neutral,
     opponent: row.opponent,
     ...(row.penaltiesFor === null || row.penaltiesAgainst === null
       ? {}

@@ -12,6 +12,7 @@ const match = (id: number, club: string, day: string): AgainstMatch => ({
   home: true,
   id,
   minutes: 90,
+  neutral: false,
   round: String(id),
   season: '2001/02',
 })

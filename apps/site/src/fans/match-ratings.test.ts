@@ -419,6 +419,9 @@ describe('the line under a winner', () => {
       'Thuis tegen Sparta Rotterdam, 3–1',
     )
     expect(resultLine({ goalsAgainst: 2, goalsFor: 2, home: false, opponent: 'Ajax' })).toBe('Uit tegen Ajax, 2–2')
+    expect(resultLine({ goalsAgainst: 0, goalsFor: 1, home: true, neutral: true, opponent: 'FC Twente' })).toBe(
+      'Op neutraal terrein tegen FC Twente, 1–0',
+    )
     expect(resultLine({ goalsAgainst: 3, goalsFor: 1, home: false, opponent: 'Ajax' })).toBe('Uit tegen Ajax, 3–1')
   })
 

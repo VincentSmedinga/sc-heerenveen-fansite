@@ -10,13 +10,15 @@ import { Time } from '../time/Time'
 export type MatchNeighbour = MatchNeighbourState & {
   /** The name the opponent had that day, as plain text. */
   club: string
-  /** Whether sc Heerenveen played at home. */
+  /** Whether sc Heerenveen played at home: the order of the clubs (`neutral` says more). */
   home: boolean
   /**
    * The address of the page of the match. A match without a page has none, and stands in the
    * card as plain text.
    */
   href?: string
+  /** Whether the match was played on neutral ground: it says so instead of "thuis" or "uit". */
+  neutral?: boolean | undefined
 }
 
 export type MatchNeighboursProps = Omit<ComponentPropsWithoutRef<'div'>, 'children'> & {
@@ -59,15 +61,15 @@ export type MatchNeighbourState =
     }
 
 /**
- * The line of a match in the card: the club, "thuis" or "uit", and the result in the colour of
- * its outcome (a `ShortMatch`), or the day or a word without a colour. The link around it, if
- * the match has a page, is the one of the side.
+ * The line of a match in the card: the club, "thuis", "uit" or "op neutraal terrein", and the
+ * result in the colour of its outcome (a `ShortMatch`), or the day or a word without a colour.
+ * The link around it, if the match has a page, is the one of the side.
  */
 function Line({ match }: { match: MatchNeighbour }) {
   if (match.state !== undefined) {
     return (
       <>
-        {`${match.club} ${match.home ? 'thuis' : 'uit'} `}
+        {`${match.club} ${match.neutral === true ? 'op neutraal terrein' : match.home ? 'thuis' : 'uit'} `}
         {match.stateDateTime === undefined ? match.state : <Time dateTime={match.stateDateTime}>{match.state}</Time>}
       </>
     )
@@ -78,6 +80,7 @@ function Line({ match }: { match: MatchNeighbour }) {
       goalsAgainst={match.goalsAgainst}
       goalsFor={match.goalsFor}
       home={match.home}
+      neutral={match.neutral}
       opponent={match.club}
       {...(match.penaltiesFor === undefined || match.penaltiesAgainst === undefined
         ? {}

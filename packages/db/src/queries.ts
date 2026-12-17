@@ -343,6 +343,7 @@ export async function listAllMatchGoals(db: Database) {
       home: matches.home,
       id: matches.id,
       matchDate: matches.matchDate,
+      neutral: matches.neutral,
       opponent: matches.opponent,
       penaltiesAgainst: matches.penaltiesAgainst,
       penaltiesFor: matches.penaltiesFor,
@@ -468,7 +469,8 @@ export async function listArticleLines(db: Database, until: Date, limit: number,
  * Every club with the day of the last match of the Eredivisie that sc Heerenveen won against
  * it, as `2019-04-21`, or `null` when we never did. A win is a played match with more goals
  * for than against. The Eredivisie has no shoot-outs, but a level score never counts as a win.
- * `lastWinHome` and `lastWinAway` are the same for the matches at home and away only.
+ * `lastWinHome` and `lastWinAway` are the same for the matches at home and away only: a
+ * match on neutral ground (#1855) is in neither.
  * The names are the other spellings of the club, so the table of a season is found under the
  * name it was written with. A club without a match is not in it.
  */
@@ -481,10 +483,10 @@ export async function listClubLastWins(db: Database) {
       >`max(case when ${matches.status} = 'played' and ${matches.competition} = 'Eredivisie' and ${matches.goalsFor} > ${matches.goalsAgainst} then ${matches.matchDate} end)`,
       lastWinAway: sql<
         null | string
-      >`max(case when ${matches.status} = 'played' and ${matches.competition} = 'Eredivisie' and ${matches.home} = false and ${matches.goalsFor} > ${matches.goalsAgainst} then ${matches.matchDate} end)`,
+      >`max(case when ${matches.status} = 'played' and ${matches.competition} = 'Eredivisie' and ${matches.home} = false and ${matches.neutral} = false and ${matches.goalsFor} > ${matches.goalsAgainst} then ${matches.matchDate} end)`,
       lastWinHome: sql<
         null | string
-      >`max(case when ${matches.status} = 'played' and ${matches.competition} = 'Eredivisie' and ${matches.home} = true and ${matches.goalsFor} > ${matches.goalsAgainst} then ${matches.matchDate} end)`,
+      >`max(case when ${matches.status} = 'played' and ${matches.competition} = 'Eredivisie' and ${matches.home} = true and ${matches.neutral} = false and ${matches.goalsFor} > ${matches.goalsAgainst} then ${matches.matchDate} end)`,
       name: clubs.name,
       slug: clubs.slug,
     })
@@ -534,6 +536,7 @@ export async function listClubMatches(db: Database, club: number, { competition 
       id: matches.id,
       kickoffAt: matches.kickoffAt,
       matchDate: matches.matchDate,
+      neutral: matches.neutral,
       note: matches.note,
       opponent: matches.opponent,
       penaltiesAgainst: matches.penaltiesAgainst,
@@ -597,7 +600,7 @@ export async function listClubNews(
  * A club that has matches but none played yet is in the list with zeros. `country` is the code
  * of the country of the club (`NL`), or `null` for a club whose country we do not know. With
  * `venue` set to `home` or `away` only the matches at home or away count, and a club without
- * one is left out; a match has no third place, so a neutral ground counts as it was recorded.
+ * one is left out; a match on neutral ground (#1855) counts for neither.
  * `firstPlayedSeason` is the oldest season of the played matches that are counted, such as
  * `1990/91`, or `null` for a club without one, so a page knows how far back the record goes.
  */
@@ -634,7 +637,7 @@ export function listClubRecords(
         competition === undefined
           ? undefined
           : inArray(matches.competition, Array.isArray(competition) ? [...competition] : [competition as Competition]),
-        venue === undefined ? undefined : eq(matches.home, venue === 'home'),
+        venue === undefined ? undefined : and(eq(matches.home, venue === 'home'), eq(matches.neutral, false)),
       ),
     )
     .groupBy(clubs.id)
@@ -804,6 +807,7 @@ export async function listMatchSequence(db: Database) {
       id: matches.id,
       kickoffAt: matches.kickoffAt,
       matchDate: matches.matchDate,
+      neutral: matches.neutral,
       opponent: matches.opponent,
       penaltiesAgainst: matches.penaltiesAgainst,
       penaltiesFor: matches.penaltiesFor,
@@ -1552,6 +1556,7 @@ async function matchesWithClub(db: Database, where: SQL | undefined) {
       id: matches.id,
       kickoffAt: matches.kickoffAt,
       matchDate: matches.matchDate,
+      neutral: matches.neutral,
       note: matches.note,
       opponent: matches.opponent,
       opponentCountry: clubs.country,
@@ -1700,6 +1705,7 @@ export async function listEditorSources(db: Database, season: string) {
       home: matches.home,
       id: matches.id,
       matchDate: matches.matchDate,
+      neutral: matches.neutral,
       opponent: matches.opponent,
       round: matches.round,
       sourceLine: matches.sourceLine,

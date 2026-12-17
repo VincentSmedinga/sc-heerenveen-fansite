@@ -600,7 +600,9 @@ const venueColumns = [tableColumns.home, tableColumns.away] as const
  * points. A side with no match yet has a dash where a number is divided and a 0 where it is
  * counted. Without a result it is a sentence for visitors and no table. `points` is how the
  * card counts them: with two for a win in the season, or three over more seasons with such a
- * season among them, a line under the table says so.
+ * season among them, a line under the table says so. The column Totaal is not home plus away
+ * when a match was played on neutral ground, so a sentence under the table says that one counts
+ * for neither.
  */
 export function HomeAwayCard({
   competition,
@@ -621,7 +623,7 @@ export function HomeAwayCard({
   /** Soft in a column beside the main content. */
   surface: 'default' | 'soft'
 }) {
-  const { away, home, leagueOnly, total } = homeAwayOf(matches, competition, points.perWin)
+  const { away, home, leagueOnly, neutral, total } = homeAwayOf(matches, competition, points.perWin)
   const sides: HomeAwayTally[] = [home, away]
   const row = (header: string, cell: (side: HomeAwayTally) => number | string) => ({
     cells: sides.map(cell),
@@ -665,6 +667,8 @@ export function HomeAwayCard({
             // A fixed series of figures in an order that tells a story: no sorting.
             sortable={false}
           />
+          {/* A match on neutral ground is in neither column (#1855): say so. */}
+          {neutral > 0 && <Text appearance="meta">Een wedstrijd op neutraal terrein telt bij geen van beide.</Text>}
           {leagueOnly && <PointsLine points={points} />}
           {/* Over all seasons the search behind these would find hundreds of matches. */}
           {since === undefined && (

@@ -26,6 +26,7 @@ const match = {
   home: true,
   id: 1,
   matchDate: '2003-10-11',
+  neutral: false,
   opponent: 'Testclub',
   round: '1',
   season: '2003/04',

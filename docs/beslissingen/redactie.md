@@ -2153,6 +2153,7 @@
   De reden "zodat de buurkaarten niet dezelfde kleur hebben" vervalt: Thuis en uit hoort bij het overzicht van ons seizoen, naast Onze plek in de competitie.
 - **Later:** zie _Thuis en uit heeft geen kolom Totaal_ (30 november 2026): de kaart heeft alleen Thuis en Uit, en de rijen met een gemiddelde heten "Puntengemiddelde" en "Doelpuntengemiddelde".
   De tabel zelf, het streepje bij een gemiddelde zonder wedstrijd en de rij "Zonder tegendoelpunt" blijven.
+- **Later:** zie _Een wedstrijd op neutraal terrein telt bij geen van beide_ (17 december 2026) in `site.md`: een wedstrijd op neutraal terrein telt niet bij Thuis of Uit, en onder de tabel staat dan de zin "Een wedstrijd op neutraal terrein telt bij geen van beide."
 
 ## Het eerste doelpunt en de stand bij de rust komen uit de doelpunten op minuut, met een regel voor gelijke minuten
 
@@ -3440,6 +3441,7 @@
 - **Waarom:** de totalen staan al in de kerngetallen bovenaan.
   Twee kolommen en kortere rijnamen geven rust op een telefoon.
 - **Alternatieven:** de kolom houden; de kolom alleen op een smal scherm weglaten.
+- **Later:** zie _Een wedstrijd op neutraal terrein telt bij geen van beide_ (17 december 2026) in `site.md`: de zin onder de tabel zegt dat een wedstrijd op neutraal terrein bij geen van beide telt; het totaal in de kerngetallen telt hem wel.
 
 ## De kaart met de getelde uitslagen heet "Uitslagen geteld"
 

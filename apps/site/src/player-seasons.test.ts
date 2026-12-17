@@ -38,6 +38,7 @@ const matchOf = (season: string, id = 1): CareerMatch => ({
   home: true,
   id,
   matchDate: `${season.slice(0, 4)}-10-10`,
+  neutral: false,
   opponent: 'Testclub',
   round: '1',
   season,

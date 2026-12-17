@@ -10,13 +10,14 @@ import type { Database } from './client.ts'
 import type { Match, MatchEdit, MatchGoal, MatchPart, NewMatchGoal } from './schema.ts'
 
 import { matchEdits, matches, matchGoals, matchParts, players } from './schema.ts'
-import { linkMatchToStadium } from './stadiums.ts'
+import { isNeutralMatch, linkMatchToStadium } from './stadiums.ts'
 
 export { matchParts }
 export type { MatchPart }
 
 /** The facts of one match, for a judgement and a line of text. */
 export type FactsFields = Pick<Match, 'attendance' | 'note' | 'referee' | 'stadium'> & {
+  neutral?: boolean
   stadiumId?: null | number
   stadiumLabel?: null | string
 }
@@ -50,6 +51,7 @@ export type MatchSnapshot = {
   goalsFor: null | number
   kickoffAt: null | string
   matchDate: string
+  neutral?: boolean
   note?: null | string
   penaltiesAgainst: null | number
   penaltiesFor: null | number
@@ -205,7 +207,7 @@ export function goalFieldsOf<Goal extends Pick<MatchGoal, 'sourceName'>>({ sourc
 
 const kickoffKeys = ['dateText', 'kickoffAt', 'matchDate'] as const
 
-const factsKeys = ['attendance', 'note', 'referee', 'stadium', 'stadiumId'] as const
+const factsKeys = ['attendance', 'neutral', 'note', 'referee', 'stadium', 'stadiumId'] as const
 
 const resultKeys = [
   'afterNinetyAgainst',
@@ -274,6 +276,7 @@ export function encodeMatch(match: Match): string {
     goalsFor: match.goalsFor,
     kickoffAt: match.kickoffAt?.toISOString() ?? null,
     matchDate: match.matchDate,
+    neutral: match.neutral,
     note: match.note,
     penaltiesAgainst: match.penaltiesAgainst,
     penaltiesFor: match.penaltiesFor,
@@ -428,7 +431,10 @@ export async function removeEntry(db: Writer, edit: MatchEdit) {
       .where(eq(matches.id, edit.matchId))
   }
   if (parts.includes('facts')) {
-    const [now] = await db.select({ status: matches.status }).from(matches).where(eq(matches.id, edit.matchId))
+    const [now] = await db
+      .select({ competition: matches.competition, round: matches.round, status: matches.status })
+      .from(matches)
+      .where(eq(matches.id, edit.matchId))
     // Only a played match has spectators; the result may have been taken over since.
     const played = parts.includes('result') ? before.status === 'played' : now?.status === 'played'
 
@@ -436,6 +442,8 @@ export async function removeEntry(db: Writer, edit: MatchEdit) {
       .update(matches)
       .set({
         attendance: played ? (before.attendance ?? null) : null,
+        // A snapshot from before the mark existed has none: the rule of the importer gives it.
+        neutral: before.neutral ?? (now === undefined ? false : isNeutralMatch(now)),
         note: before.note ?? null,
         referee: before.referee ?? null,
         stadium: before.stadium ?? null,

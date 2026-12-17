@@ -94,12 +94,20 @@ export const shortDayOf = (matchDate: string) => dayFormat.format(new Date(`${ma
 export const longDayOf = (matchDate: string) => longDayFormat.format(new Date(`${matchDate}T12:00:00Z`))
 
 /**
- * The row of a match: the day as the row header, the opponent with (t) or (u) under it, and a
- * sign for each gap that leads to where it is filled in. `back` is the table to come back to.
+ * The letter for where we played: `t` at home, `u` away, `n` on neutral ground (#1855).
+ */
+export const placeLetter = (match: { home: boolean; neutral: boolean }) =>
+  match.neutral ? 'n' : match.home ? 't' : 'u'
+
+/**
+ * The row of a match: the day as the row header, the opponent with (t), (u) or (n) under it,
+ * and a sign for each gap that leads to where it is filled in. `back` is the table to come
+ * back to.
  */
 export function matchGapRow(match: MatchGaps, back: string): DataTableTextRow {
-  const opponent = `${match.opponent} (${match.home ? 't' : 'u'})`
-  const where = `${opponent}, ${longDayOf(match.matchDate)}`
+  const opponent = `${match.opponent} (${placeLetter(match)})`
+  // A screen reader hears the words for (n), not the letter.
+  const where = `${match.neutral ? `${match.opponent} op neutraal terrein` : opponent}, ${longDayOf(match.matchDate)}`
 
   return {
     cells: gapColumns.map(({ key }) => {

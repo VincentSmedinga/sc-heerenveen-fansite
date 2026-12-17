@@ -1,5 +1,6 @@
 import type { SearchableMatch } from '@fansite/db/match-search'
 
+import { isAtHome } from '@fansite/db/venue'
 import { formatNumber } from '@fansite/design-system/number'
 
 import { type MatchResult, resultOf } from './match-result'
@@ -181,11 +182,13 @@ export function onThisDayOf(all: readonly SearchableMatch[], now: Date): OnThisD
   }
 
   const inMonth = findMatches(all, { ...nothing, date: { month: today.month } }, undefined).length
-  const home = found.filter((match) => match.home).length
+  const home = found.filter(isAtHome).length
+  const neutral = found.filter((match) => match.neutral).length
+
   return {
     intro: [
       `${wordOf(found.length)} keer speelden we op ${dateLabel(date)}.`,
-      venueSentence(home, found.length - home),
+      venueSentence(home, found.length - home - neutral, neutral),
       outcomeSentence(found.map(resultOf)),
     ].join(' '),
     matches: found.map((match) => ({
@@ -239,17 +242,30 @@ function shootOutOf({ home, penaltiesAgainst, penaltiesFor }: SearchableMatch) {
   }
 }
 
-/** Where the matches of a day were played, as a sentence of its own. */
-function venueSentence(home: number, away: number) {
-  const total = home + away
+/**
+ * Where the matches of a day were played, as a sentence of its own. A match on neutral ground
+ * is told apart (#1855): it was neither at home nor away.
+ */
+function venueSentence(home: number, away: number, neutral: number) {
+  const total = home + away + neutral
+  const places = [
+    { count: home, where: 'thuis' },
+    { count: away, where: 'uit' },
+    { count: neutral, where: 'op neutraal terrein' },
+  ].filter(({ count }) => count > 0)
+  const [only] = places
 
-  if (total === 1) return `Dat was ${home === 1 ? 'thuis' : 'uit'}.`
+  if (only === undefined) return ''
 
-  if (home === 0 || away === 0) {
-    const where = home === 0 ? 'uit' : 'thuis'
+  if (total === 1) return `Dat was ${only.where}.`
 
-    return total === 2 ? `Beide keren ${where}.` : `Alle ${countWord(total)} ${where}.`
+  if (places.length === 1) {
+    return total === 2 ? `Beide keren ${only.where}.` : `Alle ${countWord(total)} ${only.where}.`
   }
 
-  return `${wordOf(home)} keer thuis en ${countWord(away)} keer uit.`
+  const parts = places.map(
+    ({ count, where }, index) => `${index === 0 ? wordOf(count) : countWord(count)} keer ${where}`,
+  )
+
+  return `${parts.slice(0, -1).join(', ')} en ${parts.at(-1)}.`
 }

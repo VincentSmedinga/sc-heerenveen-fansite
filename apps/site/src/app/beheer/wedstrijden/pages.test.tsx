@@ -29,7 +29,7 @@ import { checkReportForm } from '#src/beheer/report-form'
 import MatchPage, { generateMetadata as matchMetadataOf } from './[id]/[[...deel]]/page'
 import MatchesPage, { metadata as listMetadata } from './page'
 
-const noFacts = { attendance: null, note: null, referee: null, stadium: null }
+const noFacts = { attendance: null, neutral: false, note: null, referee: null, stadium: null }
 
 const { requireRole } = vi.hoisted(() => ({ requireRole: vi.fn() }))
 
@@ -1207,6 +1207,7 @@ describe('the match', () => {
       home: true,
       kickoffAt: new Date('2014-02-05T19:45:00Z'),
       matchDate: '2014-02-05',
+      neutral: false,
       note: null,
       opponent: 'Ajax',
       opponentPage: null,

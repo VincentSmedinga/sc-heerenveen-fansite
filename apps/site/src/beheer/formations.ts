@@ -20,6 +20,7 @@ export type UnusualFormation = {
   home: boolean
   id: number
   matchDate: string
+  neutral: boolean
   opponent: string
   season: string
   /** Where the report comes from, such as "Oude fansite". Empty when it has no source. */
@@ -38,6 +39,7 @@ export async function readUnusualFormations(db: Pick<Database, 'select'>): Promi
       home: matches.home,
       id: matches.id,
       matchDate: matches.matchDate,
+      neutral: matches.neutral,
       opponent: matches.opponent,
       season: matches.season,
       source: matchReports.source,

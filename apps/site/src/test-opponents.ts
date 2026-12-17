@@ -88,6 +88,7 @@ function match(ours: number, theirs: number, more: Partial<PublicClubMatch> = {}
     id,
     kickoffAt: null,
     matchDate: '2025-10-24',
+    neutral: false,
     note: null,
     opponent: 'Testclub',
     penaltiesAgainst: null,

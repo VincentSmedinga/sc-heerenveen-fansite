@@ -37,6 +37,24 @@ describe('MatchNeighbours', () => {
     expect(container.querySelectorAll('.hf-visually-hidden')[1]?.textContent).toBe(', 3 tegen 0, verloren')
   })
 
+  it('says neutraal on a match on neutral ground, and a screen reader hears op neutraal terrein (#1855)', () => {
+    const { container } = render(
+      <MatchNeighbours
+        next={{ club: 'Testdorp FC', home: true, href: '/b', neutral: true, state: 'zo 1 nov' }}
+        previous={{ club: 'FC Twente', goalsAgainst: 0, goalsFor: 1, home: true, href: '/a', neutral: true }}
+      />,
+    )
+    const links = container.querySelectorAll('a')
+
+    // The eye reads "neutraal"; a screen reader reads "op neutraal terrein" instead.
+    expect([...links[0]!.querySelectorAll('[aria-hidden="true"]')].map((item) => item.textContent)).toContain(
+      'neutraal',
+    )
+    expect(links[0]?.textContent).toContain('FC Twente neutraalop neutraal terrein 1–0')
+    expect(links[1]?.textContent).toBe('Volgende wedstrijd: Testdorp FC op neutraal terrein zo 1 nov')
+    expect(container.textContent).not.toMatch(/thuis|\buit\b/u)
+  })
+
   it('follows the shoot-out when there was one', () => {
     const { container } = render(
       <MatchNeighbours

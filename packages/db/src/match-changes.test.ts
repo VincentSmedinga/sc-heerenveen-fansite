@@ -62,6 +62,7 @@ const read: ReadMatch = {
   home: true,
   kickoffAt: stored.kickoffAt ?? null,
   matchDate: '2014-02-05',
+  neutral: false,
   note: null,
   opponent: 'Ajax',
   opponentPage: null,

@@ -320,6 +320,20 @@ describe('data-table.css', () => {
     expect(ruleOf('.hf-data-table:not(.hf-data-table-text) :is(')).toMatch(/white-space: nowrap;/u)
   })
 
+  it('keeps a button that sorts inside the block of its table, so its text breaks where it has to (#2069)', () => {
+    const rule = ruleOf('.hf-data-table .hf-data-table-sort {')
+
+    // The width of the block, less the space before the button and the reach of its focus ring.
+    // The width of the cell can't be used: it follows the button.
+    expect(rule).toMatch(/max-inline-size: calc\(100cqi - var\(--hf-space-s\) - 0\.3125rem\)/u)
+  })
+
+  it('lets the text of a button that sorts give way to that width, while its arrow keeps its size', () => {
+    expect(ruleOf('.hf-data-table-sort-text {')).toMatch(/min-inline-size: 0/u)
+    // The arrow of the header is the `.hf-icon` rule with the size of the arrow.
+    expect(flat).toMatch(/\.hf-icon \{ --hf-icon-size: 0\.75; flex: none;/u)
+  })
+
   describe('on paper', () => {
     const print = () => css.slice(css.indexOf('@layer hf.print'))
 

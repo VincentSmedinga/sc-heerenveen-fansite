@@ -57,6 +57,8 @@ export type MatchGaps = {
   id: number
   kickoffAt: Date | null
   matchDate: string
+  /** Played on neutral ground, so shown with (n) instead of (t) or (u). */
+  neutral: boolean
   opponent: string
   season: string
 }
@@ -132,6 +134,7 @@ export async function readMatchGaps(db: Pick<Database, 'select'>, season?: strin
       id: matches.id,
       kickoffAt: matches.kickoffAt,
       matchDate: matches.matchDate,
+      neutral: matches.neutral,
       opponent: matches.opponent,
       referee: matches.referee,
       season: matches.season,
@@ -225,6 +228,7 @@ export async function readMatchGaps(db: Pick<Database, 'select'>, season?: strin
       id: match.id,
       kickoffAt: match.kickoffAt,
       matchDate: match.matchDate,
+      neutral: match.neutral,
       opponent: match.opponent,
       season: match.season,
     }

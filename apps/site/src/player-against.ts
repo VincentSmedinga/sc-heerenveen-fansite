@@ -26,11 +26,13 @@ export type AgainstMatch = ReturnType<typeof shootOutOf> & {
   goals: readonly ShortGoalFacts[]
   goalsAgainst: number
   goalsFor: number
-  /** Whether we played at home. */
+  /** Whether we played at home: the order of the clubs. `neutral` says another word. */
   home: boolean
   id: number
   /** The minutes he played, when a finished report of the match says so. */
   minutes?: number
+  /** Whether the match was played on neutral ground (#1855). */
+  neutral: boolean
   round: string
   season: string
 }
@@ -58,6 +60,7 @@ const matchColumns = {
   goalsFor: matches.goalsFor,
   home: matches.home,
   id: matches.id,
+  neutral: matches.neutral,
   penaltiesAgainst: matches.penaltiesAgainst,
   penaltiesFor: matches.penaltiesFor,
   round: matches.round,
@@ -172,6 +175,7 @@ export async function readAgainstMatches(personId: number): Promise<AgainstMatch
       goalsFor: match.goalsFor ?? 0,
       home: match.home,
       id: match.id,
+      neutral: match.neutral,
       ...(minutes === undefined ? {} : { minutes }),
       round: match.round,
       season: match.season,

@@ -61,6 +61,7 @@ const match = (date: string, goals: Goal[], options: Partial<AllTimeMatch> = {})
   goalsFor: goals.length,
   home: true,
   matchDate: date,
+  neutral: false,
   opponent: 'FC Proef',
   penaltiesAgainst: null,
   penaltiesFor: null,

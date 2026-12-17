@@ -12,28 +12,33 @@ export type TableScrollProps = {
 }
 
 /**
- * A browser does not scroll to an element that takes the focus while it is inside the block,
- * even when a cell that stays (`position: sticky`, such as the names of a table with
+ * A browser scrolls to an element that takes the focus only while none of it is in view: an
+ * element that is half inside the block stays half inside, and one inside the block stays where
+ * it is even when a cell that stays (`position: sticky`, such as the names of a table with
  * `stickyColumns`) lies over it. This scrolls the block until the element and its focus ring
- * stand beside those cells (WCAG 2.4.11). It measures their edge, because a long name or a
- * reader's own text spacing makes their column wider than any share that CSS can give.
+ * stand inside it, and beside those cells (WCAG 2.4.11). It measures their edge, because a
+ * long name or a reader's own text spacing makes their column wider than any share that CSS
+ * can give.
  */
-const showBesideStickyCells = (block: HTMLElement, element: HTMLElement) => {
+const showWholeInBlock = (block: HTMLElement, element: HTMLElement) => {
   const cell = element.closest('th, td')
   const cells = [...(cell?.parentElement?.children ?? [])]
   const sticky = cells.filter((other) => getComputedStyle(other).position === 'sticky')
 
   // Only for the focus of a keyboard. A press of the mouse also focuses a button, and a table
-  // that moved under the pointer would lose the click.
-  if (sticky.length === 0 || sticky.includes(cell!) || !element.matches(':focus-visible')) {
+  // that moved under the pointer would lose the click. The block itself, which scrolls with the
+  // arrow keys, and what is not in a cell have nothing to show.
+  if (cell === null || element === block || sticky.includes(cell) || !element.matches(':focus-visible')) {
     return
   }
 
   const { outlineOffset, outlineWidth } = getComputedStyle(element)
   const ring = (Number.parseFloat(outlineOffset) || 0) + (Number.parseFloat(outlineWidth) || 0)
   const box = element.getBoundingClientRect()
-  const covered = Math.max(...sticky.map((other) => other.getBoundingClientRect().right)) - (box.left - ring)
-  const beyond = box.right + ring - block.getBoundingClientRect().right
+  const edges = block.getBoundingClientRect()
+  const covered =
+    Math.max(edges.left, ...sticky.map((other) => other.getBoundingClientRect().right)) - (box.left - ring)
+  const beyond = box.right + ring - edges.right
 
   // Whole pixels, because a browser may round the scroll position.
   if (covered > 0) {
@@ -158,7 +163,7 @@ const fitToPaper = (block: HTMLElement) => {
  * table, and scrolls it with the arrow keys. It takes the focus only while there is something
  * to scroll. Without JavaScript the browser can't tell, so the block can always take it. A
  * link or button that takes the focus of the keyboard never stays under the cells that don't
- * scroll (see `showBesideStickyCells`). On paper the block does not scroll, and a table that
+ * scroll (see `showWholeInBlock`). On paper the block does not scroll, and a table that
  * is too wide for the sheet is smaller (see `fitToPaper`). That takes JavaScript.
  */
 export const TableScroll = ({ children, className, label }: TableScrollProps) => {
@@ -204,7 +209,7 @@ export const TableScroll = ({ children, className, label }: TableScrollProps) =>
   return (
     <div
       className={`${className} hf-table-scroll`}
-      onFocus={(event) => showBesideStickyCells(event.currentTarget, event.target)}
+      onFocus={(event) => showWholeInBlock(event.currentTarget, event.target)}
       ref={ref}
       {...(fits ? {} : { 'aria-label': label, role: 'group', tabIndex: 0 })}
     >

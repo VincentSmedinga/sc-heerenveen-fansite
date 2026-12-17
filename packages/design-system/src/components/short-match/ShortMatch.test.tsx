@@ -20,6 +20,17 @@ describe('ShortMatch', () => {
     expect(textOf(container)).toContain('Ajax uit 4–3')
   })
 
+  it('says neutraal for a match on neutral ground, a screen reader hears op neutraal terrein, the order stays that of the source', () => {
+    const { container } = render(<ShortMatch goalsAgainst={0} goalsFor={1} home={false} neutral opponent="FC Twente" />)
+
+    expect(textOf(container)).toContain('FC Twente neutraal')
+    expect(textOf(container)).not.toMatch(/thuis|\buit\b/u)
+    expect(container.querySelector('[aria-hidden="true"]')?.textContent).toBe('neutraal')
+    expect(container.querySelector('.hf-visually-hidden')?.textContent).toBe('op neutraal terrein')
+    // The goals of the opponent still come first, as `home` is false.
+    expect(container.querySelector('.hf-short-match-result [aria-hidden="true"]')?.textContent).toBe('0–1')
+  })
+
   it.each([
     [2, 0, 'win', 'gewonnen'],
     [1, 1, 'draw', 'gelijkgespeeld'],

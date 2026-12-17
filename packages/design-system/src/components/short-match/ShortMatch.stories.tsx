@@ -1,3 +1,5 @@
+import { expect } from 'storybook/test'
+
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
@@ -11,6 +13,10 @@ const meta = preview.meta({
     goalsFor: { description: 'De doelpunten van sc Heerenveen.' },
     home: { description: 'Of sc Heerenveen thuis speelde. Er staat dan "thuis", anders "uit".' },
     href: { description: 'Het adres van de pagina van de wedstrijd. Zonder adres is de regel gewone tekst.' },
+    neutral: {
+      description:
+        'Of de wedstrijd op neutraal terrein was, zoals een finale. Er staat dan "neutraal" in plaats van "thuis" of "uit", en een schermlezer hoort "op neutraal terrein". De volgorde van de uitslag blijft die van `home`.',
+    },
     opponent: { description: 'De club waartegen sc Heerenveen speelde, als gewone tekst.' },
   },
   component: ShortMatch,
@@ -18,7 +24,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component: [
-          'Een gespeelde wedstrijd in één korte regel, zoals "Testclub thuis 2–0": voor een plek zonder ruimte voor de hele regel van `Match`, zoals een cel van een tabel.',
+          'Een gespeelde wedstrijd in één korte regel, zoals "Testclub thuis 2–0": voor een plek zonder ruimte voor de hele regel van `Match`, zoals een cel van een tabel. Een wedstrijd op neutraal terrein, zoals een finale, heet "Testclub neutraal 1–0".',
           'De uitslag staat in de volgorde van de clubs, de thuisclub eerst, en heeft de kleur van de uitkomst voor sc Heerenveen. Een schermlezer hoort de uitkomst ook in woorden.',
         ].join('\n'),
       },
@@ -39,6 +45,25 @@ export const Draw = meta.story({
 export const Loss = meta.story({
   args: { goalsAgainst: 3, goalsFor: 1, home: false, opponent: 'Testclub' },
   name: 'Uit verloren: de uitslag begint met de tegenstander',
+})
+
+export const NeutralGround = meta.story({
+  args: { goalsAgainst: 1, goalsFor: 2, home: false, neutral: true, opponent: 'Testclub' },
+  name: 'Op neutraal terrein: er staat "neutraal", de volgorde blijft die van de bron',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Een schermlezer hoort "op neutraal terrein" in plaats van "neutraal". De uitslag begint met de club die in de bron eerst staat, hier de tegenstander.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const line = canvasElement.querySelector('.hf-short-match')
+
+    await expect(line?.textContent).toContain('op neutraal terrein')
+    await expect(line?.textContent).not.toMatch(/thuis|\buit\b/u)
+  },
 })
 
 export const ShootOut = meta.story({

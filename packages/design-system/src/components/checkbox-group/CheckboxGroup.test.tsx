@@ -100,4 +100,25 @@ describe('CheckboxGroup', () => {
     expect(screen.getByRole('checkbox', { name: /Gewonnen/ }).closest('label')?.textContent).toBe('Gewonnen552')
     expect(screen.getByRole('checkbox', { name: /Gelijk/ }).closest('label')?.textContent).toBe('Gelijk')
   })
+
+  it('shows the hint under the checkbox, outside its label, and ties it to the checkbox', () => {
+    render(
+      <CheckboxGroup
+        legend="Gegevens"
+        name="neutraal"
+        options={[
+          { hint: 'Bijvoorbeeld een finale.', label: 'Gespeeld op neutraal terrein', value: 'ja' },
+          { label: 'Zonder hint', value: 'nee' },
+        ]}
+      />,
+    )
+    const box = screen.getByRole('checkbox', { name: 'Gespeeld op neutraal terrein' })
+
+    expect(box.closest('label')?.textContent).toBe('Gespeeld op neutraal terrein')
+    expect(box.getAttribute('aria-describedby')).not.toBeNull()
+    expect(document.getElementById(box.getAttribute('aria-describedby') ?? '')?.textContent).toBe(
+      'Bijvoorbeeld een finale.',
+    )
+    expect(screen.getByRole('checkbox', { name: 'Zonder hint' }).getAttribute('aria-describedby')).toBeNull()
+  })
 })

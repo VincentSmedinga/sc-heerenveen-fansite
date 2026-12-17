@@ -1,5 +1,6 @@
 import type { PublicMatch } from '@fansite/db/queries'
 
+import { isAtHome, isAway } from '@fansite/db/venue'
 import { Card, CardColumns, Heading, Link, List, Text } from '@fansite/design-system'
 
 /** A clean sheet: a played match with both scores, of which the opponent's is 0. */
@@ -13,6 +14,7 @@ type Sheet = Pick<
   | 'goalsFor'
   | 'home'
   | 'matchDate'
+  | 'neutral'
   | 'opponent'
   | 'penaltiesAgainst'
   | 'penaltiesFor'
@@ -31,7 +33,8 @@ const sides = (home: boolean, ours: number, theirs: number, between: string) =>
  * large card on Wedstrijden › Doelpunten and the small one on Spelers both show. `sheets` are
  * the clean sheets of `cleanSheetsOf`, newest first, and each list keeps that order. Each part
  * has a heading of level 3, under the card's of level 2, and a list that the heading names;
- * a part without a match says "Geen.". The ids of the headings start with `id`, the id of the
+ * a part without a match says "Geen.". A clean sheet on neutral ground (#1855) is in neither
+ * part. The ids of the headings start with `id`, the id of the
  * card's heading, so they are unique on the page; they are not anchors to share. The parts
  * stand side by side also in a narrow card and on a phone (`CardColumns` with `compact`), and
  * one under the other only under large text; Thuis is on the left and comes first in the code.
@@ -52,8 +55,8 @@ export function CleanSheetLists({
   sheets: readonly Sheet[]
 }) {
   const parts = [
-    { id: `${id}-thuis`, label: 'Thuis', sheets: sheets.filter((sheet) => sheet.home) },
-    { id: `${id}-uit`, label: 'Uit', sheets: sheets.filter((sheet) => !sheet.home) },
+    { id: `${id}-thuis`, label: 'Thuis', sheets: sheets.filter(isAtHome) },
+    { id: `${id}-uit`, label: 'Uit', sheets: sheets.filter(isAway) },
   ]
 
   const shootOut = sheets.some((sheet) => sheet.penaltiesFor !== null && sheet.penaltiesAgainst !== null)
@@ -137,7 +140,7 @@ function SheetLine({ href, sheet }: { href: string | undefined; sheet: Sheet }) 
   const line = (
     <>
       <Text as="span" className="hf-visually-hidden">
-        {`${home ? 'thuis' : 'uit'} tegen `}
+        {`${sheet.neutral ? 'op neutraal terrein' : home ? 'thuis' : 'uit'} tegen `}
       </Text>
       {`${sheet.opponent} `}
       <Text aria-hidden="true" as="span">

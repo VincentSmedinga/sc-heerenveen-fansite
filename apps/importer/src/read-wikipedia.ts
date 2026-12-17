@@ -12,6 +12,7 @@ import {
   standingsClubMaxLength,
   wikipediaPageMaxLength,
 } from '@fansite/db/schema'
+import { isNeutralMatch } from '@fansite/db/stadiums'
 
 import { printable } from './text.ts'
 import { findHeadingAbove, findHeadings, findLooseHeadings, findSectionHeadings } from './wikitext-headings.ts'
@@ -1756,6 +1757,7 @@ function readMatch(
     home,
     kickoffAt,
     matchDate: day.isoDate,
+    neutral: isNeutralMatch({ competition, round }),
     note,
     opponent,
     opponentPage: linkedPage(home ? team2 : team1),

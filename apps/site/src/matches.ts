@@ -35,6 +35,7 @@ import {
 } from '@fansite/db/queries'
 import { type Competition, type StandingsCompetition } from '@fansite/db/schema'
 import { type PointsPerWin, seasonOf } from '@fansite/db/season'
+import { isAtHome, isAway } from '@fansite/db/venue'
 
 import { cacheFor, cacheForKey } from './cache'
 import { type CompetitionChoice, competitionWords, countsFor, leagueWords, optionsOf } from './competition'
@@ -909,7 +910,12 @@ export type HomeAway = {
    * points of the table: a cup tie gives none.
    */
   leagueOnly: boolean
-  /** The home and away matches together, which is what the card of the season counts. */
+  /**
+   * How many of the counted matches were played on neutral ground (#1855). They are in neither
+   * `home` nor `away`, and in `total`, so the card says so under the table when there is one.
+   */
+  neutral: number
+  /** All the played matches that are counted, neutral ground too: the card of the season. */
   total: HomeAwayTally
 }
 
@@ -1131,7 +1137,8 @@ export function announcementsAhead(
 }
 
 /**
- * The played matches with a score, counted for home, away and both: those of the Eredivisie
+ * The played matches with a score, counted for home, away and both (a match on neutral ground
+ * is in neither home nor away, and in both): those of the Eredivisie
  * for the choice `league` (the default here), and those of the cup as well for `all`. Every
  * number comes from the score, not from the goals per player, so each played match counts. A
  * match that isn't played and a match with no score count for nothing. A win counts
@@ -1166,9 +1173,10 @@ export function homeAwayOf(
   }
 
   return {
-    away: tally(played.filter((match) => !match.home)),
-    home: tally(played.filter((match) => match.home)),
+    away: tally(played.filter(isAway)),
+    home: tally(played.filter(isAtHome)),
     leagueOnly: played.every((match) => countsFor(match.competition, 'league')),
+    neutral: played.filter((match) => match.neutral).length,
     total: tally(played),
   }
 }
@@ -1499,7 +1507,7 @@ export type Attendance<T extends AttendanceMatch = PublicMatch> = {
 }
 
 /** What the count of the visitors reads of a match; both public match types have it. */
-export type AttendanceMatch = Pick<PublicMatch, 'attendance' | 'competition' | 'home' | 'status'>
+export type AttendanceMatch = Pick<PublicMatch, 'attendance' | 'competition' | 'home' | 'neutral' | 'status'>
 
 /** One place of the chart of the visitors: a home match, and how many came to it. */
 export type AttendanceSlot<T extends AttendanceMatch = PublicMatch> = {
@@ -1769,8 +1777,9 @@ const knownShare = 3 / 4
 export type AttendanceBySeason = Pick<Attendance, 'max' | 'ticks'> & { rows: SeasonCrowd[] }
 
 /**
- * What the card Toeschouwers of all seasons shows: the match with the most visitors, home or
- * away, and the home match with the most, and the average at home. A match without a number, or
+ * What the card Toeschouwers of all seasons shows: the match with the most visitors, home,
+ * away or on neutral ground, and the home match with the most, and the average at home. A
+ * match without a number, or
  * one without an audience, counts for nothing, so `known` is the number of matches the figures
  * come from.
  */
@@ -1847,7 +1856,8 @@ export function attendanceBySeasonOf(
   const seasons = [...new Set(matches.map((match) => match.season))].toSorted()
   const rows = seasons.map((season): SeasonCrowd => {
     const home = matches.filter(
-      (match) => match.season === season && match.home && match.status === 'played' && matchCountsFor(match, choice),
+      (match) =>
+        match.season === season && isAtHome(match) && match.status === 'played' && matchCountsFor(match, choice),
     )
     const numbers = home.flatMap((match) => (match.attendance === null ? [] : [match.attendance]))
     const crowds = numbers.filter((number) => number > 0)
@@ -1871,7 +1881,8 @@ export function attendanceBySeasonOf(
 /**
  * The home matches of a season, in the order given, with their number of visitors: the league
  * only for the choice `league`, the cup and the play-offs as well for `all`. An away match
- * never counts, because that audience is the other club's, and neither does a cancelled match.
+ * never counts, because that audience is the other club's, and neither does a match on neutral
+ * ground (#1855), whose audience is nobody's, or a cancelled match.
  * A match still to be played keeps its place without a number. The average and the largest
  * only count numbers above 0: a match without an audience is not a number, and nor is an
  * unknown one. The scale reaches the largest number (see `attendanceScaleOf`).
@@ -1881,7 +1892,7 @@ export function attendanceOf<T extends AttendanceMatch = PublicMatch>(
   choice: CompetitionChoice = 'all',
 ): Attendance<T> {
   const slots = matches
-    .filter((match) => match.home && match.status !== 'cancelled' && matchCountsFor(match, choice))
+    .filter((match) => isAtHome(match) && match.status !== 'cancelled' && matchCountsFor(match, choice))
     .map((match) => ({ attendance: match.status === 'played' ? match.attendance : null, match }))
   const counted = slots.filter((slot) => (slot.attendance ?? 0) > 0)
   const largest = Math.max(0, ...counted.map((slot) => slot.attendance ?? 0))
@@ -1908,7 +1919,7 @@ export function attendanceRecordsOf<T extends AttendanceMatch = PublicMatch>(
 ): AttendanceRecords<T> {
   const played = matches.filter((match) => match.status === 'played' && matchCountsFor(match, choice))
   const counted = played.filter((match) => (match.attendance ?? 0) > 0)
-  const home = counted.filter((match) => match.home)
+  const home = counted.filter(isAtHome)
   const most = (list: T[]) =>
     list.reduce<T | undefined>(
       (top, match) => (top === undefined || (match.attendance ?? 0) > (top.attendance ?? 0) ? match : top),

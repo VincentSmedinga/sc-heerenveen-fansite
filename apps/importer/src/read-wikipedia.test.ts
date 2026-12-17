@@ -152,6 +152,7 @@ describe('the programme and the results', () => {
       home: true,
       kickoffAt: new Date('2026-08-09T14:45:00Z'),
       matchDate: '2026-08-09',
+      neutral: false,
       note: null,
       opponent: 'FC Twente',
       opponentPage: 'FC Twente',
@@ -916,6 +917,7 @@ describe('the cup', () => {
           home: false,
           kickoffAt: new Date('2026-10-28T20:00:00Z'),
           matchDate: '2026-10-28',
+          neutral: false,
           note: null,
           opponent: 'Excelsior Maassluis',
           opponentPage: 'Excelsior Maassluis',
@@ -1955,6 +1957,7 @@ describe('the play-offs for the Conference League', () => {
         home: false,
         kickoffAt: new Date('2026-05-21T19:00:00Z'),
         matchDate: '2026-05-21',
+        neutral: false,
         note: null,
         opponent: 'FC Utrecht',
         opponentPage: 'FC Utrecht',
@@ -2550,6 +2553,7 @@ describe('the Europa League matches of 2012/13 on the English Wikipedia', () => 
       home: true,
       kickoffAt: new Date('2012-08-02T17:30:00Z'),
       matchDate: '2012-08-02',
+      neutral: false,
       note: null,
       opponent: 'Rapid Boekarest',
       opponentPage: 'Rapid Boekarest',
@@ -3275,5 +3279,24 @@ describe('a date as a list of possible days, and a match that is not played yet 
       matches: [],
     })
     expect(readPlayoffs(played ?? '')).toMatchObject({ kind: 'error' })
+  })
+})
+
+describe('the mark neutral ground (#1855)', () => {
+  const neutralOf = (read: ReturnType<typeof readCup>) =>
+    read.kind === 'error' ? read : read.matches.map((match) => [match.round, match.neutral])
+
+  it('is set for the round Finale of the cup, and for no other round', () => {
+    const roundAs = (heading: string) => cupPage.replaceAll('==== Eerste ronde ====', `==== ${heading} ====`)
+
+    expect(neutralOf(readCup(cupPage))).toEqual([['Eerste ronde', false]])
+    expect(neutralOf(readCup(roundAs('Finale')))).toEqual([['Finale', true]])
+    expect(neutralOf(readCup(roundAs('Halve finale')))).toEqual([['Halve finale', false]])
+  })
+
+  it('is not set for a match of the league', () => {
+    const read = readLeague(programme)
+
+    expect(read.kind === 'error' ? [] : read.matches.map((match) => match.neutral)).not.toContain(true)
   })
 })

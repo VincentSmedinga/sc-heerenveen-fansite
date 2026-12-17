@@ -56,6 +56,7 @@
     "./staff-seed": "./src/staff-seed.ts",
     "./stadium-admin": "./src/stadium-admin.ts",
     "./stadiums": "./src/stadiums.ts",
+    "./venue": "./src/venue.ts",
     "./visits": "./src/visits.ts",
     "./test-database": "./src/test-database.ts"
   },

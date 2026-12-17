@@ -47,12 +47,14 @@ export type TopScorersTableMatch = ShortMatchShootOut & {
   goalsAgainst: number
   /** The goals of sc Heerenveen. */
   goalsFor: number
-  /** Whether sc Heerenveen played at home. */
+  /** Whether sc Heerenveen played at home: the order of the clubs (`neutral` says more). */
   home: boolean
   /** The address of the page of the match, when it has one: the line is then a link. */
   href?: string | undefined
   /** What tells the match from the others, such as its id: the key of the line. */
   id: number | string
+  /** Whether the match was played on neutral ground: the line says "neutraal". */
+  neutral?: boolean | undefined
   /** The club sc Heerenveen played, as plain text. */
   opponent: string
 }
@@ -235,6 +237,7 @@ const ScorerMatches = ({ label, matches }: { label: string; matches: TopScorersT
             goalsFor={match.goalsFor}
             home={match.home}
             href={match.href}
+            neutral={match.neutral}
             opponent={match.opponent}
             {...(match.penaltiesFor === undefined || match.penaltiesAgainst === undefined
               ? {}

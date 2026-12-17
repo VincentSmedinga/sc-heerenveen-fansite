@@ -22,7 +22,7 @@ const meta = preview.meta({
     name: { description: 'De naam waaronder het formulier elke aangevinkte waarde verstuurt.' },
     options: {
       description:
-        'De vakjes, in de volgorde waarin ze staan: een `label` voor de bezoeker, een `value` voor het formulier en eventueel een `count`, een aantal dat achter het label staat.',
+        'De vakjes, in de volgorde waarin ze staan: een `label` voor de bezoeker, een `value` voor het formulier en eventueel een `count`, een aantal dat achter het label staat, en een `hint`, een regel uitleg onder het vakje.',
     },
     value: {
       description: 'De waarden die aangevinkt zijn als de pagina opent. Zonder `value` staat er niets aan.',
@@ -79,6 +79,27 @@ export const WithCounts = meta.story({
     value: ['gewonnen'],
   },
   name: 'Met een aantal achter elk vakje',
+  render: inCard,
+})
+
+export const WithAHint = meta.story({
+  args: {
+    legend: 'Gegevens',
+    name: 'neutraal',
+    options: [
+      {
+        hint: 'Bijvoorbeeld een finale. De wedstrijd telt dan niet bij thuis of uit.',
+        label: 'Gespeeld op neutraal terrein',
+        value: 'ja',
+      },
+    ],
+  },
+  name: 'Met uitleg onder het vakje',
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('checkbox', { name: 'Gespeeld op neutraal terrein' })).toHaveAccessibleDescription(
+      'Bijvoorbeeld een finale. De wedstrijd telt dan niet bij thuis of uit.',
+    )
+  },
   render: inCard,
 })
 

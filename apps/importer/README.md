@@ -1462,6 +1462,8 @@ De importer laat een wedstrijd zonder stadion als hij het niet zeker weet:
 - **Neutraal terrein:** een finale, een wedstrijd van de Johan Cruijff Schaal en een bekerwedstrijd in mei of juni.
   De oude Fansite noemt geen ronde voor een bekerwedstrijd, en de finales van de KNVB Beker waren in mei.
   Deze regel staat op één plek: `isOnNeutralGround` in `packages/db/src/stadiums.ts`.
+  Het kenmerk `matches.neutral`, dat in de cijfers telt, gebruikt een strengere regel: `isNeutralMatch`, alleen de ronde `Finale` van de KNVB Beker en de Johan Cruijff Schaal (#1855).
+  De importer zet het bij elke wedstrijd van Wikipedia en van de oude Fansite, ook bij een bestaande, en laat een waarde van de redactie staan.
 - **Geen thuisveld:** de thuisclub heeft er geen, of geen dat op die dag al was begonnen.
 - **Een tekst die bij geen stadion past:** de bron noemt een naam, en die vervangt de importer niet door een gok.
 - **Een wedstrijd waarvan de redactie de gegevens invoerde:** een leeg stadion kan dan haar keuze zijn.

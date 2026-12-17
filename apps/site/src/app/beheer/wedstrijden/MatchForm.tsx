@@ -3,6 +3,7 @@
 import {
   Button,
   Card,
+  CheckboxGroup,
   ErrorSummary,
   Field,
   FieldGroup,
@@ -476,6 +477,19 @@ export function MatchFields({ part }: { part?: FormPart | undefined }) {
               ))}
             </Select>
           </Field>
+          <CheckboxGroup
+            key={velden.neutraal}
+            legend="Terrein"
+            name="neutraal"
+            options={[
+              {
+                hint: 'Bijvoorbeeld een finale. De wedstrijd telt dan niet bij thuis of uit.',
+                label: 'Gespeeld op neutraal terrein',
+                value: 'ja',
+              },
+            ]}
+            value={velden.neutraal === 'ja' ? ['ja'] : []}
+          />
           <Field
             error={errors.opmerking}
             hideOptional

@@ -101,6 +101,7 @@ const cards = [
         biggestLoss: undefined,
         biggestWin: undefined,
         home: { ...figures, goalsAgainst: 1, goalsFor: 2 },
+        neutral: 0,
         total: { drawn: 2, goalsAgainst: 2, goalsFor: 4, lost: 2, played: 6, won: 2 },
       }}
     />,
@@ -228,5 +229,36 @@ describe('the columns of the other tables that hide some (#1782)', () => {
 
     expect(hidden(container)).toEqual([])
     expect(container.querySelector('.hf-table-footnote')?.textContent).toBe('* Eerste divisie')
+  })
+})
+
+describe('the sentence under Onze uitslagen tegen … (#1855)', () => {
+  const sentence = 'Een wedstrijd op neutraal terrein telt bij geen van beide.'
+  const card = (neutral: number) => (
+    <ClubSummaryCard
+      choice="all"
+      competitions={['Eredivisie']}
+      name="Testdorp FC"
+      now={new Date('2026-11-30T12:00:00Z')}
+      since="2001/02"
+      summary={{
+        away: { ...figures, goalsAgainst: 1, goalsFor: 2 },
+        biggestLoss: undefined,
+        biggestWin: undefined,
+        home: { ...figures, goalsAgainst: 1, goalsFor: 2 },
+        neutral,
+        total: { drawn: 2, goalsAgainst: 2, goalsFor: 4, lost: 2, played: 6, won: 2 },
+      }}
+    />
+  )
+
+  it('is there when the matches include one on neutral ground', () => {
+    expect(render(card(1)).container.textContent).toContain(sentence)
+  })
+
+  it('is not there without one', () => {
+    cleanup()
+
+    expect(render(card(0)).container.textContent).not.toContain(sentence)
   })
 })

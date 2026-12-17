@@ -15,6 +15,7 @@ const match = (id: number, extra: Partial<CareerMatch> = {}): CareerMatch => ({
   home: false,
   id,
   matchDate: '2003-02-04',
+  neutral: false,
   opponent: 'Stormvogels Testdorp',
   round: String(id),
   season: '2002/03',

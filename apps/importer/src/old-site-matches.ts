@@ -4,6 +4,7 @@ import { dropHalfTimeThatNoLongerFits, lockedFields } from '@fansite/db/match-ed
 import { compareClaim, findMatchByDate } from '@fansite/db/match-lookup'
 import { matchEdits, matches, matchLimits, matchStatistics } from '@fansite/db/schema'
 import { keepSourceDifferences, readTakenOverParts } from '@fansite/db/source-differences'
+import { isNeutralMatch } from '@fansite/db/stadiums'
 import { eq } from 'drizzle-orm'
 
 import type { OldSiteDateCorrection } from './old-site-date-corrections.ts'
@@ -325,6 +326,7 @@ function deriveOne(match: OldSiteMatch, number: number, groupSize: number, round
     (match.attendance ?? 0) === 0 &&
     !hasStatistics &&
     ending.kind === 'none'
+  const roundName = round ?? (league ? `Speelronde ${number}` : `Wedstrijd ${number}`)
 
   return {
     ...empty,
@@ -356,12 +358,13 @@ function deriveOne(match: OldSiteMatch, number: number, groupSize: number, round
       home,
       kickoffAt: unknownTime ? null : amsterdamToUtc({ day, month, year }, { hours, minutes }),
       matchDate: date,
+      neutral: isNeutralMatch({ competition, round: roundName }),
       note: match.note === null ? null : (publicNotes.get(match.note.trim()) ?? null),
       penaltiesAgainst: penalties?.against ?? null,
       penaltiesFor: penalties?.for ?? null,
       referee,
       resultSetAt: null,
-      round: round ?? (league ? `Speelronde ${number}` : `Wedstrijd ${number}`),
+      round: roundName,
       season: oldSiteSeason(match.season),
       sourceLine: null,
       stadium: null,
@@ -482,7 +485,7 @@ const resultFields = [
   'penaltiesFor',
   'status',
 ] as const
-const factFields = ['attendance', 'note', 'referee'] as const
+const factFields = ['attendance', 'neutral', 'note', 'referee'] as const
 const otherFields = ['clubId', 'home', 'opponent', 'round'] as const
 
 const sameValue = (a: unknown, b: unknown) =>
@@ -625,6 +628,14 @@ export async function importOldSiteMatches(
           if (own.row.round !== values.round) {
             roundsChanged += 1
             change.round = values.round
+            // The mark follows the round, unless the editors hold the facts.
+            if (
+              own.row.neutral !== values.neutral &&
+              edits.get(own.row.id)?.factsEdited !== true &&
+              takenOver.get(own.row.id)?.has('facts') !== true
+            ) {
+              change.neutral = values.neutral
+            }
           }
           if (!keepsKickoff) {
             for (const field of kickoffFields) {
