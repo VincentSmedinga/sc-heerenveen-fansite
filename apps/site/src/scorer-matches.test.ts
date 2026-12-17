@@ -64,6 +64,7 @@ describe('scorerMatchesOf', () => {
         home: false,
         href: undefined,
         id: 'Eredivisie|Speelronde 2',
+        neutral: false,
         opponent: 'Voorbeeld Boys',
       },
       {
@@ -78,6 +79,7 @@ describe('scorerMatchesOf', () => {
         home: true,
         href: undefined,
         id: 'Eredivisie|Speelronde 1',
+        neutral: false,
         opponent: 'Testclub',
       },
     ])
@@ -288,6 +290,7 @@ describe('substituteMatchesOf', () => {
       home: true,
       href: '/wedstrijden/een',
       id: 'Eredivisie|Speelronde 1',
+      neutral: false,
       opponent: 'Testclub',
     })
   })
