@@ -231,6 +231,18 @@ describe.each([['all' as const], ['league' as const]])('summaryOf, for the choic
   })
 })
 
+describe('summaryOf and a match on neutral ground (#1855)', () => {
+  const final = match(2, 0, { neutral: true })
+  const summary = summaryOf(meetingsOf([match(1, 0), match(0, 1, { home: false }), final], 'all'))
+
+  it('counts it in the total and counts it neither at home nor away', () => {
+    expect(summary.total.played).toBe(3)
+    expect(summary.home.played).toBe(1)
+    expect(summary.away.played).toBe(1)
+    expect(summary.neutral).toBe(1)
+  })
+})
+
 describe('summaryOf', () => {
   it('counts the cup in the choice all and not in the league', () => {
     expect(summaryOf(meetingsOf(matches, 'all')).total.played).toBe(7)
@@ -1418,6 +1430,17 @@ describe('the choice Alle, Thuis or Uit on the page of a club', () => {
     expect(venueMatchesOf(matches, 'all')).toEqual(matches)
     expect(venueMatchesOf(matches, 'home').map(({ id: key }) => key)).toEqual([matches[0]!.id, matches[2]!.id])
     expect(venueMatchesOf(matches, 'away').map(({ id: key }) => key)).toEqual([matches[1]!.id])
+  })
+
+  it('leaves a match on neutral ground out of the choices home and away, and keeps it in all (#1855)', () => {
+    const final = match(1, 0, { home: true, neutral: true })
+    const matches = [match(1, 0, { home: true }), final, match(0, 2, { home: false })]
+
+    expect(venueMatchesOf(matches, 'all')).toHaveLength(3)
+    expect(venueMatchesOf(matches, 'home')).not.toContain(final)
+    expect(venueMatchesOf(matches, 'away')).not.toContain(final)
+    // A club met only on neutral ground has nothing to choose between.
+    expect(hasBothVenues([final, match(0, 2, { home: false, neutral: true })])).toBe(false)
   })
 
   it('has a choice only when there is a match at home and one away, played or not', () => {

@@ -4355,6 +4355,7 @@
 - **Waarom:** het klopt voor bijna elke wedstrijd, en het is een berekening op gegevens die er al zijn.
   Een fout stadion is erger dan een leeg veld, dus de importer slaat over wat hij niet zeker weet.
 - **Alternatieven:** de redactie 671 keer een stadion laten kiezen; een tekst voor het stadion maken en die door `linkMatchesToStadiums` laten koppelen (dat vervuilt de tekst van de bron, die de importer juist wil vergelijken).
+- **Later:** zie _De importer zet het kenmerk neutraal alleen bij een bekerfinale en de Johan Cruijff Schaal_ (17 december 2026): de regel `isOnNeutralGround` blijft voor het stadion, en is breder dan het kenmerk `neutral` van de wedstrijd, dat in de cijfers telt.
 
 ## De verbinding met het slot van de import houdt zich levend en laat los met een tijdslimiet
 
@@ -5680,3 +5681,17 @@
 - **Besluit:** de volgorde van TheStatsAPI-verslagen leert alleen van onze basisspelers (#2175).
 - **Waarom:** een tegenstander staat hoogstens in een paar verslagen, te weinig om van te leren.
 - **Alternatieven:** de tegenstander per linie sorteren op de linie van de API (zet spelers wel in een linie, maar links en rechts blijft een gok).
+
+## De importer zet het kenmerk neutraal alleen bij een bekerfinale en de Johan Cruijff Schaal
+
+- **Datum:** 17 december 2026
+- **Besluit:** de importer zet `neutral` alleen bij de ronde `Finale` van de KNVB Beker en bij elke wedstrijd van de Johan Cruijff Schaal (#1855).
+  Dat geldt voor Wikipedia en voor de oude Fansite, bij een nieuwe wedstrijd en bij een bestaande.
+  Voor een ander geval zet de redactie het kenmerk, en de import verandert dat nooit.
+  De regel staat op één plek, `isNeutralMatch` in `packages/db/src/stadiums.ts`.
+  De migratie `0130` vult bestaande wedstrijden met dezelfde regel: in de kopie van acceptatie van 17 december 2026 zijn dat vier wedstrijden, de bekerfinales van 1992/93, 1996/97 en 2008/09 en de Johan Cruijff Schaal van 2009/10.
+  De import zet het kenmerk stil, zonder wijziging die wacht op een besluit.
+- **Waarom:** `isOnNeutralGround` noemt ook een halve finale in mei neutraal, en dat is voor een kenmerk dat in de cijfers telt een fout.
+  Voor het stadion is die ruimere regel juist goed: een fout stadion is erger dan een leeg veld.
+  De migratie met dezelfde regel maakt de cijfers goed direct na de deploy, zonder dat iemand een import hoeft te draaien.
+- **Alternatieven:** de bestaande regel `isOnNeutralGround` hergebruiken (telt onterecht wedstrijden mee); alles door de redactie laten zetten (de vier bekende wedstrijden blijven fout tot iemand ze zet); wachten op de eerstvolgende import van elk seizoen.

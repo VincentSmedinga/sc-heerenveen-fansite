@@ -255,6 +255,17 @@ describe('the matches a search finds', () => {
     expect(count({})).toBe(5)
   })
 
+  it('leaves a match on neutral ground out of Thuis and Uit, and finds it without a choice (#1855)', () => {
+    const withFinal = [...matches, made({ goalsFor: 1, home: true, neutral: true, season: '2026/27' })]
+    const total = (filters: Partial<Filters>) =>
+      viewOf(withFinal, { ...none, ...filters }, undefined, world).result.total
+
+    expect(total({})).toBe(6)
+    expect(total({ venues: ['thuis', 'uit'] })).toBe(5)
+    expect(total({ venues: ['thuis'] })).toBe(3)
+    expect(total({ venues: ['uit'] })).toBe(2)
+  })
+
   it('takes "or" within a group and "and" between groups', () => {
     expect(count({ venues: ['uit'] })).toBe(2)
     expect(count({ venues: ['thuis', 'uit'] })).toBe(5)

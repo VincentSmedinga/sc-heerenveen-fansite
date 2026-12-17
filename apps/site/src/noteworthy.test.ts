@@ -291,6 +291,34 @@ describe('noteworthyFactsOf: wins in a row at home or away', () => {
     ])
   })
 
+  it('does not count a match on neutral ground in a run at home or away, and does not break it (#1855)', () => {
+    const final = { ...home(4), neutral: true }
+    const matches = [home(1), home(2), home(3), final, home(5), home(6)]
+
+    // Five at home with the final between them: it counts for neither side, so there are only
+    // five home wins, and the run is found without it.
+    expect(texts(matches)).toEqual([
+      'Vijf thuiswedstrijden op rij gewonnen, de laatste tegen Testdorp FC (1–0, 6 augustus 2026).',
+    ])
+    expect(texts([home(1), home(2), home(3), final, home(5)])).toEqual([])
+  })
+
+  it('says a first match under a new coach on neutral ground was "op neutraal terrein tegen" (#1855)', () => {
+    const final = { ...scored(1, 0, { matchDate: '2026-08-15', round: 'Finale' }), neutral: true }
+
+    expect(
+      texts(
+        [scored(1, 0, { matchDate: '2026-08-01' }), final],
+        [
+          coach({ endDate: '2026-08-10', endPrecision: 'day' }),
+          coach({ name: 'Nieuwe Trainer', startDate: '2026-08-10' }),
+        ],
+      ),
+    ).toEqual([
+      'De eerste wedstrijd onder trainer Nieuwe Trainer: op neutraal terrein tegen Testdorp FC (1–0, 15 augustus 2026).',
+    ])
+  })
+
   it('finds a longer run as one fact with its length', () => {
     const matches = Array.from({ length: 6 }, (_, index) => home(index + 1))
 

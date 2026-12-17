@@ -140,7 +140,7 @@ function SheetLine({ href, sheet }: { href: string | undefined; sheet: Sheet }) 
   const line = (
     <>
       <Text as="span" className="hf-visually-hidden">
-        {`${home ? 'thuis' : 'uit'} tegen `}
+        {`${sheet.neutral ? 'op neutraal terrein' : home ? 'thuis' : 'uit'} tegen `}
       </Text>
       {`${sheet.opponent} `}
       <Text aria-hidden="true" as="span">

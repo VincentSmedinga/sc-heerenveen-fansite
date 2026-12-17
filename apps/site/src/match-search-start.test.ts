@@ -202,6 +202,19 @@ describe('onThisDayOf', () => {
     expect(introOf(['loss', 'away'])).toBe('Eén keer speelden we op 11 november. Dat was uit. We verloren.')
   })
 
+  it('names a match on neutral ground apart from home and away (#1855)', () => {
+    const final = made({ goalsAgainst: 0, goalsFor: 1, home: true, matchDate: '1990-11-11', neutral: true })
+    const other = (venue: 'away' | 'home') =>
+      made({ goalsAgainst: 0, goalsFor: 1, home: venue === 'home', matchDate: '1991-11-11' })
+
+    expect(onThisDayOf([final], now)?.intro).toBe(
+      'Eén keer speelden we op 11 november. Dat was op neutraal terrein. We wonnen.',
+    )
+    expect(onThisDayOf([final, other('home'), other('away')], now)?.intro).toContain(
+      'Eén keer thuis, één keer uit en één keer op neutraal terrein.',
+    )
+  })
+
   it('says it of all matches together when they were alike', () => {
     expect(introOf(['loss', 'home'], ['loss', 'home'])).toBe(
       'Twee keer speelden we op 11 november. Beide keren thuis. We verloren ze allebei.',
