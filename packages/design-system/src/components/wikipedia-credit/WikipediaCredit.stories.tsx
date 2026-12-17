@@ -21,7 +21,7 @@ const meta = preview.meta({
       description: {
         component: [
           'De bronvermelding voor gegevens van Wikipedia, in de vorm van principe 4 van de Redactie: altijd de bron vermelden.',
-          'De volledige vorm staat op het scherm dicht en op papier open. Hij zegt "Bron: Wikipedia"; één klik laat de licentie, een link naar elke pagina waar de gegevens vandaan komen en de tijd van de laatste keer lezen zien.',
+          'De volledige vorm staat op het scherm dicht en op papier open. Hij zegt "Bronnen"; één klik noemt elke bron, Wikipedia als eerste met de licentie, en laat een link naar elke pagina waar de gegevens vandaan komen en de tijd van de laatste keer lezen zien.',
           'Een kleine kaart op een pagina die de volledige vorm elders heeft, gebruikt de korte vorm (`compact`). Een pagina waarvan alle gegevens van onszelf zijn, heeft geen bronvermelding.',
           'Het is een component, zodat een pagina met gegevens van Wikipedia er niet omheen kan. Hij is gebouwd uit `Link`, `Time` en `Icon` in een uitklap, en staat onder het blok of de pagina met de gegevens.',
         ].join('\n'),

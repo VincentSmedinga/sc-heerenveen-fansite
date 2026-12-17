@@ -220,7 +220,7 @@ describe('the page of a club', () => {
 
       expect(html).not.toContain('<img')
       expect(html).not.toMatch(/(?:src|srcset)="https?:/)
-      expect(html).toContain('Bron:')
+      expect(html).toContain('Bronnen')
       expect(html).toContain('wikipedia.org')
     })
 
@@ -625,7 +625,7 @@ describe('the page of a club', () => {
     expect(html.indexOf('id="onze-uitslagen"')).toBeLessThan(html.indexOf('id="wedstrijden"'))
     expect(sidebar).not.toContain('id="onze-uitslagen"')
     expect(sidebar.indexOf('id="uitslagen-geteld"')).toBeLessThan(sidebar.indexOf('id="stadion"'))
-    expect(sidebar.indexOf('id="stadion"')).toBeLessThan(sidebar.indexOf('Bron:'))
+    expect(sidebar.indexOf('id="stadion"')).toBeLessThan(sidebar.indexOf('Bronnen'))
     expect(main).not.toContain('hf-card-warm')
   })
 
@@ -822,7 +822,7 @@ describe('the page of a club', () => {
     // at the foot of the page says where the names come from.
     expect(html).not.toContain('Zo noemt Wikipedia')
     expect(html).not.toContain('De dagen zijn die van onze wedstrijden')
-    expect(html.indexOf('Bron:')).toBeGreaterThan(html.indexOf('aria-labelledby="stadion"'))
+    expect(html.indexOf('Bronnen')).toBeGreaterThan(html.indexOf('aria-labelledby="stadion"'))
     // The card holds the names we saw, not these: they are in the lines of the matches only.
     expect(card).not.toContain('Neutraal Stadion')
     expect(card).not.toContain('Abe Lenstra Stadion')
@@ -915,7 +915,7 @@ describe('the page of a club', () => {
       const html = await render('nieuw-promovendus')
 
       expect(html).toContain('aria-label="Het stadion en de bron"')
-      expect(html.indexOf('id="stadion"')).toBeLessThan(html.indexOf('Bron:'))
+      expect(html.indexOf('id="stadion"')).toBeLessThan(html.indexOf('Bronnen'))
     })
   })
 

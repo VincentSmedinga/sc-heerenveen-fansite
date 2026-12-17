@@ -432,8 +432,8 @@ describe('the page of a player', () => {
     const aside = html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))
 
     expect(aside).toContain('aria-label="Meer cijfers over deze speler"')
-    expect(main).not.toContain('Bron: Wikipedia')
-    expect(aside).toContain('Bron: Wikipedia')
+    expect(main).not.toContain('Bronnen')
+    expect(aside).toContain('Bronnen')
     expect(aside).toContain('>Doelpunten per competitie<')
   })
 
@@ -450,7 +450,7 @@ describe('the page of a player', () => {
     })
 
     expect(places).toEqual([...places].sort((a, b) => a - b))
-    expect(aside.indexOf('aria-labelledby="grafiek-per-seizoen"')).toBeLessThan(aside.indexOf('Bron: Wikipedia'))
+    expect(aside.indexOf('aria-labelledby="grafiek-per-seizoen"')).toBeLessThan(aside.indexOf('Bronnen'))
   })
 
   it('leaves the cards of the side column out when what they read fails, and keeps the credit', async () => {
@@ -462,22 +462,22 @@ describe('the page of a player', () => {
     const html = await render()
 
     expect(html).not.toContain('Doelpunten per competitie')
-    expect(html).toContain('Bron: Wikipedia')
+    expect(html).toContain('Bronnen')
     error.mockRestore()
   })
 
   it('ends with the full credit of Wikipedia with his article, and the archive for a season up to 2006/07', async () => {
     const html = await render()
 
-    expect(html).toContain('Bron: Wikipedia en sc Heerenveen Fansite')
+    expect(html).toContain('Oudere wedstrijden komen van de sc Heerenveen Fansite.')
     expect(html).toContain('href="https://nl.wikipedia.org/wiki/Jan_de_Vries_(voetballer)"')
     expect(html).toContain('Onze spelersgegevens zijn ook CC BY-SA 4.0.')
     expect(await render({ seasons: ['2007/08'] })).not.toContain('archief')
   })
 
   it('has no credit for a player without an article, whose data is all ours', async () => {
-    expect(await render({ wikipedia: undefined })).not.toContain('Bron: ')
-    expect(await render({ seasons: ['2025/26'], wikipedia: undefined })).not.toContain('Bron: ')
+    expect(await render({ wikipedia: undefined })).not.toContain('Bronnen')
+    expect(await render({ seasons: ['2025/26'], wikipedia: undefined })).not.toContain('Bronnen')
     const unread = await render({ readAt: undefined, seasons: ['2025/26'] })
 
     expect(unread).toContain('href="https://nl.wikipedia.org/wiki/Jan_de_Vries_(voetballer)"')

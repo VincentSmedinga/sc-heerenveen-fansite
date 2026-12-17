@@ -359,7 +359,7 @@ test.describe('the page of a club', () => {
       'De plek van Voorbeeld United en de onze',
       'Stadions',
     ])
-    await expect(sidebar.getByText(/^Bron: /)).toBeVisible()
+    await expect(sidebar.getByText('Bronnen', { exact: true })).toBeVisible()
   })
 
   test('names the stadium of a club that changed it, in the order we saw them', async ({ page }) => {
@@ -521,7 +521,7 @@ test.describe('the matches to come on the page of a club', () => {
     await expect(page.getByText('We hebben nog niet tegen deze club gespeeld.')).toHaveCount(0)
     await expect(page.getByRole('heading', { level: 2, name: /^Onze uitslagen/ })).toHaveCount(0)
     // Without a played match there is no summary, but the credit is still there.
-    await expect(page.getByRole('region', { name: 'De bron' }).getByText(/^Bron: /)).toBeVisible()
+    await expect(page.getByRole('region', { name: 'De bron' }).getByText('Bronnen', { exact: true })).toBeVisible()
   })
 
   test('shows a match that is called off with "Uitgesteld"', async ({ page }) => {

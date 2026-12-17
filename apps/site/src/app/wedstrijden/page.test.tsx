@@ -466,7 +466,7 @@ describe('the page /wedstrijden', () => {
     it('credits Wikipedia when it is all the season has', async () => {
       vi.mocked(getMatchData).mockResolvedValue({ ...withAnnouncement, matches: [], standings: [] })
 
-      expect(await render()).toContain('Bron: ')
+      expect(await render()).toContain('Bronnen')
     })
 
     it.each([
@@ -1018,7 +1018,7 @@ describe('the page /wedstrijden', () => {
     const html = await render()
 
     expect(html).toContain(sentence)
-    expect(html.indexOf(sentence)).toBeGreaterThan(html.indexOf('<summary>Bron: Wikipedia'))
+    expect(html.indexOf(sentence)).toBeGreaterThan(html.indexOf('<summary>Bronnen'))
     expect(html.indexOf(sentence)).toBeLessThan(html.indexOf('</details>', html.indexOf(sentence)))
     expect(html.lastIndexOf('<details', html.indexOf(sentence))).toBeGreaterThan(
       html.lastIndexOf('</details>', html.indexOf(sentence)),
@@ -1029,7 +1029,7 @@ describe('the page /wedstrijden', () => {
     const html = await render()
 
     expect(html.match(/class="hf-meta hf-wikipedia-credit"/g)).toHaveLength(1)
-    expect(html).toContain('<summary>Bron: Wikipedia</summary>')
+    expect(html).toContain('<summary>Bronnen</summary>')
     expect(html).toContain('<details class="hf-meta hf-wikipedia-credit"><summary>')
     expect(html).toContain('href="https://nl.wikipedia.org/wiki/Eredivisie_2026/27_(mannenvoetbal)"')
     expect(html).toContain('href="https://nl.wikipedia.org/wiki/KNVB_Beker_2026/27_(mannen)"')
@@ -1072,7 +1072,7 @@ describe('the page /wedstrijden', () => {
     expect(html).toContain('We hebben het programma nog niet gevonden. Kijk straks nog eens.')
     expect(html).toContain('We hebben nog geen uitslagen van dit seizoen.')
     expect(html).toContain('We hebben de stand nog niet gevonden. Kijk straks nog eens.')
-    expect(html).not.toContain('Bron: Wikipedia')
+    expect(html).not.toContain('Bronnen')
     expect(html.match(/<h1/g)).toHaveLength(1)
   })
 

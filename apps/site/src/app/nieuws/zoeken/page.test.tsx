@@ -369,13 +369,13 @@ describe('the list of players', () => {
   it('credits Wikipedia under the list, with the page and the time of the last good read', async () => {
     const sidebar = sidebarOf(await render())
 
-    expect(sidebar).toContain('<summary>Bron: Wikipedia</summary>')
+    expect(sidebar).toContain('<summary>Bronnen</summary>')
     expect(sidebar).toContain('href="https://nl.wikipedia.org/wiki/Sc_Heerenveen_in_het_seizoen_2026/27_(mannen)"')
     expect(sidebar).toContain('>Selectie 2026/27</a>')
     expect(sidebar).toContain('<time dateTime="2026-10-25T12:05:00.000Z">25 oktober 2026 om 13:05</time>')
     expect(sidebar).toContain('Onze selectiegegevens zijn ook CC BY-SA 4.0.')
     expect(sidebar).not.toContain('wedstrijdgegevens')
-    expect(sidebar.indexOf('Aanvallers')).toBeLessThan(sidebar.indexOf('Bron: Wikipedia'))
+    expect(sidebar.indexOf('Aanvallers')).toBeLessThan(sidebar.indexOf('Bronnen'))
   })
 
   it('is left out when there are no players, with the rest of the page as it is', async () => {
@@ -384,7 +384,7 @@ describe('the list of players', () => {
     const html = await render({ q: 'klaverboer' })
 
     expect(html).not.toContain(section)
-    expect(html).not.toContain('Bron: Wikipedia')
+    expect(html).not.toContain('Bronnen')
     expect(html).toContain('>3 resultaten voor klaverboer</h2>')
   })
 
@@ -408,7 +408,7 @@ describe('the list of players', () => {
     const sidebar = sidebarOf(await render())
 
     expect(sidebar.replaceAll(/<[^>]*>/g, '')).toContain('Tjerk Brandsma')
-    expect(sidebar).not.toContain('Bron: Wikipedia')
+    expect(sidebar).not.toContain('Bronnen')
   })
 })
 

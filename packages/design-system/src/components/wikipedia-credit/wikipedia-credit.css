@@ -1,6 +1,6 @@
 /*
  * The credit for data from Wikipedia: small type under a block or a page, in the colour of
- * secondary text. The full form is a closed `details` whose `summary` says "Bron: Wikipedia".
+ * secondary text. The full form is a closed `details` whose `summary` says "Bronnen".
  */
 
 @layer hf.components {
@@ -92,8 +92,8 @@
 }
 
 /*
- * On paper the full credit is open, without the arrow, so the licence, the pages and the time
- * of reading are on the sheet. This also takes back the height, the opacity and the transition
+ * On paper the full credit is open, without the arrow and with "Bronnen" as a heading above
+ * it, so the licence, the pages and the time of reading are on the sheet. This also takes back the height, the opacity and the transition
  * of the closed fold.
  */
 @layer hf.print {
@@ -105,6 +105,10 @@
           content-visibility: visible;
           opacity: 1;
           transition: none;
+        }
+
+        > summary {
+          font-weight: var(--hf-font-weight-bold);
         }
 
         > summary .hf-icon {

@@ -20,7 +20,7 @@ describe('WikipediaCredit', () => {
     const { container } = render(<WikipediaCredit {...props} pages={[standings]} />)
 
     expect(container.textContent).toBe(
-      'Bron: WikipediaLicentie: CC BY-SA 4.0. Pagina: Eredivisie 2026/27. Laatst gelezen op 25 oktober 2026 om 14:05. Onze wedstrijdgegevens zijn ook CC BY-SA 4.0.',
+      'BronnenWikipedia, licentie CC BY-SA 4.0. Pagina: Eredivisie 2026/27. Laatst gelezen op 25 oktober 2026 om 14:05. Onze wedstrijdgegevens zijn ook CC BY-SA 4.0.',
     )
   })
 
@@ -28,19 +28,19 @@ describe('WikipediaCredit', () => {
     const { container } = render(<WikipediaCredit data="spelersgegevens" pages={[standings]} />)
 
     expect(container.textContent).toBe(
-      'Bron: WikipediaLicentie: CC BY-SA 4.0. Pagina: Eredivisie 2026/27. Onze spelersgegevens zijn ook CC BY-SA 4.0.',
+      'BronnenWikipedia, licentie CC BY-SA 4.0. Pagina: Eredivisie 2026/27. Onze spelersgegevens zijn ook CC BY-SA 4.0.',
     )
     expect(container.querySelector('time')).toBeNull()
   })
 
-  it('is a closed details with a summary that says "Bron: Wikipedia" and holds no link', () => {
+  it('is a closed details with a summary that says "Bronnen" and holds no link', () => {
     const { container } = render(<WikipediaCredit {...props} pages={[standings]} />)
     const details = container.firstElementChild as HTMLDetailsElement
     const summary = details.querySelector('summary')
 
     expect(details.tagName).toBe('DETAILS')
     expect(details.open).toBe(false)
-    expect(summary?.textContent).toBe('Bron: Wikipedia')
+    expect(summary?.textContent).toBe('Bronnen')
     expect(summary?.querySelector('a')).toBeNull()
   })
 
@@ -163,7 +163,7 @@ describe('WikipediaCredit', () => {
     expect(container.querySelector('details p')?.textContent).toMatch(
       /Onze uitslagen zijn ook CC BY-SA 4\.0\. Tweede bron: iets anders\.$/u,
     )
-    expect(container.querySelector('summary')?.textContent).toBe('Bron: Wikipedia')
+    expect(container.querySelector('summary')?.textContent).toBe('Bronnen')
   })
 
   it('says in the fold that some players come from Wikidata, with the licence, and only then', () => {
@@ -220,7 +220,7 @@ describe('WikipediaCredit', () => {
   it('names the archive of the old fansite next to Wikipedia when it is asked to', () => {
     const { container } = render(<WikipediaCredit {...props} archive pages={[standings]} />)
 
-    expect(container.querySelector('summary')?.textContent).toBe('Bron: Wikipedia en sc Heerenveen Fansite')
+    expect(container.querySelector('summary')?.textContent).toBe('Bronnen')
     expect(container.querySelector('details p')?.textContent).toContain(
       'Oudere wedstrijden komen van de sc Heerenveen Fansite.',
     )
