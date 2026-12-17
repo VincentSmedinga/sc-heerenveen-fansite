@@ -11895,10 +11895,11 @@
 - **Waarom:** "alleen de doelpunten" sprak de kaart Per seizoen tegen, die van zo'n seizoen ook opstellingen en minuten noemt.
 - **Alternatieven:** ook de cijfers van Wikipedia in de zin noemen.
 
-## De formulieren om in te loggen en contact te zoeken staan niet op papier
+## Het blok om in te loggen en het contactformulier staan niet op papier
 
 - **Datum:** 16 december 2026
-- **Besluit:** het formulier om in te loggen en het contactformulier staan niet op papier (#2167).
-  Bij het inloggen vallen ook de tekst en de lijn erboven en de kaart over een nieuw account weg.
+- **Besluit:** het blok om in te loggen op de pagina's van Fans (`PageLogIn`) en het contactformulier staan niet op papier (#2167).
+  Van het blok vallen de zin, het formulier en de link "Maak een account" weg, met de lijn erboven of de kaart "Inloggen" en haar kop.
+  Het formulier op `/fans/inloggen` zelf blijft staan.
 - **Waarom:** op papier kun je ze niet versturen.
 - **Alternatieven:** de lege velden laten staan.

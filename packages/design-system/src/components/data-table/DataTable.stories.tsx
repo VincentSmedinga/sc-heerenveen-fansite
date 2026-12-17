@@ -875,7 +875,7 @@ export const MoreColumnsLongNames = meta.story({
     docs: {
       description: {
         story:
-          'Met alle kolommen, geopend, zonder JavaScript of in een brede kaart, breekt een naam in de eerste kolom alleen tussen woorden of bij een streepje. Past de tabel dan niet, dan schuift hij opzij in zijn eigen vlak. Alleen een woord dat langer is dan de kaart, zoals een adres, breekt nog middenin. Op de afbeelding van een kaart (de knop Delen) breekt ook zo’n woord niet: de afbeelding wordt dan breder. Met grote letters op een smalle plek staat een naam die niet naast zijn vlag past eronder, zodat het woord de hele breedte krijgt.',
+          'Met alle kolommen, geopend, zonder JavaScript of in een brede kaart, breekt een naam in de eerste kolom alleen tussen woorden of bij een streepje. Past de tabel dan niet, dan schuift hij opzij in zijn eigen vlak. Alleen een woord dat langer is dan de kaart, zoals een adres, breekt nog middenin. Op de afbeelding van een kaart (de knop "Maak een afbeelding van …") breekt ook zo’n woord niet: de afbeelding wordt dan breder. Met grote letters op een smalle plek staat een naam die niet naast zijn vlag past eronder, zodat het woord de hele breedte krijgt.',
       },
     },
   },

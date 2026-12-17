@@ -168,8 +168,9 @@ describe('widenStage', () => {
   })
 
   // jsdom knows no container queries, so a class that the test takes away stands for one.
-  const columns = '<p class="hf-more-column">Beker</p><span class="hf-table-legend-stop-closed">.</span>'
-  const narrow = '<style>.narrow .hf-more-column, .narrow .hf-table-legend-stop-closed { display: none }</style>'
+  const parts = ['hf-more-column', 'hf-data-table-fold-column', 'hf-table-legend-stop-closed']
+  const columns = parts.map((part) => `<p class="${part}">Beker</p>`).join('')
+  const narrow = `<style>${parts.map((part) => `.narrow .${part}`).join(', ')} { display: none }</style>`
 
   it.each([
     ['a table that nobody opened', false, 'none'],
@@ -180,7 +181,8 @@ describe('widenStage', () => {
 
     widenStage(stage)
 
-    expect(copy.querySelector<HTMLElement>('.hf-more-column')?.style.display).toBe(display)
-    expect(copy.querySelector<HTMLElement>('.hf-table-legend-stop-closed')?.style.display).toBe(display)
+    for (const part of parts) {
+      expect(copy.querySelector<HTMLElement>(`.${part}`)?.style.display, part).toBe(display)
+    }
   })
 })

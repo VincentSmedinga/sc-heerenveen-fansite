@@ -14,6 +14,9 @@ export const wideTableClass = 'hf-card-share-wide-table'
 /** The columns that may wait behind "Toon meer". */
 const moreColumns = '.hf-more-column, .hf-more-narrow, .hf-more-narrowest'
 
+/** What a wider card would change besides: a folding column and the full stop of a legend. */
+const otherColumnParts = '.hf-data-table-fold-column, .hf-data-table-folded, [class*="hf-table-legend-stop"]'
+
 /** The card may stand in a fold of its own, which doesn't count. */
 const within = (card: Element, element: Element | null) => element !== null && card.contains(element)
 
@@ -84,10 +87,11 @@ export function widenStage(stage: HTMLElement) {
 
 /**
  * A card without an opened table keeps the columns it has: in a wider block those that wait
- * behind "Toon meer" would show, and the full stop of the legend would move.
+ * behind "Toon meer" would show, a folded column would unfold and the full stop of the legend
+ * would move.
  */
 function keepColumns(copy: HTMLElement) {
-  for (const part of copy.querySelectorAll<HTMLElement>(`${moreColumns}, [class*="hf-table-legend-stop"]`)) {
+  for (const part of copy.querySelectorAll<HTMLElement>(`${moreColumns}, ${otherColumnParts}`)) {
     part.style.display = getComputedStyle(part).display
   }
 }
