@@ -1,7 +1,14 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { matchAppearances, matches, matchReports, type NewMatch } from '@fansite/db/schema'
+import {
+  adminUsers,
+  matchAppearances,
+  matches,
+  matchReports,
+  type NewMatch,
+  statsApiReportSource,
+} from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -93,11 +100,18 @@ describe('the line-ups in a 4-3-3 from the database', () => {
     status: 'played',
   }
 
-  async function addReport(formation: null | string, starters: number, bench = 0) {
+  async function addReport(
+    formation: null | string,
+    starters: number,
+    bench = 0,
+    origin: { savedBy?: number; source?: string } = {},
+  ) {
     const [row] = await withClubs(database.db, [{ ...base, round: String(++round) }])
     const [{ insertId }] = await database.db.insert(matches).values(row!)
 
-    await database.db.insert(matchReports).values({ formationOurs: formation, matchId: insertId, status: 'klaar' })
+    await database.db
+      .insert(matchReports)
+      .values({ formationOurs: formation, matchId: insertId, status: 'klaar', ...origin })
     await database.db.insert(matchAppearances).values([
       ...Array.from({ length: starters }, (_nothing, index) => ({
         matchId: insertId,
@@ -128,5 +142,19 @@ describe('the line-ups in a 4-3-3 from the database', () => {
     expect(lineUps[0]?.map((starter) => starter.name)).toEqual(
       Array.from({ length: 11 }, (_nothing, index) => `Speler ${index + 1}`),
     )
+  })
+
+  it('leaves out a report of TheStatsAPI until an editor has saved it', async () => {
+    const [{ insertId: editor }] = await database.db
+      .insert(adminUsers)
+      .values({ email: 'redactie@example.com', role: 'owner' })
+
+    await addReport('4-3-3', 11, 0, { source: statsApiReportSource })
+
+    expect(await readLineUpsInCountedFormation(database.db)).toEqual([])
+
+    await addReport('4-3-3', 11, 0, { savedBy: editor, source: statsApiReportSource })
+
+    expect(await readLineUpsInCountedFormation(database.db)).toHaveLength(1)
   })
 })
