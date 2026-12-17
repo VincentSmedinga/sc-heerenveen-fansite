@@ -109,14 +109,23 @@
      */
 
     /*
-     * Backgrounds. There are four surfaces, each with a border below: the surface (white), strong, soft and warm.
-     * A card is a component: a surface with its border, rounded corners and padding.
+     * Backgrounds. There are four surfaces, each with a border below: the surface (white),
+     * strong, soft and warm. A card is a component: a surface with its border, rounded corners
+     * and padding. In dark the four are four steps of one blue, lighter as the card matters
+     * more, so the page keeps its meaning without light: soft (half way between the page and
+     * blue-900, 1,07:1 from the page), surface (blue-900, 1,16:1), strong (blue-800, 1,47:1)
+     * and warm (blue-700, 1,95:1). Neighbouring steps are 1,08:1, 1,27:1 and 1,33:1 apart. The
+     * soft one is a mix and no new step of the scale of blue, as the stripe of the pitch below
+     * is.
      */
     --hf-colour-background-page: light-dark(var(--hf-colour-grey-50), var(--hf-colour-blue-950));
     --hf-colour-background-surface: light-dark(var(--hf-colour-white), var(--hf-colour-blue-900));
     --hf-colour-background-surface-strong: light-dark(var(--hf-colour-blue-100), var(--hf-colour-blue-800));
-    --hf-colour-background-surface-soft: light-dark(var(--hf-colour-blue-50), var(--hf-colour-blue-900));
-    --hf-colour-background-surface-warm: light-dark(var(--hf-colour-sand-100), var(--hf-colour-blue-800));
+    --hf-colour-background-surface-soft: light-dark(
+      var(--hf-colour-blue-50),
+      color-mix(in srgb, var(--hf-colour-blue-950) 50%, var(--hf-colour-blue-900))
+    );
+    --hf-colour-background-surface-warm: light-dark(var(--hf-colour-sand-100), var(--hf-colour-blue-700));
     --hf-colour-background-header: light-dark(var(--hf-colour-blue-900), var(--hf-colour-blue-800));
     --hf-colour-background-footer: light-dark(var(--hf-colour-grey-200), var(--hf-colour-blue-900));
     --hf-colour-background-band: light-dark(var(--hf-colour-blue-800), var(--hf-colour-blue-900));
@@ -163,8 +172,8 @@
      * border of the thumb (3:1) caps it at about 6% in light and 12% in dark, and the letters
      * of the other options (4.5:1) at about 7% in light. It stays at least 1.1:1 away from the
      * page and from each surface. The thumb is white in light and blue-700 in dark. Its border
-     * is the border of a field (--hf-colour-border-input), which reaches 3:1 against the thumb
-     * itself in both themes and against the track on every surface. The shadow is a light edge
+     * is --hf-colour-border-segmented, which reaches 3:1 against the thumb itself in both themes
+     * and against the track on every surface. The shadow is a light edge
      * below the thumb. A browser without light-dark() or color-mix() gets the solid track from
      * the @supports block below.
      */
@@ -213,7 +222,7 @@
     --hf-colour-text-secondary: light-dark(var(--hf-colour-grey-600), var(--hf-colour-blue-200));
     --hf-colour-text-link: light-dark(var(--hf-colour-blue-700), var(--hf-colour-blue-300));
     --hf-colour-text-link-hover: light-dark(var(--hf-colour-blue-800), var(--hf-colour-blue-200));
-    --hf-colour-text-link-visited: light-dark(var(--hf-colour-grey-600), var(--hf-colour-grey-400));
+    --hf-colour-text-link-visited: light-dark(var(--hf-colour-grey-600), var(--hf-colour-grey-300));
     --hf-colour-text-accent: light-dark(var(--hf-colour-red-700), var(--hf-colour-red-300));
 
     /* Says that an answer is right (QuizQuestion): green text, 4,5:1 on every surface. */
@@ -308,9 +317,11 @@
 
     /*
      * The grass of the pitch in the line-up of a match (MatchPitch): pale blue in light, and
-     * the deepest blue of the page in dark, so the pitch stands out from a card in both themes
-     * (in dark the soft surface is the colour of a card). The stripe is the second colour of
-     * the mowing pattern, half a step towards the neighbouring blue. The lines and the shirt
+     * the deepest blue of the page in dark, so the pitch stands out from a card in both themes.
+     * The stripe is the second colour of the mowing pattern, half a step towards the
+     * neighbouring blue. In dark that is the colour of the soft surface, so on a soft card one
+     * of the two stripes runs into the card: the outline of the pitch (the darker line of the
+     * soft surface), its lines and its numbers carry the pitch there. The lines and the shirt
      * numbers on the grass reach their contrast on both colours.
      */
     --hf-colour-background-pitch: light-dark(var(--hf-colour-blue-50), var(--hf-colour-blue-950));
@@ -347,11 +358,11 @@
     /*
      * The bar "Op deze pagina" under the header (Page.Shortcuts) has roles of its own: in light
      * it is the warm surface, in dark blue-900, a step darker than the header, where the warm
-     * surface is blue-800 and would run into it. The label is quiet, the links are the colour
-     * of links with a pressed fill under a finger. The focus ring is the ordinary one
-     * (--hf-colour-focus), which reaches 3:1 on the bar and on the pressed fill in both themes.
-     * The pressed fill is the border of the warm surface over its background in light, and
-     * blue-700 over the bar in dark.
+     * surface is blue-700, lighter than the header, and would stand out from the bar. The label
+     * is quiet, the links are the colour of links with a pressed fill under a finger. The focus
+     * ring is the ordinary one (--hf-colour-focus), which reaches 3:1 on the bar and on the
+     * pressed fill in both themes. The pressed fill is the border of the warm surface over its
+     * background in light, and blue-700 over the bar in dark.
      */
     --hf-colour-background-shortcuts: light-dark(var(--hf-colour-sand-100), var(--hf-colour-blue-900));
     --hf-colour-border-shortcuts: light-dark(var(--hf-colour-sand-300), var(--hf-colour-blue-600));
@@ -402,14 +413,16 @@
     --hf-colour-marker-graphic: light-dark(var(--hf-colour-steel-500), var(--hf-colour-steel-400));
 
     /*
-     * Borders of the surfaces. A surface's border comes from the muted or neutral scale of its colour, so a new
-     * surface can follow the rule. Light surfaces use step 200 (surface grey-200, soft steel-200), strong surfaces
-     * step 300 (strong steel-300, warm sand-300). Dark: surface and soft surface blue-700, strong and warm blue-600.
+     * Borders of the surfaces. A surface's border comes from the muted or neutral scale of its
+     * colour, so a new surface can follow the rule. Light surfaces use step 200 (surface
+     * grey-200, soft steel-200), strong surfaces step 300 (strong steel-300, warm sand-300).
+     * Dark: surface and soft surface blue-700, strong blue-600 and warm, the lightest surface,
+     * blue-500.
      */
     --hf-colour-border-surface: light-dark(var(--hf-colour-grey-200), var(--hf-colour-blue-700));
     --hf-colour-border-surface-strong: light-dark(var(--hf-colour-steel-300), var(--hf-colour-blue-600));
     --hf-colour-border-surface-soft: light-dark(var(--hf-colour-steel-200), var(--hf-colour-blue-700));
-    --hf-colour-border-surface-warm: light-dark(var(--hf-colour-sand-300), var(--hf-colour-blue-600));
+    --hf-colour-border-surface-warm: light-dark(var(--hf-colour-sand-300), var(--hf-colour-blue-500));
 
     /*
      * The lines inside a card follow the card. Each surface has, next to its border (the line
@@ -419,13 +432,13 @@
      * decoration and have no ratio to reach. Card sets them as --hf-card-line,
      * --hf-card-line-strong and --hf-card-line-graphic (see card.css). Contrast of the graphic
      * line against its surface, light / dark: surface 4.19 / 6.21, strong 3.46 / 4.89, soft
-     * 3.85 / 6.21, warm 3.47 / 4.89. Contrast of the darker line, which is not required:
-     * surface 1.67 / 2.28, strong 2.10 / 2.66, soft 1.52 / 2.28, warm 2.09 / 2.66.
+     * 3.85 / 6.68, warm 3.47 / 3.68. Contrast of the darker line, which is not required:
+     * surface 1.67 / 2.28, strong 2.10 / 2.66, soft 1.52 / 2.46, warm 2.09 / 3.13.
      */
     --hf-colour-line-darker-surface: light-dark(var(--hf-colour-grey-300), var(--hf-colour-blue-600));
     --hf-colour-line-darker-surface-strong: light-dark(var(--hf-colour-steel-400), var(--hf-colour-blue-500));
     --hf-colour-line-darker-surface-soft: light-dark(var(--hf-colour-steel-300), var(--hf-colour-blue-600));
-    --hf-colour-line-darker-surface-warm: light-dark(var(--hf-colour-sand-400), var(--hf-colour-blue-500));
+    --hf-colour-line-darker-surface-warm: light-dark(var(--hf-colour-sand-400), var(--hf-colour-blue-400));
     --hf-colour-line-graphic-surface: light-dark(var(--hf-colour-steel-500), var(--hf-colour-steel-400));
     --hf-colour-line-graphic-surface-strong: light-dark(var(--hf-colour-steel-500), var(--hf-colour-steel-400));
     --hf-colour-line-graphic-surface-soft: light-dark(var(--hf-colour-steel-500), var(--hf-colour-steel-400));
@@ -442,13 +455,13 @@
     /*
      * The line through a bar chart, and the edge round it that parts it from the bars. In light
      * the line is dark (blue-900) with a white edge. In dark it is light (blue-50) with an edge
-     * in the colour of the warm card (blue-800), the surface a chart sits on. The line itself
-     * reaches 3:1 on every surface. Against a bar of a draw in dark it reaches only 1.92:1, and
-     * the edge between them (4.02:1 or more against the bars) carries the separation, as the
-     * outline of a slice does in a donut chart.
+     * in the colour of the warm card (blue-700), the lightest surface a chart sits on. The line
+     * itself reaches 3:1 on every surface. Against a bar of a draw in dark it reaches only
+     * 1.92:1, and the edge between them (4.25:1 or more against the bars of a draw on the four
+     * surfaces) carries the separation, as the outline of a slice does in a donut chart.
      */
     --hf-colour-chart-line: light-dark(var(--hf-colour-blue-900), var(--hf-colour-blue-50));
-    --hf-colour-chart-line-edge: light-dark(var(--hf-colour-white), var(--hf-colour-blue-800));
+    --hf-colour-chart-line-edge: light-dark(var(--hf-colour-white), var(--hf-colour-blue-700));
 
     /* The dotted stretch of a line that is of another kind, such as another league. */
     --hf-colour-chart-line-apart: light-dark(var(--hf-colour-sand-500), var(--hf-colour-sand-300));
@@ -479,8 +492,18 @@
     --hf-colour-border-input: light-dark(var(--hf-colour-grey-500), var(--hf-colour-blue-400));
 
     /*
-     * The border of the soft button. Its fill is too pale to reach 3:1 against a card (blue-100 on white reaches 1,21:1),
-     * so the border carries that: it reaches 3,84:1 on the four surfaces in light and 4,16:1 in dark.
+     * The border of the thumb of the segmented control. The same as the border of a field in
+     * light. In dark it is blue-300 and not blue-400: the thumb lies on a track a tint lighter
+     * than the card, and on the warm surface, the lightest, blue-400 reaches only 2,42:1 against
+     * that track, and blue-300 reaches 3,63:1. The fields keep blue-400.
+     */
+    --hf-colour-border-segmented: light-dark(var(--hf-colour-grey-500), var(--hf-colour-blue-300));
+
+    /*
+     * The border of the soft button. Its fill is too pale to reach 3:1 against a card (blue-100
+     * on white reaches 1,21:1), so the border carries that: it reaches 3,84:1 on the four
+     * surfaces in light and 3,13:1 or more in dark (3,13:1 on the warm surface, where its fill
+     * is the colour of the surface and the border and the text carry the button).
      */
     --hf-colour-border-button-soft: light-dark(var(--hf-colour-blue-500), var(--hf-colour-blue-400));
     --hf-colour-focus: light-dark(var(--hf-colour-blue-500), var(--hf-colour-blue-300));
@@ -626,6 +649,7 @@
       --hf-colour-background-chart-slice-apart: var(--hf-colour-sand-100);
       --hf-colour-border-default: var(--hf-colour-grey-200);
       --hf-colour-border-input: var(--hf-colour-grey-500);
+      --hf-colour-border-segmented: var(--hf-colour-grey-500);
       --hf-colour-border-button-soft: var(--hf-colour-blue-500);
       --hf-colour-border-highlight: var(--hf-colour-blue-500);
       --hf-colour-background-tag-open: var(--hf-colour-green-100);
