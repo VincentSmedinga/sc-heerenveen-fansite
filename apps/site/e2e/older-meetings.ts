@@ -21,9 +21,9 @@ import path from 'node:path'
  *
  * The matches that were won or drawn have scorers, made-up players of their own. With the
  * scorers of the seed (the same match in this season and in the season before, see
- * earlier-season.ts) nine players scored against Testdorp FC, and the one with a single goal
- * comes after the fifth place. So the card Doelpuntenmakers tegen Testdorp FC shows the top 5
- * of nine, with the link to /tegenstanders/testdorp-fc/doelpuntenmakers (#727).
+ * earlier-season.ts) many players scored against Testdorp FC, and the one with a single goal
+ * comes after the fifth place. So the card Doelpuntenmakers tegen Testdorp FC shows the top 5,
+ * with the link to /tegenstanders/testdorp-fc/doelpuntenmakers (#727).
  */
 const meetings = [
   {

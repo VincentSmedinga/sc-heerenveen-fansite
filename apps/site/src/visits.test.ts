@@ -392,9 +392,10 @@ describe('visitOf', () => {
   it('has a rule for every page of the site', () => {
     // The pages that are on no list on purpose: the admin, the article and the page of a club,
     // which the database confirms, the page of a season, which counts as /wedstrijden, its
-    // theme page or /spelers, and the page of a match, which counts as /wedstrijden. A slot of
-    // the layout (@shortcuts) is not a page of its own. The pages of the accounts of supporters
-    // are not counted, like the admin.
+    // theme page or /spelers, and the page of a match, which counts as /wedstrijden. The page
+    // with the scorers against a club (#727) is not counted: only the page of a club is. A
+    // slot of the layout (@shortcuts) is not a page of its own. The pages of the accounts of
+    // supporters are not counted, like the admin.
     const withoutCount = [
       '/beheer',
       '/beheer/[...]',
@@ -432,6 +433,7 @@ describe('visitOf', () => {
       '/spelers/doelpunten/[seizoen]',
       '/spelers/speeltijd/[seizoen]',
       '/tegenstanders/[club]',
+      '/tegenstanders/[club]/doelpuntenmakers',
       '/wedstrijden/[seizoen]',
       '/wedstrijden/[seizoen]/[wedstrijd]',
     ]

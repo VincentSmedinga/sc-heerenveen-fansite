@@ -261,9 +261,9 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/tegenstanders?competitie=onzin', status: 404 },
   { path: '/tegenstanders/testdorp-fc', status: 200 },
   { path: '/tegenstanders/testdorp-fc?competitie=eredivisie', status: 200 },
-  // The page with every player who scored against a club (#727): Testdorp FC has nine, with
-  // and without the choice, a club without the card (Voorbeeld United has four matches) and
-  // an address that is not known.
+  // The page with every player who scored against a club (#727): Testdorp FC has more than
+  // five, with and without the choice, a club without the card (Voorbeeld United has four
+  // matches) and an address that is not known.
   { path: '/tegenstanders/testdorp-fc/doelpuntenmakers', status: 200 },
   { path: '/tegenstanders/testdorp-fc/doelpuntenmakers?competitie=eredivisie', status: 200 },
   { path: '/tegenstanders/testdorp-fc/doelpuntenmakers?competitie=onzin', status: 404 },

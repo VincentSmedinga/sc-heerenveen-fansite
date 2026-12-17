@@ -12012,4 +12012,5 @@
   - De sitemap gebruikt het aantal gespeelde wedstrijden van de lijst met clubs.
     Dat telt ook een gespeelde wedstrijd zonder uitslag, die `hasClubScorers` niet telt: in dat zeldzame geval staat een pagina in de sitemap die "niet gevonden" geeft.
     Alle clubs laden voor de sitemap is te veel voor deze grens.
+  - De bezoekteller telt de pagina niet, alleen de pagina van de club zelf (`withoutCount` in `src/visits.test.ts`).
   - De balk onder het menu markeert Tegenstanders, met een eigen route in `app/@subnav`; de balk "Op deze pagina:" is er niet, want de pagina heeft één kaart.
