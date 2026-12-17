@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, eq, isNotNull } from 'drizzle-orm'
 import { execFile } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
@@ -15,6 +15,8 @@ import {
   leagueResults,
   matches,
   matchGoals,
+  matchQuoteLimits,
+  matchQuotes,
   persons,
   playerPositions,
   players,
@@ -27,11 +29,13 @@ import {
 } from './schema.ts'
 import { seasonOf } from './season.ts'
 import {
+  madeUpForumThread,
   madeUpGoals,
   madeUpLeagueResults,
   madeUpMatches,
   madeUpOldMatches,
   madeUpPlayerStats,
+  madeUpReportMatch,
   madeUpSquad,
   realSources,
   removeTestSources,
@@ -927,6 +931,33 @@ describe('the made-up matches', () => {
     expect(rows.every((match) => match.season === '2026/27')).toBe(true)
     expect(await database.db.select().from(standings)).toHaveLength(6)
     expect(await database.db.select().from(leagueResults)).toHaveLength(madeUpLeagueResults(now).length)
+  })
+
+  it('puts a link to a thread and two made-up quotes at the first match of the Eredivisie, without an account, once', async () => {
+    await seedMatches(database.db, now)
+
+    const [match] = await database.db
+      .select()
+      .from(matches)
+      .where(and(eq(matches.competition, madeUpReportMatch.competition), eq(matches.round, madeUpReportMatch.round)))
+    const quotes = await database.db.select().from(matchQuotes)
+
+    expect(match?.forumThread).toBe(madeUpForumThread)
+    expect(quotes.map((quote) => [quote.matchId, quote.screenName, quote.addedBy])).toEqual([
+      [match?.id, 'Zuidtribune', null],
+      [match?.id, 'Thialfjochie', null],
+    ])
+    expect(quotes.every((quote) => quote.text.length <= matchQuoteLimits.text)).toBe(true)
+    expect(
+      [madeUpForumThread, ...quotes.map((quote) => quote.url)].every((url) =>
+        url.startsWith('https://forum.heerenveen.org/'),
+      ),
+    ).toBe(true)
+    expect(await database.db.select().from(matches).where(isNotNull(matches.forumThread))).toHaveLength(1)
+
+    await seedMatches(database.db, now)
+
+    expect(await database.db.select().from(matchQuotes)).toHaveLength(2)
   })
 
   it('puts six made-up matches of the old fansite in old seasons, five of them without a time', async () => {
