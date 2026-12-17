@@ -1,11 +1,11 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { clubs, matchAppearances, matches, matchReports, persons } from '@fansite/db/schema'
+import { clubs, matchAppearances, matches, matchGoals, matchReports, persons } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { describeOpponentPersons, importOpponentPersons } from './link-opponent-persons.ts'
+import { describeOpponentGoals, describeOpponentPersons, importOpponentPersons } from './link-opponent-persons.ts'
 
 let database: TestDatabase
 
@@ -15,6 +15,15 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await database?.drop()
+})
+
+describe('describeOpponentGoals', () => {
+  it('says nothing when no goal was linked and none waits, else how many got a person and how many did not', () => {
+    expect(describeOpponentGoals({ linked: 0, unknown: 0 })).toEqual([])
+    expect(describeOpponentGoals({ linked: 23, unknown: 2 })).toEqual([
+      "Opponents' goals: 23 got a person through the page of the scorer, 2 left without (nobody has the page).",
+    ])
+  })
 })
 
 describe('describeOpponentPersons', () => {
@@ -82,5 +91,42 @@ describe('importOpponentPersons', () => {
         (row) => row.personId,
       ),
     ).toEqual([person?.id, null])
+  })
+
+  it('links a goal of the opponent through the page of the scorer, and says so once', async () => {
+    const [club] = await database.db.insert(clubs).values({ name: 'Ajax', slug: 'ajax' }).$returningId()
+    const [match] = await database.db
+      .insert(matches)
+      .values({
+        clubId: club?.id ?? 0,
+        competition: 'Eredivisie',
+        dateText: 'x',
+        goalsAgainst: 2,
+        goalsFor: 0,
+        home: false,
+        matchDate: '2006-10-28',
+        opponent: 'Ajax',
+        round: 'Speelronde 10',
+        season: '2006/07',
+        status: 'played',
+      })
+      .$returningId()
+    const matchId = match?.id ?? 0
+    const [person] = await database.db.insert(persons).values({ wikipediaPage: 'Een Scorer' }).$returningId()
+
+    await database.db.insert(matchGoals).values([
+      { matchId, minute: 17, ours: false, sourceName: 'Scorer', wikipediaPage: 'Een Scorer' },
+      { matchId, minute: 76, ours: false, sourceName: 'Onbekend', wikipediaPage: 'Pagina Zonder Persoon' },
+    ])
+
+    expect(await importOpponentPersons(database.db)).toContain(
+      "Opponents' goals: 1 got a person through the page of the scorer, 1 left without (nobody has the page).",
+    )
+    expect(
+      (await database.db.select().from(matchGoals).where(eq(matchGoals.matchId, matchId))).map((goal) => goal.personId),
+    ).toEqual([person?.id, null])
+    expect(await importOpponentPersons(database.db)).toContain(
+      "Opponents' goals: 0 got a person through the page of the scorer, 1 left without (nobody has the page).",
+    )
   })
 })

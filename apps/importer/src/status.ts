@@ -152,6 +152,7 @@ export async function showStatus(
     await showPlayerList(db, write)
     await showDoublePlayers(db, write)
     await showPlayersWithoutPerson(db, write)
+    await showOpponentGoalsWithoutPerson(db, write)
     await showPersonData(db, write)
     await showOpponentGoals(db, write)
     await showFormations(db, write)
@@ -362,6 +363,37 @@ async function showOpponentGoals(db: Database, write: (line: string) => void): P
   }
   for (const { against, for: forUs, name } of report.names) {
     write(`  ${printable(name)}: against us ${against.join(', ')}; for us ${forUs.join(', ') || 'none'}`)
+  }
+}
+
+/**
+ * Names each season that has goals of an opponent without a person, as "N of M" (#918): how
+ * many have the page of the scorer (the importer links those as soon as a person has the page),
+ * how many only a surname, and how many another name without a page. An own goal is no goal of
+ * the opponent. No line for a season where every goal has a person.
+ */
+async function showOpponentGoalsWithoutPerson(db: Database, write: (line: string) => void): Promise<void> {
+  const rows = await db
+    .select({
+      page: sql<number>`sum(${matchGoals.personId} is null and ${matchGoals.wikipediaPage} is not null)`,
+      season: matches.season,
+      surname: sql<number>`sum(${matchGoals.personId} is null and ${matchGoals.wikipediaPage} is null and ${matchGoals.sourceName} not like '% %')`,
+      total: sql<number>`count(*)`,
+      without: sql<number>`sum(${matchGoals.personId} is null)`,
+    })
+    .from(matchGoals)
+    .innerJoin(matches, eq(matches.id, matchGoals.matchId))
+    .where(and(eq(matchGoals.ours, false), eq(matchGoals.ownGoal, false)))
+    .groupBy(matches.season)
+    .orderBy(desc(matches.season))
+
+  for (const { page, season, surname, total, without } of rows) {
+    if (Number(without) > 0) {
+      write(
+        `Opponent goals without a person ${season}: ${Number(without)} of ${Number(total)}: ${Number(page)} with a page, ` +
+          `${Number(surname)} with a surname only, ${Number(without) - Number(page) - Number(surname)} with another name and no page`,
+      )
+    }
   }
 }
 

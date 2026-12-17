@@ -3,9 +3,23 @@
 // and this file is the step of the hourly import and the lines for its log. The step runs
 // after the steps that make persons, and a second run finds nothing left to link.
 import type { Database } from '@fansite/db/client'
-import type { OpponentPersonCounts } from '@fansite/db/opponent-persons'
+import type { OpponentGoalCounts, OpponentPersonCounts } from '@fansite/db/opponent-persons'
 
-import { linkOpponentPersons } from '@fansite/db/opponent-persons'
+import { linkOpponentGoals, linkOpponentPersons } from '@fansite/db/opponent-persons'
+
+/**
+ * The line for the log about the goals of the opponent that got their person through the page
+ * of the scorer (#918). It says nothing when no goal was linked and none waits for a person.
+ */
+export function describeOpponentGoals({ linked, unknown }: OpponentGoalCounts): string[] {
+  if (linked + unknown === 0) {
+    return []
+  }
+
+  return [
+    `Opponents' goals: ${linked} got a person through the page of the scorer, ${unknown} left without (nobody has the page).`,
+  ]
+}
 
 /**
  * The line for the log: how many rows got a person through a goal, through the name and through
@@ -33,7 +47,11 @@ export function describeOpponentPersons(counts: OpponentPersonCounts): string[] 
  */
 export async function importOpponentPersons(db: Database): Promise<string[]> {
   try {
-    return describeOpponentPersons(await linkOpponentPersons(db))
+    // The goals first: a goal that points to a row of the opponent gives that row its person.
+    return [
+      ...describeOpponentGoals(await linkOpponentGoals(db)),
+      ...describeOpponentPersons(await linkOpponentPersons(db)),
+    ]
   } catch (error) {
     return [`Opponents' players: warning, no persons linked: ${error instanceof Error ? error.message : String(error)}`]
   }
