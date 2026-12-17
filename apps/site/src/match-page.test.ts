@@ -43,6 +43,7 @@ const cup = (): MatchPageData => ({
   opponent: 'Cupdorp',
   opponentComplete: true,
   penalties: { against: 3, for: 4 },
+  placesUnknown: false,
   players: [player(1, true, 1), player(2, true, 2), player(3, true, 12, false), player(12, false, 1)],
   substitutions: [{ inId: 3, minute: 100, outId: 2, stoppageMinutes: null }],
 })

@@ -1,4 +1,4 @@
-import { oldSiteReportSource } from '@fansite/db/schema'
+import { oldSiteReportSource, statsApiReportSource } from '@fansite/db/schema'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -555,6 +555,19 @@ describe('the page of a match', () => {
     expect(text).not.toContain('komen van de sc Heerenveen Fansite')
     expect(text).toContain('Wikipedia')
     expect(text).toContain('CC BY-SA 4.0')
+  })
+
+  it('names TheStatsAPI under a report that comes from its files (#2174)', async () => {
+    const reported = reportedMatch()
+
+    reported.stored.report.source = statsApiReportSource
+    vi.mocked(getPublicReport).mockResolvedValue(reported)
+
+    const text = plain(await render())
+
+    expect(text).toContain('Bron: TheStatsAPI.')
+    expect(text).toContain('Onze uitslagen en doelpunten zijn ook CC BY-SA 4.0.')
+    expect(text).not.toContain('Onze wedstrijdgegevens')
   })
 
   it('names no source for the records when the report has none: they are ours', async () => {

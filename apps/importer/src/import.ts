@@ -41,6 +41,10 @@
 // Before any of them it checks that the database has every migration of this version (see
 // `checkMigrations`), and stops with exit code 1 and one line when it doesn't.
 //
+// With `--match-reports` it writes match reports of 2025/26 from the files of TheStatsAPI in
+// the folder of `THESTATSAPI_FOLDER` (`pnpm run import:match-reports`); `--dry-run` writes
+// nothing.
+//
 // With `--changes` it lists the changes of a match that wait for a decision, and with
 // `--changes accept 12` or `--changes reject all` it decides them (`pnpm run import:changes`).
 import { readDatabaseEnv } from '@fansite/db/env'
@@ -53,6 +57,7 @@ import { runChangesCommand } from './import-changes.ts'
 import { runClubNumbersCommand } from './import-club-search.ts'
 import { runStadiumsCommand } from './import-club-stadiums.ts'
 import { runImport } from './import-feeds.ts'
+import { matchReportsUsage, runMatchReportsImport } from './import-match-reports.ts'
 import { oldSiteUsage, runOldSiteImport, runOldSiteReport } from './import-old-site.ts'
 import { fromSeasonUsage, runSeasonImport, runSeasonsImport, seasonUsage } from './import-season.ts'
 import { fromSquadUsage, runSquadImport, runSquadsImport, squadUsage } from './import-squads.ts'
@@ -73,6 +78,7 @@ const { positionals, values } = parseArgs({
     'from-season': { type: 'boolean' },
     'from-squad': { type: 'boolean' },
     'item-clubs': { type: 'boolean' },
+    'match-reports': { type: 'boolean' },
     'old-site': { type: 'boolean' },
     report: { type: 'boolean' },
     season: { type: 'boolean' },
@@ -93,6 +99,7 @@ const modes = [
   fromSeason,
   fromSquad,
   values['item-clubs'],
+  values['match-reports'],
   values['old-site'],
   values.season,
   values.squad,
@@ -102,7 +109,7 @@ const modes = [
 ].filter(Boolean).length
 const wrongArguments =
   modes > 1 ||
-  (values['dry-run'] === true && values['old-site'] !== true) ||
+  (values['dry-run'] === true && values['old-site'] !== true && values['match-reports'] !== true) ||
   (values.report === true && (values['old-site'] !== true || values['dry-run'] === true)) ||
   (values.season === true ||
   fromSeason === true ||
@@ -114,7 +121,7 @@ const wrongArguments =
 
 if (wrongArguments) {
   console.error(
-    `Wrong arguments. ${seasonUsage}\n${fromSeasonUsage}\n${squadUsage}\n${fromSquadUsage}\n${tablesUsage}\n${oldSiteUsage}\nOr use --status alone, --old-site (alone, or with --dry-run or --report) alone, --completeness alone, --club-numbers alone, --fill-stadiums alone, --item-clubs alone, --changes, or no argument for the hourly import.`,
+    `Wrong arguments. ${seasonUsage}\n${fromSeasonUsage}\n${squadUsage}\n${fromSquadUsage}\n${tablesUsage}\n${oldSiteUsage}\n${matchReportsUsage}\nOr use --status alone, --old-site (alone, or with --dry-run or --report) alone, --completeness alone, --club-numbers alone, --fill-stadiums alone, --item-clubs alone, --changes, or no argument for the hourly import.`,
   )
   process.exit(2)
 }
@@ -165,8 +172,10 @@ process.exitCode = values.tables
                         ? await runClubNumbersCommand(DATABASE_URL)
                         : values['item-clubs']
                           ? await runItemClubsCommand(DATABASE_URL)
-                          : values['old-site']
-                            ? values.report
-                              ? await runOldSiteReport(DATABASE_URL)
-                              : await runOldSiteImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
-                            : await runImport(DATABASE_URL)
+                          : values['match-reports']
+                            ? await runMatchReportsImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
+                            : values['old-site']
+                              ? values.report
+                                ? await runOldSiteReport(DATABASE_URL)
+                                : await runOldSiteImport(DATABASE_URL, { dryRun: values['dry-run'] === true })
+                              : await runImport(DATABASE_URL)

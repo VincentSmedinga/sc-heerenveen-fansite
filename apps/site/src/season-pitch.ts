@@ -56,6 +56,7 @@ function counted(match: LineUpMatch): CountedMatch[] {
   const rows = parseFormation(match.formation)
 
   return match.reported &&
+    !match.placesUnknown &&
     rows !== null &&
     match.players.length === lineUpSize &&
     !(match.source !== null && sourcesWithoutPlaces.has(match.source))

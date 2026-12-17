@@ -717,6 +717,7 @@
   Eredivisie.nl en andere sites (verbieden scrapen).
 - **Later:** zie _De vier Europa League-wedstrijden van 2012/13 komen van de Engelse Wikipedia_ (3 november 2026): de taal geldt niet meer voor dit ene seizoen.
 - **Later:** sinds 9 november 2026 mag de import elke taal van Wikipedia lezen onder een geschikte CC-licentie; zie _Elke taal van Wikipedia mag, onder een geschikte CC-licentie_.
+- **Later:** de opstellingen, wissels en kaarten van 2025/26 komen eenmalig van TheStatsAPI; zie _TheStatsAPI is eenmalig een bron voor de wedstrijdverslagen van 2025/26_ (17 december 2026).
 
 ## Onze wedstrijdgegevens zijn CC BY-SA 4.0
 
@@ -728,6 +729,7 @@
   Of een tabel met feiten een bewerking is, is niet zeker, en deze keuze past bij ons open uitgangspunt.
 - **Alternatieven:** de gegevens onder de EUPL laten vallen (kan botsen met de licentie van Wikipedia).
   Een jurist laten beoordelen of de share-alike geldt (kost tijd en geld voor weinig winst).
+- **Later:** dit geldt niet voor de verslagen met de bron TheStatsAPI; zie _Wedstrijdverslagen met de bron TheStatsAPI vallen niet onder CC BY-SA 4.0_ (17 december 2026).
 
 ## Controles in plaats van een tweede bron
 
@@ -739,6 +741,7 @@
   Het beheer (#272) is de uitweg als Wikipedia lang fout blijft.
 - **Alternatieven:** de laatste goede versie van Wikipedia zelf vastzetten tot een mens ingrijpt.
   Elke wijziging eerst door iemand laten goedkeuren.
+- **Later:** TheStatsAPI is geen tweede bron die Wikipedia controleert; het vult voor 2025/26 alleen aan wat Wikipedia niet heeft (zie _TheStatsAPI is eenmalig een bron voor de wedstrijdverslagen van 2025/26_, 17 december 2026).
 
 ## De controles gelden op elk moment, ook midden in een speelronde
 
@@ -5605,3 +5608,55 @@
   De noot onder een selectie gaf bij elke lezing een waarschuwing, terwijl de club gezond was.
 - **Nadeel:** een kopje van een linie dat we niet kennen, valt ook zonder waarschuwing weg.
 - **Alternatieven:** alleen een cel die met een sterretje begint.
+
+## TheStatsAPI is eenmalig een bron voor de wedstrijdverslagen van 2025/26
+
+- **Datum:** 17 december 2026
+- **Besluit:** de opstellingen, wissels en kaarten van 2025/26 komen uit de bestanden van TheStatsAPI die er al zijn (#2174).
+  Er komt geen abonnement, en de importer roept de API niet aan.
+- **Waarom:** Wikipedia heeft die gegevens niet, en met de hand overnemen kost de redactie ongeveer een kwartier per wedstrijd.
+- **Alternatieven:** de verslagen met de hand invullen; een abonnement en een import die de API na een wedstrijd aanroept (kost geld, en we betalen nergens voor).
+
+## De gegevens van TheStatsAPI komen niet in de repository
+
+- **Datum:** 17 december 2026
+- **Besluit:** de gegevens komen in geen enkele vorm in de repository (#2174).
+  De stap leest ze uit de map in `THESTATSAPI_FOLDER`, op een computer of op de host.
+- **Waarom:** de repository is openbaar, en de voorwaarden verbieden publicatie in bulk als dataset.
+  Een bestand in een eigen vorm of een bestand met SQL bevat dezelfde feiten.
+- **Alternatieven:** een bestand per seizoen in de repository, zoals #1919 voor het jubileumboek beschrijft (kan botsen met de voorwaarden, en is niet terug te draaien); een pagina in het beheer om de bestanden te uploaden, of een besloten repository die de workflow leest (meer bouwwerk voor iets eenmaligs).
+
+## Wedstrijdverslagen met de bron TheStatsAPI vallen niet onder CC BY-SA 4.0
+
+- **Datum:** 17 december 2026
+- **Besluit:** deze verslagen tonen we onder de voorwaarden van TheStatsAPI (#2174).
+  De README's zeggen dat, en de bronvermelding onder zo'n wedstrijd noemt alleen de uitslagen en doelpunten onder CC BY-SA 4.0.
+- **Waarom:** onze licentie laat iedereen de gegevens overnemen, en de licentie van TheStatsAPI is niet overdraagbaar en verbiedt een sublicentie.
+  Tonen op onze eigen site staan de voorwaarden uitdrukkelijk toe.
+- **Alternatieven:** TheStatsAPI eerst om toestemming vragen en daarop wachten; de gegevens niet gebruiken.
+
+## Wat TheStatsAPI niet of half heeft, vullen we niet met een gok
+
+- **Datum:** 17 december 2026
+- **Besluit:** de stap vult niets in wat de bestanden niet zeker zeggen (#2174).
+  Het rugnummer van onze spelers komt uit onze selectie, dat van de tegenstander blijft leeg, en niemand is aanvoerder.
+  Een assist koppelen we alleen als het team één doelpunt maakte en precies één speler één assist heeft.
+  Een assist die zo leeg blijft, houdt het verslag niet op `bezig`.
+  Een naam van ons die niet past, is een fout.
+- **Waarom:** de rugnummers van de API zijn die van nu, en een verkeerd feit is erger dan een leeg veld.
+- **Alternatieven:** de rugnummers van de API overnemen; assists verdelen over de doelpunten in de volgorde van de tijdlijn.
+
+## Een wedstrijd met een verslag blijft zoals hij is, ook als TheStatsAPI iets anders zegt
+
+- **Datum:** 17 december 2026
+- **Besluit:** de stap vervangt alleen een verslag dat hij zelf maakte en dat geen redacteur heeft opgeslagen (#2174).
+- **Waarom:** de redactie gaat voor, en de vergelijking met vijf verslagen liet maar twee kleine verschillen zien.
+- **Alternatieven:** de verschillen aan een redacteur voorleggen, zoals bij Wikipedia (een nieuw scherm voor een eenmalige import).
+
+## Een gestaakte wedstrijd koppelt de stap op de dag waarop ze begon
+
+- **Datum:** 17 december 2026
+- **Besluit:** de lijsten van TheStatsAPI geven een gestaakte wedstrijd de dag waarop ze eindigde, `matches` de dag waarop ze begon (#2174).
+  De stap vertaalt die ene dag in een korte lijst in de code.
+- **Waarom:** zo blijft koppelen op datum streng, en mist de wedstrijd haar verslag niet.
+- **Alternatieven:** de wedstrijd overslaan en de redactie haar laten invullen; koppelen op tegenstander en uitslag zonder datum.

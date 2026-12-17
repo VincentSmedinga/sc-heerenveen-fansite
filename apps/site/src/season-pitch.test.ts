@@ -19,6 +19,7 @@ function lineUpsOf(matches: MadeUp[], known: Record<number, Partial<ReportedPlay
     return {
       competition: 'Eredivisie',
       formation: '4-2-3-1',
+      placesUnknown: false,
       reported: true,
       source: null,
       ...match,
@@ -109,6 +110,7 @@ describe('seasonPitchFigures', () => {
   it.each([
     ['the archive of the Fansite', { source: 'Oude fansite' }],
     ['the centenary book', { source: centenaryBookReportSource }],
+    ['places that are not known, as of TheStatsAPI', { placesUnknown: true }],
     ['a report that is not klaar', { reported: false }],
     ['a formation the pitch can’t draw', { formation: '4-4' }],
     ['no formation', { formation: null }],

@@ -7,6 +7,7 @@ export function lineUps(count: number, competition: LineUpMatch['competition'] =
     competition,
     formation: '4-2-3-1',
     id: index + 1,
+    placesUnknown: false,
     players: Array.from({ length: 11 }, (_, place) => {
       const playerId = place === 7 && index >= count - 2 ? 12 : place + 1
 

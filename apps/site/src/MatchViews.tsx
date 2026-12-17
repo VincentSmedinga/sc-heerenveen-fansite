@@ -1394,12 +1394,15 @@ export function ScoreCountsView({
  * which can't be so with data that came from the importer.
  */
 export function SourceCredit({
+  data,
   edited,
   pages,
   season,
   source = 'wikipedia',
   squad,
 }: {
+  /** What of the page is under the licence, when it is not all of the match data. */
+  data?: string | undefined
   edited: boolean
   pages: PublicWikipediaPage[]
   season: string
@@ -1444,6 +1447,7 @@ export function SourceCredit({
     <Card as="div" surface="transparent">
       <WikipediaCredit
         {...(squadPages.length > 0 ? { data: 'gegevens' } : {})}
+        {...(data === undefined ? {} : { data })}
         archive={source !== 'wikipedia'}
         edited={edited}
         pages={[first, ...rest]}

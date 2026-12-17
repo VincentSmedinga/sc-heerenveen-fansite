@@ -35,6 +35,7 @@ import {
   persons,
   players,
   playerSeasonStats,
+  reportPlacesUnknown,
   statsCompetitions,
 } from './schema.ts'
 import { utcToAmsterdam } from './season.ts'
@@ -50,6 +51,8 @@ export type LineUpMatch = {
   /** Our formation in its report, such as `4-2-3-1`; null without a report or a formation. */
   formation: null | string
   id: number
+  /** Whether the order of the players says nothing about where they stood. */
+  placesUnknown: boolean
   /** Our starters in the order of the report; empty without a report. */
   players: LineUpPlayer[]
   /** Whether it has a report that is `klaar`. */
@@ -770,6 +773,7 @@ export async function readSeasonLineUps(db: ReportDatabase, season: string): Pro
       relativeSeason: relativeRow.season,
       reportStatus: matchReports.status,
       rowId: players.id,
+      savedBy: matchReports.savedBy,
       searchTerm: shownSearchTerm(),
       slug: persons.slug,
       source: matchReports.source,
@@ -801,6 +805,7 @@ export async function readSeasonLineUps(db: ReportDatabase, season: string): Pro
       competition: row.competition,
       formation: row.formation,
       id: row.id,
+      placesUnknown: reportPlacesUnknown(row),
       players: [],
       reported: row.reportStatus === 'klaar',
       source: row.source,

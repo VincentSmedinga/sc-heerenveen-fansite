@@ -1,7 +1,7 @@
 import type { ReportedMatch, ReportedPersonName, ReportedPlayerName, ReportPhase } from '@fansite/db/match-reports'
 import type { MatchHeaderFact, MatchPlayerName } from '@fansite/design-system'
 
-import { oldSiteReportSource } from '@fansite/db/schema'
+import { oldSiteReportSource, reportPlacesUnknown } from '@fansite/db/schema'
 import { capitaliseName } from '@fansite/shared/player-name'
 
 import type { MatchPageData } from './match-page'
@@ -91,6 +91,7 @@ export function matchPageDataOf(
       match.penaltiesFor !== null && match.penaltiesAgainst !== null
         ? { against: match.penaltiesAgainst, for: match.penaltiesFor }
         : null,
+    placesUnknown: reportPlacesUnknown(stored.report),
     ...(phase === undefined ? {} : { phase }),
     players: stored.appearances.map((player) => ({
       captain: player.captain,

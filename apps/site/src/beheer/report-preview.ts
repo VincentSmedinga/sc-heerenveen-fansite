@@ -281,6 +281,7 @@ export function previewDataOf(
     opponentColour: match.opponentColour ?? null,
     opponentComplete: values.tegenstander === 'ja',
     penalties: match.penalties,
+    placesUnknown: false,
     ...(match.phase === undefined ? {} : { phase: match.phase }),
     players,
     substitutions,

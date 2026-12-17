@@ -159,6 +159,17 @@ describe('MatchPitch', () => {
     expect(rosters[0]?.closest('details')).toBeNull()
   })
 
+  it('lists a team whose places are not known, with its formation, and draws no pitch', () => {
+    const { container } = render(
+      <MatchPitch headingLevel={3} ours={{ ...team('sc Heerenveen', '4-3-3'), placesUnknown: true }} />,
+    )
+
+    expect(container.querySelector('.hf-match-pitch-field')).toBeNull()
+    expect(container.querySelectorAll('.hf-match-pitch-roster-list li')).toHaveLength(11)
+    expect(container.querySelector('.hf-match-pitch-roster-formation')?.textContent).toContain('4-3-3')
+    expect(container.textContent).toContain('Waar de spelers van sc Heerenveen op het veld stonden, weten we niet')
+  })
+
   it('says under the pitch that the formation is not known, for a team that has none', () => {
     const { container, getByText } = renderPitch(team('sc Heerenveen', '4-3-3'), team('Testdorp FC', ''))
 

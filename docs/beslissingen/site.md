@@ -5634,6 +5634,7 @@
   Eerst zien wat er is, dan beslissen wat we eraan doen.
 - **Alternatieven:** alle formaties meetellen (een plaats in een rij van vier en in een rij van drie is niet te vergelijken); de lijst vanaf één wedstrijd (te veel toeval).
 - **Later:** de pagina staat sinds 16 november 2026 op `/beheer/spelers/kwaliteit/plaatsen` (#1305, zie _De kwaliteit van spelers en personen staat onder Spelers_).
+- **Later:** op 17 december 2026 tellen niet meer alle bronnen: een verslag van TheStatsAPI dat geen redacteur heeft opgeslagen, telt niet mee (zie _Een verslag van TheStatsAPI toont de opstelling als lijst, zonder veld_).
 
 ## De spelers van een opstelling gaan omhoog of omlaag, met de volgorde van de rijen als volgorde
 
@@ -11454,6 +11455,7 @@
 - **Waarom:** een plek betekent in elke formatie iets anders.
   Het archief van de Fansite en het jubileumboek geven de linie van een speler, niet of die links of rechts stond.
 - **Alternatieven:** alle formaties bij elkaar tellen; een veld per formatie; de opstellingen uit het archief laten meetellen met een waarschuwing; alleen de linies tonen.
+- **Later:** op 17 december 2026 tellen ook verslagen van TheStatsAPI die geen redacteur heeft opgeslagen niet mee, want hun volgorde zegt niet wie waar stond (zie _Een verslag van TheStatsAPI toont de opstelling als lijst, zonder veld_).
 
 ## De opstellingen van een seizoen komen met één vraag aan de database
 
@@ -11903,3 +11905,16 @@
   Het formulier op `/fans/inloggen` zelf blijft staan.
 - **Waarom:** op papier kun je ze niet versturen.
 - **Alternatieven:** de lege velden laten staan.
+
+## Een verslag van TheStatsAPI toont de opstelling als lijst, zonder veld
+
+- **Datum:** 17 december 2026
+- **Besluit:** zolang een verslag is zoals de stap het maakte (bron `TheStatsAPI`, zonder `saved_by`), toont de wedstrijdpagina de basis en de bank als lijst, met een zin dat de plaatsen op het veld niet bekend zijn (#2174).
+  De formatie staat op de pagina.
+  Zo een verslag telt niet mee in "Wie stond waar?".
+  Het telt ook niet mee in de lijst met vaste plaatsen en de quiz over de kant van spelers in het beheer.
+  De volgorde en de formaties blijven bewaard zoals het bestand ze geeft.
+  Slaat een redacteur het verslag op, dan gelden de gewone regels weer.
+- **Waarom:** de volgorde van de basisspelers in de bestanden zegt niet wie waar stond.
+  Het veld en "Wie stond waar?" lezen die volgorde als plaatsen, dus spelers zouden zelfs in een verkeerde linie staan.
+- **Alternatieven:** het veld tekenen met een opmerking dat de plaatsen niet kloppen (toont dan toch verkeerde feiten); de formaties niet bewaren.

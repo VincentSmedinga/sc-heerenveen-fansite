@@ -59,6 +59,12 @@ export type MatchPitchTeam = {
   /** The name of the team. */
   name: string
   /**
+   * Whether the order of `players` says nothing about where they stood. The team is then not on
+   * the pitch: a list under it names its players, with the formation and a sentence that says
+   * that the places are not known.
+   */
+  placesUnknown?: boolean | undefined
+  /**
    * The eleven players of the line-up in the order of the form: the goalkeeper first, then the
    * rows of the formation from the defence to the attack, each row from left to right.
    */
@@ -79,9 +85,11 @@ function Roster({ headingLevel, placed }: { headingLevel: Exclude<HeadingLevel, 
   return (
     <div className="hf-match-pitch-roster">
       <p className="hf-meta hf-match-pitch-note">
-        {hasFormation(formation)
-          ? `Voor ${team.name} past de formatie niet bij de spelers; de lijst hieronder toont de opstelling.`
-          : `Van ${team.name} hebben we de formatie niet; de spelers staan in de lijst hieronder.`}
+        {team.placesUnknown === true
+          ? `Waar de spelers van ${team.name} op het veld stonden, weten we niet; ze staan in de lijst hieronder.`
+          : hasFormation(formation)
+            ? `Voor ${team.name} past de formatie niet bij de spelers; de lijst hieronder toont de opstelling.`
+            : `Van ${team.name} hebben we de formatie niet; de spelers staan in de lijst hieronder.`}
       </p>
       <Heading appearance={4} level={headingLevel}>
         {team.name}
@@ -194,8 +202,9 @@ function Team({ extraTime, ours, placed }: { extraTime: boolean; ours: boolean; 
  * For a screen reader the pitch is a list for each team, "Opstelling <team>, <formation>", with
  * one sentence for each player in the order of the formation; everything drawn is hidden from
  * it. The pitch has no controls of its own. A team that was given but is not on the pitch has
- * a block under it: one sentence (the formation is not known, or it does not fit the number of
- * players), a heading and the list of its players, with a link for a player who has a page.
+ * a block under it: one sentence (the formation is not known, it does not fit the number of
+ * players, or the places of the players are not known),
+ * a heading and the list of its players, with a link for a player who has a page.
  * match-pitch.css gives it its look.
  */
 export const MatchPitch = ({
@@ -213,7 +222,7 @@ export const MatchPitch = ({
       ours: side,
       placed: {
         formation: team.formation,
-        layout: pitchLayout(team.formation, team.players.length, side),
+        layout: team.placesUnknown === true ? null : pitchLayout(team.formation, team.players.length, side),
         team,
       } satisfies Placed,
     }),

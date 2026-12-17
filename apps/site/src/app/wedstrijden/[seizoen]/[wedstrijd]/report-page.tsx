@@ -2,7 +2,7 @@ import type { ReportedMatch } from '@fansite/db/match-reports'
 import type { Metadata } from 'next'
 
 import { phaseOf } from '@fansite/db/match-reports'
-import { oldSiteReportSource } from '@fansite/db/schema'
+import { oldSiteReportSource, statsApiReportSource } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import {
   Card,
@@ -423,7 +423,14 @@ function ReportCredit({
         </Card>
       )}
       <EditorSources sources={editorSources.filter((added) => added.id === reported.match.id)} />
-      <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf([reported.match])} />
+      <SourceCredit
+        // The line-ups of TheStatsAPI are not under the licence of Wikipedia (#2174).
+        data={source === statsApiReportSource ? 'uitslagen en doelpunten' : undefined}
+        edited={data.edited}
+        pages={data.pages}
+        season={data.season}
+        source={sourceOf([reported.match])}
+      />
     </>
   )
 }
