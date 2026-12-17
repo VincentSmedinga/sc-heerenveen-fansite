@@ -13,7 +13,9 @@ import { LogInFields, useLogIn } from './LogInForm'
  * The way in on a page of Fans (issue 1660): what logging in is for, and the form of the page
  * to log in, so a fan asks for the link without going to another page first. After logging in
  * the fan comes back to `returnTo`. Inside the card of a game it stands under a rule. With
- * `card` it stands on its own, as a white card with the heading "Inloggen".
+ * `card` it stands on its own, as a white card with the heading "Inloggen". The rule or card
+ * and what is in it are left off paper, where the form can't be sent (issue 2167); what stands
+ * above them stays.
  */
 export function PageLogIn({
   before,
@@ -42,11 +44,12 @@ export function PageLogIn({
   const [{ error, failure }] = logIn
   const form = (
     <>
-      <Text>
+      <Text className="hf-screen-only">
         <Strong>{message}</Strong> {logInExplanation}
       </Text>
       <LogInFields
         beside={<Link href={signUpPaths.form}>Maak een account</Link>}
+        className="hf-screen-only"
         {...(idPrefix === undefined ? {} : { idPrefix })}
         logIn={logIn}
         returnTo={returnTo}
@@ -57,11 +60,11 @@ export function PageLogIn({
   const body =
     card === undefined ? (
       <>
-        <Rule />
+        <Rule className="hf-screen-only" />
         {form}
       </>
     ) : (
-      <Card aria-labelledby="inloggen">
+      <Card aria-labelledby="inloggen" className="hf-screen-only">
         <Heading id="inloggen" level={card}>
           Inloggen
         </Heading>

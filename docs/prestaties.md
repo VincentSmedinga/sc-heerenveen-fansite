@@ -238,6 +238,8 @@ De oude waarden kwamen uit de runs van 15 tot en met 22 november 2026.
 Sinds 6 december was de controle rood.
 Uit de bestanden `lighthouse-metrics` komen twee sprongen.
 We hebben niet per bestand gemeten waar ze vandaan komen.
+Ze verklaren maar een deel van de groei.
+Tussen 22 november en 6 december waren de pagina's al geleidelijk zwaarder geworden.
 
 - **Tussen 6 en 7 december:** ongeveer 2 KiB JavaScript erbij op elke pagina.
   Toen ging onder meer Next.js naar 16.5.0.

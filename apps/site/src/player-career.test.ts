@@ -201,15 +201,38 @@ describe('the career as periods', () => {
 })
 
 describe('the sentence above the career', () => {
-  it('says for how many seasons we have the line-ups', () => {
-    const complete = seasonOf('2003/04')
-    const partial = seasonOf('2004/05', {}, false)
+  const complete = seasonOf('2003/04')
+  const partial = seasonOf('2004/05', {}, false)
+  // A season with figures of Wikipedia and no report at all.
+  const none = seasonOf('2005/06', { reportedMatches: 0, source: 'wikipedia' }, false)
 
-    expect(careerCoverage([complete, partial, partial])).toBe(
-      'Van 1 van zijn 3 seizoenen hebben we de opstellingen. Van de andere alleen de doelpunten.',
+  it.each([
+    ['all complete', [complete, complete, complete], 'Van alle 3 seizoenen hebben we de opstellingen.'],
+    [
+      'some complete, the rest nothing',
+      [complete, none, none],
+      'Van 1 van zijn 3 seizoenen hebben we de opstellingen.',
+    ],
+    [
+      'complete, partial and nothing',
+      [complete, partial, none],
+      'Van 1 van zijn 3 seizoenen hebben we de opstellingen, en van 1 een deel ervan.',
+    ],
+    ['only partial', [partial, none], 'Van 1 van zijn 2 seizoenen hebben we een deel van de opstellingen.'],
+    ['all partial', [partial, partial], 'Van alle 2 seizoenen hebben we een deel van de opstellingen.'],
+    ['nothing', [none, none], 'Van zijn 2 seizoenen hebben we geen opstellingen.'],
+    ['one season, complete', [complete], 'Van zijn enige seizoen hebben we de opstellingen.'],
+    ['one season, partial', [partial], 'Van zijn enige seizoen hebben we een deel van de opstellingen.'],
+    ['one season, nothing', [none], 'Van zijn enige seizoen hebben we geen opstellingen.'],
+  ])('says for how many seasons we have the line-ups: %s', (_name, seasons, sentence) => {
+    expect(careerCoverage(seasons)).toBe(sentence)
+  })
+
+  it('goes by the reports of a season, not by where its figures are from', () => {
+    const wikipediaWithReports = seasonOf('2005/06', { reportedMatches: 45, source: 'wikipedia' }, false)
+
+    expect(careerCoverage([wikipediaWithReports])).toBe(
+      'Van zijn enige seizoen hebben we een deel van de opstellingen.',
     )
-    expect(careerCoverage([complete, complete])).toBe('Van alle 2 seizoenen hebben we de opstellingen.')
-    expect(careerCoverage([partial, partial])).toBe('Van zijn 2 seizoenen hebben we alleen de doelpunten.')
-    expect(careerCoverage([complete])).toBe('Van zijn enige seizoen hebben we de opstellingen.')
   })
 })

@@ -201,6 +201,9 @@ export default async function AdminPage() {
               <Tile href={matchesPath} icon="ball" level={2} title="Wedstrijden">
                 Vul wedstrijden in of verbeter ze.
               </Tile>
+              <Tile href="/beheer/spelers" icon="ball" level={2} title="Spelers">
+                Voeg spelers toe aan een seizoen en verbeter hun gegevens.
+              </Tile>
               <Tile href="/beheer/stadions" icon="ball" level={2} title="Stadions">
                 Beheer de stadions, hun namen en hun adres, en de thuisvelden van een club.
               </Tile>
@@ -221,7 +224,7 @@ export default async function AdminPage() {
             </Tile>
           ) : null}
           <Tile href="/beheer/mijn-account" icon="envelope" level={2} title="Mijn account">
-            {editor ? 'Bekijk je gegevens en kies of je de mail over Wikipedia krijgt.' : 'Bekijk je gegevens.'}
+            {editor ? 'Bekijk je gegevens en kies welke mails je krijgt.' : 'Bekijk je gegevens.'}
           </Tile>
         </Tile.Grid>
       </Page.Cell>

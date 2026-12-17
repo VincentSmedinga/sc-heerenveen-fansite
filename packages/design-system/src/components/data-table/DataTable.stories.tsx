@@ -850,22 +850,51 @@ const longNameRows = (names: string[]): DataTableRow[] =>
     return { ...row, display: <PlayerName country="NL" givenName={name} href={href} surname="" /> }
   })
 
+// The image of a card is a copy of it (CardShare) on a stage, widened before it is drawn.
+const inImage = async (card: Element, check: (stage: HTMLElement, copy: HTMLElement) => Promise<void>) => {
+  const copy = card.cloneNode(true) as HTMLElement
+  const stage = document.createElement('div')
+
+  keepOpenTables(card, copy)
+  copy.classList.add('hf-card-share-copy')
+  stage.className = 'hf-card-share-stage'
+  stage.append(copy)
+  card.after(stage)
+
+  try {
+    widenStage(stage)
+    await check(stage, copy)
+  } finally {
+    stage.remove()
+  }
+}
+
 export const MoreColumnsLongNames = meta.story({
   name: 'Een geopende tabel met lange namen',
   parameters: {
     docs: {
       description: {
         story:
-          'Met alle kolommen, geopend, zonder JavaScript of in een brede kaart, breekt een naam in de eerste kolom alleen tussen woorden of bij een streepje. Past de tabel dan niet, dan schuift hij opzij in zijn eigen vlak. Alleen een woord dat langer is dan de kaart, zoals een adres, breekt nog middenin. Met grote letters op een smalle plek staat een naam die niet naast zijn vlag past eronder, zodat het woord de hele breedte krijgt.',
+          'Met alle kolommen, geopend, zonder JavaScript of in een brede kaart, breekt een naam in de eerste kolom alleen tussen woorden of bij een streepje. Past de tabel dan niet, dan schuift hij opzij in zijn eigen vlak. Alleen een woord dat langer is dan de kaart, zoals een adres, breekt nog middenin. Op de afbeelding van een kaart (de knop "Maak een afbeelding van …") breekt ook zo’n woord niet: de afbeelding wordt dan breder. Met grote letters op een smalle plek staat een naam die niet naast zijn vlag past eronder, zodat het woord de hele breedte krijgt.',
       },
     },
   },
   play: async ({ canvas, canvasElement }) => {
+    await document.fonts.ready
+
+    // The image of a card that nobody opened keeps a name whole too, and gets wider for it.
+    const [, unopened] = canvasElement.querySelectorAll('.hf-card')
+
+    await inImage(unopened!, async (stage, copy) => {
+      await expect(brokenWords(copy.querySelectorAll('tbody th'))).toEqual([])
+      const block = copy.querySelector('.hf-table-scroll')!
+      await expect(block.scrollWidth).toBeLessThanOrEqual(block.clientWidth)
+      await expect(stage.offsetWidth).toBeGreaterThan(32 * 16)
+    })
+
     for (const button of canvas.getAllByRole('button', { name: /^Toon meer/ })) {
       await userEvent.click(button)
     }
-
-    await document.fonts.ready
 
     const [names, wide] = [...canvasElement.querySelectorAll<HTMLElement>('.hf-table-scroll')] as [
       HTMLElement,
@@ -891,26 +920,13 @@ export const MoreColumnsLongNames = meta.story({
     // The page does not scroll sideways.
     await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth)
 
-    // The image of a card is a copy of it (CardShare) on a stage. An image can't scroll, so
-    // with a table that was opened, as here, the names stay whole and the image gets wider.
-    const card = names.closest('.hf-card')!
-    const copy = card.cloneNode(true) as HTMLElement
-    const stage = document.createElement('div')
-    keepOpenTables(card, copy)
-    copy.classList.add('hf-card-share-copy')
-    stage.className = 'hf-card-share-stage'
-    stage.append(copy)
-    card.after(stage)
+    // An image can't scroll, so with a table that was opened, as here, every word stays whole.
+    await inImage(names.closest('.hf-card')!, async (_, copy) => {
+      const block = copy.querySelector('.hf-table-scroll')!
 
-    try {
-      widenStage(stage)
-      const [block] = copy.querySelectorAll<HTMLElement>('.hf-table-scroll')
-
-      await expect(brokenWords(block!.querySelectorAll('th, td'))).toEqual([])
-      await expect(block!.scrollWidth).toBeLessThanOrEqual(block!.clientWidth)
-    } finally {
-      stage.remove()
-    }
+      await expect(brokenWords(block.querySelectorAll('th, td'))).toEqual([])
+      await expect(block.scrollWidth).toBeLessThanOrEqual(block.clientWidth)
+    })
 
     // With normal letters the flag stays beside the name.
     const club = within(names).getByRole('rowheader', { name: /Heerenveen/ })

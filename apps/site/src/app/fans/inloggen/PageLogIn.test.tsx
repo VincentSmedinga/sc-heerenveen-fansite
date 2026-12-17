@@ -29,7 +29,9 @@ describe('the way in inside the card of a game', () => {
   it('is a rule, one paragraph that opens with the message, and the form, without a card or heading', () => {
     const html = show1()
 
-    expect(html).toMatch(/^<hr\/><p><strong>Log in om te proeven\.<\/strong> We mailen je een link en een code\.<\/p>/)
+    expect(html).toMatch(
+      /^<hr class="hf-screen-only"\/><p class="hf-screen-only"><strong>Log in om te proeven\.<\/strong> We mailen je een link en een code\.<\/p>/,
+    )
     expect(html).not.toContain('hf-card')
     expect(html).not.toMatch(/<h\d/)
     expect(html).toMatch(/name="terug"[^>]*value="\/fans\/proef"/)
@@ -47,7 +49,9 @@ describe('the way in inside the card of a game', () => {
     const folded = () => show1({ before: <p>Eerst dit.</p>, behind: 'Voorspellen' })
     const open = /<details[^>]* open=""/
 
-    expect(folded()).toMatch(/<summary>Voorspellen[^]*<\/summary>[^]*Eerst dit\.[^]*<hr\/>[^]*Log in om te proeven/)
+    expect(folded()).toMatch(
+      /<summary>Voorspellen[^]*<\/summary>[^]*Eerst dit\.[^]*<hr class="hf-screen-only"\/>[^]*Log in om te proeven/,
+    )
     expect(folded()).not.toMatch(open)
 
     show({ error: logInErrorMessages.empty, value: '' })
@@ -63,11 +67,21 @@ describe('the way in inside the card of a game', () => {
   })
 })
 
+describe('the way in on paper', () => {
+  it('leaves the block off, and keeps what stands above it', () => {
+    const html = show1({ before: <p>Eerst dit.</p> })
+
+    expect(html).toMatch(/^<p>Eerst dit\.<\/p><hr class="hf-screen-only"\/><p class="hf-screen-only">/)
+    expect(html).toMatch(/<p id="mislukt"[^>]*class="hf-notice hf-screen-only"/)
+    expect(html).toContain('<form class="hf-form hf-screen-only"')
+  })
+})
+
 describe('the way in on its own', () => {
   it('is a white card with the heading Inloggen and no rule', () => {
     const html = show1({ card: 2 })
 
-    expect(html).toMatch(/^<section class="hf-card" aria-labelledby="inloggen"><h2[^>]*>Inloggen<\/h2>/)
+    expect(html).toMatch(/^<section class="hf-card hf-screen-only" aria-labelledby="inloggen"><h2[^>]*>Inloggen<\/h2>/)
     expect(html).not.toContain('<hr')
   })
 

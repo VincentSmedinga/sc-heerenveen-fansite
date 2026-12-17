@@ -4789,6 +4789,8 @@
 - **Waarom:** de tabel geeft de getallen, de loopbaan het verhaal.
   Een supporter ziet zo wanneer een speler er was, met welk nummer en wat hij meemaakte, en we beweren niets over een eerste of laatste wedstrijd waarvan we de opstellingen niet hebben.
 - **Alternatieven:** het aantal wedstrijden en doelpunten per seizoen in de loopbaan herhalen (staat in de tabel); een moment voor elke wedstrijd waarin hij scoorde, en mijlpalen als zijn 100e wedstrijd (niet in dit issue).
+- **Later:** zie _De zin op de kaart Loopbaan telt alleen opstellingen, helemaal of voor een deel_ (16 december 2026, #2167).
+  De zin boven de lijst telt nu ook de seizoenen met een deel van de opstellingen.
 
 ## De pagina van een speler heeft tot drie kleine grafieken, en een grafiek met te weinig te zeggen ontbreekt
 
@@ -11810,6 +11812,8 @@
   Een oude mail mag dat niet half terugdraaien.
 - **Nadeel:** wie één versie van een verborgen verhaal wil tonen, moet met "Toon weer" het hele verhaal tonen.
 - **Alternatieven:** regels per verhaal, zoals in Berichten (veel meer werk, en "Niet plaatsen" bij één kop van een liveblog verbergt dan ook het latere verslag); Berichten "Toon weer" laten tonen bij elk onthouden verhaal (de versie komt dan toch op de site).
+- **Later:** zie _De pagina van een mail geeft voor elk verborgen verhaal een zin_ (#2167).
+  De ene zin hierboven is er dan een per verhaal.
 
 ## Een beslissing over een mail vergrendelt eerst alle verborgen verhalen
 
@@ -11851,6 +11855,7 @@
 - **Waarom:** de kop wisselt bij de aftrap niet van vorm.
 - **Alternatieven:** de lange datum houden, als "Zaterdag 21 november om 20:00".
 - **Nadeel:** de dag en de maand staan in de kop afgekort.
+- **Later:** de lijsten met wedstrijden zeggen voor een wedstrijd met een dag maar zonder tijd en datumtekst nu ook "zo 1 nov" (16 december 2026, #2167).
 
 ## De spellen van Fans schrijven de hele weekdag bij de deadline
 
@@ -11862,3 +11867,39 @@
   Een Tag en een melding zijn korte teksten met ruimte voor een heel woord, en dat helpt ook wie meekijkt.
   In een lijst staan de dagen onder elkaar, waar de korte vorm rustiger is.
 - **Alternatieven:** de hele dag ook in de lijsten op het scherm; de hele dag overal alleen voor een schermlezer.
+
+## De pagina van een mail geeft voor elk verborgen verhaal een zin
+
+- **Datum:** 16 december 2026
+- **Besluit:** heeft een regel alleen berichten van verborgen verhalen, dan zegt de pagina van een mail voor elk verhaal wanneer, door wie en waarom het is verborgen (#2167).
+  Het verhaal van de kop erboven komt eerst.
+  Dit vervangt de ene zin van #2157.
+- **Waarom:** twee verschillende verhalen met dezelfde kop staan op één regel, en anders zie je de tweede verberging niet.
+- **Alternatieven:** alleen de laatste verberging noemen.
+
+## Een moment zonder mail geeft "niet gevonden"
+
+- **Datum:** 16 december 2026
+- **Besluit:** het adres van een moment waarop er niets te mailen was, geeft "niet gevonden" (#2167).
+  Dat is een rij zonder verzendtijd en zonder berichten.
+  Een verstuurde mail waarvan de berichten weg zijn, houdt de zin daarover.
+- **Waarom:** er was nooit een mail.
+- **Alternatieven:** een pagina die zegt dat er niets te mailen was.
+
+## De zin op de kaart Loopbaan telt alleen opstellingen, helemaal of voor een deel
+
+- **Datum:** 16 december 2026
+- **Besluit:** de zin boven de loopbaan zegt van hoeveel seizoenen we de opstellingen hebben, helemaal of voor een deel (#2167).
+  Een deel betekent: minstens één wedstrijd van het seizoen heeft een verslag, maar niet elke (`reportedMatches`).
+  De zin noemt geen doelpunten of andere cijfers.
+- **Waarom:** "alleen de doelpunten" sprak de kaart Per seizoen tegen, die van zo'n seizoen ook opstellingen en minuten noemt.
+- **Alternatieven:** ook de cijfers van Wikipedia in de zin noemen.
+
+## Het blok om in te loggen en het contactformulier staan niet op papier
+
+- **Datum:** 16 december 2026
+- **Besluit:** het blok om in te loggen op de pagina's van Fans (`PageLogIn`) en het contactformulier staan niet op papier (#2167).
+  Van het blok vallen de zin, het formulier en de link "Maak een account" weg, met de lijn erboven of de kaart "Inloggen" en haar kop.
+  Het formulier op `/fans/inloggen` zelf blijft staan.
+- **Waarom:** op papier kun je ze niet versturen.
+- **Alternatieven:** de lege velden laten staan.

@@ -4,6 +4,7 @@ import type { TestDatabase } from '@fansite/db/test-database'
 import {
   adminUsers,
   auditLog,
+  clubs,
   doubtfulMailItems,
   doubtfulMails,
   hiddenStories,
@@ -239,6 +240,26 @@ describe('who may open the page and use it', () => {
     await logInAs('editor')
 
     await expect(page(999_999)).rejects.toThrow('not found')
+  })
+
+  it('is not there for a moment that had nothing to mail', async () => {
+    const [moment] = await database.db
+      .insert(doubtfulMails)
+      .values({ doneAt: new Date(), moment: '2026-12-13 15:00' })
+      .$returningId()
+
+    await logInAs('editor')
+
+    await expect(page(moment!.id)).rejects.toThrow('not found')
+  })
+
+  it('is there for a mail that is being sent, which has its lines already', async () => {
+    const mail = await addMail('2026-12-13 07:00', await doubtful('een'))
+
+    await database.db.update(doubtfulMails).set({ doneAt: null, sentAt: null })
+    await logInAs('editor')
+
+    expect(await render(mail)).toContain('Kop een')
   })
 
   it('changes nothing when it is opened, whatever the address says', async () => {
@@ -636,6 +657,40 @@ describe('a hidden story', () => {
     expect(sentences(await render(mail))).toEqual([])
   })
 
+  it('says of each hidden story of a line who hid it, when and why, the linked one first', async () => {
+    const { first, mail, userId } = await twoStories()
+    const [, second] = await itemsNow()
+    const earlier = new Date('2026-12-13T09:00:00Z')
+    const later = new Date('2026-12-13T10:00:00Z')
+
+    await hideStory(database.db, userId, first, 'Dubbel', earlier)
+    await hideStory(database.db, userId, second!.id, 'Reclame', later)
+
+    const html = await render(mail)
+    const said = (at: Date, reason: string) =>
+      `Het verhaal is verborgen op ${formatNewsTime(at, new Date())} door editor@example.org. Reden: ${reason}. Terugzetten doe je bij Berichten met “Toon weer”.`
+
+    expect(html).toContain('href="https://krant.test/een"')
+    expect(sentences(html)).toEqual([said(earlier, 'Dubbel'), said(later, 'Reclame')])
+    expect(buttonNames(html)).toEqual([])
+  })
+
+  it('says it once for the copies of one story at two sources of a publisher', async () => {
+    const paper = await addSource(database, 'tweede.test')
+
+    await database.db.update(sources).set({ publisher: 'Uitgever' }).where(eq(sources.id, ids.sourceId))
+    await database.db.update(sources).set({ publisher: 'Uitgever' }).where(eq(sources.id, paper.sourceId))
+
+    const first = await doubtful('een', { threadKey: 'verhaal', title: 'Zelfde kop' })
+    const second = await doubtful('twee', { threadKey: 'verhaal', title: 'Zelfde kop' }, paper)
+    const mail = await addMail('2026-12-13 07:00', first, second)
+    const userId = await logInAs('editor')
+
+    await hideStory(database.db, userId, first, 'Dubbel', new Date())
+
+    expect(sentences(await render(mail))).toHaveLength(1)
+  })
+
   it('"Herstellen" shows only the copy of the other story of a line', async () => {
     const { first, mail, userId } = await twoStories()
 
@@ -688,6 +743,37 @@ describe('a hidden story', () => {
 
     await redirectOf(() => submitDoubtfulUndo(mail, item))
     expect(await decided()).toEqual(['open'])
+  })
+
+  it('runs a decision again after a deadlock on the change of an item', async () => {
+    const item = await doubtful('een')
+    const mail = await addMail('2026-12-13 07:00', item)
+    const userId = await logInAs('editor')
+
+    let locked: () => void
+    const isLocked = new Promise<void>((resolve) => {
+      locked = resolve
+    })
+    // Holds the account of the editor, which the change of the item needs, and then asks for
+    // the item. It has changed more rows, so the database ends the decision and not this one.
+    const meanwhile = database.db.transaction(async (transaction) => {
+      await transaction
+        .insert(clubs)
+        .values(Array.from({ length: 20 }, (_, number) => ({ name: `Club ${number}`, slug: `deadlock-${number}` })))
+      await transaction.select({ id: adminUsers.id }).from(adminUsers).where(eq(adminUsers.id, userId)).for('update')
+      locked()
+      await untilOneWaits(database.pool)
+      await transaction.select({ id: items.id }).from(items).where(eq(items.id, item)).for('update')
+    })
+
+    await isLocked
+
+    await expect(redirectOf(() => submitDoubtfulApprove(mail, item))).resolves.toContain('gedaan=geplaatst')
+    await meanwhile
+    expect(await decided()).toEqual(['approved'])
+    expect(await logged()).toEqual(['item.approve'])
+
+    await database.db.delete(clubs)
   })
 
   // Whichever of the two gets to the database first, the story ends up hidden.

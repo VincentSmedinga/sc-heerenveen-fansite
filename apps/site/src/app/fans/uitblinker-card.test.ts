@@ -150,12 +150,20 @@ describe('reading the card of the Uitblinker for Fans', () => {
 
   it('adds the Uitblinker of the last match with a result, the same for a visitor and a supporter', async () => {
     const expected = {
-      count: '31 fans gaven cijfers.',
+      count: '31 fans gaven cijfers over de vorige wedstrijd.',
       star: { average: '7,8', line: 'Thuis tegen Sparta Rotterdam, 3–1', name: 'Dylan Vente' },
     }
 
     expect((await readUitblinkerCard(undefined, now))?.winner).toEqual(expected)
     expect((await readUitblinkerCard(supporter, now))?.winner).toEqual(expected)
+  })
+
+  it('says of one fan too that the grades were about the last match', async () => {
+    latestResult.mockResolvedValue({ ...latest, ratings: { players: [], supporters: 1 } })
+
+    expect((await readUitblinkerCard(undefined, now))?.winner?.count).toBe(
+      '1 fan gaf cijfers over de vorige wedstrijd.',
+    )
   })
 
   it('asks nothing of its own for a blocked account, which gets no button', async () => {
@@ -174,7 +182,9 @@ describe('reading the card of the Uitblinker for Fans', () => {
   it('has the number but no star when nobody had five grades', async () => {
     latestResult.mockResolvedValue({ ...latest, ratings: { players: [], supporters: 3 } })
 
-    expect((await readUitblinkerCard(undefined, now))?.winner).toEqual({ count: '3 fans gaven cijfers.' })
+    expect((await readUitblinkerCard(undefined, now))?.winner).toEqual({
+      count: '3 fans gaven cijfers over de vorige wedstrijd.',
+    })
   })
 
   it('leaves the card out and logs when the reading fails', async () => {

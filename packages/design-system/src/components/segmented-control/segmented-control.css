@@ -262,7 +262,9 @@
    * the other options go, and a group without a choice says nothing. Firefox does not
    * lay paper out again after a container query, so nothing here depends on one. The choice
    * has no transition here: from a dark screen its text turns dark on paper, and a browser
-   * that prints the start of that fade prints it almost white.
+   * that prints the start of that fade would print it almost white. That reason is not
+   * proven: the almost white seen in Safari came from the tool that chose the theme after the
+   * page had loaded. The rule does no harm, so it stays.
    */
   @media print {
     .hf-segmented-control {

@@ -1950,6 +1950,7 @@ De klikken op berichten (#292) staan er nog niet op: die komen als dat issue kla
 
 `/beheer/berichten/mail/<nummer>` (`src/app/beheer/berichten/mail`) toont de regels van één mail die de importer stuurde (#2091, zie _De mail over twijfelgevallen_ in de [README van de importer](../importer/README.md)).
 Hij is voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden".
+Ook het nummer van een moment waarop er niets te mailen was, geeft "niet gevonden" (#2167).
 
 - Per regel staan er de kop als link naar de bron, de bronnen, de tijd en de stand: open, op de site of niet geplaatst, met wie dat deed en wanneer.
   De link naar één regel heeft een anker, `#regel-<nummer van het bericht>`.
@@ -1960,7 +1961,7 @@ Hij is voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden".
   "Alles op de site zetten" en "Alles niet plaatsen" doen alleen de open regels van deze mail, en de melding zegt hoeveel er zijn overgeslagen.
   "Herstellen" draait een goedkeuring of "Niet plaatsen" terug.
 - Een verhaal dat een redacteur in Berichten verborg (`hidden_stories`), komt alleen terug met "Toon weer" daar (#2157).
-  Een regel met alleen berichten van zulke verhalen heeft geen knoppen, staat op "niet geplaatst" en zegt wanneer, door wie en waarom het verhaal is verborgen.
+  Een regel met alleen berichten van zulke verhalen heeft geen knoppen, staat op "niet geplaatst" en zegt voor elk van die verhalen wanneer, door wie en waarom het is verborgen (#2167).
   Heeft een regel ook berichten van een ander verhaal, dan gaan de kop, de link, de stand en de knoppen alleen over die.
 - De acties veranderen alleen berichten die volgens `doubtful_mail_items` in de mail stonden, wat het formulier ook meestuurt (`src/beheer/doubtful-mail.ts`).
   Twee beslissingen over dezelfde mail gaan na elkaar.

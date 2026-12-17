@@ -222,23 +222,12 @@ export async function PreviewPage({ season: seizoen, slug }: { season: string; s
 }
 
 /**
- * The day and the kick-off, written as the head of the report of the same match writes them:
- * "za 21 nov 20:00". Without a kick-off it is the date text of the source, as the lists of
- * matches write it ("weekend 12–14 februari", "13 februari"), and without that text the weekday
- * and the day, "zo 1 nov".
- */
-function dayOf(match: ScheduledMatch['match'], now: Date) {
-  const withoutTime = match.kickoffAt === null && match.dateText === null
-
-  return matchMoment(match, now, { inHeader: true, withoutTime })
-}
-
-/**
  * The facts under the clubs: the competition, the round, the day with the kick-off, the
  * stadium and the referee, the last two when we have them.
  */
 function factsOf(match: ScheduledMatch['match'], now: Date): MatchHeaderFact[] {
-  const day = dayOf(match, now)
+  // The day and the kick-off, written as the head of the report of the same match writes them.
+  const day = matchMoment(match, now, { inHeader: true })
   const facts: MatchHeaderFact[] = [
     { label: 'Competitie', value: match.competition },
     { label: 'Ronde', value: match.round },

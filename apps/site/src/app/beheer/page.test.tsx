@@ -146,6 +146,7 @@ describe('the admin', () => {
       '<a class="hf-tile-link" href="/beheer/artikelen">Artikelen</a>',
       '<a class="hf-tile-link" href="/beheer/fantest">Fantest</a>',
       '<a class="hf-tile-link" href="/beheer/wedstrijden">Wedstrijden</a>',
+      '<a class="hf-tile-link" href="/beheer/spelers">Spelers</a>',
       '<a class="hf-tile-link" href="/beheer/stadions">Stadions</a>',
       '<a class="hf-tile-link" href="/beheer/clubs">Clubs</a>',
       '<a class="hf-tile-link" href="/beheer/bezoek">Bezoek</a>',
@@ -164,6 +165,21 @@ describe('the admin', () => {
 
     expect(links(tileList(html))).toContain('<a class="hf-tile-link" href="/beheer/fantest">Fantest</a>')
     vi.unstubAllEnvs()
+  })
+
+  it.each([
+    ['author', false, 'Bekijk je gegevens.'],
+    ['editor', true, 'Bekijk je gegevens en kies welke mails je krijgt.'],
+    ['owner', true, 'Bekijk je gegevens en kies welke mails je krijgt.'],
+  ])('shows the role %s the tiles Spelers and Mijn account as it may use them', async (role, players, account) => {
+    requireRole.mockResolvedValue({ email: 'jelle@example.org', firstName: '', role, userId: 1 })
+
+    const html = renderToStaticMarkup(await AdminPage())
+    const tiles = tileList(html)
+
+    expect(links(tiles)?.includes('<a class="hf-tile-link" href="/beheer/spelers">Spelers</a>')).toBe(players)
+    expect(tiles.includes('Voeg spelers toe aan een seizoen en verbeter hun gegevens.')).toBe(players)
+    expect(tiles).toContain(account)
   })
 
   it('shows the owner the accounts as well', async () => {

@@ -126,10 +126,9 @@
   }
 
   /*
-   * With a table that the visitor opened, words, dates and numbers stay whole: a line breaks at
-   * a space or a hyphen only, and the stage is as wide as the table then needs (see
-   * openTables.ts). This is stronger than the rules for the image in data-table.css, which let
-   * a name break anywhere.
+   * With a table that the visitor opened, dates and numbers stay whole too, not only names
+   * (data-table.css): a line breaks at a space or a hyphen only, and the stage is as wide
+   * as the table then needs (see openTables.ts).
    */
   .hf-card-share-stage .hf-card-share-copy.hf-card-share-copy-open :is(.hf-data-table, .hf-bar-table) :is(th, td) {
     hyphens: manual;

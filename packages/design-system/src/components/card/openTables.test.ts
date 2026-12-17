@@ -90,10 +90,10 @@ describe('keepOpenTables', () => {
  * A stage with a copy of 464 pixels, and a block for each table. `overflow` says how much wider
  * a table is than its block when the copy is as wide as it is given.
  */
-const stageOf = (overflow: (copyWidth: number) => number[], marked = true) => {
+const stageOf = (overflow: (copyWidth: number) => number[], opened = true, inside = '') => {
   const tables = overflow(464).length
   const stage = cardOf(
-    `<div class="${marked ? openCopyClass : ''}">${'<div class="hf-table-scroll"><table></table></div>'.repeat(tables)}</div>`,
+    `<div class="hf-card-share-copy ${opened ? openCopyClass : ''}">${`<div class="hf-table-scroll"><table></table></div>`.repeat(tables)}${inside}</div>`,
   )
   const copy = stage.firstElementChild as HTMLElement
   const width = (element: HTMLElement, start: number) =>
@@ -149,15 +149,40 @@ describe('widenStage', () => {
     expect(copy.style.inlineSize).toBe('664px')
   })
 
-  it.each([
-    ['every table fits', () => [0], true],
-    ['the card has no opened table', (width: number) => [600 - width], false],
-  ])('leaves the stage as it is where %s', (_, overflow, marked) => {
-    const { copy, stage } = stageOf(overflow, marked)
+  it.each([true, false])('leaves the stage as it is where every table fits (opened: %s)', (opened) => {
+    const { copy, stage } = stageOf(() => [0], opened)
 
     widenStage(stage)
 
     expect(stage.style.inlineSize).toBe('')
     expect(copy.style.inlineSize).toBe('')
+  })
+
+  it('widens for a table that nobody opened too, so a name in it stays whole', () => {
+    const { copy, stage } = stageOf((width) => [600 - width], false)
+
+    widenStage(stage)
+
+    expect(copy.style.inlineSize).toBe('600px')
+    expect(stage.style.inlineSize).toBe('648px')
+  })
+
+  // jsdom knows no container queries, so a class that the test takes away stands for one.
+  const parts = ['hf-more-column', 'hf-data-table-fold-column', 'hf-table-legend-stop-closed']
+  const columns = parts.map((part) => `<p class="${part}">Beker</p>`).join('')
+  const narrow = `<style>${parts.map((part) => `.narrow .${part}`).join(', ')} { display: none }</style>`
+
+  it.each([
+    ['a table that nobody opened', false, 'none'],
+    ['an opened table', true, ''],
+  ])('keeps the columns that the image of %s has, or lets them unfold', (_, opened, display) => {
+    const { copy, stage } = stageOf((width) => [600 - width], opened, columns + narrow)
+    copy.classList.add('narrow')
+
+    widenStage(stage)
+
+    for (const part of parts) {
+      expect(copy.querySelector<HTMLElement>(`.${part}`)?.style.display, part).toBe(display)
+    }
   })
 })

@@ -11,11 +11,17 @@ import {
   items,
   sources,
 } from '@fansite/db/schema'
-import { and, asc, eq, inArray, or } from 'drizzle-orm'
+import { and, asc, eq, exists, inArray, isNotNull, or } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/mysql-core'
 
 import { accountName } from './account-name'
-import { approveItem, hideItem, showItem, unapproveItem } from './items'
+import {
+  approveInTransaction,
+  hideInTransaction,
+  showInTransaction,
+  type Transaction,
+  unapproveInTransaction,
+} from './items'
 import { retryOnDeadlock } from './retry-deadlock'
 
 // The page of a mail about doubtful items (issue 2091): the lines of the mail and the decisions
@@ -52,10 +58,10 @@ export type MailLine = {
   sources: string[]
   state: LineState
   /**
-   * The hide of the story, when every copy is of a story that an editor hid. The line then has
-   * no decision to make or to take back.
+   * The hide of each story, when every copy is of a story that an editor hid, the story of the
+   * linked copy first. The line then has no decision to make or to take back. Else empty.
    */
-  storyHide: null | StoryHideShown
+  storyHides: StoryHideShown[]
 }
 
 type MailCopy = {
@@ -75,8 +81,11 @@ type MailCopy = {
   url: string
 }
 
-/** When, by whom and why an editor hid a story, as the page says it. */
-type StoryHideShown = { hiddenAt: Date; hiddenByName: null | string; hiddenReason: string }
+/**
+ * When, by whom and why an editor hid a story, as the page says it, and which story: the same
+ * for every copy of one.
+ */
+type StoryHideShown = { hiddenAt: Date; hiddenByName: null | string; hiddenReason: string; story: string }
 
 /** The copy that says who approved a line that is on the site, when an editor did. */
 export function approvalOf(line: MailLine) {
@@ -135,12 +144,20 @@ export function decideOpenLines(db: Database, userId: number, mailId: number, de
   })
 }
 
-/** The mail with this number, or `undefined` when there is none. */
+/**
+ * The mail with this number, or `undefined` when there is none. A moment with nothing to mail
+ * has a row too, never sent and without lines: that is no mail. A mail that is being sent has
+ * its lines already.
+ */
 export async function findMail(db: Pick<Database, 'select'>, id: number) {
+  const lines = db
+    .select({ itemId: doubtfulMailItems.itemId })
+    .from(doubtfulMailItems)
+    .where(eq(doubtfulMailItems.mailId, doubtfulMails.id))
   const [mail] = await db
     .select({ id: doubtfulMails.id, moment: doubtfulMails.moment })
     .from(doubtfulMails)
-    .where(eq(doubtfulMails.id, id))
+    .where(and(eq(doubtfulMails.id, id), or(isNotNull(doubtfulMails.sentAt), exists(lines))))
 
   return mail
 }
@@ -199,7 +216,7 @@ export async function listMailLines(db: Pick<Database, 'select'>, mailId: number
       linked,
       sources: sourcesOfCopies(found).map((source) => source.name),
       state: stateOf(decidable),
-      storyHide: decidable.length === 0 ? linked.storyHide : null,
+      storyHides: decidable.length === 0 ? eachStory([linked, ...found]) : [],
     }
   })
 }
@@ -228,14 +245,14 @@ export function undoLine(
 
     for (const copy of decidableCopies(line.copies)) {
       if (line.state === 'hidden' && copy.hiddenReason === notPlacedReason) {
-        await showItem(transaction, userId, copy.id, now)
+        await showInTransaction(transaction, userId, copy.id, now)
 
         // An approval from before the hide would put it on the site again.
         if (copy.approvedAt !== null) {
-          await unapproveItem(transaction, userId, copy.id, now)
+          await unapproveInTransaction(transaction, userId, copy.id, now)
         }
       } else if (line.state === 'on-site' && copy.hiddenAt === null && copy.approvedAt !== null) {
-        await unapproveItem(transaction, userId, copy.id, now)
+        await unapproveInTransaction(transaction, userId, copy.id, now)
       }
     }
 
@@ -244,23 +261,30 @@ export function undoLine(
 }
 
 /** Approves or hides every visible copy of an open line that isn't of a hidden story. */
-async function apply(
-  transaction: Pick<Database, 'transaction'>,
-  userId: number,
-  line: MailLine,
-  decision: Decision,
-  now: Date,
-) {
+async function apply(transaction: Transaction, userId: number, line: MailLine, decision: Decision, now: Date) {
   for (const copy of decidableCopies(line.copies).filter((found) => found.hiddenAt === null)) {
     await (decision === 'approve'
-      ? approveItem(transaction, userId, copy.id, now)
-      : hideItem(transaction, userId, copy.id, notPlacedReason, now))
+      ? approveInTransaction(transaction, userId, copy.id, now)
+      : hideInTransaction(transaction, userId, copy.id, notPlacedReason, now))
   }
 }
 
 /** The copies that the page decides on: those that aren't of a story that an editor hid. */
 function decidableCopies(copies: readonly MailCopy[]) {
   return copies.filter((copy) => copy.storyHide === null)
+}
+
+/** The hide of each hidden story of these copies, one for each story, in the order given. */
+function eachStory(copies: readonly MailCopy[]) {
+  const hides = new Map<string, StoryHideShown>()
+
+  for (const { storyHide } of copies) {
+    if (storyHide !== null && !hides.has(storyHide.story)) {
+      hides.set(storyHide.story, storyHide)
+    }
+  }
+
+  return [...hides.values()]
 }
 
 /**
@@ -293,6 +317,9 @@ async function storyHides(db: Pick<Database, 'select'>, mailId: number) {
         hiddenReason: hiddenStories.hiddenReason,
       },
       id: items.id,
+      publisher: sources.publisher,
+      sourceId: sources.id,
+      threadKey: items.threadKey,
     })
     .from(doubtfulMailItems)
     .innerJoin(items, eq(doubtfulMailItems.itemId, items.id))
@@ -310,7 +337,12 @@ async function storyHides(db: Pick<Database, 'select'>, mailId: number) {
     // The latest comes last, so it is the one that stays in the map.
     .orderBy(asc(hiddenStories.hiddenAt))
 
-  return new Map(found.map(({ hide, id }) => [id, hide]))
+  return new Map(
+    found.map(({ hide, id, publisher, sourceId, threadKey }) => [
+      id,
+      { ...hide, story: JSON.stringify([threadKey, publisher ?? sourceId]) },
+    ]),
+  )
 }
 
 /**

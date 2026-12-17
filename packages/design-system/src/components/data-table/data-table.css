@@ -61,21 +61,28 @@
   }
 
   /*
-   * Where a table has to fit, a name breaks anywhere when it has to: in the image of a card
-   * (the copy of CardShare), because an image can't scroll, and in the small tables of a
+   * Where a table has to fit, a name breaks anywhere when it has to: in the small tables of a
    * DataTable.Group, which have no block that scrolls. Columns that wait behind the button
-   * "Toon meer" do the same (see below). The image of a card with a table that the visitor
-   * opened gets wider instead, and keeps its names whole (card-share.css).
+   * "Toon meer" do the same (see below).
    */
-  :is(.hf-card-share-copy, .hf-data-table-group) .hf-data-table :is(tbody th, thead th:first-child) {
+  .hf-data-table-group .hf-data-table :is(tbody th, thead th:first-child) {
     hyphens: auto;
     max-inline-size: none;
     overflow-wrap: anywhere;
   }
 
-  .hf-card-share-copy .hf-bar-table :is(tbody th, thead th:first-child) {
+  /*
+   * In the image of a card (the copy of CardShare) a name stays whole, also a word that is
+   * wider than the card: the cell has no largest width, and the image gets wider
+   * (openTables.ts).
+   */
+  .hf-card-share-copy :is(.hf-data-table, .hf-bar-table) :is(tbody th, thead th:first-child) {
     max-inline-size: none;
-    overflow-wrap: anywhere;
+  }
+
+  /* The name of a player in another cell sets `anywhere` itself (player-name.css). */
+  .hf-card-share-copy :is(.hf-data-table, .hf-bar-table) td .hf-player-name {
+    overflow-wrap: break-word;
   }
 
   /*
@@ -501,15 +508,19 @@
 
       /*
        * With columns behind the button the table fits its block, so it never scrolls: a name
-       * breaks anywhere when it has to, as in the image of a card (see the top of this file).
+       * breaks anywhere when it has to. Not in the image of a card (see the top of this file).
        */
-      .hf-data-table-more[data-ready]:not([data-open]) .hf-data-table :is(tbody th, thead th:first-child) {
+      .hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *)
+        .hf-data-table
+        :is(tbody th, thead th:first-child) {
         hyphens: auto;
         max-inline-size: none;
         overflow-wrap: anywhere;
       }
 
-      .hf-data-table-more[data-ready]:not([data-open]) .hf-bar-table :is(tbody th, thead th:first-child) {
+      .hf-data-table-more[data-ready]:not([data-open], .hf-card-share-copy *)
+        .hf-bar-table
+        :is(tbody th, thead th:first-child) {
         max-inline-size: none;
         overflow-wrap: anywhere;
       }

@@ -29,7 +29,7 @@ const failureId = 'mislukt'
  * The failure that is not about one field: the mail did not go, or too many messages came in.
  */
 const Failure = ({ failure }: { failure: 'limit' | 'send' }) => (
-  <Card aria-labelledby={`${failureId}-kop`} id={failureId} surface="soft" tabIndex={-1}>
+  <Card aria-labelledby={`${failureId}-kop`} className="hf-screen-only" id={failureId} surface="soft" tabIndex={-1}>
     <Heading id={`${failureId}-kop`} level={2}>
       {failure === 'send' ? 'Het versturen is niet gelukt.' : 'Er komen nu veel berichten binnen.'}
     </Heading>
@@ -44,7 +44,7 @@ const Failure = ({ failure }: { failure: 'limit' | 'send' }) => (
 
 // The form of the page Contact. It is a client component only to show what the server says: the
 // form is a plain POST that works without JavaScript, and with JavaScript the page doesn't
-// reload.
+// reload. It is left off paper, where it can't be sent (issue 2167).
 export function ContactForm() {
   const [state, action] = useActionState<ContactState, FormData>(sendContactMessage, emptyState)
   const { errors, failure, values } = state
@@ -69,9 +69,9 @@ export function ContactForm() {
 
   return (
     <>
-      <ErrorSummary errors={summary} id={summaryId} level={2} tabIndex={-1} />
+      <ErrorSummary className="hf-screen-only" errors={summary} id={summaryId} level={2} tabIndex={-1} />
       {failure === undefined ? null : <Failure failure={failure} />}
-      <Form action={action}>
+      <Form action={action} className="hf-screen-only">
         <Field error={errors.naam} id="naam" label="Naam" required={false}>
           <Input autoComplete="name" defaultValue={values.naam} name="naam" />
         </Field>

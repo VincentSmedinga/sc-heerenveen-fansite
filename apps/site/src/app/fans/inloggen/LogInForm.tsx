@@ -16,16 +16,19 @@ export const useLogIn = () => useActionState<LogInState, FormData>(requestLogIn,
 /**
  * The errors, the messages of the limits and the form itself. `beside` stands next to the
  * button, and under it where there is no room. `summaryLevel` is the level of the heading of
- * the list of errors, which is one under the heading above the form.
+ * the list of errors, which is one under the heading above the form. `className` goes on the
+ * list, the notice and the form.
  */
 export function LogInFields({
   beside,
+  className,
   idPrefix = '',
   logIn: [state, action],
   returnTo,
   summaryLevel = 2,
 }: {
   beside?: ReactNode
+  className?: string
   idPrefix?: string
   logIn: ReturnType<typeof useLogIn>
   returnTo: string | undefined
@@ -53,16 +56,17 @@ export function LogInFields({
   return (
     <>
       <ErrorSummary
+        className={className}
         errors={error === undefined ? [] : [{ id: fieldId, message: error }]}
         id={summaryId}
         level={summaryLevel}
         tabIndex={-1}
         title="Kijk nog even naar 1 ding"
       />
-      <Notice id={failureId} tabIndex={-1}>
+      <Notice className={className} id={failureId} tabIndex={-1}>
         {failure === 'limited' ? limitedMessage : failure === 'ceiling' ? failureMessage : null}
       </Notice>
-      <Form action={action}>
+      <Form action={action} className={className}>
         {returnTo === undefined ? null : <Input name={returnParameter} type="hidden" value={returnTo} />}
         <Field error={error} id={fieldId} label="E-mailadres">
           <Input
