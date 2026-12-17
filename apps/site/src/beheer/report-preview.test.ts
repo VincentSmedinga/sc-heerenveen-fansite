@@ -137,7 +137,8 @@ describe('the bench in the preview', () => {
   it('has the players on the bench who did not come on, as the page has them', () => {
     const { bench } = buildMatchPage(dataOf(values()))
 
-    expect(bench.ours.map((one) => one.shirtNumber)).toEqual([13])
+    // The form of the test has no substitution, so numbers 12 and 13 stay on the bench.
+    expect(bench.ours.map((one) => one.shirtNumber)).toEqual([12, 13])
   })
 })
 
