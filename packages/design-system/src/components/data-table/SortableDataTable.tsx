@@ -137,7 +137,7 @@ export const SortableDataTable = ({
             type="button"
           >
             {atEnd && arrow}
-            {label}
+            <span className="hf-data-table-sort-text">{label}</span>
             {!atEnd && arrow}
           </button>
         ) : (

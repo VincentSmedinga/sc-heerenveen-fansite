@@ -111,7 +111,7 @@ describe('TableScroll', () => {
     expect(measure('hf-data-table').measured).toEqual([{ anchor: '', measuring: false }])
   })
 
-  describe('with a cell that stays', () => {
+  describe('with a button that takes the focus', () => {
     // The names stay from 0 to 100, the block ends at 300, and the button, 24 wide with a ring
     // of 5 pixels, starts at `left`.
     const focusHeader = ({ keyboard, left, stays = true }: { keyboard: boolean; left: number; stays?: boolean }) => {
@@ -163,8 +163,15 @@ describe('TableScroll', () => {
       expect(focusHeader({ keyboard: false, left: 80 }).scroller.scrollLeft).toBe(200)
     })
 
-    it('leaves a table without a cell that stays, also for a button past the end of the block', () => {
-      expect(focusHeader({ keyboard: true, left: 290, stays: false }).scroller.scrollLeft).toBe(200)
+    it.each([
+      // Half past the end of the block, where a browser leaves it: on until its ring is in too.
+      { left: 290, scrollLeft: 219 },
+      // Half before the start of the block: back until the ring is in.
+      { left: -10, scrollLeft: 185 },
+      // Inside the block, ring and all: nothing moves.
+      { left: 100, scrollLeft: 200 },
+    ])('scrolls a table without a cell that stays for a button at $left (#2069)', ({ left, scrollLeft }) => {
+      expect(focusHeader({ keyboard: true, left, stays: false }).scroller.scrollLeft).toBe(scrollLeft)
     })
 
     it('leaves the table for a button in the cell that stays', () => {
