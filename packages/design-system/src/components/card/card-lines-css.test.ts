@@ -150,3 +150,30 @@ describe('the parts that draw their lines with the lines of the card', () => {
     expect(read('components/bar-chart/bar-chart.css')).toContain('stroke: var(--hf-colour-chart-line)')
   })
 })
+
+describe('the lines of the surfaces in dark, as the surfaces step from dark to light', () => {
+  it.each([
+    ['surface-soft', '6.68'],
+    ['surface', '6.21'],
+    ['surface-strong', '4.89'],
+    ['surface-warm', '3.68'],
+  ] as const)('gives the graphic line on %s %s:1', (name, ratio) => {
+    const line = role(`line-graphic-${name}`).dark
+
+    expect(contrast(line, role(`background-${name}`).dark).toFixed(2)).toBe(ratio)
+  })
+
+  it('makes the border of the warm surface blue-500 and its darker line blue-400', () => {
+    expect(role('border-surface-warm').dark).toBe(scale('blue-500'))
+    expect(role('line-darker-surface-warm').dark).toBe(scale('blue-400'))
+  })
+
+  it('keeps the border and the darker line of the other three surfaces', () => {
+    expect(role('border-surface').dark).toBe(scale('blue-700'))
+    expect(role('border-surface-soft').dark).toBe(scale('blue-700'))
+    expect(role('border-surface-strong').dark).toBe(scale('blue-600'))
+    expect(role('line-darker-surface').dark).toBe(scale('blue-600'))
+    expect(role('line-darker-surface-soft').dark).toBe(scale('blue-600'))
+    expect(role('line-darker-surface-strong').dark).toBe(scale('blue-500'))
+  })
+})

@@ -57,7 +57,7 @@ const meta = preview.meta({
           'Een kaart zet een blok van de pagina op een eigen vlak, met een rand en ronde hoeken. Zo staat elk blok los op de pagina.',
           'Het vlak zegt wat voor blok het is: wit voor de hoofdinhoud, sterk voor de mensen en organisaties achter de inhoud, zacht voor lijsten en records die erbij horen, warm voor iets opmerkelijks of een uitnodiging, en transparant voor een bronvermelding.',
           'Op een zoekpagina is wat filters of een zoekveld bevat warm, en zijn de andere kaarten wit, zacht of sterk.',
-          'Buurkaarten mogen dezelfde kleur hebben, en kleur is nooit het enige teken: in donker zijn zacht en wit gelijk, en warm en sterk ook.',
+          'Buurkaarten mogen dezelfde kleur hebben, en kleur is nooit het enige teken: in donker zijn de vier vlakken vier stappen van hetzelfde blauw, en hoe belangrijker het vlak, hoe lichter.',
           'Een kaart van een spel (Prognose, Uitblinker, Fjouwer of Fantest) krijgt met `game` een groot, zacht watermerk van dat spel in de rechteronderhoek; kies het alleen voor kaarten die bij een spel horen, en niet voor kaarten voor een account, een uitnodiging of een vraag van de Fantest. Op papier staat het watermerk er niet.',
           'Elk spel heeft een eigen kleur voor het watermerk en de koppen: Prognose rood, Uitblinker paars, Fjouwer groen en Fantest goudgeel. Een kaart van een spel is wit; geef haar alleen het zachte vlak als ze tussen de andere kaarten van haar spel moet opvallen. De naam, de tekening en de linktekst zeggen ook zonder kleur welk spel het is.',
           'Met `shareable` krijgt de kaart een knop die er een afbeelding van maakt, met het logo, het adres van de site, de datum en de bron; gebruik hem alleen voor cijfers en feiten, nooit voor het werk van journalisten.',
@@ -141,6 +141,36 @@ const renderSurfaces = () => (
 )
 
 export const Surfaces = meta.story({ name: 'Vier vlakken', render: renderSurfaces })
+
+// In dark the four surfaces are four steps of one blue, lighter as the card matters more. The
+// soft button on a warm card has the colour of the card, so its border and text show it.
+export const SurfacesDark = meta.story({
+  globals: { theme: 'dark' },
+  name: 'Vier vlakken in donker',
+  render: () => (
+    <Page.Body>
+      <Page.Main>
+        {surfaces.map(({ label, purpose, surface }) => (
+          <Card aria-labelledby={`dark-surface-${surface}`} key={surface} surface={surface}>
+            <Heading appearance={3} id={`dark-surface-${surface}`} level={2}>
+              {label}
+            </Heading>
+            <Text>{purpose}</Text>
+            {surface === 'warm' ? (
+              <Form action="/#uitnodiging" method="get">
+                <Button appearance="soft" type="submit">
+                  Doe mee
+                </Button>
+              </Form>
+            ) : (
+              newsItems
+            )}
+          </Card>
+        ))}
+      </Page.Main>
+    </Page.Body>
+  ),
+})
 
 // The lines in a card follow the card: the rows of the table, the outline of the disclosure and
 // the notice, and the axes of the chart take the colour of the surface they are on.

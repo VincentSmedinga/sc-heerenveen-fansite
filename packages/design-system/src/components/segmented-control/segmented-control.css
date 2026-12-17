@@ -78,7 +78,7 @@
     &::before,
     > :is(button, a)::before {
       background-color: var(--hf-colour-background-thumb);
-      border: 1px solid var(--hf-colour-border-input);
+      border: 1px solid var(--hf-colour-border-segmented);
       border-radius: 0.25rem;
       box-shadow: 0 1px 2px var(--hf-colour-shadow-thumb);
       box-sizing: border-box;
