@@ -3,15 +3,18 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import type { TestDatabase } from './test-database.ts'
 
-import { linkOpponentPersons } from './opponent-persons.ts'
+import { linkOpponentGoals, linkOpponentPersons } from './opponent-persons.ts'
 import * as personsModule from './persons.ts'
 import {
+  adminUsers,
   clubs,
   clubSquadPlayers,
   matchAppearances,
+  matchEdits,
   matches,
   matchGoals,
   matchReports,
+  personPages,
   persons,
   players,
 } from './schema.ts'
@@ -32,13 +35,16 @@ afterAll(async () => {
 beforeEach(async () => {
   for (const table of [
     'club_squad_players',
+    'match_edits',
     'match_goals',
     'match_appearances',
     'match_reports',
     'matches',
     'players',
+    'person_pages',
     'persons',
     'clubs',
+    'admin_users',
   ]) {
     await database.pool.query(`DELETE FROM ${table}`)
   }
@@ -286,5 +292,79 @@ describe('linkOpponentPersons (#1544)', () => {
     await database.db.delete(persons).where(eq(persons.id, person))
 
     expect(await personOf(row)).toBeNull()
+  })
+})
+
+describe('linkOpponentGoals (#918)', () => {
+  const addGoal = async (values: Partial<typeof matchGoals.$inferInsert>) => {
+    const [added] = await database.db
+      .insert(matchGoals)
+      .values({ matchId, ours: false, sourceName: 'Scorer', ...values })
+      .$returningId()
+
+    return added?.id ?? 0
+  }
+  const goalPerson = async (id: number) =>
+    (await database.db.select().from(matchGoals).where(eq(matchGoals.id, id)))[0]?.personId
+
+  it('gives a goal the person of its page, a goal with an unknown page nothing, and a goal with a person nothing new', async () => {
+    const [known] = await database.db.insert(persons).values({ wikipediaPage: 'Jan de Vries' }).$returningId()
+    const [other] = await database.db.insert(persons).values({ wikipediaPage: 'Piet Jansen' }).$returningId()
+    const [viaTitle] = await database.db.insert(persons).values({ wikipediaPage: 'Kees Bakker' }).$returningId()
+
+    await database.db.insert(personPages).values({ page: 'Cees Bakker', personId: viaTitle?.id ?? 0 })
+
+    const withPage = await addGoal({ wikipediaPage: 'Jan de Vries' })
+    const withTitle = await addGoal({ wikipediaPage: 'Cees Bakker' })
+    const unknown = await addGoal({ wikipediaPage: 'Niemand Bekend' })
+    const withoutPage = await addGoal({ sourceName: 'Jansen' })
+    const linked = await addGoal({ personId: other?.id, wikipediaPage: 'Jan de Vries' })
+
+    expect(await linkOpponentGoals(database.db)).toEqual({ linked: 2, unknown: 1 })
+    expect(await goalPerson(withPage)).toBe(known?.id)
+    expect(await goalPerson(withTitle)).toBe(viaTitle?.id)
+    expect(await goalPerson(unknown)).toBeNull()
+    expect(await goalPerson(withoutPage)).toBeNull()
+    expect(await goalPerson(linked)).toBe(other?.id)
+
+    // A second run has nothing left to link.
+    expect(await linkOpponentGoals(database.db)).toEqual({ linked: 0, unknown: 1 })
+  })
+
+  it('leaves a goal of ours, an own goal, a match with goals the editors changed and a title of the English Wikipedia', async () => {
+    await database.db.insert(persons).values({ wikipediaPage: 'Jan de Vries' })
+
+    const [english] = await database.db
+      .insert(persons)
+      .values({ englishTitle: true, wikipediaPage: 'John Smith' })
+      .$returningId()
+
+    await database.db.insert(personPages).values({ page: 'John Smith', personId: english?.id ?? 0 })
+
+    const ours = await addGoal({ ours: true, wikipediaPage: 'Jan de Vries' })
+    const own = await addGoal({ ownGoal: true, wikipediaPage: 'Jan de Vries' })
+    const englishGoal = await addGoal({ wikipediaPage: 'John Smith' })
+
+    expect(await linkOpponentGoals(database.db)).toEqual({ linked: 0, unknown: 1 })
+    expect([await goalPerson(ours), await goalPerson(own), await goalPerson(englishGoal)]).toEqual([null, null, null])
+
+    const [admin] = await database.db
+      .insert(adminUsers)
+      .values({ email: 'redactie@example.test', role: 'editor' })
+      .$returningId()
+
+    await database.db.insert(matchEdits).values({
+      beforeGoals: '[]',
+      beforeMatch: '{}',
+      editedAt: new Date('2026-12-17T10:00:00Z'),
+      editedBy: admin?.id ?? 0,
+      goalsEdited: true,
+      matchId,
+    })
+
+    const edited = await addGoal({ wikipediaPage: 'Jan de Vries' })
+
+    expect(await linkOpponentGoals(database.db)).toEqual({ linked: 0, unknown: 0 })
+    expect(await goalPerson(edited)).toBeNull()
   })
 })
