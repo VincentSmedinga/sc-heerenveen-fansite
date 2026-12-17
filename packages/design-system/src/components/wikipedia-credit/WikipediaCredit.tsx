@@ -63,6 +63,12 @@ export type WikipediaCreditProps =
          */
         edited?: boolean
         lead?: never
+        /**
+         * A sentence about a second source of the data, for the fold: it comes after the
+         * sentence about the licence and ends with its own full stop. The page writes it, so
+         * the component names no source.
+         */
+        otherSource?: string
         /** The Wikipedia pages the data comes from, at least one. */
         pages: [WikipediaCreditPage, ...WikipediaCreditPage[]]
         /**
@@ -84,6 +90,7 @@ export type WikipediaCreditProps =
        */
       lead?: string
       open?: never
+      otherSource?: never
       pages?: never
       readAt?: never
       readAtDateTime?: never
@@ -138,6 +145,7 @@ export const WikipediaCredit = ({
   data = 'wedstrijdgegevens',
   edited = false,
   lead = 'Bron:',
+  otherSource,
   pages,
   readAt,
   readAtDateTime,
@@ -190,6 +198,7 @@ export const WikipediaCredit = ({
           </>
         )}{' '}
         Onze {data} zijn ook CC BY-SA 4.0.
+        {otherSource === undefined ? null : ` ${otherSource}`}
         {archive ? ` Oudere wedstrijden komen van de ${archiveName}.` : ''}
         {edited ? ` ${editedSentence}` : ''}
         {wikidata ? (

@@ -4,6 +4,7 @@ import { cacheForKey } from './cache'
 import { type CompetitionChoice, competitionMembers, countsFor } from './competition'
 import { getDatabase } from './database'
 import { type ReportFigures } from './report-figures'
+import { hasStatsApiReport } from './stats-api-credit'
 
 /** How long the figures of a season are kept: a report is saved by hand, so they can wait. */
 const keptFor = 5 * 60 * 1000
@@ -22,6 +23,7 @@ async function loadFigures(key: string): Promise<ReportFigures> {
   const known = counted.filter((report) => report.reportStatus === 'klaar')
 
   return {
+    fromStatsApi: hasStatsApiReport(known.map((report) => report.reportSource)),
     goalsFor: known.reduce((total, report) => total + (report.goalsFor ?? 0), 0),
     known: known.length,
     maxMinutes: known.reduce((total, report) => total + (report.extraTime ? 120 : 90), 0),

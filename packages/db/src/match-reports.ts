@@ -213,7 +213,7 @@ export type SeasonMatchReport = Pick<
   | 'opponent'
   | 'round'
   | 'status'
-> & { reportStatus: MatchReportStatus | null }
+> & { reportSource: null | string; reportStatus: MatchReportStatus | null }
 
 /**
  * A report as it is stored: the report itself, the players, and the events in the order of the
@@ -404,6 +404,7 @@ export async function listSeasonReports(db: ReportDatabase, season: string): Pro
       kickoffAt: matches.kickoffAt,
       matchDate: matches.matchDate,
       opponent: matches.opponent,
+      reportSource: matchReports.source,
       reportStatus: matchReports.status,
       round: matches.round,
       status: matches.status,

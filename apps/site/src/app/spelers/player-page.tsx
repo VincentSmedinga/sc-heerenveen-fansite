@@ -48,6 +48,7 @@ import { getReportAddresses } from '#src/report-data'
 import { playersPath, type SearchParams } from '#src/season-page'
 import { seasonAddress } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
+import { statsApiCreditProps } from '#src/stats-api-credit'
 import { withBranch } from '#src/title'
 
 /**
@@ -244,7 +245,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
               {how === undefined ? null : <PlayerHowCard how={how} perMatch={perMatch} />}
             </>
           }
-          credit={<PlayerCredit page={page} />}
+          credit={<PlayerCredit fromStatsApi={facts?.fromStatsApi === true} page={page} />}
           matchHref={({ competition, round, season }) => asideAddresses.get(season)?.get(`${competition}|${round}`)}
         />
       </Page.Main>
@@ -312,10 +313,11 @@ function periodsText(periods: readonly { first: string; last: string }[]) {
 /**
  * The credit: Wikipedia with his article and the licence of our data, with the
  * sc Heerenveen Fansite when he played a season up to 2006/07. For a player whose article was
- * not read yet the time of reading falls away. A player without an article has only our own
- * data, so there is no credit.
+ * not read yet the time of reading falls away. When he stood in a report of TheStatsAPI
+ * the credit names it, and the licence is only for the results and goals (#2177). A player
+ * without an article has only our own data, so there is no credit.
  */
-function PlayerCredit({ page }: { page: PlayerPage }) {
+function PlayerCredit({ fromStatsApi, page }: { fromStatsApi: boolean; page: PlayerPage }) {
   const archive = page.seasons.some((season) => season <= lastArchiveSeason)
   const { readAt, wikipedia } = page
 
@@ -330,6 +332,7 @@ function PlayerCredit({ page }: { page: PlayerPage }) {
         data="spelersgegevens"
         edited={page.edited}
         pages={[{ href: wikipediaUrl(wikipedia.title, wikipedia.language), name: wikipedia.title }]}
+        {...statsApiCreditProps(fromStatsApi)}
         {...(readAt === undefined ? {} : { readAt: formatReadAt(readAt), readAtDateTime: readAt.toISOString() })}
       />
     </Card>

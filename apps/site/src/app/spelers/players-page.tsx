@@ -132,6 +132,7 @@ export async function PlayersPage({ season }: { season: string }) {
         {(data.matches.length > 0 || data.standings.length > 0 || squad.pages.length > 0) && (
           <SourceCredit
             edited={data.edited}
+            fromStatsApi={showsReports && figures.fromStatsApi === true}
             pages={data.pages}
             season={data.season}
             source={sourceOf(data.matches)}

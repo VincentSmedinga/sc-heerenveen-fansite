@@ -77,6 +77,18 @@ export const Edited = meta.story({
   render: (args) => inColumn(<WikipediaCredit {...args} />),
 })
 
+export const WithOtherSource = meta.story({
+  args: {
+    ...readAt,
+    data: 'uitslagen en doelpunten',
+    open: true,
+    otherSource: 'Opstellingen komen deels van een tweede bron.',
+    pages: [standings],
+  },
+  name: 'Met een zin over een tweede bron',
+  render: (args) => inColumn(<WikipediaCredit {...args} />),
+})
+
 export const Compact = meta.story({
   args: { compact: true },
   name: 'Korte vorm',

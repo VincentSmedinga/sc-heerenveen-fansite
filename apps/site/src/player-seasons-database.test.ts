@@ -11,6 +11,7 @@ import {
   persons,
   players,
   playerSeasonStats,
+  statsApiReportSource,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -165,6 +166,25 @@ describe('reading the seasons of a person', () => {
         season: '2003/04',
       },
     ])
+  })
+
+  it('says whether he stood in a report of TheStatsAPI', async () => {
+    const [{ insertId: personId }] = await database.db.insert(persons).values({ name: 'Verzonnen Veld' })
+    const [{ insertId: playerId }] = await database.db
+      .insert(players)
+      .values({ personId, searchTerm: 'veld', season: '2003/04', sourceName: 'Verzonnen Veld' })
+    const first = await match('2003/04', 1, 0)
+
+    await appear(first, playerId, 4)
+
+    expect((await readPlayerSeasonFacts(personId)).fromStatsApi).toBe(false)
+
+    const second = await match('2003/04', 2, 0, 'geen')
+
+    await database.db.insert(matchReports).values({ matchId: second, source: statsApiReportSource, status: 'klaar' })
+    await appear(second, playerId, 4)
+
+    expect((await readPlayerSeasonFacts(personId)).fromStatsApi).toBe(true)
   })
 
   it('has a substitution as a match he did not play to the end, and nothing for a person without a row', async () => {

@@ -20,6 +20,7 @@ import { cache } from 'react'
 
 import { type CompetitionChoice, countsFor, optionsOf } from './competition'
 import { getDatabase } from './database'
+import { hasStatsApiReport } from './stats-api-credit'
 
 /** A goal he scored for us: the match, and the minute when we know it. */
 export type CareerGoal = {
@@ -142,6 +143,8 @@ export type PlayerSeasonFacts = {
    * card Hoe hij speelde (#2008). A test that doesn't need them leaves them out.
    */
   clubMatches?: readonly ClubMatch[]
+  /** Whether any of his appearances in a report comes from a report of TheStatsAPI. */
+  fromStatsApi?: boolean
   /** His goals for us, without own goals: each goal once, whichever way it belongs to him. */
   goals: readonly {
     competition: Competition
@@ -386,6 +389,7 @@ export async function readPlayerSeasonFacts(personId: number): Promise<PlayerSea
         ...matchColumns,
         extraTime: matches.extraTime,
         id: matchAppearances.id,
+        source: matchReports.source,
         starter: matchAppearances.starter,
         status: matchReports.status,
       })
@@ -556,6 +560,7 @@ export async function readPlayerSeasonFacts(personId: number): Promise<PlayerSea
     assistGivers,
     assists,
     clubMatches: clubMatches.map(({ status, ...match }) => ({ ...match, finished: status === 'klaar' })),
+    fromStatsApi: hasStatsApiReport(appearances.map((appearance) => appearance.source)),
     goals: goals.map((goal) => ({
       competition: goal.competition,
       match: matchOf(goal),
