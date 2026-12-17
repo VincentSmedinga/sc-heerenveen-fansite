@@ -107,6 +107,28 @@ describe('the substitutes on the page of a match', () => {
   })
 })
 
+describe('the bench that did not come on, on the page of a match', () => {
+  it('stands under the substitutes of the team that has such a player, and nowhere else', () => {
+    const html = cardsOf(reportedMatch())
+
+    // Number 13 of ours sat on the bench and did not come on; the opponent's bench all came on.
+    expect(html).toContain('aria-label="Op de bank sc Heerenveen"')
+    expect(html).not.toContain('Op de bank Testdorp FC')
+    expect(html.match(/hf-match-substitutes-bench-label/gu)).toHaveLength(1)
+    expect(html.indexOf('Op de bank sc Heerenveen')).toBeGreaterThan(html.indexOf('Wissels sc Heerenveen'))
+  })
+
+  it('is not there when nobody on the bench stayed there', () => {
+    const reported = reportedMatch()
+
+    reported.stored.appearances = reported.stored.appearances.filter(
+      (player) => player.shirtNumber !== 13 || !player.ours,
+    )
+
+    expect(cardsOf(reported)).not.toContain('Op de bank')
+  })
+})
+
 describe('the links to the pages of players on the page of a match', () => {
   const html = cardsOf(reportedMatch())
   const links = [...html.matchAll(/<a [^>]*href="(\/spelers\/[^"]+)"/g)].map((match) => match[1])

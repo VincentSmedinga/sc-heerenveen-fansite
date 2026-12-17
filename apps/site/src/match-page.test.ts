@@ -356,6 +356,69 @@ describe('the substitutes', () => {
   })
 })
 
+describe('the bench that did not come on', () => {
+  /** A match with a bench for each team: some came on, some did not. */
+  const withBench = (): MatchPageData => ({
+    ...cup(),
+    players: [
+      player(1, true, 1),
+      player(2, true, 2),
+      player(3, true, 12, false),
+      player(4, true, 20, false),
+      player(5, true, null, false),
+      player(6, true, 15, false),
+      player(7, true, null, false),
+      player(12, false, 1),
+      player(13, false, 16, false),
+    ],
+  })
+
+  it('lists a player of the bench who did not come on, and not one who did', () => {
+    const { bench } = buildMatchPage(withBench())
+
+    expect(bench.ours.map((one) => one.name.givenName)).toEqual(['Speler 6', 'Speler 4', 'Speler 5', 'Speler 7'])
+    expect(bench.ours.map((one) => one.name.givenName)).not.toContain('Speler 3')
+  })
+
+  it('puts the bench on shirt number, and a player without a number last, in the order of the report', () => {
+    const { bench } = buildMatchPage(withBench())
+
+    expect(bench.ours.map((one) => one.shirtNumber)).toEqual([15, 20, null, null])
+    expect(bench.ours.slice(2).map((one) => one.name.givenName)).toEqual(['Speler 5', 'Speler 7'])
+  })
+
+  it('gives only the name and the shirt number of a player', () => {
+    expect(buildMatchPage(withBench()).bench.opponent).toEqual([
+      { name: { givenName: 'Speler 13', surname: '' }, shirtNumber: 16 },
+    ])
+  })
+
+  it('gives a team without a bench nothing', () => {
+    const { bench } = buildMatchPage(cup())
+
+    expect(bench.ours).toEqual([])
+    expect(bench.opponent).toEqual([])
+  })
+
+  it('does not list a starter, also not one who went off', () => {
+    expect(buildMatchPage(cup()).bench.ours).toEqual([])
+  })
+
+  it('leaves out the bench of an opponent whose side of the report is not complete', () => {
+    const changed = withBench()
+
+    changed.opponentComplete = false
+
+    expect(buildMatchPage(changed).bench.opponent).toBeUndefined()
+    expect(buildMatchPage(changed).bench.ours).toHaveLength(4)
+  })
+
+  it('has a bench in the made-up match of the tests: number 13 of ours', () => {
+    expect(built().bench.ours.map((one) => one.shirtNumber)).toEqual([13])
+    expect(built().bench.opponent).toEqual([])
+  })
+})
+
 describe('the shoot-out', () => {
   it('has no rounds for a match without kicks', () => {
     expect(built().series).toEqual([])

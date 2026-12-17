@@ -133,6 +133,15 @@ describe('the players in the preview', () => {
   })
 })
 
+describe('the bench in the preview', () => {
+  it('has the players on the bench who did not come on, as the page has them', () => {
+    const { bench } = buildMatchPage(dataOf(values()))
+
+    // The form of the test has no substitution, so numbers 12 and 13 stay on the bench.
+    expect(bench.ours.map((one) => one.shirtNumber)).toEqual([12, 13])
+  })
+})
+
 describe('the events in the preview', () => {
   const finished = values({
     doelpunt: [event('doelpunt', { minuut: '12', soort: 'gewoon', speler: 'wij-9' })],
