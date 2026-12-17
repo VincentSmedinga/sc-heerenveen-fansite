@@ -1705,7 +1705,7 @@ describe('the card Toeschouwers', () => {
 
     const html = await toeschouwers()
 
-    expect(html).toContain('Bron: Wikipedia')
+    expect(html).toContain('Bronnen')
     expect(html).not.toContain('schatting')
     expect(html).toContain('data-hf-card-share')
     expect(html).not.toMatch(/<script|<img/)

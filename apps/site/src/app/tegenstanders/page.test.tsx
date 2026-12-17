@@ -256,7 +256,7 @@ describe('the page /tegenstanders', () => {
   it('credits the Wikipedia pages of the seasons we have, with the licence', async () => {
     const html = await render()
 
-    expect(html).toContain('<summary>Bron: Wikipedia</summary>')
+    expect(html).toContain('<summary>Bronnen</summary>')
     expect(html).not.toMatch(/<details class="hf-meta hf-wikipedia-credit"[^>]* open/)
     expect(html).toContain('href="https://nl.wikipedia.org/wiki/Eredivisie_2022/23_(mannenvoetbal)"')
     expect(html).toContain('CC BY-SA 4.0')
@@ -267,7 +267,7 @@ describe('the page /tegenstanders', () => {
 
     const html = await render()
 
-    expect(html).toContain('<summary>Bron: Wikipedia en sc Heerenveen Fansite</summary>')
+    expect(html).toContain('Oudere wedstrijden komen van de sc Heerenveen Fansite.')
   })
 
   it('has no credit when the matches are all ours and no season has a page of Wikipedia', async () => {
@@ -276,7 +276,7 @@ describe('the page /tegenstanders', () => {
 
     const html = await render()
 
-    expect(html).not.toContain('Bron: ')
+    expect(html).not.toContain('Bronnen')
   })
 
   it('has Alle tegenstanders on the white surface in the main column, and the top 5 on the soft one in the side section', async () => {
@@ -306,8 +306,8 @@ describe('the page /tegenstanders', () => {
     const sidebar = sidebarOf(await render())
 
     expect(sidebar).toContain('aria-label="Het makkelijkst, het moeilijkst en de bron"')
-    expect(sidebar.indexOf('id="het-makkelijkst"')).toBeLessThan(sidebar.indexOf('Bron: Wikipedia'))
-    expect(mainOf(await render())).not.toContain('Bron: Wikipedia')
+    expect(sidebar.indexOf('id="het-makkelijkst"')).toBeLessThan(sidebar.indexOf('Bronnen'))
+    expect(mainOf(await render())).not.toContain('Bronnen')
   })
 
   it('ranks the clubs with five played matches on the average points, with the minimum and the matches it counts', async () => {

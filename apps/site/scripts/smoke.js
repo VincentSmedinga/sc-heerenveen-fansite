@@ -61,11 +61,11 @@ const changelogFile = path.resolve(import.meta.dirname, '../../../CHANGELOG.md')
 const releases = releasesOf(existsSync(changelogFile) ? readFileSync(changelogFile, 'utf8') : '', releaseNotes)
 
 // The credit of Wikipedia on a page of match data: a details that is closed (it has no `open`
-// attribute after its class), with "Bron: Wikipedia" in the summary, and the licence and the
+// attribute after its class), with "Bronnen" in the summary, and the licence and the
 // time of the last reading in the fold. A page that counts across all seasons also names the
 // archive of the old fansite, because the made-up matches of the seed include some of its own.
 const closedWikipediaCredit =
-  /<details class="hf-meta hf-wikipedia-credit"><summary>Bron: Wikipedia(?: en sc Heerenveen Fansite)?<svg.*?<\/svg><\/summary><p>Licentie: .*CC BY-SA 4\.0.*Laatst gelezen op/s
+  /<details class="hf-meta hf-wikipedia-credit"><summary>Bronnen<svg.*?<\/svg><\/summary><p>Wikipedia, licentie .*CC BY-SA 4\.0.*Laatst gelezen op/s
 
 // The layers of the design system, from weak to strong, as layers.css declares them. The build
 // must keep that order.
@@ -2508,7 +2508,7 @@ await withEmptyDatabase((database) =>
     assert.match(ownListClub, /<section class="hf-page-section"[^>]*aria-label="Het stadion en de bron"/)
     assert.match(
       ownListClub,
-      /<h2[^>]*id="stadion">.*href="#stadion">Stadion<span class="hf-icon-tail">s<.*tot 10 aug 2019<.*Sportpark Proefdorp.*10 aug 2019 t\/m 2019\/20<.*Stadion Tijdelijk.*Proefdorp speelde tijdelijk elders\..*vanaf 2020\/21<.*Sportpark Proefdorp.*Bron: /s,
+      /<h2[^>]*id="stadion">.*href="#stadion">Stadion<span class="hf-icon-tail">s<.*tot 10 aug 2019<.*Sportpark Proefdorp.*10 aug 2019 t\/m 2019\/20<.*Stadion Tijdelijk.*Proefdorp speelde tijdelijk elders\..*vanaf 2020\/21<.*Sportpark Proefdorp.*Bronnen/s,
     )
     // The same club has a list of names: "Eerder" comes from the list, with the period, and the
     // note is in the fold under it. The spellings of Wikipedia are not under the heading.

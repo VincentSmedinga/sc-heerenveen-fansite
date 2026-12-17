@@ -445,15 +445,15 @@ Een wedstrijd is een `Match` uit het designsysteem, de stand een `StandingsTable
 De aftrap staat in Nederlandse tijd (`src/match-format.ts`), zoals "zo 1 nov 14:30", met het jaar als dat niet dit jaar is.
 Is de aftrap nog niet bekend, dan staat er het weekend, zoals "weekend 12–14 februari", uit `date_text`; een uitslag heeft alleen de datum met het jaar, zoals "18 okt 2026", zonder weekdag.
 Onderaan de zijbalk staat de bronvermelding (`WikipediaCredit`) in een doorzichtige kaart (`Card` met `surface="transparent"`), zodat de tekst op één lijn staat met de tekst in de kaarten erboven.
-Ze staat dicht, op elke pagina en voor elk aantal pagina's: een `details` met een `summary` die "Bron: Wikipedia" zegt, zonder link.
+Ze staat dicht, op elke pagina en voor elk aantal pagina's: een `details` met een `summary` die "Bronnen" zegt, zonder link.
 De link naar de pagina van een stand heet "Eerste divisie 1992/93" als de titel van de pagina met "Eerste divisie" begint, en anders "Eredivisie 2026/27" (`creditName` in `src/match-format.ts`).
-Eén klik laat de licentie zien, een link naar elke pagina van Wikipedia die de import las, de tijd van de laatste keer lezen en de zin dat onze wedstrijdgegevens ook CC BY-SA 4.0 zijn.
-De bron is dus zonder klik te zien (principe 4 van de Redactie), en de rest is één klik verder.
+Eén klik noemt elke bron: Wikipedia eerst, met de licentie, een link naar elke pagina van Wikipedia die de import las, de tijd van de laatste keer lezen en de zin dat onze wedstrijdgegevens ook CC BY-SA 4.0 zijn.
+De regel "Bronnen" is zonder klik te zien (principe 4 van de Redactie), en de namen van de bronnen zijn één klik verder.
 Een pagina heeft één bronvermelding van wedstrijd- en spelersgegevens: die uitklap, en op de homepage de korte regel (#1120).
 Wedstrijden uit de gegevens van de sc Heerenveen Fansite zelf (1990 tot 2007, `data_source = 'oude-fansite'`) zijn onze eigen gegevens.
 `sourceOf` (`src/match-sources.ts`) leest de bron van de wedstrijden op de pagina of de kaart: Wikipedia, het archief of allebei.
 Het archief alleen geeft geen bronvermelding, ook niet in de afbeelding van een kaart.
-Allebei geeft `WikipediaCredit` met `archive`, dat beide noemt en in de uitklap zegt dat oudere wedstrijden van de sc Heerenveen Fansite komen.
+Allebei geeft `WikipediaCredit` met `archive`, dat in de uitklap zegt dat oudere wedstrijden van de sc Heerenveen Fansite komen.
 De zinnen over onze eigen gegevens (`edited`, en `wikidata` voor de pagina Spelers) staan in de uitklap, niet eronder.
 Onze bronnen heeft er de kaart "Wedstrijden, standen en spelers" voor (anker `wedstrijden-en-spelers`), zonder lijst van artikelen: die staan in de uitklap van elke pagina.
 Een pagina met pagina's van Wikipedia (voor de stand) noemt Wikipedia altijd.

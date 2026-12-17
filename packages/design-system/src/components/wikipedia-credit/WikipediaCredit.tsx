@@ -44,9 +44,10 @@ export type WikipediaCreditProps =
         | { readAt?: never; readAtDateTime?: never }
       ) & {
         /**
-         * Whether some of the matches come from the sc Heerenveen Fansite as well. The
-         * summary then names both, "Bron: Wikipedia en sc Heerenveen Fansite", and the fold
-         * says that the older matches are from the sc Heerenveen Fansite.
+         * Whether some of the matches come from the sc Heerenveen Fansite as well. The fold
+         * then says that the older matches are from the sc Heerenveen Fansite. The summary says
+         * "Bronnen" either way; the short form names both, "Bron: Wikipedia en sc Heerenveen
+         * Fansite".
          */
         archive?: boolean
         compact?: false
@@ -124,14 +125,14 @@ function bySeason(pages: readonly WikipediaCreditPage[]) {
 
 /**
  * The credit for data from Wikipedia. The full form is a `details` that is closed: it says
- * "Bron: Wikipedia", and one click or press shows the licence (CC BY-SA 4.0), a link to each
- * page the data comes from, the time of the last reading when it is known, and a sentence that
- * our own data from them are CC BY-SA 4.0 too: the match data, or what `data` names. It is
- * closed for one page as well as for fifty, so there is one form to learn and a long list,
- * such as that of the opponents, does not make the credit longer than the page. On paper the
- * full form is printed open. The short form
- * (`compact`) says only "Bron: Wikipedia", for a small card on a page that has the full form
- * elsewhere.
+ * "Bronnen", whatever the number of sources, and one click or press names each source:
+ * Wikipedia first, with its licence (CC BY-SA 4.0), a link to each page the data comes from,
+ * the time of the last reading when it is known, and a sentence that our own data from them
+ * are CC BY-SA 4.0 too: the match data, or what `data` names. It is closed for one page as
+ * well as for fifty, so there is one form to learn and a long list, such as that of the
+ * opponents, does not make the credit longer than the page. On paper the full form is printed
+ * open, with "Bronnen" as a heading. The short form (`compact`) says only "Bron: Wikipedia",
+ * for a small card on a page that has the full form elsewhere.
  * It is principle 4 of the Redactie ("Altijd de bron vermelden"), and it is a component so
  * that a page with Wikipedia data can't leave it out. The link to a page names the page, which
  * is the credit to its authors: their names are one click away in the history of the article.
@@ -165,11 +166,11 @@ export const WikipediaCredit = ({
       className={classNames('hf-meta', 'hf-wikipedia-credit', className)}
     >
       <summary>
-        {`Bron: Wikipedia${archive ? ` en ${archiveName}` : ''}`}
+        Bronnen
         <Icon name="arrow-down" />
       </summary>
       <p>
-        Licentie: <Link href={licenceHref}>CC BY-SA 4.0</Link>. {pages.length === 1 ? 'Pagina' : 'Pagina’s'}:{' '}
+        Wikipedia, licentie <Link href={licenceHref}>CC BY-SA 4.0</Link>. {pages.length === 1 ? 'Pagina' : 'Pagina’s'}:{' '}
         {(pages.length > groupFrom ? bySeason(pages) : undefined)?.map(([season, group], index) => (
           <span key={season}>
             {index > 0 ? '; ' : ''}

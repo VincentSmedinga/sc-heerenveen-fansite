@@ -3162,6 +3162,8 @@
 - **Alternatieven:** één korte regel zonder uitklap (korter, maar de projecteigenaar koos de uitklap); alleen een link naar Onze bronnen in de voet (te mager als zichtbare vermelding).
 - **Later:** vervangt in _Onze eigen gegevens heten overal sc Heerenveen Fansite_ (11 november 2026) de bronvermelding "Bron: sc Heerenveen Fansite" voor pagina's met alleen eigen gegevens: die is weg, de naam blijft in de regel "Wikipedia en sc Heerenveen Fansite" en in de uitklap.
   De zin die de redactie zelf invulde, staat in de uitklap in plaats van eronder (zie _Onder de bronvermelding staat een zin zolang de redactie gegevens zelf invulde_ in `importer.md`).
+- **Later:** de regel erboven zegt niet meer "Bron: Wikipedia" of "Bron: Wikipedia en sc Heerenveen Fansite", maar alleen "Bronnen", en de uitklap noemt elke bron bij naam (17 december 2026, _De regel van de bronvermelding zegt "Bronnen", en de uitklap noemt elke bron_).
+  De korte vorm op een kaart blijft zoals hij was.
 
 ## De kaart "Laatste overwinning" heeft geen bronvermelding van zichzelf
 
@@ -3700,3 +3702,17 @@
 - **Waarom:** de code volgt de schrijfwijzer: de meeste pagina's schreven al zo, en twee vormen voor dezelfde aftrap verwarren.
   Eén functie houdt de vorm gelijk.
 - **Alternatieven:** de schrijfwijzer aanpassen, zodat een zin "20.00 uur" mag zeggen en een lijst "20:00"; alleen de pagina's voor bezoekers aanpassen, en Beheer later in een verzameling kleine vondsten.
+
+## De regel van de bronvermelding zegt "Bronnen", en de uitklap noemt elke bron
+
+- **Datum:** 17 december 2026
+- **Besluit:** de volledige bronvermelding onder een pagina (`WikipediaCredit`) toont dicht alleen "Bronnen", met of zonder `archive` (#2180).
+  De uitklap begint met "Wikipedia, licentie CC BY-SA 4.0." en houdt daarna zijn zinnen in dezelfde volgorde: de pagina's, de tijd van het lezen, de zin over onze eigen gegevens, en de zinnen over de sc Heerenveen Fansite, onze redactie, Wikidata en TheStatsAPI.
+  Op papier staat de uitklap open, zonder pijl, en "Bronnen" staat er als kopje boven.
+  De korte vorm (`compact`) op een kleine kaart of onder de afbeelding van een kaart houdt zijn tekst ("Bron: Wikipedia"), want die heeft geen uitklap.
+  De beschrijvingen van pagina's voor zoekmachines en de regels "Bron: <naam>." onder een wedstrijdverslag blijven zoals ze zijn.
+- **Waarom:** er komen bronnen bij (Wikidata, onze redactie, TheStatsAPI), en een regel met alle namen is te lang op een telefoon.
+  Een regel met een deel van de namen zegt niet alles.
+  CC BY-SA 4.0 vraagt een vermelding die redelijk is voor het medium, en een uitklap direct onder de gegevens met een link per artikel is dat.
+  Dit is een lezing van de licentie en geen juridisch advies.
+- **Alternatieven:** de regel houden zoals hij is (noemt niet elke bron); alle bronnen in de regel (te lang); de uitklap altijd open (de lijst met pagina's is op sommige pagina's langer dan de pagina zelf).

@@ -55,13 +55,13 @@ describe('SourceCredit', () => {
   })
 
   it('names Wikipedia and the archive when the matches come from both, or a page of Wikipedia was read', () => {
-    expect(credit({ pages: [page], source: 'both' })).toContain('Bron: Wikipedia en sc Heerenveen Fansite')
+    expect(credit({ pages: [page], source: 'both' })).toContain('Bronnen')
     // The league table comes from Wikipedia, so it is named even when all matches are old.
-    expect(credit({ pages: [page], source: 'archive' })).toContain('Bron: Wikipedia en sc Heerenveen Fansite')
+    expect(credit({ pages: [page], source: 'archive' })).toContain('Bronnen')
   })
 
   it('names Wikipedia alone when the matches come from it, as it always did', () => {
-    expect(credit({ pages: [page] })).toContain('Bron: Wikipedia Licentie')
+    expect(credit({ pages: [page] })).toContain('Bronnen Wikipedia, licentie')
     expect(credit({ pages: [page] })).not.toContain('archief')
   })
 
@@ -75,7 +75,7 @@ describe('SourceCredit', () => {
     const dutch = { ...english, language: 'nl', title: 'KNVB Beker 2008/09 (mannen)' } as const
 
     expect(credit({ pages: [english, dutch], season: '2009/10' })).toContain(
-      'Licentie: CC BY-SA 4.0 . Pagina’s: sc Heerenveen in het seizoen 2009/10 (Engelse Wikipedia) , KNVB Beker 2008/09 (mannen) .',
+      'Wikipedia, licentie CC BY-SA 4.0 . Pagina’s: sc Heerenveen in het seizoen 2009/10 (Engelse Wikipedia) , KNVB Beker 2008/09 (mannen) .',
     )
     expect(
       renderToStaticMarkup(<SourceCredit edited={false} pages={[english]} season="2009/10" source="wikipedia" />),
@@ -87,8 +87,8 @@ describe('SourceCredit', () => {
 
     expect(text).toContain('Opstellingen, wissels en kaarten komen deels van TheStatsAPI.')
     expect(text).toContain('Onze uitslagen en doelpunten zijn ook CC BY-SA 4.0.')
-    expect(text).toContain('Bron: Wikipedia Licentie')
-    expect(text).not.toContain('Bron: Wikipedia en TheStatsAPI')
+    expect(text).toContain('Bronnen Wikipedia, licentie')
+    expect(text).not.toContain('Bron: Wikipedia')
     expect(
       credit({
         fromStatsApi: true,
@@ -114,7 +114,7 @@ describe('OpponentsCredit', () => {
   })
 
   it('names both when seasons have a page of Wikipedia and some matches are old', () => {
-    expect(credit({ pages: [seasonPage], source: 'both' })).toContain('Bron: Wikipedia en sc Heerenveen Fansite')
+    expect(credit({ pages: [seasonPage], source: 'both' })).toContain('Bronnen')
   })
 
   it('is nothing for Wikipedia without a page', () => {
