@@ -31,6 +31,9 @@ Het contrast staat steeds tegen wit.
 
 Er zijn vier vlakken, elk met een achtergrond en een rand: vlak (wit), sterk vlak, zacht vlak en warm vlak.
 Een kaart is een onderdeel: een vlak met een rand, ronde hoeken en binnenruimte.
+In donker zijn de vier vlakken vier stappen van hetzelfde blauw, lichter naarmate de kaart belangrijker is: zacht, dan wit, dan sterk, dan warm.
+Zacht is een menging van blauw 950 en blauw 900 en ligt 1,07:1 van de pagina, wit 1,16:1, sterk 1,47:1 en warm 1,95:1.
+Tussen twee buren is het verschil minstens 1,08:1.
 Een kaart van een spel van Fans is wit, tenzij ze tussen de andere kaarten moet opvallen.
 Het watermerk en de koppen hebben de kleur van het spel, met een rol per spel.
 
@@ -50,7 +53,7 @@ De themaknop in de header heeft in rust het pictogram `--hf-colour-icon-on-heade
 Onder de muis, ingedrukt en bij focus krijgt hij de rand `--hf-colour-border-on-header-strong` en de vulling `--hf-colour-background-on-header-hover`.
 
 De balk "Op deze pagina" onder de header (`Page.Shortcuts`) heeft eigen rollen: `--hf-colour-background-shortcuts`, `--hf-colour-border-shortcuts`, `--hf-colour-text-shortcuts-label`, `--hf-colour-text-shortcuts-link`, `--hf-colour-text-shortcuts-link-hover` en `--hf-colour-background-shortcuts-pressed`.
-In licht is de balk het warme vlak, in donker een trede donkerder dan de header, want het warme vlak is daar net zo blauw als de header.
+In licht is de balk het warme vlak, in donker een trede donkerder dan de header, want het warme vlak is daar lichter dan de header.
 De focusrand is de gewone.
 De streep onder de link naar de plek op de pagina waar de lezer is heeft de kleur `--hf-colour-accent-shortcuts`: het rood van de header is te licht op het warme vlak.
 
@@ -107,9 +110,9 @@ De lijn om de plakken van een donutdiagram heeft de kleur `--hf-colour-border-ch
 Ze is een omlijning en niet de kleur van het vlak, want een doorzichtige lijn zou niets tekenen.
 
 De lijn door een staafdiagram heeft twee rollen: `--hf-colour-chart-line` voor de lijn en `--hf-colour-chart-line-edge` voor de rand eromheen.
-In licht is de lijn donker met een witte rand, in donker is hij licht met een rand in de kleur van de warme kaart.
+In licht is de lijn donker met een witte rand, in donker is hij licht met een rand in de kleur van het warme vlak, het lichtste vlak.
 De lijn haalt 3:1 op de vlakken.
-Tegen een staafje van een gelijkspel haalt hij in donker maar 1,92:1; de rand ertussen haalt 4,02:1 of meer tegen de staafjes en draagt de scheiding.
+Tegen een staafje van een gelijkspel haalt hij in donker maar 1,92:1; de rand ertussen haalt 4,25:1 of meer tegen de staafjes van een gelijkspel en draagt de scheiding.
 
 De vlakken van een staafdiagram, zoals de periodes van de hoofdtrainers, hebben drie tokens: `--hf-colour-background-chart-slice` en `--hf-colour-background-chart-slice-alternate`, twee lichte tinten om en om, en `--hf-colour-background-chart-slice-apart` in zand voor een vlak dat apart staat.
 De namen erop halen 8,49:1 of meer, en de haarlijn tussen de vlakken, de grafische lijn van de kaart, 3,45:1 of meer, in licht en donker.
@@ -117,7 +120,7 @@ In donker is de tweede tint een menging van blauw 800 en blauw 600; het ontwerp 
 
 De lijnen in een kaart volgen de kaart.
 Elk vlak heeft naast zijn rand twee lijnen: `--hf-colour-line-darker-*`, een stap donkerder, voor de omlijsting van een uitklapblok of een mededeling, en `--hf-colour-line-graphic-*`, voor assen en pijlen.
-Die laatste haalt 3:1 tegen het vlak waarop hij staat, op de vier vlakken in licht en in donker (1.4.11): 4,19 en 6,21 op wit, 3,46 en 4,89 op sterk, 3,85 en 6,21 op zacht en 3,47 en 4,89 op warm.
+Die laatste haalt 3:1 tegen het vlak waarop hij staat, op de vier vlakken in licht en in donker (1.4.11): 4,19 en 6,21 op wit, 3,46 en 4,89 op sterk, 3,85 en 6,68 op zacht en 3,47 en 3,68 op warm.
 Op een warm vlak is dat in licht een zandkleur (zand 500), zodat er geen blauwe lijn in een zandkleurige kaart staat.
 De donkerder lijn en de rand zijn versiering en hebben geen eis.
 De kaart zet ze als `--hf-card-line`, `--hf-card-line-strong` en `--hf-card-line-graphic` (zie de pagina van Kaart), en een onderdeel gebruikt ze met zijn eigen kleur als terugval.

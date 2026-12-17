@@ -9,7 +9,8 @@
   /*
    * The colours of the results of a match, whatever a chart shows. A win and a loss take
    * 70% of their colour, the weakest that still reaches 3:1 on every surface, in light and
-   * in dark. The grey of a draw is lighter on the warm surface and takes 80% to reach it.
+   * in dark, except a loss in dark (below). The grey of a draw is lighter on the warm surface
+   * and takes 80% to reach it.
    */
   .hf-chart-tone-positive {
     --hf-chart-colour: var(--hf-colour-outcome-win);
@@ -34,5 +35,23 @@
   .hf-chart-tone-negative {
     --hf-chart-colour: var(--hf-colour-outcome-loss);
     --hf-chart-strength: 70%;
+  }
+
+  /*
+   * In dark a loss takes 75%: on the warm surface, now the lightest, 70% of the red reaches only
+   * 2,93:1, and 75% reaches 3,17:1. A percentage can't go through light-dark(), so the two ways
+   * to be in dark are spelled out: the browser's own choice, and data-theme="dark" on the page
+   * or on any element above the chart (a light element inside a dark one gets 75% too, which
+   * only makes the bars stronger). A win, a draw and a count keep their strength: they reach
+   * 3:1 on every surface.
+   */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .hf-chart-tone-negative {
+      --hf-chart-strength: 75%;
+    }
+  }
+
+  [data-theme='dark'] .hf-chart-tone-negative {
+    --hf-chart-strength: 75%;
   }
 }
