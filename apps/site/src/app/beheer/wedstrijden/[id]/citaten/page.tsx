@@ -108,7 +108,7 @@ export default async function QuotesPage({ params, searchParams }: Props) {
                     <Text appearance="meta">
                       {quote.screenName} ·{' '}
                       <Link href={quote.url} icon="external-link">
-                        Naar het bericht op het forum
+                        Naar het bericht van {quote.screenName} op het forum
                       </Link>
                     </Text>
                     <Button

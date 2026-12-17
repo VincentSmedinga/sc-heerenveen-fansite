@@ -5,7 +5,7 @@ import { recordAction } from '@fansite/db/audit-log'
 import { createClubBook } from '@fansite/db/clubs'
 import { describeEntryKickoff, describeEntryResult } from '@fansite/db/match-edits'
 import { findMatchByDate } from '@fansite/db/match-lookup'
-import { clubs, competitions, matches, matchLimits } from '@fansite/db/schema'
+import { clubs, competitions, matches, matchLimits, matchQuotes } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { storeCompleteness } from '@fansite/db/store-completeness'
 import { and, asc, eq } from 'drizzle-orm'
@@ -13,6 +13,7 @@ import { and, asc, eq } from 'drizzle-orm'
 import { type AddErrors, type AddValues, emptyAddValues, newClubChoice } from './match-add-fields'
 import { emptyFields, type MatchValues } from './match-fields'
 import { statusChoicesFor, validate } from './match-form'
+import { describeQuote } from './match-quotes'
 
 // Adding a match in the admin (issue 970): a match that no import reads, with the source the
 // editors took it from. The checks repeat what the database enforces, so an editor gets a
@@ -77,8 +78,10 @@ export async function addMatch(db: Database, userId: number, entry: AddEntry, no
 }
 
 /**
- * Deletes a match the editors added, with its goals, report and entry (they go with it), and
- * writes `match.delete` with the reason. A match from an import is never deleted here.
+ * Deletes a match the editors added, with its goals, report, entry, quotes of forum members and
+ * link to the forum thread (they go with it), and writes `match.delete` with the reason. The
+ * quotes and the link are in the log too, so they can be found (#2187). A match from an import
+ * is never deleted here.
  */
 export async function deleteAddedMatch(
   db: Database,
@@ -97,6 +100,12 @@ export async function deleteAddedMatch(
       return 'not-ours'
     }
 
+    const quotes = await transaction
+      .select()
+      .from(matchQuotes)
+      .where(eq(matchQuotes.matchId, id))
+      .orderBy(asc(matchQuotes.id))
+
     await transaction.delete(matches).where(eq(matches.id, id))
     // Its goals went with it, and with them perhaps a scorer of the season (#1675).
     await storeCompleteness(transaction, match.season, undefined, now)
@@ -104,7 +113,11 @@ export async function deleteAddedMatch(
       transaction,
       {
         action: 'match.delete',
-        detail: `Verwijderd: ${match.season} ${match.competition} ${match.round}: ${match.opponent}, ${match.matchDate} (bron: ${match.sourceLine ?? 'onbekend'})`,
+        detail: [
+          `Verwijderd: ${match.season} ${match.competition} ${match.round}: ${match.opponent}, ${match.matchDate} (bron: ${match.sourceLine ?? 'onbekend'})`,
+          ...(match.forumThread === null ? [] : [`Draad op het forum: ${match.forumThread}`]),
+          ...quotes.map((quote) => `Citaat: ${describeQuote(quote)}`),
+        ].join('. '),
         itemId: id,
         reason,
         userId,

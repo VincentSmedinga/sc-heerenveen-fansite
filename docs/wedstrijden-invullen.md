@@ -85,7 +85,8 @@ Het logboek heeft een regel `match.add` met de bron als reden.
 
 Een wedstrijd die je toevoegde, kun je verwijderen met "Wedstrijd verwijderen" op de pagina van de wedstrijd.
 Je mag een reden schrijven.
-Dat haalt de doelpunten en het verslag mee weg en kan niet terug.
+Dat haalt de doelpunten, het verslag, de citaten van het forum en de link naar de draad mee weg en kan niet terug.
+De citaten en de link staan wel in het logboek.
 Een wedstrijd uit een import kun je niet verwijderen.
 
 ## Wat de bezoeker ziet
@@ -338,6 +339,25 @@ Heeft de wedstrijd een verslag, dan blijven de doelpunten staan: ze horen bij he
 Die haal je weg met "Verslag weghalen".
 
 Een onderdeel dat Wikipedia al had overgenomen, blijft zoals het is.
+
+## Citaten van het forum
+
+Bij een wedstrijd kun je een link naar de draad op het forum zetten en tot drie citaten van forumleden invoeren.
+Kies op de pagina van de wedstrijd "Citaten van het forum".
+Voer pas citaten in zodra de forumregels zeggen dat berichten op de site mogen worden geciteerd.
+
+- **De draad:** plak het adres van de draad, dat met `https://forum.heerenveen.org/` begint, en kies "Bewaar de link naar de draad".
+  Een leeg veld haalt de link weg.
+- **Een citaat toevoegen:** plak de tekst van het bericht (hoogstens 280 tekens), de schermnaam van het lid en de link naar het bericht.
+  De tekst staat er zoals hij is geschreven.
+  Laat je een stuk weg, zet dan […] op die plek.
+- **Een citaat weghalen:** kies "Haal weg" bij het citaat.
+  Een citaat bewerken kan niet: haal het weg en voeg het opnieuw toe.
+- **Hoogstens drie:** zijn er drie citaten, dan staat er geen formulier meer tot je er een weghaalt.
+
+De import verandert de link en de citaten nooit.
+Toevoegen, weghalen en de link zetten komen in het logboek, en bij weghalen staan de tekst, de schermnaam en de link van het citaat erbij.
+De pagina van een wedstrijd toont de citaten nog niet.
 
 ## Het logboek
 

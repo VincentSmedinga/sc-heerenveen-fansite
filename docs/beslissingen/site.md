@@ -12017,6 +12017,8 @@
   - **Logboek:** `quote.add`, `quote.remove` en `forum-thread.set`, in dezelfde transactie als de wijziging.
     Bij het weghalen staan de tekst, de schermnaam en het adres in het logboek, zodat het terug te vinden is.
     Een draad die niet verandert, komt niet in het logboek.
+  - **Een wedstrijd verwijderen:** wie een wedstrijd van de redactie verwijdert (`match.delete`), verliest ook zijn citaten en de link naar de draad (`onDelete: cascade`).
+    De waarschuwing noemt ze, en het logboek heeft de link en elk citaat met tekst, schermnaam en adres.
   - **Zonder JavaScript:** de formulieren werken met server actions en een redirect naar `?gedaan=<woord>`, zoals de andere schermen.
   - **Seed en kopie:** de seed zet bij één wedstrijd een draad en twee citaten met verzonnen namen en tekst.
     `match_quotes` staat als `structure` in `export-plan.ts`: de kopie van acceptatie krijgt geen schermnamen.
