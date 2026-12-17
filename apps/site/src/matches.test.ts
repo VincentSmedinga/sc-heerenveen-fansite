@@ -53,6 +53,7 @@ const match = (round: string, status: PublicMatch['status'], matchDate: string):
   home: true,
   kickoffAt: new Date(`${matchDate}T14:30:00Z`),
   matchDate,
+  neutral: false,
   note: null,
   opponent: 'Testdorp FC',
   penaltiesAgainst: null,
@@ -2277,6 +2278,44 @@ describe('homeAwayOf', () => {
   it('counts a match whose goals per player are not known', () => {
     // `game` has no goals in the list, only a score: it still counts.
     expect(homeAwayOf([game(true, 2, 1)]).home).toMatchObject({ goalsAgainst: 1, goalsFor: 2, played: 1, won: 1 })
+  })
+})
+
+describe('a match on neutral ground (#1855)', () => {
+  const game = (extra: Partial<PublicMatch>): PublicMatch =>
+    ({
+      ...match('Speelronde 1', 'played', '2026-08-01'),
+      attendance: 10_000,
+      goalsAgainst: 0,
+      goalsFor: 1,
+      home: true,
+      ...extra,
+    }) as PublicMatch
+  const final = game({ attendance: 45_000, neutral: true, opponent: 'Finalist' })
+
+  it('counts at neither home nor away, but in the total', () => {
+    const { away, home, neutral, total } = homeAwayOf([game({ home: true }), game({ home: false }), final])
+
+    expect(home).toMatchObject({ played: 1, won: 1 })
+    expect(away).toMatchObject({ played: 1, won: 1 })
+    expect(neutral).toBe(1)
+    expect(total).toMatchObject({ goalsFor: 3, played: 3, won: 3 })
+  })
+
+  it('counts none on neutral ground when nothing carries the mark', () => {
+    expect(homeAwayOf([game({ home: false })]).neutral).toBe(0)
+  })
+
+  it('is not a home match for the spectators: no bar, no home average, no most at home', () => {
+    expect(attendanceOf([game({}), final]).slots.map((slot) => slot.match.opponent)).not.toContain('Finalist')
+
+    const records = attendanceRecordsOf([game({}), final])
+
+    expect(records.mostHome).not.toBe(final)
+    expect(records.average).toBe(10_000)
+    expect(records.homeKnown).toBe(1)
+    // The most spectators over all matches does count it.
+    expect(records.mostEver).toBe(final)
   })
 })
 

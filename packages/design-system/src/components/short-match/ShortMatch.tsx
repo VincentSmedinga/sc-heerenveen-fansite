@@ -11,13 +11,23 @@ export type ShortMatchProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'>
     goalsAgainst: number
     /** The goals of sc Heerenveen. */
     goalsFor: number
-    /** Whether sc Heerenveen played at home. It says `thuis` or `uit` after the opponent. */
+    /**
+     * Whether sc Heerenveen played at home, which is the order of the clubs: it says `thuis` or
+     * `uit` after the opponent and decides whose goals come first. `neutral` says another word.
+     */
     home: boolean
     /**
      * The address of the page of this match, when it has one. The whole line is then the link.
      * Leave it out for a match without a page, which is plain text.
      */
     href?: string | undefined
+    /**
+     * Whether the match was played on neutral ground, such as a cup final. It says `neutraal`
+     * after the opponent instead of `thuis` or `uit`, and a screen reader hears "op neutraal
+     * terrein". The order of the result stays that of `home`, the order of the clubs in the
+     * source.
+     */
+    neutral?: boolean | undefined
     /** The club sc Heerenveen played, as plain text, such as `Ajax`. */
     opponent: string
   }
@@ -37,15 +47,16 @@ const outcomeWords: Record<Outcome, string> = { draw: 'gelijkgespeeld', loss: 'v
 
 /**
  * A played match of sc Heerenveen 1 in one short line, such as `Excelsior thuis 2–0` or
- * `Ajax uit 4–4`, for a place that has no room for the whole line of a `Match`: a cell of a
- * table, or a line in a list that is about something else. It says the opponent, whether we
- * played at home, and the result. short-match.css gives it its look.
+ * `Ajax uit 4–4`, or `FC Twente neutraal 1–0` after a match on neutral ground, for a place that
+ * has no room for the whole line of a `Match`: a cell of a table, or a line in a list that is
+ * about something else. It says the opponent, whether we played at home, away or on neutral
+ * ground, and the result. short-match.css gives it its look.
  *
  * The result is in the order of the clubs, the home club first, as in `Match`: for a match away
  * the goals of the opponent come first. It has the colour of the outcome for sc Heerenveen,
  * green for a win, red for a loss and neutral for a draw, and is bold. A screen reader hears
- * the opponent and `thuis` or `uit`, then the result as "2 tegen 0", and then the outcome in
- * words, so the colour is never the only sign.
+ * the opponent and `thuis`, `uit` or "op neutraal terrein", then the result as "2 tegen 0", and
+ * then the outcome in words, so the colour is never the only sign.
  *
  * After a shoot-out (`penaltiesFor` and `penaltiesAgainst`) the outcome and the colour follow
  * the penalties, as in `Match`: the line shows the score after extra time and then the
@@ -61,6 +72,7 @@ export const ShortMatch = ({
   goalsFor,
   home,
   href,
+  neutral = false,
   opponent,
   penaltiesAgainst,
   penaltiesFor,
@@ -72,7 +84,17 @@ export const ShortMatch = ({
   const [firstPenalties, secondPenalties] = home ? [penaltiesFor, penaltiesAgainst] : [penaltiesAgainst, penaltiesFor]
   const line = (
     <>
-      {opponent} {home ? 'thuis' : 'uit'}{' '}
+      {opponent}{' '}
+      {neutral ? (
+        <>
+          <span aria-hidden="true">neutraal</span>
+          <span className="hf-visually-hidden">op neutraal terrein</span>
+        </>
+      ) : home ? (
+        'thuis'
+      ) : (
+        'uit'
+      )}{' '}
       <span className={classNames('hf-short-match-result', `hf-short-match-${outcome}`)}>
         <span aria-hidden="true">{`${first}–${second}`}</span>
         <span className="hf-visually-hidden">

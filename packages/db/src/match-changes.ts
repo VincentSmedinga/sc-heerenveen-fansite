@@ -92,6 +92,11 @@ export type ReadMatch = {
   /** The local day, or the first day when only a weekend is known: `2026-10-24`. */
   matchDate: string
   /**
+   * Played on a ground of neither club (#1855), from the round and the competition
+   * (`isNeutralMatch`). The page does not say it; `home` stays the order of the clubs on it.
+   */
+  neutral: boolean
+  /**
    * A line about the match as the page tells it, now only for a match that was stopped and
    * finished later: the minute it stopped and the day and the stadium of the rest. Null for
    * every other match.

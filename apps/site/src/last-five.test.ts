@@ -27,6 +27,7 @@ const ours = (overrides: Partial<PublicMatch>): PublicMatch => ({
   home: true,
   kickoffAt: null,
   matchDate: '2026-09-20',
+  neutral: false,
   note: null,
   opponent: 'Ajax',
   penaltiesAgainst: null,

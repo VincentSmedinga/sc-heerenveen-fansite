@@ -763,6 +763,23 @@ describe('the cards of the theme pages of a season', () => {
       expect(card).not.toContain(' kennen we ')
     })
 
+    it('says under the table that a match on neutral ground counts for neither, and only then (#1855)', () => {
+      const sentence = 'Een wedstrijd op neutraal terrein telt bij geen van beide.'
+      const played = matchData.matches.filter((match) => match.status === 'played')
+      const final = { ...played[0]!, neutral: true }
+      const withFinal = section(
+        cardAlone(<HomeAwayCard competition="all" matches={[...played, final]} surface="default" />),
+        'thuis-en-uit',
+      )
+      const without = section(
+        cardAlone(<HomeAwayCard competition="all" matches={played} surface="default" />),
+        'thuis-en-uit',
+      )
+
+      expect(withFinal).toContain(sentence)
+      expect(without).not.toContain(sentence)
+    })
+
     it('says so in a sentence, with no table, when no match is played', () => {
       const html = section(
         cardAlone(<HomeAwayCard competition="league" matches={[]} surface="default" />),

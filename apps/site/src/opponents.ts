@@ -20,6 +20,7 @@ import {
 } from '@fansite/db/queries'
 import { pointsPerWinIn, seasonOf } from '@fansite/db/season'
 import { listClubStadiumLines, type StadiumLine } from '@fansite/db/stadiums'
+import { isAtHome, isAway, type MatchPlace } from '@fansite/db/venue'
 
 import { cacheFor, cacheForKey } from './cache'
 import { clubKeysOf } from './club-keys'
@@ -53,6 +54,8 @@ export type ClubSummary = {
   biggestLoss: Meeting | undefined
   biggestWin: Meeting | undefined
   home: Tally
+  /** How many of the matches were played on neutral ground: in neither `home` nor `away`. */
+  neutral: number
   total: Tally
 }
 
@@ -397,7 +400,8 @@ export function earlierNames(own: readonly NamePeriodLine[], heading: string): s
 }
 
 /**
- * The record of the meetings, newest first: the total, at home and away, and the biggest win
+ * The record of the meetings, newest first: the total, at home and away (a match on neutral
+ * ground is in neither, #1855), and the biggest win
  * and the biggest loss, by the difference in goals. When two are level, the later one wins, as
  * on the card Records. A win needs a difference in our favour and a loss one against us.
  */
@@ -411,10 +415,11 @@ export function summaryOf(meetings: readonly Meeting[]): ClubSummary {
   const loss = biggest((meeting) => -difference(meeting))
 
   return {
-    away: tallyOf(meetings.filter((meeting) => !meeting.home)),
+    away: tallyOf(meetings.filter(isAway)),
     biggestLoss: loss !== undefined && difference(loss) < 0 ? loss : undefined,
     biggestWin: win !== undefined && difference(win) > 0 ? win : undefined,
-    home: tallyOf(meetings.filter((meeting) => meeting.home)),
+    home: tallyOf(meetings.filter(isAtHome)),
+    neutral: meetings.filter((meeting) => meeting.neutral).length,
     total: tallyOf(meetings),
   }
 }
@@ -474,7 +479,8 @@ const byPlayedOrder = (a: PublicClubMatch, b: PublicClubMatch) =>
  * The names of the stadium of a club in the order we saw them, each with the first and the last
  * season of the matches that had it. The names come from the Eredivisie matches that were
  * played away, where sc Heerenveen visited the club: the stadium of a match is then the one of
- * the club. A cup tie or a play-off can be at a neutral ground, so those do not count. A match
+ * the club. A cup tie or a play-off can be at a neutral ground, so those do not count (a match
+ * with the mark `neutral` is not away, #1855, and `isAway` leaves it out). A match
  * that was stopped counts for where it began, as the match does, so it gives the club's
  * stadium. A match without a stadium is left out.
  *
@@ -485,9 +491,7 @@ const byPlayedOrder = (a: PublicClubMatch, b: PublicClubMatch) =>
 export function stadiumsOf(matches: readonly PublicClubMatch[]): Stadium[] {
   const stadiums: (Stadium & { key: string })[] = []
 
-  for (const { season, stadium } of meetingsOf(matches, 'league')
-    .filter((meeting) => !meeting.home)
-    .toSorted(byPlayedOrder)) {
+  for (const { season, stadium } of meetingsOf(matches, 'league').filter(isAway).toSorted(byPlayedOrder)) {
     const name = stadium?.trim() ?? ''
 
     if (name === '') {
@@ -628,7 +632,8 @@ export const hardestPlaces = 5
 
 /**
  * Where sc Heerenveen played the matches that a card counts: `all`, at home (`home`) or away
- * (`away`). The cards Het makkelijkst and Het moeilijkst let a visitor choose.
+ * (`away`). A match on neutral ground is in `all` only (#1855). The cards Het makkelijkst and
+ * Het moeilijkst let a visitor choose.
  */
 export type Venue = 'all' | 'away' | 'home'
 
@@ -650,15 +655,14 @@ export function parseVenue(value: string | string[] | undefined): Venue {
 }
 
 /** The matches played at home or away; all of them for Alle. The order stays as given. */
-export const venueMatchesOf = <T extends { home: boolean }>(matches: readonly T[], venue: Venue) =>
-  venue === 'all' ? [...matches] : matches.filter((match) => match.home === (venue === 'home'))
+export const venueMatchesOf = <T extends MatchPlace>(matches: readonly T[], venue: Venue) =>
+  venue === 'all' ? [...matches] : matches.filter(venue === 'home' ? isAtHome : isAway)
 
 /**
  * Whether the card has a choice of venue: the matches have both a home match and an away match,
  * whatever their status, since otherwise the choice would do nothing.
  */
-export const hasBothVenues = (matches: readonly { home: boolean }[]) =>
-  matches.some((match) => match.home) && matches.some((match) => !match.home)
+export const hasBothVenues = (matches: readonly MatchPlace[]) => matches.some(isAtHome) && matches.some(isAway)
 
 /**
  * The query of the page of a club, without the question mark: the competition, the venue and

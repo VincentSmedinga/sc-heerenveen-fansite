@@ -16,6 +16,7 @@ const match = (id: number, extra: Partial<AgainstMatch> = {}): AgainstMatch => (
   home: true,
   id,
   minutes: 90,
+  neutral: false,
   round: String(id),
   season: '2007/08',
   ...extra,
@@ -80,6 +81,15 @@ describe('againstSentence', () => {
 })
 
 describe('the card Tegen ons', () => {
+  it('says neutraal for a match on neutral ground, with the words for a screen reader (#1855)', () => {
+    const html = render({ matches: [match(1, { club: 'FC Twente', home: true, neutral: true })] })
+
+    expect(html).toContain('<span class="hf-short-match">FC Twente ')
+    expect(html).toContain('neutraal')
+    expect(html).toContain('op neutraal terrein')
+    expect(html).not.toContain('FC Twente thuis')
+  })
+
   it('is one card with one heading, one sentence and one open list with lines', () => {
     const html = render({ matches: [match(1, { goals: [goal] }), match(2)] })
 

@@ -108,11 +108,14 @@ export function RecordsCard({
   )
 }
 
-/** A match of a record with its number of visitors: "54.346, bij Ajax op 11 augustus 2024." */
+/**
+ * A match of a record with its number of visitors: "54.346, bij Ajax op 11 augustus 2024." A
+ * match on neutral ground says so: "45.000, op neutraal terrein tegen Ajax op 17 mei 2009."
+ */
 const RecordCrowd = ({ match }: { match: PublicMatch }) => (
   <>
     <Strong>{formatNumber(match.attendance ?? 0)}</Strong>
-    {`, ${match.home ? 'tegen' : 'bij'} ${match.opponent} op ${formatTableDay(match.matchDate)}.`}
+    {`, ${match.neutral ? 'op neutraal terrein tegen' : match.home ? 'tegen' : 'bij'} ${match.opponent} op ${formatTableDay(match.matchDate)}.`}
   </>
 )
 

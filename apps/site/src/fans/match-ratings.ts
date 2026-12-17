@@ -237,6 +237,8 @@ export type SeasonWinner = {
   home: boolean
   matchId: number
   name: string
+  /** Played on neutral ground (#1855): the line says so instead of thuis or uit. */
+  neutral?: boolean | undefined
   opponent: string
 }
 
@@ -248,6 +250,7 @@ export async function loadLatestResult(db: Database) {
       goalsFor: matches.goalsFor,
       home: matches.home,
       id: matches.id,
+      neutral: matches.neutral,
       opponent: matches.opponent,
       season: matches.season,
     })
@@ -280,6 +283,7 @@ export async function loadSeasonWinners(db: Database, season: string): Promise<S
       home: matches.home,
       matchId: matches.id,
       name: nameInFront(shownPlayerName()),
+      neutral: matches.neutral,
       opponent: matches.opponent,
       playerId: matchPlayerRatings.playerId,
     })
@@ -306,6 +310,7 @@ export async function loadSeasonWinners(db: Database, season: string): Promise<S
         home: first.home,
         matchId,
         name: winner.name,
+        neutral: first.neutral,
         opponent: first.opponent,
       })
     }
@@ -314,15 +319,18 @@ export async function loadSeasonWinners(db: Database, season: string): Promise<S
   return found
 }
 
-/** The line under a winner: "Thuis tegen Sparta Rotterdam, 3–1", the home club first. */
-export function resultLine(match: Pick<SeasonWinner, 'goalsAgainst' | 'goalsFor' | 'home' | 'opponent'>) {
+/**
+ * The line under a winner: "Thuis tegen Sparta Rotterdam, 3–1", the home club first, and "Op
+ * neutraal terrein tegen …" for a match on neutral ground.
+ */
+export function resultLine(match: Pick<SeasonWinner, 'goalsAgainst' | 'goalsFor' | 'home' | 'neutral' | 'opponent'>) {
   const { goalsAgainst, goalsFor } = match
   const score =
     goalsFor === null || goalsAgainst === null
       ? ''
       : `, ${match.home ? goalsFor : goalsAgainst}–${match.home ? goalsAgainst : goalsFor}`
 
-  return `${match.home ? 'Thuis' : 'Uit'} tegen ${match.opponent}${score}`
+  return `${match.neutral === true ? 'Op neutraal terrein' : match.home ? 'Thuis' : 'Uit'} tegen ${match.opponent}${score}`
 }
 
 const getOldMatchRatings = cacheForKey(60 * 1000, (key) => loadOldMatchRatings(getDatabase().db, Number(key)))

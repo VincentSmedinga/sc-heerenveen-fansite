@@ -3098,6 +3098,7 @@
 - **Alternatieven:** ook uitwedstrijden (zegt iets anders).
   Een regel in Verloop sinds 1990.
 - **Later:** dit past bij _Een kaart die een telling van meer wedstrijden is, staat op Cijfers, en de schakelaar staat bovenaan de hoofdkolom_ met een uitzondering: de kaart telt de wedstrijden tegen één club en hoort daarom bij die club.
+- **Later:** zie _Een wedstrijd op neutraal terrein telt bij geen van beide_ (17 december 2026) in `site.md`: een wedstrijd op neutraal terrein is geen thuiswedstrijd, dus hij staat niet op deze kaart.
 
 ## De kaart met podcasts toont de afleveringen van de laatste 8 dagen
 
@@ -6976,6 +6977,7 @@
 - **Waarom:** een supporter wil weten wanneer we een club voor het laatst thuis of uit versloegen, en wie zonder keuze kijkt, ziet wat hij gewend is.
 - **Alternatieven:** alleen Thuis en Uit; links met een parameter (`SegmentedLinks`), die zonder JavaScript werken maar een adres per keuze geven; de volgorde van Alle voor elke keuze.
 - **Later:** wijzigt het besluit van 9 november 2026 (#989): de kaart telde thuis en uit samen en had geen keuze.
+- **Later:** zie _Een wedstrijd op neutraal terrein telt bij geen van beide_ (17 december 2026) in `site.md`: de keuzen Thuis en Uit laten een wedstrijd op neutraal terrein weg; Alle telt hem mee.
 
 ## De kaart Wedstrijden van een club heeft een keuze Alle, Thuis en Uit en toont de wedstrijden die nog komen van ver naar dichtbij
 
@@ -9349,6 +9351,7 @@
   Zo betekent het getal op elke pagina van Rondom hetzelfde.
   De kaart van alle seizoenen noemt ook nog het meest ooit, uit of thuis.
 - **Alternatieven:** bij alle seizoenen het meest ooit, dat ook een uitwedstrijd kan zijn.
+- **Later:** zie _Een wedstrijd op neutraal terrein telt bij geen van beide_ (17 december 2026) in `site.md`: een wedstrijd op neutraal terrein telt niet als thuiswedstrijd, ook niet voor "het meest thuis" en het gemiddelde thuis; "De meeste toeschouwers" over alle wedstrijden telt hem wel, met "op neutraal terrein".
 
 ## Rondom zegt alleen van een heel seizoen dat het niets heeft
 
@@ -10892,6 +10895,7 @@
     Daarom staat er onder de lijsten een regel met de volle woorden, zoals `MatchLegend` doet, als een wedstrijd ze gebruikt.
   - De adressen van de pagina's leest de pagina met `getReportAddresses`.
     Lukt dat niet, dan staan de regels er zonder links en komt de fout in het log.
+- **Later:** zie _Een wedstrijd op neutraal terrein telt bij geen van beide_ (17 december 2026) in `site.md`: een wedstrijd op neutraal terrein staat in geen van beide lijsten.
 
 ## Een regel van De nul gehouden is een link als de wedstrijd een eigen pagina heeft
 
@@ -11949,3 +11953,39 @@
 - **Waarom:** de gegevens van TheStatsAPI zijn niet CC BY-SA 4.0, en principe 4 van de Redactie vraagt dat de bronvermelding precies de bronnen noemt.
 - **Alternatieven:** de zin over de licentie weglaten op die pagina's (dan weet de lezer niet meer wat hij mag hergebruiken); TheStatsAPI ook in de samenvatting noemen (de voorwaarden vragen het niet, en de regel wordt lang op een telefoon); niets doen (de pagina zegt dan iets wat niet waar is).
 - **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
+
+## Een wedstrijd op neutraal terrein telt bij geen van beide
+
+- **Datum:** 17 december 2026
+- **Besluit:** een wedstrijd heeft een eigen kenmerk `neutral` (#1855).
+  `home` blijft de volgorde van de clubs in de bron, voor de uitslag en de voorspellingen.
+  Een wedstrijd op neutraal terrein telt bij geen van beide, wel in het totaal, in lijsten en bij Alles.
+  - **Waar het telt:** Thuis en uit, de uitslagen tegen een club, de reeksen en laatste overwinningen, de lijsten van De nul gehouden, de keuze Thuis en Uit op de zoekpagina, het gemiddelde en het meest thuis, en de kaart met toeschouwers.
+    Eén plek beslist: `isAtHome` en `isAway` in `@fansite/db/venue`.
+  - **Wat er staat:** "op neutraal terrein tegen X" waar een regel zegt waar we speelden; "neutraal terrein" waar na de ronde alleen thuis of uit kan volgen; "tegen" in de kaarten van alle seizoenen; "(n)" in de tabellen van de redactie, met "op neutraal terrein" voor een schermlezer.
+    `ShortMatch` heeft de waarde neutraal: "FC Twente neutraal 1–0".
+    De regel van de hele wedstrijd blijft zoals hij was: de clubs in de volgorde van de bron, en het stadion zegt waar.
+  - **Redactie:** het formulier van een wedstrijd heeft het vakje "Gespeeld op neutraal terrein", bij de gegevens.
+    De import verandert een door de redactie gezette waarde nooit, en wie de invoer weghaalt, krijgt de waarde van de import terug.
+- **Waarom:** de volgorde van de uitslag en de voorspellingen klopt al; alleen de telling van thuis en uit was fout.
+  Een finale in De Kuip is niet thuis en niet uit, en een wedstrijd weglaten uit het totaal klopt niet met de uitslag.
+- **Alternatieven:** `home` op drie waarden zetten (verbreekt elke plek met een waar of onwaar); de wedstrijd alleen uit de cijfers weglaten (en dan ook uit Alles); bij thuis laten staan (de fout van nu); een derde kolom (meer plekken om te bouwen voor vier wedstrijden).
+
+## Een wedstrijd op neutraal terrein heeft in de tabellen van de redactie de letter n
+
+- **Datum:** 17 december 2026
+- **Besluit:** waar de tabellen van de redactie een wedstrijd met (t) of (u) noemen, staat (n) bij een wedstrijd op neutraal terrein, en een schermlezer hoort "op neutraal terrein" (#1855).
+  Het gaat om de gaten per wedstrijd en de wedstrijden per formatie.
+  Het log van de redactie zegt "Neutraal terrein aan" of "Neutraal terrein uit", in een eigen regel naast de regel Gegevens.
+- **Waarom:** thuis en uit zijn hier een letter; een wedstrijd die geen van beide is, mag er niet een van krijgen.
+- **Alternatieven:** de wedstrijd zonder letter laten (de rij lijkt dan onaf); "neutraal" voluit (de kolom wordt breder op een telefoon).
+
+## ShortMatch heeft de waarde neutraal
+
+- **Datum:** 17 december 2026
+- **Besluit:** `ShortMatch` heeft de prop `neutral`.
+  Bij een wedstrijd op neutraal terrein staat er "neutraal" op de plaats van thuis of uit, en een schermlezer hoort "op neutraal terrein".
+  De volgorde van de uitslag volgt nog steeds `home`.
+  De vijf plekken die `ShortMatch` gebruiken, geven de waarde door: de lijst van doelpuntenmakers, de hattricks, de kaart tegen een club, de kaart met winnende doelpunten en de buren van een wedstrijd (#1855).
+- **Waarom:** `ShortMatch` zegt bij elke uitslag waar de wedstrijd was; zonder waarde zou een finale "thuis" zeggen.
+- **Alternatieven:** het woord weglaten bij neutraal (de lezer weet dan niet of hij iets mist).

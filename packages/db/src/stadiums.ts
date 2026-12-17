@@ -199,10 +199,24 @@ export function homeGroundOnTheDay(
 }
 
 /**
- * Whether a match is played on a ground that belongs to neither club. A final is, and so is a
- * match of the Johan Cruijff Schaal. A cup match in May or June counts as a final, whatever
- * its round: that is when the finals of the KNVB Beker were played (this leaves out a
- * semi-final in May, which is fine: a gap is better than a wrong stadium).
+ * Whether a match is marked `neutral` (#1855): the round `Finale` of the KNVB Beker and every
+ * match of the Johan Cruijff Schaal. The one place of the rule for the mark: the importer sets
+ * it with this, and the migration `0130_add_match_neutral` fills it with the same two cases.
+ * A semi-final in May, a losers' final (`Verliezersfinale`) and a play-off match are not
+ * neutral by this rule; the editors can mark one by hand.
+ */
+export function isNeutralMatch({ competition, round }: Pick<FillQuery, 'competition' | 'round'>): boolean {
+  return competition === 'Johan Cruijff Schaal' || (competition === 'KNVB Beker' && round === 'Finale')
+}
+
+/**
+ * Whether a match is played on a ground that belongs to neither club, for the stadium. A final
+ * is, and so is a match of the Johan Cruijff Schaal. A cup match in May or June counts as a
+ * final, whatever its round: that is when the finals of the KNVB Beker were played (this leaves
+ * out a semi-final in May, which is fine: a gap is better than a wrong stadium).
+ *
+ * This rule is wider than `isNeutralMatch`, on purpose: a gap in a stadium is harmless, but the
+ * `neutral` mark of a match changes the figures, so a wrong one is not.
  */
 export function isOnNeutralGround({
   competition,

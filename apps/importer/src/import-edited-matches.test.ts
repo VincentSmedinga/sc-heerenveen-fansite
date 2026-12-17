@@ -558,6 +558,44 @@ describe('the facts of a match (issue 969)', () => {
   })
 })
 
+describe('neutral ground (#1855)', () => {
+  it('keeps the mark the editors set, also when the rest of the facts is what Wikipedia says', async () => {
+    const { server } = await serve()
+
+    await importAt(server, first)
+    expect(await row(roundOne)).toMatchObject({ neutral: false })
+    await enter(roundOne, { neutral: true }, ['facts'])
+    await importAt(server, later(first, 2))
+    await importAt(server, later(first, 3))
+
+    expect(await row(roundOne)).toMatchObject({ neutral: true })
+    expect(await database.db.select().from(matchChanges)).toEqual([])
+  })
+
+  it('keeps the mark the editors cleared on a match the import marked', async () => {
+    const { server } = await serve()
+
+    await importAt(server, first)
+    await database.db.update(matches).set({ neutral: true }).where(eq(matches.round, roundOne))
+    // The editors say it was not neutral, with another referee as the fact they entered.
+    await enter(roundOne, { neutral: false, referee: 'Bas Nijhuis' }, ['facts'])
+    await importAt(server, later(first, 2))
+
+    expect(await row(roundOne)).toMatchObject({ neutral: false, referee: 'Bas Nijhuis' })
+  })
+
+  it('sets the mark right on a match nobody edited', async () => {
+    const { server } = await serve()
+
+    await importAt(server, first)
+    await database.db.update(matches).set({ neutral: true }).where(eq(matches.round, roundOne))
+    await importAt(server, later(first, 2))
+
+    expect(await row(roundOne)).toMatchObject({ neutral: false })
+    expect(await database.db.select().from(matchChanges)).toEqual([])
+  })
+})
+
 describe('a season that is over (import:season)', () => {
   const over = new Date('2027-08-01T12:00:00Z')
 

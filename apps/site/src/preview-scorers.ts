@@ -1,5 +1,7 @@
 import type { PublicClubMatch } from '@fansite/db/queries'
 
+import { isAtHome, isAway } from '@fansite/db/venue'
+
 import { keyOf, scorerLine, scorerSortName } from './matches'
 import { meetingsOf } from './opponents'
 
@@ -50,7 +52,7 @@ export function scorersOf(
 ): PreviewScorers | undefined {
   const scorers = new Map<string, PreviewScorer>()
 
-  for (const meeting of meetingsOf(matches, 'all').filter((match) => match.home === home)) {
+  for (const meeting of meetingsOf(matches, 'all').filter((match) => (home ? isAtHome(match) : isAway(match)))) {
     const year = Number(meeting.matchDate.slice(0, 4))
 
     for (const goal of meeting.goals) {

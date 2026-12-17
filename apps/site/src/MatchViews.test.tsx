@@ -163,6 +163,7 @@ describe('the line of a match that is being played', () => {
     // More than two hours ago: without a report the line says the data is not there.
     kickoffAt: new Date('2026-10-30T10:00:00Z'),
     matchDate: '2026-10-30',
+    neutral: false,
     note: null,
     opponent: 'Testdorp FC',
     penaltiesAgainst: null,
@@ -236,6 +237,7 @@ describe('the line of a match without a result (#1622)', () => {
     home: true,
     kickoffAt: null,
     matchDate: '1992-03-08',
+    neutral: false,
     note: null,
     opponent: 'Testdorp FC',
     penaltiesAgainst: null,

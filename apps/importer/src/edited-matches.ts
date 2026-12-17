@@ -332,12 +332,14 @@ export function isSameName(one: string, other: string): boolean {
  * Whether the facts of the entry are what Wikipedia says. Wikipedia says nothing about a fact
  * it lacks, so only a fact it has can differ from the entry. A referee whose name is written
  * another way, such as shorter (`isSameName`), is no difference, but not the same either: the
- * entry stays.
+ * entry stays. The same goes for the mark neutral ground (#1855): the import sets it by a rule,
+ * so an entry with another value is never a difference to decide, but it is not caught up with
+ * either, or the import would take the editors' mark away.
  */
 export function judgeFacts(entry: FactsFields, wikipedia: FactsFields): Verdict {
   const keys = ['attendance', 'note', 'referee', 'stadium'] as const
 
-  if (keys.every((key) => entry[key] === wikipedia[key])) {
+  if (keys.every((key) => entry[key] === wikipedia[key]) && (entry.neutral ?? false) === (wikipedia.neutral ?? false)) {
     return 'same'
   }
 
@@ -428,7 +430,13 @@ export function mergeEntry(before: Match, wikipedia: ReadMatch, keep: MatchPart[
         }
       : {}),
     ...(keep.includes('facts')
-      ? { attendance: before.attendance, note: before.note, referee: before.referee, stadium: before.stadium }
+      ? {
+          attendance: before.attendance,
+          neutral: before.neutral,
+          note: before.note,
+          referee: before.referee,
+          stadium: before.stadium,
+        }
       : {}),
   }
 

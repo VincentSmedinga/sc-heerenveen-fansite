@@ -29,6 +29,7 @@ export type ScorerMatch = Pick<
   | 'goalsFor'
   | 'home'
   | 'matchDate'
+  | 'neutral'
   | 'opponent'
   | 'penaltiesAgainst'
   | 'penaltiesFor'
@@ -84,6 +85,7 @@ export function scorerMatchesOf(
           home: match.home,
           href,
           id: `${match.competition}|${match.round}`,
+          neutral: match.neutral,
           opponent: match.opponent,
           ...shootOutOf(match),
         },
@@ -140,6 +142,7 @@ export function substituteMatchesOf(
           home: match.home,
           href: reportHrefs.get(key),
           id: key,
+          neutral: match.neutral,
           opponent: match.opponent,
           ...shootOutOf(match),
         },

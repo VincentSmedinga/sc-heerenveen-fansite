@@ -130,6 +130,13 @@ describe('judgeFacts', () => {
     expect(judgeFacts(facts({ referee: 'K. van der Berg' }), facts())).toBe('nothing')
   })
 
+  it('is not caught up with Wikipedia while the mark neutral ground differs, and is no difference either (#1855)', () => {
+    expect(judgeFacts(facts({ neutral: true }), facts({ neutral: false }))).toBe('nothing')
+    expect(judgeFacts(facts({ neutral: false }), facts({ neutral: true }))).toBe('nothing')
+    expect(judgeFacts(facts({ neutral: true }), facts({ neutral: true }))).toBe('same')
+    expect(judgeFacts(facts(), facts({ neutral: false }))).toBe('same')
+  })
+
   it.each([
     ['another referee', facts({ referee: 'Piet van der Berg' })],
     ['other spectators next to a shorter name', facts({ attendance: 21_000, referee: 'Berg' })],

@@ -54,6 +54,7 @@ function match(goals: Goal[], matchDate: string, more: Partial<PublicClubMatch> 
     id,
     kickoffAt: null,
     matchDate,
+    neutral: false,
     note: null,
     opponent: 'Testclub',
     penaltiesAgainst: null,

@@ -84,6 +84,17 @@ describe('the lists of De nul gehouden', () => {
     expect(html).not.toMatch(/okt|sep/)
   })
 
+  it('put a match on neutral ground in neither list, and never call it home or away (#1855)', () => {
+    const html = render([
+      ...sheets,
+      sheet({ competition: 'KNVB Beker', home: true, matchDate: '2026-05-01', neutral: true, opponent: 'Finalist' }),
+    ])
+
+    expect(html).not.toContain('Finalist')
+    expect(partOf(html, 'de-nul-gehouden-thuis').match(/<li/g)).toHaveLength(2)
+    expect(partOf(html, 'de-nul-gehouden-uit').match(/<li/g)).toHaveLength(1)
+  })
+
   it('make a line a link only when its match has a page, with the side first in the name of the link', () => {
     const html = render(sheets, new Map([['Eredivisie|Speelronde 9', '/wedstrijden/2026-27/2026-10-18-ajax']]))
 

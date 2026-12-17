@@ -171,6 +171,29 @@ describe('the round', () => {
   })
 })
 
+describe('neutral ground (#1855)', () => {
+  it('marks the cup final of 1992/93, which the list of cup rounds names Finale, and no other cup match', () => {
+    const final = oldMatch({
+      code: 'ajax.bekeruit',
+      competition: 2,
+      dateTime: '1993-05-20 20:00:00',
+      season: '9293',
+    })
+    const earlier = { ...final, code: 'ajax.bekeruit', dateTime: '1993-02-03 20:00:00' }
+    const [first, second] = deriveOldSiteMatches([earlier, final]).map((one) => [
+      one.values?.round,
+      one.values?.neutral,
+    ])
+
+    expect(first).toEqual(['Wedstrijd 1', false])
+    expect(second).toEqual(['Finale', true])
+  })
+
+  it('does not mark a league match', () => {
+    expect(deriveOldSiteMatches([oldMatch()]).map((one) => one.values?.neutral)).toEqual([false])
+  })
+})
+
 describe('home and away', () => {
   it.each([
     ['nec.thuis', true],

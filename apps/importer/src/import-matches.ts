@@ -1476,6 +1476,12 @@ async function storeMatches(
     // The parts the editors took over from another source stay, with who played at home for
     // the result, next to the parts of an entry (`keep`).
     const held = [...(takenOver.get(before.id) ?? [])]
+
+    // `neutral` follows from the competition and the round (#1855): there is nothing for the
+    // editors to judge, so it is set at once, unless they hold the facts of the match.
+    if (before.neutral !== match.neutral && edit?.factsEdited !== true && !held.includes('facts')) {
+      await db.update(matches).set({ neutral: match.neutral }).where(eq(matches.id, before.id))
+    }
     const mergeKept = (keep: MatchPart[]) => ({
       ...mergeEntry(before, match, [...new Set([...keep, ...held])]),
       ...(held.includes('result') ? { home: before.home } : {}),

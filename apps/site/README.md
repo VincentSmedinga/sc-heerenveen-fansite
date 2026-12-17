@@ -713,7 +713,7 @@ Een seizoen zonder cijfer staat bij het sorteren achteraan.
 Onder de tabel staan dezelfde regels als op de kaart, over alle seizoenen.
 
 - **Toeschouwers:** de kaart van Rondom van een seizoen, met een staaf (`BarChart`) per thuiswedstrijd van het gekozen seizoen.
-  `attendanceOf` in `src/matches.ts` kiest de plekken: alleen thuiswedstrijden, zonder geannuleerde, met de beker en de play-offs alleen bij Alles.
+  `attendanceOf` in `src/matches.ts` kiest de plekken: alleen thuiswedstrijden (`isAtHome`, dus niet een wedstrijd op neutraal terrein, #1855), zonder geannuleerde, met de beker en de play-offs alleen bij Alles.
   Een wedstrijd zonder getal is een lege plek en `0` een streepje.
   Opzij staan hoogstens drie getallen, in gelijke stappen van een veelvoud van 5.000: de kleinste stap waarmee drie getallen tot het hoogste aantal reiken.
   De schaal eindigt op het bovenste getal, de eerste stap die het hoogste aantal haalt.

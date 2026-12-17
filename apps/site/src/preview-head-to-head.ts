@@ -1,5 +1,7 @@
 import type { PublicClubMatch } from '@fansite/db/queries'
 
+import { isAtHome, isAway } from '@fansite/db/venue'
+
 import { resultOf } from './match-result'
 import { type Meeting, meetingsOf, type Tally, tallyOf } from './opponents'
 
@@ -32,13 +34,13 @@ const isBigger = (a: Meeting, b: Meeting) =>
 
 /**
  * The record against the club on one side: `home` is whether the match to come is at home, and
- * so which matches count. Every played match with a score counts, in whatever competition; a
- * match that is not played, called off or without a score does not. `matches` is the list of
- * the page of the club, the newest first. Without a match on that side the result is undefined,
- * and the card falls away.
+ * so which matches count; a match on neutral ground counts on neither side (#1855). Every
+ * played match with a score counts, in whatever competition; a match that is not played, called
+ * off or without a score does not. `matches` is the list of the page of the club, the newest
+ * first. Without a match on that side the result is undefined, and the card falls away.
  */
 export function headToHeadOf(matches: readonly PublicClubMatch[], home: boolean): HeadToHead | undefined {
-  const meetings = meetingsOf(matches, 'all').filter((meeting) => meeting.home === home)
+  const meetings = meetingsOf(matches, 'all').filter((meeting) => (home ? isAtHome(meeting) : isAway(meeting)))
   const oldest = meetings.at(-1)
 
   if (oldest === undefined) {

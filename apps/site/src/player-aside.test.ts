@@ -12,6 +12,7 @@ const matchOf = (id: number, season: string, extra: Partial<CareerMatch> = {}): 
   home: true,
   id,
   matchDate: `${season.slice(0, 4)}-10-${String(10 + id).padStart(2, '0')}`,
+  neutral: false,
   opponent: 'Testdorp FC',
   round: String(id),
   season,

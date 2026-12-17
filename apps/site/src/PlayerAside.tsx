@@ -101,7 +101,7 @@ export function PlayerAside({
           <DescriptionList stacked>
             {firstGoal === undefined ? null : (
               <DescriptionList.Item term="Eerste doelpunt voor ons">
-                {dayText(firstGoal.match.matchDate)}, {firstGoal.match.home ? 'thuis tegen' : 'uit bij'}{' '}
+                {dayText(firstGoal.match.matchDate)}, {venueWords(firstGoal.match)}{' '}
                 {firstHref === undefined ? (
                   scoreLine(firstGoal.match)
                 ) : (
@@ -133,6 +133,10 @@ export function PlayerAside({
     </Page.Section>
   )
 }
+
+/** "thuis tegen", "uit bij" or "op neutraal terrein tegen", before the opponent. */
+const venueWords = ({ home, neutral }: Pick<CareerMatch, 'home' | 'neutral'>) =>
+  neutral ? 'op neutraal terrein tegen' : home ? 'thuis tegen' : 'uit bij'
 
 /** The opponent with the score, the home club first: `Stormvogels Telstar (1–3)`. */
 function scoreLine({ goalsAgainst, goalsFor, home, opponent }: CareerMatch) {

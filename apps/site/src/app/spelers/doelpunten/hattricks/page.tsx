@@ -134,7 +134,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * surname and the match on the opponent.
  */
 function rowOf({ goals, id, match, scorer, sortName }: Hattrick, reportHrefs: ReadonlyMap<string, string>) {
-  const { competition, date, goalsAgainst, goalsFor, home, opponent, round, season } = match
+  const { competition, date, goalsAgainst, goalsFor, home, neutral, opponent, round, season } = match
 
   return {
     cells: [
@@ -153,6 +153,7 @@ function rowOf({ goals, id, match, scorer, sortName }: Hattrick, reportHrefs: Re
             goalsFor={goalsFor}
             home={home}
             href={reportHrefs.get(matchKey(season, competition, round))}
+            neutral={neutral}
             opponent={opponent}
             {...shootOutOf(match)}
           />

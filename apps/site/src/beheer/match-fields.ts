@@ -15,6 +15,7 @@ export const matchFieldNames = [
   'strafschoppen-wij',
   'strafschoppen-zij',
   'toeschouwers',
+  'neutraal',
   'scheidsrechter',
   'stadion',
   'stadion-id',
@@ -99,9 +100,9 @@ export type FormPart = (typeof formParts)[number]
 /** The fields of a part that are not goals. The part `doelpunten` has the goals only. */
 const partFields: Record<FormPart, readonly MatchFieldName[]> = {
   doelpunten: [],
-  gegevens: ['toeschouwers', 'scheidsrechter', 'stadion', 'stadion-id', 'opmerking'],
+  gegevens: ['toeschouwers', 'neutraal', 'scheidsrechter', 'stadion', 'stadion-id', 'opmerking'],
   uitslag: matchFieldNames.filter(
-    (name) => !['opmerking', 'scheidsrechter', 'stadion', 'stadion-id', 'toeschouwers'].includes(name),
+    (name) => !['neutraal', 'opmerking', 'scheidsrechter', 'stadion', 'stadion-id', 'toeschouwers'].includes(name),
   ),
 }
 

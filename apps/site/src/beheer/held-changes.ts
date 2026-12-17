@@ -54,7 +54,8 @@ export function describeHeldChange(
     ['Uitslag', describeEntryResult(match), describeEntryResult(wikipedia)],
     ['Doelpunten', describeEntryGoals(goals.map(goalFieldsOf)), describeEntryGoals(proposal.goals)],
     ['Aanvang', describeEntryKickoff(match), describeEntryKickoff(wikipedia)],
-    ['Tegenstander', clubOf(match), clubOf(wikipedia)],
+    // The mark neutral is not held back (the import sets it), so both sides use the site's.
+    ['Tegenstander', clubOf(match, match.neutral), clubOf(wikipedia, match.neutral)],
     ['Stadion', match.stadium ?? none, wikipedia.stadium ?? none],
     ['Toeschouwers', text(match.attendance), text(wikipedia.attendance)],
     ['Scheidsrechter', match.referee ?? none, wikipedia.referee ?? none],
@@ -162,7 +163,11 @@ export function explainHold(reason: string): string {
   return 'De regels van de import kennen deze wijziging niet, en wat ze niet kennen, wacht.'
 }
 
-const clubOf = (match: Pick<Match, 'home' | 'opponent'>) =>
-  match.home ? `thuis tegen ${match.opponent}` : `uit bij ${match.opponent}`
+const clubOf = (match: Pick<Match, 'home' | 'opponent'>, neutral: boolean) =>
+  neutral
+    ? `op neutraal terrein tegen ${match.opponent}`
+    : match.home
+      ? `thuis tegen ${match.opponent}`
+      : `uit bij ${match.opponent}`
 
 const text = (value: null | number) => (value === null ? none : formatNumber(value))
