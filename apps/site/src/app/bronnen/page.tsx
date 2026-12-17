@@ -115,11 +115,9 @@ export default async function SourcesPage() {
               Mis je een bron?
             </Heading>
             <Text>
-              Schrijft een medium over sc Heerenveen en staat het hier nog niet? Stuur ons de naam en de website via{' '}
-              <Link href={`mailto:${email}`} icon="envelope">
-                {email}
-              </Link>
-              .
+              Schrijft een medium over sc Heerenveen en staat het hier nog niet? Vertel het ons in{' '}
+              <Link href="/contact?onderwerp=bron">het contactformulier</Link>: de naam van de bron, de website, de feed
+              of de podcast als die er is, en waarom de bron past.
             </Text>
           </Card>
           <Card aria-labelledby="uitgever" surface="strong">

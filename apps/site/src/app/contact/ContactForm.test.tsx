@@ -56,6 +56,16 @@ describe('ContactForm', () => {
     expect((screen.getByLabelText(/Link naar/) as HTMLInputElement).value).toBe('https://example.org/artikel')
   })
 
+  it('starts with the subject that is given, and with none when it is left out', () => {
+    const subject = () => (screen.getByLabelText('Onderwerp') as HTMLSelectElement).value
+
+    render(<ContactForm subject="bron" />)
+    expect(subject()).toBe('bron')
+    cleanup()
+    render(<ContactForm />)
+    expect(subject()).toBe('')
+  })
+
   it('moves the focus to the summary after a submit with errors', async () => {
     send.mockResolvedValue({ errors: { bericht: 'Schrijf je bericht.' }, values: emptyState.values })
     render(<ContactForm />)

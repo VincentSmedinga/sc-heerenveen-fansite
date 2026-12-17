@@ -8,7 +8,13 @@ import SentPage, { metadata as sentMetadata } from './verstuurd/page'
 
 vi.mock('./actions', () => ({ sendContactMessage: vi.fn() }))
 
-const html = renderToStaticMarkup(<ContactPage />)
+const render = async (searchParams: { onderwerp?: string | string[] } = {}) =>
+  renderToStaticMarkup(await ContactPage({ searchParams: Promise.resolve(searchParams) }))
+
+const html = await render()
+
+/** The value of the option chosen beforehand: an empty string is "Kies een onderwerp". */
+const chosen = (page: string) => page.match(/<option[^>]*value="([^"]*)"[^>]*selected/)?.[1]
 
 describe('the page Contact', () => {
   afterEach(() => {
@@ -64,6 +70,24 @@ describe('the page Contact', () => {
       'Een bron voorstellen',
       'Iets anders',
     ])
+  })
+
+  it('chooses no subject for a visitor who comes straight to the page', () => {
+    expect(chosen(html)).toBe('')
+  })
+
+  it('chooses the subject that ?onderwerp= names, when it is one of the four', async () => {
+    expect(chosen(await render({ onderwerp: 'bron' }))).toBe('bron')
+    expect(chosen(await render({ onderwerp: 'fout' }))).toBe('fout')
+  })
+
+  it('ignores an unknown value or a value given twice, without an error', async () => {
+    for (const searchParams of [{ onderwerp: 'iets' }, { onderwerp: '' }, { onderwerp: ['bron', 'bron'] }, {}]) {
+      const page = await render(searchParams)
+
+      expect(page).toBe(html)
+      expect(page).not.toContain('Er is iets mis')
+    }
   })
 
   it('has a trap that nobody sees, and a button that sends', () => {
