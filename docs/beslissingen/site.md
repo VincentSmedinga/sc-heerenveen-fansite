@@ -11931,5 +11931,7 @@
   Speeltijd en de pagina Spelers van een seizoen volgen de verslagen die hun kaarten tellen (klaar, in de gekozen competities).
   De pagina van een speler volgt zijn wedstrijden in een verslag, ook als dat nog bezig is, want de minuten tellen dan mee.
   De pagina Bronnen noemt TheStatsAPI bij de wedstrijden en de spelers.
+  De pagina van een wedstrijd met een verslag van TheStatsAPI toont één bronvermelding: de losse regel "Bron: TheStatsAPI." vervalt, en de uitklap zegt "Opstellingen, wissels en kaarten komen van TheStatsAPI.", zonder "deels", want het gaat om één wedstrijd.
+  Een verslag met een andere bron houdt zijn regel.
 - **Waarom:** de gegevens van TheStatsAPI zijn niet CC BY-SA 4.0, en principe 4 van de Redactie vraagt dat de bronvermelding precies de bronnen noemt.
 - **Alternatieven:** de zin over de licentie weglaten op die pagina's (dan weet de lezer niet meer wat hij mag hergebruiken); TheStatsAPI ook in de samenvatting noemen (de voorwaarden vragen het niet, en de regel wordt lang op een telefoon); niets doen (de pagina zegt dan iets wat niet waar is).

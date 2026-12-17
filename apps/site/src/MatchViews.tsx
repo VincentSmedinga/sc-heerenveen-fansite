@@ -1398,6 +1398,7 @@ export function SourceCredit({
   data,
   edited,
   fromStatsApi = false,
+  otherSource,
   pages,
   season,
   source = 'wikipedia',
@@ -1411,6 +1412,8 @@ export function SourceCredit({
    * The credit then names it, and the licence is for the results and goals alone.
    */
   fromStatsApi?: boolean
+  /** A sentence about a second source for the fold, such as the one of a single match. */
+  otherSource?: string
   pages: PublicWikipediaPage[]
   season: string
   /**
@@ -1455,6 +1458,7 @@ export function SourceCredit({
       <WikipediaCredit
         {...(squadPages.length > 0 ? { data: 'gegevens' } : {})}
         {...(data === undefined ? {} : { data })}
+        {...(otherSource === undefined ? {} : { otherSource })}
         {...statsApiCreditProps(fromStatsApi, squadPages.length > 0 ? 'selectiegegevens' : undefined)}
         archive={source !== 'wikipedia'}
         edited={edited}

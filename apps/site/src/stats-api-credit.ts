@@ -15,8 +15,17 @@ export const hasStatsApiReport = (sources: Iterable<null | string>) => {
   return false
 }
 
-/** The sentence of the fold that names the second source, in the words of the credit. */
+/** The sentence of the fold that names the second source, for a page of many reports. */
 const otherSource = 'Opstellingen, wissels en kaarten komen deels van TheStatsAPI.'
+
+/**
+ * The same for the page of one match with a report of TheStatsAPI: all of its line-ups,
+ * substitutions and cards come from there, so it says no "deels".
+ */
+export const statsApiMatchCreditProps = {
+  data: 'uitslagen en doelpunten',
+  otherSource: 'Opstellingen, wissels en kaarten komen van TheStatsAPI.',
+}
 
 /**
  * The props of `WikipediaCredit` for a page with figures from reports. With a report of

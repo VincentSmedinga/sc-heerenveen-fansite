@@ -48,6 +48,7 @@ import { roundResultsOf } from '#src/round-results'
 import { matchesPath } from '#src/season-page'
 import { seasonAddress, seasonFromSlug } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
+import { statsApiMatchCreditProps } from '#src/stats-api-credit'
 import { withBranch } from '#src/title'
 
 import { previewMetadata, PreviewPage } from './preview-page'
@@ -417,15 +418,16 @@ function ReportCredit({
 
   return (
     <>
-      {source === null || source === oldSiteReportSource ? null : (
+      {source === null || source === oldSiteReportSource || source === statsApiReportSource ? null : (
         <Card as="div" surface="transparent">
           <Text appearance="meta">{`Bron: ${source}.`}</Text>
         </Card>
       )}
       <EditorSources sources={editorSources.filter((added) => added.id === reported.match.id)} />
       <SourceCredit
-        // The line-ups of TheStatsAPI are not under the licence of Wikipedia (#2174).
-        data={source === statsApiReportSource ? 'uitslagen en doelpunten' : undefined}
+        // The line-ups of TheStatsAPI are not under the licence of Wikipedia (#2174), and the
+        // fold names it as the credit of the other pages do (#2177).
+        {...(source === statsApiReportSource ? statsApiMatchCreditProps : {})}
         edited={data.edited}
         pages={data.pages}
         season={data.season}

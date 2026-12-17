@@ -565,7 +565,12 @@ describe('the page of a match', () => {
 
     const text = plain(await render())
 
-    expect(text).toContain('Bron: TheStatsAPI.')
+    // One credit: no separate line, and the fold names the second source.
+    expect(text).not.toContain('Bron: TheStatsAPI.')
+    expect(text).toContain('Bron: Wikipedia')
+    expect(text).toContain('Opstellingen, wissels en kaarten komen van TheStatsAPI.')
+    expect(text).not.toContain('komen deels van')
+    expect(text.match(/Bron:/gu)?.length).toBe(1)
     expect(text).toContain('Onze uitslagen en doelpunten zijn ook CC BY-SA 4.0.')
     expect(text).not.toContain('Onze wedstrijdgegevens')
   })
