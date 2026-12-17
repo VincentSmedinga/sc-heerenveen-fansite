@@ -1382,6 +1382,7 @@
 - **Later:** zie _Een balk die een aantal toont is groen_: ook een balk die een aantal telt, heeft deze sterkte en kleur.
 - **Alternatieven:** overal 70% (het gelijkspel haalt dan 3:1 niet).
   Overal 80% (de grafiek valt uit de familie).
+- **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: een verlies neemt in donker 75% van zijn kleur, want 70% haalt op het warme vlak 2,93:1.
 
 ## De vorm staat als tekst boven de grafiek, zonder koppeling met de staafjes
 
@@ -1827,6 +1828,7 @@
   De component meet de gekozen keuze en zet de plaats en de breedte van de knop op de groep (`--hf-segmented-x` en `--hf-segmented-width`); zonder script tekent de gekozen keuze de knop zelf.
   De custom properties voor het aantal en de plaats, en het attribuut `data-empty`, zijn weg.
 - **Later:** sinds 30 november 2026 is er geen uitzondering voor `light-dark()` meer, ook niet in `colour.css`, want het is 'widely available' (zie _Functies die nog niet zover zijn: `@supports`, of een tijdelijke uitzondering_ in `werkruimte.md`).
+- **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: de rand van de knop is een rol van zichzelf, `--hf-colour-border-segmented`, in licht gelijk aan de rand van een invoerveld en in donker blauw-300.
 
 ## De vier vlakken van een kaart hebben een betekenis, en elke kaart volgt de eerste regel die past
 
@@ -4621,6 +4623,7 @@
 - **Later:** zie _`OutcomeBar` wordt `SplitBar`, een balk in delen die zijn getallen kan tonen_ (4 december 2026): `OutcomeBar` heet nu `SplitBar`, en een balk met getallen neemt de volle kleur van elke toon.
   Zonder getallen blijven de sterkten van dit besluit.
 - **Alternatieven:** alleen de hoek delen; ze helemaal laten zoals ze zijn.
+- **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: een verlies neemt in donker 75% van zijn kleur; winst en gelijkspel houden hun sterkte.
 
 ## `CardColumns` heeft de optie `columns`, met drie kolommen vanaf 52 rem
 
@@ -5874,6 +5877,7 @@
 - **Nadeel:** `BarChart.WithTable` leest de plek van zijn kinderen, dus een vijfde kind of een andere volgorde zet het raster in de war.
   Een kop van `DataTable` kan nog geen sleutel hebben; de kaart die dit gebruikt (#1823) lost dat op.
 - **Buiten dit besluit:** een patroon naast de kleur (#1875) en de meting van de kleuren in licht en donker (#1874).
+- **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: een verlies neemt in donker 75% van zijn kleur, zodat het ook op de warme kaart 3:1 haalt (3,17:1).
 
 ## `BarChart` kan vlakken met namen over de plekken leggen, zoals de periodes van de hoofdtrainers
 

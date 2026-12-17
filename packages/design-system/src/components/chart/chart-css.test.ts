@@ -62,7 +62,7 @@ function backgroundOf(surface: (typeof cardSurfaces)[number]) {
 function darkStrengthOf(tone: (typeof tones)[number]) {
   const strengths = [
     declarationsOf(`:root:not([data-theme='light']) .hf-chart-tone-${tone}`),
-    declarationsOf(`:root[data-theme='dark'] .hf-chart-tone-${tone}`),
+    declarationsOf(`[data-theme='dark'] .hf-chart-tone-${tone}`),
   ].map((rule) => /--hf-chart-strength: (\d+)%/u.exec(rule)?.[1])
 
   return strengths
