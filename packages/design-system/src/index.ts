@@ -188,8 +188,9 @@ export type { SeasonPitchPlace, SeasonPitchProps, SeasonPitchStarter } from './c
 export type { SeasonPitchTablePlace, SeasonPitchTableProps } from './components/match-pitch/SeasonPitchTable'
 export { MatchScoreBar } from './components/match-score-bar/MatchScoreBar'
 export type { MatchScoreBarGoal, MatchScoreBarProps } from './components/match-score-bar/MatchScoreBar'
-export { MatchSubstitutes, substituteSentence } from './components/match-substitutes/MatchSubstitutes'
+export { benchSentence, MatchSubstitutes, substituteSentence } from './components/match-substitutes/MatchSubstitutes'
 export type {
+  MatchBenchPlayer,
   MatchSubstitute,
   MatchSubstitutesGroupProps,
   MatchSubstitutesProps,

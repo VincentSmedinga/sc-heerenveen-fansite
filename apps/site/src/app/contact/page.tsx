@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { Heading, Link, Page, Text } from '@fansite/design-system'
 
+import { subjectFromParam } from '#src/contact-message'
 import { pageMetadata } from '#src/metadata'
 
 import { ContactForm } from './ContactForm'
@@ -13,8 +14,15 @@ export const dynamic = 'force-dynamic'
 export const generateMetadata = (): Metadata => pageMetadata('/contact', 'Contact')
 
 // The form to write to the editors, for visitors, publishers and journalists. Nothing is
-// stored: the message is mailed.
-export default function ContactPage() {
+// stored: the message is mailed. `?onderwerp=` chooses the subject beforehand, for a link from
+// another page (the card "Mis je een bron?" on /bronnen); an unknown value is ignored.
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ onderwerp?: string | string[] }>
+}) {
+  const subject = subjectFromParam((await searchParams).onderwerp)
+
   return (
     <Page.Main>
       <Page.Cell>
@@ -25,7 +33,7 @@ export default function ContactPage() {
         <Text>
           Wat we met je gegevens doen, lees je bij <Link href="/privacy">Privacy</Link>.
         </Text>
-        <ContactForm />
+        <ContactForm subject={subject} />
       </Page.Cell>
     </Page.Main>
   )

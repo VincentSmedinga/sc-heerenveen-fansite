@@ -16,6 +16,14 @@ export const subjects = [
   { label: 'Iets anders', value: 'anders' },
 ] as const
 
+/**
+ * The subject that `?onderwerp=` chooses beforehand: the value if it is one of the `subjects`,
+ * and an empty string for anything else, such as a missing, an unknown or a repeated parameter.
+ */
+export function subjectFromParam(param: string | string[] | undefined) {
+  return typeof param === 'string' && subjects.some(({ value }) => value === param) ? param : ''
+}
+
 /** The names of the fields, which are also their `id`: an error links to the field with it. */
 export const fieldNames = ['naam', 'e-mail', 'onderwerp', 'link', 'bericht'] as const
 

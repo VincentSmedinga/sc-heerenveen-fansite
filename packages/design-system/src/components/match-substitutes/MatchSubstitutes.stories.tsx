@@ -2,10 +2,14 @@ import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
 import { Card } from '../card/Card'
-import { type MatchSubstitute, MatchSubstitutes } from './MatchSubstitutes'
+import { type MatchBenchPlayer, type MatchSubstitute, MatchSubstitutes } from './MatchSubstitutes'
 
 const meta = preview.meta({
   argTypes: {
+    bench: {
+      description:
+        'De spelers op de bank die niet inviellen, met rugnummer en naam, in de volgorde waarin ze staan. Zonder deze eigenschap, of met een lege lijst, staat er niets.',
+    },
     extraTime: { description: 'Of de wedstrijd in verlenging ging. De ringen lopen dan tot 120 minuten.' },
     headingLevel: { description: 'Het niveau van de kop "Wissels <team>" in de opbouw van de pagina.' },
     ours: { description: 'Of het team sc Heerenveen is: het vlak is dan gevuld, bij de tegenstander open.' },
@@ -27,7 +31,7 @@ const meta = preview.meta({
       description: {
         component: [
           'De wissels van één team: wie erin kwam, met zijn doelpunten achter zijn naam, en onder de naam in welke minuut en voor wie.',
-          'Elke speler heeft een stip met het rugnummer en een boog die begint bij de minuut van invallen, zoals op het veld. De spelers op de bank die niet inviellen staan er niet bij, want het verslag legt ze niet vast.',
+          'Elke speler heeft een stip met het rugnummer en een boog die begint bij de minuut van invallen, zoals op het veld. Onder de wissels staat, als we het weten, de lijst "Op de bank": de spelers die op de bank zaten en niet inviellen, met rugnummer en naam. Ze hebben geen stip, boog of minuten, want ze speelden niet. Een team waarvan we de bank niet kennen, heeft de lijst niet en zegt ook niet dat de bank leeg was.',
           'Zet twee teams in `MatchSubstitutes.Group`: ze staan naast elkaar waar daar ruimte voor is, en anders onder elkaar, in de volgorde die je geeft. Zet de thuisclub eerst.',
           'Hij is gebouwd uit `PitchPlayer`, `PlayerDisc`, `MatchIcon`, `PlayerName` en `Heading`.',
         ].join('\n'),
@@ -59,6 +63,17 @@ const ours: MatchSubstitute[] = [
     shirtNumber: 15,
   },
   { minute: 82, minutesPlayed: 8, name: name('Proefveld', 'Ties'), playerOut: name('Schijn', 'Luuk'), shirtNumber: 16 },
+]
+
+const benchOurs: MatchBenchPlayer[] = [
+  { name: { ...name('Voorbeeld', 'Jelle'), href: '#voorbeeld' }, shirtNumber: 1 },
+  { name: name('Schijn', 'Luuk'), shirtNumber: 18 },
+  { name: name('Maquette', 'Wim'), shirtNumber: 22 },
+]
+
+const benchTheirs: MatchBenchPlayer[] = [
+  { name: name('Consectetur', 'Teun'), shirtNumber: 12 },
+  { name: name('Sit', 'Dylan'), shirtNumber: 30 },
 ]
 
 const theirs: MatchSubstitute[] = [
@@ -253,4 +268,55 @@ export const ThreeGoals = meta.story({
     team: 'sc Heerenveen',
   },
   name: 'Een invaller met drie doelpunten',
+})
+
+export const WithBench = meta.story({
+  args: { bench: benchOurs, headingLevel: 3, ours: true, substitutes: ours, team: 'sc Heerenveen' },
+  name: 'Wissels met de bank die niet inviel',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'De spelers die op de bank zaten en niet inviellen staan onder de wissels, op rugnummer. Een speler met een pagina is een link, zoals een wissel.',
+      },
+    },
+  },
+})
+
+export const OnlyBench = meta.story({
+  args: { bench: benchOurs, headingLevel: 3, ours: true, substitutes: [], team: 'sc Heerenveen' },
+  name: 'Alleen een bank, geen wissels',
+})
+
+export const BenchWithoutShirtNumber = meta.story({
+  args: {
+    bench: [
+      { name: name('Voorbeeld', 'Jelle'), shirtNumber: 1 },
+      { name: name('Schijn', 'Luuk'), shirtNumber: null },
+      { name: name('Maquette', 'Wim'), shirtNumber: null },
+    ],
+    headingLevel: 3,
+    ours: true,
+    substitutes: ours,
+    team: 'sc Heerenveen',
+  },
+  name: 'Een bank zonder rugnummers: die spelers staan onderaan',
+})
+
+export const BothTeamsWithBench = meta.story({
+  args: { bench: benchOurs, headingLevel: 3, ours: true, substitutes: ours, team: 'sc Heerenveen' },
+  name: 'De twee teams naast elkaar, met een bank en de kleur van de tegenstander',
+  render: (args) => (
+    <MatchSubstitutes.Group>
+      <MatchSubstitutes {...args} />
+      <MatchSubstitutes
+        {...args}
+        bench={benchTheirs}
+        colour="#ffd500"
+        ours={false}
+        substitutes={theirs}
+        team="Testdorp FC"
+      />
+    </MatchSubstitutes.Group>
+  ),
 })
