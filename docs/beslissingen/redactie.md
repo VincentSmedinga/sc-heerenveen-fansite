@@ -672,6 +672,7 @@
   `attachIcon` krijgt daarom `keep: 'letter'`: de envelop blijft alleen bij de eerste letter van het adres, en de rest mag afbreken.
   `link.css` zet `overflow-wrap: anywhere` op een link naar `mailto:`, zodat het adres heel op een eigen regel staat en alleen afbreekt als het langer is dan de regel.
   De naam van de link blijft het adres alleen, want de envelop is `aria-hidden`, en hij heeft de kleur van de tekst, dus ook bij de muis erover, bij de focus en in geforceerde kleuren.
+- **Later:** zie _Een bron voorstellen kan met het contactformulier, met het onderwerp al gekozen_ in `site.md` (17 december 2026); de kaart "Mis je een bron?" op `/bronnen` heeft geen mailadres meer, dus alleen de kaart "Ben je zelf een bron?" heeft er nog een, met de envelop.
 
 ## De rand bovenaan in Safari heeft de kleur van de kop, door een echte strook van minstens 8 pixels
 

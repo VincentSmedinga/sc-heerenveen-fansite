@@ -44,9 +44,13 @@ const Failure = ({ failure }: { failure: 'limit' | 'send' }) => (
 
 // The form of the page Contact. It is a client component only to show what the server says: the
 // form is a plain POST that works without JavaScript, and with JavaScript the page doesn't
-// reload. It is left off paper, where it can't be sent (issue 2167).
-export function ContactForm() {
-  const [state, action] = useActionState<ContactState, FormData>(sendContactMessage, emptyState)
+// reload. `subject` is the subject chosen beforehand. It is left off paper, where it can't be
+// sent (issue 2167).
+export function ContactForm({ subject = '' }: { subject?: string }) {
+  const [state, action] = useActionState<ContactState, FormData>(sendContactMessage, {
+    ...emptyState,
+    values: { ...emptyState.values, onderwerp: subject },
+  })
   const { errors, failure, values } = state
   const summary = fieldNames.flatMap((name) => {
     const message = errors[name]

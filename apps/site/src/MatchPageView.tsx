@@ -198,11 +198,19 @@ function Substitutes({
 }) {
   const { opponent, ours } = built.substitutes
   const our = (
-    <MatchSubstitutes extraTime={data.extraTime} headingLevel={headingLevel} ours substitutes={ours} team={ourClub} />
+    <MatchSubstitutes
+      bench={built.bench.ours}
+      extraTime={data.extraTime}
+      headingLevel={headingLevel}
+      ours
+      substitutes={ours}
+      team={ourClub}
+    />
   )
   const their =
     opponent === undefined ? null : (
       <MatchSubstitutes
+        bench={built.bench.opponent}
         colour={data.opponentColour ?? undefined}
         extraTime={data.extraTime}
         headingLevel={headingLevel}

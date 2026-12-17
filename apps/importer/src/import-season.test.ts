@@ -9,6 +9,7 @@ import {
   matches,
   matchGoals,
   matchImports,
+  persons,
   players,
   standings,
   wikipediaPages,
@@ -704,6 +705,49 @@ describe('2006/07: the programme of the season goes before the cross table (#163
     )
     expect(lines.join('\n')).toContain('result 3-2 filled from the programme')
     expect(lines.join('\n')).not.toContain('filled from the cross table')
+  })
+
+  it('gives a goal of the opponent the person of its page, also in a match the programme does not know (#918)', async () => {
+    await database.pool.query('DELETE FROM clubs')
+
+    const [{ insertId: ajax = 0 } = {}] = await database.db
+      .insert(clubs)
+      .values({ name: 'Ajax', slug: 'ajax', wikipediaPage: 'AFC Ajax' })
+    const [{ insertId: matchId = 0 } = {}] = await database.db.insert(matches).values({
+      clubId: ajax,
+      competition: 'Eredivisie',
+      dataSource: 'oude-fansite',
+      goalsAgainst: 1,
+      goalsFor: 0,
+      home: true,
+      matchDate: '2007-03-03',
+      opponent: 'Ajax',
+      round: 'Speelronde 25',
+      season: '2006/07',
+      status: 'played',
+    })
+    const [{ insertId: personId = 0 } = {}] = await database.db.insert(persons).values({ wikipediaPage: 'Een Spits' })
+
+    await database.db
+      .insert(matchGoals)
+      .values({ matchId, minute: 12, ours: false, sourceName: 'Spits', wikipediaPage: 'Een Spits' })
+
+    const server = await startServer({
+      '/robots.txt': reply(200, '', { 'Content-Type': 'text/plain' }),
+      [pageUrl('', 'Eredivisie 2006/07')]: reply(200, '', wiki),
+      [pageUrl('', 'Sc Heerenveen in het seizoen 2006/07')]: reply(200, programme, wiki),
+    })
+
+    servers.push(server)
+
+    const { lines } = await runCommand(server, '2006/07')
+
+    expect((await database.db.select().from(matchGoals).where(eq(matchGoals.matchId, matchId)))[0]?.personId).toBe(
+      personId,
+    )
+    expect(lines.join('\n')).toContain(
+      "Opponents' goals: 1 got a person through the page of the scorer, 0 left without (nobody has the page).",
+    )
   })
 })
 

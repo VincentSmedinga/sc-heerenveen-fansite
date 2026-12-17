@@ -2,8 +2,10 @@
  * The substitutes of a team: a heading and a list with a line for each player. On the left is a
  * disc with a ring, on the right his name, followed by his goals, with the substitution in small
  * text under it. The disc is the one of the pitch (pitch-player.css), a little smaller and
- * without the quiet track under the arc. The lists of two teams stand side by side from 22 rem
- * in a group, and one under the other below it. A single list in a group takes the full width.
+ * without the quiet track under the arc. Under it, the players on the bench who did not come on
+ * have a label and a line with a number and a name. The lists of two teams stand side by side
+ * from 22 rem in a group, and one under the other below it. A single list in a group takes the
+ * full width.
  */
 
 @layer hf.components {
@@ -45,6 +47,34 @@
   .hf-match-substitutes-text {
     display: grid;
     min-inline-size: 0;
+  }
+
+  /* The bench under the substitutes: a label in small letters and a plain list under it. */
+  .hf-match-substitutes-bench {
+    display: grid;
+    gap: var(--hf-space-xs);
+  }
+
+  .hf-match-substitutes-bench-label {
+    margin: 0;
+  }
+
+  /* The number stands in a column as wide as the disc of a substitute, so the names line up. */
+  .hf-match-substitutes-bench-line {
+    align-items: baseline;
+    display: flex;
+    gap: var(--hf-space-s);
+  }
+
+  .hf-match-substitutes-bench-line > .hf-player-name {
+    min-inline-size: 0;
+  }
+
+  .hf-match-substitutes-bench-number {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    inline-size: 2rem;
+    text-align: center;
   }
 
   /*
@@ -146,6 +176,15 @@
         > * + * {
           /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
           margin-block-start: var(--hf-space-s);
+        }
+      }
+
+      .hf-match-substitutes-bench {
+        display: block;
+
+        > * + * {
+          /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
+          margin-block-start: var(--hf-space-xs);
         }
       }
 

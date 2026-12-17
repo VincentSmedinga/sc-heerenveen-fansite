@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { type ContactValues, isOwnOrigin, readValues, subjects, toMail, validate } from './contact-message'
+import {
+  type ContactValues,
+  isOwnOrigin,
+  readValues,
+  subjectFromParam,
+  subjects,
+  toMail,
+  validate,
+} from './contact-message'
 
 const valid: ContactValues = {
   bericht: 'Dit artikel staat er zonder toestemming op.',
@@ -18,6 +26,22 @@ describe('readValues', () => {
     formData.set('link', new File(['x'], 'x.txt'))
 
     expect(readValues(formData)).toEqual({ bericht: 'a\nb', 'e-mail': '', link: '', naam: 'Jan', onderwerp: '' })
+  })
+})
+
+describe('subjectFromParam', () => {
+  it('gives the value of each subject of the list', () => {
+    for (const { value } of subjects) {
+      expect(subjectFromParam(value)).toBe(value)
+    }
+  })
+
+  it('gives an empty string for a missing, an empty, an unknown or a repeated value', () => {
+    expect(subjectFromParam(undefined)).toBe('')
+    expect(subjectFromParam('')).toBe('')
+    expect(subjectFromParam('Bron')).toBe('')
+    expect(subjectFromParam('een-bron-voorstellen')).toBe('')
+    expect(subjectFromParam(['bron', 'bron'])).toBe('')
   })
 })
 

@@ -1,7 +1,17 @@
 import type { SeasonCoverage } from '@fansite/db/season-coverage'
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { feeds, persons, playerListTitles, players, sources, squadCompleteness } from '@fansite/db/schema'
+import {
+  clubs,
+  feeds,
+  matches,
+  matchGoals,
+  persons,
+  playerListTitles,
+  players,
+  sources,
+  squadCompleteness,
+} from '@fansite/db/schema'
 import { seasonCoverageColumns } from '@fansite/db/season-coverage'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -454,5 +464,53 @@ describe('the overview', () => {
     await statusAt(after(60 * 24 * 40))
 
     expect(await everything()).toEqual(before)
+  })
+
+  it('says per season how many goals of the opponent have no person and why, and nothing when all have one', async () => {
+    expect((await statusAt(start)).lines.join('\n')).not.toContain('Opponent goals without a person')
+
+    const [club] = await database.db.insert(clubs).values({ name: 'Ajax', slug: 'ajax' }).$returningId()
+    const base = {
+      clubId: club?.id ?? 0,
+      competition: 'Eredivisie' as const,
+      goalsAgainst: 0,
+      goalsFor: 0,
+      home: true,
+      opponent: 'Ajax',
+      status: 'played' as const,
+    }
+    const [old, recent] = await database.db
+      .insert(matches)
+      .values([
+        { ...base, dateText: 'x', matchDate: '2006-10-28', round: 'Speelronde 10', season: '2006/07' },
+        { ...base, dateText: 'x', matchDate: '2018-10-28', round: 'Speelronde 10', season: '2018/19' },
+      ])
+      .$returningId()
+    const [person] = await database.db.insert(persons).values({ wikipediaPage: 'Een Scorer' }).$returningId()
+
+    await database.db.insert(matchGoals).values([
+      { matchId: old?.id ?? 0, ours: false, sourceName: 'Een Scorer', wikipediaPage: 'Een Scorer' },
+      { matchId: old?.id ?? 0, ours: false, sourceName: 'Achternaam' },
+      { matchId: old?.id ?? 0, ours: false, sourceName: 'Jan Zonder Pagina' },
+      { matchId: old?.id ?? 0, ours: false, personId: person?.id, sourceName: 'Met Persoon' },
+      // Not goals of the opponent: one of ours and an own goal.
+      { matchId: old?.id ?? 0, ours: true, sourceName: 'Van Ons' },
+      { matchId: old?.id ?? 0, ours: false, ownGoal: true, sourceName: 'Eigen Doelpunt' },
+      { matchId: recent?.id ?? 0, ours: false, personId: person?.id, sourceName: 'Met Persoon' },
+    ])
+
+    try {
+      const text = (await statusAt(start)).lines.join('\n')
+
+      expect(text).toContain(
+        'Opponent goals without a person 2006/07: 3 of 4: 1 with a page, 1 with a surname only, 1 with another name and no page',
+      )
+      expect(text).not.toContain('Opponent goals without a person 2018/19')
+    } finally {
+      await database.pool.query('DELETE FROM match_goals')
+      await database.pool.query('DELETE FROM matches')
+      await database.pool.query('DELETE FROM clubs')
+      await database.pool.query('DELETE FROM persons')
+    }
   })
 })

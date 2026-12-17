@@ -7,6 +7,7 @@ import {
   clubs,
   clubSquadPlayers,
   matchAppearances,
+  matchEdits,
   matches,
   matchGoals,
   opponentNameSearches,
@@ -14,6 +15,9 @@ import {
   persons,
 } from './schema.ts'
 import { shownClubPlayerName } from './shown-name.ts'
+
+/** What `linkOpponentGoals` did: goals that got a person, and goals whose page names nobody. */
+export type OpponentGoalCounts = { linked: number; unknown: number }
 
 /** A name to look for, with each club and season of the rows that no rule can link. */
 export type OpponentName = {
@@ -130,6 +134,93 @@ export async function giveRowsPerson(db: Pick<Database, 'update'>, rowIds: numbe
   }
 
   return given
+}
+
+/**
+ * Gives a goal of an opponent its person through the Wikipedia page of the scorer (#918). The
+ * goal has a `wikipedia_page` and no `person_id`, and the person is the one `person_pages`
+ * knows for that title, else the one whose article it is. It never changes a goal that has a
+ * person, a goal of a match whose goals the editors changed (`goals_edited`) or an own goal,
+ * and it makes no person: a title nobody knows stays as it is, and so does a title of the
+ * English Wikipedia (`english_title`), which is not the article of that name on the Dutch one.
+ * A goal is stored before its person is: the person follows a later step, so this runs after
+ * the steps that make persons, and a second run finds nothing left to link.
+ */
+export async function linkOpponentGoals(db: Pick<Database, 'select' | 'update'>): Promise<OpponentGoalCounts> {
+  const counts: OpponentGoalCounts = { linked: 0, unknown: 0 }
+  const goals = await db
+    .select({ id: matchGoals.id, page: matchGoals.wikipediaPage })
+    .from(matchGoals)
+    .leftJoin(matchEdits, and(eq(matchEdits.matchId, matchGoals.matchId), eq(matchEdits.goalsEdited, true)))
+    .where(
+      and(
+        eq(matchGoals.ours, false),
+        eq(matchGoals.ownGoal, false),
+        isNull(matchGoals.personId),
+        isNotNull(matchGoals.wikipediaPage),
+        isNull(matchEdits.matchId),
+      ),
+    )
+
+  if (goals.length === 0) {
+    return counts
+  }
+
+  const pages = [...new Set(goals.flatMap((goal) => (goal.page === null ? [] : [goal.page])))]
+  const personOf = new Map<string, number>()
+  // The article of a person of the English Wikipedia is no Dutch article of that title.
+  const english = new Set<string>()
+
+  for (const part of chunks(pages)) {
+    for (const row of await db
+      .select({ english: persons.englishTitle, page: persons.wikipediaPage, personId: persons.id })
+      .from(persons)
+      .where(inArray(persons.wikipediaPage, part))) {
+      if (row.page === null) {
+        continue
+      }
+      if (row.english) {
+        english.add(row.page)
+      } else {
+        personOf.set(row.page, row.personId)
+      }
+    }
+    for (const row of await db
+      .select({ page: personPages.page, personId: personPages.personId })
+      .from(personPages)
+      .where(inArray(personPages.page, part))) {
+      // A title that belongs to a person through `person_pages` goes first, as in the book.
+      if (!english.has(row.page)) {
+        personOf.set(row.page, row.personId)
+      }
+    }
+  }
+
+  const found = new Map<number, number[]>()
+
+  for (const goal of goals) {
+    const personId = goal.page === null ? undefined : personOf.get(goal.page)
+
+    if (personId === undefined) {
+      counts.unknown += 1
+    } else {
+      found.set(personId, [...(found.get(personId) ?? []), goal.id])
+    }
+  }
+
+  for (const [personId, ids] of found) {
+    for (const part of chunks(ids)) {
+      // `person_id is null` again: a goal that got a person meanwhile keeps it.
+      const [result] = await db
+        .update(matchGoals)
+        .set({ personId })
+        .where(and(inArray(matchGoals.id, part), isNull(matchGoals.personId)))
+
+      counts.linked += result.affectedRows
+    }
+  }
+
+  return counts
 }
 
 /**

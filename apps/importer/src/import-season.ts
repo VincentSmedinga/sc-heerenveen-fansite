@@ -9,6 +9,7 @@
 // is here and not in the workflow, so it has a test.
 import { connect, type Database } from '@fansite/db/client'
 import { lockNameFor, withLock } from '@fansite/db/lock'
+import { linkOpponentGoals } from '@fansite/db/opponent-persons'
 import { seasonOf } from '@fansite/db/season'
 
 import type { ImportOptions } from './import-feeds.ts'
@@ -27,6 +28,7 @@ import {
   repairKnownClubs,
   wikipediaOrigin,
 } from './import-matches.ts'
+import { describeOpponentGoals } from './link-opponent-persons.ts'
 import { robotsStoreFor } from './robots-store.ts'
 import { describeError } from './text.ts'
 
@@ -321,7 +323,9 @@ function describeReport(report: MatchReport): string {
  * Fills the results of the old fansite's matches that have none from the cross table (#1621),
  * and for 2006/07 the results and goals from the programme of the season (#1623), for a season
  * of the old fansite, after the matches of the season. It costs no request for any
- * other season. A failure is a line in the log and nothing more: the season was stored.
+ * other season. Then every goal of an opponent with a page but no person gets the person of
+ * that page (#918), for any season. A failure is a line in the log and nothing more: the
+ * season was stored.
  */
 async function fillResults(db: Database, fetcher: Fetcher, season: string, origin: string): Promise<string[]> {
   const lines: string[] = []
@@ -342,6 +346,14 @@ async function fillResults(db: Database, fetcher: Fetcher, season: string, origi
     }
   } catch (error) {
     lines.push(`Programme ${season}: not read from Wikipedia. ${describeError(error)}`)
+  }
+
+  // After the programme, which stores the goals: a goal whose scorer got his person since gets
+  // it now, for every season and every source (#918).
+  try {
+    lines.push(...describeOpponentGoals(await linkOpponentGoals(db)))
+  } catch (error) {
+    lines.push(`Opponents' goals ${season}: warning, no persons linked. ${describeError(error)}`)
   }
 
   try {

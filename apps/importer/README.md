@@ -1511,6 +1511,23 @@ Een naamgenoot houdt de redactie tegen met `opponentPersonExceptions` in `packag
 De stap staat in `src/link-opponent-persons.ts`, en het logboek zegt hoeveel regels via een doelpunt, via de naam, niet (de naam past bij niemand) en niet (de naam past bij meer dan één persoon) een persoon kregen: `Opponents' players: N got a person through a goal, M through the name, …`.
 Een tweede run wijzigt niets en zegt alleen hoeveel regels leeg bleven.
 
+### Een doelpunt van de tegenstander krijgt zijn persoon
+
+Een doelpunt van een tegenstander met een `wikipedia_page` en zonder `person_id` krijgt de persoon van die pagina (#918).
+De regel staat in `linkOpponentGoals` in `packages/db/src/opponent-persons.ts`: de persoon die `person_pages` voor de titel kent, anders de persoon wier artikel het is.
+Twee stappen draaien hem, voor elk seizoen en elke bron: de gewone import (vóór de regels van de tegenstander, want een doelpunt geeft ook zijn regel een persoon) en elke `import:season`, dus ook `import:seasons`.
+Een doelpunt wordt opgeslagen vóór zijn persoon bestaat: de persoon komt van een latere stap, en daarna legde alleen de stap van het programma van 2006/07 de koppeling nog, bij een run van dat seizoen.
+Wat de regel niet doet:
+
+- Een doelpunt dat al een persoon heeft, verandert niet, en een eigen doelpunt of een doelpunt van ons komt er niet in.
+- Een doelpunt van een wedstrijd waarvan de redactie de doelpunten wijzigde (`goals_edited` in `match_edits`) verandert niet.
+- Kent niemand de pagina, of is de titel van de Engelse Wikipedia (`persons.english_title`), dan blijft het doelpunt zoals het is, zonder fout.
+  De regel maakt geen persoon: dat doet de zoekstap hierboven.
+
+Het logboek zegt `Opponents' goals: N got a person through the page of the scorer, M left without (nobody has the page).`, en zegt niets als er niets te koppelen was.
+`pnpm run import:status` noemt per seizoen de doelpunten van tegenstanders zonder persoon: `Opponent goals without a person 2006/07: N of M: P with a page, S with a surname only, O with another name and no page`.
+Een doelpunt met een pagina is te koppelen zodra een persoon die pagina heeft; een achternaam zonder pagina koppelt de importer niet, want dat is raden.
+
 ### De selectie van de clubs die we treffen
 
 De gewone import leest de huidige selectie van elke club waartegen we dit seizoen spelen, in de competitie of in de beker (#1541).
