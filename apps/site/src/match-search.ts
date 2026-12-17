@@ -3,6 +3,7 @@ import type { SearchableMatch } from '@fansite/db/match-search'
 import { countryName as nameOfCountry } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
+import { textSortName } from './player-name'
 import { parseSearch } from './search'
 
 /**
@@ -131,6 +132,8 @@ export type Filters = {
   page: number
   /** Only the matches that a shoot-out decided. */
   penalties: boolean
+  /** The referee, as the name is stored (`?scheidsrechter=`), or none. */
+  referee?: string | undefined
   /** What was written for a goalscorer, when it meets the limits. */
   scorer?: undefined | { text: string; words: string[] }
   /** The message of a goalscorer that doesn't meet the limits, which the field shows. */
@@ -154,6 +157,8 @@ export type SearchWorld = {
   clubs: readonly { name: string; slug: string }[]
   /** The countries of the clubs we played, as codes. */
   countries: readonly string[]
+  /** The referees we know, as their names are stored, by last name. */
+  referees: readonly string[]
   /** Every season with a match, oldest first. */
   seasons: readonly string[]
 }
@@ -175,6 +180,7 @@ const firstOf = (raw: string | string[] | undefined) => valuesOf(raw)[0]
 export function parseFilters(raw: Raw, world: SearchWorld): Filters {
   const club = firstOf(raw['tegen'])
   const country = firstOf(raw['land'])
+  const referee = firstOf(raw['scheidsrechter'])
   const known = (season: string | undefined) =>
     season !== undefined && world.seasons.includes(season) ? season : undefined
   let from = known(firstOf(raw['van']))
@@ -215,6 +221,7 @@ export function parseFilters(raw: Raw, world: SearchWorld): Filters {
     outcomes: pick(raw['uitslag'], outcomes),
     page,
     penalties: firstOf(raw['strafschoppen']) === 'ja',
+    referee: referee !== undefined && world.referees.includes(referee) ? referee : undefined,
     scorer: scorer?.kind === 'valid' ? { text: scorer.text, words: scorer.words } : undefined,
     scorerError: scorer?.kind === 'invalid' ? { message: scorer.message, text: scorer.text } : undefined,
     theirs: goalsOf(raw['zij']),
@@ -256,6 +263,7 @@ export const hasChoice = (filters: Filters) =>
   filters.ours !== undefined ||
   filters.outcomes.length > 0 ||
   filters.penalties ||
+  filters.referee !== undefined ||
   filters.scorer !== undefined ||
   filters.theirs !== undefined ||
   filters.to !== undefined ||
@@ -277,6 +285,9 @@ export function searchHref(filters: Filters, { page = filters.page }: { page?: n
   }
   if (filters.country !== undefined) {
     query.set('land', filters.country)
+  }
+  if (filters.referee !== undefined) {
+    query.set('scheidsrechter', filters.referee)
   }
   if (filters.from !== undefined) {
     query.set('van', filters.from)
@@ -369,6 +380,8 @@ function passes(match: SearchableMatch, filters: Filters, scorer: ScorerMatches)
     (filters.club === undefined || match.clubSlug === filters.club) &&
     (filters.clubs.length === 0 || filters.clubs.includes(match.clubSlug)) &&
     (filters.country === undefined || match.clubCountry === filters.country) &&
+    // A match without a known referee is in no referee's list.
+    (filters.referee === undefined || match.referee === filters.referee) &&
     (filters.date === undefined || meetsDate(match, filters.date)) &&
     (filters.minGoals === undefined || match.goalsFor + match.goalsAgainst >= filters.minGoals) &&
     (!filters.penalties || match.penaltiesFor !== null) &&
@@ -403,6 +416,14 @@ export function clubsOf(all: readonly SearchableMatch[]): { name: string; slug: 
 export const countriesOf = (all: readonly SearchableMatch[]): string[] => [
   ...new Set(all.flatMap((match) => (match.clubCountry === null ? [] : [match.clubCountry]))),
 ]
+
+/** The referees as they are stored, by last name as on the card Scheidsrechters. */
+export const refereeNamesOf = (all: readonly SearchableMatch[]): string[] =>
+  [...new Set(all.flatMap((match) => (match.referee === null ? [] : [match.referee])))].toSorted(byLastName)
+
+/** Names by their last word, then by the whole name, as `textSortName` puts a referee. */
+const byLastName = (first: string, second: string) =>
+  textSortName(first).localeCompare(textSortName(second), 'nl') || first.localeCompare(second, 'nl')
 
 /** The clubs with the count of the matches against each, other choices as they are. */
 export function countClubs(all: readonly SearchableMatch[], filters: Filters, scorer: ScorerMatches) {
@@ -457,6 +478,25 @@ export function countGroup<T extends CountedGroup>(
 
     return count === 0 && !chosen ? [] : [{ count, label: item.label, selected: chosen, value: item.value }]
   })
+}
+
+/**
+ * The referees with the count of the matches under each, other choices as they are, by last
+ * name. A match without a known referee is in no count. Two spellings of one name are two
+ * referees, as the card Scheidsrechters counts them.
+ */
+export function countReferees(all: readonly SearchableMatch[], filters: Filters, scorer: ScorerMatches) {
+  const counts = new Map<string, number>()
+
+  for (const match of findMatches(all, { ...filters, referee: undefined }, scorer)) {
+    if (match.referee !== null) {
+      counts.set(match.referee, (counts.get(match.referee) ?? 0) + 1)
+    }
+  }
+
+  return [...counts]
+    .map(([name, count]) => ({ count, name }))
+    .toSorted((first, second) => byLastName(first.name, second.name))
 }
 
 /** The seasons of the matches, oldest first. */
@@ -533,6 +573,7 @@ export type SearchView = {
   countries: { code: string; count: number; name: string }[]
   days: Counted<DayValue>[]
   outcomes: Counted<OutcomeValue>[]
+  referees: { count: number; name: string }[]
   relaxed: { count: number; href: string; label: string }[]
   result: SearchResult
   sentence: string
@@ -562,6 +603,9 @@ export function choicesOf(filters: Filters, world: SearchWorld): Choice[] {
   }
   if (filters.country !== undefined) {
     choices.push({ label: `Land: ${countryNameOf(filters.country)}`, without: without({ country: undefined }) })
+  }
+  if (filters.referee !== undefined) {
+    choices.push({ label: `Scheidsrechter: ${filters.referee}`, without: without({ referee: undefined }) })
   }
   if (filters.from !== undefined || filters.to !== undefined) {
     choices.push({
@@ -679,6 +723,7 @@ export function facetValuesOf(filters: Filters, view: SearchView, seasons: reado
     country: filters.country === undefined ? '' : countryNameOf(filters.country),
     days: ofGroup(view.days),
     outcomes: ofGroup(view.outcomes),
+    referee: filters.referee ?? '',
     score:
       filters.ours === undefined && filters.theirs === undefined ? '' : `${filters.ours ?? ''}–${filters.theirs ?? ''}`,
     scorer: filters.scorer?.text ?? filters.scorerError?.text ?? '',
@@ -747,6 +792,7 @@ export function sentenceOf(filters: Filters, world: SearchWorld): string {
     filters.country === undefined
       ? ''
       : `${club === undefined && filters.clubs.length === 0 ? ' tegen clubs' : ', tegen een club'} uit ${countryNameOf(filters.country)}`,
+    filters.referee === undefined ? '' : `, onder scheidsrechter ${filters.referee}`,
     filters.minGoals === undefined ? '' : ` met ${filters.minGoals} doelpunten of meer`,
     filters.penalties ? ' die met strafschoppen werden beslist' : '',
     filters.competitions.length === 0
@@ -784,6 +830,7 @@ export function viewOf(
   const chosen = hasChoice(filters)
   const clubs = countClubs(all, filters, scorer)
   const countries = countCountries(all, filters, scorer)
+  const referees = countReferees(all, filters, scorer)
 
   return {
     chips: choicesOf(filters, world),
@@ -806,6 +853,13 @@ export function viewOf(
           ),
     days: countGroup(all, filters, scorer, 'days', days),
     outcomes: countGroup(all, filters, scorer, 'outcomes', outcomes),
+    // A referee that is chosen stays in the list, even when the other choices leave no match.
+    referees:
+      filters.referee === undefined || referees.some((referee) => referee.name === filters.referee)
+        ? referees
+        : [...referees, { count: 0, name: filters.referee }].toSorted((first, second) =>
+            byLastName(first.name, second.name),
+          ),
     relaxed: chosen && found.length === 0 ? relaxedChoices(all, filters, scorer, world) : [],
     result,
     sentence: sentenceOf(filters, world),

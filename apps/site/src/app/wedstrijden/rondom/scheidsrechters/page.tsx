@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import { parseCompetition } from '#src/competition'
 import { DataLine, missingData } from '#src/DataLine'
 import { ListPage } from '#src/ListPage'
+import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { choiceFor } from '#src/matches'
 import { refereesCard } from '#src/matchShortcuts'
@@ -16,7 +17,7 @@ import { noTopReferee, RefereesListTable, refereesSentence } from '#src/Referees
 import { allRefereesPath, aroundPath, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
-import { loadAllSeasons, themeAllSeasonsMetadata } from '#src/theme-data'
+import { loadAllSeasons, readSearchableMatches, themeAllSeasonsMetadata } from '#src/theme-data'
 
 // Render on each request, so the build never reads the database. getAllMatches caches the data
 // itself.
@@ -50,6 +51,7 @@ export default async function AllRefereesPage({ searchParams }: { searchParams: 
   const { edited, matches, pages, seasons } = loaded
   const competition = choiceFor(matches, chosen)
   const { known, played, points, referees, rows } = comparedRefereesOf(matches, competition)
+  const search = matchLinksOf(referees === 0 ? [] : await readSearchableMatches(allRefereesPath), { competition })
 
   return (
     <ListPage
@@ -66,7 +68,7 @@ export default async function AllRefereesPage({ searchParams }: { searchParams: 
         <Text>{noTopReferee}</Text>
       ) : (
         <>
-          <RefereesListTable points={points} rows={rows} />
+          <RefereesListTable points={points} refereeLink={search.referee} rows={rows} />
           <PointsLine points={points} />
           <DataLine missing={[missingData(known, played, 'de scheidsrechter')]} />
         </>

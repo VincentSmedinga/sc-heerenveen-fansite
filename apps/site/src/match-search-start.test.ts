@@ -32,6 +32,7 @@ function made(values: Partial<SearchableMatch>): SearchableMatch {
     opponent: 'Testdorp FC',
     penaltiesAgainst: null,
     penaltiesFor: null,
+    referee: null,
     round: `Speelronde ${id}`,
     season: '2001/02',
     stadium: null,

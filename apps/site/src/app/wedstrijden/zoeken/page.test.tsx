@@ -3,6 +3,7 @@ import type { SearchableMatch } from '@fansite/db/match-search'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { refereeNamesOf } from '#src/match-search'
 import { findScorerMatches, getSearchWorld } from '#src/match-search-data'
 import { getReportAddresses } from '#src/report-data'
 import { withoutIcons } from '#src/without-icons'
@@ -41,6 +42,7 @@ function made(values: Partial<SearchableMatch>): SearchableMatch {
     opponent: 'Testdorp FC',
     penaltiesAgainst: null,
     penaltiesFor: null,
+    referee: null,
     round: `Speelronde ${id}`,
     season: '2001/02',
     stadium: null,
@@ -69,6 +71,7 @@ const world = (matches: SearchableMatch[]) => ({
   ],
   countries: [...new Set(matches.flatMap((match) => (match.clubCountry === null ? [] : [match.clubCountry])))],
   matches,
+  referees: refereeNamesOf(matches),
   seasons: ['2001/02', '2002/03'],
 })
 
@@ -111,6 +114,7 @@ describe('the page Zoeken in wedstrijden', () => {
     for (const label of [
       'Tegenstander',
       'Land van de tegenstander',
+      'Scheidsrechter',
       'Van',
       'Tot',
       'Doelpuntenmaker',
@@ -128,12 +132,13 @@ describe('the page Zoeken in wedstrijden', () => {
     expect(html).toContain('>Begin met een vraag</h2>')
     expect(html).toContain('Bron: Wikipedia en het archief van de Fansite.')
     expect(html).not.toContain('id="resultaten"')
-    // One level: nine rows, and only Tegenstander and Seizoenen are open.
+    // One level: ten rows, and only Tegenstander and Seizoenen are open.
     expect(html).not.toContain('Meer filters')
     expect(html).not.toContain('<summary>Filters')
     expect(rowsOf(html)).toEqual([
       ['Tegenstander', true],
       ['Land van de tegenstander', false],
+      ['Scheidsrechter', false],
       ['Seizoenen', true],
       ['Competitie', false],
       ['Thuis of uit', false],
@@ -170,6 +175,38 @@ describe('the page Zoeken in wedstrijden', () => {
     expect(html).toContain('Alle wedstrijden tegen clubs uit Duitsland, sinds 2001/02.')
     expect(html).toMatch(/<summary>Land van de tegenstander<span class="hf-disclosure-value">[^]*?Duitsland/u)
     expect(html).toContain('href="/wedstrijden/zoeken"')
+  })
+
+  it('filters on the referee, with a count behind each name, a label, a hint and the choice in the address', async () => {
+    const refereed = [
+      made({ goalsAgainst: 1, goalsFor: 2, matchDate: '2001-09-01', referee: 'Karin Proefstad' }),
+      made({ matchDate: '2001-09-07', referee: 'Karin Proefstad' }),
+      made({ matchDate: '2001-09-14', referee: 'Pieter Maquette' }),
+      made({ matchDate: '2001-09-21', referee: null }),
+    ]
+
+    vi.mocked(getSearchWorld).mockResolvedValue(world(refereed))
+
+    const html = await render({ scheidsrechter: 'Karin Proefstad' })
+
+    expect(html).toContain('<option value="">Elke scheidsrechter</option>')
+    expect(html).toContain('Pieter Maquette (1)')
+    expect(html).toMatch(/<option value="Karin Proefstad" selected="">Karin Proefstad \(2\)/u)
+    expect(html).toMatch(/<label[^>]*for="scheidsrechter"[^>]*>Scheidsrechter/u)
+    expect(html).toContain('2 scheidsrechters, op achternaam. Typ de eerste letters om te springen.')
+    expect(html).toContain('Van wedstrijden van voor 1992/93 weten we de scheidsrechter vaak niet.')
+    expect(html).toContain('>2 wedstrijden</h2>')
+    expect(html).toContain('Alle wedstrijden, onder scheidsrechter Karin Proefstad, sinds 2001/02.')
+    expect(html).toMatch(/<summary>Scheidsrechter<span class="hf-disclosure-value">[^]*?Karin Proefstad/u)
+    expect(html).toContain('href="/wedstrijden/zoeken"')
+  })
+
+  it('drops a referee that does not occur, as it drops an unknown club', async () => {
+    const html = await render({ scheidsrechter: 'Bestaat Niet' })
+
+    expect(html).toMatch(/<option value="" selected="">Elke scheidsrechter/u)
+    expect(html).not.toContain('onder scheidsrechter')
+    expect(html).not.toContain('niet gevonden')
   })
 
   it('has a count behind each value, and Wis alles', async () => {
