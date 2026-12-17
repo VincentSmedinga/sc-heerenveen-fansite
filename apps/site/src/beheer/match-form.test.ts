@@ -78,6 +78,7 @@ describe('the facts', () => {
 
     expect(checked.entry?.facts).toEqual({
       attendance: 21_022,
+      neutral: false,
       note: 'Begon later door file',
       referee: 'Bas Nijhuis',
       stadium: 'Abe Lenstra Stadion',
