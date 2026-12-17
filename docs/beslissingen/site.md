@@ -859,6 +859,7 @@
   De bronvermelding linkt niet meer naar de geschiedenis van de pagina's en staat op `/wedstrijden` in een kaart zonder zichtbare rand en achtergrond.
 - **Later:** zie _De bron staat bij de wedstrijden, per bron_ (8 november 2026): een pagina met wedstrijden uit het archief van de oude fansite noemt het archief, naast Wikipedia of in plaats ervan.
 - **Later:** zie _De kaart Wedstrijden op home toont de vorige ontmoeting, de vorm van de tegenstander en de scheidsrechter_ (9 november 2026): de korte bronvermelding staat nu één keer onder de kaart Stand, als "Wedstrijden en stand: Wikipedia", en niet meer onder elke kaart.
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## De bronvermelding staat in een doorzichtige kaart, zonder link naar de geschiedenis
 
@@ -877,6 +878,7 @@
 - **Later:** zie _De bronvermelding van Wikipedia staat dicht in een uitklap_.
   De volledige vorm is een `details` met "Bron: Wikipedia" in de `summary`; de licentie, de pagina's, de tijd van het lezen en de zin over onze gegevens staan in de uitklap.
   De doorzichtige kaart, het ontbreken van een link naar de geschiedenis en de korte vorm blijven.
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## De bronvermelding van Wikipedia staat dicht in een uitklap
 
@@ -896,6 +898,7 @@
 - **Later:** zie _De uitklap van de bronvermelding van Wikipedia gaat zacht open en dicht_.
   De uitklap springt niet meer, maar gaat over met zijn hoogte en zijn doorzichtigheid.
 - **Later:** zie _Op papier staan uitklappers en ingekorte lijsten open_ in `designsysteem.md` (14 december 2026, #2110): dicht geldt voor het scherm, op papier staat de uitklap open.
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## De uitklap van de bronvermelding van Wikipedia gaat zacht open en dicht
 
@@ -935,6 +938,7 @@
 - **Alternatieven:** een script dat de hoogte meet en zet (kost een clientcomponent voor één uitklap, en bewaart staat); `max-block-size` met een vaste waarde (een getal dat verkeerd wordt zodra de tekst langer is, en een eigen getal naast de tokens); alleen de doorzichtigheid laten bewegen (de uitklap blijft dan springen, en dat vroeg de projecteigenaar niet); extra ruimte onderaan de pagina (zie hierboven); `scrollIntoView` na het openen (de tekst staat al in beeld, want de footer geeft ruimte, en het is een script).
 - **Later:** vult _Beweging heeft vaste duren en curves, en valt bij minder beweging op één plek weg_ (27 oktober 2026) aan: de regel dat wat opent of sluit niet van hoogte wisselt, kent nu deze ene uitzondering.
 - **Later:** vult _De bronvermelding van Wikipedia staat dicht in een uitklap_ (1 november 2026) aan: de uitklap springt niet meer, hij gaat over met zijn hoogte en zijn doorzichtigheid.
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## Zoeken in koppen, afleveringen en artikelen, met LIKE
 
@@ -972,6 +976,7 @@
 - **Alternatieven:** een item in het hoofdmenu (zoals het issue voorstelde: zichtbaarder, maar het menu breekt op een telefoon al af en de header krijgt een nieuw ontwerp); een zoekveld in de kop op elke pagina (altijd een stap dichtbij, maar breed en het vraagt een ontwerp van de kop); de lijst altijd boven de resultaten (prominent, maar op een telefoon schuiven de resultaten naar beneden).
 - **Later:** zie _De site heeft vier onderdelen: Nieuws, Wedstrijden, Statistieken en Forum_ (31 oktober 2026): de pagina staat op `/nieuws/zoeken` en staat ook in de balk van Nieuws.
   Het item "Zoeken" in de footer blijft en wijst naar het nieuwe adres; `/zoeken` vervalt zonder omleiding.
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## De zoekpagina laat woorden van één teken niet toe, toont hoogstens 100 resultaten en staat niet in de sitemap
 
@@ -3751,6 +3756,7 @@
 - **Later:** sinds 4 december 2026 zet de seed er een vijfde wedstrijd bij: een achtste finale van de KNVB Beker in 1992/93, verloren na verlenging tegen SV Archiefdorp, zonder tijd (#1944).
   Zo heeft de kaart Uitgeschakeld door met de verzonnen gegevens een rij, en Per seizoen een "n.v.".
 - **Later:** de dag van een gespeelde wedstrijd is sinds 13 december 2026 zonder weekdag, zoals "21 nov 1992" (zie _Een gespeelde wedstrijd toont de dag van de week alleen in de kop van haar eigen pagina_ in `redactie.md`).
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## Een afgeleide formatie wordt als zodanig getoond
 
@@ -4248,6 +4254,7 @@
   `Match` heeft de props `referee` en `extra` (zie de beslissing in `designsysteem.md`).
 - **Alternatieven:** de vorm laten terugvallen op vorig seizoen (een andere ploeg en een andere stand); alleen competitiewedstrijden tellen voor "Vorige keer" (mist de bekerontmoeting van vorige maand); een eigen kop met een tabel (te zwaar voor de kaart); de scheidsrechter meteen in elke lijst (de regel wordt overal een regel langer, wat #416 juist wilde voorkomen).
 - **Later:** zie _De kaart Wedstrijden op home toont de wedstrijden zoals de pagina Wedstrijden_ (17 november 2026): de vorige ontmoeting en de vorm van de tegenstander vervallen op home, en de vorige wedstrijd toont geen scheidsrechter meer.
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## Een redacteur kan een twijfelgeval of een bericht dat het filter weghoudt op de site zetten
 
@@ -4659,6 +4666,7 @@
 - **Waarom:** principe 4 van de Redactie: altijd de bron vermelden.
   Naam, geboortejaar, plaats, land en linie komen van Wikipedia en Wikidata, de wedstrijden voor 2007 uit het archief.
 - **Alternatieven:** een credit per blok (te veel herhaling).
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## De getallen van een speler staan in de tabel Per seizoen, niet nog een keer in de loopbaan
 
@@ -5135,6 +5143,7 @@
 - **Alternatieven:** een regel onderaan de pagina, zoals het eerste issue (#1138) vroeg.
 - **Later:** vervangt de regel onderaan de pagina uit #1138.
 - **Later:** de bron staat sinds 24 november 2026 als laatste kaart in de kolommen, niet meer in een zijkolom (#1627).
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## Een werelddeel komt uit een vaste tabel van landcodes
 
@@ -6461,6 +6470,7 @@
   De kaarten van de smalle kolom krijgen niet elk een eigen cel, maar staan samen in één `Page.Section`.
 - **Later:** zie _De kop van de Voorbeschouwing schrijft de datum en de tijd als de kop van het verslag_ (16 december 2026, #2169): de kop zegt "za 21 nov 20:00", en zonder aftraptijd niet meer "aftrap volgt".
   De andere feiten blijven.
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## De Voorbeschouwing is gebouwd met onderdelen van het designsysteem en heeft geen invulveld voor de redactie
 
@@ -6471,6 +6481,7 @@
 - **Waarom:** de pagina blijft klein en komt volledig uit gegevens; de rest van de site doet het zo.
 - **Later:** `OutcomeBar` is `SplitBar` geworden, en de onderlinge uitslagen tonen hun aantallen in de balk (_`OutcomeBar` wordt `SplitBar`, een balk in delen die zijn getallen kan tonen_ in `designsysteem.md`, 4 december 2026).
 - **Alternatieven:** een veld voor de redactie, dat elke week werk kost.
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## De onderlinge wedstrijden van de Voorbeschouwing tellen alleen dezelfde kant, en een eigen doelpunt telt nooit voor onze schutters
 
@@ -11937,3 +11948,4 @@
   Een verslag met een andere bron houdt zijn regel.
 - **Waarom:** de gegevens van TheStatsAPI zijn niet CC BY-SA 4.0, en principe 4 van de Redactie vraagt dat de bronvermelding precies de bronnen noemt.
 - **Alternatieven:** de zin over de licentie weglaten op die pagina's (dan weet de lezer niet meer wat hij mag hergebruiken); TheStatsAPI ook in de samenvatting noemen (de voorwaarden vragen het niet, en de regel wordt lang op een telefoon); niets doen (de pagina zegt dan iets wat niet waar is).
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.

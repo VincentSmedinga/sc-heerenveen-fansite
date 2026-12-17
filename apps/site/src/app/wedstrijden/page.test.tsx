@@ -1028,28 +1028,28 @@ describe('the page /wedstrijden', () => {
   it('has one credit under the page, for the three pages, with the time of the last reading', async () => {
     const html = await render()
 
-    expect(html.match(/class="hf-meta hf-wikipedia-credit"/g)).toHaveLength(1)
+    expect(html.match(/class="hf-meta hf-sources-disclosure"/g)).toHaveLength(1)
     expect(html).toContain('<summary>Bronnen</summary>')
-    expect(html).toContain('<details class="hf-meta hf-wikipedia-credit"><summary>')
+    expect(html).toContain('<details class="hf-meta hf-sources-disclosure"><summary>')
     expect(html).toContain('href="https://nl.wikipedia.org/wiki/Eredivisie_2026/27_(mannenvoetbal)"')
     expect(html).toContain('href="https://nl.wikipedia.org/wiki/KNVB_Beker_2026/27_(mannen)"')
     expect(html).toContain('<time dateTime="2026-10-23T12:05:00.000Z">23 oktober 2026 om 14:05</time>')
-    expect(html.lastIndexOf('hf-wikipedia-credit')).toBeGreaterThan(html.lastIndexOf('</table>'))
+    expect(html.lastIndexOf('hf-sources-disclosure')).toBeGreaterThan(html.lastIndexOf('</table>'))
     // In the section with the table, which comes last in the source.
-    expect(html.indexOf('style="grid-area:stand"')).toBeLessThan(html.lastIndexOf('hf-wikipedia-credit'))
+    expect(html.indexOf('style="grid-area:stand"')).toBeLessThan(html.lastIndexOf('hf-sources-disclosure'))
   })
 
   it('puts the credit in a card without a border or background to see, and links to no history', async () => {
     const html = await render()
 
-    expect(html).toMatch(/<div class="hf-card hf-card-transparent"><details class="hf-meta hf-wikipedia-credit"/)
+    expect(html).toMatch(/<div class="hf-card hf-card-transparent"><details class="hf-meta hf-sources-disclosure"/)
     expect(html).not.toContain('action=history')
     expect(html).not.toContain('geschiedenis')
   })
 
   it('has no link to another site except in the credit, and loads nothing from another domain', async () => {
     const html = await render()
-    const outside = html.replace(/<details class="hf-meta hf-wikipedia-credit".*?<\/details>/s, '')
+    const outside = html.replace(/<details class="hf-meta hf-sources-disclosure".*?<\/details>/s, '')
 
     expect(outside).not.toMatch(/https?:\/\//u)
     expect(html).not.toMatch(/<(?:img|script|iframe|link)\b/u)
@@ -1259,8 +1259,8 @@ describe('the head coaches of the season', () => {
     expect(html.indexOf('id="hoofdtrainer"')).toBeGreaterThan(html.indexOf('id="stand"'))
     expect(html).toContain('aria-label="De stand en de hoofdtrainer"')
     expect(html).not.toContain('uitslagen-geteld')
-    expect(html.indexOf('id="hoofdtrainer"')).toBeLessThan(html.indexOf('hf-wikipedia-credit'))
-    expect(card).not.toContain('hf-wikipedia-credit')
+    expect(html.indexOf('id="hoofdtrainer"')).toBeLessThan(html.indexOf('hf-sources-disclosure'))
+    expect(card).not.toContain('hf-sources-disclosure')
     expect(html.match(/<h[1-6][^>]*>.*?<\/h[1-6]>/g)).toHaveLength(6)
   })
 })

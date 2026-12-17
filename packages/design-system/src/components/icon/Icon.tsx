@@ -240,7 +240,7 @@ const drawings: Record<Exclude<IconName, 'ball' | 'bus'>, ReactNode> = {
  * never the only sign of something. The size, the space beside it and its place in the line are
  * in icon.css. It is not exported from the package: Link, Button, IconButton, SegmentedControl,
  * NewsItem, Navigation, a Heading with an anchor, the button for an image of a Card,
- * Page.TopLink, Tile and WikipediaCredit draw it for the visitor. ThemeButton draws
+ * Page.TopLink, Tile and SourcesDisclosure draw it for the visitor. ThemeButton draws
  * its own sun and moon, because they turn into each other.
  */
 export const Icon = ({ appearance = 'line', name }: IconProps) => (

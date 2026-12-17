@@ -3164,6 +3164,7 @@
   De zin die de redactie zelf invulde, staat in de uitklap in plaats van eronder (zie _Onder de bronvermelding staat een zin zolang de redactie gegevens zelf invulde_ in `importer.md`).
 - **Later:** de regel erboven zegt niet meer "Bron: Wikipedia" of "Bron: Wikipedia en sc Heerenveen Fansite", maar alleen "Bronnen", en de uitklap noemt elke bron bij naam (17 december 2026, _De regel van de bronvermelding zegt "Bronnen", en de uitklap noemt elke bron_).
   De korte vorm op een kaart blijft zoals hij was.
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## De kaart "Laatste overwinning" heeft geen bronvermelding van zichzelf
 
@@ -3172,6 +3173,7 @@
 - **Waarom:** de gegevens komen uit de wedstrijden die we van Wikipedia lezen, en een pagina heeft één bronvermelding (zie _Een pagina met gegevens van Wikipedia heeft één bronvermelding_).
 - **Alternatieven:** een regel onder de kaart zoals "Het moeilijkst" die had.
 - **Later:** 12 november 2026 (#1152): de kaart toont de datum niet meer, alleen een clubnaam en een aantal dagen.
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## Een kaart zegt alleen dat gegevens onvolledig zijn, en die regels staan overal op dezelfde plek
 
@@ -3716,3 +3718,4 @@
   CC BY-SA 4.0 vraagt een vermelding die redelijk is voor het medium, en een uitklap direct onder de gegevens met een link per artikel is dat.
   Dit is een lezing van de licentie en geen juridisch advies.
 - **Alternatieven:** de regel houden zoals hij is (noemt niet elke bron); alle bronnen in de regel (te lang); de uitklap altijd open (de lijst met pagina's is op sommige pagina's langer dan de pagina zelf).
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.

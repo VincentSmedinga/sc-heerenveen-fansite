@@ -82,7 +82,7 @@ describe('the page /wedstrijden/historie/seizoenen', () => {
     expect(html).toContain('2 seizoenen, het nieuwste bovenaan. Een seizoen linkt naar zijn pagina Seizoen.')
     expect(html.match(/<th scope="row">/g)).toHaveLength(2)
     expect(html).toContain('href="/wedstrijden/seizoen/2025-26"')
-    expect(html).toContain('hf-wikipedia-credit')
+    expect(html).toContain('hf-sources-disclosure')
   })
 
   it('says one season as one season', async () => {

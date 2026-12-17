@@ -310,6 +310,8 @@ export type {
 } from './components/side-by-side/SideBySide'
 export { sizes } from './components/size'
 export type { Size } from './components/size'
+export { SourcesDisclosure } from './components/sources-disclosure/SourcesDisclosure'
+export type { SourcesDisclosurePage, SourcesDisclosureProps } from './components/sources-disclosure/SourcesDisclosure'
 export { SplitBar, splitBarTones } from './components/split-bar/SplitBar'
 export type { SplitBarLegendProps, SplitBarPart, SplitBarProps, SplitBarTone } from './components/split-bar/SplitBar'
 export { StandingsTable } from './components/standings-table/StandingsTable'
@@ -348,8 +350,6 @@ export type {
   TopScorersTableProps,
   TopScorersTableRow,
 } from './components/top-scorers-table/TopScorersTable'
-export { WikipediaCredit } from './components/wikipedia-credit/WikipediaCredit'
-export type { WikipediaCreditPage, WikipediaCreditProps } from './components/wikipedia-credit/WikipediaCredit'
 export { WinnerList } from './components/winner-list/WinnerList'
 export type { WinnerListItem, WinnerListProps } from './components/winner-list/WinnerList'
 export { Winner } from './components/winner/Winner'

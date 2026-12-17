@@ -69,7 +69,7 @@ const components = [
   'Tile',
   'Tooltip',
   'TopScorersTable',
-  'WikipediaCredit',
+  'SourcesDisclosure',
 ]
 
 describe('the JavaScript entry of the package', () => {

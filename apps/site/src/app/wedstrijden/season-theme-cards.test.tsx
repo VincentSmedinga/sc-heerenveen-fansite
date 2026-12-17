@@ -1382,14 +1382,14 @@ describe('the cards of the theme pages of a season', () => {
   it('puts the credit in a card without a border or background to see, and links to no history', async () => {
     const html = await render()
 
-    expect(html).toMatch(/<div class="hf-card hf-card-transparent"><details class="hf-meta hf-wikipedia-credit"/)
+    expect(html).toMatch(/<div class="hf-card hf-card-transparent"><details class="hf-meta hf-sources-disclosure"/)
     expect(html).not.toContain('action=history')
     expect(html).not.toContain('geschiedenis')
   })
 
   it('has no link to another site except in the credit, and loads nothing from another domain', async () => {
     const html = await render()
-    const outside = html.replace(/<details class="hf-meta hf-wikipedia-credit".*?<\/details>/gs, '')
+    const outside = html.replace(/<details class="hf-meta hf-sources-disclosure".*?<\/details>/gs, '')
 
     expect(outside).not.toMatch(/https?:\/\//u)
     expect(html).not.toMatch(/<(?:img|script|iframe|link)\b/u)

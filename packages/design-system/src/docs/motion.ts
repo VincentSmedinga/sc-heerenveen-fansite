@@ -103,7 +103,7 @@ const jumps = 'Springt.'
 export const motionChanges: MotionChange[] = [
   { component: 'Link', group: 'aanwijzen', now: jumps, what: 'Kleur en dikte van de streep', why: 'Muis' },
   {
-    component: 'WikipediaCredit, regel',
+    component: 'SourcesDisclosure, regel',
     group: 'aanwijzen',
     now: jumps,
     what: 'Kleur van de tekst',
@@ -205,14 +205,14 @@ export const motionChanges: MotionChange[] = [
     why: 'Open lijst (`:open`)',
   },
   {
-    component: 'WikipediaCredit, pijltje',
+    component: 'SourcesDisclosure, pijltje',
     group: 'selecteren',
     now: 'Draait in 0,2 seconde.',
     what: 'Draaiing van het pijltje',
     why: 'Uitklap open (`[open]`)',
   },
   {
-    component: 'WikipediaCredit, uitklap',
+    component: 'SourcesDisclosure, uitklap',
     group: 'verschijnen',
     now: 'Hoogte en doorzichtigheid in 0,2 seconde, bij openen en bij sluiten. Springt in een browser zonder `interpolate-size` en `::details-content`.',
     what: 'Hoogte en doorzichtigheid van de uitklap',

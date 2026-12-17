@@ -122,7 +122,7 @@ describe('the page /spelers', () => {
     expect(main).toContain('<section class="hf-card" aria-labelledby="selectie">')
     expect(sidebar).not.toContain('hf-card-strong')
     expect(sidebar).not.toContain('cijfers-van-dit-seizoen')
-    expect(sidebar.indexOf('kort-topscorers')).toBeLessThan(sidebar.indexOf('hf-wikipedia-credit'))
+    expect(sidebar.indexOf('kort-topscorers')).toBeLessThan(sidebar.indexOf('hf-sources-disclosure'))
   })
 
   it('has the cards Topscorers with a link to its large card and De nul gehouden with its lists, and no Assists or Minuten without a match report', async () => {
@@ -322,8 +322,10 @@ describe('the page /spelers', () => {
   it('has one credit at the end of the side section, and loads nothing from another domain', async () => {
     const html = await render()
 
-    expect(html.match(/class="hf-meta hf-wikipedia-credit"/g)).toHaveLength(1)
-    expect(html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))).toContain('hf-wikipedia-credit')
+    expect(html.match(/class="hf-meta hf-sources-disclosure"/g)).toHaveLength(1)
+    expect(html.slice(html.indexOf('style="grid-area:side"'), html.indexOf('</main>'))).toContain(
+      'hf-sources-disclosure',
+    )
     expect(withoutFlags(html)).not.toMatch(/<(?:img|script|iframe|link)\b/u)
   })
 
@@ -629,7 +631,7 @@ describe('the card Selectie on /spelers', () => {
     })
 
     const html = await render()
-    const credit = (page: string) => page.match(/<details class="hf-meta hf-wikipedia-credit".*?<\/details>/s)?.[0]
+    const credit = (page: string) => page.match(/<details class="hf-meta hf-sources-disclosure".*?<\/details>/s)?.[0]
 
     expect(linesOf(html).map(([, name]) => name)).toContain('Pelle van Amersfoort')
     // His line has the markup of a line of another player without a number.
@@ -663,13 +665,13 @@ describe('the card Selectie on /spelers', () => {
     })
 
     const html = await render()
-    const credit = html.match(/<details class="hf-meta hf-wikipedia-credit".*?<\/details>/s)?.[0] ?? ''
+    const credit = html.match(/<details class="hf-meta hf-sources-disclosure".*?<\/details>/s)?.[0] ?? ''
 
     expect(credit).toContain('>Selectie 2026/27</a>')
     expect(credit).toContain(
       '<a href="https://en.wikipedia.org/wiki/2018%E2%80%9319_SC_Heerenveen_season">Selectie 2026/27 (Engelse Wikipedia)</a>',
     )
-    expect(html.indexOf('hf-wikipedia-credit')).toBeGreaterThan(html.indexOf('id="bijzondere-doelpunten"'))
+    expect(html.indexOf('hf-sources-disclosure')).toBeGreaterThan(html.indexOf('id="bijzondere-doelpunten"'))
   })
 
   it('names Wikidata with its licence when a player comes from it, and not otherwise', async () => {

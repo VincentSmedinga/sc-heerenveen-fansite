@@ -444,7 +444,7 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
 Een wedstrijd is een `Match` uit het designsysteem, de stand een `StandingsTable`.
 De aftrap staat in Nederlandse tijd (`src/match-format.ts`), zoals "zo 1 nov 14:30", met het jaar als dat niet dit jaar is.
 Is de aftrap nog niet bekend, dan staat er het weekend, zoals "weekend 12–14 februari", uit `date_text`; een uitslag heeft alleen de datum met het jaar, zoals "18 okt 2026", zonder weekdag.
-Onderaan de zijbalk staat de bronvermelding (`WikipediaCredit`) in een doorzichtige kaart (`Card` met `surface="transparent"`), zodat de tekst op één lijn staat met de tekst in de kaarten erboven.
+Onderaan de zijbalk staat de bronvermelding (`SourcesDisclosure`) in een doorzichtige kaart (`Card` met `surface="transparent"`), zodat de tekst op één lijn staat met de tekst in de kaarten erboven.
 Ze staat dicht, op elke pagina en voor elk aantal pagina's: een `details` met een `summary` die "Bronnen" zegt, zonder link.
 De link naar de pagina van een stand heet "Eerste divisie 1992/93" als de titel van de pagina met "Eerste divisie" begint, en anders "Eredivisie 2026/27" (`creditName` in `src/match-format.ts`).
 Eén klik noemt elke bron: Wikipedia eerst, met de licentie, een link naar elke pagina van Wikipedia die de import las, de tijd van de laatste keer lezen en de zin dat onze wedstrijdgegevens ook CC BY-SA 4.0 zijn.
@@ -453,7 +453,7 @@ Een pagina heeft één bronvermelding van wedstrijd- en spelersgegevens: die uit
 Wedstrijden uit de gegevens van de sc Heerenveen Fansite zelf (1990 tot 2007, `data_source = 'oude-fansite'`) zijn onze eigen gegevens.
 `sourceOf` (`src/match-sources.ts`) leest de bron van de wedstrijden op de pagina of de kaart: Wikipedia, het archief of allebei.
 Het archief alleen geeft geen bronvermelding, ook niet in de afbeelding van een kaart.
-Allebei geeft `WikipediaCredit` met `archive`, dat in de uitklap zegt dat oudere wedstrijden van de sc Heerenveen Fansite komen.
+Allebei geeft `SourcesDisclosure` met `archive`, dat in de uitklap zegt dat oudere wedstrijden van de sc Heerenveen Fansite komen.
 De zinnen over onze eigen gegevens (`edited`, en `wikidata` voor de pagina Spelers) staan in de uitklap, niet eronder.
 Onze bronnen heeft er de kaart "Wedstrijden, standen en spelers" voor (anker `wedstrijden-en-spelers`), zonder lijst van artikelen: die staan in de uitklap van elke pagina.
 Een pagina met pagina's van Wikipedia (voor de stand) noemt Wikipedia altijd.
@@ -1260,7 +1260,7 @@ De pagina is `noindex`, ook met een vraag, en staat niet in de sitemap.
 De lijst met spelers staat in de zijbalk, na de resultaten in de bron, dus op een smal scherm onder de resultaten en zonder vraag direct onder het formulier.
 Ze komt uit `players` van het lopende seizoen (`listSquad`), gegroepeerd per positie, en elke naam (`PlayerName`, met de voor- en achternaam van de persoon van de speler en de achternaam halfvet) is een link naar `/nieuws/zoeken?q=<achternaam>`.
 Zijn er geen spelers, dan laat de pagina de lijst weg.
-Onder de lijst staat de bronvermelding van de selectie (`WikipediaCredit`), met de pagina uit `wikipedia_pages` met `kind` `squad` (`findSquadPage`).
+Onder de lijst staat de bronvermelding van de selectie (`SourcesDisclosure`), met de pagina uit `wikipedia_pages` met `kind` `squad` (`findSquadPage`).
 `listSquad` is de ene plek die bepaalt wie in de lijst staat, en geeft alleen de spelers die in de selectie staan (`in_squad`): een speler die vertrok, blijft in `players` voor zijn doelpunten.
 De server bewaart de lijst vijf minuten, een zoekopdracht niet.
 
@@ -1647,7 +1647,7 @@ Wat een redacteur ziet en verwacht, staat in [`docs/wedstrijden-invullen.md`](..
 - Een reden bij een invoer of een weghaalactie mag leeg (#1186): dan staat er geen reden in het logboek, en de pagina toont geen regel "Reden".
   Een invoer zonder verschil, en "weghalen" zonder invoer, schrijven niets.
 - Een wijziging van Wikipedia die voor de wedstrijd wachtte in `match_changes`, vervalt bij een invoer.
-- Zolang minstens één wedstrijd een markering heeft, zetten de pagina's met de volledige bronvermelding (`SourceCredit`, `OpponentsCredit`) in de uitklap van die bronvermelding de zin "Enkele gegevens heeft onze redactie zelf ingevuld of aangepast." (`edited` van `WikipediaCredit`).
+- Zolang minstens één wedstrijd een markering heeft, zetten de pagina's met de volledige bronvermelding (`SourceCredit`, `OpponentsCredit`) in de uitklap van die bronvermelding de zin "Enkele gegevens heeft onze redactie zelf ingevuld of aangepast." (`edited` van `SourcesDisclosure`).
   De vlag komt uit `hasEditedMatches` en is zo vers als de gegevens van het seizoen.
 
 ### Het verslag van een wedstrijd invullen

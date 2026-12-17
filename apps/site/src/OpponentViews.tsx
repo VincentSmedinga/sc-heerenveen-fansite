@@ -24,11 +24,11 @@ import {
   sharesOf,
   ShortStaff,
   signedNumber,
+  SourcesDisclosure,
   Strong,
   tableColumns,
   tableLegend,
   Text,
-  WikipediaCredit,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 
@@ -743,7 +743,7 @@ export function OpponentsCredit({
 
   return (
     <Card as="div" surface="transparent">
-      <WikipediaCredit
+      <SourcesDisclosure
         archive={source !== 'wikipedia'}
         edited={edited}
         pages={[first, ...rest]}

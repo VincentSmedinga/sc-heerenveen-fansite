@@ -1,6 +1,6 @@
 import type { PublicGroupStandingsRow } from '@fansite/db/queries'
 
-import { Heading, StandingsTable, WikipediaCredit } from '@fansite/design-system'
+import { Heading, SourcesDisclosure, StandingsTable } from '@fansite/design-system'
 
 import { formatReadAt, wikipediaUrl } from './match-format'
 
@@ -40,7 +40,7 @@ export function GroupStageTable({
           position: row.position,
         }))}
       />
-      <WikipediaCredit
+      <SourcesDisclosure
         data="tabellen"
         pages={[{ href: wikipediaUrl(first.sourcePage, first.language), name: first.sourcePage }]}
         readAt={formatReadAt(readAt)}

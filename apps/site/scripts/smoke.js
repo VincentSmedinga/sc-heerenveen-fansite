@@ -64,8 +64,8 @@ const releases = releasesOf(existsSync(changelogFile) ? readFileSync(changelogFi
 // attribute after its class), with "Bronnen" in the summary, and the licence and the
 // time of the last reading in the fold. A page that counts across all seasons also names the
 // archive of the old fansite, because the made-up matches of the seed include some of its own.
-const closedWikipediaCredit =
-  /<details class="hf-meta hf-wikipedia-credit"><summary>Bronnen<svg.*?<\/svg><\/summary><p>Wikipedia, licentie .*CC BY-SA 4\.0.*Laatst gelezen op/s
+const closedSourcesDisclosure =
+  /<details class="hf-meta hf-sources-disclosure"><summary>Bronnen<svg.*?<\/svg><\/summary><p>Wikipedia, licentie .*CC BY-SA 4\.0.*Laatst gelezen op/s
 
 // The layers of the design system, from weak to strong, as layers.css declares them. The build
 // must keep that order.
@@ -1123,7 +1123,7 @@ await withEmptyDatabase((database) =>
     // competition with a result.
     assert.doesNotMatch(matchesHtml, /<span>(?:Thuis|Uit)<\/span>/)
     assert.match(matchesHtml, /<h2[^>]*id="uitslagen-knvb-beker">/)
-    assert.match(matchesHtml, closedWikipediaCredit)
+    assert.match(matchesHtml, closedSourcesDisclosure)
     assert.doesNotMatch(matchesHtml, /action=history/)
 
     // A match that has not begun and has no report has the line with its clubs as the link to
@@ -1174,7 +1174,7 @@ await withEmptyDatabase((database) =>
     assert.match(oldSeasonHtml, /content="[^"]*met de bron erbij: de sc Heerenveen Fansite\./)
     assert.match(oldSeasonHtml, /<time dateTime="1992-11-21">21 nov 1992<\/time>/)
     assert.doesNotMatch(oldSeasonHtml, /1992-11-21T|tijd nog niet|weekend/i)
-    assert.doesNotMatch(oldSeasonHtml, /Bron: |hf-wikipedia-credit|hf-archive-credit/)
+    assert.doesNotMatch(oldSeasonHtml, /Bron: |hf-sources-disclosure|hf-archive-credit/)
 
     // A match of the old fansite with a kick-off is a played match: it shows the day too.
     const uefaSeasonHtml = await (await fetch(`${origin}/wedstrijden/2004-05`)).text()
@@ -1184,10 +1184,10 @@ await withEmptyDatabase((database) =>
     assert.match(html, /id="matches-heading">Wedstrijden<\/h2>/)
     assert.match(html, /<a href="\/wedstrijden#stand">De volledige /)
     // One credit for the two cards, under the table: the card Wedstrijden has none of its own.
-    assert.match(html, /<p class="hf-meta hf-wikipedia-credit">Wedstrijden en stand: Wikipedia/)
+    assert.match(html, /<p class="hf-meta hf-sources-disclosure">Wedstrijden en stand: Wikipedia/)
     assert.doesNotMatch(
       html.slice(html.indexOf('id="matches-heading"'), html.indexOf('id="standings-heading"')),
-      /hf-wikipedia-credit/,
+      /hf-sources-disclosure/,
     )
 
     // The theme page Resultaten (#1814): the theme as the heading, the choices beside it, four
@@ -1259,7 +1259,7 @@ await withEmptyDatabase((database) =>
     )
     assert.match(resultsHtml, /<div class="hf-donut-chart-with-tables">/)
     assert.match(resultsHtml, /Grootste overwinning/)
-    assert.match(resultsHtml, closedWikipediaCredit)
+    assert.match(resultsHtml, closedSourcesDisclosure)
     assert.doesNotMatch(resultsHtml, /action=history/)
     // The seed has played cup and play-offs matches, so the page has the switch between all the
     // matches, the Eredivisie, the play-offs and the cup, with all the matches chosen.
@@ -1389,7 +1389,7 @@ await withEmptyDatabase((database) =>
         themeHtml,
         new RegExp(`<div aria-label="Welke wedstrijden"[^>]*>.*?href="/wedstrijden/${theme}\\?competitie=beker"`, 's'),
       )
-      assert.match(themeHtml, closedWikipediaCredit)
+      assert.match(themeHtml, closedSourcesDisclosure)
       const allThemeResponse = await fetch(`${origin}/wedstrijden/${theme}/alle?competitie=eredivisie`)
       const allThemeHtml = await allThemeResponse.text()
       assert.equal(allThemeResponse.status, 200)
@@ -1522,7 +1522,7 @@ await withEmptyDatabase((database) =>
     assert.match(seasonThemeHtml, /<div class="hf-data-table-beside">/)
     assert.match(seasonThemeHtml, /<th scope="row">Wij<\/th>.*?<th scope="row">Zij<\/th>/s)
     assert.match(seasonThemeHtml, />Alle wedstrijden van het seizoen<\/p>/)
-    assert.match(seasonThemeHtml, closedWikipediaCredit)
+    assert.match(seasonThemeHtml, closedSourcesDisclosure)
     const pickedSeason = await fetch(`${origin}/wedstrijden/seizoen/kies?seizoen=alle`, { redirect: 'manual' })
     assert.equal(pickedSeason.status, 303)
     assert.equal(pickedSeason.headers.get('location'), '/wedstrijden/seizoen')
@@ -1661,7 +1661,7 @@ await withEmptyDatabase((database) =>
       cupHtml,
       /<span class="hf-key-figure-label">wedstrijd(?:en)? in de beker<\/span>.*?<span class="hf-key-figure-label">keer de beker gewonnen<\/span>/s,
     )
-    assert.match(cupHtml, closedWikipediaCredit)
+    assert.match(cupHtml, closedSourcesDisclosure)
     const europePage = await fetch(`${origin}/wedstrijden/europa`)
     const europeHtml = await europePage.text()
     assert.equal(europePage.status, 200)
@@ -1674,7 +1674,7 @@ await withEmptyDatabase((database) =>
       ['2 per-seizoen', '2 europa-per-land'],
     )
     assert.match(europeHtml, /<span class="hf-key-figure-label">wedstrijd(?:en)? in Europa<\/span>/)
-    assert.match(europeHtml, closedWikipediaCredit)
+    assert.match(europeHtml, closedSourcesDisclosure)
     // The page Beker en Europa became Beker and Europa, without a redirect (#1938).
     for (const old of ['/wedstrijden/beker-en-europa', '/wedstrijden/beker/2025-26', '/wedstrijden/europa/2025-26']) {
       assert.equal((await fetch(`${origin}${old}`, { redirect: 'manual' })).status, 404, old)
@@ -1888,7 +1888,7 @@ await withEmptyDatabase((database) =>
       )?.[0]
     assert.ok(smallCard('kort-topscorers')?.includes('href="/spelers/doelpunten#doelpuntenmakers"'))
     assert.ok(smallCard('kort-de-nul-gehouden'), '/spelers has the card kort-de-nul-gehouden')
-    assert.match(playersHtml, closedWikipediaCredit)
+    assert.match(playersHtml, closedSourcesDisclosure)
     // The route behind the season picker sends the visitor on to the page of the season.
     const pickedPlayers = await fetch(`${origin}/spelers/kies?seizoen=2099-00`, { redirect: 'manual' })
     assert.equal(pickedPlayers.status, 303)
@@ -1986,7 +1986,7 @@ await withEmptyDatabase((database) =>
     assert.match(playerGoalsFigures[1], /^\d+ spelers? scoorde[n]?, in alle competities$/)
     assert.match(playerGoalsFigures[2], /^\d+ (?:strafschop|strafschoppen) benut, in alle competities$/)
     assert.match(playerGoalsFigures[3], /^\d+ eigen (?:doelpunt|doelpunten), \d+ voor ons, \d+ tegen ons$/)
-    assert.match(playerGoalsHtml, closedWikipediaCredit)
+    assert.match(playerGoalsHtml, closedSourcesDisclosure)
     // The line under the key figures puts the season next to all seasons, with the way there,
     // and follows the choice of competition (#1891).
     const playerSinceOf = (html) =>
@@ -2037,7 +2037,7 @@ await withEmptyDatabase((database) =>
       keyFiguresOf(allGoalsHtml)[0],
       /^\d+ (?:doelpunt|doelpunten) van spelers, in alle competities sinds \d{4}\/\d{2}$/,
     )
-    assert.match(allGoalsHtml, closedWikipediaCredit)
+    assert.match(allGoalsHtml, closedSourcesDisclosure)
     // The line under the key figures goes the other way: it says where they start and links to
     // the season going on, with the same choice of competition (#1891).
     assert.match(
@@ -2187,7 +2187,7 @@ await withEmptyDatabase((database) =>
       playingTimeHtml.replaceAll(/<[^>]*>/g, ''),
       /Opstellingen kennen we (?:in|vanaf|van) [^.]*\d{4}\/\d{2}\. Van sommige seizoenen kennen we maar een deel van de wedstrijden\./,
     )
-    assert.match(playingTimeHtml, closedWikipediaCredit)
+    assert.match(playingTimeHtml, closedSourcesDisclosure)
     const playingTimeLeague = await (await fetch(`${origin}/spelers/speeltijd?competitie=eredivisie`)).text()
     assert.match(keyFiguresOf(playingTimeLeague)[0], /^\d+ spelers? in de verslagen, in de Eredivisie$/)
     // A season without a match report (the seed has matches of earlier seasons) keeps the
@@ -2280,7 +2280,7 @@ await withEmptyDatabase((database) =>
     assert.match(playerHistoryFigures[1], /^\d+ seizoen(?:en)?, met een selectie$/)
     assert.match(playerHistoryFigures.at(-1), /^\d+ seizoen(?:en)?: de langste tijd bij de club, van één speler$/)
     assert.ok(playerHistoryFigures.length >= 3 && playerHistoryFigures.length <= 4)
-    assert.match(playerHistoryHtml, closedWikipediaCredit)
+    assert.match(playerHistoryHtml, closedSourcesDisclosure)
     // The page does not read the choice of competition, so a value that is not known is no
     // reason for "niet gevonden".
     assert.equal((await fetch(`${origin}/spelers/historie?competitie=onzin`)).status, 200)
@@ -2297,7 +2297,7 @@ await withEmptyDatabase((database) =>
     assert.deepEqual(barOf(clubTopScorersHtml), barOf(playerHistoryHtml))
     assert.ok([...clubTopScorersHtml.matchAll(/<th scope="row">/g)].length > 0)
     assert.doesNotMatch(clubTopScorersHtml, /<h2|competitie=/)
-    assert.match(clubTopScorersHtml, closedWikipediaCredit)
+    assert.match(clubTopScorersHtml, closedSourcesDisclosure)
     assert.equal((await fetch(`${origin}/spelers/historie/clubtopscorers?competitie=onzin`)).status, 200)
 
     // The old addresses under Statistieken are gone, with no redirect (the site is not public).
@@ -2354,9 +2354,9 @@ await withEmptyDatabase((database) =>
       assert.match(opponentsHtml, /<h2[^>]*id="laatste-overwinning">Laatste overwinning<\/h2>/)
       assert.match(opponentsHtml, /Alleen wedstrijden in de Eredivisie tellen, thuis en uit samen\./)
       assert.match(opponentsHtml, /van de langste tijd sinds onze laatste overwinning tegen hen tot de kortste/)
-      assert.ok(opponentsHtml.indexOf('id="laatste-overwinning"') < opponentsHtml.search(closedWikipediaCredit))
+      assert.ok(opponentsHtml.indexOf('id="laatste-overwinning"') < opponentsHtml.search(closedSourcesDisclosure))
     }
-    assert.match(opponentsHtml, closedWikipediaCredit)
+    assert.match(opponentsHtml, closedSourcesDisclosure)
     // The Eredivisie leaves out FC Maquette, whom the made-up matches meet only in the cup, and
     // the links keep the choice.
     assert.match(opponentsHtml, /href="\/tegenstanders\/fc-maquette"/)
@@ -2472,13 +2472,13 @@ await withEmptyDatabase((database) =>
       /id="onze-uitslagen".*<h2[^>]*id="stadion">.*href="#stadion">Stadion<span class="hf-icon-tail">s<.*t\/m \d{4}\/\d{2}<.*Oud Voorbeeldpark.*vanaf \d{4}\/\d{2}<.*Voorbeeldpark/s,
     )
     assert.doesNotMatch(stadiumClub, /Zo noemt Wikipedia|De dagen zijn die van onze wedstrijden/)
-    assert.match(stadiumClub, closedWikipediaCredit)
+    assert.match(stadiumClub, closedSourcesDisclosure)
     assert.doesNotMatch(stadiumClub, /id="doelpuntenmakers"/)
     // Voorbeeld United is only in the table of the season that is going on, so it has no season
     // in common with us that is over and no card with the places.
     assert.doesNotMatch(stadiumClub, /id="plek-in-de-competitie"/)
     assert.match(clubHtml, /Sinds \d{4}\/\d{2}/)
-    assert.match(clubHtml, closedWikipediaCredit)
+    assert.match(clubHtml, closedSourcesDisclosure)
     assert.match(
       clubHtml,
       /<a aria-current="page" class="hf-navigation-sublink" href="\/tegenstanders">Tegenstanders<\/a>/,

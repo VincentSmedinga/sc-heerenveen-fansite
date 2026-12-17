@@ -9,8 +9,8 @@ import { DescriptionList } from '../description-list/DescriptionList'
 import { Heading } from '../heading/Heading'
 import { List } from '../list/List'
 import { MarkRow } from '../mark-row/MarkRow'
+import { SourcesDisclosure } from '../sources-disclosure/SourcesDisclosure'
 import { Text } from '../text/Text'
-import { WikipediaCredit } from '../wikipedia-credit/WikipediaCredit'
 import { Match } from './Match'
 
 const meta = preview.meta({
@@ -72,7 +72,7 @@ const renderSidebar = () => (
           />
         </List.Item>
       </List>
-      <WikipediaCredit compact />
+      <SourcesDisclosure compact />
     </Card>
   </div>
 )

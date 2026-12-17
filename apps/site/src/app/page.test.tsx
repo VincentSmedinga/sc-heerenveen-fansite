@@ -1141,7 +1141,7 @@ describe('the matches and the table in the sidebar of the homepage', () => {
 
     for (const [card, link, credit] of [
       [matches, 'Alle wedstrijden', undefined],
-      [standings, 'De volledige stand', 'hf-wikipedia-credit'],
+      [standings, 'De volledige stand', 'hf-sources-disclosure'],
     ] as const) {
       const places = ['</h2>', card.includes('<table') ? '</table>' : '</ul>', link, credit]
         .filter((part) => part !== undefined)
@@ -1156,8 +1156,8 @@ describe('the matches and the table in the sidebar of the homepage', () => {
     const matches = await renderMatchesCard()
     const standings = await renderStandingsCard()
 
-    expect(matches).not.toContain('hf-wikipedia-credit')
-    expect(standings).toContain('<p class="hf-meta hf-wikipedia-credit">Wedstrijden en stand: Wikipedia</p>')
+    expect(matches).not.toContain('hf-sources-disclosure')
+    expect(standings).toContain('<p class="hf-meta hf-sources-disclosure">Wedstrijden en stand: Wikipedia</p>')
     expect(standings).not.toContain('CC BY-SA')
     expect(standings).not.toContain('wikipedia.org')
   })

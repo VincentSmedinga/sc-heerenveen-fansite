@@ -583,7 +583,7 @@ describe('the page /wedstrijden/historie', () => {
   it('credits Wikipedia and the old fansite when matches come from it', async () => {
     const html = await render()
 
-    expect(html).toContain('hf-wikipedia-credit')
+    expect(html).toContain('hf-sources-disclosure')
     expect(html).toContain('Oudere wedstrijden komen van de sc Heerenveen Fansite.')
   })
 

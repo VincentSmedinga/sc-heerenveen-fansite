@@ -11,8 +11,8 @@ import {
   List,
   NewsItem,
   PlayerName,
+  SourcesDisclosure,
   Text,
-  WikipediaCredit,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 import { Fragment } from 'react'
@@ -234,7 +234,7 @@ function SquadCredit({ squad }: { squad: Squad }) {
 
   return (
     <Card as="div" surface="transparent">
-      <WikipediaCredit
+      <SourcesDisclosure
         data="selectiegegevens"
         pages={[{ href: wikipediaUrl(title), name: `Selectie ${squad.season}` }]}
         readAt={formatReadAt(readAt)}

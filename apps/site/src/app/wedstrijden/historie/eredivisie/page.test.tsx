@@ -143,7 +143,7 @@ describe('the page /wedstrijden/historie/eredivisie', () => {
   it('credits Wikipedia once, with the pages of the standings and when we last read them', async () => {
     const html = await render()
 
-    expect(html.match(/<details[^>]*hf-wikipedia-credit/g)).toHaveLength(1)
+    expect(html.match(/<details[^>]*hf-sources-disclosure/g)).toHaveLength(1)
     expect(text(html)).toContain('Eredivisie 2025/26')
     expect(text(html)).toContain('Eredivisie 1994/95')
     expect(html).toContain('dateTime="2026-12-01T10:00:00.000Z"')

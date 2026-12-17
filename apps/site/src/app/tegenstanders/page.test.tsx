@@ -257,7 +257,7 @@ describe('the page /tegenstanders', () => {
     const html = await render()
 
     expect(html).toContain('<summary>Bronnen</summary>')
-    expect(html).not.toMatch(/<details class="hf-meta hf-wikipedia-credit"[^>]* open/)
+    expect(html).not.toMatch(/<details class="hf-meta hf-sources-disclosure"[^>]* open/)
     expect(html).toContain('href="https://nl.wikipedia.org/wiki/Eredivisie_2022/23_(mannenvoetbal)"')
     expect(html).toContain('CC BY-SA 4.0')
   })

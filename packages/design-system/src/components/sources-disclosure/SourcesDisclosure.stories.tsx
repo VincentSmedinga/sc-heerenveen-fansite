@@ -1,7 +1,7 @@
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
-import { WikipediaCredit, type WikipediaCreditPage } from './WikipediaCredit'
+import { SourcesDisclosure, type SourcesDisclosurePage } from './SourcesDisclosure'
 
 const meta = preview.meta({
   argTypes: {
@@ -15,7 +15,7 @@ const meta = preview.meta({
     readAtDateTime: { description: 'Dezelfde tijd voor machines.' },
     wikidata: { description: 'Zegt dat enkele spelers van Wikidata komen (CC0).' },
   },
-  component: WikipediaCredit,
+  component: SourcesDisclosure,
   parameters: {
     docs: {
       description: {
@@ -30,7 +30,7 @@ const meta = preview.meta({
     },
   },
   tags: ['autodocs'],
-  title: 'Patronen/WikipediaCredit',
+  title: 'Patronen/SourcesDisclosure',
 })
 
 const standings = {
@@ -43,14 +43,14 @@ const cup = {
   name: 'KNVB Beker 2026/27',
 }
 
-const seasonPage = (start: number): WikipediaCreditPage => {
+const seasonPage = (start: number): SourcesDisclosurePage => {
   const season = `${start}/${String(start + 1).slice(-2)}`
 
   return { href: `https://nl.wikipedia.org/wiki/Eredivisie_${season}_(mannenvoetbal)`, name: `Eredivisie ${season}` }
 }
 
 // The opponents list has a page for every season since 2002/03.
-const manyPages: [WikipediaCreditPage, ...WikipediaCreditPage[]] = [
+const manyPages: [SourcesDisclosurePage, ...SourcesDisclosurePage[]] = [
   seasonPage(2002),
   ...Array.from({ length: 23 }, (_, index) => seasonPage(2003 + index)),
 ]
@@ -62,19 +62,19 @@ const inColumn = (credit: React.ReactNode) => <div style={{ maxInlineSize: '20re
 export const Default = meta.story({
   args: { ...readAt, open: false, pages: [standings, cup] },
   name: 'Bronvermelding',
-  render: (args) => inColumn(<WikipediaCredit {...args} />),
+  render: (args) => inColumn(<SourcesDisclosure {...args} />),
 })
 
 export const ManyPages = meta.story({
   args: { ...readAt, open: true, pages: manyPages },
   name: "Veel pagina's: de lijst van de tegenstanders",
-  render: (args) => inColumn(<WikipediaCredit {...args} />),
+  render: (args) => inColumn(<SourcesDisclosure {...args} />),
 })
 
 export const Edited = meta.story({
   args: { ...readAt, edited: true, open: true, pages: [standings] },
   name: 'Met een zin dat de redactie gegevens zelf invulde',
-  render: (args) => inColumn(<WikipediaCredit {...args} />),
+  render: (args) => inColumn(<SourcesDisclosure {...args} />),
 })
 
 export const WithOtherSource = meta.story({
@@ -86,13 +86,13 @@ export const WithOtherSource = meta.story({
     pages: [standings],
   },
   name: 'Met een zin over een tweede bron',
-  render: (args) => inColumn(<WikipediaCredit {...args} />),
+  render: (args) => inColumn(<SourcesDisclosure {...args} />),
 })
 
 export const Compact = meta.story({
   args: { compact: true },
   name: 'Korte vorm',
-  render: (args) => inColumn(<WikipediaCredit {...args} />),
+  render: (args) => inColumn(<SourcesDisclosure {...args} />),
 })
 
 const squad = {
@@ -103,11 +103,11 @@ const squad = {
 export const WithWikidata = meta.story({
   args: { ...readAt, data: 'selectiegegevens', open: true, pages: [squad], wikidata: true },
   name: 'De selectie, met Wikidata en een eigen woord voor onze gegevens',
-  render: (args) => inColumn(<WikipediaCredit {...args} />),
+  render: (args) => inColumn(<SourcesDisclosure {...args} />),
 })
 
 export const WithArchive = meta.story({
   args: { ...readAt, archive: true, open: true, pages: [standings] },
   name: 'Met de sc Heerenveen Fansite',
-  render: (args) => inColumn(<WikipediaCredit {...args} />),
+  render: (args) => inColumn(<SourcesDisclosure {...args} />),
 })

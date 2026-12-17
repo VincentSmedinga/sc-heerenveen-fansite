@@ -229,7 +229,7 @@ describe('the order of the page of a match', () => {
       'hf-round-results',
       'aria-label="Vorige en volgende wedstrijd"',
       'Bron: het wedstrijdformulier.',
-      'hf-wikipedia-credit',
+      'hf-sources-disclosure',
     ])
     expect(sourceAreas(html)).toEqual(['head', 'fans', 'lineup', 'course', 'neighbours', 'source'])
   })
@@ -256,7 +256,7 @@ describe('the order of the page of a match', () => {
     expect(headings(cellOf(html, 'lineup'))).toEqual(['Opstelling'])
     expectInOrder(cellOf(html, 'course'), ['id="verloop"', 'Strafschoppenserie'])
     expect(cellOf(html, 'source')).toContain('Bron: het wedstrijdformulier.')
-    expect(cellOf(html, 'source')).toContain('hf-wikipedia-credit')
+    expect(cellOf(html, 'source')).toContain('hf-sources-disclosure')
   })
 
   it('has the card Speelronde under the course, in its cell, with and without the cards of the fans', async () => {
@@ -289,7 +289,7 @@ describe('the cards of the fans on the page of a match', () => {
       expect.stringContaining('Fjouwer'),
     ])
     expect(section).toContain('hf-card-columns hf-card-columns-three hf-card-columns-equal')
-    expect(section).not.toContain('hf-wikipedia-credit')
+    expect(section).not.toContain('hf-sources-disclosure')
     expect(html).not.toContain('Van de fans en de bron')
     expect(html.match(/<section[^>]*aria-label=/gu)).toHaveLength(1)
   })
@@ -442,7 +442,7 @@ describe('the narrow column of the Voorbeschouwing', () => {
       expect.stringContaining('Onze schutters'),
       expect.stringContaining('Prognose'),
     ])
-    expect(section).not.toContain('hf-wikipedia-credit')
+    expect(section).not.toContain('hf-sources-disclosure')
     expectInOrder(html, [
       '<h1',
       `aria-label="${sideName}"`,
@@ -450,7 +450,7 @@ describe('the narrow column of the Voorbeschouwing', () => {
       'Nieuws over Testdorp FC',
       'aria-label="De bron"',
     ])
-    expect(sectionOf(html, 'De bron')).toContain('hf-wikipedia-credit')
+    expect(sectionOf(html, 'De bron')).toContain('hf-sources-disclosure')
   })
 
   it('holds what there is when cards are missing', async () => {
