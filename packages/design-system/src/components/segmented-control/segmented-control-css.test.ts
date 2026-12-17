@@ -68,7 +68,7 @@ const surface = (theme: 'dark' | 'light', name: (typeof surfaces)[number]) => rg
 describe('the thumb of the segmented control', () => {
   it('takes its fill, its border and its shadow from colour roles, never from a scale', () => {
     expect(thumb).toContain('background-color: var(--hf-colour-background-thumb);')
-    expect(thumb).toContain('border: 1px solid var(--hf-colour-border-input);')
+    expect(thumb).toContain('border: 1px solid var(--hf-colour-border-segmented);')
     expect(thumb).toContain('box-shadow: 0 1px 2px var(--hf-colour-shadow-thumb);')
     expect(css).toContain('background-color: var(--hf-colour-background-track);')
     expect(css).not.toMatch(/var\(--hf-colour-(?:blue|grey|steel|sand)-/)
@@ -82,15 +82,23 @@ describe('the thumb of the segmented control', () => {
     expect(tint[theme].share).toBeLessThan(1)
   })
 
+  it('has a border of its own role: the border of a field in light, and blue-300 in dark', () => {
+    expect(role('border-segmented').light).toBe(role('border-input').light)
+    expect(role('border-segmented').dark).toBe(scale('blue-300'))
+    expect(role('border-input').dark).toBe(scale('blue-400'))
+  })
+
   it.each(['light', 'dark'] as const)('has a border that reaches 3:1 against the thumb in %s', (theme) => {
-    expect(contrast(rgb(role('border-input')[theme]), rgb(role('background-thumb')[theme]))).toBeGreaterThanOrEqual(3)
+    expect(contrast(rgb(role('border-segmented')[theme]), rgb(role('background-thumb')[theme]))).toBeGreaterThanOrEqual(
+      3,
+    )
   })
 
   describe.each(['light', 'dark'] as const)('in %s', (theme) => {
     it.each(surfaces)('has a border that reaches 3:1 against the track on %s', (name) => {
       const track = overTrack(theme, surface(theme, name))
 
-      expect(contrast(rgb(role('border-input')[theme]), track)).toBeGreaterThanOrEqual(3)
+      expect(contrast(rgb(role('border-segmented')[theme]), track)).toBeGreaterThanOrEqual(3)
     })
 
     it.each(surfaces)('has labels that reach 4.5:1 on the track on %s, and on the thumb', (name) => {

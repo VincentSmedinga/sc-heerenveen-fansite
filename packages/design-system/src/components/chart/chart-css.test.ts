@@ -31,6 +31,14 @@ describe('chart.css', () => {
     expect(declarationsOf('.hf-chart-tone-negative')).toMatch(/--hf-chart-strength: 70%/u)
     expect(declarationsOf('.hf-chart-tone-neutral')).toMatch(/--hf-chart-strength: 80%/u)
   })
+
+  it('gives a loss 75% in dark, in both ways to be in dark, and no other tone', () => {
+    expect(darkStrengthOf('negative')).toEqual(['75', '75'])
+
+    for (const tone of ['positive', 'neutral', 'plain'] as const) {
+      expect(darkStrengthOf(tone)).toEqual([undefined, undefined])
+    }
+  })
 })
 
 // The tones of chart.css: those of a result, and `plain` for a bar that counts something.
@@ -50,21 +58,36 @@ function backgroundOf(surface: (typeof cardSurfaces)[number]) {
   return /background-color: var\(--hf-colour-(background-[a-z-]+)\)/u.exec(rule)?.[1] ?? ''
 }
 
+/** The strength a tone takes in dark where it has a rule of its own for it, else its own. */
+function darkStrengthOf(tone: (typeof tones)[number]) {
+  const strengths = [
+    declarationsOf(`:root:not([data-theme='light']) .hf-chart-tone-${tone}`),
+    declarationsOf(`:root[data-theme='dark'] .hf-chart-tone-${tone}`),
+  ].map((rule) => /--hf-chart-strength: (\d+)%/u.exec(rule)?.[1])
+
+  return strengths
+}
+
 /** A filled part of a tone on a card of a surface, in a theme: its colour and the card. */
 function partOn(tone: (typeof tones)[number], surface: (typeof cardSurfaces)[number], theme: 'dark' | 'light') {
-  const { colour, strength } = toneOf(tone)
+  const { colour, strength } = toneOf(tone, theme)
   const background = role(backgroundOf(surface))[theme]
 
   return { background, fill: mixOn(role(colour)[theme], background, strength) }
 }
 
 /** The colour a tone takes, as its token, and the part of it that a filled part takes. */
-function toneOf(tone: (typeof tones)[number]) {
+function toneOf(tone: (typeof tones)[number], theme: 'dark' | 'light') {
   const rule = declarationsOf(`.hf-chart-tone-${tone}`)
+  const [automatic, forced] = darkStrengthOf(tone)
+  const strength = theme === 'dark' && forced !== undefined ? forced : /--hf-chart-strength: (\d+)%/u.exec(rule)?.[1]
+
+  // The two ways to be in dark, the browser's own choice and data-theme, say the same.
+  expect(automatic).toBe(forced)
 
   return {
     colour: /--hf-chart-colour: var\(--hf-colour-([a-z-]+)\)/u.exec(rule)?.[1] ?? '',
-    strength: Number(/--hf-chart-strength: (\d+)%/u.exec(rule)?.[1]) / 100,
+    strength: Number(strength) / 100,
   }
 }
 
@@ -89,7 +112,7 @@ describe('the contrast of the tones', () => {
   // comes to 3:1. They are written as Tokens/Kleur writes a ratio, which never rounds one up.
   it.each([
     ['light', '3,03:1', 'strong', 'positive'],
-    ['dark', '3,68:1', 'strong', 'negative'],
+    ['dark', '3,17:1', 'warm', 'negative'],
   ] as const)('is lowest in %s at %s, on a %s card', (theme, lowest, surface, tone) => {
     const [first] = measure(theme).toSorted((a, b) => a.ratio - b.ratio)
 

@@ -172,8 +172,8 @@
      * border of the thumb (3:1) caps it at about 6% in light and 12% in dark, and the letters
      * of the other options (4.5:1) at about 7% in light. It stays at least 1.1:1 away from the
      * page and from each surface. The thumb is white in light and blue-700 in dark. Its border
-     * is the border of a field (--hf-colour-border-input), which reaches 3:1 against the thumb
-     * itself in both themes and against the track on every surface. The shadow is a light edge
+     * is --hf-colour-border-segmented, which reaches 3:1 against the thumb itself in both themes
+     * and against the track on every surface. The shadow is a light edge
      * below the thumb. A browser without light-dark() or color-mix() gets the solid track from
      * the @supports block below.
      */
@@ -492,6 +492,14 @@
     --hf-colour-border-input: light-dark(var(--hf-colour-grey-500), var(--hf-colour-blue-400));
 
     /*
+     * The border of the thumb of the segmented control. The same as the border of a field in
+     * light. In dark it is blue-300 and not blue-400: the thumb lies on a track a tint lighter
+     * than the card, and on the warm surface, the lightest, blue-400 reaches only 2,42:1 against
+     * that track, and blue-300 reaches 3,63:1. The fields keep blue-400.
+     */
+    --hf-colour-border-segmented: light-dark(var(--hf-colour-grey-500), var(--hf-colour-blue-300));
+
+    /*
      * The border of the soft button. Its fill is too pale to reach 3:1 against a card (blue-100
      * on white reaches 1,21:1), so the border carries that: it reaches 3,84:1 on the four
      * surfaces in light and 3,13:1 or more in dark (3,13:1 on the warm surface, where its fill
@@ -641,6 +649,7 @@
       --hf-colour-background-chart-slice-apart: var(--hf-colour-sand-100);
       --hf-colour-border-default: var(--hf-colour-grey-200);
       --hf-colour-border-input: var(--hf-colour-grey-500);
+      --hf-colour-border-segmented: var(--hf-colour-grey-500);
       --hf-colour-border-button-soft: var(--hf-colour-blue-500);
       --hf-colour-border-highlight: var(--hf-colour-blue-500);
       --hf-colour-background-tag-open: var(--hf-colour-green-100);
