@@ -130,7 +130,7 @@ const loadVenueRecords = cache(async (competition: CompetitionChoice) => {
   }
 })
 
-const loadClub = cache(async (slug: string) => {
+export const loadClub = cache(async (slug: string) => {
   try {
     const page = await getClubPage(slug)
 
@@ -155,7 +155,7 @@ const loadClub = cache(async (slug: string) => {
 })
 
 /** The metadata of a page that failed: noindex, because a page that failed answers 200. */
-const failedMetadata = (): Metadata => ({
+export const failedMetadata = (): Metadata => ({
   robots: { index: false },
   title: withBranch(serverErrorTitle, reviewBranch()),
 })
@@ -443,7 +443,9 @@ export async function ClubPage({ searchParams, slug }: { searchParams: Promise<S
               name={club.name}
               source={sourceOf(matches)}
             />
-            {hasClubScorers(matches) && <ClubTopScorersCard choice={competition} matches={matches} name={club.name} />}
+            {hasClubScorers(matches) && (
+              <ClubTopScorersCard choice={competition} matches={matches} name={club.name} slug={slug} />
+            )}
             <ClubNewsCard headlines={loaded.news} name={club.name} now={now} />
             <StadiumsCard stadiums={stadiums} />
             <OpponentsCredit

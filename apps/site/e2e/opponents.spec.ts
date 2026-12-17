@@ -437,14 +437,16 @@ test.describe('the page of a club', () => {
 
       await expect(card.getByRole('heading', { level: 2 })).toBeVisible()
       await expect(
-        card.getByRole('table', { name: /^Doelpuntenmakers van sc Heerenveen tegen Testdorp FC, in de Eredivisie/ }),
+        card.getByRole('table', {
+          name: /^(De top 5 van de d|D)oelpuntenmakers van sc Heerenveen tegen Testdorp FC, in de Eredivisie/,
+        }),
       ).toBeVisible()
       await expect(
         card.getByText(/^\d+ spelers hebben gescoord$|^De top 5 van \d+ spelers die scoorden$/),
       ).toBeVisible()
-      await expect(
-        card.getByText(/^Van \d+ van de \d+ wedstrijden kennen we de doelpuntenmakers niet\.$/),
-      ).toBeVisible()
+      // Every match against Testdorp FC has its scorers (older-meetings.ts gives the old ones
+      // theirs), so the card has no line about scorers we lack.
+      await expect(card.getByText(/kennen we de doelpuntenmakers niet/)).toHaveCount(0)
       // Players with the same goals share a row, so the made-up data has a row with commas.
       await expect(
         card
@@ -465,6 +467,55 @@ test.describe('the page of a club', () => {
 
     await page.goto('/tegenstanders/voorbeeld-united')
     await expect(page.getByRole('heading', { level: 2, name: /^Doelpuntenmakers tegen/ })).toHaveCount(0)
+  })
+
+  test('leads from the card Doelpuntenmakers to the page with every scorer, which keeps the choice and counts the same', async ({
+    page,
+  }) => {
+    // More than five places scored against Testdorp FC (see older-meetings.ts), so the top 5
+    // leaves players out and the card ends with the link, with the choice of competition in it.
+    for (const [choice, query] of [
+      ['', ''],
+      ['?competitie=eredivisie', '?competitie=eredivisie'],
+    ] as const) {
+      await page.goto(`/tegenstanders/testdorp-fc${choice}`)
+
+      const card = page.getByRole('region', { name: 'Doelpuntenmakers tegen Testdorp FC' })
+
+      const total = /^De top 5 van (\d+) spelers die scoorden$/.exec(
+        (await card.getByText(/^De top 5 van \d+ spelers die scoorden$/).innerText()).trim(),
+      )?.[1]
+
+      expect(Number(total)).toBeGreaterThan(5)
+
+      const cardNames = await card.getByRole('rowheader').allInnerTexts()
+
+      await card.getByRole('link', { name: `Alle ${total} spelers die tegen Testdorp FC scoorden` }).click()
+      await expect(page).toHaveURL(`/tegenstanders/testdorp-fc/doelpuntenmakers${query}`)
+      await expect(page.getByRole('heading', { level: 1, name: 'Doelpuntenmakers tegen Testdorp FC' })).toBeVisible()
+      await expect(
+        page.getByText(
+          `${total} spelers scoorden tegen Testdorp FC, in ${choice === '' ? 'alle competities' : 'de Eredivisie'}.`,
+        ),
+      ).toBeVisible()
+
+      // The menu and the bar under it keep Tegenstanders current.
+      await expect(page.getByRole('link', { exact: true, name: 'Tegenstanders' }).first()).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
+
+      // A row for each player, and the top of the page is what the card shows: the first row
+      // of the card (players who share a place stand in it together) has the first player.
+      const names = await page.getByRole('rowheader').allInnerTexts()
+
+      expect(names).toHaveLength(Number(total))
+      expect(cardNames[0]).toContain(names[0])
+
+      // The link back leads to the card, with the choice.
+      await page.getByRole('link', { exact: true, name: 'Testdorp FC' }).first().click()
+      await expect(page).toHaveURL(`/tegenstanders/testdorp-fc${query}#doelpuntenmakers`)
+    }
   })
 
   test('has no card Stadion for a club whose only league match was at home', async ({ page }) => {

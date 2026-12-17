@@ -1693,7 +1693,11 @@ export function TopScorers({
 }
 
 /** A row of the table for one player, as on the page Spelers, which has a row per player. */
-const onePlayerPlace = (scorer: TopScorer, goalsPerMatch?: string, matches?: TopScorersTableMatch[]): ScorerPlace => ({
+export const onePlayerPlace = (
+  scorer: TopScorer,
+  goalsPerMatch?: string,
+  matches?: TopScorersTableMatch[],
+): ScorerPlace => ({
   goals: scorer.goals,
   players: [
     {

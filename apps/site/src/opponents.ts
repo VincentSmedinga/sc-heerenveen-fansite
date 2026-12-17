@@ -241,6 +241,12 @@ export const clubScorersMinimum = 5
 export const hasClubScorers = (matches: readonly PublicClubMatch[]) =>
   meetingsOf(matches, 'all').length >= clubScorersMinimum
 
+/**
+ * The address of the page with every player who scored against a club (#727), without a choice
+ * of competition: the page of the club with one word behind it.
+ */
+export const clubScorersAddress = (slug: string) => `${opponentsPath}/${slug}/doelpuntenmakers`
+
 /** What a list of meetings comes to: how many were won, drawn and lost, and the goals. */
 export function tallyOf(meetings: readonly Meeting[]): Tally {
   const tally = emptyTally()

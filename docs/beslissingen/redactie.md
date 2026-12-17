@@ -2902,6 +2902,7 @@
   En met de schakelaar op "Eredivisie" kan de kaart er zijn terwijl de lijst uit minder dan 5 wedstrijden komt, of leeg is.
 - **Alternatieven:** de drempel volgens de schakelaar (de kaart verdwijnt bij het schakelen); een zin bij minder dan 5 wedstrijden in plaats van niets (past bij #397, maar zet een zin op elke pagina van een club met weinig wedstrijden); een top 10 of alle spelers die scoorden (een lange kaart in de zijkolom); altijd het aantal zonder "Gebaseerd op" (de lezer ziet dan niet dat de lijst onvolledig kan zijn).
 - **Later:** zie _Statistieken komen als kaarten op Wedstrijden, voor de Eredivisie, met "Gebaseerd op"_ (#397): de regel "een kaart blijft zichtbaar bij weinig wedstrijden" geldt niet voor deze kaart; die is er pas bij minstens 5 wedstrijden tegen de club.
+- **Later:** zie _De kaart Doelpuntenmakers tegen een club houdt haar top 5 en linkt naar een pagina met alle spelers_ in `site.md` (17 december 2026, #727): de kaart houdt haar top 5, en een lijst van meer dan 5 plaatsen heeft onder aan de kaart een link naar een pagina met alle spelers die tegen de club scoorden.
 
 ## Een klik op een schakelaar telt niet als paginaweergave
 
