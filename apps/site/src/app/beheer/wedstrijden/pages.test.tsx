@@ -1450,14 +1450,36 @@ describe('the parts of the form of a match (#1162)', () => {
   it('has a navigation to the parts on the whole form, with Alles as the current one', async () => {
     const id = await addMatch({ goalsAgainst: 0, goalsFor: 1, status: 'played' })
 
-    expect(parts(await form(id))).toEqual(['Alles (hier)', 'Uitslag', 'Gegevens', 'Doelpunten', 'Verslag'])
+    expect(parts(await form(id))).toEqual([
+      'Alles (hier)',
+      'Uitslag',
+      'Gegevens',
+      'Doelpunten',
+      'Verslag',
+      'Citaten van het forum',
+    ])
+  })
+
+  it('links to the screen of the quotes of forum members, also for a match that has not been played', async () => {
+    const id = await addMatch({ status: 'scheduled' })
+    const html = await form(id)
+
+    expect(parts(html)).toContain('Citaten van het forum')
+    expect(html).toContain(`href="/beheer/wedstrijden/${id}/citaten"`)
   })
 
   it('shows only the cards of a part, with the save panel and a link to the whole form', async () => {
     const id = await addMatch({ goalsAgainst: 0, goalsFor: 1, status: 'played' })
     const html = await partForm(id, 'gegevens')
 
-    expect(parts(html)).toEqual(['Alles', 'Uitslag', 'Gegevens (hier)', 'Doelpunten', 'Verslag'])
+    expect(parts(html)).toEqual([
+      'Alles',
+      'Uitslag',
+      'Gegevens (hier)',
+      'Doelpunten',
+      'Verslag',
+      'Citaten van het forum',
+    ])
     expect(html).toContain('id="gegevens-kop"')
     expect(html).not.toContain('id="aftrap-kop"')
     expect(html).not.toContain('id="doelpunten"')

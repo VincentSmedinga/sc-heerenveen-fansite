@@ -19,6 +19,7 @@ const match: Match = {
   dataSource: 'wikipedia',
   dateText: null,
   extraTime: false,
+  forumThread: null,
   goalsAgainst: 1,
   goalsFor: 2,
   halfTimeAgainst: null,
