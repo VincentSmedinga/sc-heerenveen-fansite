@@ -43,6 +43,7 @@ const playerStats = z.object({
       general: z.object({ player_subbed_off: z.string().nullish(), player_subbed_on: z.string().nullish() }).nullish(),
       passing: z.object({ assists: z.int().min(0).nullish() }).nullish(),
       player_id: z.string(),
+      position: z.string().nullish(),
     }),
   ),
 })

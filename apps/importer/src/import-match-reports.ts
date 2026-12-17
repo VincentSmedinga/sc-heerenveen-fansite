@@ -21,13 +21,20 @@ import {
 } from '@fansite/db/schema'
 import { utcToAmsterdam } from '@fansite/db/season'
 import { parseEnv } from '@fansite/shared/env'
-import { and, asc, eq, inArray } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm'
 import path from 'node:path'
 import * as z from 'zod'
 
 import { looseNameKey } from './old-site-report.ts'
 import { describeError } from './text.ts'
 import { readStatsApiData, type StatsApiData, type StatsApiListMatch, statsApiSeason } from './thestatsapi-files.ts'
+import {
+  arrangeStarters,
+  type FixedPlaces,
+  type Position,
+  rememberPlaces,
+  statsApiFixedPlaces,
+} from './thestatsapi-order.ts'
 import {
   type DerivedStatsApiReport,
   deriveStatsApiReport,
@@ -96,6 +103,8 @@ export type MatchReportsOptions = {
   aliases?: Readonly<Record<string, string>>
   dryRun?: boolean
   env?: Record<string, string | undefined>
+  /** The fixed places of players (#2175), for the tests. */
+  fixedPlaces?: FixedPlaces
   /** The stopped matches, for the tests. */
   stoppedMatches?: Readonly<Record<string, string>>
   write?: (line: string) => void
@@ -126,6 +135,7 @@ export async function runMatchReportsImport(
     aliases = statsApiPlayerAliases,
     dryRun = false,
     env = process.env,
+    fixedPlaces = statsApiFixedPlaces,
     stoppedMatches = statsApiStoppedMatches,
     write = console.log,
   }: MatchReportsOptions = {},
@@ -157,7 +167,7 @@ export async function runMatchReportsImport(
 
       try {
         await db.transaction(async (transaction) => {
-          lines.push(...(await importMatchReports(transaction, data, aliases, stoppedMatches)))
+          lines.push(...(await importMatchReports(transaction, data, aliases, stoppedMatches, fixedPlaces)))
 
           if (dryRun) {
             throw new DryRunDone()
@@ -220,6 +230,7 @@ async function importMatchReports(
   { files, matches: list }: StatsApiData,
   aliases: Readonly<Record<string, string>>,
   stoppedMatches: Readonly<Record<string, string>>,
+  fixedPlaces: FixedPlaces,
 ): Promise<string[]> {
   const lines: string[] = []
   const counts: MatchReportsCounts = { bezig: 0, klaar: 0, linked: 0, skipped: 0, unchanged: 0, written: 0 }
@@ -234,6 +245,7 @@ async function importMatchReports(
           report,
         ]),
   )
+  const memory = await readSavedPlaces(db, ids)
   const todo: { day: string; label: string; report: DerivedStatsApiReport; row: MatchRow }[] = []
   const unknown: string[] = []
 
@@ -277,9 +289,26 @@ async function importMatchReports(
       ]),
     )
     const derived = deriveStatsApiReport(matchFiles, {
+      arrange: (starters, formation) =>
+        arrangeStarters(
+          starters.map(({ player, position }) => ({
+            id: player.id,
+            name: player.name,
+            position: positionOf(position),
+          })),
+          formation,
+          memory,
+          fixedPlaces,
+        ),
       findOurs: (name) => byName.get(looseNameKey(aliases[name] ?? name)),
       home: row.home,
     })
+
+    if (derived.report.unreported.length > 0) {
+      lines.push(
+        `${label}: ${derived.report.unreported.join(', ')} got a place without a report of the editors, so the order of the line-up is a guess`,
+      )
+    }
 
     unknown.push(...derived.unknown.map((name) => `'${name}' in ${label}`))
     todo.push({ day, label, report: derived.report, row })
@@ -329,6 +358,50 @@ async function importMatchReports(
   lines.push(formatMatchReportsCounts(counts))
 
   return lines
+}
+
+/** The line of the files as a position, or undefined when it is not one of the four. */
+function positionOf(position: string | undefined): Position | undefined {
+  return position === 'D' || position === 'F' || position === 'G' || position === 'M' ? position : undefined
+}
+
+/**
+ * Where the editors put our starters in the reports they saved for these matches (#2175): the
+ * reports with a `saved_by`, whoever made them first.
+ */
+async function readSavedPlaces(db: Transaction, matchIds: readonly number[]) {
+  if (matchIds.length === 0) {
+    return rememberPlaces([])
+  }
+
+  const saved = await db
+    .select({ formation: matchReports.formationOurs, matchId: matchReports.matchId })
+    .from(matchReports)
+    .where(and(inArray(matchReports.matchId, matchIds), isNotNull(matchReports.savedBy)))
+  const savedIds = saved.map((report) => report.matchId)
+
+  if (savedIds.length === 0) {
+    return rememberPlaces([])
+  }
+
+  const starters = await db
+    .select({ matchId: matchAppearances.matchId, playerId: matchAppearances.playerId })
+    .from(matchAppearances)
+    .where(
+      and(
+        inArray(matchAppearances.matchId, savedIds),
+        eq(matchAppearances.ours, true),
+        eq(matchAppearances.starter, true),
+      ),
+    )
+    .orderBy(asc(matchAppearances.id))
+
+  return rememberPlaces(
+    saved.map((report) => ({
+      formation: report.formation,
+      starters: starters.filter((one) => one.matchId === report.matchId).map((one) => one.playerId),
+    })),
+  )
 }
 
 /** A report as text, to tell whether the stored one differs from the one the files give. */

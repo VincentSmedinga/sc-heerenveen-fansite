@@ -3024,7 +3024,9 @@ Past een bestand niet bij het schema, of mist een van de twee lijsten, dan noemt
   Andere schrijfwijzen staan in `statsApiPlayerAliases`.
   Past een naam niet, dan stopt ze zonder iets te schrijven en noemt ze de naam en de wedstrijd.
 - De volgorde van de spelers in de bestanden zegt niet wie waar stond.
-  De wedstrijdpagina toont zo een opstelling daarom als lijst, en "Wie stond waar?" slaat haar over, tot een redacteur het verslag opslaat.
+  De opdracht zet onze elf basisspelers daarom in een waarschijnlijke volgorde, als begin voor de redactie (zie _De volgorde van onze basisspelers_).
+  De wedstrijdpagina toont zo een opstelling toch als lijst, en "Wie stond waar?" slaat haar over, tot een redacteur het verslag opslaat.
+  De tegenstander en de bank houden de volgorde van het bestand.
 - Het rugnummer komt uit onze selectie; de tegenstander heeft er geen, en niemand is aanvoerder.
 - Een wissel heeft de speler erin uit de tijdlijn en de speler eruit uit de cijfers per speler.
   Een gemiste of gestopte strafschop komt in `match_incidents`.
@@ -3035,6 +3037,28 @@ Past een bestand niet bij het schema, of mist een van de twee lijsten, dan noemt
 De opdracht neemt de lock van de import en draait in één transactie.
 Met `--dry-run` draait ze die transactie terug.
 De laatste regel telt: `Match reports: 3 linked, 2 written, 0 unchanged, 1 skipped, 2 klaar, 0 bezig.`
+
+### De volgorde van onze basisspelers
+
+De volgorde van de basis staat in een verslag voor de plaats op het veld: de keeper, dan elke linie van achter naar voren en elke linie van links naar rechts.
+De opdracht kiest die volgorde voor onze elf basisspelers uit de verslagen die de redactie opsloeg, in [`src/thestatsapi-order.ts`](src/thestatsapi-order.ts):
+
+- **Waarvan ze leert:** de verslagen van hetzelfde seizoen met een `saved_by`, en alleen van onze basisspelers.
+  Van elke speler telt de plaats in de formatie van dat verslag: de linie en de plek in die linie.
+  Een verslag in een andere formatie telt mee, naar hoe dicht zijn plaats bij de plaats van de wedstrijd ligt.
+- **Eén verdeling voor alle elf:** de opdracht neemt de verdeling over de plaatsen waarin de spelers samen het dichtst staan bij waar de verslagen ze zetten.
+  Elke plaats krijgt zo precies één speler, ook als twee spelers meestal op dezelfde plek stonden.
+  Bij een gelijke stand beslist de volgorde van het bestand.
+- **Een speler zonder verslag:** telt alleen de linie die de bestanden hem geven (keeper, verdediger, middenvelder of aanvaller), met minder gewicht dan een plaats die de redactie zag.
+  De keeper krijgt de plaats van de keeper.
+- **Vaste plaatsen:** `statsApiFixedPlaces` geeft een speler een vaste plaats voor het seizoen.
+  Die telt voor alles, ook voor wat de verslagen zeggen.
+  De lijst begint met de spits die in 2025/26 in elke wedstrijd in de punt stond.
+- **Het logboek:** per wedstrijd één regel met de spelers die een plaats kregen zonder verslag van de redactie.
+
+Het is een schatting: bij de proef zette de methode vier van de vijf spelers precies goed, en een speler die een linie zakte kan ze niet kennen.
+Daarom zegt het formulier in het beheer bij zo'n verslag dat de redacteur de plaatsen moet nakijken, tot hij het opslaat.
+De opdracht vervangt haar eigen verslagen bij een volgende run, dus draai haar opnieuw als de redactie meer verslagen heeft ingevuld.
 
 ## Ongebruikte accounts van fans
 
