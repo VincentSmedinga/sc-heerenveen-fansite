@@ -227,7 +227,7 @@ describe('SiteNavigation', () => {
     }
   })
 
-  it.each(['/tegenstanders', '/tegenstanders/ado-den-haag'])(
+  it.each(['/tegenstanders', '/tegenstanders/ado-den-haag', '/tegenstanders/ado-den-haag/doelpuntenmakers'])(
     'marks Tegenstanders as the current sub-page on %s, and Wedstrijden as the item that holds it',
     (path) => {
       const html = render(path)
@@ -359,6 +359,7 @@ describe('the addresses of the main menu', () => {
     '/spelers/historie',
     '/tegenstanders',
     '/tegenstanders/ado-den-haag',
+    '/tegenstanders/ado-den-haag/doelpuntenmakers',
     '/nieuws',
     '/nieuws/podcasts',
     '/redactie/een-artikel',
@@ -531,6 +532,7 @@ describe('currentOf', () => {
     ['/wedstrijden/resultaten/spelers', { item: '/wedstrijden', subitem: '/wedstrijden/resultaten' }],
     ['/tegenstanders', { item: '/wedstrijden', subitem: '/tegenstanders' }],
     ['/tegenstanders/ado-den-haag', { item: '/wedstrijden', subitem: '/tegenstanders' }],
+    ['/tegenstanders/ado-den-haag/doelpuntenmakers', { item: '/wedstrijden', subitem: '/tegenstanders' }],
     ['/wedstrijden/seizoenen', { item: '/wedstrijden' }],
     ['/statistieken', {}],
     ['/statistieken/2025-26', {}],

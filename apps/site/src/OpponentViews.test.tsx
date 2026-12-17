@@ -777,7 +777,7 @@ describe('ClubTopScorersCard', () => {
   // 3–0 with the scorers Vroeg (a penalty), Midden and Laat, and three whose scorers we lack.
   const { matches } = testclub
   const card = (choice: 'all' | 'league', list = matches) => (
-    <ClubTopScorersCard choice={choice} matches={list} name="Testclub" />
+    <ClubTopScorersCard choice={choice} matches={list} name="Testclub" slug="testclub" />
   )
 
   it('has the heading with the name of the club, a table with a caption for a screen reader, and the line', () => {
@@ -855,6 +855,81 @@ describe('ClubTopScorersCard', () => {
         name: 'De top 5 van de doelpuntenmakers van sc Heerenveen tegen Testclub, in de Eredivisie',
       }),
     ).toBeTruthy()
+  })
+
+  describe('the link to the page with every scorer', () => {
+    // Six players with six, five, four, three, two and one goals, in the Eredivisie 3–0 match.
+    const manyOf = (players: string[]): PublicClubMatch[] => [
+      {
+        ...matches[1]!,
+        goals: players.flatMap((player, index) =>
+          Array.from({ length: players.length - index }, (_, minute) => ({
+            ...matches[1]!.goals[0]!,
+            minute: minute + 1,
+            penalty: false,
+            player,
+          })),
+        ),
+      },
+      ...matches.slice(2),
+    ]
+
+    it('is the last line when the top 5 leaves players out, says how many there are, and keeps the choice', () => {
+      render(card('league', manyOf(['A', 'B', 'C', 'D', 'E', 'F'])))
+
+      const link = screen.getByRole('link', { name: 'Alle 6 spelers die tegen Testclub scoorden' })
+
+      expect(link.getAttribute('href')).toBe('/tegenstanders/testclub/doelpuntenmakers?competitie=eredivisie')
+      expect(link.closest('section')?.lastElementChild?.contains(link)).toBe(true)
+    })
+
+    it('has no choice in the address for all competitions', () => {
+      render(card('all', manyOf(['A', 'B', 'C', 'D', 'E', 'F'])))
+
+      expect(screen.getByRole('link', { name: /^Alle 6 spelers/u }).getAttribute('href')).toBe(
+        '/tegenstanders/testclub/doelpuntenmakers',
+      )
+    })
+
+    it('counts the players of the choice, as the line "De top 5 van" does', () => {
+      render(card('league', manyOf(['A', 'B', 'C', 'D', 'E', 'F', 'G'])))
+
+      expect(screen.getByText('De top 5 van 7 spelers die scoorden')).toBeTruthy()
+      expect(screen.getByRole('link', { name: 'Alle 7 spelers die tegen Testclub scoorden' })).toBeTruthy()
+    })
+
+    it('is not on the image to share', () => {
+      const { container } = render(card('league', manyOf(['A', 'B', 'C', 'D', 'E', 'F'])))
+
+      expect(container.querySelector('[data-hf-card-share-skip] a')).toBeTruthy()
+    })
+
+    it('is not there when the top 5 shows everybody, nor without a scorer', () => {
+      const { unmount } = render(card('league', manyOf(['A', 'B', 'C', 'D', 'E'])))
+
+      expect(screen.queryByRole('link')).toBeNull()
+      unmount()
+      render(
+        card(
+          'league',
+          matches.map((match) => ({ ...match, goals: [] })),
+        ),
+      )
+      expect(screen.queryByRole('link')).toBeNull()
+    })
+
+    it('is not there when players who share the fifth place keep the list whole', () => {
+      // Five players with one goal each share the first place: the top 5 shows all of them.
+      const sharing = manyOf(['A']).map((match, index) =>
+        index === 0
+          ? { ...match, goals: ['A', 'B', 'C', 'D', 'E', 'F'].map((player) => ({ ...match.goals[0]!, player })) }
+          : match,
+      )
+
+      render(card('league', sharing))
+
+      expect(screen.queryByRole('link')).toBeNull()
+    })
   })
 
   it('has the sentence in place of the table when the chosen matches have no scorers', () => {

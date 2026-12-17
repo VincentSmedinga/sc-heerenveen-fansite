@@ -34,11 +34,12 @@ import { formatNumber } from '@fansite/design-system/number'
 
 import { type CompetitionChoice, competitionWords } from './competition'
 import { counted, DataLine, missingData } from './DataLine'
+import { ListLink } from './ListPage'
 import { creditName, formatReadAt, formatTableDay, matchMoment, wikipediaUrl } from './match-format'
 import { type MatchPage, matchPageKey, pageProps } from './match-pages'
 import { shootOutOf } from './match-result'
 import { type MatchSource, sourceOf } from './match-sources'
-import { competitionNames, countScores, topScorersOf } from './matches'
+import { competitionNames, countScores, topFiveOf, topScorersOf } from './matches'
 import { EredivisieOnly, imageCredit, markOf, MatchLegend, MatchLine, ScoreCountsView, TopScorers } from './MatchViews'
 import { dateTimeOf, formatNewsTime } from './news'
 import {
@@ -48,6 +49,7 @@ import {
   type ClubNameView,
   type ClubPlace,
   clubPlacesId,
+  clubScorersAddress,
   type ClubSummary,
   goalDifference,
   hardestOf,
@@ -662,18 +664,24 @@ export function ClubTimelineCard({
  * page only has it from `clubScorersMinimum` matches (`hasClubScorers`), counted over all
  * competitions; the list is of the matches the choice counts, so with the Eredivisie alone it
  * can be shorter, or empty, and then a sentence says so. It is under "Uitslagen geteld",
- * soft, with the button for an image, which has the name of the club in the heading.
+ * soft, with the button for an image, which has the name of the club in the heading. When the
+ * top 5 leaves players out, the card ends with a link to the page that has them all
+ * (`clubScorersAddress`, #727), which keeps the choice and is left out of the image.
  */
 export function ClubTopScorersCard({
   choice,
   matches,
   name,
+  slug,
 }: {
   choice: CompetitionChoice
   matches: readonly PublicClubMatch[]
   name: string
+  /** The slug of the club, for the address of the page with every scorer. */
+  slug: string
 }) {
   const counted = meetingsOf(matches, choice)
+  const scorers = topScorersOf(counted, choice)
 
   return (
     <Card
@@ -691,6 +699,11 @@ export function ClubTopScorersCard({
         scope={`van sc Heerenveen tegen ${name}, in ${competitionNames(counted, choice)}`}
         topOnly
       />
+      {topFiveOf(scorers).length < scorers.length ? (
+        <ListLink competition={choice} path={clubScorersAddress(slug)}>
+          {`Alle ${formatNumber(scorers.length)} spelers die tegen ${name} scoorden`}
+        </ListLink>
+      ) : null}
     </Card>
   )
 }

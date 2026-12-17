@@ -6,7 +6,7 @@ import { reasonOf } from '../errors'
 import { monthPath } from '../fans/fantest'
 import { loadArchive } from '../fans/fantest-months'
 import { urlOf } from '../metadata'
-import { getClubRecords, opponentsPath } from '../opponents'
+import { clubScorersAddress, clubScorersMinimum, getClubRecords, opponentsPath } from '../opponents'
 import { pages } from '../pages'
 import { getPlayerSlugs, playerAddress } from '../player-page'
 import { getAllReportAddresses } from '../report-data'
@@ -16,7 +16,8 @@ import { getAllReportAddresses } from '../report-data'
 export const dynamic = 'force-dynamic'
 
 /**
- * The pages of the site, the published articles, the page of each club we played, the page of
+ * The pages of the site, the published articles, the page of each club we played and, for a
+ * club we played at least `clubScorersMinimum` times, its page of scorers, the page of
  * each match that has one, the page of each player of ours (#1079) and the months of the
  * Fantest (#1480), as addresses and nothing else. Without the database the sitemap
  * has the pages alone, and the log says why: a search engine that finds no articles in it
@@ -34,8 +35,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   try {
-    for (const { slug } of await getClubRecords('all')) {
+    for (const { played, slug } of await getClubRecords('all')) {
       entries.push({ url: urlOf(`${opponentsPath}/${slug}`) })
+
+      // The page with every scorer is there for the clubs that have the card (#727).
+      if (played >= clubScorersMinimum) {
+        entries.push({ url: urlOf(clubScorersAddress(slug)) })
+      }
     }
   } catch (error) {
     console.error(`Could not read the clubs for the sitemap: ${reasonOf(error)}`)
