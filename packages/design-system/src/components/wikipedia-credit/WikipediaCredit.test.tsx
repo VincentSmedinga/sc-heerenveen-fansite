@@ -151,6 +151,21 @@ describe('WikipediaCredit', () => {
     expect(container.children).toHaveLength(1)
   })
 
+  it('puts the sentence about a second source after the licence, and only when it is given', () => {
+    const { container, rerender } = render(<WikipediaCredit {...props} pages={[standings]} />)
+
+    expect(container.textContent).not.toContain('Tweede bron')
+
+    rerender(
+      <WikipediaCredit {...props} data="uitslagen" otherSource="Tweede bron: iets anders." pages={[standings]} />,
+    )
+
+    expect(container.querySelector('details p')?.textContent).toMatch(
+      /Onze uitslagen zijn ook CC BY-SA 4\.0\. Tweede bron: iets anders\.$/u,
+    )
+    expect(container.querySelector('summary')?.textContent).toBe('Bron: Wikipedia')
+  })
+
   it('says in the fold that some players come from Wikidata, with the licence, and only then', () => {
     const { container, rerender } = render(<WikipediaCredit {...props} pages={[standings]} />)
 

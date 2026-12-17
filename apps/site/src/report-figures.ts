@@ -49,6 +49,8 @@ export type GoalkeeperRow = {
 
 /** The figures of the players of a season and a competition choice, and what they rest on. */
 export type ReportFigures = {
+  /** Whether any of the `known` reports comes from TheStatsAPI, which the credit then says. */
+  fromStatsApi?: boolean
   /**
    * The goals of sc Heerenveen in the `known` matches, own goals of the opponent included: what
    * the card Invallers die scoorden sets the goals of the substitutes against.

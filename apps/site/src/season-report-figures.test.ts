@@ -11,6 +11,7 @@ import {
   matchSubstitutions,
   type NewMatch,
   players,
+  statsApiReportSource,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -242,6 +243,23 @@ describe('getSeasonReportFigures', () => {
       seasonHasReports: false,
     })
     expect(await seasonHasReports(season)).toBe(false)
+  })
+
+  it('says whether a report of TheStatsAPI is among the reports it counts', async () => {
+    const own = await match({})
+    const other = await match({ competition: 'KNVB Beker', matchDate: '2026-08-15', round: 'Eerste ronde' })
+    const bezig = await match({ matchDate: '2026-08-22', round: 'Speelronde 3' })
+
+    await database.db.insert(matchReports).values({ matchId: own, source: 'Oude fansite', status: 'klaar' })
+
+    expect(await getSeasonReportFigures(season, 'all')).toMatchObject({ fromStatsApi: false })
+
+    await database.db.insert(matchReports).values({ matchId: other, source: statsApiReportSource, status: 'klaar' })
+    await database.db.insert(matchReports).values({ matchId: bezig, source: statsApiReportSource, status: 'bezig' })
+
+    expect(await getSeasonReportFigures(season, 'all')).toMatchObject({ fromStatsApi: true })
+    // The choice of the league counts neither the cup match nor the report that is bezig.
+    expect(await getSeasonReportFigures(season, 'league')).toMatchObject({ fromStatsApi: false })
   })
 
   it('has no report in an earlier season that has none, and does not mix seasons', async () => {

@@ -152,7 +152,13 @@ export async function PlayerPlayingTimePage({
     <ThemePage
       choices={choices(competition)}
       credit={
-        <SourceCredit edited={data.edited} pages={data.pages} season={data.season} source={sourceOf(data.matches)} />
+        <SourceCredit
+          edited={data.edited}
+          fromStatsApi={figures.fromStatsApi === true}
+          pages={data.pages}
+          season={data.season}
+          source={sourceOf(data.matches)}
+        />
       }
       figures={playerPlayingTimeKeyFigures(figures, competition, competitions)}
       line={

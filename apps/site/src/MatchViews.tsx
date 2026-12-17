@@ -88,6 +88,7 @@ import { type PointsCount, threePoints } from './points'
 import { PointsLine } from './PointsLine'
 import { comparisonSentence, type SeasonComparison } from './season-comparison'
 import { isEnglishPage, squadPageName } from './season-squad'
+import { statsApiCreditProps } from './stats-api-credit'
 import { figureCell } from './table-values'
 
 /** The places of the chart of a season: the matches of the Eredivisie. */
@@ -1396,6 +1397,8 @@ export function ScoreCountsView({
 export function SourceCredit({
   data,
   edited,
+  fromStatsApi = false,
+  otherSource,
   pages,
   season,
   source = 'wikipedia',
@@ -1404,6 +1407,13 @@ export function SourceCredit({
   /** What of the page is under the licence, when it is not all of the match data. */
   data?: string | undefined
   edited: boolean
+  /**
+   * Whether the page adds up figures from a report of TheStatsAPI (see `hasStatsApiReport`).
+   * The credit then names it, and the licence is for the results and goals alone.
+   */
+  fromStatsApi?: boolean
+  /** A sentence about a second source for the fold, such as the one of a single match. */
+  otherSource?: string
   pages: PublicWikipediaPage[]
   season: string
   /**
@@ -1448,6 +1458,8 @@ export function SourceCredit({
       <WikipediaCredit
         {...(squadPages.length > 0 ? { data: 'gegevens' } : {})}
         {...(data === undefined ? {} : { data })}
+        {...(otherSource === undefined ? {} : { otherSource })}
+        {...statsApiCreditProps(fromStatsApi, squadPages.length > 0 ? 'selectiegegevens' : undefined)}
         archive={source !== 'wikipedia'}
         edited={edited}
         pages={[first, ...rest]}
