@@ -5695,3 +5695,12 @@
   Voor het stadion is die ruimere regel juist goed: een fout stadion is erger dan een leeg veld.
   De migratie met dezelfde regel maakt de cijfers goed direct na de deploy, zonder dat iemand een import hoeft te draaien.
 - **Alternatieven:** de bestaande regel `isOnNeutralGround` hergebruiken (telt onterecht wedstrijden mee); alles door de redactie laten zetten (de vier bekende wedstrijden blijven fout tot iemand ze zet); wachten op de eerstvolgende import van elk seizoen.
+
+## De import verandert de citaten en de link naar de draad nooit, en haalt een wedstrijd daarmee niet weg
+
+- **Datum:** 17 december 2026
+- **Besluit:** de import schrijft `matches.forum_thread` en de tabel `match_quotes` (#2187) nooit.
+  Een wedstrijd met een link naar de draad of met een citaat blijft bestaan als Wikipedia hem laat vallen, zoals een wedstrijd met invoer van de redactie of een verslag (`readQuoted` in `edited-matches.ts`).
+  Verandert de pagina de datum, de club of de uitslag van zo'n wedstrijd, dan blijven de link en de citaten staan.
+- **Waarom:** de wedstrijd heeft anders geen rij meer, en met haar verdwijnen de citaten die een redacteur koos (`onDelete: cascade`).
+- **Alternatieven:** een wedstrijd die Wikipedia laat vallen altijd weghalen en de citaten laten verdwijnen (een redacteur verliest werk zonder het te merken); de wedstrijd zeven dagen laten staan (de citaten verdwijnen dan alsnog).
