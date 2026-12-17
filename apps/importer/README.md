@@ -3049,7 +3049,9 @@ De opdracht kiest die volgorde voor onze elf basisspelers uit de verslagen die d
 - **Eén verdeling voor alle elf:** de opdracht neemt de verdeling over de plaatsen waarin de spelers samen het dichtst staan bij waar de verslagen ze zetten.
   Elke plaats krijgt zo precies één speler, ook als twee spelers meestal op dezelfde plek stonden.
   Bij een gelijke stand beslist de volgorde van het bestand.
-- **Een speler zonder verslag:** telt alleen de linie die de bestanden hem geven (keeper, verdediger, middenvelder of aanvaller), met minder gewicht dan een plaats die de redactie zag.
+- **De linie van de bestanden:** telt voor elke speler een beetje mee (keeper, verdediger, middenvelder of aanvaller), met minder gewicht dan een plaats die de redactie zag.
+  Een speler zonder verslag gaat zo naar zijn linie, en bij een speler wiens verslagen verschillen, beslist ze tussen zijn plaatsen.
+  Een speler met een vaste plaats telt de linie niet.
   De keeper krijgt de plaats van de keeper.
 - **Vaste plaatsen:** `statsApiFixedPlaces` geeft een speler een vaste plaats voor het seizoen.
   Die telt voor alles, ook voor wat de verslagen zeggen.

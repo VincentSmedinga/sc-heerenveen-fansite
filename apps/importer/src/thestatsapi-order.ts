@@ -43,8 +43,9 @@ export const statsApiFixedPlaces: FixedPlaces = {
 /**
  * Puts our eleven starters on the places of the formation, in one distribution for all of them,
  * so no two get the same place. The best one is the one where the players together stand
- * closest to where the editors put them; a player no report knows counts only by the line of
- * the files. A player with a fixed place and the keeper count first. Equal scores are settled
+ * closest to where the editors put them, and the line of the files counts a little for every
+ * player, so it settles a player whose reports differ and places a player no report knows. A
+ * player with a fixed place and the keeper count first. Equal scores are settled
  * by the order of the files, so the same input always gives the same order.
  *
  * Returns `order`, the index into `players` of the player for each place of the formation, and
@@ -80,10 +81,13 @@ export function arrangeStarters(
         value = sure * closeness(fixedPlace, place)
       } else if (known[index]!.length > 0) {
         value = known[index]!.reduce((sum, one) => sum + closeness(one, place), 0) / known[index]!.length
-      } else if (player.position !== undefined) {
-        value = positionWeight * closeness({ depth: positionDepth[player.position], side: place.side }, place)
       } else {
         value = 0
+      }
+
+      // The line of the files counts for everyone, except a player whose place is fixed.
+      if (fixedPlace === undefined && player.position !== undefined) {
+        value += positionWeight * closeness({ depth: positionDepth[player.position], side: place.side }, place)
       }
 
       if (slot === 0 && anyKeeper) {

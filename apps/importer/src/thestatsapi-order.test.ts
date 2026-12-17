@@ -115,6 +115,20 @@ describe('arrangeStarters', () => {
     expect(result!.unreported).toEqual(['Speler 13'])
   })
 
+  it('lets the line of the files settle a player whose reports differ', () => {
+    // 20 and 21 each stood on the left of the midfield once and on the left wing once.
+    const swap = (first: number, second: number) => in433.map((id) => (id === 6 ? first : id === 9 ? second : id))
+    const memory = rememberPlaces([
+      { formation: '4-3-3', starters: swap(20, 21) },
+      { formation: '4-3-3', starters: swap(21, 20) },
+    ])
+    const list = players([20, 21, 1, 2, 3, 4, 5, 8, 7, 10, 11], (id) => (id === 20 ? 'F' : id === 21 ? 'M' : undefined))
+    const ordered = orderOf(list, arrangeStarters(list, '4-3-3', memory, noFixed))!
+
+    // Without the line the first of the two in the file would take the midfield.
+    expect([ordered[5], ordered[8]]).toEqual([21, 20])
+  })
+
   it('puts a new midfielder in the midfield and a new defender in the defence', () => {
     const list = players([1, 2, 3, 4, 14, 6, 8, 13, 9, 10, 11], (id) => (id === 13 ? 'M' : id === 14 ? 'D' : undefined))
     const ordered = orderOf(list, arrangeStarters(list, '4-3-3', season, noFixed))!

@@ -5666,7 +5666,7 @@
 - **Datum:** 17 december 2026
 - **Besluit:** de stap zet onze elf basisspelers in de volgorde die het best past bij de verslagen die de redactie van hetzelfde seizoen opsloeg, als begin voor de redactie (#2175).
   Het is één verdeling over de plaatsen van de formatie voor alle elf samen; een plaats uit een andere formatie telt mee naar hoe dicht ze erbij ligt.
-  Een speler zonder verslag telt alleen met de linie die de bestanden geven, en een korte lijst in de code geeft een speler een vaste plaats.
+  De linie die de bestanden geven (keeper, verdediger, middenvelder of aanvaller) telt voor elke speler een beetje mee, behalve voor een speler met een vaste plaats; een korte lijst in de code geeft een speler een vaste plaats.
   De tegenstander en de bank houden de volgorde van het bestand.
   De wedstrijdpagina toont zo'n verslag nog steeds als lijst, tot een redacteur het opslaat; het beheer zegt dat de volgorde een schatting is.
 - **Waarom:** de proef zette vier van de vijf spelers precies goed, wat de redactie veel sorteren scheelt.
