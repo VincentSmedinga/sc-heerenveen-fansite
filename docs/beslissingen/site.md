@@ -5634,6 +5634,7 @@
   Eerst zien wat er is, dan beslissen wat we eraan doen.
 - **Alternatieven:** alle formaties meetellen (een plaats in een rij van vier en in een rij van drie is niet te vergelijken); de lijst vanaf één wedstrijd (te veel toeval).
 - **Later:** de pagina staat sinds 16 november 2026 op `/beheer/spelers/kwaliteit/plaatsen` (#1305, zie _De kwaliteit van spelers en personen staat onder Spelers_).
+- **Later:** op 17 december 2026 tellen niet meer alle bronnen: een verslag van TheStatsAPI dat geen redacteur heeft opgeslagen, telt niet mee (zie _Een verslag van TheStatsAPI toont de opstelling als lijst, zonder veld_).
 
 ## De spelers van een opstelling gaan omhoog of omlaag, met de volgorde van de rijen als volgorde
 
