@@ -14,6 +14,7 @@ const matchIn = (season: string, day: string): CareerMatch => ({
   home: true,
   id: nextId++,
   matchDate: `${season.slice(0, 4)}-${day}`,
+  neutral: false,
   opponent: 'Testclub',
   round: String(nextId),
   season,

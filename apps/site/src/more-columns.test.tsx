@@ -101,6 +101,7 @@ const cards = [
         biggestLoss: undefined,
         biggestWin: undefined,
         home: { ...figures, goalsAgainst: 1, goalsFor: 2 },
+        neutral: 0,
         total: { drawn: 2, goalsAgainst: 2, goalsFor: 4, lost: 2, played: 6, won: 2 },
       }}
     />,
