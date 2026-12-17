@@ -93,8 +93,8 @@
 
 /*
  * On paper the full credit is open, without the arrow and with "Bronnen" as a heading above
- * it, so the licence, the pages and the time of reading are on the sheet. This also takes back the height, the opacity and the transition
- * of the closed fold.
+ * it, so the licence, the pages and the time of reading are on the sheet. This also takes
+ * back the height, the opacity and the transition of the closed fold.
  */
 @layer hf.print {
   @media print {
