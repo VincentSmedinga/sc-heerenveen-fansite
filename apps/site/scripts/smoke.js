@@ -741,6 +741,11 @@ async function checkSitemap(siteOrigin, { clubs: hasClubs }) {
     'the page of a club is listed when there are matches',
   )
   assert.equal(clubs.length > 0, hasClubs)
+  assert.equal(
+    clubs.includes(`${siteOrigin}/tegenstanders/testdorp-fc/doelpuntenmakers`),
+    hasClubs,
+    'the page of the scorers against a club is listed for a club with five played matches',
+  )
   assert.ok(
     reports.every((location) => /\/wedstrijden\/\d{4}-\d{2}\/\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/u.test(location)),
     'the page of a match is the season, the day and the club',
@@ -2435,6 +2440,17 @@ await withEmptyDatabase((database) =>
       clubHtml,
       /id="doelpuntenmakers".*<th scope="row">(?:(?!<\/th>).)*?Dummy<\/span><\/span>,<\/span> (?:(?!<\/th>).)*?Monster<\/span><\/span>,<\/span> .*?Proefman/s,
     )
+    // The page with every player who scored against the club (#727): the same players as the
+    // card, a link back before the heading, and "niet gevonden" for a club without the card.
+    // The made-up seed has too few scorers for the card to be cut, so it has no link to it.
+    const scorersPage = await fetch(`${origin}/tegenstanders/testdorp-fc/doelpuntenmakers`)
+    const scorersHtml = await scorersPage.text()
+    assert.equal(scorersPage.status, 200)
+    assert.match(
+      scorersHtml,
+      /href="\/tegenstanders\/testdorp-fc#doelpuntenmakers".*<h1[^>]*>Doelpuntenmakers tegen Testdorp FC<\/h1>.*spelers scoorden tegen Testdorp FC, in alle competities\..*<caption class="hf-visually-hidden">Doelpuntenmakers van sc Heerenveen tegen Testdorp FC, in de Eredivisie<\/caption>.*Dummy.*Proefman/s,
+    )
+    assert.equal((await fetch(`${origin}/tegenstanders/voorbeeld-united/doelpuntenmakers`)).status, 404)
     // The sidebar has the card Uitslagen geteld directly under the summary.
     assert.match(clubHtml, /id="onze-uitslagen".*<h2[^>]*id="uitslagen-geteld">Uitslagen geteld<\/h2>/s)
     // The card with the places follows it: Testdorp FC is in the table of the seasons two and

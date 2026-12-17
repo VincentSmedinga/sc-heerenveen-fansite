@@ -1,7 +1,7 @@
 import { connect } from '@fansite/db/client'
 import { withClubs } from '@fansite/db/clubs'
 import { readDatabaseEnv } from '@fansite/db/env'
-import { matches } from '@fansite/db/schema'
+import { matches, matchGoals } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import { and, eq, inArray } from 'drizzle-orm'
 import path from 'node:path'
@@ -18,12 +18,42 @@ import path from 'node:path'
  * the card Toeschouwers tegen Testdorp FC has a bar, an empty place and a stub next to the one
  * of the seed. With their referees and those of the seed, three made-up referees have at least
  * five matches, so the page /wedstrijden/rondom/scheidsrechters has a table.
+ *
+ * The matches that were won or drawn have scorers, made-up players of their own. With the
+ * scorers of the seed (the same match in this season and in the season before, see
+ * earlier-season.ts) many players scored against Testdorp FC, and the one with a single goal
+ * comes after the fifth place. So the card Doelpuntenmakers tegen Testdorp FC shows the top 5,
+ * with the link to /tegenstanders/testdorp-fc/doelpuntenmakers (#727).
  */
 const meetings = [
-  { attendance: 19500, goalsAgainst: 2, goalsFor: 2, home: true, referee: 'Karin Proefstad', yearsAgo: 2 },
-  { attendance: null, goalsAgainst: 1, goalsFor: 0, home: true, referee: 'Pieter Maquette', yearsAgo: 3 },
-  { attendance: 0, goalsAgainst: 0, goalsFor: 3, home: true, referee: 'Karin Proefstad', yearsAgo: 4 },
-  { attendance: null, goalsAgainst: 1, goalsFor: 2, home: false, referee: 'Pieter Maquette', yearsAgo: 5 },
+  {
+    attendance: 19500,
+    goalsAgainst: 2,
+    goalsFor: 2,
+    home: true,
+    referee: 'Karin Proefstad',
+    scorers: ['Proefveld', 'Proefveld'],
+    yearsAgo: 2,
+  },
+  { attendance: null, goalsAgainst: 1, goalsFor: 0, home: true, referee: 'Pieter Maquette', scorers: [], yearsAgo: 3 },
+  {
+    attendance: 0,
+    goalsAgainst: 0,
+    goalsFor: 3,
+    home: true,
+    referee: 'Karin Proefstad',
+    scorers: ['Oefenburg', 'Oefenburg', 'Sjabloonstra'],
+    yearsAgo: 4,
+  },
+  {
+    attendance: null,
+    goalsAgainst: 1,
+    goalsFor: 2,
+    home: false,
+    referee: 'Pieter Maquette',
+    scorers: ['Maquetteveld', 'Maquetteveld'],
+    yearsAgo: 5,
+  },
 ] as const
 
 const day = (yearsAgo: number) => {
@@ -48,22 +78,37 @@ export async function addOlderMeetings() {
         ({ season }) => season,
       ),
     )
-    const rows = meetings
-      .filter(({ yearsAgo }) => !held.has(seasonOf(day(yearsAgo))))
-      .map(({ attendance, goalsAgainst, goalsFor, home, referee, yearsAgo }) => ({
-        ...madeUp,
-        attendance,
-        goalsAgainst,
-        goalsFor,
-        home,
-        kickoffAt: day(yearsAgo),
-        matchDate: day(yearsAgo).toISOString().slice(0, 10),
-        referee,
-        season: seasonOf(day(yearsAgo)),
-      }))
+    for (const { attendance, goalsAgainst, goalsFor, home, referee, scorers, yearsAgo } of meetings) {
+      if (held.has(seasonOf(day(yearsAgo)))) {
+        continue
+      }
 
-    if (rows.length > 0) {
-      await db.insert(matches).values(await withClubs(db, rows))
+      const [inserted] = await db.insert(matches).values(
+        await withClubs(db, [
+          {
+            ...madeUp,
+            attendance,
+            goalsAgainst,
+            goalsFor,
+            home,
+            kickoffAt: day(yearsAgo),
+            matchDate: day(yearsAgo).toISOString().slice(0, 10),
+            referee,
+            season: seasonOf(day(yearsAgo)),
+          },
+        ]),
+      )
+
+      if (scorers.length > 0) {
+        await db.insert(matchGoals).values(
+          scorers.map((sourceName, index) => ({
+            matchId: inserted.insertId,
+            minute: 20 * (index + 1),
+            ours: true,
+            sourceName,
+          })),
+        )
+      }
     }
   } finally {
     await close()
