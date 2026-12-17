@@ -1690,6 +1690,10 @@ export const matches = mysqlTable(
       .notNull()
       .references(() => clubs.id),
     home: boolean('home').notNull(),
+    // Played on a ground of neither club (#1855). `home` stays the order of the clubs in the
+    // source, for the score and the predictions; the figures count a neutral match as neither
+    // home nor away. The importer sets it with `isNeutralMatch`, the editors with the facts.
+    neutral: boolean('neutral').notNull().default(false),
     stadium: varchar('stadium', { length: matchLimits.stadium }),
     // The stadium as a thing of its own (#1297), empty while no stadium is certain. `stadium`
     // stays the text of the source.

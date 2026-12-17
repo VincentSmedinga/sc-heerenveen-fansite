@@ -1207,6 +1207,7 @@ describe('the match', () => {
       home: true,
       kickoffAt: new Date('2014-02-05T19:45:00Z'),
       matchDate: '2014-02-05',
+      neutral: false,
       note: null,
       opponent: 'Ajax',
       opponentPage: null,

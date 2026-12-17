@@ -1096,7 +1096,8 @@ export const madeUpPlayerStats: Record<
 /**
  * Made-up matches of the old fansite (1990 to 2007), for the pages and the accessibility
  * checks: a match of the Eerste divisie and one of the Intertoto Cup that have a day and no
- * time (a played match shows its day only), and one of the UEFA Cup with a kick-off. A lost
+ * time (a played match shows its day only), one of the UEFA Cup with a kick-off, and one of the
+ * Johan Cruijff Schaal on neutral ground (#1855), against the opponent of the UEFA Cup. A lost
  * quarter-final of the cup ends a season of the cup, so Beker has the card Hoe ver we kwamen
  * (#1939): the cup of the current season is still going. A last sixteen of 1992/93 lost after
  * extra time against the same club gives the card Uitgeschakeld door a row of two, and Per
@@ -1167,6 +1168,20 @@ export function madeUpOldMatches(): MadeUpMatch[] {
       matchDate: '2004-09-16',
       opponent: 'Zomerstad United',
       round: 'Eerste ronde',
+      season: '2004/05',
+    },
+    {
+      // A match on neutral ground (#1855): `home` is only the order of the clubs on the line.
+      ...base,
+      attendance: 28000,
+      competition: 'Johan Cruijff Schaal',
+      goalsAgainst: 0,
+      goalsFor: 1,
+      home: true,
+      matchDate: '2004-08-07',
+      neutral: true,
+      opponent: 'Zomerstad United',
+      round: 'Wedstrijd 1',
       season: '2004/05',
     },
   ]

@@ -12,6 +12,7 @@ import { lockedFields } from '@fansite/db/match-edits'
 import { createPersonBook } from '@fansite/db/persons'
 import { matchEdits, matches, matchGoals, matchReports, players } from '@fansite/db/schema'
 import { readNamedPlayers } from '@fansite/db/shown-name'
+import { isNeutralMatch } from '@fansite/db/stadiums'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 
 import type { Fetcher } from './fetcher.ts'
@@ -153,6 +154,7 @@ export async function fillFromSeasonProgramme(
           goalsFor: row.score.for,
           home: row.home,
           matchDate: date,
+          neutral: isNeutralMatch({ competition: row.competition, round: row.round }),
           opponent: club.name,
           resultSetAt: now,
           round: row.round,

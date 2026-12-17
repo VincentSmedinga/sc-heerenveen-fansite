@@ -13,6 +13,7 @@ import {
   fillStadiumsFromHomeGrounds,
   findStadium,
   hasChosenStadium,
+  isNeutralMatch,
   isOnNeutralGround,
   linkMatchesToStadiums,
   linkMatchToStadium,
@@ -517,6 +518,20 @@ describe('isOnNeutralGround', () => {
     expect(isOnNeutralGround({ competition: 'Eredivisie', matchDate: '1997-05-08', round: 'Speelronde 34' })).toBe(
       false,
     )
+  })
+})
+
+describe('isNeutralMatch (#1855)', () => {
+  it('marks the final of the cup and every match of the Johan Cruijff Schaal, and nothing else', () => {
+    expect(isNeutralMatch({ competition: 'KNVB Beker', round: 'Finale' })).toBe(true)
+    expect(isNeutralMatch({ competition: 'Johan Cruijff Schaal', round: 'Wedstrijd 1' })).toBe(true)
+    expect(isNeutralMatch({ competition: 'Johan Cruijff Schaal', round: 'Finale' })).toBe(true)
+    expect(isNeutralMatch({ competition: 'KNVB Beker', round: 'Halve finale' })).toBe(false)
+    expect(isNeutralMatch({ competition: 'KNVB Beker', round: 'Verliezersfinale' })).toBe(false)
+    // A cup match in May is neutral for the stadium (`isOnNeutralGround`), not for the figures.
+    expect(isNeutralMatch({ competition: 'KNVB Beker', round: 'Wedstrijd 8' })).toBe(false)
+    expect(isNeutralMatch({ competition: 'Eredivisie', round: 'Finale' })).toBe(false)
+    expect(isNeutralMatch({ competition: 'Play-offs Europa League', round: 'Halve finale, wedstrijd 1' })).toBe(false)
   })
 })
 

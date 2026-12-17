@@ -28,6 +28,7 @@ const match: Match = {
   id: 7,
   kickoffAt: new Date('2026-10-24T14:30:00Z'),
   matchDate: '2026-10-24',
+  neutral: false,
   note: null,
   opponent: 'Testdorp FC',
   penaltiesAgainst: null,

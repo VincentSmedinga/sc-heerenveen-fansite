@@ -716,6 +716,7 @@ describe('submitHeldChange', () => {
     home: true,
     kickoffAt: scheduled.kickoffAt ?? null,
     matchDate: '2026-10-31',
+    neutral: false,
     note: null,
     opponent: 'N.E.C.',
     opponentPage: null,

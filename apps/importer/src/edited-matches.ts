@@ -428,7 +428,13 @@ export function mergeEntry(before: Match, wikipedia: ReadMatch, keep: MatchPart[
         }
       : {}),
     ...(keep.includes('facts')
-      ? { attendance: before.attendance, note: before.note, referee: before.referee, stadium: before.stadium }
+      ? {
+          attendance: before.attendance,
+          neutral: before.neutral,
+          note: before.note,
+          referee: before.referee,
+          stadium: before.stadium,
+        }
       : {}),
   }
 
