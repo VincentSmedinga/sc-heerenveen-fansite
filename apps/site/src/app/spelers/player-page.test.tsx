@@ -721,6 +721,7 @@ describe('the card Tegen ons (#1545)', () => {
     home: true,
     id,
     minutes: 90,
+    neutral: false,
     round: String(id),
     season,
   })

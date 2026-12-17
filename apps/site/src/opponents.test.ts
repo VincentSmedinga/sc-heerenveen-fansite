@@ -59,6 +59,7 @@ function match(ours: null | number, theirs: null | number, more: Partial<PublicC
     id,
     kickoffAt: null,
     matchDate: '2026-10-24',
+    neutral: false,
     note: null,
     opponent: 'Testclub',
     penaltiesAgainst: null,

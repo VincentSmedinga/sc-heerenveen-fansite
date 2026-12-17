@@ -108,6 +108,7 @@ export function MatchWinnersCard({
                     goalsFor={match.goalsFor}
                     home={match.home}
                     href={reportHrefs.get(id)}
+                    neutral={match.neutral}
                     opponent={match.opponent}
                   />
                   <WinMeta win={win} />

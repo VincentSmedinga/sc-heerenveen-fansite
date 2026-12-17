@@ -20,6 +20,7 @@ const base = {
   goalsAgainst: null,
   goalsFor: null,
   kickoffAt: null,
+  neutral: false,
   note: null,
   penaltiesAgainst: null,
   penaltiesFor: null,

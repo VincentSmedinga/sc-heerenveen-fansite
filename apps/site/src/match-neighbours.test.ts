@@ -16,6 +16,7 @@ const match = (fields: Partial<MatchInSequence>): MatchInSequence => ({
   id: 1,
   kickoffAt: null,
   matchDate: '2026-08-08',
+  neutral: false,
   opponent: 'Testdorp FC',
   penaltiesAgainst: null,
   penaltiesFor: null,

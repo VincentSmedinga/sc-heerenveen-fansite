@@ -97,6 +97,7 @@ export function PlayerAgainstCard({
                 goalsFor={match.goalsFor}
                 home={match.home}
                 href={matchHref(match)}
+                neutral={match.neutral}
                 opponent={match.club}
                 {...shootOutOf(match)}
               />

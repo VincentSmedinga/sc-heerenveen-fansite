@@ -77,6 +77,7 @@ const many: SearchableMatch[] = Array.from({ length: 1001 }, (_, index) => ({
   id: index + 1,
   kickoffAt: null,
   matchDate: new Date(Date.UTC(2001, 0, 1 + index)).toISOString().slice(0, 10),
+  neutral: false,
   note: null,
   opponent: 'Testdorp FC',
   penaltiesAgainst: null,

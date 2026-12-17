@@ -158,6 +158,7 @@ export type Hattrick = {
     goalsAgainst: number
     goalsFor: number
     home: boolean
+    neutral: boolean
     opponent: string
     round: string
     season: string
@@ -248,6 +249,7 @@ export function hattricksOf(matches: readonly AllTimeMatch[], choice: Competitio
           goalsAgainst: match.goalsAgainst ?? 0,
           goalsFor: match.goalsFor ?? 0,
           home: match.home,
+          neutral: match.neutral,
           opponent: match.opponent,
           round: match.round,
           season: match.season,

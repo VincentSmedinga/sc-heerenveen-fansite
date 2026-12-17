@@ -16,6 +16,7 @@ const match = (id: number, extra: Partial<AgainstMatch> = {}): AgainstMatch => (
   home: true,
   id,
   minutes: 90,
+  neutral: false,
   round: String(id),
   season: '2007/08',
   ...extra,

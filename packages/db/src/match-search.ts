@@ -73,6 +73,7 @@ export async function listSearchableMatches(db: Pick<Database, 'select'>) {
       id: matches.id,
       kickoffAt: matches.kickoffAt,
       matchDate: matches.matchDate,
+      neutral: matches.neutral,
       note: matches.note,
       opponent: matches.opponent,
       penaltiesAgainst: matches.penaltiesAgainst,

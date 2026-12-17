@@ -132,6 +132,7 @@ describe('MatchWinnersCard', () => {
       goalsAgainst: 0,
       goalsFor: 1,
       home: true,
+      neutral: false,
       opponent: 'FC Proef',
       round: 'Speelronde 1',
       season: '2025/26',

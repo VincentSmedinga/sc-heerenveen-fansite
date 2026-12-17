@@ -34,6 +34,7 @@ const played = (goals: Goal[], options: Partial<AllTimeMatch> = {}): AllTimeMatc
   goalsFor: goals.filter((item) => item.ours).length,
   home: true,
   matchDate: '2025-09-12',
+  neutral: false,
   opponent: 'FC Proef',
   penaltiesAgainst: null,
   penaltiesFor: null,

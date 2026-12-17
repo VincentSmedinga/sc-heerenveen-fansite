@@ -31,6 +31,7 @@ const match = (round: string, matchDate: string, goals: Goal[], options: Partial
   goalsFor: goals.filter((item) => item.ours).length,
   home: true,
   matchDate,
+  neutral: false,
   opponent: 'Testclub',
   penaltiesAgainst: null,
   penaltiesFor: null,
