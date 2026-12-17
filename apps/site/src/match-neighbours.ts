@@ -51,7 +51,12 @@ export async function getMatchNeighbours(id: number, now: Date) {
  * day in the short form of the lists, without the time (see `matchMoment`).
  */
 export function neighbourOf(match: MatchInSequence, href: string | undefined, now: Date): MatchNeighbour {
-  const base = { club: match.opponent, home: match.home, ...(href === undefined ? {} : { href }) }
+  const base = {
+    club: match.opponent,
+    home: match.home,
+    neutral: match.neutral,
+    ...(href === undefined ? {} : { href }),
+  }
 
   if (match.status === 'played' && match.goalsFor !== null && match.goalsAgainst !== null) {
     const shootOut = match.penaltiesFor !== null && match.penaltiesAgainst !== null
