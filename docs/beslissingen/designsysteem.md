@@ -6758,6 +6758,8 @@
 - **Waarom:** WCAG 2.4.11 vraagt alleen dat de knop niet helemaal verborgen is, maar een half pictogram van 24 pixels herken je niet.
   Gemeten in Chromium en WebKit op 320 en 390 pixels, met en zonder de tekstafstand van 1.4.12, krijgt zo geen sorteerknop de focus terwijl hij deels verborgen is.
 - **Alternatieven:** alleen het minimum van 2.4.11; `scroll-padding` op het vlak (CSS kent de breedte van de vaste kolommen niet: bij een proef bleef met de tekstafstand van 1.4.12 2 pixels verborgen, en de tabel sprong terug naar het begin als de focus in de vaste kolom kwam).
+- **Later:** het vlak schuift sinds 17 december 2026 ook naar een knop of link die half in beeld staat, in elke tabel, ook zonder vaste kolommen, en een sorteerknop is nooit breder dan het vlak.
+  Zie _Een sorteerknop staat met zijn focusrand binnen het vlak van de tabel_ (#2069).
 
 ## Een tabel met tekst kan een rustige rijkop hebben, en twee regels met dezelfde rijkop
 
@@ -7594,6 +7596,24 @@
   De props en het gedrag blijven gelijk.
 - **Waarom:** het onderdeel noemt meer bronnen dan Wikipedia en zegt dicht alleen "Bronnen", dus de oude naam zegt iets wat niet meer klopt.
 - **Alternatieven:** `SourceCredit` (zo heet het onderdeel van de site al dat de bronvermelding in een kaart zet); `Sources` (zegt niet dat het een uitklap is); de naam houden (een nieuwe lezer denkt dan dat het alleen over Wikipedia gaat).
+
+## Een sorteerknop staat met zijn focusrand binnen het vlak van de tabel
+
+- **Datum:** 17 december 2026
+- **Besluit:** een sorteerknop met focus staat met zijn focusrand helemaal binnen het vlak van de tabel, bij gewone tekst, bij tekst op 200 procent en met de tekstafstand van 1.4.12 (#2069).
+  - **De tekst van de knop breekt af** als hij breder is dan het vlak: bij een spatie als die er is, en anders waar het woord niet meer past.
+    De knop is nooit breder dan het vlak, min de ruimte voor hem en zijn focusrand (`max-inline-size` met `cqi`).
+    De tekst staat in een eigen `span`, die smaller mag zijn dan zijn langste woord; het pijltje houdt zijn grootte en blijft bij de tekst.
+    Waar de knop al kleiner was dan het vlak, verandert niets: geen kolom wordt smaller en geen kop breekt af die op een regel past.
+  - **Het vlak schuift naar elke knop of link die met het toetsenbord de focus krijgt** en niet helemaal te zien is, ook zonder vaste kolommen.
+    Een browser doet dat niet voor een knop die half in beeld staat: die blijft half in beeld, met zijn focusrand buiten het vlak.
+    `TableScroll` rekent met de rand van het vlak als een vaste kolom dat is, en schuift alleen bij het toetsenbord.
+  - **De test staat bij de pagina's** (`apps/site/e2e/sort-buttons.spec.ts`), voor de scheidsrechters en alle seizoenen, op 320 en 390 pixels, in drie standen, en niet alleen bij de CSS.
+- **Waarom:** een knop breder dan zijn kolom maakte de kolom, en daarmee de tabel, breder dan het vlak.
+  Met tekst op 200 procent was "Scheidsrechter" 248 pixels breed in een vlak van 190.
+  Een half pictogram van 24 pixels herken je niet, en de focusrand is dan ook weg (zie _Een sorteerknop met focus is met zijn focusrand helemaal te zien_).
+  Alleen een browser meet echte tekstgroottes en kolombreedtes, dus de test staat bij de pagina's.
+- **Alternatieven:** het vlak laten meeschuiven met de knop (dan schuift een tabel op een telefoon opzij); `scroll-margin` op de knop (een proef met Chromium liet de knop half in beeld, dus dat helpt niet); alleen een test van de CSS (kan niet meten); een meting in de controle van grote tekst (#1795, die alleen naar het zijwaarts schuiven van de pagina kijkt).
 
 ## In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw, en alleen de kleuren veranderen
 

@@ -120,6 +120,15 @@
     color: inherit;
     display: inline-flex;
     font-weight: inherit;
+
+    /*
+     * Never wider than the block of the table, less the space before it and the ring of its
+     * focus (see focus.css), so the text breaks where it has to (#2069). A button as wide as its
+     * word made its column wider than the block, with the text at 200% or with the spacing of
+     * WCAG 1.4.12, and the ring stood outside. The text is the item that gives way, and its
+     * words stay whole until then: it breaks as the header does (see the first rules).
+     */
+    max-inline-size: calc(100cqi - var(--hf-space-s) - 0.3125rem);
     min-block-size: 1.5rem;
     min-inline-size: 1.5rem;
     padding: 0;
@@ -134,12 +143,22 @@
     }
 
     /*
+     * The text may be narrower than its longest word, so it breaks where the button is limited
+     * (see above). Without this a flex item is never narrower than that word.
+     */
+    .hf-data-table-sort-text {
+      min-inline-size: 0;
+    }
+
+    /*
      * The arrow is a little smaller than the text and takes the room it needs and no more. In
-     * a number column it stands before the header, in the first column after it.
+     * a number column it stands before the header, in the first column after it. It keeps its
+     * size when the text breaks, so it stays with the text.
      */
     .hf-icon {
       --hf-icon-size: 0.75;
 
+      flex: none;
       margin-inline: 0.125em 0;
     }
 
