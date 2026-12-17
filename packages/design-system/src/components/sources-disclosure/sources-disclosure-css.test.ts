@@ -14,7 +14,7 @@ const block = supports?.[2] ?? ''
 const content = block.match(/&::details-content \{([^{}]*)\}/)?.[1] ?? ''
 const open = block.match(/&\[open\]::details-content \{([^{}]*)\}/)?.[1] ?? ''
 
-describe('the fold of the Wikipedia credit in sources-disclosure.css', () => {
+describe('the fold of the sources disclosure in sources-disclosure.css', () => {
   it('animates only in a browser that can animate to auto and knows ::details-content', () => {
     expect(condition).toContain('interpolate-size: allow-keywords')
     expect(condition).toContain('selector(::details-content)')
@@ -59,7 +59,7 @@ describe('the fold of the Wikipedia credit in sources-disclosure.css', () => {
   })
 })
 
-describe('the Wikipedia credit on paper', () => {
+describe('the sources disclosure on paper', () => {
   const print = css.slice(css.indexOf('@layer hf.print'))
   const fold = print.match(/&::details-content \{([^{}]*)\}/)?.[1] ?? ''
 
