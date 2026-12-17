@@ -11903,3 +11903,15 @@
   Het formulier op `/fans/inloggen` zelf blijft staan.
 - **Waarom:** op papier kun je ze niet versturen.
 - **Alternatieven:** de lege velden laten staan.
+
+## Een verslag van TheStatsAPI toont de opstelling als lijst, zonder veld
+
+- **Datum:** 17 december 2026
+- **Besluit:** zolang een verslag is zoals de stap het maakte (bron `TheStatsAPI`, zonder `saved_by`), toont de wedstrijdpagina de basis en de bank als lijst, met een zin dat de plaatsen op het veld niet bekend zijn (#2174).
+  De formatie staat op de pagina.
+  Zo een verslag telt niet mee in "Wie stond waar?".
+  De volgorde en de formaties blijven bewaard zoals het bestand ze geeft.
+  Slaat een redacteur het verslag op, dan gelden de gewone regels weer.
+- **Waarom:** de volgorde van de basisspelers in de bestanden zegt niet wie waar stond.
+  Het veld en "Wie stond waar?" lezen die volgorde als plaatsen, dus spelers zouden zelfs in een verkeerde linie staan.
+- **Alternatieven:** het veld tekenen met een opmerking dat de plaatsen niet kloppen (toont dan toch verkeerde feiten); de formaties niet bewaren.

@@ -39,6 +39,7 @@ const meta = preview.meta({
         component: [
           'De opstelling van beide teams op een veld, getekend uit de formatie en de volgorde van de spelers; een ring om elke speler toont de minuten die hij speelde, en merken tonen doelpunten, kaarten, wissels en de aanvoerder.',
           'Het veld is zo groot als er teams op staan: beide teams, de helft van één team, of geen veld als er van geen van beide een bruikbare formatie is.',
+          'Zet `placesUnknown` als de volgorde van de spelers niet zegt waar ze stonden: het team krijgt dan een lijst in plaats van een plaats op het veld.',
           'Onder elke speler staat zijn hele naam. Een lange naam loopt door op een volgende regel, en dan wordt het veld hoger waar dat nodig is.',
           'Een schermlezer hoort per team op het veld een lijst met één zin per speler. Alleen een team dat niet op het veld staat, heeft eronder een zin, een kop en zijn spelers als lijst, met boven elke naam een dunne lijn.',
           'Hij is gebouwd uit `PitchPlayer`, `PlayerName`, `MatchIcon`, `Heading` en `Tag`.',
@@ -527,6 +528,16 @@ export const WithNote = meta.story({
   },
   decorators: [phone],
   name: 'Een opmerking boven de lijst van een team zonder formatie',
+})
+
+export const PlacesUnknown = meta.story({
+  args: {
+    headingLevel: 3,
+    opponent: { ...opponent('4-4-2'), placesUnknown: true },
+    ours: { ...ours('4-3-3'), placesUnknown: true },
+  },
+  decorators: [phone],
+  name: 'Plaatsen op het veld niet bekend',
 })
 
 export const NoPitch = meta.story({

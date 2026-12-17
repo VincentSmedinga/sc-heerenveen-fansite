@@ -3023,6 +3023,8 @@ Past een bestand niet bij het schema, of mist een van de twee lijsten, dan noemt
 - Een speler van ons zoekt ze op naam in de selectie van 2025/26.
   Andere schrijfwijzen staan in `statsApiPlayerAliases`.
   Past een naam niet, dan stopt ze zonder iets te schrijven en noemt ze de naam en de wedstrijd.
+- De volgorde van de spelers in de bestanden zegt niet wie waar stond.
+  De wedstrijdpagina toont zo een opstelling daarom als lijst, en "Wie stond waar?" slaat haar over, tot een redacteur het verslag opslaat.
 - Het rugnummer komt uit onze selectie; de tegenstander heeft er geen, en niemand is aanvoerder.
 - Een wissel heeft de speler erin uit de tijdlijn en de speler eruit uit de cijfers per speler.
   Een gemiste of gestopte strafschop komt in `match_incidents`.

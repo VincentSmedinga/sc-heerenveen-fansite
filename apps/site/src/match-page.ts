@@ -95,6 +95,11 @@ export type MatchPageData = {
    * `goalsFor` and `goalsAgainst` are then the stand so far, counted from the report.
    */
   phase?: 'live' | 'upcoming'
+  /**
+   * True when the order of the players says nothing about where they stood
+   * (`reportPlacesUnknown`): the teams are then listed and not drawn on the pitch.
+   */
+  placesUnknown: boolean
   /** The players of both teams, in the order of the form. */
   players: readonly MatchPagePlayer[]
   substitutions: readonly MatchPageSubstitution[]
@@ -512,10 +517,16 @@ export function buildMatchPage(data: MatchPageData): BuiltMatchPage {
             colour: data.opponentColour ?? undefined,
             formation: data.formations.opponent,
             name: data.opponent,
+            placesUnknown: data.placesUnknown,
             players: theirs.starters,
           }
         : undefined,
-      ours: { formation: data.formations.ours, name: ourClub, players: ours.starters },
+      ours: {
+        formation: data.formations.ours,
+        name: ourClub,
+        placesUnknown: data.placesUnknown,
+        players: ours.starters,
+      },
     },
     scoreBar,
     scoreBarAgrees,

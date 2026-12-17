@@ -2818,6 +2818,15 @@ export const oldSiteReportSource = 'Oude fansite'
 export const statsApiReportSource = 'TheStatsAPI'
 
 /**
+ * Whether the order of the players of a report says nothing about where they stood: that of the
+ * files of TheStatsAPI (#2174), until the editors save the report. Such a line-up is shown
+ * without a pitch and doesn't count for the places of a season.
+ */
+export function reportPlacesUnknown({ savedBy, source }: { savedBy: null | number; source: null | string }) {
+  return source === statsApiReportSource && savedBy === null
+}
+
+/**
  * The report of a played match: who played, who came on, the cards, the assists and the missed
  * penalties, which the Dutch Wikipedia does not give. We keep it ourselves, by typing over what
  * we can check. One row for each match, and it goes with the match. The rest of the report is

@@ -39,6 +39,7 @@ import {
   persons,
   players,
   playerSeasonStats,
+  statsApiReportSource,
 } from './schema.ts'
 import { seasonOf } from './season.ts'
 import { madeUpCupReportMatch, madeUpReportMatch, seedMatches, seedSquad } from './seed.ts'
@@ -573,6 +574,7 @@ describe('the line-ups of a season', () => {
         competition: 'Eredivisie',
         formation: null,
         id: early,
+        placesUnknown: false,
         players: [],
         reported: false,
         source: null,
@@ -581,6 +583,7 @@ describe('the line-ups of a season', () => {
         competition: 'Eredivisie',
         formation: '4-3-3',
         id: late,
+        placesUnknown: false,
         players: [
           { id: keeper, name: 'Kees Keeper', playerId: null },
           { id: forward, name: 'Luca Oyen', playerId: oyen },
@@ -591,6 +594,16 @@ describe('the line-ups of a season', () => {
     ])
     expect(names.get(forward)).toMatchObject({ namesakes: [], searchTerm: 'Luca Oyen' })
     expect(names.has(keeper)).toBe(false)
+  })
+
+  it('says that the places are not known for a report of TheStatsAPI the editors did not save (#2174)', async () => {
+    const matchId = await playedMatch()
+
+    await database.db.insert(matchReports).values({ matchId, source: statsApiReportSource, status: 'klaar' })
+
+    const { matches: found } = await readSeasonLineUps(database.db, season)
+
+    expect(found[0]?.placesUnknown).toBe(true)
   })
 
   it('reads the season with one query, with the names and namesakes of the page of the match', async () => {

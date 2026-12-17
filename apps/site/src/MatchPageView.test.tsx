@@ -1,4 +1,4 @@
-import { oldSiteReportSource } from '@fansite/db/schema'
+import { oldSiteReportSource, statsApiReportSource } from '@fansite/db/schema'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -60,6 +60,27 @@ describe('the sentence under the pitch about a formation that was derived', () =
   it('is not there for a report of another source', () => {
     expect(pageOf({ savedBy: null, source: 'het wedstrijdformulier' })).not.toContain(derived)
     expect(pageOf({ savedBy: null, source: null })).not.toContain(derived)
+  })
+})
+
+describe('a report of TheStatsAPI, whose order of players says nothing about places (#2174)', () => {
+  const sentence = 'op het veld stonden, weten we niet'
+
+  it('lists the line-ups with the substitutes and draws no pitch', () => {
+    const html = pageOf({ savedBy: null, source: statsApiReportSource })
+
+    expect(html).toContain(sentence)
+    expect(html).not.toContain('hf-match-pitch-field')
+    expect(html).toContain('hf-match-pitch-roster-list')
+    expect(html).toContain('hf-match-substitutes-group')
+    expect(html).toContain('4-3-3')
+  })
+
+  it('draws the pitch again once the editors saved the report', () => {
+    const html = pageOf({ savedBy: 3, source: statsApiReportSource })
+
+    expect(html).not.toContain(sentence)
+    expect(html).toContain('hf-match-pitch-field')
   })
 })
 
