@@ -108,7 +108,7 @@
         }
 
         > summary {
-          font-weight: var(--hf-font-weight-bold);
+          font-weight: var(--hf-label-font-weight);
         }
 
         > summary .hf-icon {
