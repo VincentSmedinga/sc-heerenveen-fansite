@@ -11918,6 +11918,8 @@
 - **Waarom:** de volgorde van de basisspelers in de bestanden zegt niet wie waar stond.
   Het veld en "Wie stond waar?" lezen die volgorde als plaatsen, dus spelers zouden zelfs in een verkeerde linie staan.
 - **Alternatieven:** het veld tekenen met een opmerking dat de plaatsen niet kloppen (toont dan toch verkeerde feiten); de formaties niet bewaren.
+- **Later:** sinds 17 december 2026 zet de stap onze basisspelers in een waarschijnlijke volgorde, uit de verslagen van de redactie (zie _De import zet onze basisspelers van TheStatsAPI in een waarschijnlijke volgorde_, #2175).
+  De pagina toont zo'n verslag nog steeds als lijst, en het formulier in het beheer zegt dat de volgorde een schatting is.
 
 ## Een pagina met cijfers uit verslagen van TheStatsAPI zegt dat in haar bronvermelding
 

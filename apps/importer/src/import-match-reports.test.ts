@@ -504,4 +504,116 @@ describe('the import of the match reports of TheStatsAPI (#2174)', () => {
     expect(goals.every((goal) => goal.appearanceId !== null && goal.assistAppearanceId === null)).toBe(true)
     expect((await reportOf(matchId))?.status).toBe('klaar')
   })
+
+  describe('the likely order of our starters (#2175)', () => {
+    /** An editor saved a 4-3-3 for a played match, with our starters in the order given. */
+    async function savedReport(day: string, round: string, starters: number[]) {
+      const [user] = await database.db.select().from(adminUsers)
+      const matchId = await playedMatch([], { day, goalsFor: 0, round })
+      const squad = await database.db.select().from(players)
+
+      await database.db.insert(matchReports).values({
+        formationOurs: '4-3-3',
+        matchId,
+        savedBy: user!.id,
+        source: 'wedstrijdformulier',
+        status: 'bezig',
+      })
+      await database.db.insert(matchAppearances).values(
+        starters.map((n) => ({
+          matchId,
+          ours: true,
+          playerId: squad.find((one) => one.sourceName === ourName(n))!.id,
+          sourceName: ourName(n),
+          starter: true,
+        })),
+      )
+    }
+
+    /** The starters of ours of a report, in the order that is stored. */
+    const startersOf = async (matchId: number) =>
+      (await appearancesOf(matchId)).filter((one) => one.ours && one.starter).map((one) => one.sourceName)
+
+    // The editors saved two matches: the starters 0 to 9 and 12, in the order of the places.
+    async function setUp() {
+      await addSquad()
+      await database.db.insert(adminUsers).values({ email: 'redactie@example.org', role: 'owner' })
+      await savedReport('2025-07-26', 'Speelronde 0', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12])
+      await savedReport('2025-08-02', 'Speelronde 00', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12])
+
+      return playedMatch()
+    }
+
+    // The files give the same eleven starters in an order that says nothing.
+    const scrambled = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+    const scrambledNames = Object.fromEntries(scrambled.map((n, index) => [index, ourName(n)]))
+
+    it('puts our starters in the order of the reports the editors saved, and the rest as the files have it', async () => {
+      const matchId = await setUp()
+
+      await writeFiles(filesOf({ ourNames: scrambledNames }))
+
+      expect(await run()).toBe(0)
+      expect(await startersOf(matchId)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(ourName))
+
+      const rows = await appearancesOf(matchId)
+
+      expect(rows.filter((one) => one.ours && !one.starter).map((one) => one.sourceName)).toEqual(
+        [11, 12, 13].map(ourName),
+      )
+      expect(rows.filter((one) => !one.ours).map((one) => one.sourceName)).toEqual(
+        Array.from({ length: 14 }, (_, n) => theirName(n)),
+      )
+    })
+
+    it('says in the log which players got a place without a report of the editors', async () => {
+      await setUp()
+      await writeFiles(filesOf({ ourNames: scrambledNames }))
+      await run()
+
+      expect(lines.filter((line) => line.includes('without a report of the editors'))).toEqual([
+        `2025-08-09 Testdorp FC: ${ourName(10)} got a place without a report of the editors, so the order of the line-up is a guess`,
+      ])
+    })
+
+    it('does not learn from its own reports, so a second run changes nothing', async () => {
+      const matchId = await setUp()
+
+      await writeFiles(filesOf({ ourNames: scrambledNames }))
+      await run()
+
+      const before = await appearancesOf(matchId)
+
+      await run()
+
+      expect(lines.at(-1)).toContain('1 linked, 0 written, 1 unchanged')
+      expect(await appearancesOf(matchId)).toEqual(before)
+    })
+
+    it('puts a player on his fixed place, whatever the reports say', async () => {
+      const matchId = await setUp()
+
+      await writeFiles(filesOf({ ourNames: scrambledNames }))
+      await run({ fixedPlaces: { [ourName(10)]: { depth: 1, side: 0.5 } } })
+
+      // The centre forward of a 4-3-3 is the tenth of the eleven.
+      expect((await startersOf(matchId))[9]).toBe(ourName(10))
+    })
+
+    it('leaves the report of the editors as it is', async () => {
+      await setUp()
+
+      const saved = await playedMatch([], { day: '2025-08-16', goalsFor: 0, round: 'Speelronde 2' })
+      const [user] = await database.db.select().from(adminUsers)
+
+      await database.db.insert(matchReports).values({ matchId: saved, savedBy: user!.id, source: 'x', status: 'bezig' })
+      await writeFiles(
+        filesOf({ ourNames: scrambledNames }),
+        filesOf({ date: '2025-08-16T18:00:00.000Z', events: [], id: 'mt_two', score: { away: 0, home: 0 }, subs: [] }),
+      )
+      await run()
+
+      expect(await appearancesOf(saved)).toEqual([])
+    })
+  })
 })

@@ -6,7 +6,7 @@ import type { CardKind, IncidentKind, MatchReport, ReportMatch } from '@fansite/
 
 import { checkMatchReport, formationProblem } from '@fansite/shared/match-report'
 
-import type { StatsApiEvent, StatsApiMatchFiles } from './thestatsapi-files.ts'
+import type { StatsApiEvent, StatsApiMatchFiles, StatsApiPlayerStats, StatsApiTeamSheet } from './thestatsapi-files.ts'
 
 import { looseNameKey } from './old-site-report.ts'
 
@@ -28,6 +28,8 @@ export type DerivedStatsApiReport = {
   omitted: string[]
   opponentComplete: boolean
   substitutions: StatsApiSubstitution[]
+  /** Our starters that got a place without a report of the editors (#2175). */
+  unreported: string[]
 }
 
 export type GoalLink = { appearance: null | number; assist: null | number; goalId: number }
@@ -82,6 +84,41 @@ const incidentKinds: Readonly<Record<string, IncidentKind>> = {
   penalty_saved: 'strafschop-gestopt',
 }
 
+/**
+ * Our sheet with the starters in a likely order (#2175), or as it is when nothing is arranged:
+ * no `arrange`, a name that is not in the squad or twice in it, or not eleven starters. The
+ * second is the names of the starters that no report of the editors knows.
+ */
+function arrangedSheet(
+  sheet: StatsApiTeamSheet,
+  stats: readonly StatsApiPlayerStats[],
+  findOurs: (fileName: string) => OurPlayer | undefined,
+  arrange: Parameters<typeof deriveStatsApiReport>[1]['arrange'],
+): [StatsApiTeamSheet, string[]] {
+  const found = sheet.starting_xi.map((one) => findOurs(one.name))
+  const players = found.filter((one) => one !== undefined)
+
+  if (
+    arrange === undefined ||
+    players.length !== found.length ||
+    new Set(players.map((one) => one.id)).size !== players.length
+  ) {
+    return [sheet, []]
+  }
+
+  const starters = players.map((player, index) => ({
+    player,
+    position: stats.find((one) => one.player_id === sheet.starting_xi[index]!.id)?.position ?? undefined,
+  }))
+  const arranged = arrange(starters, sheet.formation ?? null)
+
+  if (arranged === undefined) {
+    return [sheet, []]
+  }
+
+  return [{ ...sheet, starting_xi: arranged.order.map((index) => sheet.starting_xi[index]!) }, arranged.unreported]
+}
+
 const goalTypes = new Set(['goal', 'own_goal', 'penalty_scored'])
 
 /**
@@ -91,19 +128,35 @@ const goalTypes = new Set(['goal', 'own_goal', 'penalty_scored'])
  */
 export function deriveStatsApiReport(
   { events, lineups, stats }: StatsApiMatchFiles,
-  { findOurs, home }: { findOurs: (fileName: string) => OurPlayer | undefined; home: boolean },
+  {
+    arrange,
+    findOurs,
+    home,
+  }: {
+    /**
+     * Puts our eleven starters in a likely order (#2175): gives the index of the starter for
+     * each place, and the names that no report of the editors knows. Without it, or when it
+     * gives undefined, they keep the order of the files.
+     */
+    arrange?: (
+      starters: readonly { player: OurPlayer; position: string | undefined }[],
+      formation: null | string,
+    ) => undefined | { order: number[]; unreported: string[] }
+    findOurs: (fileName: string) => OurPlayer | undefined
+    home: boolean
+  },
 ): { report: DerivedStatsApiReport; unknown: string[] } {
   const omitted: string[] = []
   const unknown: string[] = []
   const appearances: StatsApiAppearance[] = []
   /** The place of each player in `appearances`, by his id in the files. */
   const places = new Map<string, number>()
-  const ourSheet = home ? lineups.home : lineups.away
   const theirSheet = home ? lineups.away : lineups.home
+  const [ourSheet, unreported] = arrangedSheet(home ? lineups.home : lineups.away, stats, findOurs, arrange)
   const usedPlayers = new Set<number>()
   const usedNumbers = new Set<number>()
 
-  for (const sheet of [lineups.home, lineups.away]) {
+  for (const sheet of home ? [ourSheet, theirSheet] : [theirSheet, ourSheet]) {
     const ours = sheet === ourSheet
 
     for (const [starter, list] of [
@@ -264,6 +317,7 @@ export function deriveStatsApiReport(
       omitted,
       opponentComplete: appearances.filter((one) => !one.ours && one.starter).length === 11,
       substitutions,
+      unreported,
     },
     unknown,
   }
