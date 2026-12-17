@@ -47,9 +47,24 @@
     margin-inline-start: var(--hf-space-m);
   }
 
-  /* The help under a checkbox lines up with its label, not with the box. */
+  /*
+   * An option with a hint: three columns, the checkbox, its text and the number. The label takes
+   * all of them (subgrid), and the hint the last two, so it starts where the text of the label
+   * starts.
+   */
+  .hf-checkbox-group-option {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+
+    > .hf-checkbox-group-label {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+    }
+  }
+
   .hf-checkbox-group-hint {
+    grid-column: 2 / -1;
     margin-block: 0;
-    margin-inline-start: 1.75rem;
   }
 }

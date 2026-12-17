@@ -53,7 +53,7 @@ const Box = ({ checked, name, option }: { checked: boolean; name: string; option
   return option.hint === undefined ? (
     label
   ) : (
-    <div>
+    <div className="hf-checkbox-group-option">
       {label}
       <p className="hf-meta hf-checkbox-group-hint" id={hintId}>
         {option.hint}
