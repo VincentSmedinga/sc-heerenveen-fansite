@@ -543,13 +543,13 @@ Voeg eerst in het beheer de spelers toe die nog niet in de selectie van 2025/26 
 1. Kopieer de map met de bestanden van je computer naar je thuismap op de host, buiten `public_html` (poort 26, zoals bij de deploy):
 
    ```sh
-   scp -P 26 -r <map op je computer> <gebruiker>@<server>:thestatsapi-2025-26
+   scp -P 26 -r <map op je computer> <gebruiker>@<server>:thestatsapi
    ```
 
 2. Zet de map in `~/fansite-acceptatie.env`, met een volledig pad:
 
    ```sh
-   THESTATSAPI_FOLDER=/home/<gebruiker>/thestatsapi-2025-26
+   THESTATSAPI_FOLDER=/home/<gebruiker>/thestatsapi
    ```
 
 3. Kijk eerst wat de opdracht zou doen, op één regel:
