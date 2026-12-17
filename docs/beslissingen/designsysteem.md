@@ -114,6 +114,7 @@
 - **Uit het canvas overgenomen:** tekst in de header blauw-50 en het menu blauw-200, tekst op de wedstrijdband blauw-100, en de gemarkeerde rij in blauw-100 met blauw-800 (licht) en blauw-800 met blauw-50 (donker).
 - **Later:** zie _Alleen koppen laten zien dat je ze al hebt geopend_ (24 oktober 2026): de kleur voor bezocht staat hier voor elke link; nu geldt hij alleen voor de koppen.
   Zie ook _De acht voorlopige kleuren blijven en heten niet meer voorlopig_ (29 oktober 2026): de waarden zijn vastgelegd en niet meer voorlopig.
+- **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: de bezochte link is in donker nu grijs-300 (was grijs-400); de rest blijft.
 
 ## Staal voor markeringen
 
@@ -157,6 +158,7 @@
   Het tonale vlak heet nu het sterke vlak, met de tokens `background-surface-strong` en `border-surface-strong`.
 - **Later:** de lijnen in een kaart volgen de rand van die kaart en niet meer één kleur: zie _Lijnen in een kaart volgen de kaart via lokale eigenschappen_ (6 november 2026).
   Een vlak heeft nu naast zijn rand twee lijnen, een stap donkerder en een van 3:1 voor assen en pijlen.
+- **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: in donker is het zachte vlak niet meer gelijk aan het vlak en het warme vlak niet meer gelijk aan het tonale vlak; de randen van de andere vlakken blijven, die van het warme vlak is blauw-500.
 
 ## Kleuren, reeksen en rollen
 
@@ -191,6 +193,7 @@
   Het tonale vlak heet nu het sterke vlak, met de tokens `-strong` in plaats van `-tonal`.
 - **Later:** `border-default` is de lijn tussen rijen buiten een kaart.
   In een kaart volgt ze de rand van die kaart (_Lijnen in een kaart volgen de kaart via lokale eigenschappen_, 6 november 2026).
+- **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: in donker is het zachte vlak niet meer gelijk aan het vlak.
 
 ## Eigen focusrand op de donkere blauwe vlakken
 
@@ -1269,6 +1272,7 @@
   Dat is zo in het ontwerp, en het is bewust: de vulling is de reactie op een druk van een vinger en blijft niet staan, dus ze hoeft geen toestand te dragen.
   Wat de link aanwijst, haalt de eis wel: de tekst op de vulling (8,49:1 in licht, 7,47:1 in donker) en de focusrand erop (3,2:1 in licht, 5,55:1 in donker).
 - **Alternatieven:** het warme vlak zoals het is, blauw-800 (A); dan lijkt de balk een verlengstuk van de header en is hij gelijk aan de warme kaart, maar hij valt minder op.
+- **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: het warme vlak is in donker nu blauw-700, lichter dan de header, en niet meer gelijk aan blauw-800; de balk blijft blauw-900.
 
 ## Een link in de balk is 36 pixels hoog
 
@@ -1366,6 +1370,7 @@
 - **Alternatieven:** een vaste rand van blue-950 (lijkt op een schaduw).
   Geen rand (faalt tegen een gelijkspel).
   Een rand die altijd de kleur van de kaart volgt, wat vraagt dat `Card` zijn kleur in een eigenschap zet.
+- **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: de rand is in donker nu blauw-700, de kleur van het warme vlak, en haalt 4,25:1 of meer tegen de staafjes van een gelijkspel.
 
 ## Een winst en een verlies op 70%, een gelijkspel op 80%
 
@@ -1545,6 +1550,7 @@
 - **Alternatieven:** per kleur een andere stap uit de reeks.
   Elke kleur haalt zijn eis, dus daar was geen reden voor.
 - **Later:** vervangt _Voorlopige kleurtokens_ (20 oktober 2026): de waarden zijn vastgelegd.
+- **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: de bezochte link is in donker nu grijs-300 (was grijs-400), want grijs-400 haalt op het warme vlak maar 3,68:1.
 
 ## De tweede kolom begint bij 52 rem, voor alle pagina's met een zijbalk
 
@@ -1865,6 +1871,8 @@
 - **Later:** zie _De homepage kiest zijn kaartvlakken op soort inhoud, en dit geldt alleen voor de homepage_ (9 november 2026) in `site.md`: op de homepage zijn `ArticleCard` warm en Wedstrijden en Stand zacht, en de blokken zijn niet meer allemaal wit; `ArticleCard` is niet meer zacht.
 - **Later:** een kaart van een spel (`game`) volgt deze regels niet meer: ze is altijd wit of doorzichtig (zie _Een kaart van een spel is wit, met het watermerk en de kop in de kleur van het spel_, 25 november 2026, #1648).
 - **Later:** zie _De kaart Eredivisie sinds 1990/91 op Historie toont drie clubs met ons in het midden_ (13 december 2026, #2062) in `site.md`: de ranglijst in die kaart blijft wit, zoals de kaarten om haar heen (niet zacht, regel 4).
+- **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: regel 7 ("in donker zijn zacht en wit gelijk, en warm en sterk ook") klopt niet meer, want in donker zijn de vier vlakken te onderscheiden aan hun helderheid.
+  De regels 1 tot en met 6 blijven.
 
 ## De knop om een kaart als afbeelding op te slaan toont een camera, en is in rust rustiger
 
@@ -2994,6 +3002,7 @@
   De ring en de vlakken van de spelers gebruiken kleuren die er al zijn: de uitkomst winst voor de ring en de kleur van de knop voor het vlak van sc Heerenveen.
 - **Waarom:** het veld moet in licht en donker afsteken van een kaart, en in donker is het vlak van een kaart (blauw-900) bijna hetzelfde als lichtblauw.
 - **Alternatieven:** de grasmat uit de kleur van een bestaand vlak halen (in donker valt het veld dan weg in de kaart).
+- **Later:** zie _In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw_: in donker is het zachte vlak nu bijna de kleur van de pagina, en de ene streep van het veld is er gelijk aan; de omlijning van het veld draagt het veld daar.
 
 ## De strafschoppenserie staat twee keer: als rij schoten per team en als tabel per ronde
 
@@ -7581,3 +7590,29 @@
   De props en het gedrag blijven gelijk.
 - **Waarom:** het onderdeel noemt meer bronnen dan Wikipedia en zegt dicht alleen "Bronnen", dus de oude naam zegt iets wat niet meer klopt.
 - **Alternatieven:** `SourceCredit` (zo heet het onderdeel van de site al dat de bronvermelding in een kaart zet); `Sources` (zegt niet dat het een uitklap is); de naam houden (een nieuwe lezer denkt dan dat het alleen over Wikipedia gaat).
+
+## In donker zijn de vier vlakken van een kaart vier stappen van hetzelfde blauw, en alleen de kleuren veranderen
+
+- **Datum:** 17 december 2026
+- **Besluit:** in donker is zacht een stap tussen de pagina (blauw-950) en wit (blauw-900), wit blijft blauw-900, sterk blijft blauw-800 en warm wordt blauw-700 (#980).
+  - Zacht is een `color-mix()` van blauw-950 en blauw-900, half om half, en geen nieuwe stap in de schaal van blauw.
+  - De rand van warm wordt blauw-500 en de donkerder lijn blauw-400.
+  - De rand om de lijn van een staafgrafiek wordt blauw-700, de kleur van het warme vlak.
+  - Een bezochte kop of titel is in donker grijs-300.
+  - De regels van 1 november 2026 over welk vlak een kaart krijgt blijven, en licht verandert niet.
+- **Waarom:** met vier verschillende vlakken in donker gelden de regels 1 tot en met 4 daar ook, en hoeft de betekenis niet meer alleen uit de plaats en de kop te komen.
+  Eén kleurfamilie houdt de pagina rustig, en "belangrijker is lichter" is te onthouden.
+  De stappen tegen de pagina zijn 1,07:1 (zacht), 1,16:1 (wit), 1,47:1 (sterk) en 1,95:1 (warm), en tussen buren minstens 1,08:1.
+  Grijs-400 haalt op het warme vlak maar 3,68:1 voor een bezochte kop, grijs-300 haalt 5,60:1, en 6:1 en meer op de andere drie.
+  De cijfers per vlak staan in de contrasttabellen van Tokens/Kleur en in `colour.css`.
+- **Nadeel:** zacht ligt bijna op de pagina (1,07:1), dus zijn rand (blauw-700, 1,82:1 tegen de vulling) draagt die kaart.
+  De zachte knop op een warm vlak heeft dezelfde vulling als het vlak; zijn rand (blauw-400, 3,13:1) en zijn tekst laten hem zien.
+  Op een zacht vlak is een van de twee strepen van het veld van de opstelling gelijk aan het vlak, en de omlijning van het veld draagt het veld.
+- **Gevolg:** wat in donker van blauw-800 of blauw-900 van een kaart afhing, is gemeten en blijft zoals het was: de gemarkeerde rij, de vlakken en het spoor van een staafgrafiek, het spoor en de duim van de schakelaar, het veld van de opstelling en de grondlijn.
+  Het hulpmiddel `role()` van de tests leest een `color-mix()` in de donkere waarde van een rol.
+- **Alternatieven:** drie vlakken, zacht gelijk aan wit (de vier betekenissen vallen dan in donker op drie).
+  De vlakken uit elkaar halen met randen en een rand bovenaan in plaats van met kleur (meer lijnen op elke kaart).
+  Staal en zand als tweede kleurfamilie (een tweede tint die op een blauwe pagina valt).
+  Ook de regels van 1 november 2026 veranderen (de betekenis van de vlakken klopt, alleen de kleuren zijn het probleem).
+  Zacht in de kleur van de pagina, met alleen een rand (de kaart valt dan minder op; de terugval als de gekozen stap te zwak blijkt).
+  Een nieuwe stap in de schaal van blauw voor zacht (de schaal krijgt dan een stap die de andere schalen niet hebben; een `color-mix()` is er al voor de strepen van het veld).

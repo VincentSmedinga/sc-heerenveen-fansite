@@ -111,8 +111,11 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
       { name: '--hf-colour-background-page', use: 'Pagina' },
       { name: '--hf-colour-background-surface', use: 'Vlak: kaarten en invoervelden' },
       { name: '--hf-colour-background-surface-strong', use: 'Sterk vlak, ook code' },
-      { name: '--hf-colour-background-surface-soft', use: 'Zacht vlak; in donker gelijk aan het vlak' },
-      { name: '--hf-colour-background-surface-warm', use: 'Warm vlak; in donker gelijk aan het sterke vlak' },
+      {
+        name: '--hf-colour-background-surface-soft',
+        use: 'Zacht vlak; in donker een menging van blauw 950 en blauw 900, het donkerste vlak',
+      },
+      { name: '--hf-colour-background-surface-warm', use: 'Warm vlak; in donker blauw 700, het lichtste vlak' },
       { name: '--hf-colour-watermark-prognose', use: 'Watermerk van een kaart van Prognose' },
       { name: '--hf-colour-watermark-uitblinker', use: 'Watermerk van een kaart van Uitblinker' },
       { name: '--hf-colour-watermark-fjouwer', use: 'Watermerk van een kaart van Fjouwer' },
@@ -319,7 +322,7 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
       { name: '--hf-colour-chart-line', use: 'Lijn door een staafdiagram: donker in licht, licht in donker' },
       {
         name: '--hf-colour-chart-line-edge',
-        use: 'Rand om die lijn, die haar losmaakt van de staafjes: wit in licht, de kleur van de kaart in donker',
+        use: 'Rand om die lijn, die haar losmaakt van de staafjes: wit in licht, de kleur van het warme vlak in donker',
       },
       {
         name: '--hf-colour-background-chart-slice',

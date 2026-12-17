@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { role } from '../../tokens/colourRoles'
+
 // jsdom doesn't apply rules in a cascade layer, so the test reads the files' text, without the
 // comments, which mention the rules in words.
 const read = (file: string) =>
@@ -21,17 +23,6 @@ const scale = (name: string) => {
 
   return `#${hex.length === 3 ? [...hex].map((digit) => digit + digit).join('') : hex}`
 }
-const role = (name: string) => {
-  const [, light, dark] =
-    colour.match(
-      new RegExp(
-        `--hf-colour-${name}: light-dark\\(var\\(--hf-colour-([a-z0-9-]+)\\), var\\(--hf-colour-([a-z0-9-]+)\\)\\)`,
-      ),
-    ) ?? []
-
-  return { dark: scale(dark ?? ''), light: scale(light ?? '') }
-}
-
 type Rgb = [number, number, number]
 
 const channel = (value: number) =>
