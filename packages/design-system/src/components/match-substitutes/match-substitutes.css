@@ -178,6 +178,15 @@
         }
       }
 
+      .hf-match-substitutes-bench {
+        display: block;
+
+        > * + * {
+          /* stylelint-disable-next-line declaration-property-value-allowed-list -- no gap */
+          margin-block-start: var(--hf-space-xs);
+        }
+      }
+
       @container hf-match-substitutes (min-width: 22rem) {
         .hf-match-substitutes-columns:not(:has(> :only-child)) {
           display: table;
