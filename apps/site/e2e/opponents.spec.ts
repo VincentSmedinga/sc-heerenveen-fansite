@@ -467,6 +467,48 @@ test.describe('the page of a club', () => {
     await expect(page.getByRole('heading', { level: 2, name: /^Doelpuntenmakers tegen/ })).toHaveCount(0)
   })
 
+  test('leads from the card Doelpuntenmakers to the page with every scorer, which keeps the choice and counts the same', async ({
+    page,
+  }) => {
+    // Nine players scored against Testdorp FC (see older-meetings.ts) and the top 5 leaves one
+    // out, so the card ends with the link, with the choice of competition in it.
+    for (const [choice, query] of [
+      ['', ''],
+      ['?competitie=eredivisie', '?competitie=eredivisie'],
+    ] as const) {
+      await page.goto(`/tegenstanders/testdorp-fc${choice}`)
+
+      const card = page.getByRole('region', { name: 'Doelpuntenmakers tegen Testdorp FC' })
+
+      await expect(card.getByText('De top 5 van 9 spelers die scoorden')).toBeVisible()
+
+      const cardNames = await card.getByRole('rowheader').allInnerTexts()
+
+      await card.getByRole('link', { name: 'Alle 9 spelers die tegen Testdorp FC scoorden' }).click()
+      await expect(page).toHaveURL(`/tegenstanders/testdorp-fc/doelpuntenmakers${query}`)
+      await expect(page.getByRole('heading', { level: 1, name: 'Doelpuntenmakers tegen Testdorp FC' })).toBeVisible()
+      await expect(page.getByText(/^9 spelers scoorden tegen Testdorp FC, in /)).toBeVisible()
+
+      // The menu and the bar under it keep Tegenstanders current.
+      await expect(page.getByRole('link', { exact: true, name: 'Tegenstanders' }).first()).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
+
+      // A row for each player, and the top of the page is what the card shows (a shared row of
+      // the card has its players in one header, so compare the names one by one).
+      const names = await page.getByRole('rowheader').allInnerTexts()
+      const wordsOf = (rows: string[]) => rows.flatMap((row) => row.split(',').map((name) => name.trim()))
+
+      expect(names).toHaveLength(9)
+      expect(wordsOf(names).slice(0, wordsOf(cardNames).length)).toEqual(wordsOf(cardNames))
+
+      // The link back leads to the card, with the choice.
+      await page.getByRole('link', { exact: true, name: 'Testdorp FC' }).first().click()
+      await expect(page).toHaveURL(`/tegenstanders/testdorp-fc${query}#doelpuntenmakers`)
+    }
+  })
+
   test('has no card Stadion for a club whose only league match was at home', async ({ page }) => {
     for (const club of ['testdorp-fc']) {
       await page.goto(`/tegenstanders/${club}`)
