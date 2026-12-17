@@ -40,6 +40,30 @@ function filled(overrides: Partial<MatchValues['velden']> = {}, goals: MatchValu
 const ours = { ...emptyGoal, kant: 'wij', minuut: '12', speler: '11' }
 const theirs = { ...emptyGoal, kant: 'zij', minuut: '40', naam: 'Sibbing' }
 
+describe('the mark neutral ground (#1855)', () => {
+  it('reads a checked box as neutral and an unchecked one as not neutral', () => {
+    expect(validate(filled({ neutraal: 'ja' }), cup).entry?.facts.neutral).toBe(true)
+    expect(validate(filled({ neutraal: '' }), cup).entry?.facts.neutral).toBe(false)
+  })
+
+  it('reads the box from the request: a box that is not checked sends nothing', () => {
+    const checked = new FormData()
+    const unchecked = new FormData()
+
+    checked.set('neutraal', 'ja')
+
+    expect(readValues(checked).velden.neutraal).toBe('ja')
+    expect(readValues(unchecked).velden.neutraal).toBe('')
+  })
+
+  it('shows the stored mark in the form', () => {
+    const match = { ...({} as Parameters<typeof valuesOf>[0]), kickoffAt: null }
+
+    expect(valuesOf({ ...match, neutral: true }, []).velden.neutraal).toBe('ja')
+    expect(valuesOf({ ...match, neutral: false }, []).velden.neutraal).toBe('')
+  })
+})
+
 describe('the facts', () => {
   it('takes the spectators, the referee, the stadium and the note, and reads empty as none', () => {
     const checked = validate(
@@ -138,7 +162,7 @@ describe('validate', () => {
 
     expect(checked.errors).toBeUndefined()
     expect(checked.entry).toEqual({
-      facts: { attendance: null, note: null, referee: null, stadium: null, stadiumId: null },
+      facts: { attendance: null, neutral: false, note: null, referee: null, stadium: null, stadiumId: null },
       goals: [],
       kickoff: { dateText: null, kickoffAt: new Date('2026-10-31T18:45:00Z'), matchDate: '2026-10-31' },
       result: {

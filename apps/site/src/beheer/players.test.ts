@@ -446,7 +446,7 @@ describe('addPlayer', () => {
 
 describe('a goal of a player the editors added', () => {
   const entryWith = (goals: Parameters<typeof saveEntry>[3]['goals']): Parameters<typeof saveEntry>[3] => ({
-    facts: { attendance: null, note: null, referee: null, stadium: null },
+    facts: { attendance: null, neutral: false, note: null, referee: null, stadium: null },
     goals,
     kickoff: { dateText: null, kickoffAt: new Date('2019-09-01T12:30:00Z'), matchDate: '2019-09-01' },
     result: {

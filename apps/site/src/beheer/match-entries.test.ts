@@ -91,7 +91,7 @@ async function addMatch(overrides: Partial<Omit<NewMatch, 'clubId'>> = {}) {
 }
 
 const entry = (overrides: Partial<MatchEntry> = {}): MatchEntry => ({
-  facts: { attendance: null, note: null, referee: null, stadium: null },
+  facts: { attendance: null, neutral: false, note: null, referee: null, stadium: null },
   goals: [],
   kickoff: { dateText: null, kickoffAt: new Date('2026-10-31T17:45:00Z'), matchDate: '2026-10-31' },
   result: {
@@ -518,7 +518,13 @@ describe('saveEntry', () => {
 })
 
 describe('the facts of a match', () => {
-  const facts = { attendance: 21_022, note: 'Begon later door file', referee: 'Bas Nijhuis', stadium: 'Abe Lenstra' }
+  const facts = {
+    attendance: 21_022,
+    neutral: false,
+    note: 'Begon later door file',
+    referee: 'Bas Nijhuis',
+    stadium: 'Abe Lenstra',
+  }
 
   it('stores them, marks them as a part of their own and writes one line in the log', async () => {
     const id = await addMatch()
@@ -587,8 +593,45 @@ describe('the facts of a match', () => {
   })
 })
 
+describe('neutral ground (#1855)', () => {
+  it('sets and clears the mark, says so in the log and keeps the facts line for other changes', async () => {
+    const id = await addMatch({ goalsAgainst: 1, goalsFor: 2, status: 'played' })
+
+    // Only the mark changes: one line about it, and no line of facts that did not change.
+    expect(
+      await saveEntry(database.db, userId, id, entry({ facts: { ...entry().facts, neutral: true } }), '', t0),
+    ).toEqual({ parts: ['facts'], status: 'saved' })
+    expect(await stored(id)).toMatchObject({ neutral: true })
+    expect(await edit(id)).toMatchObject({ factsEdited: true })
+    expect((await log())[0]?.detail).toBe('Neutraal terrein: aan')
+
+    // With another fact it comes next to the facts line.
+    await saveEntry(
+      database.db,
+      userId,
+      id,
+      entry({ facts: { ...entry().facts, attendance: 8000, neutral: false } }),
+      '',
+      t1,
+    )
+    expect(await stored(id)).toMatchObject({ attendance: 8000, neutral: false })
+    expect((await log())[1]?.detail).toContain('Gegevens: toeschouwers geen')
+    expect((await log())[1]?.detail).toContain('Neutraal terrein: uit')
+  })
+
+  it('puts the mark back as the import had it when the entry is taken away', async () => {
+    const id = await addMatch({ goalsAgainst: 1, goalsFor: 2, neutral: true, status: 'played' })
+
+    await saveEntry(database.db, userId, id, entry({ facts: { ...entry().facts, neutral: false } }), '', t0)
+    expect(await stored(id)).toMatchObject({ neutral: false })
+
+    expect(await undoEntry(database.db, userId, id, 'Vergissing', t1)).toBe('done')
+    expect(await stored(id)).toMatchObject({ neutral: true })
+  })
+})
+
 describe('the stadium an editor chooses', () => {
-  const facts = { attendance: null, note: null, referee: null, stadium: 'Neutraal Veld' }
+  const facts = { attendance: null, neutral: false, note: null, referee: null, stadium: 'Neutraal Veld' }
 
   async function makeStadium(name: string) {
     const [{ insertId }] = await database.db.insert(stadiums).values({})

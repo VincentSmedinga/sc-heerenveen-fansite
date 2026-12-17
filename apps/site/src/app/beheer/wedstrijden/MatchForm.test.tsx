@@ -94,6 +94,29 @@ describe('the facts in the form of a match', () => {
   })
 })
 
+describe('the checkbox for neutral ground (#1855)', () => {
+  it('has a visible label, a hint tied to the box and the stored value', () => {
+    const values = {
+      ...initial('1', '0'),
+      velden: { ...emptyFields, neutraal: 'ja', status: 'played' },
+    }
+
+    render(
+      <MatchFormProvider action={() => Promise.resolve({ errors: {}, values })} choices={choices} initial={values}>
+        <MatchFields />
+      </MatchFormProvider>,
+    )
+    const box = screen.getByRole('checkbox', { name: 'Gespeeld op neutraal terrein' }) as HTMLInputElement
+
+    expect(box.checked).toBe(true)
+    expect(box.name).toBe('neutraal')
+    expect(box.getAttribute('aria-describedby')).not.toBeNull()
+    expect(document.getElementById(box.getAttribute('aria-describedby') ?? '')?.textContent).toBe(
+      'Bijvoorbeeld een finale. De wedstrijd telt dan niet bij thuis of uit.',
+    )
+  })
+})
+
 describe('the parts of the form of a match (#1162)', () => {
   it('shows only the cards of the part it is given', () => {
     const values = initial('1', '0')

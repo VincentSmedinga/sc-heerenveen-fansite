@@ -72,7 +72,7 @@ export type MatchEntry = {
    * `stadiumId` is the stadium the editor chose, or `null` for none: the stadium then follows
    * from the text, the day and the home club (see `linkMatchToStadium`).
    */
-  facts: Pick<Match, 'attendance' | 'note' | 'referee' | 'stadium'> & { stadiumId?: null | number }
+  facts: Pick<Match, 'attendance' | 'neutral' | 'note' | 'referee' | 'stadium'> & { stadiumId?: null | number }
   goals: EntryGoal[]
   kickoff: Pick<Match, 'dateText' | 'kickoffAt' | 'matchDate'>
   result: Pick<
@@ -434,6 +434,8 @@ export function validate(
     entry: {
       facts: {
         attendance: attendance ?? null,
+        // A checkbox sends `ja` when it is checked and nothing when it is not.
+        neutral: fields.neutraal === 'ja',
         note: fields.opmerking === '' ? null : fields.opmerking,
         referee: fields.scheidsrechter === '' ? null : fields.scheidsrechter,
         stadium: fields.stadion === '' ? null : fields.stadion,
@@ -493,6 +495,7 @@ export function valuesOf(match: Match, goals: ReportGoal[], stadiumChosen = fals
       'aftrap-tijd': local?.time ?? '',
       'na90-wij': number(match.afterNinetyFor),
       'na90-zij': number(match.afterNinetyAgainst),
+      neutraal: match.neutral ? 'ja' : '',
       opmerking: match.note ?? '',
       scheidsrechter: match.referee ?? '',
       stadion: match.stadium ?? '',

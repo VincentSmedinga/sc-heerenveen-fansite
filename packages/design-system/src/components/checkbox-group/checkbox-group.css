@@ -46,4 +46,10 @@
     font-variant-numeric: tabular-nums;
     margin-inline-start: var(--hf-space-m);
   }
+
+  /* The help under a checkbox lines up with its label, not with the box. */
+  .hf-checkbox-group-hint {
+    margin-block: 0;
+    margin-inline-start: 1.75rem;
+  }
 }

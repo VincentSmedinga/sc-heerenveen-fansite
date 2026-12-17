@@ -598,6 +598,7 @@ function changedParts(match: Match, goals: ReportGoal[], entry: MatchEntry, stad
   }
   if (
     match.attendance !== entry.facts.attendance ||
+    match.neutral !== entry.facts.neutral ||
     match.referee !== entry.facts.referee ||
     match.stadium !== entry.facts.stadium ||
     stadiumChanged(match, entry, stadiumChosen) ||
@@ -632,9 +633,17 @@ function describeChanges(
   }
 
   if (parts.includes('facts')) {
-    lines.push(
-      `Gegevens: ${describeEntryFacts({ ...match, stadiumLabel: labels.before })} → ${describeEntryFacts({ ...entry.facts, stadiumLabel: labels.after })}`,
-    )
+    const before = describeEntryFacts({ ...match, stadiumLabel: labels.before })
+    const after = describeEntryFacts({ ...entry.facts, stadiumLabel: labels.after })
+    const neutralChanged = match.neutral !== entry.facts.neutral
+
+    // Neutral ground has its own line (#1855), so the facts line is only for what else changed.
+    if (!neutralChanged || before !== after) {
+      lines.push(`Gegevens: ${before} → ${after}`)
+    }
+    if (neutralChanged) {
+      lines.push(`Neutraal terrein: ${entry.facts.neutral ? 'aan' : 'uit'}`)
+    }
   }
 
   return lines.join('; ')
