@@ -3,8 +3,9 @@
  * disc with a ring, on the right his name, followed by his goals, with the substitution in small
  * text under it. The disc is the one of the pitch (pitch-player.css), a little smaller and
  * without the quiet track under the arc. Under it, the players on the bench who did not come on
- * have a label and a line with a number and a name. The lists of two teams stand side by side from 22 rem
- * in a group, and one under the other below it. A single list in a group takes the full width.
+ * have a label and a line with a number and a name. The lists of two teams stand side by side
+ * from 22 rem in a group, and one under the other below it. A single list in a group takes the
+ * full width.
  */
 
 @layer hf.components {
