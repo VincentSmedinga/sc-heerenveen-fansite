@@ -9,6 +9,7 @@ import {
   matchReports,
   type NewMatch,
   players,
+  statsApiReportSource,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { asc, eq } from 'drizzle-orm'
@@ -245,6 +246,20 @@ describe('the report screen', () => {
     expect(html).toContain('Verslag weghalen')
     expect(html).not.toContain('Er is iets mis')
     expect(html).not.toContain('Controleer')
+  })
+
+  it('says that the order of our starters is an estimate until an editor saves a report of TheStatsAPI', async () => {
+    await store()
+    await database.db
+      .update(matchReports)
+      .set({ savedBy: null, source: statsApiReportSource })
+      .where(eq(matchReports.matchId, matchId))
+
+    expect(await page(matchId)).toContain('De volgorde van onze basisspelers is een schatting')
+
+    await database.db.update(matchReports).set({ savedBy: userId }).where(eq(matchReports.matchId, matchId))
+
+    expect(await page(matchId)).not.toContain('is een schatting')
   })
 
   it('says "Controleer" and shows the error when the result changed after the report was klaar', async () => {

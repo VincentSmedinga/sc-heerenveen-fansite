@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { describeEntryKickoff } from '@fansite/db/match-edits'
 import { phaseOf } from '@fansite/db/match-reports'
 import { readOpponentNames } from '@fansite/db/opponent-names'
+import { reportPlacesUnknown } from '@fansite/db/schema'
 import { Button, Card, Form, Heading, Link, Notice, Page, Strong, Tag, Text } from '@fansite/design-system'
 import { notFound } from 'next/navigation'
 
@@ -165,6 +166,12 @@ export default async function ReportPage({ params, searchParams }: Props) {
                 : undefined
             }
           />
+          {report !== undefined && reportPlacesUnknown(report.report) ? (
+            <Notice>
+              <Strong>Plaatsen nakijken.</Strong> De volgorde van onze basisspelers is een schatting uit de verslagen
+              die de redactie opsloeg. Kijk na of elke speler op zijn plaats staat en sla het verslag dan op.
+            </Notice>
+          ) : null}
           {notice === undefined ? null : (
             <Notice>
               <Strong>{notice.title}.</Strong> {notice.text}

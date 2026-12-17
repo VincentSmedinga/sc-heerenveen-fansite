@@ -5660,3 +5660,23 @@
   De stap vertaalt die ene dag in een korte lijst in de code.
 - **Waarom:** zo blijft koppelen op datum streng, en mist de wedstrijd haar verslag niet.
 - **Alternatieven:** de wedstrijd overslaan en de redactie haar laten invullen; koppelen op tegenstander en uitslag zonder datum.
+
+## De import zet onze basisspelers van TheStatsAPI in een waarschijnlijke volgorde
+
+- **Datum:** 17 december 2026
+- **Besluit:** de stap zet onze elf basisspelers in de volgorde die het best past bij de verslagen die de redactie van hetzelfde seizoen opsloeg, als begin voor de redactie (#2175).
+  Het is één verdeling over de plaatsen van de formatie voor alle elf samen; een plaats uit een andere formatie telt mee naar hoe dicht ze erbij ligt.
+  De linie die de bestanden geven (keeper, verdediger, middenvelder of aanvaller) telt voor elke speler een beetje mee, behalve voor een speler met een vaste plaats; een korte lijst in de code geeft een speler een vaste plaats.
+  De tegenstander en de bank houden de volgorde van het bestand.
+  De wedstrijdpagina toont zo'n verslag nog steeds als lijst, tot een redacteur het opslaat; het beheer zegt dat de volgorde een schatting is.
+- **Waarom:** de proef zette vier van de vijf spelers precies goed, wat de redactie veel sorteren scheelt.
+  Eén op de drie wedstrijden heeft nog een fout, dus tonen zonder controle past niet bij de regel dat we niet gokken.
+- **Alternatieven:** de volgorde van het bestand laten staan (de redacteur sorteert elke wedstrijd helemaal); de waarschijnlijke volgorde meteen op het veld tonen (bezoekers zien dan fouten, en "Wie stond waar?" telt ze mee); de plaatsen uit de heatmaps van de API halen (een verzoek per speler per wedstrijd, en de proefperiode is voorbij).
+- **Later:** de kolom `place` van #1937 is er nog niet; komt ze eerder dan de volgende run, dan vult de stap die kolom met deze volgorde.
+
+## De stap leert alleen van onze eigen spelers
+
+- **Datum:** 17 december 2026
+- **Besluit:** de volgorde van TheStatsAPI-verslagen leert alleen van onze basisspelers (#2175).
+- **Waarom:** een tegenstander staat hoogstens in een paar verslagen, te weinig om van te leren.
+- **Alternatieven:** de tegenstander per linie sorteren op de linie van de API (zet spelers wel in een linie, maar links en rechts blijft een gok).
