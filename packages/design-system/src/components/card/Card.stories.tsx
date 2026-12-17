@@ -13,9 +13,9 @@ import { List } from '../list/List'
 import { NewsItem } from '../news-item/NewsItem'
 import { Notice } from '../notice/Notice'
 import { Page } from '../page/Page'
+import { SourcesDisclosure } from '../sources-disclosure/SourcesDisclosure'
 import { StandingsTable } from '../standings-table/StandingsTable'
 import { Text } from '../text/Text'
-import { WikipediaCredit } from '../wikipedia-credit/WikipediaCredit'
 import { Card, cardElements, type CardGame, cardGames, type CardSurface, cardSurfaces } from './Card'
 
 // The type of the props as the table of controls shows it: the compiler gives `unknown[number]`
@@ -215,7 +215,7 @@ const renderShareable = () => (
     <Page.Main>
       <Card
         aria-labelledby="share-soft"
-        shareable={{ source: <WikipediaCredit compact lead="Gegevens van" /> }}
+        shareable={{ source: <SourcesDisclosure compact lead="Gegevens van" /> }}
         surface="soft"
       >
         <Heading anchor id="share-soft" level={2}>
@@ -232,7 +232,7 @@ const renderShareable = () => (
       </Card>
       <Card
         aria-labelledby="share-warm"
-        shareable={{ source: <WikipediaCredit compact lead="Gegevens van" /> }}
+        shareable={{ source: <SourcesDisclosure compact lead="Gegevens van" /> }}
         surface="warm"
       >
         <Heading anchor id="share-warm" level={2}>

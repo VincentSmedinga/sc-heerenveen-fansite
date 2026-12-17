@@ -59,6 +59,7 @@ const components = [
   'ScoreGrid',
   'Select',
   'SideBySide',
+  'SourcesDisclosure',
   'StandingsTable',
   'StandoutResultsTable',
   'StreakTable',
@@ -69,7 +70,6 @@ const components = [
   'Tile',
   'Tooltip',
   'TopScorersTable',
-  'WikipediaCredit',
 ]
 
 describe('the JavaScript entry of the package', () => {

@@ -28,7 +28,7 @@ export const statsApiMatchCreditProps = {
 }
 
 /**
- * The props of `WikipediaCredit` for a page with figures from reports. With a report of
+ * The props of `SourcesDisclosure` for a page with figures from reports. With a report of
  * TheStatsAPI the fold names it, and the sentence about the licence names only what comes from
  * Wikipedia: "Onze uitslagen en doelpunten zijn ook CC BY-SA 4.0." `data` is the word the page
  * had for its own data, kept in front when it has one, such as `selectiegegevens`. Without such

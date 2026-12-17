@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test'
 // full, except the matches under a row of the scorers, which stay as the reader left them.
 // jsdom has no print medium and no `::details-content`, so this check reads the page with print
 // as the medium. It can't see what Firefox or Safari make of a sheet.
-const folds = 'details.hf-disclosure, details.hf-wikipedia-credit'
+const folds = 'details.hf-disclosure, details.hf-sources-disclosure'
 const rows = [
   '.hf-show-all :is(tbody > tr, .hf-player-list > li, .hf-prediction-list > li)',
   '.hf-show-all > .hf-list-lines > li',

@@ -11,8 +11,8 @@ import {
   Page,
   PlayerList,
   SegmentedLinks,
+  SourcesDisclosure,
   Text,
-  WikipediaCredit,
 } from '@fansite/design-system'
 import { countByContinent } from '@fansite/shared/continents'
 import { Fragment } from 'react'
@@ -213,7 +213,7 @@ export async function OverviewPage({ view }: { view: OverviewView }) {
                 ))
               : countries.filter((group) => group !== dutch).map(countrySection)}
             <Card as="div" surface="transparent">
-              <WikipediaCredit archive compact />
+              <SourcesDisclosure archive compact />
             </Card>
           </CardColumns>
         </Page.Section>

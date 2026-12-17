@@ -387,7 +387,7 @@ describe('Historie of the players, /spelers/historie', () => {
   it('has the credit of the sources under the cards', async () => {
     const html = await render()
 
-    expect(html.indexOf('hf-wikipedia-credit')).toBeGreaterThan(html.indexOf('id="meeste-seizoenen-in-de-selectie"'))
+    expect(html.indexOf('hf-sources-disclosure')).toBeGreaterThan(html.indexOf('id="meeste-seizoenen-in-de-selectie"'))
   })
 
   it('leaves out Clubtopscorer per seizoen when no scorer is known, and keeps the squad card and the figures', async () => {

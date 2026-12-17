@@ -27,6 +27,7 @@ import {
   Match,
   pointsOf,
   ShortStaff,
+  SourcesDisclosure,
   StandingsTable,
   Strong,
   tableColumns,
@@ -34,7 +35,6 @@ import {
   Tag,
   Text,
   TopScorersTable,
-  WikipediaCredit,
 } from '@fansite/design-system'
 import { formatNumber } from '@fansite/design-system/number'
 import { Fragment, type ReactNode } from 'react'
@@ -125,7 +125,7 @@ const noTimedGoals = ({
 export function CompactCredit({ lead, source }: { lead?: string; source: MatchSource }) {
   const leadProps = lead === undefined ? {} : { lead }
 
-  return source === 'archive' ? null : <WikipediaCredit archive={source === 'both'} compact {...leadProps} />
+  return source === 'archive' ? null : <SourcesDisclosure archive={source === 'both'} compact {...leadProps} />
 }
 
 /**
@@ -1455,7 +1455,7 @@ export function SourceCredit({
 
   return (
     <Card as="div" surface="transparent">
-      <WikipediaCredit
+      <SourcesDisclosure
         {...(squadPages.length > 0 ? { data: 'gegevens' } : {})}
         {...(data === undefined ? {} : { data })}
         {...(otherSource === undefined ? {} : { otherSource })}
@@ -1517,7 +1517,7 @@ export function StandingsCard({ data, now }: { data: MatchData; now: Date }) {
       {data.standings.length > 0 && <StandingsBehind matches={data.matches} now={now} />}
       <CardLink href="/wedstrijden#stand">De volledige stand</CardLink>
       {(data.standings.length > 0 || data.matches.length > 0) && (
-        <WikipediaCredit compact lead="Wedstrijden en stand:" />
+        <SourcesDisclosure compact lead="Wedstrijden en stand:" />
       )}
     </Card>
   )

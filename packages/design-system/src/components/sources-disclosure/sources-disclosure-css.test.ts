@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 // Without the comments, which describe the rules in words.
-const css = readFileSync(join(import.meta.dirname, 'wikipedia-credit.css'), 'utf8').replace(/\/\*.*?\*\//gs, '')
+const css = readFileSync(join(import.meta.dirname, 'sources-disclosure.css'), 'utf8').replace(/\/\*.*?\*\//gs, '')
 
 // jsdom animates nothing, so the test reads the text of the file. What a browser does with it
 // is measured in the browser (see the pull request for #565).
@@ -14,7 +14,7 @@ const block = supports?.[2] ?? ''
 const content = block.match(/&::details-content \{([^{}]*)\}/)?.[1] ?? ''
 const open = block.match(/&\[open\]::details-content \{([^{}]*)\}/)?.[1] ?? ''
 
-describe('the fold of the Wikipedia credit in wikipedia-credit.css', () => {
+describe('the fold of the sources disclosure in sources-disclosure.css', () => {
   it('animates only in a browser that can animate to auto and knows ::details-content', () => {
     expect(condition).toContain('interpolate-size: allow-keywords')
     expect(condition).toContain('selector(::details-content)')
@@ -32,9 +32,9 @@ describe('the fold of the Wikipedia credit in wikipedia-credit.css', () => {
   it('leaves room for the focus ring in the clipped box, and keeps the height as it was', () => {
     // The ring is 0.1875rem thick and 0.125rem away (base/focus.css): the padding gives it room
     // and the margin takes that back.
-    expect(block).toContain('--hf-wikipedia-credit-ring: calc(0.1875rem + 0.125rem);')
-    expect(content).toContain('padding-block: var(--hf-wikipedia-credit-ring);')
-    expect(content).toContain('margin-block: calc(-1 * var(--hf-wikipedia-credit-ring));')
+    expect(block).toContain('--hf-sources-disclosure-ring: calc(0.1875rem + 0.125rem);')
+    expect(content).toContain('padding-block: var(--hf-sources-disclosure-ring);')
+    expect(content).toContain('margin-block: calc(-1 * var(--hf-sources-disclosure-ring));')
     expect(block).toMatch(/display: flow-root;/)
     // The fold overlaps the line by that much, so the line has to paint above it.
     expect(block).toMatch(/> summary \{\s*position: relative;\s*z-index: 1;\s*\}/)
@@ -59,13 +59,13 @@ describe('the fold of the Wikipedia credit in wikipedia-credit.css', () => {
   })
 })
 
-describe('the Wikipedia credit on paper', () => {
+describe('the sources disclosure on paper', () => {
   const print = css.slice(css.indexOf('@layer hf.print'))
   const fold = print.match(/&::details-content \{([^{}]*)\}/)?.[1] ?? ''
 
   it('is for the full credit, in a browser that knows ::details-content', () => {
     expect(print).toMatch(
-      /@media print \{\s*@supports \(content-visibility: visible\) and selector\(::details-content\) \{\s*details\.hf-wikipedia-credit \{/,
+      /@media print \{\s*@supports \(content-visibility: visible\) and selector\(::details-content\) \{\s*details\.hf-sources-disclosure \{/,
     )
   })
 

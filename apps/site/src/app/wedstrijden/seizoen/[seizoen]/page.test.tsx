@@ -214,7 +214,7 @@ describe('the page /wedstrijden/seizoen/2025-26', () => {
       pages: [{ ...matchData.pages[0]!, readAt: new Date('2026-10-23T10:00:00Z') }],
     })
 
-    expect(await render()).toContain('hf-wikipedia-credit')
+    expect(await render()).toContain('hf-sources-disclosure')
   })
 
   it('says that we have no results of a season without a played match', async () => {

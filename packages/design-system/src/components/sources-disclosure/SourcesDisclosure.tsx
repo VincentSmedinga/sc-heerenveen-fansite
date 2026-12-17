@@ -20,15 +20,15 @@ const licenceHref = 'https://creativecommons.org/licenses/by-sa/4.0/deed.nl'
 /** Above this many pages the list gathers the pages of a season on one line. */
 const groupFrom = 10
 
-export type WikipediaCreditPage = {
+export type SourcesDisclosurePage = {
   /** The address of the page on Wikipedia. */
   href: string
   /** What the link says, such as `Eredivisie 2026/27`. */
   name: string
 }
 
-export type WikipediaCreditProps =
-  | (WikipediaCreditBaseProps<'details'> &
+export type SourcesDisclosureProps =
+  | (SourcesDisclosureBaseProps<'details'> &
       (
         | {
             /**
@@ -71,14 +71,14 @@ export type WikipediaCreditProps =
          */
         otherSource?: string
         /** The Wikipedia pages the data comes from, at least one. */
-        pages: [WikipediaCreditPage, ...WikipediaCreditPage[]]
+        pages: [SourcesDisclosurePage, ...SourcesDisclosurePage[]]
         /**
          * Whether some of the players come from Wikidata, for the page Spelers. The fold then
          * says so, with the licence (CC0), which asks for no credit.
          */
         wikidata?: boolean
       })
-  | (WikipediaCreditBaseProps<'p'> & {
+  | (SourcesDisclosureBaseProps<'p'> & {
       /** Whether some of the matches come from the sc Heerenveen Fansite as well. */
       archive?: boolean
       /** The short form, "Bron: Wikipedia", for a small card. It takes `lead` and `archive`. */
@@ -98,7 +98,7 @@ export type WikipediaCreditProps =
       wikidata?: never
     })
 
-type WikipediaCreditBaseProps<Tag extends 'details' | 'p'> = Omit<ComponentPropsWithoutRef<Tag>, 'children'> & {
+type SourcesDisclosureBaseProps<Tag extends 'details' | 'p'> = Omit<ComponentPropsWithoutRef<Tag>, 'children'> & {
   /** A credit has no children: everything it shows comes from the props below. */
   children?: never
 }
@@ -108,8 +108,8 @@ type WikipediaCreditBaseProps<Tag extends 'details' | 'p'> = Omit<ComponentProps
  * season: `Eredivisie 2024/25` and `KNVB Beker 2024/25` become `2024/25` with `Eredivisie` and
  * `KNVB Beker`. It is undefined when a name has no season to end with, so the list stays flat.
  */
-function bySeason(pages: readonly WikipediaCreditPage[]) {
-  const seasons = new Map<string, { label: string; page: WikipediaCreditPage }[]>()
+function bySeason(pages: readonly SourcesDisclosurePage[]) {
+  const seasons = new Map<string, { label: string; page: SourcesDisclosurePage }[]>()
 
   for (const page of pages) {
     const [, label, season] = /^(.*\S) (\d{4}\/\d{2})$/u.exec(page.name) ?? []
@@ -139,7 +139,7 @@ function bySeason(pages: readonly WikipediaCreditPage[]) {
  * The links go to another site and are never fetched by the page. The `summary` holds no link,
  * so a click on it does one thing.
  */
-export const WikipediaCredit = ({
+export const SourcesDisclosure = ({
   archive = false,
   className,
   compact,
@@ -152,18 +152,18 @@ export const WikipediaCredit = ({
   readAtDateTime,
   wikidata = false,
   ...props
-}: WikipediaCreditProps) =>
+}: SourcesDisclosureProps) =>
   compact ? (
     <p
       {...(props as ComponentPropsWithoutRef<'p'>)}
-      className={classNames('hf-meta', 'hf-wikipedia-credit', className)}
+      className={classNames('hf-meta', 'hf-sources-disclosure', className)}
     >
       {`${lead} Wikipedia${archive ? ` en ${archiveName}` : ''}`}
     </p>
   ) : (
     <details
       {...(props as ComponentPropsWithoutRef<'details'>)}
-      className={classNames('hf-meta', 'hf-wikipedia-credit', className)}
+      className={classNames('hf-meta', 'hf-sources-disclosure', className)}
     >
       <summary>
         Bronnen

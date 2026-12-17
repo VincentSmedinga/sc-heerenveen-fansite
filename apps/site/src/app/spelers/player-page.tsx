@@ -10,8 +10,8 @@ import {
   Link,
   Page,
   PlayerName,
+  SourcesDisclosure,
   Text,
-  WikipediaCredit,
 } from '@fansite/design-system'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { Fragment, type ReactNode } from 'react'
@@ -327,7 +327,7 @@ function PlayerCredit({ fromStatsApi, page }: { fromStatsApi: boolean; page: Pla
 
   return (
     <Card as="div" surface="transparent">
-      <WikipediaCredit
+      <SourcesDisclosure
         archive={archive}
         data="spelersgegevens"
         edited={page.edited}

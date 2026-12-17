@@ -1147,6 +1147,7 @@
   Subgroepen op soort component in plaats van op functie.
 - **Later:** sinds Storybook 11 (7 december 2026) staat de volgorde in `storySorts` in `.storybook/main.ts`.
   Storybook 11 leest `storySort` in `.storybook/preview.tsx` niet meer.
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## Axe draait op elke story, in licht en donker
 
@@ -1942,6 +1943,7 @@
   Een `details` is daar het element voor, en het kost geen script.
   `WikipediaCredit` animeert de hoogte met `interpolate-size` en `::details-content`; dat is veel CSS voor een blok dat zelden opent.
 - **Alternatieven:** een animatie zoals `WikipediaCredit` (zie boven); een knop die een blok toont met JavaScript (werkt zonder script niet); het blok altijd open (de rode knop staat dan altijd in beeld).
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## Een Breadcrumb is een eigen onderdeel, met een teken dat geen tekst is
 
@@ -2413,6 +2415,7 @@
   Een `grid` met `gap` op de fieldset en de legenda erin (de legenda is niet te bereiken met een `gap`).
   Een hulpklasse op elk veld in plaats van een stroom in het formulier (veel klassen, en een Builder vergeet ze).
   Een `Form` die altijd een stroom is (een formulier van kaarten is een raster, en de marges komen dan bij de `gap`).
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## Eén balk voor de subpagina's van het hoofdmenu en de schermen van een onderdeel
 
@@ -3348,6 +3351,7 @@
   Een speler met een artikel dat de importer nog niet las, of nooit leest (een Engelse titel), moet toch de link naar zijn artikel en de licentie krijgen.
 - **Alternatieven:** `PlayerName` een vorm in de regel geven (één component met twee rollen); de korte credit zonder link voor een speler zonder leestijd (dan ontbreekt de licentie).
 - **Later:** zie _Een achternaam en een getal aan het eind van een rij hebben overal hetzelfde gewicht_: de vlag is een intern onderdeel `Flag`, en `CountryName` leent geen klassen van `PlayerName` meer.
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## Kerngetallen zijn een lijst met één zin per getal, en alleen het getal is groot
 
@@ -7222,6 +7226,7 @@
 - **Nadeel:** sommige pagina’s worden een of twee vellen langer.
   Een browser zonder `::details-content` drukt de uitklappers dicht af, met hun pijl.
 - **Alternatieven:** afdrukken wat de lezer open had staan; de uitklappers vlak voor het afdrukken met een script openen (meer code, en daarna weer dichtdoen).
+- **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
 ## Op papier schuift een tabel niet, en een te brede tabel wordt kleiner
 
@@ -7568,3 +7573,11 @@
 - **Waarom:** een gebroken naam leest slecht, en een afbeelding kan niet schuiven.
 - **Alternatieven:** een naam laten breken zodat de afbeelding even breed blijft.
 - **Nadeel:** op een telefoon zijn de letters van een bredere afbeelding kleiner.
+
+## `WikipediaCredit` heet `SourcesDisclosure`
+
+- **Datum:** 17 december 2026
+- **Besluit:** het onderdeel voor de bronvermelding, zijn types, zijn map en zijn klassen krijgen de naam `SourcesDisclosure` (#2182).
+  De props en het gedrag blijven gelijk.
+- **Waarom:** het onderdeel noemt meer bronnen dan Wikipedia en zegt dicht alleen "Bronnen", dus de oude naam zegt iets wat niet meer klopt.
+- **Alternatieven:** `SourceCredit` (zo heet het onderdeel van de site al dat de bronvermelding in een kaart zet); `Sources` (zegt niet dat het een uitklap is); de naam houden (een nieuwe lezer denkt dan dat het alleen over Wikipedia gaat).
