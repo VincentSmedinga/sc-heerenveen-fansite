@@ -603,7 +603,7 @@ describe('neutral ground (#1855)', () => {
     ).toEqual({ parts: ['facts'], status: 'saved' })
     expect(await stored(id)).toMatchObject({ neutral: true })
     expect(await edit(id)).toMatchObject({ factsEdited: true })
-    expect((await log())[0]?.detail).toBe('Neutraal terrein: aan')
+    expect((await log())[0]?.detail).toBe('Neutraal terrein aan')
 
     // With another fact it comes next to the facts line.
     await saveEntry(
@@ -616,7 +616,7 @@ describe('neutral ground (#1855)', () => {
     )
     expect(await stored(id)).toMatchObject({ attendance: 8000, neutral: false })
     expect((await log())[1]?.detail).toContain('Gegevens: toeschouwers geen')
-    expect((await log())[1]?.detail).toContain('Neutraal terrein: uit')
+    expect((await log())[1]?.detail).toContain('Neutraal terrein uit')
   })
 
   it('puts the mark back as the import had it when the entry is taken away', async () => {

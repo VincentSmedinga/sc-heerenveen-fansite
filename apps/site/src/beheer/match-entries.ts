@@ -642,7 +642,7 @@ function describeChanges(
       lines.push(`Gegevens: ${before} → ${after}`)
     }
     if (neutralChanged) {
-      lines.push(`Neutraal terrein: ${entry.facts.neutral ? 'aan' : 'uit'}`)
+      lines.push(`Neutraal terrein ${entry.facts.neutral ? 'aan' : 'uit'}`)
     }
   }
 
