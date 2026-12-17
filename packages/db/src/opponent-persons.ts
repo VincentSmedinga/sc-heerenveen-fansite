@@ -146,10 +146,7 @@ export async function giveRowsPerson(db: Pick<Database, 'update'>, rowIds: numbe
  * A goal is stored before its person is: the person follows a later step, so this runs after
  * the steps that make persons, and a second run finds nothing left to link.
  */
-export async function linkOpponentGoals(
-  db: Pick<Database, 'select' | 'update'>,
-  { matchId }: { matchId?: number } = {},
-): Promise<OpponentGoalCounts> {
+export async function linkOpponentGoals(db: Pick<Database, 'select' | 'update'>): Promise<OpponentGoalCounts> {
   const counts: OpponentGoalCounts = { linked: 0, unknown: 0 }
   const goals = await db
     .select({ id: matchGoals.id, page: matchGoals.wikipediaPage })
@@ -162,7 +159,6 @@ export async function linkOpponentGoals(
         isNull(matchGoals.personId),
         isNotNull(matchGoals.wikipediaPage),
         isNull(matchEdits.matchId),
-        matchId === undefined ? undefined : eq(matchGoals.matchId, matchId),
       ),
     )
 
