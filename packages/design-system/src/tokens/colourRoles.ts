@@ -18,16 +18,26 @@ export const scale = (name: string) => {
   return `#${hex.length === 3 ? [...hex].map((digit) => digit + digit).join('') : hex}`
 }
 
-/** A colour role, such as `text-missing`, as the scale colour it picks in light and in dark. */
+/**
+ * A colour role, such as `text-missing`, as the scale colour it picks in light and in dark. The
+ * dark value may be a `color-mix(in srgb, …)` of two scale colours (the soft surface is one);
+ * it comes back as the `#rrggbb` it makes, with the channels rounded as a browser does.
+ */
 export const role = (name: string) => {
-  const [, light, dark] =
-    colour.match(
-      new RegExp(
-        `--hf-colour-${name}: light-dark\\(var\\(--hf-colour-([a-z0-9-]+)\\), var\\(--hf-colour-([a-z0-9-]+)\\)\\)`,
-      ),
-    ) ?? []
+  const body = colour.match(new RegExp(`--hf-colour-${name}: light-dark\\(([^;]*)\\);`))?.[1] ?? ''
+  const [, light = ''] = body.match(/^\s*var\(--hf-colour-([a-z0-9-]+)\),/) ?? []
+  const [, first = '', share = '', second = ''] =
+    body.match(/color-mix\(in srgb, var\(--hf-colour-([a-z0-9-]+)\) (\d+)%, var\(--hf-colour-([a-z0-9-]+)\)\)\s*$/) ??
+    []
+  const [, plain = ''] = body.match(/,\s*var\(--hf-colour-([a-z0-9-]+)\)\s*$/) ?? []
 
-  return { dark: scale(dark ?? ''), light: scale(light ?? '') }
+  if (first) {
+    const mixed = mixOn(scale(first), scale(second), Number(share) / 100).map(Math.round)
+
+    return { dark: `#${mixed.map((value) => value.toString(16).padStart(2, '0')).join('')}`, light: scale(light) }
+  }
+
+  return { dark: scale(plain), light: scale(light) }
 }
 
 /** The colour a role has in a browser without light-dark(), as a scale colour. */
