@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { oldSiteReportSource } from '@fansite/db/schema'
 import { Card, Heading, Link, List, Page, Text } from '@fansite/design-system'
 
-import { longDayOf } from '#src/app/beheer/gap-table'
+import { longDayOf, placeLetter } from '#src/app/beheer/gap-table'
 import { reportPath } from '#src/app/beheer/wedstrijden/paths'
 import { adminAreas } from '#src/beheer/areas'
 import { compact } from '#src/beheer/density'
@@ -65,7 +65,20 @@ export default async function UnusualFormationsPage() {
                   .map((match) => (
                     <List.Item key={match.id}>
                       <Link href={reportPath(match.id)}>
-                        {match.formation}: {match.opponent} ({match.home ? 't' : 'u'}), {longDayOf(match.matchDate)}
+                        {match.formation}: {match.opponent}{' '}
+                        {match.neutral ? (
+                          <>
+                            <Text aria-hidden="true" as="span">
+                              (n)
+                            </Text>
+                            <Text as="span" className="hf-visually-hidden">
+                              op neutraal terrein
+                            </Text>
+                          </>
+                        ) : (
+                          `(${placeLetter(match)})`
+                        )}
+                        , {longDayOf(match.matchDate)}
                       </Link>
                       {match.source === null ? null : ` (${sourceLabel(match.source)})`}
                     </List.Item>
