@@ -357,7 +357,11 @@ Voer pas citaten in zodra de forumregels zeggen dat berichten op de site mogen w
 
 De import verandert de link en de citaten nooit.
 Toevoegen, weghalen en de link zetten komen in het logboek, en bij weghalen staan de tekst, de schermnaam en de link van het citaat erbij.
-De pagina van een wedstrijd toont de citaten nog niet.
+De pagina van een wedstrijd toont de citaten in de kaart "Wat supporters ervan vonden", onder de opstelling.
+Bij elk citaat staan de schermnaam en een link naar het bericht, en onder de citaten staat de link naar de draad.
+Een wedstrijd zonder citaat heeft de kaart niet, ook niet als er wel een link naar de draad is.
+Onder de kaart staat een link naar het contactformulier voor een lid dat zijn bericht weg wil.
+Haal het citaat dan weg, en zet het ook weg als het lid het vraagt: het staat meteen niet meer op de pagina.
 
 ## Het logboek
 

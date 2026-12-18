@@ -339,6 +339,12 @@ Een verslag dat `bezig` is of niet klopt, heeft een pagina met de melding "We vu
 Onder de uitslag staan de kaarten Uitblinker, Prognose en Fjouwer die er zijn, in de sectie "Van de fans" (`CardColumns`).
 Drie kaarten staan vanaf 52 rem in drie kolommen en vanaf 28 rem in twee; een of twee kaarten staan vanaf 28 rem elk op de helft, en smaller staat alles onder elkaar.
 Vanaf 52 rem breed en 32 rem hoog staan daaronder Opstelling links en Verloop met Strafschoppenserie rechts, even breed (`columns="equal"`, met eigen gebieden in `report-page.tsx`).
+Heeft een redacteur bij de wedstrijd citaten van forumleden ingevoerd (#2187), dan staat onder Opstelling de kaart "Wat supporters ervan vonden" (`MatchQuotesCard`, #2188).
+De kaart staat buiten het deel dat een verversing vervangt, en bij een wedstrijd zonder citaat is er niets, ook geen lege kaart.
+`readMatchQuotes` in `src/match-quotes-read.ts` leest de citaten bij elk verzoek, zonder geheugen, zodat een citaat dat een redacteur weghaalt meteen van de pagina is.
+Een citaat zonder adres van een bericht op `https://forum.heerenveen.org/` komt er niet op, er staan er hoogstens drie, en de pagina laadt niets van het forum: de links zijn gewone links.
+Onder de citaten staat de link naar de draad, als die er is, en een zin met een link naar het contactformulier voor wie zijn bericht weg wil (`/contact?onderwerp=verwijderen`).
+De voorvertoning van het verslag in Beheer toont dezelfde kaart onder Verloop (`MatchPageData.quotes`).
 De vorige en volgende wedstrijd lopen over beide kolommen, en de bronvermelding sluit de pagina af, op een breed scherm in de linkerkolom (zie _Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom_ in `docs/beslissingen/site.md`).
 Een wedstrijd die nog `scheduled` is, heeft een pagina zodra hij een verslag heeft (`getPublicReports`): vanaf de aftrap zegt de kop "Live" met de stand uit de doelpunten van het verslag (`phaseOf` van `@fansite/db/match-reports`, `MatchPageData.phase`), ervoor staat "Nog niet begonnen", de titel en de beschrijving noemen geen stand, en zijn doelpunten tellen nergens mee.
 Een pagina van een wedstrijd die live is, ververst zichzelf (`LiveRefresh` in `src/LiveRefresh.tsx`): elke 60 seconden vraagt hij de pagina aan onze eigen server, met `Accept: */*` en zonder cookies, en vervangt hij de delen met `data-live-region` als ze veranderd zijn.
@@ -1672,7 +1678,7 @@ Wat een redacteur ziet en verwacht, staat in [`docs/wedstrijden-invullen.md`](..
   `src/beheer/match-quotes.ts` voegt toe (`addQuote`), haalt weg (`removeQuote`) en zet de draad (`setForumThread`), elk in één transactie met een regel `quote.add`, `quote.remove` of `forum-thread.set` in het logboek.
   `addQuote` sluit de rij van de wedstrijd af voordat het telt, zodat er ook bij twee redacteuren tegelijk hoogstens drie citaten komen.
   De knoppen "Haal weg" noemen de schermnaam en het begin van het citaat in hun naam.
-  De pagina van de wedstrijd toont de citaten pas met #2188.
+  De pagina van de wedstrijd toont ze in de kaart "Wat supporters ervan vonden" (#2188, zie _De wedstrijden_).
 - Zolang minstens één wedstrijd een markering heeft, zetten de pagina's met de volledige bronvermelding (`SourceCredit`, `OpponentsCredit`) in de uitklap van die bronvermelding de zin "Enkele gegevens heeft onze redactie zelf ingevuld of aangepast." (`edited` van `SourcesDisclosure`).
   De vlag komt uit `hasEditedMatches` en is zo vers als de gegevens van het seizoen.
 
