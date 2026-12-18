@@ -27,6 +27,7 @@ import { previewMatchOf } from '#src/beheer/report-preview-match'
 import { requireRole } from '#src/beheer/require-role'
 import { SaveButtons } from '#src/beheer/SaveButtons'
 import { getDatabase } from '#src/database'
+import { readMatchQuotes } from '#src/match-quotes-read'
 import { describeShowDelay } from '#src/matches'
 
 import { submitRemoveReport, submitReport } from './actions'
@@ -113,7 +114,12 @@ export default async function ReportPage({ params, searchParams }: Props) {
         matchId: match.id,
         opponent: match.opponent,
         opponentNames: await readOpponentNames(getDatabase().db, match.clubId),
-        preview: previewMatchOf(match, now, await findClubColour(getDatabase().db, match.clubId)),
+        preview: previewMatchOf(
+          match,
+          now,
+          await findClubColour(getDatabase().db, match.clubId),
+          await readMatchQuotes(match.id),
+        ),
         previousLineUp: previousLineUp?.label,
         previousOpponentLineUp: previousOpponentLineUp?.label,
         series: seriesOf(match),

@@ -2,7 +2,7 @@ import { oldSiteReportSource, statsApiReportSource } from '@fansite/db/schema'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { MatchCourseCards, MatchLineupCard } from './MatchPageView'
+import { MatchCourseCards, MatchLineupCard, MatchPageView } from './MatchPageView'
 import { matchPageDataOf } from './report-view'
 import { reportedMatch } from './test-reports'
 
@@ -155,5 +155,34 @@ describe('the links to the pages of players on the page of a match', () => {
     expect(new Set(links)).toEqual(new Set(['/spelers/ruben-ten-hove']))
     expect(html).toContain('Dirk Proefland')
     expect(html).not.toMatch(/<a [^>]*>[^<]*Dirk Proefland/)
+  })
+})
+
+describe('the card of quotes of forum members in the whole page', () => {
+  const quotes = {
+    quotes: [{ screenName: 'Testlid', text: 'Een verzonnen citaat.', url: 'https://forum.heerenveen.org/d/1/p1' }],
+    thread: null,
+  }
+  const view = (withQuotes: boolean) =>
+    renderToStaticMarkup(
+      <MatchPageView
+        data={{ ...matchPageDataOf(reportedMatch(), [], true), ...(withQuotes ? { quotes } : {}) }}
+        preview
+      />,
+    )
+
+  it('stands after the course in a preview, with a heading one level lower than on the page', () => {
+    const html = view(true)
+
+    expect(html).toContain('Een verzonnen citaat.')
+    expect(html).toMatch(/<h3[^>]*id="voorbeeld-citaten"/)
+    expect(html.indexOf('voorbeeld-citaten')).toBeGreaterThan(html.indexOf('voorbeeld-verloop'))
+  })
+
+  it('is not there without quotes', () => {
+    const html = view(false)
+
+    expect(html).not.toContain('Wat supporters ervan vonden')
+    expect(html).not.toContain('contactformulier')
   })
 })

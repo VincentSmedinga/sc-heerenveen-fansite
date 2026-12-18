@@ -12073,3 +12073,33 @@
     Alle clubs laden voor de sitemap is te veel voor deze grens.
   - De bezoekteller telt de pagina niet, alleen de pagina van de club zelf (`withoutCount` in `src/visits.test.ts`).
   - De balk onder het menu markeert Tegenstanders, met een eigen route in `app/@subnav`; de balk "Op deze pagina:" is er niet, want de pagina heeft één kaart.
+
+## De pagina van een wedstrijd toont alleen citaten die een redacteur invoerde, en zonder citaat staat er niets
+
+- **Datum:** 17 december 2026
+- **Besluit:** de pagina van een wedstrijd toont de citaten die een redacteur met #2187 invoerde, in de kaart "Wat supporters ervan vonden" onder Opstelling (#2188).
+  Staat er geen citaat, dan staat er niets: ook geen lege kaart.
+  De kaart toont hoogstens drie citaten, in de volgorde waarin de redacteur ze invoerde, zoals ze zijn ingevoerd.
+  Een citaat zonder het adres van een bericht op het forum komt er niet op.
+  Onder de citaten staat de link naar de draad, als de redacteur er een invulde, en een zin met een link naar het contactformulier voor wie zijn bericht weg wil.
+  De kaart gaat pas live als de forumregels zeggen dat berichten op de site mogen worden geciteerd.
+- **Waarom:** de site publiceert dan nooit iets onverwachts van een lid, en een lege kaart zegt niets.
+- **Alternatieven:** een kaart die "Nog geen citaten" zegt.
+
+## Bij een citaat staat de schermnaam als gewone tekst, met een link naar het bericht
+
+- **Datum:** 17 december 2026
+- **Besluit:** bij elk citaat staan de schermnaam van het lid, als gewone tekst en zonder avatar of link naar een profiel, en de link "Naar het bericht" naar dat bericht op het forum.
+  De link heet voor een schermlezer "Naar het bericht van <schermnaam>", zodat drie links onder elkaar niet drie keer hetzelfde zeggen.
+- **Waarom:** het is de bron (principe 4), en een gast ziet de naam op het forum al.
+- **Alternatieven:** een link naar het profiel (die trekt het bericht van het lid verder).
+
+## Een citaat dat een redacteur weghaalt, is meteen van de pagina, en de voorvertoning in Beheer toont de kaart ook
+
+- **Datum:** 18 december 2026
+- **Besluit:** de pagina van een wedstrijd leest de citaten bij elk verzoek en bewaart ze niet in het geheugen van de server, zoals het verslag wel wordt bewaard.
+  De voorvertoning van het verslag in Beheer toont dezelfde kaart onder Verloop, met de citaten die de wedstrijd nu heeft.
+  Een kaart "Van de fans" heeft geen knop om haar als afbeelding te delen, en deze kaart ook niet.
+- **Waarom:** een lid dat zijn bericht laat weghalen, moet het niet nog minuten op de pagina vinden.
+  De voorvertoning laat de redacteur zien wat bezoekers zien.
+- **Alternatieven:** de citaten bewaren zoals het verslag (een weggehaald citaat blijft tot vijf minuten staan).
