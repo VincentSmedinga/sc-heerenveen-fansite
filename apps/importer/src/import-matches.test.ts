@@ -13,6 +13,7 @@ import {
   matches,
   matchGoals,
   matchImports,
+  matchQuotes,
   personPages,
   persons,
   playerListTitles,
@@ -633,6 +634,94 @@ describe('a cup match of the old fansite on an empty cup page', () => {
 
     expect(report).toMatchObject({ kind: 'imported', warnings: [] })
     expect((await snapshot()).matches).toEqual(before.matches)
+  })
+})
+
+describe('a match with a quote of a forum member or a link to a thread (#2187)', () => {
+  const later = new Date(first.getTime() + hours(1))
+  const quote = {
+    addedAt: first,
+    screenName: 'Verzonnen lid',
+    text: 'Een verzonnen citaat.',
+    url: 'https://forum.heerenveen.org/discussion/1/verzonnen/p1',
+  }
+
+  /** A cup tie of the seed that the page of the cup does not have (it has no template). */
+  async function addCupTie(values: { forumThread?: string }) {
+    const [inserted] = await database.db
+      .insert(matches)
+      .values(
+        await withClubs(database.db, [
+          {
+            competition: 'KNVB Beker',
+            home: false,
+            kickoffAt: first,
+            matchDate: '2026-10-25',
+            opponent: 'SV Proefdorp',
+            round: 'Tweede ronde',
+            season,
+            status: 'scheduled',
+            ...values,
+          },
+        ]),
+      )
+      .$returningId()
+
+    return inserted!.id
+  }
+
+  it('is not removed when the page does not have it, and keeps its quote', async () => {
+    const { server } = await serve({ cup: 'Het schema volgt na de loting.' })
+    const id = await addCupTie({})
+
+    await database.db.insert(matchQuotes).values({ ...quote, matchId: id })
+
+    const report = await importAt(server, first)
+
+    expect(report).toMatchObject({ kind: 'imported', matches: { added: 34, removed: 0 } })
+    expect(await database.db.select().from(matches).where(eq(matches.competition, 'KNVB Beker'))).toHaveLength(1)
+    expect(await database.db.select().from(matchQuotes)).toMatchObject([{ matchId: id, ...quote }])
+  })
+
+  it('is not removed either with only a link to the thread', async () => {
+    const { server } = await serve({ cup: 'Het schema volgt na de loting.' })
+    const thread = 'https://forum.heerenveen.org/discussion/2/verzonnen-draad'
+    const id = await addCupTie({ forumThread: thread })
+
+    await importAt(server, first)
+
+    expect(await database.db.select().from(matches).where(eq(matches.id, id))).toMatchObject([{ forumThread: thread }])
+  })
+
+  it('is removed when it has neither', async () => {
+    const { server } = await serve({ cup: 'Het schema volgt na de loting.' })
+
+    await addCupTie({})
+
+    expect(await importAt(server, first)).toMatchObject({ matches: { removed: 1 } })
+  })
+
+  it('keeps its quotes and its link when the page changes the match', async () => {
+    const { pages, server } = await serve()
+
+    await importAt(server, first)
+
+    const [match] = await database.db.select().from(matches).where(eq(matches.round, 'Speelronde 11'))
+    const thread = 'https://forum.heerenveen.org/discussion/3/verzonnen-draad'
+
+    await database.db.update(matches).set({ forumThread: thread }).where(eq(matches.id, match!.id))
+    await database.db.insert(matchQuotes).values({ ...quote, matchId: match!.id })
+    pages.programme = pages.programme.replace(
+      '|time = 18:45 uur\n|team1 = [[sc Heerenveen]]\n|score =  – \n|team2 = [[N.E.C.]]',
+      '|time = 20:00 uur\n|team1 = [[sc Heerenveen]]\n|score =  – \n|team2 = [[N.E.C.]]',
+    )
+
+    await importAt(server, later)
+
+    const [after] = await database.db.select().from(matches).where(eq(matches.id, match!.id))
+
+    expect(after).toMatchObject({ forumThread: thread })
+    expect(await database.db.select().from(matchQuotes)).toMatchObject([{ matchId: match!.id, ...quote }])
   })
 })
 

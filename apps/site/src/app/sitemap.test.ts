@@ -15,7 +15,12 @@ const { getAllReportAddresses, getClubRecords, getPlayerSlugs, getPublishedArtic
 vi.mock('../articles', () => ({ getPublishedArticles }))
 vi.mock('../database', () => ({ getDatabase: () => ({ db: {} }) }))
 vi.mock('../fans/fantest-months', async (importOriginal) => ({ ...(await importOriginal<object>()), loadArchive }))
-vi.mock('../opponents', () => ({ getClubRecords, opponentsPath: '/tegenstanders' }))
+vi.mock('../opponents', () => ({
+  clubScorersAddress: (slug: string) => `/tegenstanders/${slug}/doelpuntenmakers`,
+  clubScorersMinimum: 5,
+  getClubRecords,
+  opponentsPath: '/tegenstanders',
+}))
 vi.mock('../report-data', () => ({ getAllReportAddresses }))
 vi.mock('../player-page', () => ({ getPlayerSlugs, playerAddress: (slug: string) => `/spelers/${slug}` }))
 
@@ -45,6 +50,7 @@ const notInSitemap: string[] = [
   '/beheer/wedstrijden/kwaliteit/[seizoen]',
   '/beheer/wedstrijden/kwaliteit/formaties',
   '/beheer/wedstrijden/[id]/[[...deel]]',
+  '/beheer/wedstrijden/[id]/citaten',
   '/beheer/wedstrijden/[id]/verslag',
   '/beheer/wedstrijden/[id]/verslag/afgelopen',
   '/beheer/wedstrijden/[id]/verslag/live',
@@ -115,6 +121,8 @@ const notInSitemap: string[] = [
   '/redactie/[slug]',
   // One page for every club we played: the sitemap lists them from the database.
   '/tegenstanders/[club]',
+  // One page of scorers for every club we played five times or more (the clubs with the card).
+  '/tegenstanders/[club]/doelpuntenmakers',
   // Seizoen of a season that is over: only the current season, /wedstrijden/seizoen, is listed.
   '/wedstrijden/seizoen/[seizoen]',
   // The same for Resultaten: only the current season, /wedstrijden/resultaten, is listed.
@@ -235,6 +243,23 @@ describe('sitemap', () => {
       { url: 'https://sc.heerenveen.org/tegenstanders/fc-groningen' },
     ])
     expect(getClubRecords).toHaveBeenCalledWith('all')
+  })
+
+  it('lists the page of scorers of a club only from five played matches, the same minimum as the card', async () => {
+    vi.stubEnv('SITE_ENV', 'production')
+    getClubRecords.mockResolvedValue([
+      { played: 4, slug: 'ado-den-haag' },
+      { played: 5, slug: 'fc-groningen' },
+      { played: 30, slug: 'fc-twente' },
+    ])
+
+    expect((await sitemap()).slice(pages.length)).toEqual([
+      { url: 'https://sc.heerenveen.org/tegenstanders/ado-den-haag' },
+      { url: 'https://sc.heerenveen.org/tegenstanders/fc-groningen' },
+      { url: 'https://sc.heerenveen.org/tegenstanders/fc-groningen/doelpuntenmakers' },
+      { url: 'https://sc.heerenveen.org/tegenstanders/fc-twente' },
+      { url: 'https://sc.heerenveen.org/tegenstanders/fc-twente/doelpuntenmakers' },
+    ])
   })
 
   it('lists the page of each match that has one, as the address and nothing else', async () => {

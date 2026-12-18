@@ -2482,6 +2482,7 @@
 - **Later:** zie _Een spelersnaam mag afbreken op een spatie, ook in een tabel_ in `designsysteem.md` (5 november 2026): een naam mag toch afbreken op een spatie.
 - **Later:** zie _De doelpuntenmakers op Spelers tonen D/W waar de wedstrijden van elke speler bekend zijn_ (7 november 2026): een kaart met de kolom D/W heeft een rij per speler, dus daar vervalt het samenvoegen van spelers met evenveel doelpunten.
   De korte vormen zonder die kolom delen nog altijd één rij.
+- **Later:** zie _De kaart Doelpuntenmakers tegen een club houdt haar top 5 en linkt naar een pagina met alle spelers_ (17 december 2026, #727): de kaart op de pagina van een club blijft de korte vorm met één rij per plaats, en de pagina met alle spelers die tegen de club scoorden heeft een rij per speler.
 
 ## De wedstrijdlijsten tonen de naam van het seizoen, de kop de naam van nu
 
@@ -11272,6 +11273,7 @@
   Een pagina met meer kolommen kan de bredere hoofdkolom kiezen.
 - **Later:** zie _Een lijstpagina heeft het adres van haar thema met één Nederlands woord, ook als ze alle seizoenen telt_ (13 december 2026, #2076): het adres van een lijstpagina is dat van haar thema met één Nederlands woord erachter, zonder "alle".
   De rest van dit besluit blijft.
+- **Later:** zie _De kaart Doelpuntenmakers tegen een club houdt haar top 5 en linkt naar een pagina met alle spelers_ (17 december 2026, #727): de kaart van een club die haar lijst afkapt, heeft er ook een eigen pagina, per club en niet over alle seizoenen van een themapagina.
 
 ## De pagina Hattricks toont elke hattrick, en de kaart linkt er altijd heen
 
@@ -11977,6 +11979,19 @@
 - **Alternatieven:** de zin over de licentie weglaten op die pagina's (dan weet de lezer niet meer wat hij mag hergebruiken); TheStatsAPI ook in de samenvatting noemen (de voorwaarden vragen het niet, en de regel wordt lang op een telefoon); niets doen (de pagina zegt dan iets wat niet waar is).
 - **Later:** zie _`WikipediaCredit` heet `SourcesDisclosure`_ (17 december 2026): `WikipediaCredit` heet nu `SourcesDisclosure`; de props en het gedrag zijn gelijk.
 
+## Een bron voorstellen kan met het contactformulier, met het onderwerp al gekozen
+
+- **Datum:** 17 december 2026
+- **Besluit:** een bezoeker stelt een bron voor met het contactformulier, en niet met een eigen formulier (#100).
+  De kaart "Mis je een bron?" op `/bronnen` linkt naar `/contact?onderwerp=bron`, en het mailadres staat niet meer in die kaart.
+  `/contact` leest `?onderwerp=` en kiest dat onderwerp vooraf, alleen als de waarde in de lijst `subjects` staat.
+  Een onbekende waarde, een lege waarde of een waarde die twee keer voorkomt, wordt zonder foutmelding genegeerd.
+  De bezoeker kan het onderwerp wijzigen, en het formulier mailt en bewaart hetzelfde als altijd.
+- **Waarom:** het formulier heeft al het onderwerp, het veld voor de link, de bescherming tegen spam en de toegankelijkheid.
+  Wat een eigen formulier toevoegt, staat in de tekst van de kaart.
+  Een link vanaf een kaart bespaart de bezoeker één keuze, en een onbekende waarde mag niets breken.
+- **Alternatieven:** een eigen formulier met velden voor de feed en de reden (het doet het contactformulier dubbel); een aparte pagina `/bronnen/voorstellen`.
+
 ## Een wedstrijd op neutraal terrein telt bij geen van beide
 
 - **Datum:** 17 december 2026
@@ -12012,3 +12027,49 @@
   De vijf plekken die `ShortMatch` gebruiken, geven de waarde door: de lijst van doelpuntenmakers, de hattricks, de kaart tegen een club, de kaart met winnende doelpunten en de buren van een wedstrijd (#1855).
 - **Waarom:** `ShortMatch` zegt bij elke uitslag waar de wedstrijd was; zonder waarde zou een finale "thuis" zeggen.
 - **Alternatieven:** het woord weglaten bij neutraal (de lezer weet dan niet of hij iets mist).
+
+## Citaten van het forum hebben een eigen scherm in Beheer, bij de wedstrijd
+
+- **Datum:** 17 december 2026
+- **Besluit:** `/beheer/wedstrijden/<nummer>/citaten` (#2187) is het scherm voor de link naar de draad op het forum en voor de citaten van een wedstrijd, bereikbaar met "Citaten van het forum" in de navigatie van de wedstrijd.
+  Alleen de eigenaar en een redacteur gebruiken het (`requireRole('owner', 'editor')`).
+  - **Gegevens:** de tabel `match_quotes` (migratie `0131`) en de kolom `matches.forum_thread`.
+    Een citaat verdwijnt met zijn wedstrijd.
+    Verwijdert iemand het account dat een citaat toevoegde, dan blijft het citaat en is `added_by` leeg.
+  - **Controle op de server:** de tekst is niet leeg en niet langer dan 280 tekens, de schermnaam is niet leeg, en een adres begint met `https://forum.heerenveen.org/` en is een geldig adres zonder poort of gebruikersnaam.
+    De velden tonen elk hun eigen fout; een fout zonder veld krijgt de focus.
+  - **Hoogstens drie:** de actie sluit de rij van de wedstrijd af (`SELECT … FOR UPDATE`) voordat ze telt, dus twee redacteuren tegelijk komen niet op vier.
+  - **Logboek:** `quote.add`, `quote.remove` en `forum-thread.set`, in dezelfde transactie als de wijziging.
+    Bij het weghalen staan de tekst, de schermnaam en het adres in het logboek, zodat het terug te vinden is.
+    Een draad die niet verandert, komt niet in het logboek.
+  - **Een wedstrijd verwijderen:** wie een wedstrijd van de redactie verwijdert (`match.delete`), verliest ook zijn citaten en de link naar de draad (`onDelete: cascade`).
+    De waarschuwing noemt ze, en het logboek heeft de link en elk citaat met tekst, schermnaam en adres.
+  - **Zonder JavaScript:** de formulieren werken met server actions en een redirect naar `?gedaan=<woord>`, zoals de andere schermen.
+  - **Seed en kopie:** de seed zet bij één wedstrijd een draad en twee citaten met verzonnen namen en tekst.
+    `match_quotes` staat als `structure` in `export-plan.ts`: de kopie van acceptatie krijgt geen schermnamen.
+- **Waarom:** de citaten horen bij een wedstrijd, maar het formulier van de wedstrijd is al vol, en het verslag staat ook op een eigen scherm.
+  Een apart scherm houdt het toevoegen en weghalen van een lijst los van het opslaan van de gegevens van de wedstrijd.
+- **Alternatieven:** de citaten in het formulier van de wedstrijd (het formulier wordt een lange pagina met twee soorten opslaan); een citaat bewerken (een redacteur haalt weg en voegt toe, zoals het issue zegt).
+
+## De kaart Doelpuntenmakers tegen een club houdt haar top 5 en linkt naar een pagina met alle spelers
+
+- **Datum:** 17 december 2026
+- **Besluit:** de kaart "Doelpuntenmakers tegen …" op de pagina van een club houdt haar top 5, en heeft er onder aan een link naar een pagina met alle spelers die tegen die club scoorden (#727).
+  - **De pagina:** `/tegenstanders/<club>/doelpuntenmakers`, het adres van de pagina van de club met één Nederlands woord erachter, gebouwd met `ListPage` en `ListLink` van de lijstpagina's (#2055).
+    Een club zonder de kaart (minder dan 5 gespeelde wedstrijden met een uitslag, `hasClubScorers`), een onbekende club en een onbekende of dubbele `?competitie=` zijn "niet gevonden".
+  - **De telling:** dezelfde als die van de kaart: `meetingsOf` en `topScorersOf` van de keuze, dus de top van de pagina is de top van de kaart.
+    Elke speler heeft een rij en een gedeelde plaats staat er één keer; een rij klapt niet open.
+  - **De link op de kaart:** "Alle 12 spelers die tegen RKC Waalwijk scoorden", met de keuze van competitie.
+    Hij staat er alleen als de top 5 spelers weglaat, en niet op de afbeelding om te delen.
+  - **De sitemap:** de pagina staat erin voor elke club met minstens `clubScorersMinimum` gespeelde wedstrijden, naast de pagina van de club.
+- **Waarom:** de grens van vijf plaatsen liet spelers met één doelpunt verdwijnen, en bij een club als RKC Waalwijk scoorden er zo'n twintig één keer.
+  Zo doen de lijsten op Spelers het ook: de kaart houdt de top en linkt naar de hele lijst.
+  Alles op de kaart tonen maakt de smalle zijkolom te lang.
+- **Alternatieven:** alle spelers op de kaart tonen (de rij van spelers met één doelpunt wordt erg lang); een eigen onderdeel in het menu; de pagina en de link in twee issues (de een toont zonder de ander niets).
+- **Keuzes bij het bouwen** (17 december 2026):
+  - De pagina telt de keuze zoals de kaart en de pagina van de club dat doen, zonder `choiceFor`: een club die we alleen in de beker troffen, geeft bij de Eredivisie de zin "We hebben geen doelpuntenmakers van deze wedstrijden." en niet een andere keuze.
+  - De sitemap gebruikt het aantal gespeelde wedstrijden van de lijst met clubs.
+    Dat telt ook een gespeelde wedstrijd zonder uitslag, die `hasClubScorers` niet telt: in dat zeldzame geval staat een pagina in de sitemap die "niet gevonden" geeft.
+    Alle clubs laden voor de sitemap is te veel voor deze grens.
+  - De bezoekteller telt de pagina niet, alleen de pagina van de club zelf (`withoutCount` in `src/visits.test.ts`).
+  - De balk onder het menu markeert Tegenstanders, met een eigen route in `app/@subnav`; de balk "Op deze pagina:" is er niet, want de pagina heeft één kaart.

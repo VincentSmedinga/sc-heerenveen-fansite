@@ -1,4 +1,5 @@
 import type {
+  MatchBenchPlayer,
   MatchHeaderFact,
   MatchHeaderScorer,
   MatchPenaltyRound,
@@ -27,6 +28,11 @@ export const ourClub = 'sc Heerenveen'
 
 /** The page of a match as the properties of its components. */
 export type BuiltMatchPage = {
+  /**
+   * The players on the bench who did not come on, for each team, on shirt number. The opponent
+   * is undefined when his side of the report is not complete, like his substitutes.
+   */
+  bench: { opponent: MatchBenchPlayer[] | undefined; ours: MatchBenchPlayer[] }
   events: MatchTimelineEvent[]
   /** The pitch: our team, and the opponent's when his side of the report is complete. */
   pitch: { opponent: MatchPitchTeam | undefined; ours: MatchPitchTeam }
@@ -386,7 +392,8 @@ const added = (stoppageMinutes: null | number) => (stoppageMinutes === null ? un
 
 /**
  * What the page makes of the data, for each team: the line-up with the minutes each player
- * played, his goals and his heaviest card, and the substitutes who came on.
+ * played, his goals and his heaviest card, the substitutes who came on, and the bench that did
+ * not.
  */
 function teamOf(data: MatchPageData, byId: ReadonlyMap<number, ShownPlayer>, ours: boolean) {
   const players = [...byId.values()].filter((player) => player.ours === ours)
@@ -487,7 +494,14 @@ function teamOf(data: MatchPageData, byId: ReadonlyMap<number, ShownPlayer>, our
     ]
   })
 
-  return { starters, substitutes }
+  const cameOn = new Set(data.substitutions.map((substitution) => substitution.inId))
+  // Shirt numbers from low to high, a player without one last, equal numbers as in the report.
+  const bench = players
+    .filter((player) => !player.starter && !cameOn.has(player.id))
+    .toSorted((a, b) => (a.shirtNumber ?? Infinity) - (b.shirtNumber ?? Infinity))
+    .map((player) => ({ name: player.name, shirtNumber: player.shirtNumber }) satisfies MatchBenchPlayer)
+
+  return { bench, starters, substitutes }
 }
 
 const kickResults = { gestopt: 'saved', naast: 'missed', raak: 'scored' } as const
@@ -508,6 +522,7 @@ export function buildMatchPage(data: MatchPageData): BuiltMatchPage {
   const scoreBarAgrees = scoreBar.length === known.length && (data.complete || goalsAddUp(scoreBar, data))
 
   return {
+    bench: { opponent: data.opponentComplete ? theirs.bench : undefined, ours: ours.bench },
     // The score after a goal needs every goal: each has a player, and the score is certain
     // (`isScoreCertain`).
     events: eventsOf(data, byId, known.length === data.goals.length && isScoreCertain(data.goals, data)),

@@ -77,8 +77,8 @@ describe('the page Onze bronnen', () => {
       expect(content).toMatch(/<span class="hf-icon-tail">[^<]*<svg aria-hidden="true" class="hf-icon"/)
       expect(content).toContain('<path d="M9.5 2.5h4v4"></path>')
     }
-    // The other three icons are the envelopes in two cards and the icon of the newsletter link.
-    expect(html.match(/<svg /g)).toHaveLength(7)
+    // The other two: the envelope in the card for sources, and the newsletter link's icon.
+    expect(html.match(/<svg /g)).toHaveLength(6)
   })
 
   it('invites visitors to subscribe to the newsletter of the LC, with the icon for a link to another site behind the link', async () => {
@@ -97,13 +97,13 @@ describe('the page Onze bronnen', () => {
     expect(withoutIcons(content ?? '')).toBe('schrijf je snel in')
   })
 
-  it('draws the envelope in front of the address in both cards, hidden from screen readers', async () => {
+  it('draws the envelope in front of the address in the card for sources, and only there', async () => {
     vi.mocked(getSources).mockResolvedValue(sources)
 
     const html = await render()
     const mailLinks = [...html.matchAll(/<a href="mailto:([^"]*)">(.*?)<\/a>/g)]
 
-    expect(mailLinks.map(([, address]) => address)).toEqual(['fansite@heerenveen.org', 'fansite@heerenveen.org'])
+    expect(mailLinks.map(([, address]) => address)).toEqual(['fansite@heerenveen.org'])
     for (const [, , content] of mailLinks) {
       expect(content).toMatch(
         /^<span class="hf-icon-head"><svg aria-hidden="true" class="hf-icon"[^>]*>.*<\/svg>f<\/span>ansite@heerenveen\.org$/,
@@ -111,8 +111,23 @@ describe('the page Onze bronnen', () => {
       expect(content).toContain('<path d="m2.5 5 5.5 4 5.5-4"></path>')
     }
     expect(
-      withoutIcons(html).match(/<a href="mailto:fansite@heerenveen\.org">fansite@heerenveen\.org<\/a>/g),
-    ).toHaveLength(2)
+      html.match(/<section class="hf-card hf-card-strong" aria-labelledby="uitgever">.*?<\/section>/)?.[0],
+    ).toContain('href="mailto:fansite@heerenveen.org"')
+  })
+
+  it('sends visitors who miss a source to the contact form, with the subject chosen, in one link', async () => {
+    vi.mocked(getSources).mockResolvedValue(sources)
+
+    const card = (await render()).match(
+      /<section class="hf-card hf-card-soft" aria-labelledby="voorstellen">.*?<\/section>/,
+    )?.[0]
+
+    expect(card).toContain(
+      '<p>Schrijft een medium over sc Heerenveen en staat het hier nog niet? Vertel het ons in <a href="/contact?onderwerp=bron">het contactformulier</a>: de naam van de bron, de website, de feed of de podcast als die er is, en waarom de bron past.</p>',
+    )
+    expect(card?.match(/<a /g)).toHaveLength(1)
+    expect(card).not.toContain('mailto:')
+    expect(card).not.toContain('fansite@heerenveen.org')
   })
 
   it('is the one main of the page, with the h1 alone in its cell and a card in a cell for each kind under it, and a section with three coloured cards', async () => {
@@ -150,7 +165,7 @@ describe('the page Onze bronnen', () => {
 
     expect(html).toContain('hf-card-soft" aria-labelledby="voorstellen"')
     expect(html).toContain('hf-card-strong" aria-labelledby="uitgever"')
-    expect(html.match(/href="mailto:fansite@heerenveen\.org"/g)).toHaveLength(2)
+    expect(html.match(/href="mailto:fansite@heerenveen\.org"/g)).toHaveLength(1)
   })
 
   it('makes each heading a link to itself, with a Dutch anchor for the kind and for the three cards', async () => {

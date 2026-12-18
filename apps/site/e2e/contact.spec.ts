@@ -51,6 +51,27 @@ test.describe('without JavaScript', () => {
     expect(mailsWith('zonder-javascript')).toHaveLength(1)
   })
 
+  test('has the subject "Een bron voorstellen" chosen after the link on /bronnen, and mails it', async ({ page }) => {
+    await page.goto('/bronnen')
+    await page.getByRole('link', { name: 'het contactformulier' }).click()
+
+    await expect(page).toHaveURL(/\/contact\?onderwerp=bron$/)
+    await expect(page.getByLabel('Onderwerp')).toHaveValue('bron')
+
+    await page.getByLabel('E-mailadres').fill('jan')
+    await page.getByRole('button', { name: 'Versturen' }).click()
+    await expect(page.getByRole('region', { name: 'Er is iets mis' })).toBeVisible()
+    await expect(page.getByLabel('Onderwerp')).toHaveValue('bron')
+
+    await page.goto('/contact?onderwerp=bron')
+    await page.getByLabel('E-mailadres').fill('jan@example.org')
+    await page.getByLabel('Bericht', { exact: true }).fill('Een bron die ontbreekt. voorgesteld-zonder-javascript')
+    await page.getByRole('button', { name: 'Versturen' }).click()
+
+    await expect(page).toHaveURL(/\/contact\/verstuurd$/)
+    expect(mailsWith('voorgesteld-zonder-javascript')[0]).toMatch(/^Subject: Contact: Een bron voorstellen$/m)
+  })
+
   test('shows the errors in text, keeps what was filled in, and sends nothing', async ({ page }) => {
     await page.goto('/contact')
     await page.getByLabel('E-mailadres').fill('jan')

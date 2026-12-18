@@ -29,8 +29,8 @@ export function RemoveMatchForm({
   return (
     <Disclosure open={state.error === undefined ? undefined : true} summary="Wedstrijd verwijderen">
       <Text>
-        Dit verwijdert de wedstrijd met zijn doelpunten, zijn verslag en zijn invoer. Het kan niet terug. Alleen een
-        wedstrijd die de redactie toevoegde, kan weg.
+        Dit verwijdert de wedstrijd met zijn doelpunten, zijn verslag, zijn invoer, zijn citaten van het forum en de
+        link naar de draad. Het kan niet terug. Alleen een wedstrijd die de redactie toevoegde, kan weg.
       </Text>
       <Form action={formAction}>
         <Field

@@ -1,7 +1,7 @@
 # @fansite/site
 
 De site van de sc Heerenveen Fansite.
-De site heeft deze pagina's, en een pagina per tegenstander: de homepage met het nieuwste artikel van de redactie, de nieuwste koppen, de wedstrijden en het forum, `/nieuws` met alle koppen en een filter per bron, `/wedstrijden` met het programma, de uitslagen en de stand, de zes themapagina's van Wedstrijden met de cijfers over de wedstrijden (zoals `/wedstrijden/resultaten`), `/spelers` met de selectie, `/spelers/doelpunten` met de doelpunten van de spelers en `/spelers/speeltijd` met de minuten, assists, wissels en kaarten uit de verslagen en `/spelers/historie` met wat alle seizoenen vertellen, `/tegenstanders` met de onderlinge resultaten (en een pagina per club), `/nieuws/podcasts` met de afleveringen van de podcasts, `/nieuws/zoeken` om te zoeken in onze koppen, `/spelers/zoeken` om een speler op zijn naam te zoeken, `/redactie` met alle artikelen van de redactie, tien per pagina, `/bronnen` met de bronnen uit het register, `/over-ons` over de site, `/privacy` met de privacyverklaring, `/contact` met het contactformulier, en `/updates` met wat er per versie veranderd is, met een RSS-feed.
+De site heeft deze pagina's, en een pagina per tegenstander: de homepage met het nieuwste artikel van de redactie, de nieuwste koppen, de wedstrijden en het forum, `/nieuws` met alle koppen en een filter per bron, `/wedstrijden` met het programma, de uitslagen en de stand, de zes themapagina's van Wedstrijden met de cijfers over de wedstrijden (zoals `/wedstrijden/resultaten`), `/spelers` met de selectie, `/spelers/doelpunten` met de doelpunten van de spelers en `/spelers/speeltijd` met de minuten, assists, wissels en kaarten uit de verslagen en `/spelers/historie` met wat alle seizoenen vertellen, `/tegenstanders` met de onderlinge resultaten (en een pagina per club), `/nieuws/podcasts` met de afleveringen van de podcasts, `/nieuws/zoeken` om te zoeken in onze koppen, `/spelers/zoeken` om een speler op zijn naam te zoeken, `/redactie` met alle artikelen van de redactie, tien per pagina, `/bronnen` met de bronnen uit het register, `/over-ons` over de site, `/privacy` met de privacyverklaring, `/contact` met het contactformulier (`?onderwerp=bron` kiest het onderwerp "Een bron voorstellen" vooraf, zoals de kaart op `/bronnen` doet), en `/updates` met wat er per versie veranderd is, met een RSS-feed.
 De andere pagina's komen met de volgende issues.
 De keuzes over de site staan in [`docs/beslissingen/site.md`](../../docs/beslissingen/site.md).
 
@@ -791,7 +791,7 @@ De kaart heeft een kolom D/W, de doelpunten per wedstrijd, alleen als voor elke 
 De regel: elke gespeelde wedstrijd die de kaart telt is van de Eredivisie of de KNVB Beker (bij Alles dus niet in een seizoen met een gespeelde wedstrijd van de play-offs of van Europa), elke speler heeft minstens één optreden in die competities, en zijn doelpunten in de selectietabel zijn die van de kaart.
 De cijfers zijn er alleen voor een paar seizoenen, dus de kolom ook.
 De kaart op de pagina van een club heeft de kolom ook niet.
-De pagina van een club heeft er een korte vorm van, de eerste vijf plaatsen (`topFiveOf` in `src/matches.ts`, met spelers met evenveel doelpunten op één rij).
+De pagina van een club heeft er een korte vorm van, de eerste vijf plaatsen (`topFiveOf` in `src/matches.ts`, met spelers met evenveel doelpunten op één rij), en linkt naar een pagina met alle spelers die tegen de club scoorden (zie _De pagina met alle doelpuntenmakers tegen een club_).
 
 - **De lijst:** `topScorersOf` in `src/matches.ts` telt de doelpunten uit de doelpuntenmakers die bij de wedstrijden horen (`match_goals`), dus er is geen eigen vraag voor.
   Een strafschop telt mee; een eigen doelpunt niet, ook niet dat van een tegenstander dat voor ons telt, en een doelpunt van de tegenstander ook niet.
@@ -847,6 +847,7 @@ Een lijst over alle seizoenen waarvan een kaart op een themapagina alleen het be
 - Een lijst onder Resultaten, Doelpunten of Rondom die alle seizoenen telt, heeft geen `alle` in haar adres.
   Haar route in `app/@subnav` geeft de balk daarom zelf `allSeasonsSlug` als seizoen, zodat die "Alle seizoenen" aanhoudt.
 - Een nieuwe lijstpagina staat in `src/pages.ts` en in de lijst van `e2e/pages.spec.ts`.
+  Een lijstpagina per club (`/tegenstanders/<club>/doelpuntenmakers`, #727) staat niet in `src/pages.ts` maar in de sitemap, die haar uit de lijst met clubs haalt, en in de lijst van `e2e/pages.spec.ts`.
 
 ### Doelpunten van de spelers
 
@@ -1090,6 +1091,8 @@ Ze heeft acht delen:
   De kaart is er alleen als we minstens 5 gespeelde wedstrijden met een uitslag tegen de club hebben, in alle competities samen (`hasClubScorers` en `clubScorersMinimum` in `src/opponents.ts`), ongeacht de schakelaar.
   Bij minder dan 5 is hij er niet, zonder zin die zegt waarom.
   De lijst zelf telt de wedstrijden van de schakelaar, dus bij Eredivisie kan hij korter zijn of leeg, en dan staat er "We hebben geen doelpuntenmakers van deze wedstrijden." in plaats van de tabel.
+  Laat de top 5 spelers weg, dan is de laatste regel van de kaart de link "Alle 12 spelers die tegen RKC Waalwijk scoorden" (`ListLink`, #727), met de keuze van competitie en niet op de afbeelding om te delen.
+  Het aantal is dat van "De top 5 van 12 spelers die scoorden".
 - De kaart "Nieuws over …" op het zachte vlak, na de kaarten met cijfers en vóór het stadion (`ClubNewsCard` in `src/OpponentViews.tsx`, het anker `#nieuws`): de nieuwste vijf koppen die de club noemen (`clubNewsLimit`), nieuwste eerst, elk als `NewsItem` met de kop als link, de bron en de tijd, en "voor abonnees" bij een betaalmuur.
   Er is geen inleiding, geen foto, geen afbeeldingsknop en geen link naar meer nieuws.
   De koppen komen uit `listClubNews` in `@fansite/db` (`getClubNews` in `src/opponents.ts`, vijf minuten onthouden): de koppen die `listRecentItems` ook zou geven (bronnen die aanstaan, geen podcast, niet verborgen, relevant, niet van na nu), met een rij in `item_clubs` onder een van de namen van de club (`clubNamesOf`: de naam nu, de andere schrijfwijzen, de eigen lijst met namen en de naam in elke wedstrijd), zodat een kop met de oude naam ook telt.
@@ -1124,6 +1127,22 @@ De cache heeft twee sleutels voor de lijst en per club een sleutel, pas nadat de
 De bronvermelding onderaan noemt de pagina's van Wikipedia van alle seizoenen in de cijfers (`listAllWikipediaPages`).
 De lijst staat in `src/pages.ts`, dus in de sitemap en de bezoekteller; elke clubpagina staat ook in de sitemap en telt onder zijn eigen adres mee, nadat de database heeft bevestigd dat de club bestaat (`isClubSlug`).
 `pnpm test:a11y` gebruikt de verzonnen wedstrijden van de seed: `testdorp-fc` is een club uit de competitie (we speelden er alleen thuis tegen, dus zonder kaart Stadion, en met de kaarten Resultaten sinds en De plek van … en de onze), `voorbeeld-united` een club met twee namen van zijn stadion en `fc-maquette` een club uit de beker.
+
+### De pagina met alle doelpuntenmakers tegen een club
+
+`/tegenstanders/<club>/doelpuntenmakers` (#727, `app/tegenstanders/[club]/doelpuntenmakers`, de opbouw in `app/tegenstanders/[club]/club-scorers-page.tsx`) toont elke speler van sc Heerenveen die tegen de club scoorde.
+Ze is een lijstpagina (`ListPage`, zie _Lijstpagina's_) en de kaart "Doelpuntenmakers tegen …" op de pagina van de club linkt ernaartoe.
+
+- De kop is "Doelpuntenmakers tegen RKC Waalwijk", met eronder "20 spelers scoorden tegen RKC Waalwijk, in alle competities." (bij één speler: "1 speler scoorde tegen …").
+  De link terug gaat naar `#doelpuntenmakers` op de pagina van de club, met de keuze van competitie.
+- De pagina telt zoals de kaart: `meetingsOf` en `topScorersOf` van de keuze, dus de top van de pagina is de top van de kaart.
+  Elke speler heeft een rij (`onePlayerPlace` in `src/MatchViews.tsx`), een gedeelde plaats staat er één keer, en een rij klapt niet open.
+  Onder de tabel staat, bij onvolledige gegevens, "Van X van de Y wedstrijden kennen we de doelpuntenmakers niet."
+  Zonder doelpuntenmaker in de keuze blijven de link terug en de keuze staan, en zegt de kaart "We hebben geen doelpuntenmakers van deze wedstrijden."
+- Een club zonder de kaart (`hasClubScorers`), een slug die geen club heeft en een onbekende of dubbele `?competitie=` geven "niet gevonden".
+- De pagina staat in de sitemap voor elke club met minstens `clubScorersMinimum` gespeelde wedstrijden (`src/app/sitemap.ts`).
+  De balk onder het menu markeert Tegenstanders (een eigen route in `app/@subnav/tegenstanders/[club]/doelpuntenmakers`).
+- `pnpm test:a11y` ziet haar bij `testdorp-fc`: `e2e/older-meetings.ts` geeft de oudere wedstrijden tegen die club scorers, zodat negen spelers scoorden en de top 5 er een weglaat.
 
 ## De keuze van de competitie
 
@@ -1652,6 +1671,13 @@ Wat een redacteur ziet en verwacht, staat in [`docs/wedstrijden-invullen.md`](..
 - Een reden bij een invoer of een weghaalactie mag leeg (#1186): dan staat er geen reden in het logboek, en de pagina toont geen regel "Reden".
   Een invoer zonder verschil, en "weghalen" zonder invoer, schrijven niets.
 - Een wijziging van Wikipedia die voor de wedstrijd wachtte in `match_changes`, vervalt bij een invoer.
+- `/beheer/wedstrijden/<nummer>/citaten` (`src/app/beheer/wedstrijden/[id]/citaten`, #2187) is het scherm voor de link naar de draad op het forum en voor de citaten van forumleden, bereikbaar met "Citaten van het forum" bij de wedstrijd.
+  Alleen de eigenaar en een redacteur gebruiken het.
+  `src/beheer/quote-form.ts` controleert wat het formulier stuurt, altijd opnieuw op de server (de tekst hoogstens 280 tekens, de schermnaam, een adres op `https://forum.heerenveen.org/`).
+  `src/beheer/match-quotes.ts` voegt toe (`addQuote`), haalt weg (`removeQuote`) en zet de draad (`setForumThread`), elk in één transactie met een regel `quote.add`, `quote.remove` of `forum-thread.set` in het logboek.
+  `addQuote` sluit de rij van de wedstrijd af voordat het telt, zodat er ook bij twee redacteuren tegelijk hoogstens drie citaten komen.
+  De knoppen "Haal weg" noemen de schermnaam en het begin van het citaat in hun naam.
+  De pagina van de wedstrijd toont de citaten pas met #2188.
 - Zolang minstens één wedstrijd een markering heeft, zetten de pagina's met de volledige bronvermelding (`SourceCredit`, `OpponentsCredit`) in de uitklap van die bronvermelding de zin "Enkele gegevens heeft onze redactie zelf ingevuld of aangepast." (`edited` van `SourcesDisclosure`).
   De vlag komt uit `hasEditedMatches` en is zo vers als de gegevens van het seizoen.
 

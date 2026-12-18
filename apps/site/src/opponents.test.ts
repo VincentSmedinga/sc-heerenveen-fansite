@@ -15,6 +15,7 @@ import {
   clubNameViewsOf,
   clubPlacesOf,
   clubQuery,
+  clubScorersAddress,
   clubScorersMinimum,
   daysBetween,
   earlierNames,
@@ -119,6 +120,12 @@ describe('meetingsOf', () => {
 
   it('leaves out a match that is played but has no score', () => {
     expect(meetingsOf([match(null, null)], 'all')).toEqual([])
+  })
+})
+
+describe('clubScorersAddress', () => {
+  it('is the page of the club with one word behind it', () => {
+    expect(clubScorersAddress('rkc-waalwijk')).toBe('/tegenstanders/rkc-waalwijk/doelpuntenmakers')
   })
 })
 

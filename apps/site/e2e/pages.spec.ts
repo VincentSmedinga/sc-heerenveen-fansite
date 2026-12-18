@@ -9,7 +9,15 @@ import { editorsQuizId } from './fantest'
 import { heldMatchId, statSeasonSlug } from './held-changes'
 import { incompleteReportPath } from './incomplete-report'
 import { liveReportMatchId, liveReportPath } from './live-report'
-import { cupReportMatchId, cupReportPath, matchId, playedMatchId, previewPath, reportPath } from './matches'
+import {
+  cupReportMatchId,
+  cupReportPath,
+  matchId,
+  playedMatchId,
+  previewPath,
+  quotedMatchId,
+  reportPath,
+} from './matches'
 import { mergePair, playerPages } from './persons'
 import { squadPlayerId } from './players'
 import { lineUpSeasonSlug } from './season-line-ups'
@@ -29,7 +37,8 @@ import { lineUpSeasonSlug } from './season-line-ups'
 // the report that is still being filled in (see incomplete-report.ts), and `{liveReport}` and
 // `{liveMatch}` for the page and the number of the made-up match that is being played (see
 // live-report.ts), and `{preview}` for the page of the made-up match that has not begun and has
-// no report, the Voorbeschouwing (see matches.ts).
+// no report, the Voorbeschouwing (see matches.ts), and `{quotedMatch}` for the number of the
+// made-up match that has a link to a forum thread and two made-up quotes (see matches.ts).
 const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/', status: 200 },
   // The news archive: all sources, one source, more sources, the second page (the made-up
@@ -264,6 +273,14 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/tegenstanders?competitie=onzin', status: 404 },
   { path: '/tegenstanders/testdorp-fc', status: 200 },
   { path: '/tegenstanders/testdorp-fc?competitie=eredivisie', status: 200 },
+  // The page with every player who scored against a club (#727): Testdorp FC has more than
+  // five, with and without the choice, a club without the card (Voorbeeld United has four
+  // matches) and an address that is not known.
+  { path: '/tegenstanders/testdorp-fc/doelpuntenmakers', status: 200 },
+  { path: '/tegenstanders/testdorp-fc/doelpuntenmakers?competitie=eredivisie', status: 200 },
+  { path: '/tegenstanders/testdorp-fc/doelpuntenmakers?competitie=onzin', status: 404 },
+  { path: '/tegenstanders/voorbeeld-united/doelpuntenmakers', status: 404 },
+  { path: '/tegenstanders/bestaat-niet/doelpuntenmakers', status: 404 },
   { path: '/tegenstanders/testdorp-fc?waar=thuis', status: 200 },
   { path: '/tegenstanders/testdorp-fc?competitie=eredivisie&waar=uit', status: 200 },
   { path: '/tegenstanders/testdorp-fc?waar=onzin', status: 200 },
@@ -529,6 +546,15 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { admin: 'editor', path: '/beheer/wedstrijden/{played}/verslag/plakken', status: 200 },
   { admin: 'editor', path: '/beheer/wedstrijden/{match}/verslag/plakken', status: 404 },
   { admin: 'author', path: '/beheer/wedstrijden/{played}/verslag/plakken', status: 404 },
+  // The quotes of forum members at a match (#2187): a match without quotes, and
+  // `{quotedMatch}`, the match of the seed that has a link to a thread and two made-up quotes.
+  // A match that doesn't exist says "niet gevonden", and so does an author.
+  { admin: 'editor', path: '/beheer/wedstrijden/{match}/citaten', status: 200 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{quotedMatch}/citaten', status: 200 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{match}/citaten?gedaan=toegevoegd', status: 200 },
+  { admin: 'editor', path: '/beheer/wedstrijden/{played}/citaten?gedaan=draad-opgeslagen', status: 200 },
+  { admin: 'editor', path: '/beheer/wedstrijden/999999/citaten', status: 404 },
+  { admin: 'author', path: '/beheer/wedstrijden/{match}/citaten', status: 404 },
   { admin: 'editor', path: '/beheer/wedstrijden/{match}/verslag', status: 404 },
   { admin: 'editor', path: '/beheer/wedstrijden/999999/verslag', status: 404 },
   { admin: 'author', path: '/beheer/wedstrijden/{played}/verslag', status: 404 },
@@ -719,6 +745,7 @@ async function withNumbers(path: string) {
         .replace('{liveReport}', path.includes('{liveReport}') ? await liveReportPath() : '{liveReport}')
         .replace('{liveMatch}', path.includes('{liveMatch}') ? String(await liveReportMatchId()) : '{liveMatch}')
         .replace('{cupMatch}', path.includes('{cupMatch}') ? String(await cupReportMatchId()) : '{cupMatch}')
+        .replace('{quotedMatch}', path.includes('{quotedMatch}') ? String(await quotedMatchId()) : '{quotedMatch}')
         .replace('{player}', path.includes('{player}') ? String(await squadPlayerId()) : '{player}')
         .replaceAll('{person}', path.includes('{person}') ? String((await mergePair()).person) : '{person}')
         .replace('{otherPerson}', path.includes('{otherPerson}') ? String((await mergePair()).other) : '{otherPerson}')

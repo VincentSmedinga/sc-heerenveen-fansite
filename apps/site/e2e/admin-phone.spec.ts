@@ -5,7 +5,7 @@ import { articleIdOf, testArticles } from './articles'
 import { clubPair } from './club-pair'
 import { earlierSeasonSlug } from './earlier-season'
 import { heldMatchId, statSeasonSlug } from './held-changes'
-import { cupReportMatchId, matchId, playedMatchId } from './matches'
+import { cupReportMatchId, matchId, playedMatchId, quotedMatchId } from './matches'
 import { mergePair } from './persons'
 import { squadPlayerId } from './players'
 
@@ -31,6 +31,8 @@ const screens = [
   '/beheer/wedstrijden/{played}/verslag',
   '/beheer/wedstrijden/{cupMatch}/verslag',
   '/beheer/wedstrijden/{played}/verslag/plakken',
+  '/beheer/wedstrijden/{match}/citaten',
+  '/beheer/wedstrijden/{quotedMatch}/citaten',
   '/beheer/spelers',
   `/beheer/spelers/nieuw?seizoen=${statSeasonSlug()}&q=e`,
   '/beheer/spelers/{player}',
@@ -75,6 +77,7 @@ async function withNumbers(path: string) {
     .replace('{held}', path.includes('{held}') ? String(await heldMatchId()) : '')
     .replace('{played}', path.includes('{played}') ? String(await playedMatchId()) : '')
     .replace('{cupMatch}', path.includes('{cupMatch}') ? String(await cupReportMatchId()) : '')
+    .replace('{quotedMatch}', path.includes('{quotedMatch}') ? String(await quotedMatchId()) : '')
     .replace('{player}', path.includes('{player}') ? String(await squadPlayerId()) : '')
     .replace('{person}', path.includes('{person}') ? String((await mergePair()).person) : '')
     .replace('{otherPerson}', path.includes('{otherPerson}') ? String((await mergePair()).other) : '')

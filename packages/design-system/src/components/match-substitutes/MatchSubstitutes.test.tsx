@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import { type MatchSubstitute, MatchSubstitutes, substituteSentence } from './MatchSubstitutes'
+import { benchSentence, type MatchSubstitute, MatchSubstitutes, substituteSentence } from './MatchSubstitutes'
 
 const name = (surname: string, givenName?: string) => ({ givenName, surname })
 
@@ -246,5 +246,88 @@ describe('MatchSubstitutes', () => {
     expect(links[0]?.querySelector('.hf-visually-hidden')?.textContent).toBe(substituteSentence(kuipers))
     // Nothing focusable stands inside the hidden drawing.
     expect(container.querySelector('[aria-hidden] a')).toBeNull()
+  })
+})
+
+describe('benchSentence', () => {
+  it('says the name and the shirt number', () => {
+    expect(benchSentence({ name: name('Jansen', 'Jan'), shirtNumber: 12 })).toBe('Jan Jansen, rugnummer 12')
+  })
+
+  it('has no word about the number for a player without one', () => {
+    expect(benchSentence({ name: name('Jansen', 'Jan'), shirtNumber: null })).toBe('Jan Jansen')
+  })
+})
+
+describe('the bench that did not come on', () => {
+  const bench = [
+    { name: name('Proefveld', 'Ties'), shirtNumber: 16 },
+    { name: { ...name('Nepper', 'Gerrit'), href: '/spelers/gerrit-nepper' }, shirtNumber: 21 },
+    { name: name('Schijn'), shirtNumber: null },
+  ]
+
+  const renderBench = (props: Partial<Parameters<typeof MatchSubstitutes>[0]> = {}) =>
+    render(
+      <MatchSubstitutes bench={bench} headingLevel={3} ours substitutes={[kuipers]} team="sc Heerenveen" {...props} />,
+    )
+
+  it('is a list named "Op de bank <team>" with a label and a line for each player, in the order given', () => {
+    const { container } = renderBench()
+    const list = container.querySelector('ul[aria-label="Op de bank sc Heerenveen"]')
+
+    expect(container.querySelector('.hf-match-substitutes-bench-label')?.textContent).toBe('Op de bank')
+    expect(
+      [...(list?.querySelectorAll('li') ?? [])].map((item) => item.querySelector('.hf-visually-hidden')?.textContent),
+    ).toEqual(['Ties Proefveld, rugnummer 16', 'Gerrit Nepper, rugnummer 21', 'Schijn'])
+  })
+
+  it('stands after the substitutes and has no disc, ring or minutes', () => {
+    const { container } = renderBench()
+    const bench$ = container.querySelector('.hf-match-substitutes-bench')
+
+    expect(bench$?.previousElementSibling?.getAttribute('aria-label')).toBe('Wissels sc Heerenveen')
+    expect(bench$?.querySelector('.hf-pitch-player-disc, .hf-pitch-player-ring')).toBeNull()
+    expect(bench$?.textContent).not.toMatch(/erin|voor/)
+  })
+
+  it('draws a player without a shirt number with an empty number and no word about it', () => {
+    const { container } = renderBench()
+    const last = container.querySelectorAll('.hf-match-substitutes-bench li')[2]
+
+    expect(last?.querySelector('.hf-match-substitutes-bench-number')?.textContent).toBe('')
+    expect(last?.textContent).not.toMatch(/rugnummer|null/)
+  })
+
+  it('links a player with a page, and not one without', () => {
+    const { container } = renderBench()
+    const links = container.querySelectorAll('.hf-match-substitutes-bench a')
+
+    expect(links).toHaveLength(1)
+    expect(links[0]?.getAttribute('href')).toBe('/spelers/gerrit-nepper')
+  })
+
+  it('hides the drawing from a screen reader', () => {
+    const { container } = renderBench()
+
+    expect(container.querySelector('.hf-match-substitutes-bench-label')?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelector('.hf-match-substitutes-bench-line')?.getAttribute('aria-hidden')).toBe('true')
+  })
+
+  it('says "Geen wissels." above the bench of a team that has only a bench', () => {
+    const { container } = renderBench({ substitutes: [] })
+
+    expect(container.querySelector('.hf-match-substitutes-none')?.textContent).toBe('Geen wissels.')
+    expect(container.querySelector('.hf-match-substitutes-bench')).not.toBeNull()
+  })
+
+  it.each([undefined, []])('is the same as without a bench for %j', (given) => {
+    const without = render(<MatchSubstitutes headingLevel={3} ours substitutes={[kuipers]} team="sc Heerenveen" />)
+    const withEmpty = renderBench({ bench: given })
+
+    // The ids that React makes for the clip paths differ for each render.
+    const plain = (html: string) => html.replaceAll(/_r_[a-z0-9]+_/gu, '_id_')
+
+    expect(plain(withEmpty.container.innerHTML)).toBe(plain(without.container.innerHTML))
+    expect(withEmpty.container.textContent).not.toContain('Op de bank')
   })
 })

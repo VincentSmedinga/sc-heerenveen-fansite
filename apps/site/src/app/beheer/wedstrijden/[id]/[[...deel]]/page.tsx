@@ -28,7 +28,14 @@ import {
   MatchSavePanel,
   wholeFormId,
 } from '#src/app/beheer/wedstrijden/MatchForm'
-import { backPathOf, matchesPath, matchPartPath, matchPath, reportPath } from '#src/app/beheer/wedstrijden/paths'
+import {
+  backPathOf,
+  matchesPath,
+  matchPartPath,
+  matchPath,
+  quotesPath,
+  reportPath,
+} from '#src/app/beheer/wedstrijden/paths'
 import { RemoveEntryForm } from '#src/app/beheer/wedstrijden/RemoveEntryForm'
 import { RemoveMatchForm } from '#src/app/beheer/wedstrijden/RemoveMatchForm'
 import { toolbarAreas } from '#src/beheer/areas'
@@ -211,6 +218,7 @@ export default async function MatchPage({ params, searchParams }: Props) {
       label: pageLabels[shown],
     })),
     ...(mayHaveReport(match, now) ? [{ href: reportPath(match.id), label: 'Verslag' }] : []),
+    { href: quotesPath(match.id), label: 'Citaten van het forum' },
     ...(waiting
       ? [
           {

@@ -1,7 +1,7 @@
 import { connect } from '@fansite/db/client'
 import { clubs, matches, matchReports } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
-import { and, asc, desc, eq, gt, isNull, or } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, isNotNull, isNull, or } from 'drizzle-orm'
 
 import { databaseEnv, loopback } from './articles'
 import { earlierSeason } from './earlier-season'
@@ -182,6 +182,38 @@ export async function previewPath() {
     }
 
     return `/wedstrijden/${season.replace('/', '-')}/${row.matchDate}-${row.slug}`
+  } finally {
+    await close()
+  }
+}
+
+/**
+ * The number of the made-up match of this season that has the made-up link to a forum thread
+ * and two made-up quotes (#2187), for the screen of the quotes in the admin. Like `matchId`, it
+ * only reads a database on this computer.
+ */
+export async function quotedMatchId() {
+  const { DATABASE_URL } = databaseEnv()
+
+  if (!loopback.has(new URL(DATABASE_URL).hostname)) {
+    throw new Error('The checks of the matches only read a database on this computer.')
+  }
+
+  const { close, db } = connect(DATABASE_URL)
+
+  try {
+    const [row] = await db
+      .select({ id: matches.id })
+      .from(matches)
+      .where(and(eq(matches.season, seasonOf(new Date())), isNotNull(matches.forumThread)))
+      .orderBy(asc(matches.id))
+      .limit(1)
+
+    if (row === undefined) {
+      throw new Error('There is no made-up match with quotes in the database. Did the global setup run?')
+    }
+
+    return row.id
   } finally {
     await close()
   }
