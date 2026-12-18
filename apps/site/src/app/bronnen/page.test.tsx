@@ -239,10 +239,13 @@ describe('the page Onze bronnen', () => {
 
     const html = withoutIcons(await render())
 
+    expect(html).toContain('<li><a href="https://www.youtube.com">Sportcast (Omrop Fryslân)</a></li>')
     expect(html).toContain(
-      '<li><a href="https://www.youtube.com">Sportcast (Omrop Fryslân)</a> – de afleveringen komen van YouTube. Lees de <a href="https://www.youtube.com/t/terms">gebruiksvoorwaarden van YouTube</a>.</li>',
+      '<p>De afleveringen van de Sportcast komen van YouTube. Lees de <a href="https://www.youtube.com/t/terms">voorwaarden van YouTube</a>.</p>',
     )
     expect(html.match(/YouTube/g)).toHaveLength(2)
+    // A word that long does not fit a narrow window with the text at 200%.
+    expect(html).not.toContain('gebruiksvoorwaarden')
   })
 
   it('has the Sportcast among the podcasts with the real sources', async () => {

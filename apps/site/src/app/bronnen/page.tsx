@@ -71,19 +71,18 @@ export default async function SourcesPage() {
                     <Link href={websiteOf(source)} icon="external-link">
                       {source.name}
                     </Link>
-                    {isYoutubeSource(source) && (
-                      <>
-                        {' '}
-                        – de afleveringen komen van YouTube. Lees de{' '}
-                        <Link href={youtubeTermsHref} icon="external-link">
-                          gebruiksvoorwaarden van YouTube
-                        </Link>
-                        .
-                      </>
-                    )}
                   </List.Item>
                 ))}
               </List>
+              {sources.some(isYoutubeSource) && (
+                <Text>
+                  De afleveringen van de Sportcast komen van YouTube. Lees de{' '}
+                  <Link href={youtubeTermsHref} icon="external-link">
+                    voorwaarden van YouTube
+                  </Link>
+                  .
+                </Text>
+              )}
             </Card>
           </Page.Cell>
         ))}
