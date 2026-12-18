@@ -25,9 +25,11 @@ import { FjouwerCrowdCard, readFjouwerCard } from '#src/FjouwerCrowdCard'
 import { LiveRefresh, LiveState } from '#src/LiveRefresh'
 import { matchMoment } from '#src/match-format'
 import { getMatchNeighbours } from '#src/match-neighbours'
+import { readMatchQuotes } from '#src/match-quotes-read'
 import { sourceOf } from '#src/match-sources'
 import { getEditorSources, getLeagueResults, getMatchData, type MatchData } from '#src/matches'
 import { MatchCourseCards, MatchLineupCard, MatchPageHeader } from '#src/MatchPageView'
+import { MatchQuotesCard } from '#src/MatchQuotesCard'
 import {
   NewMatchRatingsCard,
   OldMatchRatingsCard,
@@ -142,10 +144,11 @@ export async function reportMetadata(seizoen: string, wedstrijd: string): Promis
  * The page of one match, built from the data of the report with the parts of `MatchPageView`:
  * the clubs with the result, the scorers and the facts, the score bar, the cards of the fans in
  * a row, the line-up on the pitch with the substitutes, and beside it the course of the match
- * in the halves and, after a shoot-out, its series. The line-up of the opponent is there when
- * its side of the report is complete, and otherwise one sentence says so. The credit closes the
- * page: it names Wikipedia for the result and the goals, and our own records for the rest. A
- * match without a page, and an address that is not one, are the page "niet gevonden".
+ * in the halves and, after a shoot-out, its series. Under the line-up stands the card of the
+ * quotes of forum members, when an editor entered any. The line-up of the opponent is there
+ * when its side of the report is complete, and otherwise one sentence says so. The credit
+ * closes the page: it names Wikipedia for the result and the goals, and our own records for the
+ * rest. A match without a page, and an address that is not one, are the page "niet gevonden".
  *
  * The result with its notice, the line-up and the course are the parts that a refresh replaces
  * (`data-live-region`, see `LiveRefresh`). Every page of a report marks them, also one that
@@ -180,6 +183,10 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
   // when the window closed, their averages (see `NewMatchRatingsCard`).
   const oldRatings = oldMatch ? await readOldMatchRatings(reported.match) : undefined
   const newRatings = oldMatch ? undefined : await readNewMatchRatings(reported.match)
+  // The card "Wat supporters ervan vonden" stands under the line-up, and only when an editor
+  // entered a quote (#2188). It is read on every request, so a quote that is taken away is gone
+  // at once, and it is outside the live region: it changes when the page is loaded again.
+  const quotes = await readMatchQuotes(reported.match.id)
   const page = matchPageDataOf(reported, factsOf(reported, now, phase), isCompleteReport(reported), phase)
   const live = phase === 'live'
   // The other results of the round, from the kick-off on: the Voorbeschouwing has none.
@@ -240,9 +247,20 @@ export async function ReportPage({ season: seizoen, slug }: { season: string; sl
             </CardColumns>
           </Page.Section>
         )}
-        <Page.Cell area="lineup" data-live-region="lineup">
-          <MatchLineupCard data={page} />
-        </Page.Cell>
+        {quotes === undefined ? (
+          <Page.Cell area="lineup" data-live-region="lineup">
+            <MatchLineupCard data={page} />
+          </Page.Cell>
+        ) : (
+          // As the cell of the course: the inner cell is the live part, and the outer cell
+          // spaces it and the card of the quotes as it spaces two cards.
+          <Page.Cell area="lineup">
+            <Page.Cell data-live-region="lineup">
+              <MatchLineupCard data={page} />
+            </Page.Cell>
+            <MatchQuotesCard data={quotes} />
+          </Page.Cell>
+        )}
         {round === undefined ? (
           <Page.Cell area="course" data-live-region="course">
             <MatchCourseCards data={page} />

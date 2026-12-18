@@ -16,6 +16,7 @@ import {
   playedMatchId,
   previewPath,
   quotedMatchId,
+  quotedReportPath,
   reportPath,
 } from './matches'
 import { mergePair, playerPages } from './persons'
@@ -38,7 +39,8 @@ import { lineUpSeasonSlug } from './season-line-ups'
 // `{liveMatch}` for the page and the number of the made-up match that is being played (see
 // live-report.ts), and `{preview}` for the page of the made-up match that has not begun and has
 // no report, the Voorbeschouwing (see matches.ts), and `{quotedMatch}` for the number of the
-// made-up match that has a link to a forum thread and two made-up quotes (see matches.ts).
+// made-up match that has a link to a forum thread and two made-up quotes (see matches.ts), and
+// `{quotedReport}` for the page of that match.
 const pages: { admin?: E2eRole; path: string; status: number }[] = [
   { path: '/', status: 200 },
   // The news archive: all sources, one source, more sources, the second page (the made-up
@@ -82,6 +84,9 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // day, a part that is no match, and a season without matches.
   { path: '{report}', status: 200 },
   { path: '{cupReport}', status: 200 },
+  // The made-up match with a report and two quotes of forum members: the card "Wat supporters
+  // ervan vonden" under the line-up (#2188).
+  { path: '{quotedReport}', status: 200 },
   // The made-up report that is still being filled in: the page with the notice (#857).
   { path: '{incompleteReport}', status: 200 },
   // The made-up match that is being played: the page with "Live" (#906).
@@ -734,6 +739,7 @@ async function withNumbers(path: string) {
         .replace('{played}', path.includes('{played}') ? String(await playedMatchId()) : '{played}')
         .replace('{report}', path.includes('{report}') ? await reportPath() : '{report}')
         .replace('{cupReport}', path.includes('{cupReport}') ? await cupReportPath() : '{cupReport}')
+        .replace('{quotedReport}', path.includes('{quotedReport}') ? await quotedReportPath() : '{quotedReport}')
         .replace(
           '{incompleteReport}',
           path.includes('{incompleteReport}') ? await incompleteReportPath() : '{incompleteReport}',
