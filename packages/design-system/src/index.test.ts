@@ -26,6 +26,7 @@ const components = [
   'FieldGroup',
   'Filter',
   'Form',
+  'ForumQuote',
   'FormChart',
   'FormTimeline',
   'Heading',

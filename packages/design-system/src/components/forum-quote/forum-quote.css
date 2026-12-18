@@ -1,0 +1,18 @@
+/*
+ * A quote of a forum post with its source. The bar at the side, the space between the text and the source and the small
+ * type of the source come from the base styles of a blockquote. This only lets a long word of the text or of the screen
+ * name break, so the quote never makes the page scroll sideways, and keeps the name and the link together when they fit.
+ */
+
+@layer hf.components {
+  .hf-forum-quote {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hf-forum-quote-source {
+    column-gap: var(--hf-space-s);
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
