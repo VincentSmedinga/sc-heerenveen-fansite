@@ -39,7 +39,7 @@ const renderCard = () => (
       <Heading id="citaten-kop" level={2}>
         Wat supporters ervan vonden
       </Heading>
-      <List role="list">
+      <List loose plain role="list">
         <List.Item>
           <ForumQuote href="#bericht-1" screenName="Zuidtribune">
             Wat een tweede helft! Na rust hadden we eindelijk lucht en dat was te zien.
@@ -86,7 +86,7 @@ export const InACardWithoutThread = meta.story({
         <Heading id="citaten-zonder-draad" level={2}>
           Wat supporters ervan vonden
         </Heading>
-        <List role="list">
+        <List loose plain role="list">
           <List.Item>
             <ForumQuote href="#bericht-3" screenName="Zuidtribune">
               Wat een tweede helft! Na rust hadden we eindelijk lucht en dat was te zien.

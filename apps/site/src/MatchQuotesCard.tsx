@@ -36,7 +36,7 @@ export function MatchQuotesCard({ data, preview = false }: { data: MatchQuotes; 
           Wat supporters ervan vonden
         </Heading>
       )}
-      <List role="list">
+      <List loose plain role="list">
         {data.quotes.map((quote) => (
           <List.Item key={quote.url}>
             <ForumQuote href={quote.url} screenName={quote.screenName}>
