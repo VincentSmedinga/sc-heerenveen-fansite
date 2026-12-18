@@ -101,6 +101,17 @@ export const InACardWithoutThread = meta.story({
   ),
 })
 
+export const WithParagraphs = meta.story({
+  name: "Een citaat met alinea's",
+  render: () => (
+    <div style={{ maxInlineSize: '24rem' }}>
+      <ForumQuote href="#bericht-5" screenName="Thialfjochie">
+        {'Goeie start van het seizoen […] ik had dit niet verwacht.\n\nVolgende week maar weer zo.'}
+      </ForumQuote>
+    </div>
+  ),
+})
+
 export const Long = meta.story({
   name: 'Een lang citaat, met een lang woord en een lange schermnaam',
   render: () => (

@@ -22,12 +22,12 @@ export type ForumQuoteProps = {
  * `blockquote` whose `cite` is the address of the post, and the source stands in its `footer`.
  * The link says whose post it is ("Naar het bericht van Zuidtribune"), so a row of quotes has
  * no links that sound alike. There is no avatar and no link to a profile, and nothing loads
- * from the forum. The text is shown as text: markup in it stays text. forum-quote.css lets a
- * long word break.
+ * from the forum. The text is shown as text: markup in it stays text, and a line break that the
+ * editor entered stays a line break. forum-quote.css also lets a long word break.
  */
 export const ForumQuote = ({ children, className, href, screenName, ...props }: ForumQuoteProps) => (
   <blockquote {...props} cite={href} className={classNames('hf-forum-quote', className)}>
-    <Text>{`‘${children}’`}</Text>
+    <Text className="hf-forum-quote-text">{`‘${children}’`}</Text>
     <footer className="hf-forum-quote-source">
       <span className="hf-forum-quote-name">{screenName}</span>{' '}
       <Link aria-label={`Naar het bericht van ${screenName}`} href={href} icon="external-link">

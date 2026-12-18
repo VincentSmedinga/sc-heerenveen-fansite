@@ -29,6 +29,12 @@ describe('ForumQuote', () => {
     expect(screen.getByText('‘Goed begin […] niet verwacht.’')).toBeTruthy()
   })
 
+  it('marks the text so that a line break the editor entered stays a line break', () => {
+    const { container } = render(<ForumQuote {...props}>{'Eerste alinea.\n\nTweede alinea.'}</ForumQuote>)
+    const text = container.querySelector('.hf-forum-quote-text')
+    expect(text?.textContent).toBe('‘Eerste alinea.\n\nTweede alinea.’')
+  })
+
   it('shows markup in the text as text', () => {
     const text = '<script>alert(1)</script> <b>vet</b> https://example.test'
     const { container } = render(<ForumQuote {...props}>{text}</ForumQuote>)
