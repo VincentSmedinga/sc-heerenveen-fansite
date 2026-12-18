@@ -13,6 +13,7 @@ import {
 } from '@fansite/design-system'
 
 import { buildMatchPage, type BuiltMatchPage, type MatchPageData, ourClub } from './match-page'
+import { MatchQuotesCard } from './MatchQuotesCard'
 
 // The page of a match as the design has it, made from plain data (`MatchPageData`), so the page
 // of a match and the preview in the admin (#851) show the same thing. The header comes first,
@@ -175,13 +176,18 @@ function MatchPageNotice() {
 export const matchPageTitle = ({ home, opponent }: Pick<MatchPageData, 'home' | 'opponent'>) =>
   home ? `${ourClub} – ${opponent}` : `${opponent} – ${ourClub}`
 
-/** The whole page of a match: the header and the cards, for a place that has no page layout. */
+/**
+ * The whole page of a match: the header and the cards, for a place that has no page layout. The
+ * card of the quotes of forum members is there when the data has quotes: the page of a match
+ * puts it under the line-up itself.
+ */
 export function MatchPageView({ data, preview = false }: PartProps) {
   return (
     <>
       <MatchPageHeader data={data} preview={preview} />
       <MatchLineupCard data={data} preview={preview} />
       <MatchCourseCards data={data} preview={preview} />
+      {data.quotes === undefined ? null : <MatchQuotesCard data={data.quotes} preview={preview} />}
     </>
   )
 }

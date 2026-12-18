@@ -220,6 +220,41 @@ export async function quotedMatchId() {
 }
 
 /**
+ * The address of the page of the made-up match that has a report and the made-up quotes of
+ * forum members (#2188): the one that has the made-up link to a forum thread (#2187). Like
+ * `reportPath`, it only reads a database on this computer.
+ */
+export async function quotedReportPath() {
+  const { DATABASE_URL } = databaseEnv()
+
+  if (!loopback.has(new URL(DATABASE_URL).hostname)) {
+    throw new Error('The checks of the matches only read a database on this computer.')
+  }
+
+  const { close, db } = connect(DATABASE_URL)
+
+  try {
+    const season = seasonOf(new Date())
+    const [row] = await db
+      .select({ matchDate: matches.matchDate, slug: clubs.slug })
+      .from(matches)
+      .innerJoin(matchReports, eq(matchReports.matchId, matches.id))
+      .innerJoin(clubs, eq(clubs.id, matches.clubId))
+      .where(and(eq(matches.season, season), eq(matchReports.status, 'klaar'), isNotNull(matches.forumThread)))
+      .orderBy(asc(matches.id))
+      .limit(1)
+
+    if (row === undefined) {
+      throw new Error('There is no made-up match with a report and quotes in the database. Did the global setup run?')
+    }
+
+    return `/wedstrijden/${season.replace('/', '-')}/${row.matchDate}-${row.slug}`
+  } finally {
+    await close()
+  }
+}
+
+/**
  * The address of the page of the made-up match that has a report that is klaar, such as
  * `/wedstrijden/2026-27/2026-10-24-testdorp-fc`: the seed puts the report at the first round of
  * the Eredivisie. Like `matchId`, it only reads a database on this computer.

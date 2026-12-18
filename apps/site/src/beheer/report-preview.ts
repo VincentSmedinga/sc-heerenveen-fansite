@@ -11,6 +11,7 @@ import type {
   MatchPagePlayer,
   MatchPageSubstitution,
 } from '#src/match-page'
+import type { MatchQuotes } from '#src/MatchQuotesCard'
 
 import { nameOfPlayer } from '#src/report-view'
 
@@ -63,6 +64,8 @@ export type ReportPreviewMatch = {
   penalties: null | { against: number; for: number }
   /** `live` or `upcoming` for a match that is still being played; none for a played one. */
   phase?: 'live' | 'upcoming'
+  /** The quotes of forum members that an editor entered for the match, if there are any. */
+  quotes?: MatchQuotes
 }
 
 /** The row a field belongs to, from the name of the field, when it is the row of an event. */
@@ -284,6 +287,7 @@ export function previewDataOf(
     placesUnknown: false,
     ...(match.phase === undefined ? {} : { phase: match.phase }),
     players,
+    ...(match.quotes === undefined ? {} : { quotes: match.quotes }),
     substitutions,
   }
 }

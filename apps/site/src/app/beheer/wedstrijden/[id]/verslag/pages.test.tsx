@@ -6,6 +6,7 @@ import {
   matchAppearances,
   matches,
   matchGoals,
+  matchQuotes,
   matchReports,
   type NewMatch,
   players,
@@ -16,11 +17,14 @@ import { asc, eq } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type * as PreviewMatch from '#src/beheer/report-preview-match'
+
 import { createAccount } from '#src/beheer/accounts'
 import { saveReport } from '#src/beheer/match-reports'
 import { emptyRow, type Row } from '#src/beheer/report-fields'
 import { report as baseReport, goal, squadOf, substitution } from '#src/beheer/report-fixtures'
 import { checkReportForm } from '#src/beheer/report-form'
+import { previewMatchOf } from '#src/beheer/report-preview-match'
 
 import ReportPage, { metadata } from './page'
 
@@ -28,6 +32,11 @@ const { requireRole } = vi.hoisted(() => ({ requireRole: vi.fn() }))
 
 vi.mock('#src/database', () => ({ getDatabase: () => database }))
 vi.mock('#src/beheer/require-role', () => ({ requireRole }))
+vi.mock('#src/beheer/report-preview-match', async (importOriginal) => {
+  const original = await importOriginal<typeof PreviewMatch>()
+
+  return { ...original, previewMatchOf: vi.fn(original.previewMatchOf) }
+})
 vi.mock('next/navigation', () => ({
   notFound: () => {
     throw new Error('not found')
@@ -317,6 +326,34 @@ describe('the report screen', () => {
     // The row of a new empty speler is the default.
     expect(emptyRow('speler').rol).toBe('basis')
     expect(await database.db.select().from(matchGoals).where(eq(matchGoals.matchId, matchId))).toHaveLength(3)
+  })
+})
+
+describe('the quotes of forum members in the preview of the report', () => {
+  it('gives the preview the quotes of the match when it has some, and none when it has none', async () => {
+    await page(matchId)
+
+    expect(vi.mocked(previewMatchOf).mock.lastCall?.[3]).toBeUndefined()
+
+    await database.db.insert(matchQuotes).values({
+      addedAt: new Date(),
+      matchId,
+      screenName: 'Verzonnen lid',
+      text: 'Een verzonnen citaat.',
+      url: 'https://forum.heerenveen.org/discussion/7/verzonnen-draad/p1',
+    })
+    await page(matchId)
+
+    expect(vi.mocked(previewMatchOf).mock.lastCall?.[3]).toEqual({
+      quotes: [
+        {
+          screenName: 'Verzonnen lid',
+          text: 'Een verzonnen citaat.',
+          url: 'https://forum.heerenveen.org/discussion/7/verzonnen-draad/p1',
+        },
+      ],
+      thread: null,
+    })
   })
 })
 

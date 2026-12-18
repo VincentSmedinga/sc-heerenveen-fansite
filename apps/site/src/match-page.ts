@@ -14,6 +14,8 @@ import type {
 import { type MatchReport, minutesPlayed } from '@fansite/shared/match-report'
 import { capitaliseName } from '@fansite/shared/player-name'
 
+import type { MatchQuotes } from './MatchQuotesCard'
+
 import { byClock, goalsAddUp, isScoreCertain, scoresAfter } from './goal-score'
 import { type PersonName, shortOpponentNames } from './player-name'
 
@@ -108,6 +110,11 @@ export type MatchPageData = {
   placesUnknown: boolean
   /** The players of both teams, in the order of the form. */
   players: readonly MatchPagePlayer[]
+  /**
+   * The quotes of forum members of the match (#2188), for the preview in the admin: the page
+   * of the match reads them itself. Leave it out for a match without a quote.
+   */
+  quotes?: MatchQuotes
   substitutions: readonly MatchPageSubstitution[]
 }
 

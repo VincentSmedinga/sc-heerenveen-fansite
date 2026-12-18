@@ -376,3 +376,15 @@ describe('a match that is still being played', () => {
     expect(previewDataOf(values(), match, squad).phase).toBeUndefined()
   })
 })
+
+describe('the quotes of forum members in the preview', () => {
+  const quotes = {
+    quotes: [{ screenName: 'Testlid', text: 'Een verzonnen citaat.', url: 'https://forum.heerenveen.org/d/1/p1' }],
+    thread: null,
+  }
+
+  it('come from the match, as it has them, and are not in the data without them', () => {
+    expect(previewDataOf(values(), { ...match, quotes }, squad).quotes).toEqual(quotes)
+    expect(previewDataOf(values(), match, squad).quotes).toBeUndefined()
+  })
+})
