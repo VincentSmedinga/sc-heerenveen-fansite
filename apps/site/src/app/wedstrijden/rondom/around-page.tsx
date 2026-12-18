@@ -7,6 +7,7 @@ import { competitionQuery, parseCompetition } from '#src/competition'
 import { reasonOf } from '#src/errors'
 import { formationsOf } from '#src/formations'
 import { FormationsCard } from '#src/FormationsCard'
+import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { attendanceOf, choiceFor, getSeasonFormations, homeAwayOf } from '#src/matches'
 import { AttendanceCard, SourceCredit } from '#src/MatchViews'
@@ -17,7 +18,7 @@ import { aroundPath, loadSeasonPage, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress, seasonAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { aroundKeyFigures } from '#src/statistics-key-figures'
-import { readAllMatches, themeSeasonMetadata } from '#src/theme-data'
+import { readAllMatches, readSearchableMatches, themeSeasonMetadata } from '#src/theme-data'
 import { aroundSince, sinceLine } from '#src/ThemeLinks'
 import { NoMatchesYet, ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePage'
 
@@ -117,7 +118,8 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
     )
   }
 
-  const allMatches = await readAllMatches(aroundPath)
+  const [allMatches, searchable] = await Promise.all([readAllMatches(aroundPath), readSearchableMatches(aroundPath)])
+  const search = matchLinksOf(searchable, { competition, season })
   const attendance = attendanceOf(data.matches, competition)
   const points = pointsOfSeason(season)
   const referees = refereesOf(data.matches, competition, { pointsPerWin: points.perWin })
@@ -158,7 +160,7 @@ export async function AroundPage({ searchParams, season }: { searchParams: Promi
           : {
               cards: (
                 <>
-                  <RefereesCard {...referees} points={points} surface="default" />
+                  <RefereesCard {...referees} points={points} refereeLink={search.referee} surface="default" />
                   <FormationsCard {...formations} />
                 </>
               ),

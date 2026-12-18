@@ -13,8 +13,17 @@ import { stadiumOnTheDay } from './stadiums.ts'
  * extra time, the shoot-out not included. `opponent` is the name the club had on the day of the
  * match when it has a list of names (`withSeasonNames`), and otherwise the name as Wikipedia
  * wrote it in this match. `clubName` is the name of now, which the filter on a club keeps.
+ * `referee` is the referee as the database has the name, trimmed, or null when we don't know
+ * him.
  */
 export type SearchableMatch = Awaited<ReturnType<typeof listSearchableMatches>>[number]
+
+/** A name without spaces at the edges, or null when nothing is left. */
+const trimmedName = (name: null | string) => {
+  const trimmed = name?.trim() ?? ''
+
+  return trimmed === '' ? null : trimmed
+}
 
 /** The most players a search for a goalscorer takes into account. */
 const maxScorers = 500
@@ -78,6 +87,7 @@ export async function listSearchableMatches(db: Pick<Database, 'select'>) {
       opponent: matches.opponent,
       penaltiesAgainst: matches.penaltiesAgainst,
       penaltiesFor: matches.penaltiesFor,
+      referee: matches.referee,
       round: matches.round,
       season: matches.season,
       stadium: stadiumOnTheDay,
@@ -87,8 +97,20 @@ export async function listSearchableMatches(db: Pick<Database, 'select'>) {
     .where(eq(matches.status, 'played'))
     .orderBy(asc(matches.season), asc(matches.matchDate), asc(matches.kickoffAt), asc(matches.id))
 
-  const played = rows.flatMap(({ goalsAgainst, goalsFor, ...row }) =>
-    goalsAgainst === null || goalsFor === null ? [] : [{ ...row, goalsAgainst, goalsFor, status: 'played' as const }],
+  // The referee is the name as it is stored, without spaces at the edges (the card
+  // Scheidsrechters counts that way), or null when we don't know him.
+  const played = rows.flatMap(({ goalsAgainst, goalsFor, referee, ...row }) =>
+    goalsAgainst === null || goalsFor === null
+      ? []
+      : [
+          {
+            ...row,
+            goalsAgainst,
+            goalsFor,
+            referee: trimmedName(referee),
+            status: 'played' as const,
+          },
+        ],
   )
 
   return withSeasonNames(db, played)

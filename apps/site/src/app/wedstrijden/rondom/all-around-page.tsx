@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 
 import { AttendanceRecordsCard } from '#src/AllSeasonsCards'
 import { parseCompetition } from '#src/competition'
+import { matchLinksOf } from '#src/match-links'
 import { sourceOf } from '#src/match-sources'
 import { attendanceRecordsOf, choiceFor } from '#src/matches'
 import { OpponentsCredit } from '#src/OpponentViews'
@@ -13,7 +14,7 @@ import { aroundPath, type SearchParams } from '#src/season-page'
 import { allSeasonsAddress } from '#src/seasons'
 import { ServerError } from '#src/ServerError'
 import { aroundKeyFigures } from '#src/statistics-key-figures'
-import { loadAllSeasons, themeAllSeasonsMetadata } from '#src/theme-data'
+import { loadAllSeasons, readSearchableMatches, themeAllSeasonsMetadata } from '#src/theme-data'
 import { ThemeChoices, ThemeNotice, ThemePage } from '#src/ThemePage'
 
 /** The address of Rondom of all seasons, `/wedstrijden/rondom/alle`. */
@@ -60,6 +61,7 @@ export async function AllAroundPage({ searchParams }: { searchParams: Promise<Se
   const since = seasons.at(-1) ?? '1990/91'
   const attendance = attendanceRecordsOf(matches, competition)
   const referees = refereesOf(matches, competition, { top: topRefereeCount })
+  const search = matchLinksOf(await readSearchableMatches(allAroundPath), { competition })
   const { points } = comparedRefereesOf(matches, competition)
 
   return (
@@ -86,7 +88,16 @@ export async function AllAroundPage({ searchParams }: { searchParams: Promise<Se
         referees.known === 0
           ? undefined
           : {
-              cards: <RefereesCard {...referees} competition={competition} points={points} surface="default" top />,
+              cards: (
+                <RefereesCard
+                  {...referees}
+                  competition={competition}
+                  points={points}
+                  refereeLink={search.referee}
+                  surface="default"
+                  top
+                />
+              ),
               label: 'De scheidsrechters',
             }
       }

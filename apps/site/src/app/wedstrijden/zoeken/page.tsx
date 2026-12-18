@@ -51,8 +51,8 @@ const rawOf = (query: string): Record<string, string[]> => {
  */
 const loadSearch = cache(async (query: string) => {
   try {
-    const { clubs, countries, matches, seasons } = await getSearchWorld()
-    const world = { clubs, countries, seasons }
+    const { clubs, countries, matches, referees, seasons } = await getSearchWorld()
+    const world = { clubs, countries, referees, seasons }
     const filters = parseFilters(rawOf(query), world)
     const scorer = filters.scorer === undefined ? undefined : await findScorerMatches(filters.scorer.words)
     const view = viewOf(matches, filters, scorer, world)
@@ -80,7 +80,16 @@ const loadSearch = cache(async (query: string) => {
       ? undefined
       : { onThisDay: onThisDayOf(matches, new Date()), questions: questionsOf(matches, seasons[0] ?? '') }
 
-    return { allClubs: clubs.length, filters, matches: matches.length, reportAddresses, seasons, start, view }
+    return {
+      allClubs: clubs.length,
+      allReferees: referees.length,
+      filters,
+      matches: matches.length,
+      reportAddresses,
+      seasons,
+      start,
+      view,
+    }
   } catch (error) {
     console.error(`Could not search for ${matchSearchPath}: ${reasonOf(error)}`)
 
@@ -106,7 +115,7 @@ export default async function MatchSearchPage({ searchParams }: { searchParams: 
     return <ServerError retryHref={query === '' ? matchSearchPath : `${matchSearchPath}?${query}`} />
   }
 
-  const { allClubs, filters, reportAddresses, seasons, start, view } = loaded
+  const { allClubs, allReferees, filters, reportAddresses, seasons, start, view } = loaded
 
   return (
     <>
@@ -121,7 +130,13 @@ export default async function MatchSearchPage({ searchParams }: { searchParams: 
         </Page.Cell>
         {/* The form is for the screen: on paper the chosen filters stand above the results. */}
         <Page.Section area="filter" aria-label="Filters" className="hf-screen-only">
-          <MatchSearchFilters allClubs={allClubs} filters={filters} seasons={seasons} view={view} />
+          <MatchSearchFilters
+            allClubs={allClubs}
+            allReferees={allReferees}
+            filters={filters}
+            seasons={seasons}
+            view={view}
+          />
         </Page.Section>
         <Page.Section area="main" aria-label={start === undefined ? 'Resultaten' : 'Vragen en deze dag'}>
           {start === undefined ? (

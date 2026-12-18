@@ -58,11 +58,13 @@ export const searchResultsId = 'resultaten'
  */
 export function MatchSearchFilters({
   allClubs,
+  allReferees,
   filters,
   seasons,
   view,
 }: {
   allClubs: number
+  allReferees: number
   filters: Filters
   seasons: readonly string[]
   view: SearchView
@@ -106,6 +108,25 @@ export function MatchSearchFilters({
                   key={country.code}
                   value={country.code}
                 >{`${country.name} (${formatNumber(country.count)})`}</Select.Option>
+              ))}
+            </Select>
+          </Field>
+        </Disclosure>
+        <Disclosure summary="Scheidsrechter" value={values.referee}>
+          <Field
+            hideOptional
+            hint={`${formatNumber(allReferees)} scheidsrechters, op achternaam. Typ de eerste letters om te springen. Van wedstrijden van voor 1992/93 weten we de scheidsrechter vaak niet.`}
+            id="scheidsrechter"
+            label="Scheidsrechter"
+            required={false}
+          >
+            <Select defaultValue={filters.referee ?? ''} name="scheidsrechter">
+              <Select.Option value="">Elke scheidsrechter</Select.Option>
+              {view.referees.map((referee) => (
+                <Select.Option
+                  key={referee.name}
+                  value={referee.name}
+                >{`${referee.name} (${formatNumber(referee.count)})`}</Select.Option>
               ))}
             </Select>
           </Field>
