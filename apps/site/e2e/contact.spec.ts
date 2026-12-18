@@ -65,11 +65,11 @@ test.describe('without JavaScript', () => {
 
     await page.goto('/contact?onderwerp=bron')
     await page.getByLabel('E-mailadres').fill('jan@example.org')
-    await page.getByLabel('Bericht', { exact: true }).fill('Een bron die ontbreekt. voorgesteld-zonder-javascript')
+    await page.getByLabel('Bericht', { exact: true }).fill('Een bron die ontbreekt. bronvoorstel-zonder-js')
     await page.getByRole('button', { name: 'Versturen' }).click()
 
     await expect(page).toHaveURL(/\/contact\/verstuurd$/)
-    expect(mailsWith('voorgesteld-zonder-javascript')[0]).toMatch(/^Subject: Contact: Een bron voorstellen$/m)
+    expect(mailsWith('bronvoorstel-zonder-js')[0]).toMatch(/^Subject: Contact: Een bron voorstellen$/m)
   })
 
   test('shows the errors in text, keeps what was filled in, and sends nothing', async ({ page }) => {

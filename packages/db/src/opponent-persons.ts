@@ -10,14 +10,18 @@ import {
   matchEdits,
   matches,
   matchGoals,
+  matchPenaltyMisses,
   opponentNameSearches,
   personPages,
   persons,
 } from './schema.ts'
 import { shownClubPlayerName } from './shown-name.ts'
 
-/** What `linkOpponentGoals` did: goals that got a person, and goals whose page names nobody. */
-export type OpponentGoalCounts = { linked: number; unknown: number }
+/**
+ * What `linkOpponentGoals` did: goals that got a person, and goals whose page names nobody,
+ * and the same for the missed penalties of Wikipedia (`missedLinked`, `missedUnknown`, #408).
+ */
+export type OpponentGoalCounts = { linked: number; missedLinked: number; missedUnknown: number; unknown: number }
 
 /** A name to look for, with each club and season of the rows that no rule can link. */
 export type OpponentName = {
@@ -145,9 +149,13 @@ export async function giveRowsPerson(db: Pick<Database, 'update'>, rowIds: numbe
  * English Wikipedia (`english_title`), which is not the article of that name on the Dutch one.
  * A goal is stored before its person is: the person follows a later step, so this runs after
  * the steps that make persons, and a second run finds nothing left to link.
+ *
+ * The missed penalties of Wikipedia (`match_penalty_misses`, #408) get their person the same
+ * way and in the same step, with the same rules. A miss is of either club, since no other step
+ * gives one of ours his person.
  */
 export async function linkOpponentGoals(db: Pick<Database, 'select' | 'update'>): Promise<OpponentGoalCounts> {
-  const counts: OpponentGoalCounts = { linked: 0, unknown: 0 }
+  const counts: OpponentGoalCounts = { linked: 0, missedLinked: 0, missedUnknown: 0, unknown: 0 }
   const goals = await db
     .select({ id: matchGoals.id, page: matchGoals.wikipediaPage })
     .from(matchGoals)
@@ -161,12 +169,19 @@ export async function linkOpponentGoals(db: Pick<Database, 'select' | 'update'>)
         isNull(matchEdits.matchId),
       ),
     )
+  const misses = await db
+    .select({ id: matchPenaltyMisses.id, page: matchPenaltyMisses.wikipediaPage })
+    .from(matchPenaltyMisses)
+    .leftJoin(matchEdits, and(eq(matchEdits.matchId, matchPenaltyMisses.matchId), eq(matchEdits.goalsEdited, true)))
+    .where(
+      and(isNull(matchPenaltyMisses.personId), isNotNull(matchPenaltyMisses.wikipediaPage), isNull(matchEdits.matchId)),
+    )
 
-  if (goals.length === 0) {
+  if (goals.length === 0 && misses.length === 0) {
     return counts
   }
 
-  const pages = [...new Set(goals.flatMap((goal) => (goal.page === null ? [] : [goal.page])))]
+  const pages = [...new Set([...goals, ...misses].flatMap((row) => (row.page === null ? [] : [row.page])))]
   const personOf = new Map<string, number>()
   // The article of a person of the English Wikipedia is no Dutch article of that title.
   const english = new Set<string>()
@@ -197,14 +212,20 @@ export async function linkOpponentGoals(db: Pick<Database, 'select' | 'update'>)
   }
 
   const found = new Map<number, number[]>()
+  const foundMisses = new Map<number, number[]>()
 
-  for (const goal of goals) {
-    const personId = goal.page === null ? undefined : personOf.get(goal.page)
+  for (const [rows, into, unknown] of [
+    [goals, found, 'unknown'],
+    [misses, foundMisses, 'missedUnknown'],
+  ] as const) {
+    for (const row of rows) {
+      const personId = row.page === null ? undefined : personOf.get(row.page)
 
-    if (personId === undefined) {
-      counts.unknown += 1
-    } else {
-      found.set(personId, [...(found.get(personId) ?? []), goal.id])
+      if (personId === undefined) {
+        counts[unknown] += 1
+      } else {
+        into.set(personId, [...(into.get(personId) ?? []), row.id])
+      }
     }
   }
 
@@ -217,6 +238,16 @@ export async function linkOpponentGoals(db: Pick<Database, 'select' | 'update'>)
         .where(and(inArray(matchGoals.id, part), isNull(matchGoals.personId)))
 
       counts.linked += result.affectedRows
+    }
+  }
+  for (const [personId, ids] of foundMisses) {
+    for (const part of chunks(ids)) {
+      const [result] = await db
+        .update(matchPenaltyMisses)
+        .set({ personId })
+        .where(and(inArray(matchPenaltyMisses.id, part), isNull(matchPenaltyMisses.personId)))
+
+      counts.missedLinked += result.affectedRows
     }
   }
 

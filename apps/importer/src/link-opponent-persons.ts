@@ -11,13 +11,18 @@ import { linkOpponentGoals, linkOpponentPersons } from '@fansite/db/opponent-per
  * The line for the log about the goals of the opponent that got their person through the page
  * of the scorer (#918). It says nothing when no goal was linked and none waits for a person.
  */
-export function describeOpponentGoals({ linked, unknown }: OpponentGoalCounts): string[] {
-  if (linked + unknown === 0) {
-    return []
-  }
-
+export function describeOpponentGoals({ linked, missedLinked, missedUnknown, unknown }: OpponentGoalCounts): string[] {
   return [
-    `Opponents' goals: ${linked} got a person through the page of the scorer, ${unknown} left without (nobody has the page).`,
+    ...(linked + unknown === 0
+      ? []
+      : [
+          `Opponents' goals: ${linked} got a person through the page of the scorer, ${unknown} left without (nobody has the page).`,
+        ]),
+    ...(missedLinked + missedUnknown === 0
+      ? []
+      : [
+          `Missed penalties: ${missedLinked} got a person through the page of the player, ${missedUnknown} left without (nobody has the page).`,
+        ]),
   ]
 }
 

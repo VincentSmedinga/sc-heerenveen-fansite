@@ -15,6 +15,7 @@ import {
   matchGoals,
   matchImports,
   matchPageKinds,
+  matchPenaltyMisses,
   matchReports,
   players,
   sources,
@@ -153,6 +154,7 @@ export async function showStatus(
     await showDoublePlayers(db, write)
     await showPlayersWithoutPerson(db, write)
     await showOpponentGoalsWithoutPerson(db, write)
+    await showPenaltyMisses(db, write)
     await showPersonData(db, write)
     await showOpponentGoals(db, write)
     await showFormations(db, write)
@@ -406,6 +408,32 @@ async function showOpponentNames(db: Database, now: Date, write: (line: string) 
 
   write('')
   write(`Opponents' names not searched on Wikipedia yet: ${notSearched}`)
+}
+
+/**
+ * Names each season that has missed penalties of Wikipedia (#408): how many, how many are ours,
+ * and how many have no person yet (the page of the player names nobody, or has none). No line
+ * for a season without one.
+ */
+async function showPenaltyMisses(db: Database, write: (line: string) => void): Promise<void> {
+  const rows = await db
+    .select({
+      ours: sql<number>`sum(${matchPenaltyMisses.ours})`,
+      season: matches.season,
+      total: sql<number>`count(*)`,
+      without: sql<number>`sum(${matchPenaltyMisses.personId} is null)`,
+    })
+    .from(matchPenaltyMisses)
+    .innerJoin(matches, eq(matches.id, matchPenaltyMisses.matchId))
+    .groupBy(matches.season)
+    .orderBy(desc(matches.season))
+
+  for (const { ours, season, total, without } of rows) {
+    write(
+      `Missed penalties ${season}: ${Number(total)}, ${Number(ours)} of ours and ${Number(total) - Number(ours)} of the opponent, ` +
+        `${Number(without)} without a person`,
+    )
+  }
 }
 
 /**

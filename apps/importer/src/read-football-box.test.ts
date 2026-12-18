@@ -684,3 +684,42 @@ describe('the Dutch page of the season 2008/09, with the league in a table', () 
     )
   })
 })
+
+describe('the missed penalties of the football box blocks (#408)', () => {
+  const missesOf = (matches: ReadMatch[]) =>
+    matches.flatMap((match) =>
+      (match.penaltyMisses ?? []).map((miss) => [match.round, miss.ours, miss.player, miss.minute] as const),
+    )
+
+  it("reads `{{penmiss}} 58'` of the English page with its minute, for the club of its column", () => {
+    const matches = read('2009–10 SC Heerenveen season')
+
+    expect(missesOf(matches)).toEqual([
+      ['Speelronde 15', true, 'Elm', 58],
+      ['Speelronde 29', false, 'De fauw', 32],
+      ['Speelronde 30', false, 'John', 18],
+      ['Speelronde 33', true, 'Sibon', 76],
+    ])
+    // The English page keeps no link, so the miss has no page, and no reason.
+    expect(roundOf(matches, 'Speelronde 15')?.penaltyMisses).toEqual([
+      { minute: 58, ours: true, player: 'Elm', playerPage: null, reason: null, stoppageMinutes: null },
+    ])
+  })
+
+  it('keeps the goal on the line of the miss, and reads no goal from the miss', () => {
+    const match = roundOf(read('2009–10 SC Heerenveen season'), 'Speelronde 15')
+
+    expect(match?.goals?.filter((goal) => goal.player === 'Elm').map((goal) => goal.minute)).toEqual([39, 54])
+    expect(match?.goalsProblem).toBeNull()
+  })
+
+  it('reads a miss with the minute of added time', () => {
+    const matches = read('2009–10 SC Heerenveen season', (text) => text.replace("{{penmiss}} 58'", "{{penmiss}} 90+2'"))
+
+    expect(roundOf(matches, 'Speelronde 15')?.penaltyMisses).toMatchObject([{ minute: 90, stoppageMinutes: 2 }])
+  })
+
+  it('has no misses for a page that names none', () => {
+    expect(missesOf(read('Sc Heerenveen in het seizoen 2008/09 (mannen)'))).toEqual([])
+  })
+})

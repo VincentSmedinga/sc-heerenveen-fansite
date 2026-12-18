@@ -1063,7 +1063,8 @@ In de transfers is een rij zonder naam (het sjabloon dat niemand invulde, zoals 
   Een andere deelcode of markering geeft de waarschuwing "no scorers" voor die wedstrijd.
   Een doelpunt dat beide is (`{{goal|5|e.d.|pen.}}`) is een fout.
   Een eigen doelpunt staat op de pagina bij de club die ervan profiteert (`{{goal|7|e.d.}}` of `{{goal|7|o.g.}}`), en zo bewaart de import het ook.
-  Een rode kaart (`{{rode kaart}}`) en een gemiste penalty (`{{penmis}}`) in deze velden zijn geen doelpunt en vallen weg.
+  Een rode kaart (`{{rode kaart}}`) in deze velden is geen doelpunt en valt weg.
+  Een gemiste strafschop (`{{penmis}}`) is ook geen doelpunt: de import bewaart haar apart, in `match_penalty_misses` (zie _De gemiste strafschoppen_).
   De doelpunten staan op volgorde van de klok, beide clubs door elkaar, en bij dezelfde minuut eerst die van het eerste team.
   Bij een wedstrijd die niet is gespeeld leest de import de velden niet.
 - De aftrap staat in UTC (`kickoff_at`), omgerekend uit de tijd in Nederland.
@@ -1165,6 +1166,33 @@ Matches 2026/27: warning, 3 goals of ours have no player in the squad table: Oye
 
 `pnpm run import:status` toont hetzelfde aantal onder de wedstrijden: `goals of ours without a player: 3 of 41 (Oyen, Vente)`.
 De import van de wedstrijden schrijft de doelpunten van een wedstrijd opnieuw als de koppeling verandert, dus een doelpunt krijgt zijn speler bij de eerstvolgende lezing nadat de selectie hem heeft.
+
+### De gemiste strafschoppen
+
+Een gemiste strafschop die Wikipedia noemt, bewaart de import in `match_penalty_misses` (#408), een rij per strafschop: de wedstrijd (`match_id`, de rij verdwijnt met de wedstrijd), de kant van de nemer (`ours`), zijn naam zoals de pagina hem schrijft, de pagina (`wikipedia_page`), zijn persoon (`person_id`), de minuut en de blessuretijd, en de reden zoals de pagina haar schrijft.
+De site toont ze nog niet; dat is #2190.
+
+- Waar ze staan: de velden `goals1` en `goals2` van een blok `Footballbox2` met `{{Penmis|<reden>|<minuut>}}` na de naam van de speler, op de pagina's van de competitie, de beker en de play-offs.
+  De reden, de minuut of allebei mogen leeg zijn of ontbreken: `{{Penmis|gepakt|88}}`, `{{Penmis||68}}`, `{{penmis}}`.
+  Staat het sjabloon op de regel van een doelpunt, zoals `[[Esmir Bajraktarević|Bajraktarević]] {{goal|23||32}}, {{penmis||68}}`, dan is het de strafschop van die speler.
+  Op de Engelse pagina's van 2007/08 tot en met 2009/10 staat ze als `{{penmiss}} 58'`; de import maakt er hetzelfde van.
+  De rij heeft geen pagina, want een Engelse titel is geen artikel dat we kennen.
+- Wat de pagina's geven die de import nu leest, geteld met een import van 2007/08 tot en met 2025/26 in een eigen database: vier rijen in 2009/10 (de blokken `football box`) en één in 2025/26 (de beker).
+  De competitiepagina's van 2015/16 en 2016/17 hebben het sjabloon niet.
+  De acht gemiste strafschoppen die daar op Wikipedia staan, staan op de eigen seizoenspagina's van de club (`sc Heerenveen in het seizoen 2015/16 (mannen)`), en die leest de import niet voor wedstrijden.
+- De kant volgt uit het veld, zoals bij een doelpunt: `ours` is waar als de speler in het veld van sc Heerenveen staat.
+- Een strafschop in een strafschoppenserie (`penalties1` en `penalties2`) is er geen, en een wedstrijd zonder score krijgt er geen.
+- Een minuut die geen minuut van een wedstrijd is (0, of meer dan 150) laat de import leeg, zonder de rest van de wedstrijd te blokkeren.
+  Een naam die we niet kunnen gebruiken laat de strafschop weg, maar geeft niet de waarschuwing "no scorers": dat blijft voor de doelpunten.
+- De rijen van een wedstrijd zijn wat de pagina nu zegt (`storePenaltyMisses` in [`src/store-penalty-misses.ts`](src/store-penalty-misses.ts)).
+  Zijn ze gelijk aan wat er staat, dan blijven ze en houden ze hun persoon; anders vervangt de import ze allemaal.
+  Een wijziging die wacht op een besluit is er niet: een gemiste strafschop raakt de uitslag niet.
+- Een wedstrijd met een verslag (een rij in `match_appearances`) heeft geen rij in `match_penalty_misses`: een rij die hij had, verdwijnt, en de gemiste of gestopte strafschoppen staan in `match_incidents`.
+  Een wedstrijd waarvan de redactie de doelpunten wijzigde (`goals_edited`) houdt zijn rijen, en een wedstrijd waarvan de doelpunten niet te lezen zijn (`goalsProblem`) ook.
+  Een pagina die lijkt op een wijziging van de hele pagina (zie _Veel wijzigingen tegelijk_) schrijft geen rijen.
+- De persoon komt uit dezelfde stap als bij een doelpunt van een tegenstander (zie _De personen van de doelpuntenmakers_), voor een strafschop van beide kanten.
+  Het logboek zegt `Missed penalties: N got a person through the page of the player, M left without (nobody has the page).`
+- `pnpm run import:status` noemt per seizoen met gemiste strafschoppen hoeveel het er zijn, hoeveel van ons en hoeveel zonder persoon: `Missed penalties 2009/10: 4, 2 of ours and 2 of the opponent, 4 without a person`.
 
 ### De personen van de doelpuntenmakers
 
@@ -1525,6 +1553,7 @@ Wat de regel niet doet:
   De regel maakt geen persoon: dat doet de zoekstap hierboven.
 
 Het logboek zegt `Opponents' goals: N got a person through the page of the scorer, M left without (nobody has the page).`, en zegt niets als er niets te koppelen was.
+De regel doet hetzelfde voor `match_penalty_misses` (zie _De gemiste strafschoppen_).
 `pnpm run import:status` noemt per seizoen de doelpunten van tegenstanders zonder persoon: `Opponent goals without a person 2006/07: N of M: P with a page, S with a surname only, O with another name and no page`.
 Een doelpunt met een pagina is te koppelen zodra een persoon die pagina heeft; een achternaam zonder pagina koppelt de importer niet, want dat is raden.
 
@@ -3137,6 +3166,7 @@ Ze zijn gelezen op 25 oktober 2026, en bovenaan staat de herkomst en de licentie
 Er staan alle wedstrijden van sc Heerenveen in en een paar van andere clubs.
 De doelpuntenmakers van sc Heerenveen staan erin zoals de pagina ze heeft; die van andere clubs, de verslagen en de scheidsrechters en toeschouwers van andere clubs zijn leeggemaakt.
 De overige uitslagen van andere clubs zijn verzonnen, op één regel per wedstrijd, zodat elke club evenveel uitslagen heeft als de stand zegt: tien in `wikipedia-programme.wiki` (ronde 1 tot en met 10) en 34 in `wikipedia-season-programme.wiki`.
+[`wikipedia-programme-penalty-misses.wiki`](src/fixtures/wikipedia-programme-penalty-misses.wiki) is hetzelfde programma met twee verzonnen gemiste strafschoppen in ronde 1 (de twee regels met `{{Penmis|…}}` zijn toegevoegd), voor de test van de gemiste strafschoppen (#408).
 Alleen de clubs, de dagen en de rondes volgen de pagina; de paren en de scores niet.
 [`wikipedia-stopped-2011-12.wiki`](src/fixtures/wikipedia-stopped-2011-12.wiki) is een uitsnede van de pagina van 2011/12 (op 3 november 2026 gelezen) met de twee blokken van Excelsior – AZ en hun koppen.
 [`wikipedia-playoffs-2026.wiki`](src/fixtures/wikipedia-playoffs-2026.wiki) en `wikipedia-playoffs-2025.wiki` zijn het begin van de echte pagina's van de play-offs, gelezen op 1 november 2026, met de halve finale van sc Heerenveen tegen FC Utrecht en tegen AZ.

@@ -158,6 +158,7 @@ describe('the programme and the results', () => {
       opponentPage: 'FC Twente',
       penaltiesAgainst: null,
       penaltiesFor: null,
+      penaltyMisses: [],
       referee: null,
       round: 'Speelronde 1',
       stadium: 'Abe Lenstra Stadion',
@@ -923,6 +924,7 @@ describe('the cup', () => {
           opponentPage: 'Excelsior Maassluis',
           penaltiesAgainst: null,
           penaltiesFor: null,
+          penaltyMisses: [],
           referee: null,
           round: 'Eerste ronde',
           stadium: 'Sportpark Dijkpolder',
@@ -1718,6 +1720,133 @@ describe('the goal scorers', () => {
     ])
   })
 
+  it('keeps a missed penalty apart from the goals, with the side, the page, the minute and the reason (#408)', () => {
+    const match = goalsOf(
+      '[[Stijn Wuytens]]{{Penmis|gepakt|88}}<br />[[Henk Veerman]] {{goal|50}}',
+      '{{goal|78}} [[Luciano Slagveer]]<br />{{Penmis|naast|14}} [[Hakim Ziyech|Ziyech]]',
+      '1 – 1',
+    )
+
+    expect(match.goals?.map((goal) => goal.player)).toEqual(['Henk Veerman', 'Luciano Slagveer'])
+    expect(match.penaltyMisses).toEqual([
+      { minute: 14, ours: false, player: 'Ziyech', playerPage: 'Hakim Ziyech', reason: 'naast', stoppageMinutes: null },
+      {
+        minute: 88,
+        ours: true,
+        player: 'Stijn Wuytens',
+        playerPage: 'Stijn Wuytens',
+        reason: 'gepakt',
+        stoppageMinutes: null,
+      },
+    ])
+  })
+
+  it('reads a miss of the line of a goal: the template follows the goals of the same player', () => {
+    const match = goalsOf(
+      '[[Esmir Bajraktarević|Bajraktarević]] {{goal|23||32}}, {{penmis||68}}',
+      '{{goal|77}} [[Luca Oyen|Oyen]]',
+      '2 – 1',
+    )
+
+    expect(match.goals?.map((goal) => [goal.minute, goal.player])).toEqual([
+      [23, 'Bajraktarević'],
+      [32, 'Bajraktarević'],
+      [77, 'Oyen'],
+    ])
+    expect(match.penaltyMisses).toEqual([
+      {
+        minute: 68,
+        ours: true,
+        player: 'Bajraktarević',
+        playerPage: 'Esmir Bajraktarević',
+        reason: null,
+        stoppageMinutes: null,
+      },
+    ])
+  })
+
+  it('reads a miss without a reason, without a minute, with added time and with a minute we cannot use', () => {
+    const misses = goalsOf(
+      [
+        '[[Een Speler|Een]] {{penmis}}',
+        '[[Twee Speler|Twee]] {{Penmis|over}}',
+        '[[Drie Speler|Drie]] {{Penmis||90+3}}',
+        '[[Vier Speler|Vier]] {{Penmis|naast|999}}',
+        '[[Vijf Speler|Vijf]] {{Penmis|paal|45}}',
+      ].join('<br />'),
+      '',
+      '0 – 0',
+    ).penaltyMisses
+
+    expect(misses?.map((miss) => [miss.player, miss.reason, miss.minute, miss.stoppageMinutes])).toEqual([
+      ['Vijf', 'paal', 45, null],
+      ['Drie', null, 90, 3],
+      ['Een', null, null, null],
+      ['Twee', 'over', null, null],
+      ['Vier', 'naast', null, null],
+    ])
+  })
+
+  it('cuts a reason at the length the table holds', () => {
+    const [miss] = goalsOf(`[[Een Speler|Een]] {{Penmis|${'a'.repeat(150)}|12}}`, '', '0 – 0').penaltyMisses ?? []
+
+    expect(miss?.reason).toBe('a'.repeat(100))
+  })
+
+  it('leaves a shoot-out out: the penalties of a series are no misses of the match (#408)', () => {
+    const cup = readCup(olderCupPage)
+
+    if (cup.kind === 'error') {
+      throw new Error(cup.message)
+    }
+
+    const tie = cup.matches.find((match) => match.opponent === 'Willem II')
+
+    // The page lists two missed kicks of the series, such as `{{penmis|Naast}}`.
+    expect(olderCupPage).toContain('{{penmis|Naast}} [[Freek Heerkens|Heerkens]]')
+    expect(tie).toMatchObject({ penaltiesAgainst: 3, penaltiesFor: 4, penaltyMisses: [] })
+    expect(tie?.goals?.map((goal) => goal.player)).toEqual(['Pavlidis', 'Faik', 'Saddiki', 'Dankerlui'])
+  })
+
+  it('has no misses for a match that is not played, and none for a match whose scorers cannot be read', () => {
+    expect(
+      matchOf(leagueWith(box({ goals1: '[[Een Speler|Een]] {{penmis||12}}', score: '' })), 'Speelronde 12'),
+    ).toMatchObject({
+      penaltyMisses: [],
+      status: 'scheduled',
+    })
+    expect(
+      goalsOf('[[Een Speler|Een]] {{penmis||12}}<br />[[Twee Speler|Twee]] {{goal|x}}', '', '1 – 0'),
+    ).toMatchObject({
+      goalsProblem: expect.stringContaining('Speelronde 12'),
+      penaltyMisses: [],
+    })
+  })
+
+  it('reads the missed penalty of the cup tie against PSV from the page', () => {
+    const cup = readCup(goalsCupPage)
+
+    if (cup.kind === 'error') {
+      throw new Error(cup.message)
+    }
+
+    const psv = cup.matches.find((match) => match.opponent === 'PSV')
+
+    expect(psv?.penaltyMisses).toEqual([
+      {
+        minute: 68,
+        ours: false,
+        player: 'Bajraktarević',
+        playerPage: 'Esmir Bajraktarević',
+        reason: null,
+        stoppageMinutes: null,
+      },
+    ])
+    // The goals of the same line stay goals, and every other match of the page has no miss.
+    expect(psv?.goals?.filter((goal) => goal.player === 'Bajraktarević').map((goal) => goal.minute)).toEqual([23, 32])
+    expect(cup.matches.filter((match) => match !== psv).flatMap((match) => match.penaltyMisses ?? [])).toEqual([])
+  })
+
   it('has no scorers while both fields are empty, also for a match with goals', () => {
     expect(goalsOf('', '', '2 – 1')).toMatchObject({ goals: null, goalsProblem: null })
   })
@@ -1963,6 +2092,7 @@ describe('the play-offs for the Conference League', () => {
         opponentPage: 'FC Utrecht',
         penaltiesAgainst: null,
         penaltiesFor: null,
+        penaltyMisses: [],
         referee: 'Jannick van der Laan',
         round: 'Halve finale',
         stadium: 'Stadion Galgenwaard',
@@ -2559,6 +2689,7 @@ describe('the Europa League matches of 2012/13 on the English Wikipedia', () => 
       opponentPage: 'Rapid Boekarest',
       penaltiesAgainst: null,
       penaltiesFor: null,
+      penaltyMisses: [],
       referee: 'Jorge Sousa',
       round: 'Derde voorronde, wedstrijd 1/2',
       stadium: 'Abe Lenstra Stadion',

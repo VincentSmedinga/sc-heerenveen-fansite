@@ -3,12 +3,13 @@
 // pages are not HTML, so this file reads their templates: `Footballbox2` for a match and
 // `#invoke:Sports table` for the table. A page that has changed shape gives an error, never a
 // guess, so the import keeps what it has.
-import type { ReadGoal, ReadMatch } from '@fansite/db/match-changes'
+import type { ReadGoal, ReadMatch, ReadPenaltyMiss } from '@fansite/db/match-changes'
 import type { Competition, MatchStatus } from '@fansite/db/schema'
 
 import {
   matchGoalPlayerMaxLength,
   matchLimits,
+  matchPenaltyMissReasonMaxLength,
   standingsClubMaxLength,
   wikipediaPageMaxLength,
 } from '@fansite/db/schema'
@@ -17,7 +18,7 @@ import { isNeutralMatch } from '@fansite/db/stadiums'
 import { printable } from './text.ts'
 import { findHeadingAbove, findHeadings, findLooseHeadings, findSectionHeadings } from './wikitext-headings.ts'
 
-export type { ReadGoal, ReadMatch, Template }
+export type { ReadGoal, ReadMatch, ReadPenaltyMiss, Template }
 
 // What the reader of the `football box` blocks shares with this file (`read-football-box.ts`).
 export { findTemplates, linkTarget, months, readMatch, withoutRefn }
@@ -1114,17 +1115,25 @@ function parseDate(
  * that goal. A mark in brackets before or after the name is a part of the goal as well, not of
  * the name: `([[Strafschop|pen]]) [[Hakim Ziyech]]` is a penalty of Hakim Ziyech. `pen`, `pen.`
  * and `p` mean a penalty and `e.d.` and `o.g.` an own goal. A mark belongs to one goal, so it
- * is no use on a line with more than one. Red cards and missed penalties in the same field are
- * not goals and are left out. Anything else, a goal without a name, a part we do not know, a
- * mark we do not know or a template we do not know, is a text we cannot read: the answer is
- * then a reason and no goals at all, since half a list says something false.
+ * is no use on a line with more than one. Red cards in the same field are not goals and are
+ * left out. A missed penalty (`{{Penmis|gepakt|88}}`: the reason and the minute, either may be
+ * empty or missing) is no goal either: it is a miss of the player of its line (#408), kept
+ * apart. A miss without a name we can use is left out, and a minute we cannot use is left
+ * empty, with the goals as they are: the misses are a side issue. Anything else, a goal
+ * without a name, a part we do not know, a mark we do not know or a template we do not know,
+ * is a text we cannot read: the answer is then a reason and no goals at all, since half a
+ * list says something false.
  */
-function parseGoalLines(value: string, ours: boolean): { goals: ReadGoal[] } | { problem: string } {
+function parseGoalLines(
+  value: string,
+  ours: boolean,
+): { goals: ReadGoal[]; misses: ReadPenaltyMiss[] } | { problem: string } {
   const goals: ReadGoal[] = []
+  const misses: ReadPenaltyMiss[] = []
 
-  for (const line of value
-    .replace(/\{\{\s*(?:rode kaart(?: VAR)?|penmis)\s*\|[^{}]*\}\}/giu, '')
-    .split(/<br\s*\/?>/iu)) {
+  for (const text of value.replace(/\{\{\s*rode kaart(?: VAR)?\s*\|[^{}]*\}\}/giu, '').split(/<br\s*\/?>/iu)) {
+    const missed = [...text.matchAll(missedPenalty)]
+    const line = text.replace(missedPenalty, ' ')
     const templates = [...line.matchAll(/\{\{\s*goal\s*\|([^{}]*)\}\}/giu)]
     // A mark in brackets is not a part of the name, and its link is not the page of the player.
     // A link is skipped whole, for its title may have brackets: `[[Wass (voetballer)|Wass]]`.
@@ -1141,17 +1150,24 @@ function parseGoalLines(value: string, ours: boolean): { goals: ReadGoal[] } | {
     // What is left of a line besides its goals is the name; a comma between templates is not.
     const name = plain(withoutGoals).replace(/^[\s,;]+|[\s,;]+$/gu, '')
 
+    const usable = name !== '' && name.length <= matchGoalPlayerMaxLength && !/[{}[\]|]/u.test(name)
+    const playerPage = linkedPage(withoutGoals)
+
+    if (usable) {
+      for (const [, inner = ''] of missed) {
+        misses.push(readMiss(inner, { ours, player: name, playerPage }))
+      }
+    }
     if (templates.length === 0) {
       if (/\{\{|\}\}/u.test(line)) {
         return { problem: `a line of the scorers has a template we do not know: '${plain(line).slice(0, 40)}'` }
       }
       continue
     }
-    if (name === '' || name.length > matchGoalPlayerMaxLength || /[{}[\]|]/u.test(name)) {
+    if (!usable) {
       return { problem: `a goal has no usable name: '${plain(line).slice(0, 40)}'` }
     }
 
-    const playerPage = linkedPage(withoutGoals)
     const lineStart = goals.length
 
     for (const [, inner = ''] of templates) {
@@ -1210,8 +1226,11 @@ function parseGoalLines(value: string, ours: boolean): { goals: ReadGoal[] } | {
     }
   }
 
-  return { goals }
+  return { goals, misses }
 }
+
+/** A missed penalty in a field of scorers: `{{Penmis|gepakt|88}}`, `{{penmis||68}}`. */
+const missedPenalty = /\{\{\s*penmis\s*(?:\|([^{}]*))?\}\}/giu
 
 /**
  * The score of the shoot-out of a box, in the order of the template: team 1 first. Empty or
@@ -1229,6 +1248,26 @@ function parsePenalties(
   const score = /^(\d{1,2}) ?[–-] ?(\d{1,2})$/u.exec(text)
 
   return score === null ? { kind: 'unknown', text } : { away: Number(score[2]), home: Number(score[1]), kind: 'score' }
+}
+
+/**
+ * The missed penalty of a template (#408): the first part is the reason as the page writes it
+ * (`gepakt`, `naast`), the second the minute, with the added time as `90+2`. Either may be
+ * empty or missing. A reason is cut at the length the table holds, and a minute that is no
+ * minute of a match is no minute.
+ */
+function readMiss(inner: string, miss: Pick<ReadPenaltyMiss, 'ours' | 'player' | 'playerPage'>): ReadPenaltyMiss {
+  const [reason = '', when = ''] = inner.split('|').map((part) => plain(part))
+  const minute = /^(\d{1,3})(?:\+(\d{1,2}))?$/u.exec(when)
+  const usable = minute !== null && Number(minute[1]) >= 1 && Number(minute[1]) <= 150
+  const stoppage = usable && minute[2] !== undefined && Number(minute[2]) > 0 ? Number(minute[2]) : null
+
+  return {
+    ...miss,
+    minute: usable ? Number(minute[1]) : null,
+    reason: reason === '' ? null : reason.slice(0, matchPenaltyMissReasonMaxLength),
+    stoppageMinutes: stoppage,
+  }
 }
 
 /** The headings of a round of the play-offs, and the name of the round. */
@@ -1604,28 +1643,39 @@ function readFacts(
  * order of the clock; at the same minute the home club's goal comes first. Null goals mean the
  * page names no scorers yet: both fields are empty.
  */
-function readGoals(box: Template, home: boolean): { goals: null | ReadGoal[]; problem: null | string } {
+function readGoals(
+  box: Template,
+  home: boolean,
+): { goals: null | ReadGoal[]; misses: ReadPenaltyMiss[]; problem: null | string } {
   const sides = [box.params.get('goals1') ?? '', box.params.get('goals2') ?? '']
 
   if (sides.every((side) => plain(side) === '')) {
-    return { goals: null, problem: null }
+    return { goals: null, misses: [], problem: null }
   }
 
   const goals: ReadGoal[] = []
+  const misses: ReadPenaltyMiss[] = []
 
   for (const [index, side] of sides.entries()) {
     const read = parseGoalLines(side, (index === 0) === home)
 
     if ('problem' in read) {
-      return { goals: null, problem: read.problem }
+      return { goals: null, misses: [], problem: read.problem }
     }
     goals.push(...read.goals)
+    misses.push(...read.misses)
   }
 
   // A stable sort: two goals in the same minute keep the order of the page.
   goals.sort((a, b) => (a.minute ?? 0) - (b.minute ?? 0) || (a.stoppageMinutes ?? 0) - (b.stoppageMinutes ?? 0))
+  // A miss without a minute goes last: the page does not say when it was.
+  misses.sort(
+    (a, b) =>
+      (a.minute ?? Number.POSITIVE_INFINITY) - (b.minute ?? Number.POSITIVE_INFINITY) ||
+      (a.stoppageMinutes ?? 0) - (b.stoppageMinutes ?? 0),
+  )
 
-  return { goals, problem: null }
+  return { goals, misses, problem: null }
 }
 
 /**
@@ -1735,7 +1785,7 @@ function readMatch(
   const status: MatchStatus = score.kind === 'score' ? 'played' : score.kind === 'postponed' ? 'postponed' : 'scheduled'
   const ours = score.kind === 'score' ? (resultHome ? score.home : score.away) : null
   const theirs = score.kind === 'score' ? (resultHome ? score.away : score.home) : null
-  const scorers = status === 'played' ? readGoals(result, resultHome) : { goals: null, problem: null }
+  const scorers = status === 'played' ? readGoals(result, resultHome) : { goals: null, misses: [], problem: null }
   const facts = readFacts(box, status === 'played', name)
   const afterNinety =
     keepsScoreAfterNinety(competition, round) && extraTimeSaid && score.kind === 'score'
@@ -1763,6 +1813,7 @@ function readMatch(
     opponentPage: linkedPage(home ? team2 : team1),
     penaltiesAgainst: penalties.kind === 'score' ? (resultHome ? penalties.away : penalties.home) : null,
     penaltiesFor: penalties.kind === 'score' ? (resultHome ? penalties.home : penalties.away) : null,
+    penaltyMisses: scorers.misses,
     referee: facts.referee,
     round,
     stadium,

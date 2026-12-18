@@ -19,9 +19,15 @@ afterAll(async () => {
 
 describe('describeOpponentGoals', () => {
   it('says nothing when no goal was linked and none waits, else how many got a person and how many did not', () => {
-    expect(describeOpponentGoals({ linked: 0, unknown: 0 })).toEqual([])
-    expect(describeOpponentGoals({ linked: 23, unknown: 2 })).toEqual([
+    expect(describeOpponentGoals({ linked: 0, missedLinked: 0, missedUnknown: 0, unknown: 0 })).toEqual([])
+    expect(describeOpponentGoals({ linked: 23, missedLinked: 0, missedUnknown: 0, unknown: 2 })).toEqual([
       "Opponents' goals: 23 got a person through the page of the scorer, 2 left without (nobody has the page).",
+    ])
+  })
+
+  it('has a line of its own for the missed penalties (#408)', () => {
+    expect(describeOpponentGoals({ linked: 0, missedLinked: 3, missedUnknown: 1, unknown: 0 })).toEqual([
+      'Missed penalties: 3 got a person through the page of the player, 1 left without (nobody has the page).',
     ])
   })
 })

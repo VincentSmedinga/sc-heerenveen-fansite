@@ -1518,6 +1518,8 @@
 - **Alternatieven:** elk onbekend sjabloon negeren (een doelpunt dat in een ander sjabloon staat, valt dan stil weg, en de controle met de uitslag vangt dat alleen als het aantal verschilt).
 - **Later:** zie _De lezer neemt `o.g.` als eigen doelpunt en `p` als strafschop, en geen andere deelcode_ in `importer.md` (4 november 2026): `o.g.` telt als `e.d.` en `p` als `pen.`.
   Elke andere deelcode blijft een regel die we niet kunnen lezen.
+- **Later:** zie _De gemiste strafschoppen van Wikipedia komen in een eigen tabel, naast `match_incidents`_ in `importer.md` (17 december 2026): een gemiste strafschop (`{{penmis}}`) valt niet meer weg maar komt in `match_penalty_misses`, en blijft een doelpunt niet.
+  Een rode kaart valt nog steeds weg.
 
 ## De cijfers zijn alleen voor beheerders, en de tellers per dag blijven bewaard
 
