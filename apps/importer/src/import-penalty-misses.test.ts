@@ -44,14 +44,11 @@ const later = (count: number) => new Date(first.getTime() + hours(count))
 /** Round 1: sc Heerenveen - FC Twente 1-0, with a goal of Oyen in minute 52. */
 const roundOne = 'Speelronde 1'
 
-/** The scorers of round 1 with a missed penalty of ours and one of FC Twente. */
-const goalsWithMisses = [
-  '|goals1 = [[Luca Oyen|Oyen]] {{goal|52}}<br />[[Test Nemer]]{{Penmis|gepakt|88}}',
-  '|goals2 = {{Penmis|naast|14}} [[Ruud Tegen|Tegen]]',
-]
-
-const withMisses = (programme: string) =>
-  programme.replace('|goals1 = [[Luca Oyen|Oyen]] {{goal|52}}\n|goals2 =', goalsWithMisses.join('\n'))
+/**
+ * The programme with a missed penalty of ours and one of FC Twente in round 1, as the season
+ * pages write them: `{{Penmis|gepakt|88}}` and `{{Penmis|naast|14}}`.
+ */
+const withMisses = () => fixture('wikipedia-programme-penalty-misses.wiki')
 
 let database: TestDatabase
 let adminId: number
@@ -129,7 +126,7 @@ describe('the missed penalties of a played match', () => {
   it('stores each one with its side, name, page, minute and reason, and leaves them out of the goals', async () => {
     const { pages, server } = await serve()
 
-    pages.programme = withMisses(pages.programme)
+    pages.programme = withMisses()
     await importAt(server, first)
 
     const id = await matchId(roundOne)
@@ -148,7 +145,7 @@ describe('the missed penalties of a played match', () => {
   it('stores no person: the step that links the goals gives it', async () => {
     const { pages, server } = await serve()
 
-    pages.programme = withMisses(pages.programme)
+    pages.programme = withMisses()
     await importAt(server, first)
 
     expect((await misses()).map((miss) => miss.personId)).toEqual([null, null])
@@ -157,7 +154,7 @@ describe('the missed penalties of a played match', () => {
   it('leaves the rows as they are when the page says the same, so a person they got stays', async () => {
     const { pages, server } = await serve()
 
-    pages.programme = withMisses(pages.programme)
+    pages.programme = withMisses()
     await importAt(server, first)
 
     const [person] = await database.db.insert(persons).values({ wikipediaPage: 'Test Nemer' }).$returningId()
@@ -179,7 +176,7 @@ describe('the missed penalties of a played match', () => {
   it('replaces the rows of a match by what the page says now, and removes them when it names none', async () => {
     const { pages, server } = await serve()
 
-    pages.programme = withMisses(pages.programme)
+    pages.programme = withMisses()
     await importAt(server, first)
     pages.programme = pages.programme.replace('{{Penmis|gepakt|88}}', '{{Penmis||89}}')
     await importAt(server, later(2))
@@ -198,7 +195,7 @@ describe('the missed penalties of a played match', () => {
   it('takes the rows of a match away with the match', async () => {
     const { pages, server } = await serve()
 
-    pages.programme = withMisses(pages.programme)
+    pages.programme = withMisses()
     await importAt(server, first)
     await database.db.delete(matches).where(eq(matches.id, await matchId(roundOne)))
 
@@ -218,7 +215,7 @@ describe('the missed penalties of a match with a report', () => {
   it('gets none, and a row it had goes', async () => {
     const { pages, server } = await serve()
 
-    pages.programme = withMisses(pages.programme)
+    pages.programme = withMisses()
     await importAt(server, first)
     expect(await misses()).toHaveLength(2)
 
@@ -233,7 +230,7 @@ describe('the missed penalties of a match with a report', () => {
 
     await importAt(server, first)
     await addReport(await matchId(roundOne))
-    pages.programme = withMisses(pages.programme)
+    pages.programme = withMisses()
     await importAt(server, later(2))
     await importAt(server, later(3))
 
@@ -256,7 +253,7 @@ describe('the missed penalties of a match whose goals the editors changed', () =
   it('keeps its rows as they are', async () => {
     const { pages, server } = await serve()
 
-    pages.programme = withMisses(pages.programme)
+    pages.programme = withMisses()
     await importAt(server, first)
 
     const before = await misses()
@@ -273,7 +270,7 @@ describe('the missed penalties of a match whose goals the editors changed', () =
 
     await importAt(server, first)
     await markGoalsEdited(await matchId(roundOne))
-    pages.programme = withMisses(pages.programme)
+    pages.programme = withMisses()
     await importAt(server, later(2))
 
     expect(await misses()).toEqual([])
@@ -284,7 +281,7 @@ describe('the missed penalties of a match whose scorers cannot be read', () => {
   it('keeps its rows: the page is not read, so it says nothing', async () => {
     const { pages, server } = await serve()
 
-    pages.programme = withMisses(pages.programme)
+    pages.programme = withMisses()
     await importAt(server, first)
 
     const before = await misses()
