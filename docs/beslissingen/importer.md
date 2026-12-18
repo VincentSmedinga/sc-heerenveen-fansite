@@ -327,6 +327,7 @@
   De NOS Voetbalpodcast gaat over het hele betaalde voetbal (5 van 664), en zijn `link` is het MP3-bestand zonder pagina van de aflevering.
 - **Alternatieven:** alle vier, zoals het issue vroeg; twee daarvan kunnen we niet lezen of niet goed koppelen.
   Of Omrop Fryslân om toestemming en een feed met alleen clubafleveringen vragen; dat kan later, buiten dit issue.
+- **Later:** de Sportcast staat sinds 17 november 2026 wel in het register, gelezen met de YouTube Data API, en met elke aflevering in plaats van alleen die over de club (#18); zie _De Sportcast komt als podcast uit de YouTube Data API_ en _We tonen elke aflevering van de Sportcast_.
 
 ## Geen artwork van een podcast
 
@@ -404,6 +405,7 @@
   De pagina van de maker blijft de standaard omdat die de maker zelf is (principe 1).
 - **Alternatieven:** alleen de pagina van de maker, zonder platformlinks.
   Of links per aflevering, met opzoeken bij Apple en Spotify.
+- **Later:** bij de Sportcast is de pagina van de aflevering die op YouTube, want de maker heeft geen pagina per aflevering (#18); zie _De Sportcast staat bij de podcasts, met de link naar YouTube_ in `redactie.md`.
 
 ## Een slug vergelijken we letter voor letter
 
@@ -5747,3 +5749,55 @@
   Een wijziging die een week wacht op een besluit (`match_changes`) zou voor een rij zonder gevolgen voor de cijfers te veel zijn.
   Een rij die niet verandert, laten we staan, zodat de import van elk uur niet elk uur dezelfde rijen schrijft.
 - **Alternatieven:** de gemiste strafschoppen in het voorstel van een wijziging opnemen en door `classify-change` laten beoordelen (veel werk voor een rij die de uitslag niet raakt); bij elke import alle rijen vervangen (de persoon moet dan elk uur opnieuw gevonden worden).
+
+## De Sportcast komt als podcast uit de YouTube Data API
+
+- **Datum:** 17 november 2026
+- **Besluit:** de Sportcast van Omrop Fryslân is een bron van het soort podcast, gelezen met de YouTube Data API en een sleutel, en niet met de podcastfeed of de feed van YouTube (#18).
+  De feed van de bron in het register is het adres van `playlistItems.list` voor de afspeellijst "Sportcast", zonder sleutel.
+  De lezer staat in `apps/importer/src/read-youtube.ts` en `fetch-youtube.ts`, gebruikt `fetch` van de fetcher en heeft geen nieuwe dependency nodig.
+- **Waarom:** de podcastfeed is volgens `robots.txt` voor ons gesloten, en de feed zonder sleutel van YouTube ook (`Disallow`, en zonder duur).
+  Een uitzondering op onze eigen regel willen we niet.
+  `googleapis.com` heeft geen `robots.txt`, dus de API mag, kost een paar punten per dag en geeft de duur erbij.
+- **Alternatieven:** de Atom-feed van YouTube (geblokkeerd, geen duur); de pagina's van YouTube aftasten (komt niet in aanmerking).
+
+## We tonen elke aflevering van de Sportcast
+
+- **Datum:** 17 november 2026
+- **Besluit:** de Sportcast heeft geen relevantiefilter: we tonen elke aflevering (#18).
+- **Waarom:** het blijft de voetbalpodcast van Friesland, en een filter op de titel zou aflevering na aflevering weglaten (5 van de 15 nieuwste titels op 17 november 2026 noemden sc Heerenveen).
+  Dit wijkt af van de regel dat een podcast bijna helemaal over de club gaat, uit _Twee van de vier podcasts uit het prototype nemen we_.
+- **Alternatieven:** het filter `club` met de Friese schrijfwijze "Hearrenfean" erbij (ongeveer een derde van de afleveringen).
+
+## De sleutel van de YouTube Data API staat in `YOUTUBE_API_KEY` en gaat in een header
+
+- **Datum:** 17 november 2026
+- **Besluit:** de sleutel staat als `YOUTUBE_API_KEY` in het `.env` op de host en in `.env.example` met een uitleg, en wordt gelezen met `parseEnv` (`readYoutubeEnv` in `@fansite/shared/youtube-env`).
+  Hij gaat mee in de header `x-goog-api-key`, nooit in het adres, en de fetcher stuurt hem alleen naar de host die hij vroeg (een redirect naar een andere host laat hem weg).
+  Zonder sleutel, of met een sleutel die geen sleutel kan zijn, slaat de import deze bron over met de reden in het logboek, en de andere bronnen lopen door.
+  De projecteigenaar maakt het Google Cloud-project en de sleutel zelf en beperkt hem tot de YouTube Data API v3.
+- **Waarom:** een geheim hoort niet in de repository, en een adres met sleutel belandt snel in een logboek of foutmelding.
+- **Alternatieven:** de sleutel in de database (het register is openbaar leesbaar voor de site); de sleutel in het adres van de feed.
+
+## Een bron zonder sleutel is overgeslagen en geen mislukte run
+
+- **Datum:** 18 december 2026
+- **Besluit:** een bron die de import niet kan lezen omdat zijn instelling ontbreekt, zoals de sleutel van de YouTube Data API, krijgt een rapport `error` met `notConfigured` (#18).
+  Het rapport staat met zijn reden in het logboek en in `last_error` van de feed.
+  Het telt niet als mislukte run: `failures_in_a_row` blijft 0, de feed krijgt geen `retry_at`, en de mail over een import die blijft falen komt er niet van.
+- **Waarom:** een omgeving zonder sleutel, zoals een computer van een ontwikkelaar, is niet kapot, en een mail na drie runs of een uitstel van een dag nadat de sleutel er is, helpt niemand.
+  Het rapport `error` bestaat al in de tabel `import_results`, dus er is geen migratie nodig.
+- **Alternatieven:** een eigen uitkomst `skipped` (een nieuwe waarde in de enum van `import_results.outcome` en dus een migratie); de bron als gewone fout laten tellen.
+
+## De import leest de nieuwste 50 afleveringen van de Sportcast en eens per dag de hele afspeellijst
+
+- **Datum:** 17 november 2026
+- **Besluit:** elke run leest de nieuwste 50 afleveringen van de afspeellijst (1 punt) en vraagt de duur van die 50 op met `videos.list` (1 punt).
+  De eerste run die vindt dat het meer dan 24 uur geleden is, leest de hele afspeellijst opnieuw, ververst titel, tijd en duur van alles wat we bewaren en verwijdert wat er niet meer in staat (privé gezet of verwijderd) (#18).
+  Een video die privé of verwijderd is, wordt nooit een aflevering.
+  Het tijdstip van de laatste hele ronde is de oudste `last_seen_at` van de afleveringen van de bron die een redacteur niet verborg: een hele ronde raakt elke aflevering, dus er is geen tabel of kolom voor nodig.
+  Er wordt niets bewaard als één verzoek van de ronde mislukt, en een afspeellijst die leeg terugkomt, haalt niets weg.
+- **Waarom:** de voorwaarden van de API eisen verversen of verwijderen binnen 30 dagen, en een aflevering die Omrop Fryslân terugtrekt, moet ook bij ons verdwijnen.
+  Zo is geen gegeven van YouTube ouder dan een dag, ruim binnen die 30 dagen, voor hoogstens 10 punten van het quotum van 10.000 per dag bij een afspeellijst van zo'n 220 afleveringen.
+  Half een afspeellijst bewaren zou een aflevering die op een volgende pagina staat laten lijken op een verwijderde.
+- **Alternatieven:** alleen de nieuwste afleveringen lezen en oude laten staan (breekt de regel van 30 dagen); het tijdstip van de ronde in een eigen kolom (een migratie voor iets wat de afleveringen al zeggen).

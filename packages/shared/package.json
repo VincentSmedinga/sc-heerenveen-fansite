@@ -22,7 +22,8 @@
     "./prediction-points": "./src/prediction-points.ts",
     "./quiz-score": "./src/quiz-score.ts",
     "./site-env": "./src/site-env.ts",
-    "./time": "./src/time.ts"
+    "./time": "./src/time.ts",
+    "./youtube-env": "./src/youtube-env.ts"
   },
   "scripts": {
     "test": "vitest run",

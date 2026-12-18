@@ -21,7 +21,8 @@ import { discussions, feeds, importRuns, items, leagueResults, matches, sources 
 import { seasonOf } from '@fansite/db/season'
 import { describeReminders, sendReminders } from '@fansite/db/send-reminders'
 import { removeVisitorData } from '@fansite/db/visits'
-import { and, asc, eq, gte, inArray, isNull, like, ne, sql } from 'drizzle-orm'
+import { readYoutubeEnv } from '@fansite/shared/youtube-env'
+import { and, asc, eq, gte, inArray, isNull, like, min, ne, notInArray, sql } from 'drizzle-orm'
 
 import type { Fetcher, RobotsStore } from './fetcher.ts'
 import type { HealthReport } from './import-matches.ts'
@@ -30,6 +31,7 @@ import type { ForumDiscussion } from './read-forum.ts'
 import type { MatchDay } from './relevance.ts'
 
 import { alertRunOf, feedSubject, matchesSubject, squadSubject } from './alert-runs.ts'
+import { fetchPlaylist } from './fetch-youtube.ts'
 import { createFetcher } from './fetcher.ts'
 import { fillStadiums } from './fill-stadiums.ts'
 import { describeClubData, readClubData } from './import-club-data.ts'
@@ -59,6 +61,7 @@ import {
   timeRuleFor,
 } from './read-feed.ts'
 import { readForum } from './read-forum.ts'
+import { youtubeDomain } from './read-youtube.ts'
 import { judgeRelevance, opponentsAround } from './relevance.ts'
 import { robotsStoreFor } from './robots-store.ts'
 import { finishRun, reasonOf, recordLockTaken, recordReport, removeOldRuns, startRun } from './run-log.ts'
@@ -100,6 +103,12 @@ export type FeedReport =
   | {
       kind: 'error'
       message: string
+      /**
+       * True when the source is skipped because the importer is not set up for it, such as a
+       * missing key: it is no failure of the source, so it doesn't count in its health or in
+       * the mail about an import that keeps failing, and the reason stays in the log.
+       */
+      notConfigured?: true
       url: string
     }
   | {
@@ -150,6 +159,11 @@ export type ImportOptions = {
   wikipediaOrigin?: null | string
   /** Writes a line of output. */
   write?: (line: string) => void
+  /**
+   * The environment the key of the YouTube Data API is read from (`YOUTUBE_API_KEY`),
+   * process.env by default. A test gives its own.
+   */
+  youtubeEnv?: Record<string, string | undefined>
 }
 
 /** How many items fell in each value of `items.relevance`. */
@@ -171,6 +185,9 @@ type Executor = Pick<Database, 'delete' | 'insert' | 'select' | 'update'>
  * parameters.
  */
 const batchSize = 500
+
+/** The key of the YouTube Data API, or why there is none. See `youtubeKeyOf`. */
+type YoutubeKey = { apiKey?: string; problem?: string }
 
 /**
  * Writes a report as lines of text: one for the feed, and one for each item we left out.
@@ -220,12 +237,18 @@ export async function importFeed(
   feed: StoredFeed,
   now: Date = new Date(),
   seasonMatches: readonly MatchDay[] = [],
+  youtube: YoutubeKey = {},
 ): Promise<FeedReport> {
   const [source] = await db
     .select({ domain: sources.domain, kind: sources.kind })
     .from(sources)
     .where(eq(sources.id, feed.sourceId))
   const isForum = source?.kind === 'forum'
+
+  if (source?.domain === youtubeDomain) {
+    return importYoutube(db, fetcher, feed, now, youtube)
+  }
+
   const threadRule = isForum ? undefined : threadRuleFor(source?.domain ?? '')
 
   // Before the feed is asked for, so also a source that answers `not modified` gives the items
@@ -303,13 +326,15 @@ export async function importFeeds(
     clock = () => new Date(),
     runId,
     write = console.log,
-  }: Pick<ImportOptions, 'alerts' | 'clock' | 'write'> & { runId: number },
+    youtubeEnv = process.env,
+  }: Pick<ImportOptions, 'alerts' | 'clock' | 'write' | 'youtubeEnv'> & { runId: number },
 ): Promise<FeedReport[]> {
   const reports: FeedReport[] = []
   const seasonMatches = await listSeasonMatches(db, seasonOf(clock()))
+  const youtube = youtubeKeyOf(youtubeEnv)
 
   for (const feed of await listFeedsToImport(db)) {
-    const report = await importDueFeed(db, fetcher, feed, clock(), seasonMatches)
+    const report = await importDueFeed(db, fetcher, feed, clock(), seasonMatches, youtube)
 
     // The time after the request, so a wait counts from the moment the source answered.
     await recordReport(db, runId, feed, report, clock())
@@ -376,6 +401,7 @@ export async function runImport(
     wikidataOrigin: wikidata,
     wikipediaOrigin: origin = wikipediaOrigin,
     write = console.log,
+    youtubeEnv,
   }: ImportOptions = {},
 ): Promise<number> {
   const { close, db, pool } = connect(databaseUrl)
@@ -426,7 +452,7 @@ export async function runImport(
         ...(origin === null ? [] : await importPlayerList(db, fetcher, origin, clock)),
       ]
       const [reports, wikipedia] = await Promise.allSettled([
-        importFeeds(db, fetcher, { alerts, clock, runId, write }),
+        importFeeds(db, fetcher, { alerts, clock, runId, write, ...(youtubeEnv === undefined ? {} : { youtubeEnv }) }),
         origin === null
           ? []
           : importWikipedia(db, fetcher, clock, { english: englishOrigin, nl: origin }, { ...alerts, clock, write }),
@@ -696,17 +722,42 @@ async function importDueFeed(
   feed: StoredFeed,
   now: Date,
   seasonMatches: readonly MatchDay[],
+  youtube: YoutubeKey,
 ): Promise<FeedReport> {
   if (feed.retryAt !== null && feed.retryAt > now) {
     return { failuresInARow: feed.failuresInARow, kind: 'postponed', retryAt: feed.retryAt, url: feed.url }
   }
 
   try {
-    return await importFeed(db, fetcher, feed, now, seasonMatches)
+    return await importFeed(db, fetcher, feed, now, seasonMatches, youtube)
   } catch (error) {
     return { kind: 'error', message: describeError(error), url: feed.url }
   }
 }
+
+/**
+ * Reads `YOUTUBE_API_KEY` once for a run. No key is no failure of the run and no failure of the
+ * source: the source is skipped with a line in the log (see `importYoutube`). A key that isn't
+ * one is reported with the name of the variable and never with its value.
+ */
+function youtubeKeyOf(env: Record<string, string | undefined>): YoutubeKey {
+  try {
+    const apiKey = readYoutubeEnv(env)
+
+    return apiKey === undefined
+      ? { problem: 'YOUTUBE_API_KEY is not set, so the YouTube Data API is not read' }
+      : { apiKey }
+  } catch {
+    return { problem: 'YOUTUBE_API_KEY is not a valid key of the YouTube Data API, so it is not read' }
+  }
+}
+
+/**
+ * How old the oldest item we keep of a YouTube source may be before a run reads the whole
+ * playlist again. The terms of the API want data we store refreshed or removed within 30 days;
+ * a day keeps us far inside that.
+ */
+const youtubeRoundMs = 24 * 60 * 60 * 1000
 
 /** Stores what `readForum` found, or reports why it could not. */
 async function importForum(db: Database, feed: StoredFeed, read: ReturnType<typeof readForum>): Promise<FeedReport> {
@@ -832,6 +883,84 @@ async function importWikipedia(
   })
 
   return lines
+}
+
+/**
+ * Reads a playlist of YouTube with the API (issue 18). Every run reads the newest 50 videos.
+ * The first run after more than a day, and a run that finds nothing stored, reads the whole
+ * playlist, makes the items of the source the videos it found and nothing else, so a video
+ * that Omrop Fryslân made private or removed is gone here too. The time of the last whole
+ * round is the oldest `last_seen_at` of the items that an editor didn't hide: a whole round
+ * touches every item, so no table of its own is needed.
+ *
+ * Nothing is stored unless every request of the API worked. An empty playlist doesn't remove
+ * what we have: that is more likely a mistake of the API than a playlist without videos.
+ */
+async function importYoutube(
+  db: Database,
+  fetcher: Fetcher,
+  feed: StoredFeed,
+  now: Date,
+  youtube: YoutubeKey,
+): Promise<FeedReport> {
+  const { url } = feed
+
+  if (youtube.apiKey === undefined) {
+    return { kind: 'error', message: youtube.problem ?? 'There is no key', notConfigured: true, url }
+  }
+
+  const [stored] = await db
+    .select({ oldest: min(items.lastSeenAt) })
+    .from(items)
+    .where(and(eq(items.sourceId, feed.sourceId), isNull(items.hiddenAt)))
+  const oldest = stored?.oldest ?? null
+  const all = oldest === null || oldest.getTime() < now.getTime() - youtubeRoundMs
+  const read = await fetchPlaylist(fetcher, url, youtube.apiKey, all)
+
+  switch (read.kind) {
+    case 'error':
+      return { kind: 'error', message: read.message, url }
+    case 'read':
+      break
+    case 'stopped':
+      switch (read.outcome.kind) {
+        case 'blocked-by-robots':
+          return { kind: 'blocked-by-robots', url }
+        case 'error':
+          return { kind: 'error', message: read.outcome.message, url }
+        case 'not-modified':
+          return { kind: 'not-modified', url }
+        case 'wait':
+          return { kind: 'wait', retryAfterSeconds: read.outcome.retryAfterSeconds, url }
+      }
+  }
+
+  if (all && read.items.length === 0 && oldest !== null) {
+    return { kind: 'error', message: 'The playlist has no videos we can show; what we have stays', url }
+  }
+
+  const counts = await db.transaction(async (transaction) => {
+    const result = await storeItems(transaction, feed, read.items, now, [], {
+      keepsEarliestTime: false,
+      threadRule: undefined,
+    })
+
+    if (all && read.items.length > 0) {
+      await transaction.delete(items).where(
+        and(
+          eq(items.sourceId, feed.sourceId),
+          notInArray(
+            items.key,
+            read.items.map((item) => item.key),
+          ),
+        ),
+      )
+    }
+
+    return result
+  })
+
+  return { ...counts, kind: 'imported', skipped: read.skipped, url }
 }
 
 /**

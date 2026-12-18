@@ -3753,3 +3753,23 @@
   Het tonen van de citaten op de pagina van een wedstrijd is #2188.
 - **Waarom:** een kaart met meer citaten is geen samenvatting meer, en de tekst blijft een citaat en geen artikel.
 - **Alternatieven:** geen grens (de kaart groeit met elke redacteur die iets toevoegt).
+
+## De Sportcast staat bij de podcasts, met de link naar YouTube
+
+- **Datum:** 17 november 2026
+- **Besluit:** de Sportcast van Omrop Fryslân staat bij de podcasts, op de homepage en op `/nieuws/podcasts` met een eigen filter, en niet in "Laatste nieuws" (#18).
+  We tonen de titel, de link naar de pagina van de aflevering op YouTube, de naam "Sportcast (Omrop Fryslân)", de tijd en de duur.
+  Geen miniatuur, geen beschrijving van de video, geen ingesloten speler en geen aantallen kijkers.
+  De link van een aflevering van deze podcast gaat dus naar YouTube en niet naar een pagina van de maker.
+- **Waarom:** het volgt de regels voor podcasts in het hoofdstuk Redactie en principe 3 (geen verzoeken naar derden).
+  Een eigen soort "video" is meer werk voor één bron.
+- **Alternatieven:** een eigen blok Video met `kind` `video`.
+
+## Onze bronnen noemt YouTube in woorden, met een link naar de voorwaarden van YouTube
+
+- **Datum:** 17 november 2026
+- **Besluit:** op Onze bronnen staat bij de Sportcast in woorden dat de afleveringen van YouTube komen, met een link naar de gebruiksvoorwaarden van YouTube (`https://www.youtube.com/t/terms`) (#18).
+  We laden geen logo van YouTube.
+  Wat de merkrichtlijnen en voorwaarden van YouTube verder vragen, bepaalt de projecteigenaar apart (zie de beschrijving van de pull request).
+- **Waarom:** de voorwaarden van YouTube eisen naamsvermelding en een link naar de voorwaarden, maar zeggen niet precies hoe, en wij laden niets van derden.
+- **Alternatieven:** het logo van YouTube tonen, vanaf onze eigen server.

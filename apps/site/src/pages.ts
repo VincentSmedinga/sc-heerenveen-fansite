@@ -148,7 +148,7 @@ export const pages = [
   },
   {
     description:
-      'Alle afleveringen van de podcasts over sc Heerenveen op één plek, met een link naar de pagina van de aflevering bij de maker.',
+      'Alle afleveringen van de podcasts over sc Heerenveen op één plek, met een link naar de pagina van de aflevering.',
     path: '/nieuws/podcasts',
   },
   {

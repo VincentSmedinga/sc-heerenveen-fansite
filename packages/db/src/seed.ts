@@ -454,6 +454,17 @@ export const realSources = [
   },
   {
     description:
+      'Yn de Sportcast prate de sportferslachjouwers fan Omrop Fryslân dy by oer it betelle fuotbal yn Fryslân. Alles oer sc Hearrenfean en SC Cambuur wurdt troch ús fêste sportploech behannele. De Sportcast is tenei ek eltse moandei om 19.30 oere te sjen op telefyzje by Omrop Fryslân.',
+    domain: 'www.youtube.com',
+    feeds: [
+      'https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails,status&playlistId=PLTV2DMVEXCnVJU7YVmWzdsLli_3efefgt&maxResults=50',
+    ],
+    kind: 'podcast',
+    name: 'Sportcast (Omrop Fryslân)',
+    slug: 'sportcast-omrop-fryslan',
+  },
+  {
+    description:
       'Regionale publieke omroep van Friesland. Het regionieuws van de provincie van de club; we tonen alleen de berichten waarvan de kop over sc Heerenveen gaat.',
     domain: 'www.omropfryslan.nl',
     feeds: [{ filter: 'club', url: 'https://www.omropfryslan.nl/rss/index.xml' }],

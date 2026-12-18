@@ -80,3 +80,17 @@ export function regionRank({ domain }: Pick<PublicSource, 'domain'>) {
 export function websiteOf({ domain }: Pick<PublicSource, 'domain'>) {
   return `https://${domain}`
 }
+
+/**
+ * The address of the terms of service of YouTube. The terms of the YouTube API Services ask us
+ * to link to it wherever we show what the API gives (issue 18).
+ */
+export const youtubeTermsHref = 'https://www.youtube.com/t/terms'
+
+/**
+ * Whether we read a source with the YouTube Data API: the Sportcast of Omrop Fryslân. Its page
+ * on Onze bronnen says so in words.
+ */
+export function isYoutubeSource({ domain }: Pick<PublicSource, 'domain'>) {
+  return domain === 'www.youtube.com'
+}

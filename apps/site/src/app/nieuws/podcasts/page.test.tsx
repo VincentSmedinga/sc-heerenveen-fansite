@@ -650,6 +650,32 @@ describe('the metadata', () => {
   })
 })
 
+describe('an episode of the Sportcast, read from YouTube', () => {
+  const sportcast: PublicEpisode = {
+    durationSeconds: 3540,
+    episodeNumber: null,
+    publishedAt: new Date('2026-10-19T16:00:00Z'),
+    seasonNumber: null,
+    sourceName: 'Sportcast (Omrop Fryslân)',
+    title: 'Een verzonnen aflevering van de Sportcast',
+    url: 'https://www.youtube.com/watch?v=abcdefghijk',
+  }
+
+  it('links to the page on YouTube and loads nothing from YouTube: no image, frame, script or address in a src', async () => {
+    vi.mocked(getPodcastPage).mockResolvedValue({ ...everything, episodes: [sportcast, ...episodes] })
+
+    const html = await render()
+
+    expect(html).toContain('href="https://www.youtube.com/watch?v=abcdefghijk"')
+    expect(html).toContain('Een verzonnen aflevering van de Sportcast')
+    expect(html).not.toMatch(/<(img|iframe|script|video|audio|source|embed|object|link)[\s>]/)
+    expect(html).not.toMatch(/\s(src|srcset|poster|data)=/)
+    expect(html).not.toContain('ytimg.com')
+    // Only the link to the video is an address of YouTube.
+    expect(html.match(/youtube\.com/g)).toHaveLength(1)
+  })
+})
+
 describe('when the database can not be read', () => {
   const failure = new Error('Failed query: select 1 (connect ECONNREFUSED 127.0.0.1:3306)')
 

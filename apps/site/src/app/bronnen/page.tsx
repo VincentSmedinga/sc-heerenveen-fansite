@@ -7,7 +7,7 @@ import { email } from '#src/contact'
 import { reasonOf } from '#src/errors'
 import { pageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
-import { groupByKind, kindAnchors, websiteOf } from '#src/register'
+import { groupByKind, isYoutubeSource, kindAnchors, websiteOf, youtubeTermsHref } from '#src/register'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { getSources } from '#src/sources'
 
@@ -74,6 +74,15 @@ export default async function SourcesPage() {
                   </List.Item>
                 ))}
               </List>
+              {sources.some(isYoutubeSource) && (
+                <Text>
+                  De afleveringen van de Sportcast komen van YouTube. Lees de{' '}
+                  <Link href={youtubeTermsHref} icon="external-link">
+                    voorwaarden van YouTube
+                  </Link>
+                  .
+                </Text>
+              )}
             </Card>
           </Page.Cell>
         ))}

@@ -826,9 +826,10 @@ Twee dingen voor wie een adapter schrijft:
 
 ## De podcasts
 
-Omroep Abe en Radio Camataru zijn bronnen van het soort podcast.
-Hun feeds lezen we met dezelfde adapter als een nieuwsfeed, dus een aflevering is een item, met dezelfde velden als een bericht (zie _Wat de adapter bewaart_).
-Een eigen adapter of eigen tabellen zijn er niet.
+Omroep Abe, Radio Camataru en de Sportcast zijn bronnen van het soort podcast.
+De feeds van de eerste twee lezen we met dezelfde adapter als een nieuwsfeed, dus een aflevering is een item, met dezelfde velden als een bericht (zie _Wat de adapter bewaart_).
+Een eigen tabel is er niet.
+De Sportcast heeft een eigen lezer, voor de API van YouTube (zie _De YouTube-lezer_ hieronder).
 
 - **Link:** de link van een aflevering is het element `link`, de pagina van de aflevering.
   De `enclosure`, het MP3-bestand, lezen we niet.
@@ -840,8 +841,44 @@ Een eigen adapter of eigen tabellen zijn er niet.
 - **Niets extra:** geen artwork, beschrijving of shownotes van een aflevering, geen soort aflevering (`episodeType`) en geen adres van het MP3-bestand.
   De beschrijving van de podcast zelf staat in de seed, als tekst van de maker (zie _De beschrijving van een podcast is die van de maker_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md)); de import leest hem niet.
 - **Rooster:** podcasts hebben geen rooster van zichzelf.
-  Ze gaan mee in de run van elke 15 minuten, met de `ETag` die beide bronnen sturen, dus `pnpm run import:status` toont ze zoals de andere feeds.
+  Ze gaan mee in de run van elke 15 minuten, de feeds van Omroep Abe en Radio Camataru met de `ETag` die hun bronnen sturen, dus `pnpm run import:status` toont ze zoals de andere feeds.
+  De Sportcast vraagt de API elke run opnieuw, zonder `ETag`.
 - **Niet in het nieuws:** `listRecentItems` in `@fansite/db` slaat bronnen van het soort podcast over, dus afleveringen komen niet in "Laatste nieuws".
+
+### De YouTube-lezer
+
+De Sportcast van Omrop Fryslân (`www.youtube.com` in het register) lezen we met de YouTube Data API, omdat de podcastfeed voor ons gesloten is (zie `docs/bronnen.md`, _Sportcast, van Omrop Fryslân_).
+De feed in het register is het adres van `playlistItems.list` voor de afspeellijst, zonder sleutel.
+`src/read-youtube.ts` leest de antwoorden, `src/fetch-youtube.ts` doet de verzoeken, en `importYoutube` in `src/import-feeds.ts` bewaart de afleveringen met dezelfde `storeItems` als elke andere feed.
+Een aflevering is een item: de sleutel is het id van de video, de link `https://www.youtube.com/watch?v=<id>`, de tijd die van de video (`videoPublishedAt`, niet de dag dat hij in de lijst kwam) en de duur uit `videos.list`.
+
+- **De sleutel:** `YOUTUBE_API_KEY`, gecontroleerd met `parseEnv` (`@fansite/shared/youtube-env`), en in `.env.example` beschreven.
+  De projecteigenaar maakt hem aan in een Google Cloud-project, beperkt hem tot de YouTube Data API v3 en zet hem in het `.env` op de host, zoals in `docs/acceptatieomgeving.md` staat.
+  Hij gaat mee in de header `x-goog-api-key` (`apiKey` bij `fetcher.fetch`) en nooit in een adres, dus niet in een logregel, een foutmelding of het opgeslagen adres van de feed.
+  Een redirect naar een andere host laat hem weg.
+- **Zonder sleutel:** de import slaat deze bron over en zet de reden in het logboek (`YOUTUBE_API_KEY is not set, so the YouTube Data API is not read`).
+  De andere bronnen lopen door.
+  Dat telt niet als een mislukte run en geeft geen mail (zie _Een bron zonder sleutel is overgeslagen en geen mislukte run_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md)); `pnpm run import:status` toont de reden bij de feed.
+- **Het quotum:** `playlistItems.list` en `videos.list` kosten elk 1 punt per verzoek, bij een standaardquotum van 10.000 per dag.
+  Een gewone run is 2 punten: de nieuwste 50 van de lijst en hun duur.
+  Een hele ronde van een lijst van zo'n 220 afleveringen is 10 punten.
+- **De ronde per dag:** de eerste run na meer dan 24 uur, en een run zonder afleveringen in de database, leest de hele afspeellijst, pagina na pagina (hoogstens 40 pagina's).
+  Zo verversen titel, tijd en duur van alles wat we bewaren, en verdwijnt een aflevering die niet meer in de lijst staat.
+  Het tijdstip van de laatste ronde is de oudste `last_seen_at` van de afleveringen van de bron die een redacteur niet verborg.
+  Een afspeellijst die leeg terugkomt, haalt niets weg: dat is eerder een fout van de API dan een lege lijst.
+- **De 30 dagen:** de voorwaarden van de API eisen dat gegevens die we bewaren hoogstens 30 dagen oud zijn zonder dat we ze opnieuw ophalen of verwijderen.
+  De ronde per dag houdt ze op een dag.
+  We bewaren van YouTube alleen titel, link, tijd en duur, en we kopiëren de video niet.
+- **Privé of verwijderd:** een video die op privé staat of is verwijderd, komt niet als item in de database en staat in het logboek van de run onder de overgeslagen items.
+  De ronde per dag haalt hem weg als we hem al hadden.
+- **Een fout van de API:** een quotum dat op is (403), een sleutel die wordt geweigerd of een storing geeft de gewone foutstatus in de gezondheid van de feed, en de andere bronnen lopen door.
+  Er wordt niets bewaard als één verzoek van een ronde mislukt: een halve lijst zou verwijderde afleveringen verzinnen.
+- **De volgorde:** de lijst geeft de afleveringen in de volgorde van de afspeellijst.
+  De import neemt aan dat de nieuwste vooraan staat, zoals bij de Sportcast; de ronde per dag leest de rest.
+- **Niets van YouTube op de site:** geen miniatuur, speler of script.
+  De site linkt alleen naar de pagina van de video.
+- **De tests:** `src/read-youtube.test.ts` leest verzonnen antwoorden zonder database, en `src/import-youtube.test.ts` draait de import tegen een verzonnen API (`src/test-youtube.ts`) op een echte MariaDB.
+  De ids, titels en de sleutel daarin zijn verzonnen, en geen test vraagt de echte API.
 
 ## Het forum
 
@@ -3155,7 +3192,7 @@ De tests van de adapter gebruiken opnames van de feeds van de Leeuwarder Courant
 Ze zijn ingekort tot wat we mogen bewaren: de kop, de link, de `guid`, de tijd en het teken voor de betaalmuur (`premium` of de categorie `PRO`).
 Een beschrijving, afbeelding of auteur staat er niet in, en hoort er ook niet in.
 `src/read-feed.test.ts` leest feeds zonder database, en `src/read-forum.test.ts` doet hetzelfde met verzonnen antwoorden van de API van het forum (`src/test-forum.ts`): in de vorm van het echte antwoord, met verzonnen titels en schermnamen, ook een discussie in een tag die we weglaten en een zonder laatste reageerder.
-`src/import-feeds.test.ts`, `src/import-forum.test.ts`, `src/import-old-site.test.ts`, `src/old-site-clubs.test.ts`, `src/old-site-matches.test.ts`, `src/old-site-goals.test.ts`, `src/old-site-lineups.test.ts`, `src/import-season.test.ts`, `src/import.test.ts`, `src/run-log.test.ts`, `src/status.test.ts`, `src/robots-store.test.ts` en `src/bundle.test.ts` draaien op een echte MariaDB, zoals de tests van `packages/db`: start hem met `docker compose up -d --wait`.
+`src/import-feeds.test.ts`, `src/import-forum.test.ts`, `src/import-youtube.test.ts`, `src/import-old-site.test.ts`, `src/old-site-clubs.test.ts`, `src/old-site-matches.test.ts`, `src/old-site-goals.test.ts`, `src/old-site-lineups.test.ts`, `src/import-season.test.ts`, `src/import.test.ts`, `src/run-log.test.ts`, `src/status.test.ts`, `src/robots-store.test.ts` en `src/bundle.test.ts` draaien op een echte MariaDB, zoals de tests van `packages/db`: start hem met `docker compose up -d --wait`.
 De tests van het logboek, de gezondheid en het wachten geven de import een nagebootste klok (de optie `clock`), zodat een test een dag of een maand overslaat zonder te wachten.
 `src/bundle.test.ts` bundelt de importer in een lege map en draait hem daar, zonder `node_modules`.
 
