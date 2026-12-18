@@ -82,6 +82,7 @@ const many: SearchableMatch[] = Array.from({ length: 1001 }, (_, index) => ({
   opponent: 'Testdorp FC',
   penaltiesAgainst: null,
   penaltiesFor: null,
+  referee: null,
   round: `Speelronde ${index + 1}`,
   season: '2001/02',
   stadium: null,
@@ -106,12 +107,14 @@ describe('the figures of the matches', () => {
     const world = {
       clubs: [{ name: 'Testdorp FC', slug: 'testdorp-fc' }],
       countries: ['DE'],
+      referees: [],
       seasons: ['2001/02'],
     }
     const filters = parseFilters({}, world)
     const html = renderToStaticMarkup(
       <MatchSearchFilters
         allClubs={1200}
+        allReferees={158}
         filters={filters}
         seasons={world.seasons}
         view={viewOf(many, filters, undefined, world)}
@@ -140,6 +143,7 @@ describe('the figures of the matches', () => {
         matches={many as unknown as PublicMatch[]}
         search={{
           cleanSheets: () => ({ count: 1001, href: '/' }),
+          referee: () => undefined,
           score: () => undefined,
           venue: () => undefined,
         }}

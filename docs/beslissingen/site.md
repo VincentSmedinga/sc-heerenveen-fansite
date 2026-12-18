@@ -5273,6 +5273,7 @@
 - **Later:** een land van een club hebben we sinds #1264 wel (zie _Een club heeft één land, uit Wikidata of van de redactie_ in `hosting-en-data.md`); het filter op het land van de tegenstander komt in #1267.
 - **Later:** de play-offs zijn sinds #1282 een eigen groep, Play-offs (`play-offs`), en horen niet meer bij Europa; zie _De play-offs voor Europees voetbal zijn een keuze van een eigen, tussen Eredivisie en Beker_.
 - **Later:** de groep Europa van het filter Competitie is sinds #1354 vijf keuzes, een per Europese beker; zie _De kaart Per competitie toont elke Europese competitie op een eigen regel_.
+- **Later:** de scheidsrechter is sinds #1227 wel een filter; zie _Zoeken in wedstrijden filtert op scheidsrechter, met een link vanaf de kaart Scheidsrechters_.
 
 ## De zoekpagina begint met vragen en met Op deze dag
 
@@ -6150,6 +6151,28 @@
 - **Later:** zie _Per competitie staat op Historie en volgt de schakelaar_ (4 december 2026, #1938): Per competitie staat nu op Historie, en haar rijen linken zoals hier.
 - **Later:** zie _De nul gehouden toont bij een seizoen twee lijsten, Thuis en Uit_ (7 december 2026, #2002): De nul gehouden linkt alleen bij alle seizoenen naar Zoeken.
   Bij een seizoen staan alle wedstrijden op de kaart zelf.
+- **Later:** zie _Zoeken in wedstrijden filtert op scheidsrechter, met een link vanaf de kaart Scheidsrechters_ (17 december 2026, #1227): de scheidsrechter heeft een filter, en de rijen van de kaart Scheidsrechters linken naar Zoeken.
+
+## Zoeken in wedstrijden filtert op scheidsrechter, met een link vanaf de kaart Scheidsrechters
+
+- **Datum:** 17 december 2026
+- **Besluit:** Zoeken in wedstrijden heeft een rij "Scheidsrechter" met een keuzelijst, onder Land van de tegenstander (#1227).
+  Het adres is `?scheidsrechter=<naam>`, met de naam zoals die in de database staat, zonder spaties aan de randen.
+  - **Naam is naam:** twee schrijfwijzen zijn twee scheidsrechters, zoals de kaart Scheidsrechters ze telt.
+    Het land achter een buitenlandse naam, zoals "(Zwe)", hoort bij de naam.
+    Een paar herstelt de redactie in het formulier van de wedstrijd; de kaart en het filter volgen dat.
+    De lijst met de gevallen staat in #2184.
+  - **Een naam die niet voorkomt,** valt weg uit het adres, zoals een onbekende club.
+    Een wedstrijd zonder bekende scheidsrechter valt af zodra het filter is gezet en staat in geen telling.
+  - **De lijst:** de namen op achternaam, zoals de kaart sorteert, met het aantal wedstrijden erachter; een gekozen scheidsrechter blijft erin, ook met 0.
+  - **De links:** elke rij van de kaart Scheidsrechters, bij een seizoen en bij alle seizoenen, en van de lijstpagina `/wedstrijden/rondom/scheidsrechters` is een link naar Zoeken, met de scheidsrechter, het seizoen van de pagina en de keuze van competitie.
+    De rijkop is de link, zoals in de andere tabellen met een link naar Zoeken (zie _Wedstrijden · Cijfers linkt de cijfers naar de wedstrijden erachter in Zoeken_); een schermlezer hoort daarna "toon de 31 wedstrijden onder Danny Makkelie".
+    Het aantal in de link is dat van Zoeken en dus dat van de rij.
+    Een scheidsrechter zonder wedstrijden in de keuze krijgt geen link.
+- **Waarom:** de kaart toont onze balans onder een scheidsrechter, en wie die ziet, wil zijn wedstrijden zien.
+  Op de naam zoals hij is opgeslagen tellen de kaart, de lijstpagina en het filter allemaal hetzelfde, dus het aantal in een link klopt altijd.
+  Een oude link blijft werken als een naam later verdwijnt.
+- **Alternatieven:** schrijfwijzen eerst samenvoegen met een lijst die iemand moet bijhouden; een naam die niet bestaat laten eindigen in "niet gevonden"; een eigen kolom met een link naast de cijfers (de tabel met getallen kent geen cel met een link, en een kolom breder maken is slecht op een telefoon).
 
 ## Overal een `Match`, en `ShortMatch` vervalt
 

@@ -19,6 +19,7 @@ import {
   matchesPerSearchPage,
   outcomeOf,
   parseFilters,
+  refereeNamesOf,
   relaxedChoices,
   searchHref,
   sentenceOf,
@@ -55,6 +56,7 @@ function made(values: Partial<SearchableMatch>): SearchableMatch {
     opponent: 'Testdorp FC',
     penaltiesAgainst: null,
     penaltiesFor: null,
+    referee: null,
     round: `Speelronde ${id}`,
     season: '2001/02',
     stadium: null,
@@ -113,6 +115,7 @@ const world = {
     { name: 'Voorbeeld United', slug: 'voorbeeld-united' },
   ],
   countries: ['DE', 'NL'],
+  referees: [],
   seasons: ['2001/02', '2003/04', '2026/27'],
 }
 
@@ -607,7 +610,7 @@ describe('the country of the opponent (#1267)', () => {
     made({ clubCountry: 'DE', clubName: 'Voorbeeld United', clubSlug: 'voorbeeld-united', home: true }),
     made({ clubCountry: null, clubName: 'Proef Boys', clubSlug: 'proef-boys' }),
   ]
-  const abroadWorld = { clubs: clubsOf(abroad), countries: countriesOf(abroad), seasons: ['2001/02'] }
+  const abroadWorld = { clubs: clubsOf(abroad), countries: countriesOf(abroad), referees: [], seasons: ['2001/02'] }
   const view = (filters: Partial<Filters>) => viewOf(abroad, { ...none, ...filters }, undefined, abroadWorld)
 
   it('lists the countries of the clubs we played, not a club without one', () => {
@@ -652,6 +655,85 @@ describe('the country of the opponent (#1267)', () => {
       'Alle wedstrijden tegen Voorbeeld United, tegen een club uit Duitsland, sinds 2001/02.',
     )
     expect(facetValuesOf(filters, view({ country: 'DE' }), ['2001/02']).country).toBe('Duitsland')
+  })
+})
+
+describe('the referee (#1227)', () => {
+  const refereed = [
+    made({ goalsAgainst: 1, goalsFor: 2, referee: 'Piet van der Proef' }),
+    made({ home: false, referee: 'Piet van der Proef' }),
+    made({ goalsAgainst: 0, goalsFor: 0, referee: 'Karin Proefstad' }),
+    made({ goalsAgainst: 0, goalsFor: 1, referee: 'Adriaan Aap (Zwe)' }),
+    made({ referee: null }),
+  ]
+  const refereedWorld = {
+    clubs: clubsOf(refereed),
+    countries: [],
+    referees: refereeNamesOf(refereed),
+    seasons: ['2001/02'],
+  }
+  const parseReferee = (raw: Parameters<typeof parseFilters>[0]) => parseFilters(raw, refereedWorld)
+  const view = (filters: Partial<Filters>) => viewOf(refereed, { ...none, ...filters }, undefined, refereedWorld)
+
+  it('lists the names as they are stored, on last name, with the country behind a foreign name as it is', () => {
+    // `van der` is no part of the last name for the order, so Proef comes before Proefstad.
+    expect(refereedWorld.referees).toEqual(['Adriaan Aap (Zwe)', 'Piet van der Proef', 'Karin Proefstad'])
+    expect(view({}).referees).toEqual([
+      { count: 1, name: 'Adriaan Aap (Zwe)' },
+      { count: 2, name: 'Piet van der Proef' },
+      { count: 1, name: 'Karin Proefstad' },
+    ])
+  })
+
+  it('reads the choice from the address, drops a name that does not occur and writes it back', () => {
+    expect(parseReferee({ scheidsrechter: 'Karin Proefstad' }).referee).toBe('Karin Proefstad')
+    expect(parseReferee({ scheidsrechter: 'Bestaat Niet' }).referee).toBeUndefined()
+    // The name is the stored name: another spelling is another referee.
+    expect(parseReferee({ scheidsrechter: 'karin proefstad' }).referee).toBeUndefined()
+    expect(parseReferee({ scheidsrechter: 'Karin Proefstad' })).not.toEqual(parseReferee({}))
+    expect(hasChoice(parseReferee({ scheidsrechter: 'Karin Proefstad' }))).toBe(true)
+    expect(hasChoice(parseReferee({ scheidsrechter: 'Bestaat Niet' }))).toBe(false)
+    expect(searchHref(parseReferee({ scheidsrechter: 'Karin Proefstad', waar: 'uit' }))).toBe(
+      '/wedstrijden/zoeken?scheidsrechter=Karin+Proefstad&waar=uit',
+    )
+    expect(
+      parseReferee(
+        Object.fromEntries(new URLSearchParams(searchHref({ ...none, referee: 'Adriaan Aap (Zwe)' }).split('?')[1])),
+      ).referee,
+    ).toBe('Adriaan Aap (Zwe)')
+  })
+
+  it('finds the matches under that referee, next to the other choices, and none without a known referee', () => {
+    expect(view({ referee: 'Piet van der Proef' }).result.total).toBe(2)
+    expect(view({ referee: 'Piet van der Proef', venues: ['uit'] }).result.total).toBe(1)
+    expect(view({ referee: 'Bestaat Niet' }).result.total).toBe(0)
+  })
+
+  it('counts the other referees with the other choices, and keeps a chosen referee at 0', () => {
+    expect(view({ referee: 'Karin Proefstad', venues: ['uit'] }).referees).toEqual([
+      { count: 1, name: 'Piet van der Proef' },
+      { count: 0, name: 'Karin Proefstad' },
+    ])
+  })
+
+  it('has a chip, a sentence and a word for the closed row', () => {
+    const filters = { ...none, referee: 'Karin Proefstad' }
+
+    expect(choicesOf(filters, refereedWorld).map((choice) => choice.label)).toEqual(['Scheidsrechter: Karin Proefstad'])
+    expect(sentenceOf(filters, refereedWorld)).toBe(
+      'Alle wedstrijden, onder scheidsrechter Karin Proefstad, sinds 2001/02.',
+    )
+    expect(facetValuesOf(filters, view({ referee: 'Karin Proefstad' }), ['2001/02']).referee).toBe('Karin Proefstad')
+    expect(facetValuesOf(none, view({}), ['2001/02']).referee).toBe('')
+  })
+
+  it('offers the way out of none: the choices without the referee', () => {
+    const filters = { ...none, referee: 'Karin Proefstad', venues: ['uit' as const] }
+
+    expect(relaxedChoices(refereed, filters, undefined, refereedWorld).map((choice) => choice.label)).toEqual([
+      'Scheidsrechter: Karin Proefstad',
+      'uit',
+    ])
   })
 })
 

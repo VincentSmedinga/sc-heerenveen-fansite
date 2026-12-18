@@ -105,6 +105,7 @@ describe('CountryTallyCard links', () => {
       const filters = parseFilters(Object.fromEntries(new URL(found?.href ?? '', 'https://x.test').searchParams), {
         clubs: [],
         countries: ['BE', 'DE', 'SE'],
+        referees: [],
         seasons: ['2001/02'],
       })
 
