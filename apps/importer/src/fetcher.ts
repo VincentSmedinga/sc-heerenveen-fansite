@@ -110,9 +110,17 @@ export type FetchOutcome =
 
 /** What an adapter has from the previous time, so the source can say that nothing changed. */
 export type PreviousVersion = {
+  /**
+   * The key of an API that wants one, such as the YouTube Data API. It goes in the header
+   * `x-goog-api-key`, never in the address, so it ends up in no log or error message. It goes
+   * to the origin that was asked and to no other: a redirect to another origin drops it.
+   */
+  apiKey?: string | undefined
   etag?: null | string | undefined
   lastModified?: null | string | undefined
 }
+
+const apiKeyHeader = 'x-goog-api-key'
 
 /**
  * Keeps the rules of the robots.txt of an origin, such as `https://www.lc.nl`, between runs. `get` gives undefined when it
@@ -247,6 +255,9 @@ export function createFetcher({
       if (previous.lastModified) {
         headers['If-Modified-Since'] = previous.lastModified
       }
+      if (previous.apiKey) {
+        headers[apiKeyHeader] = previous.apiKey
+      }
 
       const followed = await follow(start, headers, get, timeoutMs, checkRobots)
       if (!('response' in followed)) {
@@ -313,11 +324,12 @@ function failure(url: string | URL, reason: ErrorReason, message: string, status
  */
 async function follow(
   start: URL,
-  headers: Record<string, string>,
+  firstHeaders: Record<string, string>,
   get: Get,
   timeoutMs: number,
   check: (url: URL) => Failure | Promise<Failure | undefined> | undefined,
 ): Promise<Failure | { response: Response; url: URL }> {
+  let headers = firstHeaders
   let url = start
 
   for (let redirects = 0; ; redirects++) {
@@ -355,6 +367,10 @@ async function follow(
     const problem = problemWithUrl(next)
     if (problem !== undefined) {
       return failure(next, 'invalid-redirect', problem)
+    }
+    // The key is for the host we gave it to.
+    if (next.origin !== url.origin && apiKeyHeader in headers) {
+      headers = Object.fromEntries(Object.entries(headers).filter(([name]) => name !== apiKeyHeader))
     }
     url = next
   }

@@ -53,6 +53,45 @@ describe('the user agent', () => {
   })
 })
 
+describe('an API key', () => {
+  const key = 'made-up-key-for-a-test'
+
+  it('goes in the header x-goog-api-key of the request for the address, not in the address or in robots.txt', async () => {
+    const server = await serve({ '/api': reply(200, '{}') })
+
+    await fetcherFor(servers).fetch(`${server.origin}/api`, { apiKey: key })
+
+    expect(server.paths()).toEqual(['/robots.txt', '/api'])
+    expect(server.requests[0]?.headers['x-goog-api-key']).toBeUndefined()
+    expect(server.requests[1]?.headers['x-goog-api-key']).toBe(key)
+  })
+
+  it('goes with a redirect on the same host and is dropped by a redirect to another host', async () => {
+    const other = await serve({ '/api': reply(200, 'there') }, 'localhost')
+    const server = await serve({
+      '/again': reply(302, '', { Location: '/api' }),
+      '/api': reply(302, '', { Location: `${other.origin}/api` }),
+    })
+
+    await fetcherFor(servers).fetch(`${server.origin}/again`, { apiKey: key })
+
+    expect(server.requests.filter((request) => request.url !== '/robots.txt')).toHaveLength(2)
+    for (const request of server.requests.filter((request) => request.url !== '/robots.txt')) {
+      expect(request.headers['x-goog-api-key']).toBe(key)
+    }
+    expect(other.requests.map((request) => request.headers['x-goog-api-key'])).toEqual([undefined, undefined])
+  })
+
+  it('is in no message of a failed request', async () => {
+    const server = await serve({ '/api': reply(403, `{"error":"${key}"}`) })
+
+    const outcome = await fetcherFor(servers).fetch(`${server.origin}/api`, { apiKey: key })
+
+    expect(outcome.kind).toBe('error')
+    expect(JSON.stringify(outcome)).not.toContain(key)
+  })
+})
+
 describe('a successful request', () => {
   it('returns the bytes, the type and the new ETag and Last-Modified', async () => {
     const server = await serve({

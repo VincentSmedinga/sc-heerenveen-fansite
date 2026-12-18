@@ -226,6 +226,36 @@ describe('the page Onze bronnen', () => {
     expect(html).not.toContain('Testkrant')
   })
 
+  it('says in words that the Sportcast comes from YouTube, with a link to the terms of YouTube, and says it for no other source', async () => {
+    vi.mocked(getSources).mockResolvedValue([
+      ...sources,
+      {
+        description: 'Een programma.',
+        domain: 'www.youtube.com',
+        kind: 'podcast',
+        name: 'Sportcast (Omrop Fryslân)',
+      },
+    ])
+
+    const html = withoutIcons(await render())
+
+    expect(html).toContain(
+      '<li><a href="https://www.youtube.com">Sportcast (Omrop Fryslân)</a> – de afleveringen komen van YouTube. Lees de <a href="https://www.youtube.com/t/terms">gebruiksvoorwaarden van YouTube</a>.</li>',
+    )
+    expect(html.match(/YouTube/g)).toHaveLength(2)
+  })
+
+  it('has the Sportcast among the podcasts with the real sources', async () => {
+    vi.mocked(getSources).mockResolvedValue(
+      realSources.map(({ description, domain, kind, name }) => ({ description, domain, kind, name })),
+    )
+
+    const html = withoutIcons(await render())
+
+    expect(html).toContain('<a href="https://www.youtube.com">Sportcast (Omrop Fryslân)</a>')
+    expect(html).toContain('https://www.youtube.com/t/terms')
+  })
+
   it('is right with a single source in a kind: one card with one item', async () => {
     vi.mocked(getSources).mockResolvedValue([
       { description: 'Het forum.', domain: 'forum.heerenveen.org', kind: 'forum', name: 'sc Heerenveen Forum' },

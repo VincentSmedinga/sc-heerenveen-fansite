@@ -50,6 +50,11 @@ export function healthAfter(
     case 'postponed':
       return undefined
     case 'error': {
+      // A source the importer isn't set up for is no failure: say why, and ask again next run.
+      if (report.notConfigured === true) {
+        return { lastError: printable(report.message), lastErrorAt: now }
+      }
+
       const failuresInARow = feed.failuresInARow + 1
 
       return {

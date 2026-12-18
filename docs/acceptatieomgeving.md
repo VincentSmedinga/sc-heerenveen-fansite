@@ -54,6 +54,12 @@ Zet de variabele bij de omgevingsvariabelen van de app en in het bestand van de 
 Zonder die variabele stuurt de import geen herinnering.
 `FANS_REMINDER_HOUR` (standaard 9) en `FANS_REMINDER_LIMIT` (standaard 100 per run) zijn optioneel; kijk eerst naar de zendlimiet per uur van de hosting voordat je de limiet verhoogt.
 
+Voor de Sportcast van Omrop Fryslân zet je `YOUTUBE_API_KEY`, de sleutel van de YouTube Data API.
+Je maakt hem aan in een Google Cloud-project, beperkt hem tot de YouTube Data API v3, en zet hem alleen in het bestand van de cronrun (`~/fansite-acceptatie.env`), met een editor en niet met `echo`.
+De site leest hem niet, en hij hoort nooit in de repository, in een issue of in een log.
+Zonder die variabele slaat de import de Sportcast over, met een regel in het logboek (`YOUTUBE_API_KEY is not set`), en lopen de andere bronnen door.
+Daarna staat de Sportcast na één run van de import bij de podcasts, met elke aflevering; `pnpm run import:status` toont de bron als de andere feeds (zie _De YouTube-lezer_ in de [README van de importer](../apps/importer/README.md)).
+
 ## Het schema en de bronnen
 
 De site zet de database zelf klaar als de host hem start.

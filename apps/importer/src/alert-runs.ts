@@ -8,7 +8,8 @@ import type { HealthReport } from './import-matches.ts'
  * database package), or undefined when it means nothing. It counts like the health of a feed
  * and of a season (`healthAfter`): an error is a failed run, and a feed or a season that is
  * read and stored, or found unchanged, is a run that worked. A request to wait, a refusal by
- * robots.txt and a run that did not ask are no fault of ours, and neither count nor reset.
+ * robots.txt, a source the importer isn't set up for and a run that did not ask are no fault
+ * of ours, and neither count nor reset.
  *
  * A warning inside a report that was stored, such as a change that waits for seven days, is no
  * failure either: the data is stored.
@@ -23,7 +24,10 @@ export function alertRunOf(
     case 'wait':
       return undefined
     case 'error':
-      return { ...subject, error: report.message, ok: false }
+      // A source the importer isn't set up for, such as one that needs a key, is no failure.
+      return 'notConfigured' in report && report.notConfigured === true
+        ? undefined
+        : { ...subject, error: report.message, ok: false }
     case 'imported':
     case 'not-modified':
       return { ...subject, ok: true }

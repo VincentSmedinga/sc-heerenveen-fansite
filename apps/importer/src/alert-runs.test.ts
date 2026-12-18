@@ -27,6 +27,21 @@ const feedReports: FeedReport[] = [
 ]
 
 describe('alertRunOf', () => {
+  it('counts a source the importer is not set up for as neither a failure nor a success, and keeps its health', () => {
+    const report: FeedReport = {
+      kind: 'error',
+      message: 'YOUTUBE_API_KEY is not set, so the YouTube Data API is not read',
+      notConfigured: true,
+      url: 'https://example.org/rss',
+    }
+
+    expect(alertRunOf(subject, report)).toBeUndefined()
+    expect(healthAfter({ failuresInARow: 2 }, report, now)).toEqual({
+      lastError: 'YOUTUBE_API_KEY is not set, so the YouTube Data API is not read',
+      lastErrorAt: now,
+    })
+  })
+
   it('counts an error as a failed run, and a feed that is read or unchanged as a run that worked', () => {
     expect(alertRunOf(subject, { kind: 'error', message: 'HTTP 500', url: 'https://example.org/rss' })).toEqual({
       ...subject,

@@ -7,7 +7,7 @@ import { email } from '#src/contact'
 import { reasonOf } from '#src/errors'
 import { pageMetadata } from '#src/metadata'
 import { pageAreas } from '#src/page-areas'
-import { groupByKind, kindAnchors, websiteOf } from '#src/register'
+import { groupByKind, isYoutubeSource, kindAnchors, websiteOf, youtubeTermsHref } from '#src/register'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { getSources } from '#src/sources'
 
@@ -71,6 +71,16 @@ export default async function SourcesPage() {
                     <Link href={websiteOf(source)} icon="external-link">
                       {source.name}
                     </Link>
+                    {isYoutubeSource(source) && (
+                      <>
+                        {' '}
+                        – de afleveringen komen van YouTube. Lees de{' '}
+                        <Link href={youtubeTermsHref} icon="external-link">
+                          gebruiksvoorwaarden van YouTube
+                        </Link>
+                        .
+                      </>
+                    )}
                   </List.Item>
                 ))}
               </List>
