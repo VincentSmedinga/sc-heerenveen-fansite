@@ -706,6 +706,9 @@ export const auditActions = [
   'quiz.publish',
   'squad.mark-complete',
   'squad.unmark-complete',
+  'quote.add',
+  'quote.remove',
+  'forum-thread.set',
 ] as const
 
 export type AuditAction = (typeof auditActions)[number]
@@ -762,7 +765,11 @@ export const auditDetailMaxLength = 1000
  * removing the hash of an address that was blocked, with the number of that row in `item_id`.
  * `squad.mark-complete` and `squad.unmark-complete` are the editors marking the squad of a
  * season as complete or taking that back (issue 1675), with the year the season starts in
- * `item_id` and the season in `detail`.
+ * `item_id` and the season in `detail`. `quote.add` and `quote.remove` are an editor adding or
+ * taking away a quote of a forum member at a match (issue 2187), and `forum-thread.set` an
+ * editor setting, changing or emptying the link to the thread of a match, all with the match in
+ * `item_id`. `detail` has the text, the screen name and the address of a quote, and for the
+ * thread the address before and after, so a quote that is gone can be found.
  */
 export const auditLog = mysqlTable(
   'audit_log',
@@ -958,6 +965,7 @@ export type MatchStatus = (typeof matchStatuses)[number]
 export const matchLimits = {
   attendance: 150000,
   dateText: 60,
+  forumThread: 300,
   note: 255,
   opponent: 100,
   referee: 100,
@@ -1720,6 +1728,9 @@ export const matches = mysqlTable(
     resultSetAt: datetime('result_set_at'),
     dataSource: mysqlEnum('data_source', matchDataSources).notNull().default('wikipedia'),
     sourceLine: varchar('source_line', { length: matchLimits.sourceLine }),
+    // The link to the thread of the match on the forum (#2187), empty while an editor has not
+    // set one. Only an editor sets it: the import never touches it.
+    forumThread: varchar('forum_thread', { length: matchLimits.forumThread }),
   },
   (table) => [
     unique('matches_season_competition_round_unique').on(table.season, table.competition, table.round),
@@ -1775,6 +1786,37 @@ export const matches = mysqlTable(
     check('matches_referee_not_empty', sql`${table.referee} is null or char_length(${table.referee}) > 0`),
   ],
 )
+
+/** The most characters a quote of a forum member, a screen name and a post address hold. */
+export const matchQuoteLimits = { screenName: 100, text: 280, url: 300 }
+
+/** The most quotes a match has (#2187): more is a report, not a quote. */
+export const matchQuotesMostPerMatch = 3
+
+/**
+ * A quote of a forum member at a match (#2187): what an editor pasted, with the screen name
+ * and the address of the post on the forum. We keep nothing else of the post. A quote belongs
+ * to one match and goes with it. The import never touches it. `added_by` is the account of the
+ * editor, empty for the made-up quotes of the seed; the log (`quote.add`) says who added the
+ * others.
+ */
+export const matchQuotes = mysqlTable(
+  'match_quotes',
+  {
+    id: int('id', { unsigned: true }).autoincrement().primaryKey(),
+    matchId: int('match_id', { unsigned: true })
+      .notNull()
+      .references(() => matches.id, { onDelete: 'cascade' }),
+    text: varchar('text', { length: matchQuoteLimits.text }).notNull(),
+    screenName: varchar('screen_name', { length: matchQuoteLimits.screenName }).notNull(),
+    url: varchar('url', { length: matchQuoteLimits.url }).notNull(),
+    addedBy: int('added_by', { unsigned: true }).references(() => adminUsers.id, { onDelete: 'set null' }),
+    addedAt: datetime('added_at').notNull(),
+  },
+  (table) => [index('match_quotes_match_id_idx').on(table.matchId)],
+)
+
+export type MatchQuote = typeof matchQuotes.$inferSelect
 
 /**
  * A match of ours that is drawn but has no opponent yet: Wikipedia names two clubs, as in

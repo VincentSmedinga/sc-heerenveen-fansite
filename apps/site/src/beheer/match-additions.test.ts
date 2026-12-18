@@ -8,6 +8,7 @@ import {
   clubs,
   matches,
   matchGoals,
+  matchQuotes,
   type NewMatch,
   players,
   squadCompleteness,
@@ -291,6 +292,33 @@ describe('deleteAddedMatch', () => {
     expect(await database.db.select().from(matchGoals)).toEqual([])
     expect((await log())[1]).toMatchObject({ action: 'match.delete', itemId: id, reason: 'Dubbel' })
     expect((await log())[1]?.detail).toContain('bron: Leeuwarder Courant, 12 mei 2009')
+  })
+
+  it('puts the quotes and the link to the thread of the match in the log, as they go with it (#2187)', async () => {
+    const outcome = await addMatch(database.db, userId, entry(), t0)
+    const id = outcome.status === 'added' ? outcome.id : 0
+
+    await database.db
+      .update(matches)
+      .set({ forumThread: 'https://forum.heerenveen.org/discussion/1/verzonnen-draad' })
+      .where(eq(matches.id, id))
+    await database.db.insert(matchQuotes).values({
+      addedAt: t0,
+      matchId: id,
+      screenName: 'Verzonnen lid',
+      text: 'Een verzonnen citaat.',
+      url: 'https://forum.heerenveen.org/discussion/1/verzonnen-draad/p3',
+    })
+
+    expect(await deleteAddedMatch(database.db, userId, id, undefined, t0)).toBe('done')
+    expect(await database.db.select().from(matchQuotes)).toEqual([])
+
+    const detail = (await log())[1]?.detail
+
+    expect(detail).toContain('Draad op het forum: https://forum.heerenveen.org/discussion/1/verzonnen-draad')
+    expect(detail).toContain(
+      'Citaat: Verzonnen lid: "Een verzonnen citaat." (https://forum.heerenveen.org/discussion/1/verzonnen-draad/p3)',
+    )
   })
 
   it('works out the completeness of the squad of its season again (#1675)', async () => {

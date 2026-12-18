@@ -46,7 +46,7 @@ import {
 } from './classify-change.ts'
 import { clubFullNames } from './club-names.ts'
 import { lookUpClubPages, repairClubPagesFromWikipedia } from './club-pages.ts'
-import { importEditedMatch, mergeEntry, readEdits, readReported } from './edited-matches.ts'
+import { importEditedMatch, mergeEntry, readEdits, readQuoted, readReported } from './edited-matches.ts'
 import { matchClubNames, playedWarning, storeResults } from './league-results.ts'
 import { isGoalOfOurPlayer, playerLinker } from './link-players.ts'
 import {
@@ -1382,6 +1382,9 @@ async function storeMatches(
   const edits = await readEdits(db, season)
   // The goals of a match with a report are the report's, with or without a marker (#1077).
   const reported = await readReported(db, season)
+  // A match with a quote of a forum member or a link to its thread stays (#2187): the quotes
+  // would go with it.
+  const quoted = await readQuoted(db, season)
   const link = playerLinker(squad)
   // The parts the editors took over from another source (#974) stay as they decided.
   const takenOver = await readTakenOverParts(
@@ -1600,9 +1603,9 @@ async function storeMatches(
       continue
     }
 
-    if (edits.has(row.id) || reported.has(row.id)) {
-      // A match the editors filled in or wrote a report of stays, whether the page still has it
-      // or not.
+    if (edits.has(row.id) || reported.has(row.id) || quoted.has(row.id)) {
+      // A match the editors filled in, wrote a report of or gave a quote of the forum stays,
+      // whether the page still has it or not.
       counts.unchanged++
       continue
     }

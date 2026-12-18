@@ -167,6 +167,9 @@ describe('recordAction', () => {
       'quiz.publish',
       'squad.mark-complete',
       'squad.unmark-complete',
+      'quote.add',
+      'quote.remove',
+      'forum-thread.set',
     ])
   })
 

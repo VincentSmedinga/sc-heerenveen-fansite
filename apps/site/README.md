@@ -1666,6 +1666,13 @@ Wat een redacteur ziet en verwacht, staat in [`docs/wedstrijden-invullen.md`](..
 - Een reden bij een invoer of een weghaalactie mag leeg (#1186): dan staat er geen reden in het logboek, en de pagina toont geen regel "Reden".
   Een invoer zonder verschil, en "weghalen" zonder invoer, schrijven niets.
 - Een wijziging van Wikipedia die voor de wedstrijd wachtte in `match_changes`, vervalt bij een invoer.
+- `/beheer/wedstrijden/<nummer>/citaten` (`src/app/beheer/wedstrijden/[id]/citaten`, #2187) is het scherm voor de link naar de draad op het forum en voor de citaten van forumleden, bereikbaar met "Citaten van het forum" bij de wedstrijd.
+  Alleen de eigenaar en een redacteur gebruiken het.
+  `src/beheer/quote-form.ts` controleert wat het formulier stuurt, altijd opnieuw op de server (de tekst hoogstens 280 tekens, de schermnaam, een adres op `https://forum.heerenveen.org/`).
+  `src/beheer/match-quotes.ts` voegt toe (`addQuote`), haalt weg (`removeQuote`) en zet de draad (`setForumThread`), elk in één transactie met een regel `quote.add`, `quote.remove` of `forum-thread.set` in het logboek.
+  `addQuote` sluit de rij van de wedstrijd af voordat het telt, zodat er ook bij twee redacteuren tegelijk hoogstens drie citaten komen.
+  De knoppen "Haal weg" noemen de schermnaam en het begin van het citaat in hun naam.
+  De pagina van de wedstrijd toont de citaten pas met #2188.
 - Zolang minstens één wedstrijd een markering heeft, zetten de pagina's met de volledige bronvermelding (`SourceCredit`, `OpponentsCredit`) in de uitklap van die bronvermelding de zin "Enkele gegevens heeft onze redactie zelf ingevuld of aangepast." (`edited` van `SourcesDisclosure`).
   De vlag komt uit `hasEditedMatches` en is zo vers als de gegevens van het seizoen.
 

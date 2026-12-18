@@ -83,8 +83,11 @@ export type DerivedOldSiteMatch = {
  */
 const withoutUnknownInitial = (name: string) => name.trim().replace(/^X\.(\s+|$)/u, '')
 
-/** The fields of a match that this step writes, apart from the club and its name. */
-export type OldSiteMatchValues = Omit<Match, 'clubId' | 'id' | 'opponent'>
+/**
+ * The fields of a match that this step writes, apart from the club and its name. The link to
+ * the thread of the forum is the editors' alone (#2187).
+ */
+export type OldSiteMatchValues = Omit<Match, 'clubId' | 'forumThread' | 'id' | 'opponent'>
 
 /** What the old database said about the way a match ended, in `wedstrijd_res.opmerking`. */
 type ResultNote =

@@ -50,7 +50,7 @@ import {
   type MatchPart,
   type ResultFields,
 } from '@fansite/db/match-edits'
-import { matchChanges, matchEdits, matches, matchReports } from '@fansite/db/schema'
+import { matchChanges, matchEdits, matches, matchQuotes, matchReports } from '@fansite/db/schema'
 import { and, eq, inArray, isNotNull, notInArray } from 'drizzle-orm'
 
 import type { LinkedGoal } from './match-changes.ts'
@@ -455,6 +455,25 @@ export async function readEdits(db: Pick<Database, 'select'>, season: string): P
   return new Map(
     (await db.select().from(matchEdits).where(inArray(matchEdits.matchId, ids))).map((edit) => [edit.matchId, edit]),
   )
+}
+
+/**
+ * The matches of this season that an editor gave a link to the thread of the forum or a quote
+ * of a forum member (#2187). The import never removes such a match, because the quotes go with
+ * it.
+ */
+export async function readQuoted(db: Pick<Database, 'select'>, season: string): Promise<Set<number>> {
+  const withQuotes = await db
+    .select({ id: matchQuotes.matchId })
+    .from(matchQuotes)
+    .innerJoin(matches, eq(matchQuotes.matchId, matches.id))
+    .where(eq(matches.season, season))
+  const withThread = await db
+    .select({ id: matches.id })
+    .from(matches)
+    .where(and(eq(matches.season, season), isNotNull(matches.forumThread)))
+
+  return new Set([...withQuotes, ...withThread].map((row) => row.id))
 }
 
 /** The matches of this season that have a report, bezig or klaar. */

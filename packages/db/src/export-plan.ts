@@ -58,6 +58,7 @@ export const supporterTables = [
  * owner's computer makes a new account in the copy.
  *
  * `quiz_entries` is `structure` too (issue 1482): the copy gets no answers of supporters.
+ * So is `match_quotes` (issue 2187): it holds the screen names of forum members.
  *
  * The rule for the other tables of the games: a table that refers to a supporter comes along,
  * but without that reference. The column becomes `NULL` in `replace`, so
@@ -131,6 +132,9 @@ export const exportPlan: Readonly<Record<string, ExportRule>> = {
   match_incidents: 'copy',
   match_player_ratings: 'copy',
   match_prediction_counts: 'copy',
+  // The quotes of forum members at a match (issue 2187): a screen name is chosen by a real
+  // person, so the copy gets no row, as for `discussions`.
+  match_quotes: 'structure',
   match_reports: 'copy',
   match_shootout_kicks: 'copy',
   match_statistics: 'copy',

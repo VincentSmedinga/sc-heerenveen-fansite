@@ -31,6 +31,7 @@ import {
   matches,
   matchGoals,
   matchIncidents,
+  matchQuotes,
   matchReports,
   matchShootoutKicks,
   matchSubstitutions,
@@ -1297,6 +1298,7 @@ export async function seedMatches(db: Database, now: Date = new Date()): Promise
     }
     await linkMadeUpGoals(transaction, season)
     await seedMadeUpReport(transaction, season, now)
+    await seedMadeUpQuotes(transaction, season, now)
     await transaction.insert(standings).values(madeUpTable(now))
     await transaction.insert(leagueResults).values(madeUpLeagueResults(now))
 
@@ -1389,6 +1391,57 @@ export const madeUpReportMatch = { competition: 'Eredivisie', round: 'Speelronde
  * with extra time, decided 4–3 on penalties (#844).
  */
 export const madeUpCupReportMatch = { competition: 'KNVB Beker', round: 'Achtste finale' } as const
+
+/**
+ * The made-up quotes of forum members (#2187) that the made-up match with the report has, so
+ * the screen of the quotes and the pages show some in development. The names and the texts are
+ * made up, and the addresses point at a thread that doesn't exist. No account added them.
+ */
+export const madeUpQuotes = [
+  {
+    screenName: 'Zuidtribune',
+    text: 'Wat een tweede helft! Na rust hadden we eindelijk lucht en dat was te zien.',
+    url: 'https://forum.heerenveen.org/discussion/1/verzonnen-draad/p1',
+  },
+  {
+    screenName: 'Thialfjochie',
+    text: 'Goeie start van het seizoen […] ik had dit niet verwacht.',
+    url: 'https://forum.heerenveen.org/discussion/1/verzonnen-draad/p2',
+  },
+] as const
+
+/** The made-up link to the thread of the match with the made-up quotes. */
+export const madeUpForumThread = 'https://forum.heerenveen.org/discussion/1/verzonnen-draad'
+
+/**
+ * Puts the made-up link to the thread and the two made-up quotes at the match with the made-up
+ * report. A match that already has a quote is left alone, and so is one that isn't there.
+ */
+async function seedMadeUpQuotes(db: Pick<Database, 'insert' | 'select' | 'update'>, season: string, now: Date) {
+  const [match] = await db
+    .select({ id: matches.id })
+    .from(matches)
+    .where(
+      and(
+        eq(matches.season, season),
+        eq(matches.competition, madeUpReportMatch.competition),
+        eq(matches.round, madeUpReportMatch.round),
+      ),
+    )
+
+  if (match === undefined) {
+    return
+  }
+
+  const [existing] = await db.select({ id: matchQuotes.id }).from(matchQuotes).where(eq(matchQuotes.matchId, match.id))
+
+  if (existing !== undefined) {
+    return
+  }
+
+  await db.update(matches).set({ forumThread: madeUpForumThread }).where(eq(matches.id, match.id))
+  await db.insert(matchQuotes).values(madeUpQuotes.map((quote) => ({ ...quote, addedAt: now, matchId: match.id })))
+}
 
 /** The name that the made-up reports give as their source. */
 const madeUpReportSource = 'Verzonnen wedstrijdformulier'

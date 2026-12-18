@@ -74,6 +74,14 @@ export function pastePath(id: number) {
   return `${matchesPath}/${id}/verslag/plakken`
 }
 
+/**
+ * The address of the screen with the quotes of forum members at a match, with what the last
+ * action left to say.
+ */
+export function quotesPath(id: number, done?: string) {
+  return done === undefined ? `${matchesPath}/${id}/citaten` : `${matchesPath}/${id}/citaten?gedaan=${done}`
+}
+
 /** The address of the report screen of a match, with what the last action left to say. */
 export function reportPath(id: number, done?: string) {
   return done === undefined ? `${matchesPath}/${id}/verslag` : `${matchesPath}/${id}/verslag?gedaan=${done}`
