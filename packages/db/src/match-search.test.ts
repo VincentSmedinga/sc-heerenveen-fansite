@@ -106,6 +106,17 @@ describe('listSearchableMatches', () => {
 
     expect((await listSearchableMatches(database.db))[0]).toMatchObject({ opponent: 'Testdorp FC' })
   })
+
+  it('gives the referee without spaces at the edges, and null when we do not know him (#1227)', async () => {
+    await addMatch({ matchDate: '2001-09-01', referee: 'Proef Scheids' })
+    await addMatch({ matchDate: '2001-09-08', referee: '  Proef Scheids ', round: 'Wedstrijd 2' })
+    await addMatch({ matchDate: '2001-09-15', referee: '   ', round: 'Wedstrijd 3' })
+    await addMatch({ matchDate: '2001-09-22', referee: null, round: 'Wedstrijd 4' })
+
+    const found = await listSearchableMatches(database.db)
+
+    expect(found.map((match) => match.referee)).toEqual(['Proef Scheids', 'Proef Scheids', null, null])
+  })
 })
 
 describe('listScorerMatchIds', () => {

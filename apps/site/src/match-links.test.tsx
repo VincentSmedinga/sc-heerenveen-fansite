@@ -6,9 +6,10 @@ import { describe, expect, it } from 'vitest'
 
 import { type CompetitionChoice } from './competition'
 import { matchLinksOf, showWords } from './match-links'
-import { cardLinkWords, type Filters, findMatches, parseFilters } from './match-search'
+import { cardLinkWords, type Filters, findMatches, parseFilters, refereeNamesOf } from './match-search'
 import { cleanSheetsOf, homeAwayOf, scoreCountsOf } from './matches'
 import { CleanSheetsCard, HomeAwayCard, ScoreCountsView } from './MatchViews'
+import { refereesOf } from './referees'
 import { withoutIcons } from './without-icons'
 
 // Every match is made up. The same list is a list of the search and a list of a theme page.
@@ -39,6 +40,7 @@ function made(values: Partial<SearchableMatch>): SearchableMatch {
     opponent: 'Testdorp FC',
     penaltiesAgainst: null,
     penaltiesFor: null,
+    referee: null,
     round: `Speelronde ${id}`,
     season: '2001/02',
     stadium: null,
@@ -62,6 +64,7 @@ const all: SearchableMatch[] = [
 const world = {
   clubs: [{ name: 'Testdorp FC', slug: 'testdorp-fc' }],
   countries: [],
+  referees: [],
   seasons: ['2001/02', '2002/03', '2003/04'],
 }
 const scopes: { choice: CompetitionChoice; season?: string }[] = [
@@ -206,5 +209,53 @@ describe('the links of the theme pages to the search', () => {
     )
     expect(html).not.toContain('hf-match')
     expect(html).not.toContain('<form')
+  })
+})
+
+describe('the link of a referee to his matches (#1227)', () => {
+  const refereed: SearchableMatch[] = [
+    made({ goalsAgainst: 0, goalsFor: 2, referee: 'Karin Proefstad' }),
+    made({ goalsAgainst: 1, goalsFor: 1, home: false, referee: 'Karin Proefstad', season: '2002/03' }),
+    made({ competition: 'KNVB Beker', goalsAgainst: 2, goalsFor: 1, referee: 'Karin Proefstad', season: '2002/03' }),
+    made({ competition: 'UEFA Cup', goalsAgainst: 0, goalsFor: 1, home: false, referee: 'Pieter Maquette' }),
+    made({ goalsAgainst: 3, goalsFor: 0, referee: null }),
+  ]
+  const refereeWorld = { ...world, referees: refereeNamesOf(refereed) }
+
+  /** The number of matches the search shows for the address of a link. */
+  const shownFor = (href: string) => {
+    const { searchParams } = new URL(href, 'https://example.test')
+    const filters = parseFilters(
+      Object.fromEntries([...searchParams.keys()].map((key) => [key, searchParams.getAll(key)])),
+      refereeWorld,
+    )
+
+    return findMatches(refereed, filters, undefined).length
+  }
+
+  it.each(scopes)('counts what the row says and what the search shows: %o', ({ choice, season }) => {
+    const search = matchLinksOf(refereed, { competition: choice, season })
+    const inScope = (season === undefined ? refereed : refereed.filter((match) => match.season === season)).map(
+      (match) => ({ ...match, goals: [] }) as unknown as PublicMatch,
+    )
+
+    for (const { name, played } of refereesOf(inScope, choice).rows) {
+      const link = search.referee(name)
+
+      expect(link?.count).toBe(played)
+      expect(shownFor(link!.href)).toBe(played)
+    }
+  })
+
+  it('leaves out the link of a referee who has no match in the choice', () => {
+    expect(matchLinksOf(refereed, { competition: 'cup' }).referee('Pieter Maquette')).toBeUndefined()
+    expect(matchLinksOf(refereed, { competition: 'all', season: '2003/04' }).referee('Karin Proefstad')).toBeUndefined()
+    expect(matchLinksOf(refereed, { competition: 'all' }).referee('Bestaat Niet')).toBeUndefined()
+  })
+
+  it('puts the referee, the season and the competition in the address', () => {
+    expect(matchLinksOf(refereed, { competition: 'league', season: '2002/03' }).referee('Karin Proefstad')?.href).toBe(
+      '/wedstrijden/zoeken?scheidsrechter=Karin+Proefstad&van=2002%2F03&tot=2002%2F03&competitie=eredivisie&competitie=eerste-divisie',
+    )
   })
 })

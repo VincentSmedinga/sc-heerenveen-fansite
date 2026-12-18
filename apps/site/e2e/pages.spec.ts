@@ -239,6 +239,9 @@ const pages: { admin?: E2eRole; path: string; status: number }[] = [
   // and values that do not exist.
   { path: '/wedstrijden/zoeken', status: 200 },
   { path: '/wedstrijden/zoeken?waar=uit&uitslag=gewonnen', status: 200 },
+  // The referee of the search (#1227): one of the seed, and a name that does not occur.
+  { path: '/wedstrijden/zoeken?scheidsrechter=Karin+Proefstad', status: 200 },
+  { path: '/wedstrijden/zoeken?scheidsrechter=Bestaat+Niet', status: 200 },
   { path: '/wedstrijden/zoeken?competitie=europa&volgorde=oudste&pagina=9', status: 200 },
   { path: '/wedstrijden/zoeken?competitie=uefa-cup&competitie=intertoto-cup', status: 200 },
   {

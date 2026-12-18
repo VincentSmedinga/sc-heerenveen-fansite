@@ -4,6 +4,7 @@ import { formatNumber } from '@fansite/design-system/number'
 import { type CompetitionChoice } from './competition'
 import { DataLine, missingData } from './DataLine'
 import { ListLink } from './ListPage'
+import { type MatchLink, showWords } from './match-links'
 import { refereesCard } from './matchShortcuts'
 import { textSortName } from './player-name'
 import { type PointsCount, threePoints } from './points'
@@ -39,26 +40,58 @@ const listCaption =
 /** The sentence for when no referee of all seasons has enough matches. */
 export const noTopReferee = `Geen scheidsrechter floot minstens ${topRefereeMinimum} van deze wedstrijden.`
 
-/** A row for each referee. The name sorts on the surname. */
-const tableRows = (rows: readonly RefereeRow[], points: PointsCount) =>
-  rows.map((row) => ({
-    cells: [
-      row.played,
-      row.won,
-      row.drawn,
-      row.lost,
-      figureCell(pointsPerMatchOf(row, points.perWin), formatNumber(pointsPerMatchOf(row, points.perWin), 2)),
-    ],
-    header: row.name,
-    sortHeader: textSortName(row.name),
-  }))
+/**
+ * The link of a referee to his matches in the search, with their number, or nothing when the
+ * search finds none (`refereeLink`). A page gives it the matches of its own choice of
+ * competition and season, so the number is that of the row.
+ */
+export type RefereeLink = (name: string) => MatchLink | undefined
+
+/**
+ * The name of a referee as the link of his row: the name, and for a screen reader after it
+ * where the link goes, "toon de 31 wedstrijden onder Danny Makkelie". Unlike `rowLinkText` it
+ * keeps the capitals of the name.
+ */
+function linkedName(name: string, link: MatchLink) {
+  const words = showWords(link, `onder ${name}`)
+
+  return (
+    <>
+      {name}
+      <Text as="span" className="hf-visually-hidden">{`, ${words.charAt(0).toLowerCase()}${words.slice(1)}`}</Text>
+    </>
+  )
+}
+
+/**
+ * A row for each referee. The name sorts on the surname. With a link the row header is the
+ * link, as in the other tables with a link to the search: the name, and for a screen reader
+ * after it where the link goes.
+ */
+const tableRows = (rows: readonly RefereeRow[], points: PointsCount, refereeLink?: RefereeLink) =>
+  rows.map((row) => {
+    const link = refereeLink?.(row.name)
+
+    return {
+      cells: [
+        row.played,
+        row.won,
+        row.drawn,
+        row.lost,
+        figureCell(pointsPerMatchOf(row, points.perWin), formatNumber(pointsPerMatchOf(row, points.perWin), 2)),
+      ],
+      ...(link === undefined ? {} : { display: linkedName(row.name, link), href: link.href }),
+      header: row.name,
+      sortHeader: textSortName(row.name),
+    }
+  })
 
 /**
  * The rows of the table of the list page: those of the card, with the years before the figures.
  * The years sort on the last year, and with the same last year on the first.
  */
-const listRows = (rows: readonly ListedReferee[], points: PointsCount) =>
-  tableRows(rows, points).map((row, index) => {
+const listRows = (rows: readonly ListedReferee[], points: PointsCount, refereeLink?: RefereeLink) =>
+  tableRows(rows, points, refereeLink).map((row, index) => {
     const { years } = rows[index]!
 
     return { ...row, cells: [{ sortValue: years.split('–').toReversed().join('–'), text: years }, ...row.cells] }
@@ -68,7 +101,8 @@ const listRows = (rows: readonly ListedReferee[], points: PointsCount) =>
  * The card "Scheidsrechters" of the theme page Rondom: a table with a row for each referee, the
  * one with the most points per match first, with the matches and how many sc Heerenveen won,
  * drew and lost under him, in the same columns as De seizoenen, plus the points per match (P).
- * The name is text: a referee has no page of his own (a link to his matches comes with #1227).
+ * A referee has no page of his own: with `refereeLink` the name links to the search of his
+ * matches (#1227).
  * One line under the table says, for all seasons (`top`), that the table is the top of the
  * `referees` with enough matches, and of how many played matches we don't know the referee.
  * Without a referee with enough matches a sentence says so instead of the table. Without a
@@ -83,6 +117,7 @@ export function RefereesCard({
   known,
   played,
   points = threePoints,
+  refereeLink,
   referees,
   rows,
   surface,
@@ -92,6 +127,8 @@ export function RefereesCard({
   known: number
   played: number
   points?: PointsCount
+  /** The link of a row to the matches of the referee. Without it the names are text. */
+  refereeLink?: RefereeLink
   referees: number
   rows: readonly RefereeRow[]
   /** White on the theme page Rondom, where it stands in a column of its own. */
@@ -117,7 +154,7 @@ export function RefereesCard({
             caption={caption}
             columns={cardColumns}
             legend={tableLegend(cardFigures)}
-            rows={tableRows(rows, points)}
+            rows={tableRows(rows, points, refereeLink)}
             sortable={!top}
           />
         </DataTable.More>
@@ -140,13 +177,21 @@ export function RefereesCard({
  * with the names in view while the figures scroll sideways. It has the years of each referee,
  * which the card has no room for (#2075).
  */
-export function RefereesListTable({ points, rows }: { points: PointsCount; rows: readonly ListedReferee[] }) {
+export function RefereesListTable({
+  points,
+  refereeLink,
+  rows,
+}: {
+  points: PointsCount
+  refereeLink?: RefereeLink
+  rows: readonly ListedReferee[]
+}) {
   return (
     <DataTable
       caption={listCaption}
       columns={listColumns}
       legend={tableLegend(listFigures)}
-      rows={listRows(rows, points)}
+      rows={listRows(rows, points, refereeLink)}
       stickyColumns
     />
   )

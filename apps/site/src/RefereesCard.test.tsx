@@ -3,7 +3,8 @@ import { cleanup, render } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { RefereesCard } from './RefereesCard'
+import { threePoints } from './points'
+import { RefereesCard, RefereesListTable } from './RefereesCard'
 import { legendsOf } from './test-legend'
 
 const rows = [
@@ -125,5 +126,50 @@ describe('RefereesCard', () => {
     expect(html).not.toContain('<table')
     expect(html).not.toContain('op punten per wedstrijd')
     expect(html).not.toContain('De 0')
+  })
+})
+
+describe('RefereesCard with links to the matches (#1227)', () => {
+  const link = (name: string) =>
+    name === 'Danny Makkelie'
+      ? undefined
+      : { count: 44, href: `/wedstrijden/zoeken?scheidsrechter=${encodeURIComponent(name)}` }
+
+  it('makes the name a link that says where it goes and how many matches it finds', () => {
+    const html = renderToStaticMarkup(
+      <RefereesCard known={85} played={85} refereeLink={link} referees={2} rows={rows} surface="soft" />,
+    )
+
+    expect(html).toMatch(/<a [^>]*href="\/wedstrijden\/zoeken\?scheidsrechter=Bas%20Nijhuis"[^>]*>Bas Nijhuis/u)
+    expect(html).toContain(', toon de 44 wedstrijden onder Bas Nijhuis<')
+  })
+
+  it('leaves the name as text for a referee without a link, and without a function for every name', () => {
+    const html = renderToStaticMarkup(
+      <RefereesCard known={85} played={85} refereeLink={link} referees={2} rows={rows} surface="soft" />,
+    )
+
+    expect(html).not.toContain('onder Danny Makkelie')
+    expect(html).toContain('>Danny Makkelie<')
+    expect(
+      renderToStaticMarkup(<RefereesCard known={85} played={85} referees={2} rows={rows} surface="soft" />),
+    ).not.toContain('/wedstrijden/zoeken')
+  })
+
+  it('links the rows of the top of all seasons and of the list page too', () => {
+    expect(
+      renderToStaticMarkup(
+        <RefereesCard known={85} played={85} refereeLink={link} referees={2} rows={rows} surface="soft" top />,
+      ),
+    ).toContain('onder Bas Nijhuis')
+    expect(
+      renderToStaticMarkup(
+        <RefereesListTable
+          points={threePoints}
+          refereeLink={link}
+          rows={rows.map((row) => ({ ...row, years: '2001–2019' }))}
+        />,
+      ),
+    ).toContain('onder Bas Nijhuis')
   })
 })
