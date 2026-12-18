@@ -3166,7 +3166,7 @@ Ze zijn gelezen op 25 oktober 2026, en bovenaan staat de herkomst en de licentie
 Er staan alle wedstrijden van sc Heerenveen in en een paar van andere clubs.
 De doelpuntenmakers van sc Heerenveen staan erin zoals de pagina ze heeft; die van andere clubs, de verslagen en de scheidsrechters en toeschouwers van andere clubs zijn leeggemaakt.
 De overige uitslagen van andere clubs zijn verzonnen, op één regel per wedstrijd, zodat elke club evenveel uitslagen heeft als de stand zegt: tien in `wikipedia-programme.wiki` (ronde 1 tot en met 10) en 34 in `wikipedia-season-programme.wiki`.
-[`wikipedia-programme-penalty-misses.wiki`](src/fixtures/wikipedia-programme-penalty-misses.wiki) is hetzelfde programma met twee gemiste strafschoppen in ronde 1, voor de test van de gemiste strafschoppen (#408).
+[`wikipedia-programme-penalty-misses.wiki`](src/fixtures/wikipedia-programme-penalty-misses.wiki) is hetzelfde programma met twee verzonnen gemiste strafschoppen in ronde 1 (de twee regels met `{{Penmis|…}}` zijn toegevoegd), voor de test van de gemiste strafschoppen (#408).
 Alleen de clubs, de dagen en de rondes volgen de pagina; de paren en de scores niet.
 [`wikipedia-stopped-2011-12.wiki`](src/fixtures/wikipedia-stopped-2011-12.wiki) is een uitsnede van de pagina van 2011/12 (op 3 november 2026 gelezen) met de twee blokken van Excelsior – AZ en hun koppen.
 [`wikipedia-playoffs-2026.wiki`](src/fixtures/wikipedia-playoffs-2026.wiki) en `wikipedia-playoffs-2025.wiki` zijn het begin van de echte pagina's van de play-offs, gelezen op 1 november 2026, met de halve finale van sc Heerenveen tegen FC Utrecht en tegen AZ.

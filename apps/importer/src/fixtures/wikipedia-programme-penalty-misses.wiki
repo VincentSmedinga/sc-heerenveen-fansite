@@ -3,7 +3,8 @@
   Text of the Dutch Wikipedia, licence CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.nl).
   Left out: most matches of other clubs, the text around the templates, and the referees and reports
   of every match (emptied) and the goal scorers of the matches of other clubs (emptied). The goal scorers of
-  sc Heerenveen are as the page has them. See the tests.
+  sc Heerenveen are as the page has them, except in round 1: there the two lines with `{{Penmis|...}}`
+  (a missed penalty of Test Nemer and one of Ruud Tegen) are made up for the tests of #408. See the tests.
   Made up for the tests: the matches of other clubs that are written on one line, and the block that finishes the
   stopped match of FC Utrecht and Go Ahead Eagles. They give every club the ten results the table has, in rounds
   1 to 10 and on the days of sc Heerenveen's matches; the pairings and the scores are not the page's.
