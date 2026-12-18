@@ -2007,6 +2007,9 @@ export type NewMatchStatistics = typeof matchStatistics.$inferInsert
 /** The most characters the player column of `match_goals` holds. */
 export const matchGoalPlayerMaxLength = 100
 
+/** The longest reason of a missed penalty we keep, as the page writes it (`naast`). */
+export const matchPenaltyMissReasonMaxLength = 100
+
 /**
  * The goals of a played match, one row for each, from the Dutch Wikipedia. `ours` is true for a
  * goal of sc Heerenveen and false for a goal of the opponent; an own goal belongs to the club
@@ -2076,6 +2079,44 @@ export const matchGoals = mysqlTable(
 export type MatchGoal = typeof matchGoals.$inferSelect
 
 export type NewMatchGoal = typeof matchGoals.$inferInsert
+
+/**
+ * A penalty that Wikipedia says was missed, of a match that has no report (#408): the side of
+ * the taker, the name as Wikipedia writes it, the page and the person when we know them, the
+ * minute when the page has one, and the reason as the page writes it (`gepakt`, `naast`). The
+ * import replaces the rows of a match at every read, as it does the goals. A match with a
+ * report has its missed penalties in `match_incidents` and no row here, so the card
+ * Strafschoppen counts one penalty once. A penalty of a shoot-out is no row.
+ */
+export const matchPenaltyMisses = mysqlTable(
+  'match_penalty_misses',
+  {
+    id: int('id', { unsigned: true }).autoincrement().primaryKey(),
+    matchId: int('match_id', { unsigned: true })
+      .notNull()
+      .references(() => matches.id, { onDelete: 'cascade' }),
+    ours: boolean('ours').notNull(),
+    name: varchar('name', { length: matchGoalPlayerMaxLength }).notNull(),
+    wikipediaPage: varchar('wikipedia_page', { length: wikipediaPageMaxLength }),
+    personId: int('person_id', { unsigned: true }).references(() => persons.id, { onDelete: 'set null' }),
+    minute: int('minute', { unsigned: true }),
+    stoppageMinutes: int('stoppage_minutes', { unsigned: true }),
+    reason: varchar('reason', { length: matchPenaltyMissReasonMaxLength }),
+    createdAt: datetime('created_at').notNull(),
+  },
+  (table) => [
+    index('match_penalty_misses_match_id_idx').on(table.matchId),
+    index('match_penalty_misses_person_id_idx').on(table.personId),
+    check(
+      'match_penalty_misses_stoppage_needs_minute',
+      sql`${table.stoppageMinutes} is null or ${table.minute} is not null`,
+    ),
+  ],
+)
+
+export type MatchPenaltyMiss = typeof matchPenaltyMisses.$inferSelect
+
+export type NewMatchPenaltyMiss = typeof matchPenaltyMisses.$inferInsert
 
 /**
  * What the editors filled in or corrected of a match, one row per match that has an entry. The

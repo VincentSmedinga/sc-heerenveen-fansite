@@ -13,6 +13,7 @@ import {
   matchEdits,
   matches,
   matchGoals,
+  matchPenaltyMisses,
   matchReports,
   personPages,
   persons,
@@ -320,7 +321,7 @@ describe('linkOpponentGoals (#918)', () => {
     const withoutPage = await addGoal({ sourceName: 'Jansen' })
     const linked = await addGoal({ personId: other?.id, wikipediaPage: 'Jan de Vries' })
 
-    expect(await linkOpponentGoals(database.db)).toEqual({ linked: 2, unknown: 1 })
+    expect(await linkOpponentGoals(database.db)).toEqual({ linked: 2, missedLinked: 0, missedUnknown: 0, unknown: 1 })
     expect(await goalPerson(withPage)).toBe(known?.id)
     expect(await goalPerson(withTitle)).toBe(viaTitle?.id)
     expect(await goalPerson(unknown)).toBeNull()
@@ -328,7 +329,7 @@ describe('linkOpponentGoals (#918)', () => {
     expect(await goalPerson(linked)).toBe(other?.id)
 
     // A second run has nothing left to link.
-    expect(await linkOpponentGoals(database.db)).toEqual({ linked: 0, unknown: 1 })
+    expect(await linkOpponentGoals(database.db)).toEqual({ linked: 0, missedLinked: 0, missedUnknown: 0, unknown: 1 })
   })
 
   it('leaves a goal of ours, an own goal, a match with goals the editors changed and a title of the English Wikipedia', async () => {
@@ -345,7 +346,7 @@ describe('linkOpponentGoals (#918)', () => {
     const own = await addGoal({ ownGoal: true, wikipediaPage: 'Jan de Vries' })
     const englishGoal = await addGoal({ wikipediaPage: 'John Smith' })
 
-    expect(await linkOpponentGoals(database.db)).toEqual({ linked: 0, unknown: 1 })
+    expect(await linkOpponentGoals(database.db)).toEqual({ linked: 0, missedLinked: 0, missedUnknown: 0, unknown: 1 })
     expect([await goalPerson(ours), await goalPerson(own), await goalPerson(englishGoal)]).toEqual([null, null, null])
 
     const [admin] = await database.db
@@ -364,7 +365,71 @@ describe('linkOpponentGoals (#918)', () => {
 
     const edited = await addGoal({ wikipediaPage: 'Jan de Vries' })
 
-    expect(await linkOpponentGoals(database.db)).toEqual({ linked: 0, unknown: 0 })
+    expect(await linkOpponentGoals(database.db)).toEqual({ linked: 0, missedLinked: 0, missedUnknown: 0, unknown: 0 })
     expect(await goalPerson(edited)).toBeNull()
+  })
+})
+
+describe('linkOpponentGoals for the missed penalties of Wikipedia (#408)', () => {
+  const addMiss = async (values: Partial<typeof matchPenaltyMisses.$inferInsert>) => {
+    const [added] = await database.db
+      .insert(matchPenaltyMisses)
+      .values({ createdAt: new Date('2026-12-18T10:00:00Z'), matchId, name: 'Nemer', ours: false, ...values })
+      .$returningId()
+
+    return added?.id ?? 0
+  }
+  const missPerson = async (id: number) =>
+    (await database.db.select().from(matchPenaltyMisses).where(eq(matchPenaltyMisses.id, id)))[0]?.personId
+
+  it('gives a miss of either club the person of its page, and one with an unknown page nothing', async () => {
+    const [known] = await database.db.insert(persons).values({ wikipediaPage: 'Jan de Vries' }).$returningId()
+    const [other] = await database.db.insert(persons).values({ wikipediaPage: 'Piet Jansen' }).$returningId()
+
+    const theirs = await addMiss({ wikipediaPage: 'Jan de Vries' })
+    const ours = await addMiss({ ours: true, wikipediaPage: 'Jan de Vries' })
+    const unknown = await addMiss({ wikipediaPage: 'Niemand Bekend' })
+    const withoutPage = await addMiss({ name: 'Jansen' })
+    const linked = await addMiss({ personId: other?.id, wikipediaPage: 'Jan de Vries' })
+
+    expect(await linkOpponentGoals(database.db)).toEqual({ linked: 0, missedLinked: 2, missedUnknown: 1, unknown: 0 })
+    expect(await missPerson(theirs)).toBe(known?.id)
+    expect(await missPerson(ours)).toBe(known?.id)
+    expect(await missPerson(unknown)).toBeNull()
+    expect(await missPerson(withoutPage)).toBeNull()
+    expect(await missPerson(linked)).toBe(other?.id)
+
+    // A second run has nothing left to link.
+    expect(await linkOpponentGoals(database.db)).toEqual({ linked: 0, missedLinked: 0, missedUnknown: 1, unknown: 0 })
+  })
+
+  it('leaves a miss of a match with goals the editors changed and a title of the English Wikipedia', async () => {
+    const [english] = await database.db
+      .insert(persons)
+      .values({ englishTitle: true, wikipediaPage: 'John Smith' })
+      .$returningId()
+
+    await database.db.insert(personPages).values({ page: 'John Smith', personId: english?.id ?? 0 })
+    await database.db.insert(persons).values({ wikipediaPage: 'Jan de Vries' })
+
+    const englishMiss = await addMiss({ wikipediaPage: 'John Smith' })
+    const [admin] = await database.db
+      .insert(adminUsers)
+      .values({ email: 'redactie@example.test', role: 'editor' })
+      .$returningId()
+
+    await database.db.insert(matchEdits).values({
+      beforeGoals: '[]',
+      beforeMatch: '{}',
+      editedAt: new Date('2026-12-17T10:00:00Z'),
+      editedBy: admin?.id ?? 0,
+      goalsEdited: true,
+      matchId,
+    })
+
+    const edited = await addMiss({ wikipediaPage: 'Jan de Vries' })
+
+    expect(await linkOpponentGoals(database.db)).toEqual({ linked: 0, missedLinked: 0, missedUnknown: 0, unknown: 0 })
+    expect([await missPerson(englishMiss), await missPerson(edited)]).toEqual([null, null])
   })
 })

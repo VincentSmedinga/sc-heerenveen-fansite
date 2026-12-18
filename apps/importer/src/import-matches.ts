@@ -84,6 +84,7 @@ import {
 } from './read-wikipedia.ts'
 import { retryUnhealthyAfterMs, unhealthyAfter, waitLimits } from './run-log.ts'
 import { storeCompleteness } from './store-completeness.ts'
+import { storePenaltyMisses } from './store-penalty-misses.ts'
 import { describeError, formatTime, printable } from './text.ts'
 
 /**
@@ -1745,6 +1746,18 @@ async function storeMatches(
       )
       warnings.push(changeLine(false, target, judgement, entry.before, entry.proposal.match))
     }
+  }
+
+  // The missed penalties follow the page, apart from the goals (#408). A page that looks like
+  // an edit of the whole page (`heldAll`) is not trusted for them either.
+  if (!heldAll) {
+    await storePenaltyMisses(
+      db,
+      season,
+      found,
+      new Set([...edits].flatMap(([matchId, edit]) => (edit.goalsEdited ? [matchId] : []))),
+      now,
+    )
   }
 
   // A scorer with a page becomes a player once his goal is stored. A season with matches of the

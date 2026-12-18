@@ -130,6 +130,7 @@ export const exportPlan: Readonly<Record<string, ExportRule>> = {
   match_goals: 'copy',
   match_imports: 'copy',
   match_incidents: 'copy',
+  match_penalty_misses: 'copy',
   match_player_ratings: 'copy',
   match_prediction_counts: 'copy',
   // The quotes of forum members at a match (issue 2187): a screen name is chosen by a real

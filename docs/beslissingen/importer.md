@@ -5705,3 +5705,45 @@
   Een wijziging die al wachtte op een besluit om de wedstrijd weg te halen, kan een mens in het beheer nog wel overnemen (`decideChange`); dan gaan de citaten mee, zoals bij het overnemen van elke andere wijziging.
 - **Waarom:** de wedstrijd heeft anders geen rij meer, en met haar verdwijnen de citaten die een redacteur koos (`onDelete: cascade`).
 - **Alternatieven:** een wedstrijd die Wikipedia laat vallen altijd weghalen en de citaten laten verdwijnen (een redacteur verliest werk zonder het te merken); de wedstrijd zeven dagen laten staan (de citaten verdwijnen dan alsnog).
+
+## De gemiste strafschoppen van Wikipedia komen in een eigen tabel, naast `match_incidents`
+
+- **Datum:** 17 december 2026
+- **Besluit:** de importer bewaart een gemiste strafschop die een pagina van Wikipedia noemt in `match_penalty_misses` (#408).
+  Een rij heeft de wedstrijd, de kant van de nemer (`ours`), de naam zoals de pagina hem schrijft, de pagina en de persoon als we die kennen, de minuut en de reden zoals de pagina haar schrijft.
+  De importer leest ze waar hij de doelpunten leest: de velden `goals1` en `goals2` van de wedstrijden op de seizoenspagina's, de bekerpagina's en de pagina's van de play-offs (`{{Penmis|<reden>|<minuut>}}`), en de blokken `football box` van 2007/08 tot en met 2009/10 (`{{penmiss}} 58'`).
+  Een strafschop in een strafschoppenserie (`penalties1` en `penalties2`) is er geen: de kaart Strafschoppen telt een serie niet.
+- **Waarom:** `match_incidents` vraagt een opstelling om aan te hangen, en van 2007/08 tot en met 2024/25 hebben we geen wedstrijdverslagen.
+  Het zijn weinig strafschoppen, maar ze zijn echt, en Wikipedia schrijft ze al op.
+- **Alternatieven:** een opstelling verzinnen om aan te hangen; de gemiste strafschoppen alleen uit verslagen halen, wat de strafschoppen van Wikipedia weggooit.
+
+## Een wedstrijd met een verslag heeft zijn gemiste strafschoppen in het verslag en niet in `match_penalty_misses`
+
+- **Datum:** 17 december 2026
+- **Besluit:** een wedstrijd met een rij in `match_appearances` krijgt geen rij in `match_penalty_misses`, en een rij die hij al had verdwijnt bij de volgende import (#408).
+- **Waarom:** zo telt de kaart Strafschoppen een strafschop niet twee keer.
+- **Alternatieven:** beide bewaren en bij het tellen ontdubbelen.
+
+## We bewaren de reden van een gemiste strafschop zoals Wikipedia haar schrijft
+
+- **Datum:** 17 december 2026
+- **Besluit:** `match_penalty_misses.reason` is de tekst van de pagina (`gepakt`, `naast`), afgekapt op 100 tekens, en leeg als er geen reden staat (#408).
+- **Waarom:** de kaart telt alleen "niet benut", maar de reden is dan nog te lezen als we er later iets mee willen.
+- **Alternatieven:** de reden omzetten in `gemist` of `gestopt`, wat bij een reden als "naast" of een lege reden raden is.
+
+## De import houdt de gemiste strafschoppen van een wedstrijd gelijk aan de pagina, zonder oordeel van `classify-change`
+
+- **Datum:** 18 december 2026
+- **Besluit:** de stap `storePenaltyMisses` volgt elke keer dat `storeMatches` klaar is wat de pagina nu zegt (#408).
+  - Een wedstrijd waarvan de rijen al gelijk zijn aan de pagina, houdt ze zoals ze zijn, met de persoon die ze kregen.
+    Anders vervangt de stap alle rijen van de wedstrijd.
+  - Een wedstrijd met een verslag krijgt er geen.
+    Een wedstrijd waarvan de redactie de doelpunten wijzigde (`goals_edited`) houdt zijn rijen.
+    Een wedstrijd waarvan de doelpunten niet te lezen zijn (`goalsProblem`) houdt ze ook: de pagina is dan niet gelezen.
+  - Een pagina die lijkt op een wijziging van de hele pagina (`heldAll`) wordt hier ook niet vertrouwd.
+  - De rij krijgt zijn persoon in dezelfde stap als een doelpunt (`linkOpponentGoals`, #918): de persoon die `persons` voor de pagina kent, en nooit een nieuwe.
+    Dat geldt voor een strafschop van beide kanten, omdat geen andere stap een speler van ons aan zijn persoon helpt.
+- **Waarom:** een gemiste strafschop is een bijzaak naast de uitslag en de doelpunten.
+  Een wijziging die een week wacht op een besluit (`match_changes`) zou voor een rij zonder gevolgen voor de cijfers te veel zijn.
+  Een rij die niet verandert, laten we staan, zodat de import van elk uur niet elk uur dezelfde rijen schrijft.
+- **Alternatieven:** de gemiste strafschoppen in het voorstel van een wijziging opnemen en door `classify-change` laten beoordelen (veel werk voor een rij die de uitslag niet raakt); bij elke import alle rijen vervangen (de persoon moet dan elk uur opnieuw gevonden worden).

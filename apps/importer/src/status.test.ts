@@ -6,6 +6,7 @@ import {
   feeds,
   matches,
   matchGoals,
+  matchPenaltyMisses,
   persons,
   playerListTitles,
   players,
@@ -464,6 +465,47 @@ describe('the overview', () => {
     await statusAt(after(60 * 24 * 40))
 
     expect(await everything()).toEqual(before)
+  })
+
+  it('says per season how many missed penalties of Wikipedia there are, and nothing for a season without one (#408)', async () => {
+    expect((await statusAt(start)).lines.join('\n')).not.toContain('Missed penalties')
+
+    const [club] = await database.db.insert(clubs).values({ name: 'Ajax', slug: 'ajax' }).$returningId()
+    const base = {
+      clubId: club?.id ?? 0,
+      competition: 'Eredivisie' as const,
+      goalsAgainst: 0,
+      goalsFor: 0,
+      home: true,
+      opponent: 'Ajax',
+      status: 'played' as const,
+    }
+    const [shown] = await database.db
+      .insert(matches)
+      .values([
+        { ...base, dateText: 'x', matchDate: '2015-10-24', round: 'Speelronde 10', season: '2015/16' },
+        { ...base, dateText: 'x', matchDate: '2018-10-28', round: 'Speelronde 10', season: '2018/19' },
+      ])
+      .$returningId()
+    const [person] = await database.db.insert(persons).values({ wikipediaPage: 'Een Nemer' }).$returningId()
+    const createdAt = new Date('2026-12-18T10:00:00Z')
+
+    await database.db.insert(matchPenaltyMisses).values([
+      { createdAt, matchId: shown?.id ?? 0, name: 'Een Nemer', ours: true, personId: person?.id },
+      { createdAt, matchId: shown?.id ?? 0, name: 'Een Ander', ours: false },
+    ])
+
+    try {
+      const text = (await statusAt(start)).lines.join('\n')
+
+      expect(text).toContain('Missed penalties 2015/16: 2, 1 of ours and 1 of the opponent, 1 without a person')
+      expect(text).not.toContain('Missed penalties 2018/19')
+    } finally {
+      await database.pool.query('DELETE FROM match_penalty_misses')
+      await database.pool.query('DELETE FROM matches')
+      await database.pool.query('DELETE FROM clubs')
+      await database.pool.query('DELETE FROM persons')
+    }
   })
 
   it('says per season how many goals of the opponent have no person and why, and nothing when all have one', async () => {

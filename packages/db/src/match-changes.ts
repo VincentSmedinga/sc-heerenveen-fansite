@@ -112,6 +112,14 @@ export type ReadMatch = {
   penaltiesAgainst: null | number
   penaltiesFor: null | number
   /**
+   * The missed penalties of the match in the order of the clock, both clubs together: none
+   * when the page names none, or when it is not played. They are kept apart from the goals
+   * (`match_penalty_misses`), and a match whose scorers could not be read (`goalsProblem`) has
+   * none, since the page is then not read. A change that waited from before #408 has no list:
+   * the store of the misses only reads the matches of the page it has just read.
+   */
+  penaltyMisses?: ReadPenaltyMiss[]
+  /**
    * The full name of the referee, from the link target when the name is linked, else the text
    * (`Sander van der Eijk` for `[[Sander van der Eijk|Van der Eijk]]`). Null when the page has
    * none or none we can read: see `factsProblem`.
@@ -121,6 +129,23 @@ export type ReadMatch = {
   round: string
   stadium: null | string
   status: MatchStatus
+}
+
+/**
+ * A penalty of a played match that the page names as missed (#408), as it names it. It is no
+ * goal, and one of a shoot-out is none of these. `reason` is the text of the page (`gepakt`,
+ * `naast`), null when the page has none; the minute is null when the page has none.
+ */
+export type ReadPenaltyMiss = {
+  minute: null | number
+  /** True for a penalty of sc Heerenveen, false for one of the opponent. */
+  ours: boolean
+  /** The name as the page shows it. */
+  player: string
+  /** The page of the link, as for a goal (`linkedPage`), or null. */
+  playerPage: null | string
+  reason: null | string
+  stoppageMinutes: null | number
 }
 
 type Writer = Pick<Database, 'delete' | 'insert' | 'select' | 'update'>

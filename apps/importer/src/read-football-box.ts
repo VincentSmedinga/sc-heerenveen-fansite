@@ -291,8 +291,14 @@ const boxStart = /\{\{\s*football ?box(?: ?2| collapsible)?\s*(?=\||\n)/giu
 /** A minute as the pages write it after a card or a missed penalty: `46'` or `90+2'`. */
 const minuteMark = "\\d{1,3}(?:\\+\\d{1,2})?\\s*['’′]"
 
-/** What an English page puts between the goals: a card, a red card and a missed penalty. */
-const englishExtras = new RegExp(`\\{\\{\\s*(?:yel|sent off|penmiss)\\b[^{}]*\\}\\}(?:\\s*${minuteMark})?`, 'giu')
+/** What an English page puts between the goals: a card and a red card. */
+const englishExtras = new RegExp(`\\{\\{\\s*(?:yel|sent off)\\b[^{}]*\\}\\}(?:\\s*${minuteMark})?`, 'giu')
+
+/**
+ * A missed penalty on an English page: `{{penmiss}} 58'`, with the minute after it, which
+ * `englishBox` turns into the template of the Dutch pages, `{{penmis||58}}` (#408).
+ */
+const englishMissedPenalty = /\{\{\s*penmiss\b[^{}]*\}\}(?:\s*(\d{1,3}(?:\+\d{1,2})?)\s*['’′])?/giu
 
 /** The picture of a card or a substitution on a Dutch page, with the minute beside it. */
 const dutchExtras = new RegExp(`(?:${minuteMark}\\s*)?\\[\\[Bestand:[^\\]]*\\]\\](?:\\s*${minuteMark})?`, 'giu')
@@ -474,7 +480,8 @@ function dutchBox(box: Template): Map<string, string> {
  * The parameters of a block of an English page in the shape `readMatch` reads, or what is wrong
  * with the block: the clubs by their Dutch names, the date as `25 juli 2009`, the time in the
  * Netherlands, the attendance without the commas of the thousands, the stadium without the town
- * after it, and the scorers one to a line without their links, cards and missed penalties.
+ * after it, and the scorers one to a line without their links and cards. A missed penalty
+ * stays, as the template of the Dutch pages.
  */
 function englishBox(box: Template, pageZoneKnown: boolean): Map<string, string> | string {
   const params = new Map(box.params)
@@ -503,6 +510,7 @@ function englishBox(box: Template, pageZoneKnown: boolean): Map<string, string> 
     params.set(
       side,
       (box.params.get(side) ?? '')
+        .replace(englishMissedPenalty, (_found, minute: string | undefined) => `{{penmis||${minute ?? ''}}}`)
         .replace(englishExtras, ' ')
         .split('\n')
         .map((line) => line.replace(/^\s*\*\s*/u, '').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/gu, '$1'))

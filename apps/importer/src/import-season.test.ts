@@ -298,6 +298,7 @@ describe('the command', () => {
     ).toEqual([
       'Matches 2025/26: 38 new, 0 updated, 0 unchanged, 0 removed; table of 18 clubs for 2026-05-17',
       'Matches 2025/26: league results of all clubs: 306 new, 0 updated, 0 unchanged, 0 removed',
+      'Missed penalties: 1 got a person through the page of the player, 0 left without (nobody has the page).',
     ])
     expect(pageRequests(server)).toHaveLength(4)
 
@@ -371,6 +372,7 @@ describe('the command', () => {
     ).toEqual([
       'Matches 2025/26: 39 new, 0 updated, 0 unchanged, 0 removed; table of 18 clubs for 2026-05-17',
       'Matches 2025/26: league results of all clubs: 306 new, 0 updated, 0 unchanged, 0 removed',
+      'Missed penalties: 1 got a person through the page of the player, 0 left without (nobody has the page).',
     ])
     expect(pageRequests(server)).toContain('/wiki/Play-offs_Nederlands_voetbal_2026?action=raw')
     expect(
@@ -910,6 +912,7 @@ describe('the command for all seasons', () => {
     expect(lines).toEqual([
       expect.stringMatching(/^Matches 2025\/26: 38 new, 0 updated, 0 unchanged, 0 removed; table of 18 clubs for /u),
       'Matches 2025/26: league results of all clubs: 306 new, 0 updated, 0 unchanged, 0 removed',
+      'Missed penalties: 1 got a person through the page of the player, 0 left without (nobody has the page).',
       expect.stringMatching(/^Matches 2026\/27: 35 new, 0 updated, 0 unchanged, 0 removed; table of 18 clubs for /u),
       'Matches 2026/27: league results of all clubs: 90 new, 0 updated, 0 unchanged, 0 removed',
       'Seasons: 2 of 2 read.',
@@ -963,6 +966,7 @@ describe('the command for all seasons', () => {
       expect.stringMatching(/^Matches 2024\/25: warning, nothing changed and the last good copy stays: /u),
       expect.stringMatching(/^Matches 2025\/26: 38 new, 0 updated, 0 unchanged, 0 removed; /u),
       'Matches 2025/26: league results of all clubs: 306 new, 0 updated, 0 unchanged, 0 removed',
+      'Missed penalties: 1 got a person through the page of the player, 0 left without (nobody has the page).',
       'Seasons: 1 of 2 read, 1 not read:',
       expect.stringMatching(/^ {2}2024\/25: warning, nothing changed and the last good copy stays: /u),
     ])
@@ -1291,6 +1295,7 @@ describe('the health and the status', () => {
           (line) =>
             !line.startsWith('Person names:') &&
             !line.startsWith('Persons from Wikidata:') &&
+            !line.startsWith('Missed penalties ') &&
             !line.startsWith('  with a Q-number:') &&
             !line.startsWith('  line: ') &&
             !line.startsWith('  country: '),
