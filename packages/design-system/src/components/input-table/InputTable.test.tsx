@@ -471,4 +471,33 @@ describe('input-table.css', () => {
     expect(error?.textContent).toBe('Fout: Minuut: Vul een minuut in.')
     expect(field.getAttribute('aria-describedby')).toBe(error?.id)
   })
+
+  it('puts the error of a group above its row too, and describes the group with it', () => {
+    const rows = props.rows.map((row, index) => ({
+      ...row,
+      fields: row.fields.map((field, position) =>
+        index === 0 && position === 2
+          ? {
+              error: 'Kies het team.',
+              group: (legend: React.ReactNode, errorId?: string) => (
+                <RadioGroup
+                  errorId={errorId}
+                  id="team-1"
+                  legend={legend}
+                  name="team-1"
+                  options={[{ label: 'Testclub', value: 'thuis' }]}
+                />
+              ),
+              id: 'team-1',
+            }
+          : field,
+      ),
+    }))
+    const { container } = render(<InputTable {...props} oneLine="long" rows={rows} />)
+    const error = container.querySelector('tbody tr:first-child .hf-input-table-errors p')
+
+    expect(error?.textContent).toBe('Fout: Kies het team.')
+    expect(screen.getByRole('group', { name: /Team.*doelpunt 1/ }).getAttribute('aria-describedby')).toBe(error?.id)
+    expect(screen.getAllByText('Fout: Kies het team.')).toHaveLength(1)
+  })
 })

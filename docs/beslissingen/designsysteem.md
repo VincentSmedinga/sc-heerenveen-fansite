@@ -7750,7 +7750,7 @@
     Elk van die velden houdt zijn eigen naam voor een schermlezer, en zijn foutmelding begint met de naam van de kolom.
     Een ander verborgen veld houdt zijn plek, zodat de kolommen onder hun namen blijven.
   - **Fouten:** een fout staat boven haar rij, ook in het blok, en beschrijft het veld met `aria-describedby`.
-    `Field` krijgt daarvoor `errorId`, voor een melding die ergens anders staat.
+    `Field` en `RadioGroup` krijgen daarvoor `errorId`, voor een melding die ergens anders staat.
   - **De namen boven de kolommen:** klein, halfvet als een kolomkop van een tabel, en een lange naam boven een smalle kolom, zoals "Blessuretijd", breekt af met een koppelteken.
   - **Smal:** een blok per rij met zichtbare labels en een lijn tussen de rijen, zonder kader.
     Bij `short` staat het nummer naast het eerste veld en staan de knoppen naast de keuze van een paar woorden.

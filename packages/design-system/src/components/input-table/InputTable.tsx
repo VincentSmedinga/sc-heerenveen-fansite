@@ -60,9 +60,11 @@ export type InputTableField = (
       control?: never
       /**
        * A field that is a group, such as a RadioGroup. The table gives the label, which has the
-       * name of the row in it for a screen reader, and the group puts it in its legend.
+       * name of the row in it for a screen reader, and the group puts it in its legend. In a
+       * table with `oneLine` the table shows the `error` of the field above the row and gives
+       * its `errorId`: give the group that instead of its error.
        */
-      group: (legend: ReactNode) => ReactElement
+      group: (legend: ReactNode, errorId?: string) => ReactElement
     }
 ) & {
   /** What is wrong with the answer. Without it, the field has no error. */
@@ -308,13 +310,13 @@ const List = ({ children, columns }: { children: ReactNode; columns: readonly In
 /**
  * The errors of a row of a table with `oneLine`, above the row and as wide as it. Each is the
  * description of its field, by its `id`. A field of a `shared` column has no name above it, so
- * its error starts with the name of the column. A group shows its own error.
+ * its error starts with the name of the column.
  */
 const Errors = ({ columns, fields }: { columns: readonly InputTableColumn[]; fields: readonly InputTableField[] }) => {
   const errors = fields.flatMap((field, index) => {
     const column = columns[index]
 
-    return column === undefined || field.group !== undefined || field.hidden === true || !field.error
+    return column === undefined || field.hidden === true || !field.error
       ? []
       : [{ error: column.shared === true ? `${column.name}: ${field.error}` : field.error, id: field.id }]
   })
@@ -367,7 +369,7 @@ const Item = ({
         {field.control}
       </Field>
     ) : (
-      field.group(label)
+      field.group(label, errorAbove && field.error && !hidden ? `${field.id}-error` : undefined)
     )
 
   // A disabled fieldset disables every field inside it, so a hidden field is not sent. Every

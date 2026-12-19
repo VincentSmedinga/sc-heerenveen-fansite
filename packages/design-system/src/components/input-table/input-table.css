@@ -194,6 +194,9 @@
       'number action'
       'first first'
       'second second';
+
+    /* Without this, the columns of the wider table would stay from 40rem on. */
+    grid-template-columns: minmax(0, 1fr) auto;
     padding: var(--hf-space-s) 0;
   }
 

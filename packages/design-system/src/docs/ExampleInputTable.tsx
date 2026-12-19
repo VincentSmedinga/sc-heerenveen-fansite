@@ -48,8 +48,11 @@ const goalRow = (goal: (typeof goals)[number], index: number, errors: boolean): 
         id: `soort-${number}`,
       },
       {
-        group: (legend) => (
+        error: errors && goal.minute === '90' ? 'Kies het team.' : undefined,
+        group: (legend, errorId) => (
           <RadioGroup
+            error={errorId === undefined && errors && goal.minute === '90' ? 'Kies het team.' : undefined}
+            errorId={errorId}
             id={`team-${number}`}
             legend={legend}
             name={`team-${number}`}

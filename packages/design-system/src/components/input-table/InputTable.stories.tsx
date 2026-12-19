@@ -176,3 +176,17 @@ export const OneLine = meta.story({
     </Form>
   ),
 })
+
+export const OneLineLong = meta.story({
+  args: { oneLine: 'long', rows: exampleGoals(true) },
+  name: 'Elke lange rij op één regel',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Een rij met veel velden, zoals een doelpunt, staat pas op één regel als de tabel breder is.',
+      },
+    },
+    layout: 'padded',
+  },
+  render,
+})
