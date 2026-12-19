@@ -1,0 +1,42 @@
+== Wedstrijden ==
+===Oefenwedstrijden===
+{|
+| [[Drachten]] || 1 - 0
+|}
+===Eredivisie===
+{|
+|- valign=top style="background-color:blue;"
+| align=center width=20% | <font color="white">'''9e speelronde'''</font>
+| align=right width=20% | <font color="white">'''sc Heerenveen'''</font>
+| align=center width=12% | <font color="white">'''2 - 5 (0 - 5)'''</font>
+| width=20% | <font color="white">'''Feyenoord'''</font>
+| <font color="white">'''Opstelling sc Heerenveen:'''</font>
+|- valign=top
+| align=center | ''zo. 18 oktober 2015''<br />Aanvangstijd: 14:30 uur<br />Plaats: [[Heerenveen (plaats)|Heerenveen]]<br />[[Abe Lenstra Stadion]]<br />Toeschouwers: 25.350<br /><br />Scheidsrechter:<br />[[Serdar Gözübüyük]]
+| align=right | <br /> <br /> <br /> <br /> <br /> [[Henk Veerman]] {{Goal|60}} <br /> [[Henk Veerman]] {{Goal|81}}
+| align=center | 0 - 1 <br /> 0 - 2 <br /> 0 - 3  <br /> 0 - 4 <br /> 0 - 5 <br /> 1 - 5  <br /> 2 - 5
+| {{Goal|7}} [[Dirk Kuyt]] <br /> {{Goal|16}} [[Michiel Kramer]] <br /> {{Goal|28}} [[Simon Gustafson]] <br /> {{Goal|32}} [[Dirk Kuyt]] <br /> {{Goal|40}} [[Dirk Kuyt]]
+| Mulder; van Anholt, St. Juste ('46 Otigba), Buijs (62' Cavlan), Bijker; van den Boomen ('46 Marzo), van den Berg {{aanvoerder}}, Thern; Slagveer, Veerman, Larsson
+
+{{Gele kaart|44}} St. Juste <br /> {{Gele kaart|48}} van den Berg <br /> {{Gele kaart|62}} Veerman <br /> {{Gele kaart|65}} Marzo
+
+|- valign=top style="background-color:blue;"
+| align=center width=20% |<font color="white"> '''10e speelronde'''</font>
+| align=right width=20% |<font color="white"> '''Willem II'''</font>
+| align=center width=12% |<font color="white"> '''2 - 2 (1 - 0)'''</font>
+| width=20% |<font color="white"> '''sc Heerenveen'''</font>
+|<font color="white"> '''Opstelling sc Heerenveen:'''</font>
+|- valign=top
+| align=center | ''za. 24 oktober''<br />Aanvangstijd: 18:30 uur<br />Plaats: [[Tilburg]]<br />[[Koning Willem II-stadion]]<br />Toeschouwers: 13.500<br /><br />Scheidsrechter:<br />[[Jeroen Manschot]]
+| align=right | [[Richairo Živković]] {{Goal|23}} <br /><br /> [[Lucas Andersen]] {{Goal|73}} <br /><br /> [[Stijn Wuytens]]{{Penmis|gepakt|88}}
+| align=center | 1 - 0 <br /> 1 - 1 <br /> 2 - 1  <br /> 2 - 2
+| <br />{{Goal|50}} [[Henk Veerman]] <br /><br /> {{Goal|78}} [[Luciano Slagveer]]
+| Mulder; van Anholt, Otigba, van den Berg {{aanvoerder}}, Cavlan; St. Juste, Thern (72' Marzo), Thorsby; Slagveer, Veerman, Larsson
+
+{{Gele kaart|31}} van den Berg <br /> {{Gele kaart|70}} Thern <br /> {{Gele kaart|87}} Cavlan  <br /> {{Gele kaart|87}} Veerman
+
+|}
+== Statistieken ==
+===Eredivisie===
+{|
+|}

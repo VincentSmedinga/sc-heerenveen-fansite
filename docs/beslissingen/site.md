@@ -12103,3 +12103,21 @@
 - **Waarom:** een lid dat zijn bericht laat weghalen, moet het niet nog minuten op de pagina vinden.
   De voorvertoning laat de redacteur zien wat bezoekers zien.
 - **Alternatieven:** de citaten bewaren zoals het verslag (een weggehaald citaat blijft tot vijf minuten staan).
+
+## Bij een verslag van Wikipedia zegt de wedstrijdpagina dat we de bank niet kennen
+
+- **Datum:** 19 december 2026
+- **Besluit:** zolang een verslag de bron `Wikipedia` heeft en niet is opgeslagen, staat onder onze wissels "Wie op de bank bleef, weten we niet." (#2203).
+  Het verslag kan `klaar` zijn en telt dan mee.
+- **Waarom:** de wissels en kaarten die er zijn, bepalen wie speelde en hoe lang.
+  De zin voorkomt dat een ontbrekende lijst op een lege bank lijkt.
+- **Alternatieven:** niets zeggen; het verslag `bezig` houden.
+
+## De seizoenspagina van een verslag van Wikipedia komt uit de bron van het verslag, niet uit `wikipedia_pages`
+
+- **Datum:** 19 december 2026
+- **Besluit:** de wedstrijdpagina voegt bij een verslag met de bron `Wikipedia` de pagina `Sc Heerenveen in het seizoen <seizoen> (mannen)` aan de bronvermelding toe, met als tijd die van het opslaan van het verslag.
+  Er staat geen regel "Bron: Wikipedia.", ook niet na het opslaan door een redacteur.
+- **Waarom:** de tekst van de opstelling blijft van die pagina (CC BY-SA 4.0), ook na het opslaan.
+  Een rij in `wikipedia_pages` met een eigen soort vraagt een migratie, en die soort noemt de pagina dan op elke pagina van het seizoen.
+- **Alternatieven:** een nieuwe soort in `wikipedia_pages` met een migratie; de pagina als gewone regel "Bron:" noemen.

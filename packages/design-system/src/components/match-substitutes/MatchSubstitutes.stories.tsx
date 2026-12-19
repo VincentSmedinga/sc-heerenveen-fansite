@@ -10,6 +10,10 @@ const meta = preview.meta({
       description:
         'De spelers op de bank die niet inviellen, met rugnummer en naam, in de volgorde waarin ze staan. Zonder deze eigenschap, of met een lege lijst, staat er niets.',
     },
+    benchUnknown: {
+      description:
+        'Of we niet weten wie op de bank bleef. Dan staat onder de wissels "Wie op de bank bleef, weten we niet."',
+    },
     extraTime: { description: 'Of de wedstrijd in verlenging ging. De ringen lopen dan tot 120 minuten.' },
     headingLevel: { description: 'Het niveau van de kop "Wissels <team>" in de opbouw van de pagina.' },
     ours: { description: 'Of het team sc Heerenveen is: het vlak is dan gevuld, bij de tegenstander open.' },
@@ -101,6 +105,11 @@ export const Default = meta.story({
 export const WithoutSubstitutes = meta.story({
   args: { headingLevel: 3, ours: false, substitutes: [], team: 'Testdorp FC' },
   name: 'Een team zonder wissels',
+})
+
+export const BenchUnknown = meta.story({
+  args: { benchUnknown: true, headingLevel: 3, ours: true, substitutes: ours, team: 'sc Heerenveen' },
+  name: 'We weten niet wie op de bank bleef',
 })
 
 export const WithGoal = meta.story({

@@ -2238,6 +2238,17 @@ pnpm run import:season 2025/26
   Twee uitslagen die de kruistabel eerder verkeerd vulde, zet ze goed met een lijst (`oldSiteResultCorrections` in [`src/old-site-result-corrections.ts`](src/old-site-result-corrections.ts), #1637): Ajax thuis op 28 oktober 2006 van 1-0 naar 0-2, en Ajax uit op 4 maart 2007 van 0-4 naar 1-0.
   Een regel geldt alleen zolang de wedstrijd nog de foute uitslag heeft, en alleen als het programma de goede uitslag heeft; een uitslag van de redactie blijft staan, en een tweede run verandert niets.
   De stap `matches` van `import:old-site` maakt zo'n uitslag niet weer leeg.
+- Voor 2014/15, 2015/16 en 2016/17 leest ze als laatste de pagina `Sc Heerenveen in het seizoen <seizoen> (mannen)` en maakt ze van elke wedstrijd met een opstelling een verslag met de bron `Wikipedia` (`importWikipediaLineups` in [`src/import-wikipedia-lineups.ts`](src/import-wikipedia-lineups.ts), `readLineups` in [`src/read-lineups.ts`](src/read-lineups.ts), #2203).
+  Een wedstrijd is gekoppeld op de dag, de tegenstander en thuis of uit.
+  Het verslag heeft onze basisspelers, de invallers, de aanvoerder, de wissels, de kaarten en onze gemiste strafschoppen, en de formatie uit de linies, die de stap omdraait van rechts naar links naar links naar rechts.
+  Van de tegenstander heeft het niets, en de bank kent het niet: alleen wie inviel staat erin.
+  Een naam die niet precies op één speler van het seizoen past (met de lijst `lineupAliases` in de code), laat de wedstrijd zonder verslag, met de naam in het logboek.
+  De rugnummers komen uit de selectie.
+  Het verslag is `klaar` als de regels van een verslag geen fout vinden en de stap niets wegliet, anders `bezig` met de reden in het logboek.
+  Een verslag van een ander, of dat een redacteur opsloeg, blijft zoals het is.
+  Een eigen verslag vervangt ze alleen als de pagina iets anders zegt, en verdwijnt een opstelling van de pagina, dan blijft het staan.
+  Een pagina die niet te lezen is, geeft een regel in het logboek en verder niets.
+  De tests gebruiken kleine stukken van de drie pagina's in [`src/fixtures/`](src/fixtures/) (`wikipedia-lineups-*.wiki`).
 
 Op de host draait hetzelfde bestand als de cronjob de opdracht, met `--season` en het seizoen erachter:
 
@@ -2464,7 +2475,9 @@ De reader werkt zo (zie _Een wedstrijd onder Inhaalronde telt voor de ronde waar
 - De versie van een pagina bewaart hij als de `Last-Modified` van Wikipedia (`wikipedia_pages.version`), want de ruwe tekst komt zonder versienummer.
 - De schutters bij de strafschoppen en de stand bij de rust bewaart hij niet: alleen de score zoals Wikipedia die in `score` heeft, met of de wedstrijd in verlenging ging, de stand na 90 minuten als de pagina die geeft en de score van de strafschoppen.
 - De reden van een puntenaftrek bewaart hij niet: Wikipedia geeft die alleen in een voetnoot.
-- Opstellingen leest hij niet, en ook geen kaarten, wissels of assists.
+- De uurlijkse import leest geen opstellingen, kaarten of wissels.
+  Alleen `pnpm run import:season` leest voor 2014/15 tot en met 2016/17 onze opstellingen (zie _Een afgelopen seizoen_).
+  Assists leest geen import van Wikipedia.
 - Andere seizoenen leest hij niet in de uurlijkse import (alleen `pnpm run import:season` leest een afgelopen seizoen), en wedstrijden van andere teams van de club ook niet.
   De uitzondering is het seizoen dat net voorbij is, in juli en augustus (zie _Het seizoen dat net voorbij is_).
 

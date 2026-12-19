@@ -68,6 +68,8 @@ export type MatchPageCard = {
 export type MatchPageData = {
   /** The score after 90 minutes of a match with extra time. */
   afterNinety: null | { against: number; for: number }
+  /** Whether we don't know who of ours stayed on the bench (`reportBenchUnknown`). */
+  benchUnknown?: boolean
   cards: readonly MatchPageCard[]
   /**
    * Whether the report is complete: `klaar` and without an error of the rules. A report that is

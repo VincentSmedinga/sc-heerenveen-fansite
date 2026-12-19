@@ -1,0 +1,55 @@
+== Wedstrijden ==
+===Oefenwedstrijden===
+{|
+| [[Drachten]] || 1 - 0
+|}
+===Eredivisie===
+{|
+|- valign=top
+| align=center width=20% | '''24e speelronde'''
+| align=right width=20% | '''sc Heerenveen'''
+| align=center width=12% | '''3 - 0 (0 - 0)'''
+| width=20% | '''Roda JC'''
+| '''Opstelling sc Heerenveen:'''
+|- valign=top
+| align=center | ''za. 25 februari 2017''<br />Aanvangstijd: 20:45 uur<br />Plaats: [[Heerenveen (plaats)|Heerenveen]]<br /> [[Abe Lenstra Stadion]]<br />Toeschouwers: 22.100<br /><br />Scheidsrechter:<br />[[Siemen Mulder]]
+| align=right | [[Doke Schmidt]] {{Goal|60}} <br /> [[Henk Veerman]] {{Goal|89}} <br /> [[Reza Ghoochannejhad]] {{Goal|91|pen.}}
+| align=center | 1 - 0 <br /> 2 - 0 <br /> 3 - 0
+|
+|Mulder {{aanvoerder}}; Marzo, Schmidt, van Aken, Bijker; Thorsby, Ødegaard (77' Veerman), Kobayashi; Zeneli, Reza, Larsson
+
+{{Gele kaart|10}} Marzo
+
+|- valign=top
+| align=center width=20% | '''25e speelronde'''
+| align=right width=20% | '''sc Heerenveen'''
+| align=center width=12% | ''' - ( - )'''
+| width=20% | '''Go Ahead Eagles'''
+| '''Opstelling sc Heerenveen:'''
+|- valign=top
+| align=center | ''za. 4 maart 2017''<br />Aanvangstijd: 19:45 uur<br />Plaats: [[Heerenveen (plaats)|Heerenveen]]<br /> [[Abe Lenstra Stadion]]<br />Toeschouwers: -<br /><br />Scheidsrechter:<br />-
+| align=right |
+| align=center |
+|
+|
+|}
+===[[KNVB beker 2016/17 (mannen)|KNVB Beker]]===
+{|
+|- valign=top
+| align=center width=20% | '''eerste ronde'''
+| align=right width=20% | '''sc Heerenveen'''
+| align=center width=12% | '''5 - 1 (0 - 0) n.v.'''
+| width=20% | '''de Graafschap'''
+| '''Opstelling sc Heerenveen:'''
+|- valign=top
+| align=center | ''di. 20 september 2016''<br />Aanvangstijd: 20:45 uur<br />Plaats: [[Heerenveen (plaats)|Heerenveen]]<br />[[Abe Lenstra Stadion]]<br />Toeschouwers: 11.150<br /><br />Scheidsrechter:<br /> [[Christiaan Bax]]
+| align=right | [[Reza Ghoochannejhad]] {{Penmis|gepakt|17}}<br /><br /> [[Henk Veerman]] {{Goal|86}} <br /> [[Henk Veerman]] {{Goal|94}} <br /> [[Arber Zeneli]] {{Goal|95}}  <br /> [[Younes Namli]] {{Goal|102}} <br /> [[Stijn Schaars]] {{Goal|105}}
+| align=center | 0 - 0 <br /> 0 - 1 <br />  1 - 1 <br /> 2 - 1 <br /> 3 - 1 <br /> 4 - 1 <br /> 5 - 1
+|<br /> {{Goal|67}} [[Elvio van Overbeek]]
+| Mulder; Marzo, St. Juste, Facey, Bijker; Kobayashi, Thern (70' van Amersfoort), Schaars {{aanvoerder}}; Slagveer (82' Namli), Reza (70' Veerman),  Zeneli
+
+|}
+== Statistieken ==
+===Eredivisie===
+{|
+|}

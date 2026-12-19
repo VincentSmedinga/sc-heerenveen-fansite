@@ -2905,6 +2905,21 @@ export const oldSiteReportSource = 'Oude fansite'
 export const statsApiReportSource = 'TheStatsAPI'
 
 /**
+ * The `source` of a report that the import of a season makes from the line-ups on the page of
+ * the season on the Dutch Wikipedia (#2203). The page names that page in its credit, and says
+ * under our substitutes that we don't know who stayed on the bench until the editors save it.
+ */
+export const wikipediaReportSource = 'Wikipedia'
+
+/**
+ * Whether a report does not know who sat on the bench and stayed there: that of the line-ups of
+ * Wikipedia (#2203), which name the substitutes who came on only, until the editors save it.
+ */
+export function reportBenchUnknown({ savedBy, source }: { savedBy: null | number; source: null | string }) {
+  return source === wikipediaReportSource && savedBy === null
+}
+
+/**
  * Whether the order of the players of a report says nothing about where they stood: that of the
  * files of TheStatsAPI (#2174), until the editors save the report. Such a line-up is shown
  * without a pitch and doesn't count for the places of a season.

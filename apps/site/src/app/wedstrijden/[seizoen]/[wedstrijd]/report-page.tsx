@@ -2,7 +2,7 @@ import type { ReportedMatch } from '@fansite/db/match-reports'
 import type { Metadata } from 'next'
 
 import { phaseOf } from '@fansite/db/match-reports'
-import { oldSiteReportSource, statsApiReportSource } from '@fansite/db/schema'
+import { oldSiteReportSource, statsApiReportSource, wikipediaReportSource } from '@fansite/db/schema'
 import { seasonOf } from '@fansite/db/season'
 import {
   Card,
@@ -432,11 +432,20 @@ function ReportCredit({
   editorSources: Awaited<ReturnType<typeof getEditorSources>>
   reported: ReportedMatch
 }) {
-  const { source } = reported.stored.report
+  const { savedAt, source } = reported.stored.report
+  // The line-up of Wikipedia comes from the page of the season, which the credit names too
+  // (#2203), also after the editors saved the report: it is still the text of that page.
+  const seasonPage = `Sc Heerenveen in het seizoen ${data.season} (mannen)`
+  const pages =
+    source === wikipediaReportSource && !data.pages.some((page) => page.title === seasonPage)
+      ? [...data.pages, { kind: 'matches' as const, language: 'nl', readAt: savedAt, title: seasonPage }]
+      : data.pages
+  // The sources that the credit below already names.
+  const creditedBelow = [null, oldSiteReportSource, statsApiReportSource, wikipediaReportSource]
 
   return (
     <>
-      {source === null || source === oldSiteReportSource || source === statsApiReportSource ? null : (
+      {creditedBelow.includes(source) ? null : (
         <Card as="div" surface="transparent">
           <Text appearance="meta">{`Bron: ${source}.`}</Text>
         </Card>
@@ -447,7 +456,7 @@ function ReportCredit({
         // fold names it as the credit of the other pages do (#2177).
         {...(source === statsApiReportSource ? statsApiMatchCreditProps : {})}
         edited={data.edited}
-        pages={data.pages}
+        pages={pages}
         season={data.season}
         source={sourceOf([reported.match])}
       />

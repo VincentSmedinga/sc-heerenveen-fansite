@@ -5801,3 +5801,27 @@
   Zo is geen gegeven van YouTube ouder dan een dag, ruim binnen die 30 dagen, voor hoogstens 10 punten van het quotum van 10.000 per dag bij een afspeellijst van zo'n 220 afleveringen.
   Half een afspeellijst bewaren zou een aflevering die op een volgende pagina staat laten lijken op een verwijderde.
 - **Alternatieven:** alleen de nieuwste afleveringen lezen en oude laten staan (breekt de regel van 30 dagen); het tijdstip van de ronde in een eigen kolom (een migratie voor iets wat de afleveringen al zeggen).
+
+## De opstellingen van 2014/15 tot en met 2016/17 horen bij de import van een seizoen
+
+- **Datum:** 19 december 2026
+- **Besluit:** `import:season` leest voor 2014/15, 2015/16 en 2016/17 na de wedstrijden ook de seizoenspagina van de Nederlandse Wikipedia en maakt er verslagen van (#2203).
+  Er is geen nieuwe opdracht of workflow.
+- **Waarom:** het is dezelfde bron en dezelfde stijl als het programma van 2006/07.
+- **Alternatieven:** een eenmalige opdracht, zoals bij TheStatsAPI.
+
+## De opstelling van Wikipedia staat op het veld
+
+- **Datum:** 19 december 2026
+- **Besluit:** de formatie volgt uit de linies van de pagina, en de stap draait elke linie om, zodat de volgorde van links naar rechts is.
+  Het verslag geldt niet als een schatting die de redactie moet nakijken.
+- **Waarom:** de linies staan in de bron, en de volgorde van rechts naar links klopt in de proef bijna altijd.
+- **Alternatieven:** een lijst zonder veld; een veld met een `!` in de kolom Plaatsen tot een redacteur het opslaat (ongeveer 104 tekens erbij).
+
+## Bij de opstellingen van Wikipedia zijn onze wissels de bank
+
+- **Datum:** 19 december 2026
+- **Besluit:** alleen de spelers die invielen staan op de bank.
+  De rugnummers komen uit de selectie en de aanvoerder uit de pagina.
+- **Waarom:** Wikipedia noemt niet meer, en een verkeerd feit is erger dan een leeg veld.
+- **Alternatieven:** de rest van de selectie als bank invullen.

@@ -28,6 +28,7 @@ import {
   repairKnownClubs,
   wikipediaOrigin,
 } from './import-matches.ts'
+import { importWikipediaLineups } from './import-wikipedia-lineups.ts'
 import { describeOpponentGoals } from './link-opponent-persons.ts'
 import { robotsStoreFor } from './robots-store.ts'
 import { describeError } from './text.ts'
@@ -324,7 +325,8 @@ function describeReport(report: MatchReport): string {
  * and for 2006/07 the results and goals from the programme of the season (#1623), for a season
  * of the old fansite, after the matches of the season. It costs no request for any
  * other season. Then every goal of an opponent with a page but no person gets the person of
- * that page (#918), for any season. A failure is a line in the log and nothing more: the
+ * that page (#918), for any season. Last, the line-ups on the page of the season of 2014/15 to
+ * 2016/17 become match reports (#2203). A failure is a line in the log and nothing more: the
  * season was stored.
  */
 async function fillResults(db: Database, fetcher: Fetcher, season: string, origin: string): Promise<string[]> {
@@ -364,6 +366,14 @@ async function fillResults(db: Database, fetcher: Fetcher, season: string, origi
     }
   } catch (error) {
     lines.push(`Results ${season}: not filled from Wikipedia. ${describeError(error)}`)
+  }
+
+  // Last, when the goals have their players and persons (#2203): the line-ups of 2014/15 to
+  // 2016/17 become match reports.
+  try {
+    lines.push(...(await importWikipediaLineups(db, fetcher, season, { origin })))
+  } catch (error) {
+    lines.push(`Line-ups ${season}: not stored. ${describeError(error)}`)
   }
 
   return lines
