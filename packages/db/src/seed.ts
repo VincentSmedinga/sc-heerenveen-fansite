@@ -614,7 +614,7 @@ export async function removeTestSources(db: Database): Promise<number> {
  * and the `ETag`, the `Last-Modified`, the filter and the health of a feed.
  *
  * The site calls this when it starts on acceptance and on production. The list of real sources
- * goes when the admin (#31) can add sources, because the register is then the only truth.
+ * stays in the code: adding a source takes code, also with the admin (#31).
  */
 export async function seedRealSources(db: Database) {
   for (const entry of realSources) {

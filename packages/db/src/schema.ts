@@ -766,7 +766,8 @@ export const auditDetailMaxLength = 1000
  * `squad.mark-complete` and `squad.unmark-complete` are the editors marking the squad of a
  * season as complete or taking that back (issue 1675), with the year the season starts in
  * `item_id` and the season in `detail`. `quote.add` and `quote.remove` are an editor adding or
- * taking away a quote of a forum member at a match (issue 2187), and `forum-thread.set` an
+ * taking away a quote of a forum member at a match (issue 2187; deleting a match writes a
+ * `quote.remove` for each of its quotes too), and `forum-thread.set` an
  * editor setting, changing or emptying the link to the thread of a match, all with the match in
  * `item_id`. `detail` has the text, the screen name and the address of a quote, and for the
  * thread the address before and after, so a quote that is gone can be found.

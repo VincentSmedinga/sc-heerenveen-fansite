@@ -83,6 +83,7 @@ describe('Disclosure', () => {
 
     expect(container.querySelector('summary')?.textContent).toBe('Tegenstander, Ajax')
     expect(container.querySelector('.hf-disclosure-value')?.textContent).toBe(', Ajax')
+    expect(container.querySelector('.hf-disclosure-label')?.textContent).toBe('Tegenstander')
   })
 
   it('shows no value when there is none', () => {
@@ -93,6 +94,7 @@ describe('Disclosure', () => {
     )
 
     expect(container.querySelector('.hf-disclosure-value')).toBeNull()
+    expect(container.querySelector('.hf-disclosure-label')).toBeNull()
   })
 })
 

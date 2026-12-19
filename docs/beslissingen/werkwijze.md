@@ -157,6 +157,7 @@
   De vaste lijst blijft; de hook controleert de opdrachten strenger.
 - **Later:** zie _De reviewer komt uit de plugin_ (29 november 2026).
   `.claude/agents/reviewer.md` en zijn hook zijn weg; de drie checklists, het Nederlandse verslag en het verbod op Copilot-reviews blijven.
+- **Later:** reviews met de Claude GitHub Action gaan niet door: #50 is op 17 december 2026 gesloten als niet gepland.
 
 ## De reviewer start direct na het openen van de pull request
 
