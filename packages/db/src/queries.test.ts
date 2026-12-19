@@ -2056,6 +2056,8 @@ describe('the matches and the table of a season', () => {
           { matchId: unreported, ours: true },
           { matchId: unreported, ours: false },
           { matchId: unplayed, ours: true },
+          // Their row beside a report with players of them does not count.
+          { matchId: reported, ours: false },
         ].map((miss) => ({ ...miss, createdAt: now, name: 'Testnemer' })),
       )
 

@@ -5751,6 +5751,7 @@
   Een wijziging die een week wacht op een besluit (`match_changes`) zou voor een rij zonder gevolgen voor de cijfers te veel zijn.
   Een rij die niet verandert, laten we staan, zodat de import van elk uur niet elk uur dezelfde rijen schrijft.
 - **Alternatieven:** de gemiste strafschoppen in het voorstel van een wijziging opnemen en door `classify-change` laten beoordelen (veel werk voor een rij die de uitslag niet raakt); bij elke import alle rijen vervangen (de persoon moet dan elk uur opnieuw gevonden worden).
+- **Later:** zie _Per kant geldt het verslag als het spelers van die kant heeft_ (19 december 2026): een verslag zonder spelers van de tegenstander houdt diens rijen.
 
 ## De Sportcast komt als podcast uit de YouTube Data API
 

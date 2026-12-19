@@ -1227,11 +1227,11 @@ De site toont ze nog niet; dat is #2190.
 - Een wedstrijd met een verslag (een rij in `match_appearances`) heeft onze gemiste of gestopte strafschoppen in `match_incidents`, en geen rij van ons in `match_penalty_misses`: een rij die hij had, verdwijnt.
   Heeft het verslag spelers van de tegenstander, dan geldt hetzelfde voor de tegenstander.
   Heeft het die niet, dan blijven de rijen van de tegenstander (#2209).
+- Een wedstrijd waarvan de redactie de doelpunten wijzigde (`goals_edited`) houdt bij `storePenaltyMisses` zijn rijen, en een wedstrijd waarvan de doelpunten niet te lezen zijn (`goalsProblem`) ook.
+  Een pagina die lijkt op een wijziging van de hele pagina (zie _Veel wijzigingen tegelijk_) schrijft daar geen rijen.
 - De opstellingen van 2014/15 tot en met 2016/17 (zie _De opstellingen van Wikipedia_) hebben geen tegenstander.
   Die stap bewaart de gemiste strafschoppen van de tegenstander uit de seizoenspagina van de club, bij elke wedstrijd met een verslag zonder spelers van de tegenstander (`storeLineupMisses`).
   Een speler zonder link houdt de naam van zijn regel en heeft geen pagina, en een minuut na de negentigste zonder verlenging is extra tijd.
-  Een wedstrijd waarvan de redactie de doelpunten wijzigde (`goals_edited`) houdt zijn rijen, en een wedstrijd waarvan de doelpunten niet te lezen zijn (`goalsProblem`) ook.
-  Een pagina die lijkt op een wijziging van de hele pagina (zie _Veel wijzigingen tegelijk_) schrijft geen rijen.
 - De persoon komt uit dezelfde stap als bij een doelpunt van een tegenstander (zie _De personen van de doelpuntenmakers_), voor een strafschop van beide kanten.
   Het logboek zegt `Missed penalties: N got a person through the page of the player, M left without (nobody has the page).`
 - `pnpm run import:status` noemt per seizoen met gemiste strafschoppen hoeveel het er zijn, hoeveel van ons en hoeveel zonder persoon: `Missed penalties 2009/10: 4, 2 of ours and 2 of the opponent, 4 without a person`.
