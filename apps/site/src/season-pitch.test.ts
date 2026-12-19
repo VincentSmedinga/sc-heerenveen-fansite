@@ -1,7 +1,7 @@
 import type { LineUpMatch, ReportedPlayerName, SeasonLineUps } from '@fansite/db/match-reports'
 import type { Competition } from '@fansite/db/schema'
 
-import { wikipediaReportSource } from '@fansite/db/schema'
+import { oldSiteReportSource, wikipediaReportSource } from '@fansite/db/schema'
 import { describe, expect, it } from 'vitest'
 
 import { centenaryBookReportSource, placeLabels, seasonPitchFigures } from './season-pitch'
@@ -109,7 +109,6 @@ describe('seasonPitchFigures', () => {
   })
 
   it.each([
-    ['the archive of the Fansite', { source: 'Oude fansite' }],
     ['the centenary book', { source: centenaryBookReportSource }],
     ['places that are not known, as of TheStatsAPI', { placesUnknown: true }],
     ['a report that is not klaar', { reported: false }],
@@ -123,12 +122,12 @@ describe('seasonPitchFigures', () => {
     expect(figures.line).toBe('2026/27: 5 wedstrijden met een opstelling, van de 6 gespeelde.')
   })
 
-  it('counts a line-up from another source', () => {
-    expect(figuresOf(times(5, { source: 'Wedstrijdverslag VI' }))!.pitch!.matches).toBe(5)
+  it.each(['Wedstrijdverslag VI', oldSiteReportSource])('counts a line-up with the source %s', (source) => {
+    expect(figuresOf(times(5, { source }))!.pitch!.matches).toBe(5)
   })
 
   it('has no card for a season with fewer than five counted matches', () => {
-    expect(figuresOf([...times(4), ...times(3, { source: 'Oude fansite' })])).toBeUndefined()
+    expect(figuresOf([...times(4), ...times(3, { source: centenaryBookReportSource })])).toBeUndefined()
     // Five in two formations are not five that count.
     expect(figuresOf([...times(4), ...times(4, { formation: '4-3-3' })])).toBeUndefined()
     expect(figuresOf(times(5))).toBeDefined()

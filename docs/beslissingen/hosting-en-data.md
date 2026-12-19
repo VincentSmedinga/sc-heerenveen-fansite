@@ -1818,6 +1818,7 @@
 - **Alternatieven:** de importer laat alle rijen van een wedstrijd opnieuw maken als de volgorde niet klopt (raakt doelpunten, kaarten en wissels die naar de rijen wijzen, en voorkomt het volgende geval niet).
   De redactie slaat elk verslag opnieuw op (honderden wedstrijden, en het formulier toonde dezelfde verkeerde volgorde).
   Laten zoals het is.
+- **Later:** sinds 20 december 2026 draait de importer van het archief bij een formatie elke linie van onze basisspelers om (#2221, zie _De import van het archief draait elke linie van een formatie om_ in `importer.md`).
 
 ## De plek in een opstelling heeft geen unieke sleutel
 

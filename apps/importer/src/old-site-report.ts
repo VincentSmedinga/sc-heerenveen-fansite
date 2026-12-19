@@ -30,6 +30,11 @@ export type DerivedOldSiteAppearance = {
   minuteOut: number
   name: string
   ours: boolean
+  /**
+   * His place in the line-up of his team, from 1: the order of the file, except that each line
+   * of our starters in a formation is turned around (`setPlaces`).
+   */
+  place: number
   /** The key of a player of ours in `players` (`oldSitePlayerKey`), else null. */
   playerKey: null | string
   starter: boolean
@@ -237,6 +242,7 @@ export function deriveOldSiteReport(
       minuteOut: entry.minuteOut,
       name,
       ours,
+      place: 0,
       playerKey,
       starter: entry.minuteIn === 0,
     })
@@ -246,11 +252,18 @@ export function deriveOldSiteReport(
   const lines = corrections.filter((line) => line.season === match.season && line.matchCode === match.code)
   const substitutions = deriveSubstitutions(appearances, codes, cards, extraTime, lines, anomalies, notes)
 
+  // Derived from the order of the file, before a line is turned around.
+  const formationOurs = deriveOldSiteFormation(
+    appearances.filter((one) => one.ours && one.starter).map((one) => one.line),
+  )
+
+  setPlaces(appearances, formationOurs)
+
   return {
     anomalies,
     appearances,
     cards,
-    formationOurs: deriveOldSiteFormation(appearances.filter((one) => one.ours && one.starter).map((one) => one.line)),
+    formationOurs,
     goalLinks: goals.map(({ event, goal }) => linkGoal(event, goal, season, oldPlayers, appearances, found, notes)),
     notes,
     opponentComplete: appearances.filter((one) => !one.ours && one.starter).length === 11,
@@ -608,4 +621,37 @@ function linkGoal(
   }
 
   return { appearance: scorer ?? null, assist: assist ?? null }
+}
+
+/**
+ * Gives each player his place within his team. The archive writes each line of a line-up from
+ * right to left and the site reads a line from left to right (#2221), so with a formation the
+ * players of each line of our starters take each other's places the other way round. The
+ * keeper stays first. Without a formation the lines are not known, so the order of the file
+ * stays, as it does for the bench and for the opponent.
+ */
+function setPlaces(appearances: readonly DerivedOldSiteAppearance[], formationOurs: null | string): void {
+  for (const ours of [true, false]) {
+    for (const [index, one] of appearances.filter((other) => other.ours === ours).entries()) {
+      one.place = index + 1
+    }
+  }
+
+  if (formationOurs === null) {
+    return
+  }
+
+  const starters = appearances.filter((one) => one.ours && one.starter)
+  let from = 1
+
+  for (const size of formationOurs.split('-').map(Number)) {
+    const line = starters.slice(from, from + size)
+    const places = line.map((one) => one.place).toReversed()
+
+    for (const [index, one] of line.entries()) {
+      one.place = places[index]!
+    }
+
+    from += size
+  }
 }

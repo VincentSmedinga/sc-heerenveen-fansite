@@ -5852,6 +5852,7 @@
   Bij het samenvoegen van twee schrijfwijzen gaat de opstelling mee naar die rij.
   Zonder die koppeling verdween de rij en kwam er een nieuwe achteraan, en raakten de wissels en kaarten hun id kwijt.
 - **Alternatieven:** alleen op naam koppelen en de plek met `place` herstellen (de rij krijgt toch een nieuw id, en haar wissels en kaarten worden opnieuw gemaakt); op de spelerssleutel zelf koppelen (die bevat de naam, dus verandert hij mee).
+- **Later:** sinds 20 december 2026 schrijft de stap in een verslag met een formatie elke linie van onze basisspelers in de omgekeerde volgorde van het archief (#2221, zie _De import van het archief draait elke linie van een formatie om_).
 
 ## Een verborgen video van de Sportcast komt niet op de site
 
@@ -5918,3 +5919,36 @@
 - **Besluit:** we nemen De Derde Helft van Tonny Media niet (#2213).
 - **Waarom:** het is een podcast over de hele Eredivisie: 1 van de 585 titels noemt sc Heerenveen, en 21 afleveringen noemen de club in de titel of de beschrijving.
 - **Alternatieven:** elke aflevering tonen; alleen de afleveringen over de club, met een nieuw filter op de beschrijving.
+
+## De import van het archief draait elke linie van een formatie om
+
+- **Datum:** 20 december 2026
+- **Besluit:** heeft een verslag een formatie, dan schrijft de stap `opstellingen` van `import:old-site` in `place` de keeper eerst, dan elke linie van de formatie in de omgekeerde volgorde van het archief (#2221).
+  Ze leidt de formatie af vóór het omdraaien.
+  De bank en de tegenstander houden de volgorde van het archief.
+  Een verslag dat de redactie opsloeg verandert niet.
+- **Waarom:** het archief schrijft een linie van rechts naar links, en in de opslag betekent de eerste speler van een linie de linker, voor elke bron.
+- **Alternatieven:** het veld tekent verslagen uit het archief gespiegeld (de opslag betekent dan per bron iets anders, ook in het formulier en de cijfers); laten zoals het is.
+
+## Een verslag van het archief zonder formatie houdt de volgorde van het archief
+
+- **Datum:** 20 december 2026
+- **Besluit:** zonder formatie draait de import niets om (#2221).
+  Wie in Beheer een formatie toevoegt, zet de spelers zelf van links naar rechts.
+- **Waarom:** zonder formatie zijn de linies niet bekend, en de lijst tekent niemand op een plek.
+- **Alternatieven:** de linies gokken uit de loopbaanlinie van de spelers.
+
+## Wie stond waar? telt opstellingen uit het archief mee
+
+- **Datum:** 20 december 2026
+- **Besluit:** de kaart "Wie stond waar?" telt verslagen met de bron `Oude fansite` mee, met dezelfde regels als andere verslagen (#2221).
+  Het jubileumboek en een niet opgeslagen verslag van TheStatsAPI tellen niet.
+- **Waarom:** na het omdraaien staat bij ongeveer vier van de vijf wedstrijden niemand meer aantoonbaar aan de verkeerde kant, en de kaart telt wie het vaakst op een plek begon.
+- **Alternatieven:** ze blijven overslaan.
+
+## De reviewer van het omdraaien van de linies draait op Sonnet
+
+- **Datum:** 20 december 2026
+- **Besluit:** de pull request van #2221 krijgt een reviewer op Sonnet.
+- **Waarom:** er verandert alleen de volgorde die één stap van de import schrijft, zonder migratie, en welke verslagen één kaart telt.
+- **Alternatieven:** een reviewer op Fable, omdat de pull request de importer raakt.

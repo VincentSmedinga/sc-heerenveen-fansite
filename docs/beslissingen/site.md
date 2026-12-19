@@ -11512,6 +11512,7 @@
   Het archief van de Fansite en het jubileumboek geven de linie van een speler, niet of die links of rechts stond.
 - **Alternatieven:** alle formaties bij elkaar tellen; een veld per formatie; de opstellingen uit het archief laten meetellen met een waarschuwing; alleen de linies tonen.
 - **Later:** op 17 december 2026 tellen ook verslagen van TheStatsAPI die geen redacteur heeft opgeslagen niet mee, want hun volgorde zegt niet wie waar stond (zie _Een verslag van TheStatsAPI toont de opstelling als lijst, zonder veld_).
+- **Later:** sinds 20 december 2026 tellen de opstellingen uit het archief van de Fansite wel mee, want de import zet hun linies van links naar rechts (#2221, zie _Wie stond waar? telt opstellingen uit het archief mee_ in `importer.md`).
 
 ## De opstellingen van een seizoen komen met één vraag aan de database
 

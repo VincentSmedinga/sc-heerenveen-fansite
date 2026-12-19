@@ -18,8 +18,11 @@ const startersOfATeam = 11
  *   defender counts as the left neighbour and at the end an attacker as the right one.
  *
  * The formation is the number of defenders, midfielders and attackers, without a line that is
- * empty (`4-6` for a team without an attacker). The order of the players never changes. Ten
- * players of one line are no formation: a pitch needs at least two rows.
+ * empty (`4-6` for a team without an attacker). Ten players of one line are no formation: a
+ * pitch needs at least two rows.
+ *
+ * This function moves no player. The import turns each line of a formation around after it
+ * (`setPlaces` in `old-site-report.ts`).
  */
 export function deriveOldSiteFormation(lines: readonly (null | OldSiteLine)[]): null | string {
   if (lines.length !== startersOfATeam || lines[0] !== 'doelman') {

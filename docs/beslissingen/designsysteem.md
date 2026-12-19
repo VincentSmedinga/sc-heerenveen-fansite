@@ -3662,6 +3662,8 @@
   Het liggende veld tekende de rijen van onze ploeg van onder naar boven en die van de tegenstander van boven naar onder, dus een linksbuiten stond rechts.
 - **Alternatieven:** de volgorde omdraaien, waarmee alle verslagen van de redactie veranderen.
 - **Niet opgelost:** de opstellingen van de oude fansite (bron "Oude fansite") hebben alleen de linie per speler, dus links en rechts zijn daar niet te vertrouwen.
+- **Later:** op 20 december 2026 bleek dat het archief een linie van rechts naar links schrijft, en draait de import haar om (#2221).
+  Zie _De import van het archief draait elke linie van een formatie om_ in `importer.md`.
 
 ## `TopScorersTable` heeft de kolom Jaren en de balkschaal `scaleTo`, en `tableColumns` heeft H en S
 

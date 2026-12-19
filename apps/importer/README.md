@@ -2991,7 +2991,11 @@ Wat een verslag wordt, rekent [`src/old-site-report.ts`](src/old-site-report.ts)
   De pagina zegt onder het veld dat de formatie is afgeleid, zolang de redactie het verslag niet opsloeg.
 - De stap koppelt een opgeslagen speler van ons eerst op zijn rij in `players`, en dan pas op team en naam, en past de rij aan op haar plek (#1937).
   Zo houdt een speler met een nieuwe schrijfwijze van zijn naam zijn rij, met haar id, doelpunten, kaarten en wissels.
-  De volgorde van het archief staat per team in `place`, ook voor een speler wiens rij eerder opnieuw werd toegevoegd.
+  De volgorde staat per team in `place`, ook voor een speler wiens rij eerder opnieuw werd toegevoegd.
+- Het archief schrijft een linie van rechts naar links, en de site leest haar van links naar rechts (#2221).
+  Heeft een verslag een formatie, dan schrijft de stap de keeper eerst en daarna elke linie van de formatie in de omgekeerde volgorde van het archief.
+  Ze leidt de formatie af vóór het omdraaien.
+  Een verslag zonder formatie, de bank en de tegenstander houden de volgorde van het archief.
 - Een kaart zonder minuut krijgt bij geel een lege minuut en bij rood de minuut waarop de speler eruit ging.
   Een geel-rode kaart voor een speler zonder gele kaart in die wedstrijd krijgt een gele kaart zonder minuut, want de oude fansite schreef de twee als één kaart.
   Een kaart voor de trainer staat in de log.
