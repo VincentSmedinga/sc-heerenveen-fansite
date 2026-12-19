@@ -7,7 +7,7 @@
 // A report the step made itself is replaced when it differs, so a second run changes nothing.
 import { connect, type Database } from '@fansite/db/client'
 import { lockNameFor, withLock } from '@fansite/db/lock'
-import { linkOpponentPersons } from '@fansite/db/opponent-persons'
+import { linkOpponentPersons, type MiddleNameLink } from '@fansite/db/opponent-persons'
 import {
   matchAppearances,
   matchCards,
@@ -25,6 +25,7 @@ import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm'
 import path from 'node:path'
 import * as z from 'zod'
 
+import { describeMiddleNameLinks } from './link-opponent-persons.ts'
 import { looseNameKey } from './old-site-report.ts'
 import { describeError } from './text.ts'
 import { readStatsApiData, type StatsApiData, type StatsApiListMatch, statsApiSeason } from './thestatsapi-files.ts'
@@ -352,7 +353,10 @@ async function importMatchReports(
       lines.push(`${label}: the report is bezig: ${reasons.join('; ')}`)
     }
 
-    counts[await storeReport(db, row.id, report, status, links)] += 1
+    const stored = await storeReport(db, row.id, report, status, links)
+
+    counts[stored.outcome] += 1
+    lines.push(...describeMiddleNameLinks(stored.middleLinks))
   }
 
   lines.push(formatMatchReportsCounts(counts))
@@ -461,7 +465,8 @@ async function storedSignature(db: Transaction, matchId: number): Promise<string
 
 /**
  * Writes the report when it differs from the stored one: the old report goes, with its players
- * and events, and the new one is made.
+ * and events, and the new one is made. Says what it did, with the players of the opponent who
+ * got their person through a name without a middle name (#2204).
  */
 async function storeReport(
   db: Transaction,
@@ -469,7 +474,7 @@ async function storeReport(
   report: DerivedStatsApiReport,
   status: 'bezig' | 'klaar',
   links: readonly GoalLink[],
-): Promise<'unchanged' | 'written'> {
+): Promise<{ middleLinks: MiddleNameLink[]; outcome: 'unchanged' | 'written' }> {
   const header = {
     formationOpponent: report.formationOpponent,
     formationOurs: report.formationOurs,
@@ -488,7 +493,7 @@ async function storeReport(
   )
 
   if ((await storedSignature(db, matchId)) === wanted) {
-    return 'unchanged'
+    return { middleLinks: [], outcome: 'unchanged' }
   }
 
   await db.delete(matchReports).where(eq(matchReports.matchId, matchId))
@@ -560,7 +565,7 @@ async function storeReport(
     }
   }
 
-  await linkOpponentPersons(db, { matchId })
+  const { middleLinks } = await linkOpponentPersons(db, { matchId })
 
-  return 'written'
+  return { middleLinks, outcome: 'written' }
 }

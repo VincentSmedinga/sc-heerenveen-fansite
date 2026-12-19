@@ -17,6 +17,9 @@ import {
 } from './schema.ts'
 import { shownClubPlayerName } from './shown-name.ts'
 
+/** A link of a name without a middle name (#2204), for the log, so it can be checked. */
+export type MiddleNameLink = { club: string; name: string; person: string }
+
 /**
  * What `linkOpponentGoals` did: goals that got a person, and goals whose page names nobody,
  * and the same for the missed penalties of Wikipedia (`missedLinked`, `missedUnknown`, #408).
@@ -31,21 +34,34 @@ export type OpponentName = {
 
 /**
  * How the opponents' players of a run got a person, or did not: through a goal of the same
- * match, through the squad of the club (#1542), through the name, `nobody` when the name fits
- * no person, `several` when it fits two or more, and `excepted` when the list of namesakes
- * stopped it.
+ * match, through the squad of the club (#1542), through the name, through a name that differs
+ * in a middle name only (`middle`, #2204), `nobody` when the name fits no person, `several`
+ * when it fits two or more, and `excepted` when the list of namesakes stopped it.
  */
 export type OpponentPersonCounts = {
   excepted: number
   goal: number
+  middle: number
   name: number
   nobody: number
   several: number
   squad: number
 }
 
+/** The counts of a run, with the links that were made through a middle name. */
+export type OpponentPersonResult = OpponentPersonCounts & { middleLinks: MiddleNameLink[] }
+
 /** What came of one row: the person it gets and the rule that found him, or why none. */
-type Judged = { outcome: keyof OpponentPersonCounts; personId: null | number; row: OpponentRow }
+type Judged = {
+  outcome: keyof OpponentPersonCounts
+  /** The name of the person, only for the rule of the middle name, which the log names. */
+  person?: string
+  personId: null | number
+  row: OpponentRow
+}
+
+/** A person with a name, in the words of `nameKey`. */
+type NamedPerson = { id: number; name: string; prefix: string; words: string[] }
 
 /** A row of the opponent without a person, with what the rules and the search need. */
 type OpponentRow = {
@@ -266,7 +282,9 @@ export async function linkOpponentGoals(db: Pick<Database, 'select' | 'update'>)
  * 1. a goal of the same match points to the row (`appearance_id`) and has a `person_id`: that
  *    person, since the page of the goal says who he is;
  * 2. the name of the row is exactly the `name` of one person, capitals and accents aside;
- * 3. otherwise the row stays empty: the name fits nobody, or two or more persons, or the pair
+ * 3. when the name is nobody's exactly: it differs from the `name` of one person in middle
+ *    names only (#2204, see `differsInMiddleName`);
+ * 4. otherwise the row stays empty: the name fits nobody, or two or more persons, or the pair
  *    of name and club is in `opponentPersonExceptions`.
  *
  * A row of ours is never touched: he has his person through `player_id`. `exceptions` is for
@@ -278,12 +296,26 @@ export async function linkOpponentPersons(
     exceptions = opponentPersonExceptions,
     matchId,
   }: { exceptions?: readonly { club: string; name: string }[]; matchId?: number } = {},
-): Promise<OpponentPersonCounts> {
-  const counts: OpponentPersonCounts = { excepted: 0, goal: 0, name: 0, nobody: 0, several: 0, squad: 0 }
+): Promise<OpponentPersonResult> {
+  const counts: OpponentPersonCounts = {
+    excepted: 0,
+    goal: 0,
+    middle: 0,
+    name: 0,
+    nobody: 0,
+    several: 0,
+    squad: 0,
+  }
   const found = new Map<number, number[]>()
+  // One line in the log per name, club and person, however many rows carry the name.
+  const links = new Map<string, MiddleNameLink>()
 
-  for (const { outcome, personId, row } of await judgeRows(db, exceptions, matchId)) {
+  for (const { outcome, person, personId, row } of await judgeRows(db, exceptions, matchId)) {
     counts[outcome] += 1
+
+    if (person !== undefined) {
+      links.set(`${row.clubId}|${row.name}|${personId}`, { club: row.club, name: row.name, person })
+    }
 
     if (personId !== null) {
       found.set(personId, [...(found.get(personId) ?? []), row.id])
@@ -294,7 +326,7 @@ export async function linkOpponentPersons(
     await giveRowsPerson(db, ids, personId)
   }
 
-  return counts
+  return { ...counts, middleLinks: [...links.values()] }
 }
 
 /**
@@ -391,6 +423,37 @@ function chunks<T>(items: T[], size = 1000): T[][] {
   return parts
 }
 
+/**
+ * Whether the name of a row and that of a person differ in middle names only (#2204): both have
+ * two words or more, one has more than the other, the first and the last word are equal, the
+ * words of the short name are all in the long one in the same order, and the prefix of the
+ * person (`van den`), when there is one, is in both.
+ */
+function differsInMiddleName(row: string[], person: NamedPerson): boolean {
+  const [short, long] = row.length < person.words.length ? [row, person.words] : [person.words, row]
+
+  if (short.length < 2 || short.length === long.length || endsKey(short) !== endsKey(long)) {
+    return false
+  }
+
+  let next = 0
+
+  for (const word of long) {
+    if (word === short[next]) {
+      next += 1
+    }
+  }
+
+  const prefix = person.prefix === '' ? '' : ` ${person.prefix} `
+
+  return next === short.length && [short, long].every((words) => ` ${words.join(' ')} `.includes(prefix))
+}
+
+/** The first and the last word of a name. */
+function endsKey(words: string[]): string {
+  return `${words[0]} ${words.at(-1)}`
+}
+
 /** What the rules of `linkOpponentPersons` make of each row without a person. */
 async function judgeRows(
   db: Pick<Database, 'select'>,
@@ -438,14 +501,23 @@ async function judgeRows(
   }
 
   const byName = new Map<string, number[]>()
+  // The persons by first and last word, for the rule of the middle name.
+  const byEnds = new Map<string, NamedPerson[]>()
 
   for (const person of await db
-    .select({ id: persons.id, name: persons.name })
+    .select({ id: persons.id, name: persons.name, prefix: persons.familyNamePrefix })
     .from(persons)
     .where(isNotNull(persons.name))) {
-    const key = nameKey(person.name ?? '')
+    const name = person.name ?? ''
+    const key = nameKey(name)
+    const words = key.split(' ')
+    const ends = endsKey(words)
 
     byName.set(key, [...(byName.get(key) ?? []), person.id])
+    byEnds.set(ends, [
+      ...(byEnds.get(ends) ?? []),
+      { id: person.id, name, prefix: nameKey(person.prefix ?? ''), words },
+    ])
   }
 
   // The squads of the clubs in the rows: the key of a name gives its person, or `null` when the
@@ -492,9 +564,19 @@ async function judgeRows(
     const candidates = byName.get(nameKey(row.name)) ?? []
     const [only] = candidates
 
-    return candidates.length === 1 && only !== undefined
-      ? { outcome: 'name', personId: only, row }
-      : { outcome: candidates.length === 0 ? 'nobody' : 'several', personId: null, row }
+    if (candidates.length > 0) {
+      return candidates.length === 1 && only !== undefined
+        ? { outcome: 'name', personId: only, row }
+        : { outcome: 'several', personId: null, row }
+    }
+
+    const words = nameKey(row.name).split(' ')
+    const near = (byEnds.get(endsKey(words)) ?? []).filter((person) => differsInMiddleName(words, person))
+    const [one] = near
+
+    return near.length === 1 && one !== undefined
+      ? { outcome: 'middle', person: one.name, personId: one.id, row }
+      : { outcome: near.length === 0 ? 'nobody' : 'several', personId: null, row }
   })
 }
 

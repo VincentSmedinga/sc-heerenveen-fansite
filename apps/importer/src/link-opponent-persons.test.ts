@@ -34,16 +34,56 @@ describe('describeOpponentGoals', () => {
 
 describe('describeOpponentPersons', () => {
   it('says nothing when there was no row to look at, else how each row ended', () => {
-    expect(describeOpponentPersons({ excepted: 0, goal: 0, name: 0, nobody: 0, several: 0, squad: 0 })).toEqual([])
-    expect(describeOpponentPersons({ excepted: 0, goal: 2, name: 3, nobody: 4, several: 1, squad: 0 })).toEqual([
+    expect(
+      describeOpponentPersons({
+        excepted: 0,
+        goal: 0,
+        middle: 0,
+        middleLinks: [],
+        name: 0,
+        nobody: 0,
+        several: 0,
+        squad: 0,
+      }),
+    ).toEqual([])
+    expect(
+      describeOpponentPersons({
+        excepted: 0,
+        goal: 2,
+        middle: 0,
+        middleLinks: [],
+        name: 3,
+        nobody: 4,
+        several: 1,
+        squad: 0,
+      }),
+    ).toEqual([
       "Opponents' players: 2 got a person through a goal, 3 through the name, 4 left without (the name fits nobody), 1 left without (the name fits more than one person).",
     ])
-    expect(describeOpponentPersons({ excepted: 0, goal: 0, name: 0, nobody: 0, several: 0, squad: 5 })[0]).toContain(
-      '5 through the squad of the club, ',
-    )
-    expect(describeOpponentPersons({ excepted: 1, goal: 0, name: 0, nobody: 0, several: 0, squad: 0 })[0]).toContain(
-      '1 left without (on the list of namesakes)',
-    )
+    expect(
+      describeOpponentPersons({
+        excepted: 0,
+        goal: 0,
+        middle: 0,
+        middleLinks: [],
+        name: 0,
+        nobody: 0,
+        several: 0,
+        squad: 5,
+      })[0],
+    ).toContain('5 through the squad of the club, ')
+    expect(
+      describeOpponentPersons({
+        excepted: 1,
+        goal: 0,
+        middle: 0,
+        middleLinks: [],
+        name: 0,
+        nobody: 0,
+        several: 0,
+        squad: 0,
+      })[0],
+    ).toContain('1 left without (on the list of namesakes)')
   })
 })
 
@@ -97,6 +137,40 @@ describe('importOpponentPersons', () => {
         (row) => row.personId,
       ),
     ).toEqual([person?.id, null])
+  })
+
+  it('counts a link through a name without a middle name apart, and names it', async () => {
+    const [club] = await database.db.insert(clubs).values({ name: 'N.E.C.', slug: 'nec-2' }).$returningId()
+    const [match] = await database.db
+      .insert(matches)
+      .values({
+        clubId: club?.id ?? 0,
+        competition: 'Eredivisie',
+        goalsAgainst: 0,
+        goalsFor: 0,
+        home: true,
+        kickoffAt: new Date('2026-11-07T18:45:00Z'),
+        matchDate: '2026-11-07',
+        opponent: 'N.E.C.',
+        round: 'Speelronde 12',
+        season: '2026/27',
+        status: 'played',
+      })
+      .$returningId()
+    const matchId = match?.id ?? 0
+
+    await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+    await database.db.insert(persons).values({ name: 'Kees Mulder' })
+    await database.db
+      .insert(matchAppearances)
+      .values({ matchId, ours: false, sourceName: 'Kees Jan Mulder', starter: true })
+
+    const lines = await importOpponentPersons(database.db)
+
+    expect(lines.filter((line) => line.startsWith("Opponents' players"))).toEqual([
+      expect.stringContaining('1 through a name without a middle name, '),
+      "Opponents' players: 'Kees Jan Mulder' of N.E.C. got the person 'Kees Mulder' through a name without a middle name.",
+    ])
   })
 
   it('links a goal of the opponent through the page of the scorer, and says so once', async () => {

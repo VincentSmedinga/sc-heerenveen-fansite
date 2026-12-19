@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import type { TestDatabase } from './test-database.ts'
 
-import { linkOpponentGoals, linkOpponentPersons } from './opponent-persons.ts'
+import { linkOpponentGoals, linkOpponentPersons, opponentNamesToSearch } from './opponent-persons.ts'
 import * as personsModule from './persons.ts'
 import {
   adminUsers,
@@ -198,6 +198,8 @@ describe('linkOpponentPersons (#1544)', () => {
     expect(await linkOpponentPersons(database.db)).toEqual({
       excepted: 0,
       goal: 0,
+      middle: 0,
+      middleLinks: [],
       name: 0,
       nobody: 0,
       several: 0,
@@ -216,6 +218,8 @@ describe('linkOpponentPersons (#1544)', () => {
     expect(await linkOpponentPersons(database.db)).toEqual({
       excepted: 0,
       goal: 0,
+      middle: 0,
+      middleLinks: [],
       name: 0,
       nobody: 0,
       several: 0,
@@ -277,6 +281,8 @@ describe('linkOpponentPersons (#1544)', () => {
     expect(await linkOpponentPersons(database.db)).toEqual({
       excepted: 0,
       goal: 0,
+      middle: 0,
+      middleLinks: [],
       name: 0,
       nobody: 0,
       several: 0,
@@ -293,6 +299,116 @@ describe('linkOpponentPersons (#1544)', () => {
     await database.db.delete(persons).where(eq(persons.id, person))
 
     expect(await personOf(row)).toBeNull()
+  })
+})
+
+describe('linkOpponentPersons with a middle name (#2204)', () => {
+  const addPrefixed = async (name: string, familyNamePrefix: string) => {
+    const [added] = await database.db.insert(persons).values({ familyNamePrefix, name }).$returningId()
+
+    return added?.id ?? 0
+  }
+
+  it('links a name with a middle name to a person without it, and names the link', async () => {
+    const person = await addPerson('Jan Jansen')
+    const row = await addAppearance('Jan Pieter Jansen')
+
+    await addAppearance('Jan Pieter Jansen')
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({
+      middle: 2,
+      middleLinks: [{ club: 'N.E.C.', name: 'Jan Pieter Jansen', person: 'Jan Jansen' }],
+      name: 0,
+    })
+    expect(await personOf(row)).toBe(person)
+  })
+
+  it('links a name without a middle name to a person who has it', async () => {
+    const person = await addPerson('Jan Píeter Jansen')
+    const row = await addAppearance('jan jansen')
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({ middle: 1 })
+    expect(await personOf(row)).toBe(person)
+  })
+
+  it('wants the prefix of the person in both names, and the words in order', async () => {
+    await addPrefixed('Jan van den Berg', 'van den')
+    await addPerson('Kees Piet Klaas Bakker')
+
+    const without = await addAppearance('Jan Berg')
+    const half = await addAppearance('Jan den Berg')
+    const swapped = await addAppearance('Kees Klaas Piet Bakker')
+    const single = await addAppearance('Bakker')
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({ middle: 0, nobody: 4 })
+    expect([await personOf(without), await personOf(half), await personOf(swapped), await personOf(single)]).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ])
+
+    const withPrefix = await addAppearance('Jan Willem van den Berg')
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({ middle: 1 })
+    expect(await personOf(withPrefix)).not.toBeNull()
+  })
+
+  it('leaves a name that fits two persons, and counts it as more than one', async () => {
+    await addPerson('Jan Pieter Jansen')
+    await addPerson('Jan Klaas Jansen')
+
+    const row = await addAppearance('Jan Jansen')
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({ middle: 0, nobody: 0, several: 1 })
+    expect(await personOf(row)).toBeNull()
+  })
+
+  it('lets the full name go first, also when it fits two persons', async () => {
+    await addPerson('Jan Jansen')
+    await addPerson('Jan Jansen')
+    await addPerson('Jan Pieter Jansen')
+
+    const row = await addAppearance('Jan Jansen')
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({ middle: 0, several: 1 })
+    expect(await personOf(row)).toBeNull()
+  })
+
+  it('does not use the squad for a name that differs in a middle name', async () => {
+    const wanted = await addPerson('Jan Pieter Jansen')
+
+    await addPerson('Jan Klaas Jansen')
+    await database.db
+      .insert(clubSquadPlayers)
+      .values({ clubId, personId: wanted, readAt: new Date('2026-11-20T10:00:00Z'), sourceName: 'Jan Pieter Jansen' })
+
+    const row = await addAppearance('Jan Jansen')
+
+    expect(await linkOpponentPersons(database.db)).toMatchObject({ several: 1, squad: 0 })
+    expect(await personOf(row)).toBeNull()
+  })
+
+  it('does not link a pair on the list of namesakes', async () => {
+    await addPerson('Jan Jansen')
+
+    const row = await addAppearance('Jan Pieter Jansen')
+
+    expect(
+      await linkOpponentPersons(database.db, { exceptions: [{ club: 'N.E.C.', name: 'Jan Pieter Jansen' }] }),
+    ).toMatchObject({ excepted: 1, middle: 0 })
+    expect(await personOf(row)).toBeNull()
+  })
+
+  it('is not a name to search on Wikipedia', async () => {
+    await addPerson('Jan Jansen')
+    await addAppearance('Jan Pieter Jansen')
+    await addAppearance('Klaas Onbekend')
+    await database.db.update(clubs).set({ wikidataId: 'Q1' }).where(eq(clubs.id, clubId))
+
+    const { names } = await opponentNamesToSearch(database.db, { limit: 10, searchedBefore: new Date() })
+
+    expect(names.map((one) => one.name)).toEqual(['Klaas Onbekend'])
   })
 })
 
