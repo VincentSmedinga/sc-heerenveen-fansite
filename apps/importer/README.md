@@ -826,8 +826,8 @@ Twee dingen voor wie een adapter schrijft:
 
 ## De podcasts
 
-Omroep Abe, Radio Camataru en de Sportcast zijn bronnen van het soort podcast.
-De feeds van de eerste twee lezen we met dezelfde adapter als een nieuwsfeed, dus een aflevering is een item, met dezelfde velden als een bericht (zie _Wat de adapter bewaart_).
+Omroep Abe, Radio Camataru, De Bestuurskamer en de Sportcast zijn bronnen van het soort podcast.
+De feeds van de eerste drie lezen we met dezelfde adapter als een nieuwsfeed, dus een aflevering is een item, met dezelfde velden als een bericht (zie _Wat de adapter bewaart_).
 Een eigen tabel is er niet.
 De Sportcast heeft een eigen lezer, voor de API van YouTube (zie _De YouTube-lezer_ hieronder).
 
@@ -841,7 +841,7 @@ De Sportcast heeft een eigen lezer, voor de API van YouTube (zie _De YouTube-lez
 - **Niets extra:** geen artwork, beschrijving of shownotes van een aflevering, geen soort aflevering (`episodeType`) en geen adres van het MP3-bestand.
   De beschrijving van de podcast zelf staat in de seed, als tekst van de maker (zie _De beschrijving van een podcast is die van de maker_ in [`docs/beslissingen/importer.md`](../../docs/beslissingen/importer.md)); de import leest hem niet.
 - **Rooster:** podcasts hebben geen rooster van zichzelf.
-  Ze gaan mee in de run van elke 15 minuten, de feeds van Omroep Abe en Radio Camataru met de `ETag` die hun bronnen sturen, dus `pnpm run import:status` toont ze zoals de andere feeds.
+  Ze gaan mee in de run van elke 15 minuten, de feeds van Omroep Abe, Radio Camataru en De Bestuurskamer met de `ETag` die hun bronnen sturen, dus `pnpm run import:status` toont ze zoals de andere feeds.
   De Sportcast vraagt de API elke run opnieuw, zonder `ETag`.
 - **Niet in het nieuws:** `listRecentItems` in `@fansite/db` slaat bronnen van het soort podcast over, dus afleveringen komen niet in "Laatste nieuws".
 

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:omny="https://omny.fm/rss-extensions" version="2.0">
+  <!-- A made-up feed in the shape of the one of De Bestuurskamer at Omny. -->
+  <channel>
+    <title>De verzonnen bestuurskamer</title>
+    <link>https://maker.test/</link>
+    <description>&lt;p&gt;Een verzonnen omschrijving van de podcast.&lt;/p&gt;</description>
+    <item>
+      <title>Zo ging het bij een verzonnen bestuur | De verzonnen bestuurskamer </title>
+      <description>Een verzonnen intro over de aflevering.</description>
+      <content:encoded><![CDATA[<p>Een verzonnen alinea met shownotes.</p>]]></content:encoded>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:season>2</itunes:season>
+      <itunes:episode>18</itunes:episode>
+      <itunes:author>Een verzonnen maker</itunes:author>
+      <itunes:image href="https://images.maker.test/een.jpg" />
+      <media:content url="https://traffic.maker.test/een/audio.mp3" type="audio/mpeg">
+        <media:player url="https://speler.test/shows/verzonnen/een/embed?media=Audio" />
+      </media:content>
+      <guid isPermaLink="false">00000000-0000-4000-8000-000000000001</guid>
+      <pubDate>Tue, 15 Dec 2026 15:40:42 +0000</pubDate>
+      <itunes:duration>3776</itunes:duration>
+      <enclosure url="https://traffic.maker.test/een/audio.mp3" length="60471060" type="audio/mpeg" />
+      <link>https://speler.test/shows/verzonnen/een</link>
+    </item>
+    <item>
+      <title>Dit gebeurde er precies bij de verzonnen derby | S2E17</title>
+      <description>Nog een verzonnen intro, over een andere club.</description>
+      <itunes:episodeType>full</itunes:episodeType>
+      <guid isPermaLink="false">00000000-0000-4000-8000-000000000002</guid>
+      <pubDate>Mon, 07 Dec 2026 17:05:12 +0000</pubDate>
+      <itunes:duration>2900</itunes:duration>
+      <enclosure url="https://traffic.maker.test/twee/audio.mp3" length="40000000" type="audio/mpeg" />
+      <link>https://speler.test/shows/verzonnen/twee</link>
+    </item>
+    <item>
+      <title>De winterstop, met een verzonnen gast</title>
+      <guid isPermaLink="false">00000000-0000-4000-8000-000000000003</guid>
+      <pubDate>Mon, 30 Nov 2026 17:00:00 +0000</pubDate>
+      <enclosure url="https://traffic.maker.test/drie/audio.mp3" length="30000000" type="audio/mpeg" />
+      <link>https://speler.test/shows/verzonnen/drie</link>
+    </item>
+  </channel>
+</rss>

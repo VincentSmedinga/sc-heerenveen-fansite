@@ -629,6 +629,16 @@ describe('the seed', () => {
       slug: 'radio-camataru',
       spotify: 'https://open.spotify.com/show/51W3UP2B4H2kBK9Ukyv8et',
     },
+    {
+      apple: 'https://podcasts.apple.com/nl/podcast/de-bestuurskamer/id1846312642',
+      description:
+        'In De Bestuurskamer praten algemeen directeur Wilco van Schaik (NEC), Jan Willem van Dop (Go Ahead Eagles), Frank van Mosselveld (FC Groningen) en Ferry de Haan (SC Heerenveen) elke week bij over het reilen en zeilen van Nederlandse topvoetbal.',
+      domain: 'audiohuis.com',
+      feed: 'https://www.omnycontent.com/d/playlist/8eb8a8d4-9a01-4d7a-ba38-b2ff00825c5a/148d535c-b046-4e14-b6fd-b36100a38ef9/017f7c46-347b-4126-8ed4-b36100a38f09/podcast.rss',
+      name: 'De Bestuurskamer',
+      slug: 'de-bestuurskamer',
+      spotify: 'https://open.spotify.com/show/5mOKuj62B8OWlacofh0bnV',
+    },
   ])(
     'puts $name in the register as a podcast, with its feed and the strictest policy',
     async ({ apple, description, domain, feed, name, slug, spotify }) => {
@@ -652,12 +662,12 @@ describe('the seed', () => {
         spotifyUrl: spotify,
       })
       expect(podcast?.consentStatus).not.toBe('given')
-      // The text of the maker from the channel of the feed, as it is written but without the
-      // HTML.
+      // The maker's text from the channel of the feed, or its first sentence when it is too
+      // long, as it is written but without the HTML.
       expect(podcast?.description).toBe(description)
       expect(podcast?.description?.length).toBeLessThanOrEqual(300)
       expect(podcast?.description).not.toMatch(/[<>]/u)
-      expect(podcastFeeds.map((row) => row.url)).toEqual([feed])
+      expect(podcastFeeds.map((row) => [row.url, row.filter])).toEqual([[feed, 'none']])
     },
   )
 

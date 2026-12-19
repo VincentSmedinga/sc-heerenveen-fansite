@@ -453,6 +453,21 @@ export const realSources = [
     spotifyUrl: 'https://open.spotify.com/show/51W3UP2B4H2kBK9Ukyv8et',
   },
   {
+    applePodcastsUrl: 'https://podcasts.apple.com/nl/podcast/de-bestuurskamer/id1846312642',
+    // The first sentence of the maker's text: the whole text is longer than 300 characters.
+    description:
+      'In De Bestuurskamer praten algemeen directeur Wilco van Schaik (NEC), Jan Willem van Dop (Go Ahead Eagles), Frank van Mosselveld (FC Groningen) en Ferry de Haan (SC Heerenveen) elke week bij over het reilen en zeilen van Nederlandse topvoetbal.',
+    // Not `omny.fm`, where the episodes are: that domain is Omroep Abe's and it is unique.
+    domain: 'audiohuis.com',
+    feeds: [
+      'https://www.omnycontent.com/d/playlist/8eb8a8d4-9a01-4d7a-ba38-b2ff00825c5a/148d535c-b046-4e14-b6fd-b36100a38ef9/017f7c46-347b-4126-8ed4-b36100a38f09/podcast.rss',
+    ],
+    kind: 'podcast',
+    name: 'De Bestuurskamer',
+    slug: 'de-bestuurskamer',
+    spotifyUrl: 'https://open.spotify.com/show/5mOKuj62B8OWlacofh0bnV',
+  },
+  {
     description:
       'Yn de Sportcast prate de sportferslachjouwers fan Omrop Fryslân dy by oer it betelle fuotbal yn Fryslân. Alles oer sc Hearrenfean en SC Cambuur wurdt troch ús fêste sportploech behannele. De Sportcast is tenei ek eltse moandei om 19.30 oere te sjen op telefyzje by Omrop Fryslân.',
     domain: 'www.youtube.com',
