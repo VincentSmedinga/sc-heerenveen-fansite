@@ -1891,7 +1891,9 @@ Bij een doelpunt kiest de redactie de speler uit de selectie van het seizoen; hi
 `/beheer/wedstrijden/kwaliteit` (`src/app/beheer/wedstrijden/kwaliteit`, onder Wedstrijden sinds #1304) is alleen voor de eigenaar en de redacteuren: een auteur krijgt "niet gevonden".
 De adressen staan als constanten in `src/beheer/quality.ts` (`matchQualityPath`), `quality-table.ts` (`seasonTablePath`) en `formations.ts` (`unusualFormationsPath`); `playerQualityPath` (`quality.ts`) is het begin van de kwaliteit van spelers en personen (#1305), en `clubCountryListPath` (`club-country.ts`) is die van de clubs zonder land (#1306).
 Bovenaan de lijst van wedstrijden staat een link naar deze pagina, en de kaart Te doen op de startpagina telt de gaten en leidt erheen.
-De pagina toont een tabel met een rij per seizoen sinds 1990/91, het nieuwste bovenaan, en een kolom voor elk deel van een wedstrijd (#1163): Uitslag, Aftrap, Doelpunten, Opstelling, Verslag, Gegevens, Stadion en Wacht.
+De pagina toont een tabel met een rij per seizoen sinds 1990/91, het nieuwste bovenaan, en een kolom voor elk deel van een wedstrijd (#1163): Uitslag, Aftrap, Doelpunten, Opstelling, Plaatsen, Verslag, Gegevens, Stadion en Wacht.
+Plaatsen (P) is een `!` bij een gespeelde wedstrijd met een verslag dat de redactie niet opsloeg en waarvan de plaatsen een schatting zijn: een verslag van TheStatsAPI (`reportPlacesUnknown`) of een formatie die uit het archief van de Fansite is afgeleid (`reportFormationDerived`) (#2201).
+De link leidt naar het verslag, dat dan de melding "Plaatsen nakijken" toont; opslaan haalt het teken en de melding weg, ook als de redactie niets verandert.
 Stadion (S) is een `?` bij een gespeelde wedstrijd zonder stadion (#1307): de import was er niet zeker van, of de wedstrijd is neutraal, en de redactie koos er nog geen.
 Het stadion telt dus niet meer mee in Gegevens, dat alleen het aantal toeschouwers en de scheidsrechter telt.
 De link in de kolom leidt naar het deel Gegevens van de wedstrijd, waar de keuzelijst Stadion staat.
@@ -1900,7 +1902,7 @@ Een getal in de tabel is een link naar het seizoen met die kolom gekozen; een le
 Op een telefoon is de kop van een kolom een letter (`abbreviation` van `DataTable`), en een regel boven de tabel zegt wat de letters en de tekens betekenen.
 
 `/beheer/wedstrijden/kwaliteit/<seizoen>` (`src/app/beheer/wedstrijden/kwaliteit/[seizoen]/page.tsx`) toont de wedstrijden van het seizoen met een gat, de oudste eerst, in een kaart per competitie.
-Een vak toont een getal (zoveel ontbreekt), `?` (het hele deel ontbreekt) of `…` (het verslag is niet af), als `DataTable.Mark`, een link naar het deel van de wedstrijd of naar het verslag.
+Een vak toont een getal (zoveel ontbreekt), `?` (het hele deel ontbreekt), `…` (het verslag is niet af) of `!` (de plaatsen zijn na te kijken), als `DataTable.Mark`, een link naar het deel van de wedstrijd of naar het verslag.
 `?kolom=<kolom>` houdt alleen de wedstrijden met een gat in die kolom over.
 De link naar een deel heeft `terug` en `kolom`, zodat het deel de knop "Opslaan en volgende" heeft: die slaat op en opent het volgende gat in die kolom (`nextWithGap`), of keert terug naar de tabel als de kolom compleet is.
 Heeft het seizoen geen enkele speler (`seasonHasPlayers`), dan staat dat in een zin boven de tabel, met een link naar `/beheer/spelers?seizoen=<seizoen>`.

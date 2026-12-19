@@ -35,6 +35,8 @@ import {
   matchShootoutKicks,
   matchSubstitutions,
   players,
+  reportFormationDerived,
+  reportPlacesUnknown,
 } from '@fansite/db/schema'
 import { shownClubPlayerName, shownPlayerName, shownSearchTerm } from '@fansite/db/shown-name'
 import { storeCompleteness } from '@fansite/db/store-completeness'
@@ -656,9 +658,11 @@ export function reportBasis(stored: StoredMatchReport | undefined): string {
  * and goals in one transaction, the goals marked as the editors', and a line in the log. A
  * player of ours who is not in the squad of the season gets a row in `players` with the source
  * `verslag`, or the row with the same name that is there. A save that changes nothing stores
- * and logs nothing. A change of Wikipedia that waited for the goals is stale: the report
- * replaces it. With `basis`, the text of `reportBasis` of the report the form was opened on, a
- * report that changed since is not overwritten: the outcome is `stale`.
+ * and logs nothing, unless the places of the stored report are still to be checked
+ * (`reportPlacesUnknown`, `reportFormationDerived`): the save then confirms them (#2201). A
+ * change of Wikipedia that waited for the goals is stale: the report replaces it. With
+ * `basis`, the text of `reportBasis` of the report the form was opened on, a report that
+ * changed since is not overwritten: the outcome is `stale`.
  */
 export async function saveReport(
   db: Database,
@@ -705,7 +709,16 @@ export async function saveReport(
     // The form shows the names of the persons; what is stored keeps the names of the sources.
     const sourced = withSourceNames(plan, known, stored, oldGoals)
 
-    if (stored !== undefined && !halfTimeChanged && planSignature(sourced, known) === storedSignature(stored)) {
+    // Saving a report whose places are still to check is the check, also without a change.
+    const toConfirm =
+      stored !== undefined && (reportPlacesUnknown(stored.report) || reportFormationDerived(stored.report))
+
+    if (
+      stored !== undefined &&
+      !halfTimeChanged &&
+      !toConfirm &&
+      planSignature(sourced, known) === storedSignature(stored)
+    ) {
       return { status: 'unchanged' } as const
     }
 
