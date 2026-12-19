@@ -442,7 +442,7 @@ Lukt het lezen niet, dan toont `/wedstrijden` de foutpagina, zoals `/bronnen`.
   De `dt` zegt alleen de naam.
   Op Records van een seizoen staan in de `dd` eerst de clubs (`detailsBelow`), dan bij een doelpunt de minuut en de speler, en dan de competitie, de ronde en de dag.
   De kaart Strafschoppen zet haar twee cijfers naast elkaar, met `short`, en de gemiste strafschoppen als een tweede paar eronder.
-  De gemiste komen uit het verslag van een wedstrijd (`match_incidents`) en, voor een wedstrijd zonder verslag, van Wikipedia (`match_penalty_misses`); `listSeasonMatches` en `listAllMatches` geven ze als `missedPenalties`.
+  De gemiste komen uit het verslag van een wedstrijd (`match_incidents`) en, voor een wedstrijd zonder verslag, van Wikipedia (`match_penalty_misses`); die van de tegenstander ook bij een verslag zonder spelers van de tegenstander; `listSeasonMatches` en `listAllMatches` geven ze als `missedPenalties`.
 - **Homepage:** het blok "Wedstrijden" toont in één lijst de vorige wedstrijd (de eerste van Uitslagen, ook zonder uitslag, maar niet een geannuleerde) en de volgende (de eerste in het programma die een datum heeft, dus niet een uitgestelde).
   Beide zien eruit als de bovenste regel van Uitslagen en van Programma op de pagina Wedstrijden: `MatchLines` tekent ze op beide plaatsen, met dezelfde links (`getReportAddresses`, `getPreviewAddresses`) en dezelfde kleine regels, alleen met de competitie op de regel.
   Het blok "Stand" toont drie clubs met sc Heerenveen in het midden, als dat kan, zonder balk naast de punten, en onder de tabel dezelfde regel "Gegevens nog niet bijgewerkt" als de kaart Stand op Wedstrijden.

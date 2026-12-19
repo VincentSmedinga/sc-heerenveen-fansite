@@ -1666,10 +1666,11 @@ async function withGoals<T extends { id: number }>(db: Database, rows: T[], wher
 /**
  * Gives each of `rows` its `missedPenalties`, found by its `id`: the side (`ours`) of every
  * penalty of the match that was missed or stopped, as far as we know them. A match with a
- * report (a line-up in `match_appearances`) has those of the report, in `match_incidents`; only
- * a match without one has those that Wikipedia names, in `match_penalty_misses`, so no penalty
- * is counted twice. A shot of a shoot-out is in neither. As with the goals, a match that is not
- * played has none, and `where` picks the matches the rows are of.
+ * report (a line-up in `match_appearances`) has those of the report, in `match_incidents`, and
+ * a match without one has those that Wikipedia names, in `match_penalty_misses`. A report
+ * without players of the opponent can't hold theirs, so their rows count beside it too (#2209).
+ * No penalty is counted twice. A shot of a shoot-out is in neither. As with the goals, a match
+ * that is not played has none, and `where` picks the matches the rows are of.
  */
 async function withMissedPenalties<T extends { id: number }>(
   db: Database,
@@ -1687,14 +1688,20 @@ async function withMissedPenalties<T extends { id: number }>(
       .select({ matchId: matchPenaltyMisses.matchId, ours: matchPenaltyMisses.ours })
       .from(matchPenaltyMisses)
       .innerJoin(matches, eq(matchPenaltyMisses.matchId, matches.id))
-      // The import takes these rows away for a match with a report, but only at its next run.
+      // Ours don't count beside a report, theirs don't beside one with players of the opponent.
+      // The import takes such rows away, but only at its next run.
       .where(
         and(
           notExists(
             db
               .select({ id: matchAppearances.id })
               .from(matchAppearances)
-              .where(eq(matchAppearances.matchId, matches.id)),
+              .where(
+                and(
+                  eq(matchAppearances.matchId, matches.id),
+                  or(eq(matchPenaltyMisses.ours, true), eq(matchAppearances.ours, false)),
+                ),
+              ),
           ),
           played,
         ),

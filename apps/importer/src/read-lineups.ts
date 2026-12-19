@@ -6,7 +6,9 @@
 // went off has his substitute in brackets: `Uth (54' Dalgaard)`. The page has our team only:
 // not the opponent, not who stayed on the bench and no shirt numbers. A match that cannot be
 // read is a problem for that match, never a guess; the rest of the page is read.
-import { clean, months, plain } from './read-wikipedia.ts'
+import { matchGoalPlayerMaxLength, matchPenaltyMissReasonMaxLength } from '@fansite/db/schema'
+
+import { clean, linkedPage, months, plain } from './read-wikipedia.ts'
 import { readHeading } from './wikitext-headings.ts'
 
 /** A card as the page has it. `minute` is null when the page gives none. */
@@ -17,8 +19,18 @@ export type LineupCard = {
   stoppage: null | number
 }
 
-/** A penalty that one of our players missed. `minute` is null when the page gives none. */
-export type LineupMiss = { minute: null | number; name: string; saved: boolean; stoppage: null | number }
+/**
+ * A missed penalty, of either side. `minute` is null when the page gives none, `playerPage`
+ * when the cell links no page and `reason` when the template has none.
+ */
+export type LineupMiss = {
+  minute: null | number
+  name: string
+  playerPage: null | string
+  reason: null | string
+  saved: boolean
+  stoppage: null | number
+}
 
 /** A moment of the clock as the page writes it: `90+3` is minute 90 with 3 of added time. */
 export type LineupMoment = { minute: number; stoppage: null | number }
@@ -41,8 +53,10 @@ export type ReadLineup = {
   /** What of the block could not be read and is left out, each a sentence for the log. */
   problems: string[]
   substitutions: LineupSubstitution[]
-  /** The penalties that the other side missed, which have nowhere to go: a line in the log. */
-  theirMisses: string[]
+  /** The penalties that the other side missed: the page has no line-up of theirs. */
+  theirMisses: LineupMiss[]
+  /** What of their missed penalties could not be read: a line in the log, not in the report. */
+  theirProblems: string[]
 }
 
 /** The matches that could not be read at all, and those that were read. */
@@ -119,7 +133,7 @@ export function readLineups(text: string): ReadLineups {
 
     const cards = readCards(cardsStart === -1 ? '' : lineupCell.slice(cardsStart))
     const ours = readMisses(data[home ? 1 : 3] ?? '')
-    const theirs = readMisses(data[home ? 3 : 1] ?? '')
+    const theirs = readMisses(data[home ? 3 : 1] ?? '', true)
 
     matches.push({
       cards: cards.cards,
@@ -131,9 +145,8 @@ export function readLineups(text: string): ReadLineups {
       opponent,
       problems: [...cards.problems, ...ours.problems],
       substitutions: lineup.substitutions,
-      theirMisses: theirs.misses.map(
-        (miss) => `${miss.name}, the penalty in minute ${miss.minute ?? '?'} of ${opponent} is left out`,
-      ),
+      theirMisses: theirs.misses,
+      theirProblems: theirs.problems,
     })
   }
 
@@ -283,8 +296,11 @@ function readLineup(text: string): string | { lines: LineupPlayer[][]; substitut
     : `the line-up has ${starters} players in ${lines.length} lines, and needs one keeper and eleven players`
 }
 
-/** The missed penalties in a cell of scorers: `[[X]] {{Penmis|gepakt|88}}`. */
-function readMisses(cell: string): { misses: LineupMiss[]; problems: string[] } {
+/**
+ * The missed penalties in a cell of scorers: `[[X]] {{Penmis|gepakt|88}}`. With `unlinked`, a
+ * taker without a link is named by the text of their line.
+ */
+function readMisses(cell: string, unlinked = false): { misses: LineupMiss[]; problems: string[] } {
   const misses: LineupMiss[] = []
   const problems: string[] = []
 
@@ -292,9 +308,14 @@ function readMisses(cell: string): { misses: LineupMiss[]; problems: string[] } 
     for (const found of part.matchAll(/\{\{\s*penmis\s*((?:\|[^{}]*)?)\}\}/giu)) {
       const [reason = '', minute = ''] = (found[1] ?? '').slice(1).split('|')
       const link = [...part.slice(0, found.index).matchAll(/\[\[([^\]]*)\]\]/gu)].at(-1)?.[1]
-      const name = link === undefined ? '' : plain(link.split('|').at(-1)!)
+      const name =
+        link !== undefined
+          ? plain(link.split('|').at(-1)!)
+          : unlinked
+            ? plain(part.replace(/\{\{[^{}]*\}\}|\([^()]*\)/gu, ' ')).replace(/^[\s,;]+|[\s,;]+$/gu, '')
+            : ''
 
-      if (name === '') {
+      if (name === '' || name.length > matchGoalPlayerMaxLength || /[{}[\]|]/u.test(name)) {
         problems.push('a missed penalty without a name of its taker is left out')
         continue
       }
@@ -304,6 +325,8 @@ function readMisses(cell: string): { misses: LineupMiss[]; problems: string[] } 
       misses.push({
         minute: moment?.minute ?? null,
         name,
+        playerPage: link === undefined ? null : linkedPage(`[[${link}]]`),
+        reason: plain(reason).slice(0, matchPenaltyMissReasonMaxLength) || null,
         saved: reason.trim().toLowerCase() === 'gepakt',
         stoppage: moment?.stoppage ?? null,
       })

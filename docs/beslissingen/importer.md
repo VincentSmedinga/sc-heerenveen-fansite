@@ -5726,6 +5726,7 @@
 - **Besluit:** een wedstrijd met een rij in `match_appearances` krijgt geen rij in `match_penalty_misses`, en een rij die hij al had verdwijnt bij de volgende import (#408).
 - **Waarom:** zo telt de kaart Strafschoppen een strafschop niet twee keer.
 - **Alternatieven:** beide bewaren en bij het tellen ontdubbelen.
+- **Later:** zie _Een verslag zonder spelers van de tegenstander houdt diens gemiste strafschoppen in `match_penalty_misses`_ (19 december 2026).
 
 ## We bewaren de reden van een gemiste strafschop zoals Wikipedia haar schrijft
 
@@ -5750,6 +5751,7 @@
   Een wijziging die een week wacht op een besluit (`match_changes`) zou voor een rij zonder gevolgen voor de cijfers te veel zijn.
   Een rij die niet verandert, laten we staan, zodat de import van elk uur niet elk uur dezelfde rijen schrijft.
 - **Alternatieven:** de gemiste strafschoppen in het voorstel van een wijziging opnemen en door `classify-change` laten beoordelen (veel werk voor een rij die de uitslag niet raakt); bij elke import alle rijen vervangen (de persoon moet dan elk uur opnieuw gevonden worden).
+- **Later:** zie _Per kant geldt het verslag als het spelers van die kant heeft_ (19 december 2026): een verslag zonder spelers van de tegenstander houdt diens rijen.
 
 ## De Sportcast komt als podcast uit de YouTube Data API
 
@@ -5858,3 +5860,35 @@
 - **Waarom:** een maker die een video verbergt, wil er waarschijnlijk geen aandacht voor.
 - **Alternatieven:** zo'n video als openbaar tellen, zoals bij #18 gekozen was.
   Nadeel van de keuze: we missen een verborgen video die de maker in een afspeellijst zette.
+
+## Een verslag zonder spelers van de tegenstander houdt diens gemiste strafschoppen in `match_penalty_misses`
+
+- **Datum:** 19 december 2026
+- **Besluit:** de gemiste strafschop van een tegenstander blijft in `match_penalty_misses` als het verslag geen spelers van de tegenstander heeft (#2209).
+  De import van de opstellingen schrijft die rijen uit de seizoenspagina, ook bij een verslag dat een ander maakte of dat een redacteur opsloeg.
+  Een wedstrijd waarvan de opstelling niet te lezen is en die geen verslag heeft, krijgt er geen.
+- **Waarom:** zo is er geen migratie nodig en verzinnen we geen halve opstelling.
+- **Alternatieven:** een gemiste strafschop in het verslag zetten, met een losse speler van de tegenstander of zonder speler (een halve opstelling, of een migratie van `match_incidents` en het verslagformulier).
+
+## Per kant geldt het verslag als het spelers van die kant heeft
+
+- **Datum:** 19 december 2026
+- **Besluit:** onze gemiste strafschoppen komen bij een wedstrijd met een verslag uit het verslag, die van de tegenstander alleen als het verslag spelers van de tegenstander heeft (#2209).
+- **Waarom:** een verslag kan alleen een strafschop vastleggen van een speler die erin staat, dus telt een strafschop nooit twee keer.
+- **Alternatieven:** het verslag voor beide kanten laten gelden (de strafschoppen van de tegenstander vallen weg).
+
+## De speler die een strafschop miste, houdt zonder link de naam van zijn regel
+
+- **Datum:** 19 december 2026
+- **Besluit:** een tegenstander zonder link in de cel van de doelpunten krijgt de tekst van zijn regel als naam en geen pagina (#2209).
+  Onze eigen nemer zonder link slaat de lezer over, zoals eerst.
+- **Waarom:** de kaart telt alleen, en een weggelaten strafschop maakt het getal te laag.
+  Onze nemer moet in het verslag aan een speler van de selectie hangen.
+- **Alternatieven:** de strafschop weglaten met een regel in het logboek.
+
+## Doelpunten en gemiste strafschoppen krijgen hun persoon na de opstellingen
+
+- **Datum:** 19 december 2026
+- **Besluit:** `import:season` koppelt de personen (`linkOpponentGoals`) als laatste, na de opstellingen (#2209).
+- **Waarom:** zo krijgt een rij die de opstellingen schrijven haar persoon in dezelfde run, en verandert een tweede import niets.
+- **Alternatieven:** de stap tweemaal draaien (een dubbele regel in het logboek).

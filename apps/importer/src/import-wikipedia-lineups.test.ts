@@ -357,6 +357,63 @@ describe('the line-ups of Wikipedia (#2203)', () => {
     expect(await database.db.select().from(matchPenaltyMisses)).toEqual([])
   })
 
+  const theirMiss = () =>
+    page('2014-15').replace(
+      '{{Goal|81}} [[Joris van Overeem]]',
+      '{{Goal|81}} [[Joris van Overeem]]<br>[[Testnemer (voetballer)|Testnemer]] {{Penmis|gepakt|92}}<br>Los Nemer {{penmis}}',
+    )
+
+  const missRows = () => database.db.select().from(matchPenaltyMisses).orderBy(asc(matchPenaltyMisses.id))
+
+  it('stores the missed penalties of the opponent beside the report, and nothing twice (#2209)', async () => {
+    await addSquad('2014/15', squad1415)
+    const matchId = await dordrecht()
+
+    const lines = await run('2014/15', theirMiss())
+    const rows = await missRows()
+
+    expect(rows).toEqual([
+      expect.objectContaining({
+        matchId,
+        minute: 90,
+        name: 'Testnemer',
+        ours: false,
+        reason: 'gepakt',
+        stoppageMinutes: 2,
+        wikipediaPage: 'Testnemer (voetballer)',
+      }),
+      expect.objectContaining({ minute: null, name: 'Los Nemer', ours: false, reason: null, wikipediaPage: null }),
+    ])
+    expect(lines.join('\n')).not.toContain('left out')
+
+    await run('2014/15', theirMiss())
+
+    expect(await missRows()).toEqual(rows)
+  })
+
+  it('stores them beside a report of the editors too, and not beside one with players of the opponent', async () => {
+    await addSquad('2014/15', squad1415)
+    const matchId = await dordrecht()
+
+    await run('2014/15')
+    const [editor] = await database.db
+      .insert(adminUsers)
+      .values({ email: 'redactie@example.org', role: 'owner' })
+      .$returningId()
+
+    await database.db.update(matchReports).set({ savedBy: editor!.id })
+    await run('2014/15', theirMiss())
+
+    expect(await missRows()).toHaveLength(2)
+
+    await database.db
+      .insert(matchAppearances)
+      .values({ matchId, ours: false, place: 1, sourceName: 'Tegenstander', starter: true })
+    await run('2014/15', theirMiss())
+
+    expect(await missRows()).toEqual([])
+  })
+
   it('writes a line and leaves the matches alone when the page cannot be read', async () => {
     await dordrecht()
 
