@@ -33,7 +33,8 @@ export type InputTableColumn = {
   /**
    * For a table with `oneLine`: the column has no room and no name of its own there. Where its
    * field is shown, it shares the room of the column next to it, such as a shirt number that
-   * only some rows need. Where the table is narrow, it is a column like any other.
+   * only some rows need. Its error starts with the name of the column. Where the table is
+   * narrow, it has its label in view, as any column.
    */
   shared?: boolean
   /**
@@ -306,19 +307,23 @@ const List = ({ children, columns }: { children: ReactNode; columns: readonly In
 
 /**
  * The errors of a row of a table with `oneLine`, above the row and as wide as it. Each is the
- * description of its field, by its `id`. A group shows its own error.
+ * description of its field, by its `id`. A field of a `shared` column has no name above it, so
+ * its error starts with the name of the column. A group shows its own error.
  */
 const Errors = ({ columns, fields }: { columns: readonly InputTableColumn[]; fields: readonly InputTableField[] }) => {
-  const errors = fields.filter(
-    (field, index) =>
-      columns[index] !== undefined && field.group === undefined && field.hidden !== true && Boolean(field.error),
-  )
+  const errors = fields.flatMap((field, index) => {
+    const column = columns[index]
+
+    return column === undefined || field.group !== undefined || field.hidden === true || !field.error
+      ? []
+      : [{ error: column.shared === true ? `${column.name}: ${field.error}` : field.error, id: field.id }]
+  })
 
   return errors.length === 0 ? null : (
     <td className="hf-input-table-errors">
-      {errors.map((field) => (
-        <Text className="hf-field-error" id={`${field.id}-error`} key={field.id}>
-          {`Fout: ${field.error}`}
+      {errors.map(({ error, id }) => (
+        <Text className="hf-field-error" id={`${id}-error`} key={id}>
+          {`Fout: ${error}`}
         </Text>
       ))}
     </td>

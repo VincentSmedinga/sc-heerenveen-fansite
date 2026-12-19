@@ -7747,6 +7747,7 @@
     Elk veld houdt zijn eigen label met de rij erin, dat op één regel alleen voor een schermlezer is.
   - **Gedeelde plek:** een kolom met `shared` heeft geen eigen plek en geen naam erboven; haar veld deelt de plek van de kolom ernaast.
     Zo is er bij "Andere speler" plaats voor het rugnummer en de naam.
+    Elk van die velden houdt zijn eigen naam voor een schermlezer, en zijn foutmelding begint met de naam van de kolom.
     Een ander verborgen veld houdt zijn plek, zodat de kolommen onder hun namen blijven.
   - **Fouten:** een fout staat boven haar rij, ook in het blok, en beschrijft het veld met `aria-describedby`.
     `Field` krijgt daarvoor `errorId`, voor een melding die ergens anders staat.

@@ -460,4 +460,15 @@ describe('input-table.css', () => {
 
     expect(container.querySelector('.hf-input-table-names, .hf-input-table-errors, .hf-input-table-gap')).toBeNull()
   })
+
+  it('names a field of a shared column for a screen reader and in its error', () => {
+    const { container } = render(
+      <InputTable {...props} columns={[{ name: 'Minuut', shared: true }, ...props.columns.slice(1)]} oneLine="short" />,
+    )
+    const field = screen.getByRole('textbox', { name: 'Minuut, doelpunt 2' })
+    const error = container.querySelector('.hf-input-table-errors p')
+
+    expect(error?.textContent).toBe('Fout: Minuut: Vul een minuut in.')
+    expect(field.getAttribute('aria-describedby')).toBe(error?.id)
+  })
 })

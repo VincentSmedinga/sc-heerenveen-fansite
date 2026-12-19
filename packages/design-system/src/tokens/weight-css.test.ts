@@ -121,9 +121,9 @@ const weightRules = (css: string): WeightRule[] => {
 
 const token = (name: string) => `var(--hf-${name}-font-weight)`
 // The names above the columns of a table to fill in are its column headers.
-const header = /(^|[\s,>])th\b|hf-input-table-names/
+const header = /(^|[\s,>])th\b|hf-input-table-names(?![\w-])/
 // A number in the legend is a value in a meta line, so it has the weight of a name.
-const headerOrLegend = /(^|[\s,>])th\b|hf-bar-legend|hf-input-table-names/
+const headerOrLegend = /(^|[\s,>])th\b|hf-bar-legend|hf-input-table-names(?![\w-])/
 const heaviest = /hf-key|hf-data-table-total|tfoot|^caption|hf-bar-legend/
 
 describe('the font weights in the CSS of tables', () => {

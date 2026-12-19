@@ -23,4 +23,13 @@ describe('input-table.css', () => {
     expect(block('28rem')).toContain('.hf-input-table-one-line-short')
     expect(block('48rem').replaceAll('one-line-long', 'one-line-short')).toBe(block('28rem'))
   })
+
+  it('gives a hyphen only to the names above the columns', () => {
+    const hyphenated = [...css.matchAll(/([^{}]+)\{[^{}]*hyphens: auto[^{}]*\}/gu)].map((rule) => rule[1]?.trim() ?? '')
+
+    expect(hyphenated).toEqual([
+      '.hf-input-table-one-line-short .hf-input-table-names',
+      '.hf-input-table-one-line-long .hf-input-table-names',
+    ])
+  })
 })
