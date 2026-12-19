@@ -150,7 +150,14 @@ export async function importWikipediaLineups(
           return { appearance: found === -1 ? null : found, assist: null, goalId: goal.id }
         })
         const { reasons, status } = judgeReport(derived.report, row, goals, links)
-        const stored = await storeReport(transaction, row.id, wikipediaReportSource, derived.report, status, links)
+        const { outcome: stored } = await storeReport(
+          transaction,
+          row.id,
+          wikipediaReportSource,
+          derived.report,
+          status,
+          links,
+        )
 
         // A match with a report has its missed penalties in the report.
         await transaction.delete(matchPenaltyMisses).where(eq(matchPenaltyMisses.matchId, row.id))

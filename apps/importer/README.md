@@ -1569,11 +1569,20 @@ De stap staat in `src/search-opponent-persons.ts`, na de gegevens uit Wikidata e
 ### Een speler van de tegenstander krijgt een persoon
 
 De gewone import geeft de regels van de tegenstander in de verslagen hun persoon (`match_appearances.person_id`, #1544), na de stappen die personen maken.
-De regels staan in `linkOpponentPersons` in `packages/db/src/opponent-persons.ts`: eerst een doelpunt van dezelfde wedstrijd dat naar de regel wijst en een persoon heeft, anders de volledige naam die gelijk is aan de naam van precies één persoon.
+De regels staan in `linkOpponentPersons` in `packages/db/src/opponent-persons.ts`: eerst de selectie van de club (#1542), dan een doelpunt van dezelfde wedstrijd dat naar de regel wijst en een persoon heeft, anders de volledige naam die gelijk is aan de naam van precies één persoon.
+Is de volledige naam van niemand, dan telt een naam die alleen in een tussennaam verschilt, als die bij precies één persoon past (#2204).
+"Jan Pieter Jansen" past zo bij "Jan Jansen", en andersom.
+Daarvoor hebben beide namen minstens twee woorden, is de ene langer en zijn het eerste en het laatste woord gelijk.
+Alle woorden van de korte naam staan in dezelfde volgorde in de lange, en het tussenvoegsel van de persoon staat in beide.
+"Jan Berg" past dus niet bij "Jan van den Berg".
 Past de naam bij niemand of bij meer dan één persoon, dan blijft de regel leeg.
 Een regel die al een persoon heeft, verandert niet, en een regel van ons komt er niet in.
 Een naamgenoot houdt de redactie tegen met `opponentPersonExceptions` in `packages/db/src/persons.ts` (naam en club).
-De stap staat in `src/link-opponent-persons.ts`, en het logboek zegt hoeveel regels via een doelpunt, via de naam, niet (de naam past bij niemand) en niet (de naam past bij meer dan één persoon) een persoon kregen: `Opponents' players: N got a person through a goal, M through the name, …`.
+Een foute koppeling herstel je zo: zet de naam en de club op die lijst en sla het verslag van die wedstrijd opnieuw op in het beheer.
+Alleen op de lijst zetten haalt een bestaande koppeling niet weg.
+De stap staat in `src/link-opponent-persons.ts`, en het logboek zegt hoeveel regels via een doelpunt, via de naam, via een naam zonder tussennaam, niet (de naam past bij niemand) en niet (de naam past bij meer dan één persoon) een persoon kregen: `Opponents' players: N got a person through a goal, M through the name, …`.
+Elke koppeling via een naam zonder tussennaam krijgt een eigen regel, met de naam in de opstelling, de naam van de persoon en de club: `Opponents' players: 'Jan Pieter Jansen' of N.E.C. got the person 'Jan Jansen' through a name without a middle name.`
+`pnpm run import:match-reports` schrijft die regels ook.
 Een tweede run wijzigt niets en zegt alleen hoeveel regels leeg bleven.
 
 ### Een doelpunt van de tegenstander krijgt zijn persoon

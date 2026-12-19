@@ -3,9 +3,20 @@
 // and this file is the step of the hourly import and the lines for its log. The step runs
 // after the steps that make persons, and a second run finds nothing left to link.
 import type { Database } from '@fansite/db/client'
-import type { OpponentGoalCounts, OpponentPersonCounts } from '@fansite/db/opponent-persons'
+import type { MiddleNameLink, OpponentGoalCounts, OpponentPersonResult } from '@fansite/db/opponent-persons'
 
 import { linkOpponentGoals, linkOpponentPersons } from '@fansite/db/opponent-persons'
+
+/**
+ * A line for the log per link through a name without a middle name (#2204): the name in the
+ * line-up, the name of the person and the club, so a wrong link can be found.
+ */
+export function describeMiddleNameLinks(links: readonly MiddleNameLink[]): string[] {
+  return links.map(
+    ({ club, name, person }) =>
+      `Opponents' players: '${name}' of ${club} got the person '${person}' through a name without a middle name.`,
+  )
+}
 
 /**
  * The line for the log about the goals of the opponent that got their person through the page
@@ -27,22 +38,25 @@ export function describeOpponentGoals({ linked, missedLinked, missedUnknown, unk
 }
 
 /**
- * The line for the log: how many rows got a person through a goal, through the name and through
- * the squad of the club, and how many stayed empty because the name fits nobody or more than
- * one person. It says nothing when there was no row without a person to look at.
+ * The lines for the log: how many rows got a person through a goal, through the name, through a
+ * name without a middle name and through the squad of the club, and how many stayed empty
+ * because the name fits nobody or more than one person, and then the links of a middle name. It
+ * says nothing when there was no row without a person to look at.
  */
-export function describeOpponentPersons(counts: OpponentPersonCounts): string[] {
-  const { excepted, goal, name, nobody, several, squad } = counts
+export function describeOpponentPersons(counts: OpponentPersonResult): string[] {
+  const { excepted, goal, middle, middleLinks, name, nobody, several, squad } = counts
 
-  if (goal + name + nobody + several + excepted + squad === 0) {
+  if (goal + middle + name + nobody + several + excepted + squad === 0) {
     return []
   }
 
   return [
     `Opponents' players: ${goal} got a person through a goal, ${name} through the name, ` +
+      `${middle === 0 ? '' : `${middle} through a name without a middle name, `}` +
       `${squad === 0 ? '' : `${squad} through the squad of the club, `}` +
       `${nobody} left without (the name fits nobody), ${several} left without (the name fits more than one person)` +
       `${excepted === 0 ? '' : `, ${excepted} left without (on the list of namesakes)`}.`,
+    ...describeMiddleNameLinks(middleLinks),
   ]
 }
 

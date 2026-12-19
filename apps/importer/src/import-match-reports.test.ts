@@ -11,6 +11,7 @@ import {
   matchIncidents,
   matchReports,
   matchSubstitutions,
+  persons,
   players,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
@@ -41,6 +42,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await database.pool.query('DELETE FROM matches')
   await database.pool.query('DELETE FROM players')
+  await database.pool.query('DELETE FROM persons')
   await database.pool.query('DELETE FROM admin_users')
   await database.pool.query('DELETE FROM standings')
   await database.pool.query('DELETE FROM league_results')
@@ -282,6 +284,19 @@ describe('the import of the match reports of TheStatsAPI (#2174)', () => {
 
     expect([nameOf.get(goal!.appearanceId!), nameOf.get(goal!.assistAppearanceId!)]).toEqual([ourName(9), ourName(1)])
     expect((await database.db.select().from(matches))[0]!.dataSource).toBe('wikipedia')
+  })
+
+  it('says in the log which player of the opponent got a person without a middle name (#2204)', async () => {
+    await addSquad()
+    await playedMatch()
+    await writeFiles(filesOf())
+    await database.db.insert(persons).values({ familyNamePrefix: 'van', name: 'Aap van Gast' })
+    await database.db.insert(persons).values({ name: 'Bes Jan Gast' })
+
+    expect(await run()).toBe(0)
+    expect(lines.filter((line) => line.startsWith("Opponents' players"))).toEqual([
+      "Opponents' players: 'Bes Gast' of Testdorp FC got the person 'Bes Jan Gast' through a name without a middle name.",
+    ])
   })
 
   it('counts its report in the numbers of the players', async () => {

@@ -14,6 +14,7 @@ import { and, asc, eq, inArray, isNotNull } from 'drizzle-orm'
 import path from 'node:path'
 import * as z from 'zod'
 
+import { describeMiddleNameLinks } from './link-opponent-persons.ts'
 import { looseNameKey } from './old-site-report.ts'
 import { type ReportStore, storeReport } from './store-match-report.ts'
 import { describeError } from './text.ts'
@@ -341,7 +342,10 @@ async function importMatchReports(
       lines.push(`${label}: the report is bezig: ${reasons.join('; ')}`)
     }
 
-    counts[await storeReport(db, row.id, statsApiReportSource, report, status, links)] += 1
+    const stored = await storeReport(db, row.id, statsApiReportSource, report, status, links)
+
+    counts[stored.outcome] += 1
+    lines.push(...describeMiddleNameLinks(stored.middleLinks))
   }
 
   lines.push(formatMatchReportsCounts(counts))

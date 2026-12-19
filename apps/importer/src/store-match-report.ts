@@ -4,7 +4,7 @@
 import type { Database } from '@fansite/db/client'
 import type { CardKind, IncidentKind } from '@fansite/shared/match-report'
 
-import { linkOpponentPersons } from '@fansite/db/opponent-persons'
+import { linkOpponentPersons, type MiddleNameLink } from '@fansite/db/opponent-persons'
 import {
   matchAppearances,
   matchCards,
@@ -40,7 +40,8 @@ export type StorableReport = {
 
 /**
  * Writes the report when it differs from the stored one: the old report goes, with its players
- * and events, and the new one is made.
+ * and events, and the new one is made. Says what it did, with the players of the opponent who
+ * got their person through a name without a middle name (#2204).
  */
 export async function storeReport(
   db: ReportStore,
@@ -49,7 +50,7 @@ export async function storeReport(
   report: StorableReport,
   status: 'bezig' | 'klaar',
   links: readonly ReportLink[],
-): Promise<'unchanged' | 'written'> {
+): Promise<{ middleLinks: MiddleNameLink[]; outcome: 'unchanged' | 'written' }> {
   const header = {
     formationOpponent: report.formationOpponent,
     formationOurs: report.formationOurs,
@@ -75,7 +76,7 @@ export async function storeReport(
   )
 
   if ((await storedSignature(db, matchId)) === wanted) {
-    return 'unchanged'
+    return { middleLinks: [], outcome: 'unchanged' }
   }
 
   await db.delete(matchReports).where(eq(matchReports.matchId, matchId))
@@ -148,9 +149,9 @@ export async function storeReport(
     }
   }
 
-  await linkOpponentPersons(db, { matchId })
+  const { middleLinks } = await linkOpponentPersons(db, { matchId })
 
-  return 'written'
+  return { middleLinks, outcome: 'written' }
 }
 
 /** A report as text, to tell whether the stored one differs from the one the files give. */
