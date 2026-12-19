@@ -2041,13 +2041,15 @@ describe('the matches and the table of a season', () => {
         .values({ matchId: reported, ours: false, sourceName: 'Testnemer', starter: true })
         .$returningId()
 
-      await database.db.insert(matchIncidents).values({
-        appearanceId: taker!.id,
-        kind: 'strafschop-gestopt',
-        matchId: reported,
-        minute: 12,
-        ours: false,
-      })
+      const [ourTaker] = await database.db
+        .insert(matchAppearances)
+        .values({ matchId: reported, ours: true, sourceName: 'Eigen nemer', starter: true })
+        .$returningId()
+
+      await database.db.insert(matchIncidents).values([
+        { appearanceId: taker!.id, kind: 'strafschop-gestopt', matchId: reported, minute: 12, ours: false },
+        { appearanceId: ourTaker!.id, kind: 'strafschop-gemist', matchId: reported, minute: 34, ours: true },
+      ])
       await database.db.insert(matchPenaltyMisses).values(
         [
           { matchId: reported, ours: true },
@@ -2061,12 +2063,13 @@ describe('the matches and the table of a season', () => {
       const missedOf = (round: string) => season.find((match) => match.round === round)?.missedPenalties
 
       // The row of Wikipedia of the match with a report does not count: only the report does.
-      expect(missedOf('Speelronde 1')).toEqual([{ ours: false }])
+      expect(missedOf('Speelronde 1')).toHaveLength(2)
+      expect(missedOf('Speelronde 1')).toEqual(expect.arrayContaining([{ ours: true }, { ours: false }]))
       expect(missedOf('Eerste ronde')).toHaveLength(2)
       expect(missedOf('Eerste ronde')).toEqual(expect.arrayContaining([{ ours: true }, { ours: false }]))
       expect(missedOf('Kwartfinale')).toEqual([])
       expect(missedOf('Speelronde 3')).toEqual([])
-      expect((await listAllMatches(database.db)).flatMap((match) => match.missedPenalties)).toHaveLength(3)
+      expect((await listAllMatches(database.db)).flatMap((match) => match.missedPenalties)).toHaveLength(4)
     })
 
     it('gives a cup match its extra time and its shoot-out from the side of sc Heerenveen', async () => {
