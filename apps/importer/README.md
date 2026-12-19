@@ -870,7 +870,7 @@ Een aflevering is een item: de sleutel is het id van de video, de link `https://
   De ronde per dag houdt ze op een dag.
   We bewaren van YouTube alleen titel, link, tijd en duur, en we kopiëren de video niet.
 - **Privé, verborgen of verwijderd:** een video die op privé of op verborgen (`unlisted`, alleen te zien met de link) staat of is verwijderd, komt niet als item in de database en staat in het logboek van de run onder de overgeslagen items.
-  Hadden we hem al, dan haalt de eerste run die hem leest hem weg: meteen bij de nieuwste 50, anders bij de ronde per dag.
+  De ronde per dag haalt hem weg als we hem al hadden.
 - **Een fout van de API:** een quotum dat op is (403), een sleutel die wordt geweigerd of een storing geeft de gewone foutstatus in de gezondheid van de feed, en de andere bronnen lopen door.
   Er wordt niets bewaard als één verzoek van een ronde mislukt: een halve lijst zou verwijderde afleveringen verzinnen.
 - **De volgorde:** de lijst geeft de afleveringen in de volgorde van de afspeellijst.
