@@ -1,6 +1,14 @@
 import type { Database } from '@fansite/db/client'
 
-import { matchAppearances, matchChanges, matches, matchGoals, matchReports } from '@fansite/db/schema'
+import {
+  matchAppearances,
+  matchChanges,
+  matches,
+  matchGoals,
+  matchReports,
+  reportFormationDerived,
+  reportPlacesUnknown,
+} from '@fansite/db/schema'
 import { and, asc, count, eq, isNotNull, sql } from 'drizzle-orm'
 
 import { lacksResult } from '../matches'
@@ -9,8 +17,9 @@ import { matchQualityPath } from './quality'
 // The work table of the page Kwaliteit (issue 1163): for each match, what it still misses, in
 // one column for each part of a match. A cell holds a short sign: a number for how many are
 // missing, `?` for a part that is missing as a whole, and `…` for a report that is not
-// finished. A complete part has no sign. Only a match that was played counts, apart from Wacht:
-// a change of Wikipedia can wait for any match.
+// finished, and `!` for places that the editors still have to check. A complete part has no
+// sign. Only a match that was played counts, apart from Wacht: a change of Wikipedia can wait
+// for any match.
 
 /** The columns, in order, with the letter of the header on a phone. */
 export const gapColumns = [
@@ -18,6 +27,7 @@ export const gapColumns = [
   { key: 'aftrap', letter: 'A', name: 'Aftrap' },
   { key: 'doelpunten', letter: 'D', name: 'Doelpunten' },
   { key: 'opstelling', letter: 'O', name: 'Opstelling' },
+  { key: 'plaatsen', letter: 'P', name: 'Plaatsen' },
   { key: 'verslag', letter: 'V', name: 'Verslag' },
   { key: 'gegevens', letter: 'G', name: 'Gegevens' },
   { key: 'stadion', letter: 'S', name: 'Stadion' },
@@ -157,7 +167,13 @@ export async function readMatchGaps(db: Pick<Database, 'select'>, season?: strin
     .where(inSeason)
     .groupBy(matchGoals.matchId)
   const reports = await db
-    .select({ id: matchReports.matchId, status: matchReports.status })
+    .select({
+      formationOurs: matchReports.formationOurs,
+      id: matchReports.matchId,
+      savedBy: matchReports.savedBy,
+      source: matchReports.source,
+      status: matchReports.status,
+    })
     .from(matchReports)
     .innerJoin(matches, eq(matches.id, matchReports.matchId))
     .where(inSeason)
@@ -175,7 +191,7 @@ export async function readMatchGaps(db: Pick<Database, 'select'>, season?: strin
     .groupBy(matchChanges.matchId)
 
   const goalsOf = new Map(goals.map((row) => [row.id, row]))
-  const reportOf = new Map(reports.map((row) => [row.id, row.status]))
+  const reportOf = new Map(reports.map((row) => [row.id, row]))
   const withLineUp = new Set(lineUps.map((row) => row.id))
   const waitingOf = new Map(waiting.flatMap((row) => (row.id === null ? [] : [[row.id, row.total] as const])))
 
@@ -204,9 +220,12 @@ export async function readMatchGaps(db: Pick<Database, 'select'>, season?: strin
     if (played && !withLineUp.has(match.id)) {
       gaps.opstelling = { sign: '?', total: 1 }
     }
+    if (played && report !== undefined && (reportPlacesUnknown(report) || reportFormationDerived(report))) {
+      gaps.plaatsen = { sign: '!', total: 1 }
+    }
     if (played && report === undefined) {
       gaps.verslag = { sign: '?', total: 1 }
-    } else if (report === 'bezig') {
+    } else if (report?.status === 'bezig') {
       gaps.verslag = { sign: '…', total: 1 }
     }
     if (played && missingFacts > 0) {

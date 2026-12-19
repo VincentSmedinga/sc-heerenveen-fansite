@@ -1,8 +1,8 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { matches, persons } from '@fansite/db/schema'
+import { matches, matchReports, persons, statsApiReportSource } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
-import { like } from 'drizzle-orm'
+import { eq, like } from 'drizzle-orm'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -90,13 +90,14 @@ describe('the page Kwaliteit van wedstrijden', () => {
       'Aftrap',
       'Doelpunten',
       'Opstelling',
+      'Plaatsen',
       'Verslag',
       'Gegevens',
       'Stadion',
       'Wacht',
     ])
     expect(html).toContain(
-      'U Uitslag, A Aftrap, D Doelpunten, O Opstelling, V Verslag, G Gegevens, S Stadion, W Wacht.',
+      'U Uitslag, A Aftrap, D Doelpunten, O Opstelling, P Plaatsen, V Verslag, G Gegevens, S Stadion, W Wacht.',
     )
     expect(seasons.at(-1)).toBe('1990/91')
     expect(seasons).toEqual(seasons.toSorted().reverse())
@@ -135,7 +136,7 @@ describe('the page Kwaliteit van wedstrijden', () => {
     const row = rowOf(html, '2005/06')
 
     expect(row).toContain('<span class="hf-meta hf-data-table-secondary">6 wedstrijden</span>')
-    expect(signsOf(row)).toEqual(['', '6', '2', '6', '5', '6', '6', '1'])
+    expect(signsOf(row)).toEqual(['', '6', '2', '6', '', '5', '6', '6', '1'])
     expect(row).toContain(
       '<a href="/beheer/wedstrijden/kwaliteit/2005-06?kolom=doelpunten" class="hf-data-table-mark">2 <span class="hf-visually-hidden">wedstrijden met een gat in Doelpunten in 2005/06</span></a>',
     )
@@ -146,7 +147,7 @@ describe('the page Kwaliteit van wedstrijden', () => {
     const row = rowOf(renderToStaticMarkup(await QualityPage()), '1990/91')
 
     expect(row).toContain('0 wedstrijden, alles compleet')
-    expect(signsOf(row)).toEqual(['', '', '', '', '', '', '', ''])
+    expect(signsOf(row)).toEqual(['', '', '', '', '', '', '', '', ''])
   })
 })
 
@@ -166,7 +167,7 @@ describe('the table of a season (#1163)', () => {
 
     expect(html).toContain('<h2 class="hf-heading-2" id="competitie-eredivisie">Eredivisie</h2>')
     expect(row).toContain('<span class="hf-meta hf-data-table-secondary">Nepstad Rangers (t)</span>')
-    expect(signsOf(row)).toEqual(['', '?', '2', '?', '?', '2', '?', ''])
+    expect(signsOf(row)).toEqual(['', '?', '2', '?', '', '?', '2', '?', ''])
     expect(row).toContain(
       `href="/beheer/wedstrijden/${ids.unlinked}/doelpunten?terug=%2Fbeheer%2Fwedstrijden%2Fkwaliteit%2F2005-06&amp;kolom=doelpunten" class="hf-data-table-mark">2 <span class="hf-visually-hidden">doelpunten zonder speler bij Nepstad Rangers (t), 17 september 2005</span>`,
     )
@@ -183,6 +184,26 @@ describe('the table of a season (#1163)', () => {
     expect(signsOf(rowOf(html, '24 sep')).at(-1)).toBe('2')
     expect(html).toContain('<a href="/beheer/wedstrijden/kwaliteit/2005-06">Alle kolommen</a>')
     expect(html).toContain('1 wedstrijd van de 6 heeft een gat in de kolom Wacht.')
+  })
+
+  it('has ! for places to check, with a link to the report and a count for the season (#2201)', async () => {
+    const report = eq(matchReports.matchId, ids.complete)
+
+    await database.db.update(matchReports).set({ source: statsApiReportSource }).where(report)
+
+    try {
+      const html = await seasonPage('2005-06', { kolom: 'plaatsen' })
+
+      expect([...html.matchAll(/<tr><th scope="row">/g)]).toHaveLength(1)
+      expect(html).toContain('1 wedstrijd van de 6 heeft een gat in de kolom Plaatsen.')
+      expect(html).toContain('!: nakijken.')
+      expect(html).toContain(
+        `href="/beheer/wedstrijden/${ids.complete}/verslag" class="hf-data-table-mark">! <span class="hf-visually-hidden">plaatsen nakijken bij `,
+      )
+      expect(rowOf(renderToStaticMarkup(await QualityPage()), '2005/06')).toContain('?kolom=plaatsen')
+    } finally {
+      await database.db.update(matchReports).set({ source: null }).where(report)
+    }
   })
 
   it('says when a column is complete, and after the last save in it', async () => {
