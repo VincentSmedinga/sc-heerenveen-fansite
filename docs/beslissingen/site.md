@@ -6137,6 +6137,9 @@
   - **Vorm:** een wedstrijd van `listSeasonMatches` en `listAllMatches` draagt `missedPenalties`, een lijst met per strafschop alleen de kant (`ours`), zoals de doelpunten een lijst zijn.
     De kaart telt ze met dezelfde keuze van competitie als de rest, en de namen, de minuten en de redenen blijven in de database.
     Het veld is optioneel in het type, omdat de andere lijsten van wedstrijden (van een club, van Zoeken) het niet vullen.
+- **Later:** 19 december 2026: een verslag zonder spelers van de tegenstander telt niet voor de tegenstander (#2209).
+  De kaart telt dan diens rijen uit `match_penalty_misses`, en die van ons uit het verslag.
+  Heeft het verslag wel spelers van de tegenstander, dan telt alleen het verslag.
 
 ## Wedstrijden · Cijfers linkt de cijfers naar de wedstrijden erachter in Zoeken
 

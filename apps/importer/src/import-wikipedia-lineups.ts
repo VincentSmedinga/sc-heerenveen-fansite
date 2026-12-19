@@ -9,19 +9,13 @@ import type { Database } from '@fansite/db/client'
 import type { Match, Player } from '@fansite/db/schema'
 import type { CardKind, IncidentKind, MatchReport, ReportMatch } from '@fansite/shared/match-report'
 
-import {
-  matches,
-  matchGoals,
-  matchPenaltyMisses,
-  matchReports,
-  players,
-  wikipediaReportSource,
-} from '@fansite/db/schema'
+import { matches, matchGoals, matchReports, players, wikipediaReportSource } from '@fansite/db/schema'
 import { checkMatchReport, formationProblem } from '@fansite/shared/match-report'
 import { asc, eq } from 'drizzle-orm'
 
 import type { Fetcher } from './fetcher.ts'
-import type { LineupMoment, ReadLineup } from './read-lineups.ts'
+import type { LineupMiss, LineupMoment, ReadLineup } from './read-lineups.ts'
+import type { ReadPenaltyMiss } from './read-wikipedia.ts'
 
 import { wikipediaOrigin } from './import-matches.ts'
 import { isGoalOfOurPlayer } from './link-players.ts'
@@ -31,6 +25,7 @@ import { looseNameKey } from './old-site-report.ts'
 import { readLineups } from './read-lineups.ts'
 import { transfersPageTitle } from './read-transfers.ts'
 import { type ReportLink, type StorableReport, storeReport } from './store-match-report.ts'
+import { storeLineupMisses } from './store-penalty-misses.ts'
 import { describeError } from './text.ts'
 
 /** The seasons whose page has our line-ups. */
@@ -57,7 +52,8 @@ export function formatLineupCounts(season: string, counts: LineupCounts): string
 }
 
 /**
- * Asks Wikipedia for the page of the season and writes the reports of its line-ups. It costs no
+ * Asks Wikipedia for the page of the season and writes the reports of its line-ups, with the
+ * penalties that the opponent missed beside them (`storeLineupMisses`, #2209). It costs no
  * request for any other season. It never throws for a page that cannot be read: that is a line
  * in the log and nothing else. Returns the lines for the log.
  */
@@ -67,9 +63,10 @@ export async function importWikipediaLineups(
   season: string,
   {
     aliases = lineupAliases,
+    now = new Date(),
     origin = wikipediaOrigin,
     pause,
-  }: { aliases?: Readonly<Record<string, string>>; origin?: string; pause?: number } = {},
+  }: { aliases?: Readonly<Record<string, string>>; now?: Date; origin?: string; pause?: number } = {},
 ): Promise<string[]> {
   if (!lineupSeasons.includes(season)) {
     return []
@@ -118,9 +115,16 @@ export async function importWikipediaLineups(
         continue
       }
 
+      lines.push(...lineup.theirProblems.map((problem) => `${label}: of ${lineup.opponent}, ${problem}`))
+
+      // Their missed penalties are beside the report, so also a report that stays as it is, or
+      // one that we made before and can't derive now, gets them.
+      const theirs = lineup.theirMisses.map((miss) => theirMissOf(miss, row.extraTime))
+      const keepMisses = () => db.transaction((transaction) => storeLineupMisses(transaction, row.id, theirs, now))
       const [existing] = await db.select().from(matchReports).where(eq(matchReports.matchId, row.id))
 
       if (existing !== undefined && (existing.source !== wikipediaReportSource || existing.savedBy !== null)) {
+        await keepMisses()
         skip('it has a report already')
         continue
       }
@@ -128,11 +132,10 @@ export async function importWikipediaLineups(
       const derived = deriveReport(lineup, row, squad, aliases)
 
       if ('problem' in derived) {
+        await keepMisses()
         skip(derived.problem)
         continue
       }
-
-      lines.push(...lineup.theirMisses.map((miss) => `${label}: ${miss}`))
 
       const outcome = await db.transaction(async (transaction) => {
         const goals = await transaction
@@ -159,8 +162,8 @@ export async function importWikipediaLineups(
           links,
         )
 
-        // A match with a report has its missed penalties in the report.
-        await transaction.delete(matchPenaltyMisses).where(eq(matchPenaltyMisses.matchId, row.id))
+        // Our missed penalties are in the report; theirs stay beside it.
+        await storeLineupMisses(transaction, row.id, theirs, now)
 
         return { reasons, status, stored }
       })
@@ -399,4 +402,22 @@ function momentOf({ minute, stoppage }: LineupMoment, extraTime: boolean): Lineu
     (moment.stoppage !== null && (moment.stoppage > 15 || ![45, 90, 105, 120].includes(moment.minute)))
     ? undefined
     : moment
+}
+
+/**
+ * A missed penalty of the opponent as `match_penalty_misses` keeps it. A minute after the 90th
+ * is added time, as in the report; a minute that can't be stored is left empty.
+ */
+function theirMissOf(miss: LineupMiss, extraTime: boolean): ReadPenaltyMiss {
+  const moment =
+    miss.minute === null ? undefined : momentOf({ minute: miss.minute, stoppage: miss.stoppage }, extraTime)
+
+  return {
+    minute: moment?.minute ?? null,
+    ours: false,
+    player: miss.name,
+    playerPage: miss.playerPage,
+    reason: miss.reason,
+    stoppageMinutes: moment?.stoppage || null,
+  }
 }

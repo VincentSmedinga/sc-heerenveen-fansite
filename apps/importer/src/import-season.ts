@@ -324,10 +324,10 @@ function describeReport(report: MatchReport): string {
  * Fills the results of the old fansite's matches that have none from the cross table (#1621),
  * and for 2006/07 the results and goals from the programme of the season (#1623), for a season
  * of the old fansite, after the matches of the season. It costs no request for any
- * other season. Then every goal of an opponent with a page but no person gets the person of
- * that page (#918), for any season. Last, the line-ups on the page of the season of 2014/15 to
- * 2016/17 become match reports (#2203). A failure is a line in the log and nothing more: the
- * season was stored.
+ * other season. Then the line-ups on the page of the season of 2014/15 to 2016/17 become match
+ * reports (#2203). Last, a goal of an opponent and a missed penalty with a page but no person
+ * get the person of that page (#918), for any season. A failure is a line in the log and
+ * nothing more: the season was stored.
  */
 async function fillResults(db: Database, fetcher: Fetcher, season: string, origin: string): Promise<string[]> {
   const lines: string[] = []
@@ -350,14 +350,6 @@ async function fillResults(db: Database, fetcher: Fetcher, season: string, origi
     lines.push(`Programme ${season}: not read from Wikipedia. ${describeError(error)}`)
   }
 
-  // After the programme, which stores the goals: a goal whose scorer got his person since gets
-  // it now, for every season and every source (#918).
-  try {
-    lines.push(...describeOpponentGoals(await linkOpponentGoals(db)))
-  } catch (error) {
-    lines.push(`Opponents' goals ${season}: warning, no persons linked. ${describeError(error)}`)
-  }
-
   try {
     const { filled, lines: filledLines } = await fillResultsFromCrossTables(db, fetcher, season, { origin })
 
@@ -368,12 +360,20 @@ async function fillResults(db: Database, fetcher: Fetcher, season: string, origi
     lines.push(`Results ${season}: not filled from Wikipedia. ${describeError(error)}`)
   }
 
-  // Last, when the goals have their players and persons (#2203): the line-ups of 2014/15 to
-  // 2016/17 become match reports.
+  // When the goals have their players (#2203): the line-ups of 2014/15 to 2016/17 become
+  // match reports.
   try {
     lines.push(...(await importWikipediaLineups(db, fetcher, season, { origin })))
   } catch (error) {
     lines.push(`Line-ups ${season}: not stored. ${describeError(error)}`)
+  }
+
+  // Last, after the programme and the line-ups, which store goals and missed penalties: one
+  // whose taker got their person since gets it now, for every season and every source (#918).
+  try {
+    lines.push(...describeOpponentGoals(await linkOpponentGoals(db)))
+  } catch (error) {
+    lines.push(`Opponents' goals ${season}: warning, no persons linked. ${describeError(error)}`)
   }
 
   return lines

@@ -1,6 +1,7 @@
 import type { MatchChange } from '@fansite/db/schema'
 import type { TestDatabase } from '@fansite/db/test-database'
 
+import { withClubs } from '@fansite/db/clubs'
 import { lockNameFor, withLock } from '@fansite/db/lock'
 import { listSeasonMatches, listSeasonStandings, listWikipediaPages } from '@fansite/db/queries'
 import {
@@ -9,6 +10,7 @@ import {
   matches,
   matchGoals,
   matchImports,
+  matchPenaltyMisses,
   persons,
   players,
   standings,
@@ -34,6 +36,7 @@ import {
   runSeasonsImport,
   seasonUsage,
 } from './import-season.ts'
+import { transfersPageTitle } from './read-transfers.ts'
 import { europaLeaguePage, pageTitles, pageUrl, readEuropaLeague, readStandings } from './read-wikipedia.ts'
 import { showStatus } from './status.ts'
 import { articleRoutes } from './test-articles.ts'
@@ -285,6 +288,61 @@ describe('the seasons of the command for all seasons', () => {
 })
 
 describe('the command', () => {
+  it('gives a missed penalty of the line-ups its person in the same run (#2209)', async () => {
+    const page = fixture('wikipedia-lineups-2016-17.wiki').replace(
+      '{{Goal|67}} [[Elvio van Overbeek]]',
+      '{{Goal|67}} [[Elvio van Overbeek]]<br /> [[Testnemer]] {{Penmis|naast|30}}',
+    )
+    const [match] = await withClubs(database.db, [
+      {
+        competition: 'KNVB Beker',
+        goalsAgainst: 1,
+        goalsFor: 5,
+        home: true,
+        kickoffAt: new Date('2016-09-20T18:45:00Z'),
+        matchDate: '2016-09-20',
+        opponent: 'De Graafschap',
+        round: 'eerste ronde',
+        season: '2016/17',
+        status: 'played',
+      },
+    ])
+
+    await database.db.insert(matches).values(match!)
+    await database.db
+      .insert(players)
+      .values(
+        [
+          'Erwin Mulder',
+          'Stefano Marzo',
+          'Jerry St. Juste',
+          'Shay Facey',
+          'Lucas Bijker',
+          'Yuki Kobayashi',
+          'Simon Thern',
+          'Stijn Schaars',
+          'Luciano Slagveer',
+          'Reza Ghoochannejhad',
+          'Arber Zeneli',
+          'Pelle van Amersfoort',
+          'Younes Namli',
+          'Henk Veerman',
+        ].map((name) => ({ searchTerm: name, season: '2016/17', source: 'selectie' as const, sourceName: name })),
+      )
+    const [person] = await database.db.insert(persons).values({ wikipediaPage: 'Testnemer' }).$returningId()
+    const server = await startServer({
+      '/robots.txt': reply(200, '', { 'Content-Type': 'text/plain' }),
+      [pageUrl('', transfersPageTitle('2016/17'))]: reply(200, page, wiki),
+    })
+
+    servers.push(server)
+    await runCommand(server, '2016/17')
+
+    expect(await database.db.select().from(matchPenaltyMisses)).toEqual([
+      expect.objectContaining({ name: 'Testnemer', ours: false, personId: person!.id }),
+    ])
+  })
+
   it('reads 2025/26 into the tables: 34 league matches, the cup, the goals and the table', async () => {
     const server = await serve()
 

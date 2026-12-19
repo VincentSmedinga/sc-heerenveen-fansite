@@ -117,10 +117,19 @@ describe('readLineups (#2203)', () => {
     const [, willem] = matchesOf('2015-16')
     const [, cup] = matchesOf('2016-17')
 
-    expect(cup!.misses).toEqual([{ minute: 17, name: 'Reza Ghoochannejhad', saved: true, stoppage: null }])
+    expect(cup!.misses).toEqual([expect.objectContaining({ minute: 17, name: 'Reza Ghoochannejhad', saved: true })])
     expect(cup!.theirMisses).toEqual([])
     expect(willem!.misses).toEqual([])
-    expect(willem!.theirMisses).toEqual(['Stijn Wuytens, the penalty in minute 88 of Willem II is left out'])
+    expect(willem!.theirMisses).toEqual([
+      {
+        minute: 88,
+        name: 'Stijn Wuytens',
+        playerPage: 'Stijn Wuytens',
+        reason: 'gepakt',
+        saved: true,
+        stoppage: null,
+      },
+    ])
   })
 
   it('leaves out the friendlies, a match without a line-up and what follows the table', () => {
