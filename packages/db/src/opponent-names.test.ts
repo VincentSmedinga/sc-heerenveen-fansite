@@ -52,11 +52,16 @@ describe('readOpponentNames (#1542)', () => {
       const matchId = match?.id ?? 0
 
       await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
-      await database.db
-        .insert(matchAppearances)
-        .values(
-          names.map((name, index) => ({ matchId, ours, shirtNumber: index + 1, sourceName: name, starter: true })),
-        )
+      await database.db.insert(matchAppearances).values(
+        names.map((name, index) => ({
+          matchId,
+          ours,
+          place: index + 1,
+          shirtNumber: index + 1,
+          sourceName: name,
+          starter: true,
+        })),
+      )
     }
 
     await report(clubId, ['jan jansen', 'Kees de Boer', 'Aad Mulder'])

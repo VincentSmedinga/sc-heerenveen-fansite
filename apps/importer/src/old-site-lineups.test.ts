@@ -927,6 +927,68 @@ describe('the step opstellingen', () => {
     expect(await appearanceRows()).toEqual([])
   })
 
+  it('gives each team the order of the file as places, from 1', async () => {
+    await run([oldMatch()])
+
+    const rows = await appearanceRows()
+
+    expect(rows.filter((row) => row.ours).map((row) => [row.sourceName, row.place])).toEqual(
+      Array.from({ length: 11 }, (_nothing, index) => [ourName(index), index + 1]),
+    )
+    expect(rows.filter((row) => !row.ours).map((row) => row.place)).toEqual(
+      Array.from({ length: 11 }, (_nothing, index) => index + 1),
+    )
+  })
+
+  it('puts a player whose row was added again later back on his place of the file (#1937)', async () => {
+    const list = [oldMatch()]
+
+    await run(list)
+
+    // As after a new spelling of a name: the row of the third player goes, and comes back last.
+    const [third] = (await appearanceRows()).filter((row) => row.ours && row.sourceName === ourName(2))
+    const { id, ...copy } = third!
+
+    await database.db.delete(matchAppearances).where(eq(matchAppearances.id, id))
+    await database.db.insert(matchAppearances).values({ ...copy, place: 12 })
+
+    expect(await importOldSiteLineups(database.db, list, oldPlayers)).toMatchObject({ changed: 1 })
+
+    const ours = (await appearanceRows()).filter((row) => row.ours)
+
+    expect(ours.at(-1)).toMatchObject({ place: 3, sourceName: ourName(2) })
+    expect(ours.toSorted((a, b) => a.place - b.place || a.id - b.id).map((row) => row.sourceName)).toEqual(
+      Array.from({ length: 11 }, (_nothing, index) => ourName(index)),
+    )
+  })
+
+  it('keeps the row of a player whose stored name was spelled another way, with its id, place and events (#1937)', async () => {
+    const list = [oldMatch({ events: [...goals(), event(2, 30, { code: ourCode(8) })] })]
+
+    await run(list)
+
+    const before = (await appearanceRows()).find((row) => row.ours && row.sourceName === ourName(8))!
+    const cardsBefore = await database.db.select().from(matchCards).orderBy(asc(matchCards.id))
+    const goalsBefore = await goalRows()
+
+    // As after a new spelling of the name: the stored row still has the old one.
+    await database.db
+      .update(matchAppearances)
+      .set({ sourceName: 'Oude Spelling' })
+      .where(eq(matchAppearances.id, before.id))
+
+    expect(await importOldSiteLineups(database.db, list, oldPlayers)).toMatchObject({ changed: 1 })
+    expect((await appearanceRows()).find((row) => row.id === before.id)).toMatchObject({
+      place: before.place,
+      playerId: before.playerId,
+      sourceName: ourName(8),
+    })
+    expect(await database.db.select().from(matchCards).orderBy(asc(matchCards.id))).toEqual(cardsBefore)
+    expect(cardsBefore.some((card) => card.appearanceId === before.id)).toBe(true)
+    expect(await goalRows()).toEqual(goalsBefore)
+    expect(goalsBefore.some((goal) => goal.appearanceId === before.id)).toBe(true)
+  })
+
   it('gives our team a formation when the order and the lines agree, and the opponent none', async () => {
     const list = [oldMatch()]
     const result = await run(list, withLines(...fourFourTwo))

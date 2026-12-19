@@ -58,6 +58,7 @@ async function addMatches(count: number) {
       Array.from({ length: 11 }, (_nothing, index) => ({
         matchId: insertId,
         ours: true,
+        place: index + 1,
         sourceName: `Speler ${index + 1}`,
         starter: true,
       })),
@@ -77,6 +78,7 @@ async function addMatch(formation: string, starters: string[], playerIds: Record
     starters.map((name) => ({
       matchId: insertId,
       ours: true,
+      place: 1,
       playerId: playerIds[name] ?? null,
       sourceName: name,
       starter: true,

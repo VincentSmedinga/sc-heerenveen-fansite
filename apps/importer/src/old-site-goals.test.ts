@@ -544,7 +544,7 @@ describe('the steps spelers and doelpunten', () => {
     const [stale] = await database.db.select().from(players).where(eq(players.sourceName, 'Ronnie Venema'))
     const [target] = await database.db.select().from(players).where(eq(players.sourceName, 'Ronny Venema'))
     const [row, other] = await database.db.select().from(matches).orderBy(asc(matches.matchDate))
-    const ours = { ours: true, sourceName: 'Ronnie Venema', starter: true }
+    const ours = { ours: true, place: 1, sourceName: 'Ronnie Venema', starter: true }
 
     await database.db
       .insert(matchGoals)

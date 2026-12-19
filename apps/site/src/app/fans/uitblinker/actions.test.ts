@@ -162,6 +162,7 @@ beforeEach(async () => {
       .values({
         matchId,
         ours: true,
+        place: 1,
         playerId: player?.id ?? 0,
         shirtNumber: index + 1,
         sourceName: name,

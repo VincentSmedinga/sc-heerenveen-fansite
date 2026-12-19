@@ -195,6 +195,7 @@ describe('the line-ups of Wikipedia (#2203)', () => {
 
     const appearances = await appearancesOf(matchId)
 
+    expect(appearances.map((one) => one.place)).toEqual(appearances.map((_, index) => index + 1))
     expect(appearances.map((one) => [one.sourceName, one.shirtNumber, one.starter, one.captain])).toEqual([
       ['Kristoffer Nordfeldt', 1, true, false],
       // Each line of the page is turned round.
@@ -236,6 +237,18 @@ describe('the line-ups of Wikipedia (#2203)', () => {
 
     expect(lines).toContain('Line-ups 2014/15: 0 written, 1 unchanged, 1 skipped, 1 klaar, 0 bezig.')
     expect(await appearancesOf(matchId)).toEqual(before)
+  })
+
+  it('writes a report again when only a place differs (#1937)', async () => {
+    await addSquad('2014/15', squad1415)
+    const matchId = await dordrecht()
+
+    await run('2014/15')
+    await database.db.update(matchAppearances).set({ place: 99 }).where(eq(matchAppearances.matchId, matchId))
+    const lines = await run('2014/15')
+
+    expect(lines).toContain('Line-ups 2014/15: 1 written, 0 unchanged, 1 skipped, 1 klaar, 0 bezig.')
+    expect((await appearancesOf(matchId)).map((one) => one.place)).not.toContain(99)
   })
 
   it('leaves a report of the editors and one of another source as they are', async () => {

@@ -57,10 +57,17 @@ export async function storeReport(
     opponentComplete: report.opponentComplete,
     status,
   }
+  // The place of a player is his order in the report within his team (#1937).
+  const counts = { opponent: 0, ours: 0 }
+  const appearances = report.appearances.map((one) => ({
+    ...one,
+    place: one.ours ? ++counts.ours : ++counts.opponent,
+  }))
   const wanted = signature(
     header,
-    report.appearances.map((one) => [
+    appearances.map((one) => [
       one.ours,
+      one.place,
       one.playerId,
       one.name,
       one.shirtNumber,
@@ -84,13 +91,14 @@ export async function storeReport(
 
   const ids: number[] = []
 
-  for (const one of report.appearances) {
+  for (const one of appearances) {
     const [created] = await db
       .insert(matchAppearances)
       .values({
         captain: one.captain ?? false,
         matchId,
         ours: one.ours,
+        place: one.place,
         playerId: one.playerId,
         shirtNumber: one.shirtNumber,
         sourceName: one.name,
@@ -194,7 +202,15 @@ async function storedSignature(db: ReportStore, matchId: number): Promise<string
 
   return signature(
     report,
-    appearances.map((one) => [one.ours, one.playerId, one.sourceName, one.shirtNumber, one.starter, one.captain]),
+    appearances.map((one) => [
+      one.ours,
+      one.place,
+      one.playerId,
+      one.sourceName,
+      one.shirtNumber,
+      one.starter,
+      one.captain,
+    ]),
     [
       substitutions.map((one) => [
         place.get(one.appearanceInId),

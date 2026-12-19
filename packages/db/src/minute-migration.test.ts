@@ -49,6 +49,8 @@ async function insertReport() {
     "INSERT INTO matches (season, competition, round, opponent, club_id, home, status, goals_for, goals_against, match_date, date_text) VALUES ('2026/27', 'KNVB Beker', 'Tweede ronde', 'Testdorp FC', 1, 1, 'played', 1, 1, '2026-10-28', 'x')",
   )
   await database.pool.query("INSERT INTO match_reports (match_id, status) VALUES (1, 'bezig')")
+  // These rows say nothing about `place` (#1937), which the schema of today requires.
+  await database.pool.query('ALTER TABLE match_appearances ALTER COLUMN IF EXISTS place SET DEFAULT 1')
   await database.pool.query(
     "INSERT INTO match_appearances (match_id, ours, name, shirt_number, starter) VALUES (1, 1, 'Eerste', 1, 1), (1, 1, 'Tweede', 2, 1)",
   )

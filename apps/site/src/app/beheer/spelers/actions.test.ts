@@ -298,9 +298,15 @@ describe('submitPlayer', () => {
     const id = await firstId()
 
     await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
-    await database.db
-      .insert(matchAppearances)
-      .values({ matchId, ours: true, playerId: id, shirtNumber: 14, sourceName: 'Pelle van Amersfoort', starter: true })
+    await database.db.insert(matchAppearances).values({
+      matchId,
+      ours: true,
+      place: 1,
+      playerId: id,
+      shirtNumber: 14,
+      sourceName: 'Pelle van Amersfoort',
+      starter: true,
+    })
 
     // First the editor says what happened to the number (#1930), with the count of line-ups.
     expect(await edit(id, form({ rugnummer: '9' }))).toMatchObject({

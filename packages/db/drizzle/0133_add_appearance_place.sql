@@ -1,0 +1,5 @@
+-- Gives every player in a match report his place in the line-up of his team (#1937), so the order no longer hangs on the id of the row. The existing rows get the order they are shown in today: per match and team, numbered by id. No page changes by the migration alone; the next import of the old fansite writes the order of the archive.
+-- The statements can run again: MariaDB cannot undo DDL, so a migration that stopped halfway finishes on the next start. MariaDB fills the new column with 0 for the rows that are there, and the UPDATE then numbers them.
+-- To undo it on the host: `ALTER TABLE match_appearances DROP COLUMN place`. The pages then show the players in the order of their ids again.
+ALTER TABLE `match_appearances` ADD COLUMN IF NOT EXISTS `place` int unsigned NOT NULL;--> statement-breakpoint
+UPDATE `match_appearances` `a` JOIN (SELECT `id`, ROW_NUMBER() OVER (PARTITION BY `match_id`, `ours` ORDER BY `id`) AS `n` FROM `match_appearances`) `r` ON `r`.`id` = `a`.`id` SET `a`.`place` = `r`.`n` WHERE `a`.`place` = 0;

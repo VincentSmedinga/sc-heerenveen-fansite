@@ -1359,7 +1359,7 @@ describe('a date that changes (#1631)', () => {
       await database.db.insert(matchReports).values({ matchId: row.id, status: 'klaar' })
       await database.db
         .insert(matchAppearances)
-        .values({ matchId: row.id, ours: true, sourceName: `Speler ${row.id}`, starter: true })
+        .values({ matchId: row.id, ours: true, place: 1, sourceName: `Speler ${row.id}`, starter: true })
 
       const [appearance] = await database.db.select().from(matchAppearances).where(eq(matchAppearances.matchId, row.id))
 

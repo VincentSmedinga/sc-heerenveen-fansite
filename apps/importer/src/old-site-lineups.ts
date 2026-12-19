@@ -270,13 +270,18 @@ async function storeReport(
 
   const current = await readStored(db, matchId)
 
-  // The players: matched by team and name, changed in place.
+  // The players, changed in place. A player of ours is matched by his row in `players` first,
+  // so a row whose stored name was spelled another way keeps its id and its events (#1937);
+  // the rest, and the opponent, by team and name. The place of a player is his order in the
+  // archive within his team.
+  const counts = { opponent: 0, ours: 0 }
   const wantedRows = wanted.appearances.map((one) => ({
     key: appearanceKey(one.ours, one.name),
     row: {
       captain: false,
       matchId,
       ours: one.ours,
+      place: one.ours ? ++counts.ours : ++counts.opponent,
       playerId: one.playerKey === null ? null : (playerIds.get(one.playerKey) ?? null),
       shirtNumber: null,
       sourceName: one.name,
@@ -284,11 +289,43 @@ async function storeReport(
     },
   }))
   const ids = new Map<string, number>()
-  const have = new Map(current.appearances.map((row) => [appearanceKey(row.ours, row.sourceName), row]))
+  const have = new Map(current.appearances.map((row) => [row.id, row]))
   const fresh: (typeof matchAppearances.$inferInsert)[] = []
+  const matched = new Map<number, (typeof current.appearances)[number]>()
+  const take = (place: number, was: (typeof current.appearances)[number] | undefined) => {
+    if (was !== undefined) {
+      matched.set(place, was)
+      have.delete(was.id)
+    }
+  }
 
-  for (const { key, row } of wantedRows) {
-    const was = have.get(key)
+  for (const [place, { row }] of wantedRows.entries()) {
+    if (row.ours && row.playerId !== null) {
+      take(
+        place,
+        [...have.values()].find((was) => was.ours && was.playerId === row.playerId),
+      )
+    }
+  }
+  for (const [place, { key }] of wantedRows.entries()) {
+    if (!matched.has(place)) {
+      take(
+        place,
+        [...have.values()].find((was) => appearanceKey(was.ours, was.sourceName) === key),
+      )
+    }
+  }
+
+  // What is left goes first, so a row that takes over a player never meets his old row.
+  const gone = [...have.values()].map((row) => row.id)
+
+  if (gone.length > 0) {
+    await db.delete(matchAppearances).where(inArray(matchAppearances.id, gone))
+    touched = true
+  }
+
+  for (const [place, { key, row }] of wantedRows.entries()) {
+    const was = matched.get(place)
 
     if (was === undefined) {
       fresh.push(row)
@@ -296,10 +333,10 @@ async function storeReport(
     }
 
     ids.set(key, was.id)
-    have.delete(key)
 
     if (
       was.sourceName !== row.sourceName ||
+      was.place !== row.place ||
       was.playerId !== row.playerId ||
       was.starter !== row.starter ||
       was.captain ||
@@ -309,6 +346,7 @@ async function storeReport(
         .update(matchAppearances)
         .set({
           captain: false,
+          place: row.place,
           playerId: row.playerId,
           shirtNumber: null,
           sourceName: row.sourceName,
@@ -319,12 +357,6 @@ async function storeReport(
     }
   }
 
-  const gone = [...have.values()].map((row) => row.id)
-
-  if (gone.length > 0) {
-    await db.delete(matchAppearances).where(inArray(matchAppearances.id, gone))
-    touched = true
-  }
   if (fresh.length > 0) {
     await db.insert(matchAppearances).values(fresh)
     touched = true

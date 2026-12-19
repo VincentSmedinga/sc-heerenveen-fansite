@@ -263,7 +263,7 @@ async function uitblinkerMatches(
       ),
     )
     .where(and(inArray(matchPlayerRatings.matchId, [...matchIds]), gte(matchPlayerRatings.ratingCount, minimumRatings)))
-    .orderBy(asc(matchAppearances.id))
+    .orderBy(asc(matchAppearances.place), asc(matchAppearances.id))
   const found = new Set<number>()
 
   for (const matchId of matchIds) {

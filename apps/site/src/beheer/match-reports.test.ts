@@ -625,6 +625,36 @@ describe('saveReport', () => {
     )
   })
 
+  it('writes the order of the form as places, and reads the form in the order of the places (#1937)', async () => {
+    expect(await save(report())).toEqual({ status: 'saved' })
+
+    const rows = () => database.db.select().from(matchAppearances).orderBy(asc(matchAppearances.id))
+    const saved = await rows()
+
+    expect(saved.filter((one) => one.ours).map((one) => one.place)).toEqual(
+      saved.filter((one) => one.ours).map((_one, index) => index + 1),
+    )
+    expect(saved.filter((one) => !one.ours).map((one) => one.place)).toEqual(
+      saved.filter((one) => !one.ours).map((_one, index) => index + 1),
+    )
+
+    // The first two players swap places, but not ids: the form follows the places.
+    const [first, second] = saved
+
+    await database.db.update(matchAppearances).set({ place: 2 }).where(eq(matchAppearances.id, first!.id))
+    await database.db.update(matchAppearances).set({ place: 1 }).where(eq(matchAppearances.id, second!.id))
+
+    const values = valuesOfReport(await readMatchReport(database.db, matchId), await goalsOf(), squad)
+
+    expect(values.wij.speler.slice(0, 2).map((row) => row.keuze)).toEqual([
+      String(second!.playerId),
+      String(first!.playerId),
+    ])
+
+    // The stored order is already that of the form, so saving it as it is changes nothing.
+    expect(await save(values, t1)).toEqual({ status: 'unchanged' })
+  })
+
   it('gives the kicks back to the form as they were saved, so saving it again changes nothing', async () => {
     await save(await cupReport(series()))
 

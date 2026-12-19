@@ -68,9 +68,9 @@ beforeEach(async () => {
 async function addReport() {
   await database.db.insert(matchReports).values({ matchId, opponentComplete: false, status: 'bezig' })
   await database.db.insert(matchAppearances).values([
-    { captain: false, matchId, ours: true, shirtNumber: 9, sourceName: 'Speler 9', starter: true },
-    { captain: false, matchId, ours: true, shirtNumber: 12, sourceName: 'Speler 12', starter: false },
-    { captain: false, matchId, ours: false, shirtNumber: 7, sourceName: 'Sibbing', starter: true },
+    { captain: false, matchId, ours: true, place: 1, shirtNumber: 9, sourceName: 'Speler 9', starter: true },
+    { captain: false, matchId, ours: true, place: 2, shirtNumber: 12, sourceName: 'Speler 12', starter: false },
+    { captain: false, matchId, ours: false, place: 1, shirtNumber: 7, sourceName: 'Sibbing', starter: true },
   ])
   await database.db.insert(matchGoals).values([
     { matchId, minute: 12, ours: true, sourceName: 'Speler 9' },

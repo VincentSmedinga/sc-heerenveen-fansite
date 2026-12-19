@@ -33,7 +33,7 @@ export async function addIncompleteReport() {
           { shirtNumber: 1, sourceName: 'Verzonnen Keeper' },
           { shirtNumber: 4, sourceName: 'Verzonnen Verdediger' },
           { shirtNumber: 9, sourceName: 'Verzonnen Spits' },
-        ].map((player) => ({ ...player, captain: false, matchId: row.id, ours: true, starter: true })),
+        ].map((player) => ({ ...player, captain: false, matchId: row.id, ours: true, place: 1, starter: true })),
       )
     }
   } finally {

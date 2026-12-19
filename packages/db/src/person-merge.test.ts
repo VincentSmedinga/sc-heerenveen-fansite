@@ -390,9 +390,9 @@ describe('mergePersons', () => {
     // The first match has the other row only, so the line-up moves. The second has both: one
     // row for each player and match, so the other stays in the report without a player.
     await database.db.insert(matchAppearances).values([
-      { matchId: one, ours: true, playerId: double, sourceName: 'Jan-Harm Schippers', starter: true },
-      { matchId: two, ours: true, playerId: double, sourceName: 'Jan-Harm Schippers', starter: false },
-      { matchId: two, ours: true, playerId: stays, sourceName: 'Jan Harm Schippers', starter: true },
+      { matchId: one, ours: true, place: 1, playerId: double, sourceName: 'Jan-Harm Schippers', starter: true },
+      { matchId: two, ours: true, place: 1, playerId: double, sourceName: 'Jan-Harm Schippers', starter: false },
+      { matchId: two, ours: true, place: 2, playerId: stays, sourceName: 'Jan Harm Schippers', starter: true },
     ])
     await database.db.insert(playerSeasonStats).values([
       { appearances: 20, assists: 1, competition: 'Eredivisie', goals: 5, playerId: double, season },
@@ -802,7 +802,7 @@ describe('mergeChosenPersons', () => {
     await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
     await database.db
       .insert(matchAppearances)
-      .values({ matchId, ours: true, playerId: first, sourceName: 'Oude Naam', starter: true })
+      .values({ matchId, ours: true, place: 1, playerId: first, sourceName: 'Oude Naam', starter: true })
     await database.db.insert(matchGoals).values([
       { matchId, minute: 10, ours: true, personId: old, playerId: first, sourceName: 'Oude Naam' },
       { matchId, minute: 20, ours: true, personId: old, sourceName: 'Oude Naam' },
