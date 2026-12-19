@@ -1,7 +1,7 @@
 import type { SQL } from 'drizzle-orm'
 import type { AnyMySqlColumn } from 'drizzle-orm/mysql-core'
 
-import { and, asc, count, desc, eq, exists, inArray, isNotNull, isNull, lte, ne, or, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, exists, inArray, isNotNull, isNull, lte, ne, notExists, or, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/mysql-core'
 
 import type { Database } from './client.ts'
@@ -19,10 +19,13 @@ import {
   items,
   leagueResults,
   matchAnnouncements,
+  matchAppearances,
   matchEdits,
   matches,
   matchGoals,
+  matchIncidents,
   matchPageKinds,
+  matchPenaltyMisses,
   matchReports,
   persons,
   players,
@@ -1076,19 +1079,20 @@ export function listSeasonFormations(db: Database, season: string) {
  * by day, then by kick-off, with a match without a kick-off before one with. It gives what the
  * pages show: the competition, the round, the opponent, whether the match is at home, the
  * stadium, the status, the goals (null unless the match is played), whether it went to extra
- * time and the shoot-out (null unless there was one), the day, the kick-off in
- * UTC (null while it is unknown) and the date as Wikipedia has it (null when the kick-off is
- * known), the number of spectators and the name of the referee (both null when the page does
- * not give them; no page shows them yet). `goals` are the scorers of a played match in the
- * order of the clock, both clubs together, and empty when the page names none. `player` is the
- * name as the page shows it. A goal of one of our players also has `playerId` (null for a goal
- * that has no player in the table `players`: a goal of the opponent, or one that could not be
- * linked). The player may have left the squad since. `playerPage` is the title of the player's
- * Wikipedia page as the table of the match links it, whether or not the goal is linked to a
- * player, and null when the table does not link the name. `personId` is the person behind the
- * goal, ours or an opponent's (for a goal of ours without one, the person of the squad row it
- * is linked to: about half of the goals have only that row, one per season, so one person would
- * be many rows), with the name the importer kept of him in `personGivenName`,
+ * time and the shoot-out (null unless there was one), the day, the kick-off in UTC (null while
+ * it is unknown) and the date as Wikipedia has it (null when the kick-off is known), the number
+ * of spectators and the name of the referee (both null when the page does not give them; no
+ * page shows them yet). `missedPenalties` are the penalties of a played match that were missed
+ * or stopped, with their side (see `withMissedPenalties`). `goals` are the scorers of a played
+ * match in the order of the clock, both clubs together, and empty when the page names none.
+ * `player` is the name as the page shows it. A goal of one of our players also has `playerId`
+ * (null for a goal that has no player in the table `players`: a goal of the opponent, or one
+ * that could not be linked). The player may have left the squad since. `playerPage` is the
+ * title of the player's Wikipedia page as the table of the match links it, whether or not the
+ * goal is linked to a player, and null when the table does not link the name. `personId` is the
+ * person behind the goal, ours or an opponent's (for a goal of ours without one, the person of
+ * the squad row it is linked to: about half of the goals have only that row, one per season, so
+ * one person would be many rows), with the name the importer kept of him in `personGivenName`,
  * `personFamilyNamePrefix` and `personFamilyName` (each null while the importer has not read
  * the article, and all null for a goal without a person, such as a title that was not looked
  * up). `personSlug` is the address name of his page (`persons.slug`), null for a person who has
@@ -1575,7 +1579,7 @@ async function matchesWithClub(db: Database, where: SQL | undefined) {
 
   const named = await withSeasonNames(db, rows)
 
-  return withGoals(db, named, where)
+  return withMissedPenalties(db, await withGoals(db, named, where), where)
 }
 
 async function matchesWithGoals(db: Database, where: SQL | undefined) {
@@ -1656,6 +1660,51 @@ async function withGoals<T extends { id: number }>(db: Database, rows: T[], wher
         playerPage: goal.playerPage,
         stoppageMinutes: goal.stoppageMinutes,
       })),
+  }))
+}
+
+/**
+ * Gives each of `rows` its `missedPenalties`, found by its `id`: the side (`ours`) of every
+ * penalty of the match that was missed or stopped, as far as we know them. A match with a
+ * report (a line-up in `match_appearances`) has those of the report, in `match_incidents`; only
+ * a match without one has those that Wikipedia names, in `match_penalty_misses`, so no penalty
+ * is counted twice. A shot of a shoot-out is in neither. As with the goals, a match that is not
+ * played has none, and `where` picks the matches the rows are of.
+ */
+async function withMissedPenalties<T extends { id: number }>(
+  db: Database,
+  rows: T[],
+  where: SQL | undefined,
+): Promise<(T & { missedPenalties?: { ours: boolean }[] })[]> {
+  const played = and(eq(matches.status, 'played'), where)
+  const [reported, named] = await Promise.all([
+    db
+      .select({ matchId: matchIncidents.matchId, ours: matchIncidents.ours })
+      .from(matchIncidents)
+      .innerJoin(matches, eq(matchIncidents.matchId, matches.id))
+      .where(and(inArray(matchIncidents.kind, ['strafschop-gemist', 'strafschop-gestopt']), played)),
+    db
+      .select({ matchId: matchPenaltyMisses.matchId, ours: matchPenaltyMisses.ours })
+      .from(matchPenaltyMisses)
+      .innerJoin(matches, eq(matchPenaltyMisses.matchId, matches.id))
+      // The import takes these rows away for a match with a report, but only at its next run.
+      .where(
+        and(
+          notExists(
+            db
+              .select({ id: matchAppearances.id })
+              .from(matchAppearances)
+              .where(eq(matchAppearances.matchId, matches.id)),
+          ),
+          played,
+        ),
+      ),
+  ])
+  const misses = [...reported, ...named]
+
+  return rows.map((match) => ({
+    ...match,
+    missedPenalties: misses.filter((miss) => miss.matchId === match.id).map(({ ours }) => ({ ours })),
   }))
 }
 

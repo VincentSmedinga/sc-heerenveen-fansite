@@ -48,8 +48,11 @@ import {
   itemClubs,
   items,
   leagueResults,
+  matchAppearances,
   matches,
   matchGoals,
+  matchIncidents,
+  matchPenaltyMisses,
   matchReports,
   persons,
   players,
@@ -2022,6 +2025,50 @@ describe('the matches and the table of a season', () => {
       expect(planned?.kickoffAt).toEqual(new Date('2026-10-28T18:45:00Z'))
     })
 
+    it('gives a played match its missed penalties, from its report and else from Wikipedia', async () => {
+      await database.db.insert(matches).values(await withClubs(database.db, madeUpMatches(now)))
+
+      const rows = await database.db.select().from(matches)
+      const idOf = (round: string) => rows.find((row) => row.round === round)!.id
+      const reported = idOf('Speelronde 1')
+      const unreported = idOf('Eerste ronde')
+      const unplayed = idOf('Speelronde 3')
+
+      await database.db.insert(matchReports).values({ matchId: reported, status: 'klaar' })
+
+      const [taker] = await database.db
+        .insert(matchAppearances)
+        .values({ matchId: reported, ours: false, sourceName: 'Testnemer', starter: true })
+        .$returningId()
+
+      await database.db.insert(matchIncidents).values({
+        appearanceId: taker!.id,
+        kind: 'strafschop-gestopt',
+        matchId: reported,
+        minute: 12,
+        ours: false,
+      })
+      await database.db.insert(matchPenaltyMisses).values(
+        [
+          { matchId: reported, ours: true },
+          { matchId: unreported, ours: true },
+          { matchId: unreported, ours: false },
+          { matchId: unplayed, ours: true },
+        ].map((miss) => ({ ...miss, createdAt: now, name: 'Testnemer' })),
+      )
+
+      const season = await listSeasonMatches(database.db, '2026/27')
+      const missedOf = (round: string) => season.find((match) => match.round === round)?.missedPenalties
+
+      // The row of Wikipedia of the match with a report does not count: only the report does.
+      expect(missedOf('Speelronde 1')).toEqual([{ ours: false }])
+      expect(missedOf('Eerste ronde')).toHaveLength(2)
+      expect(missedOf('Eerste ronde')).toEqual(expect.arrayContaining([{ ours: true }, { ours: false }]))
+      expect(missedOf('Kwartfinale')).toEqual([])
+      expect(missedOf('Speelronde 3')).toEqual([])
+      expect((await listAllMatches(database.db)).flatMap((match) => match.missedPenalties)).toHaveLength(3)
+    })
+
     it('gives a cup match its extra time and its shoot-out from the side of sc Heerenveen', async () => {
       await database.db.insert(matches).values(await withClubs(database.db, madeUpMatches(now)))
 
@@ -2531,6 +2578,7 @@ describe('the matches and the table of a season', () => {
         'home',
         'kickoffAt',
         'matchDate',
+        'missedPenalties',
         'neutral',
         'note',
         'opponent',
