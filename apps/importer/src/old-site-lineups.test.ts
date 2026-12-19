@@ -1024,8 +1024,13 @@ describe('the step opstellingen', () => {
   })
 
   it('turns a report around that was stored in the order of the file, and keeps ids and events (#2221)', async () => {
-    const list = [oldMatch({ events: [...goals(), event(2, 30, { code: ourCode(1) })] })]
-    const players = withLines(...fourFourTwo)
+    const list = [
+      oldMatch({
+        events: [...goals(), event(2, 30, { code: ourCode(1) })],
+        lineup: lineup({ ours: { 10: [0, 60], 11: [60, 90] } }),
+      }),
+    ]
+    const players = withLines(...fourFourTwo, 'aanvaller')
 
     await run(list, players)
 
@@ -1044,8 +1049,11 @@ describe('the step opstellingen', () => {
     const ids = (await appearanceRows()).map((row) => [row.id, row.sourceName])
     const cards = await database.db.select().from(matchCards).orderBy(asc(matchCards.id))
     const stored = await goalRows()
+    const substitutions = await database.db.select().from(matchSubstitutions)
 
+    expect(substitutions).toHaveLength(1)
     expect(await importOldSiteLineups(database.db, list, players)).toMatchObject({ changed: 1 })
+    expect(await database.db.select().from(matchSubstitutions)).toEqual(substitutions)
     expect((await appearanceRows()).map((row) => [row.id, row.sourceName])).toEqual(ids)
     expect(await database.db.select().from(matchCards).orderBy(asc(matchCards.id))).toEqual(cards)
     expect(await goalRows()).toEqual(stored)
