@@ -325,9 +325,9 @@ function describeReport(report: MatchReport): string {
  * and for 2006/07 the results and goals from the programme of the season (#1623), for a season
  * of the old fansite, after the matches of the season. It costs no request for any
  * other season. Then the line-ups on the page of the season of 2014/15 to 2016/17 become match
- * reports (#2203). Last, every goal and missed penalty with a page but no person gets the
- * person of that page (#918), for any season. A failure is a line in the log and nothing more:
- * the season was stored.
+ * reports (#2203). Last, a goal of an opponent and a missed penalty with a page but no person
+ * get the person of that page (#918), for any season. A failure is a line in the log and
+ * nothing more: the season was stored.
  */
 async function fillResults(db: Database, fetcher: Fetcher, season: string, origin: string): Promise<string[]> {
   const lines: string[] = []

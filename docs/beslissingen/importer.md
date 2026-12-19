@@ -5874,7 +5874,7 @@
   Onze nemer moet in het verslag aan een speler van de selectie hangen.
 - **Alternatieven:** de strafschop weglaten met een regel in het logboek.
 
-## Elk doelpunt en elke gemiste strafschop krijgt zijn persoon na de opstellingen
+## Doelpunten en gemiste strafschoppen krijgen hun persoon na de opstellingen
 
 - **Datum:** 19 december 2026
 - **Besluit:** `import:season` koppelt de personen (`linkOpponentGoals`) als laatste, na de opstellingen (#2209).
