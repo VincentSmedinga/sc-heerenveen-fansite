@@ -15,4 +15,12 @@ describe('input-table.css', () => {
     expect(css).toMatch(/grid-template-columns: minmax\(0, 1fr\) auto;/u)
     expect(css).toMatch(/grid-template-columns: 2\.5rem minmax\(0, 1fr\) auto;/u)
   })
+
+  it('has the same rules for a short and a long row on one line, from its own width', () => {
+    const block = (size: string) =>
+      css.split(`@container hf-input-table (inline-size >= ${size}) {`)[1]?.split('\n  }\n')[0] ?? ''
+
+    expect(block('28rem')).toContain('.hf-input-table-one-line-short')
+    expect(block('48rem').replaceAll('one-line-long', 'one-line-short')).toBe(block('28rem'))
+  })
 })

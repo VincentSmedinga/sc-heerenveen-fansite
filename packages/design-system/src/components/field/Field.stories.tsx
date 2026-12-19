@@ -13,6 +13,11 @@ const meta = preview.meta({
   },
   argTypes: {
     error: { control: 'text', description: 'De foutmelding, in gewone tekst. Het veld krijgt dan ook `aria-invalid`.' },
+    errorId: {
+      control: false,
+      description:
+        'De `id` van een foutmelding die ergens anders staat, zoals boven een rij van een tabel, voor een veld zonder `error`.',
+    },
     hideOptional: {
       control: 'boolean',
       description: 'Laat "(niet verplicht)" weg uit het label, voor een formulier waarin de meeste velden dat zijn.',

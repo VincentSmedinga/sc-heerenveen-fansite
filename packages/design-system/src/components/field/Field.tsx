@@ -14,6 +14,11 @@ export type FieldProps = Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'id'
    */
   error?: string | undefined
   /**
+   * The `id` of an error that is shown elsewhere, such as above a row of a table, for a field
+   * without `error`. The field is then invalid and described by it, as by its own error.
+   */
+  errorId?: string | undefined
+  /**
    * Leaves "(niet verplicht)" out of the label of a field that is not required. For a form in
    * which most fields are optional and the editor knows it, so the words would only repeat. The
    * field keeps its `required`, so a screen reader and the browser still say which fields have
@@ -59,6 +64,7 @@ export const Field = ({
   children,
   className,
   error,
+  errorId: errorElsewhere,
   hideOptional = false,
   hint,
   id,
@@ -67,11 +73,11 @@ export const Field = ({
   ...props
 }: FieldProps) => {
   const hintId = `${id}-hint`
-  const errorId = `${id}-error`
+  const errorId = error ? `${id}-error` : errorElsewhere
   const child = Children.only(children)
   // A description of the control itself, such as a hint shared by a table's fields, stays.
   const own = (child.props as FieldControlProps)['aria-describedby']
-  const describedBy = [own, hint ? hintId : undefined, error ? errorId : undefined].filter(Boolean).join(' ')
+  const describedBy = [own, hint ? hintId : undefined, errorId].filter(Boolean).join(' ')
 
   return (
     <div className={classNames('hf-field', className)} {...props}>
@@ -98,7 +104,7 @@ export const Field = ({
       </div>
       {cloneElement(child, {
         'aria-describedby': describedBy || undefined,
-        'aria-invalid': error ? true : undefined,
+        'aria-invalid': errorId ? true : undefined,
         id,
         required,
       })}

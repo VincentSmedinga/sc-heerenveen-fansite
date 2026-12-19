@@ -391,8 +391,11 @@ describe('input-table.css', () => {
     expect(css).toMatch(/\.hf-input-table-item \{[^}]*max-inline-size: 100%;/u)
   })
 
-  it('shows no label for a screen reader only: every field has its label in view', () => {
-    expect(css).not.toContain('clip-path')
+  it('hides a label only in a table with oneLine, under the names of its columns', () => {
+    const hiding = [...css.matchAll(/([^{}]+)\{[^{}]*clip-path[^{}]*\}/gu)].map((rule) => rule[1]?.trim() ?? '')
+
+    expect(hiding).not.toHaveLength(0)
+    expect(hiding.every((selector) => selector.startsWith('.hf-input-table-one-line-'))).toBe(true)
     expect(css).not.toContain('thead')
   })
 
@@ -400,5 +403,61 @@ describe('input-table.css', () => {
     const form = readFileSync(join(import.meta.dirname, '../form/form.css'), 'utf8').replaceAll(/\/\*.*?\*\//gsu, '')
 
     expect(form).toMatch(/\.hf-form:has\(\.hf-input-table\) \{\s*max-inline-size: none;/u)
+  })
+
+  it('shows the names of the columns once, hidden for a screen reader, when a row is one line', () => {
+    const { container } = render(
+      <InputTable
+        {...props}
+        columns={[{ name: 'Minuut', shared: true, width: 'narrow' }, ...props.columns.slice(1)]}
+        oneLine="short"
+      />,
+    )
+    const names = container.querySelector('.hf-input-table-names')
+
+    expect(names?.getAttribute('aria-hidden')).toBe('true')
+    expect(names?.textContent).toBe('SoortTeamSpeler')
+    expect(screen.getByRole('textbox', { name: 'Speler, doelpunt 2' })).toBeTruthy()
+  })
+
+  it('says above the rows that a column is not required', () => {
+    const { container } = render(
+      <InputTable
+        {...props}
+        columns={[{ name: 'Minuut', required: false }, ...props.columns.slice(1)]}
+        oneLine="long"
+      />,
+    )
+
+    expect(container.querySelector('.hf-input-table-names')?.textContent).toContain('Minuut (niet verplicht)')
+  })
+
+  it('puts an error above its row, as the description of its field', () => {
+    const { container } = render(<InputTable {...props} oneLine="short" />)
+    const field = screen.getByRole('textbox', { name: 'Minuut, doelpunt 2' })
+    const error = container.querySelector('.hf-input-table-errors p')
+
+    expect(error?.textContent).toBe('Fout: Vul een minuut in.')
+    expect(field.getAttribute('aria-describedby')).toBe(error?.id)
+    expect(field.getAttribute('aria-invalid')).toBe('true')
+    expect(error?.closest('tr')?.firstElementChild).toBe(error?.parentElement)
+    expect(screen.getAllByText('Fout: Vul een minuut in.')).toHaveLength(1)
+  })
+
+  it('keeps the place of a button that a row can not be moved with', () => {
+    const rows = props.rows.map((row, index) => ({
+      ...row,
+      move: index === 0 ? { down: { id: 'omlaag-1', name: 'actie', value: 'omlaag-1' } } : {},
+    }))
+    const { container } = render(<InputTable {...props} oneLine="short" rows={rows} />)
+
+    expect(container.querySelectorAll('tbody tr:first-child .hf-input-table-gap')).toHaveLength(1)
+    expect(container.querySelectorAll('tbody tr:last-child .hf-input-table-gap')).toHaveLength(2)
+  })
+
+  it('has no names, errors above the rows or empty places without oneLine', () => {
+    const { container } = render(<InputTable {...props} />)
+
+    expect(container.querySelector('.hf-input-table-names, .hf-input-table-errors, .hf-input-table-gap')).toBeNull()
   })
 })
