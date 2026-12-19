@@ -8,6 +8,7 @@ import {
   clubs,
   matches,
   matchGoals,
+  matchQuoteLimits,
   matchQuotes,
   type NewMatch,
   players,
@@ -313,11 +314,34 @@ describe('deleteAddedMatch', () => {
     expect(await deleteAddedMatch(database.db, userId, id, undefined, t0)).toBe('done')
     expect(await database.db.select().from(matchQuotes)).toEqual([])
 
-    const detail = (await log())[1]?.detail
+    const [, deleted, removed] = await log()
 
-    expect(detail).toContain('Draad op het forum: https://forum.heerenveen.org/discussion/1/verzonnen-draad')
-    expect(detail).toContain(
-      'Citaat: Verzonnen lid: "Een verzonnen citaat." (https://forum.heerenveen.org/discussion/1/verzonnen-draad/p3)',
+    expect(deleted?.detail).toContain('Draad op het forum: https://forum.heerenveen.org/discussion/1/verzonnen-draad')
+    expect(deleted?.detail).not.toContain('Een verzonnen citaat.')
+    expect(removed).toMatchObject({
+      action: 'quote.remove',
+      detail: 'Verzonnen lid: "Een verzonnen citaat." (https://forum.heerenveen.org/discussion/1/verzonnen-draad/p3)',
+      itemId: id,
+    })
+  })
+
+  it('writes three quotes of the greatest length in the log in full, a line per quote', async () => {
+    const outcome = await addMatch(database.db, userId, entry(), t0)
+    const id = outcome.status === 'added' ? outcome.id : 0
+    const start = 'https://forum.heerenveen.org/discussion/1/'
+    const quotes = ['a', 'b', 'c'].map((letter) => ({
+      addedAt: t0,
+      matchId: id,
+      screenName: letter.repeat(matchQuoteLimits.screenName),
+      text: letter.repeat(matchQuoteLimits.text),
+      url: start + letter.repeat(matchQuoteLimits.url - start.length),
+    }))
+
+    await database.db.insert(matchQuotes).values(quotes)
+    await deleteAddedMatch(database.db, userId, id, undefined, t0)
+
+    expect((await log()).filter((line) => line.action === 'quote.remove').map((line) => line.detail)).toEqual(
+      quotes.map((quote) => `${quote.screenName}: "${quote.text}" (${quote.url})`),
     )
   })
 

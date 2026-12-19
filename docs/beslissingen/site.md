@@ -12063,6 +12063,10 @@
 - **Waarom:** de citaten horen bij een wedstrijd, maar het formulier van de wedstrijd is al vol, en het verslag staat ook op een eigen scherm.
   Een apart scherm houdt het toevoegen en weghalen van een lijst los van het opslaan van de gegevens van de wedstrijd.
 - **Alternatieven:** de citaten in het formulier van de wedstrijd (het formulier wordt een lange pagina met twee soorten opslaan); een citaat bewerken (een redacteur haalt weg en voegt toe, zoals het issue zegt).
+- **Later:** sinds 19 december 2026 krijgt elk citaat van een verwijderde wedstrijd een eigen regel `quote.remove` in het logboek, met tekst, schermnaam en adres (#2210).
+  De regel `match.delete` houdt de link naar de draad.
+  In één regel passen drie lange citaten niet: die werd afgekapt, en #2187 wil dat een weggehaald citaat terug te vinden is.
+  Alternatief: de beslissing aanpassen en zeggen dat de regel afgekapt kan worden.
 
 ## De kaart Doelpuntenmakers tegen een club houdt haar top 5 en linkt naar een pagina met alle spelers
 

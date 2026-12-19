@@ -83,9 +83,11 @@ async function render(query: Query = {}) {
 
 /** The name of each row of the filters and whether it is open, in the order of the page. */
 const rowsOf = (html: string) =>
-  [...html.matchAll(/<details class="hf-disclosure"( open="")?><summary>([^<]*)/gu)].map(
-    (row) => [row[2], row[1] !== undefined] as const,
-  )
+  [
+    ...html.matchAll(
+      /<details class="hf-disclosure"( open="")?><summary>(?:<span class="hf-disclosure-label">)?([^<]*)/gu,
+    ),
+  ].map((row) => [row[2], row[1] !== undefined] as const)
 
 beforeEach(() => {
   nextId = 1
@@ -173,7 +175,9 @@ describe('the page Zoeken in wedstrijden', () => {
     expect(html).toMatch(/<option value="DE" selected="">Duitsland \(1\)/u)
     expect(html).toContain('>1 wedstrijd</h2>')
     expect(html).toContain('Alle wedstrijden tegen clubs uit Duitsland, sinds 2001/02.')
-    expect(html).toMatch(/<summary>Land van de tegenstander<span class="hf-disclosure-value">[^]*?Duitsland/u)
+    expect(html).toMatch(
+      /<summary><span class="hf-disclosure-label">Land van de tegenstander<\/span><span class="hf-disclosure-value">[^]*?Duitsland/u,
+    )
     expect(html).toContain('href="/wedstrijden/zoeken"')
   })
 
@@ -197,7 +201,9 @@ describe('the page Zoeken in wedstrijden', () => {
     expect(html).toContain('Van wedstrijden van voor 1992/93 weten we de scheidsrechter vaak niet.')
     expect(html).toContain('>2 wedstrijden</h2>')
     expect(html).toContain('Alle wedstrijden, onder scheidsrechter Karin Proefstad, sinds 2001/02.')
-    expect(html).toMatch(/<summary>Scheidsrechter<span class="hf-disclosure-value">[^]*?Karin Proefstad/u)
+    expect(html).toMatch(
+      /<summary><span class="hf-disclosure-label">Scheidsrechter<\/span><span class="hf-disclosure-value">[^]*?Karin Proefstad/u,
+    )
     expect(html).toContain('href="/wedstrijden/zoeken"')
   })
 
@@ -239,7 +245,7 @@ describe('the page Zoeken in wedstrijden', () => {
         .map(([name]) => name),
     ).toEqual(['Tegenstander', 'Seizoenen'])
     expect(html).toMatch(
-      /<summary>Tegenstander<span class="hf-disclosure-value"><span class="hf-visually-hidden">, <\/span>Testdorp FC</u,
+      /<summary><span class="hf-disclosure-label">Tegenstander<\/span><span class="hf-disclosure-value"><span class="hf-visually-hidden">, <\/span>Testdorp FC</u,
     )
     expect(html).not.toContain('<summary>Filters')
   })

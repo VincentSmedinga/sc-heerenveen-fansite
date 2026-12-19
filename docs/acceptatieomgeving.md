@@ -161,6 +161,8 @@ De map houdt de back-ups 14 dagen, of zoveel dagen als `BACKUP_KEEP_DAYS` zegt; 
   Dat kan ook een deploy zijn: de samengevoegde wijziging staat dan niet op acceptatie.
   Mist een run in _Actions_, start hem dan opnieuw (de deploy met _Actions → Acceptance → Run workflow_).
 - De uitvoer komt in het logboek van de run en niet in `~/fansite-import.log`.
+- De site houdt de verslagen en de lijsten van een afgelopen seizoen een uur in het geheugen.
+  Een pagina van dat seizoen kan na de import nog tot een uur de oude gegevens tonen.
 - De site laat een afgelopen seizoen nog niet zien (zie de [README van de importer](../apps/importer/README.md), _Een afgelopen seizoen_).
 - Of het gelukt is, controleer je met het logboek van de run, of met SSH (zie _Controleren_).
 
@@ -569,6 +571,8 @@ Voeg eerst in het beheer de spelers toe die nog niet in de selectie van 2025/26 
 
 4. Klopt het, draai dan dezelfde opdracht zonder `--dry-run`.
    Een tweede keer draaien verandert niets.
+   De site houdt de verslagen en de lijsten van een afgelopen seizoen een uur in het geheugen.
+   Een pagina van 2025/26 kan na de opdracht nog tot een uur de oude gegevens tonen.
 5. De bestanden mogen daarna van de host af, en de regel uit `~/fansite-acceptatie.env` ook.
 
 ## Het beheer
