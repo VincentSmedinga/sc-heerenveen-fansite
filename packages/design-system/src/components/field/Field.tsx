@@ -52,8 +52,8 @@ type FieldControlProps = {
 /**
  * A label with a field and, when there are any, a hint and an error, tied together: the label
  * with `for` and `id`, and the hint and the error with `aria-describedby`. A field with an
- * error also gets `aria-invalid`. The error is text and starts with "Fout:" for a screen
- * reader, so a red border is never the only sign. field.css gives it its look.
+ * error also gets `aria-invalid`. The error is text and starts with a visible "Fout:",
+ * so a red border is never the only sign. field.css gives it its look.
  */
 export const Field = ({
   children,
@@ -92,7 +92,7 @@ export const Field = ({
         ) : null}
         {error ? (
           <Text className="hf-field-error" id={errorId}>
-            <span className="hf-visually-hidden">Fout:</span> {error}
+            {`Fout: ${error}`}
           </Text>
         ) : null}
       </div>

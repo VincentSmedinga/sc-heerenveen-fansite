@@ -51,10 +51,7 @@ export function ClubMergeForm({
       />
       {state.failure === undefined ? null : (
         <Text className="hf-field-error" id={failureId} tabIndex={-1}>
-          <Text as="span" className="hf-visually-hidden">
-            Fout:
-          </Text>{' '}
-          {state.failure}
+          {`Fout: ${state.failure}`}
         </Text>
       )}
       <Form action={formAction}>

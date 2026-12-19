@@ -145,6 +145,7 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
       { name: '--hf-colour-background-button-soft-hover', use: 'Zachte knop onder de muis' },
       { name: '--hf-colour-background-button-danger', use: 'Gevaarlijke knop, voor wat je weghaalt' },
       { name: '--hf-colour-background-button-danger-hover', use: 'Gevaarlijke knop onder de muis' },
+      { name: '--hf-colour-background-button-disabled', use: 'Uitgezette knop' },
       { name: '--hf-colour-background-star', use: 'Donkere facetten van de ster (Winner)' },
       { name: '--hf-colour-background-star-facet', use: 'Lichte facetten van de ster (Winner)' },
       {
@@ -191,6 +192,7 @@ export const semanticTokenGroups: { label: string; tokens: SemanticToken[] }[] =
       { name: '--hf-colour-text-on-band', use: 'Tekst op de wedstrijdband' },
       { name: '--hf-colour-text-on-star', use: 'Cijfer in de ster (Winner)' },
       { name: '--hf-colour-text-on-button', use: 'Tekst op knoppen' },
+      { name: '--hf-colour-text-on-button-disabled', use: 'Tekst op een uitgezette knop' },
       { name: '--hf-colour-text-on-button-soft', use: 'Tekst op de zachte knop' },
     ],
   },
@@ -530,6 +532,7 @@ export const pairGroups: { description: string; label: string; pairs: Pair[]; te
       pair('text-on-button', 'button-hover', 'Tekst op een knop onder de muis', 'AA'),
       pair('text-on-button', 'button-danger', 'Tekst op een gevaarlijke knop', 'AA'),
       pair('text-on-button', 'button-danger-hover', 'Tekst op een gevaarlijke knop onder de muis', 'AA'),
+      pair('text-on-button-disabled', 'button-disabled', 'Tekst op een uitgezette knop', 'AA'),
       pair('text-on-button-soft', 'button-soft', 'Tekst op een zachte knop', 'AA'),
       pair('text-on-button-soft', 'button-soft-hover', 'Tekst op een zachte knop onder de muis', 'AA'),
       onPart('outcome-win', 'gewonnen'),

@@ -94,7 +94,7 @@ export const RatingScale = ({
           ) : null}
           {error ? (
             <Text className="hf-field-error" id={errorId}>
-              <span className="hf-visually-hidden">Fout:</span> {error}
+              {`Fout: ${error}`}
             </Text>
           ) : null}
         </div>

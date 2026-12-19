@@ -25,6 +25,17 @@ afterEach(() => {
 })
 
 describe('ContactForm', () => {
+  it('turns off spelling and autocorrection for the name and the email address', () => {
+    render(<ContactForm />)
+
+    for (const name of [/^Naam/u, /^E-mailadres/u]) {
+      const field = screen.getByRole('textbox', { name })
+
+      expect(field.getAttribute('spellcheck')).toBe('false')
+      expect(field.getAttribute('autocorrect')).toBe('off')
+    }
+  })
+
   it('shows a summary with a link to each field, an error at each field, and keeps what was filled in', async () => {
     send.mockResolvedValue({
       errors: {

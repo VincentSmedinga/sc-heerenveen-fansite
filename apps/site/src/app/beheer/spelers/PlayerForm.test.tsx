@@ -231,7 +231,7 @@ describe('the form of a player', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Speler toevoegen' }))
 
     await waitFor(() => expect(document.activeElement?.id).toBe('fouten'))
-    expect(screen.getAllByText('Vul een getal van 1 tot en met 99 in.').length).toBeGreaterThan(1)
+    expect(screen.getAllByText('Vul een getal van 1 tot en met 99 in.', { exact: false }).length).toBeGreaterThan(1)
     expect(document.getElementById('rugnummer')?.getAttribute('aria-describedby')).toBeTruthy()
     expect(document.getElementById('rugnummer')?.getAttribute('aria-invalid')).toBe('true')
   })

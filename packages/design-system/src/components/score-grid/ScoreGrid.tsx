@@ -90,12 +90,12 @@ export const ScoreGrid = ({
         <div className="hf-score-grid-errors">
           {error ? (
             <Text className="hf-field-error" id={gridErrorId}>
-              <span className="hf-visually-hidden">Fout:</span> {error}
+              {`Fout: ${error}`}
             </Text>
           ) : null}
           {fieldErrors.map((field) => (
             <Text className="hf-field-error" id={`${id}-${field}-error`} key={field}>
-              <span className="hf-visually-hidden">Fout:</span> {errors[field]}
+              {`Fout: ${errors[field]}`}
             </Text>
           ))}
         </div>

@@ -37,10 +37,7 @@ export function MergeForm({
     <Form action={formAction}>
       {state.error === undefined ? null : (
         <Text className="hf-field-error" id={errorId} tabIndex={-1}>
-          <Text as="span" className="hf-visually-hidden">
-            Fout:
-          </Text>{' '}
-          {state.error}
+          {`Fout: ${state.error}`}
         </Text>
       )}
       <Button appearance="danger" disabled={pending} type="submit">

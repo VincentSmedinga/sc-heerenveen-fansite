@@ -40,6 +40,7 @@ const meta = preview.meta({
         component: [
           'Een knop laat de bezoeker iets doen, zoals een formulier versturen. De tekst zegt wat de knop doet, ook voor wie alleen de knop hoort.',
           'Kies de gevulde knop voor de hoofdactie, de zachte knop voor wat daarnaast kan, en de rode knop alleen voor wat je weghaalt. Zet niet twee gevulde knoppen naast elkaar.',
+          'Zet een knop alleen uit terwijl het formulier wordt verstuurd, of als de reden in zichtbare tekst bij de knop staat. Een uitgezette knop krijgt geen focus, dus verstop de reden niet alleen in een beschrijving van de knop.',
         ].join('\n'),
       },
       page: ControlsDocsPage,
@@ -62,6 +63,24 @@ export const Soft = meta.story({
 export const Danger = meta.story({
   args: { appearance: 'danger', children: 'Invoer weghalen', type: 'button' },
   name: 'Gevaarlijke knop',
+})
+
+export const Disabled = meta.story({
+  args: { children: 'Versturen', disabled: true, type: 'button' },
+  name: 'Uitgezet',
+  render: () => (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--hf-space-s)' }}>
+      <Button disabled type="button">
+        Versturen
+      </Button>
+      <Button appearance="soft" disabled type="button">
+        Laad 5 meer
+      </Button>
+      <Button appearance="danger" disabled type="button">
+        Invoer weghalen
+      </Button>
+    </div>
+  ),
 })
 
 export const WithIcon = meta.story({

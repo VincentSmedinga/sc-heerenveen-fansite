@@ -26,10 +26,7 @@ export function SquadMarkForm({ action, label }: { action: () => Promise<SquadMa
     <Form action={formAction}>
       {state.error === undefined ? null : (
         <Text className="hf-field-error" id={errorId} tabIndex={-1}>
-          <Text as="span" className="hf-visually-hidden">
-            Fout:
-          </Text>{' '}
-          {state.error}
+          {`Fout: ${state.error}`}
         </Text>
       )}
       <Button appearance="soft" disabled={pending} type="submit">

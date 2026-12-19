@@ -476,12 +476,7 @@ export function ReportFields() {
         </Text>
       ))}
       {errors[listId(kind, side)] === undefined ? null : (
-        <Text className="hf-field-error">
-          <Text as="span" className="hf-visually-hidden">
-            Fout:
-          </Text>{' '}
-          {errors[listId(kind, side)]}
-        </Text>
+        <Text className="hf-field-error">{`Fout: ${errors[listId(kind, side)]}`}</Text>
       )}
       {kind === 'speler' ? formationFields(side) : null}
       {body}

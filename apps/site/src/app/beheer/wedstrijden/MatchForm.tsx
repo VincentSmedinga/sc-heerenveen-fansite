@@ -559,12 +559,7 @@ export function MatchFields({ part }: { part?: FormPart | undefined }) {
             {current === undefined || current.count === values.doelpunten.length ? '' : describeCount(current.count)}
           </Text>
           {errors.doelpunten === undefined ? null : (
-            <Text className="hf-field-error">
-              <Text as="span" className="hf-visually-hidden">
-                Fout:
-              </Text>{' '}
-              {errors.doelpunten}
-            </Text>
+            <Text className="hf-field-error">{`Fout: ${errors.doelpunten}`}</Text>
           )}
           {offered ? (
             <>

@@ -47,10 +47,7 @@ export function AddQuoteForm({
       <ErrorSummary errors={summary} id={addQuoteSummaryId} level={3} tabIndex={-1} />
       {errors.formulier === undefined ? null : (
         <Text className="hf-field-error" id={addQuoteFormErrorId} tabIndex={-1}>
-          <Text as="span" className="hf-visually-hidden">
-            Fout:
-          </Text>{' '}
-          {errors.formulier}
+          {`Fout: ${errors.formulier}`}
         </Text>
       )}
       <Form action={formAction} id={addQuoteFormId}>

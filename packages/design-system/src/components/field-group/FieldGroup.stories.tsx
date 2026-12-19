@@ -46,8 +46,8 @@ const meta = preview.meta({
 const render = (args: FieldGroupProps) => (
   <Form onSubmit={(event) => event.preventDefault()}>
     <FieldGroup {...args}>
-      <Field id="datum" label="Datum">
-        <Input name="datum" placeholder="jjjj-mm-dd" />
+      <Field hint="Zo: jjjj-mm-dd." id="datum" label="Datum">
+        <Input name="datum" />
       </Field>
       <Field id="tijd" label="Tijd" required={false}>
         <Input name="tijd" />

@@ -96,10 +96,7 @@ export function PersonForm({
       {/* An error without a field has a line of its own: its link in the list leads here. */}
       {errors.algemeen === undefined ? null : (
         <Text className="hf-field-error" id="algemeen" tabIndex={-1}>
-          <Text as="span" className="hf-visually-hidden">
-            Fout:
-          </Text>{' '}
-          {errors.algemeen}
+          {`Fout: ${errors.algemeen}`}
         </Text>
       )}
       {shows('naam') ? (

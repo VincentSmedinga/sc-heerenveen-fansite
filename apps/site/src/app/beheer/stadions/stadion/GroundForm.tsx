@@ -251,10 +251,7 @@ export function GroundForm({
           </Text>
           {errors['regels'] === undefined ? null : (
             <Text className="hf-field-error" id="regels" tabIndex={-1}>
-              <Text as="span" className="hf-visually-hidden">
-                Fout:
-              </Text>{' '}
-              {errors['regels']}
+              {`Fout: ${errors['regels']}`}
             </Text>
           )}
           <InputTable

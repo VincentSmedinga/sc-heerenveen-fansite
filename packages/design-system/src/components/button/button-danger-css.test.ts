@@ -7,7 +7,7 @@ import { contrast, fallback, role } from '../../tokens/colourRoles'
 // jsdom doesn't apply rules in a cascade layer, so the test reads the file's text, without the
 // comments, which mention the rules in words.
 const css = readFileSync(join(import.meta.dirname, 'button.css'), 'utf8').replace(/\/\*.*?\*\//gs, '')
-const danger = css.slice(css.indexOf('.hf-button-danger {'))
+const danger = css.slice(css.indexOf('.hf-button-danger {'), css.indexOf('):disabled'))
 
 const surfaces = ['page', 'surface', 'surface-strong', 'surface-soft', 'surface-warm']
 

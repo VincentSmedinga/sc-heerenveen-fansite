@@ -27,6 +27,8 @@ const meta = preview.meta({
         component: [
           'Een veld voor tekst van één regel. Zet het altijd in een `Field`, dat het zijn label geeft.',
           'Met `type` kies je het soort veld, zoals `email`, `url` of `tel`, en een veld met persoonsgegevens krijgt `autoComplete`, zodat de browser het kan invullen. Een antwoord van een paar tekens, zoals een minuut, krijgt een smal veld.',
+          'Gebruik geen placeholder: zet een voorbeeld of uitleg in de hint van `Field`. Moet een waarde leesbaar blijven maar niet te wijzigen zijn, gebruik dan `readOnly` en niet `disabled`.',
+          'Zet bij persoonsgegevens, zoals een naam, e-mailadres of schermnaam, `spellCheck={false}` en `autoCorrect="off"`.',
         ].join('\n'),
       },
       page: ControlsDocsPage,

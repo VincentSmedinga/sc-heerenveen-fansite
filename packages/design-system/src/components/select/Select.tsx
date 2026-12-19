@@ -16,7 +16,7 @@ export type SelectGroupProps = Omit<ComponentPropsWithoutRef<'optgroup'>, 'label
 
 export type SelectOptionProps = ComponentPropsWithoutRef<'option'>
 
-export type SelectProps = Omit<ComponentPropsWithoutRef<'select'>, 'size'> & {
+export type SelectProps = Omit<ComponentPropsWithoutRef<'select'>, 'multiple' | 'size'> & {
   /**
    * `default` is the standard size. `small` is lower, for a list next to the content. It takes
    * the place of the `size` of the HTML element, which is a number of rows.
