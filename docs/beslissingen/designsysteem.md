@@ -6329,6 +6329,7 @@
   - Een adres in lopende tekst dat geen link is, heeft geen eigen element en volgt de basis.
     Chromium breekt zo'n adres op een telefoon met grote tekst met een koppelteken af, zoals "omrop-fryslan".
     Een adres dat de redactie typt, is bijna altijd een link.
+- **Later:** zie _Een rij van een tabel om in te vullen kan op één regel staan_ (19 december 2026): de kolomnamen boven zo'n tabel hebben bij elke breedte hun eigen koppeltekens, omdat de basis niet volstaat boven een smalle kolom.
 
 ## Het open menu van een keuzelijst met de opmaak van de site toont hoogstens vijf en een halve optie
 
@@ -7749,6 +7750,7 @@
     Een ander verborgen veld houdt zijn plek, zodat de kolommen onder hun namen blijven.
   - **Fouten:** een fout staat boven haar rij, ook in het blok, en beschrijft het veld met `aria-describedby`.
     `Field` krijgt daarvoor `errorId`, voor een melding die ergens anders staat.
+  - **De namen boven de kolommen:** klein, halfvet als een kolomkop van een tabel, en een lange naam boven een smalle kolom, zoals "Blessuretijd", breekt af met een koppelteken.
   - **Smal:** een blok per rij met zichtbare labels en een lijn tussen de rijen, zonder kader.
     Bij `short` staat het nummer naast het eerste veld en staan de knoppen naast de keuze van een paar woorden.
 - **Waarom:** de labels bij elke rij maken een lijst van 25 spelers twee tot drie keer zo hoog.
