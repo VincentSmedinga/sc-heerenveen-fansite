@@ -1400,6 +1400,7 @@
 - **Later:** sinds 26 november 2026 zoekt de import eerst op Wikipedia naar de namen die deze regels niet kunnen koppelen, en geeft hij de passende regels direct hun persoon (#1678); zie _Een artikel past alleen als Wikidata de club in dat seizoen noemt_ in `importer.md`.
 - **Later:** sinds 23 november 2026 kijkt `linkOpponentPersons` eerst naar de selectie van de club (`club_squad_players`, #1542): een naam die daar precies staat, met een persoon, geeft die persoon, ook als meer personen die naam dragen.
   Staan er in de selectie twee spelers met die naam en verschillende personen, dan geldt de selectie niet en gaat het verder met de regels hierboven.
+- **Later:** sinds 19 december 2026 krijgt ook een naam die alleen in een tussennaam verschilt van precies één persoon die persoon (#2204); zie _Een tegenstander krijgt zijn persoon ook als alleen een tussennaam verschilt_.
   De telling heeft er een uitkomst bij, `squad`, en de import schrijft die alleen in het logboek als ze groter is dan nul.
 - **Later:** sinds 17 december 2026 geeft `linkOpponentGoals` een doelpunt van een tegenstander met een `wikipedia_page` en zonder persoon de persoon van die pagina: eerst die van `person_pages`, anders die wier artikel het is (#918).
   Dat gebeurt in de gewone import, vóór de regels van de tegenstander, en in elke `import:season`, voor elk seizoen en elke bron.
@@ -1777,3 +1778,26 @@
 - **Waarom:** wie welke mail kreeg, is een persoonsgegeven dat de site niet nodig heeft.
   Zonder dat gegeven kan de kopie de pagina van een mail gewoon tonen.
 - **Alternatieven:** een rij per ontvanger, en die tabel leeg in de dumps en de kopie; de tabellen van de mail niet in de kopie.
+
+## Een tegenstander krijgt zijn persoon ook als alleen een tussennaam verschilt
+
+- **Datum:** 19 december 2026
+- **Besluit:** `linkOpponentPersons` krijgt een laatste stap voor een regel van de tegenstander (#2204).
+  Hij geldt als de selectie en het doelpunt niets geven, het paar van naam en club niet op `opponentPersonExceptions` staat en de volledige naam van niemand is.
+  Past de volledige naam bij twee of meer personen, dan blijft de regel dus leeg, ook als een derde persoon een tussennaam heeft.
+  - **Wat past:** beide namen hebben, zonder letter- of accentverschil, minstens twee woorden en de ene heeft er meer dan de andere.
+    Het eerste en het laatste woord zijn gelijk, en alle woorden van de korte naam staan in dezelfde volgorde in de lange.
+    Heeft de persoon een tussenvoegsel (`family_name_prefix`), dan staat dat in beide namen.
+  - **Hoeveel:** alleen bij precies één persoon; bij twee of meer telt de regel als "past bij meer dan één persoon".
+  - **Alle regels zonder persoon**, niet alleen spelers uit de selectie: ook bestaande regels, bij het opslaan van een verslag en bij het importeren van een verslag.
+    De regel van de selectie blijft de naam precies vergelijken.
+    Een naam die zo een persoon krijgt, zoekt de import niet meer op Wikipedia.
+  - **Logboek:** elke koppeling staat er met de naam in de opstelling, de naam van de persoon en de club, en de telling noemt ze apart.
+  - **Herstellen:** zet de naam en de club op `opponentPersonExceptions` en sla het verslag van die wedstrijd opnieuw op in het beheer.
+    Alleen op de lijst zetten haalt een bestaande koppeling niet weg.
+- **Waarom:** bronnen zoals de bestanden van TheStatsAPI schrijven soms een tussennaam die wij niet hebben, of andersom, en dan linkt de wedstrijd niet naar de speler.
+  Op de kopie van acceptatie van 19 december 2026 gaf de stap 12 regels (9 namen) een persoon, en elke koppeling is nagelezen en klopt.
+  We hebben van een club alleen de huidige selectie, niet die per seizoen, dus alleen de selectie zou maar 4 van de 12 koppelen.
+  Met het logboek is elke koppeling na te lezen zonder nieuw scherm of mechanisme.
+- **Alternatieven:** alleen het eerste en laatste woord vergelijken (ziet een weggelaten tussenvoegsel als tussennaam); het eerste woord met de hele achternaam (vindt maar 9 regels); alleen personen uit de huidige selectie van de club; de uitzonderingslijst ook bestaande koppelingen laten weghalen; alleen een telling in het logboek.
+- **Let op:** bekende zwakke plekken zijn een naamgenoot van wie we maar één persoon kennen (zoals vader en zoon), een dubbele achternaam zonder tussenvoegsel en een tussenvoegsel dat alleen de opstelling heeft.
