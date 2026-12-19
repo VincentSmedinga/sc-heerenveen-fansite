@@ -1216,7 +1216,7 @@ De site toont ze nog niet; dat is #2190.
   De rij heeft geen pagina, want een Engelse titel is geen artikel dat we kennen.
 - Wat de pagina's geven die de import nu leest, geteld met een import van 2007/08 tot en met 2025/26 in een eigen database: vier rijen in 2009/10 (de blokken `football box`) en één in 2025/26 (de beker).
   De competitiepagina's van 2015/16 en 2016/17 hebben het sjabloon niet.
-  De acht gemiste strafschoppen die daar op Wikipedia staan, staan op de eigen seizoenspagina's van de club (`sc Heerenveen in het seizoen 2015/16 (mannen)`), en die leest de import niet voor wedstrijden.
+  De acht gemiste strafschoppen die daar op Wikipedia staan, staan op de eigen seizoenspagina's van de club (`sc Heerenveen in het seizoen 2015/16 (mannen)`), en die leest de import niet voor wedstrijden, wel voor de verslagen (zie hieronder).
 - De kant volgt uit het veld, zoals bij een doelpunt: `ours` is waar als de speler in het veld van sc Heerenveen staat.
 - Een strafschop in een strafschoppenserie (`penalties1` en `penalties2`) is er geen, en een wedstrijd zonder score krijgt er geen.
 - Een minuut die geen minuut van een wedstrijd is (0, of meer dan 150) laat de import leeg, zonder de rest van de wedstrijd te blokkeren.
@@ -1224,7 +1224,12 @@ De site toont ze nog niet; dat is #2190.
 - De rijen van een wedstrijd zijn wat de pagina nu zegt (`storePenaltyMisses` in [`src/store-penalty-misses.ts`](src/store-penalty-misses.ts)).
   Zijn ze gelijk aan wat er staat, dan blijven ze en houden ze hun persoon; anders vervangt de import ze allemaal.
   Een wijziging die wacht op een besluit is er niet: een gemiste strafschop raakt de uitslag niet.
-- Een wedstrijd met een verslag (een rij in `match_appearances`) heeft geen rij in `match_penalty_misses`: een rij die hij had, verdwijnt, en de gemiste of gestopte strafschoppen staan in `match_incidents`.
+- Een wedstrijd met een verslag (een rij in `match_appearances`) heeft onze gemiste of gestopte strafschoppen in `match_incidents`, en geen rij van ons in `match_penalty_misses`: een rij die hij had, verdwijnt.
+  Heeft het verslag spelers van de tegenstander, dan geldt hetzelfde voor de tegenstander.
+  Heeft het die niet, dan blijven de rijen van de tegenstander (#2209).
+- De opstellingen van 2014/15 tot en met 2016/17 (zie _De opstellingen van Wikipedia_) hebben geen tegenstander.
+  Die stap bewaart de gemiste strafschoppen van de tegenstander uit de seizoenspagina van de club, bij elke wedstrijd met een verslag zonder spelers van de tegenstander (`storeLineupMisses`).
+  Een speler zonder link houdt de naam van zijn regel en heeft geen pagina, en een minuut na de negentigste zonder verlenging is extra tijd.
   Een wedstrijd waarvan de redactie de doelpunten wijzigde (`goals_edited`) houdt zijn rijen, en een wedstrijd waarvan de doelpunten niet te lezen zijn (`goalsProblem`) ook.
   Een pagina die lijkt op een wijziging van de hele pagina (zie _Veel wijzigingen tegelijk_) schrijft geen rijen.
 - De persoon komt uit dezelfde stap als bij een doelpunt van een tegenstander (zie _De personen van de doelpuntenmakers_), voor een strafschop van beide kanten.
@@ -2247,10 +2252,11 @@ pnpm run import:season 2025/26
   Twee uitslagen die de kruistabel eerder verkeerd vulde, zet ze goed met een lijst (`oldSiteResultCorrections` in [`src/old-site-result-corrections.ts`](src/old-site-result-corrections.ts), #1637): Ajax thuis op 28 oktober 2006 van 1-0 naar 0-2, en Ajax uit op 4 maart 2007 van 0-4 naar 1-0.
   Een regel geldt alleen zolang de wedstrijd nog de foute uitslag heeft, en alleen als het programma de goede uitslag heeft; een uitslag van de redactie blijft staan, en een tweede run verandert niets.
   De stap `matches` van `import:old-site` maakt zo'n uitslag niet weer leeg.
-- Voor 2014/15, 2015/16 en 2016/17 leest ze als laatste de pagina `Sc Heerenveen in het seizoen <seizoen> (mannen)` en maakt ze van elke wedstrijd met een opstelling een verslag met de bron `Wikipedia` (`importWikipediaLineups` in [`src/import-wikipedia-lineups.ts`](src/import-wikipedia-lineups.ts), `readLineups` in [`src/read-lineups.ts`](src/read-lineups.ts), #2203).
+- Voor 2014/15, 2015/16 en 2016/17 leest ze daarna de pagina `Sc Heerenveen in het seizoen <seizoen> (mannen)` en maakt ze van elke wedstrijd met een opstelling een verslag met de bron `Wikipedia` (`importWikipediaLineups` in [`src/import-wikipedia-lineups.ts`](src/import-wikipedia-lineups.ts), `readLineups` in [`src/read-lineups.ts`](src/read-lineups.ts), #2203).
   Een wedstrijd is gekoppeld op de dag, de tegenstander en thuis of uit.
   Het verslag heeft onze basisspelers, de invallers, de aanvoerder, de wissels, de kaarten en onze gemiste strafschoppen, en de formatie uit de linies, die de stap omdraait van rechts naar links naar links naar rechts.
   Van de tegenstander heeft het niets, en de bank kent het niet: alleen wie inviel staat erin.
+  De gemiste strafschoppen van de tegenstander staan er naast, in `match_penalty_misses` (#2209, zie _De gemiste strafschoppen_).
   Een naam die niet precies op één speler van het seizoen past (met de lijst `lineupAliases` in de code), laat de wedstrijd zonder verslag, met de naam in het logboek.
   De rugnummers komen uit de selectie.
   Het verslag is `klaar` als de regels van een verslag geen fout vinden en de stap niets wegliet, anders `bezig` met de reden in het logboek.

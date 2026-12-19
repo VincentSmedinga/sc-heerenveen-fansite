@@ -2086,7 +2086,8 @@ export type NewMatchGoal = typeof matchGoals.$inferInsert
  * minute when the page has one, and the reason as the page writes it (`gepakt`, `naast`). The
  * import replaces the rows of a match at every read, as it does the goals. A match with a
  * report has its missed penalties in `match_incidents` and no row here, so the card
- * Strafschoppen counts one penalty once. A penalty of a shoot-out is no row.
+ * Strafschoppen counts one penalty once; only those of an opponent without players in the
+ * report are a row here (#2209). A penalty of a shoot-out is no row.
  */
 export const matchPenaltyMisses = mysqlTable(
   'match_penalty_misses',

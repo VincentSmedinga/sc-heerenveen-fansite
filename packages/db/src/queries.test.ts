@@ -2072,6 +2072,26 @@ describe('the matches and the table of a season', () => {
       expect((await listAllMatches(database.db)).flatMap((match) => match.missedPenalties)).toHaveLength(4)
     })
 
+    it('counts the rows of the opponent beside a report without players of them (#2209)', async () => {
+      await database.db.insert(matches).values(await withClubs(database.db, madeUpMatches(now)))
+
+      const rows = await database.db.select().from(matches)
+      const matchId = rows.find((row) => row.round === 'Speelronde 1')!.id
+
+      await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+      await database.db
+        .insert(matchAppearances)
+        .values({ matchId, ours: true, place: 1, sourceName: 'Eigen speler', starter: true })
+      await database.db
+        .insert(matchPenaltyMisses)
+        .values([true, false].map((ours) => ({ createdAt: now, matchId, name: 'Testnemer', ours })))
+
+      const season = await listSeasonMatches(database.db, '2026/27')
+
+      // Ours is only in the report, which names none.
+      expect(season.find((match) => match.round === 'Speelronde 1')?.missedPenalties).toEqual([{ ours: false }])
+    })
+
     it('gives a cup match its extra time and its shoot-out from the side of sc Heerenveen', async () => {
       await database.db.insert(matches).values(await withClubs(database.db, madeUpMatches(now)))
 
