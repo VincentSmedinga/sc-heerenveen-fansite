@@ -82,7 +82,7 @@ export const PickList = ({ className, groups, ...props }: PickListProps) => (
           </legend>
           {group.error ? (
             <Text className="hf-field-error" id={errorId}>
-              <span className="hf-visually-hidden">Fout:</span> {group.error}
+              {`Fout: ${group.error}`}
             </Text>
           ) : null}
           <div className="hf-pick-list-rows">

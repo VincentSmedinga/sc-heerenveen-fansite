@@ -53,10 +53,9 @@ describe('QuizQuestion', () => {
   it('shows its own error in words and ties it to the group', () => {
     render(<QuizQuestion {...props} error="Kies een antwoord bij vraag 3." />)
     const group = screen.getByRole('group')
-    const error = screen.getByText('Kies een antwoord bij vraag 3.')
+    const error = screen.getByText('Fout: Kies een antwoord bij vraag 3.')
 
     expect(group.getAttribute('aria-describedby')).toBe(error.closest('p')?.id)
-    expect(within(error.closest('p') as HTMLElement).getByText('Fout:')).toBeTruthy()
   })
 
   describe('after it is checked', () => {

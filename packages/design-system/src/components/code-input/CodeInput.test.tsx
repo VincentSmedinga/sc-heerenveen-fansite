@@ -66,7 +66,7 @@ describe('CodeInput', () => {
 
     expect(field().getAttribute('aria-invalid')).toBe('true')
     expect(field().getAttribute('aria-describedby')).toContain('code-error')
-    expect(screen.getByText('Fout:')).toBeTruthy()
+    expect(screen.getByText('Fout:', { exact: false })).toBeTruthy()
   })
 
   it('passes the attributes on to the field', () => {

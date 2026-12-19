@@ -94,7 +94,7 @@ export const QuizQuestion = ({
           <legend className="hf-quiz-question-text">{question}</legend>
           {error ? (
             <Text className="hf-field-error" id={errorId}>
-              <span className="hf-visually-hidden">Fout:</span> {error}
+              {`Fout: ${error}`}
             </Text>
           ) : null}
           <div className="hf-quiz-question-answers">

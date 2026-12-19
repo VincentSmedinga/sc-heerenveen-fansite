@@ -74,7 +74,7 @@ describe('the form of the colour of a club', () => {
     await waitFor(() => expect(screen.getByText(/Nu: #00a651, gekozen door de redactie\./u)).toBeTruthy())
     await waitFor(() => expect(screen.getByRole('button', { name: /Opslaan/u }).hasAttribute('disabled')).toBe(false))
     save()
-    await waitFor(() => expect(screen.getByText('Dat is geen kleur.')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('Fout: Dat is geen kleur.')).toBeTruthy())
 
     expect(screen.getByText(/Nu: #00a651, gekozen door de redactie\./u)).toBeTruthy()
   })
@@ -85,6 +85,6 @@ describe('the form of the colour of a club', () => {
 
     await waitFor(() => expect(document.activeElement?.id).toBe('eigen-kleur'))
     expect(screen.getByRole<HTMLInputElement>('textbox', { name: /Eigen kleur/u }).value).toBe('rood')
-    expect(screen.getByText('Dat is geen kleur.')).toBeTruthy()
+    expect(screen.getByText('Fout: Dat is geen kleur.')).toBeTruthy()
   })
 })
