@@ -1400,7 +1400,6 @@
 - **Later:** sinds 26 november 2026 zoekt de import eerst op Wikipedia naar de namen die deze regels niet kunnen koppelen, en geeft hij de passende regels direct hun persoon (#1678); zie _Een artikel past alleen als Wikidata de club in dat seizoen noemt_ in `importer.md`.
 - **Later:** sinds 23 november 2026 kijkt `linkOpponentPersons` eerst naar de selectie van de club (`club_squad_players`, #1542): een naam die daar precies staat, met een persoon, geeft die persoon, ook als meer personen die naam dragen.
   Staan er in de selectie twee spelers met die naam en verschillende personen, dan geldt de selectie niet en gaat het verder met de regels hierboven.
-- **Later:** sinds 19 december 2026 krijgt ook een naam die alleen in een tussennaam verschilt van precies één persoon die persoon (#2204); zie _Een tegenstander krijgt zijn persoon ook als alleen een tussennaam verschilt_.
   De telling heeft er een uitkomst bij, `squad`, en de import schrijft die alleen in het logboek als ze groter is dan nul.
 - **Later:** sinds 17 december 2026 geeft `linkOpponentGoals` een doelpunt van een tegenstander met een `wikipedia_page` en zonder persoon de persoon van die pagina: eerst die van `person_pages`, anders die wier artikel het is (#918).
   Dat gebeurt in de gewone import, vóór de regels van de tegenstander, en in elke `import:season`, voor elk seizoen en elke bron.
@@ -1408,6 +1407,7 @@
   Een persoon die later ontstond in een andere stap, zoals de zoekstap van #1678, bereikte hem pas bij de volgende run van dat seizoen: zo bleven 23 doelpunten van 2006/07 zonder persoon.
   Een doelpunt met een persoon, een eigen doelpunt, een doelpunt van een wedstrijd met `goals_edited` en een titel van de Engelse Wikipedia blijven zoals ze zijn, en de regel maakt geen persoon.
   `pnpm run import:status` noemt per seizoen hoeveel doelpunten van tegenstanders geen persoon hebben, met hoeveel een pagina hebben, hoeveel alleen een achternaam.
+- **Later:** sinds 19 december 2026 krijgt ook een naam die alleen in een tussennaam verschilt van precies één persoon die persoon (#2204); zie _Een tegenstander krijgt zijn persoon ook als alleen een tussennaam verschilt_.
 
 ## Personen van tegenstanders komen alleen uit Wikipedia en Wikidata
 
