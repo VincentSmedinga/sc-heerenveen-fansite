@@ -1,0 +1,42 @@
+== Wedstrijden ==
+===Oefenwedstrijden===
+{|
+| [[Drachten]] || 1 - 0
+|}
+===Eredivisie===
+{|
+|- valign=top style="background-color:blue;"
+| align=center width=20% | <span style="color:white;">'''1e speelronde'''</span>
+| align=right width=20% | <span style="color:white;">'''sc Heerenveen'''</span>
+| align=center width=12% | <span style="color:white;">'''1 – 2 (1 – 1)'''</span>
+| width=20% | <span style="color:white;">'''FC Dordrecht'''</span>
+| <span style="color:white;">'''Opstelling sc Heerenveen:'''</span>
+|- valign=top
+| align=center | ''za. 9 augustus 2014''<br>Aanvangstijd: 18:30 uur<br>Plaats: [[Heerenveen (plaats)|Heerenveen]]<br>[[Abe Lenstra Stadion]]<br>Toeschouwers: 22.900<br><br>Scheidsrechter:<br>[[Reinold Wiedemeijer]]
+| align=right | [[Hakim Ziyech]] {{Goal|14}}
+| align=center | 1 - 0<br>1 - 1 <br>1 - 2
+| <br>{{Goal|44}} [[Giovanni Korte]]<br>{{Goal|81}} [[Joris van Overeem]]
+|Nordfeldt; Marzo, Buijs, van Aken, Raitala; de Roon {{aanvoerder}}, Ziyech, van den Berg; Slagveer (54' Wildschut), Uth (54' Dalgaard), Sinkgraven (75' Thorsby)
+
+{{Gele kaart|37}} de Roon <br> {{Gele kaart|73}} Ziyech
+
+|- valign=top style="background-color:blue;"
+| align=center width=20% |<span style="color:white;"> '''2e speelronde'''</span>
+| align=right width=20% |<span style="color:white;"> '''Feyenoord'''</span>
+| align=center width=12% |<span style="color:white;"> '''1 - 1 (0 - 0)'''</span>
+| width=20% |<span style="color:white;"> '''sc Heerenveen'''</span>
+|<span style="color:white;"> '''Opstelling sc Heerenveen:'''</span>
+|- valign=top
+| align=center | '' vr. 15 augustus 2014''<br>Aanvangstijd: 20:00 uur<br>Plaats: [[Rotterdam]]<br>[[De Kuip]]<br>Toeschouwers: 42.500<br><br>Scheidsrechter:<br>[[Richard Liesveld]]
+| align=right | <br>[[Mitchell te Vrede]] {{Goal|70}}
+| align=center | 0 - 1<br>1 - 1
+| {{Goal|67}} [[Hakim Ziyech]]
+|Nordfeldt; Marzo, Buijs, van Aken, van Anholt; de Roon {{aanvoerder}}, Ziyech (83' Wildschut), van den Berg; Slagveer (87' Schmidt), Uth (67' Raitala), Sinkgraven
+
+{{Rode kaart|13|13',60}} van den Berg
+
+|}
+== Statistieken ==
+===Eredivisie===
+{|
+|}

@@ -1,6 +1,7 @@
 import type { LineUpMatch, ReportedPlayerName, SeasonLineUps } from '@fansite/db/match-reports'
 import type { Competition } from '@fansite/db/schema'
 
+import { wikipediaReportSource } from '@fansite/db/schema'
 import { describe, expect, it } from 'vitest'
 
 import { centenaryBookReportSource, placeLabels, seasonPitchFigures } from './season-pitch'
@@ -277,5 +278,13 @@ describe('placeLabels', () => {
       'Aanvallende middenvelder 2 van 2',
       'Aanvaller',
     ])
+  })
+})
+
+describe('the line-ups of Wikipedia (#2203)', () => {
+  it('count in "Wie stond waar?", as their lines run from left to right', () => {
+    const found = figuresOf(times(5, { formation: '4-3-3', source: wikipediaReportSource }))
+
+    expect(found?.pitch).toBeDefined()
   })
 })

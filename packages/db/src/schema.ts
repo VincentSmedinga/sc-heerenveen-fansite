@@ -2905,6 +2905,21 @@ export const oldSiteReportSource = 'Oude fansite'
 export const statsApiReportSource = 'TheStatsAPI'
 
 /**
+ * The `source` of a report that the import of a season makes from the line-ups on the page of
+ * the season on the Dutch Wikipedia (#2203). The page names that page in its credit, and says
+ * under our substitutes that we don't know who stayed on the bench until the editors save it.
+ */
+export const wikipediaReportSource = 'Wikipedia'
+
+/**
+ * Whether a report does not know who sat on the bench and stayed there: that of the line-ups of
+ * Wikipedia (#2203), which name the substitutes who came on only, until the editors save it.
+ */
+export function reportBenchUnknown({ savedBy, source }: { savedBy: null | number; source: null | string }) {
+  return source === wikipediaReportSource && savedBy === null
+}
+
+/**
  * Whether our formation of a report is derived from the lines of the players of the old
  * fansite (#899) and the editors haven't saved the report: an estimate to check.
  */
@@ -2931,8 +2946,9 @@ export function reportPlacesUnknown({ savedBy, source }: { savedBy: null | numbe
 
 /**
  * The report of a played match: who played, who came on, the cards, the assists and the missed
- * penalties, which the Dutch Wikipedia does not give. We keep it ourselves, by typing over what
- * we can check. One row for each match, and it goes with the match. The rest of the report is
+ * penalties, which the Dutch Wikipedia mostly does not give. We keep it ourselves, by typing
+ * over what we can check; the import of 2014/15 to 2016/17 reads our line-ups from it
+ * (#2203). One row for each match, and it goes with the match. The rest of the report is
  * in `match_appearances`, `match_substitutions`, `match_cards`, `match_incidents` and
  * `match_shootout_kicks`, and the
  * goals are those of `match_goals`, which point to the players of the report. There is one row

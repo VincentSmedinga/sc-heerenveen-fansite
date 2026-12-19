@@ -599,6 +599,25 @@ describe('the command', () => {
   })
 })
 
+describe('the line-ups on the page of a season (#2203)', () => {
+  const lineups = readFileSync(new URL('./fixtures/wikipedia-lineups-2014-15.wiki', import.meta.url), 'utf8')
+
+  it('are read by the import of the season', async () => {
+    const title = 'Sc Heerenveen in het seizoen 2014/15 (mannen)'
+    const server = await startServer({
+      '/robots.txt': reply(200, '', { 'Content-Type': 'text/plain' }),
+      [pageUrl('', title)]: reply(200, lineups, wiki),
+    })
+
+    servers.push(server)
+
+    const { lines } = await runCommand(server, '2014/15')
+
+    expect(server.paths()).toContain(pageUrl('', title))
+    expect(lines.join('\n')).toContain('Line-ups 2014/15: 0 written')
+  })
+})
+
 describe('a season of the archive of the Fansite without a page with matches (#1637)', () => {
   const noPage = (season: string) =>
     `Matches ${season}: no matches page for this season, the matches come from the archive of the Fansite`

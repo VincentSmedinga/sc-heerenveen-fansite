@@ -12114,3 +12114,22 @@
 - **Waarom:** in beide gevallen staat er een schatting die alleen de redactie kan bevestigen, en met een eigen kolom zie je per seizoen hoeveel er nog na te kijken is.
   Zonder melding leidt het teken naar een formulier dat niet zegt wat er na te kijken is.
 - **Alternatieven:** alleen de verslagen van TheStatsAPI (een veel kortere lijst, maar de afgeleide formaties blijven onzichtbaar); een teken in de kolom Verslag (mengt nakijken met ontbrekende verslagen); een eigen pagina zoals Afwijkende formaties (staat los van het overzicht); ook in de lijst met wedstrijden (deze verslagen zijn van oudere seizoenen); alleen de kolom, zonder melding.
+
+## Bij een verslag van Wikipedia zegt de wedstrijdpagina dat we de bank niet kennen
+
+- **Datum:** 19 december 2026
+- **Besluit:** zolang een verslag de bron `Wikipedia` heeft en niet is opgeslagen, staat onder onze wissels "Wie op de bank bleef, weten we niet." (#2203).
+  Het verslag kan `klaar` zijn en telt dan mee.
+- **Waarom:** de wissels en kaarten die er zijn, bepalen wie speelde en hoe lang.
+  De zin voorkomt dat een ontbrekende lijst op een lege bank lijkt.
+- **Alternatieven:** niets zeggen; het verslag `bezig` houden.
+
+## De seizoenspagina van een verslag van Wikipedia komt uit de bron van het verslag, niet uit `wikipedia_pages`
+
+- **Datum:** 19 december 2026
+- **Besluit:** de wedstrijdpagina voegt bij een verslag met de bron `Wikipedia` de pagina `Sc Heerenveen in het seizoen <seizoen> (mannen)` aan de bronvermelding toe.
+  Zolang de redactie het verslag niet opsloeg, is de tijd van lezen die van het opslaan door de import, daarna die van de andere pagina's van het seizoen.
+  Er staat geen regel "Bron: Wikipedia.", ook niet na het opslaan door een redacteur.
+- **Waarom:** de tekst van de opstelling blijft van die pagina (CC BY-SA 4.0), ook na het opslaan.
+  Een rij in `wikipedia_pages` met een eigen soort vraagt een migratie, en die soort noemt de pagina dan op elke pagina van het seizoen.
+- **Alternatieven:** een nieuwe soort in `wikipedia_pages` met een migratie; de pagina als gewone regel "Bron:" noemen.

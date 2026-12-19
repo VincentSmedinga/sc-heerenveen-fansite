@@ -1,4 +1,4 @@
-import { oldSiteReportSource, statsApiReportSource } from '@fansite/db/schema'
+import { oldSiteReportSource, statsApiReportSource, wikipediaReportSource } from '@fansite/db/schema'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
@@ -81,6 +81,25 @@ describe('a report of TheStatsAPI, whose order of players says nothing about pla
 
     expect(html).not.toContain(sentence)
     expect(html).toContain('hf-match-pitch-field')
+  })
+})
+
+describe('a report of the line-ups of Wikipedia, which names no bench (#2203)', () => {
+  const sentence = 'Wie op de bank bleef, weten we niet.'
+
+  it('says so by our substitutes, once', () => {
+    const html = pageOf({ savedBy: null, source: wikipediaReportSource })
+
+    expect(html.split(sentence)).toHaveLength(2)
+    expect(html.indexOf(sentence)).toBeGreaterThan(html.indexOf('hf-match-substitutes-group'))
+  })
+
+  it('does not say so once the editors saved the report', () => {
+    expect(pageOf({ savedBy: 3, source: wikipediaReportSource })).not.toContain(sentence)
+  })
+
+  it('does not say so for a report of another source', () => {
+    expect(pageOf({ savedBy: null, source: statsApiReportSource })).not.toContain(sentence)
   })
 })
 

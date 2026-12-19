@@ -1,7 +1,7 @@
 import type { ReportedMatch, ReportedPersonName, ReportedPlayerName, ReportPhase } from '@fansite/db/match-reports'
 import type { MatchHeaderFact, MatchPlayerName } from '@fansite/design-system'
 
-import { reportFormationDerived, reportPlacesUnknown } from '@fansite/db/schema'
+import { reportBenchUnknown, reportFormationDerived, reportPlacesUnknown } from '@fansite/db/schema'
 import { capitaliseName } from '@fansite/shared/player-name'
 
 import type { MatchPageData } from './match-page'
@@ -36,6 +36,7 @@ export function matchPageDataOf(
       match.afterNinetyFor !== null && match.afterNinetyAgainst !== null
         ? { against: match.afterNinetyAgainst, for: match.afterNinetyFor }
         : null,
+    benchUnknown: reportBenchUnknown(stored.report),
     cards: stored.cards.map((card) => ({
       kind: card.kind,
       minute: card.minute,

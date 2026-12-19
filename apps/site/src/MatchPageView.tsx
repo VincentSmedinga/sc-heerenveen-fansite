@@ -206,6 +206,7 @@ function Substitutes({
   const our = (
     <MatchSubstitutes
       bench={built.bench.ours}
+      benchUnknown={data.benchUnknown}
       extraTime={data.extraTime}
       headingLevel={headingLevel}
       ours

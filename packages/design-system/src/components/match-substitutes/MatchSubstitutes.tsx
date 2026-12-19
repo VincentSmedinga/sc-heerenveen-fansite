@@ -40,6 +40,12 @@ export type MatchSubstitutesProps = Omit<ComponentPropsWithoutRef<'section'>, 'c
    */
   bench?: readonly MatchBenchPlayer[] | undefined
   /**
+   * Whether we don't know who stayed on the bench of this team. The sentence "Wie op de bank
+   * bleef, weten we niet." then stands under the substitutes, so a missing list "Op de bank"
+   * doesn't look like an empty bench.
+   */
+  benchUnknown?: boolean | undefined
+  /**
    * The colour of the opponent's club as `#rrggbb`: the discs are filled with it. Without it,
    * and for sc Heerenveen, they look as they do without it.
    */
@@ -126,7 +132,8 @@ const Line = ({ children, href }: { children: ReactNode; href: string | undefine
  * on the pitch, without the quiet track under it) and his name. When he scored, his goals
  * follow the name on the same line, each as an icon with its minute, after a dot. Under
  * that, in small letters, is the substitution: the icon "erin", the minute and "voor <name>".
- * A team without substitutes says "Geen wissels." Under them, when some players on the bench
+ * A team without substitutes says "Geen wissels." With `benchUnknown` it says under them that
+ * we don't know who stayed on the bench. Under them, when some players on the bench
  * did not come on, is the list "Op de bank": a label in small letters and a line for each
  * player with his shirt number and name, without a disc, a ring or minutes, since he did not
  * play. Each list has a name for a screen reader and one sentence for each line
@@ -136,6 +143,7 @@ const Line = ({ children, href }: { children: ReactNode; href: string | undefine
  */
 export const MatchSubstitutes = ({
   bench = [],
+  benchUnknown = false,
   className,
   colour,
   extraTime = false,
@@ -201,6 +209,7 @@ export const MatchSubstitutes = ({
           ))}
         </ul>
       )}
+      {benchUnknown ? <p className="hf-meta hf-match-substitutes-none">Wie op de bank bleef, weten we niet.</p> : null}
       {bench.length === 0 ? null : (
         <div className="hf-match-substitutes-bench">
           <p aria-hidden="true" className="hf-meta hf-match-substitutes-bench-label">

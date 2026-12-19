@@ -331,3 +331,27 @@ describe('the bench that did not come on', () => {
     expect(withEmpty.container.textContent).not.toContain('Op de bank')
   })
 })
+
+describe('the sentence about a bench we do not know', () => {
+  const sentence = 'Wie op de bank bleef, weten we niet.'
+  const render_ = (benchUnknown?: boolean) =>
+    render(
+      <MatchSubstitutes
+        benchUnknown={benchUnknown}
+        headingLevel={3}
+        ours
+        substitutes={[kuipers]}
+        team="sc Heerenveen"
+      />,
+    )
+
+  it('is plain text under the substitutes, so a screen reader reads it too', () => {
+    const { getByText } = render_(true)
+
+    expect(getByText(sentence).closest('[aria-hidden]')).toBeNull()
+  })
+
+  it('is not there when we know the bench', () => {
+    expect(render_().queryByText(sentence)).toBeNull()
+  })
+})
