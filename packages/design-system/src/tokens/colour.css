@@ -155,7 +155,7 @@
 
     /*
      * A disabled Button: a quiet grey fill with muted grey text. The text reaches 4,85:1 in
-     * light and 5,10:1 in dark (Button.test.tsx).
+     * light and 5,10:1 in dark (button-disabled-css.test.ts).
      */
     --hf-colour-background-button-disabled: light-dark(var(--hf-colour-grey-200), var(--hf-colour-grey-800));
     --hf-colour-text-on-button-disabled: light-dark(var(--hf-colour-grey-600), var(--hf-colour-grey-400));
