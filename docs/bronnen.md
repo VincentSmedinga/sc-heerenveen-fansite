@@ -1339,7 +1339,7 @@ De pagina's met voorwaarden van de makers hebben we niet gelezen.
 
 ### De Bestuurskamer
 
-- **Domein:** `audiohuis.com`, de maker waar het kanaal van de feed naar verwijst
+- **Domein:** `audiohuis.com`, de maker waar het kanaal van de feed naar verwijst.
   Niet `omny.fm`, waar de afleveringen staan: dat domein is van Omroep Abe en een domein staat maar één keer in het register.
 - **Soort:** podcast van FC Afkicken, waarin vier bestuurders uit het betaalde voetbal praten over hun werk; een van hen is Ferry de Haan, de algemeen directeur van sc Heerenveen.
   Elke week, met een zomerstop van juni tot half augustus.
