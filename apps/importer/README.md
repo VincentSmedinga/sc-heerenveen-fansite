@@ -2476,7 +2476,7 @@ De reader werkt zo (zie _Een wedstrijd onder Inhaalronde telt voor de ronde waar
 - De schutters bij de strafschoppen en de stand bij de rust bewaart hij niet: alleen de score zoals Wikipedia die in `score` heeft, met of de wedstrijd in verlenging ging, de stand na 90 minuten als de pagina die geeft en de score van de strafschoppen.
 - De reden van een puntenaftrek bewaart hij niet: Wikipedia geeft die alleen in een voetnoot.
 - De uurlijkse import leest geen opstellingen, kaarten of wissels.
-  Alleen `pnpm run import:season` leest voor 2014/15 tot en met 2016/17 onze opstellingen (zie _Een afgelopen seizoen_).
+  Onze opstellingen van 2014/15 tot en met 2016/17 leest alleen de import van een afgelopen seizoen, met `import:season` of `import:seasons` (zie _Een afgelopen seizoen_).
   Assists leest geen import van Wikipedia.
 - Andere seizoenen leest hij niet in de uurlijkse import (alleen `pnpm run import:season` leest een afgelopen seizoen), en wedstrijden van andere teams van de club ook niet.
   De uitzondering is het seizoen dat net voorbij is, in juli en augustus (zie _Het seizoen dat net voorbij is_).
