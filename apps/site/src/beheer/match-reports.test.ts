@@ -25,6 +25,7 @@ import {
   playerSeasonStats,
   playerStatDifferences,
   squadCompleteness,
+  statsApiReportSource,
 } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { asc, eq, inArray } from 'drizzle-orm'
@@ -268,6 +269,22 @@ describe('a report after a name is changed (#1697)', () => {
 
     expect(await savedAgain(values, screen)).toEqual({ status: 'unchanged' })
     expect([await lines(), await scorers()]).toEqual(before)
+  })
+
+  it.each([
+    ['TheStatsAPI', { formationOurs: null, source: statsApiReportSource }],
+    ['the archive', { formationOurs: '4-3-3', source: oldSiteReportSource }],
+  ])('confirms the places of a report of %s with a save that changes nothing (#2201)', async (_, unchecked) => {
+    await save(report())
+    await database.db.update(matchReports).set({ ...unchecked, savedBy: null })
+
+    const screen = (await findReportScreen(database.db, matchId, t1))!
+    const values = valuesOfReport(screen.report, screen.goals, screen.squad, screen.match)
+    const plan = checkReportForm(values, contextOf(screen)).plan!
+
+    expect(await saveReport(database.db, userId, matchId, plan, t1)).toEqual({ status: 'saved' })
+    expect((await readMatchReport(database.db, matchId))?.report).toMatchObject({ ...unchecked, savedBy: userId })
+    expect(await saveReport(database.db, userId, matchId, plan, t1)).toEqual({ status: 'unchanged' })
   })
 
   it('saves two players of the opponent whose persons have one name, as they are', async () => {

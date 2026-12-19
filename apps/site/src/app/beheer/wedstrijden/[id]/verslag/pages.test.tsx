@@ -9,6 +9,7 @@ import {
   matchQuotes,
   matchReports,
   type NewMatch,
+  oldSiteReportSource,
   players,
   statsApiReportSource,
 } from '@fansite/db/schema'
@@ -269,6 +270,20 @@ describe('the report screen', () => {
     await database.db.update(matchReports).set({ savedBy: userId }).where(eq(matchReports.matchId, matchId))
 
     expect(await page(matchId)).not.toContain('is een schatting')
+  })
+
+  it('says to check the places of a derived formation of the archive until an editor saves (#2201)', async () => {
+    await store()
+    await database.db
+      .update(matchReports)
+      .set({ formationOurs: '4-3-3', savedBy: null, source: oldSiteReportSource })
+      .where(eq(matchReports.matchId, matchId))
+
+    expect(await page(matchId)).toContain('De formatie is afgeleid uit het archief van de Fansite')
+
+    await database.db.update(matchReports).set({ savedBy: userId }).where(eq(matchReports.matchId, matchId))
+
+    expect(await page(matchId)).not.toContain('Plaatsen nakijken')
   })
 
   it('says "Controleer" and shows the error when the result changed after the report was klaar', async () => {

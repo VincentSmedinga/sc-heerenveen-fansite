@@ -77,7 +77,7 @@ export function personGapRow(person: PersonGaps, back: string): DataTableTextRow
 }
 
 /** The line above a table that explains the letters of the headers and the signs. */
-export const gapLegend = `${gapColumns.map(({ letter, name }) => `${letter} ${name}`).join(', ')}. Een getal: zoveel ontbreekt. ?: ontbreekt. …: niet af. Leeg: compleet.`
+export const gapLegend = `${gapColumns.map(({ letter, name }) => `${letter} ${name}`).join(', ')}. Een getal: zoveel ontbreekt. ?: ontbreekt. …: niet af. !: nakijken. Leeg: compleet.`
 
 const dayFormat = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 const longDayFormat = new Intl.DateTimeFormat('nl-NL', {
@@ -138,7 +138,7 @@ export function matchGapRow(match: MatchGaps, back: string): DataTableTextRow {
 
 /** Where a gap of a match is filled in: the part of the form, or the report. */
 function gapPath(match: MatchGaps, column: GapColumn, back: string) {
-  if (column === 'opstelling' || column === 'verslag') {
+  if (column === 'opstelling' || column === 'plaatsen' || column === 'verslag') {
     return reportPath(match.id)
   }
   if (column === 'wacht') {
@@ -164,6 +164,8 @@ function gapWords(column: GapColumn, gap: Gap) {
       return many ? 'gegevens ontbreken' : 'gegeven ontbreekt'
     case 'opstelling':
       return 'opstelling ontbreekt'
+    case 'plaatsen':
+      return 'plaatsen nakijken'
     case 'stadion':
       return 'stadion ontbreekt'
     case 'uitslag':
