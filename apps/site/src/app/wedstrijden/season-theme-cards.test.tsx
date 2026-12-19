@@ -1886,6 +1886,8 @@ describe('the card Strafschoppen of a season', () => {
     const html = await render()
 
     expect(section(html, 'strafschoppen')).toContain('Geen strafschoppen')
-    expect(section(html, 'strafschoppen')).toContain('We hebben geen informatie over gemiste strafschoppen.')
+    expect(section(html, 'strafschoppen')).toContain(
+      'Een gemiste strafschop kennen we alleen als Wikipedia of een verslag hem noemt.',
+    )
   })
 })

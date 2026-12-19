@@ -6127,6 +6127,16 @@
 - **Later:** zie _Korte paren staan ook op een telefoon naast elkaar_ in `designsysteem.md` (30 november 2026).
   De twee getallen staan nu naast elkaar.
 - **Later:** zie _Cijfers is zes themapagina's in de balk van Wedstrijden_ (#1812): de kaart staat op de themapagina Doelpunten, op het zachte vlak, zonder groep.
+- **Later:** 19 december 2026: de kaart toont nu ook de gemiste strafschoppen (#2190), in plaats van wat onder **Gemist en gestopt** staat.
+  Onder de benutte getallen staan "Voor ons, gemist" en "Tegen ons, gemist", alleen als er in het bereik minstens een gemiste strafschop is, en zonder percentage.
+  Een gestopte en een gemiste strafschop tellen allebei als gemist.
+  Een wedstrijd met een verslag telt die van het verslag (`match_incidents`), een wedstrijd zonder verslag die van Wikipedia (`match_penalty_misses`).
+  Een verslag is er als er een opstelling is (`match_appearances`), ook met de status `bezig`, anders dan bij de kaart Formaties.
+  Zo doet de import het ook, die bij zo'n wedstrijd de rijen van Wikipedia weghaalt, en telt de kaart geen strafschop twee keer.
+  De regel onder de kaart zegt: "Een gemiste strafschop kennen we alleen als Wikipedia of een verslag hem noemt. Er zijn er in werkelijkheid meer."
+  - **Vorm:** een wedstrijd van `listSeasonMatches` en `listAllMatches` draagt `missedPenalties`, een lijst met per strafschop alleen de kant (`ours`), zoals de doelpunten een lijst zijn.
+    De kaart telt ze met dezelfde keuze van competitie als de rest, en de namen, de minuten en de redenen blijven in de database.
+    Het veld is optioneel in het type, omdat de andere lijsten van wedstrijden (van een club, van Zoeken) het niet vullen.
 
 ## Wedstrijden · Cijfers linkt de cijfers naar de wedstrijden erachter in Zoeken
 

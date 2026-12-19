@@ -40,13 +40,28 @@ const matches = [
   match([goal(true, false)], { goalsAgainst: 1, goalsFor: 1, penaltiesAgainst: 3, penaltiesFor: 4 }),
 ]
 
+const none = { against: 0, for: 0 }
+
 describe('matchPenaltiesOf', () => {
+  it('counts the missed penalties of every played match of the choice, with and without its goals', () => {
+    const missed = [
+      match([goal(true, true)], { missedPenalties: [{ ours: true }, { ours: false }] }),
+      match([], { goalsAgainst: 2, goalsFor: 1, missedPenalties: [{ ours: false }] }),
+      match([], { competition: 'KNVB Beker', missedPenalties: [{ ours: true }] }),
+      match([], { missedPenalties: [{ ours: true }], status: 'scheduled' }),
+      match([goal(true, false)], { missedPenalties: [] }),
+    ]
+
+    expect(matchPenaltiesOf(missed, 'all').missed).toEqual({ against: 2, for: 2 })
+    expect(matchPenaltiesOf(missed, 'league').missed).toEqual({ against: 2, for: 1 })
+  })
+
   it('counts the penalties scored for and against us in the played matches whose goals we know', () => {
-    expect(matchPenaltiesOf(matches, 'all')).toEqual({ against: 1, for: 3, known: 3, played: 4 })
+    expect(matchPenaltiesOf(matches, 'all')).toEqual({ against: 1, for: 3, known: 3, missed: none, played: 4 })
   })
 
   it('follows the choice of competition', () => {
-    expect(matchPenaltiesOf(matches, 'league')).toEqual({ against: 1, for: 1, known: 2, played: 3 })
+    expect(matchPenaltiesOf(matches, 'league')).toEqual({ against: 1, for: 1, known: 2, missed: none, played: 3 })
   })
 
   it('counts nothing for a match that is not played, and has no penalties in a 0–0', () => {
@@ -54,6 +69,7 @@ describe('matchPenaltiesOf', () => {
       against: 0,
       for: 0,
       known: 1,
+      missed: none,
       played: 1,
     })
   })
