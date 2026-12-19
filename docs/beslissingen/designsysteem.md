@@ -7744,7 +7744,7 @@
   Zonder die keuze verandert er niets.
   - **De grens:** `short` (een rij met een paar velden) staat vanaf 28 rem op één regel, `long` vanaf 48 rem, naar de breedte van de tabel zelf.
   - **De namen:** de kolomnamen staan één keer boven de rijen, alleen voor het oog (`aria-hidden`).
-    Elk veld houdt zijn eigen label met de rij erin, dat op één regel alleen voor een schermlezer is.
+    Elk veld houdt zijn eigen label met de rij erin, dat op één regel alleen voor een schermlezer is, behalve bij een gedeelde plek.
   - **Gedeelde plek:** een kolom met `shared` heeft geen eigen plek en geen naam erboven; haar veld deelt de plek van de kolom ernaast.
     Zo'n veld houdt ook op één regel zijn zichtbare label (WCAG 3.3.2), dus die rij is hoger dan de andere.
     Zo is er bij "Andere speler" plaats voor het rugnummer en de naam.

@@ -164,8 +164,8 @@
   }
 
   /*
-   * The names of the columns stand above the rows only where a row is one line. A long name over
-   * a narrow column, such as "Blessuretijd", breaks with a hyphen (see the decision).
+   * The names of the columns stand above the rows only where a row is one line. A long name
+   * over a narrow column, such as "Blessuretijd", breaks with a hyphen (see the decision).
    */
   .hf-input-table-list {
     display: grid;
