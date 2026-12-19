@@ -49,6 +49,8 @@ async function addMatch() {
   const [match] = await database.pool.query<ResultSetHeader>(
     "INSERT INTO matches (competition, round, season, match_date, kickoff_at, opponent, club_id, home, status, goals_for, goals_against) VALUES ('Eredivisie', 'Speelronde 1', '2026/27', '2026-08-08', '2026-08-08 16:45:00', 'NEC', (SELECT id FROM clubs WHERE slug = 'nec'), 1, 'played', 1, 0)",
   )
+  // These rows say nothing about `place` (#1937), which the schema of today requires.
+  await database.pool.query('ALTER TABLE match_appearances ALTER COLUMN IF EXISTS place SET DEFAULT 1')
   await database.pool.query("INSERT INTO match_reports (match_id, status) VALUES (?, 'klaar')", [match.insertId])
 
   const [coach] = await database.pool.query<ResultSetHeader>(
