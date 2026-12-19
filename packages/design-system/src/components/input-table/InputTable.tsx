@@ -31,10 +31,10 @@ export type InputTableColumn = {
    */
   required?: boolean
   /**
-   * For a table with `oneLine`: the column has no room and no name of its own there. Where its
-   * field is shown, it shares the room of the column next to it, such as a shirt number that
-   * only some rows need. Its error starts with the name of the column. Where the table is
-   * narrow, it has its label in view, as any column.
+   * For a table with `oneLine`: the column has no room and no name of its own above the rows.
+   * Where its field is shown, it shares the room of the column next to it and keeps its label
+   * in view, such as a shirt number that only some rows need. Its error starts with the name of
+   * the column. Where the table is narrow, it is a column like any other.
    */
   shared?: boolean
   /**
@@ -163,7 +163,7 @@ const lowerFirst = (name: string) => name.charAt(0).toLowerCase() + name.slice(1
  *
  * With `oneLine`, a wide table has each row on one line under the names of the columns, and
  * the error of a field stands above its row. The names above are for the eye only: every field
- * keeps its full label for a screen reader.
+ * keeps its full label for a screen reader, and a field of a `shared` column shows it too.
  */
 export const InputTable = ({
   add,

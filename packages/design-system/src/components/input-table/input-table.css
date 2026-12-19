@@ -10,7 +10,7 @@
  *
  * A table with `oneLine` (hf-input-table-one-line) has no boxes: lines separate its rows, and
  * from 28rem (`short`) or 48rem (`long`) every row is one line under the names of the columns,
- * with its labels for a screen reader only.
+ * with its labels for a screen reader only, but for the fields of a shared column.
  *
  * The table elements get another `display`. Some screen readers then drop the table from the
  * page. That costs nothing here, because every field has a full label of its own, with the name
@@ -275,7 +275,7 @@
 
     /* One line: the number, the fields of both lines and the buttons share it. */
     .hf-input-table-one-line-short tr {
-      align-items: center;
+      align-items: flex-end;
       border: 0;
       display: flex;
       flex-wrap: wrap;
@@ -292,12 +292,12 @@
 
     /* The number, the columns and the buttons are as wide in every row as above the rows. */
     .hf-input-table-one-line-short :is(tbody th, .hf-input-table-names-number) {
-      align-self: center;
+      align-self: flex-end;
       flex: 0 0 1.5rem;
     }
 
     .hf-input-table-one-line-short :is(td.hf-input-table-action, .hf-input-table-names-action) {
-      align-self: center;
+      align-self: flex-end;
       flex: 0 0 var(--hf-size-control);
     }
 
@@ -316,6 +316,13 @@
       min-inline-size: 0;
     }
 
+    /* A narrow field with its label in view is as wide as that label. */
+    .hf-input-table-one-line-short .hf-input-table-narrow.hf-input-table-shared {
+      flex-basis: auto;
+      inline-size: min-content;
+      min-inline-size: 3.75rem;
+    }
+
     /* Of the width of the table, so it is the same in every row, whatever its choices are. */
     .hf-input-table-one-line-short .hf-input-table-natural {
       flex: 0 0 clamp(7rem, 26cqi, 11rem);
@@ -328,7 +335,7 @@
       visibility: hidden;
     }
 
-    .hf-input-table-one-line-short .hf-input-table-item .hf-field {
+    .hf-input-table-one-line-short .hf-input-table-item:not(.hf-input-table-shared) .hf-field {
       gap: 0;
       grid-template-columns: minmax(0, 1fr);
     }
@@ -342,8 +349,11 @@
       white-space: nowrap;
     }
 
-    /* The name above says what a field is: its label is for a screen reader only. */
-    .hf-input-table-one-line-short .hf-input-table-item :is(.hf-field-label, legend) {
+    /*
+     * The name above says what a field is: its label is for a screen reader only. A field of a
+     * shared column has no name above it, so its label stays in view.
+     */
+    .hf-input-table-one-line-short .hf-input-table-item:not(.hf-input-table-shared) :is(.hf-field-label, legend) {
       block-size: 1px;
       clip-path: inset(50%);
       inline-size: 1px;
@@ -368,7 +378,7 @@
 
     /* One line: the number, the fields of both lines and the buttons share it. */
     .hf-input-table-one-line-long tr {
-      align-items: center;
+      align-items: flex-end;
       border: 0;
       display: flex;
       flex-wrap: wrap;
@@ -385,12 +395,12 @@
 
     /* The number, the columns and the buttons are as wide in every row as above the rows. */
     .hf-input-table-one-line-long :is(tbody th, .hf-input-table-names-number) {
-      align-self: center;
+      align-self: flex-end;
       flex: 0 0 1.5rem;
     }
 
     .hf-input-table-one-line-long :is(td.hf-input-table-action, .hf-input-table-names-action) {
-      align-self: center;
+      align-self: flex-end;
       flex: 0 0 var(--hf-size-control);
     }
 
@@ -409,6 +419,13 @@
       min-inline-size: 0;
     }
 
+    /* A narrow field with its label in view is as wide as that label. */
+    .hf-input-table-one-line-long .hf-input-table-narrow.hf-input-table-shared {
+      flex-basis: auto;
+      inline-size: min-content;
+      min-inline-size: 3.75rem;
+    }
+
     /* Of the width of the table, so it is the same in every row, whatever its choices are. */
     .hf-input-table-one-line-long .hf-input-table-natural {
       flex: 0 0 clamp(7rem, 26cqi, 11rem);
@@ -421,7 +438,7 @@
       visibility: hidden;
     }
 
-    .hf-input-table-one-line-long .hf-input-table-item .hf-field {
+    .hf-input-table-one-line-long .hf-input-table-item:not(.hf-input-table-shared) .hf-field {
       gap: 0;
       grid-template-columns: minmax(0, 1fr);
     }
@@ -435,8 +452,11 @@
       white-space: nowrap;
     }
 
-    /* The name above says what a field is: its label is for a screen reader only. */
-    .hf-input-table-one-line-long .hf-input-table-item :is(.hf-field-label, legend) {
+    /*
+     * The name above says what a field is: its label is for a screen reader only. A field of a
+     * shared column has no name above it, so its label stays in view.
+     */
+    .hf-input-table-one-line-long .hf-input-table-item:not(.hf-input-table-shared) :is(.hf-field-label, legend) {
       block-size: 1px;
       clip-path: inset(50%);
       inline-size: 1px;

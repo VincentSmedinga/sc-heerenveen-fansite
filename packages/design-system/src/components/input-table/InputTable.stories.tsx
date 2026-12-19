@@ -42,7 +42,7 @@ const meta = preview.meta({
     oneLine: {
       control: 'inline-radio',
       description:
-        'Zet elke rij op één regel waar de tabel breed genoeg is, met de namen van de kolommen één keer erboven. `"short"` is voor een rij met een paar velden, zoals een speler, `"long"` voor een rij met veel velden, zoals een doelpunt. Een kolom met `shared: true` heeft dan geen eigen plek: haar veld deelt de plek van de kolom ernaast.',
+        'Zet elke rij op één regel waar de tabel breed genoeg is, met de namen van de kolommen één keer erboven. `"short"` is voor een rij met een paar velden, zoals een speler, `"long"` voor een rij met veel velden, zoals een doelpunt. Een kolom met `shared: true` heeft dan geen eigen plek en geen naam erboven: haar veld deelt de plek van de kolom ernaast en houdt zijn label.',
       options: ['short', 'long'],
       table: { type: { summary: '"long" | "short"' } },
     },
@@ -162,7 +162,7 @@ export const OneLine = meta.story({
     docs: {
       description: {
         story:
-          'Een opstelling met een fout, een lange naam en velden die alleen bij een andere speler horen. De fout staat boven haar rij.',
+          'Een opstelling met een fout, een lange naam en velden die alleen bij een andere speler horen. Die velden houden hun label. De fout staat boven haar rij.',
       },
     },
     layout: 'padded',

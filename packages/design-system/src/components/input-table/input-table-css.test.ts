@@ -32,4 +32,11 @@ describe('input-table.css', () => {
       '.hf-input-table-one-line-long .hf-input-table-names',
     ])
   })
+
+  it('keeps the label of a field of a shared column in view', () => {
+    const hiding = [...css.matchAll(/([^{}]+)\{[^{}]*clip-path[^{}]*\}/gu)].map((rule) => rule[1]?.trim() ?? '')
+
+    expect(hiding).toHaveLength(2)
+    expect(hiding.every((selector) => selector.includes(':not(.hf-input-table-shared)'))).toBe(true)
+  })
 })

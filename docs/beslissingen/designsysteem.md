@@ -7746,6 +7746,7 @@
   - **De namen:** de kolomnamen staan één keer boven de rijen, alleen voor het oog (`aria-hidden`).
     Elk veld houdt zijn eigen label met de rij erin, dat op één regel alleen voor een schermlezer is.
   - **Gedeelde plek:** een kolom met `shared` heeft geen eigen plek en geen naam erboven; haar veld deelt de plek van de kolom ernaast.
+    Zo'n veld houdt ook op één regel zijn zichtbare label (WCAG 3.3.2), dus die rij is hoger dan de andere.
     Zo is er bij "Andere speler" plaats voor het rugnummer en de naam.
     Elk van die velden houdt zijn eigen naam voor een schermlezer, en zijn foutmelding begint met de naam van de kolom.
     Een ander verborgen veld houdt zijn plek, zodat de kolommen onder hun namen blijven.
