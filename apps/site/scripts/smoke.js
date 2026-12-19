@@ -1414,7 +1414,7 @@ await withEmptyDatabase((database) =>
     assert.match(wayOf(goalsHtml, 'scorers-link-heading')[1], /Naar de doelpuntenmakers$/)
     assert.match(goalsHtml, /<div class="hf-donut-chart-with-tables"><div class="hf-donut-chart-group/)
     assert.match(goalsHtml, /<div class="hf-donut-chart-table hf-flow"><div class="hf-table-container hf-table-scroll"/)
-    assert.match(goalsHtml, /We hebben geen informatie over gemiste strafschoppen\./)
+    assert.match(goalsHtml, /Een gemiste strafschop kennen we alleen als Wikipedia of een verslag hem noemt\./)
     // Doelpunten in een wedstrijd (#1823): the chart with two bars on each of five places, and
     // its table with the same two squares in the headers as the legend.
     const inAMatch = /id="doelpunten-in-een-wedstrijd".*?<\/section>/s.exec(goalsHtml)?.[0] ?? ''
