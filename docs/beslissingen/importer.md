@@ -328,6 +328,7 @@
 - **Alternatieven:** alle vier, zoals het issue vroeg; twee daarvan kunnen we niet lezen of niet goed koppelen.
   Of Omrop Fryslân om toestemming en een feed met alleen clubafleveringen vragen; dat kan later, buiten dit issue.
 - **Later:** de Sportcast staat sinds 17 november 2026 wel in het register, gelezen met de YouTube Data API, en met elke aflevering in plaats van alleen die over de club (#18); zie _De Sportcast komt als podcast uit de YouTube Data API_ en _We tonen elke aflevering van de Sportcast_.
+- **Later:** sinds 19 december 2026 staat ook De Bestuurskamer in het register, met elke aflevering (#2213); zie _We nemen De Bestuurskamer met elke aflevering_.
 
 ## Geen artwork van een podcast
 
@@ -376,6 +377,7 @@
   De seed bewaart de tekst; de importer leest hem niet bij elke run, dus een wijziging van de maker komt er pas als iemand de seed bijwerkt.
 - **Alternatieven:** de beschrijving in eigen woorden, zoals eerder bedacht; dat staat verder van wat de maker over zichzelf zegt.
   Of de beschrijving uit de feed bij elke run overnemen; dat vraagt een lezer voor het kanaal van de feed en overschrijft wat in het register staat.
+- **Later:** de tekst van De Bestuurskamer is langer dan 300 tekens, dus in het register staat alleen de eerste zin, letterlijk en zonder de HTML (#2213).
 
 ## `/podcasts` is één lijst met een filter, en de URL's hebben een slug
 
@@ -5892,3 +5894,27 @@
 - **Besluit:** `import:season` koppelt de personen (`linkOpponentGoals`) als laatste, na de opstellingen (#2209).
 - **Waarom:** zo krijgt een rij die de opstellingen schrijven haar persoon in dezelfde run, en verandert een tweede import niets.
 - **Alternatieven:** de stap tweemaal draaien (een dubbele regel in het logboek).
+
+## We nemen De Bestuurskamer met elke aflevering
+
+- **Datum:** 19 december 2026
+- **Besluit:** we nemen De Bestuurskamer met elke aflevering, zonder relevantiefilter (#2213).
+- **Waarom:** de algemeen directeur van sc Heerenveen is een van de vaste stemmen.
+  Het filter op de titel zou 53 van de 54 afleveringen weglaten.
+  Dit is, net als bij de Sportcast, een uitzondering op de regel dat een podcast bijna helemaal over de club gaat.
+- **Alternatieven:** het filter `club` (1 aflevering); de podcast niet toevoegen.
+
+## We nemen de feed van De Bestuurskamer ondanks de voorwaarden
+
+- **Datum:** 19 december 2026
+- **Besluit:** we nemen de feed ondanks de voorwaarden van Omny Studio en Audiohuis (#2213).
+- **Waarom:** het is een openbare RSS-feed die `robots.txt` ons laat lezen, we tonen alleen titel en link en sturen de luisteraar naar de maker.
+  Vraagt de maker ons te stoppen, dan zetten we de bron meteen uit.
+- **Alternatieven:** eerst toestemming vragen aan FC Afkicken.
+
+## We nemen De Derde Helft niet
+
+- **Datum:** 19 december 2026
+- **Besluit:** we nemen De Derde Helft van Tonny Media niet (#2213).
+- **Waarom:** het is een podcast over de hele Eredivisie: 1 van de 585 titels noemt sc Heerenveen, en 21 afleveringen noemen de club in de titel of de beschrijving.
+- **Alternatieven:** elke aflevering tonen; alleen de afleveringen over de club, met een nieuw filter op de beschrijving.

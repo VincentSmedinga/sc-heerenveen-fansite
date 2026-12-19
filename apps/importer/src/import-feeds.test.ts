@@ -3119,6 +3119,56 @@ describe('importing a podcast', () => {
   })
 })
 
+describe('importing De Bestuurskamer, the way the register has it', () => {
+  const sample = readFileSync(new URL('./fixtures/bestuurskamer-sample.xml', import.meta.url), 'utf8')
+  const bestuurskamerRun = new Date('2026-12-19T12:00:00Z')
+
+  /** The feed of De Bestuurskamer as the seed registers it, pointed at the test server. */
+  async function bestuurskamerFeed(origin: string) {
+    await seedSources(database.db)
+
+    const [row] = await database.db
+      .select({ id: feeds.id })
+      .from(feeds)
+      .innerJoin(sources, eq(feeds.sourceId, sources.id))
+      .where(eq(sources.slug, 'de-bestuurskamer'))
+
+    await database.db
+      .update(feeds)
+      .set({ url: `${origin}/rss/` })
+      .where(eq(feeds.id, row?.id ?? 0))
+
+    return storedFeed(row?.id ?? 0)
+  }
+
+  it('takes every episode as relevant, with the page of the episode and not the MP3 file', async () => {
+    const server = await serve(sample)
+    const feed = await bestuurskamerFeed(server.origin)
+
+    expect(feed.filter).toBe('none')
+
+    const report = await importFeed(database.db, fetcherFor(servers), feed, bestuurskamerRun)
+
+    expect(report).toMatchObject({ added: 3, skipped: [] })
+    expect((await itemsInDatabase()).map((row) => [row.title, row.relevance, row.url])).toEqual([
+      [
+        'Zo ging het bij een verzonnen bestuur | De verzonnen bestuurskamer',
+        'relevant',
+        'https://speler.test/shows/verzonnen/een',
+      ],
+      [
+        'Dit gebeurde er precies bij de verzonnen derby | S2E17',
+        'relevant',
+        'https://speler.test/shows/verzonnen/twee',
+      ],
+      ['De winterstop, met een verzonnen gast', 'relevant', 'https://speler.test/shows/verzonnen/drie'],
+    ])
+    expect(JSON.stringify(await itemsInDatabase())).not.toMatch(
+      /mp3|shownotes|intro|images\.maker|Een verzonnen maker/u,
+    )
+  })
+})
+
 describe('a feed with very many items', () => {
   it('is stored in batches, and a second run makes no duplicates', async () => {
     const server = await serve(feedWith(...Array.from({ length: 1200 }, (_, index) => entry(`g${index}`))))
