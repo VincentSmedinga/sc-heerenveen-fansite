@@ -432,13 +432,19 @@ function ReportCredit({
   editorSources: Awaited<ReturnType<typeof getEditorSources>>
   reported: ReportedMatch
 }) {
-  const { savedAt, source } = reported.stored.report
+  const { savedAt, savedBy, source } = reported.stored.report
   // The line-up of Wikipedia comes from the page of the season, which the credit names too
   // (#2203), also after the editors saved the report: it is still the text of that page.
   const seasonPage = `Sc Heerenveen in het seizoen ${data.season} (mannen)`
+  // `savedAt` is when the import read the page, until an editor saves the report: then it must
+  // not pass for a time of reading, and the page takes that of the other pages.
+  const seasonPageReadAt =
+    savedBy === null || data.pages.length === 0
+      ? savedAt
+      : new Date(Math.max(...data.pages.map((page) => page.readAt.getTime())))
   const pages =
     source === wikipediaReportSource && !data.pages.some((page) => page.title === seasonPage)
-      ? [...data.pages, { kind: 'matches' as const, language: 'nl', readAt: savedAt, title: seasonPage }]
+      ? [...data.pages, { kind: 'matches' as const, language: 'nl', readAt: seasonPageReadAt, title: seasonPage }]
       : data.pages
   // The sources that the credit below already names.
   const creditedBelow = [null, oldSiteReportSource, statsApiReportSource, wikipediaReportSource]

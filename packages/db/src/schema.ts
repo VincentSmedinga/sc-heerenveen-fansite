@@ -2946,8 +2946,9 @@ export function reportPlacesUnknown({ savedBy, source }: { savedBy: null | numbe
 
 /**
  * The report of a played match: who played, who came on, the cards, the assists and the missed
- * penalties, which the Dutch Wikipedia does not give. We keep it ourselves, by typing over what
- * we can check. One row for each match, and it goes with the match. The rest of the report is
+ * penalties, which the Dutch Wikipedia mostly does not give. We keep it ourselves, by typing
+ * over what we can check; the import of 2014/15 to 2016/17 reads our line-ups from it
+ * (#2203). One row for each match, and it goes with the match. The rest of the report is
  * in `match_appearances`, `match_substitutions`, `match_cards`, `match_incidents` and
  * `match_shootout_kicks`, and the
  * goals are those of `match_goals`, which point to the players of the report. There is one row

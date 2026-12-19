@@ -159,6 +159,17 @@ const appearancesOf = (matchId: number) =>
     .orderBy(asc(matchAppearances.id))
 
 describe('the line-ups of Wikipedia (#2203)', () => {
+  it('stores a minute after the 90th as added time', async () => {
+    await addSquad('2014/15', squad1415)
+    const matchId = await dordrecht()
+
+    await run('2014/15', page('2014-15').replace("(75' Thorsby)", "(92' Thorsby)"))
+
+    expect(
+      await database.db.select().from(matchSubstitutions).where(eq(matchSubstitutions.matchId, matchId)),
+    ).toContainEqual(expect.objectContaining({ minute: 90, stoppageMinutes: 2 }))
+  })
+
   it('asks for nothing for another season', async () => {
     const { asked, fetcher } = fetcherOf(page('2014-15'))
 

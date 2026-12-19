@@ -588,6 +588,20 @@ describe('the page of a match', () => {
     expect(plain(html)).toContain('CC BY-SA 4.0')
   })
 
+  it('does not take the save of an editor for the time Wikipedia was read (#2203)', async () => {
+    const reported = reportedMatch()
+
+    reported.stored.report.source = wikipediaReportSource
+    reported.stored.report.savedAt = new Date('2031-01-01T12:00:00Z')
+    reported.stored.report.savedBy = 1
+    vi.mocked(getPublicReport).mockResolvedValue(reported)
+
+    const html = await render()
+
+    expect(plain(html)).toContain(`Sc Heerenveen in het seizoen ${matchData.season} (mannen)`)
+    expect(html).not.toContain('2031-01-01')
+  })
+
   it('names no source for the records when the report has none: they are ours', async () => {
     const reported = reportedMatch()
 
