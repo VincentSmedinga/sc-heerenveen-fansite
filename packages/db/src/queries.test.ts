@@ -2038,12 +2038,12 @@ describe('the matches and the table of a season', () => {
 
       const [taker] = await database.db
         .insert(matchAppearances)
-        .values({ matchId: reported, ours: false, sourceName: 'Testnemer', starter: true })
+        .values({ matchId: reported, ours: false, place: 1, sourceName: 'Testnemer', starter: true })
         .$returningId()
 
       const [ourTaker] = await database.db
         .insert(matchAppearances)
-        .values({ matchId: reported, ours: true, sourceName: 'Eigen nemer', starter: true })
+        .values({ matchId: reported, ours: true, place: 1, sourceName: 'Eigen nemer', starter: true })
         .$returningId()
 
       await database.db.insert(matchIncidents).values([
