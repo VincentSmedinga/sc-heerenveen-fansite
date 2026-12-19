@@ -112,6 +112,7 @@ describe('the line-ups in a 4-3-3 from the database', () => {
     await database.db
       .insert(matchReports)
       .values({ formationOurs: formation, matchId: insertId, status: 'klaar', ...origin })
+    // Added from the last to the first, so the ids say the opposite of the places (#1937).
     await database.db.insert(matchAppearances).values([
       ...Array.from({ length: starters }, (_nothing, index) => ({
         matchId: insertId,
@@ -119,7 +120,7 @@ describe('the line-ups in a 4-3-3 from the database', () => {
         place: index + 1,
         sourceName: `Speler ${index + 1}`,
         starter: true,
-      })),
+      })).toReversed(),
       ...Array.from({ length: bench }, (_nothing, index) => ({
         matchId: insertId,
         ours: true,

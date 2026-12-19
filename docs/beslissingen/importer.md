@@ -2866,6 +2866,7 @@
   Een verslag waarvan volgorde en lijnen kloppen krijgt een formatie voor onze ploeg, en een tweede run volgt een andere afleiding ook naar leeg.
 - **Later:** zie _De import kiest niet wie eruit gaat als het archief het niet zegt, en een correctielijst vult het aan_.
   De volgorde in het bestand telt nog bij meer kandidaten vóór het einde van de wedstrijd, en bij evenveel kandidaten als invallers op het einde.
+- **Later:** zie _De importer van het archief houdt de rij van een speler, ook als zijn naam anders gespeld is_ (4 december 2026): een speler van ons wordt eerst op zijn rij in `players` gevonden, en pas dan op team en naam.
 
 ## Het controleverslag van de oude fansite is een opdracht die niets schrijft
 
