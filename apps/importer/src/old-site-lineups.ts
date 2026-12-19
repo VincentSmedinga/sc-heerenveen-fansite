@@ -272,16 +272,14 @@ async function storeReport(
 
   // The players, changed in place. A player of ours is matched by his row in `players` first,
   // so a row whose stored name was spelled another way keeps its id and its events (#1937);
-  // the rest, and the opponent, by team and name. The place of a player is his order in the
-  // archive within his team.
-  const counts = { opponent: 0, ours: 0 }
+  // the rest, and the opponent, by team and name.
   const wantedRows = wanted.appearances.map((one) => ({
     key: appearanceKey(one.ours, one.name),
     row: {
       captain: false,
       matchId,
       ours: one.ours,
-      place: one.ours ? ++counts.ours : ++counts.opponent,
+      place: one.place,
       playerId: one.playerKey === null ? null : (playerIds.get(one.playerKey) ?? null),
       shirtNumber: null,
       sourceName: one.name,

@@ -2,7 +2,6 @@ import type { LineUpMatch, LineUpPlayer, SeasonLineUps } from '@fansite/db/match
 import type { Competition } from '@fansite/db/schema'
 import type { SeasonPitchPlace, SeasonPitchStarter, SeasonPitchTablePlace } from '@fansite/design-system'
 
-import { oldSiteReportSource } from '@fansite/db/schema'
 import { parseFormation } from '@fansite/design-system'
 
 import { type CompetitionChoice, competitionChoices, countsFor, leagueLabel } from './competition'
@@ -14,14 +13,10 @@ import { nameOfPlayer } from './report-view'
 // each place of the formation, counted from the line-ups of one season.
 
 /**
- * The line-ups of the book for the centenary of the club (#1919). Like those of the archive of
- * the Fansite they give the line of a player, not whether he stood left or right, so they don't
- * count.
+ * The line-ups of the book for the centenary of the club (#1919). They give the line of a
+ * player, not whether he stood left or right, so they don't count.
  */
 export const centenaryBookReportSource = '100 jaar vv & sc Heerenveen (2020)'
-
-/** The sources of which a line-up doesn't say who stood where. */
-const sourcesWithoutPlaces: ReadonlySet<string> = new Set([centenaryBookReportSource, oldSiteReportSource])
 
 /** With fewer counted matches than this there is no pitch. */
 export const fewestMatches = 5
@@ -59,7 +54,7 @@ function counted(match: LineUpMatch): CountedMatch[] {
     !match.placesUnknown &&
     rows !== null &&
     match.players.length === lineUpSize &&
-    !(match.source !== null && sourcesWithoutPlaces.has(match.source))
+    match.source !== centenaryBookReportSource
     ? [{ ...match, formation: rows.join('-') }]
     : []
 }

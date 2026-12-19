@@ -199,6 +199,7 @@ describe('the report of a match', () => {
       minuteOut: 90,
       name: ourName(0),
       ours: true,
+      place: 1,
       playerKey: `2001/02|${looseNameKey(ourName(0))}`,
       starter: true,
     })
@@ -927,7 +928,7 @@ describe('the step opstellingen', () => {
     expect(await appearanceRows()).toEqual([])
   })
 
-  it('gives each team the order of the file as places, from 1', async () => {
+  it('gives each team the order of the file as places, from 1, without a formation', async () => {
     await run([oldMatch()])
 
     const rows = await appearanceRows()
@@ -1000,6 +1001,69 @@ describe('the step opstellingen', () => {
       opponentComplete: true,
       savedBy: null,
     })
+  })
+
+  it('turns each line of our starters around, keeper first, and keeps the rest in the order of the file (#2221)', async () => {
+    const list = [
+      oldMatch({ lineup: lineup({ ours: { 10: [0, 60], 11: [60, 90] }, theirs: { 10: [0, 60], 11: [60, 90] } }) }),
+    ]
+
+    await run(list, withLines(...fourFourTwo, 'aanvaller'))
+
+    const rows = (await appearanceRows()).toSorted((a, b) => a.place - b.place)
+    const namesOf = (ours: boolean) => rows.filter((row) => row.ours === ours).map((row) => row.sourceName)
+    const backwards = [0, 4, 3, 2, 1, 8, 7, 6, 5, 10, 9, 11]
+
+    expect((await database.db.select().from(matchReports))[0]).toMatchObject({ formationOurs: '4-4-2' })
+    expect(namesOf(true)).toEqual(backwards.map(ourName))
+    expect(namesOf(false)).toEqual(Array.from({ length: 12 }, (_nothing, index) => theirName(index)))
+    expect(await importOldSiteLineups(database.db, list, withLines(...fourFourTwo, 'aanvaller'))).toMatchObject({
+      changed: 0,
+      unchanged: 1,
+    })
+  })
+
+  it('turns a report around that was stored in the order of the file, and keeps ids and events (#2221)', async () => {
+    const list = [oldMatch({ events: [...goals(), event(2, 30, { code: ourCode(1) })] })]
+    const players = withLines(...fourFourTwo)
+
+    await run(list, players)
+
+    // As an earlier run stored it: the places in the order of the file.
+    for (const row of await appearanceRows()) {
+      const index = row.ours ? Array.from({ length: 11 }, (_nothing, at) => ourName(at)).indexOf(row.sourceName) : -1
+
+      if (index >= 0) {
+        await database.db
+          .update(matchAppearances)
+          .set({ place: index + 1 })
+          .where(eq(matchAppearances.id, row.id))
+      }
+    }
+
+    const ids = (await appearanceRows()).map((row) => [row.id, row.sourceName])
+    const cards = await database.db.select().from(matchCards).orderBy(asc(matchCards.id))
+    const stored = await goalRows()
+
+    expect(await importOldSiteLineups(database.db, list, players)).toMatchObject({ changed: 1 })
+    expect((await appearanceRows()).map((row) => [row.id, row.sourceName])).toEqual(ids)
+    expect(await database.db.select().from(matchCards).orderBy(asc(matchCards.id))).toEqual(cards)
+    expect(await goalRows()).toEqual(stored)
+    expect((await appearanceRows()).find((row) => row.ours && row.sourceName === ourName(1))).toMatchObject({
+      place: 5,
+    })
+  })
+
+  it('leaves the places of a report the editors saved as they are (#2221)', async () => {
+    const list = [oldMatch()]
+    const players = withLines(...fourFourTwo)
+
+    await run(list, players)
+    await database.db.update(matchReports).set({ savedBy: adminId })
+    await database.db.update(matchAppearances).set({ place: 7 })
+
+    expect(await importOldSiteLineups(database.db, list, players)).toMatchObject({ changed: 0, skipped: 1 })
+    expect((await appearanceRows()).every((row) => row.place === 7)).toBe(true)
   })
 
   it('leaves the formation empty when the order and the lines do not agree', async () => {

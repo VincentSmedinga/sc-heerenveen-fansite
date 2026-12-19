@@ -918,7 +918,7 @@ De link staat in de balk van Spelers (zie _De balk van Spelers_).
   De nul telt alleen als hij in de basis stond, niet werd gewisseld of weggestuurd en we niets tegenkregen, ook niet in de verlenging.
 - **Wie stond waar?** (`#wie-stond-waar`, #2074) toont op onze helft van het veld wie er per plek het vaakst begon, met `SeasonPitch` uit het designsysteem, en in een uitklapblok iedereen die er begon.
   `getSeasonLineUps` (`src/season-pitch-data.ts`) leest de opstellingen van het seizoen met `readSeasonLineUps` en bewaart ze vijf minuten, en `seasonPitchFigures` (`src/season-pitch.ts`) telt ze.
-  Een opstelling telt met een verslag dat `klaar` is, een formatie die het veld kan tekenen en 11 spelers van ons, niet uit het archief van de Fansite of het jubileumboek, en alleen in de meest gespeelde formatie.
+  Een opstelling telt met een verslag dat `klaar` is, een formatie die het veld kan tekenen en 11 spelers van ons, niet uit het jubileumboek of een niet opgeslagen verslag van TheStatsAPI, en alleen in de meest gespeelde formatie.
   Met minder dan 5 zulke wedstrijden in het seizoen is er geen kaart, en met minder dan 5 in de gekozen competitie alleen de reden.
   De afbeelding van de kaart heeft het veld en de legenda, niet het uitklapblok.
   Kunnen de opstellingen niet gelezen worden, dan staat de pagina er zonder de kaart en zegt het log waarom.
