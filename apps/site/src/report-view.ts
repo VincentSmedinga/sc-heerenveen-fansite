@@ -1,7 +1,7 @@
 import type { ReportedMatch, ReportedPersonName, ReportedPlayerName, ReportPhase } from '@fansite/db/match-reports'
 import type { MatchHeaderFact, MatchPlayerName } from '@fansite/design-system'
 
-import { oldSiteReportSource, reportPlacesUnknown } from '@fansite/db/schema'
+import { reportFormationDerived, reportPlacesUnknown } from '@fansite/db/schema'
 import { capitaliseName } from '@fansite/shared/player-name'
 
 import type { MatchPageData } from './match-page'
@@ -45,10 +45,7 @@ export function matchPageDataOf(
     complete,
     extraTime: match.extraTime,
     facts,
-    formationOursDerived:
-      stored.report.formationOurs !== null &&
-      stored.report.source === oldSiteReportSource &&
-      stored.report.savedBy === null,
+    formationOursDerived: reportFormationDerived(stored.report),
     formations: { opponent: stored.report.formationOpponent, ours: stored.report.formationOurs },
     // A goal without a player is a goal of an opponent whose line-up the report doesn't have,
     // with only the name of its scorer (#1934).

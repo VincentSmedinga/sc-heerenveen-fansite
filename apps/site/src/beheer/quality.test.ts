@@ -1,6 +1,13 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { matches, stadiums } from '@fansite/db/schema'
+import {
+  adminUsers,
+  matches,
+  matchReports,
+  oldSiteReportSource,
+  stadiums,
+  statsApiReportSource,
+} from '@fansite/db/schema'
 import { readSeasonCoverage } from '@fansite/db/season-coverage'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
@@ -56,6 +63,31 @@ describe('the gaps of the matches of a season (#1163)', () => {
     expect(gaps.get(ids.unfinished)?.verslag).toEqual({ sign: '…', total: 1 })
     expect(gaps.get(ids.complete)?.verslag).toBeUndefined()
     expect(gaps.get(ids.withoutGoals)?.verslag).toEqual({ sign: '?', total: 1 })
+  })
+
+  it('has ! for places to check until an editor saves the report (#2201)', async () => {
+    const [{ insertId: userId }] = await database.db
+      .insert(adminUsers)
+      .values({ email: 'redactie@example.org', role: 'editor' })
+    const plaatsen = async (report: Partial<typeof matchReports.$inferInsert>) => {
+      await database.db
+        .update(matchReports)
+        .set({ formationOurs: null, savedBy: null, source: null, ...report })
+        .where(eq(matchReports.matchId, ids.complete))
+
+      return (await gapsOf()).get(ids.complete)?.plaatsen
+    }
+    const check = { sign: '!', total: 1 }
+
+    expect(await plaatsen({})).toBeUndefined()
+    expect(await plaatsen({ source: statsApiReportSource })).toEqual(check)
+    expect(await plaatsen({ savedBy: userId, source: statsApiReportSource })).toBeUndefined()
+    expect(await plaatsen({ formationOurs: '4-3-3', source: oldSiteReportSource })).toEqual(check)
+    expect(await plaatsen({ source: oldSiteReportSource })).toBeUndefined()
+    expect(await plaatsen({ formationOurs: '4-3-3', savedBy: userId, source: oldSiteReportSource })).toBeUndefined()
+
+    await plaatsen({})
+    await database.db.delete(adminUsers).where(eq(adminUsers.id, userId))
   })
 
   it('counts the changes that wait, and the facts that are empty', async () => {

@@ -2905,6 +2905,22 @@ export const oldSiteReportSource = 'Oude fansite'
 export const statsApiReportSource = 'TheStatsAPI'
 
 /**
+ * Whether our formation of a report is derived from the lines of the players of the old
+ * fansite (#899) and the editors haven't saved the report: an estimate to check.
+ */
+export function reportFormationDerived({
+  formationOurs,
+  savedBy,
+  source,
+}: {
+  formationOurs: null | string
+  savedBy: null | number
+  source: null | string
+}) {
+  return formationOurs !== null && source === oldSiteReportSource && savedBy === null
+}
+
+/**
  * Whether the order of the players of a report says nothing about where they stood: that of the
  * files of TheStatsAPI (#2174), until the editors save the report. Such a line-up is shown
  * without a pitch and doesn't count for the places of a season.
