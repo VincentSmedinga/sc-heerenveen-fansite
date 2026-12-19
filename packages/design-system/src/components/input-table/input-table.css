@@ -1,6 +1,6 @@
 /*
- * A table of rows of fields. Without oneLine, every row has its labels, in one or two lines of fields,
- * next to the number of the row and the button that removes it. The room is that of the
+ * A table of rows of fields. Without oneLine, every row has its labels, in one or two lines of
+ * fields, next to the number of the row and the button that removes it. The room is that of the
  * table itself, not of the window, so the table is right on any page, also in a narrow
  * column. Where the table is narrower than 40rem every row is a block, with the number and
  * the button on top and the lines under them, so nothing scrolls sideways. From 40rem the
