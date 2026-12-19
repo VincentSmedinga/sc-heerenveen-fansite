@@ -46,21 +46,26 @@ export const Disclosure = ({
   summary,
   value,
   ...props
-}: DisclosureProps) => (
-  <details
-    className={classNames('hf-disclosure', appearance !== 'default' && `hf-disclosure-${appearance}`, className)}
-    {...props}
-  >
-    <summary>
-      {summary}
-      {value !== undefined && value !== '' && (
-        <span className="hf-disclosure-value">
-          <span className="hf-visually-hidden">, </span>
-          {value}
-        </span>
-      )}
-      <Icon name="arrow-down" />
-    </summary>
-    <div className="hf-disclosure-content">{children}</div>
-  </details>
-)
+}: DisclosureProps) => {
+  const hasValue = value !== undefined && value !== ''
+
+  return (
+    <details
+      className={classNames('hf-disclosure', appearance !== 'default' && `hf-disclosure-${appearance}`, className)}
+      {...props}
+    >
+      <summary>
+        {/* Beside a value the words get a box of their own, so a word stays whole. */}
+        {hasValue ? <span className="hf-disclosure-label">{summary}</span> : summary}
+        {hasValue && (
+          <span className="hf-disclosure-value">
+            <span className="hf-visually-hidden">, </span>
+            {value}
+          </span>
+        )}
+        <Icon name="arrow-down" />
+      </summary>
+      <div className="hf-disclosure-content">{children}</div>
+    </details>
+  )
+}

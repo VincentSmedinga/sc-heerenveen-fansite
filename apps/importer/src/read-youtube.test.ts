@@ -155,6 +155,23 @@ describe('the items', () => {
     })
   })
 
+  it('leaves out an unlisted video, whether the playlist or the video says so', () => {
+    const unlisted = new Map([
+      ['aaaaaaaaaaa', { durationSeconds: 60, privacy: 'public' }],
+      ['eeeeeeeeeee', { durationSeconds: 60, privacy: 'unlisted' }],
+    ])
+
+    expect(
+      playlistItemsOf([video('aaaaaaaaaaa', 1, { privacy: 'unlisted' }), video('eeeeeeeeeee', 2)], unlisted),
+    ).toEqual({
+      items: [],
+      skipped: [
+        { position: 1, reason: 'the video is unlisted' },
+        { position: 2, reason: 'the video is unlisted' },
+      ],
+    })
+  })
+
   it('leaves out a private or deleted video, one the API does not know, one without a time, and a double', () => {
     const { items, skipped } = playlistItemsOf(
       [

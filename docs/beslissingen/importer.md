@@ -5801,6 +5801,7 @@
   Zo is geen gegeven van YouTube ouder dan een dag, ruim binnen die 30 dagen, voor hoogstens 10 punten van het quotum van 10.000 per dag bij een afspeellijst van zo'n 220 afleveringen.
   Half een afspeellijst bewaren zou een aflevering die op een volgende pagina staat laten lijken op een verwijderde.
 - **Alternatieven:** alleen de nieuwste afleveringen lezen en oude laten staan (breekt de regel van 30 dagen); het tijdstip van de ronde in een eigen kolom (een migratie voor iets wat de afleveringen al zeggen).
+- **Later:** sinds 19 december 2026 verdwijnt ook een video die verborgen wordt (zie _Een verborgen video van de Sportcast komt niet op de site_).
 
 ## De opstellingen van 2014/15 tot en met 2016/17 horen bij de import van een seizoen
 
@@ -5832,3 +5833,13 @@
 - **Besluit:** schrijft de seizoenspagina een minuut na de negentigste zoals `92` en was er geen verlenging, dan slaat de import die op als 90+2 (#2203).
 - **Waarom:** de site kent minuten na de negentigste zonder verlenging alleen als extra tijd, en het moment blijft hetzelfde.
 - **Alternatieven:** het verslag `bezig` houden tot een redacteur de minuut aanpast.
+
+## Een verborgen video van de Sportcast komt niet op de site
+
+- **Datum:** 19 december 2026
+- **Besluit:** een video die op YouTube `unlisted` is (alleen te zien met de link), komt niet op de site (#2210).
+  De import slaat hem over zoals een privévideo, ook als hij al op de site staat en pas daarna `unlisted` wordt.
+  Het logboek van de run zegt `the video is unlisted`.
+- **Waarom:** een maker die een video verbergt, wil er waarschijnlijk geen aandacht voor.
+- **Alternatieven:** zo'n video als openbaar tellen, zoals bij #18 gekozen was.
+  Nadeel van de keuze: we missen een verborgen video die de maker in een afspeellijst zette.

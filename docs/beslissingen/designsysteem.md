@@ -7689,3 +7689,15 @@
 - **Waarom:** de browser zet een `blockquote` alleen op zijn plek, en een citaat zonder bron mag niet op de site (principe 4).
   De bron hoort bij het citaat, dus de bron zit in het component en geen bezoeker of pagina kan haar vergeten.
 - **Alternatieven:** een algemeen `Quote` zonder vaste bron (de pagina zou de bron kunnen vergeten); de schermnaam als link naar het profiel (zie _Bij een citaat staat de schermnaam als gewone tekst, met een link naar het bericht_ in `site.md`).
+
+## Naast een waarde blijft een woord in de regel van een Disclosure heel
+
+- **Datum:** 19 december 2026
+- **Besluit:** heeft een `Disclosure` een waarde, dan staan de woorden van de regel in een eigen `span` met `overflow-wrap: break-word` (#2210).
+  De gekozen waarde breekt dan over meer regels, en het woord "Scheidsrechter" blijft heel.
+  Die `span` mag hoogstens de regel zijn, min de pijl, de twee tussenruimten en 2em voor de waarde.
+  Een woord dat langer is, breekt nog wel.
+  Zonder waarde verandert er niets.
+- **Waarom:** met `overflow-wrap: anywhere` op de hele regel werd het woord even hard gekrompen als de waarde.
+  De grens houdt de pijl binnen de rand bij grote tekst op een telefoon.
+- **Alternatieven:** de waarde alle overgebleven ruimte geven zonder `span` (een naam van een paar woorden werd dan een smalle kolom); de waarde op een eigen regel zetten (de pijl verhuist mee, ook als het past).
