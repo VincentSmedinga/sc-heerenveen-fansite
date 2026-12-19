@@ -1893,7 +1893,7 @@ De adressen staan als constanten in `src/beheer/quality.ts` (`matchQualityPath`)
 Bovenaan de lijst van wedstrijden staat een link naar deze pagina, en de kaart Te doen op de startpagina telt de gaten en leidt erheen.
 De pagina toont een tabel met een rij per seizoen sinds 1990/91, het nieuwste bovenaan, en een kolom voor elk deel van een wedstrijd (#1163): Uitslag, Aftrap, Doelpunten, Opstelling, Plaatsen, Verslag, Gegevens, Stadion en Wacht.
 Plaatsen (P) is een `!` bij een gespeelde wedstrijd met een verslag dat de redactie niet opsloeg en waarvan de plaatsen een schatting zijn: een verslag van TheStatsAPI (`reportPlacesUnknown`) of een formatie die uit het archief van de Fansite is afgeleid (`reportFormationDerived`) (#2201).
-De link leidt naar het verslag, dat dan de melding "Plaatsen nakijken" toont; opslaan haalt het teken en de melding weg.
+De link leidt naar het verslag, dat dan de melding "Plaatsen nakijken" toont; opslaan haalt het teken en de melding weg, ook als de redactie niets verandert.
 Stadion (S) is een `?` bij een gespeelde wedstrijd zonder stadion (#1307): de import was er niet zeker van, of de wedstrijd is neutraal, en de redactie koos er nog geen.
 Het stadion telt dus niet meer mee in Gegevens, dat alleen het aantal toeschouwers en de scheidsrechter telt.
 De link in de kolom leidt naar het deel Gegevens van de wedstrijd, waar de keuzelijst Stadion staat.
