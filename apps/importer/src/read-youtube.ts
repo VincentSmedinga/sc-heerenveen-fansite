@@ -54,9 +54,9 @@ export type VideoFacts =
     }
 
 /**
- * Makes the items of the videos of the playlist. A video that is private or deleted, that the
- * API knows no more, that has no title or no time, or whose id isn't one, is left out with the
- * reason, so it is not an item and a run removes the one we had.
+ * Makes the items of the videos of the playlist. A video that is private, unlisted or deleted,
+ * that the API knows no more, that has no title or no time, or whose id isn't one, is left out
+ * with the reason, so it is not an item and a run removes the one we had.
  */
 export function playlistItemsOf(
   videos: readonly PlaylistVideo[],
@@ -221,7 +221,10 @@ function skipReason(
   if (facts === undefined) {
     return 'the video is private or deleted'
   }
-  if (!publicPrivacy.has(video.privacy) || !publicPrivacy.has(facts.privacy)) {
+  if (video.privacy === 'unlisted' || facts.privacy === 'unlisted') {
+    return 'the video is unlisted'
+  }
+  if (video.privacy !== 'public' || facts.privacy !== 'public') {
     return 'the video is private or deleted'
   }
   if (video.publishedAt === null) {
@@ -230,9 +233,6 @@ function skipReason(
 
   return undefined
 }
-
-/** Anyone who has the link may watch these. */
-const publicPrivacy = new Set(['public', 'unlisted'])
 
 const dayInSeconds = 24 * 60 * 60
 
