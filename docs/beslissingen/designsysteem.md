@@ -2166,6 +2166,8 @@
   Een veld weghalen uit de pagina als het niet past; dan is wat de redacteur typte weg bij een vergissing.
   Een attribuut `disabled` op elk veld apart; dan moet de aanroeper het bij elk soort veld onthouden.
 - **Later:** zie _Een rij van een tabel om in te vullen kan omhoog en omlaag_ (13 november 2026): de knop naast de prullenbak is er niet meer alleen.
+- **Later:** zie _Een rij van een tabel om in te vullen kan op één regel staan_ (19 december 2026): een tabel kan kiezen voor één regel per rij, met de kolomnamen één keer erboven.
+  Zonder die keuze blijft dit besluit gelden.
 
 ## Alle tabellen gebruiken één stel afkortingen voor hun kolommen
 
@@ -3649,6 +3651,7 @@
 - **Waarom:** bij een lijst waarin de volgorde telt, zoals de spelers van een opstelling, moet de redacteur een rij kunnen verplaatsen zonder haar weg te halen en opnieuw in te vullen.
   Een knop die niets doet, is een stop voor het toetsenbord en een zin voor een schermlezer die nergens op slaat.
 - **Alternatieven:** slepen (geen toetsenbord, veel code); een veld "plaats" (de redacteur moet tellen); de knop uitschakelen bij de eerste en de laatste rij (de Tab-volgorde stopt dan op een dode knop).
+- **Later:** zie _Een rij van een tabel om in te vullen kan op één regel staan_ (19 december 2026): op één regel en in het blok van die vorm blijft de plek van een knop die er niet is leeg.
 
 ## Een rij van de opstelling loopt van links naar rechts, in de richting van de aanval
 
@@ -6328,6 +6331,7 @@
   - Een adres in lopende tekst dat geen link is, heeft geen eigen element en volgt de basis.
     Chromium breekt zo'n adres op een telefoon met grote tekst met een koppelteken af, zoals "omrop-fryslan".
     Een adres dat de redactie typt, is bijna altijd een link.
+- **Later:** zie _Een rij van een tabel om in te vullen kan op één regel staan_ (19 december 2026): de kolomnamen boven zo'n tabel hebben bij elke breedte hun eigen koppeltekens, omdat de basis niet volstaat boven een smalle kolom.
 
 ## Het open menu van een keuzelijst met de opmaak van de site toont hoogstens vijf en een halve optie
 
@@ -6436,6 +6440,7 @@
   Daardoor zag `min-content` het label niet meer, bleef de kolom 4,5 rem (72 pixels) en brak "Rugnummer" (89 pixels) midden in het woord.
   Gemeten met de tekst van de browser op 200% staat het label nu op één regel: 178 pixels, op 320 en 360 pixels breed en op een breed scherm.
 - **Alternatieven:** het label laten afbreken met een streepje bij grote tekst op een telefoon ("Rugnum-mer"); de kolom breder maken voor alle velden (een minuut heeft dat niet nodig).
+- **Later:** zie _Een rij van een tabel om in te vullen kan op één regel staan_ (19 december 2026): op één regel is een smalle kolom 3,75 rem, en breekt een lange kolomnaam met een streepje.
 
 ## Een eigen tabel voor reeksen, en een `Disclosure` zonder rand
 
@@ -7733,3 +7738,26 @@
 - **Waarom:** met `overflow-wrap: anywhere` op de hele regel werd het woord even hard gekrompen als de waarde.
   De grens houdt de pijl binnen de rand bij grote tekst op een telefoon.
 - **Alternatieven:** de waarde alle overgebleven ruimte geven zonder `span` (een naam van een paar woorden werd dan een smalle kolom); de waarde op een eigen regel zetten (de pijl verhuist mee, ook als het past).
+
+## Een rij van een tabel om in te vullen kan op één regel staan
+
+- **Datum:** 19 december 2026
+- **Besluit:** `InputTable` krijgt een compacte vorm die je per tabel aanzet, met `oneLine` (#2217).
+  Zonder die keuze verandert er niets.
+  - **De grens:** `short` (een rij met een paar velden) staat vanaf 28 rem op één regel, `long` vanaf 48 rem, naar de breedte van de tabel zelf.
+  - **De namen:** de kolomnamen staan één keer boven de rijen, alleen voor het oog (`aria-hidden`).
+    Elk veld houdt zijn eigen label met de rij erin, dat op één regel alleen voor een schermlezer is, behalve bij een gedeelde plek.
+  - **Gedeelde plek:** een kolom met `shared` heeft geen eigen plek en geen naam erboven; haar veld deelt de plek van de kolom ernaast.
+    Zo'n veld houdt ook op één regel zijn zichtbare label (WCAG 3.3.2), dus die rij is hoger dan de andere.
+    Zo is er bij "Andere speler" plaats voor het rugnummer en de naam.
+    Elk van die velden houdt zijn eigen naam voor een schermlezer, en zijn foutmelding begint met de naam van de kolom.
+    Een ander verborgen veld houdt zijn plek, zodat de kolommen onder hun namen blijven.
+  - **Fouten:** een fout staat boven haar rij, ook in het blok, en beschrijft het veld met `aria-describedby`.
+    `Field` en `RadioGroup` krijgen daarvoor `errorId`, voor een melding die ergens anders staat.
+  - **De namen boven de kolommen:** klein, halfvet als een kolomkop van een tabel, en een lange naam boven een smalle kolom, zoals "Blessuretijd", breekt af met een koppelteken.
+  - **Smal:** een blok per rij met zichtbare labels en een lijn tussen de rijen, zonder kader.
+    Bij `short` staat het nummer naast het eerste veld en staan de knoppen naast de keuze van een paar woorden.
+- **Waarom:** de labels bij elke rij maken een lijst van 25 spelers twee tot drie keer zo hoog.
+- **Nadeel:** in een smalle kolom worden lange namen op één regel afgebroken met een beletselteken.
+  De twee grenzen hebben dezelfde regels in `input-table.css`, omdat een container query geen eigen eigenschap aanneemt; een test houdt ze gelijk.
+- **Alternatieven:** de vorm voor elke tabel veranderen (raakt formulieren waar niets mis is); een nieuw onderdeel (twee tabellen om bij te houden); de foutmelding twee keer in de pagina zetten, zichtbaar boven de rij en verborgen bij het veld.

@@ -48,8 +48,11 @@ const goalRow = (goal: (typeof goals)[number], index: number, errors: boolean): 
         id: `soort-${number}`,
       },
       {
-        group: (legend) => (
+        error: errors && goal.minute === '90' ? 'Kies het team.' : undefined,
+        group: (legend, errorId) => (
           <RadioGroup
+            error={errorId === undefined && errors && goal.minute === '90' ? 'Kies het team.' : undefined}
+            errorId={errorId}
             id={`team-${number}`}
             legend={legend}
             name={`team-${number}`}
@@ -88,3 +91,77 @@ export const ExampleInputTable = ({ rows = exampleGoals(), ...props }: Partial<I
     {...props}
   />
 )
+
+/** The columns of a line-up: the number and the other name share the room of the player. */
+export const exampleLineUpColumns: InputTableColumn[] = [
+  { hideOptional: true, name: 'Rugnummer', required: false, shared: true, width: 'narrow' },
+  { name: 'Speler' },
+  { hideOptional: true, name: 'Naam van de andere speler', required: false, shared: true },
+  { name: 'Rol', width: 'natural' },
+]
+
+// Made-up players; the last one is not in the list.
+const players = [
+  { name: '1', role: 'aanvoerder' },
+  { name: '2', role: 'basis' },
+  { name: 'ander', role: 'basis' },
+  { name: '', role: 'bank' },
+] as const
+
+/** A made-up line-up, with an other player with a long name and a row without a player. */
+export const exampleLineUp = (): InputTableRow[] =>
+  players.map((player, index) => {
+    const number = index + 1
+    const other = player.name === 'ander'
+
+    return {
+      fields: [
+        {
+          control: <Input defaultValue={other ? '99' : ''} inputMode="numeric" name={`rugnummer-${number}`} />,
+          hidden: !other,
+          id: `rugnummer-${number}`,
+        },
+        {
+          control: (
+            <Select defaultValue={player.name} name={`speler-${number}`}>
+              <Select.Option value="">Kies een speler</Select.Option>
+              <Select.Option value="1">1 Sem de Vries</Select.Option>
+              <Select.Option value="2">2 Pim Bakker</Select.Option>
+              <Select.Option value="ander">Andere speler</Select.Option>
+            </Select>
+          ),
+          error: player.name === '' ? 'Kies een speler.' : undefined,
+          id: `speler-${number}`,
+        },
+        {
+          control: (
+            <Input
+              defaultValue={other ? 'Maximiliaan-Alexander van der Voorbeeldhuizen' : ''}
+              name={`naam-${number}`}
+            />
+          ),
+          hidden: !other,
+          id: `naam-${number}`,
+        },
+        {
+          control: (
+            <Select defaultValue={player.role} name={`rol-${number}`} width="natural">
+              <Select.Option value="basis">Basis</Select.Option>
+              <Select.Option value="aanvoerder">Basis (aanvoerder)</Select.Option>
+              <Select.Option value="bank">Bank</Select.Option>
+            </Select>
+          ),
+          id: `rol-${number}`,
+        },
+      ],
+      header: `Speler ${number}`,
+      mark: String(number),
+      move: {
+        ...(index > 0 ? { up: { id: `omhoog-${number}`, name: 'actie', value: `omhoog-${number}` } } : {}),
+        ...(index < players.length - 1
+          ? { down: { id: `omlaag-${number}`, name: 'actie', value: `omlaag-${number}` } }
+          : {}),
+      },
+      remove: { name: 'actie', value: `weghalen-${number}` },
+    }
+  })

@@ -1,7 +1,7 @@
 import preview from '#.storybook/preview'
 
 import { ControlsDocsPage } from '../../docs/ControlsDocsPage'
-import { exampleColumns, exampleGoals } from '../../docs/ExampleInputTable'
+import { exampleColumns, exampleGoals, exampleLineUp, exampleLineUpColumns } from '../../docs/ExampleInputTable'
 import { Form } from '../form/Form'
 import { Heading } from '../heading/Heading'
 import { Text } from '../text/Text'
@@ -39,6 +39,13 @@ const meta = preview.meta({
         'Wat de knoppen zeggen die een rij verplaatsen, voor een schermlezer en als tekst bij aanwijzen: de naam van de rij en dan dit, zoals "Speler 2 omhoog". Zonder zijn ze `Omhoog` en `Omlaag`.',
       table: { type: { summary: '{ down: string; up: string }' } },
     },
+    oneLine: {
+      control: 'inline-radio',
+      description:
+        'Zet elke rij op één regel waar de tabel breed genoeg is, met de namen van de kolommen één keer erboven. `"short"` is voor een rij met een paar velden, zoals een speler, `"long"` voor een rij met veel velden, zoals een doelpunt. Een kolom met `shared: true` heeft dan geen eigen plek en geen naam erboven: haar veld deelt de plek van de kolom ernaast en houdt zijn label.',
+      options: ['short', 'long'],
+      table: { type: { summary: '"long" | "short"' } },
+    },
     removeLabel: {
       description:
         'Wat de knop zegt die een rij weghaalt, voor een schermlezer en als tekst bij aanwijzen: de naam van de rij en dan dit, zoals "Doelpunt 2 weghalen". De knop zelf is een prullenbak.',
@@ -56,6 +63,7 @@ const meta = preview.meta({
       description: {
         component: [
           'Een tabel om in te vullen, voor een lijst waarin de redacteur steeds hetzelfde invult, zoals de doelpunten van een wedstrijd. Elk veld heeft zijn eigen label, met de rij erin voor een schermlezer.',
+          'Kies de compacte vorm, `oneLine`, voor een lange lijst op een breed scherm, zoals een opstelling: dan staat elke rij op één regel en staan de namen van de kolommen er één keer boven. Waar de tabel te smal is, heeft elk veld weer zijn eigen label.',
           'Het werkt ook zonder JavaScript: de knoppen om een rij toe te voegen, weg te halen of te verplaatsen zijn verzendknoppen. Zet de tabel in een `Form`, onder een kop die zegt wat erin staat.',
         ].join('\n'),
       },
@@ -133,6 +141,49 @@ export const WithHiddenField = meta.story({
     docs: {
       description: {
         story: 'Bij het eerste doelpunt past het veld voor de speler niet: het is niet te zien en gaat niet mee.',
+      },
+    },
+    layout: 'padded',
+  },
+  render,
+})
+
+export const OneLine = meta.story({
+  args: {
+    add: { label: 'Speler toevoegen', name: 'actie', value: 'toevoegen' },
+    caption: 'Opstelling en bank Testclub',
+    columns: exampleLineUpColumns,
+    moveLabels: { down: 'Omlaag', up: 'Omhoog' },
+    oneLine: 'short',
+    rows: exampleLineUp(),
+  },
+  name: 'Elke rij op één regel',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Een opstelling met een fout, een lange naam en velden die alleen bij een andere speler horen. Die velden houden hun label. De fout staat boven haar rij.',
+      },
+    },
+    layout: 'padded',
+  },
+  render: (args) => (
+    <Form className="hf-flow" onSubmit={(event) => event.preventDefault()}>
+      <Heading appearance={3} level={2}>
+        Opstelling en bank Testclub
+      </Heading>
+      <InputTable {...args} />
+    </Form>
+  ),
+})
+
+export const OneLineLong = meta.story({
+  args: { oneLine: 'long', rows: exampleGoals(true) },
+  name: 'Elke lange rij op één regel',
+  parameters: {
+    docs: {
+      description: {
+        story: 'Een rij met veel velden, zoals een doelpunt, staat pas op één regel als de tabel breder is.',
       },
     },
     layout: 'padded',

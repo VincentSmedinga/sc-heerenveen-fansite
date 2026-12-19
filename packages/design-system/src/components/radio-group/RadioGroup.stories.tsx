@@ -16,6 +16,11 @@ const options = [
 const meta = preview.meta({
   argTypes: {
     error: { description: 'Wat er mis is met het antwoord, en hoe je het goed maakt. Zonder `error` is er geen fout.' },
+    errorId: {
+      control: false,
+      description:
+        'De `id` van een foutmelding die ergens anders staat, zoals boven een rij van een tabel, voor een groep zonder `error`.',
+    },
     hideOptional: { description: 'Laat "(niet verplicht)" weg uit de legenda van een groep die niet verplicht is.' },
     hint: { description: 'Extra uitleg onder de legenda, als gewone tekst.' },
     id: {

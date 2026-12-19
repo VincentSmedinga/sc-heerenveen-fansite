@@ -60,7 +60,7 @@ describe('the one place for hyphens', () => {
     expect(read('heading/heading.css')).not.toContain('hyphens')
   })
 
-  it('has hyphens at every width only where a decision says so: the row headers of a table and the pitch', () => {
+  it('has hyphens at every width only where a decision says so: a table and the pitch', () => {
     // Each file with `hyphens: auto` of its own, and how many times.
     const own = Object.fromEntries(
       readdirSync(components, { recursive: true })
@@ -73,6 +73,8 @@ describe('the one place for hyphens', () => {
     expect(own).toEqual({
       'body/body.css': 1,
       'data-table/data-table.css': 3,
+      // The names above the columns, once for each width of a row on one line.
+      'input-table/input-table.css': 2,
       'match-pitch/pitch-player.css': 1,
       'match-pitch/pitch-sketch.css': 1,
     })

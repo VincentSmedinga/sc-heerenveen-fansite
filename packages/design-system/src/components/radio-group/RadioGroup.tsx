@@ -23,6 +23,11 @@ export type RadioGroupProps = Omit<
    * What is wrong with the answer, and how to put it right. Without it, the group has no error.
    */
   error?: string | undefined
+  /**
+   * The `id` of an error that is shown elsewhere, such as above a row of a table, for a group
+   * without `error`. The group is then described by it, as by its own error.
+   */
+  errorId?: string | undefined
   /** Leaves "(niet verplicht)" out of the legend of a group that is not required. */
   hideOptional?: boolean
   /**
@@ -62,6 +67,7 @@ export type RadioGroupProps = Omit<
 export const RadioGroup = ({
   className,
   error,
+  errorId: errorElsewhere,
   hideOptional = false,
   hint,
   id,
@@ -73,8 +79,8 @@ export const RadioGroup = ({
   ...props
 }: RadioGroupProps) => {
   const hintId = `${id}-hint`
-  const errorId = `${id}-error`
-  const describedBy = [hint ? hintId : undefined, error ? errorId : undefined].filter(Boolean).join(' ')
+  const errorId = error ? `${id}-error` : errorElsewhere
+  const describedBy = [hint ? hintId : undefined, errorId].filter(Boolean).join(' ')
 
   return (
     <fieldset
