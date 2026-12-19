@@ -1,7 +1,15 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
 import { withClubs } from '@fansite/db/clubs'
-import { matches, matchPlayerRatings, oldSeasonRatings, persons, players } from '@fansite/db/schema'
+import {
+  matchAppearances,
+  matches,
+  matchPlayerRatings,
+  matchReports,
+  oldSeasonRatings,
+  persons,
+  players,
+} from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -120,6 +128,31 @@ describe('reading the ratings of a person', () => {
         [alone, true],
       ],
     )
+  })
+
+  it('gives an equal Uitblinker to the first of the line-up by place, not by id (#1937)', async () => {
+    const him = await person('Verzonnen Middenvelder', ['2026/27'])
+    const other = await person('Verzonnen Doelman', ['2026/27'])
+    const days = [21, 22, 23]
+
+    for (const day of days) {
+      const matchId = await match('2026/27', day)
+
+      await database.db.insert(matchReports).values({ matchId, status: 'klaar' })
+      // His row comes first, so it has the lower id, and the other stands before him.
+      for (const [playerId, place] of [
+        [him.ids['2026/27']!, 2],
+        [other.ids['2026/27']!, 1],
+      ] as const) {
+        await database.db
+          .insert(matchAppearances)
+          .values({ matchId, ours: true, place, playerId, sourceName: `Speler ${place}`, starter: true })
+        await rate(matchId, playerId, '7.50', 10)
+      }
+    }
+
+    expect((await readPlayerRatings(him.personId))?.last.map(({ winner }) => winner)).toEqual([false, false, false])
+    expect((await readPlayerRatings(other.personId))?.last.map(({ winner }) => winner)).toEqual([true, true, true])
   })
 
   it('finds the season ratings of the old seasons and nothing for a player without any', async () => {

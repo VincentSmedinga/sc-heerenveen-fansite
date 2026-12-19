@@ -3638,6 +3638,7 @@
 - **Later:** zie _De kaarten van de fans staan op elk scherm direct onder de uitslag_ en _Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom_ (30 november 2026): na de kop komen de kaarten van de fans, dan Opstelling en Verloop naast elkaar, en de bronvermelding sluit de pagina af, niet in een zijbalk.
   `MatchPageCards` is verdeeld in `MatchLineupCard` en `MatchCourseCards`.
   Het veld en de inhoud van de kaarten blijven.
+- **Later:** zie _Een opstelling bewaart haar volgorde in een eigen kolom_ (4 december 2026, in `hosting-en-data.md`): `readMatchReport` leest de spelers op het team, dan op `match_appearances.place` en dan op `id`.
 
 ## De verlenging en de strafschoppenserie komen uit de wedstrijd, de schoten uit het verslag
 
@@ -5659,6 +5660,8 @@
 - **Waarom:** de volgorde bepaalt waar een speler op het veld staat, en de redactie moest een speler weghalen en opnieuw invullen om hem te verplaatsen.
   Een kolom is een migratie en een tweede waarheid naast `id`.
 - **Alternatieven:** een kolom `position` (nodig als de rijen ooit niet meer opnieuw worden geschreven); slepen; een veld "plaats".
+- **Later:** zie _Een opstelling bewaart haar volgorde in een eigen kolom_ (4 december 2026, in `hosting-en-data.md`): de volgorde staat nu in `match_appearances.place`, omdat de importer van het archief rijen opnieuw toevoegde.
+  Beheer schrijft de volgorde van het formulier daarin, en de knoppen omhoog en omlaag werken zoals ze deden.
 
 ## De quiz vraagt de kant van spelers, een speler tegelijk
 

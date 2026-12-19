@@ -60,7 +60,7 @@ export async function readLineUpsInCountedFormation(db: Pick<Database, 'select'>
         eq(matchAppearances.starter, true),
       ),
     )
-    .orderBy(asc(matchAppearances.matchId), asc(matchAppearances.id))
+    .orderBy(asc(matchAppearances.matchId), asc(matchAppearances.place), asc(matchAppearances.id))
   const byMatch = new Map<number, { name: string; playerId: null | number }[]>()
 
   for (const { matchId, name, playerId, ...report } of found) {

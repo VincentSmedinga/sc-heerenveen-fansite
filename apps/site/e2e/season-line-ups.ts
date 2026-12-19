@@ -129,6 +129,7 @@ export async function seedSeasonLineUps(db: Database) {
           captain: place === 0,
           matchId,
           ours: true,
+          place: place + 1,
           playerId: idOf.get(fullName(shown))!,
           sourceName: fullName(shown),
           starter: true,

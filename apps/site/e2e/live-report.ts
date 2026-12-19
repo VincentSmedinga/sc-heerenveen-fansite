@@ -50,7 +50,7 @@ export async function addLiveReport() {
       players.map(async (player) => {
         const [added] = await db
           .insert(matchAppearances)
-          .values({ ...player, captain: false, matchId, ours: true, starter: true })
+          .values({ ...player, captain: false, matchId, ours: true, place: 1, starter: true })
           .$returningId()
 
         return added?.id ?? 0

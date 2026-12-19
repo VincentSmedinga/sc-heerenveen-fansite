@@ -100,6 +100,7 @@ async function addReport(matchId: number, status: 'bezig' | 'klaar' = 'klaar') {
       .values({
         matchId,
         ours: true,
+        place: 1,
         playerId: ids[name] ?? 0,
         shirtNumber: index + 1,
         sourceName: name,

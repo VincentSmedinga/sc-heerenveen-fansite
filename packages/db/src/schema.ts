@@ -3004,8 +3004,9 @@ export type NewMatchReport = typeof matchReports.$inferInsert
  * `shirt_number` is one for each team in a match, or empty for a player without one (the old
  * line-ups have none): MariaDB does not count empty values as equal in the unique key, so
  * several players of a team can be without a number. `starter` is true for the line-up and
- * false for the bench, and `captain` is true for the captain. A player from the bench who did
- * not come on has this row and no other. A row goes with its report, and its events with it.
+ * false for the bench, and `captain` is true for the captain. `place` is the order of the
+ * line-up of a team. A player from the bench who did not come on has this row and no other. A
+ * row goes with its report, and its events with it.
  */
 export const matchAppearances = mysqlTable(
   'match_appearances',
@@ -3026,6 +3027,11 @@ export const matchAppearances = mysqlTable(
     shirtNumber: int('shirt_number', { unsigned: true }),
     starter: boolean('starter').notNull(),
     captain: boolean('captain').notNull().default(false),
+    // The place of the player in the line-up of his team, from 1 (#1937): the starters in the
+    // order of their lines, then the bench. Readers sort on it and then on `id`, so the order
+    // no longer hangs on when a row was added. It has no unique key, so a writer can move
+    // players one row at a time.
+    place: int('place', { unsigned: true }).notNull(),
   },
   (table) => [
     unique('match_appearances_match_side_shirt_number_unique').on(table.matchId, table.ours, table.shirtNumber),

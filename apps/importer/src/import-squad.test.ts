@@ -1471,6 +1471,7 @@ describe('the numbers of the players', () => {
       .values({
         matchId,
         ours: true,
+        place: 1,
         playerId: oyen?.id ?? null,
         shirtNumber: 9,
         sourceName: 'Luca Oyen',

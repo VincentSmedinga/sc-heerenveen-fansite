@@ -74,7 +74,7 @@ beforeEach(async () => {
   matchId = result.insertId
 })
 
-async function addPlayer(name: string, options: { inLineUp: boolean; inSquad?: boolean }) {
+async function addPlayer(name: string, options: { inLineUp: boolean; inSquad?: boolean; place?: number }) {
   const [result] = await database.db
     .insert(players)
     .values({ inSquad: options.inSquad ?? true, searchTerm: name, season: '2003/04', sourceName: name })
@@ -87,6 +87,7 @@ async function addPlayer(name: string, options: { inLineUp: boolean; inSquad?: b
     await database.db.insert(matchAppearances).values({
       matchId,
       ours: true,
+      place: options.place ?? 1,
       playerId: result.insertId,
       shirtNumber: result.insertId,
       sourceName: name,
@@ -190,6 +191,19 @@ describe('the ratings of an old match', () => {
     ])
     expect(result?.winner?.name).toBe('Anton Beets')
     expect(result?.players[0]).toBe(result?.winner)
+  })
+
+  it('takes the order of the line-up from the places, not from the ids (#1937)', async () => {
+    const second = await addPlayer('Ruben Zwart', { inLineUp: true, place: 2 })
+    const first = await addPlayer('Anton Beets', { inLineUp: true, place: 1 })
+
+    await rate(second, '7.50', 12)
+    await rate(first, '7.50', 12)
+
+    const result = await loadOldMatchRatings(database.db, matchId)
+
+    expect(result?.players.map((player) => player.name)).toEqual(['Anton Beets', 'Ruben Zwart'])
+    expect(result?.winner?.name).toBe('Anton Beets')
   })
 
   it('puts equal averages in the order of the count and then of the line-up, and thin players last', async () => {

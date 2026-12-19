@@ -1866,23 +1866,25 @@ async function seedOneMadeUpReport(
     status: 'klaar',
   })
   await db.insert(matchAppearances).values([
-    ...report.ours.map(([name, starter]) => {
+    ...report.ours.map(([name, starter], index) => {
       const player = playerNamed.get(name)!
 
       return {
         captain: name === report.captain,
         matchId: match.id,
         ours: true,
+        place: index + 1,
         playerId: player.id,
         shirtNumber: (report.withoutShirtNumber ?? []).includes(name) ? null : player.shirtNumber!,
         sourceName: name,
         starter,
       }
     }),
-    ...report.opponent.map(([shirtNumber, name, starter]) => ({
+    ...report.opponent.map(([shirtNumber, name, starter], index) => ({
       captain: shirtNumber === report.opponentCaptain,
       matchId: match.id,
       ours: false,
+      place: index + 1,
       playerId: null,
       shirtNumber,
       sourceName: name,

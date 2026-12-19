@@ -250,6 +250,7 @@ describe('the grades of a blocked account (issue 1476)', () => {
       .values({
         matchId: match!.id,
         ours: true,
+        place: 1,
         playerId: player!.id,
         shirtNumber: 1,
         sourceName: 'Zeno Keeper',

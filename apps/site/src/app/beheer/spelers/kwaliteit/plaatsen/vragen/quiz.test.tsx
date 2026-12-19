@@ -81,6 +81,7 @@ async function addMatch(starters: string[]) {
     starters.map((name) => ({
       matchId: insertId,
       ours: true,
+      place: 1,
       playerId: idOf.get(name) ?? null,
       sourceName: name,
       starter: true,
