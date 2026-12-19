@@ -1265,6 +1265,7 @@ describe('a shirt number that was wrong from the start (#1930)', () => {
       await database.db.insert(matchAppearances).values({
         matchId: id,
         ours: true,
+        place: 1,
         playerId,
         shirtNumber: [14, 14, 3, null][index] ?? null,
         sourceName: 'Pelle van Amersfoort',
@@ -1334,6 +1335,7 @@ describe('a shirt number that was wrong from the start (#1930)', () => {
     await database.db.insert(matchAppearances).values({
       matchId: first ?? 0,
       ours: true,
+      place: 2,
       playerId: otherId,
       shirtNumber: 9,
       sourceName: 'Kees Testspeler',

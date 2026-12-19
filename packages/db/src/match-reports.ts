@@ -797,7 +797,13 @@ export async function readSeasonLineUps(db: ReportDatabase, season: string): Pro
     .leftJoin(relative, and(eq(relative.familyName, persons.familyName), ne(persons.familyName, '')))
     .leftJoin(relativeRow, eq(relativeRow.personId, relative.id))
     .where(and(eq(matches.season, season), eq(matches.status, 'played')))
-    .orderBy(asc(matches.matchDate), asc(matches.kickoffAt), asc(matches.id), asc(matchAppearances.id))
+    .orderBy(
+      asc(matches.matchDate),
+      asc(matches.kickoffAt),
+      asc(matches.id),
+      asc(matchAppearances.place),
+      asc(matchAppearances.id),
+    )
   const found = new Map<number, LineUpMatch>()
   const starters = new Map<number, (typeof rows)[number]>()
   // The persons with the surnames of the starters, as `readFamilies` gives them.

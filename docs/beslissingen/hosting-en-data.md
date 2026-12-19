@@ -1806,7 +1806,9 @@
 
 - **Datum:** 4 december 2026
 - **Besluit:** `match_appearances` krijgt de kolom `place`, de plek van een speler in de opstelling van zijn team, vanaf 1 (#1937).
-  Elke schrijver vult haar: de importer van het archief in de volgorde van het archief, Beheer in de volgorde van het formulier en de stap `jubileumboek` in de volgorde van het boek.
+  Elke schrijver vult haar: de importer van het archief in de volgorde van het archief en Beheer in de volgorde van het formulier.
+  De verslagen uit de bestanden van TheStatsAPI en van Wikipedia krijgen de volgorde van het verslag zelf, per team.
+  De stap `jubileumboek` volgt met #1919.
   De lezers sorteren op het team (wij eerst), dan op `place` en dan op id.
   De migratie `0133_add_appearance_place` nummert de rijen die er al zijn per wedstrijd en team op id, zodat geen pagina verandert door de migratie alleen.
 - **Waarom:** de pagina tekende de spelers in de volgorde van hun id.

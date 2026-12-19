@@ -209,7 +209,7 @@ describe('the missed penalties of a match with a report', () => {
     await database.db.insert(matchReports).values({ matchId: id, savedBy: adminId, status: 'klaar' })
     await database.db
       .insert(matchAppearances)
-      .values({ matchId: id, ours: true, shirtNumber: 9, sourceName: 'Oyen', starter: true })
+      .values({ matchId: id, ours: true, place: 1, shirtNumber: 9, sourceName: 'Oyen', starter: true })
   }
 
   it('gets none, and a row it had goes', async () => {

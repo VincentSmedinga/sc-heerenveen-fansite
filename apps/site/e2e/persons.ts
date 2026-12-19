@@ -326,6 +326,7 @@ async function addLineups(db: ReturnType<typeof connect>['db']) {
         matchId,
         ours: true,
         personId: person.id,
+        place: 1,
         playerId: player.id,
         shirtNumber: 9,
         sourceName: 'Verzonnen Aanvaller',
@@ -342,7 +343,14 @@ async function addLineups(db: ReturnType<typeof connect>['db']) {
     if (way === 'substituted' || way === 'came-on') {
       const [other] = await db
         .insert(matchAppearances)
-        .values({ matchId, ours: true, shirtNumber: 14, sourceName: 'Verzonnen Wissel', starter: way === 'came-on' })
+        .values({
+          matchId,
+          ours: true,
+          place: 2,
+          shirtNumber: 14,
+          sourceName: 'Verzonnen Wissel',
+          starter: way === 'came-on',
+        })
         .$returningId()
 
       if (other !== undefined) {

@@ -332,9 +332,9 @@ describe('the overview', () => {
        VALUES (1, 'klaar', '4-3-3', '4-4-2'), (2, 'klaar', '4-3-3', NULL), (3, 'klaar', NULL, NULL), (4, 'bezig', '4-3-3', NULL)`,
     )
     await database.pool.query(
-      `INSERT INTO match_appearances (match_id, ours, name, shirt_number, starter)
-       VALUES (1, 1, 'Eigen', NULL, 1), (2, 1, 'Eigen', NULL, 1), (3, 1, 'Eigen', NULL, 1), (3, 0, 'Andere', NULL, 1),
-              (4, 1, 'Eigen', NULL, 0)`,
+      `INSERT INTO match_appearances (match_id, ours, name, shirt_number, starter, place)
+       VALUES (1, 1, 'Eigen', NULL, 1, 1), (2, 1, 'Eigen', NULL, 1, 1), (3, 1, 'Eigen', NULL, 1, 1),
+              (3, 0, 'Andere', NULL, 1, 1), (4, 1, 'Eigen', NULL, 0, 1)`,
     )
 
     expect((await statusAt(start)).lines.slice(-4)).toEqual([

@@ -387,7 +387,7 @@ async function readSavedPlaces(db: Transaction, matchIds: readonly number[]) {
         eq(matchAppearances.starter, true),
       ),
     )
-    .orderBy(asc(matchAppearances.id))
+    .orderBy(asc(matchAppearances.place), asc(matchAppearances.id))
 
   return rememberPlaces(
     saved.map((report) => ({

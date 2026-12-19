@@ -534,15 +534,17 @@ describe('the import of the match reports of TheStatsAPI (#2174)', () => {
         source: 'wedstrijdformulier',
         status: 'bezig',
       })
-      await database.db.insert(matchAppearances).values(
-        starters.map((n) => ({
-          matchId,
-          ours: true,
-          playerId: squad.find((one) => one.sourceName === ourName(n))!.id,
-          sourceName: ourName(n),
-          starter: true,
-        })),
-      )
+      const rows = starters.map((n, index) => ({
+        matchId,
+        ours: true,
+        place: index + 1,
+        playerId: squad.find((one) => one.sourceName === ourName(n))!.id,
+        sourceName: ourName(n),
+        starter: true,
+      }))
+
+      // Added from the last to the first, so the ids say the opposite of the places (#1937).
+      await database.db.insert(matchAppearances).values(rows.toReversed())
     }
 
     /** The starters of ours of a report, in the order that is stored. */
@@ -573,6 +575,12 @@ describe('the import of the match reports of TheStatsAPI (#2174)', () => {
 
       const rows = await appearancesOf(matchId)
 
+      // Each team has its own places, from 1 (#1937).
+      for (const ours of [true, false]) {
+        expect(rows.filter((one) => one.ours === ours).map((one) => one.place)).toEqual(
+          Array.from({ length: 14 }, (_, index) => index + 1),
+        )
+      }
       expect(rows.filter((one) => one.ours && !one.starter).map((one) => one.sourceName)).toEqual(
         [11, 12, 13].map(ourName),
       )

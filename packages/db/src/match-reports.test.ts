@@ -580,8 +580,9 @@ describe('the line-ups of a season', () => {
       .insert(matchReports)
       .values({ formationOurs: '4-3-3', matchId: late, opponentComplete: true, source: 'Verslag', status: 'klaar' })
 
-    const keeper = await appearance(late, { shirtNumber: 1, sourceName: 'Kees Keeper' })
-    const forward = await appearance(late, { playerId: oyen, shirtNumber: 9, sourceName: 'Luca Oyen' })
+    // The order is that of `place`, not of the ids (#1937).
+    const forward = await appearance(late, { place: 2, playerId: oyen, shirtNumber: 9, sourceName: 'Luca Oyen' })
+    const keeper = await appearance(late, { place: 1, shirtNumber: 1, sourceName: 'Kees Keeper' })
 
     await appearance(late, { shirtNumber: 12, sourceName: 'Bram Bank', starter: false })
     await appearance(late, { ours: false, shirtNumber: 9, sourceName: 'Gijs Test' })

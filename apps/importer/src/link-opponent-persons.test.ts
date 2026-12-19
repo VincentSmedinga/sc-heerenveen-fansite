@@ -163,7 +163,7 @@ describe('importOpponentPersons', () => {
     await database.db.insert(persons).values({ name: 'Kees Mulder' })
     await database.db
       .insert(matchAppearances)
-      .values({ matchId, ours: false, sourceName: 'Kees Jan Mulder', starter: true })
+      .values({ matchId, ours: false, place: 1, sourceName: 'Kees Jan Mulder', starter: true })
 
     const lines = await importOpponentPersons(database.db)
 
