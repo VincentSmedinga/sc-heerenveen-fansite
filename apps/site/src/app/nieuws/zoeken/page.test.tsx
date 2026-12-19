@@ -295,7 +295,7 @@ describe('the page Zoeken with a search that does not meet the limits', () => {
   ])('says what is wrong with %j at the field, and asks nothing of the database', async (q, message) => {
     const html = await render({ q })
 
-    expect(html).toContain(`<span class="hf-visually-hidden">Fout:</span> ${message}`)
+    expect(html).toContain(`Fout: ${message}`)
     expect(html).toMatch(/<input[^>]*aria-invalid="true"/u)
     expect(html).toMatch(/<input[^>]*aria-describedby="zoek-hint zoek-error"/u)
     expect(html).not.toContain('id="resultaten"')

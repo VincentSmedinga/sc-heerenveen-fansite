@@ -139,10 +139,7 @@ export function HomeGroundsForm({
       <ErrorSummary errors={summary} id={homeGroundSummaryId} level={3} tabIndex={-1} />
       {errors['thuisvelden'] === undefined ? null : (
         <Text className="hf-field-error" id="thuisvelden" tabIndex={-1}>
-          <Text as="span" className="hf-visually-hidden">
-            Fout:
-          </Text>{' '}
-          {errors['thuisvelden']}
+          {`Fout: ${errors['thuisvelden']}`}
         </Text>
       )}
       <Form action={formAction} id={homeGroundFormId}>

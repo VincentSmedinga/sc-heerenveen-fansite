@@ -77,10 +77,17 @@ export function ContactForm({ subject = '' }: { subject?: string }) {
       {failure === undefined ? null : <Failure failure={failure} />}
       <Form action={action} className="hf-screen-only">
         <Field error={errors.naam} id="naam" label="Naam" required={false}>
-          <Input autoComplete="name" defaultValue={values.naam} name="naam" />
+          <Input autoComplete="name" autoCorrect="off" defaultValue={values.naam} name="naam" spellCheck={false} />
         </Field>
         <Field error={errors['e-mail']} hint="Hierop antwoorden we." id="e-mail" label="E-mailadres">
-          <Input autoComplete="email" defaultValue={values['e-mail']} name="e-mail" type="email" />
+          <Input
+            autoComplete="email"
+            autoCorrect="off"
+            defaultValue={values['e-mail']}
+            name="e-mail"
+            spellCheck={false}
+            type="email"
+          />
         </Field>
         <Field error={errors.onderwerp} id="onderwerp" label="Onderwerp">
           <Select defaultValue={values.onderwerp} name="onderwerp">

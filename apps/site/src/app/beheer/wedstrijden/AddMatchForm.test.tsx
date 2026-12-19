@@ -36,7 +36,7 @@ describe('the form that adds a match', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Wedstrijd toevoegen' }))
 
     await waitFor(() => expect(document.activeElement?.id).toBe('fouten'))
-    expect(screen.getAllByText('Vul de bron in.').length).toBeGreaterThan(1)
+    expect(screen.getAllByText('Vul de bron in.', { exact: false }).length).toBeGreaterThan(1)
     expect(document.getElementById('bron')?.getAttribute('aria-describedby')).toBeTruthy()
   })
 

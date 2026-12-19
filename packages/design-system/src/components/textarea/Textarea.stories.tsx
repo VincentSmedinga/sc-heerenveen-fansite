@@ -15,6 +15,7 @@ const meta = preview.meta({
       description: {
         component: [
           'Een veld voor tekst van meer dan één regel, zoals een toelichting. Zet het altijd in een `Field`, dat het zijn label geeft.',
+          'Gebruik geen placeholder: zet een voorbeeld of uitleg in de hint van `Field`. Moet een waarde leesbaar blijven maar niet te wijzigen zijn, gebruik dan `readOnly` en niet `disabled`.',
         ].join('\n'),
       },
       page: ControlsDocsPage,

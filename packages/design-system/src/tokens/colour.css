@@ -154,6 +154,13 @@
     --hf-colour-background-button-danger-hover: light-dark(var(--hf-colour-red-800), var(--hf-colour-red-200));
 
     /*
+     * A disabled Button: a quiet grey fill with muted grey text. The text reaches 4,85:1 in
+     * light and 5,10:1 in dark (Button.test.tsx).
+     */
+    --hf-colour-background-button-disabled: light-dark(var(--hf-colour-grey-200), var(--hf-colour-grey-800));
+    --hf-colour-text-on-button-disabled: light-dark(var(--hf-colour-grey-600), var(--hf-colour-grey-400));
+
+    /*
      * The star of a Winner: facets in two neighbouring blues that are the same in light and in
      * dark, under a white average (--hf-colour-text-on-star), which reaches 4.5:1 on both
      * (Winner.test.tsx).
@@ -566,6 +573,7 @@
       --hf-colour-background-button-soft-hover: var(--hf-colour-blue-200);
       --hf-colour-background-button-danger: var(--hf-colour-red-700);
       --hf-colour-background-button-danger-hover: var(--hf-colour-red-800);
+      --hf-colour-background-button-disabled: var(--hf-colour-grey-200);
       --hf-colour-background-hover: var(--hf-colour-grey-50);
       --hf-colour-background-track: var(--hf-colour-grey-200);
       --hf-colour-background-thumb: var(--hf-colour-white);
@@ -594,6 +602,7 @@
       --hf-colour-text-highlight: var(--hf-colour-blue-800);
       --hf-colour-text-on-button: var(--hf-colour-white);
       --hf-colour-text-on-button-soft: var(--hf-colour-blue-800);
+      --hf-colour-text-on-button-disabled: var(--hf-colour-grey-600);
       --hf-colour-outcome-win: var(--hf-colour-green-700);
       --hf-colour-outcome-loss: var(--hf-colour-red-700);
       --hf-colour-outcome-draw: var(--hf-colour-grey-600);

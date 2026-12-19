@@ -873,6 +873,7 @@
   Een nieuw token voor een kleur die al bestaat, geeft twee plekken om bij te houden.
 - **Alternatieven:** een eigen token `--hf-colour-text-error`.
   Dat kan als fouten ooit een andere kleur dan het accent moeten krijgen.
+- **Later:** "Fout:" is zichtbaar voor iedereen (19 december 2026, _Een fout heeft het zichtbare woord "Fout:" als tweede teken_).
 
 ## Een formulier laat de controle aan de site, en toont de fouten in een blok
 
@@ -4373,6 +4374,7 @@
 - **Waarom:** de ErrorSummary van een formulier linkt naar het veld met een fout, en zonder `id` kan de link de focus niet op het veld zetten.
   De pagina geeft de `id`'s, want twee rasters op één pagina mogen niet dezelfde hebben.
 - **Alternatieven:** een vaste `id` per veld uit de naam (twee rasters botsen); de `id` van `useId` (de samenvatting kent hem niet).
+- **Later:** "Fout:" is zichtbaar voor iedereen (19 december 2026, _Een fout heeft het zichtbare woord "Fout:" als tweede teken_).
 
 ## PredictionList is een lijst met de punten in een eigen kolom
 
@@ -4409,6 +4411,7 @@
 - **Waarom:** tien knoppen zijn sneller dan een keuzelijst, en een schuifbalk geeft geen geheel cijfer en is moeilijk met een toetsenbord.
   Beide onderdelen werken in een gewoon formulier en op een gewone pagina zonder JavaScript, zodat het formulier (#1470) en de wedstrijdpagina (#1467) ze alleen hoeven te gebruiken.
 - **Alternatieven:** een keuzelijst per speler; een schuifbalk; de zegel als plaatje (dan staat het gemiddelde niet als tekst); de knoppen in twee rijen volgens het scherm in plaats van de kaart.
+- **Later:** "Fout:" is zichtbaar voor iedereen (19 december 2026, _Een fout heeft het zichtbare woord "Fout:" als tweede teken_).
 
 ## De link onderaan een kaart is `CardLink`, en een controle laat een kale kaartlink niet terugkomen
 
@@ -4450,6 +4453,7 @@
   De `CheckboxGroup` heeft geen teller, geen regel per vakje, geen reden en geen fout, en de rijen zien er anders uit.
 - **Alternatieven:** de `CheckboxGroup` uitbreiden (elke wijziging raakt de bronnenfilter, dat een gewone reeks vakjes is); de vakjes op de pagina zelf opbouwen; vier keuzelijsten (je ziet de selectie niet in één keer).
 - **Later:** 28 november 2026 (#1715): `PickList.Strip` is weg, zie _Een klein half veld met de namen ernaast_ en _Een eigen component naast MatchPitch_.
+- **Later:** "Fout:" is zichtbaar voor iedereen (19 december 2026, _Een fout heeft het zichtbare woord "Fout:" als tweede teken_).
 
 ## QuizQuestion voor een vraag van de Fantest
 
@@ -4470,6 +4474,7 @@
 - **Waarom:** elke vraag heeft zo een eigen foutmelding en een eigen goed of fout, en een nieuwe quiz heeft dezelfde onderdelen nodig.
 - **Alternatieven:** alle vragen in één lange lijst met één `RadioGroup` per vraag (geen eigen kaart en geen eigen nummer); de `RatingScale` hergebruiken (die is voor een cijfer); de vraag als echte kop (`h3`) in de legenda.
 - **Let op:** de nieuwe rol staat ook in de tabel van de tokens (`src/docs/tokens.ts`) met de contrastparen.
+- **Later:** "Fout:" is zichtbaar voor iedereen (19 december 2026, _Een fout heeft het zichtbare woord "Fout:" als tweede teken_).
 
 ## De rijkop van een DataTable stort niet meer in tot één letter
 
@@ -7689,3 +7694,28 @@
 - **Waarom:** de browser zet een `blockquote` alleen op zijn plek, en een citaat zonder bron mag niet op de site (principe 4).
   De bron hoort bij het citaat, dus de bron zit in het component en geen bezoeker of pagina kan haar vergeten.
 - **Alternatieven:** een algemeen `Quote` zonder vaste bron (de pagina zou de bron kunnen vergeten); de schermnaam als link naar het profiel (zie _Bij een citaat staat de schermnaam als gewone tekst, met een link naar het bericht_ in `site.md`).
+
+## Een fout heeft het zichtbare woord "Fout:" als tweede teken
+
+- **Datum:** 19 december 2026
+- **Besluit:** elke foutmelding bij een veld of groep begint met het zichtbare woord "Fout:", in de kleur en het gewicht van de melding, ook de losse foutregels in het beheer (#177).
+  Het `ErrorSummary` en de teksten van de meldingen blijven zoals ze zijn.
+- **Waarom:** het woord was er al voor schermlezers en vraagt geen nieuw beeld.
+- **Alternatieven:** een pictogram voor de melding; niets, omdat de melding zelf al tekst is.
+
+## Een uitgezette `Button` is grijs, en zelden uitgezet
+
+- **Datum:** 19 december 2026
+- **Besluit:** een `Button` met `disabled` heeft in alle drie de soorten een grijze vulling en gedempte tekst (grey-600 op grey-200 in licht, 4,85:1; grey-400 op grey-800 in donker, 5,10:1), verandert niet onder de muis en heeft niet het handje.
+  In geforceerde kleuren is het `GrayText`.
+  Zet een knop alleen uit terwijl het formulier wordt verstuurd, of als de reden in zichtbare tekst bij de knop staat.
+  De stijl geldt voor elke uitgezette knop, zoals de gewone stijl van een knop, maar niet voor `IconButton` en `RoundButton`.
+- **Waarom:** het beheer zet al knoppen uit, en `readonly` bestaat niet voor een knop.
+- **Alternatieven:** nooit een knop uitzetten en de knoppen in het beheer veranderen; alleen een regel in de documentatie; een eigen klasse op elke `Button`, die alle tests op de opmaak van een knop had veranderd.
+
+## Het aantal fouten komt niet in de titel van de pagina
+
+- **Datum:** 19 december 2026
+- **Besluit:** de titel van de pagina telt de fouten van een formulier niet.
+- **Waarom:** bij de meeste formulieren voor bezoekers kan het niet zonder JavaScript, en met JavaScript gaat de focus al naar het foutenoverzicht.
+- **Alternatieven:** alleen een regel in de documentatie van `ErrorSummary`; een titel die het formulier zelf zet, na een proef.

@@ -8,6 +8,10 @@
  *
  * The danger button (.hf-button-danger) is red and filled, only for an action that takes
  * something away. It has the text of the filled button, and a fill and a hover of its own.
+ *
+ * A disabled button (not an IconButton or a RoundButton) is grey and quiet in each of the three looks, doesn't change
+ * under the mouse and has no hand as pointer. Its text still reaches 4,5:1, because it can say
+ * what you wait for. In forced-colours mode it is GrayText.
  */
 
 @layer hf.base {
@@ -54,6 +58,24 @@
     &:hover {
       background-color: var(--hf-colour-background-button-danger-hover);
       border-color: var(--hf-colour-background-button-danger-hover);
+    }
+  }
+}
+
+@layer hf.components {
+  /* After the soft and the danger button, so it wins over them and over their hover. */
+  :is(button, input:is([type='button'], [type='reset'], [type='submit'])):disabled:not(
+      .hf-icon-button,
+      .hf-round-button
+    ) {
+    background-color: var(--hf-colour-background-button-disabled);
+    border-color: var(--hf-colour-background-button-disabled);
+    color: var(--hf-colour-text-on-button-disabled);
+    cursor: default;
+
+    @media (forced-colors: active) {
+      border-color: GrayText;
+      color: GrayText;
     }
   }
 }

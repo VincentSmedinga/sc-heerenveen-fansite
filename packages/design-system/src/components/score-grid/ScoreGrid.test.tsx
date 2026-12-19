@@ -95,8 +95,7 @@ describe('ScoreGrid', () => {
     const input = field('Eindstand', 'FC Twente')
 
     expect(input.getAttribute('aria-invalid')).toBe('true')
-    expect(screen.getByText('Vul de goals van FC Twente bij de eindstand in.')).toBeTruthy()
-    expect(screen.getByText('Fout:')).toBeTruthy()
+    expect(screen.getByText('Fout: Vul de goals van FC Twente bij de eindstand in.')).toBeTruthy()
     expect(document.getElementById(input.getAttribute('aria-describedby') ?? '')?.textContent).toContain('Vul de goals')
     expect(field('Ruststand', 'FC Twente').hasAttribute('aria-invalid')).toBe(false)
   })

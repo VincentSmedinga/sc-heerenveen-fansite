@@ -46,7 +46,7 @@
     font-weight: var(--hf-body-font-weight);
   }
 
-  /* In the colour of errors and strong: the text says "Fout:", so colour is not alone. */
+  /* In the colour of errors and strong: the text shows "Fout:", so colour is not alone. */
   .hf-field-error {
     color: var(--hf-colour-text-accent);
     font-weight: var(--hf-strong-font-weight);
