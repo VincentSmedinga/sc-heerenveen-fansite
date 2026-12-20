@@ -186,7 +186,8 @@ describe('the preview in a window of its own', () => {
     editor.unmount()
 
     await waitFor(() => expect(text(opened)).toContain(closed))
-    expect(text(opened)).toContain('minuut 77')
+    // The preview is built a render after the line above it (`useDeferredValue`).
+    await waitFor(() => expect(text(opened)).toContain('minuut 77'))
     expect(opened.getByRole('link', { name: 'Verslag invullen' })).not.toBeNull()
   })
 

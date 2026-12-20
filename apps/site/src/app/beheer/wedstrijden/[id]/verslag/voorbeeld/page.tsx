@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import { reportPath } from '#src/app/beheer/wedstrijden/paths'
 import { adminAreas } from '#src/beheer/areas'
 import { findClubColour } from '#src/beheer/club-colour'
+import { compact } from '#src/beheer/density'
 import { parseItemId } from '#src/beheer/items'
 import { findReportScreen, valuesOfReport } from '#src/beheer/match-reports'
 import { previewMatchOf } from '#src/beheer/report-preview-match'
@@ -36,7 +37,7 @@ export default async function ReportPreviewPage({ params }: { params: Promise<{ 
   const { goals, match, report, squad } = screen
 
   return (
-    <Page.Main areas={adminAreas}>
+    <Page.Main areas={adminAreas} className={compact}>
       <ReportWindowPreview
         formHref={reportPath(match.id)}
         match={previewMatchOf(
