@@ -408,6 +408,11 @@ export function ReportFields() {
     { name: 'Min.', spoken: '(minuut)', width: 'digits' },
     { hideOptional: true, name: 'Extra', required: false, spoken: '(blessuretijd)', width: 'digits' },
   ]
+  // Erin and Eruit stand on a second line under their row, so a name has the room to be read.
+  const substitutionPlayers: InputTableColumn[] = [
+    { line: 2, name: 'Erin', shared: true },
+    { line: 2, name: 'Eruit', shared: true },
+  ]
   const clock = (kind: RowKind, side: Side, number: number, row: Row) => [
     text(kind, side, number, 'minuut', row, true),
     text(kind, side, number, 'extra', row, true),
@@ -849,7 +854,7 @@ export function ReportFields() {
               <Link href={`#${listId('speler', side)}`}>Zet eerst een speler op de bank</Link>, bij Opstelling en bank.
             </Text>
           ) : null}
-          {table('wissel', side, [...minutes, { line: 2, name: 'Erin' }, { line: 2, name: 'Eruit' }], (row, number) => {
+          {table('wissel', side, [...minutes, ...substitutionPlayers], (row, number) => {
             // With JavaScript the list holds who is on the pitch at the moment of this row. The
             // player the row has now stays, with a note, so nothing disappears quietly.
             const squad = live ? squadOnRows(current, side, number - 1) : undefined

@@ -849,6 +849,38 @@ describe('the field Rugnummer in the form of a report (#1996)', () => {
     ).toBeNull()
   })
 
+  it('puts Erin and Eruit of a substitution on a second line, after the minute in Tab order (#2227)', () => {
+    const one: ReportValues = { ...rows, wij: { ...rows.wij, wissel: [emptyRow('wissel')] } }
+
+    render(
+      <ReportFormProvider
+        action={() => Promise.resolve(state)}
+        choices={{
+          home: true,
+          matchHref: '/beheer/wedstrijden/7',
+          opponent: 'Testclub',
+          series: null,
+          showDelay: 'binnen vijf minuten',
+          squad: withoutNumber,
+        }}
+        initial={{ ...state, values: one }}
+        title="Titel"
+      >
+        <ReportFields />
+      </ReportFormProvider>,
+    )
+
+    const row = document.getElementById('wissel-wij-1-erin')!.closest('tr')!
+
+    expect([...row.querySelectorAll('select, input')].map((field) => field.getAttribute('name'))).toEqual([
+      'wissel-wij-1-minuut',
+      'wissel-wij-1-extra',
+      'wissel-wij-1-erin',
+      'wissel-wij-1-eruit',
+    ])
+    expect(row.querySelector('.hf-input-table-shared-line')!.querySelectorAll('select')).toHaveLength(2)
+  })
+
   it('has the field for Andere speler and for a player without a number, with what was typed', () => {
     render(form)
 

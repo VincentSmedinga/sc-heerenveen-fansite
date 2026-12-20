@@ -141,11 +141,11 @@
   }
 
   /*
-   * Where a row is not one line, a long answer of a shared column, such as a name, has a line
-   * of its own, so it isn't squeezed beside the short one. One class, so the rules of a row on
-   * one line win.
+   * Where a row is not one line, a long answer of a shared column that follows a short one,
+   * such as a name after a shirt number, has a line of its own, so it isn't squeezed. One
+   * class counts, so the rules of a row on one line win.
    */
-  .hf-input-table-shared:where(:not(.hf-input-table-narrow)) {
+  :where(.hf-input-table-narrow) + .hf-input-table-shared {
     flex-basis: 100%;
   }
 
@@ -379,6 +379,11 @@
       display: none;
     }
 
+    /* The buttons stay at the end of the row when its other fields don't fill it. */
+    .hf-input-table-one-line-short tr:has(.hf-input-table-shared-line) td.hf-input-table-action {
+      margin-inline-start: auto;
+    }
+
     /* A field that does not apply keeps its place, so the columns stay under their names. */
     .hf-input-table-one-line-short .hf-input-table-item[hidden]:not(.hf-input-table-shared) {
       display: block;
@@ -512,6 +517,11 @@
 
     .hf-input-table-one-line-long .hf-input-table-shared-line:not(:has(> :not([hidden]))) {
       display: none;
+    }
+
+    /* The buttons stay at the end of the row when its other fields don't fill it. */
+    .hf-input-table-one-line-long tr:has(.hf-input-table-shared-line) td.hf-input-table-action {
+      margin-inline-start: auto;
     }
 
     /* A field that does not apply keeps its place, so the columns stay under their names. */
