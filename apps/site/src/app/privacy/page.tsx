@@ -48,9 +48,9 @@ const AccountSection = () => (
       onthouden we een kwartier lang een code van je adres. Het adres zelf zit er niet in.
     </Text>
     <Text>
-      Andere fans zien je schermnaam en je punten in de standen, tenzij je dat uitzet. Verder tonen we alleen cijfers
-      van alle fans samen, zonder namen. Een account is een profiel dat je zelf maakt. Wij bouwen er geen over je en
-      voegen het met niets samen.
+      Andere fans zien je schermnaam en je punten in de standen, tenzij je dat uitzet. Een goedgekeurd verhaal staat met
+      je schermnaam bij de wedstrijd, voor iedereen te zien. Verder tonen we alleen cijfers van alle fans samen, zonder
+      namen. Een account is een profiel dat je zelf maakt. Wij bouwen er geen over je en voegen het met niets samen.
     </Text>
     <Text>
       We bewaren je account tot je het opheft. Gebruik je het twee jaar niet, dan sturen we één bericht, en het account

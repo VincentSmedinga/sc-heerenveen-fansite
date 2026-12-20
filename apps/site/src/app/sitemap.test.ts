@@ -30,6 +30,8 @@ vi.mock('../player-page', () => ({ getPlayerSlugs, playerAddress: (slug: string)
 const notInSitemap: string[] = [
   // The form of a fan's story at a match (#2230): personal and never indexed.
   '/fans/tribune/wedstrijden/[seizoen]/[wedstrijd]',
+  // The stories of fans at a match (#2232): never indexed.
+  '/wedstrijden/[seizoen]/[wedstrijd]/tribune',
   '/beheer',
   '/beheer/accounts',
   '/beheer/accounts/[id]',

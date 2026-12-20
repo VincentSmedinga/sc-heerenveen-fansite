@@ -9020,6 +9020,7 @@
 - **Later:** zie _De kaarten van de fans staan op elk scherm direct onder de uitslag_ en _Opstelling en Verloop staan even breed naast elkaar, zonder smalle kolom_ (30 november 2026): op de pagina van een wedstrijd is er geen smalle kolom meer.
   De sectie heet daar "Van de fans" en heeft alleen de kaarten van de fans; de bronvermelding sluit de pagina af.
   Voor de Voorbeschouwing blijft deze beslissing gelden.
+- **Later:** met de kaart "Van de tribune" erin heet die sectie "Stand, vorm, prognose en verhalen" (#2232).
 
 ## De kaarten Het makkelijkst en Het moeilijkst tonen een vaste top 5
 
@@ -12256,3 +12257,25 @@
 - **Waarom:** het logboek bewaart al wie iets deed en wanneer, dus er komt geen tweede plek voor en de privacyverklaring verandert niet.
   De hash kost geen kolom en werkt ook als een fan twee keer in dezelfde seconde iets verandert.
 - **Alternatieven:** kolommen `decided_at` en `decided_by` (een tweede kopie van het logboek); het tijdstip van insturen vergelijken (dat heeft hele seconden).
+
+## De verhalen van fans staan vanaf de aftrap bij de wedstrijd, en worden niet bewaard
+
+- **Datum:** 20 december 2026
+- **Besluit:** de kaart "Van de tribune" en de pagina met alle verhalen (#2232) lezen bij elk verzoek uit de database.
+  - De kaart staat er vanaf de aftrap, op het verslag, de voorbeschouwing en de pagina zonder uitslag.
+    Vóór de aftrap kan een fan nog niets schrijven.
+  - "Nieuwste" gaat naar het moment van insturen, het moment dat ook onder het verhaal staat.
+  - Lukt het lezen niet, dan blijft de kaart weg en werkt de pagina van de wedstrijd verder.
+- **Waarom:** een goedkeuring en een blokkade gelden zo meteen, zonder dat het beheer iets hoeft te legen.
+  Het is één kleine vraag per pagina.
+- **Alternatieven:** vijf minuten bewaren (een geblokkeerd account blijft dan nog even staan); de kaart ook vóór de aftrap (de link om te schrijven loopt dan dood).
+
+## Alle verhalen bij een wedstrijd staan in twee kolommen
+
+- **Datum:** 20 december 2026
+- **Besluit:** de pagina met alle verhalen (#2232) gebruikt de hele breedte, met de kaarten in twee even brede kolommen (`CardColumns`).
+  Is er weinig plaats, zoals op een telefoon, dan staan ze onder elkaar.
+  De volgorde in de code blijft de nieuwste eerst.
+- **Waarom:** in één smalle kolom blijft op een breed scherm de helft van de pagina leeg.
+  `CardColumns` gebruikt al grid lanes waar de browser dat kan.
+- **Alternatieven:** één smalle kolom, zoals in het issue stond.
