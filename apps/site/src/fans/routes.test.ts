@@ -83,6 +83,8 @@ const open = [
   'app/fans/spelregels/page.tsx',
   // The form of a story at a match: a visitor sees the match and the form to log in, and a
   // fan's story is read only with a session. Its actions call requireSupporter (issue 2230).
+  // The same at a player (issue 2233).
+  'app/fans/tribune/spelers/[speler]/page.tsx',
   'app/fans/tribune/wedstrijden/[seizoen]/[wedstrijd]/page.tsx',
   // The page of the game Uitblinker: a visitor sees the match and the way in, and a supporter's
   // grades are read only with a session. Its action calls requireSupporter.

@@ -469,7 +469,7 @@ export async function readQuoted(db: Pick<Database, 'select'>, season: string): 
     .innerJoin(matches, eq(matchQuotes.matchId, matches.id))
     .where(eq(matches.season, season))
   const withStories = await db
-    .select({ id: supporterStories.matchId })
+    .select({ id: matches.id })
     .from(supporterStories)
     .innerJoin(matches, eq(supporterStories.matchId, matches.id))
     .where(eq(matches.season, season))

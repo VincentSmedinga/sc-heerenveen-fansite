@@ -1,12 +1,11 @@
 import type { Database } from '@fansite/db/client'
 
 import { listLoggedActions } from '@fansite/db/audit-log'
-import { withSeasonNames } from '@fansite/db/club-name-periods'
-import { clubs, type Match, matches, type StoryStatus, supporters, supporterStories } from '@fansite/db/schema'
+import { type StoryStatus, supporters, supporterStories } from '@fansite/db/schema'
 import { and, count, desc, eq, isNull, ne, or } from 'drizzle-orm'
 import { createHash } from 'node:crypto'
 
-import { seasonSlug } from '../seasons'
+import { readStorySubjects, type StorySubject } from '../fans/story-subject'
 import { recordAction } from './audit-log'
 
 // What the editors do with the stories of fans (Van de tribune, issue 2231): read them,
@@ -49,11 +48,10 @@ export type FanStory = {
   /** Who judged it and when; `null` for a waiting story and when the log has no line. */
   decided: null | { at: Date; by: string }
   id: number
-  match: Match
-  /** The address of the public page of the match. */
-  matchPath: string
   screenName: string
   status: StoryStatus
+  /** The match or the player it is about. */
+  subject: StorySubject
   submittedAt: Date
   text: string
   /** Stands for the text that is shown, so a decision never holds for another one. */
@@ -180,9 +178,9 @@ async function readDecisions(db: Database, ids: number[]) {
 async function readStories(db: Database, where: ReturnType<typeof eq> | undefined): Promise<FanStory[]> {
   const rows = await db
     .select({
-      clubSlug: clubs.slug,
       id: supporterStories.id,
-      match: matches,
+      matchId: supporterStories.matchId,
+      personId: supporterStories.personId,
       screenName: supporters.screenName,
       status: supporterStories.status,
       submittedAt: supporterStories.submittedAt,
@@ -190,25 +188,22 @@ async function readStories(db: Database, where: ReturnType<typeof eq> | undefine
     })
     .from(supporterStories)
     .innerJoin(supporters, eq(supporters.id, supporterStories.supporterId))
-    .innerJoin(matches, eq(matches.id, supporterStories.matchId))
-    .innerJoin(clubs, eq(clubs.id, matches.clubId))
     .where(where)
     .orderBy(desc(supporterStories.submittedAt), desc(supporterStories.id))
-  // The name of the opponent as it was in that season, like the page of the match.
-  const named = await withSeasonNames(
-    db,
-    rows.map((row) => ({ ...row.match, clubSlug: row.clubSlug })),
-  )
+  const subjects = await readStorySubjects(db, rows)
   const decisions = await readDecisions(
     db,
     rows.filter((row) => row.status !== 'waiting').map((row) => row.id),
   )
 
-  return rows.map(({ clubSlug, match, ...row }, index) => ({
-    ...row,
-    decided: row.status === 'waiting' ? null : (decisions.get(row.id) ?? null),
-    match: { ...match, opponent: named[index]?.opponent ?? match.opponent },
-    matchPath: `/wedstrijden/${seasonSlug(match.season)}/${match.matchDate}-${clubSlug}`,
-    version: storyVersion(row.text),
+  return rows.map(({ id, screenName, status, submittedAt, text }, index) => ({
+    decided: status === 'waiting' ? null : (decisions.get(id) ?? null),
+    id,
+    screenName,
+    status,
+    subject: subjects[index]!,
+    submittedAt,
+    text,
+    version: storyVersion(text),
   }))
 }

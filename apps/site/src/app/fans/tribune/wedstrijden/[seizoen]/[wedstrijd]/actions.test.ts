@@ -69,22 +69,22 @@ describe('saveStoryAction', () => {
 
 describe('deleteStoryAction', () => {
   it('deletes the own story, also for a blocked account', async () => {
-    vi.mocked(findOwnStory).mockResolvedValue({ match: { id: 7 } } as never)
+    vi.mocked(findOwnStory).mockResolvedValue({ subject: { kind: 'match', match: { id: 7 } } } as never)
 
     await expect(deleteStoryAction('2026-27', '2026-12-19-fc-twente')).rejects.toThrow(
       `redirect ${path}?melding=verwijderd`,
     )
     expect(requireSupporter).toHaveBeenCalledWith({ blocked: 'allow', from: path })
-    expect(deleteStory).toHaveBeenCalledWith({}, 3, 7)
+    expect(deleteStory).toHaveBeenCalledWith({}, 3, { matchId: 7 })
   })
 
   it('goes to Mijn account with a notice when the match has no page any more', async () => {
-    vi.mocked(findOwnStory).mockResolvedValue({ match: { id: 7 } } as never)
+    vi.mocked(findOwnStory).mockResolvedValue({ subject: { kind: 'match', match: { id: 7 } } } as never)
     vi.mocked(findStoryMatch).mockResolvedValue(undefined)
 
     await expect(deleteStoryAction('2026-27', '2026-12-19-fc-twente')).rejects.toThrow(
       'redirect /fans/mijn-account?melding=verhaal-verwijderd',
     )
-    expect(deleteStory).toHaveBeenCalledWith({}, 3, 7)
+    expect(deleteStory).toHaveBeenCalledWith({}, 3, { matchId: 7 })
   })
 })

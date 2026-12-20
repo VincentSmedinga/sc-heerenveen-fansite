@@ -8,6 +8,7 @@ import { loadPlayerPage, periodsOf, type PlayerPage, playerPageOf } from '#src/p
 import { loadPlayerRatings, type PlayerRatings } from '#src/player-ratings'
 import { loadPlayerSeasonFacts, loadPlayerSeasons, type PlayerSeason, playerSeasonsOf } from '#src/player-seasons'
 import { getReportAddresses } from '#src/report-data'
+import { readStories } from '#src/stories-read'
 import { withoutIcons } from '#src/without-icons'
 
 import { playerMetadata, PlayerPageView, playerShortcuts } from './player-page'
@@ -34,6 +35,7 @@ vi.mock('#src/player-ratings', async (importOriginal) => ({
 }))
 
 vi.mock('#src/report-data', () => ({ getReportAddresses: vi.fn() }))
+vi.mock('#src/stories-read', () => ({ readStories: vi.fn() }))
 
 // A made-up season of the player.
 const madeUpSeason: PlayerSeason = {
@@ -93,6 +95,7 @@ const digestOf = async (promise: Promise<unknown>) =>
 
 beforeEach(() => {
   vi.mocked(loadAgainstMatches).mockResolvedValue([])
+  vi.mocked(readStories).mockResolvedValue([])
   vi.mocked(loadPlayerRatings).mockResolvedValue(undefined)
   vi.mocked(loadPlayerSeasons).mockResolvedValue([madeUpSeason])
   vi.mocked(loadPlayerSeasonFacts).mockResolvedValue({
@@ -527,6 +530,25 @@ describe('the page of a player', () => {
       'Jan de Vries, aanvaller uit Nederland. Bij sc Heerenveen van 2002/03 tot en met 2003/04 en in 2007/08. Met de bron erbij.',
     )
     expect(metadata.alternates?.canonical).toBe('https://sc.heerenveen.org/spelers/jan-de-vries')
+  })
+})
+
+describe('the card Van de tribune (#2233)', () => {
+  it('stands on the page of a player with the stories of that person', async () => {
+    const html = await render()
+
+    expect(readStories).toHaveBeenCalledWith({ personId: 7 })
+    expect(html).toContain('Nog geen verhalen bij deze speler.')
+    expect(html).toContain('href="/fans/tribune/spelers/jan-de-vries"')
+  })
+
+  it('is left out when the stories cannot be read, and the page stays', async () => {
+    vi.mocked(readStories).mockResolvedValue(undefined)
+
+    const html = await render()
+
+    expect(html).not.toContain('Van de tribune')
+    expect(html).toContain('<h1')
   })
 })
 

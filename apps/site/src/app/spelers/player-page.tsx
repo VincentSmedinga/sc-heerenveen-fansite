@@ -49,7 +49,9 @@ import { playersPath, type SearchParams } from '#src/season-page'
 import { seasonAddress } from '#src/seasons'
 import { ServerError, serverErrorTitle } from '#src/ServerError'
 import { statsApiCreditProps } from '#src/stats-api-credit'
+import { readStories as readFanStories } from '#src/stories-read'
 import { withBranch } from '#src/title'
+import { TribuneCard } from '#src/TribuneCard'
 
 /**
  * The title and description of the page of a player. The description has his line, country
@@ -87,8 +89,8 @@ export async function playerMetadata(slug: string): Promise<Metadata> {
  * career (#1084), the charts (#1085) and the credit. An old address leads to the address of
  * now (308), and an address of nobody, or of a player of an opponent, is "niet gevonden". The
  * blocks of #1082 to #1085 come between the seasons and the end of the column. The side column
- * (#1086) has more figures and, at the bottom, the credit. The card Cijfers van de fans
- * (#1466) stands after the seasons, when he has ratings to show.
+ * (#1086) has more figures, the card Van de tribune (#2233) and, at the bottom, the credit. The
+ * card Cijfers van de fans (#1466) stands after the seasons, when he has ratings to show.
  */
 export async function PlayerPageView({ searchParams, slug }: { searchParams: Promise<SearchParams>; slug: string }) {
   const competition = parseCompetition((await searchParams)[competitionParam])
@@ -131,6 +133,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
   const ratingAddresses = await readMatchAddresses(ratings?.last.map(({ season }) => season) ?? [])
   const against = await readAgainst(page)
   const againstAddresses = await readMatchAddresses(against?.map(({ season }) => season) ?? [])
+  const stories = await readFanStories({ personId: page.personId })
   const aside = playerAsideOf(seasons ?? [], facts ?? {}, page.line === 'doelman')
   const asideAddresses = await readMatchAddresses(asideSeasons(aside))
 
@@ -247,6 +250,7 @@ export async function PlayerPageView({ searchParams, slug }: { searchParams: Pro
           }
           credit={<PlayerCredit fromStatsApi={facts?.fromStatsApi === true} page={page} />}
           matchHref={({ competition, round, season }) => asideAddresses.get(season)?.get(`${competition}|${round}`)}
+          stories={stories === undefined ? null : <TribuneCard place={{ player: page.slug }} stories={stories} />}
         />
       </Page.Main>
     </>

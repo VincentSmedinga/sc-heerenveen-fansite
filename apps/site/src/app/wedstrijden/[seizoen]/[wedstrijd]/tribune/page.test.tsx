@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { findStoryMatch } from '#src/fans/stories'
-import { readMatchStories } from '#src/match-stories-read'
+import { readStories } from '#src/stories-read'
 import { withoutIcons } from '#src/without-icons'
 
 import MatchStoriesPage, { generateMetadata } from './page'
@@ -12,7 +12,7 @@ import MatchStoriesPage, { generateMetadata } from './page'
 // The page with every story of fans at a match (#2232), in each of its states.
 
 vi.mock('#src/fans/stories', () => ({ findStoryMatch: vi.fn() }))
-vi.mock('#src/match-stories-read', () => ({ readMatchStories: vi.fn() }))
+vi.mock('#src/stories-read', () => ({ readStories: vi.fn() }))
 vi.mock('next/navigation', () => ({
   notFound: () => {
     throw new Error('NEXT_NOT_FOUND')
@@ -42,7 +42,7 @@ const show = async () => withoutIcons(renderToStaticMarkup(await MatchStoriesPag
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
   vi.mocked(findStoryMatch).mockReset().mockResolvedValue(match)
-  vi.mocked(readMatchStories).mockReset().mockResolvedValue(stories)
+  vi.mocked(readStories).mockReset().mockResolvedValue(stories)
 })
 
 describe('the page with all stories at a match', () => {
@@ -96,7 +96,7 @@ describe('the page with all stories at a match', () => {
   })
 
   it('invites to write the first story without any, and says nothing about removing', async () => {
-    vi.mocked(readMatchStories).mockResolvedValue([])
+    vi.mocked(readStories).mockResolvedValue([])
     const html = await show()
 
     expect(html).toContain('Nog geen verhalen bij deze wedstrijd.')
@@ -107,7 +107,7 @@ describe('the page with all stories at a match', () => {
   })
 
   it('says it when the stories can not be read', async () => {
-    vi.mocked(readMatchStories).mockResolvedValue(undefined)
+    vi.mocked(readStories).mockResolvedValue(undefined)
 
     expect(await show()).toContain('De verhalen kunnen we nu niet laten zien. Probeer het later nog eens.')
   })
@@ -118,7 +118,7 @@ describe('the page with all stories at a match', () => {
 
     expect(html).toContain('De verhalen kunnen we nu niet laten zien.')
     expect(html).not.toContain('Terug naar de wedstrijd')
-    expect(readMatchStories).not.toHaveBeenCalled()
+    expect(readStories).not.toHaveBeenCalled()
   })
 
   it('is not there for a match a fan can not write at', async () => {

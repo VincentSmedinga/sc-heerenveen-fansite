@@ -18,6 +18,15 @@ export const storyPath = (seasonSlug: string, matchSlug: string) => `${storiesPa
 export const allStoriesPath = (seasonSlug: string, matchSlug: string) =>
   `/wedstrijden/${seasonSlug}/${matchSlug}/tribune`
 
+/** The pages of the stories of one player start here (#2233). */
+export const playerStoriesPath = '/fans/tribune/spelers'
+
+/** The form of the story at one player, such as `/fans/tribune/spelers/jan-de-vries`. */
+export const playerStoryPath = (slug: string) => `${playerStoriesPath}/${slug}`
+
+/** The page with every story at one player, under the page of that player. */
+export const allPlayerStoriesPath = (slug: string) => `/spelers/${slug}/tribune`
+
 /** The parameter of the step on the form page: to change or to delete the story. */
 export const stepParameter = 'stap'
 export const changeStep = 'wijzigen'
@@ -37,6 +46,12 @@ export const storyNotices = {
 } as const
 
 export type StoryNotice = keyof typeof storyNotices
+
+/** The words of a notice for a story at a match or at a player. */
+export const storyNoticeText = (notice: StoryNotice, kind: 'match' | 'player') =>
+  notice === 'bestond' && kind === 'player'
+    ? 'Je had al een verhaal bij deze speler. Dat staat hieronder.'
+    : storyNotices[notice]
 
 /** The notice of `?melding=`, or nothing for another value. */
 export function storyNoticeOf(value: unknown): StoryNotice | undefined {

@@ -27,6 +27,8 @@ import {
   players,
   playerSeasonStats,
   playerStatDifferences,
+  supporters,
+  supporterStories,
   wikidataItems,
 } from './schema.ts'
 import { createTestDatabase } from './test-database.ts'
@@ -42,7 +44,7 @@ afterAll(async () => {
 })
 
 beforeEach(async () => {
-  for (const table of ['matches', 'players', 'persons', 'wikidata_items']) {
+  for (const table of ['supporters', 'matches', 'players', 'persons', 'wikidata_items']) {
     await database.pool.query(`DELETE FROM ${table}`)
   }
 })
@@ -758,6 +760,41 @@ describe('mergeEditorsPersonInto', () => {
 // A player who changed his name: one person under the old name with the squad of one season,
 // and one under the new name with the seasons after it. All of it is made up.
 describe('mergeChosenPersons', () => {
+  it('takes the stories of fans along, and keeps the newest when a fan wrote at both (#2233)', async () => {
+    const kept = await addPerson({ name: 'Jan de Vries', wikipediaPage: 'Jan de Vries' })
+    const gone = await addPerson({ name: 'J. de Vries', wikipediaPage: 'J. de Vries' })
+    const fan = async (name: string) => {
+      const [{ insertId }] = await database.db
+        .insert(supporters)
+        .values({ email: `${name}@example.org`, screenName: name, screenNameKey: name })
+
+      return insertId
+    }
+    const story = (supporterId: number, personId: number, text: string, day: number) =>
+      database.db
+        .insert(supporterStories)
+        .values({ personId, submittedAt: new Date(Date.UTC(2026, 11, day)), supporterId, text })
+    const [both, older, one, other] = [await fan('beide'), await fan('oud'), await fan('een'), await fan('ander')]
+
+    await story(both, kept, 'oud bij de blijver', 1)
+    await story(both, gone, 'nieuw bij de ander', 2)
+    await story(older, kept, 'nieuw bij de blijver', 2)
+    await story(older, gone, 'oud bij de ander', 1)
+    await story(one, gone, 'alleen bij de ander', 1)
+    await story(other, kept, 'alleen bij de blijver', 1)
+
+    await mergeChosenPersons(database.db, { describe: () => '', keptId: kept, otherId: gone, userId: null })
+
+    const rows = await database.db.select().from(supporterStories).orderBy(asc(supporterStories.supporterId))
+
+    expect(rows.map((row) => [row.supporterId, row.personId, row.text])).toEqual([
+      [both, kept, 'nieuw bij de ander'],
+      [older, kept, 'nieuw bij de blijver'],
+      [one, kept, 'alleen bij de ander'],
+      [other, kept, 'alleen bij de blijver'],
+    ])
+  })
+
   const t0 = new Date('2026-11-10T12:00:00Z')
   const describePlan = () => 'what moved'
 

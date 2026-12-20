@@ -1,6 +1,6 @@
 import type { TestDatabase } from '@fansite/db/test-database'
 
-import { clubs, matches, supporters, supporterStories } from '@fansite/db/schema'
+import { clubs, matches, persons, supporters, supporterStories } from '@fansite/db/schema'
 import { createTestDatabase } from '@fansite/db/test-database'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -9,6 +9,7 @@ import { getPreviewMatch, getPublicReport, getUnknownResultMatch } from '../repo
 import { closeAccount } from './close-account'
 import {
   deleteStory,
+  findOwnPlayerStory,
   findOwnStory,
   findStoryMatch,
   isAtLimit,
@@ -125,7 +126,7 @@ describe('a story of a fan', () => {
     expect(await send('Anders.', 0, now, 'change')).toBe('saved')
     expect(await isAtLimit(database.db, fan, now)).toBe(true)
     expect(await send('Elf.', 9)).toBe('limited')
-    await deleteStory(database.db, fan, matchIds[1]!)
+    await deleteStory(database.db, fan, { matchId: matchIds[1]! })
     expect(await send('Elf.', 1)).toBe('limited')
     // Half an hour before midnight in UTC is the next day in the Netherlands.
     expect(await send('Elf.', 9, new Date('2026-12-20T23:30:00Z'))).toBe('saved')
@@ -137,7 +138,7 @@ describe('a story of a fan', () => {
 
     expect(await send('Nieuw.', 1)).toBe('blocked')
     expect(await send('Anders.', 0, now, 'change')).toBe('blocked')
-    await deleteStory(database.db, fan, matchIds[0]!)
+    await deleteStory(database.db, fan, { matchId: matchIds[0]! })
     expect(await stories()).toEqual([])
   })
 
@@ -208,7 +209,8 @@ describe('the stories the public pages show at a match (#2232)', () => {
     return account.insertId
   }
 
-  const shown = async () => (await listPublicStories(database.db, matchIds[0]!)).map((story) => story.screenName)
+  const shown = async () =>
+    (await listPublicStories(database.db, { matchId: matchIds[0]! })).map((story) => story.screenName)
 
   it('has the newest first, and the last one added first of two of the same moment', async () => {
     await add('Oud', { submittedAt: new Date('2026-12-18T10:00:00Z') })
@@ -239,5 +241,50 @@ describe('the stories the public pages show at a match (#2232)', () => {
 
     await block(null)
     expect(await shown()).toEqual(['Geblokkeerd', 'Goed'])
+  })
+})
+
+describe('a story of a fan at a player (#2233)', () => {
+  let personId: number
+  const path = '/fans/tribune/spelers/jan-de-vries'
+  const sendToPlayer = (text: string, mode: 'change' | 'create' = 'create') =>
+    saveStory(database.db, { mode, now, personId, supporterId: fan, text })
+
+  beforeEach(async () => {
+    await database.db.delete(persons)
+    const [person] = await database.db.insert(persons).values({ name: 'Jan de Vries', slug: 'jan-de-vries' })
+
+    personId = person.insertId
+  })
+
+  it('is one for each player, beside the stories at matches', async () => {
+    expect(await send('Bij de wedstrijd')).toBe('saved')
+    expect(await sendToPlayer('Bij de speler')).toBe('saved')
+    expect(await sendToPlayer('Nog een')).toBe('exists')
+    expect(await sendToPlayer('Anders', 'change')).toBe('saved')
+
+    const own = await findOwnPlayerStory(database.db, fan, 'jan-de-vries')
+
+    expect(own).toMatchObject({
+      path,
+      subject: { kind: 'player', name: 'Jan de Vries', personId, publicPath: '/spelers/jan-de-vries' },
+      text: 'Anders',
+    })
+    expect(await listStories(database.db, fan)).toHaveLength(2)
+  })
+
+  it('shows on the public pages of that player only when approved, and goes when deleted', async () => {
+    await sendToPlayer('Wacht nog')
+    await send('Bij de wedstrijd')
+
+    expect(await listPublicStories(database.db, { personId })).toEqual([])
+
+    await database.db.update(supporterStories).set({ status: 'approved' })
+
+    expect((await listPublicStories(database.db, { personId })).map((story) => story.text)).toEqual(['Wacht nog'])
+
+    await deleteStory(database.db, fan, { personId })
+
+    expect((await listStories(database.db, fan)).map((story) => story.text)).toEqual(['Bij de wedstrijd'])
   })
 })

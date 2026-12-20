@@ -1594,15 +1594,17 @@ Een bericht staat op de site als het niet verborgen is en `relevant` of goedgeke
 
 Lokaal zie je de pagina na `pnpm run import` (of met `pnpm --filter site test-data`) en een login, zoals hierboven.
 
-### Van de tribune op de pagina van een wedstrijd
+### Van de tribune op de pagina van een wedstrijd en van een speler
 
-Vanaf de aftrap staat onder aan de pagina van een wedstrijd de kaart "Van de tribune" (`src/MatchStoriesCard.tsx`), met de drie nieuwste goedgekeurde verhalen (#2232).
+Vanaf de aftrap staat onder aan de pagina van een wedstrijd de kaart "Van de tribune" (`src/TribuneCard.tsx`), met de drie nieuwste goedgekeurde verhalen (#2232).
 Op het verslag staat ze onder in de kolom van het verloop, op de voorbeschouwing onder in de smalle kolom, en bij "Uitslag onbekend" onder de tekst.
-`/wedstrijden/<seizoen>/<wedstrijd>/tribune` toont alle verhalen, elk op een eigen kaart, in twee even brede kolommen over de hele pagina (`CardColumns`).
-De pagina heeft `noindex` en staat niet in de sitemap.
-Beide lezen bij elk verzoek uit de database (`listPublicStories` in `src/fans/stories.ts`), zonder bewaren.
+Op de pagina van een speler van ons staat dezelfde kaart onder in de zijkolom, boven de bronregel (#2233).
+`/wedstrijden/<seizoen>/<wedstrijd>/tribune` en `/spelers/<naam>/tribune` tonen alle verhalen, elk op een eigen kaart, in twee even brede kolommen over de hele pagina (`CardColumns`).
+Beide pagina's hebben `noindex` en staan niet in de sitemap.
+Een oude naam in het adres van een speler leidt door.
+De kaarten en die pagina's lezen bij elk verzoek uit de database (`listPublicStories` in `src/fans/stories.ts`), zonder bewaren.
 Een goedkeuring of een blokkade geldt daardoor meteen.
-Lukt het lezen niet, dan laat de pagina van de wedstrijd de kaart weg, en zegt de pagina met alle verhalen dat ze ze niet kan laten zien.
+Lukt het lezen niet, dan laat de pagina van de wedstrijd of de speler de kaart weg, en zegt de pagina met alle verhalen dat ze ze niet kan laten zien.
 
 ### Van de tribune
 
@@ -2231,7 +2233,13 @@ De proxy geeft Mijn account en zijn pagina's de header `X-Robots-Tag: noindex, n
 
 Een fan schrijft op `/fans/tribune/wedstrijden/<seizoen>/<wedstrijd>` een verhaal bij een wedstrijd die een pagina heeft en is begonnen (`app/fans/tribune`).
 Daar leest, wijzigt en verwijdert hij het ook; wie niet is ingelogd, vraagt er een inloglink.
-Geen pagina linkt er nog naar (#2232), en de redactie keurt nog niets (#2231).
+Op `/fans/tribune/spelers/<naam>` doet een fan hetzelfde bij een speler van ons (`app/fans/tribune/spelers`, #2233).
+Een fan heeft hoogstens één verhaal per wedstrijd en één per speler.
+Beide formulieren delen `StoryPageView.tsx` en `story-send.ts`.
+Waar een verhaal bij hoort, leest `story-subject.ts`.
+Het verhaal staat pas op de site als de redactie het op `/beheer/tribune` goedkeurt.
+Bij een verhaal over een speler zegt het beheer dat het over een persoon gaat (`src/beheer/StorySubjectLink.tsx`).
+Voegt de redactie twee personen samen, dan gaan de verhalen mee (zie het [databasepakket](../../packages/db/README.md)).
 De regels voor de tekst staan in `src/fans/story-text.ts`, het opslaan en de grens van 10 keer per dag in `stories.ts`.
 De verhalen staan in de tabel `supporter_stories`, op Mijn account (`StoryBits.tsx`) en bij "Jouw gegevens".
 

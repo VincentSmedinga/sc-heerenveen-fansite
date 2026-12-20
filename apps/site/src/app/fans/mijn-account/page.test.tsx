@@ -365,21 +365,47 @@ describe('closing the account', () => {
 })
 
 describe('the stories on Mijn account and with the data (issue 2230)', () => {
+  const path = '/fans/tribune/wedstrijden/2026-27/2026-12-19-testclub'
   const story: OwnStory = {
-    match: {
-      competition: 'Eredivisie',
-      goalsAgainst: 1,
-      goalsFor: 2,
-      home: true,
-      matchDate: '2026-12-19',
-      opponent: 'Testclub',
-      status: 'played',
-    } as OwnStory['match'],
-    path: '/fans/tribune/wedstrijden/2026-27/2026-12-19-testclub',
+    path,
     status: 'waiting',
+    subject: {
+      formPath: path,
+      kind: 'match',
+      match: {
+        competition: 'Eredivisie',
+        goalsAgainst: 1,
+        goalsFor: 2,
+        home: true,
+        matchDate: '2026-12-19',
+        opponent: 'Testclub',
+        status: 'played',
+      } as Extract<OwnStory['subject'], { kind: 'match' }>['match'],
+      publicPath: '/wedstrijden/2026-27/2026-12-19-testclub',
+    },
     submittedAt: new Date('2026-12-20T10:00:00Z'),
     text: 'Een verzonnen verhaal.',
   }
+
+  it('names a story at a player with "(speler)" behind his name (#2233)', async () => {
+    const formPath = '/fans/tribune/spelers/jan-de-vries'
+
+    stories.value = [
+      {
+        ...story,
+        path: formPath,
+        subject: {
+          formPath,
+          kind: 'player',
+          name: 'Jan de Vries',
+          personId: 7,
+          publicPath: '/spelers/jan-de-vries',
+        },
+      },
+    ]
+
+    expect(await render()).toContain(`href="${formPath}">Jan de Vries (speler)</a>`)
+  })
 
   const pages = [
     ['Mijn account', () => render()],
@@ -399,7 +425,7 @@ describe('the stories on Mijn account and with the data (issue 2230)', () => {
   })
 
   it('says on Mijn account that there is no story yet, and leaves the card off the page with the data', async () => {
-    expect(await render()).toContain('Je hebt nog geen verhaal geschreven. Dat kan bij een wedstrijd.')
+    expect(await render()).toContain('Je hebt nog geen verhaal geschreven. Dat kan bij een wedstrijd of een speler.')
     expect(renderToStaticMarkup(await MyDataPage())).not.toContain('Je verhalen</h2>')
   })
 

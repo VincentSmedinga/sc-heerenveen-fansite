@@ -46,3 +46,31 @@ describe('the migration of the stories of fans (#2230)', () => {
     }
   })
 })
+
+describe('the migration of the stories at a player (#2233)', () => {
+  it('takes a story about a match or a person, never both or neither, and one for each person', async () => {
+    await database.pool.query(
+      "INSERT INTO supporters (email, screen_name, screen_name_key) VALUES ('fan@example.org', 'Testfan', 'testfan')",
+    )
+    await database.pool.query("INSERT INTO persons (name) VALUES ('Jan de Vries')")
+
+    const insert = (match: string, person: string) =>
+      database.pool.query(
+        `INSERT INTO supporter_stories (supporter_id, match_id, person_id, text, submitted_at) SELECT supporters.id, ${match}, ${person}, 'Mooi', '2026-08-10 10:00:00' FROM supporters, persons`,
+      )
+
+    await insert('NULL', 'persons.id')
+    await expect(insert('NULL', 'persons.id')).rejects.toThrow(/Duplicate entry/)
+    await expect(insert('NULL', 'NULL')).rejects.toThrow(/supporter_stories_match_or_person/)
+  })
+
+  it('can run again after it stopped halfway', async () => {
+    const statements = readFileSync(path.join(import.meta.dirname, '../drizzle/0136_add_player_stories.sql'), 'utf8')
+      .split('--> statement-breakpoint')
+      .filter((statement) => statement.trim() !== '')
+
+    for (const statement of statements) {
+      await database.pool.query(statement)
+    }
+  })
+})
