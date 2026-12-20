@@ -140,6 +140,24 @@ describe('the page of a referee', () => {
   })
 })
 
+describe('the actions of the referees', () => {
+  it('need an owner or an editor, and change nothing without one', async () => {
+    const good = { achternaam: 'Voorbeeld', land: 'DE', tussenvoegsel: '', voornaam: 'Jan' }
+    const before = await database.db.select().from(referees)
+
+    requireRole.mockReset()
+    requireRole.mockRejectedValue(new Error('not found'))
+    await expect(submitReferee(jan, empty, form(good))).rejects.toThrow('not found')
+    await expect(submitMergeReferees(karin, jan)).rejects.toThrow('not found')
+
+    expect(requireRole.mock.calls).toEqual([
+      ['owner', 'editor'],
+      ['owner', 'editor'],
+    ])
+    expect(await database.db.select().from(referees)).toEqual(before)
+  })
+})
+
 describe('the page that merges two referees', () => {
   it('keeps the first, or the other when chosen, and says why it can not', async () => {
     const html = await mergePage({ met: String(karin), scheidsrechter: String(jan) })
